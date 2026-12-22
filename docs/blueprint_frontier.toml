@@ -169,7 +169,7 @@ family = "jumps"
 label = "thm:feynman-kac-variable-coefficient"
 title = "Variable-coefficient Feynman–Kac"
 statement = "For a solution X of an SDE with Lipschitz variable coefficients, the function u(t,x) = E[g(X_T) | X_t = x] solves the associated backward parabolic PDE, which covers local-volatility and Heston-type generators and goes beyond the heat-kernel case."
-uses = ["thm:feynman-kac-heat-eq", "thm:sde-continuous-solution", "thm:ito-formula-c2"]
+uses = ["thm:feynman-kac-heat-eq", "thm:sde-strong-solution", "thm:ito-formula-c2"]
 area = "probability/brownian"
 core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
 
@@ -211,9 +211,9 @@ area = "probability/jumps"
 
 [[node]]
 label = "thm:log-optimal-numeraire"
-title = "Log-optimal portfolio is the numéraire"
-statement = "Prices deflated by the growth-optimal (log-optimal) portfolio are martingales under the physical measure, so an equivalent martingale measure is identified with the change of numéraire to that portfolio."
-uses = ["thm:change-of-numeraire", "thm:continuous-ftap"]
+title = "Log-optimal portfolio is the numéraire in continuous time"
+statement = "In a continuous-time market, prices deflated by the growth-optimal (log-optimal) portfolio are martingales under the physical measure, so an equivalent martingale measure is identified with the change of numéraire to that portfolio. The finite-state, discrete-time case is thm:finite-dynamic-log-numeraire."
+uses = ["thm:change-of-numeraire", "thm:continuous-ftap", "thm:finite-dynamic-log-numeraire"]
 area = "choice/dynamic"
 
 [[node]]
@@ -292,7 +292,7 @@ family = "volatility"
 label = "thm:reflected-sde-solution"
 title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or at given floors and caps (the Skorokhod problem), there is a unique continuous adapted solution with its regulator on every horizon (proved in Lean in Anoop R. Menon's MindFormal, not yet in this library)."
-uses = ["thm:sde-continuous-solution", "def:brownian-family"]
+uses = ["thm:sde-strong-solution", "def:brownian-family"]
 area = "probability/brownian"
 core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 
@@ -329,7 +329,7 @@ area = "market"
 label = "def:stochastic-volterra-equation"
 title = "Stochastic Volterra equations"
 statement = "A solution of X_t = x₀ + ∫₀ᵗ K(t−s) b(X_s) ds + ∫₀ᵗ K(t−s) σ(X_s) dB_s for a kernel K ∈ L²_loc, possibly singular at 0: a continuous adapted process equal to the right side almost surely at every t, the Itô integral taken for each t of its own integrand s ↦ K(t−s) σ(X_s). Rough volatility is stated in it."
-uses = ["def:ito-integral-clm", "thm:sde-continuous-solution"]
+uses = ["def:ito-integral-clm", "thm:sde-strong-solution"]
 area = "valuation/volatility"
 family = "volatility"
 
@@ -345,7 +345,7 @@ family = "default"
 label = "def:relaxed-controlled-diffusion"
 title = "Relaxed controlled diffusions"
 statement = "Relaxed Markov policies π(x, du) on a compact action set, the controlled generator L^π f = ∫_U (b·∇f + ½ tr(a D²f)) π(·, du) with action-dependent covariance a(x, u), and the reward of a policy along its diffusion: the setting of time-inconsistent control."
-uses = ["thm:sde-continuous-solution"]
+uses = ["thm:sde-strong-solution"]
 area = "choice/dynamic"
 
 [[node]]
@@ -388,7 +388,7 @@ area = "risk/insurance"
 label = "def:sabr-model"
 title = "The SABR model"
 statement = "Forward dF = σ F^β dW, volatility dσ = ν σ dZ with d⟨W, Z⟩ = ρ dt and absorption at zero for β < 1: the stochastic-volatility model behind the Hagan smile, stated as a weak solution with its law."
-uses = ["thm:sde-continuous-solution"]
+uses = ["thm:sde-strong-solution"]
 area = "valuation/smile"
 family = "volatility"
 
@@ -532,3 +532,48 @@ statement = "If S_T is lognormal with log-variance σ²T, then E[S_T]·E[1/S_T] 
 uses = ["thm:ito-formula-c2"]
 area = "valuation/forwards"
 family = "term"
+
+[[node]]
+label = "thm:heston-market"
+title = "Heston is a market"
+statement = "Under the pricing drift r the Heston asset exp(X) of an IsHestonState, deflated by exp(rt), is a true martingale for every correlation ρ in [−1,1], so the bond and stock market carries this measure as a pricing measure and its European calls have a price."
+uses = ["thm:heston-cf", "def:pricing-measure"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:fourier-call-price"
+title = "Call price from a terminal characteristic function (Carr–Madan inversion)"
+statement = "If E[S_T^(1+a)] is finite for some a > 0 and the inversion integrand is integrable, the call price at log-strike k = log K is e^(−ak)/π times the integral over v > 0 of the real part of e^(−ivk) e^(−rT) φ(v − (a+1)i)/(a² + a − v² + i(2a+1)v), with φ the characteristic function of log S_T."
+uses = ["thm:market-carr-madan", "thm:jump-diffusion-price"]
+area = "valuation/general"
+
+[[node]]
+label = "thm:cir-bond-expectation"
+title = "The CIR bond formula is a discounted expectation"
+statement = "For the strong solution V of the CIR equation, E[exp(−∫₀ᵀ V_s ds)] equals the closed-form affine bond price cirBondFormula at V_0, so the formula is a price in the short-rate market."
+uses = ["thm:cir-bond-pde", "thm:heston-cf"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:crr-american-put-limit"
+title = "The binomial American put converges to the American put"
+statement = "The American put price of the Cox–Ross–Rubinstein market with n steps converges, as n tends to infinity, to the Black–Scholes American put value."
+uses = ["thm:binomial-american-market", "thm:bs-american-market", "thm:crr-market-call-limit"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:brownian-superreplication-duality"
+title = "One superhedging duality for the Brownian market"
+statement = "For a deflated price X_0 + ∫σ dB with σ ≠ 0 almost everywhere and a bounded terminal claim, the superreplication price over square-integrable Itô strategies equals the least admissible superhedging capital of the no-free-lunch duality, and both equal the expectation under the unique local martingale law."
+uses = ["thm:market-completeness", "thm:continuous-superhedging", "thm:brownian-second-ftap"]
+area = "market"
+
+[[node]]
+label = "thm:crr-complete-from-second-ftap"
+title = "Finite-state fundamental theorems as corollaries of the general ones"
+statement = "The first and second fundamental theorems on a finite state space follow from the Dalang–Morton–Willinger theorem and the general second fundamental theorem, and uniqueness of the pricing law of the binomial market is the instance of the latter."
+uses = ["thm:dmw-multi-asset", "thm:second-ftap-converse", "thm:binomial-representation"]
+area = "market"

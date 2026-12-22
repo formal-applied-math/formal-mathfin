@@ -73,11 +73,11 @@ landmarks = [
   "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.ItoIntegralCovariation.itoIsometry",
   "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
   "MathFinLib.ItoFormulaAdapted.ito_product_rule_process",
-  "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd", "MathFinLib.martingale_representation",
+  "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd",
+  "MathFinLib.exists_itoIntegral_representation",
   "MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation",
   "MathFinLib.StochasticFubini.stochFubini_ito",
-  "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon",
-  "MathFinLib.IsL2SolutionPair.uniqueness_ito",
+  "MathFinLib.FilteredIto.exists_continuous_lipschitz_sde",
 ]
 
 [[cell]]
@@ -234,7 +234,6 @@ modules = [
 ]
 subjects = ["MSC 91G20", "MSC 60G40", "MSC 49L20"]
 landmarks = [
-  "MathFinLib.americanPrice_eq_snellEnvelope",
   "MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff",
   "MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
   "MathFinLib.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
@@ -491,7 +490,6 @@ modules = [
 ]
 subjects = ["MSC 91G40", "JEL G28"]
 landmarks = [
-  "MathFinLib.CVA.potentialFutureExposure_gaussian",
   "MathFinLib.Market.counterpartyCloseout_eq_grid",
 ]
 
@@ -595,8 +593,8 @@ title = "CAPM and Hansen–Jagannathan from the stochastic discount factor"
 
 [[joint]]
 limbs = ["choice", "valuation"]
-node = "thm:log-optimal-numeraire"
-title = "The log-optimal portfolio is the numéraire portfolio"
+node = "thm:finite-dynamic-log-numeraire"
+title = "The log-optimal portfolio is the numéraire portfolio, in finite discrete time"
 
 [[joint]]
 limbs = ["valuation", "risk"]

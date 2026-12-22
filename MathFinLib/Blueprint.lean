@@ -369,6 +369,13 @@ import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
 import MathFinLib.Probability.Brownian.NowhereDifferentiable
 import MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 import MathFinLib.Choice.Utility.VonNeumannMorgensternRepresentation
+import MathFinLib.Models.Rates.Jamshidian
+import MathFinLib.Models.Rates.CMSContract
+import MathFinLib.Models.Credit.DefaultTime
+import MathFinLib.Probability.Brownian.SDE.GyongyMimicry
+import MathFinLib.Models.ModelFree.StaticHedgeMarket
+import MathFinLib.Models.Rates.HJMHoLee
+import MathFinLib.Risk.DependenceUncertainty
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -473,67 +480,33 @@ attribute [blueprint "thm:snell-doob-decomposition"
   (title := "Doob decomposition of the Snell envelope")
   (statement := /-- For an adapted integrable reward $Z$ with horizon $N$ on a discrete-time
   filtered probability space, the Snell envelope is $U = M + A$ with $M$ a martingale and $A$
-  predictable, $A_0 = 0$, unique up to almost-sure equality (Doob's decomposition). Its
-  compensator $A$ is almost surely nonincreasing and does not move on the continuation region:
-  at a step $i < N$ where $Z_i < U_i$, $A_{i+1} = A_i$ almost surely. -/)]
+  predictable, $A_0 = 0$, unique up to almost-sure equality. The compensator $A$ is almost surely
+  nonincreasing and does not move on the continuation region: at a step $i < N$ where $Z_i < U_i$,
+  $A_{i+1} = A_i$. With a prescribed set of exercise dates that includes maturity, the predictable
+  part is still nonincreasing (`predictablePart_scheduledSnell_antitone`) and stays zero up to and
+  including the first eligible contact (`predictablePart_eq_zero_through_snellContactOn`). -/)]
   MathFinLib.snellEnvelope_doob_decomposition
 
-attribute [blueprint "thm:scheduled-snell-predictable-antitone"
-  (title := "The scheduled Snell predictable part is nonincreasing")
-  (uses := ["def:snell-envelope"])
-  (statement := /-- For an adapted integrable reward, the predictable part of the
-  scheduled Snell envelope is almost surely nonincreasing. -/)]
-  MathFinLib.predictablePart_scheduledSnell_antitone
-
-attribute [blueprint "thm:scheduled-snell-compensator"
-  (title := "The scheduled Snell compensator through first contact")
-  (uses := ["thm:snell-doob-decomposition", "def:snell-envelope"])
-  (statement := /-- For an adapted integrable discounted reward on prescribed exercise dates
-  with maturity always eligible, the predictable part of its Snell envelope almost surely
-  stays zero up to and including first eligible contact. -/)]
-  MathFinLib.predictablePart_eq_zero_through_snellContactOn
-
-attribute [blueprint "thm:complete-market-scheduled-exercise-hedge-ae"
-  (title := "Almost-sure scheduled exercise hedging")
-  (uses := ["thm:scheduled-snell-predictable-antitone", "thm:scheduled-snell-compensator",
-    "thm:second-ftap-converse"])
-  (statement := /-- Suppose a finite-dimensional complete market has an equivalent
-  martingale measure. Take an adapted integrable discounted reward with deterministic
-  initial Snell value. Bounded predictable holdings and predictable cumulative
-  consumption reproduce the Snell envelope almost surely through maturity.
-  Almost surely consumption is nondecreasing and remains zero through first eligible
-  contact, when gross wealth pays the reward. -/)]
-  MathFinLib.IsEMM.exists_snellHedge_of_isCompleteMarket
-
 attribute [blueprint "thm:complete-market-scheduled-exercise-hedge"
-  (title := "A statewise scheduled exercise hedge in a complete market")
-  (uses := ["thm:complete-market-scheduled-exercise-hedge-ae"])
-  (statement := /-- In a finite-dimensional complete market with an equivalent martingale
-  measure, take an adapted integrable discounted reward with deterministic initial Snell
-  value. Suppose every nonempty terminal-information event has positive mass. The value funds a
-  bounded predictable strategy with cumulative consumption equal to the negative Doob
-  predictable part. The hedge's wealth equals the envelope at every state and date through
-  maturity. At first eligible contact the portfolio pays the reward with zero cumulative
-  consumption. -/)]
+  (title := "Hedging scheduled exercise in a complete market")
+  (statement := /-- Suppose a finite-dimensional complete market has an equivalent martingale
+  measure, and take an adapted integrable discounted reward with deterministic initial Snell value.
+  Bounded predictable holdings with predictable nondecreasing cumulative consumption reproduce the
+  Snell envelope almost surely through maturity, and at the first eligible contact the portfolio
+  pays the reward with zero consumption (`IsEMM.exists_snellHedge_of_isCompleteMarket`). If every
+  nonempty terminal-information event has positive mass, the hedge holds at every state. -/)]
   MathFinLib.IsEMM.exists_exerciseSuperhedge_of_isCompleteMarket
-
-attribute [blueprint "thm:snell-optional-sampling"
-  (title := "Optional sampling under the Snell envelope")
-  (statement := /-- For an adapted integrable reward $Z$ with horizon $N$ and stopping times
-  $\sigma \le \tau \le N$, $E[Z_\tau \mid \mathcal F_\sigma] \le U_\sigma$ almost surely,
-  where $U$ is the Snell envelope: at any stopping time the envelope dominates the conditional
-  expected reward of every later bounded stopping rule. The proof is the optional sampling
-  inequality for the supermartingale $U$. -/)]
-  MathFinLib.condExp_stoppedValue_le_snellEnvelope
 
 attribute [blueprint "thm:snell-envelope"
   (title := "Snell's theorem: the envelope is the value of optimal stopping")
   (statement := /-- For an adapted integrable reward $Z$ with horizon $N$ on a discrete-time
-  filtered probability space, exercisable at every date, the Snell envelope is a supermartingale,
-  it lies almost surely below every supermartingale that dominates $Z$ up to $N$, and its
-  expectation at $0$ is the supremum of $E[Z_\tau]$ over the stopping times $\tau \le N$,
-  attained by the first time the envelope meets the reward. The minimality holds more generally
-  for a set of exercise dates (`snellEnvelope_le_supermartingale`). -/)]
+  filtered probability space, exercisable at every date, the Snell envelope $U$ is a
+  supermartingale, lies almost surely below every supermartingale that dominates $Z$ up to $N$, and
+  its expectation at $0$ is the supremum of $E[Z_\tau]$ over the stopping times $\tau \le N$,
+  attained by the first time the envelope meets the reward. For stopping times $\sigma \le \tau \le
+  N$, $E[Z_\tau \mid \mathcal F_\sigma] \le U_\sigma$ (`condExp_stoppedValue_le_snellEnvelope`). The
+  minimality holds more generally for a set of exercise dates (`snellEnvelope_le_supermartingale`).
+  -/)]
   MathFinLib.snellEnvelope_optimalStopping
 
 attribute [blueprint "thm:exponential-martingale-independent-increments"
@@ -737,14 +710,12 @@ attribute [blueprint "thm:ito-formula-2d"
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
   (statement := /-- Let $B$ be a Brownian motion with continuous paths and $\mathbb{F}^B$ its
-  natural filtration. Every square-integrable martingale $M$ of $\mathbb{F}^B$ is, up to a
-  horizon $T$, its initial value plus an Itô integral process, $M_t = M_0 + (\varphi\cdot
-  B)_t$ almost surely for $t \le T$, for a predictable $L^2$ integrand $\varphi$. That $M_0$
-  is a.e. constant is not assumed: it is the representation read at $t = 0$. At the horizon,
-  every $F \in L^2(\mathcal{F}^B_T)$ is $F = E[F] + \int_0^T \varphi\,dB$ for a *unique*
-  $\varphi$ (`exists_itoIntegral_representation`): the range of the Itô isometry is closed,
-  and Wiener-exponential totality kills the orthogonal remainder. One dimension, $L^2$ only. -/)]
-  MathFinLib.martingale_representation
+  natural filtration. Every $F \in L^2(\mathcal{F}^B_T)$ is $F = E[F] + \int_0^T \varphi\,dB$ for a
+  unique predictable $L^2$ integrand $\varphi$: the range of the Itô isometry is closed, and
+  Wiener-exponential totality kills the orthogonal remainder. In martingale form
+  (`martingale_representation`), every square-integrable martingale $M$ of $\mathbb{F}^B$ satisfies
+  $M_t = M_0 + (\varphi\cdot B)_t$ almost surely for $t \le T$. One dimension, $L^2$ only. -/)]
+  MathFinLib.exists_itoIntegral_representation
 
 attribute [blueprint "def:continuous-doleans-exponential"
   (title := "Continuous Doléans exponential")
@@ -789,26 +760,14 @@ attribute [blueprint "thm:girsanov-continuous-emm"
   MathFinLib.discounted_isEMM_of_novikov
 
 attribute [blueprint "thm:sde-strong-solution"
-  (title := "The Picard map of a Lipschitz SDE has a unique fixed point on every horizon")
-  (statement := /-- For Lipschitz $b$, $\sigma$, any horizon $T$ and any initial value in the
-  predictable $L^2$ space $E$ on $[0,T]$, the Picard map of $dX = b(X)dt + \sigma(X)dB$ has
-  exactly one fixed point in $E$, with no smallness condition: its $n$-th iterate contracts
-  with constant $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The fixed point is an $L^2(dt\otimes dP)$
-  class; a continuous adapted representative on every horizon, with pathwise uniqueness, is
-  `thm:sde-continuous-solution`. -/)]
-  MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon
-
-attribute [blueprint "thm:sde-continuous-solution"
-  (title := "Continuous strong solutions on every horizon")
+  (title := "Lipschitz SDEs have a unique strong solution")
   (statement := /-- For Lipschitz $b$, $\sigma$, any horizon $T$ and any initial value $x_0$, the
-  Picard fixed point of $dX = b(X)dt + \sigma(X)dB$ has a predictable representative $X$, square
-  integrable for $dt \otimes dP$, with almost surely continuous paths on $[0,T]$, and an
-  integrand $H = \sigma(X)$ such that, almost surely and for all $t \le T$ at once,
-  $X_t = x_0 + \int_0^t b(X_s)\,ds + \int_0^t H\,dB$, the stochastic integral being its
-  continuous modification. Every predictable $L^2$ process with this property is a Picard fixed
-  point, hence indistinguishable from $X$ on $[0,T]$ (pathwise uniqueness, with no continuity
-  assumed on the competitor). The Brownian motion is the natural filtration's, with continuous
-  paths. -/)]
+  equation $dX = b(X)\,dt + \sigma(X)\,dB$ has a strong solution with almost surely continuous paths
+  on $[0,T]$, square integrable for $dt \otimes dP$, and every predictable $L^2$ solution is
+  indistinguishable from it on $[0,T]$, with no continuity assumed on the competitor. The solution
+  is the fixed point of the Picard map, whose $n$-th iterate contracts with constant
+  $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the filtration is its
+  natural one. -/)]
   MathFinLib.FilteredIto.exists_continuous_lipschitz_sde
 
 attribute [blueprint "thm:ito-integral-martingale"
@@ -892,18 +851,6 @@ attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
   uniqueness of the semimartingale decomposition for it. The statement is for a version of the
   process, continuous on every path, on the horizon $[0, T]$ only. -/)]
   MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
-
-attribute [blueprint "thm:sde-pathwise-uniqueness"
-  (title := "Pathwise uniqueness for Itô SDEs with Lipschitz coefficients")
-  (statement := /-- Let $B$ be a Brownian motion, $T \ge 0$, $\mu$ Lipschitz and $\sigma$
-  $L_\sigma$-Lipschitz. Two $L^2$ solutions $X, Y$ of $dZ = \mu(Z)\,dt + \sigma(Z)\,dB$ on
-  $[0, T]$ with the same initial value, whose diffusion terms differ at each time $s \le T$
-  almost surely by the Itô integral $\int_0^s (\sigma(\varphi^X_u) - \sigma(\varphi^Y_u))\,dB_u$
-  of predictable $L^2$ processes with $\varphi^X - \varphi^Y = X - Y$, agree almost surely at
-  every $t \in [0, T]$. The Itô isometry on $[0, s]$ gives the diffusion energy bound with
-  constant $L_\sigma^2$, and an $L^2$-energy Grönwall argument
-  (`IsL2SolutionPair.uniqueness`, for any diffusion operator with such a bound) closes it. -/)]
-  MathFinLib.IsL2SolutionPair.uniqueness_ito
 
 attribute [blueprint "def:brownian-natural-filtration"
   (title := "Natural Brownian filtration")
@@ -1000,6 +947,18 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
   `expectation_ito`. Only the heat-equation case: variable coefficients, killing and the
   terminal-value form are the frontier node `thm:feynman-kac-variable-coefficient`. -/)]
   MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation
+
+attribute [blueprint "thm:gyongy-mimicking"
+  (title := "Gyöngy mimicking, given uniqueness of the forward flow")
+  (statement := /-- Let $X = c + \int\beta\,ds + \int\delta\,dB$ with $\beta$ and $\delta$
+  continuous, adapted and bounded, and let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat
+  b^2(t,x) = E[\delta_t^2 \mid X_t = x]$ be Borel versions of the Markovian coefficients. Let $Y$,
+  on any probability space, start from the law of $X_0$ and satisfy the integrated forward identity
+  of $dY = \hat a\,dt + \hat b\,dW$. If the weak forward equation with coefficients $\hat a, \hat
+  b^2$ has at most one flow of probability measures from a given initial law, then $E f(Y_t) = E
+  f(X_t)$ for every $C^2$ function $f$ and $0 < t \le T$. The flow uniqueness is a hypothesis, the
+  existence of $Y$ is not proved, and no nondegeneracy of $\delta$ is assumed. -/)]
+  MathFinLib.GyongyMimicry.gyongy_mimicry_gated
 
 attribute [blueprint "def:standard-normal-cdf"
   (title := "Standard normal distribution function Φ")
@@ -1802,7 +1761,9 @@ attribute [blueprint "thm:finite-quoted-ftap"
 
 attribute [blueprint "thm:finite-semistatic-entropy-ftap"
   (title := "Finite-state semistatic FTAP with a quoted terminal law")
-  (uses := ["thm:finite-quoted-ftap", "def:calibrated-martingale-measures", "def:semistatic-strategy"])
+  (uses := ["thm:finite-quoted-ftap",
+    "def:calibrated-martingale-measures",
+    "def:semistatic-strategy"])
   (statement := /-- In a full-support finite two-date model, no arbitrage among admissible
   semistatic strategies is equivalent to existence of an equivalent martingale measure
   with the prescribed terminal marginal and finite relative entropy. The bounded stock
@@ -2352,19 +2313,6 @@ attribute [blueprint "thm:asian-one-fixing"
   positive spot and volatility. -/)]
   MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
-attribute [blueprint "thm:bs-delta"
-  (title := "Spot derivative of the Black–Scholes call formula")
-  (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
-  of the closed form is $\Phi(d_1)$. The derivative of the canonical call price follows
-  from this formula on a neighbourhood of the positive spot. -/)]
-  MathFinLib.hasDerivAt_bsCallFormula_S
-
-attribute [blueprint "thm:bs-canonical-delta"
-  (title := "Spot derivative of the canonical Black–Scholes call price")
-  (statement := /-- For positive spot, strike, volatility and maturity, the spot derivative
-  of the canonical European call price is $\Phi(d_1)$. -/)]
-  MathFinLib.hasDerivAt_bsCallPrice_S
-
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
   (statement := /-- For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range
@@ -2394,6 +2342,15 @@ attribute [blueprint "thm:implied-vol-newton"
   convergence and the limit `impliedVol`. The guarantee is that of bisection: the local
   quadratic rate of Newton's method is not derived for the iteration. -/)]
   MathFinLib.impliedVol_safeguardedNewton_converges
+
+attribute [blueprint "thm:bs-greeks"
+  (title := "The Black–Scholes Greeks")
+  (statement := /-- For positive spot, strike, volatility and time to maturity, the canonical call
+  price has delta $\Phi(d_1)$, and gamma, theta, vega $S\varphi(d_1)\sqrt\tau$ and rho $K\tau
+  e^{-r\tau}\Phi(d_2)$ are its derivatives in the named variable; the put has the matching
+  sensitivities, and `PriceGreeks` also gives the strike derivatives and second-order mixed
+  partials. The declaration tagged here is the delta. -/)]
+  MathFinLib.hasDerivAt_bsCallPrice_S
 
 attribute [blueprint "thm:bs-pde"
   (title := "The Black–Scholes formula solves the Black–Scholes equation")
@@ -2453,17 +2410,6 @@ attribute [blueprint "thm:black-scholes-market"
   `thm:bs-pricing-measure-unique-general` gives uniqueness of the law on the
   information at maturity among all pricing measures. -/)]
   MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
-
-attribute [blueprint "thm:bs-pricing-measure-l2"
-  (title := "Uniqueness of the Black–Scholes pricing measure among square-integrable densities")
-  (statement := /-- In the Black–Scholes market of a continuous Brownian motion $W$ with $S_0,
-  \sigma > 0$, let $Q^*$ be the Girsanov measure of the market price of risk $\theta =
-  (m-r)/\sigma$ at a horizon $H \ge T$. Every pricing measure $Q$ up to $T$ of the form $Q =
-  D\cdot Q^*$ with $D \ge 0$ square-integrable under $Q^*$ agrees with $Q^*$ on $\mathcal F_T$.
-  Martingale representation gives the conditional density an Itô integrand. That integrand is
-  orthogonal to every predictable rectangle weighted by the nonzero stock volatility, so it
-  vanishes. -/)]
-  MathFinLib.Contracts.BlackScholes.trim_eq_of_isPricingMeasure_withDensity
 
 attribute [blueprint "thm:bs-arbitrage-free-price"
   (title := "The Black–Scholes call price and its stock hedge")
@@ -2530,21 +2476,20 @@ attribute [blueprint "thm:bachelier-pricing-law"
 
 attribute [blueprint "thm:american-put-optimal-exercise"
   (title := "Optimal exercise of the American put")
-  (statement := /-- On Wiener space with strike $1$, volatility $\sqrt2$, interest rate $k \ge
-  0$ and dividend yield $h$ (the normalisation of the library's canonical American put), the
-  expected discounted put payoff at the first time the stock reaches the exercise boundary
-  (`brownianUsualCanonicalContactTime`) equals the American put value `canonicalPrice` at spot
-  $e^x$ and horizon $T$, the value being the supremum over stopping rules bounded by $T$
-  (`brownianUsualAmericanPut`): first contact is an optimal exercise rule. For $K, \sigma >
-  0$, $r > 0$ and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry
-  tends to $0$ (`tendsto_brownianUsualExerciseBoundary_expiry`). Normalised parameters only;
-  the early-exercise premium decomposition is not proved, and the perpetual case is
+  (statement := /-- On Wiener space with strike $1$, volatility $\sqrt2$, interest rate $k \ge 0$
+  and dividend yield $h$ (the normalisation of the canonical price), the expected discounted put
+  payoff at the first time the stock reaches the exercise boundary equals the American put value at
+  spot $e^x$ and horizon $T$: first contact is an optimal exercise rule. The proof rests on dynamic
+  programming (`brownianAmericanPut_wait_integral`), which makes the discounted price a
+  supermartingale (`canonicalDiscountedPrice_usual_supermartingale`). For $K, \sigma > 0$, $r > 0$
+  and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry tends to $0$. The
+  early-exercise premium decomposition is not proved, and the perpetual case is
   `thm:perpetual-american`. -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
 
 attribute [blueprint "thm:perpetual-american"
   (title := "Perpetual American option")
-  (uses := ["def:american-put-value", "def:canonical-american-price", "def:brownian-motion"])
+  (uses := ["def:american-put-value", "def:brownian-motion"])
   (statement := /-- On Wiener space, for strike $K > 0$, interest rate $r > 0$, dividend yield
   $0 \le q$ and volatility $\sigma > 0$, the perpetual American put value, the supremum over
   all stopping times $\tau$, finite or not, of $E[e^{-r\tau}(K - S_\tau)^+]$
@@ -2566,71 +2511,49 @@ attribute [blueprint "thm:perpetual-american"
 
 attribute [blueprint "thm:american-put-boundary-convex"
   (title := "Convexity of the American put exercise boundary")
-  (statement := /-- For strike $K > 0$, interest rate $r > 0$, volatility $\sigma > 0$ and
-  dividend yield $0 \le q \le r$, the exercise boundary of the American put on Wiener space
-  (`brownianUsualExerciseBoundary`, time measured to expiry) is strictly convex on $(0,\infty)$,
-  and its logarithm $\log(b(\tau)/K)$ is convex there
-  (`brownianUsualLogBoundary_convexOn`). For $q = 0$ convexity was known (Chen, Chadam, Cheng
-  and Saunders; Ekström) and for $q > r$ it fails; the range $0 < q < r$ was open, and this is
-  Robert Martin's proof of it (catalogue MF-OP-006). Convexity in the chord sense only: no second
-  derivative of the boundary is asserted. -/)]
+  (statement := /-- For $K, r, \sigma > 0$ and $0 \le q \le r$, the exercise boundary of the
+  American put on Wiener space (time measured to expiry) is strictly convex on $(0,\infty)$, and
+  $\log(b(\tau)/K)$ is convex there. For $q = 0$ convexity was known (Chen, Chadam, Cheng and
+  Saunders; Ekström) and for $q > r$ it fails globally; the range $0 < q < r$ was open, and this is
+  Robert Martin's proof of it (catalogue MF-OP-006). For a smooth-boundary classical solution, hence
+  for the canonical price (`thm:american-put-smooth-boundary`), the logarithmic boundary also has
+  $b'' \ge 0$ (`dividend_log_curvature`) and the boundary in stock units has a strictly positive
+  second derivative (`dividend_stock_curvature`); strict logarithmic curvature is not asserted. -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
-
-attribute [blueprint "thm:american-put-total-return-market"
-  (title := "The American dividend put in the total-return Black–Scholes market")
-  (statement := /-- In the usual Brownian filtration the completed Wiener measure prices the
-  market whose traded stock reinvests dividends and has risk-neutral drift $r$. At exercise
-  date $t$, the put pays $(K-e^{-qt}S^{\mathrm{total}}_t)^+$. Its American market price
-  under that measure is the usual-filtration stopping value `brownianUsualAmericanPut`. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualAmericanPut_market
 
 attribute [blueprint "thm:american-put-boundary-hypertranscendental"
   (title := "Hypertranscendence of the American put exercise boundary")
-  (statement := /-- For strike $K > 0$, interest rate $r > 0$, volatility $\sigma > 0$ and
-  dividend yield $q \ge 0$, the exercise boundary $B$ of the American put on Wiener space
-  (`brownianUsualExerciseBoundary`, time $\tau$ measured to expiry) lies in $(0, K)$ on
-  $(0,\infty)$, and $B$ and $\log(B/K)$ are real analytic there. For $f$ either of them and any
-  nonzero complex polynomial $P$, the function $\tau \mapsto P(\tau, f(\tau), f'(\tau), \dots,
-  f^{(n)}(\tau))$ has finitely many zeros on each compact subset of $(0,\infty)$, so neither
-  satisfies an algebraic differential equation over $\mathbb C(\tau)$ on an open interval. For
-  $q = 0$, $2r = \sigma^2$ this is the boundary assertion of Yan's Conjecture 8.2; Robert
-  Martin's proof, not yet refereed. -/)]
+  (statement := /-- For $K, r, \sigma > 0$ and $q \ge 0$, the exercise boundary $B$ lies in $(0,K)$
+  on $(0,\infty)$, $B$ and $\log(B/K)$ are real analytic there, and for $f$ either of them and any
+  nonzero complex polynomial $P$, $\tau \mapsto P(\tau, f(\tau), f'(\tau), \dots, f^{(n)}(\tau))$
+  has finitely many zeros on each compact subset of $(0,\infty)$. For $q = 0$, $2r = \sigma^2$ this
+  is the boundary assertion of Yan's Conjecture 8.2; Robert Martin's proof, not yet refereed. A
+  related obstruction: in normalised rates $0 < k \le 1/529$, $0 \le h \le k$, the boundary gaps
+  above the perpetual level are not completely monotone on any closed tail
+  (`brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom`). -/)]
   MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 attribute [blueprint "thm:american-put-dominates-european"
   (title := "The American put value dominates the Black–Scholes European price")
-  (statement := /-- For $\sigma \ne 0$ and $T \le H$, at the Girsanov pricing measure $Q$ of
-  $\theta = (m - r)/\sigma$ the price of the European put in the Black–Scholes market is at most
-  the American put value (no dividends) of $B^\theta$ over the natural filtration of $W$, the
-  supremum of expected discounted payoffs over stopping rules bounded by $T$. The deterministic
-  rule $T$ is admissible and the physical asset is $Q$-almost surely the risk-neutral asset of
-  $B^\theta$. The deep-in-the-money strict inequality is \texttt{thm:american-put-premium-strict}.
-  The superhedging characterization remains open. -/)]
+  (statement := /-- For $\sigma \ne 0$ and $T \le H$, at the Girsanov pricing measure of $\theta =
+  (m - r)/\sigma$ the price of the European put in the Black–Scholes market is at most the American
+  put value without dividends over the natural filtration of $W$. If moreover $K, r, \sigma, S_0, T
+  > 0$ and $S_0 < K(1-e^{-rT})$, the inequality is strict
+  (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the measurability hypotheses
+  on the driver stated there. The superhedging characterisation is
+  `thm:american-put-superhedging-price`. -/)]
   MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
-
-attribute [blueprint "thm:american-put-premium-strict"
-  (title := "Strict American put premium in the deep-in-the-money strip")
-  (uses := ["def:pricing-functional", "def:american-put-value"])
-  (statement := /-- For positive $K,r,\sigma,S_0,T$ and $T \le H$ with $S_0 < K(1-e^{-rT})$,
-  the Black–Scholes European put price under the Girsanov measure is strictly below
-  the non-dividend American put stopping value under that measure. The driver is
-  pre-Brownian with measurable sections and its shifted version is jointly measurable.
-  The European price is at most the discounted strike, which is strictly below the
-  intrinsic value and therefore below the American put value. -/)]
-  MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money
 
 attribute [blueprint "thm:bs-american-market"
   (title := "The Black–Scholes market's American put is the canonical American put")
-  (statement := /-- For $\sigma > 0$, $T \le H$, a driving $W$ with continuous paths, $K > 0$,
-  $r \ge 0$ and $S_0 > 0$, the Girsanov measure of $\theta = (m - r)/\sigma$ is a pricing
-  measure of the Black–Scholes market up to $T$, and the American price of the put in the Black–Scholes market under the
-  Girsanov pricing measure of $\theta = (m - r)/\sigma$ (the supremum over the stopping rules of
-  the information of $W$ bounded by $T$) is the canonical American put value, $K$ times
-  `canonicalPrice` at the normalized rate $2r/\sigma^2$, log-moneyness
-  $\log(S_0/K)$ and time $\sigma^2T/2$. The path $W_u + \theta\min(u, H)$ is an adapted
-  modification of $B^\theta$, so a Brownian motion under $Q$; along it the deflated exercise value
-  is the discounted risk-neutral put reward on every path, and the American put value is the same
-  over every Brownian motion with continuous paths. -/)]
+  (statement := /-- For $\sigma > 0$, $T \le H$, a driving $W$ with continuous paths, $K, S_0 > 0$
+  and $r \ge 0$, the Girsanov measure of $\theta = (m - r)/\sigma$ is a pricing measure of the
+  Black–Scholes market up to $T$, and the American price of the put under it, the supremum over the
+  stopping rules of the information of $W$ bounded by $T$, is $K$ times `canonicalPrice` at rate
+  $2r/\sigma^2$, log-moneyness $\log(S_0/K)$ and time $\sigma^2T/2$. With a dividend yield, the
+  completed Wiener measure prices the total-return market, where the market's American price of the
+  put $(K - e^{-qt}S^{\mathrm{total}}_t)^+$ is the usual-filtration stopping value
+  (`brownianUsualAmericanPut_market`). -/)]
   MathFinLib.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice
 
 -- The American put tower: the stopping value and its dynamic programming, the classical
@@ -2638,301 +2561,102 @@ attribute [blueprint "thm:bs-american-market"
 
 attribute [blueprint "def:american-put-value"
   (title := "The American put value as a supremum over stopping rules")
-  (statement := /-- For a process $W$ on a filtered probability space $(\Omega, \mathbb F, P)$, a
-  strike $K$, rates $r, q$, a volatility $\sigma$, a spot $S$ and a horizon $T$, the value is the
-  supremum, over the stopping rules of $\mathbb F$ bounded by $T$, of the expected discounted put
-  payoff $E[e^{-r\theta}(K - S e^{(r-q-\sigma^2/2)\theta + \sigma W_\theta})^+]$
-  (`stoppingValue`). It is a definition, with no PDE and no assumption that $W$ is Brownian; the
-  Brownian instances are `brownianAmericanPut` (the raw natural filtration) and
-  `brownianUsualAmericanPut` (the completed usual filtration). For a jointly measurable $W$, $K,
-  r, S \ge 0$ it lies in $[0, K]$, is monotone in the horizon and dominates the expected reward of
-  every rule, the European one included. -/)]
+  (statement := /-- For a process $W$ on a filtered probability space, strike $K$, rates $r, q$,
+  volatility $\sigma$, spot $S$ and horizon $T$, the value is the supremum, over the stopping rules
+  bounded by $T$, of $E[e^{-r\theta}(K - S e^{(r-q-\sigma^2/2)\theta + \sigma W_\theta})^+]$. It is
+  a definition, with no PDE and no assumption that $W$ is Brownian. For jointly measurable $W$ and
+  $K, r, S \ge 0$ it lies in $[0, K]$, is monotone in the horizon and dominates the expected reward
+  of every rule, and for $K, r \ge 0$ it is convex in the spot on $[0,\infty)$
+  (`value_convexOn_spot`). The canonical price `canonicalPrice` is this value for the completed
+  usual Brownian filtration in normalised coordinates (strike $1$, rate $k$, yield $h$, volatility
+  $\sqrt2$, spot $e^x$). -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue
-
-attribute [blueprint "thm:american-put-spot-convexity"
-  (title := "Convexity of the American put value in the spot")
-  (statement := /-- For a jointly measurable $W$ on a filtered probability space, $K \ge 0$ and $r
-  \ge 0$, the American put value is convex on $[0,\infty)$ as a function of the spot at a fixed
-  horizon (`value_convexOn_spot`; `value_antitone_spot` is its monotone sibling). Each stopped
-  payoff is convex in the spot, and the integral and the supremum over rules preserve convexity.
-  The statement concerns the shape of the price in the spot, not the curvature of the exercise
-  boundary in time. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.value_convexOn_spot
-
-attribute [blueprint "thm:american-put-verification"
-  (title := "Verification theorem for the American put value")
-  (statement := /-- Let $U$ be a continuous-path supermartingale bounded by a constant $C$ that
-  dominates the discounted put reward at every deterministic time $t \le T$, and let $\theta$ be a
-  stopping rule bounded by $T$ at which $U$ meets the reward almost surely and such that $U$
-  stopped at $\theta$ is a martingale. Then, for a jointly measurable $W$ and $K, r, S \ge 0$, the
-  American put value equals $\int U_0\,dP$ (`value_eq_of_contact_martingale`), and the expected
-  reward at $\theta$ equals it (`expectedReward_eq_initial_of_contact_martingale`). The
-  supermartingale and the contact martingale are hypotheses here; the classical free-boundary
-  contract supplies them in `brownian_price_identification`, and the canonical price in
-  `canonicalDiscountedPrice_usual_supermartingale` and
-  `brownianUsualCanonicalContactRule_optimal`. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.value_eq_of_contact_martingale
 
 attribute [blueprint "thm:american-put-classical-verification"
   (title := "A classical solution of the free-boundary problem is the American put value")
   (statement := /-- Let $(p, b)$ be a `DividendPutSolution` at the normalised rates $2r/\sigma^2$
-  and $2q/\sigma^2$, that is a classical solution of the free-boundary problem with a boundary
-  smooth on $(0,\infty)$, and let $K, S, \sigma > 0$ and $r \ge 0$. The American put value of the
-  constructed Brownian model over its raw natural filtration at horizon $T$ is $K\,p(\log(S/K),
-  \sigma^2T/2)$ (`brownian_price_identification`). The discounted candidate is a supermartingale
-  because the price waits, and a martingale up to first contact; the same file identifies the
-  boundary with $K e^{b(\sigma^2\tau/2)}$ and derives the curvature of the boundary. The theorem
-  takes a classical solution as input. The canonical solution in the regime
-  $0 \le q \le r$ is `thm:american-put-smooth-boundary`. -/)]
+  and $2q/\sigma^2$, a classical solution of the free-boundary problem with a boundary smooth on
+  $(0,\infty)$, and let $K, S, \sigma > 0$ and $r \ge 0$. The American put value of the constructed
+  Brownian model at horizon $T$ is $K\,p(\log(S/K), \sigma^2T/2)$, so such solutions agree on their
+  price (`brownian_price_identification`). The argument is a verification theorem: a continuous
+  bounded supermartingale dominating the discounted payoff, stopped to a martingale at a rule where
+  it meets the payoff, is the value (`value_eq_of_contact_martingale`). Such solutions also satisfy
+  a comparison principle with subsolutions across the obstacle
+  (`DividendPutSolution.obstacle_comparison`). Uniqueness is among solutions with a smooth boundary.
+  -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.brownian_price_identification
-
-attribute [blueprint "def:canonical-american-price"
-  (title := "The canonical American put price")
-  (statement := /-- The American put value of the completed usual Brownian filtration under the
-  completed Gaussian limit measure, in normalised coordinates: strike $1$, interest rate $k$,
-  dividend yield $h$, volatility $\sqrt2$, spot $e^x$ and horizon $t$ (a negative $t$ is clamped
-  to $0$ to make the function total). Physical time equals normalised time at this volatility, and
-  the American put of the Black--Scholes market is $K$ times it at the normalised rate
-  $2r/\sigma^2$. No PDE or boundary is part of the definition; for $k \ge 0$ the price is jointly
-  continuous, between the payoff and $1$, and equal to the payoff at time $0$. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice
-
-attribute [blueprint "thm:pricing-equation-dirichlet"
-  (title := "Existence for the local Dirichlet problem of the pricing equation")
-  (statement := /-- For a continuous function $u$ on the plane, $L < R$, rates $k, h$ and times
-  $a, T$ there is a continuous $F$ that agrees with $u$ on the initial segment $[L,R]\times\{a\}$
-  and on both lateral sides over $[a,T]$, is $C^\infty$ on $(L,R)\times(a,T)$, and satisfies the
-  pricing equation $\partial_tF - F_{xx} - (k-h-1)F_x + kF = 0$ there
-  (`exists_pricing_dirichlet_solution`). It is built from the heat kernel by the exponential gauge
-  that removes the drift and the discount, plus a boundary correction. The solution is not claimed
-  to be a price; the library uses it to identify the canonical price locally by comparison. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.exists_pricing_dirichlet_solution
 
 attribute [blueprint "thm:bermudan-approximation"
   (title := "Bermudan approximation of the American put value")
-  (statement := /-- For a jointly measurable $W$ with continuous paths, $K, r, S \ge 0$ and any
-  filtered probability space, the values of the put restricted to the exercise grid of mesh
-  $(n+1)^{-1}$ (`gridAmericanPutValue`) tend to the American put value, and the American value is
-  the supremum of the grid values (`americanValue_eq_sup_gridValues`). Only the exercise
-  opportunities are discretised: the process and the filtration are unchanged. No optimal rule and
-  no dynamic programming principle is assumed; on the usual Brownian filtration the canonical grid
-  price converges to `canonicalPrice` (`canonicalGridPrice_tendsto`). -/)]
+  (statement := /-- For a jointly measurable $W$ with continuous paths and $K, r, S \ge 0$, the
+  values of the put restricted to the exercise grid of mesh $(n+1)^{-1}$ tend to the American put
+  value, which is their supremum; only the exercise opportunities are discretised. For an adapted
+  $W$ each grid value is the expectation at index $0$ of the Snell envelope of the grid reward on
+  the sampled filtration (`gridValue_eq_integral_snellEnvelope`), attained by the first-contact
+  rule. On the usual Brownian filtration the canonical grid price converges to `canonicalPrice`.
+  -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.gridValue_tendsto_americanValue
-
-attribute [blueprint "thm:bermudan-snell-envelope"
-  (title := "The Bermudan put value is the Snell envelope of the discounted payoff")
-  (statement := /-- For an adapted, jointly measurable $W$, $K, r, S \ge 0$ and a step $\delta >
-  0$, the Bermudan American put value on the exercise grid of step $\delta$ is the expectation at
-  index $0$ of the Snell envelope (`snellEnvelope`) of the grid reward on the sampled filtration,
-  over $\lceil T/\delta\rceil$ steps (`gridValue_eq_integral_snellEnvelope`). The Snell
-  first-contact rule attains the grid value (`optimalGridRule_attains_value`), and the expected
-  payoffs of the optimal grid rules converge to the canonical price as the grid is refined. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.gridValue_eq_integral_snellEnvelope
-
-attribute [blueprint "thm:american-put-waiting-inequality"
-  (title := "Dynamic programming: the American put value dominates its discounted evolution")
-  (statement := /-- For $K, r \ge 0$ and times $u, T$, the expected discounted American put value
-  at horizon $T$, started from the Brownian log state at time $u$ (the constructed Brownian model,
-  raw filtration), is at most the American put value at horizon $u + T$
-  (`brownianAmericanPut_wait_integral`): waiting $u$ and then acting optimally is an admissible
-  strategy. The same holds for `canonicalPrice`, which therefore waits (`PutWaiting`). One
-  direction of the dynamic programming principle only, proved from optimal delayed-grid rules by
-  dominated convergence, without an optimal continuous rule. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianAmericanPut_wait_integral
-
-attribute [blueprint "thm:american-put-discounted-supermartingale"
-  (title := "The discounted American put price is a supermartingale")
-  (statement := /-- For $k \ge 0$ the discounted canonical price, $e^{-k\min(t,T)}$ times
-  `canonicalPrice` at the Brownian log state and the remaining time, is a supermartingale for the
-  usual Brownian filtration under the completed Gaussian measure
-  (`canonicalDiscountedPrice_usual_supermartingale`). It dominates the discounted payoff, is
-  bounded by $1$ and has continuous paths. The proof is the generic supermartingale of a price
-  that waits, fed by the dynamic programming inequality; no classical solution is assumed. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalDiscountedPrice_usual_supermartingale
-
-attribute [blueprint "thm:american-put-interior-pde"
-  (title := "The American put price solves the pricing equation in the continuation region")
-  (statement := /-- For $k \ge 0$, at every point $(x, t)$ of the continuation region of the
-  canonical price, the time derivative of the price equals $u_{xx} + (k-h-1)u_x - ku$
-  (`canonicalPrice_continuation_pde`); the price is $C^\infty$ on the region
-  (`canonicalPrice_contDiffOn`). Local Dirichlet solutions are constructed from the continuous
-  price data and identified with the price by comparison, so no classical solution and no
-  derivative of the price is assumed. Nothing is said at the exercise boundary. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuation_pde
 
 attribute [blueprint "thm:american-put-smooth-fit"
   (title := "Smooth fit for the American put")
-  (statement := /-- For $k > 0$, $0 \le h \le k$ and $t > 0$, the canonical price $x \mapsto
-  \texttt{canonicalPrice}\,k\,h\,x\,t$ is differentiable at every log spot $x$
-  (`canonicalPrice_differentiableAt_spatial`): its derivative is $-e^x$ at the exercise boundary
-  and on the exercise side, where the price equals the payoff, and the right derivative at the
-  boundary is the one of the payoff (`canonicalPrice_smooth_fit`). The proof compares the price
-  quotient from above through the optimal rule and from below through payoff domination. No second
-  derivative across the boundary, and no differentiability of the boundary, is asserted. -/)]
+  (statement := /-- For $k > 0$, $0 \le h \le k$ and $t > 0$, the canonical price is differentiable
+  in log spot at every point, with derivative $-e^x$ at the exercise boundary and on the exercise
+  side. No second derivative across the boundary is asserted. The market price is moreover $C^1$
+  jointly in log spot and time to expiry at positive maturities, the time derivative tending to zero
+  at contact (`canonicalMarketPrice_contDiffOn_one`). -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_differentiableAt_spatial
 
 attribute [blueprint "thm:american-put-boundary-continuous"
-  (title := "Continuity of the American put exercise boundary")
+  (title := "The American put exercise boundary is continuous and strictly decreasing")
   (statement := /-- For $k > 0$ and $0 \le h \le k$, the logarithmic exercise boundary of the
-  canonical price (`canonicalLogBoundary`, the logarithm of the exercise threshold: the supremum
-  of the in-the-money contact set at remaining time $t$) is continuous on $[0,\infty)$, expiry
-  included (`canonicalLogBoundary_continuousOn`); it is antitone in the remaining time
-  (`canonicalLogBoundary_antitoneOn`). Upper semicontinuity and monotonicity are combined with an
-  argument that a slice of the continuation region cannot jump down. No smooth fit or
-  differentiability of the boundary is assumed. -/)]
+  canonical price is continuous on $[0,\infty)$, expiry included, and nonincreasing in the time
+  remaining. Since the canonical price is a smooth-boundary classical solution
+  (`thm:american-put-smooth-boundary`), more holds: the price is nondecreasing in the time to expiry
+  (`DividendPutSolution.price_monotoneOn`, and for any time-monotone continuous-boundary solution
+  the boundary is nonincreasing, `MonotonePutSolution.boundary_antitoneOn`), and $b'(t) < 0$ for
+  every $t > 0$ (`DividendPutSolution.boundary_deriv_neg`). -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalLogBoundary_continuousOn
-
-attribute [blueprint "thm:american-put-free-boundary-solution"
-  (title := "The American put price solves the free-boundary problem")
-  (statement := /-- For $k > 0$ and $0 \le h \le k$, the canonical price with its logarithmic
-  exercise boundary is a `ContinuousBoundaryPutSolution`: every field of the classical contract is
-  proved for the stopping value on the usual Brownian filtration
-  (`canonicalPrice_continuousBoundaryPutSolution`), namely the payoff envelope, $C^\infty$
-  regularity and the pricing equation in the continuation region, the payoff on the exercise side,
-  right smooth fit with its gradient trace, a continuous boundary, and decay in the spot. The
-  smooth-boundary contract is proved in `thm:american-put-smooth-boundary`. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_continuousBoundaryPutSolution
 
 attribute [blueprint "def:american-put-free-boundary-problem"
   (title := "The free-boundary problem of the American put")
   (statement := /-- In the normalised coordinates of Chen, Chadam, Jiang and Zheng (log spot $x$,
-  time to expiry $t$), for rates $k > 0$ and $0 \le h \le k$, a price $p$ with a continuous
-  boundary $b$, $b(0) = 0$, is a classical solution when $p$ is continuous, equal to the payoff at
-  time $0$, at least the payoff and at most $1$; $C^\infty$ on the continuation region $\{t > 0,\
-  x > b(t)\}$, strictly above the payoff there and solving $p_t = p_{xx} + (k-h-1)p_x - kp$; equal
-  to $1 - e^x$ for $x \le b(t)$; with a right smooth fit and a right gradient trace $-e^{b(t)}$ at
-  the boundary; and decaying as $x \to \infty$ (`ContinuousBoundaryPutSolution`). It is a solution
-  predicate and not an existence theorem: `DividendPutSolution` adds a boundary that is smooth on
-  $(0,\infty)$, and the stopping value satisfies the continuous-boundary contract
-  (`canonicalPrice_continuousBoundaryPutSolution`). -/)]
+  time to expiry $t$), for rates $k > 0$ and $0 \le h \le k$, a price $p$ with a continuous boundary
+  $b$, $b(0) = 0$, is a classical solution when $p$ is continuous, equal to the payoff at time $0$,
+  at least the payoff and at most $1$; $C^\infty$ on the continuation region, strictly above the
+  payoff there and solving $p_t = p_{xx} + (k-h-1)p_x - kp$; equal to $1 - e^x$ for $x \le b(t)$;
+  with a right smooth fit and right gradient trace $-e^{b(t)}$ at the boundary; and decaying as $x
+  \to \infty$ (`ContinuousBoundaryPutSolution`). It is a solution predicate, not an existence
+  theorem. `DividendPutSolution` adds a boundary smooth on $(0,\infty)$; the canonical price
+  satisfies it (`thm:american-put-smooth-boundary`). -/)]
   MathFinLib.BlackScholes.AmericanPut.Boundary.ContinuousBoundaryPutSolution
 
-attribute [blueprint "def:american-put-smooth-solution"
-  (title := "Classical solution of the American put problem with a smooth boundary")
-  (statement := /-- A `ContinuousBoundaryPutSolution` $(p, b)$ whose boundary is $C^\infty$ on
-  $(0,\infty)$ (`DividendPutSolution`). It is the hypothesis of the classical-solution statements:
-  verification, obstacle comparison, near-expiry behaviour, time monotonicity, and the curvature
-  and speed of the boundary. The canonical price and its boundary satisfy this contract in
-  `thm:american-put-smooth-boundary`. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution
-
 attribute [blueprint "thm:american-put-smooth-boundary"
-  (title := "Smoothness of the American put exercise boundary")
-  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical price and its
-  logarithmic exercise boundary satisfy `DividendPutSolution`. The stopping value already
-  satisfies the continuous-boundary contract. The analyticity of the canonical logarithmic
-  boundary on $(0,\infty)$ supplies its positive-time $C^\infty$ regularity. At $h=0$ this gives
-  the canonical witness for `NormalizedExistenceClaim` (`normalizedExistence`). -/)]
+  (title := "The American put price solves the free-boundary problem with a smooth boundary")
+  (statement := /-- For normalised rates $k > 0$ and $0 \le h \le k$, the canonical price and its
+  logarithmic exercise boundary are a `DividendPutSolution`: the price is at least the payoff,
+  $C^\infty$ and solving $p_t = p_{xx} + (k-h-1)p_x - kp$ in the continuation region, equal to the
+  payoff on the exercise side, with right smooth fit, decay in the spot, and a boundary that is
+  continuous on $[0,\infty)$ and $C^\infty$ on $(0,\infty)$. No classical solution is assumed: local
+  Dirichlet solutions are built and identified with the price by comparison
+  (`canonicalPrice_continuation_pde`), and analyticity of the boundary gives its regularity. -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_dividendPutSolution
 
-attribute [blueprint "thm:american-put-price-c1"
-  (uses := ["thm:american-put-total-return-market", "def:american-put-free-boundary-problem"])
-  (title := "The canonical American put market price is jointly C¹ at positive maturities")
-  (statement := /-- For normalized rates $k > 0$ and $0 \le h \le k$, the canonical American put
-  market price is continuously differentiable jointly in log spot and time to expiry on $t > 0$.
-  The continuation time derivative tends to zero at contact, where the exercise payoff is
-  locally constant in maturity. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalMarketPrice_contDiffOn_one
-
 attribute [blueprint "thm:american-put-late-maturity-convexity"
-  (uses := ["thm:american-put-total-return-market"])
+  (uses := ["thm:bs-american-market"])
   (title := "Strict convexity of the American put boundary beyond an explicit maturity")
   (statement := /-- For $K,r,\sigma>0$ and $q\ge0$, the market exercise boundary and its logarithm
   relative to the strike are strictly convex on the open ray of times to expiry above
   `physicalDeadline r q σ`. The deadline depends on the rate, yield and volatility. -/)]
   MathFinLib.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
 
-attribute [blueprint "thm:american-put-gap-complete-monotonicity-obstruction"
-  (uses := ["thm:american-put-total-return-market"])
-  (title := "A Pick obstruction for the American put boundary gaps")
-  (statement := /-- In the normalized usual-filtration market with $0<k\le1/529$ and
-  $0\le h\le k$, both the stock boundary gap and the log boundary gap above their respective
-  perpetual levels fail complete monotonicity on each closed tail starting at $T\ge0$. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
-
-attribute [blueprint "thm:american-put-obstacle-comparison"
-  (title := "Comparison with subsolutions for a classical solution, across the obstacle")
-  (statement := /-- Let $(p, b)$ be a `DividendPutSolution`, $L, R$ continuous curves whose closed
-  strip $\{0 \le t \le T,\ L(t) \le x \le R(t)\}$ is compact (it may close at expiry and may cross
-  the free boundary), and $U$ continuous on the strip, $C^2$ in the interior, with $U_t \le U_{xx}
-  + (k-h-1)U_x - kU$ there. If $U \le p$ at time $0$ and on both lateral curves, then $U \le p$ on
-  the whole strip (`DividendPutSolution.obstacle_comparison`). A contact on the exercise boundary
-  is handled by a one-sided test-function argument and not by asserting the pricing equation
-  there. The classical solution is a hypothesis (`thm:american-put-smooth-boundary`). -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.obstacle_comparison
-
 attribute [blueprint "thm:american-put-near-expiry"
-  (title := "Near-expiry behaviour of the exercise boundary of a classical solution")
-  (statement := /-- For a `DividendPutSolution` $(p, b)$, in log coordinates and time to expiry
-  $t$, the boundary satisfies $b(t)/t \to -\infty$ as $t \downarrow 0$
-  (`DividendPutSolution.boundary_ratio_tendsto_atBot`). The proof is a crude square-root bound,
-  $b(t) < -\sqrt t/64$ near $0$, from an explicit quadratic subsolution on the shrinking strip
-  $|x| \le \sqrt t$ and the obstacle comparison. No monotonicity or convexity of the boundary is
-  used. This is the classical-contract statement, conditional on a classical solution
-  (`thm:american-put-smooth-boundary`); for the stopping value the boundary tends to the strike
-  (`thm:american-put-optimal-exercise`). -/)]
+  (title := "Near-expiry behaviour of the exercise boundary")
+  (statement := /-- For a `DividendPutSolution` $(p, b)$ the log boundary satisfies $b(t)/t \to
+  -\infty$ as $t \downarrow 0$, from the crude square-root bound $b(t) < -\sqrt t/64$ near $0$. The
+  canonical price and its boundary are such a solution for $k > 0$, $0 \le h \le k$
+  (`thm:american-put-smooth-boundary`), so the statement holds for them. A sharp near-expiry
+  asymptotic is not proved. -/)]
   MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_ratio_tendsto_atBot
-
-attribute [blueprint "thm:american-put-time-monotonicity"
-  (title := "More time to expiry cannot reduce the price of a classical solution")
-  (statement := /-- For a `DividendPutSolution` $(p, b)$ and every log spot $x$, the price $t
-  \mapsto p(x, t)$ is nondecreasing on $[0,\infty)$ (`DividendPutSolution.price_monotoneOn`). The
-  price is compared with its delay minus a small quadratic localisation supersolution by the local
-  obstacle comparison; time monotonicity is not assumed in the contract. The classical solution is
-  a hypothesis. The canonical stopping value and its boundary give an instance in
-  `thm:american-put-smooth-boundary`. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.price_monotoneOn
-
-attribute [blueprint "thm:american-put-boundary-monotone"
-  (title := "The exercise boundary of a time-monotone solution is monotone")
-  (statement := /-- For a continuous-boundary classical solution whose price is nondecreasing in
-  the time to expiry on $[0,\infty)$ (`MonotonePutSolution`), the boundary is nonincreasing on
-  $[0,\infty)$ (`MonotonePutSolution.boundary_antitoneOn`). A `DividendPutSolution` is one
-  (`price_monotoneOn`), whence $b'(t) \le 0$ for $t > 0$, and so is the canonical price
-  (`canonicalPrice_monotonePutSolution`). The monotone price is a hypothesis of this statement. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.MonotonePutSolution.boundary_antitoneOn
-
-attribute [blueprint "thm:american-put-classical-boundary-convexity"
-  (title := "Convexity of the exercise boundary of a classical American put solution")
-  (statement := /-- For a `DividendPutSolution` $(p, b)$ at rates $0 < k$, $0 \le h \le k$ (the
-  dividend range $0 \le q \le r$), the logarithmic boundary has a nonnegative second derivative,
-  $b''(t) \ge 0$ for every $t > 0$ (`dividend_log_curvature`). The proof compares the price with
-  explicit straight-line profile solutions of the pricing equation and uses a three-point maximum
-  principle for the sign pattern of the difference. Weak curvature only; the strict stock
-  curvature is `thm:american-put-stock-boundary-curvature`. The classical solution is a hypothesis,
-  with the canonical instance given in `thm:american-put-smooth-boundary`. The stopping boundary's
-  chord convexity is `thm:american-put-boundary-convex`. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison.dividend_log_curvature
-
-attribute [blueprint "thm:american-put-boundary-speed"
-  (title := "Strictly negative speed of the exercise boundary of a classical solution")
-  (statement := /-- For a `DividendPutSolution` $(p, b)$ and every $t > 0$, $b'(t) < 0$
-  (`DividendPutSolution.boundary_deriv_neg`). A zero speed would make the boundary constant on
-  $[T, \infty)$ by weak curvature and monotonicity (`boundary_flat_tail_of_zero_speed`), and a
-  flat tail is excluded by a terminal Hopf barrier on a rectangle with a slanted edge strictly
-  inside the continuation region (`boundary_no_flat_tail`). The classical solution is a
-  hypothesis (`thm:american-put-smooth-boundary`). -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.DividendPutSolution.boundary_deriv_neg
-
-attribute [blueprint "thm:american-put-stock-boundary-curvature"
-  (title := "Strict convexity of the exercise boundary in stock units for a classical solution")
-  (statement := /-- For a `DividendPutSolution` $(p, b)$, a strike $E > 0$, a volatility $\sigma >
-  0$ and a calendar time $T$ before expiry, the stock-price boundary
-  $E\,e^{b(\sigma^2(\text{expiry} - T)/2)}$ has a strictly positive second derivative at $T$
-  (`dividend_stock_curvature`), and so does the boundary in the time remaining
-  (`dividend_remainingTime_curvature`). It combines the weak logarithmic curvature with the
-  strictly negative speed; no extra speed assumption is made. The classical solution is a
-  hypothesis (`thm:american-put-smooth-boundary`); strict logarithmic curvature is not
-  asserted. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Boundary.dividend_stock_curvature
-
-attribute [blueprint "thm:american-price-snell-envelope"
-  (title := "The binomial American price is the Snell envelope")
-  (statement := /-- Under the risk-neutral coin flips, the Snell envelope of the discounted
-  intrinsic value along the spot path, for Mathlib's conditional expectation on the flip
-  filtration with exercise at every date, is almost surely the binomial American price at time
-  zero. -/)]
-  MathFinLib.americanPrice_eq_snellEnvelope
 
 attribute [blueprint "def:american-price"
   (title := "The American price of an exercise right")
@@ -2946,33 +2670,26 @@ attribute [blueprint "def:american-price"
 
 attribute [blueprint "thm:binomial-american-market"
   (title := "The binomial American put is the market's American price")
-  (statement := /-- For a step $h > 0$ and the risk-neutral probability $q$ of the tree, the
-  American price of the put in the binomial market under the coin flips, the supremum over all
-  stopping rules of the market of the expected deflated exercise value with horizon $T$, is the
-  Bellman price of the tree with $\lfloor T/h \rfloor$ steps: stopping on the grid is discrete
-  stopping, whose value is the Snell envelope's (Snell's theorem). -/)]
+  (statement := /-- For a step $h > 0$ and the risk-neutral probability of the tree, the American
+  price of the put in the binomial market under the coin flips, the supremum over all stopping rules
+  of the market of the expected deflated exercise value with horizon $T$, is the Bellman price of
+  the tree with $\lfloor T/h \rfloor$ steps. That Bellman price is also the Snell envelope of the
+  discounted intrinsic value along the spot path at time zero (`americanPrice_eq_snellEnvelope`).
+  -/)]
   MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff
 
 attribute [blueprint "thm:binomial-american-hedge"
-  (title := "The binomial exercise hedge with predictable consumption")
-  (uses := ["thm:binomial-american-market", "thm:complete-market-scheduled-exercise-hedge",
-    "thm:binomial-representation"])
-  (statement := /-- In a binomial market with no arbitrage and a nonzero initial spot,
-  the American or Bermudan tree value finances a bounded predictable holding, with
-  predictable cumulative consumption. The hedge has the Snell value through maturity.
-  At the first eligible contact, the gross wealth pays the reward and cumulative
-  consumption is zero through that date. -/)]
-  MathFinLib.bermudanPrice_hedgeWithConsumption
-
-attribute [blueprint "thm:binomial-exercise-least-hedging-capital"
   (title := "The binomial exercise value is the least hedging capital")
-  (uses := ["thm:binomial-american-hedge"])
-  (statement := /-- Among bounded predictable trading strategies with increasing
-  predictable consumption and wealth covering every eligible exercise payoff, the
-  smallest initial capital is the Bermudan price of the arbitrage-free binomial
-  tree with nonzero initial spot. The schedule lists steps remaining to maturity.
-  A holder who continues until maturity receives the terminal payoff, even if
-  negative. -/)]
+  (uses := ["thm:binomial-american-market",
+    "thm:complete-market-scheduled-exercise-hedge",
+    "thm:binomial-representation"])
+  (statement := /-- In a binomial market with no arbitrage and nonzero initial spot, among bounded
+  predictable trading strategies with increasing predictable consumption and wealth covering every
+  eligible exercise payoff, the smallest initial capital is the Bermudan (or American) tree price. A
+  hedge attaining it follows the Snell value through maturity and pays the reward at the first
+  eligible contact with no consumption before (`bermudanPrice_hedgeWithConsumption`). The schedule
+  lists steps remaining to maturity, and a holder who continues to maturity receives the terminal
+  payoff even if negative. -/)]
   MathFinLib.bermudanPrice_isLeast_exerciseSuperhedge
 
 attribute [blueprint "thm:american-put-premium"
@@ -3252,6 +2969,14 @@ attribute [blueprint "thm:hjm-affine-models"
   continuous and the forward curve at that observation is jointly measurable. -/)]
   MathFinLib.HJM.HJMModel.HasExponentialVol.bond_affine
 
+attribute [blueprint "thm:ho-lee-hjm"
+  (title := "The Ho–Lee model in HJM form")
+  (statement := /-- The Ho–Lee model, with constant forward volatility $\sigma$, is an HJM model on
+  $[0,H]$, and its forward drift satisfies the drift condition $\alpha(s,u) =
+  \sigma(s,u)\,\sigma^*(s,u)$ for $s \le u$. This verifies the condition for this model; the HJM
+  theorem that no arbitrage forces it is `thm:hjm-drift-condition`. -/)]
+  MathFinLib.HJM.hoLee_drift_condition
+
 attribute [blueprint "thm:zero-coupon-bond-price"
   (title := "The zero-coupon bond price is a price")
   (statement := /-- In any market whose numéraire is the money market $e^{rt}$, under any
@@ -3336,6 +3061,27 @@ attribute [blueprint "thm:black76-caplet"
   measure (a hypothesis, not derived from a rate model), the caplet is worth
   $P(0,T_1)\,\delta\,[F\Phi(d_1) - K\Phi(d_2)]$. -/)]
   MathFinLib.Contracts.value_caplet_black76
+
+attribute [blueprint "thm:hull-white-bond-option"
+  (title := "Hull–White bond options and caplets")
+  (statement := /-- In the Hull–White short-rate model ($\kappa > 0$, $\sigma \ne 0$, continuous
+  target $\theta$, driven by a pre-Brownian motion), where the underlying of the option at $T_0 > 0$
+  is the model's price of the zero-coupon bond maturing at $T_1 > T_0$, the European put on that
+  bond with strike $k > 0$ is worth $k\,P(0,T_0)\,\Phi(-d_2) - P(0,T_1)\,\Phi(-d_1)$, with total
+  volatility the Vasicek bond loading $B(T_1 - T_0)$ times the standard deviation of the short rate
+  at $T_0$. The caplet on the simple rate of the same period is $1 + \delta K$ such puts at strike
+  $1/(1+\delta K)$, given the model that ties the rate to the bond and integrability of the
+  discounted payoff (`value_caplet_hullWhite`). The lognormality that `thm:black76-caplet` assumes
+  is derived here. -/)]
+  MathFinLib.Contracts.value_bondPut_hullWhite
+
+attribute [blueprint "thm:black-swaption"
+  (title := "Black's swaption formula")
+  (statement := /-- In a swap model, under the annuity measure, if the swap rate fixing at $T_0$ is
+  lognormal with forward $F$ and volatility $\sigma'$, the European payer swaption with strike $K$
+  is worth the annuity times $F\,\Phi(d_1) - K\,\Phi(d_2)$ (`blackPayerSwaption`). The lognormal law
+  of the swap rate is a hypothesis; no short-rate model is shown to satisfy it. -/)]
+  MathFinLib.Contracts.value_payerSwaption_black
 
 attribute [blueprint "thm:affine-bond-pde"
   (title := "Affine bond prices solve the term-structure equation")
@@ -3515,6 +3261,17 @@ attribute [blueprint "thm:intensity-default-model"
   with $\Lambda(t) = \int_0^t h$ has survival probability $P(\tau > t) = e^{-\Lambda(t)}$. A
   deterministic intensity: a stochastic intensity is not covered. -/)]
   MathFinLib.Cox.cox_survival_timeVarying
+
+attribute [blueprint "thm:cds-par-spread"
+  (title := "CDS value and par spread")
+  (statement := /-- For a default time with survival function $S$, deterministic discounting and a
+  payment grid with nonzero risky annuity, the credit default swap bought at spread $s$ with
+  recovery $R$ is worth zero exactly when $s$ is $(1-R)$ times the discounted grid default losses
+  divided by the grid annuity. Under the Cox default time built from a continuous positive intensity
+  with divergent cumulative hazard, the contract is worth $(1-R)$ times the losses less $s$ times
+  the annuity (`value_cdsBuyer_coxDefaultTime`). Default is observed on the grid and premium accrued
+  at default is not included. -/)]
+  MathFinLib.Contracts.value_cdsBuyer_eq_zero_iff
 
 attribute [blueprint "thm:merton-credit-spread"
   (title := "Merton's credit spread")
@@ -3702,6 +3459,14 @@ attribute [blueprint "thm:market-carr-madan"
   $C(K)$ are the market's prices of the European put and call at strike $K$ and maturity $T$.
   Bounded strike range and zero rates only. -/)]
   MathFinLib.Market.IsPricingMeasure.integral_eq_carrMadan
+
+attribute [blueprint "thm:static-replication"
+  (title := "Static replication of a piecewise-linear payoff")
+  (statement := /-- In a market whose asset is nonnegative at $T$, the claim paying a
+  piecewise-linear function of the asset at $T$ has, under any measure, the price of its static
+  hedge, a portfolio of a bond, a forward and finitely many calls. No pricing measure is needed.
+  -/)]
+  MathFinLib.Market.price_pay_eq_price_staticHedge
 
 attribute [blueprint "thm:model-free-variance"
   (title := "Model-free implied variance as a $1/K^2$ strip of options")
@@ -3938,8 +3703,12 @@ attribute [blueprint "thm:uncorrelated-portfolio-diversification"
 
 attribute [blueprint "def:equicorrelation-matrix"
   (title := "Equicorrelation matrix")
-  (statement := /-- The finite matrix $C_\rho$ has unit diagonal and every off-diagonal entry
-  equal to $\rho$. -/)]
+  (statement := /-- The finite matrix $C_\rho$ has unit diagonal and every off-diagonal entry equal
+  to $\rho$. An equally weighted index of assets with volatilities $\sigma_i$ and this correlation
+  has variance $((1-\rho)\sum_i \sigma_i^2 + \rho(\sum_i\sigma_i)^2)/d^2$
+  (`indexVar_equicorrelation_flat_weights`), and with a common variance $v \ge 0$ and $\rho \le 1$
+  every fully invested portfolio has variance at least $\rho v$
+  (`mul_le_dotProduct_mulVec_equicorrelated`). -/)]
   MathFinLib.equicorrelationMatrix
 
 attribute [blueprint "thm:equicorrelation-psd"
@@ -3947,14 +3716,6 @@ attribute [blueprint "thm:equicorrelation-psd"
   (statement := /-- For $d \ge 2$, the $d \times d$ equicorrelation matrix is positive
   semidefinite exactly when $-1/(d-1) \le \rho \le 1$. -/)]
   MathFinLib.posSemidef_equicorrelationMatrix_iff
-
-attribute [blueprint "thm:equicorrelated-flat-index-variance"
-  (title := "Variance of an equally weighted equicorrelated index")
-  (statement := /-- With covariance kernel $\Sigma_{ij}=\sigma_i\sigma_j(C_\rho)_{ij}$, the
-  equally weighted index of $d$ assets has variance
-  $((1-\rho)\sum_i \sigma_i^2+\rho(\sum_i\sigma_i)^2)/d^2$. Both sides are zero if $d=0$,
-  using Lean's convention for division by zero. -/)]
-  MathFinLib.indexVar_equicorrelation_flat_weights
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
@@ -4308,33 +4069,24 @@ attribute [blueprint "thm:kelly-is-log-optimal"
 
 attribute [blueprint "thm:glosten-milgrom-quote"
   (title := "Glosten–Milgrom bid and ask quotes")
-  (statement := /-- On a finite measure space, the conditional expectation of the asset value
-  given the trade direction equals almost everywhere the ask $\int V\,d\mu[\cdot\mid B]$ on
-  the buy event and the bid $\int V\,d\mu[\cdot\mid B^c]$ on the sell event
-  (`condExp_payoff_eq_quote`). In the sequential model these are the dealer's quotes after the
-  first order: almost surely the ask if it is a buy and the bid if it is a sell. -/)]
+  (statement := /-- On a finite measure space, the conditional expectation of the asset value given
+  the trade direction equals almost everywhere the ask $\int V\,d\mu[\cdot\mid B]$ on the buy event
+  and the bid $\int V\,d\mu[\cdot\mid B^c]$ on the sell event (`condExp_payoff_eq_quote`). In the
+  sequential model these are the dealer's quotes after the first order: almost surely the ask if it
+  is a buy and the bid if it is a sell. In the one-trade model with value prior in $(0,1)$, a
+  positive share of informed traders and two asset values $V_L < V_H$, the spread is strictly
+  positive (`Execution.spread_pos_of_model`). -/)]
   MathFinLib.Execution.gmQuote_one_ae_eq_quote
 
 attribute [blueprint "thm:conditional-expectation-pricing-measure"
-  (title := "A conditional-expectation process is priced by its own measure")
-  (statement := /-- For a probability measure $P$, a filtration $\mathcal G$ on $\mathbb N$ and
-  an arbitrary value $V$, $P$ is a pricing measure, at every horizon, of the discrete market
-  with unit numéraire whose asset is $n \mapsto \mathbb E_P[V \mid \mathcal G_n]$, because
-  that process is a $P$-martingale and the equivalent martingale measure $P$ of it is a pricing
-  measure. That the Glosten–Milgrom dealer's quotes along a sequence of trades are such
-  conditional expectations is not part of this statement. -/)]
+  (title := "Efficient prices are martingales")
+  (statement := /-- For a probability measure $P$, a filtration $\mathcal G$ on $\mathbb N$ and a
+  value $V$, $P$ is a pricing measure, at every horizon, of the discrete market with unit numéraire
+  whose asset is $n \mapsto \mathbb E_P[V \mid \mathcal G_n]$. Two microstructure models supply such
+  prices: the sequential Glosten–Milgrom dealer's quote after $n$ orders is $\mathbb E_P[V \mid
+  \mathcal G_n]$ (`gmQuote_isPricingMeasure`), and the one-period Kyle market maker's price is the
+  conditional expectation of the value given the order flow (`kyleMarket_isPricingMeasure`). -/)]
   MathFinLib.Execution.isPricingMeasure_toMarket_condExp
-
-attribute [blueprint "thm:glosten-milgrom-pricing-measure"
-  (title := "The Glosten–Milgrom quote sequence is a martingale for the dealer's measure")
-  (statement := /-- In the sequential Glosten–Milgrom model with value prior $\theta \in (0,1)$,
-  informed share $p \in [0,1)$, informed traders trading on the value and uninformed traders
-  tossing a fair coin, independently across trades, the dealer's quote after $n$ orders
-  (the belief iterated by the one-trade Bayes updates) is almost surely the
-  conditional expectation $\mathbb E_P[V \mid \mathcal G_n]$ of the value given the first $n$
-  order directions; hence $P$ is a pricing measure of the discrete market whose asset is
-  the quote process. -/)]
-  MathFinLib.Execution.gmQuote_isPricingMeasure
 
 attribute [blueprint "thm:kyle-equilibrium"
   (title := "Kyle single-period equilibrium")
@@ -4357,19 +4109,6 @@ attribute [blueprint "thm:kyle-equilibrium-unique"
   $\varphi(v) = (\sigma/\tau)(v - m)$ at every $v$ and the price is
   $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
   MathFinLib.kyleEquilibrium_iff
-
-attribute [blueprint "thm:kyle-market-pricing-measure"
-  (title := "The Kyle market is priced by its own measure")
-  (statement := /-- In the one-period Kyle model with Gaussian fundamental value and noise trading, let
-  $\lambda = \beta\sigma_v^2/(\beta^2\sigma_v^2 + \sigma_u^2)$. The market maker's price
-  process, $p_0$ before the order flow is observed and $p_0 + \lambda\,(\text{order flow})$
-  after, is almost surely the conditional-expectation process
-  $n \mapsto \mathbb E_P[v \mid \mathcal G_n]$ along the filtration generated by the order
-  flow (at the first date this is the efficiency identity). Hence $P$ is a pricing measure of the
-  discrete market whose traded asset is the market maker's own price: $P$ prices the market it
-  trades. That the equilibrium coefficients $\beta = \sigma_u/\sigma_v$ and
-  $\lambda = \sigma_v/(2\sigma_u)$ exist is `thm:kyle-equilibrium`. -/)]
-  MathFinLib.kyleMarket_isPricingMeasure
 
 -- ===== risk/measures: Risk measures =====
 
@@ -4821,14 +4560,6 @@ attribute [blueprint "thm:gaussian-risk-kkt-sufficiency"
   `valueAtRisk_portfolio_le_of_kkt` uses the normal quantile at $\alpha \in (1/2,1)$. -/)]
   MathFinLib.expectedShortfall_portfolio_le_of_kkt
 
-attribute [blueprint "thm:equicorrelated-systematic-floor"
-  (title := "Systematic variance floor under equicorrelation")
-  (statement := /-- For a kernel with common variance $v\ge0$ and common pairwise
-  covariance $\rho v$ with $\rho\le1$, the quadratic form $w^\top\Sigma w$ is at least
-  $\rho v$ whenever $\sum_i w_i=1$. The exact difference
-  $v(1-\rho)\sum_i w_i^2$ follows from `dotProduct_mulVec_equicorrelated_of_sum_eq_one`. -/)]
-  MathFinLib.mul_le_dotProduct_mulVec_equicorrelated
-
 attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
   (title := "Equal weights minimize expected shortfall under equicorrelation")
   (statement := /-- For a nonempty set of jointly Gaussian losses of common mean, common
@@ -4853,6 +4584,22 @@ attribute [blueprint "thm:var-not-subadditive"
   $\mathrm{VaR}_\alpha(L_1) + \mathrm{VaR}_\alpha(L_2) < \mathrm{VaR}_\alpha(L_1 + L_2)$ holds
   at every level (`valueAtRisk_add_gt_of_paretoHalf`). -/)]
   MathFinLib.valueAtRisk_sum_bernoulli_superadditive_iff
+
+attribute [blueprint "thm:gaussian-var-subadditive"
+  (title := "When Gaussian value at risk is subadditive")
+  (statement := /-- For a jointly Gaussian pair of losses with $\mathrm{Cov}(X_1,X_2) <
+  \sigma_1\sigma_2$ and $\alpha \in (0,1)$, $\mathrm{VaR}_\alpha(X_1+X_2) \le
+  \mathrm{VaR}_\alpha(X_1) + \mathrm{VaR}_\alpha(X_2)$ holds if and only if $\alpha \ge 1/2$. -/)]
+  MathFinLib.valueAtRisk_add_le_iff_of_hasGaussianLaw
+
+attribute [blueprint "thm:var-dual-bound"
+  (title := "The dual bound for value at risk under dependence uncertainty")
+  (statement := /-- Given losses with known marginal laws and nonnegative integrable functions $f_i$
+  with $\sum_i f_i(x_i) \ge 1$ whenever $\sum_i x_i > s$ and $\sum_i \int f_i\,d\mu_i \le 1-\alpha$,
+  the value at risk of the sum is at most $s$ under every dependence. This is the weak half of
+  Rüschendorf's duality; that the best such bound is the worst-case value at risk is not proved.
+  -/)]
+  MathFinLib.valueAtRisk_sum_le_of_dual
 
 attribute [blueprint "thm:euler-allocation"
   (title := "Euler allocation of Gaussian value at risk")
@@ -4974,15 +4721,17 @@ attribute [blueprint "thm:large-portfolio-limit"
   (`oneFactor_measureReal_iInter_default_eq_gaussianFactorCopula`). -/)]
   MathFinLib.tendsto_oneFactorLossFraction_ae
 
--- ===== risk/exposure: Exposure =====
+attribute [blueprint "thm:irb-value-at-risk"
+  (title := "The large-portfolio value at risk (Vasicek–Gordy)")
+  (statement := /-- In the one-factor Gaussian model with common default probability and asset
+  correlation $\rho < 1$, idiosyncratic factors pairwise independent, the value at risk at level
+  $\alpha \in (0,1)$ of the default fraction of $m$ names tends, as $m \to \infty$, to the
+  asymptotic single-risk-factor quantile (`asrfQuantile`), the quantile inside the Basel IRB
+  formula; it is also the value at risk of the conditional default probability
+  (`valueAtRisk_oneFactorPD`). Homogeneous portfolio, unit loss given default. -/)]
+  MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction
 
-attribute [blueprint "thm:potential-future-exposure"
-  (title := "Potential future exposure")
-  (statement := /-- For $Z \sim N(0,1)$, $\sigma \ge 0$, $\alpha \in (0,1)$ and the exposure
-  $V_s = m + \sigma\sqrt{s}\,Z$, $\mathrm{PFE}_\alpha(s) = \max(m +
-  \sigma\sqrt{s}\,\Phi^{-1}(\alpha), 0)$. Gaussian exposure profile only: no exposure
-  dynamics, netting or collateral. -/)]
-  MathFinLib.CVA.potentialFutureExposure_gaussian
+-- ===== risk/exposure: Exposure =====
 
 -- ===== risk/insurance: Collective risk =====
 
