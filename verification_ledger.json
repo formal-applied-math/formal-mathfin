@@ -3814,9 +3814,9 @@
     "mf-fx-forward-market": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-22",
-      "elapsed_s": 3.8,
-      "input_hash": "7d140eabf20a353ccbb56483914cb9887b1c7aee738b4aa884e1ebddb7649e76",
-      "verified_at_commit": "0de0d22"
+      "elapsed_s": 3.6,
+      "input_hash": "29542ea6742a5c8b09d4715bf3574c132653f93c4ce13598f64600531cc9623d",
+      "verified_at_commit": "702a05d"
     },
     "mf-fx-smile-quotes": {
       "benchmark_file": "volatility_smile.json",
