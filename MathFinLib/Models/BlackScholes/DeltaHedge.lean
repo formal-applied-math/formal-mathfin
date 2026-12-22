@@ -15,10 +15,11 @@ public import MathFinLib.Probability.Gaussian.NormalTail
 # The Black–Scholes delta hedge replicates the call
 
 In the risk-neutral Black–Scholes model `S_t = S₀·exp((r − σ²/2)t + σ B_t)` the call is
-replicated by the delta hedge (the self-financing equation is `europeanCall_selfFinancing`; no
-strategy structure is defined). With `C(t, S) = bsCallFormula K r σ S (T − t)` the call price
-at time `t`, the discounted price `e^{−rt} C(t, S_t)` is the initial price plus the gains of
-holding `Δ(s, S_s) = Φ(d₁(S_s, T − s))` shares:
+replicated by the delta hedge (its self-financing equation is `europeanCall_selfFinancing`, and
+`europeanCall_isSelfFinancing` states it for the strategy). With
+`C(t, S) = bsCallFormula K r σ S (T − t)` the call price at time `t`, the discounted price
+`e^{−rt} C(t, S_t)` is the initial price plus the gains of holding
+`Δ(s, S_s) = Φ(d₁(S_s, T − s))` shares:
 
   `e^{−rt} C(t, S_t) = C(0, S₀) + ∫₀ᵗ Δ(s, S_s) · σ e^{−rs} S_s dB_s`
   (`bs_delta_hedge_replication`)
@@ -43,8 +44,7 @@ as `t → T⁻` (`tendsto_bsCallFormula_gbm_payoff`, the analytic core in
 
 Not proved here: the identity up to `t = T` itself (the hedge's gain integral is stated only on
 `[0, T']` for `T' < T`; the two theorems together say the discounted value converges to the
-payoff, not that the integral identity extends to `T`); that the strategy is
-admissible or self-financing in the sense of a trading-strategy structure; that the stochastic
+payoff, not that the integral identity extends to `T`); that the stochastic
 integral `∫ Δ σ S̃ dB` equals `∫ Δ d S̃` as an integral against the semimartingale `S̃`.
 
 ## Main definitions

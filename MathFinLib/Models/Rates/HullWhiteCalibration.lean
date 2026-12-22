@@ -290,8 +290,9 @@ short rate's Wiener part `σ∫₀ᵗ e^{−κ(t−u)} dB_u` — is the Vasicek 
 /-- **The HW short rate in Wiener representation** (the counterpart of the Vasicek
 short rate of `VasicekSDEGaussian`), defined as `r_t = α(t) + σ·∫₀ᵗ e^{−κ(t−u)} dB_u`
 with `α` the particular solution `deterministic θ κ r₀` and the diffusion kernel the
-Vasicek `vasicekKernelLp` reused verbatim. That it solves the HW SDE is
-the modelling bridge, not proved here. -/
+Vasicek `vasicekKernelLp` reused verbatim. At each time it is almost surely the path that solves
+the HW SDE (`shortRate_ae_eq_gaussRatePath` and `gaussRatePath_solves_sde`, in
+`GaussianShortRateSDE.lean`). -/
 noncomputable def shortRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   deterministic θ κ r₀ (t : ℝ)

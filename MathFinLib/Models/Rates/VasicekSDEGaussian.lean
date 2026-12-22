@@ -16,8 +16,8 @@ public import MathFinLib.Models.Rates.VasicekSDE
 rate `r_t ~ N(mean, var)` as closed-form `def`s, in the `BSCallHyp` style.
 
 This file **derives** that law for the short rate in its Wiener representation. The Vasicek
-SDE `dr_t = κ(θ − r_t)dt + σ dB_t` has, as a textbook fact cited and not proved here, the
-solution
+SDE `dr_t = κ(θ − r_t)dt + σ dB_t` has the solution (`gaussRatePath_solves_sde` and
+`vasicekShortRate_ae_eq_driver`, in `Models/Rates/GaussianShortRateSDE.lean`)
 
   `r_t = r₀ e^{−κt} + θ(1 − e^{−κt}) + σ ∫₀ᵗ e^{−κ(t−s)} dB_s`,
 
@@ -159,8 +159,8 @@ noncomputable def vasicekDiffusionTerm (hB : IsPreBrownianReal B μ) (κ σ : �
   σ * (wienerIntegralLp B hB T (vasicekKernelLp κ hκ T) ω)
 
 /-- **Vasicek terminal law, derived.** The short rate in its Wiener representation
-`r_T = vasicekSDEMean + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` (the textbook solution of the Vasicek SDE;
-that it solves the SDE is cited, not proved) has the
+`r_T = vasicekSDEMean + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` (the solution of the Vasicek SDE:
+`gaussRatePath_solves_sde`, in `GaussianShortRateSDE.lean`) has the
 Gaussian law `N(vasicekSDEMean, vasicekSDEVariance)` — the closed form `VasicekSDE.lean`
 posited is now a theorem. -/
 theorem vasicekShortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ)

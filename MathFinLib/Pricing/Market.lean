@@ -58,8 +58,8 @@ rates models is the price at `t` of one unit paid at `T`
 Changing the numéraire changes the measure and not the price: the market with numéraire `N`
 in place of `B` prices a payment at `T` under the numéraire measure `Q^N` exactly as the original
 market does under `Q` (`price_pay_withNumeraire`, the change-of-numéraire theorem
-`changeOfNumeraire` read through the price). That `Q^N` is a pricing measure of the new market is
-not proved here.
+`changeOfNumeraire` read through the price). When `N / B` is a `Q`-martingale, `Q^N` is a pricing
+measure of the new market (`Market.IsPricingMeasure.withNumeraire`).
 
 On a finite sample space the price of a single payment is `statePricePricing` with the state
 prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), non-negative for every
