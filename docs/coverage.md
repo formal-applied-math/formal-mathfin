@@ -270,7 +270,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One updated `full` entry in `benchmarks/interest_rates.json` (statements moved to the new
 API, content unchanged) and one new `full` entry in `benchmarks/brownian_motion.json`;
-corpus counts 1184 → 1185 results; `full` 1147 → 1148. A hypothesis-diet refactor of
+one more result, `full`. A hypothesis-diet refactor of
 `MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
 maintainer's asks in issue #731:
 
@@ -6744,18 +6744,20 @@ values always equal the fees accrued on the side of
 the tick away from the current price (`FarSide` invariant, `V3FeeState.fresh` starts in it,
 every run preserves it), so the eq. 6.19 formula equals the fees accrued at ticks inside
 the range wherever the current tick is, and the per-unit-of-liquidity collection of
-eq. 6.28 holds over any run (`uncollectedFees_eq`; the invariant's payoff lemma is internal
-bookkeeping). The value side composes with
+eq. 6.28 holds over any run (`uncollectedFees_eq`; `farSide_fresh` and `farSide_run`
+supply its hypothesis). The value side composes with
 the priced substrate: adjacent equal-liquidity ranges merge (`v3PositionValue_merge`) and a
 ladder of boundaries telescopes (`v3PositionValue_ladder`), and paying the position
 `lpPayoff L a b T` together with its uncollected fee `f` at `T` is priced additively —
 position price plus `f` times the discounted unit claim, under any measure with both legs
-integrable (`price_lpPayoff_add_feeClaim`, composing with `price_lpPayoff`).
+integrable (`price_lpPayoff_add_feeClaim`, composing with `price_lpPayoff`). The fee is already
+accrued and held in the token that prices are quoted in. Fees in the other token are not priced.
 Scope: the crossing flip and invariant are proved for the discrete event model above; the
 protocol's tick-initialization value is modeled as the fresh pool, not derived from the
 contract's storage layout; fees accrue at the current tick's cell only (a multi-tick swap
 is a sequence of such events); no swap-execution dynamics, no oracle content, no withdrawal
 mechanics.
+
 ### Repricing a futures curve with a time-dependent log spot level
 
 The entry `mf-log-price-futures-calibration` proves two expectation identities for the model

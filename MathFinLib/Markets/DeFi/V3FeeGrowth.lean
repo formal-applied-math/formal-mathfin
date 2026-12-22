@@ -27,10 +27,11 @@ adjacent tick, and the invariant that each stored value equals the fees accrued 
 tick away from the current price.
 
 The position's value side connects through the priced substrate: the uncollected fee of eq. 6.28,
-`f_u = l·(f_r(t₁) − f_r(t₀))`, is a deterministic amount of the token, and paying it at `T`
-alongside the concentrated-liquidity position `lpPayoff` prices additively — the position leg is
-the discounted `v3PositionValue` integral (as in the library's `price_lpPayoff`), the fee leg is
-`f_u` times the discounted unit claim.
+`f_u = l·(f_r(t₁) − f_r(t₀))`, already accrued and held in the token that prices are quoted in, is a
+fixed amount, and paying it at `T` alongside the concentrated-liquidity position `lpPayoff` prices
+additively: the position leg is the discounted `v3PositionValue` integral (as in the library's
+`price_lpPayoff`), the fee leg is `f_u` times the discounted unit claim. Fees in the other token are
+worth `f_u` times its price at `T`, and fees still to accrue are random. Neither is priced here.
 
 ## Main definitions
 
@@ -49,10 +50,11 @@ the discounted `v3PositionValue` integral (as in the library's `price_lpPayoff`)
 
 * `feeGrowthInside_eq_outside_sub`: while the current tick is in the range, `f_r` reads off the
   two boundary ticks' stored values and the global growth (eq. 6.19 with 6.17 and 6.18).
-* `uncollectedFees_eq`: under the invariant (`FarSide`, preserved by every run from a fresh
-  pool), `feeGrowthInside` equals the growth below the upper boundary tick less the growth
-  below the lower one, wherever the current tick is; and over any run, its growth is the fees
-  accrued at ticks in the range over the run (eq. 6.28 per unit of liquidity).
+* `farSide_fresh`, `farSide_run`: a fresh pool satisfies the invariant, and every run preserves it.
+* `uncollectedFees_eq`: under the invariant, `feeGrowthInside` equals the growth below the upper
+  boundary tick less the growth below the lower one, wherever the current tick is; and over any
+  run, its growth is the fees accrued at ticks in the range over the run (eq. 6.28 per unit of
+  liquidity).
 * `v3PositionValue_merge`, `v3PositionValue_ladder`: adjacent equal-liquidity ranges merge —
   the value over a span is the sum of the per-range pieces, telescoping over a ladder of
   boundaries.
@@ -281,7 +283,8 @@ every tick's stored outside value `0`. -/
 def V3FeeState.fresh (tick : ℤ) : V3FeeState :=
   ⟨tick, fun _ => 0, 0⟩
 
-private theorem farSide_fresh (tick : ℤ) : FarSide (V3FeeState.fresh tick) [] := by
+/-- A fresh pool satisfies the invariant with an empty accrual record. -/
+theorem farSide_fresh (tick : ℤ) : FarSide (V3FeeState.fresh tick) [] := by
   refine ⟨rfl, fun i => ?_⟩
   by_cases h : (V3FeeState.fresh tick).tick ≥ i
   · rw [ite_eq_left h]
@@ -291,7 +294,8 @@ private theorem farSide_fresh (tick : ℤ) : FarSide (V3FeeState.fresh tick) [] 
     simp only [V3FeeState.fresh, growthAbove]
     rfl
 
-private theorem farSide_step (s : V3FeeState) (rec : List (ℤ × ℝ)) (e : V3FeeEvent)
+/-- One event preserves the invariant, with its accrual appended to the record. -/
+theorem farSide_step (s : V3FeeState) (rec : List (ℤ × ℝ)) (e : V3FeeEvent)
     (h : FarSide s rec) :
     FarSide (s.step e) (rec ++ s.accruals [e]) := by
   obtain ⟨hg, ho⟩ := h
@@ -365,7 +369,9 @@ private theorem farSide_step (s : V3FeeState) (rec : List (ℤ × ℝ)) (e : V3F
           omega
         · rw [ite_eq_right (not_le.mpr hg2)]
 
-private theorem farSide_run (s : V3FeeState) (rec : List (ℤ × ℝ)) (h : FarSide s rec)
+/-- **Every run preserves the invariant.** With `farSide_fresh` this supplies the hypothesis of
+`uncollectedFees_eq` for any pool reached from a fresh one. -/
+theorem farSide_run (s : V3FeeState) (rec : List (ℤ × ℝ)) (h : FarSide s rec)
     (evs : List V3FeeEvent) :
     FarSide (s.run evs) (rec ++ s.accruals evs) := by
   cases evs with
@@ -378,8 +384,8 @@ private theorem farSide_run (s : V3FeeState) (rec : List (ℤ × ℝ)) (h : FarS
 current tick is** (eq. 6.19 read through the invariant): for a pool in the `FarSide` invariant,
 the eq. 6.19 formula equals the fees accrued below `iu` less the fees accrued below `il` — at
 every position of the current tick, which is what makes the eqs. 6.17 and 6.18 case split
-work. The eq. 6.19 reading inside the range is the special case `il ≤ iu`. -/
-private theorem feeGrowthInside_eq_below_sub (s : V3FeeState) (rec : List (ℤ × ℝ))
+work. -/
+theorem feeGrowthInside_eq_below_sub (s : V3FeeState) (rec : List (ℤ × ℝ))
     (h : FarSide s rec) (il iu : ℤ) :
     feeGrowthInside s.growth s.outside s.tick il iu
       = growthBelow rec iu - growthBelow rec il := by
@@ -482,13 +488,14 @@ theorem v3PositionValue_ladder (L : ℝ) (t : ℕ → ℝ) (s : ℝ) (n : ℕ) (
 /-! ## The priced fee claim -/
 
 /-- **The uncollected fee is priced additively** (eq. 6.28, priced): paying the
-concentrated-liquidity position `lpPayoff L a b T` and its uncollected fee `f` at `T` is worth
-the position's price plus `f` times the discounted unit claim. The uncollected fee
-`f_u = l·(f_r(t₁) − f_r(t₀))` of eq. 6.28 — the per-unit-of-liquidity growth of `f_r` scaled by
-the position's liquidity — is a deterministic amount of the token, so its claim pays the same
-amount in every scenario. The identity holds under any measure `Q`, with both legs' deflated
-present values integrable; the position's leg is the discounted `v3PositionValue` integral, by
-`eval_lpPayoff` as in the library's `price_lpPayoff`. -/
+concentrated-liquidity position `lpPayoff L a b T` and its uncollected fee `f` at `T` is worth the
+position's price plus `f` times the discounted unit claim. The uncollected fee `f_u = l·(f_r(t₁) −
+f_r(t₀))` of eq. 6.28 — the per-unit-of-liquidity growth of `f_r` scaled by the position's
+liquidity — is a fixed amount once accrued, and pays the same in every scenario when it is held in
+the token that prices are quoted in. Fees in the other token are not covered. The identity holds
+under any measure `Q`, with both legs' deflated present values integrable; the position's leg is
+the discounted `v3PositionValue` integral, by `eval_lpPayoff` as in the library's
+`price_lpPayoff`. -/
 theorem price_lpPayoff_add_feeClaim {Ω : Type*} [MeasurableSpace Ω] (M : Market Unit Ω)
     (Q : Measure Ω) (T : ℝ≥0) (L a b f : ℝ) (ha : 0 < a)
     (hab : a ≤ b)
