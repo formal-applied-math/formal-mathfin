@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibTest.Automation
+public import MathFinLibTest.Builder
 public import MathFinLibTest.CreditGrid
 public import MathFinLibTest.Manual
 public import MathFinLibTest.MarketFTAP
