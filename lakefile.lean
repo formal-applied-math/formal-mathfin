@@ -11,7 +11,7 @@ package MathFinLib where
     ⟨`relaxedAutoImplicit, false⟩,
     ⟨`weak.linter.mathlibStandardSet, true⟩
   ]
-  -- Advisory environment-linter gate. `lake lint` runs Batteries' canonical
+  -- Environment-linter gate. `lake lint` runs Batteries' canonical
   -- `runLinter` over the MathFinLib package's declarations — the SAME mechanism
   -- Mathlib uses (`lintDriver := "batteries/runLinter"`), so we consume the
   -- upstream tool rather than re-implement it. The default `@[env_linter]`
@@ -20,9 +20,8 @@ package MathFinLib where
   -- lens-6 (idiomatic register: `simpNF`, `defLemma`, `dupNamespace`).
   -- `lintDriverArgs` scopes the lint to the `MathFinLib` package root
   -- (`getDeclsInPackage MathFinLib`), so Mathlib/BrownianMotion declarations are
-  -- not linted. Run on-demand + advisory via `.github/workflows/lint.yml`
-  -- (workflow_dispatch): it reports an inventory to triage, it does NOT gate
-  -- the per-push build (build.yml stays the enforced soundness floor).
+  -- not linted. It gates every push (build.yml's `lean-action` step runs the
+  -- `lintDriver`); `.github/workflows/lint.yml` runs it on demand.
   lintDriver := "batteries/runLinter"
   lintDriverArgs := #["MathFinLib"]
 

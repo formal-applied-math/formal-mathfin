@@ -154,7 +154,7 @@ theorem lognormalTerminalPDF_nonneg_via_strike_convexity
   rw [(breedenLitzenberger hS₀ hσ hK hT).deriv] at h
   exact (mul_nonneg_iff_of_pos_left (Real.exp_pos _)).mp h
 
-/-! ## Change of variables to standard normal (folded from `LognormalCOV.lean`)
+/-! ## Change of variables to standard normal
 
 The implied PDF and the standard-normal PDF are related by the substitution
 `K ↦ z = −bsd2(K)`, whose Jacobian is `dz/dK = −1/(K σ √T)`. The

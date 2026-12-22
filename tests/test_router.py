@@ -137,9 +137,8 @@ def test_tooling_packages_not_imported_by_library() -> None:
             raise AssertionError(
                 f"{path} imports the tooling-only package {m.group(1)} — "
                 "library/benchmark code must never depend on the scout "
-                "toolchain (see ledger.PIN_EXCLUDED_PACKAGES; hammer pilot "
-                "files live under tests/, Architect only in "
-                "MathFinLib/Blueprint.lean and MathFinLibTools/)."
+                "toolchain (see ledger.PIN_EXCLUDED_PACKAGES; Architect only "
+                "in MathFinLib/Blueprint.lean and MathFinLibTools/)."
             )
 
 

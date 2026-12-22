@@ -11,8 +11,6 @@ __pycache__/
 decl-index.json
 frontier-index.json
 examples-index.json
-lean/.lake/
-lean/build/
 *.olean
 
 # Editor / agent local state

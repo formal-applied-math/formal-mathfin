@@ -49,7 +49,6 @@ library's own vocabulary; the [README](../README.md) gives the main results and 
 | [`roadmap.md`](roadmap.md) | Strategy: depth before breadth, and how a new area is admitted. |
 | [`values-review.md`](values-review.md) | The judgment review that closes each session adding proof content, and its record. |
 | [`palomar.md`](palomar.md) | The three Palomar entries and their Comparator checks. |
-| [`hammer-pilot-2026-06-06.md`](hammer-pilot-2026-06-06.md) | The LeanHammer pilot, why its verdict has expired, and how to re-test it. |
 
 ## Data the tools read
 

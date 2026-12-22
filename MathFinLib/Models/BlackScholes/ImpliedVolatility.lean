@@ -195,7 +195,7 @@ theorem exists_impliedVol_gt_of_bsCallFormula_lt {K r T S σ₀ C : ℝ} (hK : 0
   exact ⟨σ, hσ.1, hσC, fun σ' hσ' h ↦
     implied_volatility_unique hK hT hS hσ' (hσ₀.trans hσ.1) (h.trans hσC.symm)⟩
 
-/-! ## Newton-Raphson iteration (folded from `NewtonRaphsonIV.lean`)
+/-! ## Newton-Raphson iteration
 
 The Newton iteration `σ_{n+1} = σ_n − f(σ_n)/f'(σ_n)` for root-finding. In
 the BS implied-vol setting, `f(σ) = bsCallFormula(σ) − C_obs` and `f'(σ) = vega(σ) > 0`

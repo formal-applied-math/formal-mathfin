@@ -36,8 +36,6 @@ PRESERVED_FILES = {
     "docs/migration-v3.md",
     "docs/research-problems/attempts.jsonl",
     "tools/verify/migrate_mathfinlib.py",
-    "tools/verify/move_v2.json",
-    "tools/verify/move_v2.py",
     "verification_ledger.json",
 }
 NAMES = {

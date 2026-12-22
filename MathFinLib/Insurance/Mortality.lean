@@ -128,7 +128,7 @@ theorem gompertz_cumulative_force (B c t : ℝ) (hc : c ≠ 0) :
   simp [Real.exp_zero]
   ring
 
-/-! ## Compound Poisson MGF (folded from `CompoundPoisson.lean`)
+/-! ## Compound Poisson MGF
 
 For `N ~ Poisson(λ)` with iid claim sizes `X_i` of MGF `M_X`, the compound
 Poisson aggregate `S = ∑_{i=1}^N X_i` has MGF `exp(λ · (M_X(t) − 1))`.

@@ -1,6 +1,6 @@
 name: lint
 
-# Advisory ENVIRONMENT-LINTER gate — the machine check for the parts of the
+# ENVIRONMENT-LINTER on demand — the machine check for the parts of the
 # values bar a regex can reach: lens-3 (zero slop — `unusedArguments` flags
 # dead hypotheses, `unusedHavesSuffices` flags dead `have`s, `synTaut` flags
 # bookkeeping tautologies) and lens-6 (idiomatic register — `simpNF`,
@@ -11,34 +11,22 @@ name: lint
 # re-implementing it. `getDeclsInPackage MathFinLib` scopes the lint to our
 # library; Mathlib / BrownianMotion declarations are not linted.
 #
-# ON-DEMAND ONLY (workflow_dispatch) for the FULL suite with its own reporting.
+# This workflow is the on-demand run (workflow_dispatch) with its own report.
+# build.yml already lints every push: `lean-action`'s auto-config runs the
+# configured `lintDriver` as part of its build step, so the env-linter suite is a
+# per-push gate. (A pin bump on 2026-07-27 changed the linter set and surfaced 21
+# unused arguments that way.)
 #
-# CAVEAT, learned the hard way during the 2026-07-27 pin bump: this workflow is
-# not the only place `lake lint` runs. `lean-action`'s auto-config runs the
-# configured `lintDriver` as part of its build step, so build.yml lints on every
-# push too — the env-linter suite has been a de-facto per-push gate all along,
-# and the "deliberately NOT per-push" this comment used to claim was wrong. It
-# passed silently until the bump changed the linter set (batteries moved with
-# Mathlib) and surfaced 21 unused arguments across the library.
+# Two consequences: a linter change upstream can turn build.yml red without a
+# single line of MathFinLib changing, and a workflow that wants a BUILD signal
+# only must pass `lint: "false"` (as pin-bump.yml and the ledger sweep do) or a
+# style finding will look like a build failure.
 #
-# Two consequences worth knowing: a linter change upstream can turn build.yml
-# red without a single line of MathFinLib changing, and any workflow that wants a
-# BUILD signal specifically must pass `lint: "false"` (as pin-bump.yml and the
-# ledger sweep do) or a style finding will masquerade as a build failure.
-# The env-linter suite reports findings that must be TRIAGED, not auto-blocked:
-# some are genuine slop to fix (a real dead argument), some are deliberate
-# conventions to record in `scripts/nolints.json` (e.g. a domain-documenting
-# `_hK` argument), and `docBlame` will flag public declarations missing
-# docstrings (real lens-7 signal, but high-volume — a non-upstreaming library
-# need not chase every one at once). Gating the per-push build on this would
-# stop development on style nits. The ENFORCED per-push floor stays build.yml
-# (green `lake build` + AxiomAudit `#guard_msgs`-pinned axioms + the Python
-# values gates). This job turns lens-3/6 from human-only review into a machine
-# inventory; promote it to PR-advisory (continue-on-error) once a
-# `scripts/nolints.json` baseline is committed.
+# Deliberate conventions (e.g. a domain-documenting `_hK` argument) are recorded
+# in the `scripts/nolints.json` baseline.
 #
 # Runs on the GitHub runner by doctrine — a full-environment lint load must
-# never share the 10 GB local box with the lean-repl daemon (CLAUDE.md
+# never share the maintainer's machine with the lean-repl daemon (CLAUDE.md
 # "Memory doctrine").
 #
 # Fallback if `batteries/runLinter` does not resolve from this workspace:
@@ -71,7 +59,6 @@ jobs:
         # `lake lint` runs the configured lintDriver (batteries/runLinter) with
         # lintDriverArgs (#["MathFinLib"]); the driver self-builds any missing
         # oleans, then runs every default `@[env_linter]` over
-        # `getDeclsInPackage MathFinLib`. It exits 1 on any finding — for this
-        # advisory dispatch job that is the intended signal (an inventory to
-        # triage); it gates no other workflow.
+        # `getDeclsInPackage MathFinLib`. It exits 1 on any finding; this
+        # dispatch job gates no other workflow.
         run: lake lint
