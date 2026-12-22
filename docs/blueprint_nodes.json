@@ -27,6 +27,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -53,7 +54,8 @@
    "def:brownian-natural-filtration",
    "def:local-martingale",
    "thm:feynman-kac-heat-eq",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title":
   "A classical solution of the free-boundary problem is the American put value",
   "text":
@@ -212,18 +214,19 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/ExtendOfNormIsometry.lean"},
  {"uses":
-  ["def:common-filtration-ito-integral",
+  ["def:brownian-natural-filtration",
+   "def:market",
+   "def:pricing-measure",
+   "def:pricing-functional",
+   "def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
    "def:bs-call-price",
-   "def:market",
-   "def:brownian-natural-filtration",
-   "def:gbm",
    "thm:girsanov-brownian-characterisation",
-   "def:brownian-motion",
+   "def:gbm",
    "def:standard-normal-cdf",
-   "def:pricing-measure",
+   "def:brownian-motion",
    "def:contract",
-   "def:pricing-functional",
+   "def:full-horizon-ito-integral",
    "thm:ito-integral-martingale",
    "thm:physical-measure-pricing",
    "thm:ito-formula-c2",
@@ -246,8 +249,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-arbitrage-free-price",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean"},
  {"uses": ["def:market", "def:pricing-measure", "def:emm"],
   "title": "Efficient prices are martingales",
   "text":
@@ -297,7 +299,8 @@
    "def:brownian-motion",
    "def:contract",
    "def:pricing-functional",
-   "def:contract-value"],
+   "def:contract-value",
+   "def:full-horizon-ito-integral"],
   "title": "The American put value dominates the Black–Scholes European price",
   "text":
   "For $\\sigma \\ne 0$ and $T \\le H$, at the Girsanov pricing measure of $\\theta =\n  (m - r)/\\sigma$ the price of the European put in the Black–Scholes market is at most the American\n  put value without dividends over the natural filtration of $W$. If moreover $K, r, \\sigma, S_0, T\n  > 0$ and $S_0 < K(1-e^{-rT})$, the inequality is strict\n  (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the measurability hypotheses\n  on the driver stated there. The superhedging characterisation is\n  `thm:american-put-superhedging-price`.",
@@ -645,7 +648,10 @@
   "label": "thm:model-free-variance",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/ModelFreeVariance.lean"},
- {"uses": ["def:brownian-natural-filtration", "def:brownian-motion"],
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:full-horizon-ito-integral"],
   "title": "Heath–Jarrow–Morton model",
   "text":
   "An HJM model on $[0,H]$ over a Brownian motion $B$: forward rates $f(t,T)$\n  with drift $\\alpha$ and volatility $\\sigma$ satisfying $f(t,T) = f(0,T) + \\int_0^t\n  \\alpha(s,T)\\,ds + \\int_0^t \\sigma(s,T)\\,dB_s$ almost surely, for $t \\le T$ and $t \\le H$.",
@@ -655,8 +661,7 @@
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:hjm-model",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJM.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJM.lean"},
  {"uses": [],
   "title": "Raw SVI total variance",
   "text":
@@ -697,7 +702,8 @@
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "def:brownian-motion",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Itô integral and Itô isometry",
   "text":
   "For a real Brownian motion $B$ and a horizon $T$, the Itô integral is a\n  linear isometry from the predictable $L^2(P \\otimes dt)$ integrands on $[0,T]$ into\n  $L^2(P)$: $E[(\\int_0^T \\varphi\\,dB)^2] = E\\int_0^T \\varphi_t^2\\,dt$. It extends the\n  elementary integral of simple processes by density (Dynkin $\\pi$-$\\lambda$ on predictable\n  rectangles) and `LinearMap.extendOfNorm`; on adapted simple integrands the cross terms of\n  the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The\n  Wiener integral of a deterministic integrand is the special case.",
@@ -797,6 +803,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -944,6 +951,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -982,7 +990,8 @@
    "def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
    "def:brownian-natural-filtration",
-   "thm:girsanov-brownian-characterisation"],
+   "thm:girsanov-brownian-characterisation",
+   "def:full-horizon-ito-integral"],
   "title": "Liquidation before maturity as first passage",
   "text":
   "With lognormal collateral driven by a Brownian motion, liquidation threshold\n  $LT > 0$, debt $B + F > 0$ and a position that starts healthy, the probability that the\n  single-collateral (v1) health factor is below $1$ at some time before $T$ is the Black–Cox\n  first-passage default probability with barrier $(B + F)/LT$.",
@@ -992,8 +1001,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:liquidation-first-passage",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
  {"uses": ["def:emm", "def:dcf-discount-denominator", "thm:dcf-gains-emm"],
   "title": "Interest on default-free refinanced debt",
   "text":
@@ -1150,8 +1158,8 @@
   ["def:market",
    "def:brownian-motion",
    "def:american-price",
-   "def:brownian-natural-filtration",
    "def:american-put-value",
+   "def:brownian-natural-filtration",
    "def:pricing-measure",
    "def:contract-value",
    "def:common-filtration-ito-integral",
@@ -1161,6 +1169,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -1648,6 +1657,7 @@
    "def:brownian-motion",
    "def:contract",
    "def:pricing-functional",
+   "def:full-horizon-ito-integral",
    "thm:dupire-zero-rates",
    "def:contract-value"],
   "title": "Dupire's formula for a market's call prices, at zero rates",
@@ -1659,8 +1669,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-dupire",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/MarketCallSurface.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/MarketCallSurface.lean"},
  {"uses": ["def:american-put-value"],
   "title": "Bermudan approximation of the American put value",
   "text":
@@ -1714,8 +1723,8 @@
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
-   "def:brownian-natural-filtration",
    "def:market",
+   "def:brownian-natural-filtration",
    "def:pricing-measure",
    "def:american-price",
    "def:contract-value",
@@ -1726,6 +1735,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -1791,6 +1801,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -1912,7 +1923,8 @@
    "def:brownian-motion",
    "def:common-filtration-ito-integral",
    "thm:finite-variation-local-martingale",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "An Itô process is a local martingale iff its drift vanishes",
   "text":
   "Let $B$ be a Brownian motion with continuous paths, $\\sigma$ and $b$ adapted to\n  its natural filtration with every path continuous (not bounded), $T \\ge 0$, and $X$ a process\n  adapted to the null-augmented Brownian filtration, with every path continuous, frozen at $T$, and\n  almost surely equal at every $t \\le T$ to the Itô process $x_0 + \\int_0^t b\\,ds + \\int_0^t\n  \\sigma\\,dB$ built from the clipped $L^2$ integrals. Then $X - X_0$ is a local martingale if and\n  only if, almost surely, $b_s = 0$ for every $s \\in (0, T]$; for the jointly measurable rate $b$\n  this is $b = 0$ for $ds \\otimes dP$ on $(0, T] \\times \\Omega$. Such a version exists, $X = x_0 +\n  \\int_0^{t \\wedge T} b\\,ds + M$ with $M$ the repaired Itô integral, and the proof is the\n  uniqueness of the semimartingale decomposition for it. The statement is for a version of the\n  process, continuous on every path, on the horizon $[0, T]$ only.",
@@ -1982,7 +1994,7 @@
   "label": "thm:forward-measure",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ForwardMeasure.lean"},
- {"uses": ["def:brownian-motion"],
+ {"uses": ["def:brownian-motion", "def:full-horizon-ito-integral"],
   "title": "Filtered Brownian Itô integral",
   "text":
   "For a Brownian motion on a supplied filtration, extend the increment-sum\n  map by density to an isometry on the predictable square-integrable kernels on $[0,\\infty)$.\n  The terminal integral on $[0,T]$ is this isometry after extension by zero off $(0,T]$.\n  The natural Brownian filtration gives the corresponding scalar instance.",
@@ -2173,7 +2185,8 @@
    "def:brownian-family",
    "def:common-filtration-ito-integral",
    "thm:ito-formula-family-random-start",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Bates terminal log-price characteristic function",
   "text":
   "At a fixed deterministic maturity, take a Heston state with nonnegative\n  initial variance and mean-reversion parameters, positive volatility of variance and\n  $|\\rho| \\le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum\n  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the\n  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.\n  The resulting characteristic function is the principal-root Heston trap formula times the\n  compensated Gaussian compound-Poisson factor.\n  This is a terminal-law result; it does not construct a joint process or prove Fourier\n  option pricing.",
@@ -2183,8 +2196,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bates-terminal-cf",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Bates.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Bates.lean"},
  {"uses": ["thm:quantile-transform", "def:quantile"],
   "title": "Sklar's theorem",
   "text":
@@ -2388,6 +2400,7 @@
    "thm:black-scholes-market",
    "def:black-scholes-law",
    "def:contract-value",
+   "def:full-horizon-ito-integral",
    "thm:bs-call"],
   "title": "Merton's credit spread",
   "text":
@@ -2398,8 +2411,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:merton-credit-spread",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonSpread.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonSpread.lean"},
  {"uses": [],
   "title": "Value of a cashflow claim",
   "text":
@@ -2555,6 +2567,7 @@
    "def:brownian-natural-filtration",
    "thm:ito-formula-family-random-start",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Heston log-price characteristic function",
   "text":
@@ -2566,8 +2579,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heston-cf",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Heston/LogSpotCharacteristic.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Heston/LogSpotCharacteristic.lean"},
  {"uses":
   ["def:market-upper-price",
    "def:market",
@@ -2604,6 +2616,7 @@
    "thm:black-scholes-market",
    "def:contract",
    "def:contract-value",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:bermudan-approximation",
    "thm:exponential-martingale-independent-increments"],
@@ -2648,6 +2661,7 @@
    "def:brownian-motion",
    "def:pricing-measure",
    "thm:girsanov-brownian-characterisation",
+   "def:full-horizon-ito-integral",
    "thm:exponential-martingale-independent-increments"],
   "title": "Black–Scholes is a market",
   "text":
@@ -2659,8 +2673,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-scholes-market",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses":
   ["def:emm",
    "def:dcf-discount-denominator",
@@ -2716,7 +2729,8 @@
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
-   "def:brownian-motion"],
+   "def:brownian-motion",
+   "def:full-horizon-ito-integral"],
   "title": "General-integrand Itô process is a martingale",
   "text":
   "For a general predictable $L^2$ integrand $\\varphi$ on $[0,T]$, the Itô\n  integral process $t \\mapsto \\int_0^t \\varphi\\,dB$, taken with an $\\mathcal{F}^B_t$-measurable\n  representative at each time, is a `Martingale` in Mathlib's bundled sense for the natural\n  Brownian filtration, at all times $t \\ge 0$. It is the object on which the gains-martingale\n  guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths\n  are not claimed continuous here; the continuous modification is the local-martingale\n  statement.",
@@ -2742,6 +2756,7 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekSDEGaussian.lean"},
  {"uses":
   ["def:brownian-motion",
+   "def:full-horizon-ito-integral",
    "def:common-filtration-ito-integral",
    "thm:doob-maximal-inequality",
    "thm:isometry-extension"],
@@ -2861,7 +2876,8 @@
    "def:emm",
    "def:continuous-doleans-exponential",
    "def:brownian-natural-filtration",
-   "def:brownian-motion"],
+   "def:brownian-motion",
+   "def:full-horizon-ito-integral"],
   "title": "Girsanov EMM from the Itô tower",
   "text":
   "Let $\\theta$ be a market price of risk, predictable for the natural filtration\n  of a Brownian motion $B$, with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds) < \\infty$, and\n  $Q = Z_T\\,\\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\\theta$. Then\n  $Q \\approx \\mu$ and the discounted price $S_0\\exp(\\sigma B^\\theta_t - \\tfrac12\\sigma^2 t)$,\n  $B^\\theta = B + \\int_0^{\\cdot}\\theta\\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time\n  equivalent martingale measure is derived from the Itô integral, not the Wald exponential alone.\n  The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at\n  $a = \\sigma$. That $t \\mapsto Z_t$ is a martingale is not stated.",
@@ -2871,8 +2887,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:girsanov-continuous-emm",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Girsanov.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Girsanov.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:market",
@@ -2933,7 +2948,8 @@
    "def:wiener-integral",
    "def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "HJM with exponential volatility gives the Hull–White bond",
   "text":
   "In an HJM model with exponential volatility, the integrated drift condition\n  and a compatible initial curve, the bond has the Hull–White exponential-affine form\n  almost surely at each observation in the model horizon. The deterministic forcing is\n  continuous and the forward curve at that observation is jointly measurable.",
@@ -2943,8 +2959,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:hjm-affine-models",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMExponential.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMExponential.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -3246,7 +3261,8 @@
    "def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
    "def:brownian-natural-filtration",
-   "thm:girsanov-brownian-characterisation"],
+   "thm:girsanov-brownian-characterisation",
+   "def:full-horizon-ito-integral"],
   "title": "Running minimum of a Brownian motion with drift",
   "text":
   "For a Brownian motion $B$, $\\sigma > 0$, $b > 0$, $T > 0$ and a drift $m$,\n  $P(m s + \\sigma B_s \\le -b \\text{ for some } s \\le T) = \\Phi\\big(\\tfrac{-b - mT}{\\sigma\\sqrt T}\\big)\n  + e^{-2mb/\\sigma^2}\\,\\Phi\\big(\\tfrac{-b + mT}{\\sigma\\sqrt T}\\big)$. Girsanov removes the\n  drift, and the joint law of the running maximum and the endpoint, tilted by the Girsanov density,\n  gives the two terms; the strict inequality has the same probability.",
@@ -3256,8 +3272,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:running-minimum-drift",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/RunningMinimumDrift.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/RunningMinimumDrift.lean"},
  {"uses":
   ["thm:strong-markov",
    "def:brownian-motion",
@@ -3552,6 +3567,7 @@
    "def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:wiener-integral"],
   "title": "Reflected Ornstein–Uhlenbeck law at a fixed time",
   "text":
@@ -3626,7 +3642,8 @@
    "thm:physical-measure-pricing",
    "thm:girsanov-brownian-characterisation",
    "def:black-scholes-law",
-   "def:contract-value"],
+   "def:contract-value",
+   "def:full-horizon-ito-integral"],
   "title": "The forward-start call in the Black–Scholes market",
   "text":
   "In the Black–Scholes market of a pre-Brownian motion $W$ with $S_0, \\alpha,\n  \\sigma > 0$ and a reset date $0 < t_1 < T$, the call whose strike is set at $t_1$ as the\n  multiple $\\alpha$ of the then-observed price, paying $(S_T - \\alpha S_{t_1})^+$ at $T$, is\n  worth $S_0 \\cdot bsCallFormula(\\alpha, r, \\sigma, 1, T - t_1)$ under the Girsanov pricing measure of the\n  market price of risk $\\theta = (m - r)/\\sigma$, whatever the physical drift $m$, at any\n  horizon $H \\ge T$: Rubinstein's\n  factorization, at zero dividend yield. The ratio $S_T/S_{t_1}$ is a function of the Brownian\n  increment $B_T - B_{t_1}$, independent of $\\mathcal{F}_{t_1}$, so the expectation of the product\n  splits\n  (`condExp_mul_of_indep`); the frozen leg contributes the martingale mean and the ratio leg is\n  the call price on a unit spot (`bsCallFormula`, via `integral_bsCall_payoff_eq_bsCallFormula`).",
@@ -3637,8 +3654,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:forward-start-call",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Quadratic variation of Brownian motion",
   "text":
@@ -3732,6 +3748,7 @@
    "def:black-scholes-law",
    "thm:merton-structural-default",
    "def:contract-value",
+   "def:full-horizon-ito-integral",
    "thm:bs-call"],
   "title": "Unique Merton calibration from equity value and volatility",
   "text":
@@ -3743,8 +3760,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:merton-calibration",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
  {"uses":
   ["def:copula",
    "thm:quantile-transform",
@@ -3879,6 +3895,7 @@
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
+   "def:full-horizon-ito-integral",
    "def:common-filtration-ito-integral",
    "thm:isometry-extension"],
   "title": "Bracket of the Itô integral",
@@ -3890,13 +3907,13 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bracket-compensator",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BracketCompensator.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BracketCompensator.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
    "def:common-filtration-ito-integral",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Itô's formula",
   "text":
@@ -4072,6 +4089,7 @@
    "def:brownian-motion",
    "def:common-filtration-ito-integral",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Two-process Itô formula",
   "text":
@@ -4100,6 +4118,7 @@
    "def:brownian-natural-filtration",
    "def:brownian-motion",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm",
    "thm:exponential-martingale-independent-increments"],
   "title": "Martingale representation theorem",
@@ -4111,8 +4130,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:martingale-representation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/MartingaleRepresentation.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/MartingaleRepresentation.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -4195,7 +4213,8 @@
    "def:pricing-functional",
    "thm:ito-integral-martingale",
    "thm:martingale-representation",
-   "def:contract-value"],
+   "def:contract-value",
+   "def:full-horizon-ito-integral"],
   "title": "Brownian market: the superreplication price is the market price",
   "text":
   "In a market on the Brownian information $\\mathcal{F}^B$ for which the reference\n  measure $\\mu$ is a pricing measure up to $T$, every measure $Q \\ll \\mu$ that prices the\n  traded gains at zero is a pricing measure, and a contract whose deflated present value is\n  square-integrable and known at $T$ has under $Q$ its superreplication price — the least initial\n  wealth from which an Itô-integrable strategy in the driver $B$ dominates it — as its market\n  price. The underlying fact is the representation theorem: every square-integrable\n  $\\mathcal{F}^B_T$-claim is replicated from initial wealth $E_\\mu[H]$ by a unique predictable\n  $L^2$ integrand (`exists_replicating_strategy`). The traded gain is the integral against $B$\n  itself; the integral against a general price is not used here. In the Bachelier market\n  `Bachelier.superReplicationPrice_europeanCall` is the instance for the call.",
@@ -4205,8 +4224,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-completeness",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/MarketCompleteness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/MarketCompleteness.lean"},
  {"uses": ["thm:glivenko-cantelli"],
   "title": "Strong law for the empirical distribution function",
   "text":
@@ -4248,7 +4266,8 @@
    "def:brownian-motion",
    "def:common-filtration-ito-integral",
    "thm:ito-formula-c2",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Itô's product rule",
   "text":
   "For two Itô processes $X = x_0 + \\int b\\,ds + \\int\\sigma\\,dB$ and $Y = y_0\n  + \\int c\\,ds + \\int\\tau\\,dB$ driven by one Brownian motion, with continuous adapted\n  coefficients and no bounds, almost surely at every $t \\le T$ at once, $X_tY_t = x_0y_0 +\n  \\int_0^t (Xc + Yb + \\sigma\\tau)\\,ds + \\int_0^t (X\\tau + Y\\sigma)\\,dB$: the cross term\n  $\\int\\sigma\\tau\\,ds$ is derived, by polarisation from the one-process formula. This is Itô's\n  formula for $f(x,y) = xy$ only.",
@@ -4258,8 +4277,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-product-rule",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoProductRule.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoProductRule.lean"},
  {"uses": [],
   "title": "Value of a concentrated-liquidity position",
   "text":
@@ -4287,7 +4305,8 @@
    "thm:girsanov-brownian-characterisation",
    "thm:black-scholes-market",
    "def:black-scholes-law",
-   "def:contract-value"],
+   "def:contract-value",
+   "def:full-horizon-ito-integral"],
   "title":
   "As vol-of-vol vanishes the Heston transform is a Black–Scholes price",
   "text":
@@ -4298,13 +4317,13 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heston-bs-market-limit",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/HestonSmallVolOfVol.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/HestonSmallVolOfVol.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
    "def:brownian-natural-filtration",
-   "def:brownian-motion"],
+   "def:brownian-motion",
+   "def:full-horizon-ito-integral"],
   "title": "Girsanov's theorem",
   "text":
   "Let $\\theta$ be predictable for the natural filtration of a Brownian motion\n  $B$ with $\\mathbb{E}\\exp(\\tfrac12\\int_0^T\\theta^2\\,ds)<\\infty$, $\\theta$ in $L^2$ on $[0,T]$.\n  Under $Q=Z_T\\,\\mu$, $Z_T$ the Doléans density of $-\\theta$, the drift-corrected process\n  $B+\\int_0^{\\cdot\\wedge T}\\theta\\,ds$ is a pre-Brownian motion for the natural filtration of $B$\n  on all of $[0,\\infty)$. The measure depends on $T$. Bounded $\\theta$ is the special case\n  `Btheta_isFilteredPreBrownian_predictable_of_bdd`.",
@@ -4314,8 +4333,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:girsanov-brownian-characterisation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -4368,7 +4386,8 @@
    "def:contract",
    "def:black-scholes-law",
    "thm:isometry-extension",
-   "def:contract-value"],
+   "def:contract-value",
+   "def:full-horizon-ito-integral"],
   "title": "Black–Scholes delta hedging",
   "text":
   "With $C(t,S) = $ `bsCallFormula` the call price and $S_t$ geometric Brownian motion,\n  for every $T' < T$, almost surely and for all $t \\le T'$ at once, $e^{-rt}C(t,S_t) =\n  C(0,S_0) + \\int_0^t \\Phi(d_1)\\,\\sigma e^{-rs}S_s\\,dB_s$: the discounted value is the initial\n  price plus the gains of holding $\\Delta = \\Phi(d_1)$ shares. The price tends to the payoff\n  as $t \\to T^-$ (`tendsto_bsCallFormula_gbm_payoff`); the identity itself is stated on $[0,T']$, and\n  the hedge is not packaged as a trading-strategy structure. Along the path the hedge\n  satisfies the self-financing equation $V_t = V_0 + \\int_0^t \\Delta\\,dS + \\int_0^t r\\psi\\,ds$\n  with $\\psi_t = V_t - \\Delta_tS_t$ in the bank (`europeanCall_selfFinancing`), as an integral\n  identity and not as a trading-strategy structure. The terminal replication and the\n  initial market price are joined in `thm:bs-arbitrage-free-price`.",
@@ -4378,8 +4397,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-delta-hedge",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/DeltaHedge.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/DeltaHedge.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -4710,6 +4728,7 @@
    "def:local-martingale",
    "def:contract",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:snell-envelope",
    "thm:exponential-martingale-independent-increments",
    "thm:bermudan-approximation"],
@@ -4902,7 +4921,8 @@
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
    "def:common-filtration-ito-integral",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Lipschitz SDEs have a unique strong solution",
   "text":
   "For Lipschitz $b$, $\\sigma$, any horizon $T$ and any initial value $x_0$, the\n  equation $dX = b(X)\\,dt + \\sigma(X)\\,dB$ has a strong solution with almost surely continuous paths\n  on $[0,T]$, square integrable for $dt \\otimes dP$, and every predictable $L^2$ solution is\n  indistinguishable from it on $[0,T]$, with no continuity assumed on the competitor. The solution\n  is the fixed point of the Picard map, whose $n$-th iterate shrinks the squared $L^2$ distance by\n  the factor $(2(TL_b^2+L_\\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the\n  filtration is its natural one.",
@@ -4912,8 +4932,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:sde-strong-solution",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/SDEGlobal.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/SDEGlobal.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Reflection principle for Brownian motion",
   "text":
@@ -4953,6 +4972,7 @@
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
+   "def:full-horizon-ito-integral",
    "def:common-filtration-ito-integral",
    "thm:carr-madan",
    "thm:isometry-extension"],
@@ -4966,8 +4986,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dupire-zero-rates",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/Dupire.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/Dupire.lean"},
  {"uses": [],
   "title": "Feynman–Kac formula for the heat equation",
   "text":
@@ -5034,7 +5053,8 @@
    "def:brownian-natural-filtration",
    "thm:girsanov-brownian-characterisation",
    "def:contract",
-   "def:black-scholes-law"],
+   "def:black-scholes-law",
+   "def:full-horizon-ito-integral"],
   "title": "Reflection and the continuously monitored cashflow",
   "text":
   "For a geometric Brownian asset of drift $b$ under the valuation measure,\n  with $0 < H < S$, $H \\le K$ and $\\sigma,T>0$, discounting at $b$ gives the full-life\n  down-and-out expression with carry and rate both $b$. The payment is the call payoff\n  at $T$ on the event that the asset stays strictly above $H$ throughout $[0,T]$.",
@@ -5365,6 +5385,7 @@
    "def:brownian-natural-filtration",
    "def:brownian-motion",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "One bounded claim witnesses both failures",
   "text":
@@ -5375,8 +5396,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-unhedgeable-claim",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianCompleteness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianCompleteness.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -5425,6 +5445,7 @@
    "thm:isometry-extension",
    "thm:continuous-second-ftap",
    "def:admissible-gain",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Uniqueness of the terminal pricing law in Bachelier",
   "text":
@@ -5435,8 +5456,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bachelier-pricing-law",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Bachelier/Completeness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Bachelier/Completeness.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -5507,6 +5527,7 @@
    "thm:isometry-extension",
    "thm:continuous-second-ftap",
    "def:admissible-gain",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Black–Scholes uniqueness for every pricing measure",
   "text":
@@ -5517,8 +5538,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-pricing-measure-unique-general",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
  {"uses": ["def:nflvr", "def:local-martingale", "thm:continuous-nflvr"],
   "title": "Least cost of a superhedge for a bounded claim",
   "text":
@@ -5548,6 +5568,7 @@
    "def:local-martingale",
    "thm:brownian-unhedgeable-claim",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "thm:exponential-martingale-independent-increments"],
   "title":
   "Second fundamental theorem for prices driven by one Brownian motion",
@@ -5560,8 +5581,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-second-ftap",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianCompleteness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianCompleteness.lean"},
  {"uses":
   ["def:local-martingale",
    "def:nflvr",
@@ -5652,6 +5672,7 @@
    "def:brownian-motion",
    "thm:brownian-variance-optimal-hedge",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Two prices for a given unspanned Brownian claim",
   "text":
@@ -5662,8 +5683,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-claim-disagreement",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -5733,7 +5753,8 @@
    "def:contract",
    "def:black-scholes-law",
    "thm:isometry-extension",
-   "thm:compound-poisson-mgf"],
+   "thm:compound-poisson-mgf",
+   "def:full-horizon-ito-integral"],
   "title": "The admissible wealth process for a Black–Scholes call",
   "text":
   "In the physical Black–Scholes market on a continuous Brownian\n  filtration, take $S_0,K,\\sigma,T>0$. The call price plus an admissible trading\n  gain follows the discounted Black–Scholes value simultaneously at every date\n  before expiry and delivers $e^{-rT}(S_T-K)^+$ at maturity, almost surely.\n  This wealth process is a martingale under every pricing measure.",
@@ -5744,13 +5765,13 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-call-wealth",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "def:brownian-motion",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm",
    "thm:exponential-martingale-independent-increments"],
   "title": "Variance-optimal hedging with Brownian price portfolios",
@@ -5762,14 +5783,14 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-variance-optimal-hedge",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianHedge.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianHedge.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "def:brownian-motion",
    "thm:brownian-claim-disagreement",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Replication at a proposed price",
   "text":
   "In the setting of `thm:brownian-second-ftap`, a\n  square-integrable terminal claim is replicable at a given price if and\n  only if every equivalent common martingale law with density bounded by two\n  assigns it that price. The portfolio gains sum unconditionally in $L^2$.",
@@ -5779,8 +5800,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-claim-replication",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
  {"uses":
   ["def:bounded-replication",
    "def:market",
@@ -5820,6 +5840,7 @@
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "def:brownian-motion",
+   "def:full-horizon-ito-integral",
    "thm:ito-integral-martingale",
    "def:bounded-replication",
    "thm:martingale-representation",
@@ -5841,14 +5862,14 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-stock-pricing-law",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "def:brownian-motion",
    "thm:brownian-variance-optimal-hedge",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm"],
   "title": "Minimum hedging error as a sharp bound on changes of price",
   "text":
@@ -5859,8 +5880,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-price-sensitivity",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
  {"uses": ["def:emm", "thm:martingale-transform", "thm:dmw-multi-asset"],
   "title": "The second fundamental theorem on a general probability space",
   "text":
@@ -6120,6 +6140,7 @@
  {"uses":
   ["def:emm",
    "thm:dynamic-superhedging",
+   "def:attainable-wealth",
    "thm:martingale-transform",
    "def:finite-gain-pricing"],
   "title": "Attainment of the dynamic hedging cost",
@@ -6131,15 +6152,15 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dynamic-superhedge-attainment",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DynamicSuperhedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DynamicSuperhedging.lean"},
  {"uses":
   ["def:brownian-motion",
    "thm:ito-formula-family-random-start",
    "def:local-ito-pathwise-square-integrable",
    "def:brownian-family",
    "def:common-filtration-ito-integral",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title":
   "Itô's formula for continuous unbounded coefficients on a Brownian family",
   "text":
@@ -6293,7 +6314,8 @@
   ["def:common-filtration-ito-integral",
    "def:brownian-motion",
    "def:brownian-family",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Itô's formula from a random start on a Brownian family",
   "text":
   "A continuous finite-dimensional Itô process with a random initial\n  state and predictable square-integrable diffusion kernels satisfies the $C^2$\n  change-of-variables formula almost surely for all times on a finite horizon. The first\n  and second derivatives must be bounded and the Hessian uniformly continuous. The\n  Brownian drivers share a filtration, and the covariance correction sums the diffusion\n  coefficient products over the driver index.",
@@ -6327,7 +6349,8 @@
    "thm:ito-formula-family-local-energy",
    "def:brownian-family",
    "def:common-filtration-ito-integral",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title":
   "Itô's formula for spatially twice continuously differentiable functions",
   "text":
@@ -6356,7 +6379,8 @@
   ["def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",
    "def:common-filtration-ito-integral",
-   "thm:isometry-extension"],
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
   "title": "Energy stops give true Brownian integral martingales",
   "text":
   "A continuous Brownian driver on the given filtration and a predictable\n  integrand with finite energy on every path up to the horizon give a local\n  integral. Stopping when the energy reaches a fixed positive integer or at the horizon,\n  whichever comes first, gives a martingale.",
@@ -6415,7 +6439,8 @@
   "label": "thm:expected-shortfall-densities",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenExpectedShortfall.lean"},
- {"uses": ["def:finite-gain-pricing", "def:expected-utility"],
+ {"uses":
+  ["def:attainable-wealth", "def:finite-gain-pricing", "def:expected-utility"],
   "title": "A finite gains market admits a unique positive log-optimal wealth",
   "text":
   "With positive physical weights, positive capital and a strictly positive\n  pricing vector, a finite gains market admits a unique wealth maximizing expected log utility\n  among the attainable positive wealths. Redundant holdings can produce the same wealth.",
@@ -6425,8 +6450,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-log-optimal-wealth",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteLogUtility.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteLogUtility.lean"},
  {"uses": ["def:emm"],
   "title": "Pricing probabilities for a finite gains subspace",
   "text":
@@ -6550,6 +6574,7 @@
   ["thm:levy-characterization",
    "def:brownian-natural-filtration",
    "def:brownian-motion",
+   "def:full-horizon-ito-integral",
    "def:ito-integral-clm",
    "thm:bracket-compensator",
    "def:common-filtration-ito-integral",
@@ -6568,6 +6593,7 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/UnitIntegrandBrownian.lean"},
  {"uses":
   ["thm:finite-log-optimal-wealth",
+   "def:attainable-wealth",
    "thm:dmw-ftap",
    "def:emm",
    "thm:finite-utility-marginal-pricing",
@@ -6586,8 +6612,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-dynamic-log-optimal-ftap",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteDynamicUtility.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteDynamicUtility.lean"},
  {"uses":
   ["thm:finite-semistatic-entropy-ftap",
    "def:hedged-entropic-risk",
@@ -6595,6 +6620,7 @@
    "thm:discrete-exponential-hedge-duality",
    "def:semistatic-strategy",
    "def:emm",
+   "def:attainable-wealth",
    "thm:finite-utility-marginal-pricing",
    "thm:martingale-transform",
    "def:finite-gain-pricing",
@@ -6609,8 +6635,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-semistatic-exponential-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
  {"uses":
   ["def:market",
    "def:brownian-natural-filtration",
@@ -6633,6 +6658,7 @@
    "def:quantile",
    "def:black-scholes-law",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "thm:exponential-martingale-independent-increments"],
   "title": "Expected shortfall of a discretely rebalanced delta hedge",
   "text":
@@ -6643,14 +6669,14 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:discrete-hedge-expected-shortfall",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteDeltaHedge.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteDeltaHedge.lean"},
  {"uses":
   ["thm:finite-semistatic-entropy-ftap",
    "thm:superhedging-duality",
    "def:calibrated-martingale-measures",
    "def:semistatic-strategy",
    "def:emm",
+   "def:attainable-wealth",
    "thm:martingale-transform",
    "def:convex-risk-measure",
    "thm:coherent-risk-representation",
@@ -6665,10 +6691,10 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-semistatic-superhedging",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticSuperhedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticSuperhedging.lean"},
  {"uses":
   ["thm:change-of-numeraire",
+   "def:attainable-wealth",
    "thm:finite-dynamic-log-optimal-ftap",
    "def:emm",
    "thm:finite-utility-marginal-pricing",
@@ -6685,8 +6711,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-dynamic-log-numeraire",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteDynamicUtility.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteDynamicUtility.lean"},
  {"uses": ["def:market", "def:brownian-motion"],
   "title": "Self-financing trading in a one-stock Itô market",
   "text":
@@ -6699,7 +6724,8 @@
   "label": "def:continuous-self-financing",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousSelfFinancing.lean"},
- {"uses": ["def:finite-gain-pricing", "def:expected-utility"],
+ {"uses":
+  ["def:attainable-wealth", "def:finite-gain-pricing", "def:expected-utility"],
   "title":
   "Optimal utility in a finite gains market is equivalent to marginal-utility pricing",
   "text":
@@ -6711,8 +6737,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-utility-marginal-pricing",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteGainUtility.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteGainUtility.lean"},
  {"uses":
   ["def:hedged-entropic-risk",
    "def:calibrated-martingale-measures",
@@ -6804,7 +6829,8 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/SemistaticBounded.lean"},
  {"uses":
-  ["thm:finite-utility-marginal-pricing",
+  ["def:attainable-wealth",
+   "thm:finite-utility-marginal-pricing",
    "def:finite-gain-pricing",
    "def:expected-utility"],
   "title": "Statewise affine dual bounds attain the finite utility optimum",
@@ -6816,8 +6842,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-utility-affine-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteGainUtility.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/FiniteGainUtility.lean"},
  {"uses": ["def:contract", "def:contract-value"],
   "title": "CDS value and par spread",
   "text":
@@ -6853,6 +6878,7 @@
    "def:common-filtration-ito-integral",
    "thm:ito-formula-c2",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "thm:ito-product-rule"],
   "title": "Discounted Black–Scholes stock",
   "text":
@@ -6863,9 +6889,9 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-discounted-stock",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"},
- {"uses": ["def:finite-gain-pricing", "def:expected-utility"],
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"},
+ {"uses":
+  ["def:attainable-wealth", "def:finite-gain-pricing", "def:expected-utility"],
   "title": "Unique optimal terminal wealth for exponential utility",
   "text":
   "In a finite market, assume that the physical law charges every state\n  and a strictly positive probability prices every available gain at zero. At any\n  initial capital and liability, expected exponential utility at positive risk aversion\n  has a unique maximizing terminal wealth after settlement.",
@@ -6875,8 +6901,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-exponential-wealth",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteExponentialHedging.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/FiniteExponentialHedging.lean"},
  {"uses":
   ["thm:expected-shortfall-coherent",
    "def:expected-shortfall",
@@ -6921,18 +6946,18 @@
   "For an i.i.d. surplus walk and $R>0$ with $e^{-RY_0}$ integrable, if the\n  entropic risk of the loss $-Y_0$ at aversion $R$ is at most $0$ then\n  $P(\\text{ruin})\\le e^{-Ru}$.",
   "name": "MathFinLib.lundberg_inequality_of_entropicRisk_nonpos",
   "module": "MathFinLib.Insurance.Lundberg",
-  "line": 231,
+  "line": 228,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ruin-bound-entropic",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Lundberg.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Lundberg.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
    "def:hjm-model",
    "def:brownian-motion",
    "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
    "def:wiener-integral"],
   "title": "The Ho–Lee model in HJM form",
   "text":
@@ -6943,8 +6968,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ho-lee-hjm",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMHoLee.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMHoLee.lean"},
  {"uses": ["def:hedged-entropic-risk", "def:expected-utility"],
   "title": "Cash equalizing exponential utility with and without a liability",
   "text":
@@ -6974,6 +6998,7 @@
   ["def:hedged-entropic-risk",
    "def:finite-gain-pricing",
    "thm:exponential-indifference-equation",
+   "def:attainable-wealth",
    "thm:finite-utility-marginal-pricing",
    "thm:entropic-gibbs-gap",
    "def:expected-utility"],
@@ -6986,13 +7011,13 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exponential-indifference-low-aversion",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
  {"uses":
   ["def:hedged-entropic-risk",
    "thm:superhedging-duality",
    "def:finite-gain-pricing",
    "thm:exponential-indifference-equation",
+   "def:attainable-wealth",
    "thm:finite-utility-marginal-pricing",
    "def:convex-risk-measure",
    "thm:coherent-risk-representation",
@@ -7008,8 +7033,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exponential-indifference-superhedging-limit",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
  {"uses":
   ["def:market-upper-price",
    "def:market",
@@ -7150,6 +7174,7 @@
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
+   "def:full-horizon-ito-integral",
    "def:common-filtration-ito-integral",
    "thm:isometry-extension"],
   "title": "Gyöngy mimicking, given uniqueness of the forward flow",
@@ -7161,5 +7186,49 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gyongy-mimicking",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/GyongyMimicry.lean"}]
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/GyongyMimicry.lean"},
+ {"uses": [],
+  "title": "Attainable terminal wealth",
+  "text":
+  "For a linear subspace $G$ of zero-cost gains and an initial capital $w$, the\n  attainable terminal wealths are the $X$ with $X - w \\in G$. When a unit bond is traded, the\n  payoffs of the finite portfolios of cost $w$ are this set for the span of the excess payoffs\n  (`mem_wealthsFromGains_excessPayoffs_iff`).",
+  "name": "MathFinLib.wealthsFromGains",
+  "module": "MathFinLib.Pricing.FTAP.PricingProbVectorsForGains",
+  "line": 61,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:attainable-wealth",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/PricingProbVectorsForGains.lean"},
+ {"uses": ["def:portfolio-variance"],
+  "title":
+  "A mean–variance KKT point minimizes the matching mean plus deviation risk",
+  "text":
+  "For square-integrable losses with covariance $\\Sigma$, let\n  $F(v) = v\\cdot E X + \\kappa\\sqrt{v^\\top\\Sigma v}$ and let $w$ satisfy the KKT conditions of\n  the mean–variance problem with penalty $t/2 \\ge 0$ under linear constraints. If\n  $\\kappa = t\\sqrt{w^\\top\\Sigma w}$, then $F(w) \\le F(v)$ for every feasible $v$. Value-at-risk\n  and expected shortfall of Gaussian portfolios are instances.",
+  "name": "MathFinLib.le_of_kkt_of_meanStdDev",
+  "module": "MathFinLib.Risk.PortfolioOptimization",
+  "line": 204,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:mean-deviation-kkt-optimality",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+ {"uses": ["def:law-invariant"],
+  "title": "One hedge ratio for every law-invariant risk measure",
+  "text":
+  "For a jointly Gaussian exposure $Y$ and a mean-zero hedging instrument $Z$ of\n  nonzero variance, $h = \\mathrm{Cov}(Y,Z)/\\mathrm{Var}(Z)$ minimizes $\\rho(Y - hZ)$ for every\n  law-invariant, cash-additive, positively homogeneous $\\rho$ that is nonnegative on standard\n  normal losses.",
+  "name": "MathFinLib.IsLawInvariant.isMinOn_hedged_beta",
+  "module": "MathFinLib.Risk.PortfolioOptimization",
+  "line": 299,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:law-invariant-hedge-ratio",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/PortfolioOptimization.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Itô integral on the half-line for a supplied filtration",
+  "text":
+  "For a Brownian motion on a supplied filtration, the increment-sum map on\n  adapted simple processes extends by density to a linear isometry from the predictable\n  square-integrable kernels on $[0,\\infty)$ into $L^2$ of the probability space.",
+  "name": "MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2",
+  "module": "MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense",
+  "line": 306,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:full-horizon-ito-integral",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoIntegralL2Dense.lean"}]

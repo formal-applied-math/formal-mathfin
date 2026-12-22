@@ -1870,6 +1870,26 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsLawInvariant.eq_of_hasGaussianLaw
 
+/-- info: 'MathFinLib.le_of_kkt_of_meanStdDev' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.le_of_kkt_of_meanStdDev
+
+/-- info: 'MathFinLib.IsLawInvariant.isMinOn_hedged_beta' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsLawInvariant.isMinOn_hedged_beta
+
+/-- info: 'MathFinLib.wealthsFromGains' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.wealthsFromGains
+
+/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2
+
 /-- info: 'MathFinLib.IsLawInvariant.portfolio_gaussian' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

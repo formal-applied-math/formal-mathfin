@@ -164,11 +164,12 @@ theorem lundbergExp_martingale (u : ℝ) (hY : ∀ k, Measurable (Y k)) (hindep 
   rw [hfun]
   exact hM
 
-/-- Ruin at an exact adjustment coefficient: the maximal inequality for the martingale. -/
-private theorem measure_ruin_le_of_mgf_eq_one (u : ℝ) (hY : ∀ k, Measurable (Y k))
-    (hindep : iIndepFun Y P)
-    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1) :
-    P {ω | ∃ n, surplus u Y n ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+/-- The maximal inequality for the Lundberg martingale: it ever reaches `1` with probability at
+most its initial value `e^{−R u}`. -/
+private theorem measure_exists_one_le_lundbergExp_le (u : ℝ) (hY : ∀ k, Measurable (Y k))
+    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
+    (hadj : mgf (Y 0) P (-R) = 1) :
+    P {ω | ∃ n, 1 ≤ lundbergExp R u Y n ω} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
   have hM := lundbergExp_martingale u hY hindep hident hadj
   have hnonneg : 0 ≤ lundbergExp R u Y := fun n ω ↦ (Real.exp_pos _).le
   have hcard (n : ℕ) : ∫ ω, lundbergExp R u Y n ω ∂P = Real.exp (-R * u) := by
@@ -177,25 +178,21 @@ private theorem measure_ruin_le_of_mgf_eq_one (u : ℝ) (hY : ∀ k, Measurable 
     rw [← h]
     simp [lundbergExp, surplus, integral_const]
   have hA (n : ℕ) :
-      P {ω | ∃ k ≤ n, surplus u Y k ω < 0} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+      P {ω | ∃ k ≤ n, 1 ≤ lundbergExp R u Y k ω} ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
     have hmax := maximal_ineq hM.submartingale hnonneg (ε := 1) n
     simp only [NNReal.coe_one, ENNReal.coe_one, one_mul] at hmax
     refine (measure_mono ?_).trans (hmax.trans ?_)
-    · rintro ω ⟨k, hk, hneg⟩
-      change (1 : ℝ) ≤ _
-      have hpos : 0 ≤ -R * surplus u Y k ω :=
-        mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.2 hR.le) hneg.le
-      refine (Real.one_le_exp hpos).trans ?_
-      exact Finset.le_sup' (fun j ↦ lundbergExp R u Y j ω)
-        (Finset.mem_range.2 (Nat.lt_succ_of_le hk))
+    · rintro ω ⟨k, hk, h⟩
+      exact h.trans (Finset.le_sup' (fun j ↦ lundbergExp R u Y j ω)
+        (Finset.mem_range.2 (Nat.lt_succ_of_le hk)))
     · rw [← hcard n]
       exact ENNReal.ofReal_le_ofReal
         (setIntegral_le_integral (hM.integrable n) (ae_of_all _ fun ω ↦ hnonneg n ω))
-  have hmono : Monotone fun n ↦ {ω | ∃ k ≤ n, surplus u Y k ω < 0} := by
-    intro m n hmn ω
-    rintro ⟨k, hk, hneg⟩
-    exact ⟨k, hk.trans hmn, hneg⟩
-  have hunion : {ω | ∃ n, surplus u Y n ω < 0} = ⋃ n, {ω | ∃ k ≤ n, surplus u Y k ω < 0} := by
+  have hmono : Monotone fun n ↦ {ω | ∃ k ≤ n, 1 ≤ lundbergExp R u Y k ω} := by
+    rintro m n hmn ω ⟨k, hk, h⟩
+    exact ⟨k, hk.trans hmn, h⟩
+  have hunion : {ω | ∃ n, 1 ≤ lundbergExp R u Y n ω}
+      = ⋃ n, {ω | ∃ k ≤ n, 1 ≤ lundbergExp R u Y k ω} := by
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact ⟨fun ⟨n, h⟩ ↦ ⟨n, n, le_rfl, h⟩, fun ⟨_, k, _, h⟩ ↦ ⟨k, h⟩⟩
@@ -244,14 +241,16 @@ theorem lundberg_inequality_of_entropicRisk_nonpos (u : ℝ) (hY : ∀ k, Measur
     rw [mgf_add_const, ha, entropicRisk_neg_eq_log_mgf, neg_mul,
       mul_inv_cancel_left₀ hR.ne', Real.exp_neg, Real.exp_log hpos, mul_inv_cancel₀ hpos.ne']
   have hm : Measurable fun x : ℝ ↦ x + a := measurable_add_const a
-  refine (measure_mono ?_).trans <| measure_ruin_le_of_mgf_eq_one (Y := fun k ω ↦ Y k ω + a) u
-    (fun k ↦ (hY k).add_const a) (hindep.comp (fun _ x ↦ x + a) fun _ ↦ hm)
-    (fun k ↦ (hident k).comp hm) hR hadj
+  refine (measure_mono ?_).trans <| measure_exists_one_le_lundbergExp_le
+    (Y := fun k ω ↦ Y k ω + a) u (fun k ↦ (hY k).add_const a)
+    (hindep.comp (fun _ x ↦ x + a) fun _ ↦ hm) (fun k ↦ (hident k).comp hm) hadj
   rintro ω ⟨n, hn⟩
-  refine ⟨n, lt_of_le_of_lt ?_ hn⟩
-  unfold surplus
-  gcongr with k
-  exact add_le_of_nonpos_right hρ
+  have h : surplus u (fun k ω ↦ Y k ω + a) n ω ≤ surplus u Y n ω := by
+    unfold surplus
+    gcongr with k
+    exact add_le_of_nonpos_right hρ
+  exact ⟨n, Real.one_le_exp
+    (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.2 hR.le) (h.trans hn.le))⟩
 
 /-- **Lundberg's inequality for the random-walk surplus.** Let the period results `Yₖ` be i.i.d.
 and let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`. Then the probability that the surplus

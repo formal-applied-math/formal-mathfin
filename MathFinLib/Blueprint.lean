@@ -679,6 +679,13 @@ attribute [blueprint "def:ito-integral-clm"
   Wiener integral of a deterministic integrand is the special case. -/)]
   MathFinLib.ItoIntegralCovariation.itoIsometry
 
+attribute [blueprint "def:full-horizon-ito-integral"
+  (title := "Itô integral on the half-line for a supplied filtration")
+  (statement := /-- For a Brownian motion on a supplied filtration, the increment-sum map on
+  adapted simple processes extends by density to a linear isometry from the predictable
+  square-integrable kernels on $[0,\infty)$ into $L^2$ of the probability space. -/)]
+  MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2
+
 attribute [blueprint "def:common-filtration-ito-integral"
   (title := "Filtered Brownian Itô integral")
   (statement := /-- For a Brownian motion on a supplied filtration, extend the increment-sum
@@ -1588,6 +1595,14 @@ attribute [blueprint "def:finite-gain-pricing"
   The pricing probabilities of a spanning excess-return matrix give the same set
   (`pricingProbVectorsForGains_span_range`). -/)]
   MathFinLib.pricingProbVectorsForGains
+
+attribute [blueprint "def:attainable-wealth"
+  (title := "Attainable terminal wealth")
+  (statement := /-- For a linear subspace $G$ of zero-cost gains and an initial capital $w$, the
+  attainable terminal wealths are the $X$ with $X - w \in G$. When a unit bond is traded, the
+  payoffs of the finite portfolios of cost $w$ are this set for the span of the excess payoffs
+  (`mem_wealthsFromGains_excessPayoffs_iff`). -/)]
+  MathFinLib.wealthsFromGains
 
 attribute [blueprint "thm:forward-measure"
   (title := "Forward measure")
@@ -4447,6 +4462,23 @@ attribute [blueprint "thm:law-invariant-gaussian-portfolio"
   shortfall are instances; for $\kappa>0$ minimising $\rho$ at a fixed mean is minimising
   variance. -/)]
   MathFinLib.IsLawInvariant.portfolio_gaussian
+
+attribute [blueprint "thm:mean-deviation-kkt-optimality"
+  (title := "A mean–variance KKT point minimizes the matching mean plus deviation risk")
+  (statement := /-- For square-integrable losses with covariance $\Sigma$, let
+  $F(v) = v\cdot E X + \kappa\sqrt{v^\top\Sigma v}$ and let $w$ satisfy the KKT conditions of
+  the mean–variance problem with penalty $t/2 \ge 0$ under linear constraints. If
+  $\kappa = t\sqrt{w^\top\Sigma w}$, then $F(w) \le F(v)$ for every feasible $v$. Value-at-risk
+  and expected shortfall of Gaussian portfolios are instances. -/)]
+  MathFinLib.le_of_kkt_of_meanStdDev
+
+attribute [blueprint "thm:law-invariant-hedge-ratio"
+  (title := "One hedge ratio for every law-invariant risk measure")
+  (statement := /-- For a jointly Gaussian exposure $Y$ and a mean-zero hedging instrument $Z$ of
+  nonzero variance, $h = \mathrm{Cov}(Y,Z)/\mathrm{Var}(Z)$ minimizes $\rho(Y - hZ)$ for every
+  law-invariant, cash-additive, positively homogeneous $\rho$ that is nonnegative on standard
+  normal losses. -/)]
+  MathFinLib.IsLawInvariant.isMinOn_hedged_beta
 
 attribute [blueprint "thm:comonotone-worst-case"
   (title := "The comonotone coupling is the worst case for expected shortfall")

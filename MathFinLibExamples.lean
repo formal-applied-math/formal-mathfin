@@ -16,6 +16,7 @@ public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CalibratedDigital
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.ContinuousMarginal
@@ -42,6 +43,7 @@ public import MathFinLibExamples.Applications.GaussianExponentialHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
+public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
@@ -97,6 +99,8 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
+  reserve per book whose Chebyshev bound the pooling halves.
 * `Applications.CollaredIndexNote`: a floored and capped index note compiles to bonds and a call
   spread, with model-free price limits under a pricing measure.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
@@ -155,6 +159,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
   cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
   not bounded below.
+* `Applications.ImpermanentLoss`: the fees, about 15.4 on a deposit of 200, that a year in a
+  constant-product pool must earn to match holding the deposit, at a volatility of 80%.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
