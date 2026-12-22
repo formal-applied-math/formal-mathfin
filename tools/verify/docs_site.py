@@ -34,7 +34,7 @@ from pathlib import Path
 
 from . import chain_reach
 from .decl_index import DeclIndex, IndexedDecl
-from .docsite import applications
+from .docsite import applications, builder
 from .docsite.blueprint import build_blueprint
 from .docsite.browse import (AREA_NAMES, build_contracts, build_corpus, build_llms,
                              build_references, build_subjects)
@@ -121,6 +121,7 @@ def build(index_path: str | Path, out: str | Path, issues_path: str | Path | Non
         build_section(site, out, sec, ms)
     build_home(site, out, blueprint, landmarks)
     applications.build(site, out, Linker(site.idx, "", public), examples)
+    builder.build_builder(out, page, {n: decl_url(d) for n, d in public.items()})
     build_blueprint(site, out, nodes_json, frontier)
     issues = ([json.loads(line) for line in Path(issues_path).read_text(encoding="utf-8").splitlines()
                if line.strip()] if issues_path else None)

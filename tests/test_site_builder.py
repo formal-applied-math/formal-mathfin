@@ -1,4 +1,4 @@
-"""The builder page (tools/verify/site_builder.py). What the page's Lean writer produces is kept in
+"""The builder page (tools/verify/docsite/builder.py). What the page's Lean writer produces is kept in
 ``MathFinLibTest/Builder.lean``, which every build compiles; these tests keep the two equal, hold
 the JavaScript hedge compiler to the payoff it claims to replicate, and check that untrusted links
 cannot put anything into the generated Lean."""
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.verify import site_builder
+from tools.verify.docsite import builder
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATOR = ROOT / "tests" / "fixtures" / "builder_gen.js"
@@ -50,7 +50,7 @@ def test_model_checks_in_node():
 
 def test_every_cited_theorem_is_declared():
     sources = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "MathFinLib").rglob("*.lean"))
-    names = site_builder.cited_names()
+    names = builder.cited_names()
     assert len(names) > 25
     for name in names:
         last = name.rsplit(".", 1)[1]
@@ -69,7 +69,7 @@ def test_page_links_and_wording(tmp_path):
     def page(title, body, base, current="", desc=""):
         return body
 
-    site_builder.build_builder(tmp_path, page, {"MathFinLib.Contracts.boxSpread_equiv": "m/x.html#y",
+    builder.build_builder(tmp_path, page, {"MathFinLib.Contracts.boxSpread_equiv": "m/x.html#y",
                                                 "Not.cited": "m/z.html"})
     html = (tmp_path / "build.html").read_text(encoding="utf-8")
     assert '"MathFinLib.Contracts.boxSpread_equiv": "m/x.html#y"' in html and "Not.cited" not in html

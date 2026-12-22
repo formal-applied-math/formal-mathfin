@@ -20,6 +20,7 @@ ABOUT = ("MathFinLib is a Lean 4 library of formally verified mathematical finan
 # The menu: a link, or a group of links. Every top-level page of the site is reached from here.
 NAV: list[tuple[str, str | list[tuple[str, str]]]] = [
     ("Applications", "applications.html"),
+    ("Build", "build.html"),
     ("Theorems", [("landmarks.html", "Headline theorems"), ("blueprint.html", "Blueprint"),
                   ("tree.html", "Program tree")]),
     ("Library", [("index.html#areas", "Areas"), ("contracts.html", "Contracts"),

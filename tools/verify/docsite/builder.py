@@ -13,7 +13,7 @@ import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
-CORE = Path(__file__).with_name("site_assets") / "builder-core.js"
+CORE = Path(__file__).parents[1] / "site_assets" / "builder-core.js"
 _CITED = re.compile(r'"((?:Contracts|Market)\.[A-Za-z_][\w.\']*[\w\'])"')
 
 
