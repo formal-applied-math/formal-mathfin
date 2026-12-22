@@ -26,10 +26,19 @@
 #            on the tree). The tree draws a disconnected cluster as an island beside its limb,
 #            ringed red when it is neither reached by a connector nor declared here. None yet.
 #
-# Every module under MathFin/ belongs to exactly one cell (tests/test_taxonomy.py); the files
-# directly under MathFin/ (Init, Blueprint, the audits) are the library's own machinery.
+# Every module under MathFinLib/ belongs to exactly one cell (tests/test_taxonomy.py); the files
+# directly under MathFinLib/ (Init, Blueprint, the audits) are the library's own machinery.
 
-meta = ["MathFin.Init", "MathFin.Blueprint", "MathFin.AxiomAudit", "MathFin.AxiomAuditGen"]
+meta = ["MathFinLib.Init", "MathFinLib.Blueprint", "MathFinLib.AxiomAudit", "MathFinLib.AxiomAuditGen"]
+
+# The results the program tree names first (blueprint labels, in order): the ones a reader looks for
+# to find their way. Every entry is a node of docs/blueprint_nodes.json (tests/test_docs_site.py).
+[tree]
+first_labels = [
+  "def:market", "def:pricing-functional", "thm:ito-formula-c2", "thm:martingale-representation",
+  "thm:girsanov-brownian-characterisation", "thm:second-ftap-converse", "thm:continuous-nflvr",
+  "thm:change-of-numeraire", "thm:first-ftap",
+]
 
 # ───────────────────────────── roots ─────────────────────────────
 
@@ -43,23 +52,23 @@ blurb = "martingales, stopping, Brownian and jump calculus, Gaussian laws, depen
 key = "probability/discrete"
 title = "Discrete time"
 blurb = "martingale transforms, Doob decomposition, the Snell envelope, path measures, Markov chains"
-modules = ["MathFin.Probability.Discrete"]
+modules = ["MathFinLib.Probability.Discrete"]
 subjects = ["MSC 60G42", "MSC 60G40", "MSC 60J10"]
 landmarks = [
-  "MathFin.doob_decomposition", "MathFin.martingaleTransform_isMartingale",
-  "MathFin.martingale_ae_tendsto_and_eLpNorm_two_tendsto",
-  "MathFin.snellEnvelope_optimalStopping", "MathFin.markovPathMeasure_cylinder",
+  "MathFinLib.doob_decomposition", "MathFinLib.martingaleTransform_isMartingale",
+  "MathFinLib.martingale_ae_tendsto_and_eLpNorm_two_tendsto",
+  "MathFinLib.snellEnvelope_optimalStopping", "MathFinLib.markovPathMeasure_cylinder",
 ]
 
 [[cell]]
 key = "probability/martingales"
 title = "Continuous martingales"
 blurb = "changes of measure, localisation, brackets, convergence, stopped and time-changed processes; no semimartingale integral yet"
-modules = ["MathFin.Probability.Martingales"]
+modules = ["MathFinLib.Probability.Martingales"]
 subjects = ["MSC 60G44", "MSC 60G48"]
 landmarks = [
-  "MathFin.BracketCompensator.condExp_sq_sub_bracket",
-  "MathFin.LevyCharacterization.isBrownianReal_of_localMartingale",
+  "MathFinLib.BracketCompensator.condExp_sq_sub_bracket",
+  "MathFinLib.LevyCharacterization.isBrownianReal_of_localMartingale",
   "MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le",
 ]
 
@@ -67,62 +76,62 @@ landmarks = [
 key = "probability/brownian"
 title = "Brownian calculus"
 blurb = "integration against Brownian motion: the Itô integral and formula, Girsanov, martingale representation, Feynman–Kac, SDEs"
-modules = ["MathFin.Probability.Brownian"]
+modules = ["MathFinLib.Probability.Brownian"]
 subjects = ["MSC 60H05", "MSC 60H10", "MSC 60J65"]
 landmarks = [
-  "MathFin.QuadraticVariationL2.tendsto_qv", "MathFin.ItoIntegralCovariation.itoIsometry",
-  "MathFin.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
-  "MathFin.ItoFormulaAdapted.ito_product_rule_process",
-  "MathFin.Btheta_isFilteredPreBrownian_predictable_of_bdd", "MathFin.martingale_representation",
-  "MathFin.FeynmanKacHeatEquation.feynmanU_heat_equation",
-  "MathFin.StochasticFubini.stochFubini_ito",
-  "MathFin.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon",
-  "MathFin.IsL2SolutionPair.uniqueness_ito",
+  "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.ItoIntegralCovariation.itoIsometry",
+  "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
+  "MathFinLib.ItoFormulaAdapted.ito_product_rule_process",
+  "MathFinLib.isFilteredPreBrownian_of_novikov",
+  "MathFinLib.exists_itoIntegral_representation",
+  "MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation",
+  "MathFinLib.StochasticFubini.stochFubini_ito",
+  "MathFinLib.FilteredIto.exists_continuous_lipschitz_sde",
 ]
 
 [[cell]]
 key = "probability/jumps"
 title = "Jumps"
 blurb = "Poisson processes and random measures, the compensated integral, compound Poisson laws"
-modules = ["MathFin.Probability.Jumps"]
+modules = ["MathFinLib.Probability.Jumps"]
 subjects = ["MSC 60G51", "MSC 60G55"]
-landmarks = ["MathFin.compoundPoisson_mgf"]
+landmarks = ["MathFinLib.compoundPoisson_mgf"]
 
 [[cell]]
 key = "probability/gaussian"
 title = "Gaussian analysis"
 blurb = "Φ and its moments, the bivariate normal, the heat kernel"
-modules = ["MathFin.Probability.Gaussian"]
+modules = ["MathFinLib.Probability.Gaussian"]
 subjects = ["MSC 60G15", "MSC 60E05"]
-landmarks = ["MathFin.Phi", "MathFin.quantile_gaussianReal"]
+landmarks = ["MathFinLib.Phi", "MathFinLib.quantile_gaussianReal"]
 
 [[cell]]
 key = "probability/laws"
 title = "Laws"
 blurb = "quantiles, the exponential tilt, Student-t, extreme-value and Pareto laws"
-modules = ["MathFin.Probability.Laws"]
+modules = ["MathFinLib.Probability.Laws"]
 subjects = ["MSC 60E05", "MSC 60E10"]
-landmarks = ["MathFin.quantile", "MathFin.hasLaw_quantile", "MathFin.hasLaw_esscher_tilt"]
+landmarks = ["MathFinLib.quantile", "MathFinLib.hasLaw_quantile", "MathFinLib.hasLaw_esscher_tilt"]
 
 [[cell]]
 key = "probability/dependence"
 title = "Dependence"
 blurb = "copulas, Sklar's theorem, Hoeffding's covariance identity"
-modules = ["MathFin.Probability.Dependence"]
+modules = ["MathFinLib.Probability.Dependence"]
 subjects = ["MSC 62H05"]
 landmarks = [
-  "MathFin.IsCopula", "MathFin.IsCopula.measureReal_Iic_le", "MathFin.measureReal_le_eq_copulaOf",
-  "MathFin.covariance_eq_integral_copulaOf", "MathFin.isCopula_gaussianFactorCopula",
-  "MathFin.marshallOlkin_firstToDefault_survivalFunction",
+  "MathFinLib.IsCopula", "MathFinLib.IsCopula.measureReal_Iic_le", "MathFinLib.measureReal_le_eq_copulaOf",
+  "MathFinLib.covariance_eq_integral_copulaOf", "MathFinLib.isCopula_gaussianFactorCopula",
+  "MathFinLib.marshallOlkin_firstToDefault_survivalFunction",
 ]
 
 [[cell]]
 key = "probability/analysis"
 title = "Analysis and convexity"
 blurb = "separation and convex duality, isometries, bisection, the inequalities the limbs share"
-modules = ["MathFin.Probability.Analysis", "MathFin.Probability.Fourier", "MathFin.Pricing.Duality"]
+modules = ["MathFinLib.Probability.Analysis", "MathFinLib.Probability.Fourier", "MathFinLib.Pricing.Duality"]
 subjects = ["MSC 90C25", "MSC 60E15"]
-landmarks = ["MathFin.exists_separating_of_not_mem_cone"]
+landmarks = ["MathFinLib.exists_separating_of_not_mem_cone"]
 
 [[cell]]
 key = "statistics"
@@ -130,12 +139,12 @@ kind = "root"
 title = "Statistics"
 blurb = "estimation, empirical laws, performance statistics, backtesting: what every question consumes"
 modules = [
-  "MathFin.Probability.Laws.Estimation", "MathFin.Probability.Laws.QuantileConvergence",
-  "MathFin.Choice.Performance", "MathFin.Models.Forwards.AR1OUCalibration",
-  "MathFin.Markets.Microstructure.RollSpread",
+  "MathFinLib.Probability.Laws.Estimation", "MathFinLib.Probability.Laws.QuantileConvergence",
+  "MathFinLib.Choice.Performance", "MathFinLib.Models.Forwards.AR1OUCalibration",
+  "MathFinLib.Markets.Microstructure.RollSpread",
 ]
 subjects = ["JEL C13", "JEL C58", "MSC 62G30", "MSC 62P05"]
-landmarks = ["MathFin.tendsto_empiricalCDF_ae", "MathFin.sharpeRatio"]
+landmarks = ["MathFinLib.tendsto_empiricalCDF_ae", "MathFinLib.sharpeRatio"]
 
 # ───────────────────────────── trunk ─────────────────────────────
 
@@ -145,20 +154,22 @@ kind = "trunk"
 title = "Positions and markets"
 blurb = "payoffs and contracts, the market and its numéraire, strategies and their gains, value under a measure, and the fundamental theorems: no arbitrage is the existence of an equivalent martingale measure"
 modules = [
-  "MathFin.Contracts", "MathFin.Pricing.Market", "MathFin.Pricing.Numeraire",
-  "MathFin.Pricing.Value", "MathFin.Pricing.OneDateMarket", "MathFin.Pricing.StockPriceModel",
-  "MathFin.Pricing.RevealedMarket",
-  "MathFin.Pricing.RevealedMarketNotIntegrable",
-  "MathFin.Pricing.EquivMartingaleMeasure", "MathFin.Pricing.FTAP", "MathFin.Pricing.NoArbitrageCore",
-  "MathFin.Pricing.ContinuousMarket", "MathFin.Pricing.DiscreteMarket",
+  "MathFinLib.Contracts", "MathFinLib.Pricing.Market", "MathFinLib.Pricing.Numeraire",
+  "MathFinLib.Pricing.Value", "MathFinLib.Pricing.OneDateMarket", "MathFinLib.Pricing.StockPriceModel",
+  "MathFinLib.Pricing.RevealedMarket",
+  "MathFinLib.Pricing.RevealedMarketNotIntegrable",
+  "MathFinLib.Pricing.EquivMartingaleMeasure", "MathFinLib.Pricing.FTAP", "MathFinLib.Pricing.NoArbitrageCore",
+  "MathFinLib.Pricing.ContinuousMarket", "MathFinLib.Pricing.DiscreteMarket",
+  "MathFinLib.Pricing.ContinuousSelfFinancing", "MathFinLib.Pricing.ContinuousSimpleSelfFinancing",
 ]
 subjects = ["MSC 91G15", "MSC 91G20", "JEL G10"]
 landmarks = [
-  "MathFin.Market", "MathFin.Market.IsPricingMeasure", "MathFin.Contracts.Contract",
-  "MathFin.Contracts.HasCashflows.value", "MathFin.changeOfNumeraire",
-  "MathFin.IsEMM", "MathFin.ftap_discrete", "MathFin.ftap_two",
-  "MathFin.Market.noArbitrage_iff_exists_isPricingMeasure",
-  "MathFin.ContinuousMarket.isEMM_noArbitrageSimple",
+  "MathFinLib.Market", "MathFinLib.Market.IsPricingMeasure", "MathFinLib.Contracts.Contract",
+  "MathFinLib.Contracts.HasCashflows.valueOf", "MathFinLib.changeOfNumeraire",
+  "MathFinLib.IsEMM", "MathFinLib.ftap_discrete", "MathFinLib.ftap_two",
+  "MathFinLib.Market.noArbitrage_iff_exists_isPricingMeasure",
+  "MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple",
+  "MathFinLib.ContinuousMarket.IsSelfFinancing",
 ]
 
 # ───────────────────────────── limbs ─────────────────────────────
@@ -172,22 +183,32 @@ blurb = "what a position is worth: arbitrage pricing, replication, superhedging,
 [[cell]]
 key = "valuation/general"
 title = "Arbitrage pricing"
-blurb = "what no arbitrage fixes: state prices and the pricing kernel, replication and completeness, superhedging duality, parity, the American price"
-modules = ["MathFin.Pricing", "MathFin.Risk.Superhedging"]
+blurb = "what no arbitrage fixes: state prices and the pricing kernel, replication and completeness, superhedging duality, utility indifference, parity, the American price, and conditional valuation from a cum-dividend gains martingale"
+modules = [
+  "MathFinLib.Pricing", "MathFinLib.Risk.Superhedging", "MathFinLib.Risk.SuperhedgingOnGrid",
+  "MathFinLib.Risk.SuperhedgingForGains", "MathFinLib.Risk.DynamicSuperhedging",
+  "MathFinLib.Risk.OptionalDecomposition",
+  "MathFinLib.Risk.ExponentialHedging", "MathFinLib.Risk.FiniteExponentialHedging",
+  "MathFinLib.Risk.DiscreteExponentialHedging", "MathFinLib.Risk.ExponentialIndifference",
+  "MathFinLib.Risk.SemistaticSuperhedging", "MathFinLib.Risk.SemistaticExponentialHedging",
+]
 subjects = ["MSC 91G20", "JEL G12", "JEL G13"]
 landmarks = [
-  "MathFin.superhedgingPrice_isLUB",
-  "MathFin.Contracts.value_europeanCall_sub_put_of_martingale",
+  "MathFinLib.superhedgingPrice_isLUB",
+  "MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange",
+  "MathFinLib.exists_optionalDecomposition",
+  "MathFinLib.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral",
+  "MathFinLib.Contracts.value_europeanCall_sub_put_of_martingale",
 ]
 
 [[cell]]
 key = "valuation/trees"
 title = "Trees"
 blurb = "one-period, binomial and trinomial markets, replication, CRR and its Black–Scholes limit"
-modules = ["MathFin.Models.Binomial"]
+modules = ["MathFinLib.Models.Binomial"]
 subjects = ["MSC 91G20", "MSC 60G42"]
 landmarks = [
-  "MathFin.binomial_martingale_representation", "MathFin.binomialPrice_call_tendsto_bs_closed",
+  "MathFinLib.binomial_martingale_representation", "MathFinLib.binomialPrice_call_tendsto_bs_closed",
 ]
 
 [[cell]]
@@ -195,17 +216,18 @@ key = "valuation/diffusions"
 title = "Black–Scholes and Bachelier"
 blurb = "the Gaussian diffusion models: the market and its pricing measure, formula, PDE, Greeks, hedging, exotics"
 modules = [
-  "MathFin.Models.BlackScholes", "MathFin.Models.Bachelier", "MathFin.Pricing.MarketCompleteness",
-  "MathFin.Pricing.MarketCompletenessInPrice", "MathFin.Pricing.PricingMeasureL2Density",
-  "MathFin.Pricing.Girsanov",
+  "MathFinLib.Models.BlackScholes", "MathFinLib.Models.Bachelier", "MathFinLib.Pricing.MarketCompleteness",
+  "MathFinLib.Pricing.MarketCompletenessInPrice", "MathFinLib.Pricing.PricingMeasureL2Density",
+  "MathFinLib.Pricing.Girsanov", "MathFinLib.Risk.DiscreteDeltaHedge",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [
-  "MathFin.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure", "MathFin.bs_pde_holds",
-  "MathFin.hasDerivAt_bsV_S",
-  "MathFin.bs_delta_hedge_replication", "MathFin.Market.superReplicationPrice_eq_price",
-  "MathFin.margrabe_exchange_price", "MathFin.Bachelier.price_europeanCall",
-  "MathFin.Contracts.BlackScholes.value_physical_eq_riskNeutral",
+  "MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure", "MathFinLib.bs_pde_holds",
+  "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
+  "MathFinLib.hasDerivAt_bsCallPrice_S",
+  "MathFinLib.bs_delta_hedge_replication", "MathFinLib.Market.superReplicationPrice_eq_price",
+  "MathFinLib.margrabe_exchange_price", "MathFinLib.Bachelier.price_europeanCall",
+  "MathFinLib.Contracts.BlackScholes.value_physical_eq_riskNeutral",
 ]
 
 [[cell]]
@@ -213,31 +235,30 @@ key = "valuation/american"
 title = "American options and optimal stopping"
 blurb = "early exercise as optimal stopping: the Snell envelope in trees, the American put and its free boundary"
 modules = [
-  "MathFin.Models.BlackScholes.American", "MathFin.Models.Binomial.American",
-  "MathFin.Models.Binomial.AmericanMarket", "MathFin.Models.Binomial.AmericanPutPremium",
-  "MathFin.Models.Binomial.Bermudan",
-  "MathFin.Models.Binomial.SnellEnvelope",
-  "MathFin.Models.Binomial.MertonAmericanCallTree",
+  "MathFinLib.Models.BlackScholes.American", "MathFinLib.Models.Binomial.American",
+  "MathFinLib.Models.Binomial.AmericanMarket", "MathFinLib.Models.Binomial.AmericanPutPremium",
+  "MathFinLib.Models.Binomial.Bermudan",
+  "MathFinLib.Models.Binomial.SnellEnvelope",
+  "MathFinLib.Models.Binomial.MertonAmericanCallTree",
 ]
 subjects = ["MSC 91G20", "MSC 60G40", "MSC 49L20"]
 landmarks = [
-  "MathFin.americanPrice_eq_snellEnvelope",
-  "MathFin.Contracts.Binomial.americanPrice_market_europeanPutPayoff",
-  "MathFin.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
-  "MathFin.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
-  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",
+  "MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff",
+  "MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
+  "MathFinLib.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",
 ]
 
 [[cell]]
 key = "valuation/volatility"
 title = "Volatility models"
 blurb = "local and stochastic volatility: Dupire, Heston, SABR, time-dependent volatility"
-modules = ["MathFin.Models.LocalVol", "MathFin.Models.StochVol",
-  "MathFin.Models.ModelFree.SABRChainRuleGreeks"]
+modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol",
+  "MathFinLib.Models.ModelFree.SABRChainRuleGreeks"]
 subjects = ["MSC 91G20"]
 landmarks = [
-  "MathFin.Dupire.breedenLitzenberger_weak", "MathFin.Dupire.dupire_pointwise",
-  "MathFin.Market.dupire_price_europeanCall", "MathFin.Heston.hestonTransform_pde",
+  "MathFinLib.Dupire.breedenLitzenberger_weak", "MathFinLib.Dupire.dupire_pointwise",
+  "MathFinLib.Market.dupire_price_europeanCall", "MathFinLib.Heston.hestonTransform_pde",
 ]
 
 [[cell]]
@@ -245,87 +266,87 @@ key = "valuation/smile"
 title = "The smile"
 blurb = "call prices across strikes and their static no-arbitrage: Roper's theorem, implied volatility, SVI"
 modules = [
-  "MathFin.Models.ModelFree.SVI", "MathFin.Models.ModelFree.CallPriceFunction",
-  "MathFin.Models.ModelFree.Knots",
-  "MathFin.Models.ModelFree.CallPriceInterpolation", "MathFin.Models.ModelFree.CubicSplineSmile",
-  "MathFin.Models.ModelFree.MarketCallPrice", "MathFin.Models.ModelFree.RoperConverse",
-  "MathFin.Models.ModelFree.BreedenLitzenberger", "MathFin.Models.ModelFree.CalendarArbitrage",
-  "MathFin.Markets.FxSmileQuotes", "MathFin.Models.BlackScholes.ImpliedVolatility",
-  "MathFin.Models.BlackScholes.BisectionIV", "MathFin.Models.BlackScholes.LargeStrikeBounds",
-  "MathFin.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike",
-  "MathFin.Models.ModelFree.LargeStrike.MarketImpliedVol",
-  "MathFin.Models.ModelFree.LargeStrike.PiterbargConjecture",
+  "MathFinLib.Models.ModelFree.SVI", "MathFinLib.Models.ModelFree.CallPriceFunction",
+  "MathFinLib.Models.ModelFree.Knots",
+  "MathFinLib.Models.ModelFree.CallPriceInterpolation", "MathFinLib.Models.ModelFree.CubicSplineSmile",
+  "MathFinLib.Models.ModelFree.MarketCallPrice", "MathFinLib.Models.ModelFree.RoperConverse",
+  "MathFinLib.Models.ModelFree.BreedenLitzenberger", "MathFinLib.Models.ModelFree.CalendarArbitrage",
+  "MathFinLib.Markets.FxSmileQuotes", "MathFinLib.Models.BlackScholes.ImpliedVolatility",
+  "MathFinLib.Models.BlackScholes.BisectionIV", "MathFinLib.Models.BlackScholes.LargeStrikeBounds",
+  "MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike",
+  "MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol",
+  "MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [
-  "MathFin.exists_market_of_isNormalizedCallPrice",
-  "MathFin.Market.IsPricingMeasure.isNormalizedCallPrice",
-  "MathFin.exists_market_of_isArbitrageFreeQuotes",
-  "MathFin.SVI.exists_market_of_butterflyFreeFormula",
+  "MathFinLib.exists_market_of_isNormalizedCallPrice",
+  "MathFinLib.Market.IsPricingMeasure.isNormalizedCallPrice",
+  "MathFinLib.exists_market_of_isArbitrageFreeQuotes",
+  "MathFinLib.SVI.exists_market_of_butterflyFreeFormula",
 ]
 
 [[cell]]
 key = "valuation/jumps"
 title = "Jump models"
 blurb = "Merton and general jump diffusions, the Esscher measure, variance swaps with jumps"
-modules = ["MathFin.Models.Jumps"]
+modules = ["MathFinLib.Models.Jumps"]
 subjects = ["MSC 91G20", "MSC 60G51"]
 landmarks = [
-  "MathFin.JumpDiffusionHyp.call_eq_integral_bsV", "MathFin.JumpDiffusionProcess.martingale_iff",
-  "MathFin.exists_call_esscher_ne_merton", "MathFin.jumpDiffusion_logContract",
+  "MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market", "MathFinLib.JumpDiffusionProcess.martingale_iff",
+  "MathFinLib.exists_call_esscher_ne_merton", "MathFinLib.JumpDiffusion.varianceSwap_strip_sub_variance",
 ]
 
 [[cell]]
 key = "valuation/term"
 title = "Interest rates"
 blurb = "bonds and curves, durations, short-rate and affine models, HJM, forward measures, caps"
-modules = ["MathFin.Models.Rates"]
+modules = ["MathFinLib.Models.Rates"]
 subjects = ["MSC 91G30", "JEL E43"]
 landmarks = [
-  "MathFin.forwardMeasure_price", "MathFin.vasicekBondFormula_solves_pde", "MathFin.HJM.HJMModel",
-  "MathFin.Contracts.value_caplet_black76", "MathFin.bondPortfolio_immunization_first_order",
-  "MathFin.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
+  "MathFinLib.forwardMeasure_price", "MathFinLib.vasicekBondFormula_solves_pde", "MathFinLib.HJM.HJMModel",
+  "MathFinLib.Contracts.value_caplet_black76", "MathFinLib.bondPortfolio_immunization_first_order",
+  "MathFinLib.sum_deriv_keyRate_eq_deriv_bondPriceDisc",
 ]
 
 [[cell]]
 key = "valuation/forwards"
 title = "Forwards, FX and commodities"
 blurb = "forward and futures prices, interest-rate parity, storage and convenience yield, Black-76"
-modules = ["MathFin.Models.Forwards"]
+modules = ["MathFinLib.Models.Forwards"]
 subjects = ["MSC 91G20", "JEL F31", "JEL Q02"]
 landmarks = [
-  "MathFin.schwartzFuturesPrice_eq_integral", "MathFin.market_covered_interest_parity",
+  "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.market_covered_interest_parity",
 ]
 
 [[cell]]
 key = "valuation/default"
 title = "Credit"
 blurb = "structural and intensity models of default, CDS, counterparty valuation"
-modules = ["MathFin.Models.Credit"]
+modules = ["MathFinLib.Models.Credit"]
 subjects = ["MSC 91G40"]
 landmarks = [
-  "MathFin.kmvPD_eq_one_sub_survival_probability", "MathFin.Cox.cox_survival_timeVarying",
-  "MathFin.CVA.cva_gaussian",
+  "MathFinLib.kmvPD_eq_one_sub_survival_probability", "MathFinLib.Cox.cox_survival_timeVarying",
+  "MathFinLib.CVA.cva_gaussian",
 ]
 
 [[cell]]
 key = "valuation/insurance"
 title = "Life contingencies"
 blurb = "survival models, annuities and life insurances valued as contracts, reserves"
-modules = ["MathFin.Insurance"]
+modules = ["MathFinLib.Insurance"]
 subjects = ["MSC 91G05", "JEL G22"]
-landmarks = ["MathFin.SurvivalModel.survivalFunction"]
+landmarks = ["MathFinLib.SurvivalModel.survivalFunction"]
 
 [[cell]]
 key = "valuation/model-free"
 title = "Static replication and model-free bounds"
 blurb = "Carr–Madan spanning, price bounds, variance swaps, liquidity-pool positions as option portfolios"
-modules = ["MathFin.Models.ModelFree", "MathFin.Markets.DeFi"]
+modules = ["MathFinLib.Models.ModelFree", "MathFinLib.Markets.DeFi"]
 subjects = ["MSC 91G20", "MSC 91G15"]
 landmarks = [
-  "MathFin.Market.IsPricingMeasure.integral_eq_carrMadan",
-  "MathFin.DeFi.v3PositionValue_le_coveredCall",
-  "MathFin.DeFi.price_lpPayoff", "MathFin.DeFi.price_constantProductPayoff_le_hodl",
+  "MathFinLib.Market.IsPricingMeasure.integral_eq_carrMadan",
+  "MathFinLib.DeFi.v3PositionValue_le_coveredCall",
+  "MathFinLib.DeFi.price_lpPayoff", "MathFinLib.DeFi.price_constantProductPayoff_le_hodl",
 ]
 
 [[cell]]
@@ -338,20 +359,24 @@ blurb = "whether to hold a position: preferences, portfolios, equilibrium, dynam
 key = "choice/preferences"
 title = "Preferences"
 blurb = "expected utility and risk aversion"
-modules = ["MathFin.Choice.Utility"]
+modules = ["MathFinLib.Choice.Utility"]
 subjects = ["MSC 91B16", "JEL D81"]
-landmarks = ["MathFin.expectedUtility", "MathFin.prefersEU_independence"]
+landmarks = ["MathFinLib.expectedUtility", "MathFinLib.prefersEU_independence"]
 
 [[cell]]
 key = "choice/portfolio"
 title = "Portfolio choice"
 blurb = "mean–variance, the efficient frontier, risk parity, Black–Litterman"
-modules = ["MathFin.Choice.Portfolio", "MathFin.Choice.Performance.BetSizeSigmoid"]
+modules = [
+  "MathFinLib.Choice.Portfolio", "MathFinLib.Choice.Performance.BetSizeSigmoid",
+  "MathFinLib.Choice.Utility.FinitePortfolioUtility",
+]
 subjects = ["MSC 91G10", "JEL G11"]
 landmarks = [
-  "MathFin.variance_le_of_lagrangian_FOC",
-  "MathFin.isTangentPortfolioN_covariance_and_variance_le",
-  "MathFin.isRiskParity_of_uniform_log_barrier_FOC", "MathFin.kkt_sufficient",
+  "MathFinLib.variance_le_of_lagrangian_FOC",
+  "MathFinLib.isTangentPortfolioN_covariance_and_variance_le",
+  "MathFinLib.isRiskParity_of_uniform_log_barrier_FOC", "MathFinLib.kkt_sufficient",
+  "MathFinLib.isMinOn_blLoss_condExp", "MathFinLib.existsUnique_cml_mix",
 ]
 
 [[cell]]
@@ -359,30 +384,38 @@ key = "choice/equilibrium"
 title = "Equilibrium"
 blurb = "CAPM, factor models, the stochastic discount factor"
 modules = [
-  "MathFin.Choice.Portfolio.CAPM", "MathFin.Choice.Portfolio.CAPMEquilibrium",
-  "MathFin.Choice.Portfolio.SingleIndexModel",
-  "MathFin.Choice.Portfolio.ArbitragePricingTheory",
+  "MathFinLib.Choice.Portfolio.CAPM", "MathFinLib.Choice.Portfolio.CAPMEquilibrium",
+  "MathFinLib.Choice.Portfolio.SingleIndexModel",
+  "MathFinLib.Choice.Portfolio.ArbitragePricingTheory",
 ]
 subjects = ["JEL G12", "JEL D53"]
-landmarks = ["MathFin.capm_from_market_equilibrium_covariance"]
+landmarks = [
+  "MathFinLib.capm_of_market_clearing",
+  "MathFinLib.variance_singleIndex_portfolio_eq_beta",
+]
 
 [[cell]]
 key = "choice/dynamic"
 title = "Dynamic choice"
 blurb = "growth-optimal and log-utility investment, Merton's problem, time consistency"
-modules = ["MathFin.Choice.Performance.Kelly", "MathFin.Choice.Performance.KellyNumeraire"]
+modules = [
+  "MathFinLib.Choice.Performance.Kelly", "MathFinLib.Choice.Performance.KellyNumeraire",
+  "MathFinLib.Choice.Utility.FiniteLogUtility", "MathFinLib.Choice.Utility.FiniteDynamicUtility",
+]
 subjects = ["MSC 91G10", "MSC 49L20"]
-landmarks = ["MathFin.kellyGrowth_deriv_at_kelly"]
+landmarks = [
+  "MathFinLib.kellyGrowth_deriv_at_kelly", "MathFinLib.martingale_div_dynamicLogOptimal",
+]
 
 [[cell]]
 key = "choice/trading"
 title = "Market microstructure"
 blurb = "price formation under asymmetric information, market making, price impact, optimal execution"
-modules = ["MathFin.Markets.Microstructure", "MathFin.Markets.Execution"]
+modules = ["MathFinLib.Markets.Microstructure", "MathFinLib.Markets.Execution"]
 subjects = ["JEL G14", "JEL D82", "MSC 49L20"]
 landmarks = [
-  "MathFin.Execution.gmQuote_one_ae_eq_quote",
-  "MathFin.Execution.isPricingMeasure_toMarket_condExp",
+  "MathFinLib.Execution.gmQuote_one_ae_eq_quote",
+  "MathFinLib.Execution.isPricingMeasure_toMarket_condExp",
 ]
 
 [[cell]]
@@ -396,29 +429,31 @@ key = "risk/measures"
 title = "Risk measures"
 blurb = "acceptance sets, coherent and convex measures and their representation, elicitability"
 modules = [
-  "MathFin.Risk.AcceptanceSet", "MathFin.Risk.Coherent", "MathFin.Risk.CoherentAxioms",
-  "MathFin.Risk.Elicitability", "MathFin.Risk.JointElicitability", "MathFin.Risk.Expectile",
-  "MathFin.Risk.Spectral", "MathFin.Risk.WorstCaseRisk", "MathFin.Risk.UtilityDerivation",
-  "MathFin.Risk.PositionsConvention", "MathFin.Risk.EntropicRisk",
+  "MathFinLib.Risk.AcceptanceSet", "MathFinLib.Risk.Coherent", "MathFinLib.Risk.CoherentAxioms",
+  "MathFinLib.Risk.Elicitability", "MathFinLib.Risk.JointElicitability", "MathFinLib.Risk.Expectile",
+  "MathFinLib.Risk.Spectral", "MathFinLib.Risk.WorstCaseRisk", "MathFinLib.Risk.UtilityDerivation",
+  "MathFinLib.Risk.PositionsConvention", "MathFinLib.Risk.EntropicRisk",
+  "MathFinLib.Risk.Delbaen", "MathFinLib.Risk.DelbaenFinite",
 ]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
-  "MathFin.IsCoherentRiskMeasure", "MathFin.coherentRisk_isLUB",
-  "MathFin.strictlyElicits_pinballLoss", "MathFin.not_isElicitable_expectedShortfall",
-  "MathFin.isElicitable_quantile_lowerExpectedShortfall",
+  "MathFinLib.IsCoherentRiskMeasure", "MathFinLib.coherentRisk_isLUB",
+  "MathFinLib.fatou_iff_exists_probability_representation",
+  "MathFinLib.strictlyElicits_pinballLoss", "MathFinLib.not_isElicitable_expectedShortfall",
+  "MathFinLib.isElicitable_quantile_lowerExpectedShortfall",
 ]
 
 [[cell]]
 key = "risk/law-invariant"
 title = "Value at risk and expected shortfall"
 blurb = "the quantile measures, their dual forms and closed forms under standard laws"
-modules = ["MathFin.Risk"]
+modules = ["MathFinLib.Risk"]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
-  "MathFin.valueAtRisk", "MathFin.expectedShortfall",
-  "MathFin.expectedShortfall_isCoherentRiskMeasure_and_isLawInvariant",
-  "MathFin.isLeast_rockafellarUryasev",
-  "MathFin.isGreatest_integral_mul_expectedShortfall", "MathFin.valueAtRisk_portfolio_gaussian",
+  "MathFinLib.valueAtRisk", "MathFinLib.expectedShortfall",
+  "MathFinLib.expectedShortfall_isCoherentRiskMeasure_and_isLawInvariant",
+  "MathFinLib.isLeast_rockafellarUryasev",
+  "MathFinLib.isGreatest_integral_mul_expectedShortfall", "MathFinLib.valueAtRisk_portfolio_gaussian",
 ]
 
 [[cell]]
@@ -426,14 +461,17 @@ key = "risk/aggregation"
 title = "Aggregation and diversification"
 blurb = "dependence and diversification, its failure, risk contributions, concentration"
 modules = [
-  "MathFin.Risk.VaRSuperadditivity", "MathFin.Risk.ComponentVaR", "MathFin.Risk.Concentration",
-  "MathFin.Risk.ConcentrationVariance", "MathFin.Risk.EquicorrelationConcentration",
-  "MathFin.Risk.GaussianRiskMarkowitz", "MathFin.Risk.Additivity",
+  "MathFinLib.Risk.VaRSuperadditivity", "MathFinLib.Risk.ComponentVaR", "MathFinLib.Risk.Concentration",
+  "MathFinLib.Risk.ConcentrationVariance", "MathFinLib.Risk.EquicorrelationConcentration",
+  "MathFinLib.Risk.GaussianRiskMarkowitz", "MathFinLib.Risk.PortfolioOptimization",
+  "MathFinLib.Risk.Additivity",
 ]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
-  "MathFin.valueAtRisk_sum_bernoulli_superadditive_iff",
-  "MathFin.sum_componentVaR_eq_valueAtRisk_sub",
+  "MathFinLib.valueAtRisk_sum_bernoulli_superadditive_iff",
+  "MathFinLib.sum_componentVaR_eq_valueAtRisk_sub",
+  "MathFinLib.IsLawInvariant.portfolio_gaussian",
+  "MathFinLib.hasFDerivAt_valueAtRisk_portfolio_gaussian",
 ]
 
 [[cell]]
@@ -441,33 +479,37 @@ key = "risk/credit"
 title = "Credit portfolio risk"
 blurb = "default correlation, the large-pool limit, IRB capital, tranche losses, protocol liquidations"
 modules = [
-  "MathFin.Risk.Credit", "MathFin.Markets.DeFi.Aave",
-  "MathFin.Markets.DeFi.LiquidationAsStructuralDefault",
+  "MathFinLib.Risk.Credit", "MathFinLib.Markets.DeFi.Aave",
+  "MathFinLib.Markets.DeFi.LiquidationAsStructuralDefault",
 ]
 subjects = ["MSC 91G40", "JEL G32"]
 landmarks = [
-  "MathFin.tendsto_oneFactorLossFraction_ae", "MathFin.prob_healthFactorV1_lt_one_eq_kmvPD",
-  "MathFin.Contracts.value_trancheLeg",
+  "MathFinLib.tendsto_oneFactorLossFraction_ae", "MathFinLib.prob_healthFactorV1_lt_one_eq_kmvPD",
+  "MathFinLib.Contracts.value_trancheLeg",
 ]
 
 [[cell]]
 key = "risk/exposure"
 title = "Exposure"
-blurb = "counterparty exposure profiles and their regulatory measures"
+blurb = "exposure from cashflow books, netting, collateral, counterparty loss and regulatory exposure"
 modules = [
-  "MathFin.Risk.ExposureMeasures", "MathFin.Risk.SACCRExposure",
-  "MathFin.Risk.CollateralizedExposureBrownian",
+  "MathFinLib.Risk.ExposureMeasures", "MathFinLib.Risk.SACCRExposure",
+  "MathFinLib.Risk.CollateralizedExposureBrownian",
+  "MathFinLib.Risk.ContractExposure", "MathFinLib.Risk.CounterpartyRisk",
 ]
 subjects = ["MSC 91G40", "JEL G28"]
-landmarks = ["MathFin.CVA.potentialFutureExposure_gaussian"]
+landmarks = [
+  "MathFinLib.Market.counterpartyCloseout_eq_grid",
+]
 
 [[cell]]
 key = "risk/insurance"
 title = "Collective risk theory"
 blurb = "premium principles as risk-loaded functionals, the compound claims process, ruin"
-modules = ["MathFin.Insurance.StandardDeviationPrinciple", "MathFin.Insurance.ActuarialInsurance",
-  "MathFin.Insurance.Lundberg", "MathFin.Insurance.CramerLundberg", "MathFin.Insurance.AggregateClaims",
-  "MathFin.Insurance.CramerLundbergProcess", "MathFin.Insurance.CompensatedClaims"]
+modules = ["MathFinLib.Insurance.StandardDeviationPrinciple", "MathFinLib.Insurance.ActuarialInsurance",
+  "MathFinLib.Insurance.Lundberg", "MathFinLib.Insurance.CramerLundberg", "MathFinLib.Insurance.AggregateClaims",
+  "MathFinLib.Insurance.CramerLundbergProcess", "MathFinLib.Insurance.PoissonRuin",
+  "MathFinLib.Insurance.CompensatedClaims"]
 subjects = ["MSC 91G05", "JEL G22"]
 
 # ───────────────────────────── families ─────────────────────────────
@@ -478,7 +520,7 @@ key = "trees"
 title = "Trees"
 blurb = "finite and binomial randomness"
 hue = "--fam-trees"
-modules = ["MathFin.Models.Binomial", "MathFin.Pricing.DiscreteMarket"]
+modules = ["MathFinLib.Models.Binomial", "MathFinLib.Pricing.DiscreteMarket"]
 
 [[family]]
 key = "diffusions"
@@ -486,9 +528,9 @@ title = "Gaussian diffusions"
 blurb = "Black–Scholes, Bachelier, Brownian markets"
 hue = "--fam-diffusions"
 modules = [
-  "MathFin.Models.BlackScholes", "MathFin.Models.Bachelier", "MathFin.Pricing.MarketCompleteness",
-  "MathFin.Pricing.MarketCompletenessInPrice", "MathFin.Pricing.PricingMeasureL2Density",
-  "MathFin.Pricing.ContinuousMarket", "MathFin.Pricing.Girsanov",
+  "MathFinLib.Models.BlackScholes", "MathFinLib.Models.Bachelier", "MathFinLib.Pricing.MarketCompleteness",
+  "MathFinLib.Pricing.MarketCompletenessInPrice", "MathFinLib.Pricing.PricingMeasureL2Density",
+  "MathFinLib.Pricing.ContinuousMarket", "MathFinLib.Pricing.Girsanov",
 ]
 
 [[family]]
@@ -496,15 +538,15 @@ key = "volatility"
 title = "Volatility"
 blurb = "local, stochastic and rough volatility, the smile"
 hue = "--fam-volatility"
-modules = ["MathFin.Models.LocalVol", "MathFin.Models.StochVol", "MathFin.Models.ModelFree.SVI",
-  "MathFin.Markets.FxSmileQuotes"]
+modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol", "MathFinLib.Models.ModelFree.SVI",
+  "MathFinLib.Markets.FxSmileQuotes"]
 
 [[family]]
 key = "jumps"
 title = "Jumps"
 blurb = "compound Poisson and Lévy randomness"
 hue = "--fam-jumps"
-modules = ["MathFin.Models.Jumps", "MathFin.Risk.CompoundPoissonCVaR"]
+modules = ["MathFinLib.Models.Jumps", "MathFinLib.Risk.CompoundPoissonCVaR"]
 
 [[family]]
 key = "term"
@@ -512,8 +554,8 @@ title = "Term structures"
 blurb = "rates, FX, futures and commodities"
 hue = "--fam-term"
 modules = [
-  "MathFin.Models.Rates", "MathFin.Models.Forwards", "MathFin.Pricing.ForwardMeasure",
-  "MathFin.Pricing.WienerIntegralForwardMeasure",
+  "MathFinLib.Models.Rates", "MathFinLib.Models.Forwards", "MathFinLib.Pricing.ForwardMeasure",
+  "MathFinLib.Pricing.WienerIntegralForwardMeasure",
 ]
 
 [[family]]
@@ -521,29 +563,30 @@ key = "default"
 title = "Default"
 blurb = "structural and intensity models of default, credit portfolios"
 hue = "--fam-default"
-modules = ["MathFin.Models.Credit", "MathFin.Risk.Credit", "MathFin.Risk.ExposureMeasures",
-  "MathFin.Risk.SACCRExposure", "MathFin.Risk.CollateralizedExposureBrownian"]
+modules = ["MathFinLib.Models.Credit", "MathFinLib.Risk.Credit", "MathFinLib.Risk.ExposureMeasures",
+  "MathFinLib.Risk.SACCRExposure", "MathFinLib.Risk.CollateralizedExposureBrownian",
+  "MathFinLib.Risk.ContractExposure", "MathFinLib.Risk.CounterpartyRisk"]
 
 [[family]]
 key = "insurance"
 title = "Mortality and claims"
 blurb = "lifetimes, claim counts and sizes"
 hue = "--fam-insurance"
-modules = ["MathFin.Insurance"]
+modules = ["MathFinLib.Insurance"]
 
 [[family]]
 key = "mechanisms"
 title = "Market mechanisms"
 blurb = "order books, automated market makers, lending protocols"
 hue = "--fam-mechanisms"
-modules = ["MathFin.Markets"]
+modules = ["MathFinLib.Markets"]
 
 [[family]]
 key = "model-free"
 title = "Model-free"
 blurb = "no model: static replication and robust bounds"
 hue = "--fam-model-free"
-modules = ["MathFin.Models.ModelFree", "MathFin.Risk.WorstCaseRisk"]
+modules = ["MathFinLib.Models.ModelFree", "MathFinLib.Risk.WorstCaseRisk"]
 
 # ───────────────────────────── joints ─────────────────────────────
 
@@ -559,18 +602,23 @@ title = "CAPM and Hansen–Jagannathan from the stochastic discount factor"
 
 [[joint]]
 limbs = ["choice", "valuation"]
-node = "thm:log-optimal-numeraire"
-title = "The log-optimal portfolio is the numéraire portfolio"
+node = "thm:finite-dynamic-log-numeraire"
+title = "The log-optimal portfolio is the numéraire portfolio, in finite discrete time"
 
 [[joint]]
 limbs = ["valuation", "risk"]
-node = "thm:superhedging-coherent"
+node = "thm:superhedging-duality"
 title = "The superhedging price is a coherent risk measure"
 
 [[joint]]
 limbs = ["valuation", "risk"]
 node = "thm:premium-is-price"
 title = "The life annuity-due is a contract value"
+
+[[joint]]
+limbs = ["choice", "risk"]
+node = "thm:variance-var-risk-parity"
+title = "Variance risk parity and equal centered component value at risk"
 
 [[joint]]
 limbs = ["choice", "risk"]

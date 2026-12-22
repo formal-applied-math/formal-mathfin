@@ -30,23 +30,18 @@ WORKDIR /app
 # Lean toolchain + Lake project prebuild. `lake exe cache get` downloads
 # precompiled Mathlib oleans from the leanprover-community reservoir (~3 min
 # download vs ~30 min Mathlib build from source). `lake build` then elaborates
-# the MathFin library + its direct deps (BrownianMotion etc.). This bakes
+# the MathFinLib library + its direct deps (BrownianMotion etc.). This bakes
 # the olean tree into the image at /app/.lake/, so the first verify call no
 # longer pays for a cold Lake build.
-# `Challenge.lean` / `Solution.lean` are the Palomar registry targets that
-# `lakefile.lean` declares as `lean_lib`s. The bare `lake build` below builds
-# every declared target, so omitting them fails the image build outright --
-# publish-verify-image has been red since 2dedd2e for exactly this reason.
-# The same holds for the `MathFinExamples`, `MathFinTest` and `MathFinFrontier` libraries
-# (the image was red from 2026-11-09 until the last one was copied in).
-COPY lakefile.lean lean-toolchain lake-manifest.json MathFin.lean \
-     Challenge.lean Solution.lean MathFinExamples.lean MathFinTest.lean \
-     MathFinFrontier.lean ./
-COPY MathFin/ MathFin/
-COPY MathFinExamples/ MathFinExamples/
-COPY MathFinTest/ MathFinTest/
-COPY MathFinFrontier/ MathFinFrontier/
-COPY MathFinTools/ MathFinTools/
+# Include the sources of every default target so the bare Lake build below
+# also checks the examples, tests, frontier statements and comparator modules.
+COPY lakefile.lean lean-toolchain lake-manifest.json MathFinLib.lean \
+     MathFinLibExamples.lean MathFinLibTest.lean MathFinLibFrontier.lean ./
+COPY MathFinLib/ MathFinLib/
+COPY MathFinLibExamples/ MathFinLibExamples/
+COPY MathFinLibTest/ MathFinLibTest/
+COPY MathFinLibFrontier/ MathFinLibFrontier/
+COPY MathFinLibTools/ MathFinLibTools/
 COPY Palomar/ Palomar/
 COPY Catedra/ Catedra/
 RUN elan toolchain install "$(cat lean-toolchain)" \
@@ -60,14 +55,14 @@ RUN elan toolchain install "$(cat lean-toolchain)" \
 RUN elan default "$(cat lean-toolchain)"
 
 # Python deps last so editing pyproject.toml / tools/ does NOT invalidate the
-# Lean prebuild layer above. The `[dev]` extra brings pytest + pytest-asyncio
-# so the static lints (`pytest tests/test_router.py`,
+# Lean prebuild layer above. The `[dev]` extra brings pytest so
+# the static lints (`pytest tests/test_router.py`,
 # `python -m tools.verify.coverage_report`) run inside this container too.
 COPY pyproject.toml ./
 COPY tools/ tools/
 RUN python3 -m pip install --break-system-packages -e ".[all,dev]"
 
 COPY benchmarks/ benchmarks/
-COPY mathfin.toml ./
+COPY mathfinlib.toml ./
 
 ENTRYPOINT ["python3", "-m", "tools.verify"]

@@ -4,7 +4,7 @@ This catalogue records precise research questions in mathematical finance, each 
 self-contained statement, dated sources and a resolution search. It is written for a researcher
 choosing a problem and for an agent looking for well-posed open questions. The records are in
 [problems.json](problems.json); the table below summarises them. The
-[issue index](https://github.com/formal-applied-math/formal-mathfin/issues/177) is the discussion
+[issue index](https://github.com/formal-applied-math/mathfinlib/issues/177) is the discussion
 entry point.
 
 ## Which artefact owns what
@@ -15,17 +15,17 @@ Four artefacts concern mathematics the library has not proved. Each has one job.
 |---|---|---|
 | [problems.json](problems.json) (`MF-OP-NNN`) | Open problems of the field, as dated records | the question, its mathematical status, its sources |
 | [`docs/blueprint_frontier.toml`](../blueprint_frontier.toml) | The [frontier](../glossary.md#frontier): results and definitions the library intends to prove or build, stated in words | the plan for the library |
-| [`MathFinFrontier/`](../../MathFinFrontier.lean) | Lean statements of either kind, each closed by `sorry` | the formal statement |
+| [`MathFinLibFrontier/`](../../MathFinLibFrontier.lean) | Lean statements of either kind, each closed by `sorry` | the formal statement |
 | [open-problems.md](../open-problems.md) | The earlier survey and the pool of unverified candidates | leads not yet admitted |
 
 The links run as follows. A record's `formalization.lean_statement` carries `blueprint`, the label
 of the frontier node that names the question; `needs`, the labels of frontier definitions that
 must exist before the question can be stated in Lean; and, once it is stated, `lean`, the name of
-the theorem in `MathFinFrontier/`. The frontier node carries the same name in its own `lean`
+the theorem in `MathFinLibFrontier/`. The frontier node carries the same name in its own `lean`
 field. `tests/test_research_problems.py` checks every link in both directions.
-`MathFinFrontier` is a library target of `lakefile.lean` and a default target, so a plain
+`MathFinLibFrontier` is a library target of `lakefile.lean` and a default target, so a plain
 `lake build` elaborates it and prints one `declaration uses 'sorry'` warning per statement. The
-umbrella `MathFin` does not import it, and the axiom audits do not see it.
+umbrella `MathFinLib` does not import it, and the axiom audits do not see it.
 
 ## How a problem is admitted
 
@@ -59,7 +59,7 @@ admitted. A question whose Lean statement is not yet possible is admitted all th
 repository, independent of the first. A known theorem can need formalization, and an open
 conjecture can have a formal statement. `lean_statement.status` is one of:
 
-- `stated`: a `sorry`-closed theorem in `MathFinFrontier/`, named in `lean` and by the record's
+- `stated`: a `sorry`-closed theorem in `MathFinLibFrontier/`, named in `lean` and by the record's
   `blueprint` node. A proof of the theorem, or of its negation where the record says so, settles
   the problem.
 - `statable`: every object exists in the library and the statement is not yet written.
@@ -67,7 +67,7 @@ conjecture can have a formal statement. `lean_statement.status` is one of:
   builds next; `python3 -m tools.verify.research_problems needs` ranks them.
 - `not_a_proposition`: the question asks for a theory, hypotheses or a criterion. `needs` lists
   the objects candidate answers use.
-- `proved`: the record is solved and the proof is in `MathFin/`, named in `declarations`.
+- `proved`: the record is solved and the proof is in `MathFinLib/`, named in `declarations`.
 
 ## How to propose a problem
 
@@ -80,10 +80,10 @@ open a linked `type:proof` issue.
 
 ## How a solution is recorded
 
-A solution to a stated problem is a proof of the `MathFinFrontier` theorem. It moves into
-`MathFin/`, is tagged in `MathFin/Blueprint.lean` under the frontier label, and the frontier
+A solution to a stated problem is a proof of the `MathFinLibFrontier` theorem. It moves into
+`MathFinLib/`, is tagged in `MathFinLib/Blueprint.lean` under the frontier label, and the frontier
 entry is deleted. The pinned statement moves unchanged to `Catedra/<ID>/Challenge.lean`, beside
-`Catedra/<ID>/Solution.lean`, which restates it and proves it from the `MathFin` theorem:
+`Catedra/<ID>/Solution.lean`, which restates it and proves it from the `MathFinLib` theorem:
 `lake comparator` (`comparator/<ID>.json`, `.github/workflows/comparator.yml`) checks that the two
 state the same theorem, every month as well as at delivery. The record then becomes `solved` with its
 Lean declarations listed, its `history` gains the date and reason, and the record is never
@@ -95,30 +95,32 @@ updated together.
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
 Fourteen are open questions and four are formal resolutions proved here. One is stated in Lean,
-closed by `sorry`, in `MathFinFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
+closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
+A [note on MF-OP-005](semistatic-entropy-obstruction.md) gives a two-date example whose only
+calibrated equivalent martingale measure has infinite entropy.
 
 | Stable ID | Problem | Mathematics | Lean in this repository | Needs | Issue |
 |---|---|---|---|---|---|
-| MF-OP-001 | Pathwise uniqueness for the square-root rough-Heston variance equation | open | blocked | `def:stochastic-volterra-equation` | [#326](https://github.com/formal-applied-math/formal-mathfin/issues/326) |
-| MF-OP-002 | Physical Stefan uniqueness when jumps accumulate at time zero | open | blocked | `def:supercooled-stefan-solution` | [#327](https://github.com/formal-applied-math/formal-mathfin/issues/327) |
-| MF-OP-003 | Relaxed equilibrium existence with action-dependent diffusion under time inconsistency | open | not one proposition | `def:relaxed-controlled-diffusion` | [#328](https://github.com/formal-applied-math/formal-mathfin/issues/328) |
-| MF-OP-004 | Integrable Schrödinger potentials for continuum SPX/VIX calibration | open | not one proposition | `def:calibrated-martingale-measures` | [#329](https://github.com/formal-applied-math/formal-mathfin/issues/329) |
-| MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | `def:calibrated-martingale-measures`, `def:semistatic-strategy` | [#330](https://github.com/formal-applied-math/formal-mathfin/issues/330) |
-| MF-OP-006 | Convexity of the American-put exercise boundary for 0 <= q <= r | solved | proved | — | [#175](https://github.com/formal-applied-math/formal-mathfin/issues/175) |
-| MF-OP-007 | Explicit semialgebraic certificate for the full SVI no-butterfly domain | solved | proved | — | [#174](https://github.com/formal-applied-math/formal-mathfin/issues/174) |
-| MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | solved | proved | — | [#537](https://github.com/formal-applied-math/formal-mathfin/issues/537) |
-| MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | open | blocked | `def:path-signature` | [#545](https://github.com/formal-applied-math/formal-mathfin/issues/545) |
-| MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/formal-mathfin/issues/546) |
-| MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | open | blocked | `def:convex-order`, `def:markov-martingale` | [#547](https://github.com/formal-applied-math/formal-mathfin/issues/547) |
-| MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | open | blocked | `def:zakai-equation` | [#548](https://github.com/formal-applied-math/formal-mathfin/issues/548) |
-| MF-OP-013 | The optimal local control on the free boundary of the dividend problem for n ≥ 2 insurers | open | not one proposition | `def:optimal-dividend-problem` | [#549](https://github.com/formal-applied-math/formal-mathfin/issues/549) |
-| MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | open | blocked | `def:nondominated-model` | [#550](https://github.com/formal-applied-math/formal-mathfin/issues/550) |
-| MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | open | blocked | `def:sabr-model` | [#551](https://github.com/formal-applied-math/formal-mathfin/issues/551) |
-| MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/formal-mathfin/issues/552) |
-| MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/formal-mathfin/issues/553) |
-| MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | open | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/formal-mathfin/issues/554) |
+| MF-OP-001 | Pathwise uniqueness for the square-root rough-Heston variance equation | open | blocked | `def:stochastic-volterra-equation` | [#326](https://github.com/formal-applied-math/mathfinlib/issues/326) |
+| MF-OP-002 | Physical Stefan uniqueness when jumps accumulate at time zero | open | blocked | `def:supercooled-stefan-solution` | [#327](https://github.com/formal-applied-math/mathfinlib/issues/327) |
+| MF-OP-003 | Relaxed equilibrium existence with action-dependent diffusion under time inconsistency | open | not one proposition | `def:relaxed-controlled-diffusion` | [#328](https://github.com/formal-applied-math/mathfinlib/issues/328) |
+| MF-OP-004 | Integrable Schrödinger potentials for continuum SPX/VIX calibration | open | not one proposition | `def:calibrated-martingale-measures` | [#329](https://github.com/formal-applied-math/mathfinlib/issues/329) |
+| MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | `def:calibrated-martingale-measures`, `def:semistatic-strategy` | [#330](https://github.com/formal-applied-math/mathfinlib/issues/330) |
+| MF-OP-006 | Convexity of the American-put exercise boundary for 0 <= q <= r | solved | proved | — | [#175](https://github.com/formal-applied-math/mathfinlib/issues/175) |
+| MF-OP-007 | Explicit semialgebraic certificate for the full SVI no-butterfly domain | solved | proved | — | [#174](https://github.com/formal-applied-math/mathfinlib/issues/174) |
+| MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | solved | proved | — | [#537](https://github.com/formal-applied-math/mathfinlib/issues/537) |
+| MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | open | blocked | `def:path-signature`, `def:brownian-signature` | [#545](https://github.com/formal-applied-math/mathfinlib/issues/545) |
+| MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/mathfinlib/issues/546) |
+| MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | open | blocked | `def:convex-order`, `def:markov-martingale` | [#547](https://github.com/formal-applied-math/mathfinlib/issues/547) |
+| MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | open | blocked | `def:zakai-equation` | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
+| MF-OP-013 | The optimal local control on the free boundary of the dividend problem for n ≥ 2 insurers | open | not one proposition | `def:optimal-dividend-problem` | [#549](https://github.com/formal-applied-math/mathfinlib/issues/549) |
+| MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | open | blocked | `def:nondominated-model` | [#550](https://github.com/formal-applied-math/mathfinlib/issues/550) |
+| MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | open | blocked | `def:sabr-model` | [#551](https://github.com/formal-applied-math/mathfinlib/issues/551) |
+| MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
+| MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
+| MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | open | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
 
 ## Record conventions
 
@@ -139,7 +141,7 @@ first batch.
   `resolution_reported` records an unchecked claim, regardless of how it was produced.
   A faithful kernel-checked proof qualifies as solved.
 - `formalization.lean_statement` says whether the question can be stated in Lean against the
-  library: `stated` (a `sorry`-closed theorem in `MathFinFrontier/`, named in `lean` and by the
+  library: `stated` (a `sorry`-closed theorem in `MathFinLibFrontier/`, named in `lean` and by the
   record's `blueprint` node), `statable`, `blocked` (by the frontier nodes in `needs`),
   `not_a_proposition` (the question asks for a theory, hypotheses or a criterion; `needs` lists
   the objects candidate answers use), or `proved`. It never decides whether a problem is

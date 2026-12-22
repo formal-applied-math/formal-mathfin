@@ -41,12 +41,27 @@ measures.
   superhedging price of a one-period finite-state market as the supremum of prices over its
   martingale probability vectors.
 
-Not proved: the superhedging duality over strictly positive pricing measures, in several periods,
-or on a general space. The
-fundamental theorems are proved on a finite space, and for one asset on a general space; the
-several-asset Dalang–Morton–Willinger theorem assumes a conditional one-period theorem. The dual
-of choice (marginal utility as a state-price density) is stated for a two-outcome bet and open
-for a finite state space.
+The finite-horizon Dalang–Morton–Willinger theorem
+`noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
+space. The conditional one-period selection supplies densities, which the proof pastes backward.
+The [DCF theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing) `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
+one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
+with continuation at the cutoff.
+
+[Completeness and duality](ftap.md) use the same information at maturity. In discrete
+time, bounded perturbations give a spanning result one trading date at a time. In
+continuous time, separation pairs bounded terminal payoffs with integrable densities.
+The Fatou closure of the payoffs dominated by terminal gains agrees, under NFLVR, with
+coverage by admissible trading limits. Under NFLVR a measurable claim bounded below has a finite
+superhedge exactly when it is integrable under all equivalent local martingale laws.
+When a law attains the supremum of the valuations, the hedge delivers the claim exactly.
+For bounded claims attaining the maximum forces price agreement and permits bounded
+replication. The application to `Market` uses `price` for discounted payments and `priceAt`
+for their conditional value.
+
+The dual of choice
+(marginal utility as a state-price density) is stated for a two-outcome bet and open for a
+finite state space.
 
 ## II. Itô calculus
 
@@ -80,7 +95,7 @@ Not proved: Girsanov's theorem is proved for bounded predictable `θ`; Novikov's
 general progressive `θ` are not. Itô's formula for a general continuous semimartingale and a
 quadratic-variation process are not proved; the Itô process is built from one Brownian motion
 with continuous coefficients. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)),
+integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
 and the converse of completeness (uniqueness of the pricing measure implies completeness) is not
 proved. Stochastic differential equations are solved as a fixed point in `L²` of predictable
 processes, not as a process with continuous adapted paths.
@@ -94,7 +109,7 @@ proved through the heat kernel.
 
 * Root: `heatKernel` and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
-* Where it works: `bsV_satisfies_bs_pde_via_feynmanKac`
+* Where it works: `bsCallFormula_satisfies_bs_pde_via_feynmanKac`
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`), the Black–Scholes price satisfies the
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
@@ -134,7 +149,13 @@ Proved connections:
 * I and II. The pricing measure of the Black–Scholes market is an explicit Girsanov density
   (`bs_discounted_isQMartingale`), and martingale representation gives attainability by a unique
   hedge when σ is almost everywhere nonzero (`martingale_representation`,
-  `exists_replicating_strategy_in_price`).
+  `exists_replicating_strategy_in_price`). In [Brownian portfolios](ftap.md#brownian-price-portfolios)
+  the Itô isometry also identifies the variance-optimal residual. Stopping its integral
+  yields a bounded change of probability that separates an unspanned claim. In
+  Black–Scholes the square-integrable density comparison in `PricingMeasureUnique` and
+  the general bounded-change theorem give one law on terminal information. This yields
+  conditional call and put prices in `PriceProcess` and replication by admissible trades
+  in the physical market.
 * I and IV. The numéraire measure (`numeraireMeasure`, `Pricing/Numeraire.lean`) gives the
   Black–Scholes stock numéraire (`Models/BlackScholes/StockNumeraire.lean`), and the change of
   numéraire (`changeOfNumeraire`) prices Margrabe's exchange option
@@ -142,7 +163,7 @@ Proved connections:
   portfolio is the numéraire portfolio in the discrete Kelly market
   (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`).
 * II and III. The Black–Scholes PDE is derived from the Feynman–Kac form
-  (`bsV_satisfies_bs_pde_via_feynmanKac`).
+  (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
   functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.

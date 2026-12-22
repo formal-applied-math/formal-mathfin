@@ -8,10 +8,10 @@ X" rule, instead of an exemption list per rule.
 
 Two families of metrics, one file:
 
-* **source** metrics, computed from ``MathFin/`` text on the host, checked by
+* **source** metrics, computed from ``MathFinLib/`` text on the host, checked by
   ``tests/test_ratchet.py`` in the Python gates step;
 * **index** metrics, computed from the declaration index (``decl_index.py``), checked
-  in ``build.yml`` after ``lake exe mathfin_index`` builds it.
+  in ``build.yml`` after ``lake exe mathfinlib_index`` builds it.
 
     python3 -m tools.verify.ratchet check [--index decl-index.json]
     python3 -m tools.verify.ratchet update [--index decl-index.json]
@@ -26,7 +26,7 @@ import re
 from pathlib import Path
 
 from . import doc_standard, layers, library, trunk_reach
-from .mathfin_index import strip_comments
+from .mathfinlib_index import strip_comments
 
 RATCHET_FILE = Path("ratchet.json")
 LONG_FILE_LINES = 1500  # Mathlib's `linter.style.longFile` default
@@ -95,9 +95,20 @@ def reach_metrics(index_path: str | Path) -> dict[str, int]:
     with no socket."""
     from . import chain_reach, taxonomy
 
-    r = chain_reach.compute(chain_reach.load(index_path))
-    return {"chain_beyond_r3_permille": round(1000 * (1 - r.share(3))),
-            "families_without_socket": len(set(taxonomy.families()) - r.sockets)}
+    decls = chain_reach.load(index_path)
+    reach = chain_reach.compute(decls)
+    metrics = {"families_without_socket": len(set(taxonomy.families()) - reach.sockets)}
+    # Keep the historical text-based guard during the transition. Its baseline
+    # was measured before Lean supplied statement constants. Compare like with
+    # like and apply a separate, equally strict guard to the compiled graph.
+    indexed = sum(d.get("type_uses") is not None for d in decls)
+    if indexed and indexed != len(decls):
+        raise ValueError("declaration index has incomplete statement dependencies")
+    if indexed:
+        metrics["chain_beyond_r3_indexed_permille"] = round(1000 * (1 - reach.share(3)))
+        reach = chain_reach.compute([dict(d, type_uses=None) for d in decls])
+    metrics["chain_beyond_r3_permille"] = round(1000 * (1 - reach.share(3)))
+    return metrics
 
 
 def load_baseline() -> dict[str, int]:
@@ -108,6 +119,8 @@ def current(index: str | None) -> dict[str, int]:
     vals = source_metrics()
     if index:
         vals |= index_metrics(index)
+        if "chain_beyond_r3_indexed_permille" not in vals:
+            raise ValueError("ratchet requires a compiled declaration index with type_uses")
     return vals
 
 
