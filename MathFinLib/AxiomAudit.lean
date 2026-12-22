@@ -1853,6 +1853,51 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.attainableClaim_characterization
 
+/-- info: 'MathFinLib.isAttainableClaim_iff_exists_predictablyReplicates' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isAttainableClaim_iff_exists_predictablyReplicates
+
+/-- info: 'MathFinLib.exists_measurable_sum_mul_of_condExp_annihilators' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_measurable_sum_mul_of_condExp_annihilators
+
+/-- info: 'MathFinLib.IsEMM.integral_le_of_predictable_superhedge' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsEMM.integral_le_of_predictable_superhedge
+
+/-- info: 'MathFinLib.exists_isEMM_integrable_claim' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isEMM_integrable_claim
+
+/-- info: 'MathFinLib.predictablyReplicates_iff_forall_isEMM_integral_eq' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablyReplicates_iff_forall_isEMM_integral_eq
+
+/-- info: 'MathFinLib.IsEMM.exists_price_split_of_not_predictablyReplicates' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsEMM.exists_price_split_of_not_predictablyReplicates
+
+/-- info: 'MathFinLib.emmPriceRange_eq_Ioo_of_not_predictablyReplicates' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.emmPriceRange_eq_Ioo_of_not_predictablyReplicates
+
+/-- info: 'MathFinLib.PredictablyReplicates.isGreatest_subhedge_and_isLeast_superhedge' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PredictablyReplicates.isGreatest_subhedge_and_isLeast_superhedge
+
+/-- info: 'MathFinLib.Market.predictablyReplicates_onGrid_iff_lowerPrice_eq_superPrice' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.predictablyReplicates_onGrid_iff_lowerPrice_eq_superPrice
+
 -- Bermudan swaptions and callable bonds (`Models/Rates/BermudanClaims.lean`): an exercise claim is
 -- worth the expected Snell envelope of its discounted reward.
 /-- info: 'MathFinLib.Contracts.bermudanValue_eq_integral_snellEnvelope' depends on

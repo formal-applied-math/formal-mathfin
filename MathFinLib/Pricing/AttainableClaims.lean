@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Pricing.FTAP.GeneralAttainability
 public import MathFinLib.Pricing.FTAP.TradedGainsSubmodule
 public import MathFinLib.Pricing.VarianceOptimalHedge
 
@@ -21,6 +22,11 @@ orthogonal to both cash and gains. A small perturbation of an equivalent marting
 a density of the form `1 + ε * residual` leaves it a probability and prices gains at zero. The
 change in the claim's price is ε times the expected squared residual.
 
+On a general probability space the criterion is `predictablyReplicates_iff_forall_isEMM_integral_eq`
+(`MathFinLib.Pricing.FTAP.GeneralAttainability`), for finitely many assets. Here the holdings are
+bounded, replication is state by state, and the prices may take values in any Hilbert space.
+`isAttainableClaim_iff_exists_predictablyReplicates` identifies the two notions of replication.
+
 ## Main definitions
 
 * `IsAttainableClaim`: the claim is a constant initial capital plus a traded gain.
@@ -28,6 +34,7 @@ change in the claim's price is ε times the expected squared residual.
 ## Main results
 
 * `isAttainableClaim_iff_predictable`
+* `isAttainableClaim_iff_exists_predictablyReplicates`
 * `isAttainableClaim_iff_isVarianceOptimal_zero`
 * `exists_isEMM_integral_lt_and_gt_of_not_isAttainableClaim`
 * `attainableClaim_characterization`
@@ -76,6 +83,18 @@ theorem isAttainableClaim_iff_predictable :
 section Finite
 
 variable [Finite Ω] [MeasurableSingletonClass Ω] {P Q : Measure Ω}
+
+omit [MeasurableSingletonClass Ω] in
+/-- With finitely many states of positive probability, attainability is almost sure replication by
+predictable holdings from some capital: every such strategy is bounded, and almost sure equality
+is equality. -/
+theorem isAttainableClaim_iff_exists_predictablyReplicates (hP : ∀ ω, 0 < P {ω}) :
+    IsAttainableClaim 𝓕 S T X ↔ ∃ c, PredictablyReplicates 𝓕 P S T X c := by
+  rw [isAttainableClaim_iff_predictable]
+  refine exists_congr fun c ↦ exists_congr fun φ ↦ and_congr_right fun _ ↦
+    ⟨fun h ↦ .of_eq h.2, fun h ↦ ⟨?_, funext fun ω ↦ ae_iff_of_countable.1 h ω (hP ω).ne'⟩⟩
+  obtain ⟨K, hK⟩ := (Set.finite_range fun p : Fin (T + 1) × Ω ↦ ‖φ p.1 p.2‖).bddAbove
+  exact ⟨K, fun n hn ω ↦ hK ⟨(⟨n, Nat.lt_succ_of_le hn⟩, ω), rfl⟩⟩
 
 /-- A finite-state claim is attainable exactly when a variance-optimal hedge of its discounted
 payoff has zero squared residual. The least-squares measure can be any finite full-support law. -/

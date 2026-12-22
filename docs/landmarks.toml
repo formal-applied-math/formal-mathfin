@@ -199,8 +199,8 @@ is a martingale exactly when b = r − σ²/2 − Λ(∫eˣdν − 1). With Gaus
 and reading P as the pricing measure, the conditional discounted call payoff is Merton's 1976 \
 series."""
 scope = """The results assume the properties bundled in JumpDiffusionProcess; a process with \
-them is constructed only without jumps, as Brownian motion with drift. A change of measure that \
-alters the jump rate or the jump law is not covered."""
+them is constructed for every jump rate and jump law, with no claim about the regularity of its \
+paths. A change of measure that alters the jump rate or the jump law is not covered."""
 also = ["MathFinLib.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula"]
 
 [[landmark]]

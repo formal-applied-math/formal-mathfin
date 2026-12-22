@@ -75,6 +75,7 @@ import MathFinLib.Pricing.Girsanov
 import MathFinLib.Probability.Brownian.SDE.SDEExistence
 import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 import MathFinLib.Pricing.FTAP.NoArbitrageLocal
+import MathFinLib.Pricing.FTAP.PredictableHedge
 import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 import MathFinLib.Pricing.FTAP.QuotedGains
 import MathFinLib.Pricing.FTAP.DensityPasting
@@ -99,6 +100,7 @@ import MathFinLib.Probability.Laws.QuantileConvergence
 import MathFinLib.Probability.Martingales.EquivMeasure
 import MathFinLib.Pricing.EquivMartingaleMeasure
 import MathFinLib.Pricing.ExerciseSuperhedge
+import MathFinLib.Pricing.FTAP.AttainabilityPrices
 import MathFinLib.Insurance.AggregateClaims
 import MathFinLib.Probability.Discrete.MartingaleTransform
 import MathFinLib.Probability.Discrete.ScheduledSnellContact
@@ -254,6 +256,7 @@ import MathFinLib.Pricing.DynamicValueNumeraire
 import MathFinLib.Pricing.DynamicValueStopping
 import MathFinLib.Pricing.FTAP.FTAPComplete
 import MathFinLib.Pricing.FTAP.FTAPDiscrete
+import MathFinLib.Pricing.FTAP.GeneralAttainability
 import MathFinLib.Pricing.FTAP.MarketFTAP
 import MathFinLib.Pricing.FTAP.GridCompleteness
 import MathFinLib.Pricing.FTAP.Continuous.GridCompleteness
@@ -1682,6 +1685,22 @@ attribute [blueprint "thm:attainable-claim"
   those expectations coincide. The price criterion specializes Tehranchi's
   Theorem 1.1 to finite states and allows constant initial capital. -/)]
   MathFinLib.attainableClaim_characterization
+
+attribute [blueprint "thm:general-attainable-claim"
+  (title := "Attainability of a claim on a general state space")
+  (uses := ["thm:dmw-multi-asset", "def:emm"])
+  (statement := /-- In an arbitrage-free finite-horizon discounted market with finitely many
+  assets, a measurable claim is replicated from capital $c$ by predictable holdings, bounded
+  or not, iff every equivalent martingale measure integrating it gives it price $c$. -/)]
+  MathFinLib.predictablyReplicates_iff_forall_isEMM_integral_eq
+
+attribute [blueprint "thm:unattainable-price-interval"
+  (title := "Open price interval of an unattainable claim")
+  (uses := ["thm:general-attainable-claim"])
+  (statement := /-- Suppose every equivalent martingale measure integrates a measurable
+  claim, the set of its prices is nonempty and bounded, and no constant capital replicates it.
+  Then the set of prices is the open interval between its infimum and supremum. -/)]
+  MathFinLib.emmPriceRange_eq_Ioo_of_not_predictablyReplicates
 
 attribute [blueprint "thm:bermudan-callable-snell"
   (title := "Callable bonds and Bermudan swaptions by Snell envelope")

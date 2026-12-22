@@ -116,6 +116,7 @@ public import MathFinLib.Probability.Martingales.Coordinates
 public import MathFinLib.Probability.Martingales.ChangeOfMeasure
 public import MathFinLib.Probability.Martingales.CondExpConvergence
 public import MathFinLib.Probability.Martingales.StoppedValueMeasurable
+public import MathFinLib.Probability.Martingales.ConditionalSpan
 public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 public import MathFinLib.Probability.Martingales.LevyQuadraticSums
@@ -542,6 +543,9 @@ public import MathFinLib.Pricing.FTAP.TikhonovPotential
 public import MathFinLib.Pricing.FTAP.ConditionalFibre
 public import MathFinLib.Pricing.FTAP.ConditionalOnePeriod
 public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
+public import MathFinLib.Pricing.FTAP.PredictableHedge
+public import MathFinLib.Pricing.FTAP.GeneralAttainability
+public import MathFinLib.Pricing.FTAP.AttainabilityPrices
 public import MathFinLib.Pricing.FTAP.MarketFTAP
 public import MathFinLib.Pricing.FTAP.MartingaleRepresentation
 public import MathFinLib.Pricing.FTAP.GridCompleteness

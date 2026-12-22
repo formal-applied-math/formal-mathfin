@@ -80,7 +80,8 @@ formulas from this file's general ones and Gaussian smoothing
 Only the law of the price at maturity is modelled here. A price process
 with independent jump-diffusion increments, its martingale property and its prices at
 intermediate dates are in `Models/Jumps/JumpDiffusionProcess.lean` and
-`Models/Jumps/JumpDiffusionOptionPrices.lean`; such a process is constructed only without jumps.
+`Models/Jumps/JumpDiffusionOptionPrices.lean`; `exists_jumpDiffusionProcess`
+(`Models/Jumps/JumpDiffusionLevy.lean`) constructs one for every jump rate.
 
 ## References
 

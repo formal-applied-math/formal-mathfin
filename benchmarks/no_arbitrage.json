@@ -278,7 +278,7 @@
     {
       "id": "mf-finite-attainable-claim",
       "name": "Attainability of a Claim in a Finite-State Market",
-      "description": "In an arbitrage-free finite-state, finite-horizon discounted market with full support and real Hilbert-space prices, a claim can be reproduced from cash and bounded predictable trading gains exactly when all equivalent martingale measures give it the same expected value, when a variance-optimal hedge can achieve zero mean squared residual under each such measure, and when the lower and upper equivalent-martingale-measure prices agree. Tehranchi's arbitrary-state result is not formalized here.",
+      "description": "In an arbitrage-free finite-state, finite-horizon discounted market with full support and real Hilbert-space prices, a claim can be reproduced from cash and bounded predictable trading gains exactly when all equivalent martingale measures give it the same expected value, when a variance-optimal hedge can achieve zero mean squared residual under each such measure, and when the lower and upper equivalent-martingale-measure prices agree. The criterion on a general probability space is not proved here; it is the separate entry mf-general-attainable-claim.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Pricing.AttainableClaims\n\nopen MathFinLib MeasureTheory\n\n/-- On a finite state space, discounted replication, price unanimity across EMMs, zero\nquadratic hedging error and equality of the lower and upper EMM prices are equivalent. -/\ntheorem finite_attainable_claim {Ω F : Type*} [Finite Ω] [Nonempty Ω]\n    {mΩ : MeasurableSpace Ω} [MeasurableSingletonClass Ω] [NormedAddCommGroup F]\n    [InnerProductSpace ℝ F] [CompleteSpace F]\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hP : ∀ ω, 0 < P {ω})\n    (hNA : NoArbitrage 𝓕 P S T) (X : Ω → ℝ) :\n    (IsAttainableClaim 𝓕 S T X ↔\n      ∀ Q₁ Q₂, IsEMM 𝓕 P S T Q₁ → IsEMM 𝓕 P S T Q₂ →\n        (∫ ω, X ω ∂Q₁) = ∫ ω, X ω ∂Q₂) ∧\n    (IsAttainableClaim 𝓕 S T X ↔\n      ∀ Q, IsEMM 𝓕 P S T Q →\n        ∃ c : ℝ, ∃ g : Ω → ℝ, IsVarianceOptimal Q (tradedGainsSubmodule 𝓕 S T) X c g ∧\n          ∫ ω, (X ω - (c + g ω)) ^ 2 ∂Q = 0) ∧\n    (IsAttainableClaim 𝓕 S T X ↔ sInf (emmPriceRange 𝓕 P S T X) = sSup (emmPriceRange 𝓕 P S T X)) :=\n  attainableClaim_characterization hS hP hNA X\n"
@@ -294,7 +294,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "The finite-state restriction of the price-invariance characterization in Tehranchi's Theorem 1.1. The Lean statement permits constant initial capital, requires full support of the reference law, and uses the actual bounded predictable trading gains of the library's martingale transform for real Hilbert-space prices. It also establishes the zero-quadratic-error and price-range endpoint criteria. It does not cover general state spaces with unbounded claims and integrability under only some equivalent martingale measures."
+        "formalization_scope": "The finite-state restriction of the price-invariance characterization in Tehranchi's Theorem 1.1. The Lean statement permits constant initial capital, requires full support of the reference law, and uses the actual bounded predictable trading gains of the library's martingale transform for real Hilbert-space prices. It also establishes the zero-quadratic-error and price-range endpoint criteria. General state spaces, unbounded holdings and claims integrable under only some equivalent martingale measures are covered by mf-general-attainable-claim."
       }
     },
     {
@@ -1811,6 +1811,48 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The bounded lower-cone criterion permits all Borel digital quotes and fixes the terminal law. It requires adapted prices and makes no entropy requirement on the equivalent measure."
+      }
+    },
+    {
+      "id": "mf-general-attainable-claim",
+      "name": "Attainability of a Claim on a General State Space",
+      "description": "In an arbitrage-free finite-horizon discounted market with finitely many assets on a probability space, a measurable claim is replicated almost surely from initial capital c by predictable holdings, bounded or not, exactly when every equivalent martingale measure under which the claim is integrable prices it at c.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.GeneralAttainability\n\nopen MathFinLib MeasureTheory\n\n/-- In an arbitrage-free finite-horizon market with finitely many assets, a measurable\ndiscounted claim is replicated from capital `c` by predictable holdings exactly when every\nequivalent martingale measure integrating it prices it at `c`. -/\ntheorem general_attainable_claim {Ω F : Type*} {mΩ : MeasurableSpace Ω}\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [IsProbabilityMeasure P]\n    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]\n    {S : ℕ → Ω → F} {T : ℕ} {X : Ω → ℝ} {c : ℝ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t))\n    (hNA : NoArbitrage 𝓕 P S T) (hX : Measurable X) :\n    PredictablyReplicates 𝓕 P S T X c ↔\n      ∀ Q, IsEMM 𝓕 P S T Q → Integrable X Q → (∫ ω, X ω ∂Q) = c :=\n  predictablyReplicates_iff_forall_isEMM_integral_eq hS hNA hX\n"
+      },
+      "metadata": {
+        "reference": "M. R. Tehranchi, Characterizing attainable claims: a new proof, Journal of Applied Probability 47 (2010), 1013–1022, Theorem 1.1",
+        "citations": [
+          {
+            "key": "Tehranchi2010",
+            "locator": "Theorem 1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Tehranchi states the theorem for trivial initial information, an ambient sigma-algebra equal to the terminal one, a nonempty set of equivalent martingale measures and zero initial capital. The Lean statement allows any initial and ambient sigma-algebras and any constant capital c, and assumes no arbitrage for bounded predictable strategies, which the Dalang-Morton-Willinger theorem identifies with existence of an equivalent martingale measure. The integrability quantifier is his. The proof does not formalize his exponential density representation (Theorem 1.2) or his bounded-density variant of the price condition."
+      }
+    },
+    {
+      "id": "mf-unattainable-claim-price-interval",
+      "name": "Open Price Interval of an Unattainable Claim",
+      "description": "In a finite-horizon discounted market with finitely many assets, take a measurable claim integrable under every equivalent martingale measure, with a nonempty and bounded set of expectations under those measures. If no constant capital replicates it with predictable holdings, that set is the open interval between its infimum and supremum.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.AttainabilityPrices\n\nopen MathFinLib MeasureTheory\n\n/-- If every equivalent martingale measure integrates an unattainable claim and its prices\nare bounded, they fill exactly the open interval between their infimum and supremum. -/\ntheorem unattainable_claim_price_interval {Ω F : Type*} {mΩ : MeasurableSpace Ω}\n    {𝓕 : Filtration ℕ mΩ} {P : Measure Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [CompleteSpace F] [FiniteDimensional ℝ F] {S : ℕ → Ω → F} {T : ℕ} {X : Ω → ℝ}\n    (hX : Measurable X) (hi : ∀ Q, IsEMM 𝓕 P S T Q → Integrable X Q)\n    (hne : (emmPriceRange 𝓕 P S T X).Nonempty)\n    (hl : BddBelow (emmPriceRange 𝓕 P S T X)) (hu : BddAbove (emmPriceRange 𝓕 P S T X))\n    (hnot : ¬ ∃ c, PredictablyReplicates 𝓕 P S T X c) :\n    emmPriceRange 𝓕 P S T X =\n      Set.Ioo (sInf (emmPriceRange 𝓕 P S T X)) (sSup (emmPriceRange 𝓕 P S T X)) :=\n  emmPriceRange_eq_Ioo_of_not_predictablyReplicates hX hi hne hl hu hnot\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, 4th ed., §1.3 and Chapter 5",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.3 and Chapter 5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Integrability under every equivalent martingale measure and boundedness of the price set are hypotheses. Unbounded price sets are not treated. A nonempty set of prices supplies an equivalent martingale measure, so no separate no-arbitrage hypothesis is needed."
       }
     }
   ]
