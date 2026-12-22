@@ -86,7 +86,7 @@ import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
 import MathFinLib.Probability.Laws.MonteCarlo
 import MathFinLib.Probability.Laws.Quantile
-import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
 import MathFinLib.Probability.Laws.QuantileConvergence
 import MathFinLib.Probability.Martingales.EquivMeasure
 import MathFinLib.Pricing.EquivMartingaleMeasure

@@ -1367,6 +1367,6 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentFormula
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
-public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
 public import MathFinLib.Models.ModelFree.LargeStrike.SpreadAtoms
 public import MathFinLib.Models.ModelFree.LargeStrike.TriplingScale

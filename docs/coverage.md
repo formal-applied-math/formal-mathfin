@@ -1893,7 +1893,7 @@ for the start and the sign of the revealed asset.
   (MathFinLib/Models/BlackScholes/LargeStrikeBounds.lean) and the Chernoff bound
   `Φ(−x) ≤ exp(−x²/2)` (`Phi_neg_le_exp`).
 - **`mf-implied-vol-limsup-tail-index`** (MathFinLib/Probability/Laws/ExpMoment/Indices.lean,
-  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node
+  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node
   `thm:implied-vol-large-strike`): Gulisashvili's Lemma 4.1 and Theorem 4.2. The tail index is
   the rate at which the call price decays in the scale `w` (`integral_call_le_mul_exp`,
   `frequently_exp_le_integral_call`), and in a market with the money-market numéraire and a
@@ -1916,7 +1916,7 @@ for the start and the sign of the revealed asset.
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
   integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
-  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
+  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
   `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
@@ -1933,8 +1933,8 @@ for the start and the sign of the revealed asset.
   asset delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the
   scale `w(x) = x` of exponential tails (`Market.piterbargFormula_id`).
 - **`mf-tripling-scale-exp-moment-indices`**, **`mf-piterbarg-counterexample-limsup`**,
-  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Probability/Laws/ExpMoment/TriplingScale.lean,
-  PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
+  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Models/ModelFree/LargeStrike/TriplingScale.lean,
+  PiterbargFormula.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
   `u·3^⌊u⌋` with each jump replaced by a steep ramp, is continuous and strictly increasing and
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
   `p̃_w = 1` and `p̂_w = 3`. In every market with the money-market numéraire whose asset at
@@ -1949,7 +1949,7 @@ for the start and the sign of the revealed asset.
   asset starts at its initial price in every scenario and has that law at `T`, and in which an
   implied volatility exists at large strikes; the statement asserts that they exist, and that
   the scale violates (57).
-- **`mf-tripling-scale-spread-laws`** (MathFinLib/Probability/Laws/ExpMoment/SpreadAtoms.lean,
+- **`mf-tripling-scale-spread-laws`** (MathFinLib/Models/ModelFree/LargeStrike/SpreadAtoms.lean,
   TriplingScale.lean): the gap between the indices does not need atoms. `expSpreadLaw w x δ`
   spreads the mass `exp(−w(x_n))` of each atom of `expAtomLaw w x` uniformly over the interval
   `(x_n, x_n + δ_n]`, which gives a law with a density

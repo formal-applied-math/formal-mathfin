@@ -256,7 +256,7 @@ modules = [
   "MathFinLib.Models.BlackScholes.BisectionIV", "MathFinLib.Models.BlackScholes.LargeStrikeBounds",
   "MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike",
   "MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol",
-  "MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture",
+  "MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula",
 ]
 subjects = ["MSC 91G20", "JEL G13"]
 landmarks = [

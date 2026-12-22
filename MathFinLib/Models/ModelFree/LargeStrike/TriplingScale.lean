@@ -33,7 +33,7 @@ sit at the top of the ramps, and the two indices of `Indices.lean` read differen
 
 The law has all moments and unbounded support. With its atoms spread over short intervals
 (`TriplingScale.spreadLaw 2`, below) it is the law of the counterexample to Piterbarg's formula
-(`PiterbargConjecture.lean`, in this folder).
+(`PiterbargFormula.lean`, in this folder).
 
 The scale is a relative of the example that closes Section 4 of Gulisashvili's paper, (63)–(65):
 constant on `[n, n + 1 − δ_n]`, then a linear ramp, with heights `a_{n+1} = 3 a_n + 4 log (2n)`
