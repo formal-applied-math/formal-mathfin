@@ -35,6 +35,9 @@ The library's four are instances:
 * `expectedShortfall_isCoherentRiskMeasure_and_isLawInvariant`: expected shortfall is a
   law-invariant coherent risk measure.
 * `IsLawInvariant.eq_of_hasLaw`: two losses with the law `μ` have the same risk.
+* `IsLawInvariant.eq_of_map_eq_affine`: the location–scale principle. For a law-invariant, cash
+  additive and positively homogeneous functional, a loss with the law of `m + s Z` (`s ≥ 0`) has
+  risk `m + s ρ(Z)`.
 
 ## References
 
@@ -67,6 +70,18 @@ variable {P : Measure Ω} {ρ : (Ω → ℝ) → ℝ}
 lemma IsLawInvariant.eq_of_hasLaw (hρ : IsLawInvariant P ρ) {X Y : Ω → ℝ} {μ : Measure ℝ}
     (hX : ProbabilityTheory.HasLaw X μ P) (hY : ProbabilityTheory.HasLaw Y μ P) : ρ X = ρ Y :=
   hρ hX.aemeasurable hY.aemeasurable (hX.map_eq.trans hY.map_eq.symm)
+
+/-- **The location–scale principle**: let `ρ` be law invariant, cash additive and positively
+homogeneous on the integrable losses. A loss with the law of `m + s Z` (`s ≥ 0`, `Z` integrable)
+has risk `m + s ρ(Z)`. Neither monotonicity nor subadditivity is used, so value-at-risk is
+covered. -/
+theorem IsLawInvariant.eq_of_map_eq_affine (hρ : IsLawInvariant P ρ)
+    (hcash : ∀ L, Integrable L P → ∀ c : ℝ, ρ (fun ω ↦ L ω + c) = ρ L + c)
+    (hhom : ∀ L, Integrable L P → ∀ c : ℝ, 0 ≤ c → ρ (fun ω ↦ c * L ω) = c * ρ L)
+    [IsFiniteMeasure P] {L Z : Ω → ℝ} {m s : ℝ} (hL : AEMeasurable L P) (hZ : Integrable Z P)
+    (hs : 0 ≤ s) (h : P.map L = P.map fun ω ↦ s * Z ω + m) : ρ L = m + s * ρ Z := by
+  rw [hρ hL ((hZ.aemeasurable.const_mul s).add_const m) h, hcash _ (hZ.const_mul s),
+    hhom _ hZ s hs, add_comm]
 
 /-- **Value-at-risk is law invariant**: it is the quantile of the law. -/
 theorem isLawInvariant_valueAtRisk (α : ℝ) : IsLawInvariant P fun X ↦ valueAtRisk X P α :=

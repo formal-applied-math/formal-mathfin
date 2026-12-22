@@ -21,13 +21,12 @@ The first investor's risk aversion is 2, the second's is `γ > 0`. Each investor
 excess return of the position minus half the risk aversion times its variance, with no
 constraint on holdings. Excess returns are taken as given by both investors.
 
-Clearing forces the excess returns: the example proves that there is exactly one equilibrium, in
-which the excess returns are `2γ / (γ + 2)` times the covariance of each stock with the total
-supply. The beta representation then comes from the library's
-`capm_from_market_equilibrium_covariance`, whose cross-product condition is derived here from the
-two investors' first-order conditions rather than assumed. At `γ = 6` the excess returns are
-8.64% and 3.36% and the market premium is 6.528%. The betas, `45/34` and `35/68`, do not depend
-on `γ`; the market premium does.
+The library's market-clearing theorem `meanVariance_equilibrium_iff`, at risk tolerances `1/2`
+and `1/γ`, gives exactly one equilibrium, in which the excess returns are `2γ / (γ + 2)` times the
+covariance of each stock with the total supply. The beta representation and the market premium come
+from `capm_of_market_clearing` and `marketPremium_of_market_clearing`. At `γ = 6` the excess
+returns are 8.64% and 3.36% and the market premium is 6.528%. The betas, `45/34` and `35/68`, do
+not depend on `γ`; the market premium does.
 
 The model has one period and mean–variance preferences. It does not derive those preferences
 from expected utility, and it does not price the bond.
@@ -89,98 +88,70 @@ theorem covariance_portfolios (m x y : Fin 2 → ℝ) :
 noncomputable def objective (γ : ℝ) (m e x : Fin 2 → ℝ) : ℝ :=
   x ⬝ᵥ e - γ / 2 * Var[∑ k, x k • returns m k; law]
 
-/-- A position is optimal exactly when the risk aversion times its covariances with the stocks
-equals their excess returns. -/
-theorem isMaxOn_objective_iff {γ : ℝ} (hγ : 0 < γ) (m e x : Fin 2 → ℝ) :
-    IsMaxOn (objective γ m e) Set.univ x ↔ γ • (covMatrix *ᵥ x) = e := by
-  have hvar (z : Fin 2 → ℝ) : Var[∑ k, z k • returns m k; law] = z ⬝ᵥ (covMatrix *ᵥ z) := by
-    rw [← covariance_self (by fun_prop), covariance_portfolios]
-  have hsq (d : Fin 2 → ℝ) : objective γ m e (x + d) - objective γ m e x
-      = d ⬝ᵥ (e - γ • (covMatrix *ᵥ x)) - γ / 2 * (d ⬝ᵥ (covMatrix *ᵥ d)) := by
-    rw [objective, objective, hvar, hvar]
-    simp only [covMatrix, dotProduct, mulVec, Fin.sum_univ_two, Pi.add_apply,
-      Pi.sub_apply, Pi.smul_apply, smul_eq_mul, of_apply, cons_val', cons_val_zero,
-      cons_val_one, cons_val_fin_one]
-    ring
-  have hform (d : Fin 2 → ℝ) : d ⬝ᵥ (covMatrix *ᵥ d)
-      = (d 0) ^ 2 / 25 + 3 * d 0 * d 1 / 125 + (d 1) ^ 2 / 100 := by
-    simp only [covMatrix, dotProduct, mulVec, Fin.sum_univ_two, of_apply, cons_val',
-      cons_val_zero, cons_val_one, cons_val_fin_one]
-    ring
-  constructor
-  · intro h
-    set r : Fin 2 → ℝ := e - γ • (covMatrix *ᵥ x) with hr
-    have hgain := hsq (γ⁻¹ • r)
-    have hle : objective γ m e (x + γ⁻¹ • r) ≤ objective γ m e x := h (Set.mem_univ _)
-    have hval : γ⁻¹ • r ⬝ᵥ r - γ / 2 * (γ⁻¹ • r ⬝ᵥ (covMatrix *ᵥ (γ⁻¹ • r)))
-        = γ⁻¹ * ((r 0) ^ 2 + (r 1) ^ 2
-          - ((r 0) ^ 2 / 25 + 3 * r 0 * r 1 / 125 + (r 1) ^ 2 / 100) / 2) := by
-      rw [hform]
-      simp only [dotProduct, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul]
-      field_simp
-    rw [hval] at hgain
-    have hnonpos : (r 0) ^ 2 + (r 1) ^ 2
-        - ((r 0) ^ 2 / 25 + 3 * r 0 * r 1 / 125 + (r 1) ^ 2 / 100) / 2 ≤ 0 :=
-      nonpos_of_mul_nonpos_right (by linarith) (inv_pos.2 hγ)
-    have h0 : r 0 = 0 := pow_eq_zero_iff two_ne_zero |>.1 <| le_antisymm
-      (by nlinarith [sq_nonneg (r 0 - r 1), sq_nonneg (r 1)]) (sq_nonneg _)
-    have h1 : r 1 = 0 := pow_eq_zero_iff two_ne_zero |>.1 <| le_antisymm
-      (by nlinarith [sq_nonneg (r 0 - r 1), sq_nonneg (r 0)]) (sq_nonneg _)
-    refine (sub_eq_zero.1 (?_ : r = 0)).symm
-    ext i
-    fin_cases i <;> assumption
-  · intro h y _
-    have := hsq (y - x)
-    rw [add_sub_cancel, h, sub_self, dotProduct_zero, zero_sub, hform] at this
-    have hpsd : 0 ≤ ((y - x) 0) ^ 2 / 25 + 3 * (y - x) 0 * (y - x) 1 / 125
-        + ((y - x) 1) ^ 2 / 100 := by
-      nlinarith [sq_nonneg ((y - x) 0 / 5 + 3 * (y - x) 1 / 50), sq_nonneg ((y - x) 1)]
-    exact sub_nonpos.1 (this.trans_le (neg_nonpos.2 (mul_nonneg (by positivity) hpsd)))
+/-- The covariance matrix is that of the returns. -/
+theorem covMatrix_eq (m : Fin 2 → ℝ) :
+    covMatrix = Matrix.of fun i j ↦ cov[returns m i, returns m j; law] := by
+  ext i j
+  have h := covariance_portfolios m (Pi.single i 1) (Pi.single j 1)
+  have hs (l : Fin 2) : ∑ k, (Pi.single l 1 : Fin 2 → ℝ) k • returns m k = returns m l := by
+    simp [Pi.single_apply, ite_smul]
+  rw [hs, hs, single_one_dotProduct, mulVec_single_one] at h
+  exact h.symm
+
+theorem covMatrix_posDef : covMatrix.PosDef := by
+  have hpsd : covMatrix.PosSemidef :=
+    covMatrix_eq 0 ▸ posSemidef_covariance (returns 0) (returns_memLp 0)
+  exact hpsd.posDef_iff_isUnit.2 <| (isUnit_iff_isUnit_det _).2 <| isUnit_iff_ne_zero.2 <| by
+    norm_num [covMatrix, det_fin_two]
+
+/-- The two risk tolerances. -/
+noncomputable def tolerance (γ : ℝ) : Fin 2 → ℝ := ![2⁻¹, γ⁻¹]
+
+/-- The investor of risk aversion `a` has the library's mean–variance objective at risk tolerance
+`a⁻¹`. -/
+theorem objective_eq (a : ℝ) (m e : Fin 2 → ℝ) :
+    objective a m e = fun x ↦ x ⬝ᵥ e - x ⬝ᵥ (covMatrix *ᵥ x) / (2 * a⁻¹) := by
+  funext x
+  rw [objective, ← covariance_self (by fun_prop), covariance_portfolios]
+  simp only [div_eq_mul_inv, mul_inv, inv_inv]
+  ring
 
 /-- An equilibrium at excess returns `e`: both positions are optimal and they absorb the supply. -/
 def IsEquilibrium (γ : ℝ) (m e x y : Fin 2 → ℝ) : Prop :=
   IsMaxOn (objective 2 m e) Set.univ x ∧ IsMaxOn (objective γ m e) Set.univ y ∧ x + y = supply
+
+/-- An equilibrium is a market clearing of the library's two mean–variance investors. -/
+theorem isEquilibrium_iff_clearing (γ : ℝ) (m e x y : Fin 2 → ℝ) :
+    IsEquilibrium γ m e x y ↔
+      (∀ k, IsMaxOn (fun z ↦ z ⬝ᵥ e - z ⬝ᵥ (covMatrix *ᵥ z) / (2 * tolerance γ k)) Set.univ
+        (![x, y] k)) ∧ ∑ k, ![x, y] k = supply := by
+  simp [IsEquilibrium, objective_eq, tolerance, Fin.forall_fin_two, and_assoc]
+
+theorem tolerance_pos {γ : ℝ} (hγ : 0 < γ) (k : Fin 2) : 0 < tolerance γ k := by
+  fin_cases k <;> simp [tolerance, hγ]
 
 /-- Exactly one triple of excess returns and positions clears the market. -/
 theorem isEquilibrium_iff {γ : ℝ} (hγ : 0 < γ) (m e x y : Fin 2 → ℝ) :
     IsEquilibrium γ m e x y ↔
       e = (2 * γ / (γ + 2)) • (covMatrix *ᵥ supply) ∧
         x = (γ / (γ + 2)) • supply ∧ y = (2 / (γ + 2)) • supply := by
+  have hγ0 := hγ.ne'
   have hγ2 : γ + 2 ≠ 0 := by positivity
-  unfold IsEquilibrium
-  rw [isMaxOn_objective_iff two_pos, isMaxOn_objective_iff hγ]
-  constructor
-  · rintro ⟨hx, hy, hsum⟩
-    have hy' : y = supply - x := by rw [← hsum, add_sub_cancel_left]
-    have h : (2 : ℝ) • x = γ • y := by
-      have hinj : Function.Injective (covMatrix *ᵥ ·) :=
-        mulVec_injective_of_isUnit <| (isUnit_iff_isUnit_det _).2 <| isUnit_iff_ne_zero.2 <| by
-          norm_num [covMatrix, det_fin_two]
-      apply hinj
-      simp only [mulVec_smul]
-      rw [hx, hy]
-    have hxv : x = (γ / (γ + 2)) • supply := by
-      ext i
-      have := congrFun h i
-      rw [hy'] at this
-      simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul] at this ⊢
-      field_simp
-      linarith
-    refine ⟨?_, hxv, ?_⟩
-    · rw [← hx, hxv, mulVec_smul, smul_smul, mul_div_assoc]
-    · rw [hy', hxv]
-      ext i
-      simp only [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-      field_simp
-      ring
-  · rintro ⟨he, hx, hy⟩
-    subst he hx hy
-    refine ⟨?_, ?_, ?_⟩
-    · rw [mulVec_smul, smul_smul, mul_div_assoc]
-    · rw [mulVec_smul, smul_smul]
-      congr 1
-      ring
-    · rw [← add_smul, ← add_div, div_self hγ2, one_smul]
+  have hsum : (∑ k, tolerance γ k)⁻¹ = 2 * γ / (γ + 2) := by
+    simp only [tolerance, Fin.sum_univ_two, cons_val_zero, cons_val_one, cons_val_fin_one]
+    field_simp
+  have h₁ : tolerance γ 0 / ∑ k, tolerance γ k = γ / (γ + 2) := by
+    rw [div_eq_mul_inv, hsum]
+    simp only [tolerance, cons_val_zero]
+    field_simp
+  have h₂ : tolerance γ 1 / ∑ k, tolerance γ k = 2 / (γ + 2) := by
+    rw [div_eq_mul_inv, hsum]
+    simp only [tolerance, cons_val_one, cons_val_fin_one]
+    field_simp
+  rw [isEquilibrium_iff_clearing,
+    meanVariance_equilibrium_iff covMatrix_posDef (tolerance_pos hγ), Fin.forall_fin_two, h₁, h₂,
+    hsum]
+  rfl
 
 /-- **The CAPM in every equilibrium.** Each stock's excess return is its beta to the market
 portfolio times the market premium. The premium is `4γ / (γ + 2)` times the market variance
@@ -193,7 +164,8 @@ theorem capm_of_isEquilibrium {γ : ℝ} (hγ : 0 < γ) {m e x y : Fin 2 → ℝ
       beta cov[returns m 1, M; law] Var[M; law] = 35 / 68 ∧
       marketWeights ⬝ᵥ e = 4 * γ / (γ + 2) * (68 / 3125) := by
   intro M
-  obtain ⟨he, -, -⟩ := (isEquilibrium_iff hγ m e x y).1 h
+  obtain ⟨hopt, hclear⟩ := (isEquilibrium_iff_clearing γ m e x y).1 h
+  rw [covMatrix_eq m] at hopt
   have hcov (i : Fin 2) : cov[returns m i, M; law] = (covMatrix *ᵥ marketWeights) i := by
     have := covariance_portfolios m (Pi.single i 1) marketWeights
     rwa [show ∑ k, (Pi.single i 1 : Fin 2 → ℝ) k • returns m k = returns m i by
@@ -201,23 +173,34 @@ theorem capm_of_isEquilibrium {γ : ℝ} (hγ : 0 < γ) {m e x y : Fin 2 → ℝ
   have hvar : Var[M; law] = 68 / 3125 := by
     rw [← covariance_self (by fun_prop), covariance_portfolios]
     norm_num [covMatrix, marketWeights, dotProduct, mulVec, Fin.sum_univ_two]
-  have he' : e = (4 * γ / (γ + 2)) • (covMatrix *ᵥ marketWeights) := by
-    rw [he, show supply = (2 : ℝ) • marketWeights by
-        ext i; fin_cases i <;> norm_num [supply, marketWeights], mulVec_smul, smul_smul]
-    congr 1
-    ring
-  refine ⟨fun i ↦ ?_, ?_, ?_, ?_⟩
-  · refine capm_from_market_equilibrium_covariance (returns m) (returns_memLp m) marketWeights e i
-      (by change Var[M; law] ≠ 0; rw [hvar]; norm_num) fun j k ↦ ?_
-    change e k * cov[returns m j, M; law] = e j * cov[returns m k, M; law]
-    simp only [hcov, he', Pi.smul_apply, smul_eq_mul]
+  -- the supply is two units of the market portfolio
+  have hsupply : supply = (2 : ℝ) • marketWeights := by
+    ext i; fin_cases i <;> norm_num [supply, marketWeights]
+  have hS : ∑ i, supply i • returns m i = (2 : ℝ) • M := by
+    simp only [hsupply, M, Finset.smul_sum, Pi.smul_apply, smul_eq_mul, mul_smul]
+  have hvarS : Var[∑ i, supply i • returns m i; law] = 4 * (68 / 3125) := by
+    rw [hS, variance_smul, hvar]
+    norm_num
+  have hprem : marketWeights ⬝ᵥ e = 4 * γ / (γ + 2) * (68 / 3125) := by
+    have h := marketPremium_of_market_clearing (returns_memLp m) (tolerance_pos hγ) hopt hclear
+    rw [hvarS, hsupply, smul_dotProduct, smul_eq_mul] at h
+    have hT : ∑ k, tolerance γ k = (γ + 2) / (2 * γ) := by
+      have hγ0 := hγ.ne'
+      simp only [tolerance, Fin.sum_univ_two, cons_val_zero, cons_val_one, cons_val_fin_one]
+      field_simp
+    rw [hT, div_div_eq_mul_div] at h
+    linear_combination h / 2
+  refine ⟨fun i ↦ ?_, ?_, ?_, hprem⟩
+  · have h := capm_of_market_clearing (returns_memLp m) (tolerance_pos hγ) hopt hclear
+      (by rw [hvarS]; norm_num) i
+    rw [hS, covariance_smul_right, variance_smul, hvar, hsupply, smul_dotProduct,
+      smul_eq_mul] at h
+    rw [h, hvar, beta, beta]
     ring
   · rw [hcov, hvar]
     norm_num [beta, covMatrix, marketWeights, mulVec, dotProduct, Fin.sum_univ_two]
   · rw [hcov, hvar]
     norm_num [beta, covMatrix, marketWeights, mulVec, dotProduct, Fin.sum_univ_two]
-  · rw [he', dotProduct_smul, smul_eq_mul]
-    norm_num [covMatrix, marketWeights, mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- With the second investor's risk aversion at 6, an equilibrium exists and the excess returns
 are 8.64% and 3.36%. -/
