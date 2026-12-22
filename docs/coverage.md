@@ -266,6 +266,52 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Wiener API's hypothesis diet: defined numéraire initial value, CLM stopped kernel, measurable-path bundle (2026-12-15)
+
+One updated `full` entry in `benchmarks/interest_rates.json` (statements moved to the new
+API, content unchanged) and one new `full` entry in `benchmarks/brownian_motion.json`;
+corpus counts 1184 → 1185 results; `full` 1147 → 1148. A hypothesis-diet refactor of
+`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
+maintainer's asks in issue #731:
+
+- **`wienerNumeraireB0`** (`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean`): the
+  second numéraire's initial value defined by the data,
+  `B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)` with `h` the log-ratio kernel — the value the
+  normalization `E[B_T/A_T] = B₀/A₀` forces (`integral_wienerNumeraireB0` states the
+  equation; `wienerNumeraireB0_pos` its positivity). The drift-rule theorems
+  (`numeraireMeasure_wienerExp_eq_withDensity`, `numeraireMeasure_wiener_isBrownianOn`,
+  `hasLaw_numeraireMeasure_wienerIntegralLp`, `integral_numeraireMeasure_wienerIntegralLp`)
+  drop both the free `B₀` and the `hnorm` hypothesis and read the numéraire measure at the
+  defined value. The satisfiability lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`
+  is removed: it existed only to excuse the dropped hypothesis, and the unconditional
+  equation replaces it. The consumer `realRate_hasLaw_realMeasure`
+  (`Models/Rates/JarrowYildirimDynamics`) compiles unchanged (the forward-measure
+  theorem's signature is untouched).
+- **`stoppedKernel` as a continuous linear map**: `stoppedKernel u T` is now the
+  library's `WienerCut.kernelCut` at the stopping time — a continuous linear contraction
+  (operator norm at most one) on `L²((0, T])` multiplying by the indicator
+  of `(0, u]` (`stoppedKernel_coeFn`). Its
+  relation to the library's restriction CLM:
+  `inner_stoppedKernel_eq_inner_kernelRestrict` — stopping the kernel at `u` and pairing
+  on `(0, T]` is restricting both kernels to `(0, u]` and pairing there
+  (`⟪stoppedKernel u T f, g⟫ = ⟪kernelRestrict htu f, kernelRestrict htu g⟫`).
+  `stoppedKernel_self` keeps its application form, so the Jarrow–Yildirim real-rate law
+  needs no edit.
+- **`IsMeasurablePathPreBrownian`** (new module
+  `MathFinLib/Probability/Brownian/Wiener/WienerMeasurablePath.lean`): the repeated pair
+  `IsPreBrownianReal B μ` + `∀ t, Measurable (B t)` of the Wiener API as one Prop-class
+  extending Mathlib's `IsPreBrownianReal`. `IsFilteredPreBrownian.toIsMeasurablePathPreBrownian`
+  converts from the filtered bundle (strong adaptedness is strong measurability);
+  `IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural` gives the filtered bundle
+  on the natural filtration of the measurable paths. The Girsanov-step theorem
+  `numeraireMeasure_wiener_isBrownianOn` takes the bundle; the rest of the stack keeps
+  the pair (restating every Girsanov/Ito entry point on the bundle is future work, out
+  of this run's scope). Path continuity is not stated: `IsBrownianReal`'s a.e. path
+  continuity does not give path measurability.
+
+Not proved here: path continuity of the drift-corrected process, the general Itô-process
+form, and the migration of the remaining Girsanov-stack entry points onto the bundle.
+
 ### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
 
 One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
@@ -998,7 +1044,9 @@ One `full` entry in `benchmarks/interest_rates.json`.
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
   unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
   eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
-  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  is satisfiable as a theorem (the lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`,
+  removed 2026-12-15 when the drift-rule API started reading the numéraire measure at the
+  defined `wienerNumeraireB0` — see the 2026-12-15 section above), and at the
   bank account against the unit-paying bond it is discharged: under the library's `T`-forward
   measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
   `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
