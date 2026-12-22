@@ -341,17 +341,17 @@ theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Me
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω *
-        (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas φ ω
-          - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) := by
-  rw [← itoProcessCLM_terminal_eq hB T hBmeas, frozenKernel, map_sum]
+        (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
+          - itoProcessCLM hB T (unifPart T n k) φ ω) := by
+  rw [← itoProcessCLM_terminal_eq hB T, frozenKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range n,
-      (itoProcessCLM hB T T hBmeas (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w
+      (itoProcessCLM hB T T (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w
           (unifPart T n k))
         (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))
         : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω *
-        (itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas φ ω
-          - itoProcessCLM hB T (unifPart T n k) hBmeas φ ω) := by
+        (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
+          - itoProcessCLM hB T (unifPart T n k) φ ω) := by
     intro k hk
     have hk1 : k + 1 ≤ n := Nat.succ_le_of_lt (Finset.mem_range.mp hk)
     have hbT := unifPart_le_T (T := T) hk1
@@ -360,7 +360,7 @@ theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Me
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω) φ
     rwa [min_eq_left hbT, min_eq_left (hab.trans hbT)] at h
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
-  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T hBmeas
+  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T
       (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C
           (fun ω ↦ hC _ ω)
         (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))), hall] with ω h1 h2
@@ -378,7 +378,7 @@ theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measur
       =ᵐ[μ] (itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ) : Ω → ℝ) := by
   have hmod : ∀ k ∈ Finset.range (n + 1),
       (fun ω ↦ itoContinuousMod T hBmeas φ (unifPart T n k) ω)
-        =ᵐ[μ] itoProcessCLM hB T (unifPart T n k) hBmeas φ :=
+        =ᵐ[μ] itoProcessCLM hB T (unifPart T n k) φ :=
     fun k hk ↦ itoContinuousMod_modification hB T hBmeas hBcont φ
       (unifPart_le_T (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
   have hall := (Filter.eventually_all_finset (Finset.range (n + 1))).mpr hmod

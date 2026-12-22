@@ -46,8 +46,6 @@ Do not rely on a result if you cannot rebuild it at the pinned revisions.
 - `publish-image.yml` pushes the `mathfinlib-verify` Docker image to GHCR with the workflow's
   `GITHUB_TOKEN` (`packages: write`), again on pushes to `main` and by manual dispatch. The image
   is public.
-- `hammer-retest.yml` can log in to GHCR with an optional `GHCR_TOKEN`. Without it the job pulls
-  the public image anonymously. It runs only by manual dispatch.
 - `ledger-sweep.yml`, `import-shake.yml` and `release.yml` push to the repository with the
   workflow's `GITHUB_TOKEN` (`contents: write`). The ledger sweep also runs on pull requests that
   change a pin file; on a pull request from a fork GitHub gives that token read access only, so it

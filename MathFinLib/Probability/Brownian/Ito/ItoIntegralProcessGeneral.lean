@@ -89,7 +89,7 @@ include hB
 infinite-horizon process (`itoProcessCLM_apply`). -/
 noncomputable abbrev itoProcessCLM (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u)) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →L[ℝ] Lp ℝ 2 μ :=
-  FilteredIto.CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t hBmeas
+  FilteredIto.CommonProcessGeneral.itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t
 
 /-- **The key identity.** The general Itô integral at time `t` is the
 conditional-expectation projection of its terminal value `∫₀ᵀ φ dB` onto `𝓕_t`:
@@ -101,7 +101,7 @@ theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (
       = (condExpL2 ℝ ℝ ((natFiltration hBmeas).le t)
           (itoIntegralCLM hB T hBmeas φ) : Lp ℝ 2 μ) :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_eq_condExpL2 (hB.isFilteredPreBrownian hBmeas)
-    T t hBmeas φ
+    T t φ
 
 /-- The `[0,T]` process is the infinite-horizon process of the integrand extended by zero. -/
 theorem itoProcessCLM_apply (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
@@ -117,14 +117,14 @@ theorem itoProcessCLM_simpleAssemblyHorizon (T t : ℝ≥0) (hBmeas : ∀ u, Mea
     itoProcessCLM hB T t hBmeas (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) V)
       = itoSimpleProcessLp (hB.isFilteredPreBrownian hBmeas) hBmeas V.val t :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_simpleAssemblyT (hB.isFilteredPreBrownian hBmeas)
-    T t hBmeas V
+    T t V
 
 /-- **The Itô integral process starts at zero.** -/
 @[simp] theorem itoProcessCLM_zero_time (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T 0 hBmeas φ = 0 :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_zero_time (hB.isFilteredPreBrownian hBmeas)
-    T hBmeas φ
+    T φ
 
 /-- **a.e.-adaptedness.** `(φ●B)_t` is a.e. `𝓕_t`-measurable: it is the `condExpL2`
 projection onto the `𝓕_t`-measurable subspace. -/
@@ -133,7 +133,7 @@ theorem itoProcessCLM_aeStronglyMeasurable (T t : ℝ≥0) (hBmeas : ∀ u, Meas
     AEStronglyMeasurable[natFiltration hBmeas t]
       (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) μ :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_aeStronglyMeasurable
-    (hB.isFilteredPreBrownian hBmeas) T t hBmeas φ
+    (hB.isFilteredPreBrownian hBmeas) T t φ
 
 /-- **The general Itô integral is an L² martingale (B1b).** For `i ≤ j`,
 `μ[(φ●B)_j | 𝓕_i] =ᵐ (φ●B)_i`: the conditional-expectation tower for `∫₀ᵀ φ dB`. -/
@@ -142,20 +142,20 @@ theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measur
     μ[(itoProcessCLM hB T j hBmeas φ : Ω → ℝ) | natFiltration hBmeas i]
       =ᵐ[μ] (itoProcessCLM hB T i hBmeas φ : Ω → ℝ) :=
   FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale
-    (hB.isFilteredPreBrownian hBmeas) T hBmeas φ hij
+    (hB.isFilteredPreBrownian hBmeas) T φ hij
 
 /-- **The Itô integral process as an adapted process** (natural filtration): at each time an
 `𝓕ᴮ_t`-strongly measurable representative of `itoProcessCLM t φ`, the object that
 `itoProcess_isMartingale` bundles as a `Martingale`. -/
 noncomputable abbrev itoProcess (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) : Ω → ℝ :=
-  FilteredIto.CommonProcessGeneral.itoProcess (hB.isFilteredPreBrownian hBmeas) T hBmeas φ t
+  FilteredIto.CommonProcessGeneral.itoProcess (hB.isFilteredPreBrownian hBmeas) T φ t
 
 /-- `itoProcess` represents the `L²` class `itoProcessCLM` at every time. -/
 theorem itoProcess_ae_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
     itoProcess hB T hBmeas φ t =ᵐ[μ] (itoProcessCLM hB T t hBmeas φ : Ω → ℝ) :=
-  FilteredIto.CommonProcessGeneral.itoProcess_ae_eq (hB.isFilteredPreBrownian hBmeas) T hBmeas φ t
+  FilteredIto.CommonProcessGeneral.itoProcess_ae_eq (hB.isFilteredPreBrownian hBmeas) T φ t
 
 /-- **The general Itô integral is a `Martingale`** for the natural Brownian filtration, in
 Mathlib's bundled sense (strongly adapted, `μ[M_j | 𝓕_i] = M_i`), for every predictable `L²`
@@ -166,14 +166,14 @@ theorem itoProcess_isMartingale (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     Martingale (itoProcess hB T hBmeas φ) (natFiltration hBmeas) μ :=
   FilteredIto.CommonProcessGeneral.itoProcess_martingale (hB.isFilteredPreBrownian hBmeas)
-    T hBmeas φ
+    T φ
 
 /-- **The Itô-isometry contraction.** `‖(φ●B)_t‖ ≤ ‖φ‖`. -/
 theorem itoProcessCLM_norm_le (T t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoProcessCLM hB T t hBmeas φ‖ ≤ ‖φ‖ :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_le (hB.isFilteredPreBrownian hBmeas)
-    T t hBmeas φ
+    T t φ
 
 /-- **At the terminal time the process is the terminal integral.** `(φ●B)_T = itoIntegralCLM φ`
 as `Lp` elements. -/
@@ -181,28 +181,28 @@ theorem itoProcessCLM_terminal_eq (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     itoProcessCLM hB T T hBmeas φ = itoIntegralCLM hB T hBmeas φ :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq (hB.isFilteredPreBrownian hBmeas)
-    T hBmeas φ
+    T φ
 
 /-- **Terminal Itô isometry.** At the horizon `‖(φ●B)_T‖ = ‖φ‖` exactly. -/
 theorem itoProcessCLM_norm_terminal (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ‖itoProcessCLM hB T T hBmeas φ‖ = ‖φ‖ :=
   FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_terminal (hB.isFilteredPreBrownian hBmeas)
-    T hBmeas φ
+    T φ
 
 /-- **The Itô integral is centered**, `𝔼[∫₀ᵀ φ dB] = 0`. -/
 theorem integral_itoIntegralCLM (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∫ ω, itoIntegralCLM hB T hBmeas φ ω ∂μ = 0 :=
   FilteredIto.CommonProcessGeneral.integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas)
-    T hBmeas φ
+    T φ
 
 /-- **L²-continuity.** `t ↦ (φ●B)_t` is continuous into `Lp ℝ 2 μ`. -/
 theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     Continuous (fun t ↦ itoProcessCLM hB T t hBmeas φ) :=
   FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous
-    (hB.isFilteredPreBrownian hBmeas) T hBmeas φ
+    (hB.isFilteredPreBrownian hBmeas) T φ
 
 end ItoIntegralProcessGeneral
 end MathFinLib

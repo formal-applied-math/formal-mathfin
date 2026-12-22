@@ -35,8 +35,11 @@ the daemon down:
 
   `lake exe mathfinlib_index decl-index.json`
   `lake exe mathfinlib_index frontier-index.json 1 MathFinLibFrontier`
+  `lake exe mathfinlib_index examples-index.json 1 MathFinLibExamples`
 
-The optional third argument is the root module to load and index instead of `MathFinLib`: the
+The optional third argument selects the root. The examples index also reports the constants in
+declaration values, excluding type expressions, and the axioms Lean collects for each declaration.
+The gate follows value dependencies through local helpers to check the worked proofs. The
 connector library `MathFinLibFrontier` (stated, unproved bridges; never imported by `MathFinLib`) is
 indexed on its own, so its statements can be placed against the library's without entering the
 library's own index.
@@ -62,7 +65,8 @@ library constants, only not indexed). The connector library counts as library to
 connector's uses resolve to the MathFinLib declarations it states things about. -/
 def inLibrary (env : Environment) (n : Name) : Bool :=
   match moduleOf env n with
-  | some m => (`MathFinLib).isPrefixOf m || (`MathFinLibFrontier).isPrefixOf m
+  | some m => (`MathFinLib).isPrefixOf m || (`MathFinLibFrontier).isPrefixOf m ||
+      (`MathFinLibExamples).isPrefixOf m
   | none => false
 
 /-- The declaration a reader would name: not compiler-generated, not a constructor or recursor,
@@ -84,12 +88,12 @@ def kindOf (env : Environment) (n : Name) : ConstantInfo → String
   | .recInfo _ => "recursor"
   | .quotInfo _ => "quot"
 
-/-- The indexed declarations `ci` refers to, looking through auxiliary library constants. -/
-def usesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (ci : ConstantInfo) :
-    NameSet := Id.run do
+/-- Follow the given edges through auxiliary constants until reaching indexed declarations. -/
+def indexedUses {m : Type → Type} [Monad m] (isIndexed : Name → Bool) (self : Name) (seeds : Array Name)
+    (auxiliaryUses : Name → m (Array Name)) : m NameSet := do
   let mut out : NameSet := {}
   let mut seen : NameSet := {}
-  let mut stack : Array Name := ci.getUsedConstantsAsSet.toArray
+  let mut stack := seeds
   while !stack.isEmpty do
     let c := stack.back!
     stack := stack.pop
@@ -97,10 +101,43 @@ def usesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (ci : C
     seen := seen.insert c
     if isIndexed c then
       if c != self then out := out.insert c
-    else if inLibrary env c then
-      if let some ci' := env.find? c then
-        stack := stack ++ ci'.getUsedConstantsAsSet.toArray
+    else
+      stack := stack ++ (← auxiliaryUses c)
   return out
+
+/-- The indexed declarations `ci` refers to, looking through auxiliary library constants. -/
+def usesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (ci : ConstantInfo) :
+    NameSet := Id.run do
+  indexedUses isIndexed self ci.getUsedConstantsAsSet.toArray fun c =>
+    return if inLibrary env c then
+      ((env.find? c).map (·.getUsedConstantsAsSet.toArray)).getD #[]
+    else #[]
+
+/-- Constants in a value's term positions. Binder domains, type arguments and local type
+annotations can repeat a statement's constants inside the value's expression. Expand let
+bindings so a reference whose result is discarded or used only in a type earns no edge. -/
+def valueConstants (env : Environment) (ci : ConstantInfo) : MetaM (Array Name) := do
+  let some value := ci.value? (allowOpaque := true) | return #[]
+  let value ← zetaReduce value
+  let (_, names) ← (Meta.forEachExpr' (m := StateRefT NameHashSet MetaM) value fun e => do
+    if ← Meta.isType e then
+      return false
+    if let .const c _ := e then
+      if inLibrary env c then
+        modify (·.insert c)
+    return true).run {}
+  return names.toArray
+
+/-- The value dependencies of a client, expanding only auxiliary constants from its own
+module. Indexed local helpers have their own value records. -/
+def valueUsesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (ci : ConstantInfo) :
+    MetaM NameSet := do
+  let mod := moduleOf env self
+  indexedUses isIndexed self (← valueConstants env ci) fun c => do
+    if moduleOf env c == mod then
+      if let some aux := env.find? c then
+        return ← valueConstants env aux
+    return #[]
 
 /-- The statement on one line, or the raw `Expr` if the delaborator fails. -/
 def ppType (t : Expr) : MetaM String := do
@@ -109,7 +146,7 @@ def ppType (t : Expr) : MetaM String := do
   catch _ =>
     return toString t
 
-def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool)
+def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool) (client : Bool)
     (n : Name) (ci : ConstantInfo) : MetaM Json := do
   let doc ← findDocString? env n
   let line := (← findDeclarationRanges? n).map (·.range.pos.line) |>.getD 0
@@ -119,7 +156,12 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
   let mut attrs : Array Json := #[]
   if simps.isLemma (.decl n) then attrs := attrs.push "simp"
   if isInstanceCore env n then attrs := attrs.push "instance"
-  return Json.mkObj [
+  let extra ← if client then do
+    let valueUses ← valueUsesOf env isIndexed n ci
+    let axioms ← Lean.collectAxioms n
+    pure [("value_uses", toJson (valueUses.toArray.qsort Name.lt)), ("axioms", toJson axioms)]
+  else pure []
+  return Json.mkObj ([
     ("name", toJson n),
     ("kind", kindOf env n ci),
     ("module", toJson ((moduleOf env n).getD .anonymous)),
@@ -131,7 +173,7 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
     ("type_uses_mathfin", typeUsesLib),
     ("type_uses", toJson ((typeNames.filter isIndexed).qsort Name.lt)),
     ("uses", toJson (uses.toArray.qsort Name.lt)),
-    ("attrs", Json.arr attrs)]
+    ("attrs", Json.arr attrs)] ++ extra)
 
 /-- The indexed declarations, sorted. -/
 def indexedNames (root : Name) (env : Environment) : Array Name :=
@@ -139,12 +181,12 @@ def indexedNames (root : Name) (env : Environment) : Array Name :=
     if indexed root env n ci then acc.push n else acc).qsort Name.lt
 
 /-- The records of one slice of the declarations. -/
-def records (names : Array Name) (isIndexed : Name → Bool) : MetaM (Array Json) := do
+def records (names : Array Name) (isIndexed : Name → Bool) (client : Bool) : MetaM (Array Json) := do
   let env ← getEnv
   let simps := simpExtension.getState env
   names.filterMapM fun n => do
     let some ci := env.find? n | return none
-    return some (← record env simps isIndexed n ci)
+    return some (← record env simps isIndexed client n ci)
 
 end MathFinLibTools.Index
 
@@ -165,19 +207,20 @@ unsafe def main (args : List String) : IO UInt32 := do
     options := ({} : Options).setBool `pp.universes false }
   let names := indexedNames root env
   let set : NameHashSet := names.foldl (·.insert ·) {}
-  -- A frontier statement refers to the library it imports. Resolve those names
-  -- in the same environment without exporting their records a second time.
-  let set := if root == `MathFinLibFrontier then
+  -- Resolve uses of library declarations in a client without re-exporting their records.
+  let set := if root == `MathFinLibFrontier || root == `MathFinLibExamples then
     (indexedNames `MathFinLib env).foldl (·.insert ·) set
   else set
   let size := (names.size + jobs - 1) / jobs
   let tasks ← (List.range jobs).toArray.mapM fun j =>
     IO.asTask (prio := .dedicated) do
       let slice := names.extract (j * size) ((j + 1) * size)
-      return (← ((records slice set.contains).run' {} {}).toIO ctx { env }).1
+      return (← ((records slice set.contains (root == `MathFinLibExamples)).run' {} {}).toIO ctx { env }).1
   let mut out : Array Json := #[]
   for t in tasks do
     out := out ++ (← IO.ofExcept (← IO.wait t))
-  let json := Json.mkObj [("toolchain", Lean.versionString), ("decls", Json.arr out)]
+  let revision ← IO.getEnv "MATHFINLIB_INDEX_REVISION"
+  let provenance := revision.toList.map fun rev => ("revision", toJson rev)
+  let json := Json.mkObj ([("toolchain", toJson Lean.versionString), ("decls", Json.arr out)] ++ provenance)
   IO.FS.writeFile outPath (json.compress ++ "\n")
   return 0

@@ -146,27 +146,27 @@ theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T u : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     ∫⁻ ω, (⨆ t ≤ u, ‖itoSimpleProcess hBmeas V.val t ω‖ₑ) ^ (2 : ℝ) ∂μ
-      ≤ 4 * ‖itoProcessCLM hB T u hBmeas (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) := by
+      ≤ 4 * ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) := by
   have hmax := (itoSimpleProcess_isMartingale hB hBmeas V.val).lintegral_iSup_le_enorm_rpow_le u
     (fun ω ↦ (itoSimpleProcess_pathContinuous hBmeas hBcont V.val ω).isRightContinuous)
     one_lt_two
   have hc : ENNReal.ofReal ((2 / (2 - 1)) ^ (2 : ℝ)) = 4 := by rw [Real.rpow_two]; norm_num
   have hterm : ‖itoSimpleProcessLp hB hBmeas V.val u‖
-      = ‖itoProcessCLM hB T u hBmeas (simpleAssemblyT (μ := μ) T ℱ V)‖ := by
+      = ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ := by
     rw [itoProcessCLM_simpleAssemblyT]
   have hae : ∀ᵐ ω ∂μ, ‖itoSimpleProcess hBmeas V.val u ω‖ₑ
       = ‖itoSimpleProcessLp hB hBmeas V.val u ω‖ₑ := by
     filter_upwards [(memLp_itoSimpleProcess hB hBmeas V.val u).coeFn_toLp] with ω h
     rw [itoSimpleProcessLp, h]
   have hI : ∫⁻ ω, ‖itoSimpleProcess hBmeas V.val u ω‖ₑ ^ (2 : ℝ) ∂μ
-      = ‖itoProcessCLM hB T u hBmeas (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) :=
+      = ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) :=
     calc ∫⁻ ω, ‖itoSimpleProcess hBmeas V.val u ω‖ₑ ^ (2 : ℝ) ∂μ
         = ∫⁻ ω, ‖itoSimpleProcessLp hB hBmeas V.val u ω‖ₑ ^ (2 : ℝ) ∂μ :=
           lintegral_congr_ae (hae.mono fun ω h ↦ by simp only [h])
       _ = ‖itoSimpleProcessLp hB hBmeas V.val u‖ₑ ^ (2 : ℝ) := lintegral_enorm_rpow_two_eq _
       _ = _ := by
           rw [← ofReal_norm (itoSimpleProcessLp hB hBmeas V.val u),
-            ← ofReal_norm (itoProcessCLM hB T u hBmeas (simpleAssemblyT (μ := μ) T ℱ V)), hterm]
+            ← ofReal_norm (itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)), hterm]
   refine hmax.trans (le_of_eq ?_)
   rw [hc]
   exact congrArg (4 * ·) hI
@@ -178,7 +178,7 @@ theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {u : ℝ≥0} (hu : u ≤ T) :
     ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
-      ≤ 4 * ‖itoProcessCLM hB T u hBmeas φ‖ₑ ^ (2 : ℝ) := by
+      ≤ 4 * ‖itoProcessCLM hB T u φ‖ₑ ^ (2 : ℝ) := by
   set V := (approxSeq T hBmeas φ).choose with hVdef
   have hV := (approxSeq T hBmeas φ).choose_spec
   set S : ℕ → Ω → ℝ≥0∞ := fun n ω ↦ ⨆ t ≤ u, ‖itoSimpleProcess hBmeas (V n).val t ω‖ₑ with hS
@@ -207,22 +207,22 @@ theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
     rw [tendsto_iff_norm_sub_tendsto_zero]
     exact squeeze_zero (fun n ↦ norm_nonneg _) hV
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num))
-  have htend : Tendsto (fun n ↦ 4 * ‖itoProcessCLM hB T u hBmeas
+  have htend : Tendsto (fun n ↦ 4 * ‖itoProcessCLM hB T u
         (simpleAssemblyT (μ := μ) T ℱ (V n))‖ₑ ^ (2 : ℝ)) atTop
-      (𝓝 (4 * ‖itoProcessCLM hB T u hBmeas φ‖ₑ ^ (2 : ℝ))) :=
+      (𝓝 (4 * ‖itoProcessCLM hB T u φ‖ₑ ^ (2 : ℝ))) :=
     ENNReal.Tendsto.const_mul
       ((ENNReal.continuous_rpow_const.tendsto _).comp ((continuous_eNorm.tendsto _).comp
-        (((itoProcessCLM hB T u hBmeas).continuous.tendsto φ).comp hsa)))
+        (((itoProcessCLM hB T u).continuous.tendsto φ).comp hsa)))
       (Or.inr ENNReal.ofNat_ne_top)
   calc ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ ∫⁻ ω, liminf (fun n ↦ S n ω ^ (2 : ℝ)) atTop ∂μ := lintegral_mono_ae hpt
     _ ≤ liminf (fun n ↦ ∫⁻ ω, S n ω ^ (2 : ℝ) ∂μ) atTop :=
         lintegral_liminf_le fun n ↦ (hSm n).pow_const _
-    _ ≤ liminf (fun n ↦ 4 * ‖itoProcessCLM hB T u hBmeas
+    _ ≤ liminf (fun n ↦ 4 * ‖itoProcessCLM hB T u
           (simpleAssemblyT (μ := μ) T ℱ (V n))‖ₑ ^ (2 : ℝ)) atTop :=
         liminf_le_liminf (Eventually.of_forall fun n ↦
           lintegral_iSup_itoSimpleProcess_le hB hBmeas hBcont T u (V n))
-    _ = 4 * ‖itoProcessCLM hB T u hBmeas φ‖ₑ ^ (2 : ℝ) := htend.liminf_eq
+    _ = 4 * ‖itoProcessCLM hB T u φ‖ₑ ^ (2 : ℝ) := htend.liminf_eq
 
 
 /-- **Doob's `L²` inequality for the continuous modification.** If `g ω` is the path
@@ -234,7 +234,7 @@ theorem lintegral_enorm_path_le (hB : IsFilteredPreBrownian B ℱ μ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (g : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ))
     (hg : ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T hBmeas φ s ω) :
     ∫⁻ ω, ‖g ω‖ₑ ^ (2 : ℝ) ∂μ ≤ 4 * ‖φ‖ₑ ^ (2 : ℝ) := by
-  rw [← ofReal_norm φ, ← itoProcessCLM_norm_terminal hB T hBmeas φ, ofReal_norm]
+  rw [← ofReal_norm φ, ← itoProcessCLM_norm_terminal hB T φ, ofReal_norm]
   refine le_trans (lintegral_mono_ae ?_)
     (lintegral_iSup_itoContinuousMod_le hB hBmeas hBcont T φ le_rfl)
   filter_upwards [hg] with ω hgω

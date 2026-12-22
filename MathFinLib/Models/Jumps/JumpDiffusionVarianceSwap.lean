@@ -6,9 +6,11 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.Jumps.JumpDiffusionMoments
+public import MathFinLib.Models.ModelFree.ModelFreeVariance
 public import MathFinLib.Models.ModelFree.VarianceSwap
 public import MathFinLib.Models.Jumps.JumpDiffusionMerton
 public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
+public import MathFinLib.Models.Jumps.Market
 
 /-!
 # Variance swaps with jumps: the log contract against the variance
@@ -106,6 +108,15 @@ Esscher transform, is not covered.
 * `logContract_realizedVariance`: for a pre-Brownian motion, the Black–Scholes log contract has
   expected payoff `σ²` and differs from the sampled variance only by the discrete-sampling term
   `−(r − σ²/2)²T/(n + 1)`.
+
+In the market the strip of options quotes the log contract:
+
+* `JumpDiffusion.varianceSwap_strip`: under the Merton pricing measure of the one-date market the
+  model-free implied variance is `σ² + 2Λ𝔼[e^J − 1 − J]`;
+* `JumpDiffusion.varianceSwap_strip_sub_variance`: it exceeds the variance rate
+  `σ² + Λ𝔼[J²]` by the jump bias;
+* `JumpDiffusionProcess.tendsto_strip_sub_realizedVariance`: and it exceeds the expected realized
+  variance by the jump bias in the fine-sampling limit.
 
 ## References
 
@@ -641,6 +652,125 @@ theorem logContract_lt_realizedVariance_of_martingale (h : JumpDiffusionProcess 
     (integrable_exp_of_ae_nonpos hJ) hS hM hT n]
   linarith [mul_neg_of_pos_of_neg (mul_pos two_pos (NNReal.coe_pos.2 hΛ))
     (integral_jumpBias_neg hν hJ hJ')]
+
+end JumpDiffusionProcess
+
+/-! ### The variance swap in the market: the strip, the realized variance and their difference -/
+
+namespace JumpDiffusion
+
+variable {b c σ r S : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] {τ : ℝ≥0}
+
+/-- **The strip quotes `σ² + 2Λ𝔼[e^J − 1 − J]`.** In the one-date jump-diffusion market with any
+physical drift `b`, `σ ≠ 0`, take the Merton pricing measure (the log-return law with the
+compensated drift `c = r − σ²/2 − Λ(𝔼[e^J] − 1)`). The model-free implied variance of the market,
+`(2/τ)·e^{rτ}(∫₀^F P(K)/K² dK + ∫_F^∞ C(K)/K² dK)` with `F = Se^{rτ}` and `P`, `C` its put and
+call prices, is `σ² + 2Λ𝔼[e^J − 1 − J]`: the strip is the log contract
+(`Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp`), whose value is
+`jumpDiffusion_logContract`. -/
+theorem varianceSwap_strip (hσ : σ ≠ 0) (hν : 0 ∈ interior (integrableExpSet id ν))
+    (hν1 : Integrable rexp ν) (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) (hS : 0 < S)
+    (hτ : 0 < τ) :
+    2 / τ * (rexp (r * τ) *
+        ((∫ K in Ioc 0 (S * rexp (r * τ)), (market b σ Λ ν S r τ).price
+            (jumpDiffusionIncrementLaw c σ Λ ν τ) (Contracts.europeanPut K τ) / K ^ 2)
+          + ∫ K in Ioi (S * rexp (r * τ)), (market b σ Λ ν S r τ).price
+            (jumpDiffusionIncrementLaw c σ Λ ν τ) (Contracts.europeanCall K τ) / K ^ 2))
+      = σ ^ 2 + 2 * Λ * ∫ x, (rexp x - 1 - x) ∂ν := by
+  set M := market b σ Λ ν S r τ with hMdef
+  set Q := jumpDiffusionIncrementLaw c σ Λ ν τ with hQdef
+  set F := S * rexp (r * τ) with hFdef
+  have hF0 : 0 < F := mul_pos hS (exp_pos _)
+  have hQ : M.IsPricingMeasure τ Q := isPricingMeasure_merton hσ hν1 hc hτ
+  have := hQ.isProb
+  have hN : M.IsMoneyMarket r := ⟨fun _ _ ↦ rfl⟩
+  have hA (y : ℝ) : M.asset () τ y = S * rexp y := by
+    simp [hMdef, market, Market.oneDate]
+  have hpos : ∀ᵐ y ∂Q, 0 < M.asset () τ y :=
+    ae_of_all _ fun y ↦ by rw [hA]; exact mul_pos hS (exp_pos y)
+  have hSi : Integrable (fun y ↦ S * rexp y) Q :=
+    (integrable_exp_jumpDiffusionIncrementLaw c σ Λ hν1 τ).const_mul S
+  have hmean : ∫ y, S * rexp y ∂Q = F := by
+    rw [integral_const_mul, hQdef,
+      integral_exp_jumpDiffusionIncrementLaw_of_compensated hν1 hc τ]
+  have hFm : ∫ y, M.asset () τ y ∂Q = F := by simpa only [hA] using hmean
+  have hY : Integrable (fun y : ℝ ↦ y) Q := integrable_of_mem_interior_integrableExpSet
+    (zero_mem_interior_integrableExpSet_jumpDiffusionIncrementLaw c σ Λ hν τ)
+  have hlogS (y : ℝ) : Real.log (S * rexp y) = Real.log S + y := by
+    rw [Real.log_mul hS.ne' (exp_pos y).ne', Real.log_exp]
+  have hlog : Integrable (fun y ↦ Real.log (M.asset () τ y)) Q :=
+    ((integrable_const (Real.log S)).add hY).congr
+      (ae_of_all _ fun y ↦ by simp [hA, hlogS])
+  obtain ⟨hP, hC⟩ := hQ.integrableOn_strip_of_integrable_log hN hpos hFm hlog
+  rw [← (hQ.integral_log_eq_strip_of_numeraire_exp hN hpos hFm hP hC).2,
+    ← jumpDiffusion_logContract hS hν hν1 hc hτ]
+  simp only [hA, ← hFdef, ← hQdef]
+  have hl : Integrable (fun y ↦ Real.log (F / (S * rexp y))) Q :=
+    ((integrable_const (Real.log F - Real.log S)).sub hY).congr
+      (ae_of_all _ fun y ↦ by
+        simp only [Pi.sub_apply]
+        rw [Real.log_div hF0.ne' (mul_pos hS (exp_pos y)).ne']
+        simp only [hFdef, hlogS]
+        ring)
+  have hf : Integrable (fun y ↦ (S * rexp y - F) / F) Q :=
+    (hSi.sub (integrable_const F)).div_const F
+  have h0 : ∫ y, (S * rexp y - F) / F ∂Q = 0 := by
+    rw [integral_div, integral_sub hSi (integrable_const F), hmean, integral_const,
+      probReal_univ, one_smul, sub_self, zero_div]
+  rw [integral_add hl hf, h0, add_zero]
+
+/-- **The strip minus the variance rate is the jump bias.** Under the hypotheses of
+`varianceSwap_strip`, the market's strip exceeds the variance of the log-return per unit time under
+the Merton measure, `σ² + Λ𝔼[J²]`, by `2Λ𝔼[e^J − 1 − J − J²/2]`, which vanishes without jumps
+(`Λ = 0`). -/
+theorem varianceSwap_strip_sub_variance (hσ : σ ≠ 0) (hν : 0 ∈ interior (integrableExpSet id ν))
+    (hν1 : Integrable rexp ν) (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) (hS : 0 < S)
+    (hτ : 0 < τ) :
+    2 / τ * (rexp (r * τ) *
+        ((∫ K in Ioc 0 (S * rexp (r * τ)), (market b σ Λ ν S r τ).price
+            (jumpDiffusionIncrementLaw c σ Λ ν τ) (Contracts.europeanPut K τ) / K ^ 2)
+          + ∫ K in Ioi (S * rexp (r * τ)), (market b σ Λ ν S r τ).price
+            (jumpDiffusionIncrementLaw c σ Λ ν τ) (Contracts.europeanCall K τ) / K ^ 2))
+        - Var[id; jumpDiffusionIncrementLaw c σ Λ ν τ] / τ
+      = 2 * Λ * ∫ x, (rexp x - 1 - x - x ^ 2 / 2) ∂ν := by
+  have hJ : Integrable (fun x ↦ x) ν := integrable_of_mem_interior_integrableExpSet hν
+  have hJ2 : Integrable (fun x ↦ x ^ 2) ν := integrable_pow_of_mem_interior_integrableExpSet hν 2
+  have hE1 : Integrable (fun x ↦ rexp x - 1 - x) ν := (hν1.sub (integrable_const 1)).sub hJ
+  rw [varianceSwap_strip hσ hν hν1 hc hS hτ, variance_id_jumpDiffusionIncrementLaw c σ Λ hν,
+    integral_sub hE1 (hJ2.div_const 2), integral_div]
+  field_simp [NNReal.coe_ne_zero.2 hτ.ne']
+  ring
+
+end JumpDiffusion
+
+namespace JumpDiffusionProcess
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
+  {X : ℝ≥0 → Ω → ℝ} {b σ : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}
+
+/-- **The quoted variance swap against the sampled one.** Let the discounted price
+`e^{−rt}Se^{X_t}` be a `P`-martingale with `σ ≠ 0`, so `b` is the compensated drift. The strip of
+the one-date market at `T`, priced under the law of `X_T`, minus the expected realized variance per
+unit time along `n + 1` equal steps of `[0, T]` tends to the jump bias
+`2Λ𝔼[e^J − 1 − J − J²/2]` as the sampling is refined. -/
+theorem tendsto_strip_sub_realizedVariance (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
+    [IsProbabilityMeasure ν] (hσ : σ ≠ 0) (hν : 0 ∈ interior (integrableExpSet id ν))
+    (hν1 : Integrable rexp ν) {S r : ℝ} (hS : 0 < S)
+    (hM : Martingale (fun (t : ℝ≥0) ω ↦ rexp (-r * t) * (S * rexp (X t ω))) 𝓕 P) {T : ℝ≥0}
+    (hT : 0 < T) :
+    Tendsto (fun n : ℕ ↦
+        2 / T * (rexp (r * T) *
+          ((∫ K in Ioc 0 (S * rexp (r * T)), (JumpDiffusion.market b σ Λ ν S r T).price
+              (jumpDiffusionIncrementLaw b σ Λ ν T) (Contracts.europeanPut K T) / K ^ 2)
+            + ∫ K in Ioi (S * rexp (r * T)), (JumpDiffusion.market b σ Λ ν S r T).price
+              (jumpDiffusionIncrementLaw b σ Λ ν T) (Contracts.europeanCall K T) / K ^ 2))
+        - (∫ ω, ∑ k ∈ Finset.range (n + 1),
+            (X ((k + 1) * T / (n + 1)) ω - X (k * T / (n + 1)) ω) ^ 2 ∂P) / T)
+      atTop (𝓝 (2 * Λ * ∫ x, (rexp x - 1 - x - x ^ 2 / 2) ∂ν)) := by
+  have hb := (h.martingale_iff hν1 hS.ne' r).1 hM
+  rw [JumpDiffusion.varianceSwap_strip hσ hν hν1 hb hS hT,
+    ← h.integral_logContract_of_martingale hν hν1 hS hM hT]
+  exact h.tendsto_logContract_sub_realizedVariance_of_martingale hν hν1 hS hM hT
 
 end JumpDiffusionProcess
 

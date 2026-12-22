@@ -42,7 +42,9 @@ bookmarks and published links that used the old site path. The concept DOI
 [10.5281/zenodo.20477781](https://doi.org/10.5281/zenodo.20477781) continues to identify the library.
 The theorem corpus IDs and blueprint labels carry forward.
 
-## Pricing and probability changes after v3.0.0
+## Changes in v3.1.0
+
+### Pricing and probability
 
 All names below are relative to `MathFinLib`. The value of a contract and a real
 function intended to calculate it have distinct names.
@@ -64,7 +66,34 @@ The Gaussian lemmas `integral_add_div_gaussianReal`, `integral_add_sq_gaussianRe
 and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
 `MathFinLib.Probability.Gaussian.PolynomialStein`.
 
-## Gaussian portfolio risk after v3.0.0
+### Itô calculus and martingales
+
+| Earlier API | Current API |
+|---|---|
+| `FilteredIto.CommonProcessGeneral.itoProcessCLM`, `itoProcess` and the lemmas about them, with an argument `hBmeas : ∀ t, Measurable (B t)` | Drop the argument. `IsFilteredPreBrownian` already gives it. |
+| `FilteredIto.CommonIto.ito_formula` and its variants, `feynman_kac_family`, with `[DecidableEq J]` | Drop the instance if it is passed by name. |
+| `FilteredIto.CommonIto.ito_formula_localised … (n := n) hy` | Pass `n` directly. The bound on the starting point is gone. |
+| `AdaptedStochasticIntegralFreezing.norm_sum_sq_of_pairwise_inner_eq_zero` | `norm_sum_sq_of_pairwise_inner_eq_zero` |
+| `changeOfMeasure_setIntegral_eq`, `changeOfMeasure_setIntegral_eq_of_ae_martingale` on `ℝ≥0` | Same names, for any preordered time index. |
+| `ContinuousMarket.martingale_stopped_of_setIntegral_eq` | `martingale_min_of_setIntegral_eq` |
+| `BlackScholes.AmericanPut.Stopping.martingale_of_bounded_limits` | Removed. `MeasureTheory.supermartingale_of_lower_bounded_limits` covers martingales that start at zero, with a bound from below only. For a martingale limit, apply it to the process and to its negative. |
+| `ZTpred_ae_eq_clip`, `setIntegral_expBthetaPred_tail` | Removed. The bounded Girsanov theorems are now instances of the Novikov one. |
+
+### Numéraires and models
+
+| Earlier API | Current API |
+|---|---|
+| `numeraireMeasure_wienerExp_eq_withDensity`, `numeraireMeasure_wiener_isBrownianOn`, `hasLaw_numeraireMeasure_wienerIntegralLp`, `integral_numeraireMeasure_wienerIntegralLp` with `B₀` and `hnorm` | Drop both. The initial value is `wienerNumeraireB0`. |
+| `exists_numeraireMeasure_wienerIntegralLp_hnorm` | Removed with the hypothesis it was for. `integral_wienerNumeraireB0` states the normalization. |
+| `numeraireMeasure_wiener_isBrownianOn` from `IsPreBrownianReal W μ` and measurable coordinates | Takes `IsMeasurablePathPreBrownian W μ`, which holds both. |
+| `stoppedKernel u T f` as a function | `stoppedKernel u T` is a continuous linear map. |
+| `exists_jumpDiffusionProcess` | Also gives `X 0 = 0`. A pattern that takes the result apart needs one more component. |
+| `Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge` with a square-integrable density `D` | Drop `D`, `hD` and `hQD`. |
+| `abs_knockIn_sub_bgkKnockIn_le` | Stated with `knockInValue` and `knockOutValue`. |
+| `IsEMM.pos_singleton` | The filtration is implicit. The prices may take values in any normed space over the reals. |
+| Lake targets `Challenge` and `Solution` | `Palomar.ADEH.Challenge` and `Palomar.ADEH.Solution` |
+
+### Gaussian portfolio risk
 
 `expectedShortfall_portfolio_le_iff` and
 `isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` now take

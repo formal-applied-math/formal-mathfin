@@ -5,10 +5,9 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.DominatedLimit
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import BrownianMotion.StochasticIntegral.LocalMartingale
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Bounded local martingales and smaller filtrations
@@ -22,6 +21,8 @@ not silently treated as pointwise adaptation on exceptional null outcomes.
 
 ## Main results
 
+* `Locally.martingale_of_dominated` promotes a local martingale with integrable envelopes
+  over initial intervals of any linearly ordered clock.
 * `martingale_smaller_filtration`: a martingale for `𝓖` that is adapted to a smaller filtration
   `𝓕 ≤ 𝓖` is a martingale for `𝓕`.
 * `locally_bounded_localMartingale_is_martingale`: an adapted local martingale that is bounded on
@@ -45,10 +46,52 @@ MSC 60G44, MSC 60G48
 
 @[expose] public section
 
-namespace MathFinLib
-
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal Topology
+
+namespace ProbabilityTheory
+
+variable {Ω ι : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]
+    [LinearOrder ι] [OrderBot ι] [TopologicalSpace ι] [OrderTopology ι] {𝓕 : Filtration ι m}
+
+omit [IsFiniteMeasure P] in
+/-- At each fixed date, localization with the initial indicator agrees with
+the original path eventually, almost surely. -/
+lemma IsLocalizingSequence.eventuallyEq_stoppedProcess_indicator {E : Type*} [Zero E]
+    {σ : ℕ → Ω → WithTop ι} (hσ : IsLocalizingSequence 𝓕 σ P) (S : ι → Ω → E) (t : ι) :
+    ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
+      stoppedProcess (fun i ↦ {ω | ⊥ < σ n ω}.indicator (S i)) (σ n) t ω = S t ω := by
+  filter_upwards [hσ.tendsto_top] with ω hω
+  filter_upwards [hω.eventually (Ioi_mem_nhds (WithTop.coe_lt_top t))] with n hn
+  change (↑t : WithTop ι) < σ n ω at hn
+  rw [stoppedProcess_eq_of_le hn.le, Set.indicator_of_mem
+    (s := {ω | ⊥ < σ n ω}) (bot_le.trans_lt hn)]
+
+/-- A local martingale is a martingale if its paths up to each deterministic date have
+an integrable envelope. The envelope and localizing sequence may both depend on the law.
+One almost sure bound per time interval is needed, covering all dates in that interval. -/
+theorem Locally.martingale_of_dominated {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [CompleteSpace E] {S : ι → Ω → E}
+    (hl : Locally (fun Y ↦ Martingale Y 𝓕 P) 𝓕 S P)
+    (ha : StronglyAdapted 𝓕 S)
+    (hb : ∀ t, ∃ B : Ω → ℝ, Integrable B P ∧ ∀ᵐ ω ∂P, ∀ i ≤ t, ‖S i ω‖ ≤ B ω) :
+    Martingale S 𝓕 P := by
+  obtain ⟨σ, hσ, hm⟩ := hl
+  let Y := fun n : ℕ ↦ stoppedProcess (fun i ↦ {ω | ⊥ < σ n ω}.indicator (S i)) (σ n)
+  refine Martingale.of_dominated_limits ha (Y := Y) hm ?_ ?_
+  · intro t
+    obtain ⟨B, hB, hu⟩ := hb t
+    refine ⟨B, hB, fun n ↦ ?_⟩
+    filter_upwards [hu] with ω hω
+    have hle := WithTop.untopA_le (min_le_left (↑t : WithTop ι) (σ n ω))
+    exact (norm_indicator_le_norm_self _ _).trans (hω _ hle)
+  · intro t
+    filter_upwards [hσ.eventuallyEq_stoppedProcess_indicator S t] with ω hω
+    exact tendsto_const_nhds.congr' (EventuallyEq.symm hω)
+
+end ProbabilityTheory
+
+namespace MathFinLib
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
   {𝓕 𝓖 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {X : ℝ≥0 → Ω → ℝ}
@@ -62,51 +105,10 @@ theorem locally_bounded_localMartingale_is_martingale (hX : IsLocalMartingale X 
     (hadapt : StronglyAdapted 𝓕 X)
     (hbound : ∀ T : ℝ≥0, ∃ C : ℝ, ∀ t, t ≤ T → ∀ ω, ‖X t ω‖ ≤ C) :
     Martingale X 𝓕 P := by
-  obtain ⟨τ,hτ,hloc⟩ := hX
-  let Y : ℕ → ℝ≥0 → Ω → ℝ := fun n =>
-    stoppedProcess (fun t => {ω | ⊥ < τ n ω}.indicator (X t)) (τ n)
-  have hY : ∀ n, Martingale (Y n) 𝓕 P := fun n => (hloc n).1
-  have hYbound : ∀ t, ∃ C : ℝ, ∀ n ω, ‖Y n t ω‖ ≤ C := by
-    intro t
-    obtain ⟨C,hC⟩ := hbound t
-    refine ⟨C,fun n ω => ?_⟩
-    have hu : (min (t : WithTop ℝ≥0) (τ n ω)).untopA ≤ t :=
-      WithTop.untopA_le (min_le_left _ _)
-    exact (norm_indicator_le_norm_self _ _).trans (hC _ hu ω)
-  have hlim : ∀ t, ∀ᵐ ω ∂P, Tendsto (fun n => Y n t ω) atTop (𝓝 (X t ω)) := by
-    intro t
-    filter_upwards [hτ.tendsto_top] with ω hω
-    have hlarge : ∀ᶠ n in atTop, ((t+1 : ℝ≥0) : WithTop ℝ≥0) < τ n ω :=
-      hω.eventually (Ioi_mem_nhds (WithTop.coe_lt_top (t+1)))
-    have heq : (fun n => Y n t ω) =ᶠ[atTop] (fun _ => X t ω) := by
-      filter_upwards [hlarge] with n hn
-      have hle : (t : WithTop ℝ≥0) ≤ τ n ω :=
-        (show (t : WithTop ℝ≥0) ≤
-            (t+1 : ℝ≥0) by exact_mod_cast le_add_of_nonneg_right zero_le).trans hn.le
-      have hpos : (⊥ : WithTop ℝ≥0) < τ n ω :=
-        (show (⊥ : WithTop ℝ≥0) < (t+1 : ℝ≥0) by
-          change (0 : WithTop ℝ≥0) < _
-          exact_mod_cast (show (0 : ℝ≥0) < t+1 by positivity)).trans hn
-      exact (stoppedProcess_eq_of_le hle).trans
-        (indicator_of_mem (show ω ∈ {ω | ⊥ < τ n ω} from hpos) _)
-    exact tendsto_const_nhds.congr' heq.symm
-  have hint : ∀ t, Integrable (X t) P := by
-    intro t
-    obtain ⟨C,hC⟩ := hbound t
-    exact (integrable_const C).mono' ((hadapt t).mono (𝓕.le t)).aestronglyMeasurable
-      (Eventually.of_forall (hC t le_rfl))
-  refine martingale_iff_setIntegral_eq.2 ⟨hadapt, hint, fun i j hij s hs ↦ ?_⟩
-  have hconv (t : ℝ≥0) : Tendsto (fun n => ∫ ω in s, Y n t ω ∂P) atTop
-      (𝓝 (∫ ω in s, X t ω ∂P)) := by
-    obtain ⟨C,hC⟩ := hYbound t
-    exact tendsto_integral_of_dominated_convergence (fun _ => C)
-      (fun n => ((hY n).integrable t).aestronglyMeasurable.restrict) (integrable_const C)
-      (fun n => Eventually.of_forall (hC n)) (ae_restrict_of_ae (hlim t))
-  have hi := hconv i
-  have heq : (fun n => ∫ ω in s, Y n i ω ∂P) = (fun n => ∫ ω in s, Y n j ω ∂P) :=
-    funext (fun n => (hY n).setIntegral_eq hij hs)
-  rw [heq] at hi
-  exact tendsto_nhds_unique hi (hconv j)
+  refine Locally.martingale_of_dominated (Locally.mono (fun _ h ↦ h.1) hX) hadapt ?_
+  intro t
+  obtain ⟨C, hC⟩ := hbound t
+  exact ⟨fun _ ↦ C, integrable_const _, ae_of_all _ fun ω u hu ↦ hC u hu ω⟩
 
 theorem bounded_localMartingale_is_martingale (hX : IsLocalMartingale X 𝓕 P)
     (hadapt : StronglyAdapted 𝓕 X) {C : ℝ}

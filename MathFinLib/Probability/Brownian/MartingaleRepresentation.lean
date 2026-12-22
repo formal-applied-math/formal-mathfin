@@ -97,11 +97,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- Pairing against the constant `1` is the mean. -/
 lemma inner_lpConst_one_left (F : Lp ℝ 2 μ) :
     ⟪Lp.const 2 μ (1 : ℝ), F⟫_ℝ = ∫ ω, F ω ∂μ := by
-  rw [inner_eq_integral_mul]
-  refine integral_congr_ae ?_
-  filter_upwards [Lp.coeFn_const 2 μ (1 : ℝ)] with ω hω
-  rw [hω]
-  simp
+  rw [real_inner_comm, inner_lpConst_right, mul_one]
 
 /-- Constants are measurable for every σ-algebra, so they sit in every `lpMeas`. -/
 private lemma const_mem_lpMeas (c : ℝ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :
@@ -194,6 +190,15 @@ theorem mem_range_itoIntegralCLM_of_centered (hBmeas : ∀ t, Measurable (B t))
 
 /-! ### The headline forms -/
 
+/-- Every square-integrable terminal claim, less its mean, is a Brownian integral in `L²`. -/
+theorem exists_itoIntegralCLM_eq_sub_mean (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)
+    (hFmeas : AEStronglyMeasurable[natFiltration hBmeas T] (⇑F) μ) :
+    ∃ φ, itoIntegralCLM hB T hBmeas φ = F - Lp.const 2 μ (∫ x, F x ∂μ) :=
+  mem_range_itoIntegralCLM_of_centered hB hBmeas hBcont T
+    (F - Lp.const 2 μ (∫ x, F x ∂μ))
+    (sub_mem hFmeas (const_mem_lpMeas _ T hBmeas)) (integral_sub_lpConst_integral F)
+
 /-- **Martingale representation, terminal form.** Every square-integrable `𝓕ᴮ_T`-measurable
 variable is its mean plus an Itô integral, and the integrand is unique. Existence is the
 kernel form applied to `F − 𝔼[F]·1`; uniqueness is injectivity of an isometry. -/
@@ -203,15 +208,12 @@ theorem exists_itoIntegral_representation (hBmeas : ∀ t, Measurable (B t))
     (hFmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑F) μ) :
     ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM hB T hBmeas φ ω := by
-  obtain ⟨φ, hφ⟩ := mem_range_itoIntegralCLM_of_centered hB hBmeas hBcont T
-    (F - Lp.const 2 μ (∫ x, F x ∂μ))
-    (sub_mem hFmeas (const_mem_lpMeas _ T hBmeas)) (integral_sub_lpConst_integral F)
+  obtain ⟨φ, hφ⟩ := exists_itoIntegralCLM_eq_sub_mean hB hBmeas hBcont T F hFmeas
   have hval : (⇑F : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM hB T hBmeas φ ω := by
     have h1 : (⇑(itoIntegralCLM hB T hBmeas φ) : Ω → ℝ)
         =ᵐ[μ] fun ω ↦ F ω - ∫ x, F x ∂μ := by
-      rw [show itoIntegralCLM hB T hBmeas φ
-        = F - Lp.const 2 μ (∫ x, F x ∂μ) from hφ]
+      rw [hφ]
       exact coeFn_sub_lpConst_integral F
     filter_upwards [h1] with ω hω
     rw [hω]

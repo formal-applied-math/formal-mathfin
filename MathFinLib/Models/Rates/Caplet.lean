@@ -152,6 +152,20 @@ theorem HasBondPrice.integrable_discount_mul (h : HasBondPrice Q 𝓕 D X b T₀
     Integrable (fun ω ↦ D T₀ ω * X b T₀ ω) Q :=
   (integrable_condExp (m := 𝓕 T₀) (f := D T₁)).congr h.discount_mul_ae.symm
 
+omit [IsProbabilityMeasure Q] in
+/-- **A discounted bond put is integrable** when the discount factor to its expiry is and the bond
+price is nonnegative: the put pays at most its strike. -/
+theorem HasBondPrice.integrable_discount_mul_bondPut (h : HasBondPrice Q 𝓕 D X b T₀ T₁)
+    (hD : Integrable (D T₀) Q) (hX : ∀ᵐ ω ∂Q, 0 ≤ X b T₀ ω) {k : ℝ} (hk : 0 ≤ k) :
+    Integrable (fun ω ↦ D T₀ ω * max (k - X b T₀ ω) 0) Q := by
+  have hm : AEStronglyMeasurable (X b T₀) Q :=
+    ((((stronglyMeasurable_condExp.mono (𝓕.le T₀)).aestronglyMeasurable.aemeasurable.div
+      hD.aemeasurable).aestronglyMeasurable).congr h.bond_eq.symm)
+  refine hD.mul_bdd (c := k)
+    ((aestronglyMeasurable_const.sub hm).sup aestronglyMeasurable_const) (hX.mono fun ω hω ↦ ?_)
+  rw [Real.norm_of_nonneg (le_max_right _ _)]
+  exact max_le (sub_le_self _ hω) hk
+
 /-- **The tower property**: `𝔼[D T₀ · P(T₀, T₁)] = P(0, T₁)`, the zero curve. -/
 theorem HasBondPrice.integral_discount (h : HasBondPrice Q 𝓕 D X b T₀ T₁) :
     ∫ ω, D T₀ ω * X b T₀ ω ∂Q = zeroCurve Q D T₁ := by

@@ -173,8 +173,7 @@ lemma itoContinuousMod_sub_ae (hW : IsFilteredPreBrownian W ℱ μ)
   · filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc (φ - ψ) ht,
       itoContinuousMod_modification hW T hW.measurable_eval hWc φ ht,
       itoContinuousMod_modification hW T hW.measurable_eval hWc ψ ht,
-      Lp.coeFn_sub (itoProcessCLM hW T t hW.measurable_eval φ) (itoProcessCLM hW T t
-            hW.measurable_eval ψ)]
+      Lp.coeFn_sub (itoProcessCLM hW T t φ) (itoProcessCLM hW T t ψ)]
       with ω e1 e2 e3 e4
     rw [e1, map_sub, e4, Pi.sub_apply, ← e2, ← e3]
 
@@ -187,7 +186,7 @@ lemma integral_itoContinuousMod (hW : IsFilteredPreBrownian W ℱ μ)
   rw [← itoIntegralCLMT_restrictKernel hW htT hW.measurable_eval] at h1
   refine ⟨((Lp.memLp _).integrable one_le_two).congr h1.symm, ?_⟩
   rw [integral_congr_ae h1]
-  exact integral_itoIntegralCLMT hW t hW.measurable_eval _
+  exact integral_itoIntegralCLMT hW t _
 
 /-! ### The Yamada estimate on the common filtration -/
 

@@ -25,8 +25,11 @@ ruin is the ruin of the embedded random walk of the surplus just after each clai
   walk, `𝔼[e^{−R(cT − X)}] = 1`, is the classical Cramér–Lundberg equation
   `λ(𝔼[e^{R X}] − 1) − c R = 0` (`IsLundbergAdjustmentCoefficient`).
 
-Composed with `lundberg_inequality` they give `cramerLundberg_embedded_ruin_le`: the embedded walk
-is ruined with probability at most `e^{−R u}` at a root `R > 0` of the Cramér–Lundberg equation.
+Composed with `lundberg_inequality_of_entropicRisk_nonpos` they give
+`cramerLundberg_embedded_ruin_le_of_le`: the embedded walk is ruined with probability at most
+`e^{−R u}` when `R > 0` has `λ(𝔼[e^{R X}] − 1) ≤ c R` and `e^{R X}` is integrable, that is, when
+one period's loss has nonpositive entropic risk at aversion `R`. A root of the Cramér–Lundberg
+equation is the case of equality (`cramerLundberg_embedded_ruin_le`).
 
 ## Scope
 
@@ -45,7 +48,8 @@ waiting-time and gap hypotheses from the Poisson model with independent i.i.d. c
 * `mgf_gap_sub_claim`: the exponential moment of the premium-minus-claim `c T − X`.
 * `isLundbergAdjustmentCoefficient_iff`: adjustment coefficient of the walk, equivalent to the
   Cramér–Lundberg equation.
-* `cramerLundberg_embedded_ruin_le`: `ℙ(∃ n, u + ∑_{k<n} (c Tₖ − Xₖ) < 0) ≤ e^{−R u}`.
+* `cramerLundberg_embedded_ruin_le_of_le`: `ℙ(∃ n, u + ∑_{k<n} (c Tₖ − Xₖ) < 0) ≤ e^{−R u}`
+  when `λ(𝔼[e^{R X}] − 1) ≤ c R`; `cramerLundberg_embedded_ruin_le` at a root.
 
 ## References
 
@@ -110,10 +114,44 @@ theorem isLundbergAdjustmentCoefficient_iff {T X : Ω → ℝ} {lam c R : ℝ} (
   have hpos : lam + R * c ≠ 0 := by positivity
   rw [mgf_gap_sub_claim hTm hXm hind, hT.mgf_neg_expMeasure hlam (by nlinarith [mul_pos hR hc]),
     div_mul_eq_mul_div, div_eq_one_iff_eq hpos]
-  show _ ↔ lam * (mgf X P R - 1) - c * R = 0
+  change _ ↔ lam * (mgf X P R - 1) - c * R = 0
   constructor <;> intro h <;> linarith
 
 variable [IsProbabilityMeasure P]
+
+/-- **Lundberg's inequality for the embedded walk when the premium covers the claims.** Let the
+gaps `c Tₖ − Xₖ` be i.i.d. with `T₀ ∼ Exp(λ)` independent of `X₀`. If `R > 0` has `e^{R X₀}`
+integrable and `λ(𝔼[e^{R X₀}] − 1) ≤ c R`, then the probability that the surplus after some claim,
+`u + ∑_{k<n} (c Tₖ − Xₖ)`, is negative is at most `e^{−R u}`. -/
+theorem cramerLundberg_embedded_ruin_le_of_le {T X : ℕ → Ω → ℝ} {lam c R : ℝ} (u : ℝ)
+    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hTm : ∀ k, Measurable (T k))
+    (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)
+    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)
+    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)
+    (hX : Integrable (fun ω ↦ Real.exp (R * X 0 ω)) P)
+    (hle : lam * (mgf (X 0) P R - 1) ≤ c * R) :
+    P {ω | ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0}
+      ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+  have hpos : 0 < lam + R * c := by positivity
+  have hTmgf := hT.mgf_neg_expMeasure hlam (a := R * c) (by nlinarith [mul_pos hR hc])
+  have hTint : Integrable (fun ω ↦ Real.exp (-(R * c) * T 0 ω)) P :=
+    Integrable.of_integral_ne_zero <| by
+      change mgf (T 0) P (-(R * c)) ≠ 0
+      rw [hTmgf]
+      exact (div_pos hlam hpos).ne'
+  have hint : Integrable (fun ω ↦ Real.exp (-R * (c * T 0 ω - X 0 ω))) P := by
+    have h := (hpair.comp (measurable_const_mul (-(R * c))).exp
+      (measurable_const_mul R).exp).integrable_mul hTint hX
+    refine h.congr (ae_of_all _ fun ω ↦ ?_)
+    simp only [Pi.mul_apply, Function.comp_apply]
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  refine lundberg_inequality_of_entropicRisk_nonpos u
+    (fun k ↦ ((hTm k).const_mul c).sub (hXm k)) hindep hident hR hint
+    ((mgf_neg_le_one_iff_entropicRisk_neg_nonpos hR hint).1 ?_)
+  rw [mgf_gap_sub_claim (hTm 0) (hXm 0) hpair, hTmgf, div_mul_eq_mul_div, div_le_one hpos]
+  linarith
 
 /-- **Lundberg's inequality for the embedded Cramér–Lundberg walk.** Let `Tₖ` be waiting times and
 `Xₖ` claims such that the gaps `c Tₖ − Xₖ` are i.i.d., `T₀ ∼ Exp(λ)` is independent
@@ -127,8 +165,13 @@ theorem cramerLundberg_embedded_ruin_le {T X : ℕ → Ω → ℝ} {lam c R : �
     (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)
     (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :
     P {ω | ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0}
-      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=
-  lundberg_inequality u (fun k ↦ ((hTm k).const_mul c).sub (hXm k)) hindep hident hR
-    ((isLundbergAdjustmentCoefficient_iff hlam hc hR (hTm 0) (hXm 0) hpair hT).2 hadj)
+      ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+  have h : lam * (mgf (X 0) P R - 1) = c * R := sub_eq_zero.1 hadj
+  have hX : Integrable (fun ω ↦ Real.exp (R * X 0 ω)) P :=
+    Integrable.of_integral_ne_zero fun h0 ↦ by
+      change mgf (X 0) P R = 0 at h0
+      rw [h0] at h
+      nlinarith [mul_pos hc hR]
+  exact cramerLundberg_embedded_ruin_le_of_le u hlam hc hR hTm hXm hindep hident hpair hT hX h.le
 
 end MathFinLib
