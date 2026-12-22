@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Init
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.MeasureTheory.Group.Convolution
 

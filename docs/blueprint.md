@@ -147,6 +147,7 @@ graph TD
   pricingFunctional["The pricing functional"]:::proved
   pricingMeasure["Pricing measure"]:::proved
   realErf["The error function erf, erfc and erfinv"]:::proved
+  revealed["The market of a value revealed at a random time"]:::proved
   sviDurrlemanFunction["Durrleman's function of an SVI slice"]:::proved
   valueAtRisk["Value-at-risk"]:::proved
   wienerIntegral["Wiener integral"]:::proved
@@ -186,6 +187,7 @@ graph TD
   equicorrelatedFlatIndexVariance["Variance of an equally weighted equicorrelated index"]:::proved
   equicorrelatedSystematicFloor["Systematic variance floor under equicorrelation"]:::proved
   equicorrelationPsd["Admissible equicorrelation"]:::proved
+  expMomentAgree["When the two exponential-moment indices agree"]:::proved
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
   expectedUtilityIntegral["Expected utility is the integral against the lottery"]:::proved
   finiteVariationLocalMartingale["A continuous local martingale of finite variation vanishes"]:::proved
@@ -331,7 +333,7 @@ graph TD
   potentialFutureExposure["Potential future exposure"]:::proved
   putCallParity["Put-call parity"]:::proved
   reflectedOuHalfNormal["Reflected Ornstein–Uhlenbeck law at a fixed time"]:::proved
-  revealedMarket["The market of a value revealed at a random time"]:::proved
+  revealedMarket["The pricing measures of the revealed market"]:::proved
   riskMeasureFamilies["Entropic, distortion and expectile risk measures"]:::proved
   sdeStrongSolution["The Picard map of a Lipschitz SDE has a unique fixed point on every horizon"]:::proved
   secondFtap["Second fundamental theorem on a finite space"]:::proved
@@ -383,11 +385,10 @@ graph TD
   marketCompleteness["Brownian market: the superreplication price is the market price"]:::proved
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
+  marketOfLaw["Every integrable law with unbounded support is a terminal law"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
   oneDateMarket["The one-date market and its pricing measures"]:::proved
   perronFrobeniusMarkov["Ergodicity of a finite irreducible Markov chain"]:::proved
-  piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
-  piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
   quantileElicitability["Elicitability of the quantile"]:::proved
   rockafellarUryasev["Rockafellar–Uryasev formula"]:::proved
   runningMinimumDrift["Running minimum of a Brownian motion with drift"]:::proved
@@ -426,6 +427,8 @@ graph TD
   largePortfolioLimit["Vasicek's large-portfolio limit"]:::proved
   mertonCalibration["Unique Merton calibration from equity value and volatility"]:::proved
   mertonCreditSpread["Merton's credit spread"]:::proved
+  piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
+  piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
   sviTailCondition["The tail condition for raw SVI and butterfly-free slices"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
@@ -580,6 +583,7 @@ graph TD
   market --> pricingFunctional
   market --> pricingMeasure
   standardNormalCdf --> realErf
+  market --> revealed
   rawSvi --> sviDurrlemanFunction
   quantile --> valueAtRisk
   brownianMotion --> wienerIntegral
@@ -639,6 +643,7 @@ graph TD
   equicorrelationMatrix --> equicorrelatedFlatIndexVariance
   equicorrelationMatrix --> equicorrelatedSystematicFloor
   equicorrelationMatrix --> equicorrelationPsd
+  expMomentIndex --> expMomentAgree
   expectedUtility --> expectedUtilityAxioms
   expectedUtility --> expectedUtilityIntegral
   localMartingale --> finiteVariationLocalMartingale
@@ -1109,6 +1114,7 @@ graph TD
   reflectionPrinciple --> reflectedOuHalfNormal
   market --> revealedMarket
   pricingMeasure --> revealedMarket
+  revealed --> revealedMarket
   coherentRiskMeasure --> riskMeasureFamilies
   convexRiskMeasure --> riskMeasureFamilies
   quantile --> riskMeasureFamilies
@@ -1390,6 +1396,14 @@ graph TD
   dmwFtap --> marketGridSuperhedging
   superhedgingDuality --> marketGridSuperhedging
   superhedgingPriceLowerBound --> marketGridSuperhedging
+  contract --> marketOfLaw
+  contractValue --> marketOfLaw
+  market --> marketOfLaw
+  pricingFunctional --> marketOfLaw
+  pricingMeasure --> marketOfLaw
+  revealed --> marketOfLaw
+  stockPriceModel --> marketOfLaw
+  revealedMarket --> marketOfLaw
   brownianMotion --> martingaleRepresentation
   brownianNaturalFiltration --> martingaleRepresentation
   commonFiltrationItoIntegral --> martingaleRepresentation
@@ -1398,35 +1412,12 @@ graph TD
   isometryExtension --> martingaleRepresentation
   market --> oneDateMarket
   pricingMeasure --> oneDateMarket
+  revealed --> oneDateMarket
   revealedMarket --> oneDateMarket
   finiteStationaryDistribution --> perronFrobeniusMarkov
   markovPathMeasure --> perronFrobeniusMarkov
   finiteChainVisitConvergence --> perronFrobeniusMarkov
   markovPathLaw --> perronFrobeniusMarkov
-  blackScholesLaw --> piterbargCounterexample
-  contract --> piterbargCounterexample
-  contractValue --> piterbargCounterexample
-  expMomentIndex --> piterbargCounterexample
-  market --> piterbargCounterexample
-  pricingFunctional --> piterbargCounterexample
-  pricingMeasure --> piterbargCounterexample
-  standardNormalCdf --> piterbargCounterexample
-  stockPriceModel --> piterbargCounterexample
-  impliedVolExistence --> piterbargCounterexample
-  impliedVolLargeStrike --> piterbargCounterexample
-  revealedMarket --> piterbargCounterexample
-  blackScholesLaw --> piterbargCriterion
-  contract --> piterbargCriterion
-  contractValue --> piterbargCriterion
-  expMomentIndex --> piterbargCriterion
-  market --> piterbargCriterion
-  pricingFunctional --> piterbargCriterion
-  pricingMeasure --> piterbargCriterion
-  standardNormalCdf --> piterbargCriterion
-  stockPriceModel --> piterbargCriterion
-  impliedVolExistence --> piterbargCriterion
-  impliedVolLargeStrike --> piterbargCriterion
-  revealedMarket --> piterbargCriterion
   expectedShortfall --> quantileElicitability
   quantile --> quantileElicitability
   valueAtRisk --> quantileElicitability
@@ -1714,6 +1705,31 @@ graph TD
   standardNormalCdf --> mertonCreditSpread
   blackScholesMarket --> mertonCreditSpread
   bsCall --> mertonCreditSpread
+  blackScholesLaw --> piterbargCounterexample
+  contract --> piterbargCounterexample
+  contractValue --> piterbargCounterexample
+  expMomentIndex --> piterbargCounterexample
+  market --> piterbargCounterexample
+  pricingFunctional --> piterbargCounterexample
+  pricingMeasure --> piterbargCounterexample
+  standardNormalCdf --> piterbargCounterexample
+  stockPriceModel --> piterbargCounterexample
+  expMomentAgree --> piterbargCounterexample
+  impliedVolExistence --> piterbargCounterexample
+  impliedVolLargeStrike --> piterbargCounterexample
+  marketOfLaw --> piterbargCounterexample
+  blackScholesLaw --> piterbargCriterion
+  contract --> piterbargCriterion
+  contractValue --> piterbargCriterion
+  expMomentIndex --> piterbargCriterion
+  market --> piterbargCriterion
+  pricingFunctional --> piterbargCriterion
+  pricingMeasure --> piterbargCriterion
+  standardNormalCdf --> piterbargCriterion
+  stockPriceModel --> piterbargCriterion
+  impliedVolExistence --> piterbargCriterion
+  impliedVolLargeStrike --> piterbargCriterion
+  marketOfLaw --> piterbargCriterion
   contract --> smileNoArbitrage
   contractValue --> smileNoArbitrage
   market --> smileNoArbitrage
@@ -2296,6 +2312,7 @@ graph TD
 | `def:pricing-functional` The pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apricing-functional%22%20in%3Abody) |
 | `def:pricing-measure` Pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apricing-measure%22%20in%3Abody) |
 | `def:real-erf` The error function erf, erfc and erfinv | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Areal-erf%22%20in%3Abody) |
+| `def:revealed` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Arevealed%22%20in%3Abody) |
 | `def:svi-durrleman-function` Durrleman's function of an SVI slice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asvi-durrleman-function%22%20in%3Abody) |
 | `def:value-at-risk` Value-at-risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Avalue-at-risk%22%20in%3Abody) |
 | `def:wiener-integral` Wiener integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Awiener-integral%22%20in%3Abody) |
@@ -2335,6 +2352,7 @@ graph TD
 | `thm:equicorrelated-flat-index-variance` Variance of an equally weighted equicorrelated index | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelated-flat-index-variance%22%20in%3Abody) |
 | `thm:equicorrelated-systematic-floor` Systematic variance floor under equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelated-systematic-floor%22%20in%3Abody) |
 | `thm:equicorrelation-psd` Admissible equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelation-psd%22%20in%3Abody) |
+| `thm:exp-moment-agree` When the two exponential-moment indices agree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexp-moment-agree%22%20in%3Abody) |
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
 | `thm:expected-utility-integral` Expected utility is the integral against the lottery | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-integral%22%20in%3Abody) |
 | `thm:finite-variation-local-martingale` A continuous local martingale of finite variation vanishes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-variation-local-martingale%22%20in%3Abody) |
@@ -2480,7 +2498,7 @@ graph TD
 | `thm:potential-future-exposure` Potential future exposure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apotential-future-exposure%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
 | `thm:reflected-ou-half-normal` Reflected Ornstein–Uhlenbeck law at a fixed time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-ou-half-normal%22%20in%3Abody) |
-| `thm:revealed-market` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
+| `thm:revealed-market` The pricing measures of the revealed market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
 | `thm:risk-measure-families` Entropic, distortion and expectile risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arisk-measure-families%22%20in%3Abody) |
 | `thm:sde-strong-solution` The Picard map of a Lipschitz SDE has a unique fixed point on every horizon | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-strong-solution%22%20in%3Abody) |
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
@@ -2532,11 +2550,10 @@ graph TD
 | `thm:market-completeness` Brownian market: the superreplication price is the market price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-completeness%22%20in%3Abody) |
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
+| `thm:market-of-law` Every integrable law with unbounded support is a terminal law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-of-law%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
 | `thm:perron-frobenius-markov` Ergodicity of a finite irreducible Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperron-frobenius-markov%22%20in%3Abody) |
-| `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
-| `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
 | `thm:quantile-elicitability` Elicitability of the quantile | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-elicitability%22%20in%3Abody) |
 | `thm:rockafellar-uryasev` Rockafellar–Uryasev formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arockafellar-uryasev%22%20in%3Abody) |
 | `thm:running-minimum-drift` Running minimum of a Brownian motion with drift | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arunning-minimum-drift%22%20in%3Abody) |
@@ -2575,6 +2592,8 @@ graph TD
 | `thm:large-portfolio-limit` Vasicek's large-portfolio limit | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alarge-portfolio-limit%22%20in%3Abody) |
 | `thm:merton-calibration` Unique Merton calibration from equity value and volatility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-calibration%22%20in%3Abody) |
 | `thm:merton-credit-spread` Merton's credit spread | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-credit-spread%22%20in%3Abody) |
+| `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
+| `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
 | `thm:svi-tail-condition` The tail condition for raw SVI and butterfly-free slices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-tail-condition%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |

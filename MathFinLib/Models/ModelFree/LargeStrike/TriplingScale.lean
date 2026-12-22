@@ -499,7 +499,10 @@ spread uniformly over the interval `(n + 1, n + 1 + width c n]` to its right, of
 `min (1/2) (exp (−c · scale (n + 1)))`. At `c = 2` the interval is as short as the stretch that
 holds the ramp ending at the atom (`width_two`); for `c ≤ 0` it is the half cell
 `(n + 1, n + 3/2]` (`width_of_nonpos`), so the laws with `c ≤ 0` are one law
-(`spreadLaw_of_nonpos`). -/
+(`spreadLaw_of_nonpos`). The family earns its parameter: `limsup_impliedVol_spreadLaw`
+reads the implied-volatility limsup off it for every `c ≥ 0`, and the counterexample of
+`PiterbargFormula` consumes the whole family through its `integrable_exp_iff` clause, with
+`c = 2` only the chosen witness. -/
 noncomputable def spreadLaw (c : ℝ) : Measure ℝ :=
   expSpreadLaw scale (fun n ↦ (n : ℝ) + 1) (width c)
 
