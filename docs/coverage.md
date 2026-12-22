@@ -6683,8 +6683,8 @@ to the corpus.
 
 ### Uniswap v3 fee growth: tick bookkeeping and the priced fee claim (2026-12-19)
 
-One `full` entry, `mf-v3-fee-growth`, in `MathFinLib/Markets/DeFi/V3FeeGrowth.lean` (corpus
-1164 results, 1115 full, before; 1165 and 1116 after). Fee
+One `full` entry, `mf-v3-fee-growth`, in `MathFinLib/Markets/DeFi/V3FeeGrowth.lean`. The entry
+adds one result and one `full` result to the corpus. Fee
 growth is a per-unit-of-liquidity quantity; each tick stores the growth on one side of it,
 and the whitepaper's equations read the position's uncollected fees off two stored values
 and the current tick. The module proves the printed reading (eqs. 6.17-6.19:
