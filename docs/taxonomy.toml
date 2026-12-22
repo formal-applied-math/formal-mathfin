@@ -31,6 +31,15 @@
 
 meta = ["MathFinLib.Init", "MathFinLib.Blueprint", "MathFinLib.AxiomAudit", "MathFinLib.AxiomAuditGen"]
 
+# The results the program tree names first (blueprint labels, in order): the ones a reader looks for
+# to find their way. Every entry is a node of docs/blueprint_nodes.json (tests/test_docs_site.py).
+[tree]
+first_labels = [
+  "def:market", "def:pricing-functional", "thm:ito-formula-c2", "thm:martingale-representation",
+  "thm:girsanov-brownian-characterisation", "thm:second-ftap-converse", "thm:continuous-nflvr",
+  "thm:change-of-numeraire", "thm:first-ftap",
+]
+
 # ───────────────────────────── roots ─────────────────────────────
 
 [[cell]]

@@ -2,11 +2,11 @@ name: docs site
 
 # The documentation site (docs/specs/2026-11-05-library-practices-design.md §7), generated from
 # the `decl-index` artifact that `build` uploads, so it shows exactly the library main built:
-# the map of the library, section and module pages (every public declaration's statement with
-# linked names, docstring, source and used-by), the blueprint graph, the program tree (the
+# the areas of the library, their module pages (every public declaration's statement with
+# linked names, docstring, source and used-by), the worked applications, the blueprint, the program tree (the
 # blueprint with the corpus as its leaves and the issues as its buds), the corpus by status, the
 # subjects, the bibliography and a search. The generator is pure stdlib
-# (tools/verify/docs_site.py, assets in tools/verify/site_assets/); no Lean here.
+# (tools/verify/docs_site.py and tools/verify/docsite/, assets in tools/verify/site_assets/); no Lean here.
 #
 # Requires GitHub Pages with source "GitHub Actions" (repository settings → Pages).
 
