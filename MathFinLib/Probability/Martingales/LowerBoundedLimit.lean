@@ -21,6 +21,9 @@ limit is a martingale.
 ## Main results
 
 * `supermartingale_of_lower_bounded_limits` allows a common lower bound.
+* `Supermartingale.integral_nonpos_of_bot`, `Supermartingale.ae_eq_zero_of_nonneg`: a
+  supermartingale which starts at `0` has nonpositive means and vanishes at every time at which it
+  is nonnegative.
 * `Supermartingale.martingale_of_integral_top_eq_bot` upgrades the conclusion under equality.
 
 ## References
@@ -72,7 +75,7 @@ variable [OrderBot I]
 /-- Date-wise convergence with a common loss bound gives a supermartingale.
 No continuity of the filtration or of the paths is needed. -/
 theorem supermartingale_of_lower_bounded_limits (ha : StronglyAdapted 𝓕 X)
-    (hm : ∀ n, Martingale (Y n) 𝓕 Q) (h₀ : ∀ n, Y n ⊥ = 0)
+    (hm : ∀ n, Martingale (Y n) 𝓕 Q) (h₀ : ∀ n, Y n ⊥ =ᵐ[Q] 0)
     {b : ℝ} (hb : ∀ n t, ∀ᵐ ω ∂Q, b ≤ Y n t ω)
     (ht : ∀ t, ∀ᵐ ω ∂Q, Tendsto (fun n ↦ Y n t ω) atTop (𝓝 (X t ω))) :
     Supermartingale X 𝓕 Q := by
@@ -80,7 +83,9 @@ theorem supermartingale_of_lower_bounded_limits (ha : StronglyAdapted 𝓕 X)
     refine integrable_of_tendsto_of_zero_mean ((ha t).mono (𝓕.le t)).aestronglyMeasurable
       (u := fun n ↦ Y n t) (fun n ↦ (hm n).integrable t) ?_ (fun n ↦ hb n t) (ht t)
     intro n
-    simpa [h₀] using ((hm n).setIntegral_eq (bot_le (a := t)) MeasurableSet.univ).symm
+    have h := ((hm n).setIntegral_eq (bot_le (a := t)) MeasurableSet.univ).symm
+    simp only [setIntegral_univ] at h
+    exact h.trans (integral_eq_zero_of_ae (h₀ n))
   let cap (k : ℕ) (Z : I → Ω → ℝ) := -Z ⊔ (fun _ _ ↦ -(k : ℝ))
   have hcap (k : ℕ) : Submartingale (cap k X) 𝓕 Q := by
     have hk := (martingale_const 𝓕 Q (-(k : ℝ))).submartingale
@@ -110,6 +115,19 @@ theorem supermartingale_of_lower_bounded_limits (ha : StronglyAdapted 𝓕 X)
         with k hk
       exact (max_eq_left (neg_le_neg hk)).symm
   simpa only [neg_neg] using hs.neg
+
+/-- A supermartingale which starts at `0` has nonpositive means. -/
+theorem Supermartingale.integral_nonpos_of_bot (h : Supermartingale X 𝓕 Q) (h₀ : X ⊥ =ᵐ[Q] 0)
+    (t : I) : ∫ ω, X t ω ∂Q ≤ 0 := by
+  have h1 := h.setIntegral_le (bot_le (a := t)) MeasurableSet.univ
+  simp only [setIntegral_univ] at h1
+  exact h1.trans_eq (integral_eq_zero_of_ae h₀)
+
+/-- A supermartingale which starts at `0` vanishes at every time at which it is nonnegative. -/
+theorem Supermartingale.ae_eq_zero_of_nonneg (h : Supermartingale X 𝓕 Q) (h₀ : X ⊥ =ᵐ[Q] 0)
+    {t : I} (ht : 0 ≤ᵐ[Q] X t) : X t =ᵐ[Q] 0 :=
+  (integral_eq_zero_iff_of_nonneg_ae ht (h.integrable t)).1
+    (le_antisymm (h.integral_nonpos_of_bot h₀ t) (integral_nonneg_of_ae ht))
 
 /-- A supermartingale whose endpoint means agree is a martingale. -/
 theorem Supermartingale.martingale_of_integral_top_eq_bot [OrderTop I]

@@ -6,8 +6,10 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Pricing.FTAP.Continuous.Market
-public import MathFinLib.Probability.Martingales.Semimartingale.Integral
 public import MathFinLib.Probability.Martingales.LowerBoundedLimit
+public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
+public import MathFinLib.Probability.Martingales.Semimartingale.Integral
+public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 
 /-!
 # Trading gains as stochastic integrals
@@ -23,19 +25,24 @@ of the market the gain is the integral under every equivalent law too, so it doe
 which pricing law is used. The gains of the holdings with values in `[-1, 1]` are bounded in
 probability. On simple holdings they are the elementary sums.
 
+The gains are local martingales under every local pricing law. Total gains over finitely many assets
+which are bounded below are supermartingales under it, so they are integrable with nonpositive mean,
+and a total gain which is nonnegative at a time vanishes there. If the deflated price is a
+martingale under a pricing measure `Q` and the holding is at most `c` in absolute value, the
+`Q`-probability that the gain reaches the level `r` by the time `T` is at most
+`2 c E_Q|D_T - D_0| / r`.
+
 **Continuous prices.** If the deflated prices have continuous paths and the filtration is complete
 for `Q`, the integral can be built from the bracket under `Q`, and gives the same gains
 (`Market.integralGains_ae_eq_holdingGain`), whichever local pricing law is used. The total gains
-over finitely many assets are a continuous local martingale under `Q`; if they are bounded below
-they are a supermartingale, so their mean is nonpositive, and a gain which is nonnegative at `T`
-vanishes there.
+over finitely many assets are a continuous local martingale under `Q`, and the statements about
+supermartingales and arbitrage hold for them without a condition on the law of the market.
 
 The class of strategies here is: locally bounded predictable holdings whose gains are bounded
-below. This gives the direction of the fundamental theorem of asset pricing from a local pricing
-law to no arbitrage for continuous prices; it does not construct a pricing law from the absence
-of arbitrage, and it does not treat integrands which are not locally bounded. For prices which jump
-the gains are defined here, but it is not shown that they are local martingales under `Q`, and no
-statement about arbitrage is made.
+below. Without the lower bound the statements about arbitrage are false in general. They are the
+direction from a local pricing law to no arbitrage, and not the first fundamental theorem of asset
+pricing: no pricing law is constructed from the absence of arbitrage, and integrands which are not
+locally bounded are not treated.
 
 ## Main definitions
 
@@ -54,6 +61,13 @@ statement about arbitrage is made.
   equivalent law.
 * `MathFinLib.Market.exists_forall_measure_holdingGain_le`: bounded holdings have gains bounded in
   probability.
+* `MathFinLib.Market.isLocalMartingale_holdingGain`: the gains are local martingales under every
+  local pricing law. Prices may jump.
+* `MathFinLib.Market.supermartingale_sum_holdingGain`,
+  `MathFinLib.Market.integral_sum_holdingGain_nonpos`,
+  `MathFinLib.Market.no_arbitrage_sum_holdingGain`: total gains which are bounded below.
+* `MathFinLib.Market.mul_measure_holdingGain_le`: a position limit bounds the probability of a
+  large gain or loss.
 * `MathFinLib.Market.exists_integralGains`: for continuous prices the gains exist under a local
   pricing law, as integrals built from the bracket.
 * `MathFinLib.Market.integralGains_ae_eq_holdingGain`, `MathFinLib.Market.integralGains_ae_eq`: the
@@ -66,10 +80,12 @@ statement about arbitrage is made.
   the elementary sums.
 * `MathFinLib.Market.supermartingale_integralGains`,
   `MathFinLib.Market.integral_integralGains_nonpos`,
-  `MathFinLib.Market.no_arbitrage_integralGains`.
+  `MathFinLib.Market.no_arbitrage_integralGains`: the same for continuous prices and the gains built
+  from the bracket.
 
 ## References
 
+* [D. L. Burkholder, *Sharp inequalities for martingales and stochastic integrals*][Burkholder1988]
 * [F. Delbaen and W. Schachermayer, *A general version of the fundamental theorem of asset
   pricing*][DelbaenSchachermayer1994]
 * [J. M. Harrison and S. R. Pliska, *Martingales and stochastic integrals in the theory of
@@ -339,7 +355,135 @@ theorem holdingGain_simple [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
   filter_upwards [(isIntegralOperator_holdingGain hQ i hc .rfl .rfl).simple V] with ω h t ht
   rw [h t, simpleInt_priceGain V ht]
 
-/-! ### Gains of predictable holdings -/
+/-! ### Gains under a local pricing law, jumps allowed -/
+
+/-- After the horizon nothing is gained or lost: the gain at `t` is the gain at `min t T`. -/
+theorem holdingGain_min [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] (hQ : Q ∈ M.localPricingLaws T)
+    (i : ι) (hc : ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) {H : ℝ≥0 × Ω → ℝ}
+    (hH : StronglyMeasurable[M.𝓕.predictable] H) (hb : IsLocallyBounded M.𝓕 M.P H) :
+    ∀ᵐ ω ∂M.P, ∀ t, M.holdingGain T i H t ω = M.holdingGain T i H (min t T) ω := by
+  have hI := isIntegralOperator_holdingGain hQ i hc .rfl .rfl
+  have h := hI.stopped (isStoppingTime_const M.𝓕 T)
+  have e (Y : ℝ≥0 → Ω → ℝ) : stoppedProcess Y (fun _ ↦ (T : WithTop ℝ≥0))
+      = fun t ω ↦ Y (min t T) ω := by
+    funext t ω
+    rw [stoppedProcess, ← WithTop.coe_min, coe_untopA]
+  simp only [e] at h
+  have hX : (fun t ω ↦ M.priceGain T i (min t T) ω) = M.priceGain T i := by
+    funext t ω
+    simp only [priceGain, min_assoc, min_self]
+  rw [hX] at h
+  exact hI.ae_eq h hH hb
+
+section Jumps
+
+variable [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
+  (hQ : Q ∈ M.localPricingLaws T)
+
+include hQ
+
+/-- **The gain of a holding is a local martingale under every local pricing law.** The price may
+jump. The filtration is complete for the law of the market, and the holding is predictable and
+locally bounded. -/
+theorem isLocalMartingale_holdingGain {i : ι}
+    (hc : ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) {H : ℝ≥0 × Ω → ℝ}
+    (hH : StronglyMeasurable[M.𝓕.predictable] H) (hb : IsLocallyBounded M.𝓕 M.P H) :
+    IsLocalMartingale (M.holdingGain T i H) M.𝓕 Q :=
+  have := hQ.1.isProb
+  (isIntegralOperator_holdingGain hQ i hc hQ.1.ac hQ.1.ac').isLocalMartingale
+    (isLocalMartingale_gain_of_mem_localPricingLaws hQ i hc) hH
+    (hb.of_absolutelyContinuous hQ.1.ac)
+
+variable {H : ι → ℝ≥0 × Ω → ℝ} (s : Finset ι)
+  (hc : ∀ i ∈ s, ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω)
+  (hH : ∀ i ∈ s, StronglyMeasurable[M.𝓕.predictable] (H i))
+  (hb : ∀ i ∈ s, IsLocallyBounded M.𝓕 M.P (H i)) {C : ℝ}
+  (hC : ∀ᵐ ω ∂M.P, ∀ t ≤ T, -C ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω)
+
+include hc hH hb
+
+/-- The total gain starts at `0`, almost surely. -/
+private theorem sum_holdingGain_zero :
+    (fun ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) 0 ω) =ᵐ[Q] 0 := by
+  have h : ∀ i ∈ s, ∀ᵐ ω ∂Q, M.holdingGain T i (H i) 0 ω = 0 := fun i hi ↦
+    hQ.1.ac.ae_le ((isIntegralOperator_holdingGain hQ i (hc i hi) .rfl .rfl).zero_ae_eq
+      (hH i hi) (hb i hi))
+  filter_upwards [(ae_ball_iff s.countable_toSet).2 h] with ω h
+  exact Finset.sum_eq_zero h
+
+include hC
+
+/-- **Gains bounded below are a supermartingale under every local pricing law**, for prices which
+may jump. In particular they are integrable. The bound is needed up to the horizon only. -/
+theorem supermartingale_sum_holdingGain :
+    Supermartingale (fun t ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) t ω) M.𝓕 Q := by
+  have := hQ.1.isProb
+  refine supermartingale_of_isLocalMartingale_of_le (b := -C)
+    (isLocalMartingale_sum s fun i hi ↦
+      isLocalMartingale_holdingGain hQ (hc i hi) (hH i hi) (hb i hi))
+    (fun t ↦ Finset.stronglyMeasurable_fun_sum s fun i hi ↦ (isIntegralOperator_holdingGain hQ i
+      (hc i hi) .rfl .rfl).adapted _ (hH i hi) (hb i hi) t)
+    (sum_holdingGain_zero hQ s hc hH hb) ?_
+  have h : ∀ i ∈ s, ∀ᵐ ω ∂M.P, ∀ t,
+      M.holdingGain T i (H i) t ω = M.holdingGain T i (H i) (min t T) ω :=
+    fun i hi ↦ holdingGain_min hQ i (hc i hi) (hH i hi) (hb i hi)
+  filter_upwards [hQ.1.ac.ae_le hC, hQ.1.ac.ae_le ((ae_ball_iff s.countable_toSet).2 h)]
+    with ω h1 h2 t
+  rw [Finset.sum_congr rfl fun i hi ↦ h2 i hi t]
+  exact h1 _ (min_le_right t T)
+
+/-- Gains bounded below are integrable with nonpositive mean under every local pricing law, for
+prices which may jump. -/
+theorem integral_sum_holdingGain_nonpos (t : ℝ≥0) :
+    Integrable (fun ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) t ω) Q ∧
+      ∫ ω, ∑ i ∈ s, M.holdingGain T i (H i) t ω ∂Q ≤ 0 :=
+  have := hQ.1.isProb
+  have h := supermartingale_sum_holdingGain hQ s hc hH hb hC
+  ⟨h.integrable t, h.integral_nonpos_of_bot (sum_holdingGain_zero hQ s hc hH hb) t⟩
+
+/-- **No arbitrage when prices jump.** Let the market have a finite law, a filtration complete for
+it and a local pricing law, and let the deflated prices of finitely many assets be càdlàg on
+`[0, T]`. A strategy of predictable, locally bounded holdings of these assets whose total gain stays
+above a constant up to `T` and is nonnegative at `t` has the gain `0` at `t`, almost surely under
+the law of the market. -/
+theorem no_arbitrage_sum_holdingGain {t : ℝ≥0}
+    (hpos : ∀ᵐ ω ∂M.P, 0 ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) :
+    ∀ᵐ ω ∂M.P, ∑ i ∈ s, M.holdingGain T i (H i) t ω = 0 :=
+  have := hQ.1.isProb
+  hQ.1.ac'.ae_le ((supermartingale_sum_holdingGain hQ s hc hH hb hC).ae_eq_zero_of_nonneg
+    (sum_holdingGain_zero hQ s hc hH hb) (hQ.1.ac.ae_le hpos))
+
+end Jumps
+
+/-- **A position limit bounds the probability of a large gain or loss.** Let `Q` be a pricing
+measure equivalent to the finite law of the market, let the deflated prices of all assets be càdlàg
+on `[0, T]`, and let the filtration be complete for the law of the market. If a predictable holding
+of asset `i`, with deflated price `D`, is at most `c` in absolute value, then its gain reaches the
+level `r` in absolute value by the time `T` with `Q`-probability at most `2 c E_Q|D_T - D_0| / r`,
+whatever the holding does. -/
+theorem mul_measure_holdingGain_le [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
+    (hQ : M.IsPricingMeasure T Q) (hq : IsEquivProbMeasure M.P Q)
+    (hc : ∀ i ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) (i : ι) {H : ℝ≥0 × Ω → ℝ}
+    (hH : StronglyMeasurable[M.𝓕.predictable] H) {c : ℝ≥0} (hb : ∀ z, |H z| ≤ c) {r : ℝ≥0∞} :
+    r * Q {ω | r ≤ supUpTo T (M.holdingGain T i H) ω}
+      ≤ 2 * c * ∫⁻ ω, ‖M.deflated i T ω - M.deflated i 0 ω‖ₑ ∂Q := by
+  have := hq.isProb
+  have hl : Q ∈ M.localPricingLaws T := by
+    refine hQ.mem_localPricingLaws_of_isCadlag (fun i ω ↦ ?_) hq
+    have h := (hc i ω).comp_of_monotone_of_continuous (ψ := ((↑) : Icc 0 T → ℝ≥0))
+      (Subtype.mono_coe _) continuous_subtype_val
+    have e : (fun t ↦ M.deflated i (min t T) ω) ∘ ((↑) : Icc 0 T → ℝ≥0)
+        = fun t : Icc 0 T ↦ M.deflated i t ω :=
+      funext fun t ↦ by rw [Function.comp_apply, min_eq_left t.2.2]
+    rwa [e] at h
+  have hm : Martingale (M.priceGain T i) M.𝓕 Q := (hQ.martingale i).sub
+    (martingale_const_fun M.𝓕 Q (M.stronglyAdapted_deflated i 0)
+      (by simpa using (hQ.martingale i).integrable 0))
+  simpa only [priceGain, min_self, zero_min, sub_self, sub_zero] using
+    (isIntegralOperator_holdingGain hl i (hc i) hq.ac hq.ac').mul_measure_supUpTo_le hm
+      (fun ω ↦ isCadlag_priceGain (hc i ω)) hH hb T (r := r)
+
+/-! ### Gains built from the bracket, for continuous prices -/
 
 /-- **The integral gains exist.** Under a local pricing law, a predictable locally bounded holding
 of an asset whose deflated price has continuous paths has a gain: the stochastic integral against
@@ -372,13 +516,8 @@ include hN
 
 /-- The total gains of predictable locally bounded holdings are a local martingale. -/
 theorem isLocalMartingale_integralGains :
-    IsLocalMartingale (fun t ω ↦ ∑ i ∈ s, N i t ω) M.𝓕 Q := by
-  induction s using Finset.cons_induction with
-  | empty =>
-    simp only [Finset.sum_empty]
-    exact Locally.of_prop ⟨martingale_const _ _ 0, fun _ ↦ continuous_const.isCadlag⟩
-  | cons i s hi ih =>
-    simpa only [Finset.sum_cons] using isLocalMartingale_add (hN i).isLocalMartingale ih
+    IsLocalMartingale (fun t ω ↦ ∑ i ∈ s, N i t ω) M.𝓕 Q :=
+  isLocalMartingale_sum s fun i _ ↦ (hN i).isLocalMartingale
 
 /-- **Gains bounded below are a supermartingale** under a local pricing law. -/
 theorem supermartingale_integralGains {C : ℝ}
@@ -386,27 +525,22 @@ theorem supermartingale_integralGains {C : ℝ}
     Supermartingale (fun t ω ↦ ∑ i ∈ s, N i t ω) M.𝓕 Q :=
   supermartingale_of_isLocalMartingale_of_le (isLocalMartingale_integralGains s hI hN)
     (fun t ↦ Finset.stronglyMeasurable_fun_sum s fun i _ ↦ (hN i).adapted t)
-    (fun ω ↦ Finset.sum_eq_zero fun i _ ↦ (hN i).zero ω) hb
+    (.of_forall fun ω ↦ Finset.sum_eq_zero fun i _ ↦ (hN i).zero ω) hb
 
 /-- Gains bounded below have nonpositive mean under a local pricing law. -/
 theorem integral_integralGains_nonpos {C : ℝ}
     (hb : ∀ᵐ ω ∂Q, ∀ t, -C ≤ ∑ i ∈ s, N i t ω) (t : ℝ≥0) :
-    ∫ ω, ∑ i ∈ s, N i t ω ∂Q ≤ 0 := by
-  have h := (supermartingale_integralGains s hI hN hb).setIntegral_le
-    (zero_le : (0 : ℝ≥0) ≤ t) MeasurableSet.univ
-  simp only [setIntegral_univ] at h
-  refine h.trans_eq (integral_eq_zero_of_ae (.of_forall fun ω ↦ ?_))
-  exact Finset.sum_eq_zero fun i _ ↦ (hN i).zero ω
+    ∫ ω, ∑ i ∈ s, N i t ω ∂Q ≤ 0 :=
+  (supermartingale_integralGains s hI hN hb).integral_nonpos_of_bot
+    (.of_forall fun ω ↦ Finset.sum_eq_zero fun i _ ↦ (hN i).zero ω) t
 
 /-- **No arbitrage**: a gain which is bounded below along the way and nonnegative at `t`
 vanishes at `t`. -/
 theorem no_arbitrage_integralGains {C : ℝ}
     (hb : ∀ᵐ ω ∂Q, ∀ t, -C ≤ ∑ i ∈ s, N i t ω) (t : ℝ≥0)
-    (hpos : ∀ᵐ ω ∂Q, 0 ≤ ∑ i ∈ s, N i t ω) : ∀ᵐ ω ∂Q, ∑ i ∈ s, N i t ω = 0 := by
-  have hint := (supermartingale_integralGains s hI hN hb).integrable t
-  have h0 : ∫ ω, ∑ i ∈ s, N i t ω ∂Q = 0 :=
-    le_antisymm (integral_integralGains_nonpos s hI hN hb t) (integral_nonneg_of_ae hpos)
-  exact (integral_eq_zero_iff_of_nonneg_ae hpos hint).1 h0
+    (hpos : ∀ᵐ ω ∂Q, 0 ≤ ∑ i ∈ s, N i t ω) : ∀ᵐ ω ∂Q, ∑ i ∈ s, N i t ω = 0 :=
+  (supermartingale_integralGains s hI hN hb).ae_eq_zero_of_nonneg
+    (.of_forall fun ω ↦ Finset.sum_eq_zero fun i _ ↦ (hN i).zero ω) hpos
 
 end Gains
 

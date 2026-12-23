@@ -60,7 +60,9 @@ The next rungs, each carried by an open issue; the blueprint's
   locally bounded semimartingales with jumps
   ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The integral of a locally
   bounded process against such a price is in the library
-  (`IsSemimartingale.exists_isIntegralOperator`).
+  (`IsSemimartingale.exists_isIntegralOperator`), and so is the direction from a local pricing law to
+  no arbitrage for locally bounded holdings with gains bounded below
+  (`Market.no_arbitrage_sum_holdingGain`).
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
   ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
   ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).

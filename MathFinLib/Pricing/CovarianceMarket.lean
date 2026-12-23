@@ -276,7 +276,7 @@ theorem HasCovarianceRate.posSemidef [Finite ι] [IsProbabilityMeasure Q] {C₀ 
       (fun t ↦ (Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
         (M.stronglyAdapted_deflated_sub T i t).const_mul (w i)).pow 2)
       (fun _ _ ↦ sq_nonneg _) (fun ω ↦ by simp) hT ?_
-    convert isLocalMartingale_sum Finset.univ (fun (p : ι × ι) _ ↦ hcov p.1 p.2)
+    convert isLocalMartingale_linearCombination Finset.univ (fun (p : ι × ι) _ ↦ hcov p.1 p.2)
       (fun p ↦ w p.1 * w p.2) using 3 with t ω
     rw [star_trivial, Fintype.sum_prod_type, sq, Finset.sum_mul_sum, dotProduct, Finset.mul_sum,
       ← Finset.sum_sub_distrib]
@@ -424,7 +424,7 @@ theorem hasCovarianceRate_ofVolatilityMatrix (hBc : ∀ k ω, Continuous fun t �
     refine Martingale.IsLocalMartingale (martingale_min_of_martingale hm T) fun ω ↦
       Continuous.isCadlag ?_
     split_ifs <;> fun_prop
-  have hsum := isLocalMartingale_sum Finset.univ (fun p _ ↦ hpair p)
+  have hsum := isLocalMartingale_linearCombination Finset.univ (fun p _ ↦ hpair p)
     fun p : L × L ↦ σ i p.1 * σ j p.2
   refine (congrArg (fun X ↦ IsLocalMartingale X 𝓕 P) (funext fun t ↦ funext fun ω ↦ ?_)).mp hsum
   simp only [deflated_ofVolatilityMatrix, hB0, mul_zero, Finset.sum_const_zero, add_zero,

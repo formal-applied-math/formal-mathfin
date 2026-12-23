@@ -1109,6 +1109,45 @@ not an instance and keeps its proof.
 Not proved: superhedging of American claims, and a criterion for the existence of a superhedging
 capital known at time zero.
 
+### Rules of the integral with jumps, local martingales, covariation (2026-12-23)
+
+Six `full` entries: `sc-jump-integral-rules`, `sc-jump-integral-local-martingale`,
+`sc-burkholder-weak-type` and `sc-quadratic-covariation-jumps` in
+benchmarks/stochastic_calculus.json, `mf-jump-gains-no-arbitrage` and `mf-position-limit-gain-bound`
+in benchmarks/no_arbitrage.json. Six new modules in `Probability/Martingales/Semimartingale`. The
+mathematics is in the textbooks.
+
+- `Δ(∫ H dX) = H ΔX`; the integral against a stopped process is the integral of the integrand cut at
+  the stopping time; the integral does not change when the filtration gets smaller
+  (`MathFinLib.IsIntegralOperator.jump_ae_eq`, `ae_eq_cutIoc_of_stopped`, `ae_eq_of_le`).
+- `∫ H dM` is a local martingale for a càdlàg local martingale `M`, jumps included, and a predictable
+  locally bounded `H`, on any filtration on which the integral exists
+  (`MathFinLib.IsIntegralOperator.isLocalMartingale`). For a square integrable martingale and a
+  bounded `H` there is Itô's isometry at each time `T`, for the `L²` norms, with a finite measure on
+  the predictable sets (in the proof the Doléans measure of `M²` up to `T`).
+- Burkholder's weak-type inequality `r P(sup_{t ≤ T} |∫₀ᵗ H dM| ≥ r) ≤ 2 c E|M_T − M_0|` for a càdlàg
+  martingale and a predictable `|H| ≤ c`, and in discrete time for martingale transforms
+  (`MathFinLib.IsIntegralOperator.mul_measure_supUpTo_le`,
+  `MathFinLib.mul_measure_le_martingaleTransform_le`).
+- `[X, Y] = XY − X₀Y₀ − ∫ Y₋ dX − ∫ X₋ dY` is the limit of the sums of products of increments along
+  deterministic grids, uniformly on bounded intervals in probability
+  (`MathFinLib.tendstoUcp_productSum`). It is increasing for `X = Y`, has the jumps `ΔX ΔY`, and is
+  `∑ ΔA ΔX` against a path of locally bounded variation. For a continuous local martingale it is the
+  bracket (`MathFinLib.IsLocalBracket.covariation_ae_eq`). The dyadic statements for continuous
+  processes, `IsLocalBracket.tendsto_measure_sqSum` and
+  `IsSemimartingaleIntegral.tendsto_measure_leftPointSum`, now follow from the general ones.
+- In a market with a finite law, a filtration complete for it and a local pricing law, the gains of
+  predictable locally bounded holdings in assets with càdlàg deflated prices are local martingales
+  under it, and a total gain which is bounded below on `[0, T]` and nonnegative at a time vanishes
+  there (`MathFinLib.Market.no_arbitrage_sum_holdingGain`).
+
+Not proved: the first fundamental theorem for prices with jumps, the integral of processes which are
+not locally bounded, the relation of `[M, M]` to the predictable bracket when `M` jumps, sums
+along partitions by stopping times, the stronger inequalities of Burkholder, Davis and Gundy, and Itô's formula with jumps.
+
+The [worked example](../MathFinLibExamples/Applications/PositionLimit.lean) bounds the probability of
+a large gain or loss under a position limit by the price of a straddle.
+
 ### The stochastic integral of semimartingales with jumps (2026-12-23)
 
 Five `full` entries: `sc-local-martingale-integrator`, `sc-general-semimartingale-integral` and
@@ -1142,9 +1181,9 @@ Five `full` entries: `sc-local-martingale-integrator`, `sc-general-semimartingal
   of the time and quoted at its mean, and the units held at the revelation are integrable, the gain
   is integrable and has mean zero (`MathFinLib.Market.mean_holdingGain_revealed_prod`).
 
-Not proved: that every integrator is a semimartingale (Bichteler–Dellacherie), that `∫ H dM` is a
-local martingale when `M` jumps, the integral of processes which are not locally bounded, Itô's
-formula with jumps, and any statement about arbitrage for prices with jumps.
+Not proved: that every integrator is a semimartingale (Bichteler–Dellacherie), the integral of
+processes which are not locally bounded, and Itô's formula with jumps. That `∫ H dM` is a local
+martingale when `M` jumps, and no arbitrage for prices with jumps, are in the section above.
 
 The [worked example](../MathFinLibExamples/Applications/JumpGains.lean) trades an announcement which
 moves a price from 100 to 110 or 90.

@@ -44,8 +44,8 @@ in probability.
 
 ## Main results
 
-* `simpleIntegral_apply`, `martingale_simpleIntegral`: the elementary integral as a sum, and
-  against a martingale.
+* `simpleIntegral_apply`, `martingale_simpleIntegral`, `memLp_simpleInt`: the elementary integral as
+  a sum, against a martingale, and against a process in `Lᵖ`.
 * `exists_isGrid`, `IsGrid.simpleInt_eq`: the elementary integral on a grid.
 * `exists_simpleProcess_comp`: a bounded function of a simple process is simple.
 * `measure_lt_supUpTo_le`: a bound for the supremum over finite sets of times is one over `[0, T]`.
@@ -102,6 +102,16 @@ theorem martingale_simpleIntegral [IsFiniteMeasure P] (hM : Martingale M 𝓕 P)
       martingale_mul_increment hM (V.le_of_mem_support_value p hp)
         (V.measurable_value p).stronglyMeasurable (C := V.valueBound)
         fun ω ↦ V.value_le_valueBound p ω
+
+/-- The elementary integral at a fixed time is in `Lᵖ` if the integrator is. -/
+theorem memLp_simpleInt {p : ℝ≥0∞} (hX : ∀ t, MemLp (X t) p P) (V : SimpleProcess ℝ 𝓕) (t : ℝ≥0) :
+    MemLp (simpleInt V X t) p P := by
+  have e : simpleInt V X t = fun ω ↦ ∑ q ∈ V.value.support,
+      V.value q ω * (X (min q.2 t) ω - X (min q.1 t) ω) := funext (simpleIntegral_apply V X t)
+  rw [e]
+  exact memLp_finsetSum _ fun q _ ↦ MemLp.mul (r := p) (memLp_top_of_bound
+    ((V.measurable_value q).mono (𝓕.le _) le_rfl).aestronglyMeasurable _
+    (.of_forall (V.value_le_valueBound q))) ((hX _).sub (hX _))
 
 /-- The elementary integral up to `t` depends only on the integrator up to `t`. -/
 theorem simpleInt_congr_of_forall_le {Y : ℝ≥0 → Ω → ℝ} (V : SimpleProcess ℝ 𝓕) {t : ℝ≥0}
@@ -519,6 +529,12 @@ theorem IsLocallyBounded.of_abs_le (hK : IsLocallyBounded 𝓕 P K) (h : ∀ z, 
   have ⟨ρ, c, hρ, hb⟩ := hK
   ⟨ρ, c, hρ, fun n ω t h0 ht ↦ (h _).trans (hb n ω t h0 ht)⟩
 
+/-- A pointwise limit of processes below a locally bounded one is locally bounded. -/
+theorem IsLocallyBounded.of_tendsto {Hn : ℕ → ℝ≥0 × Ω → ℝ} (hK : IsLocallyBounded 𝓕 P K)
+    (h : ∀ n z, |Hn n z| ≤ K z) (hlim : ∀ z, Tendsto (fun n ↦ Hn n z) atTop (𝓝 (H z))) :
+    IsLocallyBounded 𝓕 P H :=
+  hK.of_abs_le fun z ↦ (le_of_tendsto' (hlim z).abs fun n ↦ h n z).trans (le_abs_self _)
+
 theorem IsLocallyBounded.mul (hH : IsLocallyBounded 𝓕 P H) (hG : IsLocallyBounded 𝓕 P G) :
     IsLocallyBounded 𝓕 P (H * G) := by
   obtain ⟨ρ, c, hρ, hb⟩ := hH
@@ -720,6 +736,19 @@ theorem TendstoUcp.congr (h : TendstoUcp P Yn l Y) (hn : ∀ i, ∀ᵐ ω ∂P, 
       have := enorm_le_supUpTo (Yn i - Y) ht ω
       simpa only [Pi.sub_apply, h1 t, h2 t] using this)
 
+/-- Processes which agree with `Yn i` on each `[0, T]` from some index on have the same limit. -/
+theorem TendstoUcp.congr_of_eventually (h : TendstoUcp P Yn l Y)
+    (he : ∀ T, ∀ᶠ i in l, ∀ t ≤ T, ∀ ω, Yn i t ω = Zn i t ω) : TendstoUcp P Zn l Y := by
+  refine fun T ε hε ↦ (h T ε hε).congr' ?_
+  filter_upwards [he T] with i hi
+  have e (ω : Ω) : supUpTo T (Yn i - Y) ω = supUpTo T (Zn i - Y) ω :=
+    iSup_congr fun t ↦ by rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, hi t t.2]
+  simp only [e]
+
+theorem TendstoUcp.comp (h : TendstoUcp P Yn l Y) {κ : Type*} {l' : Filter κ} {φ : κ → ι}
+    (hφ : Tendsto φ l' l) : TendstoUcp P (fun k ↦ Yn (φ k)) l' Y :=
+  fun T ε hε ↦ (h T ε hε).comp hφ
+
 theorem TendstoUcp.const_smul (h : TendstoUcp P Yn l Y) (a : ℝ) :
     TendstoUcp P (fun i ↦ a • Yn i) l (a • Y) := by
   rcases eq_or_ne a 0 with rfl | ha
@@ -801,6 +830,14 @@ theorem tendsto_of_supUpTo {κ : Type*} {l : Filter κ} {Yn : κ → ℝ≥0 →
   change edist (Yn k t ω) (Y t ω) ≤ _
   rw [eDist_eq_eNorm_sub]
   exact enorm_le_supUpTo (Yn k - Y) ht ω
+
+/-- A sequence which converges uniformly on bounded intervals in probability has a subsequence which
+converges almost surely, for all times at once. -/
+theorem TendstoUcp.exists_subseq_ae_tendsto {Yn : ℕ → ℝ≥0 → Ω → ℝ} (h : TendstoUcp P Yn atTop Y) :
+    ∃ φ : ℕ → ℕ, Tendsto φ atTop atTop ∧
+      ∀ᵐ ω ∂P, ∀ t, Tendsto (fun k ↦ Yn (φ k) t ω) atTop (𝓝 (Y t ω)) :=
+  have ⟨φ, hφ, h1⟩ := h.exists_subseq
+  ⟨φ, hφ.tendsto_atTop, h1.mono fun _ h2 t ↦ tendsto_of_supUpTo le_rfl (h2 t)⟩
 
 /-- A limit uniform on bounded intervals in probability agrees with an almost sure pointwise
 limit. -/

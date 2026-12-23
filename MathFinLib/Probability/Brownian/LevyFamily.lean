@@ -72,14 +72,14 @@ theorem isFilteredPreBrownian_sum [Fintype J] {a : J → ℝ} (ha : ∑ j, a j ^
   classical
   refine LevyCharacterization.isFilteredPreBrownian_of_localMartingale (fun t ↦ ?_)
     (fun ω ↦ continuous_finsetSum _ fun j _ ↦ (hcont j ω).const_mul (a j))
-    (fun ω ↦ by simp [hzero]) (isLocalMartingale_sum _ (fun j _ ↦ hM j) a) ?_
+    (fun ω ↦ by simp [hzero]) (isLocalMartingale_linearCombination _ (fun j _ ↦ hM j) a) ?_
   · exact Finset.stronglyMeasurable_fun_sum _ fun j _ ↦ (hadapt j t).const_mul (a j)
   · have hX (p : J × J) : IsLocalMartingale
         (fun t ω ↦ M p.1 t ω * M p.2 t ω - if p.1 = p.2 then (t : ℝ) else 0) 𝓕 P := by
       by_cases hp : p.1 = p.2
       · simpa only [hp, ite_true, ← sq] using hsq p.2
       · simpa only [hp, ite_false, sub_zero] using hcross p.1 p.2 hp
-    have h := isLocalMartingale_sum Finset.univ (fun p _ ↦ hX p) fun p : J × J ↦ a p.1 * a p.2
+    have h := isLocalMartingale_linearCombination Finset.univ (fun p _ ↦ hX p) fun p : J × J ↦ a p.1 * a p.2
     convert h using 3 with t ω
     rw [Fintype.sum_prod_type, sq, Finset.sum_mul_sum]
     simp only [mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero, Finset.sum_ite_eq,

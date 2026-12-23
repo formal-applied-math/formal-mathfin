@@ -109,7 +109,8 @@ the Lean statements of selected results below and describes the scope of each.
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
   The pricing theorems in continuous time ask for continuous prices and use limits of localized
   gains. The integral of a locally bounded process against a semimartingale is defined, jumps
-  included; showing that those limits are such integrals
+  included, and a local pricing law excludes arbitrage by locally bounded holdings whose total gain is
+  bounded below, also when prices jump. Showing that those limits are such integrals
   ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and proving the theorems for
   prices with jumps ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
   The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a

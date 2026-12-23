@@ -16,11 +16,13 @@ import BrownianMotion.StochasticIntegral.OptionalSampling
 
 A bracket of a local martingale `M` is a nondecreasing continuous adapted process `A`, started at
 `0`, such that `M² − A` is a local martingale. For a filtration complete for `P`, every continuous
-local martingale started at `0` has one, unique up to indistinguishability, and the sums of squared
-increments of `M` along the dyadic grids of `[0, T]` converge to it uniformly on `[0, T]` in
-probability. The bracket is built by stopping `M` when it leaves `[−n, n]`, taking the bracket of
-each bounded martingale so obtained, and gluing: the same gluing serves for any processes that
-agree up to the stopping times of an increasing sequence.
+local martingale started at `0` has one, unique up to indistinguishability. The bracket is built by
+stopping `M` when it leaves `[−n, n]`, taking the bracket of each bounded martingale so obtained,
+and gluing: the same gluing serves for any processes that agree up to the stopping times of an
+increasing sequence. The sums of squared increments of `M` along the dyadic grids of `[0, T]`
+converge to the bracket (`IsLocalBracket.tendsto_measure_sqSum`). This is proved in
+`Semimartingale.QuadraticCovariation`, from the same statement for processes with jumps. For a
+bounded martingale the convergence is in `L²` (`IsBracket.tendsto_sqSum`).
 
 ## Main definitions
 
@@ -32,8 +34,8 @@ agree up to the stopping times of an increasing sequence.
 * `exists_glue`: gluing processes that are consistent along increasing stopping times.
 * `IsLocalBracket.ae_eq`: a continuous local martingale has at most one bracket.
 * `exists_isLocalBracket`: it has one.
-* `IsLocalBracket.tendsto_measure_sqSum`: the dyadic sums of squared increments converge to it,
-  uniformly on `[0, T]` in probability.
+* `IsBracket.tendsto_sqSum`: for a bounded martingale the dyadic sums of squared increments converge
+  to the bracket, uniformly on `[0, T]` in `L²`.
 * `martingale_mul_stopped_sub`: if `X Y − A` is a local martingale, then
   `X^τ Y^τ' − A^(min τ τ')` is a martingale, when both stopped factors are bounded. After
   `min τ τ'` one of the two factors is constant, so the bracket of two local martingales can be read
@@ -405,69 +407,6 @@ theorem IsBracket.tendsto_sqSum [IsProbabilityMeasure P] [𝓕.IsComplete P]
   rw [e, e] at hst
   filter_upwards [(hB.isLocalBracket hcT).ae_eq (hst.isLocalBracket hcT)] with ω hω t ht
   rw [hω t, min_eq_left ht]
-
-/-- **The sums of squared increments of a continuous local martingale converge to its bracket**,
-uniformly on `[0, T]` in probability, along the dyadic grids. -/
-theorem IsLocalBracket.tendsto_measure_sqSum [IsProbabilityMeasure P] [𝓕.IsComplete P]
-    (hA : IsLocalBracket 𝓕 P M A) (hM : IsLocalMartingale M 𝓕 P) (had : StronglyAdapted 𝓕 M)
-    (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) (T : ℝ≥0) {ε : ℝ}
-    (hε : 0 < ε) :
-    Tendsto (fun n ↦ P {ω | ∃ t ≤ T,
-      ε ≤ |sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - A t ω|}) atTop (𝓝 0) := by
-  have hσ := isLocalizingSequence_exitTime_succ (μ := P) (fun t ↦ (had t).measurable) hc
-  -- the event of not having exited by `T` exhausts `Ω`
-  have hbad := hσ.tendsto_measure_le T
-  refine ENNReal.tendsto_nhds_zero.2 fun δ hδ ↦ ?_
-  have hδ2 : (0 : ℝ≥0∞) < δ / 2 := ENNReal.half_pos hδ.ne'
-  obtain ⟨N, hN⟩ := (ENNReal.tendsto_nhds_zero.1 hbad _ hδ2).exists
-  set X := stoppedProcess M (exitTime M (N + 1)) with hX
-  have hXm : Martingale X 𝓕 P := martingale_stoppedProcess_exitTime hM had hc h0 N
-  have hXc (ω : Ω) : Continuous fun t ↦ X t ω := continuous_stoppedProcess hc _ ω
-  have hX0 (ω : Ω) : X 0 ω = 0 := by simp only [hX, stoppedProcess, untopA_min_zero, h0]
-  obtain ⟨B, hBA, hBad, hBc, hlim⟩ := (hA.isBracket_exitTime hM had hc h0 N).tendsto_sqSum hXm
-    (abs_stoppedProcess_exitTime_le hc h0 N) hXc hX0 T
-  set Z : ℕ → Ω → ℝ≥0∞ := fun n ω ↦
-    ⨆ t, ‖sqSum X (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - B t ω‖ₑ with hZ
-  have hZm (n : ℕ) : Measurable (Z n) := by
-    have hS : StronglyAdapted 𝓕 fun t ω ↦
-        sqSum X (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω := fun t ↦ by
-      have hm (u : ℝ≥0) : Measurable[𝓕 t] (X (min u t)) :=
-        ((hXm.stronglyAdapted (min u t)).mono (𝓕.mono (min_le_right u t))).measurable
-      have h : Measurable[𝓕 t] fun ω ↦
-          sqSum X (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω :=
-        Finset.measurable_sum _ fun k _ ↦ ((hm _).sub (hm _)).pow_const 2
-      exact h.stronglyMeasurable
-    exact measurable_iSup_enorm_sub hS hBad (fun ω ↦ continuous_finsetSum _ fun k _ ↦
-      (((hXc ω).comp (continuous_const.min continuous_id)).sub
-        ((hXc ω).comp (continuous_const.min continuous_id))).pow 2) hBc
-  have hcheb : Tendsto (fun n ↦ P {ω | ENNReal.ofReal ε ^ 2 ≤ Z n ω ^ 2}) atTop (𝓝 0) := by
-    have hε0 : ENNReal.ofReal ε ^ 2 ≠ 0 := pow_ne_zero _ (ENNReal.ofReal_pos.2 hε).ne'
-    have h := ENNReal.Tendsto.div_const (b := ENNReal.ofReal ε ^ 2) hlim (.inr hε0)
-    rw [ENNReal.zero_div] at h
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
-      fun n ↦ meas_ge_le_lintegral_div ((hZm n).pow_const 2).aemeasurable hε0 (by finiteness)
-  filter_upwards [ENNReal.tendsto_nhds_zero.1 hcheb _ hδ2] with n hn
-  have hsub : ∀ᵐ ω ∂P, ω ∈ {ω | ∃ t ≤ T,
-        ε ≤ |sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - A t ω|}
-      → ω ∈ {ω | exitTime M (N + 1) ω ≤ T} ∪ {ω | ENNReal.ofReal ε ^ 2 ≤ Z n ω ^ 2} := by
-    filter_upwards [hBA] with ω hω
-    rintro ⟨t, ht, hle⟩
-    refine (le_or_gt (exitTime M (N + 1) ω) T).imp id fun hgt ↦ ?_
-    have hstop (u : ℝ≥0) (hu : u ≤ T) (Y : ℝ≥0 → Ω → ℝ) :
-        stoppedProcess Y (exitTime M (N + 1)) u ω = Y u ω :=
-      stoppedProcess_eq_of_le ((WithTop.coe_le_coe.2 hu).trans hgt.le)
-    have hsq : sqSum X (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω
-        = sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω :=
-      Finset.sum_congr rfl fun k _ ↦ by
-        rw [hX, hstop _ ((min_le_right _ _).trans ht), hstop _ ((min_le_right _ _).trans ht)]
-    change ENNReal.ofReal ε ^ 2 ≤ Z n ω ^ 2
-    refine pow_le_pow_left' (le_trans ?_ (le_iSup _ t)) 2
-    rw [hsq, hω t ht, hstop t ht, Real.eNorm_eq_ofReal_abs]
-    exact ENNReal.ofReal_le_ofReal hle
-  calc P _ ≤ P ({ω | exitTime M (N + 1) ω ≤ T} ∪ {ω | ENNReal.ofReal ε ^ 2 ≤ Z n ω ^ 2}) :=
-        measure_mono_ae hsub
-    _ ≤ δ / 2 + δ / 2 := (measure_union_le _ _).trans (add_le_add hN hn)
-    _ = δ := ENNReal.add_halves δ
 
 /-! ### Two processes stopped at different times -/
 

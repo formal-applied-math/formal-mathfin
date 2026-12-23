@@ -9145,4 +9145,87 @@
   "latexEnv": "theorem",
   "label": "thm:local-martingale-integrator",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean"},
+ {"uses": ["def:integral-operator"],
+  "title": "Quadratic covariation",
+  "text":
+  "For adapted càdlàg $X$ and $Y$ with integrals of the locally bounded predictable\n  processes, $[X,Y]=XY-X_0Y_0-\\int Y_-\\,dX-\\int X_-\\,dY$. For a semimartingale with jumps this is\n  the definition, and integration by parts holds by it.",
+  "name": "MathFinLib.covariation",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation",
+  "line": 99,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:quadratic-covariation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
+ {"uses": ["def:quadratic-covariation", "def:integral-operator"],
+  "title": "Quadratic covariation as the limit of products of increments",
+  "text":
+  "Let the measure be finite and let $X$ and $Y$ be adapted càdlàg processes with\n  integrals. Along grids of deterministic times which exhaust $[0,\\infty)$ and whose steps on\n  bounded intervals tend to $0$, the sums of the products of the increments of $X$ and $Y$ converge\n  to $[X,Y]$, uniformly on bounded time intervals in probability. The left-point sums of $Y$ against\n  $X$ converge to $\\int Y_-\\,dX$ in the same sense (`IsIntegralOperator.tendstoUcp_leftSum`). For a\n  continuous local martingale $[M,M]$ is the bracket (`IsLocalBracket.covariation_ae_eq`), and\n  $[A,X]=\\sum\\Delta A\\,\\Delta X$ if $A$ has paths of locally bounded variation\n  (`ae_hasSum_covariation`).",
+  "name": "MathFinLib.tendstoUcp_productSum",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation",
+  "line": 128,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:quadratic-covariation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
+ {"uses": ["def:local-martingale", "def:integral-operator"],
+  "title":
+  "The integral against a local martingale with jumps is a local martingale",
+  "text":
+  "Let the measure be finite, $M$ a càdlàg local martingale with an integral and $H$\n  predictable and locally bounded. Then $\\int H\\,dM$ is a local martingale. $M$ may jump, and the\n  filtration is any on which the integral exists. If $M$ is a square integrable martingale and $H$ is\n  bounded, Itô's isometry holds at each time $T$, for the $L^2$ norms, with a finite measure on the\n  predictable sets, in the proof the Doléans measure of $M^2$ up to $T$\n  (`IsIntegralOperator.eLpNorm_two_eq`).",
+  "name": "MathFinLib.IsIntegralOperator.isLocalMartingale",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral",
+  "line": 253,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-integral-local-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegral.lean"},
+ {"uses": ["def:integral-operator", "thm:local-martingale-integrator"],
+  "title": "Burkholder's weak-type inequality for stochastic integrals",
+  "text":
+  "For a càdlàg martingale $M$ with an integral, for a finite measure, and a\n  predictable $H$ with $|H|\\le c$:\n  $r\\,P(\\sup_{t\\le T}|\\int_0^tH\\,dM|\\ge r)\\le 2c\\,E|M_T-M_0|$ for all $r$. $M$ need not be square\n  integrable and may jump. In discrete time this is Burkholder's inequality for martingale\n  transforms (`mul_measure_le_martingaleTransform_le`).",
+  "name": "MathFinLib.IsIntegralOperator.mul_measure_supUpTo_le",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality",
+  "line": 383,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:burkholder-stochastic-integral",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/BurkholderInequality.lean"},
+ {"uses":
+  ["def:market",
+   "def:local-martingale",
+   "thm:holding-gains-jumps",
+   "def:integral-operator",
+   "thm:jump-integral-local-martingale"],
+  "title": "A local pricing law excludes arbitrage when prices jump",
+  "text":
+  "Let a market have a finite law, a filtration complete for it and a local pricing\n  law $Q$ up to $T$. Hold finitely many assets with càdlàg deflated prices in\n  predictable locally bounded amounts, so that the total gain is bounded below on $[0,T]$. Then the\n  total gain is a supermartingale under $Q$ (`Market.supermartingale_sum_holdingGain`), and if it is\n  nonnegative at $t$ it vanishes there, almost surely. This is part of one direction only: no\n  pricing law is constructed, and no free lunch with vanishing risk is not stated.",
+  "name": "MathFinLib.Market.no_arbitrage_sum_holdingGain",
+  "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
+  "line": 444,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:no-arbitrage-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+ {"uses": ["def:quadratic-covariation", "def:integral-operator"],
+  "title": "The product rule for processes with jumps",
+  "text":
+  "For adapted càdlàg $X$ and $Y$ with integrals, on a filtration complete for the\n  finite measure, $[X,Y]$ has an integral too (`exists_isIntegralOperator_covariation`), and so has\n  $XY$: $\\int H\\,d(XY)=\\int HY_-\\,dX+\\int HX_-\\,dY+\\int H\\,d[X,Y]$ for predictable locally bounded\n  $H$.",
+  "name": "MathFinLib.IsIntegralOperator.mul",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation",
+  "line": 479,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:product-rule-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"}]
