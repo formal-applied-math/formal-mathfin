@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Probability.HasLaw
 
 /-!
 # Shifting a standard normal, and smoothing by one
@@ -27,6 +28,10 @@ continuous, and the bound may fail on a null set.
   against the shifted density.
 * `ae_comp_add_gaussianReal`, `ae_of_ae_comp_add_gaussianReal`: Lebesgue-almost-everywhere
   properties and almost sure properties of `x + U` are the same.
+* `ae_add_mem_iff_of_indepFun`: for a nondegenerate normal `U` independent of `Z`, the pairs
+  `(Z, x(Z) + U)` and `(Z, U)` have the same null sets.
+* `ae_pi_gaussianReal_iff`: finitely many independent nondegenerate normal variables have, jointly,
+  the null sets of Lebesgue measure.
 * `integrable_comp_add_gaussianReal`: `p(x + U)` is integrable when `|p y| ≤ A|y| + C` a.e.
 * `hasDerivAt_integral_comp_add_gaussianReal`: then `x ↦ E[p(x + U)]` has derivative
   `E[U p(x + U)]`.
@@ -80,6 +85,50 @@ lemma ae_of_ae_comp_add_gaussianReal {m : ℝ} {v : ℝ≥0} (hv : v ≠ 0) {q :
   have h1 := (gaussianReal_absolutelyContinuous' m hv).ae_le h
   have := (measurePreserving_add_left (volume : Measure ℝ) (-x)).quasiMeasurePreserving.ae h1
   simpa using this
+
+/-- **Independent normal noise hides a predictable shift.** Let `U` be a nondegenerate normal
+variable independent of `Z`. Then `x(Z) + U` and `U` have the same null sets jointly with `Z`, for
+every Borel function `x`. -/
+lemma ae_add_mem_iff_of_indepFun {Ω E : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace E]
+    {μ : Measure Ω} [IsFiniteMeasure μ] {Z : Ω → E} {U : Ω → ℝ} {m : ℝ} {v : ℝ≥0} (hv : v ≠ 0)
+    (hZ : AEMeasurable Z μ) (hU : HasLaw U (gaussianReal m v) μ) (hZU : IndepFun Z U μ)
+    {x : E → ℝ} (hx : Measurable x) {B : Set (E × ℝ)} (hB : MeasurableSet B) :
+    (∀ᵐ ω ∂μ, (Z ω, x (Z ω) + U ω) ∈ B) ↔ ∀ᵐ ω ∂μ, (Z ω, U ω) ∈ B := by
+  have key {x : E → ℝ} (hx : Measurable x) :
+      (∀ᵐ ω ∂μ, (Z ω, x (Z ω) + U ω) ∈ B) ↔ ∀ᵐ z ∂μ.map Z, ∀ᵐ y, (z, y) ∈ B := by
+    have hB' : MeasurableSet {w : E × ℝ | (w.1, x w.1 + w.2) ∈ B} :=
+      hB.preimage (by fun_prop : Measurable fun w : E × ℝ ↦ (w.1, x w.1 + w.2))
+    have h1 : (∀ᵐ ω ∂μ, (Z ω, x (Z ω) + U ω) ∈ B) ↔
+        ∀ᵐ w ∂μ.map fun ω ↦ (Z ω, U ω), (w.1, x w.1 + w.2) ∈ B :=
+      (ae_map_iff (hZ.prodMk hU.aemeasurable) hB').symm
+    rw [h1, hZU.map_prod_eq_prod_map_map hZ hU.aemeasurable, hU.map_eq,
+      Measure.ae_prod_iff_ae_ae hB']
+    exact eventually_congr (.of_forall fun z ↦
+      ⟨fun h ↦ ae_of_ae_comp_add_gaussianReal (m := m) (x := x z) (q := fun y ↦ (z, y) ∈ B) hv h,
+        fun h ↦ ae_comp_add_gaussianReal (q := fun y ↦ (z, y) ∈ B) hv h (x z)⟩)
+  rw [key hx, ← key measurable_const (x := fun _ ↦ 0)]
+  simp only [zero_add]
+
+/-- Finitely many independent nondegenerate normal variables have, jointly, the null sets of
+Lebesgue measure. -/
+lemma ae_pi_gaussianReal_iff {ι : Type*} [Fintype ι] {m : ι → ℝ} {v : ι → ℝ≥0}
+    (hv : ∀ i, v i ≠ 0) {q : (ι → ℝ) → Prop} :
+    (∀ᵐ y ∂(Measure.pi fun i ↦ gaussianReal (m i) (v i)), q y) ↔ ∀ᵐ y, q y := by
+  have hfin {n : ℕ} {μ ν : Fin n → Measure ℝ} [∀ i, SigmaFinite (μ i)] [∀ i, SigmaFinite (ν i)]
+      (h : ∀ i, μ i ≪ ν i) : Measure.pi μ ≪ Measure.pi ν := by
+    induction n with
+    | zero => rw [Measure.pi_of_empty μ, Measure.pi_of_empty ν]
+    | succ n ih =>
+      rw [← (measurePreserving_piFinSuccAbove μ 0).symm.map_eq,
+        ← (measurePreserving_piFinSuccAbove ν 0).symm.map_eq]
+      exact ((h 0).prod (ih fun i ↦ h _)).map (MeasurableEquiv.measurable _)
+  have hpi {μ ν : ι → Measure ℝ} [∀ i, SigmaFinite (μ i)] [∀ i, SigmaFinite (ν i)]
+      (h : ∀ i, μ i ≪ ν i) : Measure.pi μ ≪ Measure.pi ν := by
+    let e := (Fintype.equivFin ι).symm
+    rw [← (measurePreserving_piCongrLeft μ e).map_eq, ← (measurePreserving_piCongrLeft ν e).map_eq]
+    exact (hfin fun i ↦ h (e i)).map (MeasurableEquiv.measurable _)
+  exact ⟨fun h ↦ (hpi fun i ↦ gaussianReal_absolutelyContinuous' (m i) (hv i)).ae_le h,
+    fun h ↦ (hpi fun i ↦ gaussianReal_absolutelyContinuous (m i) (hv i)).ae_le h⟩
 
 variable {p : ℝ → ℝ}
 

@@ -103,6 +103,7 @@ quotes = [
   "MathFinLib.mmQuoteAsk", "MathFinLib.mmQuoteBid",
   "MathFinLib.kellyPrice",
   "MathFinLib.kylePrice",
+  "MathFinLib.KyleSequential.price",
   "MathFinLib.DeFi.internalPrice",
   "MathFinLib.DeFi.spotPrice",
   "MathFinLib.DeFi.tickPrice",

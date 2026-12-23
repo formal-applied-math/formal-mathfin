@@ -27,7 +27,8 @@ a random element is a density with values in `[0, 1]`.
 * `integral_eq_of_agree`, `condExp_eq_of_agree`: laws that agree on `m` give the same integrals and
   the same conditional expectations to `m`-measurable functions.
 * `integral_mul_condExp`: a bounded factor known at `m` integrates a variable and its conditional
-  expectation given `m` alike.
+  expectation given `m` alike; `integral_mul_condExp_of_integrable` asks only that the product with
+  the variable is integrable.
 * `exists_factor_condExp`, `exists_bounded_condExp`: bounded versions of a conditional expectation.
 * `exists_density`, `lintegral_condDistrib_mul`: the conditional probability of an event given a
   random element, as a density and through `condDistrib`.
@@ -61,14 +62,21 @@ lemma integral_eq_of_agree (hm : m ≤ mΩ) (h : ∀ A, MeasurableSet[m] A → �
   refine @Measure.ext _ m _ _ fun A hA ↦ ?_
   rw [trim_measurableSet_eq hm hA, trim_measurableSet_eq hm hA, h A hA]
 
+/-- Conditional expectation is self-adjoint against a known factor `W`, when `W V` is
+integrable. -/
+lemma integral_mul_condExp_of_integrable [IsFiniteMeasure μ] (hm : m ≤ mΩ)
+    (hV : Integrable V μ) (hW : Measurable[m] W) (hWV : Integrable (fun ω ↦ W ω * V ω) μ) :
+    ∫ ω, W ω * (μ[V | m]) ω ∂μ = ∫ ω, W ω * V ω ∂μ := by
+  rw [← integral_condExp (f := fun ω ↦ W ω * V ω) hm]
+  exact integral_congr_ae
+    (condExp_mul_of_stronglyMeasurable_left hW.stronglyMeasurable hWV hV).symm
+
 /-- Conditional expectation is self-adjoint against bounded known factors. -/
 lemma integral_mul_condExp [IsFiniteMeasure μ] (hm : m ≤ mΩ)
     (hV : Integrable V μ) (hW : Measurable[m] W) {C : ℝ} (hC : ∀ ω, |W ω| ≤ C) :
-    ∫ ω, W ω * (μ[V | m]) ω ∂μ = ∫ ω, W ω * V ω ∂μ := by
-  rw [← integral_condExp (f := fun ω ↦ W ω * V ω) hm]
-  refine integral_congr_ae ?_
-  exact (condExp_stronglyMeasurable_mul_of_bound hm hW.stronglyMeasurable hV C
-    (.of_forall hC)).symm
+    ∫ ω, W ω * (μ[V | m]) ω ∂μ = ∫ ω, W ω * V ω ∂μ :=
+  integral_mul_condExp_of_integrable hm hV hW
+    (hV.bdd_mul (hW.mono hm le_rfl).aestronglyMeasurable (.of_forall hC))
 
 /-- The conditional expectation given `m` of an `m'`-measurable function only depends on the
 measure of the sets in `m'`. -/

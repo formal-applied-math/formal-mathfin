@@ -5802,9 +5802,9 @@
     "mf-kellerer-raw-filtration": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.6,
-      "input_hash": "4956af85293b2d4ebd97e5c1c1aca72127037abb8d77120d4374fbad61c889f3",
-      "verified_at_commit": "076c756"
+      "elapsed_s": 4.3,
+      "input_hash": "49d49a350ba8048a5fe7469b4caffdb26e386fe0b6bc2538bc501eb4fe7c7800",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-kelly-foc": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -5928,9 +5928,9 @@
     "mf-kyle-equilibrium-unique": {
       "benchmark_file": "market_microstructure.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.7,
-      "input_hash": "8cf5063e9f6eb91200a1a62bb00ee74ba70e438530714c06eb0a036df12f7779",
-      "verified_at_commit": "196c240"
+      "elapsed_s": 4.1,
+      "input_hash": "c332e6ada7144ef6344886a8af409fe6ed84b1507fd6a5c0efc1886459e021b0",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-kyle-permanent-impact-no-manipulation": {
       "benchmark_file": "market_microstructure.json",
@@ -5938,6 +5938,13 @@
       "elapsed_s": 2.1,
       "input_hash": "29ee31042649ababa92e6acd40668f418a7276c57b2afa4d240ae2c7f5608aeb",
       "verified_at_commit": "196c240"
+    },
+    "mf-kyle-sequential": {
+      "benchmark_file": "market_microstructure.json",
+      "date": "2026-12-23",
+      "elapsed_s": 5.1,
+      "input_hash": "8b70f89475548b6d86de94c9ddf6fbb29db9efaa096f40902c4fcbe0a0b595ee",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-last-survivor-annuity-value": {
       "benchmark_file": "actuarial.json",

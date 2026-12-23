@@ -1535,6 +1535,10 @@ public import MathFinLib.Markets.Microstructure.Kyle
 -- The one-period Gaussian Kyle equilibrium is unique among Borel strategies and pricing rules
 public import MathFinLib.Markets.Microstructure.KyleBestResponse
 public import MathFinLib.Markets.Microstructure.KyleUniqueness
+-- Kyle's model with several auctions: the difference equations, the model and its equilibrium
+public import MathFinLib.Markets.Microstructure.KyleRecursion
+public import MathFinLib.Markets.Microstructure.KyleSequentialModel
+public import MathFinLib.Markets.Microstructure.KyleSequential
 public import MathFinLib.Markets.Microstructure.KylePropagator
 -- Contributed 2026-11 (#432–#467): lattices, smile interpolation and quoting, SABR Greeks,
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR

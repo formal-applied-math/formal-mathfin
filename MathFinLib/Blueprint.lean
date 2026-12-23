@@ -173,6 +173,7 @@ import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
 import MathFinLib.Markets.Microstructure.GlostenMilgromSequential
 import MathFinLib.Markets.Microstructure.Kyle
 import MathFinLib.Markets.Microstructure.KyleUniqueness
+import MathFinLib.Markets.Microstructure.KyleSequential
 import MathFinLib.Markets.Microstructure.KylePropagator
 import MathFinLib.Models.Bachelier.Bachelier
 import MathFinLib.Models.Binomial.American
@@ -4418,6 +4419,22 @@ attribute [blueprint "thm:kyle-equilibrium-unique"
   $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
   MathFinLib.kyleEquilibrium_iff
 
+attribute [blueprint "thm:kyle-sequential"
+  (title := "Kyle's sequential auctions")
+  (uses := ["thm:kyle-equilibrium-unique"])
+  (statement := /-- In Kyle's model with $N$ auctions, a normal value $V \sim N(p_0, \sigma_v^2)$ and
+  independent normal noise orders of variances $\sigma_u^2\,\Delta t_n > 0$, the difference
+  equations for $(\lambda_n, \beta_n, \alpha_n, \delta_n, \Sigma_n)$ have exactly one solution with
+  $\lambda_n(1 - \alpha_n\lambda_n) > 0$. The linear rule with the slopes $\lambda_n$ is part of an
+  equilibrium. In every equilibrium with square-integrable orders that depend on the value and the
+  past prices, and whose price is affine in the current order flow with constant slope and Borel in
+  the past order flow, almost surely the insider orders $\beta_n \Delta t_n (V - p_{n-1})$, the
+  price moves by $\lambda_n$ times the order flow, the conditional variance of $V$ after auction $n$
+  is $\Sigma_n$, and the conditional expected profit from auction $n$ on is
+  $\alpha_{n-1}(V - p_{n-1})^2 + \delta_{n-1}$ (Kyle 1985, Theorem 2). The pricing rule is the
+  linear one at almost every order flow. -/)]
+  MathFinLib.KyleSequential.kyleSequentialEquilibrium
+
 -- ===== risk/measures: Risk measures =====
 
 attribute [blueprint "def:pricing-functional" (title := "The pricing functional")
@@ -5043,8 +5060,9 @@ attribute [blueprint "thm:kyle-permanent-impact-no-manipulation"
   $G \equiv \lambda$ admits no price manipulation: a constant kernel has cost
   $\tfrac{\lambda}{2}(\sum_i x_i)^2$, nonnegative iff $\lambda \ge 0$. It joins
   `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`. Reading Kyle's one-period slope as a
-  permanent propagator is an interpretation, not a theorem; the multi-period Kyle impact is not
-  covered. -/)]
+  permanent propagator is an interpretation, not a theorem. With several auctions
+  (`thm:kyle-sequential`) the slope depends on the auction, and this theorem does not treat that
+  case. -/)]
   MathFinLib.kyleEquilibrium_noPriceManipulation
 
 attribute [blueprint "thm:black-cox-default"

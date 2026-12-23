@@ -166,7 +166,7 @@
   "title":
   "Kyle's equilibrium slope, as a constant propagator, admits no price manipulation",
   "text":
-  "In the one-period Gaussian Kyle model there is an equilibrium whose pricing\n  rule is $p(y) = m + \\lambda y$ with $\\lambda > 0$, and the constant propagator kernel\n  $G \\equiv \\lambda$ admits no price manipulation: a constant kernel has cost\n  $\\tfrac{\\lambda}{2}(\\sum_i x_i)^2$, nonnegative iff $\\lambda \\ge 0$. It joins\n  `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`. Reading Kyle's one-period slope as a\n  permanent propagator is an interpretation, not a theorem; the multi-period Kyle impact is not\n  covered.",
+  "In the one-period Gaussian Kyle model there is an equilibrium whose pricing\n  rule is $p(y) = m + \\lambda y$ with $\\lambda > 0$, and the constant propagator kernel\n  $G \\equiv \\lambda$ admits no price manipulation: a constant kernel has cost\n  $\\tfrac{\\lambda}{2}(\\sum_i x_i)^2$, nonnegative iff $\\lambda \\ge 0$. It joins\n  `thm:kyle-equilibrium` to `thm:propagator-no-arbitrage`. Reading Kyle's one-period slope as a\n  permanent propagator is an interpretation, not a theorem. With several auctions\n  (`thm:kyle-sequential`) the slope depends on the auction, and this theorem does not treat that\n  case.",
   "name": "MathFinLib.kyleEquilibrium_noPriceManipulation",
   "module": "MathFinLib.Markets.Microstructure.KylePropagator",
   "line": 48,
@@ -4880,7 +4880,7 @@
   "In the one-period Kyle model with Gaussian fundamental value $V \\sim N(m, \\tau^2)$\n  and independent Gaussian noise trading $U \\sim N(0, \\sigma^2)$, the strategy $\\varphi(v) =\n  (\\sigma/\\tau)(v - m)$ and the pricing rule $p(y) = m + (\\tau/(2\\sigma))\\,y$ form an\n  equilibrium: $\\varphi(v)$ maximises the expected profit $\\mathbb E[(v - p(x + U))\\,x]$ over the\n  orders $x$ at every value $v$, and $p(\\varphi(V) + U) = \\mathbb E[V \\mid \\varphi(V) + U]$\n  almost surely; the price impact is $\\lambda = \\tau/(2\\sigma)$. That no other equilibrium\n  exists is `thm:kyle-equilibrium-unique`.",
   "name": "MathFinLib.kyleEquilibrium_exists",
   "module": "MathFinLib.Markets.Microstructure.Kyle",
-  "line": 533,
+  "line": 535,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kyle-equilibrium",
@@ -7959,4 +7959,16 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses": ["thm:kyle-equilibrium-unique"],
+  "title": "Kyle's sequential auctions",
+  "text":
+  "In Kyle's model with $N$ auctions, a normal value $V \\sim N(p_0, \\sigma_v^2)$ and\n  independent normal noise orders of variances $\\sigma_u^2\\,\\Delta t_n > 0$, the difference\n  equations for $(\\lambda_n, \\beta_n, \\alpha_n, \\delta_n, \\Sigma_n)$ have exactly one solution with\n  $\\lambda_n(1 - \\alpha_n\\lambda_n) > 0$. The linear rule with the slopes $\\lambda_n$ is part of an\n  equilibrium. In every equilibrium with square-integrable orders that depend on the value and the\n  past prices, and whose price is affine in the current order flow with constant slope and Borel in\n  the past order flow, almost surely the insider orders $\\beta_n \\Delta t_n (V - p_{n-1})$, the\n  price moves by $\\lambda_n$ times the order flow, the conditional variance of $V$ after auction $n$\n  is $\\Sigma_n$, and the conditional expected profit from auction $n$ on is\n  $\\alpha_{n-1}(V - p_{n-1})^2 + \\delta_{n-1}$ (Kyle 1985, Theorem 2). The pricing rule is the\n  linear one at almost every order flow.",
+  "name": "MathFinLib.KyleSequential.kyleSequentialEquilibrium",
+  "module": "MathFinLib.Markets.Microstructure.KyleSequential",
+  "line": 1144,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:kyle-sequential",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/KyleSequential.lean"}]
