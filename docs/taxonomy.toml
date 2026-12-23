@@ -63,13 +63,14 @@ landmarks = [
 [[cell]]
 key = "probability/martingales"
 title = "Continuous martingales"
-blurb = "changes of measure, localisation, brackets, convergence, stopped and time-changed processes, and the integral against a continuous semimartingale"
+blurb = "changes of measure, localisation, brackets, convergence, stopped and time-changed processes, and the integral against a semimartingale, jumps included"
 modules = ["MathFinLib.Probability.Martingales"]
 subjects = ["MSC 60G44", "MSC 60G48"]
 landmarks = [
   "MathFinLib.BracketCompensator.condExp_sq_sub_bracket",
   "MathFinLib.LevyCharacterization.isBrownianReal_of_localMartingale",
   "MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le",
+  "MathFinLib.IsSemimartingale.exists_isIntegralOperator",
 ]
 
 [[cell]]
@@ -157,7 +158,7 @@ modules = [
   "MathFinLib.Contracts", "MathFinLib.Pricing.Market", "MathFinLib.Pricing.Numeraire",
   "MathFinLib.Pricing.Value", "MathFinLib.Pricing.OneDateMarket", "MathFinLib.Pricing.StockPriceModel",
   "MathFinLib.Pricing.RevealedMarket",
-  "MathFinLib.Pricing.RevealedMarketNotIntegrable",
+  "MathFinLib.Pricing.RevealedMarketNotIntegrable", "MathFinLib.Pricing.RevealedMarketGains",
   "MathFinLib.Pricing.EquivMartingaleMeasure", "MathFinLib.Pricing.FTAP", "MathFinLib.Pricing.NoArbitrageCore",
   "MathFinLib.Pricing.ContinuousMarket", "MathFinLib.Pricing.DiscreteMarket",
   "MathFinLib.Pricing.ContinuousSelfFinancing", "MathFinLib.Pricing.ContinuousSimpleSelfFinancing",

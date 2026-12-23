@@ -1109,6 +1109,46 @@ not an instance and keeps its proof.
 Not proved: superhedging of American claims, and a criterion for the existence of a superhedging
 capital known at time zero.
 
+### The stochastic integral of semimartingales with jumps (2026-12-23)
+
+Five `full` entries: `sc-local-martingale-integrator`, `sc-general-semimartingale-integral` and
+`sc-semimartingale-integral-decomposition` in benchmarks/stochastic_calculus.json,
+`mf-jump-price-gains` and `mf-revealed-market-gains` in benchmarks/no_arbitrage.json. New folder
+`Probability/Martingales/Semimartingale` with six modules, and `Pricing/RevealedMarketGains`.
+
+- A semimartingale is `X₀ + M + A` with a càdlàg local martingale `M` and an adapted càdlàg process
+  `A` of locally bounded variation. For a finite measure and a filtration complete for it, `X` has
+  exactly one integral of the locally bounded predictable processes
+  (`MathFinLib.IsSemimartingale.exists_isIntegralOperator`): adapted and càdlàg, linear, equal to the
+  elementary sum on simple integrands, continuous under dominated convergence. Before, the integral
+  was defined for continuous semimartingales. The new one agrees with it
+  (`MathFinLib.IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`), and at each time it is a
+  stochastic integral in the sense of BrownianMotion's `IsStochasticIntegral`
+  (`MathFinLib.IsIntegralOperator.isStochasticIntegral`).
+- The filtration need not be right-continuous. Without that a predictable process with bounded paths
+  need not be locally bounded, because the definition asks for stopping times of the filtration.
+- The proof has no decomposition of `M`. The Doléans measure of the submartingale `√(1 + M²)`
+  controls the elementary integrals against a martingale in probability
+  (`MathFinLib.isIntegrator_of_isLocalMartingale`). The approach through control measures is in the
+  spirit of Bichteler (1981) and Métivier–Pellaumail (1977); neither text was read.
+- Against a process of finite variation the integral is the Stieltjes integral along the paths, also
+  as an integral against Mathlib's vector measure of a path
+  (`MathFinLib.IsIntegralOperator.ae_eq_setIntegral_vectorMeasure`).
+- In a market with a local pricing law and a càdlàg deflated price, the gain of a predictable locally
+  bounded holding is the same integral under every equivalent law
+  (`MathFinLib.Market.isIntegralOperator_holdingGain`).
+- For a value revealed at a random time the gain is the holding at that time times the jump
+  (`MathFinLib.Market.holdingGain_revealed`). The time may have any law. If the value is independent
+  of the time and quoted at its mean, and the units held at the revelation are integrable, the gain
+  is integrable and has mean zero (`MathFinLib.Market.mean_holdingGain_revealed_prod`).
+
+Not proved: that every integrator is a semimartingale (Bichteler–Dellacherie), that `∫ H dM` is a
+local martingale when `M` jumps, the integral of processes which are not locally bounded, Itô's
+formula with jumps, and any statement about arbitrage for prices with jumps.
+
+The [worked example](../MathFinLibExamples/Applications/JumpGains.lean) trades an announcement which
+moves a price from 100 to 110 or 90.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
@@ -5471,7 +5511,8 @@ is proved on the way for every `p < ∞` and every measure
 (`tendsto_eLpNorm_sub_of_dominated_convergence`).
 
 Scope. The integrator is an Itô integral against a Brownian motion. The integral against a
-continuous semimartingale, for locally bounded integrands, is `sc-semimartingale-integral`.
+continuous semimartingale, for locally bounded integrands, is `sc-semimartingale-integral`; the one
+against a semimartingale with jumps is `sc-general-semimartingale-integral`.
 As in the upstream `SIntegral`, the integral is the terminal value; the process `t ↦ ∫₀ᵗ` is not
 part of the statement. The driver and the domain are `L²` objects: the localised domain
 (`∫ X² d⟨M⟩ < ∞` almost surely) is not covered, and no maximality of the domain is claimed. `itoIntegralAgainst_unique`, uniqueness among continuous linear maps on

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Martingales.QuadraticSums
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
+public import MathFinLib.Probability.Martingales.DoleansMeasure
 
 /-!
 # The quadratic variation of a continuous martingale
@@ -27,7 +28,8 @@ The bracket of an unbounded martingale or of a local martingale is constructed i
 
 ## Main definitions
 
-* `IsIncreasingProcess`: continuous, adapted, nondecreasing, started at `0`.
+* `IsIncreasingProcess`: continuous, adapted, nondecreasing, started at `0`; the increasing
+  processes `IsCadlagIncreasing` with continuous paths.
 * `IsBracket`: `A` is a bracket of `M`.
 
 ## Main results
@@ -56,13 +58,12 @@ open scoped NNReal ENNReal Topology
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {M A A' : ℝ≥0 → Ω → ℝ} {K : ℝ}
 
-/-- `A` is an **increasing process**: adapted, with continuous nondecreasing paths, started at
-`0`. -/
-structure IsIncreasingProcess (𝓕 : Filtration ℝ≥0 mΩ) (A : ℝ≥0 → Ω → ℝ) : Prop where
-  adapted : StronglyAdapted 𝓕 A
+/-- `A` is a **continuous increasing process**: adapted, with continuous nondecreasing paths,
+started at `0`. Its path measures and its integral are those of `IsCadlagIncreasing`. -/
+structure IsIncreasingProcess (𝓕 : Filtration ℝ≥0 mΩ) (A : ℝ≥0 → Ω → ℝ) : Prop
+    extends IsCadlagIncreasing 𝓕 A where
   continuous : ∀ ω, Continuous fun t ↦ A t ω
-  zero : ∀ ω, A 0 ω = 0
-  mono : ∀ ω, Monotone fun t ↦ A t ω
+  rightContinuous := fun ω ↦ (continuous ω).isRightContinuous
 
 /-- `A` is a bracket (quadratic variation) of `M`: an increasing process such that `M² − A` is a
 martingale. -/
@@ -71,9 +72,6 @@ structure IsBracket (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (M A : ℝ�
   martingale : Martingale (fun t ω ↦ M t ω ^ 2 - A t ω) 𝓕 P
 
 namespace IsBracket
-
-theorem nonneg (hA : IsBracket 𝓕 P M A) (t : ℝ≥0) (ω : Ω) : 0 ≤ A t ω :=
-  (hA.zero ω).symm.trans_le (hA.mono ω zero_le)
 
 theorem integrable (hA : IsBracket 𝓕 P M A) {t : ℝ≥0}
     (hM : Integrable (fun ω ↦ M t ω ^ 2) P) : Integrable (A t) P :=
@@ -373,7 +371,8 @@ theorem exists_isBracket [IsProbabilityMeasure P] [𝓕.IsComplete P] (hM : Mart
     change A s ω ≤ A t ω
     rw [hAT s, hAT t]
     exact hon ⟨zero_le, min_le_right _ _⟩ ⟨zero_le, min_le_right _ _⟩ (min_le_min hst le_rfl)
-  refine ⟨A, ⟨⟨hAm, hAc, fun ω ↦ ?_, hAmono⟩, ?_⟩, hAT, ?_⟩
+  refine ⟨A, ⟨{ adapted := hAm, continuous := hAc, zero := fun ω ↦ ?_, mono := hAmono }, ?_⟩,
+    hAT, ?_⟩
   · by_cases hω : ω ∈ G
     · rw [hAon hω, zero_min, h0, hN0 ω fun n ↦ dyadicCross_zero n ω]
       ring

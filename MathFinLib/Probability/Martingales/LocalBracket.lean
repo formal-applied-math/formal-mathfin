@@ -59,19 +59,6 @@ open scoped NNReal ENNReal Topology
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {M A : ℝ≥0 → Ω → ℝ}
 
-/-- The probability that the `n`-th time of a localising sequence comes before `T` tends to
-`0`. -/
-theorem _root_.ProbabilityTheory.IsLocalizingSequence.tendsto_measure_le [IsFiniteMeasure P]
-    {σ : ℕ → Ω → WithTop ℝ≥0} (hσ : IsLocalizingSequence 𝓕 σ P) (T : ℝ≥0) :
-    Tendsto (fun n ↦ P {ω | σ n ω ≤ T}) atTop (𝓝 0) := by
-  have h := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure (μ := P) atTop
-    (A := ∅) (As := fun n ↦ {ω | σ n ω ≤ T}) MeasurableSet.empty
-    (fun n ↦ (𝓕.le T) _ (hσ.isStoppingTime n T))
-    (hσ.tendsto_top.mono fun ω hω ↦ by
-      filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))] with n hn
-      exact iff_of_false hn.not_ge (Set.notMem_empty ω))
-  simpa using h
-
 /-- The deterministic times `n` localise. -/
 theorem isLocalizingSequence_natCast (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) :
     IsLocalizingSequence 𝓕 (fun (n : ℕ) (_ : Ω) ↦ ((n : ℝ≥0) : WithTop ℝ≥0)) P where
@@ -93,12 +80,6 @@ theorem stoppedProcess_indicator_of_zero {X : ℝ≥0 → Ω → ℝ} (h0 : ∀ 
     rw [Set.indicator_of_notMem (show ω ∉ {ω : Ω | ⊥ < σ ω} from h), hσ,
       min_eq_right (WithTop.coe_le_coe.2 zero_le), coe_untopA, h0]
 
-theorem stronglyAdapted_stoppedProcess_of_zero {X : ℝ≥0 → Ω → ℝ} (hX : StronglyAdapted 𝓕 X)
-    (hc : ∀ ω, Continuous fun t ↦ X t ω) (h0 : ∀ ω, X 0 ω = 0) {σ : Ω → WithTop ℝ≥0}
-    (hσ : IsStoppingTime 𝓕 σ) : StronglyAdapted 𝓕 (stoppedProcess X σ) := by
-  rw [← stoppedProcess_indicator_of_zero h0]
-  exact hX.stoppedProcess_indicator (fun ω ↦ (hc ω).isCadlag.isRightContinuous) hσ
-
 theorem martingale_stoppedProcess_of_zero [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
     (hX : Martingale X 𝓕 P) (hc : ∀ ω, Continuous fun t ↦ X t ω) (h0 : ∀ ω, X 0 ω = 0)
     {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime 𝓕 σ) :
@@ -110,7 +91,7 @@ theorem martingale_stoppedProcess_of_zero [IsFiniteMeasure P] {X : ℝ≥0 → �
 theorem IsIncreasingProcess.stoppedProcess (hA : IsIncreasingProcess 𝓕 A)
     {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime 𝓕 σ) :
     IsIncreasingProcess 𝓕 (MeasureTheory.stoppedProcess A σ) where
-  adapted := stronglyAdapted_stoppedProcess_of_zero hA.adapted hA.continuous hA.zero hσ
+  adapted := stronglyAdapted_stoppedProcess hA.adapted hA.rightContinuous hσ
   continuous ω := continuous_stoppedProcess hA.continuous σ ω
   zero ω := by simp only [MeasureTheory.stoppedProcess, untopA_min_zero, hA.zero]
   mono ω _ _ hst := hA.mono ω <|
@@ -308,7 +289,8 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
       · exact h 0
       · obtain ⟨T, hT⟩ := h 0
         rw [hT 0 le_rfl, (hB T).zero]
-    refine ⟨Y, ⟨⟨hYad, hYc, hY0, fun ω s t hst ↦ ?_⟩, ?_⟩⟩
+    refine ⟨Y, ⟨{ adapted := hYad, continuous := hYc, zero := hY0
+                  mono := fun ω s t hst ↦ ?_ }, ?_⟩⟩
     · rcases hYpath ω with h | h
       · simp only [h]
         exact le_rfl
@@ -360,7 +342,8 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
       change A s ω ≤ A t ω
       rw [hn s hst, hn t le_rfl]
       exact (hB n).mono ω hst
-  have hAinc : IsIncreasingProcess 𝓕 A := ⟨hAad, hAc, hA0, hAmono⟩
+  have hAinc : IsIncreasingProcess 𝓕 A :=
+    { adapted := hAad, continuous := hAc, zero := hA0, mono := hAmono }
   have hbr (n : ℕ) : IsBracket 𝓕 P (N n) (stoppedProcess A (σ n)) :=
     (hB n).congr_ae (hAinc.stoppedProcess (hσ.isStoppingTime n)) (hNm n).stronglyAdapted
       ((hAstop n).mono fun _ hω t ↦ (hω t).symm)

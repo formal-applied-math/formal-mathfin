@@ -2167,7 +2167,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The direction from a local pricing law to no arbitrage, for continuous prices and locally bounded holdings. That such a law exists when there is no arbitrage is not part of the statement. The gains are integrals taken under Q; that another local pricing law gives the same gains is not stated."
+        "formalization_scope": "The direction from a local pricing law to no arbitrage, for continuous prices and locally bounded holdings. That such a law exists when there is no arbitrage is not part of the statement. The gains are integrals taken under Q; that every local pricing law gives the same gains, on a filtration complete for the law of the market, is in entry mf-jump-price-gains."
       }
     },
     {
@@ -2254,6 +2254,62 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Itô prices of a finite Brownian family with continuous paths, null sets in the initial information, one finite horizon; no jumps, dividends or consumption. Integrability is asked for the gain of the whole portfolio along almost every path, not for each asset, and it carries over between the two units in both directions. The library's one-stock notion IsSelfFinancing asks for the integrability of each gain separately. For it the equivalence with a bank account between two positive constants is proved with the condition that the interest on the bank holdings is integrable (MathFinLib.ContinuousMarket.isSelfFinancing_deflated_iff). In the Black–Scholes market with σ ≠ 0 the condition holds by itself (MathFinLib.Contracts.BlackScholes.isSelfFinancing_itoMarket_iff_discounted_of_ne_zero). A market without noise shows that it cannot be dropped in general (MathFinLibExamples/Applications/NumeraireChange.lean). Admissibility is not treated. The two sources were not opened for this entry; the paper is cited without a theorem number. Lives in MathFinLib/Pricing/SelfFinancingNumeraire.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-price-gains",
+      "name": "Trading Gains Against a Price with Jumps Do Not Depend on the Pricing Law",
+      "description": "Let a market have a finite law P, a filtration complete for P and a local pricing law Q up to T, and let the deflated price of an asset have càdlàg paths on [0, T]. The gain of a predictable locally bounded holding of the asset is its stochastic integral against the deflated price stopped at T. (i) The gains are the integral under every finite measure with the null sets of P, hence under P, under Q and under every other local pricing law. (ii) On a simple holding the gain is the sum of the holdings times the increments of the deflated price, almost surely at all times up to T. (iii) For every ε > 0 there is a level that the gains of a predictable holding with values in [-1, 1] reach on [0, T] with P-probability at most ε, the same level for all these holdings. (iv) If the price is a continuous semimartingale under P, a probability measure, then the integral of a holding against it and the one built from the bracket of the price under the pricing law Q are indistinguishable.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\ntheorem jump_price_gains {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n    [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : Q ∈ M.localPricingLaws T) (i : ι) (hc : ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) :\n    (∀ (R : Measure Ω) [IsFiniteMeasure R], R ≪ M.P → M.P ≪ R →\n      IsIntegralOperator M.𝓕 R (M.priceGain T i) (M.holdingGain T i)) ∧\n    (∀ V : SimpleProcess ℝ M.𝓕, ∀ᵐ ω ∂M.P, ∀ t ≤ T, M.holdingGain T i (Function.uncurry ⇑V) t ω\n      = ∑ p ∈ V.value.support,\n        V.value p ω * (M.deflated i (min p.2 t) ω - M.deflated i (min p.1 t) ω)) ∧\n    ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : ℝ≥0, ∀ H : ℝ≥0 × Ω → ℝ, StronglyMeasurable[M.𝓕.predictable] H →\n      (∀ z, |H z| ≤ 1) → M.P {ω | K ≤ supUpTo T (M.holdingGain T i H) ω} ≤ ε :=\n  ⟨fun _ _ hR hR' ↦ Market.isIntegralOperator_holdingGain hQ i hc hR hR',\n    Market.holdingGain_simple hQ i hc,\n    fun _ hε ↦ Market.exists_forall_measure_holdingGain_le hQ i hc hε⟩\n\ntheorem continuous_price_gains_agree {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n    [IsProbabilityMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] [M.𝓕.IsComplete Q] (hQ : Q ∈ M.localPricingLaws T) {i : ι}\n    {H : ℝ≥0 × Ω → ℝ} {A N Y : ℝ≥0 → Ω → ℝ} {hI : IsIntegrandFor M.𝓕 Q (M.priceGain T i) A H}\n    (hY : IsSemimartingaleIntegral M.𝓕 M.P (M.priceGain T i) H Y)\n    (hN : IsLocalMartingaleIntegral hI N) : ∀ᵐ ω ∂M.P, ∀ t, Y t ω = N t ω :=\n  Market.isSemimartingaleIntegral_ae_eq hQ hY hN\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading (Stochastic Processes and their Applications 11, 1981); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. One asset; the gain of a portfolio is the sum of the gains in its assets. That a local pricing law exists is a hypothesis. It is not shown that the gains are local martingales under Q when the price jumps, and nothing is said about arbitrage; for continuous prices that is entry mf-integral-gains-no-arbitrage. For continuous prices the gains agree with the ones of that entry, whichever local pricing law is used there (Market.integralGains_ae_eq_holdingGain, Market.integralGains_ae_eq). Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-revealed-market-gains",
+      "name": "Trading a Price That Jumps Once at a Random Time",
+      "description": "In the revealed market the discounted price is a quote s₀ before a random time θ and D from θ on, under a finite law P. The law of θ is arbitrary, and the filtration need not be complete. Let H be a predictable locally bounded holding. (i) Almost surely, at every time t, the gain of H stopped at T is H at the time θ times D − s₀ if 0 < θ ≤ t ∧ T, and 0 otherwise. (ii) Let the value be drawn from a probability law μ, independently of the time θ, be integrable and be quoted at its mean. If the number of units held at θ, counted when 0 < θ ≤ t ∧ T, is integrable, then the gain of H at the time t is integrable and has mean 0. (iii) This holds for every bounded predictable H.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.RevealedMarketGains\n\nopen MathFinLib MathFinLib.Market MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem revealed_market_gain {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {D θ : Ω → ℝ}\n    {hD : Measurable D} {hθ : Measurable θ} {s₀ r : ℝ} {T : ℝ≥0} {H : ℝ≥0 × Ω → ℝ}\n    [IsFiniteMeasure P] (hH : StronglyMeasurable[(revealedFiltration θ).predictable] H)\n    (hb : IsLocallyBounded (revealedFiltration θ) P H) :\n    ∀ᵐ ω ∂P, ∀ t, (revealed P hD hθ s₀ r).holdingGain T () H t ω\n      = if 0 < θ ω ∧ θ ω ≤ (min t T : ℝ≥0) then H ((θ ω).toNNReal, ω) * (D ω - s₀) else 0 :=\n  Market.holdingGain_revealed hH hb\n\nvariable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {ν : Measure Ω'} [IsProbabilityMeasure ν] {X : Ω → ℝ}\n  {hX : Measurable fun ω : Ω × Ω' ↦ X ω.1} {g : Ω' → ℝ} {hg : Measurable fun ω : Ω × Ω' ↦ g ω.2}\n  {r : ℝ} {T : ℝ≥0} {H : ℝ≥0 × Ω × Ω' → ℝ}\n\ntheorem revealed_market_mean_gain (hint : Integrable X μ)\n    (hH : StronglyMeasurable[(revealedFiltration fun ω : Ω × Ω' ↦ g ω.2).predictable] H)\n    (hb : IsLocallyBounded (revealedFiltration fun ω : Ω × Ω' ↦ g ω.2) (μ.prod ν) H) {t : ℝ≥0}\n    (hi : Integrable (fun ω : Ω × Ω' ↦ if 0 < g ω.2 ∧ g ω.2 ≤ (min t T : ℝ≥0)\n      then H ((g ω.2).toNNReal, ω) else 0) (μ.prod ν)) :\n    Integrable ((revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t) (μ.prod ν) ∧\n      ∫ ω, (revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t ω ∂μ.prod ν = 0 :=\n  Market.mean_holdingGain_revealed_prod hint hH hb hi\n\ntheorem revealed_market_mean_gain_of_bounded (hint : Integrable X μ)\n    (hH : StronglyMeasurable[(revealedFiltration fun ω : Ω × Ω' ↦ g ω.2).predictable] H) {c : ℝ}\n    (hc : ∀ z, |H z| ≤ c) (t : ℝ≥0) :\n    Integrable ((revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t) (μ.prod ν) ∧\n      ∫ ω, (revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t ω ∂μ.prod ν = 0 :=\n  Market.mean_holdingGain_revealed_prod_of_bounded hint hH hc t\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading (Stochastic Processes and their Applications 11, 1981), for gains as stochastic integrals; the computation is not in the paper",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration of the revealed market knows every event from θ on and before θ only that nothing is revealed. It is not assumed to be complete: the gain is given by an explicit integral operator. Statement (i) needs no pricing law. In (ii) the mean is computed under the law of the market, which there is a pricing measure. The market has one jump and no trading costs. Lives in MathFinLib/Pricing/RevealedMarketGains.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

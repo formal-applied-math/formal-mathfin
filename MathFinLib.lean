@@ -471,6 +471,12 @@ public import MathFinLib.Probability.Martingales.LocalBracket
 public import MathFinLib.Probability.Martingales.LocalIntegral
 public import MathFinLib.Probability.Martingales.QuadraticSums
 public import MathFinLib.Probability.Martingales.SemimartingaleIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.Integrator
+public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
+public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
+public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegrator
+public import MathFinLib.Probability.Martingales.Semimartingale.Integral
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
@@ -705,6 +711,7 @@ public import MathFinLib.Pricing.OneDateMarket
 public import MathFinLib.Pricing.StockPriceModel
 public import MathFinLib.Pricing.RevealedMarket
 public import MathFinLib.Pricing.RevealedMarketNotIntegrable
+public import MathFinLib.Pricing.RevealedMarketGains
 public import MathFinLib.Pricing.Parity
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue

@@ -99,11 +99,16 @@ filtration is an Itô integral, which is completeness.
 * The integral against a continuous semimartingale, for a predictable locally bounded integrand:
   `IsSemimartingaleDecomposition.exists_integral`
   (`Probability/Martingales/SemimartingaleIntegral.lean`).
+* The integral against a semimartingale with jumps, for a predictable locally bounded integrand:
+  `IsSemimartingale.exists_isIntegralOperator`
+  (`Probability/Martingales/Semimartingale/Integral.lean`), existence and uniqueness. It rests on
+  `isIntegrator_of_isLocalMartingale`: the Doléans measure of `√(1 + M²)` controls the elementary
+  integrals against `M`.
 
 Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
 density is a martingale under weaker conditions. Itô's formula is proved for processes driven by Brownian motions, not for a general
-continuous semimartingale. In the Brownian market the hedge is not identified with an explicit
+semimartingale, continuous or with jumps. In the Brownian market the hedge is not identified with an explicit
 integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
 
 A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and

@@ -227,13 +227,14 @@ finite trading grid ending at positive time.
 
 ## Scope
 
-The proofs work directly with the specified limits of trading gains. The integral against a
-continuous semimartingale is in
-[`SemimartingaleIntegral`](../MathFinLib/Probability/Martingales/SemimartingaleIntegral.lean), and
-[`IntegralGains`](../MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean) proves that a local
-pricing law excludes arbitrage by predictable locally bounded holdings when the total gain is
-bounded below. The gains there are integrals against the deflated prices under that law. Two steps
-remain open: that the limits of trading gains are stochastic integrals
+The proofs work directly with the specified limits of trading gains. The integral of a locally
+bounded process against a semimartingale, jumps included, is in
+[`Semimartingale/Integral`](../MathFinLib/Probability/Martingales/Semimartingale/Integral.lean).
+[`IntegralGains`](../MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean) takes the gains of
+predictable locally bounded holdings as such integrals against the deflated prices. When the market
+has a local pricing law they are the same under every equivalent law, also when the price jumps. For
+continuous prices a local pricing law excludes arbitrage by these holdings when the total gain is
+bounded below. Two steps remain open: that the limits of trading gains are stochastic integrals
 ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), and jumps in the first theorem
 ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The
 [coverage table](coverage.md) lists the corresponding corpus statements.

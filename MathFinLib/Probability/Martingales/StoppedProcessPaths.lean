@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Init
+public import BrownianMotion.Auxiliary.Adapted
 public import Mathlib.Probability.Process.Stopping
 
 /-!
@@ -26,6 +27,8 @@ stopping, and share these.
 * `stoppedProcess_indicator_eq`: when every `ρ ω` is positive, the indicator `{⊥ < ρ}` inside a
   stopped process changes nothing.
 * `continuous_stoppedProcess`: a stopped process has continuous paths when `X` does.
+* `stronglyAdapted_stoppedProcess`: an adapted right-continuous process stays adapted when stopped
+  at a stopping time.
 
 ## Tags
 
@@ -38,7 +41,7 @@ MSC 60G07
 namespace MathFinLib
 
 open MeasureTheory
-open scoped NNReal
+open scoped NNReal Topology
 
 variable {Ω : Type*} {X : ℝ≥0 → Ω → ℝ}
 
@@ -84,5 +87,11 @@ theorem continuous_stoppedProcess (hcont : ∀ ω, Continuous fun t ↦ X t ω)
     (ρ : Ω → WithTop ℝ≥0) (ω : Ω) :
     Continuous fun t ↦ stoppedProcess X ρ t ω :=
   (hcont ω).comp (continuous_untopA_min (ρ ω))
+
+/-- An adapted process with right-continuous paths stopped at a stopping time is adapted. -/
+theorem stronglyAdapted_stoppedProcess {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 mΩ}
+    (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, IsRightContinuous (X · ω))
+    {ρ : Ω → WithTop ℝ≥0} (hρ : IsStoppingTime 𝓕 ρ) : StronglyAdapted 𝓕 (stoppedProcess X ρ) :=
+  ((ha.isStronglyProgressive_of_rightContinuous hc).stoppedProcess hρ).stronglyAdapted
 
 end MathFinLib

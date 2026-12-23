@@ -521,23 +521,6 @@ lemma uncurry_marshalStepSP_eq_clamp (hBmeas : ∀ t, Measurable (B t)) (T : ℝ
   simp_rw [hconst]
   rw [← Finset.mul_sum, sum_cell_indicator_eq_one hBmeas T V hle hmpN hs0 hsT, mul_one]
 
-/-- **`clampM` is a contraction toward any in-range target.** For `|g| ≤ M`,
-`|clampM M x − g| ≤ |x − g|` — the pointwise inequality behind the L² bound
-`‖clampM C (⇑Vⁿ) − θ‖ ≤ ‖⇑Vⁿ − θ‖` (clamping toward a bounded `θ` only helps). -/
-lemma clampM_dist_le {M g x : ℝ} (hg : |g| ≤ M) : |clampM M x - g| ≤ |x - g| := by
-  rw [abs_le] at hg
-  obtain ⟨hg1, hg2⟩ := hg
-  unfold clampM
-  rcases le_total x (-M) with hx | hx
-  · rw [min_eq_right (by linarith), max_eq_left hx,
-      abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
-    linarith
-  · rcases le_total x M with hx2 | hx2
-    · rw [min_eq_right hx2, max_eq_right hx]
-    · rw [min_eq_left hx2, max_eq_right (by linarith),
-        abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
-      linarith
-
 /-! ### L² convergence of the clamped marshalled approximant
 
 Working now over a probability measure `μ`: the clamped marshalled process converges to `θ̂` in the

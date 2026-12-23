@@ -107,10 +107,11 @@ the Lean statements of selected results below and describes the scope of each.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
-  The continuous-path pricing theorems use limits of localized gains. The integral against a
-  continuous semimartingale is defined; showing that those limits are such integrals
-  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and handling jumps
-  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
+  The pricing theorems in continuous time ask for continuous prices and use limits of localized
+  gains. The integral of a locally bounded process against a semimartingale is defined, jumps
+  included; showing that those limits are such integrals
+  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and proving the theorems for
+  prices with jumps ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
   The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
   random start and predictable coefficients without global bounds, and functions with one
   continuous time derivative and two continuous space derivatives on an open set of times and

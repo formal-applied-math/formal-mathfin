@@ -58,7 +58,9 @@ The next rungs, each carried by an open issue; the blueprint's
   ([#607](https://github.com/formal-applied-math/mathfinlib/issues/607)). The next step is to
   identify the limits with admissible stochastic integrals and extend the first theorem to
   locally bounded semimartingales with jumps
-  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
+  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The integral of a locally
+  bounded process against such a price is in the library
+  (`IsSemimartingale.exists_isIntegralOperator`).
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
   ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
   ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
