@@ -3777,6 +3777,34 @@
         "formalization_status": "full",
         "formalization_scope": "The price drifts at the rate r under the law used. The martingale is proved by conditioning the discounted payoff, not from the pricing equation; the example PutPricingEquation takes that second route."
       }
+    },
+    {
+      "id": "mf-basket-call-from-covariance",
+      "name": "A Basket Call Priced from the Covariance Matrix",
+      "description": "In a money market at the rate r let the discounted prices of finitely many assets be continuous martingales up to T under a pricing measure Q, with covariations C₀ t for a constant matrix C₀, and let the spot prices x be known. For weights w of either sign with v = wᵀC₀w T > 0, the call with strike K on the basket w is priced at (w·x - e^{-rT}K) Φ(d) + √v φ(d), d = (w·x - e^{-rT}K)/√v. No Brownian motion is part of the data, and C₀ may be singular. If T > 0, C₀ is positive semidefinite; and for every positive semidefinite C₀, every r and every x there is such a market.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.CovarianceMarket\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal Matrix\n\ntheorem basket_call_from_covariance {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}\n    {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω} {C₀ : Matrix ι ι ℝ}\n    (h : M.HasCovarianceRate T Q fun _ _ ↦ C₀) (hQ : M.IsPricingMeasure T Q) {r : ℝ}\n    (hr : M.IsMoneyMarket r) {x : ι → ℝ} (hx : ∀ i, ∀ᵐ ω ∂Q, M.asset i 0 ω = x i)\n    (w : ι → ℝ) (K : ℝ) {v : ℝ}\n    (hv : w ⬝ᵥ C₀ *ᵥ w * T = v) (hv0 : 0 < v) :\n    M.price Q (TerminalClaim.basketCall w K T)\n      = (w ⬝ᵥ x - Real.exp (-r * T) * K) * Phi ((w ⬝ᵥ x - Real.exp (-r * T) * K) / √v)\n        + √v * gaussianPDFReal 0 1 ((w ⬝ᵥ x - Real.exp (-r * T) * K) / √v) :=\n  Market.HasCovarianceRate.price_basketCall h hQ hr hx w K hv hv0\n\n/-- The covariance rate is positive semidefinite. -/\ntheorem covariance_rate_posSemidef {Ω ι : Type*} [Finite ι] {mΩ : MeasurableSpace Ω}\n    {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω} [IsProbabilityMeasure Q] {C₀ : Matrix ι ι ℝ}\n    (h : M.HasCovarianceRate T Q fun _ _ ↦ C₀) (hT : 0 < T) : C₀.PosSemidef :=\n  Market.HasCovarianceRate.posSemidef h hT\n\n/-- The hypotheses can be met for every positive semidefinite matrix. -/\ntheorem covariance_market_exists {ι : Type} [Finite ι] {C₀ : Matrix ι ι ℝ} (hC₀ : C₀.PosSemidef)\n    (r : ℝ) (x : ι → ℝ) :\n    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (M : Market ι Ω), M.IsMoneyMarket r ∧\n      (∀ i ω, M.asset i 0 ω = x i) ∧\n      ∀ T, M.IsPricingMeasure T M.P ∧ M.HasCovarianceRate T M.P fun _ _ ↦ C₀ :=\n  Market.exists_hasCovarianceRate hC₀ r x\n"
+      },
+      "metadata": {
+        "reference": "L. Bachelier, Théorie de la spéculation (1900), for one asset; I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.4.2, for the Brownian motions",
+        "citations": [
+          {
+            "key": "Bachelier1900"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The covariance rates are those of the discounted prices and are constant and known. The case v = 0, in which the payoff is almost surely constant, is excluded. For a covariance rate that varies with time and outcome the library has the representation of the prices by Brownian motions (Market.HasCovarianceRate.exists_brownianFamily) and no pricing formula. Lives in MathFinLib/Pricing/CovarianceMarket.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

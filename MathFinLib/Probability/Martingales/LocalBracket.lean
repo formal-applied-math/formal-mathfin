@@ -1,13 +1,15 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Probability.Martingales.ContinuousBracket
 public import MathFinLib.Probability.Brownian.ExitTime
 public import Mathlib.MeasureTheory.Integral.Indicator
+import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+import BrownianMotion.StochasticIntegral.OptionalSampling
 
 /-!
 # The bracket of a continuous local martingale
@@ -32,6 +34,11 @@ agree up to the stopping times of an increasing sequence.
 * `exists_isLocalBracket`: it has one.
 * `IsLocalBracket.tendsto_measure_sqSum`: the dyadic sums of squared increments converge to it,
   uniformly on `[0, T]` in probability.
+* `martingale_mul_stopped_sub`: if `X Y − A` is a local martingale, then
+  `X^τ Y^τ' − A^(min τ τ')` is a martingale, when both stopped factors are bounded. After
+  `min τ τ'` one of the two factors is constant, so the bracket of two local martingales can be read
+  from versions that are localised at different times.
+* `isLocalizingSequence_natCast`: the constant times `n` localise.
 
 ## References
 
@@ -64,6 +71,13 @@ theorem _root_.ProbabilityTheory.IsLocalizingSequence.tendsto_measure_le [IsFini
       filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))] with n hn
       exact iff_of_false hn.not_ge (Set.notMem_empty ω))
   simpa using h
+
+/-- The deterministic times `n` localise. -/
+theorem isLocalizingSequence_natCast (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) :
+    IsLocalizingSequence 𝓕 (fun (n : ℕ) (_ : Ω) ↦ ((n : ℝ≥0) : WithTop ℝ≥0)) P where
+  isStoppingTime _ := isStoppingTime_const 𝓕 _
+  mono := .of_forall fun _ _ _ h ↦ WithTop.coe_le_coe.2 (Nat.cast_le.2 h)
+  tendsto_top := .of_forall fun _ ↦ WithTop.tendsto_coe_atTop.comp tendsto_natCast_atTop_atTop
 
 /-! ### Stopping a process that starts at zero -/
 
@@ -471,5 +485,159 @@ theorem IsLocalBracket.tendsto_measure_sqSum [IsProbabilityMeasure P] [𝓕.IsCo
         measure_mono_ae hsub
     _ ≤ δ / 2 + δ / 2 := (measure_union_le _ _).trans (add_le_add hN hn)
     _ = δ := ENNReal.add_halves δ
+
+/-! ### Two processes stopped at different times -/
+
+/-- What is known at `s` and happens while `s < ρ` is known at `min ρ t`. -/
+theorem measurableSet_inter_lt_min {ρ : Ω → WithTop ℝ≥0} (hρ : IsStoppingTime 𝓕 ρ) {s t : ℝ≥0}
+    (hst : s ≤ t) {F : Set Ω} (hF : MeasurableSet[𝓕 s] F) :
+    MeasurableSet[(hρ.min_const t).measurableSpace] (F ∩ {ω | (s : WithTop ℝ≥0) < ρ ω}) := by
+  have hlt : MeasurableSet[𝓕 s] {ω | (s : WithTop ℝ≥0) < ρ ω} := by
+    have h := (hρ s).compl
+    have e : {ω | ρ ω ≤ (s : WithTop ℝ≥0)}ᶜ = {ω | (s : WithTop ℝ≥0) < ρ ω} := by
+      ext ω
+      exact not_le (a := ρ ω) (b := (s : WithTop ℝ≥0))
+    rwa [e] at h
+  rw [hρ.measurableSet_min_const_iff]
+  refine ⟨(hρ.measurableSet _).2 ⟨?_, fun u ↦ ?_⟩, 𝓕.mono hst _ (hF.inter hlt)⟩
+  · exact le_iSup 𝓕 s _ (hF.inter hlt)
+  rcases le_or_gt u s with hu | hu
+  · have e : F ∩ {ω | (s : WithTop ℝ≥0) < ρ ω} ∩ {ω | ρ ω ≤ (u : WithTop ℝ≥0)} = ∅ := by
+      refine eq_empty_of_forall_notMem fun ω hω ↦ ?_
+      exact (hω.1.2.trans_le hω.2).not_ge (WithTop.coe_le_coe.2 hu)
+    rw [e]
+    exact @MeasurableSet.empty _ (𝓕 u)
+  · exact (𝓕.mono hu.le _ (hF.inter hlt)).inter (hρ u)
+
+/-- **The product of a stopped bounded process with what comes after the stop is a martingale.** -/
+theorem martingale_stopped_mul_sub_stopped [IsProbabilityMeasure P] {X Y : ℝ≥0 → Ω → ℝ}
+    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) (hY : Martingale Y 𝓕 P)
+    (hYc : ∀ ω, Continuous fun t ↦ Y t ω) {ρ : Ω → WithTop ℝ≥0} (hρ : IsStoppingTime 𝓕 ρ) {C : ℝ}
+    (hC : ∀ t ω, ‖stoppedProcess X ρ t ω‖ ≤ C) :
+    Martingale (fun t ω ↦ stoppedProcess X ρ t ω * (Y t ω - stoppedProcess Y ρ t ω)) 𝓕 P := by
+  have hR {Z : ℝ≥0 → Ω → ℝ} (hZ : ∀ ω, Continuous fun t ↦ Z t ω) (ω : Ω) :
+      IsRightContinuous fun t ↦ Z t ω := (hZ ω).isCadlag.isRightContinuous
+  have hst (Z : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) :
+      stoppedProcess Z ρ t = stoppedValue Z fun ω ↦ min (ρ ω) t := by
+    funext ω
+    rw [stoppedProcess, stoppedValue, min_comm]
+  -- the weight and the stopped process at `t` are known at `min ρ t`
+  have hmeas {Z : ℝ≥0 → Ω → ℝ} (hZ : StronglyAdapted 𝓕 Z) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)
+      (t : ℝ≥0) : StronglyMeasurable[(hρ.min_const t).measurableSpace] (stoppedProcess Z ρ t) := by
+    have h := stronglyMeasurable_stoppedValue
+      (hZ.isStronglyProgressive_of_rightContinuous (hR hZc)) (hR hZc) (hρ.min_const t)
+    rwa [← hst] at h
+  have hYρ (t : ℝ≥0) :
+      stoppedProcess Y ρ t =ᵐ[P] P[Y t | (hρ.min_const t).measurableSpace] := by
+    have h := hY.stoppedValue_ae_eq_condExp_of_le_const' (hR hYc) (hρ.min_const t)
+      (n := t) fun ω ↦ min_le_right _ _
+    rwa [← hst] at h
+  have hle (t : ℝ≥0) : (hρ.min_const t).measurableSpace ≤ 𝓕 t := fun A hA ↦
+    ((hρ.measurableSet_min_const_iff A).1 hA).2
+  have key (t : ℝ≥0) := integral_mul_sub_condExp_eq_zero ((hle t).trans (𝓕.le t))
+    (hmeas hX hXc t) (hC t) (hY.integrable t) (hYρ t)
+  refine martingale_iff_setIntegral_eq.2 ⟨fun t ↦ ((hmeas hX hXc t).mono (hle t)).mul
+    ((hY.stronglyAdapted t).sub ((hmeas hY.stronglyAdapted hYc t).mono (hle t))),
+    fun t ↦ (key t).1, fun s t hst F hF ↦ ?_⟩
+  -- split `F` by whether the stop has happened at `s`
+  set G₁ := (F ∩ {ω | ρ ω ≤ (s : WithTop ℝ≥0)}).indicator (stoppedProcess X ρ s) with hG₁
+  set G₂ := (F ∩ {ω | (s : WithTop ℝ≥0) < ρ ω}).indicator (stoppedProcess X ρ t) with hG₂
+  have h1 := integral_mul_sub_condExp_eq_zero (μ := P) (𝓕.le s) (G := G₁) (C := C)
+    (((hmeas hX hXc s).mono (hle s)).indicator (hF.inter (hρ s)))
+    (fun ω ↦ (norm_indicator_le_norm_self _ _).trans (hC s ω)) (hY.integrable t)
+    (hY.condExp_ae_eq hst).symm
+  have h2 := integral_mul_sub_condExp_eq_zero (μ := P) ((hle t).trans (𝓕.le t)) (G := G₂)
+    (C := C) ((hmeas hX hXc t).indicator (measurableSet_inter_lt_min hρ hst hF))
+    (fun ω ↦ (norm_indicator_le_norm_self _ _).trans (hC t ω)) (hY.integrable t) (hYρ t)
+  have hF' := 𝓕.le s _ hF
+  have hsum := (integral_add h1.1 h2.1).trans (by rw [h1.2, h2.2, add_zero])
+  rw [eq_comm, ← sub_eq_zero, ← integral_sub (key t).1.integrableOn (key s).1.integrableOn,
+    ← integral_indicator hF', ← hsum]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+  beta_reduce
+  by_cases hω : ω ∈ F
+  · rw [indicator_of_mem hω]
+    rcases le_or_gt (ρ ω) s with hs | hs
+    · have ht : ρ ω ≤ (t : WithTop ℝ≥0) := hs.trans (WithTop.coe_le_coe.2 hst)
+      have e (Z : ℝ≥0 → Ω → ℝ) : stoppedProcess Z ρ t ω = stoppedProcess Z ρ s ω := by
+        rw [stoppedProcess_eq_of_ge hs, stoppedProcess_eq_of_ge ht]
+      have e1 : G₁ ω = stoppedProcess X ρ s ω := by
+        rw [hG₁, indicator_of_mem]
+        exact ⟨hω, hs⟩
+      have e2 : G₂ ω = 0 := by
+        rw [hG₂, indicator_of_notMem]
+        exact fun h ↦ h.2.not_ge hs
+      rw [e1, e2, e X, e Y]
+      ring
+    · have e1 : G₁ ω = 0 := by
+        rw [hG₁, indicator_of_notMem]
+        exact fun h ↦ hs.not_ge h.2
+      have e2 : G₂ ω = stoppedProcess X ρ t ω := by
+        rw [hG₂, indicator_of_mem]
+        exact ⟨hω, hs⟩
+      rw [e1, e2, stoppedProcess_eq_of_le (u := Y) (i := s) hs.le]
+      ring
+  · have e1 : G₁ ω = 0 := by
+      rw [hG₁, indicator_of_notMem]
+      exact fun h ↦ hω h.1
+    have e2 : G₂ ω = 0 := by
+      rw [hG₂, indicator_of_notMem]
+      exact fun h ↦ hω h.1
+    rw [indicator_of_notMem hω, e1, e2]
+    ring
+
+/-- **The bracket of two processes stopped at different times.** If `X Y - A` is a local
+martingale, then `X^τ Y^τ' - A^(min τ τ')` is a martingale, when `X^τ` and `Y^τ'` are bounded
+martingales and `A` is bounded before `min τ τ'`. -/
+theorem martingale_mul_stopped_sub [IsProbabilityMeasure P] {X Y A : ℝ≥0 → Ω → ℝ}
+    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
+    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, Continuous fun t ↦ Y t ω)
+    (hA : StronglyAdapted 𝓕 A) (hAc : ∀ ω, Continuous fun t ↦ A t ω)
+    (hloc : IsLocalMartingale (fun t ω ↦ X t ω * Y t ω - A t ω) 𝓕 P)
+    {τ τ' : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime 𝓕 τ) (hτ' : IsStoppingTime 𝓕 τ')
+    (hpos : ∀ ω, ⊥ < τ ω) (hpos' : ∀ ω, ⊥ < τ' ω)
+    (hXτ : Martingale (stoppedProcess X τ) 𝓕 P) (hYτ : Martingale (stoppedProcess Y τ') 𝓕 P)
+    {C : ℝ} (hCX : ∀ t ω, ‖stoppedProcess X τ t ω‖ ≤ C)
+    (hCY : ∀ t ω, ‖stoppedProcess Y τ' t ω‖ ≤ C)
+    (hCA : ∀ t ω, ‖stoppedProcess A (fun ω ↦ min (τ ω) (τ' ω)) t ω‖ ≤ C) :
+    Martingale (fun t ω ↦ stoppedProcess X τ t ω * stoppedProcess Y τ' t ω
+      - stoppedProcess A (fun ω ↦ min (τ ω) (τ' ω)) t ω) 𝓕 P := by
+  set ρ : Ω → WithTop ℝ≥0 := fun ω ↦ min (τ ω) (τ' ω) with hρdef
+  have hρ : IsStoppingTime 𝓕 ρ := hτ.min hτ'
+  have eX : stoppedProcess (stoppedProcess X τ) ρ = stoppedProcess X ρ :=
+    stoppedProcess_stoppedProcess_of_le_right fun ω ↦ min_le_left _ _
+  have eY : stoppedProcess (stoppedProcess Y τ') ρ = stoppedProcess Y ρ :=
+    stoppedProcess_stoppedProcess_of_le_right fun ω ↦ min_le_right _ _
+  have hbd {Z : ℝ≥0 → Ω → ℝ} (h : ∀ t ω, ‖Z t ω‖ ≤ C) (t : ℝ≥0) (ω : Ω) :
+      ‖stoppedProcess Z ρ t ω‖ ≤ C := h _ _
+  -- the common part
+  have m0 : Martingale (stoppedProcess (fun t ω ↦ X t ω * Y t ω - A t ω) ρ) 𝓕 P := by
+    refine martingale_stoppedProcess_of_locally_bounded hloc
+      (fun t ↦ ((hX t).mul (hY t)).sub (hA t)) (fun ω ↦ ((hXc ω).mul (hYc ω)).sub (hAc ω)) hρ
+      (fun ω ↦ lt_min (hpos ω) (hpos' ω)) fun T ↦ ⟨C * C + C, fun t _ ω ↦ ?_⟩
+    have h1 := hbd hCX t ω
+    have h2 := hbd hCY t ω
+    rw [eX] at h1
+    rw [eY] at h2
+    refine (norm_sub_le _ _).trans (add_le_add ?_ (hCA t ω))
+    rw [norm_mul]
+    exact mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
+  have m1 := martingale_stopped_mul_sub_stopped hXτ.stronglyAdapted
+    (fun ω ↦ continuous_stoppedProcess hXc τ ω) hYτ
+    (fun ω ↦ continuous_stoppedProcess hYc τ' ω) hρ (hbd hCX)
+  have m2 := martingale_stopped_mul_sub_stopped hYτ.stronglyAdapted
+    (fun ω ↦ continuous_stoppedProcess hYc τ' ω) hXτ
+    (fun ω ↦ continuous_stoppedProcess hXc τ ω) hρ (hbd hCY)
+  rw [eX, eY] at m1 m2
+  convert (m0.add m1).add m2 using 1
+  funext t ω
+  -- after `min τ τ'` one of the two stopped factors is constant
+  have h : (stoppedProcess X τ t ω - stoppedProcess X ρ t ω)
+      * (stoppedProcess Y τ' t ω - stoppedProcess Y ρ t ω) = 0 := by
+    rcases le_total (τ ω) (τ' ω) with h | h <;> simp [stoppedProcess, hρdef, h]
+  have e0 : stoppedProcess (fun t ω ↦ X t ω * Y t ω - A t ω) ρ t ω
+      = stoppedProcess X ρ t ω * stoppedProcess Y ρ t ω - stoppedProcess A ρ t ω := rfl
+  simp only [Pi.add_apply, e0]
+  linear_combination h
 
 end MathFinLib

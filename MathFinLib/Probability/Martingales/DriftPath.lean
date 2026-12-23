@@ -21,7 +21,7 @@ pathwise integral `A_t(ω) = ∫₀ᵗ b_s(ω) ds` and what holds on every singl
 ## Main results
 
 * `driftPath_sub`: the increment of the drift path over `(s, t]` is the integral of the rate
-  over `(s, t]`.
+  over `(s, t]`; `driftPath_sub_of_integrableOn` asks only that the rate be integrable.
 * `abs_driftPath_sub_le`: the drift path is Lipschitz in time, with the bound of the rate as
   constant.
 * `continuous_driftPath`: the drift path is continuous.
@@ -58,11 +58,14 @@ theorem driftPath_congr {b' : ℝ≥0 → Ω → ℝ} {t : ℝ≥0} {ω : Ω}
     (h : ∀ s ∈ Set.Ioc 0 t, b s ω = b' s ω) : driftPath b t ω = driftPath b' t ω :=
   setIntegral_congr_fun measurableSet_Ioc h
 
+/-- The drift path of the constant rate `c` is `∫₀ᵗ c ds = t c`. -/
+theorem driftPath_const (c : ℝ) (t : ℝ≥0) (ω : Ω) : driftPath (fun _ _ ↦ c) t ω = t * c := by
+  rw [driftPath, setIntegral_const, smul_eq_mul, measureReal_def, timeMeasure_Ioc,
+    NNReal.coe_zero, sub_zero, ENNReal.toReal_ofReal t.coe_nonneg]
+
 /-- The drift path of the constant rate `1` is the time: `∫₀ᵗ 1 ds = t`. -/
 theorem driftPath_one (t : ℝ≥0) (ω : Ω) : driftPath (fun _ _ ↦ (1 : ℝ)) t ω = t := by
-  rw [driftPath, setIntegral_const, smul_eq_mul, mul_one, measureReal_def, timeMeasure_Ioc,
-    NNReal.coe_zero, sub_zero]
-  exact ENNReal.toReal_ofReal t.coe_nonneg
+  rw [driftPath_const, mul_one]
 
 /-- A bounded continuous path is integrable over a bounded interval of time. -/
 theorem integrableOn_Ioc {ω : Ω} (hb_cont : Continuous fun s ↦ b s ω) {Cb : ℝ}
@@ -71,14 +74,21 @@ theorem integrableOn_Ioc {ω : Ω} (hb_cont : Continuous fun s ↦ b s ω) {Cb :
   Measure.integrableOn_of_bounded (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top)
     hb_cont.aestronglyMeasurable (ae_of_all _ fun s ↦ (Real.norm_eq_abs _).trans_le (hb_bdd s))
 
-/-- The increment of the drift path over `(s, t]` is the integral of the rate over it. -/
-theorem driftPath_sub {ω : Ω} (hb_cont : Continuous fun s ↦ b s ω) {Cb : ℝ}
-    (hb_bdd : ∀ s, |b s ω| ≤ Cb) {s t : ℝ≥0} (hst : s ≤ t) :
+/-- The increment over `(s, t]` of the integral of a rate that is integrable on `(0, t]` is the
+integral of the rate over `(s, t]`. -/
+theorem driftPath_sub_of_integrableOn {ω : Ω} {s t : ℝ≥0} (hst : s ≤ t)
+    (hb : IntegrableOn (fun x ↦ b x ω) (Set.Ioc 0 t) timeMeasure) :
     driftPath b t ω - driftPath b s ω = ∫ x in Set.Ioc s t, b x ω ∂timeMeasure := by
   rw [driftPath, driftPath, ← Set.Ioc_union_Ioc_eq_Ioc zero_le hst,
     setIntegral_union (Set.Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc
-      (integrableOn_Ioc hb_cont hb_bdd 0 s) (integrableOn_Ioc hb_cont hb_bdd s t),
+      (hb.mono_set (Set.Ioc_subset_Ioc_right hst)) (hb.mono_set (Set.Ioc_subset_Ioc_left zero_le)),
     add_sub_cancel_left]
+
+/-- The increment of the drift path over `(s, t]` is the integral of the rate over it. -/
+theorem driftPath_sub {ω : Ω} (hb_cont : Continuous fun s ↦ b s ω) {Cb : ℝ}
+    (hb_bdd : ∀ s, |b s ω| ≤ Cb) {s t : ℝ≥0} (hst : s ≤ t) :
+    driftPath b t ω - driftPath b s ω = ∫ x in Set.Ioc s t, b x ω ∂timeMeasure :=
+  driftPath_sub_of_integrableOn hst (integrableOn_Ioc hb_cont hb_bdd 0 t)
 
 include hb_cont hb_bdd in
 /-- **The drift path is Lipschitz in time**, with the bound of the rate as its constant. -/

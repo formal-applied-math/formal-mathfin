@@ -9,6 +9,8 @@ public import MathFinLib.Init
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Probability.Process.Adapted
+import Mathlib.Probability.Independence.CharacteristicFunction
+import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
 # Independence from the past gives independent increments
@@ -30,6 +32,12 @@ process (`Models/Jumps/JumpDiffusionProcess.lean`) both get `HasIndepIncrements`
   independent of the past, gives `HasIndepIncrements`.
 * `MathFinLib.indep_increment_natural`: conversely, independent increments from `0` make each
   increment independent of the natural filtration.
+* `MathFinLib.indep_comap_of_forall_dual`: a random vector is independent of a σ-algebra if each of
+  its linear functionals is.
+* `MathFinLib.indep_sup_of_indep_sup`: independence survives enlarging one σ-algebra by a third
+  that is independent of both.
+* `MathFinLib.indep_comap_restart`: if the increments of an adapted process are independent of the
+  past, so is the whole path restarted at a fixed time.
 
 ## References
 
@@ -46,6 +54,7 @@ independent increments, independence of the past, filtration, MSC 60G51
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
+open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -205,5 +214,132 @@ theorem indep_increment_natural {ι : Type*} [LinearOrder ι] [OrderBot ι] {X :
     ((hX t).sub (hX s)).comap_le
     (Monotone.directed_le fun F F' hFF' ↦
       iSup₂_le fun u hu ↦ le_iSup₂_of_le u (Finset.le_iff_subset.1 hFF' hu) le_rfl)).symm
+
+/-! ### Vectors and restarted paths -/
+
+/-- A random vector is independent of a σ-algebra if each of its linear functionals is. -/
+theorem indep_comap_of_forall_dual {Ω : Type*} {m mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] {V : Ω → E} (hV : Measurable V)
+    (hm : m ≤ mΩ)
+    (h : ∀ L : StrongDual ℝ E, Indep (MeasurableSpace.comap (fun ω ↦ L (V ω)) inferInstance) m P) :
+    Indep (MeasurableSpace.comap V inferInstance) m P := by
+  rw [Indep_iff]
+  intro s A hs hA
+  have hAm' : Measurable[m] (A.indicator (1 : Ω → ℝ)) := measurable_const.indicator hA
+  have hAm : Measurable (A.indicator (1 : Ω → ℝ)) := hAm'.mono hm le_rfl
+  have hVA : IndepFun V (A.indicator (1 : Ω → ℝ)) P := by
+    rw [indepFun_iff_charFunDual_prod hV.aemeasurable hAm.aemeasurable]
+    intro L
+    have hL : IndepFun (fun ω ↦ L.comp (.inl ℝ E ℝ) (V ω)) (A.indicator (1 : Ω → ℝ)) P := by
+      rw [IndepFun_iff_Indep]
+      exact indep_of_indep_of_le_right (h (L.comp (.inl ℝ E ℝ))) hAm'.comap_le
+    have hLm : Measurable fun ω ↦ L.comp (.inl ℝ E ℝ) (V ω) :=
+      (L.comp (.inl ℝ E ℝ)).continuous.measurable.comp hV
+    have key := (indepFun_iff_charFunDual_prod hLm.aemeasurable hAm.aemeasurable).1 hL
+      ((ContinuousLinearMap.fst ℝ ℝ ℝ) + (L.comp (.inr ℝ E ℝ)).comp (.snd ℝ ℝ ℝ))
+    rw [charFunDual_apply, charFunDual_apply, charFunDual_apply,
+      integral_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) (by fun_prop),
+      integral_map (by fun_prop) (by fun_prop)] at key ⊢
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
+      ContinuousLinearMap.inr_apply, add_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', map_zero, add_zero,
+      zero_add] at key ⊢
+    rw [← key]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    simp only
+    rw [show (V ω, A.indicator (1 : Ω → ℝ) ω) = (V ω, 0) + (0, A.indicator (1 : Ω → ℝ) ω) by simp,
+      map_add]
+  rw [IndepFun_iff_Indep, Indep_iff] at hVA
+  refine hVA s A hs ⟨{1}, measurableSet_singleton 1, ?_⟩
+  ext ω
+  by_cases hω : ω ∈ A <;> simp [hω]
+
+/-- Independence from `m₃` survives enlarging `m₁` by a σ-algebra `m₂` independent of `m₁ ⊔ m₃`:
+on the π-system of intersections `a ∩ c`, `P(a ∩ c ∩ b) = P(c) P(a ∩ b) = P(c) P(a) P(b)`. -/
+theorem indep_sup_of_indep_sup {P : Measure Ω} [IsProbabilityMeasure P]
+    {m₁ m₂ m₃ : MeasurableSpace Ω} (h₁ : m₁ ≤ mΩ) (h₂ : m₂ ≤ mΩ) (h₃ : m₃ ≤ mΩ)
+    (h13 : Indep m₁ m₃ P) (h2 : Indep m₂ (m₁ ⊔ m₃) P) : Indep (m₁ ⊔ m₂) m₃ P := by
+  set p : Set (Set Ω) := {s | ∃ a c, MeasurableSet[m₁] a ∧ MeasurableSet[m₂] c ∧ s = a ∩ c}
+  have hp : IsPiSystem p := by
+    rintro _ ⟨a, c, ha, hc, rfl⟩ _ ⟨a', c', ha', hc', rfl⟩ -
+    exact ⟨a ∩ a', c ∩ c', ha.inter ha', hc.inter hc', by ext; simp only [Set.mem_inter_iff]; tauto⟩
+  have hgen : m₁ ⊔ m₂ = MeasurableSpace.generateFrom p := by
+    refine le_antisymm (sup_le (fun a ha ↦ ?_) (fun c hc ↦ ?_)) (MeasurableSpace.generateFrom_le ?_)
+    · exact MeasurableSpace.measurableSet_generateFrom ⟨a, Set.univ, ha, .univ, by simp⟩
+    · exact MeasurableSpace.measurableSet_generateFrom ⟨Set.univ, c, .univ, hc, by simp⟩
+    · rintro _ ⟨a, c, ha, hc, rfl⟩
+      exact (le_sup_left (b := m₂) _ ha).inter (le_sup_right (a := m₁) _ hc)
+  refine IndepSets.indep (sup_le h₁ h₂) h₃ hp (@MeasurableSpace.isPiSystem_measurableSet Ω m₃)
+    hgen MeasurableSpace.generateFrom_measurableSet.symm ((IndepSets_iff _ _ _).2 ?_)
+  rintro _ b ⟨a, c, ha, hc, rfl⟩ hb
+  have hI := (Indep_iff _ _ _).1 h2
+  rw [show a ∩ c ∩ b = c ∩ (a ∩ b) by ext; simp only [Set.mem_inter_iff]; tauto,
+    hI _ _ hc ((le_sup_left (b := m₃) _ ha).inter (le_sup_right (a := m₁) _ hb)),
+    (Indep_iff _ _ _).1 h13 _ _ ha hb, Set.inter_comm a c, hI _ _ hc (le_sup_left (b := m₃) _ ha),
+    mul_assoc]
+
+/-- If the increments of an adapted process are independent of the past, so is the whole path
+restarted at a fixed time. The increments after `t` over finitely many times are built one at a
+time: the increment over `[t + w, t + v]` is independent of `𝓕 (t + w)`, which holds `𝓕 t` and the
+earlier increments (`indep_sup_of_indep_sup`); the finite families are directed and generate the
+path's σ-algebra (`indep_iSup_of_monotone`). -/
+theorem indep_comap_restart {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}
+    {E : Type*} [AddCommGroup E] [MeasurableSpace E] [MeasurableAdd₂ E] [MeasurableSub₂ E]
+    {X : ℝ≥0 → Ω → E}
+    (hX : ∀ t, Measurable[𝓕 t] (X t))
+    (hind : ∀ s t, s ≤ t →
+      Indep (MeasurableSpace.comap (fun ω ↦ X t ω - X s ω) inferInstance) (𝓕 s) P) (t : ℝ≥0) :
+    Indep (MeasurableSpace.comap (fun ω u ↦ X (t + u) ω - X t ω) inferInstance) (𝓕 t) P := by
+  have hX' (u : ℝ≥0) : Measurable (X u) := (hX u).mono (𝓕.le u) le_rfl
+  -- the σ-algebra of the increments after `t` at the times of a finite set `J`
+  let G : Finset ℝ≥0 → MeasurableSpace Ω := fun J ↦
+    ⨆ u ∈ J, MeasurableSpace.comap (fun ω ↦ X (t + u) ω - X t ω) inferInstance
+  have hGle (J : Finset ℝ≥0) : G J ≤ mΩ :=
+    iSup₂_le fun _ _ ↦ ((hX' _).sub (hX' _)).comap_le
+  have hGF (J : Finset ℝ≥0) : G J ≤ 𝓕 (t + J.sup id) :=
+    iSup₂_le fun u hu ↦ (((hX _).mono (𝓕.mono (by gcongr; exact Finset.le_sup (f := id) hu))
+      le_rfl).sub ((hX t).mono (𝓕.mono le_self_add) le_rfl)).comap_le
+  have hG (J : Finset ℝ≥0) : Indep (G J) (𝓕 t) P := by
+    induction J using Finset.induction_on_max with
+    | empty => simpa [G] using indep_bot_left (𝓕 t)
+    | insert v J hlt ih =>
+      set w := J.sup id
+      have hwv : w ≤ v := Finset.sup_le fun u hu ↦ (hlt u hu).le
+      set D := MeasurableSpace.comap (fun ω ↦ X (t + v) ω - X (t + w) ω) inferInstance
+      have hDm : Measurable[D] (fun ω ↦ X (t + v) ω - X (t + w) ω) := comap_measurable _
+      have hw : Measurable[G J] fun ω ↦ X (t + w) ω - X t ω := by
+        rcases J.eq_empty_or_nonempty with rfl | hne
+        · simp [w]
+        · obtain ⟨u, hu, hwu⟩ := Finset.exists_mem_eq_sup J hne id
+          rw [show w = u from hwu]
+          exact (comap_measurable _).mono
+            (le_iSup₂ (f := fun u (_ : u ∈ J) ↦
+              MeasurableSpace.comap (fun ω ↦ X (t + u) ω - X t ω) inferInstance) u hu) le_rfl
+      have hle : G (insert v J) ≤ G J ⊔ D := by
+        refine iSup₂_le fun u hu ↦ ?_
+        rcases Finset.mem_insert.1 hu with rfl | hu
+        · have : (fun ω ↦ X (t + u) ω - X t ω)
+              = fun ω ↦ (X (t + u) ω - X (t + w) ω) + (X (t + w) ω - X t ω) := by
+            funext ω; abel
+          rw [this]
+          exact ((hDm.mono le_sup_right le_rfl).add (hw.mono le_sup_left le_rfl)).comap_le
+        · exact (le_iSup₂ (f := fun u (_ : u ∈ J) ↦
+            MeasurableSpace.comap (fun ω ↦ X (t + u) ω - X t ω) inferInstance) u hu).trans
+            le_sup_left
+      refine indep_of_indep_of_le_left ?_ hle
+      exact indep_sup_of_indep_sup (hGle J) (((hX' _).sub (hX' _)).comap_le) (𝓕.le t) ih
+        (indep_of_indep_of_le_right (hind _ _ (by gcongr))
+          (sup_le (hGF J) (𝓕.mono le_self_add)))
+  -- the restarted path generates the directed union of the `G J`
+  have hsup : MeasurableSpace.comap (fun ω u ↦ X (t + u) ω - X t ω) inferInstance
+      = ⨆ J, G J := by
+    rw [show (inferInstance : MeasurableSpace (ℝ≥0 → E)) = MeasurableSpace.pi from rfl,
+      MeasurableSpace.pi, MeasurableSpace.comap_iSup]
+    simp_rw [MeasurableSpace.comap_comp]
+    exact iSup_eq_iSup_finset _
+  rw [hsup]
+  exact indep_iSup_of_monotone hG hGle (𝓕.le t) fun _ _ hJ ↦
+    biSup_mono fun _ hu ↦ Finset.mem_of_subset hJ hu
 
 end MathFinLib

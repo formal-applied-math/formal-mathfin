@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Dependence.IndepLimit
 public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 
@@ -12,10 +13,11 @@ public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 # Limits of continuous martingales in mean square
 
 Let `Xₙ` be martingales with continuous paths, constant after a time `T`, whose terminal values
-are Cauchy in mean square. For a filtration complete for `P` there is a martingale `N` with
-continuous paths to which `Xₙ` converges uniformly in time in mean square, and along a
-subsequence uniformly almost surely. The quadratic variation and the stochastic integral of a
-continuous martingale are both built as such limits.
+are Cauchy in mean square. If the filtration contains the measurable `P`-null sets there is a
+martingale `N` with continuous paths to which `Xₙ` converges uniformly in time in mean square, and
+along a subsequence uniformly almost surely. The quadratic variation and the stochastic integral of
+a continuous martingale are both built as such limits. The measure need not be complete: the proof
+changes `Xₙ` on one measurable null set.
 
 ## Main results
 
@@ -27,7 +29,7 @@ continuous martingale are both built as such limits.
 
 ## Tags
 
-continuous martingale, Doob inequality, completeness, MSC 60G44
+continuous martingale, Doob inequality, completeness, null sets, MSC 60G44
 -/
 
 @[expose] public section
@@ -40,11 +42,12 @@ open scoped NNReal ENNReal Topology
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {X : ℕ → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
 
-/-- **Square-integrable continuous martingales are complete.** Martingales with continuous paths,
-constant after `T`, whose terminal values are Cauchy in mean square with modulus `β`, converge to
-a continuous martingale, uniformly in time in mean square and, along a subsequence, uniformly
-almost surely. -/
-theorem exists_martingale_limit [IsProbabilityMeasure P] [𝓕.IsComplete P]
+/-- **Square-integrable continuous martingales are complete.** Let the filtration contain the
+measurable `P`-null sets. Martingales with continuous paths, constant after `T`, whose terminal
+values are Cauchy in mean square with modulus `β`, converge to a continuous martingale, uniformly in
+time in mean square and, along a subsequence, uniformly almost surely. -/
+theorem exists_martingale_limit [IsProbabilityMeasure P]
+    (h0 : ItoLocalMartingale.nullsAlg mΩ P ≤ 𝓕 0)
     (hX : ∀ n, Martingale (X n) 𝓕 P) (hc : ∀ n ω, Continuous fun t ↦ X n t ω)
     (hT : ∀ n t ω, X n (min t T) ω = X n t ω) (hL2 : ∀ n, MemLp (X n T) 2 P)
     {β : ℕ → ℝ} (hβ0 : Tendsto β atTop (𝓝 0))
@@ -148,16 +151,16 @@ theorem exists_martingale_limit [IsProbabilityMeasure P] [𝓕.IsComplete P]
       (tsub_pos_iff_lt.2 (ENNReal.inv_lt_one.2 (by norm_num))).ne')
   -- the good event, where the subsequence converges uniformly
   set G : Set Ω := {ω | ∑' i, S i ω ≠ ∞} with hG
+  have hSsm : Measurable fun ω ↦ ∑' i, S i ω := by
+    simp only [ENNReal.tsum_eq_iSup_nat]
+    exact Measurable.iSup fun n ↦ Finset.measurable_fun_sum _ fun i _ ↦ hSm i
   have hGnull : P Gᶜ = 0 := by
     have h : ∀ᵐ ω ∂P, ∑' i, S i ω < ∞ :=
-      ae_lt_top (by
-        simp only [ENNReal.tsum_eq_iSup_nat]
-        exact Measurable.iSup fun n ↦ Finset.measurable_fun_sum _ fun i _ ↦ hSm i)
-        (by rwa [lintegral_tsum fun i ↦ (hSm i).aemeasurable])
+      ae_lt_top hSsm (by rwa [lintegral_tsum fun i ↦ (hSm i).aemeasurable])
     exact ae_iff.1 (h.mono fun ω hω ↦ hω.ne)
   have hGae : ∀ᵐ ω ∂P, ω ∈ G := ae_iff.2 hGnull
-  have hG0 (t : ℝ≥0) : MeasurableSet[𝓕 t] G :=
-    (Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) hGnull t).of_compl
+  have hG0 (t : ℝ≥0) : MeasurableSet[𝓕 t] G := ItoLocalMartingale.measurableSet_of_nullsAlg_le
+    h0 zero_le (hSsm (measurableSet_singleton ∞)).compl hGnull
   set N : ℝ≥0 → Ω → ℝ := fun t ↦ G.indicator fun ω ↦
     X (φ 0) t ω + ∑' i, (X (φ (i + 1)) t ω - X (φ i) t ω) with hN
   have hbound {ω : Ω} (hω : ω ∈ G) (i : ℕ) (t : ℝ≥0) :

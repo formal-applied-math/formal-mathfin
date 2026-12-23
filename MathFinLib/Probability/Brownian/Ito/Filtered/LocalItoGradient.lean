@@ -30,6 +30,7 @@ while the state has continuous paths only almost surely.
 
 * `exists_continuous_version`, `exists_continuous_version_itoContinuousMod`: adapted continuous
   versions on a filtration with the null sets at time zero.
+* `exists_continuous_version_of_forall`: continuous versions on each `[0, n]` give one on `[0, ∞)`.
 * `tendstoInMeasure_localItoMod`: the local integral is continuous along integrands that converge
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
@@ -78,6 +79,43 @@ theorem exists_continuous_version (h0 : nullsAlg mΩ μ ≤ ℱ 0) {X : ℝ≥0 
   · have hGae : ∀ᵐ ω ∂μ, ω ∈ G := by rw [ae_iff]; exact hGc
     filter_upwards [hGae] with ω hω t ht
     rw [Set.indicator_of_mem hω, min_eq_left ht]
+
+omit [IsProbabilityMeasure μ] in
+/-- Continuous versions on each `[0, n]` glue to a continuous version on `[0, ∞)`. -/
+theorem exists_continuous_version_of_forall (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    {Y : ℝ≥0 → Ω → ℝ}
+    (h : ∀ n : ℕ, ∃ N : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ N ∧ (∀ ω, Continuous fun t ↦ N t ω) ∧
+      (∀ ω, N 0 ω = 0) ∧ ∀ t ≤ (n : ℝ≥0), N t =ᵐ[μ] Y t) :
+    ∃ N : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ N ∧ (∀ ω, Continuous fun t ↦ N t ω) ∧
+      (∀ ω, N 0 ω = 0) ∧ ∀ t, N t =ᵐ[μ] Y t := by
+  choose N hNa hNc hN0 hNY using h
+  have hagree : ∀ᵐ ω ∂μ, ∀ n m : ℕ, n ≤ m → ∀ t ≤ (n : ℝ≥0), N n t ω = N m t ω := by
+    refine ae_all_iff.2 fun n ↦ ae_all_iff.2 fun m ↦ ?_
+    by_cases hnm : n ≤ m
+    · have h := ae_forall_eq_of_continuousOn (n : ℝ≥0)
+        (ae_of_all _ fun ω ↦ (hNc n ω).continuousOn) (ae_of_all _ fun ω ↦ (hNc m ω).continuousOn)
+        fun t ht ↦ (hNY n t ht).trans (hNY m t (ht.trans (by exact_mod_cast hnm))).symm
+      exact h.mono fun ω hω _ ↦ hω
+    · exact ae_of_all _ fun ω h ↦ absurd h hnm
+  obtain ⟨G, hG, hGc, hGgood⟩ := exists_nullsAlg_of_ae hagree
+  have hGae : ∀ᵐ ω ∂μ, ω ∈ G := by rw [ae_iff]; exact hGc
+  refine ⟨fun t ↦ G.indicator (N ⌈t⌉₊ t), fun t ↦ ?_, fun ω ↦ ?_, fun ω ↦ ?_, fun t ↦ ?_⟩
+  · exact (hNa ⌈t⌉₊ t).indicator (ℱ.mono (zero_le (a := t)) _ (h0 _ hG))
+  · by_cases hω : ω ∈ G
+    · simp only [indicator_of_mem hω]
+      refine continuous_iff_continuousAt.2 fun t₀ ↦ ?_
+      refine ((hNc (⌈t₀⌉₊ + 1) ω).continuousAt (x := t₀)).congr ?_
+      have hlt : t₀ < ((⌈t₀⌉₊ + 1 : ℕ) : ℝ≥0) :=
+        (Nat.le_ceil t₀).trans_lt (by exact_mod_cast Nat.lt_succ_self _)
+      filter_upwards [Iio_mem_nhds hlt] with t ht
+      exact (hGgood ω hω ⌈t⌉₊ (⌈t₀⌉₊ + 1) (Nat.ceil_le.2 (le_of_lt ht)) t (Nat.le_ceil t)).symm
+    · simp only [indicator_of_notMem hω]
+      exact continuous_const
+  · by_cases hω : ω ∈ G
+    · simp only [indicator_of_mem hω, hN0]
+    · simp only [indicator_of_notMem hω]
+  · filter_upwards [hGae, hNY ⌈t⌉₊ t (Nat.le_ceil t)] with ω h1 h2
+    rw [indicator_of_mem h1, h2]
 
 /-- **The continuous Itô integral has an adapted continuous version on the completed
 filtration.** `itoContinuousMod` has continuous paths only almost surely; the version has them on

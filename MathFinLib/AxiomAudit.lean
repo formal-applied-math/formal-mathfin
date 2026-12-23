@@ -7997,3 +7997,40 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.bondPrice_ae_eq_integral_solutionKernel
+
+/-! ### Continuous local martingales given by their brackets (2026-12-23) -/
+
+/-- info: 'MathFinLib.isBrownianFamily_iff_isLocalMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isBrownianFamily_iff_isLocalMartingale
+
+/-- info: 'MathFinLib.FilteredIto.HasMatrixBracket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.HasMatrixBracket
+
+/-- info: 'MathFinLib.FilteredIto.hasMatrixBracket_iff_exists_brownianFamily' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.hasMatrixBracket_iff_exists_brownianFamily
+
+/-- info: 'MathFinLib.FilteredIto.HasMatrixBracket.exists_extension' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.HasMatrixBracket.exists_extension
+
+/-- info: 'MathFinLib.Market.HasCovarianceRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.HasCovarianceRate
+
+/-- info: 'MathFinLib.Market.HasCovarianceRate.exists_brownianFamily' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.HasCovarianceRate.exists_brownianFamily
+
+/-- info: 'MathFinLib.Market.HasCovarianceRate.price_basketCall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.HasCovarianceRate.price_basketCall

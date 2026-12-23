@@ -19,6 +19,7 @@ motion, applied to `B`, `Z` and `(B + Z) / √2`.
 ## Main results
 
 * `IsBrownianFamily.martingale_mul_correlatedNoise`
+* `IsBrownianFamily.martingale_mul`: the case `ρ = 0`, for two members of any Brownian family.
 
 ## References
 
@@ -68,5 +69,13 @@ theorem IsBrownianFamily.martingale_mul_correlatedNoise (h : IsBrownianFamily ![
   rw [heq]
   exact (hB.smul ρ).add (((hsum.sub (hB.smul (2 : ℝ)⁻¹)).sub (hZ.smul (2 : ℝ)⁻¹)).smul
     (orthogonalWeight ρ))
+
+/-- **The product of two different members of a Brownian family is a martingale**: their
+covariation is zero. -/
+theorem IsBrownianFamily.martingale_mul {J : Type*} {W : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBrownianFamily W ℱ μ) {j k : J} (hjk : j ≠ k) :
+    Martingale (fun t ω ↦ W j t ω * W k t ω) ℱ μ := by
+  simpa [correlatedNoise, linearNoise, orthogonalWeight] using
+    (h.pair hjk).martingale_mul_correlatedNoise 0
 
 end MathFinLib.FilteredIto.CommonNoise

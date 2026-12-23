@@ -1578,3 +1578,10 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+-- continuous local martingales given by their brackets, markets given by covariance rates
+public import MathFinLib.Probability.Brownian.LevyFamily
+public import MathFinLib.Probability.Brownian.Ito.Filtered.MartingaleIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableFrame
+public import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket
+public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
+public import MathFinLib.Pricing.CovarianceMarket

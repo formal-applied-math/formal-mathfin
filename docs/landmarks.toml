@@ -40,7 +40,10 @@ martingales for a filtration F is an F-Brownian motion."""
 scope = """The hypothesis is that M² − t is a local martingale. This says that t is the bracket \
 of M, the limit of its sums of squared increments along dyadic grids when the filtration is \
 complete (exists_isLocalBracket)."""
-also = ["MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket"]
+also = [
+  "MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket",
+  "MathFinLib.isBrownianFamily_iff_isLocalMartingale",
+]
 
 [[landmark]]
 decl = "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd"

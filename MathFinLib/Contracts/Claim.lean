@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Huishu Xue. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Huishu Xue
+Authors: Huishu Xue, axknxla
 -/
 module
 
@@ -26,6 +26,7 @@ still assume or derive integrability of the discounted claim under the pricing m
 * `HasCashflows.pathPV`: the sum of its discounted cashflows along a scenario.
 * `TerminalClaim`: a date and a measurable function of the terminal asset vector.
 * `TerminalClaim.onAsset`: a measurable payoff of one asset at a fixed date.
+* `TerminalClaim.basketCall`: the call on a weighted sum of the assets.
 
 ## Main results
 
@@ -94,6 +95,12 @@ instance {ι : Type*} : HasCashflows ι (TerminalClaim ι) :=
 def TerminalClaim.onAsset {ι : Type*} (i : ι) (T : ℝ≥0) (g : ℝ → ℝ)
     (hg : Measurable g) : TerminalClaim ι :=
   ⟨T, fun x ↦ g (x i), hg.comp (measurable_pi_apply i)⟩
+
+/-- The call with strike `K` and maturity `T` on `w i` units of each asset `i`. The weights may have
+either sign: `w = (1, -1)` is a spread option. -/
+def TerminalClaim.basketCall {ι : Type*} [Fintype ι] (w : ι → ℝ) (K : ℝ) (T : ℝ≥0) :
+    TerminalClaim ι :=
+  ⟨T, fun x ↦ max (∑ i, w i * x i - K) 0, by fun_prop⟩
 
 /-- A terminal claim pays its payoff once, at its maturity. -/
 @[simp] theorem TerminalClaim.pathPV_eq {ι : Type*} (c : TerminalClaim ι)

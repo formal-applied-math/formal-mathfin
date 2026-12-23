@@ -47,7 +47,7 @@ Brownian filtration for the measurability results.
 * `stronglyAdapted_driftPath_of_isStronglyPredictable`: adaptedness for any predictable rate.
 * `stronglyAdapted_driftPath_of_continuous`: adaptedness for any continuous adapted rate.
 * `continuousOn_setIntegral_Ioc`: the integral of an integrable function is continuous in its upper
-  limit.
+  limit; `continuous_driftPath_of_integrableOn`: so is the drift path of a locally integrable rate.
 * `stronglyMeasurable_driftPath`, `driftPath_isStronglyPredictable`: `A_t` is measurable for the
   Brownian filtration at time `t`, and the drift path is predictable.
 * `tendsto_sum_mul_driftPath_sub`: at each path with a continuous bounded rate and for each `g`
@@ -137,6 +137,14 @@ theorem continuousOn_setIntegral_Ioc {g : ℝ≥0 → ℝ} {T : ℝ≥0}
   beta_reduce
   rw [integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
     Set.inter_comm, Set.Ioc_inter_Iic, min_eq_right ht.2]
+
+/-- The path `t ↦ ∫₀ᵗ b_s ds` of a rate that is integrable on every `(0, T]` is continuous. -/
+theorem continuous_driftPath_of_integrableOn {Ω : Type*} {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hb : ∀ T, IntegrableOn (fun s ↦ b s ω) (Set.Ioc 0 T) timeMeasure) :
+    Continuous fun t ↦ driftPath b t ω :=
+  continuous_iff_continuousAt.2 fun t ↦
+    (continuousOn_setIntegral_Ioc (hb (t + 1)) t ⟨zero_le, le_self_add⟩).continuousAt
+      (mem_of_superset (Iic_mem_nhds (lt_add_one t)) fun _ hs ↦ ⟨zero_le, hs⟩)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
   {b : ℝ≥0 → Ω → ℝ}

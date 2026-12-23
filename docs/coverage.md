@@ -443,6 +443,34 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Continuous local martingales given by their brackets (2026-12-23)
+
+Four `full` entries: `sc-levy-characterization-family`, `sc-brackets-iff-ito-integrals` and
+`sc-doob-representation-extension` in benchmarks/stochastic_calculus.json, and
+`mf-basket-call-from-covariance` in benchmarks/black_scholes.json. Six modules. The probability is
+known mathematics.
+
+- Lévy's characterization for a family of any size, as an equivalence
+  (`isBrownianFamily_iff_isLocalMartingale`; Karatzas and Shreve, Theorem 3.3.16). The library had it
+  for one process.
+- Doob's representation. Countably many continuous local martingales with brackets `∫ σσᵀ ds` are
+  Itô integrals of the rows of `σ` against one Brownian family: on the given space if `σ` is
+  injective at almost every time and outcome, with the converse
+  (`FilteredIto.hasMatrixBracket_iff_exists_brownianFamily`), and for every `σ` on an extension of
+  the space (`FilteredIto.HasMatrixBracket.exists_extension`; Karatzas and Shreve, Theorem 3.4.2;
+  Ikeda and Watanabe, Theorem II.7.1'; Revuz and Yor, Theorem V.3.9).
+- A market whose deflated prices are known through their covariance rates is driven by Brownian
+  motions with any volatility matrix that has these rates
+  (`Market.HasCovarianceRate.exists_brownianFamily`). With constant rates a call on a basket or a
+  spread has the Bachelier price at the variance `wᵀC₀w T`
+  (`Market.HasCovarianceRate.price_basketCall`). The constant rates of markets are the positive
+  semidefinite matrices (`Market.HasCovarianceRate.posSemidef`, `Market.exists_hasCovarianceRate`).
+
+The integrands are square integrable at every outcome, not at almost every one, and there are
+finitely many columns. The paths are continuous and start at zero at every outcome. On the given
+space the filtration contains the null sets. That Itô integrals on an extension have the brackets
+`∫ σσᵀ ds` on the original space is not proved. The pricing formula is for constant covariance rates.
+
 ### The Markov property of Lipschitz equations, and prices as functions of the state (2026-12-23)
 
 Five `full` entries. In benchmarks/stochastic_calculus.json: `sc-sde-lipschitz-l2-dependence-start`,
