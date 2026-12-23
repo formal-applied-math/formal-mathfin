@@ -10,7 +10,7 @@ public import Mathlib.Data.EReal.Operations
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-import Mathlib.MeasureTheory.Measure.Tilted
+import MathFinLib.Probability.Laws.Entropy.Bounds
 
 /-!
 # The Donsker–Varadhan formula
@@ -23,9 +23,9 @@ over the bounded measurable functions `Φ`, with the value `∞` on both sides i
 continuous with respect to `P` or `log (dQ/dP)` is not integrable under `Q`.
 
 An expectation under `Q` is at most the relative entropy plus the logarithm of the exponential
-moment under `P`, because the difference is the relative entropy of `Q` with respect to the
-exponential tilt of `P`. For the other inequality take for `Φ` the logarithm of the density `f`,
-truncated to the interval from `1/(n+1)` to `n+1`. With the truncated density `cₙ`, the integral of
+moment under `P` (`integral_le_toReal_klDiv_add_log`). For the other inequality take for `Φ` the
+logarithm of the density `f`, truncated to the interval from `1/(n+1)` to `n+1`. With the truncated
+density `cₙ`, the integral of
 `f log cₙ - cₙ + 1` is at most `∫ Φ dQ - log ∫ exp Φ dP`, and this integrand is nonnegative and
 converges to the integrand `f log f - f + 1` of the relative entropy. Fatou's lemma gives the bound,
 with no assumption that the entropy is finite.
@@ -200,21 +200,14 @@ theorem isLUB_klDiv_donskerVaradhan :
   · by_cases h : klDiv Q P = ∞
     · rw [h, EReal.coe_ennreal_top]
       exact le_top
-    obtain ⟨hac, hllr⟩ := klDiv_ne_top_iff.1 h
     have hΦ : Integrable Φ Q := .of_bound hm.aestronglyMeasurable C (ae_of_all _ hC)
     have hexp : Integrable (fun ω ↦ exp (Φ ω)) P := by
       refine .of_bound (measurable_exp.comp hm).aestronglyMeasurable (exp C)
         (ae_of_all _ fun ω ↦ ?_)
       rw [norm_of_nonneg (exp_pos _).le]
       exact exp_le_exp.2 ((le_abs_self _).trans (hC ω))
-    -- the difference is the relative entropy with respect to the exponential tilt
-    have : IsProbabilityMeasure (P.tilted Φ) := isProbabilityMeasure_tilted hexp
-    have h0 : 0 ≤ (klDiv Q (P.tilted Φ)).toReal := ENNReal.toReal_nonneg
-    rw [toReal_klDiv_of_measure_eq (hac.trans (absolutelyContinuous_tilted hexp)) (by simp),
-      integral_llr_tilted_right hac hΦ hexp hllr,
-      ← toReal_klDiv_of_measure_eq hac (by simp)] at h0
     rw [← EReal.coe_ennreal_toReal h, EReal.coe_le_coe_iff]
-    linarith
+    exact sub_le_iff_le_add.2 (integral_le_toReal_klDiv_add_log h hΦ hexp)
   · refine le_of_forall_lt_imp_le_of_dense fun a ha ↦ ?_
     induction a with
     | bot => exact bot_le

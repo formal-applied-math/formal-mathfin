@@ -44,11 +44,12 @@ measures.
 The finite-horizon Dalang–Morton–Willinger theorem
 `noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
 space. The conditional one-period selection supplies densities, which the proof pastes backward.
-In the same setting `predictablySuperhedges_const_iff_forall_integral_le` gives the superhedging
-duality over the equivalent martingale measures.
-The [DCF theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing) `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
-one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
-with continuation at the cutoff.
+In the same setting, without arbitrage, `predictablySuperhedges_const_iff_forall_integral_le` gives
+the superhedging duality over the equivalent martingale measures. The [DCF
+theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing)
+`DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to one asset's
+discounted cum-dividend gains. The measure then feeds the conditional valuation with continuation at
+the cutoff.
 
 [Completeness and duality](ftap.md) use the same information at maturity. In discrete
 time, bounded perturbations give a spanning result one trading date at a time. In

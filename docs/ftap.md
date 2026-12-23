@@ -232,9 +232,10 @@ bounded process against a semimartingale, jumps included, is in
 [`Semimartingale/Integral`](../MathFinLib/Probability/Martingales/Semimartingale/Integral.lean).
 [`IntegralGains`](../MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean) takes the gains of
 predictable locally bounded holdings as such integrals against the deflated prices. When the market
-has a local pricing law they are the same under every equivalent law, also when the price jumps. A
-local pricing law excludes arbitrage by these holdings when the total gain is bounded below, also
-when prices jump. Two steps remain open: that the limits of trading gains are stochastic integrals
-([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), and jumps in the first theorem
-([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The
-[coverage table](coverage.md) lists the corresponding corpus statements.
+has a finite law, a filtration complete for it, a local pricing law and càdlàg deflated prices, the
+gains are the same under every equivalent law, and the local pricing law excludes arbitrage by these
+holdings when the total gain is bounded below, also when prices jump. Two steps remain open: that
+the limits of trading gains are stochastic integrals
+([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), and jumps in the first
+theorem ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The [coverage
+table](coverage.md) lists the corresponding corpus statements.

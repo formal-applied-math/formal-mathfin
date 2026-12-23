@@ -15,9 +15,10 @@ Let `I` and `J` be integral operators for the adapted càdlàg processes `X` and
 `[X, Y] = XY - X₀Y₀ - ∫ Y₋ dX - ∫ X₋ dY` is defined by integration by parts. It is the limit of the
 sums of the products of the increments of `X` and `Y` along deterministic grids, and most of its
 properties are read off from these sums. No decomposition of `X` or `Y` is used, only the two
-operators, and the filtration need not be right-continuous. Completeness is needed only where
-`[X, Y]` is itself an integrator. The covariation is `0` at the time `0`, almost surely. With
-the convention `X₀₋ = Y₀₋ = 0` of some texts it is larger by `X₀Y₀`.
+operators, and the filtration need not be right-continuous. Completeness is needed for the
+finite-variation version of `[X, Y]` and the product rule's integral against it, and for the
+comparisons with the bracket and with continuous semimartingales. The covariation is `0` at the time
+`0`, almost surely. With the convention `X₀₋ = Y₀₋ = 0` of some texts it is larger by `X₀Y₀`.
 
 If one of the processes has finite variation, `[A, X]_t = ∑_{0 < s ≤ t} ΔA_s ΔX_s`. This is proved
 path by path: the sum of the products of the increments is the integral of a step function against
@@ -46,8 +47,8 @@ martingales (`ProbabilityTheory.predQuadVariation`); this module does not relate
 * `jump_covariation_ae_eq`: `Δ[X, Y] = ΔX ΔY`.
 * `ae_tsum_sq_jump_le_covariation_self`: `∑_{s ≤ t} (ΔX_s)² ≤ [X, X]_t`.
 * `ae_hasSum_covariation`: `[A, X]` is the sum of the common jumps if `A` has finite variation.
-* `IsIntegralOperator.mul`, `exists_isIntegralOperator_mul`: the product rule. The product of two
-  integrators is one.
+* `IsIntegralOperator.mul`, `exists_isIntegralOperator_mul`: the product rule. On a complete
+  filtration, the product of two adapted càdlàg processes with integral operators has one.
 * `covariation_ae_eq_of_isLocalMartingale_mul_sub`: for continuous local martingales, `[M, N]` is
   the continuous process `Q` of finite variation for which `M N - Q` is a local martingale.
 * `IsLocalBracket.covariation_ae_eq`: `[M, M]` is the bracket of a continuous local martingale.

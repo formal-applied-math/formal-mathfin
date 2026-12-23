@@ -140,6 +140,27 @@ and statements and are the case of one driver.
 | `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
 | `HJM.setIntegral_timeMeasure_Ioc_eq_clamp` | `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp` |
 
+### No arbitrage in one period
+
+The theorem for finitely many assets is now a case of the one on optimal portfolios in
+`Pricing.FTAP.OnePeriodUtility`, which also holds `NoArbitrage`, `IsCentringMeasure` and
+`gainsKernel`, under the same names.
+
+| Earlier API | Current API |
+|---|---|
+| `exists_global_min_potential` | `exists_forall_potential_le_iff_noArbitrage`, an equivalence. Measurability of `Y` is not needed. |
+| `integral_logistic_smul_eq_zero` | `forall_potential_le_iff_isCentringMeasure`: the minimisers are the portfolios whose logistic weight is a pricing density. |
+| `exists_pos_lower_bound` | `exists_mul_norm_le_lintegral_neg_inner`, for the losses. |
+| `self_le_softplus`, `posPart_le_softplus` | Removed. |
+
+### Stopping times and Grönwall's inequality
+
+| Earlier API | Current API |
+|---|---|
+| `FilteredIto.CommonOptional.lt_dyadic`, `FilteredIto.CommonOptional.dyadic_le` | `lt_dyadicAfter`, `dyadicAfter_le` |
+| `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
+| `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
+
 ### Coherent risk on bounded losses
 
 The representation theorems of `Risk/Delbaen.lean` took monotonicity, translation invariance,

@@ -27,7 +27,8 @@ A desk estimates covariances of prices, not Brownian motions. This file starts f
 of continuous local martingales
 (`Probability/Brownian/Ito/Filtered/EnlargedRepresentation.lean`), every volatility matrix `σ` with
 `σ σᵀ = C` then writes the prices as Itô integrals against independent Brownian motions
-(`Market.HasCovarianceRate.exists_brownianFamily`), and such a `σ` exists
+(`Market.HasCovarianceRate.exists_brownianFamily`), and for finitely many assets, if `C` is positive
+semidefinite at every time and outcome, such a `σ` exists
 (`Market.HasCovarianceRate.exists_volatility`). So a model given by its covariance rates is a model
 given by a volatility matrix, and the choice of the square root, or of the number of factors, is no
 assumption on the prices.

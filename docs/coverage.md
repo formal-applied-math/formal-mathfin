@@ -352,8 +352,9 @@ pricing probabilities of a win. Across independent repetitions, the optimality r
 compares fixed fractions with positive wealth in both states. It makes no comparison
 against adaptive strategies. In continuous time with constant coefficients,
 [Merton's fraction](../MathFinLib/Choice/Portfolio/MertonPortfolio.lean) is optimal among all
-adapted strategies, for the logarithm and for power utility. For exponential utility and Gaussian
-wealth, the exact risk premium is the Arrow–Pratt coefficient times half the variance.
+predictable strategies of finite energy, in one stock, whose wealth is never negative (and, for γ ≥
+1, positive at the horizon), for the logarithm and for power utility. For exponential utility and
+Gaussian wealth, the exact risk premium is the Arrow–Pratt coefficient times half the variance.
 
 ## Ruin at claim times and in continuous time
 
@@ -433,10 +434,11 @@ The flat-rate bond API uses `zcbPrice` in place of `zcbFormula`.
 `0 < H < S`, `H ≤ K`, positive maturity and volatility, and zero dividends and
 rebate. Reflection gives the weighted vanilla value of the barrier-hit leg, and
 in–out parity gives the contract value. `mf-binary-barrier-price` and
-`mf-partial-time-barrier-price` remove these restrictions: a constant dividend yield, a barrier at or
-below or at or above the spot, any positive strike, knock-in and knock-out, and a barrier watched
-until `t₁ ≤ T` only. The floating-strike lookback remains a separate frontier problem.
-[Merton, §9, equation (55)](https://finance.martinsewell.com/option-pricing/Merton1973.pdf#page=36)
+`mf-partial-time-barrier-price` remove these restrictions: a constant dividend yield, a down barrier
+at or below the spot or an up barrier at or above it, any positive strike, knock-in and knock-out,
+and a barrier watched until `t₁ ≤ T` only. The floating-strike lookback remains a separate frontier
+problem. [Merton, §9, equation
+(55)](https://finance.martinsewell.com/option-pricing/Merton1973.pdf#page=36)
 
 `vasicekBondPrice` applies `Market.price` to a unit payment at maturity. At
 positive maturity the value itself satisfies the Vasicek PDE by agreement with
@@ -498,10 +500,10 @@ known mathematics.
   (`FilteredIto.hasMatrixBracket_iff_exists_brownianFamily`), and for every `σ` on an extension of
   the space (`FilteredIto.HasMatrixBracket.exists_extension`; Karatzas and Shreve, Theorem 3.4.2;
   Ikeda and Watanabe, Theorem II.7.1'; Revuz and Yor, Theorem V.3.9).
-- A market whose deflated prices are known through their covariance rates is driven by Brownian
-  motions with any volatility matrix that has these rates
-  (`Market.HasCovarianceRate.exists_brownianFamily`). With constant rates a call on a basket or a
-  spread has the Bachelier price at the variance `wᵀC₀w T`
+- A market with countably many assets whose deflated prices are known, under a pricing measure,
+  through their covariance rates is driven by Brownian motions with any volatility matrix that has
+  these rates (`Market.HasCovarianceRate.exists_brownianFamily`). With constant rates a call on a
+  basket or a spread has the Bachelier price at the variance `wᵀC₀w T`
   (`Market.HasCovarianceRate.price_basketCall`). The constant rates of markets are the positive
   semidefinite matrices (`Market.HasCovarianceRate.posSemidef`, `Market.exists_hasCovarianceRate`).
 
@@ -959,8 +961,9 @@ right-continuous; the integral of a progressive nonnegative intensity, finite at
 - `P(τ > t | 𝓕_t) = e^{−Λ_t}` if the clock is independent of `𝓕_t`
   (`IsHazardProcess.condExp_lt_defaultTime`). Given also the default history up to `s ≤ t` it is
   `1{τ > s} e^{−(Λ_t − Λ_s)}` (`IsHazardProcess.condExp_lt_sup_defaultHistory`).
-- A terminal claim paid if `τ` is after its maturity is worth the claim discounted at the short rate
-  plus the intensity (`IsIntensity.value_defaultable`).
+- If the clock is independent of `𝓕_T`, the short rate is progressive and almost surely integrable
+  up to `T`, and the assets are known at `T`, a terminal claim paid if `τ > T` is worth the claim
+  discounted at the short rate plus the intensity (`IsIntensity.value_defaultable`).
 - The mixed survival probability of the constructed time is `measure_lt_defaultTime_prod`.
   `cox_mixed_survival` keeps its statement, for any time with the survival event as a hypothesis.
 
@@ -1017,7 +1020,7 @@ Proved, on any probability space, for real-valued functions `ρ` of the essentia
   (`convexRisk_representation`). Every penalty that represents `ρ` is at least `α` at these measures
   (`IsRepresentedByPenalty.leastPenalty_le`).
 - Some penalty represents `ρ` if and only if `ρ` has these four properties
-  (`isConvexOnBoundedLosses_and_hasFatouProperty_iff`). Seven conditions equivalent to the Fatou
+  (`isConvexOnBoundedLosses_and_hasFatouProperty_iff`). Six conditions equivalent to the Fatou
   property of a convex risk measure are in `tfae_hasFatouProperty_of_convex`.
 - The least penalty of a coherent `ρ` is `0` or `∞` (`IsCoherentOnBoundedLosses.leastPenalty_eq`).
   `delbaen_representation` keeps its statement and is now this case.
@@ -1048,9 +1051,9 @@ state leaves an open domain:
   `V` plus the collected rewards has an integrable lower bound has at most the expected reward
   `V (t₀, x)`. What the expression in the equation falls short of zero along the control, integrated
   over time, has at most the difference as its expectation (`IsSupersolution.lintegral_gap_le`).
-- A control that attains the supremum and makes the stochastic integral a martingale attains
-  `V (t₀, x)`, so this is the greatest expected reward (`IsSupersolution.isGreatest`). Only this
-  control needs the martingale condition.
+- A control along which the expression in the equation is zero, which collects `V` at its end and
+  makes the stochastic integral a martingale, attains `V (t₀, x)`, so this is the greatest expected
+  reward (`IsSupersolution.isGreatest`). Only this control needs the martingale condition.
 
 Proved for one stock with constant coefficients and a bank account, for power utility and the
 logarithm:
@@ -1157,7 +1160,7 @@ Seven `full` entries: `sc-stochastic-exponential-jumps`, `sc-yor-product-formula
 benchmarks/stochastic_calculus.json, `mf-jump-diffusion-paths`, `mf-jump-diffusion-price-equation`
 and `mf-jump-ruin-probability` in benchmarks/jumps_and_variance_swaps.json. Four new modules, three
 in `Probability/Martingales/Semimartingale` and one in `Models/Jumps`. The mathematics is in the
-textbooks.
+textbooks. Unless said otherwise, the measure is finite and the filtration complete for it.
 
 - `ℰ(X)_t = exp(X_t − X₀ − [X, X]ᶜ_t / 2) ∏_{s ≤ t} (1 + ΔX_s) e^{−ΔX_s}` for an adapted càdlàg `X`
   with an integral. Up to indistinguishability `Z₀ ℰ(X)` is the only adapted càdlàg solution of
@@ -1202,12 +1205,12 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
 
 - Föllmer's formula for one càdlàg path with a covariation along grids, in time and space and on an
   open set (`MathFinLib.HasCovariationAlong.ito_formula`). No probability is involved.
-- The formula for finitely many adapted càdlàg processes with integrals, for a finite measure and any
-  filtration, for `f(t, x)` once continuously differentiable in time and twice in space on an open
-  set that contains the paths and their left limits, up to a time `T`
-  (`MathFinLib.ito_formula_cadlag`), and its form with the continuous part of the covariation
-  (`MathFinLib.ito_formula_cadlag_continuousPart`). The integrands `∂ᵢf(s, X_{s−})` are shown to be
-  predictable and locally bounded.
+- The formula for finitely many adapted càdlàg processes with integrals, for a finite measure and
+  any filtration, if their covariations have integrals too, for `f(t, x)` once continuously
+  differentiable in time and twice in space on an open set that contains the paths and their left
+  limits, up to a time `T` (`MathFinLib.ito_formula_cadlag`), and its form for integrals of the
+  continuous parts of the covariations (`MathFinLib.ito_formula_cadlag_continuousPart`). The
+  integrands `∂ᵢf(s, X_{s−})` are shown to be predictable and locally bounded.
 - For a complete filtration it is enough that almost all paths stay in the open set, for a function
   of space alone (`MathFinLib.ito_formula_cadlag_real` for one process), and `f(X)` is a
   semimartingale if all paths and left limits stay there (`MathFinLib.isSemimartingale_comp`).
@@ -1297,9 +1300,9 @@ Five `full` entries: `sc-local-martingale-integrator`, `sc-general-semimartingal
 - Against a process of finite variation the integral is the Stieltjes integral along the paths, also
   as an integral against Mathlib's vector measure of a path
   (`MathFinLib.IsIntegralOperator.ae_eq_setIntegral_vectorMeasure`).
-- In a market with a local pricing law and a càdlàg deflated price, the gain of a predictable locally
-  bounded holding is the same integral under every equivalent law
-  (`MathFinLib.Market.isIntegralOperator_holdingGain`).
+- In a market with a finite law, a filtration complete for it, a local pricing law and a càdlàg
+  deflated price, the gain of a predictable locally bounded holding is the same integral under every
+  equivalent law (`MathFinLib.Market.isIntegralOperator_holdingGain`).
 - For a value revealed at a random time the gain is the holding at that time times the jump
   (`MathFinLib.Market.holdingGain_revealed`). The time may have any law. If the value is independent
   of the time and quoted at its mean, and the units held at the revelation are integrable, the gain

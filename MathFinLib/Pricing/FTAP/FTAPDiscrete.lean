@@ -37,9 +37,9 @@ the one-period market.
 ## Scope
 
 Finite Ω, one scalar discounted asset, finite horizon `T`. The theorem for finitely many assets on
-a general space is `noArbitrage_iff_exists_isEMM` (`Pricing/FTAP/DalangMortonWillinger.lean`). There
-the terminal gains are closed under almost sure limits (`predictablyReplicates_zero_of_tendsto`,
-`Pricing/FTAP/GeneralSuperhedging.lean`).
+a general space is `noArbitrage_iff_exists_isEMM` (`Pricing/FTAP/DalangMortonWillinger.lean`).
+Without arbitrage the terminal gains there are closed under almost sure limits
+(`predictablyReplicates_zero_of_tendsto`, `Pricing/FTAP/GeneralSuperhedging.lean`).
 
 ## Relation to the other EMM notions
 

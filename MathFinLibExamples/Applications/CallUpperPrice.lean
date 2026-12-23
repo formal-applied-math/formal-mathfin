@@ -11,8 +11,8 @@ public import MathFinLib
 # How dear can a call be when the stock is traded at two dates?
 
 A stock costs one today and `exp n` at the horizon, with `n` standard Gaussian under the reference
-law. Cash is the unit of account and nothing is traded in between. Which prices of a call with
-strike `K > 0` are free of arbitrage?
+law. Cash is the unit of account and nothing is traded in between. How high can an arbitrage-free
+price of a call with strike `K > 0` be?
 
 Buying the stock superhedges the call from capital one. `superhedges_call_iff` shows that nothing
 cheaper does: a position smaller than one share fails when the stock rises far enough, and a

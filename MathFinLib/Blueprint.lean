@@ -6384,7 +6384,8 @@ attribute [blueprint "thm:brackets-iff-ito-integrals"
   $\int(\sigma\sigma^\top)_{ij}\,ds$ if and only if $M^i=\sum_k\int\sigma_{ik}\,dB^k$ for a Brownian
   family $B$ of the same filtration with continuous paths, where $\sigma$ is predictable with
   finitely many columns and square integrable on every bounded interval of time at every outcome.
-  From right to left no condition on $\sigma$ is needed (`hasMatrixBracket_of_isBrownianFamily`).
+  From right to left no condition on the rank of $\sigma$ is needed
+  (`hasMatrixBracket_of_isBrownianFamily`).
   -/)]
   MathFinLib.FilteredIto.hasMatrixBracket_iff_exists_brownianFamily
 
@@ -6393,9 +6394,10 @@ attribute [blueprint "thm:doob-representation"
   (uses := ["def:matrix-bracket", "thm:levy-characterization-family",
     "def:local-ito-pathwise-square-integrable"])
   (statement := /-- Let $M^i$ be countably many continuous local martingales from zero with brackets
-  $\int(\sigma\sigma^\top)_{ij}\,ds$, for a matrix $\sigma$ of any rank. On an extension of the
-  space, in which every local martingale stays one, there is a Brownian family $B$ with
-  $M^i=\sum_k\int\sigma_{ik}\,dB^k$. The extension is the product with a space that carries a
+  $\int(\sigma\sigma^\top)_{ij}\,ds$, for a predictable matrix $\sigma$ of any rank, with finitely
+  many columns, square integrable on every bounded interval of time at every outcome. On an
+  extension of the space, in which every local martingale stays one, there is a Brownian family $B$
+  with $M^i=\sum_k\int\sigma_{ik}\,dB^k$. The extension is the product with a space that carries a
   Brownian family; without it there may be no Brownian motion at all, for instance if $\sigma=0$.
   -/)]
   MathFinLib.FilteredIto.HasMatrixBracket.exists_extension
@@ -6426,7 +6428,7 @@ attribute [blueprint "thm:basket-call-from-covariance"
   covariance rate $C_0$, a matrix of any rank, and known spot prices $x$. For weights $w$ of either
   sign with $v=w^\top C_0w\,T>0$, every pricing measure for which this holds prices the call with
   strike $K$ on the basket $w$ at $m\,\Phi(m/\sqrt v)+\sqrt v\,\varphi(m/\sqrt v)$, where $m=w\cdot
-  x-e^{-rT}K$. The matrices $C_0$ that occur are the positive semidefinite ones
+  x-e^{-rT}K$. For $T>0$ the matrices $C_0$ that occur are the positive semidefinite ones
   (`HasCovarianceRate.posSemidef`, `Market.exists_hasCovarianceRate`). -/)]
   MathFinLib.Market.HasCovarianceRate.price_basketCall
 
@@ -6488,9 +6490,9 @@ attribute [blueprint "thm:quadratic-covariation"
   bounded intervals tend to $0$, the sums of the products of the increments of $X$ and $Y$ converge
   to $[X,Y]$, uniformly on bounded time intervals in probability. The left-point sums of $Y$ against
   $X$ converge to $\int Y_-\,dX$ in the same sense (`IsIntegralOperator.tendstoUcp_leftSum`). For a
-  continuous local martingale $[M,M]$ is the bracket (`IsLocalBracket.covariation_ae_eq`), and
-  $[A,X]=\sum\Delta A\,\Delta X$ if $A$ has paths of locally bounded variation
-  (`ae_hasSum_covariation`). -/)]
+  continuous adapted local martingale started at $0$, under a probability measure and a complete
+  filtration, $[M,M]$ is the bracket (`IsLocalBracket.covariation_ae_eq`), and $[A,X]=\sum\Delta
+  A\,\Delta X$ if $A$ has paths of locally bounded variation (`ae_hasSum_covariation`). -/)]
   MathFinLib.tendstoUcp_productSum
 
 attribute [blueprint "thm:product-rule-jumps"
@@ -6531,7 +6533,7 @@ attribute [blueprint "thm:no-arbitrage-jumps"
   predictable locally bounded amounts, so that the total gain is bounded below on $[0,T]$. Then the
   total gain is a supermartingale under $Q$ (`Market.supermartingale_sum_holdingGain`), and if it is
   nonnegative at $t$ it vanishes there, almost surely. This is part of one direction only: no
-  pricing law is constructed, and no free lunch with vanishing risk is not stated. -/)]
+  pricing law is constructed, and no free lunch with vanishing risk is not treated. -/)]
   MathFinLib.Market.no_arbitrage_sum_holdingGain
 
 attribute [blueprint "def:path-covariation"
@@ -6546,11 +6548,11 @@ attribute [blueprint "def:path-covariation"
 attribute [blueprint "thm:pathwise-ito-formula"
   (title := "Föllmer's Itô formula for one path")
   (uses := ["def:path-covariation"])
-  (statement := /-- Let a càdlàg path $x$ have the covariation $q$ along grids whose steps tend to
-  $0$, and let $x$ and its left limits stay in an open set $D$ up to $t$. Let $f(s,y)$ be once
-  continuously differentiable in $s$ and twice in $y$, for $s\in[0,t]$ and $y\in D$. Then the sums
-  $\sum\partial_i f(t_k,x_{t_k})(x^i_{t_{k+1}}-x^i_{t_k})$ converge, and $f(t,x_t)-f(0,x_0)$ is
-  their limit plus $\int_0^t\partial_s f(s,x_s)\,ds$ plus
+  (statement := /-- Let a càdlàg path $x$ have the covariation $q$ along grids from $0$ whose steps
+  tend to $0$ and whose last dates tend to infinity, and let $x$ and its left limits stay in an open
+  set $D$ up to $t$. Let $f(s,y)$ be once continuously differentiable in $s$ and twice in $y$, for
+  $s\in[0,t]$ and $y\in D$. Then the sums $\sum\partial_i f(t_k,x_{t_k})(x^i_{t_{k+1}}-x^i_{t_k})$
+  converge, and $f(t,x_t)-f(0,x_0)$ is their limit plus $\int_0^t\partial_s f(s,x_s)\,ds$ plus
   $\tfrac12\sum_{i,j}\int_{(0,t]}\partial_{ij}f(s,x_{s-})\,dq_{ij}$ plus the sum over the jumps of
   the remainders of Taylor's formula of second order. -/)]
   MathFinLib.HasCovariationAlong.ito_formula
@@ -6568,7 +6570,8 @@ attribute [blueprint "thm:ito-formula-jumps"
   predictable and locally bounded is part of the result
   (`isPredictable_isLocallyBounded_comp_leftVector`). With the continuous parts of the covariations
   the remainders are those of first order (`ito_formula_cadlag_continuousPart`). For continuous
-  semimartingales the sum is absent (`ito_formula_isSemimartingaleDecomposition`). -/)]
+  semimartingales, on a probability space with a complete filtration, the sum is absent
+  (`ito_formula_isSemimartingaleDecomposition`). -/)]
   MathFinLib.ito_formula_cadlag
 
 attribute [blueprint "thm:semimartingale-smooth-image"

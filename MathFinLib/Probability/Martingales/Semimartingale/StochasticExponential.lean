@@ -25,9 +25,10 @@ measure and a complete filtration it is, up to indistinguishability, the only ad
 solution of `Z = 1 + ∫ Z₋ dX`. The jumps are arbitrary: `ℰ(X)` changes its sign at a jump below
 `-1`, and it stays at `0` after a jump `-1`.
 
-Conversely, a process `S` for which neither the paths nor their left limits vanish is `S₀ ℰ(X)` for
-its stochastic logarithm `X = ∫ dS / S₋`. So a positive price whose left limits are positive and
-its process of returns determine each other, up to the starting values.
+Conversely, let `S` have an integral operator, and let neither its paths nor their left limits
+vanish. Then, for a finite measure and a complete filtration, `S` is `S₀ ℰ(X)` for its stochastic
+logarithm `X = ∫ dS / S₋`. So a positive price whose left limits are positive and its process of
+returns determine each other, up to the starting values.
 
 The mathematics is classical: the exponential and its equation are due to Doléans-Dade (1970), the
 product formula to Yor (1976), and Protter's book treats both in chapter II.
