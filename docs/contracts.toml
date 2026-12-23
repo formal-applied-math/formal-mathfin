@@ -86,10 +86,10 @@ class = "linear"
 pays = "1 at T"
 status = ["W"]
 lean = ["MathFinLib.Contracts.zeroCouponBond"]
-library = ["MathFinLib.Contracts.bondPrice", "MathFinLib.Contracts.bondPrice_deflator_eq_priceAt", "MathFinLib.Contracts.value_zeroCouponBond", "MathFinLib.Rates.priceAt_pay_eq_zcbPrice", "MathFinLib.zcbPrice"]
-have = "`bondPrice` and its `priceAt` bridge, the flat-rate `zcbPrice` and its closed form, and the Vasicek, Hull–White, Ho–Lee and GSR bond prices"
-targets = "Affine bond prices as `Market.price` theorems and the CIR market"
-nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "thm:cir-bond-loadings"]
+library = ["MathFinLib.Contracts.bondPrice", "MathFinLib.Contracts.bondPrice_deflator_eq_priceAt", "MathFinLib.Contracts.value_zeroCouponBond", "MathFinLib.Rates.priceAt_pay_eq_zcbPrice", "MathFinLib.zcbPrice", "MathFinLib.Rates.price_zeroCouponBond_cir"]
+have = "`bondPrice` and its `priceAt` bridge, the flat-rate `zcbPrice` and its closed form, the Vasicek, Hull–White, Ho–Lee and GSR bond prices, and the CIR bond as a market price (`Rates.price_zeroCouponBond_cir`)"
+targets = "Affine bond prices as `Market.price` theorems"
+nodes = ["thm:zero-coupon-bond-price", "frontier:thm:affine-term-structure", "thm:cir-bond-loadings", "thm:cir-bond-expectation"]
 
 [[contract]]
 n = 2
@@ -948,11 +948,11 @@ class = "credit"
 pays = "1{τ > T}, recovery at τ"
 status = ["W", "H"]
 lean = ["MathFinLib.Contracts.treasuryRecoveryBond"]
-library = ["MathFinLib.survivalFromIntensity", "MathFinLib.Contracts.value_treasuryRecoveryBond", "MathFinLib.Contracts.value_treasuryRecoveryAtDefault", "MathFinLib.Contracts.value_treasuryRecoveryBond_coxDefaultTime"]
+library = ["MathFinLib.survivalFromIntensity", "MathFinLib.Contracts.value_treasuryRecoveryBond", "MathFinLib.Contracts.value_treasuryRecoveryAtDefault", "MathFinLib.Contracts.value_treasuryRecoveryBond_coxDefaultTime", "MathFinLib.Cox.IsIntensity.value_defaultable", "MathFinLib.Cox.cir_survival_prod"]
 modules = ["MathFinLib.Models.Credit.HazardBootstrap", "MathFinLib.Models.Credit.Recovery"]
-have = "`survivalFromIntensity`, `HazardBootstrap`, `value_treasuryRecoveryBond` (the treasury recovery, paid at maturity, worth `D(T)(R + (1 − R)S(T))`), `value_treasuryRecoveryAtDefault` (paying that recovery at the default time has the same value, for a discount curve nonzero on `[0, T]`), `value_treasuryRecoveryBond_coxDefaultTime` (the value under the Cox default time). For a constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ)−D(T))·1{τ≤T}]` (`value_scale_cdsProtectionAtDefault_sub_pay`), which the treasury recovery's per-path scale closes"
+have = "`survivalFromIntensity`, `HazardBootstrap`, `value_treasuryRecoveryBond` (the treasury recovery, paid at maturity, worth `D(T)(R + (1 − R)S(T))`), `value_treasuryRecoveryAtDefault` (paying that recovery at the default time has the same value, for a discount curve nonzero on `[0, T]`), `value_treasuryRecoveryBond_coxDefaultTime` (the value under the Cox default time). For a constant payment the at-default-versus-maturity gap is `ρ·E[(D(τ)−D(T))·1{τ≤T}]` (`value_scale_cdsProtectionAtDefault_sub_pay`), which the treasury recovery's per-path scale closes. For a random intensity and no recovery, any terminal claim paid on survival is worth the claim discounted at the short rate plus the intensity (`Cox.IsIntensity.value_defaultable`), and a CIR intensity gives the survival probability in closed form (`Cox.cir_survival_prod`)"
 targets = "spread = ∫λ under independence; the recovery conventions (market value, face value, treasury)"
-nodes = ["def:hazard-survival", "thm:intensity-default-model"]
+nodes = ["def:hazard-survival", "thm:intensity-default-model", "thm:defaultable-claim-value"]
 
 [[contract]]
 n = 75

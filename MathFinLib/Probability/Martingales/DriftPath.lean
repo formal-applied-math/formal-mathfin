@@ -7,11 +7,13 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
-/-! # The drift path of a bounded continuous rate
+/-! # The drift path of a rate
 
-The path-level half of `AdaptedDrift`: for a bounded rate `b` with continuous paths, the
-pathwise integral `A_t(ω) = ∫₀ᵗ b_s(ω) ds` and what holds on every single path, with no
-σ-algebra or filtration in sight.
+The path-level half of `AdaptedDrift`: the pathwise integral `A_t(ω) = ∫₀ᵗ b_s(ω) ds` of a rate `b`
+and what holds on every single path. For a bounded rate with continuous paths the integral is
+Lipschitz in time. For a rate that is only integrable over each bounded interval, such as a default
+intensity or a square-root short rate, it is continuous, and nondecreasing when the rate is
+nonnegative. The integral of a progressive rate is adapted.
 
 ## Main definitions
 
@@ -25,6 +27,10 @@ pathwise integral `A_t(ω) = ∫₀ᵗ b_s(ω) ds` and what holds on every singl
 * `abs_driftPath_sub_le`: the drift path is Lipschitz in time, with the bound of the rate as
   constant.
 * `continuous_driftPath`: the drift path is continuous.
+* `continuous_driftPath_of_integrableOn`, `driftPath_le_driftPath`: the drift path of a locally
+  integrable rate is continuous, and nondecreasing when the rate is nonnegative.
+* `stronglyAdapted_driftPath_of_isStronglyProgressive`: the drift path of a progressive rate is
+  adapted.
 
 ## References
 
@@ -103,6 +109,85 @@ theorem continuous_driftPath (ω : Ω) : Continuous fun t ↦ driftPath b t ω :
   · rw [abs_sub_comm, abs_sub_comm (s : ℝ)]
     exact (abs_driftPath_sub_le hb_cont hb_bdd h ω).trans_eq
       (by rw [abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 h))])
+
+/-! ### Rates that are only integrable
+
+A nonnegative or unbounded rate, such as a default intensity or a square-root short rate, need not
+be bounded or continuous. Its drift path is still finite, continuous and, for a nonnegative rate,
+nondecreasing on every path that is integrable over each bounded interval. -/
+
+section Integrable
+
+variable {c : ℝ≥0 → Ω → ℝ} {ω : Ω} {s t : ℝ≥0}
+
+/-- The drift path starts at zero. -/
+theorem driftPath_zero (b : ℝ≥0 → Ω → ℝ) (ω : Ω) : driftPath b 0 ω = 0 := by
+  simp [driftPath]
+
+/-- The drift path of a sum of integrable rates is the sum of the drift paths. -/
+theorem driftPath_add_of_integrableOn (hb : IntegrableOn (fun s ↦ b s ω) (Set.Ioc 0 t) timeMeasure)
+    (hc : IntegrableOn (fun s ↦ c s ω) (Set.Ioc 0 t) timeMeasure) :
+    driftPath (fun s ω ↦ b s ω + c s ω) t ω = driftPath b t ω + driftPath c t ω :=
+  integral_add hb hc
+
+/-- The drift path of a rate that is nonnegative and integrable on `(0, t]` is nondecreasing
+up to `t`. -/
+theorem driftPath_le_driftPath (hb : IntegrableOn (fun s ↦ b s ω) (Set.Ioc 0 t) timeMeasure)
+    (h0 : ∀ s, 0 ≤ b s ω) (hst : s ≤ t) : driftPath b s ω ≤ driftPath b t ω :=
+  setIntegral_mono_set hb (ae_of_all _ h0) (Set.Ioc_subset_Ioc_right hst).eventuallySubset
+
+/-- The drift path of a nonnegative rate is nonnegative. -/
+theorem driftPath_nonneg (h0 : ∀ s, 0 ≤ b s ω) (t : ℝ≥0) : 0 ≤ driftPath b t ω :=
+  integral_nonneg h0
+
+/-- **The drift path of a locally integrable rate is continuous.** -/
+theorem continuous_driftPath_of_integrableOn
+    (hb : ∀ t, IntegrableOn (fun s ↦ b s ω) (Set.Ioc 0 t) timeMeasure) :
+    Continuous fun t ↦ driftPath b t ω := by
+  refine continuous_iff_continuousAt.2 fun t ↦ ?_
+  have he : (fun x ↦ driftPath b x ω) =ᶠ[𝓝 t] fun x ↦
+      ∫ s in Set.Ioc 0 (t + 1), (Set.Iic x).indicator (fun s ↦ b s ω) s ∂timeMeasure := by
+    filter_upwards [eventually_lt_nhds (lt_add_one t)] with x hx
+    rw [setIntegral_indicator measurableSet_Iic, driftPath, ← Set.Ioi_inter_Iic,
+      ← Set.Ioi_inter_Iic, Set.inter_assoc, Set.Iic_inter_Iic, min_eq_right hx.le]
+  refine ContinuousAt.congr ?_ he.symm
+  refine continuousAt_of_dominated (bound := fun s ↦ ‖b s ω‖) (.of_forall fun x ↦
+    (hb (t + 1)).aestronglyMeasurable.indicator measurableSet_Iic)
+    (.of_forall fun x ↦ .of_forall fun s ↦ norm_indicator_le_norm_self (fun s ↦ b s ω) s)
+    (hb (t + 1)).norm ?_
+  filter_upwards [ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (timeMeasure_singleton t))]
+    with s hs
+  rcases lt_or_gt_of_ne (show s ≠ t from hs) with h | h
+  · refine (continuousAt_const (y := b s ω)).congr ?_
+    filter_upwards [eventually_gt_nhds h] with x hx
+    exact (Set.indicator_of_mem (show s ∈ Set.Iic x from hx.le) fun s ↦ b s ω).symm
+  · refine (continuousAt_const (y := (0 : ℝ))).congr ?_
+    filter_upwards [eventually_lt_nhds h] with x hx
+    exact (Set.indicator_of_notMem (show s ∉ Set.Iic x from hx.not_ge) fun s ↦ b s ω).symm
+
+/-- **The drift path of a progressive rate is adapted**: the integral up to `t` is measurable for
+the information at `t`. No bound, continuity or integrability is needed: on a path that is not
+integrable the integral is `0` by convention. -/
+theorem stronglyAdapted_driftPath_of_isStronglyProgressive {mΩ : MeasurableSpace Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ} (hb : IsStronglyProgressive 𝓕 b) :
+    StronglyAdapted 𝓕 (driftPath b) := by
+  intro t
+  have hfin : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 t)) :=
+    ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
+  have he : driftPath b t = fun ω ↦ ∫ s : Set.Iic t, b s ω
+      ∂(timeMeasure.restrict (Set.Ioc 0 t)).comap Subtype.val := by
+    funext ω
+    rw [integral_subtype_comap measurableSet_Iic fun s ↦ b s ω,
+      Measure.restrict_restrict measurableSet_Iic,
+      Set.inter_eq_right.2 (Set.Ioc_subset_Iic_self)]
+    rfl
+  rw [he]
+  have hS : SFinite ((timeMeasure.restrict (Set.Ioc 0 t)).comap
+    (Subtype.val : Set.Iic t → ℝ≥0)) := inferInstance
+  let : MeasurableSpace Ω := 𝓕 t
+  exact (hb t).integral_prod_left
+
+end Integrable
 
 end AdaptedDrift
 

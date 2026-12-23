@@ -7806,3 +7806,127 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### Default with a random intensity, and the CIR bond price (2026-12-23) -/
+
+/-- info: 'MathFinLib.Cox.defaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.defaultTime
+
+/-- info: 'MathFinLib.Cox.lt_defaultTime_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.lt_defaultTime_iff
+
+/-- info: 'MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime
+
+/-- info: 'MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory
+
+/-- info: 'MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory_eq_condExp_sub'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory_eq_condExp_sub
+
+/-- info: 'MathFinLib.Cox.IsHazardProcess.condExp_lt_sup_defaultHistory' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.condExp_lt_sup_defaultHistory
+
+/-- info: 'MathFinLib.Cox.IsHazardProcess.value_defaultable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.value_defaultable
+
+/-- info: 'MathFinLib.Cox.IsIntensity.value_defaultable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsIntensity.value_defaultable
+
+/-- info: 'MathFinLib.Cox.IsIntensity.integrable_defaultable_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsIntensity.integrable_defaultable_iff
+
+/-- info: 'MathFinLib.Cox.defaultTime_eq_coxDefaultTime' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.defaultTime_eq_coxDefaultTime
+
+/-- info: 'MathFinLib.Cox.condExp_lt_defaultTime_prod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.condExp_lt_defaultTime_prod
+
+/-- info: 'MathFinLib.Cox.measure_lt_defaultTime_prod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.measure_lt_defaultTime_prod
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.condExp_discounted_eq_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.condExp_discounted_eq_of_pde
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzSDESolution.integral_discounted_eq_of_pde' depends on
+axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzSDESolution.integral_discounted_eq_of_pde
+
+/-- info: 'MathFinLib.Heston.exists_cir_solution_all_horizons' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.exists_cir_solution_all_horizons
+
+/-- info: 'MathFinLib.Rates.condExp_exp_neg_driftPath_cir' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.condExp_exp_neg_driftPath_cir
+
+/-- info: 'MathFinLib.Rates.cirBondPrice_condExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.cirBondPrice_condExp
+
+/-- info: 'MathFinLib.Rates.cirBondPrice_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.cirBondPrice_eq
+
+/-- info: 'MathFinLib.Rates.price_fixedFlows_cir' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.price_fixedFlows_cir
+
+/-- info: 'MathFinLib.Rates.price_zeroCouponBond_cir' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.price_zeroCouponBond_cir
+
+/-- info: 'MathFinLib.Rates.cirMarket_asset_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.cirMarket_asset_ae_eq
+
+/-- info: 'MathFinLib.Cox.cir_survival' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.cir_survival
+
+/-- info: 'MathFinLib.Cox.cir_survival_prod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.cir_survival_prod
+
+/-- info: 'MathFinLib.Cox.cir_condExp_survival' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.cir_condExp_survival

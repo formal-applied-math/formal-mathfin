@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1397 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1358 are proved in
+The [corpus](docs/glossary.md#corpus) records 1400 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1361 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -80,8 +80,8 @@ the Lean statements of selected results below and describes the scope of each.
   smoothness assumed of the call surface.
 - **The American put.** Its exercise boundary is convex in time to expiry for 0 ≤ q ≤ r, an open
   question settled here by Robert Martin's proof.
-- **Jumps and rates.** Merton's jump-diffusion price derived from the model; Vasicek and
-  Hull–White bonds, Jamshidian's bond options, swaptions under the annuity measure; the
+- **Jumps and rates.** Merton's jump-diffusion price derived from the model; Vasicek,
+  Hull–White and Cox–Ingersoll–Ross bonds, Jamshidian's bond options, swaptions under the annuity measure; the
   Heath–Jarrow–Morton drift condition for regular models with one Brownian motion.
 - **[Discounted cash flow (DCF) valuation.](MathFinLib/Pricing/DCF/README.md)** Conditions under which
   discounting expected cash flows at the appropriate costs of capital yields the same firm value

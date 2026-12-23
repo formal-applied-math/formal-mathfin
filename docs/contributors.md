@@ -60,7 +60,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   laws on a parallelotope and on a triangle, the closed form for the perpetual American put, the
   worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
-  duality for the robust multi-period binomial model, and the SABR model absorbed at zero with its
-  right tail.
+  duality for the robust multi-period binomial model, the SABR model absorbed at zero with its
+  right tail, default times with a random intensity, and the Cox–Ingersoll–Ross bond price as an
+  expectation.
 
 Each module's header names its authors.

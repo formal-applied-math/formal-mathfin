@@ -48,6 +48,8 @@ closed form (`bondPrice_vasicek`, `bondPrice_hullWhite`, `bondPrice_gsr`,
 ## Main results
 
 * `value_fixedFlows_vasicek`, `value_fixedFlows_hullWhite`, `value_fixedFlows_gsr`.
+* `pathPV_shortRateDiscount_add`: discounting a terminal claim at an integrated rate `R + Λ` is
+  discounting it at `R`, times `e^{−Λ}` at the maturity.
 
 ## Source
 
@@ -95,6 +97,26 @@ variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 `R t = ∫₀ᵗ r_s ds`. -/
 noncomputable def shortRateDiscount (R : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
   fun t ω ↦ Real.exp (-R t ω)
+
+/-- Discounting at an integrated rate `R + Λ` is discounting at `R`, times `e^{−Λ}`. -/
+theorem pathPV_shortRateDiscount_add (c : TerminalClaim ι) (R Λ : ℝ≥0 → Ω → ℝ)
+    (X : ι → ℝ≥0 → Ω → ℝ) (ω : Ω) :
+    HasCashflows.pathPV (fun t ↦ shortRateDiscount (fun t ω ↦ R t ω + Λ t ω) t ω)
+        (scenarioAt X ω) c
+      = Real.exp (-Λ c.maturity ω)
+        * HasCashflows.pathPV (fun t ↦ shortRateDiscount R t ω) (scenarioAt X ω) c := by
+  simp only [TerminalClaim.pathPV_eq, shortRateDiscount, neg_add, Real.exp_add]
+  ring
+
+/-- The discounted payoff of a terminal claim is known at its maturity, when the integrated short
+rate and the assets are. -/
+theorem measurable_pathPV_shortRateDiscount {m : MeasurableSpace Ω} (c : TerminalClaim ι)
+    {R : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} (hR : Measurable[m] (R c.maturity))
+    (hX : ∀ i, Measurable[m] (X i c.maturity)) :
+    Measurable[m] fun ω ↦
+      HasCashflows.pathPV (fun t ↦ shortRateDiscount R t ω) (scenarioAt X ω) c := by
+  simp only [TerminalClaim.pathPV_eq]
+  exact hR.neg.exp.mul (c.measurable.comp ((@measurable_pi_iff _ _ _ m _ _).2 hX))
 
 /-! ### The Gaussian short-rate models -/
 

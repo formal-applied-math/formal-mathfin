@@ -406,6 +406,7 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Models.Credit.CIRIntensity
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -3387,9 +3388,20 @@ attribute [blueprint "thm:cir-bond-loadings"
   $A' = -\kappa\theta B$, for $\sigma \ne 0$. They give the instantaneous forward rate
   $f(0,T) = -\partial_T\log P(0,T) = \kappa\theta B(T) + (1 - \kappa B(T) -
   \tfrac12\sigma^2B(T)^2)\,r_0$ (`hasDerivAt_neg_log_cirBondFormula`). The bond price is the affine
-  closed form, checked against its equations; that it is the expectation of $\exp(-\int_0^T r)$
-  for the CIR process is not proved. -/)]
+  closed form, checked against its equations; for $\kappa,\theta,r_0\ge 0$ it is the expectation of
+  $\exp(-\int_0^T r)$ for the CIR process (`Rates.cirBondPrice_eq`). -/)]
   MathFinLib.hasDerivAt_cirBond_riccati
+
+attribute [blueprint "thm:cir-bond-expectation"
+  (title := "The CIR bond formula is a discounted expectation")
+  (statement := /-- Let $V$ be a strong solution of $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB$ with
+  $\kappa,\theta,V_0\ge 0$ and $\xi\ne 0$. Then
+  $\mathbb E[e^{-\int_0^T V_s\,ds}]=\exp(A(T)-B(T)V_0)$ with the CIR loadings at $\sigma=\xi$. The
+  Feller condition is not assumed. Given the information of $B$ at $t\le T$ the discount factor has
+  the conditional expectation $e^{-\int_0^t V_s\,ds}\exp(A(T-t)-B(T-t)V_t)$
+  (`Rates.cirBondPrice_condExp`), and the formula is the price of the zero-coupon bond in the market
+  of the CIR short rate (`Rates.price_zeroCouponBond_cir`). -/)]
+  MathFinLib.Rates.cirBondPrice_eq
 
 attribute [blueprint "thm:cir-bond-pde"
   (title := "The CIR bond price solves the CIR term-structure equation")
@@ -3552,9 +3564,46 @@ attribute [blueprint "thm:intensity-default-model"
   (title := "Intensity model of default")
   (statement := /-- For a continuous positive hazard rate $h$ with $\int_0^\infty h = \infty$
   and a unit-exponential random variable $\xi$, the default time $\tau = \Lambda^{-1}(\xi)$
-  with $\Lambda(t) = \int_0^t h$ has survival probability $P(\tau > t) = e^{-\Lambda(t)}$. A
-  deterministic intensity: a stochastic intensity is not covered. -/)]
+  with $\Lambda(t) = \int_0^t h$ has survival probability $P(\tau > t) = e^{-\Lambda(t)}$. The
+  intensity is deterministic; `Cox.defaultTime` has the default time of a random one. -/)]
   MathFinLib.Cox.cox_survival_timeVarying
+
+attribute [blueprint "def:cox-default-time"
+  (title := "Default time of a hazard process")
+  (statement := /-- For a cumulative hazard $\Lambda$ and a level $\xi$, the infimum of the times
+  $t\ge 0$ with $\Lambda_t\ge\xi$, and $\infty$, no default, if there is none. In the Cox model
+  $\Lambda$ is random, and $\xi$ is a unit exponential variable independent of the market. -/)]
+  MathFinLib.Cox.defaultTime
+
+attribute [blueprint "thm:cox-default-construction"
+  (title := "Default times with a random intensity")
+  (statement := /-- Let $\Lambda$ be adapted to $(\mathcal F_t)$ and almost surely nonnegative,
+  nondecreasing and right-continuous, for instance $\Lambda_t=\int_0^t h_s\,ds$ for a progressive
+  intensity $h\ge 0$ whose integral is finite at every date. Let the clock be unit exponential and
+  independent of $\mathcal F_t$. The default time $\tau$ then satisfies
+  $P(\tau>t\mid\mathcal F_t)=e^{-\Lambda_t}$. On the product of the market with a clock every such
+  $\Lambda$ has a default time (`Cox.condExp_lt_defaultTime_prod`). Conditioning also on the default
+  history up to $s\le t$ gives $1_{\{\tau>s\}}e^{-(\Lambda_t-\Lambda_s)}$
+  (`Cox.IsHazardProcess.condExp_lt_sup_defaultHistory`). -/)]
+  MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime
+
+attribute [blueprint "thm:defaultable-claim-value"
+  (title := "A claim subject to default is discounted at the short rate plus the intensity")
+  (statement := /-- Let $\tau$ be the default time of a progressive intensity $h\ge 0$ with integral
+  finite at every date, from a unit exponential clock independent of $\mathcal F_T$. Let the short
+  rate $r$ be progressive and almost surely integrable up to $T$, of any sign, and let $X$ be a
+  terminal claim on assets known at $T$. Then
+  $\mathbb E[e^{-\int_0^T r}X1_{\{\tau>T\}}]=\mathbb E[e^{-\int_0^T(r+h)}X]$, and the two
+  integrands are integrable together (`Cox.IsIntensity.integrable_defaultable_iff`). -/)]
+  MathFinLib.Cox.IsIntensity.value_defaultable
+
+attribute [blueprint "thm:cir-intensity-survival"
+  (title := "A CIR intensity survives with the CIR bond formula")
+  (statement := /-- Let the intensity be a solution $V$ on every horizon of
+  $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB$ with $\kappa,\theta,V_0\ge 0$ and $\xi\ne 0$. On the
+  product with a unit exponential clock the default time satisfies
+  $P(\tau>t)=\exp(A(t)-B(t)V_0)$ with the CIR loadings. -/)]
+  MathFinLib.Cox.cir_survival_prod
 
 attribute [blueprint "thm:cds-par-spread"
   (title := "CDS value and par spread")

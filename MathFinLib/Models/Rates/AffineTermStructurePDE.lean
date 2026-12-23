@@ -28,8 +28,9 @@ Two models are instances:
 
 * **Cox–Ingersoll–Ross**, `(α, β) = (0, σ²)`: the closed-form loadings `cirBondA`, `cirBondB`
   of `Models/Rates/CIRRiccati.lean` solve their Riccati equations there, so `exp(A − B·r)`
-  solves the CIR pricing PDE (`cirBondFormula_solves_pde`). That this closed form equals the
-  expectation `𝔼[exp(−∫₀ᵀ r_s ds)]` (Feynman–Kac for the CIR process) is not proved.
+  solves the CIR pricing PDE (`cirBondFormula_solves_pde`). The closed form is the expectation
+  `𝔼[exp(−∫₀ᵀ r_s ds)]` of the CIR process: `cirBondPrice_eq` (`Models/Rates/CIRBondPrice.lean`),
+  the Feynman–Kac formula applied to this equation.
 * **Vasicek**, `(α, β) = (σ², 0)`: the rate loading `vasicekBondB` solves `B' = 1 − κB`
   (`hasDerivAt_vasicekBondB`), the variance `vasicekBondV` has derivative `B²`
   (`hasDerivAt_vasicekBondV`), so `log vasicekBondA` solves `A' = −κθB + ½σ²B²`
@@ -102,7 +103,8 @@ theorem affineBondPrice_solves_pde {κ θ α β : ℝ} {A B : ℝ → ℝ} {τ :
 /-- **The CIR closed form solves the CIR pricing PDE.** For `σ ≠ 0`, the closed-form loadings
 `cirBondA`, `cirBondB` make `u(τ, r) = exp(A(τ) − B(τ)·r)` a solution of
 `−∂_τ u + κ(θ − r)·∂_r u + ½σ² r·∂²_r u − r·u = 0` (the affine PDE with `(α, β) = (0, σ²)`).
-That `u` is the bond price `𝔼[exp(−∫₀ᵀ r_s ds)]` of the CIR process is not proved. -/
+For `κ, θ, r ≥ 0`, `u` is the bond price `𝔼[exp(−∫₀ᵀ r_s ds)]` of the CIR process
+(`cirBondPrice_eq`). -/
 theorem cirBondFormula_solves_pde (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (τ r : ℝ) :
     -deriv (fun t ↦ Real.exp (cirBondA κ θ σ t - cirBondB κ σ t * r)) τ
       + κ * (θ - r) * deriv (fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r

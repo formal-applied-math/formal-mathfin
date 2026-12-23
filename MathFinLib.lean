@@ -319,6 +319,8 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacDiffusion
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
 -- Feynman–Kac for the library's Lipschitz SDE solution
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
+-- Feynman–Kac with a discount rate that depends on the state
+public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -1036,6 +1038,10 @@ public import MathFinLib.Models.Credit.MertonSpread
 public import MathFinLib.Models.Credit.CDSTimeVarying
 public import MathFinLib.Models.Credit.ContinuousPremium
 public import MathFinLib.Models.Credit.Cox
+-- The default time with a random intensity, and the pricing of claims subject to default
+public import MathFinLib.Models.Credit.CoxConstruction
+-- Survival with a Cox–Ingersoll–Ross intensity
+public import MathFinLib.Models.Credit.CIRIntensity
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
 public import MathFinLib.Models.Credit.DefaultDensity
 -- Recovery is not identifiable from the CDS spread; the piecewise-constant hazard bootstrap
@@ -1076,6 +1082,8 @@ public import MathFinLib.Models.Rates.VasicekZeroMeanReversionLimit
 -- to 1, the zero rate to c0 + c1, the Svensson second term to 0 (the guarded-limit values)
 -- CIR loadings: B solves the Riccati equation, A solves A' = −κθB
 public import MathFinLib.Models.Rates.CIRRiccati
+-- The CIR bond formula is the discounted expectation, and a price in the short-rate market
+public import MathFinLib.Models.Rates.CIRBondPrice
 -- The Black–Scholes forward price under the T-forward measure
 public import MathFinLib.Models.Rates.ForwardMeasure
 -- Inflation is FX: the zero-coupon inflation swap and the YoY convexity

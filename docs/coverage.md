@@ -443,6 +443,38 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Default with a random intensity, and the CIR bond price (2026-12-23)
+
+Three `full` entries: `mf-cox-default-time-random-intensity` and `mf-cir-intensity-survival` in
+benchmarks/credit.json, `mf-cir-bond-expectation` in benchmarks/interest_rates.json. New modules
+`Models/Credit/CoxConstruction`, `Models/Credit/CIRIntensity`, `Models/Rates/CIRBondPrice` and
+`Probability/Brownian/SDE/FeynmanKacRate`.
+
+Proved for the default time `τ`, the first time a cumulative hazard `Λ` reaches a unit exponential
+clock (`Cox.defaultTime`). `Λ` is adapted and almost surely nonnegative, nondecreasing and
+right-continuous; the integral of a progressive nonnegative intensity, finite at every date, is one.
+
+- `P(τ > t | 𝓕_t) = e^{−Λ_t}` if the clock is independent of `𝓕_t`
+  (`IsHazardProcess.condExp_lt_defaultTime`). Given also the default history up to `s ≤ t` it is
+  `1{τ > s} e^{−(Λ_t − Λ_s)}` (`IsHazardProcess.condExp_lt_sup_defaultHistory`).
+- A terminal claim paid if `τ` is after its maturity is worth the claim discounted at the short rate
+  plus the intensity (`IsIntensity.value_defaultable`).
+- The mixed survival probability of the constructed time is `measure_lt_defaultTime_prod`.
+  `cox_mixed_survival` keeps its statement, for any time with the survival event as a hypothesis.
+
+Proved for the strong solution `V` of `dV = κ(θ − V) dt + ξ√V dB` with `κ, θ, V_0 ≥ 0` and `ξ ≠ 0`,
+without the Feller condition: `𝔼[exp(−∫₀ᵀ V)]` is `cirBondFormula` at `V_0` (`cirBondPrice_eq`), with
+its conditional form at `t ≤ T` (`cirBondPrice_condExp`), and it is the price of the zero-coupon bond
+in the market of the CIR short rate (`price_zeroCouponBond_cir`). The tool is a Feynman–Kac formula
+whose discount rate depends on the state and whose equation is asked only where the solution lives
+(`CommonIto.condExp_discounted_eq_of_pde`). With `V` as the intensity, `P(τ > t)` is the same formula
+(`cir_survival_prod`).
+
+Not proved: the value of a payment at the default time for a random intensity, and a joint model of a
+CIR short rate and a correlated CIR intensity. The
+[worked example](../MathFinLibExamples/Applications/DefaultableBondCIR.lean) has a constant short
+rate; the spread of a corporate zero-coupon bond is then affine in the current intensity.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
@@ -3575,8 +3607,8 @@ split by area. What each bridge proves, by area:
   SDE is cited, not proved.
 - **Curves and affine models** (`interest_rates.json`). The Vasicek yield in Nelson–Siegel slope
   factors, with its short and long ends (`mf-vasicek-yield-nelson-siegel-factors`,
-  `mf-vasicek-yield-curve-ends`); the affine bond PDE from the Riccati equations, for CIR (closed
-  form only, not shown to equal the expectation) and for the Vasicek expectation
+  `mf-vasicek-yield-curve-ends`); the affine bond PDE from the Riccati equations, for the CIR closed
+  form, which is the expectation (`mf-cir-bond-expectation`), and for the Vasicek expectation
   (`mf-affine-bond-pde-from-riccati`, `mf-cir-closed-form-bond-pde`, `mf-vasicek-bond-price-pde`);
   the ABCD forward is Gaussian and its call is Black-76 at the RMS volatility
   (`mf-abcd-log-forward-gaussian`, `mf-abcd-black76-rms-volatility`; no forward measure, accrual or
@@ -3830,7 +3862,8 @@ satisfies `B(0) = 0` and `B' = 1 − κB − ½σ²B²` at every `T`, for `κ² 
 `A' = −κθB`, for `σ ≠ 0` (`hasDerivAt_cirBondA`). `A` is the log of the factor that `vasicekBondA`
 calls `A`. Like `vasicekDeterministic_solves_ODE`, this checks a closed form against its equation;
 the Vasicek counterpart of `B` is `vasicekBondB`, which it equals at `σ = 0` (not yet stated). Only
-these equations are proved; the bond price needs the affine (Feynman–Kac) framework.
+these equations are proved here; that the closed form is the bond price was proved later
+(`mf-cir-bond-expectation`).
 
 ### The variance swap on one process, under one measure (2026-10-08)
 

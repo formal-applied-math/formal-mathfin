@@ -28,6 +28,8 @@ a random element is a density with values in `[0, 1]`.
   the same conditional expectations to `m`-measurable functions.
 * `integral_mul_condExp`: a bounded factor known at `m` integrates a variable and its conditional
   expectation given `m` alike.
+* `condExp_indicator_sup_of_comap_eq_bot`: conditioning on information that is silent on an event,
+  the key lemma of reduced-form credit models.
 * `exists_factor_condExp`, `exists_bounded_condExp`: bounded versions of a conditional expectation.
 * `exists_density`, `lintegral_condDistrib_mul`: the conditional probability of an event given a
   random element, as a density and through `condDistrib`.
@@ -91,6 +93,56 @@ lemma condExp_eq_of_agree [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (h
   exact setIntegral_congr_ae hA'' (hVW.mono fun _ h _ ↦ h.symm)
 
 end Agree
+
+section Trace
+
+variable {Ω : Type*} {m k mΩ : MeasurableSpace Ω} {μ : Measure Ω} {A : Set Ω}
+
+/-- If `k` tells nothing on the event `A`, then every event of `m ⊔ k` agrees on `A` with an event
+of `m`. -/
+lemma exists_inter_eq_of_comap_eq_bot
+    (hk : k.comap (Subtype.val : A → Ω) = ⊥) {S : Set Ω} (hS : MeasurableSet[m ⊔ k] S) :
+    ∃ S', MeasurableSet[m] S' ∧ A ∩ S' = A ∩ S := by
+  have hle : m ⊔ k ≤ (m.comap (Subtype.val : A → Ω)).map Subtype.val :=
+    sup_le MeasurableSpace.le_map_comap
+      (MeasurableSpace.le_map_comap.trans (MeasurableSpace.map_mono (hk.trans_le bot_le)))
+  obtain ⟨S', hS', h⟩ := hle S hS
+  exact ⟨S', hS', Subtype.preimage_coe_eq_preimage_coe_iff.1 h⟩
+
+/-- **Conditioning on information that is silent on an event.** Let `k` tell nothing on the event
+`A`, and let `A` itself be an event of `m ⊔ k`. If `W` is known at `m` and
+`W · P(A | m) = 𝔼[Z · 1_A | m]`, then `𝔼[Z · 1_A | m ⊔ k] = W · 1_A`. Where `P(A | m)` is positive,
+this is the quotient `𝔼[Z · 1_A | m] / P(A | m)`; stated as a product it needs no positivity.
+
+With `A` the survival of a firm and `k` the record of its default, it is the key lemma of
+reduced-form credit models. -/
+theorem condExp_indicator_sup_of_comap_eq_bot [IsFiniteMeasure μ] (hm : m ≤ mΩ) (hkΩ : k ≤ mΩ)
+    (hk : k.comap (Subtype.val : A → Ω) = ⊥) (hA : MeasurableSet[m ⊔ k] A) {Z W : Ω → ℝ}
+    (hZ : Integrable (A.indicator Z) μ) (hW : StronglyMeasurable[m] W)
+    (hWi : Integrable (A.indicator W) μ)
+    (h : (fun ω ↦ W ω * (μ⟦A | m⟧) ω) =ᵐ[μ] μ[A.indicator Z | m]) :
+    μ[A.indicator Z | m ⊔ k] =ᵐ[μ] A.indicator W := by
+  have hmk : m ⊔ k ≤ mΩ := sup_le hm hkΩ
+  have hAΩ : MeasurableSet A := hmk _ hA
+  have hWA : μ[A.indicator W | m] =ᵐ[μ] μ[A.indicator Z | m] := by
+    have e : A.indicator W = fun ω ↦ W ω * A.indicator (fun _ ↦ (1 : ℝ)) ω := by
+      ext ω
+      by_cases hω : ω ∈ A <;> simp [hω]
+    rw [e] at hWi ⊢
+    exact (condExp_mul_of_stronglyMeasurable_left hW hWi
+      ((integrable_const (1 : ℝ)).indicator hAΩ)).trans h
+  -- an indicator of `A` has the same integral over an event of `m ⊔ k` and over one of `m`
+  have key (F : Ω → ℝ) {S S' : Set Ω} (hS : MeasurableSet S) (hS' : MeasurableSet S')
+      (hSS : A ∩ S' = A ∩ S) : ∫ ω in S, A.indicator F ω ∂μ = ∫ ω in S', A.indicator F ω ∂μ := by
+    rw [setIntegral_indicator hAΩ, setIntegral_indicator hAΩ, inter_comm S, inter_comm S', hSS]
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hmk hZ (fun _ _ _ ↦ hWi.integrableOn)
+    (fun S hS _ ↦ ?_) ((hW.mono le_sup_left).indicator hA).aestronglyMeasurable).symm
+  obtain ⟨S', hS', hSS⟩ := exists_inter_eq_of_comap_eq_bot hk hS
+  rw [key W (hmk _ hS) (hm _ hS') hSS, key Z (hmk _ hS) (hm _ hS') hSS,
+    ← setIntegral_condExp hm hWi hS', ← setIntegral_condExp hm hZ hS']
+  exact setIntegral_congr_ae (hm _ hS') (hWA.mono fun _ h _ ↦ h)
+
+end Trace
 
 /-- The conditional expectation of a bounded variable given a random element `π`, as a function of
 `π` with the same bound. -/
