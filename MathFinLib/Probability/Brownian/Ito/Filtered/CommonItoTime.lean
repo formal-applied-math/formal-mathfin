@@ -61,39 +61,8 @@ local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 
 /-- Drift primitives of continuous paths are continuous. -/
 lemma continuousOn_primitive {T : ℝ≥0} {g : ℝ≥0 → ℝ} (hg : ContinuousOn g (Set.Icc 0 T)) :
-    ContinuousOn (fun t ↦ ∫ s in Set.Ioc 0 t, g s ∂leb) (Set.Icc 0 T) := by
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hg
-  have hgI := integrableOn_of_continuousOn hg
-  have hlip : ∀ x ∈ Set.Icc (0 : ℝ≥0) T, ∀ y ∈ Set.Icc (0 : ℝ≥0) T, x ≤ y →
-      |∫ s in Set.Ioc 0 y, g s ∂leb - ∫ s in Set.Ioc 0 x, g s ∂leb| ≤ C * ((y : ℝ) - x) := by
-    intro x _ y hy hxy
-    rw [setIntegral_Ioc_sub hgI hxy hy.2, ← Real.norm_eq_abs]
-    have hfin : leb (Set.Ioc x y) < ∞ := by
-      rw [MathFinLib.ItoIntegralL2.timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top
-    refine (norm_setIntegral_le_of_norm_le_const (C := C) hfin fun s hs => ?_).trans
-      (le_of_eq ?_)
-    · exact hC s ⟨zero_le, hs.2.trans hy.2⟩
-    · rw [measureReal_def, MathFinLib.ItoIntegralL2.timeMeasure_Ioc,
-        ENNReal.toReal_ofReal (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hxy))]
-  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0 ⟨le_rfl, zero_le⟩)
-  rw [Metric.continuousOn_iff]
-  intro x hx ε hε
-  refine ⟨ε / (C + 1), by positivity, fun y hy hxy => ?_⟩
-  rw [Real.dist_eq]
-  rw [NNReal.dist_eq] at hxy
-  have hlt : C * |(y : ℝ) - x| < ε := by
-    calc C * |(y : ℝ) - x| ≤ C * (ε / (C + 1)) := mul_le_mul_of_nonneg_left hxy.le hC0
-      _ < ε := by
-          rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-          nlinarith
-  rcases le_total x y with h | h
-  · have := hlip x hx y hy h
-    rw [abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr h))] at hlt
-    linarith
-  · have := hlip y hy x hx h
-    rw [abs_sub_comm] at this
-    rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr h))] at hlt
-    linarith
+    ContinuousOn (fun t ↦ ∫ s in Set.Ioc 0 t, g s ∂leb) (Set.Icc 0 T) :=
+  AdaptedDrift.continuousOn_setIntegral_Ioc (integrableOn_of_continuousOn hg)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
@@ -138,10 +107,8 @@ theorem ItoProcFrom.ofCoefficients {ι : Type*} {hB : IsBrownianFamily B ℱ μ}
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
       (fun t ↦ (hy i).stronglyMeasurable.mono (ℱ.mono (zero_le (a := t))))
       (fun _ _ ↦ continuousWithinAt_const)
-  have driftCont (ω : Ω) : Continuous fun t ↦ AdaptedDrift.driftPath (a i) t ω := by
-    refine continuous_iff_continuousAt.mpr fun t ↦ ?_
-    exact (continuousOn_primitive (T := t + 1) (haCont i ω).continuousOn).continuousAt
-      (mem_of_superset (Iio_mem_nhds (lt_add_one t)) fun s hs ↦ ⟨zero_le, hs.le⟩)
+  have driftCont (ω : Ω) : Continuous fun t ↦ AdaptedDrift.driftPath (a i) t ω :=
+    continuous_timeMeasure_primitive (haCont i ω)
   have hDriftP : IsStronglyPredictable ℱ (AdaptedDrift.driftPath (a i)) :=
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
       (AdaptedDrift.stronglyAdapted_driftPath_of_continuous (ha i) (haCont i))

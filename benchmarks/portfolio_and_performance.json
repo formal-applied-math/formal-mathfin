@@ -2301,6 +2301,58 @@
         "formalization_status": "full",
         "formalization_scope": "Existence and uniqueness are of the excess returns. Positions are unique when S is positive definite (meanVariance_equilibrium_iff)."
       }
+    },
+    {
+      "id": "mf-merton-fraction",
+      "name": "Merton's Portfolio Fraction",
+      "description": "In a Black–Scholes market with stock drift m, interest rate r and volatility σ ≠ 0, an investor with constant relative risk aversion γ > 0, γ ≠ 1, holds the constant fraction π of the wealth w > 0 in the stock. The expected utility of the wealth at T > 0 is the utility of the sure wealth w exp((r + π(m − r) − γσ²π²/2)T). Over all real fractions it is greatest at π = (m − r)/(γσ²) and at no other fraction.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MertonPortfolio\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem verify_merton_fraction {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    {r m σ γ w : ℝ} {T : ℝ≥0} (hγ : 0 < γ) (hγ1 : γ ≠ 1) (hσ : σ ≠ 0) (hw : 0 < w) (hT : 0 < T)\n    (π : ℝ) :\n    let W (π : ℝ) (ω : Ω) := w * Real.exp ((r + π * (m - r) - (π * σ) ^ 2 / 2) * T\n      + π * σ * (B T ω - B 0 ω))\n    (IsMaxOn (fun π ↦ ∫ ω, MathFinLib.crraUtility γ (W π ω) ∂μ) Set.univ π\n        ↔ π = (m - r) / (γ * σ ^ 2)) ∧\n      ∫ ω, MathFinLib.crraUtility γ (W π ω) ∂μ = MathFinLib.crraUtility γ\n        (w * Real.exp ((r + π * (m - r) - γ * σ ^ 2 * π ^ 2 / 2) * T)) := by\n  intro W\n  have hU : ∀ z > 0, HasDerivAt (MathFinLib.crraUtility γ) (z ^ (-γ)) z :=\n    fun z hz ↦ MathFinLib.hasDerivAt_crraUtility hγ1 (ne_of_gt hz)\n  have h1 := MathFinLib.MertonPortfolio.isMaxOn_integral_utility_fractionWealth_iff (r := r)\n    (m := m) hU hB hγ hσ hw hT π\n  have h2 := (MathFinLib.MertonPortfolio.integral_utility_fractionWealth (r := r) (m := m)\n    (σ := σ) hU hB hw hT.le π).2\n  have hW (π : ℝ) (ω : Ω) :\n      MathFinLib.MertonPortfolio.fractionWealth r m σ 0 w B π T ω = W π ω := by\n    simp [MathFinLib.MertonPortfolio.fractionWealth, W]\n  simp only [hW, NNReal.coe_zero, sub_zero] at h1 h2\n  exact ⟨h1, h2⟩\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton, Lifetime portfolio selection under uncertainty: the continuous-time case, Review of Economics and Statistics 51 (1969)",
+        "citations": [
+          {
+            "key": "Merton1969"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Constant fractions only; mf-merton-adapted-strategies compares with all adapted strategies. The wealth is given as the geometric Brownian motion of a constant fraction; that it solves the wealth equation is isWealth_fractionWealth. No consumption. The library theorem covers every utility with the marginal utility z^(-γ), so also the logarithm for γ = 1. The paper was not opened for this entry. Lives in MathFinLib/Choice/Portfolio/MertonPortfolio.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-merton-adapted-strategies",
+      "name": "Merton's Portfolio Problem over Adapted Strategies",
+      "description": "An investor with the wealth w > 0 holds any predictable amount of finite energy in a stock with the return m dt + σ dB, σ ≠ 0, and the rest in a bank account at the rate r, as long as the wealth is never negative. For constant relative risk aversion γ > 0, γ ≠ 1, the greatest expected utility of the wealth at T is the utility of w exp((r + (m − r)²/(2γσ²))T), and the constant fraction (m − r)/(γσ²) of the wealth attains it. For γ > 1 the terminal wealth has to be positive.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MertonPortfolio\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem verify_merton_adapted_strategies {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    {r m σ γ w : ℝ} {T : ℝ≥0} (hγ : 0 < γ) (hγ1 : γ ≠ 1) (hσ : σ ≠ 0) (hw : 0 < w) (hT : 0 < T) :\n    let v := MathFinLib.crraUtility γ\n      (w * Real.exp ((r + (m - r) ^ 2 / (2 * γ * σ ^ 2)) * T))\n    let q := (m - r) / (γ * σ ^ 2)\n    let X := MathFinLib.MertonPortfolio.fractionWealth r m σ 0 w B q\n    IsGreatest {c | ∃ φ Y, MathFinLib.MertonPortfolio.IsWealth hB r m σ T 0 w φ Y ∧\n        (1 < γ → ∀ᵐ ω ∂μ, 0 < Y T ω) ∧\n        Integrable (fun ω ↦ MathFinLib.crraUtility γ (Y T ω)) μ ∧\n        c = ∫ ω, MathFinLib.crraUtility γ (Y T ω) ∂μ} v ∧\n      MathFinLib.MertonPortfolio.IsWealth hB r m σ T 0 w (fun t ω ↦ q * X t ω) X ∧\n      ∫ ω, MathFinLib.crraUtility γ (X T ω) ∂μ = v := by\n  intro v q X\n  have h := MathFinLib.MertonPortfolio.isGreatest_integral_crraUtility (r := r) (m := m) hB hBc hγ\n    hγ1 hσ hw hT\n  have h2 := (MathFinLib.MertonPortfolio.integral_utility_fractionWealth (r := r) (m := m) (σ := σ)\n    (fun z hz ↦ MathFinLib.hasDerivAt_crraUtility hγ1 (ne_of_gt hz)) hB.toIsPreBrownianReal hw\n    hT.le (MathFinLib.MertonPortfolio.mertonFraction r m σ γ)).2\n  rw [MathFinLib.MertonPortfolio.growthRate_mertonFraction hγ.ne' hσ] at h2\n  simp only [NNReal.coe_zero, sub_zero] at h h2\n  exact ⟨h, MathFinLib.MertonPortfolio.isWealth_fractionWealth hB hBc hw q, h2⟩\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton, Lifetime portfolio selection under uncertainty: the continuous-time case, Review of Economics and Statistics 51 (1969); H. Pham, Continuous-time Stochastic Control and Optimization with Financial Applications, Chapter 3",
+        "citations": [
+          {
+            "key": "Merton1969"
+          },
+          {
+            "key": "Pham2009",
+            "locator": "Chapter 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One stock with constant coefficients, one Brownian motion with continuous paths, terminal wealth only: no consumption, no constraint on the position, no transaction costs. The Lean utility of zero wealth is 0, and the true one is -∞ for γ > 1, so for γ > 1 the terminal wealth is asked to be positive. A strategy whose utility is not integrable has the expected utility -∞ and is left out (IsWealth.integrable_utility_posPart). The upper bound applies the bound of the verification theorem to the wealth plus a small bank deposit. Attainment is computed from the lognormal law. For 0 < γ < 1 and wealth that stays positive the result is also an instance of the whole verification theorem (isGreatest_integral_reward_crraUtility). Every optimal strategy holds this fraction at almost all times (IsWealth.ae_eq_mertonFraction_mul), and the case γ = 1 is isGreatest_integral_log. A self-financing portfolio with a nonnegative value is such a strategy (exists_isWealth_of_isSelfFinancingPortfolio, with the null sets in the initial information); the converse is not proved. The sources were not opened for this entry. Lives in MathFinLib/Choice/Portfolio/MertonPortfolio.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

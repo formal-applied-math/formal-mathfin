@@ -5,7 +5,7 @@ Authors: Alfredo Garcia
 -/
 module
 
-public import MathFinLib
+public import MathFinLib.Markets.Microstructure.KyleUniqueness
 
 /-!
 # MF-OP-008: the solution

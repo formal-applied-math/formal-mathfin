@@ -26,10 +26,19 @@ concurrency:
 # PR builds also replay the compiled proofs in changed modules. kernel-replay.yml
 # checks the entire library monthly and on dependency or toolchain updates.
 
+# A pull request with stale ledger rows is one run and a short one: `build` verifies the rows with
+# the library it has just compiled, `ledger` commits them, and the run on that commit repeats only
+# the gates, because nothing but the ledger differs from the tree `build` accepted. Before
+# 2026-12-23 it was a failed build, a sweep that compiled the same modules, and a second build.
+
 jobs:
-  build:
-    name: python gates + lake build + axiom audit
+  gates:
+    name: python gates
     runs-on: ubuntu-latest
+    outputs:
+      stale: ${{ steps.ledger.outputs.stale }}
+      tree: ${{ steps.tree.outputs.key }}
+      accepted: ${{ steps.accepted.outputs.cache-hit }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,16 +49,31 @@ jobs:
       # Fail-fast values/honesty gates (stdlib + pytest, seconds): routing +
       # status declarations + module exposure (test_router), ledger rows
       # (test_ledger), forbidden text / definitional-rfl tripwire /
-      # blueprint⊆audit / generated-audit freshness (test_values), and
-      # verification-ledger freshness (`ledger status` exits 1 on any stale
-      # entry). Before this step landed (2026-06-06) these gates ran only as
-      # local session discipline — a push that skipped them came up green here.
-      - name: Python gates (tests + ledger freshness)
+      # blueprint⊆audit / generated-audit freshness (test_values). Before this
+      # step landed (2026-06-06) these gates ran only as local session
+      # discipline — a push that skipped them came up green here.
+      # The ledger's own rows are the next step's.
+      - name: Python gates
         run: |
           pip install --quiet pytest
-          python3 -m pytest tests/ -q
-          python3 -m tools.verify.ledger status
+          python3 -m pytest tests/ -q \
+            --deselect tests/test_ledger.py::test_every_benchmark_entry_has_a_ledger_row
           python3 -m tools.formalization_yaml --check
+
+      # On main a stale row is an error. On a pull request `build` verifies up to 60 of them; more
+      # (a pin bump, a change deep in the library) are a sharded sweep's work.
+      - name: Ledger freshness
+        id: ledger
+        env:
+          LIMIT: ${{ github.event_name == 'pull_request' && '60' || '0' }}
+        run: |
+          python3 -m tools.verify.ledger status || true
+          stale=$(python3 -m tools.verify.ci_inputs stale)
+          echo "stale=$stale" >> "$GITHUB_OUTPUT"
+          if [ "$stale" -gt "$LIMIT" ]; then
+            echo "::error::$stale ledger rows are stale (at most $LIMIT here): run ledger-sweep.yml on the branch with scope: stale."
+            exit 1
+          fi
 
       # The blueprint and the issue tracker are connected in both directions: every open
       # math issue names its node, every frontier node has an open issue, every proved node
@@ -65,6 +89,32 @@ jobs:
           ${{ github.event_name == 'pull_request'
           && format('--branch --pr {0}', github.event.pull_request.number) || '--branch' }}
 
+      - name: Hash the tree without the ledger
+        id: tree
+        run: echo "key=$(python3 -m tools.verify.ci_inputs tree)" >> "$GITHUB_OUTPUT"
+
+      # Only a pull request's own runs are found here: GitHub keeps each one's cache apart, and
+      # `build` records no acceptance on main, which always builds.
+      - name: Has this pull request already built this tree?
+        id: accepted
+        if: github.event_name == 'pull_request' && steps.ledger.outputs.stale == '0'
+        uses: actions/cache/restore@v4
+        with:
+          path: .accepted
+          key: build-${{ steps.tree.outputs.key }}
+          lookup-only: true
+
+  build:
+    name: lake build + axiom audit
+    needs: gates
+    if: needs.gates.outputs.accepted != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Lean, Mathlib and the compiled library
         uses: ./.github/actions/lean-setup
 
@@ -78,6 +128,25 @@ jobs:
       - name: Save the compiled library
         if: ${{ !cancelled() && steps.lake.outcome != 'skipped' }}
         uses: ./.github/actions/library-cache-save
+
+      # Stateless `lake env lean` on each snippet, as in ledger-sweep.yml.
+      - name: Verify the stale ledger rows
+        if: needs.gates.outputs.stale != '0'
+        env:
+          LEDGER_EXEC_LOCAL: "1"
+        run: |
+          pip install --quiet pytest
+          python3 -m tools.verify.ledger verify --stale --exec --fragment fragment-build.json \
+            --timeout 600
+          python3 -m tools.verify.ledger status
+          python3 -m pytest tests/test_ledger.py -q
+
+      - name: Upload the verified rows
+        if: needs.gates.outputs.stale != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-fragment-build
+          path: fragment-build.json
 
       - name: Detect the MathFinLib package migration
         if: github.event_name == 'pull_request'
@@ -137,6 +206,7 @@ jobs:
 
       - name: Check proof and axiom evidence from compiled test clients
         run: |
+          pip install --quiet pytest
           export MATHFINLIB_TEST_INDEX_COMMAND="$PWD/.lake/build/bin/mathfinlib_index"
           lake env python3 -m pytest tests/test_downstream_compiled.py -q
 
@@ -176,3 +246,57 @@ jobs:
           else
             echo "No declaration index from the base yet; skipping the diff." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Record the accepted tree
+        if: github.event_name == 'pull_request'
+        run: echo "$GITHUB_RUN_ID" > .accepted
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'pull_request'
+        with:
+          path: .accepted
+          key: build-${{ needs.gates.outputs.tree }}
+
+  # The rows go to the pull request's branch only when it lives in this repository. A fork's token
+  # cannot write, and its rows come from code nobody here has read yet: a maintainer lands them.
+  ledger:
+    name: commit the verified ledger rows
+    needs: [gates, build]
+    if: github.event_name == 'pull_request' && needs.gates.outputs.stale != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: The branch must be ours
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Every entry verified. The rows are in the artifact ledger-fragment-build; a maintainer commits them when landing this."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ledger-fragment-build
+
+      - name: Commit
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$HEAD_SHA" ]; then
+            echo "::error::The branch moved while this run was building; its newer run commits the rows."
+            exit 1
+          fi
+          python3 -m tools.verify.ledger merge-fragments fragment-build.json
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add verification_ledger.json
+          git commit \
+            -m "chore(ledger): re-verify the entries whose inputs changed" \
+            -m "'ledger verify --stale --exec' in the pull request's own build (build.yml). Every row here is a snippet re-elaborated against its changed inputs, not a rehash."
+          git push

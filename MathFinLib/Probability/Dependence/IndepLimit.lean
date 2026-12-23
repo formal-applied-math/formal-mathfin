@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 public import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
 public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.Process.Filtration
 
 /-!
 # Independence survives null sets and pointwise limits
@@ -34,6 +35,8 @@ continuous as `ε ↓ 0`.
 * `MathFinLib.ItoLocalMartingale.exists_ae_eq_of_sup_nulls`: every set measurable for the
   null-augmented σ-algebra `m₁ ⊔ nullsAlg` is `μ`-almost everywhere equal to an `m₁`-measurable
   set.
+* `MathFinLib.ItoLocalMartingale.measurableSet_of_nullsAlg_le`: a filtration that contains the
+  measurable null sets at time `s` knows every measurable set of full measure from `s` on.
 * `MathFinLib.indep_sup_nullsAlg`: independence from `m₂` is independence from `m₂` together with
   the `μ`-null measurable sets.
 * `MathFinLib.indep_comap_of_tendsto`: a pointwise limit, along a countably generated filter, of
@@ -83,6 +86,20 @@ theorem exists_ae_eq_of_sup_nulls {m₁ : MeasurableSpace Ω}
     (MeasurableSpace.generateFrom_le fun _ hu ↦
       ⟨∅, m₁.measurableSet_empty, ae_eq_empty.mpr hu.2⟩) :
     m₁ ⊔ nullsAlg m0 μ ≤ eventuallyMeasurableSpace m₁ (ae μ)) s hs
+
+/-- A measurable set of full measure is known from the time on at which the filtration contains the
+measurable null sets. -/
+theorem measurableSet_of_nullsAlg_le {ι : Type*} [Preorder ι] {𝓕 : Filtration ι m0} {s t : ι}
+    (h : nullsAlg m0 μ ≤ 𝓕 s) (hst : s ≤ t) {G : Set Ω} (hG : MeasurableSet G)
+    (hnull : μ Gᶜ = 0) : MeasurableSet[𝓕 t] G :=
+  (𝓕.mono hst _ (h _ (MeasurableSpace.measurableSet_generateFrom
+    (show Gᶜ ∈ {s | MeasurableSet[m0] s ∧ μ s = 0} from ⟨hG.compl, hnull⟩)))).of_compl
+
+/-- A filtration complete for `μ` contains the measurable null sets. -/
+theorem nullsAlg_le_of_isComplete {ι : Type*} [Preorder ι] {𝓕 : Filtration ι m0} [𝓕.IsComplete μ]
+    (t : ι) : nullsAlg m0 μ ≤ 𝓕 t :=
+  MeasurableSpace.generateFrom_le fun _ hs ↦
+    Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) hs.2 t
 
 end ItoLocalMartingale
 

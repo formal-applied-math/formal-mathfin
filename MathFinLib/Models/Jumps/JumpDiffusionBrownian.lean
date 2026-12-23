@@ -77,16 +77,6 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
 
-/-- The Poisson law of rate `0` is the point mass at `0`. -/
-lemma poissonMeasure_zero : poissonMeasure 0 = Measure.dirac 0 := by
-  refine Measure.ext_iff_singleton.2 fun n ↦ ?_
-  rw [poissonMeasure_singleton, Measure.dirac_apply]
-  rcases n with _ | n
-  · rw [Set.indicator_of_mem (Set.mem_singleton 0), Pi.one_apply]
-    simp
-  · rw [Set.indicator_of_notMem (Set.mem_singleton_iff.not.2 (Nat.succ_ne_zero n).symm)]
-    simp
-
 /-- **With no jumps the log-return is Gaussian**: at rate `0` the log-return over `τ` has law
 `N(bτ, σ²τ)`, whatever the jump law. -/
 lemma jumpDiffusionIncrementLaw_zero (b σ : ℝ) (ν : Measure ℝ) [IsProbabilityMeasure ν]

@@ -714,7 +714,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondB_zero and MathFinLib.hasDerivAt_cirBondB (Models/Rates/CIRRiccati.lean). SCOPE. Only the term-structure equation is verified; the bond price P = E[exp(-int_0^T r_s ds)] needs the affine (Feynman-Kac) framework, which is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondB_zero and MathFinLib.hasDerivAt_cirBondB (Models/Rates/CIRRiccati.lean). SCOPE. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)], for kappa, theta, r0 >= 0 and sigma != 0, is the entry mf-cir-bond-expectation."
       }
     },
     {
@@ -739,14 +739,14 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondA_zero and MathFinLib.hasDerivAt_cirBondA (Models/Rates/CIRRiccati.lean). A is the log-form level loading of P = exp(A - B*r0), so A(0) = 0. SCOPE. sigma != 0 is needed because the factor 2*kappa*theta/sigma^2 divides by sigma^2. Only the term-structure equation is verified; the bond price needs the affine (Feynman-Kac) framework, which is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondA_zero and MathFinLib.hasDerivAt_cirBondA (Models/Rates/CIRRiccati.lean). A is the log-form level loading of P = exp(A - B*r0), so A(0) = 0. SCOPE. sigma != 0 is needed because the factor 2*kappa*theta/sigma^2 divides by sigma^2. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)], for kappa, theta, r0 >= 0 and sigma != 0, is the entry mf-cir-bond-expectation."
       }
     },
     {
       "id": "mf-cir-forward-curve",
       "name": "The CIR Forward Curve From the Riccati Loadings",
       "domain": "mathematical_finance",
-      "description": "For the Cox-Ingersoll-Ross short rate with sigma != 0, in the affine form P(0,T) = exp(A(T) - B(T) r0) of its bond price (cirBondFormula, the closed-form loadings A and B), the instantaneous forward rate f(0,T) = -d/dT log P(0,T) exists at every real T and equals kappa theta B(T) + (1 - kappa B(T) - sigma^2 B(T)^2/2) r0. The bond price is the affine closed form; that it is the expectation of exp(-int_0^T r) for the CIR process is not proved.",
+      "description": "For the Cox-Ingersoll-Ross short rate with sigma != 0, in the affine form P(0,T) = exp(A(T) - B(T) r0) of its bond price (cirBondFormula, the closed-form loadings A and B), the instantaneous forward rate f(0,T) = -d/dT log P(0,T) exists at every real T and equals kappa theta B(T) + (1 - kappa B(T) - sigma^2 B(T)^2/2) r0. The bond price is the affine closed form; for kappa, theta, r0 >= 0 it is the expectation of exp(-int_0^T r) for the CIR process (mf-cir-bond-expectation).",
       "code": {
         "lean": "import MathFinLib.Models.Rates.CIRRiccati\n\nopen MathFinLib\n\n/-- The CIR forward curve `f(0, T) = −∂_T log P(0, T)`. -/\ntheorem cir_forward_curve (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (r₀ T : ℝ) :\n    HasDerivAt (fun s ↦ -Real.log (cirBondFormula κ θ σ r₀ s))\n      (κ * θ * cirBondB κ σ T\n        + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T :=\n  hasDerivAt_neg_log_cirBondFormula κ θ hσ r₀ T\n"
       },
@@ -764,7 +764,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.hasDerivAt_neg_log_cirBondFormula (MathFinLib/Models/Rates/CIRRiccati.lean): the two Riccati equations hasDerivAt_cirBondB and hasDerivAt_cirBondA assembled by rate_eq_neg_log_deriv (Probability/Analysis/ExponentialDiscount.lean) at H = B r0 - A. SCOPE: sigma != 0 (the A loading divides by sigma^2); the bond price is the affine closed form exp(A - B r0), a function checked against its equations, not the expectation of exp(-int_0^T r_s ds) of the CIR process (the Feynman-Kac step is not formalized); the forward curve is the derivative at today's short rate r0."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.hasDerivAt_neg_log_cirBondFormula (MathFinLib/Models/Rates/CIRRiccati.lean): the two Riccati equations hasDerivAt_cirBondB and hasDerivAt_cirBondA assembled by rate_eq_neg_log_deriv (Probability/Analysis/ExponentialDiscount.lean) at H = B r0 - A. SCOPE: sigma != 0 (the A loading divides by sigma^2); the bond price is the affine closed form exp(A - B r0), a function checked against its equations; that it is the expectation of exp(-int_0^T r_s ds) of the CIR process is the entry mf-cir-bond-expectation; the forward curve is the derivative at today's short rate r0."
       }
     },
     {
@@ -1045,7 +1045,7 @@
       "id": "mf-cir-closed-form-bond-pde",
       "name": "CIR Closed-Form Bond Price Solves the CIR Term-Structure PDE",
       "domain": "mathematical_finance",
-      "description": "For the Cox–Ingersoll–Ross short rate dr = κ(θ − r)dt + σ√r dW with σ ≠ 0, the closed-form affine price u(τ, r) = exp(A(τ) − B(τ)·r), with γ = √(κ² + 2σ²), B(τ) = 2(e^{γτ} − 1)/((γ + κ)(e^{γτ} − 1) + 2γ) and A(τ) = (2κθ/σ²)·log(2γe^{(κ+γ)τ/2}/((γ + κ)(e^{γτ} − 1) + 2γ)), satisfies the CIR pricing PDE −∂_τu + κ(θ − r)∂_ru + ½σ²r∂²_ru − r·u = 0 at every (τ, r). That this closed form equals the bond price E[exp(−∫₀ᵀ r_s ds)] of the CIR process (Feynman–Kac) is not proved.",
+      "description": "For the Cox–Ingersoll–Ross short rate dr = κ(θ − r)dt + σ√r dW with σ ≠ 0, the closed-form affine price u(τ, r) = exp(A(τ) − B(τ)·r), with γ = √(κ² + 2σ²), B(τ) = 2(e^{γτ} − 1)/((γ + κ)(e^{γτ} − 1) + 2γ) and A(τ) = (2κθ/σ²)·log(2γe^{(κ+γ)τ/2}/((γ + κ)(e^{γτ} − 1) + 2γ)), satisfies the CIR pricing PDE −∂_τu + κ(θ − r)∂_ru + ½σ²r∂²_ru − r·u = 0 at every (τ, r). For κ, θ, r₀ ≥ 0 the closed form is the bond price E[exp(−∫₀ᵀ r_s ds)] of the CIR process (mf-cir-bond-expectation).",
       "code": {
         "lean": "import MathFinLib.Models.Rates.AffineTermStructurePDE\n\nopen MathFinLib\n\n/-- **The CIR closed form solves the CIR pricing PDE.** For `σ ≠ 0`,\n`u(τ, r) = exp(cirBondA κ θ σ τ − cirBondB κ σ τ · r)` satisfies\n`−∂_τu + κ(θ − r)∂_ru + ½σ²r∂²_ru − r·u = 0`. Re-exports `MathFinLib.cirBondFormula_solves_pde`. -/\ntheorem cir_closed_form_bond_price_solves_pde (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (τ r : ℝ) :\n    -deriv (fun t ↦ Real.exp (cirBondA κ θ σ t - cirBondB κ σ t * r)) τ\n      + κ * (θ - r) * deriv (fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r\n      + σ ^ 2 * r / 2 * deriv (deriv fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r\n      - r * Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * r) = 0 :=\n  cirBondFormula_solves_pde κ θ hσ τ r\n"
       },
@@ -1062,7 +1062,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondFormula_solves_pde (MathFinLib/Models/Rates/AffineTermStructurePDE.lean): MathFinLib.affineBondPrice_solves_pde at (α, β) = (0, σ²), fed by MathFinLib.hasDerivAt_cirBondA and MathFinLib.hasDerivAt_cirBondB (MathFinLib/Models/Rates/CIRRiccati.lean). SCOPE: the closed form solves the PDE; a finite-horizon CIR solution exists in Heston/CommonCIR.lean but identifying this formula with E[exp(−∫r)] remains open; σ ≠ 0 because A divides by σ²."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondFormula_solves_pde (MathFinLib/Models/Rates/AffineTermStructurePDE.lean): MathFinLib.affineBondPrice_solves_pde at (α, β) = (0, σ²), fed by MathFinLib.hasDerivAt_cirBondA and MathFinLib.hasDerivAt_cirBondB (MathFinLib/Models/Rates/CIRRiccati.lean). SCOPE: the closed form solves the PDE; that it is E[exp(−∫r)] for the CIR process with κ, θ, r₀ ≥ 0 is the entry mf-cir-bond-expectation; σ ≠ 0 because A divides by σ²."
       }
     },
     {
@@ -2680,6 +2680,33 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "One Brownian motion under the model's own measure; no change from a physical measure. One bond per market. With the initial curve induced by a forcing function the Hull-White bond formulas apply (expVol_hasExponentialVol)."
+      }
+    },
+    {
+      "id": "mf-cir-bond-expectation",
+      "name": "The CIR Bond Formula Is a Discounted Expectation",
+      "description": "For a strong solution V of the Cox–Ingersoll–Ross equation dV = κ(θ − V) dt + ξ√V dB, V₀ = v₀, on [0, T], with κ, θ, v₀ ≥ 0 and ξ ≠ 0, E[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀), with the closed-form loadings A and B at volatility ξ. The Feller condition is not assumed: V may reach zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.CIRBondPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Heston\nopen MathFinLib.FilteredIto MathFinLib.ItoIntegralL2\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen scoped NNReal\n\n/-- **The CIR bond formula is a discounted expectation** (Cox–Ingersoll–Ross). For the strong\n    solution `V` of `dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`, with `κ, θ, v₀ ≥ 0` and `ξ ≠ 0`,\n    `𝔼[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀)`, with no Feller condition. Re-exports\n    `MathFinLib.Rates.cirBondPrice_eq`. -/\ntheorem cir_bond_formula_is_expectation {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    {hBm : ∀ t, Measurable (B t)} (hBc : ∀ ω, Continuous fun t ↦ B t ω) {p : Parameters}\n    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : p.xi ≠ 0) {v₀ : ℝ} (hv₀ : 0 ≤ v₀) {T : ℝ≥0}\n    {V : ℝ≥0 → Ω → ℝ} {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBm))}\n    (hV : IsLipschitzSDESolution T hBm (cirDrift p) (cirDiffusion p) v₀ V H) :\n    ∫ ω, Real.exp (-∫ s in Set.Ioc 0 T, V s ω ∂timeMeasure) ∂μ\n      = Real.exp (cirBondA p.kappa p.theta p.xi T - cirBondB p.kappa p.xi T * v₀) :=\n  MathFinLib.Rates.cirBondPrice_eq hB hBc hκ hθ hξ hv₀ hV\n"
+      },
+      "metadata": {
+        "reference": "J. C. Cox, J. E. Ingersoll and S. A. Ross, A Theory of the Term Structure of Interest Rates, Econometrica 53(2) (1985), 385–407; D. Brigo and F. Mercurio, Interest Rate Models — Theory and Practice (2nd ed., Springer, 2006)",
+        "citations": [
+          {
+            "key": "CoxIngersollRoss1985"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFinLib/Models/Rates/CIRBondPrice.lean). Both sources give the formula; their equation numbers were not checked and are not cited, and they write σ for ξ. A is the logarithm of their factor. Proof: the Feynman–Kac formula with the rate c(v) = v (Probability/Brownian/SDE/FeynmanKacRate.lean) on the state space [0, ∞). The bond function solves its equation at v = 0 as at v > 0 and is bounded on [0, ∞), so no boundary condition appears. ξ ≠ 0 is needed: A divides by ξ², and at ξ = 0 the Lean formula need not be the bond price (cirBondFormula_junk_at_zero_vol). A strong solution is IsLipschitzSDESolution, which asks nothing Lipschitz of the coefficients. In the library and not in the snippet: the conditional expectation at t ≤ T (cirBondPrice_condExp), and the zero-coupon and coupon bonds as prices in the market of the CIR short rate, whose pricing measure is the reference measure (price_zeroCouponBond_cir, price_fixedFlows_cir, cirMarket_asset_ae_eq). Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

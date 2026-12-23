@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Anoop R. Menon, Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
+Authors: Anoop R. Menon, Granville Gu, Raphael Coelho, axknxla
 -/
 module
 
@@ -34,7 +34,9 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 * `IsBrownianFamily.singleton`
 * `IsBrownianFamily.nullAugmentation`: the `μ`-null sets may be added to the filtration.
 * `IsBrownianFamily.sup_const`
+* `IsBrownianFamily.shift`: the increments after a time `r`.
 * `IsBrownianFamily.comp`
+* `IsBrownianFamily.hasLaw_sum`: the law of a linear combination of the members at one time.
 * `IsBrownianFamily.indepFun_paths`
 * `IsBrownianFamily.continuous_pair`
 
@@ -138,6 +140,28 @@ theorem nullAugmentation [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ 
   rw [bot_sup_eq] at h
   exact h.symm
 
+/-- **Restart.** The increments of a Brownian family after `r` are a Brownian family on the
+filtration `t ↦ ℱ (r + t)`. -/
+theorem shift (h : IsBrownianFamily B ℱ μ) (r : ℝ≥0) :
+    IsBrownianFamily (fun j t ω ↦ B j (r + t) ω - B j r ω)
+      (ℱ.indexComap (f := (r + ·)) add_right_mono) μ where
+  law j := (h.law j).shift r
+  adapted j t := (h.adapted j (r + t)).sub ((h.adapted j r).mono (ℱ.mono le_self_add))
+  paths_independent := h.paths_independent.comp (fun _ (w : ℝ≥0 → ℝ) t ↦ w (r + t) - w r)
+    fun _ ↦ by fun_prop
+  future_independent s := by
+    have he : (fun ω j u ↦ B j (r + (s + u)) ω - B j r ω - (B j (r + s) ω - B j r ω))
+        = fun ω j u ↦ B j (r + s + u) ω - B j (r + s) ω := by
+      simp only [sub_sub_sub_cancel_right, add_assoc]
+    rw [he]
+    exact h.future_independent (r + s)
+
+omit [MeasurableSpace Ω] in
+/-- The increments after `r` have continuous paths. -/
+theorem continuous_shift (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (r : ℝ≥0) (j : J) (ω : Ω) :
+    Continuous fun t ↦ B j (r + t) ω - B j r ω :=
+  ((hBc j ω).comp (continuous_const_add r)).sub continuous_const
+
 /-- Two distinct members have independent paths. -/
 theorem indepFun_paths (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :
     IndepFun (fun ω t ↦ B j t ω) (fun ω t ↦ B k t ω) μ :=
@@ -168,6 +192,32 @@ theorem pair (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :
     fin_cases i <;> rfl
   rw [← hfun]
   exact h.comp he
+
+theorem memLp (h : IsBrownianFamily B ℱ μ) (j : J) (t : ℝ≥0) : MemLp (B j t) 2 μ :=
+  ((h.law j).hasLaw_eval t).memLp (memLp_id_gaussianReal 2)
+
+/-- The combination `∑ j, a j * B j t` is `N(0, (∑ j, a j ^ 2) t)`. -/
+theorem hasLaw_sum [Fintype J] (h : IsBrownianFamily B ℱ μ) (a : J → ℝ) (t : ℝ≥0) :
+    HasLaw (fun ω ↦ ∑ j, a j * B j t ω) (gaussianReal 0 ((∑ j, a j ^ 2) * t).toNNReal) μ := by
+  have hind : iIndepFun (fun j ω ↦ a j * B j t ω) μ :=
+    h.paths_independent.comp (fun j x ↦ a j * x t) fun j ↦ by fun_prop
+  have hg := hind.hasGaussianLaw_fun_sum fun j ↦
+    ((h.law j).isGaussianProcess.hasGaussianLaw_eval t).fun_smul (a j)
+  simp only [smul_eq_mul] at hg
+  have hL (j : J) : MemLp (fun ω ↦ a j * B j t ω) 2 μ := (h.memLp j t).const_mul (a j)
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
+  have hmean : ∫ ω, ∑ j, a j * B j t ω ∂μ = 0 := by
+    rw [integral_finsetSum _ fun j _ ↦ (hL j).integrable one_le_two]
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [integral_const_mul, (h.law j).integral_eval, mul_zero]
+  have hvar : Var[fun ω ↦ ∑ j, a j * B j t ω; μ] = (∑ j, a j ^ 2) * t := by
+    have hv := IndepFun.variance_sum (s := Finset.univ) (fun j _ ↦ hL j)
+      fun j _ k _ hjk ↦ hind.indepFun hjk
+    rw [show (∑ j, fun ω ↦ a j * B j t ω) = fun ω ↦ ∑ j, a j * B j t ω from
+      funext fun ω ↦ Finset.sum_apply _ _ _] at hv
+    rw [hv, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      rw [variance_const_mul, ((h.law j).hasLaw_eval t).variance_eq, variance_id_gaussianReal]
+  exact ⟨hg.aemeasurable, by rw [hg.map_eq_gaussianReal, hmean, hvar]⟩
 
 /-! ### Two members -/
 

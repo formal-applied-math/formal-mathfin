@@ -153,7 +153,9 @@ jumps accumulate at time zero.
 Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
 equilibrium is the only one. The theorem is `MathFinLib.kyleEquilibrium_unique` in
 `MathFinLib/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
-708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+708, 2026); the proof in this library is by Alfredo Garcia. Ali Shehral had an
+[earlier Lean proof](https://github.com/shehral/kyle-uniqueness-lean), public since 3 November 2026.
+The continuous-time Kyle–Back question needs its own exact hypotheses and is not
 catalogued.
 
 ### 10. Microfoundation of the square-root impact law
@@ -172,7 +174,8 @@ Tier 2 propagator-endogeneity residual and to §5.
 ### 11. Equilibrium existence with action-dependent diffusion: [MF-OP-003](research-problems/README.md)
 
 Existence of relaxed equilibria for time-inconsistent control when the control enters the
-diffusion coefficient.
+diffusion coefficient. A preprint of Zhouding Liu (21 December 2026) states an answer; it is not
+checked here.
 
 ### 12. Epstein–Zin consumption–investment in incomplete markets
 **Class A + B · "absent from the literature" (2025–26), with an intrinsic nonuniqueness theorem**
@@ -248,7 +251,7 @@ more useful fact.
 | Deep hedging / signature methods lack theory | Universal approximation with convergence guarantees; tight dual bounds; convergence proofs for signature methods, primal and dual | Generalization / sample-complexity bounds explaining practice |
 | Uniqueness of clearing vectors | Non-uniqueness under bankruptcy costs + fire sales + cross-holdings is *established*; the equilibrium set need not be connected | Characterization and equilibrium selection |
 | Ross recovery conditions | Borovička–Hansen–Scheinkman: valid only if the martingale component of the pricing kernel is constant | What identifying restrictions restore recovery |
-| Joint SPX/VIX smile calibration (the continuum question is [MF-OP-004](research-problems/README.md) and [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
+| Joint SPX/VIX smile calibration (integrable potentials for a continuum of strikes: [MF-OP-004](research-problems/README.md), answered by Liu (2026) and proved in Lean under a test on the three smiles; the no-arbitrage criterion is [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
 | Positivity-constrained term structure | Filipović–Tappe–Teichmann characterized positivity-preserving models via characteristic coefficients | Essentially closed |
 | Minimax rates for risk-measure estimation | Optimal nonparametric ES estimation (2024): optimal properties under minimal assumptions at all finite sample sizes | Essentially closed |
 
@@ -367,7 +370,7 @@ supersedes the text below where the two differ.
 | # | candidate question |
 |---|---|
 | D41 | Pathwise uniqueness for Kushner–Stratonovich / Zakai equations under general observation structures ⚑ |
-| D42 | Promoted as Zakai uniqueness when control jumps accumulate: [MF-OP-012](research-problems/README.md) |
+| D42 | Promoted as Zakai uniqueness when control jumps accumulate, and solved (first public written account: Zhouding Liu, preprint, December 2026; Lean proof: axknxla, later and independent): [MF-OP-012](research-problems/README.md) |
 | D43 | Filtering under model ambiguity: existence of a robust filter for non-dominated prior sets ⚑ |
 
 ### Insurance and actuarial control

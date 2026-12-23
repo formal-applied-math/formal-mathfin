@@ -12,9 +12,9 @@ public import MathFinLib.Risk.ExponentialHedging
 /-!
 # Exponential utility in finite gains markets
 
-For a positive physical law and a positive pricing probability, an exponential-moment
-sublevel bounds the loss in each state. The pricing constraint then bounds the gain in
-each state. Compactness gives a minimum and strict concavity gives uniqueness. The
+For a positive physical law and a positive pricing probability, the entropic risk of the residual
+loss attains its minimum: this is `exists_isMinOn_entropicHedge`, which holds on every probability
+space, because every law has finite entropy here. Strict concavity gives uniqueness. The
 optimum's normalized marginal utility is the Esscher tilt of the residual liability.
 
 ## Main results
@@ -87,55 +87,21 @@ private theorem isMaxOn_cara_from_min_entropicRisk [IsProbabilityMeasure P] (hγ
     expectedUtility Finset.univ (caraUtility γ ∘ g) _
   rwa [expectedUtility_cara_tilt_weights, expectedUtility_cara_tilt_weights, neg_le_neg_iff]
 
-/-- A positive pricing probability bounds each coordinate of the gain on an
-exponential-moment sublevel. The sublevel through zero is compact and nonempty. -/
-private theorem exists_isMinOn_caraMoment [IsProbabilityMeasure P]
-    (hP : ∀ ω, 0 < P {ω}) {q : Ω → ℝ} (hq : q ∈ pricingProbVectorsForGains G)
-    (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) :
-    ∃ g ∈ G, IsMinOn (fun k ↦ ∫ ω, exp (γ * (H - k) ω) ∂P) G g := by
-  classical
-  let F (k : Ω → ℝ) := ∫ ω, exp (γ * (H - k) ω) ∂P
-  let L (ω : Ω) := H ω - (log (F 0 / P.real {ω})) / γ
-  let K : Set (Ω → ℝ) := (G : Set (Ω → ℝ)) ∩ F ⁻¹' Set.Iic (F 0)
-  have hF (k : Ω → ℝ) : F k = ∑ ω, P.real {ω} * exp (γ * (H ω - k ω)) := by
-    change (∫ ω, exp (γ * (H - k) ω) ∂P) = _
-    rw [integral_fintype Integrable.of_finite]
-    simp only [smul_eq_mul, Pi.sub_apply]
-  have hcont : Continuous F := by
-    rw [show F = fun k ↦ ∑ ω, P.real {ω} * exp (γ * (H ω - k ω)) from funext hF]
-    fun_prop
-  have hne : K.Nonempty := ⟨0, G.zero_mem, le_rfl⟩
-  have hclosed : IsClosed K :=
-    G.isClosed_of_finiteDimensional.inter (isClosed_Iic.preimage hcont)
-  have hbounded : K ⊆ wealthsFromGains G 0 ∩ Set.Ici L := by
-    refine fun k hk ↦ ⟨mem_wealthsFromGains_zero.2 hk.1, fun ω ↦ ?_⟩
-    have hp : 0 < P.real {ω} := ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)
-    have hterm : P.real {ω} * exp (γ * (H ω - k ω)) ≤ F 0 := by
-      have hb : F k ≤ F 0 := hk.2
-      rw [hF k] at hb
-      exact (Finset.single_le_sum (f := fun i ↦ P.real {i} * exp (γ * (H i - k i)))
-        (fun _ _ ↦ mul_nonneg ENNReal.toReal_nonneg (exp_pos _).le)
-        (Finset.mem_univ ω)).trans hb
-    have hlow := (le_log_iff_exp_le (div_pos (integral_exp_mul_pos γ (H - 0)) hp)).2
-      ((le_div_iff₀ hp).2 (by simpa only [mul_comm] using hterm))
-    exact sub_le_comm.1 ((le_div_iff₀ hγ).2 (by rwa [mul_comm]))
-  obtain ⟨g, hg, hmin⟩ := ((isCompact_wealthsFromGains_inter_Ici hq hpos 0 L)
-    |>.of_isClosed_subset hclosed hbounded).exists_isMinOn hne hcont.continuousOn
-  refine ⟨g, hg.1, fun k hk ↦ ?_⟩
-  by_cases hk0 : F k ≤ F 0
-  · exact hmin (show k ∈ K from ⟨hk, hk0⟩)
-  · exact hg.2.trans (le_of_not_ge hk0)
-
 /-- A full-support physical law and a strictly positive pricing vector give a unique
 optimal hedge for every liability and positive risk aversion. -/
 theorem existsUnique_entropicHedge_of_finite [IsProbabilityMeasure P]
     (hP : ∀ ω, 0 < P {ω}) {q : Ω → ℝ} (hq : q ∈ pricingProbVectorsForGains G)
     (hpos : ∀ ω, 0 < q ω) (hγ : 0 < γ) (H : Ω → ℝ) :
     ∃! g, g ∈ G ∧ IsMinOn (fun k ↦ entropicRisk (H - k) P γ) G g := by
-  obtain ⟨g, hg, hm⟩ := exists_isMinOn_caraMoment (H := H) hP hq hpos hγ
-  have hmin : IsMinOn (fun k ↦ entropicRisk (H - k) P γ) G g := by
-    intro k hk
-    exact (entropicRisk_le_entropicRisk_iff hγ .of_finite .of_finite).2 (hm hk)
+  obtain ⟨Q, _, hQ⟩ := exists_isProbabilityMeasure_real_singleton hpos hq.2.1
+  have hQG : Q ∈ finiteEntropyPricingMeasuresForGains P G :=
+    ⟨inferInstance, klDiv_ne_top_of_finite_fullSupport hP, fun g hg ↦ ⟨.of_finite,
+      real_singleton_mem_pricingProbVectorsForGains_iff.1 (by rwa [funext hQ]) g hg⟩⟩
+  have hQpos (ω : Ω) : 0 < Q {ω} := (ENNReal.toReal_pos_iff.1 ((hpos ω).trans_eq (hQ ω).symm)).1
+  have hPQ : P ≪ Q := fun s hs ↦ by rw [eq_empty_of_pos_singleton hQpos hs, measure_empty]
+  obtain ⟨g, hg, hmin⟩ := exists_isMinOn_entropicHedge (H := H) hγ (fun _ _ ↦ .of_finite) hQG hPQ
+    .of_finite
+  rw [entropicHedgeDomain_eq_of_finite] at hmin
   refine ⟨g, ⟨hg, hmin⟩, fun k ⟨hk, hkmin⟩ ↦ ?_⟩
   exact eq_of_isMaxOn_expectedUtility (D := Set.univ) (strictConcaveOn_caraUtility hγ)
     (fun ω ↦ mul_pos (ENNReal.toReal_pos (hP ω).ne' (measure_ne_top P _)) (exp_pos _))

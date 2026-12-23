@@ -18,7 +18,7 @@ itself essentially bounded. A sequence need not have a common upper bound.
 For a convex cone closed downwards, this closure coincides with the weak-star
 closure. In the forward direction truncate at the essential upper bound of the
 limit. In the reverse direction, the inductive closure inherits addition and
-nonnegative scaling. It is weak-star closed by the unit-slice argument.
+nonnegative scaling. It is weak-star closed by the Krein–Šmulian argument.
 
 ## Main definitions
 
@@ -162,7 +162,7 @@ lemma mem_weakStarClosure (hd : IsLowerSet C) (hf : FatouClosure C f) :
 /-- For a downward closed convex cone, the weak-star closure consists exactly of
 iterated almost sure limits of sequences admitting a common lower bound at each
 step. No countability hypothesis is placed on the initial set. -/
-theorem iff_mem_weakStarClosure (h0 : 0 ∈ C) (hd : IsLowerSet C)
+theorem iff_mem_weakStarClosure (hd : IsLowerSet C)
     (ha : ∀ i ∈ C, ∀ j ∈ C, i + j ∈ C)
     (hs : ∀ c : ℝ, 0 ≤ c → ∀ i ∈ C, c • i ∈ C) :
     FatouClosure C f ↔ f ∈ Lp.weakStarClosure C := by
@@ -174,8 +174,7 @@ theorem iff_mem_weakStarClosure (h0 : 0 ∈ C) (hd : IsLowerSet C)
     rintro u x hu ⟨c, hb⟩ ht
     exact limit (b := -c) hu (fun n ↦ (hb n).mono fun _ hω ↦ (abs_le.mp hω).1) ht
   have he : Lp.weakStarClosure D = D :=
-    (Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence
-      (base h0) hD (fun _ hp _ hx ↦ smul hs hp hx)).mpr hlim
+    (Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence hD).mpr hlim
   have hsub : Lp.weakStarClosure C ⊆ Lp.weakStarClosure D := by
     let C' : Set (WeakBilin (Lp.integralPairing P)) := C
     let D' : Set (WeakBilin (Lp.integralPairing P)) := D

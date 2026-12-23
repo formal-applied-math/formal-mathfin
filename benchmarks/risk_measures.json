@@ -1365,7 +1365,7 @@
     {
       "id": "mf-convex-order-no-minimal-sum",
       "name": "Sums with Given Marginals Without a Convex-Order Minimum",
-      "description": "Let X₁, X₂, X₃ be random variables on a probability space, with laws uniform on the atoms {0, 0, 4}, {0, 2, 5} and {0, 4, 6} (a repeated atom carries its multiplicity) and any dependence between them. Then there are Y₁, Y₂, Y₃ on a three-point space with equal weights, with the same three laws, such that the law of X₁ + X₂ + X₃ is not below the law of Y₁ + Y₂ + Y₃ in convex order. So no sum with these marginals is the smallest in convex order. This is one instance of the open problem MF-OP-018 (Wang 2015), which asks for the conditions on the marginals under which such a minimum exists; the entry does not resolve it.",
+      "description": "Let X₁, X₂, X₃ be random variables on a probability space, with laws uniform on the atoms {0, 0, 4}, {0, 2, 5} and {0, 4, 6} (a repeated atom carries its multiplicity) and any dependence between them. Then there are Y₁, Y₂, Y₃ on a three-point space with equal weights, with the same three laws, such that the law of X₁ + X₂ + X₃ is not below the law of Y₁ + Y₂ + Y₃ in convex order. So no sum with these marginals is the smallest in convex order. This is one instance of the question MF-OP-018 (Wang 2015), which asks for the conditions on the marginals under which such a minimum exists; a preprint reports a condition, not checked here, and the entry does not give one.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.ConvexOrderSums\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib\n\ntheorem exists_not_convexOrder_sum_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {X₁ X₂ X₃ : Ω → ℝ} (h₁ : HasLaw X₁ (uniform3 0 0 4) P)\n    (h₂ : HasLaw X₂ (uniform3 0 2 5) P) (h₃ : HasLaw X₃ (uniform3 0 4 6) P) :\n    ∃ Y₁ Y₂ Y₃ : Fin 3 → ℝ, HasLaw Y₁ (uniform3 0 0 4) (uniform3 (0 : Fin 3) 1 2) ∧\n      HasLaw Y₂ (uniform3 0 2 5) (uniform3 (0 : Fin 3) 1 2) ∧\n      HasLaw Y₃ (uniform3 0 4 6) (uniform3 (0 : Fin 3) 1 2) ∧\n      ¬ ConvexOrder (P.map (X₁ + X₂ + X₃)) ((uniform3 (0 : Fin 3) 1 2).map (Y₁ + Y₂ + Y₃)) :=\n  exists_not_convexOrder_sum h₁ h₂ h₃\n"
@@ -1564,7 +1564,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The finite-state result for discounted prices in a real Hilbert space. The trading strategy is bounded and predictable through the horizon, with gains given by the martingale transform. The claim is dominated in every state by cash plus gains. Attainment concerns the primal superhedge and the dual expression is a supremum."
+        "formalization_scope": "The finite-state result for discounted prices in a real Hilbert space. The trading strategy is bounded and predictable through the horizon, with gains given by the martingale transform. The claim is dominated in every state by cash plus gains. Attainment concerns the primal superhedge and the dual expression is a supremum. It is derived from the theorem on any probability space, mf-discrete-superhedging-duality."
       }
     },
     {
@@ -1606,7 +1606,82 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The finite-state and finite-horizon optional decomposition with real Hilbert-space discounted prices and a reference measure charging every state. Consumption starts at zero and increases pointwise. The equality is statewise at every date up to the horizon."
+        "formalization_scope": "The finite-state and finite-horizon optional decomposition with real Hilbert-space discounted prices and a reference measure charging every state. Consumption starts at zero and increases pointwise. The equality is statewise at every date up to the horizon. It is derived from the theorem on any probability space, mf-discrete-optional-decomposition."
+      }
+    },
+    {
+      "id": "mf-discrete-superhedging-duality",
+      "name": "Superhedging Duality and Attainment in Discrete Time on Any Probability Space",
+      "domain": "mathematical_finance",
+      "description": "In an arbitrage-free market with finitely many assets and dates on any probability space, the infimum of the constant capitals from which predictable trading dominates a nonnegative measurable discounted claim almost surely is the supremum of the claim's prices under the equivalent martingale measures, in [0, ∞]. If the supremum is finite, it is the least such capital.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.GeneralSuperhedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\n/-- The infimum of the numbers from which predictable trading dominates a nonnegative claim is the\nsupremum of its prices under the equivalent martingale measures, in `[0, ∞]`. When the supremum is\nfinite, it is the least such number. -/\ntheorem discrete_superhedging_duality {Ω F : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T) {X : Ω → ℝ}\n    (hXm : Measurable X) (hX0 : 0 ≤ᵐ[P] X) :\n    let π := ⨆ Q, ⨆ _ : IsEMM 𝓕 P S T Q, ∫⁻ ω, ENNReal.ofReal (X ω) ∂Q\n    let H : Set ℝ := {x | ∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n      X ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S T ω}\n    ⨅ x ∈ H, ENNReal.ofReal x = π ∧ (π ≠ ∞ → IsLeast H π.toReal) :=\n  ⟨iInf_superhedgingCapital_eq_iSup_lintegral hS hNA hXm hX0,\n    isLeast_superhedgingCapital_iSup_lintegral hS hNA hXm hX0⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The prices are discounted, adapted and valued in a finite-dimensional real inner product space; they need not be integrable, and assets may be redundant. The positions are predictable and need not be bounded, and no lower bound on the wealth is asked. The claim is measurable for the ambient σ-algebra. The initial σ-algebra is arbitrary: the capital here is a number, so for nontrivial initial information it covers essentially the worst initial state (mf-discrete-superhedging-initial-information treats capital known at time zero). If the supremum is infinite, no number superhedges the claim. Without no arbitrage there is no equivalent martingale measure and the supremum is over the empty set. The book itself was not opened, so its hypotheses are not compared here. Proof: the terminal gains are closed under almost sure limits, by the criterion behind mf-general-attainable-claim; with convex combinations of the excesses the claims superhedged from zero are closed in L¹ of a martingale measure; a claim outside is separated by a bounded nonnegative density, which is raised by a small constant to give an equivalent martingale measure. Lives in MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean, where predictablySuperhedges_const_iff_forall_integral_le is the form for claims of any sign. The finite-state theorem mf-dynamic-superhedging-duality is derived from it.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-discrete-superhedging-initial-information",
+      "name": "The Least Superhedging Capital Known at Time Zero",
+      "domain": "mathematical_finance",
+      "description": "In an arbitrage-free market with finitely many assets and dates on any probability space, a capital known at time zero superhedges a measurable discounted claim exactly when it dominates, almost surely, the claim's conditional price given the initial information under every equivalent martingale measure that integrates the claim. If some capital known at time zero superhedges the claim, there is an almost surely least one.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.GeneralSuperhedging\n\nopen MathFinLib MeasureTheory\n\n/-- Capital known at time zero superhedges a measurable claim exactly when it dominates the\nconditional price of the claim given the initial information under every equivalent martingale\nmeasure that integrates the claim. If some capital does, there is a least one. -/\ntheorem discrete_superhedging_initial_information {Ω F : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T) {X : Ω → ℝ}\n    (hXm : Measurable X) :\n    let H : Set (Ω → ℝ) := {c | StronglyMeasurable[𝓕 0] c ∧\n      ∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n        X ≤ᵐ[P] fun ω ↦ c ω + martingaleTransform φ S T ω}\n    (∀ c, StronglyMeasurable[𝓕 0] c →\n        (c ∈ H ↔ ∀ Q, IsEMM 𝓕 P S T Q → Integrable X Q → Q[X | 𝓕 0] ≤ᵐ[P] c)) ∧\n      (H.Nonempty → ∃ c₀ ∈ H, ∀ c ∈ H, c₀ ≤ᵐ[P] c) := by\n  refine ⟨fun c hc ↦ (and_iff_right hc).trans\n    (predictablySuperhedges_iff_forall_condExp_le hS hNA hXm hc), fun h ↦ ?_⟩\n  obtain ⟨c₀, hc₀, hleast⟩ := exists_least_superhedgingCapital hS hNA hXm h\n  exact ⟨c₀, ⟨hc₀, (hleast c₀ hc₀).2 (ae_of_all _ fun _ ↦ le_rfl)⟩,\n    fun c hc ↦ (hleast c hc.1).1 hc.2⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for a claim of any sign and any initial σ-algebra. The capital is a random variable measurable for the initial σ-algebra, compared almost surely, and is not assumed integrable. By the equivalence the least one is the essential supremum of the conditional prices over the equivalent martingale measures that integrate the claim; the entry does not say when a superhedging capital exists. It is obtained as the infimum of a sequence of capitals that minimises the expectation of a bounded increasing function, because the smaller of two superhedging capitals superhedges. For trivial initial information the capital is a number, as in mf-discrete-superhedging-duality. The book itself was not opened, so its hypotheses are not compared here. Lives in MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-discrete-optional-decomposition",
+      "name": "Optional Decomposition in Discrete Time on Any Probability Space",
+      "domain": "mathematical_finance",
+      "description": "In an arbitrage-free market with finitely many assets and dates on any probability space, an adapted process is a supermartingale up to the horizon under every equivalent martingale measure if and only if each of these measures integrates it at every date and it equals, almost surely at every date, its initial value plus the gains of one predictable strategy minus one adapted increasing process that starts at zero.",
+      "code": {
+        "lean": "import MathFinLib.Risk.OptionalDecomposition\n\nopen MathFinLib MeasureTheory\n\n/-- An adapted process is a supermartingale under every equivalent martingale measure exactly when\neach of them integrates it and it is its initial value plus predictable trading gains minus one\nadapted increasing process. -/\ntheorem discrete_optional_decomposition {Ω F : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    {V : ℕ → Ω → ℝ} (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T)\n    (hVm : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (V n)) :\n    (∀ Q, IsEMM 𝓕 P S T Q → Supermartingale (fun n ↦ V (min n T)) 𝓕 Q) ↔\n      (∀ Q, IsEMM 𝓕 P S T Q → ∀ n ≤ T, Integrable (V n) Q) ∧\n      ∃ (φ : ℕ → Ω → F) (C : ℕ → Ω → ℝ),\n        (∀ n < T, StronglyMeasurable[𝓕 n] (φ (n + 1))) ∧\n        (∀ n ≤ T, StronglyMeasurable[𝓕 n] (C n)) ∧ C 0 = 0 ∧ Monotone C ∧\n        ∀ n ≤ T, V n =ᵐ[P] fun ω ↦ V 0 ω + martingaleTransform φ S n ω - C n ω :=\n  forall_isEMM_supermartingale_iff_exists_optionalDecomposition hS hNA hVm\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the equivalence as written. The process is stopped at the horizon and has no sign condition; the initial σ-algebra is arbitrary; the positions need not be bounded. The increasing process is adapted, not predictable, and neither it nor the strategy is unique. The integrability is a condition of its own: a process with such a decomposition need not be integrable. If the terminal value is nonnegative, integrability of the initial value under every equivalent martingale measure is enough (forall_isEMM_supermartingale_iff_exists_optionalDecomposition_of_nonneg). The book itself was not opened, so its hypotheses are not compared here. Proof: in each period a position dominates the increment of the process, by the separation behind the superhedging duality applied to the market of that period; the bounded density of a one-period law that contradicts this extends to an equivalent martingale measure of the whole market with the same conditional law of the increment. Lives in MathFinLib/Risk/OptionalDecomposition.lean. The finite-state theorem mf-finite-state-optional-decomposition is derived from it.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -2356,6 +2431,114 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Atomless means that every event of positive probability splits into two events of positive probability. The equivalence of continuity from above with weak compactness of the representing densities is not proved."
+      }
+    },
+    {
+      "id": "mf-exponential-hedge-finitely-many-instruments",
+      "name": "The Optimal Exponential Hedge with Finitely Many Instruments",
+      "description": "On any probability space let the gains of a finite-dimensional space G be such that every residual loss H - g has a finite exponential moment at the risk aversion γ > 0. If some law with the null sets of P and finite relative entropy integrates every gain to zero and integrates H, then the entropic risk of H - g attains its minimum over the gains g in G.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialHedging\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem exponential_hedge_attained {Ω : Type*} [MeasurableSpace Ω] {P Q : Measure Ω}\n    [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)} [FiniteDimensional ℝ G] {H : Ω → ℝ}\n    {γ : ℝ} (hγ : 0 < γ) (hexp : ∀ g ∈ G, Integrable (fun ω ↦ Real.exp (γ * (H - g) ω)) P)\n    (hQ : Q ∈ finiteEntropyPricingMeasuresForGains P G) (hPQ : P ≪ Q) (hH : Integrable H Q) :\n    ∃ g ∈ G, IsMinOn (fun k ↦ entropicRisk (H - k) P γ) (entropicHedgeDomain P G H γ) g :=\n  exists_isMinOn_entropicHedge hγ hexp hQ hPQ hH\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance (4th ed., 2016), §3.1 and §4.9, for exponential utility and the entropic risk measure",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1 and §4.9"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The minimiser need not be unique, since different gains may agree almost surely. The equivalent pricing law of finite entropy is a hypothesis; that it follows from the absence of arbitrage is not proved here. The gains form a linear space, so if the liability is bounded each gain must have all exponential moments; a stock with a lognormal price is excluded. Finitely many instruments only. On finite state spaces this gives the existence part of the unique optimal hedge. Lives in MathFinLib/Risk/ExponentialHedging.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-schrodinger-potentials-optimal-hedge",
+      "name": "Schrödinger Potentials Are the Optimal Portfolio for Exponential Utility",
+      "description": "Three quantities X, V, Y with given laws are calibrated so that T(Y) has conditional mean S(X, V), with values in a finite-dimensional space. Let a calibrated law Q of finite entropy relative to R have Schrödinger potentials: dQ/dR is the exponential of the payoff of a semistatic portfolio (f, g, h, p), almost surely for the product of the three laws. Let the static payoffs be integrable under the three laws, the dynamic gain under Q, and let R be absolutely continuous with respect to the product of the laws. An investor with the view R and the risk aversion γ > 0 buys such portfolios at the prices given by the three laws, with integrable static payoffs, a dynamic gain that is integrable under Q, and a finite expected exponential utility. The entropic risk of their losses has the minimum -H(Q | R) / γ, and -1/γ times the potentials attains it. The Esscher tilt of R by γ times the optimal loss is Q.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticExponentialHedging\n\nopen MeasureTheory InformationTheory\nopen scoped ENNReal\nopen MathFinLib\n\ntheorem potentials_optimal_exponential_hedge {𝒳 𝒱 𝒴 E : Type*} [MeasurableSpace 𝒳]\n    [MeasurableSpace 𝒱] [MeasurableSpace 𝒴] [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {C : CalibrationProblem 𝒳 𝒱 𝒴 E} {R Q : Measure ((𝒳 × 𝒱) × 𝒴)} [IsProbabilityMeasure R]\n    {f : 𝒳 → ℝ} {g : 𝒱 → ℝ} {h : 𝒴 → ℝ} {p : 𝒳 × 𝒱 → E →L[ℝ] ℝ} (H : C.IsPotential R Q f g h p)\n    (hRP : R ≪ C.prior) (hQ : Q ∈ C.laws) (hfin : klDiv Q R ≠ ∞) (hf : Integrable f C.μ)\n    (hg : Integrable g C.θ) (hh : Integrable h C.ν) (hi : Integrable (C.gain p) Q) {γ : ℝ}\n    (hγ : 0 < γ) :\n    let k := fun ω ↦ -(C.payoff f g h p ω - (∫ x, f x ∂C.μ + ∫ v, g v ∂C.θ + ∫ y, h y ∂C.ν)) / γ\n    k ∈ entropicHedgeDomain R (C.semistaticGains Q) 0 γ ∧\n      (R.tilted fun ω ↦ γ * (0 - k) ω) = Q ∧\n      entropicRisk (0 - k) R γ = -(klDiv Q R).toReal / γ ∧\n      IsLeast ((fun k ↦ entropicRisk (0 - k) R γ) ''\n        entropicHedgeDomain R (C.semistaticGains Q) 0 γ) (-(klDiv Q R).toReal / γ) :=\n  MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk H hRP hQ hfin hf hg hh hi hγ\n"
+      },
+      "metadata": {
+        "reference": "Nutz, Wiesel and Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios (Finance and Stochastics 27, 2023), for a martingale with one quoted law",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Theorem 1.3"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The potentials and their integrability are hypotheses; mf-spx-vix-integrable-potentials gives them for the joint calibration of an index and its volatility index. The investor has no liability. The proof applies the certificate of the library for exponential hedges, exponentialHedge_duality_of_tilt. Lives in MathFinLib/Risk/SemistaticExponentialHedging.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-convex-risk-representation",
+      "name": "Representation of Convex Risk Measures with the Least Penalty",
+      "description": "Let ρ be a real-valued function of the essentially bounded losses of a probability space (Ω, P) that is monotone, cash additive and convex and has the Fatou property. Then ρ(L) is the supremum of E_Q[L] − α(Q) over the probability measures Q ≪ P, where α(Q) = sup_L (E_Q[L] − ρ(L)), and every penalty with this property is at least α at these measures. At a probability measure Q ≪ P, α(Q) is also the supremum of E_Q[L] over the losses with ρ(L) ≤ 0. Conversely, a real-valued function of the bounded losses that some penalty represents is monotone, cash additive and convex and has the Fatou property. For a coherent ρ the least penalty at Q ≪ P is 0 if E_Q[L] ≤ ρ(L) for every bounded L, and ∞ otherwise.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DelbaenFatou\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\n/-- **Representation with the least penalty.** The penalty `α` is the convex conjugate of `ρ`, and at\nthe probability measures `Q ≪ P` it is the largest expectation of an acceptable loss. It represents\n`ρ`, in extended and in real numbers, and it is the least penalty that does. -/\ntheorem convex_risk_representation {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ} (hmonotone : Monotone ρ)\n    (cash : ∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c)\n    (convex : ConvexOn ℝ Set.univ ρ) (fatou : HasFatouProperty ρ) :\n    ∃ α : Measure Ω → EReal,\n      (∀ Q, α Q = ⨆ L : Lp ℝ ∞ P, ((∫ ω, L ω ∂Q - ρ L : ℝ) : EReal)) ∧\n      (∀ Q, IsProbabilityMeasure Q → Q ≪ P →\n        α Q = ⨆ L ∈ {L : Lp ℝ ∞ P | ρ L ≤ 0}, ((∫ ω, L ω ∂Q : ℝ) : EReal)) ∧\n      (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) - α Q) ''\n        {Q | IsProbabilityMeasure Q ∧ Q ≪ P}) (ρ L : EReal)) ∧\n      (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, L ω ∂Q - (α Q).toReal) ''\n        {Q | IsProbabilityMeasure Q ∧ Q ≪ P ∧ α Q ≠ ⊤}) (ρ L)) ∧\n      ∀ β : Measure Ω → EReal,\n        (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) - β Q) ''\n          {Q | IsProbabilityMeasure Q ∧ Q ≪ P}) (ρ L : EReal)) →\n        ∀ Q, IsProbabilityMeasure Q → Q ≪ P → α Q ≤ β Q :=\n  have h := convexRisk_representation ⟨hmonotone, cash, convex⟩ fatou\n  ⟨leastPenalty ρ, fun _ ↦ rfl, fun _ _ hQ ↦ leastPenalty_eq_iSup_acceptance cash hQ, h,\n    IsRepresentedByPenalty.isLUB_toReal h, fun _ hβ _ _ hQ ↦ IsRepresentedByPenalty.leastPenalty_le hβ hQ⟩\n\n/-- **The functions represented by a penalty** are the monotone, cash additive and convex ones with\nthe Fatou property. -/\ntheorem convex_risk_represented_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ} :\n    (Monotone ρ ∧ (∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c) ∧\n      ConvexOn ℝ Set.univ ρ ∧ HasFatouProperty ρ) ↔\n    ∃ α : Measure Ω → EReal, ∀ L : Lp ℝ ∞ P,\n      IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) - α Q) ''\n        {Q | IsProbabilityMeasure Q ∧ Q ≪ P}) (ρ L : EReal) :=\n  ⟨fun ⟨h₁, h₂, h₃, h₄⟩ ↦ isConvexOnBoundedLosses_and_hasFatouProperty_iff.1 ⟨⟨h₁, h₂, h₃⟩, h₄⟩,\n    fun h ↦ have ⟨⟨h₁, h₂, h₃⟩, h₄⟩ := isConvexOnBoundedLosses_and_hasFatouProperty_iff.2 h\n      ⟨h₁, h₂, h₃, h₄⟩⟩\n\n/-- **The coherent case.** The least penalty of a coherent risk measure is `0` at the probability\nmeasures `Q ≪ P` whose expected losses it dominates and `∞` at the others. -/\ntheorem coherent_risk_least_penalty {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ} (hρ : IsCoherentOnBoundedLosses ρ)\n    {Q : Measure Ω} [IsProbabilityMeasure Q] (hQ : Q ≪ P) :\n    ((∀ L : Lp ℝ ∞ P, ∫ ω, L ω ∂Q ≤ ρ L) → leastPenalty ρ Q = 0) ∧\n    ((¬ ∀ L : Lp ℝ ∞ P, ∫ ω, L ω ∂Q ≤ ρ L) → leastPenalty ρ Q = ⊤) := by\n  classical\n  rw [hρ.leastPenalty_eq hQ]\n  exact ⟨fun h ↦ ite_eq_left h, fun h ↦ ite_eq_right h⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Theorem 4.33; F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2, for the coherent case.",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Theorem 4.33"
+          },
+          {
+            "key": "Delbaen2002",
+            "locator": "Theorem 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof on any probability space. Losses are signed as losses: for a risk measure φ of positions put ρ(L) = φ(−L), so the source's continuity from above is continuity along increasing losses. Penalties are functions of measures with values in the extended reals, because ρ(0) = 0 is not assumed and a penalty can be negative; −∞ cannot occur at a probability measure Q ≪ P, and the values at other measures play no role. The least penalty is defined as the convex conjugate, and the statement identifies it with the supremum over the acceptance set. The book was not opened for this entry: the theorem number and its content were taken from papers that quote it (arXiv:1807.01977, Theorem 2.4; arXiv:1510.07030, Theorem 2.2). LIMITS: the representation is a supremum, and when it is attained is not treated; losses are essentially bounded. Proof: by the Krein–Šmulian theorem for convex sets the Fatou property makes the acceptance set weak-star closed, a loss outside it is separated by an integrable weight, and the weight is normalised to a density. The converse is dominated convergence. Lives in MathFinLib/Risk/ConvexRepresentation.lean and MathFinLib/Risk/Delbaen.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropic-risk-least-penalty",
+      "name": "The Least Penalty of the Entropic Risk Measure",
+      "description": "For γ > 0 the entropic risk ρ_γ(L) = γ⁻¹ log E_P[exp(γL)] of the essentially bounded losses of a probability space is monotone, cash additive and convex and has the Fatou property. It is the supremum of E_Q[L] − H(Q | P)/γ over the probability measures Q ≪ P, with H(Q | P) = klDiv Q P. For every probability measure Q ≪ P the supremum of E_Q[L] − ρ_γ(L) over the bounded losses L equals H(Q | P)/γ, with the value ∞ on both sides if the relative entropy is infinite. This supremum is the least penalty that represents ρ_γ.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.EntropicRisk\n\nopen MathFinLib MeasureTheory InformationTheory Real\nopen scoped ENNReal\n\n/-- **The least penalty of the entropic risk measure.** On the bounded losses of a probability space\nthe entropic risk is monotone, cash additive and convex and has the Fatou property. It is the\nsupremum of `E_Q[L] - H(Q | P)/γ` over the probability measures `Q ≪ P`, and `H(Q | P)/γ` is the\nlargest excess of `E_Q[L]` over the entropic risk of `L`, so no smaller penalty represents it. -/\ntheorem entropic_risk_least_penalty {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {γ : ℝ} (hγ : 0 < γ) :\n    IsConvexOnBoundedLosses (fun L : Lp ℝ ∞ P ↦ γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P)) ∧\n    HasFatouProperty (fun L : Lp ℝ ∞ P ↦ γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P)) ∧\n    (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) -\n      ((klDiv Q P / ENNReal.ofReal γ : ℝ≥0∞) : EReal)) '' {Q | IsProbabilityMeasure Q ∧ Q ≪ P})\n      ((γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P) : ℝ) : EReal)) ∧\n    ∀ Q : Measure Ω, IsProbabilityMeasure Q → Q ≪ P →\n      ⨆ L : Lp ℝ ∞ P, ((∫ ω, L ω ∂Q - γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P) : ℝ) : EReal) =\n        ((klDiv Q P / ENNReal.ofReal γ : ℝ≥0∞) : EReal) :=\n  ⟨isConvexOnBoundedLosses_entropicRisk hγ, hasFatouProperty_entropicRisk hγ,\n    isRepresentedByPenalty_entropicRisk hγ, fun _ _ hQ ↦ leastPenalty_entropicRisk hγ hQ⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), for the entropic risk measure and its penalty; M. D. Donsker and S. R. S. Varadhan, Asymptotic evaluation of certain Markov process expectations for large time. IV, Comm. Pure Appl. Math. 36 (1983), 183–212, for the variational formula.",
+        "citations": [
+          {
+            "key": "FollmerSchied"
+          },
+          {
+            "key": "DonskerVaradhan1983"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof on any probability space, for bounded losses, where every exponential moment is finite. That the penalty H(Q | P)/γ represents ρ_γ is Gibbs' inequality with the Esscher tilt as maximiser (mf-entropic-risk-gaussian-dual). That it is the least penalty is the Donsker–Varadhan formula, proved here for two arbitrary probability measures and bounded measurable functions (MathFinLib.isLUB_klDiv_donskerVaradhan): the logarithm of the density is truncated, and Fatou's lemma gives the bound without assuming that the entropy is finite. The two sources were not opened for this entry and are cited without theorem numbers. That every other penalty representing ρ_γ is at least this one is the minimality in mf-convex-risk-representation. Lives in MathFinLib/Risk/EntropicRisk.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

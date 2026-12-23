@@ -87,6 +87,7 @@ candidate_processes = [
 asset_dynamics = [
   "MathFinLib.bsLogPrice",
   "MathFinLib.gbmValue",
+  "MathFinLib.jumpDiffusionPrice",
   "MathFinLib.storageSpotPrice",
   "MathFinLib.rollPriceChange",
   "MathFinLib.DeFi.gbmLogPrice",
@@ -103,6 +104,7 @@ quotes = [
   "MathFinLib.mmQuoteAsk", "MathFinLib.mmQuoteBid",
   "MathFinLib.kellyPrice",
   "MathFinLib.kylePrice",
+  "MathFinLib.KyleSequential.price",
   "MathFinLib.DeFi.internalPrice",
   "MathFinLib.DeFi.spotPrice",
   "MathFinLib.DeFi.tickPrice",
@@ -135,6 +137,12 @@ statistics = [
   "MathFinLib.valueAtRisk",
   "MathFinLib.piterbargValue",
 ]
+# Conditional values of a stopping problem over a family of laws, from which its Snell envelope is built.
+conditional_values = [
+  "MathFinLib.ConditionalLaws.condValue",
+  "MathFinLib.ConditionalLaws.realValue",
+  "MathFinLib.ConditionalLaws.rightValue",
+]
 # Comparison functions, transforms and numerical recursions, without a claim of exact valuation.
 exercise_analysis = [
   "MathFinLib.juValue", "MathFinLib.juValueRaw",
@@ -149,6 +157,11 @@ exercise_analysis = [
   "MathFinLib.BlackScholes.AmericanPut.Boundary.Comparison.straightPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianTerminalValue",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.priceFromHeat",
+]
+# The value function of a control problem, a utility or an expected reward, and its derivatives.
+control_values = [
+  "MathFinLib.MertonPortfolio.value", "MathFinLib.MertonPortfolio.derivValue",
+  "MathFinLib.MertonPortfolio.timeDerivValue", "MathFinLib.MertonPortfolio.secondDerivValue",
 ]
 # Early exercise premium above the unclipped payoff.
 difference = [
@@ -262,6 +275,11 @@ target = "MathFinLib.Market.priceAt"
 name = "MathFinLib.Market.cumDividendPriceAt"
 instance = "MathFinLib.Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment"
 target = "MathFinLib.Market.exDividendPriceAt"
+
+[[device]]
+name = "MathFinLib.ConditionalLaws.value"
+instance = "MathFinLib.Market.exists_isSnellEnvelope_exerciseValue"
+target = "MathFinLib.Market.americanPrice"
 
 [[device]]
 name = "MathFinLib.stoppingValue"
@@ -383,6 +401,11 @@ concept = "Related Black–Scholes closed forms"
 canonical = "MathFinLib.bsCallFormula"
 members = ["MathFinLib.bsPutFormula", "MathFinLib.bsDivCallFormula", "MathFinLib.bsGarmanCallFormula", "MathFinLib.margrabeFormula",
            "MathFinLib.totalVarianceCall", "MathFinLib.SVI.blackCall"]
+
+[[duplicate]]
+concept = "Market call price and Carr–Madan integral"
+canonical = "MathFinLib.Market.price"
+members = ["MathFinLib.fourierCallPrice"]
 
 [[duplicate]]
 concept = "Merton jump-diffusion call"

@@ -1,10 +1,11 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
+public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 public import MathFinLib.Risk.EntropicRisk
 
 /-!
@@ -29,6 +30,12 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
   entropy-penalized dual and certifies primal attainment.
 * `integrable_and_integral_eq_zero_of_isMinOn_entropicHedge`: at an attained hedge,
   a two-sided exponential moment condition justifies differentiation in trading directions.
+* `exists_isMinOn_entropicHedge`, `exists_tilted_integral_eq_zero`: with finitely many instruments,
+  an exponential moment of every residual loss, and an equivalent pricing law of finite entropy
+  under which the liability is integrable, the hedge exists on any probability space, and its tilt
+  prices every gain at zero.
+* `mem_finiteEntropyPricingMeasuresForGains_span_iff`: for gains spanned by given functions the
+  pricing laws are the laws with these moment constraints.
 * `hedgedEntropicRisk_smul`, `exponentialSellerPrice_smul`: scaling the liability by a positive
   number multiplies the risk aversion by that number.
 * `integral_caraUtility_add_sub`: expected CARA utility of hedged wealth is an exponential moment
@@ -197,36 +204,66 @@ theorem integrable_and_integral_eq_zero_of_isMinOn_entropicHedge [IsProbabilityM
     ∀ k ∈ G, Integrable k (P.tilted fun ω ↦ γ * (H - g) ω) ∧
       (∫ ω, k ω ∂(P.tilted fun ν ↦ γ * (H - g) ν)) = 0 := by
   intro k hk
-  let f : Ω → ℝ := fun ω ↦ γ * (H - g) ω
-  let R := P.tilted f
-  have hR : IsProbabilityMeasure R := isProbabilityMeasure_tilted hg.2
-  have hf : Integrable (fun ω ↦ Real.exp (f ω)) P := hg.2
-  have hZ := integral_exp_pos hf
-  have hi : 0 ∈ interior (integrableExpSet k R) := hmom k hk
-  refine ⟨integrable_of_mem_interior_integrableExpSet hi, ?_⟩
-  have hloc : IsLocalMin (mgf k R) 0 := by
-    filter_upwards [mem_interior_iff_mem_nhds.mp hi] with t ht
-    let b := g - (t / γ) • k
-    have he (ω : Ω) : f ω + t * k ω = γ * (H - b) ω := by
-      simp only [f, b, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-      field_simp
-      ring
-    have ht' : Integrable (fun ω ↦ Real.exp (t * k ω)) R := ht
-    have hbExp : Integrable (fun ω ↦ Real.exp (γ * (H - b) ω)) P := by
-      obtain h := (integrable_tilted_iff hf (fun ω ↦ Real.exp (t * k ω))).1 ht'
-      simpa only [smul_eq_mul, ← Real.exp_add, he] using h
-    have hb : b ∈ entropicHedgeDomain P G H γ := ⟨G.sub_mem hg.1 (G.smul_mem _ hk), hbExp⟩
-    have hm := hmin hb
-    change entropicRisk (H - g) P γ ≤ entropicRisk (H - b) P γ at hm
-    have hle : (∫ ω, Real.exp (f ω) ∂P) ≤ ∫ ω, Real.exp (γ * (H - b) ω) ∂P :=
-      (entropicRisk_le_entropicRisk_iff hγ hg.2 hbExp).1 hm
-    rw [mgf_zero]
-    change (1 : ℝ) ≤ ∫ ω, Real.exp (t * k ω) ∂P.tilted f
-    rw [integral_exp_tilted]
-    simp only [Pi.add_apply, he]
-    exact (le_div_iff₀ hZ).2 (by simpa only [one_mul] using hle)
-  rw [← deriv_mgf_zero hi]
-  exact hloc.deriv_eq_zero
+  refine integrable_and_integral_tilted_eq_zero hg.2 (hmom k hk) fun t ht ↦ ?_
+  have he (ω : Ω) : γ * (H - g) ω + t * k ω = γ * (H - (g - (t / γ) • k)) ω := by
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    field_simp
+    ring
+  simp only [he] at ht ⊢
+  exact (entropicRisk_le_entropicRisk_iff hγ hg.2 ht).1
+    (hmin ⟨G.sub_mem hg.1 (G.smul_mem _ hk), ht⟩)
+
+/-- **With finitely many hedging instruments the entropic risk of the residual loss attains its
+minimum.** The space of gains `G` is finite-dimensional and every residual loss `H - g` has an
+exponential moment. `G` is a linear space, so this is a condition on every multiple of every
+instrument; for a bounded liability it excludes a stock with a lognormal price. The other hypothesis
+is one pricing law `Q` of finite entropy that is equivalent to `P` and integrates the liability `H`.
+Different gains may agree almost surely, so the instruments may be redundant and the minimiser need
+not be unique. -/
+theorem exists_isMinOn_entropicHedge [IsProbabilityMeasure P] [FiniteDimensional ℝ G] (hγ : 0 < γ)
+    (hexp : ∀ g ∈ G, Integrable (fun ω ↦ Real.exp (γ * (H - g) ω)) P)
+    (hQ : Q ∈ finiteEntropyPricingMeasuresForGains P G) (hPQ : P ≪ Q) (hH : Integrable H Q) :
+    ∃ g ∈ G, IsMinOn (fun k ↦ entropicRisk (H - k) P γ) (entropicHedgeDomain P G H γ) g := by
+  have := hQ.1
+  have he (k : Ω → ℝ) : (fun ω ↦ Real.exp (γ * (H - k) ω)) =
+      fun ω ↦ Real.exp (γ * H ω - (γ • k) ω) := by
+    funext ω
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_sub]
+  have he' (k : Ω → ℝ) : γ • γ⁻¹ • k = k := smul_inv_smul₀ hγ.ne' k
+  obtain ⟨g, hg, hmin⟩ := exists_forall_integral_exp_sub_le (G := G) (L := fun ω ↦ γ * H ω)
+    (fun g hg ↦ by simpa only [he, he'] using hexp _ (G.smul_mem γ⁻¹ hg)) hQ.2.1 hPQ
+    (hH.const_mul γ) hQ.2.2
+  refine ⟨γ⁻¹ • g, G.smul_mem _ hg, fun k hk ↦
+    (entropicRisk_le_entropicRisk_iff hγ (hexp _ (G.smul_mem _ hg)) hk.2).2 ?_⟩
+  simpa only [he, he'] using hmin _ (G.smul_mem γ hk.1)
+
+/-- **The Esscher tilt of the optimal residual loss prices every gain at zero**, if there are
+finitely many hedging instruments and an equivalent pricing law of finite entropy. -/
+theorem exists_tilted_integral_eq_zero [IsProbabilityMeasure P] [FiniteDimensional ℝ G]
+    (hγ : 0 < γ) (hexp : ∀ g ∈ G, Integrable (fun ω ↦ Real.exp (γ * (H - g) ω)) P)
+    (hQ : Q ∈ finiteEntropyPricingMeasuresForGains P G) (hPQ : P ≪ Q) (hH : Integrable H Q) :
+    ∃ g ∈ G, ∀ k ∈ G, Integrable k (P.tilted fun ω ↦ γ * (H - g) ω) ∧
+      ∫ ω, k ω ∂(P.tilted fun ω ↦ γ * (H - g) ω) = 0 := by
+  obtain ⟨g, hg, hmin⟩ := exists_isMinOn_entropicHedge hγ hexp hQ hPQ hH
+  refine ⟨g, hg, integrable_and_integral_eq_zero_of_isMinOn_entropicHedge hγ
+    ⟨hg, hexp g hg⟩ hmin fun k hk ↦ ?_⟩
+  suffices h : integrableExpSet k (P.tilted fun ω ↦ γ * (H - g) ω) = Set.univ by
+    rw [h, interior_univ]
+    exact Set.mem_univ 0
+  refine Set.eq_univ_of_forall fun t ↦ (integrable_tilted_iff (hexp g hg) _).2 ?_
+  refine (hexp (g - (t / γ) • k) (G.sub_mem hg (G.smul_mem _ hk))).congr (ae_of_all _ fun ω ↦ ?_)
+  simp only [smul_eq_mul, ← Real.exp_add, Pi.sub_apply, Pi.smul_apply]
+  congr 1
+  field_simp
+  ring
+
+/-- **Pricing laws and moment laws.** If the gains are the linear combinations of the functions
+`u i`, `i ∈ s`, the pricing laws of finite entropy are the moment laws of finite entropy. -/
+theorem mem_finiteEntropyPricingMeasuresForGains_span_iff {ι : Type*} {u : ι → Ω → ℝ} {s : Set ι} :
+    Q ∈ finiteEntropyPricingMeasuresForGains P (Submodule.span ℝ (u '' s)) ↔
+      Q ∈ momentLaws u s ∧ klDiv Q P ≠ ∞ :=
+  ⟨fun h ↦ ⟨⟨h.1, fun _ hi ↦ h.2.2 _ (Submodule.subset_span (Set.mem_image_of_mem u hi))⟩, h.2.1⟩,
+    fun ⟨h, hP⟩ ↦ ⟨h.1, hP, fun _ hg ↦ integrable_and_integral_eq_zero_of_mem_span h hg⟩⟩
 
 /-- The optimized exponential utility is a strictly decreasing function of the minimum
 residual risk. Initial wealth enters only through the deterministic cash term. -/

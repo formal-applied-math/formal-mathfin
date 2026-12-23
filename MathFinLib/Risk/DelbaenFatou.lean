@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -15,15 +15,18 @@ import Mathlib.Topology.Order.LiminfLimsup
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Characterisations of the Fatou property of a coherent risk measure
+# Characterisations of the Fatou property of convex and coherent risk measures
 
-Let `ρ` be a coherent risk measure of essentially bounded losses on a probability space. The
+Let `ρ` be a convex risk measure of essentially bounded losses on a probability space. The
 Fatou property along bounded almost surely convergent sequences, the same inequality along
 bounded sequences converging in probability, continuity along losses increasing to their limit,
-weak-star closedness of the acceptance cone, representation by absolutely continuous
-probabilities, and representation by a convex, `L¹`-closed family of densities are equivalent.
+weak-star lower semicontinuity, weak-star closedness of the acceptance set, representation by some
+penalty on the absolutely continuous probabilities, and representation by the least penalty are
+equivalent. For a coherent `ρ` they are also equivalent to representation by the expectations under
+a family of absolutely continuous probabilities, and to representation by a convex, `L¹`-closed
+family of densities.
 
-The first three are equivalent for every monotone `ρ`, with no use of coherence: a subsequence
+The first three are equivalent for every monotone `ρ`, with no use of convexity: a subsequence
 converging almost surely handles convergence in probability, and the running tail infima
 `inf_{k ≥ n} X_k` increase to an almost sure limit.
 
@@ -47,13 +50,14 @@ that correspondence is not proved here.
 
 ## Main results
 
+* `tfae_hasFatouProperty_of_convex`: the seven equivalent conditions for a convex risk measure.
 * `Lp.le_of_monotone_of_ae_tendsto`: a monotone almost everywhere convergent sequence in `Lᵖ`
   lies below its limit.
 * `HasFatouProperty.le_liminf_of_tendstoInMeasure`: the Fatou inequality under convergence in
   probability.
 * `HasFatouProperty.tendsto_of_monotone`: continuity along increasing losses.
 * `hasFatouProperty_of_tendsto_of_monotone`: the converse.
-* `tfae_hasFatouProperty`: the six equivalent conditions.
+* `tfae_hasFatouProperty`: the six equivalent conditions for a coherent risk measure.
 * `hasFatouProperty_of_tendsto_of_antitone`: continuity along decreasing losses implies the
   Fatou property of a monotone subadditive risk measure with `ρ 0 = 0`.
 * `essSupLoss_fatou_not_continuousFromAbove`: on an atomless space the essential supremum is
@@ -67,11 +71,14 @@ that correspondence is not proved here.
 
 * [F. Delbaen, *Coherent Risk Measures on General Probability Spaces*][Delbaen2002], Theorem 3.2.
 * [F. Delbaen, *Monetary Utility Functions*][Delbaen2011], Chapter 2.
+* [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete
+  Time*][FollmerSchied], Theorem 4.33.
 
 ## Tags
 
-coherent risk measure, Fatou property, convergence in probability, continuity from below,
-continuity from above, essential supremum, dual representation, MSC 46E30, MSC 91G70, JEL G32
+convex risk measure, coherent risk measure, Fatou property, convergence in probability,
+continuity from below, continuity from above, essential supremum, dual representation, MSC 46E30,
+MSC 91G70, JEL G32
 -/
 
 @[expose] public section
@@ -82,18 +89,6 @@ open Filter
 open scoped ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-
-/-- A bounded random variable of norm at most `C` lies between the constants `-C` and `C`. -/
-theorem Lp.mem_Icc_const_of_norm_le [IsFiniteMeasure P] {X : Lp ℝ ∞ P} {C : ℝ} (h : ‖X‖ ≤ C) :
-    X ∈ Set.Icc (Lp.const ∞ P (-C)) (Lp.const ∞ P C) := by
-  have hX : ∀ᵐ ω ∂P, |X ω| ≤ C := (Lp.ae_le_norm_top X).mono fun _ hω ↦ hω.trans h
-  constructor <;> apply (Lp.coeFn_le _ _).mp
-  · filter_upwards [hX, Lp.coeFn_const ∞ P (-C)] with ω hω hc
-    rw [hc]
-    exact (abs_le.mp hω).1
-  · filter_upwards [hX, Lp.coeFn_const ∞ P C] with ω hω hc
-    rw [hc]
-    exact (abs_le.mp hω).2
 
 /-- A monotone sequence in `Lᵖ` converging almost everywhere lies below its limit. -/
 theorem Lp.le_of_monotone_of_ae_tendsto {p : ℝ≥0∞} {X : ℕ → Lp ℝ p P} {Y : Lp ℝ p P}
@@ -115,14 +110,6 @@ open MeasureTheory Filter Set
 open scoped ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ρ : Lp ℝ ∞ P → ℝ}
-
-/-- A monotone functional is bounded along a uniformly bounded sequence. -/
-theorem exists_mem_Icc_of_monotone [IsFiniteMeasure P] (mono : Monotone ρ)
-    {X : ℕ → Lp ℝ ∞ P} (hb : ∃ C, ∀ n, ‖X n‖ ≤ C) :
-    ∃ a b : ℝ, ∀ n, ρ (X n) ∈ Icc a b := by
-  obtain ⟨C, hC⟩ := hb
-  exact ⟨_, _, fun n ↦ ⟨mono (Lp.mem_Icc_const_of_norm_le (hC n)).1,
-    mono (Lp.mem_Icc_const_of_norm_le (hC n)).2⟩⟩
 
 /-- **Fatou under convergence in probability.** A monotone risk measure with the Fatou property
 along almost surely convergent sequences has it along bounded sequences converging in
@@ -213,6 +200,41 @@ theorem hasFatouProperty_of_tendsto_of_monotone [IsFiniteMeasure P] (mono : Mono
   exact liminf_le_liminf (.of_forall fun n ↦ mono (hZX n)) h.isBoundedUnder_ge
     (isCoboundedUnder_ge_of_le atTop fun n ↦ (hab n).2)
 
+/-- **The characterisations of the Fatou property** for a convex risk measure on bounded losses
+(compare Föllmer and Schied, Theorem 4.33, for positions): along almost surely convergent
+sequences, along sequences converging in probability, continuity along increasing losses (for
+positions, continuity from above), lower semicontinuity for the weak-star topology, weak-star
+closedness of the acceptance set, representation by some penalty on the absolutely continuous
+probabilities, and representation by the least penalty. -/
+theorem tfae_hasFatouProperty_of_convex [IsProbabilityMeasure P] (hρ : IsConvexOnBoundedLosses ρ) :
+    [HasFatouProperty ρ,
+      ∀ (X : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), (∃ C, ∀ n, ‖X n‖ ≤ C) →
+        TendstoInMeasure P (fun n ↦ (X n : Ω → ℝ)) atTop Y →
+        ρ Y ≤ liminf (fun n ↦ ρ (X n)) atTop,
+      ∀ (X : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), Monotone X →
+        (∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 (Y ω))) →
+        Tendsto (fun n ↦ ρ (X n)) atTop (𝓝 (ρ Y)),
+      @LowerSemicontinuous (WeakBilin (Lp.integralPairing P)) _ _ _ ρ,
+      Lp.weakStarClosure {X | ρ X ≤ 0} = {X | ρ X ≤ 0},
+      ∃ α, IsRepresentedByPenalty ρ α,
+      IsRepresentedByPenalty ρ (leastPenalty ρ)].TFAE := by
+  tfae_have 1 → 2 := fun h _ _ hb ht ↦ h.le_liminf_of_tendstoInMeasure hρ.mono hb ht
+  tfae_have 2 → 1 := fun h X Y hb ht ↦ h X Y hb <| tendstoInMeasure_of_tendsto_ae
+    (fun n ↦ (Lp.stronglyMeasurable (X n)).aestronglyMeasurable) ht
+  tfae_have 1 → 3 := fun h _ _ hX ht ↦ h.tendsto_of_monotone hρ.mono hX ht
+  tfae_have 3 → 1 := hasFatouProperty_of_tendsto_of_monotone hρ.mono
+  tfae_have 1 → 4 := fun h ↦ (lowerSemicontinuous_iff_isClosed_preimage
+    (α := WeakBilin (Lp.integralPairing P))).2 fun c ↦ by
+      have hc := weakStarClosure_sublevel_eq_of_fatou hρ.mono h (c := c)
+        (by simpa using hρ.convexOn.convex_le c)
+      exact closure_eq_iff_isClosed.1 hc
+  tfae_have 4 → 5 := fun h ↦ (((lowerSemicontinuous_iff_isClosed_preimage
+    (α := WeakBilin (Lp.integralPairing P))).1 h) 0).closure_eq
+  tfae_have 5 → 7 := hρ.isRepresentedByPenalty_of_weakStarClosure_eq
+  tfae_have 7 → 6 := fun h ↦ ⟨_, h⟩
+  tfae_have 6 → 1 := fun ⟨_, h⟩ ↦ h.hasFatouProperty
+  tfae_finish
+
 /-- **The characterisations of the Fatou property** for a coherent risk measure on bounded
 losses: along almost surely convergent sequences, along sequences converging in probability,
 continuity from below, weak-star closedness of the acceptance cone, representation by
@@ -232,12 +254,10 @@ theorem tfae_hasFatouProperty [IsProbabilityMeasure P] (hρ : IsCoherentOnBounde
       ∃ D : Set (Lp ℝ 1 P), Convex ℝ D ∧ IsClosed D ∧
         (∀ z ∈ D, 0 ≤ z ∧ (∫ ω, z ω ∂P) = 1) ∧
         ∀ X : Lp ℝ ∞ P, IsLUB ((fun z ↦ Lp.integralPairing P X z) '' D) (ρ X)].TFAE := by
-  tfae_have 1 → 2 := fun h _ _ hb ht ↦ h.le_liminf_of_tendstoInMeasure hρ.mono hb ht
-  tfae_have 2 → 1 := fun h X Y hb ht ↦ h X Y hb <| tendstoInMeasure_of_tendsto_ae
-    (fun n ↦ (Lp.stronglyMeasurable (X n)).aestronglyMeasurable) ht
-  tfae_have 1 → 3 := fun h _ _ hX ht ↦ h.tendsto_of_monotone hρ.mono hX ht
-  tfae_have 3 → 1 := hasFatouProperty_of_tendsto_of_monotone hρ.mono
-  tfae_have 1 ↔ 4 := fatou_iff_weakStarClosure_riskAcceptance_eq hρ
+  have h := tfae_hasFatouProperty_of_convex hρ.isConvexOnBoundedLosses
+  tfae_have 1 ↔ 2 := h.out 1 2
+  tfae_have 1 ↔ 3 := h.out 1 3
+  tfae_have 1 ↔ 4 := h.out 1 5
   tfae_have 1 ↔ 5 := fatou_iff_exists_probability_representation hρ
   tfae_have 1 → 6 := fun h ↦ ⟨riskRepresentingDensities ρ, convex_riskRepresentingDensities ρ,
     isClosed_riskRepresentingDensities ρ, fun _ hz ↦ ⟨hz.1, hz.2.1⟩,

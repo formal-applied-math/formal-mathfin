@@ -30,10 +30,12 @@ For each `t ≤ T`, the drift term is almost surely the time integral
 `∫_{(0,t]} (b∘X)(s, ω) ds` of a representative of the class `b∘X = lipComp b X`
 (`sde_pathwise_drift_eq_setIntegral`). A representative of a class is determined only up to a
 null set of `(s, ω)`, and the per-path identity with `∫₀ᵗ b(X_s(ω)) ds` for a chosen
-representative of `X` is not proved here. The textbook notion of a strong solution, a continuous
-adapted process satisfying the integral equation at every `t` almost surely, is
-`FilteredIto.IsLipschitzSDESolution`; it exists and is unique by `exists_continuous_lipschitz_sde`
-(`Probability/Brownian/Ito/Filtered/SDEGlobal.lean`). That `X` is a version of it is not proved.
+representative of `X` is not proved here. The textbook notion, a continuous
+adapted process that satisfies the integral equation at all times almost surely, is
+`FilteredIto.SolvesSDE` (`SDE/WeakSolution.lean`). The scalar `FilteredIto.IsLipschitzSDESolution`
+is predictable and square integrable, and exists uniquely by `exists_continuous_lipschitz_sde`;
+`IsLipschitzSDESolution.exists_solvesSDE` relates the two. That `X` is a version of a solution in
+either sense is not proved.
 
 ## Main results
 

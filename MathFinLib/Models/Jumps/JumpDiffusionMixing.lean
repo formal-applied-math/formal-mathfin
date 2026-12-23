@@ -417,7 +417,9 @@ jump count `N ∼ Poisson(Λ)` and i.i.d. log-jump sizes `Jᵢ`, with the count 
 diffusion sample and the sizes together, and the diffusion sample independent of the sizes.
 The jump sizes are only a.e.-measurable, which `J_ident` already carries (`aemeasurable_J`).
 Together the two independences say that `Z`, `N` and the jump sizes are mutually independent.
-Merton's model is the case where the jumps are Gaussian (`JumpDiffusionMerton.lean`). -/
+Merton's model is the case where the jumps are Gaussian (`JumpDiffusionMerton.lean`).
+This is the model at one maturity. A Brownian motion, a Poisson process and jump sizes which drive
+the price through time satisfy it at each maturity (`JumpDiffusionDrivers.jumpDiffusionHyp`). -/
 structure JumpDiffusionHyp (Q : Measure Ω) (Λ : ℝ≥0) (Z : Ω → ℝ) (N : Ω → ℕ)
     (J : ℕ → Ω → ℝ) : Prop where
   Z_law : HasLaw Z (gaussianReal 0 1) Q

@@ -12,6 +12,8 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.MeasureTheory.Function.FactorsThrough
 public import Mathlib.Probability.Kernel.CondDistrib
 
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+
 /-!
 # Conditioning when two laws agree on a σ-algebra
 
@@ -27,8 +29,13 @@ a random element is a density with values in `[0, 1]`.
 * `integral_eq_of_agree`, `condExp_eq_of_agree`: laws that agree on `m` give the same integrals and
   the same conditional expectations to `m`-measurable functions.
 * `integral_mul_condExp`: a bounded factor known at `m` integrates a variable and its conditional
-  expectation given `m` alike.
+  expectation given `m` alike; `integral_mul_condExp_of_integrable` asks only that the product with
+  the variable is integrable.
+* `condExp_indicator_sup_of_comap_eq_bot`: conditioning on information that is silent on an event,
+  the key lemma of reduced-form credit models.
 * `exists_factor_condExp`, `exists_bounded_condExp`: bounded versions of a conditional expectation.
+* `exists_condExp_mem`: a version with values in a closed convex set containing those of the
+  variable.
 * `exists_density`, `lintegral_condDistrib_mul`: the conditional probability of an event given a
   random element, as a density and through `condDistrib`.
 * `tendsto_integral_abs_sub_indicator`: truncation converges in mean.
@@ -61,14 +68,21 @@ lemma integral_eq_of_agree (hm : m ≤ mΩ) (h : ∀ A, MeasurableSet[m] A → �
   refine @Measure.ext _ m _ _ fun A hA ↦ ?_
   rw [trim_measurableSet_eq hm hA, trim_measurableSet_eq hm hA, h A hA]
 
+/-- Conditional expectation is self-adjoint against a known factor `W`, when `W V` is
+integrable. -/
+lemma integral_mul_condExp_of_integrable [IsFiniteMeasure μ] (hm : m ≤ mΩ)
+    (hV : Integrable V μ) (hW : Measurable[m] W) (hWV : Integrable (fun ω ↦ W ω * V ω) μ) :
+    ∫ ω, W ω * (μ[V | m]) ω ∂μ = ∫ ω, W ω * V ω ∂μ := by
+  rw [← integral_condExp (f := fun ω ↦ W ω * V ω) hm]
+  exact integral_congr_ae
+    (condExp_mul_of_stronglyMeasurable_left hW.stronglyMeasurable hWV hV).symm
+
 /-- Conditional expectation is self-adjoint against bounded known factors. -/
 lemma integral_mul_condExp [IsFiniteMeasure μ] (hm : m ≤ mΩ)
     (hV : Integrable V μ) (hW : Measurable[m] W) {C : ℝ} (hC : ∀ ω, |W ω| ≤ C) :
-    ∫ ω, W ω * (μ[V | m]) ω ∂μ = ∫ ω, W ω * V ω ∂μ := by
-  rw [← integral_condExp (f := fun ω ↦ W ω * V ω) hm]
-  refine integral_congr_ae ?_
-  exact (condExp_stronglyMeasurable_mul_of_bound hm hW.stronglyMeasurable hV C
-    (.of_forall hC)).symm
+    ∫ ω, W ω * (μ[V | m]) ω ∂μ = ∫ ω, W ω * V ω ∂μ :=
+  integral_mul_condExp_of_integrable hm hV hW
+    (hV.bdd_mul (hW.mono hm le_rfl).aestronglyMeasurable (.of_forall hC))
 
 /-- The conditional expectation given `m` of an `m'`-measurable function only depends on the
 measure of the sets in `m'`. -/
@@ -91,6 +105,56 @@ lemma condExp_eq_of_agree [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (h
   exact setIntegral_congr_ae hA'' (hVW.mono fun _ h _ ↦ h.symm)
 
 end Agree
+
+section Trace
+
+variable {Ω : Type*} {m k mΩ : MeasurableSpace Ω} {μ : Measure Ω} {A : Set Ω}
+
+/-- If `k` tells nothing on the event `A`, then every event of `m ⊔ k` agrees on `A` with an event
+of `m`. -/
+lemma exists_inter_eq_of_comap_eq_bot
+    (hk : k.comap (Subtype.val : A → Ω) = ⊥) {S : Set Ω} (hS : MeasurableSet[m ⊔ k] S) :
+    ∃ S', MeasurableSet[m] S' ∧ A ∩ S' = A ∩ S := by
+  have hle : m ⊔ k ≤ (m.comap (Subtype.val : A → Ω)).map Subtype.val :=
+    sup_le MeasurableSpace.le_map_comap
+      (MeasurableSpace.le_map_comap.trans (MeasurableSpace.map_mono (hk.trans_le bot_le)))
+  obtain ⟨S', hS', h⟩ := hle S hS
+  exact ⟨S', hS', Subtype.preimage_coe_eq_preimage_coe_iff.1 h⟩
+
+/-- **Conditioning on information that is silent on an event.** Let `k` tell nothing on the event
+`A`, and let `A` itself be an event of `m ⊔ k`. If `W` is known at `m` and
+`W · P(A | m) = 𝔼[Z · 1_A | m]`, then `𝔼[Z · 1_A | m ⊔ k] = W · 1_A`. Where `P(A | m)` is positive,
+this is the quotient `𝔼[Z · 1_A | m] / P(A | m)`; stated as a product it needs no positivity.
+
+With `A` the survival of a firm and `k` the record of its default, it is the key lemma of
+reduced-form credit models. -/
+theorem condExp_indicator_sup_of_comap_eq_bot [IsFiniteMeasure μ] (hm : m ≤ mΩ) (hkΩ : k ≤ mΩ)
+    (hk : k.comap (Subtype.val : A → Ω) = ⊥) (hA : MeasurableSet[m ⊔ k] A) {Z W : Ω → ℝ}
+    (hZ : Integrable (A.indicator Z) μ) (hW : StronglyMeasurable[m] W)
+    (hWi : Integrable (A.indicator W) μ)
+    (h : (fun ω ↦ W ω * (μ⟦A | m⟧) ω) =ᵐ[μ] μ[A.indicator Z | m]) :
+    μ[A.indicator Z | m ⊔ k] =ᵐ[μ] A.indicator W := by
+  have hmk : m ⊔ k ≤ mΩ := sup_le hm hkΩ
+  have hAΩ : MeasurableSet A := hmk _ hA
+  have hWA : μ[A.indicator W | m] =ᵐ[μ] μ[A.indicator Z | m] := by
+    have e : A.indicator W = fun ω ↦ W ω * A.indicator (fun _ ↦ (1 : ℝ)) ω := by
+      ext ω
+      by_cases hω : ω ∈ A <;> simp [hω]
+    rw [e] at hWi ⊢
+    exact (condExp_mul_of_stronglyMeasurable_left hW hWi
+      ((integrable_const (1 : ℝ)).indicator hAΩ)).trans h
+  -- an indicator of `A` has the same integral over an event of `m ⊔ k` and over one of `m`
+  have key (F : Ω → ℝ) {S S' : Set Ω} (hS : MeasurableSet S) (hS' : MeasurableSet S')
+      (hSS : A ∩ S' = A ∩ S) : ∫ ω in S, A.indicator F ω ∂μ = ∫ ω in S', A.indicator F ω ∂μ := by
+    rw [setIntegral_indicator hAΩ, setIntegral_indicator hAΩ, inter_comm S, inter_comm S', hSS]
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hmk hZ (fun _ _ _ ↦ hWi.integrableOn)
+    (fun S hS _ ↦ ?_) ((hW.mono le_sup_left).indicator hA).aestronglyMeasurable).symm
+  obtain ⟨S', hS', hSS⟩ := exists_inter_eq_of_comap_eq_bot hk hS
+  rw [key W (hmk _ hS) (hm _ hS') hSS, key Z (hmk _ hS) (hm _ hS') hSS,
+    ← setIntegral_condExp hm hWi hS', ← setIntegral_condExp hm hZ hS']
+  exact setIntegral_congr_ae (hm _ hS') (hWA.mono fun _ h _ ↦ h)
+
+end Trace
 
 /-- The conditional expectation of a bounded variable given a random element `π`, as a function of
 `π` with the same bound. -/
@@ -117,6 +181,26 @@ lemma exists_bounded_condExp {Ω : Type*} {m mΩ : MeasurableSpace Ω} (μ : Mea
     ((abs_nonneg _).trans (hC ω₀)) id hC
   rw [MeasurableSpace.comap_id] at h
   exact ⟨φ, hφ, hφC, h.symm⟩
+
+/-- If an integrable variable has almost all its values in a nonempty closed convex set, then its
+conditional expectation has a version with all values in that set. -/
+lemma exists_condExp_mem {Ω E : Type*} {m mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] (hm : m ≤ mΩ)
+    [SigmaFinite (μ.trim hm)] {s : Set E} (hs : Convex ℝ s) (hsc : IsClosed s) (hs0 : s.Nonempty)
+    {V : Ω → E} (hV : Integrable V μ) (hVs : ∀ᵐ ω ∂μ, V ω ∈ s) :
+    ∃ W : Ω → E, StronglyMeasurable[m] W ∧ (∀ ω, W ω ∈ s) ∧ μ[V | m] =ᵐ[μ] W := by
+  classical
+  obtain ⟨x, hx⟩ := hs0
+  borelize E
+  have hA : MeasurableSet[m] {ω | μ[V | m] ω ∈ s} :=
+    stronglyMeasurable_condExp.measurable hsc.measurableSet
+  refine ⟨fun ω ↦ if μ[V | m] ω ∈ s then μ[V | m] ω else x,
+    stronglyMeasurable_condExp.ite hA stronglyMeasurable_const, fun ω ↦ ?_, ?_⟩
+  · dsimp only
+    split_ifs with h
+    exacts [h, hx]
+  · filter_upwards [Convex.condExp_mem hm hV hsc hs hVs] with ω hω
+    exact (ite_eq_left hω).symm
 
 section Density
 

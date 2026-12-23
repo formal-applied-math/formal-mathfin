@@ -8,7 +8,7 @@ module
 public import MathFinLib.Probability.Martingales.BracketCompensator
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
-public import MathFinLib.Probability.Martingales.LocalBracket
+public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-!
@@ -84,8 +84,7 @@ omit [IsProbabilityMeasure μ] in
 /-- For a complete measure the null-augmented Brownian filtration is complete. -/
 theorem isComplete_augFiltration [μ.IsComplete] (hBmeas : ∀ t, Measurable (B t)) :
     (augFiltration (μ := μ) hBmeas).IsComplete μ :=
-  ⟨fun _ hs i ↦ (le_sup_right : nullsAlg mΩ μ ≤ natFiltration hBmeas i ⊔ nullsAlg mΩ μ) _
-    (MeasurableSpace.measurableSet_generateFrom ⟨measurableSet_of_null hs, hs⟩)⟩
+  isComplete_nullAugmentation _
 
 include hB hBcont
 
@@ -193,7 +192,8 @@ theorem exists_isBracket_itoProcess :
       · have := hi T
         refine this.congr ((h T).trans ?_)
         rw [min_self]
-  refine ⟨M, A, ⟨⟨hAad, hAc, hA0, hAmono⟩, hMA⟩, hMm, hMc, fun ω ↦ ?_, hMeq, hAeq⟩
+  refine ⟨M, A, ⟨{ adapted := hAad, continuous := hAc, zero := hA0, mono := hAmono },
+    hMA⟩, hMm, hMc, fun ω ↦ ?_, hMeq, hAeq⟩
   simp only [hM, min_eq_left (zero_le (a := T)), sub_self]
 
 omit hB hBcont in
@@ -316,7 +316,7 @@ theorem trim_doleans_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas
     (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t)
     (hle : (natFiltration (mΩ := mΩ) hBmeas).predictable
       ≤ (augFiltration (μ := μ) hBmeas).predictable) :
-    (hA.doleans T).trim hle = bracketMeasure (μ := μ) T hBmeas φ := by
+    (hA.doleans T μ).trim hle = bracketMeasure (μ := μ) T hBmeas φ := by
   refine @Measure.ext _ (natFiltration (mΩ := mΩ) hBmeas).predictable _ _ fun S hS ↦ ?_
   have hφm : Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] (φ : ℝ≥0 × Ω → ℝ) :=
     (Lp.stronglyMeasurable φ).measurable
@@ -358,7 +358,7 @@ theorem trim_doleans_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas
       hint.mono_set (Ioc_subset_Ioc_right (min_le_right _ _))
     have he (u : ℝ≥0) : ‖φ (u, ω)‖ₑ ^ 2 = ENNReal.ofReal (φ (u, ω) ^ 2) := by
       rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
-    rw [IsIncreasingProcess.pathMeasure_Iic, withDensity_apply _ measurableSet_Iic, timeMeasureT,
+    rw [IsCadlagIncreasing.pathMeasure_Iic, withDensity_apply _ measurableSet_Iic, timeMeasureT,
       Measure.restrict_restrict measurableSet_Iic, ← hsub]
     simp only [he]
     rw [← ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun u ↦ sq_nonneg _),
@@ -375,7 +375,7 @@ theorem integralCLM_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas)
     (hMeq : ∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) hBmeas φ)
     (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t)
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ))
-    (H : Lp ℝ 2 (hA.doleans T)) (hH : ⇑H =ᵐ[hA.doleans T] ⇑ψ) :
+    (H : Lp ℝ 2 (hA.doleans T μ)) (hH : ⇑H =ᵐ[hA.doleans T μ] ⇑ψ) :
     hA.integralCLM hL2 T H = itoIntegralAgainstCLM hB T hBmeas φ ψ := by
   have hle : (natFiltration (mΩ := mΩ) hBmeas).predictable
       ≤ (augFiltration (μ := μ) hBmeas).predictable := by
@@ -421,8 +421,8 @@ theorem integralCLM_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas)
        bounded_valueBot := (V n).val.bounded_valueBot
        bounded_value := (V n).val.bounded_value }, (V n).property⟩ with hW
   have hWu (n : ℕ) : Function.uncurry ⇑(W n).val = Function.uncurry ⇑(V n).val := rfl
-  set S' : ℕ → Lp ℝ 2 (hA.doleans T) :=
-    fun n ↦ simpleAssemblyOfMeasure T _ (hA.doleans T) (W n) with hS'
+  set S' : ℕ → Lp ℝ 2 (hA.doleans T μ) :=
+    fun n ↦ simpleAssemblyOfMeasure T _ (hA.doleans T μ) (W n) with hS'
   have hS'H : Tendsto S' atTop (𝓝 H) := by
     have hnorm (n : ℕ) : ‖S' n - H‖ = ‖S n - ψ‖ := by
       have hm : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
@@ -431,16 +431,16 @@ theorem integralCLM_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas)
           have hv : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
               (Function.uncurry ⇑(V n).val) := (V n).val.isStronglyPredictable
           exact hv.sub (Lp.stronglyMeasurable ψ)
-      have e1 : ⇑(S' n - H) =ᵐ[hA.doleans T] Function.uncurry ⇑(V n).val - ⇑ψ := by
+      have e1 : ⇑(S' n - H) =ᵐ[hA.doleans T μ] Function.uncurry ⇑(V n).val - ⇑ψ := by
         filter_upwards [Lp.coeFn_sub (S' n) H,
-          coeFn_simpleAssemblyOfMeasure T _ (hA.doleans T) (W n), hH] with z h1 h2 h3
+          coeFn_simpleAssemblyOfMeasure T _ (hA.doleans T μ) (W n), hH] with z h1 h2 h3
         rw [h1, Pi.sub_apply, Pi.sub_apply, h2, h3, hWu]
       have e2 : ⇑(S n - ψ) =ᵐ[bracketMeasure (μ := μ) T hBmeas φ]
           Function.uncurry ⇑(V n).val - ⇑ψ := by
         filter_upwards [Lp.coeFn_sub (S n) ψ, coeFn_simpleAssemblyOfMeasure T
           (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) (V n)] with z h1 h2
         rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
-      have h := eLpNorm_trim (μ := hA.doleans T) (p := 2) hle hm
+      have h := eLpNorm_trim (μ := hA.doleans T μ) (p := 2) hle hm
       rw [htrim] at h
       rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae e1, eLpNorm_congr_ae e2, h]
     exact tendsto_iff_norm_sub_tendsto_zero.2

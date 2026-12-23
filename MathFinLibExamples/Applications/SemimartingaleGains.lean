@@ -61,8 +61,10 @@ theorem stock_decomposition (hBm : Martingale B 𝓕 P) (hBc : ∀ ω, Continuou
   have h0 (ω : Ω) : (σ • stoppedProcess B τ) 0 ω = 0 := by
     simp only [Pi.smul_apply, stoppedProcess, untopA_min_zero, hB0, smul_zero]
   have hinc (a : ℝ) (ha : 0 ≤ a) : IsIncreasingProcess 𝓕 fun t (_ : Ω) ↦ a * (t : ℝ) :=
-    ⟨fun _ ↦ stronglyMeasurable_const, fun _ ↦ continuous_const.mul NNReal.continuous_coe,
-      fun _ ↦ by simp, fun _ _ _ h ↦ mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 h) ha⟩
+    { adapted := fun _ ↦ stronglyMeasurable_const
+      continuous := fun _ ↦ continuous_const.mul NNReal.continuous_coe
+      zero := fun _ ↦ by simp
+      mono := fun _ _ _ h ↦ mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 h) ha }
   have hF : IsFiniteVariationProcess 𝓕 fun t (_ : Ω) ↦ μ * (t : ℝ) := by
     have e : (fun (t : ℝ≥0) (_ : Ω) ↦ μ * (t : ℝ))
         = (fun (t : ℝ≥0) (_ : Ω) ↦ max μ 0 * (t : ℝ))
@@ -96,8 +98,9 @@ theorem rebalancing_converges (hBm : Martingale B 𝓕 P) (hBc : ∀ ω, Continu
     have e : X t = fun ω ↦ x₀ + σ * stoppedProcess B τ t ω + μ * t := rfl
     have h : StronglyMeasurable[𝓕 t] (X t) := by
       rw [e]
-      exact (stronglyMeasurable_const.add (((stronglyAdapted_stoppedProcess_of_zero
-        hBm.stronglyAdapted hBc hB0 hτ) t).const_mul σ)).add stronglyMeasurable_const
+      exact (stronglyMeasurable_const.add (((stronglyAdapted_stoppedProcess
+        hBm.stronglyAdapted (fun ω ↦ (hBc ω).isRightContinuous) hτ) t).const_mul σ)).add
+          stronglyMeasurable_const
     exact hφ.comp_stronglyMeasurable h
   have hXc (ω : Ω) : Continuous fun t ↦ X t ω :=
     (continuous_const.add ((continuous_stoppedProcess hBc τ ω).const_mul σ)).add

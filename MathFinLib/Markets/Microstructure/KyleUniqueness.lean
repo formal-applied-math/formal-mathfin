@@ -35,6 +35,9 @@ order `x` expects to pay, `W(v) = φ(v)(v − F(φ v))` the insider's optimal pr
 4. Hence `2p(Y) = V + U` almost surely. This makes `p` affine, and the first-order condition fixes
    its intercept.
 
+An earlier Lean proof of the same characterisation is Ali Shehral's (`kyle_equilibrium_pair_iff`,
+November 2026) [Shehral2026].
+
 The theorem and this skeleton are Monteiro and Tourky's, in the working paper cited below. The main
 differences from their proof are these.
 
@@ -59,6 +62,7 @@ differences from their proof are these.
 
 * [P. K. Monteiro and R. Tourky, *The One-Period Gaussian Kyle Model Has Exactly One
   Equilibrium*][MonteiroTourky2026], Theorem 1.1
+* [A. Shehral, *KyleUniqueness*][Shehral2026]
 * [A. S. Kyle, *Continuous Auctions and Insider Trading*][Kyle1985], §2
 
 ## Tags

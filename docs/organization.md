@@ -32,12 +32,15 @@ The discounted gains of a dividend-paying asset connect the FTAP to the [DCF rec
 conditional price of a contract representing the remaining payments and continuation value.
 In the semistatic branch, `calibratedMartingaleMeasures` adds a prescribed terminal law to
 the martingale measure, allowing the same measure to price the stock gain and the static payoff.
+`CalibrationProblem` prescribes three laws and a conditional mean, as the joint calibration to the
+smiles of an index and its volatility index needs. It does not ask for equivalence to a reference
+measure, because the calibrated law of least entropy need not have it.
 
 ## Three dualities of one set of measures
 
 | primal set | what the duality says | in the library |
 |---|---|---|
-| the gains of self-financing strategies | **valuation**: no arbitrage iff a pricing measure exists (FTAP); the superhedging price is the supremum of prices over pricing measures | grid FTAP for finitely many assets and the supremum of market prices on a one-period grid (`Market.superhedgingPrice_isLUB_price_onGrid`) |
+| the gains of self-financing strategies | **valuation**: no arbitrage iff a pricing measure exists (FTAP); the superhedging price is the supremum of prices over pricing measures | grid FTAP for finitely many assets and the supremum of market prices on a one-period grid (`Market.superhedgingPrice_isLUB_price_onGrid`); for finitely many assets and dates on any probability space, the superhedging duality over equivalent martingale measures (`predictablySuperhedges_const_iff_forall_integral_le`) |
 | the positions a risk measure accepts | **risk**: a coherent risk measure is the worst expected loss over a set of measures | on a finite state space (`coherentRisk_isLUB`); expected shortfall's dual on any space |
 | the positions an investor prefers | **choice**: at an optimum, marginal utility is a state-price density, so the investor's optimum defines a pricing measure | at a first-order stationary portfolio of a complete market on a finite sample space, marginal utility is the stochastic discount factor up to a positive constant (`exists_deriv_eq_mul_sdf_of_stationary`) |
 

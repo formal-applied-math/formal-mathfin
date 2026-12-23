@@ -39,10 +39,15 @@ are is not known; the pilot measures it for one area.
 
 Of 40 random arXiv papers older than December 2023, 32 have a usable HTML page. Of the 470 arXiv papers placed
 in ruin theory and insurance, 440 have one. In those the reader (`mathfin_corpus.statements`) found 3,855
-theorems, propositions, lemmas and corollaries, all but two with their number; 2,663 with a proof, and 1,979
+theorems, propositions, lemmas and corollaries, all but two with their number; 2,948 with a proof, and 1,979
 linked to another statement of the paper by the author's own references. In 170 of the proofs the author marks
-no end, so the reader stops at the next heading or statement; the record says so. How often the reader is wrong
-is not measured yet; that is step 2 of the pilot.
+no end, so the reader stops at the next heading or statement; the record says so.
+
+**How often the reader is wrong** (100 results compared with the papers, 2026-12-23). No formula in a statement
+was wrong. Some numbers differ from the printed ones, because arXiv's HTML numbers a few papers differently. The
+first 60 showed proofs that were missed, given to a definition, or left inside the statement. After the repair,
+a fresh 40 had two missed proofs, one bare reference read as a proof (now marked as such) and none given to the
+wrong result. The error rate of the OCR is still to be measured.
 
 **OCR is measured before it is trusted.** It is run on arXiv papers whose LaTeX we have, and its error rate per
 formula is reported. An OCR statement reaches an issue only after a second reading against the image of the page.
@@ -54,14 +59,19 @@ collection, so its theorems can usually be read in several of them. A statement 
 independent sources that agree on its hypotheses and conclusion. The issue names them, credits the original, and
 keeps `needs:reading` until someone checks the original.
 
-## One record per result
+## One record per family of results
 
 The private index keeps every statement and proof in full, with paper, version, number and page. Most papers
 may not be republished, so the public record is written in our words, and quotes only papers whose licence
 allows it.
 
-- **A node and an issue** for each distinct theorem, definition, conjecture or open question. Appearances of the
-  same result are its sources: the first, the most general, and the paper it was read from.
+- **A node and an issue** for each family: one head theorem, and the variants the literature has of it. Mathlib,
+  Formal Conjectures and matheconlib were looked at (2026-12-23), and none formalizes every variant. The node
+  states the head. A definition, a conjecture or an open question that stands alone is a family of one.
+- **The variants** are a table in the issue, each with its source and one mark: *follows* from the head or from
+  another variant; *own proof*, a target of its own when someone takes it; *replaced* by a later result, which is
+  named; *not taken*, with the reason. A variant gets its own node when its proof is started or another node
+  uses it.
 - **Lemmas that serve one theorem** are listed in that theorem's issue, not given their own. The blueprint keeps
   its rule that a node is a landmark, a joint or a shared definition.
 - **`uses`** comes from the authors' references, inside the paper and across papers, then is read by a person or
@@ -118,10 +128,12 @@ on arXiv, so it also tests the OCR.
 
 1. Read the 470 (440 are read, 2026-12-23), and repair the OCR run, which converted nothing in December.
 2. Measure: 100 random statements compared with the PDF by two independent readers; OCR against LaTeX.
-3. Group the statements into distinct results, and have two readers judge a sample of the groups.
+3. Group the statements into families, and have two readers judge a sample of the groups. The first three, on
+   ruin probabilities, cover 29 variants: 2 in the library, 10 that follow, 14 with their own proof, 2 replaced
+   and 1 not taken.
 4. Write the nodes, the `uses` edges and the issues of the area, and the open questions as catalogue records.
 5. Compare the area's shape with the library's modules, and write down what should move.
 
-**Exit:** the error rates are reported; every distinct theorem of the area's ten founding works has a node or is
-listed with the reason it has none; the area's issues are open with their labels. The next areas are dynamic
+**Exit:** the error rates are reported; every distinct theorem of the area's ten founding works is in a family or is
+listed with the reason it is in none; the area's issues are open with their labels. The next areas are dynamic
 choice and market microstructure, the two next largest gaps, if the error rates allow it.

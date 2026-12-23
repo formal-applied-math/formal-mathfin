@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Martingales.EquivMeasure
+import MathFinLib.Probability.Analysis.BoundedDensity
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
@@ -84,20 +85,16 @@ theorem integrable_and_integral_affineTilt {E : Type*} [NormedAddCommGroup E]
     (hb : ∀ᵐ ω ∂Q, ‖z ω‖ ≤ C) (hc : |c| * C < 1) (f : Ω → E) (hf : Integrable f Q) :
     Integrable f (affineTilt Q z c) ∧
       (∫ ω, f ω ∂affineTilt Q z c) = (∫ ω, f ω ∂Q) + c • ∫ ω, z ω • f ω ∂Q := by
-  have hw : Measurable (fun ω ↦ 1 + c * z ω) := measurable_const.add (measurable_const.mul hm)
   have hzi : Integrable (fun ω ↦ z ω • f ω) Q := hf.bdd_smul C hm.aestronglyMeasurable hb
-  have h : (fun ω ↦ (ENNReal.ofReal (1 + c * z ω)).toReal • f ω) =ᵐ[Q]
-      fun ω ↦ f ω + c • (z ω • f ω) := by
-    filter_upwards [ae_pos_affineDensity hb hc] with ω hω
-    rw [ENNReal.toReal_ofReal hω.le, add_smul, one_smul, mul_smul]
-  unfold affineTilt
-  rw [integrable_withDensity_iff_integrable_smul' hw.ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
-    integral_withDensity_eq_integral_toReal_smul hw.ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  have h := integrable_and_integral_withDensity_of_le (W := fun ω ↦ 1 + c * z ω) (K := 1 + |c| * C)
+    (measurable_const.add (measurable_const.mul hm))
+    ((ae_pos_affineDensity hb hc).mono fun _ hω ↦ hω.le)
+    (hb.mono fun ω hω ↦ add_le_add_right ((le_abs_self _).trans
+      ((abs_mul c (z ω)).trans_le (mul_le_mul_of_nonneg_left hω (abs_nonneg c)))) 1) hf
   have hi : Integrable (fun ω ↦ c • (z ω • f ω)) Q := hzi.smul c
-  refine ⟨(hf.add hi).congr h.symm, ?_⟩
-  rw [integral_congr_ae h, integral_add hf hi, integral_smul]
+  refine ⟨h.1, h.2.trans ?_⟩
+  simp only [add_smul, one_smul, mul_smul]
+  rw [integral_add hf hi, integral_smul]
 
 /-- Opposite perturbations average to the starting measure. -/
 theorem affineTilt_add_neg (hm : Measurable z)
