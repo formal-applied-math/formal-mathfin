@@ -1,3 +1,7 @@
+# The library as CI compiled it, when the build passes `--build-context prebuilt=.lake`
+# (publish-image.yml). Without it this stage is empty and the image compiles everything.
+FROM scratch AS prebuilt
+
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -44,10 +48,18 @@ COPY MathFinLibFrontier/ MathFinLibFrontier/
 COPY MathFinLibTools/ MathFinLibTools/
 COPY Palomar/ Palomar/
 COPY Catedra/ Catedra/
-RUN elan toolchain install "$(cat lean-toolchain)" \
+# Lake compares the recorded inputs of every prebuilt module with the sources above and rebuilds
+# the ones that differ.
+RUN --mount=type=bind,from=prebuilt,target=/prebuilt \
+    elan toolchain install "$(cat lean-toolchain)" \
     && lean --version \
     && lake --version \
     && lake exe cache get \
+    && for d in build packages/BrownianMotion/.lake/build packages/LeanArchitect/.lake/build; do \
+         if [ -d "/prebuilt/$d" ]; then \
+           mkdir -p ".lake/$d" && cp -a "/prebuilt/$d/." ".lake/$d/" || exit 1; \
+         fi; \
+       done \
     && lake build
 
 # Runtime defaults. Keep after the Lean prebuild layer so changing runtime

@@ -8,35 +8,28 @@ name: publish-verify-image
 # each source-affecting push to `main` means a fresh `docker pull` always gives
 # a `.lake` matching `main`, so the daemon boots load-only (~3–5 min, no rebuild).
 #
-# Triggers: source/toolchain/Dockerfile changes on `main`, plus manual dispatch.
-# Doc-only / tooling-only commits don't rebuild the image (path filter).
+# It runs after main's build, on the commit that build accepted, and hands the image build the
+# library that build compiled: on its own the image compiled everything again, 40 minutes on
+# 2026-12-23. An image is tagged with a hash of the files it is made of
+# (tools/verify/ci_inputs.py), and a commit that changes none of them only moves the tags.
+# Python deps are BAKED into the image (unlike tools/, which compose bind-mounts at runtime), so
+# pyproject.toml is one of those files.
 
 on:
-  push:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'MathFinLib/**'
-      - 'MathFinLib.lean'
-      - 'MathFinLibExamples/**'
-      - 'MathFinLibExamples.lean'
-      - 'MathFinLibTest/**'
-      - 'MathFinLibTest.lean'
-      - 'MathFinLibFrontier/**'
-      - 'MathFinLibFrontier.lean'
-      - 'MathFinLibTools/**'
-      - 'lakefile.lean'
-      - 'lake-manifest.json'
-      - 'lean-toolchain'
-      - 'docker/Dockerfile.verify'
-      # pip layer inputs: Python deps are BAKED into the image (unlike
-      # tools/, which compose bind-mounts at runtime) — a lean-interact
-      # version bump must republish or local pulls keep the old wheel.
-      - 'pyproject.toml'
   workflow_dispatch:
+    inputs:
+      push:
+        description: "publish the image (off: build it only, to test a change to this workflow)"
+        type: boolean
+        default: true
 
 # One republish at a time; cancel any superseded in-flight build.
 concurrency:
-  group: publish-verify-image
+  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.push && github.ref || 'main' }}
   cancel-in-progress: true
 
 permissions:
@@ -46,10 +39,20 @@ permissions:
 jobs:
   publish:
     name: build + push verify image
+    # `branches: [main]` also matches a fork's branch called main; a push to main is ours.
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/formal-applied-math/mathfinlib-verify
+      REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+      PUSH: ${{ github.event_name == 'workflow_run' || inputs.push }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REVISION }}
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -58,16 +61,35 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Is there an image of these files?
+        id: image
+        run: |
+          inputs=$(python3 -m tools.verify.ci_inputs image)
+          echo "tag=$IMAGE:inputs-${inputs:0:16}" >> "$GITHUB_OUTPUT"
+          if [ "$PUSH" = true ] && docker buildx imagetools create \
+              -t "$IMAGE:latest" -t "$IMAGE:$REVISION" "$IMAGE:inputs-${inputs:0:16}"; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore the compiled library
+        if: steps.image.outputs.exists != 'true'
+        uses: ./.github/actions/library-cache-restore
+
       - name: Build and push (Dockerfile.verify bakes `lake build` of MathFinLib)
+        if: steps.image.outputs.exists != 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
+          build-contexts: prebuilt=.lake
           file: docker/Dockerfile.verify
-          push: true
+          push: ${{ env.PUSH == 'true' }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ env.REVISION }}
             org.opencontainers.image.title=MathFinLib verification
           tags: |
-            ghcr.io/formal-applied-math/mathfinlib-verify:latest
-            ghcr.io/formal-applied-math/mathfinlib-verify:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ env.REVISION }}
+            ${{ steps.image.outputs.tag }}

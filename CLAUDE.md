@@ -30,8 +30,8 @@ docker compose -f docker/docker-compose.yml pull verify
 docker compose -f docker/docker-compose.yml run --rm verify benchmarks/<file>.json -v --config mathfinlib.toml --timeout 120
 
 # Rebuild the image: NEVER locally (see "Memory doctrine" below) — push to
-# main (publish-image.yml paths cover MathFinLib/lakefile/manifest/toolchain/
-# Dockerfile/pyproject) or trigger the workflow manually:
+# main (publish-image.yml follows a green build and republishes when a file the image is
+# made of changed) or trigger the workflow manually:
 gh workflow run publish-image.yml && sleep 5 && gh run watch
 # then refresh: docker compose -f docker/docker-compose.yml pull verify
 ```
@@ -251,7 +251,8 @@ code or benchmark edit:
 ```bash
 python3 -m tools.verify.ledger status      # fresh/stale/missing (exit 1 if not all fresh)
 python3 -m tools.verify.ledger verify      # re-verify just the stale entries (daemon must be up)
-# local Lean slot taken? re-verify the stale rows on runners; the bot commits them to the branch
+# in a pull request, build.yml verifies up to 60 stale rows itself and the bot commits them;
+# more than that, or before there is a pull request: a sweep on runners, committed the same way
 gh workflow run ledger-sweep.yml --ref <branch> -f scope=stale
 ```
 
@@ -417,9 +418,9 @@ container kills and freezes on record were that event.
 2. **Never `docker compose build` locally.** Image builds escape compose's
    mem caps AND silently redo the full Mathlib layer (the local layer cache
    does not contain the pulled GHCR image's intermediates). CI
-   `publish-image.yml` rebuilds on push to main (paths include `pyproject.toml`
-   — pip layer inputs are baked, unlike bind-mounted `tools/`); locally only
-   ever `docker compose pull verify`.
+   `publish-image.yml` rebuilds after main's build, from the library that build compiled
+   (inputs include `pyproject.toml` — pip layer inputs are baked, unlike bind-mounted
+   `tools/`); locally only ever `docker compose pull verify`.
 3. **Full-environment batch work runs on GitHub runners** (4-core/16 GB):
    the `kernel-replay` (leanchecker) CI job, image publishing, and
    corpus-scale `ledger verify --exec` sweeps.
