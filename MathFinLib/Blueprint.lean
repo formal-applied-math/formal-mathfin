@@ -403,6 +403,7 @@ import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
+import MathFinLib.Models.Binomial.RobustDuality
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -2303,6 +2304,57 @@ attribute [blueprint "def:coin-flip-measure"
   $\{0,1\}^{\mathbb N}$, the infinite product of Bernoulli$(q)$ measures: the probability space
   of the binomial tree. -/)]
   MathFinLib.coinFlipMeasure
+
+attribute [blueprint "def:robust-binomial-model"
+  (title := "The robust binomial model")
+  (statement := /-- In step $t+1$ the stock moves by a factor $Y_{t+1}$, which equals $u$ with
+  probability $p$ and $d$ with probability $1-p$. Only intervals for $u$, $d$ and $p$ are given, and
+  they may depend on the history (Blanchard and Carassus). The one-step priors are the convex
+  combinations of these laws. A law up to time $T$ is a composition of universally measurable
+  kernels of one-step priors, and the set of these laws is convex (`convex_laws`). -/)]
+  MathFinLib.RobustBinomialModel.laws
+
+attribute [blueprint "thm:binomial-law-in-robust-model"
+  (title := "The classical binomial law is a law of the robust model")
+  (uses := ["def:robust-binomial-model", "def:coin-flip-measure"])
+  (statement := /-- Fix an up move, a down move and a probability $q$ inside the box at every
+  history. Then i.i.d. Bernoulli$(q)$ coin flips, with the up move on heads and the down move on
+  tails, give a law of the robust binomial model for every horizon. The proof uses that the history
+  up to time $t$ is independent of flip $t+1$. -/)]
+  MathFinLib.RobustBinomialModel.map_coinHistory_mem_laws
+
+attribute [blueprint "thm:universally-measurable-section"
+  (title := "Jankov–von Neumann: a universally measurable section")
+  (statement := /-- A Borel map $Y : X \to Z$ between standard Borel spaces, with $X$ nonempty, has
+  a right inverse on its range that is measurable from the universally measurable subsets of $Z$.
+  The proof chooses a point over $z$ digit by digit in the Baire space; analytic sets describe the
+  choices, and analytic sets are universally measurable. -/)]
+  MathFinLib.exists_universallyMeasurable_section
+
+attribute [blueprint "thm:nondominated-linfty-duality"
+  (title := "The duality l(L^∞) = E' and atomic laws")
+  (statement := /-- Let $\mathcal Q$ be a set of finite measures on a space with measurable
+  singletons, all of which give full mass to the points charged by some member, and let $E$ be the
+  span of the signed measures dominated by a member. Every bounded linear functional on $E$ is $\mu
+  \mapsto \int h\,d\mu$ for a bounded measurable $h$, on some extension of the σ-algebra, if and
+  only if every member of $\mathcal Q$ is purely atomic. The completion for $\mathcal Q$ is then
+  such an extension. -/)]
+  MathFinLib.hasLInftyDuality_tfae
+
+attribute [blueprint "thm:robust-binomial-duality"
+  (title := "Quasi-sure duality for the robust multi-period binomial model")
+  (uses := ["def:robust-binomial-model", "thm:nondominated-linfty-duality",
+    "thm:universally-measurable-section"])
+  (statement := /-- Let the outcome spaces be standard Borel. For every horizon $T$, the duality
+  $l(L^\infty) = E'$ holds for the laws of the robust binomial model on some extension of the Borel
+  σ-algebra if and only if each factor that the box allows at a reachable history is taken at
+  countably many outcomes only. It then holds on the completion for the laws; injective factor maps
+  are such a case. On the Borel σ-algebra, and on every extension inside the universal completion,
+  the duality needs in addition a box with one up move and one down move at every reachable history
+  (`hasLInftyDuality_iff_of_le_universalCompletion`). This is MF-OP-014, a question of Cuchiero,
+  Klein, Köstenberger and Schmidt, who take the factor maps bijective. There the answer is yes on
+  the completion; the failure on every extension concerns maps that are not injective. -/)]
+  MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae
 
 attribute [blueprint "thm:coin-flip-markov"
   (title := "The coin-flip law is a Markov chain's path law")

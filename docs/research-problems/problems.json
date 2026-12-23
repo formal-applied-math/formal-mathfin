@@ -1116,11 +1116,12 @@
       ],
       "background": "The quantitative Halmos--Savage theorems and the robust FTAP for large financial markets of Cuchiero--Klein--Köstenberger--Schmidt assume l(L^infty)=E'; without it the multi-period extension of their robust asymptotic-arbitrage theory is not available.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
         "For T=1, l(L^infty)=E' holds for the robust binomial model after a canonical extension (Klein--Köstenberger, arXiv 2605.04912, Section 5.3 and Corollary 46).",
         "l(L^infty) is always weak* dense in E' (Lemma 3.4 of arXiv 2504.06686), so the issue is weak* closedness.",
-        "Klein--Köstenberger (Lemma 40, Remark 41) show the supports of the T=1 sub-families are not disjoint in general and that this already occurs for multi-period; the disjoint-support route of the one-period proof therefore does not transfer directly."
+        "Klein--Köstenberger (Lemma 40, Remark 41) show the supports of the T=1 sub-families are not disjoint in general and that this already occurs for multi-period; the disjoint-support route of the one-period proof therefore does not transfer directly.",
+        "For every T: with injective factor maps the duality holds on the completion of the Borel sigma-algebra for the laws; if some move that the box allows at a reachable history has an uncountable level set, it fails on every extension; on the Borel sigma-algebra and inside its universal completion it holds only for a box with one up move and one down move at every reachable history (proved in this repository)."
       ],
       "sources": [
         {
@@ -1140,11 +1141,29 @@
           "locator": "Section 5.3, Corollary 46, Lemma 40, Remark 41, Appendix 7",
           "role": "partial_result",
           "finding": "Proves the one-step case on the Hahn-extension; remarks that multi-period supports are not disjoint; does not claim the multi-period case."
+        },
+        {
+          "id": "repository-argument",
+          "title": "The case of bijective factor maps, comment on issue #550",
+          "url": "https://github.com/formal-applied-math/mathfinlib/issues/550",
+          "date": "2026-12-09",
+          "locator": "comments",
+          "role": "context",
+          "finding": "The maintainer's argument for bijective factor maps and every T: all laws of the model are purely atomic, so the completion is the power set and the duality holds there (Klein and Köstenberger, Theorem 4 with the localization by point masses of Example 30); on the Borel sigma-algebra and on its universal completion it fails, because the support has a subset that is not universally measurable. The Lean proof uses the same two ideas, without Theorem 4."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Models/Binomial/RobustDuality.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof for every horizon and for a box that may depend on the history: the duality holds on some extension if and only if each allowed move is taken at countably many outcomes. hasLInftyDuality_laws_iff decides the Borel sigma-algebra."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2026-05-13",
         "resolution_searches": [
           "Klein Köstenberger 2026 robust binomial model extension l(L^infty)=E' Liebrich Nendel Riedel Halmos-Savage robust",
@@ -1156,7 +1175,7 @@
           "Liebrich-Nendel-Riedel (2022) characterise the duality in the 'supported' case; Appendix D of that paper gives the multi-period supports.",
           "Adversarial check 2026-11-19: survives. Functional analysis/measure theory; precise uncertainty set must be fixed from the papers. Both sources <7 months old."
         ],
-        "conclusion": "Stated as open by its authors in May 2026 (v3); no resolution located. Dated literature assessment only."
+        "conclusion": "Solved for the model as defined by Blanchard and Carassus. The answer depends on the sigma-algebra and on the factor maps. Cuchiero et al., Klein and Köstenberger, and Liebrich, Maggis and Svindland take the factor maps bijective; in that setting the answer is yes on the completion for the laws and no on the Borel sigma-algebra, unless the box leaves one up move and one down move. Blanchard and Carassus allow maps that are not injective; then the answer is no on every extension as soon as an allowed move has an uncountable level set. The authors of the question have not been asked which extension they intend."
       },
       "related_problems": [
         "MF-OP-010"
@@ -1176,28 +1195,33 @@
           "date": "2026-12-09",
           "status": "open",
           "reason": "The reported resolution is our own argument, neither kernel-checked nor published; it returns to open until it is formalised or published (research program spec §5). The argument moved to the issue."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Proved in Lean by MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae and hasLInftyDuality_laws_iff, for every horizon and for factor maps that need not be injective. This lifts the parking of 2026-12-09, which waited for a formalised argument or an answer from the authors; the authors were not asked."
         }
       ],
       "issue_number": 550,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/550",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "RobustBinomialModel.hasLInftyDuality_tfae",
+          "RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion",
+          "RobustBinomialModel.hasLInftyDuality_iff_of_measurableSet_subset",
+          "hasLInftyDuality_tfae",
+          "hasLInftyDuality_iff_countable",
+          "exists_universallyMeasurable_section"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:robust-binomial-duality",
-          "needs": [
-            "def:nondominated-model"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs the quasi-sure L^∞ space of a nondominated model; the binomial path measure exists."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. Catedra/MF_OP_014/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
         }
-      },
-      "parked": {
-        "date": "2026-12-09",
-        "reason": "the argument on the issue is unformalised and unpublished; its next step needs correspondence with the model's authors",
-        "comment": "https://github.com/formal-applied-math/mathfinlib/issues/550#issuecomment-7569693505"
       }
     },
     {

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2059 MathFinLib constants, 30 upstream). Citations
+corpus (2064 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -3173,6 +3173,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ReflectedSDE.exists_continuous_reflected_lipschitz_sde
 
+/-- info: 'MathFinLib.RobustBinomialModel.hasLInftyDuality_laws_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.hasLInftyDuality_laws_iff
+
+/-- info: 'MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae
+
 /-- info: 'MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint
@@ -4837,6 +4845,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_unhedgeable_claim_of_not_covered
 
+/-- info: 'MathFinLib.exists_universallyMeasurable_section' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_universallyMeasurable_section
+
 /-- info: 'MathFinLib.exists_varianceOptimal_isLeast_brownian_price_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_varianceOptimal_isLeast_brownian_price_bound
@@ -5652,6 +5664,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.hasGaussianLaw_gaussianPair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasGaussianLaw_gaussianPair
+
+/-- info: 'MathFinLib.hasLInftyDuality_tfae' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLInftyDuality_tfae
 
 /-- info: 'MathFinLib.hasLaw_cdf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6656,6 +6672,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.maximumDrawdown_scale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.maximumDrawdown_scale
+
+/-- info: 'MathFinLib.measurableSet_familyCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measurableSet_familyCompletion
 
 /-- info: 'MathFinLib.measureReal_compoundSum_panjer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

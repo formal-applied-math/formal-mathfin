@@ -75,6 +75,7 @@ public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
+public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Tour
 
 /-!
