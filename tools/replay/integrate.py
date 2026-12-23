@@ -193,7 +193,7 @@ def validate(files: list[str], job: dict) -> list[str]:
                        + ", ".join(extra))
     modules = []
     for path in files:
-        if path in DERIVED or not re.fullmatch(SOURCE, path):
+        if path in DERIVED or not (re.fullmatch(SOURCE, path) or path in job.get("records", ())):
             raise ScopeError(f"Not a contribution source: {path}")
         if path.endswith(".lean"):
             modules.append(module_name(Path(path)))
@@ -453,8 +453,9 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         labels.update(k for k, text in now.items() if before.get(k) != text)
         counts = gate("verify.ledger", "status", capture=True, ok=(0, 1)).decode()
         rows = sum(int(n) for n in re.findall(r"\b(?:stale|missing): (\d+)", counts))
-        if rows > ROWS * len(tasks):
-            raise Rejected(f"{rows} corpus entries would have to be verified again, more than the {ROWS} a "
+        limit = job.get("rows", ROWS) * len(tasks)
+        if rows > limit:
+            raise Rejected(f"{rows} corpus entries would have to be verified again, more than the {limit} a "
                            "private check covers. Put the change in a module that less depends on")
         try:
             with interactive.lean_slot():
@@ -521,7 +522,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             gate("verify.decl_diff", index, fresh)
             for _, item in tasks:
                 public = check_api(index, fresh, job["api"], item.get("research", {}).get("target"),
-                                   cited, NAMES * len(tasks))
+                                   cited, job.get("names", NAMES) * len(tasks))
             for _, tested, sides in required:
                 check_reach(index, fresh, tested, sides)
             rebuilt = set(json.loads(run([*docker, "cat", "/tmp/rebuilt.json"], capture=True)))
@@ -531,7 +532,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             (out / "nodes.json").write_bytes(result)
             checker(name, "use", *(x for f in sorted(clients.iterdir()) for x in ("--consumer", "/clients/" + f.name)))
             for assigned, tested, _ in required:
-                if not any(n["label"] in assigned and n["name"] in tested
+                if assigned and not any(n["label"] in assigned and n["name"] in tested
                            for n in json.loads(result)):
                     raise Rejected("The assigned blueprint does not name the tested result")
             merged = merge_nodes(raw, result.decode(), labels)
@@ -566,7 +567,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             run(["docker", "stop", "--timeout", "2", name], timeout=30, setup=True)
         gate("formalization_yaml", "--check")
         run([*PY, "pytest", "tests/", "-q", "--tb=short"], timeout=600)
-        body = "Blueprint: " + ", ".join(sorted(job["labels"])) + "\n"
+        body = "Blueprint: " + ", ".join(sorted(job.get("advances", job["labels"]))) + "\n"
         (out / "proposal.md").write_text(body)
         # The trusted controller supplies preview mode even when the base predates it.
         env = dict(os.environ, PYTHONPATH=str(author.REPO))

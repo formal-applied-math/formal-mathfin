@@ -1,0 +1,396 @@
+"""Solve one issue in one long session, check the result apart from it, and publish nothing."""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import tomllib
+import uuid
+
+from tools.replay import author, engine, integrate, interactive, prepare, records
+from tools.verify import blueprint_issues as bi
+from tools.verify.decl_diff import diff
+from tools.verify.decl_index import DeclIndex
+from tools.verify.mathfinlib_index import strip_comments
+
+HERE = Path(__file__).resolve().parent
+ENDINGS = ("ready", "partial", "blocked")
+FRONTIER = "docs/blueprint_frontier.toml"
+OWN = {".git", ".lake", "REPORT.md", "scratch", "__pycache__"}  # in the checkout, not in the change
+CHECKS, READINGS = 8, 3
+HANDOVER = 1.5  # USD kept back, so that a session that runs out still says where it stands
+HOURS = 8
+TAG = re.compile(r"\)\]\s+(\S+)")
+VERDICT = {"type": "object", "additionalProperties": False,
+           "properties": {"claim": {"type": "string"},
+                          "delivers": {"type": "string", "enum": ["all", "part", "none"]},
+                          "gaps": {"type": "array", "items": {"type": "string"}},
+                          "overstated": {"type": "array", "items": {"type": "string"}}},
+           "required": ["claim", "delivers", "gaps", "overstated"]}
+SHELL = """#!/bin/bash
+umask 0
+export PATH=/slot:/root/.elan/bin:$PATH HOME=/root
+exec bash -c "$1"
+"""
+# A child of a running Lean process already holds the slot.
+LEAN = """#!/bin/sh
+[ -n "$LEAN_SLOT" ] && exec /root/.elan/bin/{0} "$@"
+export LEAN_SLOT=1
+exec flock -w 4800 /slot/lock timeout 900 /root/.elan/bin/{0} "$@"
+"""
+
+
+def save(root: Path, state: dict, **changes) -> None:
+    state.update(changes)
+    author.write(root / "state.json", (json.dumps(state, indent=2, ensure_ascii=False) + "\n").encode())
+    print(time.strftime("%H:%M"), state["phase"], state.get("note", ""), flush=True)
+
+
+def write(path: Path, text: str, mode: int = 0o644) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    path.chmod(mode)
+
+
+def frontier(text: str) -> dict[str, dict]:
+    return {n["label"]: n for n in tomllib.loads(text).get("node", [])}
+
+
+def assignment(number: int, tree: Path) -> tuple[str, list[str]]:
+    """The issue as its people wrote it, with the nodes it names."""
+    raw = json.loads(subprocess.check_output(
+        ["gh", "issue", "view", str(number), "--repo", bi.REPO, "--json", "title,body,state,comments"], timeout=120))
+    nodes = frontier((tree / FRONTIER).read_text())
+    labels = [x for line in re.findall(r"(?m)^Blueprint:(.*)$", raw["body"]) for x in re.findall(r"\w+:[\w-]+", line)]
+    if raw["state"] != "OPEN" or not labels or set(labels) - set(nodes):
+        raise ValueError(f"#{number} is closed, or its blueprint nodes are not on this base's frontier: {labels}")
+    said = [f"\n## Comment by {c['author']['login']}\n\n{c['body']}" for c in raw["comments"]
+            if not c["author"]["login"].startswith("github-actions")]
+    nodes = "\n".join(json.dumps(nodes[label], ensure_ascii=False, indent=1) for label in labels)
+    return f"# {raw['title']}\n\n{raw['body']}\n{''.join(said)}\n\n## On the blueprint\n\n{nodes}\n", labels
+
+
+def start(root: Path, number: int, base: str, cfg: dict) -> dict:
+    """The whole workspace. The agent edits ``src`` and nothing else in it."""
+    root.mkdir(mode=0o700, parents=True)
+    context = prepare.references(root.parent / "refs", base)
+    src, tools, slot = root / "src", root / "tools", root / "slot"
+    subprocess.run(["git", "clone", "--quiet", "--no-checkout", author.REPO, src], check=True, timeout=300)
+    subprocess.run(["git", "checkout", "--quiet", "--detach", base], cwd=src, check=True, timeout=300)
+    subprocess.run(["git", "remote", "remove", "origin"], cwd=src, check=True, timeout=30)
+    (src / ".lake").symlink_to("/app/.lake")  # the image's compiled library, inside the container
+    write(src / ".git/info/exclude", "/.lake\n/REPORT.md\n/scratch/\n__pycache__/\n")
+    tools.mkdir()
+    author.snapshot(base, tools / "original")
+    for name in ("lean.py", "records.py"):
+        shutil.copyfile(author.REPO / "tools/replay" / name, tools / name)
+    text, labels = assignment(number, tools / "original")
+    write(tools / "issue.md", text)
+    (root / "issues.json").write_bytes(prepare.tracker())
+    name = f"mathfin-solver-{number}-{uuid.uuid4().hex[:6]}"
+    write(slot / "shell", SHELL, 0o755)
+    for tool in ("lake", "lean"):
+        write(slot / tool, LEAN.format(tool), 0o755)
+    state = dict(cfg, issue=number, labels=labels, base=base, context=str(context), container=name,
+                 image=f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}", session=str(uuid.uuid4()),
+                 opened=False, turns=0, usd=0.0, checks=0, readings=0)
+    save(root, state, phase="work", pending=brief(root, state), note=f"#{number} on {base[:8]}")
+    return state
+
+
+def container(root: Path, state: dict) -> None:
+    """A full shell with no network, no credentials and nothing of the host but this workspace."""
+    name, src = state["container"], root / "src"
+    if subprocess.run(["docker", "start", name], capture_output=True, timeout=120).returncode == 0:
+        return
+    # This machine reads the checkout's Git settings, so the container must not write them.
+    mounts = [f"{src}:{src}", *(f"{p}:{p}:ro" for p in (src / ".git", root / "tools", state["context"])),
+              f"{root / 'slot'}:/slot:ro", f"{interactive.lock_file()}:/slot/lock:ro"]
+    (root / "slot/lock").touch()
+    subprocess.run(["docker", "run", "-d", "--init", "--name", name, "--pull=never", "--network=none",
+                    "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE", "--cap-add=FOWNER",
+                    "--security-opt=no-new-privileges", "--cpuset-cpus=0-3", "--memory=6g", "--pids-limit=512",
+                    "--entrypoint=sleep", *(x for m in mounts for x in ("-v", m)),
+                    state["image"], "infinity"], check=True, stdout=subprocess.DEVNULL, timeout=300)
+    subprocess.run(["docker", "exec", name, "git", "config", "--global", "--add", "safe.directory", "*"],
+                   check=True, timeout=60)
+
+
+def command(root: Path, state: dict, limit: float) -> list[str]:
+    """File tools on the checkout and the container's shell. No settings of the operator or of the checkout load."""
+    src = root / "src"
+    readable = (src, root / "tools", Path(state["context"]))
+    settings = {"permissions": {
+        "allow": ["mcp__box__shell", f"Edit(/{src}/**)", *(f"Read(/{p}/**)" for p in readable)],
+        "deny": [f"Edit(/{src}/{p}/**)" for p in (".git", ".claude", "tools", "tests", ".github")]
+        + ["WebFetch", "WebSearch", "Bash"]}}
+    box = [sys.executable, "-I", "-B", str(HERE / "shell.py"), state["container"], str(src)]
+    cmd = ["claude", "-p", "--restricted", "--strict-mcp-config", "--mcp-config",
+           json.dumps({"mcpServers": {"box": {"command": box[0], "args": box[1:]}}}),
+           "--disable-slash-commands", "--no-chrome", "--tools", "Read,Grep,Glob,Edit,Write",
+           "--settings", json.dumps(settings),
+           "--permission-mode", "dontAsk", "--permission-prompts", "none", "--model", state["author"].partition("/")[2],
+           "--max-budget-usd", f"{limit:.2f}",
+           "--output-format", "stream-json", "--verbose"]
+    for path in readable[1:]:
+        cmd += ["--add-dir", str(path)]
+    return cmd + (["--resume", state["session"]] if state["opened"] else ["--session-id", state["session"]])
+
+
+def turn(root: Path, state: dict, limit: float) -> None:
+    """Continue the one session. It keeps everything it has read and tried."""
+    container(root, state)
+    prompt = state["pending"]
+    n = state["turns"] + 1
+    write(root / f"turns/{n}.prompt", prompt)
+    env = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "CLAUDE_CODE_OAUTH_TOKEN") if k in os.environ}
+    env.update(PATH=os.pathsep.join([str(Path(shutil.which("claude")).parent), "/usr/bin", "/bin"]),
+               CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+               MCP_TOOL_TIMEOUT="6100000", MCP_TIMEOUT="60000")
+    with (root / f"turns/{n}.events").open("wb") as out, (root / f"turns/{n}.log").open("wb") as log:
+        r = subprocess.run(["timeout", "--kill-after=20s", f"{HOURS}h", *command(root, state, limit)],
+                           cwd=root / "src", env=env, input=prompt.encode(), stdout=out, stderr=log)
+    events = (root / f"turns/{n}.events").read_text()
+    receipt = engine.execution(state["author"], events, r.returncode)
+    state["opened"] = state["opened"] or '"subtype":"init"' in events
+    if receipt["state"] == "refused":
+        if receipt["commands"]:
+            state["pending"] = "The provider cut your last turn off. Continue from where you stopped."
+        raise engine.Refused(receipt["failure"][:300])
+    write(root / f"turns/{n}.json", json.dumps(receipt, indent=2, ensure_ascii=False))
+    save(root, state, turns=n, usd=round(state["usd"] + (receipt["cost_usd"] or 0), 2),
+         note=f"turn {n}: {receipt['state']}, {receipt['commands']} commands")
+
+
+def ending(root: Path) -> str:
+    path = root / "src/REPORT.md"
+    word = re.match(r"\W*(\w+)", path.read_text()) if path.is_file() and not path.is_symlink() else None
+    return word[1].lower() if word and word[1].lower() in ENDINGS else ""
+
+
+def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
+    """Compare files. The agent could have changed the checkout's own Git configuration."""
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        clean, mine = Path(tmp) / "base", Path(tmp) / "mine"
+        author.snapshot(state["base"], clean)
+        shutil.copytree(root / "src", mine, symlinks=True, ignore=lambda p, names: [
+            n for n in names if n == "__pycache__" or Path(p) == root / "src" and n in OWN])
+        author.source_files(mine)  # refuses a link before anything is written through it
+        for path in integrate.DERIVED:
+            shutil.copyfile(clean / path, mine / path)
+        files, patch = author.difference(clean, mine)
+        author.write(out / "source.patch", patch)
+        old, new = (frontier((t / FRONTIER).read_text()) for t in (clean, mine))
+        if moved := [k for k in old.keys() | new.keys() if old.get(k) != new.get(k) and k not in state["labels"]]:
+            raise integrate.Rejected(f"Put these nodes of {FRONTIER} back: {', '.join(sorted(moved))}")
+        return files, patch
+
+
+def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -> dict:
+    """Read the contribution's own claims off its sources. The verifier then holds it to them."""
+    src = root / "src"
+    blocks = integrate.tags((src / "MathFinLib/Blueprint.lean").read_text())
+    names = [m[1] for label in state["labels"] if label in blocks and (m := TAG.search(blocks[label]))]
+    entries = []
+    for path in (p for p in files if p.startswith("benchmarks/")):
+        before = root / "tools/original" / path
+        old = integrate.snippets(before.read_text()) if before.is_file() else {}
+        entries += [k for k, text in integrate.snippets((src / path).read_text()).items() if old.get(k) != text]
+    if word == "ready" and len(names) != len(state["labels"]):
+        raise integrate.Rejected("The report says ready, but these nodes are not tagged in MathFinLib/Blueprint.lean: "
+                                 + ", ".join(x for x in state["labels"] if x not in blocks))
+    if word == "partial":
+        if names:
+            raise integrate.Rejected("The report says partial. Leave the issue's node untagged and on the frontier")
+        text = "\n".join(strip_comments((src / p).read_text()) for p in files if p.startswith("MathFinLib/"))
+        code = "\n".join(v for p in files if p.startswith("benchmarks/")
+                         for k, v in integrate.snippets((src / p).read_text()).items() if k in entries)
+        fresh = re.findall(r"(?m)^(?:@\[[^\]]*\]\s*)?(?:theorem|lemma)\s+([\w.'₀-₉]+)", text)
+        names = ["MathFinLib." + n.removeprefix("MathFinLib.") for n in fresh if re.search(rf"\b{re.escape(n)}\b", code)
+                 and "MathFinLib." + n not in known]
+    if not names or not entries:
+        raise integrate.Rejected("A delivered result needs a `full` entry under benchmarks/ whose proof cites it")
+    return dict(base=state["base"], image=state["image"], context=state["context"], files=files,
+                labels=state["labels"] if word == "ready" else [], advances=state["labels"], entries=entries,
+                axioms=names, api=names, names=60, rows=150, records=[FRONTIER], contributor=state["contributor"])
+
+
+def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
+    """Rebuild the sources in containers the agent never touched. CI's gates, with the sealed audit."""
+    out = root / f"checks/{state['checks'] + 1}"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    index = Path(state["context"]) / "decl-index.json"
+    try:
+        files, patch = collect(root, state, out)
+        item = job(root, state, files, set(DeclIndex.load(index).decls), word)
+        write(out / "job.json", json.dumps(item, indent=2))
+        write(out / "Consumer.lean", "import MathFinLib\n" + "".join(
+            f"\ntheorem use{i} : True := by\n  have _h := @{n}\n  trivial\n" for i, n in enumerate(item["axioms"])))
+        shutil.copyfile(root / "issues.json", out / "issues.json")
+        while True:
+            try:
+                (out / "verified.patch").write_bytes(integrate.assemble(item, out, out, patch))
+                return True, ""
+            except integrate.Busy:
+                time.sleep(60)
+    except (integrate.Rejected, integrate.ScopeError, ValueError, KeyError) as e:
+        log = (out / "checks.log").read_text(errors="replace") if (out / "checks.log").is_file() else ""
+        tail = "\n".join(x for x in log.splitlines() if not x.startswith("::") and " ok in " not in x)[-6000:]
+        write(out / "refused.txt", f"{e}\n\n{tail}")
+        return False, f"{e}\n\n{tail}"
+
+
+def statements(old: Path, new: Path) -> str:
+    """What Lean says was proved, without a word of prose."""
+    added, _, _, changed = diff(DeclIndex.load(old), DeclIndex.load(new))
+    rows = [d for d in [*added, *(b for _, b in changed)] if not d.private]
+    return "\n\n".join(f"{d.kind} {d.name} ({d.module})\n{d.type}" for d in rows)
+
+
+def reading(root: Path, state: dict) -> dict:
+    """One reader, one question. It judges the statement and the prose, never the style."""
+    out = root / f"checks/{state['checks']}"
+    context = Path(state["context"])
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        src = Path(tmp) / "src"
+        author.snapshot(state["base"], src)
+        author.apply_patch(src, (out / "verified.patch").read_bytes())
+        write(src / "Verdict.schema.json", json.dumps(VERDICT))
+        prompt = f"""An agent says this checkout resolves an issue of MathFinLib. The proofs are already checked
+by Lean. Decide one thing: whether the theorems say what the issue asks. Work from the elaborated statements below
+and from the definitions they use, which you can read in the sources. Do not rely on a docstring or a
+name, and do not review proofs, style or placement.
+
+Reconstruct each claim in words with every hypothesis. Look for an added assumption, a narrower range, a
+conclusion that holds trivially, a definition that does not mean what its name says, an "almost surely" or an
+"exists" where the issue asks for more, and a requested item that is missing. Then compare the prose with the
+statements: docstrings, the blueprint text, the corpus description and scope, and the coverage text.
+
+claim: what is proved, in your words. delivers: all, part or none of what the issue asks. gaps: each requested item
+that is missing or weaker, with what would close it. A natural formalization of an informal phrase is no gap.
+overstated: each sentence that says more than is proved, with its file. Leave out what is only imprecise in style.
+
+The issue:
+{(root / 'tools/issue.md').read_text()}
+
+New and changed public declarations, as Lean elaborated them:
+{statements(context / 'decl-index.json', out / 'candidate-index.json')[:60000]}"""
+        spec = state["reader"]
+        launch = engine.launch(spec, src, context=context, schema=src / "Verdict.schema.json")
+        with (out / "reading.events").open("wb") as events, (out / "reading.log").open("wb") as log:
+            r = subprocess.run(["timeout", "--kill-after=10s", "1800s", *launch.argv], cwd=src, env=launch.env,
+                               input=engine.brief(spec, prompt, context=context, desk=False).encode(),
+                               stdout=events, stderr=log)
+    receipt = engine.execution(spec, (out / "reading.events").read_text(), r.returncode)
+    if receipt["state"] == "refused":
+        raise engine.Refused(receipt["failure"][:300])
+    if receipt["state"] != "turn_completed":
+        raise RuntimeError(f"The reading did not finish, see {out}/reading.events")
+    verdict = json.loads(receipt["report"])
+    write(out / "reading.json", json.dumps(verdict, indent=2, ensure_ascii=False))
+    save(root, state, usd=round(state["usd"] + (receipt["cost_usd"] or 0), 2), readings=state["readings"] + 1,
+         note=f"delivers {verdict['delivers']}, {len(verdict['gaps'])} gaps, {len(verdict['overstated'])} overstated")
+    return verdict
+
+
+def finish(root: Path, state: dict, outcome: str) -> None:
+    """Leave the change, the text for the pull request and what the reader said. Post nothing."""
+    subprocess.run(["docker", "rm", "-f", state["container"]], capture_output=True, timeout=120)
+    last = root / f"checks/{state['checks']}"
+    for name, source in (("contribution.patch", last / "verified.patch"), ("REPORT.md", root / "src/REPORT.md"),
+                         ("reading.json", last / "reading.json")):
+        if source.is_file() and not source.is_symlink():
+            shutil.copyfile(source, root / name)
+    save(root, state, phase=outcome, note=f"{state['usd']} USD, {state['turns']} turns, {state['checks']} checks")
+
+
+def brief(root: Path, state: dict) -> str:
+    text = (HERE / "brief.txt").read_text()
+    for key, value in dict(NUMBER=state["issue"], ISSUE=root / "tools/issue.md", TOOLS=root / "tools",
+                           CONTEXT=state["context"], CONTRIBUTOR=state["contributor"]).items():
+        text = re.sub(rf"\b{key}\b", str(value), text)
+    return text
+
+
+def solve(root: Path, state: dict) -> str:
+    """Work, verify, read, and carry each finding back to the same session."""
+    while state["phase"] in ("work", "check", "read"):
+        word = ending(root)
+        if state["phase"] == "work":
+            left = state["limit_usd"] - HANDOVER - state["usd"]
+            if left <= 0 or state["checks"] >= CHECKS:
+                state["pending"] = ("Your budget is used. Stop the work now. Update REPORT.md for whoever continues: what "
+                                    "is proved, what is left, what you tried and why it failed.")
+                turn(root, state, HANDOVER)
+                finish(root, state, "exhausted")
+                break
+            turn(root, state, left)
+            word = ending(root)
+            if word == "blocked":
+                finish(root, state, "blocked")
+            elif word:
+                save(root, state, phase="check", note=f"the agent says {word}")
+            else:
+                state["pending"] = ("Your turn ended without a REPORT.md that begins with ready, partial or blocked. "
+                                    "Continue the work, or write it if you have finished.")
+        elif state["phase"] == "check":
+            ok, log = check(root, state, word)
+            save(root, state, checks=state["checks"] + 1, phase="read" if ok else "work",
+                 note="verified" if ok else "refused: " + log.splitlines()[0][:160],
+                 pending=f"The verifier refused the change. Fix the cause and update REPORT.md.\n\n{log}")
+        else:
+            verdict = reading(root, state)
+            if not verdict["overstated"] and (verdict["delivers"] == "all" or
+                                              word == "partial" and verdict["delivers"] == "part"):
+                finish(root, state, word)
+            elif state["readings"] >= READINGS:
+                finish(root, state, "disputed")
+            else:
+                save(root, state, phase="work", note="the reading goes back to the agent", pending=(
+                    "The change is verified. A reader who saw the issue and the statements, not your reasoning, "
+                    "found this. Test each point. Close a gap if you can. If you cannot, say so in REPORT.md and "
+                    "make its first word partial. If the reader is wrong, leave the work as it is and say why "
+                    "in REPORT.md.\n\n" + json.dumps(verdict, indent=2, ensure_ascii=False)))
+    return state["phase"]
+
+
+def main() -> int:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("issue", type=int)
+    cli.add_argument("home", type=Path, help="a private folder outside any checkout")
+    cli.add_argument("--base", help="full commit of main with a finished build and image")
+    cli.add_argument("--contributor", default=integrate.MAINTAINER)
+    cli.add_argument("--author", default="claude/claude-sonnet-5-6")
+    cli.add_argument("--reader", default="claude/claude-sonnet-5-6")
+    cli.add_argument("--usd", type=float, default=20.0, help="spending limit for this issue")
+    args = cli.parse_args()
+    home = args.home.resolve()
+    if home.is_relative_to(author.REPO):
+        cli.error("choose a folder outside the checkout")
+    root = home / str(args.issue)
+    if not root.exists():
+        if not args.base or not re.fullmatch(r"[0-9a-f]{40}", args.base):
+            cli.error("a new issue needs --base, the full commit id")
+        start(root, args.issue, args.base, dict(contributor=args.contributor, author=args.author, reader=args.reader,
+                                                limit_usd=args.usd))
+    with (root / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        state = json.loads((root / "state.json").read_text())
+        try:
+            return 0 if solve(root, state) in ("ready", "partial", "blocked") else 3
+        except engine.Refused as e:
+            save(root, state, note=f"The provider refused the call. Run the same command later. {e}")
+            return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

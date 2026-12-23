@@ -1,0 +1,175 @@
+"""The issue solver's own rules: what it collects, what it claims, and how a finding returns to the session."""
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from tools.replay import author, engine, integrate
+from tools.solver import shell, solve
+
+FRONTIER = '[[node]]\nlabel = "thm:a"\ntitle = "A"\n\n[[node]]\nlabel = "thm:b"\ntitle = "B"\n'
+TAGS = 'attribute [blueprint "thm:old" (title := "Old")]\n  MathFinLib.old\n'
+TAG = 'attribute [blueprint "thm:a" (statement := /-- A. -/)]\n  MathFinLib.New.a\n'
+
+
+@pytest.fixture
+def root(tmp_path, monkeypatch):
+    def tree(at):
+        for path, text in {"docs/blueprint_frontier.toml": FRONTIER, "MathFinLib/Blueprint.lean": TAGS,
+                           "benchmarks/x.json": "[]", **dict.fromkeys(integrate.DERIVED, "derived\n")}.items():
+            solve.write(at / path, text)
+    monkeypatch.setattr(author, "snapshot", lambda base, dest: tree(dest))
+    tree(tmp_path / "src")
+    tree(tmp_path / "tools/original")
+    (tmp_path / "src/.lake").symlink_to("/app/.lake")
+    (tmp_path / "out").mkdir()
+    return tmp_path
+
+
+def state(**kw):
+    return dict(dict(issue=1, labels=["thm:a"], base="b", image="i", context="c", contributor="C", container="x",
+                     author="claude/claude-x", reader="claude/claude-x", limit_usd=10.0, usd=0.0, turns=0, checks=0,
+                     readings=0, opened=False, pending="go", phase="work"), **kw)
+
+
+@pytest.mark.parametrize("text, word", [("ready\n\nIt is.", "ready"), ("# Partial.\n", "partial"),
+                                        ("**blocked**", "blocked"), ("already done", ""), ("", "")])
+def test_the_report_opens_with_one_of_three_words(root, text, word):
+    (root / "src/REPORT.md").write_text(text)
+    assert solve.ending(root) == word
+
+
+def test_the_change_leaves_out_the_workspace_and_the_generated_files(root):
+    for path in ("scratch/t.lean", "REPORT.md", "verification_ledger.json", "MathFinLib/New.lean"):
+        solve.write(root / "src" / path, "new\n")
+    files, patch = solve.collect(root, state(), root / "out")
+    assert files == ["MathFinLib/New.lean"] and b"scratch" not in patch
+
+
+def test_a_link_in_the_checkout_is_refused_before_anything_is_written_through_it(root):
+    outside = root / "outside"
+    outside.write_text("mine")
+    (root / "src/verification_ledger.json").unlink()
+    (root / "src/verification_ledger.json").symlink_to(outside)
+    with pytest.raises(ValueError, match="Unsafe"):
+        solve.collect(root, state(), root / "out")
+    assert outside.read_text() == "mine"
+
+
+def test_only_the_issues_own_node_leaves_the_frontier(root):
+    path = root / "src/docs/blueprint_frontier.toml"
+    path.write_text(FRONTIER.partition("\n\n")[2])
+    assert solve.collect(root, state(), root / "out")[0] == [solve.FRONTIER]
+    path.write_text(FRONTIER.partition("\n\n")[0])
+    with pytest.raises(integrate.Rejected, match="thm:b"):
+        solve.collect(root, state(), root / "out")
+
+
+def contribute(root, tag=TAG):
+    solve.write(root / "src/MathFinLib/Blueprint.lean", TAGS + tag)
+    solve.write(root / "src/MathFinLib/New.lean", "namespace MathFinLib\ntheorem New.a : True := trivial\n")
+    solve.write(root / "src/benchmarks/x.json",
+                json.dumps([dict(id="e", code=dict(lean="example : True := MathFinLib.New.a"))]))
+    return ["MathFinLib/Blueprint.lean", "MathFinLib/New.lean", "benchmarks/x.json"]
+
+
+def test_a_ready_change_is_held_to_the_tagged_theorem_and_its_entry(root):
+    item = solve.job(root, state(), contribute(root), set(), "ready")
+    assert (item["axioms"], item["entries"], item["labels"]) == (["MathFinLib.New.a"], ["e"], ["thm:a"])
+
+
+def test_a_partial_change_leaves_the_node_and_answers_for_what_its_entry_cites(root):
+    files = contribute(root)
+    with pytest.raises(integrate.Rejected, match="untagged"):
+        solve.job(root, state(), files, set(), "partial")
+    item = solve.job(root, state(), contribute(root, tag=""), set(), "partial")
+    assert (item["axioms"], item["labels"], item["advances"]) == (["MathFinLib.New.a"], [], ["thm:a"])
+
+
+def test_ready_without_the_tag_or_without_an_entry_goes_back(root):
+    with pytest.raises(integrate.Rejected, match="not tagged"):
+        solve.job(root, state(), contribute(root, tag=""), set(), "ready")
+    files = contribute(root)
+    solve.write(root / "src/benchmarks/x.json", "[]")
+    with pytest.raises(integrate.Rejected, match="entry"):
+        solve.job(root, state(), files, set(), "ready")
+
+
+def drive(root, monkeypatch, words, checks=(), readings=(), **kw):
+    """Run the loop with the model, the verifier and the reader replaced by their answers."""
+    words, checks, readings, sent = iter(words), iter(checks), iter(readings), []
+
+    def turn(root, st, limit):
+        sent.append(st["pending"])
+        st.update(turns=st["turns"] + 1, usd=st["usd"] + 1)
+        (root / "src/REPORT.md").write_text(next(words))
+
+    def reading(root, st):
+        st["readings"] += 1
+        return dict(claim="c", **dict(zip(("delivers", "gaps", "overstated"), next(readings))))
+    monkeypatch.setattr(solve, "turn", turn)
+    monkeypatch.setattr(solve, "reading", reading)
+    monkeypatch.setattr(solve, "check", lambda *a: next(checks))
+    monkeypatch.setattr(solve.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
+    st = state(**kw)
+    return solve.solve(root, st), sent, st
+
+
+def test_each_finding_returns_to_the_same_session(root, monkeypatch):
+    end, sent, _ = drive(root, monkeypatch, ["", "ready", "ready", "ready"],
+                         [(False, "Failed: lint\n\nline 3"), (True, ""), (True, "")],
+                         [("part", ["the instance is missing"], []), ("all", [], [])])
+    assert end == "ready" and sent[0] == "go" and "without a REPORT.md" in sent[1]
+    assert "line 3" in sent[2] and "the instance is missing" in sent[3]
+
+
+def test_a_partial_result_is_accepted_only_when_it_says_so(root, monkeypatch):
+    assert drive(root, monkeypatch, ["partial"], [(True, "")], [("part", ["x"], [])])[0] == "partial"
+    assert drive(root, monkeypatch, ["ready"] * 3, [(True, "")] * 3, [("part", ["x"], [])] * 3)[0] == "disputed"
+    assert drive(root, monkeypatch, ["partial"] * 3, [(True, "")] * 3, [("part", [], ["y"])] * 3)[0] == "disputed"
+
+
+def test_an_agent_that_is_stuck_ends_without_a_check(root, monkeypatch):
+    end, sent, st = drive(root, monkeypatch, ["blocked"])
+    assert end == "blocked" and len(sent) == 1 and (root / "REPORT.md").read_text() == "blocked"
+
+
+def test_a_spent_budget_leaves_a_handover(root, monkeypatch):
+    end, sent, st = drive(root, monkeypatch, [""] * 9, limit_usd=4.0)
+    assert end == "exhausted" and len(sent) == 4 and "for whoever continues" in sent[-1]
+
+
+def test_a_refused_call_changes_nothing_but_the_way_back(root, monkeypatch):
+    monkeypatch.setattr(solve, "container", lambda *a: None)
+    monkeypatch.setattr(solve, "command", lambda *a: [])
+    monkeypatch.setattr(solve.shutil, "which", lambda name: "/bin/true")
+    monkeypatch.setattr(solve.subprocess, "run", lambda *a, stdout, **k: (
+        stdout.write(b'{"type":"system","subtype":"init"}\n'), SimpleNamespace(returncode=1))[1])
+    monkeypatch.setattr(engine, "execution", lambda *a: dict(state="refused", commands=3, failure="weekly limit"))
+    st = state()
+    with pytest.raises(engine.Refused):
+        solve.turn(root, st, 1.0)
+    assert st["opened"] and st["turns"] == 0 and "cut your last turn off" in st["pending"]
+
+
+def test_the_agent_has_file_tools_and_the_containers_shell_only(tmp_path):
+    cmd = solve.command(tmp_path, state(session="s", context=str(tmp_path / "refs")), 3)
+    assert "--restricted" in cmd and cmd[cmd.index("--tools") + 1] == "Read,Grep,Glob,Edit,Write"
+    server = json.loads(cmd[cmd.index("--mcp-config") + 1])["mcpServers"]["box"]
+    assert server["args"][-2:] == ["x", str(tmp_path / "src")]
+    rules = json.loads(cmd[cmd.index("--settings") + 1])["permissions"]
+    assert "Bash" in rules["deny"] and not any(r.startswith("Bash") for r in rules["allow"])
+
+
+def test_the_shell_keeps_both_ends_of_a_long_log(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(shell.subprocess, "run", lambda cmd, **k: seen.update(cmd=cmd) or SimpleNamespace(
+        returncode=1, stdout=b"first error\n" + b"x" * 50_000 + b"\nlast line\n"))
+    text, failed = shell.Shell("box", "/w").call("shell", dict(command="lake build; rm -rf /"))
+    assert seen["cmd"] == ["docker", "exec", "-w", "/w", "box", "/slot/shell", "lake build; rm -rf /"]
+    assert failed and text.startswith("first error") and text.endswith("last line\n[exit 1]") and len(text) < 31_000
+
+
+def test_the_brief_leaves_no_placeholder(root):
+    text = solve.brief(root, state())
+    assert not solve.re.search(r"\b(?:NUMBER|ISSUE|TOOLS|CONTEXT|CONTRIBUTOR|BOX)\b", text)
