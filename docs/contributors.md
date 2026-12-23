@@ -57,6 +57,7 @@ the [bibliography](references.bib) credits the mathematical sources.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
   motion with a first application to its first-passage times, complete mixability of the uniform
-  laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
+  laws on a parallelotope and on a triangle, the closed form for the perpetual American put, and
+  the worst-case value-at-risk of a sum attained by complete mixability.
 
 Each module's header names its authors.
