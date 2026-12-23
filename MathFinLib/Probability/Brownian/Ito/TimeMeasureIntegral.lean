@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -20,6 +20,8 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
   the argument clamped at the lower limit.
 * `MathFinLib.ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc`: an integral of a jointly
   continuous integrand over `(a x, b x]` is continuous in the parameter.
+* `MathFinLib.continuous_timeMeasure_primitive`: for continuous `h`, `t ↦ ∫_{(0,t]} h` is
+  continuous.
 * `MathFinLib.ItoIntegralL2.continuousOn_timeIntegral_Ioc`: continuity in the upper limit for an
   integrand continuous on `[t, ∞)`.
 * `MathFinLib.ItoIntegralL2.lintegral_exp_mul_Ioc_le`: the integral of an exponential over `(0, t]`.
@@ -208,6 +210,13 @@ lemma sq_setIntegral_eq {a : ℝ≥0 → ℝ} {t : ℝ≥0} (ha : IntegrableOn a
   rw [← hup, integral_add_compl hD hF, integral_prod_mul, sq]
 
 end ItoIntegralL2
+
+/-- **The drift primitive is continuous.** `t ↦ ∫_{(0,t]} h dτ` for continuous `h` and
+`τ = timeMeasure`. -/
+lemma continuous_timeMeasure_primitive {h : ℝ≥0 → ℝ} (hh : Continuous h) :
+    Continuous fun t : ℝ≥0 ↦ ∫ s in Ioc 0 t, h s ∂ItoIntegralL2.timeMeasure :=
+  ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc (F := fun _ s ↦ h s) (a := fun _ ↦ 0)
+    (hh.comp continuous_snd) continuous_const continuous_id
 
 namespace ItoIntegralProcessGeneral
 

@@ -58,12 +58,18 @@ The next rungs, each carried by an open issue; the blueprint's
   ([#607](https://github.com/formal-applied-math/mathfinlib/issues/607)). The next step is to
   identify the limits with admissible stochastic integrals and extend the first theorem to
   locally bounded semimartingales with jumps
-  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
+  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The integral of a locally
+  bounded process against such a price is in the library
+  (`IsSemimartingale.exists_isIntegralOperator`), and so is the direction from a local pricing law to
+  no arbitrage for locally bounded holdings with gains bounded below
+  (`Market.no_arbitrage_sum_holdingGain`).
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
   ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
   ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
-  supplies the process for the Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132))
+  is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
+  `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). It supplies the
+  process for the Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132))
   and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
 * **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
   price in the audited inventory to the shared pricing functional. Connect corpus results to
@@ -83,16 +89,18 @@ papers, so these three are well measured.
 * **Dynamic choice** (`choice/dynamic`): 8.0% of the field, 0.9% of the library (8 entries, one
   proved node). It rests on Merton's continuous-time portfolio problem (1969, 1971),
   Kramkov–Schachermayer's utility maximisation in incomplete markets, and Fleming–Soner's
-  controlled Markov processes.
+  controlled Markov processes. Since this count, Merton's problem without consumption and the
+  verification theorem behind it are proved (`thm:merton-adapted-strategies`,
+  `thm:hjb-verification`; 2026-12-23).
 * **Market microstructure** (`choice/trading`): 6.7% of the field, 1.2% of the library (11
   entries, three proved nodes). It rests on Almgren–Chriss optimal execution, Kyle's insider
   trading model and Avellaneda–Stoikov market making.
 
 These are candidates, not commitments: depth before breadth still decides. All three meet the
 spine at known points. Ruin theory would build on the compound Poisson law (the jumps rung
-above), Merton's problem on Itô's formula through a verification theorem, and optimal execution on
-discrete-time control over the library's `Market`. A cell can also be dense for empirical work
-the library does not formalise. The next step is a literature trail per cell (milestone 4 of the
+above), portfolio problems with consumption or constraints on the verification theorem, and optimal
+execution on discrete-time control over the library's `Market`. A cell can also be dense for
+empirical work the library does not formalise. The next step is a literature trail per cell (milestone 4 of the
 spec), before any issue is opened.
 
 ## What stays out

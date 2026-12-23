@@ -52,8 +52,11 @@ The module layers:
   probability as the integral of the default density (undiscounted).
 * **Restricted Cox mixing** — on the product of a path space with the clock
   space, `(μ₁ ⊗ Exp(1)){Λ_t < ξ} = ∫ e^{−Λ_t} dμ₁` for any `Λ ≥ 0` with
-  measurable time sections; a default time enters only when hypothesized
-  (`cox_mixed_survival`).
+  measurable time sections, and the mixed survival of any time whose survival event
+  is the clock beating `Λ_t` (`cox_mixed_survival`). The default time of a random
+  intensity is constructed in `Models/Credit/CoxConstruction.lean`
+  (`Cox.defaultTime`), with its conditional law and the pricing of claims subject
+  to default.
 
 Faithfulness note: `cdsFairSpreadTV_balances` is a direct instantiation of the
 cash-flow balance `cdsFairSpread_TV_cash_flow_balance`
@@ -225,8 +228,8 @@ private theorem cumHazard_deriv {h : ℝ → ℝ} (hh : Continuous h) (s : ℝ) 
   intervalIntegral.integral_hasDerivAt_right (hh.intervalIntegrable 0 s)
     (hh.stronglyMeasurableAtFilter _ _) hh.continuousAt
 
-/-- Continuity of the cumulative hazard (via its differentiability). -/
-private theorem cumHazard_continuous {h : ℝ → ℝ} (hh : Continuous h) : Continuous (cumHazard h) :=
+/-- The cumulative hazard of a continuous hazard rate is continuous (via its differentiability). -/
+theorem cumHazard_continuous {h : ℝ → ℝ} (hh : Continuous h) : Continuous (cumHazard h) :=
   Differentiable.continuous fun s ↦ (cumHazard_deriv hh s).differentiableAt
 
 /-- Under a continuous hazard intensity, strictly positive for all calendar time,
@@ -617,9 +620,10 @@ theorem cox_mixing_survival {Λ : ℝ → Ω₁ → ℝ} (hΛmeas : ∀ t, Measu
 /-- **Mixed survival of a restricted-Cox default time**: a `τ` on the product
 space whose survival event at the single time `t` is the clock beating `Λ_t`
 (hypothesis `hτ`) has survival `P(τ > t) = E[e^{−Λ_t}]` — `cox_mixing_survival`
-rewritten by `hτ`. Constructing such a `τ` would need paths of `Λ` that are
-continuous, strictly increasing and divergent with `Λ(0) = 0`; those are not
-assumed, and the construction is not done here. -/
+rewritten by `hτ`. For `Λ` with nondecreasing right-continuous paths,
+`Models/Credit/CoxConstruction.lean` constructs a time with this survival event at
+every date (`lt_defaultTime_iff`), and `measure_lt_defaultTime_prod` is this
+identity for it; that time may be `⊤`, no default. -/
 theorem cox_mixed_survival {τ : Ω₁ × ℝ → ℝ} {Λ : ℝ → Ω₁ → ℝ}
     (hΛmeas : ∀ t, Measurable fun ω ↦ Λ t ω)
     (hΛnn : ∀ t ω, 0 ≤ Λ t ω)

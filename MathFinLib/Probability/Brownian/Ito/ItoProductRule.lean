@@ -90,9 +90,8 @@ private theorem setIntegral_add_add {A B C : ℝ≥0 → ℝ} {t : ℝ≥0}
 /-- **The drift path is additive in the rate** along paths of continuous rates. -/
 theorem driftPath_add {Ω : Type*} {b c : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hb : Continuous fun s ↦ b s ω) (hc : Continuous fun s ↦ c s ω) (t : ℝ≥0) :
-    driftPath (fun s ω ↦ b s ω + c s ω) t ω = driftPath b t ω + driftPath c t ω := by
-  unfold driftPath
-  exact integral_add (integrableOn_Ioc_of_continuousOn hb.continuousOn)
+    driftPath (fun s ω ↦ b s ω + c s ω) t ω = driftPath b t ω + driftPath c t ω :=
+  driftPath_add_of_integrableOn (integrableOn_Ioc_of_continuousOn hb.continuousOn)
     (integrableOn_Ioc_of_continuousOn hc.continuousOn)
 
 /-- The Riemann–Itô sum is additive in the integrand along a path where the integrands add. -/

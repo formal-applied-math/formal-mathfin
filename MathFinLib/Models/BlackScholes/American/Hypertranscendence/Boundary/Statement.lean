@@ -89,7 +89,7 @@ theorem brownianUsualExerciseBoundary_hypertranscendental {K r q σ : ℝ}
   · constructor
     · rw [physical_normalization hK hr hq hσ hτ]
       exact mul_pos hK (Real.exp_pos _)
-    · rw [physical_stock_normalization hK hr hq hσ hτ]
+    · rw [brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ hτ]
       exact mul_lt_of_lt_one_right hK (canonicalStockBoundary_lt_one
         (Boundary.normalizedRate_pos hr hσ).le (by positivity))
   · obtain ⟨hl, hb⟩ := physical_analytic hK hr hq hσ

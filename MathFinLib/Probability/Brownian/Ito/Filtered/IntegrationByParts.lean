@@ -7,12 +7,11 @@ module
 
 public import BrownianMotion.Auxiliary.ConvergenceInMeasure
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
-public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
-public import MathFinLib.Probability.Martingales.FiniteVariationIntegral
+public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.ItoBracket
 
 /-!
@@ -37,7 +36,8 @@ limits.
   extends `CommonRiemann.tendsto_riemannStieltjes`, which asks for continuous weights.
 
 The integral against `dv` is the one against the Stieltjes vector measure of a path. For a
-continuous path it is the integral of `FiniteVariationIntegral`.
+predictable integrand it is the pathwise integral of `FiniteVariationIntegral`
+(`IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq`).
 
 The result is classical. Jacod and Shiryaev have it for semimartingales with jumps, and a factor of
 finite variation is a special case.
@@ -50,8 +50,6 @@ finite variation is a special case.
   variation is its value.
 * `tendsto_sum_drift`: Riemann sums of a primitive against a weight with left limits.
 * `ae_mul_itoProcess_sub_integral_eq`: integration by parts.
-* `IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure`: for a continuous path, the
-  integral against the vector measure is `IsFiniteVariationProcess.integral`.
 
 ## References
 
@@ -376,52 +374,5 @@ theorem ae_mul_itoProcess_sub_integral_eq [IsProbabilityMeasure P] [Fintype J]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     simp only [X, ← Finset.mul_sum, Finset.sum_sub_distrib]
     ring
-
-/-! ### Continuous integrators -/
-
-/-- **For a continuous path both integrals agree.** `IsFiniteVariationProcess.integral` is a
-difference of two Lebesgue–Stieltjes integrals. If the path has finite variation on the whole
-half-line, then it is the integral against the Stieltjes vector measure of the path, which also
-exists for paths with jumps. The integrand is predictable and bounded on bounded time intervals
-along the path. -/
-theorem IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure
-    {𝓕 : Filtration ℝ≥0 mΩ} {F : ℝ≥0 → Ω → ℝ} (hF : IsFiniteVariationProcess 𝓕 F)
-    {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω} (hb : IsPathBounded H ω)
-    (hv : BoundedVariationOn (fun s ↦ F s ω) univ) (t : ℝ≥0) :
-    hF.integral H t ω = ∫ᵛ s in Ioc 0 t, H (s, ω) ∂•hv.vectorMeasure := by
-  set V := hF.variation.pathMeasure t ω with hV
-  set W := hF.variationSub.pathMeasure t ω with hW
-  have hr (s : ℝ≥0) : ContinuousWithinAt (fun s ↦ F s ω) (Ici s) s :=
-    (hF.continuous ω).continuousWithinAt
-  have hνμ : hv.vectorMeasure.restrict (Ioc 0 t) = V.toSignedMeasure - W.toSignedMeasure := by
-    refine vectorMeasure_ext_of_Ioc (fun s ↦ ?_) fun s ↦ ?_
-    · rw [VectorMeasure.restrict_apply _ measurableSet_Ioc measurableSet_Ioc, Ioc_inter_Ioc,
-        max_self, vectorMeasure_Ioc_of_rightContinuous hv hr zero_le, sub_apply,
-        Measure.toSignedMeasure_apply_measurable measurableSet_Ioc,
-        Measure.toSignedMeasure_apply_measurable measurableSet_Ioc, measureReal_def,
-        measureReal_def, hV, hW, IsIncreasingProcess.pathMeasure_Ioc,
-        IsIncreasingProcess.pathMeasure_Ioc, ENNReal.toReal_ofReal, ENNReal.toReal_ofReal]
-      · simp only [Pi.sub_apply, zero_min]
-        ring
-      · exact sub_nonneg.2 (hF.variationSub.mono ω (min_le_min zero_le le_rfl))
-      · exact sub_nonneg.2 (hF.variation.mono ω (min_le_min zero_le le_rfl))
-    · have h0 : Function.jump (fun s ↦ F s ω) s = 0 := by
-        rw [jump_eq_sub_leftLim, (hF.continuous ω).continuousWithinAt.leftLim_eq, sub_self]
-      rw [VectorMeasure.restrict_apply _ measurableSet_Ioc (measurableSet_singleton s),
-        sub_apply, Measure.toSignedMeasure_apply_measurable (measurableSet_singleton s),
-        Measure.toSignedMeasure_apply_measurable (measurableSet_singleton s), measureReal_def,
-        measureReal_def, hV, hW, IsIncreasingProcess.pathMeasure_singleton,
-        IsIncreasingProcess.pathMeasure_singleton, sub_self]
-      by_cases hs : s ∈ Ioc 0 t
-      · rw [inter_eq_left.2 (singleton_subset_iff.2 hs), vectorMeasure_singleton_eq_jump hv hr,
-          h0]
-      · rw [singleton_inter_eq_empty.2 hs, VectorMeasure.empty]
-  have hflip : ContinuousLinearMap.lsmul ℝ ℝ = (ContinuousLinearMap.lsmul ℝ ℝ (E := ℝ)).flip := by
-    ext; simp
-  rw [hνμ, hflip, VectorMeasure.integral_sub_vectorMeasure, VectorMeasure.integral_toSignedMeasure,
-    VectorMeasure.integral_toSignedMeasure]
-  · rfl
-  · simpa [VectorMeasure.Integrable] using hF.variation.integrable_pathMeasure hH hb t
-  · simpa [VectorMeasure.Integrable] using hF.variationSub.integrable_pathMeasure hH hb t
 
 end MathFinLib

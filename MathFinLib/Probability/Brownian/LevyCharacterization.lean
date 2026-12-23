@@ -59,7 +59,7 @@ For a *bounded* martingale `M` with `M² − t` a martingale, no localisation is
 *everywhere*. The local martingale hypotheses are BrownianMotion's, so they include càdlàg paths
 of the stopped processes. The conclusion `IsBrownianReal M P` is Mathlib's: `M` is a Brownian
 motion with respect to its own law, and with `IsFilteredPreBrownian M 𝓕 P` also with respect to
-`𝓕`.
+`𝓕`. The theorem for a family of local martingales is in `Probability/Brownian/LevyFamily.lean`.
 
 ## Main results
 

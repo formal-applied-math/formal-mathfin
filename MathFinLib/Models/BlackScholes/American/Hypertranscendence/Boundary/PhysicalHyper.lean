@@ -143,11 +143,12 @@ theorem physical_hypertranscendence {K r q σ : ℝ}
   constructor
   · apply hl.scale ha one_ne_zero
     intro t ht
-    rw [physicalLog,physical_log_normalization hK hr hq hσ ht,one_mul]
+    rw [physicalLog,brownianUsualLogBoundary_normalization hK hr.le hσ ht,one_mul]
     rfl
   · apply hs.scale ha (Complex.ofReal_ne_zero.mpr hK.ne')
     intro t ht
-    rw [physicalStock,physical_stock_normalization hK hr hq hσ ht,Complex.ofReal_mul]
+    rw [physicalStock,brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ ht,
+      Complex.ofReal_mul]
     rfl
 
 /-- For `K > 0`, `r > 0`, `q ≥ 0`, `σ > 0`, both `log (B / K)` and `B` are real analytic on
@@ -171,11 +172,12 @@ theorem physical_analytic {K r q σ : ℝ}
   constructor
   · apply analytic_scale (c:=1) hl ha
     intro t ht
-    rw [physicalLog,physical_log_normalization hK hr hq hσ ht,one_mul]
+    rw [physicalLog,brownianUsualLogBoundary_normalization hK hr.le hσ ht,one_mul]
     rfl
   · apply analytic_scale (c:=(K:ℂ)) hs ha
     intro t ht
-    rw [physicalStock,physical_stock_normalization hK hr hq hσ ht,Complex.ofReal_mul]
+    rw [physicalStock,brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ ht,
+      Complex.ofReal_mul]
     rfl
 
 /-- A differential polynomial of an analytic, locally hypertranscendental function

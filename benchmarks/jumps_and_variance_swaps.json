@@ -1190,7 +1190,7 @@
     {
       "id": "mf-jump-diffusion-brownian-no-jumps",
       "name": "Brownian Motion with Drift Is a Jump-Diffusion Without Jumps",
-      "description": "With jump rate Λ = 0 the jump-diffusion log-return over τ, bτ + σ√τ·Z + ∑_{i<N} Jᵢ with N ~ Poisson(0), has law N(bτ, σ²τ) whatever the jump law ν (jumpDiffusionIncrementLaw_zero). For a filtered pre-Brownian motion B (IsFilteredPreBrownian B 𝓕 P: adapted, with increments independent of the past and Gaussian) the log-price X_t = bt + σB_t is therefore a JumpDiffusionProcess with rate 0 for every ν: adapted, X₀ = 0 almost surely, and each increment independent of 𝓕_s with the jump-diffusion increment law. On the path space of the constructed Brownian motion (brownian_filtered) this gives a JumpDiffusionProcess, so the structure's hypotheses can be met when there are no jumps. With jumps (Λ > 0) its existence is not proved.",
+      "description": "With jump rate Λ = 0 the jump-diffusion log-return over τ, bτ + σ√τ·Z + ∑_{i<N} Jᵢ with N ~ Poisson(0), has law N(bτ, σ²τ) whatever the jump law ν (jumpDiffusionIncrementLaw_zero). For a filtered pre-Brownian motion B (IsFilteredPreBrownian B 𝓕 P: adapted, with increments independent of the past and Gaussian) the log-price X_t = bt + σB_t is therefore a JumpDiffusionProcess with rate 0 for every ν: adapted, X₀ = 0 almost surely, and each increment independent of 𝓕_s with the jump-diffusion increment law. On the path space of the constructed Brownian motion (brownian_filtered) this gives a JumpDiffusionProcess, so the structure's hypotheses can be met when there are no jumps. With jumps (Λ > 0) a process with these properties exists as well (mf-jump-diffusion-process-exists; with càdlàg paths, mf-jump-diffusion-paths).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Jumps.JumpDiffusionBrownian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- With no jumps the log-return over `τ` is `N(bτ, σ²τ)`. -/\ntheorem jump_diffusion_increment_law_no_jumps_thm (b σ : ℝ) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (τ : ℝ≥0) :\n    MathFinLib.jumpDiffusionIncrementLaw b σ 0 ν τ\n      = gaussianReal (b * τ) (.mk (σ ^ 2) (sq_nonneg _) * τ) :=\n  MathFinLib.jumpDiffusionIncrementLaw_zero b σ ν τ\n\n/-- **Brownian motion with drift is a jump-diffusion without jumps.** -/\ntheorem brownian_with_drift_jump_diffusion_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian B 𝓕 P]\n    (b σ : ℝ) (ν : Measure ℝ) [IsProbabilityMeasure ν] :\n    MathFinLib.JumpDiffusionProcess P 𝓕 (fun t ω ↦ b * t + σ * B t ω) b σ 0 ν :=\n  IsFilteredPreBrownian.jumpDiffusionProcess b σ ν\n\n/-- On the constructed Brownian motion's path space, a jump-free jump-diffusion process exists. -/\ntheorem jump_diffusion_process_exists_no_jumps_thm (b σ : ℝ) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] :\n    MathFinLib.JumpDiffusionProcess gaussianLimit\n      MathFinLib.BlackScholes.AmericanPut.Stopping.brownianFiltration\n      (fun t ω ↦ b * t + σ * brownian t ω) b σ 0 ν :=\n  MathFinLib.jumpDiffusionProcess_brownian b σ ν\n"
@@ -2155,7 +2155,7 @@
     {
       "id": "mf-jump-diffusion-process-exists",
       "name": "A Jump-Diffusion Process Exists for Every Jump Rate",
-      "description": "For every drift b, volatility σ, jump rate Λ (Λ > 0 included) and jump law ν (any probability law, no moment assumption) there is a probability space, a log-price process X on [0, ∞) and a filtration 𝓕 such that X is a JumpDiffusionProcess: adapted, X₀ = 0 on every path, each increment X_t − X_s independent of 𝓕_s and distributed as the log-return bτ + σ√τ·Z + ∑_{i<N} Jᵢ over τ = t − s (N ~ Poisson(Λτ) jumps of law ν). The space is the path space ℝ≥0 → ℝ with the Kolmogorov extension of the finite-dimensional laws built from the convolution semigroup of the increment laws, the filtration the natural one. No path regularity (càdlàg version) is claimed: the process is a Lévy process in law, not a chosen modification.",
+      "description": "For every drift b, volatility σ, jump rate Λ (Λ > 0 included) and jump law ν (any probability law, no moment assumption) there is a probability space, a log-price process X on [0, ∞) and a filtration 𝓕 such that X is a JumpDiffusionProcess: adapted, X₀ = 0 on every path, each increment X_t − X_s independent of 𝓕_s and distributed as the log-return bτ + σ√τ·Z + ∑_{i<N} Jᵢ over τ = t − s (N ~ Poisson(Λτ) jumps of law ν). The space is the path space ℝ≥0 → ℝ with the Kolmogorov extension of the finite-dimensional laws built from the convolution semigroup of the increment laws, the filtration the natural one. No path regularity is claimed for this process: it is a Lévy process in law, not a chosen modification. Entry mf-jump-diffusion-paths gives a process with càdlàg paths.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Jumps.JumpDiffusionLevy\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem jump_diffusion_process_exists (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] :\n    ∃ (P : Measure (ℝ≥0 → ℝ)) (X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) (𝓕 : Filtration ℝ≥0 inferInstance),\n      IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν ∧ ∀ ω, X 0 ω = 0 :=\n  exists_jumpDiffusionProcess b σ Λ ν\n"
@@ -2173,7 +2173,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The increment laws jumpDiffusionIncrementLaw form a convolution semigroup (isConvolutionSemigroup_jumpDiffusionIncrementLaw, from jumpDiffusionIncrementLaw_conv). For a convolution semigroup the finite-dimensional law at a finite set I of times is the image of the product of the laws μ(gap_I s), gap_I s the distance from s to the previous point of I, under the cumulative sum (levyFDD); its characteristic function is computed (charFunDual_levyFDD), the family is projective because the gaps of a subset are sums of those of the larger set over disjoint cells and the laws convolve (map_restrict_levyFDD), and Mathlib's Kolmogorov extension (projectiveLimit) gives a measure on ℝ≥0 → ℝ under which the coordinate increments over any monotone sequence of times are independent with the laws μ(t_{i+1} − t_i) (exists_hasIndepIncrements, Probability/Laws/ConvolutionSemigroup.lean). The coordinate process minus its value at 0 is then a JumpDiffusionProcess for its natural filtration (JumpDiffusionProcess.of_hasIndepIncrements, indep_increment_natural). The construction is the one BrownianMotion uses for pre-Brownian motion. The process is a Lévy process in law: no càdlàg version is constructed, and none is needed by the library's statements. Axioms-clean."
+        "formalization_scope": "Full formal proof. The increment laws jumpDiffusionIncrementLaw form a convolution semigroup (isConvolutionSemigroup_jumpDiffusionIncrementLaw, from jumpDiffusionIncrementLaw_conv). For a convolution semigroup the finite-dimensional law at a finite set I of times is the image of the product of the laws μ(gap_I s), gap_I s the distance from s to the previous point of I, under the cumulative sum (levyFDD); its characteristic function is computed (charFunDual_levyFDD), the family is projective because the gaps of a subset are sums of those of the larger set over disjoint cells and the laws convolve (map_restrict_levyFDD), and Mathlib's Kolmogorov extension (projectiveLimit) gives a measure on ℝ≥0 → ℝ under which the coordinate increments over any monotone sequence of times are independent with the laws μ(t_{i+1} − t_i) (exists_hasIndepIncrements, Probability/Laws/ConvolutionSemigroup.lean). The coordinate process minus its value at 0 is then a JumpDiffusionProcess for its natural filtration (JumpDiffusionProcess.of_hasIndepIncrements, indep_increment_natural). The construction is the one BrownianMotion uses for pre-Brownian motion. The process is a Lévy process in law: no càdlàg version is constructed here. Entry mf-jump-diffusion-paths builds a jump-diffusion with càdlàg paths from a Brownian motion, a Poisson process and the jump sizes. Axioms-clean."
       }
     },
     {
@@ -2241,6 +2241,85 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof (JumpDiffusion.varianceSwap_strip_sub_variance), from the constant-rate model-free strip theorem and the log contract."
+      }
+    },
+    {
+      "id": "mf-jump-diffusion-paths",
+      "name": "A Jump-Diffusion with Paths Exists",
+      "description": "For every jump rate Λ and every law ν of the log-jump sizes there are a probability space with a complete filtration 𝓕, a Brownian motion W with continuous paths, a Poisson process N of rate Λ with right-continuous nondecreasing paths, and log-jump sizes J₀, J₁, … with this property: for all b and σ the process X_t = b t + σ W_t + ∑_{i<N_t} Jᵢ has càdlàg paths and is a jump-diffusion process in the sense of the library (adapted, with increments independent of the past and of the jump-diffusion law), and at each T > 0 the variables W_T/√T, N_T and J form the one-date jump-diffusion model with mean count ΛT.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionPrice\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\ntheorem jump_diffusion_paths (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] :\n    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ)\n      (W : ℝ≥0 → Ω → ℝ) (N : ℝ≥0 → Ω → ℕ) (J : ℕ → Ω → ℝ),\n      IsProbabilityMeasure P ∧ 𝓕.IsComplete P ∧ IsFilteredPreBrownian W 𝓕 P ∧\n      (∀ ω, Continuous (W · ω)) ∧ IsPoissonProcess N Λ P ∧\n      (∀ b σ : ℝ,\n        JumpDiffusionProcess P 𝓕 (fun t ω ↦ b * t + σ * W t ω + compoundSum (N t) J ω) b σ Λ ν ∧\n        ∀ ω, IsCadlag fun t : ℝ≥0 ↦ b * t + σ * W t ω + compoundSum (N t) J ω) ∧\n      ∀ T : ℝ≥0, 0 < T →\n        JumpDiffusionHyp P (Λ * T) (fun ω ↦ W T ω / √T) (N T) J ∧ HasLaw (J 0) ν P := by\n  obtain ⟨Ω, mΩ, P, 𝓕, W, N, J, hP, hc, h⟩ := exists_jumpDiffusionDrivers Λ ν\n  have hWc := JumpDiffusionDrivers.continuous h\n  exact ⟨Ω, mΩ, P, 𝓕, W, N, J, hP, hc, h.brownian, hWc, h.poisson,\n    fun b σ ↦ ⟨JumpDiffusionDrivers.jumpDiffusionProcess h b σ,\n      (exists_isIntegralOperator_jumpDiffusion h.brownian hWc h.poisson\n        (JumpDiffusionDrivers.stronglyAdapted_compoundSum h measurable_id) rfl).2.1⟩,\n    fun T hT ↦ JumpDiffusionDrivers.jumpDiffusionHyp h hT⟩\n"
+      },
+      "metadata": {
+        "reference": "Cont & Tankov, Financial Modelling with Jump Processes (2004)",
+        "citations": [
+          {
+            "key": "ContTankov2004",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is standard. The space is the completion of the product of the laws of a Brownian motion, of a process with independent Poisson increments (Kolmogorov extension) and of the independent sizes. The count is made right-continuous by the infimum over later times in a countable dense set, which changes it only on null sets (exists_isPoissonProcess, Probability/Jumps/PoissonArrivals.lean). The increments are independent of the past because the sizes after the first N_s are a new copy of the sequence, though N_s is random (hasLaw_and_indep_of_random_index, Probability/Dependence/IndepPast.lean). The filtration is the one the drivers generate, with the null sets; right-continuity of the filtration is not claimed. Lives in MathFinLib/Models/Jumps/JumpDiffusionPrice.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-diffusion-price-equation",
+      "name": "The Price of Merton's Jump-Diffusion Solves dS = S₋ dX",
+      "description": "Let W be a Brownian motion with continuous paths, N a Poisson process of rate Λ and J₀, J₁, … log-jump sizes of law ν which drive a jump-diffusion for a filtration complete for P. Let X_t = (r − k) t + σ W_t + ∑_{i<N_t} (e^{Jᵢ} − 1) be the returns and S_t = S₀ exp((r − σ²/2) t − k t + σ W_t + ∑_{i<N_t} Jᵢ) the price. Then S_t = S₀ + ∫₀ᵗ S₋ dX for all t, almost surely, and S_t is the terminal price of the library's one-date model at the maturity t. If S₀ ≠ 0 and e^J is integrable, the discounted price e^{−rt} S_t is a martingale if and only if k = Λ(E[e^J] − 1).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionPrice\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem jump_diffusion_price_equation [𝓕.IsComplete P] {W : ℝ≥0 → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ}\n    {J : ℕ → Ω → ℝ} {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν]\n    (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) (S₀ r σ k : ℝ) :\n    IsIntegralOperator 𝓕 P (jumpDiffusionReturns r σ k W N J)\n      (stochInt 𝓕 P (jumpDiffusionReturns r σ k W N J)) ∧\n    (∀ I, IsIntegralOperator 𝓕 P (jumpDiffusionReturns r σ k W N J) I → ∀ᵐ ω ∂P, ∀ t,\n      jumpDiffusionPrice S₀ r σ k W N J t ω\n        = S₀ + I (leftProcess (jumpDiffusionPrice S₀ r σ k W N J)) t ω) ∧\n    (∀ᵐ ω ∂P, ∀ t : ℝ≥0, jumpDiffusionPrice S₀ r σ k W N J t ω\n      = jumpDiffusionTerminal S₀ r σ t (k * t) (W t ω / √t) (N t ω) (J · ω)) ∧\n    (S₀ ≠ 0 → Integrable Real.exp ν →\n      (Martingale (fun (t : ℝ≥0) ω ↦ Real.exp (-r * t) * jumpDiffusionPrice S₀ r σ k W N J t ω) 𝓕 P\n        ↔ k = Λ * (∫ x, Real.exp x ∂ν - 1))) :=\n  have h1 := h.jumpDiffusionPrice_ae_eq_add_integral S₀ r σ k\n  ⟨isIntegralOperator_stochInt h1.2.2.1, h1.2.2.2, h.jumpDiffusionPrice_ae_eq_terminal S₀ r σ k,\n    fun hS hν ↦ h.martingale_jumpDiffusionPrice_iff hν hS r σ k⟩\n"
+      },
+      "metadata": {
+        "reference": "Merton, Option pricing when underlying stock returns are discontinuous (1976); Cont & Tankov, Financial Modelling with Jump Processes (2004)",
+        "citations": [
+          {
+            "key": "Merton1976",
+            "locator": "the model; the paper was not read for this entry"
+          },
+          {
+            "key": "ContTankov2004",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The model is Merton's with any law of the log-jump sizes. The drivers are the structure JumpDiffusionDrivers; they exist for every Λ and ν (entry mf-jump-diffusion-paths). The integral is the library's integral of locally bounded predictable processes against a semimartingale with jumps. The equation is a case of the stochastic exponential (stochasticExp_jumpDiffusion_ae_eq). Uniqueness of the solution is entry sc-stochastic-exponential-jumps. No hedge and no change of measure is constructed. Lives in MathFinLib/Models/Jumps/JumpDiffusionPrice.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-ruin-probability",
+      "name": "The Probability That No Jump Ruins a Position",
+      "description": "Let W, N and J drive a jump-diffusion with jump rate Λ and jump law ν, for a filtration complete for P, and let a position earn the returns X_t = b t + σ W_t + ∑_{i<N_t} f(Jᵢ) on its value, with a measurable f. Its value per unit of capital is the stochastic exponential ℰ(X)_t = exp((b − σ²/2) t + σ W_t) ∏_{i<N_t} (1 + f(Jᵢ)). The probability that it stays positive on [0, T] is exp(−Λ T ν{f ≤ −1}), and the probability that it is 0 or less at some time in [0, T] is 1 − exp(−Λ T ν{f ≤ −1}). For constant leverage ℓ in the asset, f(x) = ℓ(e^x − 1).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionPrice\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem jump_ruin_probability [𝓕.IsComplete P] {W : ℝ≥0 → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ}\n    {J : ℕ → Ω → ℝ} {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν]\n    (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) {f : ℝ → ℝ} (hf : Measurable f) {b σ : ℝ}\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n    (hX : X = fun t ω ↦ b * t + σ * W t ω + compoundSum (N t) (fun i ω ↦ f (J i ω)) ω)\n    (hI : IsIntegralOperator 𝓕 P X I) (T : ℝ≥0) :\n    (∀ᵐ ω ∂P, ∀ t : ℝ≥0, stochasticExp I X t ω = Real.exp ((b - σ ^ 2 / 2) * t + σ * W t ω)\n      * ∏ i ∈ Finset.range (N t ω), (1 + f (J i ω))) ∧\n    P {ω | ∀ t ≤ T, 0 < stochasticExp I X t ω}\n      = ENNReal.ofReal (Real.exp (-(Λ * T * ν.real {x | f x ≤ -1}))) ∧\n    P {ω | ∃ t ≤ T, stochasticExp I X t ω ≤ 0}\n      = ENNReal.ofReal (1 - Real.exp (-(Λ * T * ν.real {x | f x ≤ -1}))) :=\n  have := h.isProbabilityMeasure\n  ⟨stochasticExp_jumpDiffusion_ae_eq h.brownian (JumpDiffusionDrivers.continuous h) h.poisson\n    (h.stronglyAdapted_compoundSum hf) hX hI, h.measure_forall_stochasticExp_pos hf hX hI T,\n    h.measure_exists_stochasticExp_nonpos hf hX hI T⟩\n"
+      },
+      "metadata": {
+        "reference": "Cont & Tankov, Financial Modelling with Jump Processes (2004), for the model",
+        "citations": [
+          {
+            "key": "ContTankov2004",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The value is ruined by the first jump with 1 + f(J) ≤ 0 and by nothing else, because the continuous part is an exponential. The number of such jumps up to T is a Poisson count of mean Λ T ν{f ≤ −1} (JumpDiffusionHyp.jumpCounts_split), and the count N takes every value on its way because its jumps have size one. The position is rebalanced continuously and without cost, and the leverage is constant. The probability is the one of the law P. No source for this formula was looked for; it is an application of thinning. Lives in MathFinLib/Models/Jumps/JumpDiffusionPrice.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

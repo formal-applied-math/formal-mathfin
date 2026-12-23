@@ -107,10 +107,8 @@ theorem ItoProcFrom.ofCoefficients {ι : Type*} {hB : IsBrownianFamily B ℱ μ}
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
       (fun t ↦ (hy i).stronglyMeasurable.mono (ℱ.mono (zero_le (a := t))))
       (fun _ _ ↦ continuousWithinAt_const)
-  have driftCont (ω : Ω) : Continuous fun t ↦ AdaptedDrift.driftPath (a i) t ω := by
-    refine continuous_iff_continuousAt.mpr fun t ↦ ?_
-    exact (continuousOn_primitive (T := t + 1) (haCont i ω).continuousOn).continuousAt
-      (mem_of_superset (Iio_mem_nhds (lt_add_one t)) fun s hs ↦ ⟨zero_le, hs.le⟩)
+  have driftCont (ω : Ω) : Continuous fun t ↦ AdaptedDrift.driftPath (a i) t ω :=
+    continuous_timeMeasure_primitive (haCont i ω)
   have hDriftP : IsStronglyPredictable ℱ (AdaptedDrift.driftPath (a i)) :=
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
       (AdaptedDrift.stronglyAdapted_driftPath_of_continuous (ha i) (haCont i))

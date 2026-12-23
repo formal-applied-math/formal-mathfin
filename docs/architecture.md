@@ -156,11 +156,11 @@ records each one's scope. They fall in four groups.
   `Models/Binomial/PathReflection.lean`.
 - **Stochastic calculus beyond the proved cases.** Itô's formula is proved for `C²` functions of
   Brownian motion (`f`, `f_t`, `f_x`, `f_xx` jointly continuous, with `HasDerivAt` witnesses) with
-  no growth condition, in local-martingale form, and for Itô processes with bounded adapted coefficients;
-  Girsanov's theorem for bounded predictable `θ`. Still reduced: the two-dimensional Itô formula,
-  Girsanov for general progressive `θ` under Novikov, and Novikov's condition itself. Lévy's
-  characterization of Brownian motion is proved, with the bracket as the hypothesis that
-  `M² − t` is a local martingale.
+  no growth condition, in local-martingale form, for Itô processes with continuous adapted
+  coefficients, and for finitely many semimartingales, jumps included (`ito_formula_cadlag`).
+  Girsanov's theorem holds for a predictable `θ` under Novikov's condition
+  (`isFilteredPreBrownian_of_novikov`). Lévy's characterization of Brownian motion is proved, with
+  the bracket as the hypothesis that `M² − t` is a local martingale.
 - **Markov chains.** The strong Markov property, the recurrence criterion, uniqueness of the
   stationary distribution, the ergodic theorem and convergence to equilibrium.
 - **Single results elsewhere.** The first arrival of a Poisson process is exponential; the

@@ -22,9 +22,16 @@ allows several independent drivers and a time-zero measurable initial state. For
 adapted coefficients and functions with one continuous time derivative and two continuous space \
 derivatives, it holds almost surely at all times up to the horizon, with no global \
 square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
-at time zero. Coefficients whose paths are not continuous are not covered."""
+at time zero. The formula for predictable coefficients does not: their paths need not be \
+continuous, and the function needs these derivatives only on an open set of times and states, \
+as long as the state is in it. For finitely many adapted càdlàg processes with integrals of the \
+locally bounded predictable processes, for example semimartingales with jumps, the formula has a \
+further sum over the jumps. There the function may be given on an open set which no path and no \
+left limit leaves."""
 also = [
+  "MathFinLib.ito_formula_cadlag",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
@@ -40,7 +47,10 @@ martingales for a filtration F is an F-Brownian motion."""
 scope = """The hypothesis is that M² − t is a local martingale. This says that t is the bracket \
 of M, the limit of its sums of squared increments along dyadic grids when the filtration is \
 complete (exists_isLocalBracket)."""
-also = ["MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket"]
+also = [
+  "MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket",
+  "MathFinLib.isBrownianFamily_iff_isLocalMartingale",
+]
 
 [[landmark]]
 decl = "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd"
@@ -147,6 +157,23 @@ scope = """Finite probability spaces only. It rests on the same cone-separation 
 finite FTAP (ConvexDuality)."""
 
 [[landmark]]
+decl = "MathFinLib.convexRisk_representation"
+title = "Convex risk measures and their least penalty"
+summary = """On any probability space a monotone, cash additive and convex function of the \
+essentially bounded losses with the Fatou property is the supremum of E_Q[X] − α(Q) over the \
+probability laws Q ≪ P, where α is the least penalty with this property. Conversely, every \
+function represented by a penalty has the four properties."""
+scope = """A supremum; attainment is not treated. The least penalty of a coherent risk measure is \
+0 or ∞. The least penalty of the entropic risk measure is the relative entropy over the risk \
+aversion."""
+also = [
+  "MathFinLib.IsRepresentedByPenalty.leastPenalty_le",
+  "MathFinLib.isConvexOnBoundedLosses_and_hasFatouProperty_iff",
+  "MathFinLib.tfae_hasFatouProperty_of_convex",
+  "MathFinLib.leastPenalty_entropicRisk",
+]
+
+[[landmark]]
 decl = "MathFinLib.delbaen_representation"
 title = "Delbaen’s representation of coherent risk"
 summary = """On any probability space a coherent risk measure on essentially bounded losses \
@@ -203,8 +230,9 @@ is a martingale exactly when b = r − σ²/2 − Λ(∫eˣdν − 1). With Gaus
 and reading P as the pricing measure, the conditional discounted call payoff is Merton's 1976 \
 series."""
 scope = """The results assume the properties bundled in JumpDiffusionProcess; a process with \
-them is constructed for every jump rate and jump law, with no claim about the regularity of its \
-paths. A change of measure that alters the jump rate or the jump law is not covered."""
+them is constructed for every jump rate and jump law, and one with càdlàg paths from a Brownian \
+motion, a Poisson process and the jump sizes (exists_jumpDiffusionDrivers). A change of measure \
+that alters the jump rate or the jump law is not covered."""
 also = ["MathFinLib.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula"]
 
 [[landmark]]

@@ -109,9 +109,10 @@ theorem IsMartingaleAfter.of_dense [IsFiniteMeasure Q] (hS : ∀ i, StronglyAdap
     have hik := hi i k (hr.trans_lt hk)
     have hij (n : ℕ) := hi i _ (hr.trans_lt (hrj n))
     have hset (n : ℕ) {A : Set Ω} (hA : MeasurableSet[𝓕 (u (j n))] A) :
-        ∫ ω in A, S i (u k) ω ∂Q = ∫ ω in A, S i (u (j n)) ω ∂Q :=
-      setIntegral_eq_of_piSystem (𝓕.le _) (hb _) (hπ _) (huniv _) hik (hij n)
-        (h i (j n) k (hr.trans_lt (hrj n)) ((hj n).trans_le (min_le_left _ _)).le) hA
+        ∫ ω in A, S i (u k) ω ∂Q = ∫ ω in A, S i (u (j n)) ω ∂Q := by
+      have h' := h i (j n) k (hr.trans_lt (hrj n)) ((hj n).trans_le (min_le_left _ _)).le
+      exact setIntegral_eq_of_isPiSystem (𝓕.le _) (hb _) (hπ _) hik (hij n)
+        (by simpa only [setIntegral_univ] using h' univ (huniv _)) h' hA
     have hui : UniformIntegrable (fun n ↦ S i (u (j n))) 1 Q :=
       (hik.uniformIntegrable_condExp fun n ↦ 𝓕.le (u (j n))).ae_eq fun n ↦
         (ae_eq_condExp_of_forall_setIntegral_eq (𝓕.le _) hik (fun _ _ _ ↦ (hij n).integrableOn)

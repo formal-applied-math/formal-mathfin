@@ -35,8 +35,10 @@ lognormal marginals.
 
 **Scope.** The results are expectations of the spread payoff under a measure `Q` carrying
 the drivers (the zero-rate pricing-measure reading of `BachelierHyp`), not prices on a
-two-asset `Market`: the library's Bachelier market (`Models/Bachelier/BachelierMarket`) has one
-traded asset, so a spread price in the sense of `Market.price` is not stated here.
+two-asset `Market`. The price of a spread or basket call in the sense of `Market.price`, for any
+number of assets and any interest rate, is `Market.HasCovarianceRate.price_basketCall`
+(`Pricing/CovarianceMarket`); its variance `wᵀ C₀ w T` is the effective variance here for
+`w = (1, -1)` and `T = 1`.
 
 ## Main definitions
 

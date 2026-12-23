@@ -140,12 +140,58 @@ and statements and are the case of one driver.
 | `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
 | `HJM.setIntegral_timeMeasure_Ioc_eq_clamp` | `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp` |
 
+### No arbitrage in one period
+
+The theorem for finitely many assets is now a case of the one on optimal portfolios in
+`Pricing.FTAP.OnePeriodUtility`, which also holds `NoArbitrage`, `IsCentringMeasure` and
+`gainsKernel`, under the same names.
+
+| Earlier API | Current API |
+|---|---|
+| `exists_global_min_potential` | `exists_forall_potential_le_iff_noArbitrage`, an equivalence. Measurability of `Y` is not needed. |
+| `integral_logistic_smul_eq_zero` | `forall_potential_le_iff_isCentringMeasure`: the minimisers are the portfolios whose logistic weight is a pricing density. |
+| `exists_pos_lower_bound` | `exists_mul_norm_le_lintegral_neg_inner`, for the losses. |
+| `self_le_softplus`, `posPart_le_softplus` | Removed. |
+
+### Stopping times and Grönwall's inequality
+
+| Earlier API | Current API |
+|---|---|
+| `FilteredIto.CommonOptional.lt_dyadic`, `FilteredIto.CommonOptional.dyadic_le` | `lt_dyadicAfter`, `dyadicAfter_le` |
+| `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
+| `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
+
 ### Coherent risk on bounded losses
 
 The representation theorems of `Risk/Delbaen.lean` took monotonicity, translation invariance,
 homogeneity and subadditivity as four hypotheses. They now take one,
 `IsCoherentOnBoundedLosses ρ`, with the fields `mono`, `add_const`, `const_mul` and `add_le`.
 `delbaen_representation` takes `ρ` implicitly.
+
+The representation theorems are now the coherent case of `convexRisk_representation`, and the closure
+theorem behind them holds for convex sets.
+
+| Earlier API | Current API |
+|---|---|
+| `HasFatouProperty`, `exists_mem_Icc_of_monotone`, `IsConvexRiskMeasure.congr_ae`, `Lp.mem_Icc_const_of_norm_le` | Same names and statements in `Risk.ConvexRepresentation`, which `Risk.Delbaen` imports. |
+| `Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence` | Same name, for a convex set. The hypotheses that it contains zero and is a cone are gone. |
+| `Lp.FatouClosure.iff_mem_weakStarClosure` | Same name, without the hypothesis `0 ∈ C`. |
+| `Lp.toL1_notMem_closure` | Same name, for the part of the set in a ball of any radius, which is a new argument. |
+| `Lp.bound_polar` | `Lp.weakStarClosure_inter_closedBall_subset` |
+
+### The exercise boundary of the American put
+
+| Earlier API | Current API |
+|---|---|
+| `physical_stock_normalization` | `brownianUsualExerciseBoundary_eq_scaled_canonical` |
+| `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
+| `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
+
+### The down-and-out call
+
+| Earlier API | Current API |
+|---|---|
+| `value_continuousDownOutCall_of_carry`, `value_continuousDownOutCall`, `value_continuousDownOutCall_eq_image`, `value_continuousDownOutCall_dividends_eq_image`, `knockInValue_gbm_eq_image` with `H < S` | Same names with `H ≤ S`. A caller that has `h : H < S` passes `h.le`. |
 
 ### Worked examples
 

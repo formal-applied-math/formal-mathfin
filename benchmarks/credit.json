@@ -1575,6 +1575,61 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The monotonicity statements hold on the open interval ρ ∈ (0, 1); the degenerate endpoints are not included (at ρ = 0 the conditional default probability is the constant π; the ρ → 1 limit is not taken). The two tranche theorems are sufficient, not necessary: the increasing one needs a ≥ 1/2 and a ≥ π, the decreasing one d ≤ min(π, 1/2). Outside them a tranche may or may not be monotone in ρ; it is not when √(1 − ρ)·Φ⁻¹(π) crosses (Φ⁻¹(a) + Φ⁻¹(d))/2 as ρ varies, as for π = 0.02 and the tranche [0.12, 0.22] (this last statement is not proved in Lean). The substrate (MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean) proves Plackett's identity hasDerivAt_bivariateNormalCDF_corr through the one-dimensional conditional representation of N₂ (bivariateNormalCDF_eq_condIntegral), dominated differentiation under that integral, and one integration by parts on the half-line; strict monotonicity on (−1, 1) follows. The credit module (MathFinLib/Risk/Credit/CorrelationMonotonicity.lean) chain-rules through ρ ↦ √(1 − ρ) on the landed LHP closed forms integral_posPart_oneFactorPD_sub and integral_tranchePayoff_oneFactorPD; the regime bounds come from the conditional density y ↦ ϕ(y)·ϕ((Φ⁻¹(π) − √(1 − ρ)·y)/√ρ) peaking at y = √(1 − ρ)·Φ⁻¹(π), so thresholds entirely on one ray of it move the expected loss monotonically. No Slepian-type comparison theorem is used. Axioms-clean."
       }
+    },
+    {
+      "id": "mf-cox-default-time-random-intensity",
+      "name": "The Default Time with a Random Intensity, and the Value of a Claim Subject to Default",
+      "description": "Let h be a progressive default intensity, almost surely nonnegative with a finite integral up to every date, and let the clock be a unit exponential variable. The default time τ is the first time ∫₀ᵗ h reaches the clock, and ⊤ if it never does. If the clock is independent of the market information 𝓕_t, then P(τ > t | 𝓕_t) = exp(−∫₀ᵗ h) almost surely. If it is independent of 𝓕_T, the short rate r is progressive and almost surely integrable up to T, and the assets are known at T, then a terminal claim X on them paid at T if τ > T is worth the claim discounted at the short rate plus the intensity: E[exp(−∫₀ᵀ r) X 1{τ > T}] = E[exp(−∫₀ᵀ (r + h)) X].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.CoxConstruction\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Cox\nopen MathFinLib.AdaptedDrift MathFinLib.ItoIntegralL2\nopen scoped NNReal\n\n/-- **The default time with a random intensity** (Lando). Let `h` be progressive, almost surely\n    nonnegative, with a finite integral up to every date, and let the clock `ξ` be unit exponential\n    and independent of `𝓕 t`. The first time `∫₀ᵗ h` reaches `ξ` satisfies\n    `P(τ > t | 𝓕_t) = exp(−∫₀ᵗ h)`. Re-exports\n    `MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime`. -/\ntheorem cox_default_time_conditional_survival {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {h : ℝ≥0 → Ω → ℝ} {ξ : Ω → ℝ}\n    (hh : IsStronglyProgressive 𝓕 h) (h0 : ∀ᵐ ω ∂μ, ∀ t, 0 ≤ h t ω)\n    (hi : ∀ᵐ ω ∂μ, ∀ t, IntegrableOn (fun s ↦ h s ω) (Set.Ioc 0 t) timeMeasure)\n    (hξ : HasLaw ξ (expMeasure 1) μ) {t : ℝ≥0}\n    (hind : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 t) μ) :\n    μ⟦{ω | (t : WithTop ℝ≥0) < defaultTime (driftPath h) ξ ω} | 𝓕 t⟧\n      =ᵐ[μ] fun ω ↦ Real.exp (-∫ s in Set.Ioc 0 t, h s ω ∂timeMeasure) :=\n  MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime\n    (MathFinLib.Cox.IsIntensity.isHazardProcess ⟨hh, h0, hi⟩) hξ hind\n\n/-- **The pricing lemma** (Lando): a claim `c` paid at its maturity if the name has not defaulted is\n    worth `c` discounted at the short rate plus the intensity. Re-exports\n    `MathFinLib.Cox.IsIntensity.value_defaultable`. -/\ntheorem cox_defaultable_claim_value {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsFiniteMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {r h : ℝ≥0 → Ω → ℝ} {ξ : Ω → ℝ}\n    {X : ι → ℝ≥0 → Ω → ℝ} (hh : IsIntensity μ 𝓕 h) (hξ : HasLaw ξ (expMeasure 1) μ)\n    (c : TerminalClaim ι)\n    (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 c.maturity) μ)\n    (hr : IsStronglyProgressive 𝓕 r)\n    (hri : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ r s ω) (Set.Ioc 0 c.maturity) timeMeasure)\n    (hX : ∀ i, Measurable[𝓕 c.maturity] (X i c.maturity)) :\n    HasCashflows.value μ (shortRateDiscount (driftPath r))\n        (withDefault (defaultTime (driftPath h) ξ) X) (defaultable c)\n      = HasCashflows.value μ (shortRateDiscount (driftPath fun t ω ↦ r t ω + h t ω)) X c :=\n  MathFinLib.Cox.IsIntensity.value_defaultable hh hξ c hi hr hri hX\n"
+      },
+      "metadata": {
+        "reference": "D. Lando, On Cox processes and credit risky bonds, Preprint 1994 No. 9, Institute of Mathematical Statistics, University of Copenhagen, (2.2), (2.3) and Lemma 3.1 (equation (3.1)) at time 0; D. Lando, Credit Risk Modeling: Theory and Applications, Princeton University Press, 2004",
+        "citations": [
+          {
+            "key": "Lando1994",
+            "locator": "(2.2), (2.3), Lemma 3.1"
+          },
+          {
+            "key": "Lando2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both statements (MathFinLib/Models/Credit/CoxConstruction.lean). Lando's intensity is λ(X_s) with λ strictly positive and continuous along a state process independent of the clock; here it is any nonnegative progressive process, and the clock is independent of the information at the date of the statement only. The intensity is progressive and not only adapted, which makes ∫₀ᵗ h known at t; an adapted intensity with continuous paths is progressive (IsIntensity.of_continuous). A hazard that becomes infinite is excluded, and the name may never default (τ = ⊤). On the product of the market with an exponential clock every hazard process has a default time (condExp_lt_defaultTime_prod), so the hypotheses on the clock can be met. The value is an equality of two integrals whose integrands are integrable together (IsIntensity.integrable_defaultable_iff); it is a price when the measure is a pricing measure. In the library and not in the snippet: the cumulative hazard may jump and need not be an integral, and the formulas given the market and the default history (IsHazardProcess.condExp_survival_sup_defaultHistory, IsHazardProcess.condExp_lt_sup_defaultHistory), which are Lemma 3.1 at a later date and Lando's (3.2). NOT COVERED: a payment at the default time. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-cir-intensity-survival",
+      "name": "Survival with a Cox–Ingersoll–Ross Intensity Is the CIR Bond Formula",
+      "description": "Let V solve dV = κ(θ − V) dt + ξ√V dB, V₀ = v₀, on every horizon, with κ, θ, v₀ ≥ 0 and ξ ≠ 0. On the product of the probability space with a unit exponential clock, the default time with intensity V satisfies P(τ > t) = exp(A(t) − B(t) v₀), where A and B are the loadings of the CIR bond price at volatility ξ. The Feller condition is not assumed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.CIRIntensity\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Heston MathFinLib.Cox\nopen MathFinLib.AdaptedDrift MathFinLib.FilteredIto MathFinLib.ItoIntegralL2\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen scoped NNReal\n\n/-- **A CIR default intensity survives with the CIR bond formula.** On the product with a unit\n    exponential clock, the default time whose intensity solves `dV = κ(θ − V) dt + ξ√V dB`,\n    `V₀ = v₀`, with `κ, θ, v₀ ≥ 0` and `ξ ≠ 0`, exceeds `t` with probability\n    `exp(A(t) − B(t) v₀)`. Re-exports `MathFinLib.Cox.cir_survival_prod`. -/\ntheorem cir_intensity_survival {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B V : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    {hBm : ∀ t, Measurable (B t)} (hBc : ∀ ω, Continuous fun t ↦ B t ω) {p : Parameters}\n    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : p.xi ≠ 0) {v₀ : ℝ} (hv₀ : 0 ≤ v₀)\n    (hV : ∀ T : ℝ≥0, ∃ H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBm)),\n      IsLipschitzSDESolution T hBm (cirDrift p) (cirDiffusion p) v₀ V H) (t : ℝ≥0) :\n    (μ.prod (expMeasure 1))\n        {q | (t : WithTop ℝ≥0) < defaultTime (fun s q ↦ driftPath V s q.1) Prod.snd q}\n      = ENNReal.ofReal\n          (Real.exp (cirBondA p.kappa p.theta p.xi t - cirBondB p.kappa p.xi t * v₀)) :=\n  cir_survival_prod hB hBc hκ hθ hv₀ hV hξ t\n"
+      },
+      "metadata": {
+        "reference": "J. C. Cox, J. E. Ingersoll and S. A. Ross, A Theory of the Term Structure of Interest Rates, Econometrica 53(2) (1985), 385–407; D. Lando, Credit Risk Modeling: Theory and Applications, Princeton University Press, 2004",
+        "citations": [
+          {
+            "key": "CoxIngersollRoss1985"
+          },
+          {
+            "key": "Lando2004"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFinLib/Models/Credit/CIRIntensity.lean): survival is the mean of exp(−∫₀ᵗ V) by measure_lt_defaultTime_prod, and that mean is the bond price of mf-cir-bond-expectation. One process solves the equation on every horizon for all κ, θ, v₀ ≥ 0 (Heston.exists_cir_solution_all_horizons). The sources give the two parts and were not checked for this combination, so no locators are given. In the library and not in the snippet: survival for any unit exponential clock independent of the information at t (cir_survival), and, for s ≤ t, conditional survival exp(A(t − s) − B(t − s) V_s) on the event τ > s, and 0 after default, given the market and the default history at s (cir_condExp_survival). NOT COVERED: a short rate correlated with the intensity. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

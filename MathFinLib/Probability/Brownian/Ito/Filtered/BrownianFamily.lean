@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Anoop R. Menon, Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
+Authors: Anoop R. Menon, Granville Gu, Raphael Coelho, axknxla
 -/
 module
 
@@ -36,6 +36,7 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 * `IsBrownianFamily.sup_const`
 * `IsBrownianFamily.shift`: the increments after a time `r`.
 * `IsBrownianFamily.comp`
+* `IsBrownianFamily.hasLaw_sum`: the law of a linear combination of the members at one time.
 * `IsBrownianFamily.indepFun_paths`
 * `IsBrownianFamily.continuous_pair`
 
@@ -191,6 +192,32 @@ theorem pair (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :
     fin_cases i <;> rfl
   rw [← hfun]
   exact h.comp he
+
+theorem memLp (h : IsBrownianFamily B ℱ μ) (j : J) (t : ℝ≥0) : MemLp (B j t) 2 μ :=
+  ((h.law j).hasLaw_eval t).memLp (memLp_id_gaussianReal 2)
+
+/-- The combination `∑ j, a j * B j t` is `N(0, (∑ j, a j ^ 2) t)`. -/
+theorem hasLaw_sum [Fintype J] (h : IsBrownianFamily B ℱ μ) (a : J → ℝ) (t : ℝ≥0) :
+    HasLaw (fun ω ↦ ∑ j, a j * B j t ω) (gaussianReal 0 ((∑ j, a j ^ 2) * t).toNNReal) μ := by
+  have hind : iIndepFun (fun j ω ↦ a j * B j t ω) μ :=
+    h.paths_independent.comp (fun j x ↦ a j * x t) fun j ↦ by fun_prop
+  have hg := hind.hasGaussianLaw_fun_sum fun j ↦
+    ((h.law j).isGaussianProcess.hasGaussianLaw_eval t).fun_smul (a j)
+  simp only [smul_eq_mul] at hg
+  have hL (j : J) : MemLp (fun ω ↦ a j * B j t ω) 2 μ := (h.memLp j t).const_mul (a j)
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
+  have hmean : ∫ ω, ∑ j, a j * B j t ω ∂μ = 0 := by
+    rw [integral_finsetSum _ fun j _ ↦ (hL j).integrable one_le_two]
+    exact Finset.sum_eq_zero fun j _ ↦ by rw [integral_const_mul, (h.law j).integral_eval, mul_zero]
+  have hvar : Var[fun ω ↦ ∑ j, a j * B j t ω; μ] = (∑ j, a j ^ 2) * t := by
+    have hv := IndepFun.variance_sum (s := Finset.univ) (fun j _ ↦ hL j)
+      fun j _ k _ hjk ↦ hind.indepFun hjk
+    rw [show (∑ j, fun ω ↦ a j * B j t ω) = fun ω ↦ ∑ j, a j * B j t ω from
+      funext fun ω ↦ Finset.sum_apply _ _ _] at hv
+    rw [hv, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      rw [variance_const_mul, ((h.law j).hasLaw_eval t).variance_eq, variance_id_gaussianReal]
+  exact ⟨hg.aemeasurable, by rw [hg.map_eq_gaussianReal, hmean, hvar]⟩
 
 /-! ### Two members -/
 

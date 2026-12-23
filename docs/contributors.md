@@ -61,7 +61,17 @@ the [bibliography](references.bib) credits the mathematical sources.
   worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
   duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
-  tail, Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the Markov
+  tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
+  measures with the least penalty, superhedging and the optional decomposition in discrete time on
+  any probability space, the stochastic integral of semimartingales with jumps with its covariation,
+  Itô's formula and the stochastic exponential, Itô's formula for predictable coefficients with the
+  change of numéraire for self-financing holdings, the verification theorem for the
+  Hamilton–Jacobi–Bellman equation with Merton's portfolio problem, the early-exercise premium of
+  the American put with the integral equation of its boundary, the equilibrium of Kyle's model with
+  several auctions, the Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times
+  with a random intensity and the Cox–Ingersoll–Ross bond price as an expectation, Doob's
+  representation of continuous local martingales with Lévy's characterization of a Brownian family,
+  Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the Markov
   property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, the
   Carr–Madan call price, integration by parts for an Itô process and a path of finite variation,
   measurable selection from analytic sets with one step of a robust dynamic programme, laws of least

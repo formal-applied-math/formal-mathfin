@@ -71,7 +71,7 @@ theorem brownianUsualLogBoundary_convexOn {K r q σ : ℝ}
   apply (convexOn_positive_time_rescale (canonicalLogBoundary_convexOn hk hh hhk)
     (by positivity : 0 < σ^2/2)).congr
   intro τ hτ
-  exact (brownianUsualLogBoundary_normalization hK hr hq hqr hσ hτ).symm
+  exact (brownianUsualLogBoundary_normalization hK hr.le hσ hτ).symm
 
 theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
     (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hqr : q ≤ r) (hσ : 0 < σ) :
@@ -81,7 +81,7 @@ theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
   apply (strictConvexOn_positive_rescale (canonicalStockBoundary_strictConvexOn hk hh hhk)
     hK (by positivity : 0 < σ^2/2)).congr
   intro τ hτ
-  exact (brownianUsualExerciseBoundary_eq_scaled_canonical hK hr hq hqr hσ hτ).symm
+  exact (brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ hτ).symm
 
 theorem brownianUsualStockBoundary_strictAntiOn {K r q σ : ℝ}
     (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hqr : q ≤ r) (hσ : 0 < σ) :
@@ -90,8 +90,8 @@ theorem brownianUsualStockBoundary_strictAntiOn {K r q σ : ℝ}
   intro s hs t ht hst
   change brownianUsualExerciseBoundary K r q σ t.toNNReal <
     brownianUsualExerciseBoundary K r q σ s.toNNReal
-  rw [brownianUsualExerciseBoundary_eq_scaled_canonical hK hr hq hqr hσ hs,
-    brownianUsualExerciseBoundary_eq_scaled_canonical hK hr hq hqr hσ ht]
+  rw [brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ hs,
+    brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ ht]
   apply mul_lt_mul_of_pos_left _ hK
   have ha : 0 < σ^2/2 := by positivity
   exact canonicalStockBoundary_strictAntiOn hk hh hhk (mul_pos ha hs) (mul_pos ha ht)

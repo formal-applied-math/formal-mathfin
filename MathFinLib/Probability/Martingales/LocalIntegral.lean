@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -136,21 +136,21 @@ variable (hA : IsBracket 𝓕 P M A)
 /-- Stopping the bracket makes the Doléans measure smaller. -/
 theorem doleans_stopped_le [SFinite P] {τ : Ω → WithTop ℝ≥0}
     (hA' : IsBracket 𝓕 P M' (MeasureTheory.stoppedProcess A τ)) (T : ℝ≥0) :
-    hA'.doleans T ≤ hA.doleans T := by
+    hA'.doleans T P ≤ hA.doleans T P := by
   have hpath (ω : Ω) : hA'.pathMeasure T ω ≤ hA.pathMeasure T ω := by
     have key (ν : Measure ℝ≥0) (hν : hA'.pathMeasure T ω = ν) (hle : ν ≤ hA.pathMeasure T ω) :
         hA'.pathMeasure T ω ≤ hA.pathMeasure T ω := hν ▸ hle
     induction h : τ ω using WithTop.recTopCoe with
     | top =>
       refine key _ (Measure.ext_of_Iic _ _ fun x ↦ ?_) le_rfl
-      rw [IsIncreasingProcess.pathMeasure_Iic, IsIncreasingProcess.pathMeasure_Iic]
+      rw [IsCadlagIncreasing.pathMeasure_Iic, IsCadlagIncreasing.pathMeasure_Iic]
       simp only [MeasureTheory.stoppedProcess, h, min_top_right, coe_untopA]
     | coe u =>
       refine key ((hA.pathMeasure T ω).restrict (Iic u))
         (Measure.ext_of_Iic _ _ fun x ↦ ?_) Measure.restrict_le_self
       rw [Measure.restrict_apply measurableSet_Iic, Iic_inter_Iic,
-        IsIncreasingProcess.pathMeasure_Iic,
-        IsIncreasingProcess.pathMeasure_Iic]
+        IsCadlagIncreasing.pathMeasure_Iic,
+        IsCadlagIncreasing.pathMeasure_Iic]
       simp only [MeasureTheory.stoppedProcess, h, ← WithTop.coe_min, coe_untopA]
       rw [min_right_comm]
   refine Measure.le_iff.2 fun S hS ↦ ?_
@@ -163,11 +163,11 @@ theorem ae_abs_le_doleans_of_stopped [SFinite P] {τ : Ω → WithTop ℝ≥0} (
     (hstop : ∀ t ω, A t ω = MeasureTheory.stoppedProcess A τ t ω)
     {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H) {c : ℝ}
     (hb : ∀ ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ τ ω → |H (t, ω)| ≤ c) :
-    ∀ᵐ z ∂hA.doleans T, |H z| ≤ c := by
+    ∀ᵐ z ∂hA.doleans T P, |H z| ≤ c := by
   have hS : MeasurableSet[𝓕.predictable] {z | c < |H z|} :=
     (show Measurable[𝓕.predictable] fun z ↦ |H z| from
       continuous_abs.measurable.comp hH.measurable) measurableSet_Ioi
-  have h0 : hA.doleans T {z | c < |H z|} = 0 := by
+  have h0 : hA.doleans T P {z | c < |H z|} = 0 := by
     rw [hA.doleans_apply T hS]
     refine lintegral_eq_zero_of_ae_eq_zero (.of_forall fun ω ↦ ?_)
     change hA.pathMeasure T ω ((fun t ↦ (t, ω)) ⁻¹' {z | c < |H z|}) = 0
@@ -180,7 +180,7 @@ theorem ae_abs_le_doleans_of_stopped [SFinite P] {τ : Ω → WithTop ℝ≥0} (
       refine .inr (lt_of_not_ge fun hle ↦ ?_)
       exact not_lt.2 (hb ω t (pos_iff_ne_zero.2 h0) hle) ht
     refine measure_mono_null hsub (measure_union_null ?_ ?_)
-    · rw [IsIncreasingProcess.pathMeasure_Iic, zero_min, hA.zero, ENNReal.ofReal_zero]
+    · rw [IsCadlagIncreasing.pathMeasure_Iic, zero_min, hA.zero, ENNReal.ofReal_zero]
     · induction h : τ ω using WithTop.recTopCoe with
       | top =>
         have e : {t : ℝ≥0 | (⊤ : WithTop ℝ≥0) < t} = ∅ :=
@@ -202,7 +202,7 @@ theorem ae_abs_le_doleans_of_stopped [SFinite P] {τ : Ω → WithTop ℝ≥0} (
           simp only [MeasureTheory.stoppedProcess, h, ← WithTop.coe_min, coe_untopA]
           congr 1
           rw [min_eq_left ((min_le_left u T)), min_right_comm, min_eq_right hv]
-        rw [IsIncreasingProcess.pathMeasure_Ioc, hc _ le_self_add, sub_self, ENNReal.ofReal_zero]
+        rw [IsCadlagIncreasing.pathMeasure_Ioc, hc _ le_self_add, sub_self, ENNReal.ofReal_zero]
   refine ae_iff.2 ?_
   simpa only [not_le] using h0
 
@@ -212,17 +212,17 @@ theorem memLp_doleans_of_stopped [IsFiniteMeasure P] {τ : Ω → WithTop ℝ≥
     (hstop : ∀ t ω, A t ω = MeasureTheory.stoppedProcess A τ t ω) (hfin : Integrable (A T) P)
     {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H) {c : ℝ}
     (hb : ∀ ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ τ ω → |H (t, ω)| ≤ c) :
-    MemLp H 2 (hA.doleans T) := by
+    MemLp H 2 (hA.doleans T P) := by
   have := hA.isFiniteMeasure_doleans T hfin
   exact MemLp.of_bound hH.aestronglyMeasurable c (hA.ae_abs_le_doleans_of_stopped T hstop hH hb)
 
 /-- A bracket which has stopped moving at `T` has the same Doléans measure on every longer
 horizon. -/
 theorem doleans_eq_of_const [SFinite P] {T T' : ℝ≥0} (hTT' : T ≤ T')
-    (hconst : ∀ t ω, A (min t T) ω = A t ω) : hA.doleans T' = hA.doleans T := by
+    (hconst : ∀ t ω, A (min t T) ω = A t ω) : hA.doleans T' P = hA.doleans T P := by
   have hpath (ω : Ω) : hA.pathMeasure T' ω = hA.pathMeasure T ω := by
     refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-    rw [IsIncreasingProcess.pathMeasure_Iic, IsIncreasingProcess.pathMeasure_Iic,
+    rw [IsCadlagIncreasing.pathMeasure_Iic, IsCadlagIncreasing.pathMeasure_Iic,
       ← hconst (min x T'), min_assoc,
       min_eq_right hTT']
   refine @Measure.ext _ 𝓕.predictable _ _ fun S hS ↦ ?_
@@ -237,7 +237,7 @@ variable [IsProbabilityMeasure P] [𝓕.IsComplete P] (hM : Martingale M 𝓕 P)
 include hM hL2 hc
 
 /-- **Doob's inequality for the integral**: `E[supₜ (∫₀ᵗ (H − G) dM)²] ≤ 4 ‖H − G‖²`. -/
-theorem lintegral_iSup_sq_integralProcess_sub (H G : Lp ℝ 2 (hA.doleans T)) :
+theorem lintegral_iSup_sq_integralProcess_sub (H G : Lp ℝ 2 (hA.doleans T P)) :
     ∫⁻ ω, (⨆ t, ‖hA.integralProcess hM hL2 T hc H t ω
       - hA.integralProcess hM hL2 T hc G t ω‖ₑ) ^ 2 ∂P ≤ 4 * ENNReal.ofReal (‖H - G‖ ^ 2) := by
   set D : ℝ≥0 → Ω → ℝ := fun t ω ↦ hA.integralProcess hM hL2 T hc H t ω
@@ -268,12 +268,12 @@ theorem lintegral_iSup_sq_integralProcess_sub (H G : Lp ℝ 2 (hA.doleans T)) :
 
 /-- On a simple integrand the integral process is the elementary integral. -/
 theorem integralProcess_simple (V : TBoundedSP T 𝓕) {H : ℝ≥0 × Ω → ℝ}
-    (hH : H = Function.uncurry ⇑V.val) (h : MemLp H 2 (hA.doleans T)) :
+    (hH : H = Function.uncurry ⇑V.val) (h : MemLp H 2 (hA.doleans T P)) :
     ∀ᵐ ω ∂P, ∀ t, hA.integralProcess hM hL2 T hc (h.toLp H) t ω
       = SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V.val M t ω := by
   subst hH
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
-  have e : h.toLp _ = simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V :=
+  have e : h.toLp _ = simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V :=
     Lp.ext (h.coeFn_toLp.trans (coeFn_simpleAssemblyOfMeasure T 𝓕 _ V).symm)
   refine (ae_forall_eq_zero_of_martingale_of_terminal (T := T)
     ((hA.martingale_integralProcess hM hL2 T hc _).sub (martingale_simpleIntegral hM V.val))
@@ -287,22 +287,22 @@ theorem integralProcess_simple (V : TBoundedSP T 𝓕) {H : ℝ≥0 × Ω → �
 
 /-- Elementary integrals of simple integrands approximating `H` in `L²(ν)` converge to the
 integral of `H`, uniformly in time in `L²`. -/
-theorem tendsto_lintegral_simple_sub (H : Lp ℝ 2 (hA.doleans T)) (V : ℕ → TBoundedSP T 𝓕)
-    [IsFiniteMeasure (hA.doleans T)]
-    (hV : Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) (V n)) atTop (𝓝 H)) :
+theorem tendsto_lintegral_simple_sub (H : Lp ℝ 2 (hA.doleans T P)) (V : ℕ → TBoundedSP T 𝓕)
+    [IsFiniteMeasure (hA.doleans T P)]
+    (hV : Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) (V n)) atTop (𝓝 H)) :
     Tendsto (fun n ↦ ∫⁻ ω, (⨆ t,
       ‖SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V n).val M t ω
         - hA.integralProcess hM hL2 T hc H t ω‖ₑ) ^ 2 ∂P) atTop (𝓝 0) := by
   set I := hA.integralProcess hM hL2 T hc H with hI
-  set S : ℕ → Lp ℝ 2 (hA.doleans T) :=
-    fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) (V n) with hS
+  set S : ℕ → Lp ℝ 2 (hA.doleans T P) :=
+    fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) (V n) with hS
   have hb (n : ℕ) : ∫⁻ ω, (⨆ t,
       ‖SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V n).val M t ω - I t ω‖ₑ) ^ 2 ∂P
       ≤ 4 * ENNReal.ofReal (‖S n - H‖ ^ 2) := by
     have h : ∀ᵐ ω ∂P, ∀ t, hA.integralProcess hM hL2 T hc (S n) t ω
         = SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V n).val M t ω := by
       have := hA.isFiniteMeasure_doleans_of_memLp T hL2
-      have hm : MemLp (Function.uncurry ⇑(V n).val) 2 (hA.doleans T) :=
+      have hm : MemLp (Function.uncurry ⇑(V n).val) 2 (hA.doleans T P) :=
         (Lp.memLp (S n)).ae_eq (coeFn_simpleAssemblyOfMeasure T 𝓕 _ (V n))
       have e : hm.toLp _ = S n :=
         Lp.ext (hm.coeFn_toLp.trans (coeFn_simpleAssemblyOfMeasure T 𝓕 _ (V n)).symm)
@@ -318,11 +318,11 @@ theorem tendsto_lintegral_simple_sub (H : Lp ℝ 2 (hA.doleans T)) (V : ℕ → 
 
 omit hM hL2 hc [IsProbabilityMeasure P] [𝓕.IsComplete P] in
 /-- Simple integrands converge to `H` in `L²(ν)`. -/
-theorem exists_tendsto_simple [SFinite P] [IsFiniteMeasure (hA.doleans T)]
-    (H : Lp ℝ 2 (hA.doleans T)) : ∃ V : ℕ → TBoundedSP T 𝓕,
-      Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) (V n)) atTop (𝓝 H) := by
+theorem exists_tendsto_simple [SFinite P] [IsFiniteMeasure (hA.doleans T P)]
+    (H : Lp ℝ 2 (hA.doleans T P)) : ∃ V : ℕ → TBoundedSP T 𝓕,
+      Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) (V n)) atTop (𝓝 H) := by
   have happ (n : ℕ) : ∃ V : TBoundedSP T 𝓕,
-      ‖H - simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V‖ < (1 / 2) ^ n := by
+      ‖H - simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V‖ < (1 / 2) ^ n := by
     obtain ⟨V, hV⟩ := (hA.denseRange_simple T).exists_dist_lt H (ε := (1 / 2) ^ n) (by positivity)
     exact ⟨V, by rwa [dist_eq_norm] at hV⟩
   choose V hV using happ
@@ -331,7 +331,7 @@ theorem exists_tendsto_simple [SFinite P] [IsFiniteMeasure (hA.doleans T)]
     (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)))⟩
 
 /-- The integral is additive in the integrand, up to indistinguishability. -/
-theorem integralProcess_add (H G : Lp ℝ 2 (hA.doleans T)) :
+theorem integralProcess_add (H G : Lp ℝ 2 (hA.doleans T P)) :
     ∀ᵐ ω ∂P, ∀ t, hA.integralProcess hM hL2 T hc (H + G) t ω
       = hA.integralProcess hM hL2 T hc H t ω + hA.integralProcess hM hL2 T hc G t ω := by
   have hm := hA.martingale_integralProcess hM hL2 T hc
@@ -348,7 +348,7 @@ theorem integralProcess_add (H G : Lp ℝ 2 (hA.doleans T)) :
     Pi.add_apply, sub_self]
 
 /-- Scaling the integrand scales the integral. -/
-theorem integralProcess_smul (a : ℝ) (H : Lp ℝ 2 (hA.doleans T)) :
+theorem integralProcess_smul (a : ℝ) (H : Lp ℝ 2 (hA.doleans T P)) :
     ∀ᵐ ω ∂P, ∀ t, hA.integralProcess hM hL2 T hc (a • H) t ω
       = a * hA.integralProcess hM hL2 T hc H t ω := by
   have hm := hA.martingale_integralProcess hM hL2 T hc
@@ -368,8 +368,8 @@ theorem integralProcess_stopped {τ : Ω → WithTop ℝ≥0} (hτs : IsStopping
     (hA' : IsBracket 𝓕 P M' A')
     (hM' : Martingale M' 𝓕 P) (hL2' : ∀ t, MemLp (M' t) 2 P)
     (hc' : ∀ ω, Continuous fun t ↦ M' t ω) (eM : M' = MeasureTheory.stoppedProcess M τ)
-    (eA : A' = MeasureTheory.stoppedProcess A τ) {H : ℝ≥0 × Ω → ℝ} (h1 : MemLp H 2 (hA.doleans T))
-    (h2 : MemLp H 2 (hA'.doleans T)) :
+    (eA : A' = MeasureTheory.stoppedProcess A τ) {H : ℝ≥0 × Ω → ℝ} (h1 : MemLp H 2 (hA.doleans T P))
+    (h2 : MemLp H 2 (hA'.doleans T P)) :
     ∀ᵐ ω ∂P, ∀ t, MeasureTheory.stoppedProcess (hA.integralProcess hM hL2 T hc (h1.toLp H)) τ t ω
       = hA'.integralProcess hM' hL2' T hc' (h2.toLp H) t ω := by
   subst eM eA
@@ -377,7 +377,7 @@ theorem integralProcess_stopped {τ : Ω → WithTop ℝ≥0} (hτs : IsStopping
   have := hA'.isFiniteMeasure_doleans_of_memLp T hL2'
   have hle := hA.doleans_stopped_le hA' T
   obtain ⟨V, hV⟩ := hA.exists_tendsto_simple T (h1.toLp H)
-  have hV' : Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA'.doleans T) (V n)) atTop
+  have hV' : Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA'.doleans T P) (V n)) atTop
       (𝓝 (h2.toLp H)) := by
     refine (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).2 ?_
     have h0 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hV
@@ -394,7 +394,7 @@ theorem integralProcess_stopped {τ : Ω → WithTop ℝ≥0} (hτs : IsStopping
   have hIc := hA.continuous_integralProcess hM hL2 T hc (h1.toLp H)
   have hI0 := hA.integralProcess_zero hM hL2 T hc (h1.toLp H)
   have hτ : StronglyAdapted 𝓕 (MeasureTheory.stoppedProcess I τ) :=
-    stronglyAdapted_stoppedProcess_of_zero hIa hIc hI0 hτs
+    stronglyAdapted_stoppedProcess hIa (fun ω ↦ (hIc ω).isRightContinuous) hτs
   refine ae_eq_of_tendsto_lintegral_iSup (X := fun n ↦
       SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V n).val
         (MeasureTheory.stoppedProcess M τ))
@@ -412,8 +412,8 @@ theorem integralProcess_stopped {τ : Ω → WithTop ℝ≥0} (hτs : IsStopping
 
 /-- The integral does not depend on the horizon once the bracket has stopped moving. -/
 theorem integralProcess_horizon {T' : ℝ≥0} (hTT' : T ≤ T')
-    (hconst : ∀ t ω, A (min t T) ω = A t ω) {H : ℝ≥0 × Ω → ℝ} (h1 : MemLp H 2 (hA.doleans T))
-    (h2 : MemLp H 2 (hA.doleans T')) :
+    (hconst : ∀ t ω, A (min t T) ω = A t ω) {H : ℝ≥0 × Ω → ℝ} (h1 : MemLp H 2 (hA.doleans T P))
+    (h2 : MemLp H 2 (hA.doleans T' P)) :
     ∀ᵐ ω ∂P, ∀ t, hA.integralProcess hM hL2 T hc (h1.toLp H) t ω
       = hA.integralProcess hM hL2 T' hc (h2.toLp H) t ω := by
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
@@ -422,7 +422,7 @@ theorem integralProcess_horizon {T' : ℝ≥0} (hTT' : T ≤ T')
   obtain ⟨V, hV⟩ := hA.exists_tendsto_simple T (h1.toLp H)
   set W : ℕ → TBoundedSP T' 𝓕 := fun n ↦
     ⟨(V n).val, fun p hp ↦ ((V n).property p hp).trans hTT'⟩ with hW
-  have hW' : Tendsto (fun n ↦ simpleAssemblyOfMeasure T' 𝓕 (hA.doleans T') (W n)) atTop
+  have hW' : Tendsto (fun n ↦ simpleAssemblyOfMeasure T' 𝓕 (hA.doleans T' P) (W n)) atTop
       (𝓝 (h2.toLp H)) := by
     refine (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).2 ?_
     have h0 := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hV
@@ -433,7 +433,7 @@ theorem integralProcess_horizon {T' : ℝ≥0} (hTT' : T ≤ T')
           = eLpNorm (Function.uncurry ⇑U.val - H) 2 ν :=
       eLpNorm_congr_ae ((coeFn_simpleAssemblyOfMeasure S 𝓕 ν U).sub h.coeFn_toLp)
     rw [e _ _ _ h1, e _ _ _ h2, hν]
-  have hIa (S : ℝ≥0) (K : Lp ℝ 2 (hA.doleans S)) :=
+  have hIa (S : ℝ≥0) (K : Lp ℝ 2 (hA.doleans S P)) :=
     (hA.martingale_integralProcess hM hL2 S hc K).stronglyAdapted
   exact ae_eq_of_tendsto_lintegral_iSup (X := fun n ↦
       SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V n).val M)

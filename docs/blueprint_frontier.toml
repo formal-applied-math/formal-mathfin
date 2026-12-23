@@ -69,14 +69,6 @@ family = "diffusions"
 core = ["mf-heynen-kat-independent-bs-factor"]
 
 [[node]]
-label = "thm:binary-barrier-prices"
-title = "Binary and partial-time barrier formulas are prices"
-statement = "In the Black–Scholes model the Rubinstein–Reiner knock-in and knock-out formulas for the binary barrier option, and the Heynen–Kat formula for the barrier monitored on an initial part of the life of the option, equal the discounted expected payoffs of the options they name."
-uses = ["thm:running-minimum-drift", "thm:continuous-down-out-call", "thm:bs-call"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
 label = "thm:variance-gamma-call"
 title = "Variance-gamma European call"
 statement = "In the variance-gamma model the log-price is a Brownian motion with drift θ and volatility σ run on a gamma clock G_T of mean T and variance νT, with the martingale correction ω = log(1 − θν − σ²ν/2)/ν, where θν + σ²ν/2 < 1. The European call is the expectation over G_T of the Black–Scholes price with spot S₀exp(ωT + θG_T + σ²G_T/2) and total variance σ²G_T."
@@ -89,14 +81,6 @@ label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
 statement = "Open (MF-OP-002): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
 uses = ["def:supercooled-stefan-solution"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
-label = "thm:cox-default-construction"
-title = "Default times with a random intensity"
-statement = "For an adapted nonnegative intensity whose integral Λ is finite at every date, the first time Λ passes an independent exponential variable has conditional survival exp(−Λ_t) given the market information, and a claim paid only on survival is worth the claim discounted at the short rate plus the intensity."
-uses = ["thm:intensity-default-model", "thm:cds-par-spread", "def:pricing-functional"]
 area = "valuation/default"
 family = "default"
 
@@ -190,7 +174,7 @@ core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family",
 label = "thm:ito-levy-formula"
 title = "Itô–Lévy change of variables"
 statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
-uses = ["thm:ito-formula-c2", "def:ito-integral-clm"]
+uses = ["thm:ito-formula-c2", "thm:ito-formula-jumps", "def:ito-integral-clm"]
 area = "probability/jumps"
 
 [[node]]
@@ -231,39 +215,10 @@ uses = ["thm:change-of-numeraire", "def:continuous-self-financing", "thm:girsano
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:merton-portfolio-fraction"
-title = "Merton myopic risky fraction"
-statement = "In the Black–Scholes market with CRRA utility of relative risk aversion γ > 0, expected utility of terminal wealth over constant fractions of wealth in the risky asset is maximised exactly at (μ − r)/(γσ²)."
-uses = ["def:expected-utility", "def:continuous-self-financing"]
-area = "choice/dynamic"
-family = "diffusions"
-
-[[node]]
-label = "thm:hjb-verification"
-title = "Verification for the Hamilton–Jacobi–Bellman equation"
-statement = "A classical solution of the Hamilton–Jacobi–Bellman equation of a controlled diffusion, with the integrability that makes the stochastic integrals martingales and a maximising control that is admissible, is the value function and the control is optimal. The Merton problem with CRRA utility over adapted strategies is an instance."
-uses = ["thm:ito-formula-c2", "thm:merton-portfolio-fraction", "def:expected-utility"]
-area = "choice/dynamic"
-
-[[node]]
-label = "thm:one-period-utility-maximisation"
-title = "Utility maximisation and no arbitrage in one period"
-statement = "In a one-period market with finitely many assets on any probability space and an increasing, strictly concave, continuously differentiable utility on the real line, bounded above, an optimal portfolio exists exactly when there is no arbitrage, and marginal utility at the optimal wealth, normalised, is the density of an equivalent martingale measure whenever it is integrable against the prices."
-uses = ["thm:dmw-ftap", "thm:marginal-utility-is-sdf", "thm:finite-log-optimal-wealth"]
-area = "choice/preferences"
-
-[[node]]
 label = "thm:convex-decay-no-manipulation"
 title = "Convex decay kernels admit no transaction-triggered manipulation"
 statement = "For a nonnegative nonincreasing convex decay kernel G on [0, ∞) and distinct trading times, the matrix G(|t_i − t_j|) is positive semidefinite, and for G nonconstant every schedule of least cost with a fixed total has all its trades of one sign."
 uses = ["thm:propagator-no-arbitrage"]
-area = "choice/trading"
-
-[[node]]
-label = "thm:kyle-sequential"
-title = "Kyle's sequential auctions"
-statement = "In Kyle's model with N auctions, a normal value and normal noise trading independent across auctions, there is a unique linear equilibrium, given by the difference equations for the price impact, the trading intensity and the value left to the insider. The single auction is proved."
-uses = ["thm:kyle-equilibrium", "thm:kyle-equilibrium-unique"]
 area = "choice/trading"
 
 [[node]]
@@ -278,13 +233,6 @@ label = "thm:kusuoka"
 title = "Kusuoka representation"
 statement = "On an atomless probability space, every law-invariant coherent risk measure of bounded losses with the Fatou property is the supremum, over a set of probability measures on the levels α ∈ [0, 1], of the corresponding mixtures of expected shortfall, the level 1 being the essential supremum."
 uses = ["def:coherent-risk-measure", "thm:delbaen-representation", "thm:quantile-transform", "def:expected-shortfall"]
-area = "risk/measures"
-
-[[node]]
-label = "thm:convex-risk-representation"
-title = "Representation of convex risk measures"
-statement = "A monotone, cash-additive, convex risk measure of bounded losses with the Fatou property is the supremum over probability measures Q absolutely continuous with respect to P of E_Q[X] − α(Q), where α is the least penalty with that property. For the entropic risk measure the penalty is relative entropy over the risk aversion."
-uses = ["def:convex-risk-measure", "thm:delbaen-representation", "thm:entropic-gibbs-gap"]
 area = "risk/measures"
 
 [[node]]
@@ -380,20 +328,6 @@ area = "valuation/general"
 family = "diffusions"
 
 [[node]]
-label = "thm:discrete-superhedging-duality"
-title = "Superhedging duality in discrete time on any probability space"
-statement = "In an arbitrage-free market with finitely many assets and dates on any probability space, a process that is a supermartingale under every equivalent martingale measure is its initial value plus gains from trade less an increasing process, and the least capital that superhedges a nonnegative claim equals the supremum of its prices and is attained when that is finite. The finite-state case is proved."
-uses = ["thm:dmw-multi-asset", "thm:finite-optional-decomposition", "thm:unattainable-price-interval"]
-area = "valuation/general"
-
-[[node]]
-label = "thm:self-financing-numeraire-invariance"
-title = "Self-financing does not depend on the numéraire"
-statement = "In a continuous Itô market with a positive Itô price N, holdings are self-financing in the original prices exactly when they are self-financing in the prices divided by N."
-uses = ["def:continuous-self-financing", "thm:numeraire-invariance", "thm:ito-formula-c2"]
-area = "valuation/general"
-
-[[node]]
 label = "thm:second-ftap-integral"
 title = "Completeness through integrals against the price"
 statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the vector of prices, that integral being a bounded martingale. The process need not be locally bounded, so the integral of thm:semimartingale-integral has to be extended first. The version with limits of elementary gains in place of the integral is proved."
@@ -403,9 +337,9 @@ area = "market"
 [[node]]
 label = "thm:delbaen-schachermayer"
 title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
-statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:semimartingale-integral covers continuous prices and locally bounded integrands; here both restrictions go."
-uses = ["thm:continuous-nflvr", "thm:semimartingale-integral", "thm:dmw-multi-asset"]
-core = ["mf-continuous-nflvr", "mf-market-continuous-ftap"]
+statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:general-semimartingale-integral allows jumps and asks for locally bounded integrands; admissible integrands need not be locally bounded, so it has to be extended first. For locally bounded integrands with gains bounded below thm:no-arbitrage-jumps gives the absence of arbitrage from a local martingale measure."
+uses = ["thm:continuous-nflvr", "thm:general-semimartingale-integral", "thm:no-arbitrage-jumps", "thm:dmw-multi-asset"]
+core = ["mf-continuous-nflvr", "mf-market-continuous-ftap", "mf-jump-gains-no-arbitrage"]
 area = "market"
 
 # The objects the catalogued open problems need before they can be stated in Lean
@@ -578,8 +512,9 @@ family = "diffusions"
 label = "thm:ito-integral-horizon-free"
 title = "The Itô integral of a continuous integrand on every horizon at once"
 statement = "For a predictable integrand with almost surely continuous paths there is one continuous local martingale t ↦ ∫₀ᵗ σ dB on ℝ≥0 whose restriction to [0, T] is the Itô integral on horizon T for every T, and Itô's formula holds along the Itô process built on it."
-uses = ["def:ito-integral-clm", "thm:ito-formula-c2"]
+uses = ["def:ito-integral-clm", "thm:ito-formula-c2", "thm:ito-formula-jumps"]
 area = "probability/brownian"
+core = ["sc-local-ito-integral-operator"]
 
 [[node]]
 label = "thm:weak-forward-flow-gaussian"
@@ -623,26 +558,10 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:cir-bond-expectation"
-title = "The CIR bond formula is a discounted expectation"
-statement = "For the strong solution V of the CIR equation with κ, θ ≥ 0, σ ≠ 0 and V_0 ≥ 0, E[exp(−∫₀ᵀ V_s ds)] equals the closed-form affine bond price cirBondFormula at V_0, so the formula is a price in the short-rate market."
-uses = ["thm:cir-bond-pde", "thm:heston-cf"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:crr-american-put-limit"
 title = "The binomial American put converges to the American put"
 statement = "The American put price of the Cox–Ross–Rubinstein market with n steps converges, as n tends to infinity, to the Black–Scholes American put value."
 uses = ["thm:binomial-american-market", "thm:bs-american-market", "thm:crr-market-call-limit"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
-label = "thm:american-put-premium-integral"
-title = "The early-exercise premium of the American put"
-statement = "The American put is the European put plus the discounted expected interest rK earned while the price is at or below the exercise boundary, and the boundary solves the integral equation this gives when the price is on it."
-uses = ["thm:american-put-classical-verification", "thm:american-put-smooth-fit", "thm:american-put-boundary-continuous"]
 area = "valuation/american"
 family = "diffusions"
 

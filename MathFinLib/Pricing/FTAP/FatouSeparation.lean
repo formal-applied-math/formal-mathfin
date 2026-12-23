@@ -53,7 +53,7 @@ limit rule describes exactly its weak-star closure. -/
 theorem Lp.fatouClosure_lower_iff (K : Submodule ℝ (Lp ℝ ∞ P)) (f : Lp ℝ ∞ P) :
     Lp.FatouClosure {x | ∃ g ∈ K, x ≤ g} f ↔
       f ∈ Lp.weakStarClosure {x | ∃ g ∈ K, x ≤ g} := by
-  refine Lp.FatouClosure.iff_mem_weakStarClosure ⟨0, K.zero_mem, le_rfl⟩ ?_ ?_ ?_
+  refine Lp.FatouClosure.iff_mem_weakStarClosure ?_ ?_ ?_
   · rintro x y hy ⟨g, hg, hx⟩
     exact ⟨g, hg, hy.trans hx⟩
   · rintro x ⟨g, hg, hx⟩ y ⟨r, hr, hy⟩

@@ -7,6 +7,7 @@ module
 
 public import MathFinLibExamples.Applications.AmericanPutHedge
 public import MathFinLibExamples.Applications.Attainability
+public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
@@ -16,6 +17,7 @@ public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CalibratedDigital
+public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ClaimsPooling
@@ -27,13 +29,16 @@ public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DefaultableBondCIR
 public import MathFinLibExamples.Applications.DelbaenStress
+public import MathFinLibExamples.Applications.DeltaHedgeJumps
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.EarningsGap
+public import MathFinLibExamples.Applications.EarlyExercisePremium
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
@@ -51,13 +56,18 @@ public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
+public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.JumpGains
+public import MathFinLibExamples.Applications.PositionLimit
+public import MathFinLibExamples.Applications.LeveragedCrash
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
 public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MinimumVariance
+public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
@@ -72,7 +82,9 @@ public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SmileView
+public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SwitchingPosition
+public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
@@ -84,6 +96,7 @@ public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
+public import MathFinLibExamples.Applications.WrongFraction
 public import MathFinLibExamples.Applications.AccumulatingPayouts
 public import MathFinLibExamples.Tour
 
@@ -101,6 +114,8 @@ Each application states what the library supplies and what it does not.
   and the value of restricting the exercise dates.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
+* `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
+  equal to the rate: its price at every volatility, and what a shorter monitoring window adds.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
 * `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic
@@ -118,6 +133,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.CalibratedDigital`: shows how terminal digital quotes lower the superhedging
   capital of a claim that also depends on the initial state, and bounds its exponential
   indifference price.
+* `Applications.CallUpperPrice`: a lognormal stock traded at two dates only, where no bound on the
+  call price is better than the stock price, and the squared stock has no superhedge. A seller at
+  that price holds one share and keeps the smaller of stock and strike.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
@@ -141,8 +159,12 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
+  whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
-  stress laws that support the risk bound, with continuous and binary scenarios.
+  stress laws that support the risk bound, with continuous and binary scenarios. A rule with a
+  deducted scenario is convex and not coherent, and its least penalty is below the one it was built
+  from. A rule given by a formula gets its stress laws from the convex representation.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
@@ -164,6 +186,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
   zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
   shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.
+
+* `Applications.EarlyExercisePremium`: bounds what the European formula misses of an American put by
+  the interest on the strike, at every spot and volatility.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the
@@ -199,6 +224,8 @@ Each application states what the library supplies and what it does not.
   two-position Gaussian book.
 * `Applications.HJMBondFinancing`: buy a one-year bond with a bank loan in the Ho–Lee model, and
   find the standard deviation of the discounted position at each date.
+* `Applications.HeavyTailedClaims`: how many contracts an insurer with exponential utility writes on
+  three claims; its marginal utility prices an exponential claim and not two with heavier tails.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
   cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
   not bounded below.
@@ -206,6 +233,19 @@ Each application states what the library supplies and what it does not.
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
+* `Applications.JumpGains`: trading around an announcement which moves a stock from 100 to 110 or to
+  90. A stop order bears the whole jump, every predictable locally bounded holding has an integrable
+  gain with mean zero, and the holding which buys with hindsight is adapted and not predictable.
+* `Applications.PositionLimit`: a desk with a position limit in a stock whose price can gap. Twice
+  the limit times the price of the forward straddle bounds the `Q`-probability of a gain or loss of
+  a given size. A desk with a loss limit which can win can also lose.
+* `Applications.DeltaHedgeJumps`: what a gap in the price costs a desk which has sold an option and
+  holds the delta. Jumps never help the seller of a convex option, and a straddle marked at 8 costs
+  at least 12 when the stock opens at 80 from 100 and the delta was 0.
+* `Applications.LeveragedCrash`: a position with constant leverage in a stock which can crash by
+  40%. The equity is a stochastic exponential. With leverage 2 no crash ruins it; with leverage 3
+  the first crash does, and the probability of ruin within `T` years is `1 − e^{−T/10}` at one crash
+  in ten years.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
   and a stochastic integral representation when the Itô drift vanishes.
 * `Applications.LocalVolBand`: a path-dependent volatility in [5, 25] keeps the maturity
@@ -213,6 +253,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
   and identify which has vanishing adjusted continuation.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
+  self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
   puts struck at one critical short rate, with bounds on its value.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
@@ -246,8 +288,13 @@ Each application states what the library supplies and what it does not.
   index and its volatility index trades three option smiles. The best portfolio is given by the
   Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative
   entropy divided by the risk aversion.
+
+* `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
+  covariance matrix of the shares and a fund that holds both.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
+* `Applications.ThreeAuctionInsider`: how an informed trader spreads a trade over three auctions,
+  how much of each order flow is informed, and how far 1,000 shares move the price.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,
   stock and bond numéraires, with the probability each gives the good state.
 * `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every
@@ -268,6 +315,8 @@ Each application states what the library supplies and what it does not.
   about a quarter of a volatility point below the volatility of the log-return.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
   volatility is known, and one scenario rule that is nearly the worst at every price.
+* `Applications.WrongFraction`: a saver who holds the wrong constant share of stocks loses as much
+  as by a yearly fee of γσ²(π − π*)²/2, and no trading rule makes up for it.
 
 * `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
   dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without
