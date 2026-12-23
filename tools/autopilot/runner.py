@@ -226,7 +226,7 @@ def research(home: Path, cfg: dict, name: str, record: dict) -> None:
     elif code is not None and exhausted(book):
         close(home, name, record, "exhausted", "Every call was used before the work was complete.")
     elif busy:
-        hold(home, name, record, f"Waiting for Lean. {note}", stalls=0, refused=0)
+        hold(home, name, record, f"Waiting for Lean. {note}".strip(), stalls=0, refused=0)
     elif mark(book) != before:
         record.pop("waiting", None)
         desk.save(home, name, record, stalls=0, refused=0)

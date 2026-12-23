@@ -86,7 +86,7 @@ A call refused at the door (quota, sign-in, overload) is not charged. The next a
 then twice as long each time, up to six hours. A call cut off after it began work is charged, and the third
 one ends its investigation. So does a step that fails three times without progress. Time spent waiting for
 Lean, for Docker, for an image or for disk space never counts as a failure.
-Three machine faults in a row stop the runner, and `systemctl --user --failed` shows it.
+Three machine faults (`interrupted`, `stuck` or `stale`) in a row stop the runner, and `systemctl --user --failed` shows it.
 
 The runner deletes only the source references it unpacked, the Docker images it pulled itself and, in a
 closed investigation, the copies of the repository its patches can rebuild. The newest main's image stays

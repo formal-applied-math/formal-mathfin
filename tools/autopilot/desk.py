@@ -26,7 +26,8 @@ LOW_GB = 4
 # call of the trials cost 1.08.
 UNKNOWN_USD = 2
 # An ending that says something about the machine or the provider, and nothing about the mathematics.
-FAULTS = {"interrupted", "stuck"}
+# One upgrade leaves one stale investigation. Three in a row mean that something here keeps changing.
+FAULTS = {"interrupted", "stuck", "stale"}
 NAME = re.compile(r"[a-z][a-z0-9-]{0,59}")
 AREAS = {
     "Choice": "portfolio choice, utility and performance",

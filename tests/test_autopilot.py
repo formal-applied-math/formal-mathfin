@@ -572,6 +572,16 @@ def test_an_upgrade_or_a_poor_answer_is_no_machine_fault(home, monkeypatch, erro
     assert only(home)["outcome"] == outcome and str(error) in only(home)["reason"] and not desk.fault_run(home)
 
 
+def test_a_place_that_makes_everything_stale_stops_the_runner(home, monkeypatch):
+    def fail(book):
+        raise session.Changed("Changed notebook, controller, references or main")
+
+    calls = plays(monkeypatch, fail)
+    codes = [tick(home, monkeypatch) for _ in range(5)]
+    assert codes == [0, 0, 0, 1, 1] and len(calls) == 3
+    assert "Three machine faults" in runner.status(home)["idle"]["why"]
+
+
 def test_a_wait_never_downloads_main_twice(home, monkeypatch):
     removed = []
     monkeypatch.setattr(desk.subprocess, "run", lambda cmd, **kw: (
