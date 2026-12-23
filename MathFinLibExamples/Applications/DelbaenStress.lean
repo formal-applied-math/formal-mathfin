@@ -27,8 +27,6 @@ layers, and the first `n` layers fall short of it by `(4/7) 8⁻ⁿ`. Losses tha
 their essential supremum stays one, so the worst-case measure is not continuous from above.
 
 The illustrative loss, physical law and risk level refer to one settlement horizon.
-A one-state check instantiates every premise of the theorem with evaluation of a
-certain loss.
 -/
 
 @[expose] public section
@@ -70,66 +68,21 @@ noncomputable def capital (X : Lp ℝ ∞ physicalLaw) : ℝ :=
 
 private theorem half_interior : (1 / 2 : ℝ) ∈ Ioo 0 1 := by norm_num [Set.mem_Ioo]
 
-private noncomputable def defaultStress (x : ℝ) : ℝ :=
-  2 * defaultEvent.indicator (1 : ℝ → ℝ) x +
-    (2 / 3) * defaultEventᶜ.indicator (1 : ℝ → ℝ) x
-
-private theorem defaultStress_nonneg_cap (x : ℝ) :
-    0 ≤ defaultStress x ∧ defaultStress x ≤ (1 - (1 / 2 : ℝ))⁻¹ := by
-  by_cases hx : x ∈ defaultEvent <;> norm_num [defaultStress, hx]
-
-private theorem exists_defaultStress_density :
-    ∃ z ∈ riskRepresentingDensities capital, z =ᵐ[physicalLaw] defaultStress := by
-  have hI : Integrable (defaultEvent.indicator (1 : ℝ → ℝ)) physicalLaw :=
-    (integrable_const (1 : ℝ)).indicator defaultEvent_measurable
-  have hJ : Integrable (defaultEventᶜ.indicator (1 : ℝ → ℝ)) physicalLaw :=
-    (integrable_const (1 : ℝ)).indicator defaultEvent_measurable.compl
-  have hD : Integrable defaultStress physicalLaw :=
-    (hI.const_mul (2 : ℝ)).add (hJ.const_mul (2 / 3 : ℝ))
-  have hmass : (∫ x, defaultStress x ∂physicalLaw) = 1 := by
-    simp only [defaultStress]
-    rw [integral_add (hI.const_mul (2 : ℝ)) (hJ.const_mul (2 / 3 : ℝ)), integral_const_mul,
-      integral_const_mul, integral_indicator_one defaultEvent_measurable,
-      integral_indicator_one defaultEvent_measurable.compl,
-      probReal_compl_eq_one_sub defaultEvent_measurable, defaultEvent_mass]
-    norm_num
-  let z := hD.toL1 defaultStress
-  have hz : z =ᵐ[physicalLaw] defaultStress := hD.coeFn_toL1
-  refine ⟨z, ?_, hz⟩
-  unfold capital
-  rw [riskRepresentingDensities_expectedShortfall half_interior]
-  refine ⟨(Lp.coeFn_nonneg z).mp ?_, (integral_congr_ae hz).trans hmass, ?_⟩
-  · exact hz.mono fun x hx ↦ hx.symm ▸ (defaultStress_nonneg_cap x).1
-  · exact hz.mono fun x hx ↦ hx.symm ▸ (defaultStress_nonneg_cap x).2
-
 /-- A nonnegative loss that occurs only in default carries capital equal to twice its expected
-value: the stress density of two on default attains the largest value the cap allows. -/
+value: default has probability one quarter, so the whole loss lies in the upper half. -/
 theorem capital_of_default_supported (X : Lp ℝ ∞ physicalLaw)
     (h0 : ∀ᵐ x ∂physicalLaw, 0 ≤ X x)
     (hsupp : ∀ᵐ x ∂physicalLaw, x ∉ defaultEvent → X x = 0) :
     capital X = 2 * ∫ x, X x ∂physicalLaw := by
-  obtain ⟨z, hz, hzd⟩ := exists_defaultStress_density
-  obtain ⟨w, hw, hwexp⟩ :=
-    (isGreatest_expectedShortfall_riskRepresentingDensities X half_interior).1
-  have hlow : Lp.integralPairing physicalLaw X z = 2 * ∫ x, X x ∂physicalLaw := by
-    rw [Lp.integralPairing_apply, ← integral_const_mul]
-    refine integral_congr_ae ?_
-    filter_upwards [hzd, hsupp] with x hx hs
-    by_cases hd : x ∈ defaultEvent
-    · rw [hx]
-      simp [defaultStress, hd, mul_comm]
-    · simp [hs hd]
-  refine le_antisymm ?_ (hlow ▸ hz.2.2 X)
-  have hwcap := (riskRepresentingDensities_expectedShortfall half_interior |>.le hw).2.2
-  change Lp.integralPairing physicalLaw X w = _ at hwexp
-  change expectedShortfall X physicalLaw (1 / 2) ≤ _
-  rw [← hwexp, Lp.integralPairing_apply, ← integral_const_mul]
-  have hX : Integrable (X : ℝ → ℝ) physicalLaw :=
-    (Lp.memLp X).integrable_of_ac_top Measure.AbsolutelyContinuous.rfl
-  refine integral_mono_ae ((Lp.memLp X).integrable_mul (Lp.memLp w)) (hX.const_mul 2) ?_
-  filter_upwards [hwcap, h0] with x hx hx0
-  norm_num at hx
-  exact (mul_le_mul_of_nonneg_left hx hx0).trans_eq (mul_comm _ _)
+  have hm : physicalLaw.real {x | 0 < X x} ≤ 1 - 1 / 2 := by
+    refine (ENNReal.toReal_mono (measure_ne_top _ defaultEvent)
+      (measure_mono_ae (hsupp.mono fun x hx (hpos : 0 < X x) ↦
+        by_contra fun hd ↦ hpos.ne' (hx hd)))).trans ?_
+    rw [← measureReal_def, defaultEvent_mass]
+    norm_num
+  rw [capital, expectedShortfall_eq_inv_mul_integral_of_nonneg
+    ((Lp.memLp X).integrable_of_ac_top Measure.AbsolutelyContinuous.rfl) half_interior h0 hm]
+  norm_num
 
 private theorem defaultLoss_coe : defaultLoss =ᵐ[physicalLaw] defaultEvent.indicator 1 :=
   indicatorConstLp_coeFn
@@ -148,10 +101,9 @@ The entire stress expectation is dominated by the same capital functional. -/
 theorem defaultStress_exceeds {b : ℝ} (hb : b < 1 / 2) :
     ∃ Q : Measure ℝ, IsProbabilityMeasure Q ∧ Q ≪ physicalLaw ∧
       b < Q.real defaultEvent ∧ ∀ X : Lp ℝ ∞ physicalLaw, (∫ x, X x ∂Q) ≤ capital X := by
-  obtain ⟨hm, hc, hs, ha⟩ :=
+  have hρ : IsCoherentOnBoundedLosses capital :=
     (expectedShortfall_isCoherentRiskMeasure (P := physicalLaw) half_interior).on_bounded_losses
-  obtain ⟨S, hS, hrep⟩ := delbaen_representation capital
-    (fun X Y h ↦ hm ((Lp.coeFn_le X Y).mp h)) hc hs ha
+  obtain ⟨S, hS, hrep⟩ := delbaen_representation hρ
     (expectedShortfall_hasFatouProperty half_interior)
   obtain ⟨_, ⟨Q, hQ, rfl⟩, hgt, _⟩ :=
     (hrep defaultLoss).exists_between (defaultLoss_capital.symm ▸ hb)
@@ -238,27 +190,6 @@ theorem binaryDefault_admits_highStress (P : Measure Bool) [IsProbabilityMeasure
       (L1.integrable_coeFn z).integrableOn]
     simp [smul_eq_mul]
   exact ⟨z, hz, hpair ▸ hgt⟩
-
-private theorem evaluate {p : Unit → Prop} (h : ∀ᵐ u ∂(Measure.dirac ()), p u) : p () := by
-  simpa only [ae_dirac_eq, eventually_pure] using h
-
-/-- On a one-state physical law the coherent risk is the certain loss itself.
-The representation supplies a stress law that beats every strictly smaller capital level. -/
-theorem certainLoss_stress_exceeds (X : Lp ℝ ∞ (Measure.dirac ())) {b : ℝ} (hb : b < X ()) :
-    ∃ Q : Measure Unit, IsProbabilityMeasure Q ∧ Q ≪ Measure.dirac () ∧
-      b < ∫ u, X u ∂Q := by
-  let P : Measure Unit := Measure.dirac ()
-  let ρ : Lp ℝ ∞ P → ℝ := fun Y ↦ Y ()
-  have hcash (Y : Lp ℝ ∞ P) (m : ℝ) : ρ (Y + Lp.const ∞ P m) = ρ Y + m :=
-    (evaluate (Lp.coeFn_add Y (Lp.const ∞ P m))).trans
-      (congrArg (Y () + ·) (evaluate (Lp.coeFn_const ∞ P m)))
-  have hFatou : HasFatouProperty ρ :=
-    fun _ _ _ ht ↦ (evaluate ht).liminf_eq.ge
-  obtain ⟨S, hS, hrep⟩ := delbaen_representation ρ (fun _ _ h ↦ evaluate h) hcash
-    (fun Y c _ ↦ evaluate (Lp.coeFn_smul c Y))
-    (fun Y Z ↦ (evaluate (Lp.coeFn_add Y Z)).le) hFatou
-  obtain ⟨_, ⟨Q, hQ, rfl⟩, hgt, _⟩ := (hrep X).exists_between hb
-  exact ⟨Q, (hS Q hQ).1, (hS Q hQ).2, hgt⟩
 
 /-! ### A loss with infinitely many layers -/
 

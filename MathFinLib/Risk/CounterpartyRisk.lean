@@ -40,8 +40,10 @@ deflated remaining payments.
 * `Market.neg_unilateral_le_counterpartyCloseout`: the adjustment is at least the negative of the
   unilateral counterparty loss value.
 
-The two inequalities compare integrals under one law `Q` of integrable discounted losses. They
-are inequalities between prices when `Q` prices the trades.
+The two inequalities compare integrals under one law `Q`. They are inequalities between prices
+when `Q` prices the trades and the discounted losses are integrable. The second inequality asks
+only for the integrability of the unilateral loss, so its right side is a price only when the
+own-default benefit is integrable too: a benefit that is not integrable enters as zero.
 
 ## References
 
@@ -217,7 +219,9 @@ theorem counterpartyCloseout_mono_margin (book : Finset κ) (trade : κ → C)
     exact sub_le_sub_left (hω _ h) _
 
 /-- **The unilateral charge bounds the signed adjustment.** Counting the counterparty's default
-only when it comes first lowers the loss, and the own-default benefit is nonnegative. -/
+only when it comes first lowers the loss, and the own-default benefit is nonnegative. No
+integrability of the benefit is assumed: where it fails the benefit term is zero and is not a
+price. -/
 theorem neg_unilateral_le_counterpartyCloseout (book : Finset κ) (trade : κ → C)
     (margin : ℝ≥0 → Ω → ℝ) {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} {LGDBank LGDCP : ℝ}
     (hBank : 0 ≤ LGDBank) (hCP : 0 ≤ LGDCP)

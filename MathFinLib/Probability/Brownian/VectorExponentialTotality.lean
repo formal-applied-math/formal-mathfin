@@ -107,28 +107,6 @@ theorem iSup_cylinderSigma_eq_jointNatFiltration (hBmeas : ∀ j t, Measurable (
 
 /-! ### Exponentials of finitely many random variables -/
 
-/-- Integration against the density `ofReal ∘ f` is integration of the positive part of `f`
-against the integrand: `∫ g d(f⁺·μ) = ∫ f⁺·g dμ`. -/
-lemma integral_withDensity_ofReal_eq {f : Ω → ℝ} (hf : AEMeasurable f μ) (g : Ω → ℝ) :
-    ∫ ω, g ω ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (f ω))
-      = ∫ ω, max (f ω) 0 * g ω ∂μ := by
-  have hnn : AEMeasurable (fun ω ↦ (f ω).toNNReal) μ :=
-    continuous_real_toNNReal.measurable.comp_aemeasurable hf
-  rw [show (fun ω ↦ ENNReal.ofReal (f ω)) = fun ω ↦ (((f ω).toNNReal : ℝ≥0) : ℝ≥0∞) from rfl,
-    integral_withDensity_eq_integral_smul₀ hnn]
-  simp [NNReal.smul_def, Real.coe_toNNReal']
-
-/-- Integrability against the density `ofReal ∘ f`, in the same positive-part form. -/
-lemma integrable_withDensity_ofReal_iff {f : Ω → ℝ} (hf : AEMeasurable f μ) (g : Ω → ℝ) :
-    Integrable g (μ.withDensity fun ω ↦ ENNReal.ofReal (f ω))
-      ↔ Integrable (fun ω ↦ max (f ω) 0 * g ω) μ := by
-  have hnn : AEMeasurable (fun ω ↦ (f ω).toNNReal) μ :=
-    continuous_real_toNNReal.measurable.comp_aemeasurable hf
-  rw [show (fun ω ↦ ENNReal.ofReal (f ω)) = fun ω ↦ (((f ω).toNNReal : ℝ≥0) : ℝ≥0∞) from rfl,
-    integrable_withDensity_iff_integrable_smul₀ hnn]
-  simp [NNReal.smul_def, Real.coe_toNNReal']
-
-
 /-- If `exp(c Xᵢ)` is square integrable for every `i ∈ S` and every scale `c`, then so is
 `exp(c ∑_{i ∈ S} Xᵢ)`. No independence is needed. -/
 lemma memLp_exp_mul_sum [IsFiniteMeasure μ] {ι : Type*} {X : ι → Ω → ℝ} (S : Finset ι)
@@ -192,6 +170,13 @@ theorem setIntegral_eq_zero_of_orthogonal_exp_linear [IsFiniteMeasure μ] {ι : 
       Measure.isFiniteMeasure_map _ _
     have : IsFiniteMeasure (nuNeg.map fun (ω : Ω) (i : ι) ↦ X i ω) :=
       Measure.isFiniteMeasure_map _ _
+    -- integrals against `ofReal ∘ g` are integrals against the positive part of `g`
+    have hwd {g : Ω → ℝ} (hg : AEMeasurable g μ) (k : Ω → ℝ) :
+        ∫ ω, k ω ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (g ω))
+          = ∫ ω, max (g ω) 0 * k ω ∂μ := by
+      refine (integral_withDensity_eq_integral_smul₀
+        (continuous_real_toNNReal.measurable.comp_aemeasurable hg) k).trans ?_
+      simp [NNReal.smul_def, Real.coe_toNNReal']
     refine Measure.ext_of_charFunDual (funext fun L ↦ ?_)
     set lam : ι → ℝ := fun i ↦ L (fun j ↦ if i = j then (1 : ℝ) else 0) with hlam
     have hLX (ω : Ω) : L (fun i ↦ X i ω) = ∑ i, lam i * X i ω := by
@@ -213,12 +198,12 @@ theorem setIntegral_eq_zero_of_orthogonal_exp_linear [IsFiniteMeasure μ] {ι : 
           = ∫ ω, max (f ω) 0 * Real.exp (r * ∑ i, lam i * X i ω) ∂μ := by
         rw [show mgf (fun ω ↦ ∑ i, lam i * X i ω) nuPos r
             = ∫ ω, Real.exp (r * ∑ i, lam i * X i ω) ∂nuPos from rfl, hnuPos,
-          integral_withDensity_ofReal_eq hfae]
+          hwd hfae]
       have hm : mgf (fun ω ↦ ∑ i, lam i * X i ω) nuNeg r
           = ∫ ω, max (-f ω) 0 * Real.exp (r * ∑ i, lam i * X i ω) ∂μ := by
         rw [show mgf (fun ω ↦ ∑ i, lam i * X i ω) nuNeg r
             = ∫ ω, Real.exp (r * ∑ i, lam i * X i ω) ∂nuNeg from rfl, hnuNeg,
-          integral_withDensity_ofReal_eq hfaeneg]
+          hwd hfaeneg]
       rw [hp, hm, ← sub_eq_zero, ← integral_sub hip him]
       simp only [← sub_mul, max_zero_sub_max_neg_zero_eq_self]
       exact hz
@@ -234,7 +219,10 @@ theorem setIntegral_eq_zero_of_orthogonal_exp_linear [IsFiniteMeasure μ] {ι : 
         (by fun_prop : Measurable fun x : ℝ ↦ Real.exp (u * x)).aestronglyMeasurable
         hY.aemeasurable]
       change Integrable (fun ω ↦ Real.exp (u * ∑ i, lam i * X i ω)) nuPos
-      rw [hnuPos, integrable_withDensity_ofReal_iff hfae]
+      rw [hnuPos]
+      refine (integrable_withDensity_iff_integrable_smul₀
+        (continuous_real_toNNReal.measurable.comp_aemeasurable hfae)).2 ?_
+      simp only [NNReal.smul_def, Function.comp_apply, Real.coe_toNNReal', smul_eq_mul]
       exact hposL2.integrable_mul (hexpL2 u)
     have hlaw : nuPos.map (fun ω ↦ ∑ i, lam i * X i ω)
         = nuNeg.map (fun ω ↦ ∑ i, lam i * X i ω) :=

@@ -10,13 +10,20 @@ public import MathFinLib
 /-!
 # Pricing the exit tree with a subjective discounted sum
 
-The firm of A. Löffler's exit tree pays a cash flow that starts at one, and its value today is two
-at the net rate one. An analyst who forecasts payments under the subjective law and discounts them
-at that rate obtains one. The expected payments under the two laws are `1` and `1 + s / 2` at date
-`s`, so the discounted sums over the first three years are `1/2, 3/4, 7/8` subjectively and
+The tree is A. Löffler's example. A firm starts in one regime and leaves it at a random date,
+with one of two outcomes. While it stays, it pays a cash flow of one, and at date `t` its value
+exceeds that cash flow by `4 ^ t`. Once it has left, it pays `2 + 2 * 4 ^ m` or `1/2` each year,
+according to the outcome, where `m` is the last date it was in the first regime, and nothing is
+left over in its value. There are two laws of the exit date and outcome: a subjective one, under
+which the firm stays for another year with probability one half, and a risk-neutral one, under
+which it does so with probability one quarter.
+
+The value today is two, at a net rate of one, that is 100 per cent a year. The figures are chosen
+for the arithmetic. An analyst who forecasts payments under the subjective law and discounts them
+at that rate obtains one. The expected payments under the two laws are `1` and `1 + s / 2` at
+date `s`, so the discounted sums over the first three years are `1/2, 3/4, 7/8` subjectively and
 `3/4, 5/4, 25/16` risk-neutrally. In the limit the fundamental value is one under the subjective
-law, leaving a residual of one, and two under the risk-neutral law, leaving none. The laws and
-payments are an illustrative specification.
+law, leaving a residual of one, and two under the risk-neutral law, leaving none.
 
 ## References
 

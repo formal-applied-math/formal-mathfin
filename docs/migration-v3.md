@@ -115,6 +115,13 @@ and statements and are the case of one driver.
 | `setIntegral_eq_zero_of_iSup_comap` | `setIntegral_eq_zero_of_orthogonal_exp_linear` |
 | `stepDoleans_sub_one_mem_range` | `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` |
 | `constDoleans_band_mem_range`, `constDoleans_shift_sub_one_mem_range`, `memLp_exp_stepSum`, `integral_mul_exp_linear_eq_zero`, `memLp_exp_linear` | Removed. They were steps of the proof for one driver. |
+| `exists_rectIntegrand` | Same name in `Probability.Brownian.VectorMartingaleLaw`, for any filtered Brownian motion and a bounded weight. |
+| `trim_eq_of_martingale_withDensity` | Same name, without the hypothesis that the martingale is square integrable at time zero. |
+| `trim_eq_of_density_kernel_eq_zero` | `trim_eq_of_vectorMartingales_withDensity` |
+| `ae_mul_eq_zero_of_orthogonal_increments` | `ae_sum_mul_eq_zero_of_orthogonal_increments` |
+| `exists_itoIntegral_eq_condExp_sub_one`, `setIntegral_itoIntegral_mul_increment_eq_zero`, `memLp_of_martingale_increment` | Removed. They were steps of the one-driver proof. |
+| `IsBrownianFamily.itoSimple_rotation`, `IsBrownianFamily.itoSimpleLp_rotation` | `IsBrownianFamily.itoIntegralCLMT_linearCombination` |
+| `integral_withDensity_ofReal_eq`, `integrable_withDensity_ofReal_iff` | Mathlib's `integral_withDensity_eq_integral_toReal_smul₀` and `integrable_withDensity_iff_integrable_smul₀'`. |
 | module `Probability.Brownian.WienerExponentialTotality` | `Probability.Brownian.VectorExponentialTotality` |
 
 ### Rates and discounted cash flows
@@ -126,4 +133,12 @@ and statements and are the case of one driver.
 | `HJM.hoLee_zeroVol_rate`, `hoLee_zeroVol_bank`, `hoLee_zeroVol_bond`, `hoLee_zeroVol_bond_eq_bank` | Removed with the zero-volatility market. |
 | `DCF.discountDenom_zero_add_mul` | `DCF.discountDenom_mul_consecutive` at `0 ≤ t ≤ t + n`, with the sides swapped. |
 | `DCF.debtPolicyTransversality_iff` | `DCF.conditional_transversality_iff_deflated_deterministic` at each date, with the sides swapped. |
+| `price_bondForward_eq_zero_iff` | `Market.price_forward_eq_zero_iff`, for any market with integrable deflator and deflated asset. |
 | `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
+
+### Coherent risk on bounded losses
+
+The representation theorems of `Risk/Delbaen.lean` took monotonicity, translation invariance,
+homogeneity and subadditivity as four hypotheses. They now take one,
+`IsCoherentOnBoundedLosses ρ`, with the fields `mono`, `add_const`, `const_mul` and `add_le`.
+`delbaen_representation` takes `ρ` implicitly.

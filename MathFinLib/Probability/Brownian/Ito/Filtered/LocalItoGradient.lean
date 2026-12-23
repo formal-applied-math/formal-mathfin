@@ -27,12 +27,13 @@ while the state has continuous paths only almost surely.
 
 ## Main results
 
-* `exists_continuous_version`
+* `exists_continuous_version`, `exists_continuous_version_itoContinuousMod`: adapted continuous
+  versions on a filtration with the null sets at time zero.
+* `isLocalMartingale_min_const`: a continuous local martingale frozen at a fixed time.
 * `tendstoInMeasure_localItoMod`: the local integral is continuous along integrands that converge
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
 * `exists_gradient_localState`, `ito_formula_localState_gradient`
-* `IsBrownianFamily.nullAugmentation`
 * `ae_eq_localState_of_itoProcFrom`
 
 ## References
@@ -55,7 +56,8 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
   MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonCovariation
   MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonContinuous
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.ItoLocalMartingale (nullsAlg exists_nullsAlg_of_ae continuous_indicator_min)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation exists_nullsAlg_of_ae
+  continuous_indicator_min)
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -76,6 +78,44 @@ theorem exists_continuous_version (h0 : nullsAlg mΩ μ ≤ ℱ 0) {X : ℝ≥0 
   · have hGae : ∀ᵐ ω ∂μ, ω ∈ G := by rw [ae_iff]; exact hGc
     filter_upwards [hGae] with ω hω t ht
     rw [Set.indicator_of_mem hω, min_eq_left ht]
+
+/-- **The continuous Itô integral has an adapted continuous version on the completed
+filtration.** `itoContinuousMod` has continuous paths only almost surely; the version has them on
+every path and agrees with it at all times of `[0,T]`, almost surely. -/
+theorem exists_continuous_version_itoContinuousMod {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∃ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted (nullAugmentation ℱ μ) Z ∧
+      (∀ ω, Continuous fun t ↦ Z t ω) ∧
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, Z t ω = itoContinuousMod T hB.measurable_eval φ t ω :=
+  exists_continuous_version le_sup_right
+    (fun t ↦ ((itoContinuousMod_isStronglyPredictable hB T hB.measurable_eval hBc φ
+      ).stronglyAdapted t).mono (le_sup_left : ℱ t ≤ nullAugmentation ℱ μ t))
+    (itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ)
+
+/-- A continuous local martingale frozen at a fixed time is a local martingale. -/
+theorem isLocalMartingale_min_const {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M ℱ μ)
+    (hMc : ∀ ω, Continuous fun t ↦ M t ω) (S : ℝ≥0) :
+    IsLocalMartingale (fun t ↦ M (min t S)) ℱ μ := by
+  obtain ⟨τ, hτ, hloc⟩ := hM
+  refine ⟨τ, hτ, fun n ↦ ⟨?_, isStable_isCadlag (fun t ↦ M (min t S))
+    (fun ω ↦ ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag) _
+    (hτ.isStoppingTime n)⟩⟩
+  have h : stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M (min i S))) (τ n)
+      = fun t ↦ stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M i)) (τ n) (min t S) := by
+    funext t ω
+    have e : min (min (t : WithTop ℝ≥0) (τ n ω)).untopA S
+        = (min ((min t S : ℝ≥0) : WithTop ℝ≥0) (τ n ω)).untopA := by
+      cases τ n ω using WithTop.recTopCoe with
+      | top =>
+        rw [min_eq_left (le_top : ((min t S : ℝ≥0) : WithTop ℝ≥0) ≤ ⊤)]
+        rfl
+      | coe u =>
+        simp only [← WithTop.coe_min]
+        exact min_right_comm t u S
+    exact congrArg (fun s ↦ {ω | ⊥ < τ n ω}.indicator (M s) ω) e
+  rw [h]
+  exact martingale_min_of_martingale (hloc n).1 S
 
 /-- Stopping times, capped at `T`, up to which a continuous adapted process is bounded and which
 almost surely reach `T`. -/
@@ -213,20 +253,20 @@ theorem exists_isLocalMartingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0
     ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧
       IsLocalMartingale M ℱ μ ∧
       ∀ᵐ ω ∂μ, ∀ t, M t ω = ∑ k, localItoMod (hW k) (hσ k) (min t T) ω := by
-  obtain ⟨G, hG, hGc, hGgood⟩ := exists_nullsAlg_of_ae (μ := μ)
-    (ae_all_iff.mpr fun k ↦ localItoMod_continuousOn (hW k) (hWc k) (hσ k))
-  have hGae : ∀ᵐ ω ∂μ, ω ∈ G := by rw [ae_iff]; exact hGc
-  have hGm (t : ℝ≥0) : MeasurableSet[ℱ t] G := ℱ.mono (zero_le (a := t)) _ (h0 _ hG)
+  choose Z hZa hZc hZ using fun k ↦ exists_continuous_version (T := T) (μ := μ) h0
+    (X := localItoMod (hW k) (hσ k))
+    (IsStronglyPredictable.stronglyAdapted
+      (localItoMod_isStronglyPredictable (hW k) (hWc k) (hσ k)))
+    (localItoMod_continuousOn (hW k) (hWc k) (hσ k))
+  have hZae := ae_all_iff.mpr hZ
   have untopA_coe_min (u v : ℝ≥0) : (min (u : WithTop ℝ≥0) v).untopA = min u v := by
     rw [← WithTop.coe_min]
     rfl
-  let X (k : κ) (t : ℝ≥0) : Ω → ℝ := G.indicator (localItoMod (hW k) (hσ k) (min t T))
+  let X (k : κ) (t : ℝ≥0) : Ω → ℝ := Z k (min t T)
   have hXc (k : κ) (ω : Ω) : Continuous fun t ↦ X k t ω :=
-    continuous_indicator_min (fun ω hω ↦ hGgood ω hω k) ω
+    (hZc k ω).comp (continuous_id.min continuous_const)
   have hXa (k : κ) : StronglyAdapted ℱ (X k) := fun t ↦
-    ((IsStronglyPredictable.stronglyAdapted
-      (localItoMod_isStronglyPredictable (hW k) (hWc k) (hσ k)) (min t T)).mono
-        (ℱ.mono (min_le_left t T))).indicator (hGm t)
+    (hZa k (min t T)).mono (ℱ.mono (min_le_left t T))
   let M (t : ℝ≥0) (ω : Ω) : ℝ := ∑ k, X k t ω
   have hMc (ω : Ω) : Continuous fun t ↦ M t ω := continuous_finsetSum _ fun k _ ↦ hXc k ω
   have hMa : StronglyAdapted ℱ M := fun t ↦
@@ -247,9 +287,11 @@ theorem exists_isLocalMartingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0
         ).stronglyAdapted_stoppedProcess (hρ k)
     have hmart (k : κ) : Martingale (stoppedProcess (X k) (ρ k)) ℱ μ := by
       refine (martingale_stoppedLocalItoMod (hW k) (hWc k) (hσ k) N).congr (hsa k) fun t ↦ ?_
-      filter_upwards [hGae] with ω hω
-      simp only [stoppedProcess, X, ρ, Set.indicator_of_mem hω]
-      rw [untopA_coe_min, min_eq_left ((min_le_right _ _).trans (energyStop_le N ω))]
+      filter_upwards [hZae] with ω hω
+      have h : min t (energyStop T (σ k) N ω) ≤ T :=
+        (min_le_right _ _).trans (energyStop_le N ω)
+      simp only [stoppedProcess, X, ρ]
+      rw [untopA_coe_min, min_eq_left h, hω k _ h]
     have hsum : Martingale (fun t ω ↦ ∑ k, stoppedProcess (X k) (ρ k) t ω) ℱ μ := by
       have h : Martingale (∑ k, stoppedProcess (X k) (ρ k)) ℱ μ :=
         Finset.sum_induction _ (fun Y ↦ Martingale Y ℱ μ) (fun _ _ ↦ Martingale.add)
@@ -273,22 +315,11 @@ theorem exists_isLocalMartingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0
           (((energy_monotone (hσ k) ω (min_le_left u T)).trans hE).trans_lt (lt_add_one _))
       simp only [stoppedProcess, ρ, X]
       rw [untopA_coe_min]
-      refine congrArg (fun s ↦ G.indicator (localItoMod (hW k) (hσ k) s) ω) ?_
+      refine congrArg (fun s ↦ Z k s ω) ?_
       refine le_antisymm (le_min (le_min (min_le_left _ _) hstop) (min_le_right _ _)) ?_
       exact le_min (min_le_of_left_le (min_le_left _ _)) (min_le_right _ _)
-  · filter_upwards [hGae] with ω hω t
-    exact Finset.sum_congr rfl fun k _ ↦ Set.indicator_of_mem hω _
-
-/-- A Brownian family stays a Brownian family when the `μ`-null sets are added to its
-filtration. The completed filtration satisfies the hypothesis `nullsAlg mΩ μ ≤ ℱ 0` of the
-formulas of this file, and coefficients adapted to `ℱ` remain adapted to it. -/
-theorem _root_.MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.nullAugmentation
-    {J : Type*} [Finite J] {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) :
-    IsBrownianFamily B (MathFinLib.ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
-  refine hB.sup_const MathFinLib.ItoLocalMartingale.nullsAlg_le ?_
-  have h := MathFinLib.indep_sup_nullsAlg (μ := μ) (indep_bot_right (⨆ t, ℱ t))
-  rw [bot_sup_eq] at h
-  exact h.symm
+  · filter_upwards [hZae] with ω hω t
+    exact Finset.sum_congr rfl fun k _ ↦ hω k _ (min_le_right _ _)
 
 section Formula
 variable {ι J : Type*} [Finite ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}

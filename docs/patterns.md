@@ -1014,7 +1014,7 @@ anywhere.
 
 ### Orthogonality to a vanishing conditional expectation, via MGF comparison
 
-`Probability/Brownian/VectorExponentialTotality.lean` (first written for one Brownian motion, Task 4) proves an `F ∈ L²(𝓕ᴮ_T)` orthogonal to every
+`Probability/Brownian/VectorExponentialTotality.lean` proves an `F ∈ L²(𝓕ᴮ_T)` orthogonal to every
 step-Doléans exponential is `0`. Split `F = F⁺ − F⁻`, push both parts forward by
 `ν± = μ.withDensity (ENNReal.ofReal ∘ (±f))` into two *finite* measures on `ι → ℝ`. The domain where
 the complex MGF argument is licensed, `integrableExpSet`, is the whole space: `F ∈ L²` against an

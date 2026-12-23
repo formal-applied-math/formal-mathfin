@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib
+public import MathFinLibExamples.Applications.FairCoin
 
 /-!
 # Funding, pricing and netting a dividend stream in two states
@@ -40,54 +41,20 @@ open scoped NNReal ENNReal
 
 namespace MathFinLib.Examples.FundedDividendHedge
 
-/-- The probability of the high state. -/
-noncomputable def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
-
-/-- The two states have equal probability. -/
-noncomputable def Q : Measure Bool := bernoulliMeasure true false half
-
-instance : IsProbabilityMeasure Q := by
-  unfold Q
-  infer_instance
-
-/-- Each state has probability one half. -/
-theorem Q_singleton (b : Bool) : Q.real {b} = 1 / 2 := by
-  unfold Q
-  cases b
-  · rw [bernoulliMeasure_real_apply_of_notMem_of_mem half (measurableSet_singleton _)
-      (by simp) (by simp)]
-    norm_num [half]
-  · rw [bernoulliMeasure_real_apply_of_mem_of_notMem half (measurableSet_singleton _)
-      (by simp) (by simp)]
-    norm_num [half]
-
-/-- The mean under the fair coin. -/
-theorem Q_integral (f : Bool → ℝ) : (∫ ω, f ω ∂Q) = f true / 2 + f false / 2 := by
-  rw [Q, integral_bernoulliMeasure]
-  simp [half, smul_eq_mul]
-  ring
-
-/-- Both states carry mass, so an almost sure equality holds in each state. -/
-theorem Q_eq_of_ae {f g : Bool → ℝ} (h : f =ᵐ[Q] g) : f = g := by
-  funext b
-  refine (ae_iff_of_countable.mp h) b fun h0 ↦ ?_
-  have hb := Q_singleton b
-  rw [measureReal_def, h0] at hb
-  norm_num at hb
-
 /-- The stock value revealed on date 1. -/
 def stockValue (b : Bool) : ℝ := if b then 8 else 2
 
 /-- The stock is quoted at 5 until its value is revealed on date 1. -/
 noncomputable def market : Market Unit Bool :=
-  Market.revealed Q (D := stockValue) (θ := fun _ ↦ 1) Measurable.of_discrete measurable_const 5 0
+  Market.revealed FairCoin.law (D := stockValue) (θ := fun _ ↦ 1) Measurable.of_discrete
+    measurable_const 5 0
 
 /-- The fair coin prices the stock through date 2. -/
-theorem prices : market.IsPricingMeasure 2 Q := by
+theorem prices : market.IsPricingMeasure 2 FairCoin.law := by
   refine Market.isPricingMeasure_revealed .rfl .rfl Integrable.of_finite (fun t ↦ ?_) 2
   by_cases ht : (t : ℝ) < 1
   · rw [show {ω : Bool | (t : ℝ) < (1 : ℝ)} = univ from by simp [ht],
-      setIntegral_univ, Q_integral, probReal_univ]
+      setIntegral_univ, FairCoin.integral_eq, probReal_univ]
     norm_num [stockValue]
   · simp [ht]
 
@@ -161,10 +128,11 @@ private theorem gains_eq (n : ℕ) (hn : n ≤ 2) (b : Bool) :
     ring
 
 private theorem gains_martingale :
-    Martingale (fun n ↦ DCF.discountedGains (fun _ ↦ 0) cashflow value (min n 2)) dates Q := by
+    Martingale (fun n ↦ DCF.discountedGains (fun _ ↦ 0) cashflow value (min n 2)) dates
+      FairCoin.law := by
   have h := ContinuousMarket.martingale_comp_monotone (prices.martingale ())
     (Nat.mono_cast (α := ℝ≥0))
-  have h' := (h.add h).add (martingale_const dates Q (2 : ℝ))
+  have h' := (h.add h).add (martingale_const dates FairCoin.law (2 : ℝ))
   have he : (fun n ↦ DCF.discountedGains (fun _ ↦ 0) cashflow value (min n 2)) =
       (fun n : ℕ ↦ market.deflated () (min (n : ℝ≥0) 2)) +
         (fun n : ℕ ↦ market.deflated () (min (n : ℝ≥0) 2)) + fun _ _ ↦ (2 : ℝ) := by
@@ -192,9 +160,9 @@ private theorem payoff_observed (i : ℕ) : ∀ p ∈ (payoff i).obsList, p.2 �
 /-- The claim satisfies the cashflow valuation hypotheses, its ex-dividend value before date 2
 is the discounted cash flow value, and its deflated gains are the discounted gains. -/
 theorem dynamicValue :
-    market.CashflowValueInputs Q claim ∧ ∀ t < 2,
-      market.exDividendPriceAt Q (t : ℕ) claim =ᵐ[Q] value t ∧
-      market.deflatedGains Q claim (t : ℕ) =ᵐ[Q]
+    market.CashflowValueInputs FairCoin.law claim ∧ ∀ t < 2,
+      market.exDividendPriceAt FairCoin.law (t : ℕ) claim =ᵐ[FairCoin.law] value t ∧
+      market.deflatedGains FairCoin.law claim (t : ℕ) =ᵐ[FairCoin.law]
         DCF.discountedGains (fun _ ↦ 0) cashflow value t :=
   DCF.dynamicValue_payFlows_withContinuation (M := market) (F := dates) (V := value)
     (a := payoff) (b := .const 2) (u := 2) prices gains_martingale (fun _ _ ↦ by norm_num)
@@ -223,7 +191,7 @@ theorem complete : IsCompleteMarket dates market.P (fun n ↦ market.deflatedVec
   cases b <;> simp [stockValue] <;> ring
 
 /-- The claim is issued at 12. -/
-theorem price_claim : market.price Q claim = 12 := by
+theorem price_claim : market.price FairCoin.law claim = 12 := by
   have h : market.cashflowPV claim = fun b ↦ 2 * stockValue b + 2 := by
     funext b
     rw [Market.cashflowPV, claim, HasCashflows.pathPV_contract, Contract.pathPV_both,
@@ -232,7 +200,7 @@ theorem price_claim : market.price Q claim = 12 := by
       Payoff.eval, cashflow]
     norm_num
     ring
-  rw [Market.price_eq_integral_cashflowPV, h, Q_integral]
+  rw [Market.price_eq_integral_cashflowPV, h, FairCoin.integral_eq]
   norm_num [stockValue]
 
 /-- **The funded hedge.** Starting from 12, predictable holdings produce on date 1 the payment
@@ -245,8 +213,8 @@ theorem funded_hedge :
           = 2 * (stockValue b - 5) ∧
         12 + martingaleTransform φ (fun n ↦ market.deflatedVector n) 1 b
           - market.paidPV ((1 : ℕ) : ℝ≥0) claim b
-          = market.exDividendPriceAt Q ((1 : ℕ) : ℝ≥0) claim b := by
-  have : IsFiniteMeasure market.P := inferInstanceAs (IsFiniteMeasure Q)
+          = market.exDividendPriceAt FairCoin.law ((1 : ℕ) : ℝ≥0) claim b := by
+  have : IsFiniteMeasure market.P := inferInstanceAs (IsFiniteMeasure FairCoin.law)
   obtain ⟨φ, hφ, -, h⟩ := DCF.exists_predictable_gains_discountedGains (M := market)
     (F := dates) (V := value) (a := payoff) (b := .const 2) (u := 2) prices complete
     gains_martingale (fun _ _ ↦ by norm_num) (fun _ _ ↦ rfl)
@@ -254,13 +222,14 @@ theorem funded_hedge :
     (fun i _ b ↦ cashflow_eval i b) (fun _ ↦ rfl) (fun i _ ↦ payoff_observed i)
     (by simp [Payoff.obsList]) (fun _ _ ↦ Integrable.of_finite) Integrable.of_finite
   refine ⟨φ, hφ, fun b ↦ ?_⟩
-  have h1 := congrFun (Q_eq_of_ae (h 1 (by norm_num))) b
-  change market.price Q claim + _ = _ at h1
+  have h1 := congrFun (FairCoin.eq_of_ae (h 1 (by norm_num))) b
+  change market.price FairCoin.law claim + _ = _ at h1
   rw [price_claim, gains_eq _ one_le_two, asset_of_one_le (by norm_num)] at h1
-  have hx := congrFun (Q_eq_of_ae ((dynamicValue.2 1 (by norm_num)).2)) b
-  have hv := congrFun (Q_eq_of_ae ((dynamicValue.2 1 (by norm_num)).1)) b
+  have hx := congrFun (FairCoin.eq_of_ae ((dynamicValue.2 1 (by norm_num)).2)) b
+  have hv := congrFun (FairCoin.eq_of_ae ((dynamicValue.2 1 (by norm_num)).1)) b
   change market.paidPV ((1 : ℕ) : ℝ≥0) claim b +
-    market.deflator ((1 : ℕ) : ℝ≥0) b * market.exDividendPriceAt Q ((1 : ℕ) : ℝ≥0) claim b
+    market.deflator ((1 : ℕ) : ℝ≥0) b * market.exDividendPriceAt FairCoin.law ((1 : ℕ) : ℝ≥0)
+      claim b
       = _ at hx
   rw [deflator_eq, one_mul, gains_eq _ one_le_two, asset_of_one_le (by norm_num)] at hx
   exact ⟨by linarith, by linarith⟩
@@ -269,7 +238,7 @@ theorem funded_hedge :
 
 /-- The deflated stock is a martingale up to date 2. -/
 private theorem stock_martingale : Martingale
-    (fun t ω ↦ market.asset () (min t 2) ω / market.numeraire (min t 2) ω) market.𝓕 Q :=
+    (fun t ω ↦ market.asset () (min t 2) ω / market.numeraire (min t 2) ω) market.𝓕 FairCoin.law :=
   prices.martingale ()
 
 /-- The market with the stock as unit of account. -/
@@ -278,7 +247,7 @@ noncomputable def stockMarket : Market Unit Bool :=
 
 /-- The pricing law of the stock numéraire. -/
 noncomputable def stockLaw : Measure Bool :=
-  numeraireMeasure Q (market.numeraire 2) (market.asset () 2) 1 5
+  numeraireMeasure FairCoin.law (market.numeraire 2) (market.asset () 2) 1 5
 
 /-- The stock law prices the market with the stock as numéraire. -/
 theorem stockLaw_prices : stockMarket.IsPricingMeasure 2 stockLaw :=
@@ -288,8 +257,8 @@ theorem stockLaw_prices : stockMarket.IsPricingMeasure 2 stockLaw :=
 /-- The density is 8/5 in the high state and 2/5 in the low state, so the high state has
 probability 4/5 under the stock law. -/
 theorem stockLaw_high : stockLaw {true} = ENNReal.ofReal (4 / 5) := by
-  have hQ : Q {true} = ENNReal.ofReal (1 / 2) := by
-    rw [← Q_singleton true, ofReal_measureReal]
+  have hQ : FairCoin.law {true} = ENNReal.ofReal (1 / 2) := by
+    rw [← FairCoin.real_singleton true, ofReal_measureReal]
   rw [stockLaw, numeraireMeasure, withDensity_apply _ (measurableSet_singleton _),
     lintegral_singleton, hQ, numeraireDensity, numeraire_eq,
     asset_of_one_le (by norm_num), ← ENNReal.ofReal_mul (by norm_num [stockValue])]
@@ -297,8 +266,8 @@ theorem stockLaw_high : stockLaw {true} = ENNReal.ofReal (4 / 5) := by
 
 /-- The ex-dividend values of the claim do not depend on the numéraire. -/
 theorem exDividend_stockNumeraire (s : ℝ≥0) :
-    stockMarket.exDividendPriceAt stockLaw s claim =ᵐ[Q]
-      market.exDividendPriceAt Q s claim := by
+    stockMarket.exDividendPriceAt stockLaw s claim =ᵐ[FairCoin.law]
+      market.exDividendPriceAt FairCoin.law s claim := by
   let d : ℕ → ℝ≥0 := fun i ↦ (min i 2 : ℕ)
   let a : ℕ → Payoff Unit := fun i ↦ if i < 3 then payoff i else .const 2
   have hc : claim = payFlows d a 4 := rfl
@@ -308,7 +277,7 @@ theorem exDividend_stockNumeraire (s : ℝ≥0) :
   have hd (i : ℕ) (_ : i < 4) : d i ≤ 2 :=
     (Nat.cast_le.mpr (min_le_right i 2)).trans_eq Nat.cast_ofNat
   rw [hc]
-  exact Market.exDividendPriceAt_payFlows_withNumeraire (M := market) (Q := Q) asset_pos
+  exact Market.exDividendPriceAt_payFlows_withNumeraire (M := market) (Q := FairCoin.law) asset_pos
     (market.asset_adapted ()) (numeraire_eq 0) asset_zero stock_martingale d a 4 hd hobs
     (fun _ _ ↦ Integrable.of_finite) s
 
@@ -336,22 +305,22 @@ theorem isStoppingTime_stop : IsStoppingTime market.𝓕 stop := by
 /-- At issue the value is the mean of the payments up to the stopping date plus the value of
 what remains there: 18 in the high state and 6 in the low state. -/
 theorem value_at_stopping :
-    Q[fun b ↦ if b then (18 : ℝ) else 6 |
-        (isStoppingTime_const market.𝓕 (0 : ℝ≥0)).measurableSpace] =ᵐ[Q] fun _ ↦ 12 := by
+    FairCoin.law[fun b ↦ if b then (18 : ℝ) else 6 |
+        (isStoppingTime_const market.𝓕 (0 : ℝ≥0)).measurableSpace] =ᵐ[FairCoin.law] fun _ ↦ 12 := by
   have h := Market.exDividendPriceAt_stopping_recursion dynamicValue.1
     (isStoppingTime_const market.𝓕 (0 : ℝ≥0)) isStoppingTime_stop
     (fun b ↦ WithTop.coe_le_coe.mpr zero_le) (T := 2)
     (fun b ↦ WithTop.coe_le_coe.mpr (by split_ifs <;> norm_num)) (grid := {0})
     (fun _ ↦ ⟨0, by simp, rfl⟩) (finite_range stop).countable
-  have h0 : market.exDividendPriceAt Q 0 claim = fun _ ↦ 12 := by
-    have h := Q_eq_of_ae ((dynamicValue.2 0 (by norm_num)).1)
+  have h0 : market.exDividendPriceAt FairCoin.law 0 claim = fun _ ↦ 12 := by
+    have h := FairCoin.eq_of_ae ((dynamicValue.2 0 (by norm_num)).1)
     rw [Nat.cast_zero] at h
     exact h
-  have h1 : market.exDividendPriceAt Q 1 claim = fun b ↦ stockValue b + 2 := by
-    have h := Q_eq_of_ae ((dynamicValue.2 1 (by norm_num)).1)
+  have h1 : market.exDividendPriceAt FairCoin.law 1 claim = fun b ↦ stockValue b + 2 := by
+    have h := FairCoin.eq_of_ae ((dynamicValue.2 1 (by norm_num)).1)
     rw [Nat.cast_one] at h
     exact h
-  have h2 : market.exDividendPriceAt Q 2 claim = 0 := by
+  have h2 : market.exDividendPriceAt FairCoin.law 2 claim = 0 := by
     refine Market.exDividendPriceAt_eq_zero_of_dates_le 2 fun b p hp ↦ ?_
     change p ∈ claim.cashflows (scenarioAt market.asset b) at hp
     simp only [claim, payFlows, Contract.cashflows, List.mem_append, List.mem_singleton,
@@ -359,7 +328,7 @@ theorem value_at_stopping :
     rcases hp with ((rfl | rfl) | rfl) | rfl <;> norm_num
   have hpay : (fun b ↦ market.intervalPV (0 : ℝ≥0) (if b then 1 else 2) claim b +
       market.deflator (if b then 1 else 2) b *
-        market.exDividendPriceAt Q (if b then 1 else 2) claim b) =
+        market.exDividendPriceAt FairCoin.law (if b then 1 else 2) claim b) =
       fun b ↦ if b then (18 : ℝ) else 6 := by
     funext b
     have hpv (v : ℝ≥0) : market.intervalPV 0 v claim b =
@@ -374,15 +343,16 @@ theorem value_at_stopping :
       norm_num [Finset.sum_range_succ, cashflow, stockValue]
     · simp only [↓reduceIte, h1]
       norm_num [Finset.sum_range_succ, cashflow, stockValue]
-  have hl : stoppedValue (fun t ω ↦ market.deflator t ω * market.exDividendPriceAt Q t claim ω)
+  have hl : stoppedValue (fun t ω ↦ market.deflator t ω * market.exDividendPriceAt FairCoin.law t
+    claim ω)
       (fun _ ↦ ((0 : ℝ≥0) : WithTop ℝ≥0)) = fun _ ↦ (12 : ℝ) := by
     funext b
-    change market.deflator 0 b * market.exDividendPriceAt Q 0 claim b = 12
+    change market.deflator 0 b * market.exDividendPriceAt FairCoin.law 0 claim b = 12
     rw [deflator_eq, one_mul, h0]
   rw [hl] at h
   have hr : (fun ω ↦ market.intervalPV ((fun _ ↦ ((0 : ℝ≥0) : WithTop ℝ≥0)) ω).untopA
         (stop ω).untopA claim ω +
-      stoppedValue (fun t v ↦ market.deflator t v * market.exDividendPriceAt Q t claim v)
+      stoppedValue (fun t v ↦ market.deflator t v * market.exDividendPriceAt FairCoin.law t claim v)
         stop ω) = fun b ↦ if b then (18 : ℝ) else 6 :=
     hpay
   rw [hr] at h
@@ -394,7 +364,7 @@ theorem value_at_stopping :
 noncomputable def book : Fin 2 → Contract Unit := ![claim, .pay 2 (.const (-7))]
 
 private theorem liability_value :
-    market.exDividendPriceAt Q 1 (Contract.pay 2 (.const (-7)) : Contract Unit) =
+    market.exDividendPriceAt FairCoin.law 1 (Contract.pay 2 (.const (-7)) : Contract Unit) =
       fun _ ↦ -7 := by
   have h : market.remainingPV 1 (Contract.pay 2 (.const (-7)) : Contract Unit) =
       fun _ ↦ (-7 : ℝ) := by
@@ -408,14 +378,14 @@ private theorem liability_value :
   rw [deflator_eq, div_one]
 
 private theorem claim_value :
-    market.exDividendPriceAt Q 1 claim = fun b ↦ stockValue b + 2 := by
-  have h := Q_eq_of_ae ((dynamicValue.2 1 (by norm_num)).1)
+    market.exDividendPriceAt FairCoin.law 1 claim = fun b ↦ stockValue b + 2 := by
+  have h := FairCoin.eq_of_ae ((dynamicValue.2 1 (by norm_num)).1)
   rw [Nat.cast_one] at h
   exact h
 
 /-- On date 1 the net value of the book is the stock value less 5: 3 or −3. -/
 theorem book_mark :
-    market.netExDividendValue Q Finset.univ book 1 = fun b ↦ stockValue b - 5 := by
+    market.netExDividendValue FairCoin.law Finset.univ book 1 = fun b ↦ stockValue b - 5 := by
   funext b
   simp only [Market.netExDividendValue, Fin.sum_univ_two, book, Matrix.cons_val_zero,
     Matrix.cons_val_one, claim_value, liability_value]
@@ -424,15 +394,16 @@ theorem book_mark :
 /-- The expected exposure of the netted book on date 1 is 3/2. Without netting the two
 positions contribute 7. -/
 theorem book_exposure :
-    CVA.expectedExposure (fun t ↦ market.netExDividendValue Q Finset.univ book t.toNNReal) Q 1
+    CVA.expectedExposure (fun t ↦ market.netExDividendValue FairCoin.law Finset.univ book
+      t.toNNReal) FairCoin.law 1
         = 3 / 2 ∧
     ∑ i : Fin 2, CVA.expectedExposure
-      (fun t ↦ market.exDividendPriceAt Q t.toNNReal (book i)) Q 1 = 7 := by
+      (fun t ↦ market.exDividendPriceAt FairCoin.law t.toNNReal (book i)) FairCoin.law 1 = 7 := by
   constructor
-  · rw [CVA.expectedExposure, Real.toNNReal_one, book_mark, Q_integral]
+  · rw [CVA.expectedExposure, Real.toNNReal_one, book_mark, FairCoin.integral_eq]
     norm_num [stockValue]
   · simp only [Fin.sum_univ_two, CVA.expectedExposure, Real.toNNReal_one, book,
-      Matrix.cons_val_zero, Matrix.cons_val_one, claim_value, liability_value, Q_integral]
+      Matrix.cons_val_zero, Matrix.cons_val_one, claim_value, liability_value, FairCoin.integral_eq]
     norm_num [stockValue]
 
 end MathFinLib.Examples.FundedDividendHedge

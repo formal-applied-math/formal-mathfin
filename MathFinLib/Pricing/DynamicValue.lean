@@ -298,6 +298,20 @@ theorem exDividendPriceAt_eq_zero_of_dates_le (t : ℝ≥0)
   rw [hv, condExp_zero]
   exact zero_div _
 
+/-- The empty contract satisfies the cashflow valuation hypotheses. -/
+theorem CashflowValueInputs.zero : M.CashflowValueInputs Q (Contract.zero : Contract ι) := by
+  have htot : M.cashflowPV (Contract.zero : Contract ι) = 0 := by
+    funext ω
+    simp [cashflowPV, HasCashflows.pathPV_contract, Contract.pathPV, Contract.cashflows]
+  have hpaid (t : ℝ≥0) : M.paidPV t (Contract.zero : Contract ι) = 0 := by
+    funext ω
+    simp [paidPV, HasCashflows.paidPV, HasCashflows.pathPV_contract, Contract.pathPV,
+      Contract.cashflows]
+  refine ⟨htot ▸ integrable_zero _ _ _, fun t ↦ hpaid t ▸ integrable_zero _ _ _, fun t ↦ ?_⟩
+  change StronglyMeasurable[M.𝓕 t] (M.paidPV t (Contract.zero : Contract ι))
+  rw [hpaid]
+  exact stronglyMeasurable_zero
+
 /-- A single payment at `d`, observed by `d` and with integrable deflated value, satisfies
 the cashflow valuation hypotheses. -/
 theorem CashflowValueInputs.pay {d : ℝ≥0} {a : Payoff ι} (hobs : ∀ p ∈ a.obsList, p.2 ≤ d)
@@ -393,23 +407,13 @@ theorem CashflowValueInputs.payFlows
     (hobs : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ dates i)
     (hint : ∀ i < n, Integrable
       (fun ω ↦ M.deflator (dates i) ω * (a i).eval (scenarioAt M.asset ω)) Q) :
-    M.CashflowValueInputs Q (Contracts.payFlows dates a n) where
-  total_integrable :=
-    Contract.integrable_pathPV_payFlows Q M.deflator M.asset dates a n hint
-  paid_integrable t := by
-    rw [paidPV_payFlows]
-    exact integrable_finsetSum' _ fun i hi ↦
-      hint i (Finset.mem_range.mp (Finset.mem_filter.mp hi).1)
-  paid_adapted t := by
-    change StronglyMeasurable[M.𝓕 t] (M.paidPV t (Contracts.payFlows dates a n))
-    rw [paidPV_payFlows]
-    refine Finset.stronglyMeasurable_sum _ fun i hi ↦ ?_
-    obtain ⟨hirange, hit⟩ := Finset.mem_filter.mp hi
-    apply StronglyMeasurable.mono _ (M.𝓕.mono hit)
-    exact ((M.stronglyMeasurable_deflator (dates i)).measurable.mul
-      ((a i).measurable_eval_of_obsList_le M.asset
-        (fun j u ↦ (M.asset_adapted j u).measurable)
-        (hobs i (Finset.mem_range.mp hirange)))).stronglyMeasurable
+    M.CashflowValueInputs Q (Contracts.payFlows dates a n) := by
+  induction n with
+  | zero => exact .zero
+  | succ n ih =>
+    exact (ih (fun i hi ↦ hobs i (hi.trans n.lt_succ_self))
+      fun i hi ↦ hint i (hi.trans n.lt_succ_self)).both
+        (.pay (hobs n n.lt_succ_self) (hint n n.lt_succ_self))
 
 /-- The ex-dividend price of a schedule is the sum of the conditional values of the
 payments still due, re-expressed at the valuation date. -/

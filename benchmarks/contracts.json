@@ -2639,7 +2639,7 @@
     {
       "id": "mf-funded-hedge-cashflow-process",
       "name": "Funded Hedge of a Dated Contract",
-      "description": "With continuous deflated prices and one terminal pricing law, a fixed-dated contract with integrable present value bounded below has an admissible hedge whose price-plus-gain is, at each date and almost surely under each pricing measure satisfying the cashflow hypotheses, the deflated ex-dividend price plus the deflated payments made.",
+      "description": "In a market with continuous deflated prices up to a horizon T and one terminal pricing law, take a fixed-dated contract observed and paid by T whose present value is integrable and bounded below. It has an admissible hedge whose price-plus-gain is, at each date up to T, the deflated ex-dividend price plus the deflated payments made. The identity is almost sure under each pricing measure for which the payments are integrable and known when paid.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Pricing.FundedHedge\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory MathFinLib.Market Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n\ntheorem funded_hedge [IsProbabilityMeasure M.P]\n    {T : ℝ≥0} {Q : Measure Ω}\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Set.Icc 0 T))\n    (hQ : M.IsPricingMeasure T Q)\n    (hu : ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν)\n    {c : Contract ι} {b : ℝ} (hfix : c.FixedDated) (hobs : ∀ p ∈ c.obsList, p.2 ≤ T)\n    (hdates : ∀ t ∈ c.dates, t ≤ T)\n    (hb : ∀ᵐ ω ∂M.P, b ≤ M.cashflowPV c ω) (hi : Integrable (M.cashflowPV c) Q) :\n    ∃ X, IsAdmissibleGain (M.intervalFiltration T) M.P (M.continuousGains T) X ∧\n      X ⊤ =ᵐ[M.P] (fun ω ↦ M.cashflowPV c ω - M.price Q c) ∧\n      ∀ R, M.IsPricingMeasure T R → M.CashflowValueInputs R c → ∀ t : Set.Icc 0 T,\n        (fun ω ↦ M.price Q c + X t ω) =ᵐ[R] M.deflatedGains R c t ∧\n        (fun ω ↦ M.price Q c + X t ω - M.paidPV t c ω) =ᵐ[R]\n          fun ω ↦ M.deflator t ω * M.exDividendPriceAt R t c ω :=\n  Market.IsPricingMeasure.exists_admissibleGain_deflatedGains hc hQ hu hfix hobs hdates hb hi\n"
@@ -2648,13 +2648,12 @@
         "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading",
         "citations": [
           {
-            "key": "HarrisonPliska1981",
-            "locator": ""
+            "key": "HarrisonPliska1981"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Continuous deflated prices and a unique terminal pricing law. Each identity is almost sure at a fixed date; indistinguishability is not claimed."
+        "formalization_scope": "Continuous deflated prices on [0,T] and a unique pricing law on the information at T. Observations and payments fall by T. Each identity is almost sure at a fixed date; indistinguishability is not claimed."
       }
     },
     {
@@ -2684,18 +2683,16 @@
       "description": "In the Black-Scholes market with positive spot and volatility, for finitely many calls with positive strikes paying at positive dates up to T, the sum of their Black-Scholes values plus one admissible gain delivers the discounted payoffs; under each pricing measure, at each date and almost surely, the ex-dividend price is the sum of the Black-Scholes values of the calls not yet paid, and the hedge account is the discounted payments made plus the discounted value of those calls.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.PriceProcess\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Market Set\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {S_0 m r σ : ℝ} {T : ℝ≥0}\n\ntheorem funded_call_strip (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    (hS₀ : 0 < S_0) (hσ : 0 < σ) (strike : ℕ → ℝ) (date : ℕ → ℝ≥0) (n : ℕ) (hK : ∀ i < n, 0 < strike i) (hd₀ : ∀ i < n, 0 < date i)\n    (hdT : ∀ i < n, date i ≤ T) :\n    let M := market μ hWmeas S_0 m r σ\n    let c := payFlows date (fun i ↦ europeanCallPayoff (strike i) (date i)) n\n    let a := ∑ i ∈ Finset.range n, bsCallPrice (strike i) r σ S_0 (date i)\n    ∃ X, IsAdmissibleGain (M.intervalFiltration T) μ (M.continuousGains T) X ∧\n      X ⊤ =ᵐ[μ] (fun ω ↦ M.cashflowPV c ω - a) ∧\n      ∀ R, M.IsPricingMeasure T R → ∀ t : Icc 0 T,\n        let C := fun ω ↦ ∑ i ∈ (Finset.range n).filter (fun i ↦ t.val < date i),\n          bsCallFormula (strike i) r σ (M.asset () t ω) (date i - t.val : ℝ≥0)\n        M.exDividendPriceAt R t c =ᵐ[R] C ∧\n          (fun ω ↦ a + X t ω) =ᵐ[R] fun ω ↦ M.paidPV t c ω + Real.exp (-r * t.val) * C ω :=\n  exists_admissibleGain_callStrip hW hWmeas hWcont hS₀ hσ strike date n hK hd₀ hdT\n"
+        "lean": "import MathFinLib.Models.BlackScholes.PriceProcess\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Market Set\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {S_0 m r σ : ℝ} {T : ℝ≥0}\n\ntheorem funded_call_strip (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    (hS₀ : 0 < S_0) (hσ : 0 < σ) (strike : ℕ → ℝ) (date : ℕ → ℝ≥0) (n : ℕ)\n    (hK : ∀ i < n, 0 < strike i) (hd₀ : ∀ i < n, 0 < date i)\n    (hdT : ∀ i < n, date i ≤ T) :\n    let M := market μ hWmeas S_0 m r σ\n    let c := payFlows date (fun i ↦ europeanCallPayoff (strike i) (date i)) n\n    let a := ∑ i ∈ Finset.range n, bsCallPrice (strike i) r σ S_0 (date i)\n    ∃ X, IsAdmissibleGain (M.intervalFiltration T) μ (M.continuousGains T) X ∧\n      X ⊤ =ᵐ[μ] (fun ω ↦ M.cashflowPV c ω - a) ∧\n      ∀ R, M.IsPricingMeasure T R → ∀ t : Icc 0 T,\n        let C := fun ω ↦ ∑ i ∈ Finset.range n with t.val < date i,\n          bsCallFormula (strike i) r σ (M.asset () t ω) (date i - t.val : ℝ≥0)\n        M.exDividendPriceAt R t c =ᵐ[R] C ∧\n          (fun ω ↦ a + X t ω) =ᵐ[R] fun ω ↦ M.paidPV t c ω + Real.exp (-r * t.val) * C ω :=\n  exists_admissibleGain_callStrip hW hWmeas hWcont hS₀ hσ strike date n hK hd₀ hdT\n"
       },
       "metadata": {
         "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading",
         "citations": [
           {
-            "key": "HarrisonPliska1981",
-            "locator": ""
+            "key": "HarrisonPliska1981"
           },
           {
-            "key": "BlackScholes1973",
-            "locator": ""
+            "key": "BlackScholes1973"
           }
         ],
         "difficulty": "advanced",

@@ -2560,7 +2560,7 @@
       "description": "For a regular HJM model (forward curve continuous in both times, continuous adapted integrated drift and volatility), almost surely for all t up to T the log bond price is its initial value plus the integral of the short rate less the integrated drift, minus the Ito integral of the integrated volatility.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω\n      + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT)\n          (h.continuous_neg_starVol hT) t ω :=\n  HJM.HJMModel.IsRegular.log_bond h hT\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω\n      + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT)\n          (h.continuous_neg_starVol hT) t ω :=\n  HJM.HJMModel.IsRegular.log_bond_eq h hT\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, §3",
@@ -2641,7 +2641,7 @@
     {
       "id": "mf-hjm-holee-bond-financed",
       "name": "Financed Bond Position in the Ho-Lee Model",
-      "description": "In the Ho-Lee HJM model with constant volatility, buying the T-bond with its initial price borrowed from the bank account is self-financing, and for t up to T its discounted value has mean zero and variance p^2 (exp(sigma^2 times the integral of (T-s)^2 up to t) - 1).",
+      "description": "In the Ho-Lee HJM model with constant volatility, buying the T-bond with its initial price borrowed from the bank account is self-financing, and for t up to T its discounted value has mean zero and variance p^2 (exp(sigma^2 times the integral of (T-s)^2 up to t) - 1), where p is the initial bond price.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hoLee_bond_financed (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T : ℝ≥0} (hT : T ≤ H) :\n    let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀\n    let M := h.bondMarket T\n    let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)\n    let V := portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p)\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›\n    IsSelfFinancing (h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT))\n        (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧\n      ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧\n        Var[fun ω ↦ V t ω / M.numeraire t ω; μ]\n          = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) :=\n  hoLee_bond_financed hB hBm hBc H σ f₀ hf₀ hT\n"
@@ -2657,6 +2657,29 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Constant volatility, continuous initial curve, Brownian motion with continuous paths. Expectations under the model's measure."
+      }
+    },
+    {
+      "id": "mf-hjm-exponential-volatility-market",
+      "name": "The Exponential-Volatility HJM Model Prices Its Bond Market",
+      "description": "Take the Heath-Jarrow-Morton forward curve with volatility sigma exp(-kappa (u - t)), kappa not zero, the drift of the drift condition and a continuous initial curve, over a Brownian motion with continuous paths. The model is regular, its integrated drift is half the square of its integrated volatility, and the model's measure is a pricing measure of the market formed by the T-bond and the bank account.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMExpVol\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.HJM\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_expVol_market (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) :\n    let M := expVol hB hBm hBc H hκ σ f₀ hf₀\n    ∃ h : M.IsRegular,\n      (∀ s T ω, M.starDrift s T ω = M.starVol s T ω ^ 2 / 2) ∧\n      ∀ T ≤ H, (h.bondMarket T).IsPricingMeasure T μ :=\n  ⟨expVol_isRegular hB hBm hBc H hκ σ f₀ hf₀, expVol_starDrift_eq hB hBm hBc H hκ σ f₀ hf₀,\n    fun _ hT ↦ expVol_isPricingMeasure hB hBm hBc H hκ σ f₀ hf₀ hT⟩\n"
+      },
+      "metadata": {
+        "reference": "Heath, Jarrow and Morton, Bond Pricing and the Term Structure of Interest Rates; Brigo and Mercurio, Interest Rate Models",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One Brownian motion under the model's own measure; no change from a physical measure. One bond per market. With the initial curve induced by a forcing function the Hull-White bond formulas apply (expVol_hasExponentialVol)."
       }
     }
   ]

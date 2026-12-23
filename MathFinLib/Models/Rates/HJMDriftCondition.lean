@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.Rates.HJM
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Models.Rates.VasicekBondPrice
 
 /-!
@@ -65,14 +66,6 @@ namespace HJM
 
 open ItoIntegralL2
 
-/-- The same for a function on `ℝ≥0`: `∫_{(a,b]} f = ∫_a^b f(max x a)`, the clamp making the
-integrand defined and continuous on all of `ℝ` when `f` is continuous on `[a, ∞)`. -/
-theorem setIntegral_timeMeasure_Ioc_eq_clamp {a b : ℝ≥0} (hab : a ≤ b) (f : ℝ≥0 → ℝ) :
-    ∫ u in Ioc a b, f u ∂timeMeasure = ∫ x in (a : ℝ)..(b : ℝ), f (max x a).toNNReal := by
-  rw [← ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral hab]
-  refine setIntegral_congr_fun measurableSet_Ioc fun u hu ↦ ?_
-  simp [max_eq_left (NNReal.coe_le_coe.2 hu.1.le)]
-
 /-- **The integrated and the pointwise drift condition agree on a bounded range.** For
 continuous `a, s : ℝ → ℝ` and `t < b`, `∫_t^T a = ½ (∫_t^T s)²` for all `T ∈ [t, b]` iff
 `a(T) = s(T) ∫_t^T s` for all `T ∈ [t, b]`. Differentiate in `T` for one direction (the
@@ -116,26 +109,9 @@ theorem integral_eq_half_sq_iff {t : ℝ} {a s : ℝ → ℝ} (ha : Continuous a
 clamping the argument at `t`. -/
 private noncomputable def clampFn (t : ℝ≥0) (f : ℝ≥0 → ℝ) : ℝ → ℝ := fun x ↦ f (max x t).toNNReal
 
-private lemma continuous_clampFn {t : ℝ≥0} {f : ℝ≥0 → ℝ} (hf : ContinuousOn f (Ici t)) :
-    Continuous (clampFn t f) :=
-  hf.comp_continuous (continuous_real_toNNReal.comp (continuous_id.max continuous_const)) fun x ↦
-    mem_Ici.2 (by
-      rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ (t.coe_nonneg.trans (le_max_right _ _))]
-      exact le_max_right _ _)
-
 private lemma clampFn_coe {t T : ℝ≥0} (hT : t ≤ T) (f : ℝ≥0 → ℝ) :
     clampFn t f T = f T := by
   simp [clampFn, max_eq_left (NNReal.coe_le_coe.2 hT)]
-
-/-- A time integral `T ↦ ∫_{(t,T]} a` is continuous in its upper end on `[t, ∞)` when `a` is
-continuous there. -/
-theorem continuousOn_timeIntegral_Ioc {t : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : ContinuousOn a (Ici t)) :
-    ContinuousOn (fun T ↦ ∫ u in Ioc t T, a u ∂timeMeasure) (Ici t) := by
-  have hc := continuous_clampFn ha
-  refine (((intervalIntegral.continuous_primitive (μ := volume)
-    (fun _ _ ↦ hc.intervalIntegrable _ _) (t : ℝ)).comp
-    NNReal.continuous_coe).continuousOn).congr fun T hT ↦ ?_
-  exact setIntegral_timeMeasure_Ioc_eq_clamp hT a
 
 /-- **The integrated and the pointwise drift condition agree up to a maturity `H`**, for time
 integrals over `(t, T]`: for `t < H` and `a, s : ℝ≥0 → ℝ` continuous on `[t, ∞)`,
@@ -165,8 +141,8 @@ theorem timeIntegral_eq_half_sq_iff_Icc {t H : ℝ≥0} (htH : t < H) {a s : ℝ
   rw [e1, e2]
   exact (hIcc fun x ↦ ∫ y in (t : ℝ)..x, clampFn t a y =
       (∫ y in (t : ℝ)..x, clampFn t s y) ^ 2 / 2).symm.trans
-    ((integral_eq_half_sq_iff_Icc (NNReal.coe_lt_coe.2 htH) (continuous_clampFn ha)
-      (continuous_clampFn hs)).trans
+    ((integral_eq_half_sq_iff_Icc (NNReal.coe_lt_coe.2 htH) (continuous_comp_toNNReal_max ha)
+      (continuous_comp_toNNReal_max hs)).trans
       (hIcc fun x ↦ clampFn t a x = clampFn t s x * ∫ y in (t : ℝ)..x, clampFn t s y))
 
 /-- **The integrated and the pointwise drift condition agree**, for time integrals over `(t, T]`:

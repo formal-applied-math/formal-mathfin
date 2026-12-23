@@ -7,6 +7,8 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
@@ -26,7 +28,8 @@ spaces onto the mean-zero `𝒢_T`-measurable part of `L²(μ)`, and every squar
 
 The filtration matters. If `k ∉ S`, no constant plus integrals against the drivers `Bʲ`,
 `j ∈ S`, comes closer to `∫ψ dBᵏ` in `L²` than `‖ψ‖`, even when the integrands may depend on
-all the drivers. So the drivers in `S` do not represent the variables of the joint filtration.
+all the drivers. So for `ψ ≠ 0` the drivers in `S` do not represent `∫ψ dBᵏ`, and hence not
+all variables of the joint filtration.
 
 The statements concern the measure under which the `Bʲ` are Brownian motions. Nothing is
 said about filtrations larger than `𝒢`, or about local martingales that are not square
@@ -40,15 +43,11 @@ integrable.
 
 ## Main results
 
-* `IsBrownianFamily.linearCombination`: a unit linear combination of the drivers is a
-  Brownian motion of the filtration.
-* `IsBrownianFamily.itoIntegralCLMT_linearCombination`: the integral against it.
 * `exists_itoIntegralCLMT_eq_doleans_band`, `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`:
   Doléans exponentials of step integrands as sums of integrals.
-* `exists_unique_sum_itoIntegral_representation`: the representation of a terminal variable.
+* `existsUnique_sum_itoIntegral_representation`: the representation of a terminal variable.
 * `vector_martingale_representation`: the representation of a martingale.
-* `exists_unique_itoIntegral_representation_of_unique`: the case of one driver.
-* `itoIntegralCLMT_const_one`: a Brownian motion as the integral of the constant kernel.
+* `existsUnique_itoIntegral_representation_of_unique`: the case of one driver.
 * `IsBrownianFamily.norm_le_norm_itoIntegral_sub`: the distance from `∫ψ dBᵏ` to the
   integrals against the other drivers.
 
@@ -102,104 +101,6 @@ lemma integral_sub_lpConst_integral (F : Lp ℝ 2 μ) :
   rw [integral_congr_ae (coeFn_sub_lpConst_integral F),
     integral_sub ((Lp.memLp F).integrable one_le_two) (integrable_const _),
     integral_const, probReal_univ, one_smul, sub_self]
-
-/-! ### Unit linear combinations of the drivers -/
-
-/-- A linear combination `∑ⱼ cⱼ Bʲ` with `∑ⱼ cⱼ² = 1` of a Brownian family on `ℱ` is a
-Brownian motion of `ℱ`. -/
-theorem FilteredIto.CommonNoise.IsBrownianFamily.linearCombination [Fintype J]
-    (h : IsBrownianFamily B ℱ μ) (c : J → ℝ) (hc : ∑ j, c j ^ 2 = 1) :
-    IsFilteredPreBrownian (fun t ω ↦ ∑ j, c j * B j t ω) ℱ μ := by
-  classical
-  have hmem (j : J) (t : ℝ≥0) : MemLp (fun ω ↦ c j * B j t ω) 2 μ :=
-    (((h.law j).isGaussianProcess.hasGaussianLaw_eval t).memLp_two).const_mul (c j)
-  have hgauss : IsGaussianProcess (fun t ω ↦ ∑ j, c j * B j t ω) μ := by
-    constructor
-    intro I
-    have hsum := iIndepFun.hasGaussianLaw_fun_sum
-      (X := fun j ω (t : I) ↦ c j * B j t ω) (P := μ)
-      (fun j ↦ ((h.law j).isGaussianProcess.smul fun _ ↦ c j).hasGaussianLaw I)
-      (h.paths_independent.comp (fun j (p : ℝ≥0 → ℝ) (t : I) ↦ c j * p t)
-        fun j ↦ by fun_prop)
-    convert hsum using 1
-    funext ω t
-    simp [Finset.sum_apply, Finset.restrict]
-  have hlaw : IsPreBrownianReal (fun t ω ↦ ∑ j, c j * B j t ω) μ := by
-    refine hgauss.isPreBrownianReal_of_covariance (fun t ↦ ?_) fun s t hst ↦ ?_
-    · rw [integral_finsetSum _ fun j _ ↦ (hmem j t).integrable one_le_two]
-      simp [integral_const_mul, (h.law _).integral_eval]
-    · rw [covariance_fun_sum_fun_sum (fun j ↦ hmem j s) (fun j ↦ hmem j t)]
-      have hcov (j k : J) : cov[fun ω ↦ c j * B j s ω, fun ω ↦ c k * B k t ω; μ]
-          = if j = k then c j ^ 2 * (s : ℝ) else 0 := by
-        rw [covariance_const_mul_left, covariance_const_mul_right]
-        split_ifs with hjk
-        · subst hjk
-          rw [(h.law j).covariance_eval s t, min_eq_left hst]
-          ring
-        · have h0 : cov[B j s, B k t; μ] = 0 :=
-            ((h.indepFun_paths hjk).comp (measurable_pi_apply s)
-              (measurable_pi_apply t)).covariance_eq_zero
-                ((h.law j).isGaussianProcess.hasGaussianLaw_eval s).memLp_two
-                ((h.law k).isGaussianProcess.hasGaussianLaw_eval t).memLp_two
-          rw [h0, mul_zero, mul_zero]
-      simp only [hcov, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← Finset.sum_mul, hc,
-        one_mul]
-  refine isFilteredPreBrownian_of_indep_shift hlaw
-    (fun t ↦ Finset.stronglyMeasurable_fun_sum _ fun j _ ↦ (h.adapted j t).const_mul (c j))
-    fun s f hf ↦ ?_
-  have hi := (h.indepFun_future hf).comp measurable_id
-    (show Measurable (fun x : J → ℝ≥0 → ℝ ↦ fun u ↦ ∑ j, c j * x j u) by fun_prop)
-  have he : (fun ω u ↦ (∑ j, c j * B j (s + u) ω) - ∑ j, c j * B j s ω)
-      = fun ω u ↦ ∑ j, c j * (B j (s + u) ω - B j s ω) := by
-    funext ω u
-    simp only [mul_sub, Finset.sum_sub_distrib]
-  rw [he]
-  exact hi
-
-/-- The Itô integral against a unit linear combination of the drivers is the same
-combination of the integrals against the drivers. -/
-theorem FilteredIto.CommonNoise.IsBrownianFamily.itoIntegralCLMT_linearCombination [Fintype J]
-    (h : IsBrownianFamily B ℱ μ) (c : J → ℝ) (hc : ∑ j, c j ^ 2 = 1) (T : ℝ≥0)
-    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoIntegralCLMT (h.linearCombination c hc) T f
-      = ∑ j, c j • itoIntegralCLMT (h.filtered j) T f := by
-  have he : ⇑(itoIntegralCLMT (h.linearCombination c hc) T)
-      = ⇑(∑ j, c j • itoIntegralCLMT (h.filtered j) T) := by
-    refine (FilteredIto.CommonPredictable.simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
-      (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) ?_
-    funext V
-    simp only [Function.comp_apply, FunLike.coe_sum, Finset.sum_apply,
-      FunLike.coe_smul, Pi.smul_apply, itoIntegralCLMT_simpleAssembly]
-    have hsimple (ω : Ω) :
-        FilteredIto.CommonL2.itoSimple (h.linearCombination c hc).measurable_eval V.val ω
-          = ∑ j, c j *
-              FilteredIto.CommonL2.itoSimple (h.filtered j).measurable_eval V.val ω := by
-      simp only [FilteredIto.CommonL2.itoSimple, Finsupp.sum, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun j _ ↦ by ring
-    refine Lp.ext ?_
-    have hterm : ∀ᵐ ω ∂μ, ∀ j,
-        (c j • FilteredIto.CommonL2.itoSimpleLp (h.filtered j) (h.filtered j).measurable_eval
-          V.val) ω
-          = c j * FilteredIto.CommonL2.itoSimple (h.filtered j).measurable_eval V.val ω := by
-      refine ae_all_iff.mpr fun j ↦ ?_
-      filter_upwards [Lp.coeFn_smul (c j) (FilteredIto.CommonL2.itoSimpleLp (h.filtered j)
-          (h.filtered j).measurable_eval V.val),
-        (FilteredIto.CommonL2.memLp_itoSimple (h.filtered j)
-          (h.filtered j).measurable_eval V.val).coeFn_toLp] with ω h1 h2
-      rw [h1, Pi.smul_apply, smul_eq_mul]
-      exact congrArg _ h2
-    filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple (h.linearCombination c hc)
-        (h.linearCombination c hc).measurable_eval V.val).coeFn_toLp, hterm,
-      Lp.coeFn_finsetSum Finset.univ fun j ↦ c j • FilteredIto.CommonL2.itoSimpleLp
-        (h.filtered j) (h.filtered j).measurable_eval V.val] with ω h1 h2 h3
-    rw [h3, Finset.sum_apply]
-    simp only [h2]
-    exact h1.trans (hsimple ω)
-  simpa only [FunLike.coe_sum, Finset.sum_apply,
-    FunLike.coe_smul, Pi.smul_apply] using congrFun he f
 
 /-! ### Exponentials of step integrands as sums of integrals -/
 
@@ -475,7 +376,7 @@ theorem mem_range_vectorItoIsometry_of_centered (F : Lp ℝ 2 μ)
 /-- **Martingale representation for several Brownian motions, terminal form.** Every
 square-integrable `𝒢_T`-measurable variable is its mean plus `∑ⱼ ∫₀ᵀ φⱼ dBʲ`, for exactly one
 vector `φ` of predictable integrands. -/
-theorem exists_unique_sum_itoIntegral_representation (F : Lp ℝ 2 μ)
+theorem existsUnique_sum_itoIntegral_representation (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑F) μ) :
     ∃! φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
       (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω := by
@@ -554,7 +455,7 @@ theorem vector_martingale_representation (M : ℝ≥0 → Ω → ℝ)
     ∃ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
       ∀ t ≤ T, M t =ᵐ[μ] fun ω ↦
         M 0 ω + (∑ j, itoProcessCLM (h.filtered j) T t (φ j)) ω := by
-  obtain ⟨φ, hφ, -⟩ := exists_unique_sum_itoIntegral_representation h hBcont T (hMT.toLp (M T))
+  obtain ⟨φ, hφ, -⟩ := existsUnique_sum_itoIntegral_representation h hBcont T (hMT.toLp (M T))
     ((hM.1 T).aestronglyMeasurable.congr hMT.coeFn_toLp.symm)
   set X : Lp ℝ 2 μ := ∑ j, itoIntegralCLMT (h.filtered j) T (φ j) with hX
   set m : ℝ := ∫ x, (hMT.toLp (M T)) x ∂μ with hm
@@ -591,14 +492,14 @@ end Joint
 
 /-- **The case of one driver.** A square-integrable variable measurable for the natural
 filtration of the single driver is its mean plus one Itô integral, with a unique integrand. -/
-theorem exists_unique_itoIntegral_representation_of_unique [Unique J]
+theorem existsUnique_itoIntegral_representation_of_unique [Unique J]
     {hBmeas : ∀ j t, Measurable (B j t)}
     (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)
     (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑F) μ) :
     ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
       (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLMT (h.filtered default) T φ ω := by
-  obtain ⟨φ, hφ, huniq⟩ := exists_unique_sum_itoIntegral_representation h hBcont T F hFmeas
+  obtain ⟨φ, hφ, huniq⟩ := existsUnique_sum_itoIntegral_representation h hBcont T F hFmeas
   rw [Fintype.sum_unique] at hφ
   refine ⟨φ default, hφ, fun ψ hψ ↦ ?_⟩
   refine congrFun (huniq (fun _ ↦ ψ) ?_) default
@@ -610,7 +511,8 @@ theorem exists_unique_itoIntegral_representation_of_unique [Unique J]
 
 /-- **A driver that is not traded is not replicated.** If `k ∉ S`, then `∫₀ᵀ ψ dBᵏ` is at
 `L²` distance at least `‖ψ‖` from every constant plus Itô integrals against the drivers in
-`S`, whatever the common filtration the integrands are predictable for. -/
+`S`, whatever the common filtration the integrands are predictable for. So for `ψ ≠ 0` no such
+sum equals it. -/
 theorem FilteredIto.CommonNoise.IsBrownianFamily.norm_le_norm_itoIntegral_sub
     (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0) {k : J} {S : Finset J} (hk : k ∉ S) (a : ℝ)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (χ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -634,39 +536,5 @@ theorem FilteredIto.CommonNoise.IsBrownianFamily.norm_le_norm_itoIntegral_sub
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
   rw [norm_sub_sq_real, horth, hX, itoIntegralCLMT_norm, mul_zero, sub_zero]
   exact le_add_of_nonneg_right (sq_nonneg _)
-
-/-- A filtered Brownian motion at time `T` is the integral of the constant kernel `1`. -/
-theorem itoIntegralCLMT_const_one {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
-    W T =ᵐ[μ] ⇑(itoIntegralCLMT hW T (Lp.const 2 (trimMeasureT (μ := μ) T ℱ) 1)) := by
-  have hWm := hW.measurable_eval
-  have hW₀ : IsPreBrownianReal W μ := hW.toIsPreBrownianReal
-  obtain ⟨e₀, hec, he₀⟩ := exists_itoIntegral_const hW₀ hWm hWc T 1
-  have hWn : IsFilteredPreBrownian W (natFiltration hWm) μ := hW₀.isFilteredPreBrownian hWm
-  have he₁ : (fun ω ↦ 1 * (W T ω - W 0 ω)) =ᵐ[μ] ⇑(itoIntegralCLMT hWn T e₀) := he₀
-  have hle := FilteredIto.CommonLift.natural_le hW
-  have hconst : FilteredIto.CommonLift.lpLift hle T e₀
-      = Lp.const 2 (trimMeasureT (μ := μ) T ℱ) 1 := by
-    refine Lp.ext ?_
-    have h1 : (⇑e₀ : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun _ ↦ 1 :=
-      FilteredIto.CommonLift.ae_lift hle T (Lp.stronglyMeasurable e₀) stronglyMeasurable_const hec
-    exact ((FilteredIto.CommonLift.coeFn_lpLift hle T e₀).trans h1).trans
-      (Lp.coeFn_const 2 _ 1).symm
-  rw [← hconst, FilteredIto.CommonLift.integral_commutes hle hWn hW T e₀]
-  filter_upwards [he₁, ItoIntegralBrownian.eval_zero_ae hW₀ hWm] with ω h1 h2
-  rw [← h1, show W 0 ω = 0 from h2]
-  ring
-
-/-- The constant kernel `1` on `(0,T]` has squared norm `T`. -/
-theorem norm_sq_const_one {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
-    ‖Lp.const 2 (trimMeasureT (μ := μ) T ℱ) (1 : ℝ)‖ ^ 2 = T := by
-  have hW₀ : IsPreBrownianReal W μ := hW.toIsPreBrownianReal
-  rw [← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq,
-    integral_congr_ae (g := fun ω ↦ W T ω ^ 2)
-      (by filter_upwards [itoIntegralCLMT_const_one hW hWc T] with ω hω; rw [hω])]
-  have hvar := (hW₀.hasLaw_eval T).variance_eq
-  rwa [variance_id_gaussianReal, variance_of_integral_eq_zero
-    (hW₀.hasLaw_eval T).aemeasurable (hW₀.integral_eval T)] at hvar
 
 end MathFinLib

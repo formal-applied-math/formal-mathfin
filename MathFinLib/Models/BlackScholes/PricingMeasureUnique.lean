@@ -215,14 +215,9 @@ theorem trim_eq_of_isPricingMeasure_withDensity
     filter_upwards [hψname] with z hz
     rw [hz]
     exact (mul_pos hσ (mul_pos hS₀ (Real.exp_pos _))).ne'
-  have hX0L2 : MemLp (X 0) 2 (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) := by
-    refine (memLp_const S_0).ae_eq ?_
-    filter_upwards [hWs.eval_zero_ae_eq_zero] with ω h
-    rw [hX0, h]
-    simp
   have key := trim_eq_of_martingale_withDensity hWs hmeas
     (continuous_girsanovDriver hWcont ((m - r) / σ) H)
-    T hXQs ψ hψ' hψ0 hX0L2 D hD hQD hXQ
+    T hXQs ψ hψ' hψ0 D hD hQD hXQ
   have hgen : ∀ F : Filtration ℝ≥0 mΩ, F = natFiltration hmeas →
       Q.trim (F.le T) = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim (F.le T) := by
     rintro F rfl

@@ -4386,10 +4386,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment
 
-/-- info: 'MathFinLib.trim_eq_of_density_kernel_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_density_kernel_eq_zero
-
 /-- info: 'MathFinLib.trim_eq_of_martingales_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.trim_eq_of_martingales_withDensity
@@ -5497,10 +5493,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.market_covered_interest_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.market_covered_interest_parity
-
-/-- info: 'MathFinLib.market_covered_interest_parity_bond_ratio' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.market_covered_interest_parity_bond_ratio
 
 /-- info: 'MathFinLib.market_fx_drift_eq_rate_differential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7474,10 +7466,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.essSupLoss
 
-/-- info: 'MathFinLib.exists_antitone_essSupLoss_eq_one' depends on axioms:
+/-- info: 'MathFinLib.essSupLoss_fatou_not_continuousFromAbove' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.exists_antitone_essSupLoss_eq_one
+#print axioms MathFinLib.essSupLoss_fatou_not_continuousFromAbove
 
 /-- info: 'MathFinLib.Market.counterpartyCloseout_mono_margin' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -7504,10 +7496,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.milesEzzell_residual_continuationValue
 
-/-- info: 'MathFinLib.HJM.HJMModel.IsRegular.log_bond' depends on axioms:
+/-- info: 'MathFinLib.HJM.HJMModel.IsRegular.log_bond_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.HJM.HJMModel.IsRegular.log_bond
+#print axioms MathFinLib.HJM.HJMModel.IsRegular.log_bond_eq
 
 /-- info: 'MathFinLib.HJM.HJMModel.IsRegular.bond_dynamics' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -7524,15 +7516,20 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.IsRegular.isPricingMeasure_bondMarket
 
-/-- info: 'MathFinLib.exists_unique_sum_itoIntegral_representation' depends on axioms:
+/-- info: 'MathFinLib.existsUnique_sum_itoIntegral_representation' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.exists_unique_sum_itoIntegral_representation
+#print axioms MathFinLib.existsUnique_sum_itoIntegral_representation
 
-/-- info: 'MathFinLib.exists_unique_replicating_holdings' depends on axioms:
+/-- info: 'MathFinLib.existsUnique_replicating_holdings' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.exists_unique_replicating_holdings
+#print axioms MathFinLib.existsUnique_replicating_holdings
+
+/-- info: 'MathFinLib.trim_eq_of_vectorMartingales_of_trivial_common_kernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trim_eq_of_vectorMartingales_of_trivial_common_kernel
 
 /-- info: 'MathFinLib.existsUnique_trim_pricingLaw' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -7573,3 +7570,28 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde
+
+/-- info: 'MathFinLib.Market.price_forward_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_forward_eq_zero_iff
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.integral_discounted_eq_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.integral_discounted_eq_of_pde
+
+/-- info: 'MathFinLib.Bachelier.martingale_correlatedProduct' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Bachelier.martingale_correlatedProduct
+
+/-- info: 'MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct

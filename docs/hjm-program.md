@@ -120,7 +120,7 @@ once for any continuous linear map, and each integral is an instance.
 * `HJMModel.IsRegular` (`Models/Rates/HJMBondDynamics.lean`): the forward curve continuous in
   `(t,u)` and the Brownian paths continuous, a deterministic initial curve, `α*(·,T)` and
   `σ*(·,T)` continuous and adapted, and the integrability conditions of stochastic Fubini.
-  Under it, `IsRegular.log_bond`, `IsRegular.bond_dynamics` and
+  Under it, `IsRegular.log_bond_eq`, `IsRegular.bond_dynamics` and
   `IsRegular.discountedBond_dynamics` give steps 1 to 3 for all `t ≤ T` at once. Ho–Lee
   (`hoLee_isRegular`) and volatility `σ e^{-κ(u-t)}` (`expVol_isRegular`) are instances. Corpus
   entries `mf-hjm-log-bond-process` and `mf-hjm-bond-dynamics`.

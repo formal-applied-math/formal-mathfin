@@ -6,7 +6,6 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Pricing.NoArbitrageDerivations
-public import MathFinLib.Pricing.Market
 
 /-!
 # Bond forward price from no-arbitrage
@@ -89,21 +88,6 @@ theorem bondForwardDeliveryPrice_eq_formula {Ω : Type*} (states : Finset Ω) (q
     (h_bond : P0 = (∑ t ∈ s, Df t * CF t) + statePricePricing states q B) :
     bondForwardDeliveryPrice states q B = bondForwardPrice s Df CF P0 Df_fe := by
   rw [bondForwardDeliveryPrice, bondForwardPrice, h_zcb, h_bond, add_sub_cancel_left]
-
-open MeasureTheory in
-/-- In a finite market the bond forward with delivery price `X` is worth zero precisely at
-the ratio of the prices of the bond delivered and one unit of currency at the delivery date.
-The asset indexed by `i` is the ex-coupon deliverable bond. -/
-theorem price_bondForward_eq_zero_iff {Ω : Type*} [MeasurableSpace Ω]
-    [Fintype Ω] [MeasurableSingletonClass Ω] (M : Market ι Ω) (Q : Measure Ω)
-    [IsFiniteMeasure Q] (i : ι) (T : NNReal) (X : ℝ)
-    (h : M.price Q (.pay T (.const 1)) ≠ 0) :
-    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔
-      X = M.price Q (.pay T (.obs i T)) / M.price Q (.pay T (.const 1)) := by
-  simp only [Market.price_pay_eq_statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
-    at h ⊢
-  exact statePricePricing_bondForward_eq_zero_iff Finset.univ (M.statePrice Q T)
-    (M.asset i T) X h
 
 /-- **Bond forward price from no-arbitrage.** A finite-state market with state
 prices `q` on the states `Ω` at the forward-expiry date `t_fe`: the zero-coupon

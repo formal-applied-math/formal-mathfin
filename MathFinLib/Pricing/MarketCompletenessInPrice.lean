@@ -117,7 +117,7 @@ theorem pricePath_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (S₀ : �
 wealth `𝔼_μ[H] + ∫₀ᵀ ψ dS` of a **unique** holding `ψ` in the price, provided the volatility
 is a.e. nonzero.
 
-This is the market with one asset and one driver of `exists_unique_replicating_holdings`, whose
+This is the market with one asset and one driver of `existsUnique_replicating_holdings`, whose
 exposure to `B` is `φ`; surjectivity of multiplication by `σ` rewrites `φ` as `σψ`, and the chain
 rule turns `∫ψ dS` back into `∫φ dB`. Uniqueness is injectivity of an isometry. -/
 theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
@@ -141,7 +141,7 @@ theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
           (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
             + FilteredIto.CommonIntegral.itoIntegralCLMT hW T φ ω := by
       have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
-      obtain ⟨_, φ, -, -, hrep, -⟩ := exists_unique_replicating_holdings h T (fun _ _ ↦ v)
+      obtain ⟨_, φ, -, -, hrep, -⟩ := existsUnique_replicating_holdings h T (fun _ _ ↦ v)
         hℱ (fun _ ↦ hBcont) (by simpa only [Matrix.det_unique, Matrix.of_apply] using hv) H hm
       refine ⟨φ (), ?_⟩
       simpa only [Finset.univ_unique, Finset.sum_singleton] using hrep

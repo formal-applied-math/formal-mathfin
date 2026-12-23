@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Granville Gu. All rights reserved.
+Copyright (c) 2026 Granville Gu, Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu
+Authors: Granville Gu, Raphael Coelho
 -/
 module
 
@@ -11,8 +11,8 @@ public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independ
 /-!
 # Correlated Noise
 
-Independent Brownian drivers on a common filtration and their correlated
-rotation. All hypotheses describe the noise and filtration, not stochastic
+Independent Brownian drivers on a common filtration, their unit linear combinations and the
+correlated rotation of two of them. All hypotheses describe the noise and filtration, not stochastic
 integrals, Heston solutions, local martingales or transform identities.
 
 ## Main definitions
@@ -24,7 +24,9 @@ integrals, Heston solutions, local martingales or transform identities.
 ## Main results
 
 * `sq_add_orthogonalWeight_sq`
-* `IsBrownianFamily.correlated_brownian`
+* `IsBrownianFamily.linearCombination`: a unit linear combination of the drivers of a family
+  is a Brownian motion of the filtration.
+* `IsBrownianFamily.correlated_brownian`: the case of two drivers with correlation `ρ`.
 * `IsBrownianFamily.covariance_correlated`
 
 ## References
@@ -46,6 +48,68 @@ open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
+
+section Family
+
+variable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+
+/-- Every linear combination `∑ⱼ cⱼ Bʲ` of a Brownian family is a Gaussian process. -/
+theorem IsBrownianFamily.isGaussianProcess_linearCombination (h : IsBrownianFamily B ℱ μ)
+    (c : J → ℝ) : IsGaussianProcess (fun t ω ↦ ∑ j, c j * B j t ω) μ := by
+  constructor
+  intro I
+  have hsum := iIndepFun.hasGaussianLaw_fun_sum
+    (X := fun j ω (t : I) ↦ c j * B j t ω) (P := μ)
+    (fun j ↦ ((h.law j).isGaussianProcess.smul fun _ ↦ c j).hasGaussianLaw I)
+    (h.paths_independent.comp (fun j (p : ℝ≥0 → ℝ) (t : I) ↦ c j * p t)
+      fun j ↦ by fun_prop)
+  convert hsum using 1
+  funext ω t
+  simp [Finset.sum_apply, Finset.restrict]
+
+/-- A linear combination `∑ⱼ cⱼ Bʲ` with `∑ⱼ cⱼ² = 1` of a Brownian family on `ℱ` is a
+Brownian motion of `ℱ`. -/
+theorem IsBrownianFamily.linearCombination (h : IsBrownianFamily B ℱ μ) (c : J → ℝ)
+    (hc : ∑ j, c j ^ 2 = 1) :
+    IsFilteredPreBrownian (fun t ω ↦ ∑ j, c j * B j t ω) ℱ μ := by
+  classical
+  have : IsProbabilityMeasure μ := h.paths_independent.isProbabilityMeasure
+  have hmem (j : J) (t : ℝ≥0) : MemLp (fun ω ↦ c j * B j t ω) 2 μ :=
+    (((h.law j).isGaussianProcess.hasGaussianLaw_eval t).memLp_two).const_mul (c j)
+  have hlaw : IsPreBrownianReal (fun t ω ↦ ∑ j, c j * B j t ω) μ := by
+    refine (h.isGaussianProcess_linearCombination c).isPreBrownianReal_of_covariance
+      (fun t ↦ ?_) fun s t hst ↦ ?_
+    · rw [integral_finsetSum _ fun j _ ↦ (hmem j t).integrable one_le_two]
+      simp [integral_const_mul, (h.law _).integral_eval]
+    · rw [covariance_fun_sum_fun_sum (fun j ↦ hmem j s) (fun j ↦ hmem j t)]
+      have hcov (j k : J) : cov[fun ω ↦ c j * B j s ω, fun ω ↦ c k * B k t ω; μ]
+          = if j = k then c j ^ 2 * (s : ℝ) else 0 := by
+        rw [covariance_const_mul_left, covariance_const_mul_right]
+        split_ifs with hjk
+        · subst hjk
+          rw [(h.law j).covariance_eval s t, min_eq_left hst]
+          ring
+        · have h0 : cov[B j s, B k t; μ] = 0 :=
+            ((h.indepFun_paths hjk).comp (measurable_pi_apply s)
+              (measurable_pi_apply t)).covariance_eq_zero
+                ((h.law j).isGaussianProcess.hasGaussianLaw_eval s).memLp_two
+                ((h.law k).isGaussianProcess.hasGaussianLaw_eval t).memLp_two
+          rw [h0, mul_zero, mul_zero]
+      simp only [hcov, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ← Finset.sum_mul, hc,
+        one_mul]
+  refine isFilteredPreBrownian_of_indep_shift hlaw
+    (fun t ↦ Finset.stronglyMeasurable_fun_sum _ fun j _ ↦ (h.adapted j t).const_mul (c j))
+    fun s f hf ↦ ?_
+  have hi := (h.indepFun_future hf).comp measurable_id
+    (show Measurable (fun x : J → ℝ≥0 → ℝ ↦ fun u ↦ ∑ j, c j * x j u) by fun_prop)
+  have he : (fun ω u ↦ (∑ j, c j * B j (s + u) ω) - ∑ j, c j * B j s ω)
+      = fun ω u ↦ ∑ j, c j * (B j (s + u) ω - B j s ω) := by
+    funext ω u
+    simp only [mul_sub, Finset.sum_sub_distrib]
+  rw [he]
+  exact hi
+
+end Family
 
 theorem IsBrownianFamily.joint_independent (h : IsBrownianFamily ![B, Z] ℱ μ)
     {s t : ℝ≥0} (hst : s ≤ t) {f : Ω → ℝ} (hf : Measurable[ℱ s] f) :
@@ -97,21 +161,16 @@ def linearNoise (a b : ℝ) (B Z : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → 
 
 theorem IsBrownianFamily.linear_gaussian (h : IsBrownianFamily ![B, Z] ℱ μ) (a b : ℝ) :
     IsGaussianProcess (linearNoise a b B Z) μ := by
-  constructor
-  intro I
-  have hx := (h.left_law.isGaussianProcess.smul (fun _ => a)).hasGaussianLaw I
-  have hy := (h.right_law.isGaussianProcess.smul (fun _ => b)).hasGaussianLaw I
-  have hi := h.paths_independent_pair.comp
-    (show Measurable (fun p : ℝ≥0 → ℝ => fun t : I => a * p t) by fun_prop)
-    (show Measurable (fun p : ℝ≥0 → ℝ => fun t : I => b * p t) by fun_prop)
-  simpa only [linearNoise, Function.comp_def, Pi.add_def, Pi.smul_def,
-    smul_eq_mul, Finset.restrict] using! iIndepFun.hasGaussianLaw_fun_add hx hy hi
+  have he : linearNoise a b B Z = fun t ω ↦ ∑ j, ![a, b] j * ![B, Z] j t ω := by
+    funext t ω
+    simp [linearNoise, Fin.sum_univ_two]
+  exact he ▸ h.isGaussianProcess_linearCombination ![a, b]
 
 theorem IsBrownianFamily.covariance_linear (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b c d : ℝ) (s t : ℝ≥0) :
     cov[linearNoise a b B Z s, linearNoise c d B Z t; μ] =
       (a * c + b * d) * (min s t : ℝ≥0) := by
-  haveI : IsProbabilityMeasure μ := h.left_law.isGaussianProcess.isProbabilityMeasure
+  have : IsProbabilityMeasure μ := h.left_law.isGaussianProcess.isProbabilityMeasure
   have hBs := (h.left_law.isGaussianProcess.hasGaussianLaw_eval s).memLp_two
   have hBt := (h.left_law.isGaussianProcess.hasGaussianLaw_eval t).memLp_two
   have hZs := (h.right_law.isGaussianProcess.hasGaussianLaw_eval s).memLp_two
@@ -132,32 +191,10 @@ theorem IsBrownianFamily.covariance_linear (h : IsBrownianFamily ![B, Z] ℱ μ)
 theorem IsBrownianFamily.linear_brownian (h : IsBrownianFamily ![B, Z] ℱ μ)
     (a b : ℝ) (hab : a ^ 2 + b ^ 2 = 1) :
     IsFilteredPreBrownian (linearNoise a b B Z) ℱ μ := by
-  haveI : IsProbabilityMeasure μ := h.left_law.isGaussianProcess.isProbabilityMeasure
-  have hlaw : IsPreBrownianReal (linearNoise a b B Z) μ := by
-    apply (h.linear_gaussian a b).isPreBrownianReal_of_covariance
-    · intro t
-      simp only [linearNoise]
-      rw [integral_add ((h.left_law.integrable_eval t).const_mul a)
-        ((h.right_law.integrable_eval t).const_mul b), integral_const_mul,
-        integral_const_mul, h.left_law.integral_eval t, h.right_law.integral_eval t]
-      ring
-    · intro s t hst
-      rw [h.covariance_linear a b a b s t, min_eq_left hst]
-      rw [← pow_two, ← pow_two, hab, one_mul]
-  apply isFilteredPreBrownian_of_indep_shift hlaw
-  · intro t
-    exact ((h.left_adapted t).const_mul a).add ((h.right_adapted t).const_mul b)
-  · intro s f hf
-    have hi := (h.joint_future_independent hf).comp measurable_id
-      (show Measurable (fun z : (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) => fun u => a * z.1 u + b * z.2 u) by
-            fun_prop)
-    have he : (fun ω u => linearNoise a b B Z (s+u) ω - linearNoise a b B Z s ω) =
-        (fun ω u => a * (B (s+u) ω - B s ω) + b * (Z (s+u) ω - Z s ω)) := by
-      funext ω u
-      dsimp [linearNoise]
-      ring
-    rw [he]
-    exact hi
+  have he : linearNoise a b B Z = fun t ω ↦ ∑ j, ![a, b] j * ![B, Z] j t ω := by
+    funext t ω
+    simp [linearNoise, Fin.sum_univ_two]
+  exact he ▸ h.linearCombination ![a, b] (by simpa [Fin.sum_univ_two] using hab)
 
 /-- Weight of the independent driver in the correlated rotation. -/
 def orthogonalWeight (ρ : ℝ) : ℝ := Real.sqrt (1 - ρ ^ 2)

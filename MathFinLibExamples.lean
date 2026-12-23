@@ -27,6 +27,7 @@ public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
+public import MathFinLibExamples.Applications.DiscountedPutMartingale
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
@@ -35,6 +36,7 @@ public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
 public import MathFinLibExamples.Applications.FadingWingSurface
+public import MathFinLibExamples.Applications.FairCoin
 public import MathFinLibExamples.Applications.FilteredItoGains
 public import MathFinLibExamples.Applications.FinancedContinuation
 public import MathFinLibExamples.Applications.FiniteDynamicLog
@@ -114,6 +116,8 @@ Each application states what the library supplies and what it does not.
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
   holdings and compare it with a position in the stock.
+* `Applications.CorrelatedProductGain`: the expected price in reais of a barrel of oil when the oil
+  price and the exchange rate are correlated: 396 in a year, not today's 400.
 * `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS
   spread, and the effect of collateral on a netting set.
 * `Applications.CrashRiskDrift`: the martingale drift that a 20% crash at Poisson times forces on
@@ -125,6 +129,8 @@ Each application states what the library supplies and what it does not.
   stress laws that support the risk bound, with continuous and binary scenarios.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
+* `Applications.DiscountedPutMartingale`: the discounted Black–Scholes value of a put is a
+  martingale up to maturity, although the payoff has a kink at the strike.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.
@@ -137,13 +143,19 @@ Each application states what the library supplies and what it does not.
   two-period market with six terminal states.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
+* `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the
+  subjective rate gives half of its value, and the risk-neutral payments give all of it.
 * `Applications.ExponentialIndifference`: calculates a seller’s price for a digital, identifies the
   optimal wealth and the pricing law attaining the dual, compares it with stock delivery and checks
   both limits in risk aversion.
 * `Applications.FadingWingSurface`: for a wing premium c ≥ 0 that fades with maturity, the
   total-variance surface is free of calendar arbitrage exactly when c ≤ 1/25.
+* `Applications.FairCoin`: the two-state law of probability one half each that several examples
+  share.
 * `Applications.FilteredItoGains`: a tracking error and a gain barrier under more information, and
   a stopped payoff with a random initial state.
+* `Applications.FinancedContinuation`: a firm with debt at half its market value: every growing
+  continuation solves the pricing recursion, and the discounted payments stay worth one.
 * `Applications.FiniteDynamicLog`: rebalances a portfolio and prices cash in units of the optimal
   portfolio at two nodes.
 * `Applications.FiniteUtilityMarket`: solves a three-state investment problem with redundant
@@ -153,14 +165,17 @@ Each application states what the library supplies and what it does not.
 * `Applications.ForeignRateParity`: in the Garman-Kohlhagen family no volatility reproduces an
   illustrative quoted call-less-put, and the euro rate the quote implies is above the deposit rate
   by more than 50 basis points.
+* `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
+  terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
+  its exposure netted against a debt.
 * `Applications.GarchDiffusion`: the GARCH diffusion has one L2 solution over a year, where one
   Picard step does not contract, and thirty iterations cut the squared error a hundredfold.
 * `Applications.GaussianExponentialHedge`: identifies the minimum-entropy martingale law of a
   Gaussian futures market and computes the entropy.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a
   two-position Gaussian book.
-* `Applications.HJMBondFinancing`: buy a zero-coupon bond with a bank loan in the zero-volatility
-  Ho–Lee model for an arbitrary continuous initial forward curve.
+* `Applications.HJMBondFinancing`: buy a one-year bond with a bank loan in the Ho–Lee model, and
+  find the standard deviation of the discounted position at each date.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
   cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
   not bounded below.
@@ -200,6 +215,9 @@ Each application states what the library supplies and what it does not.
   stock and bond numéraires, with the probability each gives the good state.
 * `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every
   dependence between them, and the diversification credit an independence assumption would claim.
+* `Applications.TwoDriverHedge`: replicates every square-integrable claim with two correlated
+  Bachelier stocks, prices the option to exchange them, and bounds the error when one stock cannot
+  be traded.
 * `Applications.TwoInvestorCAPM`: the unique equilibrium excess returns of two mean–variance
   investors in two stocks, with their betas and market premium.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian

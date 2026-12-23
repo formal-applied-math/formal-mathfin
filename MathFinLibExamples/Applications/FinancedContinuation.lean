@@ -10,11 +10,13 @@ public import MathFinLib
 /-!
 # How much of a debt-financed firm's value its cash flows explain
 
-A firm pays `3/20` each year and is worth `1 + c * (23/20) ^ t` with `c ≥ 0`, debt being half of
-value. The value solves the pricing recursion at the tax-adjusted rate `3/20` for every such `c`.
-Its discounted continuation at that rate is `c * (23/20) ^ t`, so the discounted payments are worth
-one at every date, whatever `c` is. The data are those of `MilesEzzellDeterministicExample`, read
-on a one-point state space.
+A firm has an unlevered after-tax cash flow of `3/20` each year and keeps its debt at half of its
+market value. The risk-free rate is `1/5` and the tax rate `1/2`, so interest saves tax and the
+rate that accounts for the saving is `1/5 - 1/2 × 1/5 × 1/2 = 3/20`. A value `1 + c * (23/20) ^ t`
+with `c ≥ 0` solves the pricing recursion at that rate for every such `c`. Its discounted
+continuation is `c * (23/20) ^ t`, so the discounted payments are worth one at every date,
+whatever `c` is. The figures are chosen for the arithmetic. The data are those of
+`MilesEzzellDeterministicExample`, read on a one-point state space.
 
 ## References
 

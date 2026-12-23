@@ -13,7 +13,9 @@ public import MathFinLib.Pricing.FTAP.GridCompleteness
 # The funded hedge of a dated contract
 
 In a complete market, the account that starts at the price of a fixed-dated contract and holds
-the replicating portfolio is the contract's cashflow process. At each date it equals the
+the replicating portfolio is the contract's cashflow process. In continuous time the contract
+must have all its observations and payments by the horizon `T`, and a present value that is
+bounded below and integrable. At each date up to the horizon the account equals the
 deflated payments already made plus the deflated ex-dividend value of the payments still due.
 So the account net of those payments is the deflated ex-dividend price.
 
@@ -29,7 +31,8 @@ law, and a market sampled on a trading grid that is complete on that grid.
 ## Main results
 
 * `Market.IsPricingMeasure.exists_admissibleGain_deflatedGains`: in a complete continuous
-  market, price plus admissible gain is the cashflow process at every date up to `T`.
+  market, for a contract observed and paid by `T` with an integrable present value bounded below,
+  price plus admissible gain is the cashflow process at every date up to `T`.
 * `Market.IsPricingMeasure.exists_predictable_gains_deflatedGains`: the same identity at the
   grid dates of a complete sampled market, with bounded predictable holdings.
 
@@ -55,10 +58,10 @@ namespace MathFinLib.Market
 variable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}
 
 /-- **The funded hedge in continuous time.** With continuous deflated prices and a unique
-terminal pricing law, a fixed-dated contract whose present value is bounded below and
-integrable has an admissible gain `X` delivering it from its price. Under each pricing measure
-with the cashflow valuation hypotheses, price plus gain at `t` is the deflated cashflow
-process, and net of the payments made it is the deflated ex-dividend price. -/
+terminal pricing law, a fixed-dated contract observed and paid by `T`, whose present value is
+bounded below and integrable, has an admissible gain `X` delivering it from its price. Under
+each pricing measure with the cashflow valuation hypotheses, price plus gain at `t` is the
+deflated cashflow process, and net of the payments made it is the deflated ex-dividend price. -/
 theorem IsPricingMeasure.exists_admissibleGain_deflatedGains [IsProbabilityMeasure M.P]
     {T : ℝ≥0} {Q : Measure Ω}
     (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Set.Icc 0 T))

@@ -23,8 +23,8 @@ theorem that turns a European claim into a hedging strategy.
 ## The argument
 
 Surjectivity is proved once, for finitely many Brownian motions on their joint filtration
-(`VectorMartingaleRepresentation.mem_range_vectorItoIsometry_of_centered`), and read here with
-one driver.
+(`VectorMartingaleRepresentation`), and read here with one driver
+(`existsUnique_itoIntegral_representation_of_unique`).
 
 The centering fact `𝔼[∫₀ᵀ φ dB] = 0` is proved, not assumed, as
 `ItoIntegralProcessGeneral.integral_itoIntegralCLM`: the integral *process* is a martingale
@@ -98,7 +98,7 @@ lemma itoIntegralCLM_mem_lpMeas (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 
 /-- **Martingale representation, kernel form.** A centered `𝓕ᴮ_T`-measurable `L²` variable
 *is* an Itô integral. This is the case of one driver of
-`mem_range_vectorItoIsometry_of_centered`. -/
+`existsUnique_sum_itoIntegral_representation`. -/
 theorem mem_range_itoIntegralCLM_of_centered (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑F) μ)
@@ -111,11 +111,11 @@ theorem mem_range_itoIntegralCLM_of_centered (hBmeas : ∀ t, Measurable (B t))
       F ∈ LinearMap.range (FilteredIto.CommonIntegral.itoIntegralCLMT hW T).toLinearMap := by
     subst hℱ
     have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
-    obtain ⟨φ, hφ⟩ := mem_range_vectorItoIsometry_of_centered h (fun _ ↦ hBcont) T F hm hF0
-    refine ⟨φ (), ?_⟩
-    refine Eq.trans ?_ hφ
-    change _ = vectorItoIsometry h T φ
-    rw [vectorItoIsometry_apply, Finset.univ_unique, Finset.sum_singleton]
+    obtain ⟨φ, hφ, -⟩ :=
+      existsUnique_itoIntegral_representation_of_unique h (fun _ ↦ hBcont) T F hm
+    refine ⟨φ, Lp.ext ?_⟩
+    filter_upwards [hφ] with ω hω
+    rw [hω, hF0, zero_add]
     rfl
   have hunique := jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas
   exact key _ hunique.symm (hB.isFilteredPreBrownian hBmeas) hFmeas

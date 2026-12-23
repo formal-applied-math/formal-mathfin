@@ -7,6 +7,8 @@ module
 
 public import MathFinLib.Models.Rates.HJMDiscountedBond
 public import MathFinLib.Pricing.ContinuousSelfFinancing
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 
 /-!
 # Bank account and bond trading under Heath–Jarrow–Morton
@@ -113,14 +115,16 @@ noncomputable def bondMarket (T : ℝ≥0) : Market Unit Ω where
   asset_adapted _ t := h.adapted_bond t T
   numeraire_adapted := h.adapted_bankAccount
 
+/-- The reference measure of the bond market is the model's probability measure. -/
+instance (T : ℝ≥0) : IsProbabilityMeasure (h.bondMarket T).P := ‹IsProbabilityMeasure μ›
+
 /-- **The price equations of the bond market**: the bond has drift `(r - α* + ½σ*²) P` and
 diffusion `-σ* P`, the bank account accrues at `r`. The diffusion coefficient is assumed square
 integrable on the horizon. -/
 noncomputable def bondItoMarket (hT : T ≤ H)
     (hL : MemLp (Function.uncurry fun t ω ↦ -M.starVol t T ω * M.bond t T ω) 2
       (trimMeasureT (μ := μ) T (natFiltration hBm))) :
-    @ItoMarket Ω mΩ (h.bondMarket T) B T ‹IsProbabilityMeasure μ› := by
-  letI : IsProbabilityMeasure (h.bondMarket T).P := ‹IsProbabilityMeasure μ›
+    ItoMarket (h.bondMarket T) B T := by
   have hb : ∀ ω, Continuous fun t ↦ M.bond t T ω
       * (M.shortRate t ω - M.starDrift t T ω + M.starVol t T ω ^ 2 / 2) := fun ω ↦
     (h.continuous_bond T ω).mul (((h.continuous_shortRate ω).sub
@@ -237,7 +241,7 @@ private lemma hoLee_integral_sq_bond_le (T : ℝ≥0) :
       ∫ ω, (hoLee hB hBm hBc H σ f₀ hf₀).bond s T ω ^ 2 ∂μ ≤ C := by
   have hc : Continuous fun s : ℝ≥0 ↦ ∫ u in Ioc s T, f₀ u ∂timeMeasure :=
     continuous_setIntegral_timeMeasure_Ioc (a := fun s ↦ s) (F := fun _ u ↦ f₀ u)
-      (hf₀.comp continuous_snd) continuous_id T
+      (hf₀.comp continuous_snd) continuous_id (continuous_const (y := T))
   obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
     hc.continuousOn
   refine ⟨Real.exp (2 * K + 2 * σ ^ 2 * T ^ 3), fun s hs ↦ ?_⟩
@@ -286,7 +290,8 @@ theorem hoLee_memLp_bondVol (hT : T ≤ H) :
   intro J
   have hv := (hoLee_isRegular hB hBm hBc H σ f₀ hf₀).isStronglyPredictable_bondVol hT
   obtain ⟨C, hC⟩ := hoLee_integral_sq_bond_le hB hBm hBc H σ f₀ hf₀ T
-  refine memLp_uncurry_of_integral_sq_le hBm T hv (C := (σ * T) ^ 2 * C) fun s hs ↦ ?_
+  refine memLp_uncurry_trimMeasure_of_integral_sq_le hBm hv T
+      ((σ * T) ^ 2 * C) fun s hs ↦ ?_
   have e : (fun ω ↦ (-J.starVol s T ω * J.bond s T ω) ^ 2)
       = fun ω ↦ (σ * ((T : ℝ) - s)) ^ 2 * J.bond s T ω ^ 2 := by
     funext ω
@@ -428,14 +433,12 @@ theorem hoLee_bond_financed (hT : T ≤ H) :
     let M := h.bondMarket T
     let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)
     let V := portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p)
-    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›
     IsSelfFinancing (h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT))
         (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧
       ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧
         Var[fun ω ↦ V t ω / M.numeraire t ω; μ]
           = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) := by
   intro h M p V
-  let : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›
   refine ⟨(h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT)).isSelfFinancing_const
     1 (-p), fun t ht ↦ ?_⟩
   set J := hoLee hB hBm hBc H σ f₀ hf₀

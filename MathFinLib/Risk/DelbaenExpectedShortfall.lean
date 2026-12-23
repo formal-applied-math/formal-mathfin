@@ -121,7 +121,7 @@ theorem expectedShortfall_hasFatouProperty {α : ℝ} (hα : α ∈ Ioo 0 1) :
 
 private theorem expectedShortfall_monotone_bounded {α : ℝ} (hα : α ∈ Ioo 0 1) :
     Monotone (fun X : Lp ℝ ∞ P ↦ expectedShortfall X P α) :=
-  (expectedShortfall_isCoherentRiskMeasure (P := P) hα).on_bounded_losses.1
+  (expectedShortfall_isCoherentRiskMeasure (P := P) hα).on_bounded_losses.mono
 
 /-- Expected shortfall is continuous along bounded losses increasing to their limit, so the
 capital of a loss is the limit of the capital of its truncations from below. -/

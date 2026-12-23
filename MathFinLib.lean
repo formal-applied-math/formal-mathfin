@@ -81,6 +81,7 @@ public import MathFinLib.Probability.Analysis.ConvolutionMoments
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFinLib.Probability.Analysis.AffineMinorant
 public import MathFinLib.Probability.Analysis.AeTrim
+public import MathFinLib.Probability.Analysis.AtomlessEvents
 public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
@@ -233,10 +234,13 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
 -- `IsStochasticIntegral` (Riemann–Stieltjes values, dominated convergence, uniqueness)
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import MathFinLib.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
@@ -282,6 +286,7 @@ public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 -- Bounded-in-L² ⟹ uniformly-integrable-in-L¹ (Chebyshev truncation; the α4 Vitali producer)
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
 -- The Picard map and its contraction estimate (SDE existence, #44)
+public import MathFinLib.Probability.Brownian.SDE.DiscountedSolution
 public import MathFinLib.Probability.Brownian.SDE.SDEExistence
 -- Pathwise SDE uniqueness via the L²-energy Grönwall argument (#19)
 public import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
@@ -421,6 +426,7 @@ public import MathFinLib.Probability.Brownian.OrthogonalIncrements
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaProcess
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
+public import MathFinLib.Probability.Brownian.Ito.ItoFormulaExponential
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 -- Phase 39: Itô structural drift formula + GBM log-drift (after Nagy 2026)
 public import MathFinLib.Probability.Brownian.Ito.ItoLemma
@@ -475,6 +481,7 @@ public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
+public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 
 -- Contracts
@@ -655,7 +662,6 @@ public import MathFinLib.Pricing.RevealedMarketNotIntegrable
 public import MathFinLib.Pricing.Parity
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue
-public import MathFinLib.Pricing.DiscountedSolution
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Pricing.FundedHedge
 public import MathFinLib.Pricing.VectorMarketCompleteness
@@ -840,6 +846,7 @@ public import MathFinLib.Models.Bachelier.BachelierSpread
 public import MathFinLib.Models.Bachelier.BachelierGreeks
 public import MathFinLib.Models.Bachelier.BachelierMarket
 public import MathFinLib.Models.Bachelier.Completeness
+public import MathFinLib.Models.Bachelier.CorrelatedProduct
 public import MathFinLib.Models.BlackScholes.Chooser
 public import MathFinLib.Models.ModelFree.Spreads
 -- Call spreads tend to the digital, so call prices at every strike determine the law (the first-
@@ -1249,6 +1256,7 @@ public import MathFinLib.Models.Rates.HJMLogBondDynamics
 public import MathFinLib.Models.Rates.HJMDeterministicVol
 public import MathFinLib.Models.Rates.HJMDiscountExpectation
 public import MathFinLib.Models.Rates.HJMDiscountedBond
+public import MathFinLib.Models.Rates.HJMExpVol
 -- Ho–Lee as an HJM model: expected discount, coupon bond and the short-rate seam
 public import MathFinLib.Models.Rates.HJMHoLee
 
@@ -1514,6 +1522,8 @@ public import MathFinLib.Models.ModelFree.BlackFormTail
 -- implied volatility at large strikes, the two exponential-moment indices, Piterbarg's conjecture
 public import MathFinLib.Probability.Analysis.LogDominated
 public import MathFinLib.Probability.Analysis.CallPayoff
+public import MathFinLib.Probability.Analysis.MollifierConvolution
+public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Laws.CallTransform
 public import MathFinLib.Probability.Laws.ExpMoment.Indices
 public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale

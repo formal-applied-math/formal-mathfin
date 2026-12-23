@@ -122,9 +122,10 @@ theorem isLocalMartingale_discountedBond_iff (hT : T ≤ H) :
     exact hs'.symm
   · simp only [hb, discountedBondDrift, hc s hs, sub_self, mul_zero]
 
-/-- **The drift condition for every maturity**: all discounted bonds are local martingales if and
-only if, outside one null set, `α*(s,T) = ½σ*(s,T)²` for all `s ≤ T ≤ H`. The drift and the
-volatility are continuous in the maturity. -/
+/-- **The drift condition for every maturity**: for each `T ≤ H`, the discounted `T`-bond stopped
+at `T`, less its initial value, is a local martingale of the completed filtration if and only if,
+outside one null set, `α*(s,T) = ½σ*(s,T)²` for all `s ≤ T ≤ H`. The drift and the volatility
+are continuous in the maturity. -/
 theorem forall_isLocalMartingale_discountedBond_iff
     (hα : ∀ s ω, ContinuousOn (fun u ↦ M.drift s u ω) (Ici s))
     (hσ : ∀ s ω, ContinuousOn (fun u ↦ M.vol s u ω) (Ici s)) :
@@ -158,8 +159,9 @@ theorem forall_isLocalMartingale_discountedBond_iff
   exact heq ⟨hsT, hTH⟩
 
 /-- **The Heath–Jarrow–Morton drift condition**: with drift and volatility continuous in the
-maturity, all discounted bonds are local martingales if and only if, outside one null set,
-`α(s,u) = σ(s,u) σ*(s,u)` for all `s < H` and `u ∈ [s, H]`. -/
+maturity, the discounted bonds of all maturities up to `H`, each stopped at its maturity and less
+its initial value, are local martingales of the completed filtration if and only if, outside one
+null set, `α(s,u) = σ(s,u) σ*(s,u)` for all `s < H` and `u ∈ [s, H]`. -/
 theorem forall_isLocalMartingale_discountedBond_iff_drift_eq
     (hα : ∀ s ω, ContinuousOn (fun u ↦ M.drift s u ω) (Ici s))
     (hσ : ∀ s ω, ContinuousOn (fun u ↦ M.vol s u ω) (Ici s)) :
@@ -277,8 +279,8 @@ theorem martingale_discountedBond (hT : T ≤ H)
   have hv := h.isStronglyPredictable_discountedBondVol hT
   have hL : MemLp (Function.uncurry fun t ω ↦ -M.starVol t T ω * M.discountedBond t T ω) 2
       (trimMeasureT (μ := μ) T (natFiltration hBm)) := by
-    refine memLp_uncurry_of_integral_sq_le hBm T hv
-      (C := C ^ 2 * (M.bond 0 T ω₀ ^ 2 * Real.exp (C ^ 2 * T))) fun s hs ↦ ?_
+    refine memLp_uncurry_trimMeasure_of_integral_sq_le hBm hv T
+      (C ^ 2 * (M.bond 0 T ω₀ ^ 2 * Real.exp (C ^ 2 * T))) fun s hs ↦ ?_
     obtain ⟨hi, hb⟩ := h.integral_sq_discountedBond_le hT hcond hC ω₀ hs.2
     have hle (ω : Ω) : (-M.starVol s T ω * M.discountedBond s T ω) ^ 2
         ≤ C ^ 2 * M.discountedBond s T ω ^ 2 := by

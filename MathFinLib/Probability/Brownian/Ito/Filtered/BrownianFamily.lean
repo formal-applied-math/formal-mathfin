@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FilteredBrownian
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
@@ -31,6 +32,7 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 * `IsBrownianFamily.indepFun_future`
 * `IsBrownianFamily.filtered`
 * `IsBrownianFamily.singleton`
+* `IsBrownianFamily.nullAugmentation`: the `μ`-null sets may be added to the filtration.
 * `IsBrownianFamily.sup_const`
 * `IsBrownianFamily.comp`
 * `IsBrownianFamily.indepFun_paths`
@@ -125,6 +127,16 @@ theorem sup_const [IsProbabilityMeasure μ] (h : IsBrownianFamily B ℱ μ)
     exact MathFinLib.indep_sup_of_indep_sup (ℱ.le s) hm₀
       ((hRestart.mono (iSup_le ℱ.le) le_rfl).comap_le) (h.future_independent s)
       (indep_of_indep_of_le_right hIndep (sup_le (le_iSup (fun t ↦ ℱ t) s) hRestart.comap_le))
+
+/-- A Brownian family stays a Brownian family when the `μ`-null sets are added to its
+filtration. The completed filtration has the `μ`-null sets at time zero, and coefficients adapted
+to `ℱ` remain adapted to it. -/
+theorem nullAugmentation [Finite J] [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ μ) :
+    IsBrownianFamily B (MathFinLib.ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
+  refine hB.sup_const MathFinLib.ItoLocalMartingale.nullsAlg_le ?_
+  have h := MathFinLib.indep_sup_nullsAlg (μ := μ) (indep_bot_right (⨆ t, ℱ t))
+  rw [bot_sup_eq] at h
+  exact h.symm
 
 /-- Two distinct members have independent paths. -/
 theorem indepFun_paths (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :

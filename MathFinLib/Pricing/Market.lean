@@ -110,6 +110,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
   and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
+* `Market.price_forward_eq_zero_iff`: a forward is worth zero exactly at the ratio of the prices of
+  the delivered asset and the zero-coupon bond.
 * `Market.IsPricingMeasure.price_pay_obs_pos`: an asset that can be worth something has a positive
   price; `Market.IsPricingMeasure.antitone_price_europeanCall`: under the money-market numéraire
   a call struck lower is worth at least as much.
@@ -522,6 +524,21 @@ theorem IsPricingMeasure.price_pay_obs_pos {M : Market Unit Ω} {T : ℝ≥0} {Q
   exact mul_pos (Real.exp_pos _) ((integral_pos_iff_support_of_nonneg_ae hnn
     (hQ.integrable_asset_of_numeraire_exp hN)).2 ((pos_iff_ne_zero.2 h0).trans_le
       (measure_mono fun ω hω ↦ (ne_of_gt hω : M.asset () T ω ≠ 0))))
+
+/-- **The forward price.** In any market, the forward that delivers asset `i` at `T` against the
+payment `F` is worth zero exactly when `F` is the price of the delivered asset divided by the price
+of the zero-coupon bond. Both prices are taken under `Q` and may come from any model. -/
+theorem price_forward_eq_zero_iff {M : Market ι Ω} {Q : Measure Ω} {T : ℝ≥0} {i : ι}
+    (hD : Integrable (M.deflator T) Q)
+    (hX : Integrable (fun ω ↦ M.deflator T ω * M.asset i T ω) Q)
+    (h : M.price Q (zeroCouponBond T) ≠ 0) (F : ℝ) :
+    M.price Q (.pay T (.sub (.obs i T) (.const F))) = 0 ↔
+      F = M.price Q (.pay T (.obs i T)) / M.price Q (zeroCouponBond T) := by
+  have key : M.price Q (.pay T (.sub (.obs i T) (.const F)))
+      = M.price Q (.pay T (.obs i T)) - F * M.price Q (zeroCouponBond T) := by
+    simp only [price_contract, Contract.value_pay, Payoff.eval, scenarioAt, mul_sub, mul_one]
+    rw [integral_sub hX (hD.mul_const F), integral_mul_const, mul_comm F]
+  rw [key, sub_eq_zero, eq_div_iff h, eq_comm]
 
 /-- **A call struck lower is worth at least as much.** Under the money-market numéraire and a
 pricing measure up to `T`, the price of the call paid at `T` is nonincreasing in the strike: its
