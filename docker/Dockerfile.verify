@@ -37,10 +37,20 @@ WORKDIR /app
 # the MathFinLib library + its direct deps (BrownianMotion etc.). This bakes
 # the olean tree into the image at /app/.lake/, so the first verify call no
 # longer pays for a cold Lake build.
+#
+# Two layers. Lean and Mathlib are 11 GB and change only with the pins, so publish-image.yml
+# takes that layer from the last image and neither builds nor uploads it again, and a pull
+# fetches only the library's layer.
+COPY lakefile.lean lean-toolchain lake-manifest.json ./
+RUN elan toolchain install "$(cat lean-toolchain)" \
+    && lean --version \
+    && lake --version \
+    && lake exe cache get \
+    && rm -rf /root/.cache/mathlib
+
 # Include the sources of every default target so the bare Lake build below
 # also checks the examples, tests, frontier statements and comparator modules.
-COPY lakefile.lean lean-toolchain lake-manifest.json MathFinLib.lean \
-     MathFinLibExamples.lean MathFinLibTest.lean MathFinLibFrontier.lean ./
+COPY MathFinLib.lean MathFinLibExamples.lean MathFinLibTest.lean MathFinLibFrontier.lean ./
 COPY MathFinLib/ MathFinLib/
 COPY MathFinLibExamples/ MathFinLibExamples/
 COPY MathFinLibTest/ MathFinLibTest/
@@ -51,11 +61,7 @@ COPY Catedra/ Catedra/
 # Lake compares the recorded inputs of every prebuilt module with the sources above and rebuilds
 # the ones that differ.
 RUN --mount=type=bind,from=prebuilt,target=/prebuilt \
-    elan toolchain install "$(cat lean-toolchain)" \
-    && lean --version \
-    && lake --version \
-    && lake exe cache get \
-    && for d in build packages/BrownianMotion/.lake/build packages/LeanArchitect/.lake/build; do \
+    for d in build packages/BrownianMotion/.lake/build packages/LeanArchitect/.lake/build; do \
          if [ -d "/prebuilt/$d" ]; then \
            mkdir -p ".lake/$d" && cp -a "/prebuilt/$d/." ".lake/$d/" || exit 1; \
          fi; \
