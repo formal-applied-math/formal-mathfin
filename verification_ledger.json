@@ -3037,9 +3037,9 @@
     "mf-contract-caplet-bond-put": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.0,
+      "elapsed_s": 2.6,
       "input_hash": "ccfe9420280cf356585d741ab08cd3af010299115f70f7b32886223c1659ffb9",
-      "verified_at_commit": "196c240"
+      "verified_at_commit": "88b625cd"
     },
     "mf-contract-caplet-gsr": {
       "benchmark_file": "contracts.json",
@@ -7201,10 +7201,10 @@
     },
     "mf-reflection-principle-counting": {
       "benchmark_file": "binomial.json",
-      "date": "2026-12-22",
-      "elapsed_s": 1.3,
+      "date": "2026-12-23",
+      "elapsed_s": 2.0,
       "input_hash": "4dc6cacea16d0d125db446e4fd5e029c9cba0f6b437934bfc997d530aa9eaf2d",
-      "verified_at_commit": "4323d24"
+      "verified_at_commit": "88b625cd"
     },
     "mf-relative-drawdown-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",

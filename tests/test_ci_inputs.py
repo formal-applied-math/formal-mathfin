@@ -1,0 +1,81 @@
+"""CI skips a job only when its inputs were already accepted, so the hashes must see every input."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from tools.verify import ci_inputs
+
+THEOREM = "module\n\npublic import {}\n\n/-- {} -/\ntheorem t : {} := {}\n"
+
+
+def _repo(root: Path) -> Path:
+    files = {
+        "lean-toolchain": "leanprover/lean4:v4.36.0\n", "lakefile.lean": "package p\n",
+        "lake-manifest.json": json.dumps({"packages": [{"name": "mathlib", "rev": "a"}]}),
+        ".github/workflows/comparator.yml": "name: comparator\n",
+        "MathFinLib/Base.lean": THEOREM.format("Mathlib", "Base.", "True", "trivial"),
+        "MathFinLib/Main.lean": THEOREM.format("MathFinLib.Base", "Main.", "True", "trivial"),
+        "MathFinLib/Other.lean": THEOREM.format("Mathlib", "Other.", "True", "trivial"),
+        "Catedra/X/Challenge.lean": THEOREM.format("Mathlib", "X.", "True", "sorry"),
+        "Catedra/X/Solution.lean": THEOREM.format("MathFinLib.Main", "X.", "True", "t"),
+    }
+    for name in ("X", "Open"):
+        files[f"comparator/{name}.json"] = json.dumps({
+            "challenge_module": f"Catedra.{name}.Challenge",
+            "solution_module": f"Catedra.{name}.Solution"})
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    return root
+
+
+def test_comparator_key_sees_every_input(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+
+    def key() -> str:
+        (entry,) = ci_inputs.comparator_entries(root)  # `Open` has no solution
+        assert (entry["id"], entry["config"]) == ("X", "comparator/X.json")
+        return entry["key"]
+
+    seen = {key()}
+    for name, old, new in [
+            ("MathFinLib/Base.lean", "trivial", "by trivial"),  # reached through Main
+            ("Catedra/X/Challenge.lean", "True", "1 = 1"),
+            ("Catedra/X/Solution.lean", ":= t", ":= (t)"),
+            ("comparator/X.json", "{", '{"permitted_axioms": [], '),
+            ("lean-toolchain", "36", "37"), ("lake-manifest.json", '"a"', '"b"'),
+            ("lakefile.lean", "package p", "package q"),
+            (".github/workflows/comparator.yml", "name", "title")]:
+        path = root / name
+        path.write_text(path.read_text().replace(old, new, 1))
+        assert key() not in seen, name
+        seen.add(key())
+
+
+def test_comparator_key_ignores_what_no_kernel_reads(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    before = ci_inputs.comparator_entries(root)
+    for name, old, new in [("MathFinLib/Other.lean", "trivial", "by trivial"),
+                           ("MathFinLib/Main.lean", "Main.", "Another docstring.")]:
+        path = root / name
+        path.write_text(path.read_text().replace(old, new, 1))
+    assert ci_inputs.comparator_entries(root) == before
+
+
+def test_tree_key_leaves_out_only_the_ledger() -> None:
+    lines = ["100644 blob aa\tMathFinLib.lean", "100644 blob bb\tverification_ledger.json"]
+    key = ci_inputs.tree_key(lines)
+    assert ci_inputs.tree_key([lines[0], lines[1].replace("bb", "cc")]) == key
+    assert ci_inputs.tree_key([lines[0].replace("aa", "dd"), lines[1]]) != key
+    assert ci_inputs.tree_key([*lines, "100644 blob ee\tsub/verification_ledger.json"]) != key
+
+
+def test_image_paths_cover_what_the_dockerfile_copies() -> None:
+    text = Path("docker/Dockerfile.verify").read_text().replace("\\\n", " ")
+    copied = {src.rstrip("/") for line in re.findall(r"^COPY (?!--)(.+)$", text, re.M)
+              for src in line.split()[:-1]}
+    # Compose mounts these two over the image's copies, so an edit to them needs no new image.
+    assert copied - {"tools", "benchmarks"} <= set(ci_inputs.IMAGE_PATHS)

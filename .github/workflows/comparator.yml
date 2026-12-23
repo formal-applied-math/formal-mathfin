@@ -50,53 +50,68 @@ jobs:
   list:
     runs-on: ubuntu-latest
     outputs:
-      configs: ${{ steps.list.outputs.configs }}
+      entries: ${{ steps.list.outputs.entries }}
     steps:
       - uses: actions/checkout@v4
-      - name: Entries with a solution
+      - name: Entries with a solution, and a hash of what each depends on
         id: list
         run: |
-          python3 - <<'PY' | tee -a "$GITHUB_OUTPUT"
-          import json, pathlib, sys
-          configs = []
-          for config in [*sorted(pathlib.Path("Palomar").glob("*/comparator.json")),
-                         *sorted(pathlib.Path("comparator").glob("*.json"))]:
-              solution = json.loads(config.read_text())["solution_module"].replace(".", "/") + ".lean"
-              if pathlib.Path(solution).exists():
-                  configs.append(str(config))
-              else:
-                  print(f"{config}: no solution yet ({solution})", file=sys.stderr)
-          print("configs=" + json.dumps(configs))
-          PY
+          set -euo pipefail
+          entries=$(python3 -m tools.verify.ci_inputs comparator)
+          echo "entries=$entries" | tee -a "$GITHUB_OUTPUT"
 
   # One job for each entry, all at once. In one job they took an hour (2026-12-23), most of it the
-  # six kernels one after another.
+  # six kernels one after another. An entry whose inputs were accepted before is not judged again;
+  # the monthly run and a manual run judge every entry. A pull request's acceptances are its own:
+  # GitHub keeps its cache apart, and main judges what the merge changed.
   judge:
+    name: judge (${{ matrix.entry.id }})
     needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        config: ${{ fromJSON(needs.list.outputs.configs) }}
+        entry: ${{ fromJSON(needs.list.outputs.entries) }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Already accepted on these inputs?
+        id: accepted
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: .accepted
+          key: comparator-${{ matrix.entry.id }}-${{ matrix.entry.key }}
+          lookup-only: true
+
       - name: Sandbox (bubblewrap, unprivileged user namespaces)
+        if: steps.accepted.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
           # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor; bwrap needs them.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 
       - name: Lean, Mathlib and the compiled library
+        if: steps.accepted.outputs.cache-hit != 'true'
         uses: ./.github/actions/lean-setup
 
       - name: Judge the Solution against its Challenge (all bundled kernels)
+        if: steps.accepted.outputs.cache-hit != 'true'
         env:
-          CONFIG: ${{ matrix.config }}
-        run: lake comparator --config "$CONFIG" --paranoid
+          CONFIG: ${{ matrix.entry.config }}
+        run: |
+          lake comparator --config "$CONFIG" --paranoid
+          echo "$GITHUB_RUN_ID" > .accepted
 
-  # The one check to read: green only when every entry was judged and accepted.
+      - name: Record the acceptance
+        if: steps.accepted.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .accepted
+          key: comparator-${{ matrix.entry.id }}-${{ matrix.entry.key }}
+
+  # The one check to read: green only when every entry was accepted.
   comparator:
     needs: [list, judge]
     if: always()
