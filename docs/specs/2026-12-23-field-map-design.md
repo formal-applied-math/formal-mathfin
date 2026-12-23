@@ -37,9 +37,12 @@ are is not known; the pilot measures it for one area.
 | arXiv, PDF only; journals; scans | OCR (Marker) | checked before use, below |
 | a classic we cannot get | the statement as later papers and books restate it, with the original cited | marked "read from a later source" |
 
-Of 40 random arXiv papers older than December 2023, 32 have a usable HTML page. In 41 pages the reader
-(`mathfin_corpus.statements`) found 371 theorems, propositions, lemmas and corollaries, all with their number;
-166 with their proof and 151 linked to another statement of the paper by the author's own references.
+Of 40 random arXiv papers older than December 2023, 32 have a usable HTML page. Of the 470 arXiv papers placed
+in ruin theory and insurance, 440 have one. In those the reader (`mathfin_corpus.statements`) found 3,855
+theorems, propositions, lemmas and corollaries, all but two with their number; 2,663 with a proof, and 1,979
+linked to another statement of the paper by the author's own references. In 170 of the proofs the author marks
+no end, so the reader stops at the next heading or statement; the record says so. How often the reader is wrong
+is not measured yet; that is step 2 of the pilot.
 
 **OCR is measured before it is trusted.** It is run on arXiv papers whose LaTeX we have, and its error rate per
 formula is reported. An OCR statement reaches an issue only after a second reading against the image of the page.
@@ -113,7 +116,7 @@ comes after the pilot.
 `risk/insurance` has 9.8% of the literature and 0.5% of the library's entries. 2,497 papers are placed in it, 470
 on arXiv, so it also tests the OCR.
 
-1. Read the 470, and repair the OCR run, which converted nothing in December.
+1. Read the 470 (440 are read, 2026-12-23), and repair the OCR run, which converted nothing in December.
 2. Measure: 100 random statements compared with the PDF by two independent readers; OCR against LaTeX.
 3. Group the statements into distinct results, and have two readers judge a sample of the groups.
 4. Write the nodes, the `uses` edges and the issues of the area, and the open questions as catalogue records.
