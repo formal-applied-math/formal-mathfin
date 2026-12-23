@@ -107,7 +107,7 @@ theorem subjective_pathwise_of_riskNeutral
   have heq : (fun n => V n ω / K n ω) =
       fun n => (V n ω / B n ω) * (B n ω / K n ω) := by
     funext n
-    field_simp [hb n, hk n] <;> ring
+    field_simp [hb n, hk n]
   rw [heq]
   simpa only [zero_mul] using hv.mul hr
 
@@ -170,18 +170,12 @@ theorem subjective_transversality_of_bounded_density_nonnegative_risk_premium
   let Y : ℕ → Ω → ℝ := fun i ω => V i ω / discountDenom (fun j => k j ω) 0 i
   have hxy : ∀ᵐ ω ∂Q, ∀ i, 0 ≤ Y i ω ∧ Y i ω ≤ X i ω := by
     filter_upwards [hr, hrisk, hV] with ω hr hk hv
-    have hb : ∀ i, 0 < discountDenom (fun j => r j ω) 0 i ∧
-        discountDenom (fun j => r j ω) 0 i ≤ discountDenom (fun j => k j ω) 0 i := by
-      intro i
-      induction i with
-      | zero => simp
-      | succ i ih =>
-        rw [discountDenom_succ _ (Nat.zero_le i), discountDenom_succ _ (Nat.zero_le i)]
-        exact ⟨mul_pos ih.1 (hr i), mul_le_mul ih.2 (by linarith [hk i])
-          (hr i).le (ih.1.le.trans ih.2)⟩
     intro i
-    exact ⟨div_nonneg (hv i) ((hb i).1.le.trans (hb i).2),
-      div_le_div_of_nonneg_left (hv i) (hb i).1 (hb i).2⟩
+    have hpos : 0 < discountDenom (fun j => r j ω) 0 i :=
+      discountDenom_pos fun j _ => hr j
+    have hle : discountDenom (fun j => r j ω) 0 i ≤ discountDenom (fun j => k j ω) 0 i :=
+      discountDenom_le_discountDenom (fun j _ => (hr j).le) (fun j _ => hk j)
+    exact ⟨div_nonneg (hv i) (hpos.le.trans hle), div_le_div_of_nonneg_left (hv i) hpos hle⟩
   have hcompare (i : ℕ) : ∀ᵐ ω ∂Q,
       (Q[Z | F t]) ω * (P[Y i | F t]) ω ≤ M * (Q[X i | F t]) ω := by
     have hi : Integrable (fun ω => Z ω * Y i ω) Q := by

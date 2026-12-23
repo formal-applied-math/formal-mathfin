@@ -51,26 +51,15 @@ jobs:
           ref: ${{ github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Install elan
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Mathlib cache (retried)
-        run: |
-          for i in 1 2 3 4; do
-            lake exe cache get && exit 0
-            echo "cache get failed (attempt $i), retrying in $((i * 20)) s"
-            sleep $((i * 20))
-          done
-          exit 1
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
 
       - name: Build
         uses: leanprover/lean-action@v1
         with:
           lint: "false"
           use-mathlib-cache: "false"
+          use-github-cache: "false"
 
       - name: Trace a module's recorded elaboration uses
         if: inputs.trace_module != ''

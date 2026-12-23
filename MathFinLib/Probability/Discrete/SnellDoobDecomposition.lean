@@ -59,29 +59,14 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 is a supermartingale. -/
 theorem condExp_snellEnvelope_succ_sub_le (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     (N n : ℕ) : P[snellEnvelope P 𝓕 Set.univ Z N (n + 1) - snellEnvelope P 𝓕 Set.univ Z N n | 𝓕 n]
-      ≤ᵐ[P] 0 := by
-  set U := snellEnvelope P 𝓕 Set.univ Z N
-  have hU : Supermartingale U 𝓕 P := snellEnvelope_supermartingale (X := Set.univ) ha hi N
-  have hneg := hU.neg.condExp_sub_nonneg (Nat.le_add_right n 1)
-  have heq : (-U) (n + 1) - (-U) n = -(U (n + 1) - U n) := by
-    funext ω
-    simp only [Pi.sub_apply, Pi.neg_apply]
-    ring
-  rw [heq] at hneg
-  filter_upwards [hneg, condExp_neg (U (n + 1) - U n) (𝓕 n)] with ω h1 h2
-  simp only [Pi.zero_apply, Pi.neg_apply] at h1 h2 ⊢
-  linarith
+      ≤ᵐ[P] 0 :=
+  (snellEnvelope_supermartingale (X := Set.univ) ha hi N).condExp_sub_nonpos n.le_succ
 
 /-- The compensator of the Snell envelope is almost surely nonincreasing. -/
 theorem predictablePart_snellEnvelope_antitone (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P)
     (N : ℕ) :
-    ∀ᵐ ω ∂P, Antitone fun n ↦ predictablePart (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P n ω := by
-  filter_upwards [ae_all_iff.2 (condExp_snellEnvelope_succ_sub_le ha hi N)] with ω h
-  refine antitone_nat_of_succ_le fun n ↦ ?_
-  have hn := h n
-  simp only [Pi.zero_apply] at hn
-  rw [predictablePart_add_one, Pi.add_apply]
-  linarith
+    ∀ᵐ ω ∂P, Antitone fun n ↦ predictablePart (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P n ω :=
+  (snellEnvelope_supermartingale ha hi N).ae_antitone_predictablePart
 
 /-- The compensator of the Snell envelope does not move across a step `i < N` taken in the
 continuation region `Z_i < U_i`, almost surely: there `U_i = 𝔼[U_{i+1} | 𝓕_i]`. -/
@@ -95,13 +80,12 @@ theorem predictablePart_snellEnvelope_succ_of_lt (ha : Adapted 𝓕 Z)
   have hUi : ∀ i, Integrable (U i) P := snellEnvelope_integrable hi N
   have hrec : U i = fun ω ↦ max (Z i ω) (P[U (i + 1) | 𝓕 i] ω) :=
     snellEnvelope_succ_of_mem hiN (Set.mem_univ i)
-  have hself : P[U i | 𝓕 i] = U i := condExp_of_stronglyMeasurable (𝓕.le i) (hUa i) (hUi i)
-  filter_upwards [condExp_sub (hUi (i + 1)) (hUi i) (𝓕 i)] with ω hω hlt
+  filter_upwards [predictablePart_succ_ae_eq hUa hUi i] with ω hω hlt
   have hUω : U i ω = max (Z i ω) (P[U (i + 1) | 𝓕 i] ω) := congrFun hrec ω
   rw [hUω] at hlt
   have hstay : U i ω = P[U (i + 1) | 𝓕 i] ω := by
     rw [hUω, max_eq_right ((lt_max_iff.mp hlt).resolve_left (lt_irrefl _)).le]
-  rw [predictablePart_add_one, Pi.add_apply, hω, Pi.sub_apply, hself, ← hstay, sub_self, add_zero]
+  rw [hω, ← hstay, add_sub_cancel_right]
 
 /-- **Doob decomposition of the finite-horizon Snell envelope.** For an adapted integrable reward
 `Z` and a horizon `N`, the Snell envelope `U = snellEnvelope P 𝓕 Set.univ Z N` is `M + A` with `M` a

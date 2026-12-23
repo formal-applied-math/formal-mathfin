@@ -192,7 +192,7 @@ theorem itoIntegralCLMT_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ�
 kernel is the horizon-`T` Itô process at time `s`. -/
 theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
     (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoIntegralCLMT hB s (restrictKernel hsT φ) = itoProcessCLM hB T s hBmeas φ := by
+    itoIntegralCLMT hB s (restrictKernel hsT φ) = itoProcessCLM hB T s φ := by
   rw [itoIntegralCLMT_extend hB hsT, extendCLM_apply]
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), s < p.1 →
       extendKernel hsT (restrictKernel hsT φ) p = 0 := by
@@ -224,8 +224,8 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
       exact hω.mono (Set.Icc_subset_Icc le_rfl htT)) fun s hs => ?_
   have e1 := itoContinuousMod_modification hB t hB.measurable_eval hBc (restrictKernel htT φ) hs
   have e2 := itoContinuousMod_modification hB T hB.measurable_eval hBc φ (hs.trans htT)
-  have e3 : itoProcessCLM hB t s hB.measurable_eval (restrictKernel htT φ)
-      = itoProcessCLM hB T s hB.measurable_eval φ := by
+  have e3 : itoProcessCLM hB t s (restrictKernel htT φ)
+      = itoProcessCLM hB T s φ := by
     rw [← itoIntegralCLMT_restrictKernel hB hs hB.measurable_eval,
       ← itoIntegralCLMT_restrictKernel hB (hs.trans htT) hB.measurable_eval,
       restrictKernel_restrictKernel]

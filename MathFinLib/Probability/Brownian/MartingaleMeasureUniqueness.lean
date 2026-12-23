@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.MartingaleRepresentation
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
+import MathFinLib.Probability.Martingales.DensityIncrements
 
 /-!
 # Uniqueness of the martingale measure on the Brownian filtration
@@ -33,11 +34,13 @@ so `φψ = 0`, hence `φ = 0` since `ψ ≠ 0`, and `F = 1`.
 ## Main results
 
 * `MathFinLib.exists_rectIntegrand`: the Itô integral of `1_{(s,u]×A}·ψ` is `1_A (X_u − X_s)`.
+* `MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment` computes the pairing.
 * `MathFinLib.ae_mul_eq_zero_of_orthogonal_increments`: an integrand `φ` whose integral is
   orthogonal to every increment `1_A (X_u − X_s)` satisfies `φψ = 0`.
 * `MathFinLib.exists_itoIntegral_eq_condExp_sub_one`: the conditional density is `1 + ∫ φ dB`.
 * `MathFinLib.setIntegral_itoIntegral_mul_increment_eq_zero`: that integral is orthogonal to the
   increments of a martingale under which `Q = D·μ` is a martingale measure.
+* `MathFinLib.trim_eq_of_martingales_withDensity` handles an arbitrary family of martingales.
 * `MathFinLib.trim_eq_of_martingale_withDensity`: a probability measure with an `L²(μ)` density that
   makes `X` a martingale equals `μ` on `𝓕_T`.
 
@@ -134,6 +137,39 @@ theorem exists_rectIntegrand (T : ℝ≥0) (hX : Martingale X (natFiltration hBm
     rw [h1, hIρ, h4, Pi.sub_apply, h2, h3]
     by_cases hω : ω ∈ A <;> simp [Set.indicator, hω]
 
+/-- The covariance of a Brownian integral with an event-restricted martingale
+increment is the integral of the two kernels' product over the corresponding
+predictable rectangle. -/
+theorem integral_rectangle_eq_setIntegral_itoIntegral_mul_increment (T : ℝ≥0)
+    (hX : Martingale X (natFiltration hBmeas) μ)
+    (ψ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas ψ)
+    {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T)
+    {A : Set Ω} (hA : MeasurableSet[natFiltration hBmeas s] A) :
+    (∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) =
+      ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  obtain ⟨χ, hχ, hIχ⟩ := exists_rectIntegrand hB hBmeas T hX ψ hψ hsu huT hA
+  have hRpred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc s u ×ˢ A) :=
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) s u hA
+  have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
+  calc ∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      = ∫ z, φ z * χ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
+        rw [← integral_indicator hRpred]
+        refine integral_congr_ae ?_
+        filter_upwards [hχ] with z hz
+        rw [hz]
+        by_cases hzR : z ∈ Set.Ioc s u ×ˢ A <;> simp [Set.indicator, hzR]
+    _ = ⟪φ, χ⟫_ℝ := (inner_eq_integral_mul φ χ).symm
+    _ = ∫ ω, itoIntegralCLM hB T hBmeas φ ω * itoIntegralCLM hB T hBmeas χ ω ∂μ :=
+        (covariation_itoIntegralCLM hB T hBmeas φ χ).symm
+    _ = ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ := by
+        rw [← integral_indicator hAm]
+        refine integral_congr_ae ?_
+        filter_upwards [hIχ] with ω hω
+        rw [hω]
+        by_cases hωA : ω ∈ A <;> simp [Set.indicator, hωA]
+
 /-- **The Itô integrand orthogonal to a martingale's increments.** Let `X` be a martingale of the
 Brownian filtration with `X_T − X_0 = ∫₀ᵀ ψ dB`. If `∫₀ᵀ φ dB` is orthogonal to every increment
 `1_A (X_u − X_s)` (`s ≤ u ≤ T`, `A ∈ 𝓕_s`), then `φ·ψ = 0` almost everywhere for the
@@ -155,29 +191,8 @@ theorem ae_mul_eq_zero_of_orthogonal_increments (T : ℝ≥0)
       A →
       ∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = 0 := by
     intro s u hsu huT A hA
-    obtain ⟨χ, hχ, hIχ⟩ := exists_rectIntegrand hB hBmeas T hX ψ hψ hsu huT hA
-    have hRpred : MeasurableSet[(natFiltration hBmeas).predictable] (Set.Ioc s u ×ˢ A) :=
-      MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := natFiltration hBmeas) s u hA
-    have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
-    calc ∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
-        = ∫ z, φ z * χ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
-          rw [← integral_indicator hRpred]
-          refine integral_congr_ae ?_
-          filter_upwards [hχ] with z hz
-          rw [hz]
-          by_cases hzR : z ∈ Set.Ioc s u ×ˢ A <;> simp [Set.indicator, hzR]
-      _ = ⟪φ, χ⟫_ℝ := (inner_eq_integral_mul φ χ).symm
-      _ = ⟪itoIntegralCLM hB T hBmeas φ, itoIntegralCLM hB T hBmeas χ⟫_ℝ :=
-          (inner_itoIntegralCLM hB T hBmeas φ χ).symm
-      _ = ∫ ω, itoIntegralCLM hB T hBmeas φ ω * itoIntegralCLM hB T hBmeas χ ω ∂μ :=
-          inner_eq_integral_mul _ _
-      _ = ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ := by
-          rw [← integral_indicator hAm]
-          refine integral_congr_ae ?_
-          filter_upwards [hIχ] with ω hω
-          rw [hω]
-          by_cases hωA : ω ∈ A <;> simp [Set.indicator, hωA]
-      _ = 0 := hφ hsu huT hA
+    exact (integral_rectangle_eq_setIntegral_itoIntegral_mul_increment
+      hB hBmeas T hX ψ φ hψ hsu huT hA).trans (hφ hsu huT hA)
   have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) (natFiltration hBmeas),
       ∫ z in R, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) = 0 := by
     intro R hR
@@ -259,60 +274,67 @@ lemma setIntegral_itoIntegral_mul_increment_eq_zero (T : ℝ≥0)
     {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T) {A : Set Ω}
     (hA : MeasurableSet[natFiltration hBmeas s] A) :
     ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ = 0 := by
-  set F : Ω → ℝ := μ[D | (natFiltration hBmeas) T]
+  exact hX.setIntegral_mul_increment_of_density D hD0 hQD hQ hφ hsu huT hA
+    ((memLp_of_martingale_increment hB hBmeas T hX ψ hψ hX0 huT).sub
+      (memLp_of_martingale_increment hB hBmeas T hX ψ hψ hX0 (hsu.trans huT)))
+
+/-- If the centered terminal projection of the density can only have
+zero Brownian kernel, the two probabilities agree at maturity. -/
+lemma trim_eq_of_density_kernel_eq_zero (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (T : ℝ≥0) (D : Lp ℝ 2 μ) (hD0 : ∀ᵐ ω ∂μ, 0 ≤ D ω)
+    {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
+    (h : ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      itoIntegralCLM hB T hBmeas φ =ᵐ[μ] (fun ω ↦ (μ[D | natFiltration hBmeas T]) ω - 1) →
+        φ = 0) :
+    Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
   have hD1 : Integrable D μ := (Lp.memLp D).integrable one_le_two
-  have hsT : s ≤ T := hsu.trans huT
-  have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
-  have hAT : MeasurableSet[(natFiltration hBmeas) T] A := (natFiltration hBmeas).mono hsT _ hA
-  have hXu := memLp_of_martingale_increment hB hBmeas T hX ψ hψ hX0 huT
-  have hXs := memLp_of_martingale_increment hB hBmeas T hX ψ hψ hX0 hsT
-  have hg2 : MemLp (fun ω ↦ X u ω - X s ω) 2 μ := hXu.sub hXs
-  have hgint : Integrable (fun ω ↦ X u ω - X s ω) μ := hg2.integrable one_le_two
-  -- `∫_A g dμ = 0`
-  have hμg : ∫ ω in A, (X u ω - X s ω) ∂μ = 0 := by
-    rw [integral_sub (hX.integrable u).integrableOn (hX.integrable s).integrableOn,
-      hX.setIntegral_eq hsu hA, sub_self]
-  -- `∫_A g dQ = 0`
-  have hQg : ∫ ω in A, (X u ω - X s ω) ∂Q = 0 := by
-    have h := hQ.setIntegral_eq hsu hA
-    simp only [min_eq_left hsT, min_eq_left huT] at h
-    have hiu : Integrable (X u) Q := by simpa [min_eq_left huT] using hQ.integrable u
-    have his : Integrable (X s) Q := by simpa [min_eq_left hsT] using hQ.integrable s
-    rw [integral_sub hiu.integrableOn his.integrableOn, h, sub_self]
-  -- `∫_A g dQ = ∫_A g D dμ`
-  have hQg' : ∫ ω in A, (X u ω - X s ω) ∂Q = ∫ ω in A, (X u ω - X s ω) * D ω ∂μ := by
-    rw [hQD, setIntegral_withDensity_eq_setIntegral_toReal_smul₀
-      (Lp.memLp D).aestronglyMeasurable.aemeasurable.ennreal_ofReal.restrict
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) _ hAm]
-    exact setIntegral_congr_ae hAm (hD0.mono fun ω h _ ↦ by
-      rw [ENNReal.toReal_ofReal h, smul_eq_mul, mul_comm])
-  -- `∫_A D g dμ = ∫_A F g dμ`: pull the `𝓕_T`-measurable `1_A g` out of `μ[· | 𝓕_T]`
-  have hFg : ∫ ω in A, (X u ω - X s ω) * D ω ∂μ = ∫ ω in A, F ω * (X u ω - X s ω) ∂μ := by
-    set h : Ω → ℝ := A.indicator fun ω ↦ X u ω - X s ω with hh
-    have hhsm : StronglyMeasurable[(natFiltration hBmeas) T] h :=
-      (((hX.stronglyAdapted u).mono ((natFiltration hBmeas).mono huT)).sub
-        ((hX.stronglyAdapted s).mono ((natFiltration hBmeas).mono hsT))).indicator hAT
-    have hhD : Integrable (h * ⇑D) μ :=
-      (hg2.indicator hAm.nullMeasurableSet).integrable_mul (Lp.memLp D)
-    calc ∫ ω in A, (X u ω - X s ω) * D ω ∂μ = ∫ ω, (h * ⇑D) ω ∂μ := by
-          rw [← integral_indicator hAm]
-          refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-          by_cases hω : ω ∈ A <;> simp [hh, Set.indicator, hω]
-      _ = ∫ ω, (μ[h * ⇑D | (natFiltration hBmeas) T]) ω ∂μ :=
-          (integral_condExp ((natFiltration hBmeas).le T)).symm
-      _ = ∫ ω, (h * F) ω ∂μ :=
-          integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hhsm hhD hD1)
-      _ = ∫ ω in A, F ω * (X u ω - X s ω) ∂μ := by
-          rw [← integral_indicator hAm]
-          refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-          by_cases hω : ω ∈ A <;> simp [hh, Set.indicator, hω, mul_comm]
-  have hFgint : Integrable (fun ω ↦ F ω * (X u ω - X s ω)) μ :=
-    ((Lp.memLp D).condExp one_le_two).integrable_mul hg2
-  calc ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ
-      = ∫ ω in A, (F ω * (X u ω - X s ω) - (X u ω - X s ω)) ∂μ :=
-        setIntegral_congr_ae hAm (hφ.mono fun ω h _ ↦ by rw [h]; ring)
-    _ = 0 := by
-        rw [integral_sub hFgint.integrableOn hgint.integrableOn, ← hFg, ← hQg', hQg, hμg, sub_zero]
+  have hD : ∫ ω, D ω ∂μ = 1 := by
+    have h1 : ENNReal.ofReal (∫ ω, D ω ∂μ) = 1 := by
+      rw [ofReal_integral_eq_lintegral_ofReal hD1 hD0, ← setLIntegral_univ, ← withDensity_apply _
+        MeasurableSet.univ, ← hQD, measure_univ]
+    exact (ENNReal.ofReal_eq_one.1 h1)
+  obtain ⟨φ, hφ⟩ := exists_itoIntegral_eq_condExp_sub_one hB hBmeas hBcont T D hD
+  have hφz := h φ hφ
+  have hF1 : μ[D | (natFiltration hBmeas) T] =ᵐ[μ] fun _ ↦ 1 := by
+    filter_upwards [hφ, Lp.coeFn_zero ℝ 2 μ] with ω h1 h2
+    rw [hφz, map_zero, h2] at h1
+    simp only [Pi.zero_apply] at h1
+    linarith
+  refine @Measure.ext Ω ((natFiltration hBmeas) T) _ _ fun A hA ↦ ?_
+  rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA]
+  have hAm := (natFiltration hBmeas).le T A hA
+  rw [hQD, withDensity_apply _ hAm, ← ofReal_integral_eq_lintegral_ofReal hD1.integrableOn
+    (ae_restrict_of_ae hD0), ← setIntegral_condExp ((natFiltration hBmeas).le T) hD1 hA,
+    setIntegral_congr_ae hAm (hF1.mono fun ω h _ ↦ h)]
+  simp
+
+/-- **Uniqueness for a family with no common orthogonal exposure.** Each
+martingale's terminal increment is a Brownian integral. If only the zero
+kernel vanishes against every volatility, a common martingale probability
+with a square-integrable density must agree at maturity. The null set in the
+product test may depend on the asset. -/
+theorem trim_eq_of_martingales_withDensity (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (T : ℝ≥0) {J : Type*} {Y : J → ℝ≥0 → Ω → ℝ}
+    (hX : ∀ j, Martingale (Y j) (natFiltration hBmeas) μ)
+    (ψ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hψ : ∀ j, (fun ω ↦ Y j T ω - Y j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (ψ j))
+    (hψ0 : ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (∀ j, (fun z ↦ φ z * ψ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) →
+      φ = 0)
+    (D : Lp ℝ 2 μ) (hD0 : ∀ᵐ ω ∂μ, 0 ≤ D ω) {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
+    (hQ : ∀ j, Martingale (fun t ↦ Y j (min t T)) (natFiltration hBmeas) Q) :
+    Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
+  refine trim_eq_of_density_kernel_eq_zero hB hBmeas hBcont T D hD0 hQD fun φ hφ ↦ ?_
+  refine hψ0 φ fun j ↦ ae_mul_eq_zero_of_orthogonal_increments hB hBmeas T
+    (hX j) (ψ j) φ (hψ j) ?_
+  intro s u hsu huT A hA
+  refine (hX j).setIntegral_mul_increment_of_density D hD0 hQD (hQ j) hφ hsu huT hA ?_
+  obtain ⟨χ, _, hc⟩ := exists_rectIntegrand hB hBmeas T (hX j) (ψ j) (hψ j)
+    hsu huT MeasurableSet.univ
+  rw [Set.indicator_univ] at hc
+  exact (Lp.memLp _).ae_eq hc
 
 /-- **Uniqueness of the martingale measure with a square-integrable density.** Let `X` be a
 martingale of the Brownian filtration with `X_T − X_0 = ∫₀ᵀ ψ dB`, `ψ ≠ 0` almost everywhere,
@@ -331,31 +353,12 @@ theorem trim_eq_of_martingale_withDensity (hBcont : ∀ ω, Continuous fun s : �
     (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
     (hQ : Martingale (fun t ↦ X (min t T)) (natFiltration hBmeas) Q) :
     Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  have hD1 : Integrable D μ := (Lp.memLp D).integrable one_le_two
-  have hD : ∫ ω, D ω ∂μ = 1 := by
-    have h1 : ENNReal.ofReal (∫ ω, D ω ∂μ) = 1 := by
-      rw [ofReal_integral_eq_lintegral_ofReal hD1 hD0, ← setLIntegral_univ, ← withDensity_apply _
-        MeasurableSet.univ, ← hQD, measure_univ]
-    exact (ENNReal.ofReal_eq_one.1 h1)
-  obtain ⟨φ, hφ⟩ := exists_itoIntegral_eq_condExp_sub_one hB hBmeas hBcont T D hD
-  have hφψ := ae_mul_eq_zero_of_orthogonal_increments hB hBmeas T hX ψ φ hψ
+  refine trim_eq_of_density_kernel_eq_zero hB hBmeas hBcont T D hD0 hQD fun φ hφ ↦ ?_
+  have h := ae_mul_eq_zero_of_orthogonal_increments hB hBmeas T hX ψ φ hψ
     fun hsu huT _ hA ↦ setIntegral_itoIntegral_mul_increment_eq_zero hB hBmeas T hX ψ hψ hX0 D hD0
       hQD hQ hφ hsu huT hA
-  have hφz : φ = 0 := by
-    refine Lp.eq_zero_iff_ae_eq_zero.2 ?_
-    filter_upwards [hφψ, hψ0] with z h1 h2
-    simpa [h2] using h1
-  have hF1 : μ[D | (natFiltration hBmeas) T] =ᵐ[μ] fun _ ↦ 1 := by
-    filter_upwards [hφ, Lp.coeFn_zero ℝ 2 μ] with ω h1 h2
-    rw [hφz, map_zero, h2] at h1
-    simp only [Pi.zero_apply] at h1
-    linarith
-  refine @Measure.ext Ω ((natFiltration hBmeas) T) _ _ fun A hA ↦ ?_
-  rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA]
-  have hAm := (natFiltration hBmeas).le T A hA
-  rw [hQD, withDensity_apply _ hAm, ← ofReal_integral_eq_lintegral_ofReal hD1.integrableOn
-    (ae_restrict_of_ae hD0), ← setIntegral_condExp ((natFiltration hBmeas).le T) hD1 hA,
-    setIntegral_congr_ae hAm (hF1.mono fun ω h _ ↦ h)]
-  simp
+  refine Lp.eq_zero_iff_ae_eq_zero.2 ?_
+  filter_upwards [h, hψ0] with z h1 h2
+  simpa [h2] using h1
 
 end MathFinLib

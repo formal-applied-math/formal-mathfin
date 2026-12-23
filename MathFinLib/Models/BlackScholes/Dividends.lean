@@ -156,7 +156,7 @@ theorem bs_dividends_call_eq_bsDivCallPrice {Ω : Type*} {mΩ : MeasurableSpace 
       h.σ_pos h.T_pos]
   exact bs_dividends_price_eq_bsGarmanCallFormula h
 
-/-! ## Quanto correction (folded from `Quanto.lean`)
+/-! ## Quanto correction
 
 A **quanto** is a derivative paying a function of a foreign asset in domestic
 currency. Under the domestic risk-neutral measure, the foreign asset acquires

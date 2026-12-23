@@ -263,6 +263,382 @@
         "formalization_status": "full",
         "formalization_scope": "MathFinLib compatibility theorem for the existing conditional pricing functional and a DCF gains martingale. The pathwise representation hypothesis identifies the contract's present value with the discounted gains at the cutoff less the accumulated discounted payments through the valuation date. The conclusion is almost sure under the given measure."
       }
+    },
+    {
+      "id": "mf-dcf-cutoff-schedule-value",
+      "name": "Discounted Cash Flow of a Cutoff Schedule",
+      "description": "For a contract paying the DCF cashflows on the integer grid and a continuation payoff at the cutoff, its conditional ex-dividend value under an equivalent martingale measure of the DCF discounted gains equals the DCF ex-payment value at an earlier date, for matching deflators and information.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.DynamicValue\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.DCF MeasureTheory\nopen scoped NNReal BigOperators\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  {r : ℕ → ℝ} {CF V : ℕ → Ω → ℝ} {a : ℕ → Payoff ι} {t u : ℕ}\n\ntheorem dcf_cutoff_schedule_value {P Q : Measure Ω} {F : Filtration ℕ m}\n    {T : ℕ} (htu : t < u) (hu : u ≤ T)\n    (hQ : IsEMM F P (discountedGains r CF V) T Q)\n    (hr : ∀ i < T, 0 < 1 + r i)\n    (hCF : ∀ i ≤ t, Integrable (CF i) Q) (hknown : ∀ i ≤ t, Measurable[F i] (CF i))\n    (hF : M.𝓕 t = F t)\n    (hD : ∀ i ≤ u, ∀ ω, M.deflator i ω = (discountDenom r 0 i)⁻¹)\n    (hCFpay : ∀ i ≤ u, ∀ ω, CF i ω = (a i).eval (scenarioAt M.asset ω))\n    (b : Payoff ι) (hV : ∀ ω, V u ω = b.eval (scenarioAt M.asset ω)) :\n    M.exDividendPriceAt Q t ((payFlows (fun i ↦ i) a (u + 1)).both (.pay u b)) =ᵐ[Q] V t :=\n  DCF.exDividendPriceAt_payFlows_withContinuation htu hu hQ hr hCF hknown hF hD hCFpay b hV\n"
+      },
+      "metadata": {
+        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4, Theorem 1.2 for the valuation recursion. The library realizes the cutoff continuation as a dated payment.",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. For a market interpretation, the same law must price the traded assets through the cutoff and each deflated amount must be integrable and known by its due date, including the continuation. Matching information only at valuation does not establish payment-date observability."
+      }
+    },
+    {
+      "id": "mf-dcf-subjective-transversality-exact-ui",
+      "name": "Subjective Transversality with an Unbounded Likelihood Ratio",
+      "description": "For a nonnegative subjective deflated supermartingale dominated by an integrable pricing sequence with conditional transversality, subjective conditional transversality is equivalent to uniform integrability under the subjective law. The subjective law is absolutely continuous with respect to the pricing law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.TransversalityUI\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {X Y : ℕ → Ω → ℝ}\n\ntheorem dcf_subjective_transversality_exact_ui\n    (hPQ : P ≪ Q) (hX : ∀ n, Integrable (X n) Q) (hY : Supermartingale Y F P)\n    (hord : ∀ n, ∀ᵐ ω ∂Q, 0 ≤ Y n ω ∧ Y n ω ≤ X n ω)\n    (hTV : RiskNeutralTransversality Q F 1 X) :\n    RiskNeutralTransversality P F 1 Y ↔ UnifIntegrable Y 1 P :=\n  DCF.subjective_transversality_iff_unifIntegrable hPQ hX hY hord hTV\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "Billingsley1995",
+            "locator": "§16"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Billingsley, Probability and Measure, §16",
+        "formalization_scope": "Discrete dates and a common filtration. Almost-sure conditional transversality follows from the cutoff monotonicity supplied by the supermartingale. The likelihood ratio need not be bounded. Ordered positive stochastic discount accounts are a specialization."
+      }
+    },
+    {
+      "id": "mf-dcf-subjective-transversality-ordered-rates",
+      "name": "Uniform Integrability Criterion with Ordered Stochastic Rates",
+      "description": "Assume a nonnegative firm value, positive gross risk-free rates, nonnegative periodwise risk premia, integrable pricing-law deflated values and pricing-law transversality. If the subjective law is absolutely continuous with respect to the pricing law and subjective deflated values form a supermartingale, subjective conditional transversality is equivalent to uniform integrability.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.TransversalityUI\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {X Y : ℕ → Ω → ℝ}\n\ntheorem dcf_subjective_transversality_ordered_rates\n    {r k V : ℕ → Ω → ℝ} (hPQ : P ≪ Q)\n    (hr : ∀ᵐ ω ∂Q, ∀ n, 0 < 1 + r n ω)\n    (hk : ∀ᵐ ω ∂Q, ∀ n, r n ω ≤ k n ω)\n    (hV : ∀ n, ∀ᵐ ω ∂Q, 0 ≤ V n ω)\n    (hQ : ∀ n, Integrable (fun ω ↦ V n ω / discountDenom (fun j ↦ r j ω) 0 n) Q)\n    (hP : Supermartingale (fun n ω ↦ V n ω / discountDenom (fun j ↦ k j ω) 0 n) F P)\n    (hTV : RiskNeutralTransversality Q F (fun n ω ↦ discountDenom (fun j ↦ r j ω) 0 n) V) :\n    RiskNeutralTransversality P F (fun n ω ↦ discountDenom (fun j ↦ k j ω) 0 n) V ↔\n      UnifIntegrable (fun n ω ↦ V n ω / discountDenom (fun j ↦ k j ω) 0 n) 1 P :=\n  DCF.subjective_transversality_iff_unifIntegrable_of_ordered_rates hPQ hr hk hV hQ hP hTV\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "Billingsley1995",
+            "locator": "§16"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Billingsley, Probability and Measure, §16",
+        "formalization_scope": "The accounts compound the actual periodwise stochastic rates. The subjective law is absolutely continuous with respect to the pricing law, and the pricing-law deflated values are integrable at each date."
+      }
+    },
+    {
+      "id": "mf-dcf-infinite-value-via-uniform-integrability",
+      "name": "Subjective Infinite-Horizon Value by Uniform Integrability",
+      "description": "With ordered positive discount accounts, absolute continuity, risk-neutral conditional transversality and nonnegative subjective deflated payouts, the subjective pricing recursion and uniform integrability imply that the conditional sum of deflated future payouts converges almost surely to the current deflated value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.TransversalityUI\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {X Y : ℕ → Ω → ℝ}\n\ntheorem dcf_infinite_value_via_uniform_integrability\n    {B K C V : ℕ → Ω → ℝ} (hPQ : P ≪ Q)\n    (hB : ∀ n, ∀ᵐ ω ∂Q, 0 < B n ω ∧ B n ω ≤ K n ω ∧ 0 ≤ V n ω)\n    (hQ : ∀ n, Integrable (fun ω ↦ V n ω / B n ω) Q)\n    (hP : ∀ n, Integrable (fun ω ↦ V n ω / K n ω) P)\n    (hAdapted : StronglyAdapted F fun n ω ↦ V n ω / K n ω)\n    (hCi : ∀ n, Integrable (fun ω ↦ C (n + 1) ω / K (n + 1) ω) P)\n    (hCnn : ∀ n, ∀ᵐ ω ∂P, 0 ≤ C (n + 1) ω / K (n + 1) ω)\n    (hStep : ∀ n, (fun ω ↦ V n ω / K n ω) =ᵐ[P]\n      P[(fun ω ↦ C (n + 1) ω / K (n + 1) ω) +\n        (fun ω ↦ V (n + 1) ω / K (n + 1) ω) | F n])\n    (hTV : RiskNeutralTransversality Q F B V)\n    (hUI : UnifIntegrable (fun n ω ↦ V n ω / K n ω) 1 P) (t : ℕ) :\n    ∀ᵐ ω ∂P, Tendsto (fun n ↦ ∑ s ∈ Finset.Ioc t (t + n),\n      P[(fun x ↦ C s x / K s x) | F t] ω) atTop (𝓝 (V t ω / K t ω)) :=\n  DCF.infinite_deflated_valuation_of_unifIntegrable hPQ hB hQ hP hAdapted hCi hCnn hStep hTV hUI t\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "Billingsley1995",
+            "locator": "§16"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Billingsley, Probability and Measure, §16",
+        "formalization_scope": "Nonnegative firm values, integrability of the deflated quantities under the indicated laws and subjective adaptedness are explicit. The nonnegative deflated payouts provide the supermartingale through the one-step recursion."
+      }
+    },
+    {
+      "id": "mf-dcf-fundamental-value-recursion",
+      "name": "Fundamental Value Satisfies the Deflated Pricing Recursion",
+      "description": "With a nonnegative integrable adapted solution of the deflated recursive valuation, the fundamental value of integrable nonnegative deflated payouts is itself a nonnegative integrable adapted solution.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.FundamentalValue\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {C V : ℕ → Ω → ℝ}\n\ntheorem dcf_fundamental_value_recursion (h : NonnegativeDeflatedValuation Q F C V) : NonnegativeDeflatedValuation Q F C (fundamentalDeflatedValue Q F C) :=\n  h.fundamental\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "BlanchardWatson1982",
+            "locator": "§I, equations (2)–(3)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "formalization_scope": "One valuation probability law in discrete time. An admitted solution bounds the chronological partial sums. The conditional limit preserves the pricing recursion."
+      }
+    },
+    {
+      "id": "mf-dcf-fundamental-value-residual-martingale",
+      "name": "Fundamental Deflated Value and the Martingale Residual",
+      "description": "The difference between an admitted nonnegative deflated value and the fundamental value of its nonnegative payouts is a nonnegative martingale under the valuation law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.FundamentalValue\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {C V : ℕ → Ω → ℝ}\n\ntheorem dcf_fundamental_value_residual_martingale (h : NonnegativeDeflatedValuation Q F C V) :\n    Martingale (V - fundamentalDeflatedValue Q F C) F Q ∧\n      ∀ t, 0 ≤ᵐ[Q] V t - fundamentalDeflatedValue Q F C t :=\n  h.residual_martingale\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "BlanchardWatson1982",
+            "locator": "§I, equations (2)–(3)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "formalization_scope": "The fundamental value is the supremum of the conditional values of deflated payments through finite cutoffs. Admissibility requires integrability, adaptedness of the value and the one-step conditional pricing recursion."
+      }
+    },
+    {
+      "id": "mf-dcf-fundamental-value-continuation-limit",
+      "name": "Continuation Limit Equals the Fundamental-Value Residual",
+      "description": "At each fixed date the conditional expectations of future deflated values converge almost surely to the difference between current deflated value and fundamental value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.FundamentalValue\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {C V : ℕ → Ω → ℝ}\n\ntheorem dcf_fundamental_value_continuation_limit (h : NonnegativeDeflatedValuation Q F C V) (t : ℕ) :\n    ∀ᵐ ω ∂Q, Tendsto (fun n ↦ Q[V (t + n) | F t] ω) atTop\n      (𝓝 (V t ω - fundamentalDeflatedValue Q F C t ω)) :=\n  h.tendsto_continuation t\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "BlanchardWatson1982",
+            "locator": "§I, equations (2)–(3)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "formalization_scope": "The deflated payouts and value are nonnegative, with datewise integrability and an adapted value satisfying the one-step conditional pricing equation."
+      }
+    },
+    {
+      "id": "mf-dcf-fundamental-value-transversal-uniqueness",
+      "name": "Uniqueness of the Transversal Fundamental Valuation",
+      "description": "Two nonnegative integrable adapted deflated values satisfying the same payout recursion and conditional transversality coincide almost surely at each date under the given law.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.FundamentalValue\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n  {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {F : Filtration ℕ mΩ} {C V : ℕ → Ω → ℝ}\n\ntheorem dcf_fundamental_value_transversal_uniqueness (h : NonnegativeDeflatedValuation Q F C V) {W : ℕ → Ω → ℝ} (hw : NonnegativeDeflatedValuation Q F C W)\n    (hv : RiskNeutralTransversality Q F 1 V) (htw : RiskNeutralTransversality Q F 1 W) :\n    ∀ t, V t =ᵐ[Q] W t :=\n  h.transversal_unique hw hv htw\n"
+      },
+      "metadata": {
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2, equations (1.9)–(1.10) for the valuation recursion"
+          },
+          {
+            "key": "BlanchardWatson1982",
+            "locator": "§I, equations (2)–(3)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, second-edition draft of 11 June 2026, §1.4.4. Blanchard and Watson, Bubbles, Rational Expectations and Financial Markets, §I, (2)–(3)",
+        "formalization_scope": "The two admitted values use the same nonnegative deflated payouts, information and probability law. Both are identified with the fundamental value."
+      }
+    },
+    {
+      "id": "mf-dcf-valuation-eq-iff-conditional-transversality",
+      "name": "Uniqueness of transversal DCF prices",
+      "description": "For fixed integrable cash flows and nonzero deterministic gross factors, a price process satisfying the pricing recursion agrees almost surely at every date with transversal reference prices exactly when it is itself transversal.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.DCFValueUniqueness\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M]\n  {F : Filtration ℕ m} {CF V W : ℕ → Ω → ℝ} {k : ℕ → ℝ}\n\ntheorem dcf_valuation_eq_iff_conditional_transversality\n    (hCF : ∀ i, Integrable (CF (i+1)) M)\n    (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)\n    (hknownV : ∀ i, Measurable[F i] (V i))\n    (hknownW : ∀ i, Measurable[F i] (W i))\n    (hgross : ∀ i, 1+k i ≠ 0)\n    (hstepV : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i])\n    (hstepW : ∀ i, (1+k i) • W i =ᵐ[M] M[CF (i+1) + W (i+1) | F i])\n    (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[W (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) :\n    (∀ t, V t =ᵐ[M] W t) ↔\n      (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n        (M[V (t+n) | F t]) ω / discountDenom k t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.valuation_eq_iff_conditional_transversality hCF hV hW hknownV hknownW hgross hstepV hstepW htvW\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Problems 1.8 and 1.10",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Problems 1.8 and 1.10"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. For fixed integrable cash flows and nonzero deterministic gross factors, a price process satisfying the pricing recursion agrees almost surely at every date with transversal reference prices exactly when it is itself transversal."
+      },
+      "domain": "mathematical_finance"
+    },
+    {
+      "id": "mf-dcf-adjusted-continuation",
+      "name": "Deterministic continuation under market-value financing",
+      "description": "For the deterministic family of levered values 1 + c (23/20)^t, the continuation discounted at 23/20 tends to c (23/20)^t at valuation date t.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.MilesEzzellDeterministicExample\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF MathFinLib.DCF.MilesEzzellDeterministicExample\nopen scoped Topology\n\ntheorem dcf_adjusted_continuation (c : ℝ) (t : ℕ) :\n    Tendsto (fun n : ℕ => value c (t+n)/(23/20:ℝ)^n) atTop\n      (𝓝 (c*(23/20:ℝ)^t)) := by\n  exact MathFinLib.DCF.MilesEzzellDeterministicExample.adjusted_continuation c t\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorem 2.13"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. For the deterministic family of levered values 1 + c (23/20)^t, the continuation discounted at 23/20 tends to c (23/20)^t at valuation date t."
+      },
+      "domain": "mathematical_finance"
+    },
+    {
+      "id": "mf-dcf-miles-ezzell-constant-value-exists",
+      "name": "Existence of a transversal solution of the perpetual Miles–Ezzell recursion",
+      "description": "Under constant conditional growth below the tax-adjusted rate, nonnegative gross growth and a positive adjusted gross rate, the stated multiple of adapted integrable unlevered cash flows is integrable, adapted, satisfies the adjusted pricing recursion and has vanishing adjusted continuation.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.MilesEzzellExistence\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M]\n  {F : Filtration ℕ m} {CF : ℕ → Ω → ℝ} {g k A : ℕ → ℝ}\n\ntheorem dcf_milesEzzell_constant_value_exists\n    {τ : ℝ → ℝ} {Bu Xu : ℕ → Ω → ℝ} {gQ r τ₀ l : ℝ}\n    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) M)\n    (hknown : ∀ i, Measurable[F i] (firmCashFlowAfterTax τ Bu Xu i))\n    (hg : ∀ i, M[firmCashFlowAfterTax τ Bu Xu (i+1) | F i] =ᵐ[M]\n      (1+gQ) • firmCashFlowAfterTax τ Bu Xu i)\n    (hg0 : 0 ≤ 1+gQ) (hb : 0 < 1+(r-τ₀*r*l)) (hgb : gQ < r-τ₀*r*l) :\n    (∀ i, Integrable ((((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i)) M) ∧\n    (∀ i, Measurable[F i] ((((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i))) ∧\n    (∀ i, (1+(r-τ₀*r*l)) • (((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu i) =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + (((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu (i+1)) | F i]) ∧\n    (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[(((1+gQ)/(r-τ₀*r*l-gQ)) • firmCashFlowAfterTax τ Bu Xu (t+n)) | F t]) ω /\n        discountDenom (fun _ => r-τ₀*r*l) t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.milesEzzell_constant_value_exists hCF hknown hg hg0 hb hgb\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorem 2.13"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. Under constant conditional growth below the tax-adjusted rate, nonnegative gross growth and a positive adjusted gross rate, the stated multiple of adapted integrable unlevered cash flows is integrable, adapted, satisfies the adjusted pricing recursion and has vanishing adjusted continuation."
+      },
+      "domain": "mathematical_finance"
+    },
+    {
+      "id": "mf-dcf-miles-ezzell-residual-identity",
+      "name": "Miles–Ezzell residual identity",
+      "description": "Given the one-period pricing and change-of-measure identities and a nonzero levered value, the WACC equals the Miles–Ezzell rate plus the stated correction for an integrable next-date residual in the assumed decomposition.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.MilesEzzellResidual\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF W : ℕ → Ω → ℝ} {H : Ω → ℝ}\n  {t : ℕ} {a b k B : ℝ}\n\ntheorem dcf_milesEzzell_residual_identity\n    {τ : ℝ → ℝ} {Bu Xu : ℕ → Ω → ℝ} {r τ₀ l : ℝ}\n    (hequiv : MathFinLib.IsEquivProbMeasure P Q)\n    (hk : 1+k ≠ 0) (hr : 1+r ≠ 0)\n    (hWne : ∀ᵐ ω ∂P, W t ω ≠ 0)\n    (hCP : Integrable (firmCashFlowAfterTax τ Bu Xu (t+1)) P)\n    (hCQ : Integrable (firmCashFlowAfterTax τ Bu Xu (t+1)) Q)\n    (hHP : Integrable H P) (hHQ : Integrable H Q)\n    (hdec : W (t+1) =ᵐ[Q] B • firmCashFlowAfterTax τ Bu Xu (t+1) + H)\n    (hc : Q[firmCashFlowAfterTax τ Bu Xu (t+1) | F t] =ᵐ[Q]\n      ((1+r)/(1+k)) • P[firmCashFlowAfterTax τ Bu Xu (t+1) | F t])\n    (hw : (1+(r-τ₀*r*l)) • W t =ᵐ[Q]\n      Q[firmCashFlowAfterTax τ Bu Xu (t+1) + W (t+1) | F t]) :\n    waccCostOfCapital P F τ Bu Xu W t =ᵐ[P] fun ω =>\n      (1+k)*(1+(r-τ₀*r*l))/(1+r)-1 +\n        ((P[H | F t]) ω - ((1+k)/(1+r)) * (Q[H | F t]) ω) / W t ω := by\n  exact MathFinLib.DCF.milesEzzell_residual_identity hequiv hk hr hWne hCP hCQ hHP hHQ hdec hc hw\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorems 2.3 and 2.13 (background)",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorems 2.3 and 2.13"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. Given the one-period pricing and change-of-measure identities and a nonzero levered value, the WACC equals the Miles–Ezzell rate plus the stated correction for an integrable next-date residual in the assumed decomposition."
+      },
+      "domain": "mathematical_finance"
+    },
+    {
+      "id": "mf-dcf-miles-ezzell-perpetual-from-unlevered",
+      "name": "Perpetual Miles–Ezzell adjustment",
+      "description": "Under the stated tax and market-value financing assumptions, conditional growth of unlevered cash flows, convergent price-dividend ratios and the two continuation limits, deterministic unlevered capital costs imply the Miles–Ezzell WACC at each date almost surely.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.PerpetualAdjustmentProof\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF V W : ℕ → Ω → ℝ} {g k a b A B : ℕ → ℝ}\nvariable {τ : ℝ → ℝ} {τ₀ : ℝ} {Bu Bl Xu Xl D Vu Vl : ℕ → Ω → ℝ}\n  {r l : ℕ → ℝ}\n\ntheorem dcf_milesEzzell_perpetual_from_unlevered\n    (hequiv : MathFinLib.IsEquivProbMeasure P Q)\n    (hrate : ∀ z, τ z = τ₀)\n    (hbase : ∀ i ω, Bl (i+1) ω = Bu (i+1) ω - debtInterest D r (i+1) ω)\n    (hpre : ∀ i ω, Xu (i+1) ω = Xl (i+1) ω)\n    (hu : ∀ T, ValuationInputs P F (firmCashFlowAfterTax τ Bu Xu) Vu k T)\n    (huQ : ∀ T, ValuationInputs Q F (firmCashFlowAfterTax τ Bu Xu) Vu r T)\n    (hlQ : ∀ T, ValuationInputs Q F (firmCashFlowAfterTax τ Bl Xl) Vl r T)\n    (hP : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) P)\n    (hQ : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) Q)\n    (hknown : ∀ i, Measurable[F i] (firmCashFlowAfterTax τ Bu Xu i))\n    (hD : ∀ i, Integrable (D i) Q)\n    (hDknown : ∀ i, Measurable[F i] (D i))\n    (hratio : ∀ i, debtRatio D Vl i =ᵐ[Q] fun _ => l i)\n    (hg : ∀ i, P[firmCashFlowAfterTax τ Bu Xu (i+1) | F i] =ᵐ[P]\n      (1+g i) • firmCashFlowAfterTax τ Bu Xu i)\n    (hposg : ∀ i, 0 ≤ 1+g i) (hposk : ∀ i, 0 < 1+k i)\n    (hadj : ∀ i, 1+(r i-τ₀*r i*l i) ≠ 0)\n    (hLA : ∀ i, Tendsto (fun n => cashFlowValueMultiplier g k i (i+n)) atTop (𝓝 (A i)))\n    (hLB : ∀ i, Tendsto (fun n => cashFlowValueMultiplier\n      (fun j => (1+r j)*(1+g j)/(1+k j)-1)\n      (fun j => r j-τ₀*r j*l j) i (i+n)) atTop (𝓝 (B i)))\n    (htu : ∀ i, ∀ᵐ ω ∂P, Tendsto (fun n =>\n      (P[Vu (i+n) | F i]) ω / discountDenom k i (i+n)) atTop (𝓝 0))\n    (htl : ∀ i, ∀ᵐ ω ∂Q, Tendsto (fun n =>\n      (Q[Vl (i+n) | F i]) ω /\n        discountDenom (fun j => r j-τ₀*r j*l j) i (i+n)) atTop (𝓝 0)) :\n    ∀ i, waccCostOfCapital P F τ Bu Xu Vl i =ᵐ[P]\n      fun _ => (1+k i)*(1-τ₀*r i*l i/(1+r i))-1 := by\n  exact MathFinLib.DCF.milesEzzell_perpetual_from_unlevered hequiv hrate hbase hpre hu huQ hlQ hP hQ hknown hD hDknown hratio hg hposg hposk hadj hLA hLB htu htl\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorem 2.13"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Infinite-horizon extension or illustration of the cited background, not a claim that the book states this version. Under the stated tax and market-value financing assumptions, conditional growth of unlevered cash flows, convergent price-dividend ratios and the two continuation limits, deterministic unlevered capital costs imply the Miles–Ezzell WACC at each date almost surely."
+      },
+      "domain": "mathematical_finance"
+    },
+    {
+      "id": "mf-dcf-market-value-debt-uniqueness",
+      "name": "Uniqueness under market-value financing",
+      "domain": "mathematical_finance",
+      "description": "Given reference prices satisfying the financing-specific transversality condition, prices satisfying the same adjusted recursion agree with them almost surely at every date exactly when they too satisfy that limit.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.MilesEzzellUniqueness\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M] {F : Filtration ℕ m}\n  {V W : ℕ → Ω → ℝ}\n\ntheorem dcf_milesEzzell_values_eq_iff_adjusted_transversality\n    {τ : ℝ → ℝ} {τ₀ : ℝ} {Bu Xu : ℕ → Ω → ℝ} {r l : ℕ → ℝ}\n    (hCF : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu (i+1)) M)\n    (hV : ∀ i, Integrable (V i) M) (hW : ∀ i, Integrable (W i) M)\n    (hknownV : ∀ i, Measurable[F i] (V i))\n    (hknownW : ∀ i, Measurable[F i] (W i))\n    (hgross : ∀ i, 1+(r i-τ₀*r i*l i) ≠ 0)\n    (hstepV : ∀ i, (1+(r i-τ₀*r i*l i)) • V i =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + V (i+1) | F i])\n    (hstepW : ∀ i, (1+(r i-τ₀*r i*l i)) • W i =ᵐ[M]\n      M[firmCashFlowAfterTax τ Bu Xu (i+1) + W (i+1) | F i])\n    (htvW : ∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n      (M[W (t+n) | F t]) ω /\n        discountDenom (fun j => r j-τ₀*r j*l j) t (t+n)) atTop (𝓝 0)) :\n    (∀ t, V t =ᵐ[M] W t) ↔\n      (∀ t, ∀ᵐ ω ∂M, Tendsto (fun n =>\n        (M[V (t+n) | F t]) ω /\n          discountDenom (fun j => r j-τ₀*r j*l j) t (t+n)) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.milesEzzell_values_eq_iff_adjusted_transversality hCF hV hW hknownV hknownW hgross hstepV hstepW htvW\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorem 2.13 (background)",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorem 2.13"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Research extension, not a statement attributed to the cited source. Given reference prices satisfying the financing-specific transversality condition, prices satisfying the same adjusted recursion agree with them almost surely at every date exactly when they too satisfy that limit."
+      }
+    },
+    {
+      "id": "mf-dcf-bounded-price-dividend",
+      "name": "Transversality from a uniform price-dividend bound",
+      "domain": "mathematical_finance",
+      "description": "For nonnegative values bounded at future payment dates by a fixed positive multiple of cash flow, the one-period equation with deterministic positive gross rates implies conditional transversality without a growth assumption.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.BoundedPriceDividend\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω]\n  {M : Measure Ω} [IsProbabilityMeasure M] {F : Filtration ℕ m}\n  {CF V : ℕ → Ω → ℝ} {k : ℕ → ℝ} {A : ℝ} {t : ℕ}\n\ntheorem dcf_bounded_price_dividend\n  (ha : 0 < A)\n  (hc : ∀ i, Integrable (CF (i+1)) M)\n  (hv : ∀ i, Integrable (V i) M)\n  (ht : Measurable[F t] (V t))\n  (hn : ∀ i, 0 ≤ᵐ[M] V i)\n  (hb : ∀ i, V (i+1) ≤ᵐ[M] A • CF (i+1))\n  (hk : ∀ i, 0 < 1 + k i)\n  (hp : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i]) :\n    ∀ᵐ w ∂M, Tendsto (fun n =>\n      (M[V (t+n) | F t]) w / discountDenom k t (t+n)) atTop (𝓝 0) := by\n  exact MathFinLib.DCF.BoundedRatio.transversality ha hc hv ht hn hb hk hp\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Chapter 1",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Chapter 1"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Research extension, not a statement attributed to the cited source. For nonnegative values bounded at future payment dates by a fixed positive multiple of cash flow, the one-period equation with deterministic positive gross rates implies conditional transversality without a growth assumption."
+      }
+    },
+    {
+      "id": "mf-dcf-perpetual-equivalences",
+      "name": "Five equivalent conditions for perpetual DCF valuation",
+      "domain": "mathematical_finance",
+      "description": "For equivalent measures, both pricing recursions, nonzero martingale-like cash flows, deterministic positive gross factors and Q-transversality, P-transversality is equivalent to positive deterministic price-dividend ratios, agreement on next payments, agreement on every payment, and classical DCF valuation at all dates.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.PerpetualEquivalences\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\nopen MathFinLib.DCF.LaitenbergerLoeffler\n\nvariable {Ω : Type*} [m : MeasurableSpace Ω] {P Q : Measure Ω}\n  [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n  {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {g k r : ℕ → ℝ}\n\ntheorem dcf_perpetual_equivalences\n    (he : IsEquivProbMeasure P Q)\n    (cp : ∀ i, Integrable (CF i) P) (cq : ∀ i, Integrable (CF i) Q)\n    (vp : ∀ i, Integrable (V i) P) (vq : ∀ i, Integrable (V i) Q)\n    (mc : ∀ i, Measurable[F i] (CF i)) (mv : ∀ i, Measurable[F i] (V i))\n    (nz : ∀ i, ∀ᵐ w ∂P, CF i w ≠ 0)\n    (hg : ∀ i, P[CF (i+1) | F i] =ᵐ[P] (1+g i) • CF i)\n    (gp : ∀ i, 0 < 1+g i) (kp : ∀ i, 0 < 1+k i) (rp : ∀ i, 0 < 1+r i)\n    (hp : ∀ i, (1+k i) • V i =ᵐ[P] P[CF (i+1) + V (i+1) | F i])\n    (hq : ∀ i, (1+r i) • V i =ᵐ[Q] Q[CF (i+1) + V (i+1) | F i])\n    (qt : TV Q F V r) :\n    (TV P F V k ↔ ∃ A : ℕ → ℝ, ∀ t, 0 < A t ∧ V t =ᵐ[P] A t • CF t) ∧\n    (TV P F V k ↔ ∀ t, SamePayment P Q F CF k r t (t+1)) ∧\n    (TV P F V k ↔ ∀ t s, t < s → SamePayment P Q F CF k r t s) ∧\n    (TV P F V k ↔ ∀ t, ∀ᵐ w ∂P, Tendsto (fun n =>\n      ∑ s ∈ Finset.Ioc t (t+n), (P[CF s | F t]) w / discountDenom k t s)\n        atTop (𝓝 (V t w))) := by\n  exact MathFinLib.DCF.LaitenbergerLoeffler.perpetual_equivalences he cp cq vp vq mc mv nz hg gp kp rp hp hq qt\n"
+      },
+      "metadata": {
+        "reference": "Laitenberger and Löffler (2006), Propositions 1 and 2, as background",
+        "citations": [
+          {
+            "key": "LaitenbergerLoeffler2006",
+            "locator": "Propositions 1 and 2"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Research extension, not a statement attributed to the cited source. For equivalent measures, both pricing recursions, nonzero martingale-like cash flows, deterministic positive gross factors and Q-transversality, P-transversality is equivalent to positive deterministic price-dividend ratios, agreement on next payments, agreement on every payment, and classical DCF valuation at all dates."
+      }
+    },
+    {
+      "id": "mf-dcf-positive-martingale-limits",
+      "name": "Different transversality limits with positive martingale cash flows",
+      "domain": "mathematical_finance",
+      "description": "In the explicit countable exit model, discounted conditional values computed on atoms tend to zero under the pricing law at every date but fail to do so under the subjective law at date zero. This uses explicit sums rather than the general conditional expectation operator.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.PositiveMartingaleExample\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\nopen MathFinLib.DCF.PositiveDCFExample\n\ntheorem dcf_positive_martingale_limits :\n    (∀ t w, Tendsto (discounted true t w) atTop (𝓝 0)) ∧\n    (∀ w, ¬ Tendsto (discounted false 0 w) atTop (𝓝 0)) := by\n  exact MathFinLib.DCF.PositiveDCFExample.counterexample\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Chapter 1",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Chapter 1"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Research extension, not a statement attributed to the cited source. In the explicit countable exit model, discounted conditional values computed on atoms tend to zero under the pricing law at every date but fail to do so under the subjective law at date zero. This uses explicit sums rather than the general conditional expectation operator."
+      }
     }
   ]
 }

@@ -62,17 +62,7 @@ def modules(*, aggregators: bool = False, root: Path = Path(".")) -> list[Path]:
                   and (aggregators or module_name(p.relative_to(root)) not in AGGREGATORS))
 
 
-def is_aggregator(path: Path | str) -> bool:
-    return module_name(Path(path)) in AGGREGATORS
-
-
 def module_doc_text(src: str) -> str | None:
     """The body of a file's module docstring (its first `/-! … -/`), or `None`."""
     m = _MODULE_DOC.search(src)
     return m.group(1) if m else None
-
-
-def module_doc_span(src: str) -> tuple[int, int] | None:
-    """Where the module docstring's body sits in `src`, for tools that rewrite it."""
-    m = _MODULE_DOC.search(src)
-    return (m.start(1), m.end(1)) if m else None

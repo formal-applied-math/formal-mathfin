@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.FTAP.FTAPDiscrete
+public import MathFinLib.Pricing.FTAP.PricingProbVectorsForGains
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 
@@ -209,28 +210,6 @@ theorem integral_eq_zero_of_mem_gainsSubspace (hQ : IsEMM 𝓕 P S T Q) {g : Ω 
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [integral_const_mul, ih, mul_zero]
 
-omit [Finite Ω] [MeasurableSingletonClass Ω] in
-/-- An equivalent martingale measure of a finite sample space with full-support `P` charges every
-state. -/
-theorem IsEMM.pos_singleton (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}) (ω : Ω) : 0 < Q {ω} :=
-  pos_iff_ne_zero.2 fun h0 ↦ (hP ω).ne' (hQ.ac' h0)
-
-omit [Finite Ω] in
-/-- The terminal wealths of the strategies financed by a capital `c` and gains in `G` are the
-elements of `G ⊔ ℝ·1`. -/
-theorem mem_sup_span_one_iff (G : Submodule ℝ (Ω → ℝ)) (w : Ω → ℝ) :
-    w ∈ G ⊔ ℝ ∙ (1 : Ω → ℝ) ↔ ∃ c : ℝ, ∃ h ∈ G, w = fun ω ↦ c + h ω := by
-  constructor
-  · intro hw
-    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 hw
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hz
-    exact ⟨a, y, hy, by funext ω; simp [add_comm]⟩
-  · rintro ⟨c, h, hh, rfl⟩
-    refine Submodule.mem_sup.2 ⟨h, hh, c • 1, Submodule.smul_mem _ _
-      (Submodule.mem_span_singleton_self _), ?_⟩
-    funext ω
-    simp [add_comm]
-
 /-- **Variance-optimal hedging, the characterisation.** Let `Q` be an equivalent martingale measure
 of a finite-state market and `G = gainsSubspace 𝓕 S T` its attainable gains. A pair `(c, g)` of an
 initial capital and a gain is variance-optimal for the claim `X` if and only if `c` is the
@@ -243,7 +222,7 @@ theorem isVarianceOptimal_iff (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0 < P {ω}
         ∀ h ∈ gainsSubspace 𝓕 S T, ∫ ω, (X ω - (c + g ω)) * h ω ∂Q = 0 := by
   have := hQ.isProb
   have hi (f : Ω → ℝ) : Integrable f Q := Integrable.of_finite
-  have hpos := hQ.pos_singleton 𝓕 hP
+  have hpos := hQ.pos_singleton hP
   set G := gainsSubspace 𝓕 S T
   have hwG : g ∈ G → (fun ω ↦ c + g ω) ∈ G ⊔ ℝ ∙ (1 : Ω → ℝ) := fun hg ↦
     (mem_sup_span_one_iff G _).2 ⟨c, g, hg, rfl⟩
@@ -281,7 +260,7 @@ theorem existsUnique_isVarianceOptimal (hQ : IsEMM 𝓕 P S T Q) (hP : ∀ ω, 0
     (X : Ω → ℝ) :
     ∃! p : ℝ × (Ω → ℝ), IsVarianceOptimal Q (gainsSubspace 𝓕 S T) X p.1 p.2 := by
   have := hQ.isProb
-  have hpos := hQ.pos_singleton 𝓕 hP
+  have hpos := hQ.pos_singleton hP
   set G := gainsSubspace 𝓕 S T
   have hsub (c : ℝ) (g : Ω → ℝ) (ω : Ω) : (X ω - c) - g ω = X ω - (c + g ω) := by ring
   obtain ⟨g₀, hg₀, hort₀⟩ := exists_integral_mul_eq_zero Q G fun ω ↦ X ω - ∫ ω', X ω' ∂Q

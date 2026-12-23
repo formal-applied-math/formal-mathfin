@@ -29,10 +29,10 @@ statement that the hedge's capital is the contract's value.
 * At maturity the discounted call price converges, as `t → T⁻`, along every path continuous at
   `T`, to the contract's discounted payoff `pathPV` (`tendsto_hedge_europeanCall_payoff`).
 
-The integral identity is stated on `[0, T']` with `T' < T`; the limit at `T` is a separate
-statement, not an identity of the integral up to `T`. Nothing here says the hedge is an
-admissible self-financing strategy as a structure, or that the Itô integral against `B` equals
-the integral of the delta against the discounted stock.
+The integral identity holds on each strictly pre-maturity interval. The time-to-maturity limit
+is the discounted payoff. `BlackScholesSelfFinancing` constructs the admissible stock-and-bank
+portfolio before maturity. `BlackScholesStockDelta` identifies the terminal square-integrable
+stock integral and its unique stock holding.
 
 ## Main results
 

@@ -385,7 +385,7 @@
           "blueprint": "thm:semistatic-ftap",
           "needs": [],
           "lean": null,
-          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, and the forward implication. The question asks for an entropy-sensitive trading criterion."
+          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, the forward implication, the finite-state converse, and for a bounded stock the Fatou no-free-lunch criterion for calibrated measures without the entropy bound. The question asks for an entropy-sensitive trading criterion."
         }
       },
       "known_results": [
@@ -727,7 +727,8 @@
           "status": "blocked",
           "blueprint": "thm:expected-signature-moment-problem",
           "needs": [
-            "def:path-signature"
+            "def:path-signature",
+            "def:brownian-signature"
           ],
           "lean": null,
           "note": "Needs signatures of Brownian paths and the expected signature."
@@ -892,7 +893,7 @@
             "def:markov-martingale"
           ],
           "lean": null,
-          "note": "Needs Markov martingales for a given filtration; convex order (peacocks) is in the library (MathFinLib.ConvexOrder)."
+          "note": "Needs Markov martingales for a given filtration, and convex order on R^d: the library's MathFinLib.ConvexOrder is for laws on the line."
         }
       }
     },

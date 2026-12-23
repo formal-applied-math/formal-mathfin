@@ -10,6 +10,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
 public import MathFinLib.Probability.Dependence.IndepLimit
+import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 
 /-!
 # The general-integrand Itô integral as a continuous local martingale
@@ -38,6 +39,8 @@ everywhere-continuous local-martingale upgrade in
 
 * `condExp_sup_nulls`: conditioning on `m₁ ⊔ 𝓝` agrees `μ`-almost everywhere with conditioning on
   `m₁`.
+* `martingale_nullAugmentation_of_ac` allows the martingale law to be absolutely continuous
+  with respect to the law used to augment the filtration.
 * `supermartingale_nullAugmentation`: a supermartingale stays one under the null augmentation of
   its filtration.
 * `condExp_itoProcessCLM_min`: the `L²` Itô process frozen at `T` satisfies the martingale
@@ -98,6 +101,20 @@ noncomputable def nullAugmentation (𝓕 : Filtration ℝ≥0 m0) (μ : Measure 
 
 @[simp] lemma nullAugmentation_apply (𝓕 : Filtration ℝ≥0 m0) (i : ℝ≥0) :
     nullAugmentation 𝓕 μ i = 𝓕 i ⊔ nullsAlg m0 μ := rfl
+
+/-- Adding the null events of `μ` preserves every martingale whose law is
+absolutely continuous with respect to `μ`. -/
+theorem martingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
+    {𝓕 : Filtration ℝ≥0 m0} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {X : ℝ≥0 → Ω → E} (hQ : Q ≪ μ) (hX : Martingale X 𝓕 Q) :
+    Martingale X (nullAugmentation 𝓕 μ) Q := by
+  refine martingale_iff_setIntegral_eq.mpr
+    ⟨fun t ↦ (hX.stronglyAdapted t).mono le_sup_left, hX.integrable, ?_⟩
+  intro i j hij A hA
+  obtain ⟨B, hB, he⟩ := exists_ae_eq_of_sup_nulls (m₁ := 𝓕 i) (μ := μ) hA
+  have he' : A =ᵐ[Q] B := hQ.ae_le he
+  rw [setIntegral_congr_set he', setIntegral_congr_set he']
+  exact hX.setIntegral_eq hij hB
 
 /-- **A supermartingale stays one under the null augmentation**: adaptedness is inherited, and
 conditioning on `𝓕 i ⊔ 𝓝` agrees a.e. with conditioning on `𝓕 i` (`condExp_sup_nulls`). -/

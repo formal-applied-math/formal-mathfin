@@ -5,10 +5,14 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLibTest.Automation
+public import MathFinLibTest.Builder
+public import MathFinLibTest.CreditGrid
 public import MathFinLibTest.Manual
 public import MathFinLibTest.MarketFTAP
 public import MathFinLibTest.PortfolioRisk
 public import MathFinLibTest.Readme
+public import MathFinLibTest.TerminalClaim
 
 /-!
 # Tests of the public API

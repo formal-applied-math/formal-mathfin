@@ -89,7 +89,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip (MathFinLib/Models/ModelFree/ModelFreeVariance.lean). Proof: an instance of the law-level Carr–Madan decomposition MathFinLib.integral_log_eq_strip (mf-carr-madan-log-contract-law) for the law of S_T under Q at the strike κ = F: with unit numeraire the market's put and call prices are the Q-expectations of the payoffs (price_europeanPut_of_numeraire_eq_one, price_europeanCall_of_numeraire_eq_one, image measure), and the forward term κ⁻¹(E_Q[S_T] − κ) vanishes. SCOPE: unit numeraire, so zero rates and the forward is the Q-mean of the asset; the discounted form with e^{rT} is not stated. The strike range is all of (0, ∞), not a bounded interval as in the Carr–Madan market entry. The Black–Scholes value σ²T/2 of the strip is not derived here (mf-variance-swap-log gives E[log(F/S_T)] for the lognormal law)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip (MathFinLib/Models/ModelFree/ModelFreeVariance.lean). Proof: the case r = 0 of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp, itself an instance of the law-level Carr–Madan decomposition MathFinLib.integral_log_eq_strip (mf-carr-madan-log-contract-law) for the law of S_T under Q at the strike κ = F: with unit numeraire the market's put and call prices are the Q-expectations of the payoffs (price_europeanPut_of_numeraire_eq_one, price_europeanCall_of_numeraire_eq_one, image measure), and the forward term κ⁻¹(E_Q[S_T] − κ) vanishes. SCOPE: unit numeraire, so zero rates and the forward is the Q-mean of the asset; the discounted form with numéraire e^{rt} is MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp, of which this entry is the case r = 0 (mf-variance-swap-strip-jump-diffusion applies it in the jump-diffusion market). The strike range is all of (0, ∞), not a bounded interval as in the Carr–Madan market entry. The Black–Scholes value σ²T/2 of the strip is not derived here (mf-variance-swap-log gives E[log(F/S_T)] for the lognormal law)."
       }
     },
     {
@@ -2127,10 +2127,10 @@
     {
       "id": "mf-jump-diffusion-process-exists",
       "name": "A Jump-Diffusion Process Exists for Every Jump Rate",
-      "description": "For every drift b, volatility σ, jump rate Λ (Λ > 0 included) and jump law ν (any probability law, no moment assumption) there is a probability space, a log-price process X on [0, ∞) and a filtration 𝓕 such that X is a JumpDiffusionProcess: adapted, X₀ = 0, each increment X_t − X_s independent of 𝓕_s and distributed as the log-return bτ + σ√τ·Z + ∑_{i<N} Jᵢ over τ = t − s (N ~ Poisson(Λτ) jumps of law ν). The space is the path space ℝ≥0 → ℝ with the Kolmogorov extension of the finite-dimensional laws built from the convolution semigroup of the increment laws, the filtration the natural one. No path regularity (càdlàg version) is claimed: the process is a Lévy process in law, not a chosen modification.",
+      "description": "For every drift b, volatility σ, jump rate Λ (Λ > 0 included) and jump law ν (any probability law, no moment assumption) there is a probability space, a log-price process X on [0, ∞) and a filtration 𝓕 such that X is a JumpDiffusionProcess: adapted, X₀ = 0 on every path, each increment X_t − X_s independent of 𝓕_s and distributed as the log-return bτ + σ√τ·Z + ∑_{i<N} Jᵢ over τ = t − s (N ~ Poisson(Λτ) jumps of law ν). The space is the path space ℝ≥0 → ℝ with the Kolmogorov extension of the finite-dimensional laws built from the convolution semigroup of the increment laws, the filtration the natural one. No path regularity (càdlàg version) is claimed: the process is a Lévy process in law, not a chosen modification.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionLevy\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem jump_diffusion_process_exists (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] :\n    ∃ (P : Measure (ℝ≥0 → ℝ)) (X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) (𝓕 : Filtration ℝ≥0 inferInstance),\n      IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν :=\n  exists_jumpDiffusionProcess b σ Λ ν\n"
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionLevy\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem jump_diffusion_process_exists (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] :\n    ∃ (P : Measure (ℝ≥0 → ℝ)) (X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) (𝓕 : Filtration ℝ≥0 inferInstance),\n      IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν ∧ ∀ ω, X 0 ω = 0 :=\n  exists_jumpDiffusionProcess b σ Λ ν\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2170,6 +2170,49 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the jump law's moment-generating function and the risk-neutral drift; Kou's call-price series is not proved. The up-jump has the exponential moment η₁/(η₁ − u) (mgf_id_expMeasure, integrable_exp_mul_expMeasure) and the down-jump, a negated exponential, η₂/(η₂ + u); the jump law is their p-mixture (integral_exp_mul_kouJumpLaw, Models/Jumps/KouJumpDiffusion.lean). The drift criterion is JumpDiffusionProcess.martingale_iff at the jump law's exponential moment 1 + ζ (integral_exp_kouJumpLaw); a process with Kou's jumps and any rate Λ > 0 exists by exists_jumpDiffusionProcess, but the second statement assumes the process through its defining properties. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-merton-price-jump-diffusion-market",
+      "name": "Merton's Formula as a Market Price",
+      "description": "In the one-date jump-diffusion market with any physical drift b, positive spot, strike, volatility and maturity and a jump law with E[e^J] finite, the log-return law with the compensated drift is a pricing measure and prices the European call at Merton's Poisson mixture of Black-Scholes prices for that jump law. This is one pricing measure of an incomplete market, at one date; no process-level change of measure is claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.Market\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts Real\nopen scoped NNReal\n\ntheorem verify_merton_price_in_market {S K r b c σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)\n    {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν : Integrable rexp ν)\n    (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {τ : ℝ≥0} (hτ : 0 < τ) :\n    (JumpDiffusion.market b σ Λ ν S r τ).IsPricingMeasure τ\n        (jumpDiffusionIncrementLaw c σ Λ ν τ) ∧\n      (JumpDiffusion.market b σ Λ ν S r τ).price (jumpDiffusionIncrementLaw c σ Λ ν τ)\n          (europeanCall K τ)\n        = ∫ n, ∫ j, bsCallFormula K r σ (S * rexp (-(Λ * τ * (∫ x, rexp x ∂ν - 1))\n            + ∑ i ∈ Finset.range n, j i)) τ\n            ∂(Measure.infinitePi fun _ : ℕ ↦ ν) ∂(poissonMeasure (Λ * τ)) :=\n  ⟨JumpDiffusion.isPricingMeasure_merton hσ.ne' hν hc hτ,\n    JumpDiffusion.price_europeanCall_merton hS hK hσ hν hc hτ⟩\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton (1976)",
+        "citations": [
+          {
+            "key": "Merton1976"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. isPricingMeasure_merton and price_europeanCall_merton."
+      }
+    },
+    {
+      "id": "mf-variance-swap-strip-jump-diffusion",
+      "name": "Variance Swap Strip Minus Variance in a Jump-Diffusion",
+      "description": "In the one-date jump-diffusion market under the compensated (Merton) pricing measure, with sigma != 0 and exponential moments of the jump law near 0 and at 1, the model-free strip (2/tau) e^{r tau} (put strip plus call strip, weighted by 1/K^2) minus the variance of the log-return per unit time under that measure equals 2 Lambda E[e^J - 1 - J - J^2/2]. It compares the strip with the variance of the terminal log-return, not with sampled realized variance of a path.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts Real Set\nopen scoped NNReal\n\ntheorem verify_variance_swap_strip_jump_diffusion {b c σ r S : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}\n    [IsProbabilityMeasure ν] {τ : ℝ≥0} (hσ : σ ≠ 0)\n    (hν : 0 ∈ interior (integrableExpSet id ν)) (hν1 : Integrable rexp ν)\n    (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) (hS : 0 < S) (hτ : 0 < τ) :\n    2 / τ * (rexp (r * τ) *\n        ((∫ K in Ioc 0 (S * rexp (r * τ)), (JumpDiffusion.market b σ Λ ν S r τ).price\n            (jumpDiffusionIncrementLaw c σ Λ ν τ) (europeanPut K τ) / K ^ 2)\n          + ∫ K in Ioi (S * rexp (r * τ)), (JumpDiffusion.market b σ Λ ν S r τ).price\n            (jumpDiffusionIncrementLaw c σ Λ ν τ) (europeanCall K τ) / K ^ 2))\n        - Var[id; jumpDiffusionIncrementLaw c σ Λ ν τ] / τ\n      = 2 * Λ * ∫ x, (rexp x - 1 - x - x ^ 2 / 2) ∂ν :=\n  JumpDiffusion.varianceSwap_strip_sub_variance hσ hν hν1 hc hS hτ\n"
+      },
+      "metadata": {
+        "reference": "Demeterfi, Derman, Kamal and Zou (1999); Broadie and Jain (2008)",
+        "citations": [
+          {
+            "key": "DemeterfiDermanKamalZou1999"
+          },
+          {
+            "key": "BroadieJain2008"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (JumpDiffusion.varianceSwap_strip_sub_variance), from the constant-rate model-free strip theorem and the log contract."
       }
     }
   ]

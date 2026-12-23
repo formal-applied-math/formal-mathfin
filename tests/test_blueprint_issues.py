@@ -37,6 +37,10 @@ def test_named_nodes_parses_the_line() -> None:
     assert bi.named_nodes("- Blueprint: thm:a") == ["thm:a"]
     assert bi.named_nodes("no line here") == []
     assert bi.named_nodes("Blueprint: thm:<node-label>") == []  # template placeholder
+    # words around the labels explain them (#858); a misspelt label is still a name to report
+    assert bi.named_nodes("Blueprint: `thm:a` (now on `MathFinLib.x`, the form) and `thm:f`. "
+                          "No new tag: it is placed by its proof.") == ["thm:a", "thm:f"]
+    assert bi.named_nodes("Blueprint: thm:a, thm:Not_A_Label.") == ["thm:a", "thm:Not_A_Label"]
 
 
 def test_connected_program_has_no_problems() -> None:
@@ -121,6 +125,9 @@ def test_an_open_pull_request_may_name_the_node_it_adds() -> None:
     msgs = [p.message for p in bi.check(
         base + [_issue(11, "Blueprint: thm:new", is_pr=True, state="closed")], NODES)]
     assert any("#11 names `thm:new`" in m for m in msgs)
+    # the pull request's own build (`check --branch --pr 10`) does check them, before the merge
+    own = bi.check(base + [_issue(10, "Blueprint: thm:new", is_pr=True)], NODES, own_pr=10)
+    assert any("#10 names `thm:new`" in p.message for p in own)
 
 
 def test_every_frontier_node_grows_from_the_wood() -> None:
