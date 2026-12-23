@@ -296,7 +296,7 @@ $$
 
 This is exactly the condition under which discounting the net payments to creditors recovers $D_t$. It removes the last term of the cutoff identity. It does not establish convergence of the tax shield. The perpetual Fernández theorem assumes a finite limit for the tax shield and identifies the limit of current tax-weighted debt plus discounted debt changes. The firm-value argument above supplies that limit when both firm values are Q-transversal.
 
-*Lean:* [`taxShield`](TaxShield.lean#L178) · [`modiglianiMiller_withTaxes`](TaxShield.lean#L268) · [`modiglianiMiller_withTaxes_perpetual`](TaxShield.lean#L309) · [`taxShield_eq_debtChanges_withContinuation`](TaxShield.lean#L362) · [`fernandezTheorem`](TaxShield.lean#L437) · [`debtPolicyTransversality_iff_valuation`](TaxShield.lean#L510) · [`fernandezTheorem_perpetual`](TaxShield.lean#L543)
+*Lean:* [`taxShield`](TaxShield.lean#L178) · [`modiglianiMiller_withTaxes`](TaxShield.lean#L268) · [`modiglianiMiller_withTaxes_perpetual`](TaxShield.lean#L309) · [`taxShield_eq_debtChanges_withContinuation`](TaxShield.lean#L362) · [`fernandezTheorem`](TaxShield.lean#L437) · [`debtPolicyTransversality_iff_valuation`](TaxShield.lean#L515) · [`fernandezTheorem_perpetual`](TaxShield.lean#L548)
 
 ## 7. Adjusted present value
 
@@ -311,7 +311,7 @@ The tax-shield theorem evaluates the sum; the decomposition in Section 6 supplie
 
 A fixed debt amount and a fixed debt ratio are different policies. When the value of the firm changes, a firm following the second policy generally has to change the amount borrowed.
 
-*Lean:* [`myersTheorem`](TaxShield.lean#L471) · [`myersTheorem_perpetual_constantDebt`](TaxShield.lean#L580)
+*Lean:* [`myersTheorem`](TaxShield.lean#L471) · [`myersTheorem_perpetual_constantDebt`](TaxShield.lean#L585)
 
 ## 8. FTE, TCF and WACC
 
