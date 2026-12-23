@@ -110,7 +110,7 @@ theorem isLocalMartingale_discountedBond_iff (hT : T ≤ H) :
       (mul_eq_zero.1 (hz s hs0 hsT)).resolve_left (hpos s ω)
     have hs' : M.discountedBondDrift s T ω = 0 := by
       rcases eq_zero_or_pos (a := T) with rfl | hT0
-      · rw [discountedBondDrift, M.starVol_of_le (zero_le), M.starDrift_of_le (zero_le)]
+      · rw [discountedBondDrift, M.starVol_of_ge (zero_le), M.starDrift_of_ge (zero_le)]
         ring
       · have hc : Continuous fun s ↦ M.discountedBondDrift s T ω :=
           (((h.continuous_starVol T hT ω).pow 2).div_const 2).sub
@@ -146,7 +146,7 @@ theorem forall_isLocalMartingale_discountedBond_iff
     · exact ae_of_all _ fun _ hq' ↦ absurd hq' hq
   filter_upwards [hae] with ω hω s T hsT hTH
   rcases eq_or_lt_of_le (hsT.trans hTH) with rfl | hsH
-  · rw [M.starDrift_of_le hTH, M.starVol_of_le hTH]
+  · rw [M.starDrift_of_ge hTH, M.starVol_of_ge hTH]
     ring
   have hcont {a : ℝ≥0 → ℝ} (ha : ContinuousOn a (Ici s)) :
       ContinuousOn (fun u ↦ ∫ x in Ioc s u, a x ∂timeMeasure) (Icc s H) :=
@@ -176,7 +176,7 @@ theorem forall_isLocalMartingale_discountedBond_iff_drift_eq
   · exact (timeIntegral_eq_half_sq_iff_Icc hs (hα s ω) (hσ s ω)).1
       (fun v hv ↦ hc s v hv.1 hv.2) u ⟨hsu, hu⟩
   · rcases eq_or_lt_of_le (hsT.trans hTH) with rfl | hsH
-    · rw [M.starDrift_of_le hTH, M.starVol_of_le hTH]
+    · rw [M.starDrift_of_ge hTH, M.starVol_of_ge hTH]
       ring
     exact (timeIntegral_eq_half_sq_iff_Icc hsH (hα s ω) (hσ s ω)).2
       (fun v hv ↦ hc s v hsH hv.1 hv.2) T ⟨hsT, hTH⟩

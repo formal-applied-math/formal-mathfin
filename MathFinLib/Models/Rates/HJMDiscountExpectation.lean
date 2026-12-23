@@ -74,10 +74,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}
   (M : HJMModel μ hB hBmeas H)
 
-/-- The integrated volatility of a bond that has matured is zero: `σ*(s,t) = 0` for `s ≥ t`. -/
-lemma starVol_of_ge {s t : ℝ≥0} (h : t ≤ s) (ω : Ω) : M.starVol s t ω = 0 := by
-  simp [starVol, Ioc_eq_empty (not_lt.2 h)]
-
 /-- **The expected discount factor is the initial bond price** (deterministic integrated
 volatility). Let `t ≤ H`, `P(0,t) = P` deterministic, and suppose the integrated drift condition
 `α*(s,t) = ½σ*(s,t)²` for `s ∈ (0,t]` almost surely, and `σ*(s,t) = F(s)` deterministic with

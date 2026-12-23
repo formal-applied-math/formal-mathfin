@@ -120,14 +120,6 @@ structure IsRegular : Prop where
   memLp_starVol : ∀ T ≤ H, MemLp (fun p : ℝ≥0 × Ω ↦ M.starVol p.1 T p.2) 2
     (trimMeasureT (μ := μ) H (natFiltration hBm))
 
-/-- After maturity the integrated volatility is zero. -/
-lemma starVol_of_le {s T : ℝ≥0} (h : T ≤ s) (ω : Ω) : M.starVol s T ω = 0 := by
-  simp [starVol, Ioc_eq_empty_of_le h]
-
-/-- After maturity the integrated drift is zero. -/
-lemma starDrift_of_le {s T : ℝ≥0} (h : T ≤ s) (ω : Ω) : M.starDrift s T ω = 0 := by
-  simp [starDrift, Ioc_eq_empty_of_le h]
-
 namespace IsRegular
 
 variable {M} (h : M.IsRegular)

@@ -422,7 +422,7 @@ theorem hoLee_isPricingMeasure (hT : T ≤ H) :
   · rw [hoLee_starVol hB hBm hBc H σ f₀ hf₀ hs, abs_mul,
       abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 hs))]
     exact mul_le_mul_of_nonneg_left (sub_le_self _ s.coe_nonneg) (abs_nonneg _)
-  · rw [(hoLee hB hBm hBc H σ f₀ hf₀).starVol_of_le hs, abs_zero]
+  · rw [(hoLee hB hBm hBc H σ f₀ hf₀).starVol_of_ge hs, abs_zero]
     exact mul_nonneg (abs_nonneg _) T.coe_nonneg
 
 /-- **A bond bought with borrowed money.** Borrowing the initial price `p = P(0,T)` from the

@@ -87,11 +87,16 @@ private lemma integral_expVolDrift {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (t u :
     (Continuous.intervalIntegrable (by fun_prop) _ _), NNReal.coe_zero, sub_zero]
   ring
 
-private lemma continuous_expVolIntegral {ω : Ω} (hω : Continuous fun t ↦ B t ω) (κ : ℝ) :
-    Continuous fun t : ℝ≥0 ↦
+/-- Along a continuous path the forward curve is continuous in date and maturity together. -/
+theorem continuous_expVolFwd (κ σ : ℝ) {f₀ : ℝ≥0 → ℝ} (hf₀ : Continuous f₀) {ω : Ω}
+    (hω : Continuous fun t ↦ B t ω) :
+    Continuous fun p : ℝ≥0 × ℝ≥0 ↦ expVolFwd κ σ f₀ B p.1 p.2 ω := by
+  have hI : Continuous fun t : ℝ≥0 ↦
       ∫ s in (0 : ℝ)..(t : ℝ), κ * Real.exp (κ * s) * (B s.toNNReal ω - B 0 ω) :=
-  (intervalIntegral.continuous_primitive (fun a b ↦ Continuous.intervalIntegrable
-    (by fun_prop) a b) 0).comp NNReal.continuous_coe
+    (intervalIntegral.continuous_primitive (fun a b ↦ Continuous.intervalIntegrable
+      (by fun_prop) a b) 0).comp NNReal.continuous_coe
+  unfold expVolFwd
+  fun_prop
 
 /-- **The HJM model with volatility `σ e^{-κ(u-t)}`** under its drift condition, over a
 Brownian motion with continuous paths and for a continuous initial curve `f₀`. -/
@@ -172,32 +177,23 @@ noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 
     σ * Real.exp (-(κ * ((p.2 : ℝ) - p.1)))).measurable
   drift_integrable := fun u _ ↦ integrableOn_Ioc_of_continuousOn
     (Continuous.continuousOn (by fun_prop))
-  fwd_integrable := fun t ω ↦
-    (Continuous.integrableOn_Icc (by unfold expVolFwd; fun_prop :
-      Continuous fun u : ℝ≥0 ↦ expVolFwd κ σ f₀ B t u ω) (a := t) (b := H)).mono_set
-        Ioc_subset_Icc_self
-  shortRate_integrable := fun ω ↦ by
-    have := hBc ω
-    have hI := continuous_expVolIntegral (hBc ω) κ
-    exact integrableOn_Ioc_of_continuousOn
-      (Continuous.continuousOn (by unfold expVolFwd; fun_prop))
+  fwd_integrable := fun t ω ↦ (((continuous_expVolFwd κ σ hf₀ (hBc ω)).comp
+    (Continuous.prodMk_right t)).integrableOn_Icc (a := t) (b := H)).mono_set Ioc_subset_Icc_self
+  shortRate_integrable := fun ω ↦ integrableOn_Ioc_of_continuousOn
+    ((continuous_expVolFwd κ σ hf₀ (hBc ω)).comp (continuous_id.prodMk continuous_id)).continuousOn
 
 variable {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀)
 
 /-- **The model with exponentially decaying volatility is regular.** -/
 theorem expVol_isRegular : (expVol hB hBm hBc H hκ σ f₀ hf₀).IsRegular := by
-  refine HJMModel.IsRegular.of_detVol _ hBc (fun ω ↦ ?_) (fun u ω ω' ↦ ?_)
+  refine HJMModel.IsRegular.of_detVol _ hBc (fun ω ↦ continuous_expVolFwd κ σ hf₀ (hBc ω))
+    (fun u ω ω' ↦ ?_)
     (α := fun s u ↦ σ ^ 2 / κ * Real.exp (-(κ * ((u : ℝ) - s)))
       * (1 - Real.exp (-(κ * ((u : ℝ) - s)))))
     (σ := fun s u ↦ σ * Real.exp (-(κ * ((u : ℝ) - s)))) (by fun_prop) (by fun_prop)
     (fun _ _ _ ↦ rfl) fun _ _ _ ↦ rfl
-  · have := hBc ω
-    have hI := continuous_expVolIntegral (hBc ω) κ
-    change Continuous fun p : ℝ≥0 × ℝ≥0 ↦ expVolFwd κ σ f₀ B p.1 p.2 ω
-    unfold expVolFwd
-    fun_prop
-  · change expVolFwd κ σ f₀ B 0 u ω = expVolFwd κ σ f₀ B 0 u ω'
-    simp [expVolFwd]
+  change expVolFwd κ σ f₀ B 0 u ω = expVolFwd κ σ f₀ B 0 u ω'
+  simp [expVolFwd]
 
 /-- **The drift condition of the exponential-volatility model**, `α*(s,T) = ½σ*(s,T)²`. -/
 theorem expVol_starDrift_eq (s T : ℝ≥0) (ω : Ω) :
@@ -205,7 +201,7 @@ theorem expVol_starDrift_eq (s T : ℝ≥0) (ω : Ω) :
       = (expVol hB hBm hBc H hκ σ f₀ hf₀).starVol s T ω ^ 2 / 2 := by
   set M := expVol hB hBm hBc H hκ σ f₀ hf₀ with hM
   rcases le_total T s with hTs | hsT
-  · rw [M.starDrift_of_le hTs, M.starVol_of_le hTs]
+  · rw [M.starDrift_of_ge hTs, M.starVol_of_ge hTs]
     simp
   have hv (u : ℝ≥0) (hu : s ≤ u) : M.starVol s u ω = σ * vasicekBondB κ ((u : ℝ) - s) :=
     M.starVol_of_exp_vol hu hκ fun _ _ ↦ rfl
@@ -231,7 +227,7 @@ theorem expVol_isPricingMeasure {T : ℝ≥0} (hT : T ≤ H) :
     (ae_of_all _ fun ω s _ ↦ expVol_starDrift_eq hB hBm hBc H hκ σ f₀ hf₀ s T ω)
     (C := |σ| * ((1 + Real.exp (|κ| * T)) / |κ|)) fun s ω ↦ ?_
   rcases le_total T s with hTs | hsT
-  · rw [HJMModel.starVol_of_le _ hTs, abs_zero]
+  · rw [HJMModel.starVol_of_ge _ hTs, abs_zero]
     positivity
   rw [HJMModel.starVol_of_exp_vol _ hsT hκ fun _ _ ↦ rfl, abs_mul, vasicekBondB, abs_div]
   have h1 : Real.exp (-(κ * ((T : ℝ) - s))) ≤ Real.exp (|κ| * T) := by
