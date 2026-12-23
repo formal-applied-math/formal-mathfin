@@ -115,9 +115,18 @@ def docker(image: str, src: Path) -> list[str]:
             "/helper/check.py", "--lint"]
 
 
+def lean_processes() -> list[int]:
+    """Lean processes that can still use memory. A container whose first process never reaps its
+    children keeps the dead ones listed for days."""
+    found = subprocess.run(["pgrep", "-r", "R,S,D,T", "-x", "lean|lean-repl|leanchecker|lake"],
+                           stdout=subprocess.PIPE, text=True)
+    if found.returncode not in (0, 1):
+        raise RuntimeError("Cannot list the running Lean processes")
+    return [int(pid) for pid in found.stdout.split()]
+
+
 def slot_available() -> bool:
-    return subprocess.run(["pgrep", "-x", "lean|lean-repl|leanchecker|lake"],
-                          stdout=subprocess.DEVNULL).returncode == 1
+    return not lean_processes()
 
 
 def wait_for_slot(seconds: float) -> bool:

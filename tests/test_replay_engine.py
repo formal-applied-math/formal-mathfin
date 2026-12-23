@@ -209,6 +209,22 @@ def test_the_slot_is_held_for_one_request_and_waiting_is_recorded(tmp_path, monk
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
+def test_a_dead_lean_process_does_not_occupy_the_slot(tmp_path):
+    lean = tmp_path / "lean"
+    lean.write_text('#!/bin/sh\n[ "$1" = stay ] && read -r _\nexit 0\n')
+    lean.chmod(0o755)
+    with (subprocess.Popen([lean, "stay"], stdin=subprocess.PIPE) as running,
+          subprocess.Popen([lean]) as dead):
+        # Nothing has collected the second child yet, so it stays listed as a zombie.
+        for _ in range(100):
+            if Path(f"/proc/{dead.pid}/stat").read_text().rpartition(")")[2].split()[0] == "Z":
+                break
+            time.sleep(0.05)
+        listed = interactive.lean_processes()
+        running.stdin.close()
+    assert running.pid in listed and dead.pid not in listed
+
+
 def test_the_verifier_releases_the_slot_between_lean_processes(tmp_path):
     lock = tmp_path / "slot"
     lock.touch()
