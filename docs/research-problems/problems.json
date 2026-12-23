@@ -290,24 +290,39 @@
       "statement": "Work at zero rates with positive SPX levels $X,Y$ at dates separated by $\\tau>0$ and a nonnegative VIX level $V$ observed together with $X$. Fix their three marginal laws and a reference law $R$ on $(X,V,Y)$. The feasible laws $Q$ obey those marginals and\n\n$$\\mathbb E_Q[Y\\mid X,V]=X,\\qquad\n\\mathbb E_Q[-(2/\\tau)\\log(Y/X)\\mid X,V]=V^2.$$\n\nFor the entropy problem $\\inf_Q H(Q\\mid R)$, establish explicit hypotheses for continuous marginals under which a finite minimizer admits integrable dual potentials:\n\n$$\\log\\frac{dQ_*}{dR}=f(X)+g(V)+h(Y)+\\Delta(X,V)(Y-X)+\\Gamma(X,V)\\big[-(2/\\tau)\\log(Y/X)-V^2\\big].$$\n\nThe static terms must be integrable under their respective marginals, with the dynamic terms admissible and integrable as required for the dual portfolio. Identify sufficient assumptions and their limits; finite-entropy feasibility alone is not asserted to suffice. The target concerns continuum marginal constraints, beyond a finite-grid multiplier calculation.",
       "statement_origin": "source_question",
       "background": "These potentials justify the semistatic hedge and the dual calibration algorithm, not merely the existence of a calibrated probability law.",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "SpxVix.IsCalibratingWeight.integrable_potentials",
+          "SpxVix.exists_isCalibratingWeight",
+          "SpxVix.integrable_potentials",
+          "SpxVix.potentials_tfae",
+          "SpxVix.IsPotential.unique",
+          "SpxVix.exists_smiles_for_integrable_potentials",
+          "SpxVix.exists_isMinEntropy_without_potentials",
+          "SpxVix.exists_potentials_not_integrable"
+        ],
         "lean_statement": {
-          "status": "not_a_proposition",
+          "status": "proved",
           "blueprint": "thm:schrodinger-spx-vix",
           "needs": [],
           "lean": null,
-          "note": "The two-date calibrated martingale-measure set can now serve as the common object. Additional VIX constraints belong to the SPX/VIX question."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The gains from Delta and from Gamma are proved to be integrable together, with conditional mean zero under every calibrated law of finite entropy; that each of them is integrable is not proved. Catedra/MF_OP_004/Challenge.lean states the theorem with the test, the existence of smiles that pass it, the theorem for a given calibrated law and the two examples with the definitions of the library, and lake comparator checks the solution against them."
         }
       },
       "known_results": [
         "Nutz–Wiesel establish integrable potentials for a two-marginal martingale bridge under their assumptions, while explicitly identifying the additional SPX/VIX constraints as unresolved.",
         "Joint SPX/VIX calibration itself is already achieved in the literature.",
-        "Recent global multi-maturity feasibility and memory-selection results address a different question from integrable attainment of this entropy dual."
+        "Recent global multi-maturity feasibility and memory-selection results address a different question from integrable attainment of this entropy dual.",
+        "Nutz-Wiesel-Zhao (Mathematical Finance 2023) and Chen-Xu-Zhang (arXiv 2611.08743, Lemma A.3) prove that sums of separated potentials are closed for martingale constraints; Chen-Xu-Zhang (Proposition 3.6) solve the entropic dual for two marginals when some martingale coupling has a density bounded and bounded away from zero.",
+        "Liu (preprint, public since 2026-12-21) has the first answer. The preprint states the following. For compact smiles of X and V with S(X,V) in the interior of the convex hull of the curve y -> (y, -(2/tau) log y), and R with a density between two positive constants with respect to the product of the smiles (assumed in all theorems; Lemma 2.1, which gives measurable potentials from an equivalent calibrated law of finite entropy, needs only that R is equivalent to the product): strict inequalities for convex functions are necessary and sufficient for an equivalent calibrated law, and then the potentials are integrable, the two positions are bounded and the dual is attained (Theorem 3.1); a covariance test on the smiles is sufficient (Theorem 1.1). If the VIX may approach zero, under density assumptions, the total gain is integrable under every calibrated law of finite entropy, the two gains are integrable one by one exactly when 1/V has a mean, and the two positions under the optimizer exactly when 1/V^2 has one (Theorems 4.1, 5.1 and 6.1).",
+        "Let R have the null sets of a product measure. The calibrated law of least entropy has measurable potentials if and only if some calibrated law of finite entropy charges every event that the product of the three smiles charges. The step from such a law to potentials is Liu's Lemma 2.1 when R is equivalent to the product, and the converse is immediate. It does not say when such a law exists (proved in this repository).",
+        "A test on the three smiles: X and Y have the same mean, the mean of V^2 is the price of the variance swap, and two bounded functions of Y with prescribed first moments make an explicit density at least a positive number. If the smiles pass it, R has the null sets of a product measure, and the product of the smiles has finite entropy relative to R, then the law of least entropy exists and has potentials, f, g and h are integrable, the dynamic gain is integrable with conditional mean zero, and the potentials solve the dual problem when R is equivalent to the product. The equal means are necessary for calibration. For every law of Y > 0 that no two points carry, with means of Y and log Y, all X and V with the right means and a small enough spread pass the test. The test is the general form of Liu's Theorem 1.1. If R has a density between two positive constants, the test gives a law as in condition (iii) of Liu's Theorem 3.1, which then states more (bounded positions, each gain integrable); here R need not have such a density (proved in this repository, without knowledge of Liu's preprint).",
+        "The same conclusions without a small spread, if some calibrated law of finite entropy that charges what the product of the smiles charges is given: the laws of X and V have no atoms and live on compact intervals of positive numbers, and Y exceeds with positive probability a level that X does not exceed. The given law is the analogue of Assumption 2.1 of Nutz-Wiesel. It is a hypothesis on a joint law, and it is necessary (proved in this repository).",
+        "Limits: there are smiles with densities on compact intervals for which the law of least entropy has no potentials. This is the reducibility of Beiglböck-Juillet, which Nutz-Wiesel (Remark 2.2) use for two marginals; the constraint on the VIX does not remove it. For these smiles Liu's Theorem 3.1 excludes an equivalent calibrated law and potentials with bounded parts; that there are no measurable potentials is proved here. And there are smiles with an index that is unbounded at both dates, and a VIX that stays away from zero, for which potentials exist and the static payoff h(Y) is never integrable (proved in this repository). That the gains from the index and from the log contracts can fail to be integrable one by one is Liu's Theorem 6.1, not a result of this repository."
       ],
       "sources": [
         {
@@ -345,22 +360,72 @@
           "locator": "Main MOT dual-attainment theorem",
           "role": "nearby_result",
           "finding": "Linear-cost MOT dual attainment is distinct from the dispersion-constrained entropy dual here."
+        },
+        {
+          "id": "semistatic-limits",
+          "title": "Nutz-Wiesel-Zhao, Limits of Semistatic Trading Strategies",
+          "url": "https://arxiv.org/abs/2204.12251",
+          "date": "2022-04-25",
+          "locator": "Theorem 2.2; Theorem 3.1",
+          "role": "nearby_result",
+          "finding": "Closedness of semistatic portfolios under almost sure convergence, for martingale constraints. The introduction names the SPX/VIX problem as a motivation."
+        },
+        {
+          "id": "relaxed-marginals",
+          "title": "Chen-Xu-Zhang, Entropic Martingale Optimal Transport with Wasserstein Relaxed Marginal Constraints",
+          "url": "https://arxiv.org/abs/2611.08743",
+          "date": "2026-11-05",
+          "locator": "Proposition 3.6; Lemma A.3",
+          "role": "nearby_result",
+          "finding": "A dual optimizer for two marginals in several dimensions, the first with compact support, if some martingale coupling has a density bounded and bounded away from zero. There is no third marginal and no dispersion constraint."
+        },
+        {
+          "id": "moment-constraints",
+          "title": "Carlier-Malamut-Sylvestre, Weak optimal transport with moment constraints",
+          "url": "https://arxiv.org/abs/2511.16211",
+          "date": "2026-01-06",
+          "locator": "Dual attainment under the constraint qualification",
+          "role": "nearby_result",
+          "finding": "Dual attainment for transport problems with moment constraints and compact supports, with and without an entropic penalty. The joint law of the conditioning variables is prescribed there; here only the laws of X and V are."
+        },
+        {
+          "id": "liu",
+          "title": "Z. Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint on GitHub, version 1.0)",
+          "url": "https://github.com/ffxrqyzby954-create/SPX-VIX-Integrable-Schrodinger-Potentials/commit/7ba591123e8d746ac93c58099f3b38d4f7d8c2cc",
+          "date": "2026-12-21",
+          "locator": "Theorems 1.1, 3.1, 4.1, 5.1 and 6.1; Lemma 2.1; Proposition 2.2",
+          "role": "resolution",
+          "finding": "The first answer to the question. Sufficient and exact conditions on the three smiles for integrable potentials that attain the dual, and the limits when the VIX approaches zero, including when the two gains are integrable one by one. In all theorems the reference law has a density between two positive constants with respect to the product of the smiles (section 8.1 allows integrable factors of the marginals), and X stays in a compact interval of positive numbers. Lemma 2.1 needs neither. The bounds on the potentials in Theorem 1.1, and Theorems 3.1, 4.1, 5.1 and 6.1, have no counterpart in Lean."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/ModelFree/SpxVix/Potentials.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Models/ModelFree/SpxVix/Potentials.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof, found without knowledge of Liu's preprint, that smiles with calibrating weights have integrable potentials that solve the dual problem; the definition SpxVix.IsCalibratingWeight is a condition on the three marginal laws. The same file has the theorem for the case that a calibrated law is given (SpxVix.integrable_potentials). MathFinLib/Models/ModelFree/SpxVix/Counterexamples.lean shows what can go wrong without them: no potentials at all, or potentials whose static payoff h(Y) is not integrable. Not covered: an index with unbounded support at the first date, a VIX that approaches zero, and the integrability of the gains from the index and from the log contracts one by one; Liu treats the last two."
         }
       ],
       "review": {
-        "checked_at": "2026-10-21",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2024-01-10",
         "resolution_searches": [
           "\"SPX\" \"VIX\" \"integrable\" \"potentials\"",
           "\"SPX\" \"VIX\" \"dual attainment\"",
-          "\"Schrödinger\" \"VIX\" \"2026\" potentials"
+          "\"Schrödinger\" \"VIX\" \"2026\" potentials",
+          "arXiv, Crossref and Zenodo 2026-12-23: SPX VIX Schrödinger potentials; dispersion-constrained martingale Schrödinger; entropic martingale optimal transport dual attainment",
+          "GitHub 2026-12-23: public repositories with a preprint on the question; found Liu's preprint, public since 2026-12-21, which the searches above had missed"
         ],
         "nearby_results_checked": [
           "The latest explicit assertion located is from 2024; the 2026 review does not redate that assertion.",
-          "Finite-grid calibration, ordinary MOT dual attainment, and joint-calibration feasibility are not the same theorem."
+          "Finite-grid calibration, ordinary MOT dual attainment, and joint-calibration feasibility are not the same theorem.",
+          "Nutz-Wiesel-Zhao 2023 (closedness of semistatic portfolios)",
+          "Chen-Xu-Zhang 2026 (two marginals, bounded density)",
+          "Carlier-Malamut-Sylvestre 2026 (moment constraints, compact supports)"
         ],
-        "conclusion": "No resolution of this scoped question was located. This is a dated literature assessment, not a proof of openness."
+        "conclusion": "Answered in the form of the question, first by Liu in a preprint of 21 December 2026 and then, independently, by a proof in this repository. In Lean: a test on the three marginal laws under which the finite minimizer exists and has integrable potentials that solve the dual problem, and two examples that show what can go wrong. The dynamic gain is the gain from Delta and Gamma together, which is what the dual problem needs; that each of the two gains is integrable is not proved in Lean, and Liu states when it holds. The test asks for a small spread of X and V around the values that the law of Y fixes, and is only sufficient; Liu states an exact criterion. Without it a calibrated law that charges what the product of the smiles charges has to be given; that hypothesis is necessary but is not a condition on the smiles. Other sufficient conditions remain of interest, in particular for an index with unbounded support. Section 5 of Guyon's article of 2024 was not available for this review."
       },
       "related_problems": [
         "MF-OP-005"
@@ -372,6 +437,11 @@
           "date": "2026-10-21",
           "status": "open",
           "reason": "Added after source and resolution-search review."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Answered by Liu (preprint, public since 2026-12-21), and proved in Lean, without knowledge of the preprint, by MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials: potentials exist, their static parts are integrable and the gain from Delta and Gamma together is integrable with conditional mean zero, if the three smiles pass a test, which smiles with a small spread do (exists_isCalibratingWeight). With the existence of measurable potentials from an equivalent calibrated law and the immediate converse (potentials_tfae), the theorem for a given calibrated law (integrable_potentials) and two examples that show the limits (exists_isMinEntropy_without_potentials, exists_potentials_not_integrable)."
         }
       ]
     },

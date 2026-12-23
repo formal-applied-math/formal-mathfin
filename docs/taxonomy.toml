@@ -252,9 +252,9 @@ landmarks = [
 [[cell]]
 key = "valuation/volatility"
 title = "Volatility models"
-blurb = "local and stochastic volatility: Dupire, Heston, SABR, time-dependent volatility"
+blurb = "local and stochastic volatility: Dupire, Heston, SABR, time-dependent volatility, joint SPX/VIX calibration"
 modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol",
-  "MathFinLib.Models.ModelFree.SABRChainRuleGreeks"]
+  "MathFinLib.Models.ModelFree.SABRChainRuleGreeks", "MathFinLib.Models.ModelFree.SpxVix"]
 subjects = ["MSC 91G20"]
 landmarks = [
   "MathFinLib.Dupire.breedenLitzenberger_weak", "MathFinLib.Dupire.dupire_pointwise",
@@ -539,7 +539,7 @@ title = "Volatility"
 blurb = "local, stochastic and rough volatility, the smile"
 hue = "--fam-volatility"
 modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol", "MathFinLib.Models.ModelFree.SVI",
-  "MathFinLib.Markets.FxSmileQuotes"]
+  "MathFinLib.Models.ModelFree.SpxVix", "MathFinLib.Markets.FxSmileQuotes"]
 
 [[family]]
 key = "jumps"

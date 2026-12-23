@@ -32,6 +32,9 @@ The discounted gains of a dividend-paying asset connect the FTAP to the [DCF rec
 conditional price of a contract representing the remaining payments and continuation value.
 In the semistatic branch, `calibratedMartingaleMeasures` adds a prescribed terminal law to
 the martingale measure, allowing the same measure to price the stock gain and the static payoff.
+`CalibrationProblem` prescribes three laws and a conditional mean, as the joint calibration to the
+smiles of an index and its volatility index needs. It does not ask for equivalence to a reference
+measure, because the calibrated law of least entropy need not have it.
 
 ## Three dualities of one set of measures
 

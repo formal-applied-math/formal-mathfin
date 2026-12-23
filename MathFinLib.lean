@@ -1628,3 +1628,15 @@ public import MathFinLib.Probability.Filtering.KernelEstimate
 public import MathFinLib.Probability.Filtering.EnergyIdentity
 public import MathFinLib.Probability.Filtering.ZakaiEquation
 public import MathFinLib.Probability.Filtering.ZakaiUniqueness
+
+-- calibration to three marginals and a conditional mean: the joint SPX/VIX problem
+public import MathFinLib.Probability.Analysis.SeparatedLimits
+public import MathFinLib.Probability.Analysis.PrescribedMean
+public import MathFinLib.Probability.Analysis.SuperlinearWeight
+public import MathFinLib.Probability.Analysis.MarginalIntegrals
+public import MathFinLib.Pricing.Calibration.Problem
+public import MathFinLib.Pricing.Calibration.CalibratedLaws
+public import MathFinLib.Pricing.Calibration.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
+public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples

@@ -354,14 +354,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:schrodinger-spx-vix"
-title = "Schrödinger calibration of SPX/VIX"
-statement = "Open (MF-OP-004): whether integrable Schrödinger potentials exist that calibrate a continuum of SPX and VIX option prices at once."
-uses = ["def:calibrated-martingale-measures", "thm:model-free-variance"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "thm:reflected-sde-solution"
 title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or between a floor and a cap that contain its starting point, there is a unique continuous adapted solution with its regulator on every horizon. The scalar equation reflected at zero is proved. The vector case is proved in Lean in Anoop R. Menon's MindFormal, not yet in this library."

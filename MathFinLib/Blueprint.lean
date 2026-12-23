@@ -417,6 +417,8 @@ import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 import MathFinLib.Pricing.RobustAmericanPrice
 import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 import MathFinLib.Probability.Filtering.ZakaiUniqueness
+import MathFinLib.Probability.Analysis.SeparatedLimits
+import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5882,3 +5884,152 @@ attribute [blueprint "thm:zakai-uniqueness-singular-control"
   was found independently. That the filter is a solution is Theorem 3.4 of Calvia and Ferrari and
   is not proved here. -/)]
   MathFinLib.ae_forall_eq_of_isZakaiSolution
+
+attribute [blueprint "def:spx-vix-potentials"
+  (title := "Joint SPX/VIX calibration and its Schrödinger potentials")
+  (uses := ["def:entropy-projection", "def:calibrated-martingale-measures",
+    "thm:model-free-variance"])
+  (statement := /-- Rates are zero, $X$ and $Y$ are the index at two dates $\tau$ apart, and $V$ is
+  the VIX at the first. A law $Q$ of $(X,V,Y)$ is calibrated to the smiles if its marginals are the
+  given $\mu$, $\theta$, $\nu$ and $E_Q[Y\mid X,V]=X$ and $E_Q[-\tfrac2\tau\log(Y/X)\mid X,V]=V^2$.
+  Schrödinger potentials of $Q$ relative to a reference law $R$ are measurable functions with
+  $\frac{dQ}{dR}=e^{\varphi}$ almost everywhere for $\mu\otimes\theta\otimes\nu$, where
+  $\varphi=f(X)+g(V)+h(Y)+\Delta(X,V)(Y-X)+\Gamma(X,V)(-\tfrac2\tau\log(Y/X)-V^2)$ is the payoff of
+  a portfolio of options on both smiles, the index and log contracts. Among the laws equivalent to a
+  given one, the calibrated laws are the calibrated martingale measures of the two-date model that
+  satisfy the constraints on $X$ and $V$ as well (`SpxVix.mem_calibratedLaws_iff_of_equiv`). -/)]
+  MathFinLib.SpxVix.IsPotential
+
+attribute [blueprint "def:spx-vix-calibrating-weights"
+  (title := "A test on the smiles of SPX and VIX")
+  (uses := ["def:spx-vix-potentials"])
+  (statement := /-- Let $m_1$ and $m_2$ be the means of $Y$ and of $-\tfrac2\tau\log Y$ under $\nu$.
+  Two bounded functions $\psi_1$, $\psi_2$ are calibrating weights of the smiles with margin
+  $\delta>0$ if three things hold. The mean of $X$ is $m_1$, and the mean of $V^2$ is the price
+  $-\tfrac2\tau(E[\log Y]-E[\log X])$ of the variance swap. Both $\psi_i(Y)$ have mean zero,
+  $\psi_1(Y)$ has the means $1$ and $0$ against $Y$ and $-\tfrac2\tau\log Y$, and $\psi_2(Y)$ the
+  means $0$ and $1$. And $1+(x-m_1)\psi_1(y)+(-\tfrac2\tau\log x+v^2-m_2)\psi_2(y)\ge\delta$ for
+  almost all $(x,v,y)$ under $\mu\otimes\theta\otimes\nu$. These are conditions on the three laws.
+  The left side of the last one is then the density of a calibrated law. The equal means are
+  necessary for calibration (`SpxVix.forward_and_varianceSwap_of_mem`). The weights are sufficient;
+  they force $X$ into a compact interval of positive numbers and $V$ to be bounded
+  (`SpxVix.IsCalibratingWeight.exists_ae_mem_Icc`). This is the general form of the test in Theorem
+  1.1 of Liu (2026). For compact smiles the paper takes $\psi(y)=\Sigma^{-1}(T(y)-b)$, where
+  $T(Y)=(Y,-\tfrac2\tau\log Y)$ has the mean $b$ and the covariance $\Sigma$. -/)]
+  MathFinLib.SpxVix.IsCalibratingWeight
+
+attribute [blueprint "thm:separated-potentials-closed"
+  (title := "Sums of separated potentials are closed under almost everywhere limits")
+  (statement := /-- Let $T$ take values in a finite-dimensional space, and let no non-zero affine
+  function vanish $\nu$-almost everywhere along $T$. If functions of the form
+  $f(x)+g(v)+h(y)+p(x,v)(T(y)-s_1(x)-s_2(v))$ with measurable parts converge almost everywhere for
+  $\mu\otimes\theta\otimes\nu$, then the limit is of this form. No bound and no integrability is
+  assumed. The parts need not converge, but they do after a change that leaves each sum as it is.
+  Nutz, Wiesel and Zhao, and Chen, Xu and Zhang prove such closedness for martingale
+  constraints. -/)]
+  MathFinLib.exists_measurable_potentials_of_tendsto
+
+attribute [blueprint "thm:spx-vix-potentials-characterisation"
+  (title := "When joint SPX/VIX calibration has Schrödinger potentials")
+  (uses := ["def:spx-vix-potentials", "thm:entropy-projection", "thm:csiszar-inequality",
+    "thm:entropy-moment-constraints", "thm:separated-potentials-closed"])
+  (statement := /-- Let $R$ have the null sets of a product measure, and let $Q$ be the calibrated
+  law of least entropy relative to $R$. Then $Q$ has measurable Schrödinger potentials if and only
+  if some calibrated law of finite entropy charges every event that $\mu\otimes\theta\otimes\nu$
+  charges, and if and only if $Q$ does. The step from such a law to potentials is the content; for
+  $R$ equivalent to $\mu\otimes\theta\otimes\nu$ it is Lemma 2.1 of Liu (2026). The converse is
+  immediate, because the density of a law with potentials is positive. The theorem does not say when
+  such a law exists, and it says nothing about integrability. -/)]
+  MathFinLib.SpxVix.potentials_tfae
+
+attribute [blueprint "thm:calibration-integrable-potentials"
+  (title := "Integrable potentials for three marginals and a conditional mean")
+  (uses := ["def:entropy-projection", "thm:csiszar-inequality", "thm:entropy-moment-constraints"])
+  (statement := /-- Calibrate $(X,V,Y)$ to three marginals and to $E[T(Y)\mid X,V]=s_1(X)+s_2(V)$ in
+  a finite-dimensional space. Let $R$ have the null sets of a product measure, let
+  $\mu\otimes\theta\otimes\nu$ have finite entropy relative to $R$, and let the law $Q$ of least
+  entropy charge every event that $\mu\otimes\theta\otimes\nu$ charges. For values $v$ of positive
+  probability let $s_1(X)+s_2(v)$ stay in a compact subset of the interior of the convex hull of the
+  support of $T(Y)$, and the same with $X$ and $V$ exchanged. Then the static parts $f$, $g$, $h$ of
+  all potentials are integrable, the gain of the dynamic part is integrable with conditional mean
+  zero under every calibrated law of finite entropy, and $\int f\,d\mu+\int g\,d\theta+\int h\,d\nu$
+  is the least entropy. If $R$ is equivalent to $\mu\otimes\theta\otimes\nu$, the potentials solve
+  the dual problem. What $Q$ charges is a hypothesis on a joint law, and without it there are no
+  potentials. For two marginals Nutz and Wiesel assume in the same way that some martingale coupling
+  of finite entropy is equivalent to the product of the marginals. For SPX and VIX the theorem
+  applies to laws of $X$ and $V$ without atoms on compact intervals of positive numbers, if $Y$
+  exceeds with positive probability a level that $X$ does not exceed
+  (`SpxVix.integrable_potentials`). -/)]
+  MathFinLib.CalibrationProblem.integrable_potentials
+
+attribute [blueprint "thm:potentials-optimal-exponential-hedge"
+  (title := "Schrödinger potentials are the optimal portfolio for exponential utility")
+  (uses := ["def:entropy-projection", "def:hedged-entropic-risk", "thm:entropic-gibbs-gap"])
+  (statement := /-- Calibrate $(X,V,Y)$ to three marginals and a conditional mean, and let a
+  calibrated law $Q$ of finite entropy relative to $R$ have Schrödinger potentials with integrable
+  static parts and an integrable dynamic gain. Let $R$ charge nothing that
+  $\mu\otimes\theta\otimes\nu$ does not charge. An investor with the view $R$ and the risk
+  aversion $\gamma>0$ buys semistatic portfolios at the prices of the marginals. The least entropic
+  risk is $-H(Q\mid R)/\gamma$, and $-1/\gamma$ times the potentials attains it. For a martingale
+  with one quoted law this duality is due to Nutz, Wiesel and Zhao. -/)]
+  MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk
+
+attribute [blueprint "thm:schrodinger-spx-vix"
+  (title := "Schrödinger calibration of SPX/VIX: integrable potentials")
+  (uses := ["def:spx-vix-potentials", "def:spx-vix-calibrating-weights",
+    "thm:calibration-integrable-potentials"])
+  (statement := /-- Let the smiles of $X$, $V$ and $Y$ have calibrating weights. Let $R$ have the
+  null sets of a product measure, and let $\mu\otimes\theta\otimes\nu$ have finite entropy relative
+  to $R$. Then exactly one calibrated law has the least entropy relative to $R$, and it has
+  Schrödinger potentials. For all of them $f$, $g$ and $h$ are integrable, the gain from $\Delta$
+  and $\Gamma$ is integrable with conditional mean zero under every calibrated law of finite
+  entropy, and the price of the portfolio is the least entropy. If $R$ is equivalent to
+  $\mu\otimes\theta\otimes\nu$, the potentials solve the dual problem. All hypotheses are on the
+  three smiles and on $R$. The first answer to the question of Nutz and Wiesel is in the preprint of
+  Liu (2026): Theorem 1.1 for compact smiles, and Theorem 3.1, which allows an unbounded $Y$ and has
+  an exact criterion on the smiles. Both give bounded positions, for $R$ with a density between two
+  positive constants. Not proved here: anything for an unbounded $X$, and that the gains of $\Delta$
+  and $\Gamma$ are integrable one by one, for which Theorem 6.1 of Liu has a criterion when the VIX
+  may approach zero and $X$ and $Y$ have densities. -/)]
+  MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials
+
+attribute [blueprint "thm:spx-vix-small-spread"
+  (title := "Smiles of SPX and VIX with a small spread pass the test")
+  (uses := ["def:spx-vix-calibrating-weights"])
+  (statement := /-- Let $Y>0$ have a law $\nu$ that no two points carry, with a mean $m$ and a mean
+  of $\log Y$, and let $0<\delta<1$. Let $v_0^2=\tfrac2\tau(\log m-E[\log Y])$, which is positive.
+  There are $\varepsilon>0$ and $\psi_1$, $\psi_2$, which depend on $\nu$, $\tau$ and $\delta$ only,
+  such that $\psi_1$, $\psi_2$ are calibrating weights with margin $\delta$ whenever $X$ has the
+  mean $m$, $V^2$ has the price of the variance swap as its mean, and $|X-m|\le\varepsilon$ and
+  $|V-v_0|\le\varepsilon$ almost surely. For every $\nu$ there are such laws of $X$ and $V$ with
+  densities (`SpxVix.exists_smiles_for_integrable_potentials`). No value of $\varepsilon$ is
+  given. Liu (2026) has the example of a uniform $Y$ on $[1,4]$. -/)]
+  MathFinLib.SpxVix.exists_isCalibratingWeight
+
+attribute [blueprint "thm:spx-vix-no-potentials"
+  (title := "Smiles of SPX and VIX without Schrödinger potentials")
+  (uses := ["thm:spx-vix-potentials-characterisation"])
+  (statement := /-- For every $\tau$ there are smiles with densities on compact intervals of
+  positive numbers such that, relative to $\mu\otimes\theta\otimes\nu$, a calibrated law of finite
+  entropy exists and the one of least entropy has no potentials. The call prices fix the mean
+  distance by which a calibrated law crosses a level. In the example it is zero for a level that the
+  product law does cross. This is the reducibility of martingale couplings that Beiglböck and
+  Juillet describe, and Nutz and Wiesel use it for two marginals. The example shows that the
+  constraint on the VIX does not remove it. The smiles of $X$ and $Y$ there charge two disjoint
+  intervals each. If $X$ and $V$ have compact supports and $(X,-\tfrac2\tau\log X+V^2)$ stays in
+  the interior of the hull, Theorem 3.1 of Liu (2026) states an exact criterion for a calibrated law
+  equivalent to $\mu\otimes\theta\otimes\nu$. For these smiles it excludes such a law, and
+  potentials with bounded parts. That there are no measurable potentials is the theorem here. -/)]
+  MathFinLib.SpxVix.exists_isMinEntropy_without_potentials
+
+attribute [blueprint "thm:spx-vix-potentials-not-integrable"
+  (title := "SPX/VIX potentials where h is not integrable")
+  (uses := ["def:spx-vix-potentials", "thm:spx-vix-potentials-characterisation"])
+  (statement := /-- For every $\tau$ there are smiles with densities, where the VIX lives on a
+  compact interval of positive numbers and the index is unbounded at both dates, such that relative
+  to $\mu\otimes\theta\otimes\nu$ the calibrated law of least entropy has Schrödinger potentials,
+  and the option payoff $h$ is not $\nu$-integrable for any choice of them. Nothing is claimed about
+  the dual problem of the example. In Theorem 6.1 of Liu (2026) something else fails: if $V$ may
+  approach zero and $1/V$ has no mean, then $h$ is integrable, and the gains of $\Delta$ and of
+  $\Gamma$ are not integrable one by one. -/)]
+  MathFinLib.SpxVix.exists_potentials_not_integrable
