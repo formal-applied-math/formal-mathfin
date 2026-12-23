@@ -177,6 +177,11 @@ premium_flows = [
 coefficients = [
   "MathFinLib.DCF.cashFlowValueMultiplier", "MathFinLib.mmMatrixValueCoeff",
 ]
+# The premium rates of the dividend problem, and the discounted mean of all premiums until the next
+# claim, a constant in the bounds for its value.
+dividend_problem = [
+  "MathFinLib.DividendModel.premium", "MathFinLib.DividendModel.premiumWorth",
+]
 # Conditional sums of supplied deflated payments, their supremum over the cutoff, and what is left
 # of a supplied value above it. The structure `NonnegativeDeflatedValuation` is what ties them to
 # a price process.
@@ -349,6 +354,16 @@ target = "MathFinLib.Contracts.Contract.value"
 [[device]]
 name = "MathFinLib.SurvivalModel.netPremiumAnnuity"
 instance = "MathFinLib.SurvivalModel.netPremiumAnnuity_eq_value"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.DividendModel.Strategy.value"
+instance = "MathFinLib.DividendModel.Strategy.value_eq_iSup_account"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.DividendModel.value"
+instance = "MathFinLib.DividendModel.value_eq_iSup_account"
 target = "MathFinLib.Contracts.Contract.value"
 
 [[device]]

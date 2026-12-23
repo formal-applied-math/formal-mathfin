@@ -398,13 +398,6 @@ uses = ["def:zakai-equation-singular-control"]
 area = "statistics"
 
 [[node]]
-label = "def:optimal-dividend-problem"
-title = "Optimal dividend problems"
-statement = "For one or several surplus processes (Cramér–Lundberg or diffusion), the value of paying dividends until ruin, with admissible dividend strategies, and its HJB variational inequality: the control problem of de Finetti."
-uses = ["thm:cramer-lundberg-claims"]
-area = "risk/insurance"
-
-[[node]]
 label = "thm:subexponential-ruin"
 title = "Ruin with subexponential claims"
 statement = "For a random walk whose independent, identically distributed steps have mean −m < 0 and a subexponential integrated tail, the probability that its supremum exceeds u is asymptotic to (1/m)∫_u^∞ P(step > x) dx. For claims of mean μ with a subexponential integrated-tail law B₀, arriving at the times of a Poisson process of rate λ against a premium rate c with ρ = λμ/c < 1, the ruin probability from u is asymptotic to ρ/(1 − ρ)·B₀((u, ∞))."
