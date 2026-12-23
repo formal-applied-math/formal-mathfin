@@ -96,6 +96,7 @@ public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
+public import MathFinLibExamples.Applications.WrongFraction
 public import MathFinLibExamples.Applications.AccumulatingPayouts
 public import MathFinLibExamples.Tour
 
@@ -133,7 +134,8 @@ Each application states what the library supplies and what it does not.
   capital of a claim that also depends on the initial state, and bounds its exponential
   indifference price.
 * `Applications.CallUpperPrice`: a lognormal stock traded at two dates only, where no bound on the
-  call price is better than the stock price, and the squared stock has no superhedge.
+  call price is better than the stock price, and the squared stock has no superhedge. A seller at
+  that price holds one share and keeps the smaller of stock and strike.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
@@ -313,6 +315,8 @@ Each application states what the library supplies and what it does not.
   about a quarter of a volatility point below the volatility of the log-return.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
   volatility is known, and one scenario rule that is nearly the worst at every price.
+* `Applications.WrongFraction`: a saver who holds the wrong constant share of stocks loses as much
+  as by a yearly fee of γσ²(π − π*)²/2, and no trading rule makes up for it.
 
 * `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
   dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without

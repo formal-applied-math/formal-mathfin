@@ -573,7 +573,7 @@ theorem isWealth_fractionWealth (hB : IsFilteredPreBrownian B ℱ μ)
       (fun _ _ s _ ↦ (Ioi t₀).indicator (fun _ ↦ β * 1) s) fun _ ↦ L := by
     refine ⟨fun _ ↦ hLa, fun _ ↦ hLc, fun _ ↦ ?_, ae_of_all _ fun ω _ ↦ ?_, fun _ _ ↦ hb, ?_⟩
     · exact ((measurable_const.indicator measurableSet_Ioi).comp
-        measurable_fst_predictable).stronglyMeasurable
+        (WienerIntegralIto.measurable_fst_predictable _)).stronglyMeasurable
     · exact (integrableOn_const (by simp [timeMeasure_Ioc])).indicator measurableSet_Ioi
     · filter_upwards [localItoMod_indicator_Ioi hB hBc (h1.const_mul β) t₀ hb,
         localItoMod_const_mul hB hBc β h1 (h1.const_mul β), localItoMod_one hB hBc h1]
@@ -900,11 +900,6 @@ theorem exists_isWealth_of_isSelfFinancingPortfolio (hB : IsFilteredPreBrownian 
     field_simp
 
 /-! ### Power and logarithmic utility -/
-
-/-- The power utility is measurable. -/
-theorem measurable_crraUtility (γ : ℝ) : Measurable (crraUtility γ) := by
-  unfold crraUtility
-  fun_prop
 
 /-- **Merton's theorem for power utility**, `γ > 0` and `γ ≠ 1`: over all strategies the greatest
 expected utility of the terminal wealth is the utility of the wealth that grows at the rate

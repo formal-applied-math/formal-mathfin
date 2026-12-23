@@ -19,7 +19,7 @@ public import Mathlib.Probability.Independence.Integration
 An insider knows the value `V` of an asset and trades in `N` auctions against noise traders. A
 market maker sees the total order flow of each auction and sets the price. This file states the
 model, the insider's strategies, the pricing rules and the equilibrium of Kyle (1985), and
-proves the two facts about them on which both halves of Kyle's Theorem 2 rest. The theorem itself is
+proves the two facts about them on which both halves of Kyle's theorem rest. The theorem itself is
 `KyleSequential.kyleSequentialEquilibrium` in `Markets/Microstructure/KyleSequential.lean`, where
 the choices made in the definitions are discussed.
 

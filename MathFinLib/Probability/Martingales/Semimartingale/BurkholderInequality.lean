@@ -16,8 +16,8 @@ Let `M` be a martingale and `H` predictable with `|H| ≤ c`. Then for every `r`
 
 `r P(sup_{t ≤ T} |∫₀ᵗ H dM| ≥ r) ≤ 2 c E|M_T - M_0|`.
 
-The martingale is only integrable, its paths may jump, and the filtration is any. The right side
-depends on `H` only through its bound. In discrete time this is Theorem 2.3 of Burkholder's *Sharp
+The martingale is only integrable and its paths may jump. The integral is taken as given, as an
+integral operator of `M` for the filtration. The right side depends on `H` only through its bound. In discrete time this is Theorem 2.3 of Burkholder's *Sharp
 inequalities* with `p = 1`, for real martingales. The paper states that the constant `2` is the best
 one, which is not proved here. It has `E|f_N|` on the right side, because the first value of `f`
 counts as a difference there.
@@ -381,7 +381,7 @@ theorem mul_measure_supUpTo_simpleInt_le [IsFiniteMeasure P] (hM : Martingale M 
 /-! ### Bounded predictable integrands -/
 
 /-- **Burkholder's inequality for stochastic integrals.** Let `M` be a càdlàg martingale for a
-finite measure and any filtration, and `H` predictable with `|H| ≤ c`. Then
+finite measure, with an integral operator `I`, and `H` predictable with `|H| ≤ c`. Then
 `r P(sup_{t ≤ T} |∫₀ᵗ H dM| ≥ r) ≤ 2 c E|M_T - M_0|` for every `r`. -/
 theorem IsIntegralOperator.mul_measure_supUpTo_le [IsFiniteMeasure P]
     (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P) (hc : ∀ ω, IsCadlag (M · ω))

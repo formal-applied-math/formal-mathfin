@@ -250,7 +250,7 @@ theorem measurable_joint : Measurable[ℱ.predictable]
   have h1 (k : ι) : Measurable[ℱ.predictable] fun p : ℝ≥0 × Ω ↦ X k p.1 p.2 :=
     (StronglyAdapted.isStronglyPredictable_of_leftContinuous (h.adapted k)
       fun ω _ ↦ (h.continuous k ω).continuousWithinAt).measurable
-  have h2 := measurable_fst_predictable (ℱ := ℱ)
+  have h2 := WienerIntegralIto.measurable_fst_predictable ℱ
   have h3 := h.control
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   exact h2.prodMk ((Measurable.of_eval h1).prodMk h3)
@@ -361,7 +361,8 @@ private theorem exists_localized_identity (hV : P.IsSupersolution V V_t V_x V_xx
   have hX : IsItoProcessUntil hB P.horizon (P.exit X) (fun i _ ↦ x i) a b' X := by
     refine ⟨h.adapted, h.continuous, fun i ↦ ?_, ?_, hb', ?_⟩
     · exact (((P.measurable_drift i).comp hj).indicator
-        (measurable_fst_predictable (measurableSet_Ioi (a := t₀)))).stronglyMeasurable
+        (WienerIntegralIto.measurable_fst_predictable ℱ
+          (measurableSet_Ioi (a := t₀)))).stronglyMeasurable
     · filter_upwards [h.integrableOn_drift] with ω hω i
       rw [IntegrableOn, integrable_indicator_iff measurableSet_Ioi, IntegrableOn,
         Measure.restrict_restrict measurableSet_Ioi]
@@ -528,8 +529,11 @@ private theorem tendsto_value (hVc : ContinuousOn V (Icc 0 (P.horizon : ℝ) ×�
       ext v
       simp only [mem_inter_iff, mem_Ioc]
       exact ⟨fun h ↦ ⟨h.2.1, h.1.2⟩, fun h ↦ ⟨⟨zero_le.trans_lt h.1, h.2⟩, h.1, h.2.trans hs⟩⟩
-    have h2 := continuous_setIntegral_Ioc (g := (Ioc t₀ (P.exit X ω)).indicator
-      fun v ↦ P.running v (fun k ↦ X k v ω) (u v ω)) fun t ↦
+    have h2 : Continuous fun s ↦ ∫ v in Ioc 0 s, (Ioc t₀ (P.exit X ω)).indicator
+        (fun v ↦ P.running v (fun k ↦ X k v ω) (u v ω)) v ∂timeMeasure :=
+      AdaptedDrift.continuous_driftPath_of_integrableOn (ω := ω)
+        (b := fun s ω ↦ (Ioc t₀ (P.exit X ω)).indicator
+          (fun v ↦ P.running v (fun k ↦ X k v ω) (u v ω)) s) fun t ↦
         ((integrable_indicator_iff measurableSet_Ioc).2 hR).integrableOn
     have h3 := (h2.tendsto _).comp hlim
     rw [h1 _ le_rfl] at h3
@@ -817,7 +821,7 @@ theorem IsSupersolution.integral_reward_eq (hV : P.IsSupersolution V V_t V_x V_x
   -- the limit integrand
   let S : Set (ℝ≥0 × Ω) := {p | t₀ < p.1} ∩ stochInterval (P.exit X)
   have hS : MeasurableSet[ℱ.predictable] S :=
-    ((measurable_fst_predictable (ℱ := ℱ)) measurableSet_Ioi).inter
+    (WienerIntegralIto.measurable_fst_predictable ℱ measurableSet_Ioi).inter
       (measurableSet_stochInterval h.isStop_exit)
   let g (q : ι × J) (s : ℝ≥0) (ω : Ω) : ℝ := S.indicator (fun p : ℝ≥0 × Ω ↦
     U.indicator (V_x q.1) ((p.1 : ℝ), fun k ↦ X k p.1 p.2)

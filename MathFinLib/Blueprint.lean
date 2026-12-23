@@ -1502,9 +1502,10 @@ attribute [blueprint "thm:self-financing-numeraire-invariance"
   with continuous paths on a filtration that contains the null sets at time zero. Predictable
   holdings are self-financing in the prices $S^i$ exactly when they are self-financing in the prices
   $S^i/N$. The integrability of the gain carries over in both directions. The notion for one stock
-  and a bank account asks for the integrability of each gain separately. For it a condition on the
-  bank holdings remains in general (`isSelfFinancing_deflated_iff`), and none in the Black–Scholes
-  market with $\sigma\neq0$ (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`). -/)]
+  and a bank account asks for the integrability of each gain separately. For it, with a bank account
+  between two positive constants, a condition on the bank holdings remains in general
+  (`isSelfFinancing_deflated_iff`), and none in the Black–Scholes market with $\sigma\neq0$
+  (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`). -/)]
   MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff
 
 attribute [blueprint "thm:bs-discounted-stock"
@@ -3525,8 +3526,9 @@ attribute [blueprint "thm:cir-bond-expectation"
   $\mathbb E[e^{-\int_0^T V_s\,ds}]=\exp(A(T)-B(T)V_0)$ with the CIR loadings at $\sigma=\xi$. The
   Feller condition is not assumed. Given the information of $B$ at $t\le T$ the discount factor has
   the conditional expectation $e^{-\int_0^t V_s\,ds}\exp(A(T-t)-B(T-t)V_t)$
-  (`Rates.cirBondPrice_condExp`), and the formula is the price of the zero-coupon bond in the market
-  of the CIR short rate (`Rates.price_zeroCouponBond_cir`). -/)]
+  (`Rates.cirBondPrice_condExp`). If $V$ solves the equation on every horizon, the formula is the
+  price of the zero-coupon bond in the market of the CIR short rate
+  (`Rates.price_zeroCouponBond_cir`). -/)]
   MathFinLib.Rates.cirBondPrice_eq
 
 attribute [blueprint "thm:cir-bond-pde"
@@ -4594,7 +4596,8 @@ attribute [blueprint "thm:hjb-verification"
   along the control, integrated over time, has an expectation of at most the difference
   (`lintegral_gap_le`). A control attains $V(t_0,x)$ if it makes the expression zero along its path,
   collects $g=V$ at its end and has $\nabla V^\top\sigma$ in $L^2(dt\otimes P)$. So $V(t_0,x)$ is the
-  greatest expected reward over any class of controls with such lower bounds that contains it. -/)]
+  greatest of the integrable expected rewards over any class of controls with such lower bounds that
+  contains it. -/)]
   MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest
 
 attribute [blueprint "thm:merton-portfolio-fraction"
@@ -4602,8 +4605,8 @@ attribute [blueprint "thm:merton-portfolio-fraction"
   (uses := ["def:brownian-motion"])
   (statement := /-- An investor with $U'(z)=z^{-\gamma}$, $\gamma>0$, that is power utility or, for
   $\gamma=1$, the logarithm, holds the constant fraction $\pi$ of the wealth $w$ in a stock with the
-  return $m\,dt+\sigma\,dB$, $\sigma\neq0$, and the rest at the rate $r$. The expected utility after
-  the time $T$ is that of the sure wealth
+  return $m\,dt+\sigma\,dB$, $\sigma\neq0$, and the rest at the rate $r$. Let $w>0$ and $T>0$. The
+  expected utility after the time $T$ is that of the sure wealth
   $w\exp((r+\pi(m-r)-\tfrac12\gamma\sigma^2\pi^2)T)$ (`integral_utility_fractionWealth`). Over all
   real $\pi$ it is greatest at $\pi^*=(m-r)/(\gamma\sigma^2)$ and at no other fraction. -/)]
   MathFinLib.MertonPortfolio.isMaxOn_integral_utility_fractionWealth_iff
@@ -4684,8 +4687,8 @@ attribute [blueprint "thm:kyle-sequential"
   the past order flow, almost surely the insider orders $\beta_n \Delta t_n (V - p_{n-1})$, the
   price moves by $\lambda_n$ times the order flow, the conditional variance of $V$ after auction $n$
   is $\Sigma_n$, and the conditional expected profit from auction $n$ on is
-  $\alpha_{n-1}(V - p_{n-1})^2 + \delta_{n-1}$ (Kyle 1985, Theorem 2). The pricing rule is the
-  linear one at almost every order flow. -/)]
+  $\alpha_{n-1}(V - p_{n-1})^2 + \delta_{n-1}$ (Kyle 1985; the number of the theorem was not checked
+  against the paper). The pricing rule is the linear one at almost every order flow. -/)]
   MathFinLib.KyleSequential.kyleSequentialEquilibrium
 
 -- ===== risk/measures: Risk measures =====
@@ -5639,7 +5642,9 @@ attribute [blueprint "thm:ito-formula-predictable-coefficients"
   $f(t,X_t) = f(0,X_0) + \int_0^t\bigl(\partial_t f + \sum_i \partial_i f\,a^i
   + \tfrac12\sum_{i,k}\partial_{ik}f\sum_j b^{ij}b^{kj}\bigr)ds
   + \sum_{i,j}\int_0^t \partial_i f\,b^{ij}\,dB^j$. The integrands of the last term are given with
-  finite energy along every path. The filtration need not contain the null sets. -/)]
+  finite energy along every path. Where that energy is infinite, as it can be near the boundary of
+  $U$, the formula holds up to stopping times (`exists_localized_ito_formula`). The filtration need
+  not contain the null sets. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_predictable
 
 attribute [blueprint "thm:state-equation-comparison"

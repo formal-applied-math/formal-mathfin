@@ -117,7 +117,7 @@ lemma exists_fullHorizon_extension (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
 
 /-- **The time-dependent Itô formula as a process (semimartingale decomposition).** For `f(t,x)`
 with the `C^{1,2}`-with-bounds package, there is a `[0,∞)` predictable `L²` integrand `F`
-(realizing `f_x(s, B_s)` on `(0,T]`) such that, **for every `t ≤ T` simultaneously**,
+(realizing `f_x(s, B_s)` on `(0,T]`), the same for all `t ≤ T`, such that **at each `t ≤ T`**,
 
   `f(t, B_t) − f(0, B_0) =ᵐ (itoProcessL2Inf t F) + ∫₀ᵗ (f_t + ½f_xx)(s, B_s) ds`,
 

@@ -27,9 +27,11 @@ most 2 (`half_year_put`). At a zero rate it is exact (`zero_rate`).
 
 ## What it does not supply
 
-The bound does not see the spot, and far out of the money the true premium is much smaller. It is
-for a stock without dividends. With a negative yield it fails: at a zero rate it would be zero, and
-the premium is positive (`bsDivPutPrice_lt_americanPutValue_iff`).
+The bound itself needs no model: it is the put–call inequality for American options. What the
+formula adds is the integrand, the probability of the exercise region at each time. The bound does
+not see the spot, and far out of the money the true premium is much smaller. It is for a stock
+without dividends. With a negative yield it fails: at a zero rate it would be zero, and the premium
+is positive (`bsDivPutPrice_lt_americanPutValue_iff`).
 
 ## Source
 

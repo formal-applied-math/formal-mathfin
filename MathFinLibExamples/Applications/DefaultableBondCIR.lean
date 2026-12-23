@@ -12,9 +12,10 @@ public import MathFinLib
 
 A corporate zero-coupon bond pays `1` at `T` if the issuer has not defaulted, and nothing otherwise.
 The short rate is a constant `r`, and the default intensity is the square-root process
-`dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`. Given a Brownian motion on any probability space, everything
-else is constructed: the intensity, and the default time from an exponential clock attached to the
-space. The bond is worth `e^{−rT} exp(A(T) − B(T) v₀)`, so its yield exceeds `r` by the spread
+`dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`. Given a Brownian motion with continuous paths, on any
+probability space, everything else is constructed: the intensity, and the default time from an
+exponential clock attached to the space. The bond is worth `e^{−rT} exp(A(T) − B(T) v₀)`, so its
+yield exceeds `r` by the spread
 
 `(B(T) v₀ − A(T)) / T`,
 

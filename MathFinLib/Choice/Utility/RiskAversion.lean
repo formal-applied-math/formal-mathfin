@@ -133,6 +133,11 @@ lemma strictConcaveOn_caraUtility {a : ℝ} (ha : 0 < a) :
     ring
   simpa only [caraUtility, he, smul_neg, ← neg_add] using neg_lt_neg h
 
+/-- The power utility is measurable. -/
+theorem measurable_crraUtility (γ : ℝ) : Measurable (crraUtility γ) := by
+  unfold crraUtility
+  fun_prop
+
 lemma hasDerivAt_crraUtility {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (crraUtility γ) (x ^ (-γ)) x := by
   have h1γ : 1 - γ ≠ 0 := sub_ne_zero.2 (Ne.symm hγ)

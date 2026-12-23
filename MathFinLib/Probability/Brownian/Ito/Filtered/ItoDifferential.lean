@@ -325,7 +325,8 @@ theorem exists_version (h : HasItoDifferential hB T X a σ)
   obtain ⟨Z, hZ, hZc, hZe⟩ := exists_continuous_version (T := T) (μ := μ) h0
     (X := fun t ω ↦ x ω + driftPath a' t ω + ∑ j, localItoMod (hB.filtered j) (hσ' j) t ω)
     (fun t ↦ ((hx.stronglyMeasurable.mono (ℱ.mono zero_le)).add
-      (stronglyAdapted_setIntegral_Ioc ha' t)).add
+      (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
+        ha'.isStronglyProgressive t)).add
         (Finset.stronglyMeasurable_fun_sum _ fun j _ ↦
           (localItoMod_isStronglyPredictable (hB.filtered j) (hBc j) (hσ' j)).stronglyAdapted t))
     (by

@@ -18,9 +18,9 @@ public import Mathlib.Probability.CondVar
 An insider knows the value `V ~ N(p₀, σ_v²)` of an asset and trades in `N` auctions against noise
 traders, whose orders `U n ~ N(0, σ_u² Δt n)` are independent of each other and of `V`. A market
 maker sees only the total order flow of each auction and sets the price to the conditional
-expectation of the value. Kyle (1985, Theorem 2) finds the equilibrium in which prices are linear
-in the order flow and proves that it is the only one. This file proves that theorem, for auctions of
-arbitrary lengths `Δt n > 0`. The coefficients are the unique solution of the difference equations
+expectation of the value. Kyle (1985) finds the equilibrium in which prices are linear in the order
+flow and proves that it is the only one. This file proves that theorem, for auctions of arbitrary
+lengths `Δt n > 0`. The coefficients are the unique solution of the difference equations
 `KyleCoefficients.IsSolution`, which are the subject of
 `Markets/Microstructure/KyleRecursion.lean`.
 
@@ -70,7 +70,7 @@ constant `Σ_n`. The same completion of the square bounds the profit of every ot
 
 ## Main results
 
-* `KyleSequential.kyleSequentialEquilibrium`: Kyle's Theorem 2, existence and uniqueness, with the
+* `KyleSequential.kyleSequentialEquilibrium`: Kyle's theorem, existence and uniqueness, with the
   orders, the prices, the error variances and the value function.
 * `KyleSequential.isKyleSequentialEquilibrium_iff`: a strategy and a rule are an equilibrium if and
   only if the orders and price moves are Kyle's, almost surely.
@@ -1141,7 +1141,7 @@ theorem _root_.MathFinLib.IsKyleSequentialEquilibrium.integral_order_sq
   rw [e2] at e1
   linear_combination -c.β n * Δt n ^ 2 * e1
 
-/-- **Kyle's Theorem 2: the sequential auction equilibrium with prices affine in the current order
+/-- **Kyle's theorem: the sequential auction equilibrium with prices affine in the current order
 flow exists and is unique.** In Kyle's model with `N` auctions of lengths `Δt n > 0` there is
 exactly one system `c` of coefficients that solves the difference equations with their boundary and
 second-order conditions, and

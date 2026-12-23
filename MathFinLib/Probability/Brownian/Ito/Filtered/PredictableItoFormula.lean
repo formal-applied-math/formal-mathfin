@@ -11,6 +11,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoUntilExit
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
@@ -84,11 +85,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {ℱ : Filtra
 
 /-! ### Integrands -/
 
-/-- The clock with values in `ℝ≥0` is predictable, as `CommonClock.measurable_time_predictable` says
-for the real-valued clock. -/
-theorem measurable_fst_predictable : Measurable[ℱ.predictable] fun p : ℝ≥0 × Ω ↦ p.1 :=
-  measurableEmbedding_nnrealCoe.measurable_comp_iff.1 CommonClock.measurable_time_predictable
-
 /-- A predictable process that is dominated by an integrand of the local Itô integral is one. -/
 theorem PathwiseSquareIntegrable.of_abs_le (hσ : PathwiseSquareIntegrable ℱ T σ)
     (hψ : IsStronglyPredictable ℱ ψ) (h : ∀ t ω, |ψ t ω| ≤ |σ t ω|) :
@@ -100,57 +96,13 @@ theorem PathwiseSquareIntegrable.of_abs_le (hσ : PathwiseSquareIntegrable ℱ T
     rw [Real.norm_of_nonneg (sq_nonneg _)]
     exact sq_le_sq.2 (h s ω)
 
-/-- The time integral of a predictable process is adapted. -/
-theorem stronglyAdapted_setIntegral_Ioc {ξ : ℝ≥0 → Ω → ℝ} (hξ : IsStronglyPredictable ℱ ξ) :
-    StronglyAdapted ℱ fun t ω ↦ ∫ r in Ioc 0 t, ξ r ω ∂timeMeasure := by
-  intro t
-  have hProg := hξ.isStronglyProgressive t
-  let : MeasurableSpace Ω := ℱ t
-  have htime : Measurable (fun s : ℝ≥0 ↦ (⟨min s t, min_le_right s t⟩ : Set.Iic t)) :=
-    (measurable_id.min measurable_const).subtype_mk
-  have hjoint : StronglyMeasurable (fun p : Ω × ℝ≥0 ↦ ξ (min p.2 t) p.1) :=
-    hProg.comp_measurable ((htime.comp measurable_snd).prodMk measurable_fst)
-  have hEq : (fun ω ↦ ∫ r in Ioc 0 t, ξ r ω ∂timeMeasure)
-      = fun ω ↦ ∫ r in Ioc 0 t, ξ (min r t) ω ∂timeMeasure :=
-    funext fun ω ↦ setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by rw [min_eq_left hs.2]
-  change StronglyMeasurable fun ω ↦ ∫ r in Ioc 0 t, ξ r ω ∂timeMeasure
-  rw [hEq]
-  exact hjoint.integral_prod_right
-
-omit mΩ in
-/-- The integral over `(0, t]` of a function that is integrable on each of these intervals is
-continuous in `t`. -/
-theorem continuous_setIntegral_Ioc {g : ℝ≥0 → ℝ}
-    (hg : ∀ t, IntegrableOn g (Ioc 0 t) timeMeasure) :
-    Continuous fun t ↦ ∫ r in Ioc 0 t, g r ∂timeMeasure := by
-  refine continuous_iff_continuousAt.2 fun t ↦ ?_
-  have hEq : (fun u ↦ ∫ r in Ioc 0 u, g r ∂timeMeasure) =ᶠ[𝓝 t]
-      fun u ↦ ∫ r in Ioc 0 (t + 1), (Iic u).indicator g r ∂timeMeasure := by
-    filter_upwards [Iio_mem_nhds (lt_add_one t)] with u hu
-    rw [setIntegral_indicator measurableSet_Iic]
-    congr 2
-    ext r
-    simp only [mem_inter_iff, mem_Ioc, mem_Iic]
-    exact ⟨fun h ↦ ⟨⟨h.1, h.2.trans (le_of_lt hu)⟩, h.2⟩, fun h ↦ ⟨h.1.1, h.2⟩⟩
-  refine ContinuousAt.congr ?_ hEq.symm
-  have hi : Integrable g (timeMeasure.restrict (Ioc 0 (t + 1))) := hg (t + 1)
-  refine continuousAt_of_dominated (bound := fun r ↦ ‖g r‖)
-    (Eventually.of_forall fun _ ↦ hi.aestronglyMeasurable.indicator measurableSet_Iic)
-    (Eventually.of_forall fun u ↦ ae_of_all _ fun s ↦ norm_indicator_le_norm_self _ _) hi.norm ?_
-  have hne : ∀ᵐ r ∂timeMeasure.restrict (Ioc 0 (t + 1)), r ≠ t := by
-    refine ae_mono Measure.restrict_le_self ?_
-    change ∀ᵐ r ∂timeMeasure, r ≠ t
-    rw [ae_iff]
-    simpa only [not_not, ofPred_eq_eq_singleton] using timeMeasure_singleton t
-  filter_upwards [hne] with r hr
-  refine tendsto_const_nhds.congr' ?_
-  rcases lt_or_gt_of_ne hr with h | h
-  · filter_upwards [Ioi_mem_nhds h] with u hu
-    rw [indicator_of_mem (show r ∈ Iic t from h.le), indicator_of_mem (show r ∈ Iic u from
-      le_of_lt hu)]
-  · filter_upwards [Iio_mem_nhds h] with u hu
-    rw [indicator_of_notMem (show r ∉ Iic t from not_le.2 h),
-      indicator_of_notMem (show r ∉ Iic u from not_le.2 hu)]
+/-- An integrand that is cut off at a stopping time is an integrand. -/
+theorem PathwiseSquareIntegrable.stopFactor_mul (hσ : PathwiseSquareIntegrable ℱ T σ)
+    {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
+    PathwiseSquareIntegrable ℱ T fun s ω ↦ stopFactor τ (s, ω) * σ s ω :=
+  hσ.of_abs_le ((measurable_stopFactor hτ).stronglyMeasurable.mul hσ.predictable) fun t ω ↦ by
+    rw [abs_mul]
+    exact mul_le_of_le_one_left (abs_nonneg _) (abs_stopFactor_le _ _)
 
 /-- For almost every path and time, a predictable property holds; so it holds almost everywhere for
 the predictable measure. -/
@@ -248,10 +200,12 @@ theorem exists_continuous_adapted_approx {ξ : ℝ≥0 → Ω → ℝ} (hξ : Is
       fun r _ ↦ hC r ω).trans_eq ?_
     rw [Measure.real, timeMeasure_Ioc,
       ENNReal.toReal_ofReal (sub_nonneg.2 (NNReal.coe_le_coe.2 hst))]
-  have hPc (ω : Ω) : Continuous fun t ↦ P t ω := continuous_setIntegral_Ioc (hi ω)
+  have hPc (ω : Ω) : Continuous fun t ↦ P t ω :=
+    AdaptedDrift.continuous_driftPath_of_integrableOn (b := ξ) (hi ω)
   refine ⟨fun n t ω ↦ ((n : ℝ) + 1) * (P t ω - P (t - 1 / ((n : ℝ≥0) + 1)) ω), fun n t ↦ ?_,
     fun n ω ↦ ?_, fun n t ω ↦ ?_, fun ω ↦ ae_tendsto_average_past (hm ω) fun t ↦ hC t ω⟩
-  · have hP := stronglyAdapted_setIntegral_Ioc hξ
+  · have hP : StronglyAdapted ℱ P :=
+      AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive hξ.isStronglyProgressive
     exact ((hP t).sub ((hP _).mono (ℱ.mono tsub_le_self))).const_mul _
   · exact continuous_const.mul ((hPc ω).sub ((hPc ω).comp (continuous_id.sub continuous_const)))
   · have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC 0 ω)
@@ -463,7 +417,7 @@ omit [IsProbabilityMeasure μ] in
 /-- An integrand that is switched on after the time `t₀` is an integrand. -/
 theorem PathwiseSquareIntegrable.indicator_Ioi (hσ : PathwiseSquareIntegrable ℱ T σ) (t₀ : ℝ≥0) :
     PathwiseSquareIntegrable ℱ T fun s ω ↦ (Ioi t₀).indicator (fun r ↦ σ r ω) s := by
-  refine hσ.of_abs_le (hσ.predictable.indicator (measurable_fst_predictable
+  refine hσ.of_abs_le (hσ.predictable.indicator (WienerIntegralIto.measurable_fst_predictable ℱ
     (measurableSet_Ioi (a := t₀)))) fun s ω ↦ ?_
   by_cases hs : s ∈ Ioi t₀ <;> simp [hs]
 
@@ -475,10 +429,7 @@ theorem localItoMod_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
     ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hψ t ω
       = localItoMod hB hσ t ω - localItoMod hB hσ (min t t₀) ω := by
   have hτ : IsStop ℱ fun _ : Ω ↦ t₀ := fun _ ↦ MeasurableSet.const _
-  have hβ : PathwiseSquareIntegrable ℱ T fun s ω ↦ stopFactor (fun _ ↦ t₀) (s, ω) * σ s ω :=
-    hσ.of_abs_le ((measurable_stopFactor hτ).stronglyMeasurable.mul hσ.predictable) fun t ω ↦ by
-      rw [abs_mul]
-      exact mul_le_of_le_one_left (abs_nonneg _) (abs_stopFactor_le _ _)
+  have hβ := hσ.stopFactor_mul hτ
   filter_upwards [localItoMod_stop hB hBc hσ hβ hτ (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl),
     localItoMod_linearCombination hB hBc hσ hβ hψ 1 (-1) (ae_of_all _ fun ω ↦
       ae_of_all _ fun s ↦ by
@@ -596,7 +547,7 @@ variable {ι J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 /-- `X` is an Itô process on `[0, T]` with start `y`, predictable drift `a` and predictable noise
 coefficients `b`: almost surely `X^i_t = y^i + ∫₀ᵗ a^i ds + ∑ⱼ ∫₀ᵗ b^{ij} dBʲ` for all `t ≤ T`. The
 drift is integrable on almost every path; no moment is assumed. -/
-private structure IsItoProcess (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (y : ι → Ω → ℝ)
+private structure IsItoSystem (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (y : ι → Ω → ℝ)
     (a : ι → ℝ≥0 → Ω → ℝ) (b : ι → J → ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) : Prop where
   predictable : ∀ i, IsStronglyPredictable ℱ (X i)
   drift : ∀ i, IsStronglyPredictable ℱ (a i)
@@ -606,19 +557,21 @@ private structure IsItoProcess (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (y
     + ∑ j, localItoMod (hB.filtered j) (noise i j) t ω
 
 /-- The process with given bounded predictable coefficients is an Itô process. -/
-private theorem isItoProcess_localState (hB : IsBrownianFamily B ℱ μ)
+private theorem isItoSystem_localState (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i)) {M : ℝ}
     (ha : ∀ i, IsStronglyPredictable ℱ (a i)) (haM : ∀ i t ω, |a i t ω| ≤ M)
     (hb : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j)) :
-    IsItoProcess hB T y a b (localState hB y a hb) := by
+    IsItoSystem hB T y a b (localState hB y a hb) := by
   have hi (i : ι) (ω : Ω) (t : ℝ≥0) : IntegrableOn (fun r ↦ a i r ω) (Ioc 0 t) timeMeasure :=
     Measure.integrableOn_of_bounded (M := M) (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top)
       (((ha i).mono ℱ.predictable_le_prod).comp_measurable
         measurable_prodMk_right).aestronglyMeasurable (ae_of_all _ fun r ↦ haM i r ω)
   refine ⟨fun i ↦ ?_, ha, ae_of_all _ fun ω i ↦ hi i ω T, hb, ae_of_all _ fun ω t _ i ↦ rfl⟩
-  have hc (ω : Ω) : Continuous fun t ↦ driftPath (a i) t ω := continuous_setIntegral_Ioc (hi i ω)
+  have hc (ω : Ω) : Continuous fun t ↦ driftPath (a i) t ω :=
+    AdaptedDrift.continuous_driftPath_of_integrableOn (hi i ω)
   have h1 : IsStronglyPredictable ℱ (driftPath (a i)) :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous (stronglyAdapted_setIntegral_Ioc (ha i))
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous
+      (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive (ha i).isStronglyProgressive)
       fun ω _ ↦ (hc ω).continuousWithinAt
   have h2 : IsStronglyPredictable ℱ fun _ ↦ y i :=
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
@@ -641,7 +594,7 @@ private theorem pathwiseSquareIntegrable_gradient [Finite ι] {C : ℝ}
   · refine StronglyMeasurable.mul ?_ hσ.predictable
     let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     exact (hu.measurable.comp
-      ((measurable_coe_nnreal_real.comp (measurable_fst_predictable (ℱ := ℱ))).prodMk
+      ((measurable_coe_nnreal_real.comp (WienerIntegralIto.measurable_fst_predictable ℱ)).prodMk
       (Measurable.of_eval fun k ↦ (hX k).measurable))).stronglyMeasurable
   · rw [abs_mul, abs_mul]
     exact mul_le_mul_of_nonneg_right ((huC _).trans (le_abs_self C)) (abs_nonneg _)
@@ -701,7 +654,7 @@ private theorem formula_of_tendsto (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hf : HasC12On f f_t f_x f_xx univ)
     (hC : ∀ p, |f_t p| ≤ C ∧ (∀ i, |f_x i p| ≤ C) ∧ ∀ i k, |f_xx i k p| ≤ C)
     {a' : ℕ → ι → ℝ≥0 → Ω → ℝ} {b' : ℕ → ι → J → ℝ≥0 → Ω → ℝ} {X' : ℕ → ι → ℝ≥0 → Ω → ℝ}
-    (h' : ∀ n, IsItoProcess hB T y (a' n) (b' n) (X' n)) (h : IsItoProcess hB T y a b X)
+    (h' : ∀ n, IsItoSystem hB T y (a' n) (b' n) (X' n)) (h : IsItoSystem hB T y a b X)
     {A G : ℝ≥0 → Ω → ℝ} (hA : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ A s ω) (Ioc 0 T) timeMeasure)
     (haA : ∀ n i t ω, |a' n i t ω| ≤ A t ω) (hGp : PathwiseSquareIntegrable ℱ T G)
     (hG : MemLp (Function.uncurry G) 2 (trimMeasureT (μ := μ) T ℱ))
@@ -801,7 +754,7 @@ private theorem formula_of_tendsto (hB : IsBrownianFamily B ℱ μ)
 private theorem formula_of_bounded (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hf : HasC12On f f_t f_x f_xx univ)
     (hC : ∀ p, |f_t p| ≤ C ∧ (∀ i, |f_x i p| ≤ C) ∧ ∀ i k, |f_xx i k p| ≤ C)
-    (hy : ∀ i, Measurable[ℱ 0] (y i)) (h : IsItoProcess hB T y a b X) {M : ℝ}
+    (hy : ∀ i, Measurable[ℱ 0] (y i)) (h : IsItoSystem hB T y a b X) {M : ℝ}
     (haM : ∀ i t ω, |a i t ω| ≤ M) (hbM : ∀ i j t ω, |b i j t ω| ≤ M) :
     Formula hB T y a b X f f_t f_x f_xx fun i j ↦
       pathwiseSquareIntegrable_gradient h.predictable
@@ -814,7 +767,7 @@ private theorem formula_of_bounded (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrow
   have hap (n : ℕ) (i : ι) : IsStronglyPredictable ℱ (a' i n) :=
     StronglyAdapted.isStronglyPredictable_of_leftContinuous (ha'a i n)
       fun ω _ ↦ (ha'c i n ω).continuousWithinAt
-  have hX' (n : ℕ) := isItoProcess_localState hB hBc hy (hap n) (fun i ↦ ha'M i n) (hL n)
+  have hX' (n : ℕ) := isItoSystem_localState hB hBc hy (hap n) (fun i ↦ ha'M i n) (hL n)
   have hM : PathwiseSquareIntegrable ℱ T fun _ _ ↦ M :=
     PathwiseSquareIntegrable.ofContinuous (fun _ ↦ stronglyMeasurable_const)
       fun _ ↦ continuous_const
@@ -838,7 +791,7 @@ noise coefficients in `L²(dt ⊗ P)`, on a filtration that knows the null sets.
 private theorem formula_of_memLp_aux (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hf : HasC12On f f_t f_x f_xx univ)
     (hC : ∀ p, |f_t p| ≤ C ∧ (∀ i, |f_x i p| ≤ C) ∧ ∀ i k, |f_xx i k p| ≤ C)
-    (hy : ∀ i, Measurable[ℱ 0] (y i)) (h : IsItoProcess hB T y a b X)
+    (hy : ∀ i, Measurable[ℱ 0] (y i)) (h : IsItoSystem hB T y a b X)
     (hb : ∀ i j, MemLp (Function.uncurry (b i j)) 2 (trimMeasureT (μ := μ) T ℱ)) :
     Formula hB T y a b X f f_t f_x f_xx fun i j ↦
       pathwiseSquareIntegrable_gradient h.predictable
@@ -854,7 +807,7 @@ private theorem formula_of_memLp_aux (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBr
   have hL (n : ℕ) (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T fun t ω ↦ clampAt n (b i j t ω) :=
     (h.noise i j).of_abs_le (hcl (h.noise i j).predictable n)
       fun t ω ↦ abs_clampAt_le_abs n.cast_nonneg _
-  have hX' (n : ℕ) := isItoProcess_localState hB hBc hy (a := fun i t ω ↦ clampAt n (a i t ω))
+  have hX' (n : ℕ) := isItoSystem_localState hB hBc hy (a := fun i t ω ↦ clampAt n (a i t ω))
     (fun i ↦ hcl (h.drift i) n) (fun i t ω ↦ abs_clampAt_le n.cast_nonneg _) (hL n)
   have hG := PathwiseSquareIntegrable.sum_abs (fun p : ι × J ↦ h.noise p.1 p.2)
   refine formula_of_tendsto hB hBc hf hC hX' h (A := fun t ω ↦ ∑ i, |a i t ω|)
@@ -874,10 +827,10 @@ private theorem formula_of_memLp_aux (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBr
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- An Itô process stays one in a larger filtration for which the noise is still Brownian. -/
-private theorem IsItoProcess.mono_filtration {𝒢 : Filtration ℝ≥0 mΩ} (hle : ∀ t, ℱ t ≤ 𝒢 t)
+private theorem IsItoSystem.mono_filtration {𝒢 : Filtration ℝ≥0 mΩ} (hle : ∀ t, ℱ t ≤ 𝒢 t)
     {hB : IsBrownianFamily B ℱ μ} (hB' : IsBrownianFamily B 𝒢 μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h : IsItoProcess hB T y a b X) [Countable ι] :
-    IsItoProcess hB' T y a b X where
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h : IsItoSystem hB T y a b X) [Countable ι] :
+    IsItoSystem hB' T y a b X where
   predictable i := CommonLift.predictable_mono hle (h.predictable i)
   drift i := CommonLift.predictable_mono hle (h.drift i)
   integrableOn_drift := h.integrableOn_drift
@@ -894,7 +847,7 @@ function are bounded. No condition on the filtration. -/
 private theorem formula_of_memLp (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hf : HasC12On f f_t f_x f_xx univ)
     (hC : ∀ p, |f_t p| ≤ C ∧ (∀ i, |f_x i p| ≤ C) ∧ ∀ i k, |f_xx i k p| ≤ C)
-    (hy : ∀ i, Measurable[ℱ 0] (y i)) (h : IsItoProcess hB T y a b X)
+    (hy : ∀ i, Measurable[ℱ 0] (y i)) (h : IsItoSystem hB T y a b X)
     (hb : ∀ i j, MemLp (Function.uncurry (b i j)) 2 (trimMeasureT (μ := μ) T ℱ)) :
     Formula hB T y a b X f f_t f_x f_xx fun i j ↦
       pathwiseSquareIntegrable_gradient h.predictable
@@ -1068,15 +1021,6 @@ private theorem setIntegral_stopFactor_mul (τ : Ω → ℝ≥0) (u : ℝ≥0 �
   ext s
   simp only [mem_inter_iff, mem_Ioc, mem_Iic, le_min_iff, and_assoc]
 
-omit [IsProbabilityMeasure μ] in
-/-- An integrand that is cut off at a stopping time is an integrand. -/
-private theorem pathwiseSquareIntegrable_stopFactor_mul {σ : ℝ≥0 → Ω → ℝ}
-    (hσ : PathwiseSquareIntegrable ℱ T σ) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
-    PathwiseSquareIntegrable ℱ T fun s ω ↦ stopFactor τ (s, ω) * σ s ω :=
-  hσ.of_abs_le ((measurable_stopFactor hτ).stronglyMeasurable.mul hσ.predictable) fun t ω ↦ by
-    rw [abs_mul]
-    exact mul_le_of_le_one_left (abs_nonneg _) (abs_stopFactor_le _ _)
-
 /-- `X` solves `dX^i = a^i dt + ∑ⱼ b^{ij} dBʲ`, `X₀ = y`, up to the random time `τ`; the
 coefficients are predictable. Each path of `X` is continuous, the drift is integrable up to `τ` on
 almost every path, and the equation holds almost surely at all times `t ≤ τ`. After `τ` nothing but
@@ -1097,7 +1041,7 @@ private theorem IsItoProcessUntil.stopped {hB : IsBrownianFamily B ℱ μ}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {τ ρ : Ω → ℝ≥0}
     (h : IsItoProcessUntil hB T τ y a b X) (hρ : IsStop ℱ ρ) (hle : ∀ ω, ρ ω ≤ τ ω)
     [Countable ι] :
-    IsItoProcess hB T y (fun i s ω ↦ stopFactor ρ (s, ω) * a i s ω)
+    IsItoSystem hB T y (fun i s ω ↦ stopFactor ρ (s, ω) * a i s ω)
       (fun i j s ω ↦ stopFactor ρ (s, ω) * b i j s ω) fun i t ω ↦ X i (min t (ρ ω)) ω where
   predictable i := by
     refine StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun t ↦ ?_) fun ω _ ↦
@@ -1118,11 +1062,11 @@ private theorem IsItoProcessUntil.stopped {hB : IsBrownianFamily B ℱ μ}
     rw [h1, IntegrableOn, integrable_indicator_iff measurableSet_Iic, IntegrableOn,
       Measure.restrict_restrict measurableSet_Iic]
     exact (hω i).mono_set fun s hs ↦ ⟨hs.2.1, le_trans hs.1 (hle ω)⟩
-  noise i j := pathwiseSquareIntegrable_stopFactor_mul (h.noise i j) hρ
+  noise i j := (h.noise i j).stopFactor_mul hρ
   eq_integral := by
     filter_upwards [h.eq_integral, ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
       localItoMod_stop (hB.filtered j) (hBc j) (h.noise i j)
-        (pathwiseSquareIntegrable_stopFactor_mul (h.noise i j) hρ) hρ
+        ((h.noise i j).stopFactor_mul hρ) hρ
         (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl)] with ω h1 h2 t ht i
     rw [h1 _ ((min_le_right _ _).trans (hle ω)) i, setIntegral_stopFactor_mul]
     simp only [h2 _ _ t ht]
@@ -1305,8 +1249,10 @@ theorem exists_localized_ito_formula (hB : IsBrownianFamily B ℱ μ)
 the open set `U` of times and states and let `X` solve `dX = a dt + b dB` with predictable
 coefficients up to the stopping time `τ ≤ T`. Almost surely the formula holds at each `t ≤ τ` up to
 which `(s, X_s)` is in `U`. The stochastic term is the local integral of any integrands `g i j` of
-finite pathwise energy that are `∂ᵢf(s, X_s) bᵢⱼ` at almost all these times. With `U = univ` and
-`τ = T` this is the formula on `[0, T]`; the coefficients need not be continuous and the filtration
+finite pathwise energy that are `∂ᵢf(s, X_s) bᵢⱼ` at almost all these times. Such `g i j` are a
+hypothesis: near the boundary of `U` the energy can be infinite, and `exists_localized_ito_formula`
+gives the formula up to stopping times without them. With `U = univ` and `τ = T` this is the formula
+on `[0, T]`; the coefficients need not be continuous and the filtration
 need not know the null sets, which `ito_formula_localState_c12` asks for. At these `t` the drift
 `itoDriftND` is integrable on `Ioc 0 t`, by `exists_localized_ito_formula`, so its integral is not
 the default value `0`. -/

@@ -212,7 +212,7 @@ section ContinuousPart
 
 variable {X Y : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
 
-theorem abs_fst_mul_snd_le_norm_sq (w : ℝ × ℝ) : |w.1 * w.2| ≤ ‖w‖ ^ 2 := by
+private theorem abs_fst_mul_snd_le_norm_sq (w : ℝ × ℝ) : |w.1 * w.2| ≤ ‖w‖ ^ 2 := by
   rw [abs_mul, pow_two]
   exact mul_le_mul (norm_fst_le w) (norm_snd_le w) (abs_nonneg _) (norm_nonneg _)
 

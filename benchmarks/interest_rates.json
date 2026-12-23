@@ -714,7 +714,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondB_zero and MathFinLib.hasDerivAt_cirBondB (Models/Rates/CIRRiccati.lean). SCOPE. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)] is the entry mf-cir-bond-expectation."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondB_zero and MathFinLib.hasDerivAt_cirBondB (Models/Rates/CIRRiccati.lean). SCOPE. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)], for kappa, theta, r0 >= 0 and sigma != 0, is the entry mf-cir-bond-expectation."
       }
     },
     {
@@ -739,7 +739,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondA_zero and MathFinLib.hasDerivAt_cirBondA (Models/Rates/CIRRiccati.lean). A is the log-form level loading of P = exp(A - B*r0), so A(0) = 0. SCOPE. sigma != 0 is needed because the factor 2*kappa*theta/sigma^2 divides by sigma^2. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)] is the entry mf-cir-bond-expectation."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondA_zero and MathFinLib.hasDerivAt_cirBondA (Models/Rates/CIRRiccati.lean). A is the log-form level loading of P = exp(A - B*r0), so A(0) = 0. SCOPE. sigma != 0 is needed because the factor 2*kappa*theta/sigma^2 divides by sigma^2. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)], for kappa, theta, r0 >= 0 and sigma != 0, is the entry mf-cir-bond-expectation."
       }
     },
     {
@@ -1062,7 +1062,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondFormula_solves_pde (MathFinLib/Models/Rates/AffineTermStructurePDE.lean): MathFinLib.affineBondPrice_solves_pde at (α, β) = (0, σ²), fed by MathFinLib.hasDerivAt_cirBondA and MathFinLib.hasDerivAt_cirBondB (MathFinLib/Models/Rates/CIRRiccati.lean). SCOPE: the closed form solves the PDE; that it is E[exp(−∫r)] for the CIR process is the entry mf-cir-bond-expectation; σ ≠ 0 because A divides by σ²."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondFormula_solves_pde (MathFinLib/Models/Rates/AffineTermStructurePDE.lean): MathFinLib.affineBondPrice_solves_pde at (α, β) = (0, σ²), fed by MathFinLib.hasDerivAt_cirBondA and MathFinLib.hasDerivAt_cirBondB (MathFinLib/Models/Rates/CIRRiccati.lean). SCOPE: the closed form solves the PDE; that it is E[exp(−∫r)] for the CIR process with κ, θ, r₀ ≥ 0 is the entry mf-cir-bond-expectation; σ ≠ 0 because A divides by σ²."
       }
     },
     {
