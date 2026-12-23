@@ -36,8 +36,10 @@ A problem enters as a record with these parts.
   extension or residual case.
 - Sources, each with a locator, a role and a finding. The newest source that treats the question
   as open is dated in `review.latest_openness_evidence_date`.
-- A resolution search: the queries run, the nearby results checked, and the conclusion. The
-  search date `review.checked_at` never refreshes the date of the evidence.
+- A resolution search: the queries run, the nearby results checked, and the conclusion. It covers
+  arXiv, the web and GitHub, where some papers appear first: the ID of the record and three to five
+  searches on its key words, with their date. GitHub does not search inside PDF files, so the
+  record says what was searched, never that no other proof exists. The search date `review.checked_at` never refreshes the date of the evidence.
 - A `blueprint` node on the frontier. A question the frontier does not yet name gets a frontier
   entry first.
 
@@ -88,13 +90,27 @@ entry is deleted. The pinned statement moves unchanged to `Catedra/<ID>/Challeng
 state the same theorem, every month as well as at delivery. The record then becomes `solved` with its
 Lean declarations listed, its `history` gains the date and reason, and the record is never
 removed. A solution that arrives as a paper without a Lean proof is recorded as
-`resolution_reported` until it is checked. IDs are permanent. The record and its issue are
+`resolution_reported` until it is checked.
+
+Who proved what is part of the record:
+
+- Before a record becomes `solved`, the search for earlier proofs is run again, GitHub included
+  (`tests/test_research_problems.py`), and every comment on the pull request and on the issue of
+  the problem is read just before the merge. A claim of an earlier proof is settled first.
+- The first written proof is a source with its author, its date and a link to the exact version,
+  also when the Lean proof was found without it. `credit` in the record names that author and the
+  author of the Lean proof, each with a link, and the website shows both. The record also says
+  whether the proof on paper was checked here or only its statement compared.
+- "First" and "new" are written only with the search that supports them.
+
+IDs are permanent. The record and its issue are
 updated together.
 
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Eleven are open questions and seven are formal resolutions proved here. One is stated in Lean,
+Eight are open questions, three have a reported resolution that is not checked here (MF-OP-003,
+MF-OP-009 and MF-OP-018), and seven are formal resolutions proved here. One is stated in Lean,
 closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
@@ -105,13 +121,13 @@ calibrated equivalent martingale measure has infinite entropy.
 |---|---|---|---|---|---|
 | MF-OP-001 | Pathwise uniqueness for the square-root rough-Heston variance equation | open | blocked | `def:stochastic-volterra-equation` | [#326](https://github.com/formal-applied-math/mathfinlib/issues/326) |
 | MF-OP-002 | Physical Stefan uniqueness when jumps accumulate at time zero | open | blocked | `def:supercooled-stefan-solution` | [#327](https://github.com/formal-applied-math/mathfinlib/issues/327) |
-| MF-OP-003 | Relaxed equilibrium existence with action-dependent diffusion under time inconsistency | open | not one proposition | `def:relaxed-controlled-diffusion` | [#328](https://github.com/formal-applied-math/mathfinlib/issues/328) |
+| MF-OP-003 | Relaxed equilibrium existence with action-dependent diffusion under time inconsistency | resolution reported | not one proposition | `def:relaxed-controlled-diffusion` | [#328](https://github.com/formal-applied-math/mathfinlib/issues/328) |
 | MF-OP-004 | Integrable Schrödinger potentials for continuum SPX/VIX calibration | open | not one proposition | `def:calibrated-martingale-measures` | [#329](https://github.com/formal-applied-math/mathfinlib/issues/329) |
 | MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | `def:calibrated-martingale-measures`, `def:semistatic-strategy` | [#330](https://github.com/formal-applied-math/mathfinlib/issues/330) |
 | MF-OP-006 | Convexity of the American-put exercise boundary for 0 <= q <= r | solved | proved | — | [#175](https://github.com/formal-applied-math/mathfinlib/issues/175) |
 | MF-OP-007 | Explicit semialgebraic certificate for the full SVI no-butterfly domain | solved | proved | — | [#174](https://github.com/formal-applied-math/mathfinlib/issues/174) |
 | MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | solved | proved | — | [#537](https://github.com/formal-applied-math/mathfinlib/issues/537) |
-| MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | open | blocked | `def:path-signature`, `def:brownian-signature` | [#545](https://github.com/formal-applied-math/mathfinlib/issues/545) |
+| MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | resolution reported | blocked | `def:path-signature`, `def:brownian-signature` | [#545](https://github.com/formal-applied-math/mathfinlib/issues/545) |
 | MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/mathfinlib/issues/546) |
 | MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | solved | proved | — | [#547](https://github.com/formal-applied-math/mathfinlib/issues/547) |
 | MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | open | blocked | `def:zakai-equation` | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
@@ -120,7 +136,22 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | solved | proved | — | [#551](https://github.com/formal-applied-math/mathfinlib/issues/551) |
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
-| MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | open | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
+| MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
+
+### Who solved what
+
+- MF-OP-006: Lean proof by [Robert Martin](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean).
+- MF-OP-007: Lean proof by [Robert Martin](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/ModelFree/SVI/Certificate/DomainFormula.lean).
+- MF-OP-008: first public written account by [Monteiro and Tourky](https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf); earlier Lean
+  proof by [Ali Shehral](https://github.com/shehral/kyle-uniqueness-lean) (3 November 2026); Lean proof in this library by [Alfredo Garcia](https://github.com/formal-applied-math/mathfinlib/pull/740).
+- MF-OP-011: first public written account by [Zhouding Liu](https://zenodo.org/records/25405693); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean).
+- MF-OP-014: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean).
+- MF-OP-015: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/910).
+- MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).
+
+The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they
+were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014 the searches found no
+earlier proof.
 
 ## Record conventions
 

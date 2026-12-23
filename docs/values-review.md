@@ -139,6 +139,46 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-23 — corpus 1413, modules 1636 — Lipschitz equations, ruin bounds, Carr–Madan and tranche correlation
+
+Three independent reviews split the eight lenses over the 16 entries and the new modules of six pull
+requests by two contributors (#916, #921, #922, #924, #927, #931). The findings below were fixed on
+this branch unless they appear under next work. No statement was found to say something false.
+
+- **Credit.** An earlier Lean proof of the uniqueness of the Kyle equilibrium (MF-OP-008), by Ali
+  Shehral, has been public since 3 November 2026. We missed it, because our searches had not covered
+  GitHub. The record, the map, the entry and the module name it now, before the proof in this library
+  by Alfredo Garcia. The searches of MF-OP-006, 007 and 017 were extended in the same way and found no
+  proof that we had missed. Every solved record names the author of the Lean proof, and of the first
+  written account where there is one.
+- **Mathematical quality.** The theory of Lipschitz equations is complete in the usual sense: existence
+  and uniqueness for any start, Yamada–Watanabe, the Markov property, and a price that is a function of
+  the state (`Market.priceAt_ae_eq_value_solutionKernel`). The SDE landmark was the L² fixed point. It is
+  `IsLipschitzCoeff.exists_unique_solvesSDE` now.
+- **Mathlib and BrownianMotion.** The half-line integral in Plackett's identity was a dominated
+  convergence argument by hand. It is `integral_Iic_of_hasDerivAt_of_tendsto'`.
+- **Proof economy.** The bound `φ ≤ 1/√(2π)` was proved twice, and the derivative of the conditional
+  density twice. Each is one lemma. The derivative of a tranche in the correlation repeated the one of
+  the stop-loss. It is the difference of two stop-losses.
+- **Architecture.** The mean of the conditional default probability was proved from the bivariate
+  normal distribution. It is the smoothing of `Φ` over a Gaussian, which sat in a file on dividends and
+  has its own module now (`NormalSmoothing.lean`).
+- **First principles.** A solution on `[0, ∞)` is a solution up to an exit time
+  (`SolvesSDE.isSolutionIn`). The bridge asked for a start on every path and existence gave it almost
+  surely. `IsLipschitzCoeff.exists_solvesSDE_forall_start` closes the gap.
+- **Concept clarity.** `SDEPathwise.lean` named the wrong definition as the textbook solution. A text on
+  tranches said more about the regimes in between than is proved. Two texts called MF-OP-018 open after
+  a preprint had reported an answer.
+- **Elegance and public use.** The equations have worked applications. Carr–Madan, the tranche theorem
+  and the ruin bound in continuous time have none yet.
+
+### Next work in order
+
+1. One theory of stochastic differential equations with a scalar interface, and uniqueness in law for
+   CIR and Heston. [#947]
+2. A wider regime for the tranche theorem, and public examples for Carr–Madan, tranches and ruin. [#947]
+3. A test that compares the text on an open problem with the status in its record. [#947]
+
 ## 2026-12-23 — corpus 1397, modules 1616 — the absorbed SABR process and its right tail
 
 Three independent reviews split the eight lenses over the two entries, the 15 new modules and the

@@ -1,13 +1,15 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Models.BlackScholes.GaussianSmoothing
+public import MathFinLib.Models.Jumps.JumpDiffusionLevy
 public import MathFinLib.Models.Jumps.JumpDiffusionOptionPrices
 public import MathFinLib.Models.Jumps.MertonJumpDiffusion
+public import MathFinLib.Pricing.Fourier.FourierCallPrice
 
 /-!
 # Merton's formula from the general jump-diffusion
@@ -31,6 +33,12 @@ price function is the call of the canonical model (`jumpDiffusionCallPrice_eq_ca
 Gaussian jumps it is therefore Merton's series, and the conditional value of the call at every
 date before maturity is Merton's 1976 formula at the current price and the remaining maturity.
 
+The series is one of two formulas for the same price. The transform of the terminal price is
+explicit for every jump law (`complexMGF_jumpDiffusionIncrementLaw`), so the Carr–Madan formula
+(`fourierCallPrice`) prices the call by one integral over a frequency, for every jump law with a
+moment `∫ e^{(1+a)x} dν < ∞`, `a > 0`, at any drift, and without a Gaussian part. At the compensated
+drift and with `σ > 0` the series and the Fourier price agree.
+
 ## Main results
 
 * `JumpDiffusionHyp.call_eq_mertonCallFormula`: with Gaussian log-jumps and the compensator `kΛ`,
@@ -52,16 +60,22 @@ date before maturity is Merton's 1976 formula at the current price and the remai
 * `jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula` and
   `JumpDiffusionProcess.condExp_put_eq_mertonPutFormula`: the same for `mertonPutFormula`,
   through the two put–call parities.
+* `jumpDiffusionCallPrice_eq_fourierCallPrice`: the call price function by Fourier inversion, for
+  a general jump law.
+* `integral_bsCallFormula_poisson_eq_fourierCallPrice`: the series price and the Fourier price
+  agree, for a general jump law; `mertonCallFormula_eq_fourierCallPrice`: the same for
+  `mertonCallFormula`, with the transform in closed form.
 
 ## References
 
+* [P. Carr and D. Madan, *Option valuation using the fast Fourier transform*][CarrMadan1999]
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004]
 * [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
 
 ## Tags
 
 Merton jump-diffusion, Poisson series, lognormal jumps, jump-adjusted volatility,
-option pricing with jumps, MSC 91G20, JEL G13
+option pricing with jumps, Carr–Madan formula, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -287,6 +301,68 @@ theorem jumpDiffusionPutPrice_gaussian_eq_mertonPutFormula {S K r b σ k δ : �
     (integrable_exp_gaussianReal _ _) (mertonJump_compensated hk δ hb) τ
   rw [jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS hK hσ hk hb hτ] at hpar
   linarith [merton_put_call_parity (r := r) δ (Λ * τ) hS hK hσ (NNReal.coe_pos.2 hτ) hk]
+
+/-! ### The Fourier price -/
+
+/-- **The jump-diffusion call price by Fourier inversion.** If the jump law has an exponential
+moment `∫ e^{(1+a)x} dν < ∞` for some `a > 0`, then for `S, K > 0` the call price function over `τ`
+is the discounted Carr–Madan integral (`fourierCallPrice`) of the transform
+`z ↦ exp(z log S + τ(bz + σ²z²/2 + Λ(∫ e^{zx} dν − 1)))`. The drift, the volatility and the
+maturity are unrestricted: with `σ = 0`, or at `τ = 0`, the log-return has atoms and the formula
+still holds. -/
+theorem jumpDiffusionCallPrice_eq_fourierCallPrice {S K : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (r b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ} [IsProbabilityMeasure ν] {a : ℝ} (ha : 0 < a)
+    (hν : Integrable (fun x ↦ rexp ((1 + a) * x)) ν) (τ : ℝ≥0) :
+    jumpDiffusionCallPrice S K r b σ Λ ν τ = rexp (-r * τ) * fourierCallPrice
+      (fun z ↦ Complex.exp (z * Real.log S + τ * (b * z + σ ^ 2 * z ^ 2 / 2
+        + Λ * (complexMGF id ν z - 1)))) a (Real.log K) := by
+  have hexp (y : ℝ) : rexp (Real.log S + y) = S * rexp y := by rw [Real.exp_add, Real.exp_log hS]
+  have hX : Integrable (fun y ↦ rexp ((1 + a) * (Real.log S + y)))
+      (jumpDiffusionIncrementLaw b σ Λ ν τ) := by
+    simpa only [mul_add, Real.exp_add] using
+      (integrable_exp_mul_jumpDiffusionIncrementLaw b σ Λ hν τ).const_mul _
+  have h := integral_max_exp_sub_exp_eq_fourierCallPrice ha hX (Real.log K)
+  simp only [hexp, Real.exp_log hK] at h
+  rw [jumpDiffusionCallPrice_eq_integral, integral_const_mul, h]
+  refine congrArg _ (fourierCallPrice_congr (fun v ↦ ?_) _)
+  rw [Complex.exp_add, ← complexMGF_jumpDiffusionIncrementLaw b σ Λ ν (by simpa using hν) τ]
+  simp only [complexMGF, id_eq, Complex.ofReal_add, mul_add, Complex.exp_add, integral_const_mul]
+
+/-- **The series price and the Fourier price of the jump diffusion agree.** At the compensated
+drift `b = r − σ²/2 − Λ(𝔼[e^J] − 1)`, with `σ, τ > 0` and `∫ e^{(1+a)x} dν < ∞` for some `a > 0`,
+Merton's `Poisson(Λτ)` mixture of Black–Scholes prices equals the discounted Carr–Madan integral of
+the transform of the terminal price. Both are the call price function
+(`jumpDiffusionCallPrice_eq_merton`, `jumpDiffusionCallPrice_eq_fourierCallPrice`). -/
+theorem integral_bsCallFormula_poisson_eq_fourierCallPrice {S K r b σ : ℝ} (hS : 0 < S)
+    (hK : 0 < K) (hσ : 0 < σ) {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] {a : ℝ}
+    (ha : 0 < a) (hν : Integrable (fun x ↦ rexp ((1 + a) * x)) ν)
+    (hb : b = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) {τ : ℝ≥0} (hτ : 0 < τ) :
+    ∫ n, ∫ j, bsCallFormula K r σ (S * rexp (-(Λ * τ * (∫ x, rexp x ∂ν - 1))
+        + ∑ i ∈ Finset.range n, j i)) τ
+        ∂(Measure.infinitePi fun _ : ℕ ↦ ν) ∂(poissonMeasure (Λ * τ))
+      = rexp (-r * τ) * fourierCallPrice (fun z ↦ Complex.exp (z * Real.log S
+          + τ * (b * z + σ ^ 2 * z ^ 2 / 2 + Λ * (complexMGF id ν z - 1)))) a (Real.log K) := by
+  have hν1 : Integrable rexp ν := by
+    simpa only [one_mul, id_eq] using integrable_exp_mul_of_nonneg_of_le (X := id) hν zero_le_one
+      (by linarith : (1 : ℝ) ≤ 1 + a)
+  rw [← jumpDiffusionCallPrice_eq_merton hS hK hσ hν1 hb hτ,
+    jumpDiffusionCallPrice_eq_fourierCallPrice hS hK r b σ Λ ha hν τ]
+
+/-- **Merton's series by Fourier inversion.** With log-jumps `N(log(1 + k) − δ²/2, δ²)` and the
+compensated drift `b = r − σ²/2 − Λk`, Merton's series over `τ > 0` equals the discounted
+Carr–Madan integral of
+`z ↦ exp(z log S + τ(bz + σ²z²/2 + Λ(exp(z(log(1 + k) − δ²/2) + δ²z²/2) − 1)))`, for every damping
+`a > 0`: the Gaussian jumps have all exponential moments. -/
+theorem mertonCallFormula_eq_fourierCallPrice {S K r b σ k δ : ℝ} (hS : 0 < S) (hK : 0 < K)
+    (hσ : 0 < σ) (hk : -1 < k) {Λ : ℝ≥0} (hb : b = r - σ ^ 2 / 2 - Λ * k) {τ : ℝ≥0} (hτ : 0 < τ)
+    {a : ℝ} (ha : 0 < a) :
+    mertonCallFormula S K r σ τ k δ (Λ * τ) = rexp (-r * τ) * fourierCallPrice
+      (fun z ↦ Complex.exp (z * Real.log S + τ * (b * z + σ ^ 2 * z ^ 2 / 2
+        + Λ * (Complex.exp (z * (Real.log (1 + k) - δ ^ 2 / 2 : ℝ) + δ ^ 2 * z ^ 2 / 2) - 1))))
+      a (Real.log K) := by
+  rw [← jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS hK hσ hk hb hτ,
+    jumpDiffusionCallPrice_eq_fourierCallPrice hS hK r b σ Λ ha (integrable_exp_mul_gaussianReal _)]
+  simp only [complexMGF_id_gaussianReal, Real.coe_toNNReal _ (sq_nonneg δ), Complex.ofReal_pow]
 
 namespace JumpDiffusionProcess
 

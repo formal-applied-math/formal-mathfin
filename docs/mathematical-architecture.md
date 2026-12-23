@@ -107,7 +107,21 @@ integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinl
 A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
 a constant start has a continuous adapted solution, unique among the square-integrable ones
 (`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
-Weak solutions are open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
+For a state with finitely many coordinates, a finite Brownian family and coefficients that depend on
+time, a Lipschitz equation has one solution on `[0, ∞)` from every start known at time zero, on a
+filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
+`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). Pathwise uniqueness
+implies uniqueness in law and makes every solution a function of its start and its driver, for
+measurable coefficients that are integrable and square integrable in time along every continuous path
+(the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
+`SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
+each law of the start, and in a model whose assets and numéraire are functions of such a state, the
+price of a contract that pays at fixed dates does not depend on the space or on the driver
+(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). The solutions of a
+Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
+(`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
+when assets and rate are functions of time and state, the price at a date `s` of a contract with
+integrable cash flows that pays at fixed dates and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
 
 ## III. Generator and PDE
 

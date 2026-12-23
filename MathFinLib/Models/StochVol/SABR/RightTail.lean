@@ -26,8 +26,10 @@ For `ρ < 0` the expansion with its constant is Conjecture 8.1 of Cao and Huang.
 constant `c_{3/2}` is zero, and the theorem says that the next term is `O(k ^ (4 / 3))`. The
 reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of the
 Lamperti coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius
-given the path of the ratio; the localization in a tube of width `λ ^ (-5 / 8)` and the inversion
-to a tail are formal. The proof with the two comparison functions is not in the paper.
+given the path of the ratio; the localization in a tube of width `λ ^ (-5 / 8)` and the inversion to
+a tail are formal. The first public written account of a proof is Liu's (December 2026), with the
+error `O(k ^ (5 / 4))` for `ρ < 0`. The proof here, by axknxla, is later, independent
+and different: it uses two comparison functions.
 
 Not proved here: an error smaller than `O(k ^ (4 / 3))`, any term after `k ^ (3 / 2)`, the case
 `ρ > 0`, an expansion of the implied volatility, and the martingale property of the forward.
@@ -47,6 +49,7 @@ Not proved here: an error smaller than `O(k ^ (4 / 3))`, any term after `k ^ (3 
 * [Hagan et al., *Managing smile risk*][HaganKumarLesniewskiWoodward2002], for the model
 * [Z. Cao and S. Huang, *The Right Wing of the SABR Smile with an Absorbing
   Boundary*][CaoHuang2026], Conjecture 8.1
+* [Z. Liu, *The second term in the right tail of absorbed SABR*][Liu2026SABR], Theorem 1.1
 
 ## Tags
 

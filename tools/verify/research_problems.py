@@ -64,6 +64,48 @@ def problems(records: list[dict], nodes: dict[str, bi.Node],
     return out
 
 
+def credit_items(record: dict) -> list[tuple[str, dict]]:
+    """The credit of a record as labelled ``{by, url}`` pairs: the first public written account, a
+    Lean proof made earlier elsewhere (``lean_earlier``) and the Lean proof in this library."""
+    c = record.get("credit", {})
+    here = "Lean proof in this library" if "lean_earlier" in c else "Lean proof"
+    labels = (("written", "First public written account"), ("lean_earlier", "Earlier Lean proof"),
+              ("lean", here))
+    return [(label, c[key]) for key, label in labels if key in c]
+
+
+def credit_text(record: dict) -> str:
+    """Who solved the problem, in one line."""
+    text = "; ".join(f"{label}: {c['by']}" for label, c in credit_items(record))
+    return text.replace("First", "first").replace("Earlier", "earlier")
+
+
+def credit_problems(records: list[dict], root: Path = Path(".")) -> list[str]:
+    """What is wrong with the credit of the solved records, as messages. A solved record names the
+    author of the Lean proof, who is on the ``Authors:`` line of the module, and the author of the
+    first written account when a source outside the repository resolves the problem."""
+    out = []
+    for r in records:
+        if r["mathematical_status"] != "solved":
+            continue
+        c = r.get("credit", {})
+        out += [f"{r['id']}: credit.{k} needs `by` and `url`" for k, v in c.items()
+                if not (v.get("by") and v.get("url"))]
+        if "lean" not in c:
+            out.append(f"{r['id']}: solved, but no credit.lean")
+        for s in r["sources"]:
+            if s["role"] != "resolution":
+                continue
+            url = s.get("url") or ""
+            if "/blob/main/MathFinLib/" in url:
+                head = (root / url.split("/blob/main/")[1]).read_text(encoding="utf-8")[:400]
+                if "lean" in c and c["lean"].get("by", "") not in head:
+                    out.append(f"{r['id']}: {c['lean'].get('by')} is not an author of {s['id']}")
+            elif not s["id"].startswith("repository") and "written" not in c:
+                out.append(f"{r['id']}: `{s['id']}` resolves it, but there is no credit.written")
+    return out
+
+
 def needs_ranking(records: list[dict]) -> list[tuple[str, list[str]]]:
     """The missing objects, most-blocking first, with the problems each one holds back."""
     by: dict[str, list[str]] = {}

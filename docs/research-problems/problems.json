@@ -196,7 +196,7 @@
       "statement": "Consider an infinite-horizon diffusion on $\\mathbb R^d$ with compact action set $U$ and relaxed Markov policies $\\pi(x,du)$. Its generator is\n\n$$\\mathcal L^\\pi f(x)=\\int_U\\left[b(x,u)\\cdot\\nabla f(x)+\\tfrac12\\operatorname{tr}\\big(a(x,u)D^2f(x)\\big)\\right]\\pi(x,du),\\qquad a=\\sigma\\sigma^\\top.$$\n\nThe current self evaluates a policy by $J^\\pi(x)=\\mathbb E_x[\\int_0^\\infty\\int_U r(s,X_s,u)\\pi(X_s,du)\\,ds]$, with non-exponential time dependence. An equilibrium permits no positive first-order gain from a deviation over $[0,\\varepsilon]$ followed by the prescribed policy.\n\nExtend the relaxed-equilibrium existence theory of Wang–Yu–Zhang–Zhou to covariance $a(x,u)$ that depends on the action. Retain compact controls, uniform ellipticity, coefficient regularity, reward integrability, and the quantitative hypotheses of their existence theorem in appropriate uniform-in-action form; state every additional restriction. The target is an existence and verification theorem for the controlled-diffusion EHJB system, without assuming its solution exists. Any obstruction should identify precisely which proposed extension fails.",
       "statement_origin": "source_extension_with_model_spelled_out",
       "background": "Portfolio allocations typically affect both drift and variance. An existence theory confined to drift control leaves out that feature.",
-      "mathematical_status": "open",
+      "mathematical_status": "resolution_reported",
       "difficulty": "unassessed",
       "formalization": {
         "status": "not_started",
@@ -235,20 +235,30 @@
           "locator": "Introduction, paragraph on controlled diffusion",
           "role": "partial_result",
           "finding": "The regularized policy-iteration result also controls only drift and explicitly identifies diffusion control as future work."
+        },
+        {
+          "id": "liu-equilibria-2026",
+          "title": "Z. Liu, Equilibria with Controlled Volatility and Time-Inconsistent Preferences (GitHub preprint, preliminary draft)",
+          "url": "https://github.com/ffxrqyzby954-create/Time-Inconsistent-Equilibria-with-Controlled-Volatility/blob/5a090d55754c79b053a133c35e3fb0ac8d462a40/Equilibria_Volatility.pdf",
+          "date": "2026-12-21",
+          "locator": "Theorem 1.1 (existence and verification), Theorem 1.2 (limits)",
+          "role": "resolution_claim",
+          "finding": "States the existence of a stationary relaxed equilibrium, with the equilibrium equations, when drift and covariance both depend on the action. In dimension one it has the Sobolev regularity of Wang–Yu–Zhang–Zhou; for every d ≥ 2 the paper states a model in which every stationary weak Markov equilibrium fails their uniform bound. We read the statement and did not check the proof."
         }
       ],
       "review": {
-        "checked_at": "2026-10-21",
+        "checked_at": "2026-12-23",
         "evidence_type": "explicit_future_work",
         "latest_openness_evidence_date": "2026-04-04",
         "resolution_searches": [
           "\"equilibrium\" \"controlled diffusion\" \"entropy\" \"time-inconsistent\"",
-          "\"time inconsistent\" \"diffusion control\" \"equilibrium existence\" 2026"
+          "\"time inconsistent\" \"diffusion control\" \"equilibrium existence\" 2026",
+          "GitHub repositories, 2026-12-23: the list of the author's repositories (github.com/ffxrqyzby954-create)."
         ],
         "nearby_results_checked": [
           "The source resolves an existence question in its stated drift-control setting; quoting its introductory open-problem sentence as its conclusion is wrong."
         ],
-        "conclusion": "No resolution of this scoped question was located. This is a dated literature assessment, not a proof of openness."
+        "conclusion": "A preprint of Liu (2026) states an existence and verification theorem for action-dependent covariance, and an obstruction to the stronger regularity in dimension two and above. Its proofs have not been checked in this catalogue, so the status is resolution_reported. Before it, no resolution of this scoped question was located."
       },
       "related_problems": [],
       "issue_number": 328,
@@ -258,6 +268,11 @@
           "date": "2026-10-21",
           "status": "open",
           "reason": "Added after source and resolution-search review."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "resolution_reported",
+          "reason": "Source added: a preprint of Z. Liu (21 December 2026) states an answer to this question."
         }
       ]
     },
@@ -483,11 +498,20 @@
           "finding": "Resolution checked against the current repository documentation and closed issue; no proof rerun in this documentation session."
         }
       ],
+      "credit": {
+        "lean": {
+          "by": "Robert Martin",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean"
+        }
+      },
       "review": {
         "checked_at": "2026-10-21",
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
-        "resolution_searches": [],
+        "resolution_searches": [
+          "GitHub: American put exercise boundary convexity lean",
+          "GitHub: convexity early exercise boundary dividend proof"
+        ],
         "nearby_results_checked": [],
         "conclusion": "Existing solved status preserved; no new proof verification claimed."
       },
@@ -545,11 +569,20 @@
           "finding": "Resolution checked against the current repository documentation and closed issue; no proof rerun in this documentation session."
         }
       ],
+      "credit": {
+        "lean": {
+          "by": "Robert Martin",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/ModelFree/SVI/Certificate/DomainFormula.lean"
+        }
+      },
       "review": {
         "checked_at": "2026-10-21",
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
-        "resolution_searches": [],
+        "resolution_searches": [
+          "GitHub: SVI butterfly arbitrage lean",
+          "GitHub: SVI no-butterfly certificate"
+        ],
         "nearby_results_checked": [],
         "conclusion": "Existing solved status preserved; no new proof verification claimed."
       },
@@ -608,6 +641,15 @@
           "finding": "Proves uniqueness for all Borel-measurable strategies, with pointwise optimality. The Lean proof follows its skeleton and replaces several steps; the paper's own proof was not checked line by line."
         },
         {
+          "id": "shehral-2026",
+          "title": "Ali Shehral, KyleUniqueness: a Lean 4 formalization of equilibrium uniqueness in the one-period Kyle model (v1.0.0)",
+          "url": "https://github.com/shehral/kyle-uniqueness-lean",
+          "date": "2026-11-03",
+          "locator": "KyleUniqueness/Main.lean, kyle_equilibrium_pair_iff",
+          "role": "resolution",
+          "finding": "An earlier complete Lean proof of Theorem 1.1 (arXiv:2607.23585v4), for the pair of a Borel strategy and a Borel pricing rule, public since 3 November 2026. We compared its statement with ours; we did not build it here."
+        },
+        {
           "id": "repository-proof",
           "title": "MathFinLib.kyleEquilibrium_unique",
           "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Markets/Microstructure/KyleUniqueness.lean",
@@ -617,12 +659,28 @@
           "finding": "Kernel-checked proof of the pinned statement, by Alfredo Garcia (#740)."
         }
       ],
+      "credit": {
+        "written": {
+          "by": "Monteiro and Tourky",
+          "url": "https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf"
+        },
+        "lean_earlier": {
+          "by": "Ali Shehral",
+          "url": "https://github.com/shehral/kyle-uniqueness-lean"
+        },
+        "lean": {
+          "by": "Alfredo Garcia",
+          "url": "https://github.com/formal-applied-math/mathfinlib/pull/740"
+        }
+      },
       "review": {
         "checked_at": "2026-12-07",
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
         "resolution_searches": [
-          "\"Kyle\" \"uniqueness\" \"nonlinear\" \"2026\""
+          "\"Kyle\" \"uniqueness\" \"nonlinear\" \"2026\"",
+          "GitHub: one-period Gaussian Kyle equilibrium uniqueness",
+          "GitHub: Kyle model unique equilibrium"
         ],
         "nearby_results_checked": [
           "Continuous-time Kyle–Back uniqueness is a different question."
@@ -652,6 +710,11 @@
           "date": "2026-12-07",
           "status": "solved",
           "reason": "The pinned statement is proved by MathFinLib.kyleEquilibrium_unique, by Alfredo Garcia (#740, closes #537)."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Source added: Ali Shehral's Lean proof, public since 3 November 2026 and earlier than the one in this library (#740). A search of GitHub found it; the earlier searches had not covered GitHub."
         }
       ]
     },
@@ -668,7 +731,7 @@
       ],
       "background": "The moment problem for random signatures underlies kernel and two-sample methods and signature-based model identification.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "resolution_reported",
       "known_results": [
         "Chevyrev-Lyons (Ann. Probab. 2016, arXiv 1307.3580): expected signature determines the law if its radius of convergence is infinite.",
         "Boedihardjo-Diehl-Mezzarobba-Ni: finite radius for the unit disc; Li-Ni (arXiv 2011.07917): finite radius everywhere on bounded C^{2,alpha} domains, 2<=d<=8, so the Chevyrev-Lyons sufficient condition fails there."
@@ -691,15 +754,25 @@
           "locator": "not located",
           "role": "background",
           "finding": "Per search snippet: the Chevyrev-Lyons condition is known to fail for stopped Brownian motion; PDF could not be text-read, not counted."
+        },
+        {
+          "id": "liu-signature-2026",
+          "title": "Z. Liu, The Signature of Stopped Brownian Motion Is Determined in Law by Its Expectation (GitHub preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Lyons-Ni-Conjecture-Expected-Signature/blob/0e57c4c2bb8ed0f357843593c0329548dc0e5962/Signature.pdf",
+          "date": "2026-12-19",
+          "locator": "Theorem 1.1",
+          "role": "resolution_claim",
+          "finding": "States a positive answer for every bounded C^{2,α} domain in every dimension: a random geometric rough path whose signature has integrable coordinates and the same expectation has the same law of the signature. We read the statement and did not check the proof."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
+        "checked_at": "2026-12-23",
         "evidence_type": "explicit_open_statement",
         "latest_openness_evidence_date": "2021-10-08",
         "resolution_searches": [
           "expected signature uniqueness law finite radius of convergence open problem moment problem",
-          "expected signature of stopped Brownian motion uniqueness 2024 2025 moment problem resolved"
+          "expected signature of stopped Brownian motion uniqueness 2024 2025 moment problem resolved",
+          "GitHub repositories, 2026-12-23: the list of the author's repositories (github.com/ffxrqyzby954-create)."
         ],
         "nearby_results_checked": [
           "Chevyrev-Lyons Prop 6.1 / Thm 6.3 (via Li-Ni and search)",
@@ -707,7 +780,7 @@
           "Boedihardjo-Geng-Lyons-Yang uniqueness of signature",
           "Adversarial check 2026-11-19: survives. Newest source treating it open: Li-Ni 2021. Searches (arXiv API, web) for 2022-2026 signature moment-problem papers empty. Semantic Scholar citing list for 2011.07917 returned empty (not indexed), so citation coverage is weaker."
         ],
-        "conclusion": "Class A with date 2021-10-08 (Li-Ni, published J. Funct. Anal. 2022). Two searches found no later resolution, but absence is not proof; a 2024 survey is consistent with it still open."
+        "conclusion": "A preprint of Liu (2026) states a positive answer. Its proof has not been checked in this catalogue, so the status is resolution_reported. Before it, the newest source that treats the question is Li-Ni (2021-10-08, published J. Funct. Anal. 2022), and two searches found no resolution."
       },
       "related_problems": [],
       "history": [
@@ -715,6 +788,11 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "resolution_reported",
+          "reason": "Source added: a preprint of Z. Liu (dated 19 December 2026, posted on 18 December UTC) states a positive answer."
         }
       ],
       "issue_number": 545,
@@ -886,6 +964,16 @@
           "finding": "Kernel-checked proof for weakly continuous peacocks on [0,1] in a finite-dimensional space, with no hypothesis beyond those of the question. Strassen's theorem in finite dimension is proved on the way (ConvexOrder.exists_martingaleKernel)."
         }
       ],
+      "credit": {
+        "written": {
+          "by": "Zhouding Liu",
+          "url": "https://zenodo.org/records/25405693"
+        },
+        "lean": {
+          "by": "axknxla",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean"
+        }
+      },
       "review": {
         "checked_at": "2026-12-23",
         "evidence_type": "repository_formal_proof",
@@ -893,14 +981,16 @@
         "resolution_searches": [
           "Markov mimicking martingale multidimensional Gyongy theorem Markovian projection d>=2 Markov martingale marginals open",
           "Zenodo 2026-12-23: \"Kellerer theorem\"; \"mimicking Markov martingale\"; \"Kellerer higher dimensions\"",
-          "Crossref 2026-12-23: \"peacock mimicking Markov martingale raw filtration\"; \"Kellerer raw filtration multidimensional 2026\""
+          "Crossref 2026-12-23: \"peacock mimicking Markov martingale raw filtration\"; \"Kellerer raw filtration multidimensional 2026\"",
+          "GitHub repositories, 2026-12-23: \"peacock Markov martingale raw filtration\", \"Kellerer theorem multidimensional\". Found the preprint of Liu and wylie-qian/unified-markov-kellerer."
         ],
         "nearby_results_checked": [
           "PRS full text read",
           "Larsson-Long, Lacker et al. (adjacent only)",
-          "Adversarial check 2026-11-19: survives. Newest source treating it open: PRS 2024 v3."
+          "Adversarial check 2026-11-19: survives. Newest source treating it open: PRS 2024 v3.",
+          "wylie-qian/unified-markov-kellerer (GitHub, 26 November 2026): research drafts on mimicking Markov martingales with added noise. It leaves the question of this record open and says that it claims no solution."
         ],
-        "conclusion": "Solved: no weakly continuous peacock on R^d is a counterexample. Liu (2026) proved it, and the statement is proved in this repository. The question was narrowed at admission: the source proves that some regularisation is necessary for the usual-conditions Markov property and leaves only the raw-filtration variant open."
+        "conclusion": "Solved: no weakly continuous peacock on R^d is a counterexample. Zhouding Liu (2026) proved it on paper, and axknxla proved the statement in Lean, along the lines of that paper. The question was narrowed at admission: the source proves that some regularisation is necessary for the usual-conditions Markov property and leaves only the raw-filtration variant open."
       },
       "related_problems": [],
       "history": [
@@ -1007,7 +1097,7 @@
     {
       "id": "MF-OP-013",
       "title": "The optimal local control on the free boundary of the dividend problem for n ≥ 2 insurers",
-      "statement": "n companies with compound-Poisson surplus processes $X^i$, dividend rate/lump-sum controls with weights, switching (Azcue-Muler multidimensional model, $\\delta$-approximation); the optimal value function is a viscosity solution of the HJB system. In dimension one the optimal strategy is a band strategy because the free boundaries are free points where all incoming premium is paid out. Open (stated by the authors): in $n\\ge2$, determine the optimal local control on the free boundary between the non-action region and a dividend-payment region (they conjecture dividends paid at a rate keeping the surplus on the boundary, or lump sums), and decide whether a band-type/curve structure is optimal in general.",
+      "statement": "n companies with compound-Poisson surplus processes $X^i$, dividend rate/lump-sum controls with weights, switching (Azcue-Muler multidimensional model, $\\delta$-approximation); the optimal value function is a viscosity solution of the HJB system. In dimension one the optimal strategy is a band strategy because the free boundaries are free points where all incoming premium is paid out. Open (stated by the authors): in $n\\ge2$, determine the optimal local control on the free boundary between the non-action region and a dividend-payment region (for the boundaries in their two numerical examples, and assuming some regularity, they conjecture dividends paid at a rate keeping the surplus on the boundary, or a lump sum), and decide whether a band-type/curve structure is optimal in general.",
       "statement_origin": "residual_case",
       "area": "insurance",
       "tags": [
@@ -1042,15 +1132,25 @@
           "locator": "Abstract and Section 9",
           "role": "partial_result",
           "finding": "Curve strategies identified; explicit optimum in one numerical example only."
+        },
+        {
+          "id": "liu-dividend-2026",
+          "title": "Z. Liu, Local Dividend Control at a Free Boundary with Several Insurers (GitHub preprint, preliminary draft)",
+          "url": "https://github.com/ffxrqyzby954-create/Local-Dividend-Control/blob/7d87c939d1bc/Local_Dividend_Control.pdf",
+          "date": "2026-12-22",
+          "locator": "Theorem 4.1 (local rule), Theorem 7.1 and Corollary 7.3 (dividend measures)",
+          "role": "partial_result",
+          "finding": "States a local rule for the control at the boundary, given the value function, and models with smooth data and a chosen ruin penalty in which, from a given initial state, the only optimal dividend payments before the first claim follow a prescribed measure on a fixed time interval, so that a rate and countably many lump sums are not enough in general. The paper says that its conclusions do not determine the curves in the two numerical examples of Azcue and Muler. We read the statement and did not check the proof."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
+        "checked_at": "2026-12-23",
         "evidence_type": "explicit_open_statement",
         "latest_openness_evidence_date": "2018-10-03",
         "resolution_searches": [
           "optimal dividend problem multi-dimensional band strategy optimality dividends several insurers arXiv",
-          "two-dimensional optimal dividend problem compound Poisson collaborating insurers optimal strategy structure free boundary 2023 2024 2025 Azcue Muler Albrecher"
+          "two-dimensional optimal dividend problem compound Poisson collaborating insurers optimal strategy structure free boundary 2023 2024 2025 Azcue Muler Albrecher",
+          "GitHub repositories, 2026-12-23: \"dividend control several insurers\", and the list of the author's repositories (github.com/ffxrqyzby954-create)."
         ],
         "nearby_results_checked": [
           "AAM 2015",
@@ -1059,7 +1159,7 @@
           "reinsurance multi-line 2002.03295",
           "Adversarial check 2026-11-19: survives. Soft open problem (conjecture from numerics, no crisp statement). Not suitable for Lean as stated."
         ],
-        "conclusion": "Source is 2018; no later paper found resolving it, but the search tool did not return 2023-2026 hits. Kept open at the age of the source."
+        "conclusion": "Kept open. Azcue and Muler (2018) state the question. Liu (2026, preliminary draft) gives a local rule in terms of the value function and does not determine the boundaries in their two examples."
       },
       "related_problems": [],
       "history": [
@@ -1077,6 +1177,11 @@
           "date": "2026-12-09",
           "status": "open",
           "reason": "Partial results live on the issue and in the attempt log, not in the record (research program spec §5); the conditional boundary-control argument moved to the issue."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "open",
+          "reason": "Source added: a preprint of Z. Liu (22 December 2026) on the local control at the boundary. The wording of the statement is corrected: the conjecture of Azcue and Muler is about the boundaries in their two examples. axknxla argued in issue #549 that the earlier wording of this record, as a description of every boundary point, is false, with an example that is not checked here. The example does not refute the conjecture of Azcue and Muler."
         }
       ],
       "issue_number": 549,
@@ -1161,6 +1266,12 @@
           "finding": "Kernel-checked proof for every horizon and for a box that may depend on the history: the duality holds on some extension if and only if each allowed move is taken at countably many outcomes. hasLInftyDuality_laws_iff decides the Borel sigma-algebra."
         }
       ],
+      "credit": {
+        "lean": {
+          "by": "axknxla",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean"
+        }
+      },
       "review": {
         "checked_at": "2026-12-23",
         "evidence_type": "repository_formal_proof",
@@ -1168,7 +1279,8 @@
         "resolution_searches": [
           "Klein Köstenberger 2026 robust binomial model extension l(L^infty)=E' Liebrich Nendel Riedel Halmos-Savage robust",
           "robust large financial market multi-period binomial L1-Linfty duality",
-          "large financial market asymptotic arbitrage 'open question' 2020..2026"
+          "large financial market asymptotic arbitrage 'open question' 2020..2026",
+          "GitHub repositories, 2026-12-23: \"robust binomial model duality\", \"bounded claims dual space nondominated\", \"quasi-sure dual L-infinity robust finance\". No related repository among the first results."
         ],
         "nearby_results_checked": [
           "arXiv 2605.04912 (same authors) treats only the one-step binomial model explicitly and does not close the multi-period case in the text read (grep for multi-period/open).",
@@ -1240,7 +1352,8 @@
       "mathematical_status": "solved",
       "known_results": [
         "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning).",
-        "For 0 < beta < 1, -1 < rho <= 0 and nu, alpha, f_0, T > 0, and for every absorbed solution on any filtered probability space whose two Brownian motions have continuous paths, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k). Solutions are pathwise unique, and one exists when F_0 contains the null sets (proved in this repository)."
+        "For 0 < beta < 1, -1 < rho <= 0 and nu, alpha, f_0, T > 0, and for every absorbed solution on any filtered probability space whose two Brownian motions have continuous paths, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k). Solutions are pathwise unique, and one exists when F_0 contains the null sets (proved in this repository).",
+        "Zhouding Liu's preprint (19 December 2026) is the first public written account of a proof, for -1 < rho < 0, with the error O(k^{5/4}). Its proof was not checked here."
       ],
       "sources": [
         {
@@ -1262,26 +1375,50 @@
           "finding": "The constant of this record was misread: the numerator is sqrt(2 beta) (1 - beta) |rho|, not sqrt(2) beta (1 - beta) |rho|. Confirmed in the TeX source of version 2, Conjecture 8.1."
         },
         {
+          "id": "liu",
+          "title": "Z. Liu, The second term in the right tail of absorbed SABR (preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf",
+          "date": "2026-12-19",
+          "locator": "Theorem 1.1",
+          "role": "resolution",
+          "finding": "The first public written account of a proof of Conjecture 8.1: for 0 < beta < 1 and -1 < rho < 0 the expansion holds with the error O(k^{5/4}), for the strict and for the weak inequality. The error is sharper than the O(k^{4/3}) of the proof in this repository. The preprint is dated 19 December 2026 and was posted on 18 December UTC. Its statement was compared with the one here; its proof was not checked."
+        },
+        {
           "id": "repository-proof",
           "title": "MathFinLib.SABR.sabr_right_tail_ge",
           "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/StochVol/SABR/RightTail.lean",
           "date": "2026-12-23",
           "locator": "MathFinLib/Models/StochVol/SABR/RightTail.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}). A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
+          "finding": "By axknxla (#910), later than Liu's preprint, found without knowledge of it and by a different argument. Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}). A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
         }
       ],
+      "credit": {
+        "written": {
+          "by": "Zhouding Liu",
+          "url": "https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf"
+        },
+        "lean": {
+          "by": "axknxla",
+          "url": "https://github.com/formal-applied-math/mathfinlib/pull/910"
+        }
+      },
       "review": {
         "checked_at": "2026-12-23",
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2026-11-07",
         "resolution_searches": [
-          "abs:conjecture AND abs:implied volatility"
+          "abs:conjecture AND abs:implied volatility",
+          "arXiv 2026-12-23: listing of 2610.04209 (version 2); all:SABR AND all:absorbing AND all:tail; all:\"Cao\" AND all:\"Huang\" AND all:SABR; all:SABR AND (all:\"right tail\" OR all:\"right wing\" OR all:subleading)",
+          "Zenodo 2026-12-23: title:SABR",
+          "Crossref 2026-12-23: right tail of SABR, since October 2026",
+          "GitHub 2026-12-23: Liu's preprint, pointed out by its author on pull request #913; the searches above do not cover GitHub",
+          "GitHub repositories, 2026-12-23: \"absorbed SABR\" and \"SABR right tail\"; both show Liu's preprint."
         ],
         "nearby_results_checked": [
           "Adversarial check 2026-11-19: survives. arXiv date is 2026-10-03 (not 11-07; v2 later). Needs SDE/Brownian motion machinery; not finite-dimensional."
         ],
-        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The constant in the first version of this record was wrong and is corrected. Not decided here: the size of the remainder. The formal calculation in the paper has an error O(k^{5/4}), and the proof here gives O(k^{4/3})."
+        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The first public written account is Zhouding Liu's (2026), for rho < 0; the proof in Lean is axknxla's, later, independent and different, and it also covers rho = 0. The constant in the first version of this record was wrong and is corrected. The error is O(k^{5/4}) in Liu's Theorem 1.1 and O(k^{4/3}) in the Lean theorem; whether O(k^{5/4}) is the true size is not decided here."
       },
       "related_problems": [],
       "history": [
@@ -1299,6 +1436,11 @@
           "date": "2026-12-23",
           "status": "solved",
           "reason": "Proved in Lean by MathFinLib.SABR.sabr_right_tail_ge and sabr_right_tail; exists_sabr_right_tail shows that the hypothesis can hold."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Source added: Zhouding Liu's preprint of 19 December 2026 (posted on 18 December UTC) is the first public written account. axknxla's Lean proof came later and is independent of it."
         }
       ],
       "issue_number": 551,
@@ -1518,6 +1660,16 @@
           "finding": "Kernel-checked proof of the pinned statement: the absolutely continuous case of Shmalo's Theorem 1.1, so no absolutely continuous law on a bounded interval is a counterexample. The Yin-Zhu example was not read here, and the case of a nonzero absolutely continuous part is not formalised."
         }
       ],
+      "credit": {
+        "written": {
+          "by": "Shmalo",
+          "url": "https://zenodo.org/records/24070253"
+        },
+        "lean": {
+          "by": "Raphael Coelho",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean"
+        }
+      },
       "review": {
         "checked_at": "2026-12-09",
         "evidence_type": "repository_formal_proof",
@@ -1525,7 +1677,9 @@
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
           "complete mixability bounded interval absolutely continuous n-CM large n resolved",
-          "uniform distribution convex set complete mixability multivariate (d+1)-CM"
+          "uniform distribution convex set complete mixability multivariate (d+1)-CM",
+          "GitHub: completely mixable absolutely continuous",
+          "GitHub: complete mixability lean"
         ],
         "nearby_results_checked": [
           "Puccetti-Rigo-Wang-Wang 2017 (answers OP1 only)",
@@ -1590,7 +1744,7 @@
       ],
       "background": "Sharp upper/lower bounds for VaR/ES of sums of risks with given marginals reduce to mixability and convex-order-minimal dependence.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "resolution_reported",
       "known_results": [
         "Counterexample class exists; smallest element exists for decreasing densities; Bernoulli marginals always have one (cited from search summary, not opened).",
         "A smaller counterexample than Bernard-Jiang-Wang's: marginals uniform on {0,0,4}, {0,2,5}, {0,4,6} (machine-checked, MathFinLib.exists_not_convexOrder_sum, 2026-11-25).",
@@ -1614,16 +1768,26 @@
           "locator": "intro",
           "role": "resolution_check",
           "finding": "Bernoulli Frechet classes always have a smallest element; Sigma-countermonotonic iff smallest (Bernoulli). Partial results only; general N&S still open per Dec 2025 paper 2512.06786."
+        },
+        {
+          "id": "liu-pools-2026",
+          "title": "Z. Liu, Risk Allocation in Finite Pools (GitHub preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Risk-Allocation-in-Finite-Pools/blob/e385f1f72979/Mao_Jiang%20(2).pdf",
+          "date": "2026-12-18",
+          "locator": "Theorem 3.5",
+          "role": "resolution_claim",
+          "finding": "States a necessary and sufficient condition for integrable marginals: a sequence of inequalities, each computed from finitely many marginal probabilities, holds at every step k ≥ 1 exactly when the sums have a smallest element in convex order. When they hold, the paper gives the law of that element. We read the statement and did not check the proof."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
+        "checked_at": "2026-12-23",
         "evidence_type": "explicit_open_statement",
         "latest_openness_evidence_date": "2015-07-24",
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
           "complete mixability bounded interval absolutely continuous n-CM large n resolved",
-          "uniform distribution convex set complete mixability multivariate (d+1)-CM"
+          "uniform distribution convex set complete mixability multivariate (d+1)-CM",
+          "GitHub repositories, 2026-12-23: \"risk aggregation convex order\" (the preprint was not among the first results), and the list of the author's repositories (github.com/ffxrqyzby954-create)."
         ],
         "nearby_results_checked": [
           "Puccetti-Rigo-Wang-Wang 2017 (answers OP1 only)",
@@ -1631,7 +1795,7 @@
           "Mutti-Semeraro 2309.17346 (symmetric Bernoulli minimal convex sums; text grepped, no resolution)",
           "Adversarial check 2026-11-19: survives. Real-valued r.v.s with convex order; Lean-statable (convex order via convex test functions; Mathlib lacks it). Statement is a request for N&S conditions, not a yes/no proposition: needs concrete formulation."
         ],
-        "conclusion": "Class A source is 11 years old, so by the catalogue's rule the status is 'lead', not 'open': my searches (web search only; arXiv API was rate-limited) found no resolution, but I did not do a citation-graph sweep of papers citing Wang 2015."
+        "conclusion": "A preprint of Liu (2026) states a necessary and sufficient condition. Its proof has not been checked in this catalogue, so the status is resolution_reported. The searches of 2026-11-19 (web only) had found no resolution, without a sweep of the papers that cite Wang (2015)."
       },
       "related_problems": [
         "MF-OP-016",
@@ -1647,6 +1811,11 @@
           "date": "2026-11-25",
           "status": "open",
           "reason": "Convex order added to the library with one counterexample instance; the characterisation stays open."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "resolution_reported",
+          "reason": "Source added: a preprint of Z. Liu (18 December 2026) states a necessary and sufficient condition."
         }
       ],
       "issue_number": 554,

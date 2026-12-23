@@ -406,6 +406,11 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+import MathFinLib.Pricing.DiffusionMarket
+import MathFinLib.Pricing.MarkovMarket
+import MathFinLib.Pricing.Fourier.FourierCallPrice
+import MathFinLib.Models.Jumps.JumpDiffusionMerton
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -4415,7 +4420,8 @@ attribute [blueprint "thm:kyle-equilibrium-unique"
   $\mathbb E[(v - p(x + U))\,x]$ over the orders $x$ at every value $v$, and
   $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$ almost surely) if and only if
   $\varphi(v) = (\sigma/\tau)(v - m)$ at every $v$ and the price is
-  $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
+  $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026).
+  An earlier Lean proof is Ali Shehral's (November 2026); the proof here is by Alfredo Garcia. -/)]
   MathFinLib.kyleEquilibrium_iff
 
 -- ===== risk/measures: Risk measures =====
@@ -5110,6 +5116,29 @@ attribute [blueprint "thm:jump-diffusion-law"
   $e^{\tau\psi}$, and these laws form a convolution semigroup in $\tau$. -/)]
   MathFinLib.jumpDiffusionIncrementLaw_conv
 
+attribute [blueprint "thm:fourier-call-price"
+  (title := "Call price from the transform of the terminal price (Carr–Madan)")
+  (uses := ["def:pricing-functional"])
+  (statement := /-- Let the numéraire be $e^{rt}$, and let $Q$ be a measure under which the asset
+  at $T$ is almost everywhere nonnegative with $\mathbb E_Q[S_T^{1+a}]<\infty$ for some $a>0$. For
+  every strike $K>0$, with $k=\log K$, the price of the call under $Q$ is
+  $$e^{-rT}\,\frac{e^{-ak}}{\pi}\int_0^\infty\mathrm{Re}\,
+  \frac{e^{-ivk}\,\mathbb E_Q[S_T^{1+a+iv}]}{a^2+a-v^2+i(2a+1)v}\,dv.$$
+  The integrand is integrable for every such law, atoms included, and $S_T$ may vanish with positive
+  probability. The value is an arbitrage-free price when $Q$ is a pricing measure. -/)]
+  MathFinLib.Market.price_europeanCall_eq_fourierCallPrice
+
+attribute [blueprint "thm:jump-diffusion-fourier-price"
+  (title := "The jump-diffusion series and the Fourier price agree")
+  (uses := ["thm:fourier-call-price", "thm:jump-diffusion-law"])
+  (statement := /-- Let a jump-diffusion have volatility $\sigma>0$, jump rate $\Lambda$, a jump law
+  $\nu$ with $\int e^{(1+a)x}\,d\nu<\infty$ for some $a>0$, and the drift
+  $b=r-\sigma^2/2-\Lambda(\int e^x\,d\nu-1)$. For $S,K,\tau>0$ Merton's
+  $\mathrm{Poisson}(\Lambda\tau)$ mixture of Black–Scholes prices equals $e^{-r\tau}$ times the
+  Carr–Madan integral of
+  $z\mapsto\exp\bigl(z\log S+\tau(bz+\sigma^2z^2/2+\Lambda(\int e^{zx}\,d\nu-1))\bigr)$. -/)]
+  MathFinLib.integral_bsCallFormula_poisson_eq_fourierCallPrice
+
 attribute [blueprint "thm:compensated-claims-martingale"
   (title := "Compensated claims martingale")
   (statement := /-- If the aggregate claims $S$ form a compound-Poisson process of rate $\lambda$
@@ -5125,6 +5154,16 @@ attribute [blueprint "def:lundberg-adjustment-coefficient"
   $M(0) = 1$; the Lundberg bound uses a positive one. -/)]
   MathFinLib.IsLundbergAdjustmentCoefficient
 
+attribute [blueprint "thm:exponential-ruin-bound"
+  (title := "The exponential bound on ruin")
+  (statement := /-- Let a surplus $X$ start at $u$ and have right-continuous paths, both almost
+  surely. If $e^{-\gamma X}$ is a supermartingale for some $\gamma\ge 0$, then
+  $P(\exists t,\ X_t<0)\le e^{-\gamma u}$. The times are any linear order with a first element and a
+  second-countable order topology, so discrete and continuous time are one theorem. Lundberg's
+  inequality for a random walk is its discrete case, and the bound for Poisson claims is that case
+  for the walk at the claim times. -/)]
+  MathFinLib.measure_exists_neg_le_exp
+
 attribute [blueprint "thm:embedded-ruin-bound"
   (title := "Lundberg's inequality for the embedded walk")
   (uses := ["def:lundberg-adjustment-coefficient"])
@@ -5136,7 +5175,7 @@ attribute [blueprint "thm:embedded-ruin-bound"
 
 attribute [blueprint "thm:ruin-bound-entropic"
   (title := "Ruin bound at nonpositive entropic risk")
-  (uses := ["thm:entropic-risk-certainty-equivalent"])
+  (uses := ["thm:entropic-risk-certainty-equivalent", "thm:exponential-ruin-bound"])
   (statement := /-- For an i.i.d. surplus walk and $R>0$ with $e^{-RY_0}$ integrable, if the
   entropic risk of the loss $-Y_0$ at aversion $R$ is at most $0$ then
   $P(\text{ruin})\le e^{-Ru}$. -/)]
@@ -5330,7 +5369,9 @@ attribute [blueprint "thm:sabr-right-tail-correction"
   (1-\beta)^2/(2\nu^2T(1-\rho^2))$ and $c_{3/2} = \sqrt{2\beta}\,(1-\beta)|\rho|/(\nu(1-\rho^2)\sqrt
   T)$. For $\rho < 0$ this is Conjecture 8.1 of Cao and Huang (MF-OP-015); for $\rho = 0$ the second
   term vanishes. The constant and the reduction to the ratio of the Lamperti coordinate to the
-  volatility and to a Gaussian radius are theirs. A power of the radius times $e^{-ct}$ is a
+  volatility and to a Gaussian radius are theirs. The first public written account of a proof is
+  Zhouding Liu's (December 2026), for $\rho < 0$ with the error $O(k^{5/4})$; the proof here, by
+  axknxla, is later, independent and different. A power of the radius times $e^{-ct}$ is a
   supersolution, and a function in a moving tube is a subsolution up to the exit from a set with
   compact closure. The error is $O(k^{4/3})$ (`sabr_right_tail_isBigO`), and the same holds for
   $P(F_T > f_0e^k)$. -/)]
@@ -5345,6 +5386,154 @@ attribute [blueprint "thm:sabr-far-digital"
   $f_0e^k$ is $c_-k^2 + c_{3/2}k^{3/2} + O(k^{4/3})$. The price is $P(F_T > f_0e^k)$ under the law
   of the model; that this law is a pricing measure of the market is not proved. -/)]
   MathFinLib.SABR.price_digitalCall_isBigO
+
+attribute [blueprint "def:sde-weak-solution"
+  (title := "Weak solutions of a stochastic differential equation")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- A solution of $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ on a filtered probability
+  space with a finite Brownian family $B$ is an adapted process with values in $\mathbb R^\iota$,
+  $\iota$ finite, whose paths are all continuous, whose coefficients $b(s,X_s)$ and
+  $\sigma(s,X_s)^2$ are integrable in time on every path, and which satisfies the integral
+  equation almost surely at all times at once. A measure $Q$ on $C(\mathbb R_{\ge0},\mathbb
+  R^\iota)$ is the law of a weak solution if it is the law of the path of a solution on some
+  space, for some filtration and some Brownian family with continuous paths. The filtration need
+  not contain the null sets. -/)]
+  MathFinLib.FilteredIto.IsWeakSolutionLaw
+
+attribute [blueprint "def:sde-uniqueness-in-law"
+  (title := "Uniqueness in law")
+  (uses := ["def:sde-weak-solution"])
+  (statement := /-- The equation has uniqueness in law among the solutions with paths in a set
+  $\mathcal C$ if two laws of weak solutions, both carried by $\mathcal C$, are equal as soon as
+  their marginals at time zero are. The two solutions may live on different spaces. With
+  $\mathcal C$ the whole space this is uniqueness in law. Existence is not part of it. -/)]
+  MathFinLib.FilteredIto.SDEUniqueInLawOn
+
+attribute [blueprint "def:sde-pathwise-uniqueness"
+  (title := "Pathwise uniqueness")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- The equation has pathwise uniqueness among the solutions with paths in a set
+  $\mathcal C$ if two such solutions on one filtered space, for one Brownian family with continuous
+  paths and one filtration, with the same start, agree almost surely at all times. Existence is not
+  part of it. -/)]
+  MathFinLib.FilteredIto.SDEPathwiseUniqueOn
+
+attribute [blueprint "thm:sde-lipschitz-solution"
+  (title := "Existence and uniqueness for Lipschitz coefficients on a filtered space")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. On a filtration that contains the null
+  sets at time zero, for a finite Brownian family with continuous paths and any random start $y$
+  that is measurable at time zero, there is a continuous adapted process that solves the equation on
+  every $[0,T]$ and starts from $y$ almost surely, and any two such processes agree almost surely at
+  all times. No moment of $y$ is assumed. Uniqueness needs the Lipschitz bounds only, and not the
+  null sets (`sdePathwiseUnique_of_lipschitzWith`); it follows from the bound of
+  $E\sup_{t\le T}\|X_t-Y_t\|^2$ by a constant times $E\|X_0-Y_0\|^2$
+  (`IsSDESolution.lintegral_iSup_sub_sq_le`). Whether existence can fail without the null sets is
+  not treated. -/)]
+  MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE
+
+attribute [blueprint "thm:yamada-watanabe"
+  (title := "Pathwise uniqueness implies uniqueness in law")
+  (uses := ["def:sde-pathwise-uniqueness", "def:sde-uniqueness-in-law"])
+  (statement := /-- (Yamada and Watanabe.) Let $b$ and $\sigma$ be jointly measurable, and along
+  every continuous path let $b$ be integrable and $\sigma$ square integrable in time on bounded
+  intervals.
+  Let $\mathcal C$ be a Borel set of paths. If the equation
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ has pathwise uniqueness among the solutions with paths in
+  $\mathcal C$, it has uniqueness in law among them. The proof is Kurtz's: two solutions are coupled
+  to be conditionally independent given the start and the driver; they agree, so their conditional
+  laws are point masses. Coefficients that are bounded on bounded sets of times and states satisfy
+  the condition. The usual definition of a weak solution asks for the integrability along the
+  solution only. -/)]
+  MathFinLib.FilteredIto.SDEPathwiseUniqueOn.sdeUniqueInLawOn
+
+attribute [blueprint "thm:yamada-watanabe-strong"
+  (title := "Pathwise uniqueness makes every solution a strong one")
+  (uses := ["def:sde-pathwise-uniqueness"])
+  (statement := /-- Under the same conditions on $b$, $\sigma$ and $\mathcal C$, pathwise uniqueness
+  among the solutions with paths in $\mathcal C$ gives for each law $\mu_0$ on the state space one
+  measurable map $F$ such that $X = F(X_0, B)$ almost surely for every such solution whose start has
+  the law $\mu_0$. The map is adapted to the filtration of the start and the driver, completed with
+  the null sets of their joint law. If there is such a solution on some space, there is one on every
+  filtered space that has the null sets at time zero, from every start with the law $\mu_0$ known at
+  time zero (`SDEPathwiseUniqueOn.exists_solvesSDE`). -/)]
+  MathFinLib.FilteredIto.SDEPathwiseUniqueOn.exists_solutionMap
+
+attribute [blueprint "thm:sde-lipschitz-unique-law"
+  (title := "One law of the solution for Lipschitz coefficients")
+  (uses := ["def:sde-weak-solution", "thm:sde-lipschitz-solution", "thm:yamada-watanabe"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. For every probability measure $\mu_0$
+  on $\mathbb R^\iota$ exactly one measure on $C(\mathbb R_{\ge0},\mathbb R^\iota)$ is the law of
+  a weak solution whose start has the law $\mu_0$. No moment of $\mu_0$ is assumed. -/)]
+  MathFinLib.FilteredIto.IsLipschitzCoeff.existsUnique_isWeakSolutionLaw
+
+attribute [blueprint "thm:diffusion-price-invariance"
+  (title := "The price depends on the equation and not on the driver")
+  (uses := ["def:market", "def:pricing-functional", "def:sde-uniqueness-in-law"])
+  (statement := /-- Let the assets and the numéraire of two markets, on two sample spaces, be the
+  same measurable functions of the path of a state, and let the two states solve one equation, each
+  for its own Brownian family, from starts with one law. The coefficients are jointly measurable,
+  and along every continuous path $b$ is integrable and $\sigma$ square integrable in time on
+  bounded intervals. If the equation has uniqueness in law, every contract that pays at fixed dates
+  has one price in the two markets, under the two measures for which the states solve the equation.
+  That these are pricing measures and that the cash flows are integrable is not assumed and not
+  proved. -/)]
+  MathFinLib.Market.price_eq_of_sdeUniqueInLawOn
+
+attribute [blueprint "thm:sde-solution-map"
+  (title := "One solution map for all starts of a Lipschitz equation")
+  (uses := ["thm:sde-lipschitz-solution", "thm:yamada-watanabe-strong"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. There is one measurable map $F$ such
+  that $X = F(X_0, B)$ almost surely for every solution $X$ of
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ driven by a finite Brownian family $B$ with continuous paths,
+  on every space of a given universe, for every filtration and from every start.
+  For every start $y$ known at time zero, $F(y, B)$ is almost surely the path of a solution from
+  $y$, on the filtration with the null sets added. No moment of the starts is assumed. Continuity
+  of $F$ in the start is not claimed. -/)]
+  MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solutionMap
+
+attribute [blueprint "def:sde-transition-kernel"
+  (title := "The transition kernel of a Lipschitz equation")
+  (uses := ["thm:sde-lipschitz-unique-law", "thm:sde-solution-map"])
+  (statement := /-- For coefficients as in `thm:sde-solution-map` and $s \le t$, the law at the time
+  $t$ of the solution that is at $x$ at the time $s$, as a kernel in $x$. By uniqueness in law it
+  does not depend on the space, on the filtration or on the driver
+  (`SolvesSDE.map_eq_transitionKernel`). If the coefficients do not depend on time, it is the law
+  of the solution started at $x$ at time zero and run for $t - s$ (`transitionKernel_eq_of_const`).
+  The kernels satisfy the Chapman–Kolmogorov equation (`transitionKernel_comp`), and the mean of a
+  bounded continuous function is continuous in $x$ (`continuous_integral_transitionKernel`). -/)]
+  MathFinLib.FilteredIto.transitionKernel
+
+attribute [blueprint "thm:sde-markov"
+  (title := "Solutions of a Lipschitz equation are Markov")
+  (uses := ["def:sde-transition-kernel", "thm:sde-solution-map"])
+  (statement := /-- Let $X$ solve $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ on a filtration
+  $\mathcal F$ for which $B$ is a finite Brownian family with continuous paths, with coefficients as
+  in `thm:sde-solution-map` and a state in $\mathbb R^\iota$, $\iota$ finite. For $s \le t$ the
+  conditional law of $X_t$ given $\mathcal F_s$ is the transition kernel from $s$ to $t$ at $X_s$.
+  The filtration need not contain the null sets or be right continuous, and no moment of $X_0$ is
+  assumed. The same holds for the whole path after $s$ (`SolvesSDE.condExp_pathAfter`). The solution
+  depends continuously in $L^2$ on its start: $E\sup_{t\le T}\|X_t-Y_t\|^2 \le C\,E\|X_0-Y_0\|^2$
+  for two solutions for one $B$ (`IsSDESolution.lintegral_iSup_sub_sq_le`), and its law on the space
+  of paths depends continuously on a deterministic start (`continuous_integral_solutionKernel`).
+  The times are fixed; the strong Markov property is not part of it. -/)]
+  MathFinLib.FilteredIto.SolvesSDE.condExp_eq
+
+attribute [blueprint "thm:markov-state-price"
+  (title := "The price is a function of the state")
+  (uses := ["def:contract-value", "def:market", "def:pricing-functional", "thm:sde-markov"])
+  (statement := /-- Let the state $X$ solve a Lipschitz equation under $Q$ on the filtration of the
+  market. Let a contract pay at fixed dates $t \ge s$, let the prices it reads and the ratios
+  $N_s/N_t$ of the numéraire at its payment dates be measurable functions of the path of $X$ after
+  $s$, and let its deflated cash flows be integrable. Then its price at $s$, the conditional expectation given
+  $\mathcal F_s$, is $v(X_s)$, where $v(x)$ is the value of the contract for the solution that is at
+  $x$ at $s$. This covers a bank account at a rate $\rho(t,X_t)$ with assets $a_i(t,X_t)$, and the
+  zero-coupon bond of a short-rate model. That $Q$ is a pricing measure is not assumed and not
+  proved. -/)]
+  MathFinLib.Market.priceAt_ae_eq_value_solutionKernel
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")

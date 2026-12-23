@@ -32,6 +32,7 @@ public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
+public import MathFinLibExamples.Applications.EarningsGap
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
@@ -67,10 +68,12 @@ public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
+public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
+public import MathFinLibExamples.Applications.TwoEngines
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.UnboundedAttainability
@@ -144,6 +147,15 @@ Each application states what the library supplies and what it does not.
   probability 95%.
 * `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a
   two-period market with six terminal states.
+* `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
+  two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
+  each on the event that its level is the open.
+* `Applications.TwoEngines`: a book on one stock with a local volatility function, priced by an
+  equity engine with one driver and by a hybrid engine whose stock is correlated with a volatility
+  factor; the two prices are equal for every correlation, by uniqueness in law.
+* `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
+  zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
+  shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the

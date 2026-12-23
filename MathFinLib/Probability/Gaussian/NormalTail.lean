@@ -24,7 +24,10 @@ monotonicity of `φ` in `|x|`.
 * `tendsto_Phi_atBot`, `tendsto_Phi_atTop`: `Φ(x) → 0` as `x → −∞` and `Φ(x) → 1` as `x → +∞`.
 * `neg_mul_Phi_le_gaussianPDFReal`: `−x·Φ(x) ≤ φ(x)` for all `x`.
 * `Phi_neg_le_exp`: `Φ(−x) ≤ exp(−x²/2)` for `x ≥ 0`, the Chernoff bound for a standard normal.
-* `gaussianPDFReal_zero_one_le_one`: the standard normal density is at most `1`.
+* `gaussianPDFReal_zero_one_le_inv_sqrt`, `gaussianPDFReal_zero_one_le_one`: the standard normal
+  density is at most `1/√(2π)`, hence at most `1`.
+* `tendsto_gaussianPDFReal_zero_one_atTop`, `tendsto_gaussianPDFReal_zero_one_atBot`: the density
+  tends to zero at both ends.
 * `gaussianPDFReal_zero_one_le_of_abs_le`: `φ(y) ≤ φ(x)` when `|x| ≤ |y|`.
 * `Phi_sub_le`: `Φ` is 1-Lipschitz, `Φ(y) − Φ(x) ≤ y − x` for `x ≤ y`.
 
@@ -56,14 +59,34 @@ theorem neg_mul_Phi_le_gaussianPDFReal (x : ℝ) : -x * Phi x ≤ gaussianPDFRea
   rw [integral_max_sub_mul_gaussianPDFReal, gaussianPDFReal_zero_one_neg, Phi_neg] at h0
   linarith
 
-/-- The standard normal density is at most `1`. -/
-theorem gaussianPDFReal_zero_one_le_one (x : ℝ) : gaussianPDFReal 0 1 x ≤ 1 := by
+/-- The standard normal density is at most `1/√(2π)`, its value at zero. -/
+theorem gaussianPDFReal_zero_one_le_inv_sqrt (x : ℝ) :
+    gaussianPDFReal 0 1 x ≤ (Real.sqrt (2 * Real.pi))⁻¹ := by
   rw [gaussianPDFReal_def]
   simp only [NNReal.coe_one, mul_one, sub_zero]
-  exact (mul_le_of_le_one_left (Real.exp_pos _).le
-    (inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 (by nlinarith [Real.pi_gt_three])))).trans
-    (Real.exp_le_one_iff.2
-      (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (sq_nonneg x)) zero_le_two))
+  exact mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.2
+    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (sq_nonneg x)) zero_le_two))
+
+/-- The standard normal density is at most `1`. -/
+theorem gaussianPDFReal_zero_one_le_one (x : ℝ) : gaussianPDFReal 0 1 x ≤ 1 :=
+  (gaussianPDFReal_zero_one_le_inv_sqrt x).trans
+    (inv_le_one_of_one_le₀ (Real.one_le_sqrt.2 (by nlinarith [Real.pi_gt_three])))
+
+/-- The standard normal density tends to zero at `+∞`. -/
+theorem tendsto_gaussianPDFReal_zero_one_atTop :
+    Tendsto (gaussianPDFReal 0 1) atTop (𝓝 0) := by
+  have h : Tendsto (fun x : ℝ ↦ -(x - 0) ^ 2 / (2 * ((1 : NNReal) : ℝ))) atTop atBot := by
+    have : Tendsto (fun x : ℝ ↦ x ^ 2) atTop atTop := tendsto_pow_atTop two_ne_zero
+    simpa [neg_div] using (tendsto_neg_atTop_atBot.comp this).atBot_div_const two_pos
+  have := (Real.tendsto_exp_atBot.comp h).const_mul (Real.sqrt (2 * Real.pi * ((1 : NNReal) : ℝ)))⁻¹
+  rw [mul_zero] at this
+  exact this
+
+/-- The standard normal density tends to zero at `−∞`. -/
+theorem tendsto_gaussianPDFReal_zero_one_atBot :
+    Tendsto (gaussianPDFReal 0 1) atBot (𝓝 0) := by
+  have := tendsto_gaussianPDFReal_zero_one_atTop.comp tendsto_neg_atBot_atTop
+  simpa [Function.comp_def, gaussianPDFReal_zero_one_neg] using this
 
 /-- The standard normal density decreases in `|x|`: `φ(y) ≤ φ(x)` when `|x| ≤ |y|`. -/
 theorem gaussianPDFReal_zero_one_le_of_abs_le {x y : ℝ} (h : |x| ≤ |y|) :

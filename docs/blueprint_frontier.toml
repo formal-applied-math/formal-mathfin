@@ -201,20 +201,6 @@ uses = ["def:brownian-motion", "thm:reflection-principle"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:sde-markov"
-title = "Solutions of a Lipschitz equation are Markov"
-statement = "The solution of dX = b(X)dt + σ(X)dB with Lipschitz coefficients is a Markov process: given the past at time s, the law of X_t is that of the solution started at X_s and run for t − s. The solution depends continuously in L² on its starting point."
-uses = ["thm:sde-strong-solution", "def:brownian-natural-filtration"]
-area = "probability/brownian"
-
-[[node]]
-label = "def:sde-weak-solution"
-title = "Weak solutions and uniqueness in law"
-statement = "A weak solution of dX = b(t,X)dt + σ(t,X)dB, on some filtered space with some Brownian motion, and uniqueness in law. Pathwise uniqueness implies uniqueness in law, and with weak existence it gives a strong solution (Yamada–Watanabe)."
-uses = ["thm:sde-strong-solution", "def:brownian-motion"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:gbm-sde-solution"
 title = "Geometric Brownian motion is the solution of its equation"
 statement = "S₀exp((r − σ²/2)t + σB_t) is the strong solution of dX = rX dt + σX dB, unique up to indistinguishability on every horizon."
@@ -283,7 +269,7 @@ area = "choice/trading"
 [[node]]
 label = "thm:time-inconsistent-equilibrium"
 title = "Relaxed equilibria under time inconsistency"
-statement = "Open (MF-OP-003): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action."
+statement = "MF-OP-003 (resolution reported, not in Lean): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action. A preprint (Liu 2026) states that they do; its proof is not checked here."
 uses = ["def:relaxed-controlled-diffusion"]
 area = "choice/dynamic"
 
@@ -493,19 +479,26 @@ uses = ["thm:cramer-lundberg-claims"]
 area = "risk/insurance"
 
 [[node]]
-label = "thm:exponential-ruin-bound"
-title = "The exponential bound on ruin"
-statement = "If a surplus X is adapted with right-continuous paths and starts at u ≥ 0, and exp(−γX) is a supermartingale for some γ > 0, then the probability that X is ever negative is at most exp(−γu). The bounds for independent gains and for Poisson claims, both proved, become corollaries."
-uses = ["thm:doob-maximal-inequality"]
-core = ["mf-lundberg-inequality-random-walk", "mf-cramer-lundberg-continuous-time-ruin-bound"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:subexponential-ruin"
 title = "Ruin with subexponential claims"
 statement = "For a random walk whose independent, identically distributed steps have mean −m < 0 and a subexponential integrated tail, the probability that its supremum exceeds u is asymptotic to (1/m)∫_u^∞ P(step > x) dx. For claims of mean μ with a subexponential integrated-tail law B₀, arriving at the times of a Poisson process of rate λ against a premium rate c with ρ = λμ/c < 1, the ruin probability from u is asymptotic to ρ/(1 − ρ)·B₀((u, ∞))."
 uses = ["thm:cramer-lundberg-claims", "thm:poisson-interarrival-iid"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:exact-ruin-probability"
+title = "The exact ruin probability, and when ruin is certain"
+statement = "Let X = u + S, where S is a random walk or a process with independent stationary increments and right-continuous paths, and let τ be the time of ruin. If S tends to infinity, exp(−γS) is a martingale for some γ > 0 and ruin from u has positive probability, then P(τ < ∞) = exp(−γu) / E[exp(−γ X_τ) | τ < ∞], where X_τ ≤ 0 is the surplus at ruin. If S is integrable, not zero, and has mean at most zero, ruin is certain from every u."
+uses = ["thm:exponential-ruin-bound", "thm:cramer-lundberg-claims"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:ruin-interest-reinsurance"
+title = "Ruin with interest and reinsurance"
+statement = "In discrete time let the reserve follow U_n = U_{n−1}(1 + I_n) + c − h(Z_n), where the losses Z are independent and identically distributed, 0 ≤ h(x) ≤ x is the part that the insurer keeps, and the nonnegative interest rates I are a Markov chain with finitely many states, independent of Z. If E h(Z) < c and E exp(R h(Z)) = exp(Rc) for some R > 0, the probability of ruin from u with I_0 = i is at most ξ E[exp(−R u (1 + I_1)) | I_0 = i], where ξ ≤ 1 is the supremum over x ≥ c with P(h(Z) > x) > 0 of exp(Rx) P(h(Z) > x) / E[exp(R h(Z)); h(Z) > x]."
+uses = ["thm:exponential-ruin-bound"]
 area = "risk/insurance"
 family = "insurance"
 
@@ -520,7 +513,7 @@ family = "insurance"
 [[node]]
 label = "thm:expected-signature-moment-problem"
 title = "Expected signature of stopped Brownian motion"
-statement = "Open (MF-OP-009): whether the expected signature of Brownian motion stopped at the exit time of a bounded C^{2,α} domain determines the law of its signature."
+statement = "MF-OP-009 (resolution reported, not in Lean): whether the expected signature of Brownian motion stopped at the exit time of a bounded C^{2,α} domain determines the law of its signature. A preprint (Liu 2026) states that it does; its proof is not checked here."
 uses = ["def:path-signature"]
 area = "probability/brownian"
 
@@ -558,7 +551,7 @@ area = "risk/aggregation"
 [[node]]
 label = "thm:convex-order-minimal-sum"
 title = "Convex-order minimal sums"
-statement = "Open (MF-OP-018, Wang 2015): which conditions on marginals F₁,…,Fₙ are necessary and sufficient for the sums with these marginals to have a smallest element in convex order."
+statement = "MF-OP-018 (Wang 2015; resolution reported, not in Lean): which conditions on marginals F₁,…,Fₙ are necessary and sufficient for the sums with these marginals to have a smallest element in convex order. A preprint (Liu 2026) states such a condition; its proof is not checked here."
 uses = ["def:convex-order", "thm:frechet-hoeffding"]
 core = ["mf-convex-order-no-minimal-sum"]
 area = "risk/aggregation"
@@ -643,14 +636,6 @@ statement = "For κ, θ, v₀ ≥ 0, vol-of-variance ξ > 0 and no dividend, und
 uses = ["thm:heston-cf", "def:pricing-measure"]
 area = "valuation/volatility"
 family = "volatility"
-
-[[node]]
-label = "thm:fourier-call-price"
-title = "Call price from a terminal characteristic function (Carr–Madan inversion)"
-statement = "If E[S_T^(1+a)] is finite for some a > 0 and the inversion integrand is integrable, the call price at log-strike k = log K is e^(−ak)/π times the integral over v > 0 of the real part of e^(−ivk) e^(−rT) φ(v − (a+1)i)/(a² + a − v² + i(2a+1)v), with φ the characteristic function of log S_T."
-uses = ["def:pricing-functional"]
-area = "valuation/general"
-ground = "Mathlib: Fourier inversion and characteristic functions"
 
 [[node]]
 label = "thm:cir-bond-expectation"

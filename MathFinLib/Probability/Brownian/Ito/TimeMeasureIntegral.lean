@@ -22,6 +22,9 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
   continuous integrand over `(a x, b x]` is continuous in the parameter.
 * `MathFinLib.ItoIntegralL2.continuousOn_timeIntegral_Ioc`: continuity in the upper limit for an
   integrand continuous on `[t, ∞)`.
+* `MathFinLib.ItoIntegralL2.lintegral_exp_mul_Ioc_le`: the integral of an exponential over `(0, t]`.
+* `MathFinLib.ItoIntegralL2.measurePreserving_add_left_timeMeasure`,
+  `MathFinLib.ItoIntegralL2.setIntegral_timeMeasure_add_left`: a new origin of time.
 
 ## Tags
 
@@ -31,7 +34,7 @@ Lebesgue time measure, change of variables, interval integral, MSC 28A25
 @[expose] public section
 
 open MeasureTheory Set
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace MathFinLib
 namespace ItoIntegralL2
@@ -102,6 +105,61 @@ theorem continuousOn_timeIntegral_Ioc {t : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : 
     (fun _ _ ↦ hc.intervalIntegrable _ _) (t : ℝ)).comp
     NNReal.continuous_coe).continuousOn).congr fun T hT ↦ ?_
   exact setIntegral_timeMeasure_Ioc_eq_clamp hT a
+
+/-- The integral of `exp (l r)` over `(0, t]` is at most `exp (l t) / l`. -/
+theorem lintegral_exp_mul_Ioc_le {l : ℝ≥0} (hl : 0 < l) (t : ℝ≥0) :
+    ∫⁻ r in Ioc 0 t, ENNReal.ofReal (Real.exp (l * r)) ∂timeMeasure
+      ≤ ENNReal.ofReal (Real.exp (l * t)) / l := by
+  have hc : Continuous fun r : ℝ≥0 ↦ Real.exp (l * r) := by fun_prop
+  have hi : IntegrableOn (fun r : ℝ≥0 ↦ Real.exp (l * r)) (Ioc 0 t) timeMeasure :=
+    (hc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ ↦ (Real.exp_pos _).le),
+    ENNReal.le_div_iff_mul_le (Or.inl (by simpa using hl.ne')) (Or.inl ENNReal.coe_ne_top),
+    ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul (integral_nonneg fun _ ↦ (Real.exp_pos _).le)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h1 : ∫ r in Ioc 0 t, Real.exp (l * r) ∂timeMeasure
+      = ∫ x in (0 : ℝ)..t, Real.exp (l * x) := by
+    simpa using setIntegral_timeMeasure_Ioc_eq_intervalIntegral
+      (a := 0) (b := t) zero_le fun x ↦ Real.exp (l * x)
+  have hl' : (l : ℝ) ≠ 0 := by exact_mod_cast hl.ne'
+  rw [h1, intervalIntegral.integral_comp_mul_left (fun x ↦ Real.exp x) hl', integral_exp, mul_zero,
+    Real.exp_zero, smul_eq_mul, mul_comm, mul_inv_cancel_left₀ hl']
+  linarith
+
+/-- The translation by `r` sends the time measure on `(0, T]` to the time measure on
+`(r, r + T]`. -/
+theorem measurePreserving_add_left_timeMeasure (r T : ℝ≥0) :
+    MeasurePreserving (r + ·) (timeMeasure.restrict (Ioc 0 T))
+      (timeMeasure.restrict (Ioc r (r + T))) := by
+  refine ⟨measurable_const_add r, Measure.ext fun S hS ↦ ?_⟩
+  have he := measurableEmbedding_nnrealCoe
+  rw [Measure.map_apply (measurable_const_add r) hS, Measure.restrict_apply hS,
+    Measure.restrict_apply (measurable_const_add r hS), timeMeasure, he.comap_apply,
+    he.comap_apply, ← measure_preimage_add volume (r : ℝ) (_ '' (S ∩ Ioc r (r + T)))]
+  congr 1
+  ext x
+  simp only [mem_image, mem_preimage, mem_inter_iff, mem_Ioc]
+  constructor
+  · rintro ⟨s, ⟨hs, h1, h2⟩, rfl⟩
+    exact ⟨r + s, ⟨hs, lt_add_of_pos_right r h1, add_le_add_right h2 r⟩, by push_cast; rfl⟩
+  · rintro ⟨u, ⟨hu, h1, h2⟩, hx⟩
+    refine ⟨u - r, ⟨by rwa [add_tsub_cancel_of_le h1.le], tsub_pos_of_lt h1,
+      tsub_le_iff_left.2 h2⟩, ?_⟩
+    rw [NNReal.coe_sub h1.le]
+    linarith
+
+/-- The time integral after `r`. -/
+theorem setIntegral_timeMeasure_add_left {f : ℝ≥0 → ℝ} {r t : ℝ≥0}
+    (hf : IntegrableOn f (Ioc 0 (r + t)) timeMeasure) :
+    ∫ s in Ioc 0 t, f (r + s) ∂timeMeasure
+      = ∫ s in Ioc 0 (r + t), f s ∂timeMeasure - ∫ s in Ioc 0 r, f s ∂timeMeasure := by
+  have h1 : MeasurableEmbedding (r + · : ℝ≥0 → ℝ≥0) :=
+    (measurable_const_add r).measurableEmbedding (add_right_injective r)
+  have h2 : Disjoint (Ioc 0 r) (Ioc r (r + t)) :=
+    disjoint_left.2 fun s (h2 : s ∈ Ioc 0 r) (h3 : s ∈ Ioc r (r + t)) ↦ h3.1.not_ge h2.2
+  rw [(measurePreserving_add_left_timeMeasure r t).integral_comp h1 f, eq_sub_iff_add_eq',
+    ← setIntegral_union h2 measurableSet_Ioc (hf.mono_set (Ioc_subset_Ioc_right le_self_add))
+      (hf.mono_set (Ioc_subset_Ioc_left zero_le)), Ioc_union_Ioc_eq_Ioc zero_le le_self_add]
 
 end ItoIntegralL2
 

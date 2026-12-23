@@ -269,6 +269,34 @@
       }
     },
     {
+      "id": "mf-merton-series-eq-fourier-price",
+      "name": "Merton's Series Equals the Fourier Price",
+      "description": "For S, K, σ, τ, a > 0, k > −1, a jump rate Λ ≥ 0 and the compensated drift b = r − σ²/2 − Λk, Merton's (1976) series for the call with log-jumps N(log(1+k) − δ²/2, δ²) and expected jump count Λτ equals exp(−rτ) times the Carr–Madan integral, with damping a and log-strike log K, of the explicit transform exp(z log S + τ(bz + σ²z²/2 + Λ(exp(z(log(1+k) − δ²/2) + δ²z²/2) − 1))). So the value does not depend on a.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionMerton\n\nopen MathFinLib\nopen scoped NNReal\n\ntheorem merton_series_eq_fourier_price {S K r b σ k δ : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hσ : 0 < σ) (hk : -1 < k) {Λ τ : ℝ≥0} (hb : b = r - σ ^ 2 / 2 - Λ * k) (hτ : 0 < τ)\n    {a : ℝ} (ha : 0 < a) :\n    mertonCallFormula S K r σ τ k δ (Λ * τ) = Real.exp (-r * τ) * fourierCallPrice\n      (fun z ↦ Complex.exp (z * Real.log S + τ * (b * z + σ ^ 2 * z ^ 2 / 2\n        + Λ * (Complex.exp (z * (Real.log (1 + k) - δ ^ 2 / 2 : ℝ) + δ ^ 2 * z ^ 2 / 2) - 1))))\n      a (Real.log K) :=\n  mertonCallFormula_eq_fourierCallPrice hS hK hσ hk hb hτ ha\n"
+      },
+      "metadata": {
+        "reference": "Merton, Option pricing when underlying stock returns are discontinuous (1976), for the series; Carr and Madan, Option valuation using the fast Fourier transform (1999), equations (5) and (6), for the integral",
+        "citations": [
+          {
+            "key": "Merton1976"
+          },
+          {
+            "key": "CarrMadan1999",
+            "locator": "Section 3.1, equations (5) and (6)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of mertonCallFormula_eq_fourierCallPrice (MathFinLib/Models/Jumps/JumpDiffusionMerton.lean). Both sides are the call price of the jump-diffusion (jumpDiffusionCallPrice): the series by averaging Black–Scholes prices over the jumps, the integral by mf-carr-madan-call-price with the transform of the terminal price at a complex argument (complexMGF_jumpDiffusionIncrementLaw, from complexMGF_compoundPoissonMeasure). For a general jump law ν with ∫ exp((1+a)x) dν < ∞ the same equality is integral_bsCallFormula_poisson_eq_fourierCallPrice, and jumpDiffusionCallPrice_eq_fourierCallPrice gives the Fourier price at any drift and also for σ = 0. LIMITS: the law of the log-return over one period only; no error bound for a numerical integral. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-merton-put-formula",
       "name": "Merton (1976) Put Formula Derived from the Jump-Diffusion Model",
       "description": "For S₀, K, σ, T > 0 and k > −1, under a probability law Q where Z ~ N(0,1), the jump count N ~ Poisson(Λ) and the log-jump sizes Jᵢ are i.i.d. (a.e.-measurable) with J₀ ~ N(log(1+k) − δ²/2, δ²), N independent of (Z, J), Z independent of J and the Jᵢ mutually independent (JumpDiffusionHyp with Gaussian jumps), the jump-diffusion terminal price is S_T = S₀ exp((r − σ²/2)T − kΛ + σ√T·Z + ∑_{i<N} Jᵢ). Its discounted expected put payoff is E[e^{-rT}(K − S_T)⁺] = mertonPutFormula, the Poisson mixture of Black–Scholes put prices P_BS(S₀e^{-kΛ}(1+k)ⁿ, √(σ² + nδ²/T)), stated as an integral against Poisson(Λ). Only the law of S_T is modelled; the price process is not constructed. The equality identifies the discounted payoff value with the canonical Merton market price, whose closed form is the Poisson series.",

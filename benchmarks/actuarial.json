@@ -922,7 +922,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a martingale for the increment filtration (martingale_exp_sub_of_indep_increments), Doob's maximal inequality bounds the probability of reaching 1, and ruin is the increasing union of the bounded events. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
+        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a supermartingale for the increment filtration (lundbergExp_supermartingale; a martingale at an adjustment coefficient, lundbergExp_martingale), and the exponential ruin bound (measure_exists_neg_le_exp, mf-exponential-ruin-bound) applies at the times ℕ, where every path is right-continuous. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
       }
     },
     {
@@ -1079,6 +1079,55 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Discrete-time random walk. Neither existence of R nor E[Y_0] > 0 is used."
+      }
+    },
+    {
+      "id": "mf-exponential-ruin-bound",
+      "name": "The Exponential Ruin Bound for Any Surplus",
+      "description": "A surplus X in continuous time that starts at u and has right-continuous paths, both almost surely. If exp(−γX) is a supermartingale for some γ ≥ 0, the probability that X_t < 0 for some t ≥ 0 is at most exp(−γu). Nothing is assumed about the law of the increments, and u is any real number; for u < 0 and for γ = 0 the bound is at least 1. That a positive γ exists is not claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.Lundberg\n\nopen MeasureTheory MathFinLib\nopen scoped NNReal\n\ntheorem exponential_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {γ u : ℝ} (hγ : 0 ≤ γ)\n    (h0 : ∀ᵐ ω ∂P, X 0 ω = u) (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω))\n    (hX : Supermartingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P) :\n    P {ω | ∃ t, X t ω < 0} ≤ ENNReal.ofReal (Real.exp (-γ * u)) :=\n  measure_exists_neg_le_exp hγ h0 hX hc\n"
+      },
+      "metadata": {
+        "reference": "Lundberg's inequality by the exponential supermartingale (Asmussen and Albrecher, Ruin Probabilities)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of measure_exists_neg_le_exp (MathFinLib/Insurance/Lundberg.lean), whose times are any linear order with a first element and a second-countable order topology. When the surplus is negative, exp(−γX) is at least 1, and a nonnegative right-continuous supermartingale reaches the level 1 with probability at most its initial mean (Supermartingale.measure_exists_le_le, MathFinLib/Probability/Martingales/SupermartingaleMaximal.lean). The random-walk bounds mf-lundberg-inequality-random-walk and mf-lundberg-bound-at-nonpositive-entropic-risk are the case of the times ℕ. The bounds for Poisson claims are that case for the walk at the claim times, not the case of continuous time. The module also has the bound for the event X_t ≤ 0 (measure_exists_nonpos_le_exp), for a random initial capital (measure_exists_nonpos_le_integral_exp), and for the last exponent of a range (measure_exists_nonpos_le_exp_of_forall_lt). LIMITS: the exponent γ and the supermartingale property are hypotheses; for increments independent of the past with exponential mean at most 1 the property is supermartingale_exp_of_indep_increments. The bound is an upper bound only. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-diffusion-ruin-bound",
+      "name": "Ruin Bounds for a Jump-Diffusion Surplus and for the Perturbed Cramér–Lundberg Model",
+      "description": "A surplus u + X, where X is a jump-diffusion process (JumpDiffusionProcess) with drift b, volatility σ, jump rate Λ and jump law ν, and almost surely right-continuous paths. (1) If γ ≥ 0, ∫ exp(−γx) dν < ∞ and the Laplace exponent κ(θ) = bθ + σ²θ²/2 + Λ(∫ exp(θx) dν − 1) satisfies κ(−γ) ≤ 0, the surplus is ever at or below zero with probability at most exp(−γu). (2) Let the surplus have premium rate p, volatility σ ≠ 0 and claims at rate β of law Exp(α), subtracted from it. For u ≥ 0 it is ever at or below zero with probability at most exp(−γ₋u), where γ₋ = (σ²α + 2p − √((σ²α − 2p)² + 8σ²β))/(2σ²), which is positive exactly when p > β/α.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.CompensatedClaims\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem jump_diffusion_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {b σ : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}\n    [IsProbabilityMeasure ν] (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)\n    (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω)) {γ : ℝ} (hγ : 0 ≤ γ)\n    (hν : Integrable (fun x ↦ Real.exp (-γ * x)) ν)\n    (hκ : b * -γ + σ ^ 2 * (-γ) ^ 2 / 2 + Λ * (∫ x, Real.exp (-γ * x) ∂ν - 1) ≤ 0) (u : ℝ) :\n    P {ω | ∃ t, u + X t ω ≤ 0} ≤ ENNReal.ofReal (Real.exp (-γ * u)) :=\n  h.measure_exists_nonpos_le_exp hc hγ hν hκ u\n\ntheorem perturbed_cramer_lundberg_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {p σ α : ℝ} {β : ℝ≥0} (hσ : σ ≠ 0) (hα : 0 < α)\n    (h : JumpDiffusionProcess P 𝓕 X p σ β ((expMeasure α).map fun x ↦ -x))\n    (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω)) {u : ℝ} (hu : 0 ≤ u) :\n    P {ω | ∃ t, u + X t ω ≤ 0} ≤ ENNReal.ofReal (Real.exp\n      (-((σ ^ 2 * α + 2 * p - √((σ ^ 2 * α - 2 * p) ^ 2 + 8 * σ ^ 2 * β)) / (2 * σ ^ 2)) * u)) :=\n  perturbed_ruin_le hσ hα h hc hu\n\ntheorem perturbed_ruin_rate_pos_iff {p σ β α : ℝ} (hσ : σ ≠ 0) (hα : 0 < α) (hβ : 0 ≤ β) :\n    0 < (σ ^ 2 * α + 2 * p - √((σ ^ 2 * α - 2 * p) ^ 2 + 8 * σ ^ 2 * β)) / (2 * σ ^ 2)\n      ↔ β / α < p :=\n  perturbedRuinRate_pos_iff hσ hα hβ\n"
+      },
+      "metadata": {
+        "reference": "Spielmann, Classification of the bounds on the probability of ruin for Lévy processes with light-tailed jumps (2017), Theorem 1 (B) and Proposition 1",
+        "citations": [
+          {
+            "key": "Spielmann2017",
+            "locator": "Theorem 1 (B) and Proposition 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of JumpDiffusionProcess.measure_exists_nonpos_le_exp, perturbed_ruin_le and perturbedRuinRate_pos_iff (MathFinLib/Insurance/CompensatedClaims.lean). The increments are independent of the past and exp(−γX) has mean exp(κ(−γ)(t − s)) over an increment, so exp(−γ(u + X)) is a supermartingale and mf-exponential-ruin-bound applies in continuous time. In (2) γ₋ is the smaller root of a quadratic and never exceeds α (perturbedRuinRate_le), so κ(−γ) ≤ 0 for all γ in (0, γ₋), and the bound passes to the limit (measure_exists_nonpos_le_exp_of_forall_lt). DIFFERENCES FROM THE SOURCE: the source treats Lévy processes; JumpDiffusionProcess has finitely many jumps in bounded time and fixes the laws of the increments only, so right-continuity of the paths is a hypothesis. In (1) the exponent only has to be nonpositive at −γ. In (2) p > β/α is not assumed; without it the bound is at least 1. The source also lists the case γ₋ ≥ α with the bound exp(−αu); it is not needed, since γ₋ ≤ α (on paper γ₋ < α when β > 0). The claims process of the Cramér–Lundberg model is the case b = σ = 0 (claimsProcess_ruin_le). That a sum built from a Poisson process is a JumpDiffusionProcess is not proved. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

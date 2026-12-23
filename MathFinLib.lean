@@ -156,6 +156,7 @@ public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 public import MathFinLib.Probability.Discrete.MartingaleTransform
 public import MathFinLib.Probability.Discrete.MartingalePerturbation
 public import MathFinLib.Probability.Martingales.DoobLp
+public import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
@@ -319,6 +320,10 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacDiffusion
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
 -- Feynman–Kac for the library's Lipschitz SDE solution
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
+-- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
+public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
+public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -495,6 +500,7 @@ public import MathFinLib.Probability.Gaussian.GaussianAbsTail
 public import MathFinLib.Probability.Gaussian.MonotoneStein
 public import MathFinLib.Probability.Gaussian.GaussianShift
 public import MathFinLib.Probability.Gaussian.NormalRegression
+public import MathFinLib.Probability.Gaussian.NormalSmoothing
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 -- Weak uniqueness for the constant-coefficient integrated weak forward equation, via
@@ -552,6 +558,8 @@ public import MathFinLib.Pricing.Duality.ConvexDuality
 public import MathFinLib.Pricing.MarketCompleteness
 public import MathFinLib.Pricing.MarketCompletenessInPrice
 public import MathFinLib.Pricing.ContractHedge
+public import MathFinLib.Pricing.DiffusionMarket
+public import MathFinLib.Pricing.MarkovMarket
 public import MathFinLib.Pricing.DynamicValue
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire
@@ -826,6 +834,9 @@ public import MathFinLib.Models.Jumps.JumpDiffusionCarrMadan
 public import MathFinLib.Models.Jumps.JumpDiffusionOptionPrices
 public import MathFinLib.Models.BlackScholes.GaussianSmoothing
 public import MathFinLib.Models.Jumps.JumpDiffusionMerton
+-- The call price from the transform of the log price (Carr–Madan), and the inversion behind it
+public import MathFinLib.Probability.Fourier.ShiftedKernelInversion
+public import MathFinLib.Pricing.Fourier.FourierCallPrice
 public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
 -- Scaling a jump-diffusion; the exponential martingales e^{θX_t − κ(θ)t} for the Laplace
 -- exponent κ (where the jump law has the moment of order θ); power claims at each date
@@ -1380,6 +1391,9 @@ public import MathFinLib.Risk.Credit.VasicekIRB
 public import MathFinLib.Risk.Credit.FinitePool
 -- LHP tranche expected loss: the Vasicek (2002) stop-loss closed form and the finite-pool limit
 public import MathFinLib.Risk.Credit.TrancheLoss
+-- Correlation monotonicity of the LHP stop-loss, the base tranche and two tranche regimes,
+-- by Plackett's identity
+public import MathFinLib.Risk.Credit.CorrelationMonotonicity
 -- The loss distribution implied by the tranche strip: equal leg values give one loss law
 public import MathFinLib.Risk.Credit.TrancheStrip
 public import MathFinLib.Risk.SACCRExposure
@@ -1485,14 +1499,14 @@ public import MathFinLib.Insurance.BuhlmannCredibility
 -- and under Mack's model the predictions of the ultimate are a martingale
 public import MathFinLib.Insurance.ChainLadder
 public import MathFinLib.Insurance.EsscherPremium
--- Collective risk theory: Lundberg's inequality for a random-walk surplus, and the Cramér–Lundberg
--- adjustment equation of the embedded walk
+-- Collective risk theory: the exponential ruin bound for any surplus, Lundberg's inequality for a
+-- random-walk surplus, and the Cramér–Lundberg adjustment equation of the embedded walk
 public import MathFinLib.Insurance.Lundberg
 public import MathFinLib.Insurance.CramerLundberg
 -- The first two Lundberg moments of the aggregate claims
 public import MathFinLib.Insurance.AggregateClaims
--- Ruin of the continuous-time surplus process, the compensated claims process and the Lundberg
--- exponential martingale
+-- Ruin of the continuous-time surplus process, the compensated claims process, the Lundberg
+-- exponential martingale and the ruin bound for jump-diffusion surpluses
 public import MathFinLib.Insurance.CramerLundbergProcess
 public import MathFinLib.Insurance.PoissonRuin
 public import MathFinLib.Insurance.CompensatedClaims

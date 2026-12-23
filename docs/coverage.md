@@ -337,6 +337,12 @@ identifies the claim count at every time, so the pathwise argument in
 [`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean)
 also gives the continuous-time bound. This uses a positive adjustment root.
 
+The bound for the walk is a case of the exponential ruin bound for any surplus
+(`measure_exists_neg_le_exp`, [`Lundberg`](../MathFinLib/Insurance/Lundberg.lean)). When the claims are
+given as a compound-Poisson process with right-continuous paths, the same bound applies to the surplus
+in continuous time, without the walk and for claims of any sign (`claimsProcess_ruin_le`,
+[`CompensatedClaims`](../MathFinLib/Insurance/CompensatedClaims.lean)).
+
 ## How the pricing inventory is checked
 
 The [inventory](../tools/verify/trunk.toml) records claim values, alternate representations,
@@ -443,6 +449,172 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Markov property of Lipschitz equations, and prices as functions of the state (2026-12-23)
+
+Five `full` entries. In benchmarks/stochastic_calculus.json: `sc-sde-lipschitz-l2-dependence-start`,
+`sc-sde-lipschitz-solution-map`, `sc-sde-lipschitz-markov` and
+`sc-sde-lipschitz-transition-kernels`. In benchmarks/no_arbitrage.json: `mf-markov-state-price`.
+Modules `Probability/Brownian/SDE/LipschitzSolutionMap`, `Probability/Brownian/SDE/LipschitzMarkov`
+and `Pricing/MarkovMarket`.
+
+These are textbook theorems. The equation is `dX = b(t, X) dt + σ(t, X) dB` for a state in `ι → ℝ`
+with `ι` finite and a finite Brownian family; the coefficients may depend on time, are jointly
+measurable and, on each `[0, T]`, Lipschitz in the state and bounded at the origin. Proved:
+
+- After a time `s` a solution solves the equation moved by `s`, for the increments of the driver
+  after `s` (`SolvesSDE.restart`). This needs no condition on the coefficients.
+- One measurable `F` has `X = F (X₀, B)` for every solution, from every start
+  (`IsLipschitzCoeff.exists_solutionMap`).
+- For two solutions for one driver on one filtration,
+  `E sup_{t ≤ T} ‖X t - Y t‖² ≤ C E ‖X 0 - Y 0‖²` (`IsSDESolution.lintegral_iSup_sub_sq_le`, proved
+  with the Lipschitz case; its corpus entry is new).
+- For `s ≤ t` the conditional law of `X t` given `ℱ s` is `transitionKernel hc s t (X s)`, the law
+  of the solution started at `X s` and run for `t - s` with the coefficients moved by `s`
+  (`SolvesSDE.condExp_eq`), also for the whole path after `s` (`SolvesSDE.condExp_pathAfter`). It is
+  the conditional law given `X s` as well (`SolvesSDE.hasCondDistrib`), and a solution is an
+  `IsMarkovProcess`.
+- The kernels satisfy the Chapman–Kolmogorov equation (`transitionKernel_comp`). If the coefficients
+  do not depend on time, they are functions of `t - s` (`transitionKernel_eq_of_const`). The law of
+  the path, and so of `X t`, depends continuously on the starting point
+  (`continuous_integral_solutionKernel`, `continuous_integral_transitionKernel`).
+- In a market whose numéraire is a bank account at a rate `ρ(t, X t)` and whose assets are functions
+  `a i t (X t)`, the price at `s` of a contract with fixed dates from `s` on and integrable
+  deflated cash flows is a function of `X s`
+  (`Market.priceAt_ae_eq_value_of_bankAccount`).
+
+Null sets: none of these asks for null sets in `ℱ 0`. Only the existence of a solution on a given
+space does (`IsLipschitzCoeff.exists_solvesSDE`), and the solution in part (2) of
+`sc-sde-lipschitz-solution-map` is on the filtration with the null sets added.
+
+Not proved: the strong Markov property, local Lipschitz conditions, so CIR and Heston are not
+covered, and that the price function solves the backward equation
+(`thm:feynman-kac-variable-coefficient` on the blueprint frontier).
+
+### The Yamada–Watanabe theorem, and prices in a diffusion model (2026-12-23)
+
+Four `full` entries. In benchmarks/stochastic_calculus.json: `sc-yamada-watanabe-uniqueness-in-law`,
+`sc-yamada-watanabe-strong-solution` and `sc-sde-lipschitz-unique-law`. In
+benchmarks/no_arbitrage.json: `mf-weak-solution-price-invariance`. Modules
+`Probability/Brownian/Ito/Filtered/LocalItoTransport`, `Probability/Brownian/PathFiltration`,
+`Probability/Dependence/Compatible`, `Probability/Dependence/PathwiseUniqueness`,
+`Probability/Brownian/DrivenLaw`, `Probability/Brownian/SDE/YamadaWatanabe` and
+`Pricing/DiffusionMarket`.
+
+These are textbook theorems, and the proof is that of Kurtz (2014). For the equation
+`dX = b(t, X) dt + σ(t, X) dB` with jointly measurable coefficients such that along every continuous
+path `b` is integrable and `σ` square integrable in time on bounded intervals
+(`IsPathIntegrableCoeff`), and among the solutions with paths in a Borel set `𝒞`:
+
+- Pathwise uniqueness implies uniqueness in law (`SDEPathwiseUniqueOn.sdeUniqueInLawOn`).
+- Pathwise uniqueness holds if and only if, for each law of the start, one measurable `F` gives
+  `X = F (X₀, B)` for every solution whose start has that law (`sdePathwiseUniqueOn_iff`). The map is
+  adapted up to null sets (`SDEPathwiseUniqueOn.exists_solutionMap`).
+- With pathwise uniqueness, a solution on some space gives one on every filtered space that has the
+  null sets at time zero (`SDEPathwiseUniqueOn.exists_solvesSDE`).
+- With pathwise uniqueness, two solutions for one `B` agree also when each is adapted to a filtration
+  of its own (`SDEPathwiseUniqueOn.ae_eq_of_filtrations`), which is the uniqueness of Karatzas and
+  Shreve, Definition 5.3.2.
+
+For Lipschitz coefficients each law of the start gives exactly one law of the solution
+(`IsLipschitzCoeff.existsUnique_isWeakSolutionLaw`). In a market whose assets and numéraire are
+functions of a state that solves an equation with uniqueness in law, the price of a contract that
+pays at fixed dates does not depend on the space or on the driver
+(`Market.price_eq_of_sdeUniqueInLawOn`).
+
+Difference from the usual statement: that one
+asks for the integrability of the coefficients along the solutions only; here it is asked along every
+continuous path. Coefficients that are bounded on bounded sets of times and states satisfy the
+condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved in these entries: one
+solution map for all starts at once and the Markov property, for which see the section above. Not
+proved: the martingale problem, and uniqueness in law for the Heston model. The pathwise uniqueness
+of the Heston state (`heston_unique_common`) is for a fixed start and square-integrable integrands,
+and is not yet in the form `SDEPathwiseUniqueOn`.
+
+### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
+
+Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
+and `sc-sde-lipschitz-weak-solution-initial-law`. Modules `Probability/Brownian/SDE/`
+(`WeakSolution`, `LipschitzEstimate`, `LipschitzPicard`, `LipschitzSolution`) and
+`Probability/Brownian/Ito/Filtered/LocalItoMaximal`.
+
+The library had strong solutions of a scalar equation with coefficients that do not depend on time,
+from a constant, on the natural filtration of one Brownian motion. `SolvesSDE` is a solution of
+`dX = b(t, X) dt + σ(t, X) dB` for a state with finitely many coordinates and a finite Brownian
+family on any filtration. `IsWeakSolutionLaw` is the law of its path on some space. `SDEUniqueInLawOn`
+and `SDEPathwiseUniqueOn` are uniqueness in law and pathwise uniqueness among the solutions with
+paths in a given set.
+
+Proved, for coefficients that are jointly measurable and, on each `[0, T]`, Lipschitz in the state
+and bounded at the origin:
+
+- Pathwise uniqueness on every filtration and from every start, from
+  `E sup ‖X - Y‖² ≤ C E ‖X₀ - Y₀‖²` (`IsSDESolution.lintegral_iSup_sub_sq_le`). Of the coefficients
+  this needs the Lipschitz bounds only (`sdePathwiseUnique_of_lipschitzWith`).
+- Existence on `[0, ∞)`, on a filtration that contains the null sets at time zero, for every start
+  that is measurable at time zero, with no moment (`IsLipschitzCoeff.exists_solvesSDE`).
+- For each probability measure on the state space, a weak solution whose start has that law
+  (`IsLipschitzCoeff.exists_isWeakSolutionLaw`).
+- The scalar strong solution on `[0, T]` agrees almost surely on `[0, T]` with a solution of this kind
+  on `[0, ∞)`, on the natural filtration with the null sets added
+  (`IsLipschitzSDESolution.exists_solvesSDE`).
+
+Differences from Karatzas and Shreve, Definition 5.3.1: the filtration need not satisfy the usual
+conditions, the integrands are admissible on every path and not almost surely, and all paths of the
+drivers are continuous. Pathwise uniqueness is for two solutions on one filtration, as in Revuz and
+Yor; Definition 5.3.2 of Karatzas and Shreve allows two.
+
+Not proved in these entries: uniqueness in law and the Markov property, for which see the two
+sections of the same date above. Not proved: local Lipschitz conditions. Existence uses the null
+sets; whether it can fail without them is not treated.
+
+### One exponential ruin bound (2026-12-23)
+
+Two `full` entries in benchmarks/actuarial.json, `mf-exponential-ruin-bound` and
+`mf-jump-diffusion-ruin-bound`. Modules `Probability/Martingales/SupermartingaleMaximal` (new),
+`Insurance/Lundberg` and `Insurance/CompensatedClaims`.
+
+- If a surplus `X` starts at `u`, has right-continuous paths, and `e^(-γX)` is a supermartingale for
+  some `γ ≥ 0`, then `P(∃ t, X_t < 0) ≤ e^(-γu)` (`measure_exists_neg_le_exp`), in discrete and in
+  continuous time. The proof is the maximal inequality for a nonnegative right-continuous
+  supermartingale over all times (`Supermartingale.measure_exists_le_le`).
+- Lundberg's inequality for i.i.d. gains is the case of the times `ℕ`, and the two bounds for Poisson
+  claims are that case for the walk at the claim times. Their statements are unchanged.
+- For claims given as a compound-Poisson process, and for a jump-diffusion surplus whose Laplace
+  exponent is nonpositive at `-γ`, the bound is applied in continuous time (`claimsProcess_ruin_le`,
+  `JumpDiffusionProcess.measure_exists_nonpos_le_exp`). With a Brownian term and exponential claims the
+  exponent is explicit (`perturbed_ruin_le`).
+
+Differences from Spielmann (arXiv 1709.10295), Theorem 1 (B) and (D) and Proposition 1: the paper treats
+Lévy processes, and `JumpDiffusionProcess` has finitely many jumps in bounded time. It fixes the laws of
+the increments and not the paths, so right-continuity is a hypothesis. Not proved: the exact value
+of the ruin probability, that ruin is certain or impossible in the remaining cases, a surplus whose
+population changes with time, interest and reinsurance, and that a sum built from a Poisson process is
+a `JumpDiffusionProcess`.
+
+### The call price by Fourier inversion (2026-12-23)
+
+Two `full` entries: `mf-carr-madan-call-price` in benchmarks/volatility_smile.json and
+`mf-merton-series-eq-fourier-price` in benchmarks/jumps_and_variance_swaps.json. Modules
+`Probability/Fourier/ShiftedKernelInversion` (new), `Pricing/Fourier/FourierCallPrice` (new) and
+`Models/Jumps/JumpDiffusionMerton`.
+
+- If `E[e^((1+a)X)] < ∞` for some `a > 0`, the undiscounted call `E[(e^X - e^k)⁺]` is the Carr–Madan
+  integral of `E[e^((1+a+iv)X)]` for every `k` (`integral_max_exp_sub_exp_eq_fourierCallPrice`). The law
+  may have atoms. The integrand is always integrable (`integrable_carrMadanIntegrand`), so this is not
+  a hypothesis.
+- The same for a terminal price that may be zero with positive probability, and for the market price
+  of the call contract under a money-market numéraire (`Market.price_europeanCall_eq_fourierCallPrice`).
+- For the jump-diffusion the transform at a complex argument is explicit
+  (`complexMGF_jumpDiffusionIncrementLaw`). The Poisson mixture of Black–Scholes prices equals the
+  Fourier price for every jump law with the moment, and Merton's series does for every `a > 0`
+  (`mertonCallFormula_eq_fourierCallPrice`).
+
+Carr and Madan (1999, Section 3.1) assume a density of the log price, which is not used here, and print
+the half-line integral without the real part, which is needed. Not proved: the error of a numerical
+evaluation, and the call price in the Heston and Bates models. The library has their
+characteristic functions at real frequencies only, and the formula needs a moment of order `1 + a`
+and the transform on the line `Re z = 1 + a`.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
@@ -457,14 +629,19 @@ every SABR process absorbed at zero satisfies
 coefficient is zero.
 
 For `ρ < 0` the expansion with its constant is Conjecture 8.1 of Cao and Huang (arXiv 2610.04209).
-The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of the
-coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius given the
-path of the ratio; the localization in a tube of width `λ^(-5/8)` and the inversion to a tail are
-formal. New here is the proof. A power of the radius times `e^(-ct)` is a supersolution, which bounds
-the tail from above for every order `l ≥ 2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving
-tube, used up to the exit from a set with compact closure, bounds it from below. Both use a
-comparison theorem for any diffusion in an open set, up to the exit from it
-(`IsSolutionIn.lintegral_le`, `IsSolutionIn.le_mul_measureReal`).
+The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of
+the coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius
+given the path of the ratio; the localization in a tube of width `λ^(-5/8)` and the inversion to a
+tail are formal. The first public written account of a proof is Zhouding Liu's: Theorem 1.1 of
+[*The second term in the right tail of absorbed SABR*](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf)
+(preprint dated 19 December 2026, posted on 18 December UTC) has the expansion for `-1 < ρ < 0` with
+the sharper error `O(k^{5/4})`. We compared its statement with ours and did not check its proof. The
+proof in Lean, by axknxla ([#910](https://github.com/formal-applied-math/mathfinlib/pull/910)), came
+later, was found without knowledge of the preprint and is a different one. A power of the radius
+times `e^(-ct)` is a supersolution, which bounds the tail from above for every order `l ≥
+2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving tube, used up to the exit from a set with
+compact closure, bounds it from below. Both use a comparison theorem for any diffusion in an open
+set, up to the exit from it (`IsSolutionIn.lintegral_le`, `IsSolutionIn.le_mul_measureReal`).
 
 Not proved: an error smaller than `O(k^{4/3})`, any term after `k^{3/2}`, the case `ρ > 0`, an
 expansion of the implied volatility, that the forward is a martingale, and that solutions on different
@@ -575,7 +752,8 @@ The first solves MF-OP-011.
 
 Proved (`IsPeacock.exists_isMarkovMartingale`): laws on a finite-dimensional space, indexed by
 `[0, 1]`, weakly continuous and increasing in convex order, are the marginals of a martingale that
-is Markov for the filtration it generates. The theorem is Liu's (2026, Theorem 1.1). It answers a
+is Markov for the filtration it generates. The theorem is Zhouding Liu's (2026, Theorem 1.1), and
+the Lean proof is axknxla's. It answers a
 question of Pammer, Robinson and Schachermayer, whose counterexamples concern the completed
 right-continuous filtration. `lake comparator` checks the proof against a statement written with
 Mathlib's objects only (`Catedra/MF_OP_011/`).
@@ -642,7 +820,8 @@ Seventeen entries, all `full`, from the pass that joined separate parts of the l
 - **Equilibrium.** `mf-capm-from-market-clearing` and `mf-mean-variance-equilibrium-exists-unique`:
   one period, common beliefs, mean–variance preferences taken as given.
 - **Ruin.** `mf-lundberg-bound-at-nonpositive-entropic-risk`: a discrete random walk; the existence
-  of the adjustment coefficient is not claimed.
+  of the adjustment coefficient is not claimed. `mf-exponential-ruin-bound`: the exponent and the
+  supermartingale property are hypotheses.
 - **Numéraires.** `mf-numeraire-invariance-market`, `mf-numeraire-invariance-schedule-price` and
   `mf-forward-measure-prices-market`: fixed payment dates up to the horizon, deterministic initial
   values. The bond's martingale property is a hypothesis.
@@ -1057,7 +1236,9 @@ is integrable and has expectation one.
 
 The entry is `full` for this fixed-maturity characteristic-function statement. It does not
 construct a joint stochastic process, prove discounted-price martingality, or derive vanilla
-option prices by Fourier inversion. Those parts of #137 remain separate obligations.
+option prices by Fourier inversion. Those parts of #137 remain separate obligations. The inversion
+theorem is now `mf-carr-madan-call-price`; for Bates it still needs a moment of order `1 + a` of the
+terminal price, its transform on the line `Re z = 1 + a`, and a model under a pricing measure.
 
 ### Explicit CRR European call convergence rate (2026-12-11)
 
@@ -1139,8 +1320,9 @@ with `X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB` almost surely at all `t
 the continuous modification. Every predictable square-integrable process with that property (no
 continuity assumed) is a fixed point of the Picard map, so any two are indistinguishable on `[0,T]`
 (`IsLipschitzSDESolution.indistinguishable`). The existence half, on every horizon, was Granville
-Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved: one process on all of
-`ℝ≥0` (the solutions are per horizon), arbitrary filtrations, local-Lipschitz coefficients.
+Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved in this entry: one process on
+all of `ℝ≥0` (the solutions are per horizon) and other filtrations, for which see
+`sc-sde-lipschitz-filtered-exists-unique` (2026-12-23). Not proved: local-Lipschitz coefficients.
 
 `sc-ito-process-bundled-martingale`, module `MathFinLib/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
 (`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:
@@ -2394,7 +2576,9 @@ Proved (`kyleEquilibrium_unique`): for independent `V ~ N(m, τ²)` and `U ~ N(0
 `τ, σ > 0`, if a Borel strategy `φ` maximises `E[(v − p(x + U))·x]` over `x` at every `v` and
 `p(φ(V) + U) = E[V | φ(V) + U]` almost surely for a Borel `p`, then `φ(v) = (σ/τ)(v − m)` at every
 `v` and the price is `m + (τ/(2σ))(φ(V) + U)` almost surely. The theorem is Monteiro and Tourky's
-(ANU Working Paper 708, 2026). `lake comparator` checks the proof against the pinned statement
+(ANU Working Paper 708, 2026). An earlier Lean proof of it is Ali Shehral's
+([kyle-uniqueness-lean](https://github.com/shehral/kyle-uniqueness-lean), public since 3 November
+2026); we compared the statements and did not build it here. `lake comparator` checks our proof against the pinned statement
 (`Catedra/MF_OP_008/`). With `kyleEquilibrium_exists` it gives the characterisation
 `kyleEquilibrium_iff`: a Borel pair is an equilibrium exactly when it has that strategy and that
 price. The blueprint node `thm:kyle-equilibrium-unique` is tagged on `kyleEquilibrium_iff`.
@@ -6264,6 +6448,46 @@ tagged).
 > green, axioms-clean. (B2 — the infinite-horizon `[0,∞)` σ-finite extension —
 landed 2026-06-13: `itoIntegralL2` / `itoIntegralL2_norm` in
 `Probability/Brownian/Ito/ItoIntegralL2Dense.lean`, corpus entry `sc-ito-infinite-horizon-isometry`.)
+
+### Correlation monotonicity of the LHP stop-loss, the base tranche and two tranche regimes (2026-12-23)
+
+One new entry, `mf-lhp-correlation-monotonicity`, with `formalization_status: full`. It gives
+uniqueness, not existence, of the implied correlation for stop-losses, base tranches and the two
+tranche regimes below. With standard normal factor `F`, default probability
+`π ∈ (0, 1)` and detachment `K ∈ (0, 1)`, the LHP stop-loss expectation `∫ f, (p(F) − K)⁺` is
+strictly increasing in the asset correlation `ρ` on `(0, 1)`
+(`MathFinLib.strictMonoOn_integral_posPart_oneFactorPD_sub`, hence injective,
+`MathFinLib.injOn_integral_posPart_oneFactorPD`); the base tranche `[0, K]` expected loss is
+strictly decreasing (`MathFinLib.strictAntiOn_integral_tranchePayoff_base`); and a tranche
+`[a, d]`, `0 < a < d < 1`, is strictly increasing in `ρ` once `max π (1/2) ≤ a`
+(`MathFinLib.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge`) and strictly decreasing once
+`d ≤ min π (1/2)` (`MathFinLib.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le`). The two
+conditions are sufficient, not necessary. Outside them a tranche need not be monotone: with
+`π = 0.02` the expected loss of `[0.12, 0.22]` rises and then falls (a numerical example, not a
+Lean theorem).
+
+The substrate is the correlation monotonicity of the bivariate normal CDF itself, added to
+`MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean`: Plackett's identity, the derivative of
+`N₂(a, b; ·)` in its correlation being the conditional density product
+`ϕ(b)·ϕ((a − r·b)/√(1 − r²))/√(1 − r²) > 0` for `r² < 1`
+(`MathFinLib.hasDerivAt_bivariateNormalCDF_corr`), so `N₂(a, b; ·)` is strictly increasing on
+`(−1, 1)` (`MathFinLib.strictMonoOn_bivariateNormalCDF_corr`). The proof runs through the
+one-dimensional conditional representation of `N₂`, differentiation under that integral, and
+one integration by parts on the half-line; the proof routes through Plackett's identity [Plackett1954] and uses no comparison theorem, so the Slepian-type inequality for the bivariate normal that treatments of this monotonicity usually reach for is not needed. The credit-side proofs chain-rule through `ρ ↦ √(1 − ρ)` on the landed LHP closed
+forms (`MathFinLib.integral_posPart_oneFactorPD_sub`, `MathFinLib.integral_tranchePayoff_oneFactorPD`)
+and read the sign off the monotone rays of the conditional density
+`y ↦ ϕ(y)·ϕ((Φ⁻¹(π) − √(1 − ρ)·y)/√ρ)`, which peaks at `y = √(1 − ρ)·Φ⁻¹(π)`: thresholds
+entirely on its decreasing ray force the increasing regime, thresholds entirely on its
+increasing ray force the decreasing one.
+
+| Benchmark ID | Mathematical conclusion | Lean module and declaration | Faithfulness |
+|---|---|---|---|
+| `mf-lhp-correlation-monotonicity` | for `π, K ∈ (0, 1)` the LHP stop-loss expectation is strictly increasing, hence injective, in `ρ ∈ (0, 1)` (pinned: `strictMonoOn_integral_posPart_oneFactorPD_sub`, `injOn_integral_posPart_oneFactorPD`); the base tranche `[0, K]` expected loss is strictly decreasing (pinned: `strictAntiOn_integral_tranchePayoff_base`); a tranche `[a, d]` expected loss is strictly increasing when `max π (1/2) ≤ a` and strictly decreasing when `d ≤ min π (1/2)` (pinned: `strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge`, `strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le`) | `MathFinLib/Risk/Credit/CorrelationMonotonicity.lean`; substrate in `MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean`, `MathFinLib.hasDerivAt_bivariateNormalCDF_corr`, `MathFinLib.strictMonoOn_bivariateNormalCDF_corr` (module-only) | `full` |
+
+The degenerate endpoints are not included: at `ρ = 0` the conditional default probability is
+the constant `π`, and the `ρ → 1` limit (the pool concentrating at `Φ⁻¹(π)`) is not taken.
+Hull ch. 25's implied-correlation procedure is the consumer the headline names: within each
+regime the correlation solving a quoted expected loss is unique.
 
 Refresh with:
 

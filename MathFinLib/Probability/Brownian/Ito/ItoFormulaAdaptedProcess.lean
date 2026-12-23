@@ -177,19 +177,12 @@ open ItoIntegralL2 ItoIntegralBrownian QuadraticVariationL2 ItoIntegralProcessCo
 /-! ### The drift of an unbounded rate -/
 
 /-- **The drift integral is continuous in its upper limit** along a path of the rate continuous on
-`[0, T]`: there it is the drift path of a bounded continuous rate (`continuous_driftPath`). -/
+`[0, T]`. -/
 theorem continuousOn_driftPath {Ω : Type*} {b : ℝ≥0 → Ω → ℝ} {ω : Ω} {T : ℝ≥0}
     (hb : ContinuousOn (fun s ↦ b s ω) (Icc 0 T)) :
-    ContinuousOn (fun t ↦ driftPath b t ω) (Icc 0 T) := by
-  obtain ⟨N, hN⟩ := exists_nat_abs_le_Icc hb
-  set c : ℝ≥0 → Unit → ℝ := fun s _ ↦ clampM N (b (min s T) ω)
-  have hc (u : Unit) : Continuous fun s ↦ c s u :=
-    (continuous_clampM N).comp (hb.comp_continuous (continuous_id.min continuous_const)
-      fun s ↦ ⟨zero_le, min_le_right s T⟩)
-  refine (continuous_driftPath hc (fun s _ ↦ clampM_abs_le (Nat.cast_nonneg N) _)
-    ()).continuousOn.congr fun t ht ↦ setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-  have hs' : s ≤ T := hs.2.trans ht.2
-  simp only [c, min_eq_left hs', clampM_eq_self (hN s ⟨zero_le, hs'⟩)]
+    ContinuousOn (fun t ↦ driftPath b t ω) (Icc 0 T) :=
+  continuousOn_setIntegral_Ioc ((hb.integrableOn_compact isCompact_Icc).mono_set
+    Ioc_subset_Icc_self)
 
 /-- **Every drift path of a continuous rate is continuous**, bounded or not. -/
 theorem continuous_driftPath_of_continuous {Ω : Type*} {b : ℝ≥0 → Ω → ℝ} {ω : Ω}

@@ -153,7 +153,9 @@ jumps accumulate at time zero.
 Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
 equilibrium is the only one. The theorem is `MathFinLib.kyleEquilibrium_unique` in
 `MathFinLib/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
-708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+708, 2026); the proof in this library is by Alfredo Garcia. Ali Shehral had an
+[earlier Lean proof](https://github.com/shehral/kyle-uniqueness-lean), public since 3 November 2026.
+The continuous-time Kyle–Back question needs its own exact hypotheses and is not
 catalogued.
 
 ### 10. Microfoundation of the square-root impact law
@@ -172,7 +174,8 @@ Tier 2 propagator-endogeneity residual and to §5.
 ### 11. Equilibrium existence with action-dependent diffusion: [MF-OP-003](research-problems/README.md)
 
 Existence of relaxed equilibria for time-inconsistent control when the control enters the
-diffusion coefficient.
+diffusion coefficient. A preprint of Zhouding Liu (21 December 2026) states an answer; it is not
+checked here.
 
 ### 12. Epstein–Zin consumption–investment in incomplete markets
 **Class A + B · "absent from the literature" (2025–26), with an intrinsic nonuniqueness theorem**
