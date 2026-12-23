@@ -747,6 +747,7 @@ graph TD
     novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     reflectedSdeSolution["Reflected SDEs: existence and uniqueness"]:::frontier
     sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::frontier
+    unitBallPathwiseUniqueness["Pathwise uniqueness for a diffusion in the unit ball"]:::frontier
   end
   subgraph frontier_probabilityGaussian["⏳ frontier · Probability · Gaussian analysis"]
     weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::frontier
@@ -3846,6 +3847,8 @@ graph TD
   runningMinimumDrift --> twoAssetOptionFormulas
   completeMixability --> uniformConvexCompleteMixability
   frechetHoeffding --> uniformConvexCompleteMixability
+  sdePathwiseUniqueness --> unitBallPathwiseUniqueness
+  yamadaWatanabe --> unitBallPathwiseUniqueness
   bsCall --> varianceGammaCall
   stochasticFubini --> vasicekIntegratedRate
   vasicekShortRateLaw --> vasicekIntegratedRate
@@ -4608,6 +4611,7 @@ graph TD
 | `thm:transient-impact-optimal` Optimal schedules in continuous time: the Fredholm condition (Gatheral-Schied-Slynko) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atransient-impact-optimal%22%20in%3Abody) |
 | `thm:two-asset-option-formulas` Heynen–Kat two-asset barrier option at any correlation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atwo-asset-option-formulas%22%20in%3Abody) |
 | `thm:uniform-convex-complete-mixability` Complete mixability of uniform laws on convex bodies | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniform-convex-complete-mixability%22%20in%3Abody) |
+| `thm:unit-ball-pathwise-uniqueness` Pathwise uniqueness for a diffusion in the unit ball | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunit-ball-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:variance-gamma-call` Variance-gamma European call | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-gamma-call%22%20in%3Abody) |
 | `thm:vasicek-integrated-rate` The integral of the Vasicek rate from the rate itself | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avasicek-integrated-rate%22%20in%3Abody) |
 | `thm:verification-controlled-jumps` Verification for the control of intensities with finitely many states | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Averification-controlled-jumps%22%20in%3Abody) |
