@@ -223,7 +223,7 @@ theorem leftLim_add_mul {f g : ℝ≥0 → ℝ} (hf : IsCadlag f) (hg : IsCadlag
       ((hf.tendsto_nhdsLT_leftLim t).add ((hg.tendsto_nhdsLT_leftLim t).const_mul a))
 
 /-- A bound of a càdlàg path before the time `t` is a bound of its left limit at `t`. -/
-theorem abs_leftLim_le {f : ℝ≥0 → ℝ} (hf : IsCadlag f) {t : ℝ≥0} (ht : 0 < t) {a : ℝ}
+theorem abs_leftLim_le_of_forall_lt {f : ℝ≥0 → ℝ} (hf : IsCadlag f) {t : ℝ≥0} (ht : 0 < t) {a : ℝ}
     (h : ∀ s < t, |f s| ≤ a) : |leftLim f t| ≤ a := by
   have : (𝓝[<] t).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, ht⟩
   exact le_of_tendsto (hf.tendsto_nhdsLT_leftLim t).abs (eventually_nhdsWithin_of_forall h)

@@ -7,6 +7,7 @@ module
 
 public import MathFinLibExamples.Applications.AmericanPutHedge
 public import MathFinLibExamples.Applications.Attainability
+public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
@@ -112,6 +113,8 @@ Each application states what the library supplies and what it does not.
   and the value of restricting the exercise dates.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
+* `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
+  equal to the rate: its price at every volatility, and what a shorter monitoring window adds.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
 * `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic

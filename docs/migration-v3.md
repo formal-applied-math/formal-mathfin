@@ -166,6 +166,12 @@ theorem behind them holds for convex sets.
 | `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
 | `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
 
+### The down-and-out call
+
+| Earlier API | Current API |
+|---|---|
+| `value_continuousDownOutCall_of_carry`, `value_continuousDownOutCall`, `value_continuousDownOutCall_eq_image`, `value_continuousDownOutCall_dividends_eq_image`, `knockInValue_gbm_eq_image` with `H < S` | Same names with `H ≤ S`. A caller that has `h : H < S` passes `h.le`. |
+
 ### Worked examples
 
 | Earlier API | Current API |

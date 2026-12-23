@@ -409,6 +409,13 @@
       "input_hash": "a180da7c39461f799137e55744e37d7aece1fea2d295963183e9e0d294d4a672",
       "verified_at_commit": "4323d24"
     },
+    "mf-barrier-image-formula": {
+      "benchmark_file": "exotic_options.json",
+      "date": "2026-12-23",
+      "elapsed_s": 3.3,
+      "input_hash": "b939ad1b81db1f04506d5f8fabf8fc64c4d53dc30aae15033f3bfea80229d8dc",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-barrier-maximal-distribution": {
       "benchmark_file": "binomial.json",
       "date": "2026-12-22",
@@ -443,6 +450,13 @@
       "elapsed_s": 4.5,
       "input_hash": "879c450f198c499756b068c97ee1f8cb7bff1f678f5b01571c81e9e770fb9cc9",
       "verified_at_commit": "4323d24"
+    },
+    "mf-binary-barrier-price": {
+      "benchmark_file": "exotic_options.json",
+      "date": "2026-12-23",
+      "elapsed_s": 3.4,
+      "input_hash": "bc76b12f9e4fd19b9aa0cad827a360f4472b64b1b73545d98d87062d46d2ec1b",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-binomial-law-of-one-price": {
       "benchmark_file": "binomial.json",
@@ -1549,6 +1563,13 @@
       "elapsed_s": 3.3,
       "input_hash": "d22479327f830f046cbdd9f3bebbf4209d8f3c6e360781de008785c0febc4a7b",
       "verified_at_commit": "4323d24"
+    },
+    "mf-partial-time-barrier-price": {
+      "benchmark_file": "exotic_options.json",
+      "date": "2026-12-23",
+      "elapsed_s": 3.3,
+      "input_hash": "fff1675ee99b74cc6cee49bf332da2d7d02e04653a1dbff8ae982855850e3998",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-performance-gain_to_pain": {
       "benchmark_file": "portfolio_and_performance.json",

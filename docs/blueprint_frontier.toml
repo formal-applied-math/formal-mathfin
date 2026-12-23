@@ -69,14 +69,6 @@ family = "diffusions"
 core = ["mf-heynen-kat-independent-bs-factor"]
 
 [[node]]
-label = "thm:binary-barrier-prices"
-title = "Binary and partial-time barrier formulas are prices"
-statement = "In the Black–Scholes model the Rubinstein–Reiner knock-in and knock-out formulas for the binary barrier option, and the Heynen–Kat formula for the barrier monitored on an initial part of the life of the option, equal the discounted expected payoffs of the options they name."
-uses = ["thm:running-minimum-drift", "thm:continuous-down-out-call", "thm:bs-call"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
 label = "thm:variance-gamma-call"
 title = "Variance-gamma European call"
 statement = "In the variance-gamma model the log-price is a Brownian motion with drift θ and volatility σ run on a gamma clock G_T of mean T and variance νT, with the martingale correction ω = log(1 − θν − σ²ν/2)/ν, where θν + σ²ν/2 < 1. The European call is the expectation over G_T of the Black–Scholes price with spot S₀exp(ωT + θG_T + σ²G_T/2) and total variance σ²G_T."

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.ExponentialRemainder
 public import MathFinLib.Probability.Jumps.PoissonArrivals
+public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 
 /-!
@@ -30,7 +31,7 @@ shows that it is adapted.
 
 ## Main results
 
-* `isCadlag_tsum_Ioc`, `leftLim_tsum_Ioc`, `locallyBoundedVariationOn_tsum_Ioc`: sums of jumps.
+* `isCadlag_tsum_Ioc`, `leftLim_tsum_Ioc`, `locallyBoundedVariationOn_of_hasSum`: sums of jumps.
 * `eq_mul_tprod_iff`: the càdlàg solutions of `v = v₀ + ∑ v_{s-} w s` are the multiples of the
   product.
 * `hasSum_jump_compoundSum`, `tprod_one_add_jump_compoundSum`: `∑_{i < N_t} U_i` along a counting
@@ -146,26 +147,6 @@ theorem leftLim_tsum_Ioc (t : ℝ≥0) :
     rw [leftLim_eq_of_eq_bot _ h, ht]
     simp
   · exact leftLim_eq_of_tendsto ((tendsto_tsum_Ioc hw).2 t)
-
-/-- **A sum of jumps has locally bounded variation.** -/
-theorem locallyBoundedVariationOn_tsum_Ioc :
-    LocallyBoundedVariationOn (fun t : ℝ≥0 ↦ ∑' s : Ioc 0 t, w s) univ := by
-  have h1 {u : ℝ≥0 → ℝ} (hu : ∀ t : ℝ≥0, Summable fun s : Ioc 0 t ↦ u s) (h0 : ∀ s, 0 ≤ u s) :
-      LocallyBoundedVariationOn (fun t : ℝ≥0 ↦ ∑' s : Ioc 0 t, u s) univ := by
-    refine MonotoneOn.locallyBoundedVariationOn fun a _ b _ hab ↦ ?_
-    simp only [fun S : Set ℝ≥0 ↦ tsum_subtype S u]
-    exact (summable_subtype_iff_indicator.1 (hu a)).tsum_le_tsum
-      (fun s ↦ indicator_le_indicator_of_subset (Ioc_subset_Ioc_right hab) h0 s)
-      (summable_subtype_iff_indicator.1 (hu b))
-  have hp := h1 (fun t ↦ (hw t).abs) fun s ↦ abs_nonneg (w s)
-  have hm := h1 (fun t ↦ (hw t).abs.sub (hw t)) fun s ↦ sub_nonneg.2 (le_abs_self (w s))
-  have e : (fun t : ℝ≥0 ↦ ∑' s : Ioc 0 t, w s) = fun t : ℝ≥0 ↦ ∑' s : Ioc 0 t, |w s|
-      - ∑' s : Ioc 0 t, (|w s| - w s) := by
-    ext t
-    rw [← (hw t).abs.tsum_sub ((hw t).abs.sub (hw t))]
-    simp
-  rw [e]
-  exact locallyBoundedVariationOn_sub hp hm
 
 omit hw in
 /-- A path which is the sum of its jumps has locally bounded variation. -/

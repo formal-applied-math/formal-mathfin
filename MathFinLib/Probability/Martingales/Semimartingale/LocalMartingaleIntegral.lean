@@ -187,7 +187,7 @@ theorem isLocalMartingale_of_tendstoUcp [IsFiniteMeasure P]
       rcases huσ.lt_or_eq with h1 | h1
       · exact (hlt h1).trans (le_add_of_nonneg_right (abs_nonneg _))
       · have hu0 : 0 < u := WithTop.coe_lt_coe.1 (h0.trans_eq h1.symm)
-        have h2 := abs_leftLim_le (hc (φ k) ω) hu0 (a := n + 1) fun s hs ↦
+        have h2 := abs_leftLim_le_of_forall_lt (hc (φ k) ω) hu0 (a := n + 1) fun s hs ↦
           hlt ((WithTop.coe_lt_coe.2 hs).trans_eq h1)
         have h3 := hω u (WithTop.coe_le_coe.1 (huc.trans_le
           ((min_le_left _ _).trans (WithTop.coe_le_coe.2 ht))))
@@ -295,7 +295,8 @@ theorem IsIntegralOperator.isLocalMartingale [IsFiniteMeasure P]
   exact mul_le_mul (((hle k _).trans (le_abs_self _)).trans (abs_le_abs_of_nonneg
       ((abs_nonneg _).trans (hle k _)) ((le_abs_self _).trans
         (hc n ω t h0 (htτ.trans (min_le_left _ _))))))
-    ((abs_sub _ _).trans (add_le_add (h2 t le_rfl) (abs_leftLim_le hMc h0 fun s hs ↦ h2 s hs.le)))
+    ((abs_sub _ _).trans (add_le_add (h2 t le_rfl)
+      (abs_leftLim_le_of_forall_lt hMc h0 fun s hs ↦ h2 s hs.le)))
     (abs_nonneg _) (abs_nonneg _)
 
 /-! ### The isometry -/
