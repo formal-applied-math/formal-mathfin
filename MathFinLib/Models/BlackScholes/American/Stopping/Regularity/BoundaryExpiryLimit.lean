@@ -58,6 +58,6 @@ theorem tendsto_brownianUsualExerciseBoundary_expiry {K r q σ : ℝ}
   simp only [mul_zero, canonicalStockBoundary_initial hk.le, mul_one] at hlim
   refine hlim.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with τ hτ
-  exact (brownianUsualExerciseBoundary_eq_scaled_canonical hK hr hq hqr hσ hτ).symm
+  exact (brownianUsualExerciseBoundary_eq_scaled_canonical hK hr.le hσ hτ).symm
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

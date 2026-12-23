@@ -247,6 +247,7 @@ landmarks = [
   "MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
   "MathFinLib.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue_eq_bsPutPrice_add_premium",
 ]
 
 [[cell]]

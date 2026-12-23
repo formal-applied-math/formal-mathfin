@@ -151,6 +151,8 @@ public import MathFinLib.Probability.Laws.ExpMin
 public import MathFinLib.Probability.Laws.ExponentialMGF
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+-- The drift of a process from its conditional rate, without Itô's formula
+public import MathFinLib.Probability.Martingales.ConditionalRate
 public import MathFinLib.Probability.Martingales.DensityIncrements
 public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 public import MathFinLib.Probability.Discrete.MartingaleTransform
@@ -1241,6 +1243,9 @@ public import MathFinLib.Models.Jumps.JumpDiffusionThinning
 public import MathFinLib.Models.Rates.ABCDBlack76
 public import MathFinLib.Models.BlackScholes.American.AmericanPutEuropeanBound
 public import MathFinLib.Models.BlackScholes.American.PremiumStrict
+-- The early-exercise premium of the American put as an integral, the integral equation of the
+-- exercise boundary, and when the premium is positive
+public import MathFinLib.Models.BlackScholes.American.PremiumIntegral
 public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFinLib.Models.Rates.OUHermiteVasicek

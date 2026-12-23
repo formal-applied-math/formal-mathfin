@@ -669,14 +669,6 @@ area = "valuation/american"
 family = "diffusions"
 
 [[node]]
-label = "thm:american-put-premium-integral"
-title = "The early-exercise premium of the American put"
-statement = "The American put is the European put plus the discounted expected interest rK earned while the price is at or below the exercise boundary, and the boundary solves the integral equation this gives when the price is on it."
-uses = ["thm:american-put-classical-verification", "thm:american-put-smooth-fit", "thm:american-put-boundary-continuous"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
 label = "thm:brownian-superreplication-duality"
 title = "One superhedging duality for the Brownian market"
 statement = "For a deflated price X_0 + ∫σ dB with σ ≠ 0 almost everywhere and a bounded terminal claim, the superreplication price over square-integrable Itô strategies equals the least admissible superhedging capital of the no-free-lunch duality, and both equal the expectation under the unique local martingale law."

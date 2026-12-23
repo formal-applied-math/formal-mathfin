@@ -762,7 +762,7 @@
     {
       "id": "mf-american-put-premium-strict",
       "name": "Strict American put premium in the deep-in-the-money strip",
-      "description": "For positive strike K, risk-free rate r, volatility sigma, initial spot S0 and maturity T, with T ≤ H and S0 < K * (1 - exp(-r*T)), the Black–Scholes European put market price under the Girsanov measure is strictly below the non-dividend American put stopping value under that measure. The driver is pre-Brownian with measurable sections and the shifted driver is jointly measurable. Strictness outside the strip and the Carr–Jarrow–Myneni integral decomposition are not formalized in this entry.",
+      "description": "For positive strike K, risk-free rate r, volatility sigma, initial spot S0 and maturity T, with T ≤ H and S0 < K * (1 - exp(-r*T)), the Black–Scholes European put market price under the Girsanov measure is strictly below the non-dividend American put stopping value under that measure. The driver is pre-Brownian with measurable sections and the shifted driver is jointly measurable. Strictness outside the strip and the Carr–Jarrow–Myneni integral decomposition are not formalized in this entry; for a driver with continuous paths they are the entries mf-american-put-premium-positive-iff and mf-american-put-premium-integral.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.American.PremiumStrict\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen MathFinLib.BlackScholes.AmericanPut.Stopping\nopen MathFinLib.ItoIntegralL2 (natFiltration)\nopen scoped NNReal\n\ntheorem american_put_premium_strict {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    {S_0 m r σ K : ℝ} {T H : ℝ≥0} (hσ : 0 < σ) (hTH : T ≤ H)\n    (hB : Measurable (constBtheta (μ := μ) hWmeas ((m - r) / σ) H).uncurry)\n    (hK : 0 < K) (hr : 0 < r) (hS : 0 < S_0) (hT : 0 < (T : ℝ))\n    (hregion : S_0 < K * (1 - Real.exp (-(r * T)))) :\n    (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (europeanPut K T) <\n      americanPutValue (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (natFiltration hWmeas) (constBtheta (μ := μ) hWmeas ((m - r) / σ) H) K r 0 σ S_0 T :=\n  MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPutValue_of_deep_in_the_money\n    hW hWmeas hσ hTH hB hK hr hS hT hregion\n"
@@ -785,10 +785,71 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "reduced_core",
-        "formalization_scope": "For positive strike K, risk-free rate r, volatility sigma, initial spot S0 and maturity T, with T ≤ H and S0 < K * (1 - exp(-r*T)), the Black–Scholes European put market price under the Girsanov measure is strictly below the non-dividend American put stopping value under that measure. The driver is pre-Brownian with measurable sections and the shifted driver is jointly measurable. Strictness outside the strip and the Carr–Jarrow–Myneni integral decomposition are not formalized in this entry.",
+        "formalization_scope": "For positive strike K, risk-free rate r, volatility sigma, initial spot S0 and maturity T, with T ≤ H and S0 < K * (1 - exp(-r*T)), the Black–Scholes European put market price under the Girsanov measure is strictly below the non-dividend American put stopping value under that measure. The driver is pre-Brownian with measurable sections and the shifted driver is jointly measurable. Strictness outside the strip and the Carr–Jarrow–Myneni integral decomposition are not formalized in this entry; for a driver with continuous paths they are the entries mf-american-put-premium-positive-iff and mf-american-put-premium-integral.",
         "provenance": {
           "source": "mathfinlib",
           "note": "The strictness statements are classical (Hull ch. 11 early exercise; Carr-Jarrow-Myneni 1992 for the decomposition context). The formalization was substantially AI-assisted (ZCode/GLM-5.3, 2026-12)."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-premium-integral",
+      "name": "The Early-Exercise Premium of the American Put and the Integral Equation of Its Boundary",
+      "description": "In the Black–Scholes market without dividends, with a driving Brownian motion with continuous paths and r ≥ 0, the American price of the put under the Girsanov pricing measure is the price of the European put plus the integral over u in [0,T] of e^(-ru) r K Q(S_u ≤ b(T-u)), where b is the exercise boundary as a function of the time to maturity. For a dividend yield q of any sign, with r ≥ 0 and r > 0 or q < 0, the boundary satisfies the integral equation that the premium formula gives at a spot on the boundary. Uniqueness of the solution of this equation is not proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.American.PremiumIntegral\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen MathFinLib.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal\n\n/-- **The early-exercise premium of the American put** (Carr, Jarrow and Myneni 1992; Kim 1990). In\n    the Black–Scholes market without dividends, for `K, σ, S₀, T > 0`, `r ≥ 0` and a driving Brownian\n    motion with continuous paths, the American price of the put under the Girsanov pricing measure `Q`\n    is the price of the European put plus `∫₀ᵀ e^{-ru} r K Q(S_u ≤ b(T - u)) du`, where `S` is the\n    market's asset, `u` is calendar time and `b` is the exercise boundary as a function of the time to\n    maturity. Re-exports `americanPrice_eq_price_europeanPut_add_premium`. -/\ntheorem american_put_premium_integral {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] (hWmeas : ∀ t, Measurable (W t))\n    (hW : IsPreBrownianReal W μ) (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {S_0 m r σ K : ℝ}\n    {T H : ℝ≥0} (hσ : 0 < σ) (hTH : T ≤ H) (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S_0) (hT : 0 < T) :\n    (market μ hWmeas S_0 m r σ).americanPrice (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        (europeanPutPayoff K) T =\n      (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n          (europeanPut K T) +\n        ∫ u in (0 : ℝ)..T, Real.exp (-r * u) * (r * K) *\n          (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).real\n            {ω | (market μ hWmeas S_0 m r σ).asset () u.toNNReal ω ≤\n              brownianUsualExerciseBoundary K r 0 σ (T - u.toNNReal)} :=\n  americanPrice_eq_price_europeanPut_add_premium hWmeas hW hpaths hσ hTH hK hr hS hT\n\n/-- **The integral equation of the exercise boundary** (Kim 1990; that the boundary is its only\n    solution, not asserted here, is Peskir 2005), with a dividend yield `q`. For `K, σ > 0`, `r ≥ 0`,\n    `r > 0` or `q < 0`, and every time to maturity `τ > 0`, the premium formula at the spot `b(τ)` gives\n    `K - b(τ) = P_E(b(τ), τ) + ∫₀^τ (r K e^{-ru} Φ(-d₂) - q b(τ) e^{-qu} Φ(-d₁)) du`, with `d₁`, `d₂` at\n    the spot `b(τ)`, the strike `b(τ - u)`, the drift `r - q` and the time `u`. Re-exports\n    `brownianUsualExerciseBoundary_integral_equation_dividend`. -/\ntheorem american_put_boundary_integral_equation {K r q σ : ℝ} (hK : 0 < K) (hr : 0 ≤ r)\n    (hσ : 0 < σ) (h : 0 < r ∨ q < 0) {τ : ℝ≥0} (hτ : 0 < τ) :\n    K - brownianUsualExerciseBoundary K r q σ τ =\n      bsDivPutFormula K r q σ (brownianUsualExerciseBoundary K r q σ τ) τ +\n      ∫ u in (0 : ℝ)..τ,\n        (r * K * Real.exp (-r * u) *\n            Phi (-bsd2 (brownianUsualExerciseBoundary K r q σ τ)\n              (brownianUsualExerciseBoundary K r q σ (τ - u.toNNReal)) (r - q) σ u) -\n          q * brownianUsualExerciseBoundary K r q σ τ * Real.exp (-q * u) *\n            Phi (-bsd1 (brownianUsualExerciseBoundary K r q σ τ)\n              (brownianUsualExerciseBoundary K r q σ (τ - u.toNNReal)) (r - q) σ u)) :=\n  brownianUsualExerciseBoundary_integral_equation_dividend hK hr hσ h hτ\n"
+      },
+      "metadata": {
+        "reference": "P. Carr, R. Jarrow and R. Myneni, Alternative characterizations of American put options, Mathematical Finance 2 (1992); I. J. Kim, The analytic valuation of American options, Review of Financial Studies 3 (1990); G. Peskir, On the American option problem, Mathematical Finance 15 (2005), for the uniqueness that is not proved here",
+        "citations": [
+          {
+            "key": "CarrJarrowMyneni1992"
+          },
+          {
+            "key": "Kim1990"
+          },
+          {
+            "key": "Peskir2005"
+          },
+          {
+            "key": "NedaiaslBastaniRafiee2017",
+            "locator": "(2.8), (2.11)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both statements as written, for the American put value defined as a supremum over stopping times and for its exercise boundary, the largest spot in [0,K] at which that value is the payoff. The boundary is the one of the Brownian motion on Wiener space with its usual filtration; exerciseThreshold_eq_brownianUsualExerciseBoundary shows that every filtered Brownian motion with continuous paths has the same one. The boundary is a function of the time to maturity; a boundary B in calendar time is B(u) = b(T-u). The asset is on the boundary with probability zero at each u > 0 (gbmValue_ne_ae), so ≤ may be read as <. The premium formula in the model holds for every T ≥ 0 and any dividend yield, with r K - q S_u in the place of r K (americanPutValue_eq_bsDivPutPrice_add_carry); the market form asks T > 0. The condition r > 0 or q < 0 is equivalent to a positive boundary at positive times to maturity (brownianUsualExerciseBoundary_pos_iff). Proof: the discounted value plus the accumulated carry is a martingale (martingale_discounted_americanPut_add_carry). Its drift is found from the conditional rate of the value (martingale_sub_integral_of_condExp_rate): waiting a time ε costs at most a constant times ε, by ordered optional sampling, and off the boundary the cost divided by ε tends to the carry, by Dynkin's formula for a local test function. Neither smooth fit nor continuity of the boundary is used. The formulas were compared with equations (2.8) and (2.11) of Nedaiasl, Foroush Bastani and Rafiee (arXiv:1710.00161), which state Kim's boundary equation and premium formula with a dividend yield; no theorem numbers of the original papers are given. Uniqueness of the solution of the integral equation (Peskir 2005) is not proved. Negative interest rates are not covered.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-american-put-premium-positive-iff",
+      "name": "The Right to Exercise a Put Early Has a Value iff the Rate Is Positive or the Yield Negative",
+      "description": "For a Brownian motion of a filtration with continuous paths, K, σ, S, T > 0, an interest rate r ≥ 0 and any dividend yield q, the American put value is strictly above the Black–Scholes–Merton European put price exactly when r > 0 or q < 0. The same condition is equivalent to a positive exercise boundary at the time to maturity T.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.American.PremiumIntegral\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.BlackScholes.AmericanPut.Stopping\nopen scoped NNReal\n\n/-- **When the right to exercise a put early is worth something.** For a Brownian motion of a\n    filtration with continuous paths, `K, σ, S, T > 0`, `r ≥ 0` and any dividend yield `q`, the\n    American put is strictly dearer than the European put exactly when `r > 0` or `q < 0`, and the same\n    condition decides whether the exercise boundary at the time to maturity `T` is positive.\n    Re-exports `bsDivPutPrice_lt_americanPutValue_iff` and `brownianUsualExerciseBoundary_pos_iff`. -/\ntheorem american_put_premium_positive_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsFilteredPreBrownian W 𝓕 P) (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {K r q σ S : ℝ}\n    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :\n    (bsDivPutPrice K r q σ S T < americanPutValue P 𝓕 W K r q σ S T ↔ 0 < r ∨ q < 0) ∧\n      (0 < brownianUsualExerciseBoundary K r q σ T ↔ 0 < r ∨ q < 0) :=\n  ⟨bsDivPutPrice_lt_americanPutValue_iff hW hpaths hK hr hσ hS hT,\n    brownianUsualExerciseBoundary_pos_iff hK hr hσ hT⟩\n"
+      },
+      "metadata": {
+        "reference": "P. Carr, R. Jarrow and R. Myneni, Alternative characterizations of American put options, Mathematical Finance 2 (1992), for the premium formula the proof uses",
+        "citations": [
+          {
+            "key": "CarrJarrowMyneni1992"
+          },
+          {
+            "key": "Kim1990"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both equivalences, for the value over any filtration of which the driver is a Brownian motion with continuous paths. In the remaining case, r = 0 and q ≥ 0, the boundary is zero at positive times to maturity and the two prices are equal, since the American value is never below the European price (bsDivPutPrice_le_americanPutValue). For the prices of the Black–Scholes market without dividends the statement is price_europeanPut_lt_americanPrice_iff: strict exactly for r > 0. Proof, from the premium formula: the carry r K - q S is nonnegative on the exercise region because the boundary is at most r K / q for q > 0 (mul_brownianUsualExerciseBoundary_le), and it is positive below the boundary, where the stock is with positive probability. The boundary is positive for q > 0 and r > 0 by the perpetual floor. For q ≤ 0, were the boundary zero at the time to maturity τ, a put with maturity τ + 1 would earn nothing from exercise in its first unit of time, and the premium formula would put its value below the payoff at small spots. The positivity statement is not taken from the sources. Negative interest rates are not covered.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
     },

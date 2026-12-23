@@ -104,7 +104,7 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-dcf-gordon-shapiro` | Justify the continuation limit under the cited assumptions. The current valuation formula uses transversality under P. The divergence proof concerns sums of payments. |
 | `mf-dcf-theorem-2-3-perpetual` | Establish the termwise identity under the draft's hypotheses or identify an additional necessary assumption. The current proof uses the P limit. |
 | `mf-dcf-miles-ezzell-adjustment` | Extend both directions of the finite default-free calculation to the intended debt payoffs. |
-| `mf-american-put-premium-strict` | Prove strictness beyond the deep-in-the-money strip and derive the early-exercise premium integral. |
+| `mf-american-put-premium-strict` | Nothing is left for a driver with continuous paths: `mf-american-put-premium-integral` has the premium as an integral and `mf-american-put-premium-positive-iff` its sign at every spot. This entry keeps the strip for a driver without continuous paths. |
 | `mf-partial-time-barrier-down-add-up` | Price the shorter monitoring window from its path event. The endpoint reduction and the algebraic sum are available. |
 | `mf-binary-barrier-inout-parity` | Derive the reflected digital legs from their path events. The vanilla leg already has a contract value. |
 | `mf-continuous-lookback-floating-strike` | Integrate the available running-minimum tail and identify the discounted floating-strike payoff with the formula, including the zero-carry limit. |
@@ -442,6 +442,41 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### The early-exercise premium of the American put (2026-12-23)
+
+Two `full` entries in benchmarks/american_options.json, `mf-american-put-premium-integral` and
+`mf-american-put-premium-positive-iff`. Modules `Models/BlackScholes/American/PremiumIntegral.lean`,
+`Stopping/Regularity/WaitingRate.lean` beside it, and `Probability/Martingales/ConditionalRate.lean`.
+
+Proved, for a driver with continuous paths, `K, σ, S > 0` and `r ≥ 0`, with `b` the exercise boundary
+as a function of the time to maturity:
+- without dividends the American put is the European put plus
+  `∫₀ᵀ e^(-ru) r K Q(S_u ≤ b(T - u)) du`, for every `T ≥ 0` in the model
+  (`americanPutValue_eq_bsPutPrice_add_premium`) and for `T > 0` as prices of the Black–Scholes market
+  (`americanPrice_eq_price_europeanPut_add_premium`). For a dividend yield `q` of any sign `r K` becomes
+  `r K - q S_u` (`americanPutValue_eq_bsDivPutPrice_add_carry`);
+- at a positive time to maturity the boundary is positive, and the American put strictly dearer than the
+  European put at every spot, exactly when `r > 0` or `q < 0`
+  (`brownianUsualExerciseBoundary_pos_iff`, `bsDivPutPrice_lt_americanPutValue_iff`);
+- in that case the premium has its closed form in `Φ`, and `b` satisfies the integral equation that the
+  formula gives at the spot `b(τ)` (`brownianUsualExerciseBoundary_integral_equation_dividend`).
+
+The discounted value plus the accumulated carry is a martingale
+(`martingale_discounted_americanPut_add_carry`). Its drift is found from the conditional rate
+(`martingale_sub_integral_of_condExp_rate`), which needs neither smooth fit nor continuity of the
+boundary. The scaling `brownianUsualExerciseBoundary_eq_scaled_canonical` no longer asks for
+`0 ≤ q ≤ r`, and the copies of it for `q ≥ 0` are gone.
+
+The sources are Carr, Jarrow and Myneni (1992) and Kim (1990). The formulas were compared with (2.8)
+and (2.11) of Nedaiasl, Foroush Bastani and Rafiee (arXiv 1710.00161), which state Kim's equation and
+premium formula with dividends; no theorem numbers of the originals are given.
+
+Not proved: that `b` is the only solution of its integral equation (Peskir 2005), and anything for a
+negative rate.
+
+The [worked example](../MathFinLibExamples/Applications/EarlyExercisePremium.lean) bounds the error of
+pricing an American put with the European formula by the interest on the strike.
 
 ### The right tail of absorbed SABR (2026-12-23)
 
@@ -984,10 +1019,9 @@ Proved:
   (`price_europeanPut_constGirsanovMeasure`) and is strictly below the tower value on the
   deep-in-the-money strip.
 
-Not proved: strictness at spots of the continuation region above the deep-in-the-money strip in
-the priced form, strictness above the exercise threshold or at the threshold spot in the model
-form, and the Carr–Jarrow–Myneni integral decomposition. The priced strip has its own
-blueprint node beside the continuous non-strict bound.
+Proved since (2026-12-23, `PremiumIntegral.lean`, for a driver with continuous paths): the
+Carr–Jarrow–Myneni integral decomposition and, for `r > 0`, strictness at every positive spot, both
+in the model form and in the priced form.
 
 ### The strong Markov property of Brownian motion (2026-12-12)
 
@@ -2931,8 +2965,8 @@ entry to the corpus.
   `binomialPutPrice_eq_discountedStrike_sub_spot_of_deep_in_the_money`: `K e^{−rn} − S`;
   `binomialPrice_lt_americanPrice_put_of_deep_in_the_money`: the strict inequality, which with
   the two closed forms gives the premium `K (1 − e^{−rn}) > 0` for `r > 0`, `n ≥ 1`, exhibiting
-  witnesses). Not proved: the continuous-time strict
-  premium (the Black–Scholes modules carry only the weak bound), any exercise-boundary
+  witnesses). Not proved in this entry: the continuous-time strict
+  premium (since proved in `PremiumIntegral.lean`), any exercise-boundary
   statement, the superhedging characterization, and a CRR limit of the premium; the market-level
   statement takes the physical law to be i.i.d. flips with `0 < p < 1` and prices at time 0
   only.

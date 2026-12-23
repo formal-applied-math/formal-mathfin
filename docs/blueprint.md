@@ -506,6 +506,7 @@ graph TD
   wrongWayGridCva["Wrong-way risk correction on a default grid"]:::proved
   americanPutBoundaryContinuous["The American put exercise boundary is continuous and strictly decreasing"]:::proved
   americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
+  americanPutPremiumIntegral["The early-exercise premium of the American put"]:::proved
   americanPutSmoothFit["Smooth fit for the American put"]:::proved
   asianOneFixing["One fixing gives the forward-start price"]:::proved
   batesTerminalCf["Bates terminal log-price characteristic function"]:::proved
@@ -553,6 +554,7 @@ graph TD
   vectorMarketPricingLaw["One pricing law in a market driven by several Brownian motions"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
+  americanPutBoundaryIntegralEquation["The integral equation of the American put exercise boundary"]:::proved
   americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
   americanPutSmoothBoundary["The American put price solves the free-boundary problem with a smooth boundary"]:::proved
   blackScholesFundedCallStrip["The funded hedge of a strip of Black-Scholes calls"]:::proved
@@ -633,7 +635,6 @@ graph TD
     zakaiUniquenessSingularControl["Zakai uniqueness under singular control"]:::frontier
   end
   subgraph frontier_valuationAmerican["⏳ frontier · Valuation · American options and optimal stopping"]
-    americanPutPremiumIntegral["The early-exercise premium of the American put"]:::frontier
     americanPutSuperhedgingPrice["The American put value is the superhedging price"]:::frontier
     crrAmericanPutLimit["The binomial American put converges to the American put"]:::frontier
     longstaffSchwartz["Longstaff–Schwartz regression for American options"]:::frontier
@@ -2172,6 +2173,27 @@ graph TD
   feynmanKacHeatEq --> americanPutClassicalVerification
   isometryExtension --> americanPutClassicalVerification
   itoFormulaC2 --> americanPutClassicalVerification
+  americanPrice --> americanPutPremiumIntegral
+  americanPutValue --> americanPutPremiumIntegral
+  blackScholesLaw --> americanPutPremiumIntegral
+  brownianMotion --> americanPutPremiumIntegral
+  brownianNaturalFiltration --> americanPutPremiumIntegral
+  commonFiltrationItoIntegral --> americanPutPremiumIntegral
+  contract --> americanPutPremiumIntegral
+  contractValue --> americanPutPremiumIntegral
+  fullHorizonItoIntegral --> americanPutPremiumIntegral
+  localMartingale --> americanPutPremiumIntegral
+  market --> americanPutPremiumIntegral
+  pricingMeasure --> americanPutPremiumIntegral
+  snellEnvelope --> americanPutPremiumIntegral
+  standardNormalCdf --> americanPutPremiumIntegral
+  americanPutDominatesEuropean --> americanPutPremiumIntegral
+  americanPutOptimalExercise --> americanPutPremiumIntegral
+  bermudanApproximation --> americanPutPremiumIntegral
+  exponentialMartingaleIndependentIncrements --> americanPutPremiumIntegral
+  feynmanKacHeatEq --> americanPutPremiumIntegral
+  isometryExtension --> americanPutPremiumIntegral
+  itoFormulaC2 --> americanPutPremiumIntegral
   americanPrice --> americanPutSmoothFit
   americanPutValue --> americanPutSmoothFit
   brownianMotion --> americanPutSmoothFit
@@ -2614,6 +2636,27 @@ graph TD
   feynmanKacHeatEq --> americanPutBoundaryHypertranscendental
   isometryExtension --> americanPutBoundaryHypertranscendental
   itoFormulaC2 --> americanPutBoundaryHypertranscendental
+  americanPrice --> americanPutBoundaryIntegralEquation
+  americanPutValue --> americanPutBoundaryIntegralEquation
+  blackScholesLaw --> americanPutBoundaryIntegralEquation
+  brownianMotion --> americanPutBoundaryIntegralEquation
+  brownianNaturalFiltration --> americanPutBoundaryIntegralEquation
+  commonFiltrationItoIntegral --> americanPutBoundaryIntegralEquation
+  contract --> americanPutBoundaryIntegralEquation
+  contractValue --> americanPutBoundaryIntegralEquation
+  fullHorizonItoIntegral --> americanPutBoundaryIntegralEquation
+  localMartingale --> americanPutBoundaryIntegralEquation
+  market --> americanPutBoundaryIntegralEquation
+  pricingMeasure --> americanPutBoundaryIntegralEquation
+  snellEnvelope --> americanPutBoundaryIntegralEquation
+  standardNormalCdf --> americanPutBoundaryIntegralEquation
+  americanPutOptimalExercise --> americanPutBoundaryIntegralEquation
+  americanPutPremiumIntegral --> americanPutBoundaryIntegralEquation
+  bermudanApproximation --> americanPutBoundaryIntegralEquation
+  exponentialMartingaleIndependentIncrements --> americanPutBoundaryIntegralEquation
+  feynmanKacHeatEq --> americanPutBoundaryIntegralEquation
+  isometryExtension --> americanPutBoundaryIntegralEquation
+  itoFormulaC2 --> americanPutBoundaryIntegralEquation
   americanPrice --> americanPutLateMaturityConvexity
   americanPutFreeBoundaryProblem --> americanPutLateMaturityConvexity
   americanPutValue --> americanPutLateMaturityConvexity
@@ -2888,9 +2931,6 @@ graph TD
   affineBondPde --> affineTermStructure
   vasicekBondPde --> affineTermStructure
   sdeStrongSolution --> affineTermStructure
-  americanPutClassicalVerification --> americanPutPremiumIntegral
-  americanPutSmoothFit --> americanPutPremiumIntegral
-  americanPutBoundaryContinuous --> americanPutPremiumIntegral
   americanPutValue --> americanPutSuperhedgingPrice
   americanPutSmoothBoundary --> americanPutSuperhedgingPrice
   marketCompleteness --> americanPutSuperhedgingPrice
@@ -3501,6 +3541,7 @@ graph TD
 | `thm:wrong-way-grid-cva` Wrong-way risk correction on a default grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awrong-way-grid-cva%22%20in%3Abody) |
 | `thm:american-put-boundary-continuous` The American put exercise boundary is continuous and strictly decreasing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
 | `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |
+| `thm:american-put-premium-integral` The early-exercise premium of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium-integral%22%20in%3Abody) |
 | `thm:american-put-smooth-fit` Smooth fit for the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-fit%22%20in%3Abody) |
 | `thm:asian-one-fixing` One fixing gives the forward-start price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-one-fixing%22%20in%3Abody) |
 | `thm:bates-terminal-cf` Bates terminal log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abates-terminal-cf%22%20in%3Abody) |
@@ -3548,6 +3589,7 @@ graph TD
 | `thm:vector-market-pricing-law` One pricing law in a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-market-pricing-law%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
+| `thm:american-put-boundary-integral-equation` The integral equation of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-integral-equation%22%20in%3Abody) |
 | `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` The American put price solves the free-boundary problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `thm:black-scholes-funded-call-strip` The funded hedge of a strip of Black-Scholes calls | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-funded-call-strip%22%20in%3Abody) |
@@ -3577,7 +3619,6 @@ graph TD
 | `def:supercooled-stefan-solution` Physical solutions of the supercooled Stefan problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asupercooled-stefan-solution%22%20in%3Abody) |
 | `def:zakai-equation` The Zakai equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Azakai-equation%22%20in%3Abody) |
 | `thm:affine-term-structure` Affine term structure: bond prices as expectations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-term-structure%22%20in%3Abody) |
-| `thm:american-put-premium-integral` The early-exercise premium of the American put | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium-integral%22%20in%3Abody) |
 | `thm:american-put-superhedging-price` The American put value is the superhedging price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-superhedging-price%22%20in%3Abody) |
 | `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:barrier-lookback-closed-forms` The floating-strike lookback call in closed form | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-lookback-closed-forms%22%20in%3Abody) |

@@ -20,8 +20,9 @@ asset of the drift-corrected process `B^θ` (`pathAssets_physical_ae_eq`), so th
 the European put is the expected discounted payoff of the stopping rule `θ ≡ T`, which is
 admissible; the American value over the natural filtration of `W` dominates it.
 
-The deep-in-the-money strict inequality is proved in `PremiumStrict.lean`. The
-superhedging characterization is tracked at `thm:american-put-superhedging-price`.
+The deep-in-the-money strict inequality is proved in `PremiumStrict.lean`, and in
+`PremiumIntegral.lean`, for a driver with continuous paths, the difference of the two prices as an
+integral. The superhedging characterization is tracked at `thm:american-put-superhedging-price`.
 
 ## Main results
 

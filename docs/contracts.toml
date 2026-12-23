@@ -633,9 +633,9 @@ name = "American put"
 class = "exercise"
 pays = "(K − S_t)⁺ at a chosen t ≤ T"
 status = ["X"]
-library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFinLib.americanPrice_eq_snellEnvelope", "MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money"]
+library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFinLib.Contracts.BlackScholes.americanPrice_eq_price_europeanPut_add_premium", "MathFinLib.americanPrice_eq_snellEnvelope", "MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money"]
 modules = ["MathFinLib.Probability.Discrete.SnellDuality"]
-have = "`americanPutValue` and its boundary tower, the total-return market price, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
+have = "`americanPutValue` and its boundary tower, the total-return market price, the early-exercise premium as an integral, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
 targets = "price = Snell envelope = superhedging price; one object for the four American prices"
 nodes = ["thm:binomial-american-market", "frontier:thm:american-put-superhedging-price"]
 

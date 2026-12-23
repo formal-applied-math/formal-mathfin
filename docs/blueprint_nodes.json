@@ -98,7 +98,7 @@
    "thm:bermudan-approximation"],
   "title": "Optimal exercise of the American put",
   "text":
-  "On Wiener space with strike $1$, volatility $\\sqrt2$, interest rate $k \\ge 0$\n  and dividend yield $h$ (the normalisation of the canonical price), the expected discounted put\n  payoff at the first time the stock reaches the exercise boundary equals the American put value at\n  spot $e^x$ and horizon $T$: first contact is an optimal exercise rule. The proof rests on dynamic\n  programming (`brownianAmericanPut_wait_integral`), which makes the discounted price a\n  supermartingale (`canonicalDiscountedPrice_usual_supermartingale`). For $K, \\sigma > 0$, $r > 0$\n  and $0 \\le q \\le r$ the exercise boundary tends to the strike as time to expiry tends to $0$. The\n  early-exercise premium decomposition is not proved, and the perpetual case is\n  `thm:perpetual-american`.",
+  "On Wiener space with strike $1$, volatility $\\sqrt2$, interest rate $k \\ge 0$\n  and dividend yield $h$ (the normalisation of the canonical price), the expected discounted put\n  payoff at the first time the stock reaches the exercise boundary equals the American put value at\n  spot $e^x$ and horizon $T$: first contact is an optimal exercise rule. The proof rests on dynamic\n  programming (`brownianAmericanPut_wait_integral`), which makes the discounted price a\n  supermartingale (`canonicalDiscountedPrice_usual_supermartingale`). For $K, \\sigma > 0$, $r > 0$\n  and $0 \\le q \\le r$ the exercise boundary tends to the strike as time to expiry tends to $0$. The\n  early-exercise premium is `thm:american-put-premium-integral`, and the perpetual case is\n  `thm:perpetual-american`.",
   "name":
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",
   "module":
@@ -303,11 +303,11 @@
    "def:full-horizon-ito-integral"],
   "title": "The American put value dominates the Black–Scholes European price",
   "text":
-  "For $\\sigma \\ne 0$ and $T \\le H$, at the Girsanov pricing measure of $\\theta =\n  (m - r)/\\sigma$ the price of the European put in the Black–Scholes market is at most the American\n  put value without dividends over the natural filtration of $W$. If moreover $K, r, \\sigma, S_0, T\n  > 0$ and $S_0 < K(1-e^{-rT})$, the inequality is strict\n  (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the measurability hypotheses\n  on the driver stated there. The superhedging characterisation is\n  `thm:american-put-superhedging-price`.",
+  "For $\\sigma \\ne 0$ and $T \\le H$, at the Girsanov pricing measure of $\\theta =\n  (m - r)/\\sigma$ the price of the European put in the Black–Scholes market is at most the American\n  put value without dividends over the natural filtration of $W$. If moreover $K, r, \\sigma, S_0, T\n  > 0$ and $S_0 < K(1-e^{-rT})$, the inequality is strict\n  (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the measurability hypotheses\n  on the driver stated there. For a driver with continuous paths the difference is the integral of\n  `thm:american-put-premium-integral`. The superhedging characterisation is\n  `thm:american-put-superhedging-price`.",
   "name":
   "MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
   "module": "MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound",
-  "line": 55,
+  "line": 56,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:american-put-dominates-european",
@@ -7959,4 +7959,72 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses":
+  ["def:american-put-value",
+   "def:brownian-motion",
+   "def:contract",
+   "thm:american-put-dominates-european",
+   "def:contract-value",
+   "def:market",
+   "def:brownian-natural-filtration",
+   "def:pricing-measure",
+   "def:american-price",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-c2",
+   "thm:american-put-optimal-exercise",
+   "thm:feynman-kac-heat-eq",
+   "def:local-martingale",
+   "def:standard-normal-cdf",
+   "def:black-scholes-law",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:snell-envelope",
+   "thm:exponential-martingale-independent-increments",
+   "thm:bermudan-approximation"],
+  "title": "The early-exercise premium of the American put",
+  "text":
+  "For a Brownian motion of a filtration with continuous paths, $K, \\sigma, S > 0$,\n  $r \\ge 0$ and $T \\ge 0$, the American put without dividends is the European put plus\n  $\\int_0^T e^{-ru}\\, r K\\, Q(S_u \\le b(T-u))\\,du$. Here $u$ is calendar time and $b$ the exercise\n  boundary as a function of the time to maturity. With a dividend yield $q$ of any sign the interest\n  $rK$ becomes the carry $rK - qS_u$ (`americanPutValue_eq_bsDivPutPrice_add_carry`). It follows from\n  the Doob–Meyer decomposition of the discounted value\n  (`martingale_discounted_americanPut_add_carry`), whose rate is found without smooth fit or\n  continuity of the boundary. For $T > 0$ the American put is strictly dearer than the European put,\n  at every spot, exactly when $r > 0$ or $q < 0$ (`bsDivPutPrice_lt_americanPutValue_iff`).",
+  "name":
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue_eq_bsPutPrice_add_premium",
+  "module": "MathFinLib.Models.BlackScholes.American.PremiumIntegral",
+  "line": 616,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:american-put-premium-integral",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/PremiumIntegral.lean"},
+ {"uses":
+  ["def:american-put-value",
+   "def:brownian-motion",
+   "def:standard-normal-cdf",
+   "thm:american-put-premium-integral",
+   "def:market",
+   "def:brownian-natural-filtration",
+   "def:pricing-measure",
+   "def:american-price",
+   "def:contract-value",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-c2",
+   "thm:american-put-optimal-exercise",
+   "thm:feynman-kac-heat-eq",
+   "def:local-martingale",
+   "def:contract",
+   "def:black-scholes-law",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:snell-envelope",
+   "thm:exponential-martingale-independent-increments",
+   "thm:bermudan-approximation"],
+  "title": "The integral equation of the American put exercise boundary",
+  "text":
+  "For $K, r, \\sigma, \\tau > 0$ the exercise boundary $b$ of the American put without\n  dividends, as a function of the time to maturity, satisfies $K - b(\\tau) = P_E(b(\\tau), \\tau) +\n  \\int_0^\\tau r K e^{-ru}\\, \\Phi(-d_2(b(\\tau), b(\\tau-u), u))\\,du$, where $P_E$ is the\n  Black–Scholes put and $d_2$ has the boundary in the place of the strike. The equation with a\n  dividend yield $q$ is `brownianUsualExerciseBoundary_integral_equation_dividend`, for $r \\ge 0$ and\n  $r > 0$ or $q < 0$, which is when the boundary is positive\n  (`brownianUsualExerciseBoundary_pos_iff`). That $b$ is the only solution is not proved.",
+  "name":
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualExerciseBoundary_integral_equation",
+  "module": "MathFinLib.Models.BlackScholes.American.PremiumIntegral",
+  "line": 1079,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:american-put-boundary-integral-equation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/PremiumIntegral.lean"}]
