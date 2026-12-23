@@ -529,13 +529,6 @@ uses = ["def:optimal-dividend-problem"]
 area = "risk/insurance"
 
 [[node]]
-label = "thm:robust-binomial-duality"
-title = "Quasi-sure duality for the robust multi-period binomial model"
-statement = "Open (MF-OP-014): whether the robust multi-period binomial model satisfies the duality l(L^∞) = E', which makes its quasi-sure theory usable. Klein–Köstenberger prove the one-period case on a canonical extension."
-uses = ["def:nondominated-model", "def:coin-flip-measure"]
-area = "valuation/trees"
-
-[[node]]
 label = "thm:sabr-right-tail-correction"
 title = "SABR right tail: the k^{3/2} correction"
 statement = "Open (MF-OP-015): for ρ < 0, whether the log right tail of the absorbed SABR forward has a k^{3/2} correction, with the constant of Conjecture 8.1 of Cao and Huang."
