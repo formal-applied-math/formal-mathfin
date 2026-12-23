@@ -7371,6 +7371,7 @@ Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le
+
 /-! ### The finite-pool law and the variance decomposition (2026-12-09) -/
 
 /-- info: 'MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow' depends on axioms: [propext,
