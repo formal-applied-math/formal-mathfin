@@ -63,7 +63,7 @@ def provenance(job: dict, out: Path, patch: bytes) -> str:
     origin = json.loads((out / "provenance.json").read_text())
     if (origin["assembled_sha256"] != author.sha(patch)
             or set(origin["authored"]) - set(job["files"]) - set(origin.get("widened", []))
-            or set(origin["regenerated"]) - integrate.DERIVED
+            or not all(map(integrate.derived, origin["regenerated"]))
             or set(origin["authored"]) & set(origin["regenerated"])):
         raise ValueError("Patch and submitted file provenance disagree")
     return f"""Change.patch is the assembled contribution. The limits on edits at the end of the

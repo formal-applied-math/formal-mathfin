@@ -1342,6 +1342,14 @@ def test_new_blueprint_edges_must_survive_a_walk_through_the_proof(tmp_path):
         integrate.check_edges(previous, nodes, labels, idx)
 
 
+def test_every_file_the_formalization_generator_writes_counts_as_generated():
+    """A corpus entry moves the counts in each registry entry's file too, and the author may not write those."""
+    from tools import formalization_yaml
+    written = formalization_yaml.documents(formalization_yaml.ROOT)
+    assert len(written) > 1 and all(map(integrate.derived, written))
+    assert not integrate.derived("Palomar/FTAP/Solution.lean") and not integrate.derived("docs/coverage.md")
+
+
 def test_the_issue_check_counts_what_the_change_adds_and_not_what_the_base_already_had():
     """Issues move on after the base. On 2026-12-23 two changes were refused over nodes neither had touched."""
     last = "blueprint ↔ issues: 588 nodes (81 frontier), 395 issues/PRs naming nodes, {} problem(s)"

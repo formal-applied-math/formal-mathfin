@@ -30,6 +30,7 @@ MAINTAINER = "Raphael Coelho"
 DERIVED = {"verification_ledger.json", "MathFinLib/AxiomAuditGen.lean",
            "docs/blueprint.md", "docs/blueprint_nodes.json", "formalization.yaml",
            "docs/taxonomy.toml"}
+PALOMAR = r"Palomar/\w+/formalization\.yaml"  # one for each registry entry, and each carries the corpus counts
 # A review can ask for the general lemma in the module where it belongs, for its older instances
 # and for a worked application. A fixed list of files would make such a finding impossible to meet.
 # The bibliography stays closed. Without a network, an author can only write a new entry from memory.
@@ -171,10 +172,15 @@ class ScopeError(ValueError):
     """An edit no contribution makes, to a tool, a gate or a pin. It stops the job for the operator."""
 
 
+def derived(path: str) -> bool:
+    """Generated from the sources. The verifier writes these, never the author."""
+    return path in DERIVED or bool(re.fullmatch(PALOMAR, path))
+
+
 def widened(files: list[str], job: dict) -> list[str]:
     """Edits beyond the assigned files: existing library modules, new applications and their index."""
     extra = sorted(set(files) - set(job["files"]))
-    if foreign := [p for p in extra if p not in DERIVED and not re.fullmatch(SOURCE, p)]:
+    if foreign := [p for p in extra if not derived(p) and not re.fullmatch(SOURCE, p)]:
         raise ScopeError(f"Unassigned edits: {foreign}")
     known = set(subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", job["base"], "--", *extra], cwd=author.REPO,
@@ -197,7 +203,7 @@ def validate(files: list[str], job: dict) -> list[str]:
                        + ", ".join(extra))
     modules = []
     for path in files:
-        if path in DERIVED or not (re.fullmatch(SOURCE, path) or path in job.get("records", ())):
+        if derived(path) or not (re.fullmatch(SOURCE, path) or path in job.get("records", ())):
             raise ScopeError(f"Not a contribution source: {path}")
         if path.endswith(".lean"):
             modules.append(module_name(Path(path)))
@@ -604,8 +610,8 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         run(["git", "diff", "--cached", "--check"])
         regenerated = run(["git", "diff", "--cached", "--no-renames", "--name-only", "-z",
                            submitted], capture=True).decode().split("\0")[:-1]
-        if set(regenerated) - DERIVED:
-            raise ScopeError("Verification changed a source file")
+        if source := [p for p in regenerated if not derived(p)]:
+            raise ScopeError(f"Verification changed a source file: {', '.join(source)}")
         assembled = run(["git", "diff", "--cached", "--binary", "--full-index"], capture=True)
         provenance = dict(authored=sorted(files), regenerated=sorted(regenerated),
                           widened=widened(files, job), public=public,

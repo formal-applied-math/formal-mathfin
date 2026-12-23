@@ -192,7 +192,7 @@ def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
         shutil.copytree(root / "src", mine, symlinks=True, ignore=lambda p, names: [
             n for n in names if n == "__pycache__" or Path(p) == root / "src" and n in OWN])
         author.source_files(mine)  # refuses a link before anything is written through it
-        for path in integrate.DERIVED:
+        for path in [p for p in author.source_files(clean) if integrate.derived(p)]:
             shutil.copyfile(clean / path, mine / path)
         files, patch = author.difference(clean, mine)
         author.write(out / "source.patch", patch)
