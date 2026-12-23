@@ -443,6 +443,33 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Optimal portfolios and no arbitrage in one period (2026-12-23)
+
+Two `full` entries in benchmarks/no_arbitrage.json, `mf-one-period-optimal-portfolio-iff-no-arbitrage`
+and `mf-one-period-marginal-utility-emm`. Module `Pricing/FTAP/OnePeriodUtility.lean`; the one-period
+fundamental theorem `ftap_one_period_vector` now takes its measure from it.
+
+Proved, for finitely many assets on any probability space, with a discounted excess return `Y` that
+need not be integrable and with redundant assets allowed. For a concave, strictly increasing utility
+on the real line, bounded above, an optimal portfolio exists from every capital exactly when there is
+no arbitrage (`exists_isOptimalPortfolio_iff_noArbitrage`). For a strictly concave one, two optimal
+portfolios differ by one with almost surely zero gain (`IsOptimalPortfolio.iff_sub_mem_gainsKernel`).
+If `u` is concave, strictly increasing and differentiable and every portfolio near `θ` has finite
+expected utility, `θ` is optimal exactly when `u'(w + ⟪θ, Y⟫)`, normalised, is the density of an
+equivalent martingale measure (`isOptimalPortfolio_iff_isCentringMeasure`). For the exponential
+utility that measure is an exponential tilt.
+
+The source is Spreij's lecture notes *Portfolio Theory*, Theorems 6.5 and 6.6 and Proposition 6.7,
+which follow Föllmer and Schied, *Stochastic Finance*, §3.1. Theorem 6.6 assumes finite expected
+utility for every portfolio and concludes that marginal utility is integrable against the prices.
+The frontier entry took this integrability as the hypothesis, which is not sufficient. The
+[worked example](../MathFinLibExamples/Applications/HeavyTailedClaims.lean) has an exponential
+utility and one asset with gain `3 - ω²`, `ω` standard exponential, for which holding nothing is
+optimal, marginal utility is constant, and the mean gain is `1` (`square_claim`).
+
+Not proved here: a utility on a half-line, such as the logarithm or a power, a constraint on the
+portfolios, a random endowment, consumption at the first date, and more than one period.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves

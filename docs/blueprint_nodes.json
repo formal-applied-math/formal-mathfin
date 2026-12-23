@@ -7959,4 +7959,41 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses": ["def:emm", "def:one-period-optimal-portfolio"],
+  "title": "Marginal utility at the optimal wealth is a pricing density",
+  "text":
+  "Let $S$ be the adapted discounted price of finitely many assets at the dates $0$\n  and $1$ on any probability space, with trivial information at $0$, and $u$ a concave, strictly\n  increasing and differentiable utility on the real line. Let every portfolio near $\\theta$ have\n  finite expected utility. Then $\\theta$ is optimal from the capital $w$ if and only if\n  $u'(w+\\langle\\theta,S_1-S_0\\rangle)$, normalised, is the density of an equivalent martingale\n  measure. Integrability of $u'(w+\\langle\\theta,S_1-S_0\\rangle)(S_1-S_0)$ at an optimal $\\theta$\n  does not suffice: the worked example `HeavyTailedClaims` has a counterexample.",
+  "name": "MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isEMM",
+  "module": "MathFinLib.Pricing.FTAP.FTAPOnePeriodVector",
+  "line": 154,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:one-period-marginal-utility-pricing",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/FTAPOnePeriodVector.lean"},
+ {"uses": [],
+  "title": "Optimal portfolio in one period",
+  "text":
+  "In a one-period market with discounted excess return $Y$ on any probability\n  space, a portfolio $\\theta$ is optimal from the capital $w$ for the utility $u$ when\n  $u(w+\\langle\\theta,Y\\rangle)$ is integrable and its expectation is the largest among the\n  portfolios for which it is integrable. For $u$ bounded above the others have expected utility\n  $-\\infty$ (`isOptimalPortfolio_iff_lintegral`).",
+  "name": "MathFinLib.OnePeriodVector.IsOptimalPortfolio",
+  "module": "MathFinLib.Pricing.FTAP.OnePeriodUtility",
+  "line": 180,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:one-period-optimal-portfolio",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"},
+ {"uses": ["def:one-period-optimal-portfolio"],
+  "title": "An optimal portfolio exists exactly when there is no arbitrage",
+  "text":
+  "In a one-period market with finitely many assets on any probability space, let\n  $u$ be a concave, strictly increasing utility on the real line, bounded above. From every initial\n  capital an optimal portfolio exists if and only if there is no arbitrage. The returns need not be\n  integrable and assets may be redundant. For a strictly concave $u$ two optimal portfolios differ\n  by one whose gain is almost surely zero (`IsOptimalPortfolio.iff_sub_mem_gainsKernel`).",
+  "name":
+  "MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage",
+  "module": "MathFinLib.Pricing.FTAP.OnePeriodUtility",
+  "line": 788,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:one-period-utility-maximisation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"}]

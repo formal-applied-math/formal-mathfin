@@ -2259,9 +2259,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #print axioms MathFinLib.OnePeriod.ftap_one_period
 
 -- General-Ω one-period FTAP, d assets (`FTAPOnePeriodVector.lean`): NoArbitrage ⟺ ∃ EMM
--- for a non-redundant ℝᵈ-valued L⁰ return on an arbitrary probability space. Backward via
--- the explicit Esscher / minimal-divergence density z = σ⟪θ₀,Y⟫ minimising the softplus
--- potential — no Hahn–Banach, no L⁰-cone closedness, no measurable selection.
+-- for an ℝᵈ-valued L⁰ return on an arbitrary probability space, redundant assets included.
+-- Backward via the explicit density z = σ⟪θ₀,Y⟫ at a minimiser of the softplus potential, the
+-- marginal utility at an optimal wealth (`OnePeriodUtility.lean`) — no Hahn–Banach, no L⁰-cone
+-- closedness, no measurable selection.
 /-- info: 'MathFinLib.OnePeriodVector.ftap_one_period_vector' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.OnePeriodVector.ftap_one_period_vector
@@ -7806,3 +7807,63 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### Utility maximisation and no arbitrage in one period (2026-12-23) -/
+
+/-- info: 'MathFinLib.OnePeriodVector.IsOptimalPortfolio' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.IsOptimalPortfolio
+
+/-- info: 'MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage
+
+/-- info: 'MathFinLib.OnePeriodVector.existsUnique_isOptimalPortfolio_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.existsUnique_isOptimalPortfolio_iff
+
+/-- info: 'MathFinLib.OnePeriodVector.IsOptimalPortfolio.iff_sub_mem_gainsKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.IsOptimalPortfolio.iff_sub_mem_gainsKernel
+
+/-- info: 'MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_integral_deriv_mul_inner_nonpos'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_integral_deriv_mul_inner_nonpos
+
+/-- info: 'MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isCentringMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isCentringMeasure
+
+/-- info: 'MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isEMM' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isEMM
+
+/-- info: 'MathFinLib.OnePeriodVector.isOptimalPortfolio_neg_exp_iff_isCentringMeasure_tilted'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.isOptimalPortfolio_neg_exp_iff_isCentringMeasure_tilted
+
+/-- info: 'MathFinLib.OnePeriodVector.exists_isCentringMeasure_tilted_iff_noArbitrage' depends on
+axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.exists_isCentringMeasure_tilted_iff_noArbitrage
+
+/-- info: 'MathFinLib.OnePeriodVector.exists_forall_potential_le_iff_noArbitrage' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.exists_forall_potential_le_iff_noArbitrage
+
+/-- info: 'MathFinLib.OnePeriodVector.forall_potential_le_iff_isCentringMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OnePeriodVector.forall_potential_le_iff_isCentringMeasure

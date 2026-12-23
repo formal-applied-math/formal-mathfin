@@ -49,6 +49,7 @@ public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
+public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
@@ -179,6 +180,8 @@ Each application states what the library supplies and what it does not.
   two-position Gaussian book.
 * `Applications.HJMBondFinancing`: buy a one-year bond with a bank loan in the Ho–Lee model, and
   find the standard deviation of the discounted position at each date.
+* `Applications.HeavyTailedClaims`: how many contracts an insurer with exponential utility writes on
+  three claims; its marginal utility prices an exponential claim and not two with heavier tails.
 * `Applications.HedgedShortfallCapital`: expected-shortfall capital for a claim cash and one asset
   cannot replicate, 2/3 without trading and 1/3 with the best hedge, and a level at which it is
   not bounded below.

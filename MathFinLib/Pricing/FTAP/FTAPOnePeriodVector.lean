@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Probability.Martingales.EquivMeasure
 public import MathFinLib.Probability.Martingales.TimeChange
 public import MathFinLib.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.FTAP.OnePeriodUtility
 public import MathFinLib.Pricing.NoArbitrageCore
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -29,27 +29,29 @@ probability space `(Ω, P)`: no arbitrage ⟺ there is an equivalent martingale 
 This is the `d`-asset generalisation of the scalar `Pricing/FTAP/FTAPOnePeriod.lean`, which is
 its `F = ℝ` corollary and has no proofs of its own. The forward direction is
 `MathFinLib.IsEMM.noArbitrage` (`Pricing/FTAP/FTAP.lean`) at horizon `1`.
-Because `θ` ranges over the **finite-dimensional** `F`, the equivalent martingale measure
-is **explicit**: the backward direction minimises the smooth convex softplus
-potential `θ ↦ E[log(1 + exp⟪θ,Y⟫)]`. The
-potential is constant along the **gains kernel** `N = {θ : ⟪θ,Y⟫ = 0 a.e.}` (the
-redundant portfolio directions) and, under no arbitrage, coercive on its orthogonal
-complement `Nᗮ`; so a minimiser `θ*` exists on `Nᗮ` and, because the potential is flat
-along `N`, is a *global* minimiser. Its first-order condition `E[Y · σ(⟪θ*,Y⟫)] = 0`
-(with `σ` the logistic function) hands back a strictly-positive bounded weight
-`z = σ(⟪θ*,Y⟫)` whose normalisation `z / E[z]` is the EMM density: a bounded
-`(0,1)`-valued logistic tilt, the softplus analogue of the exponential Esscher measure
-rather than the Esscher measure itself. No Hahn–Banach, no L⁰-cone closedness, no
-measurable selection; those are needed only for the general-Ω **multi-period** DMW.
+
+The backward direction is the optimal portfolio of one investor. `x ↦ -softplus (-x)`, with
+`softplus u = log (1 + eᵘ)`, is a strictly increasing and strictly concave utility bounded above,
+and its expected disutility at a portfolio is the **softplus potential** `θ ↦ E[log(1 + exp⟪θ,Y⟫)]`
+at the opposite one. So the theorems of `Pricing/FTAP/OnePeriodUtility.lean` say, for an integrable
+`Y`, that the potential has a minimiser `θ*` if and only if there is no arbitrage
+(`exists_forall_potential_le_iff_noArbitrage`), and that the minimisers are the portfolios whose
+logistic weight `σ(⟪θ*,Y⟫) ∈ (0, 1)`, normalised, is the density of an equivalent martingale measure
+(`forall_potential_le_iff_isCentringMeasure`). The measure is **explicit**: a bounded logistic tilt,
+the softplus analogue of the exponential Esscher measure of
+`exists_isCentringMeasure_tilted_iff_noArbitrage` rather than the Esscher measure itself, which
+needs exponential moments. A `Y` that is not integrable is first made so by the equivalent change of
+measure with density proportional to `(1 + ‖Y‖)⁻¹`. No Hahn–Banach, no L⁰-cone closedness, no
+measurable selection.
 
 ## Scope
 
-One trading period, a **finite-dimensional** market `F`, **trivial `ℱ₀`** (constant `θ`),
-and an arbitrary `(Ω, P)`. **No non-redundancy hypothesis**: redundant assets (a `θ ≠ 0`
-with `⟪θ,Y⟫ = 0` a.e.) are absorbed by minimising the potential over the gains kernel's
-orthogonal complement, where coercivity is recovered. Out of scope (the remaining open
-rung): the general-Ω **multi-period** DMW (predictable `L⁰(ℱ_t)`-strategies and the L⁰
-gains-cone closedness).
+One trading period, a **finite-dimensional** market `F`, **trivial `ℱ₀`** (constant `θ`), and an
+arbitrary `(Ω, P)`. **No non-redundancy hypothesis**: redundant assets (a `θ ≠ 0` with `⟪θ,Y⟫ = 0`
+a.e.) leave the potential unchanged, and the existence theorem for optimal portfolios allows for
+them. The theorem for finitely many periods and predictable strategies is
+`Pricing/FTAP/DalangMortonWillinger.lean`; it uses the potential of this file with a quadratic
+penalty (`Pricing/FTAP/TikhonovPotential.lean`) and a measurable selection of its minimisers.
 
 ## The one-period EMM of the library
 
@@ -73,17 +75,22 @@ encodings are proved equivalent to it, and the continuous-time notion restricts 
 
 ## Main definitions
 
-* `NoArbitrage`: any constant portfolio `θ ∈ F` whose gain `⟪θ, Y⟫` is `P`-a.e. nonnegative has
-  `⟪θ, Y⟫ = 0` a.e.
-* `IsCentringMeasure`: `Q ~ P`, `Y` is `Q`-integrable and `E_Q[Y] = 0 ∈ F`.
-* `gainsKernel`: the subspace `{θ : ⟪θ, Y⟫ = 0 a.e.}` of portfolios with a.e. zero gain.
+`NoArbitrage`, `IsCentringMeasure` and `gainsKernel` are in `Pricing/FTAP/OnePeriodUtility.lean`.
+
 * `softplus`, `logistic`: `log (1 + eᵘ)` and its derivative `eᵘ / (1 + eᵘ)`.
-* `potential`: the softplus potential `θ ↦ ∫ softplus ⟪θ, Y⟫ ∂P`, whose minimiser's first-order
-  condition produces the equivalent martingale measure.
+* `potential`: the softplus potential `θ ↦ ∫ softplus ⟪θ, Y⟫ ∂P`, whose minimisers give the
+  equivalent martingale measures with a logistic density.
 
 ## Main results
 
-* `MathFinLib.OnePeriodVector.ftap_one_period_vector`
+* `ftap_one_period_vector`: no arbitrage iff there is an equivalent martingale measure.
+* `exists_forall_potential_le_iff_noArbitrage`: for an integrable `Y`, the potential has a minimiser
+  iff there is no arbitrage.
+* `forall_potential_le_iff_isCentringMeasure`: for an integrable `Y`, `θ` minimises the potential
+  iff the normalised logistic weight at `θ` is the density of an equivalent martingale measure.
+* `isEMM_one_iff_isCentringMeasure`: the one-period notion is the discrete-time one at horizon `1`.
+* `isOptimalPortfolio_iff_isEMM`: a portfolio is optimal iff marginal utility at its wealth,
+  normalised, is the density of an equivalent martingale measure of the one-step market.
 
 ## References
 
@@ -105,20 +112,6 @@ open MeasureTheory
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω) [IsProbabilityMeasure P]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [MeasurableSpace F] [BorelSpace F] (Y : Ω → F)
-
-/-- **No arbitrage** (finite-dim market, one period): no constant portfolio `θ ∈ F` turns
-zero cost into a sure non-negative discounted gain `⟪θ, Y⟫` with a chance of profit —
-any `θ` whose gain `⟪θ, Y⟫` is `≥ 0` a.e. already has `⟪θ, Y⟫ = 0` a.e. -/
-def NoArbitrage : Prop :=
-  ∀ θ : F, 0 ≤ᵐ[P] (fun ω ↦ inner ℝ θ (Y ω)) →
-    (fun ω ↦ inner ℝ θ (Y ω)) =ᵐ[P] 0
-
-/-- **Equivalent martingale measure** (one period, finite-dim): `Q ~ P`, `Y` is
-`Q`-integrable, and `E_Q[Y] = 0 ∈ F`. The library's canonical one-period notion; see the
-module docstring for the encodings proved equivalent to it. -/
-structure IsCentringMeasure (Q : Measure Ω) : Prop extends IsEquivProbMeasure P Q where
-  int  : Integrable Y Q
-  fair : ∫ ω, Y ω ∂Q = 0
 
 omit [MeasurableSpace F] [BorelSpace F] [IsProbabilityMeasure P] in
 /-- **At horizon `1` the discrete-time EMM is the vector one-period EMM.** On a general sample
@@ -158,6 +151,25 @@ theorem isEMM_one_iff_isCentringMeasure {𝓕 : Filtration ℕ mΩ} {S : ℕ →
     rw [integral_sub hI1 hI0, hc, integral_const, probReal_univ, one_smul] at hfair
     exact Filter.Eventually.of_forall fun _ ↦ (sub_eq_zero.mp hfair).symm
 
+/-- **Marginal utility at an optimal wealth is the density of an equivalent martingale measure of
+the one-step market.** Let `S` be an adapted discounted price with `𝓕 0 = ⊥`, `u` a concave,
+strictly increasing and differentiable utility, and `θ` a holding near which every holding has
+finite expected utility of the wealth `w + ⟪θ, S 1 − S 0⟫`. Then `θ` is optimal if and only if
+marginal utility at that wealth, normalised, is the density of an equivalent martingale measure up
+to the horizon `1`. This is `isOptimalPortfolio_iff_isCentringMeasure` for the excess return
+`S 1 − S 0`. -/
+theorem isOptimalPortfolio_iff_isEMM {𝓕 : Filtration ℕ mΩ} {S : ℕ → Ω → F}
+    (hS : StronglyAdapted 𝓕 S) (h0 : 𝓕 0 = ⊥) {u : ℝ → ℝ} (hu : ConcaveOn ℝ Set.univ u)
+    (hmono : StrictMono u) (hd : Differentiable ℝ u) {w : ℝ} {θ : F}
+    (hfin : ∀ᶠ θ' in nhds θ, Integrable (fun ω ↦ u (w + inner ℝ θ' ((S 1 - S 0) ω))) P) :
+    IsOptimalPortfolio P (S 1 - S 0) u w θ ↔
+      MathFinLib.IsEMM 𝓕 P S 1 (P.withDensity fun ω ↦ ENNReal.ofReal
+        (deriv u (w + inner ℝ θ ((S 1 - S 0) ω)) /
+          ∫ x, deriv u (w + inner ℝ θ ((S 1 - S 0) x)) ∂P)) :=
+  (isOptimalPortfolio_iff_isCentringMeasure
+    (((hS 1).mono (𝓕.le 1)).sub ((hS 0).mono (𝓕.le 0))).measurable.aemeasurable hu hmono hd
+      hfin).trans (isEMM_one_iff_isCentringMeasure P hS h0).symm
+
 omit [IsProbabilityMeasure P] in
 /-- **Forward direction**: an equivalent martingale measure precludes arbitrage. The one-period
 market is the horizon-`1` market with `𝓕 0 = ⊥`, the `F`-valued price `S 0 = 0`, `S 1 = Y` and the
@@ -189,10 +201,10 @@ theorem noArbitrage_of_isEMM (hY : Measurable Y) {Q : Measure Ω} (hQ : IsCentri
 
 /-! ### The softplus potential and its logistic derivative
 
-The backward direction minimises `θ ↦ ∫ softplus ⟪θ,Y⟫`; `softplus u = log(1+eᵘ)` is
-the smooth convex penalty whose derivative is the **logistic** `σ(u) = eᵘ/(1+eᵘ) ∈
-(0,1)`. The bounds `u⁺ ≤ softplus u ≤ |u| + log 2` give coercivity and integrability;
-`σ ∈ (0,1)` gives the uniform `L¹` domination for differentiating under the integral. -/
+`softplus u = log(1+eᵘ)` is the smooth convex penalty whose derivative is the **logistic**
+`σ(u) = eᵘ/(1+eᵘ) ∈ (0,1)`. The bound `0 ≤ softplus u ≤ |u| + log 2` gives integrability of the
+potential's integrand for an integrable `Y`; `σ ∈ (0,1)` gives the uniform `L¹` domination for
+differentiating under the integral, which `Pricing/FTAP/TikhonovPotential.lean` uses. -/
 
 /-- Softplus penalty `log(1 + eᵘ)`. -/
 noncomputable def softplus (u : ℝ) : ℝ := Real.log (1 + Real.exp u)
@@ -207,16 +219,6 @@ lemma logistic_lt_one (u : ℝ) : logistic u < 1 := by
 
 lemma softplus_nonneg (u : ℝ) : 0 ≤ softplus u := by
   rw [softplus]; exact Real.log_nonneg (by linarith [Real.exp_pos u])
-
-lemma self_le_softplus (u : ℝ) : u ≤ softplus u := by
-  rw [softplus]
-  calc u = Real.log (Real.exp u) := (Real.log_exp u).symm
-    _ ≤ Real.log (1 + Real.exp u) :=
-        Real.log_le_log (Real.exp_pos u) (by linarith [Real.exp_pos u])
-
-/-- `u⁺ = max u 0 ≤ softplus u`: the lower bound powering coercivity of the potential. -/
-lemma posPart_le_softplus (u : ℝ) : max u 0 ≤ softplus u :=
-  max_le (self_le_softplus u) (softplus_nonneg u)
 
 /-- `softplus u ≤ |u| + log 2`: the linear-growth upper bound giving `L¹`-integrability. -/
 lemma softplus_le (u : ℝ) : softplus u ≤ |u| + Real.log 2 := by
@@ -247,8 +249,8 @@ lemma continuous_logistic : Continuous logistic := by
   have hpos : ∀ u : ℝ, (0 : ℝ) < 1 + Real.exp u := fun u ↦ by positivity
   exact Real.continuous_exp.div (continuous_const.add Real.continuous_exp) (fun u ↦ (hpos u).ne')
 
-/-- The **softplus potential** `f(θ) = ∫ softplus⟪θ,Y⟫ ∂P`, minimised in the backward
-direction; its first-order condition produces the equivalent martingale measure. -/
+/-- The **softplus potential** `f(θ) = ∫ softplus⟪θ,Y⟫ ∂P`. It has a minimiser exactly when there is
+no arbitrage, and a minimiser gives an equivalent martingale measure, both for an integrable `Y`. -/
 noncomputable def potential (θ : F) : ℝ :=
   ∫ ω, softplus (inner ℝ θ (Y ω)) ∂P
 
@@ -368,348 +370,134 @@ lemma integrable_posPart_inner (hYint : Integrable Y P) (θ : F) :
   exact ⟨(le_abs_self _).trans (abs_real_inner_le_norm θ (Y ω)), by positivity⟩
 
 omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
-/-- The positive-gain average `g(θ) = ∫⟪θ,Y⟫⁺ ∂P` is continuous. It lower-bounds the
-potential (`softplus s ≥ s⁺`) and drives the coercivity argument. -/
+/-- The positive-gain average `g(θ) = ∫⟪θ,Y⟫⁺ ∂P` is continuous. -/
 lemma continuous_gainsPos (hYint : Integrable Y P) :
     Continuous (fun θ ↦ ∫ ω, max (inner ℝ θ (Y ω)) 0 ∂P) :=
   (lipschitzWith_integral_inner P Y Lp.lipschitzWith_pos_part
     (integrable_posPart_inner P Y hYint) hYint).continuous
 
-/-! ### The gains kernel and coercivity over its complement
+/-! ### The softplus investor
 
-`N = {θ : ⟪θ,Y⟫ = 0 a.e.}` is the linear subspace of **redundant** portfolio directions.
-The potential is constant along `N`, so the backward construction minimises it over the
-orthogonal complement `Nᗮ`, where no arbitrage makes it coercive. A minimiser on `Nᗮ` is
-automatically a *global* minimiser (the potential is `N`-translation-invariant), so no
-non-redundancy hypothesis is required. -/
+`x ↦ -softplus (-x)` is a utility function: strictly increasing, strictly concave, bounded above by
+`0`, with marginal utility `σ(-x) ∈ (0, 1)`. Its expected disutility at the portfolio `θ` is the
+potential at `-θ`, so the theorems on optimal portfolios (`OnePeriodUtility.lean`) are statements
+about minimisers of the potential. For an integrable `Y` every portfolio has finite expected
+utility, because `softplus` grows linearly. -/
 
-/-- The **gains kernel** `N = {θ : ⟪θ,Y⟫ = 0 a.e.}`: portfolios whose discounted gain is
-a.e. zero. A linear subspace of `F`; the market is non-redundant iff `N = ⊥`. -/
-def gainsKernel : Submodule ℝ F where
-  carrier := {θ | (fun ω ↦ inner ℝ θ (Y ω)) =ᵐ[P] 0}
-  zero_mem' := by
-    change (fun ω ↦ inner ℝ (0 : F) (Y ω)) =ᵐ[P] 0
-    filter_upwards with ω; simp
-  add_mem' := by
-    intro a b ha hb
-    change (fun ω ↦ inner ℝ (a + b) (Y ω)) =ᵐ[P] 0
-    have ha' : (fun ω ↦ inner ℝ a (Y ω)) =ᵐ[P] 0 := ha
-    have hb' : (fun ω ↦ inner ℝ b (Y ω)) =ᵐ[P] 0 := hb
-    filter_upwards [ha', hb'] with ω ea eb
-    simp only [Pi.zero_apply] at ea eb ⊢
-    rw [inner_add_left, ea, eb, add_zero]
-  smul_mem' := by
-    intro c b hb
-    change (fun ω ↦ inner ℝ (c • b) (Y ω)) =ᵐ[P] 0
-    have hb' : (fun ω ↦ inner ℝ b (Y ω)) =ᵐ[P] 0 := hb
-    filter_upwards [hb'] with ω eb
-    simp only [Pi.zero_apply] at eb ⊢
-    rw [real_inner_smul_left, eb, mul_zero]
+/-- The logistic function is strictly increasing. -/
+lemma strictMono_logistic : StrictMono logistic := fun a b h ↦ by
+  rw [logistic, logistic, div_lt_div_iff₀ (by positivity) (by positivity)]
+  linarith [Real.exp_lt_exp.2 h]
 
-omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
-@[simp] lemma mem_gainsKernel {θ : F} :
-    θ ∈ gainsKernel P Y ↔ (fun ω ↦ inner ℝ θ (Y ω)) =ᵐ[P] 0 := Iff.rfl
+/-- The marginal utility of `x ↦ -softplus (-x)` is `σ(-x)`. -/
+lemma hasDerivAt_neg_softplus_neg (x : ℝ) :
+    HasDerivAt (fun x ↦ -softplus (-x)) (logistic (-x)) x := by
+  simpa using ((hasDerivAt_softplus (-x)).comp x (hasDerivAt_neg x)).fun_neg
 
-omit [MeasurableSpace F] [BorelSpace F] in
-/-- **Coercivity** of the potential on `Nᗮ` (no arbitrage). The positive gain average
-`g(θ) = ∫⟪θ,Y⟫⁺` is positive on `Nᗮ \ {0}` (no arbitrage, plus `N ⊓ Nᗮ = ⊥`), continuous
-and positively homogeneous; its minimum `c` over the unit sphere of `Nᗮ` is positive, and
-`softplus s ≥ s⁺` gives `c‖θ‖ ≤ f(θ)` for `θ ∈ Nᗮ`. -/
-lemma exists_pos_lower_bound (hYint : Integrable Y P) (hNA : NoArbitrage P Y)
-    (hNbot : (gainsKernel P Y)ᗮ ≠ ⊥) :
-    ∃ c > 0, ∀ θ ∈ (gainsKernel P Y)ᗮ, c * ‖θ‖ ≤ potential P Y θ := by
-  set N := gainsKernel P Y
-  set g : F → ℝ := fun θ ↦ ∫ ω, max (inner ℝ θ (Y ω)) 0 ∂P with hg
-  have hg_nonneg : ∀ θ, 0 ≤ g θ := fun θ ↦ integral_nonneg fun ω ↦ le_max_right _ _
-  -- `g` is positive on `Nᗮ \ {0}`
-  have hg_pos : ∀ θ ∈ Nᗮ, θ ≠ 0 → 0 < g θ := by
-    intro θ hθK hθ
-    refine (hg_nonneg θ).lt_of_ne fun h ↦ hθ ?_
-    have hmax : (fun ω ↦ max (inner ℝ θ (Y ω)) 0) =ᵐ[P] 0 :=
-      (integral_eq_zero_iff_of_nonneg_ae (Filter.Eventually.of_forall fun ω ↦ le_max_right _ _)
-        (integrable_posPart_inner P Y hYint θ)).mp h.symm
-    have hnonpos : (fun ω ↦ inner ℝ θ (Y ω)) ≤ᵐ[P] 0 := by
-      filter_upwards [hmax] with ω hm
-      have hle : inner ℝ θ (Y ω) ≤ max (inner ℝ θ (Y ω)) 0 := le_max_left _ _
-      simp only [Pi.zero_apply] at hm ⊢; rwa [hm] at hle
-    have hneg := hNA (-θ) (by
-      filter_upwards [hnonpos] with ω h
-      simp only [Pi.zero_apply] at h ⊢; rw [inner_neg_left]; linarith)
-    have hθN : θ ∈ N := by
-      change (fun ω ↦ inner ℝ θ (Y ω)) =ᵐ[P] 0
-      filter_upwards [hneg] with ω hh
-      simp only [Pi.zero_apply, inner_neg_left] at hh ⊢; linarith
-    exact inner_self_eq_zero.mp (N.inner_right_of_mem_orthogonal hθN hθK)
-  -- `g` is positively homogeneous
-  have hg_hom : ∀ (r : ℝ), 0 ≤ r → ∀ θ, g (r • θ) = r * g θ := by
-    intro r hr θ
-    simp only [hg]
-    rw [← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-    change max (inner ℝ (r • θ) (Y ω)) 0 = r * max (inner ℝ θ (Y ω)) 0
-    rw [real_inner_smul_left]
-    rcases le_total 0 (inner ℝ θ (Y ω)) with hs | hs
-    · rw [max_eq_left hs, max_eq_left (mul_nonneg hr hs)]
-    · rw [max_eq_right hs, max_eq_right (mul_nonpos_of_nonneg_of_nonpos hr hs), mul_zero]
-  -- minimum of `g` over the unit sphere of `Nᗮ` is positive
-  have hScompact : IsCompact ((Nᗮ : Set F) ∩ Metric.sphere 0 1) :=
-    (isCompact_sphere 0 1).inter_left Nᗮ.closed_of_finiteDimensional
-  have hSne : ((Nᗮ : Set F) ∩ Metric.sphere 0 1).Nonempty := by
-    obtain ⟨v, hvK, hv0⟩ := (Submodule.ne_bot_iff _).mp hNbot
-    have hvnorm : 0 < ‖v‖ := norm_pos_iff.mpr hv0
-    refine ⟨(‖v‖⁻¹ : ℝ) • v, Nᗮ.smul_mem _ hvK, ?_⟩
-    rw [Metric.mem_sphere, dist_zero_right, norm_smul, norm_inv, Real.norm_eq_abs,
-      abs_of_pos hvnorm, inv_mul_cancel₀ hvnorm.ne']
-  obtain ⟨u₀, hu₀mem, hu₀min⟩ :=
-    hScompact.exists_isMinOn hSne (continuous_gainsPos P Y hYint).continuousOn
-  obtain ⟨hu₀K, hu₀S⟩ := hu₀mem
-  have hu₀ne : u₀ ≠ 0 := fun h ↦ by
-    rw [Metric.mem_sphere, h, dist_self] at hu₀S; exact one_ne_zero hu₀S.symm
-  refine ⟨g u₀, hg_pos u₀ hu₀K hu₀ne, fun θ hθK ↦ ?_⟩
-  have hpg : g θ ≤ potential P Y θ := by
-    rw [hg, potential]
-    exact integral_mono_ae (integrable_posPart_inner P Y hYint θ)
-      (integrable_softplus_inner P Y hYint θ)
-      (Filter.Eventually.of_forall fun ω ↦ posPart_le_softplus _)
-  refine le_trans ?_ hpg
-  rcases eq_or_ne θ 0 with rfl | hθ
-  · simpa using hg_nonneg 0
-  · have hθ0 : (0 : ℝ) < ‖θ‖ := norm_pos_iff.mpr hθ
-    have hunit : (‖θ‖⁻¹ : ℝ) • θ ∈ (Nᗮ : Set F) ∩ Metric.sphere 0 1 := by
-      refine ⟨Nᗮ.smul_mem _ hθK, ?_⟩
-      rw [Metric.mem_sphere, dist_zero_right, norm_smul, norm_inv, Real.norm_eq_abs,
-        abs_of_pos hθ0, inv_mul_cancel₀ hθ0.ne']
-    calc g u₀ * ‖θ‖ = ‖θ‖ * g u₀ := mul_comm _ _
-      _ ≤ ‖θ‖ * g ((‖θ‖⁻¹ : ℝ) • θ) :=
-          mul_le_mul_of_nonneg_left (isMinOn_iff.mp hu₀min _ hunit) hθ0.le
-      _ = g θ := by
-          rw [hg_hom ‖θ‖⁻¹ (inv_nonneg.mpr hθ0.le) θ, ← mul_assoc, mul_inv_cancel₀ hθ0.ne', one_mul]
+lemma deriv_neg_softplus_neg : deriv (fun x ↦ -softplus (-x)) = fun x ↦ logistic (-x) :=
+  funext fun x ↦ (hasDerivAt_neg_softplus_neg x).deriv
 
-omit [MeasurableSpace F] [BorelSpace F] in
-/-- **The potential attains a global minimum** (no arbitrage). On `Nᗮ`, coercivity makes
-the minimum over a large closed ball global; and the potential is constant along `N`
-(`⟪n,Y⟫ = 0` a.e.), so a minimiser over `Nᗮ` minimises over all of `F` after the
-decomposition `θ = n + z`, `n ∈ N`, `z ∈ Nᗮ`. -/
-lemma exists_global_min_potential (hYint : Integrable Y P) (hNA : NoArbitrage P Y)
-    (hNbot : (gainsKernel P Y)ᗮ ≠ ⊥) :
-    ∃ θ₀, ∀ θ, potential P Y θ₀ ≤ potential P Y θ := by
-  set N := gainsKernel P Y
-  obtain ⟨c, hc, hlb⟩ := exists_pos_lower_bound P Y hYint hNA hNbot
-  -- the potential is constant along `N`
-  have hinv : ∀ ψ : F, ∀ n ∈ N, potential P Y (ψ + n) = potential P Y ψ := by
-    intro ψ n hn
-    have hn' : (fun ω ↦ inner ℝ n (Y ω)) =ᵐ[P] 0 := hn
-    refine integral_congr_ae ?_
-    filter_upwards [hn'] with ω he
-    simp only [Pi.zero_apply] at he
-    show softplus (inner ℝ (ψ + n) (Y ω)) = softplus (inner ℝ ψ (Y ω))
-    rw [inner_add_left, he, add_zero]
-  -- minimise over the compact set `Nᗮ ∩ closedBall 0 R`
-  have hp0 : 0 ≤ potential P Y 0 := integral_nonneg fun ω ↦ softplus_nonneg _
-  set R : ℝ := potential P Y 0 / c with hRdef
-  have hR0 : 0 ≤ R := div_nonneg hp0 hc.le
-  have hKcompact : IsCompact ((Nᗮ : Set F) ∩ Metric.closedBall 0 R) :=
-    (isCompact_closedBall 0 R).inter_left Nᗮ.closed_of_finiteDimensional
-  have hKne : ((Nᗮ : Set F) ∩ Metric.closedBall 0 R).Nonempty :=
-    ⟨0, Nᗮ.zero_mem, Metric.mem_closedBall_self hR0⟩
-  obtain ⟨θ₀, hθ₀mem, hθ₀min⟩ :=
-    hKcompact.exists_isMinOn hKne (continuous_potential P Y hYint).continuousOn
-  obtain ⟨hθ₀K, _⟩ := hθ₀mem
-  have hcR : c * R = potential P Y 0 := by rw [hRdef]; field_simp
-  -- θ₀ minimises over all of `Nᗮ` (coercivity escapes the ball)
-  have hθ₀minK : ∀ θ ∈ Nᗮ, potential P Y θ₀ ≤ potential P Y θ := by
-    intro θ hθK
-    rcases le_or_gt ‖θ‖ R with hle | hlt
-    · exact isMinOn_iff.mp hθ₀min θ ⟨hθK, by rw [Metric.mem_closedBall, dist_zero_right]; exact hle⟩
-    · calc potential P Y θ₀
-          ≤ potential P Y 0 := isMinOn_iff.mp hθ₀min 0 ⟨Nᗮ.zero_mem, Metric.mem_closedBall_self hR0⟩
-        _ = c * R := hcR.symm
-        _ ≤ c * ‖θ‖ := mul_le_mul_of_nonneg_left hlt.le hc.le
-        _ ≤ potential P Y θ := hlb θ hθK
-  -- lift to all of `F`: `f(θ) = f(z) ≥ f(θ₀)` for the `Nᗮ`-component `z` of `θ`
-  refine ⟨θ₀, fun θ ↦ ?_⟩
-  obtain ⟨n, hn, z, hz, hnz⟩ : ∃ n ∈ N, ∃ z ∈ Nᗮ, n + z = θ := by
-    have hmem : θ ∈ N ⊔ Nᗮ := by
-      rw [Submodule.sup_orthogonal_of_hasOrthogonalProjection]; trivial
-    exact Submodule.mem_sup.mp hmem
-  have hfθ : potential P Y θ = potential P Y z := by
-    rw [← hnz, add_comm n z, hinv z n hn]
-  rw [hfθ]; exact hθ₀minK z hz
+/-- The utility `x ↦ -softplus (-x)` is strictly concave: its derivative `σ(-x)` is strictly
+decreasing. -/
+lemma strictConcaveOn_neg_softplus_neg :
+    StrictConcaveOn ℝ Set.univ fun x ↦ -softplus (-x) :=
+  StrictAnti.strictConcaveOn_univ_of_deriv (continuous_softplus.comp continuous_neg).neg (by
+    rw [deriv_neg_softplus_neg]
+    exact fun a b h ↦ strictMono_logistic (neg_lt_neg h))
 
-/-- **First-order condition**. At a global minimiser `θ₀` of the potential, every
-directional derivative vanishes (`IsLocalMin.hasDerivAt_eq_zero`), so the gradient
-`∫ σ⟪θ₀,Y⟫ • Y` is the zero vector — the candidate density `z = σ⟪θ₀,Y⟫` makes `Y` fair. -/
-lemma integral_logistic_smul_eq_zero (hY : Measurable Y) (hYint : Integrable Y P)
-    {θ₀ : F} (hmin : ∀ θ, potential P Y θ₀ ≤ potential P Y θ) :
-    ∫ ω, logistic (inner ℝ θ₀ (Y ω)) • Y ω ∂P = 0 := by
-  -- every directional derivative at `θ₀` is `0`
-  have hdir : ∀ u, ∫ ω, logistic (inner ℝ θ₀ (Y ω)) * inner ℝ u (Y ω) ∂P = 0 := by
-    intro u
-    have hmin0 : IsLocalMin (fun t : ℝ ↦ potential P Y (θ₀ + t • u)) 0 :=
-      Filter.Eventually.of_forall fun t ↦ by simp only [zero_smul, add_zero]; exact hmin _
-    exact hmin0.hasDerivAt_eq_zero (hasDerivAt_potential_dir P Y hY hYint θ₀ u)
-  -- the gradient vector is `0`: it is `inner`-orthogonal to everything
-  have hGint : Integrable (fun ω ↦ logistic (inner ℝ θ₀ (Y ω)) • Y ω) P := by
-    refine Integrable.mono' hYint.norm
-      ((continuous_logistic.comp_aestronglyMeasurable
-        ((continuous_const.inner continuous_id).comp_aestronglyMeasurable
-          hYint.aestronglyMeasurable)).smul hYint.aestronglyMeasurable)
-      (Filter.Eventually.of_forall fun ω ↦ ?_)
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (logistic_pos _)]
-    exact mul_le_of_le_one_left (norm_nonneg _) (logistic_lt_one _).le
-  have hGu : ∀ u, inner ℝ (∫ ω, logistic (inner ℝ θ₀ (Y ω)) • Y ω ∂P) u = 0 := by
-    intro u
-    rw [real_inner_comm, ← integral_inner hGint]
-    simp_rw [real_inner_smul_right]
-    exact hdir u
-  exact inner_self_eq_zero.mp (hGu _)
+/-- The utility `x ↦ -softplus (-x)` is strictly increasing: its derivative is positive. -/
+lemma strictMono_neg_softplus_neg : StrictMono fun x ↦ -softplus (-x) :=
+  strictMono_of_deriv_pos fun x ↦ by rw [deriv_neg_softplus_neg]; exact logistic_pos _
 
-/-- **Integrable backward direction** (finite-dim market). For an integrable `Y`, no
-arbitrage gives an equivalent martingale measure. If `Y =ᵐ 0` (every direction redundant)
-then `Q = P`; otherwise the logistic density `z = σ⟪θ₀,Y⟫` at the potential's global
-minimiser is strictly positive, bounded, and fair, so `Q = P.withDensity (z / ∫z)` is the
-EMM. -/
-theorem exists_isEMM_of_noArbitrage_integrable (hY : Measurable Y) (hYint : Integrable Y P)
-    (hNA : NoArbitrage P Y) :
+variable {P Y}
+
+omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
+/-- For an integrable `Y`, a portfolio `θ` is optimal for the utility `x ↦ -softplus (-x)` from zero
+capital if and only if `-θ` minimises the softplus potential. -/
+lemma isOptimalPortfolio_neg_softplus_neg_iff (hYint : Integrable Y P) {θ : F} :
+    IsOptimalPortfolio P Y (fun x ↦ -softplus (-x)) 0 θ ↔
+      ∀ θ', potential P Y (-θ) ≤ potential P Y θ' := by
+  have hval (θ : F) : ∫ ω, -softplus (-(0 + inner ℝ θ (Y ω))) ∂P = -potential P Y (-θ) := by
+    simp only [potential, zero_add, inner_neg_left, integral_neg]
+  have hint (θ : F) : Integrable (fun ω ↦ -softplus (-(0 + inner ℝ θ (Y ω)))) P := by
+    simpa only [zero_add, inner_neg_left] using (integrable_softplus_inner P Y hYint (-θ)).fun_neg
+  refine ⟨fun h θ' ↦ ?_, fun h ↦ ⟨hint θ, fun θ' _ ↦ ?_⟩⟩
+  · have := h.isMaxOn (hint (-θ'))
+    simp only [Set.mem_ofPred_eq, hval, neg_neg] at this
+    exact neg_le_neg_iff.1 this
+  · simp only [Set.mem_ofPred_eq, hval]
+    exact neg_le_neg (h _)
+
+/-- **The softplus potential of an integrable `Y` has a minimiser if and only if there is no
+arbitrage**: `exists_isOptimalPortfolio_iff_noArbitrage` for the utility `x ↦ -softplus (-x)`. -/
+theorem exists_forall_potential_le_iff_noArbitrage (hYint : Integrable Y P) :
+    (∃ θ₀, ∀ θ, potential P Y θ₀ ≤ potential P Y θ) ↔ NoArbitrage P Y := by
+  rw [← exists_isOptimalPortfolio_iff_noArbitrage hYint.aemeasurable
+    strictConcaveOn_neg_softplus_neg.concaveOn strictMono_neg_softplus_neg
+    ⟨0, by rintro _ ⟨x, rfl⟩; exact neg_nonpos.2 (softplus_nonneg _)⟩ 0]
+  simp only [isOptimalPortfolio_neg_softplus_neg_iff hYint]
+  exact ⟨fun ⟨θ, h⟩ ↦ ⟨-θ, by rwa [neg_neg]⟩, fun ⟨θ, h⟩ ↦ ⟨-θ, h⟩⟩
+
+/-- **The minimisers of the softplus potential are the logistic pricing measures.** For an
+integrable `Y`, `θ₀` minimises the potential if and only if the density `σ⟪θ₀, Y⟫`, normalised, is
+that of an equivalent martingale measure: `isOptimalPortfolio_iff_isCentringMeasure` for the utility
+`x ↦ -softplus (-x)`. -/
+theorem forall_potential_le_iff_isCentringMeasure (hYint : Integrable Y P) {θ₀ : F} :
+    (∀ θ, potential P Y θ₀ ≤ potential P Y θ) ↔
+      IsCentringMeasure P Y (P.withDensity fun ω ↦ ENNReal.ofReal
+        (logistic (inner ℝ θ₀ (Y ω)) / ∫ x, logistic (inner ℝ θ₀ (Y x)) ∂P)) := by
+  have h := isOptimalPortfolio_neg_softplus_neg_iff hYint (θ := -θ₀)
+  rw [neg_neg] at h
+  rw [← h, isOptimalPortfolio_iff_isCentringMeasure hYint.aemeasurable
+    strictConcaveOn_neg_softplus_neg.concaveOn strictMono_neg_softplus_neg
+    (fun x ↦ (hasDerivAt_neg_softplus_neg x).differentiableAt) (.of_forall fun θ ↦ by
+      simpa only [zero_add, inner_neg_left] using
+        (integrable_softplus_inner P Y hYint (-θ)).fun_neg)]
+  simp only [deriv_neg_softplus_neg, zero_add, inner_neg_left, neg_neg]
+
+variable (P Y)
+
+/-- **Integrable backward direction** (finite-dim market). For an integrable `Y`, no arbitrage gives
+an equivalent martingale measure: its density is the logistic weight `σ⟪θ₀, Y⟫`, normalised, at a
+minimiser `θ₀` of the softplus potential. -/
+theorem exists_isEMM_of_noArbitrage_integrable (hYint : Integrable Y P) (hNA : NoArbitrage P Y) :
+    ∃ Q, IsCentringMeasure P Y Q :=
+  have ⟨_, hmin⟩ := (exists_forall_potential_le_iff_noArbitrage hYint).2 hNA
+  ⟨_, (forall_potential_le_iff_isCentringMeasure hYint).1 hmin⟩
+
+/-- **General backward direction** (finite-dim market, integrability dropped). For an a.e.
+measurable `Y`, no arbitrage gives an EMM. Pass to the equivalent probability measure `P̃` whose
+density is the weight `(1 + ‖Y‖)⁻¹`, normalised, under which `Y` is integrable; no arbitrage is an
+a.e. notion preserved by `P̃ ~ P`, so the integrable backward direction applies, and `Q ~ P̃ ~ P` by
+transitivity. -/
+theorem exists_isEMM_of_noArbitrage (hY : AEMeasurable Y P) (hNA : NoArbitrage P Y) :
     ∃ Q, IsCentringMeasure P Y Q := by
-  by_cases hY0 : (gainsKernel P Y)ᗮ = ⊥
-  · -- `Nᗮ = ⊥ ⟹ N = ⊤`: `Y` is a.e. orthogonal to every `θ`, so `E[Y] = 0` and `Q = P`
-    refine ⟨P, ⟨inferInstance, .rfl, .rfl⟩, hYint, ?_⟩
-    have hNtop : gainsKernel P Y = ⊤ := by
-      have hoo := Submodule.orthogonal_orthogonal (gainsKernel P Y)
-      rw [hY0, Submodule.bot_orthogonal_eq_top] at hoo
-      exact hoo.symm
-    have hall : ∀ θ : F, inner ℝ θ (∫ ω, Y ω ∂P) = (0 : ℝ) := by
-      intro θ
-      have hmem : θ ∈ gainsKernel P Y := by rw [hNtop]; exact Submodule.mem_top
-      have hθN : (fun ω ↦ inner ℝ θ (Y ω)) =ᵐ[P] 0 := (mem_gainsKernel P Y).mp hmem
-      calc inner ℝ θ (∫ ω, Y ω ∂P)
-          = ∫ ω, inner ℝ θ (Y ω) ∂P := (integral_inner hYint θ).symm
-        _ = 0 := by rw [integral_congr_ae hθN]; simp
-    exact inner_self_eq_zero.mp (hall _)
-  · obtain ⟨θ₀, hmin⟩ := exists_global_min_potential P Y hYint hNA hY0
-    have hfair := integral_logistic_smul_eq_zero P Y hY hYint hmin
-    set z : Ω → ℝ := fun ω ↦ logistic (inner ℝ θ₀ (Y ω))
-    have hzpos : ∀ ω, 0 < z ω := fun ω ↦ logistic_pos _
-    have hzlt : ∀ ω, z ω < 1 := fun ω ↦ logistic_lt_one _
-    have hzmeas : Measurable z := continuous_logistic.measurable.comp (measurable_const.inner hY)
-    have hzint : Integrable z P :=
-      ⟨hzmeas.aestronglyMeasurable, HasFiniteIntegral.of_bounded
-        (Filter.Eventually.of_forall fun ω ↦ by
-          rw [Real.norm_eq_abs, abs_of_pos (hzpos ω)]; exact (hzlt ω).le)⟩
-    set ζ : ℝ := ∫ ω, z ω ∂P with hζ
-    have hζpos : 0 < ζ := by
-      rw [hζ, integral_pos_iff_support_of_nonneg_ae
-          (Filter.Eventually.of_forall fun ω ↦ (hzpos ω).le) hzint,
-        show Function.support z = Set.univ from Set.eq_univ_of_forall fun ω ↦ (hzpos ω).ne']
-      rw [measure_univ]; exact one_pos
-    set dens : Ω → ℝ := fun ω ↦ z ω / ζ with hdens
-    have hdpos : ∀ ω, 0 < dens ω := fun ω ↦ div_pos (hzpos ω) hζpos
-    have hdmeas : Measurable dens := hzmeas.div_const ζ
-    have hdint : Integrable dens P := hzint.div_const ζ
-    have hdsum : ∫ ω, dens ω ∂P = 1 := by
-      simp only [hdens, div_eq_inv_mul]
-      rw [integral_const_mul, ← hζ, inv_mul_cancel₀ hζpos.ne']
-    have hdbound : ∀ ω, dens ω ≤ ζ⁻¹ := fun ω ↦ by
-      rw [hdens, div_le_iff₀ hζpos, inv_mul_cancel₀ hζpos.ne']; exact (hzlt ω).le
-    set Q : Measure Ω := P.withDensity (fun ω ↦ ENNReal.ofReal (dens ω)) with hQ
-    have hofReal_meas : Measurable (fun ω ↦ ENNReal.ofReal (dens ω)) :=
-      ENNReal.measurable_ofReal.comp hdmeas
-    obtain ⟨hQprob, hQP, hPQ⟩ := isEquivProbMeasure_withDensity P hdpos hdint hdsum
-    rw [← hQ] at hQprob hQP hPQ
-    have := hQprob
-    have hdY_int : Integrable (fun ω ↦ dens ω • Y ω) P := by
-      refine Integrable.mono' (hYint.norm.const_mul ζ⁻¹)
-        (hdmeas.aestronglyMeasurable.smul hYint.aestronglyMeasurable)
-        (Filter.Eventually.of_forall fun ω ↦ ?_)
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (hdpos ω)]
-      exact mul_le_mul_of_nonneg_right (hdbound ω) (norm_nonneg _)
-    have hYintQ : Integrable Y Q := by
-      rw [hQ, integrable_withDensity_iff_integrable_smul' hofReal_meas
-        (Filter.Eventually.of_forall fun ω ↦ ENNReal.ofReal_lt_top)]
-      refine hdY_int.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
-      change dens ω • Y ω = (ENNReal.ofReal (dens ω)).toReal • Y ω
-      rw [ENNReal.toReal_ofReal (hdpos ω).le]
-    have hQfair : ∫ ω, Y ω ∂Q = 0 := by
-      rw [hQ, integral_withDensity_eq_integral_toReal_smul hofReal_meas
-        (Filter.Eventually.of_forall fun ω ↦ ENNReal.ofReal_lt_top)]
-      have heq : (fun ω ↦ (ENNReal.ofReal (dens ω)).toReal • Y ω)
-          = fun ω ↦ ζ⁻¹ • (z ω • Y ω) := by
-        funext ω
-        show (ENNReal.ofReal (dens ω)).toReal • Y ω = ζ⁻¹ • (z ω • Y ω)
-        rw [ENNReal.toReal_ofReal (hdpos ω).le]
-        change (z ω / ζ) • Y ω = ζ⁻¹ • (z ω • Y ω)
-        rw [div_eq_inv_mul, mul_smul]
-      rw [heq, integral_smul, hfair, smul_zero]
-    exact ⟨Q, ⟨hQprob, hQP, hPQ⟩, hYintQ, hQfair⟩
-
-/-- **General backward direction** (finite-dim market, integrability dropped). For a
-measurable `Y`, no arbitrage gives an EMM. Pass to the equivalent probability measure
-`P̃ = P.withDensity (w/κ)`, `w = (1+‖Y‖)⁻¹`, under which `Y` is integrable; no arbitrage is
-an a.e. notion preserved by `P̃ ~ P`, so the integrable backward direction applies, and
-`Q ~ P̃ ~ P` by transitivity. -/
-theorem exists_isEMM_of_noArbitrage (hY : Measurable Y) (hNA : NoArbitrage P Y) :
-    ∃ Q, IsCentringMeasure P Y Q := by
-  set w : Ω → ℝ := fun ω ↦ (1 + ‖Y ω‖)⁻¹ with hwdef
-  have hw_meas : Measurable w := (measurable_const.add hY.norm).inv
-  have hden_pos : ∀ ω, (0 : ℝ) < 1 + ‖Y ω‖ := fun ω ↦ by positivity
-  have hw_pos : ∀ ω, 0 < w ω := fun ω ↦ by simp only [hwdef]; exact inv_pos.mpr (hden_pos ω)
-  have hw_le_one : ∀ ω, w ω ≤ 1 := fun ω ↦ by
-    simp only [hwdef]; exact inv_le_one_of_one_le₀ (by linarith [norm_nonneg (Y ω)])
-  have hw_int : Integrable w P :=
-    ⟨hw_meas.aestronglyMeasurable, HasFiniteIntegral.of_bounded
-      (Filter.Eventually.of_forall fun ω ↦ by
-        rw [Real.norm_eq_abs, abs_of_pos (hw_pos ω)]; exact hw_le_one ω)⟩
-  set κ : ℝ := ∫ ω, w ω ∂P with hκdef
-  have hκ_pos : 0 < κ := by
-    rw [hκdef, integral_pos_iff_support_of_nonneg_ae
-        (Filter.Eventually.of_forall fun ω ↦ (hw_pos ω).le) hw_int,
-      show Function.support w = Set.univ from Set.eq_univ_of_forall fun ω ↦ (hw_pos ω).ne']
-    rw [measure_univ]; exact one_pos
-  set dens : Ω → ℝ := fun ω ↦ w ω / κ with hddef
-  have hd_meas : Measurable dens := hw_meas.div_const κ
-  have hd_pos : ∀ ω, 0 < dens ω := fun ω ↦ div_pos (hw_pos ω) hκ_pos
-  have hd_int : Integrable dens P := hw_int.div_const κ
-  have hd_sum : ∫ ω, dens ω ∂P = 1 := by
-    simp only [hddef, div_eq_inv_mul]
-    rw [integral_const_mul, ← hκdef, inv_mul_cancel₀ hκ_pos.ne']
-  set Pt : Measure Ω := P.withDensity (fun ω ↦ ENNReal.ofReal (dens ω)) with hPtdef
-  have hd_ofReal_meas : Measurable (fun ω ↦ ENNReal.ofReal (dens ω)) :=
-    ENNReal.measurable_ofReal.comp hd_meas
-  obtain ⟨hPt_prob, hPt_ll_P, hP_ll_Pt⟩ :=
-    isEquivProbMeasure_withDensity P hd_pos hd_int hd_sum
-  rw [← hPtdef] at hPt_prob hPt_ll_P hP_ll_Pt
-  have := hPt_prob
-  have hdY_int : Integrable (fun ω ↦ dens ω • Y ω) P := by
-    refine ⟨(hd_meas.aestronglyMeasurable.smul hY.aestronglyMeasurable),
-      HasFiniteIntegral.of_bounded (C := κ⁻¹) (Filter.Eventually.of_forall fun ω ↦ ?_)⟩
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (hd_pos ω)]
-    have h1 : w ω * ‖Y ω‖ ≤ 1 := by
-      simp only [hwdef, inv_mul_eq_div, div_le_one (hden_pos ω)]
-      linarith [norm_nonneg (Y ω)]
-    simp only [hddef, div_mul_eq_mul_div]
-    rw [div_le_iff₀ hκ_pos, inv_mul_cancel₀ hκ_pos.ne']; exact h1
-  have hYintPt : Integrable Y Pt := by
-    rw [hPtdef, integrable_withDensity_iff_integrable_smul' hd_ofReal_meas
-      (Filter.Eventually.of_forall fun ω ↦ ENNReal.ofReal_lt_top)]
-    refine hdY_int.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
-    change dens ω • Y ω = (ENNReal.ofReal (dens ω)).toReal • Y ω
-    rw [ENNReal.toReal_ofReal (hd_pos ω).le]
-  have hNAt : NoArbitrage Pt Y := fun θ h ↦
-    hPt_ll_P.ae_eq (hNA θ (hP_ll_Pt.ae_le h))
-  obtain ⟨Q, hQ⟩ := exists_isEMM_of_noArbitrage_integrable Pt Y hY hYintPt hNAt
-  exact ⟨Q, ⟨hQ.isProb, hQ.ac.trans hPt_ll_P, hP_ll_Pt.trans hQ.ac'⟩, hQ.int, hQ.fair⟩
+  have hpos (ω : Ω) : 0 < (1 + ‖Y ω‖)⁻¹ := by positivity
+  have hw : Integrable (fun ω ↦ (1 + ‖Y ω‖)⁻¹) P :=
+    .of_bound (hY.norm.const_add 1).inv.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ by
+      rw [Real.norm_of_nonneg (hpos ω).le]
+      exact inv_le_one_of_one_le₀ (by linarith [norm_nonneg (Y ω)]))
+  have hP := (isEquivProbMeasure_withDensity_div_integral_iff hpos).2 hw
+  have := hP.isProb
+  obtain ⟨Q, hQ⟩ := exists_isEMM_of_noArbitrage_integrable _ Y
+    ((integrable_withDensity_div_integral_iff hpos hw).2
+      (.of_bound (hw.aestronglyMeasurable.smul hY.aestronglyMeasurable) 1 (ae_of_all _ fun ω ↦ by
+        rw [norm_smul, Real.norm_of_nonneg (hpos ω).le, inv_mul_le_one₀ (by positivity)]
+        linarith)))
+    fun θ h ↦ hP.ac.ae_eq (hNA θ (hP.ac'.ae_le h))
+  exact ⟨Q, hQ.toIsEquivProbMeasure.comp hP, hQ.int, hQ.fair⟩
 
 /-- **One-period Fundamental Theorem of Asset Pricing**, finite-dimensional market, general
 `Ω`. For a measurable `F`-valued discounted excess return `Y` (`F = EuclideanSpace ℝ (Fin
 d)` is the `d`-asset case), no arbitrage holds iff there is an equivalent martingale
 measure `Q ~ P` with `Y` integrable and `E_Q[Y] = 0`. The backward direction is
-explicit: minimise the softplus potential over the gains kernel's orthogonal complement
-(its logistic weight is the density), needing no Hahn–Banach, no L⁰-cone closedness,
-no measurable selection, and **no non-redundancy hypothesis**. -/
+explicit: the density is the marginal utility at an optimal wealth, for the utility
+`x ↦ -softplus (-x)` and, when `Y` is not integrable, an equivalent reference measure that makes it
+so. It needs no Hahn–Banach, no L⁰-cone closedness, no measurable selection, and
+**no non-redundancy hypothesis**. -/
 theorem ftap_one_period_vector (hY : Measurable Y) :
     NoArbitrage P Y ↔ ∃ Q, IsCentringMeasure P Y Q :=
-  ⟨fun hNA ↦ exists_isEMM_of_noArbitrage P Y hY hNA,
+  ⟨fun hNA ↦ exists_isEMM_of_noArbitrage P Y hY.aemeasurable hNA,
    fun ⟨_, hQ⟩ ↦ noArbitrage_of_isEMM P Y hY hQ⟩
 
 end MathFinLib.OnePeriodVector
