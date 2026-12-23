@@ -563,6 +563,56 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-entropy-projection",
+      "name": "The Law of Least Relative Entropy in a Convex Set, with Csiszár's Inequality",
+      "description": "Let R be a finite measure and let 𝒬 be a convex set of probability measures, one of which has finite relative entropy with respect to R. Let 𝒬 contain every probability measure absolutely continuous with respect to R that is a limit of elements of 𝒬 in this sense: the densities converge in L¹(R) and the entropies are bounded. Then exactly one Q₀ in 𝒬 has the least entropy relative to R, and H(Q | Q₀) + H(Q₀ | R) ≤ H(Q | R) for every Q in 𝒬.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Entropy.Projection\n\nopen MeasureTheory InformationTheory\nopen scoped ENNReal\nopen MathFinLib\n\ntheorem entropy_projection {Ω : Type*} {mΩ : MeasurableSpace Ω} {R : Measure Ω}\n    [IsFiniteMeasure R] {𝒬 : Set (Measure Ω)} (hprob : ∀ Q ∈ 𝒬, IsProbabilityMeasure Q)\n    (hconv : Convex ℝ≥0∞ 𝒬) (hclosed : IsEntropyClosed R 𝒬) (hfin : ∃ Q ∈ 𝒬, klDiv Q R ≠ ∞) :\n    (∃! Q₀, IsMinEntropy 𝒬 R Q₀) ∧ ∀ Q₀, IsMinEntropy 𝒬 R Q₀ → ∀ Q ∈ 𝒬,\n      klDiv Q Q₀ + klDiv Q₀ R ≤ klDiv Q R := by\n  refine ⟨existsUnique_isMinEntropy_of_isEntropyClosed hprob hconv hclosed hfin,\n    fun Q₀ h₀ Q hQ ↦ ?_⟩\n  have := hprob Q hQ\n  have := hprob Q₀ h₀.mem\n  exact MathFinLib.IsMinEntropy.klDiv_add_klDiv_le h₀ hconv hQ\n"
+      },
+      "metadata": {
+        "reference": "Csiszár, I-divergence geometry of probability distributions and minimization problems (Annals of Probability 3, 1975)",
+        "citations": [
+          {
+            "key": "Csiszar1975",
+            "locator": "Sections 1-2: I-projection and the inequality; cited from secondary sources, the article was not read"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is Csiszár's, for sets that are closed in variation. The condition here asks for limits of bounded entropy only, which keeps constraints on unbounded functions with exponential moments. The proof uses the compensation identity and the joint lower semicontinuity of the entropy and no weak compactness. Lives in MathFinLib/Probability/Laws/Entropy/Projection.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropy-moment-constraints",
+      "name": "The Law of Least Entropy under Moment Constraints as a Limit of Exponential Laws",
+      "description": "Let R be a probability measure, let the functions u i have all exponential moments under R, and let the finite index sets s n increase to the set of all indices. Suppose some law that integrates every u i to zero has finite entropy relative to R and the null sets of R. Then for each n there is a law with density exp (φ n), where φ n is a constant d n plus a linear combination of the u i with i in s n, that integrates these u i to zero. There is a law Q of least entropy under all constraints, it has the null sets of R, the numbers d n converge to its entropy, exp (φ n) converges to dQ/dR in L¹(R), and along a subsequence φ n converges to log (dQ/dR) almost surely.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Entropy.MomentConstraints\n\nopen MeasureTheory InformationTheory Filter Topology Set\nopen scoped ENNReal\nopen MathFinLib\n\ntheorem least_entropy_moment_constraints {Ω ι : Type*} [MeasurableSpace Ω] {R : Measure Ω}\n    [IsProbabilityMeasure R] {u : ι → Ω → ℝ} {s : ℕ → Finset ι} {Q₀ : Measure Ω}\n    (hs : Monotone s) (hcov : ∀ i, ∃ n, i ∈ s n)\n    (hexp : ∀ i, ∀ t : ℝ, Integrable (fun ω ↦ Real.exp (t * u i ω)) R)\n    (hQ₀ : Q₀ ∈ momentLaws u univ) (hfin : klDiv Q₀ R ≠ ∞) (hRQ₀ : R ≪ Q₀) :\n    ∃ (φ : ℕ → Ω → ℝ) (d : ℕ → ℝ) (Q : Measure Ω),\n      (∀ n, IsEntropyFit R u (s n) (φ n) (d n)) ∧\n      IsMinEntropy (momentLaws u univ) R Q ∧ R ≪ Q ∧\n      Tendsto d atTop (𝓝 (klDiv Q R).toReal) ∧\n      Tendsto (fun n ↦ ∫ ω, |Real.exp (φ n ω) - (Q.rnDeriv R ω).toReal| ∂R) atTop (𝓝 0) ∧\n      ∃ σ : ℕ → ℕ, StrictMono σ ∧\n        ∀ᵐ ω ∂R, Tendsto (fun k ↦ φ (σ k) ω) atTop (𝓝 (llr Q R ω)) :=\n  exists_isEntropyFit_tendsto hs hcov hexp hQ₀ hfin hRQ₀\n"
+      },
+      "metadata": {
+        "reference": "Csiszár, I-divergence geometry of probability distributions and minimization problems (Annals of Probability 3, 1975), for the exponential form of the minimiser",
+        "citations": [
+          {
+            "key": "Csiszar1975",
+            "locator": "Section 3: linear constraints; cited from secondary sources, the article was not read"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The convergence is that of the fitted laws and of the sums φ n. Nothing is said about the coefficients of the linear combinations. That R itself is charged by some law satisfying the constraints is a hypothesis. Lives in MathFinLib/Probability/Laws/Entropy/MomentConstraints.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

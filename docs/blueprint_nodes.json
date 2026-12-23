@@ -8320,4 +8320,71 @@
   "latexEnv": "theorem",
   "label": "thm:robust-dynamic-programming-step",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/SemianalyticIntegral.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/SemianalyticIntegral.lean"},
+ {"uses":
+  ["thm:entropy-moment-constraints",
+   "def:hedged-entropic-risk",
+   "thm:entropic-gibbs-gap"],
+  "title":
+  "Finitely many hedging instruments: the optimal exponential hedge exists",
+  "text":
+  "On any probability space let the gains $G$ form a finite-dimensional space such\n  that every residual loss $H-g$ has a finite $\\gamma$-exponential moment, $\\gamma>0$. The gains\n  form a linear space, so for a bounded $H$ each gain then has all exponential moments. If one law\n  equivalent to $P$, of finite entropy, prices every gain at zero and integrates $H$, then the\n  entropic risk of $H-g$ attains its minimum over $g\\in G$. The instruments may be redundant. It is\n  the minimisation that fits an exponential law to finitely many moment constraints, with a\n  liability added.",
+  "name": "MathFinLib.exists_isMinOn_entropicHedge",
+  "module": "MathFinLib.Risk.ExponentialHedging",
+  "line": 215,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:exponential-hedge-attained",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
+ {"uses": [],
+  "title": "The law of least relative entropy in a set",
+  "text":
+  "A measure $Q_0$ in a set $\\mathcal Q$ has the least entropy relative to $R$ if\n  $H(Q_0\\mid R)$ is finite and at most $H(Q\\mid R)$ for every $Q\\in\\mathcal Q$. The set need not\n  consist of laws equivalent to $R$, and $Q_0$ may charge less than $R$. For the calibrated\n  martingale measures of the two-date model it is their entropy minimiser\n  (`isMinEntropy_calibratedMartingaleMeasures_iff`).",
+  "name": "MathFinLib.IsMinEntropy",
+  "module": "MathFinLib.Probability.Laws.Entropy.Projection",
+  "line": 491,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:entropy-projection",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Entropy/Projection.lean"},
+ {"uses": ["def:entropy-projection"],
+  "title": "Csiszár's inequality for the law of least entropy",
+  "text":
+  "If $Q_0$ has the least entropy relative to $R$ in a convex set of finite\n  measures, then $H(Q\\mid Q_0)+H(Q_0\\mid R)\\le H(Q\\mid R)$ for every $Q$ in the set. So $Q_0$\n  charges every event that some $Q$ of finite entropy in the set charges\n  (`IsMinEntropy.absolutelyContinuous`).",
+  "name": "MathFinLib.IsMinEntropy.klDiv_add_klDiv_le",
+  "module": "MathFinLib.Probability.Laws.Entropy.Projection",
+  "line": 504,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:csiszar-inequality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Entropy/Projection.lean"},
+ {"uses":
+  ["def:entropy-projection",
+   "thm:entropy-projection",
+   "thm:csiszar-inequality"],
+  "title": "Least entropy under countably many moment constraints",
+  "text":
+  "Let $u_i$ be functions with all exponential moments under a probability measure\n  $R$, let the finite index sets $s_n$ increase to the set of all indices, and let some law with\n  $E[u_i]=0$ for all $i$ have finite entropy and the null sets of $R$. For each $n$ there is an\n  exponential law with log-density $\\varphi_n=d_n+\\sum_{i\\in s_n}c^n_iu_i$ that satisfies the\n  constraints in $s_n$, and $d_n$ is its entropy. The numbers $d_n$ tend to the least entropy\n  $H(Q\\mid R)$ under all constraints, $e^{\\varphi_n}\\to dQ/dR$ in $L^1(R)$, and along a subsequence\n  $\\varphi_n\\to\\log(dQ/dR)$ almost surely. Nothing is said about the coefficients $c^n_i$.",
+  "name": "MathFinLib.exists_isEntropyFit_tendsto",
+  "module": "MathFinLib.Probability.Laws.Entropy.MomentConstraints",
+  "line": 632,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:entropy-moment-constraints",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Entropy/MomentConstraints.lean"},
+ {"uses": ["def:entropy-projection", "thm:csiszar-inequality"],
+  "title": "Existence and uniqueness of the law of least entropy",
+  "text":
+  "Let $\\mathcal Q$ be a convex set of probability measures, one of which has\n  finite entropy relative to the finite measure $R$. Let $\\mathcal Q$ contain every law that is a\n  limit of its elements in the sense that the densities converge in $L^1(R)$ and the entropies are\n  bounded. Then exactly one law in $\\mathcal Q$ has the least entropy. The proof uses the\n  compensation identity and the joint lower semicontinuity of the entropy, and no weak\n  compactness. Csiszár (1975).",
+  "name": "MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed",
+  "module": "MathFinLib.Probability.Laws.Entropy.Projection",
+  "line": 647,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:entropy-projection",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Entropy/Projection.lean"}]

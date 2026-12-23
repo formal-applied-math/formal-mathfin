@@ -2357,6 +2357,31 @@
         "formalization_status": "full",
         "formalization_scope": "Atomless means that every event of positive probability splits into two events of positive probability. The equivalence of continuity from above with weak compactness of the representing densities is not proved."
       }
+    },
+    {
+      "id": "mf-exponential-hedge-finitely-many-instruments",
+      "name": "The Optimal Exponential Hedge with Finitely Many Instruments",
+      "description": "On any probability space let the gains of a finite-dimensional space G be such that every residual loss H - g has a finite exponential moment at the risk aversion γ > 0. If some law with the null sets of P and finite relative entropy integrates every gain to zero and integrates H, then the entropic risk of H - g attains its minimum over the gains g in G.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialHedging\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem exponential_hedge_attained {Ω : Type*} [MeasurableSpace Ω] {P Q : Measure Ω}\n    [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)} [FiniteDimensional ℝ G] {H : Ω → ℝ}\n    {γ : ℝ} (hγ : 0 < γ) (hexp : ∀ g ∈ G, Integrable (fun ω ↦ Real.exp (γ * (H - g) ω)) P)\n    (hQ : Q ∈ finiteEntropyPricingMeasuresForGains P G) (hPQ : P ≪ Q) (hH : Integrable H Q) :\n    ∃ g ∈ G, IsMinOn (fun k ↦ entropicRisk (H - k) P γ) (entropicHedgeDomain P G H γ) g :=\n  exists_isMinOn_entropicHedge hγ hexp hQ hPQ hH\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance (4th ed., 2016), §3.1 and §4.9, for exponential utility and the entropic risk measure",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1 and §4.9"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The minimiser need not be unique, since different gains may agree almost surely. The equivalent pricing law of finite entropy is a hypothesis; that it follows from the absence of arbitrage is not proved here. The gains form a linear space, so if the liability is bounded each gain must have all exponential moments; a stock with a lognormal price is excluded. Finitely many instruments only. On finite state spaces this gives the existence part of the unique optimal hedge. Lives in MathFinLib/Risk/ExponentialHedging.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

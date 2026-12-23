@@ -673,6 +673,28 @@ The mathematics is in Bertsekas and Shreve (1978), chapter 7. In Proposition 7.4
 the analytic sets, which is more than universal measurability. The integral of a function that is only universally measurable is not treated, and choices made at
 several dates are not composed into one law.
 
+### Laws of least relative entropy (2026-12-23)
+
+Three `full` entries: `mf-entropy-projection` and `mf-entropy-moment-constraints` in
+benchmarks/stochastic_foundations.json, `mf-exponential-hedge-finitely-many-instruments` in
+benchmarks/risk_measures.json. New folder `Probability/Laws/Entropy` with three modules.
+
+- A convex set of laws that is closed under `L¹` limits of densities with bounded entropy, and that
+  contains a law of finite entropy, has exactly one law of least entropy
+  (`MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed`). It satisfies Csiszár's inequality
+  (`MathFinLib.IsMinEntropy.klDiv_add_klDiv_le`), so it charges every event that some law of finite
+  entropy in the set charges. The results are Csiszár's (1975).
+- Under countably many moment constraints with exponential moments the law of least entropy is the
+  limit of exponential laws fitted to finitely many of them
+  (`MathFinLib.exists_isEntropyFit_tendsto`). The coefficients of the fitted laws are not studied.
+- With finitely many hedging instruments on any probability space the entropic risk of the residual
+  loss attains its minimum, if an equivalent pricing law of finite entropy exists
+  (`MathFinLib.exists_isMinOn_entropicHedge`). Before, attainment was proved on finite state spaces
+  and was a hypothesis elsewhere. The finite theorem is now a corollary. Every residual loss must
+  have an exponential moment. The gains form a linear space, so for a bounded liability each gain
+  has all of them, and a stock with a lognormal price is excluded. That the absence of arbitrage
+  gives such a pricing law is not proved.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves

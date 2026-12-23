@@ -1600,3 +1600,8 @@ public import MathFinLib.Probability.Analysis.AnalyticSelection
 public import MathFinLib.Probability.Analysis.UpperSemianalytic
 public import MathFinLib.Probability.Analysis.LawsStandardBorel
 public import MathFinLib.Probability.Analysis.SemianalyticIntegral
+
+-- laws of least relative entropy, and moment constraints
+public import MathFinLib.Probability.Laws.Entropy.Bounds
+public import MathFinLib.Probability.Laws.Entropy.Projection
+public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
