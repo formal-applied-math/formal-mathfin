@@ -193,6 +193,9 @@ prices with one terminal pricing law and for a market complete on a trading grid
 [`FundedValuation`](../MathFinLib/Pricing/DCF/FundedValuation.lean) states the grid result for a
 DCF schedule, and [the two-state example](../MathFinLibExamples/Applications/FundedDividendHedge.lean)
 computes every amount.
+In Black–Scholes, `exists_admissibleGain_callStrip` finances a finite strip of calls with
+different payment dates, and gives its ex-dividend price as the sum of the values of the calls
+not yet paid.
 
 ## Infinite cashflow streams
 

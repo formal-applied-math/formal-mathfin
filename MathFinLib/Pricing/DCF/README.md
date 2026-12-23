@@ -515,7 +515,7 @@ The links above point to individual declarations. To read the proofs in context,
 
 | Section | Modules |
 |---|---|
-| 1. Market pricing | [`DiscountedGains`](DiscountedGains.lean) · [`MarketPricing`](MarketPricing.lean) · [`RiskNeutralValuation`](RiskNeutralValuation.lean) |
+| 1. Market pricing | [`DiscountedGains`](DiscountedGains.lean) · [`MarketPricing`](MarketPricing.lean) · [`RiskNeutralValuation`](RiskNeutralValuation.lean) · [`DynamicValue`](DynamicValue.lean) · [`ScheduleValue`](ScheduleValue.lean) · [`FundedValuation`](FundedValuation.lean) |
 | 2. Costs and finite sums | [`CostOfCapital`](CostOfCapital.lean) · [`DiscountFactors`](DiscountFactors.lean) · [`ContinuationValue`](ContinuationValue.lean) · [`MarketValue`](MarketValue.lean) · [`Corollaries`](Corollaries.lean) |
 | 3. Conditional growth and payments | [`MartingaleCashFlows`](MartingaleCashFlows.lean) · [`ProportionalValue`](ProportionalValue.lean) · [`LaitenbergerLoeffler`](LaitenbergerLoeffler.lean) · [`CashFlowChangeOfMeasure`](CashFlowChangeOfMeasure.lean) · [`ValuationEquivalence`](ValuationEquivalence.lean) |
 | 4. Boundary conditions | [`Transversality`](Transversality.lean) · [`DeflatedTransversality`](DeflatedTransversality.lean) · [`DCFValueUniqueness`](DCFValueUniqueness.lean) · [`TermwiseTransversality`](TermwiseTransversality.lean) · [`PerpetualEquivalences`](PerpetualEquivalences.lean) · [`GordonGrowth`](GordonGrowth.lean) |

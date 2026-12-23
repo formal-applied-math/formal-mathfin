@@ -2032,6 +2032,15 @@ attribute [blueprint "thm:funded-hedge-cashflows"
   under each pricing measure for which the cashflow hypotheses hold. -/)]
   MathFinLib.Market.IsPricingMeasure.exists_admissibleGain_deflatedGains
 
+attribute [blueprint "thm:black-scholes-funded-call-strip"
+  (title := "The funded hedge of a strip of Black-Scholes calls")
+  (uses := ["thm:funded-hedge-cashflows"])
+  (statement := /-- In the Black-Scholes market, the sum of the values of finitely many calls with
+  positive strikes paying at positive dates up to $T$, plus one admissible gain, is at each date
+  almost surely the discounted payments made plus the discounted Black-Scholes value of the calls
+  not yet paid. -/)]
+  MathFinLib.Contracts.BlackScholes.exists_admissibleGain_callStrip
+
 attribute [blueprint "thm:cashflow-cutoff-recursion"
   (title := "Cutoff valuation of a dated claim")
   (uses := ["thm:cashflow-deflated-gains"])
