@@ -5330,7 +5330,8 @@ attribute [blueprint "thm:sabr-right-tail-correction"
   (1-\beta)^2/(2\nu^2T(1-\rho^2))$ and $c_{3/2} = \sqrt{2\beta}\,(1-\beta)|\rho|/(\nu(1-\rho^2)\sqrt
   T)$. For $\rho < 0$ this is Conjecture 8.1 of Cao and Huang (MF-OP-015); for $\rho = 0$ the second
   term vanishes. The constant and the reduction to the ratio of the Lamperti coordinate to the
-  volatility and to a Gaussian radius are theirs. A power of the radius times $e^{-ct}$ is a
+  volatility and to a Gaussian radius are theirs. Liu was first to prove it, on paper (December
+  2026); the proof here is a different one. A power of the radius times $e^{-ct}$ is a
   supersolution, and a function in a moving tube is a subsolution up to the exit from a set with
   compact closure. The error is $O(k^{4/3})$ (`sabr_right_tail_isBigO`), and the same holds for
   $P(F_T > f_0e^k)$. -/)]

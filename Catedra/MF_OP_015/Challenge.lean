@@ -16,7 +16,9 @@ The statement `MathFinLibFrontier.sabr_rightTail_correction`, closed by `sorry`.
 
 Cao and Huang (*The Right Wing of the SABR Smile with an Absorbing Boundary*, Conjecture 8.1)
 support the second term of the right tail by two formal calculations and leave it as a conjecture.
-The constants are written out here.
+The constants are written out here. The statement was written together with the proof and was not
+pinned before it. The hypothesis `|ρ| ≤ 1` follows from `-1 < ρ < 0`; it is listed because
+`IsAbsorbedSABR` takes it as an argument.
 
 The statement uses two definitions of the library. `IsBrownianFamily ![Z, Z'] ℱ μ` says that `Z` and
 `Z'` are independent Brownian motions of the filtration `ℱ`. `IsAbsorbedSABR` says that `F` is

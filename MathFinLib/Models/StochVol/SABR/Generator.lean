@@ -25,7 +25,8 @@ Here `b = β / (2 (1 - β))`. The noises of `s` and of `N ^ (l / 2)` are orthogo
 of a function of `(t, s)` and a power of the radius no mixed term appears.
 
 The ratio with its autonomous equation and the Gaussian radius are used by Cao and Huang, Section
-8.1.
+8.1. In their coordinates `(R, q)`, `sinh R = (s - ρ) / √(1 - ρ²)` and `N = (1 - ρ²) e ^ (2 q)`, and
+the order `l` is their `λ`.
 
 ## Main definitions
 
