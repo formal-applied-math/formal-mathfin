@@ -9,6 +9,7 @@ when trading is allowed and the restrictions on losses.
 | Setting | Start here |
 |---|---|
 | A finite state space and one period | [Superhedging](../MathFinLib/Risk/Superhedging.lean) gives the coherent risk measure and its dual probability vectors. |
+| Finitely many assets and dates, arbitrary probability space, superhedging | [GeneralSuperhedging](../MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean) shows that the infimum of the constant capitals that superhedge a nonnegative claim is the supremum of its prices under the equivalent martingale measures, attained when that is finite. [OptionalDecomposition](../MathFinLib/Risk/OptionalDecomposition.lean) writes every process that is a supermartingale under all of them as its initial value plus trading gains less an adapted increasing process. |
 | A finite-state market on a trading grid | [SuperhedgingOnGrid](../MathFinLib/Risk/SuperhedgingOnGrid.lean) relates those bounds to pricing measures on the grid. |
 | Finitely many dates, arbitrary probability space | [MartingaleRepresentation](../MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean) gives the second theorem for bounded predictable positions. |
 | A Brownian driver, square-integrable claims and Itô hedges | [MarketCompleteness](../MathFinLib/Pricing/MarketCompleteness.lean) gives replication, superreplication and uniqueness under `PricesGainsAtZero`. |

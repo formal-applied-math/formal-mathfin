@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.FTAP.NoArbitrageLocal
 
 /-!
 # Pricing bounds for arbitrary predictable holdings
@@ -14,11 +14,19 @@ On a finite discrete horizon an integrable claim superhedged by a predictable st
 martingale price at most the strategy's initial capital. Holdings may be unbounded and neither
 the hedge nor intermediate wealth is assumed integrable. At each step localise both the period's
 position and the preceding wealth on countably many observable sets. The truncated gain has
-conditional expectation zero, giving the preceding wealth bound. Iterate backwards.
+conditional expectation zero, giving the preceding wealth bound. Iterate backwards. The bound
+obtained at every date shows in turn that gains bounded below by an integrable variable at the
+horizon are integrable at every date.
 
 ## Main results
 
 * `condExp_le_of_le_add_martingale_gain`: the one-period conditional comparison.
+* `integrable_martingale_gain_of_le`: the gain of one period is integrable once it is bounded below
+  by an integrable variable.
+* `IsEMM.condExp_le_of_predictable_superhedge`: the wealth of a superhedge dominates the
+  conditional price of the claim at every date.
+* `IsEMM.integrable_martingaleTransform_of_le`: gains bounded below at the horizon by an integrable
+  variable are integrable at every date.
 * `IsEMM.integral_le_of_predictable_superhedge`: weak superhedging duality for an integrable
   claim on a finite horizon, with arbitrary predictable positions.
 * `IsEMM.integral_eq_of_predictable_replication`: equality for a replicating strategy.
@@ -108,6 +116,85 @@ theorem condExp_eq_of_eq_add_martingale_gain [IsFiniteMeasure Q] (hS : Martingal
   rw [he] at hn
   exact neg_le_neg_iff.mp hn
 
+/-- The gain of one period is integrable as soon as it is bounded below by an integrable variable,
+whatever the size of the position. Its truncations have mean zero, so their negative parts bound
+their `L¹` norms, and Fatou's lemma passes to the limit. -/
+theorem integrable_martingale_gain_of_le [IsFiniteMeasure Q] (hS : Martingale S 𝓕 Q)
+    {t : ℕ} {Y : Ω → ℝ} {a : Ω → F} (ha : StronglyMeasurable[𝓕 t] a) (hY : Integrable Y Q)
+    (h : Y ≤ᵐ[Q] fun ω ↦ ⟪a ω, S (t + 1) ω - S t ω⟫_ℝ) :
+    Integrable (fun ω ↦ ⟪a ω, S (t + 1) ω - S t ω⟫_ℝ) Q := by
+  let A (n : ℕ) : Set Ω := {ω | ‖a ω‖ ≤ (n : ℝ)}
+  have hA (n : ℕ) : MeasurableSet[𝓕 t] (A n) :=
+    measurableSet_le ha.norm.measurable measurable_const
+  have hb (n : ℕ) (ω : Ω) : ‖(A n).indicator a ω‖ ≤ (n : ℝ) := by
+    by_cases hω : ω ∈ A n
+    · rw [Set.indicator_of_mem hω]
+      exact hω
+    · simp [hω]
+  let G (n : ℕ) (ω : Ω) : ℝ := ⟪(A n).indicator a ω, S (t + 1) ω - S t ω⟫_ℝ
+  have hG (n : ℕ) : Integrable (G n) Q :=
+    integrable_inner_sub hS (ha.indicator (hA n)) (ae_of_all _ (hb n))
+  have hGY (n : ℕ) : ∀ᵐ ω ∂Q, ‖G n ω‖ ≤ G n ω + 2 * ‖Y ω‖ := by
+    filter_upwards [h] with ω hω
+    have hlow : -‖Y ω‖ ≤ G n ω := by
+      by_cases hω' : ω ∈ A n
+      · simpa [G, hω'] using (neg_le_of_abs_le le_rfl).trans hω
+      · simp [G, hω']
+    rw [Real.norm_eq_abs (G n ω)]
+    rcases abs_cases (G n ω) with ⟨he, -⟩ | ⟨he, -⟩ <;> linarith [norm_nonneg (Y ω)]
+  have hbound (n : ℕ) : ∫⁻ ω, ‖G n ω‖ₑ ∂Q ≤ ENNReal.ofReal (2 * ∫ ω, ‖Y ω‖ ∂Q) := by
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm (hG n)]
+    refine ENNReal.ofReal_le_ofReal ((integral_mono_ae (hG n).norm
+      ((hG n).add (hY.norm.const_mul 2)) (hGY n)).trans_eq ?_)
+    refine (integral_add (hG n) (hY.norm.const_mul 2)).trans ?_
+    rw [integral_const_mul,
+      integral_inner_sub_eq_zero hS t.le_succ (ha.indicator (hA n)) (ae_of_all _ (hb n)), zero_add]
+  have hlim (ω : Ω) : Tendsto (fun n ↦ G n ω) atTop
+      (nhds ⟪a ω, S (t + 1) ω - S t ω⟫_ℝ) := by
+    obtain ⟨N, hN⟩ := exists_nat_ge ‖a ω‖
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop N] with n hn
+    have hω : ω ∈ A n := hN.trans (by exact_mod_cast hn)
+    simp [G, hω]
+  refine ⟨(((ha.mono (𝓕.le t)).aestronglyMeasurable).inner
+    ((hS.integrable (t + 1)).sub (hS.integrable t)).aestronglyMeasurable), ?_⟩
+  calc ∫⁻ ω, ‖⟪a ω, S (t + 1) ω - S t ω⟫_ℝ‖ₑ ∂Q
+      = ∫⁻ ω, liminf (fun n ↦ ‖G n ω‖ₑ) atTop ∂Q :=
+        lintegral_congr fun ω ↦ (hlim ω).eNorm.liminf_eq.symm
+    _ ≤ liminf (fun n ↦ ∫⁻ ω, ‖G n ω‖ₑ ∂Q) atTop :=
+        lintegral_liminf_le' fun n ↦ (hG n).aestronglyMeasurable.eNorm
+    _ ≤ ENNReal.ofReal (2 * ∫ ω, ‖Y ω‖ ∂Q) :=
+        liminf_le_of_frequently_le' (Frequently.of_forall hbound)
+    _ < ⊤ := ENNReal.ofReal_lt_top
+
+/-- **Weak superhedging duality at every date.** If capital `c`, known at time zero, and the gains
+of predictable positions dominate an integrable claim at the horizon, then under an equivalent
+martingale measure the wealth at every earlier date dominates the conditional price of the claim.
+Neither `c` nor the wealth is assumed integrable. -/
+theorem IsEMM.condExp_le_of_predictable_superhedge (hQ : IsEMM 𝓕 P S T Q)
+    {φ : ℕ → Ω → F} (hφ : ∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1)))
+    {X c : Ω → ℝ} (hc : StronglyMeasurable[𝓕 0] c) (hX : Integrable X Q)
+    (h : X ≤ᵐ[P] fun ω ↦ c ω + martingaleTransform φ S T ω) {n : ℕ} (hn : n ≤ T) :
+    Q[X | 𝓕 n] ≤ᵐ[Q] fun ω ↦ c ω + martingaleTransform φ S n ω := by
+  have := hQ.isProb
+  have hZ (n : ℕ) (hn : n ≤ T) :
+      StronglyMeasurable[𝓕 n] (fun ω ↦ c ω + martingaleTransform φ S n ω) :=
+    (hc.mono (𝓕.mono n.zero_le)).add
+      (stronglyMeasurable_martingaleTransform (fun _ hj ↦ hQ.adapted hj) hφ n hn)
+  induction hn using Nat.decreasingInduction with
+  | self =>
+    exact condExp_le_of_le_add_martingale_gain (a := 0) hQ.martingale hX (hZ T le_rfl)
+      stronglyMeasurable_zero (by
+        filter_upwards [hQ.ac.ae_le h] with ω hω
+        change X ω ≤ _ at hω
+        simpa using hω)
+  | of_succ n hn ih =>
+    refine (condExp_condExp_of_le (𝓕.mono n.le_succ) (𝓕.le (n + 1))).symm.le.trans
+      (condExp_le_of_le_add_martingale_gain hQ.martingale integrable_condExp (hZ n hn.le)
+        (hφ n hn) ?_)
+    simpa only [martingaleTransform_succ, Pi.add_apply, min_eq_left (Nat.succ_le_of_lt hn),
+      min_eq_left hn.le, add_assoc] using ih
+
 /-- Any predictable superhedge of an integrable discounted claim costs at least its expectation
 under an equivalent martingale measure. The terminal comparison is enough on a finite horizon. -/
 theorem IsEMM.integral_le_of_predictable_superhedge (hQ : IsEMM 𝓕 P S T Q)
@@ -115,29 +202,31 @@ theorem IsEMM.integral_le_of_predictable_superhedge (hQ : IsEMM 𝓕 P S T Q)
     {X : Ω → ℝ} (hX : Integrable X Q) {c : ℝ}
     (h : X ≤ᵐ[P] fun ω ↦ c + martingaleTransform φ S T ω) : (∫ ω, X ω ∂Q) ≤ c := by
   have := hQ.isProb
-  have hstep (n : ℕ) (hn : n ≤ T) {Y : Ω → ℝ} (hY : Integrable Y Q)
-      (hYle : Y ≤ᵐ[Q] fun ω ↦ c + martingaleTransform φ S n ω) : (∫ ω, Y ω ∂Q) ≤ c := by
-    induction n generalizing Y with
-    | zero =>
-      refine (integral_mono_ae hY (integrable_const c) ?_).trans_eq ?_
-      · simpa using hYle
-      · simp
-    | succ n ih =>
-      have hnt : n < T := hn
-      have hns : StronglyMeasurable[𝓕 n] (fun ω ↦ c + martingaleTransform φ S n ω) :=
-        stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum (Finset.range n)
-          fun k hk ↦ by
-            have hkn := Finset.mem_range.1 hk
-            exact ((hφ k (hkn.trans hnt)).mono (𝓕.mono hkn.le)).inner
-              (((hQ.adapted ((Nat.succ_le_of_lt hkn).trans hnt.le)).mono
-                  (𝓕.mono (Nat.succ_le_of_lt hkn))).sub
-                ((hQ.adapted (hkn.le.trans hnt.le)).mono (𝓕.mono hkn.le))))
-      rw [← integral_condExp (m := 𝓕 n) (μ := Q) (f := Y) (𝓕.le n)]
-      apply ih hnt.le integrable_condExp
-      apply condExp_le_of_le_add_martingale_gain hQ.martingale hY hns (hφ n hnt)
-      simpa only [martingaleTransform_succ, Pi.add_apply, min_eq_left hn, min_eq_left hnt.le,
-        add_assoc] using hYle
-  exact hstep T le_rfl hX (hQ.ac.ae_le h)
+  rw [← integral_condExp (m := 𝓕 0) (μ := Q) (f := X) (𝓕.le 0)]
+  refine (integral_mono_ae integrable_condExp (integrable_const c) ?_).trans_eq (by simp)
+  simpa using hQ.condExp_le_of_predictable_superhedge (c := fun _ ↦ c) hφ
+    stronglyMeasurable_const hX h T.zero_le
+
+/-- **Gains bounded below by an integrable variable at the horizon are integrable at every
+date**, under each equivalent martingale measure integrating the bound. The positions need not be
+bounded. -/
+theorem IsEMM.integrable_martingaleTransform_of_le (hQ : IsEMM 𝓕 P S T Q)
+    {φ : ℕ → Ω → F} (hφ : ∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1)))
+    {Y : Ω → ℝ} (hY : Integrable Y Q) (h : Y ≤ᵐ[P] martingaleTransform φ S T) {n : ℕ}
+    (hn : n ≤ T) : Integrable (martingaleTransform φ S n) Q := by
+  have := hQ.isProb
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hnt : n < T := hn
+    have hlow := hQ.condExp_le_of_predictable_superhedge (c := 0) hφ stronglyMeasurable_zero hY
+      (by simpa using h) hn
+    have hgain := integrable_martingale_gain_of_le hQ.martingale (hφ n hnt)
+      (integrable_condExp.sub (ih hnt.le)) (hlow.mono fun ω hω ↦ by
+        simp only [Pi.zero_apply, zero_add, martingaleTransform_succ, Pi.add_apply] at hω
+        simpa only [Pi.sub_apply, min_eq_left hn, min_eq_left hnt.le, sub_le_iff_le_add'] using hω)
+    rw [martingaleTransform_succ]
+    exact (ih hnt.le).add (by simpa only [min_eq_left hn, min_eq_left hnt.le] using hgain)
 
 /-- An integrable claim replicated by arbitrary predictable positions is priced at its
 constant initial capital under any equivalent martingale measure integrating it. -/

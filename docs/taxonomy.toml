@@ -195,8 +195,8 @@ modules = [
 subjects = ["MSC 91G20", "JEL G12", "JEL G13"]
 landmarks = [
   "MathFinLib.superhedgingPrice_isLUB",
-  "MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange",
-  "MathFinLib.exists_optionalDecomposition",
+  "MathFinLib.predictablySuperhedges_const_iff_forall_integral_le",
+  "MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition",
   "MathFinLib.DCF.noArbitrage_discountedGains_iff_exists_riskNeutral",
   "MathFinLib.Contracts.value_europeanCall_sub_put_of_martingale",
 ]

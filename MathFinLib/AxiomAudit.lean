@@ -7806,3 +7806,62 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### Superhedging and the optional decomposition in discrete time (2026-12-23) -/
+
+/-- info: 'MeasureTheory.exists_convexHull_tendsto_ae_of_integral_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_convexHull_tendsto_ae_of_integral_le
+
+/-- info: 'MathFinLib.predictablyReplicates_zero_of_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablyReplicates_zero_of_tendsto
+
+/-- info: 'MathFinLib.predictablySuperhedges_zero_of_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablySuperhedges_zero_of_tendsto
+
+/-- info: 'MathFinLib.predictablySuperhedges_const_iff_forall_integral_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablySuperhedges_const_iff_forall_integral_le
+
+/-- info: 'MathFinLib.predictablySuperhedges_iff_forall_condExp_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.predictablySuperhedges_iff_forall_condExp_le
+
+/-- info: 'MathFinLib.exists_least_superhedgingCapital' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_least_superhedgingCapital
+
+/-- info: 'MathFinLib.iInf_superhedgingCapital_eq_iSup_lintegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.iInf_superhedgingCapital_eq_iSup_lintegral
+
+/-- info: 'MathFinLib.isLeast_superhedgingCapital_iSup_lintegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLeast_superhedgingCapital_iSup_lintegral
+
+/-- info: 'MathFinLib.exists_optionalDecomposition_ae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_optionalDecomposition_ae
+
+/-- info: 'MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition
+
+/-- info: 'MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition_of_nonneg'
+depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition_of_nonneg

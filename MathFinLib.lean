@@ -290,6 +290,7 @@ public import MathFinLib.Probability.Analysis.KrepsYan
 public import MathFinLib.Probability.Analysis.WeakStarConvergence
 public import MathFinLib.Probability.Analysis.BoundedConvergenceCone
 public import MathFinLib.Probability.Analysis.BoundedDensity
+public import MathFinLib.Probability.Analysis.ConvexCombinationLimit
 public import MathFinLib.Probability.Analysis.FatouClosure
 public import MathFinLib.Probability.Analysis.MomentPerturbation
 public import MathFinLib.Probability.Analysis.MomentDensity
@@ -586,6 +587,7 @@ public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 public import MathFinLib.Pricing.FTAP.PredictableHedge
 public import MathFinLib.Pricing.FTAP.GeneralAttainability
 public import MathFinLib.Pricing.FTAP.AttainabilityPrices
+public import MathFinLib.Pricing.FTAP.GeneralSuperhedging
 public import MathFinLib.Pricing.FTAP.MarketFTAP
 public import MathFinLib.Pricing.FTAP.MartingaleRepresentation
 public import MathFinLib.Pricing.FTAP.GridCompleteness

@@ -402,13 +402,6 @@ area = "valuation/general"
 family = "diffusions"
 
 [[node]]
-label = "thm:discrete-superhedging-duality"
-title = "Superhedging duality in discrete time on any probability space"
-statement = "In an arbitrage-free market with finitely many assets and dates on any probability space, a process that is a supermartingale under every equivalent martingale measure is its initial value plus gains from trade less an increasing process, and the least capital that superhedges a nonnegative claim equals the supremum of its prices and is attained when that is finite. The finite-state case is proved."
-uses = ["thm:dmw-multi-asset", "thm:finite-optional-decomposition", "thm:unattainable-price-interval"]
-area = "valuation/general"
-
-[[node]]
 label = "thm:self-financing-numeraire-invariance"
 title = "Self-financing does not depend on the numéraire"
 statement = "In a continuous Itô market with a positive Itô price N, holdings are self-financing in the original prices exactly when they are self-financing in the prices divided by N."

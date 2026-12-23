@@ -4058,7 +4058,7 @@
   "On a finite probability space with $P\\{\\omega\\} > 0$, a discrete\n  filtration and a real adapted price process on $\\{0, \\dots, T\\}$, there is no arbitrage if\n  and only if there is an equivalent martingale measure (Harrison–Pliska). Finite $\\Omega$\n  only: one period with a finite-dimensional vector price on an arbitrary probability space is\n  `ftap_one_period_vector`, an equivalent martingale measure precludes arbitrage on any space\n  (`IsEMM.noArbitrage`). The discrete-time theorem for finitely many assets on a general\n  probability space is `thm:dmw-multi-asset`.",
   "name": "MathFinLib.ftap_discrete",
   "module": "MathFinLib.Pricing.FTAP.FTAPDiscrete",
-  "line": 297,
+  "line": 298,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:first-ftap",
@@ -6049,19 +6049,13 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
  {"uses":
-  ["def:emm",
-   "thm:superhedging-duality",
-   "thm:martingale-transform",
-   "def:convex-risk-measure",
-   "thm:coherent-risk-representation",
-   "def:coherent-risk-measure",
-   "def:finite-gain-pricing"],
+  ["def:emm", "thm:discrete-superhedging-duality", "thm:martingale-transform"],
   "title": "Dynamic superhedging on a finite state space",
   "text":
   "In a finite-state market over a finite horizon with an equivalent\n  martingale measure and a full-support reference law, the infimum of the cash needed to hedge a\n  claim by bounded predictable trading equals the supremum of its equivalent martingale\n  prices.",
   "name": "MathFinLib.dynamicSuperhedgingPrice_isLUB_emmPriceRange",
   "module": "MathFinLib.Risk.DynamicSuperhedging",
-  "line": 118,
+  "line": 184,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dynamic-superhedging",
@@ -6139,16 +6133,14 @@
   "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DynamicValue.lean"},
  {"uses":
   ["def:emm",
-   "thm:dynamic-superhedging",
-   "thm:martingale-transform",
-   "def:finite-gain-pricing",
-   "thm:dynamic-superhedge-attainment"],
+   "thm:discrete-optional-decomposition",
+   "thm:martingale-transform"],
   "title": "Optional decomposition on a finite state space",
   "text":
   "On a finite state space with a full-support reference law and an\n  equivalent martingale measure, a process that is a supermartingale under every\n  equivalent martingale measure equals its initial value plus its predictable trading\n  gains less adapted increasing consumption. The identities hold in every state at\n  every date through the horizon.",
   "name": "MathFinLib.exists_optionalDecomposition",
   "module": "MathFinLib.Risk.OptionalDecomposition",
-  "line": 149,
+  "line": 343,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-optional-decomposition",
@@ -6157,19 +6149,19 @@
  {"uses":
   ["def:emm",
    "thm:dynamic-superhedging",
-   "def:attainable-wealth",
    "thm:martingale-transform",
-   "def:finite-gain-pricing"],
+   "thm:discrete-superhedging-duality"],
   "title": "Attainment of the dynamic hedging cost",
   "text":
   "With an equivalent martingale measure for a finite full-support\n  state space, there is a bounded predictable strategy whose terminal wealth at the\n  infimum superhedging capital dominates the claim at every state.",
   "name": "MathFinLib.exists_dynamicSuperhedge_at_price",
   "module": "MathFinLib.Risk.DynamicSuperhedging",
-  "line": 144,
+  "line": 200,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dynamic-superhedge-attainment",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DynamicSuperhedging.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DynamicSuperhedging.lean"},
  {"uses":
   ["def:brownian-motion",
    "thm:ito-formula-family-random-start",
@@ -6273,7 +6265,7 @@
   "On a finite arbitrage-free grid with a full-support reference law, the\n  upper price of a terminal asset payoff in the sampled market equals the dynamic hedging\n  cost. Both the asset prices and the payoff are quoted in units of the numéraire.",
   "name": "MathFinLib.Market.superPrice_onGrid_eq_dynamicSuperhedgingPrice",
   "module": "MathFinLib.Risk.DynamicSuperhedging",
-  "line": 223,
+  "line": 257,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dynamic-market-grid-superhedging",
@@ -7959,4 +7951,29 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses": ["def:emm", "thm:dmw-multi-asset", "thm:martingale-transform"],
+  "title": "Optional decomposition in discrete time on any probability space",
+  "text":
+  "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, an adapted process is a supermartingale up to the horizon under every\n  equivalent martingale measure if and only if each of them integrates it at every date and it is,\n  almost surely, its initial value plus the gains of predictable positions less one adapted\n  increasing process that starts at zero.",
+  "name":
+  "MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition",
+  "module": "MathFinLib.Risk.OptionalDecomposition",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:discrete-optional-decomposition",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/OptionalDecomposition.lean"},
+ {"uses": ["def:emm", "thm:dmw-multi-asset", "thm:martingale-transform"],
+  "title": "Superhedging duality in discrete time on any probability space",
+  "text":
+  "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, a number $x$ and the gains of predictable positions, bounded or not, dominate a\n  measurable claim almost surely if and only if every equivalent martingale measure that integrates\n  the claim gives it a price of at most $x$. Hence the infimum of the constant superhedging capitals\n  of a nonnegative measurable claim is the supremum of its prices in $[0,\\infty]$\n  (`iInf_superhedgingCapital_eq_iSup_lintegral`), and a finite supremum is the least such capital\n  (`isLeast_superhedgingCapital_iSup_lintegral`).",
+  "name": "MathFinLib.predictablySuperhedges_const_iff_forall_integral_le",
+  "module": "MathFinLib.Pricing.FTAP.GeneralSuperhedging",
+  "line": 521,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:discrete-superhedging-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean"}]

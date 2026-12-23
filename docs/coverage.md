@@ -162,6 +162,13 @@ for a terminal asset payoff. The optional decomposition gives predictable holdin
 adapted increasing consumption for a process that is a supermartingale under every
 equivalent martingale measure. The equality holds in every state through the horizon.
 
+The duality over the equivalent martingale measures and the optional decomposition are instances of
+theorems on [any probability space](../MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean) with
+finitely many assets. There the domination and the equality hold almost surely and the positions
+need not be bounded. For a [lognormal stock traded at two dates](../MathFinLibExamples/Applications/CallUpperPrice.lean)
+the prices of a call under the equivalent martingale measures have the price of the stock as their
+supremum, for every nonnegative strike. No measure attains it when the strike is positive.
+
 ## Hedging at scheduled exercise dates
 
 In a complete discrete-time market with a deterministic initial Snell value, the
@@ -442,6 +449,43 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### Superhedging and the optional decomposition in discrete time (2026-12-23)
+
+Three `full` entries in benchmarks/risk_measures.json, `mf-discrete-superhedging-duality`,
+`mf-discrete-superhedging-initial-information` and `mf-discrete-optional-decomposition`. New modules
+`Pricing/FTAP/GeneralSuperhedging` and `Probability/Analysis/ConvexCombinationLimit`; the
+decomposition is in `Risk/OptionalDecomposition`.
+
+Proved, for finitely many assets and dates on any probability space without arbitrage, with prices
+that need not be integrable and assets that may be redundant:
+
+- A number superhedges a measurable claim if and only if no equivalent martingale measure that
+  integrates the claim prices it higher (`predictablySuperhedges_const_iff_forall_integral_le`). For
+  a nonnegative claim the infimum of these numbers is the supremum of the prices in `[0, ∞]`
+  (`iInf_superhedgingCapital_eq_iSup_lintegral`). A finite supremum is attained by a hedge
+  (`isLeast_superhedgingCapital_iSup_lintegral`). If it is infinite, no constant capital superhedges
+  the claim.
+- The initial σ-algebra is arbitrary. A capital known at time zero superhedges a measurable claim if
+  and only if it dominates the conditional price under every equivalent martingale measure that
+  integrates the claim (`predictablySuperhedges_iff_forall_condExp_le`). If some such capital
+  superhedges, there is an almost surely least one (`exists_least_superhedgingCapital`).
+- An adapted process is a supermartingale up to the horizon under every equivalent martingale
+  measure if and only if each of them integrates it at every date and it is, almost surely, its
+  initial value plus predictable gains less one adapted increasing process
+  (`forall_isEMM_supermartingale_iff_exists_optionalDecomposition`).
+- Terminal gains are closed under almost sure limits (`predictablyReplicates_zero_of_tendsto`), and
+  so are the claims superhedged from zero capital (`predictablySuperhedges_zero_of_tendsto`).
+
+The library's proof of the Dalang–Morton–Willinger theorem uses no closedness, so closedness is
+deduced here from the attainability criterion. The finite-state theorems
+`dynamicSuperhedgingPrice_isLUB_emmPriceRange`, `exists_dynamicSuperhedge_at_price` and
+`exists_optionalDecomposition` keep their statements and are derived from the general ones.
+`dynamicSuperhedgingPrice_isLUB_martingale`, over all martingale laws of a finite state space, is
+not an instance and keeps its proof.
+
+Not proved: superhedging of American claims, and a criterion for the existence of a superhedging
+capital known at time zero.
 
 ### The right tail of absorbed SABR (2026-12-23)
 
