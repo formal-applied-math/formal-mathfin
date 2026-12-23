@@ -139,7 +139,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | — | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
-| MF-OP-019 | Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion | open | stated (`sorry`) | — | [#ISSUE](https://github.com/formal-applied-math/mathfinlib/issues/ISSUE) |
+| MF-OP-019 | Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion | open | stated (`sorry`) | — | [#1012](https://github.com/formal-applied-math/mathfinlib/issues/1012) |
 
 ### Who solved what
 

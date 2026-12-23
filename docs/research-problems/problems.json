@@ -2106,8 +2106,8 @@
       "related_problems": [
         "MF-OP-001"
       ],
-      "issue_number": null,
-      "issue_url": null,
+      "issue_number": 1012,
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/1012",
       "history": [
         {
           "date": "2026-12-23",
