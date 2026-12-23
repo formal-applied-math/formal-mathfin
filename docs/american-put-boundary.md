@@ -74,7 +74,10 @@ for their role. The folders form a chain: a module imports from its own folder o
 12. `Optimality/`: optimality of the first-contact rule, the mean-value property of the price and
     its smooth test functions.
 13. `Regularity/`: regularity of the canonical price and of its exercise boundary (smooth fit,
-    continuity, expiry behaviour, convexity).
+    continuity, expiry behaviour, convexity), and the rate at which waiting costs value.
+
+`PremiumIntegral.lean`, beside the folders, uses that rate for the early-exercise premium as an
+integral over the exercise region and for the integral equation of the boundary.
 
 The folders of `Boundary/` are likewise a chain: `Problem/` (the contract with a continuous
 exercise boundary), `Obstacle/` (obstacle comparison and the near-expiry barrier), `Monotonicity/`

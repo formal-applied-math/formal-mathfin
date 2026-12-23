@@ -194,6 +194,7 @@ import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Compl
 import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
 import MathFinLib.Models.BlackScholes.American.PremiumStrict
+import MathFinLib.Models.BlackScholes.American.PremiumIntegral
 import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
 import MathFinLib.Models.Bachelier.BachelierMarket
 import MathFinLib.Models.Bachelier.Completeness
@@ -2781,7 +2782,7 @@ attribute [blueprint "thm:american-put-optimal-exercise"
   programming (`brownianAmericanPut_wait_integral`), which makes the discounted price a
   supermartingale (`canonicalDiscountedPrice_usual_supermartingale`). For $K, \sigma > 0$, $r > 0$
   and $0 \le q \le r$ the exercise boundary tends to the strike as time to expiry tends to $0$. The
-  early-exercise premium decomposition is not proved, and the perpetual case is
+  early-exercise premium is `thm:american-put-premium-integral`, and the perpetual case is
   `thm:perpetual-american`. -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal
 
@@ -2838,9 +2839,36 @@ attribute [blueprint "thm:american-put-dominates-european"
   put value without dividends over the natural filtration of $W$. If moreover $K, r, \sigma, S_0, T
   > 0$ and $S_0 < K(1-e^{-rT})$, the inequality is strict
   (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`), under the measurability hypotheses
-  on the driver stated there. The superhedging characterisation is
+  on the driver stated there. For a driver with continuous paths the difference is the integral of
+  `thm:american-put-premium-integral`. The superhedging characterisation is
   `thm:american-put-superhedging-price`. -/)]
   MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue
+
+attribute [blueprint "thm:american-put-premium-integral"
+  (title := "The early-exercise premium of the American put")
+  (uses := ["def:american-put-value", "thm:american-put-dominates-european"])
+  (statement := /-- For a Brownian motion of a filtration with continuous paths, $K, \sigma, S > 0$,
+  $r \ge 0$ and $T \ge 0$, the American put without dividends is the European put plus
+  $\int_0^T e^{-ru}\, r K\, Q(S_u \le b(T-u))\,du$. Here $u$ is calendar time and $b$ the exercise
+  boundary as a function of the time to maturity. With a dividend yield $q$ of any sign the interest
+  $rK$ becomes the carry $rK - qS_u$ (`americanPutValue_eq_bsDivPutPrice_add_carry`). It follows from
+  the Doob–Meyer decomposition of the discounted value
+  (`martingale_discounted_americanPut_add_carry`), whose rate is found without smooth fit or
+  continuity of the boundary. For $T > 0$ the American put is strictly dearer than the European put,
+  at every spot, exactly when $r > 0$ or $q < 0$ (`bsDivPutPrice_lt_americanPutValue_iff`). -/)]
+  MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue_eq_bsPutPrice_add_premium
+
+attribute [blueprint "thm:american-put-boundary-integral-equation"
+  (title := "The integral equation of the American put exercise boundary")
+  (uses := ["thm:american-put-premium-integral"])
+  (statement := /-- For $K, r, \sigma, \tau > 0$ the exercise boundary $b$ of the American put without
+  dividends, as a function of the time to maturity, satisfies $K - b(\tau) = P_E(b(\tau), \tau) +
+  \int_0^\tau r K e^{-ru}\, \Phi(-d_2(b(\tau), b(\tau-u), u))\,du$, where $P_E$ is the
+  Black–Scholes put and $d_2$ has the boundary in the place of the strike. The equation with a
+  dividend yield $q$ is `brownianUsualExerciseBoundary_integral_equation_dividend`, for $r \ge 0$ and
+  $r > 0$ or $q < 0$, which is when the boundary is positive
+  (`brownianUsualExerciseBoundary_pos_iff`). That $b$ is the only solution is not proved. -/)]
+  MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualExerciseBoundary_integral_equation
 
 attribute [blueprint "thm:bs-american-market"
   (title := "The Black–Scholes market's American put is the canonical American put")

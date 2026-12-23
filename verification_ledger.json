@@ -339,6 +339,20 @@
       "input_hash": "84b68244ebd1f59ea455d6b23ea137638c8a90201ba3f333a4e1b4237b58a803",
       "verified_at_commit": "4323d24"
     },
+    "mf-american-put-premium-integral": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-23",
+      "elapsed_s": 6.4,
+      "input_hash": "99aa89ebf1f49176af50be47366e0cab509b31b319a35591af58f0a702b186a5",
+      "verified_at_commit": "1bdaab4d"
+    },
+    "mf-american-put-premium-positive-iff": {
+      "benchmark_file": "american_options.json",
+      "date": "2026-12-23",
+      "elapsed_s": 5.9,
+      "input_hash": "ad218e71fe14462ee41744fa881108ae6f4e39838e5e526ece601315ab83c74b",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-american-supermartingale": {
       "benchmark_file": "american_options.json",
       "date": "2026-12-22",

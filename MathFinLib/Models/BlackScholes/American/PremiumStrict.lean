@@ -41,9 +41,11 @@ the Girsanov pricing measure (`price_europeanPut_constGirsanovMeasure`), strictl
 intrinsic value `K - S`, which the tower value dominates
 (`price_europeanPut_lt_americanPutValue_of_deep_in_the_money`).
 
-Not proved here: the Carr–Jarrow–Myneni integral decomposition of the premium; strictness at
-spots of the continuation region above the deep-in-the-money strip; strictness at the
-threshold spot or above, the threshold spot itself being an exercise spot.
+The arguments here use the closed form of the European put and the exercise set only. For a Brownian
+motion of the filtration with continuous paths, `PremiumIntegral.lean` has the integral formula for
+the premium, and from it strictness at every positive spot, the exercise threshold and the
+continuation region included (`bsPutFormula_lt_americanPutValue`, and
+`price_europeanPut_lt_americanPrice_iff` for the prices of the market).
 
 ## Main results
 

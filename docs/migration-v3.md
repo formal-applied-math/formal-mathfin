@@ -158,6 +158,14 @@ theorem behind them holds for convex sets.
 | `Lp.toL1_notMem_closure` | Same name, for the part of the set in a ball of any radius, which is a new argument. |
 | `Lp.bound_polar` | `Lp.weakStarClosure_inter_closedBall_subset` |
 
+### The exercise boundary of the American put
+
+| Earlier API | Current API |
+|---|---|
+| `physical_stock_normalization` | `brownianUsualExerciseBoundary_eq_scaled_canonical` |
+| `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
+| `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
+
 ### Worked examples
 
 | Earlier API | Current API |

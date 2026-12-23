@@ -37,6 +37,7 @@ public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.EarningsGap
+public import MathFinLibExamples.Applications.EarlyExercisePremium
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
@@ -179,6 +180,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
   zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
   shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.
+
+* `Applications.EarlyExercisePremium`: bounds what the European formula misses of an American put by
+  the interest on the strike, at every spot and volatility.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the
