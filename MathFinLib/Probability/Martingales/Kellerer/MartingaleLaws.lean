@@ -71,7 +71,7 @@ namespace ProcessLaw
 def martingaleLaws {T E : Type*} [Preorder T] [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] (μ : T → ProbabilityMeasure E) :
     Set (ProcessLaw T E) :=
-  {P | P ∈ withMarginals μ ∧ Martingale (fun t (ω : T → E) ↦ ω t) (rawFiltration T E) P.toMeasure}
+  {P | P ∈ withMarginals μ ∧ Martingale (fun t (ω : T → E) ↦ ω t) Filtration.piLE P.toMeasure}
 
 /-! ### Testing the martingale property on finitely many past values -/
 
@@ -84,7 +84,7 @@ integrable. -/
 lemma integrable_prod_mul [OpensMeasurableSpace E] {P : Measure (T → E)} (F : Finset T)
     (g : T → E →ᵇ ℝ) {Y : (T → E) → ℝ} (hY : Integrable Y P) :
     Integrable (fun ω ↦ (∏ i ∈ F, g i (ω i)) * Y ω) P := by
-  exact hY.bdd_mul ((measurable_prod_coordSigma (subset_univ _) g).mono (coordSigma_le _)
+  exact hY.bdd_mul ((measurable_prod_cylinderEvents (subset_univ _) g).mono cylinderEvents_le_pi
     le_rfl).aestronglyMeasurable (ae_of_all _ (abs_prod_le F g))
 
 end Cylinder
@@ -99,7 +99,8 @@ private lemma setIntegral_eq_zero_of_forall_prod {P : Measure (T → E)} {S : Se
     {Y : (T → E) → ℝ} (hY : Integrable Y P)
     (h : ∀ (F : Finset T) (g : T → E →ᵇ ℝ), (F : Set T) ⊆ S →
       ∫ ω, (∏ i ∈ F, g i (ω i)) * Y ω ∂P = 0)
-    {A : Set (T → E)} (hA : MeasurableSet[coordSigma E S] A) : ∫ ω in A, Y ω ∂P = 0 := by
+    {A : Set (T → E)} (hA : MeasurableSet[cylinderEvents S] A) : ∫ ω in A, Y ω ∂P = 0 := by
+  rw [cylinderEvents_eq_comap_domRestrict] at hA
   obtain ⟨B, hB, rfl⟩ := hA
   have hS : Measurable (S.domRestrict : (T → E) → S → E) := Set.measurable_restrict S
   set ν := P.withDensity fun ω ↦ ENNReal.ofReal (Y ω)
@@ -180,14 +181,14 @@ omit [BorelSpace E] in
 /-- Under a martingale law, holding from `s` to `t` any bounded position known at `s` has mean
 zero. -/
 private lemma integral_mul_eq_of_martingale [Preorder T]
-    (h : Martingale (fun t (ω : T → E) ↦ ω t) (rawFiltration T E) P.toMeasure) {s t : T}
-    (hst : s ≤ t) {G : (T → E) → ℝ} (hG : Measurable[coordSigma E (Iic s)] G)
+    (h : Martingale (fun t (ω : T → E) ↦ ω t) Filtration.piLE P.toMeasure) {s t : T}
+    (hst : s ≤ t) {G : (T → E) → ℝ} (hG : Measurable[cylinderEvents (Iic s)] G)
     {C : ℝ} (hb : ∀ ω, |G ω| ≤ C) (l : E →L[ℝ] ℝ) :
     ∫ ω, G ω * l (ω t) ∂P.toMeasure = ∫ ω, G ω * l (ω s) ∂P.toMeasure := by
-  rw [← integral_mul_condExp (coordSigma_le _) (l.integrable_comp (h.integrable t)) hG hb]
+  rw [← integral_mul_condExp cylinderEvents_le_pi (l.integrable_comp (h.integrable t)) hG hb]
   refine integral_congr_ae ?_
-  filter_upwards [l.comp_condExp_comm (m := coordSigma E (Iic s)) (h.integrable t),
-    h.condExp_ae_eq hst] with ω h₁ h₂
+  filter_upwards [l.comp_condExp_comm (m := cylinderEvents (Iic s)) (h.integrable t),
+    piLE_eq_cylinderEvents (E := E) s ▸ h.condExp_ae_eq hst] with ω h₁ h₂
   exact congrArg _ (h₁.symm.trans (congrArg l h₂))
 
 /-- **A martingale law is one under which every position is fair given finitely many past
@@ -198,12 +199,14 @@ private lemma mem_martingaleLaws_iff [Preorder T] (hμ : ∀ t, Integrable id (�
   refine and_congr_right fun hP ↦ ?_
   have hi (t : T) : Integrable (fun ω : T → E ↦ ω t) P.toMeasure := integrable_eval hP t (hμ t)
   refine ⟨fun h s t hst F hF g l ↦
-    integral_mul_eq_of_martingale h hst (measurable_prod_coordSigma hF g) (abs_prod_le F g) l,
+    integral_mul_eq_of_martingale h hst (measurable_prod_cylinderEvents hF g) (abs_prod_le F g) l,
     fun h ↦ ⟨fun t ↦ ?_, fun s t hst ↦ ?_⟩⟩
-  · exact (measurable_eval_coordSigma self_mem_Iic).stronglyMeasurable
-  · refine (ae_eq_condExp_of_forall_setIntegral_eq (coordSigma_le _) (hi t)
+  · rw [piLE_eq_cylinderEvents]
+    exact (measurable_cylinderEvent_apply self_mem_Iic).stronglyMeasurable
+  · rw [piLE_eq_cylinderEvents]
+    refine (ae_eq_condExp_of_forall_setIntegral_eq cylinderEvents_le_pi (hi t)
       (fun _ _ _ ↦ (hi s).integrableOn) (fun A hA _ ↦ ?_)
-      (measurable_eval_coordSigma self_mem_Iic).stronglyMeasurable.aestronglyMeasurable).symm
+      (measurable_cylinderEvent_apply self_mem_Iic).stronglyMeasurable.aestronglyMeasurable).symm
     rw [← sub_eq_zero, ← integral_sub (hi s).integrableOn (hi t).integrableOn]
     refine SeparatingDual.eq_zero_of_forall_dual_eq_zero (R := ℝ) fun l ↦ ?_
     have hd : Integrable (fun ω : T → E ↦ ω s - ω t) P.toMeasure := (hi s).sub (hi t)
@@ -406,30 +409,30 @@ theorem nonempty_martingaleLaws (hμ : IsPeacock μ) : (martingaleLaws μ).Nonem
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- The Markov property of a pasting at `r` extends from bounded to integrable payoffs. -/
 private lemma IsPasting.condExp_eq_of_integrable {r : T} {P Q R : ProcessLaw T E}
-    (h : IsPasting r P Q R) {V : (T → E) → ℝ} (hV : Measurable[coordSigma E (Ici r)] V)
+    (h : IsPasting r P Q R) {V : (T → E) → ℝ} (hV : Measurable[cylinderEvents (Ici r)] V)
     (hi : Integrable V R.toMeasure) :
-    (R.toMeasure)[V | coordSigma E (Iic r)] =ᵐ[R.toMeasure]
-      (R.toMeasure)[V | coordSigma E {r}] := by
-  have hV' : Measurable V := hV.mono (coordSigma_le _) le_rfl
+    (R.toMeasure)[V | cylinderEvents (Iic r)] =ᵐ[R.toMeasure]
+      (R.toMeasure)[V | cylinderEvents {r}] := by
+  have hV' : Measurable V := hV.mono cylinderEvents_le_pi le_rfl
   let W (n : ℕ) : (T → E) → ℝ := {ω | |V ω| ≤ n}.indicator V
-  have hWm (n : ℕ) : Measurable[coordSigma E (Ici r)] (W n) :=
+  have hWm (n : ℕ) : Measurable[cylinderEvents (Ici r)] (W n) :=
     hV.indicator (hV (measurableSet_le measurable_norm measurable_const :
       MeasurableSet {x : ℝ | ‖x‖ ≤ n}))
   have hWi (n : ℕ) : Integrable (W n) R.toMeasure :=
     hi.indicator (measurableSet_le hV'.norm measurable_const)
-  have hle (n : ℕ) : ∫ ω, |(R.toMeasure)[V | coordSigma E (Iic r)] ω -
-      (R.toMeasure)[V | coordSigma E {r}] ω| ∂R.toMeasure ≤
+  have hle (n : ℕ) : ∫ ω, |(R.toMeasure)[V | cylinderEvents (Iic r)] ω -
+      (R.toMeasure)[V | cylinderEvents {r}] ω| ∂R.toMeasure ≤
         2 * ∫ ω, |V ω - W n ω| ∂R.toMeasure := by
     have hW := h.condExp_eq (W n) (hWm n) ⟨n, fun ω ↦ by
       by_cases hω : |V ω| ≤ n <;> simp [W, hω]⟩
-    calc _ = ∫ ω, |(R.toMeasure)[V - W n | coordSigma E (Iic r)] ω -
-          (R.toMeasure)[V - W n | coordSigma E {r}] ω| ∂R.toMeasure := by
+    calc _ = ∫ ω, |(R.toMeasure)[V - W n | cylinderEvents (Iic r)] ω -
+          (R.toMeasure)[V - W n | cylinderEvents {r}] ω| ∂R.toMeasure := by
           refine integral_congr_ae ?_
-          filter_upwards [hW, condExp_sub hi (hWi n) (coordSigma E (Iic r)),
-            condExp_sub hi (hWi n) (coordSigma E {r})] with ω h₁ h₂ h₃
+          filter_upwards [hW, condExp_sub hi (hWi n) (cylinderEvents (Iic r)),
+            condExp_sub hi (hWi n) (cylinderEvents {r})] with ω h₁ h₂ h₃
           simp only [h₂, h₃, Pi.sub_apply, h₁, sub_sub_sub_cancel_right]
-      _ ≤ ∫ ω, (|(R.toMeasure)[V - W n | coordSigma E (Iic r)] ω| +
-          |(R.toMeasure)[V - W n | coordSigma E {r}] ω|) ∂R.toMeasure :=
+      _ ≤ ∫ ω, (|(R.toMeasure)[V - W n | cylinderEvents (Iic r)] ω| +
+          |(R.toMeasure)[V - W n | cylinderEvents {r}] ω|) ∂R.toMeasure :=
           integral_mono (integrable_condExp.sub integrable_condExp).abs
             (integrable_condExp.abs.add integrable_condExp.abs) fun ω ↦ abs_sub _ _
       _ ≤ _ := by
@@ -450,14 +453,15 @@ theorem paste_mem_martingaleLaws (hμ : ∀ t, Integrable id (μ t : Measure E))
   have hRm := paste_mem_withMarginals hP.1 hQ.1 r
   set R := paste r P Q
   have hl {S : Set T} {t : T} (ht : t ∈ S) (l : E →L[ℝ] ℝ) :
-      Measurable[coordSigma E S] fun ω : T → E ↦ l (ω t) :=
-    l.continuous.measurable.comp (measurable_eval_coordSigma ht)
+      Measurable[cylinderEvents S] fun ω : T → E ↦ l (ω t) :=
+    l.continuous.measurable.comp (measurable_cylinderEvent_apply ht)
   have past {s t : T} (hst : s ≤ t) (ht : t ≤ r) {F : Finset T} (hF : (F : Set T) ⊆ Iic s) :
       IsFair R F s t := fun g l ↦ by
     have hF' : (F : Set T) ⊆ Iic r := hF.trans (Iic_subset_Iic.2 (hst.trans ht))
-    have hRP {u : T} (hu : u ∈ Iic r) := integral_eq_of_agree (coordSigma_le _)
-      hR.past ((measurable_prod_coordSigma hF' g).mul (hl hu l))
-    exact (hRP ht).trans ((integral_mul_eq_of_martingale hP.2 hst (measurable_prod_coordSigma hF g)
+    have hRP {u : T} (hu : u ∈ Iic r) := integral_eq_of_agree cylinderEvents_le_pi
+      hR.past ((measurable_prod_cylinderEvents hF' g).mul (hl hu l))
+    exact (hRP ht).trans
+      ((integral_mul_eq_of_martingale hP.2 hst (measurable_prod_cylinderEvents hF g)
       (abs_prod_le F g) l).trans (hRP (hst.trans ht)).symm)
   have future {s t : T} (hst : s ≤ t) (hs : r ≤ s) {F : Finset T} (hF : (F : Set T) ⊆ Iic s) :
       IsFair R F s t := fun g l ↦ by
@@ -472,33 +476,34 @@ theorem paste_mem_martingaleLaws (hμ : ∀ t, Integrable id (μ t : Measure E))
     have hi {R : ProcessLaw T E} (hR : R ∈ withMarginals μ) (u : T) :
         Integrable (fun ω : T → E ↦ l (ω u)) R.toMeasure :=
       integrable_eval hR u (l.integrable_comp (hμ u))
-    have hVm : Measurable[coordSigma E (Ici r)] V :=
-      (measurable_prod_coordSigma hF₂ g).mul ((hl (hs.trans hst) l).sub (hl hs l))
+    have hVm : Measurable[cylinderEvents (Ici r)] V :=
+      (measurable_prod_cylinderEvents hF₂ g).mul ((hl (hs.trans hst) l).sub (hl hs l))
     have hVi : Integrable V R.toMeasure :=
       integrable_prod_mul _ g ((hi hRm t).sub (hi hRm s))
-    have hV0 : (R.toMeasure)[V | coordSigma E {r}] =ᵐ[R.toMeasure] 0 := by
-      refine (ae_eq_condExp_of_forall_setIntegral_eq (coordSigma_le _) hVi
+    have hV0 : (R.toMeasure)[V | cylinderEvents {r}] =ᵐ[R.toMeasure] 0 := by
+      refine (ae_eq_condExp_of_forall_setIntegral_eq cylinderEvents_le_pi hVi
         (fun _ _ _ ↦ integrableOn_zero) (fun B hB _ ↦ ?_) aestronglyMeasurable_zero).symm
-      have hBr : MeasurableSet[coordSigma E (Ici r)] B :=
-        coordSigma_mono (singleton_subset_iff.2 self_mem_Ici) B hB
-      have hBs : MeasurableSet[coordSigma E (Iic s)] B :=
-        coordSigma_mono (singleton_subset_iff.2 hs) B hB
+      have hBr : MeasurableSet[cylinderEvents (Ici r)] B :=
+        cylinderEvents_mono (singleton_subset_iff.2 self_mem_Ici) B hB
+      have hBs : MeasurableSet[cylinderEvents (Iic s)] B :=
+        cylinderEvents_mono (singleton_subset_iff.2 hs) B hB
       have hb (ω : T → E) : |B.indicator G₂ ω| ≤ ∏ i ∈ F with ¬ i ≤ r, ‖g i‖ :=
         (norm_indicator_le_norm_self G₂ ω).trans (abs_prod_le _ g ω)
-      have hm : Measurable[coordSigma E (Iic s)] (B.indicator G₂) :=
-        (measurable_prod_coordSigma hF₂' g).indicator hBs
+      have hm : Measurable[cylinderEvents (Iic s)] (B.indicator G₂) :=
+        (measurable_prod_cylinderEvents hF₂' g).indicator hBs
       have hQi (u : T) : Integrable (fun ω ↦ B.indicator G₂ ω * l (ω u)) Q.toMeasure :=
-        (hi hQ.1 u).bdd_mul (hm.mono (coordSigma_le _) le_rfl).aestronglyMeasurable (ae_of_all _ hb)
+        (hi hQ.1 u).bdd_mul (hm.mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable
+          (ae_of_all _ hb)
       have hVB (ω : T → E) : B.indicator V ω =
           B.indicator G₂ ω * l (ω t) - B.indicator G₂ ω * l (ω s) := by
         by_cases hω : ω ∈ B <;> simp [V, hω, mul_sub]
-      rw [← integral_indicator (f := V) (coordSigma_le _ B hB),
-        integral_eq_of_agree (coordSigma_le _) hR.future (hVm.indicator hBr)]
+      rw [← integral_indicator (f := V) (cylinderEvents_le_pi B hB),
+        integral_eq_of_agree cylinderEvents_le_pi hR.future (hVm.indicator hBr)]
       simp_rw [hVB]
       rw [integral_sub (hQi t) (hQi s), integral_mul_eq_of_martingale hQ.2 hst hm hb l]
       simp
     have h0 : ∫ ω, (∏ i ∈ F.filter (· ≤ r), g i (ω i)) * V ω ∂R.toMeasure = 0 := by
-      rw [← integral_mul_condExp (coordSigma_le _) hVi (measurable_prod_coordSigma hF₁ g)
+      rw [← integral_mul_condExp cylinderEvents_le_pi hVi (measurable_prod_cylinderEvents hF₁ g)
         (abs_prod_le _ g)]
       refine integral_eq_zero_of_ae ?_
       filter_upwards [hR.condExp_eq_of_integrable hVm hVi, hV0] with ω h₁ h₂
@@ -592,25 +597,26 @@ private lemma measureReal_le_clock {T : Type*} [Preorder T] {μ : T → Probabil
   have hc (u : T) := integrable_eval hP.1 u (integrable_clock (hμ u))
   have hi (u : T) := hP.2.integrable u
   let h (ω : T → E) : E := (clock (ω s))⁻¹ • ω s
-  have hh : StronglyMeasurable[coordSigma E (Iic s)] h :=
+  have hh : StronglyMeasurable[cylinderEvents (Iic s)] h :=
     (((continuous_clock.inv₀ fun x : E ↦ (clock_pos x).ne').smul continuous_id).measurable.comp
-      (measurable_eval_coordSigma self_mem_Iic)).stronglyMeasurable
+      (measurable_cylinderEvent_apply self_mem_Iic)).stronglyMeasurable
   have hh1 (ω : T → E) : ‖h ω‖ ≤ 1 := by
     rw [norm_smul, norm_inv, Real.norm_of_nonneg (clock_pos _).le, inv_mul_le_one₀ (clock_pos _)]
     exact norm_le_clock _
   have hhi : Integrable (fun ω ↦ inner ℝ (h ω) (ω t - ω s)) P.toMeasure :=
     ((hi t).sub (hi s)).norm.mono'
-      ((hh.mono (coordSigma_le _)).aestronglyMeasurable.inner ((hi t).sub (hi s)).1)
+      ((hh.mono cylinderEvents_le_pi).aestronglyMeasurable.inner ((hi t).sub (hi s)).1)
       (ae_of_all _ fun ω ↦ (norm_inner_le_norm _ _).trans
         (mul_le_of_le_one_left (norm_nonneg _) (hh1 ω)))
   have h0 : ∫ ω, inner ℝ (h ω) (ω t - ω s) ∂P.toMeasure = 0 := by
-    rw [← integral_condExp (coordSigma_le (Iic s))]
+    rw [← integral_condExp (cylinderEvents_le_pi (Δ := Iic s))]
     refine integral_eq_zero_of_ae ?_
-    filter_upwards [condExp_stronglyMeasurable_bilin_of_bound (innerSL ℝ) (coordSigma_le (Iic s))
-      hh ((hi t).sub (hi s)) 1 (ae_of_all _ hh1), condExp_sub (hi t) (hi s) (coordSigma E (Iic s)),
+    filter_upwards [condExp_stronglyMeasurable_bilin_of_bound (innerSL ℝ)
+      (cylinderEvents_le_pi (Δ := Iic s)) hh ((hi t).sub (hi s)) 1 (ae_of_all _ hh1),
+      condExp_sub (hi t) (hi s) (cylinderEvents (Iic s)),
       hP.2.condExp_ae_eq hst, hP.2.condExp_ae_eq (le_refl s)] with ω h₁ h₂ h₃ h₄
     refine h₁.trans ?_
-    rw [h₂, Pi.sub_apply, ← rawFiltration_apply, h₃, h₄, sub_self, map_zero, Pi.zero_apply]
+    rw [h₂, Pi.sub_apply, ← piLE_eq_cylinderEvents, h₃, h₄, sub_self, map_zero, Pi.zero_apply]
   let D (ω : T → E) : ℝ := clock (ω t) - clock (ω s) - inner ℝ (h ω) (ω t - ω s)
   have hDi : Integrable D P.toMeasure := ((hc t).sub (hc s)).sub hhi
   have hDc : ∫ ω, D ω ∂P.toMeasure =

@@ -67,13 +67,13 @@ variable {T E : Type*} [LinearOrder T] [MeasurableSpace E]
 future, and given the value at `r` the past does not help to predict the future. -/
 structure IsPasting (r : T) (P Q R : ProcessLaw T E) : Prop where
   /-- The past has the law `P`. -/
-  past : ∀ A, MeasurableSet[coordSigma E (Iic r)] A → R.toMeasure A = P.toMeasure A
+  past : ∀ A, MeasurableSet[cylinderEvents (Iic r)] A → R.toMeasure A = P.toMeasure A
   /-- The future has the law `Q`. -/
-  future : ∀ A, MeasurableSet[coordSigma E (Ici r)] A → R.toMeasure A = Q.toMeasure A
+  future : ∀ A, MeasurableSet[cylinderEvents (Ici r)] A → R.toMeasure A = Q.toMeasure A
   /-- The value at `r` predicts the future as well as the whole past. -/
-  condExp_eq : ∀ V : (T → E) → ℝ, Measurable[coordSigma E (Ici r)] V → (∃ C, ∀ ω, |V ω| ≤ C) →
-    (R.toMeasure)[V | coordSigma E (Iic r)] =ᵐ[R.toMeasure]
-      (R.toMeasure)[V | coordSigma E {r}]
+  condExp_eq : ∀ V : (T → E) → ℝ, Measurable[cylinderEvents (Ici r)] V → (∃ C, ∀ ω, |V ω| ≤ C) →
+    (R.toMeasure)[V | cylinderEvents (Iic r)] =ᵐ[R.toMeasure]
+      (R.toMeasure)[V | cylinderEvents {r}]
 
 open Classical in
 /-- The pasting of `P` and `Q` at `r`, or `P` if there is none. -/
@@ -91,8 +91,9 @@ agree on the σ-algebra of `S`. -/
 private lemma measure_eq_of_boxes {S : Set T} {μ ν : Measure (T → E)} [IsFiniteMeasure μ]
     (h : ∀ s : T → Set E, (∀ t, MeasurableSet (s t)) → {t | s t ≠ univ}.Finite →
       (∀ t ∉ S, s t = univ) → μ (univ.pi s) = ν (univ.pi s))
-    {A : Set (T → E)} (hA : MeasurableSet[coordSigma E S] A) : μ A = ν A := by
+    {A : Set (T → E)} (hA : MeasurableSet[cylinderEvents S] A) : μ A = ν A := by
   classical
+  rw [cylinderEvents_eq_comap_domRestrict] at hA
   obtain ⟨B, hB, rfl⟩ := hA
   have hm : Measurable (S.domRestrict : (T → E) → S → E) := Set.measurable_restrict S
   rw [← Measure.map_apply hm hB, ← Measure.map_apply hm hB]
@@ -128,7 +129,7 @@ private lemma measure_eq_of_boxes {S : Set T} {μ ν : Measure (T → E)} [IsFin
 /-- A box with finitely many sides, all at dates in `S`, belongs to the σ-algebra of `S`. -/
 private lemma measurableSet_box {S D : Set T} {s : T → Set E} (hs : ∀ t, MeasurableSet (s t))
     (hf : {t | s t ≠ univ}.Finite) (h : ∀ t ∈ D, t ∉ S → s t = univ) :
-    MeasurableSet[coordSigma E S] (D.pi s) := by
+    MeasurableSet[cylinderEvents S] (D.pi s) := by
   have : D.pi s = ⋂ t ∈ {t | s t ≠ univ} ∩ D, (fun ω : T → E ↦ ω t) ⁻¹' s t := by
     ext ω
     simp only [Set.mem_pi, mem_iInter, mem_preimage]
@@ -138,12 +139,13 @@ private lemma measurableSet_box {S D : Set T} {s : T → Set E} (hs : ∀ t, Mea
     · exact h ⟨ht, hD⟩
   rw [this]
   exact .biInter (hf.inter_of_left _).countable fun t ht ↦
-    measurable_eval_coordSigma (not_not.1 fun hS ↦ ht.1 (h t ht.2 hS)) (hs t)
+    measurable_cylinderEvent_apply (not_not.1 fun hS ↦ ht.1 (h t ht.2 hS)) (hs t)
 
 /-- A box is the intersection of a past box and a future box. -/
 private lemma exists_split_box [LinearOrder T] {S : Set T} (r : T) {s : T → Set E}
     (hs : ∀ t, MeasurableSet (s t)) (hf : {t | s t ≠ univ}.Finite) (h : ∀ t ∉ S, s t = univ) :
-    ∃ A B, MeasurableSet[coordSigma E (S ∩ Iic r)] A ∧ MeasurableSet[coordSigma E (S ∩ Ici r)] B ∧
+    ∃ A B, MeasurableSet[cylinderEvents (S ∩ Iic r)] A ∧
+      MeasurableSet[cylinderEvents (S ∩ Ici r)] B ∧
       univ.pi s = A ∩ B :=
   ⟨(Iic r).pi s, (Ici r).pi s, measurableSet_box hs hf fun t ht hS ↦ h t fun h ↦ hS ⟨h, ht⟩,
     measurableSet_box hs hf fun t ht hS ↦ h t fun h ↦ hS ⟨h, ht⟩, by
@@ -292,25 +294,20 @@ section Bounded
 
 variable {T E : Type*} [MeasurableSpace E]
 
-private lemma measurable_indicator_coordSigma {S : Set T} {A : Set (T → E)}
-    (hA : MeasurableSet[coordSigma E S] A) :
-    Measurable[coordSigma E S] (A.indicator (1 : (T → E) → ℝ)) :=
-  (@measurable_const _ _ _ (coordSigma E S) (1 : ℝ)).indicator hA
+private lemma measurable_indicator_cylinderEvents {S : Set T} {A : Set (T → E)}
+    (hA : MeasurableSet[cylinderEvents S] A) :
+    Measurable[cylinderEvents S] (A.indicator (1 : (T → E) → ℝ)) :=
+  (@measurable_const _ _ _ (cylinderEvents S) (1 : ℝ)).indicator hA
 
 /-- The price at `r` of a bounded payoff, as a bounded Borel function of the value at `r`. -/
 private lemma exists_bounded_price (Q : ProcessLaw T E) (r : T) {V : (T → E) → ℝ} {C : ℝ}
     (hC : ∀ ω, |V ω| ≤ C) : ∃ k : E → ℝ, Measurable k ∧ (∀ x, |k x| ≤ C) ∧
-      (Q.toMeasure)[V | coordSigma E {r}] =ᵐ[Q.toMeasure] fun ω ↦ k (ω r) := by
-  obtain ⟨W, hW, hWC, hVW⟩ := exists_bounded_condExp (m := coordSigma E {r}) Q.toMeasure hC
+      (Q.toMeasure)[V | cylinderEvents {r}] =ᵐ[Q.toMeasure] fun ω ↦ k (ω r) := by
   obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure Q.toMeasure
-  have h0 : -C ≤ C := by linarith [(abs_nonneg _).trans (hC ω₀)]
-  rw [coordSigma_singleton] at hW
-  obtain ⟨k, hk, rfl⟩ := Measurable.exists_eq_measurable_comp hW
-  refine ⟨fun x ↦ max (-C) (min C (k x)), measurable_const.max (measurable_const.min hk),
-    fun x ↦ abs_le.2 ⟨le_max_left _ _, max_le h0 (min_le_left _ _)⟩, hVW.trans (.of_forall ?_)⟩
-  intro ω
-  have := abs_le.1 (hWC ω)
-  exact ((congrArg _ (min_eq_right this.2)).trans (max_eq_right this.1)).symm
+  obtain ⟨k, hk, hkC, h⟩ := exists_factor_condExp (P := Q.toMeasure)
+    ((abs_nonneg _).trans (hC ω₀)) (fun ω : T → E ↦ ω r) hC
+  rw [← cylinderEvents_singleton] at h
+  exact ⟨k, hk, hkC, h.symm⟩
 
 /-- Two bounded functions with the same integrals over the boxes at dates in `S` have the same
 integrals over all events of `S`. -/
@@ -319,7 +316,7 @@ private lemma setIntegral_eq_of_boxes {S : Set T} {μ : Measure (T → E)} [IsPr
     (hWC : ∀ ω, |W ω| ≤ C)
     (h : ∀ s : T → Set E, (∀ t, MeasurableSet (s t)) → {t | s t ≠ univ}.Finite →
       (∀ t ∉ S, s t = univ) → ∫ ω in univ.pi s, V ω ∂μ = ∫ ω in univ.pi s, W ω ∂μ)
-    {A : Set (T → E)} (hA : MeasurableSet[coordSigma E S] A) :
+    {A : Set (T → E)} (hA : MeasurableSet[cylinderEvents S] A) :
     ∫ ω in A, V ω ∂μ = ∫ ω in A, W ω ∂μ := by
   have key : ∀ X : (T → E) → ℝ, Measurable X → (∀ ω, |X ω| ≤ C) → ∀ A, MeasurableSet A →
       μ.withDensity (fun ω ↦ ENNReal.ofReal (X ω + C)) A =
@@ -335,14 +332,14 @@ private lemma setIntegral_eq_of_boxes {S : Set T} {μ : Measure (T → E)} [IsPr
       (.of_forall h0)).symm, integral_nonneg h0⟩
   have hfin : IsFiniteMeasure (μ.withDensity fun ω ↦ ENNReal.ofReal (V ω + C)) :=
     ⟨by rw [(key V hV hVC univ .univ).1]; exact ENNReal.ofReal_lt_top⟩
-  have hA' := coordSigma_le _ _ hA
+  have hA' := cylinderEvents_le_pi _ hA
   have := measure_eq_of_boxes (S := S) (μ := μ.withDensity fun ω ↦ ENNReal.ofReal (V ω + C))
     (ν := μ.withDensity fun ω ↦ ENNReal.ofReal (W ω + C)) (fun s hs hf hS ↦ ?_) hA
   · rw [(key V hV hVC A hA').1, (key W hW hWC A hA').1,
       ENNReal.ofReal_eq_ofReal_iff (key V hV hVC A hA').2 (key W hW hWC A hA').2] at this
     linarith
   · have hb : MeasurableSet (univ.pi s) :=
-      coordSigma_le _ _ (measurableSet_box hs hf fun t _ ↦ hS t)
+      cylinderEvents_le_pi _ (measurableSet_box hs hf fun t _ ↦ hS t)
     rw [(key V hV hVC _ hb).1, (key W hW hWC _ hb).1, h s hs hf hS]
 
 end Bounded
@@ -351,11 +348,6 @@ section Glue
 
 variable {T E : Type*} [MeasurableSpace E]
 
-private lemma measurable_comp_eval {S : Set T} {r : T} (hr : r ∈ S) {β : Type*}
-    [MeasurableSpace β] {k : E → β} (hk : Measurable k) :
-    Measurable[coordSigma E S] fun ω : T → E ↦ k (ω r) :=
-  hk.comp (measurable_eval_coordSigma hr)
-
 variable [LinearOrder T]
 
 /-- Laws with the same marginal at `r` can be glued there: the mass of the intersection of a past
@@ -363,8 +355,8 @@ event `A` and a future event is given by the conditional probability of `A` at `
 private lemma exists_glue [StandardBorelSpace E] [Nonempty E] {r : T} {P Q : Measure (T → E)}
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (hPQ : P.map (fun ω ↦ ω r) = Q.map fun ω ↦ ω r) :
-    ∃ R : Measure (T → E), IsProbabilityMeasure R ∧ ∀ A, MeasurableSet[coordSigma E (Iic r)] A →
-      ∀ B, MeasurableSet[coordSigma E (Ici r)] B → ∀ a : E → ℝ≥0∞, Measurable a →
+    ∃ R : Measure (T → E), IsProbabilityMeasure R ∧ ∀ A, MeasurableSet[cylinderEvents (Iic r)] A →
+      ∀ B, MeasurableSet[cylinderEvents (Ici r)] B → ∀ a : E → ℝ≥0∞, Measurable a →
         (∀ f : E → ℝ≥0∞, Measurable f →
           ∫⁻ ω in A, f (ω r) ∂P = ∫⁻ x, a x * f x ∂(P.map fun ω ↦ ω r)) →
         R (A ∩ B) = ∫⁻ ω in B, a (ω r) ∂Q := by
@@ -376,16 +368,16 @@ private lemma exists_glue [StandardBorelSpace E] [Nonempty E] {r : T} {P Q : Mea
   refine ⟨R, hRp, ?_⟩
   have hbox : ∀ s : T → Set E, (∀ t, MeasurableSet (s t)) → {t | s t ≠ univ}.Finite →
       MeasurableSet (univ.pi s) := fun s hs hf ↦
-    coordSigma_le univ _ (measurableSet_box hs hf (by simp))
+    cylinderEvents_le_pi _ (measurableSet_box (S := univ) hs hf (by simp))
   -- first the future events, for a past box
   have h₁ : ∀ s : T → Set E, (∀ t, MeasurableSet (s t)) → {t | s t ≠ univ}.Finite →
       (∀ t ∉ Iic r, s t = univ) → ∀ a : E → ℝ≥0∞, Measurable a →
       (∀ f : E → ℝ≥0∞, Measurable f →
         ∫⁻ ω in univ.pi s, f (ω r) ∂P = ∫⁻ x, a x * f x ∂(P.map fun ω ↦ ω r)) →
-      ∀ B, MeasurableSet[coordSigma E (Ici r)] B →
+      ∀ B, MeasurableSet[cylinderEvents (Ici r)] B →
         R (univ.pi s ∩ B) = ∫⁻ ω in B, a (ω r) ∂Q := by
     intro s hs hsf h a ha haA B hB
-    have hB' := coordSigma_le _ _ hB
+    have hB' := cylinderEvents_le_pi _ hB
     have := measure_eq_of_boxes (S := Ici r) (μ := R.restrict (univ.pi s))
       (ν := Q.withDensity fun ω ↦ a (ω r)) (fun s' hs' hsf' h' ↦ ?_) hB
     · rwa [Measure.restrict_apply hB', withDensity_apply _ hB', inter_comm] at this
@@ -393,8 +385,8 @@ private lemma exists_glue [StandardBorelSpace E] [Nonempty E] {r : T} {P Q : Mea
         inter_comm]
       exact projectiveLimit_box hproj hPQ hs hs' hsf hsf' h h' ha haA
   intro A hA B hB a ha haA
-  have hA' := coordSigma_le _ _ hA
-  have hB' := coordSigma_le _ _ hB
+  have hA' := cylinderEvents_le_pi _ hA
+  have hB' := cylinderEvents_le_pi _ hB
   obtain ⟨b, hb, hb1, hbB⟩ := exists_density Q (measurable_pi_apply r) B
   have := measure_eq_of_boxes (S := Iic r) (μ := R.restrict B)
     (ν := P.withDensity fun ω ↦ b (ω r)) (fun s hs hsf h ↦ ?_) hA
@@ -414,7 +406,7 @@ private lemma exists_isPasting [StandardBorelSpace E] {r : T} {P Q : ProcessLaw 
     congrArg Subtype.val h
   have : Nonempty E := (nonempty_of_isProbabilityMeasure P.toMeasure).map fun ω ↦ ω r
   obtain ⟨R, hRp, hR⟩ := exists_glue hPQ
-  have hfut : ∀ B, MeasurableSet[coordSigma E (Ici r)] B → R B = Q.toMeasure B := fun B hB ↦ by
+  have hfut : ∀ B, MeasurableSet[cylinderEvents (Ici r)] B → R B = Q.toMeasure B := fun B hB ↦ by
     simpa using hR univ .univ B hB 1 measurable_one fun f hf ↦ by
       simp [lintegral_map hf hr]
   refine ⟨⟨R⟩, fun A hA ↦ ?_, hfut, fun V hV ⟨C, hC⟩ ↦ ?_⟩
@@ -424,29 +416,31 @@ private lemma exists_isPasting [StandardBorelSpace E] {r : T} {P Q : ProcessLaw 
     simp only [Pi.one_apply, lintegral_one, Measure.restrict_apply_univ, mul_one] at h₂
     rw [h₂, hPQ, lintegral_map ha hr]
     simpa using h₁
-  · have hs : coordSigma E {r} ≤ coordSigma E (Iic r) := coordSigma_mono (by simp)
-    have hs' : coordSigma E {r} ≤ coordSigma E (Ici r) := coordSigma_mono (by simp)
+  · have hs : cylinderEvents (X := fun _ : T ↦ E) {r} ≤ cylinderEvents (Iic r) :=
+      cylinderEvents_mono (by simp)
+    have hs' : cylinderEvents (X := fun _ : T ↦ E) {r} ≤ cylinderEvents (Ici r) :=
+      cylinderEvents_mono (by simp)
     have iV : Integrable V R :=
-      .of_bound (hV.mono (coordSigma_le _) le_rfl).aestronglyMeasurable C (.of_forall hC)
-    refine (ae_eq_condExp_of_forall_setIntegral_eq (coordSigma_le _) iV
+      .of_bound (hV.mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable C (.of_forall hC)
+    refine (ae_eq_condExp_of_forall_setIntegral_eq cylinderEvents_le_pi iV
       (fun _ _ _ ↦ integrable_condExp.integrableOn) (fun A hA _ ↦ ?_)
       (stronglyMeasurable_condExp.mono hs).aestronglyMeasurable).symm
     obtain ⟨a, ha, ha1, haA⟩ := exists_density P.toMeasure (measurable_pi_apply r) A
-    have key : ∀ W : (T → E) → ℝ, Measurable[coordSigma E (Ici r)] W →
+    have key : ∀ W : (T → E) → ℝ, Measurable[cylinderEvents (Ici r)] W →
         ∫ ω in A, W ω ∂R = ∫ ω, (a (ω r)).toReal * W ω ∂R := fun W hW ↦ by
-      have hag : ∀ B, MeasurableSet[coordSigma E (Ici r)] B →
+      have hag : ∀ B, MeasurableSet[cylinderEvents (Ici r)] B →
           R.restrict A B = (Q.toMeasure.withDensity fun ω ↦ a (ω r)) B := fun B hB ↦ by
-        have hB' := coordSigma_le _ _ hB
+        have hB' := cylinderEvents_le_pi _ hB
         rw [Measure.restrict_apply hB', withDensity_apply _ hB', inter_comm,
           hR A hA B hB a ha haA]
-      rw [integral_eq_of_agree (coordSigma_le _) hag hW,
+      rw [integral_eq_of_agree cylinderEvents_le_pi hag hW,
         integral_withDensity_eq_integral_toReal_smul (f := fun ω : T → E ↦ a (ω r)) (ha.comp hr)
           (.of_forall fun ω ↦ (ha1 _).trans_lt ENNReal.one_lt_top)]
       simp only [smul_eq_mul]
-      exact (integral_eq_of_agree (coordSigma_le _) hfut
+      exact (integral_eq_of_agree cylinderEvents_le_pi hfut
         ((measurable_comp_eval self_mem_Ici ha.ennreal_toReal).mul hW)).symm
     rw [key V hV, key _ (stronglyMeasurable_condExp.measurable.mono hs' le_rfl)]
-    refine integral_mul_condExp (C := 1) (coordSigma_le _) iV
+    refine integral_mul_condExp (C := 1) cylinderEvents_le_pi iV
       (measurable_comp_eval rfl ha.ennreal_toReal) fun ω ↦ ?_
     rw [abs_of_nonneg ENNReal.toReal_nonneg]
     exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ha1 _)
@@ -461,17 +455,17 @@ variable {T E : Type*} [LinearOrder T] [MeasurableSpace E] {r : T} {P Q R : Proc
 /-- **Product formula**: under the pasting, a past factor times a future factor integrates like
 the past factor times the price at `r` of the future one. -/
 theorem IsPasting.integral_mul_eq_past (h : IsPasting r P Q R)
-    (hU : Measurable[coordSigma E (Iic r)] U) (hUC : ∀ ω, |U ω| ≤ C)
-    (hV : Measurable[coordSigma E (Ici r)] V) (hVD : ∀ ω, |V ω| ≤ D)
+    (hU : Measurable[cylinderEvents (Iic r)] U) (hUC : ∀ ω, |U ω| ≤ C)
+    (hV : Measurable[cylinderEvents (Ici r)] V) (hVD : ∀ ω, |V ω| ≤ D)
     (hk : Measurable k) (hkD : ∀ x, |k x| ≤ D)
-    (hQ : (Q.toMeasure)[V | coordSigma E {r}] =ᵐ[Q.toMeasure] fun ω ↦ k (ω r)) :
+    (hQ : (Q.toMeasure)[V | cylinderEvents {r}] =ᵐ[Q.toMeasure] fun ω ↦ k (ω r)) :
     ∫ ω, U ω * V ω ∂R.toMeasure = ∫ ω, U ω * k (ω r) ∂P.toMeasure := by
-  have hk' : (R.toMeasure)[V | coordSigma E {r}] =ᵐ[R.toMeasure] fun ω ↦ k (ω r) :=
-    condExp_eq_of_agree (coordSigma_mono (by simp)) (coordSigma_le _) h.future hV hVD
+  have hk' : (R.toMeasure)[V | cylinderEvents {r}] =ᵐ[R.toMeasure] fun ω ↦ k (ω r) :=
+    condExp_eq_of_agree (cylinderEvents_mono (by simp)) cylinderEvents_le_pi h.future hV hVD
       (measurable_comp_eval rfl hk) (fun _ ↦ hkD _) hQ
-  rw [← integral_mul_condExp (coordSigma_le (Iic r)) (.of_bound
-    (hV.mono (coordSigma_le _) le_rfl).aestronglyMeasurable D (.of_forall hVD)) hU hUC,
-    ← integral_eq_of_agree (W := fun ω ↦ U ω * k (ω r)) (coordSigma_le _) h.past
+  rw [← integral_mul_condExp (cylinderEvents_le_pi (Δ := Iic r)) (.of_bound
+    (hV.mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable D (.of_forall hVD)) hU hUC,
+    ← integral_eq_of_agree (W := fun ω ↦ U ω * k (ω r)) cylinderEvents_le_pi h.past
       (hU.mul (measurable_comp_eval self_mem_Iic hk))]
   refine integral_congr_ae ?_
   filter_upwards [h.condExp_eq V hV ⟨D, hVD⟩, hk'] with ω h₁ h₂
@@ -480,33 +474,33 @@ theorem IsPasting.integral_mul_eq_past (h : IsPasting r P Q R)
 /-- **Product formula, future side**: a past factor times a future factor integrates like the
 conditional expectation at `r` of the past factor times the future one. -/
 theorem IsPasting.integral_mul_eq_future (h : IsPasting r P Q R)
-    (hU : Measurable[coordSigma E (Iic r)] U) (hUC : ∀ ω, |U ω| ≤ C)
-    (hV : Measurable[coordSigma E (Ici r)] V) (hVD : ∀ ω, |V ω| ≤ D)
+    (hU : Measurable[cylinderEvents (Iic r)] U) (hUC : ∀ ω, |U ω| ≤ C)
+    (hV : Measurable[cylinderEvents (Ici r)] V) (hVD : ∀ ω, |V ω| ≤ D)
     (hk : Measurable k) (hkC : ∀ x, |k x| ≤ C)
-    (hP : (P.toMeasure)[U | coordSigma E {r}] =ᵐ[P.toMeasure] fun ω ↦ k (ω r)) :
+    (hP : (P.toMeasure)[U | cylinderEvents {r}] =ᵐ[P.toMeasure] fun ω ↦ k (ω r)) :
     ∫ ω, U ω * V ω ∂R.toMeasure = ∫ ω, k (ω r) * V ω ∂Q.toMeasure := by
   obtain ⟨l, hl, hlD, hQ⟩ := exists_bounded_price Q r hVD
-  have hPQ : ∀ A, MeasurableSet[coordSigma E {r}] A → P.toMeasure A = Q.toMeasure A :=
-    fun A hA ↦ (h.past A (coordSigma_mono (by simp) A hA)).symm.trans
-      (h.future A (coordSigma_mono (by simp) A hA))
+  have hPQ : ∀ A, MeasurableSet[cylinderEvents {r}] A → P.toMeasure A = Q.toMeasure A :=
+    fun A hA ↦ (h.past A (cylinderEvents_mono (by simp) A hA)).symm.trans
+      (h.future A (cylinderEvents_mono (by simp) A hA))
   rw [h.integral_mul_eq_past hU hUC hV hVD hl hlD hQ]
-  have hk' : Measurable[coordSigma E {r}] fun ω : T → E ↦ k (ω r) := measurable_comp_eval rfl hk
-  have hl' : Measurable[coordSigma E {r}] fun ω : T → E ↦ l (ω r) := measurable_comp_eval rfl hl
+  have hk' : Measurable[cylinderEvents {r}] fun ω : T → E ↦ k (ω r) := measurable_comp_eval rfl hk
+  have hl' : Measurable[cylinderEvents {r}] fun ω : T → E ↦ l (ω r) := measurable_comp_eval rfl hl
   calc ∫ ω, U ω * l (ω r) ∂P.toMeasure
       = ∫ ω, l (ω r) * U ω ∂P.toMeasure := by simp only [mul_comm]
-    _ = ∫ ω, l (ω r) * ((P.toMeasure)[U | coordSigma E {r}]) ω ∂P.toMeasure :=
-        (integral_mul_condExp (coordSigma_le _) (.of_bound
-          (hU.mono (coordSigma_le _) le_rfl).aestronglyMeasurable C (.of_forall hUC)) hl'
+    _ = ∫ ω, l (ω r) * ((P.toMeasure)[U | cylinderEvents {r}]) ω ∂P.toMeasure :=
+        (integral_mul_condExp cylinderEvents_le_pi (.of_bound
+          (hU.mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable C (.of_forall hUC)) hl'
           fun _ ↦ hlD _).symm
     _ = ∫ ω, k (ω r) * l (ω r) ∂P.toMeasure :=
         integral_congr_ae (hP.mono fun ω h ↦ by simp only [h, mul_comm])
     _ = ∫ ω, k (ω r) * l (ω r) ∂Q.toMeasure :=
-        integral_eq_of_agree (coordSigma_le _) hPQ (hk'.mul hl')
-    _ = ∫ ω, k (ω r) * ((Q.toMeasure)[V | coordSigma E {r}]) ω ∂Q.toMeasure :=
+        integral_eq_of_agree cylinderEvents_le_pi hPQ (hk'.mul hl')
+    _ = ∫ ω, k (ω r) * ((Q.toMeasure)[V | cylinderEvents {r}]) ω ∂Q.toMeasure :=
         integral_congr_ae (hQ.mono fun ω h ↦ by simp only [h])
     _ = ∫ ω, k (ω r) * V ω ∂Q.toMeasure :=
-        integral_mul_condExp (coordSigma_le _) (.of_bound
-          (hV.mono (coordSigma_le _) le_rfl).aestronglyMeasurable D (.of_forall hVD)) hk'
+        integral_mul_condExp cylinderEvents_le_pi (.of_bound
+          (hV.mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable D (.of_forall hVD)) hk'
           fun _ ↦ hkC _
 
 end ProductFormula
@@ -516,8 +510,8 @@ section Cylinders
 variable {T E : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
 
 /-- A product of continuous functions of the values at dates of `S` is known at `S`. -/
-lemma measurable_prod_coordSigma {S : Set T} {F : Finset T} (hF : ∀ t ∈ F, t ∈ S)
-    (g : T → E →ᵇ ℝ) : Measurable[coordSigma E S] fun ω : T → E ↦ ∏ t ∈ F, g t (ω t) :=
+lemma measurable_prod_cylinderEvents {S : Set T} {F : Finset T} (hF : ∀ t ∈ F, t ∈ S)
+    (g : T → E →ᵇ ℝ) : Measurable[cylinderEvents S] fun ω : T → E ↦ ∏ t ∈ F, g t (ω t) :=
   Finset.measurable_fun_prod _ fun t ht ↦
     measurable_comp_eval (hF t ht) (g t).continuous.measurable
 
@@ -530,99 +524,98 @@ variable {T E : Type*} [LinearOrder T] [MeasurableSpace E] {r : T} {P Q R : Proc
 /-- A pasting is unique. -/
 theorem IsPasting.unique {R' : ProcessLaw T E} (h : IsPasting r P Q R) (h' : IsPasting r P Q R') :
     R = R' := by
-  have hpi : (MeasurableSpace.pi : MeasurableSpace (T → E)) ≤ coordSigma E univ :=
-    iSup_le fun t ↦ (measurable_eval_coordSigma (mem_univ t)).comap_le
   ext A hA
-  refine measure_eq_of_boxes (S := univ) (fun s hs hf hS ↦ ?_) (hpi A hA)
+  refine measure_eq_of_boxes (S := univ) (fun s hs hf hS ↦ ?_)
+    (cylinderEvents_univ (X := fun _ : T ↦ E) ▸ hA)
   obtain ⟨A, B, hA, hB, hAB⟩ := exists_split_box r hs hf hS
   rw [univ_inter] at hA hB
-  have hU : Measurable[coordSigma E (Iic r)] (A.indicator (1 : (T → E) → ℝ)) :=
-    measurable_indicator_coordSigma hA
-  have hV : Measurable[coordSigma E (Ici r)] (B.indicator (1 : (T → E) → ℝ)) :=
-    measurable_indicator_coordSigma hB
+  have hU : Measurable[cylinderEvents (Iic r)] (A.indicator (1 : (T → E) → ℝ)) :=
+    measurable_indicator_cylinderEvents hA
+  have hV : Measurable[cylinderEvents (Ici r)] (B.indicator (1 : (T → E) → ℝ)) :=
+    measurable_indicator_cylinderEvents hB
   obtain ⟨k, hk, hk1, hQ⟩ := exists_bounded_price Q r (abs_indicator_one_le B)
   have e : ∀ S : ProcessLaw T E, IsPasting r P Q S → S.toMeasure.real (univ.pi s) =
       ∫ ω, A.indicator (1 : (T → E) → ℝ) ω * k (ω r) ∂P.toMeasure := fun S hS ↦ by
     rw [← hS.integral_mul_eq_past hU (abs_indicator_one_le A) hV (abs_indicator_one_le B) hk hk1
       hQ, hAB,
-      ← integral_indicator_one ((coordSigma_le _ _ hA).inter (coordSigma_le _ _ hB))]
+      ← integral_indicator_one ((cylinderEvents_le_pi _ hA).inter (cylinderEvents_le_pi _ hB))]
     exact integral_congr_ae (.of_forall fun ω ↦ by simp [inter_indicator_one])
   rw [← measureReal_eq_measureReal_iff, e R h, e R' h']
 
 /-- After `r`, forecasts from the future are those of `Q`. -/
 theorem IsPasting.forecast_future (h : IsPasting r P Q R) {S : Set T} (hS : S ⊆ Ici r)
-    {Z : (T → E) → ℝ} (hZ : Measurable[coordSigma E (Ici r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
-    forecast R.toMeasure (coordSigma E S) Z = forecast Q.toMeasure (coordSigma E S) Z :=
-  forecast_congr_measure (coordSigma_mono hS) (coordSigma_le _) h.future hZ hb
+    {Z : (T → E) → ℝ} (hZ : Measurable[cylinderEvents (Ici r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
+    forecast R.toMeasure (cylinderEvents S) Z = forecast Q.toMeasure (cylinderEvents S) Z :=
+  forecast_congr_measure (cylinderEvents_mono hS) cylinderEvents_le_pi h.future hZ hb
 
 /-- Before `r`, forecasts of a past payoff are those of `P`. -/
 theorem IsPasting.forecast_past (h : IsPasting r P Q R) {S : Set T} (hS : S ⊆ Iic r)
-    {Z : (T → E) → ℝ} (hZ : Measurable[coordSigma E (Iic r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
-    forecast R.toMeasure (coordSigma E S) Z = forecast P.toMeasure (coordSigma E S) Z :=
-  forecast_congr_measure (coordSigma_mono hS) (coordSigma_le _) h.past hZ hb
+    {Z : (T → E) → ℝ} (hZ : Measurable[cylinderEvents (Iic r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
+    forecast R.toMeasure (cylinderEvents S) Z = forecast P.toMeasure (cylinderEvents S) Z :=
+  forecast_congr_measure (cylinderEvents_mono hS) cylinderEvents_le_pi h.past hZ hb
 
 /-- After `r`, the past before `r` drops out of the forecast. -/
 theorem IsPasting.forecast_Iic (h : IsPasting r P Q R) {u : T} (hu : r ≤ u) {Z : (T → E) → ℝ}
-    (hZ : Measurable[coordSigma E (Ici r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
-    forecast R.toMeasure (coordSigma E (Iic u)) Z =
-      forecast Q.toMeasure (coordSigma E (Icc r u)) Z := by
+    (hZ : Measurable[cylinderEvents (Ici r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
+    forecast R.toMeasure (cylinderEvents (Iic u)) Z =
+      forecast Q.toMeasure (cylinderEvents (Icc r u)) Z := by
   rw [← h.forecast_future Icc_subset_Ici_self hZ hb]
-  have hZ' : Measurable Z := hZ.mono (coordSigma_le _) le_rfl
+  have hZ' : Measurable Z := hZ.mono cylinderEvents_le_pi le_rfl
   have iZ : Integrable Z R.toMeasure :=
     .of_bound hZ'.aestronglyMeasurable 1 (.of_forall hb)
-  obtain ⟨W, hW, hWb, hZW⟩ := exists_bounded_condExp (m := coordSigma E (Icc r u)) R.toMeasure hb
-  have hWr : Measurable[coordSigma E (Ici r)] W :=
-    hW.mono (coordSigma_mono Icc_subset_Ici_self) le_rfl
-  have hW' : Measurable W := hW.mono (coordSigma_le _) le_rfl
-  suffices H : W =ᵐ[R.toMeasure] (R.toMeasure)[Z | coordSigma E (Iic u)] from
+  obtain ⟨W, hW, hWb, hZW⟩ := exists_bounded_condExp (m := cylinderEvents (Icc r u)) R.toMeasure hb
+  have hWr : Measurable[cylinderEvents (Ici r)] W :=
+    hW.mono (cylinderEvents_mono Icc_subset_Ici_self) le_rfl
+  have hW' : Measurable W := hW.mono cylinderEvents_le_pi le_rfl
+  suffices H : W =ᵐ[R.toMeasure] (R.toMeasure)[Z | cylinderEvents (Iic u)] from
     integral_congr_ae ((H.symm.trans hZW.symm).mono fun ω h ↦ by simp only [h])
-  refine ae_eq_condExp_of_forall_setIntegral_eq (coordSigma_le _) iZ
+  refine ae_eq_condExp_of_forall_setIntegral_eq cylinderEvents_le_pi iZ
     (fun _ _ _ ↦ (Integrable.of_bound hW'.aestronglyMeasurable 1 (.of_forall hWb)).integrableOn)
     (fun A hA _ ↦ setIntegral_eq_of_boxes hW' hZ' hWb hb (fun s hs hf hS ↦ ?_) hA)
-    (hW.mono (coordSigma_mono Icc_subset_Iic_self) le_rfl).aestronglyMeasurable
+    (hW.mono (cylinderEvents_mono Icc_subset_Iic_self) le_rfl).aestronglyMeasurable
   obtain ⟨A, B, hA, hB, hAB⟩ := exists_split_box r hs hf hS
-  replace hA := coordSigma_mono inter_subset_right _ hA
+  replace hA := cylinderEvents_mono inter_subset_right _ hA
   rw [inter_comm, Ici_inter_Iic] at hB
-  have hBr := coordSigma_mono Icc_subset_Ici_self _ hB
+  have hBr := cylinderEvents_mono Icc_subset_Ici_self _ hB
   obtain ⟨a, ha, ha1, hP⟩ := exists_bounded_price P r (abs_indicator_one_le A)
   -- the past event only acts through its conditional probability at `r`
-  have key : ∀ Y : (T → E) → ℝ, Measurable[coordSigma E (Ici r)] Y → (∀ ω, |Y ω| ≤ 1) →
+  have key : ∀ Y : (T → E) → ℝ, Measurable[cylinderEvents (Ici r)] Y → (∀ ω, |Y ω| ≤ 1) →
       ∫ ω in A ∩ B, Y ω ∂R.toMeasure =
         ∫ ω, a (ω r) * B.indicator 1 ω * Y ω ∂R.toMeasure := fun Y hY hYb ↦ by
-    have hBY : Measurable[coordSigma E (Ici r)] (B.indicator Y) := hY.indicator hBr
+    have hBY : Measurable[cylinderEvents (Ici r)] (B.indicator Y) := hY.indicator hBr
     have hBY1 : ∀ ω, |B.indicator Y ω| ≤ 1 := fun ω ↦ by
       by_cases h : ω ∈ B <;> simp [h, hYb ω]
-    have := h.integral_mul_eq_future (measurable_indicator_coordSigma hA)
+    have := h.integral_mul_eq_future (measurable_indicator_cylinderEvents hA)
       (abs_indicator_one_le A) hBY hBY1 ha ha1 hP
-    rw [← integral_indicator ((coordSigma_le _ _ hA).inter (coordSigma_le _ _ hBr))]
+    rw [← integral_indicator ((cylinderEvents_le_pi _ hA).inter (cylinderEvents_le_pi _ hBr))]
     refine Eq.trans (integral_congr_ae (.of_forall fun ω ↦ ?_)) (this.trans ?_)
     · by_cases h : ω ∈ A <;> by_cases h' : ω ∈ B <;> simp [h, h']
-    · rw [← integral_eq_of_agree (W := fun ω ↦ a (ω r) * B.indicator Y ω) (coordSigma_le _)
+    · rw [← integral_eq_of_agree (W := fun ω ↦ a (ω r) * B.indicator Y ω) cylinderEvents_le_pi
         h.future ((measurable_comp_eval self_mem_Ici ha).mul hBY)]
       refine integral_congr_ae (.of_forall fun ω ↦ ?_)
       by_cases h' : ω ∈ B <;> simp [h']
-  have hH : Measurable[coordSigma E (Icc r u)] fun ω ↦ a (ω r) * B.indicator 1 ω :=
-    (measurable_comp_eval (left_mem_Icc.2 hu) ha).mul (measurable_indicator_coordSigma hB)
+  have hH : Measurable[cylinderEvents (Icc r u)] fun ω ↦ a (ω r) * B.indicator 1 ω :=
+    (measurable_comp_eval (left_mem_Icc.2 hu) ha).mul (measurable_indicator_cylinderEvents hB)
   have hH1 : ∀ ω, |a (ω r) * B.indicator 1 ω| ≤ 1 := fun ω ↦ by
     rw [abs_mul, ← one_mul (1 : ℝ)]
     exact mul_le_mul (ha1 _) (abs_indicator_one_le B ω) (abs_nonneg _) zero_le_one
-  rw [hAB, key W hWr hWb, key Z hZ hb, ← integral_mul_condExp (coordSigma_le _) iZ hH hH1]
+  rw [hAB, key W hWr hWb, key Z hZ hb, ← integral_mul_condExp cylinderEvents_le_pi iZ hH hH1]
   exact integral_congr_ae (hZW.mono fun ω h ↦ by simp only [h])
 
 /-- Before `r`, forecasting a future payoff under the pasting is forecasting, under `P`, its
 price at `r` computed under `Q`. The function `k` depends on `Q` only. -/
 theorem exists_price (Q : ProcessLaw T E) (r : T) {Z : (T → E) → ℝ}
-    (hZ : Measurable[coordSigma E (Ici r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
+    (hZ : Measurable[cylinderEvents (Ici r)] Z) (hb : ∀ ω, |Z ω| ≤ 1) :
     ∃ k : E → ℝ, Measurable k ∧ (∀ x, |k x| ≤ 1) ∧
       ∀ (P R : ProcessLaw T E), IsPasting r P Q R → ∀ S ⊆ Iic r,
-        forecast R.toMeasure (coordSigma E S) Z =
-          forecast P.toMeasure (coordSigma E S) (fun ω ↦ k (ω r)) := by
+        forecast R.toMeasure (cylinderEvents S) Z =
+          forecast P.toMeasure (cylinderEvents S) (fun ω ↦ k (ω r)) := by
   obtain ⟨k, hk, hk1, hQ⟩ := exists_bounded_price Q r hb
   refine ⟨k, hk, hk1, fun P R h S hS ↦ ?_⟩
   rw [← h.forecast_past hS (measurable_comp_eval self_mem_Iic hk) fun _ ↦ hk1 _]
-  exact forecast_congr_of_condExp (coordSigma_mono hS) (coordSigma_le _)
-    ((h.condExp_eq Z hZ ⟨1, hb⟩).trans (condExp_eq_of_agree (coordSigma_mono (by simp))
-      (coordSigma_le _) h.future hZ hb (measurable_comp_eval rfl hk) (fun _ ↦ hk1 _) hQ))
+  exact forecast_congr_of_condExp (cylinderEvents_mono hS) cylinderEvents_le_pi
+    ((h.condExp_eq Z hZ ⟨1, hb⟩).trans (condExp_eq_of_agree (cylinderEvents_mono (by simp))
+      cylinderEvents_le_pi h.future hZ hb (measurable_comp_eval rfl hk) (fun _ ↦ hk1 _) hQ))
 
 end Forecast
 
@@ -646,12 +639,12 @@ theorem paste_mem_withMarginals (hP : P ∈ withMarginals μ) (hQ : Q ∈ withMa
     refine Subtype.ext (Measure.ext fun A hA ↦ ?_)
     change (paste r P Q).toMeasure.map (fun ω ↦ ω t) A = P.toMeasure.map (fun ω ↦ ω t) A
     rw [Measure.map_apply (measurable_pi_apply t) hA, Measure.map_apply (measurable_pi_apply t) hA]
-    exact h.past _ (measurable_eval_coordSigma (S := Iic r) ht hA)
+    exact h.past _ (measurable_cylinderEvent_apply (Δ := Iic r) ht hA)
   · rw [← hQ t]
     refine Subtype.ext (Measure.ext fun A hA ↦ ?_)
     change (paste r P Q).toMeasure.map (fun ω ↦ ω t) A = Q.toMeasure.map (fun ω ↦ ω t) A
     rw [Measure.map_apply (measurable_pi_apply t) hA, Measure.map_apply (measurable_pi_apply t) hA]
-    exact h.future _ (measurable_eval_coordSigma (S := Ici r) ht hA)
+    exact h.future _ (measurable_cylinderEvent_apply (Δ := Ici r) ht hA)
 
 /-- With the marginals fixed, pasting is continuous in the future law. -/
 theorem continuousOn_paste_right (hP : P ∈ withMarginals μ) (r : T) :
@@ -666,8 +659,8 @@ theorem continuousOn_paste_right (hP : P ∈ withMarginals μ) (r : T) :
     simp only [← Finset.prod_filter_mul_prod_filter_not F (· ≤ r), hG]
     rw [(isPasting_paste ((hP r).trans (hQ' r).symm)).integral_mul_eq_future
       (U := fun ω ↦ ∏ t ∈ F with t ≤ r, g t (ω t))
-      (measurable_prod_coordSigma (fun t ht ↦ (Finset.mem_filter.1 ht).2) g) (abs_prod_le _ g)
-      (measurable_prod_coordSigma (fun t ht ↦ (not_le.1 (Finset.mem_filter.1 ht).2).le) g)
+      (measurable_prod_cylinderEvents (fun t ht ↦ (Finset.mem_filter.1 ht).2) g) (abs_prod_le _ g)
+      (measurable_prod_cylinderEvents (fun t ht ↦ (not_le.1 (Finset.mem_filter.1 ht).2).le) g)
       (abs_prod_le _ g) hk hkC hU]
     simp only [mul_comm]
   rw [key Q hQ]
@@ -686,8 +679,8 @@ theorem continuousOn_paste_left (hQ : Q ∈ withMarginals μ) (r : T) :
       ∫ ω, G ((F.filter (· ≤ r)).restrict ω) * k (ω r) ∂P'.toMeasure := fun P' hP' ↦ by
     simp only [← Finset.prod_filter_mul_prod_filter_not F (· ≤ r), hG]
     exact (isPasting_paste ((hP' r).trans (hQ r).symm)).integral_mul_eq_past
-      (measurable_prod_coordSigma (fun t ht ↦ (Finset.mem_filter.1 ht).2) g) (abs_prod_le _ g)
-      (measurable_prod_coordSigma (fun t ht ↦ (not_le.1 (Finset.mem_filter.1 ht).2).le) g)
+      (measurable_prod_cylinderEvents (fun t ht ↦ (Finset.mem_filter.1 ht).2) g) (abs_prod_le _ g)
+      (measurable_prod_cylinderEvents (fun t ht ↦ (not_le.1 (Finset.mem_filter.1 ht).2).le) g)
       (abs_prod_le _ g) hk hkC hV
   rw [key P hP]
   exact (continuousOn_integral_cylinder_mul μ _ G r hk ⟨_, hkC⟩ P hP).congr'

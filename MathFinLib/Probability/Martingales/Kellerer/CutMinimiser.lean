@@ -12,9 +12,10 @@ public import MathFinLib.Probability.Martingales.Kellerer.Pasting
 # One law that is almost Markov at every date
 
 For a payoff `f(X_t)` and a date `u ≤ t`, the **gap** is what the raw past of `u` adds to the
-forecast that uses the value at `u` alone. A compact family of laws that is stable under cutting
-the past at any date (`paste r P P`) contains one law whose gaps, for finitely many payoffs, are
-small at every date at once.
+forecast that uses the value at `u` alone. A nonempty compact family of laws with fixed marginals,
+equicontinuous in probability and stable under cutting the past at any date (`paste r P P`),
+contains one law whose gaps, for finitely many bounded payoffs, are small at every date up to the
+payoff's own.
 
 The proof follows the curve `u ↦ A(u)`, the sum over the payoffs of the mean squares of their
 forecasts from the past of `u`. Cutting at `r` lowers `A(r)` by the sum of the gaps at `r`, does
@@ -75,30 +76,27 @@ namespace ProcessLaw
 /-- How much the raw past of `u`, over the value at `u`, improves the forecast of `f` at `t`. -/
 noncomputable def gap {T E : Type*} [Preorder T] [MeasurableSpace E] (P : ProcessLaw T E) (u t : T)
     (f : E → ℝ) : ℝ :=
-  forecast P.toMeasure (coordSigma E (Iic u)) (fun ω ↦ f (ω t)) -
-    forecast P.toMeasure (coordSigma E {u}) (fun ω ↦ f (ω t))
+  forecast P.toMeasure (cylinderEvents (Iic u)) (fun ω ↦ f (ω t)) -
+    forecast P.toMeasure (cylinderEvents {u}) (fun ω ↦ f (ω t))
 
 section Score
 
 variable {E : Type*} [MeasurableSpace E] {P : ProcessLaw I E} {r t : I} {f : E → ℝ}
 
-private lemma measurable_payoff {S : Set I} (hf : Measurable f) (ht : t ∈ S) :
-    Measurable[coordSigma E S] fun ω : I → E ↦ f (ω t) :=
-  hf.comp (measurable_eval_coordSigma ht)
-
 /-- The mean square of the forecast from the past of `u`; from `t` on, that of the payoff. -/
 private noncomputable def score (P : ProcessLaw I E) (t : I) (f : E → ℝ) (u : I) : ℝ :=
-  forecast P.toMeasure (coordSigma E (Iic (min u t))) (fun ω ↦ f (ω t))
+  forecast P.toMeasure (cylinderEvents (Iic (min u t))) (fun ω ↦ f (ω t))
 
 private lemma score_mono (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) : Monotone (score P t f) :=
-  fun _ _ h ↦ forecast_mono (coordSigma_mono (Iic_subset_Iic.2 (min_le_min_right t h)))
-    (coordSigma_le _) (hf.comp (measurable_pi_apply t)) fun _ ↦ hb _
+  fun _ _ h ↦ forecast_mono (cylinderEvents_mono (Iic_subset_Iic.2 (min_le_min_right t h)))
+    cylinderEvents_le_pi (hf.comp (measurable_pi_apply t)) fun _ ↦ hb _
 
 /-- There is no gap at maturity. -/
 private lemma gap_self (P : ProcessLaw I E) (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) (t : I) :
     gap P t t f = 0 := by
-  rw [gap, forecast_of_measurable (coordSigma_le _) (measurable_payoff hf self_mem_Iic)
-    fun _ ↦ hb _, forecast_of_measurable (coordSigma_le _) (measurable_payoff hf rfl) fun _ ↦ hb _,
+  rw [gap, forecast_of_measurable cylinderEvents_le_pi (measurable_comp_eval self_mem_Iic hf)
+    fun _ ↦ hb _, forecast_of_measurable cylinderEvents_le_pi (measurable_comp_eval rfl hf)
+    fun _ ↦ hb _,
     sub_self]
 
 /-- There is no gap at the first date. -/
@@ -114,16 +112,16 @@ private lemma score_paste_le (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) {u : 
   have h : IsPasting r P P (paste r P P) := isPasting_paste rfl
   rcases le_or_gt t r with htr | hrt
   · exact (h.forecast_past (Iic_subset_Iic.2 ((min_le_right _ _).trans htr))
-      (measurable_payoff hf htr) fun _ ↦ hb _).le
-  · rw [score, h.forecast_Iic (le_min hu hrt.le) (measurable_payoff hf hrt.le) fun _ ↦ hb _]
-    exact forecast_mono (coordSigma_mono Icc_subset_Iic_self) (coordSigma_le _)
+      (measurable_comp_eval htr hf) fun _ ↦ hb _).le
+  · rw [score, h.forecast_Iic (le_min hu hrt.le) (measurable_comp_eval hrt.le hf) fun _ ↦ hb _]
+    exact forecast_mono (cylinderEvents_mono Icc_subset_Iic_self) cylinderEvents_le_pi
       (hf.comp (measurable_pi_apply t)) fun _ ↦ hb _
 
 /-- Cutting at `r` removes the gap at `r`. -/
 private lemma score_paste_self (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) (hr : r < t) :
     score (paste r P P) t f r = score P t f r - gap P r t f := by
   have h : IsPasting r P P (paste r P P) := isPasting_paste rfl
-  rw [score, h.forecast_Iic (le_min le_rfl hr.le) (measurable_payoff hf hr.le) fun _ ↦ hb _,
+  rw [score, h.forecast_Iic (le_min le_rfl hr.le) (measurable_comp_eval hr.le hf) fun _ ↦ hb _,
     score, gap, min_eq_left hr.le, Icc_self]
   ring
 
@@ -132,9 +130,10 @@ end Score
 variable {E : Type*} [MetricSpace E] [CompleteSpace E] [SecondCountableTopology E]
   [MeasurableSpace E] [BorelSpace E] {μ : I → ProbabilityMeasure E}
 
-/-- **Liu's lemma.** A compact family with fixed marginals that contains `paste r P P` with every
-`P`, for all `r`, contains for finitely many payoffs and `ε > 0` one law whose gap is at most `ε`
-at every date at once. -/
+/-- **Liu's lemma.** Let a nonempty compact family of laws with fixed marginals be equicontinuous in
+probability and contain `paste r P P` with every `P`, for all `r`. For finitely many payoffs
+`f i (X_{t i})` bounded by one and `ε > 0`, it contains one law whose gap for each `i` is at most
+`ε` at every date `u ≤ t i`. -/
 theorem exists_forall_gap_le {K : Set (ProcessLaw I E)} (hK : IsCompact K) (hne : K.Nonempty)
     (hKμ : K ⊆ withMarginals μ) (hcut : ∀ P ∈ K, ∀ r, paste r P P ∈ K)
     (hcont : EquicontinuousInProbability K) {ι : Type*} [Finite ι] (t : ι → I) (f : ι → E → ℝ)
@@ -210,8 +209,8 @@ theorem exists_forall_gap_le {K : Set (ProcessLaw I E)} (hK : IsCompact K) (hne 
     obtain ⟨δ, hδ, hδA⟩ : ∃ δ > 0, Fintype.card ι - k * ε < A P r - Fintype.card ι * δ :=
       ⟨(A P r - (Fintype.card ι - k * ε)) / (2 * Fintype.card ι),
         div_pos (sub_pos.2 hk1) (by positivity), by field_simp; linarith⟩
-    have hcontP : EquicontinuousInProbability {P} := fun η hη ε hε ↦
-      (hcont η hη ε hε).imp fun δ hδ ↦ ⟨hδ.1, fun R hR ↦ hδ.2 R (hR ▸ hPK)⟩
+    have hcontP : EquicontinuousInProbability {P} :=
+      hcont.mono (singleton_subset_iff.2 hPK)
     have hleft i : ∃ s < r, score P (t i) (f i) r - δ ≤ score P (t i) (f i) s := by
       rcases lt_or_ge (t i) r with htr | hrt
       · exact ⟨t i, htr, by rw [score, score, min_eq_right htr.le, min_self]; linarith⟩

@@ -52,7 +52,9 @@ variable {T Ω E : Type*} [Preorder T] {mΩ : MeasurableSpace Ω}
 
 /-- **The Markov property for a given filtration**: for `s ≤ t` and every bounded measurable
 `f`, `E[f(X_t) | 𝓕_s] = E[f(X_t) | X_s]` almost surely. No completeness or right-continuity of
-`𝓕` is assumed. -/
+`𝓕` is assumed. The definition is meant for a finite measure and a measurable process: Mathlib's
+conditional expectation of a payoff that is not integrable is zero, and both sides then agree for
+no reason. -/
 def IsMarkovProcess [MeasurableSpace E] (X : T → Ω → E) (𝓕 : Filtration T mΩ) (P : Measure Ω) :
     Prop :=
   ∀ ⦃s t : T⦄, s ≤ t → ∀ ⦃f : E → ℝ⦄, Measurable f → (∃ C, ∀ x, |f x| ≤ C) →

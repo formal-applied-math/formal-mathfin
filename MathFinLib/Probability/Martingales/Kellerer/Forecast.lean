@@ -243,36 +243,37 @@ variable {T E : Type*} [MetricSpace E] [CompleteSpace E] [SecondCountableTopolog
 
 omit [MetricSpace E] [CompleteSpace E] [SecondCountableTopology E] [BorelSpace E] in
 /-- Reading values at dates in `A` is measurable for the σ-algebra of `A`. -/
-private lemma measurable_coordSigma_of_mem {ι : Type*} {A : Set T} {j : ι → T}
-    (h : ∀ i, j i ∈ A) : Measurable[coordSigma E A] fun (ω : T → E) i ↦ ω (j i) :=
-  @Measurable.of_eval _ _ _ (coordSigma E A) _ _ fun i ↦ measurable_eval_coordSigma (h i)
+private lemma measurable_cylinderEvents_of_mem {ι : Type*} {A : Set T} {j : ι → T}
+    (h : ∀ i, j i ∈ A) : Measurable[cylinderEvents A] fun (ω : T → E) i ↦ ω (j i) :=
+  @Measurable.of_eval _ _ _ (cylinderEvents A) _ _ fun i ↦ measurable_cylinderEvent_apply (h i)
 
 omit [CompleteSpace E] in
 /-- Bounded continuous functions of finitely many values in `S` reach the forecast. -/
 theorem exists_cylinder_forecast (P : ProcessLaw T E) (S : Set T) {Z : (T → E) → ℝ}
     (hZ : Measurable Z) (hb : ∀ ω, |Z ω| ≤ 1) {ε : ℝ} (hε : 0 < ε) :
     ∃ (F : Finset T) (g : (F → E) →ᵇ ℝ), (F : Set T) ⊆ S ∧ (∀ x, |g x| ≤ 1) ∧
-      forecast P.toMeasure (coordSigma E S) Z - ε ≤
+      forecast P.toMeasure (cylinderEvents S) Z - ε ≤
         ∫ ω, (2 * g (F.restrict ω) * Z ω - g (F.restrict ω) ^ 2) ∂P.toMeasure := by
   obtain ⟨φ, hφ, hφb, hφY⟩ := exists_factor_condExp (P := P.toMeasure) zero_le_one
     (S.domRestrict : (T → E) → S → E) hb
   obtain ⟨F, g, hgb, hg⟩ := exists_cylinder_approx (P.toMeasure.map S.domRestrict) hφ hφb
     (half_pos hε)
+  rw [← cylinderEvents_eq_comap_domRestrict] at hφY
   have hgm : Measurable fun x : S → E ↦ g (F.restrict x) :=
     g.continuous.measurable.comp (Finset.measurable_restrict F)
   rw [integral_map (Set.measurable_restrict S).aemeasurable
     (continuous_abs.measurable.comp (hφ.sub hgm)).aestronglyMeasurable] at hg
   have hF (i : F) : (i : S).1 ∈ F.map (.subtype (· ∈ S)) := Finset.mem_map_of_mem _ i.2
   exact ⟨F.map (.subtype (· ∈ S)), g.compContinuous ⟨fun y i ↦ y ⟨_, hF i⟩, by fun_prop⟩,
-    by simp, fun x ↦ hgb _, forecast_sub_le_integral_test (coordSigma_le S) hZ hb
-      (hgm.comp (measurable_coordSigma_of_mem Subtype.prop)) (fun ω ↦ hgb _) hφY hg⟩
+    by simp, fun x ↦ hgb _, forecast_sub_le_integral_test cylinderEvents_le_pi hZ hb
+      (hgm.comp (measurable_cylinderEvents_of_mem Subtype.prop)) (fun ω ↦ hgb _) hφY hg⟩
 
 omit [CompleteSpace E] [SecondCountableTopology E] in
 /-- For one date, bounded Lipschitz functions of the value reach the forecast. -/
 theorem exists_lipschitz_forecast (P : ProcessLaw T E) (u : T) {Z : (T → E) → ℝ}
     (hZ : Measurable Z) (hb : ∀ ω, |Z ω| ≤ 1) {ε : ℝ} (hε : 0 < ε) :
     ∃ (K : NNReal) (g : E → ℝ), LipschitzWith K g ∧ (∀ x, |g x| ≤ 1) ∧
-      forecast P.toMeasure (coordSigma E {u}) Z - ε ≤
+      forecast P.toMeasure (cylinderEvents {u}) Z - ε ≤
         ∫ ω, (2 * g (ω u) * Z ω - g (ω u) ^ 2) ∂P.toMeasure := by
   obtain ⟨φ, hφ, hφb, hφY⟩ := exists_factor_condExp (P := P.toMeasure) zero_le_one
     (fun ω : T → E ↦ ω u) hb
@@ -281,28 +282,28 @@ theorem exists_lipschitz_forecast (P : ProcessLaw T E) (u : T) {Z : (T → E) �
   have hgm := hgL.continuous.measurable
   rw [integral_map (measurable_pi_apply u).aemeasurable
     (continuous_abs.measurable.comp (hφ.sub hgm)).aestronglyMeasurable] at hg
-  rw [← coordSigma_singleton] at hφY
-  exact ⟨K, g, hgL, hgb, forecast_sub_le_integral_test (coordSigma_le _) hZ hb
-    (hgm.comp (measurable_eval_coordSigma rfl)) (fun ω ↦ hgb _) hφY hg⟩
+  rw [← cylinderEvents_singleton] at hφY
+  exact ⟨K, g, hgL, hgb, forecast_sub_le_integral_test cylinderEvents_le_pi hZ hb
+    (hgm.comp (measurable_cylinderEvent_apply rfl)) (fun ω ↦ hgb _) hφY hg⟩
 
 /-- With the marginals fixed, the forecast of a bounded Borel function of one value is lower
 semicontinuous in the law. -/
 theorem lowerSemicontinuousOn_forecast (μ : T → ProbabilityMeasure E) (S : Set T) (t : T)
     {f : E → ℝ} (hf : Measurable f) (hb : ∀ x, |f x| ≤ 1) :
     LowerSemicontinuousOn
-      (fun P : ProcessLaw T E ↦ forecast P.toMeasure (coordSigma E S) (fun ω ↦ f (ω t)))
+      (fun P : ProcessLaw T E ↦ forecast P.toMeasure (cylinderEvents S) (fun ω ↦ f (ω t)))
       (ProcessLaw.withMarginals μ) := by
   intro P hP y hy
   have hZ : Measurable fun ω : T → E ↦ f (ω t) := hf.comp (measurable_pi_apply t)
   obtain ⟨F, g, hFS, hgb, hg⟩ := exists_cylinder_forecast P S hZ (fun ω ↦ hb _)
     (half_pos (sub_pos.2 hy))
-  have hgm : Measurable[coordSigma E S] fun ω : T → E ↦ g (F.restrict ω) :=
-    g.continuous.measurable.comp (measurable_coordSigma_of_mem fun i : F ↦ hFS i.2)
+  have hgm : Measurable[cylinderEvents S] fun ω : T → E ↦ g (F.restrict ω) :=
+    g.continuous.measurable.comp (measurable_cylinderEvents_of_mem fun i : F ↦ hFS i.2)
   have hsplit (Q : ProcessLaw T E) :
       ∫ ω, (2 * g (F.restrict ω) * f (ω t) - g (F.restrict ω) ^ 2) ∂Q.toMeasure =
         2 * ∫ ω, g (F.restrict ω) * f (ω t) ∂Q.toMeasure -
           ∫ ω, (g * g) (F.restrict ω) ∂Q.toMeasure := by
-    have hgm' := (hgm.mono (coordSigma_le S) le_rfl).aestronglyMeasurable (μ := Q.toMeasure)
+    have hgm' := (hgm.mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable (μ := Q.toMeasure)
     have hgi : Integrable (fun ω ↦ g (F.restrict ω)) Q.toMeasure :=
       .of_bound hgm' 1 (ae_of_all _ fun ω ↦ hgb _)
     have h1 : Integrable (fun ω ↦ g (F.restrict ω) * f (ω t)) Q.toMeasure :=
@@ -320,7 +321,7 @@ theorem lowerSemicontinuousOn_forecast (μ : T → ProbabilityMeasure E) (S : Se
     exact ((ProcessLaw.continuousOn_integral_cylinder_mul μ F g t hf ⟨1, hb⟩ P hP).const_mul
       2).sub (ProcessLaw.continuous_integral_cylinder F (g * g)).continuousWithinAt
   filter_upwards [hcont.eventually_const_lt (show y < _ by linarith)] with Q hQ
-  exact hQ.trans_le (integral_test_le_forecast (coordSigma_le S) hZ (fun ω ↦ hb _) hgm
+  exact hQ.trans_le (integral_test_le_forecast cylinderEvents_le_pi hZ (fun ω ↦ hb _) hgm
     ⟨1, fun ω ↦ hgb _⟩)
 
 omit [CompleteSpace E] in
@@ -329,8 +330,8 @@ that is continuous in probability. This is where the raw filtration matters. -/
 theorem exists_lt_forecast (P : ProcessLaw I E)
     (hP : ProcessLaw.EquicontinuousInProbability {P}) {u : I} (hu : 0 < u) {Z : (I → E) → ℝ}
     (hZ : Measurable Z) (hb : ∀ ω, |Z ω| ≤ 1) {ε : ℝ} (hε : 0 < ε) :
-    ∃ s < u, forecast P.toMeasure (coordSigma E (Iic u)) Z - ε ≤
-      forecast P.toMeasure (coordSigma E (Iic s)) Z := by
+    ∃ s < u, forecast P.toMeasure (cylinderEvents (Iic u)) Z - ε ≤
+      forecast P.toMeasure (cylinderEvents (Iic s)) Z := by
   classical
   obtain ⟨F, g, hFS, hgb, hg⟩ := exists_cylinder_forecast P (Iic u) hZ hb (half_pos hε)
   have : (𝓝[<] u).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hu⟩
@@ -346,13 +347,13 @@ theorem exists_lt_forecast (P : ProcessLaw I E)
   -- the predictor that reads the value at `r` instead of the value at `u`
   let G (r : I) (ω : I → E) : ℝ := g fun i ↦ ω (if (i : I) = u then r else i)
   have hGm {A : Set I} {r : I} (h : ∀ i : F, (if (i : I) = u then r else i) ∈ A) :
-      Measurable[coordSigma E A] (G r) :=
-    g.continuous.measurable.comp (measurable_coordSigma_of_mem h)
+      Measurable[cylinderEvents A] (G r) :=
+    g.continuous.measurable.comp (measurable_cylinderEvents_of_mem h)
   have hscore : Tendsto (fun n ↦ ∫ ω, (2 * G (r n) ω * Z ω - G (r n) ω ^ 2) ∂P.toMeasure) atTop
       (𝓝 (∫ ω, (2 * g (F.restrict ω) * Z ω - g (F.restrict ω) ^ 2) ∂P.toMeasure)) := by
     refine tendsto_integral_of_dominated_convergence (fun _ ↦ 3) (fun n ↦ ?_)
       (integrable_const _) (fun n ↦ ae_of_all _ fun ω ↦ ?_) ?_
-    · have := (hGm (r := r n) fun i ↦ mem_univ _).mono (coordSigma_le _) le_rfl
+    · have := (hGm (r := r n) fun i ↦ mem_univ _).mono cylinderEvents_le_pi le_rfl
       exact (((this.const_mul 2).mul hZ).sub (this.pow_const 2)).aestronglyMeasurable
     · have h1 : |G (r n) ω| ≤ 1 := hgb _
       have h2 := hb ω
@@ -375,7 +376,7 @@ theorem exists_lt_forecast (P : ProcessLaw I E)
   obtain ⟨n, ⟨hn, hnF⟩, hns⟩ := ((hr.eventually hF).and
     (hscore.eventually_const_lt (sub_lt_self _ (half_pos hε)))).exists
   refine ⟨r n, hn, ?_⟩
-  have := integral_test_le_forecast (P := P.toMeasure) (coordSigma_le _) hZ hb (hGm hnF)
+  have := integral_test_le_forecast (P := P.toMeasure) cylinderEvents_le_pi hZ hb (hGm hnF)
     ⟨1, fun ω ↦ hgb _⟩
   linarith
 

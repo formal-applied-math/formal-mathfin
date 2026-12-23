@@ -243,10 +243,6 @@ namespace ProcessLaw
 
 variable {E : Type*} [MeasurableSpace E]
 
-private lemma measurable_payoff {f : E → ℝ} (hf : Measurable f) {S : Set I} {t : I} (ht : t ∈ S) :
-    Measurable[coordSigma E S] fun ω : I → E ↦ f (ω t) :=
-  hf.comp (measurable_eval_coordSigma ht)
-
 variable [MetricSpace E] [SecondCountableTopology E] [BorelSpace E]
   {μ : I → ProbabilityMeasure E} {K : Set (ProcessLaw I E)}
 
@@ -294,18 +290,18 @@ private lemma isClosed_exists_forecast_le (hKμ : K ⊆ withMarginals μ)
     (hcont : EquicontinuousInProbability K) (s t : I) {f : E → ℝ} (hf : Measurable f)
     (hb : ∀ x, |f x| ≤ 1) (c : ℝ) :
     IsClosed {P : K | ∃ u ∈ Icc s t,
-      forecast P.1.toMeasure (coordSigma E {u}) (fun ω ↦ f (ω t)) ≤ c} := by
+      forecast P.1.toMeasure (cylinderEvents {u}) (fun ω ↦ f (ω t)) ≤ c} := by
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro P hP
   refine Filter.mem_of_superset (isCompact_Icc.eventually_forall_of_forall_eventually
-    (P := fun (Q : K) u ↦ c < forecast Q.1.toMeasure (coordSigma E {u}) fun ω ↦ f (ω t))
+    (P := fun (Q : K) u ↦ c < forecast Q.1.toMeasure (cylinderEvents {u}) fun ω ↦ f (ω t))
     fun u hu ↦ ?_) fun Q hQ ⟨u, hu, hle⟩ ↦ (hQ u hu).not_ge hle
   have hZ : Measurable fun ω : I → E ↦ f (ω t) := hf.comp (measurable_pi_apply t)
   obtain ⟨a, ha, hPa⟩ : ∃ a > 0,
-      c + 4 * a < forecast P.1.toMeasure (coordSigma E {u}) fun ω ↦ f (ω t) := by
-    have : c < forecast P.1.toMeasure (coordSigma E {u}) fun ω ↦ f (ω t) :=
+      c + 4 * a < forecast P.1.toMeasure (cylinderEvents {u}) fun ω ↦ f (ω t) := by
+    have : c < forecast P.1.toMeasure (cylinderEvents {u}) fun ω ↦ f (ω t) :=
       not_le.1 fun h ↦ hP ⟨u, hu, h⟩
-    exact ⟨(forecast P.1.toMeasure (coordSigma E {u}) (fun ω ↦ f (ω t)) - c) / 5, by linarith,
+    exact ⟨(forecast P.1.toMeasure (cylinderEvents {u}) (fun ω ↦ f (ω t)) - c) / 5, by linarith,
       by linarith⟩
   -- a Lipschitz predictor that is nearly optimal at `(P, u)`
   obtain ⟨L, g, hg, hgb, hge⟩ := exists_lipschitz_forecast P.1 u hZ (fun _ ↦ hb _) ha
@@ -360,8 +356,8 @@ private lemma isClosed_exists_forecast_le (hKμ : K ⊆ withMarginals μ)
     have h5 := mul_le_mul_of_nonneg_left h3 (abs_nonneg (g (ω u) - g (ω v)))
     dsimp only [G]
     linarith
-  have h4 := integral_test_le_forecast (P := Q.1.toMeasure) (coordSigma_le {v}) hZ
-    (fun _ ↦ hb _) (measurable_payoff hgm rfl) ⟨1, fun _ ↦ hgb _⟩
+  have h4 := integral_test_le_forecast (P := Q.1.toMeasure) cylinderEvents_le_pi hZ
+    (fun _ ↦ hb _) (measurable_comp_eval (mem_singleton v) hgm) ⟨1, fun _ ↦ hgb _⟩
   dsimp only [G] at hQ h3 h4 ⊢
   linarith
 
@@ -375,12 +371,12 @@ private lemma exists_forall_forecast_le (hK : IsCompact K) (hne : K.Nonempty)
     {τ : Type*} [Countable τ] (s t : τ → I) (f : τ → E → ℝ) (hf : ∀ i, Measurable (f i))
     (hb : ∀ i x, |f i x| ≤ 1) :
     ∃ P ∈ K, ∀ i, ∀ u ∈ Icc (s i) (t i),
-      forecast P.toMeasure (coordSigma E (Iic (s i))) (fun ω ↦ f i (ω (t i))) ≤
-        forecast P.toMeasure (coordSigma E {u}) (fun ω ↦ f i (ω (t i))) := by
+      forecast P.toMeasure (cylinderEvents (Iic (s i))) (fun ω ↦ f i (ω (t i))) ≤
+        forecast P.toMeasure (cylinderEvents {u}) (fun ω ↦ f i (ω (t i))) := by
   have : CompactSpace K := isCompact_iff_compactSpace.1 hK
   have : Nonempty K := hne.to_subtype
   let C (i : τ) (q : ℚ) : Set K := {P | ∃ u ∈ Icc (s i) (t i),
-    forecast P.1.toMeasure (coordSigma E {u}) (fun ω ↦ f i (ω (t i))) ≤ q}
+    forecast P.1.toMeasure (cylinderEvents {u}) (fun ω ↦ f i (ω (t i))) ≤ q}
   have hC i q : IsClosed (C i q) := isClosed_exists_forecast_le hKμ hcont _ _ (hf i) (hb i) _
   obtain ⟨P, hP⟩ := (dense_iInter_of_isOpen (f := fun p : τ × ℚ ↦ (frontier (C p.1 p.2))ᶜ)
     (fun p ↦ isClosed_frontier.isOpen_compl) fun p ↦
@@ -392,7 +388,7 @@ private lemma exists_forall_forecast_le (hK : IsCompact K) (hne : K.Nonempty)
     by_contra h
     exact mem_iInter.1 hP (i, q) ((hC i q).frontier_eq ▸ ⟨⟨u, hu, hq.le⟩, h⟩)
   have hopen : IsOpen {Q : K | (q' : ℝ) <
-      forecast Q.1.toMeasure (coordSigma E (Iic (s i))) (fun ω ↦ f i (ω (t i)))} :=
+      forecast Q.1.toMeasure (cylinderEvents (Iic (s i))) (fun ω ↦ f i (ω (t i)))} :=
     (lowerSemicontinuous_restrict_iff.2
       ((lowerSemicontinuousOn_forecast μ _ (t i) (hf i) (hb i)).mono hKμ)).isOpen_preimage q'
   have hD : Dense {Q : K | ∀ u ≤ t i, gap Q.1 u (t i) (f i) ≤ q' - q} := by
@@ -402,8 +398,8 @@ private lemma exists_forall_forecast_le (hK : IsCompact K) (hne : K.Nonempty)
     ⟨P, hPC, hlt⟩
   obtain ⟨v, hv, hvq⟩ := interior_subset hQC
   have h1 := hQgap v hv.2
-  have h2 := forecast_mono (P := Q.1.toMeasure) (coordSigma_mono (E := E) (Iic_subset_Iic.2 hv.1))
-    (coordSigma_le _) ((hf i).comp (measurable_pi_apply (t i))) fun _ ↦ hb i _
+  have h2 := forecast_mono (P := Q.1.toMeasure) (cylinderEvents_mono (Iic_subset_Iic.2 hv.1))
+    cylinderEvents_le_pi ((hf i).comp (measurable_pi_apply (t i))) fun _ ↦ hb i _
   simp only [gap, mem_ofPred_eq, Function.comp_def] at h1 h2 hQ
   linarith
 
@@ -466,7 +462,7 @@ private lemma subset_closure_of_minimal (hK : Minimal IsStable K)
       exact ((((continuousOn_paste_right (hKμ hPK) r Q (hKμ hQK)).mono
         ((hUK i).trans hKμ)).eventually (hO.mem_nhds hmem)).and self_mem_nhdsWithin).exists
     choose k hkm hkb hk using fun p : I × Payoff ↦ exists_price Q' r
-      (measurable_payoff p.2.2.1 (S := Ici r) (le_max_left r p.1)) fun _ ↦ p.2.2.2 _
+      (measurable_comp_eval (S := Ici r) (le_max_left r p.1) p.2.2.1) fun _ ↦ p.2.2.2 _
     let i' : Finset (I × Payoff) × ℕ :=
       (i.1 ∪ i.1.image fun p ↦ (r, ⟨k p, hkm p, hkb p⟩), i.2)
     obtain ⟨P', hP'O, hP'⟩ : ∃ P', paste r P' Q' ∈ O ∧ P' ∈ U i' := by
@@ -479,7 +475,7 @@ private lemma subset_closure_of_minimal (hK : Minimal IsStable K)
     have hbp (ω : I → E) : |p.2.1 (ω p.1)| ≤ 1 := p.2.2.2 _
     rcases le_or_gt p.1 r with hpr | hpr
     · -- the claim matures before `r`
-      have hm := measurable_payoff p.2.2.1 (S := Iic r) hpr
+      have hm := measurable_comp_eval (S := Iic r) hpr p.2.2.1
       rw [gap, hR.forecast_past (Iic_subset_Iic.2 (hu.trans hpr)) hm hbp,
         hR.forecast_past (singleton_subset_iff.2 (hu.trans hpr)) hm hbp]
       exact hP'.2 p (Finset.mem_union_left _ hp) u hu
@@ -490,41 +486,40 @@ private lemma subset_closure_of_minimal (hK : Minimal IsStable K)
       rw [gap, hkp _ (Iic_subset_Iic.2 hur), hkp _ (singleton_subset_iff.2 hur)]
       exact hP'.2 _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hp)) u hur
     · -- the claim matures after `r` and is forecast after `r`
-      have hm := measurable_payoff p.2.2.1 (S := Ici r) hpr.le
+      have hm := measurable_comp_eval (S := Ici r) hpr.le p.2.2.1
       rw [gap, hR.forecast_Iic hur.le hm hbp,
         hR.forecast_future (singleton_subset_iff.2 hur.le) hm hbp]
-      exact (sub_le_sub_right (forecast_mono (coordSigma_mono Icc_subset_Iic_self)
-        (coordSigma_le _) (p.2.2.1.comp (measurable_pi_apply _)) hbp) _).trans (hQ'.2 p hp u hu)
+      exact (sub_le_sub_right (forecast_mono (cylinderEvents_mono Icc_subset_Iic_self)
+        cylinderEvents_le_pi (p.2.2.1.comp (measurable_pi_apply _)) hbp) _).trans (hQ'.2 p hp u hu)
 
 /-- **Selection by pasting.** A nonempty compact family with fixed marginals, equicontinuous in
 probability and stable under pasting, contains a law that is Markov for its raw filtration. -/
 theorem exists_isMarkovProcess_mem {M : Set (ProcessLaw I E)} (hM : IsCompact M)
     (hne : M.Nonempty) (hμ : M ⊆ withMarginals μ)
     (hpaste : ∀ P ∈ M, ∀ Q ∈ M, ∀ r, paste r P Q ∈ M) (hcont : EquicontinuousInProbability M) :
-    ∃ P ∈ M, IsMarkovProcess (fun t (ω : I → E) ↦ ω t) (rawFiltration I E) P.toMeasure := by
+    ∃ P ∈ M, IsMarkovProcess (fun t (ω : I → E) ↦ ω t) Filtration.piLE P.toMeasure := by
   obtain ⟨K, hKM, hK⟩ := IsStable.exists_minimal ⟨hM, hne, hpaste⟩
   have hKμ := hKM.trans hμ
-  have hmono {L : Set (ProcessLaw I E)} (hL : L ⊆ M) : EquicontinuousInProbability L :=
-    fun η hη ε hε ↦ (hcont η hη ε hε).imp fun δ hδ ↦ ⟨hδ.1, fun P hP ↦ hδ.2 P (hL hP)⟩
   obtain ⟨q, hq⟩ := TopologicalSpace.exists_dense_seq I
   have := (TopologicalSpace.countable_countableBasis E).to_subtype
   -- one law for countably many pairs of dates and payoffs
-  obtain ⟨P, hPK, hP⟩ := exists_forall_forecast_le hK.1.1 hK.1.2.1 hKμ (hmono hKM)
-    (subset_closure_of_minimal hK hKμ (hmono hKM))
+  obtain ⟨P, hPK, hP⟩ := exists_forall_forecast_le hK.1.1 hK.1.2.1 hKμ (hcont.mono hKM)
+    (subset_closure_of_minimal hK hKμ (hcont.mono hKM))
     (τ := (ℕ × ℕ) × (Finset (TopologicalSpace.countableBasis E) × ℕ))
     (fun i ↦ q i.1.1) (fun i ↦ q i.1.2) (fun i ↦ test i.2)
     (fun i ↦ (exists_lipschitzWith_test i.2).elim fun _ h ↦ h.continuous.measurable)
     fun i ↦ abs_test_le i.2
-  have hcontP : EquicontinuousInProbability {P} := hmono (singleton_subset_iff.2 (hKM hPK))
+  have hcontP : EquicontinuousInProbability {P} := hcont.mono (singleton_subset_iff.2 (hKM hPK))
   refine ⟨P, hKM hPK, fun s t hst f hf ⟨C, hC⟩ ↦ ?_⟩
-  rw [rawFiltration_apply, ← coordSigma_singleton]
-  change Agree P.toMeasure (coordSigma E {s}) (coordSigma E (Iic s)) fun ω ↦ f (ω t)
-  have hle : coordSigma E {s} ≤ coordSigma E (Iic s) := coordSigma_mono (by simp)
+  rw [piLE_eq_cylinderEvents, ← cylinderEvents_singleton]
+  change Agree P.toMeasure (cylinderEvents {s}) (cylinderEvents (Iic s)) fun ω ↦ f (ω t)
+  have hle : cylinderEvents (X := fun _ : I ↦ E) {s} ≤ cylinderEvents (Iic s) :=
+    cylinderEvents_mono (by simp)
   rcases hst.eq_or_lt with rfl | hst
-  · exact .of_measurable hle (coordSigma_le _) (measurable_payoff hf rfl)
+  · exact .of_measurable hle cylinderEvents_le_pi (measurable_comp_eval rfl hf)
       (.of_bound (hf.comp (measurable_pi_apply s)).aestronglyMeasurable C (.of_forall fun _ ↦ hC _))
-  refine .comp_of_test (coordSigma_le _) (coordSigma_le _) (measurable_pi_apply t) (fun i ↦ ?_)
-    hf hC
+  refine .comp_of_test cylinderEvents_le_pi cylinderEvents_le_pi (measurable_pi_apply t)
+    (fun i ↦ ?_) hf hC
   obtain ⟨L, hL⟩ := exists_lipschitzWith_test i
   have hm (v : I) : Measurable fun ω : I → E ↦ test i (ω v) :=
     hL.continuous.measurable.comp (measurable_pi_apply v)
@@ -539,16 +534,16 @@ theorem exists_isMarkovProcess_mem {M : Set (ProcessLaw I E)} (hM : IsCompact M)
     exact Filter.nonempty_of_mem (inter_mem (Ioo_mem_nhdsLT hst)
       (mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds t hδ)))
   refine ⟨fun ω ↦ test i (ω (q n)), hi _, ?_, h P rfl t (q n) (by rwa [dist_comm])⟩
-  refine condExp_ae_eq_of_forecast_le hle (coordSigma_le _) (hm _) (fun _ ↦ abs_test_le i _) ?_
+  refine condExp_ae_eq_of_forecast_le hle cylinderEvents_le_pi (hm _) (fun _ ↦ abs_test_le i _) ?_
   -- a date in the dense sequence just before `s`, by left continuity
   rcases eq_or_ne s 0 with rfl | hs
-  · exact (congrArg (fun S ↦ forecast P.toMeasure (coordSigma E S) _) Iic_bot).le
+  · exact (congrArg (fun S ↦ forecast P.toMeasure (cylinderEvents S) _) Iic_bot).le
   refine le_of_forall_pos_le_add fun ε hε ↦ ?_
   obtain ⟨v, hv, hvs⟩ := exists_lt_forecast P hcontP (unitInterval.pos_iff_ne_zero.2 hs) (hm (q n))
     (fun _ ↦ abs_test_le i _) hε
   obtain ⟨_, ⟨k, rfl⟩, hvk, hks⟩ := hq.exists_between hv
-  have h1 := forecast_mono (P := P.toMeasure) (coordSigma_mono (Iic_subset_Iic.2 hvk.le))
-    (coordSigma_le _) (hm (q n)) fun _ ↦ abs_test_le i _
+  have h1 := forecast_mono (P := P.toMeasure) (cylinderEvents_mono (Iic_subset_Iic.2 hvk.le))
+    cylinderEvents_le_pi (hm (q n)) fun _ ↦ abs_test_le i _
   have h2 := hP ((k, n), i) s ⟨hks.le, hsn.le⟩
   linarith
 

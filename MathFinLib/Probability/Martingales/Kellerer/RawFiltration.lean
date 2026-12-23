@@ -68,7 +68,7 @@ theorem IsPeacock.exists_isMarkovMartingale {μ : I → ProbabilityMeasure E} (h
     (fun P hP Q hQ r ↦ ProcessLaw.paste_mem_martingaleLaws hμ.integrable_id hP hQ r)
     (ProcessLaw.equicontinuousInProbability_martingaleLaws hμ hc)
   refine ⟨P.toMeasure, inferInstance, fun t ↦ congrArg Subtype.val (hP.1 t), ?_⟩
-  rw [← rawFiltration_eq_natural]
+  rw [← piLE_eq_natural]
   exact ⟨hP.2, hM⟩
 
 end MathFinLib

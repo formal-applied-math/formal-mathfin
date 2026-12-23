@@ -7737,4 +7737,41 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:worst-case-var-complete-mixability",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean"}]
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean"},
+ {"uses":
+  ["def:markov-martingale",
+   "thm:strassen-martingale-kernel",
+   "def:convex-order"],
+  "title": "Kellerer's theorem on ℝᵈ for the raw filtration",
+  "text":
+  "Let $(\\mu_t)_{t \\in [0,1]}$ be laws with a first moment on a finite-dimensional\n  space, weakly continuous in $t$ and increasing in convex order. Then some martingale has law\n  $\\mu_t$ at each $t$ and is Markov for the filtration it generates, before completion and\n  right-continuity (Liu 2026; MF-OP-011, the question of Pammer, Robinson and Schachermayer). The\n  martingale laws with these marginals form a nonempty compact set stable under pasting at\n  a date, and every such set, when its laws are uniformly continuous in probability in time,\n  contains a Markov law. An existence statement: no generator, no path regularity and no\n  uniqueness.",
+  "name": "MathFinLib.IsPeacock.exists_isMarkovMartingale",
+  "module": "MathFinLib.Probability.Martingales.Kellerer.RawFiltration",
+  "line": 54,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:raw-filtration-mimicking-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean"},
+ {"uses": [],
+  "title": "Markov martingales",
+  "text":
+  "A process $X$ is Markov for a filtration $(\\mathcal F_t)$ when\n  $E[f(X_t) \\mid \\mathcal F_s] = E[f(X_t) \\mid X_s]$ almost surely for $s \\le t$ and bounded\n  measurable $f$ (`IsMarkovProcess`); a Markov martingale is a martingale that is Markov for the\n  same filtration. The filtration is an argument, raw or satisfying the usual conditions. An adapted\n  process with increments independent of the past is Markov (`isMarkovProcess_of_indep_sub`), so\n  Brownian motion is a Markov martingale for every filtration that makes it a filtered pre-Brownian\n  motion (`IsFilteredPreBrownian.isMarkovMartingale`).",
+  "name": "MathFinLib.IsMarkovMartingale",
+  "module": "MathFinLib.Probability.Martingales.MarkovMartingale",
+  "line": 88,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:markov-martingale",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/MarkovMartingale.lean"},
+ {"uses": ["def:convex-order"],
+  "title": "Strassen's theorem: convex order is a martingale kernel",
+  "text":
+  "Let $\\mu$ and $\\nu$ be laws with a first moment on a finite-dimensional\n  space. If $\\mu \\le_{cx} \\nu$, some Markov kernel $\\kappa$ has $\\mu\\kappa = \\nu$ and\n  $\\int y\\,\\kappa(x, dy) = x$ for $\\mu$-almost every $x$. The proof extends the functional\n  $f(x) + g(y) + h(x)(y - x) \\mapsto \\int f\\,d\\mu + \\int g\\,d\\nu$ to a positive functional by\n  M. Riesz's theorem and represents it by a measure.",
+  "name": "MathFinLib.ConvexOrder.exists_martingaleKernel",
+  "module": "MathFinLib.Probability.Laws.Strassen",
+  "line": 381,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:strassen-martingale-kernel",
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Strassen.lean"}]

@@ -213,8 +213,9 @@ private lemma exists_measure_of_positive [ProperSpace X] [MeasurableSpace X] [Bo
 
 end LinearGrowth
 
-/-- **Riesz extension along a linear map** `T`, which need not be injective: a functional that is
-nonnegative wherever `T` lands in the cone factors through `T` by a positive functional. -/
+/-- **Riesz extension along a linear map** `T`, which need not be injective. If every vector can be
+moved into the cone by adding a value of `T`, a functional that is nonnegative wherever `T` lands in
+the cone factors through `T` by a positive functional. -/
 lemma exists_positive_extension {A V : Type*} [AddCommMonoid A] [Module ℝ A]
     [AddCommGroup V] [Module ℝ V] (s : PointedCone ℝ V) (T : A →ₗ[ℝ] V) (l : A →ₗ[ℝ] ℝ)
     (hpos : ∀ a, T a ∈ s → 0 ≤ l a) (hdense : ∀ v, ∃ a, T a + v ∈ s) :
