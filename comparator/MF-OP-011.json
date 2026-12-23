@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_011.Challenge",
+  "solution_module": "Catedra.MF_OP_011.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.peacock_exists_rawMarkovMartingale"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

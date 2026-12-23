@@ -7688,3 +7688,25 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket
+
+/-! ### Kellerer's theorem on `ℝᵈ` for the raw filtration (2026-12-23) -/
+
+/-- info: 'MathFinLib.IsMarkovMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMarkovMartingale
+
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.isMarkovMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.isMarkovMartingale
+
+/-- info: 'MathFinLib.ConvexOrder.exists_martingaleKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConvexOrder.exists_martingaleKernel
+
+/-- info: 'MathFinLib.IsPeacock.exists_isMarkovMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPeacock.exists_isMarkovMartingale

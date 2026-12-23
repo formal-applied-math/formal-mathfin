@@ -16,11 +16,11 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 /-!
 # Convex order
 
-A law `μ` on `ℝ` is below `ν` in **convex order**, `μ ≤cx ν`, when `∫ φ dμ ≤ ∫ φ dν` for every
-convex `φ`. Spreading mass out (a mean-preserving spread) moves a law up. The order compares
-risk at a fixed mean: the identity and its negative are convex, so ordered laws with a first
-moment have the same mean. Martingale couplings, peacocks and the best-case aggregation of risks
-are stated in it.
+A law `μ` on a real vector space is below `ν` in **convex order**, `μ ≤cx ν`, when
+`∫ φ dμ ≤ ∫ φ dν` for every convex `φ`. Spreading mass out (a mean-preserving spread) moves a law
+up. The order compares risk at a fixed mean: the identity and its negative are convex, so ordered
+laws with a first moment have the same mean. Martingale couplings, peacocks and the best-case
+aggregation of risks are stated in it. The results below are for laws on `ℝ`.
 
 The definition quantifies over the convex `φ` integrable under both laws. The results below use
 three families of convex functions: the identity, the calls `(x − K)⁺` and the puts `(K − x)⁺`.
@@ -63,10 +63,11 @@ namespace MathFinLib
 
 open MeasureTheory Set
 
-/-- **Convex order**: `μ ≤cx ν` when `∫ φ dμ ≤ ∫ φ dν` for every convex `φ : ℝ → ℝ`
+/-- **Convex order**: `μ ≤cx ν` when `∫ φ dμ ≤ ∫ φ dν` for every convex `φ : E → ℝ`
 integrable under both laws. -/
-def ConvexOrder (μ ν : Measure ℝ) : Prop :=
-  ∀ ⦃φ : ℝ → ℝ⦄, ConvexOn ℝ univ φ → Integrable φ μ → Integrable φ ν →
+def ConvexOrder {E : Type*} [AddCommGroup E] [Module ℝ E] [MeasurableSpace E]
+    (μ ν : Measure E) : Prop :=
+  ∀ ⦃φ : E → ℝ⦄, ConvexOn ℝ univ φ → Integrable φ μ → Integrable φ ν →
     ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν
 
 /-- A continuous function is integrable against a finite law that lives on `[a, b]`. -/
