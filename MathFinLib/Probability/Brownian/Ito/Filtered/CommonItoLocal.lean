@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 /-!
 # Itô's formula for a finite-dimensional state, without a bound on the test function
 
-`ito_formula_from` holds for a test function with bounded first and second derivatives.  A general
+`ito_formula` holds for a test function with bounded first and second derivatives.  A general
 `C²` function `f` is brought into that class by localisation: a bump function `χ` equal to `1`
 on a ball makes `χ f` compactly supported, hence a test function (`itoTest_of_hasCompactSupport`).
 Take `τₙ` to be the infimum of rational dates in `[0,T]` at which the state's `ℓ¹` norm is
@@ -27,7 +27,6 @@ starting at or outside the boundary, `τₙ = 0`. The stochastic term is integra
 ## Main results
 
 * `itoTest_of_hasCompactSupport`, `itoTest_itoCutoff`
-* `ito_formula_localised_from`
 * `ito_formula_localised`
 
 ## Source
@@ -160,11 +159,11 @@ Brownian family. Let `τ` be the rational-grid exit time for the `ℓ¹`-ball of
 It is zero on paths that start at or outside the boundary. Almost surely
 `f(Y_τ)` is `f(y(ω))` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
 correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
-theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
     ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧
       ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f (fun i ↦ y i ω)
         + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
@@ -179,7 +178,7 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
     Finset.measurable_sum _ fun i _ ↦ continuous_abs.measurable.comp ((hY.proc i).adapted t)
   have hσopt : IsOptional ℱ σ := isOptional_exitTime hgad T n
   obtain ⟨C₁, C₂, hT⟩ := itoTest_itoCutoff hf n
-  have hIto := ito_formula_random_time_from hB hBc hY hT hσT
+  have hIto := ito_formula_random_time hB hBc hY hT hσT
   have hY0 := ae_all_iff.mpr (hY.initial_ae hBc)
   have hM0 := ae_all_iff.mpr fun i : ι ↦ ae_all_iff.mpr fun m : J ↦
     itoContinuousMod_zero_ae (hB.filtered m) T (hBc m)
@@ -220,24 +219,6 @@ theorem ito_formula_localised_from {ι : Type*} [Fintype ι] [DecidableEq ι]
           (by simpa only [hg, h0] using le_of_not_gt hn)) zero_le
       rw [hs0, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]
-
-/-- Localised Itô formula for a `C²` function of a finite-dimensional state driven by a
-Brownian family. Let `τ` be the rational-grid exit time for the `ℓ¹`-ball of radius `n`.
-The initial point is arbitrary and the derivatives of `f` may be unbounded. Almost surely
-`f(Y_τ)` is `f(y)` plus the time integral of the Itô drift (with the `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`
-correction) over `(0, τ]`, plus a random variable that is integrable with mean zero. -/
-theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
-    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
-    ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧
-      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f y
-        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
-            (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
-              + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-                * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω :=
-  ito_formula_localised_from hB hBc hY.toFrom hf n
 
 end Localised
 

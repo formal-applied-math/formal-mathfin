@@ -196,7 +196,7 @@ theorem integral_eq_of_generator_eq_zero
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {C : ℝ}
+    (hY : ItoProc hB T Y (fun i _ ↦ y i) a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {C : ℝ}
     (hbdd : ∀ᵐ ω ∂μ, ∀ s ≤ T, |f (fun l ↦ Y l s ω)| ≤ C)
     (hgen : ∀ᵐ ω ∂μ, ∀ s ≤ T, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) f (fun l ↦ Y l s ω) = 0) :
@@ -261,7 +261,7 @@ theorem feynman_kac_family
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) (c : ι) (hclock : ∀ s ω, Y c s ω = s) (hy : y c = 0)
+    (hY : ItoProc hB T Y (fun i _ ↦ y i) a b φ) (c : ι) (hclock : ∀ s ω, Y c s ω = s) (hy : y c = 0)
     (bf : ι → (ι → ℝ) → ℝ) (σf : ι → J → (ι → ℝ) → ℝ)
     (ha : ∀ i s ω, a i s ω = bf i (fun l ↦ Y l s ω))
     (hb : ∀ i m s ω, b i m s ω = σf i m (fun l ↦ Y l s ω))

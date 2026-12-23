@@ -205,8 +205,8 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
       (ae_of_all _ fun ω ↦ (hbCont i j ω).continuousOn)
   let φ := fun (n : ℕ) i j ↦ truncKernel T (hGood i j) n
   let YN := fun (n : ℕ) i t ω ↦ y i ω + driftPath (a i) t ω + itoFamilyMod hB T (φ n i) t ω
-  have hYN (n : ℕ) : ItoProcFrom hB T (YN n) y a (bN n) (φ n) :=
-    ItoProcFrom.ofCoefficients hBc hy ha haCont (fun i j ↦ ((hGood i j).trunc n).toCont)
+  have hYN (n : ℕ) : ItoProc hB T (YN n) y a (bN n) (φ n) :=
+    ItoProc.ofCoefficients hBc hy ha haCont (fun i j ↦ ((hGood i j).trunc n).toCont)
       (fun i j ↦ coeFn_truncKernel T (hGood i j) n)
   have hC (i : ι) : ContProcess ℱ μ T (Y i) := localState_contProcess hB hBc hy ha haCont hL i
   have hW (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T
@@ -252,7 +252,7 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
       with ω h₁ h₂ t ht hτ
     exact (h₁ t ht hτ).trans (h₂ t ht)
   filter_upwards [ae_all_iff.mpr hEqual, ae_all_iff.mpr fun n ↦ ae_all_iff.mpr fun i ↦
-    ae_all_iff.mpr (hInt n i), ae_all_iff.mpr fun n ↦ ito_formula_all_from hB hBc (hYN n) hf]
+    ae_all_iff.mpr (hInt n i), ae_all_iff.mpr fun n ↦ ito_formula_all hB hBc (hYN n) hf]
     with ω h₁ h₂ h₃ t ht
   obtain ⟨n, hn⟩ := exists_coeffStop_eq hbCont (T := T) ω
   have hτ : t ≤ τ n ω := by

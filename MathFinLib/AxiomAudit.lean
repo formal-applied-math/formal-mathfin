@@ -6556,15 +6556,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLMT_sq
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_from' depends on
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_from
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_all_from' depends on
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_all' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_all_from
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_all
 
 /-- info: 'MathFinLib.FilteredIto.LocalIto.isStop_energyStop' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
@@ -6651,15 +6651,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonStopping.isStop_iff_isStoppingTime
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from' depends on
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localised
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift' depends on
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ItoProc.lift' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift
+#print axioms MathFinLib.FilteredIto.CommonIto.ItoProc.lift
 
 /-- info: 'MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

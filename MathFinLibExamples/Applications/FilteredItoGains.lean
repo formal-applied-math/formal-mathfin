@@ -22,7 +22,7 @@ same exposures under two filtrations.
 
 Two further applications use the Itô formula. A function with vanishing Itô drift has the same
 expected value at the rational-grid exit time as at a possibly random start, provided its initial
-value is integrable and the coefficients have the predictable `L²` kernels of `ItoProcFrom`.
+value is integrable and the coefficients have the predictable `L²` kernels of `ItoProc`.
 A bounded solution of the backward heat equation evaluated along Brownian motion yields
 a true martingale in its natural filtration after subtracting the time-zero value.
 -/
@@ -98,7 +98,7 @@ theorem expectedPayoff_atExit {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fint
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}
     {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ)
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ)
     (hInit : Integrable (fun ω ↦ f (fun i ↦ y i ω)) μ)
     (hDrift : ∀ t ≤ T, ∀ ω, (∑ i, pd f i (fun l ↦ Y l t ω) * a i t ω)
       + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l t ω)
@@ -106,7 +106,7 @@ theorem expectedPayoff_atExit {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fint
     let payoff := fun ω ↦ f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ k, |Y k t ω|) n ω) ω)
     Integrable payoff μ ∧ (∫ ω, payoff ω ∂μ) = ∫ ω, f (fun i ↦ y i ω) ∂μ := by
   classical
-  obtain ⟨M, hM, hMean, hIto⟩ := ito_formula_localised_from hB hBc hY hf n
+  obtain ⟨M, hM, hMean, hIto⟩ := ito_formula_localised hB hBc hY hf n
   let τ := exitTime T (fun t ω ↦ ∑ k, |Y k t ω|) n
   have hEq : (fun ω ↦ f (fun i ↦ Y i (τ ω) ω)) =ᵐ[μ]
       fun ω ↦ f (fun i ↦ y i ω) + M ω := by
@@ -129,7 +129,7 @@ theorem expectedCapital_atExit {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
     let stopped := fun ω ↦ X (exitTime T (fun t ω ↦ |X t ω|) n ω) ω
     Integrable stopped μ ∧ (∫ ω, stopped ω ∂μ) = ∫ ω, y ω ∂μ := by
   let p : (Unit → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj ()
-  have hY := ItoProcFrom.ofCoefficients (hB := hB) (T := T) hBc (y := fun _ : Unit ↦ y)
+  have hY := ItoProc.ofCoefficients (hB := hB) (T := T) hBc (y := fun _ : Unit ↦ y)
     (fun _ ↦ hy) (a := fun _ _ _ ↦ 0)
     (fun _ _ ↦ stronglyMeasurable_const) (fun _ _ ↦ continuous_const)
     (fun _ j ↦ hb j) (fun _ j ↦ hφ j)

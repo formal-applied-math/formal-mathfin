@@ -2232,7 +2232,8 @@ martingale (only its mean), and any pathwise statement.
 
 ### The Brownian family and Itô's formula for a finite-dimensional state (2026-12-10)
 
-One new `full` entry, `sc-ito-family-localised` (benchmarks/stochastic_calculus.json), module
+One new `full` entry, since merged into `sc-ito-formula-random-start-family-exit`, which allows a
+random start (benchmarks/stochastic_calculus.json), module
 `MathFinLib/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
 rescoped `full` entry, `sc-ito-two-state-two-drivers` (`ito_formula_stochasticIntegral`); and
 `sc-thm-7.5.2`, `reduced_core → full` (#48), whose proof is unchanged. `def:brownian-family` and

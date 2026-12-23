@@ -35,7 +35,7 @@ while the state has continuous paths only almost surely.
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
 * `exists_gradient_localState`, `ito_formula_localState_gradient`
-* `ae_eq_localState_of_itoProcFrom`
+* `ae_eq_localState_of_itoProc`
 
 ## References
 
@@ -423,11 +423,11 @@ end Formula
 /-- An Itô process written with `L²` kernels is the `localState` of any adapted coefficients with
 continuous paths that agree with its own along the horizon. So every formula for `localState`
 applies to it. -/
-theorem ae_eq_localState_of_itoProcFrom {ι J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+theorem ae_eq_localState_of_itoProc {ι J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a a' : ι → ℝ≥0 → Ω → ℝ}
     {b b' : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) [Finite ι]
+    (hY : ItoProc hB T Y y a b φ) [Finite ι]
     (hb' : ∀ i j, StronglyAdapted ℱ (b' i j)) (hb'c : ∀ i j ω, Continuous fun t ↦ b' i j t ω)
     (haa : ∀ᵐ ω ∂μ, ∀ i, ∀ s ≤ T, a i s ω = a' i s ω)
     (hbb : ∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T, b i j s ω = b' i j s ω) :

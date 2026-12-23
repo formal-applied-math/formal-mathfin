@@ -5575,7 +5575,7 @@ attribute [blueprint "thm:ito-formula-family-random-start"
   and second derivatives must be bounded and the Hessian uniformly continuous. The
   Brownian drivers share a filtration, and the covariance correction sums the diffusion
   coefficient products over the driver index. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_all_from
+  MathFinLib.FilteredIto.CommonIto.ito_formula_all
 
 attribute [blueprint "def:local-ito-pathwise-square-integrable"
   (title := "Predictable Brownian integral by energy localization")

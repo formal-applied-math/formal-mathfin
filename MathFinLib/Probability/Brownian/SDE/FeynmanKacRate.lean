@@ -44,7 +44,7 @@ without a rate, so the verification theorem `exists_martingale_discounted_of_pde
 
 * `condExp_discounted_eq_of_pde`: the conditional formula, on every filtration for which `B` is a
   Brownian family, from an initial value known at time `0`.
-* `IsLipschitzSDESolution.itoProcFrom`: a strong solution is an Itô process from its starting point.
+* `IsLipschitzSDESolution.itoProc`: a strong solution is an Itô process from its starting point.
 * `IsLipschitzSDESolution.condExp_discounted_eq_of_pde`,
   `IsLipschitzSDESolution.integral_discounted_eq_of_pde`: the formula and its value at time `0`
   for a strong solution.
@@ -85,7 +85,7 @@ private theorem exists_rate_coefficients {hP : IsBrownianFamily (fun _ : Unit �
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hBc : ∀ ω, Continuous fun t ↦ B t ω) {b σ c : ℝ → ℝ}
     (hb : Continuous b) (hσ : Continuous σ) (hc : Continuous c) {x : Ω → ℝ} {X : ℝ≥0 → Ω → ℝ}
     {φ : Unit → Unit → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hX : ItoProcFrom hP T (fun _ : Unit ↦ X) (fun _ ↦ x) (fun _ s ω ↦ b (X s ω))
+    (hX : ItoProc hP T (fun _ : Unit ↦ X) (fun _ ↦ x) (fun _ s ω ↦ b (X s ω))
       (fun _ _ s ω ↦ σ (X s ω)) φ) :
     ∃ (a : Fin 2 → ℝ≥0 → Ω → ℝ) (β : Fin 2 → Unit → ℝ≥0 → Ω → ℝ)
       (_ : ∀ i, StronglyAdapted ℱ (a i)) (_ : ∀ i ω, Continuous fun t ↦ a i t ω)
@@ -109,7 +109,7 @@ private theorem exists_rate_coefficients {hP : IsBrownianFamily (fun _ : Unit �
   have hβC : ∀ i j ω, Continuous fun t ↦ β i j t ω := Fin.forall_fin_two.mpr
     ⟨fun _ ω ↦ hσ.comp (hWc ω), fun _ _ ↦ continuous_const⟩
   refine ⟨a, β, ha, haC, hβ, hβC, ?_, ?_⟩
-  · have h1 := ae_eq_localState_of_itoProcFrom (fun _ ↦ hBc) hX (a' := fun _ ↦ a 0)
+  · have h1 := ae_eq_localState_of_itoProc (fun _ ↦ hBc) hX (a' := fun _ ↦ a 0)
       (b' := fun _ ↦ β 0) (fun _ ↦ hβ 0) (fun _ ↦ hβC 0)
       (hW.mono fun ω h _ s hs ↦ congrArg b (h s hs).symm)
       (hW.mono fun ω h _ _ s hs ↦ congrArg σ (h s hs).symm)
@@ -144,7 +144,7 @@ theorem condExp_discounted_eq_of_pde {hP : IsBrownianFamily (fun _ : Unit ↦ B)
     (hb : Continuous b) (hσ : Continuous σ) (hc : Continuous c) {x : Ω → ℝ}
     (hx : Measurable[ℱ 0] x) {X : ℝ≥0 → Ω → ℝ}
     {φ : Unit → Unit → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hX : ItoProcFrom hP T (fun _ : Unit ↦ X) (fun _ ↦ x) (fun _ s ω ↦ b (X s ω))
+    (hX : ItoProc hP T (fun _ : Unit ↦ X) (fun _ ↦ x) (fun _ s ω ↦ b (X s ω))
       (fun _ _ s ω ↦ σ (X s ω)) φ)
     {S : Set ℝ} (hS : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ∈ S) {K C : ℝ} (hK : ∀ y ∈ S, -K ≤ c y)
     {u u_t u_x u_xx : ℝ × ℝ → ℝ}
@@ -313,12 +313,12 @@ variable {hBmeas : ∀ t, Measurable (B t)} {b σ : ℝ → ℝ} {x₀ : ℝ} {X
 /-- **A strong solution is an Itô process from its starting point**, driven by the one-member family
 `(B)` on the natural filtration, with drift `b(X)` and diffusion `σ(X)`. The coefficients are
 continuous and the solution has almost surely continuous paths. -/
-theorem IsLipschitzSDESolution.itoProcFrom (hX : IsLipschitzSDESolution T hBmeas b σ x₀ X H)
+theorem IsLipschitzSDESolution.itoProc (hX : IsLipschitzSDESolution T hBmeas b σ x₀ X H)
     (hB : IsPreBrownianReal B μ) (hBcont : ∀ ω, Continuous fun t ↦ B t ω) (hb : Continuous b)
     (hσ : Continuous σ) (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Icc 0 T)) :
-    ItoProcFrom (isBrownianFamily_natFiltration hB hBmeas) T (fun _ : Unit ↦ X) (fun _ _ ↦ x₀)
+    ItoProc (isBrownianFamily_natFiltration hB hBmeas) T (fun _ : Unit ↦ X) (fun _ _ ↦ x₀)
       (fun _ s ω ↦ b (X s ω)) (fun _ _ s ω ↦ σ (X s ω)) (fun _ _ ↦ H) := by
-  have h := (sdeItoProc hB T hBmeas hBcont hb hσ hX hcont).toFrom
+  have h := sdeItoProc hB T hBmeas hBcont hb hσ hX hcont
   exact ⟨fun _ ↦ h.proc 1, h.drift.mono fun _ h _ ↦ h 1, fun _ j ↦ h.diff 1 j,
     fun _ j ↦ h.ker 1 j, h.eq.mono fun _ h _ ↦ h 1⟩
 
@@ -345,7 +345,7 @@ theorem IsLipschitzSDESolution.condExp_discounted_eq_of_pde
         natFiltration hBmeas t]
       =ᵐ[μ] fun ω ↦ Real.exp (-driftPath (fun s ω ↦ c (X s ω)) t ω) * u (t, X t ω) :=
   CommonIto.condExp_discounted_eq_of_pde hBcont hb hσ hc measurable_const
-    (hX.itoProcFrom hB hBcont hb hσ hcont) hS hK hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc hC hpde ht
+    (hX.itoProc hB hBcont hb hσ hcont) hS hK hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc hC hpde ht
 
 /-- **Feynman–Kac with a rate `c(X)` for a strong solution**: with the hypotheses of
 `CommonIto.condExp_discounted_eq_of_pde` on `S`, `c` and `u`,
@@ -366,7 +366,7 @@ theorem IsLipschitzSDESolution.integral_discounted_eq_of_pde
     (hpde : ∀ (t : ℝ≥0) (y : ℝ), t < T → y ∈ S →
       u_t (t, y) + b y * u_x (t, y) + 1 / 2 * (σ y ^ 2 * u_xx (t, y)) - c y * u (t, y) = 0) :
     ∫ ω, Real.exp (-driftPath (fun s ω ↦ c (X s ω)) T ω) * u (T, X T ω) ∂μ = u (0, x₀) := by
-  have h0 := (hX.itoProcFrom hB hBcont hb hσ hcont).initial_ae (fun _ ↦ hBcont) ()
+  have h0 := (hX.itoProc hB hBcont hb hσ hcont).initial_ae (fun _ ↦ hBcont) ()
   have h := hX.condExp_discounted_eq_of_pde hB hBcont hb hσ hcont hc hS hK hu_t hu_x hu_xx huc
     hu_tc hu_xc hu_xxc hC hpde (zero_le : (0 : ℝ≥0) ≤ T)
   have h' : (fun ω ↦ Real.exp (-driftPath (fun s ω ↦ c (X s ω)) 0 ω) * u ((0 : ℝ≥0), X 0 ω))

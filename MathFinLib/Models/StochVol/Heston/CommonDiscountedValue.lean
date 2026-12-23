@@ -60,7 +60,7 @@ private theorem exists_heston_coefficients {hP : IsBrownianFamily ![B, Z] ℱ μ
     (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (hZc : ∀ ω, Continuous fun t : ℝ≥0 ↦ Z t ω)
     {T : ℝ≥0} {p : Parameters} (hρ : |p.rho| ≤ 1) {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
     {φ : Fin 3 → Fin 2 → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hP T (hestonY X V) (fun i _ ↦ hestonY0 x₀ v₀ i) (hestonDrift p V)
+    (hY : ItoProc hP T (hestonY X V) (fun i _ ↦ hestonY0 x₀ v₀ i) (hestonDrift p V)
       (hestonDiff p V) φ)
     (hVa : StronglyAdapted ℱ V) (hVc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ V t ω) (Set.Icc 0 T))
     (hVn : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V t ω) :
@@ -109,7 +109,7 @@ private theorem exists_heston_coefficients {hP : IsBrownianFamily ![B, Z] ℱ μ
           (b := hestonDiff p W)
           (fun i j ↦ PathwiseSquareIntegrable.ofContinuous (T := T) (hbW i j) (hbWC i j))
           i t ω := by
-      refine ae_eq_localState_of_itoProcFrom hBc' hY hbW hbWC ?_ ?_
+      refine ae_eq_localState_of_itoProc hBc' hY hbW hbWC ?_ ?_
       · filter_upwards [hW] with ω h i s hs
         fin_cases i <;> simp [hestonDrift, a, h s hs]
       · filter_upwards [hW] with ω h i j s hs
@@ -162,7 +162,7 @@ theorem IsHestonState.exists_isLocalMartingale_discounted {hP : IsBrownianFamily
   obtain ⟨Hv, Hx, hHv, hHx, heqV, heqX⟩ := hS.kernels
   have hY := hestonItoProc hP hBc hZc p hρ hS.predX hS.predV hS.contX hS.contV hHv hHx heqV heqX
   obtain ⟨a, b, ha, haC, hb, hbC, hstate, hgen⟩ := exists_heston_coefficients h0 hBc hZc hρ
-    hY.toFrom (IsStronglyPredictable.stronglyAdapted hS.predV) hS.contV hS.nonneg
+    hY (IsStronglyPredictable.stronglyAdapted hS.predV) hS.contV hS.nonneg
   have hBc' : ∀ j ω, Continuous fun t : ℝ≥0 ↦ ![B, Z] j t ω :=
     Fin.forall_fin_two.mpr ⟨hBc, hZc⟩
   obtain ⟨M, hMc, hMa, hM, hMeq⟩ := exists_isLocalMartingale_discounted_of_pde (T := T)
@@ -211,7 +211,7 @@ theorem IsHestonState.integral_discounted_eq {hP : IsBrownianFamily ![B, Z] ℱ 
   have h0 : nullsAlg mΩ μ ≤ nullAugmentation ℱ μ 0 := le_sup_right
   have hle : ∀ t, ℱ t ≤ nullAugmentation ℱ μ t := fun _ ↦ le_sup_left
   obtain ⟨a, b, ha, haC, hb, hbC, hstate, hgen⟩ := exists_heston_coefficients h0 hBc hZc hρ
-    (hY.toFrom.lift hle hP' hBc')
+    (hY.lift hle hP' hBc')
     (fun t ↦ (IsStronglyPredictable.stronglyAdapted hS.predV t).mono (hle t))
     hS.contV hS.nonneg
   have h := integral_discounted_eq_of_pde (T := T) (y := fun i _ ↦ ![x₀, v₀] i) h0 hP' hBc'
