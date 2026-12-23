@@ -467,9 +467,11 @@ Proved for every horizon, when the outcomes of each step form a standard Borel s
 - On the Borel σ-algebra, and on every extension inside the universal completion, it holds if and
   only if in addition the box leaves one up move and one down move at every reachable history.
 
-Both follow from a theorem about any set of finite measures that give full mass to the charged
-points, on a space with measurable singletons (`MathFinLib.hasLInftyDuality_tfae`, `hasLInftyDuality_iff_countable`): the duality holds on
-some extension exactly when every law is purely atomic. If it holds, the representing function of
+Each follows from a theorem about any set of finite measures that give full mass to the charged
+points, on a space with measurable singletons. The duality holds on some extension exactly when every
+law is purely atomic (`MathFinLib.hasLInftyDuality_tfae`). On a standard Borel space it holds inside
+the universal completion exactly when countably many points are charged
+(`hasLInftyDuality_iff_countable`). If it holds, the representing function of
 `μ ↦ μ(Ω) - ∑ μ{ω}` vanishes at every charged point, so every law is a sum of point masses. The same
 equivalence holds on any single extension in which every set of charged points is measurable
 (`hasLInftyDuality_iff_isPurelyAtomic`).
@@ -497,8 +499,10 @@ one step is not defined; on paper it contains every set of reachable histories, 
 quotient space here: the representing function is bounded everywhere.
 
 The [worked example](../MathFinLibExamples/Applications/UnmodelledSignal.lean) adds to each step a
-signal on which the model takes no view. The duality survives if and only if the signal takes
-countably many values: a rating keeps it, another price destroys it.
+signal on which the model takes no view. On the completion for the laws the duality holds if and only
+if the signal takes countably many values: a rating keeps it, another price destroys it. With Borel
+payoffs only it fails for every signal at every horizon `T ≥ 1`, because the box of the example
+leaves more than one up move.
 
 ### Kellerer's theorem on ℝᵈ for the raw filtration (2026-12-23)
 
@@ -521,7 +525,9 @@ at `r`. A minimal compact stable set contains a law whose present forecasts coun
 as well as its past does, which is the Markov property. Nonemptiness uses Strassen's theorem
 (`ConvexOrder.exists_martingaleKernel`), proved here in every finite dimension with M. Riesz's
 extension theorem and no topology on the space of laws. For it `ConvexOrder` is now stated on any
-real vector space; its former statement is the case of `ℝ`.
+real vector space; its former statement is the case of `ℝ`. The converse of Strassen's theorem, and
+the converse of Kellerer's (the marginals of a martingale increase in convex order), are Jensen's
+inequality (`convexOrder_iff_exists_martingaleKernel`, `isPeacock_of_martingale`).
 
 `IsMarkovMartingale` takes the filtration as an argument. `isMarkovProcess_of_indep_sub` gives the
 Markov property to every adapted process with increments independent of the past, so Brownian motion
@@ -849,12 +855,14 @@ plus mixed tails give `VaR_β(sum) = n · ES_α(μ)` at every `β ∈ (α, 1)`
 `n (1 + α) / 2` (`isGreatest_valueAtRisk_sum_uniform`; `mf-worst-var-sum-uniform`).
 
 The library's VaR is the lower quantile, so the statements quantify over the levels above `α`, the
-upper `α`-quantile. At the level `α` itself the supremum of the lower quantile of the sum is the same,
-but in general no coupling attains it; that case is not formalised. The sharpness of the dual bound
+upper `α`-quantile. At the level `α` itself the worst case of the lower quantile is a different
+question, and it can be smaller: no joint law of the two loans below has a positive value-at-risk at
+exactly 99% (`valueAtRisk_two_loans_nonpos`), while the bound `n · ES_α` is one unit. That case is not
+treated in general. The sharpness of the dual bound
 `valueAtRisk_sum_le_of_dual` is a separate statement and is still not proved. The
 [two-loan example](../MathFinLibExamples/Applications/TwoLoanCapital.lean) applies the theorem to a
-loss law with atoms: two loans whose own 99% value-at-risk is zero can need one unit of capital
-together. See
+loss law with atoms: two loans whose own value-at-risk just above 99% is zero can need one unit of
+capital together. See
 [`WorstValueAtRisk.lean`](../MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean).
 
 ### The uniform law on a triangle is completely mixable (2026-12-13)

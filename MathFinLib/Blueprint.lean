@@ -1092,11 +1092,12 @@ attribute [blueprint "thm:strassen-martingale-kernel"
   (title := "Strassen's theorem: convex order is a martingale kernel")
   (uses := ["def:convex-order"])
   (statement := /-- Let $\mu$ and $\nu$ be laws with a first moment on a finite-dimensional
-  space. If $\mu \le_{cx} \nu$, some Markov kernel $\kappa$ has $\mu\kappa = \nu$ and
-  $\int y\,\kappa(x, dy) = x$ for $\mu$-almost every $x$. The proof extends the functional
+  space. Then $\mu \le_{cx} \nu$ if and only if some Markov kernel $\kappa$ has
+  $\mu\kappa = \nu$ and $\int y\,\kappa(x, dy) = x$ for $\mu$-almost every $x$. A kernel gives
+  the order by Jensen's inequality. For the other direction the proof extends the functional
   $f(x) + g(y) + h(x)(y - x) \mapsto \int f\,d\mu + \int g\,d\nu$ to a positive functional by
   M. Riesz's theorem and represents it by a measure. -/)]
-  MathFinLib.ConvexOrder.exists_martingaleKernel
+  MathFinLib.convexOrder_iff_exists_martingaleKernel
 
 -- ===== probability/dependence: Dependence =====
 
@@ -4780,8 +4781,8 @@ attribute [blueprint "thm:rockafellar-uryasev"
 attribute [blueprint "def:convex-order"
   (title := "Convex order")
   (statement := /-- $\mu \le_{cx} \nu$ when $\int \varphi\,d\mu \le \int \varphi\,d\nu$ for every
-  convex $\varphi$ integrable under both laws. Ordered laws have equal means and ordered call and
-  put prices, and, when the call or put at $t$ is integrable under both laws, $\mu$ lives in
+  convex $\varphi$ integrable under both laws, on any real vector space. Ordered laws with a first
+  moment have equal means. On the line they have ordered call and put prices, and, when the call or put at $t$ is integrable under both laws, $\mu$ lives in
   every half-line bounded by $t$ that $\nu$ lives in (`ConvexOrder.ae_le_of_ae_le`). -/)]
   MathFinLib.ConvexOrder
 

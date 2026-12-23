@@ -139,6 +139,49 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-23 — corpus 1395, modules 1601 — robust duality, Kellerer's theorem and the worst value-at-risk
+
+Three independent reviews split the eight lenses over the nine entries, the 18 new modules and the
+three worked applications added since the previous record. They came with four pull requests by two
+contributors (#896, #897, #902, #905). A fourth reader compared the statement of MF-OP-014 with its
+sources and found that it asks the authors' question. The findings below were fixed on this branch
+unless they appear under next work.
+
+- **Mathematical quality.** Two catalogued open problems are settled. A weakly continuous peacock in
+  finite dimension has a martingale that is Markov for its raw filtration
+  (`IsPeacock.exists_isMarkovMartingale`, MF-OP-011, after Liu). The duality `l(L^∞) = E'` in the
+  robust binomial model holds on some extension exactly when all laws are purely atomic
+  (`RobustBinomialModel.hasLInftyDuality_tfae`, MF-OP-014).
+- **Mathlib and BrownianMotion.** The extension of a measure to a completed σ-algebra was built by
+  hand. It is now Mathlib's completion, restricted. The independence of a coin-flip history and the
+  next flip was proved again from the product measure. It now follows from the flip filtration.
+- **Proof economy.** A density with values in `[0, 1]` was constructed in two modules, the law of a
+  mixed one-step prior in three proofs, and the duality for atomic laws in three. Each is one lemma
+  (`exists_withDensity_eq_of_le`, `smul_add_smul_mem_binomialPriors`,
+  `IsExtension.hasLInftyDuality`). Both results on Bernoulli mixtures use one lemma that conditions
+  on the mixing variable (`measureReal_prodMk_mem_eq_integral`).
+- **Architecture.** That spreading a law away from its mean raises it in convex order was proved
+  inside an example. It is a library lemma (`ConvexOrder.map_add_smul_sub_mono`).
+- **First principles.** Strassen's and Kellerer's theorems were stated in one direction. The converses
+  are Jensen's inequality and are now proved (`convexOrder_iff_exists_martingaleKernel`,
+  `isPeacock_of_martingale`).
+- **Lean idiom.** The expected shortfall is the mean of the tail law, a fact with a name
+  (`integral_tailLaw`) and no longer a step inside a proof.
+- **Concept clarity.** The coverage note said that the worst value-at-risk at the level `α` itself has
+  the same supremum. The two-loan example refutes it: at exactly 99% no joint law needs capital, and
+  one unit is needed just above (`valueAtRisk_two_loans_nonpos`). The finite-pool law says that the
+  model with correlation `ρ` is the case `0 ≤ ρ < 1`. The signal example says that its positive answer
+  is on the completion.
+- **Elegance and public use.** The three applications price every basket call of a joint surface with
+  one Markov martingale, find the capital that two loans can need together, and decide when an
+  unmodelled signal breaks the robust duality.
+
+### Next work in order
+
+1. Compositions of a set of laws with a set-valued universally measurable kernel, for any model with
+   multiple priors: convexity, atoms and marginals are proved inside the binomial model. [#539]
+2. Liu's theorem for any ordered time set, and his criterion for càdlàg paths. [#906]
+
 ## 2026-12-23 — corpus 1386, modules 1582 — the integral, several drivers, and one theorem for each foundation
 
 Three independent reviews, for the mathematics, the reuse of existing results and the architecture,

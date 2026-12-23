@@ -1201,10 +1201,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.zeroCouponBond
 
-/-- info: 'MathFinLib.ConvexOrder.exists_martingaleKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ConvexOrder.exists_martingaleKernel
-
 /-- info: 'MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival
@@ -4228,6 +4224,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.convexOn_piecewiseLinear' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOn_piecewiseLinear
+
+/-- info: 'MathFinLib.convexOrder_iff_exists_martingaleKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
 
 /-- info: 'MathFinLib.convexOrder_sum_of_completelyMixable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

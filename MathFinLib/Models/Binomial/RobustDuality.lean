@@ -7,13 +7,12 @@ module
 
 public import MathFinLib.Init
 public import MathFinLib.Models.Binomial.PathMeasure
+public import MathFinLib.Probability.Analysis.BoundedDensity
 public import MathFinLib.Probability.Analysis.UniversallyMeasurable
 public import MathFinLib.Probability.Laws.NondominatedDuality
 public import Mathlib.Analysis.Convex.Hull
 import Mathlib.Analysis.Real.Cardinality
-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Measure.WithDensityFinite
-import Mathlib.Probability.Independence.InfinitePi
 
 /-!
 # The duality `l(L^∞) = E'` in the robust binomial model with `T` steps
@@ -91,33 +90,6 @@ open scoped ENNReal NNReal
 universe u
 
 namespace MathFinLib
-
-/-! ### The densities of the two parts of a measure -/
-
-/-- The two parts of a finite measure `P = P₁ + P₂` have densities `f` and `1 - f`. -/
-theorem exists_withDensity_eq_of_eq_add {Ω : Type*} {m : MeasurableSpace Ω} {P P₁ P₂ : Measure Ω}
-    [IsFiniteMeasure P] (h : P = P₁ + P₂) :
-    ∃ f : Ω → ℝ≥0∞, Measurable f ∧ (∀ ω, f ω ≤ 1) ∧ P.withDensity f = P₁ ∧
-      P.withDensity (fun ω ↦ 1 - f ω) = P₂ := by
-  have hle : P₁ ≤ P := h ▸ Measure.le_add_right le_rfl
-  have : IsFiniteMeasure P₁ := isFiniteMeasure_of_le P hle
-  let f : Ω → ℝ≥0∞ := fun ω ↦ min (P₁.rnDeriv P ω) 1
-  have hf : Measurable f := (Measure.measurable_rnDeriv _ _).min measurable_const
-  have h1 : P.withDensity f = P₁ := by
-    rw [← Measure.withDensity_rnDeriv_eq P₁ P (Measure.absolutelyContinuous_of_le hle)]
-    refine withDensity_congr_ae ?_
-    filter_upwards [Measure.rnDeriv_le_one_of_le hle] with ω hω
-    simpa [f] using hω
-  refine ⟨f, hf, fun ω ↦ min_le_right _ _, h1, ?_⟩
-  have h2 : P.withDensity f + P.withDensity (fun ω ↦ 1 - f ω) = P₁ + P₂ := by
-    rw [← withDensity_add_left hf, ← h]
-    have : (f + fun ω ↦ 1 - f ω) = 1 := by
-      ext ω; exact add_tsub_cancel_of_le (min_le_right _ _)
-    rw [this, withDensity_one]
-  rw [h1] at h2
-  refine Measure.ext fun s hs ↦ ?_
-  have h3 := congrArg (fun ν : Measure Ω ↦ ν s) h2
-  exact (ENNReal.add_right_inj (measure_ne_top P₁ s)).1 (by simpa using h3)
 
 /-! ### The model -/
 
@@ -325,27 +297,21 @@ theorem exists_factor_eq (M : RobustBinomialModel X) (t : ℕ) {y : ℝ} (hy : 0
     ∃ x, M.factor t x = y := by
   rw [← mem_range, M.range_factor]; exact hy
 
-/-- A law on the up move `u` can be used with weight `pHi`. -/
-theorem up_mem_binomialPriors {ω : History X t} {u : ℝ}
-    (hu : u ∈ Icc (M.uLo t ω) (M.uHi t ω)) {ν : Measure (X t)}
-    (hν : ν.map (M.factor t) = Measure.dirac u) {x : X t} (hx : M.factor t x = M.dLo t ω) :
-    ENNReal.ofReal (M.pHi t ω) • ν + ENNReal.ofReal (1 - M.pHi t ω) • Measure.dirac x ∈
-      M.binomialPriors t ω := by
-  refine ⟨u, hu, M.dLo t ω, ⟨le_rfl, M.dLo_le_dHi t ω⟩, M.pHi t ω, ⟨M.pLo_le_pHi t ω, le_rfl⟩, ?_⟩
-  rw [Measure.map_add _ _ (M.measurable_factor t), Measure.map_smul, Measure.map_smul, hν,
-    Measure.map_dirac' (M.measurable_factor t), hx]
+/-- A mixture of a law on an up move and a law on a down move, both in the box, with a weight in the
+box is a one-step prior. -/
+theorem smul_add_smul_mem_binomialPriors {ω : History X t} {u d p : ℝ}
+    (hu : u ∈ Icc (M.uLo t ω) (M.uHi t ω)) (hd : d ∈ Icc (M.dLo t ω) (M.dHi t ω))
+    (hp : p ∈ Icc (M.pLo t ω) (M.pHi t ω)) {ν₁ ν₂ : Measure (X t)}
+    (h₁ : ν₁.map (M.factor t) = Measure.dirac u) (h₂ : ν₂.map (M.factor t) = Measure.dirac d) :
+    ENNReal.ofReal p • ν₁ + ENNReal.ofReal (1 - p) • ν₂ ∈ M.binomialPriors t ω := by
+  refine ⟨u, hu, d, hd, p, hp, ?_⟩
+  rw [Measure.map_add _ _ (M.measurable_factor t), Measure.map_smul, Measure.map_smul, h₁, h₂]
   all_goals exact (M.measurable_factor t).aemeasurable
 
-/-- A law on the down move `d` can be used with weight `1 - pLo`. -/
-theorem down_mem_binomialPriors {ω : History X t} {d : ℝ}
-    (hd : d ∈ Icc (M.dLo t ω) (M.dHi t ω)) {ν : Measure (X t)}
-    (hν : ν.map (M.factor t) = Measure.dirac d) {x : X t} (hx : M.factor t x = M.uHi t ω) :
-    ENNReal.ofReal (M.pLo t ω) • Measure.dirac x + ENNReal.ofReal (1 - M.pLo t ω) • ν ∈
-      M.binomialPriors t ω := by
-  refine ⟨M.uHi t ω, ⟨M.uLo_le_uHi t ω, le_rfl⟩, d, hd, M.pLo t ω, ⟨le_rfl, M.pLo_le_pHi t ω⟩, ?_⟩
-  rw [Measure.map_add _ _ (M.measurable_factor t), Measure.map_smul, Measure.map_smul, hν,
-    Measure.map_dirac' (M.measurable_factor t), hx]
-  all_goals exact (M.measurable_factor t).aemeasurable
+/-- The point mass at an outcome is a law on its factor. -/
+theorem map_factor_dirac {x : X t} {y : ℝ} (hx : M.factor t x = y) :
+    (Measure.dirac x).map (M.factor t) = Measure.dirac y := by
+  rw [Measure.map_dirac' (M.measurable_factor t), hx]
 
 /-- Every law whose factor is a move `y` of the box is dominated by a one-step prior. -/
 theorem exists_mem_stepPriors_smul_le {ω : History X t} {y : ℝ} (hy : y ∈ M.moves t ω)
@@ -353,10 +319,12 @@ theorem exists_mem_stepPriors_smul_le {ω : History X t} {y : ℝ} (hy : y ∈ M
     ∃ q ∈ M.stepPriors t ω, ∃ c : ℝ≥0∞, c ≠ 0 ∧ c • ν ≤ q := by
   rcases hy with hy | hy
   · obtain ⟨x, hx⟩ := M.exists_factor_eq t (M.dLo_pos t ω)
-    exact ⟨_, subset_convexHull _ _ (up_mem_binomialPriors hy hν hx), _,
+    exact ⟨_, subset_convexHull _ _ (smul_add_smul_mem_binomialPriors hy
+      ⟨le_rfl, M.dLo_le_dHi t ω⟩ ⟨M.pLo_le_pHi t ω, le_rfl⟩ hν (map_factor_dirac hx)), _,
       (ENNReal.ofReal_pos.2 (M.pHi_pos t ω)).ne', Measure.le_add_right le_rfl⟩
   · obtain ⟨x, hx⟩ := M.exists_factor_eq t (zero_lt_one.trans (M.one_lt_uHi t ω))
-    exact ⟨_, subset_convexHull _ _ (down_mem_binomialPriors hy hν hx), _,
+    exact ⟨_, subset_convexHull _ _ (smul_add_smul_mem_binomialPriors
+      ⟨M.uLo_le_uHi t ω, le_rfl⟩ hy ⟨le_rfl, M.pLo_le_pHi t ω⟩ (map_factor_dirac hx) hν), _,
       (ENNReal.ofReal_pos.2 (sub_pos.2 (M.pLo_lt_one t ω))).ne', Measure.le_add_left le_rfl⟩
 
 /-- When the outcome spaces are standard Borel, there is a universally measurable kernel of one-step
@@ -380,9 +348,10 @@ theorem exists_kernel [∀ t, StandardBorelSpace (X t)] (M : RobustBinomialModel
       ENNReal.ofReal (1 - M.pHi t ω) • Measure.dirac (g (M.dLo t ω)))
     (measurable_smul_add_smul hp.ennreal_ofReal (measurable_const.sub hp).ennreal_ofReal
       (hδ (M.measurable_uHi t)) (hδ (M.measurable_dLo t))), fun ω ↦ ?_⟩
-  refine subset_convexHull _ _ (up_mem_binomialPriors (u := M.uHi t ω)
-    ⟨M.uLo_le_uHi t ω, le_rfl⟩ ?_ (hsec _ (M.dLo_pos t ω)))
-  rw [Measure.map_dirac' (M.measurable_factor t), hsec _ (zero_lt_one.trans (M.one_lt_uHi t ω))]
+  exact subset_convexHull _ _ (smul_add_smul_mem_binomialPriors
+    ⟨M.uLo_le_uHi t ω, le_rfl⟩ ⟨le_rfl, M.dLo_le_dHi t ω⟩ ⟨M.pLo_le_pHi t ω, le_rfl⟩
+    (map_factor_dirac (hsec _ (zero_lt_one.trans (M.one_lt_uHi t ω))))
+    (map_factor_dirac (hsec _ (M.dLo_pos t ω))))
 
 /-- A law up to time `t` and a kernel of one-step priors give a law up to time `t + 1`. -/
 theorem exists_mem_laws_of_kernel {P : Measure (History X t)} (hP : P ∈ M.laws t)
@@ -394,6 +363,17 @@ theorem exists_mem_laws_of_kernel {P : Measure (History X t)} (hP : P ∈ M.laws
   have : IsMarkovKernel κ := ⟨fun ω ↦ isProbabilityMeasure_of_mem_stepPriors (hκ ω)⟩
   obtain ⟨R, hR⟩ := exists_measure_prod_eq_lintegral P κ
   exact ⟨R, ⟨P, hP, κ, hκ, hR⟩, hR⟩
+
+/-- The first marginal of a continuation is the law that it continues. -/
+theorem map_fst_eq_of_kernel {P : Measure (History X t)}
+    (κ : Kernel[universalCompletion (History X t)] (History X t) (X t))
+    (hκ : ∀ ω, κ ω ∈ M.stepPriors t ω) {R : Measure (History X t × X t)}
+    (hR : ∀ S, MeasurableSet S → R S = ∫⁻ ω, κ ω (Prod.mk ω ⁻¹' S) ∂P) : R.map Prod.fst = P := by
+  ext s hs
+  rw [Measure.map_apply measurable_fst hs, hR _ (measurable_fst hs), ← lintegral_indicator_one hs]
+  refine lintegral_congr fun ω ↦ ?_
+  have := isProbabilityMeasure_of_mem_stepPriors (hκ ω)
+  by_cases hω : ω ∈ s <;> simp [preimage_preimage, hω]
 
 /-- A kernel of one-step priors can take any prescribed one-step prior at one history. -/
 theorem exists_kernel_eq [∀ t, StandardBorelSpace (X t)] {a : History X t} {q : Measure (X t)}
@@ -525,15 +505,9 @@ theorem exists_not_isPurelyAtomic_succ {a : History X t} (ha : a ∈ M.reachable
     exists_isProbabilityMeasure_null_singletons
       (M.measurable_factor t (measurableSet_singleton y)) hunc
   have hνy : ν.map (M.factor t) = Measure.dirac y := by
-    refine Measure.ext fun s hs ↦ ?_
-    rw [Measure.map_apply (M.measurable_factor t) hs, Measure.dirac_apply' _ hs]
-    by_cases hys : y ∈ s
-    · rw [indicator_of_mem hys, Pi.one_apply, ← measure_univ (μ := ν)]
-      refine measure_congr (ae_eq_univ.2 (measure_mono_null (fun x hx ↦ ?_) hνL))
-      exact fun hxy ↦ hx (by rwa [mem_preimage, show M.factor t x = y from hxy])
-    · rw [indicator_of_notMem hys]
-      refine measure_mono_null (fun x hx ↦ ?_) hνL
-      exact fun hxy ↦ hys (by rwa [mem_preimage, show M.factor t x = y from hxy] at hx)
+    have h : M.factor t =ᵐ[ν] fun _ ↦ y := measure_mono_null
+      (show _ ⊆ (M.factor t ⁻¹' {y})ᶜ from fun x hx hxy ↦ hx hxy) hνL
+    rw [Measure.map_congr h, Measure.map_const, measure_univ, one_smul]
   obtain ⟨q, hq, c, hc, hcq⟩ := exists_mem_stepPriors_smul_le hy hνy
   obtain ⟨P, hP, hPa⟩ := exists_mem_laws_singleton_ne_zero ha
   obtain ⟨R, hR, hRS⟩ := exists_mem_laws_succ hP hq
@@ -555,22 +529,8 @@ theorem exists_not_isPurelyAtomic_of_le {s T : ℕ} (hsT : s ≤ T)
     obtain ⟨P, hP, hPat⟩ := ih
     obtain ⟨κ, hκ⟩ := M.exists_kernel T
     obtain ⟨R, hR, hRS⟩ := exists_mem_laws_of_kernel hP κ hκ
-    refine ⟨R, hR, fun ⟨E, hE, hRE⟩ ↦ hPat ⟨Prod.fst '' E, hE.image _, ?_⟩⟩
-    have hm : MeasurableSet (Prod.fst '' E)ᶜ := (hE.image _).measurableSet.compl
-    have h1 := hRS (Prod.fst ⁻¹' (Prod.fst '' E)ᶜ) (measurable_fst hm)
-    have h2 : R (Prod.fst ⁻¹' (Prod.fst '' E)ᶜ) = 0 :=
-      measure_mono_null (fun x hx ↦ fun hxE ↦ hx ⟨x, hxE, rfl⟩) hRE
-    rw [h2] at h1
-    rw [← lintegral_indicator_one hm, h1]
-    refine lintegral_congr fun ω ↦ ?_
-    have := isProbabilityMeasure_of_mem_stepPriors (hκ ω)
-    by_cases hω : ω ∈ (Prod.fst '' E)ᶜ
-    · have : Prod.mk ω ⁻¹' (Prod.fst ⁻¹' (Prod.fst '' E)ᶜ) = (univ : Set (X T)) := by
-        ext x; exact ⟨fun _ ↦ trivial, fun _ ↦ hω⟩
-      rw [this, measure_univ, indicator_of_mem hω, Pi.one_apply]
-    · have : Prod.mk ω ⁻¹' (Prod.fst ⁻¹' (Prod.fst '' E)ᶜ) = (∅ : Set (X T)) := by
-        ext x; exact ⟨fun h ↦ hω h, fun h ↦ h.elim⟩
-      rw [this, measure_empty, indicator_of_notMem hω]
+    exact ⟨R, hR, fun h ↦ hPat <|
+      map_fst_eq_of_kernel κ hκ hRS ▸ IsPurelyAtomic.map h measurable_fst⟩
 
 /-- The laws of the model are purely atomic exactly when the levels are countable. -/
 theorem forall_isPurelyAtomic_iff {T : ℕ} :
@@ -669,7 +629,7 @@ theorem convex_laws (M : RobustBinomialModel X) : ∀ t, Convex ℝ≥0∞ (M.la
     rintro R₁ ⟨P₁, hP₁, κ₁, hκ₁, hR₁⟩ R₂ ⟨P₂, hP₂, κ₂, hκ₂, hR₂⟩ a b ha hb hab
     have hP := convex_laws M t hP₁ hP₂ ha hb hab
     have := isProbabilityMeasure_of_mem_laws hP
-    obtain ⟨f, hf, hf1, h1, h2⟩ := exists_withDensity_eq_of_eq_add (P := a • P₁ + b • P₂) rfl
+    obtain ⟨f, hf, hf1, h1, h2⟩ := exists_withDensity_eq_of_eq_add (μ := a • P₁ + b • P₂) rfl
     have hle : (inferInstance : MeasurableSpace (History X t)) ≤
       universalCompletion (History X t) := le_familyCompletion _
     have hf' := hf.mono hle le_rfl
@@ -803,39 +763,19 @@ def coinHistory (a b : ∀ t, X t) : ∀ t, (ℕ → Bool) → History X t
   | 0 => fun _ ↦ PUnit.unit
   | t + 1 => fun ω ↦ (coinHistory a b t ω, if ω t then a t else b t)
 
-/-- The history along the flips is a measurable function of the flips. -/
-theorem measurable_coinHistory (a b : ∀ t, X t) : ∀ t, Measurable (coinHistory a b t)
+/-- The history up to time `t` is known after the first `t` flips. -/
+theorem measurable_coinHistory (a b : ∀ t, X t) :
+    ∀ t, Measurable[flipFiltration t] (coinHistory a b t)
   | 0 => measurable_const
-  | t + 1 => (measurable_coinHistory a b t).prodMk
-      ((measurable_of_countable fun c : Bool ↦ if c then a t else b t).comp (measurable_pi_apply t))
-
-omit [∀ t, MeasurableSpace (X t)] in
-/-- The history up to time `t` depends on the first `t` flips only. -/
-theorem coinHistory_congr (a b : ∀ t, X t) : ∀ {t : ℕ} {ω ω' : ℕ → Bool},
-    (∀ s < t, ω s = ω' s) → coinHistory a b t ω = coinHistory a b t ω'
-  | 0, _, _, _ => rfl
-  | t + 1, ω, ω', h => by
-    change (coinHistory a b t ω, if ω t then a t else b t) =
-      (coinHistory a b t ω', if ω' t then a t else b t)
-    rw [coinHistory_congr a b fun s hs ↦ h s (hs.trans t.lt_succ_self), h t t.lt_succ_self]
+  | t + 1 => ((measurable_coinHistory a b t).mono (flipFiltration.mono t.le_succ) le_rfl).prodMk <|
+      (measurable_of_countable fun c : Fin (t + 1) → Bool ↦ if c (.last t) then a t else b t).comp
+        (comap_measurable (flips (t + 1)))
 
 /-- The history up to time `t` is independent of the next flip. -/
 theorem indepFun_coinHistory (a b : ∀ t, X t) (q : ℝ≥0) (hq : q ≤ 1) (t : ℕ) :
-    IndepFun (coinHistory a b t) (fun ω ↦ ω t) (coinFlipMeasure q hq) := by
-  classical
-  have h := (iIndepFun_infinitePi (P := fun _ : ℕ ↦ coinMeasure q hq) (X := fun _ c ↦ c)
-    fun _ ↦ measurable_id).indepFun_finset (Finset.range t) {t} (by simp)
-    fun _ ↦ measurable_pi_apply _
-  let e : (Finset.range t → Bool) → ℕ → Bool := fun c i ↦ if hi : i ∈ Finset.range t then c ⟨i, hi⟩
-    else false
-  have he : Measurable e := Measurable.of_eval fun i ↦ by
-    by_cases hi : i ∈ Finset.range t
-    · simpa only [e, hi, dite_true] using measurable_pi_apply _
-    · simp only [e, hi, dite_false, measurable_const]
-  have h' := h.comp ((measurable_coinHistory a b t).comp he)
-    (measurable_pi_apply (⟨t, Finset.mem_singleton_self t⟩ : ({t} : Finset ℕ)))
-  refine h'.congr (.of_forall fun ω ↦ ?_) (.of_forall fun ω ↦ rfl)
-  exact coinHistory_congr a b fun s hs ↦ by simp [e, hs]
+    IndepFun (coinHistory a b t) (fun ω ↦ ω t) (coinFlipMeasure q hq) :=
+  indep_of_indep_of_le_left (indep_flip_flipFiltration hq t).symm
+    (measurable_coinHistory a b t).comap_le
 
 /-- **The classical binomial law is a law of the robust model.** Let `a t` be an outcome with a
 factor in the up interval and `b t` one with a factor in the down interval, at every history, and
@@ -863,14 +803,13 @@ theorem RobustBinomialModel.map_coinHistory_mem_laws (M : RobustBinomialModel X)
       Measure.infinitePi_map_eval _ t
     refine ⟨_, map_coinHistory_mem_laws M hq ha hb hp t,
       @Kernel.const _ _ (universalCompletion (History X t)) _ ν, fun ω ↦ ?_, fun S hS ↦ ?_⟩
-    · refine subset_convexHull _ _ ⟨_, ha t ω, _, hb t ω, q, hp t ω, ?_⟩
-      change ν.map _ = _
-      rw [hν', Measure.map_add _ _ (M.measurable_factor t), Measure.map_smul, Measure.map_smul,
-        Measure.map_dirac' (M.measurable_factor t), Measure.map_dirac' (M.measurable_factor t)]
-      all_goals exact (M.measurable_factor t).aemeasurable
+    · change ν ∈ _
+      rw [hν']
+      exact subset_convexHull _ _ (smul_add_smul_mem_binomialPriors (ha t ω) (hb t ω) (hp t ω)
+        (map_factor_dirac rfl) (map_factor_dirac rfl))
     · have hind := (indepFun_coinHistory a b q hq t).comp measurable_id hstep
       have hprod := (indepFun_iff_map_prod_eq_prod_map_map
-        (measurable_coinHistory a b t).aemeasurable
+        ((measurable_coinHistory a b t).mono (flipFiltration.le t) le_rfl).aemeasurable
         (hstep.comp (measurable_pi_apply t)).aemeasurable).1 hind
       have h2 : (coinFlipMeasure q hq).map (step ∘ fun ω ↦ ω t) = ν := by
         rw [← Measure.map_map hstep (measurable_pi_apply t), hflip]

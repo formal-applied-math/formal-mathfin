@@ -7,6 +7,8 @@ module
 
 public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Laws.ConvexOrder
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
@@ -31,6 +33,7 @@ have. A martingale **mimics** the family when it has these marginals.
 
 * `isMarkovProcess_of_indep_sub`: an adapted process whose increments are independent of the past
   is Markov, for any filtration.
+* `isPeacock_of_martingale`: the marginals of a martingale form a peacock.
 
 ## References
 
@@ -102,5 +105,31 @@ structure IsPeacock [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace 
   integrable_id (t : T) : Integrable id (μ t : Measure E)
   /-- The laws increase in convex order. -/
   convexOrder ⦃s t : T⦄ (hst : s ≤ t) : ConvexOrder (μ s : Measure E) (μ t : Measure E)
+
+/-- **The marginals of a martingale form a peacock**, by the conditional Jensen inequality.
+Kellerer's theorem (`IsPeacock.exists_isMarkovMartingale`) is the converse for weakly continuous
+families on `[0, 1]`. -/
+theorem isPeacock_of_martingale [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] {X : T → Ω → E} {𝓕 : Filtration T mΩ} {P : Measure Ω}
+    [IsProbabilityMeasure P] (hX : Martingale X 𝓕 P) {μ : T → ProbabilityMeasure E}
+    (hμ : ∀ t, HasLaw (X t) (μ t) P) : IsPeacock μ where
+  integrable_id t := by
+    rw [← (hμ t).map_eq, integrable_map_measure aestronglyMeasurable_id (hμ t).aemeasurable]
+    exact hX.integrable t
+  convexOrder s t hst φ hφ hs ht := by
+    have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+    have hc : Continuous φ := continuousOn_univ.1 (hφ.continuousOn isOpen_univ)
+    rw [← (hμ s).map_eq] at hs ⊢
+    rw [← (hμ t).map_eq] at ht ⊢
+    rw [integrable_map_measure hc.aestronglyMeasurable (hμ s).aemeasurable] at hs
+    rw [integrable_map_measure hc.aestronglyMeasurable (hμ t).aemeasurable] at ht
+    rw [integral_map (hμ s).aemeasurable hc.aestronglyMeasurable,
+      integral_map (hμ t).aemeasurable hc.aestronglyMeasurable]
+    calc ∫ ω, φ (X s ω) ∂P ≤ ∫ ω, P[φ ∘ X t | 𝓕 s] ω ∂P := by
+          refine integral_mono_ae hs integrable_condExp ?_
+          filter_upwards [hX.condExp_ae_eq hst, hφ.map_condExp_le_univ (𝓕.le s)
+            hc.lowerSemicontinuous (hX.integrable t) ht] with ω h1 h2
+          rwa [Function.comp_apply, h1] at h2
+      _ = ∫ ω, φ (X t ω) ∂P := integral_condExp (𝓕.le s)
 
 end MathFinLib

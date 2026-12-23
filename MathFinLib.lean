@@ -289,6 +289,7 @@ public import MathFinLib.Probability.Analysis.KreinSmulianCone
 public import MathFinLib.Probability.Analysis.KrepsYan
 public import MathFinLib.Probability.Analysis.WeakStarConvergence
 public import MathFinLib.Probability.Analysis.BoundedConvergenceCone
+public import MathFinLib.Probability.Analysis.BoundedDensity
 public import MathFinLib.Probability.Analysis.FatouClosure
 public import MathFinLib.Probability.Analysis.MomentPerturbation
 public import MathFinLib.Probability.Analysis.MomentDensity

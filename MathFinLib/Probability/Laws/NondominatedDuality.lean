@@ -103,6 +103,16 @@ the measure is s-finite, this says that every measurable set of positive measure
 positive mass (`isPurelyAtomic_iff`). -/
 def IsPurelyAtomic (P : Measure Ω) : Prop := ∃ C : Set Ω, C.Countable ∧ P Cᶜ = 0
 
+/-- The image of a purely atomic measure is purely atomic. -/
+theorem IsPurelyAtomic.map {Ω' : Type*} [MeasurableSpace Ω'] [MeasurableSingletonClass Ω']
+    {P : Measure Ω} (h : IsPurelyAtomic P) {f : Ω → Ω'} (hf : Measurable f) :
+    IsPurelyAtomic (P.map f) := by
+  obtain ⟨C, hC, h0⟩ := h
+  refine ⟨f '' C, hC.image f, ?_⟩
+  rw [Measure.map_apply hf (hC.image f).measurableSet.compl]
+  exact measure_mono_null
+    (show f ⁻¹' (f '' C)ᶜ ⊆ Cᶜ from fun ω hω hωC ↦ hω (mem_image_of_mem f hωC)) h0
+
 /-- The space `E` of a family of laws: the linear span of the signed measures `μ` with `μ ≪ P` for
 some `P ∈ 𝒬`. For a convex `𝒬` the span adds nothing (`mem_dominatedSpace`). -/
 def dominatedSpace (𝒬 : Set (Measure Ω)) : Submodule ℝ (SignedMeasure Ω) :=
@@ -554,14 +564,25 @@ theorem familyCompletion_eq_top {𝒬 : Set (Measure Ω)} (h : ∀ P ∈ 𝒬, I
     (.of_null (measure_mono_null (fun ω hω ↦ hω.2) h0))
 
 /-- When singletons are measurable and every measure in `𝒬` is purely atomic, the duality holds on
+every extension in which each set of charged points is measurable. -/
+theorem IsExtension.hasLInftyDuality {𝒬 : Set (Measure Ω)} {m' : MeasurableSpace Ω}
+    {𝒬' : Set (Measure[m'] Ω)} (hext : IsExtension 𝒬 𝒬') (hat : ∀ P ∈ 𝒬, IsPurelyAtomic P)
+    (hsub : ∀ B ⊆ chargedPoints 𝒬, MeasurableSet[m'] B) : HasLInftyDuality 𝒬' := by
+  have := hext.measurableSingletonClass
+  refine hasLInftyDuality_of_isPurelyAtomic (hext.forall_isPurelyAtomic_iff.2 hat) fun h hh U _ ↦ ?_
+  rw [hext.chargedPoints_eq] at hh
+  by_cases h0 : (0 : ℝ) ∈ U
+  · rw [← compl_compl (h ⁻¹' U)]
+    exact (hsub (h ⁻¹' U)ᶜ fun ω hω ↦ hh fun hz ↦ hω (by rwa [mem_preimage, hz])).compl
+  · exact hsub (h ⁻¹' U) fun ω hω ↦ hh fun hz ↦ h0 (by rwa [mem_preimage, hz] at hω)
+
+/-- When singletons are measurable and every measure in `𝒬` is purely atomic, the duality holds on
 the `𝒬`-completion. -/
 theorem hasLInftyDuality_completedFamily {𝒬 : Set (Measure Ω)}
-    (h : ∀ P ∈ 𝒬, IsPurelyAtomic P) : HasLInftyDuality (completedFamily 𝒬) := by
-  have hext := isExtension_completedFamily 𝒬
-  have := hext.measurableSingletonClass
-  refine hasLInftyDuality_of_isPurelyAtomic (hext.forall_isPurelyAtomic_iff.2 h) fun f _ s _ ↦ ?_
-  rw [familyCompletion_eq_top h]
-  trivial
+    (h : ∀ P ∈ 𝒬, IsPurelyAtomic P) : HasLInftyDuality (completedFamily 𝒬) :=
+  (isExtension_completedFamily 𝒬).hasLInftyDuality h fun B _ ↦ by
+    rw [familyCompletion_eq_top h]
+    trivial
 
 end Atomic
 
@@ -757,15 +778,8 @@ if and only if every measure in `𝒬` is purely atomic. -/
 theorem hasLInftyDuality_iff_isPurelyAtomic [MeasurableSingletonClass Ω] {𝒬' : Set (Measure[m'] Ω)}
     (hfin : ∀ P ∈ 𝒬, IsFiniteMeasure P) (hcharged : ∀ P ∈ 𝒬, ∀ᵐ ω ∂P, ω ∈ chargedPoints 𝒬)
     (hext : IsExtension 𝒬 𝒬') (hsub : ∀ B ⊆ chargedPoints 𝒬, MeasurableSet[m'] B) :
-    HasLInftyDuality 𝒬' ↔ ∀ P ∈ 𝒬, IsPurelyAtomic P := by
-  have := hext.measurableSingletonClass
-  refine ⟨isPurelyAtomic_of_isExtension hfin hcharged hext, fun hat ↦
-    hasLInftyDuality_of_isPurelyAtomic (hext.forall_isPurelyAtomic_iff.2 hat) fun h hh U _ ↦ ?_⟩
-  rw [hext.chargedPoints_eq] at hh
-  by_cases h0 : (0 : ℝ) ∈ U
-  · rw [← compl_compl (h ⁻¹' U)]
-    exact (hsub (h ⁻¹' U)ᶜ fun ω hω ↦ hh fun hz ↦ hω (by rwa [mem_preimage, hz])).compl
-  · exact hsub (h ⁻¹' U) fun ω hω ↦ hh fun hz ↦ h0 (by rwa [mem_preimage, hz] at hω)
+    HasLInftyDuality 𝒬' ↔ ∀ P ∈ 𝒬, IsPurelyAtomic P :=
+  ⟨isPurelyAtomic_of_isExtension hfin hcharged hext, fun hat ↦ hext.hasLInftyDuality hat hsub⟩
 
 /-- If the measures in `𝒬` charge every point of an uncountable Borel set in a standard Borel space,
 the duality fails on the original σ-algebra and on every extension inside the universal
@@ -792,15 +806,11 @@ theorem hasLInftyDuality_iff_countable [StandardBorelSpace Ω] {𝒬' : Set (Mea
     (hext : IsExtension 𝒬 𝒬') (hle : m' ≤ universalCompletion Ω)
     (hA : MeasurableSet (chargedPoints 𝒬))
     (hcharged : ∀ P ∈ 𝒬, ∀ᵐ ω ∂P, ω ∈ chargedPoints 𝒬) :
-    HasLInftyDuality 𝒬' ↔ (chargedPoints 𝒬).Countable := by
-  have := hext.measurableSingletonClass
-  refine ⟨fun hd ↦ by_contra fun hunc ↦
-    not_hasLInftyDuality_of_uncountable hext hle hA hunc subset_rfl hd, fun hc ↦ ?_⟩
-  refine hasLInftyDuality_of_isPurelyAtomic
-    (hext.forall_isPurelyAtomic_iff.2 fun P hP ↦ ⟨_, hc, hcharged P hP⟩) fun h hh ↦ ?_
-  rw [hext.chargedPoints_eq] at hh
-  exact measurable_const.measurable_of_countable_ne (f := fun _ ↦ (0 : ℝ))
-    (hc.mono fun ω hω ↦ hh (Ne.symm hω))
+    HasLInftyDuality 𝒬' ↔ (chargedPoints 𝒬).Countable :=
+  ⟨fun hd ↦ by_contra fun hunc ↦
+    not_hasLInftyDuality_of_uncountable hext hle hA hunc subset_rfl hd, fun hc ↦
+    hext.hasLInftyDuality (fun P hP ↦ ⟨_, hc, hcharged P hP⟩) fun _ hB ↦
+      hext.le _ (hc.mono hB).measurableSet⟩
 
 end Main
 

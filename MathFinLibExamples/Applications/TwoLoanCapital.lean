@@ -20,8 +20,9 @@ loans default together, the value-at-risk of the total is zero up to 99.5%
 (`valueAtRisk_comonotone_loans`). If they default independently, it is zero up to 99.0025%, since
 no default occurs with probability `0.995² = 0.990025` (`valueAtRisk_independent_loans`).
 
-Over all joint laws the answer is one unit (`isGreatest_two_loans`). The worst law makes the two
-defaults mutually exclusive, so that a default occurs with probability exactly 1%. The library
+Over all joint laws the answer is one unit just above the 99% level (`isGreatest_two_loans`). The
+joint law that attains it makes the two defaults mutually exclusive, so that a default occurs with
+probability exactly 1%. The library
 theorem behind it (`isGreatest_valueAtRisk_sum`) says that the worst case is the number of loans
 times the expected shortfall of one loan, here `2 · 1/2`, provided the tail of the loss law is
 completely mixable. The example checks that condition: in the worst 1% of outcomes one loan
@@ -32,9 +33,11 @@ constant (`completelyMixable_tail`).
 
 The probabilities are illustrative and there are two identical loans, one horizon and full loss
 on default. The worst case is over every joint law with these margins, so it is a bound for a bank
-that knows nothing about the dependence and not a forecast. The library's value-at-risk is the
-lower quantile, and the worst case is stated for the levels above 99%, not for the level 99%
-itself.
+that knows nothing about the dependence and not a forecast.
+
+The words "above the 99% level" matter. The library's value-at-risk is the lower quantile, and at
+the level 99% itself no joint law needs any capital: some loan defaults with probability at most 1%
+(`valueAtRisk_two_loans_nonpos`). The unit of capital appears as soon as the level passes 99%.
 
 ## References
 
@@ -187,5 +190,26 @@ theorem isGreatest_two_loans :
         ∀ β ∈ Ioo (99 / 100) 1, x ≤ valueAtRisk (fun y ↦ ∑ i, y i) π β} 1 := by
   simpa [expectedShortfall_loan] using
     isGreatest_valueAtRisk_sum integrable_id_loanLaw (by norm_num) completelyMixable_tail
+
+/-- **At the level 99% itself no joint law needs capital**: some loan defaults with probability at
+most `1/200 + 1/200`, so the total loss is zero with probability at least 99%. -/
+theorem valueAtRisk_two_loans_nonpos {π : Measure (Fin 2 → ℝ)} [IsProbabilityMeasure π]
+    (hπ : ∀ i, π.map (fun y ↦ y i) = loanLaw) :
+    valueAtRisk (fun y ↦ ∑ i, y i) π (99 / 100) ≤ 0 := by
+  have hS : Measurable fun y : Fin 2 → ℝ ↦ ∑ i, y i := by fun_prop
+  have hdefault (i : Fin 2) : π.real {y | 0 < y i} = 1 / 200 := by
+    have h : loanLaw.real (Ioi 0) = 1 / 200 := by
+      rw [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real, cdf_loanLaw]
+      norm_num
+    rw [← h, ← hπ i, map_measureReal_apply (measurable_pi_apply i) measurableSet_Ioi]
+    rfl
+  have hsub : ((fun y : Fin 2 → ℝ ↦ ∑ i, y i) ⁻¹' Iic 0)ᶜ ⊆ ⋃ i, {y | 0 < y i} := fun y hy ↦ by
+    by_contra h
+    exact hy (Finset.sum_nonpos fun i _ ↦ not_lt.1 fun hi ↦ h (mem_iUnion.2 ⟨i, hi⟩))
+  have h := (measureReal_mono (μ := π) hsub).trans (measureReal_iUnion_fintype_le _)
+  rw [probReal_compl_eq_one_sub (hS measurableSet_Iic), Fin.sum_univ_two, hdefault, hdefault] at h
+  rw [valueAtRisk, quantile_le_iff (by norm_num), cdf_eq_real,
+    map_measureReal_apply hS measurableSet_Iic]
+  linarith
 
 end MathFinLib.Examples.TwoLoanCapital

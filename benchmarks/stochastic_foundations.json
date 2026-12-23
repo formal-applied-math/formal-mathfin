@@ -433,11 +433,11 @@
     },
     {
       "id": "mf-strassen-martingale-kernel",
-      "name": "Strassen's Theorem: Convex Order Gives a Martingale Kernel",
-      "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space, with ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both. Then there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ. Only this direction is stated; the converse is Jensen's inequality.",
+      "name": "Strassen's Theorem: Convex Order Is a Martingale Kernel",
+      "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space. Then ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both if and only if there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ exactly when it is above μ in convex order.",
       "domain": "martingales",
       "code": {
-        "lean": "import MathFinLib.Probability.Laws.Strassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\ntheorem strassen_martingale_kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)\n    (hν : Integrable id ν)\n    (h : ∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) :\n    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=\n  ConvexOrder.exists_martingaleKernel hμ hν fun φ hφ ↦ h φ hφ\n"
+        "lean": "import MathFinLib.Probability.Laws.Strassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\ntheorem strassen_martingale_kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)\n    (hν : Integrable id ν) :\n    (∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) ↔\n    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=\n  convexOrder_iff_exists_martingaleKernel hμ hν\n"
       },
       "metadata": {
         "reference": "V. Strassen, The existence of probability measures with given marginals, Ann. Math. Statist. 36 (1965), 423-439, Theorem 8",
@@ -449,7 +449,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in every finite dimension. The functional f(x) + g(y) + h(x)(y - x) ↦ ∫ f dμ + ∫ g dν is positive by convex order, extends to a positive functional on the continuous functions of linear growth by M. Riesz's theorem, and is represented by a measure through Riesz-Markov-Kakutani; the kernel is its disintegration. The converse direction (a martingale kernel gives convex order) is not stated here. Lives in MathFinLib/Probability/Laws/Strassen.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written, in every finite dimension. The functional f(x) + g(y) + h(x)(y - x) ↦ ∫ f dμ + ∫ g dν is positive by convex order, extends to a positive functional on the continuous functions of linear growth by M. Riesz's theorem, and is represented by a measure through Riesz-Markov-Kakutani; the kernel is its disintegration (ConvexOrder.exists_martingaleKernel). The converse is Jensen's inequality for each κ(x, ·), integrated over μ (ConvexOrder.of_martingaleKernel). Lives in MathFinLib/Probability/Laws/Strassen.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

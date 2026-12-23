@@ -1220,7 +1220,7 @@
           "blueprint": "thm:robust-binomial-duality",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. Catedra/MF_OP_014/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. A referee reading against the sources on 23 December 2026 found that it asks the authors' question; the one-step priors are the convex hull of Blanchard and Carassus, not its σ-convex version. Catedra/MF_OP_014/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
         }
       }
     },

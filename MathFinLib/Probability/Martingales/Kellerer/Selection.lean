@@ -129,12 +129,10 @@ private lemma Agree.comp_of_piSystem [IsProbabilityMeasure P] (hm : m ≤ mΩ) (
     (hS : mE = MeasurableSpace.generateFrom S) (hπ : IsPiSystem S)
     (hA : ∀ C ∈ S, Agree P m m' fun ω ↦ C.indicator 1 (X ω)) {f : E → ℝ} (hf : Measurable f)
     {C : ℝ} (hC : ∀ x, |f x| ≤ C) : Agree P m m' fun ω ↦ f (X ω) := by
-  have hone_le (B : Set E) (x : E) : |B.indicator (1 : E → ℝ) x| ≤ 1 := by
-    by_cases h : x ∈ B <;> simp [indicator, h]
   have hint {B : Set E} (hB : MeasurableSet B) :
       Integrable (fun ω ↦ B.indicator (1 : E → ℝ) (X ω)) P :=
     .of_bound ((measurable_one.indicator hB).comp hX).aestronglyMeasurable 1
-      (.of_forall fun ω ↦ hone_le B _)
+      (.of_forall fun ω ↦ abs_indicator_one_le B _)
   have hone : Agree P m m' (1 : Ω → ℝ) := by
     have h (n : MeasurableSpace Ω) (hn : n ≤ mΩ) : P[(1 : Ω → ℝ) | n] = 1 := condExp_const hn 1
     rw [Agree, h m hm, h m' hm']
@@ -157,7 +155,7 @@ private lemma Agree.comp_of_piSystem [IsProbabilityMeasure P] (hm : m ≤ mΩ) (
       refine .of_tendsto (C := 1)
         (Y := fun n ω ↦ (⋃ i ∈ Finset.range n, B i).indicator (1 : E → ℝ) (X ω))
         (fun n ↦ (measurable_one.indicator (Finset.measurableSet_biUnion _ fun i _ ↦ hB i)).comp hX)
-        (fun n ω ↦ hone_le _ _) (fun n ↦ ?_)
+        (fun n ω ↦ abs_indicator_one_le _ _) (fun n ↦ ?_)
         fun ω ↦ ((tendsto_indicator_biUnion_finset B 1 (X ω)).comp tendsto_finset_range).mono_right
           (pure_le_nhds _)
       rw [hsum]

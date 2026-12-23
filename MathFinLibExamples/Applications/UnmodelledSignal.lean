@@ -19,7 +19,10 @@ Does the desk still have the duality between scenario laws and payoffs? That is:
 linear rule that gives a value to each scenario law the expectation of one bounded payoff, once
 payoffs may depend on every set that all scenario laws can measure?
 
-The answer depends only on how many values the signal can take.
+The last condition matters: with Borel measurable payoffs only, the duality fails for every signal
+as soon as there is one step, because the box leaves more than one up move
+(`MathFinLib.RobustBinomialModel.hasLInftyDuality_laws_iff`). On the completion the answer depends
+only on how many values the signal can take.
 
 * The signal takes countably many values, such as a rating or a yes-or-no indicator: yes, for
   every horizon (`signalModel_duality_of_countable`).
@@ -57,6 +60,15 @@ noncomputable def signalModel [Nonempty Z] : RobustBinomialModel fun _ ↦ Ioi (
 
 variable [Nonempty Z]
 
+/-- With a signal that takes countably many values, the factor map has countable level sets. -/
+theorem signalModel_hasCountableLevels [Countable Z] (T : ℕ) :
+    (signalModel Z).HasCountableLevels T := by
+  intro t _ _ _ y _
+  refine countable_of_injective_of_countable_image (f := Prod.snd) ?_ (to_countable _)
+  intro a ha b hb hab
+  exact Prod.ext (Subtype.ext ((show (a.1 : ℝ) = y from ha).trans
+    (show (b.1 : ℝ) = y from hb).symm)) hab
+
 /-- The factor map has countable level sets exactly when the signal takes countably many values. -/
 theorem signalModel_hasCountableLevels_iff {T : ℕ} (hT : 0 < T) :
     (signalModel Z).HasCountableLevels T ↔ Countable Z := by
@@ -68,21 +80,17 @@ theorem signalModel_hasCountableLevels_iff {T : ℕ} (hT : 0 < T) :
     exact Function.Injective.countable
       (f := fun z ↦ (⟨(⟨2, by norm_num⟩, z), rfl⟩ : (signalModel Z).factor 0 ⁻¹' {2}))
       fun a b hab ↦ congrArg (fun x ↦ x.1.2) hab
-  · intro _ t _ _ _ y _
-    refine countable_of_injective_of_countable_image (f := Prod.snd) ?_ (to_countable _)
-    intro a ha b hb hab
-    exact Prod.ext (Subtype.ext ((show (a.1 : ℝ) = y from ha).trans
-      (show (b.1 : ℝ) = y from hb).symm)) hab
+  · intro _
+    exact signalModel_hasCountableLevels Z T
 
 variable [StandardBorelSpace Z]
 
 /-- With a signal that takes countably many values, every bounded linear rule on the scenario laws
-is a payoff. -/
-theorem signalModel_duality_of_countable [Countable Z] {T : ℕ} (hT : 0 < T) :
+is a payoff that is measurable for the completion of those laws. -/
+theorem signalModel_duality_of_countable [Countable Z] (T : ℕ) :
     HasLInftyDuality (completedFamily ((signalModel Z).laws T)) := by
   have : StandardBorelSpace (Ioi (0 : ℝ)) := measurableSet_Ioi.standardBorel
-  exact (((signalModel Z).hasLInftyDuality_tfae T).out 2 4).2
-    ((signalModel_hasCountableLevels_iff Z hT).2 ‹_›)
+  exact (((signalModel Z).hasLInftyDuality_tfae T).out 2 4).2 (signalModel_hasCountableLevels Z T)
 
 /-- With a signal that takes uncountably many values, some bounded linear rule on the scenario laws
 is not a payoff, on every extension of the σ-algebra. -/
@@ -104,7 +112,7 @@ theorem signalModel_checked {T : ℕ} (hT : 0 < T) :
       ∀ (m' : MeasurableSpace (History (fun _ ↦ Ioi (0 : ℝ) × ℝ) T))
         (𝒬' : Set (Measure[m'] (History (fun _ ↦ Ioi (0 : ℝ) × ℝ) T))),
         IsExtension ((signalModel ℝ).laws T) 𝒬' → ¬ HasLInftyDuality 𝒬' :=
-  ⟨signalModel_duality_of_countable Bool hT,
+  ⟨signalModel_duality_of_countable Bool T,
     fun _ _ hext ↦ signalModel_not_duality_of_uncountable ℝ hT hext⟩
 
 end MathFinLibExamples.UnmodelledSignal

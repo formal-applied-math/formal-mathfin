@@ -7701,10 +7701,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.isMarkovMartingale
 
-/-- info: 'MathFinLib.ConvexOrder.exists_martingaleKernel' depends on axioms:
+/-- info: 'MathFinLib.convexOrder_iff_exists_martingaleKernel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ConvexOrder.exists_martingaleKernel
+#print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
 
 /-- info: 'MathFinLib.IsPeacock.exists_isMarkovMartingale' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
