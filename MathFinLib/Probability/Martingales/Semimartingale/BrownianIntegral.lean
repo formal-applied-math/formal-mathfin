@@ -55,8 +55,7 @@ open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonContinuous
   MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
   MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-  MathFinLib.FilteredIto.CommonProcessLocalMartingale MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.LocalIto
+  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
@@ -83,18 +82,18 @@ theorem localItoMod_simpleProcess_ae_eq (hB : IsFilteredPreBrownian B 𝓕 P)
     (Finset.le_sup (f := Prod.snd) hp).trans (le_max_right T _)⟩
   obtain ⟨c, hc⟩ := V.coe_bounded
   have h' : PathwiseSquareIntegrable 𝓕 S ⇑V := .of_bounded V.isStronglyPredictable hc
-  have h1 : ∀ᵐ ω ∂P, ∀ t ∈ Icc 0 S, localItoMod hB h' t ω = simpleInt V B t ω := by
-    refine ae_forall_eq_of_continuousOn (localItoMod_continuousOn hB hBc h') (.of_forall fun ω ↦
+  have h1 : ∀ᵐ ω ∂P, ∀ t ≤ S, localItoMod hB h' t ω = simpleInt V B t ω := by
+    refine ae_forall_eq_of_continuousOn S (localItoMod_continuousOn hB hBc h') (.of_forall fun ω ↦
       (itoSimpleProcess_pathContinuous hB.measurable_eval hBc V ω).continuousOn) fun t ht ↦ ?_
     have h2 := itoContinuousMod_modification hB S hB.measurable_eval hBc
-      (simpleAssemblyT (μ := P) S 𝓕 W) ht.2
+      (simpleAssemblyT (μ := P) S 𝓕 W) ht
     rw [itoProcessCLM_simpleAssemblyT] at h2
     filter_upwards [localItoMod_eq_continuousMod hB hBc h' (simpleAssemblyT (μ := P) S 𝓕 W)
       (coeFn_simpleAssemblyOfMeasure S 𝓕 _ W), h2,
       (memLp_itoSimpleProcess hB hB.measurable_eval V t).coeFn_toLp] with ω a b c
-    exact (a t ht.2).trans (b.trans c)
+    exact (a t ht).trans (b.trans c)
   filter_upwards [localItoMod_eq_of_le_horizon hB hBc h h' (le_max_left T _), h1] with ω a b t ht
-  rw [a t ht, b t ⟨zero_le, ht.trans (le_max_left T _)⟩]
+  rw [a t ht, b t (ht.trans (le_max_left T _))]
 
 /-- The two integrals agree for a bounded predictable integrand. -/
 private theorem localItoMod_ae_eq_of_bounded (hI : IsIntegralOperator 𝓕 P B I)
@@ -125,10 +124,10 @@ private theorem localItoMod_ae_eq_of_bounded (hI : IsIntegralOperator 𝓕 P B I
       (fun _ n t ω ↦ hc n (t, ω)) fun _ ↦ .of_forall fun ω ↦ .of_forall fun t ↦ hlim (t, ω)
     obtain ⟨φ, hφ, h2⟩ := (hI.isBoundedIntegralOperator.tendsto (fun n ↦ Hn (ns n)) H c
       (fun n ↦ hHn _) hH (fun n ↦ hc _)
-      fun z ↦ (hlim z).comp hns.tendsto_atTop).exists_subseq_ae_tendsto
+      fun z ↦ (hlim z).comp hns.tendsto_atTop).exists_subseq
     filter_upwards [h1, h2, ae_all_iff.2 fun n ↦ hC n (hn n)] with ω h1 h2 h3 t ht
-    exact tendsto_nhds_unique (((h1 ()).tendsto_at ⟨zero_le, ht⟩).comp hφ)
-      ((h2 t).congr fun k ↦ (h3 _ t ht).symm)
+    exact tendsto_nhds_unique (((h1 ()).tendsto_at ⟨zero_le, ht⟩).comp hφ.tendsto_atTop)
+      ((tendsto_of_supUpTo le_rfl (h2 t)).congr fun k ↦ (h3 _ t ht).symm)
 
 /-- **The Itô integral is the integral of the operator.** Let `B` be a Brownian motion with
 continuous paths for a filtration, and let `I` be an integral operator of `B`. Let `σ` be
@@ -163,8 +162,8 @@ theorem IsIntegralOperator.localItoMod_ae_eq (hI : IsIntegralOperator 𝓕 P B I
       (isLocallyBounded_of_bounded (hGc n))] with ω h1 h2 h3 h4 h5 t ht
   obtain ⟨n, hn⟩ := (h1.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))).exists
   have htn : (t : WithTop ℝ≥0) ≤ ρ n ω := (WithTop.coe_le_coe.2 ht).trans hn.le
-  have h6 := (h4 n t).trans ((congrFun (congrFun (congrArg I (cutIoc_congr (he n))) t) ω).trans
-    (h5 n t).symm)
+  have h6 := (h4 n t).symm.trans
+    ((congrFun (congrFun (congrArg I (cutIoc_congr (he n))) t) ω).trans (h5 n t))
   rw [stoppedProcess_eq_of_le htn, stoppedProcess_eq_of_le htn] at h6
   rw [h2 n t ht ?_, h3 n t ht, h6]
   rw [← WithTop.coe_le_coe, coe_untopA_min]
