@@ -103,17 +103,17 @@ theorem expectedPayoff_atExit {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fint
     (hDrift : ∀ t ≤ T, ∀ ω, (∑ i, pd f i (fun l ↦ Y l t ω) * a i t ω)
       + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l t ω)
         * ∑ j, b i j t ω * b k j t ω = 0) :
-    let payoff := fun ω ↦ f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ k, |Y k t ω|) n ω) ω)
+    let payoff := fun ω ↦ f (fun i ↦ Y i (ratExitTime T (fun t ω ↦ ∑ k, |Y k t ω|) n ω) ω)
     Integrable payoff μ ∧ (∫ ω, payoff ω ∂μ) = ∫ ω, f (fun i ↦ y i ω) ∂μ := by
   classical
   obtain ⟨M, hM, hMean, hIto⟩ := ito_formula_localised hB hBc hY hf n
-  let τ := exitTime T (fun t ω ↦ ∑ k, |Y k t ω|) n
+  let τ := ratExitTime T (fun t ω ↦ ∑ k, |Y k t ω|) n
   have hEq : (fun ω ↦ f (fun i ↦ Y i (τ ω) ω)) =ᵐ[μ]
       fun ω ↦ f (fun i ↦ y i ω) + M ω := by
     filter_upwards [hIto] with ω hω
     refine hω.trans ?_
     rw [setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ 0) (fun s hs ↦
-      hDrift s (hs.2.trans (exitTime_le T _ n ω)) ω), integral_zero, add_zero]
+      hDrift s (hs.2.trans (ratExitTime_le T _ n ω)) ω), integral_zero, add_zero]
   refine ⟨(hInit.add hM).congr hEq.symm, ?_⟩
   rw [integral_congr_ae hEq, integral_add hInit hM, hMean, add_zero]
 
@@ -126,7 +126,7 @@ theorem expectedCapital_atExit {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
     {φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hφ : ∀ j, ⇑(φ j) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b j p.1 p.2) (n : ℕ) :
     let X := fun t ω ↦ y ω + itoFamilyMod hB T φ t ω
-    let stopped := fun ω ↦ X (exitTime T (fun t ω ↦ |X t ω|) n ω) ω
+    let stopped := fun ω ↦ X (ratExitTime T (fun t ω ↦ |X t ω|) n ω) ω
     Integrable stopped μ ∧ (∫ ω, stopped ω ∂μ) = ∫ ω, y ω ∂μ := by
   let p : (Unit → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj ()
   have hY := ItoProc.ofCoefficients (hB := hB) (T := T) hBc (y := fun _ : Unit ↦ y)
