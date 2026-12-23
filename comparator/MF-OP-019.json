@@ -1,0 +1,13 @@
+{
+  "challenge_module": "MathFinLibFrontier.OpenProblems.UnitBallDiffusion",
+  "solution_module": "Catedra.MF_OP_019.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.sdePathwiseUniqueOn_unitBall"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

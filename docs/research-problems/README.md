@@ -108,12 +108,12 @@ updated together.
 
 ## Catalogue
 
-Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records. MF-OP-004,
-MF-OP-010 and MF-OP-012 were reviewed again on 2026-12-23.
-Five are open questions, four have a reported resolution that is not checked here (MF-OP-003,
+Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)). MF-OP-004, MF-OP-010 and
+MF-OP-012 were reviewed again on 2026-12-23, and MF-OP-019 was added that day. Of the nineteen records
+six are open questions, four have a reported resolution that is not checked here (MF-OP-003,
 MF-OP-009, MF-OP-010 and MF-OP-018), and nine have a proof in this library. Of MF-OP-010 the
-aggregation half is proved here. One is stated in Lean, closed by `sorry`, in
-`MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
+aggregation half is proved here. Two are stated in Lean, closed by `sorry`, in
+`MathFinLibFrontier/OpenProblems/`: MF-OP-016 and MF-OP-019. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
 A [note on MF-OP-005](semistatic-entropy-obstruction.md) gives a two-date example whose only
@@ -139,6 +139,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | — | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
+| MF-OP-019 | Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion | open | stated (`sorry`) | — | [#1012](https://github.com/formal-applied-math/mathfinlib/issues/1012) |
 
 ### Who solved what
 

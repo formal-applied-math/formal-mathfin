@@ -96,17 +96,53 @@ papers, so these three are well measured.
   entries, three proved nodes). It rests on Almgren–Chriss optimal execution, Kyle's insider
   trading model and Avellaneda–Stoikov market making.
 
-These are candidates, not commitments: depth before breadth still decides. All three meet the
-spine at known points. Ruin theory would build on the compound Poisson law (the jumps rung
-above), portfolio problems with consumption or constraints on the verification theorem, and optimal
-execution on discrete-time control over the library's `Market`. A cell can also be dense for
-empirical work the library does not formalise. The next step is a literature trail per cell (milestone 4 of the
-spec), before any issue is opened.
+Depth before breadth still decides what is built. Each of the three cells now has a road: planned
+results on the blueprint's frontier that build on one another and start from something proved. Every
+one of them has an issue with its statement, its sources and what has been checked. A cell can also
+be dense for empirical work the library does not formalise.
+
+## Three roads (2026-12-23)
+
+An arrow means that the second result is proved with the first.
+
+**Ruin and dividends.** Starts from the Cramér–Lundberg surplus and the bound on its ruin probability.
+
+* The exact ruin probability: `thm:ruin-geometric-sum` → `thm:cramer-ruin-asymptotics` and, for
+  heavy tails, `thm:subexponential-ruin`.
+* Scale functions: `def:scale-function` → `thm:scale-function-exit` → `thm:dividend-barrier-levy`.
+* Dividends: `thm:dividend-barrier-brownian` → `thm:dividend-capital-injection`.
+* Contracts and risk sharing: `thm:deductible-optimal`, `thm:pareto-risk-sharing`.
+
+**Portfolio choice over time.** Starts from Merton's problem without consumption and the verification
+theorem.
+
+* Consumption and an infinite horizon: `thm:hjb-verification-infinite-horizon` →
+  `thm:merton-consumption` → `thm:davis-norman`.
+* Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer` →
+  `thm:robust-utility-duality`. The same abstract theorem gives `thm:transaction-cost-duality`.
+* Backward equations: `thm:bsde-lipschitz` → `thm:bsde-quadratic` →
+  `thm:exponential-utility-constraints`.
+* Preferences that change over time: `def:equilibrium-control` → `thm:mean-variance-equilibrium`.
+
+**Trading.** Starts from the discrete optimum of Almgren and Chriss, the propagator criterion, Kyle's
+auctions and the Poisson random measure.
+
+* Execution: `thm:almgren-chriss-continuous` → `thm:cara-liquidation-deterministic`.
+* Informed trading: `def:brownian-bridge` → `thm:back-equilibrium`.
+* Market making: `def:controlled-intensity` → `thm:verification-controlled-jumps` →
+  `thm:avellaneda-stoikov-solution` → `thm:market-making-stationary-quotes`.
+* Order flow: `def:hawkes-process` → `thm:hawkes-nearly-unstable`.
+
+Some planned results stood alone because a definition or a theorem below them was missing. Those are
+on the frontier too: the integral of integrands that are not locally bounded, optional decomposition,
+the derivative of a solution in its starting point, the Malliavin derivative, Donsker's theorem,
+viscosity solutions, and the tails of random sums and perpetuities.
 
 ## What stays out
 
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
-should not build for itself, are labelled `status:blocked-upstream` (CEV, Kou, Black–Cox among
-them). [`upstreaming.md`](upstreaming.md) logs what the library contributes back. The library
-depends on Mathlib and BrownianMotion only. A third dependency is a decision for the maintainer,
-not a convenience.
+should not build for itself, are labelled `status:blocked-upstream`. The label is for the exception:
+a missing definition that the library can write down is planned here instead, as the noncentral
+chi-squared law is for the CEV price. [`upstreaming.md`](upstreaming.md) logs what the library
+contributes back. The library depends on Mathlib and BrownianMotion only. A third dependency is a
+decision for the maintainer, not a convenience.
