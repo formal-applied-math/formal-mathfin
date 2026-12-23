@@ -2464,7 +2464,7 @@ horizon, and an example of a value that is not integrable (entry
 `mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
 the atoms spread uniformly over short intervals give a law with a density and the same indices
 `1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
-`mf-tripling-scale-spread-laws`, on the new module `Models/ModelFree/LargeStrike/SpreadAtoms.lean`, which has
+`mf-tripling-scale-spread-laws`, on the module `Models/ModelFree/LargeStrike/SpreadAtoms.lean`, which has
 the general bounds for short intervals and for intervals of a width bounded below); the statement
 of record is now for the law with a density, and says that the scale violates (57). The law at
 the maturity and the positive calls of a value revealed at an independent time are lemmas of
@@ -2592,8 +2592,9 @@ for the start and the sign of the revealed asset.
   the tail index of the atoms
   (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). The single general
 statement is `tailExpMomentIndex_expSpreadLaw_eq_liminf`: under the same conditions on the
-scale, the tail index is the smaller of the atoms' and `1 + λ`, with `λ` the liminf of
-`−log(δ_n)/w(x_n)`; the exact-rate and infinite-rate statements are its cases. For widths frequently above a
+scale, with positive widths eventually at most `1`, the tail index is the smaller of the atoms'
+and `1 + λ`, with `λ` the liminf of `−log(δ_n)/w(x_n)`; the exact-rate and infinite-rate
+statements are its cases. For widths frequently above a
   positive constant the bound is `1` (`tailExpMomentIndex_expSpreadLaw_le_one`), the
   exponential-moment index when moreover the scale dominates the logarithm and gains a vanishing
   fraction of its height over each interval, and every width is at least a positive constant
@@ -2628,7 +2629,10 @@ scale, the tail index is the smaller of the atoms' and `1 + λ`, with `λ` the l
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`); and, with the other conditions, calls of
   every positive maturity that are worth something at arbitrarily large strikes give the calls at
   every strike, and the positive initial price, that the bundle asks
-  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The one-date market is the
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The Black–Scholes market
+  with the physical drift equal to the rate is a concrete witness of the class: its own physical
+  measure prices it at every horizon and its calls of positive maturity have positive prices
+  (`Market.isStockPriceModel_market`). The one-date market is the
   case of a deterministic date: its information is defined as that of a revelation at the date
   (`Market.dateFiltration`),
   up to that date its asset is the asset of this market

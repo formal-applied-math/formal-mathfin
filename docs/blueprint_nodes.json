@@ -526,7 +526,7 @@
    "def:pricing-functional"],
   "title": "Stock-price model",
   "text":
-  "A market with one asset and the money-market numéraire $e^{rt}$, with a\n  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,\n  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have\n  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's\n  standing assumptions on a stock price together with his class $PF_\\infty$; he asks the calls at\n  large strikes and a rate $r \\ge 0$, and the bundle leaves the sign of the rate free. Asking\n  every strike asks no more: with the other conditions, calls of every positive maturity that\n  are worth something at arbitrarily large strikes are worth something at every strike\n  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$\n  is a theorem of the bundle, not one of its fields\n  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset\n  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with\n  positive probability (`Market.IsStockPriceModel.price_pay_obs`,\n  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`).",
+  "A market with one asset and the money-market numéraire $e^{rt}$, with a\n  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,\n  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have\n  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's\n  standing assumptions on a stock price together with his class $PF_\\infty$; he asks the calls at\n  large strikes and a rate $r \\ge 0$, and the bundle leaves the sign of the rate free. Asking\n  every strike asks no more: with the other conditions, calls of every positive maturity that\n  are worth something at arbitrarily large strikes are worth something at every strike\n  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$\n  is a theorem of the bundle, not one of its fields\n  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset\n  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with\n  positive probability (`Market.IsStockPriceModel.price_pay_obs`,\n  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market\n  of the existence theorem\n  (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal\n  to the rate, priced by its own physical measure\n  (`Market.isStockPriceModel_market`).",
   "name": "MathFinLib.Market.IsStockPriceModel",
   "module": "MathFinLib.Pricing.StockPriceModel",
   "line": 59,
@@ -3106,18 +3106,6 @@
   "label": "thm:quantile-convergence-in-distribution",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/QuantileConvergence.lean"},
- {"uses": [],
-  "title": "The two exponential-moment indices of a law in a scale",
-  "text":
-  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
-  "name": "MathFinLib.expMomentIndex",
-  "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
-  "line": 126,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:exp-moment-index",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/Indices.lean"},
  {"uses":
   ["thm:expected-shortfall-densities",
    "def:expected-shortfall",
@@ -3200,6 +3188,18 @@
   "label": "thm:lundberg-ruin-bound",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundbergProcess.lean"},
+ {"uses": [],
+  "title": "The two exponential-moment indices of a law in a scale",
+  "text":
+  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
+  "name": "MathFinLib.expMomentIndex",
+  "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
+  "line": 128,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:exp-moment-index",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/Indices.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -3225,6 +3225,26 @@
   "label": "thm:brownian-second-ftap",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianCompleteness.lean"},
+ {"uses":
+  ["thm:heston-cf",
+   "thm:jump-diffusion-law",
+   "def:brownian-motion",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-family-random-start",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Bates terminal log-price characteristic function",
+  "text":
+  "At a fixed deterministic maturity, take a Heston state with nonnegative\n  initial variance and mean-reversion parameters, positive volatility of variance and\n  $|\\rho| \\le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum\n  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the\n  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.\n  The resulting characteristic function is the principal-root Heston trap formula times the\n  compensated Gaussian compound-Poisson factor.\n  This is a terminal-law result; it does not construct a joint process or prove Fourier\n  option pricing.",
+  "name": "MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates",
+  "module": "MathFinLib.Models.StochVol.Bates",
+  "line": 130,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bates-terminal-cf",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Bates.lean"},
  {"uses": ["thm:quantile-transform", "def:quantile"],
   "title": "Sklar's theorem",
   "text":
@@ -3249,56 +3269,6 @@
   "label": "thm:cva-is-price",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CVA.lean"},
- {"uses":
-  ["thm:heston-cf",
-   "thm:jump-diffusion-law",
-   "def:brownian-motion",
-   "def:brownian-family",
-   "def:common-filtration-ito-integral",
-   "thm:ito-formula-family-random-start",
-   "thm:isometry-extension",
-   "def:full-horizon-ito-integral"],
-  "title": "Bates terminal log-price characteristic function",
-  "text":
-  "At a fixed deterministic maturity, take a Heston state with nonnegative\n  initial variance and mean-reversion parameters, positive volatility of variance and\n  $|\\rho| \\le 1$, driven by a supplied independent continuous Brownian pair. Add a Poisson sum\n  of iid Gaussian log-jumps. Assume the count is independent of the jump sequence and the\n  sum is independent of the terminal Heston log-price. Subtract the exponential compensator.\n  The resulting characteristic function is the principal-root Heston trap formula times the\n  compensated Gaussian compound-Poisson factor.\n  This is a terminal-law result; it does not construct a joint process or prove Fourier\n  option pricing.",
-  "name": "MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates",
-  "module": "MathFinLib.Models.StochVol.Bates",
-  "line": 130,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:bates-terminal-cf",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Bates.lean"},
- {"uses": ["def:jump-diffusion-log-return"],
-  "title": "Compound-Poisson and jump-diffusion law",
-  "text":
-  "The compound-Poisson law $\\mathrm{CP}(\\Lambda,\\nu)$ is the law of\n  $\\sum_{i<N}J_i$ for $N\\sim\\mathrm{Poisson}(\\Lambda)$ independent of i.i.d. $J_i\\sim\\nu$; its\n  characteristic function is $\\exp(\\Lambda(\\hat\\nu - 1))$, so\n  $\\mathrm{CP}(\\Lambda_1,\\nu) * \\mathrm{CP}(\\Lambda_2,\\nu) = \\mathrm{CP}(\\Lambda_1 + \\Lambda_2,\\nu)$.\n  The jump-diffusion increment law over a time $\\tau$ is the convolution\n  $N(b\\tau,\\sigma^2\\tau) * \\mathrm{CP}(\\Lambda\\tau,\\nu)$, with characteristic function\n  $e^{\\tau\\psi}$, and these laws form a convolution semigroup in $\\tau$.",
-  "name": "MathFinLib.jumpDiffusionIncrementLaw_conv",
-  "module": "MathFinLib.Models.Jumps.JumpDiffusionLevy",
-  "line": 131,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:jump-diffusion-law",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionLevy.lean"},
- {"uses":
-  ["def:value-at-risk",
-   "def:market",
-   "def:net-ex-dividend-value",
-   "def:quantile",
-   "def:ex-dividend-price"],
-  "title": "Scenario exposure is invariant across conditional pricing versions",
-  "text":
-  "Let a scenario probability be absolutely continuous on the valuation-date\n  information with respect to a finite valuation law. Assume the deflated trade remainders\n  and deflated candidate mark are integrable under the latter law, with matching book\n  integrals on known events. The candidate is known at valuation and scenario-integrable.\n  It gives the same expected exposure and interior-level potential future exposure as the\n  clean mark, allowing for a fixed collateral balance.",
-  "name":
-  "MathFinLib.Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq",
-  "module": "MathFinLib.Risk.ContractExposure",
-  "line": 131,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:contract-exposure-scenario-version",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:expected-shortfall",
@@ -3337,6 +3307,36 @@
   "label": "thm:poisson-ruin",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PoissonRuin.lean"},
+ {"uses": ["def:jump-diffusion-log-return"],
+  "title": "Compound-Poisson and jump-diffusion law",
+  "text":
+  "The compound-Poisson law $\\mathrm{CP}(\\Lambda,\\nu)$ is the law of\n  $\\sum_{i<N}J_i$ for $N\\sim\\mathrm{Poisson}(\\Lambda)$ independent of i.i.d. $J_i\\sim\\nu$; its\n  characteristic function is $\\exp(\\Lambda(\\hat\\nu - 1))$, so\n  $\\mathrm{CP}(\\Lambda_1,\\nu) * \\mathrm{CP}(\\Lambda_2,\\nu) = \\mathrm{CP}(\\Lambda_1 + \\Lambda_2,\\nu)$.\n  The jump-diffusion increment law over a time $\\tau$ is the convolution\n  $N(b\\tau,\\sigma^2\\tau) * \\mathrm{CP}(\\Lambda\\tau,\\nu)$, with characteristic function\n  $e^{\\tau\\psi}$, and these laws form a convolution semigroup in $\\tau$.",
+  "name": "MathFinLib.jumpDiffusionIncrementLaw_conv",
+  "module": "MathFinLib.Models.Jumps.JumpDiffusionLevy",
+  "line": 131,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-diffusion-law",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionLevy.lean"},
+ {"uses":
+  ["def:value-at-risk",
+   "def:market",
+   "def:net-ex-dividend-value",
+   "def:quantile",
+   "def:ex-dividend-price"],
+  "title": "Scenario exposure is invariant across conditional pricing versions",
+  "text":
+  "Let a scenario probability be absolutely continuous on the valuation-date\n  information with respect to a finite valuation law. Assume the deflated trade remainders\n  and deflated candidate mark are integrable under the latter law, with matching book\n  integrals on known events. The candidate is known at valuation and scenario-integrable.\n  It gives the same expected exposure and interior-level potential future exposure as the\n  clean mark, allowing for a fixed collateral balance.",
+  "name":
+  "MathFinLib.Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq",
+  "module": "MathFinLib.Risk.ContractExposure",
+  "line": 131,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:contract-exposure-scenario-version",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
  {"uses":
   ["def:local-martingale",
    "def:nflvr",
@@ -3379,18 +3379,6 @@
   "label": "thm:large-portfolio-limit",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
- {"uses": ["def:risk-contribution"],
-  "title": "The log-barrier first-order condition gives risk parity",
-  "text":
-  "If every asset's marginal variance equals $c / w_i$ for one constant $c$\n  (the uniform-budget log-barrier first-order condition), all risk contributions are equal.",
-  "name": "MathFinLib.isRiskParity_of_uniform_log_barrier_FOC",
-  "module": "MathFinLib.Choice.Portfolio.RiskParityFOC",
-  "line": 133,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:risk-parity-foc",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RiskParityFOC.lean"},
  {"uses":
   ["def:merton-default-probability",
    "def:black-scholes-law",
@@ -3406,6 +3394,35 @@
   "label": "thm:aave-health-factor-bound",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationAsStructuralDefault.lean"},
+ {"uses": ["def:risk-contribution"],
+  "title": "The log-barrier first-order condition gives risk parity",
+  "text":
+  "If every asset's marginal variance equals $c / w_i$ for one constant $c$\n  (the uniform-budget log-barrier first-order condition), all risk contributions are equal.",
+  "name": "MathFinLib.isRiskParity_of_uniform_log_barrier_FOC",
+  "module": "MathFinLib.Choice.Portfolio.RiskParityFOC",
+  "line": 133,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:risk-parity-foc",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/RiskParityFOC.lean"},
+ {"uses":
+  ["def:market",
+   "def:contract",
+   "def:fx-forward",
+   "def:pricing-functional",
+   "def:contract-value"],
+  "title": "Covered interest-rate parity",
+  "text":
+  "In a finite-state market whose prices value the domestic bond at\n  $e^{-r_dT}$ and the foreign bond, in domestic currency, at $Se^{-r_fT}$, the forward paying\n  $S_T - F$ at $T$ is worth zero if and only if $F = Se^{(r_d-r_f)T}$. Under the Garman–Kohlhagen\n  lognormal law at drift $r_d - r_f$ this $F$ is also the expected terminal spot\n  (`covered_eq_uncovered_interest_parity`).",
+  "name": "MathFinLib.market_covered_interest_parity",
+  "module": "MathFinLib.Models.Forwards.FxForwardParity",
+  "line": 134,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:interest-rate-parity",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Forwards/FxForwardParity.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -3461,23 +3478,6 @@
   "label": "thm:svi-sigma-zero-certificate",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SVI/SigmaZero/ExtendedFormula.lean"},
- {"uses":
-  ["def:market",
-   "def:contract",
-   "def:fx-forward",
-   "def:pricing-functional",
-   "def:contract-value"],
-  "title": "Covered interest-rate parity",
-  "text":
-  "In a finite-state market whose prices value the domestic bond at\n  $e^{-r_dT}$ and the foreign bond, in domestic currency, at $Se^{-r_fT}$, the forward paying\n  $S_T - F$ at $T$ is worth zero if and only if $F = Se^{(r_d-r_f)T}$. Under the Garman–Kohlhagen\n  lognormal law at drift $r_d - r_f$ this $F$ is also the expected terminal spot\n  (`covered_eq_uncovered_interest_parity`).",
-  "name": "MathFinLib.market_covered_interest_parity",
-  "module": "MathFinLib.Models.Forwards.FxForwardParity",
-  "line": 134,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:interest-rate-parity",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Forwards/FxForwardParity.lean"},
  {"uses": [],
   "title": "Separation theorem for closed convex cones",
   "text":
@@ -4063,29 +4063,6 @@
   "label": "thm:embedded-ruin-bound",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerLundberg.lean"},
- {"uses":
-  ["def:common-filtration-ito-integral",
-   "def:continuous-doleans-exponential",
-   "def:market",
-   "def:brownian-natural-filtration",
-   "def:gbm",
-   "def:brownian-motion",
-   "def:pricing-measure",
-   "thm:girsanov-brownian-characterisation",
-   "def:full-horizon-ito-integral",
-   "thm:exponential-martingale-independent-increments"],
-  "title": "Black–Scholes is a market",
-  "text":
-  "The Black–Scholes model of a pre-Brownian motion $W$ (asset $S_0e^{(m -\n  \\sigma^2/2)t + \\sigma W_t}$, numéraire $e^{rt}$, the filtration $W$ generates) is a market,\n  and for $\\sigma \\ne 0$ the Girsanov measure of the constant market price of risk\n  $\\theta = (m-r)/\\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \\le\n  H$: mutually absolutely continuous with the physical measure on the information up to $T$,\n  with the deflated asset a martingale. At positive maturity the European call has the canonical\n  value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive\n  spot, strike and volatility. For continuous paths and positive spot and volatility,\n  `thm:bs-pricing-measure-unique-general` gives uniqueness of the law on the\n  information at maturity among all pricing measures.",
-  "name":
-  "MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure",
-  "module": "MathFinLib.Models.BlackScholes.Market",
-  "line": 156,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:black-scholes-market",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses": [],
   "title": "Poisson random measure",
   "text":
@@ -4122,6 +4099,29 @@
   "label": "thm:var-not-subadditive",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/VaRSuperadditivity.lean"},
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:continuous-doleans-exponential",
+   "def:market",
+   "def:brownian-natural-filtration",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "thm:girsanov-brownian-characterisation",
+   "def:full-horizon-ito-integral",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Black–Scholes is a market",
+  "text":
+  "The Black–Scholes model of a pre-Brownian motion $W$ (asset $S_0e^{(m -\n  \\sigma^2/2)t + \\sigma W_t}$, numéraire $e^{rt}$, the filtration $W$ generates) is a market,\n  and for $\\sigma \\ne 0$ the Girsanov measure of the constant market price of risk\n  $\\theta = (m-r)/\\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \\le\n  H$: mutually absolutely continuous with the physical measure on the information up to $T$,\n  with the deflated asset a martingale. At positive maturity the European call has the canonical\n  value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive\n  spot, strike and volatility. For continuous paths and positive spot and volatility,\n  `thm:bs-pricing-measure-unique-general` gives uniqueness of the law on the\n  information at maturity among all pricing measures.",
+  "name":
+  "MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure",
+  "module": "MathFinLib.Models.BlackScholes.Market",
+  "line": 159,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:black-scholes-market",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -5213,33 +5213,6 @@
   "label": "thm:continuous-down-out-call",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
- {"uses":
-  ["def:common-filtration-ito-integral",
-   "def:continuous-doleans-exponential",
-   "def:market",
-   "def:brownian-natural-filtration",
-   "def:gbm",
-   "def:brownian-motion",
-   "def:standard-normal-cdf",
-   "def:contract",
-   "def:pricing-functional",
-   "thm:physical-measure-pricing",
-   "def:bs-call-price",
-   "thm:girsanov-brownian-characterisation",
-   "def:black-scholes-law",
-   "def:contract-value"],
-  "title": "The Black–Scholes price of a call in the Black–Scholes market",
-  "text":
-  "In the Black–Scholes market of a pre-Brownian motion $W$ with $S_0, K, \\sigma,\n  T > 0$, the European call struck at $K$ with maturity $T$ is worth $S_0\\Phi(d_1) -\n  Ke^{-rT}\\Phi(d_2)$ under the Girsanov pricing measure of the market price of risk\n  $\\theta = (m - r)/\\sigma$ at any horizon $H \\ge T$, whatever the physical drift $m$. The\n  computation is the canonical call value (`price_europeanCall_eq_bsCallPrice`)\n  evaluated by `bsCallPrice_eq_formula`.",
-  "name":
-  "MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure",
-  "module": "MathFinLib.Models.BlackScholes.Market",
-  "line": 199,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:bs-call",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses": ["def:contract", "def:contract-value"],
   "title": "CDS value and par spread",
   "text":
@@ -5312,6 +5285,33 @@
   "label": "thm:large-pool-loss",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:continuous-doleans-exponential",
+   "def:market",
+   "def:brownian-natural-filtration",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:standard-normal-cdf",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:physical-measure-pricing",
+   "def:bs-call-price",
+   "thm:girsanov-brownian-characterisation",
+   "def:black-scholes-law",
+   "def:contract-value"],
+  "title": "The Black–Scholes price of a call in the Black–Scholes market",
+  "text":
+  "In the Black–Scholes market of a pre-Brownian motion $W$ with $S_0, K, \\sigma,\n  T > 0$, the European call struck at $K$ with maturity $T$ is worth $S_0\\Phi(d_1) -\n  Ke^{-rT}\\Phi(d_2)$ under the Girsanov pricing measure of the market price of risk\n  $\\theta = (m - r)/\\sigma$ at any horizon $H \\ge T$, whatever the physical drift $m$. The\n  computation is the canonical call value (`price_europeanCall_eq_bsCallPrice`)\n  evaluated by `bsCallPrice_eq_formula`.",
+  "name":
+  "MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure",
+  "module": "MathFinLib.Models.BlackScholes.Market",
+  "line": 202,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bs-call",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses":
   ["def:standard-normal-cdf", "def:hazard-survival", "def:contract-value"],
   "title": "Credit valuation adjustment",
@@ -8081,7 +8081,7 @@
   "For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, the exponential-moment index is at most the tail index\n  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on\n  $(0,\\infty)$ the two agree for every probability law on the nonnegative reals with all\n  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's\n  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
   "name": "MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff",
   "module": "MathFinLib.Models.ModelFree.LargeStrike.SpreadAtoms",
-  "line": 787,
+  "line": 788,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exp-moment-agree",

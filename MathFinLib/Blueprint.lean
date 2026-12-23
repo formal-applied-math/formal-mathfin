@@ -1353,7 +1353,11 @@ attribute [blueprint "def:stock-price-model"
   (`Market.IsStockPriceModel.initial_pos`). In such a market the asset
   delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
-  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market
+  of the existence theorem
+  (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal
+  to the rate, priced by its own physical measure
+  (`Market.isStockPriceModel_market`). -/)]
   MathFinLib.Market.IsStockPriceModel
 
 attribute [blueprint "thm:change-of-numeraire"

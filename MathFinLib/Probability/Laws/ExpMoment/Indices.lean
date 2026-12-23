@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.LogDominated
 public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Probability.Laws.Esscher
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -93,6 +94,8 @@ measures, for the Dirac masses at the points;
   the masses of sets under `expAtomLaw` are series and statements about the atoms.
 * `mul_exp_le_integral_call_expAtomLaw`: the call price of `expAtomLaw` is at least the
   contribution of one atom.
+* `expAtomLaw_eq_tilted`: with Dirac masses the mixture law is the count of the atoms tilted by
+  `−w`, the exponential tilt of the unweighted atomic measure.
 
 ## References
 
@@ -118,8 +121,7 @@ open scoped ENNReal NNReal Topology
 finiteness at every `p < p̂_w` says that the upper tail of `ρ` decays at least as fast as
 `exp (p · w)` in the scale `w` (`tailExpMomentIndex`). The two indices and this integral take
 the measure first, the scale second; Mathlib's set of integrable exponents `integrableExpSet w ρ`,
-of which `expMomentIndex` is the right end, takes the scale first
-(`expMomentIndex_eq_sSup_integrableExpSet` states the correspondence). -/
+of which `expMomentIndex` is the right end, takes the scale first. -/
 noncomputable def tailExpIntegral (ρ : Measure ℝ) (w : ℝ → ℝ) (p : ℝ) : ℝ≥0∞ :=
   ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ
 
@@ -716,8 +718,9 @@ theorem mul_exp_le_integral_call_expAtomLaw {K : ℝ}
 /-- **`expAtomLaw` is the exponential tilt of the unweighted atomic measure**: the count of the
 atoms `∑ₙ dirac (x n)` tilted by `−w` (`Measure.tilted`), for atoms whose scale grows past every
 integer (`(n : ℝ) + 1 ≤ w (x n)`, which makes the masses summable). The tilt normalises the
-masses `exp (−w (x n))` by their total, which is the normalisation
-the mixture law performs with Dirac masses. -/
+masses `exp (−w (x n))` by their total, which is the normalisation the mixture law performs
+with Dirac masses; the identification is the Esscher identity
+`ofReal_integral_exp_smul_tilted`. -/
 theorem expAtomLaw_eq_tilted {w : ℝ → ℝ} (hw : Measurable w) (x : ℕ → ℝ)
     (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :
     expAtomLaw w x =
@@ -730,38 +733,30 @@ theorem expAtomLaw_eq_tilted {w : ℝ → ℝ} (hw : Measurable w) (x : ℕ → 
     exact tsum_congr fun n ↦ lintegral_dirac _ _
   have hS : S ≠ ∞ := tsum_ofReal_exp_neg_ne_top hx
   have hSlt : S < ∞ := lt_top_iff_ne_top.2 hS
-  have hsum : Summable fun n : ℕ ↦ rexp (-w (x n)) := by
-    simpa using Real.summable_exp_nat_mul_of_ge (c := -1) (by norm_num)
-      (f := fun n ↦ w (x n)) fun n ↦ by linarith [hx n]
-  have hofT : ENNReal.ofReal (∑' n : ℕ, rexp (-w (x n))) = S :=
-    ENNReal.ofReal_tsum_of_nonneg (fun n ↦ (exp_pos _).le) hsum
-  have hT0 : (0 : ℝ) < ∑' n : ℕ, rexp (-w (x n)) := by
+  have hS0 : S ≠ 0 := by
     have h1 : (0 : ℝ≥0∞) < ∑' n : ℕ, ENNReal.ofReal (rexp (-w (x n))) :=
       lt_of_lt_of_le (ENNReal.ofReal_pos.2 (exp_pos _))
         (le_tsum (f := fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n)))) (a := 0))
-    rw [← hSdef, ← hofT] at h1
-    exact ENNReal.ofReal_pos.1 h1
+    rw [hSdef]
+    exact h1.ne'
   have hint2 : Integrable (fun y ↦ rexp (-w y)) ν :=
     ⟨(measurable_exp.comp (measurable_neg.comp hw)).aestronglyMeasurable, by
       rw [hasFiniteIntegral_iff_ofReal (.of_forall fun _ ↦ (exp_pos _).le), hint]
       exact hSlt⟩
-  have hintR : ∫ y, rexp (-w y) ∂ν = ∑' n : ℕ, rexp (-w (x n)) := by
-    have h1 : ENNReal.ofReal (∫ y, rexp (-w y) ∂ν) = S := by
-      rw [ofReal_integral_eq_lintegral_ofReal hint2 (ae_of_all _ fun _ ↦ (exp_pos _).le), hint]
-    rw [← ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ (exp_pos _).le), h1, ← hofT,
-      ENNReal.toReal_ofReal hT0.le]
-  refine Measure.ext fun s hs ↦ ?_
-  rw [tilted_apply' _ _ hs, hintR, expAtomLaw, expMixtureLaw, smul_apply, smul_eq_mul]
-  simp only [div_eq_inv_mul, ENNReal.ofReal_mul (inv_nonneg.2 hT0.le),
-    ENNReal.ofReal_inv_of_pos hT0, hofT, hν, expMixture, Measure.restrict_sum_of_countable,
-    Measure.sum_apply _ hs, lintegral_sum_measure, smul_apply, smul_eq_mul,
-    setLIntegral_dirac, Measure.dirac_apply' _ hs, Set.indicator_apply]
-  rw [← ENNReal.tsum_mul_left]
-  refine tsum_congr fun n ↦ ?_
-  split_ifs with h'
-  · rw [show (1 : ℝ → ℝ≥0∞) (x n) = 1 from rfl]
-    ring
-  · simp
+  have hintS : ENNReal.ofReal (∫ y, rexp (-w y) ∂ν) = S := by
+    rw [ofReal_integral_eq_lintegral_ofReal hint2 (ae_of_all _ fun _ ↦ (exp_pos _).le), hint]
+  have hdens : ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y)))
+      = Measure.sum fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n))) • Measure.dirac (x n) := by
+    rw [hν, withDensity_sum]
+    refine congrArg Measure.sum (funext fun n ↦ ?_)
+    exact dirac_withDensity _ (x n)
+  calc expAtomLaw w x
+      = S⁻¹ • (Measure.sum fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n))) • Measure.dirac (x n)) :=
+      rfl
+    _ = S⁻¹ • ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y))) := by rw [hdens]
+    _ = ν.tilted (fun y ↦ -w y) := by
+        rw [← ofReal_integral_exp_smul_tilted hint2, hintS, ← mul_smul,
+          ENNReal.inv_mul_cancel hS0 hS, one_smul]
 
 end Atoms
 

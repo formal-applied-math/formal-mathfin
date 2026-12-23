@@ -70,6 +70,9 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
   function whose derivatives are the Greeks.
 * `MathFinLib.Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`: under the same
   pricing measure the European put is worth `K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)`.
+* `MathFinLib.Contracts.BlackScholes.isStockPriceModel_market`: the market itself, at the
+  physical drift equal to the rate, is a stock-price model: its physical measure prices it up to
+  every horizon and every call of positive maturity has a positive price.
 
 ## References
 

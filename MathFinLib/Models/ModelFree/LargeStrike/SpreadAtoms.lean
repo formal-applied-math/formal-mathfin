@@ -40,8 +40,9 @@ Throughout, the scale `w` is nondecreasing on `(0, ∞)`, the atoms are positive
   `w (x n)` tends to infinity, so every tail integral at an exponent `q ≥ 0` above `1 + c` is
   infinite (`lintegral_tail_expSpreadLaw_eq_top`).
 
-Together: for positive widths on a scale that is nonnegative on `(0, ∞)` and gains a vanishing
-fraction of its height over each interval, the tail index of the spread law is the smaller of
+Together: for positive widths, eventually at most `1`, on a scale that is nonnegative on
+`(0, ∞)` and gains a vanishing fraction of its height over each interval, the tail index of the
+spread law is the smaller of
 the tail index `p̂` of the atoms and `1 + λ`, where `λ` is the `liminf` of
 `−log (δ n) / w (x n)`, the exponential rate at which the widths decay along the atoms
 (`tailExpMomentIndex_expSpreadLaw_eq_liminf`). At an exact rate `λ = c`, positive widths that
@@ -627,7 +628,7 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_liminf (hx : ∀ n : ℕ, (n : ℝ) +
         exact not_le.2 hqrate hle
       -- below `1 + rate`: pick the rate first, then the widths follow
       rcases eq_or_ne rate ⊤ with hratetop | hratene
-      · -- `rate = ⊥`: the rate `q` itself has `q < 1 + q`, and the widths are eventually
+      · -- `rate = ⊤`: every finite rate `q` has `q < 1 + q`, and the widths are eventually
         -- below `exp (−q · w (x n))`
         refine lintegral_tail_expSpreadLaw_lt_top hx hx0 hmono hratio (c := (q : ℝ))
           (hq0 := q.coe_nonneg) (hqc := by linarith)
