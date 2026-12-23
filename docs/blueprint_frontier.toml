@@ -479,13 +479,6 @@ uses = ["def:emm"]
 area = "valuation/model-free"
 
 [[node]]
-label = "def:markov-martingale"
-title = "Markov martingales"
-statement = "A martingale that is a Markov process with respect to a given filtration, raw or satisfying the usual conditions, and the mimicking problem: a Markov martingale with prescribed one-dimensional marginals."
-uses = ["def:brownian-motion"]
-area = "probability/martingales"
-
-[[node]]
 label = "def:zakai-equation"
 title = "The Zakai equation"
 statement = "The unnormalised filter of a signal observed through Y = ∫ h(X) dt + W under a reference measure, and the Zakai equation it solves: the object of nonlinear filtering under partial information."
@@ -520,13 +513,6 @@ title = "Robust American hedging with irregular payoffs"
 statement = "Open (MF-OP-010): whether, under semimartingale-characteristic uncertainty and a non-càdlàg American payoff, the Snell envelopes aggregate and the superhedging duality holds with a minimal hedge."
 uses = ["def:nondominated-model", "def:snell-envelope"]
 area = "valuation/american"
-
-[[node]]
-label = "thm:raw-filtration-mimicking-martingale"
-title = "Mimicking Markov martingales for the raw filtration"
-statement = "Open (MF-OP-011): whether every peacock on ℝᵈ has a mimicking martingale that is Markov for its own raw filtration."
-uses = ["def:convex-order", "def:markov-martingale"]
-area = "valuation/model-free"
 
 [[node]]
 label = "thm:zakai-uniqueness-singular-control"

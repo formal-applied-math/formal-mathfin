@@ -359,6 +359,9 @@ import MathFinLib.Risk.CompleteMixability
 import MathFinLib.Risk.CompleteMixability.LargeN
 import MathFinLib.Risk.CompleteMixability.WorstValueAtRisk
 import MathFinLib.Risk.ConvexOrderSums
+import MathFinLib.Probability.Laws.Strassen
+import MathFinLib.Probability.Martingales.MarkovMartingale
+import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 import MathFinLib.Risk.CounterpartyRisk
 import MathFinLib.Models.Binomial.PathMeasure
 import MathFinLib.Probability.Brownian.BrownianDoobMaximal
@@ -626,6 +629,17 @@ attribute [blueprint "thm:finite-variation-local-martingale"
   almost-sure-variation version and the uniqueness of the semimartingale decomposition
   `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete. -/)]
   MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
+
+attribute [blueprint "def:markov-martingale"
+  (title := "Markov martingales")
+  (statement := /-- A process $X$ is Markov for a filtration $(\mathcal F_t)$ when
+  $E[f(X_t) \mid \mathcal F_s] = E[f(X_t) \mid X_s]$ almost surely for $s \le t$ and bounded
+  measurable $f$ (`IsMarkovProcess`); a Markov martingale is a martingale that is Markov for the
+  same filtration. The filtration is an argument, raw or satisfying the usual conditions. An adapted
+  process with increments independent of the past is Markov (`isMarkovProcess_of_indep_sub`), so
+  Brownian motion is a Markov martingale for every filtration that makes it a filtered pre-Brownian
+  motion (`IsFilteredPreBrownian.isMarkovMartingale`). -/)]
+  MathFinLib.IsMarkovMartingale
 
 -- ===== probability/brownian: Brownian calculus =====
 
@@ -1072,6 +1086,16 @@ attribute [blueprint "def:exp-moment-index"
   has no sharp rises, Gulisashvili's condition
   (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
   MathFinLib.expMomentIndex
+
+attribute [blueprint "thm:strassen-martingale-kernel"
+  (title := "Strassen's theorem: convex order is a martingale kernel")
+  (uses := ["def:convex-order"])
+  (statement := /-- Let $\mu$ and $\nu$ be laws with a first moment on a finite-dimensional
+  space. If $\mu \le_{cx} \nu$, some Markov kernel $\kappa$ has $\mu\kappa = \nu$ and
+  $\int y\,\kappa(x, dy) = x$ for $\mu$-almost every $x$. The proof extends the functional
+  $f(x) + g(y) + h(x)(y - x) \mapsto \int f\,d\mu + \int g\,d\nu$ to a positive functional by
+  M. Riesz's theorem and represents it by a measure. -/)]
+  MathFinLib.ConvexOrder.exists_martingaleKernel
 
 -- ===== probability/dependence: Dependence =====
 
@@ -3854,6 +3878,19 @@ attribute [blueprint "thm:piterbarg-counterexample"
   revealed at one random time, deterministic before), so nothing is claimed for diffusion or
   local-volatility models. -/)]
   MathFinLib.exists_not_piterbargFormula
+
+attribute [blueprint "thm:raw-filtration-mimicking-martingale"
+  (title := "Kellerer's theorem on ℝᵈ for the raw filtration")
+  (uses := ["def:convex-order", "def:markov-martingale", "thm:strassen-martingale-kernel"])
+  (statement := /-- Let $(\mu_t)_{t \in [0,1]}$ be laws with a first moment on a finite-dimensional
+  space, weakly continuous in $t$ and increasing in convex order. Then some martingale has law
+  $\mu_t$ at each $t$ and is Markov for the filtration it generates, before completion and
+  right-continuity (Liu 2026; MF-OP-011, the question of Pammer, Robinson and Schachermayer). The
+  martingale laws with these marginals form a nonempty compact set stable under pasting at
+  a date, and every such set, when its laws are uniformly continuous in probability in time,
+  contains a Markov law. An existence statement: no generator, no path regularity and no
+  uniqueness. -/)]
+  MathFinLib.IsPeacock.exists_isMarkovMartingale
 
 -- ===== choice/preferences: Preferences =====
 
