@@ -443,6 +443,43 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
+
+Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
+and `sc-sde-lipschitz-weak-solution-initial-law`. Modules `Probability/Brownian/SDE/`
+(`WeakSolution`, `LipschitzEstimate`, `LipschitzPicard`, `LipschitzSolution`) and
+`Probability/Brownian/Ito/Filtered/LocalItoMaximal`.
+
+The library had strong solutions of a scalar equation with coefficients that do not depend on time,
+from a constant, on the natural filtration of one Brownian motion. `SolvesSDE` is a solution of
+`dX = b(t, X) dt + σ(t, X) dB` for a state with finitely many coordinates and a finite Brownian
+family on any filtration. `IsWeakSolutionLaw` is the law of its path on some space. `SDEUniqueInLawOn`
+and `SDEPathwiseUniqueOn` are uniqueness in law and pathwise uniqueness among the solutions with
+paths in a given set.
+
+Proved, for coefficients that are jointly measurable and, on each `[0, T]`, Lipschitz in the state
+and bounded at the origin:
+
+- Pathwise uniqueness on every filtration and from every start, from
+  `E sup ‖X - Y‖² ≤ C E ‖X₀ - Y₀‖²` (`IsSDESolution.lintegral_iSup_sub_sq_le`). Of the coefficients
+  this needs the Lipschitz bounds only (`sdePathwiseUnique_of_lipschitzWith`).
+- Existence on `[0, ∞)`, on a filtration that contains the null sets at time zero, for every start
+  that is measurable at time zero, with no moment (`IsLipschitzCoeff.exists_solvesSDE`).
+- For each probability measure on the state space, a weak solution whose start has that law
+  (`IsLipschitzCoeff.exists_isWeakSolutionLaw`).
+- The scalar strong solution on `[0, T]` agrees almost surely on `[0, T]` with a solution of this kind
+  on `[0, ∞)`, on the natural filtration with the null sets added
+  (`IsLipschitzSDESolution.exists_solvesSDE`).
+
+Differences from Karatzas and Shreve, Definition 5.3.1: the filtration need not satisfy the usual
+conditions, the integrands are admissible on every path and not almost surely, and all paths of the
+drivers are continuous. Pathwise uniqueness is for two solutions on one filtration, as in Revuz and
+Yor; Definition 5.3.2 of Karatzas and Shreve allows two.
+
+Not proved: that pathwise uniqueness implies uniqueness in law, uniqueness in law for Lipschitz
+coefficients, the Markov property, local Lipschitz conditions. Existence uses the null sets; whether
+it can fail without them is not treated.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
@@ -1139,8 +1176,9 @@ with `X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB` almost surely at all `t
 the continuous modification. Every predictable square-integrable process with that property (no
 continuity assumed) is a fixed point of the Picard map, so any two are indistinguishable on `[0,T]`
 (`IsLipschitzSDESolution.indistinguishable`). The existence half, on every horizon, was Granville
-Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved: one process on all of
-`ℝ≥0` (the solutions are per horizon), arbitrary filtrations, local-Lipschitz coefficients.
+Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved in this entry: one process on
+all of `ℝ≥0` (the solutions are per horizon) and other filtrations, for which see
+`sc-sde-lipschitz-filtered-exists-unique` (2026-12-23). Not proved: local-Lipschitz coefficients.
 
 `sc-ito-process-bundled-martingale`, module `MathFinLib/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
 (`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:

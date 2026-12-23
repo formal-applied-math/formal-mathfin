@@ -406,6 +406,7 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5345,6 +5346,52 @@ attribute [blueprint "thm:sabr-far-digital"
   $f_0e^k$ is $c_-k^2 + c_{3/2}k^{3/2} + O(k^{4/3})$. The price is $P(F_T > f_0e^k)$ under the law
   of the model; that this law is a pricing measure of the market is not proved. -/)]
   MathFinLib.SABR.price_digitalCall_isBigO
+
+attribute [blueprint "def:sde-weak-solution"
+  (title := "Weak solutions of a stochastic differential equation")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- A solution of $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ on a filtered probability
+  space with a finite Brownian family $B$ is an adapted process with values in $\mathbb R^\iota$,
+  $\iota$ finite, whose paths are all continuous, whose coefficients $b(s,X_s)$ and
+  $\sigma(s,X_s)^2$ are integrable in time on every path, and which satisfies the integral
+  equation almost surely at all times at once. A measure $Q$ on $C(\mathbb R_{\ge0},\mathbb
+  R^\iota)$ is the law of a weak solution if it is the law of the path of a solution on some
+  space, for some filtration and some Brownian family with continuous paths. The filtration need
+  not contain the null sets. -/)]
+  MathFinLib.FilteredIto.IsWeakSolutionLaw
+
+attribute [blueprint "def:sde-uniqueness-in-law"
+  (title := "Uniqueness in law")
+  (uses := ["def:sde-weak-solution"])
+  (statement := /-- The equation has uniqueness in law among the solutions with paths in a set
+  $\mathcal C$ if two laws of weak solutions, both carried by $\mathcal C$, are equal as soon as
+  their marginals at time zero are. The two solutions may live on different spaces. With
+  $\mathcal C$ the whole space this is uniqueness in law. Existence is not part of it. -/)]
+  MathFinLib.FilteredIto.SDEUniqueInLawOn
+
+attribute [blueprint "def:sde-pathwise-uniqueness"
+  (title := "Pathwise uniqueness")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- The equation has pathwise uniqueness among the solutions with paths in a set
+  $\mathcal C$ if two such solutions on one filtered space, for one Brownian family with continuous
+  paths and one filtration, with the same start, agree almost surely at all times. Existence is not
+  part of it. -/)]
+  MathFinLib.FilteredIto.SDEPathwiseUniqueOn
+
+attribute [blueprint "thm:sde-lipschitz-solution"
+  (title := "Existence and uniqueness for Lipschitz coefficients on a filtered space")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. On a filtration that contains the null
+  sets at time zero, for a finite Brownian family with continuous paths and any random start $y$
+  that is measurable at time zero, there is a continuous adapted process that solves the equation on
+  every $[0,T]$ and starts from $y$ almost surely, and any two such processes agree almost surely at
+  all times. No moment of $y$ is assumed. Uniqueness needs the Lipschitz bounds only, and not the
+  null sets (`sdePathwiseUnique_of_lipschitzWith`); it follows from the bound of
+  $E\sup_{t\le T}\|X_t-Y_t\|^2$ by a constant times $E\|X_0-Y_0\|^2$
+  (`IsSDESolution.lintegral_iSup_sub_sq_le`). Whether existence can fail without the null sets is
+  not treated. -/)]
+  MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")

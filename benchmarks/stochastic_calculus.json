@@ -1640,6 +1640,56 @@
       }
     },
     {
+      "id": "sc-sde-lipschitz-filtered-exists-unique",
+      "name": "Existence and Pathwise Uniqueness for a Lipschitz SDE on a Filtered Space",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates, driven by a finite family B of independent Brownian motions with continuous paths on a filtration ℱ. The coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0, with constants that may depend on T. If ℱ contains the null sets at time zero, then for every random start y that is measurable at time zero there is an adapted process with every path continuous that solves the integral equation on every [0, T] and starts from y almost surely. Any two such processes agree almost surely at all times. No moment of y is assumed.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolution\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem sde_lipschitz_filtered_exists_unique {Ω ι J : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    (hc : IsLipschitzCoeff b σ) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {y : Ω → ι → ℝ} (hy : Measurable[ℱ 0] y) :\n    ∃ X, SolvesSDE hB b σ X ∧ (∀ᵐ ω ∂μ, X ω 0 = y ω) ∧\n      ∀ X', SolvesSDE hB b σ X' → (∀ᵐ ω ∂μ, X' ω 0 = y ω) → ∀ᵐ ω ∂μ, X' ω = X ω :=\n  hc.exists_unique_solvesSDE h0 hB hBc hy\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.2.5 (uniqueness) and Theorem 5.2.9 (existence)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorems 5.2.5 and 5.2.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_unique_solvesSDE (MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean). Uniqueness: Doob's inequality and Gronwall's inequality (Volterra.gronwall_timeMeasure) bound E sup ‖X - X'‖² by a constant times E‖X_0 - X'_0‖², and the right side is zero for starts that agree almost surely. Existence: Picard iteration for a square-integrable start; a general start is cut into countably many bounded pieces, known at time zero, and the solutions are pasted. DIFFERENCES FROM THE SOURCE: the coefficients must be integrable on every path, not almost surely, which holds here for every continuous process; the filtration need not be right continuous; the book's existence theorem takes a start with a second moment. Uniqueness uses neither the null sets nor anything of the coefficients but the Lipschitz bounds (sdePathwiseUnique_of_lipschitzWith). LIMITS: existence uses the null sets in the σ-algebra at time zero, and whether it can fail without them is not treated; the coefficients are globally Lipschitz in the state; the state space is ℝ^ι with ι finite. Uniqueness in law is not stated in this entry. IsLipschitzSDESolution.exists_solvesSDE relates the scalar solution of sc-sde-strong-solution-any-horizon to this one. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-weak-solution-initial-law",
+      "name": "A Weak Solution of a Lipschitz SDE for Every Initial Law",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB as in sc-sde-lipschitz-filtered-exists-unique, with coefficients that are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For every probability measure μ₀ on ℝ^ι there are a filtered probability space, a finite Brownian family on it and a continuous adapted solution whose start has the law μ₀. In terms of laws: some law on C(ℝ≥0, ℝ^ι) of a weak solution has the marginal μ₀ at time zero. That there is only one such law is not part of this entry.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolution\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_weak_solution_initial_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.exists_isWeakSolutionLaw μ₀\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.1 (weak solution) and Theorem 5.2.9 (existence)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Definition 5.3.1; Theorem 5.2.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean). The space is the product of the state space, with the law μ₀, and of a space with a Brownian family (exists_isBrownianFamily_start); the null sets are added to the filtration and the existence theorem of sc-sde-lipschitz-filtered-exists-unique is applied to the first coordinate as the start. DIFFERENCES FROM THE SOURCE: IsWeakSolutionLaw does not ask that the filtration contain the null sets or be right continuous, it asks integrability of the coefficients on every path, and it asks that all paths of the Brownian family be continuous. The spaces are those of one universe, which has room for the paths of the solution and of the driver. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-reflected-sde-strong-solution",
       "name": "Strong Solutions of the Scalar Reflected Lipschitz SDE on Every Horizon, Unique up to Indistinguishability",
       "description": "For Lipschitz b and sigma, a Brownian motion B with continuous paths on its natural filtration, any horizon T and any x0 >= 0, the SDE dX = b(X) dt + sigma(X) dB + dL reflected at zero has a strong solution (X, L, H): X predictable and square integrable on [0,T], H = sigma(X) a.e., X_t = x0 + int_0^t b(X_s) ds + int_0^t H dB + L_t for all t <= T almost surely at once, and L the Skorokhod regulator of X - L (zero at 0, continuous, nondecreasing, X >= 0, flat where X > 0). X has almost surely continuous paths on [0,T], and every strong solution agrees with it, together with its regulator, at all t <= T almost surely. One horizon at a time, zero floor only, natural filtration; the vector equation with floors and caps is not proved.",

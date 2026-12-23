@@ -12,16 +12,19 @@ public import Mathlib.Probability.Independence.InfinitePi
 # A space with a Brownian family
 
 Independent Brownian motions are a Brownian family for their joint natural filtration. The product
-of copies of the Wiener space, one for each index, carries such a family.
+of copies of the Wiener space, one for each index, carries such a family. A further factor carries a
+random variable with any given law that is known at time zero.
 
 ## Main results
 
 * `isBrownianFamily_of_iIndepFun`: independent Brownian motions form a Brownian family.
 * `exists_isBrownianFamily`: a space with a Brownian family, for each index type.
+* `isPreBrownianReal_map_iff`, `iIndepFun_map_iff`: the two notions depend only on the law.
+* `exists_isBrownianFamily_start`: a space with a Brownian family and a start with a given law.
 
 ## Tags
 
-Brownian motion, independent family, product measure, natural filtration, MSC 60J65
+Brownian motion, independent family, product measure, image measure, natural filtration, MSC 60J65
 -/
 
 @[expose] public section
@@ -126,5 +129,78 @@ theorem exists_isBrownianFamily (J : Type v) :
       (measurePreserving_eval_infinitePi (fun _ : J ↦ gaussianLimit) j).hasLaw).IsPreBrownianReal
   · exact iIndepFun_infinitePi (X := fun _ w t ↦ X t w) fun _ ↦ measurable_pi_iff.2 hXm
   · exact (continuous_brownian (w j)).sub continuous_const
+
+/-! ### Image measures -/
+
+section Map
+
+variable {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω}
+  {Φ : Ω → Ω'}
+
+/-- Being pre-Brownian depends only on the law. -/
+theorem isPreBrownianReal_map_iff (hΦ : Measurable Φ) {X : ℝ≥0 → Ω' → ℝ}
+    (hX : ∀ t, Measurable (X t)) :
+    IsPreBrownianReal X (P.map Φ) ↔ IsPreBrownianReal (fun t ω ↦ X t (Φ ω)) P := by
+  have hm (I : Finset ℝ≥0) : Measurable fun ω ↦ I.restrict (X · ω) :=
+    measurable_pi_iff.2 fun i ↦ hX i
+  have he (I : Finset ℝ≥0) : (P.map Φ).map (fun ω ↦ I.restrict (X · ω)) =
+      P.map fun ω ↦ I.restrict (X · (Φ ω)) := Measure.map_map (hm I) hΦ
+  exact ⟨fun h ↦ ⟨fun I ↦ ⟨((hm I).comp hΦ).aemeasurable, (he I).symm.trans (h.hasLaw I).map_eq⟩⟩,
+    fun h ↦ ⟨fun I ↦ ⟨(hm I).aemeasurable, (he I).trans (h.hasLaw I).map_eq⟩⟩⟩
+
+/-- Independence of a family depends only on the law. -/
+theorem iIndepFun_map_iff {ι : Type*} {β : ι → Type*} {mβ : ∀ i, MeasurableSpace (β i)}
+    (hΦ : Measurable Φ) {f : ∀ i, Ω' → β i} (hf : ∀ i, Measurable (f i)) :
+    iIndepFun f (P.map Φ) ↔ iIndepFun (fun i ω ↦ f i (Φ ω)) P := by
+  simp only [iIndepFun_iff_measure_inter_preimage_eq_mul]
+  refine forall₃_congr fun S s hs ↦ ?_
+  rw [Measure.map_apply hΦ (S.measurableSet_biInter fun i hi ↦ hf i (hs i hi)), preimage_iInter₂]
+  refine Eq.congr rfl (Finset.prod_congr rfl fun i hi ↦ ?_)
+  rw [Measure.map_apply hΦ (hf i (hs i hi))]
+  rfl
+
+end Map
+
+/-! ### A start with a given law -/
+
+universe u
+
+/-- **A Brownian family and a start.** For each index type and each probability measure `μ₀` some
+probability space carries a Brownian family with continuous paths and, at time zero of its
+filtration, a random variable with law `μ₀`. -/
+theorem exists_isBrownianFamily_start (J : Type v) {E : Type u} [MeasurableSpace E]
+    (μ₀ : Measure E) [IsProbabilityMeasure μ₀] :
+    ∃ (Ω' : Type max u v) (_ : MeasurableSpace Ω') (Q : Measure Ω') (_ : IsProbabilityMeasure Q)
+      (𝓖 : Filtration ℝ≥0 ‹MeasurableSpace Ω'›) (W : J → ℝ≥0 → Ω' → ℝ) (ξ : Ω' → E),
+      IsBrownianFamily W 𝓖 Q ∧ (∀ j ω, Continuous fun t ↦ W j t ω) ∧ Measurable[𝓖 0] ξ ∧
+        Q.map ξ = μ₀ := by
+  obtain ⟨Ω', _, Q, _, 𝓖, W, hW, hWc, -⟩ := exists_isBrownianFamily J
+  have hWm (j : J) (t : ℝ≥0) : Measurable (W j t) :=
+    (hW.adapted j t).measurable.mono (𝓖.le t) le_rfl
+  have hsnd : (μ₀.prod Q).map Prod.snd = Q := (measurePreserving_snd (μ := μ₀) (ν := Q)).map_eq
+  let W' : J → ℝ≥0 → E × Ω' → ℝ := fun j t p ↦ W j t p.2
+  have hWm' (j : J) (t : ℝ≥0) : Measurable (W' j t) := (hWm j t).comp measurable_snd
+  have h1 : IsBrownianFamily W' (jointNatFiltration hWm') (μ₀.prod Q) :=
+    isBrownianFamily_of_iIndepFun
+      (fun j ↦ (isPreBrownianReal_map_iff measurable_snd (hWm j)).1 (by rw [hsnd]; exact hW.law j))
+      hWm'
+      ((iIndepFun_map_iff measurable_snd fun j ↦ measurable_pi_iff.2 (hWm j)).1
+        (by rw [hsnd]; exact hW.paths_independent))
+  -- the family is a function of the second coordinate, the start is the first one
+  have hle : ⨆ t, (jointNatFiltration hWm' t : MeasurableSpace (E × Ω')) ≤
+      MeasurableSpace.comap Prod.snd inferInstance := by
+    refine iSup_le fun t ↦ ?_
+    rw [jointNatFiltration_apply]
+    refine iSup_le fun j ↦ iSup₂_le fun s _ ↦ ?_
+    exact ((hWm j s).comp (comap_measurable (Prod.snd : E × Ω' → Ω'))).comap_le
+  have h2 : Indep (MeasurableSpace.comap (Prod.fst : E × Ω' → E) inferInstance)
+      (⨆ t, jointNatFiltration hWm' t) (μ₀.prod Q) :=
+    indep_of_indep_of_le_right ((IndepFun_iff_Indep _ _ _).1
+      (indepFun_prod (μ := μ₀) (ν := Q) measurable_id measurable_id)) hle
+  refine ⟨E × Ω', inferInstance, μ₀.prod Q, inferInstance, _, W', Prod.fst,
+    h1.sup_const measurable_fst.comap_le h2, fun j p ↦ hWc j p.2, ?_,
+    (measurePreserving_fst (μ := μ₀) (ν := Q)).map_eq⟩
+  exact (comap_measurable (Prod.fst : E × Ω' → E)).mono
+    (le_sup_right (a := jointNatFiltration hWm' 0)) le_rfl
 
 end MathFinLib

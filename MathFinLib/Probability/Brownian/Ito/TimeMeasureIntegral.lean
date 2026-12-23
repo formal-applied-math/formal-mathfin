@@ -22,6 +22,7 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
   continuous integrand over `(a x, b x]` is continuous in the parameter.
 * `MathFinLib.ItoIntegralL2.continuousOn_timeIntegral_Ioc`: continuity in the upper limit for an
   integrand continuous on `[t, ∞)`.
+* `MathFinLib.ItoIntegralL2.lintegral_exp_mul_Ioc_le`: the integral of an exponential over `(0, t]`.
 
 ## Tags
 
@@ -31,7 +32,7 @@ Lebesgue time measure, change of variables, interval integral, MSC 28A25
 @[expose] public section
 
 open MeasureTheory Set
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace MathFinLib
 namespace ItoIntegralL2
@@ -102,6 +103,26 @@ theorem continuousOn_timeIntegral_Ioc {t : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : 
     (fun _ _ ↦ hc.intervalIntegrable _ _) (t : ℝ)).comp
     NNReal.continuous_coe).continuousOn).congr fun T hT ↦ ?_
   exact setIntegral_timeMeasure_Ioc_eq_clamp hT a
+
+/-- The integral of `exp (l r)` over `(0, t]` is at most `exp (l t) / l`. -/
+theorem lintegral_exp_mul_Ioc_le {l : ℝ≥0} (hl : 0 < l) (t : ℝ≥0) :
+    ∫⁻ r in Ioc 0 t, ENNReal.ofReal (Real.exp (l * r)) ∂timeMeasure
+      ≤ ENNReal.ofReal (Real.exp (l * t)) / l := by
+  have hc : Continuous fun r : ℝ≥0 ↦ Real.exp (l * r) := by fun_prop
+  have hi : IntegrableOn (fun r : ℝ≥0 ↦ Real.exp (l * r)) (Ioc 0 t) timeMeasure :=
+    (hc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ ↦ (Real.exp_pos _).le),
+    ENNReal.le_div_iff_mul_le (Or.inl (by simpa using hl.ne')) (Or.inl ENNReal.coe_ne_top),
+    ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul (integral_nonneg fun _ ↦ (Real.exp_pos _).le)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have h1 : ∫ r in Ioc 0 t, Real.exp (l * r) ∂timeMeasure
+      = ∫ x in (0 : ℝ)..t, Real.exp (l * x) := by
+    simpa using setIntegral_timeMeasure_Ioc_eq_intervalIntegral
+      (a := 0) (b := t) zero_le fun x ↦ Real.exp (l * x)
+  have hl' : (l : ℝ) ≠ 0 := by exact_mod_cast hl.ne'
+  rw [h1, intervalIntegral.integral_comp_mul_left (fun x ↦ Real.exp x) hl', integral_exp, mul_zero,
+    Real.exp_zero, smul_eq_mul, mul_comm, mul_inv_cancel_left₀ hl']
+  linarith
 
 end ItoIntegralL2
 

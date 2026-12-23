@@ -208,13 +208,6 @@ uses = ["thm:sde-strong-solution", "def:brownian-natural-filtration"]
 area = "probability/brownian"
 
 [[node]]
-label = "def:sde-weak-solution"
-title = "Weak solutions and uniqueness in law"
-statement = "A weak solution of dX = b(t,X)dt + σ(t,X)dB, on some filtered space with some Brownian motion, and uniqueness in law. Pathwise uniqueness implies uniqueness in law, and with weak existence it gives a strong solution (Yamada–Watanabe)."
-uses = ["thm:sde-strong-solution", "def:brownian-motion"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:gbm-sde-solution"
 title = "Geometric Brownian motion is the solution of its equation"
 statement = "S₀exp((r − σ²/2)t + σB_t) is the strong solution of dX = rX dt + σX dB, unique up to indistinguishability on every horizon."
