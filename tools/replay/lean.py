@@ -37,7 +37,7 @@ def source_checks(original: Path) -> int:
     for message in refused:
         print(message)
     if advice:
-        print("House style, which the register reader asks for. Follow it where it fits.")
+        print("What a reader would send back. Follow it where it fits.")
         print("\n".join(advice[:20]))
     if (original / "tools/verify/ledger.py").is_file():
         print(f"{outdated(Path.cwd())} corpus entries need a new check after this change.")
@@ -51,7 +51,7 @@ def contents(original: Path, root: Path) -> tuple[list[str], list[str]]:
     if not (original / "tools/verify/mathfinlib_index.py").is_file():
         return [], []
     sys.path.insert(1, str(Path(__file__).resolve().parent))
-    from records import commands, style
+    from records import commands, placement, style
     from tools.verify.mathfinlib_index import strip_comments
 
     def lean(tree):
@@ -65,7 +65,8 @@ def contents(original: Path, root: Path) -> tuple[list[str], list[str]]:
     old = lean(original)
     changed = [(name, old.get(name, ""), text) for name, text in lean(root).items() if text != old.get(name)]
     return ([m for name, before, after in changed if (m := commands(name, before, after, strip_comments))],
-            [f"{name} {m}" for name, before, after in changed for m in style(before, after, strip_comments)])
+            [f"{name} {m}" for name, before, after in changed
+             for m in (*placement(name, before, after), *style(before, after, strip_comments))])
 
 
 def outdated(tree: Path) -> int:

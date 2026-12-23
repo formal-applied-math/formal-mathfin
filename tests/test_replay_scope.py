@@ -192,6 +192,28 @@ def test_house_style_leaves_good_proofs_alone(proof):
     assert not records.style("", "theorem a : p := by\n" + proof, strip_comments)
 
 
+def test_a_lemma_borrowed_from_another_subject_is_pointed_out():
+    path, doc = "MathFinLib/Models/Bachelier/Greeks.lean", "/-!\n# T\n\n## References\n\n## Tags\n-/\n"
+    old = "public import MathFinLib.Models.Forwards.Black76\n" + doc
+    new = "".join(f"public import MathFinLib.{m}\n" for m in (
+        "Models.Jumps.VarianceSwap", "Models.Forwards.Basis", "Models.Bachelier.Bachelier",
+        "Probability.Gaussian.NormalQuantile", "Pricing.EMM")) + old
+    (hint,) = records.placement(path, old, new)
+    assert "Models.Jumps.VarianceSwap" in hint and "move it" in hint
+    assert not records.placement(path, new, new + "theorem a : p := q\n")
+    # The library's roots serve every subject, so an import among them is not a borrowed lemma.
+    roots = "public import MathFinLib.Probability.Laws.Gumbel\n" + doc
+    assert not records.placement("MathFinLib/Probability/Brownian/Path.lean", doc, roots)
+
+
+def test_an_edited_module_is_asked_for_the_sections_it_lacks():
+    bare = "/-!\n# T\n\n## Tags\n-/\n"
+    (hint,) = records.placement("MathFinLib/Risk/Expectile.lean", bare, bare + "theorem a : p := q\n")
+    assert "no `## References`" in hint and "`## Tags`" not in hint
+    assert not records.placement("MathFinLibTest/Readme.lean", bare, bare + "\n")
+    assert not records.placement("MathFinLib/AxiomAudit.lean", bare, bare + "\n")
+
+
 def test_the_records_check_separates_advice_from_refusals(tmp_path):
     base, work = tmp_path / "base", tmp_path / "work"
     for root in (base, work):

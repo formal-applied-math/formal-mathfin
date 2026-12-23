@@ -115,6 +115,30 @@ def style(before: str, after: str, strip) -> list[str]:
             for pattern, advice in STYLE for m in pattern.finditer(code) if m[0] not in old]
 
 
+LIMBS = ("Models", "Risk", "Choice", "Insurance", "Markets")
+IMPORT = re.compile(r"^(?:public )?import (MathFinLib\.\S+)", re.M)
+
+
+def placement(path: str, before: str, after: str) -> list[str]:
+    """What an edited library module leaves for a reader to find: a borrowed lemma, a missing section."""
+    parts, advice = path.removesuffix(".lean").split("/"), []
+    if parts[0] != "MathFinLib" or len(parts) < 3 or not before:
+        return []
+    families = {tuple(m.split(".")[1:3]) for m in IMPORT.findall(before)} | {tuple(parts[1:3])}
+    borrowed = [m for m in dict.fromkeys(IMPORT.findall(after))
+                if parts[1] in LIMBS and m.split(".")[1] == parts[1] and tuple(m.split(".")[1:3]) not in families]
+    if borrowed:
+        advice.append(f"now imports {', '.join(borrowed)} from other subjects. If what you take from one of them says "
+                      "nothing about its subject, move it unchanged to the module that owns the concept, for "
+                      "example under MathFinLib/Probability, and import that one in both places")
+    doc = re.search(r"/-!(.*?)-/", after, re.S)
+    lost = [s for s in ("References", "Tags") if not doc or not re.search(rf"^## {s}[ \t]*$", doc[1], re.M)]
+    if lost:
+        advice.append("has no " + " and no ".join(f"`## {s}`" for s in lost) + " in its module docstring. You are "
+                      "editing it, so complete it with keys that docs/references.bib already has")
+    return advice
+
+
 APPLICATIONS = "MathFinLibExamples/Applications/"
 HEADINGS = ("Main results", "References", "Tags")
 

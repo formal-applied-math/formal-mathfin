@@ -339,6 +339,12 @@ counts as a fresh solution. The result still needs review against the new main.
 
 ## Scope of the evidence
 
+Three readers who advance do not settle quality. On 23 December 2026 a proof that three readers had
+advanced was read again by three new ones after its example gained a list of references. They sent it back with ten
+requests, none about the truth of the theorem, and some of them right. A fresh reader nearly always finds more, so
+inside one job later readers check the earlier requests and add only an error they can name. The rules a
+program can see are told to the author before anyone reads. The rest is for the maintainer.
+
 The controller accepts library, application, public test, benchmark and documentation sources within
 the limits above. It assembles in a disposable Git clone with full attribution history. The author
 cannot write the external consumer, the checker or the ledger.

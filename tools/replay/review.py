@@ -96,7 +96,8 @@ Report the claim you found and concrete evidence with file and declaration names
 In fixes put everything needed before acceptance, one item each, with the file and what to do. A fix
 is needed where a statement or its prose is false or says more than is proved, where work repeats what
 the library already has, where a repository rule is broken, or where a caller cannot use the result.
-List them all now, small ones included. The author has few rounds, and later readers take what you
+Never ask one model's module to import another model's for a general lemma. Ask to move the lemma to the
+module that owns the concept. List them all now, small ones included. The author has few rounds, and later readers take what you
 pass over as accepted. In upgrade put the most valuable improvement that is not needed for acceptance.
 Choose advance exactly when fixes is empty and you would send the work to the maintainer. Choose
 revise when fixes has any item, and stop for a wrong or underspecified assignment.
