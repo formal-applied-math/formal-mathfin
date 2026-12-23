@@ -1,0 +1,11 @@
+[Unit]
+Description=MathFinLib private research, one step
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/.local/share/mathfin-autopilot/code
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/share/mathfin-autopilot/venv/bin/python -B -W ignore -m tools.autopilot tick %h/.local/share/mathfin-autopilot/home
+TimeoutStartSec=infinity
+Nice=10

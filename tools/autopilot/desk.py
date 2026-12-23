@@ -1,0 +1,201 @@
+"""The runner's private folder: settings, one record per investigation, limits and housekeeping."""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import fcntl
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from tools.discovery import agenda
+from tools.replay import author, engine, interactive, prepare, queue
+from tools.verify import layers
+
+DEFAULTS = dict(author=engine.DEFAULT, reader=engine.DEFAULT, calls=28, weekly_calls=84,
+                weekly_usd=50, free_gb=25, wait_lean=6 * 3600, standing=True)
+WEEK = 7 * 24 * 3600
+# An ending that says something about the machine or the provider, and nothing about the mathematics.
+FAULTS = {"interrupted", "stuck"}
+NAME = re.compile(r"[a-z][a-z0-9-]{0,59}")
+AREAS = {
+    "Choice": "portfolio choice, utility and performance",
+    "Insurance": "insurance premiums, reserves and ruin",
+    "Markets": "market microstructure, execution and automated market makers",
+    "Models": "pricing models for equities, rates, credit and volatility",
+    "Pricing": "the pricing functional, arbitrage, numeraires and hedging",
+    "Probability": "the martingale and Brownian tools the finance results rest on",
+    "Risk": "risk measures, aggregation and credit risk",
+}
+REMIT = """Identify a consequential new result about {topic} that would improve this library.
+Work in the {area} layer. Find where an assumption has economic bite, a model fails or two existing
+pieces can do more together. Prefer a theorem whose proof a financial mathematician would care to read.
+Demand an observable consequence that separates it from a tempting weaker version. Decline a
+repackaging, a counting exercise or a routine algebraic corollary. Distinguish a new library
+contribution from a new discovery for the field.
+"""
+
+
+def settings(home: Path) -> dict:
+    if not home.is_absolute() or home.resolve().is_relative_to(author.REPO):
+        raise ValueError("Use a private folder outside the checkout")
+    given = json.loads((home / "config.json").read_text())
+    if unknown := set(given) - set(DEFAULTS) - {"contributor"}:
+        raise ValueError("Unknown settings: " + ", ".join(sorted(unknown)))
+    cfg = DEFAULTS | given
+    if not isinstance(cfg.get("contributor"), str) or not cfg["contributor"].strip():
+        raise ValueError("Name the contributor for new files")
+    for role in engine.ROLES:
+        engine.valid(cfg[role])
+    numbers = ("calls", "weekly_calls", "free_gb", "wait_lean")
+    if any(type(cfg[k]) is not int or cfg[k] < 0 for k in numbers) or not 13 <= cfg["calls"] <= 32:
+        raise ValueError("Use whole numbers, and 13 to 32 calls for one investigation")
+    if type(cfg["weekly_usd"]) not in (int, float) or cfg["weekly_usd"] <= 0:
+        raise ValueError("Set a weekly spending limit")
+    if cfg["wait_lean"] > interactive.MAX_WAIT or type(cfg["standing"]) is not bool:
+        raise ValueError("Wait at most 12 hours for Lean, and set standing to true or false")
+    return cfg
+
+
+@contextmanager
+def locked(home: Path):
+    """One runner at a time. A second one leaves at once."""
+    for name in ("inbox", "records", "work", "outbox"):
+        (home / name).mkdir(mode=0o700, exist_ok=True)
+    with (home / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+
+
+def records(home: Path) -> dict[str, dict]:
+    return {p.stem: json.loads(p.read_text()) for p in sorted((home / "records").glob("*.json"))}
+
+
+def save(home: Path, name: str, record: dict, **changes) -> None:
+    record.update(changes)
+    queue.write(home / "records" / f"{name}.json",
+                (json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode())
+
+
+def spending(home: Path, now: float) -> dict:
+    """Count the model receipts themselves, so a lost summary cannot hide a call."""
+    calls, usd = 0, 0.0
+    for path in (home / "work").glob("*/**/*receipt.json"):
+        if path.stat().st_mtime >= now - WEEK:
+            calls += 1
+            usd += json.loads(path.read_text()).get("cost_usd") or 0
+    return dict(calls=calls, usd=round(usd, 2))
+
+
+def obstacle(home: Path, cfg: dict, now: float) -> str | None:
+    """Why no new investigation may start now. An open one always continues inside its own limit."""
+    if (home / "DRAIN").exists():
+        return "asked to finish what is open and start nothing new"
+    used, free = spending(home, now), shutil.disk_usage(home).free // 10 ** 9
+    if used["calls"] + cfg["calls"] > cfg["weekly_calls"]:
+        return f"{used['calls']} of {cfg['weekly_calls']} weekly calls are used"
+    if used["usd"] >= cfg["weekly_usd"]:
+        return f"${used['usd']} of ${cfg['weekly_usd']} is spent this week"
+    if free < cfg["free_gb"]:
+        return f"only {free} GB of disk is free, and the limit is {cfg['free_gb']} GB"
+    return None
+
+
+def fault_run(home: Path) -> list[str]:
+    """Three machine faults in a row, not yet acknowledged, stop the runner until someone looks."""
+    done = sorted(((r["closed"], n, r) for n, r in records(home).items() if r["stage"] == "closed"),
+                  key=lambda v: v[:2])[-3:]
+    if len(done) == 3 and all(r["outcome"] in FAULTS and not r.get("seen") for _, _, r in done):
+        return [n for _, n, _ in done]
+    return []
+
+
+def waiting(home: Path) -> list[Path]:
+    """Requests in name order. One that was set aside stays out until its problem.txt is removed."""
+    known = set(records(home))
+    return [p for p in sorted((home / "inbox").iterdir()) if p.is_dir() and p.name not in known
+            and (p / "remit.txt").is_file() and not (p / "problem.txt").exists()]
+
+
+def request(folder: Path) -> tuple[str, str, list[str]]:
+    if not NAME.fullmatch(folder.name) or folder.name == "jobs":
+        raise ValueError("Name the folder in lower case, digits and hyphens, starting with a letter")
+    topic = (folder / "remit.txt").read_text()
+    source, exclude = folder / "source.txt", folder / "exclude.json"
+    text = source.read_text() if source.is_file() else ""
+    names = json.loads(exclude.read_text()) if exclude.is_file() else []
+    if not topic.strip() or (source.is_file() and not 30 <= len(text.strip()) <= 30000):
+        raise ValueError("Give a remit, and a source of 30 to 30000 characters if there is one")
+    if not isinstance(names, list) or any(not isinstance(n, str) for n in names):
+        raise ValueError("exclude.json must be a list of module names")
+    return topic, text, names
+
+
+def next_area(home: Path, base: str, index: Path) -> tuple[str, list[str]] | None:
+    """The area rested longest that still has three modules no earlier standing question used."""
+    past = records(home).values()
+    used = {r["module"] for r in past if r.get("module")}
+    options = {o["module"] for o in agenda.inventory(base, index, used)["options"]}
+    last = {area: max((r["opened"] for r in past if r.get("area") == area), default=0) for area in AREAS}
+    for area in sorted(AREAS, key=lambda a: (last[a], a)):
+        inside = {m for m in options if layers.layer(m) == area}
+        if len(inside) >= 3:
+            return area, sorted((options - inside) | used)
+    return None
+
+
+def fetch() -> str:
+    subprocess.run(["git", "fetch", "--quiet", "origin", "main"], cwd=author.REPO, check=True, timeout=300)
+    return subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=author.REPO, text=True,
+                                   timeout=30).strip()
+
+
+def has_image(image: str) -> bool:
+    return subprocess.run(["docker", "image", "inspect", image], capture_output=True,
+                          timeout=60).returncode == 0
+
+
+def references(home: Path, base: str) -> Path:
+    """Remember which images the runner itself pulled. It may delete those later and no others."""
+    image = f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}"
+    ours = home / "images.json"
+    pulled = json.loads(ours.read_text()) if ours.exists() else []
+    if image not in pulled and not has_image(image):
+        queue.write(ours, (json.dumps([*pulled, image], indent=2) + "\n").encode())
+    context = prepare.references(home / "work", base)
+    if not has_image(image):
+        subprocess.run(["docker", "pull", "--quiet", image], check=True, timeout=3600)
+    return context
+
+
+def consistent(base: str, tracker: Path) -> bool:
+    """A base that already fails the blueprint and issues check would fail every submission on it."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "base"
+        author.snapshot(base, tree)
+        checked = subprocess.run([sys.executable, "-B", "-m", "tools.verify.blueprint_issues", "check",
+                                  "--branch", "--issues", tracker], cwd=tree, capture_output=True, timeout=300)
+    return checked.returncode == 0
+
+
+def tidy(home: Path) -> None:
+    """Drop the sources and images of closed investigations. Their records and indexes stay."""
+    needed = {b for r in records(home).values() if r["stage"] != "closed"
+              for b in (r.get("base"), r.get("head")) if b}
+    for path in (home / "work").iterdir():
+        if re.fullmatch(r"[0-9a-f]{40}", path.name) and path.name not in needed:
+            (home / "indexes").mkdir(mode=0o700, exist_ok=True)
+            shutil.copyfile(path / "decl-index.json", home / "indexes" / f"{path.name}.json")
+            shutil.rmtree(path)
+    ours = home / "images.json"
+    if ours.exists():
+        kept = []
+        for image in json.loads(ours.read_text()):
+            # Docker refuses to remove an image that a container still uses. Try again next time.
+            if image.rsplit(":", 1)[1] in needed or (has_image(image) and subprocess.run(
+                    ["docker", "image", "rm", image], capture_output=True, timeout=300).returncode):
+                kept.append(image)
+        queue.write(ours, (json.dumps(kept, indent=2) + "\n").encode())

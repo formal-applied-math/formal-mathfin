@@ -1,0 +1,359 @@
+"""The unattended runner: what it does when a call is refused, a step keeps failing or main moves."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+import pytest
+
+from tools.autopilot import desk, report, runner
+from tools.replay import engine, integrate, interactive
+
+BASE, HEAD = "a" * 40, "b" * 40
+PROPOSAL = dict(module="MathFinLib.Risk.X", question="How large is the loss?", baseline="MathFinLib.old",
+                hypotheses="A finite horizon.", economic_use="A desk sizes its buffer.")
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    root = tmp_path / "home"
+    root.mkdir()
+    (root / "config.json").write_text(json.dumps(dict(contributor="A Person", free_gb=0)))
+    with desk.locked(root):
+        pass
+    monkeypatch.setattr(desk, "fetch", lambda: BASE)
+    monkeypatch.setattr(desk, "references", lambda home, base: home / "work" / base)
+    monkeypatch.setattr(desk, "consistent", lambda base, tracker: True)
+    monkeypatch.setattr(desk, "next_area", lambda home, base, index: ("Risk", []))
+    monkeypatch.setattr(runner.prepare, "tracker", lambda: b"[]")
+    monkeypatch.setattr(runner.session, "plan", lambda book, *a, **k: (book / "plan.json").write_text("{}"))
+    return root
+
+
+def write(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value))
+
+
+def turn(book: Path, role: str, state: str = "turn_completed", **extra) -> None:
+    write(book / f"turn-{role}/reservation.json", {})
+    write(book / f"turn-{role}/receipt.json", dict(state=state, **extra))
+
+
+def job(book: Path, phase: str, **extra) -> None:
+    write(book / "jobs/investigation/state.json",
+          dict(phase=phase, calls=1, round=1, note="", source="round-1/source.patch") | extra)
+
+
+def plays(monkeypatch, *acts):
+    """Each tick runs the next act on the open notebook. The last one repeats."""
+    calls = []
+
+    def run(book, wait):
+        calls.append(book)
+        return acts[min(len(calls), len(acts)) - 1](book)
+
+    monkeypatch.setattr(runner.cycle, "run", run)
+    return calls
+
+
+def request(home: Path, name: str, remit: str = "Study a bound.", **files) -> None:
+    folder = home / "inbox" / name
+    folder.mkdir()
+    (folder / "remit.txt").write_text(remit)
+    for file, text in files.items():
+        (folder / file.replace("_", ".")).write_text(text)
+
+
+def only(home: Path) -> dict:
+    (record,) = desk.records(home).values()
+    return record
+
+
+def test_a_request_comes_before_a_standing_question(home, monkeypatch):
+    plays(monkeypatch, lambda b: write(b / "declined.json", dict(assessment="Already in the library.")) or 3)
+    request(home, "kelly-costs")
+    runner.tick(home)
+    assert only(home)["outcome"] == "declined" and only(home)["area"] is None
+    assert "Already in the library." in (home / "outbox/kelly-costs/REPORT.md").read_text()
+    runner.tick(home)
+    later = [n for n in desk.records(home) if n.startswith("risk-")]
+    assert len(later) == 1 and desk.records(home)[later[0]]["area"] == "Risk"
+
+
+def test_a_bad_request_is_set_aside_and_the_next_one_runs(home, monkeypatch):
+    plays(monkeypatch, lambda b: turn(b, "propose-1") or 2)
+    request(home, "Bad Name")
+    request(home, "a-empty", "  ")
+    request(home, "a-list", exclude_json='{"no": 1}')
+    request(home, "b-good")
+    runner.tick(home)
+    assert list(desk.records(home)) == ["b-good"]
+    assert {p.parent.name for p in home.glob("inbox/*/problem.txt")} == {"Bad Name", "a-empty", "a-list"}
+
+
+def test_a_request_the_planner_cannot_accept_is_set_aside(home, monkeypatch):
+    def plan(book, *a, **k):
+        raise ValueError("Too few distinct eligible modules")
+
+    monkeypatch.setattr(runner.session, "plan", plan)
+    request(home, "narrow")
+    runner.tick(home)
+    assert not desk.records(home) and "Too few" in (home / "inbox/narrow/problem.txt").read_text()
+
+
+def test_a_refused_call_waits_longer_each_time_and_is_never_a_fault(home, monkeypatch):
+    def refuse(book):
+        (book / f"refused-{1 + len(list(book.glob('refused-*')))}-select").mkdir()
+        raise engine.Refused("usage limit")
+
+    calls, waits = plays(monkeypatch, refuse), []
+    for _ in range(8):
+        runner.tick(home)
+        name, record = next(iter(desk.records(home).items()))
+        waits.append(round(record["not_before"] - time.time()))
+        runner.tick(home)                                   # Too early. Nothing is asked.
+        desk.save(home, name, record, not_before=0)
+    assert len(calls) == 8 and record["stage"] == "research" and record["stalls"] == 0
+    assert waits[:3] == pytest.approx([900, 1800, 3600], abs=5) and max(waits) <= runner.LONGEST
+
+
+def test_three_steps_without_progress_end_the_investigation(home, monkeypatch):
+    def fail(book):
+        # The queue stamps a time on its checkpoint even when nothing was done.
+        job(book, "check", time=time.time_ns(), note="Verifier unavailable")
+        return 2
+
+    plays(monkeypatch, fail)
+    for _ in range(4):
+        runner.tick(home)
+    record = only(home)
+    assert record["outcome"] == "stuck" and record["reason"] == "Verifier unavailable"
+
+
+def test_progress_and_a_busy_compiler_do_not_count_as_stalls(home, monkeypatch):
+    def busy(book):
+        raise interactive.SlotBusy("Local Lean slot locked")
+
+    def work(book):
+        turn(book, f"draft-{1 + len(list(book.glob('turn-*')))}")
+        raise RuntimeError("provider hiccup")
+
+    plays(monkeypatch, busy, busy, busy, busy, work, work, work, work)
+    for _ in range(8):
+        runner.tick(home)
+    assert only(home)["stage"] == "research" and only(home)["stalls"] == 0
+
+
+@pytest.mark.parametrize("lose", [
+    lambda b: write(b / "turn-select/reservation.json", {}),
+    lambda b: turn(b, "select", "execution_error"),
+    lambda b: job(b, "calling"),
+    lambda b: job(b, "interrupted")])
+def test_a_lost_paid_call_ends_the_investigation_and_is_not_repeated(home, monkeypatch, lose):
+    calls = plays(monkeypatch, lambda b: lose(b) or 2)
+    runner.tick(home)
+    assert only(home)["outcome"] == "interrupted" and len(calls) == 1
+
+
+def test_three_machine_faults_in_a_row_stop_the_runner_until_acknowledged(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: job(b, "interrupted") or 2)
+    for _ in range(3):
+        runner.tick(home)
+    with pytest.raises(RuntimeError, match="Three machine faults"):
+        runner.tick(home)
+    assert len(calls) == 3 and len(runner.status(home)["faults"]) == 3
+    runner.acknowledge(home)
+    runner.tick(home)
+    assert len(calls) == 4
+
+
+def test_mathematical_failures_never_stop_the_runner(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: job(b, "exhausted") or 3)
+    for _ in range(5):
+        runner.tick(home)
+    assert len(calls) == 5 and not desk.fault_run(home)
+
+
+def test_limits_hold_a_new_question_but_never_an_open_one(home, monkeypatch):
+    (home / "config.json").write_text(json.dumps(dict(contributor="A", free_gb=0, calls=13, weekly_calls=20)))
+
+    def work(book):
+        for i in range(10):
+            turn(book, f"draft-{i}", cost_usd=1.5)
+        return 2
+
+    calls = plays(monkeypatch, work, lambda b: job(b, "blocked") or 3)
+    runner.tick(home)
+    assert desk.spending(home, time.time()) == dict(calls=10, usd=15.0)
+    runner.tick(home)
+    assert only(home)["outcome"] == "blocked" and len(calls) == 2
+    runner.tick(home)
+    assert len(calls) == 2 and "10 of 20 weekly calls" in runner.status(home)["obstacle"]
+    old = time.time() - desk.WEEK - 60
+    for path in home.rglob("receipt.json"):
+        os.utime(path, (old, old))
+    runner.tick(home)
+    assert len(calls) == 3
+
+
+def test_nothing_starts_on_a_base_whose_records_disagree(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: 2)
+    monkeypatch.setattr(desk, "consistent", lambda base, tracker: False)
+    runner.tick(home)
+    assert not calls and not desk.records(home)
+
+
+def test_stop_reaches_the_open_notebook_and_go_resumes_it(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: turn(b, "propose-1") or 2)
+    runner.tick(home)
+    runner.pause(home, True)
+    (home / "STOP").unlink()
+    runner.tick(home)
+    assert len(calls) == 1 and only(home)["stalls"] == 0
+    runner.pause(home, False)
+    runner.tick(home)
+    assert len(calls) == 2
+
+
+def test_drain_finishes_the_open_investigation_and_starts_no_other(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: turn(b, "propose-1") or 2, lambda b: job(b, "exhausted") or 3)
+    runner.tick(home)
+    (home / "DRAIN").touch()
+    for _ in range(3):
+        runner.tick(home)
+    assert len(calls) == 2 and only(home)["outcome"] == "exhausted"
+    runner.pause(home, False)
+    runner.tick(home)
+    assert len(calls) == 3
+
+
+@pytest.fixture
+def advanced(home, monkeypatch):
+    """An investigation whose readers advanced it."""
+    def win(book):
+        write(book / "selected.json", dict(proposal=PROPOSAL))
+        write(book / "jobs/handoff.json", dict(selected="design-1"))
+        write(book / "design-1/draft.json", dict(target="MathFinLib.new", interface="∀ x : ℝ, 0 ≤ x ^ 2"))
+        write(book / "jobs/investigation/job.json", dict(base=BASE, files=[]))
+        folder = book / "jobs/investigation/round-1"
+        folder.mkdir(parents=True)
+        (folder / "source.patch").write_bytes(b"source")
+        (folder / "verified.patch").write_bytes(b"verified")
+        for name in ("task.txt", "Consumer.lean", "interface.txt"):
+            (folder.parent / name).write_text("x")
+        for lens in ("economics", "reuse", "register"):
+            write(folder / f"{lens}.json", dict(decision="advance", claim="C", evidence="E", upgrade="U"))
+        job(book, "maintainer_review")
+        return 0
+
+    plays(monkeypatch, win)
+    monkeypatch.setattr(runner.queue, "read_job", lambda root: {})
+    monkeypatch.setattr(runner.queue, "check_state", lambda *a: None)
+    monkeypatch.setattr(runner.prepare, "prepare", lambda parent, given, pin: (
+        parent / "jobs" / given.name).mkdir(parents=True))
+    return home
+
+
+def test_a_result_on_current_main_is_delivered_with_its_evidence(advanced):
+    runner.tick(advanced)
+    record, name = only(advanced), next(iter(desk.records(advanced)))
+    text = (advanced / "outbox" / name / "REPORT.md").read_text()
+    assert record["outcome"] == "ready" and record["module"] == PROPOSAL["module"]
+    assert Path(record["patch"]).read_bytes() == b"verified"
+    assert all(s in text for s in ("MathFinLib.new", "0 ≤ x ^ 2", "Reader: economics (advance)", "git apply"))
+    assert runner.status(advanced)["to_review"] == [name]
+    (advanced / "outbox" / name / "reviewed").touch()
+    assert not runner.status(advanced)["to_review"]
+
+
+@pytest.mark.parametrize("error, outcome, patch", [
+    (None, "ready", b"rechecked"),
+    (integrate.ScopeError("Main changed the same lines of docs/coverage.md"), "merge by hand", b"verified"),
+    (integrate.Rejected("Failed: ratchet"), "fails on main", b"verified")])
+def test_main_moved_while_the_proof_was_written(advanced, monkeypatch, error, outcome, patch):
+    monkeypatch.setattr(desk, "fetch", lambda: BASE if not desk.records(advanced) else HEAD)
+
+    def check(root, source, out):
+        assert source.read_bytes() == b"source"
+        if error:
+            raise error
+        out.mkdir(parents=True)
+        (out / "rechecked.patch").write_bytes(b"rechecked")
+
+    monkeypatch.setattr(runner.recheck, "recheck", check)
+    runner.tick(advanced)
+    record = only(advanced)
+    assert record["outcome"] == outcome and record["head"] == HEAD
+    assert Path(record["patch"]).read_bytes() == patch
+
+
+def test_a_recheck_waits_for_main_to_build_and_for_the_compiler(advanced, monkeypatch):
+    monkeypatch.setattr(desk, "fetch", lambda: BASE if not desk.records(advanced) else HEAD)
+    monkeypatch.setattr(runner.recheck, "recheck", lambda *a: (_ for _ in ()).throw(integrate.Busy("locked")))
+    good = desk.references
+
+    def unbuilt(home, base):
+        raise RuntimeError("Main has no successful build at this commit yet")
+
+    runner.tick(advanced)
+    monkeypatch.setattr(desk, "references", unbuilt)
+    for _ in range(5):
+        runner.tick(advanced)
+    assert only(advanced)["stage"] == "recheck" and only(advanced)["stalls"] == 0
+    # A check that runs and breaks gets three tries.
+    monkeypatch.setattr(desk, "references", good)
+    monkeypatch.setattr(runner.recheck, "recheck", lambda *a: (_ for _ in ()).throw(RuntimeError("no space")))
+    for _ in range(3):
+        runner.tick(advanced)
+    assert only(advanced)["outcome"] == "not rechecked" and only(advanced)["reason"] == "no space"
+
+
+def test_housekeeping_removes_only_what_the_runner_brought(home, monkeypatch):
+    removed = []
+
+    def docker(cmd, **kw):
+        removed.append(cmd[-1]) if cmd[2] == "rm" else None
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(desk.subprocess, "run", docker)
+    image = "ghcr.io/formal-applied-math/mathfinlib-verify:"
+    write(home / "images.json", [image + BASE, image + HEAD])
+    for sha in (BASE, HEAD, "c" * 40):
+        write(home / "work" / sha / "decl-index.json", {})
+    desk.save(home, "open-one", dict(stage="recheck", base=BASE))
+    desk.save(home, "old-one", dict(stage="closed", base=HEAD))
+    (home / "work/old-one").mkdir()
+    desk.tidy(home)
+    assert removed == [image + HEAD] and json.loads((home / "images.json").read_text()) == [image + BASE]
+    assert {p.name for p in (home / "work").iterdir()} == {BASE, "old-one"}
+    assert {p.stem for p in (home / "indexes").iterdir()} == {HEAD, "c" * 40}
+
+
+def test_two_runners_cannot_share_a_folder(home, capsys, monkeypatch):
+    with desk.locked(home):
+        monkeypatch.setattr("sys.argv", ["autopilot", "tick", str(home)])
+        assert runner.main() == 0
+    assert "another runner" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("change", [dict(calls=40), dict(weekly_usd=0), dict(author="gpt"), dict(contributor=" "),
+                                    dict(surprise=1), dict(wait_lean=10 ** 6)])
+def test_settings_are_checked_before_anything_runs(home, change):
+    (home / "config.json").write_text(json.dumps(dict(contributor="A Person") | change))
+    with pytest.raises(ValueError):
+        desk.settings(home)
+
+
+def test_a_report_never_prints_raw_records(home):
+    book = home / "work/one"
+    job(book, "exhausted")
+    text = report.render("one", dict(outcome="exhausted", reason='{"economics": {"decision": "revise"}}', base=BASE), book)
+    assert '{"economics"' not in text and "open findings" in text
+
+
+def test_every_ending_has_a_headline():
+    assert desk.FAULTS < set(report.HEADLINES)
