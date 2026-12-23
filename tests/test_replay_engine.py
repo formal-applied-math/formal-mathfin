@@ -256,6 +256,17 @@ def test_the_compiler_wait_has_a_ceiling(tmp_path):
         queue.drain(tmp_path, 0, interactive.MAX_WAIT + 1)
 
 
+@pytest.mark.parametrize("head", ["", "/-- Who uses it - and why. -/\n", "/-- Doc. -/\n@[simp] ",
+                                  "/-- One. -/\ndef x := 1\n\n/-- Two.\nLines. -/\n"])
+def test_the_interface_check_stays_clear_of_the_docstring(tmp_path, head):
+    (tmp_path / "interface.txt").write_text("∀ n : ℕ, 0 ≤ n")
+    code = research.with_interface(tmp_path, f"import MathFinLib\n\n{head}theorem use : True := trivial\n",
+                                   "MathFinLib.t", assume=True)
+    own = head.rpartition("\n\n")[2]
+    assert code.endswith(f"\n\n{own}theorem use : True := trivial\n")
+    assert code.index("variable (MathFinLib.t") < code.index("example : Nonempty")
+
+
 # The tool desk
 
 
@@ -311,6 +322,33 @@ def test_the_desk_never_imports_from_the_snapshot(tmp_path, turn):
     (results / "records.py").write_text((engine.DESK.parent / "records.py").read_text())
     serve(tmp_path, turn, call("records"), call("find", terms="forward measure"))
     assert not marker.exists()
+
+
+def test_the_desk_reaches_the_supervisor_and_the_records_check(tmp_path, turn):
+    """The whole path: desk, isolated client, shared-record check, request, reply."""
+    src, _, results = turn
+    for name in ("lean.py", "records.py"):
+        (results / name).write_text((engine.DESK.parent / name).read_text())
+    for path in (results / "original/MathFinLib.lean", src / "MathFinLib.lean"):
+        path.write_text("import MathFinLib.A\n")
+    (src / "MathFinProbe.lean").write_text("theorem t : True := trivial\n")
+    (src / ".requests").mkdir()
+
+    def supervise():
+        for _ in range(200):
+            for entry in (src / ".requests").iterdir():
+                key = interactive.request(entry.name)[0]
+                (results / (key + ".json")).write_text(json.dumps(dict(log="compiled", exit=0, waited=0)))
+                return
+            time.sleep(0.05)
+
+    worker = threading.Thread(target=supervise)
+    worker.start()
+    replies = serve(tmp_path, turn, call("lean_check", path="MathFinProbe.lean"), call("records"))
+    worker.join()
+    checked, records = (replies[i]["content"][0]["text"] for i in (0, 1))
+    assert "compiled" in checked and "exit 0" in checked and not replies[0]["isError"]
+    assert "Traceback" not in checked + records and "exit 0" in records
 
 
 def test_the_desk_does_not_charge_for_the_compiler_queue(turn, monkeypatch):

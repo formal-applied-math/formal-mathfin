@@ -146,7 +146,8 @@ def with_interface(root: Path, code: str, name: str, *, assume: bool = False,
     if not statement or re.search(r"\b(?:sorry|admit|axiom|run_cmd|native_decide)\b|(?m:^\s*#)",
                                   strip_comments(statement)):
         raise ValueError("Expected the proposed type in the consumer's scope")
-    decl = re.search(r"(?m)^(?:theorem|lemma)\s", code)
+    # A docstring or an attribute belongs to the theorem, so nothing may come between them.
+    decl = re.search(r"(?m)^(?:/--(?:(?!-/)[\s\S])*-/\s*)?(?:@\[[^\]]*\]\s*)*(?:theorem|lemma)\s", code)
     if not decl:
         raise ValueError("Use one top-level named theorem for interface testing")
     hypothesis = f"variable ({name} :\n  {statement})\ninclude {name}\n\n" if assume else ""

@@ -42,6 +42,8 @@ def main(target: str) -> int:
     if target == "--source-checks":
         return source_checks(original)
     if original.is_dir():
+        # Isolated mode leaves this folder off the path. The author cannot write here.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from records import diagnostics
         messages = diagnostics(original, Path.cwd())
         for message in messages:
