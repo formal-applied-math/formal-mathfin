@@ -86,7 +86,9 @@ def test_the_tag_is_read_past_a_statement_that_looks_like_its_end(root):
 
 def test_the_verifier_reads_the_generated_use_as_a_citation(tmp_path):
     index = {"MathFinLib.New.a": SimpleNamespace(kind="theorem", protected=False)}
-    assert integrate.cited_theorems(solve.consumer(["MathFinLib.New.a"]), index) == {"MathFinLib.New.a"}
+    text = solve.consumer(["MathFinLib.New.a"])
+    assert integrate.cited_theorems(text, index) == {"MathFinLib.New.a"}
+    assert "alias use0 := MathFinLib.New.a" in text  # an example alone compiles to a file with nothing to audit
 
 
 def test_the_lock_exists_before_a_container_that_mounts_it_starts(tmp_path, monkeypatch):

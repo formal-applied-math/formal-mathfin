@@ -239,8 +239,9 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
 
 
 def consumer(names: list[str]) -> str:
-    """A use of each result from outside the library, in a form ``integrate.check_use`` reads as a citation."""
-    return "import MathFinLib\n\n" + "".join(f"example := @{n}\n" for n in names)
+    """A use of each result from outside the library. The verifier's text scan reads the ``example`` as a citation,
+    and its audit of the compiled file needs the constant that only the ``alias`` leaves."""
+    return "import MathFinLib\n\n" + "".join(f"alias use{i} := {n}\nexample := @{n}\n" for i, n in enumerate(names))
 
 
 def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
