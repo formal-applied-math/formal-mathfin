@@ -8037,3 +8037,110 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.theta_gamma_le_value_sub_sum_holdingGain
+
+/-! ### Stochastic exponential with jumps, jump-diffusion with paths (2026-12-23) -/
+
+/-- info: 'MathFinLib.covariation_integral_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.covariation_integral_ae_eq
+
+/-- info: 'MathFinLib.stochasticExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.stochasticExp
+
+/-- info: 'MathFinLib.ae_summable_stochasticExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_summable_stochasticExp
+
+/-- info: 'MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp
+
+/-- info: 'MathFinLib.exists_eq_stochasticExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_eq_stochasticExp
+
+/-- info: 'MathFinLib.stochasticExp_mul_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.stochasticExp_mul_ae_eq
+
+/-- info: 'MathFinLib.ae_stochasticExp_pos_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_stochasticExp_pos_iff
+
+/-- info: 'MathFinLib.exists_stochasticExp_mul_eq_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_stochasticExp_mul_eq_one
+
+/-- info: 'MathFinLib.eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog
+
+/-- info: 'MathFinLib.isLocalMartingale_of_eq_mul_stochasticExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLocalMartingale_of_eq_mul_stochasticExp
+
+/-- info: 'MathFinLib.IsLocalBracket.stochasticExp_ae_eq_contDoleansExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsLocalBracket.stochasticExp_ae_eq_contDoleansExp
+
+/-- info: 'MathFinLib.exists_isPoissonProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isPoissonProcess
+
+/-- info: 'MathFinLib.jumpDiffusionHyp_and_hasLaw_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.jumpDiffusionHyp_and_hasLaw_iff
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.jumpDiffusionProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.jumpDiffusionProcess
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.jumpDiffusionHyp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.jumpDiffusionHyp
+
+/-- info: 'MathFinLib.exists_jumpDiffusionDrivers' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_jumpDiffusionDrivers
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.measure_exists_stochasticExp_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.measure_exists_stochasticExp_nonpos

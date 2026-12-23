@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -40,6 +40,8 @@ the expectation over the jump sizes written against their law.
 
 ## Main results
 
+* `jumpDiffusionHyp_and_hasLaw_iff`: `JumpDiffusionHyp` with jumps of law `ν` says that the joint
+  law of the diffusion sample, the count and the log-jump sizes is `jumpDiffusionMeasure Λ ν`.
 * `jumpDiffusionHyp_canonical`: the coordinates of `ℝ × ℕ × (ℕ → ℝ)` under
   `N(0, 1) ⊗ Poisson(Λ) ⊗ ν^ℕ` satisfy `JumpDiffusionHyp`, and each jump size has law `ν`.
 * `JumpDiffusionHyp.call_eq_integral_infinitePi`: the call as an integral against `Poisson(Λ)`
@@ -73,6 +75,48 @@ instance isProbabilityMeasure_jumpDiffusionMeasure (Λ : ℝ≥0) (ν : Measure 
   unfold jumpDiffusionMeasure
   infer_instance
 
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Λ : ℝ≥0} {Z : Ω → ℝ}
+  {N : Ω → ℕ} {J : ℕ → Ω → ℝ}
+
+/-- The jump sizes of a jump-diffusion form an i.i.d. sequence: their joint law is `ν^ℕ`, with
+`ν` the law of `J₀`. -/
+lemma JumpDiffusionHyp.map_jumps (h : JumpDiffusionHyp Q Λ Z N J) :
+    Q.map (fun ω i ↦ J i ω) = Measure.infinitePi fun _ : ℕ ↦ Q.map (J 0) := by
+  rw [h.J_indep.map_fun_eq_infinitePi_map₀' h.aemeasurable_J]
+  congr 1
+  funext i
+  exact (h.J_ident i).map_eq
+
+/-- **The hypotheses on a jump-diffusion are a statement about one law.** Random variables `Z`, `N`
+and `J` satisfy `JumpDiffusionHyp`, with log-jump sizes of law `ν`, if and only if the joint law of
+`(Z, N, (J 0, J 1, …))` is the canonical one, `jumpDiffusionMeasure Λ ν`. -/
+theorem jumpDiffusionHyp_and_hasLaw_iff [IsProbabilityMeasure Q] {ν : Measure ℝ}
+    [IsProbabilityMeasure ν] : (JumpDiffusionHyp Q Λ Z N J ∧ HasLaw (J 0) ν Q) ↔
+      HasLaw (fun ω ↦ (Z ω, N ω, fun i ↦ J i ω)) (jumpDiffusionMeasure Λ ν) Q := by
+  constructor
+  · rintro ⟨h, hν⟩
+    have hJ : HasLaw (fun ω i ↦ J i ω) (Measure.infinitePi fun _ : ℕ ↦ ν) Q :=
+      ⟨h.aemeasurable_jumps, by rw [h.map_jumps, hν.map_eq]⟩
+    exact h.Z_indep_jumps.hasLaw_prod h.Z_law (h.N_indep_J.hasLaw_prod h.N_law hJ)
+  · intro h
+    have hZ : HasLaw Z (gaussianReal 0 1) Q := measurePreserving_fst.fun_comp_hasLaw h
+    have hNJ : HasLaw (fun ω ↦ (N ω, fun i ↦ J i ω))
+        ((poissonMeasure Λ).prod (Measure.infinitePi fun _ : ℕ ↦ ν)) Q :=
+      measurePreserving_snd.fun_comp_hasLaw h
+    have hN : HasLaw N (poissonMeasure Λ) Q := measurePreserving_fst.fun_comp_hasLaw hNJ
+    have hJ : HasLaw (fun ω i ↦ J i ω) (Measure.infinitePi fun _ : ℕ ↦ ν) Q :=
+      measurePreserving_snd.fun_comp_hasLaw hNJ
+    have hJi (i : ℕ) : HasLaw (J i) ν Q :=
+      (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) i).fun_comp_hasLaw hJ
+    have h1 : IndepFun Z (fun ω ↦ (N ω, fun i ↦ J i ω)) Q :=
+      (indepFun_iff_hasLaw_prodMk_prod hZ hNJ).2 h
+    have h2 : IndepFun N (fun ω i ↦ J i ω) Q := (indepFun_iff_hasLaw_prodMk_prod hN hJ).2 hNJ
+    refine ⟨⟨hZ, hN, ?_, fun i ↦ (hJi i).identDistrib (hJi 0), h1.comp measurable_id measurable_snd,
+      indepFun_prodMk_of_indepFun_prodMk hZ.aemeasurable hN.aemeasurable hJ.aemeasurable h1 h2⟩,
+      hJi 0⟩
+    rw [iIndepFun_iff_map_fun_eq_infinitePi_map₀' fun i ↦ (hJi i).aemeasurable, hJ.map_eq]
+    exact congrArg _ (funext fun i ↦ (hJi i).map_eq.symm)
+
 /-- **The jump-diffusion model exists**, for every expected jump count `Λ` and every jump law `ν`:
 under `jumpDiffusionMeasure Λ ν` the coordinates (the diffusion sample, the jump count and the
 log-jump sizes) satisfy `JumpDiffusionHyp`, and each jump size has law `ν`. -/
@@ -80,37 +124,9 @@ theorem jumpDiffusionHyp_canonical (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabil
     JumpDiffusionHyp (jumpDiffusionMeasure Λ ν) Λ (fun ω ↦ ω.1) (fun ω ↦ ω.2.1)
         (fun i ω ↦ ω.2.2 i) ∧
       ∀ i, HasLaw (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.2 i) ν (jumpDiffusionMeasure Λ ν) := by
-  have hsnd : MeasurePreserving (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2) (jumpDiffusionMeasure Λ ν)
-      ((poissonMeasure Λ).prod (Measure.infinitePi fun _ : ℕ ↦ ν)) :=
-    measurePreserving_snd
-  have hsizes : MeasurePreserving (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.2) (jumpDiffusionMeasure Λ ν)
-      (Measure.infinitePi fun _ : ℕ ↦ ν) :=
-    measurePreserving_snd.comp hsnd
-  have hJm (i : ℕ) : Measurable fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.2 i :=
-    (measurable_pi_apply i).comp (measurable_snd.comp measurable_snd)
-  have hJ (i : ℕ) : HasLaw (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.2 i) ν (jumpDiffusionMeasure Λ ν) :=
-    ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) i).comp hsizes).hasLaw
-  -- the diffusion sample is independent of the count and the sizes together
-  have hZ : (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.1) ⟂ᵢ[jumpDiffusionMeasure Λ ν]
-      fun ω ↦ (ω.2.1, ω.2.2) :=
-    indepFun_prod (μ := gaussianReal 0 1)
-      (ν := (poissonMeasure Λ).prod (Measure.infinitePi fun _ : ℕ ↦ ν)) measurable_id
-      measurable_id
-  -- the count is independent of the sizes: their joint law is the product of their laws
-  have hNJ : (fun ω : ℝ × ℕ × (ℕ → ℝ) ↦ ω.2.1) ⟂ᵢ[jumpDiffusionMeasure Λ ν] fun ω ↦ ω.2.2 :=
-    (indepFun_iff_hasLaw_prodMk_prod (measurePreserving_fst.comp hsnd).hasLaw
-      hsizes.hasLaw).2 hsnd.hasLaw
-  refine ⟨⟨(measurePreserving_fst (μ := gaussianReal 0 1)).hasLaw,
-    (measurePreserving_fst.comp hsnd).hasLaw, ?_, fun i ↦ (hJ i).identDistrib (hJ 0),
-    hZ.comp measurable_id measurable_snd,
-    indepFun_prodMk_of_indepFun_prodMk measurable_fst.aemeasurable
-      (measurable_fst.comp measurable_snd).aemeasurable
-      (measurable_snd.comp measurable_snd).aemeasurable hZ hNJ⟩, hJ⟩
-  rw [iIndepFun_iff_map_fun_eq_infinitePi_map hJm]
-  refine hsizes.map_eq.trans ?_
-  congr 1
-  funext i
-  exact (hJ i).map_eq.symm
+  obtain ⟨h, h0⟩ := jumpDiffusionHyp_and_hasLaw_iff.2
+    (MeasurePreserving.id (jumpDiffusionMeasure Λ ν)).hasLaw
+  exact ⟨h, fun i ↦ ⟨h.aemeasurable_J i, (h.J_ident i).map_eq.trans h0.map_eq⟩⟩
 
 /-- On the canonical model the first log-jump size has exponential moment `∫ e^{θx} dν` at every
 `θ`: it has law `ν`. -/
@@ -145,18 +161,6 @@ lemma integrable_exp_canonical_jump {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabi
     integrable_exp_mul_canonical_jump (Λ := Λ) (ν := ν) (θ := 1) (by simpa only [one_mul] using hν)
 
 namespace JumpDiffusionHyp
-
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {Λ : ℝ≥0} {Z : Ω → ℝ}
-  {N : Ω → ℕ} {J : ℕ → Ω → ℝ}
-
-/-- The jump sizes of a jump-diffusion form an i.i.d. sequence: their joint law is `ν^ℕ`, with
-`ν` the law of `J₀`. -/
-lemma map_jumps (h : JumpDiffusionHyp Q Λ Z N J) :
-    Q.map (fun ω i ↦ J i ω) = Measure.infinitePi fun _ : ℕ ↦ Q.map (J 0) := by
-  rw [h.J_indep.map_fun_eq_infinitePi_map₀' h.aemeasurable_J]
-  congr 1
-  funext i
-  exact (h.J_ident i).map_eq
 
 /-- **The call depends only on `Λ` and the jump law.** For a jump-diffusion whose jump
 sizes have law `ν = Q.map (J 0)`, the discounted expected call payoff is the integral, against

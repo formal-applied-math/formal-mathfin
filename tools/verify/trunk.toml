@@ -87,6 +87,7 @@ candidate_processes = [
 asset_dynamics = [
   "MathFinLib.bsLogPrice",
   "MathFinLib.gbmValue",
+  "MathFinLib.jumpDiffusionPrice",
   "MathFinLib.storageSpotPrice",
   "MathFinLib.rollPriceChange",
   "MathFinLib.DeFi.gbmLogPrice",

@@ -55,6 +55,7 @@ public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.PositionLimit
+public import MathFinLibExamples.Applications.LeveragedCrash
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
 public import MathFinLibExamples.Applications.MarketValueFinancing
@@ -198,6 +199,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.DeltaHedgeJumps`: what a gap in the price costs a desk which has sold an option and
   holds the delta. Jumps never help the seller of a convex option, and a straddle marked at 8 costs
   at least 12 when the stock opens at 80 from 100 and the delta was 0.
+* `Applications.LeveragedCrash`: a position with constant leverage in a stock which can crash by
+  40%. The equity is a stochastic exponential. With leverage 2 no crash ruins it; with leverage 3
+  the first crash does, and the probability of ruin within `T` years is `1 − e^{−T/10}` at one crash
+  in ten years.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
   and a stochastic integral representation when the Itô drift vanishes.
 * `Applications.LocalVolBand`: a path-dependent volatility in [5, 25] keeps the maturity

@@ -84,8 +84,7 @@ omit [IsProbabilityMeasure μ] in
 /-- For a complete measure the null-augmented Brownian filtration is complete. -/
 theorem isComplete_augFiltration [μ.IsComplete] (hBmeas : ∀ t, Measurable (B t)) :
     (augFiltration (μ := μ) hBmeas).IsComplete μ :=
-  ⟨fun _ hs i ↦ (le_sup_right : nullsAlg mΩ μ ≤ natFiltration hBmeas i ⊔ nullsAlg mΩ μ) _
-    (MeasurableSpace.measurableSet_generateFrom ⟨measurableSet_of_null hs, hs⟩)⟩
+  isComplete_nullAugmentation _
 
 include hB hBcont
 

@@ -120,6 +120,13 @@ density is a martingale under weaker conditions. Itô's formula is proved for C�
 convex ones. In the Brownian market the hedge is not identified with an explicit integrand
 (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
 
+The linear equation `Z = Z₀ + ∫ Z₋ dX` is solved for every adapted càdlàg `X` with an integral, jumps
+included, for a finite measure and a complete filtration: up to indistinguishability its one solution
+is `Z₀` times the stochastic exponential (`eq_add_integral_iff_eq_mul_stochasticExp`,
+`Probability/Martingales/Semimartingale/StochasticExponential.lean`). The price of a jump-diffusion
+is the case where `X` is a Brownian motion with drift plus a compound Poisson sum
+(`Models/Jumps/JumpDiffusionPrice.lean`).
+
 A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
 a constant start has a continuous adapted solution, unique among the square-integrable ones
 (`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).

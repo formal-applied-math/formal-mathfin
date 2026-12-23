@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Dependence.IndepPast
 public import BrownianMotion.StochasticIntegral.ApproxSeq
 
 /-!
@@ -335,30 +336,6 @@ lemma indep_comap_of_ae_eq {β : Type*} [MeasurableSpace β] {f g : Ω → β}
   exact h _ _ ⟨C, hC, rfl⟩ hA
 
 /-! ### Filtered Brownian motion -/
-
-/-- Independence from `m₃` survives enlarging `m₁` by a σ-algebra `m₂` independent of `m₁ ⊔ m₃`:
-on the π-system of intersections `a ∩ c`, `P(a ∩ c ∩ b) = P(c) P(a ∩ b) = P(c) P(a) P(b)`. -/
-lemma indep_sup_of_indep_sup [IsProbabilityMeasure P] {m₁ m₂ m₃ : MeasurableSpace Ω}
-    (h₁ : m₁ ≤ mΩ) (h₂ : m₂ ≤ mΩ) (h₃ : m₃ ≤ mΩ) (h13 : Indep m₁ m₃ P)
-    (h2 : Indep m₂ (m₁ ⊔ m₃) P) : Indep (m₁ ⊔ m₂) m₃ P := by
-  set p : Set (Set Ω) := {s | ∃ a c, MeasurableSet[m₁] a ∧ MeasurableSet[m₂] c ∧ s = a ∩ c}
-  have hp : IsPiSystem p := by
-    rintro _ ⟨a, c, ha, hc, rfl⟩ _ ⟨a', c', ha', hc', rfl⟩ -
-    exact ⟨a ∩ a', c ∩ c', ha.inter ha', hc.inter hc', by ext; simp only [Set.mem_inter_iff]; tauto⟩
-  have hgen : m₁ ⊔ m₂ = MeasurableSpace.generateFrom p := by
-    refine le_antisymm (sup_le (fun a ha ↦ ?_) (fun c hc ↦ ?_)) (MeasurableSpace.generateFrom_le ?_)
-    · exact MeasurableSpace.measurableSet_generateFrom ⟨a, Set.univ, ha, .univ, by simp⟩
-    · exact MeasurableSpace.measurableSet_generateFrom ⟨Set.univ, c, .univ, hc, by simp⟩
-    · rintro _ ⟨a, c, ha, hc, rfl⟩
-      exact (le_sup_left (b := m₂) _ ha).inter (le_sup_right (a := m₁) _ hc)
-  refine IndepSets.indep (sup_le h₁ h₂) h₃ hp (@MeasurableSpace.isPiSystem_measurableSet Ω m₃)
-    hgen MeasurableSpace.generateFrom_measurableSet.symm ((IndepSets_iff _ _ _).2 ?_)
-  rintro _ b ⟨a, c, ha, hc, rfl⟩ hb
-  have hI := (Indep_iff _ _ _).1 h2
-  rw [show a ∩ c ∩ b = c ∩ (a ∩ b) by ext; simp only [Set.mem_inter_iff]; tauto,
-    hI _ _ hc ((le_sup_left (b := m₃) _ ha).inter (le_sup_right (a := m₁) _ hb)),
-    (Indep_iff _ _ _).1 h13 _ _ ha hb, Set.inter_comm a c, hI _ _ hc (le_sup_left (b := m₃) _ ha),
-    mul_assoc]
 
 /-- **The simple Markov property of a filtered pre-Brownian motion.** For a pre-Brownian motion
 `X` adapted to `𝓕` whose increments `X_v − X_u` are independent of `𝓕 u`

@@ -71,6 +71,7 @@ landmarks = [
   "MathFinLib.LevyCharacterization.isBrownianReal_of_localMartingale",
   "MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le",
   "MathFinLib.IsSemimartingale.exists_isIntegralOperator",
+  "MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp",
   "MathFinLib.IsIntegralOperator.isLocalMartingale",
   "MathFinLib.tendstoUcp_productSum",
   "MathFinLib.ito_formula_cadlag",
@@ -292,12 +293,13 @@ landmarks = [
 [[cell]]
 key = "valuation/jumps"
 title = "Jump models"
-blurb = "Merton and general jump diffusions, the Esscher measure, variance swaps with jumps"
+blurb = "Merton and general jump diffusions, the price process as a stochastic exponential, the Esscher measure, variance swaps with jumps"
 modules = ["MathFinLib.Models.Jumps"]
 subjects = ["MSC 91G20", "MSC 60G51"]
 landmarks = [
   "MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market", "MathFinLib.JumpDiffusionProcess.martingale_iff",
   "MathFinLib.exists_call_esscher_ne_merton", "MathFinLib.JumpDiffusion.varianceSwap_strip_sub_variance",
+  "MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral",
 ]
 
 [[cell]]

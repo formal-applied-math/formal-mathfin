@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -21,7 +21,9 @@ the interarrival times `T_k = S_{k+1} − S_k` are i.i.d. `Exp(λ)`.
 
 No strong Markov property and no joint density is used. The unit-jump property of the paths
 and the finiteness of the arrival times are not hypotheses: they follow, because the law of the
-interarrival vector charges only positive finite values.
+interarrival vector charges only positive finite values. For the jumps this is
+`IsPoissonProcess.ae_le_leftLim_add_one`: a jump of size two or more would be an interarrival time
+equal to `0`.
 
 ## Main definitions
 
@@ -34,6 +36,7 @@ interarrival vector charges only positive finite values.
   law of the partial sums of `m + 1` i.i.d. `Exp(λ)` variables.
 * `MathFinLib.IsPoissonProcess.iIndepFun_interarrival`: the interarrival times are independent.
 * `MathFinLib.IsPoissonProcess.map_interarrival`: each interarrival time is `Exp(λ)`.
+* `MathFinLib.IsPoissonProcess.ae_le_leftLim_add_one`: almost surely all jumps have size one.
 
 ## References
 
@@ -49,7 +52,7 @@ MSC 60G55, MSC 60G51
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory Set Function
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} {μ : Measure Ω}
@@ -153,5 +156,42 @@ theorem IsPoissonProcess.interarrival_iid (hP : IsPoissonProcess N rate μ) (hr 
     iIndepFun (fun k ω ↦ interarrival N k ω) μ ∧
       ∀ k, μ.map (interarrival N k) = expMeasure (rate : ℝ) :=
   ⟨hP.iIndepFun_interarrival hr, hP.map_interarrival hr⟩
+
+/-- **A Poisson process has jumps of size one**: almost surely `N_t ≤ N_{t-} + 1` for all `t`. -/
+theorem IsPoissonProcess.ae_le_leftLim_add_one (hP : IsPoissonProcess N rate μ) :
+    ∀ᵐ ω ∂μ, ∀ t, N t ω ≤ leftLim (N · ω) t + 1 := by
+  rcases eq_zero_or_pos rate with rfl | hr
+  · have h (k : ℕ) : ∀ᵐ ω ∂μ, N k ω = 0 := by
+      have h1 := hP.map_increment (zero_le (a := (k : ℝ≥0)))
+      rw [zero_mul, poissonMeasure_zero] at h1
+      have h2 : ∀ᵐ n ∂μ.map (fun ω ↦ N k ω - N 0 ω), n = 0 := by
+        rw [h1]
+        exact (ae_dirac_iff (measurableSet_eq)).2 rfl
+      filter_upwards [ae_of_ae_map ((hP.measurable k).sub (hP.measurable 0)).aemeasurable h2]
+        with ω h3
+      simpa only [Pi.sub_apply, hP.zero, tsub_zero] using h3
+    filter_upwards [ae_all_iff.2 h] with ω h t
+    obtain ⟨k, hk⟩ := exists_nat_ge t
+    exact ((hP.mono ω hk).trans_eq (h k)).trans (Nat.zero_le _)
+  -- the interarrival times are not `0`
+  have h (k : ℕ) : ∀ᵐ ω ∂μ, interarrival N k ω ≠ 0 := by
+    have h1 : ∀ᵐ x ∂μ.map (interarrival N k), x ≠ 0 := by
+      rw [hP.map_interarrival hr k]
+      exact (withDensity_absolutelyContinuous _ _).ae_le (Measure.ae_ne volume 0)
+    exact ae_of_ae_map (measurable_interarrival hP k).aemeasurable h1
+  filter_upwards [ae_all_iff.2 h] with ω h t
+  by_contra! h1
+  have hiff {k : ℕ} {t : ℝ≥0} :=
+    countArrivalTime_le_iff (hP.mono ω) (hP.rightCont ω) (k := k) (t := t)
+  have h2 {k : ℕ} (hk : leftLim (N · ω) t + 1 ≤ k) (hk' : k ≤ N t ω) :
+      countArrivalTime N k ω = t := by
+    refine (hiff.2 hk').antisymm (not_lt.1 fun h3 ↦ ?_)
+    obtain ⟨u, hu⟩ := Option.ne_none_iff_exists.1 (h3.trans ENNReal.coe_lt_top).ne
+    change (u : ℝ≥0∞) = _ at hu
+    rw [← hu, ENNReal.coe_lt_coe] at h3
+    have := (hP.mono ω).le_leftLim h3
+    have := hiff.1 hu.ge
+    lia
+  exact h _ (by rw [interarrival, h2 (Nat.le_succ _) h1, h2 le_rfl h1.le, sub_self])
 
 end MathFinLib

@@ -32,6 +32,8 @@ and including this time, although `Z` itself may jump by an unbounded amount the
 * `isLocalizingSequence_supReachTime`: these times localise an adapted càdlàg process.
 * `stronglyMeasurable_leftProcess`, `isLocallyBounded_leftProcess`: the left limits of an adapted
   càdlàg process are predictable and locally bounded.
+* `leftProcess_comp`, `leftProcess_mul`: the left limits of a continuous function of a process and
+  of a product.
 * `IsIntegralOperator.tendstoUcp_leftSum`: the left-point sums of an adapted càdlàg process.
 * `IsIntegralOperator.tendstoUcp_leftSum_of_leftContinuous`: the left-point sums of an adapted,
   left-continuous and locally bounded process.
@@ -69,6 +71,26 @@ noncomputable def leftProcess (Z : ℝ≥0 → Ω → ℝ) (z : ℝ≥0 × Ω) :
 /-- At time `0` the left limit is the value. -/
 theorem leftProcess_zero (Z : ℝ≥0 → Ω → ℝ) (ω : Ω) : leftProcess Z (0, ω) = Z 0 ω :=
   leftLim_eq_of_isBot fun _ ↦ zero_le
+
+/-- Two processes with the same path have the same left limits. -/
+theorem leftProcess_congr {ω : Ω} (h : ∀ t, X t ω = Y t ω) (t : ℝ≥0) :
+    leftProcess X (t, ω) = leftProcess Y (t, ω) := by
+  rw [leftProcess, leftProcess, show (X · ω) = (Y · ω) from funext h]
+
+/-- The left limits of a continuous function of a process. -/
+theorem leftProcess_comp (hXc : ∀ ω, IsCadlag (X · ω)) {f : ℝ → ℝ} (hf : Continuous f) :
+    leftProcess (fun t ω ↦ f (X t ω)) = fun z ↦ f (leftProcess X z) := by
+  ext ⟨t, ω⟩
+  exact (isCadlag_comp_prodMk (hXc ω) (φ := fun p ↦ f p.2) (hf.comp continuous_snd)).2 t
+
+/-- The left limits of a product are the products of the left limits. -/
+theorem leftProcess_mul (hX : ∀ ω, IsCadlag (X · ω)) (hY : ∀ ω, IsCadlag (Y · ω)) :
+    leftProcess (X * Y) = leftProcess X * leftProcess Y := by
+  ext ⟨t, ω⟩
+  rcases eq_or_neBot (𝓝[<] t) with h | h
+  · simp only [leftProcess, Pi.mul_apply, leftLim_eq_of_eq_bot _ h]
+  · exact leftLim_eq_of_tendsto (((hX ω).tendsto_nhdsLT_leftLim t).mul
+      ((hY ω).tendsto_nhdsLT_leftLim t))
 
 theorem tendsto_leftProcess (h : ∃ y, Tendsto (Z · ω) (𝓝[<] t) (𝓝 y)) :
     Tendsto (Z · ω) (𝓝[<] t) (𝓝 (leftProcess Z (t, ω))) :=

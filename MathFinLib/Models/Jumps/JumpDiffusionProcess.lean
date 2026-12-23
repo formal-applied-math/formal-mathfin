@@ -19,6 +19,9 @@ The other jump-diffusion files model only the price at maturity. Here the log-pr
 drift `b(t − s)`, a Gaussian part of variance `σ²(t − s)` and a compound-Poisson part with
 `Poisson(Λ(t − s))` jumps of law `ν` (`JumpDiffusionProcess`); here `Λ` is a jump rate. The
 increments are those of a Lévy process with these characteristics; no path regularity is assumed.
+The version with paths, driven by a Brownian motion, a Poisson process and the jump sizes, is
+`JumpDiffusionDrivers` in `Models/Jumps/JumpDiffusionPrice.lean`: its log-price is a
+`JumpDiffusionProcess`, and its price solves `dS = S₋ dX`.
 Without jumps, Brownian motion with drift is such a process
 (`IsFilteredPreBrownian.jumpDiffusionProcess`). With jumps, any process with independent increments
 of these laws, started at `0`, is one for its natural filtration
@@ -301,7 +304,9 @@ Gaussian part of variance `σ²(t − s)`, and a compound-Poisson part with `Poi
 of law `ν`. The price is `S_t = S₀e^{X_t}`. The structure is a hypothesis: it is satisfied
 without jumps (`IsFilteredPreBrownian.jumpDiffusionProcess`); with jumps, a process with independent
 increments of the right laws satisfies it (`of_hasIndepIncrements`), and one exists for every jump
-rate, `Λ > 0` included (`exists_jumpDiffusionProcess`). -/
+rate, `Λ > 0` included (`exists_jumpDiffusionProcess`; with càdlàg paths,
+`exists_jumpDiffusionDrivers` and `JumpDiffusionDrivers.jumpDiffusionProcess`). The model at one
+maturity is `JumpDiffusionHyp`. -/
 structure JumpDiffusionProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω)
     (𝓕 : Filtration ℝ≥0 mΩ) (X : ℝ≥0 → Ω → ℝ) (b σ : ℝ) (Λ : ℝ≥0) (ν : Measure ℝ) : Prop where
   adapted : StronglyAdapted 𝓕 X
