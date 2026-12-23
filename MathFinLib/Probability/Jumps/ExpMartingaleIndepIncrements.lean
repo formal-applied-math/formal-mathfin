@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -36,6 +36,9 @@ martingale of Brownian motion is the case `αX`, `ψ(t) = α²t/2`, and is deriv
 * `martingale_exp_sub_of_indep_increments`: `t ↦ e^{X_t − ψ(t)}` is an `𝓕`-martingale when each
   increment is independent of the past with `𝔼[e^{X_t − X_s}] = e^{ψ(t) − ψ(s)}` and each
   `e^{X_t}` is integrable.
+* `supermartingale_exp_of_indep_increments`: `t ↦ e^{X_t}` is an `𝓕`-supermartingale when each
+  increment is independent of the past with `𝔼[e^{X_t − X_s}] ≤ 1` and each `e^{X_t}` is
+  integrable.
 
 ## References
 
@@ -152,6 +155,22 @@ theorem martingale_exp_sub_of_indep_increments {ψ : ι → ℝ} (hX : StronglyA
   congr 1
   ring
 
+/-- **The exponential supermartingale of a process with independent increments.** If `X` is
+adapted to `𝓕`, each increment `X_t − X_s` (`s ≤ t`) is independent of `𝓕_s` with
+`𝔼[e^{X_t − X_s}] ≤ 1`, and each `e^{X_t}` is integrable, then `t ↦ e^{X_t}` is an
+`𝓕`-supermartingale: `𝔼[e^{X_t} | 𝓕_s] = e^{X_s}·𝔼[e^{X_t − X_s}] ≤ e^{X_s}`
+(`condExp_exp_eq_of_indep_increment`). -/
+theorem supermartingale_exp_of_indep_increments (hX : StronglyAdapted 𝓕 X)
+    (hindep : ∀ s t, s ≤ t →
+      Indep (MeasurableSpace.comap (fun ω ↦ X t ω - X s ω) inferInstance) (𝓕 s) P)
+    (hint : ∀ t, Integrable (fun ω ↦ Real.exp (X t ω)) P)
+    (hmean : ∀ s t, s ≤ t → ∫ ω, Real.exp (X t ω - X s ω) ∂P ≤ 1) :
+    Supermartingale (fun t ω ↦ Real.exp (X t ω)) 𝓕 P := by
+  refine ⟨fun t ↦ Real.continuous_exp.comp_stronglyMeasurable (hX t), fun s t hst ↦ ?_, hint⟩
+  filter_upwards [condExp_exp_eq_of_indep_increment hX (hindep s t hst) (hint t)] with ω h
+  rw [h]
+  exact mul_le_of_le_one_right (Real.exp_pos _).le (hmean s t hst)
+
 /-- **The compensated martingale of a process with independent increments.** If `X` is adapted
 to `𝓕`, each increment `X_t − X_s` (`s ≤ t`) is independent of `𝓕_s` with mean `ψ(t) − ψ(s)`, and
 each `X_t` is integrable, then `t ↦ X_t − ψ(t)` is an `𝓕`-martingale: the known value `X_s` comes
@@ -185,7 +204,7 @@ theorem martingale_sub_of_indep_increments {ψ : ι → ℝ} (hX : StronglyAdapt
   filter_upwards [hA, hB, hD_cond] with ω h1 h2 h3
   simp only [Pi.add_apply, Pi.sub_apply] at h1 h2
   rw [h2, h1, hC, hK, h3, hmean s t hst]
-  simp only [Pi.add_apply]
+  simp only
   ring
 
 end MathFinLib

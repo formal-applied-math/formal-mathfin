@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -20,14 +20,16 @@ laws (`jumpDiffusionIncrementLaw_eq_conv`):
 
   `jumpDiffusionIncrementLaw b σ Λ ν τ = N(bτ, σ²τ) ∗ compoundPoissonMeasure (Λτ) ν`.
 
-Its characteristic function is `exp(τψ(t))` with the Lévy–Khintchine exponent
+Its transform at a complex argument `z` with `∫ e^{(Re z)x} dν < ∞` is
+`exp(τ(bz + σ²z²/2 + Λ(∫ e^{zx} dν − 1)))` (`complexMGF_jumpDiffusionIncrementLaw`), the product of
+the transforms of the two factors (`complexMGF_id_conv`). At `z = it` this is the characteristic
+function `exp(τψ(t))` with the Lévy–Khintchine exponent
 `ψ(t) = ibt − σ²t²/2 + Λ(φ_ν(t) − 1)` (`charFun_jumpDiffusionIncrementLaw`), so the laws over
 different periods form a convolution semigroup,
 `jumpDiffusionIncrementLaw … s ∗ jumpDiffusionIncrementLaw … t
 = jumpDiffusionIncrementLaw … (s + t)` (`jumpDiffusionIncrementLaw_conv`): Mathlib's
 `gaussianReal_conv_gaussianReal` for the diffusion and `compoundPoissonMeasure_conv` for the jumps.
-This is the consistency a process with independent
-increments of these laws needs.
+This is the consistency a process with independent increments of these laws needs.
 
 ## Main definitions
 
@@ -44,6 +46,7 @@ and with `b = σ = 0` the compensated claims process of the Cramér–Lundberg m
 
 * `jumpDiffusionIncrementLaw_eq_conv`: the increment law is `N(bτ, σ²τ) ∗ compoundPoissonMeasure
   (Λτ) ν`.
+* `complexMGF_jumpDiffusionIncrementLaw`: its transform at a complex argument.
 * `charFun_jumpDiffusionIncrementLaw`: its characteristic function is `exp(τψ(t))`.
 * `jumpDiffusionIncrementLaw_conv`: the semigroup property over `s` and `t`.
 * `integral_id_jumpDiffusionIncrementLaw_of_integrable`: the mean `(b + Λ𝔼[J])τ` of the increment
@@ -113,19 +116,32 @@ theorem jumpDiffusionIncrementLaw_eq_conv (τ : ℝ≥0) :
     jumpDiffusionIncrementLaw, jumpDiffusionMeasure]
   rfl
 
-/-- **The characteristic function of the jump-diffusion increment law** is `exp(τψ(t))`, with `ψ`
-the Lévy–Khintchine exponent `jumpDiffusionCharExponent`: the Gaussian factor
-`exp(i t bτ − σ²τt²/2)` times the compound-Poisson factor `exp(Λτ(φ_ν(t) − 1))`
-(`charFun_compoundPoissonMeasure`). -/
-theorem charFun_jumpDiffusionIncrementLaw (τ : ℝ≥0) (t : ℝ) :
-    charFun (jumpDiffusionIncrementLaw b σ Λ ν τ) t
-      = Complex.exp (τ * jumpDiffusionCharExponent b σ Λ ν t) := by
-  rw [jumpDiffusionIncrementLaw_eq_conv, charFun_conv, charFun_gaussianReal,
-    charFun_compoundPoissonMeasure, ← Complex.exp_add, jumpDiffusionCharExponent]
+/-- **The complex exponential transform of the jump-diffusion increment law**: where the jump law
+has the exponential moment `∫ e^{(Re z)x} dν < ∞`,
+`∫ e^{zy} dμ_τ(y) = exp(τ(bz + σ²z²/2 + Λ(∫ e^{zx} dν − 1)))`, with `μ_τ` the log-return law over
+`τ`: the Gaussian factor `exp(bτz + σ²τz²/2)` times the compound-Poisson factor
+(`complexMGF_compoundPoissonMeasure`). -/
+theorem complexMGF_jumpDiffusionIncrementLaw {z : ℂ}
+    (hz : Integrable (fun x ↦ rexp (z.re * x)) ν) (τ : ℝ≥0) :
+    complexMGF id (jumpDiffusionIncrementLaw b σ Λ ν τ) z
+      = Complex.exp (τ * (b * z + σ ^ 2 * z ^ 2 / 2 + Λ * (complexMGF id ν z - 1))) := by
+  rw [jumpDiffusionIncrementLaw_eq_conv, complexMGF_id_conv, complexMGF_id_gaussianReal,
+    complexMGF_compoundPoissonMeasure _ _ hz, ← Complex.exp_add]
   congr 1
   push_cast
   rw [Real.coe_toNNReal _ (sq_nonneg σ)]
   push_cast
+  ring
+
+/-- **The characteristic function of the jump-diffusion increment law** is `exp(τψ(t))`, with `ψ`
+the Lévy–Khintchine exponent `jumpDiffusionCharExponent`: the transform
+`complexMGF_jumpDiffusionIncrementLaw` at `z = it`, where no moment is needed. -/
+theorem charFun_jumpDiffusionIncrementLaw (τ : ℝ≥0) (t : ℝ) :
+    charFun (jumpDiffusionIncrementLaw b σ Λ ν τ) t
+      = Complex.exp (τ * jumpDiffusionCharExponent b σ Λ ν t) := by
+  rw [← complexMGF_id_mul_I, complexMGF_jumpDiffusionIncrementLaw b σ Λ ν (by simp) τ,
+    complexMGF_id_mul_I, jumpDiffusionCharExponent, mul_pow, Complex.I_sq]
+  congr 1
   ring
 
 /-- **The jump-diffusion increment laws form a convolution semigroup**: over consecutive periods

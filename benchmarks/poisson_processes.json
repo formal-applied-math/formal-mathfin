@@ -132,7 +132,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Probability/Jumps/CompoundPoissonLaw.lean: the characteristic function is computed count by count (independent summands, charFun of an i.i.d. sum) and integrated against the complex Poisson generating function; the semigroup follows because a law is determined by its characteristic function. The law is the image of a product measure, so it is constructed, not assumed. No stochastic process with these increments is built here."
+        "formalization_scope": "Full formal proof in MathFinLib/Probability/Jumps/CompoundPoissonLaw.lean: the transform ∫ exp(zy) at a complex argument is computed count by count (independent summands) and integrated against the complex Poisson generating function (complexMGF_compoundPoissonMeasure), and the characteristic function is its value at z = it, where no moment is needed; the semigroup follows because a law is determined by its characteristic function. The law is the image of a product measure, so it is constructed, not assumed. No stochastic process with these increments is built here."
       }
     }
   ]
