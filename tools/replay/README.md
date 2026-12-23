@@ -44,11 +44,12 @@ owns the concept, or for a theorem the assignment did not name, so the author ha
 | Beyond the assignment | Limit |
 | --- | --- |
 | Existing library modules | 4, none of them owned by another job of the batch |
-| New applications, their aggregate, the bibliography | open |
+| New applications and their aggregate | open |
 | New public declarations | 4, each used by the library, the application or the corpus entry |
 | Corpus entries that need a new check | 40 |
 | Existing public statements, names, credits and unrelated records | unchanged |
 | New library modules, tools, tests, policies, generated files | closed |
+| `docs/references.bib` | closed unless assigned, since no one in the pipeline can check a citation |
 
 The verifier enforces the limits, the author and the readers see the same text, and
 `provenance.json` lists what went beyond the assignment.

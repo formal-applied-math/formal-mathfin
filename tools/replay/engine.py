@@ -39,6 +39,7 @@ Any other command the brief or CLAUDE.md names is not available here. Skip it. T
 DESK_NOTES = """- lean_check: compile one file, in place of `python3 CLIENT <path>`.
 - records: the shared-record, ratchet, citation and doc checks, in place of `python3 CLIENT --records`.
 - diff: your whole change against the pristine base.
+- restore: put one file back as on the base, or delete a file you added.
 - Edit and Write: files in the snapshot. Edit makes the small, exact replacements shared files need.
 Each lean_check and records reply ends with the time used. Waiting for the compiler is not charged.
 """
@@ -91,7 +92,7 @@ def launch(spec: str, src: Path, *, context: Path, results: Path | None = None,
     server = [sys.executable, "-I", "-B", str(DESK), "--index", str(context / "decl-index.json")]
     if results:
         server += ["--src", str(src), "--results", str(results), "--limit", str(limit)]
-    names = ["find"] + (["lean_check", "records", "diff"] if results else [])
+    names = ["find"] + (["lean_check", "records", "diff", "restore"] if results else [])
     closed = [f"Edit(/{p}/**)" for p in read_only] + [f"Edit(/{src}/.requests/**)"]
     settings = {
         "permissions": {

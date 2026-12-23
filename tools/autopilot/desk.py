@@ -15,7 +15,7 @@ from tools.discovery import agenda
 from tools.replay import author, engine, interactive, prepare, queue
 from tools.verify import layers
 
-DEFAULTS = dict(author=engine.DEFAULT, reader=engine.DEFAULT, calls=28, weekly_calls=84,
+DEFAULTS = dict(author=engine.DEFAULT, reader=engine.DEFAULT, calls=32, weekly_calls=96,
                 weekly_usd=50, free_gb=25, wait_lean=6 * 3600, standing=True)
 WEEK = 7 * 24 * 3600
 # An ending that says something about the machine or the provider, and nothing about the mathematics.

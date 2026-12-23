@@ -112,13 +112,17 @@ def test_an_edit_to_another_assignments_module_goes_back_before_the_verifier(wor
     (other / "job.json").write_text(json.dumps(dict(
         queue.read_job(root), labels=["thm:other"], axioms=["MathFinLib.other"], entries=["mf-other"],
         files=["MathFinLib/Theirs.lean"])))  # no task yet, so it cannot run
-    reach = iter([["MathFinLib/Theirs.lean"], ["MathFinLib/Free.lean"]])
-    monkeypatch.setattr(integrate, "widened", lambda files, job: next(reach) if files else [])
+    def widened(files, job):
+        if len(steps) == 2:
+            raise integrate.Rejected("Edits outside the limits: docs/references.bib")
+        return ["MathFinLib/Theirs.lean" if len(steps) == 1 else "MathFinLib/Free.lean"]
+    monkeypatch.setattr(integrate, "widened", widened)
     monkeypatch.setattr(integrate, "validate", lambda files, job: [])
     queue.drain(root.parent, 12)
-    assert [s[0] for s in steps] == ["author", "author", "check", *review.LENSES]
+    assert [s[0] for s in steps] == ["author", "author", "author", "check", *review.LENSES]
     assert "Undo your edits to MathFinLib/Theirs.lean" in steps[1][1]
-    assert queue.load(root)["phase"] == "maintainer_review" and queue.load(root)["repairs"] == 1
+    assert "docs/references.bib" in steps[2][1]
+    assert queue.load(root)["phase"] == "maintainer_review" and queue.load(root)["repairs"] == 2
 
 
 @pytest.mark.parametrize("target", ["branch", "controller", "job.json", "Consumer.lean", "issues.json",

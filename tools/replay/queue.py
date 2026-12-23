@@ -84,11 +84,13 @@ def scope(root: Path, job: dict) -> str:
     text = f"""
 Assigned files: {", ".join(job["files"])}
 Assigned public names: {json.dumps(job["api"])}
-Beyond these the author may edit up to {integrate.MODULES} other existing library modules, add
-applications in MathFinLibExamples/Applications/ with their line in MathFinLibExamples.lean, and add
-entries to docs/references.bib. Up to {integrate.NAMES} more public declarations are accepted if
-something in the library, the application or the corpus entry uses them. Existing public statements,
-names and credits stay as they are. New library modules, tools, tests and generated files are closed.
+Beyond these the author may edit up to {integrate.MODULES} other existing library modules and add
+applications in MathFinLibExamples/Applications/ with their line in {integrate.INDEX}.
+Up to {integrate.NAMES} more public declarations are accepted if something in the library, the
+application or the corpus entry uses them. Existing public statements, names and credits stay as they
+are. New library modules, tools, tests and generated files are closed. So is docs/references.bib,
+unless it is assigned, because nobody here can check a new citation against its source. The author
+cites existing keys and names a missing source in the report. A missing citation is not a fix.
 The verifier refuses a change after which more than {integrate.ROWS} corpus entries need a new check."""
     others = reserved(root)
     return text + ("\nTaken by other assignments: " + ", ".join(sorted(others)) if others else "")
@@ -419,12 +421,18 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
         if author.sha(patch) in state["artifacts"].values() or source == patch:
             save(root, state, "exhausted", "The author repeated a prior solution")
             return 1
-        extra = integrate.widened(receipt["changed"], job)
+        problem = ""
+        try:
+            extra = integrate.widened(receipt["changed"], job)
+            if taken := reserved(root).intersection(extra):
+                problem = ("Another assignment owns these modules. Undo your edits to "
+                           + ", ".join(sorted(taken)))
+        except integrate.Rejected as e:
+            problem = str(e)
         record(root, state, out / "source.patch", patch)
         state["source"] = str((out / "source.patch").relative_to(root))
-        if taken := reserved(root).intersection(extra):
-            retry(root, job, state, "Another assignment owns these modules. Undo your edits to "
-                  + ", ".join(sorted(taken)), failed=True)
+        if problem:
+            retry(root, job, state, problem, failed=True)
         else:
             save(root, state, "check")
         return 1

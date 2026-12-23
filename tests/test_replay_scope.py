@@ -47,7 +47,7 @@ def repo(tmp_path, monkeypatch):
 
 def test_the_author_may_work_where_the_mathematics_belongs(repo):
     job = dict(base=repo[2], files=["MathFinLib/Kelly.lean"])
-    extra = ["MathFinLib/Risk/Entropy.lean", USE, "MathFinLibExamples.lean", "docs/references.bib"]
+    extra = ["MathFinLib/Risk/Entropy.lean", USE, "MathFinLibExamples.lean"]
     assert integrate.widened(["MathFinLib/Kelly.lean", *extra], job) == sorted(extra)
     assert "MathFinLib.Risk.Entropy" in integrate.validate(["MathFinLib/Kelly.lean", *extra], job)
     with pytest.raises(integrate.Rejected, match="5 library modules beyond"):
@@ -56,12 +56,17 @@ def test_the_author_may_work_where_the_mathematics_belongs(repo):
         integrate.validate(["MathFinLib/Kelly.lean", "MathFinLib/Risk/Entropy.lean"], job)
 
 
-@pytest.mark.parametrize("path", [
-    "MathFinLib/Risk/Fresh.lean", "MathFinLib/Init.lean", "MathFinLibExamples/Applications/Old.lean",
-    "MathFinLibExamples/Tour.lean", "tools/gate.py", "docs/design.md", "MathFinLib/AxiomAuditGen.lean",
-    "verification_ledger.json", "MathFinLib/Risk/../../tools/gate.py"])
-def test_everything_else_stays_closed(repo, path):
-    with pytest.raises(integrate.ScopeError, match="Unassigned"):
+@pytest.mark.parametrize("path,error", [
+    *((p, integrate.Rejected) for p in (
+        "MathFinLib/Risk/Fresh.lean", "MathFinLib/Init.lean", "MathFinLibExamples/Applications/Old.lean",
+        "MathFinLibExamples/Tour.lean", "MathFinLibTest/New.lean", "docs/references.bib", "docs/design.md",
+        "MathFinLib/AxiomAuditGen.lean", "verification_ledger.json")),
+    *((p, integrate.ScopeError) for p in (
+        "tools/gate.py", "MathFinLib/Risk/../../tools/gate.py", "tests/test_values.py", "lakefile.lean",
+        "lean-toolchain", "ratchet.json", ".github/workflows/build.yml", "/etc/hosts"))])
+def test_everything_else_stays_closed(repo, path, error):
+    """An author can undo a stray source. An edit to a gate or a pin stops the job."""
+    with pytest.raises(error, match="outside the limits|Unassigned"):
         integrate.widened(["MathFinLib/Kelly.lean", path], dict(base=repo[2], files=["MathFinLib/Kelly.lean"]))
 
 

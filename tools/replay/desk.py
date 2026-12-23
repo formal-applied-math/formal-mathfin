@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import threading
@@ -39,6 +40,7 @@ AUTHOR = [
     tool("records", "Check shared records, source ratchets, benchmark citations, forbidden text and "
          "module docstrings against the base. Uses no compiler request."),
     tool("diff", "The snapshot's change against the pristine base, for one path or all of them.", path=TEXT),
+    tool("restore", "Put one file back as it is on the base. A file you added is deleted.", ("path",), path=TEXT),
 ]
 
 
@@ -115,6 +117,21 @@ class Desk:
         for root, short in zip(roots, ("a", "b")):
             text = text.replace(str(root).lstrip("/") + "/", short + "/")
         return text or "No change.", code not in (0, 1)
+
+    def restore(self, path: str) -> tuple[str, bool]:
+        # This server is not confined, so a link in the snapshot must not lead it elsewhere.
+        root, target = self.src.resolve(), self.src / path
+        if (not target.is_relative_to(self.src) or target.parent.resolve() / target.name != root / path
+                or target.is_symlink() or Path(path).parts[:1] == (".requests",)):
+            return "Give the plain path of a file inside the snapshot.", True
+        original = self.results / "original" / path
+        if original.is_file():
+            shutil.copyfile(original, target)
+            return f"{path} is as on the base.", False
+        if not target.is_file():
+            return f"No file {path}.", True
+        target.unlink()
+        return f"{path} is deleted.", False
 
 
 def answer(desk: Desk, message: dict) -> dict | None:

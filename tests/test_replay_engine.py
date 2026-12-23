@@ -310,6 +310,26 @@ def test_the_desk_reads_only_the_snapshot_and_its_base(tmp_path, turn):
         assert replies[i]["isError"] and "held-out" not in replies[i]["content"][0]["text"]
 
 
+def test_the_desk_restores_a_file_or_deletes_an_added_one(tmp_path, turn):
+    src, _, results = turn
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    for path in (outside / "x.txt", src / "added.txt", src / "kept.txt", src / ".requests/r.txt"):
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("mine\n")
+    (results / "original/kept.txt").write_text("base\n")
+    (src / "link").symlink_to(outside)
+    (src / "soft.txt").symlink_to(outside / "x.txt")
+    refused = ("../outside/x.txt", str(outside / "x.txt"), str(src / "added.txt"), "link/x.txt", "soft.txt",
+               ".requests/r.txt", "sub/../added.txt", "missing.txt", "", ".")
+    replies = serve(tmp_path, turn, *(call("restore", path=p) for p in refused))
+    assert all(reply["isError"] for reply in replies.values())
+    assert (outside / "x.txt").exists() and (src / "added.txt").exists() and (src / ".requests/r.txt").exists()
+    replies = serve(tmp_path, turn, call("restore", path="added.txt"), call("restore", path="kept.txt"))
+    assert not (src / "added.txt").exists() and (src / "kept.txt").read_text() == "base\n"
+    assert "deleted" in replies[0]["content"][0]["text"] and not replies[1].get("isError")
+
+
 def test_the_desk_shows_the_authors_change_alone(tmp_path, turn):
     src, _, results = turn
     (results / "original/a.txt").write_text("old\n")

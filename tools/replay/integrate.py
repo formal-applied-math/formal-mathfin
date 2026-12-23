@@ -29,10 +29,13 @@ DERIVED = {"verification_ledger.json", "MathFinLib/AxiomAuditGen.lean",
            "docs/taxonomy.toml"}
 # A review can ask for the general lemma in the module where it belongs, for its older instances
 # and for a worked application. A fixed list of files would make such a finding impossible to meet.
+# The bibliography stays closed. Without a network, an author can only write a new entry from memory.
+SOURCE = (r"MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean|benchmarks/\w+\.json|README\.md"
+          r"|docs/[\w-]+\.md|docs/references\.bib")
 LIBRARY = r"MathFinLib/(?:\w+/)+\w+\.lean"
 APPLICATION = r"MathFinLibExamples/Applications/\w+\.lean"
-COMMON = {"MathFinLibExamples.lean", "docs/references.bib"}
-CLIENTS = {"MathFinLibExamples/Applications/": "MathFinLibExamples.lean",
+INDEX = "MathFinLibExamples.lean"
+CLIENTS = {"MathFinLibExamples/Applications/": INDEX,
            "MathFinLibTest/": "MathFinLibTest.lean"}
 MODULES = 4  # library modules beyond the assignment
 NAMES = 4    # public declarations beyond the assignment
@@ -128,20 +131,23 @@ class Busy(RuntimeError):
 
 
 class ScopeError(ValueError):
-    """An unexpected edit must not be fed back as a repair starting point."""
+    """An edit no contribution makes, to a tool, a gate or a pin. It stops the job for the operator."""
 
 
 def widened(files: list[str], job: dict) -> list[str]:
-    """Edits beyond the assigned files: existing library modules, new applications, the bibliography."""
+    """Edits beyond the assigned files: existing library modules, new applications and their index."""
     extra = sorted(set(files) - set(job["files"]))
+    if foreign := [p for p in extra if p not in DERIVED and not re.fullmatch(SOURCE, p)]:
+        raise ScopeError(f"Unassigned edits: {foreign}")
     known = set(subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", job["base"], "--", *extra], cwd=author.REPO,
         text=True, timeout=30).splitlines()) if extra else set()
-    stray = [p for p in extra if p not in COMMON
+    stray = [p for p in extra if p != INDEX
              and not (re.fullmatch(LIBRARY, p) and p in known)
              and not (re.fullmatch(APPLICATION, p) and p not in known)]
     if stray:
-        raise ScopeError(f"Unassigned edits: {stray}")
+        raise Rejected("Edits outside the limits. Put these files back as they are on the base, or "
+                       "delete them if you added them: " + ", ".join(stray))
     return extra
 
 
@@ -154,14 +160,10 @@ def validate(files: list[str], job: dict) -> list[str]:
                        + ", ".join(extra))
     modules = []
     for path in files:
-        p = Path(path)
-        if (path in DERIVED or p.is_absolute() or '..' in p.parts
-                or not re.fullmatch(r"(?:MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean"
-                                    r"|benchmarks/\w+\.json|README\.md|docs/[\w-]+\.md"
-                                    r"|docs/references\.bib)", path)):
+        if path in DERIVED or not re.fullmatch(SOURCE, path):
             raise ScopeError(f"Not a contribution source: {path}")
-        if p.suffix == ".lean":
-            modules.append(module_name(p))
+        if path.endswith(".lean"):
+            modules.append(module_name(Path(path)))
     if not any(p.startswith(tuple(CLIENTS)) for p in files):
         raise Rejected("Missing a public use in MathFinLibExamples/Applications/")
     if not any(m.startswith("MathFinLib.") and m not in
