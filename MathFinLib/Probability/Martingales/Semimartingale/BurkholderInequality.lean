@@ -17,10 +17,10 @@ Let `M` be a martingale and `H` predictable with `|H| ≤ c`. Then for every `r`
 `r P(sup_{t ≤ T} |∫₀ᵗ H dM| ≥ r) ≤ 2 c E|M_T - M_0|`.
 
 The martingale is only integrable and its paths may jump. The integral is taken as given, as an
-integral operator of `M` for the filtration. The right side depends on `H` only through its bound. In discrete time this is Theorem 2.3 of Burkholder's *Sharp
-inequalities* with `p = 1`, for real martingales. The paper states that the constant `2` is the best
-one, which is not proved here. It has `E|f_N|` on the right side, because the first value of `f`
-counts as a difference there.
+integral operator of `M` for the filtration. The right side depends on `H` only through its bound.
+In discrete time this is Theorem 2.3 of Burkholder's *Sharp inequalities* with `p = 1`, for real
+martingales. The paper states that the constant `2` is the best one, which is not proved here. It
+has `E|f_N|` on the right side, because the first value of `f` counts as a difference there.
 
 **Discrete time.** For a martingale `f` and a predictable `|v| ≤ 1` the proof uses Burkholder's
 function `U(x, y) = y² - x²` for `|x| + |y| ≤ 1` and `U(x, y) = 1 - 2 |x|` otherwise. It lies below
