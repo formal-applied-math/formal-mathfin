@@ -398,8 +398,8 @@ omit [IsProbabilityMeasure P] in
 /-- On finitely many states, each of positive probability, the essential supremum is the
 worst-case loss. -/
 theorem essSupLoss_eq_worstCase {ι : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace ι]
-    [MeasurableSingletonClass ι] {P : Measure ι} [IsProbabilityMeasure P]
-    (hP : ∀ i, P {i} ≠ 0) (X : Lp ℝ ∞ P) : essSupLoss P X = worstCase (X : ι → ℝ) := by
+    {P : Measure ι} [IsProbabilityMeasure P] (hP : ∀ i, P {i} ≠ 0) (X : Lp ℝ ∞ P) :
+    essSupLoss P X = worstCase (X : ι → ℝ) := by
   refine le_antisymm (essSupLoss_le_iff.mpr (.of_forall (le_worstCase _))) (worstCase_le ?_)
   exact (ae_iff_forall_of_singleton_ne_zero hP).mp (ae_le_essSupLoss X)
 

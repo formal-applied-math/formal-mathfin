@@ -131,7 +131,7 @@ theorem sup_const [IsProbabilityMeasure μ] (h : IsBrownianFamily B ℱ μ)
 /-- A Brownian family stays a Brownian family when the `μ`-null sets are added to its
 filtration. The completed filtration has the `μ`-null sets at time zero, and coefficients adapted
 to `ℱ` remain adapted to it. -/
-theorem nullAugmentation [Finite J] [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ μ) :
+theorem nullAugmentation [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ μ) :
     IsBrownianFamily B (MathFinLib.ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
   refine hB.sup_const MathFinLib.ItoLocalMartingale.nullsAlg_le ?_
   have h := MathFinLib.indep_sup_nullsAlg (μ := μ) (indep_bot_right (⨆ t, ℱ t))
