@@ -7330,6 +7330,23 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
+/-! ### The finite-pool law and the variance decomposition (2026-12-09) -/
+
+/-- info: 'MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow
+
+/-- info: 'MathFinLib.variance_oneFactorLossFraction_eq_add' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.variance_oneFactorLossFraction_eq_add
+
+/-- info: 'MathFinLib.tendsto_variance_oneFactorLossFraction' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_variance_oneFactorLossFraction
+
 /-! ## The Black-Scholes calculus remainders -/
 
 /-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
