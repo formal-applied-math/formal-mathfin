@@ -353,7 +353,8 @@ judge it. Two disposable containers of the project image, without network or Doc
 Before any Lean run the source check refuses what no mathematics needs: commands that run code
 (`#eval`, `run_cmd`, macros, initializers), new axioms, kernel options and an axiom pin that allows more than
 the three standard axioms. It looks only at lines the contribution adds. The author's own records check
-applies the same rule. The compiled statement still comes from the first container, so full CI, which
+applies the same rule, and also points out four habits of house style that readers send back. That is
+advice and refuses nothing. The compiled statement still comes from the first container, so full CI, which
 builds the merged source again, remains the last word.
 
 The verifier also compares compiled public declarations, checks the ratchets and runs the repository's

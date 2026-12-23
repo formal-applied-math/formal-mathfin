@@ -168,6 +168,41 @@ def test_ordinary_mathematics_is_not_refused(line):
     assert not records.commands("A.lean", "", line + "\n", strip_comments)
 
 
+@pytest.mark.parametrize("proof, advice", [
+    ("  have h : ∀ x : ℝ, 0 ≤ x ^ 2 := by\n    intro x\n    positivity\n", "bind the variables"),
+    ("  have h := foo a\n    b\n  simpa only [c] using h\n", "fold the `have`"),
+    ("  have h : p := by exact foo\n", "without `by exact`"),
+    ("  refine foo fun x => x\n", "`↦`")])
+def test_house_style_is_advice_on_new_lines_only(proof, advice):
+    old = "theorem a : p := by\n"
+    (hint,) = records.style(old, old + proof, strip_comments)
+    assert hint.startswith("line 2: ") and advice in hint
+    assert not records.style(old + proof, "\n" + old + proof, strip_comments)
+
+
+@pytest.mark.parametrize("proof", [
+    "  have h (x : ℝ) : 0 ≤ x ^ 2 := by positivity\n", "  have h := foo\n  have k := bar h\n  simpa using k.trans h\n",
+    "  have h : ∀ x, p x := foo\n  intro y\n", "  -- fun x => x\n", "  match n with\n  | 0 => rfl\n",
+    "  have h := foo\n  rw [h]\n  simpa using h\n"])
+def test_house_style_leaves_good_proofs_alone(proof):
+    assert not records.style("", "theorem a : p := by\n" + proof, strip_comments)
+
+
+def test_the_records_check_separates_advice_from_refusals(tmp_path):
+    base, work = tmp_path / "base", tmp_path / "work"
+    for root in (base, work):
+        (root / "MathFinLib").mkdir(parents=True)
+        (root / "benchmarks").mkdir()
+    (base / "tools/verify").mkdir(parents=True)
+    (base / "tools/verify/mathfinlib_index.py").touch()
+    (work / "MathFinLib/A.lean").write_text("theorem a : p := by exact q\n")
+    refused, advice = lean.contents(base, work)
+    assert not refused and advice == ["MathFinLib/A.lean line 1: write the proof term without `by exact`"]
+    (work / "MathFinLib/A.lean").write_text("axiom a : False\n")
+    refused, advice = lean.contents(base, work)
+    assert len(refused) == 1 and not advice
+
+
 def test_an_axiom_pin_may_not_be_loosened_or_lost():
     def pin(name, axioms="propext, Quot.sound"):
         return (f"/-- info: '{name}' depends on axioms:\n[{axioms}] -/\n#guard_msgs (whitespace := lax) in\n"

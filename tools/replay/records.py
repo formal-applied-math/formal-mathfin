@@ -76,6 +76,25 @@ def loosened(before: str, after: str) -> list[str]:
     return sorted((loose(after) - loose(before)) | (sound(before) - sound(after)))
 
 
+# CLAUDE.md's house-style list, as far as text can show it. Hints for the author, never a refusal.
+STYLE = (
+    (re.compile(r"\bhave\s+\w+\s*:\s*∀(?:(?!:=|\n\s*\n)[\s\S]){1,600}:=\s*by\s+intros?\b"),
+     "bind the variables in the `have` signature, not with `intro`"),
+    (re.compile(r"\bhave\s+(\w+)\s*:=(?!\s*by\b)(?:(?!\n\s*(?:have|obtain|rw|simp|exact|refine|·))[\s\S]){1,400}?"
+                r"\n\s*simpa\b[^\n]*(?:\n[^\n]*)?\busing\s+\1[ \t]*(?=\n|$)"),
+     "fold the `have` into `simpa … using e`"),
+    (re.compile(r":=\s*by\s+exact\b"), "write the proof term without `by exact`"),
+    (re.compile(r"\bfun\b[^\n↦]*=>"), "write `↦`, not `=>`"),
+)
+
+
+def style(before: str, after: str, strip) -> list[str]:
+    """Places in new or edited proofs that a reader would send back for house style."""
+    old, code = strip(before), strip(after)
+    return [f"line {code.count(chr(10), 0, m.start()) + 1}: {advice}"
+            for pattern, advice in STYLE for m in pattern.finditer(code) if m[0] not in old]
+
+
 APPLICATIONS = "MathFinLibExamples/Applications/"
 HEADINGS = ("Main results", "References", "Tags")
 

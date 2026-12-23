@@ -32,9 +32,13 @@ def source_checks(original: Path) -> int:
             except AssertionError as e:
                 failed = True
                 print(f"{name} failed\n{str(e)[:2200]}")
-    failed = bool(messages := contents(original, Path.cwd())) or failed
-    for message in messages:
+    refused, advice = contents(original, Path.cwd())
+    failed = failed or bool(refused)
+    for message in refused:
         print(message)
+    if advice:
+        print("House style, which the register reader asks for. Follow it where it fits.")
+        print("\n".join(advice[:20]))
     if (original / "tools/verify/ledger.py").is_file():
         print(f"{outdated(Path.cwd())} corpus entries need a new check after this change.")
     if failed:
@@ -42,12 +46,12 @@ def source_checks(original: Path) -> int:
     return int(failed)
 
 
-def contents(original: Path, root: Path) -> list[str]:
-    """The changed Lean text and corpus snippets, compared with the base."""
+def contents(original: Path, root: Path) -> tuple[list[str], list[str]]:
+    """What the added Lean text and corpus snippets may not hold, and advice on their style."""
     if not (original / "tools/verify/mathfinlib_index.py").is_file():
-        return []
+        return [], []
     sys.path.insert(1, str(Path(__file__).resolve().parent))
-    from records import commands
+    from records import commands, style
     from tools.verify.mathfinlib_index import strip_comments
 
     def lean(tree):
@@ -59,8 +63,9 @@ def contents(original: Path, root: Path) -> list[str]:
         return found
 
     old = lean(original)
-    return [m for name, text in lean(root).items() if text != old.get(name)
-            and (m := commands(name, old.get(name, ""), text, strip_comments))]
+    changed = [(name, old.get(name, ""), text) for name, text in lean(root).items() if text != old.get(name)]
+    return ([m for name, before, after in changed if (m := commands(name, before, after, strip_comments))],
+            [f"{name} {m}" for name, before, after in changed for m in style(before, after, strip_comments)])
 
 
 def outdated(tree: Path) -> int:
