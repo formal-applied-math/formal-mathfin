@@ -627,14 +627,17 @@ every SABR process absorbed at zero satisfies
 coefficient is zero.
 
 For `ρ < 0` the expansion with its constant is Conjecture 8.1 of Cao and Huang (arXiv 2610.04209).
-The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of the
-coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius given the
-path of the ratio; the localization in a tube of width `λ^(-5/8)` and the inversion to a tail are
-formal. New here is the proof. A power of the radius times `e^(-ct)` is a supersolution, which bounds
-the tail from above for every order `l ≥ 2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving
-tube, used up to the exit from a set with compact closure, bounds it from below. Both use a
-comparison theorem for any diffusion in an open set, up to the exit from it
-(`IsSolutionIn.lintegral_le`, `IsSolutionIn.le_mul_measureReal`).
+The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of
+the coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius
+given the path of the ratio; the localization in a tube of width `λ^(-5/8)` and the inversion to a
+tail are formal. Zhouding Liu was first to prove it, on paper: Theorem 1.1 of [*The second term in
+the right tail of absorbed SABR*](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail)
+(preprint, 18 December 2026) has the expansion for `-1 < ρ < 0` with the error `O(k^{5/4})`. The
+proof here was found without knowledge of the preprint and is a different one. A power of the radius
+times `e^(-ct)` is a supersolution, which bounds the tail from above for every order `l ≥
+2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving tube, used up to the exit from a set with
+compact closure, bounds it from below. Both use a comparison theorem for any diffusion in an open
+set, up to the exit from it (`IsSolutionIn.lintegral_le`, `IsSolutionIn.le_mul_measureReal`).
 
 Not proved: an error smaller than `O(k^{4/3})`, any term after `k^{3/2}`, the case `ρ > 0`, an
 expansion of the implied volatility, that the forward is a martingale, and that solutions on different

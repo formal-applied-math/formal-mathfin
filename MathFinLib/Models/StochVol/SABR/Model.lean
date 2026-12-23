@@ -21,8 +21,10 @@ exponent `β`, volatility of volatility `ν` and initial values `f₀`, `α` sol
 `dF = σ F ^ β dW`, `dσ = ν σ dZ`, `F₀ = f₀`, `σ₀ = α`,
 
 until it first hits zero, and stays at zero afterwards. The volatility is the geometric Brownian
-motion `σ_t = α exp (ν Z_t - ν² t / 2)`. The stochastic integral is the localised Itô integral of
-the library, whose integrand needs only a finite integral of its square on each path.
+motion `σ_t = α exp (ν Z_t - ν² t / 2)`. The initial value `f₀` is taken on every path, the initial
+value `α` almost surely, because `Z₀ = 0` holds almost surely. The stochastic integral is the
+localised Itô integral of the library, whose integrand needs only a finite integral of its square on
+each path.
 
 `IsAbsorbedSABR` is a property of a given process on a given filtered space. No integrability,
 martingale property or bound on the law is part of it.
@@ -65,7 +67,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {Z Z' F : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {β ν ρ α f₀ : ℝ}
 
 /-- The SABR volatility: the geometric Brownian motion without drift that solves `dσ = ν σ dZ` with
-`σ₀ = α`. -/
+`σ₀ = α` where `Z₀ = 0`. -/
 def sabrVol (α ν : ℝ) (Z : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ := gbmValue α 0 ν t (Z t ω)
 
 omit mΩ in

@@ -1262,13 +1262,22 @@
           "finding": "The constant of this record was misread: the numerator is sqrt(2 beta) (1 - beta) |rho|, not sqrt(2) beta (1 - beta) |rho|. Confirmed in the TeX source of version 2, Conjecture 8.1."
         },
         {
+          "id": "liu",
+          "title": "Z. Liu, The second term in the right tail of absorbed SABR (preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf",
+          "date": "2026-12-18",
+          "locator": "Theorem 1.1",
+          "role": "resolution",
+          "finding": "The first proof of Conjecture 8.1, on paper: for 0 < beta < 1 and -1 < rho < 0 the expansion holds with the error O(k^{5/4}), for the strict and for the weak inequality. The error is sharper than the O(k^{4/3}) of the proof in this repository."
+        },
+        {
           "id": "repository-proof",
           "title": "MathFinLib.SABR.sabr_right_tail_ge",
           "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/StochVol/SABR/RightTail.lean",
           "date": "2026-12-23",
           "locator": "MathFinLib/Models/StochVol/SABR/RightTail.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}). A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
+          "finding": "Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}), found without knowledge of Liu's preprint. A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
         }
       ],
       "review": {
@@ -1276,12 +1285,16 @@
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2026-11-07",
         "resolution_searches": [
-          "abs:conjecture AND abs:implied volatility"
+          "abs:conjecture AND abs:implied volatility",
+          "arXiv 2026-12-23: listing of 2610.04209 (version 2); all:SABR AND all:absorbing AND all:tail; all:\"Cao\" AND all:\"Huang\" AND all:SABR; all:SABR AND (all:\"right tail\" OR all:\"right wing\" OR all:subleading)",
+          "Zenodo 2026-12-23: title:SABR",
+          "Crossref 2026-12-23: right tail of SABR, since October 2026",
+          "GitHub 2026-12-23: Liu's preprint, pointed out by its author on pull request #913; the searches above do not cover GitHub"
         ],
         "nearby_results_checked": [
           "Adversarial check 2026-11-19: survives. arXiv date is 2026-10-03 (not 11-07; v2 later). Needs SDE/Brownian motion machinery; not finite-dimensional."
         ],
-        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The constant in the first version of this record was wrong and is corrected. Not decided here: the size of the remainder. The formal calculation in the paper has an error O(k^{5/4}), and the proof here gives O(k^{4/3})."
+        "conclusion": "Solved: the conjecture holds, with the constant of the paper. Liu (2026) was first to prove it, on paper, and a different proof is in this repository. The constant in the first version of this record was wrong and is corrected. The error is O(k^{5/4}) in Liu's Theorem 1.1 and O(k^{4/3}) in the Lean theorem; whether O(k^{5/4}) is the true size is not decided here."
       },
       "related_problems": [],
       "history": [
@@ -1299,6 +1312,11 @@
           "date": "2026-12-23",
           "status": "solved",
           "reason": "Proved in Lean by MathFinLib.SABR.sabr_right_tail_ge and sabr_right_tail; exists_sabr_right_tail shows that the hypothesis can hold."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Source added: Liu's preprint of 18 December 2026 has the first proof. The Lean proof came later and is independent of it."
         }
       ],
       "issue_number": 551,
