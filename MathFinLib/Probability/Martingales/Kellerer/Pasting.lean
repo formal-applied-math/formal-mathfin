@@ -82,84 +82,11 @@ noncomputable def paste (r : T) (P Q : ProcessLaw T E) : ProcessLaw T E :=
 
 end Defs
 
-section Boxes
-
-variable {T E : Type*} [MeasurableSpace E]
-
-/-- Two finite measures that agree on the boxes with finitely many sides, all at dates in `S`,
-agree on the σ-algebra of `S`. -/
-private lemma measure_eq_of_boxes {S : Set T} {μ ν : Measure (T → E)} [IsFiniteMeasure μ]
-    (h : ∀ s : T → Set E, (∀ t, MeasurableSet (s t)) → {t | s t ≠ univ}.Finite →
-      (∀ t ∉ S, s t = univ) → μ (univ.pi s) = ν (univ.pi s))
-    {A : Set (T → E)} (hA : MeasurableSet[cylinderEvents S] A) : μ A = ν A := by
-  classical
-  rw [cylinderEvents_eq_comap_domRestrict] at hA
-  obtain ⟨B, hB, rfl⟩ := hA
-  have hm : Measurable (S.domRestrict : (T → E) → S → E) := Set.measurable_restrict S
-  rw [← Measure.map_apply hm hB, ← Measure.map_apply hm hB]
-  congr 1
-  refine ext_of_generate_finite _ generateFrom_squareCylinders.symm
-    (isPiSystem_squareCylinders (fun _ ↦ MeasurableSpace.isPiSystem_measurableSet) (by simp))
-    ?_ ?_
-  · rintro _ ⟨F, s, hs, rfl⟩
-    have hs' : ∀ t, MeasurableSet (s t) := fun t ↦ hs t trivial
-    rw [Measure.map_apply hm (.pi F.countable_toSet fun t _ ↦ hs' t),
-      Measure.map_apply hm (.pi F.countable_toSet fun t _ ↦ hs' t)]
-    have key : S.domRestrict ⁻¹' ((F : Set S).pi s) =
-        univ.pi fun t ↦ if ht : ∃ h : t ∈ S, (⟨t, h⟩ : S) ∈ F then s ⟨t, ht.1⟩ else univ := by
-      ext ω
-      simp only [mem_preimage, Set.mem_pi, Finset.mem_coe, Set.domRestrict_apply, Subtype.forall,
-        mem_univ, true_imp_iff]
-      refine forall_congr' fun t ↦ ⟨fun H ↦ ?_, fun H ht hF ↦ ?_⟩
-      · split_ifs with ht
-        · exact H ht.1 ht.2
-        · trivial
-      · rwa [dite_eq_left ⟨ht, hF⟩] at H
-    rw [key]
-    refine h _ (fun t ↦ ?_) ((F.image Subtype.val).finite_toSet.subset fun t ht ↦ ?_)
-      fun t ht ↦ dite_eq_right fun H ↦ ht H.1
-    · split_ifs
-      exacts [hs' _, .univ]
-    · by_contra hF
-      refine ht (dite_eq_right fun H ↦ hF ?_)
-      simpa using ⟨H.1, H.2⟩
-  · rw [Measure.map_apply hm .univ, Measure.map_apply hm .univ]
-    simpa using h (fun _ ↦ univ) (fun _ ↦ .univ) (by simp) fun _ _ ↦ rfl
-
-/-- A box with finitely many sides, all at dates in `S`, belongs to the σ-algebra of `S`. -/
-private lemma measurableSet_box {S D : Set T} {s : T → Set E} (hs : ∀ t, MeasurableSet (s t))
-    (hf : {t | s t ≠ univ}.Finite) (h : ∀ t ∈ D, t ∉ S → s t = univ) :
-    MeasurableSet[cylinderEvents S] (D.pi s) := by
-  have : D.pi s = ⋂ t ∈ {t | s t ≠ univ} ∩ D, (fun ω : T → E ↦ ω t) ⁻¹' s t := by
-    ext ω
-    simp only [Set.mem_pi, mem_iInter, mem_preimage]
-    refine forall_congr' fun t ↦ ⟨fun h ht ↦ h ht.2, fun h hD ↦ ?_⟩
-    by_cases ht : s t = univ
-    · simp [ht]
-    · exact h ⟨ht, hD⟩
-  rw [this]
-  exact .biInter (hf.inter_of_left _).countable fun t ht ↦
-    measurable_cylinderEvent_apply (not_not.1 fun hS ↦ ht.1 (h t ht.2 hS)) (hs t)
-
-/-- A box is the intersection of a past box and a future box. -/
-private lemma exists_split_box [LinearOrder T] {S : Set T} (r : T) {s : T → Set E}
-    (hs : ∀ t, MeasurableSet (s t)) (hf : {t | s t ≠ univ}.Finite) (h : ∀ t ∉ S, s t = univ) :
-    ∃ A B, MeasurableSet[cylinderEvents (S ∩ Iic r)] A ∧
-      MeasurableSet[cylinderEvents (S ∩ Ici r)] B ∧
-      univ.pi s = A ∩ B :=
-  ⟨(Iic r).pi s, (Ici r).pi s, measurableSet_box hs hf fun t ht hS ↦ h t fun h ↦ hS ⟨h, ht⟩,
-    measurableSet_box hs hf fun t ht hS ↦ h t fun h ↦ hS ⟨h, ht⟩, by
-      rw [← union_pi, Iic_union_Ici]⟩
-
-end Boxes
-
 section Existence
 
 open ProbabilityTheory
 
-variable {T E : Type*} [MeasurableSpace E]
-
-variable [LinearOrder T]
+variable {T E : Type*} [MeasurableSpace E] [LinearOrder T]
 
 /-- Take the coordinates up to `r` from the first path, the others from the second. -/
 private def splice (r : T) (F : Finset T) (p : (F → E) × (F → E)) : F → E :=
@@ -294,11 +221,6 @@ section Bounded
 
 variable {T E : Type*} [MeasurableSpace E]
 
-private lemma measurable_indicator_cylinderEvents {S : Set T} {A : Set (T → E)}
-    (hA : MeasurableSet[cylinderEvents S] A) :
-    Measurable[cylinderEvents S] (A.indicator (1 : (T → E) → ℝ)) :=
-  (@measurable_const _ _ _ (cylinderEvents S) (1 : ℝ)).indicator hA
-
 /-- The price at `r` of a bounded payoff, as a bounded Borel function of the value at `r`. -/
 private lemma exists_bounded_price (Q : ProcessLaw T E) (r : T) {V : (T → E) → ℝ} {C : ℝ}
     (hC : ∀ ω, |V ω| ≤ C) : ∃ k : E → ℝ, Measurable k ∧ (∀ x, |k x| ≤ C) ∧
@@ -309,50 +231,15 @@ private lemma exists_bounded_price (Q : ProcessLaw T E) (r : T) {V : (T → E) �
   rw [← cylinderEvents_singleton] at h
   exact ⟨k, hk, hkC, h.symm⟩
 
-/-- Two bounded functions with the same integrals over the boxes at dates in `S` have the same
-integrals over all events of `S`. -/
-private lemma setIntegral_eq_of_boxes {S : Set T} {μ : Measure (T → E)} [IsProbabilityMeasure μ]
-    {V W : (T → E) → ℝ} (hV : Measurable V) (hW : Measurable W) {C : ℝ} (hVC : ∀ ω, |V ω| ≤ C)
-    (hWC : ∀ ω, |W ω| ≤ C)
-    (h : ∀ s : T → Set E, (∀ t, MeasurableSet (s t)) → {t | s t ≠ univ}.Finite →
-      (∀ t ∉ S, s t = univ) → ∫ ω in univ.pi s, V ω ∂μ = ∫ ω in univ.pi s, W ω ∂μ)
-    {A : Set (T → E)} (hA : MeasurableSet[cylinderEvents S] A) :
-    ∫ ω in A, V ω ∂μ = ∫ ω in A, W ω ∂μ := by
-  have key : ∀ X : (T → E) → ℝ, Measurable X → (∀ ω, |X ω| ≤ C) → ∀ A, MeasurableSet A →
-      μ.withDensity (fun ω ↦ ENNReal.ofReal (X ω + C)) A =
-        ENNReal.ofReal (∫ ω in A, X ω ∂μ + μ.real A * C) ∧
-      0 ≤ ∫ ω in A, X ω ∂μ + μ.real A * C := fun X hX hXC A hA ↦ by
-    have i : Integrable X μ := .of_bound hX.aestronglyMeasurable C (.of_forall hXC)
-    have e : ∫ ω in A, X ω ∂μ + μ.real A * C = ∫ ω in A, (X ω + C) ∂μ := by
-      rw [integral_add i.integrableOn (integrable_const _)]
-      simp
-    have h0 : ∀ ω, 0 ≤ X ω + C := fun ω ↦ by linarith [(abs_le.1 (hXC ω)).1]
-    rw [e, withDensity_apply _ hA]
-    exact ⟨(ofReal_integral_eq_lintegral_ofReal (i.add (integrable_const _)).integrableOn
-      (.of_forall h0)).symm, integral_nonneg h0⟩
-  have hfin : IsFiniteMeasure (μ.withDensity fun ω ↦ ENNReal.ofReal (V ω + C)) :=
-    ⟨by rw [(key V hV hVC univ .univ).1]; exact ENNReal.ofReal_lt_top⟩
-  have hA' := cylinderEvents_le_pi _ hA
-  have := measure_eq_of_boxes (S := S) (μ := μ.withDensity fun ω ↦ ENNReal.ofReal (V ω + C))
-    (ν := μ.withDensity fun ω ↦ ENNReal.ofReal (W ω + C)) (fun s hs hf hS ↦ ?_) hA
-  · rw [(key V hV hVC A hA').1, (key W hW hWC A hA').1,
-      ENNReal.ofReal_eq_ofReal_iff (key V hV hVC A hA').2 (key W hW hWC A hA').2] at this
-    linarith
-  · have hb : MeasurableSet (univ.pi s) :=
-      cylinderEvents_le_pi _ (measurableSet_box hs hf fun t _ ↦ hS t)
-    rw [(key V hV hVC _ hb).1, (key W hW hWC _ hb).1, h s hs hf hS]
-
 end Bounded
 
 section Glue
 
-variable {T E : Type*} [MeasurableSpace E]
-
-variable [LinearOrder T]
+variable {T E : Type*} [MeasurableSpace E] [LinearOrder T]
 
 /-- Laws with the same marginal at `r` can be glued there: the mass of the intersection of a past
 event `A` and a future event is given by the conditional probability of `A` at `r`. -/
-private lemma exists_glue [StandardBorelSpace E] [Nonempty E] {r : T} {P Q : Measure (T → E)}
+lemma exists_glue [StandardBorelSpace E] [Nonempty E] {r : T} {P Q : Measure (T → E)}
     [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (hPQ : P.map (fun ω ↦ ω r) = Q.map fun ω ↦ ω r) :
     ∃ R : Measure (T → E), IsProbabilityMeasure R ∧ ∀ A, MeasurableSet[cylinderEvents (Iic r)] A →
@@ -505,18 +392,6 @@ theorem IsPasting.integral_mul_eq_future (h : IsPasting r P Q R)
 
 end ProductFormula
 
-section Cylinders
-
-variable {T E : Type*} [TopologicalSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
-
-/-- A product of continuous functions of the values at dates of `S` is known at `S`. -/
-lemma measurable_prod_cylinderEvents {S : Set T} {F : Finset T} (hF : ∀ t ∈ F, t ∈ S)
-    (g : T → E →ᵇ ℝ) : Measurable[cylinderEvents S] fun ω : T → E ↦ ∏ t ∈ F, g t (ω t) :=
-  Finset.measurable_fun_prod _ fun t ht ↦
-    measurable_comp_eval (hF t ht) (g t).continuous.measurable
-
-end Cylinders
-
 section Forecast
 
 variable {T E : Type*} [LinearOrder T] [MeasurableSpace E] {r : T} {P Q R : ProcessLaw T E}
@@ -530,9 +405,9 @@ theorem IsPasting.unique {R' : ProcessLaw T E} (h : IsPasting r P Q R) (h' : IsP
   obtain ⟨A, B, hA, hB, hAB⟩ := exists_split_box r hs hf hS
   rw [univ_inter] at hA hB
   have hU : Measurable[cylinderEvents (Iic r)] (A.indicator (1 : (T → E) → ℝ)) :=
-    measurable_indicator_cylinderEvents hA
+    measurable_indicator_one hA
   have hV : Measurable[cylinderEvents (Ici r)] (B.indicator (1 : (T → E) → ℝ)) :=
-    measurable_indicator_cylinderEvents hB
+    measurable_indicator_one hB
   obtain ⟨k, hk, hk1, hQ⟩ := exists_bounded_price Q r (abs_indicator_one_le B)
   have e : ∀ S : ProcessLaw T E, IsPasting r P Q S → S.toMeasure.real (univ.pi s) =
       ∫ ω, A.indicator (1 : (T → E) → ℝ) ω * k (ω r) ∂P.toMeasure := fun S hS ↦ by
@@ -585,7 +460,7 @@ theorem IsPasting.forecast_Iic (h : IsPasting r P Q R) {u : T} (hu : r ≤ u) {Z
     have hBY : Measurable[cylinderEvents (Ici r)] (B.indicator Y) := hY.indicator hBr
     have hBY1 : ∀ ω, |B.indicator Y ω| ≤ 1 := fun ω ↦ by
       by_cases h : ω ∈ B <;> simp [h, hYb ω]
-    have := h.integral_mul_eq_future (measurable_indicator_cylinderEvents hA)
+    have := h.integral_mul_eq_future (measurable_indicator_one hA)
       (abs_indicator_one_le A) hBY hBY1 ha ha1 hP
     rw [← integral_indicator ((cylinderEvents_le_pi _ hA).inter (cylinderEvents_le_pi _ hBr))]
     refine Eq.trans (integral_congr_ae (.of_forall fun ω ↦ ?_)) (this.trans ?_)
@@ -595,7 +470,7 @@ theorem IsPasting.forecast_Iic (h : IsPasting r P Q R) {u : T} (hu : r ≤ u) {Z
       refine integral_congr_ae (.of_forall fun ω ↦ ?_)
       by_cases h' : ω ∈ B <;> simp [h']
   have hH : Measurable[cylinderEvents (Icc r u)] fun ω ↦ a (ω r) * B.indicator 1 ω :=
-    (measurable_comp_eval (left_mem_Icc.2 hu) ha).mul (measurable_indicator_cylinderEvents hB)
+    (measurable_comp_eval (left_mem_Icc.2 hu) ha).mul (measurable_indicator_one hB)
   have hH1 : ∀ ω, |a (ω r) * B.indicator 1 ω| ≤ 1 := fun ω ↦ by
     rw [abs_mul, ← one_mul (1 : ℝ)]
     exact mul_le_mul (ha1 _) (abs_indicator_one_le B ω) (abs_nonneg _) zero_le_one

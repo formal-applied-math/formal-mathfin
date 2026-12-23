@@ -56,6 +56,11 @@ namespace MathFinLib
 lemma abs_indicator_one_le {X : Type*} (A : Set X) (x : X) : |A.indicator (1 : X → ℝ) x| ≤ 1 := by
   by_cases h : x ∈ A <;> simp [h]
 
+/-- The indicator of an event is measurable for any σ-algebra that contains the event. -/
+lemma measurable_indicator_one {X : Type*} {m : MeasurableSpace X} {A : Set X}
+    (hA : MeasurableSet[m] A) : Measurable[m] (A.indicator (1 : X → ℝ)) :=
+  measurable_one.indicator hA
+
 section Products
 
 variable {T E : Type*} [TopologicalSpace E]

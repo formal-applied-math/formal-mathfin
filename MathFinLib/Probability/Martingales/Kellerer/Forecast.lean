@@ -241,12 +241,6 @@ section Coordinates
 variable {T E : Type*} [MetricSpace E] [CompleteSpace E] [SecondCountableTopology E]
   [MeasurableSpace E] [BorelSpace E]
 
-omit [MetricSpace E] [CompleteSpace E] [SecondCountableTopology E] [BorelSpace E] in
-/-- Reading values at dates in `A` is measurable for the σ-algebra of `A`. -/
-private lemma measurable_cylinderEvents_of_mem {ι : Type*} {A : Set T} {j : ι → T}
-    (h : ∀ i, j i ∈ A) : Measurable[cylinderEvents A] fun (ω : T → E) i ↦ ω (j i) :=
-  @Measurable.of_eval _ _ _ (cylinderEvents A) _ _ fun i ↦ measurable_cylinderEvent_apply (h i)
-
 omit [CompleteSpace E] in
 /-- Bounded continuous functions of finitely many values in `S` reach the forecast. -/
 theorem exists_cylinder_forecast (P : ProcessLaw T E) (S : Set T) {Z : (T → E) → ℝ}
