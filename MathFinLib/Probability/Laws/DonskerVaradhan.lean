@@ -25,10 +25,9 @@ continuous with respect to `P` or `log (dQ/dP)` is not integrable under `Q`.
 An expectation under `Q` is at most the relative entropy plus the logarithm of the exponential
 moment under `P` (`integral_le_toReal_klDiv_add_log`). For the other inequality take for `Φ` the
 logarithm of the density `f`, truncated to the interval from `1/(n+1)` to `n+1`. With the truncated
-density `cₙ`, the integral of
-`f log cₙ - cₙ + 1` is at most `∫ Φ dQ - log ∫ exp Φ dP`, and this integrand is nonnegative and
-converges to the integrand `f log f - f + 1` of the relative entropy. Fatou's lemma gives the bound,
-with no assumption that the entropy is finite.
+density `cₙ`, the integral of `f log cₙ - cₙ + 1` is at most `∫ Φ dQ - log ∫ exp Φ dP`, and this
+integrand is nonnegative and converges to the integrand `f log f - f + 1` of the relative entropy.
+Fatou's lemma gives the bound, with no assumption that the entropy is finite.
 
 ## Main results
 
