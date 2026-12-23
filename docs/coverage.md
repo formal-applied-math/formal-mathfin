@@ -741,6 +741,28 @@ horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_browni
 single pricing measure on the infinite horizon is constructed. See
 [`PerpetualPut.lean`](../MathFinLib/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
 
+### The worst-case value-at-risk of a sum, attained by complete mixability (2026-12-23)
+
+Two `full` entries in `benchmarks/risk_measures.json`. Take `n` losses with an integrable law `μ` and any
+joint law. If the VaR of the sum is at least `x` at every level `β ∈ (α, 1)`, then
+`x ≤ n · ES_α(μ)`: ES averages those VaRs and is subadditive over finite sums
+(`IsCoherentRiskMeasure.sum_le`, `le_expectedShortfall_of_forall_le_valueAtRisk_sum`). If the tail law of
+`μ` above `α`, the image of the uniform law on `(α, 1)` under `quantile μ`, is `n`-completely mixable,
+the bound is attained (Wang–Peng–Yang 2013, Embrechts–Puccetti–Rüschendorf 2013): comonotone bodies
+plus mixed tails give `VaR_β(sum) = n · ES_α(μ)` at every `β ∈ (α, 1)`
+(`exists_valueAtRisk_sum_eq_of_completelyMixable`, `isGreatest_valueAtRisk_sum`;
+`mf-worst-var-sum-complete-mixability`). For `n ≥ 2` uniform losses on `(0, 1)` the worst case is
+`n (1 + α) / 2` (`isGreatest_valueAtRisk_sum_uniform`; `mf-worst-var-sum-uniform`).
+
+The library's VaR is the lower quantile, so the statements quantify over the levels above `α`, the
+upper `α`-quantile. At the level `α` itself the supremum of the lower quantile of the sum is the same,
+but in general no coupling attains it; that case is not formalised. The sharpness of the dual bound
+`valueAtRisk_sum_le_of_dual` is a separate statement and is still not proved. The
+[two-loan example](../MathFinLibExamples/Applications/TwoLoanCapital.lean) applies the theorem to a
+loss law with atoms: two loans whose own 99% value-at-risk is zero can need one unit of capital
+together. See
+[`WorstValueAtRisk.lean`](../MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean).
+
 ### The uniform law on a triangle is completely mixable (2026-12-13)
 
 One `full` entry in `benchmarks/risk_measures.json`, `mf-triangle-complete-mixability`: the
@@ -1774,6 +1796,31 @@ including a zero horizon. The unused `exists_oscillation_le` wrapper was removed
 users can use Mathlib's uniform continuity on compact sets. Not proved: the exact `τ`-dated accrual, the leading constant `rδ/2` of
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
+
+### The finite-pool law and the variance decomposition (2026-12-09)
+
+One `full` entry, `mf-finite-pool-law` (`MathFinLib/Risk/Credit/FinitePool.lean`, beside
+`VasicekIRB.lean` and `BernoulliMixture.lean`). The module derives, for the one-factor Gaussian
+threshold model at any fixed pool size `m`: the exact law of the loss fraction —
+`P[L_m = k/m] = m.choose k · ∫ p(x)^k (1 − p(x))^(m−k) dN(0,1)(x)` with
+`p = oneFactorPD π ρ` (`oneFactor_measureReal_lossFraction_eq_choose_integral_pow`; given the
+factor the defaults are binomial, and the law integrates the binomial over the factor); the
+variance decomposition `Var[L_m] = Var[p(F)] + (∫ p (1 − p) dN(0,1)) / m`
+(`variance_oneFactorLossFraction_eq_add`, the systematic term plus the granularity term); and
+the granularity limit `Var[L_m] → Var[p(F)]` as `m → ∞`
+(`tendsto_variance_oneFactorLossFraction`). The law and the variance are proved for any Bernoulli
+mixture (`measureReal_card_default_eq_choose_integral_pow`, from the binomial count law, and
+`variance_defaultFraction_eq_add`, from the default covariance), and the one-factor model is one
+(`oneFactor_bernoulliMixture`). No constraint on `π` is needed: the statements
+are about the model's threshold, whatever `π` encodes. Not proved: the Vasicek (2002) large-pool
+limiting law itself in its CDF form (the substrate's `measureReal_oneFactorPD_le`, proved
+directly from the normality of `-F`; the almost-sure limit `tendsto_oneFactorLossFraction_ae`
+is a separate substrate theorem), the third and higher moments of `L_m`, and percentiles of the
+finite-pool law (van der Burgt's §3.2). The printed equations of Vasicek
+(2002) were not consulted; the mixture form was verified against the van der Burgt preprint
+(2026) — his eq. (4) prints the cumulative form as the pre-limit expression under the `lim`,
+the closed form being the large-pool limit, and the theorem is that expression's atom — and his
+eq. (9).
 
 ### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
@@ -6659,8 +6706,8 @@ times the bivariate normal closed form (`value_trancheLeg_oneFactorPD`); at a co
 `R < 1` the tranche `[a, d]` of the loss `(1 − R)·p(F)` is the tranche `[a/(1 − R), d/(1 − R)]` of
 `p(F)` (`tranchePayoff_mul`), so the closed form and the finite-pool limit hold at the rescaled
 tranche for `d < 1 − R` (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`). The
-distribution of the finite-pool loss and its weak convergence to the Vasicek law are not stated
-(the convergence of the loss fraction is almost sure); random recovery is not covered. The
+exact law of the finite-pool loss is in `Risk/Credit/FinitePool.lean`; its weak convergence to the
+Vasicek law is not stated (the convergence of the loss fraction is almost sure); random recovery is not covered. The
 tranche part of #97 is not what the contributor PR #741 proves (that is the uniqueness of the loss
 law from the strip); the two are independent.
 

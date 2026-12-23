@@ -438,6 +438,7 @@ graph TD
   sviSigmaZeroCertificate["Convexity of the SVI call including the zero-scale slice"]:::proved
   unattainablePriceInterval["Open price interval of an unattainable claim"]:::proved
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
+  worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
@@ -1705,6 +1706,13 @@ graph TD
   generalAttainableClaim --> unattainablePriceInterval
   dcfDiscountDenominator --> valuationEquivalence
   gordonGrowthTransversality --> valuationEquivalence
+  coherentRiskMeasure --> worstCaseVarCompleteMixability
+  completeMixability --> worstCaseVarCompleteMixability
+  convexRiskMeasure --> worstCaseVarCompleteMixability
+  expectedShortfall --> worstCaseVarCompleteMixability
+  quantile --> worstCaseVarCompleteMixability
+  valueAtRisk --> worstCaseVarCompleteMixability
+  quantileTransform --> worstCaseVarCompleteMixability
   admissibleGain --> bachelierPricingLaw
   boundedReplication --> bachelierPricingLaw
   brownianFamily --> bachelierPricingLaw
@@ -3360,6 +3368,7 @@ graph TD
 | `thm:svi-sigma-zero-certificate` Convexity of the SVI call including the zero-scale slice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-sigma-zero-certificate%22%20in%3Abody) |
 | `thm:unattainable-price-interval` Open price interval of an unattainable claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunattainable-price-interval%22%20in%3Abody) |
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
+| `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |

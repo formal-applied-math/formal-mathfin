@@ -53,6 +53,7 @@ no support hypothesis.
 * `IsCoherentRiskMeasure.toIsConvexRiskMeasure`: a coherent risk measure is a convex one (a parent
   projection).
 * `IsCoherentRiskMeasure.rho_zero`: `ρ 0 = 0`.
+* `IsCoherentRiskMeasure.sum_le`: subadditivity over finite sums.
 * `convexOn_of_const_mul_of_add_le`: positive homogeneity and subadditivity give convexity.
 * `IsCoherentRiskMeasure.mono_of_le`, `IsCoherentRiskMeasure.continuous`: on a finite state space
   `ρ` is pointwise-monotone and continuous.
@@ -115,6 +116,15 @@ lemma rho_zero (hρ : IsCoherentRiskMeasure P ρ) : ρ 0 = 0 := by
   have h := hρ.const_mul (integrable_zero Ω ℝ P) (c := 2) (by norm_num)
   rw [show (fun ω ↦ 2 * (0 : Ω → ℝ) ω) = 0 by ext; simp] at h
   linarith
+
+/-- **Subadditivity over a finite sum**: `ρ (∑ i ∈ s, X i) ≤ ∑ i ∈ s, ρ (X i)`. -/
+lemma sum_le (hρ : IsCoherentRiskMeasure P ρ) {ι : Type*} {X : ι → Ω → ℝ} (s : Finset ι)
+    (hX : ∀ i ∈ s, Integrable (X i) P) : ρ (fun ω ↦ ∑ i ∈ s, X i ω) ≤ ∑ i ∈ s, ρ (X i) := by
+  induction s using Finset.cons_induction with
+  | empty => simpa [Pi.zero_def] using hρ.rho_zero.le
+  | cons a s ha ih =>
+    simp only [Finset.sum_cons, Finset.forall_mem_cons] at hX ⊢
+    exact (hρ.add_le hX.1 (integrable_finsetSum s hX.2)).trans (by gcongr; exact ih hX.2)
 
 section Finite
 
