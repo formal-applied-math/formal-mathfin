@@ -447,6 +447,7 @@ graph TD
   unattainablePriceInterval["Open price interval of an unattainable claim"]:::proved
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
+  sabrModel["The SABR model absorbed at zero"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
@@ -543,6 +544,8 @@ graph TD
   mertonCreditSpread["Merton's credit spread"]:::proved
   perpetualAmerican["Perpetual American option"]:::proved
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
+  sabrAbsorbedExistence["Existence of the absorbed SABR process"]:::proved
+  sabrAbsorbedUniqueness["Pathwise uniqueness of the absorbed SABR process"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   varianceSwapJumpBias["The variance swap strip and the jump bias"]:::proved
@@ -668,7 +671,6 @@ graph TD
     nondominatedModel["Nondominated models"]:::frontier
   end
   subgraph frontier_valuationSmile["⏳ frontier · Valuation · The smile"]
-    sabrModel["The SABR model"]:::frontier
     sabrRightTailCorrection["SABR right tail: the k^{3/2} correction"]:::frontier
     smileWingsAndCalendar["The left wing and calendar spreads of an arbitrage-free smile"]:::frontier
   end
@@ -1723,6 +1725,9 @@ graph TD
   quantile --> worstCaseVarCompleteMixability
   valueAtRisk --> worstCaseVarCompleteMixability
   quantileTransform --> worstCaseVarCompleteMixability
+  brownianFamily --> sabrModel
+  brownianMotion --> sabrModel
+  localItoPathwiseSquareIntegrable --> sabrModel
   admissibleGain --> bachelierPricingLaw
   boundedReplication --> bachelierPricingLaw
   brownianFamily --> bachelierPricingLaw
@@ -2505,6 +2510,22 @@ graph TD
   pricingFunctional --> quotesMarketRealisation
   pricingMeasure --> quotesMarketRealisation
   smileNoArbitrage --> quotesMarketRealisation
+  brownianFamily --> sabrAbsorbedExistence
+  brownianMotion --> sabrAbsorbedExistence
+  commonFiltrationItoIntegral --> sabrAbsorbedExistence
+  fullHorizonItoIntegral --> sabrAbsorbedExistence
+  localItoPathwiseSquareIntegrable --> sabrAbsorbedExistence
+  sabrModel --> sabrAbsorbedExistence
+  isometryExtension --> sabrAbsorbedExistence
+  itoFormulaFamilyLocalEnergy --> sabrAbsorbedExistence
+  brownianFamily --> sabrAbsorbedUniqueness
+  brownianMotion --> sabrAbsorbedUniqueness
+  commonFiltrationItoIntegral --> sabrAbsorbedUniqueness
+  fullHorizonItoIntegral --> sabrAbsorbedUniqueness
+  localItoPathwiseSquareIntegrable --> sabrAbsorbedUniqueness
+  sabrModel --> sabrAbsorbedUniqueness
+  isometryExtension --> sabrAbsorbedUniqueness
+  itoFormulaFamilyLocalEnergy --> sabrAbsorbedUniqueness
   bsCallPrice --> sviMarketRealisation
   contract --> sviMarketRealisation
   market --> sviMarketRealisation
@@ -2823,7 +2844,6 @@ graph TD
   emm --> nondominatedModel
   cramerLundbergClaims --> optimalDividendProblem
   sdeStrongSolution --> relaxedControlledDiffusion
-  sdeStrongSolution --> sabrModel
   sdeStrongSolution --> sdeWeakSolution
   brownianMotion --> sdeWeakSolution
   itoIntegralClm --> stochasticVolterraEquation
@@ -3382,6 +3402,7 @@ graph TD
 | `thm:unattainable-price-interval` Open price interval of an unattainable claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunattainable-price-interval%22%20in%3Abody) |
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
+| `def:sabr-model` The SABR model absorbed at zero | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
@@ -3478,6 +3499,8 @@ graph TD
 | `thm:merton-credit-spread` Merton's credit spread | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-credit-spread%22%20in%3Abody) |
 | `thm:perpetual-american` Perpetual American option | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperpetual-american%22%20in%3Abody) |
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
+| `thm:sabr-absorbed-existence` Existence of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-existence%22%20in%3Abody) |
+| `thm:sabr-absorbed-uniqueness` Pathwise uniqueness of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-uniqueness%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:variance-swap-jump-bias` The variance swap strip and the jump bias | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
@@ -3506,7 +3529,6 @@ graph TD
 | `def:optimal-dividend-problem` Optimal dividend problems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aoptimal-dividend-problem%22%20in%3Abody) |
 | `def:path-signature` Signature of a path of bounded variation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
 | `def:relaxed-controlled-diffusion` Relaxed controlled diffusions | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Arelaxed-controlled-diffusion%22%20in%3Abody) |
-| `def:sabr-model` The SABR model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
 | `def:sde-weak-solution` Weak solutions and uniqueness in law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-weak-solution%22%20in%3Abody) |
 | `def:stochastic-volterra-equation` Stochastic Volterra equations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-volterra-equation%22%20in%3Abody) |
 | `def:supercooled-stefan-solution` Physical solutions of the supercooled Stefan problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asupercooled-stefan-solution%22%20in%3Abody) |

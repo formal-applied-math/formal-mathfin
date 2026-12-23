@@ -117,7 +117,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | open | blocked | `def:zakai-equation` | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
 | MF-OP-013 | The optimal local control on the free boundary of the dividend problem for n ≥ 2 insurers | open | not one proposition | `def:optimal-dividend-problem` | [#549](https://github.com/formal-applied-math/mathfinlib/issues/549) |
 | MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | solved | proved | — | [#550](https://github.com/formal-applied-math/mathfinlib/issues/550) |
-| MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | open | blocked | `def:sabr-model` | [#551](https://github.com/formal-applied-math/mathfinlib/issues/551) |
+| MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | open | statable | — | [#551](https://github.com/formal-applied-math/mathfinlib/issues/551) |
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | open | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
