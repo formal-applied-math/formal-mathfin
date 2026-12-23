@@ -61,9 +61,9 @@ lies `v²` above it. Let `S(X, V)` be in the body almost surely.
 
 ## The preprint of Liu
 
-Liu (2026) was the first to answer the question of Nutz and Wiesel, in a preprint that is public
-since 21 December 2026. This file was written without knowledge of it. The preprint states the
-following.
+The first public written account of an answer to the question of Nutz and Wiesel is Zhouding Liu's
+preprint (2026), public since 21 December 2026. The Lean proof here, by axknxla, is later and
+independent. The preprint states the following.
 
 * Lemma 2.1 gives measurable potentials if some calibrated law of finite entropy is equivalent to
   `μ ⊗ θ ⊗ ν`, for every `R` equivalent to this product. In `potentials_tfae` it is enough that `R`
@@ -1209,7 +1209,8 @@ entropy relative to `R`, `Q` has potentials, and all its potentials `f`, `g`, `h
 * if `R` is equivalent to `μ ⊗ θ ⊗ ν`, the least entropy is the largest value of the dual
   problem, and the potentials attain it.
 
-Liu (2026) was first with a theorem of this kind: Theorem 1.1 for the test with `Σ⁻¹`, and Theorem
+The first public written account of a theorem of this kind is Liu (2026), and this Lean proof by
+axknxla is later and independent. Liu has Theorem 1.1 for the test with `Σ⁻¹`, and Theorem
 3.1 under an exact criterion. There `R` has a density between two positive constants. For such `R`
 the calibrated law that the weights define is a law as in condition (iii) of Theorem 3.1, and the
 potentials there are bounded, up to a term in `h` that grows like `1 + y + |log y|`. Here `R` need

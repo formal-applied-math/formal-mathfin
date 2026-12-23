@@ -31,7 +31,8 @@ hedge that attains the least capital, for a family that contains every σ-martin
 to one of its members, under a further condition on the characteristics ([Liu2026IrregularAmerican],
 Theorem 1.2). The minimality in `Market.exists_isSnellEnvelope_exerciseValue` is the easy half: an
 optional process that is a strong supermartingale under every law, such as the deflated wealth of a
-hedge with right-continuous paths, and that stays above the exercise value lies above the envelope.
+hedge when it is right-continuous and adapted to `A.𝓕`, and that stays above the exercise value lies
+above the envelope.
 
 ## Main results
 

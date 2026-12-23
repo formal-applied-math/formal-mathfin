@@ -20,8 +20,8 @@ controlled signal is the unique solution of the Zakai equation when the jump tim
 not accumulate. They leave the case of accumulating jump times open. The question is uniqueness, and
 the statement answers it for every control: the equation has at most one solution with values in the
 finite measures. That the filter is a solution is Theorem 3.4 of the source, for every control. It
-is not stated here. Liu (preprint, 18 December 2026) published a proof on paper first; the Lean
-proof was found independently.
+is not stated here. The first public written account of a proof is Zhouding Liu's (preprint,
+December 2026); the Lean proof is by axknxla, later and independent.
 
 The statement uses these definitions of the library. `IsBrownianFamily` is a finite family of
 Brownian motions on a filtration. `ZakaiSetting` collects the assumptions: continuous Brownian

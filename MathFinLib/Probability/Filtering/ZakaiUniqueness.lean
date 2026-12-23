@@ -25,10 +25,12 @@ the jump times of the control do not accumulate. That condition is not needed, f
 jump of the control translates the solution, and a translation does not change the `L²` norm, so the
 control drops out of the energy identity. The jump times are never listed in order.
 
-Liu (preprint, 18 December 2026) published this remark first, with a proof on paper. Theorem 1.1
-there also states that the filter is a solution, quoted from Calvia and Ferrari, and that its
-density has càdlàg paths in `L²`. This file has uniqueness, the density at each fixed time and a
-bound on its second moment. The Lean proof was found independently.
+The first public written account of this remark, with a proof, is Zhouding Liu's (preprint dated 19
+December 2026, on GitHub since 18 December UTC). The Lean proof is by axknxla, later and
+independent. Theorem 1.1 there also states that the filter is a solution, quoted from Calvia and
+Ferrari, and that its density has càdlàg paths in `L²`. This file has uniqueness, the density at
+each fixed time and a bound on its second moment. Liu's uniqueness is among solutions adapted to the
+observation; here the solutions may be adapted to any filtration that carries the Brownian family.
 
 ## The argument
 
@@ -47,8 +49,9 @@ for one solution, and `ξ₁ = ξ₂` is the one for the difference of two solut
 
 ## Comparison
 
-Liu works with the energy identity of the smoothed solution, with the control in it. Here the
-control is removed at each frequency.
+Liu's first preprint keeps the control in the energy identity of the smoothed solution. The second
+(22 December 2026) removes its jumps by a random translation. Here the whole control is removed at
+each frequency.
 
 Xiong, Xu and Yang prove uniqueness for the Zakai equation when the coefficients may depend on the
 whole path of the observation (Theorem 3.6 of their paper). Moving a solution back by the control

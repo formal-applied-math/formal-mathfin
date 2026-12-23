@@ -377,7 +377,9 @@ theorem isMeasurableAnalytic_fullCondLaws (t : ℝ≥0) :
       (measurable_subtype_coe.comp measurable_snd))
 
 /-- **The model of the literature is an instance.** A family of laws of shifted paths gives a family
-of conditional laws in the sense of `ConditionalLaws`, with the same `𝒫`. -/
+of conditional laws in the sense of `ConditionalLaws`, with the same `𝒫`, for a concatenation and a
+shift that satisfy the five rules of `Concatenation`. No path space is shown to satisfy them here.
+-/
 noncomputable def toConditionalLaws (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t)) :
     ConditionalLaws 𝓕 where
   laws := M.laws

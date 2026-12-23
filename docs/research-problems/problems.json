@@ -318,11 +318,11 @@
         "Joint SPX/VIX calibration itself is already achieved in the literature.",
         "Recent global multi-maturity feasibility and memory-selection results address a different question from integrable attainment of this entropy dual.",
         "Nutz-Wiesel-Zhao (Mathematical Finance 2023) and Chen-Xu-Zhang (arXiv 2611.08743, Lemma A.3) prove that sums of separated potentials are closed for martingale constraints; Chen-Xu-Zhang (Proposition 3.6) solve the entropic dual for two marginals when some martingale coupling has a density bounded and bounded away from zero.",
-        "Liu (preprint, public since 2026-12-21) has the first answer. The preprint states the following. For compact smiles of X and V with S(X,V) in the interior of the convex hull of the curve y -> (y, -(2/tau) log y), and R with a density between two positive constants with respect to the product of the smiles (assumed in all theorems; Lemma 2.1, which gives measurable potentials from an equivalent calibrated law of finite entropy, needs only that R is equivalent to the product): strict inequalities for convex functions are necessary and sufficient for an equivalent calibrated law, and then the potentials are integrable, the two positions are bounded and the dual is attained (Theorem 3.1); a covariance test on the smiles is sufficient (Theorem 1.1). If the VIX may approach zero, under density assumptions, the total gain is integrable under every calibrated law of finite entropy, the two gains are integrable one by one exactly when 1/V has a mean, and the two positions under the optimizer exactly when 1/V^2 has one (Theorems 4.1, 5.1 and 6.1).",
-        "Let R have the null sets of a product measure. The calibrated law of least entropy has measurable potentials if and only if some calibrated law of finite entropy charges every event that the product of the three smiles charges. The step from such a law to potentials is Liu's Lemma 2.1 when R is equivalent to the product, and the converse is immediate. It does not say when such a law exists (proved in this repository).",
-        "A test on the three smiles: X and Y have the same mean, the mean of V^2 is the price of the variance swap, and two bounded functions of Y with prescribed first moments make an explicit density at least a positive number. If the smiles pass it, R has the null sets of a product measure, and the product of the smiles has finite entropy relative to R, then the law of least entropy exists and has potentials, f, g and h are integrable, the dynamic gain is integrable with conditional mean zero, and the potentials solve the dual problem when R is equivalent to the product. The equal means are necessary for calibration. For every law of Y > 0 that no two points carry, with means of Y and log Y, all X and V with the right means and a small enough spread pass the test. The test is the general form of Liu's Theorem 1.1. If R has a density between two positive constants, the test gives a law as in condition (iii) of Liu's Theorem 3.1, which then states more (bounded positions, each gain integrable); here R need not have such a density (proved in this repository, without knowledge of Liu's preprint).",
-        "The same conclusions without a small spread, if some calibrated law of finite entropy that charges what the product of the smiles charges is given: the laws of X and V have no atoms and live on compact intervals of positive numbers, and Y exceeds with positive probability a level that X does not exceed. The given law is the analogue of Assumption 2.1 of Nutz-Wiesel. It is a hypothesis on a joint law, and it is necessary (proved in this repository).",
-        "Limits: there are smiles with densities on compact intervals for which the law of least entropy has no potentials. This is the reducibility of Beiglböck-Juillet, which Nutz-Wiesel (Remark 2.2) use for two marginals; the constraint on the VIX does not remove it. For these smiles Liu's Theorem 3.1 excludes an equivalent calibrated law and potentials with bounded parts; that there are no measurable potentials is proved here. And there are smiles with an index that is unbounded at both dates, and a VIX that stays away from zero, for which potentials exist and the static payoff h(Y) is never integrable (proved in this repository). That the gains from the index and from the log contracts can fail to be integrable one by one is Liu's Theorem 6.1, not a result of this repository."
+        "Zhouding Liu (preprint, public since 2026-12-21) gives the first public written account of an answer; its proofs were not checked here. The preprint states the following. For compact smiles of X and V with S(X,V) in the interior of the convex hull of the curve y -> (y, -(2/tau) log y), and R with a density between two positive constants with respect to the product of the smiles (assumed in all theorems; Lemma 2.1, which gives measurable potentials from an equivalent calibrated law of finite entropy, needs only that R is equivalent to the product): the two conditions on the means together with strict inequalities for convex functions are necessary and sufficient for an equivalent calibrated law, and then the potentials are integrable, the two positions are bounded and the dual is attained (Theorem 3.1); a covariance test on the smiles is sufficient (Theorem 1.1). If the VIX may approach zero, under density assumptions and if an equivalent calibrated law of finite entropy exists (the test of Theorem 4.1, with a mean of log(1/V)), the total gain is integrable under every calibrated law of finite entropy, the two gains are integrable one by one exactly when 1/V has a mean, and the two positions under the optimizer exactly when 1/V^2 has one (Theorems 4.1, 5.1 and 6.1).",
+        "Let R have the null sets of a product measure. The calibrated law of least entropy has measurable potentials if and only if some calibrated law of finite entropy charges every event that the product of the three smiles charges. The step from such a law to potentials is Liu's Lemma 2.1 when R is equivalent to the product, and the converse is immediate. It does not say when such a law exists (Lean proof by axknxla).",
+        "A test on the three smiles: X and Y have the same mean, the mean of V^2 is the price of the variance swap, and two bounded functions of Y with prescribed first moments make an explicit density at least a positive number. If the smiles pass it, R has the null sets of a product measure, and the product of the smiles has finite entropy relative to R, then the law of least entropy exists and has potentials, f, g and h are integrable, the dynamic gain is integrable with conditional mean zero, and the potentials solve the dual problem when R is equivalent to the product. The equal means are necessary for calibration. For every law of Y > 0 that no two points carry, with means of Y and log Y, all X and V with the right means and a small enough spread pass the test. The test is the general form of Liu's Theorem 1.1. If R has a density between two positive constants, the test gives a law as in condition (iii) of Liu's Theorem 3.1, which then states more (bounded positions, each gain integrable); here R need not have such a density (Lean proof by axknxla, later and independent).",
+        "The same conclusions without a small spread, if some calibrated law of finite entropy that charges what the product of the smiles charges is given: the laws of X and V have no atoms and live on compact intervals of positive numbers, and Y exceeds with positive probability a level that X does not exceed. The given law is the analogue of Assumption 2.1 of Nutz-Wiesel. It is a hypothesis on a joint law, and it is necessary (Lean proof by axknxla).",
+        "Limits: there are smiles with densities on compact intervals for which the law of least entropy has no potentials. This is the reducibility of Beiglböck-Juillet, which Nutz-Wiesel (Remark 2.2) use for two marginals; the constraint on the VIX does not remove it. For these smiles Liu's Theorem 3.1 excludes an equivalent calibrated law and potentials with bounded parts; that there are no measurable potentials is proved here. And there are smiles with an index that is unbounded at both dates, and a VIX that stays away from zero, for which potentials exist and the static payoff h(Y) is never integrable (Lean proof by axknxla). That the gains from the index and from the log contracts can fail to be integrable one by one is Liu's Theorem 6.1, not a result of this library."
       ],
       "sources": [
         {
@@ -395,7 +395,7 @@
           "date": "2026-12-21",
           "locator": "Theorems 1.1, 3.1, 4.1, 5.1 and 6.1; Lemma 2.1; Proposition 2.2",
           "role": "resolution",
-          "finding": "The first answer to the question. Sufficient and exact conditions on the three smiles for integrable potentials that attain the dual, and the limits when the VIX approaches zero, including when the two gains are integrable one by one. In all theorems the reference law has a density between two positive constants with respect to the product of the smiles (section 8.1 allows integrable factors of the marginals), and X stays in a compact interval of positive numbers. Lemma 2.1 needs neither. The bounds on the potentials in Theorem 1.1, and Theorems 3.1, 4.1, 5.1 and 6.1, have no counterpart in Lean."
+          "finding": "First public written account of an answer. The proofs were not checked here. Sufficient and exact conditions on the three smiles for integrable potentials that attain the dual, and the limits when the VIX approaches zero, including when the two gains are integrable one by one. In all theorems the reference law has a density between two positive constants with respect to the product of the smiles (section 8.1 allows integrable factors of the marginals), and X stays in a compact interval of positive numbers. Lemma 2.1 needs neither. The bounds on the potentials in Theorem 1.1, and Theorems 3.1, 4.1, 5.1 and 6.1, have no counterpart in Lean."
         },
         {
           "id": "repository-proof",
@@ -404,7 +404,7 @@
           "date": "2026-12-23",
           "locator": "MathFinLib/Models/ModelFree/SpxVix/Potentials.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof, found without knowledge of Liu's preprint, that smiles with calibrating weights have integrable potentials that solve the dual problem; the definition SpxVix.IsCalibratingWeight is a condition on the three marginal laws. The same file has the theorem for the case that a calibrated law is given (SpxVix.integrable_potentials). MathFinLib/Models/ModelFree/SpxVix/Counterexamples.lean shows what can go wrong without them: no potentials at all, or potentials whose static payoff h(Y) is not integrable. Not covered: an index with unbounded support at the first date, a VIX that approaches zero, and the integrability of the gains from the index and from the log contracts one by one; Liu treats the last two."
+          "finding": "Kernel-checked Lean proof by axknxla (#946), later than Liu's preprint and independent of it, that smiles with calibrating weights have integrable potentials that solve the dual problem; the definition SpxVix.IsCalibratingWeight is a condition on the three marginal laws. The same file has the theorem for the case that a calibrated law is given (SpxVix.integrable_potentials). MathFinLib/Models/ModelFree/SpxVix/Counterexamples.lean shows what can go wrong without them: no potentials at all, or potentials whose static payoff h(Y) is not integrable. Not covered: an index with unbounded support at the first date, a VIX that approaches zero, and the integrability of the gains from the index and from the log contracts one by one; Liu treats the last two."
         }
       ],
       "review": {
@@ -425,7 +425,7 @@
           "Chen-Xu-Zhang 2026 (two marginals, bounded density)",
           "Carlier-Malamut-Sylvestre 2026 (moment constraints, compact supports)"
         ],
-        "conclusion": "Answered in the form of the question, first by Liu in a preprint of 21 December 2026 and then, independently, by a proof in this repository. In Lean: a test on the three marginal laws under which the finite minimizer exists and has integrable potentials that solve the dual problem, and two examples that show what can go wrong. The dynamic gain is the gain from Delta and Gamma together, which is what the dual problem needs; that each of the two gains is integrable is not proved in Lean, and Liu states when it holds. The test asks for a small spread of X and V around the values that the law of Y fixes, and is only sufficient; Liu states an exact criterion. Without it a calibrated law that charges what the product of the smiles charges has to be given; that hypothesis is necessary but is not a condition on the smiles. Other sufficient conditions remain of interest, in particular for an index with unbounded support. Section 5 of Guyon's article of 2024 was not available for this review."
+        "conclusion": "Answered in the form of the question. Zhouding Liu's preprint of 21 December 2026 is the first public written account; the Lean proof by axknxla is later and independent. In Lean: a test on the three marginal laws under which the finite minimizer exists and has integrable potentials that solve the dual problem, and two examples that show what can go wrong. The dynamic gain is the gain from Delta and Gamma together, which is what the dual problem needs; that each of the two gains is integrable is not proved in Lean, and Liu states when it holds. The test asks for a small spread of X and V around the values that the law of Y fixes, and is only sufficient; Liu states an exact criterion. Without it a calibrated law that charges what the product of the smiles charges has to be given; that hypothesis is necessary but is not a condition on the smiles. Other sufficient conditions remain of interest, in particular for an index with unbounded support. Section 5 of Guyon's article of 2024 was not available for this review."
       },
       "related_problems": [
         "MF-OP-005"
@@ -441,9 +441,19 @@
         {
           "date": "2026-12-23",
           "status": "solved",
-          "reason": "Answered by Liu (preprint, public since 2026-12-21), and proved in Lean, without knowledge of the preprint, by MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials: potentials exist, their static parts are integrable and the gain from Delta and Gamma together is integrable with conditional mean zero, if the three smiles pass a test, which smiles with a small spread do (exists_isCalibratingWeight). With the existence of measurable potentials from an equivalent calibrated law and the immediate converse (potentials_tfae), the theorem for a given calibrated law (integrable_potentials) and two examples that show the limits (exists_isMinEntropy_without_potentials, exists_potentials_not_integrable)."
+          "reason": "First public written account: Zhouding Liu (preprint, public since 2026-12-21). Lean proof by axknxla (#946), later and independent: MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials: potentials exist, their static parts are integrable and the gain from Delta and Gamma together is integrable with conditional mean zero, if the three smiles pass a test, which smiles with a small spread do (exists_isCalibratingWeight). With the existence of measurable potentials from an equivalent calibrated law and the immediate converse (potentials_tfae), the theorem for a given calibrated law (integrable_potentials) and two examples that show the limits (exists_isMinEntropy_without_potentials, exists_potentials_not_integrable)."
         }
-      ]
+      ],
+      "credit": {
+        "written": {
+          "by": "Zhouding Liu",
+          "url": "https://github.com/ffxrqyzby954-create/SPX-VIX-Integrable-Schrodinger-Potentials/commit/7ba591123e8d746ac93c58099f3b38d4f7d8c2cc"
+        },
+        "lean": {
+          "by": "axknxla",
+          "url": "https://github.com/formal-applied-math/mathfinlib/pull/946"
+        }
+      }
     },
     {
       "id": "MF-OP-005",
@@ -755,7 +765,7 @@
         "nearby_results_checked": [
           "Continuous-time Kyle–Back uniqueness is a different question."
         ],
-        "conclusion": "Solved: the pinned statement is proved in this repository.",
+        "conclusion": "Solved: the pinned statement has a Lean proof by Alfredo Garcia in this library.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
@@ -903,8 +913,8 @@
         "Rodrigues (2025): aggregator of Snell envelopes and robust hedging duality for cadlag class-(D) American payoffs in general semimartingale (jumps allowed, non-vanishing diffusion) uncertainty.",
         "Guo-Oblój (2025): continuous-semimartingale prices with adapted closed convex volatility constraints, duality via randomised stopping times and optimal transport.",
         "Chau-Rasonyi (2024, 2411.19206): American superhedging duality with cone constraints and local viability (different uncertainty model).",
-        "Liu (preprint dated 19 December 2026, on GitHub since 18 December): first statement and proof on paper of the aggregation for every payoff that is optional for the raw right-continuous filtration F_+, on the space of cadlag paths and under the integrability assumptions of Rodrigues (Theorem 1.1). The superhedging duality, with a hedge that attains the least capital, for saturated families of sigma-martingale measures with dominating diffusion (Theorem 1.2); its proof applies the robust optional decomposition of Rodrigues (Theorem 3.7).",
-        "Liu (second preprint, GitHub, 22 December 2026): a counterexample for payoffs that are optional only for the completed filtration. The preprint states, in ZFC and for a variance rate between 1 and 2, a payoff with Lipschitz paths, adapted to the completed filtration, with exercise value 1/m and superhedging price 1, whose conditional values have no common version at one date (Theorem 1.1)."
+        "Liu (preprint dated 19 December 2026, on GitHub since 18 December): first public written account of the aggregation for payoffs that are optional for the raw right-continuous filtration F_+, on the space of cadlag paths and under the integrability assumptions of Rodrigues (Theorem 1.1). The superhedging duality, with a hedge that attains the least capital, for saturated families of sigma-martingale measures with dominating diffusion (Theorem 1.2); its proof applies the robust optional decomposition of Rodrigues (Theorem 3.7).",
+        "Liu (second preprint, GitHub, 22 December 2026): it reads the question with payoffs that are optional only for the completed filtration, and states a negative answer to that reading: in ZFC and for a variance rate between 1 and 2, a payoff with Lipschitz paths, adapted to the completed filtration, with exercise value 1/m and superhedging price 1, whose conditional values have no common version at one date (Theorem 1.1)."
       ],
       "sources": [
         {
@@ -941,7 +951,7 @@
           "date": "2026-12-18",
           "locator": "Theorem 1.1 (aggregation), Theorem 1.2 (superhedging duality)",
           "role": "resolution_claim",
-          "finding": "States a positive answer for payoffs that are optional for the raw right-continuous filtration, on the space of càdlàg paths and under the assumptions of Rodrigues; the duality is for saturated families of σ-martingale measures with dominating diffusion. Preprint. In Lean: the aggregation half only (entry mf-robust-snell-aggregation), in a setting that is not shown to contain the paper's."
+          "finding": "States a positive answer for payoffs that are optional for the raw right-continuous filtration, on the space of càdlàg paths and under the assumptions of Rodrigues; the duality is for saturated families of σ-martingale measures with dominating diffusion. Preprint; its proof was not checked here. In Lean: the aggregation half only (entry mf-robust-snell-aggregation), in a setting that is not shown to contain the paper's."
         },
         {
           "id": "liu-completion-2026",
@@ -950,7 +960,7 @@
           "date": "2026-12-22",
           "locator": "Theorem 1.1",
           "role": "resolution_claim",
-          "finding": "States a negative answer for payoffs that are optional only for the completed filtration: no aggregation at one date, and a gap between the superhedging price and the largest expected payoff. Preprint. Not in Lean."
+          "finding": "States a negative answer for payoffs that are optional only for the completed filtration: no aggregation at one date, and a gap between the superhedging price and the largest expected payoff. Preprint; its proof was not checked here. Not in Lean."
         },
         {
           "id": "repository-proof",
@@ -959,7 +969,7 @@
           "date": "2026-12-23",
           "locator": "MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean",
           "role": "partial_result",
-          "finding": "Kernel-checked proof of the aggregation half, found without knowledge of the preprints, for payoffs that are optional for the raw right-continuous filtration F_+. That is the hypothesis of Rodrigues (Theorem 2.3); the statement of this record does not say for which filtration the payoff is optional. No path regularity is assumed. The payoff at each stopping time is integrable under each law, and one upper bound holds for the expectations under all laws. The family satisfies Assumption 2.2 of Rodrigues, written for laws of the whole path, on any standard Borel space; the space of càdlàg paths is not shown to satisfy the rules for concatenation. All martingale laws of countably many nonnegative right-continuous prices are such a family (ConditionalLaws.ofMartingale). The superhedging duality is not in Lean."
+          "finding": "Kernel-checked Lean proof by axknxla (#935), later than Liu's preprints and independent of them, of the aggregation half, for payoffs that are optional for the raw right-continuous filtration F_+. That is the hypothesis of Rodrigues (Theorem 2.3); the statement of this record does not say for which filtration the payoff is optional. No path regularity is assumed. The payoff at each stopping time is integrable under each law, and one upper bound holds for the expectations under all laws. The family satisfies Assumption 2.2 of Rodrigues, written for laws of the whole path, on any standard Borel space; the space of càdlàg paths is not shown to satisfy the rules for concatenation. All martingale laws of countably many nonnegative right-continuous prices are such a family (ConditionalLaws.ofMartingale). The superhedging duality is not in Lean."
         }
       ],
       "review": {
@@ -976,7 +986,7 @@
           "Rodrigues 2506.14553 full text read",
           "Adversarial check 2026-11-19: narrowed. No paper found treating characteristics-uncertainty plus irregular obstacle. Decide whether the 'irregular' part counts as killed: the measure-class differs (equivalent vs nondominated)."
         ],
-        "conclusion": "The drafted D35 (general semimartingale uncertainty) is largely resolved in cadlag class (D) by Rodrigues 2025. The only openness statement found is the author's own list of unaddressed extensions (irregular obstacle etc.), weaker than a 'remains open' claim. The residual was kept open until 2026-12-23. Two preprints of Liu state an answer to it, positive for payoffs that are optional before completion and negative for payoffs that are optional only after it. So the status is resolution_reported. The aggregation half of the positive answer is proved in this repository, the duality is not."
+        "conclusion": "The drafted D35 (general semimartingale uncertainty) is largely resolved in cadlag class (D) by Rodrigues 2025. The only openness statement found is the author's own list of unaddressed extensions (irregular obstacle etc.), weaker than a 'remains open' claim. The residual was kept open until 2026-12-23. Two preprints of Liu state an answer to it, positive for payoffs that are optional before completion and negative for payoffs that are optional only after it. So the status is resolution_reported. The proofs of the preprints were not checked here. The aggregation half of the positive answer is proved in Lean by axknxla, later and independently; the duality is not."
       },
       "related_problems": [
         "MF-OP-014"
@@ -990,7 +1000,7 @@
         {
           "date": "2026-12-23",
           "status": "resolution_reported",
-          "reason": "Liu states an answer in two preprints (GitHub, 18 and 22 December 2026): positive for payoffs that are optional for the raw right-continuous filtration, with the aggregation and the duality, and negative for payoffs that are optional only for the completed filtration. In Lean: the aggregation of the first answer, by MathFinLib.exists_isSnellEnvelope (entry mf-robust-snell-aggregation), not the duality."
+          "reason": "Liu states an answer in two preprints (GitHub, 18 and 22 December 2026): positive for payoffs that are optional for the raw right-continuous filtration, with the aggregation and the duality, and negative for payoffs that are optional only for the completed filtration. In Lean: the aggregation of the positive answer, proved by axknxla later and independently, MathFinLib.exists_isSnellEnvelope (entry mf-robust-snell-aggregation), not the duality."
         }
       ],
       "issue_number": 546,
@@ -1151,8 +1161,8 @@
         "Earlier singular-control-under-partial-observation literature controls the OBSERVED process only (their intro).",
         "Calvia-Ferrari (AMO 2022), Theorem 4.7: uniqueness and a square integrable density when the jump times do not accumulate.",
         "Xiong-Xu-Yang (2026), Theorem 3.6: uniqueness for the Zakai equation with coefficients that depend on an observation-predictable process, with bounded derivatives in space up to order floor(d/2)+4, among solutions with a locally bounded moment of order d+4; singular controls are not mentioned.",
-        "Liu (preprint, public 18 December 2026), Theorem 1.1: for every control of Assumption 2.1(iv) of Calvia and Ferrari the unnormalised filter is the unique solution that is right-continuous with left limits in the weak topology, and it has a density with right-continuous paths with left limits in L^2. Existence is quoted from Theorem 3.4 of Calvia and Ferrari.",
-        "For every adapted right-continuous control with paths of finite variation, bounded coefficients with b and sigma Lipschitz and a square integrable initial density: the Zakai equation has at most one measure-valued solution, and it has a square integrable density at each time (proved in this repository; found independently of Liu's preprint, and without a bound on the total variation of the control or a moment of the initial law)."
+        "Zhouding Liu (preprint dated 19 December 2026, on GitHub since 18 December UTC), Theorem 1.1, the first public written account: for every control of Assumption 2.1(iv) of Calvia and Ferrari the unnormalised filter is the unique solution among processes adapted to the observation, with values in the finite positive measures, that is right-continuous with left limits in the weak topology, and it has a density with right-continuous paths with left limits in L^2. Existence is quoted from Theorem 3.4 of Calvia and Ferrari.",
+        "For every adapted right-continuous control with paths of finite variation, bounded coefficients with b and sigma Lipschitz and a square integrable initial density: the Zakai equation has at most one measure-valued solution, and it has a square integrable density at each time (Lean proof by axknxla, later and independent; without a bound on the total variation of the control or a moment of the initial law)."
       ],
       "sources": [
         {
@@ -1171,7 +1181,7 @@
           "date": "2026-12-18",
           "locator": "Theorem 1.1; (2.2), (2.3) and Lemma 3.1",
           "role": "resolution",
-          "finding": "First answer to the question. Theorem 1.1 states uniqueness for every control of Assumption 2.1(iv) of Calvia and Ferrari and a density with right-continuous paths with left limits in L^2; existence is quoted from Theorem 3.4 of Calvia and Ferrari. The argument rests on the remark that a jump of the control translates the measure and leaves every Gaussian-smoothed L^2 norm unchanged. A second preprint of 22 December 2026 (Accumulating control jumps in the Zakai equation, https://github.com/ffxrqyzby954-create/Accumulating-Jumps-in-the-Zakai-Equation) states the same theorem and removes the jumps by a random translation of the state."
+          "finding": "First public written account. The proof was not checked here. Theorem 1.1 states uniqueness for every control of Assumption 2.1(iv) of Calvia and Ferrari and a density with right-continuous paths with left limits in L^2; existence is quoted from Theorem 3.4 of Calvia and Ferrari. The argument rests on the remark that a jump of the control translates the measure and leaves every Gaussian-smoothed L^2 norm unchanged. A second preprint of 22 December 2026 (Accumulating control jumps in the Zakai equation, https://github.com/ffxrqyzby954-create/Accumulating-Jumps-in-the-Zakai-Equation) states the same theorem and removes the jumps by a random translation of the state."
         },
         {
           "id": "xiong-xu-yang",
@@ -1189,7 +1199,7 @@
           "date": "2026-12-23",
           "locator": "MathFinLib/Probability/Filtering/ZakaiUniqueness.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof of uniqueness for every adapted right-continuous control with paths of finite variation, of a square integrable density at each time, and of a bound on its second moment. The remark that a jump of the control translates the solution and does not change its L^2 norm is in Liu's preprint of 18 December 2026; it was found here independently on 23 December. The Lean statement asks no bound on the total variation of the control and no moment of the initial law, and the coefficients may depend on the outcome. That the filter solves the equation is Theorem 3.4 of Calvia and Ferrari and is not formalised; neither is the path regularity of the density."
+          "finding": "Kernel-checked Lean proof by axknxla (#945), later than Liu's preprint and independent of it, of uniqueness for every adapted right-continuous control with paths of finite variation, of a square integrable density at each time, and of a bound on its second moment. The remark that a jump of the control translates the solution and does not change its L^2 norm is in Liu's preprint. The Lean statement asks no bound on the total variation of the control and no moment of the initial law, and the coefficients may depend on the outcome. That the filter solves the equation is Theorem 3.4 of Calvia and Ferrari and is not formalised; neither is the path regularity of the density."
         }
       ],
       "review": {
@@ -1212,7 +1222,7 @@
           "Crisan-Pardoux (arXiv 2024; Ann. Appl. Probab. 2026; arXiv version read; coefficients that depend on the current observation)",
           "Davie-Germ-Gyongy 2022 (density for jump diffusions)"
         ],
-        "conclusion": "Solved: the equation has at most one solution with values in the finite measures, for every control with paths of finite variation. Liu (preprint, 18 December 2026) was first: Theorem 1.1 there states that the condition on the jump times in Theorem 4.7 of Calvia and Ferrari is not needed, and that the density has right-continuous paths with left limits in L^2; existence is quoted from Theorem 3.4 of Calvia and Ferrari. Uniqueness, the density at each fixed time and a bound on its second moment are proved in Lean in this repository. That the unnormalised filter is a solution is Theorem 3.4 of Calvia and Ferrari and is not in Lean; the path of densities is not in Lean either."
+        "conclusion": "Solved: the equation has at most one solution with values in the finite measures, for every adapted right-continuous control with paths of finite variation and an initial law with a square integrable density. Zhouding Liu (preprint, on GitHub since 18 December 2026 UTC) gave the first public written account: Theorem 1.1 there states that the condition on the jump times in Theorem 4.7 of Calvia and Ferrari is not needed, and that the density has right-continuous paths with left limits in L^2; existence is quoted from Theorem 3.4 of Calvia and Ferrari. Uniqueness, the density at each fixed time and a bound on its second moment have a Lean proof by axknxla, later and independent. That the unnormalised filter is a solution is Theorem 3.4 of Calvia and Ferrari and is not in Lean; the path of densities is not in Lean either."
       },
       "related_problems": [],
       "history": [
@@ -1224,7 +1234,7 @@
         {
           "date": "2026-12-23",
           "status": "solved",
-          "reason": "First on paper by Liu (preprint, 18 December 2026); proved in Lean by MathFinLib.ae_forall_eq_of_isZakaiSolution, with no condition on the jump times of the control."
+          "reason": "First public written account: Zhouding Liu (preprint, on GitHub since 18 December 2026 UTC). Lean proof by axknxla (#945), later and independent: MathFinLib.ae_forall_eq_of_isZakaiSolution, with no condition on the jump times of the control."
         }
       ],
       "issue_number": 548,
@@ -1243,6 +1253,16 @@
           "needs": [],
           "lean": null,
           "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The question is uniqueness when the jump times accumulate, and the theorem gives it among all solutions with values in the finite measures, those with a density included. That the unnormalised filter is one of them is Theorem 3.4 of Calvia and Ferrari and is not formalised. Catedra/MF_OP_012/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
+        }
+      },
+      "credit": {
+        "written": {
+          "by": "Zhouding Liu",
+          "url": "https://github.com/ffxrqyzby954-create/Calvia-Ferrari-Zakai-Equation-Uniqueness/commit/500b5b24b0676744e7ed110e0b7cdfd0894cd7ff"
+        },
+        "lean": {
+          "by": "axknxla",
+          "url": "https://github.com/formal-applied-math/mathfinlib/pull/945"
         }
       }
     },
@@ -1839,7 +1859,7 @@
           "Mutti-Semeraro 2309.17346 (symmetric Bernoulli minimal convex sums; text grepped, no resolution)",
           "Adversarial check 2026-11-19: killed provisionally by Shmalo (Thm 1.1–1.2); unrefereed, so recorded as resolution_reported."
         ],
-        "conclusion": "Solved: the pinned statement is proved in this repository. That rules out any absolutely continuous counterexample; whether the Yin-Zhu example is one was not checked, since it was not read.",
+        "conclusion": "Solved: the pinned statement has a Lean proof by Raphael Coelho in this library. That rules out any absolutely continuous counterexample; whether the Yin-Zhu example is one was not checked, since it was not read.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",

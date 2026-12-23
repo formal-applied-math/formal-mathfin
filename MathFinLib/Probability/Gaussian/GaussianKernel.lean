@@ -20,7 +20,8 @@ one, the semigroup property, and the Fourier integrals of the density and of its
 derivatives, in real form.
 
 On the line it is Mathlib's `gaussianPDFReal` with mean zero, with a power in place of the square
-root (`gaussianPDFReal_eq_gaussKernel`).
+root (`gaussianPDFReal_eq_gaussKernel`), and so it is `heatKernel t` of
+`Probability/Gaussian/FeynmanKacHeatEquation.lean` (`heatKernel_eq_gaussianPDFReal`).
 
 ## Main definitions
 

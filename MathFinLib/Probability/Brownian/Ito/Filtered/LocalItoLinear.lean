@@ -26,7 +26,8 @@ then for the local integral.
 ## Main results
 
 * `PathwiseSquareIntegrable.add`, `PathwiseSquareIntegrable.sub`,
-  `PathwiseSquareIntegrable.const_mul`: sums, differences and multiples of integrands are integrands.
+  `PathwiseSquareIntegrable.const_mul`: sums, differences and multiples of integrands are
+  integrands.
 * `localItoMod_linearCombination`: if `χ = a σ + b ψ` almost everywhere, then almost surely the
   integral of `χ` is the same combination of the integrals of `σ` and `ψ`, at all times at once.
 * `localItoMod_add`, `localItoMod_sub`, `localItoMod_const_mul`, `localItoMod_congr`: the special

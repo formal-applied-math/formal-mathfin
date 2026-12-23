@@ -62,7 +62,12 @@ the [bibliography](references.bib) credits the mathematical sources.
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
   duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
   tail, Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the Markov
-  property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, and the
-  Carr–Madan call price.
+  property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, the
+  Carr–Madan call price, integration by parts for an Itô process and a path of finite variation,
+  measurable selection from analytic sets with one step of a robust dynamic programme, laws of least
+  relative entropy under moment constraints, and Lean proofs of uniqueness for the Zakai equation
+  with a singular control, of one Snell envelope for a nondominated family of laws, and of
+  Schrödinger potentials for the joint calibration to SPX and VIX (the first public written accounts
+  of these three are Zhouding Liu's).
 
 Each module's header names its authors.

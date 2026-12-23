@@ -41,7 +41,8 @@ charges what `μ ⊗ θ ⊗ ν` charges, and an `S(X, V)` that stays in one comp
 the second point, `S(X, V)` can be moved a little further away from the mean `m` of `T(Y)` without
 making the density `1 + ψ(Y) (S(X, V) - m)` negative. The moved point is a weighted mean of `T(Y)`
 too, so it is in the body, and `S(X, V)` is a proper convex combination of it and of `m`. For SPX
-and VIX with compact smiles this is the test of Liu (2026, Theorem 1.1), which is earlier.
+and VIX with compact smiles this is the test of Liu (2026, Theorem 1.1), whose
+preprint is the first public written account.
 
 *Proof of the integrability.* Let `f n`, `g n`, `h n`, `p n` be the approximating potentials. The
 sum of their three prices is not negative, and the positive part of the whole payoff has bounded
@@ -81,7 +82,8 @@ Wiesel][NutzWiesel2024]. The least-entropy law is an I-projection in the sense o
 support, [Chen, Xu and Zhang][ChenXuZhang2026] (Proposition 3.6) solve the dual problem if some
 martingale coupling has a density that is bounded and bounded away from zero. [Carlier, Malamut and
 Sylvestre][CarlierMalamutSylvestre2026] do it for general moment constraints and compact supports.
-For the calibration to SPX and VIX the first results are in a preprint of [Liu][Liu2026SpxVix].
+For the calibration to SPX and VIX the first public written account is a preprint of
+[Liu][Liu2026SpxVix].
 
 ## Tags
 

@@ -109,9 +109,10 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Eight are open questions, three have a reported resolution that is not checked here (MF-OP-003,
-MF-OP-009 and MF-OP-018), and seven are formal resolutions proved here. One is stated in Lean,
-closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
+Five are open questions, four have a reported resolution that is not checked here (MF-OP-003,
+MF-OP-009, MF-OP-010 and MF-OP-018), and nine have a proof in this library. Of MF-OP-010 the
+aggregation half is proved here. One is stated in Lean, closed by `sorry`, in
+`MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
 A [note on MF-OP-005](semistatic-entropy-obstruction.md) gives a two-date example whose only
@@ -122,29 +123,30 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-001 | Pathwise uniqueness for the square-root rough-Heston variance equation | open | blocked | `def:stochastic-volterra-equation` | [#326](https://github.com/formal-applied-math/mathfinlib/issues/326) |
 | MF-OP-002 | Physical Stefan uniqueness when jumps accumulate at time zero | open | blocked | `def:supercooled-stefan-solution` | [#327](https://github.com/formal-applied-math/mathfinlib/issues/327) |
 | MF-OP-003 | Relaxed equilibrium existence with action-dependent diffusion under time inconsistency | resolution reported | not one proposition | `def:relaxed-controlled-diffusion` | [#328](https://github.com/formal-applied-math/mathfinlib/issues/328) |
-| MF-OP-004 | Integrable Schrödinger potentials for continuum SPX/VIX calibration | open | not one proposition | `def:calibrated-martingale-measures` | [#329](https://github.com/formal-applied-math/mathfinlib/issues/329) |
-| MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | `def:calibrated-martingale-measures`, `def:semistatic-strategy` | [#330](https://github.com/formal-applied-math/mathfinlib/issues/330) |
+| MF-OP-004 | Integrable Schrödinger potentials for continuum SPX/VIX calibration | solved | proved | — | [#329](https://github.com/formal-applied-math/mathfinlib/issues/329) |
+| MF-OP-005 | A semistatic FTAP for calibrated equivalent martingale measures with finite entropy | open | not one proposition | — | [#330](https://github.com/formal-applied-math/mathfinlib/issues/330) |
 | MF-OP-006 | Convexity of the American-put exercise boundary for 0 <= q <= r | solved | proved | — | [#175](https://github.com/formal-applied-math/mathfinlib/issues/175) |
 | MF-OP-007 | Explicit semialgebraic certificate for the full SVI no-butterfly domain | solved | proved | — | [#174](https://github.com/formal-applied-math/mathfinlib/issues/174) |
 | MF-OP-008 | Uniqueness of the one-period Gaussian Kyle equilibrium | solved | proved | — | [#537](https://github.com/formal-applied-math/mathfinlib/issues/537) |
 | MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | resolution reported | blocked | `def:path-signature`, `def:brownian-signature` | [#545](https://github.com/formal-applied-math/mathfinlib/issues/545) |
-| MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/mathfinlib/issues/546) |
+| MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | resolution reported | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/mathfinlib/issues/546) |
 | MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | solved | proved | — | [#547](https://github.com/formal-applied-math/mathfinlib/issues/547) |
-| MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | open | blocked | `def:zakai-equation` | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
+| MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | solved | proved | — | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
 | MF-OP-013 | The optimal local control on the free boundary of the dividend problem for n ≥ 2 insurers | open | not one proposition | `def:optimal-dividend-problem` | [#549](https://github.com/formal-applied-math/mathfinlib/issues/549) |
 | MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | solved | proved | — | [#550](https://github.com/formal-applied-math/mathfinlib/issues/550) |
 | MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | solved | proved | — | [#551](https://github.com/formal-applied-math/mathfinlib/issues/551) |
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
-| MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | `def:convex-order` | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
+| MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | — | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
 
 ### Who solved what
 
+- MF-OP-004: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/SPX-VIX-Integrable-Schrodinger-Potentials/commit/7ba591123e8d746ac93c58099f3b38d4f7d8c2cc); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/946).
 - MF-OP-006: Lean proof by [Robert Martin](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean).
 - MF-OP-007: Lean proof by [Robert Martin](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/ModelFree/SVI/Certificate/DomainFormula.lean).
-- MF-OP-008: first public written account by [Monteiro and Tourky](https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf); earlier Lean
-  proof by [Ali Shehral](https://github.com/shehral/kyle-uniqueness-lean) (3 November 2026); Lean proof in this library by [Alfredo Garcia](https://github.com/formal-applied-math/mathfinlib/pull/740).
+- MF-OP-008: first public written account by [Monteiro and Tourky](https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf); earlier Lean proof by [Ali Shehral](https://github.com/shehral/kyle-uniqueness-lean) (3 November 2026); Lean proof in this library by [Alfredo Garcia](https://github.com/formal-applied-math/mathfinlib/pull/740).
 - MF-OP-011: first public written account by [Zhouding Liu](https://zenodo.org/records/25405693); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean).
+- MF-OP-012: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Calvia-Ferrari-Zakai-Equation-Uniqueness/commit/500b5b24b0676744e7ed110e0b7cdfd0894cd7ff); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/945).
 - MF-OP-014: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean).
 - MF-OP-015: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/910).
 - MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).

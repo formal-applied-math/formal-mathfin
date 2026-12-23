@@ -20,9 +20,9 @@ two state the same theorems.
 Nutz and Wiesel (*On the martingale Schrödinger bridge between two distributions*, p. 3) say that
 the existence of integrable potentials for the joint SPX/VIX calibration problem, "from first
 principles", is open. The record asks for explicit hypotheses for continuous marginals under which
-the law of least entropy has integrable dual potentials, and for their limits. The first answer is
-in a preprint of Liu (*Integrable potentials for joint SPX and VIX calibration*, 2026), which is
-cited in the record. The first statement here is close to its Theorem 1.1. The answer here is a
+the law of least entropy has integrable dual potentials, and for their limits. The first public
+written account of an answer is a preprint of Zhouding Liu (*Integrable potentials for joint SPX and VIX calibration*, 2026), which is
+cited in the record; the Lean proof is by axknxla, later and independent. The first statement here is close to its Theorem 1.1. The answer here is a
 theorem with a test on the three smiles, a statement that smiles with densities pass the test, a
 more general theorem for the case that a calibrated law is given, and two examples. The test is
 sufficient and not claimed to be necessary. It holds only if `X` stays in a compact interval of

@@ -34,23 +34,23 @@ surely equal to a stopping time of `𝓕₊`, and an event before the one is alm
 before the other.
 
 The payoff `ξ` is optional for `𝓕₊`. Payoffs that are optional only for `𝓖₊` are not covered. For
-them a second preprint of Liu ([Liu2026UniversalCompletion], Theorem 1.1) gives a counterexample.
+them a second preprint of Liu ([Liu2026UniversalCompletion], Theorem 1.1) states a counterexample.
 
 ## Earlier work
 
-Rodrigues has the theorem for càdlàg payoffs. For payoffs that are optional for `𝓕₊` it was first
-stated and proved on paper by Liu ([Liu2026IrregularAmerican], Theorem 1.1, a preprint of December
-2026), on the space of càdlàg paths and under the integrability assumptions of Rodrigues. The proof
-here was found without knowledge of that preprint. It follows the same route: a conditional value at
-deterministic dates over laws and coded stopping times, pasting at finitely many dates, the right
+Rodrigues has the theorem for càdlàg payoffs. For payoffs that are optional for `𝓕₊` the first
+public written account is Zhouding Liu's ([Liu2026IrregularAmerican], Theorem 1.1, a preprint of
+December 2026), on the space of càdlàg paths and under the integrability assumptions of Rodrigues.
+The Lean proof is by axknxla, later and independent. It follows the same route: a conditional value
+at deterministic dates over laws and coded stopping times, pasting at finitely many dates, the right
 limit along dyadic dates, and `V = max ξ W`.
 
 The theorem here is stated for any standard Borel space with a filtration of countably generated
 σ-algebras, and it asks only that each `ξ_τ` is integrable under each law, with one upper bound for
 the expectations under all laws. That it contains Liu's theorem is not proved: the space of càdlàg
-paths is not shown to satisfy the rules of a `Concatenation`. Liu also gives `W_σ` as the value of
-stopping strictly after `σ`, states that the envelope is càdlàg exactly when `ξ_σ ≤ W_σ` at every
-stopping time `σ`, and has the superhedging duality for saturated families of σ-martingale measures
+paths is not shown to satisfy the rules of a `Concatenation`. Liu also states `W_σ` as the value of
+stopping strictly after `σ`, that the envelope is càdlàg exactly when `ξ_σ ≤ W_σ` at every
+stopping time `σ`, and the superhedging duality for saturated families of σ-martingale measures
 with dominating diffusion (Theorem 1.2). Of all this the library has only one part: the envelope is
 càdlàg for right-continuous payoffs (`exists_isSnellEnvelope_isCadlag`).
 

@@ -5724,8 +5724,8 @@ attribute [blueprint "thm:optional-section-raw-filtration"
   for $\mathcal G_+$ and any $\delta>0$ there is a stopping time $\tau$ of $\mathcal F_+$ whose graph
   lies in $E$ almost surely, with $R(\mathrm{proj}\,E)\le R(\tau<\infty)+\delta$. No null set is added
   to $\mathcal F$, so one optional process can be compared with another under many laws at once.
-  This is a known corollary of the section theorem for the augmented filtration, which is
-  BrownianMotion's. -/)]
+  This is a known corollary of the optional section theorem under the usual conditions
+  (`exists_isStoppingTime_section`). -/)]
   MathFinLib.exists_isStoppingTime_rightCont_section
 
 attribute [blueprint "def:conditional-laws"
@@ -5735,8 +5735,9 @@ attribute [blueprint "def:conditional-laws"
   analytic graph and stable under conditioning and pasting: Assumption 2.2 of Rodrigues (2025),
   after Nutz and van Handel. No law need dominate $\mathcal P$. A conditional law is a law on the
   whole space that is carried by the paths with the given past, so laws are pasted as mixtures.
-  Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), and so does one law
-  (`ConditionalLaws.ofMeasure`). -/)]
+  Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), for a concatenation
+  and a shift that satisfy five rules; no path space is shown to satisfy them here. One law is such a
+  family too (`ConditionalLaws.ofMeasure`). -/)]
   MathFinLib.ConditionalLaws
 
 attribute [blueprint "def:all-martingale-laws"
@@ -5777,9 +5778,9 @@ attribute [blueprint "thm:robust-snell-aggregation"
   also the envelope for the stopping times of $\mathcal G_+$ and the completed laws. For
   right-continuous rewards the envelope is càdlàg (`exists_isSnellEnvelope_isCadlag`). Rodrigues
   (2025), Theorem 2.3, has càdlàg rewards on the space of càdlàg paths. For rewards that are
-  optional for $\mathcal F_+$ the theorem was first stated and proved on paper by Liu (2026,
-  preprint), Theorem 1.1, on the same space. That the theorem here contains Liu's is not proved.
-  For rewards that are optional for $\mathcal G_+$ only, a second preprint of Liu gives a
+  optional for $\mathcal F_+$ the first public written account is Zhouding Liu's (2026, preprint),
+  Theorem 1.1, on the same space; the Lean proof is by axknxla, later and independent. That the theorem here contains Liu's is not proved.
+  For rewards that are optional for $\mathcal G_+$ only, a second preprint of Liu states a
   counterexample. -/)]
   MathFinLib.exists_isSnellEnvelope
 
@@ -5879,9 +5880,9 @@ attribute [blueprint "thm:zakai-uniqueness-singular-control"
   equation has at most one solution with values in the finite measures: two solutions agree almost
   surely at all times of $[0,T]$. Nothing is assumed about the jump times of the control, so they
   may accumulate (MF-OP-012, the case left open by Calvia and Ferrari, whose method the proof
-  follows). A jump of the control translates the solution and does not change its $L^2$ norm. Liu
-  (preprint, 18 December 2026) published this remark first, with a proof on paper; the Lean proof
-  was found independently. That the filter is a solution is Theorem 3.4 of Calvia and Ferrari and
+  follows). A jump of the control translates the solution and does not change its $L^2$ norm. The first
+  public written account of this remark and of a proof is Zhouding Liu's (preprint, December 2026);
+  the Lean proof is by axknxla, later and independent. That the filter is a solution is Theorem 3.4 of Calvia and Ferrari and
   is not proved here. -/)]
   MathFinLib.ae_forall_eq_of_isZakaiSolution
 
@@ -5985,8 +5986,9 @@ attribute [blueprint "thm:schrodinger-spx-vix"
   and $\Gamma$ is integrable with conditional mean zero under every calibrated law of finite
   entropy, and the price of the portfolio is the least entropy. If $R$ is equivalent to
   $\mu\otimes\theta\otimes\nu$, the potentials solve the dual problem. All hypotheses are on the
-  three smiles and on $R$. The first answer to the question of Nutz and Wiesel is in the preprint of
-  Liu (2026): Theorem 1.1 for compact smiles, and Theorem 3.1, which allows an unbounded $Y$ and has
+  three smiles and on $R$. The first public written account of an answer to the question of Nutz and Wiesel
+  is the preprint of Zhouding Liu (2026); the Lean proof is by axknxla, later and independent. Liu has
+  Theorem 1.1 for compact smiles, and Theorem 3.1, which allows an unbounded $Y$ and has
   an exact criterion on the smiles. Both give bounded positions, for $R$ with a density between two
   positive constants. Not proved here: anything for an unbounded $X$, and that the gains of $\Delta$
   and $\Gamma$ are integrable one by one, for which Theorem 6.1 of Liu has a criterion when the VIX

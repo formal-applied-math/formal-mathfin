@@ -629,8 +629,9 @@ A signal is moved by a control with paths of finite variation, such as dividends
 and is seen only through a noisy observation. Its unnormalised conditional law solves the Zakai
 equation. Calvia and Ferrari (2022) derive the equation and prove that the filter is its only
 solution when the jump times of the control do not accumulate. They leave accumulating jump times
-open. Liu (preprint, 18 December 2026) published a proof of uniqueness in that case on paper first;
-the Lean proof was found independently.
+open. The first public written account of a proof in that case is Zhouding Liu's (preprint dated 19
+December 2026, on GitHub since 18 December UTC). We did not check it. The Lean proof is by axknxla,
+later and independent.
 
 Proved, for every adapted right-continuous control with paths of finite variation, coefficients that
 are jointly measurable, adapted and bounded, with drift and volatility Lipschitz in space, and an
@@ -723,10 +724,10 @@ benchmarks/american_options.json. Eleven modules, most of them in
 - For a family of laws with conditional laws that no law need dominate, and a reward without any
   path regularity, one process is the Snell envelope under every law
   (`MathFinLib.exists_isSnellEnvelope`). Rodrigues (arXiv 2506.14553, Theorem 2.3) has this for
-  càdlàg rewards on the space of càdlàg paths. For rewards that are optional for `𝓕₊` it was first
-  stated and proved on paper by Liu (preprint of December 2026, Theorem 1.1), on the same space. The
-  proof here was found without knowledge of that preprint. It is stated for any standard Borel
-  space. That it contains Liu's theorem is not proved. For right-continuous rewards the envelope is
+  càdlàg rewards on the space of càdlàg paths. For rewards that are optional for `𝓕₊` the first public written
+  account is Zhouding Liu's (preprint of December 2026, Theorem 1.1), on the same space; we did not
+  check its proof. The Lean proof is by axknxla, later and independent. It is stated for any standard
+  Borel space. That it contains Liu's theorem is not proved. For right-continuous rewards the envelope is
   càdlàg (`exists_isSnellEnvelope_isCadlag`).
 - All martingale laws of countably many nonnegative right-continuous prices are such a family
   (`ConditionalLaws.ofMartingale`). These are true martingale laws, not local ones, and the prices at
@@ -738,7 +739,7 @@ benchmarks/american_options.json. Eleven modules, most of them in
 
 The reward is optional for the raw right-continuous filtration `𝓕₊`, and the envelope is optional
 for the completed filtration `𝓖₊`. The theorem does not cover rewards that are optional for `𝓖₊`
-only. For those a second preprint of Liu (22 December 2026, Theorem 1.1) gives a counterexample. The
+only. For those a second preprint of Liu (22 December 2026, Theorem 1.1) states a counterexample. The
 horizon is finite. The conditions on the family are hypotheses. They are proved for one law, for all
 martingale laws, and for shifted laws on a space with a concatenation and a shift that satisfy five
 rules. These rules are not checked for the Skorokhod space, and the family of the semimartingale
@@ -785,12 +786,13 @@ Guyon uses this law for the joint calibration. Nutz and Wiesel (2024) write that
 whether its density is the exponential of the payoff of a portfolio of options, index and log
 contracts, with integrable parts (MF-OP-004).
 
-Liu (2026) has the first answer, in a preprint that is public since 21 December 2026. The work here
-was done without knowledge of it. New here are the Lean proof, more reference laws in the theorems
+The first public written account of an answer is Zhouding Liu's preprint, public since 21 December
+2026. We did not check its proofs. The Lean proof is by axknxla, later and independent. Not in the
+preprint are the Lean proof, more reference laws in the theorems
 on integrability (finite entropy of the product relative to `R`, where Liu asks from Proposition 2.2
-on for a density between two positive constants, up to integrable factors of the marginals), the
-general theorem without the hypothesis that the conditional mean stays in a compact set inside the
-convex hull, the setting of any finite-dimensional space, and the two examples. Where both apply,
+on for a density between two positive constants, up to integrable factors of the marginals), a
+theorem for a given calibrated law (`SpxVix.integrable_potentials`) that does not ask that the
+conditional mean stays in a compact set inside the convex hull, the setting of any finite-dimensional space, and the two examples. Where both apply,
 the theorems of Liu state more: the potentials are bounded except for `h`, which grows at most like
 `1 + y + |log y|`, and each gain is integrable.
 

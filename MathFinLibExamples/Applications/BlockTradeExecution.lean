@@ -23,8 +23,7 @@ after it. Integration by parts for the price and the inventory gives the cash re
 * the expected proceeds are `q c - κ q² / 2` for every such schedule (`integral_proceeds`);
 * the variance is `∫₀ᵀ E ∑ⱼ (v_s γⱼ)² ds` (`variance_proceeds`). The schedule changes the risk and
   not the mean. One block at time `τ` with constant volatilities `σⱼ` has variance `q² τ ∑ⱼ σⱼ²`
-  (`variance_proceeds_block`), so an earlier block has less variance, and the infimum `0` is not
-  attained, because trading starts after time `0`.
+  (`variance_proceeds_block`), so an earlier block has less variance.
 
 With 100,000 shares at 50 and an impact of one cent per thousand shares, every schedule expects
 4,950,000 (`integral_proceeds_figures`). The figures are illustrative.
