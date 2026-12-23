@@ -414,7 +414,9 @@ the bond ratio `F = X₀·P_f/P_d`, where `P_d` (≠ 0) is the domestic zero-cou
 are whatever the market says; no determinism is assumed, and `market_covered_interest_parity`
 is the deterministic-rate instance whose ratio is `fxForward`. The library's general
 bond-forward statement `price_bondForward_eq_zero_iff` is the same ratio for any delivered
-asset at market prices; the parity names the FX reading.
+asset at market prices; the parity names the FX reading. The same chapter's sibling
+identification, under another name and measure, is the inflation index forward
+`jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
 `market_fx_drift_eq_rate_differential`: if the market prices the spot-delivery claim at the
 converted foreign bond `X₀·e^{−r_f t}` and the pricing measure values the same claim as the
 domestic discount factor `e^{−r_d t}` times a lognormal model's expected terminal spot, then
