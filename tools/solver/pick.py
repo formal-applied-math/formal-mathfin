@@ -9,6 +9,7 @@ import sys
 from tools.verify import blueprint_issues as bi
 
 TAKEN = {"status:in-progress", "tracking", "open-problem"}
+MAINTAINER = "raphaelrrcoelho"
 SIZE = {"difficulty:good-first": 0, "difficulty:small": 0, "difficulty:medium": 1}
 
 
@@ -29,14 +30,18 @@ def ready(issues: list[bi.Issue], nodes: dict[str, bi.Node], claimed: set[int]) 
     return sorted(rows, key=lambda r: (size(r[0]), -r[1], r[0].number))
 
 
-def main() -> int:
-    home = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+def free(home: Path | None = None) -> list[tuple[bi.Issue, int]]:
+    """Only the maintainer's own issues. Anybody can open one, and its text goes to an agent."""
     raw = json.loads(subprocess.check_output(["gh", "issue", "list", "--repo", bi.REPO, "--limit", "500", "--json",
-                                              "number,assignees"], timeout=300))
-    claimed = {r["number"] for r in raw if r["assignees"]}
+                                              "number,assignees,author"], timeout=300))
+    away = {r["number"] for r in raw if r["assignees"] or r["author"]["login"] != MAINTAINER}
     if home:
-        claimed |= {int(p.name) for p in home.iterdir() if p.name.isdigit()}
-    for issue, unlocks in ready(bi.fetch_issues(), bi.load_nodes(), claimed):
+        away |= {int(p.name) for p in home.iterdir() if p.name.isdigit()}
+    return ready(bi.fetch_issues(), bi.load_nodes(), away)
+
+
+def main() -> int:
+    for issue, unlocks in free(Path(sys.argv[1]) if len(sys.argv) > 1 else None):
         size = next((x.partition(":")[2] for x in issue.labels if x.startswith("difficulty:")), "-")
         print(f"#{issue.number:<5}{size:<8}unlocks {unlocks}  {issue.title}")
     return 0

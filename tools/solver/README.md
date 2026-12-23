@@ -12,6 +12,26 @@ python3 -m tools.solver.solve 891 ~/solver --base <commit> # a commit of main wi
 Run the second command again to continue after a stop, a restart or a spent quota. The session, its container
 and its compiled files are still there.
 
+## Leave it running
+
+```bash
+printf '604\n606\n' >> ~/solver/next.txt    # the issues it may take, in this order
+python3 -m tools.solver.run ~/solver           # continue the open issue, or start the next one
+```
+
+Each call works on one issue to its ending. `mathfin-solver.timer` makes that call 3 minutes after a start of
+the machine and 15 minutes after each call ends, so a restart costs at most the turn or the check it cut. Installing the
+timer is a person's decision, because it spends money unattended.
+
+- **It takes only what `next.txt` names.** `--auto` lets the picker choose when the list is used up, and then only
+  among issues the maintainer opened. Anybody can open an issue, and its text goes to an agent.
+- **It waits** after the provider refuses a call, when main has no finished build, when 100 USD were spent within a
+  week, or when less than 60 GB of disk is free.
+- **It stops** after three faults without progress, because the cause is then this machine or the verifier. Read the
+  note in the issue's `state.json`, fix the cause and set `faults` to 0.
+- `touch ~/solver/STOP` holds everything at the end of the current issue.
+- It deletes the images of main it fetched itself once no issue needs them, and no other image.
+
 ## What happens
 
 1. **Work.** The agent reads `CLAUDE.md` and the issue, writes the statement, proves it and finishes the change:
@@ -21,8 +41,8 @@ and its compiled files are still there.
 3. **Read.** A second agent sees the issue and the statements as Lean elaborated them. It says what is
    missing, and which sentence claims more than is proved. It does not review style or proofs.
 
-Nobody sees a private run, so somebody else may take the issue meanwhile. The solver looks for an open pull
-request that closes it before it starts and between turns. Say on the issue that you are on it.
+Nobody sees a private run, so somebody else may take the issue meanwhile. The solver asks before it starts and
+between turns whether the issue is closed or an open pull request will close it. Say on the issue that you are on it.
 
 The agent stops after 8 refusals, 3 readings or its spending limit, and leaves a report for whoever continues.
 
@@ -32,7 +52,7 @@ The agent stops after 8 refusals, 3 readings or its spending limit, and leaves a
 | `partial` | Verified and worth merging. The issue stays open. |
 | `blocked` | Nothing to merge. `REPORT.md` says what is false or missing. |
 | `disputed` | Verified, but the reader and the agent still disagree. Read `reading.json` beside `REPORT.md`. |
-| `taken` | Somebody's open pull request closes the issue. Review that one. `--compare` goes on anyway. |
+| `taken` | The issue is closed, or somebody's open pull request closes it. `--compare` goes on anyway. |
 | `exhausted` | The budget ended first. `REPORT.md` says where the work stands. |
 
 ## What the agent can reach

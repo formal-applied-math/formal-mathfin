@@ -104,7 +104,7 @@ def start(root: Path, number: int, base: str, cfg: dict) -> dict:
         write(slot / tool, LEAN.format(tool), 0o755)
     state = dict(cfg, issue=number, labels=labels, base=base, context=str(context), container=name,
                  image=f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}", session=str(uuid.uuid4()),
-                 opened=False, turns=0, usd=0.0, reader_usd=0.0, checks=0, readings=0)
+                 opened=False, turns=0, usd=0.0, reader_usd=0.0, checks=0, readings=0, started=time.time())
     save(root, state, phase="work", pending=brief(root, state), note=f"#{number} on {base[:8]}")
     return state
 
@@ -351,23 +351,27 @@ def brief(root: Path, state: dict) -> str:
     return text
 
 
-def rivals(number: int) -> list[int]:
-    """The open pull requests that close this issue. Nobody sees a private run, so others may take it meanwhile."""
-    raw = json.loads(subprocess.check_output(["gh", "pr", "list", "--repo", bi.REPO, "--state", "open", "--limit", "500",
-                                              "--json", "number,body"], timeout=120))
-    return sorted(p["number"] for p in raw if number in bi.closing_issues(p["body"]))
+def settled(number: int) -> str:
+    """Why nobody should work on this issue now, if so. A private run is invisible, so others may solve it meanwhile."""
+    def ask(*cmd):
+        return json.loads(subprocess.check_output(["gh", *cmd, "--repo", bi.REPO], timeout=120))
+    if ask("issue", "view", str(number), "--json", "state")["state"] != "OPEN":
+        return "the issue is closed"
+    raw = ask("pr", "list", "--state", "open", "--limit", "500", "--json", "number,body")
+    rivals = sorted(p["number"] for p in raw if number in bi.closing_issues(p["body"]))
+    return "closed by " + ", ".join(f"#{n}" for n in rivals) if rivals else ""
 
 
 def solve(root: Path, state: dict) -> str:
     """Work, verify, read, and carry each finding back to the same session."""
     while state["phase"] in ("work", "check", "read"):
         try:
-            taken = [] if state.get("compare") else rivals(state["issue"])
+            taken = "" if state.get("compare") else settled(state["issue"])
         except (subprocess.SubprocessError, ValueError):
-            taken = []  # GitHub is out of reach. The next turn asks again.
+            taken = ""  # GitHub is out of reach. The next turn asks again.
         if taken:
             finish(root, state, "taken")
-            save(root, state, note="closed by " + ", ".join(f"#{n}" for n in taken))
+            save(root, state, note=taken)
             break
         word = ending(root)
         if state["phase"] == "work":
@@ -411,6 +415,13 @@ def solve(root: Path, state: dict) -> str:
     return state["phase"]
 
 
+def carry(root: Path, **changes) -> str:
+    """Take one issue from wherever it stands to an ending. Only one process works on it at a time."""
+    with (root / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return solve(root, json.loads((root / "state.json").read_text()) | changes)
+
+
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("issue", type=int)
@@ -430,19 +441,15 @@ def main() -> int:
     if not root.exists():
         if not args.base or not re.fullmatch(r"[0-9a-f]{40}", args.base):
             cli.error("a new issue needs --base, the full commit id")
-        if not args.compare and (taken := rivals(args.issue)):
-            cli.error(f"#{args.issue} is taken: open pull request #{taken[0]} closes it")
+        if not args.compare and (taken := settled(args.issue)):
+            cli.error(f"#{args.issue} is not free: {taken}")
         start(root, args.issue, args.base, dict(contributor=args.contributor, author=args.author, reader=args.reader,
                                                 limit_usd=args.usd))
-    with (root / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        state = json.loads((root / "state.json").read_text())
-        state["compare"] = args.compare
-        try:
-            return 0 if solve(root, state) in ("ready", "partial", "blocked", "taken") else 3
-        except engine.Refused as e:
-            save(root, state, note=f"The provider refused the call. Run the same command later. {e}")
-            return 2
+    try:
+        return 0 if carry(root, compare=args.compare) in ("ready", "partial", "blocked", "taken") else 3
+    except engine.Refused as e:
+        print(f"The provider refused the call. Run the same command later. {e}")
+        return 2
 
 
 if __name__ == "__main__":

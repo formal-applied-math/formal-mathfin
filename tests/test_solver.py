@@ -122,7 +122,7 @@ def test_ready_without_the_tag_or_without_an_entry_goes_back(root):
         solve.job(root, state(), files, set(), "ready")
 
 
-def drive(root, monkeypatch, words, checks=(), readings=(), rivals=lambda n: [], **kw):
+def drive(root, monkeypatch, words, checks=(), readings=(), settled=lambda n: "", **kw):
     """Run the loop with the model, the verifier and the reader replaced by their answers."""
     words, checks, readings, sent = iter(words), iter(checks), iter(readings), []
 
@@ -137,7 +137,7 @@ def drive(root, monkeypatch, words, checks=(), readings=(), rivals=lambda n: [],
     monkeypatch.setattr(solve, "turn", turn)
     monkeypatch.setattr(solve, "reading", reading)
     monkeypatch.setattr(solve, "check", lambda *a: next(checks))
-    monkeypatch.setattr(solve, "rivals", lambda n: rivals(n))
+    monkeypatch.setattr(solve, "settled", lambda n: settled(n))
     monkeypatch.setattr(solve.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
     st = state(**kw)
     return solve.solve(root, st), sent, st
@@ -152,15 +152,23 @@ def test_each_finding_returns_to_the_same_session(root, monkeypatch):
 
 
 def test_an_issue_somebody_else_solved_meanwhile_is_left_to_them(root, monkeypatch):
-    answers = iter([[], [924]])
-    end, sent, st = drive(root, monkeypatch, ["ready"], rivals=lambda n: next(answers))
+    answers = iter(["", "closed by #924"])
+    end, sent, st = drive(root, monkeypatch, ["ready"], settled=lambda n: next(answers))
     assert end == "taken" and len(sent) == 1 and "#924" in st["note"]
+
+
+def test_an_issue_is_settled_when_it_is_closed_or_a_pull_request_will_close_it(monkeypatch):
+    """A merged pull request is no longer open, so the issue itself has to be asked too."""
+    pulls = [dict(number=924, body="Closes #873"), dict(number=930, body="Refs #891")]
+    monkeypatch.setattr(solve.subprocess, "check_output", lambda cmd, **k: json.dumps(
+        dict(state="CLOSED" if cmd[3] == "890" else "OPEN") if cmd[1] == "issue" else pulls))
+    assert [solve.settled(n) for n in (873, 890, 891)] == ["closed by #924", "the issue is closed", ""]
 
 
 def test_a_comparison_goes_on_and_an_unreachable_github_stops_nothing(root, monkeypatch):
     def offline(n):
         raise solve.subprocess.CalledProcessError(1, "gh")
-    for kw in (dict(rivals=lambda n: [924], compare=True), dict(rivals=offline)):
+    for kw in (dict(settled=lambda n: "closed by #924", compare=True), dict(settled=offline)):
         assert drive(root, monkeypatch, ["ready"], [(True, "")], [("all", [], [])], **kw)[0] == "ready"
 
 
