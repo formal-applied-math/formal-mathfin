@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
+public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.Indicator
@@ -29,7 +30,6 @@ while the state has continuous paths only almost surely.
 
 * `exists_continuous_version`, `exists_continuous_version_itoContinuousMod`: adapted continuous
   versions on a filtration with the null sets at time zero.
-* `isLocalMartingale_min_const`: a continuous local martingale frozen at a fixed time.
 * `tendstoInMeasure_localItoMod`: the local integral is continuous along integrands that converge
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
@@ -92,30 +92,6 @@ theorem exists_continuous_version_itoContinuousMod {B : ℝ≥0 → Ω → ℝ}
     (fun t ↦ ((itoContinuousMod_isStronglyPredictable hB T hB.measurable_eval hBc φ
       ).stronglyAdapted t).mono (le_sup_left : ℱ t ≤ nullAugmentation ℱ μ t))
     (itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ)
-
-/-- A continuous local martingale frozen at a fixed time is a local martingale. -/
-theorem isLocalMartingale_min_const {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M ℱ μ)
-    (hMc : ∀ ω, Continuous fun t ↦ M t ω) (S : ℝ≥0) :
-    IsLocalMartingale (fun t ↦ M (min t S)) ℱ μ := by
-  obtain ⟨τ, hτ, hloc⟩ := hM
-  refine ⟨τ, hτ, fun n ↦ ⟨?_, isStable_isCadlag (fun t ↦ M (min t S))
-    (fun ω ↦ ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag) _
-    (hτ.isStoppingTime n)⟩⟩
-  have h : stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M (min i S))) (τ n)
-      = fun t ↦ stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M i)) (τ n) (min t S) := by
-    funext t ω
-    have e : min (min (t : WithTop ℝ≥0) (τ n ω)).untopA S
-        = (min ((min t S : ℝ≥0) : WithTop ℝ≥0) (τ n ω)).untopA := by
-      cases τ n ω using WithTop.recTopCoe with
-      | top =>
-        rw [min_eq_left (le_top : ((min t S : ℝ≥0) : WithTop ℝ≥0) ≤ ⊤)]
-        rfl
-      | coe u =>
-        simp only [← WithTop.coe_min]
-        exact min_right_comm t u S
-    exact congrArg (fun s ↦ {ω | ⊥ < τ n ω}.indicator (M s) ω) e
-  rw [h]
-  exact martingale_min_of_martingale (hloc n).1 S
 
 /-- Stopping times, capped at `T`, up to which a continuous adapted process is bounded and which
 almost surely reach `T`. -/

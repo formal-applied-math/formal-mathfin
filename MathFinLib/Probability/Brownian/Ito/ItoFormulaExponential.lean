@@ -16,8 +16,8 @@ Let `B` be a Brownian motion with continuous paths, `σ` and `b` adapted with co
 
 `Y_t = Y_0 + ∫₀ᵗ Y (b + σ²/2) ds + ∫₀ᵗ σ Y dB`.
 
-The process `Y` is given by the caller because `localItoIntegral` has continuous paths only almost
-surely, while a predictable integrand is asked to be continuous on every path.
+The process `Y` is a version of the exponential whose paths are all continuous. The integral
+`∫₀ᵗ σ dB` has continuous paths only almost surely, so the exponential itself is not one.
 
 ## Main results
 

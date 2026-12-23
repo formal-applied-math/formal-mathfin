@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
+public import MathFinLib.Probability.Martingales.LocalBracket
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.ExpMartingaleBrownian
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
@@ -22,9 +23,9 @@ Brownian motion (issue #179):
   increment `M_t − M_s` is independent of `𝓕_s`.
 
 "Local martingale" is BrownianMotion's `IsLocalMartingale` (a localising sequence of stopped
-càdlàg martingales). There is no quadratic-variation process and no stochastic integral against
-`M`: the bracket enters only through the local martingale property of `M² − t`. This matters at
-the pin, where BrownianMotion's Doob–Meyer decomposition is `sorry`.
+càdlàg martingales). The proof uses no quadratic-variation process and no stochastic integral
+against `M`: the bracket enters only through the local martingale property of `M² − t`. This
+matters at the pin, where BrownianMotion's Doob–Meyer decomposition is `sorry`.
 
 For a *bounded* martingale `M` with `M² − t` a martingale, no localisation is needed:
 `isBrownianReal_of_bounded_martingale`, `isFilteredPreBrownian_of_bounded_martingale`.
@@ -68,6 +69,8 @@ motion with respect to its own law, and with `IsFilteredPreBrownian M 𝓕 P` al
   `IsFilteredPreBrownian M 𝓕 P`, so every increment `M_t − M_s` is independent of `𝓕_s`.
 * `isExpQMartingale_of_localMartingale`: the same hypotheses give the exponential-martingale data
   `IsExpQMartingale P 𝓕 M T` for every `T`.
+* `isBrownianReal_of_isLocalBracket`: a continuous local martingale started at `0` whose
+  bracket is `t` is a Brownian motion.
 * `isBrownianReal_of_bounded_martingale`, `isFilteredPreBrownian_of_bounded_martingale`: for a
   bounded continuous martingale `M` with `M₀ = 0` and `M² − t` a martingale, no localisation is
   needed.
@@ -149,23 +152,6 @@ local notation "Mρ" n:max => stoppedProcess M (exitTime M (n + 1))
 local notation "Aρ" n:max =>
   stoppedProcess (fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ)) (exitTime M (n + 1))
 
-/-- The exit time of `|M|` from `(−n−1, n+1)` is positive when `M₀ = 0`. -/
-theorem bot_lt_exitTime (hcont : ∀ ω, Continuous fun t ↦ M t ω) (hM0 : ∀ ω, M 0 ω = 0) (n : ℕ)
-    (ω : Ω) : ⊥ < exitTime M (n + 1) ω := by
-  refine lt_of_not_ge fun h ↦ ?_
-  obtain ⟨s, hs, hle⟩ := (exitTime_le_iff hcont (n + 1) 0 ω).1 h
-  obtain rfl : s = 0 := le_antisymm hs.2 hs.1
-  rw [hM0, abs_zero] at hle
-  have : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos n
-  linarith
-
-/-- The stopped process is bounded by `n + 1`: up to the exit time, `|M| ≤ n + 1`. -/
-theorem abs_stoppedProcess_le (hcont : ∀ ω, Continuous fun t ↦ M t ω) (hM0 : ∀ ω, M 0 ω = 0)
-    (n : ℕ) (t : ℝ≥0) (ω : Ω) :
-    |(Mρ n) t ω| ≤ ((n + 1 : ℕ) : ℝ) :=
-  abs_le_of_le_exitTime hcont (bot_lt_exitTime hcont hM0 n ω) (by
-    rw [coe_untopA_min]; exact min_le_right _ _)
-
 /-- **Stopped at the exit time, `M` and `M² − t` are martingales.** For a local martingale `M`
 with continuous paths and `M₀ = 0`, the process `M` stopped at the exit time of `|M|` from
 `(−n−1, n+1)` is a bounded local martingale, hence a martingale, and `(M^ρ)² − (t ∧ ρ)` — the
@@ -177,19 +163,17 @@ theorem martingale_stoppedProcess_exitTime (hadapt : StronglyAdapted 𝓕 M)
     Martingale (Mρ n) 𝓕 P ∧ Martingale (fun t ω ↦ (Mρ n) t ω ^ 2 - (Aρ n) t ω) 𝓕 P := by
   have hρ : IsStoppingTime 𝓕 (exitTime M (n + 1)) :=
     isStoppingTime_exitTime_of_measurable (fun t ↦ (hadapt t).measurable) hcont (n + 1)
-  have hpos := bot_lt_exitTime hcont hM0 n
+  have hpos := bot_lt_exitTime_succ hcont hM0 n
   have hU : StronglyAdapted 𝓕 (fun t ω ↦ M t ω ^ 2 - (t : ℝ)) :=
     fun t ↦ ((hadapt t).pow 2).sub stronglyMeasurable_const
   have hUc : ∀ ω, Continuous fun t ↦ M t ω ^ 2 - (t : ℝ) := fun ω ↦
     ((hcont ω).pow 2).sub NNReal.continuous_coe
-  refine ⟨martingale_stoppedProcess_of_locally_bounded hM hadapt hcont hρ hpos fun _ ↦
-      ⟨((n + 1 : ℕ) : ℝ), fun t _ ω ↦ by
-        rw [Real.norm_eq_abs]; exact abs_stoppedProcess_le hcont hM0 n t ω⟩,
+  refine ⟨MathFinLib.martingale_stoppedProcess_exitTime hM hadapt hcont hM0 n,
     martingale_stoppedProcess_of_locally_bounded hM2 hU hUc hρ hpos fun T ↦
       ⟨((n + 1 : ℕ) : ℝ) ^ 2 + T, fun t ht ω ↦ ?_⟩⟩
   set s : ℝ≥0 := (min (t : WithTop ℝ≥0) (exitTime M (n + 1) ω)).untopA with hs
   have hst : (s : ℝ) ≤ t := NNReal.coe_le_coe.2 (WithTop.untopA_le (min_le_left _ _))
-  have hb : |M s ω| ≤ ((n + 1 : ℕ) : ℝ) := abs_stoppedProcess_le hcont hM0 n t ω
+  have hb : |M s ω| ≤ ((n + 1 : ℕ) : ℝ) := abs_stoppedProcess_exitTime_le hcont hM0 n t ω
   have hsq : M s ω ^ 2 ≤ ((n + 1 : ℕ) : ℝ) ^ 2 := sq_le_sq' (abs_le.1 hb).1 (abs_le.1 hb).2
   have ht' : (t : ℝ) ≤ T := ht
   change ‖M s ω ^ 2 - (s : ℝ)‖ ≤ _
@@ -209,7 +193,7 @@ theorem setIntegral_stopped_exp_eq (hadapt : StronglyAdapted 𝓕 M)
   setIntegral_exp_eq (isSlowClock_stoppedProcess _)
     (martingale_stoppedProcess_exitTime hadapt hcont hM0 hM hM2 n).1
     (martingale_stoppedProcess_exitTime hadapt hcont hM0 hM hM2 n).2
-    (abs_stoppedProcess_le hcont hM0 n) (continuous_stoppedProcess hcont _) a hst hS
+    (abs_stoppedProcess_exitTime_le hcont hM0 n) (continuous_stoppedProcess hcont _) a hst hS
 
 /-! ### The limit `n → ∞` -/
 
@@ -238,7 +222,7 @@ theorem integral_sq_stopped_exp_le (hadapt : StronglyAdapted 𝓕 M)
           Real.exp (2 * a * (Mρ n) r ω - (2 * a) ^ 2 * (Aρ n) r ω / 2) ∂P := by
         refine integral_mono_of_nonneg (.of_forall fun ω ↦ sq_nonneg _)
           (((martingale_exp (isSlowClock_stoppedProcess (exitTime M (n + 1))) hmart.1 hmart.2
-            (abs_stoppedProcess_le hcont hM0 n) (continuous_stoppedProcess hcont _)
+            (abs_stoppedProcess_exitTime_le hcont hM0 n) (continuous_stoppedProcess hcont _)
             (2 * a)).integrable r).const_mul _) (.of_forall fun ω ↦ ?_)
         beta_reduce
         rw [sq, ← Real.exp_add, ← Real.exp_add]
@@ -261,14 +245,15 @@ theorem tendsto_setIntegral_stopped_exp (hadapt : StronglyAdapted 𝓕 M)
       atTop (𝓝 (∫ ω in S, Real.exp (a * M r ω - a ^ 2 * (r : ℝ) / 2) ∂P)) := by
   have hmart := martingale_stoppedProcess_exitTime hadapt hcont hM0 hM hM2
   have hexp (n : ℕ) (b : ℝ) := martingale_exp (isSlowClock_stoppedProcess
-    (exitTime M (n + 1))) (hmart n).1 (hmart n).2 (abs_stoppedProcess_le hcont hM0 n)
+    (exitTime M (n + 1))) (hmart n).1 (hmart n).2 (abs_stoppedProcess_exitTime_le hcont hM0 n)
     (continuous_stoppedProcess hcont _) b
   have hf (n : ℕ) : Measurable fun ω ↦ Real.exp (a * (Mρ n) r ω - a ^ 2 * (Aρ n) r ω / 2) :=
     (((hexp n a).stronglyAdapted r).mono (𝓕.le r)).measurable
   have hbd (n : ℕ) (ω : Ω) : |Real.exp (a * (Mρ n) r ω - a ^ 2 * (Aρ n) r ω / 2)|
       ≤ Real.exp (|a| * ((n + 1 : ℕ) : ℝ)) := by
     rw [abs_of_pos (Real.exp_pos _)]
-    exact exp_le_exp_abs_mul (isSlowClock_stoppedProcess _) (abs_stoppedProcess_le hcont hM0 n)
+    exact exp_le_exp_abs_mul (isSlowClock_stoppedProcess _)
+      (abs_stoppedProcess_exitTime_le hcont hM0 n)
       a r ω
   have hmem (n : ℕ) :
       MemLp (fun ω ↦ Real.exp (a * (Mρ n) r ω - a ^ 2 * (Aρ n) r ω / 2)) 2 P :=
@@ -328,6 +313,14 @@ theorem isBrownianReal_of_localMartingale (hadapt : StronglyAdapted 𝓕 M)
     IsBrownianReal M P :=
   isBrownianReal_of_expMartingale (isExpQMartingale_of_localMartingale hadapt hcont hM0 hM hM2)
     (.of_forall hcont)
+
+/-- **Lévy's characterisation through the bracket.** A continuous local martingale started at
+`0` whose bracket is `t` is a Brownian motion. -/
+theorem isBrownianReal_of_isLocalBracket (hadapt : StronglyAdapted 𝓕 M)
+    (hcont : ∀ ω, Continuous fun t ↦ M t ω) (hM0 : ∀ ω, M 0 ω = 0)
+    (hM : IsLocalMartingale M 𝓕 P) (hA : IsLocalBracket 𝓕 P M fun t _ ↦ (t : ℝ)) :
+    IsBrownianReal M P :=
+  isBrownianReal_of_localMartingale hadapt hcont hM0 hM hA.localMartingale
 
 end LevyCharacterization
 end MathFinLib

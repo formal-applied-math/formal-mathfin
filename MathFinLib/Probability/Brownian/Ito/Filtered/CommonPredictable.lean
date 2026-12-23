@@ -272,7 +272,7 @@ noncomputable def simpleAssemblyT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
 /-- A function with vanishing integral over every predictable rectangle has vanishing integral
 over every predictable set, for any finite predictable measure carried by `(0,T] × Ω`. -/
 theorem setIntegral_eq_zero_of_forall_rect (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
-    {ν : @Measure (ℝ≥0 × Ω) ℱ.predictable} [IsFiniteMeasure ν]
+    {ν : @Measure (ℝ≥0 × Ω) ℱ.predictable}
     (hν : ∀ᵐ z ∂ν, z.1 ∈ Set.Ioc 0 T) {g : ℝ≥0 × Ω → ℝ} (hg_int : Integrable g ν)
     (h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ, ∫ z in R, g z ∂ν = 0)
     (s : Set (ℝ≥0 × Ω)) (hs : MeasurableSet[ℱ.predictable] s) :

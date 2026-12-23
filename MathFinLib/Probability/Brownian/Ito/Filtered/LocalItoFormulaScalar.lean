@@ -18,6 +18,7 @@ motion itself.  The filtration contains the `μ`-null sets at time zero.
 
 * `ito_formula_localState_scalar`
 * `ito_formula_brownian_localItoMod`
+* `localItoMod_one`: the local integral of the constant `1` is `B_t - B_0`.
 
 ## References
 
@@ -94,6 +95,19 @@ theorem ito_formula_localState_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hgEq.mono fun ω h _ _ s hs ↦ h s hs)] with ω h t htT
   simpa [pow_two, X] using h t htT
 
+/-- **The local integral of the constant `1`** is the increment `B_t - B_0` of the driver, at
+all times of `[0,T]` at once. -/
+theorem localItoMod_one (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω)
+    (h1 : PathwiseSquareIntegrable ℱ T fun _ _ ↦ (1 : ℝ)) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB h1 t ω = B t ω - B 0 ω := by
+  refine ae_forall_eq_of_continuousOn T (localItoMod_continuousOn hB hBc h1)
+    (ae_of_all _ fun ω ↦ ((hBc ω).sub continuous_const).continuousOn) fun t ht ↦ ?_
+  filter_upwards [localItoMod_eq_continuousMod hB hBc h1 (oneKernel T) (coeFn_oneKernel T),
+    itoContinuousMod_modification hB T hB.measurable_eval hBc (oneKernel T) ht,
+    itoProcessCLM_oneKernel hB T t ht] with ω h₁ h₂ h₃
+  rw [h₁ t ht, h₂, h₃]
+
 /-- **The Brownian case**, with the stochastic term identified: for `f` as in
 `ito_formula_unrestricted`, the residual of that theorem is, on `[0,T]`, the local Itô integral
 of `f_x(·,B)`. The filtration contains the null sets at time zero. -/
@@ -114,13 +128,7 @@ theorem ito_formula_brownian_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   have h1 : PathwiseSquareIntegrable ℱ T fun _ _ ↦ (1 : ℝ) :=
     PathwiseSquareIntegrable.ofContinuous (fun _ ↦ stronglyMeasurable_const)
       (fun _ ↦ continuous_const)
-  have hunit : ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB h1 t ω = B t ω - B 0 ω := by
-    refine ae_forall_eq_of_continuousOn T (localItoMod_continuousOn hB hBc h1)
-      (ae_of_all _ fun ω ↦ ((hBc ω).sub continuous_const).continuousOn) fun t ht ↦ ?_
-    filter_upwards [localItoMod_eq_continuousMod hB hBc h1 (oneKernel T) (coeFn_oneKernel T),
-      itoContinuousMod_modification hB T hB.measurable_eval hBc (oneKernel T) ht,
-      itoProcessCLM_oneKernel hB T t ht] with ω h₁ h₂ h₃
-    rw [h₁ t ht, h₂, h₃]
+  have hunit := localItoMod_one hB hBc h1
   have hB0 : Measurable[ℱ 0] (B 0) := (hB.stronglyAdapted 0).measurable
   have hstate : ∀ᵐ ω ∂μ, ∀ t ≤ T, localState (IsBrownianFamily.singleton hB)
       (fun _ : Unit ↦ B 0) (fun _ _ _ ↦ 0) (T := T) (b := fun _ _ _ _ ↦ 1) (fun _ _ ↦ h1) () t ω

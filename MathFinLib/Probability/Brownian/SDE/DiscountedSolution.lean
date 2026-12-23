@@ -26,6 +26,10 @@ has a version that is a continuous martingale, and `E[e^{-rT} u(T,Y_T)] = E[u(0,
 
 No derivative of `u` is asked at the horizon, so `u(T,·)` may have a kink or a jump.
 
+For a function `C²` on the whole space, `feynman_kac_family` gives the expectation identity on any
+filtration, for a state whose coefficients need not have continuous paths.  The theorems here ask
+less of `u` and give the martingale.
+
 The coefficients are processes, so they need not be functions of the state.  The law is the one
 under which `B` is a Brownian family: for a price, a risk-neutral one, with `a` the risk-neutral
 drift.  The function `u` is given; its existence is not proved here.
