@@ -357,6 +357,7 @@ import MathFinLib.Choice.Performance.KellyNumeraire
 import MathFinLib.Risk.JointElicitability
 import MathFinLib.Risk.CompleteMixability
 import MathFinLib.Risk.CompleteMixability.LargeN
+import MathFinLib.Risk.CompleteMixability.WorstValueAtRisk
 import MathFinLib.Risk.ConvexOrderSums
 import MathFinLib.Risk.CounterpartyRisk
 import MathFinLib.Models.Binomial.PathMeasure
@@ -4853,6 +4854,15 @@ attribute [blueprint "thm:var-dual-bound"
   Rüschendorf's duality; that the best such bound is the worst-case value at risk is not proved.
   -/)]
   MathFinLib.valueAtRisk_sum_le_of_dual
+
+attribute [blueprint "thm:worst-case-var-complete-mixability"
+  (title := "The worst-case value at risk of a sum with completely mixable tails")
+  (uses := ["def:complete-mixability", "def:expected-shortfall"])
+  (statement := /-- Let $\mu$ be an integrable law whose tail above the level $\alpha$ is
+  $n$-completely mixable. Over all joint laws of $n$ losses with law $\mu$, the largest $x$ with
+  $x\le\mathrm{VaR}_\beta(X_1+\dots+X_n)$ at every $\beta\in(\alpha,1)$ is
+  $n\,\mathrm{ES}_\alpha(\mu)$, and some joint law attains it. -/)]
+  MathFinLib.isGreatest_valueAtRisk_sum
 
 attribute [blueprint "thm:euler-allocation"
   (title := "Euler allocation of Gaussian value at risk")
