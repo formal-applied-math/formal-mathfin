@@ -153,7 +153,11 @@ def test_a_use_may_go_through_a_new_corollary(tmp_path):
     "initialize pure ()", "@[init foo] opaque a : Nat", "open Lean Meta", "example : True := by decide +native",
     "simproc foo (x) := fun _ => pure .continue", "#exit", "set_option autoImplicit true",
     # These would make a comment stripper hide the code after them.
-    'def a := r"\\" "/- "', 'def a := s!"{f "/-"}"', 'theorem «a"b» : True := trivial'])
+    'def a := r"\\" "/- "', 'def a := s!"{f "/-"}"', 'theorem «a"b» : True := trivial',
+    "def «/-» := 1\nrun_cmd cheat\ndef «-/» := 2", "def «--» := 1; initialize pure ()", "def a := ('\"', 1)", "/--/ -/",
+    # A line break or a leading `_root_.` changes nothing for Lean.
+    "set_option\n  debug.skipKernelTC true in", "@[\n  init] def a := 1", "attribute [local init] a",
+    "def a : _root_.IO _root_.Unit := b", "@[tactic skip] def t := b", "@[term_parser] def t := b"])
 def test_a_contribution_runs_no_code_and_loosens_no_check(line):
     assert "Remove these" in records.commands("A.lean", "", f"theorem a : True := trivial\n{line}\n", strip_comments)
     # What the base already has is not the contribution's.
@@ -209,13 +213,22 @@ def test_an_axiom_pin_may_not_be_loosened_or_lost():
                 f"#print axioms {name}\n\n")
 
     old = pin("A.a") + pin("A.b")
-    assert records.loosened(old, old + pin("A.new")) == []
-    assert records.loosened(old, pin("A.a", "propext") + pin("A.b")) == []
-    assert records.loosened(old, pin("A.a", "propext, cheat") + pin("A.b")) == ["A.a"]
-    assert records.loosened(old, "#print axioms A.a\n" + pin("A.b")) == ["A.a"]
-    assert records.loosened(old, pin("A.b")) == ["A.a"]
-    assert records.loosened(old, old + pin("A.new", "sorryAx")) == ["A.new"]
-    assert records.loosened("#print axioms A.x\n", "#print axioms A.x\n" + old) == []
+    assert records.loosened(old, old + pin("A.new"), strip_comments) == []
+    assert records.loosened(old, pin("A.a", "propext") + pin("A.b"), strip_comments) == []
+    assert records.loosened(old, pin("A.a", "propext, cheat") + pin("A.b"), strip_comments) == ["A.a"]
+    assert records.loosened(old, "#print axioms A.a\n" + pin("A.b"), strip_comments) == ["A.a"]
+    assert records.loosened(old, pin("A.b"), strip_comments) == ["A.a"]
+    assert records.loosened(old, old + pin("A.new", "sorryAx"), strip_comments) == ["A.new"]
+    # A pin inside a comment checks nothing.
+    hidden = "/-\n" + pin("A.a") + "-/\n" + pin("A.b")
+    assert records.loosened(old, hidden, strip_comments) == ["A.a"]
+    given = dict(labels=[], axioms=[], entries=[])
+    assert not records.preserved("MathFinLib/AxiomAudit.lean", old, hidden, given, strip_comments)
+    assert records.preserved("MathFinLib/AxiomAudit.lean", old, pin("A.a") + "/- A note. -/\n" + pin("A.b"), given,
+                             strip_comments)
+    listed = "/-!\n* `A.Old`: a use.\n-/\n"
+    assert not records.preserved("MathFinLibExamples.lean", listed, "/-!\n-/\n", given, strip_comments)
+    assert records.loosened("#print axioms A.x\n", "#print axioms A.x\n" + old, strip_comments) == []
 
 
 def test_the_verifier_refuses_code_in_sources_and_snippets(tmp_path):
@@ -251,14 +264,68 @@ def test_only_the_named_compiled_files_reach_the_judge(tmp_path):
     (built / "MathFinLib").mkdir(parents=True)
     (built / "MathFinLib/A.olean").write_text("compiled")
     (built / "MathFinLib/Other.olean").write_text("left behind")
-    check.adopt(trial, image, built, ["MathFinLib.A"])
+    (built / "Draft0.olean").write_text("a proof")
+    check.adopt(trial, image, built, ["MathFinLib.A"], ["Draft0"], tmp_path / "base")
     assert (image / "MathFinLib/A.lean").read_text() == "new"
-    # A part the new build did not write may not survive from the old one.
+    # A part the new build did not write may not survive from the old one, which is kept to compare.
     assert [p.name for p in (image / check.LIB / "MathFinLib").iterdir()] == ["A.olean"]
+    assert (image / check.LIB / "Draft0.olean").read_text() == "a proof"
+    assert (tmp_path / "base/MathFinLib/A.olean.private").read_text() == "old"
     (built / "MathFinLib/A.olean").unlink()
     (built / "MathFinLib/A.olean").symlink_to(trial / "MathFinLib/A.lean")
     with pytest.raises(ValueError, match="no compiled file"):
-        check.adopt(trial, image, built, ["MathFinLib.A"])
+        check.adopt(trial, image, built, ["MathFinLib.A"], ["Draft0"], tmp_path / "base")
+
+
+def test_what_a_model_wrote_never_elaborates_beside_the_verdicts(tmp_path, monkeypatch):
+    """The second container gets the assigned use as text and everything else as compiled files."""
+    seen = []
+
+    class Lean:
+        def __init__(self, image, out, lock):
+            self.out = out
+
+        def run(self, *args, **options):
+            seen.append(("index", args[2] if len(args) > 2 else ""))
+            return SimpleNamespace(returncode=0, stdout="")
+
+        def compile(self, root, source, dest, *flags, timeout=300):
+            seen.append(("compile", dest.stem))
+            dest.write_text("x")
+            return 0
+
+        def audit(self, trial, modules, names, base=None):
+            seen.append(("audit", *modules))
+            return True
+
+    monkeypatch.setattr(check, "Compiler", Lean)
+    monkeypatch.setattr(check, "plan", lambda *a: {"MathFinLib.A": True})
+    monkeypatch.setattr(check, "adopt", lambda *a: seen.append(("adopt", *a[3], *a[4])))
+    monkeypatch.setattr(check.Path, "symlink_to", lambda *a: None)
+    trial, image = tmp_path / "trial", tmp_path / "image"
+    for root in (trial, image):
+        (root / "MathFinLib").mkdir(parents=True)
+        (root / "MathFinLib/A.lean").write_text("theorem a : True := trivial\n")
+    (trial / "ratchet.json").write_text('{"baseline": {}}')
+    (trial / "benchmarks").mkdir()
+    (trial / "benchmarks/b.json").write_text(json.dumps(dict(theorems=[dict(id="mf-x", code=dict(lean="theorem x"))])))
+    (image / check.LIB).mkdir(parents=True)
+    use, draft = tmp_path / "Use0.lean", tmp_path / "Challenge0.lean"
+    for path in (use, draft):
+        path.write_text("import MathFinLib\n")
+
+    def stage(name, **given):
+        seen.clear()
+        assert check.check(trial, image, ["MathFinLib.A"], ["MathFinLib.a"], tmp_path, stage=name, **given) == 0
+        return list(seen)
+
+    assert stage("compile", entries=["mf-x"], drafts=[draft]) == [
+        ("compile", "A"), ("compile", "Draft0"), ("compile", "Draft1")]
+    judged = stage("judge", entries=["mf-x"], drafts=[draft])
+    assert not [s for s in judged if s[0] == "compile"]
+    assert judged[:4] == [("adopt", "MathFinLib.A", "Draft0", "Draft1"), ("audit", "MathFinLib.A"),
+                          ("audit", "Draft0"), ("audit", "Draft1")]
+    assert stage("use", entries=[], consumer=[use]) == [("compile", "Client0"), ("audit", "Client0")]
 
 
 def test_a_new_application_has_the_standard_sections(tmp_path):

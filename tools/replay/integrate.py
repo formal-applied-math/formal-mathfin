@@ -42,6 +42,16 @@ CLIENTS = {"MathFinLibExamples/Applications/": INDEX,
 MODULES = 4  # library modules beyond the assignment
 NAMES = 4    # public declarations beyond the assignment
 ROWS = 40    # corpus entries one private check verifies again
+# The base's own ledger, held to the entries named on the command line.
+ROWS_ONLY = """
+import sys
+sys.path.insert(0, ".")
+from tools.verify import ledger
+names, sys.argv = set(sys.argv[1:]), ["ledger", "verify", "--stale", "--exec", "--timeout", "480"]
+everything = ledger.classify
+ledger.classify = lambda *a: [[r for r in rows if r[1] in names] for rows in everything(*a)]
+sys.exit(ledger.main())
+"""
 
 
 class Rejected(ValueError):
@@ -121,7 +131,8 @@ def protect_records(tree: Path, files: list[str], job: dict) -> None:
     for path in files:
         if path not in tracked or (path not in SHARED and not path.startswith("benchmarks/")):
             continue
-        if not preserved(path, git("show", "HEAD:" + path).decode(), (tree / path).read_text(), job):
+        if not preserved(path, git("show", "HEAD:" + path).decode(), (tree / path).read_text(), job,
+                         strip_comments):
             damaged.append(path)
     if damaged:
         keep = [p for p in files if p not in damaged]
@@ -136,7 +147,8 @@ def protect_records(tree: Path, files: list[str], job: dict) -> None:
                 raise Rejected(message)
             if message := commands(path, before or "", after, strip_comments):
                 raise Rejected(message)
-            if path == "MathFinLib/AxiomAudit.lean" and (names := loosened(before or "", after)):
+            if path == "MathFinLib/AxiomAudit.lean" and (names := loosened(before or "", after,
+                                                                                    strip_comments)):
                 raise Rejected("Restore these axiom pins. Each allows the three standard axioms and no "
                                "other: " + ", ".join(names))
         elif path.startswith("benchmarks/"):
@@ -408,8 +420,9 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         submitted = run(["git", "write-tree"], capture=True).decode().strip()
         # Keep scopes, notation and even accidental helper declarations in one
         # client's proof from reaching another. Each file gets its own Lean run.
-        clients = Path(tmp) / "clients"
+        clients, written = Path(tmp) / "clients", Path(tmp) / "drafts"
         clients.mkdir()
+        written.mkdir()
         tasks = members or [(root, job)]
         required, cited, known = [], set(), set(DeclIndex.load(index).decls)
         for i, (source, item) in enumerate(tasks):
@@ -427,7 +440,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             (clients / f"Use{i}.lean").write_text(code)
             if members and item.get("research", {}).get("challenge"):
                 challenge = (source / "challenge/proof.lean").read_text()
-                (clients / f"Challenge{i}.lean").write_text(
+                (written / f"Challenge{i}.lean").write_text(
                     challenge + research.proof_audit(research.LEMMA, target))
         gate("verify.axiom_audit_gen", "--write")
         gate("formalization_yaml", "--write")
@@ -449,6 +462,19 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         except interactive.SlotBusy as e:
             raise Busy(str(e)) from e
         name = "mathfin-proof-" + uuid.uuid4().hex[:14]
+        # What a model wrote compiles where nothing is judged. What only the operator or the base wrote
+        # may elaborate next to the verdicts.
+        drafts = [x for f in sorted(written.iterdir()) for x in ("--draft", "/drafts/" + f.name)]
+        drafts += [x for e in job["entries"] for x in ("--entry", e)]
+        waiting = re.findall(r"^\s+(?:STALE|MISSING)\s+\S+\s+(\S+)$", counts, re.M)
+        if len(waiting) != rows:
+            raise RuntimeError("The ledger's list of stale entries is not readable")
+        corpus = [f for f in files if f.startswith("benchmarks/")]
+        tracked = set(run(["git", "ls-tree", "-r", "--name-only", "HEAD"], capture=True).decode().splitlines())
+        previous = {k: v for f in corpus if f in tracked for k, v in
+                    snippets(run(["git", "show", "HEAD:" + f], capture=True).decode()).items()}
+        authored = {e for f in corpus for e, text in snippets((tree / f).read_text()).items()
+                    if text != previous.get(e)}
 
         def container(name, *mounts):
             run(["docker", "run", "--rm", "-d", "--name", name, "--pull=never", "--network=none",
@@ -469,9 +495,9 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         # Compiling a module can run its code. That happens in a container that judges nothing and
         # does not hold the assigned use. Only its compiled files go on, to a fresh container.
         built = Path(tmp) / "built"
-        container(name + "-build")
+        container(name + "-build", (written, "/drafts"))
         try:
-            checker(name + "-build", "compile", "--lint", *mods)
+            checker(name + "-build", "compile", "--lint", *mods, *drafts)
             archive = run(["docker", "exec", name + "-build", "cat", "/tmp/built.tar"], capture=True)
         finally:
             run(["docker", "stop", "--timeout", "2", name + "-build"], timeout=30, setup=True)
@@ -481,10 +507,10 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         stream.flush()
         check_warnings(changed, log.read_text(errors="replace"))
         docker = ["docker", "exec", name]
-        container(name, (clients, "/clients"), (built, "/built"),
+        container(name, (clients, "/clients"), (written, "/drafts"), (built, "/built"),
                   (author.REPO / "MathFinLibTools/Blueprint.lean", "/helper/Blueprint.lean"))
         try:
-            checker(name, "judge", *mods, "--axioms", *job["axioms"])
+            checker(name, "judge", *mods, *drafts, "--axioms", *job["axioms"])
             fresh = out / "candidate-index.json"
             fresh.write_bytes(run([*docker, "cat", "/tmp/index.json"], capture=True))
             if "chain_beyond_r3_indexed_permille" in json.loads(
@@ -503,8 +529,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             result = lean([*docker, "lake", "env", "lean", "-j1", "--run", "/helper/Blueprint.lean",
                            "MathFinLib.Blueprint", *sorted(labels)], capture=True, timeout=900)
             (out / "nodes.json").write_bytes(result)
-            checker(name, "use", *(x for f in sorted(clients.iterdir()) for x in ("--consumer", "/clients/" + f.name)),
-                    *(x for e in job["entries"] for x in ("--entry", e)))
+            checker(name, "use", *(x for f in sorted(clients.iterdir()) for x in ("--consumer", "/clients/" + f.name)))
             for assigned, tested, _ in required:
                 if not any(n["label"] in assigned and n["name"] in tested
                            for n in json.loads(result)):
@@ -532,9 +557,10 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
                 raise
             env = dict(os.environ, LEDGER_EXEC_CONTAINER=name)
             env.pop("LEDGER_EXEC_LOCAL", None)
-            for _ in range(0, rows, 3):  # a few entries for each turn with the Lean slot
-                lean([*PY, "tools.verify.ledger", "verify", "--stale", "--limit", "3",
-                      "--exec", "--timeout", "480"], timeout=1500, env=env)
+            # The entries the author wrote elaborate last, after every other verdict has left the container.
+            for part in (sorted(set(waiting) - authored), sorted(set(waiting) & authored)):
+                for i in range(0, len(part), 3):  # a few entries for each turn with the Lean slot
+                    lean([sys.executable, "-B", "-c", ROWS_ONLY, *part[i:i + 3]], timeout=1500, env=env)
             gate("verify.ledger", "status")
         finally:
             run(["docker", "stop", "--timeout", "2", name], timeout=30, setup=True)

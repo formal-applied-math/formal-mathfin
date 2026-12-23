@@ -94,7 +94,8 @@ settings, tokens for other services, the live checkout or another job.
 When a provider refuses a call over quota, sign-in or load, nothing was judged. The queue restores
 the checkpoint before the call, keeps the refusal under `refused-N-…`, prints `paused` and exits
 with 2. The same command continues later, and the refused call is not counted. Any other lost
-response still becomes `interrupted`.
+response still becomes `interrupted`. A full disk or a missing program also exits with 2 and changes
+nothing. Exit 4 means that other Lean work held the compiler throughout, so the same command may work later.
 
 ## Work while main moves
 
@@ -342,20 +343,24 @@ cannot write the external consumer, the checker or the ledger.
 Compiling a Lean module can run code from it, so the container that compiles a contribution does not
 judge it. Two disposable containers of the project image, without network or Docker socket, share the work.
 
-1. The first compiles the affected import closure with the umbrella and the audits. It never sees the
-   assigned use.
+1. The first compiles everything a model wrote: the affected import closure with the umbrella and the
+   audits, and the assigned corpus entries. It never sees the assigned use.
 2. The second is fresh and receives only the compiled files. It replays each rebuilt module through the
-   kernel and lists the axioms of every declaration in it, private ones included, with `Axioms.lean`,
-   which reads the files as data. It writes the declaration index and the blueprint records. Only then
-   does it elaborate the assigned use, the corpus snippets and the ledger's stale entries. The use and
-   the snippets go through the same audit.
+   kernel. `Axioms.lean` then reads the files as data. It lists the axioms of every declaration, private
+   ones included, and refuses a module that would run code in the files that import it, such as an
+   initializer, a tactic, a macro or a simproc, unless the base's version did so already. An umbrella
+   file must declare nothing. The compiled corpus entries go through the same audit. Then the container
+   writes the declaration index and the blueprint records and elaborates the assigned use and the stale
+   ledger entries. The entries the author wrote come last, when every other verdict has left it.
 
-Before any Lean run the source check refuses what no mathematics needs: commands that run code
-(`#eval`, `run_cmd`, macros, initializers), new axioms, kernel options and an axiom pin that allows more than
-the three standard axioms. It looks only at lines the contribution adds. The author's own records check
-applies the same rule, and also points out four habits of house style that readers send back. That is
+Before any Lean run a source check refuses what no mathematics needs: commands that run code
+(`#eval`, `run_cmd`, macros, initializers), new axioms, kernel options, a name or character that could hide a
+command from the check, and an axiom pin that is gone, commented out or allows more than the three
+standard axioms. It looks only at lines the contribution adds. It reads text and can be fooled, so it is
+there for early advice and the compiled files decide. The author's own records check applies the same rule, and also points out four habits of house style that readers send back. That is
 advice and refuses nothing. The compiled statement still comes from the first container, so full CI, which
-builds the merged source again, remains the last word.
+builds the merged source again, remains the last word. A definition added here has no compiled code yet,
+so a `#guard` that evaluates one fails and belongs in a later change.
 
 The verifier also compares compiled public declarations, checks the ratchets and runs the repository's
 tests. When an entry leaves the blueprint's map, the refusal names the entry and the node whose new proof

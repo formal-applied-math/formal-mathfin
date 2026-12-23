@@ -92,24 +92,25 @@ class Compiler:
         return self.run("-DautoImplicit=false", "-DrelaxedAutoImplicit=false", *flags, "-R", root, "-o", dest,
                         source, cwd=root, timeout=timeout).returncode
 
-    def audit(self, trial: Path, modules: list[str], names: list[str]) -> bool:
+    def audit(self, trial: Path, modules: list[str], names: list[str], base: Path | None = None) -> bool:
         """Judge compiled files as data. The kernel checks each proof again, then a separate
-        program lists the axioms. Neither runs any code from the modules."""
-        for mod in modules:
-            if mod in AGGREGATORS:
-                continue
+        program lists the axioms and refuses a module that would run code when it is imported, unless
+        its version under ``base`` did too. Neither runs any code from the modules."""
+        replayed = [m for m in modules if m not in AGGREGATORS]
+        for mod in replayed:
             done = self.run(trial / "scripts/replay-module.lean", env={"MATHFINLIB_REPLAY_MODULE": mod},
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, timeout=300)
             if done.returncode or done.stdout.strip() != f"Kernel accepted {mod}":
                 print(f"The kernel does not accept {mod}\n{done.stdout}")
                 return False
-        done = self.run("--run", HELPER / "Axioms.lean", *modules, "--", *names, stdout=subprocess.PIPE,
+        done = self.run("--run", HELPER / "Axioms.lean", base or "/nonexistent", *replayed, "--bare",
+                        *(m for m in modules if m in AGGREGATORS), "--", *names, stdout=subprocess.PIPE,
                         text=True, timeout=600)
         print(done.stdout, end="", flush=True)
         if done.returncode or not axioms_clean(done.stdout, names):
             print("Missing axiom report or nonstandard axioms")
             return False
-        print(f"the kernel accepts {len(modules)} modules", flush=True)
+        print(f"the kernel accepts {len(replayed)} modules", flush=True)
         return True
 
 
@@ -143,14 +144,18 @@ def install(trial: Path, image: Path, mod: str) -> None:
     shutil.copyfile(module_path(mod, trial), source)
 
 
-def adopt(trial: Path, image: Path, built: Path, modules: list[str]) -> None:
-    """Take the compiled files of exactly these modules, and nothing else the build left behind."""
-    for mod in modules:
-        install(trial, image, mod)
-        dest = module_path(mod, image / LIB)
+def adopt(trial: Path, image: Path, built: Path, modules: list[str], drafts: list[str], base: Path) -> None:
+    """Take the compiled files of exactly these modules, and nothing else the build left behind.
+    The image's own files for them move to ``base``."""
+    for mod in [*modules, *drafts]:
+        if mod not in drafts:
+            install(trial, image, mod)
+        dest, kept = module_path(mod, image / LIB), module_path(mod, base)
         dest.parent.mkdir(parents=True, exist_ok=True)
+        kept.parent.mkdir(parents=True, exist_ok=True)
         for suffix in PARTS:
-            dest.with_suffix(suffix).unlink(missing_ok=True)
+            if dest.with_suffix(suffix).exists():
+                shutil.move(dest.with_suffix(suffix), kept.with_suffix(suffix))
             part = module_path(mod, built).with_suffix(suffix)
             if part.is_symlink() or (suffix == ".olean" and not part.is_file()):
                 raise ValueError(f"no compiled file for {mod}")
@@ -158,12 +163,11 @@ def adopt(trial: Path, image: Path, built: Path, modules: list[str]) -> None:
                 shutil.copyfile(part, dest.with_suffix(suffix))
 
 
-def use(lean: Compiler, trial: Path, name: str, source: str, timeout: int) -> bool:
-    """Elaborate a client of the compiled library, then judge the client's own proof the same way."""
+def client(lean: Compiler, name: str, source: str) -> bool:
+    """Compile a client of the compiled library. A warning counts as an error."""
     path = lean.out / f"{name}.lean"
     path.write_text(source)
-    return (lean.compile(lean.out, path, path.with_suffix(".olean"), "-DwarningAsError=true", timeout=timeout) == 0
-            and lean.audit(trial, [name], []))
+    return lean.compile(lean.out, path, path.with_suffix(".olean"), "-DwarningAsError=true", timeout=360) == 0
 
 
 def snippet(trial: Path, entry: str) -> str:
@@ -174,35 +178,35 @@ def snippet(trial: Path, entry: str) -> str:
     return found[0]
 
 
-def clients(lean: Compiler, trial: Path, consumers: list[Path], entries: list[str]) -> int:
+def uses(lean: Compiler, trial: Path, consumers: list[Path]) -> int:
     for i, path in enumerate(consumers):
         print("checking independent downstream use", flush=True)
-        if not use(lean, trial, f"Client{i}", path.read_text(), 360):
+        if not client(lean, f"Client{i}", path.read_text()) or not lean.audit(trial, [f"Client{i}"], []):
             return 1
         print("independent downstream use passed", flush=True)
-    for i, entry in enumerate(entries):
-        print("checking snippet", entry, flush=True)
-        if not use(lean, trial, f"Snippet{i}", snippet(trial, entry), 180):
-            return 1
     return 0
 
 
 def check(trial: Path, image: Path, targets: list[str], names: list[str], out: Path,
           entries: list[str], *, lint: bool = False, consumer: Path | list[Path] | None = None,
-          stage: str | None = None, lock: Path | None = None) -> int:
+          stage: str | None = None, lock: Path | None = None, drafts: list[Path] | None = None) -> int:
     """Without a stage, compile the modules aside, audit the names and try the clients.
 
     A contribution goes through three stages. ``compile`` builds it in a container of its own, where
-    its code may run. ``judge`` and then ``use`` run in a second container that receives nothing but
-    the compiled files. All verdicts come from there."""
+    its code may run, with everything else a model wrote: the drafts and the corpus entries. ``judge``
+    and then ``use`` run in a second container that receives nothing but the compiled files. All
+    verdicts come from there, and ``use`` elaborates only what the operator wrote."""
     consumers = [consumer] if isinstance(consumer, Path) else consumer or []
-    for path in consumers:
+    drafts = drafts or []
+    for path in (*consumers, *drafts):
         if imports(path.read_text()) != ["MathFinLib"]:
             raise ValueError("consumer must use only the public MathFinLib import")
     if stage == "use":
-        if not consumers or not entries:
-            raise ValueError("integration needs an independent use and corpus ids")
-        return clients(Compiler(image, image / LIB, lock), trial, consumers, entries)
+        if not consumers:
+            raise ValueError("integration needs an independent use")
+        return uses(Compiler(image, image / LIB, lock), trial, consumers)
+    if stage and not entries:
+        raise ValueError("integration needs corpus ids")
     if consumers:
         targets = list(dict.fromkeys([*targets, "MathFinLib"]))
     if stage and "chain_beyond_r3_indexed_permille" in json.loads(
@@ -212,26 +216,37 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
     changed = [m for m in order if order[m]]
     print(f"closure {len(order)}, rebuild {len(changed)}", flush=True)
     lean = Compiler(image, image / LIB if stage else out, lock)
+    written = {f"Draft{i}": source for i, source in enumerate(
+        [*((p.name, p.read_text()) for p in drafts), *((e, snippet(trial, e)) for e in entries)])}
     if stage != "judge":
         if rc := build(lean, trial, image, order, lint=lint, place=bool(stage)):
             return rc
-        if stage:
-            with tarfile.open("/tmp/built.tar", "w") as archive:
-                for path in (module_path(m, image / LIB).with_suffix(s) for m in changed for s in PARTS):
-                    if path.is_file():
-                        archive.add(path, path.relative_to(image / LIB))
-            return 0
-        if names and not lean.audit(trial, targets, names):
+        if not stage and names and not lean.audit(trial, targets, names, image / LIB):
             return 1
-        return clients(lean, trial, consumers, entries)
+        for name, (label, source) in written.items():
+            print("checking snippet", label, flush=True)
+            if not client(lean, name, source) or (not stage and not lean.audit(trial, [name], [])):
+                return 1
+        if not stage:
+            return uses(lean, trial, consumers)
+        with tarfile.open("/tmp/built.tar", "w") as archive:
+            for path in (module_path(m, image / LIB).with_suffix(s) for m in (*changed, *written) for s in PARTS):
+                if path.is_file():
+                    archive.add(path, path.relative_to(image / LIB))
+        return 0
     if not names:
         raise ValueError("integration needs declarations")
-    adopt(trial, image, Path("/built"), changed)
+    base = Path("/tmp/base")
+    adopt(trial, image, Path("/built"), changed, list(written), base)
     # The stock ledger's separate `lake env lean` runs see exactly this build.
     (image / "MathFinLib/.ledger-exec-check.lean").symlink_to(trial / "MathFinLib/.ledger-exec-check.lean")
     # The frontier states what nobody has proved yet, so its modules may contain `sorry`.
-    if not lean.audit(trial, [m for m in changed if m.split(".")[0] != "MathFinLibFrontier"], names):
+    if not lean.audit(trial, [m for m in changed if m.split(".")[0] != "MathFinLibFrontier"], names, base):
         return 1
+    for name, (label, _) in written.items():
+        print("judging snippet", label, flush=True)
+        if not lean.audit(trial, [name], []):
+            return 1
     for path, roots in (("/tmp/index.json", []), ("/tmp/frontier.json", ["MathFinLibFrontier"])):
         if not roots or roots[0] in targets:
             lean.run("--run", trial / "MathFinLibTools/Index.lean", path, "1", *roots, cwd=image, check=True,
@@ -259,6 +274,8 @@ if __name__ == "__main__":
     parser.add_argument("--stage", choices=("compile", "judge", "use"), help="use a disposable image's build")
     parser.add_argument("--consumer", type=Path, action="append",
                         help="independent file importing only MathFinLib, repeat for a batch")
+    parser.add_argument("--draft", type=Path, action="append",
+                        help="the same, written by a model")
     parser.add_argument("--axioms", nargs="+", default=[])
     parser.add_argument("--entry", action="append", default=[])
     parser.add_argument("--slot", type=Path, help="lock file shared with the machine's other Lean work")
@@ -266,4 +283,4 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit(check(Path("/trial"), Path("/app"), args.modules, args.axioms,
                                Path(tmp), args.entry, lint=args.lint, consumer=args.consumer,
-                               stage=args.stage, lock=args.slot))
+                               stage=args.stage, lock=args.slot, drafts=args.draft))

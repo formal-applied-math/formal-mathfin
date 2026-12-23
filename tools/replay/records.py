@@ -17,8 +17,16 @@ SHARED = {
 }
 
 
-def preserved(path: str, before: str, after: str, job: dict) -> bool:
-    """A local insertion must leave the other records in the same relative order."""
+def visible(pattern: str, text: str, strip=None) -> list[str]:
+    """The records a pattern finds outside comments. The list in an umbrella's docstring counts too."""
+    code = strip(text, keep_columns=True) if strip else text
+    return [m[1] for m in re.finditer(pattern, text, re.M)
+            if m[0].startswith("*") or code[m.start(1):m.end(1)] == m[1]]
+
+
+def preserved(path: str, before: str, after: str, job: dict, strip=None) -> bool:
+    """A local insertion must leave the other records in the same relative order. With ``strip`` a
+    record of a Lean file that was commented out is gone."""
     if path.startswith("benchmarks/"):
         def records(source):
             data = json.loads(source)
@@ -32,19 +40,25 @@ def preserved(path: str, before: str, after: str, job: dict) -> bool:
     allowed = {"MathFinLib/Blueprint.lean": job["labels"],
                "MathFinLib/AxiomAudit.lean": job["axioms"]}
     owned = set(allowed.get(path, ()))
-    new = iter(re.findall(pattern, after, re.M))
-    return all(name in new for name in re.findall(pattern, before, re.M) if name not in owned)
+    strip = strip if path.endswith(".lean") else None
+    new = iter(visible(pattern, after, strip))
+    return all(name in new for name in visible(pattern, before, strip) if name not in owned)
 
 
 # Commands that run code while Lean compiles, add an axiom or loosen a check. Mathematics needs none
-# of them. The verifier's second container is the guarantee. This refuses them before any Lean run.
+# of them. This tells the author early and cheaply. The guarantee is Axioms.lean, which reads the
+# compiled files: their axioms, and whether importing them would run anything.
 COMMANDS = re.compile(r"""(?<![\w.'])(?:
     run_(?:cmd|elab|tac|meta) | by_elab | eval_expr | (?:builtin_)?initialize | macro(?:_rules)? | elab(?:_rules)?
   | syntax | binder_predicate | (?:declare|register)_\w+ | d?simproc(?:_decl)? | unsafe | implemented_by | extern
-  | csimp | axiom | sorryAx | (?:ofR|r)educe(?:Bool|Nat) | trustCompiler | include_str | meta | Meta | IO | Lean
-  | Elab | Qq )(?![\w'])
+  | csimp | axiom | include_str | meta )(?![\w'])
+  | (?<![\w'])(?: Meta | IO | Lean | Elab | Qq | sorryAx | (?:ofR|r)educe(?:Bool|Nat) | trustCompiler )(?![\w'])
   | \#(?:eval|exit|widget|html|check|synth|reduce|help|find|conv|simp|lint|print(?!\ axioms\b))\b!?
-  | \+\s*native\b | (?<![\w'])(?:r\#*|[smf]!)" | «[^»\n]*["/-] | @\[[^\]]*\b(?:builtin_)?init\b""", re.X)
+  | \+\s*native\b | (?<![\w'])(?:r\#*|[smf]!)"
+  | (?:@|\battribute\s*)\[[^\]]*\b(?:(?:builtin_)?init|tactic|(?:term|command)_elab|\w+_parser|(?:app_)?delab
+                                     |app_unexpander|positivity|norm_num)\b""", re.X)
+# Text that a comment stripper and Lean could read differently, and so could hide a command from it.
+HIDDEN = re.compile(r"""«[^»]*(?:--|/-|-/|")[^»]*»|'\\?"'|/-[-!]?/""")
 OPTIONS = re.compile(r"set_option\s+(?!linter\.|maxHeartbeats\b|maxRecDepth\b|synthInstance\.|simprocs\b"
                      r"|autoImplicit\s+false\b)(\S+)")
 PIN = re.compile(r"/--\s+info:\s+'(\S+)'\s+(?:depends\s+on\s+axioms:\s+\[([^\]]*)\]|does\s+not\s+depend\s+on\s+any\s+"
@@ -54,24 +68,30 @@ STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 
 def commands(path: str, before: str, after: str, strip) -> str:
     """What a contribution adds that no contribution may. ``strip`` removes comments, keeping lines."""
-    old = set(strip(before).splitlines())
-    lines = [(n, line) for n, line in enumerate(strip(after).splitlines(), 1) if line not in old]
-    found = [f"line {n}: {m[0].strip()}" for n, line in lines
-             for m in (*COMMANDS.finditer(line), *OPTIONS.finditer(line))]
+    old, code = set(strip(before).splitlines()), strip(after)
+    lines, found = code.splitlines(), []
+    for m in (*COMMANDS.finditer(code), *OPTIONS.finditer(code)):
+        first, last = code.count("\n", 0, m.start()), code.count("\n", 0, m.end())
+        if any(line not in old for line in lines[first:last + 1]):
+            found.append((first + 1, " ".join(m[0].split())))
+    known = {m[0] for m in HIDDEN.finditer(before)}
+    found += [(after.count("\n", 0, m.start()) + 1, m[0]) for m in HIDDEN.finditer(after) if m[0] not in known]
+    found = [f"line {n}: {text[:80]}" for n, text in sorted(found)]
     if not found:
         return ""
     return (f"Remove these from {path}. A contribution may not run code while it compiles, add an axiom, "
             "change such an option or use a quoted name or an interpolated string. " + "; ".join(found[:8]))
 
 
-def loosened(before: str, after: str) -> list[str]:
+def loosened(before: str, after: str, strip) -> list[str]:
     """Axiom pins that are gone, or that now allow more than the three standard axioms."""
     def sound(text):
-        return Counter(m[1] for m in PIN.finditer(text) if m[1] == m[3] and
+        code = strip(text, keep_columns=True)
+        return Counter(m[1] for m in PIN.finditer(text) if m[1] == m[3] == code[m.start(3):m.end(3)] and
                        {a.strip() for a in (m[2] or "").split(",") if a.strip()} <= STANDARD)
 
     def loose(text):
-        return Counter(re.findall(r"(?m)^#print axioms (\S+)", text)) - sound(text)
+        return Counter(visible(r"^#print axioms (\S+)", text, strip)) - sound(text)
 
     return sorted((loose(after) - loose(before)) | (sound(before) - sound(after)))
 
