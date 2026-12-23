@@ -55,6 +55,7 @@ the integral.
 * `IsCadlagFiniteVariation.tendstoUcp_integral`: dominated convergence, uniformly on bounded time
   intervals in probability.
 * `IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq`: the integral against the vector measure.
+* `isFiniteVariationProcess_const_mul_time`: the process `b t` has finite variation.
 * `IsFiniteVariationProcess.continuous_integral`: the integral against a continuous process is
   continuous.
 
@@ -826,6 +827,18 @@ theorem IsIncreasingProcess.isFiniteVariationProcess_sub (hB : IsIncreasingProce
   boundedVariation ω := locallyBoundedVariationOn_sub
     ((hB.mono ω).monotoneOn _).locallyBoundedVariationOn
     ((hC.mono ω).monotoneOn _).locallyBoundedVariationOn
+
+/-- The process `b t` has finite variation. -/
+theorem isFiniteVariationProcess_const_mul_time (b : ℝ) :
+    IsFiniteVariationProcess 𝓕 fun (t : ℝ≥0) (_ : Ω) ↦ b * t where
+  adapted _ := stronglyMeasurable_const
+  continuous _ := by fun_prop
+  zero _ := by simp
+  boundedVariation _ := by
+    have h {c : ℝ} (hc : 0 ≤ c) : LocallyBoundedVariationOn (fun t : ℝ≥0 ↦ c * (t : ℝ)) univ :=
+      ((NNReal.coe_mono.const_mul hc).monotoneOn _).locallyBoundedVariationOn
+    convert locallyBoundedVariationOn_sub (h (le_max_right b 0)) (h (le_max_right (-b) 0)) using 2
+    rw [← sub_mul, max_zero_sub_max_neg_zero_eq_self]
 
 namespace IsFiniteVariationProcess
 

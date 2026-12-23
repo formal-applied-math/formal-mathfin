@@ -488,6 +488,9 @@ public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
+public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.JumpSeries
+public import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
@@ -858,6 +861,7 @@ public import MathFinLib.Models.Jumps.JumpDiffusionCanonical
 -- The jump-diffusion price process: discounted, a martingale exactly at the compensated drift
 public import MathFinLib.Models.Jumps.JumpDiffusionProcess
 public import MathFinLib.Models.Jumps.JumpDiffusionLevy
+public import MathFinLib.Models.Jumps.JumpDiffusionPrice
 public import MathFinLib.Models.Jumps.KouJumpDiffusion
 public import MathFinLib.Models.Jumps.JumpDiffusionCarrMadan
 -- Option prices at intermediate dates: a function of the current price and the

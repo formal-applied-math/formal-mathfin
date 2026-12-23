@@ -244,7 +244,8 @@ it and a filtration for which the process is a `JumpDiffusionProcess`. The space
 semigroup `jumpDiffusionIncrementLaw` (`exists_hasIndepIncrements`), the process is the coordinate
 process minus its value at `0`, and the filtration is its natural one
 (`JumpDiffusionProcess.of_hasIndepIncrements`). It starts at `0` on every path. No path regularity
-is claimed. -/
+is claimed; a jump-diffusion with càdlàg paths comes from `exists_jumpDiffusionDrivers`
+(`Models/Jumps/JumpDiffusionPrice.lean`). -/
 theorem exists_jumpDiffusionProcess :
     ∃ (P : Measure (ℝ≥0 → ℝ)) (X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) (𝓕 : Filtration ℝ≥0 inferInstance),
       IsProbabilityMeasure P ∧ JumpDiffusionProcess P 𝓕 X b σ Λ ν ∧ ∀ ω, X 0 ω = 0 := by

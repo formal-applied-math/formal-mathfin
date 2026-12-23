@@ -9313,4 +9313,131 @@
   "latexEnv": "theorem",
   "label": "thm:semimartingale-smooth-image",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean"},
+ {"uses": ["def:quadratic-covariation", "def:integral-operator"],
+  "title": "Stochastic exponential of a process with jumps",
+  "text":
+  "For a process $X$ with an integral of the locally bounded predictable processes,\n  $\\mathcal E(X)_t=\\exp\\big(X_t-X_0-\\tfrac12[X,X]^c_t\\big)\\prod_{0<s\\le t}(1+\\Delta X_s)\n  e^{-\\Delta X_s}$, where $[X,X]^c$ is the quadratic variation without the jumps. For an adapted\n  càdlàg $X$ and a finite measure the product converges absolutely, almost surely\n  (`ae_summable_stochasticExp`).",
+  "name": "MathFinLib.stochasticExp",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential",
+  "line": 104,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:stochastic-exponential",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:jump-diffusion-log-return",
+   "def:poisson-process"],
+  "title": "The drivers of a jump-diffusion",
+  "text":
+  "A Brownian motion $W$ with continuous paths, a Poisson process $N$ of rate\n  $\\Lambda$ and log-jump sizes $J_0,J_1,\\dots$ for one filtration, which knows $W_t$, $N_t$ and the\n  first $N_t$ sizes at time $t$. For $s<t$ the increments of $W$ and $N$ over $(s,t]$ and the sizes\n  after the first $N_s$ are independent of the past and have the law of the canonical model.\n  They exist for every $\\Lambda$ and every law of the sizes (`exists_jumpDiffusionDrivers`). The\n  process $bt+\\sigma W_t+\\sum_{i<N_t}J_i$ is then a jump-diffusion in the sense of\n  \\ref{thm:merton-risk-neutral-drift}, and at each date $T>0$ the drivers give the one-date model\n  (`JumpDiffusionDrivers.jumpDiffusionHyp`).",
+  "name": "MathFinLib.JumpDiffusionDrivers",
+  "module": "MathFinLib.Models.Jumps.JumpDiffusionPrice",
+  "line": 108,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:jump-diffusion-drivers",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionPrice.lean"},
+ {"uses":
+  ["thm:ito-formula-jumps",
+   "thm:product-rule-jumps",
+   "def:integral-operator",
+   "def:stochastic-exponential",
+   "thm:quadratic-covariation",
+   "thm:pathwise-ito-formula",
+   "def:quadratic-covariation",
+   "def:path-covariation"],
+  "title":
+  "The stochastic exponential solves dZ = Z₋ dX, and nothing else does",
+  "text":
+  "Let $X$ be adapted and càdlàg with an integral, for a finite measure and a\n  filtration complete for it. An adapted càdlàg $Z$ satisfies $Z_t=Z_0+\\int_0^tZ_-\\,dX$ for all $t$,\n  almost surely, if and only if $Z=Z_0\\,\\mathcal E(X)$, up to indistinguishability. The jumps of $X$\n  are arbitrary. Hence $\\mathcal E(X)\\,\\mathcal E(Y)=\\mathcal E(X+Y+[X,Y])$ (Yor,\n  `stochasticExp_mul_ae_eq`), and every adapted càdlàg process indistinguishable from\n  $Z_0\\,\\mathcal E(X)$ is a local martingale if $X$ is one\n  (`isLocalMartingale_of_eq_mul_stochasticExp`).",
+  "name": "MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential",
+  "line": 521,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:stochastic-exponential-equation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean"},
+ {"uses":
+  ["def:jump-diffusion-drivers",
+   "def:integral-operator",
+   "thm:merton-risk-neutral-drift",
+   "thm:stochastic-exponential-equation",
+   "thm:quadratic-covariation",
+   "thm:semimartingale-integral",
+   "thm:finite-variation-local-martingale",
+   "def:poisson-process",
+   "thm:local-martingale-integral",
+   "def:path-covariation",
+   "thm:continuous-martingale-bracket",
+   "thm:pathwise-ito-formula",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "def:quadratic-covariation",
+   "def:brownian-motion",
+   "thm:isometry-extension",
+   "def:stochastic-exponential"],
+  "title": "The price of a jump-diffusion solves dS = S₋ dX",
+  "text":
+  "For drivers on a filtration complete for the measure let\n  $X_t=(r-k)t+\\sigma W_t+\\sum_{i<N_t}(e^{J_i}-1)$ and\n  $S_t=S_0\\exp\\big((r-\\sigma^2/2)t-kt+\\sigma W_t+\\sum_{i<N_t}J_i\\big)$. Then\n  $S_t=S_0+\\int_0^tS_-\\,dX$ for all $t$, almost surely. If $S_0\\ne0$ and $e^J$ is integrable, the\n  discounted price is a martingale if and only if $k=\\Lambda(E[e^J]-1)$\n  (`JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff`).",
+  "name":
+  "MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral",
+  "module": "MathFinLib.Models.Jumps.JumpDiffusionPrice",
+  "line": 571,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-diffusion-price-equation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionPrice.lean"},
+ {"uses":
+  ["def:jump-diffusion-drivers",
+   "def:integral-operator",
+   "def:stochastic-exponential",
+   "thm:quadratic-covariation",
+   "thm:semimartingale-integral",
+   "thm:doob-maximal-inequality",
+   "def:quadratic-covariation",
+   "def:local-martingale",
+   "def:brownian-motion",
+   "def:poisson-process",
+   "thm:finite-variation-local-martingale",
+   "thm:local-martingale-integral",
+   "thm:isometry-extension",
+   "thm:continuous-martingale-bracket"],
+  "title": "The probability that no jump ruins a position",
+  "text":
+  "For drivers on a filtration complete for the measure and a measurable $f$ let\n  $X_t=bt+\\sigma W_t+\\sum_{i<N_t}f(J_i)$. Then $P(\\mathcal E(X)_t>0\\text{ for all }t\\le T)\n  =\\exp(-\\Lambda T\\,\\nu\\{f\\le-1\\})$, and $\\mathcal E(X)$ is $0$ or less at some time up to $T$ with\n  the complementary probability (`JumpDiffusionDrivers.measure_exists_stochasticExp_nonpos`). For\n  $f(x)=\\ell(e^x-1)$ these are the probabilities that a position with constant leverage $\\ell$\n  survives until $T$ and that it is ruined.",
+  "name": "MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos",
+  "module": "MathFinLib.Models.Jumps.JumpDiffusionPrice",
+  "line": 687,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-ruin-probability",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionPrice.lean"},
+ {"uses":
+  ["def:integral-operator",
+   "def:stochastic-exponential",
+   "thm:stochastic-exponential-equation",
+   "thm:quadratic-covariation",
+   "thm:pathwise-ito-formula",
+   "def:quadratic-covariation",
+   "def:path-covariation"],
+  "title": "The stochastic logarithm",
+  "text":
+  "Let $S$ be adapted and càdlàg with an integral, for a finite measure and a\n  filtration complete for it, and let almost surely neither the path of $S$ nor its left limits\n  vanish. Then $1/S_-$ is locally bounded, and an adapted càdlàg $Y$ with an integral satisfies\n  $S=S_0\\,\\mathcal E(Y)$ if and only if $Y-Y_0=\\int dS/S_-$.",
+  "name": "MathFinLib.eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential",
+  "line": 855,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:stochastic-logarithm",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean"}]

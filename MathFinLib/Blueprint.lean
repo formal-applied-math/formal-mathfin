@@ -37,6 +37,7 @@ import MathFinLib.Models.ModelFree.ModelFreeVariance
 import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 import MathFinLib.Models.BlackScholes.Call
 import MathFinLib.Models.Jumps.JumpDiffusionLevy
+import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
@@ -413,6 +414,7 @@ import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
+import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
@@ -6457,3 +6459,70 @@ attribute [blueprint "thm:delta-hedge-jumps"
   on finitely many assets the same holds with one delta for each
   (`Market.value_sub_sum_holdingGain_ae_eq`). -/)]
   MathFinLib.Market.value_sub_holdingGain_ae_eq
+
+attribute [blueprint "def:stochastic-exponential"
+  (title := "Stochastic exponential of a process with jumps")
+  (uses := ["def:integral-operator", "def:quadratic-covariation"])
+  (statement := /-- For a process $X$ with an integral of the locally bounded predictable processes,
+  $\mathcal E(X)_t=\exp\big(X_t-X_0-\tfrac12[X,X]^c_t\big)\prod_{0<s\le t}(1+\Delta X_s)
+  e^{-\Delta X_s}$, where $[X,X]^c$ is the quadratic variation without the jumps. For an adapted
+  càdlàg $X$ and a finite measure the product converges absolutely, almost surely
+  (`ae_summable_stochasticExp`). -/)]
+  MathFinLib.stochasticExp
+
+attribute [blueprint "thm:stochastic-exponential-equation"
+  (title := "The stochastic exponential solves dZ = Z₋ dX, and nothing else does")
+  (uses := ["def:stochastic-exponential", "thm:product-rule-jumps", "thm:ito-formula-jumps"])
+  (statement := /-- Let $X$ be adapted and càdlàg with an integral, for a finite measure and a
+  filtration complete for it. An adapted càdlàg $Z$ satisfies $Z_t=Z_0+\int_0^tZ_-\,dX$ for all $t$,
+  almost surely, if and only if $Z=Z_0\,\mathcal E(X)$, up to indistinguishability. The jumps of $X$
+  are arbitrary. Hence $\mathcal E(X)\,\mathcal E(Y)=\mathcal E(X+Y+[X,Y])$ (Yor,
+  `stochasticExp_mul_ae_eq`), and every adapted càdlàg process indistinguishable from
+  $Z_0\,\mathcal E(X)$ is a local martingale if $X$ is one
+  (`isLocalMartingale_of_eq_mul_stochasticExp`). -/)]
+  MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp
+
+attribute [blueprint "thm:stochastic-logarithm"
+  (title := "The stochastic logarithm")
+  (uses := ["thm:stochastic-exponential-equation"])
+  (statement := /-- Let $S$ be adapted and càdlàg with an integral, for a finite measure and a
+  filtration complete for it, and let almost surely neither the path of $S$ nor its left limits
+  vanish. Then $1/S_-$ is locally bounded, and an adapted càdlàg $Y$ with an integral satisfies
+  $S=S_0\,\mathcal E(Y)$ if and only if $Y-Y_0=\int dS/S_-$. -/)]
+  MathFinLib.eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog
+
+attribute [blueprint "def:jump-diffusion-drivers"
+  (title := "The drivers of a jump-diffusion")
+  (uses := ["def:brownian-motion", "def:poisson-process", "def:jump-diffusion-log-return"])
+  (statement := /-- A Brownian motion $W$ with continuous paths, a Poisson process $N$ of rate
+  $\Lambda$ and log-jump sizes $J_0,J_1,\dots$ for one filtration, which knows $W_t$, $N_t$ and the
+  first $N_t$ sizes at time $t$. For $s<t$ the increments of $W$ and $N$ over $(s,t]$ and the sizes
+  after the first $N_s$ are independent of the past and have the law of the canonical model.
+  They exist for every $\Lambda$ and every law of the sizes (`exists_jumpDiffusionDrivers`). The
+  process $bt+\sigma W_t+\sum_{i<N_t}J_i$ is then a jump-diffusion in the sense of
+  \ref{thm:merton-risk-neutral-drift}, and at each date $T>0$ the drivers give the one-date model
+  (`JumpDiffusionDrivers.jumpDiffusionHyp`). -/)]
+  MathFinLib.JumpDiffusionDrivers
+
+attribute [blueprint "thm:jump-diffusion-price-equation"
+  (title := "The price of a jump-diffusion solves dS = S₋ dX")
+  (uses := ["def:jump-diffusion-drivers", "thm:stochastic-exponential-equation",
+    "thm:merton-risk-neutral-drift"])
+  (statement := /-- For drivers on a filtration complete for the measure let
+  $X_t=(r-k)t+\sigma W_t+\sum_{i<N_t}(e^{J_i}-1)$ and
+  $S_t=S_0\exp\big((r-\sigma^2/2)t-kt+\sigma W_t+\sum_{i<N_t}J_i\big)$. Then
+  $S_t=S_0+\int_0^tS_-\,dX$ for all $t$, almost surely. If $S_0\ne0$ and $e^J$ is integrable, the
+  discounted price is a martingale if and only if $k=\Lambda(E[e^J]-1)$
+  (`JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff`). -/)]
+  MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral
+
+attribute [blueprint "thm:jump-ruin-probability"
+  (title := "The probability that no jump ruins a position")
+  (uses := ["def:jump-diffusion-drivers", "def:stochastic-exponential"])
+  (statement := /-- For drivers on a filtration complete for the measure and a measurable $f$ let
+  $X_t=bt+\sigma W_t+\sum_{i<N_t}f(J_i)$. Then $P(\mathcal E(X)_t>0\text{ for all }t\le T)
+  =\exp(-\Lambda T\,\nu\{f\le-1\})$, and $\mathcal E(X)$ is $0$ or less at some time up to $T$ with
+  the complementary probability (`JumpDiffusionDrivers.measure_exists_stochasticExp_nonpos`). For
+  $f(x)=\ell(e^x-1)$ these are the probabilities that a position with constant leverage $\ell$
+  survives until $T$ and that it is ruined. -/)]
+  MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos

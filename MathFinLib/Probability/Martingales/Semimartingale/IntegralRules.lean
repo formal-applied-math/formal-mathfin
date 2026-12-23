@@ -38,6 +38,8 @@ the values `H 0` do not matter.
   surely.
 * `IsIntegralOperator.const_smul`: multiples of the integrator.
 * `IsIntegralOperator.ae_eq_of_eqOn`, `IsIntegralOperator.ae_eq_of_ae_eqOn`: locality.
+* `IsIntegralOperator.zero_integrand_ae_eq`, `IsIntegralOperator.sum_ae_eq`: the integrals of `0`
+  and of finite sums.
 * `IsIntegralOperator.zero_ae_eq`, `IsIntegralOperator.one_ae_eq`: the integral at the time `0`, and
   the integral of `1`.
 * `IsIntegralOperator.stopped`, `IsIntegralOperator.ae_eq_cutIoc_of_stopped`: stopping the
@@ -249,6 +251,37 @@ theorem ae_eq_of_eq_of_pos (hI : IsIntegralOperator 𝓕 P X I)
     (h : ∀ ω (t : ℝ≥0), 0 < t → H (t, ω) = G (t, ω)) : ∀ᵐ ω ∂P, ∀ t, I H t ω = I G t ω :=
   (hI.ae_eq_of_eqOn ((isLocalizingSequence_const_top 𝓕 P).isStoppingTime 0) hH hHb hG hGb
     fun ω t h0 _ ↦ h ω t h0).mono fun _ h t ↦ h t le_top
+
+/-- The integral of `0` is `0`. -/
+theorem zero_integrand_ae_eq (hI : IsIntegralOperator 𝓕 P X I) :
+    ∀ᵐ ω ∂P, ∀ t, I 0 t ω = 0 := by
+  have h0 : IsLocallyBounded 𝓕 P 0 := isLocallyBounded_of_bounded (c := 0) fun _ ↦ by simp
+  filter_upwards [hI.add_smul 1 0 0 stronglyMeasurable_zero h0 stronglyMeasurable_zero h0]
+    with ω h t
+  have := h t
+  rw [smul_zero, add_zero] at this
+  linarith
+
+/-- The integral of a finite sum. -/
+theorem sum_ae_eq {κ : Type*} (hI : IsIntegralOperator 𝓕 P X I) (s : Finset κ)
+    {G : κ → ℝ≥0 × Ω → ℝ} (hG : ∀ k ∈ s, StronglyMeasurable[𝓕.predictable] (G k))
+    (hb : ∀ k ∈ s, IsLocallyBounded 𝓕 P (G k)) :
+    StronglyMeasurable[𝓕.predictable] (∑ k ∈ s, G k) ∧ IsLocallyBounded 𝓕 P (∑ k ∈ s, G k) ∧
+      ∀ᵐ ω ∂P, ∀ t, I (∑ k ∈ s, G k) t ω = ∑ k ∈ s, I (G k) t ω := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    refine ⟨stronglyMeasurable_zero, isLocallyBounded_of_bounded (c := 0) fun _ ↦ by simp, ?_⟩
+    simpa using hI.zero_integrand_ae_eq
+  | insert k s hk ih =>
+    obtain ⟨h1, h2, h3⟩ := ih (fun j hj ↦ hG j (Finset.mem_insert_of_mem hj))
+      fun j hj ↦ hb j (Finset.mem_insert_of_mem hj)
+    have hk1 := hG k (Finset.mem_insert_self k s)
+    have hk2 := hb k (Finset.mem_insert_self k s)
+    simp only [Finset.sum_insert hk]
+    refine ⟨hk1.add h1, hk2.add h2, ?_⟩
+    filter_upwards [h3, hI.add_smul 1 _ _ hk1 hk2 h1 h2] with ω h3 h4 t
+    rw [← h3, ← one_mul (I (∑ k ∈ s, G k) t ω), ← h4, one_smul]
 
 /-- **The integral is `0` at the time `0`.** -/
 theorem zero_ae_eq (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable[𝓕.predictable] H)

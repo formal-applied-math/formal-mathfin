@@ -3173,6 +3173,118 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "sc-stochastic-exponential-jumps",
+      "name": "The Stochastic Exponential of a Process with Jumps",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and X an adapted càdlàg process with an integral I of the locally bounded predictable processes, for example a semimartingale. Its jumps are arbitrary. An adapted càdlàg process Z satisfies Z_t = Z₀ + ∫₀ᵗ Z₋ dX for all t, almost surely, if and only if Z_t = Z₀ ℰ(X)_t for all t, almost surely, where ℰ(X)_t = exp(X_t − X₀ − [X, X]ᶜ_t / 2) ∏_{0 < s ≤ t} (1 + ΔX_s) e^{−ΔX_s} and [X, X]ᶜ is the quadratic variation without the jumps. There is a solution with Z₀ = 1. For almost every path ℰ(X)_t is 0 if and only if X has a jump −1 at a time s ≤ t, so ℰ(X) stays at 0 after the first such jump.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_exponential_jumps [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) :\n    (∃ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 Z ∧ (∀ ω, IsCadlag (Z · ω)) ∧\n      (∀ᵐ ω ∂P, ∀ t, Z t ω = stochasticExp I X t ω) ∧\n      ∀ᵐ ω ∂P, ∀ t, Z t ω = 1 + I (leftProcess Z) t ω) ∧\n    (∀ᵐ ω ∂P, ∀ t, stochasticExp I X t ω = 0 ↔\n      ∃ s ∈ Ioc 0 t, X s ω - leftProcess X (s, ω) = -1) ∧\n    ∀ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 Z → (∀ ω, IsCadlag (Z · ω)) →\n      ((∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω + I (leftProcess Z) t ω) ↔\n        ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp I X t ω) :=\n  ⟨exists_eq_stochasticExp hI hX hXc,\n    by filter_upwards [ae_stochasticExp_ne_zero_iff hI hX hXc] with ω h t\n       simpa [and_assoc] using not_congr (h t).1,\n    fun _ hZ hZc ↦ eq_add_integral_iff_eq_mul_stochasticExp hI hX hXc hZ hZc⟩\n"
+      },
+      "metadata": {
+        "reference": "Doléans-Dade, Quelques applications de la formule de changement de variables pour les semimartingales (1970); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "DoleansDade1970",
+            "locator": "the stochastic exponential and its equation; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The theorem is classical. Itô's formula with jumps shows that e^X solves a linear equation, and the product rule for linear equations reduces the equation of Z to one driven by the jumps (1 + ΔX) e^{−ΔX} − 1 alone, which is solved along each path. The product converges absolutely for almost every path (ae_summable_stochasticExp); where a product does not converge it is read as 1. The coefficient is Z₋ itself: equations with other coefficients are not treated. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean and JumpSeries.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-yor-product-formula",
+      "name": "Yor's Formula for the Product of Two Stochastic Exponentials",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and X and Y adapted càdlàg processes with integrals of the locally bounded predictable processes. Both may jump. Then X + Y + [X, Y] has such an integral as well, and ℰ(X)_t ℰ(Y)_t = ℰ(X + Y + [X, Y])_t for all t, almost surely.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem yor_product_formula [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X Y : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P Y J) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, IsCadlag (Y · ω)) :\n    (∃ K, IsIntegralOperator 𝓕 P (X + Y + covariation I J X Y) K) ∧\n      ∀ K, IsIntegralOperator 𝓕 P (X + Y + covariation I J X Y) K → ∀ᵐ ω ∂P, ∀ t,\n        stochasticExp I X t ω * stochasticExp J Y t ω\n          = stochasticExp K (X + Y + covariation I J X Y) t ω := by\n  obtain ⟨L, hL⟩ := exists_isIntegralOperator_covariation hI hJ hX hXc hY hYc\n  exact ⟨⟨_, IsIntegralOperator.add (IsIntegralOperator.add hI hJ) hL⟩,\n    fun K hK ↦ stochasticExp_mul_ae_eq hI hJ hK hX hXc hY hYc⟩\n"
+      },
+      "metadata": {
+        "reference": "Yor, Sur les intégrales stochastiques optionnelles et une suite remarquable de formules exponentielles (1976); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "Yor1976",
+            "locator": "the product formula; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The formula is classical. By integration by parts and [∫ H dX, ∫ K dY] = ∫ H K d[X, Y] the product solves the linear equation driven by X + Y + [X, Y], and the solution is unique. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean and CovariationOfIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-stochastic-logarithm",
+      "name": "The Stochastic Logarithm Inverts the Stochastic Exponential",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and S an adapted càdlàg process with an integral of the locally bounded predictable processes. Suppose that almost surely neither the path of S nor its left limits vanish. Then 1/S₋ is locally bounded, and S = S₀ ℰ(∫ dS/S₋). An adapted càdlàg process Y with an integral satisfies S = S₀ ℰ(Y) if and only if Y − Y₀ = ∫ dS/S₋. The jumps are ΔY = S/S₋ − 1. All identities hold for all times at once, almost surely.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_logarithm [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {S : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P S I)\n    (hS : StronglyAdapted 𝓕 S) (hSc : ∀ ω, IsCadlag (S · ω))\n    (h0 : ∀ᵐ ω ∂P, ∀ t, S t ω ≠ 0 ∧ leftProcess S (t, ω) ≠ 0) :\n    IsLocallyBounded 𝓕 P (fun z ↦ (leftProcess S z)⁻¹) ∧\n    (∀ᵐ ω ∂P, ∀ t, S t ω = S 0 ω * stochasticExp (fun K ↦ I (K * fun z ↦ (leftProcess S z)⁻¹))\n      (stochasticLog I S) t ω) ∧\n    (∀ᵐ ω ∂P, ∀ t, 1 + (stochasticLog I S t ω - leftProcess (stochasticLog I S) (t, ω))\n      = S t ω / leftProcess S (t, ω)) ∧\n    ∀ (Y : ℝ≥0 → Ω → ℝ) (J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ), IsIntegralOperator 𝓕 P Y J →\n      StronglyAdapted 𝓕 Y → (∀ ω, IsCadlag (Y · ω)) →\n      ((∀ᵐ ω ∂P, ∀ t, S t ω = S 0 ω * stochasticExp J Y t ω) ↔\n        ∀ᵐ ω ∂P, ∀ t, Y t ω - Y 0 ω = stochasticLog I S t ω) :=\n  ⟨isLocallyBounded_inv_leftProcess hS hSc h0, eq_mul_stochasticExp_stochasticLog hI hS hSc h0,\n    one_add_jump_stochasticLog_ae_eq hI hS hSc h0, fun _ _ hJ hY hYc ↦\n      eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog hI hS hSc h0 hJ hY hYc⟩\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), for the exponential",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is standard. The hypothesis asks for left limits different from 0, which does not follow from S ≠ 0: a positive path may have the left limit 0 before a jump. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-stochastic-exponential-local-martingale",
+      "name": "The Stochastic Exponential of a Local Martingale Is a Local Martingale",
+      "description": "Let P be a finite measure and 𝓕 a complete filtration, which need not be right-continuous. Let X be an adapted càdlàg local martingale with an integral of the locally bounded predictable processes; X may jump. Then ℰ(X) is indistinguishable from an adapted càdlàg local martingale. All its values are positive if and only if all jumps of X are greater than −1, for almost every path.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_exponential_local_martingale [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n    (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hXm : IsLocalMartingale X 𝓕 P) :\n    (∃ Z, IsLocalMartingale Z 𝓕 P ∧ StronglyAdapted 𝓕 Z ∧ (∀ ω, IsCadlag (Z · ω)) ∧\n      ∀ᵐ ω ∂P, ∀ t, Z t ω = stochasticExp I X t ω) ∧\n    ∀ᵐ ω ∂P, (∀ t, 0 < stochasticExp I X t ω) ↔ ∀ t, -1 < X t ω - leftProcess X (t, ω) := by\n  obtain ⟨Z, hZ, hZc, hZe, h1⟩ := exists_eq_stochasticExp hI hX hXc\n  refine ⟨⟨Z, isLocalMartingale_of_eq_mul_stochasticExp hI hX hXc hXm hZ hZc ?_, hZ, hZc, hZe⟩,\n    by filter_upwards [ae_stochasticExp_pos_iff hI hX hXc] with ω h using h.1⟩\n  have h2 := hI.zero_ae_eq (stronglyMeasurable_leftProcess hZ hZc)\n    (isLocallyBounded_leftProcess (P := P) hZ hZc)\n  filter_upwards [hZe, h1, h2] with ω h3 h4 h5 t\n  rw [h3 t, h4 0, h5, add_zero, one_mul]\n"
+      },
+      "metadata": {
+        "reference": "Doléans-Dade, Quelques applications de la formule de changement de variables pour les semimartingales (1970); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "DoleansDade1970",
+            "locator": "the stochastic exponential and its equation; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is classical. Local martingale is meant in the sense of BrownianMotion: stopped at the times of a localizing sequence the process is a martingale with càdlàg paths. Whether ℰ(X) is a martingale, so whether it can be the density of a change of measure, is not addressed. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

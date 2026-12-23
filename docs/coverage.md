@@ -1109,6 +1109,48 @@ not an instance and keeps its proof.
 Not proved: superhedging of American claims, and a criterion for the existence of a superhedging
 capital known at time zero.
 
+### The stochastic exponential with jumps, and a jump-diffusion with paths (2026-12-23)
+
+Seven `full` entries: `sc-stochastic-exponential-jumps`, `sc-yor-product-formula`,
+`sc-stochastic-logarithm` and `sc-stochastic-exponential-local-martingale` in
+benchmarks/stochastic_calculus.json, `mf-jump-diffusion-paths`, `mf-jump-diffusion-price-equation`
+and `mf-jump-ruin-probability` in benchmarks/jumps_and_variance_swaps.json. Four new modules, three
+in `Probability/Martingales/Semimartingale` and one in `Models/Jumps`. The mathematics is in the
+textbooks.
+
+- `ℰ(X)_t = exp(X_t − X₀ − [X, X]ᶜ_t / 2) ∏_{s ≤ t} (1 + ΔX_s) e^{−ΔX_s}` for an adapted càdlàg `X`
+  with an integral. Up to indistinguishability `Z₀ ℰ(X)` is the only adapted càdlàg solution of
+  `Z = Z₀ + ∫ Z₋ dX` (`MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp`), for every size of the
+  jumps.
+- Yor's formula `ℰ(X) ℰ(Y) = ℰ(X + Y + [X, Y])`; the inverse `1 / ℰ(X)` when no jump is `−1`; `ℰ(X)`
+  is positive if and only if every jump is greater than `−1`; the adapted càdlàg version of `ℰ(X)`
+  is a local martingale if `X` is one. The filtration need not be right-continuous.
+- The stochastic logarithm `∫ dS / S₋` inverts the exponential if neither the paths nor their left
+  limits vanish (`MathFinLib.eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog`).
+- `MathFinLib.contDoleansExp`, the density process of the Girsanov theorems, is the case of a
+  continuous local martingale with bracket `∫ θ² ds`
+  (`MathFinLib.IsLocalBracket.stochasticExp_ae_eq_contDoleansExp`).
+- `[∫ H dX, ∫ K dY] = ∫ H K d[X, Y]` for processes with jumps
+  (`MathFinLib.covariation_integral_ae_eq`).
+- Poisson processes with right-continuous paths exist for every rate
+  (`MathFinLib.exists_isPoissonProcess`), and so do the drivers of a jump-diffusion for every jump
+  rate and jump law (`MathFinLib.exists_jumpDiffusionDrivers`). One set of drivers gives both of the
+  library's notions: a `JumpDiffusionProcess` and, at each maturity, a `JumpDiffusionHyp`.
+- The price of the jump-diffusion model as one process solves `dS = S₋ dX`
+  (`MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`).
+- A position whose value moves by the factor `1 + f(J)` at a jump stays positive until `T` with
+  probability `exp(−Λ T ν{f ≤ −1})`, and is ruined with the complementary one
+  (`MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos`,
+  `MathFinLib.JumpDiffusionDrivers.measure_exists_stochasticExp_nonpos`).
+
+Not proved: when `ℰ(X)` is a martingale, so no change of measure with jumps; linear equations with
+other coefficients or with an inhomogeneous term; that `simpleDoleansExp` and `stepDoleansExp` are
+cases of `ℰ(X)`; that the filtration of the drivers is right-continuous; a hedge or the pricing
+equation of the jump-diffusion; jumps of infinite activity for the price.
+
+The [worked example](../MathFinLibExamples/Applications/LeveragedCrash.lean) finds the probability
+that a crash ruins a position with constant leverage.
+
 ### Itô's formula for processes with jumps (2026-12-23)
 
 Seven `full` entries: `sc-pathwise-ito-formula`, `sc-ito-formula-jumps`, `sc-ito-formula-jumps-real`,

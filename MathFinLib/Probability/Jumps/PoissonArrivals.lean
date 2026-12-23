@@ -1,13 +1,17 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
+public import MathFinLib.Probability.Jumps.PoissonPgf
 public import MathFinLib.Probability.Laws.ArrivalCone
+public import MathFinLib.Probability.Laws.ConvolutionSemigroup
+public import Mathlib.Topology.Order.Cadlag
+public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Process.Filtration
 
@@ -30,7 +34,19 @@ filtration, `MathFinLib.indep_increment_natural`) multiply the Poisson probabili
 successive increments.
 
 The hypotheses do not include that jumps have size one: that follows (almost surely) from the
-law of the arrival times, in `PoissonInterarrivalIID.lean`.
+law of the arrival times, in `PoissonInterarrivalIID.lean`
+(`IsPoissonProcess.ae_le_leftLim_add_one`).
+
+A path of the count is right-continuous and nondecreasing with values in `ℕ`, so it moves only at
+its jump times. The first section turns sums and products over the counts into sums and products
+over the jump times; the stochastic exponential of a compound sum
+(`Models/Jumps/JumpDiffusionPrice.lean`) needs both forms.
+
+The last section shows that the hypotheses can be met for every rate. A process with independent
+Poisson increments exists by Kolmogorov's extension theorem (`exists_hasIndepIncrements`), but its
+paths need not be right-continuous. The infimum of its values at the later times in a countable
+dense set is nondecreasing and right-continuous for every outcome, and almost surely equal to the
+process at each time.
 
 ## Main definitions
 
@@ -47,6 +63,10 @@ law of the arrival times, in `PoissonInterarrivalIID.lean`.
   `MathFinLib.IsPoissonProcess.integral_compoundSum`:
   at a fixed time `t`, i.i.d. claims independent of the count `N_t` give a compound Poisson sum of
   intensity `λ t`, so `𝔼[∑_{i < N_t} Xᵢ] = λ t 𝔼[X₀]` (Wald's identity along the process).
+* `MathFinLib.exists_le_eq_of_le_nat`: a counting path with jumps of size one takes every value.
+* `MathFinLib.hasSum_sum_Ico_leftLim`, `MathFinLib.hasProd_prod_Ico_leftLim`: a sum or product over
+  the counts is one over the jump times.
+* `MathFinLib.exists_isPoissonProcess`: there is a Poisson process of every rate.
 
 ## References
 
@@ -55,15 +75,136 @@ law of the arrival times, in `PoissonInterarrivalIID.lean`.
 ## Tags
 
 Poisson process, counting process, arrival times, independent increments, natural filtration,
-MSC 60G55, MSC 60G51
+existence of a Poisson process, MSC 60G55, MSC 60G51
 -/
 
 @[expose] public section
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter Topology Set
+open MeasureTheory ProbabilityTheory Filter Topology Set Function
 open scoped NNReal ENNReal
+
+/-! ### Right-continuous counting paths -/
+
+section CountingPath
+
+variable {n : ℝ≥0 → ℕ} {E : Type*} [TopologicalSpace E]
+
+/-- To the left of a time a nondecreasing path with values in `ℕ` is equal to its left limit. -/
+theorem _root_.Monotone.eventually_eq_leftLim_nat (hn : Monotone n) (s : ℝ≥0) :
+    ∀ᶠ r in 𝓝[<] s, n r = leftLim n s := by
+  have h := hn.tendsto_leftLim s
+  rwa [nhds_discrete, tendsto_pure] at h
+
+/-- To the right of a time a right-continuous path with values in `ℕ` is constant. -/
+theorem eventually_eq_of_continuousWithinAt_nat {s : ℝ≥0} (hr : ContinuousWithinAt n (Ici s) s) :
+    ∀ᶠ r in 𝓝[≥] s, n r = n s := by
+  have h := hr.tendsto
+  rwa [nhds_discrete, tendsto_pure] at h
+
+/-- A function of a nondecreasing right-continuous path with values in `ℕ` is càdlàg. -/
+theorem isCadlag_comp_nat (hn : Monotone n) (hr : ∀ t, ContinuousWithinAt n (Ici t) t)
+    (g : ℕ → E) : IsCadlag fun t ↦ g (n t) where
+  isRightContinuous t := (tendsto_const_nhds.congr' <|
+    ((eventually_eq_of_continuousWithinAt_nat (hr t)).filter_mono
+      (nhdsWithin_mono _ Ioi_subset_Ici_self)).mono fun _ h ↦ (congrArg g h).symm)
+  tendsto_nhdsLT t := ⟨g (leftLim n t), tendsto_const_nhds.congr' <|
+    (hn.eventually_eq_leftLim_nat t).mono fun _ h ↦ (congrArg g h).symm⟩
+
+/-- The left limits of a function of a nondecreasing path with values in `ℕ`. -/
+theorem leftLim_comp_nat [T2Space E] (hn : Monotone n) (g : ℕ → E) (s : ℝ≥0) :
+    leftLim (fun t ↦ g (n t)) s = g (leftLim n s) := by
+  rcases eq_or_ne (𝓝[<] s) ⊥ with h | h
+  · rw [leftLim_eq_of_eq_bot _ h, leftLim_eq_of_eq_bot _ h]
+  · have : (𝓝[<] s).NeBot := ⟨h⟩
+    exact leftLim_eq_of_tendsto (tendsto_const_nhds.congr' <|
+      (hn.eventually_eq_leftLim_nat s).mono fun r h ↦ (congrArg g h).symm)
+
+/-- **A counting path takes every value on its way.** Let `n` be a nondecreasing right-continuous
+path with values in `ℕ` whose jumps have size at most one. Every `k` between `n 0` and `n T` is the
+value at some time up to `T`. -/
+theorem exists_le_eq_of_le_nat (hn : Monotone n) (hr : ∀ t, ContinuousWithinAt n (Ici t) t)
+    (h1 : ∀ t, n t ≤ leftLim n t + 1) {k : ℕ} {T : ℝ≥0} (h0 : n 0 ≤ k) (hk : k ≤ n T) :
+    ∃ t ≤ T, n t = k := by
+  set S : Set ℝ≥0 := {t | k ≤ n t}
+  have hS : S.Nonempty := ⟨T, hk⟩
+  refine ⟨sInf S, csInf_le' hk, le_antisymm ?_ ?_⟩
+  · rcases eq_zero_or_pos (sInf S) with h | h
+    · rwa [h]
+    · have : (𝓝[<] sInf S).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, h⟩
+      obtain ⟨r, h2, h3⟩ := ((hn.eventually_eq_leftLim_nat (sInf S)).and self_mem_nhdsWithin).exists
+      have h4 : ¬k ≤ n r := notMem_of_lt_csInf' h3
+      have := h1 (sInf S)
+      lia
+  · obtain ⟨u, hu, h2⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one (sInf S))).1
+      (eventually_eq_of_continuousWithinAt_nat (hr (sInf S)))
+    obtain ⟨r, hr, h3⟩ := exists_lt_of_csInf_lt hS hu
+    exact (show k ≤ n r from hr).trans_eq (h2 ⟨csInf_le' hr, h3⟩)
+
+/-- **A product over the counts is a product over the jump times.** Let `n` be a nondecreasing
+right-continuous path with values in `ℕ`. The product of `f i` over the counts `i` which `n` leaves
+behind in `(0, t]` is the product over the times `s` in `(0, t]` of the factors `f i` with
+`n (s-) ≤ i < n s`. -/
+theorem hasProd_prod_Ico_leftLim {M : Type*} [CommMonoid M] [TopologicalSpace M] (hn : Monotone n)
+    (hr : ∀ t, ContinuousWithinAt n (Ici t) t) (f : ℕ → M) (t : ℝ≥0) :
+    HasProd (fun s : Ioc 0 t ↦ ∏ i ∈ Finset.Ico (leftLim n s) (n s), f i)
+      (∏ i ∈ Finset.Ico (n 0) (n t), f i) := by
+  classical
+  rcases eq_zero_or_pos t with rfl | ht
+  · have : IsEmpty (Ioc (0 : ℝ≥0) 0) := ⟨fun s ↦ (s.2.1.trans_le s.2.2).false⟩
+    simp
+  -- the time at which the count passes `i`
+  set T : ℕ → ℝ≥0 := fun i ↦ sInf {s | i < n s} with hTdef
+  have hle {i : ℕ} {s : ℝ≥0} (h : i < n s) : T i ≤ s := csInf_le (OrderBot.bddBelow _) h
+  have hT {i : ℕ} {s : ℝ≥0} (h : i < n s) : i < n (T i) := by
+    obtain ⟨u, hu, hsub⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
+      (eventually_eq_of_continuousWithinAt_nat (hr (T i)))
+    obtain ⟨r, hr1, hr2⟩ := exists_lt_of_csInf_lt ⟨s, h⟩ hu
+    exact (show i < n r from hr1).trans_eq (hsub ⟨hle hr1, hr2⟩)
+  have key {i : ℕ} {s : ℝ≥0} (hs : 0 < s) (hi : i < n t) :
+      T i = s ↔ i ∈ Finset.Ico (leftLim n s) (n s) := by
+    have : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hs⟩
+    rw [Finset.mem_Ico]
+    refine ⟨fun h ↦ ⟨not_lt.1 fun h1 ↦ ?_, h ▸ hT hi⟩, fun h ↦ (hle h.2).antisymm ?_⟩
+    · obtain ⟨r, hr1, hr2⟩ := ((hn.eventually_eq_leftLim_nat s).and self_mem_nhdsWithin).exists
+      exact ((hle (h1.trans_eq hr1.symm)).trans_lt hr2).ne h
+    · by_contra! h1
+      exact ((hT h.2).trans_le (hn.le_leftLim h1)).not_ge h.1
+  let φ : ℕ → Ioc 0 t := fun i ↦ if h : T i ∈ Ioc 0 t then ⟨T i, h⟩ else ⟨t, ht, le_rfl⟩
+  have hfib (s : Ioc 0 t) : {i ∈ Finset.Ico (n 0) (n t) | φ i = s}
+      = Finset.Ico (leftLim n s) (n s) := by
+    ext i
+    rw [Finset.mem_filter, Finset.mem_Ico]
+    constructor
+    · rintro ⟨⟨h0, hi⟩, h⟩
+      have h1 : T i ∈ Ioc 0 t := ⟨pos_iff_ne_zero.2 fun h2 ↦ (hT hi).not_ge (h2 ▸ h0), hle hi⟩
+      refine (key s.2.1 hi).1 ?_
+      rw [← h]
+      simp only [φ, dite_eq_left h1]
+    · intro h
+      have hi : i < n t := (Finset.mem_Ico.1 h).2.trans_le (hn s.2.2)
+      have h1 : T i = s := (key s.2.1 hi).2 h
+      refine ⟨⟨(hn.le_leftLim s.2.1).trans (Finset.mem_Ico.1 h).1, hi⟩, Subtype.ext ?_⟩
+      simp only [φ, dite_eq_left (show T i ∈ Ioc 0 t from h1 ▸ s.2), h1]
+  rw [← Finset.prod_fiberwise_of_maps_to (g := φ)
+    (fun i hi ↦ Finset.mem_image_of_mem φ hi) f]
+  simp only [hfib]
+  refine hasProd_prod_of_ne_finset_one fun s hs ↦ ?_
+  rw [← hfib, Finset.filter_eq_empty_iff.2 fun i hi (h : φ i = s) ↦
+    hs (h ▸ Finset.mem_image_of_mem φ hi), Finset.prod_empty]
+
+/-- **A sum over the counts is a sum over the jump times.** Let `n` be a nondecreasing
+right-continuous path with values in `ℕ`. The sum of `f i` over the counts `i` which `n` leaves
+behind in `(0, t]` is the sum over the times `s` in `(0, t]` of the terms `f i` with
+`n (s-) ≤ i < n s`. -/
+theorem hasSum_sum_Ico_leftLim {M : Type*} [AddCommMonoid M] [TopologicalSpace M] (hn : Monotone n)
+    (hr : ∀ t, ContinuousWithinAt n (Ici t) t) (f : ℕ → M) (t : ℝ≥0) :
+    HasSum (fun s : Ioc 0 t ↦ ∑ i ∈ Finset.Ico (leftLim n s) (n s), f i)
+      (∑ i ∈ Finset.Ico (n 0) (n t), f i) :=
+  hasProd_prod_Ico_leftLim (M := Multiplicative M) hn hr f t
+
+end CountingPath
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -164,7 +305,7 @@ lemma IsPoissonProcess.hasIndepIncrements_cast (hP : IsPoissonProcess N rate μ)
     funext i ω
     have hle : N (t i.castSucc) ω ≤ N (t i.succ) ω := hP.mono ω (ht (Fin.castSucc_le_succ i))
     simp [Nat.cast_sub hle]
-  show iIndepFun (fun (i : Fin n) ω ↦ (N (t i.succ) ω : ℝ) - N (t i.castSucc) ω) μ
+  change iIndepFun (fun (i : Fin n) ω ↦ (N (t i.succ) ω : ℝ) - N (t i.castSucc) ω) μ
   rw [hfun]
   exact h
 
@@ -174,13 +315,31 @@ noncomputable def IsPoissonProcess.filtration (hP : IsPoissonProcess N rate μ) 
     Filtration ℝ≥0 mΩ :=
   Filtration.natural (fun t ω ↦ (N t ω : ℝ)) fun t ↦ (hP.measurable_cast t).stronglyMeasurable
 
+/-- The count at a time `r ≤ s` is known at `s`. -/
+lemma IsPoissonProcess.measurable_filtration (hP : IsPoissonProcess N rate μ) {r s : ℝ≥0}
+    (hrs : r ≤ s) : Measurable[hP.filtration s] (N r) := by
+  have h : N r = Nat.floor ∘ fun ω ↦ (N r ω : ℝ) := by
+    ext ω
+    rw [comp_apply, Nat.floor_natCast]
+  rw [h]
+  exact Nat.measurable_floor.comp ((Filtration.stronglyAdapted_natural _ r).measurable.mono
+    (hP.filtration.mono hrs) le_rfl)
+
 lemma IsPoissonProcess.measurableSet_count_eq (hP : IsPoissonProcess N rate μ) {r s : ℝ≥0}
-    (hrs : r ≤ s) (v : ℕ) : MeasurableSet[hP.filtration s] {ω | N r ω = v} := by
-  have h1 : MeasurableSet[MeasurableSpace.comap (fun ω ↦ (N r ω : ℝ)) inferInstance]
-      {ω | N r ω = v} :=
-    ⟨{(v : ℝ)}, measurableSet_singleton _, by ext ω; simp⟩
-  exact (le_iSup₂ (f := fun j (_ : j ≤ s) ↦
-    MeasurableSpace.comap (fun ω ↦ (N j ω : ℝ)) inferInstance) r hrs) _ h1
+    (hrs : r ≤ s) (v : ℕ) : MeasurableSet[hP.filtration s] {ω | N r ω = v} :=
+  hP.measurable_filtration hrs (measurableSet_singleton v)
+
+/-- The increment of a Poisson process over `[s, t]` is independent of the past up to `s`. -/
+lemma IsPoissonProcess.indep_increment [IsProbabilityMeasure μ] (hP : IsPoissonProcess N rate μ)
+    {s t : ℝ≥0} (hst : s ≤ t) :
+    Indep (MeasurableSpace.comap (fun ω ↦ N t ω - N s ω) inferInstance) (hP.filtration s) μ := by
+  refine indep_of_indep_of_le_left (indep_increment_natural (X := fun t ω ↦ (N t ω : ℝ))
+    hP.measurable_cast (by funext ω; simp [hP.zero ω]) hP.hasIndepIncrements_cast hst) ?_
+  have h : (fun ω ↦ N t ω - N s ω) = Nat.floor ∘ fun ω ↦ (N t ω : ℝ) - N s ω := by
+    ext ω
+    rw [comp_apply, ← Nat.cast_sub (hP.mono ω hst), Nat.floor_natCast]
+  rw [h, ← MeasurableSpace.comap_comp]
+  exact MeasurableSpace.comap_mono Nat.measurable_floor.comap_le
 
 /-- **The one-step formula.** An event `A` of the past up to `s` on which `N s = v` is independent
 of the increment `N t − N s`: `P(A ∩ {N t = v + j}) = P(A) · Poisson(rate (t − s)){j}`. -/
@@ -188,12 +347,6 @@ lemma IsPoissonProcess.measure_inter_count_eq [IsProbabilityMeasure μ]
     (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
     (hA : MeasurableSet[hP.filtration s] A) {v : ℕ} (hAv : ∀ ω ∈ A, N s ω = v) (j : ℕ) :
     μ (A ∩ {ω | N t ω = v + j}) = μ A * poissonMeasure (rate * (t - s)) {j} := by
-  have hind := indep_increment_natural (X := fun t ω ↦ (N t ω : ℝ)) (P := μ) hP.measurable_cast
-    (by funext ω; simp [hP.zero ω]) hP.hasIndepIncrements_cast hst
-  have hΔ : (fun ω ↦ N t ω - N s ω) ⁻¹' {j} = (fun ω ↦ (N t ω : ℝ) - N s ω) ⁻¹' {(j : ℝ)} := by
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    rw [← Nat.cast_sub (hP.mono ω hst), Nat.cast_inj]
   have hset : A ∩ {ω | N t ω = v + j} = (fun ω ↦ N t ω - N s ω) ⁻¹' {j} ∩ A := by
     ext ω
     simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
@@ -208,7 +361,8 @@ lemma IsPoissonProcess.measure_inter_count_eq [IsProbabilityMeasure μ]
   have hmeasΔ : Measurable fun ω ↦ N t ω - N s ω :=
     (measurable_of_countable (fun p : ℕ × ℕ ↦ p.1 - p.2)).comp
       ((hP.measurable t).prodMk (hP.measurable s))
-  rw [hset, (Indep_iff _ _ μ).1 hind _ _ ⟨{(j : ℝ)}, measurableSet_singleton _, hΔ.symm⟩ hA,
+  rw [hset, (Indep_iff _ _ μ).1 (hP.indep_increment hst) _ _
+    ⟨{j}, measurableSet_singleton _, rfl⟩ hA,
     ← hP.map_increment hst, Measure.map_apply hmeasΔ (measurableSet_singleton j)]
   exact mul_comm _ _
 
@@ -516,5 +670,161 @@ theorem IsPoissonProcess.integral_compoundSum (hN : IsPoissonProcess N rate μ) 
   simpa only [NNReal.coe_mul] using (hN.isCompoundPoisson t hX hid hNX).integral_compoundSum hint
 
 end CompoundSum
+
+/-! ### Existence -/
+
+/-- A Poisson process read through a measure-preserving map is a Poisson process. -/
+theorem IsPoissonProcess.comp_measurePreserving {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
+    {μ : Measure Ω} {μ' : Measure Ω'} [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
+    {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hP : IsPoissonProcess N rate μ) {f : Ω' → Ω}
+    (hf : MeasurePreserving f μ' μ) : IsPoissonProcess (fun t ω ↦ N t (f ω)) rate μ' where
+  measurable t := (hP.measurable t).comp hf.measurable
+  zero ω := hP.zero (f ω)
+  mono ω := hP.mono (f ω)
+  rightCont ω := hP.rightCont (f ω)
+  indepIncrements n t ht := by
+    have h1 (i : Fin n) : Measurable (N (t i.succ) - N (t i.castSucc)) :=
+      (hP.measurable _).sub (hP.measurable _)
+    have h2 := (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (h1 i).aemeasurable).1
+      (hP.indepIncrements n t ht)
+    refine (iIndepFun_iff_map_fun_eq_pi_map
+      fun i ↦ ((h1 i).comp hf.measurable).aemeasurable).2 ?_
+    have h3 (i : Fin n) : μ'.map ((N (t i.succ) - N (t i.castSucc)) ∘ f)
+        = μ.map (N (t i.succ) - N (t i.castSucc)) := by
+      rw [← Measure.map_map (h1 i) hf.measurable, hf.map_eq]
+    rw [congrArg Measure.pi (funext h3), ← h2, ← hf.map_eq,
+      Measure.map_map (Measurable.of_eval h1) hf.measurable]
+    rfl
+  map_increment s t hst := by
+    have h1 : Measurable fun ω ↦ N t ω - N s ω := (hP.measurable t).sub (hP.measurable s)
+    rw [← hP.map_increment hst, ← hf.map_eq, Measure.map_map h1 hf.measurable]
+    rfl
+
+/-- The Poisson laws of the parameters `Λ t` form a convolution semigroup. -/
+theorem isConvolutionSemigroup_poissonMeasure (Λ : ℝ≥0) :
+    IsConvolutionSemigroup fun t ↦ (poissonMeasure (Λ * t)).map (Nat.cast : ℕ → ℝ) where
+  isProbabilityMeasure t := inferInstance
+  zero := by
+    rw [mul_zero, poissonMeasure_zero, Measure.map_dirac' measurable_from_top, Nat.cast_zero]
+  conv s t := by rw [map_cast_poissonMeasure_conv, mul_add]
+
+/-- **A path of counts from its values on a dense set of times**: let `n t` be the infimum of the
+values `m u` at the later times `u` of a dense set `D`. Then `n` is nondecreasing, and `n t` is the
+value of `m` at some later time in `D`. -/
+theorem monotone_iInf_later_nat {D : Set ℝ≥0} (hD : Dense D) (m : ℝ≥0 → ℕ) {n : ℝ≥0 → ℕ}
+    (hn : n = fun t ↦ ⨅ u : {u // u ∈ D ∧ t < u}, m u) :
+    Monotone n ∧ (∀ t, ∀ r ∈ D, t < r → n t ≤ m r) ∧ ∀ t, ∃ u ∈ D, t < u ∧ m u = n t := by
+  have hne (t : ℝ≥0) : Nonempty {u // u ∈ D ∧ t < u} := by
+    obtain ⟨u, hu, htu⟩ := hD.exists_gt t
+    exact ⟨u, hu, htu⟩
+  refine ⟨fun s t hst ↦ ?_, fun t r hr htr ↦ ?_, fun t ↦ ?_⟩
+  · rw [hn]
+    exact le_ciInf fun u ↦ ciInf_le (OrderBot.bddBelow _)
+      (⟨u, u.2.1, hst.trans_lt u.2.2⟩ : {u // u ∈ D ∧ s < u})
+  · rw [hn]
+    exact ciInf_le (OrderBot.bddBelow _) (⟨r, hr, htr⟩ : {u // u ∈ D ∧ t < u})
+  · obtain ⟨u, hu⟩ := Nat.sInf_mem (range_nonempty fun u : {u // u ∈ D ∧ t < u} ↦ m u)
+    exact ⟨u, u.2.1, u.2.2, hu.trans (congrFun hn t).symm⟩
+
+/-- **There is a Poisson process of every rate `Λ`**, with nondecreasing right-continuous paths from
+`0` for every outcome. -/
+theorem exists_isPoissonProcess (Λ : ℝ≥0) :
+    ∃ (P : Measure (ℝ≥0 → ℝ)) (N : ℝ≥0 → (ℝ≥0 → ℝ) → ℕ),
+      IsProbabilityMeasure P ∧ IsPoissonProcess N Λ P := by
+  obtain ⟨P, hP, hind, hlaw⟩ := exists_hasIndepIncrements (isConvolutionSemigroup_poissonMeasure Λ)
+  obtain ⟨D, hDc, hD⟩ := TopologicalSpace.exists_countable_dense ℝ≥0
+  have hXm (s t : ℝ≥0) : Measurable fun ω : ℝ≥0 → ℝ ↦ ω t - ω s := by fun_prop
+  -- the increments are natural numbers
+  have hnat {s t : ℝ≥0} (hst : s ≤ t) : ∀ᵐ ω ∂P, ∃ k : ℕ, ω t - ω s = (k : ℝ) := by
+    refine ae_of_ae_map (hXm s t).aemeasurable (p := fun x ↦ ∃ k : ℕ, x = (k : ℝ)) ?_
+    rw [(hlaw s t hst).map_eq]
+    refine (ae_map_iff measurable_from_top.aemeasurable ?_).2 (.of_forall fun k ↦ ⟨k, rfl⟩)
+    have : {x : ℝ | ∃ k : ℕ, x = (k : ℝ)} = range (Nat.cast : ℕ → ℝ) := by
+      ext x
+      simp [eq_comm]
+    rw [this]
+    exact (countable_range _).measurableSet
+  -- the infimum over the later times in a countable dense set
+  set m : ℝ≥0 → (ℝ≥0 → ℝ) → ℕ := fun u ω ↦ ⌊ω u - ω 0⌋₊ with hm
+  set K : ℝ≥0 → (ℝ≥0 → ℝ) → ℕ := fun t ω ↦ ⨅ u : {u // u ∈ D ∧ t < u}, m u ω with hK
+  have hKp (ω : ℝ≥0 → ℝ) := monotone_iInf_later_nat hD (m · ω) (n := (K · ω)) rfl
+  have hKm (t : ℝ≥0) : Measurable (K t) := by
+    have : Countable {u // u ∈ D ∧ t < u} := (hDc.mono (inter_subset_left (t := Ioi t))).to_subtype
+    exact Measurable.iInf fun u ↦ Nat.measurable_floor.comp (hXm 0 u)
+  have hKX (t : ℝ≥0) : ∀ᵐ ω ∂P, (K t ω : ℝ) = ω t - ω 0 := by
+    obtain ⟨u, -, hu, hut⟩ := hD.exists_seq_strictAnti_tendsto t
+    refine tendstoInMeasure_ae_unique (u := atTop) (f := fun i ω ↦ ω (u i) - ω 0)
+      (tendstoInMeasure_of_tendsto_ae (fun i ↦ (hXm 0 (u i)).aestronglyMeasurable) ?_) ?_
+    · -- the values at the times `u i` are in the end equal to the infimum
+      have h1 : ∀ᵐ ω ∂P, ∀ r ∈ D, ∀ s ∈ D, r ≤ s → ∃ k : ℕ, ω s - ω r = (k : ℝ) :=
+        (ae_ball_iff hDc).2 fun r _ ↦ (ae_ball_iff hDc).2 fun s _ ↦ by
+          by_cases h : r ≤ s
+          · filter_upwards [hnat h] with ω h1 _ using h1
+          · exact .of_forall fun ω h1 ↦ absurd h1 h
+      have h2 : ∀ᵐ ω ∂P, ∀ r ∈ D, ∃ k : ℕ, ω r - ω 0 = (k : ℝ) :=
+        (ae_ball_iff hDc).2 fun r _ ↦ hnat zero_le
+      filter_upwards [h1, h2] with ω h1 h2
+      obtain ⟨v, hv, htv, h4⟩ := (hKp ω).2.2 t
+      refine tendsto_const_nhds.congr' ((hut.eventually_lt_const htv).mono fun i hi ↦ ?_)
+      obtain ⟨a, ha⟩ := h2 (u i) (hu i).2
+      obtain ⟨c, hc⟩ := h1 (u i) (hu i).2 v hv hi.le
+      have h5 : m (u i) ω = a := by simp [hm, ha]
+      have h6 : m v ω = a + c := by
+        rw [hm]
+        simp only
+        rw [show ω v - ω 0 = ((a + c : ℕ) : ℝ) by push_cast; linarith, Nat.floor_natCast]
+      have h7 := (hKp ω).2.1 t (u i) (hu i).2 (hu i).1
+      simp only [ha]
+      exact congrArg _ (by lia)
+    · -- the process is continuous in probability
+      have h1 (i : ℕ) : P {ω | ω (u i) - ω t ≠ 0}
+          = 1 - ENNReal.ofReal (Real.exp (-((Λ * (u i - t) : ℝ≥0) : ℝ))) := by
+        have h2 : P ((fun ω ↦ ω (u i) - ω t) ⁻¹' {0})
+            = ENNReal.ofReal (Real.exp (-((Λ * (u i - t) : ℝ≥0) : ℝ))) := by
+          rw [← Measure.map_apply (hXm t (u i)) (measurableSet_singleton _),
+            (hlaw t (u i) (hu i).1.le).map_eq,
+            Measure.map_apply measurable_from_top (measurableSet_singleton _),
+            show (Nat.cast : ℕ → ℝ) ⁻¹' {0} = {0} by ext k; simp, poissonMeasure_singleton]
+          simp
+        rw [← h2, ← prob_compl_eq_one_sub (hXm t (u i) (measurableSet_singleton _))]
+        rfl
+      have h2 : Tendsto (fun i ↦ P {ω | ω (u i) - ω t ≠ 0}) atTop (𝓝 0) := by
+        simp only [h1]
+        have h3 : Continuous fun v : ℝ≥0 ↦
+            1 - ENNReal.ofReal (Real.exp (-((Λ * (v - t) : ℝ≥0) : ℝ))) :=
+          (ENNReal.continuous_sub_left ENNReal.one_ne_top).comp
+            (ENNReal.continuous_ofReal.comp (by fun_prop))
+        have h4 := (h3.tendsto t).comp hut
+        rwa [tsub_self, mul_zero, NNReal.coe_zero, neg_zero, Real.exp_zero, ENNReal.ofReal_one,
+          tsub_self] at h4
+      refine fun ε hε ↦ tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2
+        (fun _ ↦ zero_le) fun i ↦ measure_mono fun ω hω h3 ↦ ?_
+      have h4 : ω (u i) - ω 0 = ω t - ω 0 := by linarith
+      simp only [mem_ofPred_eq, h4, edist_self] at hω
+      exact hε.not_ge hω
+  -- the process and its increments
+  have hinc {s t : ℝ≥0} (hst : s ≤ t) :
+      (fun ω ↦ ⌊(ω t - ω 0) - (ω s - ω 0)⌋₊) =ᵐ[P] fun ω ↦ (K t ω - K 0 ω) - (K s ω - K 0 ω) := by
+    filter_upwards [hKX 0, hKX s, hKX t] with ω h0 h1 h2
+    have h3 : K 0 ω = 0 := by simpa using h0
+    rw [← h1, ← h2, h3, ← Nat.cast_sub ((hKp ω).1 hst), Nat.floor_natCast, tsub_zero, tsub_zero]
+  refine ⟨P, fun t ω ↦ K t ω - K 0 ω, hP, fun t ↦ (hKm t).sub (hKm 0), fun ω ↦ tsub_self _,
+    fun ω s t hst ↦ tsub_le_tsub_right ((hKp ω).1 hst) _, fun ω t ↦ ?_, fun n t ht ↦ ?_,
+    fun s t hst ↦ ?_⟩
+  · obtain ⟨u, hu, htu, h1⟩ := (hKp ω).2.2 t
+    refine tendsto_const_nhds.congr' (mem_of_superset (Ico_mem_nhdsGE htu) fun r hr ↦ ?_)
+    have h2 : K r ω = K t ω :=
+      (((hKp ω).2.1 r u hu hr.2).trans_eq h1).antisymm ((hKp ω).1 hr.1)
+    simp only [mem_ofPred_eq, h2]
+  · exact ((hind n t ht).comp (fun _ ↦ Nat.floor) fun _ ↦ Nat.measurable_floor).congr
+      fun i ↦ hinc (ht (Fin.castSucc_le_succ i))
+  · rw [← Measure.map_congr (hinc hst)]
+    simp only [sub_sub_sub_cancel_right]
+    change P.map (Nat.floor ∘ fun ω ↦ ω t - ω s) = _
+    rw [← Measure.map_map Nat.measurable_floor (hXm s t), (hlaw s t hst).map_eq,
+      Measure.map_map Nat.measurable_floor measurable_from_top]
+    convert Measure.map_id using 2
+    ext k
+    simp
 
 end MathFinLib

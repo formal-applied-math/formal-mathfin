@@ -81,10 +81,10 @@ the Lean statements of selected results below and describes the scope of each.
   smoothness assumed of the call surface.
 - **The American put.** Its exercise boundary is convex in time to expiry for 0 ≤ q ≤ r, an open
   question settled here by Robert Martin's proof.
-- **Jumps and rates.** Merton's jump-diffusion price derived from the model, as a series and by
-  Fourier inversion; Vasicek, Hull–White and Cox–Ingersoll–Ross bonds, Jamshidian's bond options,
-  swaptions under the annuity measure; the
-  Heath–Jarrow–Morton drift condition for regular models with one Brownian motion.
+- **Jumps and rates.** Merton's jump-diffusion price derived from a model whose price process solves
+  `dS = S₋ dX`, as a series and by Fourier inversion; Vasicek, Hull–White and Cox–Ingersoll–Ross
+  bonds, Jamshidian's bond options, swaptions under the annuity measure; the Heath–Jarrow–Morton
+  drift condition for regular models with one Brownian motion.
 - **[Discounted cash flow (DCF) valuation.](MathFinLib/Pricing/DCF/README.md)** Conditions under which
   discounting expected cash flows at the appropriate costs of capital yields the same firm value
   as risk-neutral valuation, including the APV, FTE, TCF and WACC approaches.

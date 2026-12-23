@@ -1,13 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 public import Mathlib.Data.Finset.Sort
+public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Process.Adapted
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
@@ -24,6 +25,12 @@ others, which are all measurable for its σ-algebra, so the product formula peel
 The Girsanov `Q`-Brownian motion (`Brownian/ExpMartingaleQBrownian.lean`) and the jump-diffusion
 process (`Models/Jumps/JumpDiffusionProcess.lean`) both get `HasIndepIncrements` this way.
 
+The last section is about data which come from more than one source, as the Brownian motion, the
+count and the jump sizes of a jump-diffusion (`Models/Jumps/JumpDiffusionPrice.lean`). Two sources
+whose futures are independent of their pasts, and which are independent of each other, together have
+a future independent of the past. And the jump sizes after the first `N_s` are independent of the
+past at time `s`, though the index `N_s` at which one begins to read them is random.
+
 ## Main results
 
 * `MathFinLib.iIndepFun_of_indep_past`: sequential independence from a monotone family of
@@ -38,6 +45,10 @@ process (`Models/Jumps/JumpDiffusionProcess.lean`) both get `HasIndepIncrements`
   that is independent of both.
 * `MathFinLib.indep_comap_restart`: if the increments of an adapted process are independent of the
   past, so is the whole path restarted at a fixed time.
+* `MathFinLib.indep_sup_sup_of_indep`: independence from the past for two sources of information
+  together.
+* `MathFinLib.hasLaw_and_indep_of_random_index`: a family of random variables, each independent of
+  the past, read at a random index which the past knows, is independent of the past.
 
 ## References
 
@@ -341,5 +352,77 @@ theorem indep_comap_restart {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Fi
   rw [hsup]
   exact indep_iSup_of_monotone hG hGle (𝓕.le t) fun _ _ hJ ↦
     biSup_mono fun _ hu ↦ Finset.mem_of_subset hJ hu
+
+/-! ### Two sources of information, and a random index -/
+
+/-- **Independence of two pairs, regrouped.** If the pairs `(a₁, b₁)` and `(a₂, b₂)` are independent
+of each other, `a₁` of `b₁` and `a₂` of `b₂`, then `(a₁, a₂)` is independent of `(b₁, b₂)`. With the
+past `a` and the future `b` of two independent processes: if each has a future independent of its
+past, so does the pair. -/
+lemma indep_sup_sup_of_indep {P : Measure Ω} [IsProbabilityMeasure P]
+    {a₁ a₂ b₁ b₂ : MeasurableSpace Ω} (ha₁ : a₁ ≤ mΩ) (ha₂ : a₂ ≤ mΩ) (hb₁ : b₁ ≤ mΩ)
+    (hb₂ : b₂ ≤ mΩ) (h1 : Indep a₁ b₁ P) (h2 : Indep a₂ b₂ P) (h : Indep (a₁ ⊔ b₁) (a₂ ⊔ b₂) P) :
+    Indep (a₁ ⊔ a₂) (b₁ ⊔ b₂) P := by
+  have h3 : Indep (b₁ ⊔ b₂) a₁ P := by
+    refine indep_sup_of_indep_sup hb₁ hb₂ ha₁ h1.symm ?_
+    rw [sup_comm b₁ a₁]
+    exact indep_of_indep_of_le_right (indep_of_indep_of_le_left h.symm le_sup_right) le_rfl
+  refine indep_sup_of_indep_sup ha₁ ha₂ (sup_le hb₁ hb₂) h3.symm ?_
+  have h4 : Indep (b₂ ⊔ (a₁ ⊔ b₁)) a₂ P := by
+    refine indep_sup_of_indep_sup hb₂ (sup_le ha₁ hb₁) ha₂ h2.symm ?_
+    rw [sup_comm b₂ a₂]
+    exact h
+  rw [← sup_assoc, sup_comm _ b₂]
+  exact h4.symm
+
+/-- **Independence at a random index known to the past.** Let `𝒜` be the past, and let the index
+`K`, with countably many values, be measurable for `𝒜`. For each `n` let `Y n` have the law `μ` and
+be independent of a σ-algebra `ℋ n` which on the event `{K = n}` contains the past: `A ∩ {K = n}` is
+in `ℋ n` for each `A ∈ 𝒜`. Then `Y K` has the law `μ` and is independent of the past. For
+independent and identically distributed `J 0, J 1, …` and `Y n = (J n, J (n + 1), …)`, and `ℋ n`
+which contains `J 0, …, J (n - 1)`, this says that the elements after the first `K` are a new copy
+of the sequence. -/
+theorem hasLaw_and_indep_of_random_index {Ω κ E : Type*} {𝒜 mΩ : MeasurableSpace Ω} [Countable κ]
+    [MeasurableSpace κ] [MeasurableSingletonClass κ] [MeasurableSpace E] {P : Measure Ω}
+    [IsProbabilityMeasure P] {μ : Measure E} (h𝒜 : 𝒜 ≤ mΩ) {ℋ : κ → MeasurableSpace Ω}
+    {K : Ω → κ} (hK : Measurable[𝒜] K)
+    (h : ∀ n A, MeasurableSet[𝒜] A → MeasurableSet[ℋ n] (A ∩ K ⁻¹' {n}))
+    {Y : κ → Ω → E} (hYm : ∀ n, Measurable (Y n)) (hY : ∀ n, HasLaw (Y n) μ P)
+    (hind : ∀ n, Indep (MeasurableSpace.comap (Y n) inferInstance) (ℋ n) P) :
+    HasLaw (fun ω ↦ Y (K ω) ω) μ P ∧
+      Indep (MeasurableSpace.comap (fun ω ↦ Y (K ω) ω) inferInstance) 𝒜 P := by
+  have hK' : Measurable K := hK.mono h𝒜 le_rfl
+  have hZ : Measurable fun ω ↦ Y (K ω) ω :=
+    (measurable_from_prod_countable_right (f := fun p : κ × Ω ↦ Y p.1 p.2) hYm).comp
+      (hK'.prodMk measurable_id)
+  have key {C : Set E} (hC : MeasurableSet C) {A : Set Ω} (hA : MeasurableSet[𝒜] A) :
+      P ((fun ω ↦ Y (K ω) ω) ⁻¹' C ∩ A) = μ C * P A := by
+    have hd : Pairwise (Function.onFun Disjoint fun n ↦ K ⁻¹' {n}) := fun m n hmn ↦
+      Disjoint.preimage _ (Set.disjoint_singleton.2 hmn)
+    have hU : ⋃ n, K ⁻¹' {n} = Set.univ := by
+      ext ω
+      simp
+    have hsplit (B : Set Ω) (hB : MeasurableSet B) : P B = ∑' n, P (B ∩ K ⁻¹' {n}) := by
+      rw [← measure_iUnion (fun m n hmn ↦ (hd hmn).mono Set.inter_subset_right
+        Set.inter_subset_right) fun n ↦ hB.inter (hK' (measurableSet_singleton n)),
+        ← Set.inter_iUnion, hU, Set.inter_univ]
+    rw [hsplit _ ((hZ hC).inter (h𝒜 _ hA)), hsplit A (h𝒜 _ hA), ← ENNReal.tsum_mul_left]
+    refine tsum_congr fun n ↦ ?_
+    have h1 : (fun ω ↦ Y (K ω) ω) ⁻¹' C ∩ A ∩ K ⁻¹' {n} = Y n ⁻¹' C ∩ (A ∩ K ⁻¹' {n}) := by
+      ext ω
+      simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨⟨h1, h2⟩, rfl⟩
+        exact ⟨h1, h2, rfl⟩
+      · rintro ⟨h1, h2, rfl⟩
+        exact ⟨⟨h1, h2⟩, rfl⟩
+    rw [h1, (Indep_iff _ _ _).1 (hind n) _ _ ⟨C, hC, rfl⟩ (h n A hA), ← (hY n).map_eq,
+      Measure.map_apply (hYm n) hC]
+  have hlaw : HasLaw (fun ω ↦ Y (K ω) ω) μ P := ⟨hZ.aemeasurable, by
+    ext C hC
+    rw [Measure.map_apply hZ hC, ← Set.inter_univ (_ ⁻¹' C), key hC .univ, measure_univ, mul_one]⟩
+  refine ⟨hlaw, (Indep_iff _ _ _).2 ?_⟩
+  rintro _ A ⟨C, hC, rfl⟩ hA
+  rw [key hC hA, ← hlaw.map_eq, Measure.map_apply hZ hC]
 
 end MathFinLib
