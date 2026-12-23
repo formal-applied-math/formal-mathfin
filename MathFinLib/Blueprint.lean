@@ -406,6 +406,7 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Probability.Analysis.SemianalyticIntegral
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5419,3 +5420,35 @@ attribute [blueprint "thm:semimartingale-integral"
   the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability
   (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`). -/)]
   MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+attribute [blueprint "thm:analytic-selection"
+  (title := "Jankov–von Neumann: selection from an analytic set")
+  (uses := ["thm:universally-measurable-section"])
+  (statement := /-- Let $X$ be any measurable space, $Y$ a nonempty standard Borel space and $A
+  \subseteq X\times Y$ an analytic set, that is the projection of a measurable subset of $X\times
+  Y\times\mathbb R$. One universally measurable map $g:X\to Y$ satisfies $(x,g(x))\in A$ at every $x$
+  in the projection of $A$. In applications $X$ carries the events up to a time, which need not
+  separate points. -/)]
+  MeasureTheory.IsMeasurableAnalytic.exists_selection
+
+attribute [blueprint "def:upper-semianalytic"
+  (title := "Upper semianalytic functions")
+  (statement := /-- A function $f$ on a measurable space is upper semianalytic if $\{f>c\}$ is
+  analytic for every $c$. The class contains the Borel functions and is closed under countable
+  suprema and infima, sums, and suprema over the sections of an analytic set. Its members are
+  universally measurable. A value function of a dynamic programme is of this kind and need not be
+  Borel. -/)]
+  MeasureTheory.IsUpperSemianalytic
+
+attribute [blueprint "thm:robust-dynamic-programming-step"
+  (title := "One step of a dynamic programme over an analytic set of laws")
+  (uses := ["thm:analytic-selection", "def:upper-semianalytic"])
+  (statement := /-- Let $Y$ be a nonempty standard Borel space, let $f:X\times Y\to[-\infty,\infty]$
+  be upper semianalytic and let $\mathcal D\subseteq X\times\mathrm{Prob}(Y)$ be analytic. The upper
+  expectation $J(x)=\sup\{\int f(x,y)\,\nu(dy):(x,\nu)\in\mathcal D\}$ is upper semianalytic
+  (`IsUpperSemianalytic.upperExpectation`). For every $\varepsilon>0$ one universally measurable map
+  $x\mapsto\nu_x$ chooses an allowed law wherever there is one. Its expectation is $J(x)$ if the
+  supremum is attained, at least $J(x)-\varepsilon$ if $J(x)<\infty$, and above $1/\varepsilon$ if
+  $J(x)=\infty$. Bertsekas and Shreve (1978), Propositions 7.47, 7.48 and 7.50. The composition of
+  such choices over several dates into one law is not part of the statement. -/)]
+  MeasureTheory.exists_selection_upperExpectation

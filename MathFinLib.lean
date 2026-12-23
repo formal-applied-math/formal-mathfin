@@ -1572,3 +1572,8 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+-- analytic sets, upper semianalytic functions, measurable selection
+public import MathFinLib.Probability.Analysis.AnalyticSelection
+public import MathFinLib.Probability.Analysis.UpperSemianalytic
+public import MathFinLib.Probability.Analysis.LawsStandardBorel
+public import MathFinLib.Probability.Analysis.SemianalyticIntegral

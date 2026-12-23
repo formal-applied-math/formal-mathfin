@@ -77,6 +77,7 @@ public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
+public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Tour
 
 /-!
@@ -238,4 +239,6 @@ Each application states what the library supplies and what it does not.
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
+* `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
+  volatility is known, and one scenario rule that is nearly the worst at every price.
 -/

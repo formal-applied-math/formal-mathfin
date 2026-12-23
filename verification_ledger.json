@@ -843,6 +843,13 @@
       "input_hash": "44d35641f7a0e1b5a50bfda53b6230bc2f0bc61b970adfec6346bfbec4997ada",
       "verified_at_commit": "4323d24"
     },
+    "mf-analytic-selection": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-23",
+      "elapsed_s": 2.5,
+      "input_hash": "87bd464e127f9c84b3a2b378fdfa76b65de0994d1f302331acb131b3152291e3",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-annuity-closed-form": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-23",
@@ -7317,6 +7324,13 @@
       "elapsed_s": 4.8,
       "input_hash": "fc707ae13223172fb91ce09328849f9d887fb349b0c40281ae39a5c9c2c9fd2b",
       "verified_at_commit": "076c756"
+    },
+    "mf-robust-dynamic-programming-step": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-23",
+      "elapsed_s": 2.6,
+      "input_hash": "ecc85f3da1d9f7d964c7ecb54d0fc0a4cc2538c69905c7f3917affcc4246c778",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-roll-spread-autocovariance": {
       "benchmark_file": "market_microstructure.json",
