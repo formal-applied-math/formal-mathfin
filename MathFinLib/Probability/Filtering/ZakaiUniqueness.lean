@@ -526,10 +526,10 @@ theorem IsZakaiSolution.movingFrame (h : IsZakaiSolution hB T b σ g hν ξ ζ �
     ae_all_iff.2 fun j ↦ localItoMod_continuousOn (hB.filtered j) (hBc j)
       (h.square_integrable _ (isZakaiTest_sin l) j)] with ω h1 h2 h3 h4 t ht
   have hXc : ContinuousOn (fun s ↦ Xc s ω) (Icc 0 T) :=
-    (continuousOn_const.add (continuousOn_setIntegral_timeMeasure (hαc ω))).add
+    (continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc (hαc ω))).add
       (continuousOn_finsetSum _ fun j _ ↦ h3 j)
   have hXs : ContinuousOn (fun s ↦ Xs s ω) (Icc 0 T) :=
-    (continuousOn_const.add (continuousOn_setIntegral_timeMeasure (hαs ω))).add
+    (continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc (hαs ω))).add
       (continuousOn_finsetSum _ fun j _ ↦ h4 j)
   exact movingFrame_zakaiControl (hν ω) (hr ω) l (hc ω) (hs ω) (ζ := (ζ · ω)) (ζm := (ζm · ω))
     hXc hXs (h.right_continuous ω) (h.left_limit ω) h1 h2 ht
