@@ -72,6 +72,7 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
+public import MathFinLibExamples.Applications.TwoEngines
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.UnboundedAttainability
@@ -148,6 +149,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
   two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
   each on the event that its level is the open.
+* `Applications.TwoEngines`: a book on one stock with a local volatility function, priced by an
+  equity engine with one driver and by a hybrid engine whose stock is correlated with a volatility
+  factor; the two prices are equal for every correlation, by uniqueness in law.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the

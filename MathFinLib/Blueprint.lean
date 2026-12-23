@@ -407,6 +407,7 @@ import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+import MathFinLib.Pricing.DiffusionMarket
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5392,6 +5393,55 @@ attribute [blueprint "thm:sde-lipschitz-solution"
   (`IsSDESolution.lintegral_iSup_sub_sq_le`). Whether existence can fail without the null sets is
   not treated. -/)]
   MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE
+
+attribute [blueprint "thm:yamada-watanabe"
+  (title := "Pathwise uniqueness implies uniqueness in law")
+  (uses := ["def:sde-pathwise-uniqueness", "def:sde-uniqueness-in-law"])
+  (statement := /-- (Yamada and Watanabe.) Let $b$ and $\sigma$ be jointly measurable, and along
+  every continuous path let $b$ be integrable and $\sigma$ square integrable in time on bounded
+  intervals.
+  Let $\mathcal C$ be a Borel set of paths. If the equation
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ has pathwise uniqueness among the solutions with paths in
+  $\mathcal C$, it has uniqueness in law among them. The proof is Kurtz's: two solutions are coupled
+  to be conditionally independent given the start and the driver; they agree, so their conditional
+  laws are point masses. Coefficients that are bounded on bounded sets of times and states satisfy
+  the condition. The usual definition of a weak solution asks for the integrability along the
+  solution only. -/)]
+  MathFinLib.FilteredIto.SDEPathwiseUniqueOn.sdeUniqueInLawOn
+
+attribute [blueprint "thm:yamada-watanabe-strong"
+  (title := "Pathwise uniqueness makes every solution a strong one")
+  (uses := ["def:sde-pathwise-uniqueness"])
+  (statement := /-- Under the same conditions on $b$, $\sigma$ and $\mathcal C$, pathwise uniqueness
+  among the solutions with paths in $\mathcal C$ gives for each law $\mu_0$ on the state space one
+  measurable map $F$ such that $X = F(X_0, B)$ almost surely for every such solution whose start has
+  the law $\mu_0$. The map is adapted to the filtration of the start and the driver, completed with
+  the null sets of their joint law. If there is such a solution on some space, there is one on every
+  filtered space that has the null sets at time zero, from every start with the law $\mu_0$ known at
+  time zero (`SDEPathwiseUniqueOn.exists_solvesSDE`). -/)]
+  MathFinLib.FilteredIto.SDEPathwiseUniqueOn.exists_solutionMap
+
+attribute [blueprint "thm:sde-lipschitz-unique-law"
+  (title := "One law of the solution for Lipschitz coefficients")
+  (uses := ["def:sde-weak-solution", "thm:sde-lipschitz-solution", "thm:yamada-watanabe"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. For every probability measure $\mu_0$
+  on $\mathbb R^\iota$ exactly one measure on $C(\mathbb R_{\ge0},\mathbb R^\iota)$ is the law of
+  a weak solution whose start has the law $\mu_0$. No moment of $\mu_0$ is assumed. -/)]
+  MathFinLib.FilteredIto.IsLipschitzCoeff.existsUnique_isWeakSolutionLaw
+
+attribute [blueprint "thm:diffusion-price-invariance"
+  (title := "The price depends on the equation and not on the driver")
+  (uses := ["def:market", "def:pricing-functional", "def:sde-uniqueness-in-law"])
+  (statement := /-- Let the assets and the numéraire of two markets, on two sample spaces, be the
+  same measurable functions of the path of a state, and let the two states solve one equation, each
+  for its own Brownian family, from starts with one law. The coefficients are jointly measurable,
+  and along every continuous path $b$ is integrable and $\sigma$ square integrable in time on
+  bounded intervals. If the equation has uniqueness in law, every contract that pays at fixed dates
+  has one price in the two markets, under the two measures for which the states solve the equation.
+  That these are pricing measures and that the cash flows are integrable is not assumed and not
+  proved. -/)]
+  MathFinLib.Market.price_eq_of_sdeUniqueInLawOn
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")

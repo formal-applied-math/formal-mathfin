@@ -110,9 +110,13 @@ a constant start has a continuous adapted solution, unique among the square-inte
 For a state with finitely many coordinates, a finite Brownian family and coefficients that depend on
 time, a Lipschitz equation has one solution on `[0, ∞)` from every start known at time zero, on a
 filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
-`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). Weak solutions and uniqueness in law
-are defined (`IsWeakSolutionLaw`, `SDEUniqueInLaw`). That pathwise uniqueness implies uniqueness in law
-is open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
+`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). Pathwise uniqueness
+implies uniqueness in law and makes every solution a function of its start and its driver, for
+measurable coefficients that are integrable and square integrable in time along every continuous path
+(the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
+`SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
+each law of the start, and a price in such a model does not depend on the space or on the driver
+(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`).
 
 ## III. Generator and PDE
 

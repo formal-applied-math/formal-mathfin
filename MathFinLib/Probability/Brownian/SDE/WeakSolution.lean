@@ -32,6 +32,8 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
   with all paths continuous.
 * **Pathwise uniqueness is for two solutions on one filtration**, as in Revuz and Yor. Karatzas and
   Shreve (Definition 5.3.2) allow two filtrations with one Brownian motion, which is formally more.
+  If the coefficients are integrable along every continuous path it follows
+  (`SDEPathwiseUniqueOn.ae_eq_of_filtrations` in `YamadaWatanabe.lean`).
 
 ## Main definitions
 
