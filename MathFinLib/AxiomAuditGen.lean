@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2086 MathFinLib constants, 30 upstream). Citations
+corpus (2099 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2573,6 +2573,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionProcess.martingale_iff_kou
 
+/-- info: 'MathFinLib.JumpDiffusionProcess.measure_exists_nonpos_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.measure_exists_nonpos_le_exp
+
 /-- info: 'MathFinLib.JumpDiffusionProcess.tendsto_integral_sum_sq_increment_equipartition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionProcess.tendsto_integral_sum_sq_increment_equipartition
@@ -2960,6 +2964,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.price_eq_of_sdeUniqueInLawOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.price_eq_of_sdeUniqueInLawOn
+
+/-- info: 'MathFinLib.Market.price_europeanCall_eq_fourierCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_europeanCall_eq_fourierCallPrice
 
 /-- info: 'MathFinLib.Market.price_forward_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5869,6 +5877,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.informationRatio_scale_invariant
 
+/-- info: 'MathFinLib.injOn_integral_posPart_oneFactorPD' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.injOn_integral_posPart_oneFactorPD
+
+/-- info: 'MathFinLib.integrable_carrMadanIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integrable_carrMadanIntegrand
+
 /-- info: 'MathFinLib.integrable_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integrable_compoundPoisson
@@ -6008,6 +6024,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.integral_lpValue_eq_exp_mul_integral_hodlValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_lpValue_eq_exp_mul_integral_hodlValue
+
+/-- info: 'MathFinLib.integral_max_exp_sub_exp_eq_fourierCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_max_exp_sub_exp_eq_fourierCallPrice
 
 /-- info: 'MathFinLib.integral_max_sub_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6805,6 +6825,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measure_eq_of_replicates
 
+/-- info: 'MathFinLib.measure_exists_neg_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measure_exists_neg_le_exp
+
 /-- info: 'MathFinLib.measure_inter_hittingAfter_Ici_add_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measure_inter_hittingAfter_Ici_add_le
@@ -6828,6 +6852,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.mertonCallFormula_eq_classic_tsum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mertonCallFormula_eq_classic_tsum
+
+/-- info: 'MathFinLib.mertonCallFormula_eq_fourierCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mertonCallFormula_eq_fourierCallPrice
 
 /-- info: 'MathFinLib.mertonCallFormula_eq_tsum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7116,6 +7144,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.payerSwapValue_zcbPrice_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.payerSwapValue_zcbPrice_eq_zero_iff
+
+/-- info: 'MathFinLib.perturbedRuinRate_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.perturbedRuinRate_pos_iff
+
+/-- info: 'MathFinLib.perturbed_ruin_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.perturbed_ruin_le
 
 /-- info: 'MathFinLib.piecewiseLinear_eq_knot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7593,6 +7629,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.storageForward_from_no_arbitrage
 
+/-- info: 'MathFinLib.strictAntiOn_integral_tranchePayoff_base' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictAntiOn_integral_tranchePayoff_base
+
+/-- info: 'MathFinLib.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le
+
 /-- info: 'MathFinLib.strictConvexOn_bsCallPrice_K' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.strictConvexOn_bsCallPrice_K
@@ -7608,6 +7652,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.strictConvexOn_marketPrice_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.strictConvexOn_marketPrice_S
+
+/-- info: 'MathFinLib.strictMonoOn_integral_posPart_oneFactorPD_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictMonoOn_integral_posPart_oneFactorPD_sub
+
+/-- info: 'MathFinLib.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge
 
 /-- info: 'MathFinLib.strictlyElicits_expectileLoss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

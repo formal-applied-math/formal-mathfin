@@ -64,6 +64,40 @@ def problems(records: list[dict], nodes: dict[str, bi.Node],
     return out
 
 
+def credit_text(record: dict) -> str:
+    """Who solved the problem, in one line: the first public written account and the Lean proof."""
+    c = record.get("credit", {})
+    parts = [f"first public written account: {c['written']['by']}"] if "written" in c else []
+    parts += [f"Lean proof: {c['lean']['by']}"] if "lean" in c else []
+    return "; ".join(parts)
+
+
+def credit_problems(records: list[dict], root: Path = Path(".")) -> list[str]:
+    """What is wrong with the credit of the solved records, as messages. A solved record names the
+    author of the Lean proof, who is on the ``Authors:`` line of the module, and the author of the
+    first written account when a source outside the repository resolves the problem."""
+    out = []
+    for r in records:
+        if r["mathematical_status"] != "solved":
+            continue
+        c = r.get("credit", {})
+        out += [f"{r['id']}: credit.{k} needs `by` and `url`" for k, v in c.items()
+                if not (v.get("by") and v.get("url"))]
+        if "lean" not in c:
+            out.append(f"{r['id']}: solved, but no credit.lean")
+        for s in r["sources"]:
+            if s["role"] != "resolution":
+                continue
+            url = s.get("url") or ""
+            if "/blob/main/MathFinLib/" in url:
+                head = (root / url.split("/blob/main/")[1]).read_text(encoding="utf-8")[:400]
+                if "lean" in c and c["lean"].get("by", "") not in head:
+                    out.append(f"{r['id']}: {c['lean'].get('by')} is not an author of {s['id']}")
+            elif not s["id"].startswith("repository") and "written" not in c:
+                out.append(f"{r['id']}: `{s['id']}` resolves it, but there is no credit.written")
+    return out
+
+
 def needs_ranking(records: list[dict]) -> list[tuple[str, list[str]]]:
     """The missing objects, most-blocking first, with the problems each one holds back."""
     by: dict[str, list[str]] = {}

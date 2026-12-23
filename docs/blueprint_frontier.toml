@@ -269,7 +269,7 @@ area = "choice/trading"
 [[node]]
 label = "thm:time-inconsistent-equilibrium"
 title = "Relaxed equilibria under time inconsistency"
-statement = "Open (MF-OP-003): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action."
+statement = "MF-OP-003 (resolution reported, not in Lean): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action. A preprint (Liu 2026) states that they do; its proof is not checked here."
 uses = ["def:relaxed-controlled-diffusion"]
 area = "choice/dynamic"
 
@@ -497,7 +497,7 @@ family = "insurance"
 [[node]]
 label = "thm:expected-signature-moment-problem"
 title = "Expected signature of stopped Brownian motion"
-statement = "Open (MF-OP-009): whether the expected signature of Brownian motion stopped at the exit time of a bounded C^{2,α} domain determines the law of its signature."
+statement = "MF-OP-009 (resolution reported, not in Lean): whether the expected signature of Brownian motion stopped at the exit time of a bounded C^{2,α} domain determines the law of its signature. A preprint (Liu 2026) states that it does; its proof is not checked here."
 uses = ["def:path-signature"]
 area = "probability/brownian"
 
@@ -535,7 +535,7 @@ area = "risk/aggregation"
 [[node]]
 label = "thm:convex-order-minimal-sum"
 title = "Convex-order minimal sums"
-statement = "Open (MF-OP-018, Wang 2015): which conditions on marginals F₁,…,Fₙ are necessary and sufficient for the sums with these marginals to have a smallest element in convex order."
+statement = "MF-OP-018 (Wang 2015; resolution reported, not in Lean): which conditions on marginals F₁,…,Fₙ are necessary and sufficient for the sums with these marginals to have a smallest element in convex order. A preprint (Liu 2026) states such a condition; its proof is not checked here."
 uses = ["def:convex-order", "thm:frechet-hoeffding"]
 core = ["mf-convex-order-no-minimal-sum"]
 area = "risk/aggregation"

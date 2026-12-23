@@ -36,10 +36,10 @@ of Laplace exponent `κ`: at every `γ ≥ 0` with `κ(−γ) ≤ 0`
 `κ(−γ)` is finite if it is nonpositive below `γ_c`
 (`JumpDiffusionProcess.measure_exists_nonpos_le_exp_of_forall_lt`). For the Cramér–Lundberg model
 perturbed by a Brownian motion, with claims of law `Exp(α)`, the exponent is explicit
-(`perturbed_ruin_le`). These are the light-tailed cases of Spielmann (2017), who states them for
-Lévy processes; `JumpDiffusionProcess` has finitely many jumps in bounded time, and a Lévy surplus
-of infinite activity takes the bound from `supermartingale_exp_of_indep_increments` and
-`measure_exists_nonpos_le_exp`.
+(`perturbed_ruin_le`). These are cases (B) and (D) of Theorem 1 and Proposition 1 of Spielmann
+(2017), who states them for Lévy processes; `JumpDiffusionProcess` has finitely many jumps in
+bounded time, and a Lévy surplus of infinite activity takes the bound from
+`supermartingale_exp_of_indep_increments` and `measure_exists_nonpos_le_exp`.
 
 `JumpDiffusionProcess` constrains the laws of the increments and not the paths, so right-continuity
 is a hypothesis of the ruin bounds. It cannot be dropped: moving the paths to a negative value at

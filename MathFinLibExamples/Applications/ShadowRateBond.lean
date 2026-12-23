@@ -20,10 +20,10 @@ is one table enough?
 
 One table is enough. The price at `s` of one unit paid at `T` is `bond κ θ v (T - s) (X s)`
 (`bondPrice_eq_bond`): a function of the time to maturity and of the shadow rate at `s`, the same
-function at every date `s`. The state to store is `X s` and not the short rate, which is zero for
-every `X s ≤ 0`. The table can be interpolated in the state, since it is continuous there
-(`continuous_bond`), and its entries lie in `(0, 1]` (`bond_mem`), so no bond costs more than its
-face value.
+function at every date `s`. The state `X s` is enough. The short rate at `s` is zero for every
+`X s ≤ 0`, so it does not determine `X s`. The table can be interpolated in the state, since it is
+continuous there (`continuous_bond`), and its entries lie in `(0, 1]` (`bond_mem`), so no bond
+costs more than its face value.
 
 **Source of inputs.** The model is Black (1995); the shadow rate with a constant volatility is the
 case solved by Gorovoi and Linetsky (2004). The parameters `κ`, `θ`, `v` are any real numbers; the

@@ -41,7 +41,8 @@ the law of the solution exists and is unique for each law of the start.
 * **The null sets** in `ℱ 0` are used for the existence of a solution on a given space, because `F`
   is adapted up to null sets. We did not look for a counterexample without them.
 
-The same paper proves pathwise uniqueness under a condition on the modulus of continuity of `σ`.
+Yamada and Watanabe (1971) also prove pathwise uniqueness under a condition on the modulus of
+continuity of `σ`.
 That theorem is not in this file; `Models/StochVol/Heston/CommonYamada.lean` has the case of a
 square-root modulus, from a fixed start and for square-integrable integrands.
 

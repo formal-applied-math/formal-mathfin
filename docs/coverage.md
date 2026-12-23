@@ -520,8 +520,9 @@ functions of a state that solves an equation with uniqueness in law, the price o
 pays at fixed dates does not depend on the space or on the driver
 (`Market.price_eq_of_sdeUniqueInLawOn`).
 
-Difference from the usual statement: it asks for the integrability of the coefficients along the
-solutions only. Coefficients that are bounded on bounded sets of times and states satisfy the
+Difference from the usual statement: that one
+asks for the integrability of the coefficients along the solutions only; here it is asked along every
+continuous path. Coefficients that are bounded on bounded sets of times and states satisfy the
 condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved in these entries: one
 solution map for all starts at once and the Markov property, for which see the section above. Not
 proved: the martingale problem, and uniqueness in law for the Heston model. The pathwise uniqueness
@@ -609,9 +610,9 @@ Two `full` entries: `mf-carr-madan-call-price` in benchmarks/volatility_smile.js
 
 Carr and Madan (1999, Section 3.1) assume a density of the log price, which is not used here, and print
 the half-line integral without the real part, which is needed. Not proved: the error of a numerical
-evaluation, and the call price in the Heston and Bates models. Their characteristic functions are
-known at real frequencies only, and the formula needs a moment of order `1 + a` and the transform on the
-line `Re z = 1 + a`.
+evaluation, and the call price in the Heston and Bates models. The library has their
+characteristic functions at real frequencies only, and the formula needs a moment of order `1 + a`
+and the transform on the line `Re z = 1 + a`.
 
 ### The right tail of absorbed SABR (2026-12-23)
 
@@ -630,10 +631,11 @@ For `ρ < 0` the expansion with its constant is Conjecture 8.1 of Cao and Huang 
 The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of
 the coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius
 given the path of the ratio; the localization in a tube of width `λ^(-5/8)` and the inversion to a
-tail are formal. Zhouding Liu was first to prove it, on paper: Theorem 1.1 of [*The second term in
-the right tail of absorbed SABR*](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail)
-(preprint, 18 December 2026) has the expansion for `-1 < ρ < 0` with the error `O(k^{5/4})`. The
-proof here was found without knowledge of the preprint and is a different one. A power of the radius
+tail are formal. The first public written account of a proof is Zhouding Liu's: Theorem 1.1 of
+[*The second term in the right tail of absorbed SABR*](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf)
+(preprint dated 19 December 2026, posted on 18 December UTC) has the expansion for `-1 < ρ < 0` with
+the sharper error `O(k^{5/4})`. We compared its statement with ours and did not check its proof. The
+proof in Lean, by axknxla ([#910](https://github.com/formal-applied-math/mathfinlib/pull/910)), was found without knowledge of the preprint and is a different one. A power of the radius
 times `e^(-ct)` is a supersolution, which bounds the tail from above for every order `l ≥
 2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving tube, used up to the exit from a set with
 compact closure, bounds it from below. Both use a comparison theorem for any diffusion in an open
@@ -6442,10 +6444,11 @@ tagged).
 landed 2026-06-13: `itoIntegralL2` / `itoIntegralL2_norm` in
 `Probability/Brownian/Ito/ItoIntegralL2Dense.lean`, corpus entry `sc-ito-infinite-horizon-isometry`.)
 
-### The LHP expected losses are strictly monotone in the asset correlation (2026-12-09)
+### Correlation monotonicity of the LHP stop-loss, the base tranche and two tranche regimes (2026-12-23)
 
-One new entry, `mf-lhp-correlation-monotonicity`, with `formalization_status: full`: the fact
-that makes implied correlation well posed. With standard normal factor `F`, default probability
+One new entry, `mf-lhp-correlation-monotonicity`, with `formalization_status: full`. It gives
+uniqueness, not existence, of the implied correlation for stop-losses, base tranches and the two
+tranche regimes below. With standard normal factor `F`, default probability
 `π ∈ (0, 1)` and detachment `K ∈ (0, 1)`, the LHP stop-loss expectation `∫ f, (p(F) − K)⁺` is
 strictly increasing in the asset correlation `ρ` on `(0, 1)`
 (`MathFinLib.strictMonoOn_integral_posPart_oneFactorPD_sub`, hence injective,
@@ -6453,9 +6456,10 @@ strictly increasing in the asset correlation `ρ` on `(0, 1)`
 strictly decreasing (`MathFinLib.strictAntiOn_integral_tranchePayoff_base`); and a tranche
 `[a, d]`, `0 < a < d < 1`, is strictly increasing in `ρ` once `max π (1/2) ≤ a`
 (`MathFinLib.strictMonoOn_integral_tranchePayoff_oneFactorPD_of_ge`) and strictly decreasing once
-`d ≤ min π (1/2)` (`MathFinLib.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le`). Between
-the regimes the tranche expected loss need not be monotone, and the entry says so — the two
-regime bounds are sufficient conditions, not a characterization.
+`d ≤ min π (1/2)` (`MathFinLib.strictAntiOn_integral_tranchePayoff_oneFactorPD_of_le`). The two
+conditions are sufficient, not necessary. Outside them a tranche need not be monotone: with
+`π = 0.02` the expected loss of `[0.12, 0.22]` rises and then falls (a numerical example, not a
+Lean theorem).
 
 The substrate is the correlation monotonicity of the bivariate normal CDF itself, added to
 `MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean`: Plackett's identity, the derivative of
@@ -6478,8 +6482,7 @@ increasing ray force the decreasing one.
 The degenerate endpoints are not included: at `ρ = 0` the conditional default probability is
 the constant `π`, and the `ρ → 1` limit (the pool concentrating at `Φ⁻¹(π)`) is not taken.
 Hull ch. 25's implied-correlation procedure is the consumer the headline names: within each
-regime the correlation solving a quoted expected loss is unique. `lake build` and `lake lint`
-pass; the ledger rows come from the hosted sweep on the branch.
+regime the correlation solving a quoted expected loss is unique.
 
 Refresh with:
 

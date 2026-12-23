@@ -7335,7 +7335,7 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
-/-! ### The LHP expected losses are strictly monotone in the asset correlation (2026-12-09) -/
+/-! ### Correlation monotonicity of LHP expected losses (2026-12-23) -/
 
 /-- info: 'MathFinLib.hasDerivAt_bivariateNormalCDF_corr' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/

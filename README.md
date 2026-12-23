@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1408 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1369 are proved in
+The [corpus](docs/glossary.md#corpus) records 1413 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1374 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -88,8 +88,8 @@ the Lean statements of selected results below and describes the scope of each.
   as risk-neutral valuation, including the APV, FTE, TCF and WACC approaches.
 - **Risk, insurance and choice.** A coherent risk measure on bounded losses with the Fatou
   property is the supremum of expected losses over a family of probability laws. If the surplus X of an insurer has
-  right-continuous paths and e^(−γX) is a supermartingale, ruin from the capital u has probability at most
-  e^(−γu); Lundberg's inequality for a random walk is a case. The von Neumann–Morgenstern theorem on finitely many outcomes.
+  right-continuous paths and e^(−γX) is a supermartingale for some γ ≥ 0, ruin from the capital u has
+  probability at most e^(−γu); Lundberg's inequality for a random walk is a case. The von Neumann–Morgenstern theorem on finitely many outcomes.
 - **Markov chains.** The strong Markov property and the recurrence criterion on a countable state
   space. A nonempty finite irreducible chain has a unique stationary distribution, and its time
   averages converge to the stationary mean almost surely and in mean square. With aperiodicity, its

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoJet
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoUntilExit
+public import MathFinLib.Probability.Brownian.SDE.WeakSolution
 public import Mathlib.Topology.Compactness.SigmaCompact
 
 /-!
@@ -38,6 +39,7 @@ motions have continuous paths.
 * `measurable_exit`: the value at the exit from an open set is measurable.
 * `IsSolutionIn.le_mul_measureReal`: the lower bound from a subsolution.
 * `IsSolutionIn.lintegral_le`: the upper bound from a nonnegative supersolution.
+* `SolvesSDE.isSolutionIn`: a solution on `[0, ∞)` is a solution up to the exit from any set.
 
 ## References
 
@@ -150,6 +152,20 @@ structure IsSolutionIn (hB : IsBrownianFamily B ℱ μ) {A : (ι → ℝ) → ι
       (b := fun i j t ω ↦ S (X t ω) i j) (fun i j ↦ PathwiseSquareIntegrable.ofContinuous
         (fun t ↦ (hS i j).comp_stronglyMeasurable (adapted t))
         (fun ω ↦ (hS i j).comp (continuous ω))) i t ω
+
+/-- A solution of `dX = A(X) dt + S(X) dB` on `[0, ∞)` that starts at `y` is a solution up to the
+exit from any set. So the comparison theorems of this file hold for it. -/
+theorem _root_.MathFinLib.FilteredIto.SolvesSDE.isSolutionIn {hB : IsBrownianFamily B ℱ μ}
+    {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ} {X : Ω → C(ℝ≥0, ι → ℝ)}
+    (h : SolvesSDE hB (fun _ ↦ A) (fun _ ↦ S) X) (hA : ∀ i, Continuous fun x ↦ A x i)
+    (hS : ∀ i j, Continuous fun x ↦ S x i j) (U : Set (ι → ℝ)) (T : ℝ≥0) {y : ι → ℝ}
+    (hy : ∀ ω, X ω 0 = y) : IsSolutionIn hB hA hS U T y fun t ω ↦ X ω t where
+  adapted := (h T).adapted
+  continuous ω := (X ω).continuous
+  initial := hy
+  equation := by
+    filter_upwards [(h T).equation] with ω hω t ht _ i
+    simpa only [localState, driftPath, hy ω] using hω t ht i
 
 /-- The value of a continuous adapted process at its exit from an open set, capped at `T`, is
 measurable. -/
