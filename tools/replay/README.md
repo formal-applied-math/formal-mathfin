@@ -173,7 +173,8 @@ falls outside the frozen assignment, report the missing scope and preserve the e
    A type or proof mismatch only distinguishes these interfaces. It cannot prove novelty.
 2. A separate turn compares routes, looks for counterexamples and tests intermediate
    arguments. Only `MathFinProbe.lean` may contain work. The supervisor rebuilds this single
-   file in a fresh base snapshot and checks the axioms of `MathFinProbe.result`.
+   file in a fresh base snapshot, replays it through the kernel and checks the axioms of
+   `MathFinProbe.result`.
 3. The author gets the tested argument and a separate, unverified report. It must evaluate
    the reasoning, adapt the proof and propagate the result through the library. The scratch
    theorem can prove a smaller step. It never counts as a library solution.
@@ -225,6 +226,8 @@ The [cross-domain report](../../docs/autoformalization-generalization-2026-12-20
 gives denominators, exclusions and limitations. Both splits have now been examined.
 
 Each search adds one model call. Five calls fund one search, one author and three readings.
+After a reading the author gets only the fixes the readers require. Their optional ideas stay in the
+record, because a round spent on them raises new questions.
 Up to two rounds that fail the verifier do not count as attempts, since no reader saw them. They do
 count as calls. For two possible author rounds, use `attempts` of 2 and `--max-calls 9` with one search
 or `--max-calls 10` with both. With both searches and the post-review experiment, allow 11.
@@ -333,13 +336,30 @@ counts as a fresh solution. The result still needs review against the new main.
 ## Scope of the evidence
 
 The controller accepts library, application, public test, benchmark and documentation sources within
-the limits above. It assembles in a disposable Git clone with full attribution history. The compiler sees
-a network-disabled, memory-limited, disposable project image, with no Docker socket. The author
-cannot write the external consumer, the checker or the ledger. The verifier recomputes the
-affected import closure, builds the umbrella and audits, runs the consumer and snippets,
-checks axioms, replays affected kernels, compares compiled public declarations, checks the
-ratchets, regenerates the blueprint records of rebuilt modules and edited tags, and runs the repository's tests. The
-blueprint preview includes proposed PR links and leaves the real tracker untouched.
+the limits above. It assembles in a disposable Git clone with full attribution history. The author
+cannot write the external consumer, the checker or the ledger.
+
+Compiling a Lean module can run code from it, so the container that compiles a contribution does not
+judge it. Two disposable containers of the project image, without network or Docker socket, share the work.
+
+1. The first compiles the affected import closure with the umbrella and the audits. It never sees the
+   assigned use.
+2. The second is fresh and receives only the compiled files. It replays each rebuilt module through the
+   kernel and lists the axioms of every declaration in it, private ones included, with `Axioms.lean`,
+   which reads the files as data. It writes the declaration index and the blueprint records. Only then
+   does it elaborate the assigned use, the corpus snippets and the ledger's stale entries. The use and
+   the snippets go through the same audit.
+
+Before any Lean run the source check refuses what no mathematics needs: commands that run code
+(`#eval`, `run_cmd`, macros, initializers), new axioms, kernel options and an axiom pin that allows more than
+the three standard axioms. It looks only at lines the contribution adds. The author's own records check
+applies the same rule. The compiled statement still comes from the first container, so full CI, which
+builds the merged source again, remains the last word.
+
+The verifier also compares compiled public declarations, checks the ratchets and runs the repository's
+tests. When an entry leaves the blueprint's map, the refusal names the entry and the node whose new proof
+no longer uses what it cites. The blueprint preview includes proposed PR links and leaves the real tracker
+untouched.
 
 This route is for changes small enough to verify locally. The ledger checks at most 40 affected
 entries, a few for each turn with the Lean slot, and requires zero stale and missing rows afterward.
@@ -395,6 +415,7 @@ docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new
   --cpus=2 --memory=6g --pids-limit 256 --entrypoint python3 \
   -v "$PWD/tools/verify/library.py:/helper/library.py:ro" \
   -v "$PWD/tools/replay/check.py:/helper/check.py:ro" -v "$src:/trial:ro" \
+  -v "$PWD/tools/replay/Axioms.lean:/helper/Axioms.lean:ro" \
   "$image" /helper/check.py MathFin.Probability.Brownian.Ito.AdaptedDrift \
     MathFin.Pricing.ForwardMeasureConditional MathFin.Models.Rates.LiborDiffusion \
     MathFin.Models.Rates.LiborMartingale --axioms MathFin.AdaptedDrift.stronglyAdapted_driftPath \
@@ -404,11 +425,11 @@ docker run --rm --pull=never --network none --cap-drop ALL --security-opt no-new
 
 The checker reads the historical imports using the repository parser, creates a temporary
 module path, reuses compiled project dependencies when their entire source closure matches,
-and rebuilds changed dependencies and requested modules sequentially. Only the supplied names
-get axiom checks. Optional snippets must import modules available in that closure. Exit 1 for
+and rebuilds changed dependencies and requested modules sequentially. With names it replays the
+requested modules through the kernel and checks the axioms of everything they declare. Optional snippets must import modules available in that closure. Exit 1 for
 an axiom check can be the correct outcome for a still-open Frontier problem. A timeout is
-inconclusive. This tool cannot certify meaning, downstream coverage, umbrella imports, kernel
-replay or a fresh ledger. Use the ordinary repository gates for any real integration.
+inconclusive. This tool cannot certify meaning, downstream coverage, umbrella imports
+or a fresh ledger. Use the ordinary repository gates for any real integration.
 
 ### Continue from evidence
 

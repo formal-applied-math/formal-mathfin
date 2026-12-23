@@ -174,10 +174,23 @@ def snippet(trial: Path, entry: str) -> str:
     return found[0]
 
 
+def clients(lean: Compiler, trial: Path, consumers: list[Path], entries: list[str]) -> int:
+    for i, path in enumerate(consumers):
+        print("checking independent downstream use", flush=True)
+        if not use(lean, trial, f"Client{i}", path.read_text(), 360):
+            return 1
+        print("independent downstream use passed", flush=True)
+    for i, entry in enumerate(entries):
+        print("checking snippet", entry, flush=True)
+        if not use(lean, trial, f"Snippet{i}", snippet(trial, entry), 180):
+            return 1
+    return 0
+
+
 def check(trial: Path, image: Path, targets: list[str], names: list[str], out: Path,
           entries: list[str], *, lint: bool = False, consumer: Path | list[Path] | None = None,
           stage: str | None = None, lock: Path | None = None) -> int:
-    """Without a stage, compile the modules aside and audit them if names are given.
+    """Without a stage, compile the modules aside, audit the names and try the clients.
 
     A contribution goes through three stages. ``compile`` builds it in a container of its own, where
     its code may run. ``judge`` and then ``use`` run in a second container that receives nothing but
@@ -189,17 +202,9 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
     if stage == "use":
         if not consumers or not entries:
             raise ValueError("integration needs an independent use and corpus ids")
-        lean = Compiler(image, image / LIB, lock)
-        for i, path in enumerate(consumers):
-            print("checking independent downstream use", flush=True)
-            if not use(lean, trial, f"Client{i}", path.read_text(), 360):
-                return 1
-            print("independent downstream use passed", flush=True)
-        for i, entry in enumerate(entries):
-            print("checking snippet", entry, flush=True)
-            if not use(lean, trial, f"Snippet{i}", snippet(trial, entry), 180):
-                return 1
-        return 0
+        return clients(Compiler(image, image / LIB, lock), trial, consumers, entries)
+    if consumers:
+        targets = list(dict.fromkeys([*targets, "MathFinLib"]))
     if stage and "chain_beyond_r3_indexed_permille" in json.loads(
             (trial / "ratchet.json").read_text())["baseline"]:
         targets = list(dict.fromkeys([*targets, "MathFinLibFrontier"]))
@@ -216,7 +221,9 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
                     if path.is_file():
                         archive.add(path, path.relative_to(image / LIB))
             return 0
-        return 0 if not names or lean.audit(trial, targets, names) else 1
+        if names and not lean.audit(trial, targets, names):
+            return 1
+        return clients(lean, trial, consumers, entries)
     if not names:
         raise ValueError("integration needs declarations")
     adopt(trial, image, Path("/built"), changed)
