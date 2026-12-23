@@ -5217,6 +5217,12 @@ attribute [blueprint "thm:longstaff-schwartz-population"
   simulated-path convergence, and in-the-money regression remain separate obligations. -/)]
   MathFinLib.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure
 
+attribute [blueprint "def:fatou-property"
+  (title := "The Fatou property of a risk measure")
+  (statement := /-- A risk measure $\rho$ of bounded losses has the Fatou property when
+  $\rho(Y)\le\liminf_n\rho(X_n)$ for every bounded sequence $X_n\to Y$ almost surely. -/)]
+  MathFinLib.HasFatouProperty
+
 attribute [blueprint "def:ess-sup-loss"
   (title := "The essential supremum as a risk measure")
   (statement := /-- The largest level of a bounded loss that is not almost surely excluded. -/)]

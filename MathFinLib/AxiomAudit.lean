@@ -7457,6 +7457,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tfae_hasFatouProperty
 
+/-- info: 'MathFinLib.HasFatouProperty' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasFatouProperty
+
 /-- info: 'MathFinLib.essSupLoss' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
