@@ -73,6 +73,14 @@ this says that a centred Gaussian law with unit variances and covariance `r` is
   survival identity, derived purely algebraically from `bivariateNormalCDF_flip_snd`,
   `bivariateNormalCDF_comm` and `Phi_neg` (no new measure-theoretic argument). Reading either
   side as the joint survival `P(X > a, Y > b)` is not stated here.
+* The correlation section: **Plackett's identity** `hasDerivAt_bivariateNormalCDF_corr` — for
+  `r² < 1` the derivative of `N₂(a, b; ·)` in the correlation is
+  `ϕ(b)·ϕ((a − r·b)/√(1 − r²))/√(1 − r²)` — so `strictMonoOn_bivariateNormalCDF_corr`:
+  `N₂(a, b; ·)` is strictly increasing on `(−1, 1)`. The supporting facts
+  `hasDerivAt_condCDFArg_corr`, `integral_condDeriv_Iic`, `hasDerivAt_bivariateNormalCondPDF`,
+  `strictMonoOn_bivariateNormalCondPDF_Iic` and `strictAntiOn_bivariateNormalCondPDF_Ici` carry
+  the differentiation under the one-dimensional conditional representation and the two monotone
+  rays of the conditional density.
 
 Outside `r ∈ [-1, 1]` the square root truncates to `0` and the construction is no longer the
 standard bivariate normal with correlation `r` (it degenerates to the law of `(rY, Y)`, still with
@@ -85,8 +93,8 @@ than `ℝ × ℝ`; the identification of `bivariateNormalLaw r` with it is not s
 ## References
 
 * [P. Billingsley, *Probability and Measure*][Billingsley1995], §29
-* [R. L. Plackett, "A reduction formula for normal multivariate probabilities"][Plackett1954],
-  *Ann. Math. Statist.* 25(3) (1954), Plackett's identity
+* [R. L. Plackett, "A reduction formula for normal multivariate integrals"][Plackett1954],
+  *Biometrika* 41(3-4) (1954), 351-360, Plackett's identity
 
 ## Tags
 
