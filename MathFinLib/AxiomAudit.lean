@@ -9136,3 +9136,80 @@ depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MertonPortfolio.exists_isWealth_of_isSelfFinancingPortfolio
+
+/-! ### Kyle's sequential auctions (2026-12-23) -/
+
+/-- info: 'MathFinLib.KyleSequential.kyleSequentialEquilibrium' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.kyleSequentialEquilibrium
+
+/-- info: 'MathFinLib.KyleSequential.isKyleSequentialEquilibrium_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.isKyleSequentialEquilibrium_iff
+
+/-- info: 'MathFinLib.KyleSequential.isKyleSequentialEquilibrium_iff_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.isKyleSequentialEquilibrium_iff_ae_eq
+
+/-- info: 'MathFinLib.KyleSequential.isKyleSequentialEquilibrium_linear_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.isKyleSequentialEquilibrium_linear_iff
+
+/-- info: 'MathFinLib.KyleSequential.isKyleSequentialEquilibrium_iff_isMax' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.isKyleSequentialEquilibrium_iff_isMax
+
+/-- info: 'MathFinLib.KyleSequential.exists_isKyleSequentialEquilibrium' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.exists_isKyleSequentialEquilibrium
+
+/-- info: 'MathFinLib.KyleSequential.isKyleSequentialEquilibrium_one_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.isKyleSequentialEquilibrium_one_iff
+
+/-- info: 'MathFinLib.KyleSequential.isKyleSequentialEquilibrium_one_iff_exists' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.isKyleSequentialEquilibrium_one_iff_exists
+
+/-- info: 'MathFinLib.KyleSequential.kyleSequentialModel_pi' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.kyleSequentialModel_pi
+
+/-- info: 'MathFinLib.IsKyleSequentialEquilibrium.condVar_and_condExp_profit' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsKyleSequentialEquilibrium.condVar_and_condExp_profit
+
+/-- info: 'MathFinLib.IsKyleSequentialEquilibrium.integral_order_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsKyleSequentialEquilibrium.integral_order_sq
+
+/-- info: 'MathFinLib.IsKyleSequentialEquilibrium.martingale_price' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsKyleSequentialEquilibrium.martingale_price
+
+/-- info: 'MathFinLib.IsKyleSequentialEquilibrium.isPricingMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsKyleSequentialEquilibrium.isPricingMeasure
+
+/-- info: 'MathFinLib.KyleCoefficients.existsUnique_isSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleCoefficients.existsUnique_isSolution
+
+/-- info: 'MathFinLib.KyleCoefficients.isSolution_one_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleCoefficients.isSolution_one_iff

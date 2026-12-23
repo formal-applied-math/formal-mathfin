@@ -83,6 +83,7 @@ public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SwitchingPosition
+public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
@@ -287,6 +288,8 @@ Each application states what the library supplies and what it does not.
   covariance matrix of the shares and a fund that holds both.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
+* `Applications.ThreeAuctionInsider`: how an informed trader spreads a trade over three auctions,
+  how much of each order flow is informed, and how far 1,000 shares move the price.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,
   stock and bond numéraires, with the probability each gives the good state.
 * `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every

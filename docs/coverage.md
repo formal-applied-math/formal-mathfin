@@ -1344,6 +1344,51 @@ negative rate.
 The [worked example](../MathFinLibExamples/Applications/EarlyExercisePremium.lean) bounds the error of
 pricing an American put with the European formula by the interest on the strike.
 
+### Kyle's sequential auctions (2026-12-23)
+
+One `full` entry in benchmarks/market_microstructure.json, `mf-kyle-sequential`. New modules
+`KyleRecursion`, `KyleSequentialModel` and `KyleSequential` in `MathFinLib/Markets/Microstructure/`;
+blueprint node `thm:kyle-sequential`.
+
+The model has `N` auctions, a value `V ~ N(p₀, σ_v²)` and independent noise orders
+`U n ~ N(0, σ_u² Δt n)` with any `Δt n > 0`. The insider's order in an auction is a square-integrable
+function of the value and the past prices. In an equilibrium it maximises at every auction the
+conditional expected profit still to come, and every price is the conditional expectation of the
+value given the order flow so far.
+
+Proved, for pricing rules that are affine in the current order flow with a constant slope and Borel
+in the past order flow, which includes the linear rules:
+
+- Kyle's difference equations, with their boundary and second-order conditions, have exactly one
+  solution (`KyleCoefficients.existsUnique_isSolution`).
+- An equilibrium exists, and in every equilibrium the orders, the price moves, the conditional
+  variances of the value and the conditional expected profits are those of the solution, almost
+  surely (`kyleSequentialEquilibrium`).
+- These conditions characterise the equilibria (`isKyleSequentialEquilibrium_iff`). The pricing rule
+  is Kyle's linear rule at Lebesgue-almost every order flow (`isKyleSequentialEquilibrium_iff_ae_eq`),
+  and at every order flow if it is linear (`isKyleSequentialEquilibrium_linear_iff`).
+- Against efficient prices, a strategy that maximises the expected profit once, before the first
+  auction, is optimal at every auction (`isKyleSequentialEquilibrium_iff_isMax`).
+- In equilibrium the prices are a martingale in the market maker's filtration
+  (`IsKyleSequentialEquilibrium.martingale_price`), so the model's measure is a pricing measure of the
+  discrete market whose asset is the auction price (`IsKyleSequentialEquilibrium.isPricingMeasure`).
+
+For one auction the rule is `p₀ + σ_v/(2σ_u)` times the order flow, at every order flow
+(`isKyleSequentialEquilibrium_one_iff`), and the sequential equilibria are, almost surely, those of the
+one-period definition (`isKyleSequentialEquilibrium_one_iff_exists`). The last statement uses
+`kyleEquilibrium_iff` and does not reprove it: that theorem has optimality at every value and
+uniqueness among all Borel rules.
+
+The worked example `ThreeAuctionInsider.lean` computes the orders, the informed share of the order
+flow and the price impact in three auctions.
+
+The text of Kyle's paper was not available to us; the equations were compared with Çetin and Larsen
+(arXiv 2307.09392), Theorem 2.1. They have equal lengths, an equivalent pair of equations for `λ` and
+`Σ`, the condition `λ_n α_n < 1`, no equation for `δ`, and an insider who sees the past noise orders.
+
+Not proved: uniqueness for rules that are not affine in the current order flow, the limit of many
+auctions and the continuous-time model, other laws, and several insiders.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
@@ -3292,9 +3337,10 @@ every public theorem and lemma of the module is axiom-pinned in MathFinLib/Axiom
 MathFinLib/AxiomAuditGen.lean.
 
 Uniqueness among all Borel demands is the entry `mf-kyle-equilibrium-unique`, below; it covers
-pricing rules that are not linear or not anchored at p0. Not proved: the multi-period and
-continuous-auction versions; other consequences of Kyle's Theorem 1, such as the posterior variance
-Sigma_1 = Sigma_0/2 and the insider's expected profit sigma_v*sigma_u/2.
+pricing rules that are not linear or not anchored at p0. The model with several auctions is the entry
+`mf-kyle-sequential`, above; it also gives the posterior variance Sigma_1 = Sigma_0/2 and the
+insider's expected profit given the value, (v - p0)^2*sigma_u/(2*sigma_v). Not proved: the
+continuous-auction version.
 
 Blueprint node thm:kyle-equilibrium is delivered by kyleEquilibrium_exists (its frontier entry is removed); uniqueness is thm:kyle-equilibrium-unique.
 
@@ -3321,8 +3367,9 @@ smoothed by a standard normal (`GaussianShift.lean`), linear growth of the regre
 signal on a transform of it plus normal noise (`NormalRegression.lean`), and the best response to a
 differentiable price-impact curve (`Markets/Microstructure/KyleBestResponse.lean`).
 
-Not proved: the multi-period and continuous-time versions, other laws, and optimality required only
-at almost every value.
+The model with several auctions is the entry `mf-kyle-sequential`, above. Not proved: the
+continuous-time version, other laws, and, for rules that are not affine, optimality required only at
+almost every value.
 
 ### Implied volatility at large strikes; Piterbarg's formula (2026-11-26)
 
@@ -8179,7 +8226,8 @@ node `thm:kyle-permanent-impact-no-manipulation`, entry `mf-kyle-permanent-impac
 The constant propagator `G ≡ c` is manipulation-free iff `c ≥ 0` (`noPriceManipulation_const_iff`),
 and the one-period Kyle equilibrium has `p y = m + λ y` with `λ = τ/(2σ) > 0`. Kyle's
 one-period slope, read as a constant (permanent) propagator kernel, is manipulation-free; that
-reading is an interpretation, not a theorem, and the multi-period Kyle model is not covered. `thm:compound-exchange-rate-bridge` has no honest bridge: the cToken exchange rate is
+reading is an interpretation, not a theorem, and it is not made for the model with several auctions
+(`thm:kyle-sequential`), whose slope depends on the auction. `thm:compound-exchange-rate-bridge` has no honest bridge: the cToken exchange rate is
 compared in prose to the money-market account, but no tagged declaration of the library states a
 price in a market with that numéraire that the exchange rate is an instance of, so it stays apart.
 

@@ -230,13 +230,6 @@ uses = ["thm:propagator-no-arbitrage"]
 area = "choice/trading"
 
 [[node]]
-label = "thm:kyle-sequential"
-title = "Kyle's sequential auctions"
-statement = "In Kyle's model with N auctions, a normal value and normal noise trading independent across auctions, there is a unique linear equilibrium, given by the difference equations for the price impact, the trading intensity and the value left to the insider. The single auction is proved."
-uses = ["thm:kyle-equilibrium", "thm:kyle-equilibrium-unique"]
-area = "choice/trading"
-
-[[node]]
 label = "thm:time-inconsistent-equilibrium"
 title = "Relaxed equilibria under time inconsistency"
 statement = "MF-OP-003 (resolution reported, not in Lean): whether relaxed equilibria exist for a time-inconsistent control problem whose diffusion coefficient depends on the action. A preprint (Liu 2026) states that they do; its proof is not checked here."

@@ -1242,6 +1242,13 @@
       "input_hash": "1ef0f49e27656b14f21b709928002e814647a7c845914682c482f7ca9e66e116",
       "verified_at_commit": "4323d24"
     },
+    "mf-kyle-sequential": {
+      "benchmark_file": "market_microstructure.json",
+      "date": "2026-12-23",
+      "elapsed_s": 5.1,
+      "input_hash": "8b70f89475548b6d86de94c9ddf6fbb29db9efaa096f40902c4fcbe0a0b595ee",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-lhp-correlation-monotonicity": {
       "benchmark_file": "credit.json",
       "date": "2026-12-23",
