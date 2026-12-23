@@ -8529,3 +8529,75 @@ axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MeasureTheory.Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence
+
+/-! ### Self-financing does not depend on the numéraire (2026-12-23) -/
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_predictable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_predictable
+
+/-- info: 'MathFinLib.HasItoDifferential.comp_of_isOpen' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.comp_of_isOpen
+
+/-- info: 'MathFinLib.HasItoDifferential.div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.div
+
+/-- info: 'MathFinLib.HasItoDifferential.unique' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.unique
+
+/-- info: 'MathFinLib.hasItoDifferential_iff_itoContinuousMod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasItoDifferential_iff_itoContinuousMod
+
+/-- info: 'MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio
+
+/-- info: 'MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff
+
+/-- info: 'MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_option_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_option_iff
+
+/-- info: 'MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_bank_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_bank_iff
+
+/-- info: 'MathFinLib.ContinuousMarket.isSelfFinancing_iff_portfolio' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMarket.isSelfFinancing_iff_portfolio
+
+/-- info: 'MathFinLib.ContinuousMarket.isSelfFinancing_deflated_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ContinuousMarket.isSelfFinancing_deflated_iff
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.isSelfFinancing_itoMarket_iff_discounted' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.isSelfFinancing_itoMarket_iff_discounted
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.isSelfFinancing_itoMarket_iff_discounted_of_ne_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.isSelfFinancing_itoMarket_iff_discounted_of_ne_zero
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.settledCall_isSelfFinancing' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.settledCall_isSelfFinancing

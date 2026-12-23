@@ -1767,6 +1767,13 @@
       "input_hash": "2065d23da8abb0fe674d97e157932a248983340d87e121dd73596c7be8d8a6a8",
       "verified_at_commit": "4323d24"
     },
+    "mf-self-financing-numeraire-invariance": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-23",
+      "elapsed_s": 9.7,
+      "input_hash": "80aacb8e58fadf78b4b265d918046d948cf1e16428f64bd458f058f9e8f029b4",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-sharpe-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-22",
@@ -2529,6 +2536,13 @@
       "elapsed_s": 3.4,
       "input_hash": "a6792fd9c3cbef48f4f4d6771274c216d6f5599d06f8b59636d5ef17e4eaac7e",
       "verified_at_commit": "fb97b38b"
+    },
+    "sc-ito-formula-predictable-coefficients": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 5.0,
+      "input_hash": "3583588c927ae548484bd6e2d88ffa31f53b7973e4e32c41b6128e95970ce77f",
+      "verified_at_commit": "1bdaab4d"
     },
     "sc-levy-bilinear-pairing": {
       "benchmark_file": "stochastic_calculus.json",

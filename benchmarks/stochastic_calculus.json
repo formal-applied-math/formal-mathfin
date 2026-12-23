@@ -2783,6 +2783,31 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "sc-ito-formula-predictable-coefficients",
+      "name": "Itô's Formula for Predictable Coefficients on an Open Set",
+      "description": "Let B be a finite family of Brownian motions with continuous paths and let X have continuous adapted paths with dXⁱ = aⁱ dt + Σⱼ bⁱʲ dBʲ up to a stopping time τ ≤ T, with an initial value that is measurable at time zero. The coefficients are predictable, aⁱ is integrable up to τ along almost every path and bⁱʲ is square integrable in time along every path. Let f be of class C^{1,2} on an open set U of times and states. Almost surely, for every t ≤ τ such that (s, X_s) is in U for all s ≤ t, f(t, X_t) = f(0, X_0) + ∫₀ᵗ (∂ₜf + Σᵢ ∂ᵢf aⁱ + ½ Σᵢₖ ∂ᵢₖf Σⱼ bⁱʲbᵏʲ)(s, X_s) ds + Σᵢⱼ ∫₀ᵗ ∂ᵢf(s, X_s) bⁱʲ dBʲ. The integrands of the stochastic term are any predictable processes with finite energy along every path that agree with ∂ᵢf(s, X_s) bⁱʲ at almost all these times.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonStopping\nopen MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonIto\nopen MathFinLib.FilteredIto.CommonPredictable\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\ntheorem verify_ito_formula_predictable_coefficients {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J ι : Type*} [Fintype J]\n    [Fintype ι] [DecidableEq ι] {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}\n    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    {U : Set (ℝ × (ι → ℝ))} (hU : IsOpen U) (hf : HasC12On f f_t f_x f_xx U)\n    {y : ι → Ω → ℝ} {a X : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n    (hy : ∀ i, Measurable[ℱ 0] (y i)) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hτT : ∀ ω, τ ω ≤ T)\n    (h : IsItoProcessUntil hB T τ y a b X)\n    {g : ι → J → ℝ≥0 → Ω → ℝ} (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j))\n    (hgEq : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, s ≤ τ ω →\n      (∀ r ≤ s, ((r : ℝ), fun k ↦ X k r ω) ∈ U) →\n        ∀ i j, g i j s ω = f_x i ((s : ℝ), fun k ↦ X k s ω) * b i j s ω) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ τ ω, (∀ s ≤ t, ((s : ℝ), fun k ↦ X k s ω) ∈ U) →\n      f ((t : ℝ), fun k ↦ X k t ω) = f (0, fun k ↦ y k ω)\n        + ∫ s in Ioc 0 t, (f_t ((s : ℝ), fun k ↦ X k s ω)\n            + ∑ i, f_x i ((s : ℝ), fun k ↦ X k s ω) * a i s ω\n            + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ X k s ω)\n              * ∑ j, b i j s ω * b k j s ω) ∂timeMeasure\n        + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω :=\n  ito_formula_predictable hB hBc hU hf hy hτ hτT h hg hgEq\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2 and §3.3 (Theorem 3.3.6)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Itô processes of a finite Brownian family, not general continuous semimartingales. HasC12On gives the derivatives as line derivatives and asks that f and all of them be continuous on U. The stochastic term is the localized Itô integral of the library. No coefficient has to be continuous or bounded, no moment is assumed, and the filtration need not contain the null sets. Nothing is claimed after the state has left U. That the integrand of the time integral is integrable is in exists_localized_ito_formula. The source was not opened for this entry. Proof: bounded coefficients are averaged over short intervals of the past, the formula for continuous adapted coefficients applies, and the limit uses that the integrals converge uniformly along a subsequence when the energies tend to zero; then truncation and stopping before the state leaves a compact subset of U. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

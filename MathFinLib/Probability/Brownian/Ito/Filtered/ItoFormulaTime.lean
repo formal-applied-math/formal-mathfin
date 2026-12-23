@@ -61,12 +61,8 @@ variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
 /-- A trim-a.e. property holds, for a.e. `ω`, at a.e. time. -/
 theorem ae_ae_of_ae_trim {p : ℝ≥0 × Ω → Prop}
     (h : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p z) :
-    ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureT T), p (u, ω) := by
-  have h1 : ∀ᵐ z ∂((timeMeasureT T).prod μ), p z :=
-    ae_of_ae_trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod h
-  have h2 : ∀ᵐ z ∂μ.prod (timeMeasureT T), p (z.2, z.1) :=
-    Measure.measurePreserving_swap.quasiMeasurePreserving.ae h1
-  exact Measure.ae_ae_of_ae_prod h2
+    ∀ᵐ ω ∂μ, ∀ᵐ u ∂(timeMeasureT T), p (u, ω) :=
+  CommonPredictable.ae_ae_of_ae_trimMeasureT h
 
 omit [IsProbabilityMeasure μ] in
 /-- Under the trimmed product measure, time is a.e. strictly positive. -/

@@ -32,6 +32,7 @@ then for the local integral.
   integral of `χ` is the same combination of the integrals of `σ` and `ψ`, at all times at once.
 * `localItoMod_add`, `localItoMod_sub`, `localItoMod_const_mul`, `localItoMod_congr`: the special
   cases of a sum, of a difference, of a constant factor and of equal integrands.
+* `localItoMod_finsetSum`: the integral of a finite sum of integrands is the sum of the integrals.
 * `itoContinuousMod_linearCombination`, `itoContinuousMod_smul_ae`: linearity in the kernel of the
   `L²` integral with continuous paths.
 * `itoContinuousMod_correlated`, `localItoMod_correlated`: the two integrals against the correlated
@@ -207,6 +208,31 @@ theorem localItoMod_congr (hB : IsFilteredPreBrownian B ℱ μ)
     (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs]; ring)] with ω h t ht
   rw [h t ht]
   ring
+
+/-- The integral of a finite sum of integrands is the sum of the integrals. -/
+theorem localItoMod_finsetSum {W : ℝ≥0 → Ω → ℝ}
+    (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω) {K : Type*}
+    (S : Finset K) {ψ : K → ℝ≥0 → Ω → ℝ} (hψ : ∀ k, PathwiseSquareIntegrable ℱ T (ψ k))
+    {χ : ℝ≥0 → Ω → ℝ} (hχ : PathwiseSquareIntegrable ℱ T χ)
+    (h : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, χ s ω = ∑ k ∈ S, ψ k s ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hW hχ t ω = ∑ k ∈ S, localItoMod hW (hψ k) t ω := by
+  classical
+  induction S using Finset.induction_on generalizing χ with
+  | empty =>
+    filter_upwards [localItoMod_linearCombination hW hWc hχ hχ hχ 0 0
+      (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs]; simp)] with ω h1 t ht
+    rw [h1 t ht]
+    simp
+  | insert k S hk ih =>
+    have hsum : PathwiseSquareIntegrable ℱ T fun s ω ↦ ∑ k ∈ S, ψ k s ω :=
+      ⟨Finset.stronglyMeasurable_fun_sum _ fun k _ ↦ (hψ k).predictable,
+        fun ω ↦ (memLp_finsetSum _ fun k _ ↦ (hψ k).memLp ω).integrable_sq⟩
+    filter_upwards [ih hsum (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl),
+      localItoMod_linearCombination hW hWc (hψ k) hsum hχ 1 1
+        (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs, Finset.sum_insert hk]; ring)]
+      with ω h1 h2 t ht
+    rw [h2 t ht, h1 t ht, Finset.sum_insert hk]
+    ring
 
 end Linear
 

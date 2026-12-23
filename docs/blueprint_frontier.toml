@@ -365,13 +365,6 @@ uses = ["thm:dmw-multi-asset", "thm:finite-optional-decomposition", "thm:unattai
 area = "valuation/general"
 
 [[node]]
-label = "thm:self-financing-numeraire-invariance"
-title = "Self-financing does not depend on the numéraire"
-statement = "In a continuous Itô market with a positive Itô price N, holdings are self-financing in the original prices exactly when they are self-financing in the prices divided by N."
-uses = ["def:continuous-self-financing", "thm:numeraire-invariance", "thm:ito-formula-c2"]
-area = "valuation/general"
-
-[[node]]
 label = "thm:second-ftap-integral"
 title = "Completeness through integrals against the price"
 statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the vector of prices, that integral being a bounded martingale. The process need not be locally bounded, so the integral of thm:semimartingale-integral has to be extended first. The version with limits of elementary gains in place of the integral is proved."

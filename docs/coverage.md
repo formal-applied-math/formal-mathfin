@@ -146,6 +146,15 @@ has almost surely continuous paths there. This construction requires neither bou
 derivatives nor a global second moment of the diffusion. The separate stopped formula
 with square-integrable kernels gives an integrable remainder with mean zero.
 
+The coefficients need not have continuous paths.
+[Itô's formula for predictable coefficients](../MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean)
+holds for a function of class C^{1,2} on an open set of times and states, up to a stopping time and as
+long as the state is in the set. The drift is integrable in time along almost every path and the
+diffusion square integrable along every path. The filtration need not contain the null sets.
+[Itô differentials](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoDifferential.lean) turn it into
+rules for C² functions, products and quotients of processes. These rules ask for the null sets at
+time zero, and time can only enter as one of the processes.
+
 When the filtration contains the null sets at time zero, the stochastic term is the sum of
 the local integrals of the gradient times the diffusion coefficients, and
 [the formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormulaTime.lean) holds
@@ -1014,6 +1023,48 @@ variables is weak-star closed exactly when it is closed under bounded almost sur
 
 Not proved: when the supremum is attained, and anything for losses that are not bounded.
 
+### Self-financing does not depend on the numéraire (2026-12-23)
+
+Two `full` entries: `mf-self-financing-numeraire-invariance` in benchmarks/no_arbitrage.json and
+`sc-ito-formula-predictable-coefficients` in benchmarks/stochastic_calculus.json. New modules
+`Pricing/SelfFinancingNumeraire` and, in `Probability/Brownian/Ito/Filtered/`,
+`PredictableItoFormula` and `ItoDifferential`.
+
+Proved, for finitely many Itô prices `Sⁱ` of a finite Brownian family with continuous paths, with the
+null sets in the initial information, on `[0, T]`:
+
+- Predictable holdings are self-financing in the prices `Sⁱ` if and only if they are in the prices
+  `Sⁱ/N`, for every Itô process `N` without zeros (`isSelfFinancingPortfolio_div_iff`). The
+  integrability of the gain is not assumed in the other unit; it carries over in both directions.
+- With holdings in the numéraire itself, or in a bank account `dN = r N dt`, the wealth in
+  units of `N` moves only through the other assets (`isSelfFinancingPortfolio_option_iff`,
+  `isSelfFinancingPortfolio_bank_iff`).
+- For the same processes, functions of class C², products and quotients have Itô differentials again,
+  and the coefficients are unique (`HasItoDifferential.comp`, `mul`, `div`, `unique`).
+
+These rules come from Itô's formula for predictable coefficients (`ito_formula_predictable`), for
+functions of class C^{1,2} on an open set of times and states and up to a stopping time. It does not
+need the null sets in the initial information.
+
+`IsSelfFinancingPortfolio` asks for the integrability of the gain of the whole portfolio. The older
+`IsSelfFinancing`, for one stock and a bank account, asks for each gain separately.
+`isSelfFinancing_iff_portfolio` gives the exact difference, three conditions on separate gains.
+For `IsSelfFinancing` the equivalence between currency and bank units is
+
+- true in the Black–Scholes market with `σ ≠ 0`, for every stock drift
+  (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`);
+- true for a bank account between two positive constants, with the condition that the interest on
+  the bank holdings is integrable (`isSelfFinancing_deflated_iff`);
+- false in general without that condition. The
+  [worked example](../MathFinLibExamples/Applications/NumeraireChange.lean) has a stock without
+  noise (`not_iff_discounted`). It also measures a call hedge in shares.
+
+The call hedge with its settlement at expiry is therefore self-financing in currency
+(`settledCall_isSelfFinancing`). Before, this was proved in bank units.
+
+Not proved: jumps, dividends, consumption, an infinite horizon, and whether the bounds on the bank
+account in `isSelfFinancing_deflated_iff` are necessary. Admissibility is not treated.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
@@ -1224,6 +1275,10 @@ Seventeen entries, all `full`, from the pass that joined separate parts of the l
 - **Numéraires.** `mf-numeraire-invariance-market`, `mf-numeraire-invariance-schedule-price` and
   `mf-forward-measure-prices-market`: fixed payment dates up to the horizon, deterministic initial
   values. The bond's martingale property is a hypothesis.
+  `mf-self-financing-numeraire-invariance` is about holdings, for finitely many Itô prices of a
+  finite Brownian family. It asks for the integrability of the gain of the whole portfolio.
+  `IsSelfFinancing`, which asks for each gain separately, does not depend on the unit in the
+  Black–Scholes market with `σ ≠ 0`; in general it needs a condition on the bank holdings.
 - **Swaptions.** `mf-jamshidian-swaption-one-factor` assumes the one-factor form, the critical rate
   and integrability. `mf-jamshidian-swaption-hull-white` proves all three for `Kδ ≥ 0`. Receiver
   swaptions are not covered.

@@ -112,9 +112,9 @@ the Lean statements of selected results below and describes the scope of each.
   ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and handling jumps
   ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
   The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
-  random start and continuous adapted coefficients without global bounds, and functions with one
-  continuous time derivative and two continuous space derivatives. The general form asks for the
-  null sets at time zero. Coefficients whose paths are not continuous are outside it.
+  random start and predictable coefficients without global bounds, and functions with one
+  continuous time derivative and two continuous space derivatives on an open set of times and
+  states.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
