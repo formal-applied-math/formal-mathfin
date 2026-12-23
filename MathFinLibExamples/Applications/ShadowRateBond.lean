@@ -25,6 +25,10 @@ function at every date `s`. The state `X s` is enough. The short rate at `s` is 
 continuous there (`continuous_bond`), and its entries lie in `(0, 1]` (`bond_mem`), so no bond
 costs more than its face value.
 
+Two systems of the bank may solve the equation in different ways. If both start at today's shadow
+rate and use the same driver, they quote the same prices at every date, almost surely
+(`exists_shadowRate`).
+
 **Source of inputs.** The model is Black (1995); the shadow rate with a constant volatility is the
 case solved by Gorovoi and Linetsky (2004). The parameters `κ`, `θ`, `v` are any real numbers; the
 desk calibrates them.
@@ -32,6 +36,8 @@ desk calibrates them.
 **Assumed.** `Q` is the pricing measure and `B` is a Brownian motion under it. The market is
 `Market.ofShortRate`, for which `Q` is a pricing measure (`Market.isPricingMeasure_ofShortRate`).
 The shadow rate at time zero has a finite second moment, for example because it is known.
+`exists_shadowRate` takes it as a known number, and asks that the filtration contains the null sets
+at time zero.
 
 **Limits.** The theorem says that the table exists, and which mean it is. It gives no formula and no
 numerical method. That the price does change with a shadow rate below zero, so that the short rate
@@ -54,6 +60,7 @@ namespace MathFinLib.Examples.ShadowRateBond
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.Contracts MathFinLib.ItoIntegralL2
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal BoundedContinuousFunction
 
 variable (κ θ v : ℝ)
@@ -164,5 +171,25 @@ theorem bondPrice_eq_bond (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
       ← Real.exp_sub, Real.exp_le_one_iff]
     simp only [Ioc_self, setIntegral_empty, zero_sub, neg_nonpos]
     exact integratedRate_nonneg T (X ω)
+
+/-- **One model, one quote.** From a known shadow rate `x₀` today the equation has a solution `X`
+for the given driver. Every solution from `x₀` with that driver, however it was found, prices the
+bonds at `s` by the entries of the table at `X s`. -/
+theorem exists_shadowRate (h0 : nullsAlg mΩ Q ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (x₀ : ℝ) :
+    ∃ X, SolvesSDE hB (drift κ θ) (vol v) X ∧ (∀ᵐ ω ∂Q, X ω 0 = fun _ ↦ x₀) ∧
+      ∀ X', SolvesSDE hB (drift κ θ) (vol v) X' → (∀ᵐ ω ∂Q, X' ω 0 = fun _ ↦ x₀) →
+        ∀ s T, s ≤ T → bondPrice Q ℱ (market Q ℱ X').deflator s T
+          =ᵐ[Q] fun ω ↦ bond κ θ v (T - s) (X ω s ()) := by
+  obtain ⟨X, hX, hX0, hunique⟩ := (isLipschitzCoeff κ θ v).exists_unique_solvesSDE h0 hB hBc
+    (y := fun _ _ ↦ x₀) measurable_const
+  refine ⟨X, hX, hX0, fun X' hX' hX'0 s T hsT ↦ ?_⟩
+  have hx : ∫⁻ ω, ‖X' ω 0‖ₑ ^ 2 ∂Q ≠ ∞ := by
+    have h1 : (fun ω ↦ ‖X' ω 0‖ₑ ^ 2) =ᵐ[Q] fun _ ↦ ‖(fun _ ↦ x₀ : Unit → ℝ)‖ₑ ^ 2 :=
+      hX'0.mono fun _ h ↦ congrArg (fun y : Unit → ℝ ↦ ‖y‖ₑ ^ 2) h
+    rw [lintegral_congr_ae h1, lintegral_const, measure_univ, mul_one]
+    exact ENNReal.pow_ne_top eNorm_ne_top
+  filter_upwards [bondPrice_eq_bond hBc hX' hx hsT, hunique X' hX' hX'0] with ω h1 h2
+  rw [h1, h2]
 
 end MathFinLib.Examples.ShadowRateBond
