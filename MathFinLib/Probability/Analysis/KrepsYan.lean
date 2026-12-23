@@ -41,6 +41,11 @@ positivity almost everywhere. All inequalities between payoffs are modulo null s
   integrable annihilator of a subspace of bounded random variables.
 * `exists_equivalent_probability_iff_weakStarClosure` normalises the annihilator to an
   equivalent probability on a probability space.
+* `KrepsYan.nonneg_iff_pair_indicator` and `KrepsYan.nonneg_of_pair_nonpos` test the sign of an
+  integrable weight on events.
+* `KrepsYan.exists_smul_integral_eq_one`, `KrepsYan.isProbabilityMeasure_withDensity` and
+  `KrepsYan.integral_withDensity_eq_pairing` turn a nonnegative nonzero weight into a
+  probability and its expectations into pairings.
 * `mem_weakStarClosure_lower_iff` tests membership in the closed lower cone by expectations
   under all equivalent annihilating probabilities once one exists.
 
@@ -134,6 +139,65 @@ theorem indicator_nonneg [IsFiniteMeasure P] (A : Set Ω) (hA : MeasurableSet A)
   rw [hω]
   by_cases h : ω ∈ A <;> simp [h]
 
+/-- An integrable weight is nonnegative exactly when its test against every event indicator
+is nonnegative. -/
+theorem nonneg_iff_pair_indicator [IsFiniteMeasure P] (z : Lp ℝ 1 P) :
+    0 ≤ z ↔ ∀ (A : Set Ω) (hA : MeasurableSet A),
+      0 ≤ Lp.integralPairing P (indicatorConstLp ∞ hA (measure_ne_top P A) 1) z := by
+  simp_rw [pair_indicator]
+  refine ⟨fun hz A _ ↦ integral_nonneg_of_ae (ae_restrict_of_ae ((Lp.coeFn_nonneg z).mpr hz)),
+    fun h ↦ (Lp.coeFn_nonneg z).mp ?_⟩
+  exact ae_nonneg_of_forall_setIntegral_nonneg (L1.integrable_coeFn z) fun A hA _ ↦ h A hA
+
+/-- A weight whose test is nonpositive on a set containing every negative event indicator
+is nonnegative. This is the positivity step for a functional separating from a cone with
+free disposal. -/
+theorem nonneg_of_pair_nonpos [IsFiniteMeasure P] {z : Lp ℝ 1 P} (C : Set (Lp ℝ ∞ P))
+    (hC : ∀ (A : Set Ω) (hA : MeasurableSet A),
+      -indicatorConstLp ∞ hA (measure_ne_top P A) (1 : ℝ) ∈ C)
+    (hz : ∀ x ∈ C, Lp.integralPairing P x z ≤ 0) : 0 ≤ z :=
+  (nonneg_iff_pair_indicator z).2 fun A hA ↦ by
+    have h := hz _ (hC A hA)
+    rwa [map_neg, LinearMap.neg_apply, neg_nonpos] at h
+
+/-- A nonzero nonnegative integrable weight has a positive multiple of unit mass. -/
+theorem exists_smul_integral_eq_one {z : Lp ℝ 1 P} (hz : 0 ≤ z) (hne : z ≠ 0) :
+    ∃ c : ℝ, 0 < c ∧ 0 ≤ c • z ∧ (∫ ω, (c • z : Lp ℝ 1 P) ω ∂P) = 1 := by
+  have h0 : ∀ᵐ ω ∂P, 0 ≤ z ω := (Lp.coeFn_nonneg z).mpr hz
+  have hmass : 0 < ∫ ω, z ω ∂P := by
+    refine (integral_nonneg_of_ae h0).lt_of_ne fun he ↦ hne ?_
+    exact Lp.ext (((integral_eq_zero_iff_of_nonneg_ae h0 (L1.integrable_coeFn z)).1 he.symm).trans
+      (Lp.coeFn_zero ℝ 1 P).symm)
+  refine ⟨(∫ ω, z ω ∂P)⁻¹, inv_pos.mpr hmass, ?_, ?_⟩
+  · apply (Lp.coeFn_nonneg _).mp
+    filter_upwards [h0, Lp.coeFn_smul (∫ ω, z ω ∂P)⁻¹ z] with ω hω he
+    rw [he]
+    exact mul_nonneg (inv_nonneg.mpr hmass.le) hω
+  · rw [integral_congr_ae (Lp.coeFn_smul _ z)]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    rw [integral_const_mul, inv_mul_cancel₀ hmass.ne']
+
+/-- A nonnegative integrable weight of unit mass is the density of a probability. -/
+theorem isProbabilityMeasure_withDensity {z : Lp ℝ 1 P} (hz : 0 ≤ z)
+    (hz1 : (∫ ω, z ω ∂P) = 1) :
+    IsProbabilityMeasure (P.withDensity fun ω ↦ ENNReal.ofReal (z ω)) := by
+  refine ⟨?_⟩
+  rw [withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
+    ← ofReal_integral_eq_lintegral_ofReal (L1.integrable_coeFn z) ((Lp.coeFn_nonneg z).mpr hz),
+    hz1, ENNReal.ofReal_one]
+
+/-- The expectation of a bounded payoff under the measure with a nonnegative integrable
+density is its test against that density. -/
+theorem integral_withDensity_eq_pairing {z : Lp ℝ 1 P} (hz : 0 ≤ z) (X : Lp ℝ ∞ P) :
+    (∫ ω, X ω ∂P.withDensity fun ω ↦ ENNReal.ofReal (z ω)) = Lp.integralPairing P X z := by
+  rw [Lp.integralPairing_apply,
+    integral_withDensity_eq_integral_toReal_smul
+      (Lp.stronglyMeasurable z).measurable.ennreal_ofReal
+      (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (((Lp.coeFn_nonneg z).mpr hz).mono fun ω hω ↦ ?_)
+  change (ENNReal.ofReal (z ω)).toReal * X ω = X ω * z ω
+  rw [ENNReal.toReal_ofReal hω, mul_comm]
+
 /-- Annihilating a subspace is a closed condition on `L¹`. -/
 theorem exists_positive_of_locally_positive [IsFiniteMeasure P] (K : Submodule ℝ (Lp ℝ ∞ P))
     (h : ∀ A : Set Ω, MeasurableSet A → P A ≠ 0 → ∃ z : Lp ℝ 1 P,
@@ -175,13 +239,8 @@ theorem separate_claim [IsFiniteMeasure P] (K : Submodule ℝ (Lp ℝ ∞ P))
     have hl := hz (-g) ⟨-g, K.neg_mem hg, le_rfl⟩
     rw [map_neg, LinearMap.neg_apply, neg_nonpos] at hl
     exact le_antisymm (hz g ⟨g, hg, le_rfl⟩) hl
-  · apply ae_nonneg_of_forall_setIntegral_nonneg (L1.integrable_coeFn z)
-    intro B hB _
-    let u := indicatorConstLp ∞ hB (measure_ne_top P B) (1 : ℝ)
-    have hl := hz (-u) ⟨0, K.zero_mem, neg_nonpos.mpr (indicator_nonneg B hB)⟩
-    rw [map_neg, LinearMap.neg_apply, neg_nonpos] at hl
-    rw [← pair_indicator]
-    exact hl
+  · exact (Lp.coeFn_nonneg z).mpr (nonneg_of_pair_nonpos C
+      (fun B hB ↦ ⟨0, K.zero_mem, neg_nonpos.mpr (indicator_nonneg B hB)⟩) hz)
 
 theorem separate_event [IsFiniteMeasure P] (K : Submodule ℝ (Lp ℝ ∞ P))
     (h : ∀ f : Lp ℝ ∞ P, 0 ≤ f →
@@ -270,38 +329,20 @@ theorem exists_equivalent_probability_of_ae_pos [IsProbabilityMeasure P]
     {z : Lp ℝ 1 P} (hz : ∀ᵐ ω ∂P, 0 < z ω) :
     ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ Q ≪ P ∧ P ≪ Q ∧
       ∃ c : ℝ, 0 < c ∧ ∀ f : Lp ℝ ∞ P, (∫ ω, f ω ∂Q) = c * Lp.integralPairing P f z := by
-  let w := fun ω ↦ ENNReal.ofReal (z ω)
-  have hw : Measurable w := (Lp.stronglyMeasurable z).measurable.ennreal_ofReal
-  let ν := P.withDensity w
-  have hνP : ν ≪ P := withDensity_absolutelyContinuous _ _
-  have hPν : P ≪ ν := withDensity_absolutelyContinuous' hw.aemeasurable
-    (hz.mono fun ω hω ↦ (ENNReal.ofReal_pos.mpr hω).ne')
-  have hν : IsFiniteMeasure ν := by
-    constructor
-    unfold ν w
-    rw [withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
-      ← ofReal_integral_eq_lintegral_ofReal (L1.integrable_coeFn z)
-        (hz.mono fun _ hω ↦ hω.le)]
-    exact ENNReal.ofReal_lt_top
-  have hn : ν Set.univ ≠ 0 := fun h ↦ by simpa using hPν h
-  let Q := (ν Set.univ)⁻¹ • ν
-  have hQ : IsProbabilityMeasure Q :=
-    ⟨by simp [Q, ENNReal.inv_mul_cancel hn (measure_ne_top _ _)]⟩
-  have hQν : Q ≪ ν := fun A hA ↦ by simp [Q, hA]
-  have hνQ : ν ≪ Q :=
-    Measure.absolutelyContinuous_smul (ENNReal.inv_ne_zero.mpr (measure_ne_top _ _))
-  refine ⟨Q, hQ, hQν.trans hνP, hPν.trans hνQ, ((ν Set.univ)⁻¹).toReal,
-    ENNReal.toReal_pos (ENNReal.inv_ne_zero.mpr (measure_ne_top _ _))
-      (ENNReal.inv_ne_top.mpr hn), fun f ↦ ?_⟩
-  unfold Q
-  rw [integral_smul_measure, smul_eq_mul, Lp.integralPairing_apply]
-  congr 1
-  unfold ν
-  rw [integral_withDensity_eq_integral_toReal_smul hw
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  refine integral_congr_ae ?_
-  filter_upwards [hz] with ω hω
-  simp [w, ENNReal.toReal_ofReal hω.le, mul_comm]
+  have hz0 : 0 ≤ z := (Lp.coeFn_nonneg z).mp (hz.mono fun _ h ↦ h.le)
+  have hne : z ≠ 0 := fun h ↦ by
+    subst h
+    obtain ⟨ω, h₁, h₂⟩ := (hz.and (Lp.coeFn_zero ℝ 1 P)).exists
+    exact h₁.ne' h₂
+  obtain ⟨c, hc, hw, hw1⟩ := KrepsYan.exists_smul_integral_eq_one hz0 hne
+  refine ⟨P.withDensity fun ω ↦ ENNReal.ofReal ((c • z : Lp ℝ 1 P) ω),
+    KrepsYan.isProbabilityMeasure_withDensity hw hw1, withDensity_absolutelyContinuous _ _,
+    withDensity_absolutelyContinuous'
+      (Lp.stronglyMeasurable _).measurable.ennreal_ofReal.aemeasurable ?_, c, hc, fun f ↦ ?_⟩
+  · filter_upwards [hz, Lp.coeFn_smul c z] with ω hω he
+    rw [he]
+    exact (ENNReal.ofReal_pos.mpr (mul_pos hc hω)).ne'
+  · rw [KrepsYan.integral_withDensity_eq_pairing hw, map_smul, smul_eq_mul]
 
 /-- A probability version of the separation theorem. Equivalence makes the expectation
 condition independent of the choice of representatives in `Lp ℝ ∞ P`. -/

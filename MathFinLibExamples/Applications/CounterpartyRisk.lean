@@ -24,6 +24,14 @@ default draw the same book has a CVA of 1/2. With two default clocks, collateral
 of 2 held in the high state and 1 posted in the low state, the first-to-default adjustment is
 −1/4, consisting of a CVA charge of 1/2 and an own-default benefit of 1/4.
 
+A second model prices the same book under the law concentrated on the low state and stresses
+it under the law concentrated on the high state. The two laws are mutually singular and agree
+on the information before date 1, so the clean mark at issue gives the stressed exposure, 8,
+and a stressed default-loss value of 7/2 after one unit of collateral. From date 1 on the two
+laws disagree on known events: two marks that both satisfy the pricing identities give
+stressed default-loss values of 3/2 and 0. The stressed values are expectations under a
+scenario law, not prices.
+
 The revealed market, the cashflow constructors, the PFE rule and the CDS leg balance come
 from the public library. The two states, cashflows, collateral and default couplings are
 illustrative specifications. The adjustment uses the clean mark and full offset of collateral
@@ -413,5 +421,191 @@ theorem unilateral_when_bank_survives :
     (defaultAt true) 1 (1 / 2) = -1
   rw [sampleDefaultValue]
   norm_num
+
+/-! ### Exposure under a singular stress law -/
+
+/-- With nonnegative collateral the signed adjustment is at least the unilateral charge of one,
+and the zero-collateral adjustment bounds it from below. -/
+theorem bilateral_collateral_bounds (margin : ℝ≥0 → Bool → ℝ) (hm : ∀ t b, 0 ≤ margin t b) :
+    -1 ≤ sampleMarket.counterpartyCloseout sampleQ Finset.univ sampleTrades 0
+        (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) ∧
+      sampleMarket.counterpartyCloseout sampleQ Finset.univ sampleTrades 0
+          (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) ≤
+        sampleMarket.counterpartyCloseout sampleQ Finset.univ sampleTrades margin
+          (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) := by
+  constructor
+  · have h := Market.neg_unilateral_le_counterpartyCloseout (M := sampleMarket) (Q := sampleQ)
+      Finset.univ sampleTrades 0 (τBank := defaultAt false) (τCP := defaultAt true) (T := 1)
+      (LGDBank := 1 / 2) (LGDCP := 1 / 2) (by norm_num) (by norm_num) Integrable.of_finite
+    rw [sub_zero] at h
+    change -CVA.valueOfDefaultLoss sampleQ sampleMarket.deflator sampleMark
+      (defaultAt true) 1 (1 / 2) ≤ _ at h
+    rwa [sampleDefaultValue] at h
+  · exact Market.counterpartyCloseout_mono_margin Finset.univ sampleTrades (by norm_num)
+      (by norm_num) (.of_forall fun b t _ ↦ hm t b) Integrable.of_finite Integrable.of_finite
+
+/-- The valuation law is concentrated on the low state. -/
+noncomputable def calmLaw : Measure Bool := Measure.dirac false
+
+/-- The stress law is concentrated on the high state. -/
+noncomputable def stressLaw : Measure Bool := Measure.dirac true
+
+instance : IsProbabilityMeasure calmLaw := by
+  unfold calmLaw
+  infer_instance
+
+instance : IsProbabilityMeasure stressLaw := by
+  unfold stressLaw
+  infer_instance
+
+/-- The stock is quoted at its low-state value 2 until that value is revealed at date 1. -/
+noncomputable def calmMarket : Market Unit Bool :=
+  Market.revealed calmLaw (D := revealedStock) (θ := fun _ ↦ 1)
+    Measurable.of_discrete measurable_const 2 0
+
+private theorem calm_ae {f g : Bool → ℝ} (h : f false = g false) : f =ᵐ[calmLaw] g := by
+  rw [calmLaw, Filter.EventuallyEq, ae_dirac_eq, Filter.eventually_pure]
+  exact h
+
+private theorem stress_integral (f : Bool → ℝ) : (∫ b, f b ∂stressLaw) = f true :=
+  integral_dirac f true
+
+/-- The valuation law prices the market through the last payment date. -/
+theorem calmMarket_prices : calmMarket.IsPricingMeasure 2 calmLaw := by
+  refine Market.isPricingMeasure_revealed .rfl .rfl
+    (Integrable.of_finite (μ := calmLaw)) (fun t ↦ ?_) 2
+  by_cases ht : (t : ℝ) < 1
+  · rw [show {ω : Bool | (t : ℝ) < (1 : ℝ)} = univ from by simp [ht],
+      setIntegral_univ, probReal_univ, calmLaw, integral_dirac]
+    norm_num [revealedStock]
+  · simp [ht]
+
+private theorem calmDeflator (t : ℝ≥0) (b : Bool) : calmMarket.deflator t b = 1 := by
+  simp [calmMarket, Market.deflator, Market.revealed]
+
+private theorem calmAssetTwo (b : Bool) : calmMarket.asset () 2 b = revealedStock b := by
+  norm_num [calmMarket, Market.revealed]
+
+private theorem calmRemaining_issue (b : Bool) :
+    (∑ i : Fin 3, calmMarket.remainingPV 0 (sampleTrades i) b) = revealedStock b + 6 := by
+  rw [Fin.sum_univ_three]
+  norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
+    Payoff.eval, scenarioAt, calmDeflator, calmAssetTwo]
+  ring
+
+private theorem calmRemaining_reveal (b : Bool) :
+    (∑ i : Fin 3, calmMarket.remainingPV 1 (sampleTrades i) b) = revealedStock b - 4 := by
+  rw [Fin.sum_univ_three]
+  norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
+    Payoff.eval, scenarioAt, calmDeflator, calmAssetTwo, sub_eq_add_neg]
+
+private theorem calm_known_before {t : ℝ≥0} (ht : t < 1) {A : Set Bool}
+    (hA : MeasurableSet[calmMarket.𝓕 t] A) : A = univ ∨ A = ∅ := by
+  rw [show calmMarket.𝓕 t = ⊥ from Market.dateFiltration_of_lt ht] at hA
+  exact (MeasurableSpace.measurableSet_bot_iff.mp hA).symm
+
+/-- The two laws are mutually singular. Before the reveal date the stress law is nevertheless
+absolutely continuous with respect to the valuation law on the available information. -/
+theorem singular_but_equal_before_reveal :
+    calmLaw ⟂ₘ stressLaw ∧ ∀ t : ℝ≥0, (ht : t < 1) →
+      stressLaw.trim (calmMarket.𝓕.le t) ≪ calmLaw.trim (calmMarket.𝓕.le t) := by
+  constructor
+  · refine ⟨{true}, MeasurableSet.of_discrete, ?_, ?_⟩
+    · simp [calmLaw]
+    · simp [stressLaw]
+  · intro t ht
+    refine Measure.AbsolutelyContinuous.mk fun A hA hn ↦ ?_
+    rcases calm_known_before ht hA with rfl | rfl
+    · rw [trim_measurableSet_eq (calmMarket.𝓕.le t) hA, measure_univ] at hn
+      exact (one_ne_zero hn).elim
+    · simp
+
+/-- The clean mark of the book at issue is 8 under the stress law, because it is a mark of the
+valuation law computed on information on which the two laws agree. -/
+theorem stressedMark_atIssue :
+    calmMarket.netExDividendValue calmLaw Finset.univ sampleTrades 0 =ᵐ[stressLaw]
+      fun _ ↦ 8 := by
+  refine Market.netExDividendValue_ae_eq_of_setIntegral_eq (M := calmMarket) Finset.univ
+    sampleTrades 0 (singular_but_equal_before_reveal.2 0 zero_lt_one)
+    (fun _ _ ↦ Integrable.of_finite) measurable_const Integrable.of_finite fun A _ ↦ ?_
+  refine integral_congr_ae (ae_restrict_of_ae (calm_ae ?_))
+  rw [calmDeflator, calmRemaining_issue]
+  norm_num [revealedStock]
+
+/-- With default at issue, recovery one half and one unit of collateral, the stressed
+default-loss value of the clean mark is 7/2. -/
+theorem stressedDefaultLoss_atIssue :
+    CVA.valueOfDefaultLoss stressLaw calmMarket.deflator
+      (fun t b ↦ calmMarket.netExDividendValue calmLaw Finset.univ sampleTrades t b - 1)
+      (fun _ ↦ 0) 1 (1 / 2) = 7 / 2 := by
+  have h : calmMarket.netExDividendValue calmLaw Finset.univ sampleTrades 0 true = 8 := by
+    have h := stressedMark_atIssue
+    rwa [stressLaw, Filter.EventuallyEq, ae_dirac_eq, Filter.eventually_pure] at h
+  rw [CVA.valueOfDefaultLoss_eq_integral, stress_integral,
+    indicator_of_mem (show true ∈ {v : Bool | (0 : ℝ≥0) ≤ 1} from zero_le_one), calmDeflator, h]
+  norm_num
+
+/-- From the reveal date on, the pathwise mark `S − 4` and the constant mark `−2` are both
+known and both have the integrals of the remaining payments under the valuation law. -/
+theorem two_marks_at_reveal (W : Bool → ℝ)
+    (hW : W = (fun b ↦ revealedStock b - 4) ∨ W = fun _ ↦ -2) :
+    Measurable[calmMarket.𝓕 1] W ∧ ∀ A : Set Bool, MeasurableSet[calmMarket.𝓕 1] A →
+      (∫ b in A, calmMarket.deflator 1 b * W b ∂calmLaw) =
+        ∫ b in A, ∑ i : Fin 3, calmMarket.remainingPV 1 (sampleTrades i) b ∂calmLaw := by
+  constructor
+  · rw [show calmMarket.𝓕 1 = _ from Market.dateFiltration_of_not_lt (lt_irrefl (1 : ℝ≥0))]
+    exact Measurable.of_discrete
+  · refine fun A _ ↦ integral_congr_ae (ae_restrict_of_ae (calm_ae ?_))
+    rw [calmDeflator, calmRemaining_reveal, one_mul]
+    rcases hW with rfl | rfl <;> norm_num [revealedStock]
+
+/-- At the reveal date the stress law is not absolutely continuous on the information, and the
+two admissible marks have different stressed expected exposures, 4 and 0. -/
+theorem stressedExposure_depends_on_mark :
+    ¬ stressLaw.trim (calmMarket.𝓕.le 1) ≪ calmLaw.trim (calmMarket.𝓕.le 1) ∧
+      CVA.expectedExposure (fun _ b ↦ revealedStock b - 4) stressLaw 1 = 4 ∧
+      CVA.expectedExposure (fun _ _ ↦ -2) stressLaw 1 = 0 := by
+  refine ⟨fun h ↦ ?_, ?_, ?_⟩
+  · have hm : MeasurableSet[calmMarket.𝓕 1] {true} := by
+      rw [show calmMarket.𝓕 1 = _ from Market.dateFiltration_of_not_lt (lt_irrefl (1 : ℝ≥0))]
+      exact MeasurableSet.of_discrete
+    have h0 : calmLaw.trim (calmMarket.𝓕.le 1) {true} = 0 := by
+      rw [trim_measurableSet_eq (calmMarket.𝓕.le 1) hm]
+      simp [calmLaw]
+    have h1 := h h0
+    rw [trim_measurableSet_eq (calmMarket.𝓕.le 1) hm] at h1
+    simp [stressLaw] at h1
+  · rw [CVA.expectedExposure, stress_integral]
+    norm_num [revealedStock]
+  · rw [CVA.expectedExposure, stress_integral]
+    norm_num
+
+/-- With default at the reveal date and recovery one half, the stressed default-loss value
+after one unit of collateral is 3/2 for the pathwise mark and 0 for the constant mark. For
+either mark the collateral does not raise it. -/
+theorem stressedDefaultLoss_atReveal :
+    CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ b ↦ revealedStock b - 4 - 1)
+        (fun _ ↦ 1) 1 (1 / 2) = 3 / 2 ∧
+      CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ _ ↦ -2 - 1)
+        (fun _ ↦ 1) 1 (1 / 2) = 0 ∧
+      ∀ W : Bool → ℝ,
+        CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ b ↦ W b - 1)
+            (fun _ ↦ 1) 1 (1 / 2) ≤
+          CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ b ↦ W b)
+            (fun _ ↦ 1) 1 (1 / 2) := by
+  have hv (V : ℝ≥0 → Bool → ℝ) :
+      CVA.valueOfDefaultLoss stressLaw calmMarket.deflator V (fun _ ↦ 1) 1 (1 / 2) =
+        1 / 2 * max (V 1 true) 0 := by
+    rw [CVA.valueOfDefaultLoss_eq_integral, stress_integral,
+      indicator_of_mem (show true ∈ {v : Bool | (1 : ℝ≥0) ≤ 1} from le_refl (1 : ℝ≥0)),
+      calmDeflator, one_mul]
+  refine ⟨?_, ?_, fun W ↦ ?_⟩
+  · rw [hv]
+    norm_num [revealedStock]
+  · rw [hv]
+    norm_num
+  · exact CVA.valueOfDefaultLoss_mono (fun t b ↦ (calmMarket.deflator_pos t b).le) (by norm_num)
+      (.of_forall fun _ _ ↦ rfl) (.of_forall fun _ _ ↦ sub_le_self _ zero_le_one)
+      Integrable.of_finite
 
 end MathFinLib.Examples.CounterpartyRisk

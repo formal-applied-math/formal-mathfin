@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Risk.Delbaen
+public import MathFinLib.Risk.DelbaenFatou
 public import MathFinLib.Risk.ExpectedShortfall
 
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
@@ -26,6 +26,9 @@ each bounded loss. The converse of the Delbaen representation then yields the Fa
 * `isGreatest_expectedShortfall_riskRepresentingDensities` gives attainment of the
   upper expectation on bounded losses.
 * `expectedShortfall_hasFatouProperty` proves the Fatou property.
+* `tendsto_expectedShortfall_of_monotone` and
+  `expectedShortfall_le_liminf_of_tendstoInMeasure` give continuity along increasing losses and
+  lower semicontinuity under convergence in probability.
 
 ## References
 
@@ -42,8 +45,8 @@ expected shortfall, coherent risk measure, density cap, Fatou property, MSC 91G7
 
 namespace MathFinLib
 
-open MeasureTheory Set
-open scoped ENNReal
+open MeasureTheory Filter Set
+open scoped ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
 
@@ -115,5 +118,27 @@ theorem expectedShortfall_hasFatouProperty {α : ℝ} (hα : α ∈ Ioo 0 1) :
     HasFatouProperty (fun X : Lp ℝ ∞ P ↦ expectedShortfall X P α) :=
   hasFatouProperty_of_isLUB_riskRepresentingDensities
     (fun X ↦ (isGreatest_expectedShortfall_riskRepresentingDensities X hα).isLUB)
+
+private theorem expectedShortfall_monotone_bounded {α : ℝ} (hα : α ∈ Ioo 0 1) :
+    Monotone (fun X : Lp ℝ ∞ P ↦ expectedShortfall X P α) :=
+  (expectedShortfall_isCoherentRiskMeasure (P := P) hα).on_bounded_losses.1
+
+/-- Expected shortfall is continuous along bounded losses increasing to their limit, so the
+capital of a loss is the limit of the capital of its truncations from below. -/
+theorem tendsto_expectedShortfall_of_monotone {α : ℝ} (hα : α ∈ Ioo 0 1)
+    {X : ℕ → Lp ℝ ∞ P} {Y : Lp ℝ ∞ P} (hX : Monotone X)
+    (ht : ∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 (Y ω))) :
+    Tendsto (fun n ↦ expectedShortfall (X n) P α) atTop (𝓝 (expectedShortfall Y P α)) :=
+  (expectedShortfall_hasFatouProperty hα).tendsto_of_monotone
+    (expectedShortfall_monotone_bounded hα) hX ht
+
+/-- Expected shortfall is lower semicontinuous along bounded losses converging in
+probability. -/
+theorem expectedShortfall_le_liminf_of_tendstoInMeasure {α : ℝ} (hα : α ∈ Ioo 0 1)
+    {X : ℕ → Lp ℝ ∞ P} {Y : Lp ℝ ∞ P} (hb : ∃ C, ∀ n, ‖X n‖ ≤ C)
+    (ht : TendstoInMeasure P (fun n ↦ (X n : Ω → ℝ)) atTop Y) :
+    expectedShortfall Y P α ≤ liminf (fun n ↦ expectedShortfall (X n) P α) atTop :=
+  (expectedShortfall_hasFatouProperty hα).le_liminf_of_tendstoInMeasure
+    (expectedShortfall_monotone_bounded hα) hb ht
 
 end MathFinLib
