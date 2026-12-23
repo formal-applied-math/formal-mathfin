@@ -40,6 +40,10 @@ For market pricing, the measure is a pricing measure on the claim's horizon.
   intervening payments.
 * `Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment`: add the known current
   payment to the ex-dividend price.
+* `Market.deflator_mul_priceAt_ae_eq_deflatedGains`: the deflated conditional price of a whole
+  contract is its deflated gains.
+* `Market.CashflowValueInputs.pay`, `Market.CashflowValueInputs.both`: the hypotheses for a
+  single payment, and for two contracts held together.
 * `Market.priceAt_eq_exDividendPriceAt_add_paid`: the existing whole-contract conditional
   price decomposes into ex-dividend value and the paid amount, both in date-`t` units.
 * `Market.CashflowValueInputs.payFlows`: the analytic hypotheses for a payment schedule.
@@ -241,18 +245,27 @@ theorem cumDividendPriceAt_eq_exDividendPriceAt_add_payment (t : ℝ≥0)
   rw [hω, Pi.add_apply, add_div, mul_comm (M.deflator t ω),
     mul_div_cancel_right₀ _ (M.deflator_pos t ω).ne', add_comm]
 
+/-- The deflated conditional price of a whole contract at `t` is its deflated gains: the
+deflated ex-dividend value plus the deflated payments already made. -/
+theorem deflator_mul_priceAt_ae_eq_deflatedGains {c' : Contract ι}
+    (h : M.CashflowValueInputs Q c') (t : ℝ≥0) :
+    (fun ω ↦ M.deflator t ω * M.priceAt Q t c' ω) =ᵐ[Q] M.deflatedGains Q c' t := by
+  filter_upwards [deflatedGains_ae_eq_condExp h t] with ω hω
+  rw [hω, M.deflator_mul_priceAt]
+  rfl
+
 /-- The existing whole-contract conditional price at `t` is the ex-dividend price plus
 payments made through `t`, with the latter also expressed in date-`t` units. -/
 theorem priceAt_eq_exDividendPriceAt_add_paid {c' : Contract ι}
     (h : M.CashflowValueInputs Q c') (t : ℝ≥0) :
     M.priceAt Q t c' =ᵐ[Q] M.exDividendPriceAt Q t c' +
       fun ω ↦ M.paidPV t c' ω / M.deflator t ω := by
-  filter_upwards [deflatedGains_ae_eq_condExp h t] with ω hω
-  change M.paidPV t c' ω + M.deflator t ω * M.exDividendPriceAt Q t c' ω =
-    Q[M.cashflowPV c' | M.𝓕 t] ω at hω
-  change Q[M.cashflowPV c' | M.𝓕 t] ω / M.deflator t ω = _
-  rw [← hω, add_div, mul_comm (M.deflator t ω), mul_div_cancel_right₀ _ (M.deflator_pos t ω).ne']
-  exact add_comm _ _
+  filter_upwards [deflator_mul_priceAt_ae_eq_deflatedGains h t] with ω hω
+  change M.deflator t ω * M.priceAt Q t c' ω =
+    M.paidPV t c' ω + M.deflator t ω * M.exDividendPriceAt Q t c' ω at hω
+  rw [Pi.add_apply]
+  refine mul_left_cancel₀ (M.deflator_pos t ω).ne' (hω.trans ?_)
+  rw [mul_add, mul_div_cancel₀ _ (M.deflator_pos t ω).ne', add_comm]
 
 /-- The deflated ex-dividend price at `s` is the conditional expectation of deflated
 payments in `(s, t]` plus the deflated continuation value at `t`. -/
@@ -284,6 +297,50 @@ theorem exDividendPriceAt_eq_zero_of_dates_le (t : ℝ≥0)
   change Q[M.remainingPV t c | M.𝓕 t] ω / M.deflator t ω = 0
   rw [hv, condExp_zero]
   exact zero_div _
+
+/-- A single payment at `d`, observed by `d` and with integrable deflated value, satisfies
+the cashflow valuation hypotheses. -/
+theorem CashflowValueInputs.pay {d : ℝ≥0} {a : Payoff ι} (hobs : ∀ p ∈ a.obsList, p.2 ≤ d)
+    (hint : Integrable (fun ω ↦ M.deflator d ω * a.eval (scenarioAt M.asset ω)) Q) :
+    M.CashflowValueInputs Q (Contract.pay d a) := by
+  have hpaid (t : ℝ≥0) : M.paidPV t (Contract.pay d a) =
+      if d ≤ t then fun ω ↦ M.deflator d ω * a.eval (scenarioAt M.asset ω) else 0 := by
+    funext ω
+    rw [paidPV, HasCashflows.paidPV, HasCashflows.pathPV_contract, Contract.pathPV_pay]
+    split_ifs <;> simp
+  refine ⟨?_, fun t ↦ ?_, fun t ↦ ?_⟩
+  · refine hint.congr (.of_forall fun ω ↦ ?_)
+    rw [cashflowPV, HasCashflows.pathPV_contract, Contract.pathPV_pay]
+  · rw [hpaid]
+    split_ifs
+    exacts [hint, integrable_zero _ _ _]
+  · change StronglyMeasurable[M.𝓕 t] (M.paidPV t (Contract.pay d a))
+    rw [hpaid]
+    split_ifs with h
+    · exact (((M.stronglyMeasurable_deflator d).measurable.mul
+        (a.measurable_eval_of_obsList_le M.asset
+          (fun j u ↦ (M.asset_adapted j u).measurable) hobs)).stronglyMeasurable).mono
+        (M.𝓕.mono h)
+    · exact stronglyMeasurable_zero
+
+/-- The cashflow valuation hypotheses are closed under holding two contracts together. -/
+theorem CashflowValueInputs.both {c d : Contract ι} (hc : M.CashflowValueInputs Q c)
+    (hd : M.CashflowValueInputs Q d) : M.CashflowValueInputs Q (c.both d) := by
+  have htot : M.cashflowPV (c.both d) = M.cashflowPV c + M.cashflowPV d := by
+    funext ω
+    simp only [cashflowPV, Pi.add_apply, HasCashflows.pathPV_contract, Contract.pathPV_both]
+  have hpaid (t : ℝ≥0) : M.paidPV t (c.both d) = M.paidPV t c + M.paidPV t d := by
+    funext ω
+    simp only [paidPV, HasCashflows.paidPV, Pi.add_apply, HasCashflows.pathPV_contract,
+      Contract.pathPV_both]
+  refine ⟨?_, fun t ↦ ?_, fun t ↦ ?_⟩
+  · rw [htot]
+    exact hc.total_integrable.add hd.total_integrable
+  · rw [hpaid]
+    exact (hc.paid_integrable t).add (hd.paid_integrable t)
+  · change StronglyMeasurable[M.𝓕 t] (M.paidPV t (c.both d))
+    rw [hpaid]
+    exact (hc.paid_adapted t).add (hd.paid_adapted t)
 
 section Schedule
 

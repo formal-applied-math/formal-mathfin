@@ -78,36 +78,18 @@ theorem priceDividendRatio_valuation
   have hknownV : ∀ i, Measurable[F i] (V i) := fun i => measurable_const.mul (hknown i)
   have hstep : ∀ i, (1+k i) • V i =ᵐ[M] M[CF (i+1) + V (i+1) | F i] := by
     intro i
-    have hpay : CF (i+1) + V (i+1) = (1+A (i+1)) • CF (i+1) := by
-      funext ω
-      change CF (i + 1) ω + A (i + 1) * CF (i + 1) ω = (1 + A (i + 1)) * CF (i + 1) ω
-      ring
-    rw [hpay]
-    filter_upwards [condExp_smul (μ := M) (1+A (i+1)) (CF (i+1)) (F i), hg i] with ω hs hc
-    change (M[(1 + A (i + 1)) • CF (i + 1) | F i]) ω =
+    filter_upwards [condExp_payoff_of_deterministic_ratio (F := F) (V := V) (M := M)
+      (Filter.EventuallyEq.refl _ (A (i + 1) • CF (i + 1))), hg i] with ω hs hc
+    change (M[CF (i + 1) + V (i + 1) | F i]) ω =
       (1 + A (i + 1)) * (M[CF (i + 1) | F i]) ω at hs
     change (M[CF (i + 1) | F i]) ω = (1 + g i) * CF i ω at hc
-    change (1 + k i) * (A i * CF i ω) = (M[(1 + A (i + 1)) • CF (i + 1) | F i]) ω
-    rw [hs, hc]
-    calc
-      _ = ((1+k i)*A i)*CF i ω := by ring
-      _ = _ := by rw [hA i]; ring
+    change (1 + k i) * (A i * CF i ω) = (M[CF (i + 1) + V (i + 1) | F i]) ω
+    rw [hs, hc, ← mul_assoc, hA i, mul_assoc]
   refine ⟨hV, hknownV, hstep, ?_⟩
   intro t
   apply (infinite_proportional_value_iff_transversality
     hCF hV (hknown t) (hknownV t) hg hk hstep (hL t)).mp
   exact ae_of_all M fun _ => rfl
-
-/-- Factor the first period out of a deterministic discount denominator. -/
-private theorem discountDenom_head_for_existence (k : ℕ → ℝ) (t n : ℕ) :
-    discountDenom k t (t+1+n) = (1+k t)*discountDenom k (t+1) (t+1+n) := by
-  induction n with
-  | zero =>
-    simp only [Nat.add_zero, discountDenom_succ k (le_refl t), discountDenom_self,
-      one_mul, mul_one]
-  | succ n ih =>
-    rw [Nat.add_succ, discountDenom_succ k (by omega : t ≤ t + 1 + n),
-      discountDenom_succ k (Nat.le_add_right (t+1) n), ih, mul_assoc]
 
 /-- First-period decomposition of a finite price-dividend ratio. -/
 private theorem priceDividendRatio_head (g k : ℕ → ℝ)
@@ -119,7 +101,11 @@ private theorem priceDividendRatio_head (g k : ℕ → ℝ)
         (discountDenom g (t+1) (t+1+j) / discountDenom k (t+1) (t+1+j)) := by
     have hd : discountDenom k (t + 1) (t + 1 + j) ≠ 0 :=
       discountDenom_ne_zero (T := t + 1 + j) (fun i _ => hk i) le_rfl
-    rw [discountDenom_head_for_existence g t j, discountDenom_head_for_existence k t j]
+    have head (x : ℕ → ℝ) : discountDenom x t (t + 1 + j) =
+        (1 + x t) * discountDenom x (t + 1) (t + 1 + j) := by
+      rw [← discountDenom_mul_consecutive x (Nat.le_succ t) (Nat.le_add_right _ j),
+        Nat.succ_eq_add_one, discountDenom_succ x le_rfl, discountDenom_self, one_mul]
+    rw [head g, head k]
     field_simp [hk t, hd]
   induction n with
   | zero =>

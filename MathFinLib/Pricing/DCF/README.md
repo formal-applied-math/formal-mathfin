@@ -133,7 +133,7 @@ Since $1+A_{t+1}$ is deterministic and strictly positive, it can be cancelled wh
 
 We will apply the same argument to the **unlevered** cash flows in Section 9.
 
-*Lean:* [`growthAdjustedCashFlow_martingale`](MartingaleCashFlows.lean#L89) · [`cost_of_growth_ratio`](LaitenbergerLoeffler.lean#L68) · [`growth_of_cost_ratio`](LaitenbergerLoeffler.lean#L85) · [`valuation_proportional_to_cashFlow`](ProportionalValue.lean#L55) · [`condExp_cashFlow_riskNeutral_eq_subjective`](CashFlowChangeOfMeasure.lean#L55) · [`valuation_equivalence_finite`](ValuationEquivalence.lean#L126)
+*Lean:* [`growthAdjustedCashFlow_martingale`](MartingaleCashFlows.lean#L89) · [`cost_of_growth_ratio`](LaitenbergerLoeffler.lean#L57) · [`growth_of_cost_ratio`](LaitenbergerLoeffler.lean#L74) · [`valuation_proportional_to_cashFlow`](ProportionalValue.lean#L69) · [`condExp_cashFlow_riskNeutral_eq_subjective`](CashFlowChangeOfMeasure.lean#L57) · [`valuation_equivalence_finite`](ValuationEquivalence.lean#L126)
 
 ## 4. Firms with an infinite life
 
@@ -182,7 +182,7 @@ Then the following statements are equivalent:
 
 For the first implication, divide the converging finite payment sums by the current nonzero cash flow. The ratios are limits of deterministic sums. The one-step cancellation in Section 3 gives statement 3, and iterated conditioning gives statement 4. The cutoff argument brings us back to P-transversality. Without Q-transversality the last step would lack its premise.
 
-*Lean:* [`valuation_eq_iff_conditional_transversality`](DCFValueUniqueness.lean#L51) · [`riskNeutral_value_unique`](DeflatedTransversality.lean#L94) · [`infinite_valuation_iff_conditional_transversality`](Transversality.lean#L241) · [`transversality_iff_of_termwise`](TermwiseTransversality.lean#L85) · [`perpetual_equivalences`](PerpetualEquivalences.lean#L122)
+*Lean:* [`valuation_eq_iff_conditional_transversality`](DCFValueUniqueness.lean#L51) · [`riskNeutral_value_unique`](DeflatedTransversality.lean#L96) · [`infinite_valuation_iff_conditional_transversality`](Transversality.lean#L241) · [`transversality_iff_of_termwise`](TermwiseTransversality.lean#L85) · [`perpetual_equivalences`](PerpetualEquivalences.lean#L119)
 
 ### Gordon–Shapiro and a counterexample
 
@@ -206,6 +206,8 @@ Consider the countable exit tree in [`PositiveMartingaleExample`](PositiveMartin
 
 The initial price is two. Under $P$, each expected payment is one, so discounting at a gross rate of two gives one. The missing unit is precisely the limit in the second row. The failure is visible even in the valuation of the first payment. Lean computes conditional means directly on the information sets of the tree. A separate example in [`ConstantCostCounterexample`](ConstantCostCounterexample.lean) uses measure-theoretic conditional expectations and nonnegative payments.
 
+[`ExitLaw`](ExitLaw.lean) builds the two laws of this tree as probability measures and shows that Mathlib's conditional expectations are the averages used above. The deflated price is then not uniformly integrable under $P$, the fundamental value under $P$ is the payment $C_t$, and the difference $2^{-t}(V_t-C_t)$ is a nonnegative $P$-martingale.
+
 ### Two sufficient conditions for P-transversality
 
 **Bounded price-dividend ratios.** Suppose prices are nonnegative, gross costs are positive and $V_s\leq A C_s$ at every future date for a fixed finite $A\gt 0$. The part of the payoff represented by the next price is bounded by $A/(1+A)$ times the total payoff. Iterating this bound gives
@@ -219,7 +221,7 @@ This argument requires no change of measure. The bound itself implies nonnegativ
 
 **Bounded likelihood ratio.** Alternatively, assume Q-transversality, nonnegative prices, integrable discounted values, equivalent measures, $0\lt dP/dQ\leq M$ for a finite constant $M$, and $k_j\geq r_{f,j}$ with positive gross factors. The conditional change of measure bounds the subjective term by the risk-neutral term times $M/E_t^Q[dP/dQ]$. For fixed $t$ this factor is finite almost surely and independent of the horizon. The direction of the density bound matters.
 
-*Lean:* [`gordon_growth_iff_transversality`](GordonGrowth.lean#L222) · [`first_payment`](PositiveMartingaleExample.lean#L268) · [`both_limits`](PositiveMartingaleExample.lean#L288) · [`geometric_bound`](BoundedPriceDividend.lean#L80) · [`subjective_conditional_transversality_of_bounded_density`](PerpetualAdjustmentProof.lean#L118)
+*Lean:* [`gordon_growth_iff_transversality`](GordonGrowth.lean#L222) · [`first_payment`](PositiveMartingaleExample.lean#L268) · [`both_limits`](PositiveMartingaleExample.lean#L288) · [`geometric_bound`](BoundedPriceDividend.lean#L80) · [`subjective_conditional_transversality_of_bounded_density`](PerpetualAdjustmentProof.lean#L54)
 
 ## 5. Corporate income tax and debt
 
@@ -294,7 +296,7 @@ $$
 
 This is exactly the condition under which discounting the net payments to creditors recovers $D_t$. It removes the last term of the cutoff identity. It does not establish convergence of the tax shield. The perpetual Fernández theorem assumes a finite limit for the tax shield and identifies the limit of current tax-weighted debt plus discounted debt changes. The firm-value argument above supplies that limit when both firm values are Q-transversal.
 
-*Lean:* [`taxShield`](TaxShield.lean#L178) · [`modiglianiMiller_withTaxes`](TaxShield.lean#L268) · [`modiglianiMiller_withTaxes_perpetual`](TaxShield.lean#L309) · [`taxShield_eq_debtChanges_withContinuation`](TaxShield.lean#L362) · [`fernandezTheorem`](TaxShield.lean#L437) · [`debtPolicyTransversality_iff_valuation`](TaxShield.lean#L554) · [`fernandezTheorem_perpetual`](TaxShield.lean#L585)
+*Lean:* [`taxShield`](TaxShield.lean#L178) · [`modiglianiMiller_withTaxes`](TaxShield.lean#L268) · [`modiglianiMiller_withTaxes_perpetual`](TaxShield.lean#L309) · [`taxShield_eq_debtChanges_withContinuation`](TaxShield.lean#L362) · [`fernandezTheorem`](TaxShield.lean#L437) · [`debtPolicyTransversality_iff_valuation`](TaxShield.lean#L510) · [`fernandezTheorem_perpetual`](TaxShield.lean#L543)
 
 ## 7. Adjusted present value
 
@@ -309,7 +311,7 @@ The tax-shield theorem evaluates the sum; the decomposition in Section 6 supplie
 
 A fixed debt amount and a fixed debt ratio are different policies. When the value of the firm changes, a firm following the second policy generally has to change the amount borrowed.
 
-*Lean:* [`myersTheorem`](TaxShield.lean#L471) · [`myersTheorem_perpetual_constantDebt`](TaxShield.lean#L621)
+*Lean:* [`myersTheorem`](TaxShield.lean#L471) · [`myersTheorem_perpetual_constantDebt`](TaxShield.lean#L580)
 
 ## 8. FTE, TCF and WACC
 
@@ -422,7 +424,7 @@ $$
 
 These substitutions use the stated identities, not an additional determinism assumption. Under the finite-life market-value financing assumptions, imposing the Modigliani–Miller adjustment $w_t=k_t^u(1-\tau l_t)$ leads to a contradiction if $\tau l_t(k_t^u-r_{f,t})\ne 0$ at any date (Theorem 2.14). This does not refute Modigliani–Miller under its own financing assumptions.
 
-*Lean:* [`MarketValueFinancingInputs`](AdjustmentFormulas.lean#L181) · [`marketValueFinancing_pricingStep`](AdjustmentFormulas.lean#L151) · [`milesEzzell_from_unlevered`](AdjustmentFormulas.lean#L225) · [`milesEzzell_from_wacc`](AdjustmentFormulas.lean#L246) · [`milesEzzell_equity_adjustment`](AdjustmentFormulas.lean#L260) · [`milesEzzell_tcf_adjustment`](AdjustmentFormulas.lean#L289) · [`modiglianiMiller_adjustment_inconsistent`](AdjustmentFormulas.lean#L334)
+*Lean:* [`MarketValueFinancingInputs`](AdjustmentFormulas.lean#L153) · [`marketValueFinancing_pricingStep`](AdjustmentFormulas.lean#L123) · [`milesEzzell_from_unlevered`](AdjustmentFormulas.lean#L197) · [`milesEzzell_from_wacc`](AdjustmentFormulas.lean#L218) · [`milesEzzell_equity_adjustment`](AdjustmentFormulas.lean#L232) · [`milesEzzell_tcf_adjustment`](AdjustmentFormulas.lean#L261) · [`modiglianiMiller_adjustment_inconsistent`](AdjustmentFormulas.lean#L306)
 
 ## 10. Market-value financing over an infinite horizon
 
@@ -468,7 +470,9 @@ For constant parameters, put $b=r_f(1-\tau l)$. If $0\leq 1+g^Q\lt 1+b$, the val
 
 When the unlevered payment identity gives $1+g^Q=(1+g)(1+r_f)/(1+k^u)$, positive gross factors and the Miles–Ezzell formula turn $g^Q\lt b$ into $g\lt w$. This is a convergence test for the construction, not a substitute for the boundary condition on an arbitrary candidate price.
 
-*Lean:* [`ordinary_transversality`](MilesEzzellDeterministicExample.lean#L67) · [`debt_ordinary_transversality`](MilesEzzellDeterministicExample.lean#L105) · [`adjusted_continuation_dcf`](MilesEzzellDeterministicExample.lean#L82) · [`milesEzzell_values_eq_iff_adjusted_transversality`](MilesEzzellUniqueness.lean#L49) · [`milesEzzell_variable_value_exists`](MilesEzzellExistence.lean#L163) · [`milesEzzell_constant_value_exists`](MilesEzzellExistence.lean#L188) · [`milesEzzell_growth_condition_iff`](MilesEzzellExistence.lean#L217)
+When prices and payments are nonnegative and the adjusted gross factors are positive, [`AdjustedContinuation`](AdjustedContinuation.lean) identifies the part of a price not accounted for by its payments with the limit of the discounted expected future price. It makes the remainder in the one-period Miles–Ezzell correction that continuation. It does not show that the continuation vanishes.
+
+*Lean:* [`ordinary_transversality`](MilesEzzellDeterministicExample.lean#L67) · [`debt_ordinary_transversality`](MilesEzzellDeterministicExample.lean#L105) · [`adjusted_continuation_dcf`](MilesEzzellDeterministicExample.lean#L82) · [`milesEzzell_values_eq_iff_adjusted_transversality`](MilesEzzellUniqueness.lean#L49) · [`milesEzzell_variable_value_exists`](MilesEzzellExistence.lean#L149) · [`milesEzzell_constant_value_exists`](MilesEzzellExistence.lean#L174) · [`milesEzzell_growth_condition_iff`](MilesEzzellExistence.lean#L203) · [`value_eq_ratio_add_continuationValue`](AdjustedContinuation.lean) · [`milesEzzell_residual_continuationValue`](AdjustedContinuation.lean)
 
 ### Passing from one cost of capital to the other
 
@@ -491,7 +495,7 @@ In each row, the first valuation gives a deterministic price-dividend ratio and 
 
 Miles and Ezzell (1985, pp. 1488–1489, eqs. 19–22) pass from a finite sum to a level perpetuity with constant expected future firm values. Here we state separately the convergence and transversality hypotheses used in the infinite-horizon proofs.
 
-*Lean:* [`milesEzzell_perpetual_from_unlevered`](PerpetualAdjustmentProof.lean#L242) · [`milesEzzell_perpetual_from_wacc_of_adjusted_pricing`](PerpetualAdjustmentProof.lean#L303) · [`milesEzzell_residual_identity`](MilesEzzellResidual.lean#L108)
+*Lean:* [`milesEzzell_perpetual_from_unlevered`](PerpetualAdjustmentProof.lean#L178) · [`milesEzzell_perpetual_from_wacc_of_adjusted_pricing`](PerpetualAdjustmentProof.lean#L239) · [`milesEzzell_residual_identity`](MilesEzzellResidual.lean#L47)
 
 ## 11. References
 
@@ -515,9 +519,9 @@ The links above point to individual declarations. To read the proofs in context,
 | 2. Costs and finite sums | [`CostOfCapital`](CostOfCapital.lean) · [`DiscountFactors`](DiscountFactors.lean) · [`ContinuationValue`](ContinuationValue.lean) · [`MarketValue`](MarketValue.lean) · [`Corollaries`](Corollaries.lean) |
 | 3. Conditional growth and payments | [`MartingaleCashFlows`](MartingaleCashFlows.lean) · [`ProportionalValue`](ProportionalValue.lean) · [`LaitenbergerLoeffler`](LaitenbergerLoeffler.lean) · [`CashFlowChangeOfMeasure`](CashFlowChangeOfMeasure.lean) · [`ValuationEquivalence`](ValuationEquivalence.lean) |
 | 4. Boundary conditions | [`Transversality`](Transversality.lean) · [`DeflatedTransversality`](DeflatedTransversality.lean) · [`DCFValueUniqueness`](DCFValueUniqueness.lean) · [`TermwiseTransversality`](TermwiseTransversality.lean) · [`PerpetualEquivalences`](PerpetualEquivalences.lean) · [`GordonGrowth`](GordonGrowth.lean) |
-| 4. Examples and sufficient conditions | [`PositiveMartingaleExample`](PositiveMartingaleExample.lean) · [`ConstantCostCounterexample`](ConstantCostCounterexample.lean) · [`BoundedPriceDividend`](BoundedPriceDividend.lean) · [`PerpetualAdjustmentProof`](PerpetualAdjustmentProof.lean) |
+| 4. Examples and sufficient conditions | [`PositiveMartingaleExample`](PositiveMartingaleExample.lean) · [`ConstantCostCounterexample`](ConstantCostCounterexample.lean) · [`ExitLaw`](ExitLaw.lean) · [`BoundedPriceDividend`](BoundedPriceDividend.lean) · [`PerpetualAdjustmentProof`](PerpetualAdjustmentProof.lean) |
 | 5. Tax and default-free debt | [`FirmIncomeTax`](FirmIncomeTax.lean) · [`TaxShield`](TaxShield.lean) |
 | 6–7. Tax shields, Fernández and Myers | [`TaxShield`](TaxShield.lean) |
 | 8. Payments, values and rates | [`TaxedValuation`](TaxedValuation.lean) |
 | 9. Finite-life adjustments | [`AdjustmentFormulas`](AdjustmentFormulas.lean) |
-| 10. Infinite-life financing | [`MilesEzzellDeterministicExample`](MilesEzzellDeterministicExample.lean) · [`MilesEzzellExistence`](MilesEzzellExistence.lean) · [`MilesEzzellUniqueness`](MilesEzzellUniqueness.lean) · [`PerpetualAdjustmentProof`](PerpetualAdjustmentProof.lean) · [`MilesEzzellResidual`](MilesEzzellResidual.lean) |
+| 10. Infinite-life financing | [`MilesEzzellDeterministicExample`](MilesEzzellDeterministicExample.lean) · [`MilesEzzellExistence`](MilesEzzellExistence.lean) · [`MilesEzzellUniqueness`](MilesEzzellUniqueness.lean) · [`PerpetualAdjustmentProof`](PerpetualAdjustmentProof.lean) · [`MilesEzzellResidual`](MilesEzzellResidual.lean) · [`AdjustedContinuation`](AdjustedContinuation.lean) |
