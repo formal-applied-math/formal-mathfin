@@ -37,8 +37,8 @@ is `fxForward` at the market's own rates
 assumption, not assumed. What is not derived: lognormality and the pricing link are
 hypotheses, and no stochastic differential equation is stated — the drift is the
 parameter `μ` of the lognormal move, as in Bagaria's equations (17.1)–(17.2) reduced
-to its conclusion. The domestic and foreign risk-neutral spot SDEs with the
-differential drift are eqs. (35)–(36) of the vanna-volga paper, where they are an
+to its conclusion. The domestic and foreign
+risk-neutral spot SDEs are eqs. (35)–(36) of the vanna-volga paper, where they are an
 input.
 
 ## Main results

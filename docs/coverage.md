@@ -405,7 +405,7 @@ One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), one m
 `MathFinLib/Models/Forwards/FxForwardMarket.lean` (Bagaria, *Notes on Fixed Income Derivative
 Pricing*, ch. 17, Calculation 17.1, eqs. (17.1)–(17.3); Hull, *Options, Futures, and Other
 Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Volga methods applied to
-FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)). The corpus counts go 1184 to 1185.
+FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)). The corpus counts go 1349 to 1350.
 
 `market_covered_interest_parity_bond_ratio`: in a finite-state market priced under a finite
 measure (`Market.price`), the forward paying the spot minus `F` at `T` is worth zero exactly at
