@@ -147,6 +147,12 @@ homogeneity and subadditivity as four hypotheses. They now take one,
 `IsCoherentOnBoundedLosses ρ`, with the fields `mono`, `add_const`, `const_mul` and `add_le`.
 `delbaen_representation` takes `ρ` implicitly.
 
+### The down-and-out call
+
+| Earlier API | Current API |
+|---|---|
+| `value_continuousDownOutCall_of_carry`, `value_continuousDownOutCall`, `value_continuousDownOutCall_eq_image`, `value_continuousDownOutCall_dividends_eq_image`, `knockInValue_gbm_eq_image` with `H < S` | Same names with `H ≤ S`. A caller that has `h : H < S` passes `h.le`. |
+
 ### Worked examples
 
 | Earlier API | Current API |

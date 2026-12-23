@@ -449,6 +449,7 @@ graph TD
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
   sabrModel["The SABR model absorbed at zero"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
+  barrierImagePayoff["The image formula for a knocked-out payoff"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
   brownianUnhedgeableClaim["One bounded claim witnesses both failures"]:::proved
@@ -456,7 +457,6 @@ graph TD
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
   cashflowCutoffRecursion["Cutoff valuation of a dated claim"]:::proved
   comonotoneWorstCase["The comonotone coupling is the worst case for expected shortfall"]:::proved
-  continuousDownOutValue["Reflection and the continuously monitored cashflow"]:::proved
   contractExposureScenarioVersion["Scenario exposure is invariant across conditional pricing versions"]:::proved
   dcfFundamentalContinuation["The residual is the limit of expected continuation"]:::proved
   dcfFundamentalRecursion["Fundamental value satisfies the deflated pricing recursion"]:::proved
@@ -519,13 +519,12 @@ graph TD
   bsPricingMeasureUniqueGeneral["Black–Scholes uniqueness for every pricing measure"]:::proved
   cashflowStoppingCutoffRecursion["Dated cashflow valuation through a stopping time"]:::proved
   cdsSpreadExposureCorrection["One-period CDS spread and the dependence correction"]:::proved
-  continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
+  continuousDownOutValue["Reflection and the continuously monitored cashflow"]:::proved
   counterpartyCollateralMonotone["Collateral raises the signed counterparty adjustment"]:::proved
   dcfAdjustedContinuation["Value as a price-dividend ratio plus the discounted continuation"]:::proved
   dcfFundamentalResidual["The residual of a deflated firm value is a nonnegative martingale"]:::proved
   dcfFundamentalTransversality["Transversality selects the fundamental value"]:::proved
   dcfHedgeAccount["The DCF value is what the hedge account holds"]:::proved
-  dividendDownOutCall["Barrier reflection with a continuous dividend yield"]:::proved
   dynamicMarketGridSuperhedging["Dynamic superhedging in the sampled market"]:::proved
   dynamicSuperhedgeAttainment["Attainment of the dynamic hedging cost"]:::proved
   equicorrelatedGaussianEsMinimum["Equal weights minimize expected shortfall under equicorrelation"]:::proved
@@ -555,16 +554,20 @@ graph TD
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
   americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
   americanPutSmoothBoundary["The American put price solves the free-boundary problem with a smooth boundary"]:::proved
+  binaryBarrierPrices["The Rubinstein–Reiner binary barrier formulas are prices"]:::proved
   blackScholesFundedCallStrip["The funded hedge of a strip of Black-Scholes calls"]:::proved
   brownianClaimReplication["Replication at a proposed price"]:::proved
   bsCallWealth["The admissible wealth process for a Black–Scholes call"]:::proved
   bsDiscountedStock["Discounted Black–Scholes stock"]:::proved
+  continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
   dcfMilesEzzellContinuation["The Miles–Ezzell correction on the discounted continuation"]:::proved
+  dividendDownOutCall["Barrier reflection with a continuous dividend yield"]:::proved
   finiteOptionalDecomposition["Optional decomposition on a finite state space"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
   hjmDriftCondition["HJM drift condition"]:::proved
   itoFormulaFamilyC12["Itô's formula for $C^{1,2}$ functions of a family state"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
+  partialBarrierCallPrice["The Heynen–Kat partial-time barrier formula is a price"]:::proved
   sabrRightTailCorrection["SABR right tail: the $k^{3/2}$ correction"]:::proved
   bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
@@ -648,7 +651,6 @@ graph TD
   subgraph frontier_valuationDiffusions["⏳ frontier · Valuation · Black–Scholes and Bachelier"]
     asianConditioningBound["Conditional variance of the average-strike payoff difference"]:::frontier
     barrierLookbackClosedForms["The floating-strike lookback call in closed form"]:::frontier
-    binaryBarrierPrices["Binary and partial-time barrier formulas are prices"]:::frontier
     finiteDifferenceScheme["Finite-difference schemes for the Black–Scholes equation"]:::frontier
     twoAssetOptionFormulas["Heynen–Kat two-asset barrier option at any correlation"]:::frontier
   end
@@ -1748,6 +1750,12 @@ graph TD
   continuousSecondFtap --> bachelierPricingLaw
   isometryExtension --> bachelierPricingLaw
   martingaleRepresentationVector --> bachelierPricingLaw
+  brownianMotion --> barrierImagePayoff
+  brownianNaturalFiltration --> barrierImagePayoff
+  commonFiltrationItoIntegral --> barrierImagePayoff
+  continuousDoleansExponential --> barrierImagePayoff
+  fullHorizonItoIntegral --> barrierImagePayoff
+  girsanovBrownianCharacterisation --> barrierImagePayoff
   brownianMotion --> blackScholesMarket
   brownianNaturalFiltration --> blackScholesMarket
   commonFiltrationItoIntegral --> blackScholesMarket
@@ -1808,17 +1816,6 @@ graph TD
   valueAtRisk --> comonotoneWorstCase
   expectedShortfallCoherent --> comonotoneWorstCase
   quantileTransform --> comonotoneWorstCase
-  blackScholesLaw --> continuousDownOutValue
-  brownianMotion --> continuousDownOutValue
-  brownianNaturalFiltration --> continuousDownOutValue
-  commonFiltrationItoIntegral --> continuousDownOutValue
-  continuousDoleansExponential --> continuousDownOutValue
-  contract --> continuousDownOutValue
-  contractValue --> continuousDownOutValue
-  fullHorizonItoIntegral --> continuousDownOutValue
-  gbm --> continuousDownOutValue
-  standardNormalCdf --> continuousDownOutValue
-  girsanovBrownianCharacterisation --> continuousDownOutValue
   exDividendPrice --> contractExposureScenarioVersion
   market --> contractExposureScenarioVersion
   netExDividendValue --> contractExposureScenarioVersion
@@ -2304,14 +2301,16 @@ graph TD
   cashflowDeflatedGains --> cashflowStoppingCutoffRecursion
   contractValue --> cdsSpreadExposureCorrection
   wrongWayGridCva --> cdsSpreadExposureCorrection
-  blackScholesLaw --> continuousDownOutCall
-  brownianMotion --> continuousDownOutCall
-  bsCallPrice --> continuousDownOutCall
-  contract --> continuousDownOutCall
-  contractValue --> continuousDownOutCall
-  gbm --> continuousDownOutCall
-  standardNormalCdf --> continuousDownOutCall
-  continuousDownOutValue --> continuousDownOutCall
+  brownianMotion --> continuousDownOutValue
+  brownianNaturalFiltration --> continuousDownOutValue
+  commonFiltrationItoIntegral --> continuousDownOutValue
+  continuousDoleansExponential --> continuousDownOutValue
+  contractValue --> continuousDownOutValue
+  fullHorizonItoIntegral --> continuousDownOutValue
+  gbm --> continuousDownOutValue
+  standardNormalCdf --> continuousDownOutValue
+  barrierImagePayoff --> continuousDownOutValue
+  girsanovBrownianCharacterisation --> continuousDownOutValue
   contractValue --> counterpartyCollateralMonotone
   market --> counterpartyCollateralMonotone
   netExDividendValue --> counterpartyCollateralMonotone
@@ -2338,14 +2337,6 @@ graph TD
   pricingMeasure --> dcfHedgeAccount
   dcfScheduleExDividend --> dcfHedgeAccount
   fundedHedgeGrid --> dcfHedgeAccount
-  blackScholesLaw --> dividendDownOutCall
-  brownianMotion --> dividendDownOutCall
-  bsCallPrice --> dividendDownOutCall
-  contract --> dividendDownOutCall
-  contractValue --> dividendDownOutCall
-  gbm --> dividendDownOutCall
-  standardNormalCdf --> dividendDownOutCall
-  continuousDownOutValue --> dividendDownOutCall
   emm --> dynamicMarketGridSuperhedging
   market --> dynamicMarketGridSuperhedging
   marketUpperPrice --> dynamicMarketGridSuperhedging
@@ -2655,6 +2646,20 @@ graph TD
   feynmanKacHeatEq --> americanPutSmoothBoundary
   isometryExtension --> americanPutSmoothBoundary
   itoFormulaC2 --> americanPutSmoothBoundary
+  brownianMotion --> binaryBarrierPrices
+  brownianNaturalFiltration --> binaryBarrierPrices
+  commonFiltrationItoIntegral --> binaryBarrierPrices
+  continuousDoleansExponential --> binaryBarrierPrices
+  contractValue --> binaryBarrierPrices
+  fullHorizonItoIntegral --> binaryBarrierPrices
+  gbm --> binaryBarrierPrices
+  market --> binaryBarrierPrices
+  pricingFunctional --> binaryBarrierPrices
+  pricingMeasure --> binaryBarrierPrices
+  standardNormalCdf --> binaryBarrierPrices
+  barrierImagePayoff --> binaryBarrierPrices
+  bsPricingMeasureUniqueGeneral --> binaryBarrierPrices
+  girsanovBrownianCharacterisation --> binaryBarrierPrices
   admissibleGain --> blackScholesFundedCallStrip
   blackScholesLaw --> blackScholesFundedCallStrip
   boundedReplication --> blackScholesFundedCallStrip
@@ -2731,12 +2736,34 @@ graph TD
   isometryExtension --> bsDiscountedStock
   itoFormulaC2 --> bsDiscountedStock
   itoProductRule --> bsDiscountedStock
+  blackScholesLaw --> continuousDownOutCall
+  brownianMotion --> continuousDownOutCall
+  bsCallPrice --> continuousDownOutCall
+  contract --> continuousDownOutCall
+  contractValue --> continuousDownOutCall
+  gbm --> continuousDownOutCall
+  standardNormalCdf --> continuousDownOutCall
+  continuousDownOutValue --> continuousDownOutCall
   costOfCapital --> dcfMilesEzzellContinuation
   dcfDiscountDenominator --> dcfMilesEzzellContinuation
   dcfFundamentalDeflatedValue --> dcfMilesEzzellContinuation
   dcfAdjustedContinuation --> dcfMilesEzzellContinuation
   dcfFundamentalRecursion --> dcfMilesEzzellContinuation
   dcfFundamentalResidual --> dcfMilesEzzellContinuation
+  blackScholesLaw --> dividendDownOutCall
+  brownianMotion --> dividendDownOutCall
+  brownianNaturalFiltration --> dividendDownOutCall
+  bsCallPrice --> dividendDownOutCall
+  commonFiltrationItoIntegral --> dividendDownOutCall
+  continuousDoleansExponential --> dividendDownOutCall
+  contract --> dividendDownOutCall
+  contractValue --> dividendDownOutCall
+  fullHorizonItoIntegral --> dividendDownOutCall
+  gbm --> dividendDownOutCall
+  standardNormalCdf --> dividendDownOutCall
+  barrierImagePayoff --> dividendDownOutCall
+  continuousDownOutValue --> dividendDownOutCall
+  girsanovBrownianCharacterisation --> dividendDownOutCall
   emm --> finiteOptionalDecomposition
   finiteGainPricing --> finiteOptionalDecomposition
   dynamicSuperhedgeAttainment --> finiteOptionalDecomposition
@@ -2784,6 +2811,19 @@ graph TD
   aaveLiquidationKmv --> liquidationFirstPassage
   blackCoxDefault --> liquidationFirstPassage
   girsanovBrownianCharacterisation --> liquidationFirstPassage
+  brownianMotion --> partialBarrierCallPrice
+  brownianNaturalFiltration --> partialBarrierCallPrice
+  commonFiltrationItoIntegral --> partialBarrierCallPrice
+  continuousDoleansExponential --> partialBarrierCallPrice
+  contractValue --> partialBarrierCallPrice
+  fullHorizonItoIntegral --> partialBarrierCallPrice
+  gbm --> partialBarrierCallPrice
+  market --> partialBarrierCallPrice
+  pricingFunctional --> partialBarrierCallPrice
+  pricingMeasure --> partialBarrierCallPrice
+  barrierImagePayoff --> partialBarrierCallPrice
+  bsPricingMeasureUniqueGeneral --> partialBarrierCallPrice
+  girsanovBrownianCharacterisation --> partialBarrierCallPrice
   brownianFamily --> sabrRightTailCorrection
   brownianMotion --> sabrRightTailCorrection
   commonFiltrationItoIntegral --> sabrRightTailCorrection
@@ -2901,9 +2941,6 @@ graph TD
   batesTerminalCf --> batesCf
   fourierCallPrice --> batesCf
   hestonMarket --> batesCf
-  runningMinimumDrift --> binaryBarrierPrices
-  continuousDownOutCall --> binaryBarrierPrices
-  bsCall --> binaryBarrierPrices
   marketCompleteness --> brownianSuperreplicationDuality
   continuousSuperhedging --> brownianSuperreplicationDuality
   brownianSecondFtap --> brownianSuperreplicationDuality
@@ -3444,6 +3481,7 @@ graph TD
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
 | `def:sabr-model` The SABR model absorbed at zero | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
+| `thm:barrier-image-payoff` The image formula for a knocked-out payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-image-payoff%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
 | `thm:brownian-unhedgeable-claim` One bounded claim witnesses both failures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-unhedgeable-claim%22%20in%3Abody) |
@@ -3451,7 +3489,6 @@ graph TD
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
 | `thm:cashflow-cutoff-recursion` Cutoff valuation of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-cutoff-recursion%22%20in%3Abody) |
 | `thm:comonotone-worst-case` The comonotone coupling is the worst case for expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomonotone-worst-case%22%20in%3Abody) |
-| `thm:continuous-down-out-value` Reflection and the continuously monitored cashflow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-value%22%20in%3Abody) |
 | `thm:contract-exposure-scenario-version` Scenario exposure is invariant across conditional pricing versions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontract-exposure-scenario-version%22%20in%3Abody) |
 | `thm:dcf-fundamental-continuation` The residual is the limit of expected continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-continuation%22%20in%3Abody) |
 | `thm:dcf-fundamental-recursion` Fundamental value satisfies the deflated pricing recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-recursion%22%20in%3Abody) |
@@ -3514,13 +3551,12 @@ graph TD
 | `thm:bs-pricing-measure-unique-general` Black–Scholes uniqueness for every pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-pricing-measure-unique-general%22%20in%3Abody) |
 | `thm:cashflow-stopping-cutoff-recursion` Dated cashflow valuation through a stopping time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-stopping-cutoff-recursion%22%20in%3Abody) |
 | `thm:cds-spread-exposure-correction` One-period CDS spread and the dependence correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acds-spread-exposure-correction%22%20in%3Abody) |
-| `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
+| `thm:continuous-down-out-value` Reflection and the continuously monitored cashflow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-value%22%20in%3Abody) |
 | `thm:counterparty-collateral-monotone` Collateral raises the signed counterparty adjustment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acounterparty-collateral-monotone%22%20in%3Abody) |
 | `thm:dcf-adjusted-continuation` Value as a price-dividend ratio plus the discounted continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-adjusted-continuation%22%20in%3Abody) |
 | `thm:dcf-fundamental-residual` The residual of a deflated firm value is a nonnegative martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-residual%22%20in%3Abody) |
 | `thm:dcf-fundamental-transversality` Transversality selects the fundamental value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-transversality%22%20in%3Abody) |
 | `thm:dcf-hedge-account` The DCF value is what the hedge account holds | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-hedge-account%22%20in%3Abody) |
-| `thm:dividend-down-out-call` Barrier reflection with a continuous dividend yield | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-down-out-call%22%20in%3Abody) |
 | `thm:dynamic-market-grid-superhedging` Dynamic superhedging in the sampled market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adynamic-market-grid-superhedging%22%20in%3Abody) |
 | `thm:dynamic-superhedge-attainment` Attainment of the dynamic hedging cost | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adynamic-superhedge-attainment%22%20in%3Abody) |
 | `thm:equicorrelated-gaussian-es-minimum` Equal weights minimize expected shortfall under equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelated-gaussian-es-minimum%22%20in%3Abody) |
@@ -3550,16 +3586,20 @@ graph TD
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` The American put price solves the free-boundary problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
+| `thm:binary-barrier-prices` The Rubinstein–Reiner binary barrier formulas are prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinary-barrier-prices%22%20in%3Abody) |
 | `thm:black-scholes-funded-call-strip` The funded hedge of a strip of Black-Scholes calls | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-funded-call-strip%22%20in%3Abody) |
 | `thm:brownian-claim-replication` Replication at a proposed price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-claim-replication%22%20in%3Abody) |
 | `thm:bs-call-wealth` The admissible wealth process for a Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call-wealth%22%20in%3Abody) |
 | `thm:bs-discounted-stock` Discounted Black–Scholes stock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-discounted-stock%22%20in%3Abody) |
+| `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
 | `thm:dcf-miles-ezzell-continuation` The Miles–Ezzell correction on the discounted continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-miles-ezzell-continuation%22%20in%3Abody) |
+| `thm:dividend-down-out-call` Barrier reflection with a continuous dividend yield | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-down-out-call%22%20in%3Abody) |
 | `thm:finite-optional-decomposition` Optional decomposition on a finite state space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-optional-decomposition%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
 | `thm:ito-formula-family-c12` Itô's formula for $C^{1,2}$ functions of a family state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-c12%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
+| `thm:partial-barrier-call-price` The Heynen–Kat partial-time barrier formula is a price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apartial-barrier-call-price%22%20in%3Abody) |
 | `thm:sabr-right-tail-correction` SABR right tail: the $k^{3/2}$ correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
@@ -3582,7 +3622,6 @@ graph TD
 | `thm:asian-conditioning-bound` Conditional variance of the average-strike payoff difference | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-conditioning-bound%22%20in%3Abody) |
 | `thm:barrier-lookback-closed-forms` The floating-strike lookback call in closed form | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-lookback-closed-forms%22%20in%3Abody) |
 | `thm:bates-cf` Bates European call pricing | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abates-cf%22%20in%3Abody) |
-| `thm:binary-barrier-prices` Binary and partial-time barrier formulas are prices | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinary-barrier-prices%22%20in%3Abody) |
 | `thm:brownian-superreplication-duality` One superhedging duality for the Brownian market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-superreplication-duality%22%20in%3Abody) |
 | `thm:cev-call` CEV European call | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acev-call%22%20in%3Abody) |
 | `thm:cir-bond-expectation` The CIR bond formula is a discounted expectation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-expectation%22%20in%3Abody) |

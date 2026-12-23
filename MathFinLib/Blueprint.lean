@@ -88,6 +88,8 @@ import MathFinLib.Models.BlackScholes.PriceGreeks
 import MathFinLib.Models.BlackScholes.Completeness
 import MathFinLib.Models.BlackScholes.PriceProcess
 import MathFinLib.Models.BlackScholes.RunningMinimumDrift
+import MathFinLib.Models.BlackScholes.BarrierClaimPrice
+import MathFinLib.Models.BlackScholes.BinaryBarrierOption
 import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 import MathFinLib.Models.BlackScholes.HeynenKatValuation
 import MathFinLib.Probability.Brownian.Ito.ItoProductRule
@@ -1270,11 +1272,23 @@ attribute [blueprint "def:contract-value"
   claim, and exercise at a stopping time selects the date and payoff of its single cashflow. -/)]
   MathFinLib.Contracts.HasCashflows.valueOf
 
+attribute [blueprint "thm:barrier-image-payoff"
+  (title := "The image formula for a knocked-out payoff")
+  (statement := /-- Let $S_s = S e^{(b-\sigma^2/2)s + \sigma W_s}$ with $S > 0$, $\sigma \ne 0$ and a
+  Brownian motion $W$ whose paths are continuous almost surely. Let the barrier $H > 0$ lie at or
+  beyond the spot, below or above it, and let $t \le T$. For measurable $g$ with $g(S_T)$ integrable
+  from the spots $S$ and $H^2/S$, the expectation of $g(S_T)$ on the event that $H$ is not reached
+  during $[0,t]$ is that of $g(S_T)$ on the event that $S_t$ is on the live side of $H$, less
+  $(H/S)^{2b/\sigma^2-1}$ times the same expectation for the asset started at $H^2/S$. Discounted, it
+  is the value of the knock-out claim on $g$ (`value_onAsset_knockOut_eq_image`). It follows from the
+  joint law of $(S_t, S_T)$ on the event that $H$ is reached (`map_restrict_gbm_touched`). -/)]
+  MathFinLib.Contracts.BlackScholes.setIntegral_gbm_not_touched
+
 attribute [blueprint "thm:continuous-down-out-value"
   (title := "Reflection and the continuously monitored cashflow")
-  (uses := ["def:contract-value"])
+  (uses := ["def:contract-value", "thm:barrier-image-payoff"])
   (statement := /-- For a geometric Brownian asset of drift $b$ under the valuation measure,
-  with $0 < H < S$, $H \le K$ and $\sigma,T>0$, discounting at $b$ gives the full-life
+  with $0 < H \le S$, $H \le K$ and $\sigma,T>0$, discounting at $b$ gives the full-life
   down-and-out expression with carry and rate both $b$. The payment is the call payoff
   at $T$ on the event that the asset stays strictly above $H$ throughout $[0,T]$. -/)]
   MathFinLib.Contracts.BlackScholes.value_continuousDownOutCall
@@ -1282,7 +1296,7 @@ attribute [blueprint "thm:continuous-down-out-value"
 attribute [blueprint "thm:continuous-down-out-call"
   (title := "The continuously monitored down-and-out Black–Scholes call")
   (uses := ["thm:continuous-down-out-value"])
-  (statement := /-- With no dividends or rebate, $0 < H < S$, $H \le K$, $\sigma > 0$ and $T > 0$,
+  (statement := /-- With no dividends or rebate, $0 < H \le S$, $H \le K$, $\sigma > 0$ and $T > 0$,
   the continuously monitored knock-out call is worth the vanilla call at spot $S$ less
   $(H/S)^{2r/\sigma^2-1}$ times the call at spot $H^2/S$. Reflection of the drifted Brownian
   driver prices the barrier-hit leg and in–out parity gives the cashflow value. -/)]
@@ -1291,7 +1305,7 @@ attribute [blueprint "thm:continuous-down-out-call"
 attribute [blueprint "thm:dividend-down-out-call"
   (title := "Barrier reflection with a continuous dividend yield")
   (uses := ["thm:continuous-down-out-value"])
-  (statement := /-- For $0 < H < S$, $H \le K$, $\sigma,T>0$ and constant dividend yield $q$,
+  (statement := /-- For $0 < H \le S$, $H \le K$, $\sigma,T>0$ and constant dividend yield $q$,
   the continuously monitored down-and-out call with zero rebate has value
   $C_q(S)-(S/H)^{1-2(r-q)/\sigma^2}C_q(H^2/S)$. Here $C_q$ values the vanilla call with
   the same strike, maturity and dividend yield. The stock carries at $r-q$ and the
@@ -2522,6 +2536,34 @@ attribute [blueprint "thm:bs-call"
   computation is the canonical call value (`price_europeanCall_eq_bsCallPrice`)
   evaluated by `bsCallPrice_eq_formula`. -/)]
   MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure
+
+attribute [blueprint "thm:binary-barrier-prices"
+  (title := "The Rubinstein–Reiner binary barrier formulas are prices")
+  (uses := ["thm:barrier-image-payoff", "def:pricing-measure"])
+  (statement := /-- In the Black–Scholes market of a Brownian motion all of whose paths are continuous,
+  let the asset have the dividend yield $q$, let the barrier $H > 0$ lie at or beyond the spot $S > 0$,
+  and let the strike, $\sigma$ and $T$ be positive. Take a natural $n$ and any pricing measure up to a
+  horizon at or after $T$. The binary barrier option that pays $S_T^n$ at $T$ in the money, down or up,
+  in or out, call or put, monitored over the whole life, is worth
+  $e^{-rT} S^n e^{(n(r-q) + n(n-1)\sigma^2/2)T}\,\alpha(\mu + n)$. Here
+  $\mu = (r - q - \sigma^2/2)/\sigma^2$, and $\alpha$ is the entry of the Rubinstein–Reiner table for
+  the order of strike and barrier. The cases $n = 0$ and $n = 1$ are the cash-or-nothing and the
+  asset-or-nothing option, and two entries give the call or put with the same barrier
+  (`price_exDividend_barrierOption_of_isPricingMeasure`). -/)]
+  MathFinLib.price_exDividend_binaryBarrier_of_isPricingMeasure
+
+attribute [blueprint "thm:partial-barrier-call-price"
+  (title := "The Heynen–Kat partial-time barrier formula is a price")
+  (uses := ["thm:barrier-image-payoff", "def:pricing-measure"])
+  (statement := /-- In the same market, with the dividend yield $q$, let the barrier $H > 0$ lie at or
+  beyond the spot, below or above it, and let the strike be positive. The call that is knocked out when
+  the asset reaches $H$ during $[0, t_1]$, $0 < t_1 \le T$, is worth the Heynen–Kat expression at the
+  carry $r - q$ under every pricing measure up to a horizon at or after $T$. The put with that window
+  and the knock-ins have closed forms too
+  (`price_exDividend_barrierOption_knockOut_of_isPricingMeasure`,
+  `price_exDividend_barrierOption_knockIn_of_isPricingMeasure`). Windows that begin after the start of
+  the life are not covered. -/)]
+  MathFinLib.Contracts.BlackScholes.price_exDividend_partialBarrierCall_of_isPricingMeasure
 
 attribute [blueprint "thm:forward-start-call"
   (title := "The forward-start call in the Black–Scholes market")

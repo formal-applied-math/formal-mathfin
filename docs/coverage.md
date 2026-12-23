@@ -105,8 +105,8 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-dcf-theorem-2-3-perpetual` | Establish the termwise identity under the draft's hypotheses or identify an additional necessary assumption. The current proof uses the P limit. |
 | `mf-dcf-miles-ezzell-adjustment` | Extend both directions of the finite default-free calculation to the intended debt payoffs. |
 | `mf-american-put-premium-strict` | Prove strictness beyond the deep-in-the-money strip and derive the early-exercise premium integral. |
-| `mf-partial-time-barrier-down-add-up` | Price the shorter monitoring window from its path event. The endpoint reduction and the algebraic sum are available. |
-| `mf-binary-barrier-inout-parity` | Derive the reflected digital legs from their path events. The vanilla leg already has a contract value. |
+| `mf-partial-time-barrier-down-add-up` | Nothing is left for a window at the start of the life: `mf-partial-time-barrier-price` prices the shorter window from its path event. This entry keeps the endpoint reduction and the algebraic sum of the formulas. |
+| `mf-binary-barrier-inout-parity` | Nothing is left: `mf-binary-barrier-price` proves every entry of the table to be the price of its option. This entry keeps the in–out identities of the formulas. |
 | `mf-continuous-lookback-floating-strike` | Integrate the available running-minimum tail and identify the discounted floating-strike payoff with the formula, including the zero-carry limit. |
 | `mf-bgk-discrete-barrier-shift` | Compare the shift with actual discrete monitoring, deriving the correction constant and the error rate. |
 | `mf-jarrow-yildirim-yoy-forward-convexity` | Derive the two-date payment's convexity inputs and the bond ratio under the same filtration and pricing measure (#605). |
@@ -396,8 +396,11 @@ The flat-rate bond API uses `zcbPrice` in place of `zcbFormula`.
 `mf-continuous-down-out-call` prices a continuous barrier claim with
 `0 < H < S`, `H ≤ K`, positive maturity and volatility, and zero dividends and
 rebate. Reflection gives the weighted vanilla value of the barrier-hit leg, and
-in–out parity gives the contract value. The floating-strike lookback remains a
-separate frontier problem. [Merton, §9, equation (55)](https://finance.martinsewell.com/option-pricing/Merton1973.pdf#page=36)
+in–out parity gives the contract value. `mf-binary-barrier-price` and
+`mf-partial-time-barrier-price` remove these restrictions: a constant dividend yield, a barrier at or
+below or at or above the spot, any positive strike, knock-in and knock-out, and a barrier watched
+until `t₁ ≤ T` only. The floating-strike lookback remains a separate frontier problem.
+[Merton, §9, equation (55)](https://finance.martinsewell.com/option-pricing/Merton1973.pdf#page=36)
 
 `vasicekBondPrice` applies `Market.price` to a unit payment at maturity. At
 positive maturity the value itself satisfies the Vasicek PDE by agreement with
@@ -442,6 +445,46 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### Barrier claims in the Black–Scholes market (2026-12-23)
+
+Three `full` entries in benchmarks/exotic_options.json: `mf-binary-barrier-price`,
+`mf-partial-time-barrier-price` and `mf-barrier-image-formula`. New modules
+`Contracts/Instruments/ContinuousBarrier.lean` (the claims) and
+`Models/BlackScholes/BarrierClaimPrice.lean`; the joint law is in `RunningMinimumDrift.lean`.
+
+Proved, for a barrier `H` at or beyond the spot, below or above it, and a constant dividend yield, in
+the Black–Scholes market driven by a Brownian motion all of whose paths are continuous, under every
+pricing measure up to a horizon at or after the maturity:
+- the binary barrier options of Rubinstein and Reiner, down or up, in or out, call or put, on the
+  payoff `S_T ^ n`, are worth the entries of the table
+  (`price_exDividend_binaryBarrier_of_isPricingMeasure`), and the calls and puts with the same barrier
+  are two entries each (`price_exDividend_barrierOption_of_isPricingMeasure`);
+- the call that is knocked out by a barrier watched on `[0, t₁]`, `0 < t₁ ≤ T`, is worth the Heynen–Kat
+  formula `ptCA` (`price_exDividend_partialBarrierCall_of_isPricingMeasure`), and the put with that
+  window and the knock-ins have closed forms too
+  (`price_exDividend_barrierOption_knockOut_of_isPricingMeasure`, `…_knockIn_…`);
+- if the spot is at or beyond the barrier, any knock-out is worth `0` and any knock-in is the terminal
+  claim (`price_exDividend_barrierClaim_of_beyond`).
+
+As a discounted expectation on the asset with a constant carry, a knock-out on any payoff `g (S_T)`
+integrable from the spots `S` and `H²/S` has the image formula (`value_onAsset_knockOut_eq_image`),
+and the knock-in follows by parity.
+
+All of it comes from one identity of measures, the joint law of a drifted Brownian motion at `t₁` and
+`T` on the event that it has reached a level by `t₁` (`map_restrict_exists_drift_le`). No density is
+computed. The reflection argument that `ContinuousBarrierPrice.lean` had for the down-and-in call is
+gone, and its results are the case `t₁ = T`, now for `H ≤ S` instead of `H < S`.
+
+The table and `ptCA` are the library's transcriptions. They needed no correction, but they were not
+compared with the printed papers. Each entry of the table holds for its order of strike and barrier.
+If the spot starts beyond the barrier, the table does not apply.
+
+Not proved: windows that begin after the start of the life, rebates, and options that pay when the
+barrier is hit.
+
+The [worked example](../MathFinLibExamples/Applications/BarrierAtStrike.lean) prices a knock-out call
+with the barrier at the strike and a dividend yield equal to the rate, and what a shorter window adds.
 
 ### The right tail of absorbed SABR (2026-12-23)
 
@@ -3661,7 +3704,8 @@ split by area. What each bridge proves, by area:
   the in–out identities of Haug's partial-time-start and Rubinstein–Reiner's binary barrier
   closed forms, the first reduced to the full-life down-and-out form at `t₁ = T`, the second's
   vanilla leg identified with the digital call contract's value
-  (`mf-partial-time-barrier-down-add-up`, `mf-binary-barrier-inout-parity`, both `reduced_core`).
+  (`mf-partial-time-barrier-down-add-up`, `mf-binary-barrier-inout-parity`, both `reduced_core`). Both
+  closed forms are prices (`mf-partial-time-barrier-price`, `mf-binary-barrier-price`).
   `MargrabeGrounding`'s two existential theorems no longer claim to derive their hypothesis: they
   now exhibit the measure and driver. The Goldman–Sosin–Gatto continuous floating-strike lookback
   closed form dominates the vanilla call struck at the running minimum, via a Mills-ratio
@@ -7420,7 +7464,8 @@ independent assets, the call and put with either upper or lower monitoring use
 `knockOutValue_eq_heynenKatA`. Yang Ye's transcription of the Heynen–Kat formula factors at zero correlation.
 The path proof factors the expectation using independence from the entire second
 driver and identifies the survival probability via the drifted running minimum.
-Shorter windows and nonzero correlation remain open.
+Shorter windows and nonzero correlation remain open for two assets. For one asset the window
+`[0, t₁]` is priced by `price_exDividend_partialBarrierCall_of_isPricingMeasure`.
 
 The expected-value actuarial loading has a contract link
 (`expectedValuePremium_eq_value_scale`). Variance and standard-deviation loadings are
