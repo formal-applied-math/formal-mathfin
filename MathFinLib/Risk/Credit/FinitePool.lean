@@ -49,10 +49,12 @@ is exactly that law.
 
 ## References
 
-* [O. Vasicek, *Loan portfolio value*][Vasicek2002]: the one-factor model; the finite-pool law
-  goes back to Vasicek's 1987 note on loss distributions. The printed equations of Vasicek
-  (2002) were not consulted for this module; the statements here were checked against the
-  van der Burgt preprint below.
+* [O. Vasicek, *Loan portfolio value*][Vasicek2002]: the one-factor model. The printed equations
+  of Vasicek (2002) were not consulted for this module; the statements here were checked against
+  the van der Burgt preprint below.
+* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: the 1987 KMV note the
+  finite-pool mixture goes back to; its limiting distribution is the 2002 paper's closed form.
+  The note was not consulted; the attribution follows the reference list of the preprint below.
 * [M. J. van der Burgt, *Statistical moments, risk weighting and percentiles of a loss
   distribution of a finite homogeneous credit portfolio; extending the Vasicek
   distribution*][VanDerBurgt2026], §2–3: the model in the parametrization used here (his
