@@ -102,6 +102,7 @@ graph TD
   markovMartingale["Markov martingales"]:::proved
   markovPathMeasure["The Markov path measure"]:::proved
   nflvr["No free lunch with vanishing risk"]:::proved
+  pathCovariation["The covariation of one path along grids"]:::proved
   poissonProcess["Poisson process"]:::proved
   poissonRandomMeasure["Poisson random measure"]:::proved
   portfolioVariance["Portfolio variance"]:::proved
@@ -234,6 +235,7 @@ graph TD
   mertonRiskNeutralDrift["Risk-neutral drift of a jump-diffusion"]:::proved
   oneFactorCopulaDefault["One-factor Gaussian copula default"]:::proved
   panjerMean["The mean of Panjer's law is Wald's mean"]:::proved
+  pathwiseItoFormula["Föllmer's Itô formula for one path"]:::proved
   poissonInterarrivalIid["Poisson interarrivals are iid exponential"]:::proved
   poissonProcessWald["Wald's identity along a Poisson process"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
@@ -427,6 +429,7 @@ graph TD
   hullWhiteBondOption["Hull–White bond options and caplets"]:::proved
   impermanentLoss["Impermanent loss"]:::proved
   itoFormulaFamilyRandomStart["Itô's formula from a random start on a Brownian family"]:::proved
+  itoFormulaJumps["Itô's formula for processes with jumps"]:::proved
   itoIntegralMartingale["General-integrand Itô process is a martingale"]:::proved
   itoProcessLocalMartingaleIffZeroDrift["An Itô process is a local martingale iff its drift vanishes"]:::proved
   jointCvaGrid["Default-loss valuation on exact default dates"]:::proved
@@ -470,6 +473,7 @@ graph TD
   dcfFundamentalContinuation["The residual is the limit of expected continuation"]:::proved
   dcfFundamentalRecursion["Fundamental value satisfies the deflated pricing recursion"]:::proved
   dcfScheduleExDividend["A DCF schedule with continuation as a market claim"]:::proved
+  deltaHedgeJumps["The gain of a delta-hedged option when the price jumps"]:::proved
   dynamicSuperhedging["Dynamic superhedging on a finite state space"]:::proved
   esContinuityFromBelow["Expected shortfall is continuous along increasing losses"]:::proved
   expectedShortfallPerfectHedge["A perfect hedge uniquely minimizes expected shortfall"]:::proved
@@ -504,6 +508,7 @@ graph TD
   poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   runningMinimumDrift["Running minimum of a Brownian motion with drift"]:::proved
   semimartingaleIntegral["The stochastic integral against a continuous semimartingale"]:::proved
+  semimartingaleSmoothImage["Smooth functions of semimartingales are semimartingales"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
   stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
   stoppedLocalItoEnergy["Energy stops give true Brownian integral martingales"]:::proved
@@ -848,6 +853,7 @@ graph TD
   standardNormalCdf --> oneFactorCopulaDefault
   compoundPoissonWald --> panjerMean
   panjerRecursion --> panjerMean
+  pathCovariation --> pathwiseItoFormula
   poissonProcess --> poissonInterarrivalIid
   poissonProcess --> poissonProcessWald
   compoundPoissonWald --> poissonProcessWald
@@ -1603,6 +1609,11 @@ graph TD
   commonFiltrationItoIntegral --> itoFormulaFamilyRandomStart
   fullHorizonItoIntegral --> itoFormulaFamilyRandomStart
   isometryExtension --> itoFormulaFamilyRandomStart
+  integralOperator --> itoFormulaJumps
+  pathCovariation --> itoFormulaJumps
+  quadraticCovariation --> itoFormulaJumps
+  pathwiseItoFormula --> itoFormulaJumps
+  quadraticCovariation --> itoFormulaJumps
   brownianMotion --> itoIntegralMartingale
   brownianNaturalFiltration --> itoIntegralMartingale
   commonFiltrationItoIntegral --> itoIntegralMartingale
@@ -1861,6 +1872,15 @@ graph TD
   pricingMeasure --> dcfScheduleExDividend
   cashflowDeflatedGains --> dcfScheduleExDividend
   dcfMarketPriceAt --> dcfScheduleExDividend
+  integralOperator --> deltaHedgeJumps
+  localMartingale --> deltaHedgeJumps
+  market --> deltaHedgeJumps
+  pathCovariation --> deltaHedgeJumps
+  quadraticCovariation --> deltaHedgeJumps
+  holdingGainsJumps --> deltaHedgeJumps
+  itoFormulaJumps --> deltaHedgeJumps
+  pathwiseItoFormula --> deltaHedgeJumps
+  quadraticCovariation --> deltaHedgeJumps
   coherentRiskMeasure --> dynamicSuperhedging
   convexRiskMeasure --> dynamicSuperhedging
   emm --> dynamicSuperhedging
@@ -2107,6 +2127,16 @@ graph TD
   doobMaximalInequality --> semimartingaleIntegral
   finiteVariationLocalMartingale --> semimartingaleIntegral
   localMartingaleIntegral --> semimartingaleIntegral
+  integralOperator --> semimartingaleSmoothImage
+  localMartingale --> semimartingaleSmoothImage
+  pathCovariation --> semimartingaleSmoothImage
+  quadraticCovariation --> semimartingaleSmoothImage
+  generalSemimartingaleIntegral --> semimartingaleSmoothImage
+  itoFormulaJumps --> semimartingaleSmoothImage
+  jumpIntegralLocalMartingale --> semimartingaleSmoothImage
+  localMartingaleIntegrator --> semimartingaleSmoothImage
+  pathwiseItoFormula --> semimartingaleSmoothImage
+  quadraticCovariation --> semimartingaleSmoothImage
   contract --> smileNoArbitrage
   contractValue --> smileNoArbitrage
   market --> smileNoArbitrage
@@ -2809,8 +2839,10 @@ graph TD
   commonFiltrationItoIntegral --> itoFormulaFamilyC12
   fullHorizonItoIntegral --> itoFormulaFamilyC12
   localItoPathwiseSquareIntegrable --> itoFormulaFamilyC12
+  pathCovariation --> itoFormulaFamilyC12
   isometryExtension --> itoFormulaFamilyC12
   itoFormulaLocalContdiff --> itoFormulaFamilyC12
+  pathwiseItoFormula --> itoFormulaFamilyC12
   brownianMotion --> liquidationFirstPassage
   brownianNaturalFiltration --> liquidationFirstPassage
   commonFiltrationItoIntegral --> liquidationFirstPassage
@@ -2999,7 +3031,9 @@ graph TD
   stochasticFubiniProcess --> hjmShortRate
   itoIntegralClm --> itoIntegralHorizonFree
   itoFormulaC2 --> itoIntegralHorizonFree
+  itoFormulaJumps --> itoIntegralHorizonFree
   itoFormulaC2 --> itoLevyFormula
+  itoFormulaJumps --> itoLevyFormula
   itoIntegralClm --> itoLevyFormula
   vectorBrownianMarketCompleteness --> itoMarketFundamentalTheorems
   girsanovContinuousEmm --> itoMarketFundamentalTheorems
@@ -3136,6 +3170,7 @@ graph TD
 | `def:markov-martingale` Markov martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:markov-path-measure` The Markov path measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-path-measure%22%20in%3Abody) |
 | `def:nflvr` No free lunch with vanishing risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anflvr%22%20in%3Abody) |
+| `def:path-covariation` The covariation of one path along grids | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-covariation%22%20in%3Abody) |
 | `def:poisson-process` Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-process%22%20in%3Abody) |
 | `def:poisson-random-measure` Poisson random measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-random-measure%22%20in%3Abody) |
 | `def:portfolio-variance` Portfolio variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aportfolio-variance%22%20in%3Abody) |
@@ -3268,6 +3303,7 @@ graph TD
 | `thm:merton-risk-neutral-drift` Risk-neutral drift of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-risk-neutral-drift%22%20in%3Abody) |
 | `thm:one-factor-copula-default` One-factor Gaussian copula default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-factor-copula-default%22%20in%3Abody) |
 | `thm:panjer-mean` The mean of Panjer's law is Wald's mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-mean%22%20in%3Abody) |
+| `thm:pathwise-ito-formula` Föllmer's Itô formula for one path | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apathwise-ito-formula%22%20in%3Abody) |
 | `thm:poisson-interarrival-iid` Poisson interarrivals are iid exponential | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-interarrival-iid%22%20in%3Abody) |
 | `thm:poisson-process-wald` Wald's identity along a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-wald%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
@@ -3461,6 +3497,7 @@ graph TD
 | `thm:hull-white-bond-option` Hull–White bond options and caplets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahull-white-bond-option%22%20in%3Abody) |
 | `thm:impermanent-loss` Impermanent loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aimpermanent-loss%22%20in%3Abody) |
 | `thm:ito-formula-family-random-start` Itô's formula from a random start on a Brownian family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-random-start%22%20in%3Abody) |
+| `thm:ito-formula-jumps` Itô's formula for processes with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-jumps%22%20in%3Abody) |
 | `thm:ito-integral-martingale` General-integrand Itô process is a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-martingale%22%20in%3Abody) |
 | `thm:ito-process-local-martingale-iff-zero-drift` An Itô process is a local martingale iff its drift vanishes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-local-martingale-iff-zero-drift%22%20in%3Abody) |
 | `thm:joint-cva-grid` Default-loss valuation on exact default dates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajoint-cva-grid%22%20in%3Abody) |
@@ -3504,6 +3541,7 @@ graph TD
 | `thm:dcf-fundamental-continuation` The residual is the limit of expected continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-continuation%22%20in%3Abody) |
 | `thm:dcf-fundamental-recursion` Fundamental value satisfies the deflated pricing recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-recursion%22%20in%3Abody) |
 | `thm:dcf-schedule-ex-dividend` A DCF schedule with continuation as a market claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-schedule-ex-dividend%22%20in%3Abody) |
+| `thm:delta-hedge-jumps` The gain of a delta-hedged option when the price jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelta-hedge-jumps%22%20in%3Abody) |
 | `thm:dynamic-superhedging` Dynamic superhedging on a finite state space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adynamic-superhedging%22%20in%3Abody) |
 | `thm:es-continuity-from-below` Expected shortfall is continuous along increasing losses | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aes-continuity-from-below%22%20in%3Abody) |
 | `thm:expected-shortfall-perfect-hedge` A perfect hedge uniquely minimizes expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-shortfall-perfect-hedge%22%20in%3Abody) |
@@ -3538,6 +3576,7 @@ graph TD
 | `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:running-minimum-drift` Running minimum of a Brownian motion with drift | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arunning-minimum-drift%22%20in%3Abody) |
 | `thm:semimartingale-integral` The stochastic integral against a continuous semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-integral%22%20in%3Abody) |
+| `thm:semimartingale-smooth-image` Smooth functions of semimartingales are semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-smooth-image%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
 | `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
 | `thm:stopped-local-ito-energy` Energy stops give true Brownian integral martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astopped-local-ito-energy%22%20in%3Abody) |
@@ -3732,8 +3771,11 @@ For `f(t,x)` with continuous `f`, `f_t`, `f_x` and `f_xx` and no growth conditio
 continuous local martingale for the augmented Brownian filtration. For an Itô process built from one
 Brownian motion, with continuous adapted coefficients, the full change-of-variables formula holds
 almost surely at every `t ≤ T` at once
-(`ItoFormulaAdapted.ito_formula_adapted_unbounded_process`). Not proved: the formula for a
-continuous semimartingale not built from `B`. The quadratic variation of any continuous local
+(`ItoFormulaAdapted.ito_formula_adapted_unbounded_process`). For finitely many processes with
+integrals, for example semimartingales with jumps, the formula is `ito_formula_cadlag`
+([`Semimartingale/ItoFormula.lean`](../MathFinLib/Probability/Martingales/Semimartingale/ItoFormula.lean)),
+and for continuous semimartingales `ito_formula_isSemimartingaleDecomposition`. Not proved: the
+formula for convex functions which are not `C²`. The quadratic variation of any continuous local
 martingale is `exists_isLocalBracket`.
 
 ### Change of measure

@@ -405,6 +405,9 @@ import MathFinLib.Probability.Martingales.Semimartingale.Integral
 import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
+import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
+import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
+import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
@@ -5270,13 +5273,14 @@ attribute [blueprint "thm:ito-formula-local-contdiff"
 
 attribute [blueprint "thm:ito-formula-family-c12"
   (title := "Itô's formula for $C^{1,2}$ functions of a family state")
-  (uses := ["thm:ito-formula-local-contdiff"])
+  (uses := ["thm:ito-formula-local-contdiff", "thm:pathwise-ito-formula"])
   (statement := /-- Let a time-zero measurable state evolve with continuous adapted coefficients
   driven by a finite family of continuous Brownian motions, on a filtration that contains the null
   sets at time zero. For a function with a continuous time derivative and continuous first and
   second space derivatives, the change-of-variables formula holds almost surely at all times up to
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
-  sum of local integrals. -/)]
+  sum of local integrals. The function may be given on an open set only, if almost every path of
+  the state stays there (`ito_formula_localState_of_isC12On`). -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
 
 attribute [blueprint "thm:state-equation-comparison"
@@ -5527,3 +5531,66 @@ attribute [blueprint "thm:no-arbitrage-jumps"
   nonnegative at $t$ it vanishes there, almost surely. This is part of one direction only: no
   pricing law is constructed, and no free lunch with vanishing risk is not stated. -/)]
   MathFinLib.Market.no_arbitrage_sum_holdingGain
+
+attribute [blueprint "def:path-covariation"
+  (title := "The covariation of one path along grids")
+  (statement := /-- A path $x$ in $\mathbb R^\iota$ has the covariation $q$ on $[0,T]$ along a
+  sequence of grids if for all $i,j$ and $s\le T$ the sums of the products of the increments of
+  $x_i$ and $x_j$, stopped at $s$, converge to $q_{ij}(s)$, and the $q_{ii}$ are right-continuous.
+  No probability is involved. For a càdlàg path and grids whose steps tend to $0$, $q_{ii}$ is then
+  increasing and $q_{ij}$ has bounded variation. -/)]
+  MathFinLib.HasCovariationAlong
+
+attribute [blueprint "thm:pathwise-ito-formula"
+  (title := "Föllmer's Itô formula for one path")
+  (uses := ["def:path-covariation"])
+  (statement := /-- Let a càdlàg path $x$ have the covariation $q$ along grids whose steps tend to
+  $0$, and let $x$ and its left limits stay in an open set $D$ up to $t$. Let $f(s,y)$ be once
+  continuously differentiable in $s$ and twice in $y$, for $s\in[0,t]$ and $y\in D$. Then the sums
+  $\sum\partial_i f(t_k,x_{t_k})(x^i_{t_{k+1}}-x^i_{t_k})$ converge, and $f(t,x_t)-f(0,x_0)$ is
+  their limit plus $\int_0^t\partial_s f(s,x_s)\,ds$ plus
+  $\tfrac12\sum_{i,j}\int_{(0,t]}\partial_{ij}f(s,x_{s-})\,dq_{ij}$ plus the sum over the jumps of
+  the remainders of Taylor's formula of second order. -/)]
+  MathFinLib.HasCovariationAlong.ito_formula
+
+attribute [blueprint "thm:ito-formula-jumps"
+  (title := "Itô's formula for processes with jumps")
+  (uses := ["thm:pathwise-ito-formula", "thm:quadratic-covariation", "def:integral-operator"])
+  (statement := /-- Let $X_1,\dots,X_d$ be adapted càdlàg processes with integrals, for a finite
+  measure and any filtration, whose covariations have integrals. Let all paths and their left limits
+  stay in an open set $D$, and let $f(s,y)$ be once continuously differentiable in $s$ and twice in
+  $y$, for $s\in[0,T]$ and $y\in D$. Then almost surely, for all $t\le T$ at once,
+  $f(t,X_t)=f(0,X_0)+\int_0^t\partial_s f(s,X_s)\,ds+\sum_i\int\partial_i f(s,X_{s-})\,dX_i
+  +\tfrac12\sum_{i,j}\int\partial_{ij}f(s,X_{s-})\,d[X_i,X_j]+\sum_{0<s\le t}R_s$ with the
+  remainders $R_s$ of Taylor's formula of second order at the jumps. That the integrands are
+  predictable and locally bounded is part of the result
+  (`isPredictable_isLocallyBounded_comp_leftVector`). With the continuous parts of the covariations
+  the remainders are those of first order (`ito_formula_cadlag_continuousPart`). For continuous
+  semimartingales the sum is absent (`ito_formula_isSemimartingaleDecomposition`). -/)]
+  MathFinLib.ito_formula_cadlag
+
+attribute [blueprint "thm:semimartingale-smooth-image"
+  (title := "Smooth functions of semimartingales are semimartingales")
+  (uses := ["thm:ito-formula-jumps", "thm:jump-integral-local-martingale",
+    "thm:general-semimartingale-integral"])
+  (statement := /-- Let the measure be finite and the filtration complete. If
+  finitely many semimartingales, jumps allowed, stay with their left limits in an open set $D$ and
+  $f$ is twice continuously differentiable on $D$, then $f(X_1,\dots,X_d)$ is a semimartingale. The
+  integral of a predictable locally bounded process against a semimartingale is one too
+  (`IsIntegralOperator.isSemimartingale`). -/)]
+  MathFinLib.isSemimartingale_comp
+
+attribute [blueprint "thm:delta-hedge-jumps"
+  (title := "The gain of a delta-hedged option when the price jumps")
+  (uses := ["thm:ito-formula-jumps", "thm:holding-gains-jumps", "def:market"])
+  (statement := /-- Let a market have a finite law, a filtration complete for it and a local pricing
+  law up to $T$. Let the deflated price $S$ of an asset be càdlàg and stay with its left limits in
+  an open set, and let $v(s,x)$ have continuous derivatives $\theta=\partial_s v$,
+  $\delta=\partial_x v$ and $\gamma=\partial_{xx}v$ there. Then $v(t,S_t)-v(0,S_0)$ minus the gain
+  of holding $\delta(s,S_{s-})$ units is $\int_0^t\theta\,ds+\tfrac12\int\gamma\,d[S,S]^c
+  +\sum_{0<s\le t}[v(s,S_s)-v(s,S_{s-})-\delta(s,S_{s-})\Delta S_s]$, almost surely for all
+  $t\le T$ at once. If $v$ is convex in $x$, no jump term is negative
+  (`Market.theta_gamma_le_value_sub_holdingGain`). The function $v$ need not be a price. For an option
+  on finitely many assets the same holds with one delta for each
+  (`Market.value_sub_sum_holdingGain_ae_eq`). -/)]
+  MathFinLib.Market.value_sub_holdingGain_ae_eq

@@ -33,6 +33,7 @@ the values `H 0` do not matter.
 ## Main results
 
 * `IsIntegralOperator.jump_ae_eq`: the jumps of `∫ H dX` are `H ΔX`.
+* `IsIntegralOperator.ae_continuous`: if `X` has continuous paths, so has `∫ H dX`.
 * `IsIntegralOperator.ae_isCadlag`: a process with an integral operator has càdlàg paths almost
   surely.
 * `IsIntegralOperator.const_smul`: multiples of the integrator.
@@ -175,6 +176,19 @@ theorem jump_ae_eq (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable
       (fun k ↦ hI.cadlag _ (hHn _) (hK.of_abs_le fun z ↦ (hle _ z).trans (le_abs_self _)) ω)
       (hI.cadlag H hH (hK.of_tendsto hle hlim) ω) le_rfl (h1 t))).congr fun k ↦ h2 (φ k) t) ?_
     exact ((hlim (t, ω)).comp hφ.tendsto_atTop).mul_const _
+
+/-- If almost every path of `X` is continuous, so is almost every path of `∫ H dX`, for a
+predictable and locally bounded `H`. -/
+theorem ae_continuous (hI : IsIntegralOperator 𝓕 P X I) (hX : ∀ᵐ ω ∂P, Continuous (X · ω))
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :
+    ∀ᵐ ω ∂P, Continuous (I H · ω) := by
+  filter_upwards [hI.jump_ae_eq hH hb, hX] with ω h1 h2
+  refine continuous_iff_continuousAt.2 fun t ↦ ?_
+  have h3 := h1 t
+  rw [h2.continuousAt.continuousWithinAt.leftLim_eq, sub_self, mul_zero] at h3
+  have h4 := (hI.cadlag H hH hb ω).tendsto_nhdsLT_leftLim t
+  rw [← sub_eq_zero.1 h3] at h4
+  exact continuousAt_iff_continuous_left'_right'.2 ⟨h4, (hI.cadlag H hH hb ω).isRightContinuous t⟩
 
 /-! ### Multiples of the integrator -/
 

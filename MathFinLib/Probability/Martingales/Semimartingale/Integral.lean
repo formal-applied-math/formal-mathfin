@@ -32,9 +32,9 @@ The integral agrees with the integrals which are built in another way.
   which describes the integral at one time. `IsIntegralOperator` describes it as a process.
 
 The integral against a local martingale with jumps is a local martingale
-(`IsIntegralOperator.isLocalMartingale`), and the integration by parts formula is the definition of
-`covariation`. What is not here: integrands which are not locally bounded, Itô's formula with jumps,
-and the converse that every integrator is a semimartingale.
+(`IsIntegralOperator.isLocalMartingale`), the integration by parts formula is the definition of
+`covariation`, and Itô's formula with jumps is `ito_formula_cadlag`. What is not here: integrands
+which are not locally bounded, and the converse that every integrator is a semimartingale.
 
 ## Main definitions
 
@@ -42,6 +42,7 @@ and the converse that every integrator is a semimartingale.
 
 ## Main results
 
+* `IsSemimartingale.add`: the sum of two semimartingales is a semimartingale.
 * `IsSemimartingale.isIntegrator`: a semimartingale is an integrator, for every filtration.
 * `IsSemimartingale.exists_isIntegralOperator`: existence and uniqueness of the integral.
 * `IsIntegralOperator.ae_eq_stieltjes`, `IsIntegralOperator.ae_eq_setIntegral_vectorMeasure`: the
@@ -96,6 +97,29 @@ theorem IsSemimartingale.isIntegrator [IsFiniteMeasure P] (hX : IsSemimartingale
   rw [e]
   exact ((isIntegrator_const h0).add (isIntegrator_of_isLocalMartingale hMl hMa hMc)).add
     hAv.isIntegrator
+
+/-- The sum of two semimartingales is a semimartingale. -/
+theorem IsSemimartingale.add [IsFiniteMeasure P] (hX : IsSemimartingale 𝓕 P X)
+    (hY : IsSemimartingale 𝓕 P Y) : IsSemimartingale 𝓕 P (X + Y) := by
+  obtain ⟨hX0, M, A, hM, hMa, hMc, hM0, hA, h⟩ := hX
+  obtain ⟨hY0, N, B, hN, hNa, hNc, hN0, hB, h'⟩ := hY
+  exact ⟨hX0.add hY0, M + N, A + B, isLocalMartingale_add hM hN, hMa.add hNa,
+    fun ω ↦ (hMc ω).add (hNc ω), fun ω ↦ by simp [hM0, hN0], hA.add hB,
+    fun t ω ↦ by simp only [Pi.add_apply]; linarith [h t ω, h' t ω]⟩
+
+/-- An adapted càdlàg process which is indistinguishable from a semimartingale is one. -/
+theorem IsSemimartingale.congr_ae (hX : IsSemimartingale 𝓕 P X) (hY : StronglyAdapted 𝓕 Y)
+    (hYc : ∀ ω, IsCadlag (Y · ω)) (hXY : ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω) :
+    IsSemimartingale 𝓕 P Y := by
+  obtain ⟨-, M, A, hM, -, -, -, hA, h⟩ := hX
+  have hNa : StronglyAdapted 𝓕 fun t ω ↦ Y t ω - Y 0 ω - A t ω := fun t ↦
+    ((hY t).sub ((hY 0).mono (𝓕.mono zero_le))).sub (hA.adapted t)
+  have hNc (ω : Ω) : IsCadlag fun t ↦ Y t ω - Y 0 ω - A t ω :=
+    ((hYc ω).sub .const).sub (hA.cadlag ω)
+  refine ⟨hY 0, _, A, isLocalMartingale_congr_ae hM hNa hNc ?_, hNa, hNc,
+    fun ω ↦ by simp [hA.zero], hA, fun t ω ↦ by ring⟩
+  filter_upwards [hXY] with ω h1 t
+  linarith [h t ω, h1 t, h1 0]
 
 section Complete
 

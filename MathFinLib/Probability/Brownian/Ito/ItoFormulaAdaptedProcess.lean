@@ -38,8 +38,8 @@ Along the way: the level of a continuous path is left-continuous in time
 (`eventually_pathLevel_eq`), so `localItoIntegral` is predictable
 (`isStronglyPredictable_localItoIntegral`), and so is `X`.
 
-Not here: a random starting point, `T = ∞`, and Itô's formula for a continuous semimartingale not
-built from `B`.
+Not here: a random starting point and `T = ∞`. Itô's formula for a continuous semimartingale not
+built from `B` is `ito_formula_isSemimartingaleDecomposition`, on a complete filtration.
 
 ## Main results
 

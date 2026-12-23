@@ -468,6 +468,11 @@ public import MathFinLib.Probability.Martingales.Semimartingale.CadlagGrid
 public import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
+public import MathFinLib.Probability.Analysis.PartialDerivatives
+public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
+public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.StochasticIntegral
@@ -1567,7 +1572,6 @@ public import MathFinLib.Models.ModelFree.BlackFormTail
 -- implied volatility at large strikes, the two exponential-moment indices, Piterbarg's conjecture
 public import MathFinLib.Probability.Analysis.LogDominated
 public import MathFinLib.Probability.Analysis.CallPayoff
-public import MathFinLib.Probability.Analysis.MollifierConvolution
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Analysis.UniversalCompletion
 public import MathFinLib.Probability.Analysis.UniversallyMeasurable

@@ -64,40 +64,6 @@ local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 section Generic
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Operator norm of a bilinear form on `ι → ℝ` (sup norm) is at most the sum of the absolute
-values of its entries. -/
-lemma opNorm_bilinear_le_sum (A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ) :
-    ‖A‖ ≤ ∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)| := by
-  have hM : 0 ≤ ∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)| :=
-    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => abs_nonneg _
-  refine ContinuousLinearMap.opNorm_le_bound _ hM fun v => ?_
-  refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hM (norm_nonneg v)) fun w => ?_
-  have hexp : A v w = ∑ i, ∑ k, v i * w k * A (Pi.single i 1) (Pi.single k 1) := by
-    rw [clm_apply_eq_sum A v, _root_.sum_apply]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [_root_.smul_apply, clm_apply_eq_sum (A (Pi.single i 1)) w, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp only [smul_eq_mul]
-    ring
-  rw [hexp, Real.norm_eq_abs]
-  calc |∑ i, ∑ k, v i * w k * A (Pi.single i 1) (Pi.single k 1)|
-      ≤ ∑ i, ∑ k, |v i * w k * A (Pi.single i 1) (Pi.single k 1)| :=
-        (Finset.abs_sum_le_sum_abs _ _).trans
-          (Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _)
-    _ ≤ ∑ i, ∑ k, ‖v‖ * ‖w‖ * |A (Pi.single i 1) (Pi.single k 1)| := by
-        refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => ?_
-        rw [abs_mul, abs_mul]
-        have hv : |v i| ≤ ‖v‖ := by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v i
-        have hw : |w k| ≤ ‖w‖ := by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm w k
-        exact mul_le_mul_of_nonneg_right
-          (mul_le_mul hv hw (abs_nonneg _) (norm_nonneg _)) (abs_nonneg _)
-    _ = (∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)|) * ‖v‖ * ‖w‖ := by
-        rw [Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [Finset.sum_mul, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        ring
-
 omit [DecidableEq ι] in
 /-- A compactly supported `C²` function is an Itô test function. -/
 theorem itoTest_of_hasCompactSupport {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)

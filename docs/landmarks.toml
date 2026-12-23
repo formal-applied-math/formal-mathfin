@@ -22,8 +22,12 @@ allows several independent drivers and a time-zero measurable initial state. For
 adapted coefficients and functions with one continuous time derivative and two continuous space \
 derivatives, it holds almost surely at all times up to the horizon, with no global \
 square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
-at time zero. Coefficients whose paths are not continuous are not covered."""
+at time zero. Coefficients whose paths are not continuous are not covered. For finitely many \
+adapted càdlàg processes with integrals of the locally bounded predictable processes, for example \
+semimartingales with jumps, the formula has a further sum over the jumps. There the function may be \
+given on an open set which no path and no left limit leaves."""
 also = [
+  "MathFinLib.ito_formula_cadlag",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",

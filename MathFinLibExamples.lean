@@ -27,6 +27,7 @@ public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DelbaenStress
+public import MathFinLibExamples.Applications.DeltaHedgeJumps
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
@@ -194,6 +195,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.PositionLimit`: a desk with a position limit in a stock whose price can gap. Twice
   the limit times the price of the forward straddle bounds the `Q`-probability of a gain or loss of
   a given size. A desk with a loss limit which can win can also lose.
+* `Applications.DeltaHedgeJumps`: what a gap in the price costs a desk which has sold an option and
+  holds the delta. Jumps never help the seller of a convex option, and a straddle marked at 8 costs
+  at least 12 when the stock opens at 80 from 100 and the delta was 0.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
   and a stochastic integral representation when the Itô drift vanishes.
 * `Applications.LocalVolBand`: a path-dependent volatility in [5, 25] keeps the maturity

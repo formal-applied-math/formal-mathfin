@@ -63,7 +63,7 @@ landmarks = [
 [[cell]]
 key = "probability/martingales"
 title = "Continuous martingales"
-blurb = "changes of measure, localisation, brackets, convergence, stopped and time-changed processes, the integral against a semimartingale, jumps included, and the quadratic covariation"
+blurb = "changes of measure, localisation, brackets, convergence, stopped and time-changed processes, the integral against a semimartingale, jumps included, the quadratic covariation, and Itô's formula for semimartingales"
 modules = ["MathFinLib.Probability.Martingales"]
 subjects = ["MSC 60G44", "MSC 60G48"]
 landmarks = [
@@ -73,6 +73,7 @@ landmarks = [
   "MathFinLib.IsSemimartingale.exists_isIntegralOperator",
   "MathFinLib.IsIntegralOperator.isLocalMartingale",
   "MathFinLib.tendstoUcp_productSum",
+  "MathFinLib.ito_formula_cadlag",
 ]
 
 [[cell]]

@@ -20,6 +20,8 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
   the argument clamped at the lower limit.
 * `MathFinLib.ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc`: an integral of a jointly
   continuous integrand over `(a x, b x]` is continuous in the parameter.
+* `MathFinLib.continuous_timeMeasure_primitive`: for continuous `h`, `t ↦ ∫_{(0,t]} h` is
+  continuous.
 * `MathFinLib.ItoIntegralL2.continuousOn_timeIntegral_Ioc`: continuity in the upper limit for an
   integrand continuous on `[t, ∞)`.
 
@@ -104,6 +106,13 @@ theorem continuousOn_timeIntegral_Ioc {t : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : 
   exact setIntegral_timeMeasure_Ioc_eq_clamp hT a
 
 end ItoIntegralL2
+
+/-- **The drift primitive is continuous.** `t ↦ ∫_{(0,t]} h dτ` for continuous `h` and
+`τ = timeMeasure`. -/
+lemma continuous_timeMeasure_primitive {h : ℝ≥0 → ℝ} (hh : Continuous h) :
+    Continuous fun t : ℝ≥0 ↦ ∫ s in Ioc 0 t, h s ∂ItoIntegralL2.timeMeasure :=
+  ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc (F := fun _ s ↦ h s) (a := fun _ ↦ 0)
+    (hh.comp continuous_snd) continuous_const continuous_id
 
 namespace ItoIntegralProcessGeneral
 

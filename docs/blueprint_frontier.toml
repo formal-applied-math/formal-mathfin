@@ -190,7 +190,7 @@ core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family",
 label = "thm:ito-levy-formula"
 title = "Itô–Lévy change of variables"
 statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
-uses = ["thm:ito-formula-c2", "def:ito-integral-clm"]
+uses = ["thm:ito-formula-c2", "thm:ito-formula-jumps", "def:ito-integral-clm"]
 area = "probability/jumps"
 
 [[node]]
@@ -600,8 +600,9 @@ family = "diffusions"
 label = "thm:ito-integral-horizon-free"
 title = "The Itô integral of a continuous integrand on every horizon at once"
 statement = "For a predictable integrand with almost surely continuous paths there is one continuous local martingale t ↦ ∫₀ᵗ σ dB on ℝ≥0 whose restriction to [0, T] is the Itô integral on horizon T for every T, and Itô's formula holds along the Itô process built on it."
-uses = ["def:ito-integral-clm", "thm:ito-formula-c2"]
+uses = ["def:ito-integral-clm", "thm:ito-formula-c2", "thm:ito-formula-jumps"]
 area = "probability/brownian"
+core = ["sc-local-ito-integral-operator"]
 
 [[node]]
 label = "thm:weak-forward-flow-gaussian"

@@ -56,6 +56,8 @@ on all of `Ω`. This file collects what that needs, almost all of it without sto
   of the complement of `{∀ t ∈ [0, T], |X t| ≤ N}` tends to `0` as `N → ∞`.
 * `ae_eventually_lt_two_inv_pow`: Borel–Cantelli for functions that exceed `2⁻ᵏ` with probability at
   most `2⁻ᵏ`.
+* `exists_subseq_ae_tendsto_zero`, `exists_subseq_ae_tendsto`: countably many sequences which
+  converge in measure converge almost everywhere along one common subsequence.
 
 ## Tags
 
@@ -97,6 +99,41 @@ theorem ae_eventually_lt_two_inv_pow {Ω : Type*} {_ : MeasurableSpace Ω} {P : 
     rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
     exact ENNReal.ofNat_ne_top
   exact (ae_eventually_notMem hs).mono fun ω hω ↦ hω.mono fun k hk ↦ not_le.1 hk
+
+/-- **One subsequence for countably many sequences.** If each of countably many sequences of
+functions converges to `0` in measure, then all of them converge to `0` almost everywhere along one
+common subsequence. The functions need not be measurable. -/
+theorem exists_subseq_ae_tendsto_zero {Ω κ : Type*} {_ : MeasurableSpace Ω} {P : Measure Ω}
+    [Countable κ] {f : κ → ℕ → Ω → ℝ≥0∞}
+    (h : ∀ k, ∀ ε, 0 < ε → Tendsto (fun n ↦ P {ω | ε ≤ f k n ω}) atTop (𝓝 0)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧
+      ∀ᵐ ω ∂P, ∀ k, Tendsto (fun m ↦ f k (φ m) ω) atTop (𝓝 0) := by
+  obtain ⟨e, he⟩ := Countable.exists_injective_nat κ
+  have h2 (m : ℕ) : (0 : ℝ≥0∞) < 2⁻¹ ^ m := ENNReal.pow_pos (by simp) m
+  obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_eventually fun m : ℕ ↦
+    ((finite_Iic m).preimage he.injOn).eventually_all.2 fun k _ ↦
+      ENNReal.tendsto_nhds_zero.1 (h k _ (h2 m)) _ (h2 m)
+  refine ⟨φ, hφ, ae_all_iff.2 fun k ↦ ?_⟩
+  have h3 := ae_eventually_lt_two_inv_pow (P := P)
+    (f := fun m ω ↦ if e k ≤ m then f k (φ m) ω else 0) fun m ↦ by
+      by_cases hk : e k ≤ m
+      · simpa [hk] using hP m k hk
+      · simp [hk]
+  filter_upwards [h3] with ω hω
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (ENNReal.inv_lt_one.2 ENNReal.one_lt_two))
+    (.of_forall fun _ ↦ zero_le) ?_
+  filter_upwards [hω, eventually_ge_atTop (e k)] with m h1 h3
+  simpa [h3] using h1.le
+
+/-- Countably many sequences which converge in measure converge almost everywhere along one common
+subsequence. -/
+theorem exists_subseq_ae_tendsto {Ω κ E : Type*} {_ : MeasurableSpace Ω} {P : Measure Ω}
+    [PseudoEMetricSpace E] [Countable κ] {f : κ → ℕ → Ω → E} {g : κ → Ω → E}
+    (h : ∀ k, TendstoInMeasure P (f k) atTop (g k)) : ∃ φ : ℕ → ℕ, StrictMono φ ∧
+      ∀ᵐ ω ∂P, ∀ k, Tendsto (fun m ↦ f k (φ m) ω) atTop (𝓝 (g k ω)) :=
+  have ⟨φ, hφ, h1⟩ := exists_subseq_ae_tendsto_zero h
+  ⟨φ, hφ, h1.mono fun _ h2 k ↦ tendsto_iff_edist_tendsto_0.2 (h2 k)⟩
 
 namespace LocalisationInMeasure
 

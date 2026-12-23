@@ -51,6 +51,10 @@ in probability.
 * `measure_lt_supUpTo_le`: a bound for the supremum over finite sets of times is one over `[0, T]`.
 * `TendstoUcp.ae_eq`, `TendstoUcp.exists_subseq`, `exists_tendstoUcp_of_cauchy`: uniqueness of the
   limit, almost sure convergence of a subsequence, completeness.
+* `exists_subseq_ae_tendsto_of_tendstoUcp`: one subsequence for countably many such sequences.
+* `exists_stronglyAdapted_forall_of_ae`, `IsLocallyBounded.congr_ae`: for a complete filtration a
+  property of almost all paths can be had for all paths, and local boundedness does not see null
+  sets.
 * `tendstoUcp_iff_forall_exists_le`: the same convergence without the supremum.
 
 ## References
@@ -545,6 +549,48 @@ theorem IsLocallyBounded.mul (hH : IsLocallyBounded 𝓕 P H) (hG : IsLocallyBou
   exact mul_le_mul h1 (hb' n ω t ht (hle.trans (min_le_right _ _))) (abs_nonneg _)
     ((abs_nonneg _).trans h1)
 
+/-- For a complete filtration, a process which is indistinguishable from a locally bounded one is
+locally bounded. -/
+theorem IsLocallyBounded.congr_ae [𝓕.IsComplete P] (hH : IsLocallyBounded 𝓕 P H)
+    (h : ∀ᵐ ω ∂P, ∀ t, H (t, ω) = G (t, ω)) : IsLocallyBounded 𝓕 P G := by
+  classical
+  obtain ⟨ρ, c, hρ, hc⟩ := hH
+  set S : Set Ω := {ω | ∀ t, H (t, ω) = G (t, ω)}ᶜ
+  have hS : MeasurableSet[𝓕 0] S := Filtration.IsComplete.measurableSet_of_null (ae_iff.1 h) 0
+  -- on the exceptional event stop at the time `0`
+  refine ⟨fun n ↦ S.piecewise (fun _ ↦ ((0 : ℝ≥0) : WithTop ℝ≥0)) (ρ n), c,
+    ⟨⟨fun n ↦ (isStoppingTime_const 𝓕 0).piecewise_of_le (i := 0) (hρ.isStoppingTime n)
+      (fun _ ↦ le_rfl) (fun _ ↦ zero_le) hS, ?_⟩, ?_⟩, fun n ω t h0 ht ↦ ?_⟩
+  · filter_upwards [hρ.tendsto_top, h] with ω h1 h2
+    simpa only [piecewise_eq_of_notMem S _ _ (not_not.2 h2)] using h1
+  · filter_upwards [hρ.mono, h] with ω h1 h2
+    simpa only [piecewise_eq_of_notMem S _ _ (not_not.2 h2)] using h1
+  · replace ht : (t : WithTop ℝ≥0) ≤ S.piecewise (fun _ ↦ ((0 : ℝ≥0) : WithTop ℝ≥0)) (ρ n) ω := ht
+    by_cases hω : ω ∈ S
+    · rw [piecewise_eq_of_mem S _ _ hω] at ht
+      exact absurd h0 (WithTop.coe_le_coe.1 ht).not_gt
+    · rw [piecewise_eq_of_notMem S _ _ hω] at ht
+      rw [← not_not.1 hω t]
+      exact hc n ω t h0 ht
+
+/-- **Paths can be changed on a null set, if the filtration is complete.** Let almost all paths of
+an adapted process have the property `p`, and let `c` be a path which has it. Then there is an
+indistinguishable adapted process for which all paths have the property. -/
+theorem exists_stronglyAdapted_forall_of_ae [𝓕.IsComplete P] {E : Type*} [TopologicalSpace E]
+    {A : ℝ≥0 → Ω → E} (hA : StronglyAdapted 𝓕 A) {p : (ℝ≥0 → E) → Prop} {c : ℝ≥0 → E} (hc : p c)
+    (h : ∀ᵐ ω ∂P, p (A · ω)) : ∃ A' : ℝ≥0 → Ω → E,
+      StronglyAdapted 𝓕 A' ∧ (∀ ω, p (A' · ω)) ∧ ∀ᵐ ω ∂P, ∀ t, A t ω = A' t ω := by
+  classical
+  set S : Set Ω := {ω | p (A · ω)}
+  have hS (t : ℝ≥0) : MeasurableSet[𝓕 t] S :=
+    (Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) (ae_iff.1 h) t).of_compl
+  refine ⟨fun t ↦ S.piecewise (A t) fun _ ↦ c t, fun t ↦
+    (hA t).piecewise (hS t) stronglyMeasurable_const, fun ω ↦ ?_,
+    h.mono fun ω hω t ↦ (piecewise_eq_of_mem S _ _ hω).symm⟩
+  by_cases hω : ω ∈ S
+  · simpa only [piecewise_eq_of_mem S _ _ hω] using show p (A · ω) from hω
+  · simpa only [piecewise_eq_of_notMem S _ _ hω] using hc
+
 /-- `H` is bounded on every bounded time interval along the path `ω`. -/
 def IsPathBounded (H : ℝ≥0 × Ω → ℝ) (ω : Ω) : Prop :=
   ∀ T : ℝ≥0, ∃ c : ℝ, ∀ s ∈ Ioc 0 T, |H (s, ω)| ≤ c
@@ -810,17 +856,12 @@ convergence uniform on bounded intervals. -/
 theorem TendstoUcp.exists_subseq {Yn : ℕ → ℝ≥0 → Ω → ℝ} (h : TendstoUcp P Yn atTop Y) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∀ᵐ ω ∂P, ∀ T, Tendsto (fun k ↦ supUpTo T (Yn (φ k) - Y) ω) atTop (𝓝 0) := by
-  have h2 (k : ℕ) : (0 : ℝ≥0∞) < 2⁻¹ ^ k := ENNReal.pow_pos (by simp) k
-  obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_eventually fun k : ℕ ↦
-    h.eventually_le (k : ℝ≥0) (h2 k) (h2 k)
-  refine ⟨φ, hφ, (ae_eventually_lt_two_inv_pow hP).mono fun ω hω T ↦ ?_⟩
-  obtain ⟨m, hm⟩ := exists_nat_ge T
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one
-      (ENNReal.inv_lt_one.2 ENNReal.one_lt_two))
-    (.of_forall fun _ ↦ zero_le) ?_
-  filter_upwards [hω, eventually_ge_atTop m] with k hk hmk
-  exact (supUpTo_mono (hm.trans (Nat.cast_le.2 hmk)) _ ω).trans hk.le
+  obtain ⟨φ, hφ, h1⟩ := exists_subseq_ae_tendsto_zero (P := P)
+    (f := fun (N : ℕ) n ↦ supUpTo (N : ℝ≥0) (Yn n - Y)) fun N ↦ h N
+  refine ⟨φ, hφ, h1.mono fun ω hω T ↦ ?_⟩
+  obtain ⟨N, hN⟩ := exists_nat_ge T
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hω N) (fun _ ↦ zero_le)
+    fun k ↦ supUpTo_mono hN _ ω
 
 theorem tendsto_of_supUpTo {κ : Type*} {l : Filter κ} {Yn : κ → ℝ≥0 → Ω → ℝ} {t : ℝ≥0}
     (ht : t ≤ T) (h : Tendsto (fun k ↦ supUpTo T (Yn k - Y) ω) l (𝓝 0)) :
@@ -838,6 +879,18 @@ theorem TendstoUcp.exists_subseq_ae_tendsto {Yn : ℕ → ℝ≥0 → Ω → ℝ
       ∀ᵐ ω ∂P, ∀ t, Tendsto (fun k ↦ Yn (φ k) t ω) atTop (𝓝 (Y t ω)) :=
   have ⟨φ, hφ, h1⟩ := h.exists_subseq
   ⟨φ, hφ.tendsto_atTop, h1.mono fun _ h2 t ↦ tendsto_of_supUpTo le_rfl (h2 t)⟩
+
+/-- Countably many sequences which converge uniformly on bounded intervals in probability converge
+almost surely, for all times at once, along one common subsequence. -/
+theorem exists_subseq_ae_tendsto_of_tendstoUcp {κ : Type*} [Countable κ]
+    {Yn : κ → ℕ → ℝ≥0 → Ω → ℝ} {Y : κ → ℝ≥0 → Ω → ℝ}
+    (h : ∀ k, TendstoUcp P (Yn k) atTop (Y k)) : ∃ φ : ℕ → ℕ, StrictMono φ ∧
+      ∀ᵐ ω ∂P, ∀ k t, Tendsto (fun m ↦ Yn k (φ m) t ω) atTop (𝓝 (Y k t ω)) := by
+  obtain ⟨φ, hφ, h1⟩ := exists_subseq_ae_tendsto_zero (P := P)
+    (f := fun (p : κ × ℕ) n ↦ supUpTo (p.2 : ℝ≥0) (Yn p.1 n - Y p.1)) fun p ↦ h p.1 p.2
+  refine ⟨φ, hφ, h1.mono fun ω hω k t ↦ ?_⟩
+  obtain ⟨N, hN⟩ := exists_nat_ge t
+  exact tendsto_of_supUpTo hN (hω (k, N))
 
 /-- A limit uniform on bounded intervals in probability agrees with an almost sure pointwise
 limit. -/

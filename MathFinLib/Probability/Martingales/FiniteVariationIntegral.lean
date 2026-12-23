@@ -159,6 +159,14 @@ theorem IsCadlagIncreasing.isCadlagFiniteVariation (hB : IsCadlagIncreasing 𝓕
     IsCadlagFiniteVariation 𝓕 B :=
   ⟨hB.adapted, hB.cadlag, hB.zero, fun ω ↦ ((hB.mono ω).monotoneOn _).locallyBoundedVariationOn⟩
 
+theorem IsCadlagFiniteVariation.add (hA : IsCadlagFiniteVariation 𝓕 A)
+    (hB : IsCadlagFiniteVariation 𝓕 B) : IsCadlagFiniteVariation 𝓕 (A + B) where
+  adapted := hA.adapted.add hB.adapted
+  cadlag ω := (hA.cadlag ω).add (hB.cadlag ω)
+  zero ω := by simp [hA.zero, hB.zero]
+  boundedVariation ω :=
+    locallyBoundedVariationOn_add (hA.boundedVariation ω) (hB.boundedVariation ω)
+
 namespace IsCadlagFiniteVariation
 
 variable (hA : IsCadlagFiniteVariation 𝓕 A)
