@@ -11,6 +11,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
+public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.ItoBracket
 
 /-!
@@ -240,13 +241,6 @@ theorem ae_leftLim_eq {v : ℝ≥0 → ℝ} (hv : BoundedVariationOn v univ) :
   filter_upwards [hv.countable_not_continuousAt.ae_notMem timeMeasure] with s hs
   exact (not_not.1 hs : ContinuousAt v s).continuousWithinAt.leftLim_eq
 
-/-- The primitive of a function that is integrable on `(0, t]` is continuous on `[0, t]`. -/
-theorem continuousOn_setIntegral_timeMeasure {a : ℝ≥0 → ℝ} {t : ℝ≥0}
-    (ha : IntegrableOn a (Ioc 0 t) timeMeasure) :
-    ContinuousOn (fun s ↦ ∫ r in Ioc 0 s, a r ∂timeMeasure) (Icc 0 t) :=
-  (continuous_setIntegral_Ioc_min_timeMeasure ha).continuousOn.congr fun s hs ↦ by
-    simp only [min_eq_left hs.2]
-
 /-- The Riemann sum of a primitive is the integral of the frozen weight. -/
 theorem sum_drift_eq_setIntegral {v a : ℝ≥0 → ℝ} {t : ℝ≥0}
     (ha : IntegrableOn a (Ioc 0 t) timeMeasure) (n : ℕ) :
@@ -361,7 +355,7 @@ theorem ae_mul_itoProcess_sub_integral_eq [IsProbabilityMeasure P] [Fintype J]
     ae_all_iff.2 fun j ↦ localItoMod_continuousOn (hB.filtered j) (hBc j) (hγ j),
     ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hγ j)] with ω hS hM hM0
   have hX : ContinuousOn (fun s ↦ X s ω) (Icc 0 t) :=
-    (continuousOn_const.add (continuousOn_setIntegral_timeMeasure (hα ω))).add
+    (continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc (hα ω))).add
       (continuousOn_finsetSum _ fun j _ ↦ hM j)
   have hX0 : X 0 ω = c ω := by simp [X, hM0]
   have hleft := (tendsto_sum_mul_sub_of_boundedVariationOn (hv ω) (hr ω) hX).comp
