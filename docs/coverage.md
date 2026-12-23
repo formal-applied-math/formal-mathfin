@@ -443,6 +443,67 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The duality `l(L^∞) = E'` in the robust binomial model (2026-12-23)
+
+Two `full` entries in benchmarks/no_arbitrage.json, `mf-robust-binomial-duality` and
+`mf-nondominated-linfty-duality`, and one in benchmarks/stochastic_foundations.json,
+`mf-universally-measurable-section`. Modules `Models/Binomial/RobustDuality`,
+`Probability/Laws/NondominatedDuality`, `Probability/Analysis/UniversallyMeasurable` and
+`Probability/Analysis/UniversalCompletion`. The first solves MF-OP-014.
+
+A set of laws without a dominating law has no `L¹`. Its replacement `E` is the space of the signed
+measures dominated by one of the laws, and the question is whether every bounded linear functional
+on `E` is the expectation of a bounded payoff. Cuchiero, Klein, Köstenberger and Schmidt (2026,
+Remark 4.8) ask it for the binomial model of Blanchard and Carassus with more than one step, where
+the up move, the down move and the probability are known only up to intervals.
+
+Proved for every horizon, when the outcomes of each step form a standard Borel space
+(`RobustBinomialModel.hasLInftyDuality_tfae`,
+`RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion`):
+
+- The duality holds on some extension of the Borel σ-algebra if and only if it holds on the
+  completion for the laws, if and only if each factor that the box allows at a reachable history is
+  taken at countably many outcomes only. Injective factor maps are such a case.
+- On the Borel σ-algebra, and on every extension inside the universal completion, it holds if and
+  only if in addition the box leaves one up move and one down move at every reachable history.
+
+Each follows from a theorem about any set of finite measures that give full mass to the charged
+points, on a space with measurable singletons. The duality holds on some extension exactly when every
+law is purely atomic (`MathFinLib.hasLInftyDuality_tfae`). On a standard Borel space it holds inside
+the universal completion exactly when countably many points are charged
+(`hasLInftyDuality_iff_countable`). If it holds, the representing function of
+`μ ↦ μ(Ω) - ∑ μ{ω}` vanishes at every charged point, so every law is a sum of point masses. The same
+equivalence holds on any single extension in which every set of charged points is measurable
+(`hasLInftyDuality_iff_isPurelyAtomic`).
+
+Cuchiero et al., Klein and Köstenberger, and Liebrich, Maggis and Svindland take the factor maps
+bijective. In that setting the answer is yes on the completion and no on the Borel σ-algebra, unless
+the box leaves one up move and one down move. Both halves are the maintainer's argument on issue
+#550 (9 December 2026); in the terms of Klein and Köstenberger, the first is their Theorem 4 for the
+localization by point masses (Example 30). New here are the exact condition on the box, the converse
+(the duality on some extension forces countable levels), and with it the failure on every extension
+for maps that are not injective, which Blanchard and Carassus allow.
+
+The classical binomial law, i.i.d. coin flips with fixed moves inside the box, is one of the laws
+(`RobustBinomialModel.map_coinHistory_mem_laws`).
+
+The kernels of the model are only universally measurable, as in the source. A kernel that charges a
+given history needs a universally measurable right inverse of the factor map, so the Jankov–von
+Neumann section theorem is proved (`exists_universallyMeasurable_section`), on top of the analytic
+sets of the BrownianMotion package.
+
+Not proved: that `l` is isometric with weak-* dense range, the σ-convex hull of the one-step priors,
+and any consequence for asymptotic arbitrage. The Hahn extension that Klein and Köstenberger use for
+one step is not defined; on paper it contains every set of reachable histories, so
+`RobustBinomialModel.hasLInftyDuality_iff_of_measurableSet_subset` applies to it. `L^∞` is not a
+quotient space here: the representing function is bounded everywhere.
+
+The [worked example](../MathFinLibExamples/Applications/UnmodelledSignal.lean) adds to each step a
+signal on which the model takes no view. On the completion for the laws the duality holds if and only
+if the signal takes countably many values: a rating keeps it, another price destroys it. With Borel
+payoffs only it fails for every signal at every horizon `T ≥ 1`, because the box of the example
+leaves more than one up move.
+
 ### Kellerer's theorem on ℝᵈ for the raw filtration (2026-12-23)
 
 Three `full` entries in benchmarks/stochastic_foundations.json: `mf-kellerer-raw-filtration`,
@@ -464,7 +525,9 @@ at `r`. A minimal compact stable set contains a law whose present forecasts coun
 as well as its past does, which is the Markov property. Nonemptiness uses Strassen's theorem
 (`ConvexOrder.exists_martingaleKernel`), proved here in every finite dimension with M. Riesz's
 extension theorem and no topology on the space of laws. For it `ConvexOrder` is now stated on any
-real vector space; its former statement is the case of `ℝ`.
+real vector space; its former statement is the case of `ℝ`. The converse of Strassen's theorem, and
+the converse of Kellerer's (the marginals of a martingale increase in convex order), are Jensen's
+inequality (`convexOrder_iff_exists_martingaleKernel`, `isPeacock_of_martingale`).
 
 `IsMarkovMartingale` takes the filtration as an argument. `isMarkovProcess_of_indep_sub` gives the
 Markov property to every adapted process with increments independent of the past, so Brownian motion
@@ -792,12 +855,14 @@ plus mixed tails give `VaR_β(sum) = n · ES_α(μ)` at every `β ∈ (α, 1)`
 `n (1 + α) / 2` (`isGreatest_valueAtRisk_sum_uniform`; `mf-worst-var-sum-uniform`).
 
 The library's VaR is the lower quantile, so the statements quantify over the levels above `α`, the
-upper `α`-quantile. At the level `α` itself the supremum of the lower quantile of the sum is the same,
-but in general no coupling attains it; that case is not formalised. The sharpness of the dual bound
+upper `α`-quantile. At the level `α` itself the worst case of the lower quantile is a different
+question, and it can be smaller: no joint law of the two loans below has a positive value-at-risk at
+exactly 99% (`valueAtRisk_two_loans_nonpos`), while the bound `n · ES_α` is one unit. That case is not
+treated in general. The sharpness of the dual bound
 `valueAtRisk_sum_le_of_dual` is a separate statement and is still not proved. The
 [two-loan example](../MathFinLibExamples/Applications/TwoLoanCapital.lean) applies the theorem to a
-loss law with atoms: two loans whose own 99% value-at-risk is zero can need one unit of capital
-together. See
+loss law with atoms: two loans whose own value-at-risk just above 99% is zero can need one unit of
+capital together. See
 [`WorstValueAtRisk.lean`](../MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean).
 
 ### The uniform law on a triangle is completely mixable (2026-12-13)

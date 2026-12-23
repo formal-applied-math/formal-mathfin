@@ -99,6 +99,52 @@ lemma dirac_integral_le [FiniteDimensional ℝ E] [BorelSpace E] (ν : Measure E
   exact hφ.map_integral_le (by simpa using hφ.continuousOn_interior) isClosed_univ
     (ae_of_all _ fun _ ↦ mem_univ _) hν hφν
 
+/-- **Spreading a law away from its mean moves it up in convex order.** With `m` the mean of `ν` and
+`0 ≤ a ≤ b`, the law of `m + a (Y - m)` is below the law of `m + b (Y - m)`: the first variable is
+the average of the second and of the constant `m`, with weights `a / b` and `1 - a / b`. -/
+lemma map_add_smul_sub_mono [FiniteDimensional ℝ E] [BorelSpace E] {ν : Measure E}
+    [IsProbabilityMeasure ν] (hν : Integrable id ν) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    ConvexOrder (ν.map fun y ↦ ∫ x, x ∂ν + a • (y - ∫ x, x ∂ν))
+      (ν.map fun y ↦ ∫ x, x ∂ν + b • (y - ∫ x, x ∂ν)) := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have hν' : Integrable (fun y : E ↦ y) ν := hν
+  set m : E := ∫ x, x ∂ν with hm
+  have hg (c : ℝ) : AEMeasurable (fun y : E ↦ m + c • (y - m)) ν :=
+    (by fun_prop : Continuous fun y : E ↦ m + c • (y - m)).aemeasurable
+  intro φ hφ hφa hφb
+  have hc : Continuous φ := continuousOn_univ.1 (hφ.continuousOn isOpen_univ)
+  replace hφa : Integrable (fun y ↦ φ (m + a • (y - m))) ν :=
+    (integrable_map_measure hc.aestronglyMeasurable (hg a)).1 hφa
+  replace hφb : Integrable (fun y ↦ φ (m + b • (y - m))) ν :=
+    (integrable_map_measure hc.aestronglyMeasurable (hg b)).1 hφb
+  rw [integral_map (hg a) hc.aestronglyMeasurable, integral_map (hg b) hc.aestronglyMeasurable]
+  obtain rfl | hb := (ha.trans hab).eq_or_lt
+  · rw [le_antisymm hab ha]
+  have hd : Integrable (fun y : E ↦ b • (y - m)) ν := (hν'.sub (integrable_const m)).smul b
+  have hmean : ∫ y, (m + b • (y - m)) ∂ν = m := by
+    rw [integral_add (integrable_const _) hd, integral_smul, integral_sub hν' (integrable_const m)]
+    simp [← hm]
+  have hjensen : φ m ≤ ∫ y, φ (m + b • (y - m)) ∂ν := by
+    have := hφ.map_integral_le hc.continuousOn isClosed_univ (ae_of_all _ fun _ ↦ mem_univ _)
+      ((integrable_const m).add hd) hφb
+    change φ (∫ y, (m + b • (y - m)) ∂ν) ≤ _ at this
+    rwa [hmean] at this
+  have ha1 : 0 ≤ 1 - a / b := sub_nonneg.2 (div_le_one_of_le₀ hab hb.le)
+  have hpt (y : E) : φ (m + a • (y - m)) ≤ a / b * φ (m + b • (y - m)) + (1 - a / b) * φ m := by
+    have hy : m + a • (y - m) = (a / b) • (m + b • (y - m)) + (1 - a / b) • m := by
+      rw [smul_add, smul_smul, div_mul_cancel₀ _ hb.ne']
+      module
+    rw [hy]
+    exact hφ.2 (mem_univ _) (mem_univ _) (div_nonneg ha hb.le) ha1 (by ring)
+  calc ∫ y, φ (m + a • (y - m)) ∂ν
+      ≤ ∫ y, (a / b * φ (m + b • (y - m)) + (1 - a / b) * φ m) ∂ν :=
+        integral_mono hφa ((hφb.const_mul _).add (integrable_const _)) hpt
+    _ = a / b * ∫ y, φ (m + b • (y - m)) ∂ν + (1 - a / b) * φ m := by
+        rw [integral_add (hφb.const_mul _) (integrable_const _), integral_const_mul]
+        simp
+    _ ≤ ∫ y, φ (m + b • (y - m)) ∂ν := by
+        linarith [mul_le_mul_of_nonneg_left hjensen ha1]
+
 /-- **Ordered laws have equal means.** A continuous linear functional and its negative are both
 convex, and functionals separate points. -/
 lemma integral_id_eq [CompleteSpace E] {μ ν : Measure E} (h : ConvexOrder μ ν)

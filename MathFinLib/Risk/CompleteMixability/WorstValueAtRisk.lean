@@ -17,16 +17,17 @@ value-at-risk of their sum be at the levels above `α`? Expected shortfall bound
 those VaRs, is at least `x`; ES is subadditive, so `x ≤ n · ES_α(μ)` for every coupling. The
 construction of Wang, Peng and Yang (2013) and of Embrechts, Puccetti and Rüschendorf (2013)
 attains this bound. Put the `n` losses in their upper `(1 − α)`-tails together, and in their lower
-`α`-bodies together. If the tail law `μ` conditioned on the quantile levels `(α, 1)` is
+`α`-bodies together. If the tail law, `μ` conditioned on the quantile levels `(α, 1)`, is
 `n`-completely mixable, mix the tails: the sum is then the constant `n · ES_α(μ)` with
 probability `1 − α`. Make the bodies comonotone: there the sum is at most `n · VaR_α(μ)`, which
 is below `n · ES_α(μ)`.
 
 The library's `valueAtRisk` is the lower quantile `inf {x | α ≤ P(S ≤ x)}`. At the level `α`
-itself the lower quantile of that sum is the largest body value, and in general the worst case
-is not attained there: for two uniform losses on `(0, 1)` at `α = 1/2` the supremum over
-couplings is still `3/2`, but no coupling reaches it. What the construction attains is the
-value `n · ES_α(μ)` at every level `β ∈ (α, 1)`, that is, as the upper quantile at `α`. This is
+itself the lower quantile of that sum is the largest body value, and the worst case there is a
+different question, not treated here. It can be smaller: for the two loans of
+`MathFinLibExamples/Applications/TwoLoanCapital.lean` it is `0` while `n · ES_α(μ) = 1`. What the
+construction attains is the value `n · ES_α(μ)` at every level `β ∈ (α, 1)`, that is, as the upper
+quantile at `α`. This is
 the form proved here (`exists_valueAtRisk_sum_eq_of_completelyMixable`). Conversely, a sum whose
 VaR is at least `x` at every level above `α` has ES at least `x` at level `α`, hence
 `x ≤ n · ES_α(μ)` (`le_expectedShortfall_of_forall_le_valueAtRisk_sum`). Together:
@@ -43,6 +44,7 @@ that it exceeds its value-at-risk; written this way it also covers laws with ato
   `x ≤ ES_α`.
 * `le_expectedShortfall_of_forall_le_valueAtRisk_sum`: for every coupling of `n` copies of `μ`, a
   sum whose VaR is at least `x` at every level above `α` has `x ≤ n · ES_α(μ)`.
+* `integral_tailLaw`: expected shortfall is the mean of the tail law.
 * `exists_valueAtRisk_sum_eq_of_completelyMixable`: if the tail law is `n`-completely mixable,
   some coupling has `VaR_β(sum) = n · ES_α(μ)` at every level `β ∈ (α, 1)`.
 * `isGreatest_valueAtRisk_sum`: under the same hypothesis, `n · ES_α(μ)` is the worst case.
@@ -70,6 +72,38 @@ risk aggregation, model uncertainty, MSC 91G70, MSC 60E05, JEL G32
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
+
+/-! ### The tail law -/
+
+section TailLaw
+
+variable {μ : Measure ℝ} {α : ℝ}
+
+/-- The quantile function is measurable for the uniform law on the levels above `α`. -/
+lemma aemeasurable_quantile_cond_Ioo (hα : α ∈ Ioo 0 1) :
+    AEMeasurable (quantile μ) (volume[|Ioo α 1]) :=
+  (aemeasurable_quantile.mono_measure
+    (Measure.restrict_mono (Ioo_subset_Ioo_left hα.1.le) le_rfl)).smul_measure _
+
+/-- The tail law of an integrable loss has a first moment. -/
+lemma integrable_id_tailLaw [IsProbabilityMeasure μ] (hμ : Integrable id μ) (hα : α ∈ Ioo 0 1) :
+    Integrable id ((volume[|Ioo α 1]).map (quantile μ)) := by
+  refine (integrable_map_measure aestronglyMeasurable_id (aemeasurable_quantile_cond_Ioo hα)).2 ?_
+  have := (integrableOn_valueAtRisk_Ioo (X := id) (P := μ) hμ hα).smul_measure
+    (ENNReal.inv_ne_top.2 (by simp [hα.2] : volume (Ioo α 1) ≠ 0))
+  rw [ProbabilityTheory.cond]
+  simpa [valueAtRisk] using this
+
+/-- **Expected shortfall is the mean of the tail law**, the law of the loss at a level drawn
+uniformly from `(α, 1)`. -/
+theorem integral_tailLaw (hα : α ∈ Ioo 0 1) :
+    ∫ y, y ∂((volume[|Ioo α 1]).map (quantile μ)) = expectedShortfall id μ α := by
+  rw [integral_map (aemeasurable_quantile_cond_Ioo hα) (f := fun y ↦ y) aestronglyMeasurable_id,
+    ProbabilityTheory.cond, integral_smul_measure, Real.volume_Ioo, ENNReal.toReal_inv,
+    ENNReal.toReal_ofReal (sub_pos.2 hα.2).le, expectedShortfall]
+  simp [valueAtRisk]
+
+end TailLaw
 
 section Bounds
 
@@ -133,25 +167,12 @@ theorem exists_valueAtRisk_sum_eq_of_completelyMixable (hμ : Integrable id μ)
     Measure.restrict_mono (Ioc_subset_Ioo_right hα.2) le_rfl
   -- The constant of the mix is `n · ES_α(μ)`: integrate the sum.
   have hmT' (i : Fin n) : πT.map (fun y ↦ y i) = (volume[|Ioo α 1]).map (quantile μ) := hmT i
-  have hQc : AEMeasurable (quantile μ) (volume[|Ioo α 1]) :=
-    (hQ.mono_measure hTα).smul_measure _
-  have hτ : Integrable id ((volume[|Ioo α 1]).map (quantile μ)) := by
-    refine (integrable_map_measure aestronglyMeasurable_id hQc).2 ?_
-    have := (integrableOn_valueAtRisk_Ioo (X := id) (P := μ) hμ hα).smul_measure
-      (ENNReal.inv_ne_top.2 hvol0)
-    rw [ProbabilityTheory.cond]
-    simpa [hq] using this
-  have hmean : ∫ y, y ∂((volume[|Ioo α 1]).map (quantile μ)) = expectedShortfall id μ α := by
-    rw [integral_map hQc (f := fun y ↦ y)
-      aestronglyMeasurable_id, ProbabilityTheory.cond, integral_smul_measure, hvol,
-      ENNReal.toReal_inv, ENNReal.toReal_ofReal (sub_pos.2 hα.2).le,
-      expectedShortfall]
-    simp [hq]
+  have hQc : AEMeasurable (quantile μ) (volume[|Ioo α 1]) := aemeasurable_quantile_cond_Ioo hα
   have hcES : c = n * expectedShortfall id μ α := by
     have hint (i : Fin n) : Integrable (fun y : Fin n → ℝ ↦ y i) πT :=
-      (hmT' i ▸ hτ).comp_aemeasurable (measurable_pi_apply i).aemeasurable
+      (hmT' i ▸ integrable_id_tailLaw hμ hα).comp_aemeasurable (measurable_pi_apply i).aemeasurable
     have h1 (i : Fin n) : ∫ y, y i ∂πT = expectedShortfall id μ α := by
-      rw [← hmean, ← hmT' i]
+      rw [← integral_tailLaw hα, ← hmT' i]
       exact (integral_map (φ := fun y : Fin n → ℝ ↦ y i) (measurable_pi_apply i).aemeasurable
         aestronglyMeasurable_id).symm
     have := integral_congr_ae hc

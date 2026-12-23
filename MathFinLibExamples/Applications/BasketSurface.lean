@@ -65,57 +65,17 @@ theorem integral_quotedLaw (t : I) {f : Prices d → ℝ} (hf : Continuous f) :
     ∫ x, f x ∂(quotedLaw ν S₀ t : Measure (Prices d)) = ∫ y, f (shrink S₀ t y) ∂ν :=
   integral_map (continuous_shrink S₀ t).aemeasurable hf.aestronglyMeasurable
 
-/-- Quotes shrunk towards the mean increase in convex order: the prices at `s ≤ t` are the average
-of the prices at `t` and the initial prices, with weights `s / t` and `1 - s / t`, and the initial
-prices are the mean at `t`. -/
+/-- Quotes shrunk towards the mean increase in convex order
+(`ConvexOrder.map_add_smul_sub_mono`). -/
 theorem isPeacock_quotedLaw (hν : Integrable id (ν : Measure (Prices d)))
     (hS₀ : ∫ y, y ∂(ν : Measure (Prices d)) = S₀) : IsPeacock (quotedLaw ν S₀) where
   integrable_id t := by
     refine (integrable_map_measure aestronglyMeasurable_id
       (continuous_shrink S₀ t).aemeasurable).2 ?_
     exact (integrable_const S₀).add ((hν.sub (integrable_const S₀)).smul (t : ℝ))
-  convexOrder s t hst φ hφ hs ht := by
-    have hc : Continuous φ := continuousOn_univ.1 (hφ.continuousOn isOpen_univ)
-    have hs' := (integrable_map_measure hs.aestronglyMeasurable
-      (continuous_shrink S₀ s).aemeasurable).1 hs
-    have ht' : Integrable (fun y ↦ φ (shrink S₀ t y)) (ν : Measure (Prices d)) :=
-      (integrable_map_measure ht.aestronglyMeasurable (continuous_shrink S₀ t).aemeasurable).1 ht
-    have hν' : Integrable (fun y : Prices d ↦ y) (ν : Measure (Prices d)) := hν
-    have hd : Integrable (fun y : Prices d ↦ (t : ℝ) • (y - S₀)) (ν : Measure (Prices d)) :=
-      (hν'.sub (integrable_const S₀)).smul (t : ℝ)
-    have hi : Integrable (shrink S₀ t) (ν : Measure (Prices d)) := (integrable_const S₀).add hd
-    have hmean : ∫ y, shrink S₀ t y ∂(ν : Measure (Prices d)) = S₀ := by
-      unfold shrink
-      rw [integral_add (integrable_const _) hd, integral_smul,
-        integral_sub hν' (integrable_const S₀)]
-      simp [hS₀]
-    have hjensen : φ S₀ ≤ ∫ y, φ (shrink S₀ t y) ∂(ν : Measure (Prices d)) := by
-      have := hφ.map_integral_le hc.continuousOn isClosed_univ (.of_forall fun _ ↦ mem_univ _)
-        hi ht'
-      rwa [hmean] at this
-    rw [integral_quotedLaw s hc, integral_quotedLaw t hc]
-    obtain h0 | h0 := t.2.1.eq_or_lt
-    · have : s = t := le_antisymm hst (Subtype.coe_le_coe.1 (h0.symm.le.trans s.2.1))
-      rw [this]
-    set a : ℝ := s / t with ha
-    have ha0 : 0 ≤ a := div_nonneg s.2.1 h0.le
-    have ha1 : a ≤ 1 := div_le_one_of_le₀ hst h0.le
-    have hpt (y : Prices d) : φ (shrink S₀ s y) ≤ a * φ (shrink S₀ t y) + (1 - a) * φ S₀ := by
-      have hy : shrink S₀ s y = a • shrink S₀ t y + (1 - a) • S₀ := by
-        have hat : a * t = s := div_mul_cancel₀ _ h0.ne'
-        unfold shrink
-        rw [← hat]
-        module
-      rw [hy]
-      exact hφ.2 (mem_univ _) (mem_univ _) ha0 (sub_nonneg.2 ha1) (by ring)
-    calc ∫ y, φ (shrink S₀ s y) ∂(ν : Measure (Prices d))
-        ≤ ∫ y, (a * φ (shrink S₀ t y) + (1 - a) * φ S₀) ∂(ν : Measure (Prices d)) :=
-          integral_mono hs' ((ht'.const_mul a).add (integrable_const _)) hpt
-      _ = a * ∫ y, φ (shrink S₀ t y) ∂(ν : Measure (Prices d)) + (1 - a) * φ S₀ := by
-          rw [integral_add (ht'.const_mul a) (integrable_const _), integral_const_mul]
-          simp
-      _ ≤ ∫ y, φ (shrink S₀ t y) ∂(ν : Measure (Prices d)) := by
-          nlinarith [mul_le_mul_of_nonneg_left hjensen (sub_nonneg.2 ha1)]
+  convexOrder s t hst := by
+    subst hS₀
+    exact ConvexOrder.map_add_smul_sub_mono hν s.2.1 hst
 
 /-- The quoted laws depend continuously on the maturity. -/
 theorem continuous_quotedLaw : Continuous (quotedLaw ν S₀) := by

@@ -28,6 +28,9 @@ about a portfolio of any fixed size `m`:
   (`variance_oneFactorLossFraction_eq_add`), so the variances converge to the systematic one as
   the portfolio grows (`tendsto_variance_oneFactorLossFraction`).
 
+The statements ask for `ρ < 1` only. The model with asset correlation `ρ` is the case `0 ≤ ρ < 1`:
+for `ρ < 0` Lean's `√ρ` is `0`, and the formulas then describe obligors without a common factor.
+
 Both hold for every Bernoulli mixture, and the one-factor model is one
 (`oneFactor_bernoulliMixture`). Given the mixing variable `Q = q`, the defaults are independent
 with probability `q`, so their number is binomial (`map_bernoulliCount_eq_binomial`); integrating
@@ -101,13 +104,7 @@ theorem measureReal_card_default_eq_choose_integral_pow
     (hQU : Q ⟂ᵢ[P] fun ω i ↦ U i ω) (k : ℕ) :
     P.real {ω | (Finset.univ.filter fun i ↦ U i ω ≤ Q ω).card = k} =
       m.choose k * ∫ ω, Q ω ^ k * (1 - Q ω) ^ (m - k) ∂P := by
-  have hUv : AEMeasurable (fun ω i ↦ U i ω) P := .of_eval fun i ↦ (hU i).aemeasurable
-  -- the joint law of `(Q, U)` is `law(Q) ⊗ Unif(0,1)^m`
-  set ν : Measure (Fin m → ℝ) := Measure.pi fun _ ↦ volume.restrict (Ioo 0 1)
-  have hlawU : P.map (fun ω i ↦ U i ω) = ν := by
-    rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hU i).aemeasurable).1 hUind]
-    exact congrArg Measure.pi (funext fun i ↦ (hU i).map_eq)
-  have hjoint := (indepFun_iff_map_prod_eq_prod_map_map hQ hUv).1 hQU
+  let ν : Measure (Fin m → ℝ) := Measure.pi fun _ ↦ volume.restrict (Ioo 0 1)
   let S : Set (ℝ × (Fin m → ℝ)) := {p | (Finset.univ.filter fun i ↦ p.2 i ≤ p.1).card = k}
   have hS : MeasurableSet S := by
     have hcard : Measurable fun p : ℝ × (Fin m → ℝ) ↦
@@ -135,18 +132,9 @@ theorem measureReal_card_default_eq_choose_integral_pow
       ext v; simp [S, e, bernoulliCount]
     rw [hset, ← map_measureReal_apply (measurable_bernoulliCount he) (measurableSet_singleton k),
       hcount, binomial_real_singleton, mul_assoc]
-  calc P.real {ω | (Finset.univ.filter fun i ↦ U i ω ≤ Q ω).card = k}
-      = ((P.map Q).prod ν).real S := by
-        rw [← hlawU, ← hjoint, map_measureReal_apply_of_aemeasurable (hQ.prodMk hUv) hS]
-        rfl
-    _ = ∫ ω, ν.real (Prod.mk (Q ω) ⁻¹' S) ∂P := by
-        have hν : Measurable fun q ↦ ν (Prod.mk q ⁻¹' S) := measurable_measure_prodMk_left hS
-        rw [measureReal_def, Measure.prod_apply hS, lintegral_map' hν.aemeasurable hQ]
-        exact (integral_toReal (hν.comp_aemeasurable hQ)
-          (.of_forall fun _ ↦ measure_lt_top _ _)).symm
-    _ = _ := by
-        rw [← integral_const_mul]
-        exact integral_congr_ae (hQ01.mono fun ω hω ↦ hsec (Q ω) hω)
+  rw [← integral_const_mul]
+  exact (measureReal_prodMk_mem_eq_integral hQ hU hUind hQU hS).trans
+    (integral_congr_ae (hQ01.mono fun ω hω ↦ hsec (Q ω) hω))
 
 /-- **The variance of the default fraction in a Bernoulli mixture** of `m` obligors is
 `Var[Q] + E[Q (1 - Q)] / m`: the variance of the mixing variable, which no pool size removes, and a

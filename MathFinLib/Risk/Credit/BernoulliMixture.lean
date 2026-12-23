@@ -78,6 +78,32 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 
 /-! ### Joint default probabilities of a Bernoulli mixture -/
 
+/-- **Conditioning on the mixing variable.** Let the `Uᵢ` be independent uniforms on `(0, 1)`,
+independent of `Q`. The probability of an event of `(Q, U)` is the mean of the probability that the
+uniforms give to its section at `Q`: the joint law is the product of the law of `Q` and the uniform
+law on the cube. -/
+theorem measureReal_prodMk_mem_eq_integral {Q : Ω → ℝ} {U : ι → Ω → ℝ} (hQ : AEMeasurable Q P)
+    (hU : ∀ i, HasLaw (U i) (volume.restrict (Ioo 0 1)) P) (hUind : iIndepFun U P)
+    (hQU : Q ⟂ᵢ[P] fun ω i ↦ U i ω) {S : Set (ℝ × (ι → ℝ))} (hS : MeasurableSet S) :
+    P.real {ω | (Q ω, fun i ↦ U i ω) ∈ S} =
+      ∫ ω, (Measure.pi fun _ : ι ↦ volume.restrict (Ioo (0 : ℝ) 1)).real (Prod.mk (Q ω) ⁻¹' S)
+        ∂P := by
+  have hUv : AEMeasurable (fun ω i ↦ U i ω) P := .of_eval fun i ↦ (hU i).aemeasurable
+  set ν : Measure (ι → ℝ) := Measure.pi fun _ ↦ volume.restrict (Ioo (0 : ℝ) 1)
+  have hlawU : P.map (fun ω i ↦ U i ω) = ν := by
+    rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hU i).aemeasurable).1 hUind]
+    exact congrArg Measure.pi (funext fun i ↦ (hU i).map_eq)
+  have hν : Measurable fun q ↦ ν (Prod.mk q ⁻¹' S) := measurable_measure_prodMk_left hS
+  calc P.real {ω | (Q ω, fun i ↦ U i ω) ∈ S}
+      = ((P.map Q).prod ν).real S := by
+        rw [← hlawU, ← (indepFun_iff_map_prod_eq_prod_map_map hQ hUv).1 hQU,
+          map_measureReal_apply_of_aemeasurable (hQ.prodMk hUv) hS]
+        rfl
+    _ = ∫ ω, ν.real (Prod.mk (Q ω) ⁻¹' S) ∂P := by
+        rw [measureReal_def, Measure.prod_apply hS, lintegral_map' hν.aemeasurable hQ]
+        exact (integral_toReal (hν.comp_aemeasurable hQ)
+          (.of_forall fun _ ↦ measure_lt_top _ _)).symm
+
 omit [Fintype ι] in
 /-- **Joint default probabilities of a Bernoulli mixture are moments of the mixing variable**
 (QRM Exercise Book, Ex. 11.11a). Obligor `i` defaults when `Uᵢ ≤ Q`, where the `Uᵢ` are independent
@@ -90,18 +116,11 @@ theorem measureReal_iInter_default_eq_integral_pow [Finite ι] {Q : Ω → ℝ} 
     P.real (⋂ i ∈ s, {ω | U i ω ≤ Q ω}) = ∫ ω, Q ω ^ s.card ∂P := by
   cases nonempty_fintype ι
   classical
-  have hUv : AEMeasurable (fun ω i ↦ U i ω) P :=
-    .of_eval fun i ↦ (hU i).aemeasurable
-  -- the joint law of `(Q, U)` is `law(Q) ⊗ Unif(0,1)^ι`
-  have hlawU : P.map (fun ω i ↦ U i ω) = Measure.pi fun _ ↦ volume.restrict (Ioo (0 : ℝ) 1) := by
-    rw [(iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hU i).aemeasurable).1 hUind]
-    exact congrArg Measure.pi (funext fun i ↦ (hU i).map_eq)
-  have hjoint := (indepFun_iff_map_prod_eq_prod_map_map hQ hUv).1 hQU
   -- the joint default event is a preimage under `(Q, U)`
   let S : Set (ℝ × (ι → ℝ)) := ⋂ i ∈ s, {p | p.2 i ≤ p.1}
   have hS : MeasurableSet S := .biInter s.countable_toSet fun i _ ↦
     measurableSet_le ((measurable_pi_apply i).comp measurable_snd) measurable_fst
-  have hpre : ⋂ i ∈ s, {ω | U i ω ≤ Q ω} = (fun ω ↦ (Q ω, fun i ↦ U i ω)) ⁻¹' S := by
+  have hpre : ⋂ i ∈ s, {ω | U i ω ≤ Q ω} = {ω | (Q ω, fun i ↦ U i ω) ∈ S} := by
     ext ω; simp [S]
   -- given `Q = q ∈ [0, 1]`, the group defaults with probability `q ^ |s|`
   have hsec (q : ℝ) (hq : q ∈ Icc (0 : ℝ) 1) :
@@ -119,16 +138,10 @@ theorem measureReal_iInter_default_eq_integral_pow [Finite ι] {Q : Ω → ℝ} 
     split_ifs
     · exact uniformIoo_Iic hq.1 hq.2
     · exact measure_univ
-  have hint : Integrable (fun ω ↦ Q ω ^ s.card) P :=
-    .of_bound (hQ.pow_const _).aestronglyMeasurable 1 <| hQ01.mono fun ω hω ↦ by
-      rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hω.1 _)]
-      exact pow_le_one₀ hω.1 hω.2
-  rw [hpre, measureReal_def, ← Measure.map_apply_of_aemeasurable (hQ.prodMk hUv) hS, hjoint,
-    hlawU, Measure.prod_apply hS,
-        lintegral_map' (measurable_measure_prodMk_left hS).aemeasurable hQ,
-    lintegral_congr_ae (hQ01.mono fun ω hω ↦ hsec (Q ω) hω),
-    ← ofReal_integral_eq_lintegral_ofReal hint (hQ01.mono fun ω hω ↦ pow_nonneg hω.1 _),
-    ENNReal.toReal_ofReal (integral_nonneg_of_ae (hQ01.mono fun ω hω ↦ pow_nonneg hω.1 _))]
+  rw [hpre, measureReal_prodMk_mem_eq_integral hQ hU hUind hQU hS]
+  refine integral_congr_ae (hQ01.mono fun ω hω ↦ ?_)
+  beta_reduce
+  rw [measureReal_def, hsec _ hω, ENNReal.toReal_ofReal (pow_nonneg hω.1 _)]
 
 omit [Fintype ι] in
 /-- **The default covariance of a Bernoulli mixture is the variance of the mixing variable**
