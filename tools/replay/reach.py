@@ -127,6 +127,32 @@ def blueprint_context(baseline: str, rows: list[dict], nodes: list[dict]) -> str
     ])
 
 
+def dropped(places, old, new, nodes: list[dict], codes: dict[str, set[str]]) -> str:
+    """Name the entries that left the map, and the node whose old proof used what they cite."""
+    def below(index, name: str) -> set[str]:
+        seen, todo = set(), [name]
+        while todo:
+            if (n := todo.pop()) not in seen and n in index.decls:
+                seen.add(n)
+                todo.extend(index.decls[n].uses)
+        return seen
+
+    before, after = ({p.entry for p in found if p.kind == "off-map"} for found in places)
+    left = sorted(after - before)[:8]
+    lost = {n["label"]: below(old, n["name"]) - below(new, n["name"])
+            for n in nodes if left and n.get("name")}
+    lines = []
+    for entry in left:
+        cited = codes.get(entry, set())
+        fed = [f"{label} no longer uses {', '.join(sorted(cited & names))}"
+               for label, names in lost.items() if cited & names]
+        lines.append(f"{entry}: " + ("; ".join(fed[:3]) or "no node uses what it cites, or the reverse"))
+    if not lines:
+        return ""
+    return "\n".join(["These corpus entries have left the blueprint's map.", *lines,
+                      "Keep the old proof of such a node, or let its new proof use the cited result."])
+
+
 def explain(tree: Path, job: dict, candidate: Path | None = None) -> str:
     """Use the pinned checkout's own graph code, taxonomy and limits."""
     args = [sys.executable, "-B", "-P", str(Path(__file__).resolve()),
@@ -154,5 +180,13 @@ if __name__ == "__main__":
     new = chain_reach.load(sys.argv[2]) if len(sys.argv) > 2 else None
     print(reports(chain_reach, job, limits, old, new))
     nodes = Path("docs/blueprint_nodes.json")
+    if new is not None:
+        from tools.verify import program_tree as pt
+        first, last = (pt.DeclIndex.load(p) for p in sys.argv[1:3])
+        known = json.loads(subprocess.check_output(["git", "show", f"HEAD:{nodes}"], text=True))
+        source = pt.declaration_index()
+        print(dropped((pt.place_corpus(first, known), pt.place_corpus(last, pt.load_nodes())), first, last,
+                      known, {t["id"]: set(pt.cited_constants(t["code"]["lean"], source))
+                              for _, t in pt.iter_entries()}))
     if new is None and "research" in job and nodes.is_file():
         print(blueprint_context(job["research"]["baseline"], old, json.loads(nodes.read_text())))

@@ -490,8 +490,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
                 gate("verify.ratchet", "check", "--index", fresh)
             except Rejected:
                 stream.write((reuse.diagnostics(fresh, files) + "\n").encode())
-                if "research" in job:
-                    stream.write((reach.explain(tree, job, fresh) + "\n").encode())
+                stream.write((reach.explain(tree, job, fresh) + "\n").encode())
                 raise
             env = dict(os.environ, LEDGER_EXEC_CONTAINER=name)
             env.pop("LEDGER_EXEC_LOCAL", None)

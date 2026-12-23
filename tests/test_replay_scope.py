@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import json
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 
-from tools.replay import author, integrate, joint, lean, queue, review
+from tools.replay import author, integrate, joint, lean, queue, reach, review
 
 BASE = {
     "MathFinLib/Risk/Entropy.lean": "theorem gap : True := trivial\n",
@@ -143,6 +144,22 @@ def test_a_use_may_go_through_a_new_corollary(tmp_path):
     for name in ("old", "idle", "gone"):
         with pytest.raises(integrate.Rejected, match="full corpus entry does not use MathFinLib.target"):
             integrate.check_reach(base, new, target, [direct, {f"MathFinLib.{name}"}])
+
+
+def test_an_entry_that_leaves_the_map_is_named_with_its_cause():
+    def graph(**uses):
+        return SimpleNamespace(decls={n: SimpleNamespace(uses=u) for n, u in uses.items()})
+
+    old = graph(node=["step"], step=["mono"], mono=[], other=["mono2"], mono2=[])
+    new = graph(node=["dual"], dual=[], step=["mono"], mono=[], other=["mono2"], mono2=[])
+    nodes = [dict(label="thm:node", name="node"), dict(label="thm:other", name="other"), dict(label="upstream")]
+    placed = [[SimpleNamespace(entry=e, kind=k) for e, k in rows.items()] for rows in (
+        {"mf-a": "feeds-node", "mf-b": "feeds-node", "mf-c": "off-map"},
+        {"mf-a": "off-map", "mf-b": "feeds-node", "mf-c": "off-map"})]
+    codes = {"mf-a": {"mono"}, "mf-b": {"mono2"}, "mf-c": set()}
+    text = reach.dropped(placed, old, new, nodes, codes)
+    assert "mf-a: thm:node no longer uses mono\n" in text and "mf-b" not in text and "mf-c" not in text
+    assert reach.dropped([placed[0]] * 2, old, new, nodes, codes) == ""
 
 
 def test_a_citation_of_something_new_is_left_to_the_compiled_index(tmp_path):
