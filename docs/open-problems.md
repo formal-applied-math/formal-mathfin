@@ -238,7 +238,7 @@ more useful fact.
 | No-trade region shape, multi-asset proportional costs | An **ellipsoid** around the frictionless target, shape given by a matrix-valued algebraic Riccati equation, even in high dimensions | Exact solutions beyond independent assets; the case *with return predictability* |
 | MOT dual attainment / duality gap | Beiglböck–Nutz–Touzi complete quasi-sure duality on the line; Beiglböck–Lim–Obłój sharpness (`C²` attains, `C^{2−ε}` counterexamples) | Higher dimensions; continuous-time multi-marginal |
 | Stability of MOT | Backhoff-Veraguas–Pammer and Wiesel, in great generality — answered Alfonsi–Corbetta–Jourdain positively | Quantitative stability rates |
-| Kellerer / mimicking Markov martingales in `d ≥ 2` | Regularized version proven: after Gaussian regularization a strongly Markovian mimicking Itô diffusion exists | Regularization is provably *necessary*; the question is the minimal one |
+| Kellerer / mimicking Markov martingales in `d ≥ 2` | Regularized version proven: after Gaussian regularization a strongly Markovian mimicking Itô diffusion exists | Regularization is provably *necessary* for the usual-conditions Markov property. For the raw filtration none is needed: Liu (2026), proved here for weakly continuous families on `[0, 1]` ([MF-OP-011](research-problems/README.md)) |
 | N-player → MFG convergence without uniqueness | Lacker (2018): every closed-loop limit point is a weak MFG equilibrium, uniqueness not required | The **converse** — which weak equilibria arise as limits |
 | Sharp rates for Markovian approximation of rough vol | Strong rates proven (Bayer–Breneis; superpolynomial in `N` under Lipschitz coefficients) | Weak rates; non-Lipschitz coefficients |
 | Characterization of arbitrage-free IV surfaces | Roper (sufficient, close to necessary); Fukasawa (2012); Lucic extended to general continuous IV, linking calendar and strike arbitrage | Folds into the parametric-family problem (§2) |
@@ -360,7 +360,7 @@ supersedes the text below where the two differ.
 |---|---|
 | D38 | Structure of optimal **multi-marginal** Skorokhod embeddings in `d ≥ 2` |
 | D39 | Quantitative stability *rates* for MOT (qualitative stability is proved — Tier 2) |
-| D40 | Promoted in the raw-filtration form: [MF-OP-011](research-problems/README.md) |
+| D40 | Promoted in the raw-filtration form and solved: [MF-OP-011](research-problems/README.md) |
 
 ### Filtering and partial information
 
