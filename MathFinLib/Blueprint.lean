@@ -5657,7 +5657,8 @@ attribute [blueprint "thm:robust-dynamic-programming-step"
   (statement := /-- Let $Y$ be a nonempty standard Borel space, let $f:X\times Y\to[-\infty,\infty]$
   be upper semianalytic and let $\mathcal D\subseteq X\times\mathrm{Prob}(Y)$ be analytic. The upper
   expectation $J(x)=\sup\{\int f(x,y)\,\nu(dy):(x,\nu)\in\mathcal D\}$ is upper semianalytic
-  (`IsUpperSemianalytic.upperExpectation`). For every $\varepsilon>0$ one universally measurable map
+  (`IsUpperSemianalytic.upperExpectation`); an integral whose positive and negative parts are both
+  infinite counts as $-\infty$. For every $\varepsilon>0$ one universally measurable map
   $x\mapsto\nu_x$ chooses an allowed law wherever there is one. Its expectation is $J(x)$ if the
   supremum is attained, at least $J(x)-\varepsilon$ if $J(x)<\infty$, and above $1/\varepsilon$ if
   $J(x)=\infty$. Bertsekas and Shreve (1978), Propositions 7.47, 7.48 and 7.50. The composition of
@@ -5801,8 +5802,8 @@ attribute [blueprint "thm:robust-american-price"
   of laws. One process $V$ lies above the exercise values and is their Snell envelope under every
   $Q\in\mathcal Q$, and the supremum over $\mathcal Q$ of the American prices is the supremum of
   $E^Q[V_0]$. The claim may be payable on some dates only. The set of all martingale laws
-  qualifies as $\mathcal Q$ if the asset prices are nonnegative, right-continuous and adapted to
-  $\mathcal F$ (`ConditionalLaws.ofMartingale`). That a seller can hedge at this value is not part
+  qualifies as $\mathcal Q$ if there are countably many assets and their prices are nonnegative,
+  right-continuous and adapted to $\mathcal F$ (`ConditionalLaws.ofMartingale`). That a seller can hedge at this value is not part
   of the statement; Liu (2026, preprint), Theorem 1.2, states it for saturated families of
   $\sigma$-martingale measures with dominating diffusion. -/)]
   MathFinLib.Market.exists_isSnellEnvelope_exerciseValue
@@ -5921,14 +5922,15 @@ attribute [blueprint "def:spx-vix-calibrating-weights"
 
 attribute [blueprint "thm:separated-potentials-closed"
   (title := "Sums of separated potentials are closed under almost everywhere limits")
-  (statement := /-- Let $T$ take values in a finite-dimensional space, and let no non-zero affine
+  (statement := /-- Let $\mu,\theta,\nu$ be s-finite, $\mu$ and $\theta$ not zero, let $T$ take values
+  in a finite-dimensional space, and let no non-zero affine
   function vanish $\nu$-almost everywhere along $T$. If functions of the form
   $f(x)+g(v)+h(y)+p(x,v)(T(y)-s_1(x)-s_2(v))$ with measurable parts converge almost everywhere for
   $\mu\otimes\theta\otimes\nu$, then the limit is of this form. No bound and no integrability is
   assumed. The parts need not converge, but they do after a change that leaves each sum as it is.
   Nutz, Wiesel and Zhao, and Chen, Xu and Zhang prove such closedness for martingale
   constraints. -/)]
-  MathFinLib.exists_measurable_potentials_of_tendsto
+  MathFinLib.exists_change_tendsto_measurable
 
 attribute [blueprint "thm:spx-vix-potentials-characterisation"
   (title := "When joint SPX/VIX calibration has Schrödinger potentials")
@@ -5970,7 +5972,8 @@ attribute [blueprint "thm:potentials-optimal-exponential-hedge"
   calibrated law $Q$ of finite entropy relative to $R$ have Schrödinger potentials with integrable
   static parts and an integrable dynamic gain. Let $R$ charge nothing that
   $\mu\otimes\theta\otimes\nu$ does not charge. An investor with the view $R$ and the risk
-  aversion $\gamma>0$ buys semistatic portfolios at the prices of the marginals. The least entropic
+  aversion $\gamma>0$ buys semistatic portfolios at the prices of the marginals, with integrable
+  static parts and a dynamic gain that is integrable under $Q$. The least entropic
   risk is $-H(Q\mid R)/\gamma$, and $-1/\gamma$ times the potentials attains it. For a martingale
   with one quoted law this duality is due to Nutz, Wiesel and Zhao. -/)]
   MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk

@@ -247,9 +247,9 @@ noncomputable def envelope (t : ℝ≥0) (ω : Ω) : ℝ := max (ξ t ω) (M.rig
 include h𝓕 hξ
 
 /-- The envelope is optional for the completed filtration. -/
-theorem isOptional_envelope : IsOptionalProcess M.completedFiltration₊ (M.envelope T ξ) :=
+theorem isOptionalProcess_envelope : IsOptionalProcess M.completedFiltration₊ (M.envelope T ξ) :=
   Measurable.max (hξ.isOptional.mono M.rightCont_le_completedFiltration)
-    (isOptional_of_isCadlag (M.adapted_rightValue h𝓕 hξ) M.isCadlag_rightValue)
+    (isOptionalProcess_of_isCadlag (M.adapted_rightValue h𝓕 hξ) M.isCadlag_rightValue)
 
 include hP
 
@@ -312,7 +312,7 @@ theorem measurableSet_optional_excess (ε : ℝ) :
   have h2 : MeasurableSet[optionalSigmaAlgebra M.completedFiltration₊]
       {p : ℝ≥0 × Ω | M.rightValue T ξ p.1 p.2 + ε < ξ p.1 p.2} :=
     @measurableSet_lt _ _ _ _ _ (optionalSigmaAlgebra M.completedFiltration₊) _ _ _ _ _
-      (Measurable.add_const (isOptional_of_isCadlag (M.adapted_rightValue h𝓕 hξ)
+      (Measurable.add_const (isOptionalProcess_of_isCadlag (M.adapted_rightValue h𝓕 hξ)
         M.isCadlag_rightValue) ε)
       (hξ.isOptional.mono M.rightCont_le_completedFiltration)
   exact h1.inter h2
@@ -677,7 +677,7 @@ theorem isSnellEnvelope_envelope : IsSnellEnvelope 𝓕₊ M.laws T ξ (M.envelo
   intro P hP τ hτ
   exact {
     aemeasurable := (M.integrable_envelope_comp h𝓕 hξ hP hτ).aestronglyMeasurable.aemeasurable
-    le := fun _ hX ↦ M.le_of_mem_conditionalRewards hξ hP (M.isOptional_envelope h𝓕 hξ)
+    le := fun _ hX ↦ M.le_of_mem_conditionalRewards hξ hP (M.isOptionalProcess_envelope h𝓕 hξ)
       (fun _ hP' ↦ ⟨M.isStrongSupermartingale_envelope h𝓕 hξ hP',
         .of_forall fun _ _ _ ↦ le_max_left _ _⟩) hτ hX
     least := fun _ _ h ↦ M.envelope_le_of_forall_mem_conditionalRewards h𝓕 hξ hP hτ h }
@@ -690,7 +690,7 @@ theorem isSnellEnvelope_iff {V : ℝ≥0 → Ω → ℝ} (hV : IsOptionalProcess
     IsSnellEnvelope 𝓕₊ M.laws T ξ V ↔
       ∀ P ∈ M.laws, ∀ᵐ ω ∂P, ∀ t ≤ T, V t ω = M.envelope T ξ t ω := by
   have hE := M.isSnellEnvelope_envelope h𝓕 hξ
-  have hEo := M.isOptional_envelope h𝓕 hξ
+  have hEo := M.isOptionalProcess_envelope h𝓕 hξ
   refine ⟨fun h P hP ↦ ?_, fun h P hP τ hτ ↦ (hE P hP τ hτ).congr ?_⟩
   · have := M.isProbabilityMeasure hP
     have h𝓖 := M.completedFiltration_le_of_mem hP
@@ -710,7 +710,7 @@ theorem ae_envelope_le {U : ℝ≥0 → Ω → ℝ} (hU : IsOptionalProcess M.co
     ∀ᵐ ω ∂P, ∀ t ≤ T, M.envelope T ξ t ω ≤ U t ω := by
   have := M.isProbabilityMeasure hP
   exact ae_forall_le_of_stoppingTimes (M.completedFiltration_le_of_mem hP)
-    (M.isOptional_envelope h𝓕 hξ) hU fun τ hτ ↦
+    (M.isOptionalProcess_envelope h𝓕 hξ) hU fun τ hτ ↦
       M.envelope_le_of_forall_mem_conditionalRewards h𝓕 hξ hP hτ fun _ hX ↦
         M.le_of_mem_conditionalRewards hξ hP hU h hτ hX
 

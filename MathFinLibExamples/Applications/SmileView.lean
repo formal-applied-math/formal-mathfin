@@ -25,9 +25,9 @@ Let `Q` be the calibrated law that is closest to the view, the one of least entr
   investor who is twice as risk averse holds half of every position.
 * The view is worth something exactly if it is not calibrated (`value_pos_iff`). An investor who
   agrees with one of the joint laws that fit all three smiles does not trade.
-* Whatever the law of `Y`, there are smiles of `X` and `V` for which all hypotheses hold and an
-  investor who takes `X`, `V` and `Y` to be independent sees a positive value
-  (`exists_smiles_independent_view`).
+* For every `τ > 0` and every law of `Y > 0` under which `Y` and `log Y` have means and that no two
+  points carry, there are smiles of `X` and `V` for which all hypotheses hold and an investor who
+  takes `X`, `V` and `Y` to be independent sees a positive value (`exists_smiles_independent_view`).
 
 ## What the library supplies
 

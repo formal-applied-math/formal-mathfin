@@ -269,13 +269,13 @@ theorem exerciseValue_mem (t : ℝ≥0) (ω : Path) :
   · exact ⟨le_rfl, by linarith [h.2]⟩
 
 theorem isOptional_close : IsOptionalProcess market.𝓕 fun t ω ↦ close ⌊t⌋₊ ω :=
-  isOptional_of_isCadlag (fun t ↦ (stronglyAdapted_close ⌊t⌋₊).measurable)
+  isOptionalProcess_of_isCadlag (fun t ↦ (stronglyAdapted_close ⌊t⌋₊).measurable)
     fun ω ↦ isCadlag_comp_of_monotone Nat.floor_mono exists_gt_floor_eq (close · ω)
 
 /-- The claim satisfies the hypotheses of the aggregation theorem. -/
 theorem isReward_claim : family.IsReward 2 (market.exerciseValue claim) := by
   have hopt : IsOptionalProcess market.𝓕 (market.exerciseValue claim) := by
-    have h1 := isOptional_of_measurable_time (Ω := Path) market.𝓕
+    have h1 := isOptionalProcess_of_measurable_time (Ω := Path) market.𝓕
       (f := ({0, 1, 2} : Set ℝ≥0).indicator 1)
       (measurable_one.indicator (Set.toFinite _).measurableSet)
     have h2 : Measurable fun x : ℝ ↦ max (105 - x) 0 := by fun_prop

@@ -723,7 +723,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The laws are true martingale laws for 𝓕, not local martingale laws, and they carry no constraint on the volatility. That they are stable under conditioning and pasting, with an analytic graph, is proved (ConditionalLaws.ofMartingale). Lives in MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written, by axknxla, later than Liu's preprint and independent of it. The laws are true martingale laws for 𝓕, not local martingale laws, and they carry no constraint on the volatility. That they are stable under conditioning and pasting, with an analytic graph, is proved (ConditionalLaws.ofMartingale). Lives in MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

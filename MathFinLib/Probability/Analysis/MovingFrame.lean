@@ -160,19 +160,35 @@ lemma mul_setIntegral_signedMeasure (μ : SignedMeasure ℝ≥0) (c : ℂ) {φ :
   ext x
   simp
 
+/-- The path `exp (-i a)` has finite variation. -/
+lemma boundedVariationOn_exp (ha : BoundedVariationOn a univ) :
+    BoundedVariationOn (fun s ↦ Complex.exp (-(Complex.I * a s))) univ :=
+  (LipschitzWith.of_dist_le_mul (K := 1) (f := fun x : ℝ ↦ Complex.exp (-(Complex.I * x)))
+    fun x y ↦ by
+      have h : Complex.exp (-(Complex.I * x)) - Complex.exp (-(Complex.I * y))
+          = Complex.exp (Complex.I * ((-y : ℝ) : ℂ))
+            * (Complex.exp (Complex.I * ((y - x : ℝ) : ℂ)) - 1) := by
+        rw [mul_sub, mul_one, ← Complex.exp_add]
+        congr 2 <;> push_cast <;> ring
+      rw [dist_eq_norm, NNReal.coe_one, one_mul, dist_comm, Real.dist_eq, h, norm_mul,
+        Complex.norm_exp_I_mul_ofReal, one_mul]
+      exact Real.norm_exp_I_mul_ofReal_sub_one_le).comp_boundedVariationOn ha
+
 /-- **The moving frame removes the control terms.** If `u` is a continuous path `X` plus the control
 terms of the path `a`, then `v u = v X - ∫ X dv` for `v = exp (-i a)`. Nothing is assumed about the
 jump times. -/
 theorem movingFrame (ha : BoundedVariationOn a univ) (hr : ∀ t, ContinuousWithinAt a (Ici t) t)
-    (hv : BoundedVariationOn (fun s ↦ Complex.exp (-(Complex.I * a s))) univ) {T : ℝ≥0}
-    {u um X : ℝ≥0 → ℂ} (hX : ContinuousOn X (Icc 0 T)) (hur : ∀ t, ContinuousWithinAt u (Ici t) t)
+    {T : ℝ≥0} {u um X : ℝ≥0 → ℂ} (hX : ContinuousOn X (Icc 0 T))
+    (hur : ∀ t, ContinuousWithinAt u (Ici t) t)
     (hul : ∀ t, 0 < t → Tendsto u (𝓝[<] t) (𝓝 (um t)))
     (hu : ∀ t ≤ T, u t = X t
       + Complex.I * (∫ᵛ s in Ioc 0 t \ leftJumpSet a, um s ∂<•ha.vectorMeasure)
       + ∑' s : ↥(Ioc 0 t ∩ leftJumpSet a), um s * (Complex.exp (Complex.I * a.jump s) - 1))
     {t : ℝ≥0} (ht : t ≤ T) :
     Complex.exp (-(Complex.I * a t)) * u t = Complex.exp (-(Complex.I * a t)) * X t
-      - ∫ᵛ s in Ioc 0 t, X s ∂[ContinuousLinearMap.mul ℝ ℂ; hv.vectorMeasure] := by
+      - ∫ᵛ s in Ioc 0 t, X s
+          ∂[ContinuousLinearMap.mul ℝ ℂ; (boundedVariationOn_exp ha).vectorMeasure] := by
+  have hv := boundedVariationOn_exp ha
   -- the path `u` is bounded on `[0, T]`, and so are its left limits
   obtain ⟨w, M, hw, hwM, hM, hwum⟩ := exists_bounded_leftLimit hur hul T
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 zero_le)
@@ -317,20 +333,6 @@ lemma boundedVariationOn_sin (ha : BoundedVariationOn a univ) :
     BoundedVariationOn (fun s ↦ Real.sin (a s)) univ :=
   Real.lipschitzWith_sin.comp_boundedVariationOn ha
 
-/-- The path `exp (-i a)` has finite variation. -/
-lemma boundedVariationOn_exp (ha : BoundedVariationOn a univ) :
-    BoundedVariationOn (fun s ↦ Complex.exp (-(Complex.I * a s))) univ :=
-  (LipschitzWith.of_dist_le_mul (K := 1) (f := fun x : ℝ ↦ Complex.exp (-(Complex.I * x)))
-    fun x y ↦ by
-      have h : Complex.exp (-(Complex.I * x)) - Complex.exp (-(Complex.I * y))
-          = Complex.exp (Complex.I * ((-y : ℝ) : ℂ))
-            * (Complex.exp (Complex.I * ((y - x : ℝ) : ℂ)) - 1) := by
-        rw [mul_sub, mul_one, ← Complex.exp_add]
-        congr 2 <;> push_cast <;> ring
-      rw [dist_eq_norm, NNReal.coe_one, one_mul, dist_comm, Real.dist_eq, h, norm_mul,
-        Complex.norm_exp_I_mul_ofReal, one_mul]
-      exact Real.norm_exp_I_mul_ofReal_sub_one_le).comp_boundedVariationOn ha
-
 /-- The number `exp (-i x)` in real and imaginary parts. -/
 lemma exp_neg_I_mul_ofReal (x : ℝ) :
     Complex.exp (-(Complex.I * x)) = ⟨Real.cos x, -Real.sin x⟩ := by
@@ -421,7 +423,7 @@ theorem movingFrame_re_im (ha : BoundedVariationOn a univ)
     rw [h]
     exact (Complex.continuous_ofReal.comp_continuousOn hXc).add
       ((Complex.continuous_ofReal.comp_continuousOn hXs).mul continuousOn_const)
-  have h := movingFrame ha hr (boundedVariationOn_exp ha) hX hur hul hu ht
+  have h := movingFrame ha hr hX hur hul hu ht
   rw [setIntegral_exp_eq hr _ hc hs ht hXc hXs, exp_neg_I_mul_ofReal] at h
   have h1 := congrArg Complex.re h
   have h2 := congrArg Complex.im h

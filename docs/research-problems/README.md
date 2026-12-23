@@ -108,7 +108,8 @@ updated together.
 
 ## Catalogue
 
-Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
+Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records. MF-OP-004,
+MF-OP-010 and MF-OP-012 were reviewed again on 2026-12-23.
 Five are open questions, four have a reported resolution that is not checked here (MF-OP-003,
 MF-OP-009, MF-OP-010 and MF-OP-018), and nine have a proof in this library. Of MF-OP-010 the
 aggregation half is proved here. One is stated in Lean, closed by `sorry`, in

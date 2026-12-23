@@ -20,8 +20,8 @@ whatever law of the family has been true until then. The exercise value need not
 so the claim may be payable on some dates only.
 
 The family has to satisfy the rules of dynamic programming (`ConditionalLaws`). All martingale laws
-of nonnegative right-continuous prices do (`ConditionalLaws.ofMartingale`), and no law need dominate
-them.
+of countably many nonnegative right-continuous prices do (`ConditionalLaws.ofMartingale`), and no
+law need dominate them.
 
 ## Scope
 

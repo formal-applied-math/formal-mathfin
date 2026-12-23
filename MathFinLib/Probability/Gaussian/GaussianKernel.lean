@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -21,7 +21,7 @@ derivatives, in real form.
 
 On the line it is Mathlib's `gaussianPDFReal` with mean zero, with a power in place of the square
 root (`gaussianPDFReal_eq_gaussKernel`), and so it is `heatKernel t` of
-`Probability/Gaussian/FeynmanKacHeatEquation.lean` (`heatKernel_eq_gaussianPDFReal`).
+`Probability/Gaussian/FeynmanKacHeatEquation.lean` (`heatKernel_eq_gaussKernel`).
 
 ## Main definitions
 
@@ -119,6 +119,12 @@ lemma gaussianPDFReal_eq_gaussKernel (m : ℝ) (v : ℝ≥0) (x : ℝ) :
     gaussianPDFReal m v x = gaussKernel (v : ℝ) (x - m) := by
   rw [gaussianPDFReal, gaussKernel, Module.finrank_self, norm_eq_abs, sq_abs, Nat.cast_one,
     neg_div 2 (1 : ℝ), rpow_neg (by positivity), sqrt_eq_rpow]
+
+/-- On the line and for `t > 0`, `gaussKernel` is the heat kernel of the Feynman–Kac files. -/
+lemma heatKernel_eq_gaussKernel {t : ℝ} (ht : 0 < t) (x : ℝ) :
+    FeynmanKacHeatEquation.heatKernel t x = gaussKernel t x := by
+  rw [FeynmanKacHeatEquation.heatKernel_eq_gaussianPDFReal ht, gaussianPDFReal_eq_gaussKernel,
+    Real.coe_toNNReal _ ht.le, sub_zero]
 
 /-- A normal law with positive variance has a square integrable density. -/
 lemma memLp_gaussianPDFReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) : MemLp (gaussianPDFReal m v) 2 := by

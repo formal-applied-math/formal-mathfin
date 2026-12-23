@@ -41,10 +41,11 @@ The two conditional means are one condition in the plane: with `ℓ y = -(2/τ) 
 price of the variance swap; both are necessary for calibration. Two bounded functions `ψ₁`, `ψ₂` of
 the later index level are *calibrating weights* if they pass a list of moment conditions for the law
 of `Y` and if a density that is linear in `X`, `log X` and `V²` stays positive
-(`IsCalibratingWeight`). This density then defines a calibrated law that is equivalent to
-`μ ⊗ θ ⊗ ν`, and everything follows: the law of least entropy exists, has potentials, and all of
-them are integrable. Every law of `Y` that is not carried by two points has such weights, and they
-serve all laws of `X` and `V` with the right means and a small enough spread.
+(`IsCalibratingWeight`). This density then defines a calibrated law that is equivalent to `μ ⊗ θ ⊗
+ν`. If `μ ⊗ θ ⊗ ν` has finite entropy relative to `R`, the law of least entropy exists and has
+potentials, `f`, `g` and `h` are integrable, and so is the whole gain from `Δ` and `Γ`. Every law of
+`Y` that is not carried by two points has such weights, and they serve all laws of `X` and `V` with
+the right means and a small enough spread.
 
 *Without a small spread.* If a calibrated law is known in another way, the hypothesis that
 `S(X, V)` stays away from the boundary of the *body*, the interior of the convex hull of the support

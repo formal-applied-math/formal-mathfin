@@ -409,7 +409,7 @@ theorem exists_isSnellEnvelope (M : ConditionalLaws 𝓕)
       IsLUB ((fun P ↦ ∫ ω, V 0 ω ∂P) '' M.laws) (M.value T ξ) :=
   have h := M.isSnellEnvelope_envelope h𝓕 hξ
   ⟨M.envelope T ξ, M.rightValue T ξ, rfl, M.isCadlag_rightValue, M.adapted_rightValue h𝓕 hξ,
-    M.rightValue_horizon, M.isOptional_envelope h𝓕 hξ, h,
+    M.rightValue_horizon, M.isOptionalProcess_envelope h𝓕 hξ, h,
     (M.isSnellEnvelope_completed_iff hξ).2 h,
     fun _ hP ↦ ⟨M.isStrongSupermartingale_envelope h𝓕 hξ hP, M.ae_tendsto_envelope h𝓕 hξ hP⟩,
     fun _ hV' ↦ (M.isSnellEnvelope_iff h𝓕 hξ hV').1,
@@ -425,7 +425,7 @@ theorem exists_isSnellEnvelope_isCadlag (M : ConditionalLaws 𝓕)
     (hr : ∀ P ∈ M.laws, ∀ᵐ ω ∂P, ∀ t < T, ContinuousWithinAt (ξ · ω) (Ioi t) t) :
     ∃ V : ℝ≥0 → Ω → ℝ, (∀ ω, IsCadlag (V · ω)) ∧ Adapted M.completedFiltration₊ V ∧
       IsSnellEnvelope 𝓕₊ M.laws T ξ V ∧ ∀ P ∈ M.laws, IsStrongSupermartingale 𝓕₊ T V P := by
-  have hV := isOptional_of_isCadlag (M.adapted_rightValue h𝓕 hξ) M.isCadlag_rightValue
+  have hV := isOptionalProcess_of_isCadlag (M.adapted_rightValue h𝓕 hξ) M.isCadlag_rightValue
   exact ⟨M.rightValue T ξ, M.isCadlag_rightValue, M.adapted_rightValue h𝓕 hξ,
     (M.isSnellEnvelope_iff h𝓕 hξ hV).2 fun _ hP ↦
       (M.ae_envelope_eq_rightValue h𝓕 hξ hP (hr _ hP)).mono fun _ h t ht ↦ (h t ht).symm,

@@ -39,10 +39,11 @@ There is no interest, and the band is an input. The rule picks a scenario for on
 rules of all periods together give a law on paths is not proved here. The worst case is not shown to
 be the price of a hedge.
 
-For these laws the worst case is in fact a Borel function: a normal expectation is continuous in the
-volatility away from zero, so countably many volatilities are enough. The example shows the theorem
-and does not need its strength, which is for sets of laws without such a parameter. The band may
-contain zero, where the price does not move; the volatilities `σ` and `-σ` give the same law.
+For these laws one can expect the worst case to be a Borel function, because a normal expectation of
+a bounded payoff is continuous in the volatility away from zero, so countably many volatilities
+should be enough. That is not proved here. The example shows the theorem and does not need its
+strength, which is for sets of laws without such a parameter. The band may contain zero, where the
+price does not move; the volatilities `σ` and `-σ` give the same law.
 -/
 
 @[expose] public section

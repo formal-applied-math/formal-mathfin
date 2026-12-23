@@ -99,7 +99,7 @@ theorem optionalSigmaAlgebra_mono {m' : MeasurableSpace Ω} {𝓗' : Filtration 
     (h : ∀ t, 𝓗 t ≤ 𝓗' t) : optionalSigmaAlgebra 𝓗 ≤ optionalSigmaAlgebra 𝓗' :=
   iSup₂_le fun X hX ↦ le_iSup₂_of_le X ⟨fun t ↦ (hX.1 t).mono (h t) le_rfl, hX.2⟩ le_rfl
 
-theorem isOptional_of_isCadlag (hX : Adapted 𝓗 X) (hX' : ∀ ω, IsCadlag (X · ω)) :
+theorem isOptionalProcess_of_isCadlag (hX : Adapted 𝓗 X) (hX' : ∀ ω, IsCadlag (X · ω)) :
     IsOptionalProcess 𝓗 X :=
   Measurable.mono (comap_measurable _) (le_iSup₂_of_le X ⟨hX, hX'⟩ le_rfl) le_rfl
 
@@ -115,10 +115,11 @@ theorem isCadlag_comp_of_monotone {φ : ℝ≥0 → ℕ} (hφ : Monotone φ) (h 
     (hφ.tendsto_nhdsLT t)⟩
 
 /-- A measurable function of time alone is optional. -/
-theorem isOptional_of_measurable_time (𝓗 : Filtration ℝ≥0 m) {f : ℝ≥0 → ℝ} (hf : Measurable f) :
+theorem isOptionalProcess_of_measurable_time (𝓗 : Filtration ℝ≥0 m) {f : ℝ≥0 → ℝ}
+    (hf : Measurable f) :
     IsOptionalProcess 𝓗 fun t _ ↦ f t := by
   have h1 : IsOptionalProcess 𝓗 fun t (_ : Ω) ↦ (t : ℝ) :=
-    isOptional_of_isCadlag (fun t ↦ @measurable_const _ _ _ (𝓗 t) _)
+    isOptionalProcess_of_isCadlag (fun t ↦ @measurable_const _ _ _ (𝓗 t) _)
       fun _ ↦ NNReal.continuous_coe.isCadlag
   have h2 := (hf.comp measurable_real_toNNReal).comp h1
   simp only [Function.comp_def, Real.toNNReal_coe] at h2
@@ -198,7 +199,7 @@ theorem measurableSet_optional_Ici {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppi
     MeasurableSet[optionalSigmaAlgebra 𝓗] {p : ℝ≥0 × Ω | τ p.2 ≤ p.1} := by
   classical
   have h : IsOptionalProcess 𝓗 fun t ω ↦ if τ ω ≤ t then (1 : ℝ) else 0 :=
-    isOptional_of_isCadlag (fun t ↦ Measurable.ite (hτ t)
+    isOptionalProcess_of_isCadlag (fun t ↦ Measurable.ite (hτ t)
       (@measurable_const _ _ _ (𝓗 t) (1 : ℝ)) (@measurable_const _ _ _ (𝓗 t) (0 : ℝ)))
       fun ω ↦ isCadlag_ite_le (τ ω)
   convert h (measurableSet_singleton 1) using 1
@@ -434,20 +435,21 @@ theorem optionalSigmaAlgebra_eq_generateFrom [𝓗.IsRightContinuous] :
 
 /-! ### The section theorem -/
 
-theorem isOptional_indicator {E : Set (ℝ≥0 × Ω)} (hE : MeasurableSet[optionalSigmaAlgebra 𝓗] E) :
+theorem isOptionalProcess_indicator {E : Set (ℝ≥0 × Ω)}
+    (hE : MeasurableSet[optionalSigmaAlgebra 𝓗] E) :
     IsOptionalProcess 𝓗 fun t ω ↦ E.indicator (fun _ ↦ (1 : ℝ)) (t, ω) :=
   Measurable.indicator (@measurable_const _ _ _ (_) _) hE
 
 /-- An optional set is a measurable set of pairs. -/
 theorem measurableSet_of_optional {E : Set (ℝ≥0 × Ω)}
     (hE : MeasurableSet[optionalSigmaAlgebra 𝓗] E) : MeasurableSet E :=
-  (measurable_indicator_const_iff (1 : ℝ)).1 (isOptional_indicator hE).measurable_uncurry
+  (measurable_indicator_const_iff (1 : ℝ)).1 (isOptionalProcess_indicator hE).measurable_uncurry
 
 /-- An optional set is progressive. -/
 theorem progMeasurableSet_of_optional {E : Set (ℝ≥0 × Ω)}
     (hE : MeasurableSet[optionalSigmaAlgebra 𝓗] E) : ProgMeasurableSet E 𝓗 := by
   convert (measurableSet_singleton (1 : ℝ)).progMeasurableSet_preimage
-    (isOptional_indicator hE).isStronglyProgressive using 1
+    (isOptionalProcess_indicator hE).isStronglyProgressive using 1
   ext p
   by_cases hp : p ∈ E <;> simp [Function.uncurry, hp]
 

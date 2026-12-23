@@ -241,9 +241,10 @@ end RightCont
 
 /-! ### Approximation from the right by the dyadic grid -/
 
-/-- The first point of the grid `2⁻ⁿ ℕ` strictly after `t`. It is not cut off at a horizon, as
-`FilteredIto.CommonOptional.dyadicUpper` is, and it does not round up, as BrownianMotion's
-`nnrealApproxSeq` does: what `𝓕₊` knows at `τ` is what `𝓕` knows strictly after `τ`. -/
+/-- The first point of the grid `2⁻ⁿ ℕ` strictly after `t`.
+`FilteredIto.CommonOptional.dyadicUpper` is this point cut off at a horizon. BrownianMotion's
+`nnrealApproxSeq` rounds up instead, which is not enough here: what `𝓕₊` knows at `τ` is what `𝓕`
+knows strictly after `τ`. -/
 noncomputable def dyadicAfter (n : ℕ) (t : ℝ≥0) : ℝ≥0 := (⌊t * 2 ^ n⌋₊ + 1) / 2 ^ n
 
 theorem lt_dyadicAfter (n : ℕ) (t : ℝ≥0) : t < dyadicAfter n t := by

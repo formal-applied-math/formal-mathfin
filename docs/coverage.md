@@ -709,9 +709,9 @@ each time, not at all times at once.
 
 The [worked example](../MathFinLibExamples/Applications/BlockTradeExecution.lean) sells a block
 under permanent linear price impact. The price without the order has no drift and integrands of
-finite mean energy. Then every bounded adapted schedule from `q` to `0`, blocks included, has the
-expected proceeds `q c - κ q² / 2`. A block is paid the average of the price before and after it.
-The schedule sets the variance.
+finite mean energy. Then every bounded, adapted, right-continuous schedule of finite variation from
+`q` to `0`, blocks included, has the expected proceeds `q c - κ q² / 2`. A block is paid the average
+of the price before and after it. The schedule sets the variance.
 
 ### One Snell envelope for a nondominated family of laws (2026-12-23)
 
@@ -721,14 +721,16 @@ benchmarks/stochastic_foundations.json, and `mf-robust-american-price` in
 benchmarks/american_options.json. Eleven modules, most of them in
 `Probability/Martingales/RobustSnell`.
 
-- For a family of laws with conditional laws that no law need dominate, and a reward without any
-  path regularity, one process is the Snell envelope under every law
-  (`MathFinLib.exists_isSnellEnvelope`). Rodrigues (arXiv 2506.14553, Theorem 2.3) has this for
-  càdlàg rewards on the space of càdlàg paths. For rewards that are optional for `𝓕₊` the first public written
-  account is Zhouding Liu's (preprint of December 2026, Theorem 1.1), on the same space; we did not
-  check its proof. The Lean proof is by axknxla, later and independent. It is stated for any standard
-  Borel space. That it contains Liu's theorem is not proved. For right-continuous rewards the envelope is
-  càdlàg (`exists_isSnellEnvelope_isCadlag`).
+- For a nonempty family of laws with conditional laws on a standard Borel space, a filtration of
+  countably generated σ-algebras, and a reward that is optional for `𝓕₊`, integrable at each
+  stopping time under each law and bounded above in expectation, one process is the Snell envelope
+  under every law (`MathFinLib.exists_isSnellEnvelope`). No law need dominate the others, and the
+  paths of the reward need no regularity. Rodrigues (arXiv 2506.14553, Theorem 2.3) has this for
+  càdlàg rewards on the space of càdlàg paths. For rewards that are optional for `𝓕₊` the first
+  public written account is Zhouding Liu's (preprint of December 2026, Theorem 1.1), on the same
+  space; we did not check its proof. The Lean proof is by axknxla, later and independent. It is
+  stated for any standard Borel space. That it contains Liu's theorem is not proved. For
+  right-continuous rewards the envelope is càdlàg (`exists_isSnellEnvelope_isCadlag`).
 - All martingale laws of countably many nonnegative right-continuous prices are such a family
   (`ConditionalLaws.ofMartingale`). These are true martingale laws, not local ones, and the prices at
   time zero are not fixed.
@@ -842,7 +844,7 @@ calibration is the case of the curve `y ↦ (y, -(2/τ) log y)` in the plane.
 Two general results that the proofs use have no entry yet. Limits almost everywhere of sums
 `f(x) + g(v) + h(y) + p(x, v) (T(y) - s₁(x) - s₂(v))` are of this form, if no non-zero affine
 function vanishes almost everywhere along `T`
-(`MathFinLib.exists_measurable_potentials_of_tendsto`). And for a compact set in the interior of the
+(`MathFinLib.exists_change_tendsto_measurable`). And for a compact set in the interior of the
 convex hull of the support of a law, every point of the set is the mean of a law with a bounded
 density that depends measurably on the point (`MathFinLib.exists_bounded_density`).
 
@@ -875,12 +877,12 @@ benchmarks/risk_measures.json. New folder `Probability/Laws/Entropy` with three 
   limit of exponential laws fitted to finitely many of them
   (`MathFinLib.exists_isEntropyFit_tendsto`). The coefficients of the fitted laws are not studied.
 - With finitely many hedging instruments on any probability space the entropic risk of the residual
-  loss attains its minimum, if an equivalent pricing law of finite entropy exists
-  (`MathFinLib.exists_isMinOn_entropicHedge`). Before, attainment was proved on finite state spaces
-  and was a hypothesis elsewhere. The finite theorem is now a corollary. Every residual loss must
-  have an exponential moment. The gains form a linear space, so for a bounded liability each gain
-  has all of them, and a stock with a lognormal price is excluded. That the absence of arbitrage
-  gives such a pricing law is not proved.
+  loss attains its minimum, if there is an equivalent pricing law of finite entropy under which the
+  liability is integrable (`MathFinLib.exists_isMinOn_entropicHedge`). Before, attainment was proved
+  on finite state spaces and was a hypothesis elsewhere. The finite theorem is now a corollary.
+  Every residual loss must have an exponential moment. The gains form a linear space, so for a
+  bounded liability each gain has all of them, and a stock with a lognormal price is excluded. That
+  the absence of arbitrage gives such a pricing law is not proved.
 
 ### The right tail of absorbed SABR (2026-12-23)
 

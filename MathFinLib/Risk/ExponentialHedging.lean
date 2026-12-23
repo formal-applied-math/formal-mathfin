@@ -30,9 +30,10 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
   entropy-penalized dual and certifies primal attainment.
 * `integrable_and_integral_eq_zero_of_isMinOn_entropicHedge`: at an attained hedge,
   a two-sided exponential moment condition justifies differentiation in trading directions.
-* `exists_isMinOn_entropicHedge`, `exists_tilted_integral_eq_zero`: with finitely many instruments
-  and an equivalent pricing law of finite entropy the hedge exists on any probability space, and its
-  tilt prices every gain at zero.
+* `exists_isMinOn_entropicHedge`, `exists_tilted_integral_eq_zero`: with finitely many instruments,
+  an exponential moment of every residual loss, and an equivalent pricing law of finite entropy
+  under which the liability is integrable, the hedge exists on any probability space, and its tilt
+  prices every gain at zero.
 * `mem_finiteEntropyPricingMeasuresForGains_span_iff`: for gains spanned by given functions the
   pricing laws are the laws with these moment constraints.
 * `hedgedEntropicRisk_smul`, `exponentialSellerPrice_smul`: scaling the liability by a positive

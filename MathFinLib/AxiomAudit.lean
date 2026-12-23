@@ -8226,10 +8226,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SpxVix.IsCalibratingWeight
 
-/-- info: 'MathFinLib.exists_measurable_potentials_of_tendsto' depends on axioms:
+/-- info: 'MathFinLib.exists_change_tendsto_measurable' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.exists_measurable_potentials_of_tendsto
+#print axioms MathFinLib.exists_change_tendsto_measurable
 
 /-- info: 'MathFinLib.SpxVix.potentials_tfae' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
