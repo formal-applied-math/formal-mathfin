@@ -85,12 +85,6 @@ private lemma driftPath_congr_ae (h : ∀ᵐ s ∂timeMeasureT T, u s ω = v s �
     (ht : t ≤ T) : driftPath u t ω = driftPath v t ω :=
   integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht) h)
 
-/-- The integral in time of an integrable path is continuous on the horizon. -/
-theorem continuousOn_driftPath_of_integrable (hu : Integrable (fun s ↦ u s ω) (timeMeasureT T)) :
-    ContinuousOn (fun t ↦ driftPath u t ω) (Icc 0 T) :=
-  (continuous_setIntegral_Ioc_min_timeMeasure hu).continuousOn.congr fun t ht ↦ by
-    simp only [driftPath, min_eq_left ht.2]
-
 /-- An integrable path whose integral vanishes at every time of the horizon is zero almost
 everywhere: the positive and the negative part have the same integral over each `(0, t]`. -/
 theorem ae_eq_zero_of_driftPath_eq_zero (hu : Integrable (fun s ↦ u s ω) (timeMeasureT T))
@@ -332,7 +326,7 @@ theorem exists_version (h : HasItoDifferential hB T X a σ)
     (by
       filter_upwards [ae_all_iff.mpr fun j ↦
         localItoMod_continuousOn (hB.filtered j) (hBc j) (hσ' j)] with ω hω
-      exact (continuousOn_const.add (continuousOn_driftPath_of_integrable (hai ω))).add
+      exact (continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc (hai ω))).add
         (continuousOn_finsetSum _ fun j _ ↦ hω j))
   refine ⟨Z, hZ, hZc, ?_⟩
   filter_upwards [hZe, he] with ω h1 h2 t ht
@@ -345,7 +339,7 @@ theorem continuousOn (h : HasItoDifferential hB T X a σ)
   obtain ⟨x, a', σ', hσ', hx, ha', hai, -, -, he⟩ := h
   filter_upwards [he, ae_all_iff.mpr fun j ↦
     localItoMod_continuousOn (hB.filtered j) (hBc j) (hσ' j)] with ω h1 h2
-  exact ((continuousOn_const.add (continuousOn_driftPath_of_integrable (hai ω))).add
+  exact ((continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc (hai ω))).add
     (continuousOn_finsetSum _ fun j _ ↦ h2 j)).congr fun t ht ↦ h1 t ht.2
 
 /-- A differential on a filtration is one on the filtration with the null sets added. -/
