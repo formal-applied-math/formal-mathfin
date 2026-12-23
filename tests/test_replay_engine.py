@@ -310,6 +310,17 @@ def test_the_desk_reads_only_the_snapshot_and_its_base(tmp_path, turn):
         assert replies[i]["isError"] and "held-out" not in replies[i]["content"][0]["text"]
 
 
+def test_the_desk_shows_the_authors_change_alone(tmp_path, turn):
+    src, _, results = turn
+    (results / "original/a.txt").write_text("old\n")
+    (src / "a.txt").write_text("new\n")
+    (src / ".requests").mkdir()
+    (src / ".requests/f.MathFinProbe").write_text("x\n")
+    text = serve(tmp_path, turn, call("diff"))[0]["content"][0]["text"]
+    assert text.startswith("diff --git a/a.txt b/a.txt") and "--- a/a.txt\n+++ b/a.txt" in text
+    assert ".requests" not in text and str(tmp_path) not in text
+
+
 def test_the_desk_never_imports_from_the_snapshot(tmp_path, turn):
     """The author can write any file in the snapshot, and the desk runs outside its confinement."""
     src, _, results = turn

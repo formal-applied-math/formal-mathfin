@@ -100,7 +100,7 @@ class Desk:
         return text + self.clock(), failed
 
     def diff(self, path: str = "") -> tuple[str, bool]:
-        before, after = self.results / "original", self.src
+        before, after = roots = self.results / "original", self.src
         if path:
             before, after = before / path, after / path
             if not all(p.resolve().is_relative_to(root) for p, root in
@@ -109,6 +109,11 @@ class Desk:
             before = before if before.exists() else Path("/dev/null")
         text, code = self.process(["git", "diff", "--no-index", "--no-ext-diff", "--no-textconv",
                                    "--no-prefix", "--", str(before), str(after)], self.results, 60)
+        # The supervisor's requests are not the author's work, and full paths only cost context.
+        head, *files = text.split("diff --git ")
+        text = head + "".join("diff --git " + f for f in files if "/.requests/" not in f.split("\n")[0])
+        for root, short in zip(roots, ("a", "b")):
+            text = text.replace(str(root).lstrip("/") + "/", short + "/")
         return text or "No change.", code not in (0, 1)
 
 
