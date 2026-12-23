@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
 public import Mathlib.MeasureTheory.Measure.Trim
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
@@ -35,6 +36,8 @@ restriction of Mathlib's `Measure.completion`.
   null set for every s-finite measure.
 * `measurable_universalCompletion`: a measurable map is measurable between the universal
   completions.
+* `ae_extendMeasure_iff`, `integrable_extendMeasure_iff`, `integral_extendMeasure`: the extension
+  has the null sets, the integrable functions and the integrals of the original measure.
 
 ## References
 
@@ -147,5 +150,67 @@ theorem measurable_universalCompletion {f : Ω → β} (hf : Measurable f) :
   measurableSet_familyCompletion.2 fun P (_ : IsProbabilityMeasure P) ↦
     (nullMeasurableSet_of_universalCompletion hs).preimage
       (hf.measurePreserving P).quasiMeasurePreserving
+
+/-! ### Null sets and integrals of the extension -/
+
+section Integral
+
+variable {P : Measure Ω} (hle : m ≤ m') (h : ∀ s, MeasurableSet[m'] s → NullMeasurableSet s P)
+
+/-- The extension of a probability measure is a probability measure. -/
+theorem isProbabilityMeasure_extendMeasure [IsProbabilityMeasure P] :
+    IsProbabilityMeasure (extendMeasure m' P h) :=
+  ⟨by rw [extendMeasure_apply P h MeasurableSet.univ, measure_univ]⟩
+
+include hle
+
+/-- The extension has the null sets of the original measure. -/
+theorem ae_extendMeasure_iff {p : Ω → Prop} :
+    (∀ᵐ ω ∂extendMeasure m' P h, p ω) ↔ ∀ᵐ ω ∂P, p ω := by
+  constructor
+  · intro hp
+    obtain ⟨t, ht, htm, ht0⟩ :=
+      @exists_measurable_superset_of_null Ω m' _ _ (ae_iff.1 hp)
+    rw [extendMeasure_apply P h htm] at ht0
+    exact measure_mono_null ht ht0
+  · intro hp
+    rw [← trim_extendMeasure P hle h] at hp
+    exact ae_of_ae_trim hle hp
+
+/-- The extension has the almost everywhere measurable functions of the original measure. -/
+theorem aemeasurable_extendMeasure_iff [MeasurableSpace.CountablyGenerated β] {f : Ω → β} :
+    AEMeasurable f (extendMeasure m' P h) ↔ AEMeasurable f P :=
+  ⟨fun ⟨g, hg, hfg⟩ ↦ (aemeasurable_of_nullMeasurableSet h hg).congr
+    (show f =ᵐ[P] g from (ae_extendMeasure_iff hle h).1 hfg).symm,
+    fun ⟨g, hg, hfg⟩ ↦ ⟨g, hg.mono hle le_rfl, (ae_extendMeasure_iff hle h).2 hfg⟩⟩
+
+/-- The extension has the integrable functions of the original measure. -/
+theorem integrable_extendMeasure_iff {f : Ω → ℝ} :
+    Integrable f (extendMeasure m' P h) ↔ Integrable f P := by
+  constructor
+  · intro hf
+    obtain ⟨g, hg, hfg⟩ := (aemeasurable_extendMeasure_iff hle h).1 hf.aemeasurable
+    have hgi := (hf.congr ((ae_extendMeasure_iff hle h).2 hfg)).trim hle hg.stronglyMeasurable
+    rw [trim_extendMeasure P hle h] at hgi
+    exact hgi.congr hfg.symm
+  · intro hf
+    rw [← trim_extendMeasure P hle h] at hf
+    exact integrable_of_integrable_trim hle hf
+
+/-- The extension has the integrals of the original measure. -/
+theorem integral_extendMeasure (f : Ω → ℝ) : ∫ ω, f ω ∂extendMeasure m' P h = ∫ ω, f ω ∂P := by
+  by_cases hf : AEMeasurable f P
+  · conv_rhs => rw [← trim_extendMeasure P hle h]
+    exact integral_trim_ae hle (by rw [trim_extendMeasure P hle h]; exact hf.aestronglyMeasurable)
+  · rw [integral_non_aestronglyMeasurable fun hf' ↦ hf hf'.aemeasurable,
+      integral_non_aestronglyMeasurable fun hf' ↦
+        hf ((aemeasurable_extendMeasure_iff hle h).1 hf'.aemeasurable)]
+
+/-- The extension has the integrals of the original measure over each set of `m'`. -/
+theorem setIntegral_extendMeasure (f : Ω → ℝ) {s : Set Ω} (hs : MeasurableSet[m'] s) :
+    ∫ ω in s, f ω ∂extendMeasure m' P h = ∫ ω in s, f ω ∂P := by
+  rw [← integral_indicator hs, integral_extendMeasure hle h, integral_indicator₀ (h s hs)]
+
+end Integral
 
 end MathFinLib

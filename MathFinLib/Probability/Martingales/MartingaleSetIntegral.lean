@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
 public import Mathlib.Probability.Martingale.Basic
+import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 /-!
 # A martingale from set-integral identities, over any index
@@ -24,6 +25,8 @@ equivalent martingale measure, promoted local martingales) are built.
 
 * `martingale_iff_setIntegral_eq`: a process is a martingale iff it is adapted, integrable, and
   for `i ≤ j` its set integrals over `𝒢 i`-measurable sets agree at times `i` and `j`.
+* `setIntegral_eq_of_piSystem`: to compare the set integrals of two functions over a σ-algebra, it
+  is enough to compare them over a generating π-system.
 * `integral_indicator_add_indicator_compl_condExp`: a payoff `f` on a `m`-measurable set `A` and
   `g` off it has the same mean as the conditional values `μ[f | m]`, `μ[g | m]` there — the tower
   property for a choice made with the information `m`.
@@ -57,6 +60,20 @@ theorem martingale_iff_setIntegral_eq [SigmaFiniteFiltration μ 𝒢] :
       (ae_eq_condExp_of_forall_setIntegral_eq (𝒢.le _) (hint _)
         (fun _ _ _ ↦ (hint _).integrableOn) (fun s hs _ ↦ hf hij s hs)
         (hadp _).aestronglyMeasurable).symm⟩⟩
+
+/-- Two integrable functions with the same integral over the whole space and over each set of a
+generating π-system have the same integral over each set of the σ-algebra. -/
+theorem setIntegral_eq_of_piSystem {m : MeasurableSpace Ω} (hm : m ≤ m0) {b : Set (Set Ω)}
+    (hb : m = MeasurableSpace.generateFrom b) (hπ : IsPiSystem b) (huniv : Set.univ ∈ b)
+    {f g : Ω → ℝ} (hf : Integrable f μ) (hg : Integrable g μ)
+    (h : ∀ A ∈ b, ∫ ω in A, f ω ∂μ = ∫ ω in A, g ω ∂μ) {A : Set Ω} (hA : MeasurableSet[m] A) :
+    ∫ ω in A, f ω ∂μ = ∫ ω in A, g ω ∂μ := by
+  have key {B : Set Ω} (hB : B ∈ b) :
+      (μ.withDensityᵥ f).trim hm B = (μ.withDensityᵥ g).trim hm B := by
+    have hB' : MeasurableSet[m] B := hb ▸ MeasurableSpace.measurableSet_generateFrom hB
+    rw [hf.withDensityᵥ_trim_eq_integral hm hB', hg.withDensityᵥ_trim_eq_integral hm hB', h B hB]
+  rw [← hf.withDensityᵥ_trim_eq_integral hm hA, ← hg.withDensityᵥ_trim_eq_integral hm hA,
+    VectorMeasure.ext_of_generateFrom b (fun _ ↦ key) hb hπ (key huniv)]
 
 /-- **Mixing measures preserves a martingale.** A process that is a martingale under two finite
 measures is one under every finite nonnegative combination of them, since each set integral is

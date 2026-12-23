@@ -613,6 +613,122 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-robust-snell-aggregation",
+      "name": "Aggregation of Snell Envelopes over a Nondominated Family of Laws",
+      "description": "M is a family of probability laws on a standard Borel space with the three properties of measurable dynamic programming: for each time t and state ω a set of laws that are still possible, each carried by the events of time t that contain ω, with an analytic graph, stable under conditioning and under pasting. No law need dominate the others. Let 𝓕 be a filtration of countably generated σ-algebras and 𝓕₊ its right-continuous version. Let the payoff ξ be optional for 𝓕₊, with ξ_τ integrable for every law and every stopping time τ ≤ T, and with expectations bounded above. No continuity of the paths of ξ is assumed. Then there is one process V = max(ξ, W), with W càdlàg, such that for every law P and every stopping time τ ≤ T of 𝓕₊, V_τ is the essential supremum under P of the conditional expectations E'[ξ_ρ | 𝓕₊_τ], over the stopping times ρ from τ to T and the laws P' of the family that agree with P on 𝓕₊_τ. V is a strong supermartingale under every law, and every optional strong supermartingale above ξ lies above V up to T almost surely under every law. V is optional for the right-continuous version of the completed filtration, not for 𝓕₊.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.Aggregation\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem robust_snell_aggregation {Ω : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]\n    {𝓕 : Filtration ℝ≥0 mΩ} (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t))\n    (M : ConditionalLaws 𝓕) (hne : M.laws.Nonempty) {T : ℝ≥0} {ξ : ℝ≥0 → Ω → ℝ}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ ξ p.1 p.2)\n    (hi : ∀ P ∈ M.laws, ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, Integrable (fun ω ↦ ξ (τ ω) ω) P) {C : ℝ}\n    (hC : ∀ P ∈ M.laws, ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, ξ (τ ω) ω ∂P ≤ C) :\n    ∃ V W : ℝ≥0 → Ω → ℝ, (V = fun t ω ↦ max (ξ t ω) (W t ω)) ∧ (∀ ω, IsCadlag (W · ω)) ∧\n      (Measurable[optionalSigmaAlgebra M.completedFiltration₊] fun p : ℝ≥0 × Ω ↦ V p.1 p.2) ∧\n      (∀ P ∈ M.laws, ∀ τ, ∀ hτ : τ ∈ stoppingTimes 𝓕₊ 0 T,\n        IsEssSup P {X | ∃ P' ∈ M.laws, (∀ A, MeasurableSet[hτ.1.measurableSpace] A → P' A = P A) ∧\n          ∃ ρ ∈ stoppingTimes 𝓕₊ 0 T, τ ≤ ρ ∧ X = P'[fun ω ↦ ξ (ρ ω) ω | hτ.1.measurableSpace]}\n          fun ω ↦ V (τ ω) ω) ∧\n      (∀ P ∈ M.laws, IsStrongSupermartingale 𝓕₊ T V P) ∧\n      (∀ U : ℝ≥0 → Ω → ℝ,\n        (Measurable[optionalSigmaAlgebra M.completedFiltration₊] fun p : ℝ≥0 × Ω ↦ U p.1 p.2) →\n        (∀ P ∈ M.laws, IsStrongSupermartingale 𝓕₊ T U P ∧ ∀ᵐ ω ∂P, ∀ t ≤ T, ξ t ω ≤ U t ω) →\n        ∀ P ∈ M.laws, ∀ᵐ ω ∂P, ∀ t ≤ T, V t ω ≤ U t ω) := by\n  obtain ⟨V, W, h1, h2, -, -, h3, h4, -, h5, -, h6, -⟩ := exists_isSnellEnvelope M h𝓕 hne\n    (T := T) ⟨hξ, fun P hP τ hτ ↦ hi P hP τ hτ, C, by\n      rintro _ ⟨P, hP, τ, hτ, rfl⟩\n      exact hC P hP τ hτ⟩\n  exact ⟨V, W, h1, h2, h3, h4, fun P hP ↦ (h5 P hP).1, h6⟩\n"
+      },
+      "metadata": {
+        "reference": "Z. Liu, Robust Hedging of American Options with Irregular Payoffs, preprint, GitHub, December 2026, Theorem 1.1, on the space of càdlàg paths; for càdlàg payoffs M. Rodrigues, Robust Hedging of American Options via Aggregated Snell Envelopes, arXiv:2506.14553 (2025), Theorem 2.3",
+        "citations": [
+          {
+            "key": "Liu2026IrregularAmerican",
+            "locator": "Theorem 1.1; stated and proved on paper there, on the space of càdlàg paths"
+          },
+          {
+            "key": "Rodrigues2025",
+            "locator": "Assumption 2.2 and Theorem 2.3; stated there for càdlàg payoffs on the space of càdlàg paths"
+          },
+          {
+            "key": "NeufeldNutz2013",
+            "locator": "Condition (A)"
+          },
+          {
+            "key": "ElKarouiTan2013",
+            "locator": "Theorem 2.2, for the measurability of the value function"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, on a finite horizon and for payoffs that are optional for the raw right-continuous filtration. Liu first stated and proved the theorem, on paper; the proof here was found without knowledge of that preprint and follows the same route. The entry is stated for any standard Borel space. That it contains Liu's theorem is not proved, because the space of càdlàg paths is not shown to satisfy the rules for concatenation. Payoffs that are optional only for the completed filtration are not covered; for them a second preprint of Liu gives a counterexample (Z. Liu, Universal Completion and the Cost of Superhedging, preprint, 22 December 2026, Theorem 1.1). The conditions on the family are hypotheses; they are proved here for one law, for the set of all martingale laws of countably many nonnegative right-continuous prices (entry mf-snell-envelope-all-martingale-laws), and for families of shifted laws on a space with a concatenation and a shift that satisfy five rules, which are not checked for the Skorokhod space. For semimartingale laws with prescribed characteristics they are not proved. No superhedging statement is part of the entry: it covers the aggregation half of MF-OP-010. Lives in MathFinLib/Probability/Martingales/RobustSnell/. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-snell-envelope-irregular-reward",
+      "name": "Snell Envelope of an Optional Reward without Path Regularity",
+      "description": "Let P be a probability measure on a standard Borel space, 𝓕 a filtration of countably generated σ-algebras and 𝓕₊ its right-continuous version; P-null sets are not added. Let the reward ξ be optional for 𝓕₊, with ξ_τ integrable for every stopping time τ ≤ T and expectations bounded above. Then there is a process V ≥ ξ such that for every stopping time τ ≤ T, V_τ is the essential supremum of the conditional expectations E[ξ_ρ | 𝓕₊_τ] over the stopping times ρ from τ to T. V is optional for the right-continuous version of the universally completed filtration with the P-null sets added. V is a strong supermartingale, and E[V_0] is the value of the stopping problem.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.Aggregation\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem snell_envelope_irregular_reward {Ω : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]\n    {𝓕 : Filtration ℝ≥0 mΩ} (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t))\n    (P : Measure Ω) [IsProbabilityMeasure P] {T : ℝ≥0} {ξ : ℝ≥0 → Ω → ℝ}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ ξ p.1 p.2)\n    (hi : ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, Integrable (fun ω ↦ ξ (τ ω) ω) P) {C : ℝ}\n    (hC : ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, ξ (τ ω) ω ∂P ≤ C) :\n    ∃ V : ℝ≥0 → Ω → ℝ, (∀ t ω, ξ t ω ≤ V t ω) ∧\n      (Measurable[optionalSigmaAlgebra (ConditionalLaws.ofMeasure P h𝓕).completedFiltration₊]\n        fun p : ℝ≥0 × Ω ↦ V p.1 p.2) ∧\n      (∀ τ, ∀ hτ : τ ∈ stoppingTimes 𝓕₊ 0 T,\n        IsEssSup P {X | ∃ ρ ∈ stoppingTimes 𝓕₊ 0 T, τ ≤ ρ ∧\n          X = P[fun ω ↦ ξ (ρ ω) ω | hτ.1.measurableSpace]} fun ω ↦ V (τ ω) ω) ∧\n      IsStrongSupermartingale 𝓕₊ T V P ∧ ∫ ω, V 0 ω ∂P = stoppingValue P 𝓕₊ ξ T := by\n  obtain ⟨V, h1, h1', h2, h3, h4⟩ := exists_isSnellEnvelope_of_measure h𝓕 P hξ hi hC\n  exact ⟨V, h1, h1', fun τ hτ ↦ conditionalRewards_singleton 𝓕₊ T ξ P hτ ▸ h2 P rfl τ hτ, h3, h4⟩\n"
+      },
+      "metadata": {
+        "reference": "The classical theorem for one law, there under the usual conditions and for square-integrable rewards: M. Grigorova, P. Imkeller, Y. Ouknine and M.-C. Quenez, Optimal stopping with f-expectations: the irregular case, arXiv:1611.09179 (2016), Lemma 3.1, with earlier sources. Here it is the case of one law of the aggregation theorem",
+        "citations": [
+          {
+            "key": "GrigorovaImkellerOuknineQuenez2016",
+            "locator": "Lemma 3.1, under the usual conditions and for square-integrable rewards"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The reward has a finite horizon and is optional for the raw right-continuous filtration. An optimal stopping time is not constructed; without path regularity there need not be one. Lives in MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-snell-envelope-one-law-discrete",
+      "name": "The Discrete Snell Envelope as a Case of the Robust One",
+      "description": "Let Z be an adapted integrable reward in discrete time under one probability measure P. Read the reward, the filtration and the library's Snell envelope of Z in continuous time, constant on each interval [n, n + 1). Then this envelope is a Snell envelope of the reward for the family with the single law P, in the sense of the aggregation theorem: at every stopping time up to T it is the essential supremum of the rewards that can still be expected.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.Aggregation\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem snell_envelope_one_law_discrete {Ω : Type*} [mΩ : MeasurableSpace Ω] {𝓖 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ} (ha : Adapted 𝓖 Z)\n    (hi : ∀ i, Integrable (Z i) P) (T : ℝ≥0) :\n    IsSnellEnvelope (𝓖.indexComap (monotone_floor_div zero_le_one)) {P} T\n      (fun t ω ↦ Z ⌊(t : ℝ) / 1⌋₊ ω)\n      fun t ω ↦ snellEnvelope P 𝓖 univ Z ⌊(T : ℝ) / 1⌋₊ ⌊(t : ℝ) / 1⌋₊ ω :=\n  isSnellEnvelope_snellEnvelope ha hi one_pos T\n"
+      },
+      "metadata": {
+        "reference": "Library consistency theorem; the discrete envelope is the backward recursion of Peskir and Shiryaev (2006), Chapter I, Section 1",
+        "citations": [
+          {
+            "key": "PeskirShiryaev2006",
+            "locator": "Chapter I, Section 1, discrete time"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for steps of length one; the library theorem allows any step length. It says that the definition for families of laws agrees with the library's recursive definition; the existence of the discrete envelope is not new. Lives in MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-snell-envelope-all-martingale-laws",
+      "name": "One Snell Envelope for All Martingale Laws",
+      "description": "Let S_i, for countably many i, be adapted processes on a standard Borel space with a filtration 𝓕 of countably generated σ-algebras. For every state ω the values S_i(t, ω) are nonnegative and the path is right-continuous. Let the payoff ξ be optional for 𝓕₊, with ξ_τ integrable at every stopping time τ ≤ T and expectations bounded above, under every probability law for which all S_i are martingales. Then one process V = max(ξ, W), with W càdlàg, is the Snell envelope under all these laws: for each such law P and each stopping time τ ≤ T of 𝓕₊, V_τ is the essential supremum under P of E'[ξ_ρ | 𝓕₊_τ] over the stopping times ρ from τ to T and the martingale laws P' that agree with P on 𝓕₊_τ. V is a strong supermartingale under each of them. The initial values S_i(0) are not fixed, and no law need dominate the others.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem snell_envelope_all_martingale_laws {ι Ω : Type*} [Countable ι] [mΩ : MeasurableSpace Ω]\n    [StandardBorelSpace Ω] {𝓕 : Filtration ℝ≥0 mΩ}\n    (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t)) {S : ι → ℝ≥0 → Ω → ℝ}\n    (hS : ∀ i, StronglyAdapted 𝓕 (S i)) (h0 : ∀ i t ω, 0 ≤ S i t ω)\n    (hc : ∀ i ω t, ContinuousWithinAt (S i · ω) (Ioi t) t) {T : ℝ≥0} {ξ : ℝ≥0 → Ω → ℝ}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ ξ p.1 p.2)\n    (hi : ∀ P : Measure Ω, IsProbabilityMeasure P → (∀ i, Martingale (S i) 𝓕 P) →\n      ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, Integrable (fun ω ↦ ξ (τ ω) ω) P) {C : ℝ}\n    (hC : ∀ P : Measure Ω, IsProbabilityMeasure P → (∀ i, Martingale (S i) 𝓕 P) →\n      ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, ξ (τ ω) ω ∂P ≤ C) :\n    ∃ V W : ℝ≥0 → Ω → ℝ, (V = fun t ω ↦ max (ξ t ω) (W t ω)) ∧ (∀ ω, IsCadlag (W · ω)) ∧\n      ∀ P : Measure Ω, IsProbabilityMeasure P → (∀ i, Martingale (S i) 𝓕 P) →\n        (∀ τ, ∀ hτ : τ ∈ stoppingTimes 𝓕₊ 0 T,\n          IsEssSup P {X | ∃ P' : Measure Ω, (IsProbabilityMeasure P' ∧ ∀ i, Martingale (S i) 𝓕 P') ∧\n            (∀ A, MeasurableSet[hτ.1.measurableSpace] A → P' A = P A) ∧\n            ∃ ρ ∈ stoppingTimes 𝓕₊ 0 T, τ ≤ ρ ∧ X = P'[fun ω ↦ ξ (ρ ω) ω | hτ.1.measurableSpace]}\n            fun ω ↦ V (τ ω) ω) ∧ IsStrongSupermartingale 𝓕₊ T V P := by\n  let M : ConditionalLaws 𝓕 := .ofMartingale hS hc h0 h𝓕\n  have hM : M.IsReward T ξ := ⟨hξ, fun P hP τ hτ ↦ hi P hP.1 hP.2 τ hτ, C, by\n    rintro _ ⟨P, hP, τ, hτ, rfl⟩\n    exact hC P hP.1 hP.2 τ hτ⟩\n  exact ⟨M.envelope T ξ, M.rightValue T ξ, rfl, M.isCadlag_rightValue, fun P h1 h2 ↦\n    ⟨M.isSnellEnvelope_envelope h𝓕 hM P ⟨h1, h2⟩,\n      M.isStrongSupermartingale_envelope h𝓕 hM ⟨h1, h2⟩⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "The aggregation theorem (Z. Liu, Robust Hedging of American Options with Irregular Payoffs, preprint, GitHub, December 2026, Theorem 1.1) for the set of all martingale laws",
+        "citations": [
+          {
+            "key": "Liu2026IrregularAmerican",
+            "locator": "Theorem 1.1; stated and proved on paper there, on the space of càdlàg paths"
+          },
+          {
+            "key": "Rodrigues2025",
+            "locator": "Assumption 2.2 and Theorem 2.3; stated there for càdlàg payoffs on the space of càdlàg paths"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The laws are true martingale laws for 𝓕, not local martingale laws, and they carry no constraint on the volatility. That they are stable under conditioning and pasting, with an analytic graph, is proved (ConditionalLaws.ofMartingale). Lives in MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

@@ -828,11 +828,13 @@
       ],
       "background": "American-option superhedging under uncertainty is the natural dynamic-stopping extension of robust hedging duality; regularity of the payoff is the remaining technical gap in the semimartingale-characteristics framework.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "resolution_reported",
       "known_results": [
         "Rodrigues (2025): aggregator of Snell envelopes and robust hedging duality for cadlag class-(D) American payoffs in general semimartingale (jumps allowed, non-vanishing diffusion) uncertainty.",
         "Guo-Oblój (2025): continuous-semimartingale prices with adapted closed convex volatility constraints, duality via randomised stopping times and optimal transport.",
-        "Chau-Rasonyi (2024, 2411.19206): American superhedging duality with cone constraints and local viability (different uncertainty model)."
+        "Chau-Rasonyi (2024, 2411.19206): American superhedging duality with cone constraints and local viability (different uncertainty model).",
+        "Liu (preprint dated 19 December 2026, on GitHub since 18 December): first statement and proof on paper of the aggregation for every payoff that is optional for the raw right-continuous filtration F_+, on the space of cadlag paths and under the integrability assumptions of Rodrigues (Theorem 1.1). The superhedging duality, with a hedge that attains the least capital, for saturated families of sigma-martingale measures with dominating diffusion (Theorem 1.2); its proof applies the robust optional decomposition of Rodrigues (Theorem 3.7).",
+        "Liu (second preprint, GitHub, 22 December 2026): a counterexample for payoffs that are optional only for the completed filtration. The preprint states, in ZFC and for a variance rate between 1 and 2, a payoff with Lipschitz paths, adapted to the completed filtration, with exercise value 1/m and superhedging price 1, whose conditional values have no common version at one date (Theorem 1.1)."
       ],
       "sources": [
         {
@@ -861,14 +863,42 @@
           "locator": "Abstract; horizon fixed finite (Sec. 2)",
           "role": "resolution_check",
           "finding": "For an irregular optional payoff (no time regularity), over the full set M(X) of equivalent local martingale measures of a locally bounded market, proves optional decomposition of strong optional supermartingales of class (D) and robust Snell-envelope duality p0=sup_Q sup_tau E^Q[xi_tau] with explicit optimal strategy; also unbounded payoffs under UI. Does not cite Rodrigues; setting is a set of equivalent measures on one space, not Rodrigues' characteristics-constrained nondominated family; finite horizon only."
+        },
+        {
+          "id": "liu-irregular-2026",
+          "title": "Z. Liu, Robust Hedging of American Options with Irregular Payoffs (GitHub preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Robust-Hedging-of-American-Options-with-Irregular-Payoffs/tree/8b78c09c7344223c727212e57119cb0fe1aafc35",
+          "date": "2026-12-18",
+          "locator": "Theorem 1.1 (aggregation), Theorem 1.2 (superhedging duality)",
+          "role": "resolution_claim",
+          "finding": "States a positive answer for payoffs that are optional for the raw right-continuous filtration, on the space of càdlàg paths and under the assumptions of Rodrigues; the duality is for saturated families of σ-martingale measures with dominating diffusion. Preprint. In Lean: the aggregation half only (entry mf-robust-snell-aggregation), in a setting that is not shown to contain the paper's."
+        },
+        {
+          "id": "liu-completion-2026",
+          "title": "Z. Liu, Universal Completion and the Cost of Superhedging (GitHub preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Universal-Completion-and-Superhedging/tree/4bfff70e3e61d34851c290caa132f556726e11b1",
+          "date": "2026-12-22",
+          "locator": "Theorem 1.1",
+          "role": "resolution_claim",
+          "finding": "States a negative answer for payoffs that are optional only for the completed filtration: no aggregation at one date, and a gap between the superhedging price and the largest expected payoff. Preprint. Not in Lean."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.exists_isSnellEnvelope",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean",
+          "role": "partial_result",
+          "finding": "Kernel-checked proof of the aggregation half, found without knowledge of the preprints, for payoffs that are optional for the raw right-continuous filtration F_+. That is the hypothesis of Rodrigues (Theorem 2.3); the statement of this record does not say for which filtration the payoff is optional. No path regularity is assumed. The payoff at each stopping time is integrable under each law, and one upper bound holds for the expectations under all laws. The family satisfies Assumption 2.2 of Rodrigues, written for laws of the whole path, on any standard Borel space; the space of càdlàg paths is not shown to satisfy the rules for concatenation. All martingale laws of countably many nonnegative right-continuous prices are such a family (ConditionalLaws.ofMartingale). The superhedging duality is not in Lean."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
+        "checked_at": "2026-12-23",
         "evidence_type": "explicit_open_statement",
         "latest_openness_evidence_date": "2025-06-17",
         "resolution_searches": [
-          "superhedging duality American options model uncertainty semimartingale priors arXiv 2025"
+          "superhedging duality American options model uncertainty semimartingale priors arXiv 2025",
+          "GitHub 2026-12-23: the repositories of github.com/ffxrqyzby954-create (Z. Liu). Two preprints on this problem, there since 18 and 22 December 2026."
         ],
         "nearby_results_checked": [
           "Guo-Obloj 2510.05463",
@@ -876,7 +906,7 @@
           "Rodrigues 2506.14553 full text read",
           "Adversarial check 2026-11-19: narrowed. No paper found treating characteristics-uncertainty plus irregular obstacle. Decide whether the 'irregular' part counts as killed: the measure-class differs (equivalent vs nondominated)."
         ],
-        "conclusion": "The drafted D35 (general semimartingale uncertainty) is largely resolved in cadlag class (D) by Rodrigues 2025. The only openness statement found is the author's own list of unaddressed extensions (irregular obstacle etc.), weaker than a 'remains open' claim. Kept open on the residual."
+        "conclusion": "The drafted D35 (general semimartingale uncertainty) is largely resolved in cadlag class (D) by Rodrigues 2025. The only openness statement found is the author's own list of unaddressed extensions (irregular obstacle etc.), weaker than a 'remains open' claim. The residual was kept open until 2026-12-23. Two preprints of Liu state an answer to it, positive for payoffs that are optional before completion and negative for payoffs that are optional only after it. So the status is resolution_reported. The aggregation half of the positive answer is proved in this repository, the duality is not."
       },
       "related_problems": [
         "MF-OP-014"
@@ -886,6 +916,11 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "resolution_reported",
+          "reason": "Liu states an answer in two preprints (GitHub, 18 and 22 December 2026): positive for payoffs that are optional for the raw right-continuous filtration, with the aggregation and the duality, and negative for payoffs that are optional only for the completed filtration. In Lean: the aggregation of the first answer, by MathFinLib.exists_isSnellEnvelope (entry mf-robust-snell-aggregation), not the duality."
         }
       ],
       "issue_number": 546,
@@ -893,7 +928,10 @@
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "MathFinLib.exists_isSnellEnvelope",
+          "MathFinLib.Market.exists_isSnellEnvelope_exerciseValue"
+        ],
         "lean_statement": {
           "status": "blocked",
           "blueprint": "thm:robust-american-irregular-duality",
@@ -901,7 +939,7 @@
             "def:nondominated-model"
           ],
           "lean": null,
-          "note": "The Snell envelope exists (def:snell-envelope); the nondominated setting does not."
+          "note": "The declarations prove the aggregation for payoffs that are optional for the raw right-continuous filtration, not the duality, so the question itself is not stated. The Snell envelope for a family of laws exists (def:robust-snell-envelope), and so does the family of all martingale laws (def:all-martingale-laws). The family of the semimartingale laws with prescribed characteristics and superhedging under every law do not."
         }
       }
     },

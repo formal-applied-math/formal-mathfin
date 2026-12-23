@@ -1605,3 +1605,16 @@ public import MathFinLib.Probability.Analysis.SemianalyticIntegral
 public import MathFinLib.Probability.Laws.Entropy.Bounds
 public import MathFinLib.Probability.Laws.Entropy.Projection
 public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
+
+-- families of laws, optional sections, robust Snell envelopes, robust American prices
+public import MathFinLib.Probability.Martingales.RightContinuousStopping
+public import MathFinLib.Probability.Martingales.OptionalSection
+public import MathFinLib.Probability.Analysis.AtomLaws
+public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws
+public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalValue
+public import MathFinLib.Probability.Martingales.RobustSnell.Restart
+public import MathFinLib.Probability.Martingales.RobustSnell.RightLimit
+public import MathFinLib.Probability.Martingales.RobustSnell.Envelope
+public import MathFinLib.Probability.Martingales.RobustSnell.Aggregation
+public import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
+public import MathFinLib.Pricing.RobustAmericanPrice

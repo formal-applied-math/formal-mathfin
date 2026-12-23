@@ -652,6 +652,42 @@ finite mean energy. Then every bounded adapted schedule from `q` to `0`, blocks 
 expected proceeds `q c - κ q² / 2`. A block is paid the average of the price before and after it.
 The schedule sets the variance.
 
+### One Snell envelope for a nondominated family of laws (2026-12-23)
+
+Five `full` entries: `mf-robust-snell-aggregation`, `mf-snell-envelope-irregular-reward`,
+`mf-snell-envelope-one-law-discrete` and `mf-snell-envelope-all-martingale-laws` in
+benchmarks/stochastic_foundations.json, and `mf-robust-american-price` in
+benchmarks/american_options.json. Eleven modules, most of them in
+`Probability/Martingales/RobustSnell`.
+
+- For a family of laws with conditional laws that no law need dominate, and a reward without any
+  path regularity, one process is the Snell envelope under every law
+  (`MathFinLib.exists_isSnellEnvelope`). Rodrigues (arXiv 2506.14553, Theorem 2.3) has this for
+  càdlàg rewards on the space of càdlàg paths. For rewards that are optional for `𝓕₊` it was first
+  stated and proved on paper by Liu (preprint of December 2026, Theorem 1.1), on the same space. The
+  proof here was found without knowledge of that preprint. It is stated for any standard Borel
+  space. That it contains Liu's theorem is not proved. For right-continuous rewards the envelope is
+  càdlàg (`exists_isSnellEnvelope_isCadlag`).
+- All martingale laws of countably many nonnegative right-continuous prices are such a family
+  (`ConditionalLaws.ofMartingale`). These are true martingale laws, not local ones, and the prices at
+  time zero are not fixed.
+- The two special cases: one law (`exists_isSnellEnvelope_of_measure`), and one law in discrete
+  time, where the envelope is the library's `snellEnvelope` (`isSnellEnvelope_snellEnvelope`).
+- In a market the supremum over the laws of the expected initial envelope is the supremum of the
+  American prices (`Market.exists_isSnellEnvelope_exerciseValue`).
+
+The reward is optional for the raw right-continuous filtration `𝓕₊`, and the envelope is optional
+for the completed filtration `𝓖₊`. The theorem does not cover rewards that are optional for `𝓖₊`
+only. For those a second preprint of Liu (22 December 2026, Theorem 1.1) gives a counterexample. The
+horizon is finite. The conditions on the family are hypotheses. They are proved for one law, for all
+martingale laws, and for shifted laws on a space with a concatenation and a shift that satisfy five
+rules. These rules are not checked for the Skorokhod space, and the family of the semimartingale
+laws with prescribed characteristics (a volatility between two bounds) is not constructed.
+
+This is the aggregation half of MF-OP-010. The superhedging duality is not in Lean. Liu's first
+preprint states it for saturated families of σ-martingale measures with dominating diffusion
+(Theorem 1.2), so the record of the problem is `resolution_reported`.
+
 ### Analytic selection and one step of a robust dynamic programme (2026-12-23)
 
 Two `full` entries in benchmarks/stochastic_foundations.json: `mf-analytic-selection` and
