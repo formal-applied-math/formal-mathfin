@@ -26,9 +26,10 @@ integrals. For bounded simple holdings they are the trading gains of `Δ` in the
 defined here. Every pricing measure of the market agrees with `μ` on the information at `T`.
 
 The uniqueness of the pricing law holds beyond this market. Let any family of martingales of
-the joint filtration have increments `∑ⱼ ∫ψᵢⱼ dBʲ` whose kernels have a trivial common kernel.
-Then every law `Q ≪ μ` making them martingales up to `T` agrees with `μ` on the information at
-`T`. The square market is the case of as many assets as drivers with `ψ = Λ` invertible.
+the joint filtration have increments `∑ⱼ ∫ψᵢⱼ dBʲ`, and let the only vector of integrands
+orthogonal to all the `ψᵢ` be zero. Then every law `Q ≪ μ` making them martingales up to `T`
+agrees with `μ` on the information at `T`. The square market is the case of as many assets as
+drivers with `ψ = Λ` invertible.
 
 A physical law with a drift, and the change of measure that removes it, are not treated here; nor
 is the converse, that completeness forces `Λ` to be invertible.
@@ -42,9 +43,9 @@ is the converse, that completeness forces `Λ` to be invertible.
 
 * `vectorPrice_martingale`, `isPricingMeasure_vectorMarket`: `μ` is a pricing measure.
 * `ae_sum_gain_vectorPrice_eq`: the gains of simple holdings are driver integrals.
-* `existsUnique_replicating_holdings`: replication by holdings unique almost everywhere.
-* `trim_eq_of_vectorMartingales_of_trivial_common_kernel`: one martingale law for a family of
-  martingales with trivial common kernel.
+* `exists_replicating_holdings_ae_unique`: replication by holdings unique almost everywhere.
+* `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero`: one martingale law for a family of
+  martingales whose integrands leave no nonzero orthogonal vector.
 * `trim_eq_of_martingale_vectorPrice`, `trim_eq_of_isPricingMeasure`,
   `existsUnique_trim_pricingLaw`: the pricing law of the market is unique on the information
   at `T`.
@@ -54,6 +55,8 @@ is the converse, that completeness forces `Λ` to be invertible.
 * [I. Karatzas and S. E. Shreve, *Methods of Mathematical Finance*][KaratzasShreve1998]
 * [J. M. Harrison and S. R. Pliska, *Martingales and stochastic integrals in the theory of
   continuous trading*][HarrisonPliska1981]
+* [J. Jacod and M. Yor, *Étude des solutions extrémales et représentation intégrale des
+  solutions pour certains problèmes de martingales*][JacodYor1977]
 
 ## Tags
 
@@ -224,7 +227,7 @@ theorem ae_sum_gain_vectorPrice_eq (V : J → TBoundedSP T ℱ)
 /-- **Completeness.** With `Λ` invertible almost everywhere, a square-integrable claim `H` known
 at `T` is `E[H]` plus the integrals of the exposures `φⱼ = ∑ᵢ Δᵢ Λᵢⱼ` of predictable holdings
 `Δ`. Any constant and holdings replicating `H` in this way are `E[H]` and `Δ`. -/
-theorem existsUnique_replicating_holdings [DecidableEq J]
+theorem exists_replicating_holdings_ae_unique [DecidableEq J]
     {hBmeas : ∀ j t, Measurable (B j t)} (hℱ : ℱ = jointNatFiltration hBmeas)
     (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     (hΛ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), (Matrix.of fun i j ↦ Λ i j z).det ≠ 0)
@@ -289,18 +292,18 @@ theorem existsUnique_replicating_holdings [DecidableEq J]
 /-! ### The pricing law -/
 
 omit Λ S0 in
-/-- **One martingale law for a family with trivial common kernel.** Let `Xⁱ` be martingales of
-the joint natural filtration with `Xⁱ_T − Xⁱ_0 = ∑ⱼ ∫₀ᵀ ψᵢⱼ dBʲ`, such that the only vector
-`φ` of integrands with `∑ⱼ φⱼ ψᵢⱼ = 0` for every `i` is zero. Every probability `Q ≪ μ` under
-which all the `Xⁱ`, stopped at `T`, are martingales agrees with `μ` on `ℱ T`. -/
-theorem trim_eq_of_vectorMartingales_of_trivial_common_kernel
+/-- **One martingale law when no nonzero vector is orthogonal to the integrands.** Let `Xⁱ` be
+martingales of the joint natural filtration with `Xⁱ_T − Xⁱ_0 = ∑ⱼ ∫₀ᵀ ψᵢⱼ dBʲ`, such that the
+only vector `φ` of integrands with `∑ⱼ φⱼ ψᵢⱼ = 0` for every `i` is zero. Every probability
+`Q ≪ μ` under which all the `Xⁱ`, stopped at `T`, are martingales agrees with `μ` on `ℱ T`. -/
+theorem trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
     {hBmeas : ∀ j t, Measurable (B j t)} (hℱ : ℱ = jointNatFiltration hBmeas)
     (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ} (hX : ∀ i, Martingale (X i) ℱ μ)
     (ψ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hψ : ∀ i, (fun ω ↦ X i T ω - X i 0 ω)
       =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ i j)))
-    (hker : ∀ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
+    (horth : ∀ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (∀ i, (fun z ↦ ∑ j, φ j z * ψ i j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) → φ = 0)
     {Q : Measure Ω} [IsProbabilityMeasure Q] (hQ : Q ≪ μ)
     (hmart : ∀ i, Martingale (fun t ↦ X i (min t T)) ℱ Q) :
@@ -326,7 +329,7 @@ theorem trim_eq_of_vectorMartingales_of_trivial_common_kernel
   exact trim_eq_of_martingales_of_continuous_versions (X := X) (Y := Y) hX hYa hYc hYe 2
     (fun R hR D hD hRD hmR ↦
       have := hR
-      trim_eq_of_vectorMartingales_withDensity h hℱ hBcont T hX ψ hψ hker D hD hRD hmR)
+      trim_eq_of_vectorMartingales_withDensity h hℱ hBcont T hX ψ hψ horth D hD hRD hmR)
     hQ hmart
 
 /-- **The pricing law is unique on the information at `T`.** With `Λ` invertible almost
@@ -339,7 +342,7 @@ theorem trim_eq_of_martingale_vectorPrice [DecidableEq J]
     {Q : Measure Ω} [IsProbabilityMeasure Q] (hQ : Q ≪ μ)
     (hmart : ∀ i, Martingale (fun t ↦ vectorPrice h T Λ S0 i (min t T)) ℱ Q) :
     Q.trim (ℱ.le T) = μ.trim (ℱ.le T) := by
-  refine trim_eq_of_vectorMartingales_of_trivial_common_kernel h T hℱ hBcont
+  refine trim_eq_of_vectorMartingales_of_orthogonal_eq_zero h T hℱ hBcont
     (vectorPrice_martingale h T Λ S0) Λ (vectorPrice_sub_ae_eq h T Λ S0) (fun φ hφ ↦ ?_) hQ hmart
   have h0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), ∀ j, φ j z = 0 := by
     filter_upwards [hΛ, ae_all_iff.mpr hφ] with z hz h1

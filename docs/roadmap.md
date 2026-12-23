@@ -48,7 +48,7 @@ sign it does not belong yet. That is a conversation with the maintainer, not a m
 The next rungs, each carried by an open issue; the blueprint's
 [frontier](glossary.md#frontier) states them as results.
 
-* **The spine's open seams.** The stochastic integral against a semimartingale ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503)), Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
+* **The spine's open seams.** Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
   and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/mathfinlib/issues/366), partly blocked on Doob–Meyer
   upstream).
 * **Continuous trading.** [Both fundamental theorems](ftap.md) hold for continuous paths

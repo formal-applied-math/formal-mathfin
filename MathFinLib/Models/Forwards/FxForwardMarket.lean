@@ -14,7 +14,7 @@ Let a market have the domestic money-market account at rate `r_d` as numéraire,
 price in domestic currency of one unit of foreign currency.  A foreign zero-coupon bond paying at
 `t` delivers one unit of foreign currency, so in domestic currency it is the claim to `X_t`.
 Suppose the market prices this claim at `X₀ e^{−r_f t}`, the foreign bond converted at spot, and
-that `X_t` is lognormal with drift `μ` under the pricing measure.  Then `μ = r_d − r_f`
+that `X_t` is lognormal with drift `μ` under the law `Q` used for pricing.  Then `μ = r_d − r_f`
 (`market_fx_drift_eq_rate_differential`), and the expected spot is the forward rate
 (`market_fx_expected_terminal_eq_fxForward`).  In `uncovered_interest_parity` this drift is a
 hypothesis.

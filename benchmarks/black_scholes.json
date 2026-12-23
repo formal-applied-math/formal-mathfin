@@ -3756,6 +3756,27 @@
         "formalization_status": "full",
         "formalization_scope": "Both prices are driftless under the law of the drivers. Nothing is said about whether the product is the price of a traded asset. The last statement needs continuous paths of the drivers."
       }
+    },
+    {
+      "id": "mf-bs-put-value-martingale",
+      "name": "The Discounted Black–Scholes Put Value Is a Martingale up to Its Payoff",
+      "description": "Let B be a Brownian motion for a filtration and S_t = S_0 exp((r - sigma^2/2) t + sigma B_t), with positive S_0, strike and volatility. The process equal to e^{-rt} times the Black–Scholes put value at S_t before maturity, and to the discounted payoff from maturity on, is a martingale of that filtration. The put value itself converges to the payoff as the time to maturity tends to zero and the spot converges to a positive limit, the strike included.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.PutValueProcess\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\n\ntheorem verify_martingale_discounted_bsPut {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B 𝓕 P)\n    {r σ S₀ K : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (T : ℝ≥0) :\n    Martingale (fun t ω ↦ if t < T then Real.exp (-(r * t))\n        * bsPutFormula K r σ (S₀ * Real.exp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t : ℝ≥0)\n      else Real.exp (-(r * T))\n        * max (K - S₀ * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) 𝓕 P :=\n  ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_bsPut hB hS₀ hK hσ T\n\ntheorem verify_tendsto_bsPutFormula_payoff {α : Type*} {l : Filter α} {K r σ S' : ℝ}\n    {S τ : α → ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS' : 0 < S') (hS : Tendsto S l (𝓝 S'))\n    (hτ : Tendsto τ l (𝓝[>] 0)) :\n    Tendsto (fun a ↦ bsPutFormula K r σ (S a) (τ a)) l (𝓝 (max (K - S') 0)) :=\n  tendsto_bsPutFormula_payoff hK hσ hS' hS hτ\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §5.8",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§5.8"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The price drifts at the rate r under the law used. The martingale is proved by conditioning the discounted payoff, not from the pricing equation; the example PutPricingEquation takes that second route."
+      }
     }
   ]
 }

@@ -27,7 +27,6 @@ public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
-public import MathFinLibExamples.Applications.DiscountedPutMartingale
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
@@ -62,8 +61,10 @@ public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
+public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
+public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
@@ -129,8 +130,6 @@ Each application states what the library supplies and what it does not.
   stress laws that support the risk bound, with continuous and binary scenarios.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
-* `Applications.DiscountedPutMartingale`: the discounted Black–Scholes value of a put is a
-  martingale up to maturity, although the payoff has a kink at the strike.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.
@@ -150,8 +149,8 @@ Each application states what the library supplies and what it does not.
   both limits in risk aversion.
 * `Applications.FadingWingSurface`: for a wing premium c ≥ 0 that fades with maturity, the
   total-variance surface is free of calendar arbitrage exactly when c ≤ 1/25.
-* `Applications.FairCoin`: the two-state law of probability one half each that several examples
-  share.
+* `Applications.FairCoin`: the two-state law of probability one half each, and the one-stock market
+  on it, that several examples share.
 * `Applications.FilteredItoGains`: a tracking error and a gain barrier under more information, and
   a stopped payoff with a random initial state.
 * `Applications.FinancedContinuation`: a firm with debt at half its market value: every growing
@@ -204,11 +203,17 @@ Each application states what the library supplies and what it does not.
 * `Applications.Provenance`: the shared record of where an example's inputs come from and what it
   does not model.
 * `Applications.PutCallParity`: put–call parity as a check on a pair of quoted prices.
+* `Applications.PutPricingEquation`: a solution of the Black–Scholes pricing equation for a put,
+  read at today's spot, is its expected discounted payoff: between 7.9 and 8 for a stock and strike
+  at 100, no interest, a volatility of 20 % and one year.
 * `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal, when the loss and the
   instrument are jointly Gaussian, for every law-invariant, cash-additive, positively homogeneous
   risk functional nonnegative on a standard normal loss, and the fifth it takes off the charge.
 * `Applications.RuinCapital`: a capital of 47 that bounds by 1% the ruin probability of an insurer
   with 50 exponential claims a year and a 25% premium loading.
+* `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random
+  part stops at a random time while its drift goes on, as the limit of rebalancing on the dyadic
+  dates; and a holding on rational dates for which such sums mislead.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,

@@ -525,9 +525,10 @@ theorem IsPricingMeasure.price_pay_obs_pos {M : Market Unit Ω} {T : ℝ≥0} {Q
     (hQ.integrable_asset_of_numeraire_exp hN)).2 ((pos_iff_ne_zero.2 h0).trans_le
       (measure_mono fun ω hω ↦ (ne_of_gt hω : M.asset () T ω ≠ 0))))
 
-/-- **The forward price.** In any market, the forward that delivers asset `i` at `T` against the
+/-- **The forward price.** Let the deflator and the deflated asset `i` be integrable at `T` and the
+zero-coupon bond have a nonzero price. The forward that delivers asset `i` at `T` against the
 payment `F` is worth zero exactly when `F` is the price of the delivered asset divided by the price
-of the zero-coupon bond. Both prices are taken under `Q` and may come from any model. -/
+of the bond. Both prices are taken under `Q` and may come from any model. -/
 theorem price_forward_eq_zero_iff {M : Market ι Ω} {Q : Measure Ω} {T : ℝ≥0} {i : ι}
     (hD : Integrable (M.deflator T) Q)
     (hX : Integrable (fun ω ↦ M.deflator T ω * M.asset i T ω) Q)

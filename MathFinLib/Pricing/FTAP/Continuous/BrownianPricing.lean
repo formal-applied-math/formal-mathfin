@@ -27,7 +27,7 @@ original filtration before applying the Brownian argument.
 
 ## Main results
 
-* `trim_eq_of_martingales_of_trivial_common_kernel` treats common martingale laws when
+* `trim_eq_of_martingales_of_orthogonal_eq_zero` treats common martingale laws when
   no nonzero Brownian exposure vanishes against every volatility.
 * `trim_eq_of_martingale_of_pricePath` identifies the terminal Brownian law.
 * `pricesGainsAtZero_of_martingale_of_pricePath` derives the gains condition.
@@ -65,10 +65,11 @@ open ItoIntegralProcessLocalMartingaleGeneral MarketCompletenessInPrice
 
 open ItoIntegralCLM ItoIntegralProcessGeneral
 
-/-- When the only predictable `L²` kernel with zero product against each
-volatility is zero, the terminal law is determined by the martingales.
-Each product may vanish outside its own null set. -/
-theorem trim_eq_of_martingales_of_trivial_common_kernel
+/-- **One martingale law with one driver.** Let the increments of the martingales `Xʲ` up to `T` be
+the integrals of `σⱼ`, and let zero be the only integrand `φ` with `φ σⱼ = 0` almost everywhere for
+every `j`. Every `Q ≪ μ` under which the `Xʲ`, stopped at `T`, are martingales agrees with `μ` on
+the information at `T`. The null set may depend on `j`. -/
+theorem trim_eq_of_martingales_of_orthogonal_eq_zero
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     {J : Type*} {X : J → ℝ≥0 → Ω → ℝ}
@@ -80,21 +81,15 @@ theorem trim_eq_of_martingales_of_trivial_common_kernel
       φ = 0)
     (hQ : Q ≪ μ) (hm : ∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) Q) :
     Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  choose Y hy hc _ ha using fun j ↦
-    exists_continuous_localMartingale_modification hB T hBmeas hBc (σ j)
-  refine trim_eq_of_martingales_of_continuous_versions (T := T)
-    (Y := fun j t ω ↦ X j 0 ω + Y j t ω) hx ?_ ?_ ?_ 2 ?_ hQ hm
-  · intro j t
-    have hle : natFiltration hBmeas ≤ nullAugmentation (natFiltration hBmeas) μ := le_sup_left
-    exact (((hx j).stronglyAdapted 0).mono
-      (((natFiltration hBmeas).mono zero_le).trans (hle t))).add (ha j t)
-  · exact fun j ω ↦ (continuous_const.add (hc j ω)).continuousOn
-  · intro j t ht
-    filter_upwards [hy j t ht, itoProcessCLM_ae_eq_of_martingale hB hBmeas T (hx j)
-      (σ j) (hs j) ht] with ω h₁ h₂
-    exact (congrArg (X j 0 ω + ·) (h₁.trans h₂)).trans (add_sub_cancel _ _)
-  · intro R hR D hD hr hmr
-    exact trim_eq_of_martingales_withDensity hB hBmeas hBc T hx σ hs hσ D hD hr hmr
+  have h : FilteredIto.CommonNoise.IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ :=
+    .singleton (hB.isFilteredPreBrownian hBmeas)
+  refine trim_eq_of_vectorMartingales_of_orthogonal_eq_zero (hBmeas := fun _ ↦ hBmeas) h T
+    (jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas).symm (fun _ ↦ hBc) hx
+    (fun j _ ↦ σ j) (fun j ↦ ?_) (fun φ hφ ↦ ?_) hQ hm
+  · rw [Fintype.sum_unique]
+    exact hs j
+  · funext u
+    exact hσ (φ u) fun j ↦ by simpa only [Fintype.sum_unique] using hφ j
 
 /-- A version of the Itô price has the prescribed terminal increment. -/
 lemma pricePath_increment {B S : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)

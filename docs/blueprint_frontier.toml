@@ -150,13 +150,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:bracket-quadratic-variation"
-title = "Bracket is the quadratic variation of an Itô integral"
-statement = "For an Itô integral M = ∫φ dB, the bracket ∫φ² dt is the limit in probability of the realized quadratic variation of M along partitions with vanishing mesh, and M² − ⟨M⟩ is a martingale in the bundled sense."
-uses = ["thm:bracket-compensator", "thm:quadratic-variation", "thm:ito-integral-martingale"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:clark-ocone"
 title = "Clark–Ocone"
 statement = "For a claim H on Brownian paths that is square-integrable with a square-integrable Malliavin derivative DH, H = E[H] + ∫ E[D_tH | 𝓕_t] dB_t. The Malliavin derivative is not in the library or in Mathlib."
@@ -425,21 +418,14 @@ area = "valuation/general"
 [[node]]
 label = "thm:second-ftap-integral"
 title = "Completeness through integrals against the price"
-statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the prices, that integral being a bounded martingale. The version with limits of elementary gains in place of the integral is proved."
+statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the vector of prices, that integral being a bounded martingale. The process need not be locally bounded, so the integral of thm:semimartingale-integral has to be extended first. The version with limits of elementary gains in place of the integral is proved."
 uses = ["thm:continuous-second-ftap", "thm:semimartingale-integral"]
 area = "market"
 
 [[node]]
-label = "thm:semimartingale-integral"
-title = "The stochastic integral against a semimartingale"
-statement = "For a continuous semimartingale X = M + A and a locally bounded predictable integrand H, the integral ∫H dX exists and is a semimartingale. When H is adapted and left-continuous it is the limit in probability of its left-point Riemann sums, uniformly on compact time sets. The admissible limits in thm:continuous-nflvr use localized gains and do not supply this integral."
-uses = ["def:ito-integral-clm", "def:local-martingale", "thm:bracket-compensator"]
-area = "probability/martingales"
-
-[[node]]
 label = "thm:delbaen-schachermayer"
 title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
-statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr."
+statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:semimartingale-integral covers continuous prices and locally bounded integrands; here both restrictions go."
 uses = ["thm:continuous-nflvr", "thm:semimartingale-integral", "thm:dmw-multi-asset"]
 core = ["mf-continuous-nflvr", "mf-market-continuous-ftap"]
 area = "market"

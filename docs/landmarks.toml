@@ -37,9 +37,10 @@ decl = "MathFinLib.LevyCharacterization.isFilteredPreBrownian_of_localMartingale
 title = "Lévy's characterization"
 summary = """A continuous adapted process M with M₀ = 0 such that M and M² − t are local \
 martingales for a filtration F is an F-Brownian motion."""
-scope = """The hypothesis is that M² − t is a local martingale, not that the quadratic variation \
-⟨M⟩ₜ equals t: a quadratic-variation process for a general continuous local martingale is not \
-constructed."""
+scope = """The hypothesis is that M² − t is a local martingale. This says that t is the bracket \
+of M, the limit of its sums of squared increments along dyadic grids when the filtration is \
+complete (exists_isLocalBracket)."""
+also = ["MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket"]
 
 [[landmark]]
 decl = "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd"
@@ -110,8 +111,8 @@ terminal law induced by an equivalent martingale measure."""
 scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
 at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
 terminal information is equivalent to bounded replication of every bounded terminal claim. \
-This uses limits of localized gains. Identifying those limits with general semimartingale \
-integrals remains open."""
+This uses limits of localized gains. That each limit is one integral against the prices \
+is open."""
 also = [
   "MathFinLib.encard_support_map_le_of_existsUnique_isEMM",
   "MathFinLib.exists_replicatingStrategy_of_existsUnique_isEMM",
@@ -316,7 +317,7 @@ also = [
   "MathFinLib.Contracts.value_caplet_eq_bondPut",
   "MathFinLib.Contracts.value_payerSwaption",
   "MathFinLib.Contracts.SwapModel.value_cmsSwaplet_eq",
-  "MathFinLib.Contracts.value_fixedFlows_hjm",
+  "MathFinLib.Contracts.value_fixedFlows_hjm_of_boundedVol",
   "MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq",
 ]
 

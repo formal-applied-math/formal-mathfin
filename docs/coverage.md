@@ -143,7 +143,9 @@ time `τ` that solves the discounted pricing equation along the state discounts 
 [local martingale](../MathFinLib/Probability/Brownian/SDE/DiscountedSolution.lean) up to any
 earlier time, with the Heston equation as an instance. If it is bounded along the state and tends
 to its terminal value, it discounts to a martingale up to `τ`, with no derivative asked there. The
-[discounted put](../MathFinLibExamples/Applications/DiscountedPutMartingale.lean) is an example.
+[put from its pricing equation](../MathFinLibExamples/Applications/PutPricingEquation.lean) is an
+example: with stock and strike at 100, no interest and a volatility of 20 %, the one-year premium is
+proved to lie between 7.9 and 8.
 The solution is assumed in the general theorems.
 
 ## Dynamic hedges on a finite state space
@@ -1142,9 +1144,8 @@ The following four results need continuous deflated prices and allow unbounded a
 
 The continuous second theorem addresses [#181](https://github.com/formal-applied-math/mathfinlib/issues/181)
 for the stated notion of bounded replication. Identifying admissible
-limits with general stochastic integrals and treating jumps in the first theorem remain
-open in [#503](https://github.com/formal-applied-math/mathfinlib/issues/503) and
-[#505](https://github.com/formal-applied-math/mathfinlib/issues/505).
+limits with integrals against the prices stays open in the same issue, and jumps in the first
+theorem in [#505](https://github.com/formal-applied-math/mathfinlib/issues/505).
 
 ### Price portfolios in a Brownian filtration (2026-12-16)
 
@@ -4575,7 +4576,8 @@ nothing about `M`. Dominated convergence in `L^p`, which Mathlib at the pin has 
 is proved on the way for every `p < ∞` and every measure
 (`tendsto_eLpNorm_sub_of_dominated_convergence`).
 
-Scope. The integrator is an Itô integral against a Brownian motion, not a general semimartingale.
+Scope. The integrator is an Itô integral against a Brownian motion. The integral against a
+continuous semimartingale, for locally bounded integrands, is `sc-semimartingale-integral`.
 As in the upstream `SIntegral`, the integral is the terminal value; the process `t ↦ ∫₀ᵗ` is not
 part of the statement. The driver and the domain are `L²` objects: the localised domain
 (`∫ X² d⟨M⟩ < ∞` almost surely) is not covered, and no maximality of the domain is claimed. `itoIntegralAgainst_unique`, uniqueness among continuous linear maps on
@@ -5167,8 +5169,9 @@ tagged).
 > conditional expectation, and the conditional bracket identity rearranges into the compensator
 > statement.
 >
-> **Still not claimed.** No pathwise quadratic variation: nothing takes a limit of sums along
-> partitions, so `⟨M⟩` is `∫φ²`, not `[M]`. And no bundled `Martingale` structure for
+> **Still not claimed.** No pathwise quadratic variation: nothing here takes a limit of sums along
+> partitions, so `⟨M⟩` is `∫φ²`, not `[M]` (since 2026-12-23 `ItoBracket` proves the limit along
+> dyadic grids and the bundled martingale). And no bundled `Martingale` structure for
 > `t ↦ M_t² − ⟨M⟩_t`: the `Lp`-valued `M` supplies only a.e. adaptedness, which `Martingale` does
 > not accept. This is also not Doob–Meyer — existence and uniqueness of a compensator for a
 > general submartingale is untouched. Also landed this round: `bracketRep_bandGen`, which
@@ -5187,7 +5190,8 @@ tagged).
 > pin, so the bracket is delivered through its increments' *conditional expectations*, not as an
 > adapted increasing process — which is also why the right-hand side is `𝔼[⟨M⟩_b − ⟨M⟩_a | 𝓕_a]`
 > rather than `⟨M⟩_b − ⟨M⟩_a` (that is the classical statement, the increment being
-> `𝓕_b`-measurable). No pathwise quadratic variation is constructed: nothing in the file takes a
+> `𝓕_b`-measurable). No pathwise quadratic variation is constructed in this file (`ItoBracket` does
+> it): nothing in the file takes a
 > limit of sums along partitions.
 >
 > **The route, because it replaced the planned one.** The design of record (2026-08-25, part 1)

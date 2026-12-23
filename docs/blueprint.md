@@ -3340,9 +3340,10 @@ modification and the filtered versions come from the BrownianMotion package. The
 the quadratic variation of Brownian motion in L² (`tendsto_qv`) and the adapted Itô isometry for
 simple integrands (`ito_isometry_discrete`). The isometry extends to a continuous linear isometry
 `itoIntegralCLM` from the predictable L² processes on `[0,T]` to L²
-([`ItoIntegralCLM.lean`](../MathFinLib/Probability/Brownian/Ito/ItoIntegralCLM.lean)). The stochastic
-integral is Brownian only. An integral against a general continuous semimartingale is a frontier
-node (`thm:semimartingale-integral`).
+([`ItoIntegralCLM.lean`](../MathFinLib/Probability/Brownian/Ito/ItoIntegralCLM.lean)). For a predictable
+locally bounded integrand, the integral against any continuous semimartingale is
+`IsSemimartingaleDecomposition.exists_integral`
+([`SemimartingaleIntegral.lean`](../MathFinLib/Probability/Martingales/SemimartingaleIntegral.lean)).
 
 ### Itô's formula
 
@@ -3352,8 +3353,8 @@ continuous local martingale for the augmented Brownian filtration. For an Itô p
 Brownian motion, with continuous adapted coefficients, the full change-of-variables formula holds
 almost surely at every `t ≤ T` at once
 (`ItoFormulaAdapted.ito_formula_adapted_unbounded_process`). Not proved: the formula for a
-continuous semimartingale not built from `B`, and a quadratic-variation process for a general
-continuous local martingale.
+continuous semimartingale not built from `B`. The quadratic variation of any continuous local
+martingale is `exists_isLocalBracket`.
 
 ### Change of measure
 

@@ -111,7 +111,7 @@ theorem exists_replicating_holdings (hBcont : ∀ j ω, Continuous fun u : ℝ�
       (⇑F) =ᵐ[μ] (fun ω ↦ (∫ x, F x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω) ∧
       ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
         Δ 0 z = φ 0 z / 2 - 3 * φ 1 z / 8 ∧ Δ 1 z = φ 1 z / 4 := by
-  obtain ⟨Δ, φ, -, hφ, hrep, -⟩ := existsUnique_replicating_holdings h T (loadingLp T) rfl
+  obtain ⟨Δ, φ, -, hφ, hrep, -⟩ := exists_replicating_holdings_ae_unique h T (loadingLp T) rfl
     hBcont (loadingLp_det_ne_zero T) F hF
   refine ⟨Δ, φ, hrep, ?_⟩
   filter_upwards [hφ 0, hφ 1, ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun j ↦

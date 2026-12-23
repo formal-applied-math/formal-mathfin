@@ -1514,7 +1514,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Inequalities between integrals under one law Q, with the stated discounted losses integrable. They are price inequalities when Q prices the trades. Both adjustments use the clean mark with full offset of signed collateral, count only strictly first defaults up to the horizon and ignore funding costs."
+        "formalization_scope": "Inequalities between integrals under one law Q, with the stated discounted counterparty losses integrable. They compare prices when Q prices the trades and the discounted own-default benefit is integrable as well. Both adjustments use the clean mark with full offset of signed collateral and ignore funding costs. The signed adjustment counts only strictly first defaults up to the horizon; the unilateral loss counts every counterparty default up to it."
       }
     }
   ]

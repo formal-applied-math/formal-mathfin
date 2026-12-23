@@ -38,6 +38,7 @@ single Brownian motion drives the curve.
 
 * [Heath–Jarrow–Morton, *Bond pricing and the term structure*][HeathJarrowMorton1992], §3
 * [D. Brigo, F. Mercurio, *Interest Rate Models*][BrigoMercurio2006], §5.1
+* [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 
 ## Tags
 

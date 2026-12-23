@@ -248,6 +248,10 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIde
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
 public import MathFinLib.Probability.Martingales.BoundedIncrementsLLN
 public import MathFinLib.Probability.Martingales.BracketCompensator
+public import MathFinLib.Probability.Martingales.ContinuousBracket
+public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
+public import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
+public import MathFinLib.Probability.Martingales.DoleansMeasure
 public import MathFinLib.Probability.Martingales.PointwiseBracket
 -- The unbounded-horizon `[0,∞)` Itô integral CLM `Lp 2 trim_full → Lp 2 μ` (Summit B / B2)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
@@ -435,6 +439,13 @@ public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 -- Shared change-of-measure helper: a positive normalised density gives an
 -- equivalent probability measure (consumed by the one-period FTAP files)
 public import MathFinLib.Probability.Martingales.EquivMeasure
+public import MathFinLib.Probability.Martingales.FiniteVariationIntegral
+public import MathFinLib.Probability.Martingales.ItoBracket
+public import MathFinLib.Probability.Martingales.LocalBracket
+public import MathFinLib.Probability.Martingales.LocalIntegral
+public import MathFinLib.Probability.Martingales.QuadraticSums
+public import MathFinLib.Probability.Martingales.SemimartingaleIntegral
+public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
 public import MathFinLib.Probability.Brownian.SDE.OUSpectral
@@ -606,6 +617,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.AdmissibleHedge
 public import MathFinLib.Pricing.FTAP.Continuous.AtomicModel
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Pricing.FTAP.Continuous.GridCompleteness
+public import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
 public import MathFinLib.Pricing.FTAP.QuotedGains
@@ -1530,6 +1542,7 @@ public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
 public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFinLib.Models.BlackScholes.LargeStrikeBounds
+public import MathFinLib.Models.BlackScholes.PutValueProcess
 public import MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentFormula
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket

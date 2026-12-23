@@ -109,8 +109,9 @@ once for any continuous linear map, and each integral is an instance.
 * `value_fixedFlows_hjm` and `value_fixedFlows_hjm_flat` (`Models/Rates/HJMBond.lean`): a schedule
   of fixed cash flows is worth `∑ P(0, tᵢ) cᵢ` given the pricing hypothesis `𝔼[D tᵢ] = P(0, tᵢ)`,
   and unconditionally on a flat deterministic curve. The drift condition gives the hypothesis
-  when the integrated volatility is bounded (`value_fixedFlows_hjm_of_boundedVol` below), so the first of these is a `reduced_core` entry (`mf-hjm-fixed-flows`; the flat
-  case is `mf-hjm-flat-curve-fixed-flows`).
+  when the integrated volatility is bounded (`value_fixedFlows_hjm_of_boundedVol`, below) or
+  deterministic (`value_fixedFlows_hjm_of_detVol`). Corpus entries `mf-hjm-fixed-flows` and
+  `mf-hjm-flat-curve-fixed-flows`.
 
 * [HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean) gives the Ho–Lee affine bond
   for constant volatility at each observation. With exponential volatility and compatible

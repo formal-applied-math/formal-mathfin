@@ -55,28 +55,9 @@ open scoped NNReal
 
 namespace MathFinLib.Examples.CounterpartyRisk
 
-/-- The stock value observed on date 1 in each state. -/
-def revealedStock (b : Bool) : ℝ := if b then 8 else 2
-
-/-- The stock is quoted at 5 until its value is revealed at time 1. -/
-noncomputable def sampleMarket : Market Unit Bool :=
-  Market.revealed FairCoin.law (D := revealedStock) (θ := fun _ ↦ 1)
-    Measurable.of_discrete measurable_const 5 0
-
-/-- The original fair-coin law is a pricing measure through the last payment date. -/
-theorem sampleMarket_prices : sampleMarket.IsPricingMeasure 2 FairCoin.law := by
-  refine Market.isPricingMeasure_revealed .rfl .rfl Integrable.of_finite (fun t ↦ ?_) 2
-  by_cases ht : (t : ℝ) < 1
-  · rw [show {ω : Bool | (t : ℝ) < (1 : ℝ)} = univ from by simp [ht],
-      setIntegral_univ, FairCoin.integral_eq, probReal_univ]
-    norm_num [revealedStock]
-  · simp [ht]
-
-private theorem sampleDeflator (t : ℝ≥0) (ω : Bool) : sampleMarket.deflator t ω = 1 := by
-  simp [sampleMarket, Market.deflator, Market.revealed]
-
-private theorem sampleAssetTwo (ω : Bool) : sampleMarket.asset () 2 ω = revealedStock ω := by
-  norm_num [sampleMarket, Market.revealed]
+private theorem sampleAssetTwo (ω : Bool) :
+    FairCoin.market.asset () 2 ω = FairCoin.stockValue ω :=
+  FairCoin.asset_of_one_le one_le_two ω
 
 /-- The book consists of the floating receipt, its fixed liability, and the date-1 coupon. -/
 def sampleTrades : Fin 3 → Contract Unit :=
@@ -84,35 +65,35 @@ def sampleTrades : Fin 3 → Contract Unit :=
 
 /-- The net mark comes from the ex-dividend values of the three cashflow contracts. -/
 noncomputable def sampleMark : ℝ≥0 → Bool → ℝ :=
-  sampleMarket.netExDividendValue FairCoin.law Finset.univ sampleTrades
+  FairCoin.market.netExDividendValue FairCoin.law Finset.univ sampleTrades
 
 private theorem remainingAfterCoupon :
-    (∑ i : Fin 3, sampleMarket.remainingPV 1 (sampleTrades i)) =
-      fun b ↦ revealedStock b - 4 := by
+    (∑ i : Fin 3, FairCoin.market.remainingPV 1 (sampleTrades i)) =
+      fun b ↦ FairCoin.stockValue b - 4 := by
   funext b
   rw [Finset.sum_apply, Fin.sum_univ_three]
   norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
-    Payoff.eval, scenarioAt, sampleDeflator, sampleAssetTwo, sub_eq_add_neg]
+    Payoff.eval, scenarioAt, FairCoin.deflator_eq, sampleAssetTwo, sub_eq_add_neg]
 
 /-- Close-out on date 1 uses the future floating receipt and liability. The coupon payable
 on date 1 has already been settled. -/
 theorem afterCouponMark : sampleMark 1 = fun b ↦ if b then 4 else -2 := by
-  have hh := Market.deflator_mul_netExDividendValue_ae_eq_condExp (M := sampleMarket)
+  have hh := Market.deflator_mul_netExDividendValue_ae_eq_condExp (M := FairCoin.market)
     (Q := FairCoin.law) Finset.univ sampleTrades 1 (fun _ _ ↦ Integrable.of_finite)
-  have hm : StronglyMeasurable[sampleMarket.𝓕 1]
-      (∑ i : Fin 3, sampleMarket.remainingPV 1 (sampleTrades i)) := by
+  have hm : StronglyMeasurable[FairCoin.market.𝓕 1]
+      (∑ i : Fin 3, FairCoin.market.remainingPV 1 (sampleTrades i)) := by
     change StronglyMeasurable[Market.dateFiltration Bool 1 1]
-      (∑ i : Fin 3, sampleMarket.remainingPV 1 (sampleTrades i))
+      (∑ i : Fin 3, FairCoin.market.remainingPV 1 (sampleTrades i))
     rw [Market.dateFiltration_of_not_lt (lt_irrefl _)]
     exact Measurable.of_discrete.stronglyMeasurable
-  rw [condExp_of_stronglyMeasurable (sampleMarket.𝓕.le 1) hm Integrable.of_finite,
+  rw [condExp_of_stronglyMeasurable (FairCoin.market.𝓕.le 1) hm Integrable.of_finite,
     remainingAfterCoupon] at hh
   apply FairCoin.eq_of_ae
   filter_upwards [hh] with b hb
-  change sampleMarket.deflator 1 b * sampleMark 1 b = revealedStock b - 4 at hb
-  rw [sampleDeflator, one_mul] at hb
+  change FairCoin.market.deflator 1 b * sampleMark 1 b = FairCoin.stockValue b - 4 at hb
+  rw [FairCoin.deflator_eq, one_mul] at hb
   rw [hb]
-  cases b <;> norm_num [revealedStock]
+  cases b <;> norm_num [FairCoin.stockValue]
 
 /-- After settlement on the last payment date the book has zero net mark. -/
 theorem afterMaturityMark : sampleMark 2 = 0 := by
@@ -125,8 +106,8 @@ theorem afterMaturityMark : sampleMark 2 = 0 := by
 /-- The collateral posted using the initial mark is known on date 1, and the deflated
 residual exposure on that date remains integrable. -/
 theorem laggedCollateral_knownAndIntegrable :
-    StronglyMeasurable[sampleMarket.𝓕 1] (sampleMark (1 - 1)) ∧
-      Integrable (fun b ↦ sampleMarket.deflator 1 b *
+    StronglyMeasurable[FairCoin.market.𝓕 1] (sampleMark (1 - 1)) ∧
+      Integrable (fun b ↦ FairCoin.market.deflator 1 b *
         CVA.collateralizedExposure sampleMark 1 1 b) FairCoin.law :=
   ⟨Market.stronglyMeasurable_lagged_netExDividendValue Finset.univ sampleTrades 1 1,
     Market.integrable_deflator_mul_collateralizedExposure Finset.univ sampleTrades 1 1
@@ -137,13 +118,13 @@ theorem expectedExposure_afterCoupon :
     CVA.expectedExposure (fun t ↦ sampleMark t.toNNReal) FairCoin.law 1 = 2 ∧
     CVA.expectedExposure (fun t ↦ sampleMark t.toNNReal) FairCoin.law 1 ≤
       ∑ i : Fin 3, CVA.expectedExposure
-        (fun t ↦ sampleMarket.exDividendPriceAt FairCoin.law t.toNNReal (sampleTrades i))
+        (fun t ↦ FairCoin.market.exDividendPriceAt FairCoin.law t.toNNReal (sampleTrades i))
           FairCoin.law 1 := by
   constructor
   · rw [CVA.expectedExposure, ← NNReal.coe_one, Real.toNNReal_coe, afterCouponMark,
     FairCoin.integral_eq]
     norm_num
-  · exact Market.expectedExposure_netExDividendValue_le (M := sampleMarket)
+  · exact Market.expectedExposure_netExDividendValue_le (M := FairCoin.market)
       Finset.univ sampleTrades 1 (fun _ _ ↦ Integrable.of_finite)
 
 private theorem confidence : (19 / 20 : ℝ) ∈ Ioo 0 1 := by norm_num
@@ -174,7 +155,7 @@ theorem potentialFutureExposure_afterCoupon :
 theorem potentialFutureExposure_withCollateral :
     CVA.potentialFutureExposure (fun t b ↦ sampleMark t.toNNReal b - 1)
       FairCoin.law 1 (19 / 20) = 3 := by
-  have h := Market.potentialFutureExposure_netExDividendValue_sub_const (M := sampleMarket)
+  have h := Market.potentialFutureExposure_netExDividendValue_sub_const (M := FairCoin.market)
     (Q := FairCoin.law) (ν := FairCoin.law) Finset.univ sampleTrades 1 1 confidence
   change CVA.potentialFutureExposure (fun t b ↦ sampleMark t.toNNReal b - 1)
     FairCoin.law 1 (19 / 20) = max (valueAtRisk (sampleMark 1) FairCoin.law (19 / 20) - 1) 0 at h
@@ -188,36 +169,36 @@ theorem exposureAtIssue_all_scenario_laws (ν : Measure Bool) [IsProbabilityMeas
     {α : ℝ} (hα : α ∈ Ioo 0 1) :
     CVA.expectedExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 = 10 ∧
       CVA.potentialFutureExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 α = 10 := by
-  have hF : sampleMarket.𝓕 0 = ⊥ := Market.dateFiltration_of_lt (zero_lt_one : (0 : ℝ≥0) < 1)
-  have hSets (A : Set Bool) (hA : MeasurableSet[sampleMarket.𝓕 0] A) :
+  have hF : FairCoin.market.𝓕 0 = ⊥ := Market.dateFiltration_of_lt (zero_lt_one : (0 : ℝ≥0) < 1)
+  have hSets (A : Set Bool) (hA : MeasurableSet[FairCoin.market.𝓕 0] A) :
       A = univ ∨ A = ∅ := by
     rw [hF] at hA
     rcases MeasurableSpace.measurableSet_bot_iff.mp hA with h | h
     · exact Or.inr h
     · exact Or.inl h
-  have hAC : ν.trim (sampleMarket.𝓕.le 0) ≪ FairCoin.law.trim (sampleMarket.𝓕.le 0) := by
+  have hAC : ν.trim (FairCoin.market.𝓕.le 0) ≪ FairCoin.law.trim (FairCoin.market.𝓕.le 0) := by
     refine Measure.AbsolutelyContinuous.mk fun A hA hn ↦ ?_
     rcases hSets A hA with rfl | rfl
-    · rw [trim_measurableSet_eq (sampleMarket.𝓕.le 0) hA, measure_univ] at hn
+    · rw [trim_measurableSet_eq (FairCoin.market.𝓕.le 0) hA, measure_univ] at hn
       exact (one_ne_zero hn).elim
     · simp
-  have hr : (fun b ↦ ∑ i : Fin 3, sampleMarket.remainingPV 0 (sampleTrades i) b) =
-      fun b ↦ revealedStock b + 6 := by
+  have hr : (fun b ↦ ∑ i : Fin 3, FairCoin.market.remainingPV 0 (sampleTrades i) b) =
+      fun b ↦ FairCoin.stockValue b + 6 := by
     funext b
     rw [Fin.sum_univ_three]
     norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
-      Payoff.eval, scenarioAt, sampleDeflator, sampleAssetTwo]
+      Payoff.eval, scenarioAt, FairCoin.deflator_eq, sampleAssetTwo]
     ring
-  have hMoments (A : Set Bool) (hA : MeasurableSet[sampleMarket.𝓕 0] A) :
-      (∫ b in A, sampleMarket.deflator 0 b * 11 ∂FairCoin.law) =
-        ∫ b in A, ∑ i : Fin 3, sampleMarket.remainingPV 0 (sampleTrades i) b ∂FairCoin.law := by
+  have hMoments (A : Set Bool) (hA : MeasurableSet[FairCoin.market.𝓕 0] A) :
+      (∫ b in A, FairCoin.market.deflator 0 b * 11 ∂FairCoin.law) =
+        ∫ b in A, ∑ i : Fin 3, FairCoin.market.remainingPV 0 (sampleTrades i) b ∂FairCoin.law := by
     rcases hSets A hA with rfl | rfl
-    · simp only [setIntegral_univ, sampleDeflator, one_mul]
+    · simp only [setIntegral_univ, FairCoin.deflator_eq, one_mul]
       rw [hr, FairCoin.integral_eq, FairCoin.integral_eq]
-      norm_num [revealedStock]
+      norm_num [FairCoin.stockValue]
     · simp
   have h := Market.exposureMeasures_netExDividendValue_eq_of_setIntegral_eq
-    (M := sampleMarket) (ν := ν) Finset.univ sampleTrades 0 hAC
+    (M := FairCoin.market) (ν := ν) Finset.univ sampleTrades 0 hAC
     (fun _ _ ↦ Integrable.of_finite) (W := fun _ ↦ 11) measurable_const (integrable_const 11)
     Integrable.of_finite hMoments 1 α
   have hEE : CVA.expectedExposure (fun t b ↦ sampleMark t.toNNReal b - 1) ν 0 =
@@ -285,7 +266,7 @@ private theorem default_eq_one (state b : Bool) :
   by_cases h : b = state <;> norm_num [defaultAt, h]
 
 private theorem sampleDefaultValue (state : Bool) :
-    CVA.valueOfDefaultLoss FairCoin.law sampleMarket.deflator sampleMark (defaultAt state) 1 (1 /
+    CVA.valueOfDefaultLoss FairCoin.law FairCoin.market.deflator sampleMark (defaultAt state) 1 (1 /
       2) =
       if state then 1 else 0 := by
   have hL : MemLp (fun b ↦ (1 : ℝ) * max (sampleMark 1 b) 0) 2 FairCoin.law :=
@@ -297,7 +278,8 @@ private theorem sampleDefaultValue (state : Bool) :
     (fun t ↦ sampleDefaultMarginal state t) (by rw [sampleAnnuity]; norm_num) hL
   have hLGD : (1 - 1 / 2 : ℝ) = 1 / 2 := by norm_num
   rw [hLGD, sampleSpread, sampleAnnuity, NNReal.coe_one, expectedExposure_afterCoupon.1] at h
-  rw [show sampleMarket.deflator = fun _ _ ↦ 1 from funext fun t ↦ funext (sampleDeflator t), h]
+  rw [show FairCoin.market.deflator = fun _ _ ↦ 1 from funext fun t ↦ funext (FairCoin.deflator_eq
+    t), h]
   have hpos : (fun b ↦ (1 : ℝ) * max (sampleMark 1 b) 0) =
       fun b ↦ 4 * ({true} : Set Bool).indicator 1 b := by
     funext b
@@ -321,9 +303,9 @@ unchanged, while the relation between default and the book's mark changes. -/
 theorem cva_same_marginals_different_coupling :
     (∀ t : ℝ, FairCoin.law.real {b | (defaultAt true b : ℝ) ≤ t} =
       FairCoin.law.real {b | (defaultAt false b : ℝ) ≤ t}) ∧
-    CVA.valueOfDefaultLoss FairCoin.law sampleMarket.deflator sampleMark (defaultAt true) 1 (1 /
+    CVA.valueOfDefaultLoss FairCoin.law FairCoin.market.deflator sampleMark (defaultAt true) 1 (1 /
       2) = 1 ∧
-    CVA.valueOfDefaultLoss FairCoin.law sampleMarket.deflator sampleMark
+    CVA.valueOfDefaultLoss FairCoin.law FairCoin.market.deflator sampleMark
       (defaultAt false) 1 (1 / 2) = 0 :=
   ⟨fun t ↦ (sampleDefaultMarginal true t).trans (sampleDefaultMarginal false t).symm,
     sampleDefaultValue true, sampleDefaultValue false⟩
@@ -355,9 +337,10 @@ noncomputable def sampleMargin (t : ℝ≥0) (b : Bool) : ℝ :=
 /-- With counterparty default in the high state and bank default in the low state,
 the first-to-default adjustment after offset of collateral is −1/4. -/
 theorem bilateral_afterCollateral :
-    sampleMarket.counterpartyCloseout FairCoin.law Finset.univ sampleTrades sampleMargin
+    FairCoin.market.counterpartyCloseout FairCoin.law Finset.univ sampleTrades sampleMargin
       (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) = -1 / 4 := by
-  rw [Market.counterpartyCloseout_eq_grid (M := sampleMarket) Finset.univ sampleTrades sampleMargin
+  rw [Market.counterpartyCloseout_eq_grid (M := FairCoin.market) Finset.univ sampleTrades
+    sampleMargin
     (τBank := defaultAt false) (τCP := defaultAt true) (T := 1) (1 / 2) (1 / 2) {1}
     Measurable.of_discrete Measurable.of_discrete
     (fun _ ht ↦ (Finset.mem_singleton.mp ht).le)
@@ -372,18 +355,18 @@ theorem bilateral_afterCollateral :
     cases b <;> norm_num [defaultAt]
   rw [Finset.sum_singleton, Finset.sum_singleton, hBank, hCP]
   simp_rw [← integral_indicator (measurableSet_singleton _), FairCoin.integral_eq]
-  have hmark : sampleMarket.netExDividendValue FairCoin.law Finset.univ sampleTrades 1 =
+  have hmark : FairCoin.market.netExDividendValue FairCoin.law Finset.univ sampleTrades 1 =
       fun b ↦ if b then 4 else -2 := afterCouponMark
-  norm_num [sampleDeflator, sampleMargin, hmark, indicator]
+  norm_num [FairCoin.deflator_eq, sampleMargin, hmark, indicator]
 
 /-- With bank default after the horizon and zero collateral, the signed adjustment
 is the charge of 1 for the high-exposure counterparty default. -/
 theorem unilateral_when_bank_survives :
-    sampleMarket.counterpartyCloseout FairCoin.law Finset.univ sampleTrades 0
+    FairCoin.market.counterpartyCloseout FairCoin.law Finset.univ sampleTrades 0
       (fun _ ↦ 2) (defaultAt true) 1 (1 / 2) (1 / 2) = -1 := by
   rw [Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default _ _ _ _ _
     (ae_of_all _ fun _ ↦ by norm_num), sub_zero]
-  change -CVA.valueOfDefaultLoss FairCoin.law sampleMarket.deflator sampleMark
+  change -CVA.valueOfDefaultLoss FairCoin.law FairCoin.market.deflator sampleMark
     (defaultAt true) 1 (1 / 2) = -1
   rw [sampleDefaultValue]
   norm_num
@@ -393,18 +376,19 @@ theorem unilateral_when_bank_survives :
 /-- With nonnegative collateral the signed adjustment is at least the unilateral charge of one,
 and the zero-collateral adjustment bounds it from below. -/
 theorem bilateral_collateral_bounds (margin : ℝ≥0 → Bool → ℝ) (hm : ∀ t b, 0 ≤ margin t b) :
-    -1 ≤ sampleMarket.counterpartyCloseout FairCoin.law Finset.univ sampleTrades 0
+    -1 ≤ FairCoin.market.counterpartyCloseout FairCoin.law Finset.univ sampleTrades 0
         (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) ∧
-      sampleMarket.counterpartyCloseout FairCoin.law Finset.univ sampleTrades 0
+      FairCoin.market.counterpartyCloseout FairCoin.law Finset.univ sampleTrades 0
           (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) ≤
-        sampleMarket.counterpartyCloseout FairCoin.law Finset.univ sampleTrades margin
+        FairCoin.market.counterpartyCloseout FairCoin.law Finset.univ sampleTrades margin
           (defaultAt false) (defaultAt true) 1 (1 / 2) (1 / 2) := by
   constructor
-  · have h := Market.neg_unilateral_le_counterpartyCloseout (M := sampleMarket) (Q := FairCoin.law)
+  · have h := Market.neg_unilateral_le_counterpartyCloseout (M := FairCoin.market) (Q :=
+    FairCoin.law)
       Finset.univ sampleTrades 0 (τBank := defaultAt false) (τCP := defaultAt true) (T := 1)
       (LGDBank := 1 / 2) (LGDCP := 1 / 2) (by norm_num) (by norm_num) Integrable.of_finite
     rw [sub_zero] at h
-    change -CVA.valueOfDefaultLoss FairCoin.law sampleMarket.deflator sampleMark
+    change -CVA.valueOfDefaultLoss FairCoin.law FairCoin.market.deflator sampleMark
       (defaultAt true) 1 (1 / 2) ≤ _ at h
     rwa [sampleDefaultValue] at h
   · exact Market.counterpartyCloseout_mono_margin Finset.univ sampleTrades (by norm_num)
@@ -426,7 +410,7 @@ instance : IsProbabilityMeasure stressLaw := by
 
 /-- The stock is quoted at its low-state value 2 until that value is revealed at date 1. -/
 noncomputable def calmMarket : Market Unit Bool :=
-  Market.revealed calmLaw (D := revealedStock) (θ := fun _ ↦ 1)
+  Market.revealed calmLaw (D := FairCoin.stockValue) (θ := fun _ ↦ 1)
     Measurable.of_discrete measurable_const 2 0
 
 private theorem calm_ae {f g : Bool → ℝ} (h : f false = g false) : f =ᵐ[calmLaw] g := by
@@ -443,24 +427,24 @@ theorem calmMarket_prices : calmMarket.IsPricingMeasure 2 calmLaw := by
   by_cases ht : (t : ℝ) < 1
   · rw [show {ω : Bool | (t : ℝ) < (1 : ℝ)} = univ from by simp [ht],
       setIntegral_univ, probReal_univ, calmLaw, integral_dirac]
-    norm_num [revealedStock]
+    norm_num [FairCoin.stockValue]
   · simp [ht]
 
 private theorem calmDeflator (t : ℝ≥0) (b : Bool) : calmMarket.deflator t b = 1 := by
   simp [calmMarket, Market.deflator, Market.revealed]
 
-private theorem calmAssetTwo (b : Bool) : calmMarket.asset () 2 b = revealedStock b := by
+private theorem calmAssetTwo (b : Bool) : calmMarket.asset () 2 b = FairCoin.stockValue b := by
   norm_num [calmMarket, Market.revealed]
 
 private theorem calmRemaining_issue (b : Bool) :
-    (∑ i : Fin 3, calmMarket.remainingPV 0 (sampleTrades i) b) = revealedStock b + 6 := by
+    (∑ i : Fin 3, calmMarket.remainingPV 0 (sampleTrades i) b) = FairCoin.stockValue b + 6 := by
   rw [Fin.sum_univ_three]
   norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
     Payoff.eval, scenarioAt, calmDeflator, calmAssetTwo]
   ring
 
 private theorem calmRemaining_reveal (b : Bool) :
-    (∑ i : Fin 3, calmMarket.remainingPV 1 (sampleTrades i) b) = revealedStock b - 4 := by
+    (∑ i : Fin 3, calmMarket.remainingPV 1 (sampleTrades i) b) = FairCoin.stockValue b - 4 := by
   rw [Fin.sum_univ_three]
   norm_num [sampleTrades, Market.remainingPV, HasCashflows.remainingPV, Contract.pathPV_pay,
     Payoff.eval, scenarioAt, calmDeflator, calmAssetTwo, sub_eq_add_neg]
@@ -496,7 +480,7 @@ theorem stressedMark_atIssue :
     (fun _ _ ↦ Integrable.of_finite) measurable_const Integrable.of_finite fun A _ ↦ ?_
   refine integral_congr_ae (ae_restrict_of_ae (calm_ae ?_))
   rw [calmDeflator, calmRemaining_issue]
-  norm_num [revealedStock]
+  norm_num [FairCoin.stockValue]
 
 /-- With default at issue, recovery one half and one unit of collateral, the stressed
 default-loss value of the clean mark is 7/2. -/
@@ -514,7 +498,7 @@ theorem stressedDefaultLoss_atIssue :
 /-- From the reveal date on, the pathwise mark `S − 4` and the constant mark `−2` are both
 known and both have the integrals of the remaining payments under the valuation law. -/
 theorem two_marks_at_reveal (W : Bool → ℝ)
-    (hW : W = (fun b ↦ revealedStock b - 4) ∨ W = fun _ ↦ -2) :
+    (hW : W = (fun b ↦ FairCoin.stockValue b - 4) ∨ W = fun _ ↦ -2) :
     Measurable[calmMarket.𝓕 1] W ∧ ∀ A : Set Bool, MeasurableSet[calmMarket.𝓕 1] A →
       (∫ b in A, calmMarket.deflator 1 b * W b ∂calmLaw) =
         ∫ b in A, ∑ i : Fin 3, calmMarket.remainingPV 1 (sampleTrades i) b ∂calmLaw := by
@@ -523,13 +507,13 @@ theorem two_marks_at_reveal (W : Bool → ℝ)
     exact Measurable.of_discrete
   · refine fun A _ ↦ integral_congr_ae (ae_restrict_of_ae (calm_ae ?_))
     rw [calmDeflator, calmRemaining_reveal, one_mul]
-    rcases hW with rfl | rfl <;> norm_num [revealedStock]
+    rcases hW with rfl | rfl <;> norm_num [FairCoin.stockValue]
 
 /-- At the reveal date the stress law is not absolutely continuous on the information, and the
 two admissible marks have different stressed expected exposures, 4 and 0. -/
 theorem stressedExposure_depends_on_mark :
     ¬ stressLaw.trim (calmMarket.𝓕.le 1) ≪ calmLaw.trim (calmMarket.𝓕.le 1) ∧
-      CVA.expectedExposure (fun _ b ↦ revealedStock b - 4) stressLaw 1 = 4 ∧
+      CVA.expectedExposure (fun _ b ↦ FairCoin.stockValue b - 4) stressLaw 1 = 4 ∧
       CVA.expectedExposure (fun _ _ ↦ -2) stressLaw 1 = 0 := by
   refine ⟨fun h ↦ ?_, ?_, ?_⟩
   · have hm : MeasurableSet[calmMarket.𝓕 1] {true} := by
@@ -542,7 +526,7 @@ theorem stressedExposure_depends_on_mark :
     rw [trim_measurableSet_eq (calmMarket.𝓕.le 1) hm] at h1
     simp [stressLaw] at h1
   · rw [CVA.expectedExposure, stress_integral]
-    norm_num [revealedStock]
+    norm_num [FairCoin.stockValue]
   · rw [CVA.expectedExposure, stress_integral]
     norm_num
 
@@ -550,7 +534,7 @@ theorem stressedExposure_depends_on_mark :
 after one unit of collateral is 3/2 for the pathwise mark and 0 for the constant mark. For
 either mark the collateral does not raise it. -/
 theorem stressedDefaultLoss_atReveal :
-    CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ b ↦ revealedStock b - 4 - 1)
+    CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ b ↦ FairCoin.stockValue b - 4 - 1)
         (fun _ ↦ 1) 1 (1 / 2) = 3 / 2 ∧
       CVA.valueOfDefaultLoss stressLaw calmMarket.deflator (fun _ _ ↦ -2 - 1)
         (fun _ ↦ 1) 1 (1 / 2) = 0 ∧
@@ -567,7 +551,7 @@ theorem stressedDefaultLoss_atReveal :
       calmDeflator, one_mul]
   refine ⟨?_, ?_, fun W ↦ ?_⟩
   · rw [hv]
-    norm_num [revealedStock]
+    norm_num [FairCoin.stockValue]
   · rw [hv]
     norm_num
   · exact CVA.valueOfDefaultLoss_mono (fun t b ↦ (calmMarket.deflator_pos t b).le) (by norm_num)

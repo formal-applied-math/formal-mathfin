@@ -58,9 +58,9 @@ the Lean statements of selected results below and describes the scope of each.
   In the natural filtration of one Brownian motion, a separate theorem characterizes
   replication by price integrals. The minimum root-mean-square hedging error gives
   the sharp bound on price changes per unit of L² change in the pricing density.
-  When prices have no drift under the pricing law and as many assets as independent Brownian
-  motions, with an invertible loading matrix, every square-integrable claim on the information of
-  those Brownian motions is replicated, and the holdings are unique.
+  When prices have no drift under the pricing law, and there are as many assets as independent
+  Brownian motions with an invertible loading matrix, every square-integrable claim on the
+  information of those Brownian motions is replicated, and the holdings are unique.
 - **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
   For positive spot, strike, volatility and maturity, all pricing measures give the canonical
   call and put values. The call price equals the terminal superreplication cost for holdings
@@ -105,10 +105,10 @@ the Lean statements of selected results below and describes the scope of each.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
-  The continuous-path pricing theorems use limits of localized gains. Identifying them
-  with admissible semimartingale integrals and handling jumps remain open
-  ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503),
-  [#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
+  The continuous-path pricing theorems use limits of localized gains. The integral against a
+  continuous semimartingale is defined; showing that those limits are such integrals
+  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and handling jumps
+  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
   The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
   random start and continuous adapted coefficients without global bounds, and functions with one
   continuous time derivative and two continuous space derivatives. The general form asks for the

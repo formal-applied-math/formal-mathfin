@@ -87,6 +87,12 @@ private lemma integral_expVolDrift {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (t u :
     (Continuous.intervalIntegrable (by fun_prop) _ _), NNReal.coe_zero, sub_zero]
   ring
 
+private lemma continuous_expVolIntegral {ω : Ω} (hω : Continuous fun t ↦ B t ω) (κ : ℝ) :
+    Continuous fun t : ℝ≥0 ↦
+      ∫ s in (0 : ℝ)..(t : ℝ), κ * Real.exp (κ * s) * (B s.toNNReal ω - B 0 ω) :=
+  (intervalIntegral.continuous_primitive (fun a b ↦ Continuous.intervalIntegrable
+    (by fun_prop) a b) 0).comp NNReal.continuous_coe
+
 /-- **The HJM model with volatility `σ e^{-κ(u-t)}`** under its drift condition, over a
 Brownian motion with continuous paths and for a continuous initial curve `f₀`. -/
 noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) :
@@ -172,10 +178,7 @@ noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 
         Ioc_subset_Icc_self
   shortRate_integrable := fun ω ↦ by
     have := hBc ω
-    have hI : Continuous fun t : ℝ≥0 ↦
-        ∫ s in (0 : ℝ)..(t : ℝ), κ * Real.exp (κ * s) * (B s.toNNReal ω - B 0 ω) :=
-      (intervalIntegral.continuous_primitive (fun a b ↦ Continuous.intervalIntegrable
-        (by fun_prop) a b) 0).comp NNReal.continuous_coe
+    have hI := continuous_expVolIntegral (hBc ω) κ
     exact integrableOn_Ioc_of_continuousOn
       (Continuous.continuousOn (by unfold expVolFwd; fun_prop))
 
@@ -189,10 +192,7 @@ theorem expVol_isRegular : (expVol hB hBm hBc H hκ σ f₀ hf₀).IsRegular := 
     (σ := fun s u ↦ σ * Real.exp (-(κ * ((u : ℝ) - s)))) (by fun_prop) (by fun_prop)
     (fun _ _ _ ↦ rfl) fun _ _ _ ↦ rfl
   · have := hBc ω
-    have hI : Continuous fun t : ℝ≥0 ↦
-        ∫ s in (0 : ℝ)..(t : ℝ), κ * Real.exp (κ * s) * (B s.toNNReal ω - B 0 ω) :=
-      (intervalIntegral.continuous_primitive (fun a b ↦ Continuous.intervalIntegrable
-        (by fun_prop) a b) 0).comp NNReal.continuous_coe
+    have hI := continuous_expVolIntegral (hBc ω) κ
     change Continuous fun p : ℝ≥0 × ℝ≥0 ↦ expVolFwd κ σ f₀ B p.1 p.2 ω
     unfold expVolFwd
     fun_prop

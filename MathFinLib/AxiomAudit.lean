@@ -2923,7 +2923,7 @@ integral `∫_{(a,b]×F} φ²`. No density argument and no ε-extension.
 
 Not claimed, and stated wherever the claim is: `bracketRep` is not asserted adapted, so the
 bracket is delivered through its increments' conditional expectations rather than as an adapted
-increasing process; and no pathwise quadratic variation is constructed. -/
+increasing process. That it is the limit of sums of squared increments is `ItoBracket`. -/
 
 /-- info: 'MathFinLib.PointwiseBracket.condExp_band_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4389,10 +4389,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 /-- info: 'MathFinLib.trim_eq_of_martingales_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.trim_eq_of_martingales_withDensity
-
-/-- info: 'MathFinLib.trim_eq_of_martingales_of_trivial_common_kernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_martingales_of_trivial_common_kernel
 
 /-- info: 'MathFinLib.FilteredIto.CommonOptional.exists_integrand_optional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7521,15 +7517,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_sum_itoIntegral_representation
 
-/-- info: 'MathFinLib.existsUnique_replicating_holdings' depends on axioms:
+/-- info: 'MathFinLib.exists_replicating_holdings_ae_unique' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.existsUnique_replicating_holdings
+#print axioms MathFinLib.exists_replicating_holdings_ae_unique
 
-/-- info: 'MathFinLib.trim_eq_of_vectorMartingales_of_trivial_common_kernel' depends on axioms:
+/-- info: 'MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_vectorMartingales_of_trivial_common_kernel
+#print axioms MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
 
 /-- info: 'MathFinLib.existsUnique_trim_pricingLaw' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -7576,6 +7572,31 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde
 
+/-- info: 'MathFinLib.exists_isLocalBracket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isLocalBracket
+
+/-- info: 'MathFinLib.tendsto_integral_abs_sqSum_itoProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_integral_abs_sqSum_itoProcess
+
+/-- info: 'MathFinLib.IsSemimartingaleDecomposition.exists_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+/-- info: 'MathFinLib.Market.no_arbitrage_integralGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.no_arbitrage_integralGains
+
+/-- info: 'MathFinLib.IsIntegrandFor.exists_isLocalMartingaleIntegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegrandFor.exists_isLocalMartingaleIntegral
+
 /-- info: 'MathFinLib.Market.price_forward_eq_zero_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7595,3 +7616,48 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct
+
+/-- info: 'MathFinLib.trim_eq_of_martingales_of_orthogonal_eq_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trim_eq_of_martingales_of_orthogonal_eq_zero
+
+/-- info: 'MathFinLib.bsPutFormula_logPrice_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bsPutFormula_logPrice_pde
+
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_bsPut' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_bsPut
+
+/-- info: 'MathFinLib.Market.exists_integralGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_integralGains
+
+/-- info: 'MathFinLib.tendsto_bsPutFormula_payoff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsPutFormula_payoff
+
+/-- info: 'MathFinLib.IsSemimartingaleIntegral.ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleIntegral.ae_eq
+
+/-- info: 'MathFinLib.IsSemimartingaleIntegral.tendsto_measure_leftPointSum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleIntegral.tendsto_measure_leftPointSum
+
+/-- info: 'MathFinLib.IsLocalBracket.tendsto_measure_sqSum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsLocalBracket.tendsto_measure_sqSum
+
+/-- info: 'MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket

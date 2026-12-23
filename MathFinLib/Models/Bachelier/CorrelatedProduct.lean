@@ -46,8 +46,8 @@ Bachelier model, correlation, covariation, local martingale, MSC 60G44, MSC 91G2
 
 namespace MathFinLib.Bachelier
 
-open MeasureTheory ProbabilityTheory Filter MathFinLib.FilteredIto.CommonNoise
-open scoped NNReal Topology
+open MeasureTheory ProbabilityTheory MathFinLib.FilteredIto.CommonNoise
+open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -111,74 +111,20 @@ theorem isLocalMartingale_correlatedProduct (h : IsBrownianFamily ![B, Z] ℱ μ
   have hB := IsPreBrownianReal.isMartingale B ℱ μ
   have hW := IsPreBrownianReal.isMartingale (correlatedNoise ρ B Z) ℱ μ
   have hN := h.martingale_mul_correlatedNoise ρ
-  have hmul {g : Ω → ℝ} (hg : Measurable[ℱ 0] g) {C : ℝ} (hC : ∀ ω, ‖g ω‖ ≤ C)
-      {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M ℱ μ) : Martingale (fun t ω ↦ g ω * M t ω) ℱ μ := by
-    have hgm (s : ℝ≥0) : StronglyMeasurable[ℱ s] g :=
-      (hg.mono (ℱ.mono zero_le) le_rfl).stronglyMeasurable
-    refine ⟨fun t ↦ (hgm t).mul (hM.stronglyAdapted t), fun s t hst ↦ ?_⟩
-    filter_upwards [condExp_stronglyMeasurable_mul_of_bound (ℱ.le s) (hgm s) (hM.integrable t) C
-      (ae_of_all _ hC), hM.condExp_ae_eq hst] with ω h1 h2
-    exact h1.trans (congrArg (g ω * ·) h2)
-  let G (n : ℕ) : Set Ω := {ω | |U ω| ≤ n ∧ |V ω| ≤ n}
-  have hG (n : ℕ) : MeasurableSet[ℱ 0] (G n) :=
-    (measurableSet_le (continuous_abs.measurable.comp hU) measurable_const).inter
-      (measurableSet_le (continuous_abs.measurable.comp hV) measurable_const)
-  classical
-  let θ (n : ℕ) (ω : Ω) : WithTop ℝ≥0 := if ω ∈ G n then ⊤ else 0
-  have hθ (n : ℕ) : IsStoppingTime ℱ (θ n) := fun t ↦ by
-    have he : {ω | θ n ω ≤ (t : WithTop ℝ≥0)} = (G n)ᶜ := by
-      ext ω
-      by_cases hω : ω ∈ G n
-      · simpa [θ, hω] using (WithTop.coe_lt_top t).not_ge
-      · simpa [θ, hω] using (zero_le : (0 : WithTop ℝ≥0) ≤ t)
-    exact he ▸ ℱ.mono zero_le _ (hG n).compl
-  refine ⟨θ, ⟨⟨hθ, ae_of_all _ fun ω ↦ ?_⟩, ae_of_all _ fun ω m n hmn ↦ ?_⟩, fun n ↦ ?_⟩
-  · obtain ⟨N, hN'⟩ := exists_nat_ge (max |U ω| |V ω|)
-    refine tendsto_const_nhds.congr' ((eventually_ge_atTop N).mono fun n hn ↦ ?_)
-    have hn' : max |U ω| |V ω| ≤ n := hN'.trans (Nat.cast_le.mpr hn)
-    exact (ite_eq_left (show ω ∈ G n from max_le_iff.mp hn')).symm
-  · by_cases hω : ω ∈ G m
-    · have hω' : ω ∈ G n :=
-        ⟨hω.1.trans (Nat.cast_le.mpr hmn), hω.2.trans (Nat.cast_le.mpr hmn)⟩
-      simp [θ, hω, hω']
-    · simp [θ, hω]
-  have he : stoppedProcess (fun t ↦ {ω | ⊥ < θ n ω}.indicator fun ω ↦
-        (U ω + σ * B t ω) * (V ω + τ * correlatedNoise ρ B Z t ω) - ρ * σ * τ * t - U ω * V ω)
-        (θ n) = fun t ω ↦ (G n).indicator (fun _ ↦ σ * τ) ω *
-            (B t ω * correlatedNoise ρ B Z t ω - ρ * t)
-          + (G n).indicator (fun ω ↦ U ω * τ) ω * correlatedNoise ρ B Z t ω
-          + (G n).indicator (fun ω ↦ V ω * σ) ω * B t ω := by
+  have hmul {g : Ω → ℝ} (hg : Measurable[ℱ 0] g) {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M ℱ μ)
+      (hMc : ∀ ω, Continuous fun t ↦ M t ω) : IsLocalMartingale (fun t ω ↦ g ω * M t ω) ℱ μ :=
+    (Martingale.IsLocalMartingale hM fun ω ↦ (hMc ω).isCadlag).mul_of_measurable_bot hg
+  have heq : (fun (t : ℝ≥0) ω ↦ (U ω + σ * B t ω) * (V ω + τ * correlatedNoise ρ B Z t ω)
+        - ρ * σ * τ * t - U ω * V ω) = fun t ω ↦
+      σ * τ * (B t ω * correlatedNoise ρ B Z t ω - ρ * t)
+        + U ω * τ * correlatedNoise ρ B Z t ω + V ω * σ * B t ω := by
     funext t ω
-    have hs : {ω | (⊥ : WithTop ℝ≥0) < θ n ω} = G n := by
-      ext ω
-      by_cases hω : ω ∈ G n <;> simp [θ, hω]
-    by_cases hω : ω ∈ G n
-    · simp only [stoppedProcess, hs, θ, ite_eq_left hω, min_top_right,
-        show (t : WithTop ℝ≥0).untopA = t from rfl, Set.indicator_of_mem hω]
-      ring
-    · simp [stoppedProcess, θ, hω]
-  have hbound {g : Ω → ℝ} {C : ℝ} (hC : 0 ≤ C) (hg : ∀ ω ∈ G n, ‖g ω‖ ≤ C) (ω : Ω) :
-      ‖(G n).indicator g ω‖ ≤ C := by
-    by_cases hω : ω ∈ G n
-    · rw [Set.indicator_of_mem hω]
-      exact hg ω hω
-    · rw [Set.indicator_of_notMem hω, norm_zero]
-      exact hC
-  refine ⟨?_, fun ω ↦ ?_⟩
-  · rw [he]
-    refine ((hmul (measurable_const.indicator (hG n))
-      (hbound (norm_nonneg (σ * τ)) fun _ _ ↦ le_rfl) hN).add
-      (hmul ((hU.mul_const τ).indicator (hG n)) (C := n * ‖τ‖)
-        (hbound (by positivity) fun ω hω ↦ ?_) hW)).add
-      (hmul ((hV.mul_const σ).indicator (hG n)) (C := n * ‖σ‖)
-        (hbound (by positivity) fun ω hω ↦ ?_) hB)
-    · rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right hω.1 (norm_nonneg _)
-    · rw [norm_mul]
-      exact mul_le_mul_of_nonneg_right hω.2 (norm_nonneg _)
-  · rw [he]
-    exact ((((hBc ω).mul (hWc ω)).sub (continuous_const.mul NNReal.continuous_coe)).const_mul _
-      |>.add ((hWc ω).const_mul _) |>.add ((hBc ω).const_mul _)).isCadlag
+    ring
+  rw [heq]
+  exact isLocalMartingale_add (isLocalMartingale_add
+    (hmul (g := fun _ ↦ σ * τ) measurable_const hN fun ω ↦
+      ((hBc ω).mul (hWc ω)).sub (continuous_const.mul NNReal.continuous_coe))
+    (hmul (hU.mul_const τ) hW hWc)) (hmul (hV.mul_const σ) hB hBc)
 
 /-- **Ignoring the correlation is an error**: when `ρ σ τ ≠ 0` and the horizon is positive, the
 product less its initial value, stopped at the horizon, has no local martingale version. -/
@@ -201,17 +147,12 @@ theorem not_exists_isLocalMartingale_correlatedProduct (h : IsBrownianFamily ![B
     have hw := (h.correlated_brownian hρ).stronglyAdapted t
     exact (((hu.add (hb.const_mul σ)).mul (hv.add (hw.const_mul τ))).sub
       stronglyMeasurable_const).sub (hu.mul hv)
-  have hstop : IsLocalMartingale (fun t ω ↦ M (min t T) ω) ℱ μ := by
-    have hh := isStable_martingale.locally M hM (fun _ ↦ (T : WithTop ℝ≥0))
-      (isStoppingTime_const ℱ T)
-    have he : stoppedProcess (fun i ↦ {_ω : Ω | (⊥ : WithTop ℝ≥0) < T}.indicator (M i))
-        (fun _ ↦ (T : WithTop ℝ≥0)) = fun t ω ↦ M (min t T) ω := by
-      have hs : {_ω : Ω | (⊥ : WithTop ℝ≥0) < T} = Set.univ :=
-        Set.eq_univ_of_forall fun _ ↦ WithTop.coe_lt_coe.mpr hT
-      funext t ω
-      simp only [stoppedProcess, hs, Set.indicator_univ, ← WithTop.coe_min]
-      rfl
-    rwa [he] at hh
+  have hMc (ω : Ω) : Continuous fun t ↦ M t ω :=
+    ((((hBc ω).const_mul σ).const_add (U ω)).mul (((((hBc ω).const_mul ρ).add
+      ((hZc ω).const_mul (orthogonalWeight ρ))).const_mul τ).const_add (V ω))).sub
+      (continuous_const.mul NNReal.continuous_coe) |>.sub continuous_const
+  have hstop : IsLocalMartingale (fun t ω ↦ M (min t T) ω) ℱ μ :=
+    isLocalMartingale_min_const hM hMc T
   have hD : ∀ᵐ ω ∂μ, ∀ t, N t ω - M (min t T) ω = ρ * σ * τ * (min t T : ℝ≥0) := by
     filter_upwards [hNeq] with ω h1 t
     rw [h1 t, hMdef]
