@@ -117,6 +117,7 @@ graph TD
   statePricePricing["Pricing by state prices"]:::proved
   survivalFunction["Survival function"]:::proved
   survivalProbability["Survival probability of a life aged x"]:::proved
+  upperSemianalytic["Upper semianalytic functions"]:::proved
   v3PositionValue["Value of a concentrated-liquidity position"]:::proved
   affineBondPde["Affine bond prices solve the term-structure equation"]:::proved
   carrMadan["Carr–Madan spanning identity"]:::proved
@@ -163,6 +164,7 @@ graph TD
   valueAtRisk["Value-at-risk"]:::proved
   wienerIntegral["Wiener integral"]:::proved
   americanPutNearExpiry["Near-expiry behaviour of the exercise boundary"]:::proved
+  analyticSelection["Jankov–von Neumann: selection from an analytic set"]:::proved
   bermudanApproximation["Bermudan approximation of the American put value"]:::proved
   bermudanCallableSnell["Callable bonds and Bermudan swaptions by Snell envelope"]:::proved
   binomialBarrierReflection["Binomial barrier prices via reflection"]:::proved
@@ -355,6 +357,7 @@ graph TD
   rawFiltrationMimickingMartingale["Kellerer's theorem on ℝᵈ for the raw filtration"]:::proved
   revealedMarket["The market of a value revealed at a random time"]:::proved
   riskMeasureFamilies["Entropic, distortion and expectile risk measures"]:::proved
+  robustDynamicProgrammingStep["One step of a dynamic programme over an analytic set of laws"]:::proved
   ruinBoundEntropic["Ruin bound at nonpositive entropic risk"]:::proved
   secondFtap["Second fundamental theorem on a finite space"]:::proved
   secondFtapConverse["The second fundamental theorem on a general probability space"]:::proved
@@ -733,6 +736,7 @@ graph TD
   quantile --> valueAtRisk
   brownianMotion --> wienerIntegral
   americanPutFreeBoundaryProblem --> americanPutNearExpiry
+  universallyMeasurableSection --> analyticSelection
   americanPutValue --> bermudanApproximation
   contract --> bermudanCallableSnell
   snellEnvelope --> bermudanCallableSnell
@@ -1280,6 +1284,8 @@ graph TD
   quantile --> riskMeasureFamilies
   standardNormalCdf --> riskMeasureFamilies
   entropicRiskCertaintyEquivalent --> riskMeasureFamilies
+  upperSemianalytic --> robustDynamicProgrammingStep
+  analyticSelection --> robustDynamicProgrammingStep
   entropicRiskCertaintyEquivalent --> ruinBoundEntropic
   exponentialRuinBound --> ruinBoundEntropic
   emm --> secondFtap
@@ -3249,6 +3255,7 @@ graph TD
 | `def:state-price-pricing` Pricing by state prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astate-price-pricing%22%20in%3Abody) |
 | `def:survival-function` Survival function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asurvival-function%22%20in%3Abody) |
 | `def:survival-probability` Survival probability of a life aged x | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asurvival-probability%22%20in%3Abody) |
+| `def:upper-semianalytic` Upper semianalytic functions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aupper-semianalytic%22%20in%3Abody) |
 | `def:v3-position-value` Value of a concentrated-liquidity position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Av3-position-value%22%20in%3Abody) |
 | `thm:affine-bond-pde` Affine bond prices solve the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-bond-pde%22%20in%3Abody) |
 | `thm:carr-madan` Carr–Madan spanning identity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acarr-madan%22%20in%3Abody) |
@@ -3295,6 +3302,7 @@ graph TD
 | `def:value-at-risk` Value-at-risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Avalue-at-risk%22%20in%3Abody) |
 | `def:wiener-integral` Wiener integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Awiener-integral%22%20in%3Abody) |
 | `thm:american-put-near-expiry` Near-expiry behaviour of the exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-near-expiry%22%20in%3Abody) |
+| `thm:analytic-selection` Jankov–von Neumann: selection from an analytic set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aanalytic-selection%22%20in%3Abody) |
 | `thm:bermudan-approximation` Bermudan approximation of the American put value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abermudan-approximation%22%20in%3Abody) |
 | `thm:bermudan-callable-snell` Callable bonds and Bermudan swaptions by Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abermudan-callable-snell%22%20in%3Abody) |
 | `thm:binomial-barrier-reflection` Binomial barrier prices via reflection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-barrier-reflection%22%20in%3Abody) |
@@ -3487,6 +3495,7 @@ graph TD
 | `thm:raw-filtration-mimicking-martingale` Kellerer's theorem on ℝᵈ for the raw filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Araw-filtration-mimicking-martingale%22%20in%3Abody) |
 | `thm:revealed-market` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
 | `thm:risk-measure-families` Entropic, distortion and expectile risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arisk-measure-families%22%20in%3Abody) |
+| `thm:robust-dynamic-programming-step` One step of a dynamic programme over an analytic set of laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-dynamic-programming-step%22%20in%3Abody) |
 | `thm:ruin-bound-entropic` Ruin bound at nonpositive entropic risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-bound-entropic%22%20in%3Abody) |
 | `thm:second-ftap` Second fundamental theorem on a finite space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap%22%20in%3Abody) |
 | `thm:second-ftap-converse` The second fundamental theorem on a general probability space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-converse%22%20in%3Abody) |
