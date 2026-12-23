@@ -79,6 +79,24 @@ def test_a_ready_change_is_held_to_the_tagged_theorem_and_its_entry(root):
     assert (item["axioms"], item["entries"], item["labels"]) == (["MathFinLib.New.a"], ["e"], ["thm:a"])
 
 
+def test_the_tag_is_read_past_a_statement_that_looks_like_its_end(root):
+    files = contribute(root, 'attribute [blueprint "thm:a"\n  (statement := /-- $E[f(T)] = g(T)$. -/)]\n  MathFinLib.New.a\n')
+    assert solve.job(root, state(), files, set(), "ready")["axioms"] == ["MathFinLib.New.a"]
+
+
+def test_the_verifier_reads_the_generated_use_as_a_citation(tmp_path):
+    index = {"MathFinLib.New.a": SimpleNamespace(kind="theorem", protected=False)}
+    assert integrate.cited_theorems(solve.consumer(["MathFinLib.New.a"]), index) == {"MathFinLib.New.a"}
+
+
+def test_the_lock_exists_before_a_container_that_mounts_it_starts(tmp_path, monkeypatch):
+    lock = tmp_path / "lock"
+    monkeypatch.setenv("LEAN_CHECK_LOCK", str(lock))
+    monkeypatch.setattr(solve.subprocess, "run", lambda cmd, **kw: SimpleNamespace(returncode=not lock.is_file()))
+    solve.container(tmp_path, state())
+    assert lock.is_file()
+
+
 def test_a_partial_change_leaves_the_node_and_answers_for_what_its_entry_cites(root):
     files = contribute(root)
     with pytest.raises(integrate.Rejected, match="untagged"):

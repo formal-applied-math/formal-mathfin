@@ -109,11 +109,12 @@ def start(root: Path, number: int, base: str, cfg: dict) -> dict:
 def container(root: Path, state: dict) -> None:
     """A full shell with no network, no credentials and nothing of the host but this workspace."""
     name, src = state["container"], root / "src"
+    lock = interactive.lock_file()  # first: after a reboot Docker would make a folder of the missing file
     if subprocess.run(["docker", "start", name], capture_output=True, timeout=120).returncode == 0:
         return
     # This machine reads the checkout's Git settings, so the container must not write them.
     mounts = [f"{src}:{src}", *(f"{p}:{p}:ro" for p in (src / ".git", root / "tools", state["context"])),
-              f"{root / 'slot'}:/slot:ro", f"{interactive.lock_file()}:/slot/lock:ro"]
+              f"{root / 'slot'}:/slot:ro", f"{lock}:/slot/lock:ro"]
     (root / "slot/lock").touch()
     subprocess.run(["docker", "run", "-d", "--init", "--name", name, "--pull=never", "--network=none",
                     "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE", "--cap-add=FOWNER",
@@ -207,7 +208,8 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
     """Read the contribution's own claims off its sources. The verifier then holds it to them."""
     src = root / "src"
     blocks = integrate.tags((src / "MathFinLib/Blueprint.lean").read_text())
-    names = [m[1] for label in state["labels"] if label in blocks and (m := TAG.search(blocks[label]))]
+    names = [m[1] for label in state["labels"] if label in blocks
+             and (m := TAG.search(strip_comments(blocks[label])))]  # a statement's text can hold ")] ="
     entries, reworded = [], []
     for path in (p for p in files if p.startswith("benchmarks/")):
         before = root / "tools/original" / path
@@ -233,6 +235,11 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
                 reworded=reworded, axioms=names, api=names, names=60, rows=150, records=[FRONTIER], contributor=state["contributor"])
 
 
+def consumer(names: list[str]) -> str:
+    """A use of each result from outside the library, in a form ``integrate.check_use`` reads as a citation."""
+    return "import MathFinLib\n\n" + "".join(f"example := @{n}\n" for n in names)
+
+
 def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
     """Rebuild the sources in containers the agent never touched. CI's gates, with the sealed audit."""
     out = root / f"checks/{state['checks'] + 1}"
@@ -243,8 +250,7 @@ def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
         files, patch = collect(root, state, out)
         item = job(root, state, files, set(DeclIndex.load(index).decls), word)
         write(out / "job.json", json.dumps(item, indent=2))
-        write(out / "Consumer.lean", "import MathFinLib\n\n" + "".join(
-            f"alias use{i} := {n}\n" for i, n in enumerate(item["axioms"])))
+        write(out / "Consumer.lean", consumer(item["axioms"]))
         shutil.copyfile(root / "issues.json", out / "issues.json")
         while True:
             try:
