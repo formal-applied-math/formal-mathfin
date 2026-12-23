@@ -8,7 +8,6 @@ module
 public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
 public import MathFinLib.Risk.Credit.TrancheLoss
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
-public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -81,43 +80,6 @@ private lemma integrable_posPart_oneFactorPD_sub {π ρ K : ℝ} (hK : 0 ≤ K) 
       rw [Real.norm_of_nonneg (posPart_nonneg _), posPart_def]
       exact max_le (by linarith [(Phi_mem_Ioo ((PhiInv π - √ρ * f) / √(1 - ρ))).2,
         show oneFactorPD π ρ f = Phi ((PhiInv π - √ρ * f) / √(1 - ρ)) from rfl]) zero_le_one)
-
-/-- The conditional default probability averages to the unconditional default probability
-`π`: with `ε` standard normal independent of the standard normal factor `F`, the mean of
-`p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ))` is the law of `√ρ F + √(1 − ρ) ε` evaluated on the
-threshold event, which is `π` (`oneFactor_measureReal_default`). The proof is the Fubini
-argument of `integral_posPart_oneFactorPD_sub`. -/
-private lemma integral_oneFactorPD {π ρ : ℝ} (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
-    ∫ f, oneFactorPD π ρ f ∂gaussianReal 0 1 = π := by
-  set μ := gaussianReal 0 1
-  set T : ℝ → ℝ := fun f ↦ (PhiInv π - √ρ * f) / √(1 - ρ)
-  have hT : Measurable T := by fun_prop
-  have hpay (f : ℝ) : oneFactorPD π ρ f =
-      μ.real (Prod.mk f ⁻¹' {p : ℝ × ℝ | p.2 ≤ T p.1}) := by
-    rw [oneFactorPD, Phi_def]
-    rfl
-  set S : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.2 ≤ T p.1}
-  have hS : MeasurableSet S :=
-    measurableSet_le measurable_snd (hT.comp measurable_fst)
-  have hfub : ∫ f, oneFactorPD π ρ f ∂μ = (μ.prod μ).real S := by
-    simp_rw [hpay]
-    rw [measureReal_def, Measure.prod_apply hS, integral_eq_lintegral_of_nonneg_ae
-      (ae_of_all _ fun _ ↦ measureReal_nonneg)
-      (measurable_measure_prodMk_left hS).ennreal_toReal.aestronglyMeasurable]
-    congr 1
-    exact lintegral_congr fun f ↦ ENNReal.ofReal_toReal (measure_ne_top _ _)
-  set A : Set (ℝ × ℝ) := {p | √ρ * p.1 + √(1 - ρ) * p.2 ≤ PhiInv π}
-  have hSA : S = A := by
-    ext p
-    simp only [S, A, T, mem_ofPred_eq]
-    exact (oneFactor_asset_le_iff hρ1 p.1 p.2).symm
-  have hdef : (μ.prod μ).real A = π := by
-    have hind : IndepFun Prod.fst Prod.snd (μ.prod μ) :=
-      indepFun_prod (X := id) (Y := id) measurable_id measurable_id
-    exact oneFactor_measureReal_default (P := μ.prod μ) (F := Prod.fst) (e := Prod.snd)
-      ⟨measurable_fst.aemeasurable, by simp [μ]⟩ ⟨measurable_snd.aemeasurable, by simp [μ]⟩
-      hind hπ hρ0 hρ1.le
-  rw [hfub, hSA, hdef]
 
 /-! ### The stop-loss expectation is strictly increasing in the asset correlation -/
 
@@ -254,8 +216,8 @@ theorem strictAntiOn_integral_tranchePayoff_base {π K : ℝ} (hπ : π ∈ Ioo 
     `(ϕ(Φ⁻¹(a))·ϕ((Φ⁻¹(π) − √(1 − ρ)·Φ⁻¹(a))/√ρ)
         − ϕ(Φ⁻¹(d))·ϕ((Φ⁻¹(π) − √(1 − ρ)·Φ⁻¹(d))/√ρ)) / (2·√ρ·√(1 − ρ)·(d − a))`
 
-in the correlation at every `ρ ∈ (0, 1)`: the chain rule through `ρ ↦ √(1 − ρ)` on the LHP
-closed form, with Plackett's identity `hasDerivAt_bivariateNormalCDF_corr`. -/
+in the correlation at every `ρ ∈ (0, 1)`: the tranche is the stop-loss at `a` less the stop-loss at
+`d`, over `d − a`. -/
 private lemma hasDerivAt_integral_tranchePayoff {π a d : ℝ} (hπ : π ∈ Ioo 0 1) (ha : 0 < a)
     (had : a < d) (hd : d < 1) {ρ : ℝ} (hρ : ρ ∈ Ioo 0 1) :
     HasDerivAt (fun ρ' : ℝ ↦ ∫ f, tranchePayoff a d (oneFactorPD π ρ' f) ∂gaussianReal 0 1)
@@ -264,32 +226,18 @@ private lemma hasDerivAt_integral_tranchePayoff {π a d : ℝ} (hπ : π ∈ Ioo
           - gaussianPDFReal 0 1 (PhiInv d) *
             gaussianPDFReal 0 1 ((PhiInv π - Real.sqrt (1 - ρ) * PhiInv d) / Real.sqrt ρ))
         / (2 * Real.sqrt ρ * Real.sqrt (1 - ρ) * (d - a))) ρ := by
-  have hsqrt : HasDerivAt (fun x : ℝ ↦ Real.sqrt (1 - x))
-      (-(1 / (2 * Real.sqrt (1 - ρ)))) ρ := by
-    have hne : (1:ℝ) - ρ ≠ 0 := ne_of_gt (sub_pos.2 hρ.2)
-    have hc := (Real.hasDerivAt_sqrt hne).comp ρ
-      ((hasDerivAt_const (c := (1:ℝ)) (x := ρ)).sub (hasDerivAt_id ρ))
-    refine hc.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl) |>.congr_deriv ?_
-    ring
-  have hr1 : (Real.sqrt (1 - ρ)) ^ 2 < 1 := by
-    rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le)]
-    linarith [hρ.1]
-  have hNd := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv d) hr1).comp ρ hsqrt
-  have hNa := (hasDerivAt_bivariateNormalCDF_corr (PhiInv π) (PhiInv a) hr1).comp ρ hsqrt
   have hfunc : (fun ρ' : ℝ ↦ ∫ f, tranchePayoff a d (oneFactorPD π ρ' f) ∂gaussianReal 0 1)
-      =ᶠ[𝓝 ρ] (fun ρ' : ℝ ↦ (bivariateNormalCDF (PhiInv π) (PhiInv d) (Real.sqrt (1 - ρ'))
-          - bivariateNormalCDF (PhiInv π) (PhiInv a) (Real.sqrt (1 - ρ'))) / (d - a)) :=
-    Filter.eventually_of_mem (Ioo_mem_nhds hρ.1 hρ.2) fun ρ' hρ' ↦
-      integral_tranchePayoff_oneFactorPD hπ hρ'.1.le hρ'.2 ha had hd
-  refine (hNd.sub hNa).div_const (d - a) |>.congr_of_eventuallyEq hfunc |>.congr_deriv ?_
-  have hrw : Real.sqrt (1 - (Real.sqrt (1 - ρ)) ^ 2) = Real.sqrt ρ := by
-    rw [Real.sq_sqrt (sub_nonneg.2 hρ.2.le), sub_sub_cancel]
-  rw [hrw]
-  have hs0 : Real.sqrt ρ ≠ 0 := (Real.sqrt_ne_zero' (x := ρ)).2 hρ.1
-  have ht0 : Real.sqrt (1 - ρ) ≠ 0 := (Real.sqrt_ne_zero' (x := 1 - ρ)).2 (sub_pos.2 hρ.2)
-  have hda0 : d - a ≠ 0 := ne_of_gt (sub_pos.2 had)
-  field_simp
-  ring
+      = fun ρ' : ℝ ↦ (∫ f, (oneFactorPD π ρ' f - a)⁺ ∂gaussianReal 0 1
+          - ∫ f, (oneFactorPD π ρ' f - d)⁺ ∂gaussianReal 0 1) / (d - a) := by
+    funext ρ'
+    simp only [tranchePayoff]
+    rw [integral_div, integral_sub (integrable_posPart_oneFactorPD_sub ha.le)
+      (integrable_posPart_oneFactorPD_sub (ha.trans had).le)]
+  rw [hfunc]
+  refine (((hasDerivAt_integral_posPart_oneFactorPD_sub hπ ⟨ha, had.trans hd⟩ hρ).sub
+    (hasDerivAt_integral_posPart_oneFactorPD_sub hπ ⟨ha.trans had, hd⟩ hρ)).div_const
+      (d - a)).congr_deriv ?_
+  rw [← sub_div, div_div]
 
 /-- **Regime monotonicity, both thresholds at or above `max π (1/2)`**: for `π ∈ (0, 1)`,
 `max π (1/2) ≤ a < d < 1`, the LHP tranche expected loss of `[a, d]` is strictly increasing

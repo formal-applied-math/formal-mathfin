@@ -142,14 +142,16 @@ calibrated equivalent martingale measure has infinite entropy.
 
 - MF-OP-006: Lean proof by [Robert Martin](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean).
 - MF-OP-007: Lean proof by [Robert Martin](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/ModelFree/SVI/Certificate/DomainFormula.lean).
-- MF-OP-008: first public written account by [Monteiro and Tourky](https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf); Lean proof by [Alfredo Garcia](https://github.com/formal-applied-math/mathfinlib/pull/740).
+- MF-OP-008: first public written account by [Monteiro and Tourky](https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf); earlier Lean
+  proof by [Ali Shehral](https://github.com/shehral/kyle-uniqueness-lean) (3 November 2026); Lean proof in this library by [Alfredo Garcia](https://github.com/formal-applied-math/mathfinlib/pull/740).
 - MF-OP-011: first public written account by [Zhouding Liu](https://zenodo.org/records/25405693); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean).
 - MF-OP-014: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean).
 - MF-OP-015: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/910).
 - MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).
 
-MF-OP-006 and MF-OP-007 were solved before the catalogue existed, and their records list no search for
-earlier proofs. For MF-OP-014 the searches found none.
+The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they
+were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014 the searches found no
+earlier proof.
 
 ## Record conventions
 

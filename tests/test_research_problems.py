@@ -53,6 +53,9 @@ def test_credit_checker_flags_a_missing_author():
     rec["credit"] = {"written": {"by": "A", "url": "u"}, "lean": {"by": "B", "url": "v"}}
     assert rp.credit_problems([rec]) == []
     assert rp.credit_text(rec) == "first public written account: A; Lean proof: B"
+    rec["credit"]["lean_earlier"] = {"by": "C", "url": "w"}
+    assert rp.credit_text(rec) == ("first public written account: A; earlier Lean proof: C; "
+                                   "Lean proof in this library: B")
 
 
 def test_a_new_solution_was_searched_for_on_github():

@@ -478,7 +478,8 @@ measurable and, on each `[0, T]`, Lipschitz in the state and bounded at the orig
   the path, and so of `X t`, depends continuously on the starting point
   (`continuous_integral_solutionKernel`, `continuous_integral_transitionKernel`).
 - In a market whose numéraire is a bank account at a rate `ρ(t, X t)` and whose assets are functions
-  `a i t (X t)`, the price at `s` of a contract with fixed dates from `s` on is a function of `X s`
+  `a i t (X t)`, the price at `s` of a contract with fixed dates from `s` on and integrable
+  deflated cash flows is a function of `X s`
   (`Market.priceAt_ae_eq_value_of_bankAccount`).
 
 Null sets: none of these asks for null sets in `ℱ 0`. Only the existence of a solution on a given
@@ -635,7 +636,8 @@ tail are formal. The first public written account of a proof is Zhouding Liu's: 
 [*The second term in the right tail of absorbed SABR*](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf)
 (preprint dated 19 December 2026, posted on 18 December UTC) has the expansion for `-1 < ρ < 0` with
 the sharper error `O(k^{5/4})`. We compared its statement with ours and did not check its proof. The
-proof in Lean, by axknxla ([#910](https://github.com/formal-applied-math/mathfinlib/pull/910)), was found without knowledge of the preprint and is a different one. A power of the radius
+proof in Lean, by axknxla ([#910](https://github.com/formal-applied-math/mathfinlib/pull/910)), came
+later, was found without knowledge of the preprint and is a different one. A power of the radius
 times `e^(-ct)` is a supersolution, which bounds the tail from above for every order `l ≥
 2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving tube, used up to the exit from a set with
 compact closure, bounds it from below. Both use a comparison theorem for any diffusion in an open
@@ -750,7 +752,8 @@ The first solves MF-OP-011.
 
 Proved (`IsPeacock.exists_isMarkovMartingale`): laws on a finite-dimensional space, indexed by
 `[0, 1]`, weakly continuous and increasing in convex order, are the marginals of a martingale that
-is Markov for the filtration it generates. The theorem is Liu's (2026, Theorem 1.1). It answers a
+is Markov for the filtration it generates. The theorem is Zhouding Liu's (2026, Theorem 1.1), and
+the Lean proof is axknxla's. It answers a
 question of Pammer, Robinson and Schachermayer, whose counterexamples concern the completed
 right-continuous filtration. `lake comparator` checks the proof against a statement written with
 Mathlib's objects only (`Catedra/MF_OP_011/`).
@@ -2573,7 +2576,9 @@ Proved (`kyleEquilibrium_unique`): for independent `V ~ N(m, τ²)` and `U ~ N(0
 `τ, σ > 0`, if a Borel strategy `φ` maximises `E[(v − p(x + U))·x]` over `x` at every `v` and
 `p(φ(V) + U) = E[V | φ(V) + U]` almost surely for a Borel `p`, then `φ(v) = (σ/τ)(v − m)` at every
 `v` and the price is `m + (τ/(2σ))(φ(V) + U)` almost surely. The theorem is Monteiro and Tourky's
-(ANU Working Paper 708, 2026). `lake comparator` checks the proof against the pinned statement
+(ANU Working Paper 708, 2026). An earlier Lean proof of it is Ali Shehral's
+([kyle-uniqueness-lean](https://github.com/shehral/kyle-uniqueness-lean), public since 3 November
+2026); we compared the statements and did not build it here. `lake comparator` checks our proof against the pinned statement
 (`Catedra/MF_OP_008/`). With `kyleEquilibrium_exists` it gives the characterisation
 `kyleEquilibrium_iff`: a Borel pair is an equilibrium exactly when it has that strategy and that
 price. The blueprint node `thm:kyle-equilibrium-unique` is tagged on `kyleEquilibrium_iff`.

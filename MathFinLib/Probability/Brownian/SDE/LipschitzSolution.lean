@@ -34,6 +34,7 @@ such a solution is, up to a null set and up to its horizon, a solution in the se
 * `IsSDESolution.piecewise`, `SolvesSDE.piecewise`: countably many solutions may be pasted
   along a variable that is known at time zero.
 * `IsLipschitzCoeff.exists_solvesSDE`: existence on a filtration that contains the null sets.
+* `IsLipschitzCoeff.exists_solvesSDE_forall_start`: from a point, on every path.
 * `IsLipschitzCoeff.exists_unique_solvesSDE`: the same with uniqueness.
 * `IsLipschitzCoeff.exists_isWeakSolutionLaw`: for each probability measure on the state space
   there is a weak solution whose start has that law.
@@ -236,6 +237,36 @@ theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nul
     filter_upwards [hSae] with ω hω t ht
     exact hXZ ω hω _ t ht
   exact h1.mono_horizon hBc (Nat.le_ceil T)
+
+/-- **Existence from a point, on every path.** From a deterministic start the solution can be taken
+to start there on every path: a path that starts elsewhere is replaced by the constant path, on an
+event of probability zero that is known at time zero. The comparison theorems up to an exit time
+ask for such a solution (`SolvesSDE.isSolutionIn`). -/
+theorem IsLipschitzCoeff.exists_solvesSDE_forall_start (hc : IsLipschitzCoeff b σ)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (x : ι → ℝ) :
+    ∃ X, SolvesSDE hB b σ X ∧ ∀ ω, X ω 0 = x := by
+  classical
+  obtain ⟨X, hX, hXx⟩ := hc.exists_solvesSDE h0 hB hBc (y := fun _ ↦ x)
+    (@measurable_const _ _ _ (ℱ 0) x)
+  let S : Set Ω := {ω | X ω 0 = x}
+  have hS : MeasurableSet[ℱ 0] S := hX.measurable_apply 0 (measurableSet_singleton x)
+  let Y (ω : Ω) : C(ℝ≥0, ι → ℝ) := if ω ∈ S then X ω else ContinuousMap.const _ x
+  have hY (ω : Ω) (hω : ω ∈ S) : Y ω = X ω := ite_eq_left hω
+  have hYad : StronglyAdapted ℱ fun t ω ↦ Y ω t := fun t ↦ by
+    have he : (fun ω ↦ Y ω t) = fun ω ↦ if ω ∈ S then X ω t else x := by
+      funext ω
+      by_cases hω : ω ∈ S <;> simp [Y, hω]
+    rw [he]
+    exact StronglyMeasurable.ite (ℱ.mono zero_le _ hS) ((hX t).adapted t) stronglyMeasurable_const
+  refine ⟨Y, ((forall_isSDESolution_iff hBc).1 fun T ↦ ?_).1, fun ω ↦ ?_⟩
+  · obtain ⟨K, hK⟩ := hc T
+    exact ((forall_isSDESolution_iff hBc).2 ⟨hX, hXx⟩ T).congr hBc hK hYad
+      (fun ω ↦ (Y ω).continuous) (hXx.mono fun ω hω t _ ↦ by rw [hY ω hω])
+  · by_cases hω : ω ∈ S
+    · rw [hY ω hω]
+      exact hω
+    · simp [Y, hω]
 
 /-- **Existence and uniqueness for Lipschitz coefficients.** On a filtration that contains the null
 sets at time zero there is a solution on `[0, ∞)` from every start `y` that is known at time zero,

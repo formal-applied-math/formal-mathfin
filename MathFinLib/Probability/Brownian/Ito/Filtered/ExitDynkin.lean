@@ -153,8 +153,10 @@ structure IsSolutionIn (hB : IsBrownianFamily B ℱ μ) {A : (ι → ℝ) → ι
         (fun t ↦ (hS i j).comp_stronglyMeasurable (adapted t))
         (fun ω ↦ (hS i j).comp (continuous ω))) i t ω
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- A solution of `dX = A(X) dt + S(X) dB` on `[0, ∞)` that starts at `y` is a solution up to the
-exit from any set. So the comparison theorems of this file hold for it. -/
+exit from any set. So the comparison theorems of this file hold for it. For Lipschitz coefficients
+`IsLipschitzCoeff.exists_solvesSDE_forall_start` gives such a solution. -/
 theorem _root_.MathFinLib.FilteredIto.SolvesSDE.isSolutionIn {hB : IsBrownianFamily B ℱ μ}
     {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ} {X : Ω → C(ℝ≥0, ι → ℝ)}
     (h : SolvesSDE hB (fun _ ↦ A) (fun _ ↦ S) X) (hA : ∀ i, Continuous fun x ↦ A x i)
@@ -165,7 +167,7 @@ theorem _root_.MathFinLib.FilteredIto.SolvesSDE.isSolutionIn {hB : IsBrownianFam
   initial := hy
   equation := by
     filter_upwards [(h T).equation] with ω hω t ht _ i
-    simpa only [localState, driftPath, hy ω] using hω t ht i
+    simpa only [localState, AdaptedDrift.driftPath, hy ω] using hω t ht i
 
 /-- The value of a continuous adapted process at its exit from an open set, capped at `T`, is
 measurable. -/

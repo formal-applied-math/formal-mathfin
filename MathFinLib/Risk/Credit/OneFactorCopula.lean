@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Risk.Credit.BernoulliMixture
 public import MathFinLib.Probability.Dependence.GaussianCopula
+public import MathFinLib.Probability.Gaussian.NormalSmoothing
 
 /-!
 # The one-factor default model is the one-factor Gaussian copula
@@ -39,6 +40,7 @@ so that the library's parameter is the asset correlation `ρ`:
 * `oneFactor_measureReal_iInter_default_eq_gaussianFactorCopula`: for independent standard
   normals `F`, `ε₁, …, εₙ`, the probability that every name defaults, `√ρ F + √(1 − ρ) εᵢ ≤ Φ⁻¹(π)`
   for all `i`, is `C(π, …, π)` for the copula `C = gaussianFactorCopula n √ρ`.
+* `integral_oneFactorPD`: `∫ oneFactorPD π ρ (x) dN(0, 1) = π`.
 * `integral_oneFactorPD_sq`: `∫ oneFactorPD π ρ (x) ^ 2 dN(0, 1) = N₂(Φ⁻¹(π), Φ⁻¹(π); ρ)`, the
   bivariate normal CDF at correlation `ρ`.
 * `oneFactor_measureReal_inter_default`: two names default together with probability
@@ -142,6 +144,24 @@ theorem oneFactor_measureReal_iInter_default_eq_gaussianFactorCopula {Ω : Type*
   simp
 
 /-! ### Two names: the bivariate normal CDF -/
+
+/-- **The conditional default probability averages to `π`**: `∫ oneFactorPD π ρ dN(0, 1) = π`, by
+the smoothing of `Φ` over the factor (`integral_Phi_smul_add_gaussianReal`). -/
+theorem integral_oneFactorPD {π ρ : ℝ} (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) :
+    ∫ x, oneFactorPD π ρ x ∂gaussianReal 0 1 = π := by
+  have h1 : 0 < 1 - ρ := sub_pos.2 hρ1
+  have hs : √(1 - ρ) ≠ 0 := (Real.sqrt_pos.2 h1).ne'
+  have hfun : oneFactorPD π ρ = fun x ↦ Phi (PhiInv π / √(1 - ρ) + -(√ρ / √(1 - ρ)) * x) := by
+    funext x
+    rw [oneFactorPD]
+    congr 1
+    ring
+  have hvar : √(1 + (-(√ρ / √(1 - ρ))) ^ 2 * ((1 : NNReal) : ℝ)) = 1 / √(1 - ρ) := by
+    rw [NNReal.coe_one, mul_one, neg_sq, div_pow, Real.sq_sqrt hρ0, Real.sq_sqrt h1.le,
+      show 1 + ρ / (1 - ρ) = 1 / (1 - ρ) by field_simp; ring, Real.sqrt_div zero_le_one,
+      Real.sqrt_one]
+  rw [hfun, integral_Phi_smul_add_gaussianReal, hvar, mul_zero, add_zero,
+    show PhiInv π / √(1 - ρ) / (1 / √(1 - ρ)) = PhiInv π by field_simp, Phi_PhiInv hπ]
 
 /-- **Vasicek's joint default probability**: `∫ p(x)² dN(0,1)(x) = N₂(Φ⁻¹(π), Φ⁻¹(π); ρ)` for
 `0 ≤ ρ < 1`, where `p = oneFactorPD π ρ`. Both sides are the probability that two names of the

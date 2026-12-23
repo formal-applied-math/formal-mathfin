@@ -238,7 +238,7 @@
         },
         {
           "id": "liu-equilibria-2026",
-          "title": "Z. Liu, Equilibria with Controlled Volatility and Time-Inconsistent Preferences (GitHub preprint)",
+          "title": "Z. Liu, Equilibria with Controlled Volatility and Time-Inconsistent Preferences (GitHub preprint, preliminary draft)",
           "url": "https://github.com/ffxrqyzby954-create/Time-Inconsistent-Equilibria-with-Controlled-Volatility/blob/5a090d55754c79b053a133c35e3fb0ac8d462a40/Equilibria_Volatility.pdf",
           "date": "2026-12-21",
           "locator": "Theorem 1.1 (existence and verification), Theorem 1.2 (limits)",
@@ -508,7 +508,10 @@
         "checked_at": "2026-10-21",
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
-        "resolution_searches": [],
+        "resolution_searches": [
+          "GitHub: American put exercise boundary convexity lean",
+          "GitHub: convexity early exercise boundary dividend proof"
+        ],
         "nearby_results_checked": [],
         "conclusion": "Existing solved status preserved; no new proof verification claimed."
       },
@@ -576,7 +579,10 @@
         "checked_at": "2026-10-21",
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
-        "resolution_searches": [],
+        "resolution_searches": [
+          "GitHub: SVI butterfly arbitrage lean",
+          "GitHub: SVI no-butterfly certificate"
+        ],
         "nearby_results_checked": [],
         "conclusion": "Existing solved status preserved; no new proof verification claimed."
       },
@@ -635,6 +641,15 @@
           "finding": "Proves uniqueness for all Borel-measurable strategies, with pointwise optimality. The Lean proof follows its skeleton and replaces several steps; the paper's own proof was not checked line by line."
         },
         {
+          "id": "shehral-2026",
+          "title": "Ali Shehral, KyleUniqueness: a Lean 4 formalization of equilibrium uniqueness in the one-period Kyle model (v1.0.0)",
+          "url": "https://github.com/shehral/kyle-uniqueness-lean",
+          "date": "2026-11-03",
+          "locator": "KyleUniqueness/Main.lean, kyle_equilibrium_pair_iff",
+          "role": "resolution",
+          "finding": "An earlier complete Lean proof of Theorem 1.1 (arXiv:2607.23585v4), for the pair of a Borel strategy and a Borel pricing rule, public since 3 November 2026. We compared its statement with ours; we did not build it here."
+        },
+        {
           "id": "repository-proof",
           "title": "MathFinLib.kyleEquilibrium_unique",
           "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Markets/Microstructure/KyleUniqueness.lean",
@@ -649,6 +664,10 @@
           "by": "Monteiro and Tourky",
           "url": "https://cbe.anu.edu.au/researchpapers/econ/wp708.pdf"
         },
+        "lean_earlier": {
+          "by": "Ali Shehral",
+          "url": "https://github.com/shehral/kyle-uniqueness-lean"
+        },
         "lean": {
           "by": "Alfredo Garcia",
           "url": "https://github.com/formal-applied-math/mathfinlib/pull/740"
@@ -659,7 +678,9 @@
         "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": null,
         "resolution_searches": [
-          "\"Kyle\" \"uniqueness\" \"nonlinear\" \"2026\""
+          "\"Kyle\" \"uniqueness\" \"nonlinear\" \"2026\"",
+          "GitHub: one-period Gaussian Kyle equilibrium uniqueness",
+          "GitHub: Kyle model unique equilibrium"
         ],
         "nearby_results_checked": [
           "Continuous-time Kyle–Back uniqueness is a different question."
@@ -689,6 +710,11 @@
           "date": "2026-12-07",
           "status": "solved",
           "reason": "The pinned statement is proved by MathFinLib.kyleEquilibrium_unique, by Alfredo Garcia (#740, closes #537)."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Source added: Ali Shehral's Lean proof, public since 3 November 2026 and earlier than the one in this library (#740). A search of GitHub found it; the earlier searches had not covered GitHub."
         }
       ]
     },
@@ -733,7 +759,7 @@
           "id": "liu-signature-2026",
           "title": "Z. Liu, The Signature of Stopped Brownian Motion Is Determined in Law by Its Expectation (GitHub preprint)",
           "url": "https://github.com/ffxrqyzby954-create/Lyons-Ni-Conjecture-Expected-Signature/blob/0e57c4c2bb8ed0f357843593c0329548dc0e5962/Signature.pdf",
-          "date": "2026-12-18",
+          "date": "2026-12-19",
           "locator": "Theorem 1.1",
           "role": "resolution_claim",
           "finding": "States a positive answer for every bounded C^{2,α} domain in every dimension: a random geometric rough path whose signature has integrable coordinates and the same expectation has the same law of the signature. We read the statement and did not check the proof."
@@ -766,7 +792,7 @@
         {
           "date": "2026-12-23",
           "status": "resolution_reported",
-          "reason": "Source added: a preprint of Z. Liu (18 December 2026) states a positive answer."
+          "reason": "Source added: a preprint of Z. Liu (dated 19 December 2026, posted on 18 December UTC) states a positive answer."
         }
       ],
       "issue_number": 545,
@@ -1114,7 +1140,7 @@
           "date": "2026-12-22",
           "locator": "Theorem 4.1 (local rule), Theorem 7.1 and Corollary 7.3 (dividend measures)",
           "role": "partial_result",
-          "finding": "States a local rule for the control at the boundary, given the value function, and models with smooth data in which the only optimal dividend payments before the first claim follow a prescribed measure, so that a rate and countably many lump sums are not enough in general. The paper says that its conclusions do not determine the curves in the two numerical examples of Azcue and Muler. We read the statement and did not check the proof."
+          "finding": "States a local rule for the control at the boundary, given the value function, and models with smooth data and a chosen ruin penalty in which, from a given initial state, the only optimal dividend payments before the first claim follow a prescribed measure on a fixed time interval, so that a rate and countably many lump sums are not enough in general. The paper says that its conclusions do not determine the curves in the two numerical examples of Azcue and Muler. We read the statement and did not check the proof."
         }
       ],
       "review": {
@@ -1155,7 +1181,7 @@
         {
           "date": "2026-12-23",
           "status": "open",
-          "reason": "Source added: a preprint of Z. Liu (22 December 2026) on the local control at the boundary. The wording of the statement is corrected: the conjecture of Azcue and Muler is about the boundaries in their two examples. axknxla pointed out in issue #549 that it fails as a description of every boundary point, with an example that is not checked here."
+          "reason": "Source added: a preprint of Z. Liu (22 December 2026) on the local control at the boundary. The wording of the statement is corrected: the conjecture of Azcue and Muler is about the boundaries in their two examples. axknxla argued in issue #549 that the earlier wording of this record, as a description of every boundary point, is false, with an example that is not checked here. The example does not refute the conjecture of Azcue and Muler."
         }
       ],
       "issue_number": 549,
@@ -1326,7 +1352,8 @@
       "mathematical_status": "solved",
       "known_results": [
         "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning).",
-        "For 0 < beta < 1, -1 < rho <= 0 and nu, alpha, f_0, T > 0, and for every absorbed solution on any filtered probability space whose two Brownian motions have continuous paths, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k). Solutions are pathwise unique, and one exists when F_0 contains the null sets (proved in this repository)."
+        "For 0 < beta < 1, -1 < rho <= 0 and nu, alpha, f_0, T > 0, and for every absorbed solution on any filtered probability space whose two Brownian motions have continuous paths, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k). Solutions are pathwise unique, and one exists when F_0 contains the null sets (proved in this repository).",
+        "Zhouding Liu's preprint (19 December 2026) is the first public written account of a proof, for -1 < rho < 0, with the error O(k^{5/4}). Its proof was not checked here."
       ],
       "sources": [
         {
@@ -1363,7 +1390,7 @@
           "date": "2026-12-23",
           "locator": "MathFinLib/Models/StochVol/SABR/RightTail.lean",
           "role": "resolution",
-          "finding": "By axknxla (#910), found without knowledge of Liu's preprint and later than it. Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}), found without knowledge of Liu's preprint. A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
+          "finding": "By axknxla (#910), later than Liu's preprint, found without knowledge of it and by a different argument. Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}). A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
         }
       ],
       "credit": {
@@ -1650,7 +1677,9 @@
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
           "complete mixability bounded interval absolutely continuous n-CM large n resolved",
-          "uniform distribution convex set complete mixability multivariate (d+1)-CM"
+          "uniform distribution convex set complete mixability multivariate (d+1)-CM",
+          "GitHub: completely mixable absolutely continuous",
+          "GitHub: complete mixability lean"
         ],
         "nearby_results_checked": [
           "Puccetti-Rigo-Wang-Wang 2017 (answers OP1 only)",

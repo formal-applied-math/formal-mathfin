@@ -68,18 +68,18 @@ scope = """This proves that a hedge exists and is unique, but does not identify 
 the Clark–Ocone formula (open)."""
 
 [[landmark]]
-decl = "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon"
+decl = "MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE"
 title = "Stochastic differential equations"
-summary = """For Lipschitz b and σ and any horizon T, the Picard map of dX = b(X)dt + σ(X)dB \
-has a unique fixed point in the L² space of predictable processes on [0,T]. The Picard map \
-is itself a contraction only when T·L_b + √T·L_σ < 1; for any horizon some iterate is, since \
-the energy of ΦⁿX − ΦⁿY decays like cⁿtⁿ/n!. The Black–Scholes path S₀exp((r−σ²/2)t + σB_t) \
-solves dS = rS dt + σS dB."""
-scope = """The solution is in the predictable L² space; path regularity and pathwise uniqueness \
-are not claimed. The Black–Scholes path is shown to solve its SDE (pathAssets_solves_sde) but is \
-not identified with the fixed point."""
+summary = """For Lipschitz b and σ and finitely many Brownian motions, dX = b(t,X)dt + σ(t,X)dB has \
+a continuous adapted solution on [0,∞) from every random start known at time zero, and any two \
+solutions from that start agree almost surely at all times. The start needs no moment. The \
+Black–Scholes path S₀exp((r−σ²/2)t + σB_t) solves dS = rS dt + σS dB."""
+scope = """The Lipschitz bounds hold on each [0,T], and existence asks for a filtration that \
+contains the null sets at time zero. Coefficients that are only locally Lipschitz are not covered \
+by this theorem."""
 also = [
-  "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint",
+  "MathFinLib.FilteredIto.SDEPathwiseUniqueOn.sdeUniqueInLawOn",
+  "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon",
   "MathFinLib.Contracts.BlackScholes.pathAssets_solves_sde",
 ]
 

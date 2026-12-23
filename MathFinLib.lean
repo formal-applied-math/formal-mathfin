@@ -500,6 +500,7 @@ public import MathFinLib.Probability.Gaussian.GaussianAbsTail
 public import MathFinLib.Probability.Gaussian.MonotoneStein
 public import MathFinLib.Probability.Gaussian.GaussianShift
 public import MathFinLib.Probability.Gaussian.NormalRegression
+public import MathFinLib.Probability.Gaussian.NormalSmoothing
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 -- Weak uniqueness for the constant-coefficient integrated weak forward equation, via

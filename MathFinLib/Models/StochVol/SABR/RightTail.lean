@@ -28,8 +28,8 @@ reduction is also theirs. In their Section 8.1 the reduction of the generator to
 Lamperti coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius
 given the path of the ratio; the localization in a tube of width `λ ^ (-5 / 8)` and the inversion to
 a tail are formal. The first public written account of a proof is Liu's (December 2026), with the
-error `O(k ^ (5 / 4))` for `ρ < 0`. The proof here is independent of it and uses two comparison
-functions.
+error `O(k ^ (5 / 4))` for `ρ < 0`. The proof here, by axknxla, is later, independent
+and different: it uses two comparison functions.
 
 Not proved here: an error smaller than `O(k ^ (4 / 3))`, any term after `k ^ (3 / 2)`, the case
 `ρ > 0`, an expansion of the implied volatility, and the martingale property of the forward.

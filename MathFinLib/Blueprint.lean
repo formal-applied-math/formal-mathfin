@@ -4420,7 +4420,8 @@ attribute [blueprint "thm:kyle-equilibrium-unique"
   $\mathbb E[(v - p(x + U))\,x]$ over the orders $x$ at every value $v$, and
   $p(\varphi(V) + U) = \mathbb E[V \mid \varphi(V) + U]$ almost surely) if and only if
   $\varphi(v) = (\sigma/\tau)(v - m)$ at every $v$ and the price is
-  $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026). -/)]
+  $m + (\tau/(2\sigma))(\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026).
+  An earlier Lean proof is Ali Shehral's (November 2026); the proof here is by Alfredo Garcia. -/)]
   MathFinLib.kyleEquilibrium_iff
 
 -- ===== risk/measures: Risk measures =====
@@ -5369,8 +5370,9 @@ attribute [blueprint "thm:sabr-right-tail-correction"
   T)$. For $\rho < 0$ this is Conjecture 8.1 of Cao and Huang (MF-OP-015); for $\rho = 0$ the second
   term vanishes. The constant and the reduction to the ratio of the Lamperti coordinate to the
   volatility and to a Gaussian radius are theirs. The first public written account of a proof is
-  Zhouding Liu's (December 2026); the proof here, by axknxla, is later, independent and
-  different. A power of the radius times $e^{-ct}$ is a supersolution, and a function in a moving tube is a subsolution up to the exit from a set with
+  Zhouding Liu's (December 2026), for $\rho < 0$ with the error $O(k^{5/4})$; the proof here, by
+  axknxla, is later, independent and different. A power of the radius times $e^{-ct}$ is a
+  supersolution, and a function in a moving tube is a subsolution up to the exit from a set with
   compact closure. The error is $O(k^{4/3})$ (`sabr_right_tail_isBigO`), and the same holds for
   $P(F_T > f_0e^k)$. -/)]
   MathFinLib.SABR.sabr_right_tail_ge

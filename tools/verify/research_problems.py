@@ -64,12 +64,20 @@ def problems(records: list[dict], nodes: dict[str, bi.Node],
     return out
 
 
-def credit_text(record: dict) -> str:
-    """Who solved the problem, in one line: the first public written account and the Lean proof."""
+def credit_items(record: dict) -> list[tuple[str, dict]]:
+    """The credit of a record as labelled ``{by, url}`` pairs: the first public written account, a
+    Lean proof made earlier elsewhere (``lean_earlier``) and the Lean proof in this library."""
     c = record.get("credit", {})
-    parts = [f"first public written account: {c['written']['by']}"] if "written" in c else []
-    parts += [f"Lean proof: {c['lean']['by']}"] if "lean" in c else []
-    return "; ".join(parts)
+    here = "Lean proof in this library" if "lean_earlier" in c else "Lean proof"
+    labels = (("written", "First public written account"), ("lean_earlier", "Earlier Lean proof"),
+              ("lean", here))
+    return [(label, c[key]) for key, label in labels if key in c]
+
+
+def credit_text(record: dict) -> str:
+    """Who solved the problem, in one line."""
+    text = "; ".join(f"{label}: {c['by']}" for label, c in credit_items(record))
+    return text.replace("First", "first").replace("Earlier", "earlier")
 
 
 def credit_problems(records: list[dict], root: Path = Path(".")) -> list[str]:

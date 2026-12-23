@@ -6,11 +6,13 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Gaussian.NormalTail
 public import MathFinLib.Probability.Gaussian.BivariateGaussian
 public import Mathlib.Probability.Distributions.Gaussian.CharFun
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import Mathlib.Topology.UniformSpace.Uniformizable
 public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -691,6 +693,37 @@ lemma hasDerivAt_condCDFArg_corr (a y r : ℝ) (hr : r ^ 2 < 1) :
     (Filter.Eventually.of_forall fun w ↦ ?_)
   simp
 
+/-- For `r ^ 2 < 1` the conditional density `y ↦ ϕ(y)·ϕ((b − r·y)/√(1 − r²))` has derivative
+the density itself times `(r·b − y)/(1 − r²)`: the product rule with `ϕ' = −z·ϕ(z)` and
+`(√(1 − r²))² = 1 − r²`. -/
+lemma hasDerivAt_bivariateNormalCondPDF (b r y : ℝ) (hr : r ^ 2 < 1) :
+    HasDerivAt
+      (fun y' : ℝ ↦ gaussianPDFReal 0 1 y' *
+        gaussianPDFReal 0 1 ((b - r * y') / Real.sqrt (1 - r ^ 2)))
+      (gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) *
+        ((r * b - y) / (1 - r ^ 2))) y := by
+  have hr' : (0:ℝ) < 1 - r ^ 2 := by have := sq_nonneg r; linarith
+  have hs2 : (Real.sqrt (1 - r ^ 2)) ^ 2 = 1 - r ^ 2 := Real.sq_sqrt hr'.le
+  have hgy : HasDerivAt (fun y' : ℝ ↦ (b - r * y') / Real.sqrt (1 - r ^ 2))
+      (-r / Real.sqrt (1 - r ^ 2)) y := by
+    simpa using ((hasDerivAt_const y b).sub ((hasDerivAt_id y).const_mul r)).div_const
+      (Real.sqrt (1 - r ^ 2))
+  have hcomp := (hasDerivAt_gaussianPDFReal_zero_one
+    ((b - r * y) / Real.sqrt (1 - r ^ 2))).comp y hgy
+  have hval : (-(y * gaussianPDFReal 0 1 y) *
+        gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2))
+      + gaussianPDFReal 0 1 y *
+        (-((b - r * y) / Real.sqrt (1 - r ^ 2) *
+          gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2))) *
+          (-r / Real.sqrt (1 - r ^ 2))))
+      = gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) *
+        ((r * b - y) / (1 - r ^ 2)) := by
+    field_simp [hr'.ne']
+    rw [hs2]
+    ring
+  refine ((hasDerivAt_gaussianPDFReal_zero_one y).mul hcomp).congr_deriv hval
+    |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl)
+
 /-- **The half-line integration-by-parts identity.** The conditional derivative kernel of
 `N₂(a, b; ·)`, integrated against the second margin's density over `y ≤ b`, reduces to the single
 boundary value: the derivative kernel is `(1/√(1 − r²))·(ϕ·(ϕ ∘ g))'` for the conditional map
@@ -708,40 +741,9 @@ lemma integral_condDeriv_Iic (a b : ℝ) {r : ℝ} (hr : r ^ 2 < 1) :
   have hs2 : s ^ 2 = 1 - r ^ 2 := Real.sq_sqrt hr'.le
   set g : ℝ → ℝ := fun y ↦ (a - r * y) / s with hgdef
   set H : ℝ → ℝ := fun y ↦ gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 (g y) with hHdef
-  have hphi0 : ∀ z : ℝ, gaussianPDFReal 0 1 z ≤ (Real.sqrt (2 * π))⁻¹ := by
-    intro z
-    have hex : Real.exp (-(z ^ 2 / 2)) ≤ 1 := by
-      have h : Real.exp (-(z ^ 2 / 2)) ≤ Real.exp 0 :=
-        Real.exp_le_exp.2 (by have := sq_nonneg z; linarith)
-      rwa [Real.exp_zero] at h
-    have hc : (0:ℝ) ≤ (Real.sqrt (2 * π))⁻¹ := inv_nonneg.2 (by positivity)
-    rw [gaussianPDFReal, NNReal.coe_one]
-    simp only [mul_one, sub_zero, neg_div]
-    exact le_trans (mul_le_mul_of_nonneg_left hex hc) (le_of_eq (mul_one _))
   have hHderiv (y : ℝ) : HasDerivAt H (H y * ((r * a - y) / s ^ 2)) y := by
-    have hid : HasDerivAt (fun w : ℝ ↦ r * w) r y := by
-      simpa using (hasDerivAt_id y).const_mul r
-    have hgy : HasDerivAt g (((0:ℝ) - r) / s) y := by
-      simp only [hgdef]
-      exact ((hasDerivAt_const (c := a) (x := y)).sub hid).div_const s
-    have hcomp : HasDerivAt (fun w : ℝ ↦ gaussianPDFReal 0 1 (g w))
-        (-(g y * gaussianPDFReal 0 1 (g y)) * (((0:ℝ) - r) / s)) y :=
-      (hasDerivAt_gaussianPDFReal_zero_one (g y)).comp y hgy
-    have hprod : HasDerivAt H
-        (-(y * gaussianPDFReal 0 1 y) * gaussianPDFReal 0 1 (g y)
-          + gaussianPDFReal 0 1 y
-            * (-(g y * gaussianPDFReal 0 1 (g y)) * (((0:ℝ) - r) / s))) y :=
-      (hasDerivAt_gaussianPDFReal_zero_one y).mul hcomp
-    have hval : (-(y * gaussianPDFReal 0 1 y) * gaussianPDFReal 0 1 (g y)
-          + gaussianPDFReal 0 1 y
-            * (-(g y * gaussianPDFReal 0 1 (g y)) * (((0:ℝ) - r) / s)))
-        = H y * ((r * a - y) / s ^ 2) := by
-      simp only [hHdef, hgdef]
-      field_simp
-      rw [hs2]
-      ring
-    rw [hval] at hprod
-    exact hprod
+    rw [hs2]
+    exact hasDerivAt_bivariateNormalCondPDF a r y hr
   set D : ℝ → ℝ := fun y ↦ H y * ((r * a - y) / s ^ 3) with hDdef
   have hintEq : ∫ y in Set.Iic b, gaussianPDFReal 0 1 y
         * (gaussianPDFReal 0 1 ((a - r * y) / s) * ((r * a - y) / s ^ 3))
@@ -811,7 +813,7 @@ lemma integral_condDeriv_Iic (a b : ℝ) {r : ℝ} (hr : r ^ 2 < 1) :
           simp only [hHdef]
           rw [mul_assoc]
           exact mul_le_mul_of_nonneg_left
-            (mul_le_mul (hphi0 (g y)) habssub (abs_nonneg _)
+            (mul_le_mul (gaussianPDFReal_zero_one_le_inv_sqrt (g y)) habssub (abs_nonneg _)
               (inv_nonneg.2 (by positivity : (0:ℝ) ≤ Real.sqrt (2 * π))))
             (gaussianPDFReal_nonneg 0 1 y)
       _ ≤ ((Real.sqrt (2 * π))⁻¹ / s ^ 3) * (|r * a| * gaussianPDFReal 0 1 y
@@ -834,126 +836,17 @@ lemma integral_condDeriv_Iic (a b : ℝ) {r : ℝ} (hr : r ^ 2 < 1) :
         (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) (gaussianPDFReal_nonneg 0 4 y)))
     simp only [Real.norm_eq_abs, abs_of_nonneg hbn]
     exact hDom y
-  have huint (n : ℕ) (hn : (-(n:ℝ)) ≤ b) :
-      ∫ y, (Set.Ioc (-(n:ℝ)) b).indicator D y ∂volume = ∫ y in (-(n:ℝ))..b, D y := by
-    rw [intervalIntegral.integral_of_le hn, ← integral_indicator measurableSet_Ioc]
-  have hlim : Tendsto (fun n : ℕ ↦ ∫ y, (Set.Ioc (-(n:ℝ)) b).indicator D y ∂volume)
-      Filter.atTop (𝓝 (∫ y, (Set.Iic b).indicator D y ∂volume)) := by
-    refine tendsto_integral_of_dominated_convergence (fun y ↦ |D y|)
-      (fun m ↦ ((hDcont.measurable).indicator measurableSet_Ioc).aestronglyMeasurable)
-      hDint.abs (fun m ↦ ae_of_all _ fun y ↦ ?_) ?_
-    · by_cases hy : y ∈ Set.Ioc (-(m:ℝ)) b
-      · rw [Set.indicator_of_mem hy, Real.norm_eq_abs]
-      · rw [Set.indicator_of_notMem hy, norm_zero]
-        exact abs_nonneg _
-    · filter_upwards with y
-      by_cases hy : y ≤ b
-      · rw [Set.indicator_of_mem (Set.mem_Iic.2 hy)]
-        obtain ⟨N, hN⟩ := exists_nat_gt (-y)
-        refine Filter.Tendsto.congr'
-          (Filter.eventually_atTop.2 ⟨N, fun k hk ↦ ?_⟩) tendsto_const_nhds
-        change D y = (Set.Ioc (-(k:ℝ)) b).indicator D y
-        have hk' : ((N:ℝ) ≤ (k:ℝ)) := Nat.cast_le.2 hk
-        rw [Set.indicator_of_mem (Set.mem_Ioc.2 ⟨by linarith, hy⟩)]
-      · have hy' : b < y := not_le.1 hy
-        rw [Set.indicator_of_notMem (notMem_Iic.2 hy')]
-        refine Filter.Tendsto.congr'
-          (Filter.eventually_atTop.2 ⟨0, fun k _ ↦ ?_⟩) tendsto_const_nhds
-        change (0:ℝ) = (Set.Ioc (-(k:ℝ)) b).indicator D y
-        rw [Set.indicator_of_notMem
-          (fun hm ↦ absurd ((Set.mem_Ioc.1 hm).2) (not_le.2 hy'))]
-  have hJ (n : ℕ) (hn : (-(n:ℝ)) ≤ b) : ∫ y in (-(n:ℝ))..b, D y = (H b - H (-(n:ℝ))) / s := by
-    have hH'cont : Continuous fun y ↦ H y * ((r * a - y) / s ^ 2) :=
-      hHcont.mul (by fun_prop)
-    have hkey : ∫ y in (-(n:ℝ))..b, H y * ((r * a - y) / s ^ 2)
-        = H b - H (-(n:ℝ)) := by
-      refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := H)
-        (f' := fun y ↦ H y * ((r * a - y) / s ^ 2)) (fun z _ ↦ hHderiv z)
-        (hH'cont.intervalIntegrable _ _)
-    have hsmul : (∫ y in (-(n:ℝ))..b, D y) * s = H b - H (-(n:ℝ)) := by
-      have hp : ∀ y : ℝ, s * D y = H y * ((r * a - y) / s ^ 2) := by
-        intro y
-        simp only [hDdef]
-        field_simp [hs.ne']
-      calc (∫ y in (-(n:ℝ))..b, D y) * s
-          = s * (∫ y in (-(n:ℝ))..b, D y) := mul_comm _ _
-        _ = ∫ y in (-(n:ℝ))..b, H y * ((r * a - y) / s ^ 2) := by
-              rw [← intervalIntegral.integral_const_mul s D]
-              exact intervalIntegral.integral_congr (fun y _ ↦ hp y)
-        _ = H b - H (-(n:ℝ)) := hkey
-    rw [eq_div_iff hs.ne']
-    exact hsmul
-  have hH0 : Tendsto (fun n : ℕ ↦ H (-(n:ℝ))) Filter.atTop (𝓝 0) := by
-    have hcast : Tendsto (fun n : ℕ ↦ (-(n:ℝ))) Filter.atTop Filter.atBot :=
-      Filter.tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop
-    have hexp0 : Tendsto (fun n : ℕ ↦ Real.exp (-(n:ℝ) ^ 2 / 2)) Filter.atTop (𝓝 0) := by
-      have h2 : Tendsto (fun n : ℕ ↦ (-(n:ℝ)) / 2) Filter.atTop Filter.atBot :=
-        (Filter.tendsto_div_const_atBot_of_pos (by norm_num : (0:ℝ) < 2)).mpr
-          (Filter.tendsto_neg_atTop_atBot.comp tendsto_natCast_atTop_atTop)
-      have hle : ∀ n : ℕ, Real.exp (-(n:ℝ) ^ 2 / 2) ≤ Real.exp (-(n:ℝ) / 2) := by
-        intro n
-        refine Real.exp_le_exp.2 ?_
-        rcases Nat.eq_zero_or_pos n with hn | hn
-        · subst hn; simp
-        · have h1 : (1:ℝ) ≤ (n:ℝ) := by exact_mod_cast hn
-          have h3 : (0:ℝ) ≤ (n:ℝ) * ((n:ℝ) - 1) := mul_nonneg (by linarith) (by linarith)
-          nlinarith [h3]
-      exact squeeze_zero (fun n ↦ Real.exp_nonneg _) hle (Real.tendsto_exp_atBot.comp h2)
-    have hle2 : ∀ n : ℕ, H (-(n:ℝ))
-        ≤ (Real.sqrt (2 * π))⁻¹ * ((Real.sqrt (2 * π))⁻¹ * Real.exp (-(n:ℝ) ^ 2 / 2)) := by
-      intro n
-      have h1 : H (-(n:ℝ)) = gaussianPDFReal 0 1 (-(n:ℝ))
-          * gaussianPDFReal 0 1 (g (-(n:ℝ))) := rfl
-      have hpdfn : gaussianPDFReal 0 1 (-(n:ℝ))
-          = (Real.sqrt (2 * π))⁻¹ * Real.exp (-((-(n:ℝ)) ^ 2 / 2)) := by
-        rw [gaussianPDFReal, NNReal.coe_one]
-        simp only [mul_one, sub_zero, neg_div]
-      have hpdfg : gaussianPDFReal 0 1 (g (-(n:ℝ)))
-          = (Real.sqrt (2 * π))⁻¹ * Real.exp (-((g (-(n:ℝ))) ^ 2 / 2)) := by
-        rw [gaussianPDFReal, NNReal.coe_one]
-        simp only [mul_one, sub_zero, neg_div]
-      rw [h1, hpdfn, hpdfg, neg_sq]
-      simp only [neg_div']
-      have hexp2le1 : Real.exp (-(g (-(n:ℝ))) ^ 2 / 2) ≤ 1 := by
-        have h := Real.exp_le_exp.2 (by linarith [sq_nonneg (g (-(n:ℝ)))] :
-          -(g (-(n:ℝ))) ^ 2 / 2 ≤ 0)
-        rwa [Real.exp_zero] at h
-      calc (√(2 * π))⁻¹ * Real.exp (-(n:ℝ) ^ 2 / 2)
-            * ((√(2 * π))⁻¹ * Real.exp (-(g (-(n:ℝ))) ^ 2 / 2))
-          ≤ (√(2 * π))⁻¹ * Real.exp (-(n:ℝ) ^ 2 / 2) * (√(2 * π))⁻¹ :=
-            mul_le_mul_of_nonneg_left (mul_le_of_le_one_right
-              (inv_nonneg.2 (by positivity : (0:ℝ) ≤ Real.sqrt (2 * π)))
-              hexp2le1)
-              (mul_nonneg (inv_nonneg.2 (by positivity : (0:ℝ) ≤ Real.sqrt (2 * π)))
-                (Real.exp_nonneg _))
-        _ = (√(2 * π))⁻¹ * ((√(2 * π))⁻¹ * Real.exp (-(n:ℝ) ^ 2 / 2)) := by ring
-    refine squeeze_zero (fun n ↦ mul_nonneg (gaussianPDFReal_nonneg 0 1 _)
-      (gaussianPDFReal_nonneg 0 1 _)) hle2 ?_
-    simpa [mul_assoc] using
-      hexp0.const_mul ((Real.sqrt (2 * π))⁻¹ * (Real.sqrt (2 * π))⁻¹)
-  have hbN : ∀ n : ℕ, (max 1 (Nat.ceil (-b) + 1) : ℕ) ≤ n → (-(n:ℝ)) ≤ b := by
-    intro n hn
-    have h1 : (Nat.ceil (-b) + 1 : ℕ) ≤ n := le_trans (Nat.le_max_right _ _) hn
-    have h2 : ((Nat.ceil (-b):ℕ):ℝ) + 1 ≤ (n:ℝ) := by
-      rw [← Nat.cast_add_one]
-      exact Nat.cast_le.2 h1
-    have h3 : (-b:ℝ) ≤ ((Nat.ceil (-b):ℕ):ℝ) := Nat.le_ceil (-b)
-    linarith
+  have hH0 : Tendsto H atBot (𝓝 0) :=
+    squeeze_zero
+      (fun y ↦ mul_nonneg (gaussianPDFReal_nonneg 0 1 y) (gaussianPDFReal_nonneg 0 1 (g y)))
+      (fun y ↦ mul_le_of_le_one_right (gaussianPDFReal_nonneg 0 1 y)
+        (gaussianPDFReal_zero_one_le_one (g y)))
+      tendsto_gaussianPDFReal_zero_one_atBot
   have hfinal : ∫ y in Set.Iic b, D y = H b / s := by
-    have h1 := hlim
-    have hlim2 : Tendsto (fun n : ℕ ↦ H b - H (-(n:ℝ))) Filter.atTop (𝓝 (H b)) := by
-      simpa using hH0.const_sub (H b)
-    have h2 : Tendsto (fun n : ℕ ↦ ∫ y in (-(n:ℝ))..b, D y) Filter.atTop (𝓝 (H b / s)) :=
-      Filter.Tendsto.congr'
-        (Filter.eventually_atTop.2 ⟨max 1 (Nat.ceil (-b) + 1), fun n hn ↦
-          (hJ n (hbN n hn)).symm⟩) (hlim2.div_const s)
-    have hE : (fun n : ℕ ↦ ∫ y in (-(n:ℝ))..b, D y)
-        =ᶠ[Filter.atTop] (fun n : ℕ ↦ ∫ y, (Set.Ioc (-(n:ℝ)) b).indicator D y ∂volume) :=
-      Filter.eventually_atTop.2 ⟨max 1 (Nat.ceil (-b) + 1), fun n hn ↦
-        (huint n (hbN n hn)).symm⟩
-    have h3 := tendsto_nhds_unique' (by infer_instance) h1 (Filter.Tendsto.congr' hE h2)
-    rw [integral_indicator measurableSet_Iic] at h3
-    exact h3
+    have h := integral_Iic_of_hasDerivAt_of_tendsto' (a := b) (f := fun y ↦ H y / s) (f' := D)
+      (fun y _ ↦ ((hHderiv y).div_const s).congr_deriv (by simp only [hDdef]; field_simp))
+      hDint.integrableOn (hH0.div_const s)
+    simpa using h
   rw [hintEq, hfinal]
 
 /-- **Plackett's identity**: for `r ^ 2 < 1`, the derivative of `N₂(a, b; ·)` in the correlation
@@ -1110,17 +1003,7 @@ theorem hasDerivAt_bivariateNormalCDF_corr (a b : ℝ) {r : ℝ} (hr : r ^ 2 < 1
               / Real.sqrt (1 - r'' ^ 2) ^ 3 := by
               rw [← mul_div_assoc]
               refine div_le_div_of_nonneg_right ?_ (pow_pos hs'' 3).le
-              have hpdfle : ∀ z : ℝ, gaussianPDFReal 0 1 z ≤ (Real.sqrt (2 * π))⁻¹ := by
-                intro z
-                have hex : Real.exp (-(z ^ 2 / 2)) ≤ 1 := by
-                  have h : Real.exp (-(z ^ 2 / 2)) ≤ Real.exp 0 :=
-                    Real.exp_le_exp.2 (by have := sq_nonneg z; linarith)
-                  rwa [Real.exp_zero] at h
-                have hc : (0:ℝ) ≤ (Real.sqrt (2 * π))⁻¹ := inv_nonneg.2 (by positivity)
-                rw [gaussianPDFReal, NNReal.coe_one]
-                simp only [mul_one, sub_zero, neg_div]
-                exact le_trans (mul_le_mul_of_nonneg_left hex hc) (le_of_eq (mul_one _))
-              exact mul_le_mul (hpdfle _) hab (abs_nonneg _)
+              exact mul_le_mul (gaussianPDFReal_zero_one_le_inv_sqrt _) hab (abs_nonneg _)
                 (inv_nonneg.2 (by positivity : (0:ℝ) ≤ Real.sqrt (2 * π)))
         _ ≤ (Real.sqrt (2 * π))⁻¹ * ((|r| + δ) * |a| + |y|) / σ ^ 3 := by
             refine div_le_div_of_nonneg_left hAnonneg (pow_pos hσ 3) hpow
@@ -1180,38 +1063,6 @@ theorem strictMonoOn_bivariateNormalCDF_corr (a b : ℝ) :
     exact div_pos (mul_pos (gaussianPDFReal_pos 0 1 b one_ne_zero)
       (gaussianPDFReal_pos 0 1 ((a - r * b) / Real.sqrt (1 - r ^ 2)) one_ne_zero))
       (Real.sqrt_pos.2 (sub_pos.2 (hsq1 r hr)))
-
-/-- For `r ^ 2 < 1` the conditional density `y ↦ ϕ(y)·ϕ((b − r·y)/√(1 − r²))` has derivative
-the density itself times `(r·b − y)/(1 − r²)`: the product rule with `ϕ' = −z·ϕ(z)` and
-`(√(1 − r²))² = 1 − r²`. -/
-lemma hasDerivAt_bivariateNormalCondPDF (b r y : ℝ) (hr : r ^ 2 < 1) :
-    HasDerivAt
-      (fun y' : ℝ ↦ gaussianPDFReal 0 1 y' *
-        gaussianPDFReal 0 1 ((b - r * y') / Real.sqrt (1 - r ^ 2)))
-      (gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) *
-        ((r * b - y) / (1 - r ^ 2))) y := by
-  have hr' : (0:ℝ) < 1 - r ^ 2 := by have := sq_nonneg r; linarith
-  have hs2 : (Real.sqrt (1 - r ^ 2)) ^ 2 = 1 - r ^ 2 := Real.sq_sqrt hr'.le
-  have hgy : HasDerivAt (fun y' : ℝ ↦ (b - r * y') / Real.sqrt (1 - r ^ 2))
-      (-r / Real.sqrt (1 - r ^ 2)) y := by
-    simpa using ((hasDerivAt_const y b).sub ((hasDerivAt_id y).const_mul r)).div_const
-      (Real.sqrt (1 - r ^ 2))
-  have hcomp := (hasDerivAt_gaussianPDFReal_zero_one
-    ((b - r * y) / Real.sqrt (1 - r ^ 2))).comp y hgy
-  have hcomp' := hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl)
-  have hval : (-(y * gaussianPDFReal 0 1 y) *
-        gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2))
-      + gaussianPDFReal 0 1 y *
-        (-((b - r * y) / Real.sqrt (1 - r ^ 2) *
-          gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2))) *
-          (-r / Real.sqrt (1 - r ^ 2))))
-      = gaussianPDFReal 0 1 y * gaussianPDFReal 0 1 ((b - r * y) / Real.sqrt (1 - r ^ 2)) *
-        ((r * b - y) / (1 - r ^ 2)) := by
-    field_simp [hr'.ne']
-    rw [hs2]
-    ring
-  refine ((hasDerivAt_gaussianPDFReal_zero_one y).mul hcomp).congr_deriv hval
-    |>.congr_of_eventuallyEq (Filter.Eventually.of_forall fun _ ↦ rfl)
 
 /-- For `r ^ 2 < 1` the conditional density is strictly increasing on `(-∞, r·b]`: its
 derivative there is the positive density `ϕ(y)·ϕ((b − r·y)/√(1 − r²))` times `r·b − y > 0`
