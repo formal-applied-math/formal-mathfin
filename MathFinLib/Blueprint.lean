@@ -407,6 +407,7 @@ import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+import MathFinLib.Probability.Filtering.ZakaiUniqueness
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5434,3 +5435,82 @@ attribute [blueprint "thm:semimartingale-integral"
   the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability
   (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`). -/)]
   MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+attribute [blueprint "def:zakai-equation-singular-control"
+  (title := "Solutions of the Zakai equation with a singular control")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- A signal in a finite-dimensional space with drift $b$ and volatility $\sigma$
+  is moved by a control $\nu$, an adapted right-continuous process with paths of finite variation.
+  It is seen through an observation with drift $g$, which is a Brownian family $B$ under the
+  reference measure. An adapted family $\zeta$ of measures, right-continuous with left limits
+  against bounded continuous functions, solves the Zakai equation if $\zeta_0$ is the initial law
+  moved by $\nu_0$ and if for every $C^2$ test function $\varphi$, bounded with its first two
+  derivatives, almost surely for all $t\le T$,
+  $\zeta_t(\varphi)=\zeta_0(\varphi)+\int_0^t\zeta_s(A_s\varphi)\,ds
+  +\sum_j\int_0^t\zeta_{s-}(\varphi g_j)\,dB^j_s+C_t(\varphi)$.
+  Here $C_t$ is the integral of $\zeta_{s-}(D\varphi)$ against $d\nu$ off the jump times plus the
+  sum of $\zeta_{s-}(\varphi(\cdot+\Delta\nu_s)-\varphi)$ over the jump times. The jump times may
+  accumulate. This is the equation of Calvia and Ferrari, here with coefficients that may depend on
+  the outcome. The integrands $\zeta_{s-}(\varphi g_j)$ are assumed predictable with square
+  integrable paths, which holds when $g$ does not depend on the outcome and $\zeta_{0-}$ is taken
+  to be $\zeta_0$. The filter is not defined, and that it solves the equation is not proved. -/)]
+  MathFinLib.IsZakaiSolution
+
+attribute [blueprint "thm:moving-frame-finite-variation"
+  (title := "A moving frame removes a path of finite variation, jumps included")
+  (statement := /-- Let $a$ be a right-continuous real path of finite variation and $X$ a
+  continuous complex path. Let $u$ be right-continuous with left limits and equal to $X$ plus the
+  control terms $i\int u_{s-}\,da_s$ off the jump times of $a$ and
+  $\sum_s u_{s-}(e^{i\Delta a_s}-1)$ over them. Then
+  $e^{-ia_t}u_t=e^{-ia_t}X_t-\int_{(0,t]}X_s\,d(e^{-ia})_s$. The jump times may accumulate. -/)]
+  MathFinLib.movingFrame
+
+attribute [blueprint "thm:zakai-smoothing-estimate"
+  (title := "The smoothing estimate for the Zakai equation")
+  (statement := /-- Let $T_\varepsilon\mu$ be the convolution of a finite signed measure $\mu$ with
+  a Gaussian density of variance $\varepsilon$, and $J^\varepsilon(\mu)$ the drift of
+  $\|T_\varepsilon\zeta\|^2$ along the Zakai equation at $\zeta=\mu$. If $b$ and $\sigma$ are
+  bounded and Lipschitz and $g$ is bounded and measurable, then
+  $J^\varepsilon(\mu)\le M\,\|T_\varepsilon|\mu|\|^2$ for every $\varepsilon>0$. The constant $M$
+  depends on the dimension, the two Lipschitz constants and the bound of $g$, and not on
+  $\varepsilon$. The estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in
+  Proposition 4.4. -/)]
+  MathFinLib.zakaiForm_le
+
+attribute [blueprint "thm:bounded-smoothing-has-density"
+  (title := "A finite measure with bounded smoothings has a square integrable density")
+  (statement := /-- Let $\zeta$ be a finite measure on a finite-dimensional space, and let the
+  squared $L^2$ norms of its convolutions with Gaussian densities be at most $C$ for all variances
+  $\varepsilon>0$. Then $\zeta$ has a density in $L^2$, and the squared norm of the density is the
+  supremum of these numbers. -/)]
+  MathFinLib.exists_nonneg_density_of_smoothEnergy_le
+
+attribute [blueprint "thm:zakai-density-bound"
+  (title := "Solutions of the Zakai equation have a density in L²")
+  (uses := ["def:zakai-equation-singular-control", "thm:ito-process-by-parts-finite-variation",
+    "thm:moving-frame-finite-variation", "thm:zakai-smoothing-estimate",
+    "thm:bounded-smoothing-has-density"])
+  (statement := /-- Let the coefficients be jointly measurable, adapted and bounded, with $b$ and
+  $\sigma$ Lipschitz in space, let the control be adapted and right-continuous with paths of finite
+  variation, and let the initial law have a density $p_0\in L^2$. If $\zeta$
+  solves the Zakai equation with a singular control, with values in the finite measures, then for
+  each $t\le T$ the measure $\zeta_t$ has almost surely a density $p_t$, and
+  $E\|p_t\|^2\le\|p_0\|^2e^{Mt}$ with $M$ the constant of the smoothing estimate. The path
+  $t\mapsto p_t$ in $L^2$ is not studied. -/)]
+  MathFinLib.density_of_isZakaiSolution
+
+attribute [blueprint "thm:zakai-uniqueness-singular-control"
+  (title := "Zakai uniqueness under singular control")
+  (uses := ["def:zakai-equation-singular-control", "thm:ito-process-by-parts-finite-variation",
+    "thm:moving-frame-finite-variation", "thm:zakai-smoothing-estimate"])
+  (statement := /-- Let the coefficients be jointly measurable, adapted and bounded, with $b$ and
+  $\sigma$ Lipschitz in space, let the control be adapted and right-continuous with paths of finite
+  variation, and let the initial law have a density in $L^2$. Then the Zakai
+  equation has at most one solution with values in the finite measures: two solutions agree almost
+  surely at all times of $[0,T]$. Nothing is assumed about the jump times of the control, so they
+  may accumulate (MF-OP-012, the case left open by Calvia and Ferrari, whose method the proof
+  follows). A jump of the control translates the solution and does not change its $L^2$ norm. Liu
+  (preprint, 18 December 2026) published this remark first, with a proof on paper; the Lean proof
+  was found independently. That the filter is a solution is Theorem 3.4 of Calvia and Ferrari and
+  is not proved here. -/)]
+  MathFinLib.ae_forall_eq_of_isZakaiSolution

@@ -2374,6 +2374,76 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-zakai-uniqueness-singular-control",
+      "name": "Uniqueness for the Zakai Equation with a Singular Control",
+      "description": "A signal in a finite-dimensional Euclidean space has drift b and volatility σ and is moved by a control ν. It is observed with drift g; under a reference measure the observation is a finite Brownian family with continuous paths. The coefficients are jointly measurable, adapted and bounded, may depend on time and on the outcome, and b and σ are Lipschitz in space. The control is adapted and right-continuous with paths of finite variation; its jump times are not restricted and may accumulate. The initial law has a square integrable density. Then the Zakai equation has at most one solution with values in the finite measures: two adapted solutions that are right-continuous with left limits against bounded continuous functions agree almost surely at all times of [0, T]. The integrands ζ_{s-}(φ g_j) of the stochastic integrals are assumed predictable with square integrable paths, which holds when g does not depend on the outcome and the left limit at time zero is taken to be ζ_0. Calvia and Ferrari prove this when the jump times of the control do not accumulate and leave the general case open (catalogued as MF-OP-012).",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Filtering.ZakaiUniqueness\n\nopen MeasureTheory Real Set\nopen scoped ENNReal NNReal\nopen MathFinLib MathFinLib.FilteredIto.CommonNoise\n\ntheorem zakai_uniqueness_singular_control {E : Type*} [NormedAddCommGroup E]\n    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {ι J : Type*} [Fintype ι] [Fintype J] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ P) (T : ℝ≥0) {b : ℝ≥0 → Ω → E → E}\n    {σ : ℝ≥0 → Ω → E → PiLp 2 fun _ : ι ↦ E} {g : ℝ≥0 → Ω → E → EuclideanSpace ℝ J}\n    {ν : ℝ≥0 → Ω → E} {Lb Lσ : ℝ≥0} {Kb Kσ Cg : ℝ}\n    (hS : ZakaiSetting B ℱ b σ g ν Lb Lσ Kb Kσ Cg)\n    (hν : ∀ ω, BoundedVariationOn (fun s ↦ ν s ω) univ)\n    {ξ : Measure E} {p₀ : E → ℝ} (hp : Measurable p₀) (hp0 : ∀ x, 0 ≤ p₀ x)\n    (hp2 : MemLp p₀ 2) (hξ : ξ = volume.withDensity fun x ↦ ENNReal.ofReal (p₀ x))\n    {ζ₁ ζm₁ ζ₂ ζm₂ : ℝ≥0 → Ω → Measure E} [∀ t ω, IsFiniteMeasure (ζ₁ t ω)]\n    [∀ t ω, IsFiniteMeasure (ζm₁ t ω)] [∀ t ω, IsFiniteMeasure (ζ₂ t ω)]\n    [∀ t ω, IsFiniteMeasure (ζm₂ t ω)] (h₁ : IsZakaiSolution hB T b σ g hν ξ ζ₁ ζm₁)\n    (h₂ : IsZakaiSolution hB T b σ g hν ξ ζ₂ ζm₂) :\n    ∀ᵐ ω ∂P, ∀ t ≤ T, ζ₁ t ω = ζ₂ t ω :=\n  ae_forall_eq_of_isZakaiSolution hS hp hp0 hp2 hξ h₁ h₂\n"
+      },
+      "metadata": {
+        "reference": "Calvia and Ferrari, Nonlinear Filtering of Partially Observed Systems Arising in Singular Stochastic Optimal Control (Applied Mathematics & Optimization, 2022), equation (3.8) for the equation and Theorem 4.7 for the case of jump times that do not accumulate; Kurtz and Xiong, Particle representations for a class of nonlinear SPDEs (1999), for the smoothing estimate and the L² method; Liu, Uniqueness for the Zakai equation with accumulating control jumps (preprint, 2026), Theorem 1.1",
+        "citations": [
+          {
+            "key": "CalviaFerrari2022",
+            "locator": "equation (3.8); Theorem 4.7"
+          },
+          {
+            "key": "KurtzXiong1999",
+            "locator": "the L² method, as followed by Calvia and Ferrari in Section 4"
+          },
+          {
+            "key": "Liu2026Zakai",
+            "locator": "Theorem 1.1"
+          },
+          {
+            "key": "XiongXuYang2026",
+            "locator": "Theorem 3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, which is about solutions of the equation. Not proved: that the unnormalised filter solves the equation (Theorem 3.4 of the source), hence that a solution exists; the filter is not defined. The equation, the setting and the density argument are those of Calvia and Ferrari; the smoothing estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in Proposition 4.4. Liu (preprint, 18 December 2026) published a proof of uniqueness for accumulating jump times on paper first, with the remark that it needs: a jump of the control translates the solution, and a translation does not change the L² norm, so the control drops out of the energy identity. The Lean proof was found independently. Theorem 1.1 of Liu's preprint also states that the filter is a solution, quoted from Theorem 3.4 of the source, and that its density has càdlàg paths in L²; neither is proved here. In Lean the control is removed at one frequency at a time by the factor exp(-i⟨l, ν_t⟩), and the energy identity is integrated over the frequencies. Test functions do not depend on time, which gives a larger class of solutions than in the source. The coefficients may depend on the outcome. The total variation of the control is finite on each path and not bounded by a constant, and no moment of the initial law is assumed; the source and Liu assume both. Xiong, Xu and Yang prove uniqueness for path-dependent coefficients with bounded derivatives in space up to order ⌊d/2⌋ + 4, among solutions with a locally bounded moment of order d + 4. Lives in MathFinLib/Probability/Filtering/ZakaiUniqueness.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-zakai-density-bound",
+      "name": "Solutions of the Zakai Equation with a Singular Control Have a Density in L²",
+      "description": "A signal in a finite-dimensional Euclidean space has drift b and volatility σ and is moved by a control ν. It is observed with drift g; under a reference measure the observation is a finite Brownian family with continuous paths. The coefficients are jointly measurable, adapted and bounded, may depend on time and on the outcome, and b and σ are Lipschitz in space. The control is adapted and right-continuous with paths of finite variation; its jump times are not restricted and may accumulate. The initial law has a square integrable density. Let ζ be a solution of the Zakai equation with values in the finite measures. The integrands ζ_{s-}(φ g_j) of the stochastic integrals are assumed predictable with square integrable paths, which holds when g does not depend on the outcome and the left limit at time zero is taken to be ζ_0. Then for each t in [0, T] the measure ζ_t is almost surely absolutely continuous, and the expected squared L² norm of its density is at most ‖p₀‖² exp(M t), where p₀ is the initial density and M depends only on the dimension, the Lipschitz constants of b and σ and the bound of g.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Filtering.ZakaiUniqueness\n\nopen MeasureTheory Real Set\nopen scoped ENNReal NNReal\nopen MathFinLib MathFinLib.FilteredIto.CommonNoise\n\ntheorem zakai_density_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {ι J : Type*} [Fintype ι]\n    [Fintype J] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ P) (T : ℝ≥0)\n    {b : ℝ≥0 → Ω → E → E} {σ : ℝ≥0 → Ω → E → PiLp 2 fun _ : ι ↦ E}\n    {g : ℝ≥0 → Ω → E → EuclideanSpace ℝ J} {ν : ℝ≥0 → Ω → E} {Lb Lσ : ℝ≥0} {Kb Kσ Cg : ℝ}\n    (hS : ZakaiSetting B ℱ b σ g ν Lb Lσ Kb Kσ Cg)\n    (hν : ∀ ω, BoundedVariationOn (fun s ↦ ν s ω) univ)\n    {ξ : Measure E} {p₀ : E → ℝ} (hp : Measurable p₀) (hp0 : ∀ x, 0 ≤ p₀ x)\n    (hp2 : MemLp p₀ 2) (hξ : ξ = volume.withDensity fun x ↦ ENNReal.ofReal (p₀ x))\n    {ζ ζm : ℝ≥0 → Ω → Measure E} [∀ t ω, IsFiniteMeasure (ζ t ω)]\n    [∀ t ω, IsFiniteMeasure (ζm t ω)] (h : IsZakaiSolution hB T b σ g hν ξ ζ ζm) :\n    ∀ t ≤ T, (∀ᵐ ω ∂P, ζ t ω ≪ volume) ∧\n      ∫⁻ ω, (∫⁻ x, (ζ t ω).rnDeriv volume x ^ 2) ∂P\n        ≤ ENNReal.ofReal ((∫ x, p₀ x ^ 2)\n          * exp (zakaiConst (Module.finrank ℝ E) Lb Lσ Cg * t)) :=\n  density_of_isZakaiSolution hS hp hp0 hp2 hξ h\n"
+      },
+      "metadata": {
+        "reference": "Calvia and Ferrari, Nonlinear Filtering of Partially Observed Systems Arising in Singular Stochastic Optimal Control (Applied Mathematics & Optimization, 2022), Propositions 4.4 and 4.5 and Theorem 4.7; Kurtz and Xiong, Particle representations for a class of nonlinear SPDEs (1999), for the smoothing estimate; Liu, Uniqueness for the Zakai equation with accumulating control jumps (preprint, 2026), Theorem 1.1",
+        "citations": [
+          {
+            "key": "CalviaFerrari2022",
+            "locator": "Propositions 4.4 and 4.5; Theorem 4.7"
+          },
+          {
+            "key": "KurtzXiong1999",
+            "locator": "the L² method, as followed by Calvia and Ferrari in Section 4"
+          },
+          {
+            "key": "Liu2026Zakai",
+            "locator": "Theorem 1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The density is the Radon–Nikodym derivative at each fixed time. Not proved: that the densities form an adapted process in L² that is right-continuous with left limits, which Theorem 4.7 of the source states and Liu (preprint, 18 December 2026) states for every control, and that the filter solves the equation. The solution is convolved with a Gaussian density of variance ε; its squared norm grows in expectation at rate at most M, uniformly in ε (zakaiForm_le), and a finite measure whose smoothings are bounded in L² has a density in L² (exists_nonneg_density_of_smoothEnergy_le). The constant M is explicit (zakaiConst). Lives in MathFinLib/Probability/Filtering/ZakaiUniqueness.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

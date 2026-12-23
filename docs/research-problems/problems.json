@@ -947,10 +947,14 @@
       ],
       "background": "Separated problem for singular control under partial observation requires a well-posed filter.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
         "Calvia-Ferrari (AMO 2022): first explicit filtering equations for singular control of the unobservable signal.",
-        "Earlier singular-control-under-partial-observation literature controls the OBSERVED process only (their intro)."
+        "Earlier singular-control-under-partial-observation literature controls the OBSERVED process only (their intro).",
+        "Calvia-Ferrari (AMO 2022), Theorem 4.7: uniqueness and a square integrable density when the jump times do not accumulate.",
+        "Xiong-Xu-Yang (2026), Theorem 3.6: uniqueness for the Zakai equation with coefficients that depend on an observation-predictable process, with bounded derivatives in space up to order floor(d/2)+4, among solutions with a locally bounded moment of order d+4; singular controls are not mentioned.",
+        "Liu (preprint, public 18 December 2026), Theorem 1.1: for every control of Assumption 2.1(iv) of Calvia and Ferrari the unnormalised filter is the unique solution that is right-continuous with left limits in the weak topology, and it has a density with right-continuous paths with left limits in L^2. Existence is quoted from Theorem 3.4 of Calvia and Ferrari.",
+        "For every adapted right-continuous control with paths of finite variation, bounded coefficients with b and sigma Lipschitz and a square integrable initial density: the Zakai equation has at most one measure-valued solution, and it has a square integrable density at each time (proved in this repository; found independently of Liu's preprint, and without a bound on the total variation of the control or a moment of the initial law)."
       ],
       "sources": [
         {
@@ -961,23 +965,56 @@
           "locator": "Introduction (p. 3-4): 'has not yet received attention'; and the paragraph after Theorem 4.7: 'left for future research'",
           "role": "openness",
           "finding": "Both the original gap (now filled by this paper) and the residual accumulating-jump case are stated."
+        },
+        {
+          "id": "liu-zakai-2026",
+          "title": "Liu, Uniqueness for the Zakai equation with accumulating control jumps (GitHub preprint)",
+          "url": "https://github.com/ffxrqyzby954-create/Calvia-Ferrari-Zakai-Equation-Uniqueness/commit/500b5b24b0676744e7ed110e0b7cdfd0894cd7ff",
+          "date": "2026-12-18",
+          "locator": "Theorem 1.1; (2.2), (2.3) and Lemma 3.1",
+          "role": "resolution",
+          "finding": "First answer to the question. Theorem 1.1 states uniqueness for every control of Assumption 2.1(iv) of Calvia and Ferrari and a density with right-continuous paths with left limits in L^2; existence is quoted from Theorem 3.4 of Calvia and Ferrari. The argument rests on the remark that a jump of the control translates the measure and leaves every Gaussian-smoothed L^2 norm unchanged. A second preprint of 22 December 2026 (Accumulating control jumps in the Zakai equation, https://github.com/ffxrqyzby954-create/Accumulating-Jumps-in-the-Zakai-Equation) states the same theorem and removes the jumps by a random translation of the state."
+        },
+        {
+          "id": "xiong-xu-yang",
+          "title": "Xiong-Xu-Yang, Uniqueness and stability of nonlinear filtering equations with unbounded random coefficients",
+          "url": "https://arxiv.org/abs/2609.28985",
+          "date": "2026-09-24",
+          "locator": "Theorem 3.6; Definition 3.1; Assumption A.1",
+          "role": "context",
+          "finding": "Uniqueness of measure-valued solutions when the coefficients depend on an observation-predictable process, by duality with a backward SPDE. Moving a solution back by the control gives an equation of this kind. The theorem then asks for bounded derivatives in space of b, sigma and h up to order floor(d/2)+4 and gives uniqueness among solutions with a locally bounded moment of order d+4. It does not cover Lipschitz b and sigma, a merely measurable h, or an initial law without moments. Statements read, proofs not."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.ae_forall_eq_of_isZakaiSolution",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Filtering/ZakaiUniqueness.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Probability/Filtering/ZakaiUniqueness.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of uniqueness for every adapted right-continuous control with paths of finite variation, of a square integrable density at each time, and of a bound on its second moment. The remark that a jump of the control translates the solution and does not change its L^2 norm is in Liu's preprint of 18 December 2026; it was found here independently on 23 December. The Lean statement asks no bound on the total variation of the control and no moment of the initial law, and the coefficients may depend on the outcome. That the filter solves the equation is Theorem 3.4 of Calvia and Ferrari and is not formalised; neither is the path regularity of the density."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2021-06-08",
         "resolution_searches": [
           "singular stochastic control partial observation filtering explicit not yet been addressed OR remains open arXiv 2025",
           "Calvia Ferrari singular stochastic control partial observation separated problem follow-up filtering singular control 2024 2025",
-          "singular control partial observation unobservable signal filtering Zakai singular control arXiv 2024 2025 2026"
+          "singular control partial observation unobservable signal filtering Zakai singular control arXiv 2024 2025 2026",
+          "arXiv, Crossref, Zenodo and HAL 2026-12-23: Zakai equation uniqueness; Zakai and singular control; singular control and partial observation; OpenAlex and Google Scholar were not available",
+          "Semantic Scholar and OpenCitations 2026-12-23: papers that cite Calvia-Ferrari (4 and 1 records, none on this question)",
+          "GitHub 2026-12-23: repositories of Zhouding Liu (two preprints on this question, 18 and 22 December 2026)"
         ],
         "nearby_results_checked": [
           "Calvia-Ferrari full text",
           "De Angelis dividends partial information (1805.12035, adjacent)",
-          "Adversarial check 2026-11-19: survives. Open status rests on a single authors' remark from 2021; no follow-up located. Low-profile problem; not formalizable without heavy filtering theory."
+          "Adversarial check 2026-11-19: survives. Open status rests on a single authors' remark from 2021; no follow-up located. Low-profile problem; not formalizable without heavy filtering theory.",
+          "Xiong-Xu-Yang 2026 (path-dependent coefficients)",
+          "Crisan-Pardoux (arXiv 2024; Ann. Appl. Probab. 2026; arXiv version read; coefficients that depend on the current observation)",
+          "Davie-Germ-Gyongy 2022 (density for jump diffusions)"
         ],
-        "conclusion": "The drafted claim 'not yet addressed' is outdated since June 2021. Residual accumulating-jump case remains stated open by the authors in 2021; source is five years old, no later paper found closing it."
+        "conclusion": "Solved: the equation has at most one solution with values in the finite measures, for every control with paths of finite variation. Liu (preprint, 18 December 2026) was first: Theorem 1.1 there states that the condition on the jump times in Theorem 4.7 of Calvia and Ferrari is not needed, and that the density has right-continuous paths with left limits in L^2; existence is quoted from Theorem 3.4 of Calvia and Ferrari. Uniqueness, the density at each fixed time and a bound on its second moment are proved in Lean in this repository. That the unnormalised filter is a solution is Theorem 3.4 of Calvia and Ferrari and is not in Lean; the path of densities is not in Lean either."
       },
       "related_problems": [],
       "history": [
@@ -985,22 +1022,29 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "First on paper by Liu (preprint, 18 December 2026); proved in Lean by MathFinLib.ae_forall_eq_of_isZakaiSolution, with no condition on the jump times of the control."
         }
       ],
       "issue_number": 548,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/548",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "ae_forall_eq_of_isZakaiSolution",
+          "density_of_isZakaiSolution",
+          "IsZakaiSolution"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:zakai-uniqueness-singular-control",
-          "needs": [
-            "def:zakai-equation"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs the unnormalised filter and the Zakai equation."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The question is uniqueness when the jump times accumulate, and the theorem gives it among all solutions with values in the finite measures, those with a density included. That the unnormalised filter is one of them is Theorem 3.4 of Calvia and Ferrari and is not formalised. Catedra/MF_OP_012/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
         }
       }
     },

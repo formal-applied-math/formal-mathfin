@@ -481,8 +481,8 @@ area = "valuation/model-free"
 [[node]]
 label = "def:zakai-equation"
 title = "The Zakai equation"
-statement = "The unnormalised filter of a signal observed through Y = ∫ h(X) dt + W under a reference measure, and the Zakai equation it solves: the object of nonlinear filtering under partial information."
-uses = ["def:ito-integral-clm"]
+statement = "The unnormalised filter of a signal observed through Y = ∫ h(X) dt + W under a reference measure, and the Zakai equation it solves: the object of nonlinear filtering under partial information. The equation is in the library as def:zakai-equation-singular-control; the filter is not."
+uses = ["def:zakai-equation-singular-control"]
 area = "statistics"
 
 [[node]]
@@ -530,13 +530,6 @@ title = "Robust American hedging with irregular payoffs"
 statement = "Open (MF-OP-010): whether, under semimartingale-characteristic uncertainty and a non-càdlàg American payoff, the Snell envelopes aggregate and the superhedging duality holds with a minimal hedge."
 uses = ["def:nondominated-model", "def:snell-envelope"]
 area = "valuation/american"
-
-[[node]]
-label = "thm:zakai-uniqueness-singular-control"
-title = "Zakai uniqueness under singular control"
-statement = "Open (MF-OP-012): whether the unnormalised filter is the unique solution of the Zakai equation when the jump times of the singular control accumulate."
-uses = ["def:zakai-equation", "thm:ito-process-by-parts-finite-variation"]
-area = "statistics"
 
 [[node]]
 label = "thm:multidimensional-dividend-boundary"

@@ -119,6 +119,7 @@ graph TD
   survivalProbability["Survival probability of a life aged x"]:::proved
   v3PositionValue["Value of a concentrated-liquidity position"]:::proved
   affineBondPde["Affine bond prices solve the term-structure equation"]:::proved
+  boundedSmoothingHasDensity["A finite measure with bounded smoothings has a square integrable density"]:::proved
   carrMadan["Carr–Madan spanning identity"]:::proved
   changeOfNumeraire["Change of numéraire"]:::proved
   cirBondLoadings["CIR bond-price loadings"]:::proved
@@ -136,6 +137,7 @@ graph TD
   kktSufficiency["Karush–Kuhn–Tucker sufficiency for convex quadratic programs"]:::proved
   martingaleTransform["Martingale transform"]:::proved
   monteCarloConsistency["Consistency of the Monte Carlo sample mean"]:::proved
+  movingFrameFiniteVariation["A moving frame removes a path of finite variation, jumps included"]:::proved
   nondominatedLinftyDuality["The duality l(L^∞) = E' and atomic laws"]:::proved
   panjerRecursion["Panjer recursion"]:::proved
   productPathConditioning["Conditional expectation on an independent product path"]:::proved
@@ -145,6 +147,7 @@ graph TD
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
   universallyMeasurableSection["Jankov–von Neumann: a universally measurable section"]:::proved
   utilityStatePriceDensity["Marginal utility is a state-price density"]:::proved
+  zakaiSmoothingEstimate["The smoothing estimate for the Zakai equation"]:::proved
   americanPrice["The American price of an exercise right"]:::proved
   brownianFamily["Independent Brownian family on a filtration"]:::proved
   bsCallPrice["Canonical Black–Scholes call price"]:::proved
@@ -448,6 +451,7 @@ graph TD
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
   sabrModel["The SABR model absorbed at zero"]:::proved
+  zakaiEquationSingularControl["Solutions of the Zakai equation with a singular control"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
@@ -552,6 +556,8 @@ graph TD
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   varianceSwapJumpBias["The variance swap strip and the jump bias"]:::proved
   vectorMarketPricingLaw["One pricing law in a market driven by several Brownian motions"]:::proved
+  zakaiDensityBound["Solutions of the Zakai equation have a density in L²"]:::proved
+  zakaiUniquenessSingularControl["Zakai uniqueness under singular control"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
   americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
@@ -631,7 +637,6 @@ graph TD
   subgraph frontier_statistics["⏳ frontier · Statistics"]
     marchenkoPasturLaw["The Marchenko–Pastur law"]:::frontier
     zakaiEquation["The Zakai equation"]:::frontier
-    zakaiUniquenessSingularControl["Zakai uniqueness under singular control"]:::frontier
   end
   subgraph frontier_valuationAmerican["⏳ frontier · Valuation · American options and optimal stopping"]
     americanPutPremiumIntegral["The early-exercise premium of the American put"]:::frontier
@@ -1734,6 +1739,9 @@ graph TD
   brownianFamily --> sabrModel
   brownianMotion --> sabrModel
   localItoPathwiseSquareIntegrable --> sabrModel
+  brownianFamily --> zakaiEquationSingularControl
+  brownianMotion --> zakaiEquationSingularControl
+  localItoPathwiseSquareIntegrable --> zakaiEquationSingularControl
   admissibleGain --> bachelierPricingLaw
   boundedReplication --> bachelierPricingLaw
   brownianFamily --> bachelierPricingLaw
@@ -2581,6 +2589,27 @@ graph TD
   pricingMeasure --> vectorMarketPricingLaw
   isometryExtension --> vectorMarketPricingLaw
   vectorMartingaleLawUnique --> vectorMarketPricingLaw
+  brownianFamily --> zakaiDensityBound
+  brownianMotion --> zakaiDensityBound
+  commonFiltrationItoIntegral --> zakaiDensityBound
+  fullHorizonItoIntegral --> zakaiDensityBound
+  localItoPathwiseSquareIntegrable --> zakaiDensityBound
+  zakaiEquationSingularControl --> zakaiDensityBound
+  boundedSmoothingHasDensity --> zakaiDensityBound
+  isometryExtension --> zakaiDensityBound
+  itoProcessByPartsFiniteVariation --> zakaiDensityBound
+  movingFrameFiniteVariation --> zakaiDensityBound
+  zakaiSmoothingEstimate --> zakaiDensityBound
+  brownianFamily --> zakaiUniquenessSingularControl
+  brownianMotion --> zakaiUniquenessSingularControl
+  commonFiltrationItoIntegral --> zakaiUniquenessSingularControl
+  fullHorizonItoIntegral --> zakaiUniquenessSingularControl
+  localItoPathwiseSquareIntegrable --> zakaiUniquenessSingularControl
+  zakaiEquationSingularControl --> zakaiUniquenessSingularControl
+  isometryExtension --> zakaiUniquenessSingularControl
+  itoProcessByPartsFiniteVariation --> zakaiUniquenessSingularControl
+  movingFrameFiniteVariation --> zakaiUniquenessSingularControl
+  zakaiSmoothingEstimate --> zakaiUniquenessSingularControl
   americanPrice --> americanPutBoundaryConvex
   americanPutFreeBoundaryProblem --> americanPutBoundaryConvex
   americanPutValue --> americanPutBoundaryConvex
@@ -2891,7 +2920,7 @@ graph TD
   itoIntegralClm --> stochasticVolterraEquation
   sdeStrongSolution --> stochasticVolterraEquation
   brownianMotion --> supercooledStefanSolution
-  itoIntegralClm --> zakaiEquation
+  zakaiEquationSingularControl --> zakaiEquation
   affineBondPde --> affineTermStructure
   vasicekBondPde --> affineTermStructure
   sdeStrongSolution --> affineTermStructure
@@ -3051,8 +3080,6 @@ graph TD
   bsCall --> varianceGammaCall
   stochasticFubini --> vasicekIntegratedRate
   vasicekShortRateLaw --> vasicekIntegratedRate
-  zakaiEquation --> zakaiUniquenessSingularControl
-  itoProcessByPartsFiniteVariation --> zakaiUniquenessSingularControl
 
   classDef proved fill:#d4edda,stroke:#28a745,color:#111;
   classDef upstream fill:#d9e8f6,stroke:#1f6fb2,color:#111;
@@ -3122,6 +3149,7 @@ graph TD
 | `def:survival-probability` Survival probability of a life aged x | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asurvival-probability%22%20in%3Abody) |
 | `def:v3-position-value` Value of a concentrated-liquidity position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Av3-position-value%22%20in%3Abody) |
 | `thm:affine-bond-pde` Affine bond prices solve the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-bond-pde%22%20in%3Abody) |
+| `thm:bounded-smoothing-has-density` A finite measure with bounded smoothings has a square integrable density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-smoothing-has-density%22%20in%3Abody) |
 | `thm:carr-madan` Carr–Madan spanning identity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acarr-madan%22%20in%3Abody) |
 | `thm:change-of-numeraire` Change of numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Achange-of-numeraire%22%20in%3Abody) |
 | `thm:cir-bond-loadings` CIR bond-price loadings | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-loadings%22%20in%3Abody) |
@@ -3139,6 +3167,7 @@ graph TD
 | `thm:kkt-sufficiency` Karush–Kuhn–Tucker sufficiency for convex quadratic programs | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akkt-sufficiency%22%20in%3Abody) |
 | `thm:martingale-transform` Martingale transform | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transform%22%20in%3Abody) |
 | `thm:monte-carlo-consistency` Consistency of the Monte Carlo sample mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-consistency%22%20in%3Abody) |
+| `thm:moving-frame-finite-variation` A moving frame removes a path of finite variation, jumps included | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amoving-frame-finite-variation%22%20in%3Abody) |
 | `thm:nondominated-linfty-duality` The duality l(L^∞) = E' and atomic laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anondominated-linfty-duality%22%20in%3Abody) |
 | `thm:panjer-recursion` Panjer recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-recursion%22%20in%3Abody) |
 | `thm:product-path-conditioning` Conditional expectation on an independent product path | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-path-conditioning%22%20in%3Abody) |
@@ -3148,6 +3177,7 @@ graph TD
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |
 | `thm:universally-measurable-section` Jankov–von Neumann: a universally measurable section | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniversally-measurable-section%22%20in%3Abody) |
 | `thm:utility-state-price-density` Marginal utility is a state-price density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Autility-state-price-density%22%20in%3Abody) |
+| `thm:zakai-smoothing-estimate` The smoothing estimate for the Zakai equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-smoothing-estimate%22%20in%3Abody) |
 | `def:american-price` The American price of an exercise right | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aamerican-price%22%20in%3Abody) |
 | `def:brownian-family` Independent Brownian family on a filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
 | `def:bs-call-price` Canonical Black–Scholes call price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abs-call-price%22%20in%3Abody) |
@@ -3451,6 +3481,7 @@ graph TD
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
 | `def:sabr-model` The SABR model absorbed at zero | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
+| `def:zakai-equation-singular-control` Solutions of the Zakai equation with a singular control | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Azakai-equation-singular-control%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
@@ -3555,6 +3586,8 @@ graph TD
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:variance-swap-jump-bias` The variance swap strip and the jump bias | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
 | `thm:vector-market-pricing-law` One pricing law in a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-market-pricing-law%22%20in%3Abody) |
+| `thm:zakai-density-bound` Solutions of the Zakai equation have a density in L² | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-density-bound%22%20in%3Abody) |
+| `thm:zakai-uniqueness-singular-control` Zakai uniqueness under singular control | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-uniqueness-singular-control%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
@@ -3657,7 +3690,6 @@ graph TD
 | `thm:variance-gamma-call` Variance-gamma European call | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-gamma-call%22%20in%3Abody) |
 | `thm:vasicek-integrated-rate` The integral of the Vasicek rate from the rate itself | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avasicek-integrated-rate%22%20in%3Abody) |
 | `thm:weak-forward-flow-gaussian` A constant-coefficient weak forward flow is the initial law convolved with a Gaussian | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-forward-flow-gaussian%22%20in%3Abody) |
-| `thm:zakai-uniqueness-singular-control` Zakai uniqueness under singular control | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-uniqueness-singular-control%22%20in%3Abody) |
 <!-- END GENERATED SPINE -->
 
 ## The spine, stage by stage

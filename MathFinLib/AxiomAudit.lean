@@ -7828,3 +7828,35 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsItoProcess.integral_sq
+
+/-! ### The Zakai equation with a singular control (2026-12-23) -/
+
+/-- info: 'MathFinLib.IsZakaiSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsZakaiSolution
+
+/-- info: 'MathFinLib.movingFrame' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.movingFrame
+
+/-- info: 'MathFinLib.zakaiForm_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.zakaiForm_le
+
+/-- info: 'MathFinLib.exists_nonneg_density_of_smoothEnergy_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_nonneg_density_of_smoothEnergy_le
+
+/-- info: 'MathFinLib.density_of_isZakaiSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.density_of_isZakaiSolution
+
+/-- info: 'MathFinLib.ae_forall_eq_of_isZakaiSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_forall_eq_of_isZakaiSolution

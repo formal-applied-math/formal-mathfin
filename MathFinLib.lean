@@ -1580,3 +1580,12 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+-- the Zakai equation of a system with a singular control: energy method and uniqueness
+public import MathFinLib.Probability.Analysis.FiniteMeasureFamily
+public import MathFinLib.Probability.Analysis.MovingFrame
+public import MathFinLib.Probability.Gaussian.GaussianKernel
+public import MathFinLib.Probability.Filtering.SmoothedEnergy
+public import MathFinLib.Probability.Filtering.KernelEstimate
+public import MathFinLib.Probability.Filtering.EnergyIdentity
+public import MathFinLib.Probability.Filtering.ZakaiEquation
+public import MathFinLib.Probability.Filtering.ZakaiUniqueness

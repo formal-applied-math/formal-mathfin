@@ -94,7 +94,7 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)): eighteen records.
-Eleven are open questions and seven are formal resolutions proved here. One is stated in Lean,
+Ten are open questions and eight are formal resolutions proved here. One is stated in Lean,
 closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
@@ -114,7 +114,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-009 | Does the expected signature determine the law of the signature of Brownian motion stopped at a domain exit time? | open | blocked | `def:path-signature`, `def:brownian-signature` | [#545](https://github.com/formal-applied-math/mathfinlib/issues/545) |
 | MF-OP-010 | Robust American hedging duality for non-càdlàg payoffs under semimartingale-characteristic uncertainty | open | blocked | `def:nondominated-model` | [#546](https://github.com/formal-applied-math/mathfinlib/issues/546) |
 | MF-OP-011 | A mimicking Markov martingale for every peacock, Markov for the raw filtration | solved | proved | — | [#547](https://github.com/formal-applied-math/mathfinlib/issues/547) |
-| MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | open | blocked | `def:zakai-equation` | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
+| MF-OP-012 | Uniqueness for the Zakai equation of singular-control filtering when control jumps accumulate | solved | proved | — | [#548](https://github.com/formal-applied-math/mathfinlib/issues/548) |
 | MF-OP-013 | The optimal local control on the free boundary of the dividend problem for n ≥ 2 insurers | open | not one proposition | `def:optimal-dividend-problem` | [#549](https://github.com/formal-applied-math/mathfinlib/issues/549) |
 | MF-OP-014 | The duality l(L^∞) = E' for the robust multi-period binomial model | solved | proved | — | [#550](https://github.com/formal-applied-math/mathfinlib/issues/550) |
 | MF-OP-015 | The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0 | solved | proved | — | [#551](https://github.com/formal-applied-math/mathfinlib/issues/551) |

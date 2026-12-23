@@ -367,7 +367,7 @@ supersedes the text below where the two differ.
 | # | candidate question |
 |---|---|
 | D41 | Pathwise uniqueness for Kushner–Stratonovich / Zakai equations under general observation structures ⚑ |
-| D42 | Promoted as Zakai uniqueness when control jumps accumulate: [MF-OP-012](research-problems/README.md) |
+| D42 | Promoted as Zakai uniqueness when control jumps accumulate, and solved, first on paper by Liu (preprint, 18 December 2026): [MF-OP-012](research-problems/README.md) |
 | D43 | Filtering under model ambiguity: existence of a robust filter for non-dominated prior sets ⚑ |
 
 ### Insurance and actuarial control

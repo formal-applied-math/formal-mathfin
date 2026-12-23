@@ -24,7 +24,7 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 * `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
 * `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. If `u(t) ≤ A + C ∫₀ᵗ u` on
-  `[0, T]` and `u` is bounded above there, then `u(t) ≤ A e^{C t}`.
+  `[0, T]` and `u` is integrable and bounded above there, then `u(t) ≤ A e^{C t}`.
 * `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
 * `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
@@ -94,7 +94,7 @@ theorem iterate_integral_le {u : ℕ → ℝ≥0 → ℝ} {T : ℝ≥0} {K M : �
 equality, so the difference `v = u - A e^{C t}` satisfies `v(t) ≤ C ∫₀ᵗ v`, and iterating this gives
 `v ≤ 0`. -/
 theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (hA : 0 ≤ A) (hC : 0 ≤ C)
-    (hu_int : ∀ t, IntegrableOn u (Set.Ioc 0 t) timeMeasure)
+    (hu_int : IntegrableOn u (Set.Ioc 0 T) timeMeasure)
     (huM : ∀ t ≤ T, u t ≤ M)
     (h : ∀ t ≤ T, u t ≤ A + C * ∫ s in Set.Ioc 0 t, u s ∂timeMeasure) :
     ∀ t ≤ T, u t ≤ A * Real.exp (C * t) := by
@@ -112,12 +112,14 @@ theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (
       intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ A * Real.exp (C * x))
         (fun x _ ↦ ((hasDerivAt_const_mul C).exp.const_mul A).congr_deriv (by ring))
         (Continuous.intervalIntegrable (by fun_prop) _ _), mul_zero, Real.exp_zero, mul_one]
+  have hu (t : ℝ≥0) (ht : t ≤ T) : IntegrableOn u (Set.Ioc 0 t) timeMeasure :=
+    hu_int.mono_set (Set.Ioc_subset_Ioc_right ht)
   intro t ht
   have hv := iterate_integral_le (u := fun _ s ↦ u s - A * Real.exp (C * s)) (T := T) (M := M) hC
-    (fun _ t _ ↦ (hu_int t).sub (hc t))
+    (fun _ t ht ↦ (hu t ht).sub (hc t))
     (fun t ht ↦ (sub_le_self _ (mul_nonneg hA (Real.exp_pos _).le)).trans (huM t ht))
     fun _ t ht ↦ by
-      rw [integral_sub (hu_int t) (hc t), mul_sub, hexp]
+      rw [integral_sub (hu t ht) (hc t), mul_sub, hexp]
       linarith [h t ht]
   have hlim : Tendsto (fun n : ℕ ↦ M * ((C * t) ^ n / n.factorial)) atTop (𝓝 0) := by
     simpa using (FloorSemiring.tendsto_pow_div_factorial_atTop (C * (t : ℝ))).const_mul M

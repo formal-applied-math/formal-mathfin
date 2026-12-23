@@ -47,10 +47,13 @@ difference quotient, and the Riemann sums are against a path that is only contin
 
 * `measurable_uncurry_of_rightContinuous`: joint measurability of a right-continuous process.
 * `countable_leftJumpSet`, `vectorMeasure_singleton_eq_jump`: the jumps are the atoms.
+* `stronglyMeasurable_jump`, `summable_norm_jump`: the jumps are measurable in time and absolutely
+  summable.
 * `hasSum_leftJumpSet`: the splitting into jumps and the rest, for a general pairing.
 * `setIntegral_differenceQuotient`, `vectorMeasure_comp_eq_withDensity`: the chain rule with jumps,
   for the path and for the measure.
 * `vectorMeasure_clm_comp`, `setIntegral_clm_comp`: linear images of a path.
+* `jump_inner`, `leftJumpSet_inner_subset`: the jumps of a component `⟪l, ν⟫`.
 * `exists_unifPart_lt_le`: every time in `(0, T]` lies in one cell of the uniform partition.
 * `tendsto_sum_mul_sub_of_boundedVariationOn`: the limit of the Riemann sums.
 
@@ -140,6 +143,12 @@ lemma countable_leftJumpSet {ν : ℝ≥0 → E} (hν : BoundedVariationOn ν un
   hν.countable_not_continuousAt.mono fun s hs ↦
     show ¬ ContinuousAt ν s from fun hc ↦ hs hc.continuousWithinAt.leftLim_eq
 
+/-- The jump of a path of finite variation is a measurable function of the time. -/
+lemma stronglyMeasurable_jump {ν : ℝ≥0 → E} (hν : BoundedVariationOn ν univ) :
+    StronglyMeasurable ν.jump := by
+  rw [funext (jump_eq_sub_leftLim ν)]
+  exact hν.stronglyMeasurable.sub hν.leftLim.stronglyMeasurable
+
 variable [CompleteSpace E]
 
 /-- A path that is continuous on `[0, T]` is integrable on `(0, t]` against a path of finite
@@ -165,6 +174,15 @@ lemma vectorMeasure_singleton_eq_jump {ν : ℝ≥0 → E} (hν : BoundedVariati
     (hr : ∀ t, ContinuousWithinAt ν (Ici t) t) (s : ℝ≥0) :
     hν.vectorMeasure {s} = ν.jump s := by
   rw [hν.vectorMeasure_singleton, rightLim_eq_self hr, jump_eq_sub_leftLim]
+
+/-- The jumps of a right-continuous path of finite variation are absolutely summable, over all times
+at once. -/
+lemma summable_norm_jump {ν : ℝ≥0 → E} (hν : BoundedVariationOn ν univ)
+    (hr : ∀ t, ContinuousWithinAt ν (Ici t) t) : Summable fun s ↦ ‖ν.jump s‖ := by
+  have h := tsum_meas_le_meas_iUnion_of_disjoint hν.vectorMeasure.variation
+    (fun s : ℝ≥0 ↦ measurableSet_singleton s) fun s r hsr ↦ disjoint_singleton.2 hsr
+  simp only [VectorMeasure.variation_apply_singleton, vectorMeasure_singleton_eq_jump hν hr] at h
+  simpa only [toReal_eNorm] using ENNReal.summable_toReal (h.trans_lt (measure_lt_top _ _)).ne
 
 /-- **Atoms and the rest, for a general pairing.** The integral over `(0, t]` is the integral off
 the jump times plus a convergent sum over the jump times. -/
@@ -511,5 +529,37 @@ theorem tendsto_sum_mul_sub_of_boundedVariationOn {v : ℝ≥0 → ℝ} (hv : Bo
         nlinarith
 
 end Riemann
+
+section Component
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ν : ℝ≥0 → E}
+
+/-- The component `⟪l, ν⟫` of a path of finite variation has finite variation. -/
+lemma boundedVariationOn_inner (hν : BoundedVariationOn ν univ) (l : E) :
+    BoundedVariationOn (fun s ↦ ⟪l, ν s⟫) univ :=
+  (innerSL ℝ l).lipschitzWith.comp_boundedVariationOn hν
+
+/-- The component `⟪l, ν⟫` of a right-continuous path is right-continuous. -/
+lemma continuousWithinAt_inner (hr : ∀ t, ContinuousWithinAt ν (Ici t) t) (l : E) (t : ℝ≥0) :
+    ContinuousWithinAt (fun s ↦ ⟪l, ν s⟫) (Ici t) t :=
+  (innerSL ℝ l).continuous.continuousAt.comp_continuousWithinAt (hr t)
+
+variable [FiniteDimensional ℝ E]
+
+/-- The jumps of `⟪l, ν⟫`. -/
+lemma jump_inner (hν : BoundedVariationOn ν univ) (l : E) (s : ℝ≥0) :
+    Function.jump (fun s ↦ ⟪l, ν s⟫) s = ⟪l, ν.jump s⟫ := by
+  have := FiniteDimensional.completeSpace ℝ E
+  have h : (fun s ↦ ⟪l, ν s⟫).leftLim s = ⟪l, ν.leftLim s⟫ :=
+    leftLim_comp_of_continuous (innerSL ℝ l).continuous (hν.tendsto_leftLim s)
+  rw [jump_eq_sub_leftLim, jump_eq_sub_leftLim, h, inner_sub_right]
+
+/-- A jump time of the component `⟪l, ν⟫` is a jump time of the path. -/
+lemma leftJumpSet_inner_subset (hν : BoundedVariationOn ν univ) (l : E) :
+    (leftJumpSet fun s ↦ ⟪l, ν s⟫) ⊆ leftJumpSet ν := fun s hs ↦ by
+  rw [mem_leftJumpSet_iff, jump_inner hν] at hs
+  exact mem_leftJumpSet_iff.2 fun h ↦ hs (by rw [h, inner_zero_right])
+
+end Component
 
 end MathFinLib

@@ -78,6 +78,7 @@ public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
+public import MathFinLibExamples.Applications.AccumulatingPayouts
 public import MathFinLibExamples.Tour
 
 /-!
@@ -242,4 +243,7 @@ Each application states what the library supplies and what it does not.
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
+* `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
+  dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without
+  business risk and reports it is the first estimate moved down by the amount paid.
 -/
