@@ -11,7 +11,7 @@ import time
 
 from tools.replay import interactive, queue
 from .formalize import assess, shared_levels, sweep_evidence
-from .session import Notebook, encoded, locked, read
+from .session import Notebook, Spent, encoded, locked, read
 
 
 def design(book: Notebook, wait: int) -> Path | None:
@@ -64,7 +64,7 @@ def promote(book: Notebook, chosen: Path) -> Path:
     jobs = book.root / "jobs"
     record = evidence(book, chosen)
     if record["solve_limit"] < 8:
-        raise ValueError("Insufficient budget for two searches, synthesis, author, three readings and challenge")
+        raise Spent("Too few calls are left for two searches, synthesis, author, three readings and challenge")
     with tempfile.TemporaryDirectory(dir=book.root) as tmp:
         work = Path(tmp) / "jobs"
         dst = work / "investigation"

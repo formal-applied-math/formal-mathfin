@@ -281,7 +281,7 @@ def fetch_issues(repo: str = REPO) -> list[Issue]:
         ["gh", "api", "--paginate", f"repos/{repo}/issues?state=all&per_page=100",
          "--jq", ".[] | {number, title, state, body, labels: [.labels[].name], "
                  "is_pr: (.pull_request != null)}"],
-        check=True, capture_output=True, text=True).stdout
+        check=True, capture_output=True, text=True, timeout=600).stdout
     return [_issue(json.loads(line)) for line in raw.splitlines() if line.strip()]
 
 

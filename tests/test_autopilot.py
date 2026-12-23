@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from tools.autopilot import desk, report, runner
+from tools.discovery import session
 from tools.replay import engine, integrate, interactive, queue
 
 BASE, HEAD = "a" * 40, "b" * 40
@@ -46,7 +47,7 @@ def turn(book: Path, role: str, state: str = "turn_completed", **extra) -> None:
 
 def job(book: Path, phase: str, **extra) -> None:
     write(book / "jobs/investigation/state.json",
-          dict(phase=phase, calls=1, round=1, note="", source="round-1/source.patch") | extra)
+          dict(phase=phase, calls=0, round=1, note="", source="round-1/source.patch") | extra)
 
 
 def plays(monkeypatch, *acts):
@@ -108,7 +109,7 @@ def test_a_request_the_planner_cannot_accept_is_set_aside(home, monkeypatch):
 
 def test_a_refused_call_waits_longer_each_time_and_is_never_a_fault(home, monkeypatch):
     def refuse(book):
-        (book / f"refused-{1 + len(list(book.glob('refused-*')))}-select").mkdir()
+        write(book / f"refused-{1 + len(list(book.glob('refused-*')))}-select/refusal.json", dict(cost_usd=0, commands=0))
         raise engine.Refused("usage limit")
 
     calls, waits = plays(monkeypatch, refuse), []
@@ -313,8 +314,8 @@ def test_a_base_that_cannot_be_prepared_is_a_wait_and_not_a_crash(home, monkeypa
 
 def test_a_long_wait_keeps_its_start_while_the_figures_move(home):
     queue.write(home / "idle.json", json.dumps(dict(since="Monday", why="34 GB of disk is free")).encode())
-    assert runner.since(home, "33 GB of disk is free", 0) == "Monday"
-    assert runner.since(home, "The inbox is empty", 0) != "Monday"
+    assert runner.since(runner.idle(home), "33 GB of disk is free", 0) == "Monday"
+    assert runner.since(runner.idle(home), "The inbox is empty", 0) != "Monday"
 
 
 def test_a_recheck_waits_for_main_to_build_and_for_the_compiler(advanced, monkeypatch):
@@ -371,7 +372,7 @@ def test_a_recheck_never_needs_two_images(home, monkeypatch):
     assert held == [image + BASE] and {p.name for p in (home / "work").iterdir()} == {BASE, HEAD}
 
 
-@pytest.mark.parametrize("free,present,starts", [(35, False, False), (36, False, True), (11, True, True)])
+@pytest.mark.parametrize("free,present,starts", [(39, False, False), (40, False, True), (11, True, True)])
 def test_an_image_is_pulled_only_with_room_for_it(tmp_path, monkeypatch, free, present, starts):
     pulls = []
     write(tmp_path / "config.json", dict(contributor="A Person"))
@@ -381,15 +382,150 @@ def test_an_image_is_pulled_only_with_room_for_it(tmp_path, monkeypatch, free, p
     if starts:
         assert desk.references(tmp_path, BASE) == tmp_path / "work" / BASE
     else:
-        with pytest.raises(RuntimeError, match="needs 26 GB, and 35 GB of disk is free with 10 GB to keep"):
+        with pytest.raises(RuntimeError, match="needs 30 GB, and 39 GB of disk is free with 10 GB to keep"):
             desk.references(tmp_path, BASE)
     assert bool(pulls) == starts
+
+
+def tick(home: Path, monkeypatch) -> int:
+    monkeypatch.setattr("sys.argv", ["autopilot", "tick", str(home)])
+    return runner.main()
+
+
+def test_a_receipt_cut_by_a_power_failure_still_counts_and_blocks_nothing(home, monkeypatch):
+    def lose(book):
+        turn(book, "propose-1", cost_usd=0.5)
+        job(book, "interrupted", calls=1)
+        (book / "jobs/investigation/round-1").mkdir()
+        (book / "jobs/investigation/round-1/receipt.json").write_text("")
+        return 2
+
+    plays(monkeypatch, lose)
+    assert tick(home, monkeypatch) == 0 and only(home)["outcome"] == "interrupted"
+    assert runner.status(home)["week"] == dict(calls=2, usd=0.5 + desk.UNKNOWN_USD)
+
+
+def test_every_paid_call_is_charged_whatever_became_of_it(tmp_path):
+    book = tmp_path / "one"
+    turn(book, "propose-1", cost_usd=0.25)
+    turn(book, "select", "timeout", cost_usd=None)                   # Cut off, so no bill arrived.
+    write(book / "turn-draft-1/reservation.json", {})                # Lost with the machine.
+    job(book, "calling", calls=3)                                    # One of the three left nothing.
+    write(book / "jobs/investigation/round-1/receipt.json", dict(cost_usd=1))
+    write(book / "jobs/investigation/round-1/reuse.receipt.json", {"state": "turn_completed"})   # Codex
+    write(book / "jobs/investigation/refused-1-round-1/refusal.json", dict(cost_usd=7.5, commands=40))
+    write(book / "jobs/investigation/round-1/refused-1-economics.json", dict(cost_usd=0, commands=0))
+    # What an author writes in its own workspace is no receipt.
+    write(book / "jobs/investigation/round-1/src/x.receipt.json", dict(cost_usd=99))
+    unknown = desk.UNKNOWN_USD
+    assert sorted(usd for _, usd in desk.paid(book)) == sorted([0.25, unknown, unknown, unknown, 1, 0, 7.5])
+
+
+def test_a_provider_that_cuts_off_paid_work_is_not_asked_for_ever(home, monkeypatch):
+    def cut(book):
+        n = 1 + len(list(book.glob("jobs/investigation/refused-*")))
+        job(book, "author")
+        write(book / f"jobs/investigation/refused-{n}-round-1/refusal.json", dict(cost_usd=2, commands=9))
+        raise engine.Refused("usage limit")
+
+    calls = plays(monkeypatch, cut)
+    monkeypatch.setattr(runner.queue, "batch_budget", lambda jobs: ({}, 9))
+    for _ in range(3):
+        runner.tick(home)
+        name, record = next(iter(desk.records(home).items()))
+        if record["stage"] != "closed":
+            assert "usage limit" in runner.status(home)["open"][name]["waiting"]["why"]
+            desk.save(home, name, record, not_before=0)
+    assert len(calls) == 3 and only(home)["outcome"] == "stuck" and desk.spending(home, time.time())["usd"] == 6
+
+
+def test_a_stop_given_while_main_is_prepared_is_obeyed(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: turn(b, "propose-1") or 2)
+
+    def slow(folder, base):
+        runner.pause(folder, True)
+        return folder / "work" / base
+
+    monkeypatch.setattr(desk, "references", slow)
+    runner.tick(home)
+    assert not calls and runner.status(home)["stopped"]
+    runner.pause(home, False)
+    runner.tick(home)
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("spend", ["queue", "design"])
+def test_a_spent_budget_is_an_ordinary_ending(home, monkeypatch, spend):
+    def run(book):
+        if spend == "design":
+            raise session.Spent("The design budget is used up")
+        job(book, "author", note="Rework the last source")
+        return 3
+
+    plays(monkeypatch, run)
+    monkeypatch.setattr(runner.queue, "batch_budget", lambda jobs: ({}, 0))
+    for _ in range(4):
+        runner.tick(home)
+    assert {r["outcome"] for r in desk.records(home).values()} == {"exhausted"} and not desk.fault_run(home)
+
+
+def test_evidence_that_changed_ends_the_recheck_without_a_patch(advanced, monkeypatch):
+    def changed(*args):
+        raise ValueError("Assignment, controller, index or base changed")
+
+    monkeypatch.setattr(runner.queue, "check_state", changed)
+    assert tick(advanced, monkeypatch) == 0
+    assert only(advanced)["outcome"] == "stale" and "patch" not in only(advanced)
+
+
+def test_an_unreachable_main_holds_a_finished_proof(advanced, monkeypatch):
+    def fail():
+        raise subprocess.TimeoutExpired("git fetch", 300)
+
+    monkeypatch.setattr(desk, "fetch", lambda: BASE if not desk.records(advanced) else fail())
+    assert tick(advanced, monkeypatch) == 0
+    (shown,) = runner.status(advanced)["open"].values()
+    assert shown["stage"] == "recheck" and "Cannot reach main" in shown["waiting"]["why"]
+
+
+def test_docker_that_does_not_answer_forgets_no_image(home, monkeypatch):
+    monkeypatch.setattr(desk.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(
+        cmd, 1, "", "Cannot connect to the Docker daemon"))
+    images = ["ghcr.io/formal-applied-math/mathfinlib-verify:" + HEAD]
+    write(home / "images.json", images)
+    assert tick(home, monkeypatch) == 0
+    assert json.loads((home / "images.json").read_text()) == images
+    assert "Docker does not answer" in runner.status(home)["idle"]["why"]
+
+
+def test_housekeeping_resumes_after_a_cut_and_slims_what_is_closed(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: write(b / "jobs/investigation/round-1/src/A.lean", 1)
+                  or write(b / "jobs/investigation/round-1/compiler/original/A.lean", 1)
+                  or write(b / "jobs/investigation/round-1/source.patch", 1) or job(b, "blocked") or 3)
+    (home / "work" / HEAD / "mathlib").mkdir(parents=True)            # Its index had already moved.
+    (home / "work/tmpabc").mkdir()
+    runner.tick(home)
+    assert len(calls) == 1 and not (home / "work" / HEAD).exists() and not (home / "work/tmpabc").exists()
+    left = {p.name for p in home.glob("work/*/jobs/investigation/round-1/*")}
+    assert left == {"compiler", "source.patch"}
+
+
+def test_a_new_request_under_a_used_name_is_answered(home, monkeypatch):
+    plays(monkeypatch, lambda b: write(b / "declined.json", dict(assessment="Known.")) or 3)
+    request(home, "kelly")
+    runner.tick(home)
+    assert not (home / "inbox/kelly/problem.txt").exists()
+    (home / "inbox/kelly/remit.txt").write_text("Another question.")
+    runner.tick(home)
+    assert "Rename the folder" in (home / "inbox/kelly/problem.txt").read_text()
 
 
 def test_two_runners_cannot_share_a_folder(home, capsys, monkeypatch):
     with desk.locked(home):
         monkeypatch.setattr("sys.argv", ["autopilot", "tick", str(home)])
         assert runner.main() == 0
+        monkeypatch.setattr("sys.argv", ["autopilot", "acknowledge", str(home)])
+        assert runner.main() == 1  # It was not done, and says so.
     assert "another runner" in capsys.readouterr().out
 
 

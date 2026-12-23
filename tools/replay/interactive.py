@@ -310,14 +310,14 @@ def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: byt
                 checks=sum(r["exit"] in (0, 1) for r in responses),
                 successful_checks=sum(r["exit"] == 0 for r in responses),
                 input_patch_sha256=author.sha(prior))
-    (out / "receipt.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    author.write(out / "receipt.json", (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode())
     return data
 
 
 def set_aside(out: Path, data: dict) -> str:
     """Keep the record of a refused call, and free its folder for the call that replaces it."""
     n = 1 + sum(1 for _ in out.parent.glob(f"refused-*-{out.name}"))
-    (out / "refusal.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    author.write(out / "refusal.json", (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode())
     out.rename(out.with_name(f"refused-{n}-{out.name}"))
     return f"{data['engine']} refused the call: {data['failure'][:300]}"
 

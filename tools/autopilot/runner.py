@@ -39,10 +39,6 @@ def mark(book: Path) -> str:
     return json.dumps([{str(p.relative_to(book)): queue.digest(p) for p in done}, step], sort_keys=True)
 
 
-def refusals(book: Path) -> int:
-    return sum(1 for p in book.rglob("refus*") if p.name.startswith("refused-"))
-
-
 def running(book: Path) -> bool:
     """An operator, or a child that outlived its runner, may still hold the notebook."""
     try:
@@ -66,20 +62,23 @@ def ending(book: Path) -> tuple[str, str] | None:
             return "interrupted", data.get("note", "")
         return ("ready", "") if phase == "maintainer_review" else None
     lost = [p.parent.name for p in book.glob("turn-*/reservation.json")
-            if not (p.parent / "receipt.json").exists()]
+            if not desk.loads(p.parent / "receipt.json")]
     if lost:
         return "interrupted", "No answer was saved for " + ", ".join(lost)
     failed = [p.parent.name for p in book.glob("turn-*/receipt.json")
-              if json.loads(p.read_text())["state"] != "turn_completed"]
+              if desk.loads(p).get("state") != "turn_completed"]
     return ("interrupted", "The model failed at " + ", ".join(failed)) if failed else None
 
 
 def choose(home: Path, cfg: dict, now: float, base: str, context: Path) -> dict | None:
     """The next usable request, or a standing question. A bad request never blocks the ones behind it."""
+    for name in desk.reused(home):
+        set_aside(home, name, ValueError("This name belongs to an earlier investigation. Rename the folder"))
     for folder in desk.waiting(home):
         try:
             topic, source, exclude = desk.request(folder)
-            return dict(name=folder.name, area=None, topic=topic, source=source, exclude=exclude)
+            return dict(name=folder.name, area=None, topic=topic, source=source, exclude=exclude,
+                        inquiry=desk.inquiry(folder))
         except (ValueError, OSError) as e:
             set_aside(home, folder.name, e)
     if not cfg["standing"]:
@@ -140,7 +139,8 @@ def begin(home: Path, cfg: dict, now: float) -> str:
         set_aside(home, name, e)
         raise Idle(f"The request {name} was set aside") from e
     desk.save(home, name, dict(opened=now, stage="research", base=base, area=task["area"],
-                               source=bool(task["source"]), stalls=0, refused=0, not_before=0))
+                               source=bool(task["source"]), inquiry=task.get("inquiry"), stalls=0, refused=0,
+                               not_before=0))
     say(name, f"started on {base[:12]}")
     return name
 
@@ -151,47 +151,73 @@ def close(home: Path, name: str, record: dict, outcome: str, reason: str = "", p
     if chosen.exists():
         record["module"] = json.loads(chosen.read_text())["proposal"]["module"]
     record.update(stage="closed", outcome=outcome, reason=reason, closed=time.time())
+    record.pop("waiting", None)
     report.deliver(home, name, record, book, patch)
     desk.save(home, name, record)
+    desk.slim(book)
     say(name, f"closed: {outcome}. {home / 'outbox' / name / 'REPORT.md'}")
+
+
+def hold(home: Path, name: str, record: dict, why: str, **changes) -> None:
+    """The open investigation waits. ``status`` says for what and since when."""
+    waiting = dict(since=since(record.get("waiting"), why, time.time()), why=why[:600])
+    desk.save(home, name, record, waiting=waiting, **changes)
+    say(name, why)
+
+
+def exhausted(book: Path) -> bool:
+    """No call is left for a step that needs one. This is an ordinary ending, not a fault."""
+    state = desk.loads(book / "jobs/investigation/state.json")
+    return state.get("phase") in {"author", "panel", "explore", "challenge"} and queue.batch_budget(book / "jobs")[1] <= 0
 
 
 def research(home: Path, cfg: dict, name: str, record: dict) -> None:
     book = home / "work" / name
-    if (book / "STOP").exists() or running(book):
-        say(name, "held by an operator")
+    if any((folder / "STOP").exists() for folder in (home, book)) or running(book):
+        hold(home, name, record, "Held by an operator")
         return
-    before, refused, note, busy, code = mark(book), refusals(book), "", False, None
+    before, refused, note, busy, code = mark(book), len(desk.refusals(book)), "", False, None
     try:
         code = cycle.run(book, cfg["wait_lean"])
     except BUSY as e:
         busy, note = True, str(e)
+    except session.Spent as e:
+        close(home, name, record, "exhausted", str(e))
+        return
     except FAILURES as e:
         note = f"{type(e).__name__}: {e}"
     done = ending(book)
     if done and done[0] == "ready":
+        record.pop("waiting", None)
         desk.save(home, name, record, stage="recheck", finished=time.time(), stalls=0, not_before=0)
         say(name, "advanced by its readers, now checking it on main")
     elif done:
         close(home, name, record, *done)
     elif (book / "STOP").exists():
-        say(name, "paused by an operator")
-    elif refusals(book) > refused:
+        hold(home, name, record, "Held by an operator")
+    elif len(desk.refusals(book)) > refused:
+        if sum(desk.begun(desk.loads(p)) for p in desk.refusals(book)) >= STALLS:
+            close(home, name, record, "stuck", f"The provider cut off {STALLS} calls that had begun work. {note}")
+            return
         count = record["refused"] + 1
         wait = min(BACKOFF * 2 ** (count - 1), LONGEST)
-        desk.save(home, name, record, refused=count, not_before=time.time() + wait)
-        say(name, f"the provider refused the call, next attempt in {wait // 60} minutes")
+        hold(home, name, record, f"The provider refused the call. Attempt {count + 1} comes in {wait // 60} "
+             f"minutes. {note}", refused=count, not_before=time.time() + wait)
     elif code == 3 and not (book / "jobs").exists():
         close(home, name, record, "design rejected")
-    elif mark(book) != before or busy:
+    elif code is not None and exhausted(book):
+        close(home, name, record, "exhausted", "Every call was used before the work was complete.")
+    elif busy:
+        hold(home, name, record, f"Waiting for Lean. {note}", stalls=0, refused=0)
+    elif mark(book) != before:
+        record.pop("waiting", None)
         desk.save(home, name, record, stalls=0, refused=0)
         say(name, note or "paused with progress")
     else:
         state = book / "jobs/investigation/state.json"
         note = note or (json.loads(state.read_text()).get("note", "") if state.exists() else "")
         stalls = record["stalls"] + 1
-        desk.save(home, name, record, stalls=stalls)
-        say(name, f"no progress ({stalls} of {STALLS}). {note}")
+        hold(home, name, record, f"No progress ({stalls} of {STALLS}). {note}", stalls=stalls)
         if stalls >= STALLS:
             close(home, name, record, "stuck", note)
 
@@ -200,11 +226,20 @@ def finish(home: Path, cfg: dict, name: str, record: dict) -> None:
     """Main moves while a proof is written. Deliver only what was verified on the newest build."""
     book = home / "work" / name
     job = book / "jobs/investigation"
-    state = json.loads((job / "state.json").read_text())
-    queue.check_state(job, queue.read_job(job), state)
-    folder = job / f"round-{state['round']}"
-    verified = (folder / "verified.patch").read_bytes()
-    head = desk.fetch()
+    try:
+        state = json.loads((job / "state.json").read_text())
+        queue.check_state(job, queue.read_job(job), state)
+        folder = job / f"round-{state['round']}"
+        verified = (folder / "verified.patch").read_bytes()
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        # The evidence no longer matches its record, so no patch is handed over as verified.
+        close(home, name, record, "stale", f"{e}. The last patch is under {job}")
+        return
+    try:
+        head = desk.fetch()
+    except FAILURES as e:
+        hold(home, name, record, f"Cannot reach main. {e}")
+        return
     if head == record["base"]:
         close(home, name, dict(record, head=head), "ready", patch=verified)
         return
@@ -230,7 +265,7 @@ def finish(home: Path, cfg: dict, name: str, record: dict) -> None:
         with interactive.WaitBudget(cfg["wait_lean"], lambda: (home / "STOP").exists()).active():
             recheck.recheck(again, job / state["source"], out)
     except BUSY as e:
-        say(name, f"waiting for Lean. {e}")
+        hold(home, name, record, f"Waiting for Lean. {e}")
     except integrate.ScopeError as e:
         close(home, name, record, "merge by hand", str(e), verified)
     except integrate.Rejected as e:
@@ -238,8 +273,8 @@ def finish(home: Path, cfg: dict, name: str, record: dict) -> None:
     except FAILURES as e:
         # Main may have no finished build yet, which resolves by itself. A check that ran and broke
         # gets three tries, because each one takes the shared compiler for many minutes.
-        desk.save(home, name, record, stalls=record["stalls"] + started)
-        say(name, f"cannot check on main yet. {type(e).__name__}: {e}")
+        hold(home, name, record, f"Cannot check on main yet. {type(e).__name__}: {e}",
+             stalls=record["stalls"] + started)
         if late or record["stalls"] >= STALLS:
             close(home, name, record, "not rechecked", str(e), verified)
     else:
@@ -251,9 +286,8 @@ def idle(home: Path) -> dict | None:
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def since(home: Path, why: str, now: float) -> str:
+def since(last: dict | None, why: str, now: float) -> str:
     """The first tick that gave this reason, whatever its figures, so a wait that never ends is visible."""
-    last = idle(home)
     if last and re.sub(r"\d", "", last["why"]) == re.sub(r"\d", "", why):
         return last["since"]
     return time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
@@ -268,12 +302,16 @@ def tick(home: Path) -> None:
         now = time.time()
         active = next((n for n, r in desk.records(home).items() if r["stage"] != "closed"), None)
         if active is None:
-            desk.tidy(home)
             try:
+                try:
+                    desk.tidy(home)
+                except FAILURES as e:
+                    raise Idle(f"Cannot tidy the folder. {e}") from e
                 active = begin(home, cfg, now)
             except Idle as e:
                 say("idle", str(e))
-                queue.write(home / "idle.json", json.dumps(dict(since=since(home, str(e), now), why=str(e))).encode())
+                queue.write(home / "idle.json",
+                            json.dumps(dict(since=since(idle(home), str(e), now), why=str(e))).encode())
                 return
             (home / "idle.json").unlink(missing_ok=True)
         record = desk.records(home)[active]
@@ -290,7 +328,8 @@ def tick(home: Path) -> None:
 def status(home: Path) -> dict:
     cfg, past, now = desk.settings(home), desk.records(home), time.time()
     done = [r for r in past.values() if r["stage"] == "closed"]
-    return dict(open={n: r["stage"] for n, r in past.items() if r["stage"] != "closed"},
+    return dict(open={n: dict(stage=r["stage"], waiting=r.get("waiting")) for n, r in past.items()
+                      if r["stage"] != "closed"},
                 inbox=[p.name for p in desk.waiting(home)],
                 week=desk.spending(home, now), obstacle=desk.obstacle(home, cfg, now), idle=idle(home),
                 stopped=(home / "STOP").exists(), faults=desk.fault_run(home),
@@ -302,6 +341,9 @@ def status(home: Path) -> dict:
 
 def pause(home: Path, on: bool) -> None:
     """The open investigation stops at its next step boundary, so no paid call is lost."""
+    if on:
+        # First here, so that an investigation being started this moment sees it.
+        (home / "STOP").touch()
     for folder in (home, *(home / "work" / n for n, r in desk.records(home).items() if r["stage"] == "research")):
         if on:
             (folder / "STOP").touch()
@@ -335,6 +377,7 @@ def main() -> int:
             pause(home, args.command == "stop")
     except BlockingIOError:
         say("idle", "another runner holds this folder")
+        return int(args.command != "tick")  # Anything else asked for was not done.
     except FAILURES as e:
         print(f"Stopped. {type(e).__name__}: {e}", flush=True)
         return 1

@@ -183,4 +183,4 @@ def _claude(events: str, exit_code: int) -> dict:
     usage = {k: v for k, v in (last.get("usage") or {}).items() if isinstance(v, int)}
     return dict(state=state, exit_code=exit_code, commands=calls, nonzero_commands=errors, usage=usage,
                 denied=len(last.get("permission_denials") or []),
-                cost_usd=round(last.get("total_cost_usd") or 0, 4), report=report.strip())
+                cost_usd=round(last.get("total_cost_usd") or 0, 4) if last else None, report=report.strip())

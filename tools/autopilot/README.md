@@ -33,8 +33,8 @@ systemctl --user enable --now mathfin-autopilot.timer
 | `contributor` | none | The name on new files. |
 | `author`, `reader` | `codex` | `codex` or `claude/<model id>`, for writing and for judging. |
 | `calls` | 32 | Model calls for one investigation, 13 to 32. |
-| `weekly_calls`, `weekly_usd` | 96, 50 | No new investigation starts past either limit. Codex reports no cost. |
-| `free_gb` | 10 | Disk to keep free. A new main needs 26 GB on top of it while its image unpacks. |
+| `weekly_calls`, `weekly_usd` | 96, 50 | No new investigation starts past either limit. A lost or cut call whose cost nobody reported is charged $2. Codex reports no cost. |
+| `free_gb` | 10 | Disk to keep free. The image of a new main needs 30 GB on top of it. |
 | `wait_lean` | 21600 | Seconds one tick may wait for the machine's Lean slot. |
 | `standing` | true | With an empty inbox, ask an open question in the area rested longest. |
 
@@ -42,8 +42,8 @@ systemctl --user enable --now mathfin-autopilot.timer
 
 Make a folder in `home/inbox` with a `remit.txt`. Add `source.txt` to have one result of a paper
 translated, with its assumptions, notation and reference. Add `exclude.json`, a list of modules, to
-keep some out. Folders run in name order, before any standing question. A request that cannot be used gets
-a `problem.txt` and does not hold up the others.
+keep some out. Folders run in name order, before any standing question. A request that cannot be used, or
+that reuses the name of an earlier one, gets a `problem.txt` and does not hold up the others.
 
 ## Read what came out
 
@@ -58,6 +58,7 @@ from the list in `status`.
 | `fails on main`, `not rechecked` | Verified on its own base only. |
 | `declined`, `design rejected` | No question, or no faithful statement, survived the readings. |
 | `exhausted`, `blocked` | The statement was accepted and the proof or its integration was not. |
+| `stale` | The code, the base or the evidence changed under it. Nothing is handed over. |
 | `interrupted`, `stuck` | The machine or the provider failed. This says nothing about the mathematics. |
 
 A `ready` result still needs you. The readers can share the author's blind spots, and none of
@@ -68,7 +69,7 @@ them can tell you that the theorem is worth having.
 ```bash
 cd ~/.local/share/mathfin-autopilot/code
 auto() { ../venv/bin/python -m tools.autopilot "$1" ~/.local/share/mathfin-autopilot/home; }
-auto status        # what is open or why nothing is, what waits for you, this week's use
+auto status        # what is open, what it waits for and since when, what waits for you, this week's use
 auto stop          # pause at the next step boundary
 auto drain         # finish the open investigation and start nothing new
 auto go            # resume
@@ -81,9 +82,11 @@ repeated, and its investigation ends as `interrupted`.
 An open investigation is tied to the exact code that started it. To upgrade, run `auto drain` and wait until
 `status` shows nothing open. Then pull and run `auto go`.
 
-A refused call (quota, sign-in, overload) is not charged. The next attempt waits 15 minutes, then twice as
-long each time, up to six hours. A step that fails three times without progress ends its investigation.
+A call refused at the door (quota, sign-in, overload) is not charged. The next attempt waits 15 minutes,
+then twice as long each time, up to six hours. A call cut off after it began work is charged, and the third
+one ends its investigation. So does a step that fails three times without progress.
 Three machine faults in a row stop the runner, and `systemctl --user --failed` shows it.
 
-The runner deletes only the source references it unpacked and the Docker images it pulled itself, once no
-open investigation needs them. Records, transcripts and declaration indexes stay.
+The runner deletes only the source references it unpacked, the Docker images it pulled itself and, in a
+closed investigation, the copies of the repository its patches can rebuild. Records, patches, transcripts
+and declaration indexes stay.

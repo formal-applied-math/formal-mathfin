@@ -58,6 +58,16 @@ def snapshot(base: str, dest: Path) -> str:
     return sha(archive)
 
 
+def write(path: Path, data: bytes) -> None:
+    """The whole file or nothing, also after a power cut or on a full disk."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("wb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    tmp.replace(path)
+
+
 def command(read_only: tuple[Path, ...] = (), *, writable: bool = True) -> list[str]:
     # Linux CLI binaries can live under CODEX_HOME. Never expose the rest
     # of CODEX_HOME, the user's home, sibling trials, or the live checkout.

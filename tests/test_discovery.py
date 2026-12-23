@@ -190,7 +190,7 @@ def test_freeze_design_before_authoring_and_recheck_after_restart(book, draft, m
     monkeypatch.setattr(queue, "freeze", freeze)
     jobs = cycle.promote(book, selected)
     cycle.check_handoff(book, jobs)
-    with pytest.raises(RuntimeError, match="closed"):
+    with pytest.raises(RuntimeError, match="closed|used up"):
         book.ask("another", "test", {})
     (jobs / "investigation/task.txt").write_text("weaker input")
     with pytest.raises(ValueError, match="differ"):

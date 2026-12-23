@@ -6,6 +6,7 @@ import fcntl
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 from contextlib import contextmanager
@@ -72,6 +73,10 @@ def plan(root: Path, context: Path, issues: Path, topic: str, contributor: str,
     queue.write(root / "plan.sha256", queue.digest(root / "plan.json").encode())
 
 
+class Spent(RuntimeError):
+    """The calls ran out. Nothing is broken, and trying again changes nothing."""
+
+
 class Notebook:
     def __init__(self, root: Path):
         self.root = root
@@ -123,14 +128,18 @@ Perform your assigned research role and report precisely what remains unverified
         prompt = engine.brief(spec, prompt, context=self.context, desk=False)
         stamp = dict(plan=self.digest, prompt=author.sha(prompt.encode()),
                      schema=author.sha(encoded(schema)), agenda=inventory)
+        if folder.exists() and not (folder / "reservation.json").exists():
+            shutil.rmtree(folder)  # Cut before the reservation, so no model was asked.
         if folder.exists():
             if not (folder / "receipt.json").is_file():
                 raise RuntimeError(f"Interrupted {role}. A reserved turn may not be repeated")
             if read(folder / "reservation.json") != stamp:
                 raise ValueError(f"Changed research request for {role}")
             return self.completed(folder)
-        if (self.root / "jobs").exists() or self.spent() >= self.data["limit"]:
-            raise RuntimeError("Design budget closed")
+        if (self.root / "jobs").exists():
+            raise RuntimeError("The design is closed")
+        if self.spent() >= self.data["limit"]:
+            raise Spent("The design budget is used up")
         folder.mkdir(mode=0o700)
         queue.write(folder / "prompt.txt", prompt.encode())
         with tempfile.TemporaryDirectory(dir=folder) as tmp:

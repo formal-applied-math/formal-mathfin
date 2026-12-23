@@ -118,10 +118,10 @@ Original assignment:
     receipt = engine.execution(spec, (out / f"{lens}.events").read_text(), r.returncode)
     if receipt["state"] == "refused":
         n = 1 + sum(1 for _ in out.glob(f"refused-*-{lens}.json"))
-        (out / f"refused-{n}-{lens}.json").write_text(json.dumps(receipt, indent=2))
+        author.write(out / f"refused-{n}-{lens}.json", json.dumps(receipt, indent=2).encode())
         raise engine.Refused(f"{spec} refused the {lens} reading: {receipt['failure'][:300]}")
     receipt.update(lens=lens, patch_sha256=author.sha(patch))
-    (out / f"{lens}.receipt.json").write_text(json.dumps(receipt, indent=2))
+    author.write(out / f"{lens}.receipt.json", json.dumps(receipt, indent=2).encode())
     if receipt["state"] != "turn_completed":
         raise RuntimeError(f"{lens} review unavailable, see receipt")
     return verdict(json.loads(receipt["report"]))

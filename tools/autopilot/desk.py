@@ -18,8 +18,11 @@ from tools.verify import layers
 DEFAULTS = dict(author=engine.DEFAULT, reader=engine.DEFAULT, calls=32, weekly_calls=96,
                 weekly_usd=50, free_gb=10, wait_lean=6 * 3600, standing=True)
 WEEK = 7 * 24 * 3600
-# One main's image: 19 GB unpacked, plus its compressed layers until Docker has unpacked them.
-IMAGE_GB = 26
+# One main's image with its compressed layers. Docker has reported up to 29 GB for one.
+IMAGE_GB = 30
+# Charged for a call whose cost nobody reported, because it was cut off or lost. The dearest reported
+# call of the trials cost 1.08.
+UNKNOWN_USD = 2
 # An ending that says something about the machine or the provider, and nothing about the mathematics.
 FAULTS = {"interrupted", "stuck"}
 NAME = re.compile(r"[a-z][a-z0-9-]{0,59}")
@@ -82,14 +85,46 @@ def save(home: Path, name: str, record: dict, **changes) -> None:
                 (json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode())
 
 
+def loads(path: Path) -> dict:
+    """A record, or nothing if it was cut while being written."""
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def begun(data: dict) -> bool:
+    """A provider can refuse a call at the door, or cut it off after it has worked and cost money."""
+    return bool(data.get("commands") or data.get("cost_usd"))
+
+
+def refusals(book: Path) -> list[Path]:
+    return [*book.glob("refused-*/refusal.json"), *book.glob("jobs/investigation/refused-*/refusal.json"),
+            *book.glob("jobs/investigation/*/refused-*.json")]
+
+
+def paid(book: Path) -> list[tuple[float, float]]:
+    """When each model call of an investigation was made and what it cost, from the evidence itself.
+    A lost call, a damaged receipt and a call cut off without a bill count too."""
+    job = book / "jobs/investigation"
+    receipts = [*book.glob("turn-*/receipt.json"), *job.glob("*/*receipt.json")]
+    lost = [p for p in book.glob("turn-*/reservation.json") if not (p.parent / "receipt.json").exists()]
+    state = loads(job / "state.json")
+    missing = (state.get("calls") or 0) - sum(p.is_relative_to(job) for p in receipts)
+    lost += [job / "state.json"] * max(0, missing)
+    rows = [(p, loads(p) or {"cost_usd": None}) for p in receipts]
+    rows += [(p, {"cost_usd": None}) for p in lost]
+    rows += [(p, data) for p in refusals(book) if begun(data := loads(p))]
+    # Codex leaves the key out, because it never reports a cost.
+    return [(p.stat().st_mtime, UNKNOWN_USD if data.get("cost_usd", 0) is None else data.get("cost_usd", 0))
+            for p, data in rows]
+
+
 def spending(home: Path, now: float) -> dict:
-    """Count the model receipts themselves, so a lost summary cannot hide a call."""
-    calls, usd = 0, 0.0
-    for path in (home / "work").glob("*/**/*receipt.json"):
-        if path.stat().st_mtime >= now - WEEK:
-            calls += 1
-            usd += json.loads(path.read_text()).get("cost_usd") or 0
-    return dict(calls=calls, usd=round(usd, 2))
+    """Count the calls themselves, so a lost summary cannot hide one."""
+    recent = [usd for name in records(home) for when, usd in paid(home / "work" / name) if when >= now - WEEK]
+    return dict(calls=len(recent), usd=round(sum(recent), 2))
 
 
 def obstacle(home: Path, cfg: dict, now: float) -> str | None:
@@ -113,6 +148,18 @@ def fault_run(home: Path) -> list[str]:
     if len(done) == 3 and all(r["outcome"] in FAULTS and not r.get("seen") for _, _, r in done):
         return [n for _, n, _ in done]
     return []
+
+
+def inquiry(folder: Path) -> str:
+    """A fingerprint of a request, to tell a finished one from a new one under the same name."""
+    parts = [folder / n for n in ("remit.txt", "source.txt", "exclude.json")]
+    return author.sha(b"\0".join(p.read_bytes() if p.is_file() else b"" for p in parts))
+
+
+def reused(home: Path) -> list[str]:
+    """Requests that changed after their name was used. They would otherwise wait for ever unseen."""
+    return [n for n, r in records(home).items() if r.get("inquiry") and (home / "inbox" / n / "remit.txt").is_file()
+            and r["inquiry"] != inquiry(home / "inbox" / n) and not (home / "inbox" / n / "problem.txt").exists()]
 
 
 def waiting(home: Path) -> list[Path]:
@@ -156,8 +203,11 @@ def fetch() -> str:
 
 
 def has_image(image: str) -> bool:
-    return subprocess.run(["docker", "image", "inspect", image], capture_output=True,
-                          timeout=60).returncode == 0
+    """Docker's own answer. A daemon that is down says nothing about the image."""
+    done = subprocess.run(["docker", "image", "inspect", image], capture_output=True, text=True, timeout=60)
+    if done.returncode and "no such image" not in (done.stderr or "").lower():
+        raise RuntimeError(f"Docker does not answer. {(done.stderr or '').strip()[:200]}")
+    return done.returncode == 0
 
 
 def references(home: Path, base: str) -> Path:
@@ -173,7 +223,7 @@ def references(home: Path, base: str) -> Path:
         queue.write(ours, (json.dumps([*pulled, image], indent=2) + "\n").encode())
     context = prepare.references(home / "work", base)
     if not has_image(image):
-        subprocess.run(["docker", "pull", "--quiet", image], check=True, timeout=3600)
+        subprocess.run(["docker", "pull", "--quiet", image], check=True, timeout=2 * 3600)
     return context
 
 
@@ -187,6 +237,13 @@ def consistent(base: str, tracker: Path) -> bool:
     return checked.returncode == 0
 
 
+def slim(book: Path) -> None:
+    """Drop a closed investigation's copies of the repository. Its base and patches rebuild them."""
+    for path in (*book.glob("jobs/investigation/*/src"), *book.glob("jobs/investigation/*/compiler/original")):
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+
+
 def tidy(home: Path) -> None:
     """Drop sources and images that no open investigation needs. Records and indexes stay."""
     live = [r for r in records(home).values() if r["stage"] != "closed"]
@@ -196,8 +253,11 @@ def tidy(home: Path) -> None:
     for path in (home / "work").iterdir():
         if re.fullmatch(r"[0-9a-f]{40}", path.name) and path.name not in needed:
             (home / "indexes").mkdir(mode=0o700, exist_ok=True)
-            shutil.copyfile(path / "decl-index.json", home / "indexes" / f"{path.name}.json")
+            if (path / "decl-index.json").is_file():
+                (path / "decl-index.json").replace(home / "indexes" / f"{path.name}.json")
             shutil.rmtree(path)
+        elif path.name.startswith("tmp") and path.is_dir():
+            shutil.rmtree(path)  # Left by a tick that was cut off. The home lock is ours.
     ours = home / "images.json"
     if ours.exists():
         kept = []

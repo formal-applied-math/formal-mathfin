@@ -18,13 +18,7 @@ INPUTS = ("job.json", "task.txt", "Consumer.lean", "issues.json")
 REPAIRS = 2  # rounds lost to a failed check that do not count as attempts
 
 
-def write(path: Path, data: bytes) -> None:
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    with tmp.open("wb") as stream:
-        stream.write(data)
-        stream.flush()
-        os.fsync(stream.fileno())
-    tmp.replace(path)
+write = author.write
 
 
 def save(root: Path, state: dict, phase: str, note: str = "") -> None:

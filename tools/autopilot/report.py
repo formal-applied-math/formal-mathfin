@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from tools.replay import author, queue
+from . import desk
 
 HEADLINES = {
     "ready": "Verified on current main and advanced by all three readers. Your review is next",
@@ -13,7 +14,7 @@ HEADLINES = {
     "not rechecked": "Verified and advanced on its own base. It could not be checked on main",
     "declined": "No question worth pursuing was found",
     "design rejected": "The question was chosen, but no formal statement passed its controls and readings",
-    "exhausted": "The statement was accepted. No submission passed within the budget",
+    "exhausted": "No submission passed within the budget",
     "blocked": "Stopped by an objection to the assignment or by a conflict",
     "stale": "The base, the inputs or the code changed under the investigation",
     "interrupted": "A paid model call was lost. The runner never repeats such a call by itself",
@@ -22,12 +23,12 @@ HEADLINES = {
 
 
 def _json(path: Path) -> dict:
-    return json.loads(path.read_text()) if path.is_file() else {}
+    return desk.loads(path)
 
 
 def costs(book: Path) -> dict:
-    receipts = [json.loads(p.read_text()) for p in book.rglob("*receipt.json")]
-    return dict(calls=len(receipts), usd=round(sum(r.get("cost_usd") or 0 for r in receipts), 2))
+    calls = desk.paid(book)
+    return dict(calls=len(calls), usd=round(sum(usd for _, usd in calls), 2))
 
 
 def readings(book: Path) -> list[tuple[str, dict]]:
@@ -53,7 +54,7 @@ def render(name: str, record: dict, book: Path) -> str:
     lines += [f"- Base: `{record.get('base', 'none')[:12]}`"]
     if record.get("head"):
         lines += [f"- Main at the last check: `{record['head'][:12]}`"]
-    lines += [f"- Model calls: {spent['calls']}, reported cost ${spent['usd']}",
+    lines += [f"- Model calls: {spent['calls']}, cost ${spent['usd']}",
               f"- Submissions: {state.get('round', 0)}", f"- Evidence: `{book}`", ""]
     if chosen:
         lines += ["## Question", "", chosen["question"], "", f"Closest existing result: `{chosen['baseline']}`", "",
