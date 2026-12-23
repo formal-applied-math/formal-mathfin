@@ -65,7 +65,15 @@ a cutoff estimate after 21 payments under a price bound. On the countable exit t
 it also computes the date-zero sums of all payments from the explicit atom moments.
 They are 1 under the subjective law and 2 under the pricing law.
 
-## Coherent risk on a general probability space
+## Convex and coherent risk on a general probability space
+
+A monotone, cash additive and convex function `ρ` of the essentially bounded losses with the Fatou
+property is the supremum of `E_Q[X] - α(Q)` over the probability measures `Q ≪ P`, where
+`α(Q) = sup_X (E_Q[X] - ρ(X))` is the least penalty with this property
+([the representation](../MathFinLib/Risk/ConvexRepresentation.lean)). Conversely, every function
+represented by a penalty has these four properties. For a coherent `ρ` the least penalty is `0` or
+`∞`, which gives Delbaen's theorem. For the entropic risk measure it is `H(Q | P)/γ`
+([least penalty](../MathFinLib/Risk/EntropicRisk.lean)).
 
 [Delbaen's representation](../MathFinLib/Risk/Delbaen.lean) gives a common family of
 absolutely continuous probability measures for every essentially bounded loss. For a
@@ -87,7 +95,11 @@ attained. The [worked stress example](../MathFinLibExamples/Applications/Delbaen
 computes the capital for a unit default loss and tests the same laws on other losses.
 It computes the capital of a loss with infinitely many layers, `4/7`, as the limit over its
 first `n` layers, and shows that the worst-case capital of a shrinking default does not tend
-to zero.
+to zero. A rule that counts the default scenario after a deduction is convex and not coherent. At
+the equal mixture of its two laws its least penalty is `1/4`, while the penalty it was built from is
+infinite there. For the average of expected shortfall and entropic risk, which comes without
+scenarios, the convex representation gives stress laws with finite deductions that come as close to
+the capital of the default loss as required.
 
 ## Remaining reduced cores
 
@@ -970,6 +982,37 @@ optimal, marginal utility is constant, and the mean gain is `1` (`square_claim`)
 
 Not proved here: a utility on a half-line, such as the logarithm or a power, a constraint on the
 portfolios, a random endowment, consumption at the first date, and more than one period.
+
+### Convex risk measures with the least penalty (2026-12-23)
+
+Two `full` entries in benchmarks/risk_measures.json, `mf-convex-risk-representation` and
+`mf-entropic-risk-least-penalty`. New modules `Risk/ConvexRepresentation` and
+`Probability/Laws/DonskerVaradhan`.
+
+Proved, on any probability space, for real-valued functions `ρ` of the essentially bounded losses:
+
+- If `ρ` is monotone, cash additive and convex and has the Fatou property, it is the supremum of
+  `E_Q[X] - α(Q)` over the probability measures `Q ≪ P` with `α(Q) = sup_X (E_Q[X] - ρ(X))`
+  (`convexRisk_representation`). Every penalty that represents `ρ` is at least `α` at these measures
+  (`IsRepresentedByPenalty.leastPenalty_le`).
+- Some penalty represents `ρ` if and only if `ρ` has these four properties
+  (`isConvexOnBoundedLosses_and_hasFatouProperty_iff`). Seven conditions equivalent to the Fatou
+  property of a convex risk measure are in `tfae_hasFatouProperty_of_convex`.
+- The least penalty of a coherent `ρ` is `0` or `∞` (`IsCoherentOnBoundedLosses.leastPenalty_eq`).
+  `delbaen_representation` keeps its statement and is now this case.
+- The least penalty of the entropic risk measure at `Q ≪ P` is `H(Q | P)/γ`
+  (`leastPenalty_entropicRisk`). It rests on the Donsker–Varadhan formula for two arbitrary
+  probability measures (`isLUB_klDiv_donskerVaradhan`).
+
+Penalties have values in the extended reals. They can be negative, because `ρ(0) = 0` is not assumed,
+and `-∞` cannot occur at a probability measure `Q ≪ P` (`IsRepresentedByPenalty.ne_bot`).
+
+The weak-star closure of the acceptance set was proved for cones. It now holds for convex sets: the
+Krein–Šmulian theorem is extended from cones to convex sets
+(`WeakBilin.isClosed_iff_closure_inter_closedBall_subset`), and a convex set of bounded random
+variables is weak-star closed exactly when it is closed under bounded almost sure convergence.
+
+Not proved: when the supremum is attained, and anything for losses that are not bounded.
 
 ### The right tail of absorbed SABR (2026-12-23)
 

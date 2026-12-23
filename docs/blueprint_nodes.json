@@ -8983,4 +8983,28 @@
   "latexEnv": "theorem",
   "label": "thm:one-period-utility-maximisation",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/OnePeriodUtility.lean"},
+ {"uses": ["thm:convex-risk-representation", "thm:entropic-gibbs-gap"],
+  "title": "The least penalty of the entropic risk measure",
+  "text":
+  "For $\\gamma>0$ and every probability measure $Q\\ll P$, the supremum of\n  $E_Q[X]-\\gamma^{-1}\\log E_P[e^{\\gamma X}]$ over the bounded losses $X$ is $H(Q\\mid P)/\\gamma$, with\n  the value $\\infty$ on both sides if the relative entropy is infinite. This is the least penalty that\n  represents the entropic risk measure on $L^\\infty(\\Omega,P)$. The proof uses the\n  Donsker–Varadhan formula (`isLUB_klDiv_donskerVaradhan`).",
+  "name": "MathFinLib.leastPenalty_entropicRisk",
+  "module": "MathFinLib.Risk.EntropicRisk",
+  "line": 487,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:entropic-least-penalty",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+ {"uses": ["def:fatou-property", "def:convex-risk-measure"],
+  "title": "Representation of convex risk measures",
+  "text":
+  "Let $\\rho$ be a function of the losses in $L^\\infty(\\Omega,P)$ that is monotone,\n  cash additive and convex (the axioms of a convex risk measure, for bounded losses) and has the\n  Fatou property. Then $\\rho(X)=\\sup_Q(E_Q[X]-\\alpha(Q))$ over the probability measures $Q\\ll P$,\n  with the penalty $\\alpha(Q)=\\sup_X(E_Q[X]-\\rho(X))$. Its values at these measures are in\n  $(-\\infty,\\infty]$. No smaller penalty represents $\\rho$\n  (`IsRepresentedByPenalty.leastPenalty_le`), and every function represented by a penalty has the\n  four properties (`isConvexOnBoundedLosses_and_hasFatouProperty_iff`).",
+  "name": "MathFinLib.convexRisk_representation",
+  "module": "MathFinLib.Risk.ConvexRepresentation",
+  "line": 489,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:convex-risk-representation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ConvexRepresentation.lean"}]

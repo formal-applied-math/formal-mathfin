@@ -433,12 +433,12 @@ modules = [
   "MathFinLib.Risk.Elicitability", "MathFinLib.Risk.JointElicitability", "MathFinLib.Risk.Expectile",
   "MathFinLib.Risk.Spectral", "MathFinLib.Risk.WorstCaseRisk", "MathFinLib.Risk.UtilityDerivation",
   "MathFinLib.Risk.PositionsConvention", "MathFinLib.Risk.EntropicRisk",
-  "MathFinLib.Risk.Delbaen", "MathFinLib.Risk.DelbaenFinite",
+  "MathFinLib.Risk.ConvexRepresentation", "MathFinLib.Risk.Delbaen", "MathFinLib.Risk.DelbaenFinite",
 ]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
   "MathFinLib.IsCoherentRiskMeasure", "MathFinLib.coherentRisk_isLUB",
-  "MathFinLib.tfae_hasFatouProperty",
+  "MathFinLib.convexRisk_representation", "MathFinLib.tfae_hasFatouProperty",
   "MathFinLib.strictlyElicits_pinballLoss", "MathFinLib.not_isElicitable_expectedShortfall",
   "MathFinLib.isElicitable_quantile_lowerExpectedShortfall",
 ]

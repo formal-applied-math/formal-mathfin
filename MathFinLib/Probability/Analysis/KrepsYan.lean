@@ -9,9 +9,8 @@ public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Function.LpOrder
 public import Mathlib.Topology.Algebra.Module.Spaces.WeakBilin
 
+import MathFinLib.Probability.Analysis.KreinSmulianCone
 import MathFinLib.Probability.Analysis.PositiveL1
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Analysis.LocallyConvex.WeakDual
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
@@ -85,6 +84,12 @@ theorem Lp.integralPairing_apply (f : Lp ℝ ∞ P) (z : Lp ℝ 1 P) :
     Lp.integralPairing P f z = ∫ ω, f ω * z ω ∂P :=
   (ContinuousLinearMap.mul ℝ ℝ).lpPairing_eq_integral f z
 
+/-- The test of a constant payoff is the constant times the mass of the weight. -/
+theorem Lp.integralPairing_const [IsFiniteMeasure P] (c : ℝ) (z : Lp ℝ 1 P) :
+    Lp.integralPairing P (Lp.const ∞ P c) z = c * ∫ ω, z ω ∂P := by
+  rw [Lp.integralPairing_apply, ← integral_const_mul]
+  exact integral_congr_ae ((Lp.coeFn_const ∞ P c).mono fun ω h ↦ congrArg (· * z ω) h)
+
 /-- Closure for `σ(L∞, L¹)`. The norm topology on `Lp` is unchanged. -/
 noncomputable def Lp.weakStarClosure (s : Set (Lp ℝ ∞ P)) : Set (Lp ℝ ∞ P) :=
   @closure (WeakBilin (Lp.integralPairing P)) _ s
@@ -97,17 +102,11 @@ theorem separate {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] 
     (hc : Convex ℝ C) (hs : ∀ c : ℝ, 0 ≤ c → ∀ x ∈ C, c • x ∈ C)
     (f : E) (hf : f ∉ @closure (WeakBilin B) _ C) :
     ∃ z : F, (∀ x ∈ C, B x z ≤ 0) ∧ 0 < B f z := by
-  let C' : Set (WeakBilin B) := C
-  have hC : Convex ℝ C' := hc
-  obtain ⟨l, a, hl, hla⟩ := geometric_hahn_banach_closed_point (E := WeakBilin B)
-    hC.closure isClosed_closure hf
-  obtain ⟨z, rfl⟩ := LinearMap.dualEmbedding_surjective B l
-  have ha : 0 < a := by simpa using hl 0 (subset_closure h0)
-  refine ⟨z, ?_, ha.trans hla⟩
-  intro x hx
+  obtain ⟨z, a, hl, hla⟩ := WeakBilin.exists_lt_of_notMem_closure B hc hf
+  have ha : 0 < a := by simpa using hl 0 h0
+  refine ⟨z, fun x hx ↦ ?_, ha.trans hla⟩
   by_contra! h
-  have ht := hl _ (subset_closure (hs (a / B x z) (div_nonneg ha.le h.le) x hx))
-  change B ((a / B x z) • x) z < a at ht
+  have ht := hl _ (hs (a / B x z) (div_nonneg ha.le h.le) x hx)
   rw [map_smul, LinearMap.smul_apply, smul_eq_mul, div_mul_cancel₀ _ h.ne'] at ht
   exact lt_irrefl _ ht
 
@@ -304,24 +303,33 @@ theorem exists_ae_pos_annihilator_iff [IsFiniteMeasure P] (K : Submodule ℝ (Lp
       KrepsYan.exists_positive_of_locally_positive K (KrepsYan.separate_event K h)
     exact ⟨z, hp, fun g hg ↦ by rw [← Lp.integralPairing_apply]; exact hz g hg⟩
 
-/-- Write expectations under an equivalent probability as a single continuous pairing. -/
-theorem KrepsYan.expectation [IsProbabilityMeasure P] {Q : Measure Ω} [IsProbabilityMeasure Q]
-    (hQP : Q ≪ P) (hPQ : P ≪ Q) :
-    ∃ z : Lp ℝ 1 P, (∀ᵐ ω ∂P, 0 < z ω) ∧ ∀ g : Lp ℝ ∞ P,
+/-- The expectation of a bounded payoff under an absolutely continuous finite measure is its test
+against a nonnegative integrable weight, positive almost everywhere if the measure is equivalent. -/
+theorem KrepsYan.exists_density [IsFiniteMeasure P] {Q : Measure Ω} [IsFiniteMeasure Q]
+    (hQP : Q ≪ P) :
+    ∃ z : Lp ℝ 1 P, 0 ≤ z ∧ (P ≪ Q → ∀ᵐ ω ∂P, 0 < z ω) ∧ ∀ g : Lp ℝ ∞ P,
       Lp.integralPairing P g z = ∫ ω, g ω ∂Q := by
   have hi : Integrable (fun ω ↦ (Q.rnDeriv P ω).toReal) P :=
     Measure.integrable_toReal_rnDeriv
-  let z := hi.toL1 _
-  have hz : z =ᵐ[P] fun ω ↦ (Q.rnDeriv P ω).toReal := hi.coeFn_toL1
-  refine ⟨z, ?_, fun g ↦ ?_⟩
-  · filter_upwards [hz, Measure.rnDeriv_pos' hPQ, Measure.rnDeriv_lt_top Q P]
-      with ω hω h₁ h₂
+  have hz : hi.toL1 _ =ᵐ[P] fun ω ↦ (Q.rnDeriv P ω).toReal := hi.coeFn_toL1
+  refine ⟨hi.toL1 _, (Lp.coeFn_nonneg _).mp (hz.mono fun ω hω ↦ ?_), fun hPQ ↦ ?_, fun g ↦ ?_⟩
+  · rw [hω]
+    exact ENNReal.toReal_nonneg
+  · filter_upwards [hz, Measure.rnDeriv_pos' hPQ, Measure.rnDeriv_lt_top Q P] with ω hω h₁ h₂
     rw [hω]
     exact ENNReal.toReal_pos h₁.ne' h₂.ne
   · rw [Lp.integralPairing_apply, ← integral_toReal_rnDeriv_mul hQP]
     refine integral_congr_ae ?_
     filter_upwards [hz] with ω hω
     rw [hω, mul_comm]
+
+/-- Write expectations under an equivalent probability as a single continuous pairing. -/
+theorem KrepsYan.expectation [IsProbabilityMeasure P] {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQP : Q ≪ P) (hPQ : P ≪ Q) :
+    ∃ z : Lp ℝ 1 P, (∀ᵐ ω ∂P, 0 < z ω) ∧ ∀ g : Lp ℝ ∞ P,
+      Lp.integralPairing P g z = ∫ ω, g ω ∂Q :=
+  let ⟨z, _, hz, he⟩ := KrepsYan.exists_density hQP
+  ⟨z, hz hPQ, he⟩
 
 /-- Normalize a strictly positive integrable weight to an equivalent probability.
 Its expectations on all bounded claims are the same positive multiple of the pairing. -/

@@ -808,6 +808,13 @@
       "input_hash": "27098e02d1959d6904ac69c1b0f27a26fb211f535c1fa245ab46f85664241d8a",
       "verified_at_commit": "4323d24"
     },
+    "mf-convex-risk-representation": {
+      "benchmark_file": "risk_measures.json",
+      "date": "2026-12-23",
+      "elapsed_s": 7.4,
+      "input_hash": "56e88f29e522b3a734923eae5614002f0c81f27c4527c1439c35e2215f482ccc",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-cox-default-time-random-intensity": {
       "benchmark_file": "credit.json",
       "date": "2026-12-23",
@@ -996,6 +1003,13 @@
       "elapsed_s": 3.6,
       "input_hash": "5926afe8718009472fa3e7c4f1059d8ef8f5bbe9b1c8adebef8845790b54b939",
       "verified_at_commit": "4323d24"
+    },
+    "mf-entropic-risk-least-penalty": {
+      "benchmark_file": "risk_measures.json",
+      "date": "2026-12-23",
+      "elapsed_s": 6.1,
+      "input_hash": "d1b0fad7cec517114a9e9f4b8871717363fdff4d3cd47c71280e2ec45fd01c03",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-entropy-moment-constraints": {
       "benchmark_file": "stochastic_foundations.json",
