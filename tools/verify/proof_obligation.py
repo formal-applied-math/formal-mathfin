@@ -110,6 +110,8 @@ def check_edges(before: list[dict], after: list[dict], labels: set[str], index: 
         retained = previous.get("uses", []) if previous.get("name") == node["name"] else []
         for dep in sorted(set(node.get("uses", [])) - set(retained)):
             target = nodes.get(dep, {}).get("name")
+            if target and target not in declarations.decls:
+                continue  # Upstream. The index holds only the library, and the exporter read the proof itself.
             if not target or target == node["name"] or target not in reach.closure(node["name"]):
                 common = sorted(objects(node["name"]) & objects(target))
                 hint = ""

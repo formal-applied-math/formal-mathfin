@@ -1342,6 +1342,15 @@ def test_new_blueprint_edges_must_survive_a_walk_through_the_proof(tmp_path):
         integrate.check_edges(previous, nodes, labels, idx)
 
 
+def test_a_link_to_an_upstream_definition_is_not_judged_by_the_library_index(tmp_path):
+    """The index lists the library's own names, so it never shows a use of `IsPreBrownianReal`."""
+    idx = tmp_path / "index.json"
+    idx.write_text(json.dumps({"decls": [dict(name="new", kind="theorem", type_hash="n", module="MathFinLib.A",
+                                              uses=[])]}))
+    nodes = [dict(name="new", label="thm:new", uses=["def:bm"]), dict(name="Upstream.IsBM", label="def:bm", uses=[])]
+    integrate.check_edges([], nodes, {"thm:new"}, idx)
+
+
 def test_false_blueprint_edge_names_the_real_shared_object_without_crossing_scope(tmp_path):
     idx = tmp_path / "index.json"
     rows = [dict(name=n, kind=k, type_hash=n, type_uses=uses, uses=uses,
