@@ -300,8 +300,8 @@ theorem le_mul_exp_of_le_add_lintegral {u : ℝ≥0 → ℝ≥0∞} (hu : Monoto
     rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero]
   have h1 := Volterra.gronwall_timeMeasure (u := fun t ↦ (u t).toReal) (A := a.toReal) (C := c)
     (T := T) (M := (u T).toReal) ENNReal.toReal_nonneg c.coe_nonneg
-    (fun t ↦ ((hmono.monotoneOn _).integrableOn_isCompact isCompact_Icc).mono_set
-      Ioc_subset_Icc_self) (fun t ht ↦ hmono ht) (fun t ht ↦ by
+    (((hmono.monotoneOn _).integrableOn_isCompact isCompact_Icc).mono_set Ioc_subset_Icc_self)
+    (fun t ht ↦ hmono ht) (fun t ht ↦ by
       rw [integral_toReal hu.measurable.aemeasurable (ae_of_all _ fun s ↦ (hfin s).lt_top)]
       refine (ENNReal.toReal_mono (by finiteness [hint t]) (h t ht)).trans_eq ?_
       rw [ENNReal.toReal_add ha (by finiteness [hint t]), ENNReal.toReal_mul, ENNReal.coe_toReal])
