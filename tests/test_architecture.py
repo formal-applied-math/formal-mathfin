@@ -25,6 +25,8 @@ the library one graph:
   module to nothing, so the two tests above do not count it.
 * ``test_notation_is_scoped``: notation is ``scoped`` or ``local``, never global
   (``docs/design.md`` §5).
+* ``test_judged_solutions_do_not_import_the_whole_library``: a file the comparator judges names the
+  modules it uses, so its job compiles those and not all of ``MathFinLib``.
 
 ``STAGING`` admits a module whose consumer is being built in an open issue. It names the
 issue, and it is meant to stay short-lived. It is not a place to park a module that does
@@ -34,6 +36,7 @@ not connect: that module needs a bridge.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from tools.verify import layers, library
 from tools.verify.corpus import iter_entries
@@ -178,6 +181,16 @@ def test_notation_is_scoped() -> None:
     assert not glob, (
         "global notation: make it `scoped` in the namespace of the object it writes, or "
         "`local` (docs/design.md §5):\n  " + "\n  ".join(glob))
+
+
+def test_judged_solutions_do_not_import_the_whole_library() -> None:
+    root = Path(__file__).resolve().parent.parent
+    whole = sorted(str(p.relative_to(root)) for d in ("Catedra", "Palomar")
+                   for p in (root / d).rglob("*.lean")
+                   if re.search(r"^(public )?import MathFinLib$", p.read_text(encoding="utf-8"), re.M))
+    assert not whole, (
+        "import the modules used, not `MathFinLib`: the comparator compiles what these files "
+        "import before it judges them:\n  " + "\n  ".join(whole))
 
 
 def test_staging_entries_name_an_issue_and_exist() -> None:
