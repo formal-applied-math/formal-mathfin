@@ -93,14 +93,6 @@ area = "valuation/default"
 family = "default"
 
 [[node]]
-label = "thm:cox-default-construction"
-title = "Default times with a random intensity"
-statement = "For an adapted nonnegative intensity whose integral Λ is finite at every date, the first time Λ passes an independent exponential variable has conditional survival exp(−Λ_t) given the market information, and a claim paid only on survival is worth the claim discounted at the short rate plus the intensity."
-uses = ["thm:intensity-default-model", "thm:cds-par-spread", "def:pricing-functional"]
-area = "valuation/default"
-family = "default"
-
-[[node]]
 label = "thm:affine-term-structure"
 title = "Affine term structure: bond prices as expectations"
 statement = "If the short rate solves dr = (b₀(t) + b₁r)dt + √(a₀(t) + a₁r)dW and A, B solve the Riccati system with A = B = 0 at maturity, then the conditional expectation of exp(−∫ₜᵀ r) is exp(A(t,T) − B(t,T)r_t) whenever the discounted candidate is a martingale. Vasicek, Ho–Lee, Hull–White and Cox–Ingersoll–Ross are instances."
@@ -621,14 +613,6 @@ statement = "For κ, θ, v₀ ≥ 0, vol-of-variance ξ > 0 and no dividend, und
 uses = ["thm:heston-cf", "def:pricing-measure"]
 area = "valuation/volatility"
 family = "volatility"
-
-[[node]]
-label = "thm:cir-bond-expectation"
-title = "The CIR bond formula is a discounted expectation"
-statement = "For the strong solution V of the CIR equation with κ, θ ≥ 0, σ ≠ 0 and V_0 ≥ 0, E[exp(−∫₀ᵀ V_s ds)] equals the closed-form affine bond price cirBondFormula at V_0, so the formula is a price in the short-rate market."
-uses = ["thm:cir-bond-pde", "thm:heston-cf"]
-area = "valuation/term"
-family = "term"
 
 [[node]]
 label = "thm:crr-american-put-limit"

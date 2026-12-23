@@ -31,7 +31,9 @@ The level loading `A(T) = (2κθ/σ²) · log(2γ e^{(κ+γ)T/2} / D(T))` solves
 `(κ + γ) D / 2 − (γ + κ) γ e^{γT} = −σ² (e^{γT} − 1)`, again because `γ² = κ² + 2σ²`.
 
 The equations alone do not identify the formula with `𝔼[exp(−∫₀ᵀ r_s ds)]` for a CIR
-short rate. That application of Feynman–Kac remains open. For the candidate curve
+short rate. That is the Feynman–Kac formula for the CIR process, `cirBondPrice_eq` of
+`Models/Rates/CIRBondPrice.lean`; it uses that `B(T) ≥ 0` for `T ≥ 0` (`cirBondB_nonneg`), so the
+formula is bounded for nonnegative rates. For the curve
 `cirBondFormula κ θ σ r₀ T = exp(A(T) − B(T) r₀)`, the two equations give the forward curve
 `f(0, T) = −∂_T log P(0, T) = κθ B(T) + (1 − κB(T) − ½σ²B(T)²) r₀`
 (`hasDerivAt_neg_log_cirBondFormula`), by the negative log-derivative of a discount factor
@@ -49,6 +51,7 @@ short rate. That application of Feynman–Kac remains open. For the candidate cu
 ## Main results
 
 * `cirBondB_zero`: `B(0) = 0`.
+* `cirBondB_nonneg`: `B(T) ≥ 0` for `T ≥ 0`.
 * `hasDerivAt_cirBondB`: `B' = 1 − κB − ½σ²B²` at every `T`, for `κ² + 2σ² > 0`.
 * `cirBondA_zero`: `A(0) = 0`.
 * `hasDerivAt_cirBondA`: `A' = −κθB` at every `T`, for `σ ≠ 0`.
@@ -113,6 +116,17 @@ lemma hasDerivAt_cirDenom (κ σ T : ℝ) :
 lemma cirBondB_zero (κ σ : ℝ) : cirBondB κ σ 0 = 0 := by
   simp [cirBondB]
 
+/-- `B(T) ≥ 0` for `T ≥ 0`: the bond price falls when the short rate rises. No condition on `κ` or
+`σ` is needed. -/
+lemma cirBondB_nonneg (κ σ : ℝ) {T : ℝ} (hT : 0 ≤ T) : 0 ≤ cirBondB κ σ T := by
+  have hγ : 0 ≤ cirGamma κ σ := Real.sqrt_nonneg _
+  have hκ : -cirGamma κ σ ≤ κ :=
+    (abs_le.1 (Real.abs_le_sqrt (by nlinarith [sq_nonneg σ]) : |κ| ≤ cirGamma κ σ)).1
+  have hE : 0 ≤ Real.exp (cirGamma κ σ * T) - 1 := by
+    linarith [Real.one_le_exp (mul_nonneg hγ hT)]
+  exact div_nonneg (by linarith)
+    (add_nonneg (mul_nonneg (by linarith) hE) (by linarith))
+
 /-- **The CIR rate loading solves the Riccati equation** `B' = 1 − κB − ½σ²B²`. The proof
 reduces it to `D² − 2κ(e^{γT} − 1) D − 2σ²(e^{γT} − 1)² = 4γ² e^{γT}`, using `γ² = κ² + 2σ²`. -/
 theorem hasDerivAt_cirBondB {κ σ : ℝ} (h : 0 < κ ^ 2 + 2 * σ ^ 2) (T : ℝ) :
@@ -169,10 +183,17 @@ theorem hasDerivAt_cirBond_riccati (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (T 
   ⟨hasDerivAt_cirBondB (by positivity) T, hasDerivAt_cirBondA κ θ hσ T⟩
 
 /-- The affine form of the CIR bond price at the short rate `r₀`: `P(0, T) = exp(A(T) − B(T) r₀)`
-with the loadings `cirBondA`, `cirBondB`. That it is the expectation `𝔼[exp(−∫₀ᵀ r_s ds)]` of the
-CIR process is not proved. -/
+with the loadings `cirBondA`, `cirBondB`. For `κ, θ, r₀ ≥ 0` and `σ ≠ 0` it is the expectation
+`𝔼[exp(−∫₀ᵀ r_s ds)]` of the CIR process (`cirBondPrice_eq`). At `σ = 0` the division by `σ²` makes
+`A = 0`, and the formula is not the bond price in general (`cirBondFormula_junk_at_zero_vol`). -/
 noncomputable def cirBondFormula (κ θ σ r₀ T : ℝ) : ℝ :=
   Real.exp (cirBondA κ θ σ T - cirBondB κ σ T * r₀)
+
+/-- **The formula is junk at `σ = 0`.** From `r₀ = 0` it gives `1` for every maturity, since `A` has
+`σ²` in the denominator. For `κ, θ > 0` the rate `θ(1 − e^{−κt})` is positive at every `t > 0`, and
+the bond is worth less than `1`. -/
+lemma cirBondFormula_junk_at_zero_vol (κ θ T : ℝ) : cirBondFormula κ θ 0 0 T = 1 := by
+  simp [cirBondFormula, cirBondA]
 
 /-- **The CIR forward curve.** For `σ ≠ 0`, the instantaneous forward rate
 `f(0, T) = −∂_T log P(0, T)` of the affine bond price `cirBondFormula` is

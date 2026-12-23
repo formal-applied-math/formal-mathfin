@@ -27,6 +27,7 @@ public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DefaultableBondCIR
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
@@ -141,6 +142,8 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
+  whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
   stress laws that support the risk bound, with continuous and binary scenarios.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing

@@ -8730,4 +8730,83 @@
   "latexEnv": "theorem",
   "label": "thm:spx-vix-small-spread",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/Potentials.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/Potentials.lean"},
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:cox-default-time",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "thm:cir-bond-expectation",
+   "def:ito-integral-clm"],
+  "title": "A CIR intensity survives with the CIR bond formula",
+  "text":
+  "Let the intensity be a solution $V$ on every horizon of\n  $dV=\\kappa(\\theta-V)\\,dt+\\xi\\sqrt V\\,dB$ with $\\kappa,\\theta,V_0\\ge 0$ and $\\xi\\ne 0$. On the\n  product with a unit exponential clock the default time satisfies\n  $P(\\tau>t)=\\exp(A(t)-B(t)V_0)$ with the CIR loadings.",
+  "name": "MathFinLib.Cox.cir_survival_prod",
+  "module": "MathFinLib.Models.Credit.CIRIntensity",
+  "line": 104,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cir-intensity-survival",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CIRIntensity.lean"},
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:cir-bond-loadings",
+   "thm:discounted-pricing-equation-martingale",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm",
+   "def:brownian-family"],
+  "title": "The CIR bond formula is a discounted expectation",
+  "text":
+  "Let $V$ be a strong solution of $dV=\\kappa(\\theta-V)\\,dt+\\xi\\sqrt V\\,dB$ with\n  $\\kappa,\\theta,V_0\\ge 0$ and $\\xi\\ne 0$. Then\n  $\\mathbb E[e^{-\\int_0^T V_s\\,ds}]=\\exp(A(T)-B(T)V_0)$ with the CIR loadings at $\\sigma=\\xi$. The\n  Feller condition is not assumed. Given the information of $B$ at $t\\le T$ the discount factor has\n  the conditional expectation $e^{-\\int_0^t V_s\\,ds}\\exp(A(T-t)-B(T-t)V_t)$\n  (`Rates.cirBondPrice_condExp`), and the formula is the price of the zero-coupon bond in the market\n  of the CIR short rate (`Rates.price_zeroCouponBond_cir`).",
+  "name": "MathFinLib.Rates.cirBondPrice_eq",
+  "module": "MathFinLib.Models.Rates.CIRBondPrice",
+  "line": 176,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cir-bond-expectation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/CIRBondPrice.lean"},
+ {"uses": [],
+  "title": "Default time of a hazard process",
+  "text":
+  "For a cumulative hazard $\\Lambda$ and a level $\\xi$, the infimum of the times\n  $t\\ge 0$ with $\\Lambda_t\\ge\\xi$, and $\\infty$, no default, if there is none. In the Cox model\n  $\\Lambda$ is random, and $\\xi$ is a unit exponential variable independent of the market.",
+  "name": "MathFinLib.Cox.defaultTime",
+  "module": "MathFinLib.Models.Credit.CoxConstruction",
+  "line": 191,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:cox-default-time",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CoxConstruction.lean"},
+ {"uses": ["def:cox-default-time"],
+  "title": "Default times with a random intensity",
+  "text":
+  "Let $\\Lambda$ be adapted to $(\\mathcal F_t)$ and almost surely nonnegative,\n  nondecreasing and right-continuous, for instance $\\Lambda_t=\\int_0^t h_s\\,ds$ for a progressive\n  intensity $h\\ge 0$ whose integral is finite at every date. Let the clock be unit exponential and\n  independent of $\\mathcal F_t$. The default time $\\tau$ then satisfies\n  $P(\\tau>t\\mid\\mathcal F_t)=e^{-\\Lambda_t}$. On the product of the market with a clock every such\n  $\\Lambda$ has a default time (`Cox.condExp_lt_defaultTime_prod`). Conditioning also on the default\n  history up to $s\\le t$ gives $1_{\\{\\tau>s\\}}e^{-(\\Lambda_t-\\Lambda_s)}$\n  (`Cox.IsHazardProcess.condExp_lt_sup_defaultHistory`).",
+  "name": "MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime",
+  "module": "MathFinLib.Models.Credit.CoxConstruction",
+  "line": 385,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cox-default-construction",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CoxConstruction.lean"},
+ {"uses": ["def:cox-default-time", "def:contract-value"],
+  "title":
+  "A claim subject to default is discounted at the short rate plus the intensity",
+  "text":
+  "Let $\\tau$ be the default time of a progressive intensity $h\\ge 0$ with integral\n  finite at every date, from a unit exponential clock independent of $\\mathcal F_T$. Let the short\n  rate $r$ be progressive and almost surely integrable up to $T$, of any sign, and let $X$ be a\n  terminal claim on assets known at $T$. Then\n  $\\mathbb E[e^{-\\int_0^T r}X1_{\\{\\tau>T\\}}]=\\mathbb E[e^{-\\int_0^T(r+h)}X]$, and the two\n  integrands are integrable together (`Cox.IsIntensity.integrable_defaultable_iff`).",
+  "name": "MathFinLib.Cox.IsIntensity.value_defaultable",
+  "module": "MathFinLib.Models.Credit.CoxConstruction",
+  "line": 646,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:defaultable-claim-value",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CoxConstruction.lean"}]

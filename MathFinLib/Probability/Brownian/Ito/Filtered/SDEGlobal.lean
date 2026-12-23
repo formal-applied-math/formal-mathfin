@@ -9,6 +9,10 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LipschitzSDE
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
+public import MathFinLib.Probability.Martingales.DriftPath
+public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Arbitrary-horizon Lipschitz SDE solutions
@@ -41,6 +45,11 @@ are a case of it.
   `IsLipschitzSDESolution.indistinguishable`: strong solutions are Picard fixed points, hence unique
   up to indistinguishability
 * `exists_continuous_lipschitz_sde`: a continuous strong solution on every horizon, unique
+* `IsLipschitzSDESolution.integrable_driftPath`, `IsLipschitzSDESolution.condExp_driftPath`: the
+  time integral of a solution is integrable, and known at its date
+* `IsLipschitzSDESolution.restrict`, `exists_solution_all_horizons`: a solution restricts to a
+  shorter horizon, and if every integer horizon has a solution and solutions are pathwise unique,
+  one process solves the equation on all horizons at once
 
 ## References
 
@@ -132,7 +141,7 @@ theorem integral_driftSlice_sq_le
       rw [memLp_two_iff_integrable_sq (hmeas_slice ω).aestronglyMeasurable]
       rw [← timeMeasureT_restrict_Ioc T hsT]
       exact hsl.restrict
-    letI : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 s)) :=
+    let : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc 0 s)) :=
       ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
     have hCS := MathFinLib.sq_integral_le_measureReal_mul hmemω
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc,
@@ -400,5 +409,105 @@ theorem exists_continuous_lipschitz_sde
     exists_lipschitz_sde_solution hB T hBmeas hBcont hb hσ x₀
   exact ⟨X, H, ⟨h1, h3, h5, h6⟩, h2, fun _ _ hY ↦
     hY.indistinguishable hB T hBmeas hBcont hb hσ ⟨h1, h3, h5, h6⟩⟩
+
+/-- **The integrated state is integrable**: `𝔼 |∫₀ᵀ X_s ds| < ∞`, since a solution is square
+integrable on `[0, T] × Ω`. -/
+theorem IsLipschitzSDESolution.integrable_driftPath {T : ℝ≥0} {hBmeas : ∀ t, Measurable (B t)}
+    {b σ : ℝ → ℝ} {x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ}
+    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (h : IsLipschitzSDESolution T hBmeas b σ x₀ X H) :
+    Integrable (AdaptedDrift.driftPath X T) μ :=
+  ((memLp_of_memLp_trim (natFiltration hBmeas).predictable_le_prod h.memLp).integrable
+    one_le_two).integral_prod_right
+
+/-- The integrated state is known at its date, so it is its own conditional expectation. For a short
+rate: the numéraire of the short-rate market is the bank account. -/
+theorem IsLipschitzSDESolution.condExp_driftPath {T : ℝ≥0} {hBmeas : ∀ t, Measurable (B t)}
+    {b σ : ℝ → ℝ} {x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ}
+    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (h : IsLipschitzSDESolution T hBmeas b σ x₀ X H) :
+    μ[AdaptedDrift.driftPath X T | natFiltration hBmeas T] = AdaptedDrift.driftPath X T :=
+  condExp_of_stronglyMeasurable ((natFiltration hBmeas).le T)
+    (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
+      h.predictable.isStronglyProgressive T) h.integrable_driftPath
+
+/-! ### One solution for all horizons
+
+`IsLipschitzSDESolution` names a horizon, and asks nothing Lipschitz of the coefficients. The two
+results below use only its integral equation, so they apply to every equation whose solutions are
+pathwise unique, the square-root diffusion among them. -/
+
+/-- A strong solution on `[0, T]` is a strong solution on every shorter horizon. -/
+theorem IsLipschitzSDESolution.restrict (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
+    {b σ : ℝ → ℝ} {x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {S T : ℝ≥0} (hST : S ≤ T)
+    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (h : IsLipschitzSDESolution T hBmeas b σ x₀ X H) :
+    IsLipschitzSDESolution S hBmeas b σ x₀ X (CommonHorizon.restrictKernel hST H) where
+  predictable := h.predictable
+  memLp := h.memLp.mono_measure (CommonHorizon.trimMeasureT_mono hST)
+  diffusion := (CommonHorizon.coeFn_restrictKernel hST H).trans
+    (ae_mono (CommonHorizon.trimMeasureT_mono hST) h.diffusion)
+  equation := by
+    filter_upwards [h.equation, CommonHorizon.itoContinuousMod_restrictKernel
+      (hB.isFilteredPreBrownian hBmeas) hBcont hST H] with ω h1 h2 t ht
+    exact (h1 t (ht.trans hST)).trans (congrArg _ (h2 t ht).symm)
+
+/-- A predictable process indistinguishable on `[0, T]` from a strong solution is one. -/
+theorem IsLipschitzSDESolution.congr {hBmeas : ∀ t, Measurable (B t)} {b σ : ℝ → ℝ} {x₀ : ℝ}
+    {X Y : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (h : IsLipschitzSDESolution T hBmeas b σ x₀ X H)
+    (hY : IsStronglyPredictable (natFiltration hBmeas) Y)
+    (hXY : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω) : IsLipschitzSDESolution T hBmeas b σ x₀ Y H := by
+  have hae : Function.uncurry X =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+      Function.uncurry Y :=
+    CommonRiemann.ae_trim_of_forall_ae
+      (measurableSet_eq_fun h.predictable.measurable hY.measurable)
+      fun s hs ↦ hXY.mono fun ω hω ↦ hω s hs.2
+  refine ⟨hY, h.memLp.ae_eq hae, h.diffusion.trans (hae.mono fun z hz ↦ congrArg σ hz), ?_⟩
+  filter_upwards [h.equation, hXY] with ω h1 h2 t ht
+  rw [← h2 t ht, h1 t ht]
+  congr 2
+  exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ congrArg b (h2 s (hs.2.trans ht))
+
+/-- **One solution for all horizons.** If the equation `dX = b(X) dt + σ(X) dB`, `X₀ = x₀`, has a
+strong solution on each integer horizon and any two strong solutions on a common horizon are
+indistinguishable, then one process is a strong solution on every horizon `[0, T]`. The solutions
+of the integer horizons agree where they overlap, and the process reads at `t` the one of
+horizon `⌈t⌉`. -/
+theorem exists_solution_all_horizons (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
+    {b σ : ℝ → ℝ} {x₀ : ℝ}
+    (hex : ∀ n : ℕ, ∃ (X : ℝ≥0 → Ω → ℝ)
+      (H : Lp ℝ 2 (trimMeasureT (μ := μ) (n : ℝ≥0) (natFiltration hBmeas))),
+      IsLipschitzSDESolution n hBmeas b σ x₀ X H)
+    (huniq : ∀ (T : ℝ≥0) (X Y : ℝ≥0 → Ω → ℝ)
+      (H K : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
+      IsLipschitzSDESolution T hBmeas b σ x₀ X H → IsLipschitzSDESolution T hBmeas b σ x₀ Y K →
+        ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω) :
+    ∃ X : ℝ≥0 → Ω → ℝ, ∀ T : ℝ≥0,
+      ∃ H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+        IsLipschitzSDESolution T hBmeas b σ x₀ X H := by
+  choose X H hX using hex
+  let Z : ℝ≥0 → Ω → ℝ := fun t ω ↦ X ⌈(t : ℝ)⌉₊ t ω
+  have hZ : IsStronglyPredictable (natFiltration hBmeas) Z := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration (mΩ := mΩ) hBmeas).predictable
+    have h1 : Measurable fun q : ℕ × (ℝ≥0 × Ω) ↦ Function.uncurry (X q.1) q.2 :=
+      measurable_from_prod_countable_right fun n ↦ (hX n).predictable.measurable
+    have h2 : Measurable fun p : ℝ≥0 × Ω ↦ (⌈(p.1 : ℝ)⌉₊, p) :=
+      CommonClock.measurable_time_predictable.nat_ceil.prodMk measurable_id
+    exact (h1.comp h2).stronglyMeasurable
+  refine ⟨Z, fun T ↦ ?_⟩
+  have hTn : T ≤ (⌈(T : ℝ)⌉₊ : ℝ≥0) := by exact_mod_cast Nat.le_ceil (T : ℝ)
+  have hglue : ∀ᵐ ω ∂μ, ∀ m : ℕ, m ≤ ⌈(T : ℝ)⌉₊ → ∀ t : ℝ≥0, t ≤ m →
+      X ⌈(T : ℝ)⌉₊ t ω = X m t ω := by
+    refine ae_all_iff.2 fun m ↦ ?_
+    by_cases hm : m ≤ ⌈(T : ℝ)⌉₊
+    · exact (huniq m _ _ _ _ ((hX _).restrict hB hBmeas hBcont (Nat.cast_le.2 hm)) (hX m)).mono
+        fun ω h _ ↦ h
+    · exact ae_of_all _ fun ω h ↦ absurd h hm
+  exact ⟨_, ((hX _).restrict hB hBmeas hBcont hTn).congr hZ (hglue.mono fun ω h t ht ↦
+    h ⌈(t : ℝ)⌉₊ (Nat.ceil_mono (NNReal.coe_le_coe.2 ht)) t
+      (by exact_mod_cast Nat.le_ceil (t : ℝ)))⟩
 
 end MathFinLib.FilteredIto

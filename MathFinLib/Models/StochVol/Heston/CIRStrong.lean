@@ -33,6 +33,10 @@ The limit solves the CIR equation, is nonnegative, and is pathwise unique.
 
 * `exists_cir_strong_solution`
 * `cir_strong_solution_unique`
+* `cir_solution_continuousOn`, `cir_solution_nonneg`, `cir_solution_indistinguishable`: a strong
+  solution in the sense of `FilteredIto.IsLipschitzSDESolution` is a.s. continuous, nonnegative and
+  unique, with no Feller condition
+* `exists_cir_solution_all_horizons`: one process that solves the equation on every horizon
 * `ae_bounded_of_continuousOn`
 
 ## References
@@ -170,7 +174,8 @@ theorem cir_regularized_l1_bound {N n k : ℕ} (hn : N ≤ n) (hk : N ≤ k) {t 
   rw [yamada_m_yamadaParamsOf] at h
   have hma : ((N : ℝ) + 1) * (yamadaParamsOf (1 / ((N : ℝ) + 1)) ((N : ℝ) + 1) hb hm).a
       = 1 / Real.exp ((N : ℝ) + 1) := by
-    show ((N : ℝ) + 1) * (1 / ((N : ℝ) + 1) / Real.exp ((N : ℝ) + 1)) = 1 / Real.exp ((N : ℝ) + 1)
+    change ((N : ℝ) + 1) * (1 / ((N : ℝ) + 1) / Real.exp ((N : ℝ) + 1))
+      = 1 / Real.exp ((N : ℝ) + 1)
     field_simp
   rw [hma, yamadaParamsOf_b] at h
   have hdiv : 4 * p.xi ^ 2 * (cirEps n + cirEps k) / (1 / Real.exp ((N : ℝ) + 1))
@@ -475,7 +480,7 @@ theorem exists_cir_strong_solution (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ :
       refine integral_congr_ae ?_
       rw [← timeMeasureT_restrict_Ioc T ht]
       exact ae_restrict_of_ae h2
-    show v₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω = _
+    change v₀ + driftContinuousMod T hBmeas G t ω + itoContinuousMod T hBmeas H t ω = _
     rw [h1 t ht, hint]
   exact ⟨V, G, H, fun t ω => rfl, hpred, hcont, hmem, hnn, hG, hH', hpath⟩
 
@@ -518,6 +523,98 @@ theorem cir_strong_solution_unique (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ 
     exact hH.trans heq
   exact cir_pathwise_unique hB T hBmeas hBcont p hκ G₁ H₁ G₂ H₂ hG₁ hG₂
     (hsq G₁ H₁ hnn₁ hH₁) (hsq G₂ H₂ hnn₂ hH₂)
+
+/-! ## The square-root equation through `IsLipschitzSDESolution`
+
+`FilteredIto.IsLipschitzSDESolution` is the library's notion of a strong solution on a horizon; its
+fields do not mention a Lipschitz bound, so it applies to the square-root coefficients. A solution
+in that sense is a.s. continuous, nonnegative and unique, for every `κ, θ, v₀ ≥ 0` and every `ξ`:
+the Feller condition `2κθ ≥ ξ²`, which keeps the path away from zero, is not needed. -/
+
+include hB hBcont in
+/-- A CIR solution is, on its horizon, the canonical process of its drift and diffusion kernels. -/
+private theorem exists_cir_eq_l2ItoProcess (p : Parameters) {v₀ : ℝ} {V : ℝ≥0 → Ω → ℝ}
+    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (hV : IsLipschitzSDESolution T hBmeas (cirDrift p) (cirDiffusion p) v₀ V H) :
+    ∃ G : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = l2ItoProcess T hBmeas v₀ G H t ω) ∧
+      (⇑G =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+        fun z => cirDrift p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) ∧
+      (⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+        fun z => cirSqrtDiffusion p (l2ItoProcess T hBmeas v₀ G H z.1 z.2)) := by
+  have hb : MemLp (fun z : ℝ≥0 × Ω => cirDrift p (V z.1 z.2)) 2
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    ((memLp_const p.theta).sub hV.memLp).const_mul p.kappa
+  have hG : ⇑(hb.toLp _) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+      Function.uncurry fun s ω => cirDrift p (V s ω) := hb.coeFn_toLp
+  have hpath : ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = l2ItoProcess T hBmeas v₀ (hb.toLp _) H t ω := by
+    filter_upwards [hV.equation, driftContinuousMod_ae_eq_integral T hBmeas hG] with ω h1 h2 t ht
+    rw [h1 t ht, l2ItoProcess, h2 t ht]
+  have hae : (fun z : ℝ≥0 × Ω => V z.1 z.2)
+      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+        fun z => l2ItoProcess T hBmeas v₀ (hb.toLp _) H z.1 z.2 :=
+    ae_eq_trim_of_pathwise T hBmeas hV.predictable
+      (l2ItoProcess_isStronglyPredictable hB T hBmeas hBcont v₀ _ H) hpath
+  have hsqrt (x : ℝ) : cirDiffusion p x = cirSqrtDiffusion p x := by
+    rcases le_total 0 x with hx | hx
+    · rw [cirDiffusion, cirSqrtDiffusion, max_eq_left hx]
+    · rw [cirDiffusion, cirSqrtDiffusion, max_eq_right hx, Real.sqrt_eq_zero_of_nonpos hx,
+        Real.sqrt_zero]
+  refine ⟨hb.toLp _, hpath, ?_, ?_⟩
+  · filter_upwards [hG, hae] with z h1 h2
+    exact h1.trans (congrArg (cirDrift p) h2)
+  · filter_upwards [hV.diffusion, hae] with z h1 h2
+    exact h1.trans ((hsqrt _).trans (congrArg (cirSqrtDiffusion p) h2))
+
+include hB hBcont in
+/-- A CIR solution has almost surely continuous paths. -/
+theorem cir_solution_continuousOn (p : Parameters) {v₀ : ℝ} {V : ℝ≥0 → Ω → ℝ}
+    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (hV : IsLipschitzSDESolution T hBmeas (cirDrift p) (cirDiffusion p) v₀ V H) :
+    ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ V t ω) (Set.Icc 0 T) := by
+  obtain ⟨G, h, -, -⟩ := exists_cir_eq_l2ItoProcess hB T hBmeas hBcont p hV
+  filter_upwards [h, ae_continuousOn_l2ItoProcess hB T hBmeas hBcont v₀ G H] with ω h1 h2
+  exact h2.congr fun t ht ↦ h1 t ht.2
+
+include hB hBcont in
+/-- **A CIR solution is nonnegative**: for `κ, θ, v₀ ≥ 0` almost surely `V_t ≥ 0` up to the
+horizon. The Feller condition is not needed. -/
+theorem cir_solution_nonneg (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) {v₀ : ℝ}
+    (hv₀ : 0 ≤ v₀) {V : ℝ≥0 → Ω → ℝ}
+    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (hV : IsLipschitzSDESolution T hBmeas (cirDrift p) (cirDiffusion p) v₀ V H) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V t ω := by
+  obtain ⟨G, h, hG, hH⟩ := exists_cir_eq_l2ItoProcess hB T hBmeas hBcont p hV
+  filter_upwards [h, cir_sqrt_nonneg hB T hBmeas hBcont p hκ hθ hv₀ G H hG hH] with ω h1 h2 t ht
+  rw [h1 t ht]
+  exact h2 t ht
+
+include hB hBcont in
+/-- **CIR solutions are pathwise unique** on every horizon, for `κ ≥ 0`. -/
+theorem cir_solution_indistinguishable (p : Parameters) (hκ : 0 ≤ p.kappa) {v₀ : ℝ}
+    {V W : ℝ≥0 → Ω → ℝ} {H K : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
+    (hV : IsLipschitzSDESolution T hBmeas (cirDrift p) (cirDiffusion p) v₀ V H)
+    (hW : IsLipschitzSDESolution T hBmeas (cirDrift p) (cirDiffusion p) v₀ W K) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = W t ω := by
+  obtain ⟨G₁, h₁, hG₁, hH₁⟩ := exists_cir_eq_l2ItoProcess hB T hBmeas hBcont p hV
+  obtain ⟨G₂, h₂, hG₂, hH₂⟩ := exists_cir_eq_l2ItoProcess hB T hBmeas hBcont p hW
+  filter_upwards [h₁, h₂, cir_pathwise_unique hB T hBmeas hBcont p hκ G₁ H G₂ K hG₁ hG₂ hH₁ hH₂]
+    with ω h1 h2 h3 t ht
+  rw [h1 t ht, h2 t ht, h3 t ht]
+
+include hB hBcont in
+/-- **One CIR process for all horizons.** For `κ, θ, v₀ ≥ 0` and any `ξ` there is a process that is
+the strong solution of `dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`, on every horizon `[0, T]`. -/
+theorem exists_cir_solution_all_horizons (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta)
+    {v₀ : ℝ} (hv₀ : 0 ≤ v₀) :
+    ∃ V : ℝ≥0 → Ω → ℝ, ∀ T : ℝ≥0,
+      ∃ H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+        IsLipschitzSDESolution T hBmeas (cirDrift p) (cirDiffusion p) v₀ V H := by
+  refine exists_solution_all_horizons hB hBmeas hBcont (fun n ↦ ?_) fun T _ _ _ _ hX hY ↦
+    cir_solution_indistinguishable hB T hBmeas hBcont p hκ hX hY
+  obtain ⟨V, -, H, -, h1, -, h3, -, -, h6, h7⟩ :=
+    exists_cir_strong_solution (μ := μ) hB n hBmeas hBcont p hκ hθ hv₀
+  exact ⟨V, H, h1, h3, h6, h7⟩
 
 omit [IsProbabilityMeasure μ] in
 /-- **Non-explosion**: a process with a.s. continuous paths on `[0,T]` is a.s. bounded there. -/
