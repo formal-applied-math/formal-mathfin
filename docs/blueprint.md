@@ -572,13 +572,17 @@ graph TD
   itoFormulaFamilyC12["Itô's formula for $C^{1,2}$ functions of a family state"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
   sabrRightTailCorrection["SABR right tail: the $k^{3/2}$ correction"]:::proved
+  sdeSolutionMap["One solution map for all starts of a Lipschitz equation"]:::proved
   yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
   bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
   discreteHedgeExpectedShortfall["Expected shortfall of a discretely rebalanced delta hedge"]:::proved
   sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
   sdeLipschitzUniqueLaw["One law of the solution for Lipschitz coefficients"]:::proved
+  sdeTransitionKernel["The transition kernel of a Lipschitz equation"]:::proved
   discountedPricingEquationMartingale["A bounded solution of the pricing equation discounts to a martingale up to maturity"]:::proved
+  sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::proved
+  markovStatePrice["The price is a function of the state"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
     hjbVerification["Verification for the Hamilton–Jacobi–Bellman equation"]:::frontier
@@ -610,7 +614,6 @@ graph TD
     martingaleRepresentationL1["Martingale representation for integrable claims"]:::frontier
     novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     reflectedSdeSolution["Reflected SDEs: existence and uniqueness"]:::frontier
-    sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::frontier
   end
   subgraph frontier_probabilityGaussian["⏳ frontier · Probability · Gaussian analysis"]
     weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::frontier
@@ -2833,6 +2836,16 @@ graph TD
   isometryExtension --> sabrRightTailCorrection
   itoFormulaFamilyLocalEnergy --> sabrRightTailCorrection
   stateEquationComparison --> sabrRightTailCorrection
+  brownianFamily --> sdeSolutionMap
+  brownianMotion --> sdeSolutionMap
+  commonFiltrationItoIntegral --> sdeSolutionMap
+  fullHorizonItoIntegral --> sdeSolutionMap
+  localItoPathwiseSquareIntegrable --> sdeSolutionMap
+  sdePathwiseUniqueness --> sdeSolutionMap
+  doobMaximalInequality --> sdeSolutionMap
+  isometryExtension --> sdeSolutionMap
+  sdeLipschitzSolution --> sdeSolutionMap
+  yamadaWatanabeStrong --> sdeSolutionMap
   brownianFamily --> yamadaWatanabe
   brownianMotion --> yamadaWatanabe
   commonFiltrationItoIntegral --> yamadaWatanabe
@@ -2927,6 +2940,17 @@ graph TD
   isometryExtension --> sdeLipschitzUniqueLaw
   sdeLipschitzSolution --> sdeLipschitzUniqueLaw
   yamadaWatanabe --> sdeLipschitzUniqueLaw
+  brownianFamily --> sdeTransitionKernel
+  brownianMotion --> sdeTransitionKernel
+  brownianNaturalFiltration --> sdeTransitionKernel
+  commonFiltrationItoIntegral --> sdeTransitionKernel
+  fullHorizonItoIntegral --> sdeTransitionKernel
+  localItoPathwiseSquareIntegrable --> sdeTransitionKernel
+  sdeWeakSolution --> sdeTransitionKernel
+  doobMaximalInequality --> sdeTransitionKernel
+  isometryExtension --> sdeTransitionKernel
+  sdeLipschitzUniqueLaw --> sdeTransitionKernel
+  sdeSolutionMap --> sdeTransitionKernel
   brownianFamily --> discountedPricingEquationMartingale
   brownianMotion --> discountedPricingEquationMartingale
   commonFiltrationItoIntegral --> discountedPricingEquationMartingale
@@ -2935,6 +2959,38 @@ graph TD
   localMartingale --> discountedPricingEquationMartingale
   discountedPricingEquation --> discountedPricingEquationMartingale
   isometryExtension --> discountedPricingEquationMartingale
+  brownianFamily --> sdeMarkov
+  brownianMotion --> sdeMarkov
+  brownianNaturalFiltration --> sdeMarkov
+  commonFiltrationItoIntegral --> sdeMarkov
+  fullHorizonItoIntegral --> sdeMarkov
+  localItoPathwiseSquareIntegrable --> sdeMarkov
+  sdePathwiseUniqueness --> sdeMarkov
+  sdeTransitionKernel --> sdeMarkov
+  sdeUniquenessInLaw --> sdeMarkov
+  sdeWeakSolution --> sdeMarkov
+  doobMaximalInequality --> sdeMarkov
+  isometryExtension --> sdeMarkov
+  sdeSolutionMap --> sdeMarkov
+  yamadaWatanabe --> sdeMarkov
+  brownianFamily --> markovStatePrice
+  brownianMotion --> markovStatePrice
+  brownianNaturalFiltration --> markovStatePrice
+  commonFiltrationItoIntegral --> markovStatePrice
+  contract --> markovStatePrice
+  contractValue --> markovStatePrice
+  fullHorizonItoIntegral --> markovStatePrice
+  localItoPathwiseSquareIntegrable --> markovStatePrice
+  market --> markovStatePrice
+  pricingFunctional --> markovStatePrice
+  sdePathwiseUniqueness --> markovStatePrice
+  sdeUniquenessInLaw --> markovStatePrice
+  sdeWeakSolution --> markovStatePrice
+  doobMaximalInequality --> markovStatePrice
+  isometryExtension --> markovStatePrice
+  sdeMarkov --> markovStatePrice
+  sdeSolutionMap --> markovStatePrice
+  yamadaWatanabe --> markovStatePrice
   pathSignature --> brownianSignature
   brownianFamily --> brownianSignature
   itoIntegralClm --> brownianSignature
@@ -3075,8 +3131,6 @@ graph TD
   impliedVolExistence --> sabrHagan
   calibratedMartingaleMeasures --> schrodingerSpxVix
   modelFreeVariance --> schrodingerSpxVix
-  sdeStrongSolution --> sdeMarkov
-  brownianNaturalFiltration --> sdeMarkov
   continuousSecondFtap --> secondFtapIntegral
   semimartingaleIntegral --> secondFtapIntegral
   continuousSelfFinancing --> selfFinancingNumeraireInvariance
@@ -3627,13 +3681,17 @@ graph TD
 | `thm:ito-formula-family-c12` Itô's formula for $C^{1,2}$ functions of a family state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-c12%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
 | `thm:sabr-right-tail-correction` SABR right tail: the $k^{3/2}$ correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
+| `thm:sde-solution-map` One solution map for all starts of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-solution-map%22%20in%3Abody) |
 | `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
 | `thm:discrete-hedge-expected-shortfall` Expected shortfall of a discretely rebalanced delta hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedge-expected-shortfall%22%20in%3Abody) |
 | `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
 | `thm:sde-lipschitz-unique-law` One law of the solution for Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-unique-law%22%20in%3Abody) |
+| `def:sde-transition-kernel` The transition kernel of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-transition-kernel%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
+| `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
+| `thm:markov-state-price` The price is a function of the state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-state-price%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
@@ -3699,7 +3757,6 @@ graph TD
 | `thm:ruin-risky-investment` Ruin when the reserve is in a risky asset | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-risky-investment%22%20in%3Abody) |
 | `thm:sabr-hagan` SABR at-the-money implied volatility at small maturity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-hagan%22%20in%3Abody) |
 | `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
-| `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
 | `thm:second-ftap-integral` Completeness through integrals against the price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-integral%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:semistatic-ftap` Semistatic FTAP with entropy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemistatic-ftap%22%20in%3Abody) |

@@ -34,6 +34,7 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 * `IsBrownianFamily.singleton`
 * `IsBrownianFamily.nullAugmentation`: the `μ`-null sets may be added to the filtration.
 * `IsBrownianFamily.sup_const`
+* `IsBrownianFamily.shift`: the increments after a time `r`.
 * `IsBrownianFamily.comp`
 * `IsBrownianFamily.indepFun_paths`
 * `IsBrownianFamily.continuous_pair`
@@ -137,6 +138,28 @@ theorem nullAugmentation [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ 
   have h := MathFinLib.indep_sup_nullsAlg (μ := μ) (indep_bot_right (⨆ t, ℱ t))
   rw [bot_sup_eq] at h
   exact h.symm
+
+/-- **Restart.** The increments of a Brownian family after `r` are a Brownian family on the
+filtration `t ↦ ℱ (r + t)`. -/
+theorem shift (h : IsBrownianFamily B ℱ μ) (r : ℝ≥0) :
+    IsBrownianFamily (fun j t ω ↦ B j (r + t) ω - B j r ω)
+      (ℱ.indexComap (f := (r + ·)) add_right_mono) μ where
+  law j := (h.law j).shift r
+  adapted j t := (h.adapted j (r + t)).sub ((h.adapted j r).mono (ℱ.mono le_self_add))
+  paths_independent := h.paths_independent.comp (fun _ (w : ℝ≥0 → ℝ) t ↦ w (r + t) - w r)
+    fun _ ↦ by fun_prop
+  future_independent s := by
+    have he : (fun ω j u ↦ B j (r + (s + u)) ω - B j r ω - (B j (r + s) ω - B j r ω))
+        = fun ω j u ↦ B j (r + s + u) ω - B j (r + s) ω := by
+      simp only [sub_sub_sub_cancel_right, add_assoc]
+    rw [he]
+    exact h.future_independent (r + s)
+
+omit [MeasurableSpace Ω] in
+/-- The increments after `r` have continuous paths. -/
+theorem continuous_shift (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (r : ℝ≥0) (j : J) (ω : Ω) :
+    Continuous fun t ↦ B j (r + t) ω - B j r ω :=
+  ((hBc j ω).comp (continuous_const_add r)).sub continuous_const
 
 /-- Two distinct members have independent paths. -/
 theorem indepFun_paths (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :

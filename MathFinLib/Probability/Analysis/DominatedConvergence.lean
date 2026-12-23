@@ -25,6 +25,8 @@ localisation removes its stopping times.
   the `Lᵖ` seminorm of the error to zero.
 * `MathFinLib.lintegral_le_of_ae_eventually_le`: a bound for the integrals of a sequence is one for
   the integral of a function below almost all of its terms.
+* `MathFinLib.ae_tendsto_zero_of_tsum_lintegral_ne_top`: functions with a finite sum of integrals
+  tend to zero almost everywhere.
 
 ## Tags
 
@@ -88,5 +90,14 @@ theorem lintegral_le_of_ae_eventually_le {f : α → ℝ≥0∞} {F : ℕ → α
     (lintegral_liminf_le' hF)).trans (liminf_le_of_le (by isBoundedDefault) fun d hd ↦ ?_)
   obtain ⟨n, hn⟩ := hd.exists
   exact hn.trans (hc n)
+
+/-- **Almost sure convergence from a finite sum of integrals**: nonnegative functions whose
+integrals have a finite sum tend to zero almost everywhere. -/
+theorem ae_tendsto_zero_of_tsum_lintegral_ne_top {F : ℕ → α → ℝ≥0∞}
+    (hF : ∀ n, AEMeasurable (F n) ν) (h : ∑' n, ∫⁻ x, F n x ∂ν ≠ ∞) :
+    ∀ᵐ x ∂ν, Tendsto (fun n ↦ F n x) atTop (𝓝 0) := by
+  rw [← lintegral_tsum hF] at h
+  filter_upwards [ae_lt_top' (AEMeasurable.tsum hF) h] with x hx
+  exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hx.ne
 
 end MathFinLib

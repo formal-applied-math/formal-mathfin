@@ -90,6 +90,19 @@ theorem runningSup_le {f : ℝ≥0 → E} {t : ℝ≥0} {c : ℝ≥0∞} (h : �
 theorem runningSup_mono (f : ℝ≥0 → E) : Monotone (runningSup f) := fun _ _ h ↦
   runningSup_le fun _ hs ↦ enorm_le_runningSup f (hs.trans h)
 
+/-- Paths converge in the space of paths when on each `[0, N]` the maximum of the distance tends to
+zero. -/
+theorem tendsto_of_runningSup_sub {κ : Type*} {l : Filter κ} {f : κ → C(ℝ≥0, E)} {x : C(ℝ≥0, E)}
+    (h : ∀ N : ℕ, Tendsto (fun n ↦ runningSup (fun t ↦ f n t - x t) N) l (𝓝 0)) :
+    Tendsto f l (𝓝 x) := by
+  refine ContinuousMap.tendsto_iff_forall_isCompact_tendstoUniformlyOn.2 fun S hS ↦ ?_
+  obtain ⟨M, hM⟩ := hS.bddAbove
+  obtain ⟨N, hN⟩ := exists_nat_ge M
+  refine EMetric.tendstoUniformlyOn_iff.2 fun ε hε ↦ ?_
+  filter_upwards [(h N).eventually_lt_const hε] with n hn s hs
+  rw [edist_comm, eDist_eq_eNorm_sub]
+  exact (enorm_le_runningSup (fun t ↦ f n t - x t) ((hM hs).trans hN)).trans_lt hn
+
 /-- For a continuous path a dense sequence of times is enough. -/
 theorem runningSup_eq_iSup_denseSeq {f : ℝ≥0 → E} {t : ℝ≥0} (hf : ContinuousOn f (Icc 0 t)) :
     runningSup f t = ⨆ n, ‖f (min (TopologicalSpace.denseSeq ℝ≥0 n) t)‖ₑ := by
@@ -332,6 +345,16 @@ theorem IsLipschitzCoeff.exists_lipschitzWith {b : ℝ≥0 → (ι → ℝ) → 
   (hc T).imp fun _ h t ht ↦ ⟨h.lipschitz_drift t ht, h.lipschitz_diffusion t ht⟩
 
 variable {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {T K : ℝ≥0}
+
+/-- Lipschitz coefficients moved by a time are Lipschitz. -/
+theorem IsLipschitzCoeff.shift (hc : IsLipschitzCoeff b σ) (r : ℝ≥0) :
+    IsLipschitzCoeff (fun t ↦ b (r + t)) fun t ↦ σ (r + t) := fun T ↦ by
+  obtain ⟨K, h⟩ := hc (r + T)
+  have hm : Measurable fun p : ℝ≥0 × (ι → ℝ) ↦ (r + p.1, p.2) := by fun_prop
+  have ht {t : ℝ≥0} (ht : t ≤ T) : r + t ≤ r + T := add_le_add_right ht r
+  exact ⟨K, h.measurable_drift.comp hm, h.measurable_diffusion.comp hm,
+    fun t h' ↦ h.lipschitz_drift _ (ht h'), fun t h' ↦ h.lipschitz_diffusion _ (ht h'),
+    fun t h' ↦ h.norm_drift_zero_le _ (ht h'), fun t h' ↦ h.norm_diffusion_zero_le _ (ht h')⟩
 
 /-- The drift grows at most linearly. -/
 theorem LipschitzCoeff.enorm_drift_le (hc : LipschitzCoeff b σ T K) {t : ℝ≥0} (ht : t ≤ T)

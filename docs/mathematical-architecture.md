@@ -116,7 +116,11 @@ measurable coefficients that are integrable and square integrable in time along 
 (the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
 `SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
 each law of the start, and a price in such a model does not depend on the space or on the driver
-(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`).
+(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). The solutions of a
+Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
+(`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
+when assets and rate are functions of time and state, the price at a date `s` of a contract that
+pays and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
 
 ## III. Generator and PDE
 

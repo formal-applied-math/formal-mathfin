@@ -408,6 +408,7 @@ import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 import MathFinLib.Pricing.DiffusionMarket
+import MathFinLib.Pricing.MarkovMarket
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5442,6 +5443,59 @@ attribute [blueprint "thm:diffusion-price-invariance"
   That these are pricing measures and that the cash flows are integrable is not assumed and not
   proved. -/)]
   MathFinLib.Market.price_eq_of_sdeUniqueInLawOn
+
+attribute [blueprint "thm:sde-solution-map"
+  (title := "One solution map for all starts of a Lipschitz equation")
+  (uses := ["thm:sde-lipschitz-solution", "thm:yamada-watanabe-strong"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. There is one measurable map $F$ such
+  that $X = F(X_0, B)$ almost surely for every solution $X$ of
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ driven by a finite Brownian family $B$ with continuous paths,
+  on every space of a given universe, for every filtration and from every start.
+  For every start $y$ known at time zero, $F(y, B)$ is almost surely the path of a solution from
+  $y$, on the filtration with the null sets added. No moment of the starts is assumed. Continuity
+  of $F$ in the start is not claimed. -/)]
+  MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solutionMap
+
+attribute [blueprint "def:sde-transition-kernel"
+  (title := "The transition kernel of a Lipschitz equation")
+  (uses := ["thm:sde-lipschitz-unique-law", "thm:sde-solution-map"])
+  (statement := /-- For coefficients as in `thm:sde-solution-map` and $s \le t$, the law at the time
+  $t$ of the solution that is at $x$ at the time $s$, as a kernel in $x$. By uniqueness in law it
+  does not depend on the space, on the filtration or on the driver
+  (`SolvesSDE.map_eq_transitionKernel`). If the coefficients do not depend on time, it is the law
+  of the solution started at $x$ at time zero and run for $t - s$ (`transitionKernel_eq_of_const`).
+  The kernels satisfy the Chapman–Kolmogorov equation (`transitionKernel_comp`), and the mean of a
+  bounded continuous function is continuous in $x$ (`continuous_integral_transitionKernel`). -/)]
+  MathFinLib.FilteredIto.transitionKernel
+
+attribute [blueprint "thm:sde-markov"
+  (title := "Solutions of a Lipschitz equation are Markov")
+  (uses := ["def:sde-transition-kernel", "thm:sde-solution-map"])
+  (statement := /-- Let $X$ solve $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ on a filtration
+  $\mathcal F$ for which $B$ is a finite Brownian family with continuous paths, with coefficients as
+  in `thm:sde-solution-map` and a state in $\mathbb R^\iota$, $\iota$ finite. For $s \le t$ the
+  conditional law of $X_t$ given $\mathcal F_s$ is the transition kernel from $s$ to $t$ at $X_s$.
+  The filtration need not contain the null sets or be right continuous, and no moment of $X_0$ is
+  assumed. The same holds for the whole path after $s$ (`SolvesSDE.condExp_pathAfter`). The solution
+  depends continuously in $L^2$ on its start: $E\sup_{t\le T}\|X_t-Y_t\|^2 \le C\,E\|X_0-Y_0\|^2$
+  for two solutions for one $B$ (`IsSDESolution.lintegral_iSup_sub_sq_le`), and its law on the space
+  of paths depends continuously on a deterministic start (`continuous_integral_solutionKernel`).
+  The times are fixed; the strong Markov property is not part of it. -/)]
+  MathFinLib.FilteredIto.SolvesSDE.condExp_eq
+
+attribute [blueprint "thm:markov-state-price"
+  (title := "The price is a function of the state")
+  (uses := ["def:contract-value", "def:market", "def:pricing-functional", "thm:sde-markov"])
+  (statement := /-- Let the state $X$ solve a Lipschitz equation under $Q$ on the filtration of the
+  market. Let a contract pay at fixed dates $t \ge s$, let the prices it reads and the ratios
+  $N_s/N_t$ of the numéraire at its payment dates be measurable functions of the path of $X$ after
+  $s$, and let its deflated cash flows be integrable. Then its price at $s$, the conditional expectation given
+  $\mathcal F_s$, is $v(X_s)$, where $v(x)$ is the value of the contract for the solution that is at
+  $x$ at $s$. This covers a bank account at a rate $\rho(t,X_t)$ with assets $a_i(t,X_t)$, and the
+  zero-coupon bond of a short-rate model. That $Q$ is a pricing measure is not assumed and not
+  proved. -/)]
+  MathFinLib.Market.priceAt_ae_eq_value_solutionKernel
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")

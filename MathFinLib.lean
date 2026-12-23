@@ -322,6 +322,7 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
 public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
+public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -556,6 +557,7 @@ public import MathFinLib.Pricing.MarketCompleteness
 public import MathFinLib.Pricing.MarketCompletenessInPrice
 public import MathFinLib.Pricing.ContractHedge
 public import MathFinLib.Pricing.DiffusionMarket
+public import MathFinLib.Pricing.MarkovMarket
 public import MathFinLib.Pricing.DynamicValue
 public import MathFinLib.Pricing.DynamicValueStopping
 public import MathFinLib.Pricing.DynamicValueNumeraire

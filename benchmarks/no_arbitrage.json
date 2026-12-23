@@ -917,6 +917,35 @@
       }
     },
     {
+      "id": "mf-markov-state-price",
+      "name": "The Price of a Claim Is a Function of the State",
+      "description": "Under a probability measure Q the state X, with finitely many coordinates, solves dX = b(t, X) dt + σ(t, X) dB on the filtration of the market, for a finite Brownian family with continuous paths; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. The numéraire is the bank account exp(∫₀ᵗ ρ(u, X_u) du), with ρ jointly measurable and integrable in time along almost every path. A contract pays at fixed dates t ≥ s and reads only prices of the form a_i(t, X_t) with a_i measurable and t ≥ s. If its deflated cash flows are integrable, its Market.priceAt at s is almost surely v(X_s), where v(x) is the value of the contract for the solution that is at x at s, discounted at the rate ρ along its own path. That Q is a pricing measure is not assumed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.MarkovMarket\n\nopen MeasureTheory Set MathFinLib MathFinLib.Contracts\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\ntheorem markov_state_price {ι κ J Ω : Type*} [Fintype ι] [Fintype J] [mΩ : MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] (M : Market κ Ω) {b : ℝ≥0 → (ι → ℝ) → ι → ℝ}\n    {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ) {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B M.𝓕 Q} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X) {s : ℝ≥0} {ρ : ℝ≥0 → (ι → ℝ) → ℝ}\n    (hρ : Measurable (Function.uncurry ρ))\n    (hρi : ∀ᵐ ω ∂Q, ∀ t, IntegrableOn (fun u ↦ ρ u (X ω u)) (Ioc 0 t) timeMeasure)\n    (hN : ∀ t, M.numeraire t =ᵐ[Q] fun ω ↦ Real.exp (∫ u in Ioc 0 t, ρ u (X ω u) ∂timeMeasure))\n    {a : κ → ℝ≥0 → (ι → ℝ) → ℝ} (ha : ∀ i t, Measurable (a i t)) {c : Contract κ}\n    (hcf : c.FixedDated)\n    (hS : ∀ p ∈ c.obsList, s ≤ p.2 ∧ M.asset p.1 p.2 =ᵐ[Q] fun ω ↦ a p.1 p.2 (X ω p.2))\n    (hcs : ∀ t ∈ c.dates, s ≤ t)\n    (hi : Integrable (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) Q) :\n    M.priceAt Q s c =ᵐ[Q] fun ω ↦ c.value (solutionKernel (hc.shift s) (X ω s))\n      (fun t w ↦ Real.exp (-∫ u in Ioc 0 (t - s), ρ (s + u) (w u) ∂timeMeasure))\n      fun i t w ↦ a i t (w (t - s)) :=\n  Market.priceAt_ae_eq_value_of_bankAccount hc hBc hX hρ hρi hN ha hcf hS hcs hi\n"
+      },
+      "metadata": {
+        "reference": "Brigo and Mercurio, Interest Rate Models, Section 3.2, for short-rate models; Øksendal, Stochastic Differential Equations, Theorem 7.1.2, for the Markov property",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "Section 3.2"
+          },
+          {
+            "key": "Oksendal2003",
+            "locator": "Theorem 7.1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of Market.priceAt_ae_eq_value_of_bankAccount (MathFinLib/Pricing/MarkovMarket.lean), the case of a bank account of Market.priceAt_ae_eq_value_solutionKernel, where the assets and the discount factors are any functions of the path after s. The cash flows deflated to time zero are the deflator at s times a function of the path after s, and the Markov property of sc-sde-lipschitz-markov is applied to the path with the deflator held fixed. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous, so CIR and Heston are not covered; contracts with a payment or an observation before s, and payments at a hitting time, are excluded; integrability of the deflated cash flows is a hypothesis. The price is a price in the financial sense only if Q is a pricing measure, which is neither assumed nor proved. No equation for v is given. Market.bondPrice_ae_eq_integral_solutionKernel is the zero-coupon bond, and MathFinLibExamples/Applications/ShadowRateBond.lean applies it to Black's shadow-rate model. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-market-state-prices",
       "name": "On a finite sample space the price of a payment is state-price pricing",
       "description": "On a finite sample space with a finite measure Q, the Market.price of a single payment of a payoff a at date t is statePricePricing over all states with the state prices q(w) = (N 0 / N t)(w) * Q{w}, and every state price is non-negative. This holds for every finite measure Q; read as a price it needs Q to be a pricing measure.",

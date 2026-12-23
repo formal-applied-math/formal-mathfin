@@ -578,6 +578,8 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
     ("mf-heston-characteristic-function", "μ.map"):
         "Mathlib's `Measure.map` on the law of the log-spot, not `IsPurelyAtomic.map`",
+    ("mf-sortino-translation", "shift"):
+        "a real variable of the statement, not `IsBrownianFamily.shift` or `IsLipschitzCoeff.shift`",
 }
 
 

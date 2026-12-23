@@ -1746,7 +1746,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of SDEPathwiseUniqueOn.exists_solutionMap and SDEPathwiseUniqueOn.exists_solvesSDE (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean). The conditional law of a solution given the start and the driver is a point mass F(X₀, B); the solution on a given space is F(y, B). DIFFERENCES FROM THE SOURCE: the coefficients are integrable and square integrable in time along every continuous path (IsPathIntegrableCoeff), where the usual definition asks this of the solution only, almost surely; here a solution has admissible integrands on every path, and the condition gives this on the whole path space, where the proof takes place; coefficients that are bounded on bounded sets of times and states satisfy it (IsPathIntegrableCoeff.of_locallyBounded); the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous. LIMITS: F is chosen for one law μ₀ of the start; one F for all starts x is not stated. The null sets at time zero are used in (2), because F is adapted only up to null sets; whether existence can fail without them is not treated. In (1), if no solution has a start with the law μ₀ the statement is empty. sdePathwiseUniqueOn_iff has the converse of (1), and SDEPathwiseUniqueOn.ae_eq_of_filtrations deduces the uniqueness of Karatzas and Shreve, Definition 5.3.2, where the two solutions may be adapted to different filtrations. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of SDEPathwiseUniqueOn.exists_solutionMap and SDEPathwiseUniqueOn.exists_solvesSDE (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean). The conditional law of a solution given the start and the driver is a point mass F(X₀, B); the solution on a given space is F(y, B). DIFFERENCES FROM THE SOURCE: the coefficients are integrable and square integrable in time along every continuous path (IsPathIntegrableCoeff), where the usual definition asks this of the solution only, almost surely; here a solution has admissible integrands on every path, and the condition gives this on the whole path space, where the proof takes place; coefficients that are bounded on bounded sets of times and states satisfy it (IsPathIntegrableCoeff.of_locallyBounded); the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous. LIMITS: F is chosen for one law μ₀ of the start; one F for all starts is sc-sde-lipschitz-solution-map, for Lipschitz coefficients. The null sets at time zero are used in (2), because F is adapted only up to null sets; whether existence can fail without them is not treated. In (1), if no solution has a start with the law μ₀ the statement is empty. sdePathwiseUniqueOn_iff has the converse of (1), and SDEPathwiseUniqueOn.ae_eq_of_filtrations deduces the uniqueness of Karatzas and Shreve, Definition 5.3.2, where the two solutions may be adapted to different filtrations. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -1774,7 +1774,115 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is sc-sde-lipschitz-weak-solution-initial-law, and uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions are those whose Brownian families have all paths continuous. The Markov property is not stated. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is sc-sde-lipschitz-weak-solution-initial-law, and uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions are those whose Brownian families have all paths continuous. The Markov property is sc-sde-lipschitz-markov. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-l2-dependence-start",
+      "name": "The Solution of a Lipschitz SDE Depends Continuously in L² on Its Start",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B with continuous paths on a filtration. The coefficients are jointly measurable and, for t ≤ T, Lipschitz in x and bounded at x = 0, with the constant K. For any two solutions X and Y for the same B on the same filtration, E sup_{t ≤ T} ‖X_t - Y_t‖² ≤ C E‖X_0 - Y_0‖², where C depends only on T, K and the numbers of coordinates and of drivers. The starts are any random points known at time zero; if E‖X_0 - Y_0‖² is infinite the bound is empty.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzEstimate\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal ENNReal\n\ntheorem sde_lipschitz_l2_dependence_start {Ω ι J : Type*} [mΩ : MeasurableSpace Ω]\n    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    {T K : ℝ≥0} (hc : LipschitzCoeff b σ T K) {hB : IsBrownianFamily B ℱ P}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X Y : Ω → C(ℝ≥0, ι → ℝ)}\n    (hX : SolvesSDE hB b σ X) (hY : SolvesSDE hB b σ Y) :\n    ∫⁻ ω, (⨆ t ≤ T, ‖X ω t - Y ω t‖ₑ) ^ 2 ∂P\n      ≤ sdeConst ι J T K * ∫⁻ ω, ‖X ω 0 - Y ω 0‖ₑ ^ 2 ∂P :=\n  IsSDESolution.lintegral_iSup_sub_sq_le hBc hc.lipschitz_drift hc.lipschitz_diffusion (hX T) (hY T)\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, the estimate in the proofs of Theorems 5.2.5 and 5.2.9",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsSDESolution.lintegral_iSup_sub_sq_le (MathFinLib/Probability/Brownian/SDE/LipschitzEstimate.lean): Doob's inequality and Gronwall's inequality, with stopping times that keep the moments finite. The integrals are in [0, ∞]. The norm on ℝ^ι is the maximum norm. sdeConst is the constant of the proof and not the best one. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; the two solutions are adapted to one filtration. Only the Lipschitz bounds are used. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-solution-map",
+      "name": "One Measurable Solution Map for All Starts of a Lipschitz SDE",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. There is one measurable map F from pairs (point, path of the driver) to paths such that, on every probability space of a given universe, for every filtration and every Brownian family B with continuous paths: (1) every solution X is F(X_0, B) almost surely; (2) for every start y known at time zero there is a solution Y from y, on the filtration with the null sets added, and Y = F(y, B) almost surely. No moment of the starts is assumed.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolutionMap\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\nuniverse u v w\n\ntheorem sde_lipschitz_solution_map {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ) :\n    ∃ F : (ι → ℝ) × C(ℝ≥0, J → ℝ) → C(ℝ≥0, ι → ℝ), Measurable F ∧\n      ∀ (Ω : Type w) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n        (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : J → ℝ≥0 → Ω → ℝ)\n        (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω),\n        (∀ X, SolvesSDE hB b σ X → ∀ᵐ ω ∂P, X ω = F (X ω 0, brownianPath hBc ω)) ∧\n        ∀ y, Measurable[ℱ 0] y → ∃ Y, SolvesSDE hB.nullAugmentation b σ Y ∧\n          ∀ᵐ ω ∂P, Y ω 0 = y ω ∧ Y ω = F (y ω, brownianPath hBc ω) :=\n  hc.exists_solutionMap\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Sections 5.2 and 5.3",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Sections 5.2 and 5.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_solutionMap (MathFinLib/Probability/Brownian/SDE/LipschitzSolutionMap.lean). The maps of sc-yamada-watanabe-strong-solution for the points of a dense sequence are pasted: with starts from the sequence at distance at most 2^(-n) from X_0 the solutions converge almost surely, by sc-sde-lipschitz-l2-dependence-start and a sum over n. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; F is not shown to be adapted or continuous in the start. The spaces Ω are those of one universe, and F may depend on it. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-markov",
+      "name": "Solutions of a Lipschitz SDE Are Markov",
+      "description": "Let X solve dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates, on a filtration ℱ for which B is a finite Brownian family with continuous paths; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For s ≤ t there is a Markov kernel κ on the state space with two properties. (1) κ(x) is the law of Y_{t-s} for every solution Y from the point x, on any space, of the equation with the coefficients b(s + ·, ·) and σ(s + ·, ·); if the coefficients do not depend on time this is the equation itself, started at x and run for t - s. (2) For every strongly measurable f with values in a Banach space and f(X_t) integrable, E[f(X_t) | ℱ_s] = ∫ f dκ(X_s) almost surely. The filtration need not contain the null sets or be right continuous, and X_0 needs no moment.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem sde_lipschitz_markov {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    (hc : IsLipschitzCoeff b σ) {hB : IsBrownianFamily B ℱ P}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X)\n    {s t : ℝ≥0} (hst : s ≤ t) :\n    ∃ κ : Kernel (ι → ℝ) (ι → ℝ), IsMarkovKernel κ ∧\n      (∀ {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']\n        {ℱ' : Filtration ℝ≥0 mΩ'} {B' : J → ℝ≥0 → Ω' → ℝ} {hB' : IsBrownianFamily B' ℱ' P'},\n        (∀ j ω, Continuous fun t ↦ B' j t ω) → ∀ {Y : Ω' → C(ℝ≥0, ι → ℝ)},\n        SolvesSDE hB' (fun u ↦ b (s + u)) (fun u ↦ σ (s + u)) Y → ∀ {x : ι → ℝ},\n        (∀ᵐ ω ∂P', Y ω 0 = x) → P'.map (fun ω ↦ Y ω (t - s)) = κ x) ∧\n      ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {f : (ι → ℝ) → E},\n        StronglyMeasurable f → Integrable (fun ω ↦ f (X ω t)) P →\n        P[fun ω ↦ f (X ω t) | ℱ s] =ᵐ[P] fun ω ↦ ∫ z, f z ∂(κ (X ω s)) :=\n  ⟨transitionKernel hc s t, inferInstance,\n    fun hBc' _ hY _ hx ↦ SolvesSDE.map_eq_transitionKernel hc hBc' hY hx t,\n    fun hf hfi ↦ hX.condExp_eq hc hBc hst hf hfi⟩\n"
+      },
+      "metadata": {
+        "reference": "Øksendal, Stochastic Differential Equations, Theorem 7.1.2; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 5.4",
+        "citations": [
+          {
+            "key": "Oksendal2003",
+            "locator": "Theorem 7.1.2"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of SolvesSDE.condExp_eq and SolvesSDE.map_eq_transitionKernel (MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean); κ is transitionKernel hc s t. The path after s solves the equation moved by s for the increments of B after s (SolvesSDE.restart), so it is F(X_s, W) with the map of sc-sde-lipschitz-solution-map and W independent of ℱ_s, and the freezing lemma applies. The result is a textbook theorem. DIFFERENCES FROM THE SOURCES: the coefficients may depend on time; the filtration is any filtration on which B is a Brownian family. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; s and t are fixed times, and the strong Markov property is not proved. SolvesSDE.hasCondDistrib says with Mathlib's HasCondDistrib that κ is the conditional law of X_t given X_s, SolvesSDE.isMarkovProcess with the library's IsMarkovProcess, and IsLipschitzSDESolution.condExp_eq gives it for the scalar solution of sc-sde-strong-solution-any-horizon. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-transition-kernels",
+      "name": "Chapman–Kolmogorov and the Feller Property for a Lipschitz SDE",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. Let transitionKernel(s, t)(x) be the law at t of the solution that is at x at s, and solutionKernel(x) the law on C(ℝ≥0, ℝ^ι) of the solution from x at time zero. (1) transitionKernel(s, s)(x) is the point mass at x. (2) For r ≤ s ≤ t, transitionKernel(r, t) is transitionKernel(r, s) followed by transitionKernel(s, t). (3) If the coefficients do not depend on time, transitionKernel(s, t) = transitionKernel(0, t - s). (4) For every bounded continuous real function f of the state, x ↦ ∫ f d(transitionKernel(s, t)(x)) is continuous. (5) For every bounded continuous real function G of the path, x ↦ ∫ G d(solutionKernel(x)) is continuous.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal BoundedContinuousFunction\n\ntheorem sde_lipschitz_transition_kernels {ι J : Type*} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ) :\n    (∀ s x, transitionKernel hc s s x = Measure.dirac x) ∧\n    (∀ {r s t : ℝ≥0}, r ≤ s → s ≤ t →\n      transitionKernel hc s t ∘ₖ transitionKernel hc r s = transitionKernel hc r t) ∧\n    ((∀ t, b t = b 0) → (∀ t, σ t = σ 0) →\n      ∀ s t, transitionKernel hc s t = transitionKernel hc 0 (t - s)) ∧\n    (∀ s t (f : (ι → ℝ) →ᵇ ℝ), Continuous fun x ↦ ∫ z, f z ∂(transitionKernel hc s t x)) ∧\n    ∀ G : C(ℝ≥0, ι → ℝ) →ᵇ ℝ, Continuous fun x ↦ ∫ w, G w ∂(solutionKernel hc x) :=\n  ⟨fun _ x ↦ transitionKernel_of_le hc le_rfl x, fun hrs hst ↦ transitionKernel_comp hc hrs hst,\n    transitionKernel_eq_of_const hc, continuous_integral_transitionKernel hc,\n    continuous_integral_solutionKernel hc⟩\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 5.4; Øksendal, Stochastic Differential Equations, Section 8.1",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "Oksendal2003",
+            "locator": "Section 8.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of transitionKernel_of_le, transitionKernel_comp, transitionKernel_eq_of_const, continuous_integral_transitionKernel and continuous_integral_solutionKernel (MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean). (2) is sc-sde-lipschitz-markov for the solution from a point. (5), which gives (4): along a subsequence of the starts the solutions on one space converge almost surely in the space of paths, by sc-sde-lipschitz-l2-dependence-start. That the kernels are the laws of the solutions is SolvesSDE.map_eq_solutionKernel and SolvesSDE.map_eq_transitionKernel. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; continuity in the times, and a semigroup on functions vanishing at infinity, are not stated. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

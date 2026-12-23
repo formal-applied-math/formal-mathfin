@@ -201,13 +201,6 @@ uses = ["def:brownian-motion", "thm:reflection-principle"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:sde-markov"
-title = "Solutions of a Lipschitz equation are Markov"
-statement = "The solution of dX = b(X)dt + σ(X)dB with Lipschitz coefficients is a Markov process: given the past at time s, the law of X_t is that of the solution started at X_s and run for t − s. The solution depends continuously in L² on its starting point."
-uses = ["thm:sde-strong-solution", "def:brownian-natural-filtration"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:gbm-sde-solution"
 title = "Geometric Brownian motion is the solution of its equation"
 statement = "S₀exp((r − σ²/2)t + σB_t) is the strong solution of dX = rX dt + σX dB, unique up to indistinguishability on every horizon."
