@@ -26,7 +26,6 @@ with the measurable-representative bridging it needs.
 independence, random variables, reindexing, restriction, MSC 60G07, JEL C02
 -/
 
-
 @[expose] public section
 
 namespace MathFinLib

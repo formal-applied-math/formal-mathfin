@@ -1722,8 +1722,8 @@ variance decomposition `Var[L_m] = Var[p(F)] + (∫ p (1 − p) dN(0,1)) / m`
 (`variance_oneFactorLossFraction_eq_add`, the systematic term plus the granularity term); and
 the granularity limit `Var[L_m] → Var[p(F)]` as `m → ∞`
 (`tendsto_variance_oneFactorLossFraction`). Both rest on the Bernoulli-mixture representation
-(`oneFactor_bernoulliMixture`) and the joint-default moment formula
-(`measureReal_iInter_default_eq_integral_pow`). No constraint on `π` is needed: the statements
+(`oneFactor_bernoulliMixture`); the variance decomposition additionally uses the joint-default
+moment formula (`measureReal_iInter_default_eq_integral_pow`). No constraint on `π` is needed: the statements
 are about the model's threshold, whatever `π` encodes. Not proved: the Vasicek (2002) large-pool
 limiting law itself in its CDF form (the substrate's `measureReal_oneFactorPD_le`, fed by the
 almost-sure limit `tendsto_oneFactorLossFraction_ae`), the third and higher moments of `L_m`,

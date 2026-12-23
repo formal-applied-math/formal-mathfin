@@ -52,17 +52,17 @@ is exactly that law.
 * [O. Vasicek, *Loan portfolio value*][Vasicek2002]: the one-factor model. The printed equations
   of Vasicek (2002) were not consulted for this module; the statements here were checked against
   the van der Burgt preprint below.
-* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: the 1987 KMV note the
-  finite-pool mixture goes back to; its limiting distribution is the 2002 paper's closed form.
-  The note was not consulted; the attribution follows the reference list of the preprint below.
+* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: the 1987 note the
+  finite-pool mixture goes back to (reprinted as the Wiley chapter 10.1002/9781119186229.ch17,
+  the form in the preprint's reference list). The note was not consulted.
 * [M. J. van der Burgt, *Statistical moments, risk weighting and percentiles of a loss
   distribution of a finite homogeneous credit portfolio; extending the Vasicek
   distribution*][VanDerBurgt2026], §2–3: the model in the parametrization used here (his
   eq. (1) and (3), which is `oneFactorPD`), the binomial-with-conditional-probability law
   integrated over the factor (his eq. (4) prints the cumulative binomial in the number of
   defaults under the `lim`, with the large-pool Vasicek limit as its closed form; the theorem
-  here is that expression's atom, the point mass at exactly `k`), and the second moment of the
-  finite portfolio with its decomposition (his eq. (9)).
+  here is that expression's atom, the point mass at exactly `k`), and the second central moment
+  of the finite portfolio with its decomposition (his eq. (9)).
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 25: the number of defaults
   among `n` names given the factor follows a binomial law.
 * [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
