@@ -29,6 +29,7 @@ LIMIT = 1800
 HERE = author.HERE
 SLOT_WAIT = 1500
 SETTLE = 75
+MAX_WAIT = 12 * 3600  # all the time one unattended run may spend queueing for Lean
 CHECK_LIMIT = 40
 
 
@@ -155,6 +156,14 @@ def reply(src: Path, results: Path, image: str, name: str, *, remaining: int = C
     tmp.write_text(json.dumps(payload))
     tmp.replace(output)
     return started
+
+
+def wait_seconds(text: str) -> int:
+    """A command-line wait for the compiler, within the ceiling."""
+    seconds = int(text)
+    if not 0 <= seconds <= MAX_WAIT:
+        raise argparse.ArgumentTypeError(f"use 0 to {MAX_WAIT} seconds")
+    return seconds
 
 
 def lock_file() -> Path:

@@ -249,9 +249,10 @@ The search and author turns each have 30 minutes of working time and up to 40 co
 invocations. Waiting for the machine's Lean slot is not charged to the turn, and a busy reply does
 not count as an invocation. When the time runs out, the supervisor checks what the turn left behind
 like any other submission. Each reader has 15 minutes. The Lean slot is taken for one process at a
-time, so other Lean work on the machine can run between two checks. Between steps the
-queue waits up to five minutes total for the Lean slot. Use `--wait-lean 0` to defer immediately
-or `--wait-lean 1200` to allow twenty minutes. Other jobs can progress during contention.
+time, so other Lean work on the machine can run between two checks. Between steps the queue waits
+up to five minutes in total for the slot. Use `--wait-lean 0` to defer immediately, or a larger
+value, up to 12 hours, for a run that shares the machine overnight. Other jobs can progress during
+contention.
 Use `--max-calls 0` to run pending deterministic checks only. A `STOP` file in the jobs directory
 prevents starting another step. Remove it to continue with the same command.
 

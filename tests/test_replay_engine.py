@@ -1,6 +1,7 @@
 """An engine changes how a turn runs. It never changes what a turn may touch or what counts."""
 from __future__ import annotations
 
+import argparse
 import fcntl
 import json
 from pathlib import Path
@@ -225,6 +226,15 @@ def test_a_stronger_or_reordered_theorem_can_serve_the_requested_interface(tmp_p
     code = research.with_interface(tmp_path, "theorem use : True := trivial\n", "MathFinLib.t")
     assert code.index("exact ⟨MathFinLib.t⟩") < code.index("apply MathFinLib.t <;>")
     assert "the requested interface follows from MathFinLib.t" in code
+
+
+def test_the_compiler_wait_has_a_ceiling(tmp_path):
+    assert interactive.wait_seconds("43200") == interactive.MAX_WAIT
+    for text in ("-1", "43201", "soon"):
+        with pytest.raises((argparse.ArgumentTypeError, ValueError)):
+            interactive.wait_seconds(text)
+    with pytest.raises(ValueError, match="wait budget"):
+        queue.drain(tmp_path, 0, interactive.MAX_WAIT + 1)
 
 
 # The tool desk

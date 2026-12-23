@@ -531,8 +531,8 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
     """Run one step per job at a time. Failed tasks do not displace unrelated work."""
     if not 0 <= budget <= 32:
         raise ValueError("Use a finite call budget between zero and 32")
-    if not 0 <= wait_lean <= 3600:
-        raise ValueError("Use a Lean wait budget of at most one hour")
+    if not 0 <= wait_lean <= interactive.MAX_WAIT:
+        raise ValueError(f"Use a Lean wait budget of at most {interactive.MAX_WAIT} seconds")
     if not queue.is_dir() or queue.resolve().is_relative_to(author.REPO):
         raise ValueError("Use a private directory outside the checkout")
     def paused():
@@ -663,8 +663,8 @@ def main() -> int:
     parser.add_argument("command", choices=("run", "status", "freeze"))
     parser.add_argument("queue", type=Path)
     parser.add_argument("--max-calls", type=int, default=4)
-    parser.add_argument("--wait-lean", type=int, default=300, metavar="SECONDS",
-                        help="Total idle time to wait for the compiler between steps (0–3600)")
+    parser.add_argument("--wait-lean", type=interactive.wait_seconds, default=300, metavar="SECONDS",
+                        help="Total idle time to wait for the compiler between steps, at most 12 hours")
     args = parser.parse_args()
     queue = args.queue.resolve()
     if args.command == "freeze":

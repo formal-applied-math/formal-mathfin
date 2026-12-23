@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from tools.replay import author, engine, prepare, queue
+from tools.replay import author, engine, interactive, prepare, queue
 from . import cycle, session
 
 
@@ -62,7 +62,7 @@ def main() -> int:
         sub = commands.add_parser(command)
         sub.add_argument("workspace", type=Path, help="A new private notebook outside the checkout")
         if command != "status":
-            sub.add_argument("--wait-lean", type=int, default=900, choices=range(3601),
+            sub.add_argument("--wait-lean", type=interactive.wait_seconds, default=900,
                              metavar="SECONDS")
             sub.add_argument("--prepare-only", action="store_true", help="Stop before proof search")
         if command == "start":

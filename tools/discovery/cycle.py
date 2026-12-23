@@ -119,7 +119,7 @@ def run(root: Path, wait: int, prepare_only: bool = False) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("--wait-lean", type=int, default=900, choices=range(3601),
+    parser.add_argument("--wait-lean", type=interactive.wait_seconds, default=900,
                         metavar="SECONDS")
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
