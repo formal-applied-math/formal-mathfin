@@ -23,7 +23,8 @@ Finite products of one-period gross returns.
 
 ## Main results
 
-* `discountDenom_self`, `discountDenom_succ`, `discountDenom_ne_zero`,
+* `discountDenom_self`, `discountDenom_succ`, `discountDenom_mul_consecutive`,
+  `discountDenom_ne_zero`,
   `discountDenom_pos`, `discountDenom_le_discountDenom`, `discountDenom_zero_eq_pow`
 
 ## References
@@ -52,6 +53,11 @@ noncomputable def discountDenom (k : ℕ → ℝ) (t s : ℕ) : ℝ :=
 theorem discountDenom_succ (k : ℕ → ℝ) {t s : ℕ} (hts : t ≤ s) :
     discountDenom k t (s + 1) = discountDenom k t s * (1 + k s) :=
   Finset.prod_Ico_succ_top hts _
+
+/-- The returns from `t` to `s` are those from `t` to `u` times those from `u` to `s`. -/
+theorem discountDenom_mul_consecutive (k : ℕ → ℝ) {t u s : ℕ} (htu : t ≤ u) (hus : u ≤ s) :
+    discountDenom k t u * discountDenom k u s = discountDenom k t s :=
+  Finset.prod_Ico_consecutive _ htu hus
 
 /-- Every denominator ending by the horizon is nonzero. The empty product is allowed. -/
 theorem discountDenom_ne_zero {k : ℕ → ℝ} {T t s : ℕ}

@@ -40,11 +40,12 @@ property `μ[M_b|𝓕_a] =ᵐ M_a`, and replace `⟨M⟩_b − ⟨M⟩_a` by its
 
 ## Honest scope
 
-Still no pathwise quadratic variation: `⟨M⟩` is the ω-wise `∫φ²`, and nothing here identifies it
-with a limit of sums along partitions. `bracketProcess` is adapted and a.e. nondecreasing; it is
-not claimed continuous, and `M² − ⟨M⟩` is delivered as the conditional identity, not as a bundled
-`Martingale` structure (the `Lp`-valued `M` supplies only a.e. adaptedness, which `Martingale`
-does not accept — see `MarketCompletenessInPrice.pricePathCondExp` for the standing workaround).
+This file takes no limit of sums along partitions: `⟨M⟩` is the ω-wise `∫φ²`. `bracketProcess`
+is adapted and a.e. nondecreasing; it is not claimed continuous here, and `M² − ⟨M⟩` is delivered
+as the conditional identity, not as a bundled `Martingale` structure (the `Lp`-valued `M` supplies
+only a.e. adaptedness, which `Martingale` does not accept — see
+`MarketCompletenessInPrice.pricePathCondExp` for the standing workaround). `ItoBracket` identifies
+the continuous version of `⟨M⟩` with the limit of the squared increments of `M`.
 
 ## Main definitions
 

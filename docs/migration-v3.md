@@ -78,6 +78,8 @@ and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
 | `ContinuousMarket.martingale_stopped_of_setIntegral_eq` | `martingale_min_of_setIntegral_eq` |
 | `BlackScholes.AmericanPut.Stopping.martingale_of_bounded_limits` | Removed. `MeasureTheory.supermartingale_of_lower_bounded_limits` covers martingales that start at zero, with a bound from below only. For a martingale limit, apply it to the process and to its negative. |
 | `ZTpred_ae_eq_clip`, `setIntegral_expBthetaPred_tail` | Removed. The bounded Girsanov theorems are now instances of the Novikov one. |
+| `LevyCharacterization.bot_lt_exitTime` | `bot_lt_exitTime_succ` |
+| `LevyCharacterization.abs_stoppedProcess_le` | `abs_stoppedProcess_exitTime_le` |
 
 ### Numéraires and models
 
@@ -100,3 +102,55 @@ and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
 `α ∈ Set.Ioo 0 1`. A caller with `hα : α ∈ Set.Ioo (1 / 2) 1` can pass
 `⟨by linarith [hα.1], hα.2⟩`. The corresponding value-at-risk equivalences
 still require a level strictly above the median.
+
+## Changes after v3.1.0
+
+### Martingale representation
+
+The representation theorem, replication and the uniqueness of the pricing law are proved for
+finitely many independent Brownian motions. The results for one Brownian motion keep their names
+and statements and are the case of one driver.
+
+| Earlier API | Current API |
+|---|---|
+| `eq_zero_of_orthogonal_stepDoleans` | `eq_zero_of_orthogonal_prod_stepDoleans` with one driver. |
+| `setIntegral_eq_zero_of_iSup_comap` | `setIntegral_eq_zero_of_orthogonal_exp_linear` |
+| `stepDoleans_sub_one_mem_range` | `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` |
+| `constDoleans_band_mem_range`, `constDoleans_shift_sub_one_mem_range`, `memLp_exp_stepSum`, `integral_mul_exp_linear_eq_zero`, `memLp_exp_linear` | Removed. They were steps of the proof for one driver. |
+| `exists_rectIntegrand` | Same name in `Probability.Brownian.VectorMartingaleLaw`, for any filtered Brownian motion and a bounded weight. |
+| `trim_eq_of_martingale_withDensity` | Same name, without the hypothesis that the martingale is square integrable at time zero. |
+| `trim_eq_of_martingales_of_trivial_common_kernel` | `trim_eq_of_martingales_of_orthogonal_eq_zero`; for several drivers, `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero`. |
+| `trim_eq_of_density_kernel_eq_zero` | `trim_eq_of_vectorMartingales_withDensity` |
+| `ae_mul_eq_zero_of_orthogonal_increments` | `ae_sum_mul_eq_zero_of_orthogonal_increments` |
+| `exists_itoIntegral_eq_condExp_sub_one`, `setIntegral_itoIntegral_mul_increment_eq_zero`, `memLp_of_martingale_increment` | Removed. They were steps of the one-driver proof. |
+| `IsBrownianFamily.itoSimple_rotation`, `IsBrownianFamily.itoSimpleLp_rotation` | `IsBrownianFamily.itoIntegralCLMT_linearCombination` |
+| `integral_withDensity_ofReal_eq`, `integrable_withDensity_ofReal_iff` | Mathlib's `integral_withDensity_eq_integral_toReal_smul₀` and `integrable_withDensity_iff_integrable_smul₀'`. |
+| module `Probability.Brownian.WienerExponentialTotality` | `Probability.Brownian.VectorExponentialTotality` |
+
+### Rates and discounted cash flows
+
+| Earlier API | Current API |
+|---|---|
+| `HJM.hoLeeZeroVolMarket`, `HJM.hoLeeZeroVolItoMarket` | `HJM.HJMModel.IsRegular.bondMarket` and `bondItoMarket`, for any volatility of a regular model. |
+| `HJM.hoLee_zeroVol_bond_financed` | `HJM.hoLee_bond_financed` |
+| `HJM.hoLee_zeroVol_rate`, `hoLee_zeroVol_bank`, `hoLee_zeroVol_bond`, `hoLee_zeroVol_bond_eq_bank` | Removed with the zero-volatility market. |
+| `DCF.discountDenom_zero_add_mul` | `DCF.discountDenom_mul_consecutive` at `0 ≤ t ≤ t + n`, with the sides swapped. |
+| `DCF.debtPolicyTransversality_iff` | `DCF.conditional_transversality_iff_deflated_deterministic` at each date, with the sides swapped. |
+| `price_bondForward_eq_zero_iff` | `Market.price_forward_eq_zero_iff`, for any market with integrable deflator and deflated asset and a nonzero bond price. |
+| `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
+| `HJM.setIntegral_timeMeasure_Ioc_eq_clamp` | `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp` |
+
+### Coherent risk on bounded losses
+
+The representation theorems of `Risk/Delbaen.lean` took monotonicity, translation invariance,
+homogeneity and subadditivity as four hypotheses. They now take one,
+`IsCoherentOnBoundedLosses ρ`, with the fields `mono`, `add_const`, `const_mul` and `add_le`.
+`delbaen_representation` takes `ρ` implicitly.
+
+### Worked examples
+
+| Earlier API | Current API |
+|---|---|
+| `Examples.CounterpartyRisk.revealedStock`, `sampleMarket`, `sampleMarket_prices` | `Examples.FairCoin.stockValue`, `market`, `isPricingMeasure_law` |
+| `Examples.CounterpartyRisk.half` | Removed. It was the parameter of the law, which is now `Examples.FairCoin.law`. |
+| `Examples.DelbaenStress.certainLoss_stress_exceeds` | Moved to `MathFinLibTest/RiskRepresentation.lean`. |

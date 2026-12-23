@@ -33,7 +33,9 @@ Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
 * `uncurry_iocSPT_eq`, `ae_simpleAssemblyT_iocSPT`
 * `trim_singleton_zero_prod_eq_zero`, `ae_trimMeasureT_of_ae_prod`, `memLp_prod_of_lp`
 * `setIntegral_eq_setIntegral_inter_supp`
-* `dense_span_rectangleIndicators`: the embedded rectangles span a dense subspace
+* `dense_span_rectangles`: the embedded rectangles span a dense subspace of `L²(ν)` for every
+  finite predictable measure `ν` carried by `(0,T] × Ω`
+* `dense_span_rectangleIndicators`: the same for the time-product measure
 * `simpleAssemblyT_denseRange`
 * `ext_rectangleIndicators`: two continuous linear maps that agree on the rectangles are equal
 
@@ -267,6 +269,40 @@ noncomputable def simpleAssemblyT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
   simpleAssemblyOfMeasure T ℱ _
 
+/-- A function with vanishing integral over every predictable rectangle has vanishing integral
+over every predictable set, for any finite predictable measure carried by `(0,T] × Ω`. -/
+theorem setIntegral_eq_zero_of_forall_rect (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
+    {ν : @Measure (ℝ≥0 × Ω) ℱ.predictable}
+    (hν : ∀ᵐ z ∂ν, z.1 ∈ Set.Ioc 0 T) {g : ℝ≥0 × Ω → ℝ} (hg_int : Integrable g ν)
+    (h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ, ∫ z in R, g z ∂ν = 0)
+    (s : Set (ℝ≥0 × Ω)) (hs : MeasurableSet[ℱ.predictable] s) :
+    ∫ z in s, g z ∂ν = 0 := by
+  have h_total : ∫ z, g z ∂ν = 0 := by
+    rcases eq_or_ne T 0 with hT | hT
+    · have h_zero : ν = 0 := by
+        subst hT
+        simpa [Set.Ioc_self, ae_iff] using hν
+      rw [h_zero]
+      exact integral_zero_measure _
+    have hR : Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) ∈ predictableRect (mΩ := mΩ) ℱ :=
+      Or.inr ⟨0, T, pos_iff_ne_zero.2 hT, Set.univ, MeasurableSet.univ, rfl⟩
+    rw [← h_orth _ hR, ← setIntegral_univ]
+    exact setIntegral_congr_set (Filter.eventuallyEq_set.2 (hν.mono fun z hz ↦
+      iff_of_true (Set.mem_univ z) ⟨hz, Set.mem_univ _⟩))
+  refine MeasurableSpace.induction_on_inter
+    (C := fun s _ ↦ ∫ z in s, g z ∂ν = 0)
+    (h_eq := (generateFrom_predictableRect ℱ).symm)
+    (h_inter := isPiSystem_predictableRect ℱ)
+    (empty := setIntegral_empty)
+    (basic := fun R hR ↦ h_orth R hR)
+    (compl := ?_) (iUnion := ?_) s hs
+  · intro S hS hPS
+    have h_split := integral_add_compl (μ := ν) (f := g) hS hg_int
+    linarith
+  · intro f hf hfm hf_zero
+    rw [integral_iUnion hfm hf hg_int.integrableOn]
+    simp [hf_zero]
+
 lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
     (ℱ : Filtration ℝ≥0 mΩ)
     {g : ℝ≥0 × Ω → ℝ}
@@ -275,60 +311,8 @@ lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
       ∫ z in R, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0)
     (s : Set (ℝ≥0 × Ω))
     (hs : MeasurableSet[ℱ.predictable] s) :
-    ∫ z in s, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0 := by
-  let 𝓕 := ℱ
-
-  have h_total : ∫ z, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0 := by
-    by_cases hT : 0 < T
-    ·
-      have hR : Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) ∈ predictableRect (mΩ := mΩ) ℱ :=
-        Or.inr ⟨0, T, hT, Set.univ, MeasurableSet.univ, rfl⟩
-      have hS_pred : MeasurableSet[𝓕.predictable] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
-        MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
-
-      have hSc_null :
-          (trimMeasureT (μ := μ) T ℱ) (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))ᶜ = 0 := by
-        rw [trimMeasureT_eq_restrict,
-            Measure.restrict_apply (MeasurableSet.compl hS_pred),
-            Set.compl_inter_self]
-        exact measure_empty
-      have h_int_Sc : ∫ z in (Set.Ioc 0 T ×ˢ Set.univ)ᶜ, g z
-          ∂(trimMeasureT (μ := μ) T ℱ) = 0 :=
-        setIntegral_measure_zero g hSc_null
-      have h_int_S := h_orth _ hR
-      have h_split := integral_add_compl
-        (μ := trimMeasureT (μ := μ) T ℱ) (f := g) hS_pred hg_int
-      linarith
-    ·
-      push Not at hT
-      have hT0 : T = 0 := le_antisymm hT bot_le
-      have h_zero : trimMeasureT (μ := μ) T ℱ = 0 := by
-        subst hT0
-        unfold trimMeasureT timeMeasureT
-        rw [Set.Ioc_self, Measure.restrict_empty, Measure.zero_prod,
-            MeasureTheory.zero_trim]
-
-      let gf : ℝ≥0 × Ω → ℝ := (g : ℝ≥0 × Ω → ℝ)
-      show ∫ z, gf z ∂(trimMeasureT (μ := μ) T ℱ) = 0
-      rw [h_zero]
-      exact integral_zero_measure gf
-
-  refine MeasurableSpace.induction_on_inter
-    (C := fun s _ ↦ ∫ z in s, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0)
-    (h_eq := (generateFrom_predictableRect ℱ).symm)
-    (h_inter := isPiSystem_predictableRect ℱ)
-    (empty := setIntegral_empty)
-    (basic := fun R hR ↦ h_orth R hR)
-    (compl := ?_) (iUnion := ?_) s hs
-  ·
-    intro S hS hPS
-    have h_split := integral_add_compl
-      (μ := trimMeasureT (μ := μ) T ℱ) (f := g) hS hg_int
-    linarith
-  ·
-    intro f hf hfm hf_zero
-    rw [integral_iUnion hfm hf hg_int.integrableOn]
-    simp [hf_zero]
+    ∫ z in s, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0 :=
+  setIntegral_eq_zero_of_forall_rect T ℱ (ae_fst_mem_Ioc_trimMeasureT T ℱ) hg_int h_orth s hs
 
 /-- Horizon-bounded simple process associated with a predictable rectangle. -/
 noncomputable def iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
@@ -372,45 +356,6 @@ lemma ae_simpleAssemblyT_iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
       (iocSPT ℱ hab hbT hF).val)] with z hz
   exact hz.trans (congrFun (uncurry_iocSPT_eq ℱ hab hbT hF) z)
 
-private lemma inner_simpleAssemblyT_iocSPT {T : ℝ≥0} (ℱ : Filtration ℝ≥0 mΩ)
-    {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω}
-    (hF : MeasurableSet[ℱ a] F)
-    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⟪simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF), g⟫_ℝ
-      = ∫ z in Set.Ioc a b ×ˢ F, g z ∂(trimMeasureT (μ := μ) T ℱ) := by
-  let 𝓕 := ℱ
-
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
-  rw [L2.inner_def]
-
-  have h_coe := MemLp.coeFn_toLp
-    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ
-      (iocSPT ℱ hab hbT hF : TBoundedSP T ℱ).val)
-  have h_uncurry_eq := uncurry_iocSPT_eq ℱ hab hbT hF
-  have h_ae_eq : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
-      (⟪(simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF) : ℝ≥0 × Ω → ℝ) z,
-        (g : ℝ≥0 × Ω → ℝ) z⟫_ℝ : ℝ)
-        = (Set.Ioc a b ×ˢ F).indicator (fun z ↦ (g : ℝ≥0 × Ω → ℝ) z) z := by
-    filter_upwards [h_coe] with z hz
-
-    have hSA_eq :
-        (simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF) : ℝ≥0 × Ω → ℝ) z
-          = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by
-      calc (simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF) : ℝ≥0 × Ω → ℝ) z
-          = Function.uncurry ⇑(iocSPT ℱ hab hbT hF : TBoundedSP T ℱ).val z := hz
-        _ = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by rw [h_uncurry_eq]
-    rw [hSA_eq]
-
-    show (g : ℝ≥0 × Ω → ℝ) z * (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z
-        = (Set.Ioc a b ×ˢ F).indicator (fun z ↦ (g : ℝ≥0 × Ω → ℝ) z) z
-    by_cases hz_in : z ∈ Set.Ioc a b ×ˢ F
-    · rw [Set.indicator_of_mem hz_in, Set.indicator_of_mem hz_in, mul_one]
-    · rw [Set.indicator_of_notMem hz_in, Set.indicator_of_notMem hz_in, mul_zero]
-  rw [integral_congr_ae h_ae_eq]
-
-  exact integral_indicator
-    (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF)
-
 lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
     (ℱ : Filtration ℝ≥0 mΩ)
     (g : ℝ≥0 × Ω → ℝ) (R : Set (ℝ≥0 × Ω))
@@ -440,69 +385,69 @@ def rectangleIndicators (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
   {f | ∃ (a b : ℝ≥0) (hab : a ≤ b) (hbT : b ≤ T) (F : Set Ω) (hF : MeasurableSet[ℱ a] F),
     f = simpleAssemblyT (μ := μ) T ℱ (iocSPT ℱ hab hbT hF)}
 
-/-- **The rectangles span a dense subspace** of `Lp 2 (trimMeasureT T ℱ)`.
-Proof outline: take `g` orthogonal to every rectangle. For every basic predictable
-rect `R`, derive `∫_R g d trim_T = 0`:
-* For the bot piece `{0} × F₀`: subset of `{0} × univ`, which is `trim_T`-null.
-* For `Ioc a b × F`: reduce to `Ioc a (min b T) × F` via the bridge, then apply
-  orthogonality (when non-empty) or get `∫_∅ = 0` (when degenerate).
-`setIntegral_eq_zero_of_orthogonal_pred` extends to all predictable-measurable sets, and
-`Lp.ae_eq_zero_of_forall_setIntegral_eq_zero` concludes. -/
-theorem dense_span_rectangleIndicators (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
-    Dense (Submodule.span ℝ (rectangleIndicators (μ := μ) T ℱ) :
-      Set (Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))) := by
-  let 𝓕 := ℱ
-  suffices h_orth_bot : (Submodule.span ℝ (rectangleIndicators (μ := μ) T ℱ))ᗮ = ⊥ from
+/-- **The rectangles span a dense subspace** of `L²(ν)` for every finite predictable measure `ν`
+carried by `(0,T] × Ω`. A function orthogonal to every rectangle has vanishing integral over every
+predictable set. -/
+theorem dense_span_rectangles (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
+    (ν : @Measure (ℝ≥0 × Ω) ℱ.predictable) [IsFiniteMeasure ν]
+    (hν : ∀ᵐ z ∂ν, z.1 ∈ Set.Ioc 0 T) :
+    Dense (Submodule.span ℝ {f : Lp ℝ 2 ν | ∃ (a b : ℝ≥0) (hab : a ≤ b) (hbT : b ≤ T)
+      (F : Set Ω) (hF : MeasurableSet[ℱ a] F),
+      f = simpleAssemblyOfMeasure T ℱ ν (iocSPT ℱ hab hbT hF)} : Set (Lp ℝ 2 ν)) := by
+  set K := Submodule.span ℝ {f : Lp ℝ 2 ν | ∃ (a b : ℝ≥0) (hab : a ≤ b) (hbT : b ≤ T)
+    (F : Set Ω) (hF : MeasurableSet[ℱ a] F),
+    f = simpleAssemblyOfMeasure T ℱ ν (iocSPT ℱ hab hbT hF)} with hK
+  suffices h_orth_bot : Kᗮ = ⊥ from
     Submodule.dense_iff_topologicalClosure_eq_top.2
       (Submodule.topologicalClosure_eq_top_iff.2 h_orth_bot)
   rw [Submodule.eq_bot_iff]
   intro g h_mem
   rw [Submodule.mem_orthogonal] at h_mem
-  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
-      ∫ z in R, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0 := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ, ∫ z in R, g z ∂ν = 0 := by
+    have hclip : ∀ R : Set (ℝ≥0 × Ω),
+        ∫ z in R, g z ∂ν = ∫ z in R ∩ Set.Ioc 0 T ×ˢ Set.univ, g z ∂ν := fun R ↦
+      setIntegral_congr_set (Filter.eventuallyEq_set.2 (hν.mono fun z hz ↦
+        ⟨fun h ↦ ⟨h, hz, Set.mem_univ _⟩, fun h ↦ h.1⟩))
     intro R hR
+    rw [hclip]
     rcases hR with ⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩
-    · have h_R_pred : MeasurableSet[𝓕.predictable] ({(⊥ : ℝ≥0)} ×ˢ F₀) :=
-        MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := 𝓕) hF₀
-      rw [setIntegral_eq_setIntegral_inter_supp ℱ g _ h_R_pred]
-      have h_empty : ({(⊥ : ℝ≥0)} ×ˢ F₀) ∩ Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) = ∅ := by
+    · have h_empty : ({(⊥ : ℝ≥0)} ×ˢ F₀) ∩ Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) = ∅ := by
         rw [Set.prod_inter_prod,
-            show ({(⊥ : ℝ≥0)} ∩ Set.Ioc 0 T : Set ℝ≥0) = ∅ by
-              ext x; simp,
-            Set.empty_prod]
+          show ({(⊥ : ℝ≥0)} ∩ Set.Ioc 0 T : Set ℝ≥0) = ∅ by ext x; simp, Set.empty_prod]
       rw [h_empty, setIntegral_empty]
-    · have h_R_pred : MeasurableSet[𝓕.predictable] (Set.Ioc a b ×ˢ F) :=
-        MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
-      rw [setIntegral_eq_setIntegral_inter_supp ℱ g _ h_R_pred]
-      have h_inter : (Set.Ioc a b ×ˢ F) ∩ (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
-          = Set.Ioc (max a 0) (min b T) ×ˢ F := by
-        ext ⟨t, ω⟩
-        simp only [Set.mem_inter_iff, Set.mem_prod, Set.mem_Ioc, Set.mem_univ, and_true]
-        constructor
-        · rintro ⟨⟨⟨h1, h2⟩, hω⟩, ⟨h3, h4⟩⟩
-          exact ⟨⟨max_lt h1 h3, le_min h2 h4⟩, hω⟩
-        · rintro ⟨⟨h1, h2⟩, hω⟩
-          refine ⟨⟨⟨(le_max_left _ _).trans_lt h1, h2.trans (min_le_left _ _)⟩, hω⟩, ?_⟩
-          exact ⟨(le_max_right _ _).trans_lt h1, h2.trans (min_le_right _ _)⟩
-      rw [h_inter]
-      have hmax : max a 0 = a := max_eq_left bot_le
-      rw [hmax]
-      by_cases hab' : a ≤ min b T
-      · have hbT' : min b T ≤ T := min_le_right _ _
-        have h_set := inner_simpleAssemblyT_iocSPT (μ := μ) ℱ hab' hbT' hF g
-        have h_inner := h_mem _
-          (Submodule.subset_span ⟨a, min b T, hab', hbT', F, hF, rfl⟩)
-        rw [← h_set]
-        exact h_inner
-      · push Not at hab'
-        rw [Set.Ioc_eq_empty (not_lt.mpr hab'.le), Set.empty_prod, setIntegral_empty]
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+    have h_inter : (Set.Ioc a b ×ˢ F) ∩ (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω))
+        = Set.Ioc a (min b T) ×ˢ F := by
+      rw [Set.prod_inter_prod, Set.Ioc_inter_Ioc, Set.inter_univ,
+        max_eq_left (show (0 : ℝ≥0) ≤ a from bot_le)]
+    rw [h_inter]
+    by_cases hab' : a ≤ min b T
+    swap
+    · rw [Set.Ioc_eq_empty (not_lt.mpr (not_le.1 hab').le), Set.empty_prod, setIntegral_empty]
+    have h_inner := h_mem _ (Submodule.subset_span
+      ⟨a, min b T, hab', min_le_right _ _, F, hF, rfl⟩)
+    rw [L2.inner_def] at h_inner
+    rw [← integral_indicator (MeasureTheory.measurableSet_predictable_Ioc_prod
+      (𝓕 := ℱ) _ _ hF), ← h_inner]
+    refine integral_congr_ae ?_
+    filter_upwards [coeFn_simpleAssemblyOfMeasure T ℱ ν
+      (iocSPT ℱ hab' (min_le_right _ _) hF)] with z hz
+    rw [hz, uncurry_iocSPT_eq]
+    by_cases hz_in : z ∈ Set.Ioc a (min b T) ×ˢ F
+    · simp [hz_in]
+    · simp [hz_in]
   refine (Lp.eq_zero_iff_ae_eq_zero (f := g)).mpr ?_
   exact Lp.ae_eq_zero_of_forall_setIntegral_eq_zero g
     (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ∞)
     (fun _ _ _ ↦ ((Lp.memLp g).integrable one_le_two).integrableOn)
-    (fun s hs _ ↦ setIntegral_eq_zero_of_orthogonal_pred T ℱ
+    (fun s hs _ ↦ setIntegral_eq_zero_of_forall_rect T ℱ hν
       ((Lp.memLp g).integrable one_le_two) h_orth s hs)
+
+/-- **The rectangles span a dense subspace** of `Lp 2 (trimMeasureT T ℱ)`. -/
+theorem dense_span_rectangleIndicators (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
+    Dense (Submodule.span ℝ (rectangleIndicators (μ := μ) T ℱ) :
+      Set (Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))) :=
+  dense_span_rectangles T ℱ _ (ae_fst_mem_Ioc_trimMeasureT T ℱ)
 
 /-- **Density**: the image of `simpleAssemblyT` is dense in `Lp 2 (trimMeasureT T ℱ)`, since it
 contains the rectangles, whose span is dense (`dense_span_rectangleIndicators`). -/

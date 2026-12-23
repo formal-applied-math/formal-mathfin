@@ -25,6 +25,8 @@ from .mathfinlib_index import strip_comments
 PACKAGE = "MathFinLib"
 APPLICATIONS = "MathFinLibExamples.Applications."
 PROVENANCE = APPLICATIONS + "Provenance"
+# Modules the applications share. They hold inputs, never a worked result, so they count for none.
+SHARED = ("FairCoin", "Provenance")
 MODULE_HEADER = re.compile(r"\s*(?:module\b\s*)?(?:prelude\b\s*)?")
 IMPORT = re.compile(r"\s*(?:public\b\s*)?(?:meta\b\s*)?import\b\s*"
                     r"(?:all\b\s*)?(?P<name>\S+)")
@@ -50,7 +52,7 @@ def clients(root: Path = Path("."), package: str = PACKAGE) -> list[Path]:
 
 def is_application(name: str, package: str = PACKAGE) -> bool:
     prefix = package + "Examples.Applications."
-    return name.startswith(prefix) and name != prefix + "Provenance"
+    return name.startswith(prefix) and name.removeprefix(prefix) not in SHARED
 
 
 def header_imports(code: str) -> list[re.Match[str]]:
@@ -84,11 +86,10 @@ def source_problems(root: Path = Path("."), package: str = PACKAGE, *,
         if missing or actual - wanted:
             problems.append(f"{name}.lean: missing {sorted(missing)}, "
                             f"unexpected {sorted(actual - wanted)}")
-    provenance = package + "Examples.Applications.Provenance"
+    shared = {f"public import {package}Examples.Applications.{name}" for name in SHARED}
     for f in files:
         umbrella = {"import " + package, "public import " + package}
-        allowed = umbrella | ({"public import " + provenance}
-                              if is_application(library.module_name(f), package) else set())
+        allowed = umbrella | (shared if is_application(library.module_name(f), package) else set())
         directives = {" ".join(m.group().split())
                       for m in header_imports((root / f).read_text(encoding="utf-8"))}
         if not (umbrella & directives) or directives - allowed:
@@ -111,14 +112,14 @@ def stage(out: Path, root: Path = Path("."), *, historical: bool = False) -> str
     problems = source_problems(root, package, historical=historical)
     if problems:
         raise ValueError("\n".join(problems))
-    provenance = package + "Examples.Applications.Provenance"
+    shared = {f"{package}Examples.Applications.{name}" for name in SHARED}
     modules = []
     for f in clients(root, package):
         dest = out / "Downstream" / f
         dest.parent.mkdir(parents=True, exist_ok=True)
         code = (root / f).read_text(encoding="utf-8")
         for m in reversed(header_imports(code)):
-            if m["name"] == provenance:
+            if m["name"] in shared:
                 start = m.start("name")
                 code = code[:start] + "Downstream." + code[start:]
         dest.write_text(code, encoding="utf-8")

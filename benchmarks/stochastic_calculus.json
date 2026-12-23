@@ -2157,6 +2157,195 @@
         "formalization_status": "full",
         "formalization_scope": "The process agrees with the integral almost surely at each t up to T and moves with the increments of B after T. Every path of B is assumed continuous."
       }
+    },
+    {
+      "id": "sc-ito-formula-local-c12",
+      "name": "Itô's formula for C^{1,2} functions of a family state",
+      "description": "For a finite family of Brownian drivers, continuous adapted coefficients, a time-zero random start, a filtration containing the null sets at time zero and a function with continuous time derivative and continuous first and second space derivatives, Itô's formula holds almost surely at all times up to a finite horizon, the stochastic term being a sum of localized integrals.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime\n\nopen MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\n  MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ}\nvariable {T : ℝ≥0} {ι J : Type*} [Fintype J] [Fintype ι] [DecidableEq ι]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem verify_ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    (hf_t : ∀ p, HasLineDerivAt ℝ f (f_t p) p (1, 0))\n    (hf_x : ∀ i p, HasLineDerivAt ℝ f (f_x i p) p (0, Pi.single i 1))\n    (hf_xx : ∀ i k p, HasLineDerivAt ℝ (f_x i) (f_xx i k p) p (0, Pi.single k 1))\n    (hfc : Continuous f) (hf_tc : Continuous f_t) (hf_xc : ∀ i, Continuous (f_x i))\n    (hf_xxc : ∀ i k, Continuous (f_xx i k)) {g : ι → J → ℝ≥0 → Ω → ℝ}\n    (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j)) :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    (∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T, g i j s ω = f_x i ((s : ℝ), fun k ↦ Y k s ω) * b i j s ω) →\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, f ((t : ℝ), fun i ↦ Y i t ω) = f (0, fun i ↦ y i ω)\n        + ∫ s in Set.Ioc 0 t, (f_t ((s : ℝ), fun k ↦ Y k s ω)\n          + ∑ i, f_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω\n          + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ Y k s ω)\n              * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure\n        + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω :=\n  ito_formula_localState_c12 h0 hB hBc hy ha haCont hb hbCont hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc hg\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Derivatives are line derivatives on the whole of time and space; the coefficients have continuous paths."
+      }
+    },
+    {
+      "id": "sc-ito-formula-scalar-c12",
+      "name": "Itô's Formula for a C^{1,2} Function of an Itô Process with a Local Integral",
+      "description": "Let X = x + integral of a ds + integral of sigma dB with a random start known at time zero and continuous adapted coefficients, on a filtration that contains the null sets at time zero, and let f be continuous with continuous f_t, f_x and f_xx. Almost surely, for all t up to a finite horizon, f(t,X_t) is f(0,x) plus the integral of f_t + f_x a + f_xx sigma^2 / 2 plus the local Itô integral of f_x sigma against B. The second theorem is the case X = B.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar\n\nopen MeasureTheory ProbabilityTheory Filter Topology MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.CommonIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\n  {x : Ω → ℝ} {B a σ : ℝ≥0 → Ω → ℝ} {f f_t f_x f_xx : ℝ → ℝ → ℝ}\n\ntheorem verify_ito_formula_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : Measurable[ℱ 0] x) (ha : StronglyAdapted ℱ a) (haCont : ∀ ω, Continuous fun t ↦ a t ω)\n    (hσ : StronglyAdapted ℱ σ) (hσCont : ∀ ω, Continuous fun t ↦ σ t ω)\n    (hf_t : ∀ t z, HasDerivAt (fun s ↦ f s z) (f_t t z) t)\n    (hf_x : ∀ t z, HasDerivAt (fun u ↦ f t u) (f_x t z) z)\n    (hf_xx : ∀ t z, HasDerivAt (fun u ↦ f_x t u) (f_xx t z) z)\n    (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)\n    (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)\n    (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)\n    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {g : ℝ≥0 → Ω → ℝ}\n    (hg : PathwiseSquareIntegrable ℱ T g) :\n    let X := localState (IsBrownianFamily.singleton hB) (fun _ : Unit ↦ x) (fun _ ↦ a)\n      (T := T) (b := fun _ _ ↦ σ) (fun _ _ ↦ PathwiseSquareIntegrable.ofContinuous hσ hσCont) ()\n    (∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (X s ω) * σ s ω) →\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, f t (X t ω) = f 0 (x ω)\n        + ∫ s in Set.Ioc 0 t, (f_t s (X s ω) + f_x s (X s ω) * a s ω\n            + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure\n        + localItoMod hB hg t ω :=\n  ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont hf_t hf_x hf_xx hfc hf_tc\n    hf_xc hf_xxc hg\n\ntheorem verify_ito_formula_brownian (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hf_t : ∀ t z, HasDerivAt (fun s ↦ f s z) (f_t t z) t)\n    (hf_x : ∀ t z, HasDerivAt (fun u ↦ f t u) (f_x t z) z)\n    (hf_xx : ∀ t z, HasDerivAt (fun u ↦ f_x t u) (f_xx t z) z)\n    (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)\n    (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)\n    (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)\n    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {g : ℝ≥0 → Ω → ℝ}\n    (hg : PathwiseSquareIntegrable ℱ T g)\n    (hgEq : ∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (B s ω)) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, f t (B t ω) = f 0 (B 0 ω)\n      + ∫ s in Set.Ioc 0 t, (f_t s (B s ω) + 1 / 2 * f_xx s (B s ω)) ∂timeMeasure\n      + localItoMod hB hg t ω :=\n  ito_formula_brownian_localItoMod h0 hB hBc hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc hg hgEq\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One state and one Brownian driver; the case of finitely many is sc-ito-formula-local-c12. The coefficients have continuous paths, the horizon is finite, and the integrator is a Brownian motion rather than a general semimartingale."
+      }
+    },
+    {
+      "id": "sc-discounted-pricing-equation-local-martingale",
+      "name": "The discounted solution of the pricing equation is a local martingale",
+      "description": "Let a function of time and state have a continuous time derivative and continuous first and second space derivatives at all times before a time tau, and let it solve the discounted pricing equation with a constant rate, up to a time S below tau and at most the horizon, along a diffusion state with continuous adapted coefficients driven by finitely many independent Brownian motions. If the filtration contains the null sets at time zero, the discounted value less the initial value, frozen at S, has a continuous local martingale version.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.DiscountedSolution\n\nopen MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\n  MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ}\nvariable {T : ℝ≥0} {ι J : Type*} [Fintype J] [Fintype ι] [DecidableEq ι]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem verify_exists_isLocalMartingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    {τ : ℝ} {S : ℝ≥0} (hSτ : (S : ℝ) < τ) (hST : S ≤ T)\n    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < τ → HasLineDerivAt ℝ u (u_t p) p (1, 0))\n    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < τ →\n      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))\n    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < τ →\n      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))\n    (huc : ContinuousOn u {p | p.1 < τ}) (hu_tc : ContinuousOn u_t {p | p.1 < τ})\n    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < τ})\n    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < τ}) (r : ℝ) :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    (∀ᵐ ω ∂μ, ∀ s ∈ Set.Ioc 0 S, u_t ((s : ℝ), fun k ↦ Y k s ω)\n      + ∑ i, u_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω\n      + (1 / 2) * ∑ i, ∑ k, u_xx i k ((s : ℝ), fun k ↦ Y k s ω) * ∑ m, b i m s ω * b k m s ω\n      - r * u ((s : ℝ), fun k ↦ Y k s ω) = 0) →\n    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧\n      IsLocalMartingale M ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, M t ω\n        = Real.exp (-r * (min t S : ℝ≥0)) * u (((min t S : ℝ≥0) : ℝ), fun i ↦ Y i (min t S) ω)\n          - u (0, fun i ↦ y i ω) :=\n  exists_isLocalMartingale_discounted_of_pde h0 hB hBc hy ha haCont hb hbCont hSτ hST hu_t hu_x\n    hu_xx huc hu_tc hu_xc hu_xxc r\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The solution of the equation is assumed, not constructed. No derivative is asked at or after tau, so a payoff with a kink at tau is allowed; the conclusion stops at S < tau. The martingale form up to the horizon, for a bounded solution, is the entry sc-discounted-pricing-equation-martingale. The rate is constant."
+      }
+    },
+    {
+      "id": "sc-discounted-pricing-equation-martingale",
+      "name": "Discounted Solutions of the Pricing Equation Are Martingales up to Maturity",
+      "description": "Let a function of time and state be smooth, once in time and twice in space, before the horizon T only, and solve the discounted pricing equation with a constant rate along a diffusion state with continuous adapted coefficients driven by finitely many independent Brownian motions, on a filtration that contains the null sets at time zero. If its values along the state are bounded before T and tend to the terminal value as t increases to T, the discounted value less the initial value has a continuous martingale version up to T. No derivative is asked at T, so the terminal payoff may have a kink.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.DiscountedSolution\n\nopen MeasureTheory ProbabilityTheory Filter Topology MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.CommonIto\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {ι J : Type*} [Fintype J] [Fintype ι] [DecidableEq ι]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem verify_discounted_solution_martingale (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < T → HasLineDerivAt ℝ u (u_t p) p (1, 0))\n    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < T →\n      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))\n    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < T →\n      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))\n    (huc : ContinuousOn u {p | p.1 < (T : ℝ)}) (hu_tc : ContinuousOn u_t {p | p.1 < (T : ℝ)})\n    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < (T : ℝ)})\n    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < (T : ℝ)}) {r C : ℝ} :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    (∀ᵐ ω ∂μ, ∀ s ∈ Set.Ioo 0 T, u_t ((s : ℝ), fun k ↦ Y k s ω)\n      + ∑ i, u_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω\n      + (1 / 2) * ∑ i, ∑ k, u_xx i k ((s : ℝ), fun k ↦ Y k s ω) * ∑ m, b i m s ω * b k m s ω\n      - r * u ((s : ℝ), fun k ↦ Y k s ω) = 0) →\n    (∀ᵐ ω ∂μ, ∀ s < T, |u ((s : ℝ), fun k ↦ Y k s ω)| ≤ C) →\n    (∀ᵐ ω ∂μ, Tendsto (fun s : ℝ≥0 ↦ u ((s : ℝ), fun k ↦ Y k s ω)) (𝓝[<] T)\n      (𝓝 (u ((T : ℝ), fun k ↦ Y k T ω)))) →\n    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧\n      Martingale M ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, M t ω\n        = Real.exp (-r * (min t T : ℝ≥0)) * u (((min t T : ℝ≥0) : ℝ), fun i ↦ Y i (min t T) ω)\n          - u (0, fun i ↦ y i ω) :=\n  exists_martingale_discounted_of_pde h0 hB hBc hy ha haCont hb hbCont hu_t hu_x hu_xx huc\n    hu_tc hu_xc hu_xxc\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The solution of the equation is assumed, not constructed. The value along the state must be bounded, which covers a put and not a call. The rate is constant. The library applies the theorem to the Black-Scholes put."
+      }
+    },
+    {
+      "id": "sc-heston-discounted-pricing-equation",
+      "name": "A solution of the Heston equation discounts to a local martingale",
+      "description": "Take a Heston state on a filtration containing the null sets at time zero, and a function of time, log-price and variance with a continuous time derivative and continuous first and second space derivatives at all times before a time tau. If the function solves the Heston pricing equation for nonnegative variance up to a time S below tau and at most the horizon, its discounted value less the initial value, frozen at S, has a continuous local martingale version.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.StochVol.Heston.CommonDiscountedValue\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.Heston\n  MathFinLib.Heston.CommonAffineTransform\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_heston_discounted {hP : IsBrownianFamily ![B, Z] ℱ μ}\n    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}\n    (hS : IsHestonState hP T p hρ x₀ v₀ X V) (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (hZc : ∀ ω, Continuous fun t : ℝ≥0 ↦ Z t ω)\n    {u u_t : ℝ × (Fin 2 → ℝ) → ℝ} {u_x : Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}\n    {u_xx : Fin 2 → Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}\n    {τ : ℝ} {S : ℝ≥0} (hSτ : (S : ℝ) < τ) (hST : S ≤ T)\n    (hu_t : ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ → HasLineDerivAt ℝ u (u_t z) z (1, 0))\n    (hu_x : ∀ i, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ →\n      HasLineDerivAt ℝ u (u_x i z) z (0, Pi.single i 1))\n    (hu_xx : ∀ i k, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ →\n      HasLineDerivAt ℝ (u_x i) (u_xx i k z) z (0, Pi.single k 1))\n    (huc : ContinuousOn u {z | z.1 < τ}) (hu_tc : ContinuousOn u_t {z | z.1 < τ})\n    (hu_xc : ∀ i, ContinuousOn (u_x i) {z | z.1 < τ})\n    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {z | z.1 < τ})\n    (hpde : ∀ (t : ℝ≥0) (x v : ℝ), t ≤ S → 0 ≤ v →\n      u_t ((t : ℝ), ![x, v]) + (p.r - p.q - v / 2) * u_x 0 ((t : ℝ), ![x, v])\n        + p.kappa * (p.theta - v) * u_x 1 ((t : ℝ), ![x, v])\n        + 1 / 2 * (v * u_xx 0 0 ((t : ℝ), ![x, v])\n          + p.rho * p.xi * v * (u_xx 0 1 ((t : ℝ), ![x, v]) + u_xx 1 0 ((t : ℝ), ![x, v]))\n          + p.xi ^ 2 * v * u_xx 1 1 ((t : ℝ), ![x, v]))\n        - p.r * u ((t : ℝ), ![x, v]) = 0) :\n    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧\n      IsLocalMartingale M ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, M t ω\n        = Real.exp (-p.r * (min t S : ℝ≥0))\n            * u (((min t S : ℝ≥0) : ℝ), ![X (min t S) ω, V (min t S) ω])\n          - u (0, ![x₀, v₀]) :=\n  IsHestonState.exists_isLocalMartingale_discounted hS h0 hBc hZc hSτ hST\n    hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc hpde\n"
+      },
+      "metadata": {
+        "reference": "S. Heston, A closed-form solution for options with stochastic volatility",
+        "citations": [
+          {
+            "key": "Heston1993",
+            "locator": "equation (6)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The solution of the equation is assumed, not constructed. No derivative is asked at or after tau, so a payoff with a kink at tau is allowed; the conclusion stops at S < tau. The library also proves the expectation form up to the horizon for a bounded solution continuous there; that is not part of this entry. The market price of volatility risk is absorbed in the drift parameters."
+      }
+    },
+    {
+      "id": "sc-continuous-local-martingale-bracket",
+      "name": "The Bracket of a Continuous Local Martingale",
+      "description": "A continuous adapted local martingale M started at zero, on a filtration complete for the probability, has a bracket: an adapted continuous nondecreasing process A started at zero such that M squared minus A is a local martingale. The sums of squared increments of M along the dyadic grids of [0, T] converge to A uniformly on [0, T] in probability.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.LocalBracket\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_exists_isLocalBracket {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)\n    (had : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) :\n    ∃ A, IsLocalBracket 𝓕 P M A ∧ ∀ (T : ℝ≥0) (ε : ℝ), 0 < ε → Tendsto (fun n ↦ P {ω | ∃ t ≤ T,\n      ε ≤ |sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - A t ω|}) atTop (𝓝 0) := by\n  obtain ⟨A, hA, -⟩ := exists_isLocalBracket hM had hc h0\n  exact ⟨A, hA, fun T _ hε ↦ MathFinLib.IsLocalBracket.tendsto_measure_sqSum hA hM had hc h0 T hε⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §1.5",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§1.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous paths, start at zero and a complete filtration are assumed. The convergence is along dyadic grids, not every partition of vanishing mesh. The bracket is unique up to indistinguishability (IsLocalBracket.ae_eq), which is not restated here."
+      }
+    },
+    {
+      "id": "sc-quadratic-variation-l1",
+      "name": "Realized quadratic variation converges in mean",
+      "description": "For a square-integrable continuous martingale started at zero with bracket A, on a complete filtration, the sums of squared increments along the dyadic grids of [0, S] converge to A at time S in L1.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.ItoBracket\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_tendsto_integral_abs_sqSum_sub {M A : ℝ≥0 → Ω → ℝ} (hA : IsBracket 𝓕 P M A)\n    (hM : Martingale M 𝓕 P) (hL2 : ∀ t, MemLp (M t) 2 P)\n    (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) (S : ℝ≥0) :\n    Tendsto (fun n ↦ ∫ ω, |sqSum M (dyadicNode S n) (2 ^ n) ω - A S ω| ∂P) atTop (𝓝 0) :=\n  hA.tendsto_integral_abs_sqSum_sub hM hL2 hc h0 S\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §1.5",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§1.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Dyadic grids only, not arbitrary partitions of vanishing mesh. Convergence is at one time."
+      }
+    },
+    {
+      "id": "sc-semimartingale-integral",
+      "name": "Integral against a continuous semimartingale",
+      "description": "For a continuous semimartingale X = X0 + M + F on a complete filtration and a predictable locally bounded integrand H, there is a continuous adapted process Y, started at zero, which is the sum of the stochastic integral of H against M and the pathwise integral of H against F.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.SemimartingaleIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_exists_integral {X M F : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hHb : IsLocallyBounded 𝓕 P H) :\n    ∃ Y, IsSemimartingaleIntegral 𝓕 P X H Y ∧ (∀ ω, Y 0 ω = 0) := by\n  obtain ⟨Y, -, -, hY, -, h0, -⟩ := hX.exists_integral hH hHb\n  exact ⟨Y, hY, h0⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous semimartingales only; no jumps. The integrand is bounded along a localizing sequence of stopping times."
+      }
+    },
+    {
+      "id": "sc-semimartingale-riemann-sums",
+      "name": "Left-point sums of a semimartingale integral",
+      "description": "On a complete filtration, let Y be the integral of a locally bounded h against a continuous semimartingale X. If h is adapted and left-continuous, its left-point Riemann sums on the dyadic grids against X converge to Y, uniformly on [0, T] in probability.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.SemimartingaleIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_tendsto_measure_leftPointSum {X M F Y h : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) (had : StronglyAdapted 𝓕 h)\n    (hlc : ∀ ω a, ContinuousWithinAt (fun t ↦ h t ω) (Set.Iio a) a)\n    (hY : IsSemimartingaleIntegral 𝓕 P X (Function.uncurry h) Y) (T : ℝ≥0) {ε : ℝ}\n    (hε : 0 < ε) :\n    Tendsto (fun k : ℕ ↦ P {ω | ∃ u ≤ T, ε ≤ |∑ i ∈ Finset.range (k * 2 ^ k),\n      h (i / 2 ^ k) ω * (X (min ((i + 1 : ℕ) / 2 ^ k) u) ω - X (min (i / 2 ^ k) u) ω)\n        - Y u ω|}) atTop (𝓝 0) :=\n  IsSemimartingaleIntegral.tendsto_measure_leftPointSum hX had hlc hY T hε\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Dyadic grids only. Local boundedness on (0, t] is part of Y being the integral of h; the value of h at 0 is not restricted. No claim is made for general predictable integrands, for which left-point sums can fail."
+      }
     }
   ]
 }

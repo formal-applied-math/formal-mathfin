@@ -34,6 +34,11 @@ because, after clamping the integrand's time to `[0, t]` (so each slice is `𝓕
 jointly strongly measurable (Carathéodory: continuous in `s`, `𝓕_t`-measurable in `ω`), and the
 integral of a jointly measurable function is measurable (`StronglyMeasurable.integral_prod_right`).
 
+When a filtration for which `B` is Brownian contains the null sets at time zero,
+`ito_formula_brownian_localItoMod` identifies the residual on `[0,T]` with the local Itô integral
+of `f_x(·, B)`.  The theorems here need no such hypothesis on a given filtration: they build the
+augmented natural filtration.
+
 ## Main definitions
 
 * `itoResidual`: the Itô residual

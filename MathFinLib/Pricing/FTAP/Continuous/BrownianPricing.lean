@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Pricing.MarketCompletenessInPrice
 public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
-public import MathFinLib.Pricing.FTAP.Continuous.PricingLaw
+public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-!
@@ -27,9 +27,7 @@ original filtration before applying the Brownian argument.
 
 ## Main results
 
-* `trim_eq_of_martingales_of_continuous_versions` removes a density restriction
-  when continuous adapted versions are available on the null augmentation.
-* `trim_eq_of_martingales_of_trivial_common_kernel` treats common martingale laws when
+* `trim_eq_of_martingales_of_orthogonal_eq_zero` treats common martingale laws when
   no nonzero Brownian exposure vanishes against every volatility.
 * `trim_eq_of_martingale_of_pricePath` identifies the terminal Brownian law.
 * `pricesGainsAtZero_of_martingale_of_pricePath` derives the gains condition.
@@ -61,63 +59,17 @@ open ItoLocalMartingale
 variable {Ω : Type*} {m : MeasurableSpace Ω} {μ Q : Measure Ω}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure Q] {T : ℝ≥0}
 
-/-- **Transferring a uniqueness test across modifications.** Fix martingales `X`
-and continuous versions on the null augmentation up to `T`. If every
-martingale probability with a density in `Lp` agrees on `𝓕 T`, so does every
-absolutely continuous martingale probability, with no bound on the density. -/
-theorem trim_eq_of_martingales_of_continuous_versions
-    {𝓕 : Filtration ℝ≥0 m} {J : Type*} {X Y : J → ℝ≥0 → Ω → ℝ}
-    (hx : ∀ j, Martingale (X j) 𝓕 μ)
-    (hy : ∀ j, StronglyAdapted (nullAugmentation 𝓕 μ) (Y j))
-    (hc : ∀ j ω, ContinuousOn (fun t ↦ Y j t ω) (Icc 0 T))
-    (he : ∀ j, ∀ t ≤ T, Y j t =ᵐ[μ] X j t) (p : ℝ≥0∞)
-    (hu : ∀ R : Measure Ω, IsProbabilityMeasure R → ∀ D : Lp ℝ p μ, (∀ᵐ ω ∂μ, 0 ≤ D ω) →
-      R = μ.withDensity (fun ω ↦ ENNReal.ofReal (D ω)) →
-      (∀ j, Martingale (fun t ↦ X j (min t T)) 𝓕 R) → R.trim (𝓕.le T) = μ.trim (𝓕.le T))
-    (hQ : Q ≪ μ) (hm : ∀ j, Martingale (fun t ↦ X j (min t T)) 𝓕 Q) :
-    Q.trim (𝓕.le T) = μ.trim (𝓕.le T) := by
-  let M : Market J Ω :=
-    ⟨μ, nullAugmentation 𝓕 μ, Y, fun _ _ ↦ 1, fun _ _ ↦ one_pos,
-      hy, stronglyAdapted_const _ 1⟩
-  have hd (i : J) (t) (ω) : M.deflated i t ω = Y i t ω := div_one _
-  have hmc (i : J) (ω) : ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T) := by
-    simp only [hd]
-    exact hc i ω
-  have hev (i : J) (t) : M.deflated i (min t T) =ᵐ[μ] X i (min t T) :=
-    (he i _ (min_le_right t T)).mono fun ω hω ↦ (hd i _ ω).trans hω
-  have liftLaw {R : Measure Ω} [IsProbabilityMeasure R] (hr : R ≪ μ)
-      (h : ∀ j, Martingale (fun t ↦ X j (min t T)) 𝓕 R) (i : J) :
-      Martingale (fun t ↦ M.deflated i (min t T)) M.𝓕 R :=
-    (martingale_nullAugmentation_of_ac hr (h i)).congr_ae
-      (fun t ↦ (M.stronglyAdapted_deflated i _).mono (M.𝓕.mono (min_le_left _ _)))
-      (fun t ↦ hr.ae_eq (hev i t).symm)
-  have hxT (i) := martingale_min_of_martingale (hx i) T
-  have hμ : IsEquivProbMeasure M.P μ := ⟨inferInstance, .rfl, .rfl⟩
-  have hM : M.IsPricingMeasure T μ := .of_isEquivProbMeasure hμ (liftLaw .rfl hxT)
-  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
-  refine Market.trim_eq_of_unique_localPricingLaw hmc ?_ hQ .rfl
-    (liftLaw hQ hm) hM.martingale
-  refine hM.existsUnique_localPricingLaw_of_withDensity hmc hμ p ?_
-  intro R hR D hD hRD
-  have := hR.isProb
-  have hr : R ≪ μ := by rw [hRD]; exact withDensity_absolutelyContinuous _ _
-  have hle : 𝓕 ≤ M.𝓕 := le_sup_left
-  apply hu R hR.isProb D hD hRD
-  intro i
-  exact martingale_smaller_filtration hle ((hR.martingale i).congr_ae
-    (fun t ↦ ((hxT i).stronglyAdapted t).mono (hle t)) (fun t ↦ hr.ae_eq (hev i t)))
-    (hxT i).stronglyAdapted
-
 open FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 (natFiltration)
 open ItoIntegralProcessLocalMartingaleGeneral MarketCompletenessInPrice
 
 open ItoIntegralCLM ItoIntegralProcessGeneral
 
-/-- When the only predictable `L²` kernel with zero product against each
-volatility is zero, the terminal law is determined by the martingales.
-Each product may vanish outside its own null set. -/
-theorem trim_eq_of_martingales_of_trivial_common_kernel
+/-- **One martingale law with one driver.** Let the increments of the martingales `Xʲ` up to `T` be
+the integrals of `σⱼ`, and let zero be the only integrand `φ` with `φ σⱼ = 0` almost everywhere for
+every `j`. Every `Q ≪ μ` under which the `Xʲ`, stopped at `T`, are martingales agrees with `μ` on
+the information at `T`. The null set may depend on `j`. -/
+theorem trim_eq_of_martingales_of_orthogonal_eq_zero
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     {J : Type*} {X : J → ℝ≥0 → Ω → ℝ}
@@ -129,21 +81,15 @@ theorem trim_eq_of_martingales_of_trivial_common_kernel
       φ = 0)
     (hQ : Q ≪ μ) (hm : ∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) Q) :
     Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  choose Y hy hc _ ha using fun j ↦
-    exists_continuous_localMartingale_modification hB T hBmeas hBc (σ j)
-  refine trim_eq_of_martingales_of_continuous_versions (T := T)
-    (Y := fun j t ω ↦ X j 0 ω + Y j t ω) hx ?_ ?_ ?_ 2 ?_ hQ hm
-  · intro j t
-    have hle : natFiltration hBmeas ≤ nullAugmentation (natFiltration hBmeas) μ := le_sup_left
-    exact (((hx j).stronglyAdapted 0).mono
-      (((natFiltration hBmeas).mono zero_le).trans (hle t))).add (ha j t)
-  · exact fun j ω ↦ (continuous_const.add (hc j ω)).continuousOn
-  · intro j t ht
-    filter_upwards [hy j t ht, itoProcessCLM_ae_eq_of_martingale hB hBmeas T (hx j)
-      (σ j) (hs j) ht] with ω h₁ h₂
-    exact (congrArg (X j 0 ω + ·) (h₁.trans h₂)).trans (add_sub_cancel _ _)
-  · intro R hR D hD hr hmr
-    exact trim_eq_of_martingales_withDensity hB hBmeas hBc T hx σ hs hσ D hD hr hmr
+  have h : FilteredIto.CommonNoise.IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ :=
+    .singleton (hB.isFilteredPreBrownian hBmeas)
+  refine trim_eq_of_vectorMartingales_of_orthogonal_eq_zero (hBmeas := fun _ ↦ hBmeas) h T
+    (jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas).symm (fun _ ↦ hBc) hx
+    (fun j _ ↦ σ j) (fun j ↦ ?_) (fun φ hφ ↦ ?_) hQ hm
+  · rw [Fintype.sum_unique]
+    exact hs j
+  · funext u
+    exact hσ (φ u) fun j ↦ by simpa only [Fintype.sum_unique] using hφ j
 
 /-- A version of the Itô price has the prescribed terminal increment. -/
 lemma pricePath_increment {B S : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
@@ -170,18 +116,29 @@ the price stopped at maturity a martingale. -/
 theorem trim_eq_of_martingale_of_pricePath (hQ : Q ≪ μ)
     (hm : Martingale (fun t ↦ S (min t T)) (natFiltration hBmeas) Q) :
     Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  let X := pricePathCondExp hB T hBmeas S₀ σ
-  have hx := pricePathCondExp_isMartingale (hB := hB) T hBmeas S₀ σ
-  have he := pricePathCondExp_ae_eq (hB := hB) T hBmeas S₀ σ
-  refine trim_eq_of_martingales_of_trivial_common_kernel hB hBmeas hBc
-    (X := fun _ : Unit ↦ X) (fun _ ↦ hx) (fun _ ↦ σ)
-    (fun _ ↦ pricePath_increment hB hBmeas σ fun t _ ↦ he t) ?_ hQ ?_
-  · intro φ h
-    refine Lp.eq_zero_iff_ae_eq_zero.2 ?_
-    filter_upwards [h (), hσ] with z h1 h2
-    simpa [h2] using h1
-  · exact fun _ ↦ hm.congr_ae (martingale_min_of_martingale hx T).stronglyAdapted
-      (fun t ↦ hQ.ae_eq ((hs _ (min_le_right t T)).trans (he _).symm))
+  -- the market with one asset and the single loading `σ`
+  have key (ℱ : Filtration ℝ≥0 m)
+      (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
+      (hW : IsFilteredPreBrownian B ℱ μ) (v : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+      (hv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), v z ≠ 0)
+      (hm' : Martingale (fun t ↦ vectorPrice (FilteredIto.CommonNoise.IsBrownianFamily.singleton
+        hW) T (fun _ _ ↦ v) (fun _ ↦ S₀) () (min t T)) ℱ Q) :
+      Q.trim (ℱ.le T) = μ.trim (ℱ.le T) :=
+    trim_eq_of_martingale_vectorPrice _ T _ _ hℱ (fun _ ↦ hBc)
+      (by simpa only [Matrix.det_unique, Matrix.of_apply] using hv) hQ fun _ ↦ hm'
+  have hunique := jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas
+  have hW := hB.isFilteredPreBrownian hBmeas
+  refine key _ hunique.symm hW σ hσ ?_
+  -- the market's price is a version of `S`
+  have hprice (t : ℝ≥0) : vectorPrice (FilteredIto.CommonNoise.IsBrownianFamily.singleton hW) T
+      (fun _ _ ↦ σ) (fun _ ↦ S₀) () t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t := by
+    filter_upwards [vectorPrice_ae_eq (FilteredIto.CommonNoise.IsBrownianFamily.singleton hW) T
+      (fun _ _ ↦ σ) (fun _ ↦ S₀) () t] with ω hω
+    rw [hω, Finset.univ_unique, Finset.sum_singleton]
+    rfl
+  exact hm.congr_ae (fun t ↦ ((vectorPrice_martingale _ T _ _ ()).stronglyAdapted _).mono
+      ((natFiltration hBmeas).mono (min_le_left _ _)))
+    fun t ↦ hQ.ae_eq ((hs _ (min_le_right t T)).trans (hprice _).symm)
 
 /-- All Brownian Itô gains have zero value under any dominated law making
 the nondegenerate price a martingale through maturity. -/

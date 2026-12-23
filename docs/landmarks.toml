@@ -18,13 +18,13 @@ augmented Brownian filtration. For an Itô process built from one Brownian motio
 continuous adapted coefficients and no bounds on them or on f, the full change-of-variables \
 formula holds almost surely at every t ≤ T at once."""
 scope = """The one-driver formula above uses a deterministic start. The finite-family formula \
-allows a time-zero measurable initial state on a common filtration. For continuous adapted \
-coefficients and spatial C² tests, the formula holds almost surely at all times up to the \
-horizon. The stochastic term is the predictable limit of cutoff integrals which eventually \
-agree throughout that horizon along almost every path. This version imposes no global \
-square-integrability bound on the diffusion."""
+allows several independent drivers and a time-zero measurable initial state. For continuous \
+adapted coefficients and functions with one continuous time derivative and two continuous space \
+derivatives, it holds almost surely at all times up to the horizon, with no global \
+square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
+at time zero. Coefficients whose paths are not continuous are not covered."""
 also = [
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
@@ -37,9 +37,10 @@ decl = "MathFinLib.LevyCharacterization.isFilteredPreBrownian_of_localMartingale
 title = "Lévy's characterization"
 summary = """A continuous adapted process M with M₀ = 0 such that M and M² − t are local \
 martingales for a filtration F is an F-Brownian motion."""
-scope = """The hypothesis is that M² − t is a local martingale, not that the quadratic variation \
-⟨M⟩ₜ equals t: a quadratic-variation process for a general continuous local martingale is not \
-constructed."""
+scope = """The hypothesis is that M² − t is a local martingale. This says that t is the bracket \
+of M, the limit of its sums of squared increments along dyadic grids when the filtration is \
+complete (exists_isLocalBracket)."""
+also = ["MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket"]
 
 [[landmark]]
 decl = "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd"
@@ -110,8 +111,8 @@ terminal law induced by an equivalent martingale measure."""
 scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
 at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
 terminal information is equivalent to bounded replication of every bounded terminal claim. \
-This uses limits of localized gains. Identifying those limits with general semimartingale \
-integrals remains open."""
+This uses limits of localized gains. That each limit is one integral against the prices \
+is open."""
 also = [
   "MathFinLib.encard_support_map_le_of_existsUnique_isEMM",
   "MathFinLib.exists_replicatingStrategy_of_existsUnique_isEMM",
@@ -150,12 +151,13 @@ decl = "MathFinLib.delbaen_representation"
 title = "Delbaen’s representation of coherent risk"
 summary = """On any probability space a coherent risk measure on essentially bounded losses \
 with the Fatou property is the supremum of expected loss over a common family of absolutely \
-continuous probability laws."""
+continuous probability laws. The Fatou property is equivalent to five other conditions, among \
+them continuity along losses increasing to their limit."""
 scope = """The converse uses the same almost-sure convergence of uniformly bounded sequences. \
 The canonical densities form a convex, weakly closed subset of L¹. Expected shortfall has a \
 maximizing density. The general statement gives a supremum."""
 also = [
-  "MathFinLib.fatou_iff_exists_probability_representation",
+  "MathFinLib.tfae_hasFatouProperty",
   "MathFinLib.delbaen_density_representation",
   "MathFinLib.image_riskRepresentingDensities_eq_representingSet",
   "MathFinLib.riskRepresentingDensities_expectedShortfall",
@@ -299,20 +301,24 @@ is lognormal under the forward measure (Jamshidian), and a caplet is 1+δK such 
 discount factor, a swap rate tied to the bonds by a model bundle gives the payer swaption as \
 A(0)·E^A[(S−K)⁺] and the CMS swaplet as its forward value plus an exact covariance adjustment. \
 In a Heath–Jarrow–Morton bundle, fixed cash flows are worth ΣP(0,tᵢ)cᵢ given a deterministic \
-time-0 curve and the pricing hypothesis E[D(tᵢ)] = P(0,tᵢ)."""
+time-0 curve and the pricing hypothesis E[D(tᵢ)] = P(0,tᵢ). For a regular model with one Brownian \
+motion, with drift and volatility continuous in the maturity, the discounted bonds are local \
+martingales exactly when almost surely the drift is σ times its integral over the remaining \
+maturity."""
 scope = """That the Wiener-integral representation solves the short-rate SDE, and the swap of \
 time integrals behind the integrated rate, are cited, not proved. Outside these two models the \
 observed bond is a hypothesis of the model bundle, and so is the lognormality behind the Black-76 \
 caplet and Black's swaption formula. The CMS adjustment is exact for payment at the fixing date; \
 its sign is proved only when every bond but the last is known at the fixing date. The HJM \
-valuation is conditional on the bond-pricing hypothesis, which the HJM drift condition would \
-deliver and which is not proved; the drift condition and the bond dynamics are not proved."""
+pricing hypothesis follows from the drift condition when the integrated volatility is bounded. \
+Several drivers and the change from a physical law are not covered."""
 also = [
   "MathFinLib.Contracts.value_bondPut_hullWhite",
   "MathFinLib.Contracts.value_caplet_eq_bondPut",
   "MathFinLib.Contracts.value_payerSwaption",
   "MathFinLib.Contracts.SwapModel.value_cmsSwaplet_eq",
-  "MathFinLib.Contracts.value_fixedFlows_hjm",
+  "MathFinLib.Contracts.value_fixedFlows_hjm_of_boundedVol",
+  "MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq",
 ]
 
 [[landmark]]

@@ -105,11 +105,8 @@ private theorem positive_limit {t : ℕ} {L : ℝ}
     (gp : ∀ i, 0 < 1 + g i) (kp : ∀ i, 0 < 1 + k i)
     (hl : Tendsto (fun n => cashFlowValueMultiplier g k t (t + n)) atTop (𝓝 L)) :
     0 < L := by
-  have pos : ∀ s, 0 < discountDenom g t s / discountDenom k t s :=
-    by
-      intro s
-      unfold discountDenom
-      exact div_pos (Finset.prod_pos fun i _ => gp i) (Finset.prod_pos fun i _ => kp i)
+  have pos (s : ℕ) : 0 < discountDenom g t s / discountDenom k t s :=
+    div_pos (discountDenom_pos fun i _ => gp i) (discountDenom_pos fun i _ => kp i)
   apply lt_of_lt_of_le (pos (t+1))
   apply ge_of_tendsto hl
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn

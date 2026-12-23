@@ -38,13 +38,18 @@ growth and nonvanishing hypotheses, positive gross factors and pricing-law trans
 The exit-tree example computes conditional averages directly on the observed atoms.
 It supplies positive normalized masses and distinguishes the two continuation limits.
 The example itself uses explicit sums. The general equivalences use Mathlib conditional
-expectation.
+expectation. [`ExitLaw`](../MathFinLib/Pricing/DCF/ExitLaw.lean) puts the same tree on two
+equivalent probability measures and proves that Mathlib's conditional expectations are those
+averages. The subjectively deflated prices are not uniformly integrable.
 
 The market-value financing results distinguish the adjusted pricing recursion from a
 complete tax model. At constant rates the existence theorem constructs a transversal
 solution of that recursion. Positivity needs further hypotheses. The one-period
-Miles–Ezzell correction keeps an integrable remainder at the next date. Identification
-of that remainder with a limiting continuation is a separate step. The deterministic
+Miles–Ezzell correction keeps an integrable remainder at the next date.
+`milesEzzell_residual_continuationValue` identifies that remainder with the discounted
+continuation. It takes nonnegative prices and payments, positive adjusted gross factors,
+deterministic growth under the pricing law with a convergent value multiplier, and the change of
+measure for the next cash flow. The continuation is not shown to vanish. The deterministic
 family `1 + c (23/20)^t` illustrates why discounting at the ordinary rate can leave the
 choice of value unresolved.
 
@@ -65,7 +70,12 @@ They are 1 under the subjective law and 2 under the pricing law.
 [Delbaen's representation](../MathFinLib/Risk/Delbaen.lean) gives a common family of
 absolutely continuous probability measures for every essentially bounded loss. For a
 coherent risk measure the Fatou property is equivalent to this representation. It is
-also equivalent to weak-star closedness of the acceptance cone. The proof separates
+also equivalent to weak-star closedness of the acceptance cone. It is equivalent too to the
+Fatou inequality under convergence in probability, to continuity along losses increasing to
+their limit, and to representation by a convex, `L¹`-closed family of densities
+([the six conditions](../MathFinLib/Risk/DelbaenFatou.lean)). Continuity along decreasing
+losses implies it and is strictly stronger: on an atomless space the essential supremum
+fails it. The proof separates
 an unacceptable loss by an integrable density. The four coherence axioms are imposed
 on bounded losses throughout. This uses the loss convention of the library for
 Delbaen (2002), Theorem 3.2.
@@ -75,6 +85,9 @@ including when the reference law assigns some states zero mass. At level `0 < α
 the expected-shortfall densities are bounded by `1 / (1 - α)`, and the supremum is
 attained. The [worked stress example](../MathFinLibExamples/Applications/DelbaenStress.lean)
 computes the capital for a unit default loss and tests the same laws on other losses.
+It computes the capital of a loss with infinitely many layers, `4/7`, as the limit over its
+first `n` layers, and shows that the worst-case capital of a shrinking default does not tend
+to zero.
 
 ## Remaining reduced cores
 
@@ -120,6 +133,20 @@ integrals eventually agree throughout the horizon. Their limit is predictable an
 has almost surely continuous paths there. This construction requires neither bounded
 derivatives nor a global second moment of the diffusion. The separate stopped formula
 with square-integrable kernels gives an integrable remainder with mean zero.
+
+When the filtration contains the null sets at time zero, the stochastic term is the sum of
+the local integrals of the gradient times the diffusion coefficients, and
+[the formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormulaTime.lean) holds
+for functions with one continuous time derivative and two continuous space derivatives. A
+Brownian family stays one after its filtration is completed. A function of this class before a
+time `τ` that solves the discounted pricing equation along the state discounts to a
+[local martingale](../MathFinLib/Probability/Brownian/SDE/DiscountedSolution.lean) up to any
+earlier time, with the Heston equation as an instance. If it is bounded along the state and tends
+to its terminal value, it discounts to a martingale up to `τ`, with no derivative asked there. The
+[put from its pricing equation](../MathFinLibExamples/Applications/PutPricingEquation.lean) is an
+example: with stock and strike at 100, no interest and a volatility of 20 %, the one-year premium is
+proved to lie between 7.9 and 8.
+The solution is assumed in the general theorems.
 
 ## Dynamic hedges on a finite state space
 
@@ -169,6 +196,23 @@ market price, the same law must price the traded assets through the cutoff, and 
 deflated payments must be integrable and known by their due dates. The continuation
 must be known at the cutoff. Matching the filtrations only at valuation leaves these
 payment-date conditions to be checked separately.
+[`ScheduleValue`](../MathFinLib/Pricing/DCF/ScheduleValue.lean) proves them for a schedule with
+its continuation, from the observation dates and integrability, when the market information
+is the DCF information before the cutoff and a pricing measure makes the stopped discounted
+gains a martingale.
+
+[`FundedHedge`](../MathFinLib/Pricing/FundedHedge.lean) starts an account at the price of a
+fixed-dated contract, observed and paid by a horizon, and adds the gains of its hedge. At each
+date up to the horizon the account is almost surely the deflated ex-dividend value plus the
+deflated payments made. This is proved for continuous deflated prices with one terminal pricing
+law, when the present value is integrable and bounded below, and for a market complete on a
+trading grid, when the payments are integrable.
+[`FundedValuation`](../MathFinLib/Pricing/DCF/FundedValuation.lean) states the grid result for a
+DCF schedule, and [the two-state example](../MathFinLibExamples/Applications/FundedDividendHedge.lean)
+computes every amount.
+In Black–Scholes, `exists_admissibleGain_callStrip` finances a finite strip of calls with
+different payment dates, and gives its ex-dividend price as the sum of the values of the calls
+not yet paid.
 
 ## Infinite cashflow streams
 
@@ -398,6 +442,28 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### The FX forward and the drift in a market (2026-12-22)
+
+One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), with
+`MathFinLib/Models/Forwards/FxForwardMarket.lean` (Bagaria, *Notes on Fixed Income Derivative
+Pricing*, ch. 17, Calculation 17.1, eqs. (17.1)–(17.3); Hull, *Options, Futures, and Other
+Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Volga methods applied to
+FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)).
+
+`Market.price_forward_eq_zero_iff` (`MathFinLib/Pricing/Market.lean`) holds in any market whose
+deflator and deflated asset are integrable: the forward on an asset is worth zero exactly when
+the forward price is the price of the delivered asset divided by the price of the zero-coupon
+bond. For an exchange rate the delivered asset is the foreign bond converted at spot, so the
+ratio is `X₀·P_f/P_d`, at any bond prices. `market_covered_interest_parity` is the case of
+deterministic rates. The same identification for the inflation index is
+`jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
+
+`market_fx_drift_eq_rate_differential` takes a domestic money-market numéraire, a lognormal spot
+under the pricing measure, and the price `X₀·e^{−r_f t}` of the claim delivering the spot. The
+lognormal drift is then `r_d − r_f`, which `uncovered_interest_parity` assumes, and the expected
+spot is `fxForward`. Lognormality is a hypothesis, and no stochastic differential equation is
+stated: the drift is the parameter `μ` of the law of the spot at one date.
 
 ### One theorem per idea: hedged risk, law invariance, numéraires, swaptions (2026-12-22)
 
@@ -1078,9 +1144,8 @@ The following four results need continuous deflated prices and allow unbounded a
 
 The continuous second theorem addresses [#181](https://github.com/formal-applied-math/mathfinlib/issues/181)
 for the stated notion of bounded replication. Identifying admissible
-limits with general stochastic integrals and treating jumps in the first theorem remain
-open in [#503](https://github.com/formal-applied-math/mathfinlib/issues/503) and
-[#505](https://github.com/formal-applied-math/mathfinlib/issues/505).
+limits with integrals against the prices stays open in the same issue, and jumps in the first
+theorem in [#505](https://github.com/formal-applied-math/mathfinlib/issues/505).
 
 ### Price portfolios in a Brownian filtration (2026-12-16)
 
@@ -4511,7 +4576,8 @@ nothing about `M`. Dominated convergence in `L^p`, which Mathlib at the pin has 
 is proved on the way for every `p < ∞` and every measure
 (`tendsto_eLpNorm_sub_of_dominated_convergence`).
 
-Scope. The integrator is an Itô integral against a Brownian motion, not a general semimartingale.
+Scope. The integrator is an Itô integral against a Brownian motion. The integral against a
+continuous semimartingale, for locally bounded integrands, is `sc-semimartingale-integral`.
 As in the upstream `SIntegral`, the integral is the terminal value; the process `t ↦ ∫₀ᵗ` is not
 part of the statement. The driver and the domain are `L²` objects: the localised domain
 (`∫ X² d⟨M⟩ < ∞` almost surely) is not covered, and no maximality of the domain is claimed. `itoIntegralAgainst_unique`, uniqueness among continuous linear maps on
@@ -5103,8 +5169,9 @@ tagged).
 > conditional expectation, and the conditional bracket identity rearranges into the compensator
 > statement.
 >
-> **Still not claimed.** No pathwise quadratic variation: nothing takes a limit of sums along
-> partitions, so `⟨M⟩` is `∫φ²`, not `[M]`. And no bundled `Martingale` structure for
+> **Still not claimed.** No pathwise quadratic variation: nothing here takes a limit of sums along
+> partitions, so `⟨M⟩` is `∫φ²`, not `[M]` (since 2026-12-23 `ItoBracket` proves the limit along
+> dyadic grids and the bundled martingale). And no bundled `Martingale` structure for
 > `t ↦ M_t² − ⟨M⟩_t`: the `Lp`-valued `M` supplies only a.e. adaptedness, which `Martingale` does
 > not accept. This is also not Doob–Meyer — existence and uniqueness of a compensator for a
 > general submartingale is untouched. Also landed this round: `bracketRep_bandGen`, which
@@ -5123,7 +5190,8 @@ tagged).
 > pin, so the bracket is delivered through its increments' *conditional expectations*, not as an
 > adapted increasing process — which is also why the right-hand side is `𝔼[⟨M⟩_b − ⟨M⟩_a | 𝓕_a]`
 > rather than `⟨M⟩_b − ⟨M⟩_a` (that is the classical statement, the increment being
-> `𝓕_b`-measurable). No pathwise quadratic variation is constructed: nothing in the file takes a
+> `𝓕_b`-measurable). No pathwise quadratic variation is constructed in this file (`ItoBracket` does
+> it): nothing in the file takes a
 > limit of sums along partitions.
 >
 > **The route, because it replaced the planned one.** The design of record (2026-08-25, part 1)
@@ -5309,8 +5377,8 @@ tagged).
 > exhaust `lpMeas ℝ ℝ 𝓕ᴮ_T 2 μ`, and `itoIsometryEquiv` bundles the isometry as an equivalence onto
 > the centered part. The route is orthogonal decomposition against the (closed, because isometric)
 > range, plus totality of the step-integrand Doléans exponentials
-> (`WienerExponentialTotality.eq_zero_of_orthogonal_stepDoleans`,
-> `DoleansStepRepresentation.stepDoleans_sub_one_mem_range`), settled on the dyadic cylinder
+> (`VectorExponentialTotality.eq_zero_of_orthogonal_prod_stepDoleans`,
+> `DoleansStepRepresentation.exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`), settled on the dyadic cylinder
 > σ-algebras of `BrownianCylinderGeneration`, whose supremum is the natural filtration
 > (`iSup_cylinderFiltration_eq_natFiltration`). No Malliavin calculus and no adapted-integrand Itô
 > formula. Centering, `𝔼[∫₀ᵀ φ dB] = 0`, is proved a floor down as

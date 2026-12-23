@@ -81,10 +81,7 @@ theorem geometric_bound (n : ℕ) :
     ∀ᵐ w ∂M, 0 ≤ (M[V (t + n) | F t]) w / discountDenom k t (t + n) ∧
       (M[V (t + n) | F t]) w / discountDenom k t (t + n) ≤
         (A/(1+A))^n * V t w := by
-  have hd (j : ℕ) : 0 < discountDenom k t j :=
-    by
-      unfold discountDenom
-      exact Finset.prod_pos fun i _ => hk i
+  have hd (j : ℕ) : 0 < discountDenom k t j := discountDenom_pos fun i _ => hk i
   induction n with
   | zero =>
     rw [Nat.add_zero, condExp_of_stronglyMeasurable (F.le t)

@@ -71,10 +71,9 @@ The bracket process is delivered through its increments' conditional expectation
 names is `bracketRep`, the ω-wise integral of the squared representative, with its nonnegativity,
 band additivity (`bracketRep_add`) and the monotonicity that follows (`bracketRep_mono`) — not a
 packaged adapted process. The packaging is done downstream: `BracketCompensator.bracketProcess`
-is `⟨M⟩_{t∧T}` as a genuine adapted process (`bracketProcess_adapted`, axiom-audited). What is
-still constructed nowhere is a *pathwise* quadratic variation — and it cannot currently be
-imported either, since BM's `predQuadVariation` routes through the `sorry`-backed
-`IsLocalSubmartingale.doob_meyer`.
+is `⟨M⟩_{t∧T}` as a genuine adapted process (`bracketProcess_adapted`, axiom-audited). This file
+takes no limit of sums of squared increments along partitions. `ItoBracket` identifies the
+continuous version of the bracket with that limit, along dyadic grids.
 
 ## Main definitions
 

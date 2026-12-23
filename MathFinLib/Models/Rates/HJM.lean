@@ -128,6 +128,14 @@ noncomputable def starDrift (t T : ℝ≥0) (ω : Ω) : ℝ :=
 noncomputable def starVol (t T : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ u in Set.Ioc t T, M.vol t u ω ∂timeMeasure
 
+/-- After maturity the integrated drift is zero: `α*(s,T) = 0` for `s ≥ T`. -/
+lemma starDrift_of_ge {s T : ℝ≥0} (h : T ≤ s) (ω : Ω) : M.starDrift s T ω = 0 := by
+  simp [starDrift, Set.Ioc_eq_empty_of_le h]
+
+/-- After maturity the integrated volatility is zero: `σ*(s,T) = 0` for `s ≥ T`. -/
+lemma starVol_of_ge {s T : ℝ≥0} (h : T ≤ s) (ω : Ω) : M.starVol s T ω = 0 := by
+  simp [starVol, Set.Ioc_eq_empty_of_le h]
+
 /-- A bond is worth one at its own maturity: `P(T,T) = 1`. -/
 @[simp] lemma bond_self (T : ℝ≥0) (ω : Ω) : M.bond T T ω = 1 := by
   simp [bond]

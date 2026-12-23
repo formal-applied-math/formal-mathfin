@@ -52,7 +52,8 @@ adaptedly, and the statement is not claimed.
   locally bounded variation.
 * `continuous_variationOnFromTo_of_continuous`: the variation of a continuous path of locally
   bounded variation is continuous in time.
-* `isLocalMartingale_sub`: the difference of two local martingales is a local martingale.
+* `isLocalMartingale_sub`, `isLocalMartingale_add`: the difference and the sum of two local
+  martingales are local martingales.
 * `ae_eq_zero_of_martingale_of_variation_le`: the bounded case, step 1.
 * `ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation`: **a continuous local
   martingale with everywhere locally bounded variation, `M₀ = 0`, is almost surely `0` at all
@@ -186,6 +187,13 @@ theorem isLocalMartingale_sub [IsFiniteMeasure P] {X Y : ℝ≥0 → Ω → ℝ}
     · simp only [stoppedProcess, Set.indicator_of_notMem hω, sub_self]
   rw [e]
   exact ⟨h1.1.sub h2.1, fun ω ↦ (h1.2 ω).sub (h2.2 ω)⟩
+
+/-- **The sum of two local martingales is a local martingale.** -/
+theorem isLocalMartingale_add [IsFiniteMeasure P] {X Y : ℝ≥0 → Ω → ℝ}
+    (hX : IsLocalMartingale X 𝓕 P) (hY : IsLocalMartingale Y 𝓕 P) :
+    IsLocalMartingale (fun t ω ↦ X t ω + Y t ω) 𝓕 P := by
+  simpa using isLocalMartingale_sub hX (hY.mul_of_measurable_bot (g := fun _ ↦ -1)
+    measurable_const)
 
 end Sub
 
@@ -350,11 +358,7 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
     exact variationOnFromTo.self _ _ _
   have hρ (n : ℕ) : IsStoppingTime 𝓕 (exitTime B (n + 1)) :=
     isStoppingTime_exitTime_of_measurable hBm hBc (n + 1)
-  have hpos (n : ℕ) (ω : Ω) : ⊥ < exitTime B (n + 1) ω := by
-    refine lt_of_not_ge fun h ↦ ?_
-    obtain ⟨s, hs, hge⟩ := (exitTime_le_iff hBc (n + 1) 0 ω).1 h
-    rw [le_antisymm hs.2 zero_le, hB0, abs_zero] at hge
-    exact absurd hge (not_le.2 (by positivity))
+  have hpos := bot_lt_exitTime_succ hBc hB0
   -- up to the exit time, `|M|` and the variation are at most `n + 1`
   have hbound (n : ℕ) (s : ℝ≥0) (ω : Ω) (hs : (s : WithTop ℝ≥0) ≤ exitTime B (n + 1) ω) :
       |M s ω| ≤ n + 1 ∧ variationProcess M 0 s ω ≤ n + 1 := by

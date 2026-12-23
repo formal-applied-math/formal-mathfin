@@ -3736,6 +3736,47 @@
         "formalization_status": "full",
         "formalization_scope": "Pathwise and for one cell starting before expiry. The neighbourhood depends on the path and on s. No bound uniform over a grid, no moment bound and nothing for the cell ending at expiry. Hayashi and Mykland study the weak limit of the accumulated error; this pathwise one-cell bound is not a theorem of theirs."
       }
+    },
+    {
+      "id": "mf-bachelier-correlated-product",
+      "name": "The Product of Two Correlated Bachelier Prices",
+      "description": "Let two prices follow driftless Bachelier dynamics with normal volatilities sigma and tau and drivers of correlation rho, |rho| <= 1. With constant starting prices x and y, the product less rho sigma tau t is a martingale, so the expected product at T is x y + rho sigma tau T. If rho sigma tau is not zero and T > 0, the product stopped at T, less its initial value, has no local martingale version, also when the starting prices are random and known at time zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Bachelier.CorrelatedProduct\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_correlated_product (h : IsBrownianFamily ![B, Z] ℱ μ)\n    (x y σ τ : ℝ) {ρ : ℝ} (hρ : |ρ| ≤ 1) (T : ℝ≥0) :\n    Martingale (fun t ω ↦ (x + σ * B t ω) * (y + τ * correlatedNoise ρ B Z t ω)\n      - ρ * σ * τ * t) ℱ μ ∧\n    ∫ ω, (x + σ * B T ω) * (y + τ * correlatedNoise ρ B Z T ω) ∂μ = x * y + ρ * σ * τ * T :=\n  ⟨MathFinLib.Bachelier.martingale_correlatedProduct h x y σ τ hρ,\n    MathFinLib.Bachelier.integral_correlatedProduct h x y σ τ hρ T⟩\n\ntheorem verify_correlated_product_not_localMartingale (h : IsBrownianFamily ![B, Z] ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)\n    {U V : Ω → ℝ} (hU : Measurable[ℱ 0] U) (hV : Measurable[ℱ 0] V)\n    {σ τ ρ : ℝ} (hρ : |ρ| ≤ 1) (hc : ρ * σ * τ ≠ 0) {T : ℝ≥0} (hT : 0 < T) :\n    ¬ ∃ N : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ N ∧ IsLocalMartingale N ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, N t ω = (U ω + σ * B (min t T) ω)\n        * (V ω + τ * correlatedNoise ρ B Z (min t T) ω) - U ω * V ω :=\n  MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct h hBc hZc hU hV hρ hc hT\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Both prices are driftless under the law of the drivers. Nothing is said about whether the product is the price of a traded asset. The last statement needs continuous paths of the drivers."
+      }
+    },
+    {
+      "id": "mf-bs-put-value-martingale",
+      "name": "The Discounted Black–Scholes Put Value Is a Martingale up to Its Payoff",
+      "description": "Let B be a Brownian motion for a filtration and S_t = S_0 exp((r - sigma^2/2) t + sigma B_t), with positive S_0, strike and volatility. The process equal to e^{-rt} times the Black–Scholes put value at S_t before maturity, and to the discounted payoff from maturity on, is a martingale of that filtration. The put value itself converges to the payoff as the time to maturity tends to zero and the spot converges to a positive limit, the strike included.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.PutValueProcess\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\n\ntheorem verify_martingale_discounted_bsPut {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B 𝓕 P)\n    {r σ S₀ K : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (T : ℝ≥0) :\n    Martingale (fun t ω ↦ if t < T then Real.exp (-(r * t))\n        * bsPutFormula K r σ (S₀ * Real.exp ((r - σ ^ 2 / 2) * t + σ * B t ω)) (T - t : ℝ≥0)\n      else Real.exp (-(r * T))\n        * max (K - S₀ * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0) 𝓕 P :=\n  ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_bsPut hB hS₀ hK hσ T\n\ntheorem verify_tendsto_bsPutFormula_payoff {α : Type*} {l : Filter α} {K r σ S' : ℝ}\n    {S τ : α → ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS' : 0 < S') (hS : Tendsto S l (𝓝 S'))\n    (hτ : Tendsto τ l (𝓝[>] 0)) :\n    Tendsto (fun a ↦ bsPutFormula K r σ (S a) (τ a)) l (𝓝 (max (K - S') 0)) :=\n  tendsto_bsPutFormula_payoff hK hσ hS' hS hτ\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §5.8",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§5.8"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The price drifts at the rate r under the law used. The martingale is proved by conditioning the discounted payoff, not from the pricing equation; the example PutPricingEquation takes that second route."
+      }
     }
   ]
 }

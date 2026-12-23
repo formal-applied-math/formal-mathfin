@@ -59,6 +59,8 @@ Acerbi and Tasche (`expectedShortfall_eq_acerbiTasche`).
 * `expectedShortfall_add_le`: subadditivity of ES.
 * `expectedShortfall_isCoherentRiskMeasure`: ES is a coherent risk measure.
 * `expectedShortfall_eq_acerbiTasche`: the Acerbi–Tasche formula.
+* `expectedShortfall_eq_inv_mul_integral_of_nonneg`: a nonnegative loss that is positive with
+  probability at most `1 − α` has `ES_α(X) = E[X] / (1 − α)`.
 * `expectedShortfall_eq_setIntegral_tail`: without atoms, ES is the mean of the `α`-tail.
 * `integral_le_expectedShortfall`, `expectedShortfall_eq_integral_iff`: ES dominates the mean
   with equality exactly for almost surely constant losses.
@@ -241,6 +243,29 @@ theorem expectedShortfall_eq_acerbiTasche (hX : Integrable X P) (hα : α ∈ Io
   rw [← rockafellarUryasev_valueAtRisk hX hα, rockafellarUryasev, hpos]
   field_simp
   ring
+
+/-- **A nonnegative loss that rarely pays.** If a loss is nonnegative and is positive with
+probability at most `1 − α`, the whole of it lies in the `α`-tail: its value-at-risk is zero and
+`ES_α(X) = E[X] / (1 − α)`. -/
+theorem expectedShortfall_eq_inv_mul_integral_of_nonneg (hX : Integrable X P)
+    (hα : α ∈ Ioo 0 1) (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) (hm : P.real {ω | 0 < X ω} ≤ 1 - α) :
+    expectedShortfall X P α = (1 - α)⁻¹ * ∫ ω, X ω ∂P := by
+  have hq : valueAtRisk X P α = 0 := by
+    refine le_antisymm ((valueAtRisk_le_iff hX.aemeasurable hα).mpr ?_) (le_of_not_gt fun h ↦ ?_)
+    · have hc : {ω | X ω ≤ 0} = {ω | 0 < X ω}ᶜ := by
+        ext ω
+        simp
+      rw [hc, probReal_compl_eq_one_sub₀ (nullMeasurableSet_lt aemeasurable_const hX.aemeasurable)]
+      linarith
+    · have hα' := (valueAtRisk_le_iff hX.aemeasurable hα).mp le_rfl
+      have hz : P {ω | X ω ≤ valueAtRisk X P α} = 0 :=
+        measure_eq_zero_iff_ae_notMem.mpr (h0.mono fun ω hω (hle : X ω ≤ _) ↦
+          (hle.trans_lt h).not_ge hω)
+      rw [measureReal_def, hz] at hα'
+      exact hα.1.not_ge hα'
+  rw [expectedShortfall_eq_acerbiTasche hX hα, hq, zero_mul, add_zero,
+    setIntegral_eq_integral_of_ae_compl_eq_zero
+      (h0.mono fun ω hω h ↦ le_antisymm (not_lt.mp h) hω)]
 
 /-- **Without atoms the `α`-tail has mass `1 − α`**: if the law of `X` has a continuous CDF, then
 `P(X > VaR_α(X)) = 1 − α`. -/

@@ -101,6 +101,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   one.
 * `Market.IsPricingMeasure.exists_isEquivProbMeasure`: a pricing measure agrees on `𝓕 T` with a
   pricing measure equivalent to `P` everywhere.
+* `Market.IsPricingMeasure.mono`: a pricing measure up to `T` prices every earlier horizon;
+  `Market.IsPricingMeasure.integrable_deflator_mul_call`: the deflated call payoff is integrable.
 * `Market.IsPricingMeasure.congr`: markets with the same reference measure and information whose
   deflated assets agree up to the horizon have the same pricing measures up to it.
 * `Market.IsPricingMeasure.price_pay_obs`: a traded asset is priced at its initial price
@@ -108,6 +110,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
   and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
+* `Market.price_forward_eq_zero_iff`: a forward is worth zero exactly at the ratio of the prices of
+  the delivered asset and the zero-coupon bond.
 * `Market.IsPricingMeasure.price_pay_obs_pos`: an asset that can be worth something has a positive
   price; `Market.IsPricingMeasure.antitone_price_europeanCall`: under the money-market numéraire
   a call struck lower is worth at least as much.
@@ -376,6 +380,16 @@ theorem IsPricingMeasure.of_trim_eq {M : Market ι Ω} {T : ℝ≥0} {Q Q' : Mea
   · rw [← h]
     exact hQ.ac'
 
+/-- A pricing measure up to `T` is a pricing measure up to every earlier horizon. -/
+theorem IsPricingMeasure.mono {M : Market ι Ω} {d T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) (hd : d ≤ T) : M.IsPricingMeasure d Q := by
+  have := hQ.isProb
+  refine ⟨hQ.isProb, ?_, ?_, fun i ↦ ?_⟩
+  · simpa only [trim_trim] using hQ.ac.trim (M.𝓕.mono hd)
+  · simpa only [trim_trim] using hQ.ac'.trim (M.𝓕.mono hd)
+  · have h := martingale_min_of_martingale (hQ.martingale i) d
+    simpa only [min_assoc, min_eq_left hd] using h
+
 /-- **Markets that agree up to the horizon have the same pricing measures up to it.** If `M'` has
 the reference measure and the information of `M`, and its deflated assets are those of `M` at
 every date `t ≤ T`, then a measure that prices `M` up to `T` prices `M'` up to `T`: the definition
@@ -465,6 +479,23 @@ theorem IsPricingMeasure.integrable_deflator_mul_asset {M : Market ι Ω} {T : �
   simp only [deflator, deflated, hN₀]
   ring
 
+/-- With a deterministic initial numéraire and a nonnegative strike, the deflated call payoff at
+`T` is integrable under a pricing measure up to `T`: it is at most the deflated asset. -/
+theorem IsPricingMeasure.integrable_deflator_mul_call {M : Market ι Ω} {T : ℝ≥0}
+    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) {n₀ K : ℝ}
+    (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) (hK : 0 ≤ K) (i : ι) :
+    Integrable (fun ω ↦ M.deflator T ω * max (M.asset i T ω - K) 0) Q := by
+  have hm : Measurable (fun ω ↦ M.deflator T ω * max (M.asset i T ω - K) 0) :=
+    (M.measurable_deflator T).mul
+      (((M.measurable_asset i T).sub measurable_const).max measurable_const)
+  refine (hQ.integrable_deflator_mul_asset hN₀ i).norm.mono' hm.aestronglyMeasurable
+    (ae_of_all _ fun ω ↦ ?_)
+  have hp := (M.deflator_pos T ω).le
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hp (le_max_right _ _)),
+    mul_max_of_nonneg _ _ hp, mul_zero]
+  exact max_le ((mul_le_mul_of_nonneg_left (sub_le_self _ hK) hp).trans (le_abs_self _))
+    (abs_nonneg _)
+
 /-- With the money-market numéraire `e^{rt}` the asset at `T` is integrable under a pricing
 measure up to `T`: its discounted value is a `Q`-martingale. -/
 theorem IsPricingMeasure.integrable_asset_of_numeraire_exp {M : Market Unit Ω} {T : ℝ≥0}
@@ -493,6 +524,22 @@ theorem IsPricingMeasure.price_pay_obs_pos {M : Market Unit Ω} {T : ℝ≥0} {Q
   exact mul_pos (Real.exp_pos _) ((integral_pos_iff_support_of_nonneg_ae hnn
     (hQ.integrable_asset_of_numeraire_exp hN)).2 ((pos_iff_ne_zero.2 h0).trans_le
       (measure_mono fun ω hω ↦ (ne_of_gt hω : M.asset () T ω ≠ 0))))
+
+/-- **The forward price.** Let the deflator and the deflated asset `i` be integrable at `T` and the
+zero-coupon bond have a nonzero price. The forward that delivers asset `i` at `T` against the
+payment `F` is worth zero exactly when `F` is the price of the delivered asset divided by the price
+of the bond. Both prices are taken under `Q` and may come from any model. -/
+theorem price_forward_eq_zero_iff {M : Market ι Ω} {Q : Measure Ω} {T : ℝ≥0} {i : ι}
+    (hD : Integrable (M.deflator T) Q)
+    (hX : Integrable (fun ω ↦ M.deflator T ω * M.asset i T ω) Q)
+    (h : M.price Q (zeroCouponBond T) ≠ 0) (F : ℝ) :
+    M.price Q (.pay T (.sub (.obs i T) (.const F))) = 0 ↔
+      F = M.price Q (.pay T (.obs i T)) / M.price Q (zeroCouponBond T) := by
+  have key : M.price Q (.pay T (.sub (.obs i T) (.const F)))
+      = M.price Q (.pay T (.obs i T)) - F * M.price Q (zeroCouponBond T) := by
+    simp only [price_contract, Contract.value_pay, Payoff.eval, scenarioAt, mul_sub, mul_one]
+    rw [integral_sub hX (hD.mul_const F), integral_mul_const, mul_comm F]
+  rw [key, sub_eq_zero, eq_div_iff h, eq_comm]
 
 /-- **A call struck lower is worth at least as much.** Under the money-market numéraire and a
 pricing measure up to `T`, the price of the call paid at `T` is nonincreasing in the strike: its

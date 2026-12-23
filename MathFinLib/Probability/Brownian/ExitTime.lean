@@ -5,7 +5,7 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.Process.HittingTime
 import MathFinLib.Probability.Martingales.ContinuousExit
@@ -54,6 +54,9 @@ process formula to general `C³` `f`.
 * `isLocalizingSequence_exitTime_of_measurable`: the exit times of a continuous adapted process
   form a localizing sequence.
 * `abs_le_of_le_exitTime`: up to a positive exit time the path stays in `[−N, N]`.
+* `bot_lt_exitTime_succ`, `isLocalizingSequence_exitTime_succ`,
+  `abs_stoppedProcess_exitTime_le`: for a continuous process started at `0`, the exit times from
+  `(−n−1, n+1)` are positive, localise, and the process stopped there is bounded by `n + 1`.
 * `martingale_stoppedProcess_of_ae_eq`: if an adapted right-continuous `B` agrees almost surely
   with a right-continuous martingale `M` on `[0, τ]` when `τ > 0`, then `B` stopped at `τ` (zeroed
   on `{τ = 0}`) is a martingale.
@@ -292,6 +295,31 @@ lemma abs_le_of_le_exitTime (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s
   · by_contra hN
     exact hpos.not_ge <| (exitTime_le_iff hBcont N 0 ω).mpr ⟨0, ⟨le_rfl, le_rfl⟩, (not_le.mp hN).le⟩
   · exact abs_le_N_of_le_exitTime hBcont hs0 h
+
+/-- A continuous path started at `0` leaves `(−n−1, n+1)` at a positive time. -/
+lemma bot_lt_exitTime_succ (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (hB0 : ∀ ω, B 0 ω = 0) (n : ℕ) (ω : Ω) : ⊥ < exitTime B (n + 1) ω := by
+  refine lt_of_not_ge fun h ↦ ?_
+  obtain ⟨s, hs, hge⟩ := (exitTime_le_iff hBcont (n + 1) 0 ω).1 h
+  rw [le_antisymm hs.2 zero_le, hB0, abs_zero] at hge
+  exact absurd hge (not_le.2 (by positivity))
+
+/-- The exit times from `(−n−1, n+1)` form a localizing sequence. -/
+theorem isLocalizingSequence_exitTime_succ {𝓕 : Filtration ℝ≥0 mΩ}
+    (hBmeas : ∀ t, Measurable[𝓕 t] (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) :
+    IsLocalizingSequence 𝓕 (fun n ↦ exitTime B (n + 1)) μ where
+  isStoppingTime n := isStoppingTime_exitTime_of_measurable hBmeas hBcont (n + 1)
+  tendsto_top := .of_forall fun ω ↦
+    (exitTime_tendsto_top hBcont ω).comp (tendsto_add_atTop_nat 1)
+  mono := .of_forall fun ω _ _ h ↦ exitTime_mono hBcont (Nat.add_le_add_right h 1) ω
+
+/-- A continuous process started at `0`, stopped when it leaves `(−n−1, n+1)`, is bounded by
+`n + 1`. -/
+lemma abs_stoppedProcess_exitTime_le (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (hB0 : ∀ ω, B 0 ω = 0) (n : ℕ) (t : ℝ≥0) (ω : Ω) :
+    |stoppedProcess B (exitTime B (n + 1)) t ω| ≤ ((n + 1 : ℕ) : ℝ) :=
+  abs_le_of_le_exitTime hBcont (bot_lt_exitTime_succ hBcont hB0 n ω)
+    ((coe_untopA_min t _).le.trans (min_le_right _ _))
 
 /-- **A process that is a martingale up to a stopping time, stopped there, is a martingale.** If
 the adapted right-continuous `X` is almost surely the right-continuous martingale `M` on the
