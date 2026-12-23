@@ -200,3 +200,9 @@ theorem behind them holds for convex sets.
 | `Examples.CounterpartyRisk.revealedStock`, `sampleMarket`, `sampleMarket_prices` | `Examples.FairCoin.stockValue`, `market`, `isPricingMeasure_law` |
 | `Examples.CounterpartyRisk.half` | Removed. It was the parameter of the law, which is now `Examples.FairCoin.law`. |
 | `Examples.DelbaenStress.certainLoss_stress_exceeds` | Moved to `MathFinLibTest/RiskRepresentation.lean`. |
+
+### The exponential clock
+
+| Earlier API | Current API |
+|---|---|
+| `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
