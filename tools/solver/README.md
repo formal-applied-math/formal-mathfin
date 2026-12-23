@@ -21,6 +21,9 @@ and its compiled files are still there.
 3. **Read.** A second agent sees the issue and the statements as Lean elaborated them. It says what is
    missing, and which sentence claims more than is proved. It does not review style or proofs.
 
+Nobody sees a private run, so somebody else may take the issue meanwhile. The solver looks for an open pull
+request that closes it before it starts and between turns. Say on the issue that you are on it.
+
 The agent stops after 8 refusals, 3 readings or its spending limit, and leaves a report for whoever continues.
 
 | Ending | What it means |
@@ -29,6 +32,7 @@ The agent stops after 8 refusals, 3 readings or its spending limit, and leaves a
 | `partial` | Verified and worth merging. The issue stays open. |
 | `blocked` | Nothing to merge. `REPORT.md` says what is false or missing. |
 | `disputed` | Verified, but the reader and the agent still disagree. Read `reading.json` beside `REPORT.md`. |
+| `taken` | Somebody's open pull request closes the issue. Review that one. `--compare` goes on anyway. |
 | `exhausted` | The budget ended first. `REPORT.md` says where the work stands. |
 
 ## What the agent can reach

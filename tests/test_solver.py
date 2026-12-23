@@ -114,7 +114,7 @@ def test_ready_without_the_tag_or_without_an_entry_goes_back(root):
         solve.job(root, state(), files, set(), "ready")
 
 
-def drive(root, monkeypatch, words, checks=(), readings=(), **kw):
+def drive(root, monkeypatch, words, checks=(), readings=(), rivals=lambda n: [], **kw):
     """Run the loop with the model, the verifier and the reader replaced by their answers."""
     words, checks, readings, sent = iter(words), iter(checks), iter(readings), []
 
@@ -129,6 +129,7 @@ def drive(root, monkeypatch, words, checks=(), readings=(), **kw):
     monkeypatch.setattr(solve, "turn", turn)
     monkeypatch.setattr(solve, "reading", reading)
     monkeypatch.setattr(solve, "check", lambda *a: next(checks))
+    monkeypatch.setattr(solve, "rivals", lambda n: rivals(n))
     monkeypatch.setattr(solve.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
     st = state(**kw)
     return solve.solve(root, st), sent, st
@@ -140,6 +141,19 @@ def test_each_finding_returns_to_the_same_session(root, monkeypatch):
                          [("part", ["the instance is missing"], []), ("all", [], [])])
     assert end == "ready" and sent[0] == "go" and "without a REPORT.md" in sent[1]
     assert "line 3" in sent[2] and "the instance is missing" in sent[3]
+
+
+def test_an_issue_somebody_else_solved_meanwhile_is_left_to_them(root, monkeypatch):
+    answers = iter([[], [924]])
+    end, sent, st = drive(root, monkeypatch, ["ready"], rivals=lambda n: next(answers))
+    assert end == "taken" and len(sent) == 1 and "#924" in st["note"]
+
+
+def test_a_comparison_goes_on_and_an_unreachable_github_stops_nothing(root, monkeypatch):
+    def offline(n):
+        raise solve.subprocess.CalledProcessError(1, "gh")
+    for kw in (dict(rivals=lambda n: [924], compare=True), dict(rivals=offline)):
+        assert drive(root, monkeypatch, ["ready"], [(True, "")], [("all", [], [])], **kw)[0] == "ready"
 
 
 def test_a_partial_result_is_accepted_only_when_it_says_so(root, monkeypatch):

@@ -347,9 +347,24 @@ def brief(root: Path, state: dict) -> str:
     return text
 
 
+def rivals(number: int) -> list[int]:
+    """The open pull requests that close this issue. Nobody sees a private run, so others may take it meanwhile."""
+    raw = json.loads(subprocess.check_output(["gh", "pr", "list", "--repo", bi.REPO, "--state", "open", "--limit", "500",
+                                              "--json", "number,body"], timeout=120))
+    return sorted(p["number"] for p in raw if number in bi.closing_issues(p["body"]))
+
+
 def solve(root: Path, state: dict) -> str:
     """Work, verify, read, and carry each finding back to the same session."""
     while state["phase"] in ("work", "check", "read"):
+        try:
+            taken = [] if state.get("compare") else rivals(state["issue"])
+        except (subprocess.SubprocessError, ValueError):
+            taken = []  # GitHub is out of reach. The next turn asks again.
+        if taken:
+            finish(root, state, "taken")
+            save(root, state, note="closed by " + ", ".join(f"#{n}" for n in taken))
+            break
         word = ending(root)
         if state["phase"] == "work":
             limit = state["limit_usd"] - HANDOVER
@@ -400,6 +415,7 @@ def main() -> int:
     cli.add_argument("--contributor", default=integrate.MAINTAINER)
     cli.add_argument("--author", default="claude/claude-sonnet-5-6")
     cli.add_argument("--reader", default="claude/claude-sonnet-5-6")
+    cli.add_argument("--compare", action="store_true", help="go on when somebody's open pull request closes the issue")
     cli.add_argument("--usd", type=float, default=20.0, help="spending limit for this issue")
     args = cli.parse_args()
     home = args.home.resolve()
@@ -409,13 +425,16 @@ def main() -> int:
     if not root.exists():
         if not args.base or not re.fullmatch(r"[0-9a-f]{40}", args.base):
             cli.error("a new issue needs --base, the full commit id")
+        if not args.compare and (taken := rivals(args.issue)):
+            cli.error(f"#{args.issue} is taken: open pull request #{taken[0]} closes it")
         start(root, args.issue, args.base, dict(contributor=args.contributor, author=args.author, reader=args.reader,
                                                 limit_usd=args.usd))
     with (root / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = json.loads((root / "state.json").read_text())
+        state["compare"] = args.compare
         try:
-            return 0 if solve(root, state) in ("ready", "partial", "blocked") else 3
+            return 0 if solve(root, state) in ("ready", "partial", "blocked", "taken") else 3
         except engine.Refused as e:
             save(root, state, note=f"The provider refused the call. Run the same command later. {e}")
             return 2
