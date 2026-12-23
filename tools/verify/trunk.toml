@@ -135,6 +135,12 @@ statistics = [
   "MathFinLib.valueAtRisk",
   "MathFinLib.piterbargValue",
 ]
+# Conditional values of a stopping problem over a family of laws, from which its Snell envelope is built.
+conditional_values = [
+  "MathFinLib.ConditionalLaws.condValue",
+  "MathFinLib.ConditionalLaws.realValue",
+  "MathFinLib.ConditionalLaws.rightValue",
+]
 # Comparison functions, transforms and numerical recursions, without a claim of exact valuation.
 exercise_analysis = [
   "MathFinLib.juValue", "MathFinLib.juValueRaw",
@@ -262,6 +268,11 @@ target = "MathFinLib.Market.priceAt"
 name = "MathFinLib.Market.cumDividendPriceAt"
 instance = "MathFinLib.Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment"
 target = "MathFinLib.Market.exDividendPriceAt"
+
+[[device]]
+name = "MathFinLib.ConditionalLaws.value"
+instance = "MathFinLib.Market.exists_isSnellEnvelope_exerciseValue"
+target = "MathFinLib.Market.americanPrice"
 
 [[device]]
 name = "MathFinLib.stoppingValue"

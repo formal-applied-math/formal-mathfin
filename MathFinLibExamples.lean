@@ -64,6 +64,7 @@ public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Applications.PutPricingEquation
+public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
@@ -211,6 +212,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.PutPricingEquation`: a solution of the Black–Scholes pricing equation for a put,
   read at today's spot, is its expected discounted payoff: between 7.9 and 8 for a stock and strike
   at 100, no interest, a volatility of 20 % and one year.
+* `Applications.PutUnderAllMartingaleLaws`: a put with three exercise dates on a bounded stock, when
+  only today's price is known: before the last date the Snell envelope for all martingale laws is
+  the value of a static hedge, `105` in cash and `0.525` shares short, and the largest American
+  price is 52.5.
 * `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal, when the loss and the
   instrument are jointly Gaussian, for every law-invariant, cash-additive, positively homogeneous
   risk functional nonnegative on a standard normal loss, and the fifth it takes off the charge.

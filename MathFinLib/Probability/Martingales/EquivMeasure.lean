@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -41,6 +41,8 @@ measures equivalent on the whole space.
 ## Main results
 
 * `IsEquivProbMeasure.comp` composes changes of law.
+* `exists_isProbabilityMeasure_ae_iff`: two probability measures have a common one whose null sets
+  are the events that are null for both.
 * `StronglyMeasurable.integral_eq_of_trim_eq` transfers integrals on common information.
 * `absolutelyContinuous_withDensity_ofReal`: an a.e. strictly positive density makes `P`
   absolutely continuous with respect to `P.withDensity (ofReal g)`.
@@ -104,6 +106,16 @@ structure IsEquivProbMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω} (P Q : Meas
 theorem IsEquivProbMeasure.comp {Ω : Type*} {m : MeasurableSpace Ω} {P Q R : Measure Ω}
     (hR : IsEquivProbMeasure Q R) (hQ : IsEquivProbMeasure P Q) : IsEquivProbMeasure P R :=
   ⟨hR.isProb, hR.ac.trans hQ.ac, hQ.ac'.trans hR.ac'⟩
+
+/-- Two probability measures have a mean. What holds almost surely under it holds almost surely
+under both. -/
+theorem exists_isProbabilityMeasure_ae_iff {Ω : Type*} {m : MeasurableSpace Ω} (P Q : Measure Ω)
+    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] : ∃ R : Measure Ω, IsProbabilityMeasure R ∧
+      ∀ p : Ω → Prop, (∀ᵐ ω ∂R, p ω) ↔ (∀ᵐ ω ∂P, p ω) ∧ ∀ᵐ ω ∂Q, p ω := by
+  refine ⟨(2⁻¹ : ENNReal) • (P + Q), ⟨?_⟩, fun p ↦ ?_⟩
+  · simp only [smul_apply, add_apply, measure_univ, smul_eq_mul]
+    rw [one_add_one_eq_two, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
+  · rw [Measure.ae_ennreal_smul_measure_iff (by simp), ae_add_measure_iff]
 
 /-- `Q = P.withDensity (ofReal g)` for an a.e. strictly positive density `g` is an equivalent
 probability measure as soon as it is a probability measure: `≪ P` holds for every density

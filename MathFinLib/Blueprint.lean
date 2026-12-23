@@ -407,6 +407,8 @@ import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Analysis.SemianalyticIntegral
+import MathFinLib.Pricing.RobustAmericanPrice
+import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5452,3 +5454,92 @@ attribute [blueprint "thm:robust-dynamic-programming-step"
   $J(x)=\infty$. Bertsekas and Shreve (1978), Propositions 7.47, 7.48 and 7.50. The composition of
   such choices over several dates into one law is not part of the statement. -/)]
   MeasureTheory.exists_selection_upperExpectation
+
+attribute [blueprint "thm:optional-section-raw-filtration"
+  (title := "Optional section without the usual conditions")
+  (statement := /-- Let $R$ be a finite measure and let every event of $\mathcal G_t$ be almost
+  surely an event of $\mathcal F_t$. For a set $E\subseteq[0,\infty)\times\Omega$ that is optional
+  for $\mathcal G_+$ and any $\delta>0$ there is a stopping time $\tau$ of $\mathcal F_+$ whose graph
+  lies in $E$ almost surely, with $R(\mathrm{proj}\,E)\le R(\tau<\infty)+\delta$. No null set is added
+  to $\mathcal F$, so one optional process can be compared with another under many laws at once.
+  This is a known corollary of the section theorem for the augmented filtration, which is
+  BrownianMotion's. -/)]
+  MathFinLib.exists_isStoppingTime_rightCont_section
+
+attribute [blueprint "def:conditional-laws"
+  (title := "Families of laws with conditional laws")
+  (statement := /-- A set $\mathcal P$ of probability laws on a filtered standard Borel space, and for
+  each $t$ and $\omega$ the set $\mathcal P(t,\omega)$ of the laws that are still possible, with an
+  analytic graph and stable under conditioning and pasting: Assumption 2.2 of Rodrigues (2025),
+  after Nutz and van Handel. No law need dominate $\mathcal P$. A conditional law is a law on the
+  whole space that is carried by the paths with the given past, so laws are pasted as mixtures.
+  Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), and so does one law
+  (`ConditionalLaws.ofMeasure`). -/)]
+  MathFinLib.ConditionalLaws
+
+attribute [blueprint "def:all-martingale-laws"
+  (title := "The family of all martingale laws")
+  (uses := ["def:conditional-laws"])
+  (statement := /-- Let $S^i$, for countably many $i$, be adapted processes on a standard Borel space
+  with a filtration of countably generated $\sigma$-algebras. For every $\omega$ the values
+  $S^i_t(\omega)$ are nonnegative and the path is right-continuous. The set $\mathcal P$ of all
+  probability laws under which every $S^i$ is a martingale is a family with conditional laws, where
+  $\mathcal P(t,\omega)$ holds the laws that know the past of $\omega$ and under which the $S^i$ are
+  martingales after $t$. These are true martingales, not local ones. The value $S^i_0$ is not fixed,
+  and no law need dominate $\mathcal P$. By right-continuity the martingale property is a countable
+  list of equations, so the graph is analytic; by nonnegativity a paste keeps the price
+  integrable. -/)]
+  MathFinLib.ConditionalLaws.ofMartingale
+
+attribute [blueprint "def:robust-snell-envelope"
+  (title := "Snell envelope for a family of laws")
+  (statement := /-- A process $V$ is a Snell envelope of the reward $\xi$ on $[0,T]$ for a family
+  $\mathcal P$ of laws if, for every $P\in\mathcal P$ and every stopping time $\tau\le T$, $V_\tau$ is the
+  essential supremum under $P$ of $E^{P'}[\xi_\rho\mid\mathcal H_\tau]$ over the stopping times
+  $\rho\in[\tau,T]$ and the laws $P'\in\mathcal P$ that agree with $P$ on $\mathcal H_\tau$. -/)]
+  MathFinLib.IsSnellEnvelope
+
+attribute [blueprint "thm:robust-snell-aggregation"
+  (title := "Aggregation of Snell envelopes over a nondominated family")
+  (uses := ["def:conditional-laws", "def:robust-snell-envelope", "thm:optional-section-raw-filtration",
+    "thm:robust-dynamic-programming-step"])
+  (statement := /-- Let $\mathcal F$ be a filtration of countably generated $\sigma$-algebras on a
+  standard Borel space, $\mathcal P$ a nonempty family with conditional laws and $\xi$ a reward that is
+  optional for $\mathcal F_+$, integrable at each stopping time up to $T$ under each law, with
+  expectations bounded above. One process $V=\max(\xi,W)$ with $W$ càdlàg is a Snell envelope of
+  $\xi$ for $\mathcal P$. It is a strong supermartingale under every law, the smallest optional one
+  above $\xi$, and the only optional envelope, up to $T$ and almost surely under every law. The
+  supremum of $E^P[V_0]$ is the value.
+  The paths of $\xi$ may be irregular. $V$ is optional for $\mathcal G_+$, where $\mathcal G_t$ is
+  the universal completion of $\mathcal F_t$ with the sets that are null for every law, and it is
+  also the envelope for the stopping times of $\mathcal G_+$ and the completed laws. For
+  right-continuous rewards the envelope is càdlàg (`exists_isSnellEnvelope_isCadlag`). Rodrigues
+  (2025), Theorem 2.3, has càdlàg rewards on the space of càdlàg paths. For rewards that are
+  optional for $\mathcal F_+$ the theorem was first stated and proved on paper by Liu (2026,
+  preprint), Theorem 1.1, on the same space. That the theorem here contains Liu's is not proved.
+  For rewards that are optional for $\mathcal G_+$ only, a second preprint of Liu gives a
+  counterexample. -/)]
+  MathFinLib.exists_isSnellEnvelope
+
+attribute [blueprint "thm:robust-snell-one-law-discrete"
+  (title := "One law and discrete time: the library's Snell envelope")
+  (uses := ["def:robust-snell-envelope", "def:snell-envelope"])
+  (statement := /-- For an adapted integrable reward in discrete time and one law $P$, the backward
+  recursion of `def:snell-envelope`, read in continuous time along the number of steps, is a Snell
+  envelope for the family $\{P\}$. For one law in continuous time the value is the library's
+  `stoppingValue` (`exists_isSnellEnvelope_of_measure`). -/)]
+  MathFinLib.isSnellEnvelope_snellEnvelope
+
+attribute [blueprint "thm:robust-american-price"
+  (title := "The American prices over a nondominated family")
+  (uses := ["thm:robust-snell-aggregation", "def:american-price", "def:market"])
+  (statement := /-- In a market whose information is $\mathcal F_+$, let the deflated exercise values
+  of an American claim satisfy the conditions of the aggregation theorem for a family $\mathcal Q$
+  of laws. One process $V$ lies above the exercise values and is their Snell envelope under every
+  $Q\in\mathcal Q$, and the supremum over $\mathcal Q$ of the American prices is the supremum of
+  $E^Q[V_0]$. The claim may be payable on some dates only. The set of all martingale laws
+  qualifies as $\mathcal Q$ if the asset prices are nonnegative, right-continuous and adapted to
+  $\mathcal F$ (`ConditionalLaws.ofMartingale`). That a seller can hedge at this value is not part
+  of the statement; Liu (2026, preprint), Theorem 1.2, states it for saturated families of
+  $\sigma$-martingale measures with dominating diffusion. -/)]
+  MathFinLib.Market.exists_isSnellEnvelope_exerciseValue

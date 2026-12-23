@@ -1577,3 +1577,15 @@ public import MathFinLib.Probability.Analysis.AnalyticSelection
 public import MathFinLib.Probability.Analysis.UpperSemianalytic
 public import MathFinLib.Probability.Analysis.LawsStandardBorel
 public import MathFinLib.Probability.Analysis.SemianalyticIntegral
+-- families of laws, optional sections, robust Snell envelopes, robust American prices
+public import MathFinLib.Probability.Martingales.RightContinuousStopping
+public import MathFinLib.Probability.Martingales.OptionalSection
+public import MathFinLib.Probability.Analysis.AtomLaws
+public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws
+public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalValue
+public import MathFinLib.Probability.Martingales.RobustSnell.Restart
+public import MathFinLib.Probability.Martingales.RobustSnell.RightLimit
+public import MathFinLib.Probability.Martingales.RobustSnell.Envelope
+public import MathFinLib.Probability.Martingales.RobustSnell.Aggregation
+public import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
+public import MathFinLib.Pricing.RobustAmericanPrice

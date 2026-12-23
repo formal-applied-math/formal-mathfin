@@ -474,8 +474,8 @@ area = "probability/brownian"
 [[node]]
 label = "def:nondominated-model"
 title = "Nondominated models"
-statement = "A set of priors 𝒫 on path space dominated by no single measure, 𝒫-quasi-sure statements, the quasi-sure L^∞ space, and superhedging under every prior: the setting of robust finance."
-uses = ["def:emm"]
+statement = "A set of priors 𝒫 on path space dominated by no single measure, 𝒫-quasi-sure statements, the quasi-sure L^∞ space, and superhedging under every prior: the setting of robust finance. Families of laws that are stable under conditioning and pasting are in the library (def:conditional-laws), and all martingale laws of a nonnegative price are one (def:all-martingale-laws)."
+uses = ["def:emm", "def:conditional-laws", "def:all-martingale-laws"]
 area = "valuation/model-free"
 
 [[node]]
@@ -527,8 +527,8 @@ area = "probability/brownian"
 [[node]]
 label = "thm:robust-american-irregular-duality"
 title = "Robust American hedging with irregular payoffs"
-statement = "Open (MF-OP-010): whether, under semimartingale-characteristic uncertainty and a non-càdlàg American payoff, the Snell envelopes aggregate and the superhedging duality holds with a minimal hedge."
-uses = ["def:nondominated-model", "def:snell-envelope"]
+statement = "MF-OP-010 (resolution reported, the duality is not in Lean): whether, under semimartingale-characteristic uncertainty and a non-càdlàg American payoff, the superhedging duality holds with a minimal hedge. A preprint (Liu 2026) states it for payoffs that are optional for the raw right-continuous filtration and saturated families of σ-martingale measures with dominating diffusion. A second one states that it fails for payoffs that are optional only for the completed filtration. Neither is in Lean. The aggregation of the Snell envelopes is proved for the first class (thm:robust-snell-aggregation)."
+uses = ["def:nondominated-model", "def:snell-envelope", "thm:robust-snell-aggregation"]
 area = "valuation/american"
 
 [[node]]

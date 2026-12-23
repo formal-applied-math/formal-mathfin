@@ -61,6 +61,7 @@ the [bibliography](references.bib) credits the mathematical sources.
   worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
   duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
-  tail, and measurable selection from analytic sets with one step of a robust dynamic programme.
+  tail, measurable selection from analytic sets with one step of a robust dynamic programme, and one
+  Snell envelope for a nondominated family of laws (the aggregation half of MF-OP-010).
 
 Each module's header names its authors.

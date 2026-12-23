@@ -588,7 +588,7 @@ asset `0` reading the first flip of each pair and asset `1` the second, discount
 step. -/
 noncomputable def twoAssetMarket (P : Measure (ℕ → Bool × Bool)) (S₀ u d : Fin 2 → ℝ)
     (r h : ℝ) (hh : 0 ≤ h) : Market (Fin 2) (ℕ → Bool × Bool) :=
-  Contracts.DiscreteMarket.ofTimeChange P flipFiltration (Contracts.Binomial.monotone_floor_div hh)
+  Contracts.DiscreteMarket.ofTimeChange P flipFiltration (monotone_floor_div hh)
     (fun i ↦ if i = 0 then twoSpot1 S₀ u d else twoSpot2 S₀ u d)
     (fun n ↦ Real.exp (r * n)) (fun _ ↦ Real.exp_pos _) fun i n ↦ by
       split_ifs
@@ -697,9 +697,9 @@ theorem isPricingMeasure_pairFlipMeasure {q1 q2 rho p1 p2 rhoP : ℝ}
     rcases i with ⟨i, hi⟩
     interval_cases i
     · exact (martingale_pair_discountedSpot1 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna1
-        hq1crr).indexComap (Contracts.Binomial.monotone_floor_div hh)
+        hq1crr).indexComap (monotone_floor_div hh)
     · exact (martingale_pair_discountedSpot2 (fun b ↦ le_of_lt (hposQ b)) S₀ u d r hna2
-        hq2crr).indexComap (Contracts.Binomial.monotone_floor_div hh)
+        hq2crr).indexComap (monotone_floor_div hh)
   obtain ⟨hac, hac'⟩ := pairFlipMeasure_trim_equiv hposP hposQ ⌊(T : ℝ) / h⌋₊
   exact ⟨inferInstance, hac, hac', fun i ↦ martingale_min_of_martingale (hM i) T⟩
 

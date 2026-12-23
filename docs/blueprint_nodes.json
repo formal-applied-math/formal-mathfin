@@ -7960,6 +7960,25 @@
   "label": "thm:state-equation-comparison",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses":
+  ["def:market",
+   "def:robust-snell-envelope",
+   "thm:robust-snell-aggregation",
+   "def:american-price",
+   "def:conditional-laws",
+   "def:contract",
+   "def:contract-value"],
+  "title": "The American prices over a nondominated family",
+  "text":
+  "In a market whose information is $\\mathcal F_+$, let the deflated exercise values\n  of an American claim satisfy the conditions of the aggregation theorem for a family $\\mathcal Q$\n  of laws. One process $V$ lies above the exercise values and is their Snell envelope under every\n  $Q\\in\\mathcal Q$, and the supremum over $\\mathcal Q$ of the American prices is the supremum of\n  $E^Q[V_0]$. The claim may be payable on some dates only. The set of all martingale laws\n  qualifies as $\\mathcal Q$ if the asset prices are nonnegative, right-continuous and adapted to\n  $\\mathcal F$ (`ConditionalLaws.ofMartingale`). That a seller can hedge at this value is not part\n  of the statement; Liu (2026, preprint), Theorem 1.2, states it for saturated families of\n  $\\sigma$-martingale measures with dominating diffusion.",
+  "name": "MathFinLib.Market.exists_isSnellEnvelope_exerciseValue",
+  "module": "MathFinLib.Pricing.RobustAmericanPrice",
+  "line": 66,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:robust-american-price",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RobustAmericanPrice.lean"},
  {"uses": [],
   "title": "Upper semianalytic functions",
   "text":
@@ -7972,6 +7991,30 @@
   "label": "def:upper-semianalytic",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/UpperSemianalytic.lean"},
+ {"uses": [],
+  "title": "Families of laws with conditional laws",
+  "text":
+  "A set $\\mathcal P$ of probability laws on a filtered standard Borel space, and for\n  each $t$ and $\\omega$ the set $\\mathcal P(t,\\omega)$ of the laws that are still possible, with an\n  analytic graph and stable under conditioning and pasting: Assumption 2.2 of Rodrigues (2025),\n  after Nutz and van Handel. No law need dominate $\\mathcal P$. A conditional law is a law on the\n  whole space that is carried by the paths with the given past, so laws are pasted as mixtures.\n  Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), and so does one law\n  (`ConditionalLaws.ofMeasure`).",
+  "name": "MathFinLib.ConditionalLaws",
+  "module": "MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws",
+  "line": 76,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:conditional-laws",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/ConditionalLaws.lean"},
+ {"uses": [],
+  "title": "Snell envelope for a family of laws",
+  "text":
+  "A process $V$ is a Snell envelope of the reward $\\xi$ on $[0,T]$ for a family\n  $\\mathcal P$ of laws if, for every $P\\in\\mathcal P$ and every stopping time $\\tau\\le T$, $V_\\tau$ is the\n  essential supremum under $P$ of $E^{P'}[\\xi_\\rho\\mid\\mathcal H_\\tau]$ over the stopping times\n  $\\rho\\in[\\tau,T]$ and the laws $P'\\in\\mathcal P$ that agree with $P$ on $\\mathcal H_\\tau$.",
+  "name": "MathFinLib.IsSnellEnvelope",
+  "module": "MathFinLib.Probability.Martingales.RobustSnell.Envelope",
+  "line": 151,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:robust-snell-envelope",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/Envelope.lean"},
  {"uses": ["thm:universally-measurable-section"],
   "title": "Jankov–von Neumann: selection from an analytic set",
   "text":
@@ -7984,6 +8027,18 @@
   "label": "thm:analytic-selection",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/AnalyticSelection.lean"},
+ {"uses": ["def:conditional-laws"],
+  "title": "The family of all martingale laws",
+  "text":
+  "Let $S^i$, for countably many $i$, be adapted processes on a standard Borel space\n  with a filtration of countably generated $\\sigma$-algebras. For every $\\omega$ the values\n  $S^i_t(\\omega)$ are nonnegative and the path is right-continuous. The set $\\mathcal P$ of all\n  probability laws under which every $S^i$ is a martingale is a family with conditional laws, where\n  $\\mathcal P(t,\\omega)$ holds the laws that know the past of $\\omega$ and under which the $S^i$ are\n  martingales after $t$. These are true martingales, not local ones. The value $S^i_0$ is not fixed,\n  and no law need dominate $\\mathcal P$. By right-continuity the martingale property is a countable\n  list of equations, so the graph is analytic; by nonnegativity a paste keeps the price\n  integrable.",
+  "name": "MathFinLib.ConditionalLaws.ofMartingale",
+  "module": "MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws",
+  "line": 307,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:all-martingale-laws",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean"},
  {"uses": ["def:upper-semianalytic", "thm:analytic-selection"],
   "title": "One step of a dynamic programme over an analytic set of laws",
   "text":
@@ -7995,4 +8050,44 @@
   "latexEnv": "theorem",
   "label": "thm:robust-dynamic-programming-step",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/SemianalyticIntegral.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/SemianalyticIntegral.lean"},
+ {"uses":
+  ["thm:optional-section-raw-filtration",
+   "def:robust-snell-envelope",
+   "thm:robust-dynamic-programming-step",
+   "def:conditional-laws"],
+  "title": "Aggregation of Snell envelopes over a nondominated family",
+  "text":
+  "Let $\\mathcal F$ be a filtration of countably generated $\\sigma$-algebras on a\n  standard Borel space, $\\mathcal P$ a nonempty family with conditional laws and $\\xi$ a reward that is\n  optional for $\\mathcal F_+$, integrable at each stopping time up to $T$ under each law, with\n  expectations bounded above. One process $V=\\max(\\xi,W)$ with $W$ càdlàg is a Snell envelope of\n  $\\xi$ for $\\mathcal P$. It is a strong supermartingale under every law, the smallest optional one\n  above $\\xi$, and the only optional envelope, up to $T$ and almost surely under every law. The\n  supremum of $E^P[V_0]$ is the value.\n  The paths of $\\xi$ may be irregular. $V$ is optional for $\\mathcal G_+$, where $\\mathcal G_t$ is\n  the universal completion of $\\mathcal F_t$ with the sets that are null for every law, and it is\n  also the envelope for the stopping times of $\\mathcal G_+$ and the completed laws. For\n  right-continuous rewards the envelope is càdlàg (`exists_isSnellEnvelope_isCadlag`). Rodrigues\n  (2025), Theorem 2.3, has càdlàg rewards on the space of càdlàg paths. For rewards that are\n  optional for $\\mathcal F_+$ the theorem was first stated and proved on paper by Liu (2026,\n  preprint), Theorem 1.1, on the same space. That the theorem here contains Liu's is not proved.\n  For rewards that are optional for $\\mathcal G_+$ only, a second preprint of Liu gives a\n  counterexample.",
+  "name": "MathFinLib.exists_isSnellEnvelope",
+  "module": "MathFinLib.Probability.Martingales.RobustSnell.Aggregation",
+  "line": 374,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:robust-snell-aggregation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean"},
+ {"uses": ["def:robust-snell-envelope", "def:snell-envelope"],
+  "title": "One law and discrete time: the library's Snell envelope",
+  "text":
+  "For an adapted integrable reward in discrete time and one law $P$, the backward\n  recursion of `def:snell-envelope`, read in continuous time along the number of steps, is a Snell\n  envelope for the family $\\{P\\}$. For one law in continuous time the value is the library's\n  `stoppingValue` (`exists_isSnellEnvelope_of_measure`).",
+  "name": "MathFinLib.isSnellEnvelope_snellEnvelope",
+  "module": "MathFinLib.Probability.Martingales.RobustSnell.Aggregation",
+  "line": 487,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:robust-snell-one-law-discrete",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean"},
+ {"uses": [],
+  "title": "Optional section without the usual conditions",
+  "text":
+  "Let $R$ be a finite measure and let every event of $\\mathcal G_t$ be almost\n  surely an event of $\\mathcal F_t$. For a set $E\\subseteq[0,\\infty)\\times\\Omega$ that is optional\n  for $\\mathcal G_+$ and any $\\delta>0$ there is a stopping time $\\tau$ of $\\mathcal F_+$ whose graph\n  lies in $E$ almost surely, with $R(\\mathrm{proj}\\,E)\\le R(\\tau<\\infty)+\\delta$. No null set is added\n  to $\\mathcal F$, so one optional process can be compared with another under many laws at once.\n  This is a known corollary of the section theorem for the augmented filtration, which is\n  BrownianMotion's.",
+  "name": "MathFinLib.exists_isStoppingTime_rightCont_section",
+  "module": "MathFinLib.Probability.Martingales.OptionalSection",
+  "line": 707,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:optional-section-raw-filtration",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/OptionalSection.lean"}]
