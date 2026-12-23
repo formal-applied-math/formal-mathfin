@@ -136,8 +136,8 @@ theorem nonneg_of_isLocalMartingale_sub_mul [IsProbabilityMeasure P] {Z : ℝ≥
   have hle (t : ℝ≥0) (ω : Ω) : -((min t T : ℝ≥0) * c) ≤ Z t ω - (min t T : ℝ≥0) * c := by
     linarith [hZ t ω]
   have hX := supermartingale_of_isLocalMartingale_of_le h
-    (fun t ↦ (hZa t).sub stronglyMeasurable_const) (fun ω ↦ by simp [h0]) (b := 0)
-    (ae_of_all _ fun ω t ↦ (neg_nonneg.2 (mul_nonpos_of_nonneg_of_nonpos
+    (fun t ↦ (hZa t).sub stronglyMeasurable_const) (ae_of_all _ fun ω ↦ by simp [h0])
+    (b := 0) (ae_of_all _ fun ω t ↦ (neg_nonneg.2 (mul_nonpos_of_nonneg_of_nonpos
       (NNReal.coe_nonneg _) hc.le)).trans (hle t ω))
   have h1 := hX.setIntegral_le (zero_le : 0 ≤ T) MeasurableSet.univ
   have h2 := integral_mono (integrable_const _) (hX.integrable T) (hle T)
