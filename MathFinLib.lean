@@ -1535,6 +1535,7 @@ public import MathFinLib.Markets.Microstructure.KylePropagator
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR
 public import MathFinLib.Models.Binomial.TrinomialMomentMatching
 public import MathFinLib.Models.Binomial.WillowTree
+public import MathFinLib.Models.Binomial.RobustDuality
 public import MathFinLib.Models.ModelFree.Knots
 public import MathFinLib.Models.ModelFree.CallPriceInterpolation
 public import MathFinLib.Models.ModelFree.CubicSplineSmile
@@ -1550,11 +1551,14 @@ public import MathFinLib.Probability.Analysis.LogDominated
 public import MathFinLib.Probability.Analysis.CallPayoff
 public import MathFinLib.Probability.Analysis.MollifierConvolution
 public import MathFinLib.Probability.Analysis.TimeClamp
+public import MathFinLib.Probability.Analysis.UniversalCompletion
+public import MathFinLib.Probability.Analysis.UniversallyMeasurable
 public import MathFinLib.Probability.Laws.CallTransform
 public import MathFinLib.Probability.Laws.ExpMoment.Indices
 public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
 public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
+public import MathFinLib.Probability.Laws.NondominatedDuality
 public import MathFinLib.Models.BlackScholes.LargeStrikeBounds
 public import MathFinLib.Models.BlackScholes.PutValueProcess
 public import MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike

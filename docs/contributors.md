@@ -58,7 +58,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
   motion with a first application to its first-passage times, complete mixability of the uniform
   laws on a parallelotope and on a triangle, the closed form for the perpetual American put, the
-  worst-case value-at-risk of a sum attained by complete mixability, and the formalization of
-  Strassen's theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension.
+  worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
+  theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, and the L¹-L^∞
+  duality for the robust multi-period binomial model.
 
 Each module's header names its authors.

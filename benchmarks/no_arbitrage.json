@@ -2054,6 +2054,68 @@
         "formalization_status": "full",
         "formalization_scope": "The direction from a local pricing law to no arbitrage, for continuous prices and locally bounded holdings. That such a law exists when there is no arbitrage is not part of the statement. The gains are integrals taken under Q; that another local pricing law gives the same gains is not stated."
       }
+    },
+    {
+      "id": "mf-robust-binomial-duality",
+      "name": "The Duality l(L^∞) = E' in the Robust Multi-Period Binomial Model",
+      "description": "In the robust binomial model of Blanchard and Carassus the stock moves in step t+1 by a factor Y_{t+1} that equals u with probability p and d with probability 1-p, where u, d and p are known only to lie in intervals that depend on the history. The laws up to time T are the compositions of universally measurable kernels of one-step priors, and the outcomes of each step form a standard Borel space. Let E be the space of signed measures dominated by one of these laws. For every horizon T: every bounded linear functional on E is μ ↦ ∫ h dμ for a bounded measurable h, on some extension of the Borel σ-algebra, if and only if this holds on the completion for the laws, if and only if for each move y that the box allows at a reachable history the level set {Y_{t+1} = y} is countable. On the Borel σ-algebra itself it holds if and only if in addition the box leaves one up move and one down move at every reachable history. The question is that of Cuchiero, Klein, Köstenberger and Schmidt (catalogued as MF-OP-014), who take the factor maps bijective. For bijective factor maps the answer is yes on the completion, and no on the Borel σ-algebra unless the box is degenerate. Blanchard and Carassus allow factor maps that are not injective; then the answer is no on every extension as soon as an allowed move has an uncountable level set.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.RobustDuality\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem robust_binomial_duality {X : ℕ → Type*} [∀ t, MeasurableSpace (X t)]\n    [∀ t, StandardBorelSpace (X t)] (M : RobustBinomialModel X) (T : ℕ) :\n    List.TFAE [∃ (m' : MeasurableSpace (History X T)) (𝒬' : Set (Measure[m'] (History X T))),\n        IsExtension (M.laws T) 𝒬' ∧ HasLInftyDuality 𝒬',\n      HasLInftyDuality (completedFamily (M.laws T)),\n      ∀ t < T, ∀ ω ∈ M.reachable t, ∀ y ∈ M.moves t ω, (M.factor t ⁻¹' {y}).Countable] ∧\n    (HasLInftyDuality (M.laws T) ↔\n      (∀ t < T, ∀ ω ∈ M.reachable t, M.uLo t ω = M.uHi t ω ∧ M.dLo t ω = M.dHi t ω) ∧\n      ∀ t < T, ∀ ω ∈ M.reachable t, ∀ y ∈ M.moves t ω, (M.factor t ⁻¹' {y}).Countable) := by\n  have h := RobustBinomialModel.hasLInftyDuality_tfae M T\n  refine ⟨?_, RobustBinomialModel.hasLInftyDuality_laws_iff M T⟩\n  tfae_have 1 ↔ 2 := h.out 1 2\n  tfae_have 2 ↔ 3 := h.out 2 4\n  tfae_finish\n"
+      },
+      "metadata": {
+        "reference": "Cuchiero, Klein, Köstenberger and Schmidt, Quantitative Halmos-Savage theorems and robust large financial markets (arXiv:2504.06686v3, 2026), Remark 4.8, for the question; Blanchard and Carassus, No-arbitrage with multiple-priors in discrete time (2020), Section 4.1, for the model",
+        "citations": [
+          {
+            "key": "CuchieroKleinKostenbergerSchmidt2026",
+            "locator": "Remark 4.8"
+          },
+          {
+            "key": "BlanchardCarassus2020",
+            "locator": "Section 4.1"
+          },
+          {
+            "key": "KleinKostenberger2026",
+            "locator": "Section 5.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The outcome spaces are arbitrary standard Borel spaces and may change with time; the conditions on the box are those of Blanchard and Carassus, Assumption 4.2. The charged points are the histories in which every factor is allowed (reached with kernels built from a Jankov-von Neumann section of the factor map), they form a Borel set that carries every law, and the abstract theorem mf-nondominated-linfty-duality applies; countable levels are equivalent to all laws being purely atomic. For bijective factor maps, the duality on the completion and its failure on the Borel σ-algebra are the maintainer's argument on issue #550; in the terms of Klein and Köstenberger the first is their Theorem 4 for the localization by point masses (Example 30), which the Lean proof does not use. A functional on E is bounded for the total variation norm. L^∞ is represented by functions that are bounded everywhere, without a quotient. Not covered: that l is isometric with weak-* dense range, and the σ-convex hull of the priors. The Hahn extension of Klein and Köstenberger is not defined; hasLInftyDuality_iff_of_measurableSet_subset decides the duality on any extension in which every set of reachable histories is measurable. Lives in MathFinLib/Models/Binomial/RobustDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-nondominated-linfty-duality",
+      "name": "The Duality l(L^∞) = E' Holds on an Extension iff All Laws Are Purely Atomic",
+      "description": "Let Q be a set of finite measures on a measurable space whose points are measurable, and suppose that every member gives full mass to the points charged by some member. Let E be the linear span of the signed measures dominated by a member of Q. The following are equivalent: on some larger σ-algebra, with a set of measures that restrict exactly to Q, every bounded linear functional on E is μ ↦ ∫ h dμ for a bounded measurable h; the same holds on the completion of the σ-algebra for Q; every member of Q is carried by a countable set.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.NondominatedDuality\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem nondominated_linfty_duality {Ω : Type*} {m : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {𝒬 : Set (Measure Ω)} (hfin : ∀ P ∈ 𝒬, IsFiniteMeasure P)\n    (hcharged : ∀ P ∈ 𝒬, ∀ᵐ ω ∂P, ∃ Q ∈ 𝒬, Q {ω} ≠ 0) :\n    List.TFAE [∃ (m' : MeasurableSpace Ω) (𝒬' : Set (Measure[m'] Ω)),\n        IsExtension 𝒬 𝒬' ∧ HasLInftyDuality 𝒬',\n      HasLInftyDuality (completedFamily 𝒬),\n      ∀ P ∈ 𝒬, ∃ C : Set Ω, C.Countable ∧ P Cᶜ = 0] :=\n  MathFinLib.hasLInftyDuality_tfae hfin hcharged\n"
+      },
+      "metadata": {
+        "reference": "Klein and Köstenberger, Can the L1-L∞ duality be restored for non-dominated families of probability measures? (arXiv:2605.04912, 2026), Section 1 (Question 1) and Section 4, for the problem of extensions; Cuchiero, Klein, Köstenberger and Schmidt (arXiv:2504.06686v3, 2026), Section 2, for the duality",
+        "citations": [
+          {
+            "key": "KleinKostenberger2026",
+            "locator": "Section 1, Question 1; Section 4"
+          },
+          {
+            "key": "CuchieroKleinKostenbergerSchmidt2026",
+            "locator": "Section 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. If every member is purely atomic, every set belongs to the completion and h(ω) = F(δ_ω) at the charged points represents F. If the duality holds on an extension, the functional μ ↦ μ(Ω) - ∑ μ{ω} vanishes on Dirac masses, so its representing function vanishes at every charged point and the functional is zero on Q. The hypothesis on the charged points is needed for this argument and holds in the robust binomial model. Lives in MathFinLib/Probability/Laws/NondominatedDuality.lean, which also decides the duality on extensions inside the universal completion (hasLInftyDuality_iff_countable). Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

@@ -483,6 +483,18 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/EquivMartingaleMeasure.lean"},
  {"uses": [],
+  "title": "Jankov–von Neumann: a universally measurable section",
+  "text":
+  "A Borel map $Y : X \\to Z$ between standard Borel spaces, with $X$ nonempty, has\n  a right inverse on its range that is measurable from the universally measurable subsets of $Z$.\n  The proof chooses a point over $z$ digit by digit in the Baire space; analytic sets describe the\n  choices, and analytic sets are universally measurable.",
+  "name": "MathFinLib.exists_universallyMeasurable_section",
+  "module": "MathFinLib.Probability.Analysis.UniversallyMeasurable",
+  "line": 60,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:universally-measurable-section",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/UniversallyMeasurable.lean"},
+ {"uses": [],
   "title": "Gaussian expected shortfall",
   "text":
   "The formula $\\mu + \\sigma\\,\\varphi(z)/(1 - \\alpha)$, $\\varphi$ the standard\n  normal density. At a level $\\alpha \\in (0,1)$ and its quantile $z = \\Phi^{-1}(\\alpha)$ it is\n  the expected shortfall of a loss $L \\sim N(\\mu, \\sigma^2)$ with $\\sigma > 0$\n  (`expectedShortfall_of_hasLaw_gaussianReal`); at $\\alpha = 1$ it divides by zero.",
@@ -3178,6 +3190,18 @@
   "latexEnv": "theorem",
   "label": "thm:continuous-down-out-call",
   "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
+ {"uses": [],
+  "title": "The robust binomial model",
+  "text":
+  "In step $t+1$ the stock moves by a factor $Y_{t+1}$, which equals $u$ with\n  probability $p$ and $d$ with probability $1-p$. Only intervals for $u$, $d$ and $p$ are given, and\n  they may depend on the history (Blanchard and Carassus). The one-step priors are the convex\n  combinations of these laws. A law up to time $T$ is a composition of universally measurable\n  kernels of one-step priors, and the set of these laws is convex (`convex_laws`).",
+  "name": "MathFinLib.RobustBinomialModel.laws",
+  "module": "MathFinLib.Models.Binomial.RobustDuality",
+  "line": 200,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:robust-binomial-model",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/RobustDuality.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -3302,6 +3326,18 @@
   "label": "thm:variance-swap-jump-bias",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionVarianceSwap.lean"},
+ {"uses": [],
+  "title": "The duality l(L^∞) = E' and atomic laws",
+  "text":
+  "Let $\\mathcal Q$ be a set of finite measures on a space with measurable\n  singletons, all of which give full mass to the points charged by some member, and let $E$ be the\n  span of the signed measures dominated by a member. Every bounded linear functional on $E$ is $\\mu\n  \\mapsto \\int h\\,d\\mu$ for a bounded measurable $h$, on some extension of the σ-algebra, if and\n  only if every member of $\\mathcal Q$ is purely atomic. The completion for $\\mathcal Q$ is then\n  such an extension.",
+  "name": "MathFinLib.hasLInftyDuality_tfae",
+  "module": "MathFinLib.Probability.Laws.NondominatedDuality",
+  "line": 738,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:nondominated-linfty-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/NondominatedDuality.lean"},
  {"uses": [],
   "title": "Contract",
   "text":
@@ -3988,7 +4024,7 @@
   "If $Q$ is an equivalent martingale measure on $[0,T]$ for a\n  finite-dimensional price process $S$ (equivalent to $P$, with $S$ stopped at $T$ a\n  martingale), then no simple strategy (piecewise constant, predictable, bounded) trading on\n  $[0,T]$ is an arbitrage. For a two-way theorem with a stronger no-arbitrage condition\n  and continuous paths, see `thm:continuous-nflvr`.\n  The Black–Scholes instance is that the discounted geometric Brownian motion is a martingale\n  under the risk-neutral measure (`discountedGBM_isMartingale`, straight from the Wald\n  exponential) and so admits no simple arbitrage (`discountedGBM_noArbitrageSimple`).",
   "name": "MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple",
   "module": "MathFinLib.Pricing.ContinuousMarket",
-  "line": 250,
+  "line": 251,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuous-ftap",
@@ -4943,6 +4979,21 @@
   "label": "def:heston-transform",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Heston.lean"},
+ {"uses":
+  ["thm:nondominated-linfty-duality",
+   "def:robust-binomial-model",
+   "thm:universally-measurable-section"],
+  "title": "Quasi-sure duality for the robust multi-period binomial model",
+  "text":
+  "Let the outcome spaces be standard Borel. For every horizon $T$, the duality\n  $l(L^\\infty) = E'$ holds for the laws of the robust binomial model on some extension of the Borel\n  σ-algebra if and only if each factor that the box allows at a reachable history is taken at\n  countably many outcomes only. It then holds on the completion for the laws; injective factor maps\n  are such a case. On the Borel σ-algebra, and on every extension inside the universal completion,\n  the duality needs in addition a box with one up move and one down move at every reachable history\n  (`hasLInftyDuality_iff_of_le_universalCompletion`). This is MF-OP-014, a question of Cuchiero,\n  Klein, Köstenberger and Schmidt, who take the factor maps bijective. There the answer is yes on\n  the completion; the failure on every extension concerns maps that are not injective.",
+  "name": "MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae",
+  "module": "MathFinLib.Models.Binomial.RobustDuality",
+  "line": 714,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:robust-binomial-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/RobustDuality.lean"},
  {"uses": ["def:heston-transform", "def:heston-affine-intercept"],
   "title": "The explicit Heston transform solves the pricing equation",
   "text":
@@ -6136,7 +6187,7 @@
   "Continuous adapted coefficients and a time-zero measurable initial\n  state determine a finite-dimensional localized Itô process driven by a Brownian family. For\n  a spatial $C^2$ test with bounded first and second derivatives and uniformly continuous\n  Hessian, the change-of-variables formula holds almost surely at all times on the finite\n  horizon, with the diffusion products summed over the drivers.",
   "name": "MathFinLib.FilteredIto.CommonIto.ito_formula_localState",
   "module": "MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula",
-  "line": 173,
+  "line": 177,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-formula-family-local-energy",
@@ -6319,7 +6370,7 @@
   "Let a time-zero measurable state evolve with continuous adapted\n  coefficients driven by a finite family of continuous Brownian motions on a common\n  filtration. For a spatial $C^2$ test the formula holds almost surely for all times on a\n  finite horizon. The stochastic term is a predictable limit of cutoff integrals that\n  eventually agree throughout that horizon along almost every path.",
   "name": "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff",
   "module": "MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula",
-  "line": 268,
+  "line": 272,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-formula-local-contdiff",
@@ -7121,11 +7172,24 @@
   "If $Q$ prices the market up to $T$, $N$ is positive and adapted, both\n  numéraires have deterministic initial values and $N_{t\\wedge T}/B_{t\\wedge T}$ is a\n  $Q$-martingale, then the numéraire measure prices the market quoted in units of $N$ up to $T$.\n  A payment dated and observed by $T$ has one price in the two numéraires.",
   "name": "MathFinLib.Market.IsPricingMeasure.withNumeraire",
   "module": "MathFinLib.Pricing.Market",
-  "line": 741,
+  "line": 742,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:numeraire-invariance",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Market.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Market.lean"},
+ {"uses": ["def:robust-binomial-model", "def:coin-flip-measure"],
+  "title": "The classical binomial law is a law of the robust model",
+  "text":
+  "Fix an up move, a down move and a probability $q$ inside the box at every\n  history. Then i.i.d. Bernoulli$(q)$ coin flips, with the up move on heads and the down move on\n  tails, give a law of the robust binomial model for every horizon. The proof uses that the history\n  up to time $t$ is independent of flip $t+1$.",
+  "name": "MathFinLib.RobustBinomialModel.map_coinHistory_mem_laws",
+  "module": "MathFinLib.Models.Binomial.RobustDuality",
+  "line": 840,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:binomial-law-in-robust-model",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/RobustDuality.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
@@ -7484,11 +7548,12 @@
   "With as many assets as independent Brownian drivers, prices\n  $S^i_0+\\sum_j\\int\\Lambda_{ij}\\,dB^j$ under the reference law and $\\Lambda$ invertible almost\n  everywhere, every square-integrable claim known at $T$ from the continuous drivers is almost\n  surely its mean plus the gains of predictable holdings, whose exposures to the drivers are\n  square integrable. The constant and the holdings are unique, the holdings up to a null set of\n  times and paths.",
   "name": "MathFinLib.exists_replicating_holdings_ae_unique",
   "module": "MathFinLib.Pricing.VectorMarketCompleteness",
-  "line": 224,
+  "line": 227,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:vector-brownian-market-completeness",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VectorMarketCompleteness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VectorMarketCompleteness.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:market",
@@ -7618,11 +7683,12 @@
   "On the joint natural filtration of finitely many independent Brownian motions\n  with continuous paths, let the martingales $X^i$ of the reference law have\n  $X^i_T-X^i_0=\\sum_j\\int_0^T\\psi_{ij}\\,dB^j$, where no nonzero square-integrable predictable\n  vector $\\varphi$ satisfies $\\sum_j\\varphi_j\\psi_{ij}=0$ for every $i$. Every probability\n  absolutely continuous with respect to the reference law, under which all the $X^i$ stopped at\n  $T$ are martingales, agrees with it on the information at $T$.",
   "name": "MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero",
   "module": "MathFinLib.Pricing.VectorMarketCompleteness",
-  "line": 292,
+  "line": 295,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:vector-martingale-law-unique",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VectorMarketCompleteness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VectorMarketCompleteness.lean"},
  {"uses":
   ["thm:doob-maximal-inequality",
    "def:market",
@@ -7671,11 +7737,12 @@
   "In a driftless market with as many assets as drivers, let the drivers be\n  independent Brownian motions with continuous paths, the information their joint natural\n  filtration and the loading matrix invertible almost everywhere. There is exactly one law on the\n  information at $T$ that extends to a pricing measure.",
   "name": "MathFinLib.existsUnique_trim_pricingLaw",
   "module": "MathFinLib.Pricing.VectorMarketCompleteness",
-  "line": 367,
+  "line": 370,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:vector-market-pricing-law",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VectorMarketCompleteness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VectorMarketCompleteness.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",

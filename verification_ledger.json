@@ -6863,6 +6863,13 @@
       "input_hash": "83f198f8fa1e64b87de72c3f50c70beb9e40aaef10727bd5ab78b121d3e7732d",
       "verified_at_commit": "4323d24"
     },
+    "mf-nondominated-linfty-duality": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-23",
+      "elapsed_s": 2.9,
+      "input_hash": "e7fd5207246998a013b999f04a6df1bb5cf4dbc69de764503ac31f85bcaea9bb",
+      "verified_at_commit": "b537fd98"
+    },
     "mf-nth-moment-terminal": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-22",
@@ -7303,6 +7310,13 @@
       "elapsed_s": 2.7,
       "input_hash": "e5afc314a7ea636b6d16d2301716d152850e60e8a8b060b5feb0df46c21e40af",
       "verified_at_commit": "3778e73"
+    },
+    "mf-robust-binomial-duality": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-23",
+      "elapsed_s": 3.0,
+      "input_hash": "a1daeb376b9f3cd6376c7999f62db0c6abb0ecd74bfc797a9a45939e06120591",
+      "verified_at_commit": "b537fd98"
     },
     "mf-roll-spread-autocovariance": {
       "benchmark_file": "market_microstructure.json",
@@ -8066,6 +8080,13 @@
       "elapsed_s": 1.9,
       "input_hash": "7751b9fb4e64f1a71d770f6c33db6e199e6536a4587918f1bf554d2e80e0f52b",
       "verified_at_commit": "4323d24"
+    },
+    "mf-universally-measurable-section": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-23",
+      "elapsed_s": 2.8,
+      "input_hash": "43fb14aa0fd620bdabf0c5fe2cec0071b0c4c189a33b98a5cbc678ed1307d18a",
+      "verified_at_commit": "b537fd98"
     },
     "mf-utility-acceptance-not-cone": {
       "benchmark_file": "risk_measures.json",

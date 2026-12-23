@@ -443,6 +443,63 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The duality `l(L^∞) = E'` in the robust binomial model (2026-12-23)
+
+Two `full` entries in benchmarks/no_arbitrage.json, `mf-robust-binomial-duality` and
+`mf-nondominated-linfty-duality`, and one in benchmarks/stochastic_foundations.json,
+`mf-universally-measurable-section`. Modules `Models/Binomial/RobustDuality`,
+`Probability/Laws/NondominatedDuality`, `Probability/Analysis/UniversallyMeasurable` and
+`Probability/Analysis/UniversalCompletion`. The first solves MF-OP-014.
+
+A set of laws without a dominating law has no `L¹`. Its replacement `E` is the space of the signed
+measures dominated by one of the laws, and the question is whether every bounded linear functional
+on `E` is the expectation of a bounded payoff. Cuchiero, Klein, Köstenberger and Schmidt (2026,
+Remark 4.8) ask it for the binomial model of Blanchard and Carassus with more than one step, where
+the up move, the down move and the probability are known only up to intervals.
+
+Proved for every horizon, when the outcomes of each step form a standard Borel space
+(`RobustBinomialModel.hasLInftyDuality_tfae`,
+`RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion`):
+
+- The duality holds on some extension of the Borel σ-algebra if and only if it holds on the
+  completion for the laws, if and only if each factor that the box allows at a reachable history is
+  taken at countably many outcomes only. Injective factor maps are such a case.
+- On the Borel σ-algebra, and on every extension inside the universal completion, it holds if and
+  only if in addition the box leaves one up move and one down move at every reachable history.
+
+Both follow from a theorem about any set of finite measures that give full mass to the charged
+points, on a space with measurable singletons (`MathFinLib.hasLInftyDuality_tfae`, `hasLInftyDuality_iff_countable`): the duality holds on
+some extension exactly when every law is purely atomic. If it holds, the representing function of
+`μ ↦ μ(Ω) - ∑ μ{ω}` vanishes at every charged point, so every law is a sum of point masses. The same
+equivalence holds on any single extension in which every set of charged points is measurable
+(`hasLInftyDuality_iff_isPurelyAtomic`).
+
+Cuchiero et al., Klein and Köstenberger, and Liebrich, Maggis and Svindland take the factor maps
+bijective. In that setting the answer is yes on the completion and no on the Borel σ-algebra, unless
+the box leaves one up move and one down move. Both halves are the maintainer's argument on issue
+#550 (9 December 2026); in the terms of Klein and Köstenberger, the first is their Theorem 4 for the
+localization by point masses (Example 30). New here are the exact condition on the box, the converse
+(the duality on some extension forces countable levels), and with it the failure on every extension
+for maps that are not injective, which Blanchard and Carassus allow.
+
+The classical binomial law, i.i.d. coin flips with fixed moves inside the box, is one of the laws
+(`RobustBinomialModel.map_coinHistory_mem_laws`).
+
+The kernels of the model are only universally measurable, as in the source. A kernel that charges a
+given history needs a universally measurable right inverse of the factor map, so the Jankov–von
+Neumann section theorem is proved (`exists_universallyMeasurable_section`), on top of the analytic
+sets of the BrownianMotion package.
+
+Not proved: that `l` is isometric with weak-* dense range, the σ-convex hull of the one-step priors,
+and any consequence for asymptotic arbitrage. The Hahn extension that Klein and Köstenberger use for
+one step is not defined; on paper it contains every set of reachable histories, so
+`RobustBinomialModel.hasLInftyDuality_iff_of_measurableSet_subset` applies to it. `L^∞` is not a
+quotient space here: the representing function is bounded everywhere.
+
+The [worked example](../MathFinLibExamples/Applications/UnmodelledSignal.lean) adds to each step a
+signal on which the model takes no view. The duality survives if and only if the signal takes
+countably many values: a rating keeps it, another price destroys it.
+
 ### Kellerer's theorem on ℝᵈ for the raw filtration (2026-12-23)
 
 Three `full` entries in benchmarks/stochastic_foundations.json: `mf-kellerer-raw-filtration`,
