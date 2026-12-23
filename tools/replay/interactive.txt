@@ -55,6 +55,9 @@ tagged, or a tagged result is now proved from it. Look for an existing theorem t
 one. When a proof changes, correct every blueprint text that describes the old argument.
 Exercise a genuinely nondegenerate use. A boundary case alone can conceal an empty bound or
 reduce a proposed generalization to the old result. Explain what would break a weaker argument.
+Every docstring, Main results bullet, coverage text and scope names each hypothesis without which it is
+false, such as positivity, integrability or a date after zero. Test the sentence on a case the theorem
+excludes. State a step that two proofs share once, as a lemma before both.
 Read each qualifier in the prose against its precise mathematical argument. When a domain
 and a payoff both have a sign, say which is restricted. Test what fails if an endpoint drops.
 Let the blueprint infer dependencies through the proof. A shared topic alone cannot justify
