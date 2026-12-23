@@ -101,7 +101,13 @@ filtration is an Itô integral, which is completeness.
   `IsSemimartingale.exists_isIntegralOperator`
   (`Probability/Martingales/Semimartingale/Integral.lean`), existence and uniqueness. It rests on
   `isIntegrator_of_isLocalMartingale`: the Doléans measure of `√(1 + M²)` controls the elementary
-  integrals against `M`.
+  integrals against `M`. If `M` is a local martingale, so is `∫ H dM`
+  (`IsIntegralOperator.isLocalMartingale`): a limit, uniform on bounded intervals in probability, of
+  local martingales with a common bound for the jumps is one.
+* The quadratic covariation of two processes with integrals, jumps included: `covariation`
+  (`Probability/Martingales/Semimartingale/QuadraticCovariation.lean`), defined by integration by
+  parts and shown to be the limit of the sums of products of increments. For a continuous local
+  martingale it is the bracket above.
 
 Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the

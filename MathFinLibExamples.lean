@@ -53,6 +53,7 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JumpGains
+public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
 public import MathFinLibExamples.Applications.MarketValueFinancing
@@ -190,6 +191,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.JumpGains`: trading around an announcement which moves a stock from 100 to 110 or to
   90. A stop order bears the whole jump, every predictable locally bounded holding has an integrable
   gain with mean zero, and the holding which buys with hindsight is adapted and not predictable.
+* `Applications.PositionLimit`: a desk with a position limit in a stock whose price can gap. Twice
+  the limit times the price of the forward straddle bounds the `Q`-probability of a gain or loss of
+  a given size. A desk with a loss limit which can win can also lose.
 * `Applications.LocalItoEnergy`: expected payoff under a budget for integrated squared exposures
   and a stochastic integral representation when the Itô drift vanishes.
 * `Applications.LocalVolBand`: a path-dependent volatility in [5, 25] keeps the maturity

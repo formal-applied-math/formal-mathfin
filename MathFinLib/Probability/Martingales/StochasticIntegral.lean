@@ -91,24 +91,39 @@ theorem IsLocallyBounded.exists_bound_of_pos {h : ℝ≥0 → Ω → ℝ}
     · rw [Set.piecewise_eq_of_notMem _ _ _ hn] at hpos
       exact absurd hpos (lt_irrefl _)
 
-/-- A continuous local martingale started at `0` and bounded below is a supermartingale. -/
+/-- **An adapted local martingale from `0` which is bounded below is a supermartingale**, for a
+finite measure. The start at `0` and the bound are needed almost surely only, and the paths may
+jump. -/
 theorem supermartingale_of_isLocalMartingale_of_le [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
     (hX : IsLocalMartingale X 𝓕 P) (had : StronglyAdapted 𝓕 X)
-    (h0 : ∀ ω, X 0 ω = 0) {b : ℝ}
+    (h0 : ∀ᵐ ω ∂P, X 0 ω = 0) {b : ℝ}
     (hb : ∀ᵐ ω ∂P, ∀ t, b ≤ X t ω) : Supermartingale X 𝓕 P := by
   obtain ⟨σ, hσ, hσX⟩ := hX
-  refine supermartingale_of_lower_bounded_limits (Y := fun n ↦ stoppedProcess X (σ n)) had
-    (fun n ↦ ?_) (fun n ↦ funext fun ω ↦ ?_) (b := b) (fun n t ↦ ?_) fun t ↦ ?_
-  · have h := (hσX n).1
-    rwa [stoppedProcess_indicator_of_zero h0] at h
-  · change stoppedProcess X (σ n) 0 ω = 0
-    simp only [stoppedProcess, untopA_min_zero, h0]
-  · filter_upwards [hb] with ω hω
-    exact hω _
-  · filter_upwards [hσ.tendsto_top] with ω hω
+  -- where the stopping time is `0` the stopped process is `0`, and so is `X` at the time `0`
+  have key : ∀ᵐ ω ∂P, ∀ n t, stoppedProcess (fun i ↦ {ω | ⊥ < σ n ω}.indicator (X i)) (σ n) t ω
+      = X (min (t : WithTop ℝ≥0) (σ n ω)).untopA ω := by
+    filter_upwards [h0] with ω hω n t
+    by_cases h : ⊥ < σ n ω
+    · exact indicator_of_mem (s := {ω | ⊥ < σ n ω}) h _
+    · have h1 : (min (t : WithTop ℝ≥0) (σ n ω)).untopA = 0 := by
+        rw [not_bot_lt_iff.1 h, min_bot_right]
+        rfl
+      rw [h1, hω]
+      exact indicator_of_notMem (s := {ω | ⊥ < σ n ω}) h _
+  refine supermartingale_of_lower_bounded_limits had (fun n ↦ (hσX n).1) (fun n ↦ ?_) (b := b)
+    (fun n t ↦ ?_) fun t ↦ ?_
+  · filter_upwards [key, h0] with ω h1 h2
+    refine (h1 n 0).trans ?_
+    rw [untopA_min_zero, h2]
+    rfl
+  · filter_upwards [key, hb] with ω h1 h2
+    rw [h1]
+    exact h2 _
+  · filter_upwards [key, hσ.tendsto_top] with ω h1 h2
     refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))] with n hn
-    exact (stoppedProcess_eq_of_le hn.le).symm
+    filter_upwards [h2.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))] with n hn
+    rw [h1, min_eq_left hn.le]
+    rfl
 
 /-- The data of a stochastic integral: a continuous local martingale `M` started at `0`, its
 bracket `A` and a predictable locally bounded integrand `H`. -/

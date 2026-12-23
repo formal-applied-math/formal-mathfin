@@ -425,9 +425,9 @@ area = "market"
 [[node]]
 label = "thm:delbaen-schachermayer"
 title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
-statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:general-semimartingale-integral allows jumps and asks for locally bounded integrands; admissible integrands need not be locally bounded, so it has to be extended first."
-uses = ["thm:continuous-nflvr", "thm:general-semimartingale-integral", "thm:dmw-multi-asset"]
-core = ["mf-continuous-nflvr", "mf-market-continuous-ftap"]
+statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:general-semimartingale-integral allows jumps and asks for locally bounded integrands; admissible integrands need not be locally bounded, so it has to be extended first. For locally bounded integrands with gains bounded below thm:no-arbitrage-jumps gives the absence of arbitrage from a local martingale measure."
+uses = ["thm:continuous-nflvr", "thm:general-semimartingale-integral", "thm:no-arbitrage-jumps", "thm:dmw-multi-asset"]
+core = ["mf-continuous-nflvr", "mf-market-continuous-ftap", "mf-jump-gains-no-arbitrage"]
 area = "market"
 
 # The objects the catalogued open problems need before they can be stated in Lean

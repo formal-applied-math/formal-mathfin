@@ -8,7 +8,7 @@ module
 public import MathFinLib.Probability.Martingales.BracketCompensator
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
-public import MathFinLib.Probability.Martingales.LocalBracket
+public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
 /-!

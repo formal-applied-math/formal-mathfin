@@ -4190,7 +4190,7 @@
   "name":
   "MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation",
   "module": "MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale",
-  "line": 332,
+  "line": 344,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-variation-local-martingale",
@@ -7456,7 +7456,7 @@
   "Let $X=X_0+M+F$ be a continuous semimartingale on a complete filtration and\n  $H$ predictable and locally bounded. The integral $\\int H\\,dX$ exists, is continuous and\n  adapted, and is a semimartingale with parts $\\int H\\,dM$ and $\\int H\\,dF$. It does not depend on\n  the decomposition (`IsSemimartingaleIntegral.ae_eq`). If $H$ is also left-continuous it is\n  the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability\n  (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`).",
   "name": "MathFinLib.IsSemimartingaleDecomposition.exists_integral",
   "module": "MathFinLib.Probability.Martingales.SemimartingaleIntegral",
-  "line": 177,
+  "line": 175,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:semimartingale-integral",
@@ -7602,7 +7602,7 @@
   "A continuous adapted local martingale $M$ started at $0$, on a complete\n  filtration, has a continuous adapted nondecreasing process $A$ with $M^2-A$ a local martingale\n  (`exists_isLocalBracket`). It is unique up to indistinguishability (`IsLocalBracket.ae_eq`), and\n  the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly\n  on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`).",
   "name": "MathFinLib.exists_isLocalBracket",
   "module": "MathFinLib.Probability.Martingales.LocalBracket",
-  "line": 226,
+  "line": 228,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuous-martingale-bracket",
@@ -7645,10 +7645,16 @@
    "def:full-horizon-ito-integral",
    "thm:continuous-martingale-bracket",
    "thm:bracket-compensator",
+   "thm:quadratic-covariation",
+   "thm:semimartingale-integral",
+   "thm:finite-variation-local-martingale",
+   "thm:local-martingale-integral",
+   "def:integral-operator",
+   "thm:local-martingale-integrator",
    "def:common-filtration-ito-integral",
    "thm:doob-maximal-inequality",
    "def:local-martingale",
-   "thm:finite-variation-local-martingale",
+   "def:quadratic-covariation",
    "thm:isometry-extension"],
   "title": "The bracket is the quadratic variation of an Itô integral",
   "text":
@@ -7700,7 +7706,7 @@
   "Let $Q$ be a local pricing law for deflated prices with continuous paths,\n  on a filtration complete for $Q$.\n  Predictable locally bounded holdings have stochastic integrals against the deflated prices\n  (`Market.exists_integralGains`). If the total gain over finitely many assets is bounded below at\n  all times and nonnegative at $t$, it vanishes at $t$ almost surely.",
   "name": "MathFinLib.Market.no_arbitrage_integralGains",
   "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
-  "line": 401,
+  "line": 537,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:integral-gains-no-arbitrage",
@@ -7717,7 +7723,7 @@
   "Let $M$ be a continuous adapted local martingale started at $0$ on a complete\n  filtration, and $H$ predictable and locally bounded. There is a continuous adapted $N$ which,\n  stopped at any time up to which $M$ and $H$ are bounded, is the $L^2$ integral of $H$ against the\n  stopped $M$. It is unique (`IsLocalMartingaleIntegral.ae_eq`) and a local martingale\n  (`IsLocalMartingaleIntegral.isLocalMartingale`).",
   "name": "MathFinLib.IsIntegrandFor.exists_isLocalMartingaleIntegral",
   "module": "MathFinLib.Probability.Martingales.StochasticIntegral",
-  "line": 334,
+  "line": 349,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:local-martingale-integral",
@@ -7978,6 +7984,19 @@
   "label": "def:integral-operator",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/IntegralOperator.lean"},
+ {"uses": ["def:integral-operator"],
+  "title": "Quadratic covariation",
+  "text":
+  "For adapted càdlàg $X$ and $Y$ with integrals of the locally bounded predictable\n  processes, $[X,Y]=XY-X_0Y_0-\\int Y_-\\,dX-\\int X_-\\,dY$. For a semimartingale with jumps this is\n  the definition, and integration by parts holds by it.",
+  "name": "MathFinLib.covariation",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation",
+  "line": 99,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:quadratic-covariation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
  {"uses":
   ["def:local-martingale",
    "def:integral-operator",
@@ -7987,12 +8006,39 @@
   "Let $X=X_0+M+A$ with a càdlàg local martingale $M$ and an adapted càdlàg process\n  $A$ of locally bounded variation, for a finite measure and a filtration complete for it. Both\n  parts may jump. Then $X$ has exactly one integral of the locally bounded predictable processes, up\n  to indistinguishability. It is $\\int H\\,dM+\\int H\\,dA$, where the second integral is taken along\n  the paths (`IsIntegralOperator.ae_eq_add_integral`). At each time it is a stochastic integral in\n  the sense of BrownianMotion (`IsIntegralOperator.isStochasticIntegral`). For a probability measure\n  and a continuous $X$ it is the integral of `IsSemimartingaleDecomposition.exists_integral`\n  (`IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`).",
   "name": "MathFinLib.IsSemimartingale.exists_isIntegralOperator",
   "module": "MathFinLib.Probability.Martingales.Semimartingale.Integral",
-  "line": 108,
+  "line": 109,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:general-semimartingale-integral",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/Integral.lean"},
+ {"uses": ["def:quadratic-covariation", "def:integral-operator"],
+  "title": "Quadratic covariation as the limit of products of increments",
+  "text":
+  "Let the measure be finite and let $X$ and $Y$ be adapted càdlàg processes with\n  integrals. Along grids of deterministic times which exhaust $[0,\\infty)$ and whose steps on\n  bounded intervals tend to $0$, the sums of the products of the increments of $X$ and $Y$ converge\n  to $[X,Y]$, uniformly on bounded time intervals in probability. The left-point sums of $Y$ against\n  $X$ converge to $\\int Y_-\\,dX$ in the same sense (`IsIntegralOperator.tendstoUcp_leftSum`). For a\n  continuous local martingale $[M,M]$ is the bracket (`IsLocalBracket.covariation_ae_eq`), and\n  $[A,X]=\\sum\\Delta A\\,\\Delta X$ if $A$ has paths of locally bounded variation\n  (`ae_hasSum_covariation`).",
+  "name": "MathFinLib.tendstoUcp_productSum",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation",
+  "line": 128,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:quadratic-covariation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
+ {"uses": ["def:local-martingale", "def:integral-operator"],
+  "title":
+  "The integral against a local martingale with jumps is a local martingale",
+  "text":
+  "Let the measure be finite, $M$ a càdlàg local martingale with an integral and $H$\n  predictable and locally bounded. Then $\\int H\\,dM$ is a local martingale. $M$ may jump, and the\n  filtration is any on which the integral exists. If $M$ is a square integrable martingale and $H$ is\n  bounded, Itô's isometry holds at each time $T$, for the $L^2$ norms, with a finite measure on the\n  predictable sets, in the proof the Doléans measure of $M^2$ up to $T$\n  (`IsIntegralOperator.eLpNorm_two_eq`).",
+  "name": "MathFinLib.IsIntegralOperator.isLocalMartingale",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral",
+  "line": 253,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-integral-local-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegral.lean"},
  {"uses":
   ["def:market",
    "def:local-martingale",
@@ -8003,12 +8049,55 @@
   "Let a market have a finite law, a filtration complete for it, a local pricing law\n  up to $T$ and a deflated price with càdlàg paths on $[0,T]$. The gain of a predictable locally\n  bounded holding is its stochastic integral against the deflated price. It is the same under every\n  finite measure with the null sets of the market, so under the law of the market and under every\n  local pricing law. For a continuous price it is the gain of `Market.exists_integralGains`, which is\n  built from the bracket under one local pricing law (`Market.integralGains_ae_eq_holdingGain`). The\n  gains of the holdings with values in $[-1,1]$ are bounded in probability on $[0,T]$\n  (`Market.exists_forall_measure_holdingGain_le`).",
   "name": "MathFinLib.Market.isIntegralOperator_holdingGain",
   "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
-  "line": 307,
+  "line": 323,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:holding-gains-jumps",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+ {"uses": ["def:integral-operator", "thm:local-martingale-integrator"],
+  "title": "Burkholder's weak-type inequality for stochastic integrals",
+  "text":
+  "For a càdlàg martingale $M$ with an integral, for a finite measure, and a\n  predictable $H$ with $|H|\\le c$:\n  $r\\,P(\\sup_{t\\le T}|\\int_0^tH\\,dM|\\ge r)\\le 2c\\,E|M_T-M_0|$ for all $r$. $M$ need not be square\n  integrable and may jump. In discrete time this is Burkholder's inequality for martingale\n  transforms (`mul_measure_le_martingaleTransform_le`).",
+  "name": "MathFinLib.IsIntegralOperator.mul_measure_supUpTo_le",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality",
+  "line": 383,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:burkholder-stochastic-integral",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/BurkholderInequality.lean"},
+ {"uses":
+  ["def:market",
+   "def:local-martingale",
+   "thm:holding-gains-jumps",
+   "def:integral-operator",
+   "thm:jump-integral-local-martingale"],
+  "title": "A local pricing law excludes arbitrage when prices jump",
+  "text":
+  "Let a market have a finite law, a filtration complete for it and a local pricing\n  law $Q$ up to $T$. Hold finitely many assets with càdlàg deflated prices in\n  predictable locally bounded amounts, so that the total gain is bounded below on $[0,T]$. Then the\n  total gain is a supermartingale under $Q$ (`Market.supermartingale_sum_holdingGain`), and if it is\n  nonnegative at $t$ it vanishes there, almost surely. This is part of one direction only: no\n  pricing law is constructed, and no free lunch with vanishing risk is not stated.",
+  "name": "MathFinLib.Market.no_arbitrage_sum_holdingGain",
+  "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
+  "line": 444,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:no-arbitrage-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+ {"uses": ["def:quadratic-covariation", "def:integral-operator"],
+  "title": "The product rule for processes with jumps",
+  "text":
+  "For adapted càdlàg $X$ and $Y$ with integrals, on a filtration complete for the\n  finite measure, $[X,Y]$ has an integral too (`exists_isIntegralOperator_covariation`), and so has\n  $XY$: $\\int H\\,d(XY)=\\int HY_-\\,dX+\\int HX_-\\,dY+\\int H\\,d[X,Y]$ for predictable locally bounded\n  $H$.",
+  "name": "MathFinLib.IsIntegralOperator.mul",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation",
+  "line": 479,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:product-rule-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
  {"uses": ["def:local-martingale"],
   "title": "Local martingales with jumps are integrators",
   "text":

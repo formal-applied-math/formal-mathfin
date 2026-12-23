@@ -43,7 +43,6 @@ of a continuous martingale is one of them, and its Doléans measure is the one o
 
 * `IsCadlagIncreasing.lintegral_doleans`, `IsCadlagIncreasing.integral_doleans`: integration against
   the Doléans measure is integration in `t` against `dA_t(ω)`, then in `ω`.
-* `IsCadlagIncreasing.integral_doleans_band`: the value on a rectangle `(a, b] × Ω` with a weight.
 * `IsCadlagIncreasing.doleans_eq_trimMeasureT`: for `A_t = t` it is the time-probability product
   measure.
 * `IsCadlagIncreasing.stronglyAdapted_pathIntegral`, `IsCadlagIncreasing.isCadlag_pathIntegral`: the
@@ -351,28 +350,6 @@ theorem integral_doleans [SFinite P] {E : Type*} [NormedAddCommGroup E] [NormedS
   change ∫ t, (mass A T ω).toReal • g (t, ω) ∂((mass A T ω)⁻¹ • hA.pathMeasure T ω) = _
   rw [integral_smul, integral_smul_measure, smul_smul, ENNReal.toReal_inv,
     mul_inv_cancel₀ (ENNReal.toReal_ne_zero.2 ⟨mass_ne_zero T ω, mass_ne_top T ω⟩), one_smul]
-
-/-- A bounded weight `W` known at `a`, on the time band `(a, b]`: its integral against the
-Doléans measure is `E[W (A_b − A_a)]`. -/
-theorem integral_doleans_band [SFinite P] (hint : Integrable (A T) P) {a b : ℝ≥0} (hab : a ≤ b)
-    (hbT : b ≤ T) {W : Ω → ℝ} (hW : StronglyMeasurable[𝓕 a] W) {C : ℝ} (hC : ∀ ω, ‖W ω‖ ≤ C) :
-    ∫ z, (Ioc a b).indicator (fun _ ↦ W z.2) z.1 ∂hA.doleans T P
-      = ∫ ω, W ω * (A b ω - A a ω) ∂P := by
-  have := hA.isFiniteMeasure_doleans T hint
-  set g : ℝ≥0 × Ω → ℝ := fun z ↦ (Ioc a b).indicator (fun _ ↦ W z.2) z.1 with hg
-  have hgm : StronglyMeasurable[𝓕.predictable] g :=
-    stronglyMeasurable_predictable_band a b hW
-  have hgb (z : ℝ≥0 × Ω) : ‖g z‖ ≤ ‖C‖ := by
-    refine (norm_indicator_le_norm_self (fun _ ↦ W z.2) z.1).trans ?_
-    exact (hC z.2).trans (le_abs_self C)
-  have hgi : Integrable g (hA.doleans T P) :=
-    Integrable.of_bound hgm.aestronglyMeasurable ‖C‖ (.of_forall hgb)
-  rw [hA.integral_doleans T hgm hgi]
-  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  change ∫ t, (Ioc a b).indicator (fun _ ↦ W ω) t ∂hA.pathMeasure T ω = _
-  rw [integral_indicator_const _ measurableSet_Ioc, measureReal_def, pathMeasure_Ioc,
-    min_eq_left hbT, min_eq_left (hab.trans hbT),
-    ENNReal.toReal_ofReal (sub_nonneg.2 (hA.mono ω hab)), smul_eq_mul, mul_comm]
 
 /-- **For the clock `A_t = t` the Doléans measure is the time-probability product measure.** -/
 theorem doleans_eq_trimMeasureT [IsProbabilityMeasure P] (hclock : ∀ t ω, A t ω = t) :

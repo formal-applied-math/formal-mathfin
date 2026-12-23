@@ -2138,7 +2138,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. One asset; the gain of a portfolio is the sum of the gains in its assets. That a local pricing law exists is a hypothesis. It is not shown that the gains are local martingales under Q when the price jumps, and nothing is said about arbitrage; for continuous prices that is entry mf-integral-gains-no-arbitrage. For continuous prices the gains agree with the ones of that entry, whichever local pricing law is used there (Market.integralGains_ae_eq_holdingGain, Market.integralGains_ae_eq). Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. One asset; the gain of a portfolio is the sum of the gains in its assets. That a local pricing law exists is a hypothesis. That the gains are local martingales under Q and exclude arbitrage is entry mf-jump-gains-no-arbitrage; for continuous prices and gains built from the bracket it is entry mf-integral-gains-no-arbitrage. For continuous prices the gains agree with the ones of that entry, whichever local pricing law is used there (Market.integralGains_ae_eq_holdingGain, Market.integralGains_ae_eq). Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -2167,6 +2167,65 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. The filtration of the revealed market knows every event from θ on and before θ only that nothing is revealed. It is not assumed to be complete: the gain is given by an explicit integral operator. Statement (i) needs no pricing law. In (ii) the mean is computed under the law of the market, which there is a pricing measure. The market has one jump and no trading costs. Lives in MathFinLib/Pricing/RevealedMarketGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-gains-no-arbitrage",
+      "name": "A Local Pricing Law Excludes Arbitrage When Prices Jump",
+      "description": "Let a market have a finite law P, a filtration complete for P and a local pricing law Q up to T. Take finitely many assets whose deflated prices have càdlàg paths on [0, T], and in each a predictable locally bounded holding; the total gain is the sum of the stochastic integrals of the holdings against the deflated prices stopped at T. If P-almost surely the total gain stays above a constant −C on [0, T], then: (i) under Q the total gain is a supermartingale, so it is integrable at each time, with nonpositive mean; (ii) if at a time t it is nonnegative P-almost surely, then it is 0 at t P-almost surely. The prices may jump.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω} {s : Finset ι}\n  {H : ι → ℝ≥0 × Ω → ℝ} {C : ℝ}\n\ntheorem jump_gains_supermartingale (hQ : Q ∈ M.localPricingLaws T)\n    (hc : ∀ i ∈ s, ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω)\n    (hH : ∀ i ∈ s, StronglyMeasurable[M.𝓕.predictable] (H i))\n    (hb : ∀ i ∈ s, IsLocallyBounded M.𝓕 M.P (H i))\n    (hC : ∀ᵐ ω ∂M.P, ∀ t ≤ T, -C ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) :\n    Supermartingale (fun t ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) t ω) M.𝓕 Q ∧\n      ∀ t, Integrable (fun ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) t ω) Q ∧\n        ∫ ω, ∑ i ∈ s, M.holdingGain T i (H i) t ω ∂Q ≤ 0 :=\n  ⟨Market.supermartingale_sum_holdingGain hQ s hc hH hb hC,\n    Market.integral_sum_holdingGain_nonpos hQ s hc hH hb hC⟩\n\ntheorem jump_gains_no_arbitrage (hQ : Q ∈ M.localPricingLaws T)\n    (hc : ∀ i ∈ s, ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω)\n    (hH : ∀ i ∈ s, StronglyMeasurable[M.𝓕.predictable] (H i))\n    (hb : ∀ i ∈ s, IsLocallyBounded M.𝓕 M.P (H i))\n    (hC : ∀ᵐ ω ∂M.P, ∀ t ≤ T, -C ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) {t : ℝ≥0}\n    (hpos : ∀ᵐ ω ∂M.P, 0 ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) :\n    ∀ᵐ ω ∂M.P, ∑ i ∈ s, M.holdingGain T i (H i) t ω = 0 :=\n  Market.no_arbitrage_sum_holdingGain hQ s hc hH hb hC hpos\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading (Stochastic Processes and their Applications 11, 1981); Delbaen and Schachermayer, A general version of the fundamental theorem of asset pricing (Mathematische Annalen 300, 1994), for admissible strategies",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer1994"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. This is one direction, from a local pricing law to no arbitrage, for this class of strategies; it is not the first fundamental theorem of asset pricing. No pricing law is constructed from the absence of arbitrage, and holdings which are integrable against the price without being locally bounded are not covered. That a local pricing law exists is a hypothesis, and so is the lower bound: without it the statement is false in general. For continuous prices and gains built from the bracket under Q, the conclusion is entry mf-integral-gains-no-arbitrage. Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-position-limit-gain-bound",
+      "name": "A Position Limit Bounds the Probability of a Large Gain or Loss",
+      "description": "Let Q be a pricing measure up to T which is equivalent to the finite law P of a market, let the filtration be complete for P, and let the deflated prices D have càdlàg paths on [0, T]. Hold one asset, with a predictable position of at most c in absolute value. Then for every r, r times the Q-probability that the gain reaches r in absolute value by the time T is at most 2 c E_Q|D_T − D_0|, whatever the position does. The price may jump.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\ntheorem position_limit_gain_bound {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n    [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure T Q) (hq : IsEquivProbMeasure M.P Q)\n    (hc : ∀ i ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) (i : ι) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[M.𝓕.predictable] H) {c : ℝ≥0} (hb : ∀ z, |H z| ≤ c) (r : ℝ≥0∞) :\n    r * Q {ω | r ≤ supUpTo T (M.holdingGain T i H) ω}\n      ≤ 2 * c * ∫⁻ ω, ‖M.deflated i T ω - M.deflated i 0 ω‖ₑ ∂Q :=\n  Market.mul_measure_holdingGain_le hQ hq hc i hH hb\n"
+      },
+      "metadata": {
+        "reference": "Burkholder, Sharp inequalities for martingales and stochastic integrals (Astérisque 157–158, 1988), Theorem 2.3 with p = 1, for the inequality; the application to trading gains is not in the paper",
+        "citations": [
+          {
+            "key": "Burkholder1988",
+            "locator": "Theorem 2.3 with p = 1"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The deflated price is a martingale under Q and not only a local martingale. The probability is the one of the pricing measure, not the historical one. One asset: for a portfolio the bounds can be added, which is not stated. With a money market account at a constant rate the mean on the right is the price of the straddle struck at the forward price; that is proved in the worked example MathFinLibExamples/Applications/PositionLimit.lean. Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

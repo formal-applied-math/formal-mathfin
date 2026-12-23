@@ -464,6 +464,12 @@ public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
 public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegrator
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
+public import MathFinLib.Probability.Martingales.Semimartingale.CadlagGrid
+public import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums
+public import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules
+public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
+public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family

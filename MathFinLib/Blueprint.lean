@@ -402,6 +402,9 @@ import MathFinLib.Probability.Martingales.LocalBracket
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 import MathFinLib.Probability.Martingales.Semimartingale.Integral
+import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
+import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
+import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
@@ -5462,3 +5465,65 @@ attribute [blueprint "thm:holding-gains-jumps"
   gains of the holdings with values in $[-1,1]$ are bounded in probability on $[0,T]$
   (`Market.exists_forall_measure_holdingGain_le`). -/)]
   MathFinLib.Market.isIntegralOperator_holdingGain
+
+attribute [blueprint "def:quadratic-covariation"
+  (title := "Quadratic covariation")
+  (uses := ["def:integral-operator"])
+  (statement := /-- For adapted càdlàg $X$ and $Y$ with integrals of the locally bounded predictable
+  processes, $[X,Y]=XY-X_0Y_0-\int Y_-\,dX-\int X_-\,dY$. For a semimartingale with jumps this is
+  the definition, and integration by parts holds by it. -/)]
+  MathFinLib.covariation
+
+attribute [blueprint "thm:quadratic-covariation"
+  (title := "Quadratic covariation as the limit of products of increments")
+  (uses := ["def:quadratic-covariation"])
+  (statement := /-- Let the measure be finite and let $X$ and $Y$ be adapted càdlàg processes with
+  integrals. Along grids of deterministic times which exhaust $[0,\infty)$ and whose steps on
+  bounded intervals tend to $0$, the sums of the products of the increments of $X$ and $Y$ converge
+  to $[X,Y]$, uniformly on bounded time intervals in probability. The left-point sums of $Y$ against
+  $X$ converge to $\int Y_-\,dX$ in the same sense (`IsIntegralOperator.tendstoUcp_leftSum`). For a
+  continuous local martingale $[M,M]$ is the bracket (`IsLocalBracket.covariation_ae_eq`), and
+  $[A,X]=\sum\Delta A\,\Delta X$ if $A$ has paths of locally bounded variation
+  (`ae_hasSum_covariation`). -/)]
+  MathFinLib.tendstoUcp_productSum
+
+attribute [blueprint "thm:product-rule-jumps"
+  (title := "The product rule for processes with jumps")
+  (uses := ["def:quadratic-covariation"])
+  (statement := /-- For adapted càdlàg $X$ and $Y$ with integrals, on a filtration complete for the
+  finite measure, $[X,Y]$ has an integral too (`exists_isIntegralOperator_covariation`), and so has
+  $XY$: $\int H\,d(XY)=\int HY_-\,dX+\int HX_-\,dY+\int H\,d[X,Y]$ for predictable locally bounded
+  $H$. -/)]
+  MathFinLib.IsIntegralOperator.mul
+
+attribute [blueprint "thm:jump-integral-local-martingale"
+  (title := "The integral against a local martingale with jumps is a local martingale")
+  (uses := ["def:integral-operator", "def:local-martingale"])
+  (statement := /-- Let the measure be finite, $M$ a càdlàg local martingale with an integral and $H$
+  predictable and locally bounded. Then $\int H\,dM$ is a local martingale. $M$ may jump, and the
+  filtration is any on which the integral exists. If $M$ is a square integrable martingale and $H$ is
+  bounded, Itô's isometry holds at each time $T$, for the $L^2$ norms, with a finite measure on the
+  predictable sets, in the proof the Doléans measure of $M^2$ up to $T$
+  (`IsIntegralOperator.eLpNorm_two_eq`). -/)]
+  MathFinLib.IsIntegralOperator.isLocalMartingale
+
+attribute [blueprint "thm:burkholder-stochastic-integral"
+  (title := "Burkholder's weak-type inequality for stochastic integrals")
+  (uses := ["def:integral-operator"])
+  (statement := /-- For a càdlàg martingale $M$ with an integral, for a finite measure, and a
+  predictable $H$ with $|H|\le c$:
+  $r\,P(\sup_{t\le T}|\int_0^tH\,dM|\ge r)\le 2c\,E|M_T-M_0|$ for all $r$. $M$ need not be square
+  integrable and may jump. In discrete time this is Burkholder's inequality for martingale
+  transforms (`mul_measure_le_martingaleTransform_le`). -/)]
+  MathFinLib.IsIntegralOperator.mul_measure_supUpTo_le
+
+attribute [blueprint "thm:no-arbitrage-jumps"
+  (title := "A local pricing law excludes arbitrage when prices jump")
+  (uses := ["thm:holding-gains-jumps", "thm:jump-integral-local-martingale", "def:market"])
+  (statement := /-- Let a market have a finite law, a filtration complete for it and a local pricing
+  law $Q$ up to $T$. Hold finitely many assets with càdlàg deflated prices in
+  predictable locally bounded amounts, so that the total gain is bounded below on $[0,T]$. Then the
+  total gain is a supermartingale under $Q$ (`Market.supermartingale_sum_holdingGain`), and if it is
+  nonnegative at $t$ it vanishes there, almost surely. This is part of one direction only: no
+  pricing law is constructed, and no free lunch with vanishing risk is not stated. -/)]
+  MathFinLib.Market.no_arbitrage_sum_holdingGain

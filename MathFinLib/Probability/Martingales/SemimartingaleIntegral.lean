@@ -18,11 +18,10 @@ stochastic integral `∫ H dM` and the pathwise Stieltjes integral `∫ H dF`. I
 depend on the decomposition of `X`, is again a continuous semimartingale with these parts, is
 linear in `H`, equals the elementary integral on simple integrands and is continuous under
 dominated convergence, uniformly on `[0, T]` in probability. For `H` adapted, left-continuous and
-locally bounded the sums `Σ H(tᵢ)(X_{tᵢ₊₁ ∧ t} − X_{tᵢ ∧ t})` over the grid `tᵢ = i 2⁻ᵏ`
-converge to it, uniformly on `[0, T]` in probability.
+locally bounded it is the limit of the left-point sums
+(`IsSemimartingaleIntegral.tendsto_measure_leftPointSum` in `Semimartingale.LeftPointSums`).
 
-Convergence of left-point sums is stated for left-continuous integrands only: it is false for
-general predictable ones. The integral against a semimartingale with jumps is in
+The integral against a semimartingale with jumps is in
 `Semimartingale.Integral`; for a continuous one it is this integral
 (`IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`).
 
@@ -36,7 +35,6 @@ general predictable ones. The integral against a semimartingale with jumps is in
 * `IsSemimartingaleDecomposition.exists_integral`: existence, with the parts of the integral.
 * `IsSemimartingaleIntegral.ae_eq`: independence of the decomposition and uniqueness.
 * `IsSemimartingaleIntegral.tendsto_measure_sub`: dominated convergence.
-* `IsSemimartingaleIntegral.tendsto_measure_leftPointSum`: left-point Riemann sums.
 * `IsSemimartingaleDecomposition.isSemimartingaleIntegral_indicator_countable`: a holding
   confined to countably many dates has integral `0`.
 
@@ -47,7 +45,7 @@ general predictable ones. The integral against a semimartingale with jumps is in
 
 ## Tags
 
-semimartingale, stochastic integral, Riemann sums, dominated convergence, MSC 60H05
+semimartingale, stochastic integral, dominated convergence, MSC 60H05
 -/
 
 @[expose] public section
@@ -413,165 +411,5 @@ theorem IsSemimartingaleDecomposition.isSemimartingaleIntegral_indicator_countab
   have h1 := h hX.finiteVariation.variation
   have h2 := h hX.finiteVariation.variationSub
   simp only [IsCadlagFiniteVariation.integral, h1, h2, sub_self, add_zero, Pi.zero_apply]
-
-/-! ### Left-point Riemann sums -/
-
-/-- **Left-point Riemann sums converge to `∫ H dX`** uniformly on `[0, T]` in probability, for
-`H` adapted, left-continuous and locally bounded (the last is part of `Y` being the integral of
-`H`). The value `H(0)` may be unbounded. The grid is `tᵢ = i 2⁻ᵏ`, `i < k 2ᵏ`. -/
-theorem IsSemimartingaleIntegral.tendsto_measure_leftPointSum [IsProbabilityMeasure P]
-    [𝓕.IsComplete P] (hX : IsSemimartingaleDecomposition 𝓕 P X M F) {h : ℝ≥0 → Ω → ℝ}
-    (had : StronglyAdapted 𝓕 h) (hlc : ∀ ω a, ContinuousWithinAt (fun t ↦ h t ω) (Iio a) a)
-    (hY : IsSemimartingaleIntegral 𝓕 P X (Function.uncurry h) Y) (T : ℝ≥0) {ε : ℝ}
-    (hε : 0 < ε) :
-    Tendsto (fun k : ℕ ↦ P {ω | ∃ u ≤ T, ε ≤ |∑ i ∈ Finset.range (k * 2 ^ k),
-      h (i / 2 ^ k) ω * (X (min ((i + 1 : ℕ) / 2 ^ k) u) ω - X (min (i / 2 ^ k) u) ω)
-        - Y u ω|}) atTop (𝓝 0) := by
-  obtain ⟨ρ, c, hρ, hb⟩ := hY.locallyBounded.exists_bound_of_pos (had 0)
-  set t : ℕ → ℕ → ℝ≥0 := fun k i ↦ i / 2 ^ k with htdef
-  have htm (k : ℕ) : Monotone (t k) := fun i j hij ↦ by
-    simp only [htdef]
-    gcongr
-  -- the values truncated at level `k`
-  set W : ℕ → ℕ → Ω → ℝ := fun k i ω ↦ max (-k) (min k (h (t k i) ω)) with hWdef
-  have hWm (k i : ℕ) : Measurable[𝓕 (t k i)] (W k i) :=
-    measurable_const.max (measurable_const.min (had (t k i)).measurable)
-  have hWb (k i : ℕ) : ∃ C, ∀ ω, ‖W k i ω‖ ≤ C := ⟨k, fun ω ↦ by
-    rw [Real.norm_eq_abs, abs_le]
-    exact ⟨le_max_left _ _, max_le (by simp) (min_le_left _ _)⟩⟩
-  have hWle (k i : ℕ) (ω : Ω) : |W k i ω| ≤ |h (t k i) ω| := by
-    have hk : (0 : ℝ) ≤ k := k.cast_nonneg
-    refine abs_le.2 ⟨?_, ?_⟩
-    · exact le_max_of_le_right (le_min ((neg_nonpos.2 (abs_nonneg _)).trans hk) (neg_abs_le _))
-    · exact max_le ((neg_nonpos.2 hk).trans (abs_nonneg _))
-        ((min_le_right _ _).trans (le_abs_self _))
-  have hWeq (k i : ℕ) (ω : Ω) (hk : |h (t k i) ω| ≤ k) : W k i ω = h (t k i) ω := by
-    obtain ⟨h1, h2⟩ := abs_le.1 hk
-    simp only [hWdef, min_eq_right h2, max_eq_right h1]
-  choose V hV hVi using fun k ↦ exists_stepProcess (𝓕 := 𝓕) (t k) (htm k) (W k) (hWm k)
-    (hWb k) (k * 2 ^ k)
-  -- at a point of a cell the step process takes the value at the left endpoint
-  have hcell (k : ℕ) (s : ℝ≥0) (ω : Ω) (hs : 0 < s) :
-      V k s ω = 0 ∨ ∃ i < k * 2 ^ k, t k i < s ∧ s ≤ t k (i + 1) ∧ V k s ω = W k i ω := by
-    by_cases hex : ∃ i ∈ Finset.range (k * 2 ^ k), s ∈ Ioc (t k i) (t k (i + 1))
-    · obtain ⟨i, hi, hsi⟩ := hex
-      refine .inr ⟨i, Finset.mem_range.1 hi, hsi.1, hsi.2, ?_⟩
-      rw [hV, Finset.sum_eq_single_of_mem i hi fun j _ hji ↦ indicator_of_notMem (fun hsj ↦ ?_) _,
-        indicator_of_mem hsi]
-      rcases lt_or_gt_of_ne hji with hlt | hlt
-      · exact (hsj.2.trans (htm k (Nat.succ_le_of_lt hlt))).not_gt hsi.1
-      · exact (hsi.2.trans (htm k (Nat.succ_le_of_lt hlt))).not_gt hsj.1
-    · refine .inl ?_
-      rw [hV]
-      exact Finset.sum_eq_zero fun i hi ↦ indicator_of_notMem (fun hsi ↦ hex ⟨i, hi, hsi⟩) _
-  have hbk (k n : ℕ) (ω : Ω) (s : ℝ≥0) (hs : 0 < s) (hsρ : (s : WithTop ℝ≥0) ≤ ρ n ω) :
-      |Function.uncurry ⇑(V k) (s, ω)| ≤ max (c n) 0 := by
-    rw [Function.uncurry_apply_pair]
-    rcases hcell k s ω hs with h0 | ⟨i, -, hi, -, he⟩
-    · rw [h0, abs_zero]
-      exact le_max_right _ _
-    · rw [he]
-      exact (hWle k i ω).trans ((hb n ω _ ((WithTop.coe_pos.2 hs).trans_le hsρ)
-        ((WithTop.coe_le_coe.2 hi.le).trans hsρ)).trans
-        (le_max_left _ _))
-  have hlim (ω : Ω) (s : ℝ≥0) (hs : 0 < s) :
-      Tendsto (fun k ↦ Function.uncurry ⇑(V k) (s, ω)) atTop (𝓝 (Function.uncurry h (s, ω))) := by
-    simp only [Function.uncurry_apply_pair]
-    -- the left endpoint of the cell of `s`
-    set a : ℕ → ℝ≥0 := fun k ↦ t k (⌈s * 2 ^ k⌉₊ - 1) with ha
-    have hpos (k : ℕ) : 0 < ⌈s * 2 ^ k⌉₊ := Nat.ceil_pos.2 (mul_pos hs (by positivity))
-    have hsucc (k : ℕ) : ⌈s * 2 ^ k⌉₊ - 1 + 1 = ⌈s * 2 ^ k⌉₊ := Nat.sub_add_cancel (hpos k)
-    have hlt (k : ℕ) : a k < s := by
-      rw [ha, htdef]
-      refine (div_lt_iff₀ (by positivity)).2 (Nat.lt_ceil.1 ?_)
-      exact Nat.sub_lt (hpos k) one_pos
-    have hle (k : ℕ) : s ≤ t k (⌈s * 2 ^ k⌉₊ - 1 + 1) := by
-      rw [hsucc, htdef]
-      exact (le_div_iff₀ (by positivity)).2 (Nat.le_ceil _)
-    have hgap (k : ℕ) : s - (1 / 2) ^ k ≤ a k := by
-      refine tsub_le_iff_right.2 ((hle k).trans_eq ?_)
-      simp only [ha, htdef, Nat.cast_add, Nat.cast_one, add_div, div_pow, one_pow]
-    have haT : Tendsto a atTop (𝓝[<] s) := by
-      refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall hlt⟩
-      have h0 : Tendsto (fun k : ℕ ↦ s - (1 / 2 : ℝ≥0) ^ k) atTop (𝓝 (s - 0)) :=
-        tendsto_const_nhds.sub (NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num))
-      rw [tsub_zero] at h0
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le h0 tendsto_const_nhds hgap
-        fun k ↦ (hlt k).le
-    have hh : Tendsto (fun k ↦ h (a k) ω) atTop (𝓝 (h s ω)) := (hlc ω s).tendsto.comp haT
-    refine hh.congr' ?_
-    have hbd : ∀ᶠ k : ℕ in atTop, |h (a k) ω| ≤ k := by
-      filter_upwards [hh.abs.eventually (eventually_lt_nhds (lt_add_one |h s ω|)),
-        tendsto_natCast_atTop_atTop.eventually_ge_atTop (|h s ω| + 1)] with k h1 h2
-      exact h1.le.trans h2
-    obtain ⟨m, hm⟩ := exists_nat_ge s
-    filter_upwards [hbd, eventually_ge_atTop m] with k hk hmk
-    have hmem : ⌈s * 2 ^ k⌉₊ - 1 ∈ Finset.range (k * 2 ^ k) := by
-      have h1 : ⌈s * 2 ^ k⌉₊ ≤ k * 2 ^ k := by
-        refine Nat.ceil_le.2 ?_
-        push_cast
-        exact mul_le_mul_of_nonneg_right (hm.trans (by exact_mod_cast hmk)) zero_le
-      exact Finset.mem_range.2 ((Nat.sub_lt (hpos k) one_pos).trans_le h1)
-    rw [hV, Finset.sum_eq_single_of_mem _ hmem fun j _ hji ↦
-        indicator_of_notMem (fun hsj ↦ ?_) _,
-      indicator_of_mem (show s ∈ Ioc _ _ from ⟨hlt k, hle k⟩), hWeq k _ ω hk]
-    rcases lt_or_gt_of_ne hji with hj | hj
-    · exact (hsj.2.trans (htm k (Nat.succ_le_of_lt hj))).not_gt (hlt k)
-    · exact ((hle k).trans (htm k (Nat.succ_le_of_lt hj))).not_gt hsj.1
-  have hYk (k : ℕ) := IsSemimartingaleIntegral.of_simple hX (V k)
-  have hmain := IsSemimartingaleIntegral.tendsto_measure_sub
-    (Hk := fun k ↦ Function.uncurry ⇑(V k)) (c := fun n ↦ max (c n) 0) hX hYk hY hρ hbk
-    (fun n ω s hs hsρ ↦ (hb n ω s ((WithTop.coe_pos.2 hs).trans_le hsρ) hsρ).trans
-      (le_max_left _ _)) hlim T hε
-  -- removing the truncation
-  set E : ℕ → Set Ω := fun k ↦ ⋃ i : ℕ, {ω | t k i ≤ T ∧ (k : ℝ) < |h (t k i) ω|} with hE
-  set E' : ℕ → Set Ω := fun m ↦ ⋃ k : ℕ, ⋃ _ : m ≤ k, E k with hE'
-  have hEm (k : ℕ) : MeasurableSet (E k) := by
-    refine MeasurableSet.iUnion fun i ↦ ?_
-    by_cases hi : t k i ≤ T
-    · simp only [hi, true_and]
-      exact measurableSet_lt measurable_const
-        (continuous_abs.measurable.comp ((had (t k i)).measurable.mono (𝓕.le _) le_rfl))
-    · simp only [hi, false_and, ofPred_false, MeasurableSet.empty]
-  have hE'm (m : ℕ) : MeasurableSet (E' m) :=
-    .iUnion fun k ↦ .iUnion fun _ ↦ hEm k
-  have hE'a : Antitone E' := fun m m' hm ↦
-    iUnion_mono fun k ↦ iUnion_subset fun hk ↦ subset_iUnion_of_subset (hm.trans hk) subset_rfl
-  have hE'0 : P (⋂ m, E' m) = 0 := by
-    refine measure_eq_zero_iff_ae_notMem.2 ?_
-    filter_upwards [hρ.tendsto_top] with ω hω hmem
-    obtain ⟨n, hn⟩ := (hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))).exists
-    obtain ⟨m, hm⟩ := exists_nat_ge (c n)
-    have h1 := mem_iInter.1 hmem m
-    simp only [hE', hE, mem_iUnion] at h1
-    obtain ⟨k, hk, i, hiT, hi⟩ := h1
-    have h2 := hb n ω (t k i) (hn.trans_le' zero_le) ((WithTop.coe_le_coe.2 hiT).trans hn.le)
-    exact (h2.trans (hm.trans (by exact_mod_cast hk))).not_gt hi
-  have hPE : Tendsto (fun k ↦ P (E k)) atTop (𝓝 0) := by
-    have h1 := tendsto_measure_iInter_atTop (μ := P) (fun m ↦ (hE'm m).nullMeasurableSet) hE'a
-      ⟨0, measure_ne_top _ _⟩
-    rw [hE'0] at h1
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h1 (fun _ ↦ zero_le)
-      fun k ↦ measure_mono (subset_iUnion_of_subset k (subset_iUnion_of_subset le_rfl subset_rfl))
-  have hsum := hmain.add hPE
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ ↦ zero_le)
-    fun k ↦ (measure_mono ?_).trans (measure_union_le _ _)
-  rintro ω ⟨u, huT, hu⟩
-  by_cases hωE : ω ∈ E k
-  · exact .inr hωE
-  refine .inl ⟨u, huT, ?_⟩
-  have e : SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V k) X u ω
-      = ∑ i ∈ Finset.range (k * 2 ^ k), h (i / 2 ^ k) ω
-        * (X (min ((i + 1 : ℕ) / 2 ^ k) u) ω - X (min (i / 2 ^ k) u) ω) := by
-    rw [hVi]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    change W k i ω * (X (min (t k (i + 1)) u) ω - X (min (t k i) u) ω)
-      = h (t k i) ω * (X (min (t k (i + 1)) u) ω - X (min (t k i) u) ω)
-    rcases le_or_gt (t k i) u with hiu | hiu
-    · rw [hWeq k i ω (not_lt.1 fun hlt ↦ hωE (mem_iUnion.2 ⟨i, hiu.trans huT, hlt⟩))]
-    · rw [min_eq_right hiu.le, min_eq_right (hiu.le.trans (htm k i.le_succ)), sub_self, mul_zero,
-        mul_zero]
-  rwa [e]
 
 end MathFinLib

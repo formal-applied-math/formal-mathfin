@@ -29,8 +29,8 @@ extension theorem asks that the content of `S_n` tends to `0` when the sets decr
   convergence gives the claim.
 
 Applied to `N = √(1 + M²)` for a martingale `M`, this is a control measure of `M`
-(`isControlMeasure_of_martingale`). `IsCadlagIncreasing.doleans` is the Doléans measure of an
-increasing process.
+(`isControlMeasure_of_martingale`). Applied to `M²` for a square integrable `M`, it is the measure
+of the Itô isometry. `IsCadlagIncreasing.doleans` is the Doléans measure of an increasing process.
 
 ## Main results
 
@@ -41,6 +41,8 @@ increasing process.
 * `integral_predictable_band_eq`: a measure known on the sets `(a, b] × F` is known on the products
   of `(a, b]` with a bounded weight known at `a`.
 * `exists_doleans_measure_iff`, `exists_doleans_measure`: the Doléans measure.
+* `integral_sq_simpleInt`: `E[(∫₀ᵀ V dM)²] = E[∫₀ᵀ V² dM²]` for a square integrable martingale.
+* `exists_isometry_measure`: a measure `ν` with `E[(∫₀ᵀ V dM)²] = ∫ V² dν`.
 
 ## References
 
@@ -50,8 +52,8 @@ increasing process.
 
 ## Tags
 
-Doléans measure, submartingale, predictable σ-algebra, additive content, elementary integral,
-MSC 60G44, MSC 60H05
+Doléans measure, submartingale, predictable σ-algebra, additive content, elementary integral, Itô
+isometry, MSC 60G44, MSC 60H05
 -/
 
 @[expose] public section
@@ -62,19 +64,14 @@ open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
-  {X N : ℝ≥0 → Ω → ℝ}
+  {X M N : ℝ≥0 → Ω → ℝ}
 
 /-! ### Elementary integrals against a submartingale -/
 
 /-- The elementary integral at a fixed time is integrable if the integrator is. -/
 theorem integrable_simpleInt (hX : ∀ t, Integrable (X t) P) (V : SimpleProcess ℝ 𝓕) (t : ℝ≥0) :
-    Integrable (simpleInt V X t) P := by
-  have e : simpleInt V X t = fun ω ↦ ∑ p ∈ V.value.support,
-      V.value p ω * (X (min p.2 t) ω - X (min p.1 t) ω) := funext (simpleIntegral_apply V X t)
-  rw [e]
-  exact integrable_finsetSum _ fun p _ ↦ ((hX _).sub (hX _)).bdd_mul
-    ((V.measurable_value p).mono (𝓕.le _) le_rfl).aestronglyMeasurable
-    (.of_forall fun ω ↦ V.value_le_valueBound p ω)
+    Integrable (simpleInt V X t) P :=
+  memLp_one_iff_integrable.1 (memLp_simpleInt (fun t ↦ memLp_one_iff_integrable.2 (hX t)) V t)
 
 /-- A nonnegative bounded weight known at `i` times a later increment of a submartingale has
 nonnegative mean. -/
@@ -739,5 +736,120 @@ theorem exists_doleans_measure (hN : Submartingale N 𝓕 P) (hN0 : ∀ t ω, 0 
   (exists_doleans_measure_iff hN hN0 T).2 fun t _ ↦ isRightContinuous_integral hN hN0 hc t
 
 end Doleans
+
+/-! ### The isometry measure of a square integrable martingale -/
+
+/-- The elementary integral up to `T` does not see the integrator after `T`. -/
+theorem simpleInt_min (V : SimpleProcess ℝ 𝓕) (X : ℝ≥0 → Ω → ℝ) {t T : ℝ≥0} (ht : t ≤ T) :
+    simpleInt V (fun s ↦ X (min s T)) t = simpleInt V X t := by
+  funext ω
+  simp only [simpleInt, simpleIntegral_apply, min_assoc, min_eq_left ht]
+
+/-- **The isometry for simple integrands.** For a square integrable martingale `M` the mean of
+`(∫₀ᵀ V dM)²` is the mean of the elementary integral of `V²` against the submartingale `M²`. -/
+theorem integral_sq_simpleInt [IsFiniteMeasure P] (hM : Martingale M 𝓕 P)
+    (hL2 : ∀ t, MemLp (M t) 2 P) (V : SimpleProcess ℝ 𝓕) (T : ℝ≥0) :
+    ∫ ω, simpleInt V M T ω ^ 2 ∂P
+      = ∫ ω, simpleInt (V.map₂ (ContinuousLinearMap.mul ℝ ℝ) V) (fun t ω ↦ M t ω ^ 2) T ω ∂P := by
+  classical
+  set W := V.map₂ (ContinuousLinearMap.mul ℝ ℝ) V with hW
+  have hWV (t : ℝ≥0) (ω : Ω) : W t ω = V t ω * V t ω := by
+    simp [hW]
+  obtain ⟨t, n, h⟩ := exists_isGrid (endpoints V ∪ endpoints W) T
+  obtain ⟨C, hC⟩ := V.coe_bounded
+  have hsq (t : ℝ≥0) : Integrable (fun ω ↦ M t ω ^ 2) P := (hL2 t).integrable_sq
+  have hI (t : ℝ≥0) := memLp_simpleInt hL2 V t
+  have hJ (t : ℝ≥0) := integrable_simpleInt hsq W t
+  have key (n : ℕ) : ∫ ω, simpleInt V M (t n) ω ^ 2 ∂P
+      = ∫ ω, simpleInt W (fun t ω ↦ M t ω ^ 2) (t n) ω ∂P := by
+    induction n with
+    | zero =>
+      simp only [h.simpleInt_eq Finset.subset_union_left, h.simpleInt_eq Finset.subset_union_right]
+      simp
+    | succ n ih =>
+      have hm := h.stronglyMeasurable (V := V) Finset.subset_union_left n
+      set Z : Ω → ℝ := fun ω ↦ 2 * V (t (n + 1)) ω
+        * (simpleInt V M (t n) ω - V (t (n + 1)) ω * M (t n) ω) with hZ
+      have hVL {Y : Ω → ℝ} (hY : MemLp Y 2 P) : MemLp (fun ω ↦ V (t (n + 1)) ω * Y ω) 2 P :=
+        MemLp.mul (r := 2) (memLp_top_of_bound (hm.mono (𝓕.le _)).aestronglyMeasurable C
+          (.of_forall (hC _))) hY
+      have hZm : StronglyMeasurable[𝓕 (t n)] Z :=
+        (hm.const_mul 2).mul (((martingale_simpleIntegral hM V).stronglyAdapted _).sub
+          (hm.mul (hM.stronglyAdapted _)))
+      have hZL : MemLp Z 2 P := by
+        have := ((hVL ((hI (t n)).sub (hVL (hL2 (t n))))).const_mul 2)
+        refine this.congr_norm (hZm.mono (𝓕.le _)).aestronglyMeasurable (.of_forall fun ω ↦ ?_)
+        simp only [hZ, Pi.sub_apply, mul_assoc]
+      have hint : Integrable (fun ω ↦ Z ω * (M (t (n + 1)) ω - M (t n) ω)) P :=
+        hZL.integrable_mul ((hL2 _).sub (hL2 _))
+      have h0 := integral_mul_increment_min_eq_zero hM (h.mono n.le_succ) (t := t (n + 1)) hZm
+        (by simpa only [min_self, min_eq_left (h.mono n.le_succ)] using hint)
+      simp only [min_self, min_eq_left (h.mono n.le_succ)] at h0
+      have e (ω : Ω) : simpleInt V M (t (n + 1)) ω ^ 2
+          - simpleInt W (fun t ω ↦ M t ω ^ 2) (t (n + 1)) ω
+          = (simpleInt V M (t n) ω ^ 2 - simpleInt W (fun t ω ↦ M t ω ^ 2) (t n) ω)
+            + Z ω * (M (t (n + 1)) ω - M (t n) ω) := by
+        have h1 := simpleInt_sub_of_forall_endpoints V M (h.mono n.le_succ)
+          (fun u hu ↦ h.le_or_le u (Finset.mem_union_left _ hu) n) ω
+        have h2 := simpleInt_sub_of_forall_endpoints W (fun t ω ↦ M t ω ^ 2) (h.mono n.le_succ)
+          (fun u hu ↦ h.le_or_le u (Finset.mem_union_right _ hu) n) ω
+        rw [hWV] at h2
+        rw [sub_eq_iff_eq_add'.1 h1, sub_eq_iff_eq_add'.1 h2, hZ]
+        ring
+      have h3 : ∫ ω, (simpleInt V M (t (n + 1)) ω ^ 2
+          - simpleInt W (fun t ω ↦ M t ω ^ 2) (t (n + 1)) ω) ∂P = 0 := by
+        have hd : Integrable (fun ω ↦ simpleInt V M (t n) ω ^ 2
+            - simpleInt W (fun t ω ↦ M t ω ^ 2) (t n) ω) P := (hI _).integrable_sq.sub (hJ _)
+        simp only [e]
+        rw [integral_add hd hint, h0,
+          integral_sub (hI _).integrable_sq (hJ _), ih, sub_self, add_zero]
+      rwa [integral_sub (hI _).integrable_sq (hJ _), sub_eq_zero] at h3
+  have := key n
+  rwa [h.eq_of_le n le_rfl] at this
+
+/-- **The isometry measure.** Let `M` be a martingale for any filtration, with right-continuous
+paths and `M_T` in `L²`. There is a finite measure `ν` on the predictable sets with
+`E[(∫₀ᵀ V dM)²] = ∫ V² dν` for each simple process `V`. It is the Doléans measure of `M²`. The
+equation is stated for the `L²` norms. -/
+theorem exists_isometry_measure [IsFiniteMeasure P] (hM : Martingale M 𝓕 P)
+    (hc : ∀ ω, IsRightContinuous (M · ω)) {T : ℝ≥0} (hL2 : MemLp (M T) 2 P) :
+    ∃ ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable, @IsFiniteMeasure _ 𝓕.predictable ν ∧
+      ∀ V : SimpleProcess ℝ 𝓕,
+        eLpNorm (simpleInt V M T) 2 P = eLpNorm (Function.uncurry ⇑V) 2 ν := by
+  -- the martingale stopped at `T`
+  set M' : ℝ≥0 → Ω → ℝ := fun t ↦ M (min t T) with hM'
+  have hMm : Martingale M' 𝓕 P := by
+    refine ⟨fun t ↦ (hM.stronglyAdapted _).mono (𝓕.mono (min_le_left _ _)), fun s t hst ↦ ?_⟩
+    simp only [hM', min_comm _ T]
+    exact condExp_apply_min hM T hst
+  have hL2' (t : ℝ≥0) : MemLp (M' t) 2 P :=
+    (hL2.condExp (m := 𝓕 (min t T)) one_le_two).ae_eq (hM.condExp_ae_eq (min_le_right t T))
+  have hc' (ω : Ω) : IsRightContinuous (M' · ω) := by
+    intro t
+    rcases lt_or_ge t T with htT | htT
+    · refine ((hc ω t).congr_of_eventuallyEq ?_ (by simp [hM', min_eq_left htT.le]))
+      filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds htT)] with s hs
+      simp only [hM', min_eq_left (le_of_lt (mem_Iio.1 hs))]
+    · refine (continuousWithinAt_const (b := M T ω)).congr (fun s hs ↦ ?_) ?_
+      · simp only [hM', min_eq_right (htT.trans (le_of_lt (mem_Ioi.1 hs)))]
+      · simp [hM', min_eq_right htT]
+  have hsub : Submartingale (fun t ω ↦ M' t ω ^ 2) 𝓕 P :=
+    hMm.submartingale_convex_comp (φ := fun x : ℝ ↦ x ^ 2) (Even.convexOn_pow even_two)
+      (by fun_prop) fun t ↦ (hL2' t).integrable_sq
+  obtain ⟨ν, hν, h⟩ := exists_doleans_measure hsub (fun t ω ↦ sq_nonneg _)
+    (fun ω t ↦ (hc' ω t).pow 2) T
+  refine ⟨ν, hν, fun V ↦ ?_⟩
+  set W := V.map₂ (ContinuousLinearMap.mul ℝ ℝ) V with hW
+  have hWV (z : ℝ≥0 × Ω) : V z.1 z.2 ^ 2 = W z.1 z.2 := by
+    simp [hW, sq]
+  have hV : MemLp (Function.uncurry ⇑V) 2 ν := by
+    obtain ⟨C, hC⟩ := V.coe_bounded
+    exact .of_bound V.isStronglyPredictable.aestronglyMeasurable C (.of_forall fun z ↦ hC z.1 z.2)
+  rw [← simpleInt_min V M le_rfl,
+    (memLp_simpleInt hL2' V T).eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top,
+    hV.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top]
+  simp only [ENNReal.toReal_ofNat, Real.rpow_ofNat, Real.norm_eq_abs, sq_abs]
+  rw [integral_sq_simpleInt hMm hL2', ← h, integral_congr_ae (.of_forall fun z ↦ (hWV z).symm)]
+  rfl
 
 end MathFinLib

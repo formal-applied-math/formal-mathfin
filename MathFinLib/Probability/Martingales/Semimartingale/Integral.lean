@@ -31,9 +31,10 @@ The integral agrees with the integrals which are built in another way.
 * At each time it is a stochastic integral in the sense of BrownianMotion's `IsStochasticIntegral`,
   which describes the integral at one time. `IsIntegralOperator` describes it as a process.
 
-What is not here: integrands which are not locally bounded, the integration by parts formula and
-Itô's formula with jumps, and the converse that every integrator is a semimartingale. It is not
-shown either that `∫ H dM` is a local martingale when `M` jumps.
+The integral against a local martingale with jumps is a local martingale
+(`IsIntegralOperator.isLocalMartingale`), and the integration by parts formula is the definition of
+`covariation`. What is not here: integrands which are not locally bounded, Itô's formula with jumps,
+and the converse that every integrator is a semimartingale.
 
 ## Main definitions
 

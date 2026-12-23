@@ -2269,7 +2269,7 @@
       "description": "A continuous adapted local martingale M started at zero, on a filtration complete for the probability, has a bracket: an adapted continuous nondecreasing process A started at zero such that M squared minus A is a local martingale. The sums of squared increments of M along the dyadic grids of [0, T] converge to A uniformly on [0, T] in probability.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Martingales.LocalBracket\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_exists_isLocalBracket {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)\n    (had : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) :\n    ∃ A, IsLocalBracket 𝓕 P M A ∧ ∀ (T : ℝ≥0) (ε : ℝ), 0 < ε → Tendsto (fun n ↦ P {ω | ∃ t ≤ T,\n      ε ≤ |sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - A t ω|}) atTop (𝓝 0) := by\n  obtain ⟨A, hA, -⟩ := exists_isLocalBracket hM had hc h0\n  exact ⟨A, hA, fun T _ hε ↦ MathFinLib.IsLocalBracket.tendsto_measure_sqSum hA hM had hc h0 T hε⟩\n"
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_exists_isLocalBracket {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)\n    (had : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) :\n    ∃ A, IsLocalBracket 𝓕 P M A ∧ ∀ (T : ℝ≥0) (ε : ℝ), 0 < ε → Tendsto (fun n ↦ P {ω | ∃ t ≤ T,\n      ε ≤ |sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - A t ω|}) atTop (𝓝 0) := by\n  obtain ⟨A, hA, -⟩ := exists_isLocalBracket hM had hc h0\n  exact ⟨A, hA, fun T _ hε ↦ MathFinLib.IsLocalBracket.tendsto_measure_sqSum hA hM had hc h0 T hε⟩\n"
       },
       "metadata": {
         "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §1.5",
@@ -2332,7 +2332,7 @@
       "description": "On a complete filtration, let Y be the integral of a locally bounded h against a continuous semimartingale X. If h is adapted and left-continuous, its left-point Riemann sums on the dyadic grids against X converge to Y, uniformly on [0, T] in probability.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Martingales.SemimartingaleIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_tendsto_measure_leftPointSum {X M F Y h : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) (had : StronglyAdapted 𝓕 h)\n    (hlc : ∀ ω a, ContinuousWithinAt (fun t ↦ h t ω) (Set.Iio a) a)\n    (hY : IsSemimartingaleIntegral 𝓕 P X (Function.uncurry h) Y) (T : ℝ≥0) {ε : ℝ}\n    (hε : 0 < ε) :\n    Tendsto (fun k : ℕ ↦ P {ω | ∃ u ≤ T, ε ≤ |∑ i ∈ Finset.range (k * 2 ^ k),\n      h (i / 2 ^ k) ω * (X (min ((i + 1 : ℕ) / 2 ^ k) u) ω - X (min (i / 2 ^ k) u) ω)\n        - Y u ω|}) atTop (𝓝 0) :=\n  IsSemimartingaleIntegral.tendsto_measure_leftPointSum hX had hlc hY T hε\n"
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_tendsto_measure_leftPointSum {X M F Y h : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) (had : StronglyAdapted 𝓕 h)\n    (hlc : ∀ ω a, ContinuousWithinAt (fun t ↦ h t ω) (Set.Iio a) a)\n    (hY : IsSemimartingaleIntegral 𝓕 P X (Function.uncurry h) Y) (T : ℝ≥0) {ε : ℝ}\n    (hε : 0 < ε) :\n    Tendsto (fun k : ℕ ↦ P {ω | ∃ u ≤ T, ε ≤ |∑ i ∈ Finset.range (k * 2 ^ k),\n      h (i / 2 ^ k) ω * (X (min ((i + 1 : ℕ) / 2 ^ k) u) ω - X (min (i / 2 ^ k) u) ω)\n        - Y u ω|}) atTop (𝓝 0) :=\n  IsSemimartingaleIntegral.tendsto_measure_leftPointSum hX had hlc hY T hε\n"
       },
       "metadata": {
         "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2",
@@ -2406,7 +2406,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The filtration contains the null sets; it need not be right-continuous. A process is locally bounded when it is bounded on (0, ρₙ] along stopping times ρₙ increasing to infinity. These are stopping times of 𝓕, so without right-continuity a predictable process with bounded paths need not be locally bounded. Integrands which are not locally bounded are outside the statement, and so is Itô's formula with jumps. It is not shown that ∫ H dM is a local martingale when M jumps. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and IntegralOperator.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration contains the null sets; it need not be right-continuous. A process is locally bounded when it is bounded on (0, ρₙ] along stopping times ρₙ increasing to infinity. These are stopping times of 𝓕, so without right-continuity a predictable process with bounded paths need not be locally bounded. Integrands which are not locally bounded are outside the statement, and so is Itô's formula with jumps. That ∫ H dM is a local martingale when M jumps is entry sc-jump-integral-local-martingale. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and IntegralOperator.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -2436,6 +2436,110 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. The integrals against X and against M are any maps with the properties of entry sc-general-semimartingale-integral. The Stieltjes integral over (0, t] is taken against the total variation of the path and against the variation minus the path. On paths along which H is not bounded on bounded time intervals, which have probability zero, its value has no meaning. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and MathFinLib/Probability/Martingales/FiniteVariationIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-jump-integral-rules",
+      "name": "Rules of the Stochastic Integral with Jumps",
+      "description": "Let H ↦ ∫ H dX be an integral of the locally bounded predictable processes for the measure P and the filtration 𝓕, and let H be such a process. Each of the following holds almost surely, at all times. (i) The jump of the integral is the integrand times the jump of X, Δ(∫ H dX) = H ΔX. (ii) For a stopping time τ, any integral of H against the stopped process X^τ is the integral of H 1_{(0, τ]} against X. (iii) If 𝓖 is a smaller filtration, Q a measure whose null sets contain those of P, and H is predictable for 𝓖 and locally bounded for both pairs, then any integral of H against X for 𝓖 and Q is the integral for 𝓕 and P, almost surely for Q.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  {X : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {H : ℝ≥0 × Ω → ℝ}\n\ntheorem integral_jump (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : ∀ᵐ ω ∂P, ∀ t,\n      I H t ω - Function.leftLim (I H · ω) t = H (t, ω) * (X t ω - Function.leftLim (X · ω) t) :=\n  IsIntegralOperator.jump_ae_eq hI hH hb\n\ntheorem integral_stopped {τ : Ω → WithTop ℝ≥0} (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P (stoppedProcess X τ) J) (hτ : IsStoppingTime 𝓕 τ)\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :\n    ∀ᵐ ω ∂P, ∀ t, J H t ω = I (cutIoc τ H) t ω :=\n  IsIntegralOperator.ae_eq_cutIoc_of_stopped hI hJ hτ hH hb\n\ntheorem integral_smaller_filtration {𝓖 : Filtration ℝ≥0 mΩ} {Q : Measure Ω}\n    (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓖 Q X J) (hle : 𝓖 ≤ 𝓕) (hQ : Q ≪ P)\n    (hH : StronglyMeasurable[𝓖.predictable] H) (hb : IsLocallyBounded 𝓕 P H)\n    (hb' : IsLocallyBounded 𝓖 Q H) : ∀ᵐ ω ∂Q, ∀ t, J H t ω = I H t ω :=\n  IsIntegralOperator.ae_eq_of_le_of_absolutelyContinuous hI hJ hle hQ hH hb hb'\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral, and the statements hold for every such map; that one exists is that entry. The left limit at time 0 is the value at 0, so there is no jump there. H 1_{(0, τ]} is written cutIoc τ H. A process is locally bounded when it is bounded on (0, ρₙ] along stopping times ρₙ of the filtration which increase to infinity. Lives in MathFinLib/Probability/Martingales/Semimartingale/IntegralRules.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-jump-integral-local-martingale",
+      "name": "The Integral Against a Local Martingale with Jumps Is a Local Martingale",
+      "description": "Let P be a finite measure and H ↦ ∫ H dM an integral of the locally bounded predictable processes against M. (i) If M is a local martingale with càdlàg paths and H is predictable and locally bounded, then ∫ H dM is a local martingale. M may jump. (ii) If M is a martingale with right-continuous paths and M_T is square integrable, then there is a finite measure ν on the predictable sets, the same for all integrands, such that ∫₀ᵀ H dM and H have the same L² norm, under P and under ν, for all bounded predictable H (Itô's isometry). (iii) If M is a martingale with right-continuous paths and every M_t is square integrable, then ∫ H dM is a square integrable martingale for every bounded predictable H.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] {M : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n\ntheorem integral_isLocalMartingale (hI : IsIntegralOperator 𝓕 P M I)\n    (hM : IsLocalMartingale M 𝓕 P) {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : IsLocalMartingale (I H) 𝓕 P :=\n  IsIntegralOperator.isLocalMartingale hI hM hH hb\n\ntheorem integral_isometry (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P)\n    (hc : ∀ ω, IsRightContinuous (M · ω)) {T : ℝ≥0} (hL2 : MemLp (M T) 2 P) :\n    ∃ ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable, @IsFiniteMeasure _ 𝓕.predictable ν ∧\n      ∀ H : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] H → (∃ c, ∀ z, |H z| ≤ c) →\n        eLpNorm (I H T) 2 P = eLpNorm H 2 ν :=\n  let ⟨ν, hνf, hν⟩ := exists_isometry_measure hM hc hL2\n  ⟨ν, hνf, fun _ hH hb ↦ IsIntegralOperator.eLpNorm_two_eq hI hν hH hb⟩\n\ntheorem integral_martingale (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P)\n    (hc : ∀ ω, IsRightContinuous (M · ω)) (hL2 : ∀ t, MemLp (M t) 2 P) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : ∃ c, ∀ z, |H z| ≤ c) :\n    Martingale (I H) 𝓕 P ∧ ∀ t, MemLp (I H t) 2 P :=\n  IsIntegralOperator.martingale hI hM hc hL2 hH hb\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral. The filtration need be neither right-continuous nor complete. For the integral against a continuous local martingale which is built from the bracket, (i) is IsLocalMartingaleIntegral.isLocalMartingale. In (ii) the measure ν depends on T; it is the Doléans measure of the submartingale M². (ii) and (iii) are for bounded integrands only. Lives in MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegral.lean and SubmartingaleDoleans.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-burkholder-weak-type",
+      "name": "Burkholder's Weak-Type Inequality for Stochastic Integrals",
+      "description": "For a finite measure P: (i) if f is a martingale in discrete time and v is predictable with |v| ≤ 1, then for every r, r times the probability that the transform ∑_{k<n} v_{k+1} (f_{k+1} − f_k) reaches r in absolute value for some n ≤ N is at most 2 E|f_N − f_0|. (ii) If M is a martingale with càdlàg paths and H is predictable with |H| ≤ c, then for every r, r P(sup_{t ≤ T} |∫₀ᵗ H dM| ≥ r) ≤ 2 c E|M_T − M_0|. M may jump and need not be square integrable, and the filtration is any.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]\n\ntheorem burkholder_transform {𝓖 : Filtration ℕ mΩ} {f v : ℕ → Ω → ℝ} (hf : Martingale f 𝓖 P)\n    (hv : ∀ n, StronglyMeasurable[𝓖 n] (v (n + 1))) (hv1 : ∀ n ω, |v n ω| ≤ 1) (N : ℕ)\n    (r : ℝ≥0∞) :\n    r * P {ω | ∃ n ≤ N, r ≤ ‖∑ k ∈ Finset.range n, v (k + 1) ω * (f (k + 1) ω - f k ω)‖ₑ}\n      ≤ 2 * ∫⁻ ω, ‖f N ω - f 0 ω‖ₑ ∂P := by\n  simpa only [martingaleTransform_real] using\n    mul_measure_le_martingaleTransform_le hf hv hv1 N (r := r)\n\ntheorem burkholder_integral {𝓕 : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}\n    {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P)\n    (hc : ∀ ω, IsCadlag (M · ω)) {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)\n    {c : ℝ≥0} (hb : ∀ z, |H z| ≤ c) (T : ℝ≥0) (r : ℝ≥0∞) :\n    r * P {ω | r ≤ supUpTo T (I H) ω} ≤ 2 * c * ∫⁻ ω, ‖M T ω - M 0 ω‖ₑ ∂P :=\n  IsIntegralOperator.mul_measure_supUpTo_le hI hM hc hH hb T\n"
+      },
+      "metadata": {
+        "reference": "Burkholder, Sharp inequalities for martingales and stochastic integrals (Astérisque 157–158, 1988), Theorem 2.3 with p = 1; Burkholder, Martingale transforms (Annals of Mathematical Statistics 37, 1966)",
+        "citations": [
+          {
+            "key": "Burkholder1988",
+            "locator": "Theorem 2.3 with p = 1"
+          },
+          {
+            "key": "Burkholder1966",
+            "locator": "weak-type inequality for transforms, with another constant; cited for the subject, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for real-valued martingales. Theorem 2.3 of the 1988 paper treats martingales with values in a Hilbert space and differential subordination, for exponents 1 ≤ p ≤ 2, and states that the constant 2 is the best one for p = 1; here p = 1, the integrand multiplies a real martingale, and optimality is not proved. The paper counts the first value of f as a difference; here the difference f_N − f_0 is used. In (ii) the integral is any map with the properties of entry sc-general-semimartingale-integral. Lives in MathFinLib/Probability/Martingales/Semimartingale/BurkholderInequality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-quadratic-covariation-jumps",
+      "name": "Quadratic Covariation and the Product Rule for Processes with Jumps",
+      "description": "Let P be a finite measure and let X and Y be adapted processes with càdlàg paths which both have an integral of the locally bounded predictable processes, for instance semimartingales on a complete filtration. Take grids of deterministic times which start at 0, whose last points tend to infinity and whose steps on bounded intervals tend to 0. (i) The left-point sums ∑ Y(tₖ) (X(tₖ₊₁ ∧ t) − X(tₖ ∧ t)) converge to ∫ Y₋ dX. (ii) The sums of the products of the increments of X and Y converge to [X, Y] = XY − X₀Y₀ − ∫ Y₋ dX − ∫ X₋ dY. Both converge uniformly on bounded time intervals in probability. (iii) Almost surely [X, X] is increasing, and the jumps of [X, Y] are ΔX ΔY. (iv) If almost every path of A has locally bounded variation, then almost surely, at all times t, [A, X]_t is the absolutely convergent sum of ΔA_s ΔX_s over 0 < s ≤ t. (v) If the filtration is complete, then XY has an integral as well, and ∫ H d(XY) = ∫ H Y₋ dX + ∫ H X₋ dY + ∫ H d[X, Y].",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] {A X Y : ℝ≥0 → Ω → ℝ} {I J K : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n\ntheorem left_point_sums (hI : IsIntegralOperator 𝓕 P X I) (hY : StronglyAdapted 𝓕 Y)\n    (hYc : ∀ ω, IsCadlag (Y · ω)) {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) :\n    TendstoUcp P (fun m t ω ↦ ∑ k ∈ Finset.range (n m),\n      Y (g m k) ω * (X (min (g m (k + 1)) t) ω - X (min (g m k) t) ω)) Filter.atTop\n        (I (leftProcess Y)) :=\n  IsIntegralOperator.tendstoUcp_leftSum hI hY hYc hg\n\ntheorem product_sums (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓕 P Y J)\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) (hY : StronglyAdapted 𝓕 Y)\n    (hYc : ∀ ω, IsCadlag (Y · ω)) {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) :\n    TendstoUcp P (fun m t ω ↦ ∑ k ∈ Finset.range (n m),\n      (X (min (g m (k + 1)) t) ω - X (min (g m k) t) ω)\n        * (Y (min (g m (k + 1)) t) ω - Y (min (g m k) t) ω)) Filter.atTop\n      fun t ω ↦ X t ω * Y t ω - X 0 ω * Y 0 ω - I (leftProcess Y) t ω - J (leftProcess X) t ω :=\n  tendstoUcp_productSum hI hJ hX hXc hY hYc hg\n\ntheorem covariation_increasing (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X)\n    (hXc : ∀ ω, IsCadlag (X · ω)) : ∀ᵐ ω ∂P, Monotone (covariation I I X X · ω) :=\n  ae_monotone_covariation_self hI hX hXc\n\nomit [IsFiniteMeasure P] in\ntheorem covariation_jump (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓕 P Y J)\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) (hY : StronglyAdapted 𝓕 Y)\n    (hYc : ∀ ω, IsCadlag (Y · ω)) : ∀ᵐ ω ∂P, ∀ t,\n      covariation I J X Y t ω - Function.leftLim (covariation I J X Y · ω) t\n        = (X t ω - Function.leftLim (X · ω) t) * (Y t ω - Function.leftLim (Y · ω) t) :=\n  jump_covariation_ae_eq hI hJ hX hXc hY hYc\n\ntheorem covariation_finite_variation (hI : IsIntegralOperator 𝓕 P A I)\n    (hJ : IsIntegralOperator 𝓕 P X J) (hA : StronglyAdapted 𝓕 A) (hAc : ∀ ω, IsCadlag (A · ω))\n    (hAv : ∀ᵐ ω ∂P, LocallyBoundedVariationOn (A · ω) Set.univ) (hX : StronglyAdapted 𝓕 X)\n    (hXc : ∀ ω, IsCadlag (X · ω)) : ∀ᵐ ω ∂P, ∀ t,\n      HasSum (fun s : Set.Ioc 0 t ↦ (A s ω - Function.leftLim (A · ω) s)\n        * (X s ω - Function.leftLim (X · ω) s)) (covariation I J A X t ω) :=\n  ae_hasSum_covariation hI hJ hA hAc hAv hX hXc\n\ntheorem product_rule [𝓕.IsComplete P] (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P Y J) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, IsCadlag (Y · ω)) :\n    ∃ L, IsIntegralOperator 𝓕 P (covariation I J X Y) L ∧ IsIntegralOperator 𝓕 P (X * Y)\n      fun H ↦ I (H * leftProcess Y) + J (H * leftProcess X) + L H :=\n  let ⟨L, hL⟩ := exists_isIntegralOperator_covariation hI hJ hX hXc hY hYc\n  ⟨L, hL, IsIntegralOperator.mul hI hJ hL hX hXc hY hYc⟩\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral. The covariation is defined by the formula in (ii); the grids are deterministic, partitions by stopping times are not treated. leftProcess Y is the process of the left limits of Y, with the value Y₀ at time 0. For a continuous local martingale [M, M] is the bracket of entry sc-continuous-local-martingale-bracket (IsLocalBracket.covariation_ae_eq). When M jumps, [M, M] is not the predictable bracket (BrownianMotion's predQuadVariation); the two are not related here. Lives in MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean and LeftPointSums.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
