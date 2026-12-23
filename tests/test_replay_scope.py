@@ -131,6 +131,41 @@ def test_an_application_counts_once_its_aggregate_lists_it(tmp_path, listed, hea
             integrate.check_use(tmp_path, [USE], tmp_path / "Consumer.lean", task)
 
 
+def test_a_use_may_go_through_a_new_corollary(tmp_path):
+    base = index(tmp_path / "base.json", dict(name="MathFinLib.old", uses=["MathFinLib.target"]))
+    new = index(tmp_path / "new.json", dict(name="MathFinLib.old", uses=["MathFinLib.target"]),
+                dict(name="MathFinLib.target"), dict(name="MathFinLib.idle"),
+                dict(name="MathFinLib.step", uses=["MathFinLib.target"]),
+                dict(name="MathFinLib.corollary", uses=["MathFinLib.step", "Real.log"]))
+    target, direct = {"MathFinLib.target"}, {"MathFinLib.target"}
+    integrate.check_reach(base, new, target, [{"MathFinLib.corollary"}, direct])
+    # An older theorem that now rests on the result says nothing about the result itself.
+    for name in ("old", "idle", "gone"):
+        with pytest.raises(integrate.Rejected, match="full corpus entry does not use MathFinLib.target"):
+            integrate.check_reach(base, new, target, [direct, {f"MathFinLib.{name}"}])
+
+
+def test_a_citation_of_something_new_is_left_to_the_compiled_index(tmp_path):
+    source = "namespace MathFinLib\n" + "".join(
+        f"theorem {n} : True := trivial\n" for n in ("price", "corollary", "old")) + "end MathFinLib\n"
+    for path, text in {"MathFinLib/Kelly.lean": source, "Consumer.lean": "theorem u : True := MathFinLib.price\n",
+                       "MathFinLibExamples.lean": "public import MathFinLibExamples.Applications.New\n",
+                       "benchmarks/b.json": json.dumps([{"id": "mf-x", "code": {"lean": "example : True := MathFinLib.price"},
+                                                         "metadata": {"formalization_status": "full"}}])}.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+    (tmp_path / USE).parent.mkdir(parents=True)
+    task = dict(entries=["mf-x"], axioms=["MathFinLib.price"])
+
+    def use(name):
+        (tmp_path / USE).write_text(f"public import MathFinLib\ntheorem a : True := MathFinLib.{name}\n")
+        return integrate.check_use(tmp_path, [USE], tmp_path / "Consumer.lean", task, {"MathFinLib.old"})
+
+    assert use("corollary") == ({"MathFinLib.price"}, [{"MathFinLib.corollary"}, {"MathFinLib.price"}])
+    with pytest.raises(integrate.Rejected, match="No assigned theorem"):
+        use("old")
+
+
 def test_an_edited_tag_is_exported_again():
     one, two = ('attribute [blueprint "thm:{}"\n  (statement := /-- {} -/)]\n  MathFinLib.x\n\n'.format(*x)
                 for x in (("one", "from log x"), ("two", "same")))

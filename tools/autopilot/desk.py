@@ -16,8 +16,10 @@ from tools.replay import author, engine, interactive, prepare, queue
 from tools.verify import layers
 
 DEFAULTS = dict(author=engine.DEFAULT, reader=engine.DEFAULT, calls=32, weekly_calls=96,
-                weekly_usd=50, free_gb=25, wait_lean=6 * 3600, standing=True)
+                weekly_usd=50, free_gb=10, wait_lean=6 * 3600, standing=True)
 WEEK = 7 * 24 * 3600
+# One main's image: 19 GB unpacked, plus its compressed layers until Docker has unpacked them.
+IMAGE_GB = 26
 # An ending that says something about the machine or the provider, and nothing about the mathematics.
 FAULTS = {"interrupted", "stuck"}
 NAME = re.compile(r"[a-z][a-z0-9-]{0,59}")
@@ -161,6 +163,10 @@ def has_image(image: str) -> bool:
 def references(home: Path, base: str) -> Path:
     """Remember which images the runner itself pulled. It may delete those later and no others."""
     image = f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}"
+    keep, free = settings(home)["free_gb"], shutil.disk_usage(home).free // 10 ** 9
+    if not has_image(image) and free - IMAGE_GB < keep:
+        raise RuntimeError(f"Main's image needs {IMAGE_GB} GB, and {free} GB of disk is free with {keep} GB to "
+                           "keep. Remove old images with `docker image rm`")
     ours = home / "images.json"
     pulled = json.loads(ours.read_text()) if ours.exists() else []
     if image not in pulled and not has_image(image):
@@ -182,9 +188,11 @@ def consistent(base: str, tracker: Path) -> bool:
 
 
 def tidy(home: Path) -> None:
-    """Drop the sources and images of closed investigations. Their records and indexes stay."""
-    needed = {b for r in records(home).values() if r["stage"] != "closed"
-              for b in (r.get("base"), r.get("head")) if b}
+    """Drop sources and images that no open investigation needs. Records and indexes stay."""
+    live = [r for r in records(home).values() if r["stage"] != "closed"]
+    needed = {b for r in live for b in (r.get("base"), r.get("head")) if b}
+    # A finished proof is checked on the newest main alone, so two images never have to fit.
+    images = {r.get("head") or r["base"] for r in live}
     for path in (home / "work").iterdir():
         if re.fullmatch(r"[0-9a-f]{40}", path.name) and path.name not in needed:
             (home / "indexes").mkdir(mode=0o700, exist_ok=True)
@@ -195,7 +203,7 @@ def tidy(home: Path) -> None:
         kept = []
         for image in json.loads(ours.read_text()):
             # Docker refuses to remove an image that a container still uses. Try again next time.
-            if image.rsplit(":", 1)[1] in needed or (has_image(image) and subprocess.run(
+            if image.rsplit(":", 1)[1] in images or (has_image(image) and subprocess.run(
                     ["docker", "image", "rm", image], capture_output=True, timeout=300).returncode):
                 kept.append(image)
         queue.write(ours, (json.dumps(kept, indent=2) + "\n").encode())

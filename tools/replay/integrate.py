@@ -200,10 +200,12 @@ def check_api(base: Path, candidate: Path, allowed: list[str], target: str | Non
     return extra
 
 
-def check_use(tree: Path, files: list[str], consumer: Path, job: dict) -> tuple[set[str], set[str]]:
-    """A common theorem must reach the frozen consumer, a changed client and a full entry.
+def check_use(tree: Path, files: list[str], consumer: Path, job: dict,
+              known: set[str] | None = None) -> tuple[set[str], list[set[str]]]:
+    """The theorems the frozen consumer tests, and what the clients and the full entries cite.
 
-    The second set is everything the clients and entries cite.
+    Both must cite a tested theorem. With the base's ``known`` names, a citation of something new is
+    enough here, and ``check_reach`` settles it on the compiled index.
     """
     # The repository's textual resolver caches the current checkout. Use one index per tree.
     cwd = Path.cwd()
@@ -227,13 +229,29 @@ def check_use(tree: Path, files: list[str], consumer: Path, job: dict) -> tuple[
             if entry["id"] in job["entries"] and entry["metadata"]["formalization_status"] == "full":
                 corpus.update(cited_theorems(entry["code"]["lean"], index))
     code = re.sub(r"(?m)^\s*#.*$", "", consumer.read_text())
-    used = clients & corpus & cited_theorems(code, index) & set(job["axioms"])
+    tested = cited_theorems(code, index) & set(job["axioms"])
     if "research" in job:
-        used &= {job["research"]["target"]}
-    if not used:
+        tested &= {job["research"]["target"]}
+    direct = tested & clients & corpus
+    if not direct and (known is None or not tested or any(
+            not side & tested and side <= known for side in (clients, corpus))):
         raise Rejected("No assigned theorem is used by the consumer, a public client listed in its "
                        "aggregate module and a full entry")
-    return used, clients | corpus
+    return direct or tested, [clients, corpus]
+
+
+def check_reach(base: Path, candidate: Path, tested: set[str], sides: list[set[str]]) -> None:
+    """A use may go through a new declaration, such as a corollary, whose proof uses the result."""
+    old, new = DeclIndex.load(base).decls, DeclIndex.load(candidate).decls
+    for side, name in zip(sides, ("worked application", "full corpus entry")):
+        seen, todo = set(), set(side)
+        while todo and not seen & tested:
+            seen.add(n := todo.pop())
+            if n in new and n not in old:
+                todo |= set(new[n].uses) - seen
+        if not seen & tested:
+            raise Rejected(f"The {name} does not use {', '.join(sorted(tested))}, directly or through a "
+                           "new declaration proved from it")
 
 
 def tags(source: str) -> dict[str, str]:
@@ -372,15 +390,15 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         clients = Path(tmp) / "clients"
         clients.mkdir()
         tasks = members or [(root, job)]
-        required, cited = [], set()
+        required, cited, known = [], set(), set(DeclIndex.load(index).decls)
         for i, (source, item) in enumerate(tasks):
             if item["base"] != job["base"] or item["image"] != image:
                 raise Rejected("Inconsistent verification pins")
             original = source / "Consumer.lean"
             own = [p for p in files if not members or p in item["files"]]
-            used, seen = check_use(tree, own, original, item)
-            required.append((set(item["labels"]), used))
-            cited |= seen
+            tested, sides = check_use(tree, own, original, item, known)
+            required.append((set(item["labels"]), tested, sides))
+            cited.update(*sides)
             mode = item.get("research", {})
             target = mode.get("target")
             code = (research.audited_consumer(original, target, same_inputs=mode.get("same_inputs", False))
@@ -442,13 +460,15 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             for _, item in tasks:
                 public = check_api(index, fresh, job["api"], item.get("research", {}).get("target"),
                                    cited, NAMES * len(tasks))
+            for _, tested, sides in required:
+                check_reach(index, fresh, tested, sides)
             rebuilt = set(json.loads(run([*docker, "cat", "/tmp/rebuilt.json"], capture=True)))
             labels.update(k for k, v in old.items() if json.loads(v)["module"] in rebuilt)
             result = lean([*docker, "lake", "env", "lean", "-j1", "--run", "/helper/Blueprint.lean",
                            "MathFinLib.Blueprint", *sorted(labels)], capture=True, timeout=900)
             (out / "nodes.json").write_bytes(result)
-            for assigned, targets_used in required:
-                if not any(n["label"] in assigned and n["name"] in targets_used
+            for assigned, tested, _ in required:
+                if not any(n["label"] in assigned and n["name"] in tested
                            for n in json.loads(result)):
                     raise Rejected("The assigned blueprint does not name the tested result")
             merged = merge_nodes(raw, result.decode(), labels)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import time
@@ -209,8 +210,9 @@ def finish(home: Path, cfg: dict, name: str, record: dict) -> None:
         return
     late, started = time.time() - record["finished"] > PATIENCE, False
     try:
-        desk.references(home, head)
         desk.save(home, name, record, head=head)
+        desk.tidy(home)
+        desk.references(home, head)
         again = home / "work/jobs" / f"{name}-{head[:12]}"
         if not again.exists():
             given = home / "work/.assignment" / again.name
@@ -250,9 +252,11 @@ def idle(home: Path) -> dict | None:
 
 
 def since(home: Path, why: str, now: float) -> str:
-    """The first tick that gave this reason, so a wait that never ends is visible."""
+    """The first tick that gave this reason, whatever its figures, so a wait that never ends is visible."""
     last = idle(home)
-    return last["since"] if last and last["why"] == why else time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
+    if last and re.sub(r"\d", "", last["why"]) == re.sub(r"\d", "", why):
+        return last["since"]
+    return time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
 
 
 def tick(home: Path) -> None:

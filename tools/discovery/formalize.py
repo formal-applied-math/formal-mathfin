@@ -115,7 +115,7 @@ def prepare(book: Notebook, draft: dict, selected: dict, option: dict, root: Pat
     label = draft["label"]
     if any(n["label"] == label and n["name"] != proposal["baseline"] for n in nodes):
         raise ValueError("Other landmarks are outside this assignment")
-    job = dict(book.job, contributor=book.data["contributor"], attempts=3,
+    job = dict(book.job, contributor=book.data["contributor"], attempts=4,
                files=[idx.decls[proposal["baseline"]].path, application, "MathFinLibExamples.lean",
                       "MathFinLib/AxiomAudit.lean", "MathFinLib/Blueprint.lean",
                       "benchmarks/" + option["benchmark"], "docs/coverage.md"],

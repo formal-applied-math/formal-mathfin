@@ -34,7 +34,7 @@ systemctl --user enable --now mathfin-autopilot.timer
 | `author`, `reader` | `codex` | `codex` or `claude/<model id>`, for writing and for judging. |
 | `calls` | 32 | Model calls for one investigation, 13 to 32. |
 | `weekly_calls`, `weekly_usd` | 96, 50 | No new investigation starts past either limit. Codex reports no cost. |
-| `free_gb` | 25 | No new investigation starts with less free disk. |
+| `free_gb` | 10 | Disk to keep free. A new main needs 26 GB on top of it while its image unpacks. |
 | `wait_lean` | 21600 | Seconds one tick may wait for the machine's Lean slot. |
 | `standing` | true | With an empty inbox, ask an open question in the area rested longest. |
 

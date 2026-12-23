@@ -92,7 +92,8 @@ def test_negative_reading_is_never_outvoted(work, monkeypatch, decision):
     original = review.evaluate
     def examine(*args, **kwargs):
         if args[-1] == "economics" and args[-2] == b"new verified":
-            return original(*args, decision=decision, fixes=["Missing stopping value"], **kwargs)
+            return original(*args, decision=decision, fixes=["Missing stopping value"],
+                            upgrade="An optional corollary", **kwargs)
         return original(*args, **kwargs)
     monkeypatch.setattr(review, "evaluate", examine)
     rc = queue.drain(root.parent, 12)
@@ -101,7 +102,7 @@ def test_negative_reading_is_never_outvoted(work, monkeypatch, decision):
         assert [s[0] for s in steps] == ["author", "check", "economics"]
     else:
         assert rc == 0 and queue.load(root)["calls"] == 8
-        assert "Missing stopping value" in steps[5][1]
+        assert "Missing stopping value" in steps[5][1] and "optional corollary" not in steps[5][1]
         assert [s[0] for s in steps[6:]] == ["check", *review.LENSES]
 
 
@@ -339,7 +340,8 @@ def test_one_result_has_to_reach_all_three_consumers(tmp_path, fault):
         with pytest.raises(integrate.Rejected):
             integrate.check_use(tmp_path, [use], consumer, task)
     else:
-        assert integrate.check_use(tmp_path, [use], consumer, task) == ({"MathFinLib.price"},) * 2
+        assert integrate.check_use(tmp_path, [use], consumer, task) == (
+            {"MathFinLib.price"}, [{"MathFinLib.price"}] * 2)
 
 
 def test_new_base_cannot_be_substituted_during_preparation(work, monkeypatch):

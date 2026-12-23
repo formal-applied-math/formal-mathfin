@@ -6,11 +6,12 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from types import SimpleNamespace
 
 import pytest
 
 from tools.autopilot import desk, report, runner
-from tools.replay import engine, integrate, interactive
+from tools.replay import engine, integrate, interactive, queue
 
 BASE, HEAD = "a" * 40, "b" * 40
 PROPOSAL = dict(module="MathFinLib.Risk.X", question="How large is the loss?", baseline="MathFinLib.old",
@@ -310,6 +311,12 @@ def test_a_base_that_cannot_be_prepared_is_a_wait_and_not_a_crash(home, monkeypa
     assert runner.status(home)["idle"] is None and desk.records(home)
 
 
+def test_a_long_wait_keeps_its_start_while_the_figures_move(home):
+    queue.write(home / "idle.json", json.dumps(dict(since="Monday", why="34 GB of disk is free")).encode())
+    assert runner.since(home, "33 GB of disk is free", 0) == "Monday"
+    assert runner.since(home, "The inbox is empty", 0) != "Monday"
+
+
 def test_a_recheck_waits_for_main_to_build_and_for_the_compiler(advanced, monkeypatch):
     monkeypatch.setattr(desk, "fetch", lambda: BASE if not desk.records(advanced) else HEAD)
     monkeypatch.setattr(runner.recheck, "recheck", lambda *a: (_ for _ in ()).throw(integrate.Busy("locked")))
@@ -343,13 +350,40 @@ def test_housekeeping_removes_only_what_the_runner_brought(home, monkeypatch):
     write(home / "images.json", [image + BASE, image + HEAD])
     for sha in (BASE, HEAD, "c" * 40):
         write(home / "work" / sha / "decl-index.json", {})
-    desk.save(home, "open-one", dict(stage="recheck", base=BASE))
+    desk.save(home, "open-one", dict(stage="research", base=BASE))
     desk.save(home, "old-one", dict(stage="closed", base=HEAD))
     (home / "work/old-one").mkdir()
     desk.tidy(home)
     assert removed == [image + HEAD] and json.loads((home / "images.json").read_text()) == [image + BASE]
     assert {p.name for p in (home / "work").iterdir()} == {BASE, "old-one"}
     assert {p.stem for p in (home / "indexes").iterdir()} == {HEAD, "c" * 40}
+
+
+def test_a_recheck_never_needs_two_images(home, monkeypatch):
+    held, image = [], "ghcr.io/formal-applied-math/mathfinlib-verify:"
+    monkeypatch.setattr(desk.subprocess, "run", lambda cmd, **kw: (
+        held.append(cmd[-1]) if cmd[2] == "rm" else None, subprocess.CompletedProcess(cmd, 0))[1])
+    write(home / "images.json", [image + BASE, image + HEAD])
+    for sha in (BASE, HEAD):
+        write(home / "work" / sha / "decl-index.json", {})
+    desk.save(home, "open-one", dict(stage="recheck", base=BASE, head=HEAD))
+    desk.tidy(home)
+    assert held == [image + BASE] and {p.name for p in (home / "work").iterdir()} == {BASE, HEAD}
+
+
+@pytest.mark.parametrize("free,present,starts", [(35, False, False), (36, False, True), (11, True, True)])
+def test_an_image_is_pulled_only_with_room_for_it(tmp_path, monkeypatch, free, present, starts):
+    pulls = []
+    write(tmp_path / "config.json", dict(contributor="A Person"))
+    monkeypatch.setattr(desk.shutil, "disk_usage", lambda p: SimpleNamespace(free=free * 10 ** 9 + 5))
+    monkeypatch.setattr(desk, "has_image", lambda image: present or bool(pulls))
+    monkeypatch.setattr(desk.prepare, "references", lambda work, base: pulls.append(base) or work / base)
+    if starts:
+        assert desk.references(tmp_path, BASE) == tmp_path / "work" / BASE
+    else:
+        with pytest.raises(RuntimeError, match="needs 26 GB, and 35 GB of disk is free with 10 GB to keep"):
+            desk.references(tmp_path, BASE)
+    assert bool(pulls) == starts
 
 
 def test_two_runners_cannot_share_a_folder(home, capsys, monkeypatch):
