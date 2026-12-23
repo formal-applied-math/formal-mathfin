@@ -5,7 +5,6 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Dependence.IndepFunRestrict
 public import MathFinLib.Risk.Credit.VasicekIRB
 
 /-!
@@ -52,9 +51,9 @@ is exactly that law.
 * [O. Vasicek, *Loan portfolio value*][Vasicek2002]: the one-factor model. The printed equations
   of Vasicek (2002) were not consulted for this module; the statements here were checked against
   the van der Burgt preprint below.
-* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: the 1987 note the
-  finite-pool mixture goes back to (reprinted as the Wiley chapter 10.1002/9781119186229.ch17,
-  the form in the preprint's reference list). The note was not consulted.
+* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: the preprint's reference
+  for the limiting loss distribution (reprinted as the Wiley chapter
+  10.1002/9781119186229.ch17, the form in its reference list). The note was not consulted.
 * [M. J. van der Burgt, *Statistical moments, risk weighting and percentiles of a loss
   distribution of a finite homogeneous credit portfolio; extending the Vasicek
   distribution*][VanDerBurgt2026], §2–3: the model in the parametrization used here (his
@@ -85,8 +84,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 
 /-! ### The finite-pool law -/
 
-/-- **The finite-pool law** (Vasicek's finite-portfolio correction of his loss-distribution law;
-the binomial-with-conditional-probability mixture over the factor — van der Burgt 2026, eq. (4),
+/-- **The finite-pool law** (the binomial-with-conditional-probability mixture over the
+factor — van der Burgt 2026, eq. (4),
 whose printed expression is the cumulative binomial, of which this theorem is the atom): given
 the factor, defaults are
 binomial with conditional probability `p(F)`, so the loss fraction of `m` obligors takes the
@@ -277,7 +276,8 @@ theorem oneFactor_measureReal_lossFraction_eq_choose_integral_pow {π ρ : ℝ} 
   obtain ⟨hQ, hQ01, hU, hUind, hQU⟩ := oneFactor_bernoulliMixture (ι := Fin m) (π := π) (ρ := ρ)
     hF (fun i ↦ hε (i : ℕ))
       (hεind.precomp (g := fun i : Fin m ↦ (i : ℕ)) Fin.val_injective)
-    (indepFun_finRestrict hF.aemeasurable (fun i ↦ (hε (i : ℕ)).aemeasurable) hFε m)
+    (hFε.comp measurable_id
+      (Measurable.of_eval fun i : Fin m ↦ measurable_pi_apply (i : ℕ)))
   have hsum : ∀ ω : Ω, ∑ i ∈ Finset.range m,
       (Iic (PhiInv π)).indicator (1 : ℝ → ℝ) (√ρ * F ω + √(1 - ρ) * ε i ω) =
       ∑ i ∈ Finset.range m, (Iic (oneFactorPD π ρ (F ω))).indicator (1 : ℝ → ℝ)
@@ -549,7 +549,8 @@ theorem variance_oneFactorLossFraction_eq_add {π ρ : ℝ} {F : Ω → ℝ} {ε
   obtain ⟨hQ, hQ01, hU, hUind, hQU⟩ := oneFactor_bernoulliMixture (ι := Fin m) (π := π) (ρ := ρ)
     hF (fun i ↦ hε (i : ℕ))
       (hεind.precomp (g := fun i : Fin m ↦ (i : ℕ)) Fin.val_injective)
-    (indepFun_finRestrict hF.aemeasurable (fun i ↦ (hε (i : ℕ)).aemeasurable) hFε m)
+    (hFε.comp measurable_id
+      (Measurable.of_eval fun i : Fin m ↦ measurable_pi_apply (i : ℕ)))
   have hX : ∀ ω : Ω, oneFactorLossFraction π ρ F ε m ω =
       (Fintype.card (Fin m) : ℝ)⁻¹ * ∑ i ∈ (Finset.univ : Finset (Fin m)),
         (Iic (oneFactorPD π ρ (F ω))).indicator (1 : ℝ → ℝ) (Phi (ε (i : ℕ) ω)) := by

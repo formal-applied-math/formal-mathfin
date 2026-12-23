@@ -75,7 +75,6 @@ public import MathFinLib.Probability.Analysis.IdentDistribSum
 public import MathFinLib.Probability.Dependence.IndepPast
 public import MathFinLib.Probability.Dependence.IndependentPairs
 public import MathFinLib.Probability.Dependence.IndependentHitting
-public import MathFinLib.Probability.Dependence.IndepFunRestrict
 public import MathFinLib.Probability.Analysis.IndepFreezing
 -- The mean and variance of a convolution of laws on ℝ: moments add
 public import MathFinLib.Probability.Analysis.ConvolutionMoments

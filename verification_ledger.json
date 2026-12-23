@@ -4261,10 +4261,10 @@
     },
     "mf-finite-pool-law": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "elapsed_s": 2.2,
-      "input_hash": "17b50afdbdd94bfde253b3f9fbd924f038af338246f0806c52102c5b91d5b5bf",
-      "verified_at_commit": "fc3fbfc"
+      "input_hash": "b130358b7dbfe716fc9abd7bd2e60bedb7950b9cf2cc2c600b33929ef34f4aef",
+      "verified_at_commit": "509ab93f3"
     },
     "mf-finite-portfolio-wealth-budget": {
       "benchmark_file": "portfolio_and_performance.json",
