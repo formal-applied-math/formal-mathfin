@@ -779,8 +779,10 @@ public import MathFinLib.Models.StochVol.SABRImpliedVol
 -- Le Floc'h-Kennedy SABR building blocks: y(k) -> -log(F/k) as beta -> 1,
 -- Dint -> -y/alpha as nu -> 0 (the removable singularities of the closed forms)
 public import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
--- the SABR model absorbed at zero: existence and pathwise uniqueness for beta in [0, 1)
+-- the SABR model absorbed at zero: existence and pathwise uniqueness for beta in [0, 1), and the
+-- expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
+public import MathFinLib.Models.StochVol.SABR.RightTail
 public import MathFinLib.Models.BlackScholes.LognormalMoments
 public import MathFinLib.Models.ModelFree.VarianceSwap
 -- gamma swap: replication payoff, its 1/K strip in a market, fair strike

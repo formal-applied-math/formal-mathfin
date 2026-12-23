@@ -546,6 +546,7 @@ graph TD
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sabrAbsorbedExistence["Existence of the absorbed SABR process"]:::proved
   sabrAbsorbedUniqueness["Pathwise uniqueness of the absorbed SABR process"]:::proved
+  stateEquationComparison["Sub- and supersolutions bound the law of a diffusion in an open set"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   varianceSwapJumpBias["The variance swap strip and the jump bias"]:::proved
@@ -564,9 +565,11 @@ graph TD
   hjmDriftCondition["HJM drift condition"]:::proved
   itoFormulaFamilyC12["Itô's formula for $C^{1,2}$ functions of a family state"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
+  sabrRightTailCorrection["SABR right tail: the $k^{3/2}$ correction"]:::proved
   bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
   discreteHedgeExpectedShortfall["Expected shortfall of a discretely rebalanced delta hedge"]:::proved
+  sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
   discountedPricingEquationMartingale["A bounded solution of the pricing equation discounts to a martingale up to maturity"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
@@ -671,7 +674,6 @@ graph TD
     nondominatedModel["Nondominated models"]:::frontier
   end
   subgraph frontier_valuationSmile["⏳ frontier · Valuation · The smile"]
-    sabrRightTailCorrection["SABR right tail: the k^{3/2} correction"]:::frontier
     smileWingsAndCalendar["The left wing and calendar spreads of an arbitrage-free smile"]:::frontier
   end
   subgraph frontier_valuationTerm["⏳ frontier · Valuation · Interest rates"]
@@ -2526,6 +2528,13 @@ graph TD
   sabrModel --> sabrAbsorbedUniqueness
   isometryExtension --> sabrAbsorbedUniqueness
   itoFormulaFamilyLocalEnergy --> sabrAbsorbedUniqueness
+  brownianFamily --> stateEquationComparison
+  brownianMotion --> stateEquationComparison
+  commonFiltrationItoIntegral --> stateEquationComparison
+  fullHorizonItoIntegral --> stateEquationComparison
+  localItoPathwiseSquareIntegrable --> stateEquationComparison
+  isometryExtension --> stateEquationComparison
+  itoFormulaFamilyLocalEnergy --> stateEquationComparison
   bsCallPrice --> sviMarketRealisation
   contract --> sviMarketRealisation
   market --> sviMarketRealisation
@@ -2772,6 +2781,15 @@ graph TD
   aaveLiquidationKmv --> liquidationFirstPassage
   blackCoxDefault --> liquidationFirstPassage
   girsanovBrownianCharacterisation --> liquidationFirstPassage
+  brownianFamily --> sabrRightTailCorrection
+  brownianMotion --> sabrRightTailCorrection
+  commonFiltrationItoIntegral --> sabrRightTailCorrection
+  fullHorizonItoIntegral --> sabrRightTailCorrection
+  localItoPathwiseSquareIntegrable --> sabrRightTailCorrection
+  sabrModel --> sabrRightTailCorrection
+  isometryExtension --> sabrRightTailCorrection
+  itoFormulaFamilyLocalEnergy --> sabrRightTailCorrection
+  stateEquationComparison --> sabrRightTailCorrection
   blackScholesLaw --> bsArbitrageFreePrice
   brownianFamily --> bsArbitrageFreePrice
   brownianMotion --> bsArbitrageFreePrice
@@ -2830,6 +2848,20 @@ graph TD
   isometryExtension --> discreteHedgeExpectedShortfall
   itoFormulaC2 --> discreteHedgeExpectedShortfall
   quantileTransform --> discreteHedgeExpectedShortfall
+  brownianFamily --> sabrFarDigital
+  brownianMotion --> sabrFarDigital
+  commonFiltrationItoIntegral --> sabrFarDigital
+  contract --> sabrFarDigital
+  contractValue --> sabrFarDigital
+  fullHorizonItoIntegral --> sabrFarDigital
+  localItoPathwiseSquareIntegrable --> sabrFarDigital
+  market --> sabrFarDigital
+  pricingFunctional --> sabrFarDigital
+  sabrModel --> sabrFarDigital
+  isometryExtension --> sabrFarDigital
+  itoFormulaFamilyLocalEnergy --> sabrFarDigital
+  sabrRightTailCorrection --> sabrFarDigital
+  stateEquationComparison --> sabrFarDigital
   brownianFamily --> discountedPricingEquationMartingale
   brownianMotion --> discountedPricingEquationMartingale
   commonFiltrationItoIntegral --> discountedPricingEquationMartingale
@@ -2974,7 +3006,6 @@ graph TD
   stochasticVolterraEquation --> roughHestonPathwiseUniqueness
   sabrModel --> sabrHagan
   impliedVolExistence --> sabrHagan
-  sabrModel --> sabrRightTailCorrection
   calibratedMartingaleMeasures --> schrodingerSpxVix
   modelFreeVariance --> schrodingerSpxVix
   sdeStrongSolution --> sdeMarkov
@@ -3501,6 +3532,7 @@ graph TD
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:sabr-absorbed-existence` Existence of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-existence%22%20in%3Abody) |
 | `thm:sabr-absorbed-uniqueness` Pathwise uniqueness of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-uniqueness%22%20in%3Abody) |
+| `thm:state-equation-comparison` Sub- and supersolutions bound the law of a diffusion in an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astate-equation-comparison%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:variance-swap-jump-bias` The variance swap strip and the jump bias | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
@@ -3519,9 +3551,11 @@ graph TD
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
 | `thm:ito-formula-family-c12` Itô's formula for $C^{1,2}$ functions of a family state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-c12%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
+| `thm:sabr-right-tail-correction` SABR right tail: the $k^{3/2}$ correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
 | `thm:discrete-hedge-expected-shortfall` Expected shortfall of a discretely rebalanced delta hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedge-expected-shortfall%22%20in%3Abody) |
+| `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
@@ -3586,7 +3620,6 @@ graph TD
 | `thm:robust-american-irregular-duality` Robust American hedging with irregular payoffs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-irregular-duality%22%20in%3Abody) |
 | `thm:rough-heston-pathwise-uniqueness` Rough-Heston pathwise uniqueness | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arough-heston-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:sabr-hagan` SABR at-the-money implied volatility at small maturity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-hagan%22%20in%3Abody) |
-| `thm:sabr-right-tail-correction` SABR right tail: the k^{3/2} correction | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
 | `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
 | `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
 | `thm:second-ftap-integral` Completeness through integrals against the price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-integral%22%20in%3Abody) |

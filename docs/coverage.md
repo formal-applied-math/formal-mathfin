@@ -443,6 +443,37 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The right tail of absorbed SABR (2026-12-23)
+
+One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves
+MF-OP-015. Modules `Models/StochVol/SABR/` (`FibreRate`, `Generator`, `UpperBound`, `Subsolution`,
+`LowerBound`, `RightTail`) and `Probability/Brownian/Ito/Filtered/` (`ItoJet`, `ExitDynkin`).
+
+Proved, for `0 < β < 1`, `-1 < ρ ≤ 0`, `ν, α, f₀, T > 0` and Brownian motions with continuous paths:
+every SABR process absorbed at zero satisfies
+`-log P(F_T ≥ f₀eᵏ) = c₋k² + c_{3/2}k^{3/2} + o(k^{3/2})` with `c₋ = (1-β)²/(2ν²T(1-ρ²))` and
+`c_{3/2} = √(2β)(1-β)|ρ|/(ν(1-ρ²)√T)` (`sabr_right_tail_ge`), and the same for `P(F_T > f₀eᵏ)`
+(`sabr_right_tail`). The error is `O(k^{4/3})` (`sabr_right_tail_isBigO`). For `ρ = 0` the second
+coefficient is zero.
+
+For `ρ < 0` the expansion with its constant is Conjecture 8.1 of Cao and Huang (arXiv 2610.04209).
+The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of the
+coordinate to the volatility is exact, and so is the Gaussian law of the logarithmic radius given the
+path of the ratio; the localization in a tube of width `λ^(-5/8)` and the inversion to a tail are
+formal. New here is the proof. A power of the radius times `e^(-ct)` is a supersolution, which bounds
+the tail from above for every order `l ≥ 2b/(1-ρ²)`, `b = β/(2(1-β))`. A subsolution in a moving
+tube, used up to the exit from a set with compact closure, bounds it from below. Both use a
+comparison theorem for any diffusion in an open set, up to the exit from it
+(`IsSolutionIn.lintegral_le`, `IsSolutionIn.le_mul_measureReal`).
+
+Not proved: a term of order `k^{5/4}` or any later term, the case `ρ > 0`, an expansion of the
+implied volatility, that the forward is a martingale, and that solutions on different spaces have the
+same law.
+
+The [worked example](../MathFinLibExamples/Applications/FarStrikeDigital.lean) prices a far digital
+call off the leading term alone, with `ρ < 0`. For each `c` the quote is too high by more than the
+factor `e^(ck)` once `k` is large enough.
+
 ### The SABR model absorbed at zero (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-exists-unique`. Modules
@@ -471,8 +502,8 @@ scalar process up to its exit from a half-line (`ito_until`), and a space with a
 every index type (`exists_isBrownianFamily`).
 
 Not proved: that the forward is a martingale, that solutions on different spaces have the same law,
-and existence on every filtration without the null sets. The tail of the law, which is the question
-of MF-OP-015, is not treated. Hagan's formula is not derived from the process.
+and existence on every filtration without the null sets. The tail of the law is in the section
+above. Hagan's formula is not derived from the process.
 
 ### The duality `l(L^∞) = E'` in the robust binomial model (2026-12-23)
 

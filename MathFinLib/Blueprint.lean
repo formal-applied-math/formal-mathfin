@@ -405,6 +405,7 @@ import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
+import MathFinLib.Models.StochVol.SABR.RightTail
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5274,6 +5275,19 @@ attribute [blueprint "thm:ito-formula-family-c12"
   sum of local integrals. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
 
+attribute [blueprint "thm:state-equation-comparison"
+  (title := "Sub- and supersolutions bound the law of a diffusion in an open set")
+  (uses := ["thm:ito-formula-family-local-energy"])
+  (statement := /-- Let $X$ solve $dX = A(X)\,dt + S(X)\,dB$ on $[0,T]$ as long as it is in an open
+  set $U$, with a fixed start $y$, continuous coefficients and a Brownian family $B$ with continuous
+  paths. Let $g$ be $C^2$ on $U$. Let its drift be nonnegative on a compact $K \subseteq U$ that
+  contains $y$, let $g \le 0$ on $K$ outside an open $V \subseteq K$, and let $g(X_T) \le C$ on the
+  paths that are in $V$ at $T$. Then $g(y) \le C\,P(X \in V \text{ on } [0,T])$. In the other
+  direction (`IsSolutionIn.lintegral_le`), if $y \in U$ and $g \ge 0$ has a nonpositive drift on
+  $U$, then $E[g(X_T); X \in U \text{ on } [0,T]] \le g(y)$. Nothing is assumed after the exit from
+  $U$. -/)]
+  MathFinLib.FilteredIto.CommonIto.IsSolutionIn.le_mul_measureReal
+
 attribute [blueprint "def:sabr-model"
   (title := "The SABR model absorbed at zero")
   (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
@@ -5306,6 +5320,31 @@ attribute [blueprint "thm:sabr-absorbed-uniqueness"
   surely at all times in $[0,T]$. That solutions on different spaces have the same law is not
   stated. -/)]
   MathFinLib.SABR.IsAbsorbedSABR.ae_eq
+
+attribute [blueprint "thm:sabr-right-tail-correction"
+  (title := "SABR right tail: the $k^{3/2}$ correction")
+  (uses := ["def:sabr-model", "thm:state-equation-comparison"])
+  (statement := /-- Let $0 < \beta < 1$, $-1 < \rho \le 0$ and $\nu, \alpha, f_0, T > 0$, and let
+  the Brownian motions have continuous paths. Then every absorbed SABR process satisfies $-\log
+  P(F_T \ge f_0e^k) = c_-k^2 + c_{3/2}k^{3/2} + o(k^{3/2})$ as $k \to \infty$, with $c_- =
+  (1-\beta)^2/(2\nu^2T(1-\rho^2))$ and $c_{3/2} = \sqrt{2\beta}\,(1-\beta)|\rho|/(\nu(1-\rho^2)\sqrt
+  T)$. For $\rho < 0$ this is Conjecture 8.1 of Cao and Huang (MF-OP-015); for $\rho = 0$ the second
+  term vanishes. The constant and the reduction to the ratio of the Lamperti coordinate to the
+  volatility and to a Gaussian radius are theirs. A power of the radius times $e^{-ct}$ is a
+  supersolution, and a function in a moving tube is a subsolution up to the exit from a set with
+  compact closure. The error is $O(k^{4/3})$ (`sabr_right_tail_isBigO`), and the same holds for
+  $P(F_T > f_0e^k)$. -/)]
+  MathFinLib.SABR.sabr_right_tail_ge
+
+attribute [blueprint "thm:sabr-far-digital"
+  (title := "The price of a far digital call under absorbed SABR")
+  (uses := ["thm:sabr-right-tail-correction", "def:market"])
+  (statement := /-- In a market with numéraire $1$ whose asset at $T$ is the absorbed SABR forward,
+  driven by Brownian motions with continuous paths, let $0 < \beta < 1$, $-1 < \rho \le 0$ and
+  $\nu, \alpha, f_0, T > 0$. Then minus the logarithm of the price of the digital call with strike
+  $f_0e^k$ is $c_-k^2 + c_{3/2}k^{3/2} + O(k^{4/3})$. The price is $P(F_T > f_0e^k)$ under the law
+  of the model; that this law is a pricing measure of the market is not proved. -/)]
+  MathFinLib.SABR.price_digitalCall_isBigO
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")
