@@ -51,8 +51,8 @@ is exactly that law.
 * [O. Vasicek, *Loan portfolio value*][Vasicek2002]: the one-factor model. The printed equations
   of Vasicek (2002) were not consulted for this module; the statements here were checked against
   the van der Burgt preprint below.
-* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: the preprint's reference
-  for the limiting loss distribution (reprinted as the Wiley chapter
+* [O. Vasicek, *Probability of loss on loan portfolio*][Vasicek1987]: a reference of the
+  preprint for the limiting loss distribution (reprinted as the Wiley chapter
   10.1002/9781119186229.ch17, the form in its reference list). The note was not consulted.
 * [M. J. van der Burgt, *Statistical moments, risk weighting and percentiles of a loss
   distribution of a finite homogeneous credit portfolio; extending the Vasicek
