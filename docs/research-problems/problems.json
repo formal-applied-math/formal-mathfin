@@ -2022,6 +2022,99 @@
           "note": "The question asks for necessary and sufficient conditions, so it is not one proposition. Convex order is in the library (MathFinLib.ConvexOrder); candidate conditions are statable. One instance without a minimum is proved: MathFinLib.exists_not_convexOrder_sum (marginals uniform on {0,0,4}, {0,2,5}, {0,4,6}; corpus entry mf-convex-order-no-minimal-sum)."
         }
       }
+    },
+    {
+      "id": "MF-OP-019",
+      "title": "Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion",
+      "area": "foundations",
+      "tags": [
+        "pathwise-uniqueness",
+        "degenerate-diffusions",
+        "polynomial-diffusions",
+        "stochastic-differential-equations"
+      ],
+      "statement": "Let $n\\geq2$, let $B$ be an $n$-dimensional Brownian motion, and consider\n\n$$dX_t=-c\\,X_t\\,dt+\\sqrt{2\\,(1-|X_t|^2)}\\,dB_t$$\n\nin the closed unit ball of $\\mathbb R^n$. Is pathwise uniqueness true for every $c\\in(0,2(\\sqrt2-1)]$? That is, must two solutions on the same filtered probability space, for the same $B$ and from the same start, be indistinguishable? Prove it, or give a value of $n$ and $c$ in this range with two different solutions.",
+      "statement_origin": "source_question",
+      "background": "Diffusions on a bounded set with a linear drift and a quadratic diffusion matrix are the polynomial models of finance: correlations, portfolio weights and bounded factors. They are simulated and coupled path by path, which needs the noise to determine the path and not only its law.",
+      "mathematical_status": "open",
+      "difficulty": "unassessed",
+      "formalization": {
+        "status": "stated",
+        "scope": "this repository",
+        "declarations": [],
+        "lean_statement": {
+          "status": "stated",
+          "blueprint": "thm:unit-ball-pathwise-uniqueness",
+          "needs": [],
+          "lean": "MathFinLibFrontier.sdePathwiseUniqueOn_unitBall",
+          "note": "Stated with the library's pathwise uniqueness among the solutions with paths in the closed ball (FilteredIto.SDEPathwiseUniqueOn), for both solutions on one filtration. It asserts the positive answer for every n ≥ 2 and every c in the range."
+        }
+      },
+      "known_results": [
+        "The law of a solution is unique for every $c\\geq0$ (Swart 2002, as restated by DeBlassie).",
+        "Pathwise uniqueness holds in dimension one, and in every dimension for $c=0$ and for $c\\geq1$ (Swart 2002, as restated by DeBlassie).",
+        "Pathwise uniqueness holds for $c>2(\\sqrt2-1)\\approx0.83$ (DeBlassie 2004, Theorem 1.1; Larsson and Pulido 2017, Theorem 4.6, with the same threshold for a larger class). Both inequalities are strict, so the endpoint belongs to the question."
+      ],
+      "sources": [
+        {
+          "id": "deblassie-2004",
+          "title": "DeBlassie, Uniqueness for diffusions degenerating at the boundary of a smooth bounded set (Ann. Probab. 32, 2004)",
+          "url": "https://arxiv.org/abs/math/0503590",
+          "date": "2004-10-01",
+          "locator": "Section 5, question 1; Theorem 1.1",
+          "role": "openness",
+          "finding": "Lists the case 0 < c ≤ 2(√2 − 1) for n ≥ 2 as still to be resolved and calls it quite difficult. Theorem 1.1 gives pathwise uniqueness for c > 2(√2 − 1)."
+        },
+        {
+          "id": "larsson-pulido-2017",
+          "title": "Larsson and Pulido, Polynomial diffusions on compact quadric sets (Stochastic Process. Appl. 127, 2017)",
+          "url": "https://arxiv.org/abs/1511.03554",
+          "date": "2016-07-01",
+          "locator": "Theorem 4.6 and Section 4.2",
+          "role": "openness",
+          "finding": "Proves pathwise uniqueness above the same threshold for the polynomial diffusions on the ball, and says that it is not known for arbitrary values of the two parameters."
+        },
+        {
+          "id": "swart-2002",
+          "title": "Swart, Pathwise uniqueness for a SDE with non-Lipschitz coefficients (Stochastic Process. Appl. 98, 2002)",
+          "url": "https://doi.org/10.1016/S0304-4149(01)00140-5",
+          "date": "2002-03-01",
+          "locator": "cited through DeBlassie 2004; the paper itself was not read",
+          "role": "partial_result",
+          "finding": "Uniqueness in law for every c ≥ 0 and pathwise uniqueness for c ≥ 1."
+        }
+      ],
+      "review": {
+        "checked_at": "2026-12-23",
+        "evidence_type": "explicit_open_statement",
+        "latest_openness_evidence_date": "2016-07-01",
+        "resolution_searches": [
+          "OpenAlex: the 18 works that cite Swart (2002) and the 9 that cite DeBlassie (2004)",
+          "Zenodo: \"DeBlassie\", \"unit ball pathwise uniqueness\", \"Swart uniqueness diffusion\"",
+          "arXiv: \"pathwise uniqueness\" with \"unit ball\", \"simplex\", \"Wright-Fisher\", \"polynomial diffusion\"",
+          "web: \"pathwise uniqueness polynomial diffusions unit ball open problem\", \"Swart DeBlassie SDE unit ball resolved\"",
+          "GitHub repositories, code and issues, 2026-12-23: \"pathwise uniqueness unit ball\", \"polynomial diffusion unit ball uniqueness\""
+        ],
+        "nearby_results_checked": [
+          "Xiong and Xu, arXiv:2607.22220 (2026): cyclic catalytic systems in the orthant, not the ball.",
+          "Z. Liu, zenodo.25506992 (2026): systems in the orthant where each noise vanishes with its own coordinate. In the ball one size is shared by all coordinates, and the argument does not carry over as it stands.",
+          "Kumar, arXiv:0904.2629: a drift towards another point of the ball, still for large c.",
+          "Guasoni and Mayerhofer, arXiv:2611.27309 (2026): the simplex, from interior starts, with a boundary that is not reached."
+        ],
+        "conclusion": "No proof and no counterexample was located for this range. This is a dated literature assessment, not a proof of openness."
+      },
+      "related_problems": [
+        "MF-OP-001"
+      ],
+      "issue_number": 1012,
+      "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/1012",
+      "history": [
+        {
+          "date": "2026-12-23",
+          "status": "open",
+          "reason": "Added with its Lean statement after a source and resolution-search review."
+        }
+      ]
     }
   ]
 }
