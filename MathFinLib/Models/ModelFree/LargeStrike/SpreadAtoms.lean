@@ -115,12 +115,12 @@ open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal
 
 /-- The uniform law on an interval of positive width is a probability measure. -/
-lemma isProbabilityMeasure_cond_Ioc {a d : ℝ} (hd : 0 < d) :
+private lemma isProbabilityMeasure_cond_Ioc {a d : ℝ} (hd : 0 < d) :
     IsProbabilityMeasure volume[|Ioc a (a + d)] :=
   cond_isProbabilityMeasure_of_finite (by simp [hd]) measure_Ioc_lt_top.ne
 
 /-- A real sequence with `n + 1 ≤ a n` tends to infinity. -/
-lemma tendsto_atTop_of_natCast_add_one_le {a : ℕ → ℝ} (h : ∀ n : ℕ, (n : ℝ) + 1 ≤ a n) :
+private lemma tendsto_atTop_of_natCast_add_one_le {a : ℕ → ℝ} (h : ∀ n : ℕ, (n : ℝ) + 1 ≤ a n) :
     Tendsto a atTop atTop :=
   tendsto_atTop_mono (fun n ↦ (le_add_of_nonneg_right zero_le_one).trans (h n))
     tendsto_natCast_atTop_atTop
@@ -513,7 +513,7 @@ lemma frequently_exp_le_of_frequently_mul_exp_le (hx : ∀ n : ℕ, (n : ℝ) + 
 
 /-- A rate bound: if `-log δ n / w (x n)` exceeds `a ≥ 0`, the width is at most
 `exp (−a · w (x n))`. -/
-lemma le_exp_of_lt_log_div {n : ℕ} {a : ℝ} (ha : 0 ≤ a) (hδn : 0 < δ n)
+private lemma le_exp_of_lt_log_div {n : ℕ} {a : ℝ} (ha : 0 ≤ a) (hδn : 0 < δ n)
     (hw : 0 < w (x n))
     (h : ENNReal.ofReal a < ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))) :
     δ n ≤ rexp (-a * w (x n)) := by
@@ -534,7 +534,7 @@ lemma le_exp_of_lt_log_div {n : ℕ} {a : ℝ} (ha : 0 ≤ a) (hδn : 0 < δ n)
 
 /-- The converse rate bound: if `-log δ n / w (x n)` is below `a > 0`, the width is at least
 `exp (−a · w (x n))`. -/
-lemma exp_le_of_gt_log_div {n : ℕ} {a : ℝ} (ha : 0 < a) (hδn : 0 < δ n)
+private lemma exp_le_of_gt_log_div {n : ℕ} {a : ℝ} (ha : 0 < a) (hδn : 0 < δ n)
     (hw : 0 < w (x n))
     (h : ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n)) < ENNReal.ofReal a) :
     rexp (-a * w (x n)) ≤ δ n := by
@@ -561,7 +561,7 @@ interval, the tail index of the spread law is the smaller of the tail index `p̂
 which the widths decay along the atoms. The statements
 `tailExpMomentIndex_expSpreadLaw_eq_min` and
 `tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp` are the cases of an exact rate
-`λ = c` and of `λ = ∞`. -/
+`λ = c` with `c > 0` and of `λ = ∞`. -/
 theorem tailExpMomentIndex_expSpreadLaw_eq_liminf (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
     (hx0 : ∀ n, 0 < x n) (hδ : ∀ n, 0 < δ n) (hmono : MonotoneOn w (Ioi 0))
     (hpos : ∀ u, 0 < u → 0 ≤ w u)

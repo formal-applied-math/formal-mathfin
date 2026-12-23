@@ -741,7 +741,9 @@ time read on the second coordinate where that lies in `(0, T]` and `T` elsewhere
 the discounted mean of `ρ`'s positive part before. At `isStockPriceModel_ofLaw` it is a
 stock-price model at the
 rate `r`, and `exists_isStockPriceModel_map_asset_eq` realises a law with finite mean and
-unbounded support as the law at `T` of its asset. -/
+unbounded support as the law at `T` of its asset. If the positive part of `ρ` is not
+integrable the mean is the junk value `0`; every theorem about this market asks the
+integrability. -/
 noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit (ℝ × ℝ) :=
   revealed (ρ.prod volume[|Set.Ioc 0 (T : ℝ)])
     (D := fun ω : ℝ × ℝ ↦ Real.exp (-(r * T)) * max ω.1 0)
