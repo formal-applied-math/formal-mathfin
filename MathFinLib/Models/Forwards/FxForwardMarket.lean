@@ -86,7 +86,12 @@ only if `F = X₀ · P_f / P_d`. No determinism is assumed: the two prices may c
 rate model. At the deterministic bond prices `P_d = e^{−r_d T}`, `P_f = e^{−r_f T}` this is
 `market_covered_interest_parity`, and the ratio is `fxForward X₀ r_d r_f T`. The prices
 are state-price sums (`Market.price_pay_eq_statePricePricing`), and
-`forward_price_from_no_arbitrage` solves for `F`. -/
+`forward_price_from_no_arbitrage` solves for `F`. The library's general bond-forward
+statement `price_bondForward_eq_zero_iff` (`Models/Rates/BondForward.lean`) is the same
+zero-value ratio for any delivered asset, with the two prices left as whatever the market
+says; this theorem is that reading specialized to the spot delivered against the domestic
+and converted-foreign bonds, as `market_covered_interest_parity` specializes the same
+ratio at the deterministic prices. -/
 theorem market_covered_interest_parity_bond_ratio
     {Ω : Type*} [MeasurableSpace Ω] [Fintype Ω] [MeasurableSingletonClass Ω]
     (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]

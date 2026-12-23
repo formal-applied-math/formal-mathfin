@@ -412,7 +412,9 @@ measure (`Market.price`), the forward paying the spot minus `F` at `T` is worth 
 the bond ratio `F = X₀·P_f/P_d`, where `P_d` (≠ 0) is the domestic zero-coupon bond's price and
 `X₀·P_f` prices the spot-delivery claim (the foreign bond converted at spot). The bond prices
 are whatever the market says; no determinism is assumed, and `market_covered_interest_parity`
-is the deterministic-rate instance whose ratio is `fxForward`.
+is the deterministic-rate instance whose ratio is `fxForward`. The library's general
+bond-forward statement `price_bondForward_eq_zero_iff` is the same ratio for any delivered
+asset at market prices; the parity names the FX reading.
 `market_fx_drift_eq_rate_differential`: if the market prices the spot-delivery claim at the
 converted foreign bond `X₀·e^{−r_f t}` and the pricing measure values the same claim as the
 domestic discount factor `e^{−r_d t}` times a lognormal model's expected terminal spot, then

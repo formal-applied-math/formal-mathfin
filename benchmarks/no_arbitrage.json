@@ -620,7 +620,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. market_covered_interest_parity_bond_ratio: forward_price_from_no_arbitrage with the two bond prices left general (P_d != 0), reduced to state-price sums through Market.price_pay_eq_statePricePricing; market_covered_interest_parity is the deterministic-rate instance. market_fx_drift_eq_rate_differential: from expected_terminal_eq_forward (the Gaussian MGF) and the injectivity of Real.exp; the market and the lognormal model are separate hypotheses sharing the spot-claim price, lognormality and the pricing link are hypotheses, and no stochastic differential equation is stated. Axioms-clean."
+        "formalization_scope": "Full formal proof. market_covered_interest_parity_bond_ratio: forward_price_from_no_arbitrage with the two bond prices left general (P_d != 0), reduced to state-price sums through Market.price_pay_eq_statePricePricing; market_covered_interest_parity is the deterministic-rate instance. market_fx_drift_eq_rate_differential: from expected_terminal_eq_forward (the Gaussian MGF) and the injectivity of Real.exp; the market and the lognormal model are separate hypotheses sharing the spot-claim price, lognormality and the pricing link are hypotheses, and no stochastic differential equation is stated. Axioms-clean. The library's general bond-forward statement price_bondForward_eq_zero_iff (MathFinLib/Models/Rates/BondForward.lean) is the same zero-value ratio for any delivered asset at market prices; this entry names the FX reading (spot delivered against the domestic and converted-foreign bonds) and keeps the two bond prices as explicit hypotheses."
       }
     },
     {
