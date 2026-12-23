@@ -65,6 +65,12 @@ theorem generator_eq (A : ι → ℝ) (S : ι → J → ℝ) (g : (ι → ℝ) �
     rw [Finset.sum_comm (s := (Finset.univ : Finset J))]
     exact Finset.sum_congr rfl fun k _ ↦ Finset.mul_sum _ _ _
 
+/-- Functions that agree near `x` have the same drift there. -/
+theorem generator_congr (A : ι → ℝ) (S : ι → J → ℝ) (heq : g =ᶠ[𝓝 x] h) :
+    generator A (fun i k ↦ ∑ m, S i m * S k m) g x
+      = generator A (fun i k ↦ ∑ m, S i m * S k m) h x := by
+  rw [generator_eq, generator_eq, heq.fderiv.fderiv_eq (𝕜 := ℝ), heq.fderiv_eq]
+
 /-- The function `g` of the state is `C²` at `x`, with drift `d` and noise vector `n` there. -/
 structure HasIto (A : ι → ℝ) (S : ι → J → ℝ) (g : (ι → ℝ) → ℝ) (x : ι → ℝ) (d : ℝ) (n : J → ℝ) :
     Prop where
@@ -101,11 +107,6 @@ namespace HasIto
 
 theorem congr (hg : HasIto A S g x d n) (hd : d = e) (hn : ∀ m, n m = q m) :
     HasIto A S g x e q := ⟨hg.1, hg.2.trans hd, fun m ↦ (hg.3 m).trans (hn m)⟩
-
-theorem of_eventuallyEq (hg : HasIto A S g x d n) (heq : h =ᶠ[𝓝 x] g) : HasIto A S h x d n := by
-  refine ⟨hg.1.congr_of_eventuallyEq heq, ?_, fun m ↦ ?_⟩
-  · rw [← hg.2, generator_eq, generator_eq, heq.fderiv.fderiv_eq (𝕜 := ℝ), heq.fderiv_eq]
-  · rw [← hg.3 m, heq.fderiv_eq]
 
 theorem const (c : ℝ) : HasIto A S (fun _ ↦ c) x 0 (fun _ ↦ 0) := by
   refine ⟨contDiffAt_const, ?_, fun m ↦ by simp⟩

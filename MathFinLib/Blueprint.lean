@@ -5296,9 +5296,9 @@ attribute [blueprint "def:sabr-model"
   process $F \ge 0$ is the SABR forward absorbed at zero on $[0,T]$ if $F_0 = f_0$, if almost surely
   $F_t = f_0 + \int_0^t \sigma_s F_s^\beta\,dW_s$ at all times $t \le T$ up to the first zero, and
   if $F$ stays at zero afterwards. The equation holds almost surely, the other
-  conditions on every path. The space, the filtration and the Brownian motions, with continuous
-  paths of $Z$, are part of the data, so this is a weak solution. No statement on the law of $F$ is
-  part of the definition. -/)]
+  conditions on every path. The space, the filtration and the two Brownian motions are given, and
+  $F$ is adapted to that filtration. The paths of $Z$ are assumed continuous. No statement on the
+  law of $F$ is part of the definition. -/)]
   MathFinLib.SABR.IsAbsorbedSABR
 
 attribute [blueprint "thm:sabr-absorbed-existence"

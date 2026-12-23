@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -22,6 +22,12 @@ reaches `k` at a cost of at most `c₋ k² + c_{3/2} k ^ (3 / 2) + O(ξ⁸)`, an
 The formal calculation of Cao and Huang has a tube of width `l ^ (-5 / 8)` and an error
 `O(l ^ (5 / 4))` in the principal eigenvalue, which would give `O(k ^ (5 / 4))` in the tail. Here
 the width is `ξ⁻⁴`, of order `l ^ (-2 / 3)`, and the error proved is `O(k ^ (4 / 3))`.
+
+The width `1 / q` balances two errors. To keep the ratio in the tube costs a rate of order `q²`
+(`InTube.tubeConst`), and in the tube the rate falls short of its supremum by a term of order
+`l² / q` (`InTube.fibreRate_ge`). With `l` of order `ξ⁶` the two agree at `q = ξ⁴`, and both are of
+order `ξ⁸`. The term `κ ξ²` in `l` pays for the error `K₂ (1 + l / q) T` in the logarithm of the
+radius.
 
 ## Main definitions
 
@@ -203,6 +209,12 @@ theorem exists_valid (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ 
     rw [hww] at h8
     linarith
 
+/-- The saturating term `∫₀ᵀ exp (-ξ⁴ t) dt` is at most `1 / ξ⁴`, whatever the maturity. -/
+theorem saturation_le (hξ : 0 < ξ) :
+    (1 - Real.exp (-ξ ^ 4 * T)) / ξ ^ 4 ≤ 1 / ξ ^ 4 := by
+  gcongr
+  linarith [Real.exp_pos (-ξ ^ 4 * T)]
+
 /-- The accumulated error in the logarithm of the radius is of order `ξ²`. -/
 private lemma saturation_order_le (hB : 0 ≤ -ρ * centerConst β ρ) (hκ : 0 ≤ κ) (hξ1 : 1 ≤ ξ)
     (hT : 0 ≤ T) :
@@ -222,10 +234,7 @@ private lemma saturation_order_le (hB : 0 ≤ -ρ * centerConst β ρ) (hκ : 0 
     have h4 := mul_le_mul_of_nonneg_left h2 hκ
     rw [e]
     linarith
-  have hsat : (1 - Real.exp (-ξ ^ 4 * T)) / ξ ^ 4 ≤ 1 / ξ ^ 4 := by
-    gcongr
-    linarith [Real.exp_pos (-ξ ^ 4 * T)]
-  have h1 := mul_le_mul_of_nonneg_left hsat hl0.le
+  have h1 := mul_le_mul_of_nonneg_left (saturation_le (T := T) hξ0) hl0.le
   have h2 := mul_le_mul_of_nonneg_right hlq (by linarith : 0 ≤ T + 1)
   have h3 : order β ρ κ ξ * (1 / ξ ^ 4) = order β ρ κ ξ / ξ ^ 4 := by ring
   linarith
@@ -267,13 +276,6 @@ theorem A₀_sub_A (D : Tube) (m t : ℝ) : D.A₀ t - D.A m t = Real.log 4 + m 
   rw [A₀, A, growth, growth]
   ring
 
-theorem K₂_nonneg {D : Tube} (hD : D.Valid) : 0 ≤ D.K₂ := by
-  have hb := hD.param.hb
-  have hs := hD.param.s₀_pos
-  have hr := hD.param.r_pos
-  rw [K₂, InTube.slopeConst]
-  positivity
-
 /-- **Every large scale reaches its level** if the coefficient of `ξ²` in the order is large. -/
 theorem exists_reach (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν)
     (hα : 0 < α) (hf₀ : 0 < f₀) (hT : 0 < T) (x₀ : ℝ) :
@@ -287,11 +289,8 @@ theorem exists_reach (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ 
   have hB : 0 ≤ -ρ * centerConst β ρ := mul_nonneg hp hc.le
   set K := InTube.slopeConst (-ρ) (singularDrift β) (ratio β ν α ![f₀, 0, 0]) with hK
   set n := Real.log (radiusSq β ρ ν α ![f₀, 0, 0]) / 2 with hn
-  have hKT : 0 ≤ K := by
-    have hb := singularDrift_pos hβ hβ1
-    have hs : 0 < ratio β ν α ![f₀, 0, 0] := ratio_pos hβ1 hν hα hf₀
-    rw [hK, InTube.slopeConst]
-    positivity
+  have hKT : 0 ≤ K := InTube.slopeConst_nonneg (singularDrift_pos hβ hβ1).le
+    (ratio_pos hβ1 hν hα hf₀).le hr
   set κ := (ν ^ 2 * K * (T + 1) + 1) / (ν ^ 2 * (1 - (-ρ) ^ 2) * T) with hκdef
   have hκ : 0 ≤ κ := by positivity
   obtain ⟨Ξ, hΞ⟩ := exists_valid (κ := κ) hβ hβ1 hρ1 hρ0 hν hα hf₀ hκ
@@ -370,7 +369,7 @@ theorem exists_cost_le (hρ0 : ρ ≤ 0) (hT : 0 < T) (hκ : 0 ≤ κ) :
   have hw1 := cube_le_sqrt_order (β := β) hB hκ hξ1
   have hg := g₀_ofScale (ν := ν) (α := α) (f₀ := f₀) hl0
   rw [← hr, ← hBdef] at hg
-  have hk₂ : 0 ≤ k₂ := K₂_nonneg hD
+  have hk₂ : 0 ≤ k₂ := InTube.slopeConst_nonneg hD.param.hb.le hD.param.s₀_pos.le hD.param.r_pos
   have hs : 0 < ratio β ν α ![f₀, 0, 0] := hD.param.s₀_pos
   have hb : 0 < singularDrift β := hD.param.hb
   have hk₁ : 0 < k₁ := by positivity
@@ -385,10 +384,8 @@ theorem exists_cost_le (hρ0 : ρ ≤ 0) (hT : 0 < T) (hκ : 0 ≤ κ) :
     calc order β ρ κ ξ ^ 2 ≤ (L * ξ ^ 6) ^ 2 := by gcongr
       _ = _ := by ring
   have hlE : order β ρ κ ξ ^ 2 * ((1 - Real.exp (-ξ ^ 4 * T)) / ξ ^ 4) ≤ L ^ 2 * ξ ^ 8 := by
-    have hsat : (1 - Real.exp (-ξ ^ 4 * T)) / ξ ^ 4 ≤ 1 / ξ ^ 4 := by
-      gcongr
-      linarith [Real.exp_pos (-ξ ^ 4 * T)]
-    refine le_trans (mul_le_mul_of_nonneg_left hsat (sq_nonneg _)) (le_of_eq_of_le ?_ hlq)
+    refine le_trans (mul_le_mul_of_nonneg_left (saturation_le hξ0) (sq_nonneg _))
+      (le_of_eq_of_le ?_ hlq)
     ring
   -- the cost as a polynomial in the order
   have hcost : (ofScale β ρ ν α f₀ κ ξ).A₀ T + (ofScale β ρ ν α f₀ κ ξ).l

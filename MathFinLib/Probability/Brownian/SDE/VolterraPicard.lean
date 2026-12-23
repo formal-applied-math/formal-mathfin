@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Granville Gu
 -/
 module
 
@@ -23,6 +23,8 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
 * `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
+* `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. If `u(t) ≤ A + C ∫₀ᵗ u` on
+  `[0, T]` and `u` is bounded above there, then `u(t) ≤ A e^{C t}`.
 * `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
 * `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
@@ -34,8 +36,8 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 
 ## Tags
 
-Picard iteration, Volterra inequality, Banach fixed point, stochastic differential equation,
-MSC 60H10
+Picard iteration, Volterra inequality, Gronwall's inequality, Banach fixed point, stochastic
+differential equation, MSC 60H10
 -/
 
 @[expose] public section
@@ -87,6 +89,39 @@ theorem iterate_integral_le {u : ℕ → ℝ≥0 → ℝ} {T : ℝ≥0} {K M : �
     push_cast
     field_simp
     ring
+
+/-- **Gronwall's inequality** for integrals over `(0, t]`. The function `A e^{C t}` solves the
+equality, so the difference `v = u - A e^{C t}` satisfies `v(t) ≤ C ∫₀ᵗ v`, and iterating this gives
+`v ≤ 0`. -/
+theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (hA : 0 ≤ A) (hC : 0 ≤ C)
+    (hu_int : ∀ t, IntegrableOn u (Set.Ioc 0 t) timeMeasure)
+    (huM : ∀ t ≤ T, u t ≤ M)
+    (h : ∀ t ≤ T, u t ≤ A + C * ∫ s in Set.Ioc 0 t, u s ∂timeMeasure) :
+    ∀ t ≤ T, u t ≤ A * Real.exp (C * t) := by
+  have hc (t : ℝ≥0) : IntegrableOn (fun s : ℝ≥0 ↦ A * Real.exp (C * s)) (Set.Ioc 0 t) timeMeasure :=
+    Continuous.integrableOn_Ioc (by fun_prop)
+  have hexp (t : ℝ≥0) : C * ∫ s in Set.Ioc 0 t, A * Real.exp (C * s) ∂timeMeasure
+      = A * Real.exp (C * t) - A := by
+    have hcongr : ∫ x in (0 : ℝ)..t, A * Real.exp (C * (Real.toNNReal x : ℝ))
+        = ∫ x in (0 : ℝ)..t, A * Real.exp (C * x) :=
+      intervalIntegral.integral_congr fun x hx ↦ by
+        rw [Set.uIcc_of_le t.coe_nonneg] at hx
+        simp only [Real.coe_toNNReal _ hx.1]
+    rw [timeMeasure_Ioc_eq_interval (g := fun s : ℝ≥0 ↦ A * Real.exp (C * s)), hcongr,
+      ← intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ A * Real.exp (C * x))
+        (fun x _ ↦ ((hasDerivAt_const_mul C).exp.const_mul A).congr_deriv (by ring))
+        (Continuous.intervalIntegrable (by fun_prop) _ _), mul_zero, Real.exp_zero, mul_one]
+  intro t ht
+  have hv := iterate_integral_le (u := fun _ s ↦ u s - A * Real.exp (C * s)) (T := T) (M := M) hC
+    (fun _ t _ ↦ (hu_int t).sub (hc t))
+    (fun t ht ↦ (sub_le_self _ (mul_nonneg hA (Real.exp_pos _).le)).trans (huM t ht))
+    fun _ t ht ↦ by
+      rw [integral_sub (hu_int t) (hc t), mul_sub, hexp]
+      linarith [h t ht]
+  have hlim : Tendsto (fun n : ℕ ↦ M * ((C * t) ^ n / n.factorial)) atTop (𝓝 0) := by
+    simpa using (FloorSemiring.tendsto_pow_div_factorial_atTop (C * (t : ℝ))).const_mul M
+  exact sub_nonpos.1 (ge_of_tendsto' hlim fun n ↦ hv n t ht)
 
 section Picard
 

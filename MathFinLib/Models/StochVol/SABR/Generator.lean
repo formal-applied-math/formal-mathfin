@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -31,12 +31,14 @@ The ratio with its autonomous equation and the Gaussian radius are used by Cao a
 
 * `volOf`, `sabrDrift`, `sabrNoise`, `sabrState`: the equation of the state `(F, Z, t)`.
 * `lamperti`, `ratio`, `radiusSq`: `X`, `s` and `N`.
+* `timeMoment`: a power of the radius with a factor in time.
 
 ## Main results
 
 * `IsAbsorbedSABR.isSolutionIn`: the state solves its equation while the forward is positive.
 * `hasIto_time`, `hasIto_lamperti`, `hasIto_ratio`, `hasIto_radius`: drift and noise of a
   function of time, of `X`, of the ratio and of a power of the radius.
+* `hasIto_timeMoment`: drift and noise of `e ^ A(t) N ^ (l / 2)`.
 * `noise_orthogonal`: the noises of the ratio and of the radius are orthogonal.
 
 ## References
@@ -243,6 +245,21 @@ theorem radiusSq_pos (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0 < α) (x : Fin 3
   have := volOf_pos hα ν x
   exact mul_pos (by positivity) (quadratic_pos hρ _)
 
+theorem continuous_lamperti (hβ1 : β < 1) : Continuous (lamperti β) := by
+  unfold lamperti stateOfFwd
+  exact ((continuous_apply 0).rpow_const fun _ ↦ Or.inr (by linarith)).div_const _
+
+theorem continuous_ratio (hβ1 : β < 1) (hα : 0 < α) : Continuous (ratio β ν α) := by
+  unfold ratio
+  exact (continuous_const.mul (continuous_lamperti hβ1)).mul
+    ((continuous_volOf _ _).inv₀ fun y ↦ (volOf_pos hα _ y).ne')
+
+theorem continuous_radiusSq (hβ1 : β < 1) : Continuous (radiusSq β ρ ν α) := by
+  have h1 := continuous_lamperti hβ1
+  have h2 := continuous_volOf α ν
+  unfold radiusSq
+  fun_prop
+
 /-- A smooth function of time has no noise. -/
 theorem hasIto_time {x : Fin 3 → ℝ} {ψ ψ' : ℝ → ℝ} {ψ'' : ℝ} (hψ : ContDiffAt ℝ 2 ψ (x 2))
     (h1 : ∀ᶠ y in 𝓝 (x 2), HasDerivAt ψ (ψ' y) y) (h2 : HasDerivAt ψ' ψ'' (x 2)) :
@@ -413,6 +430,50 @@ theorem hasIto_radius (hβ1 : β < 1) (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0
     field_simp
     ring
   · rw [Real.rpow_sub_one hN.ne']
+
+/-! ### Powers of the radius with a factor in time -/
+
+/-- The function `e ^ A(t) N ^ (l / 2)`. The supersolution of the upper bound and the terms of the
+subsolution of the lower bound have this form. -/
+def timeMoment (β ρ ν α : ℝ) (A : ℝ → ℝ) (l : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+  Real.exp (A (x 2)) * radiusSq β ρ ν α x ^ (l / 2)
+
+theorem timeMoment_pos (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0 < α) (A : ℝ → ℝ) (l : ℝ)
+    (x : Fin 3 → ℝ) : 0 < timeMoment β ρ ν α A l x :=
+  mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (radiusSq_pos hρ hν hα x) _)
+
+/-- In terms of the logarithm of the radius, which is `log N / 2`. -/
+theorem timeMoment_eq (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0 < α) (A : ℝ → ℝ) (l : ℝ)
+    (x : Fin 3 → ℝ) : timeMoment β ρ ν α A l x
+      = Real.exp (A (x 2) + l * (Real.log (radiusSq β ρ ν α x) / 2)) := by
+  rw [timeMoment, Real.rpow_def_of_pos (radiusSq_pos hρ hν hα x), ← Real.exp_add]
+  congr 1
+  ring
+
+theorem continuous_timeMoment (hβ1 : β < 1) (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0 < α)
+    {A : ℝ → ℝ} (hA : Continuous A) (l : ℝ) : Continuous (timeMoment β ρ ν α A l) :=
+  ((hA.comp (continuous_apply 2)).rexp).mul
+    ((continuous_radiusSq hβ1).rpow_const fun y ↦ Or.inl (radiusSq_pos hρ hν hα y).ne')
+
+/-- The rate of `e ^ A(t) N ^ (l / 2)` is `A' + ν² fibreRate`, and its noise is a multiple of the
+noise of the radius. -/
+theorem hasIto_timeMoment (hβ1 : β < 1) (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0 < α)
+    (hx : 0 < x 0) {A A' : ℝ → ℝ} {A'' : ℝ} (hA : ContDiffAt ℝ 2 A (x 2))
+    (h1 : ∀ t, HasDerivAt A (A' t) t) (h2 : HasDerivAt A' A'' (x 2)) (l : ℝ) :
+    HasIto (sabrDrift x) (sabrNoise β ρ ν α x) (timeMoment β ρ ν α A l) x
+      ((A' (x 2) + ν ^ 2 * fibreRate (-ρ) (singularDrift β) l (ratio β ν α x))
+        * timeMoment β ρ ν α A l x)
+      (fun m ↦ Real.exp (A (x 2)) * (l / 2 * (radiusSq β ρ ν α x ^ (l / 2) / radiusSq β ρ ν α x))
+        * ![2 * (1 - ρ ^ 2) * volOf α ν x ^ 2 / ν,
+          2 * orthogonalWeight ρ * volOf α ν x * (lamperti β x - ρ * volOf α ν x / ν)] m) := by
+  refine ((hasIto_time (β := β) (ρ := ρ) (ν := ν) (α := α) (x := x)
+    (ψ := fun t ↦ Real.exp (A t)) (ψ' := fun t ↦ Real.exp (A t) * A' t) hA.exp
+    (Eventually.of_forall fun t ↦ (h1 t).exp) ((h1 _).exp.mul h2)).mul
+    (hasIto_radius hβ1 hρ hν hα hx l)).congr ?_ fun m ↦ ?_
+  · simp only [timeMoment, zero_mul, Finset.sum_const_zero, add_zero]
+    ring
+  · simp only [mul_zero, add_zero]
+    ring
 
 /-- The noises of the ratio and of the radius are orthogonal. -/
 theorem noise_orthogonal (hρ : ρ ^ 2 ≤ 1) (hν : 0 < ν) (hα : 0 < α) (c : ℝ) :

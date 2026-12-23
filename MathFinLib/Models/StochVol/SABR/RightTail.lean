@@ -29,7 +29,7 @@ Lamperti coordinate to the volatility is exact, and so is the Gaussian law of th
 given the path of the ratio; the localization in a tube of width `λ ^ (-5 / 8)` and the inversion
 to a tail are formal. The proof with the two comparison functions is not in the paper.
 
-Not proved here: a term of order `k ^ (5 / 4)` or any other term beyond `k ^ (3 / 2)`, the case
+Not proved here: an error smaller than `O(k ^ (4 / 3))`, any term after `k ^ (3 / 2)`, the case
 `ρ > 0`, an expansion of the implied volatility, and the martingale property of the forward.
 
 ## Main results
@@ -39,8 +39,8 @@ Not proved here: a term of order `k ^ (5 / 4)` or any other term beyond `k ^ (3 
 * `sabr_right_tail_ge`: the case `P(F_T ≥ f₀ eᵏ)`, as in the conjecture.
 * `sabr_right_tail`: the same for `P(F_T > f₀ eᵏ)`.
 * `exists_sabr_right_tail`: a space with an absorbed SABR process whose tail has the expansion.
-* `price_digitalCall_eq`, `price_digitalCall_isBigO`: the price of a digital call is a tail
-  probability, and its expansion for far strikes.
+* `price_digitalCall_isBigO`: the expansion of the price of a digital call for far strikes, in a
+  market with numéraire `1`. The price is a tail probability (`price_digitalCall_eq`).
 
 ## References
 
@@ -64,6 +64,7 @@ open scoped NNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {Z Z' F : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {β ν ρ α f₀ : ℝ}
+  {hβ' : 0 ≤ β} {hρ : |ρ| ≤ 1}
 
 /-- **The right tail of absorbed SABR**, with the error `O(k ^ (4 / 3))`, for the probabilities of
 any events between `F_T > f₀ eᵏ` and `F_T ≥ f₀ eᵏ`. The parameters satisfy `β ∈ (0, 1)`,
@@ -72,7 +73,7 @@ theorem sabr_right_tail_isBigO (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F)
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
     {E : ℝ → Set Ω} (hE : ∀ k, {ω | f₀ * Real.exp k < F T ω} ⊆ E k)
     (hE' : ∀ k, E k ⊆ {ω | f₀ * Real.exp k ≤ F T ω}) :
     (fun k : ℝ ↦ -Real.log (μ.real (E k))
@@ -103,7 +104,7 @@ theorem sabr_right_tail_isLittleO (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F)
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
     {E : ℝ → Set Ω} (hE : ∀ k, {ω | f₀ * Real.exp k < F T ω} ⊆ E k)
     (hE' : ∀ k, E k ⊆ {ω | f₀ * Real.exp k ≤ F T ω}) :
     (fun k : ℝ ↦ -Real.log (μ.real (E k))
@@ -126,7 +127,7 @@ theorem sabr_right_tail_ge (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F) :
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F) :
     (fun k : ℝ ↦ -Real.log (μ.real {ω | f₀ * Real.exp k ≤ F T ω})
         - (leadingCoeff β ν ρ T * k ^ 2 + singularCoeff β ν ρ T * k ^ (3 / 2 : ℝ)))
       =o[atTop] fun k ↦ k ^ (3 / 2 : ℝ) :=
@@ -138,7 +139,7 @@ theorem sabr_right_tail (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F) :
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F) :
     (fun k : ℝ ↦ -Real.log (μ.real {ω | f₀ * Real.exp k < F T ω})
         - (leadingCoeff β ν ρ T * k ^ 2 + singularCoeff β ν ρ T * k ^ (3 / 2 : ℝ)))
       =o[atTop] fun k ↦ k ^ (3 / 2 : ℝ) :=
@@ -170,7 +171,7 @@ theorem price_digitalCall_isBigO (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F)
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
     {M : Market Unit Ω} (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) :
     (fun k : ℝ ↦ -Real.log (M.price μ (digitalCall (f₀ * Real.exp k) T))
         - (leadingCoeff β ν ρ T * k ^ 2 + singularCoeff β ν ρ T * k ^ (3 / 2 : ℝ)))

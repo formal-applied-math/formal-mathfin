@@ -39,10 +39,15 @@ are is not known; the pilot measures it for one area.
 
 Of 40 random arXiv papers older than December 2023, 32 have a usable HTML page. Of the 470 arXiv papers placed
 in ruin theory and insurance, 440 have one. In those the reader (`mathfin_corpus.statements`) found 3,855
-theorems, propositions, lemmas and corollaries, all but two with their number; 2,663 with a proof, and 1,979
+theorems, propositions, lemmas and corollaries, all but two with their number; 2,948 with a proof, and 1,979
 linked to another statement of the paper by the author's own references. In 170 of the proofs the author marks
-no end, so the reader stops at the next heading or statement; the record says so. How often the reader is wrong
-is not measured yet; that is step 2 of the pilot.
+no end, so the reader stops at the next heading or statement; the record says so.
+
+**How often the reader is wrong** (100 results compared with the papers, 2026-12-23). No formula in a statement
+was wrong. Some numbers differ from the printed ones, because arXiv's HTML numbers a few papers differently. The
+first 60 showed proofs that were missed, given to a definition, or left inside the statement. After the repair,
+a fresh 40 had two missed proofs, one bare reference read as a proof (now marked as such) and none given to the
+wrong result. The error rate of the OCR is still to be measured.
 
 **OCR is measured before it is trusted.** It is run on arXiv papers whose LaTeX we have, and its error rate per
 formula is reported. An OCR statement reaches an issue only after a second reading against the image of the page.

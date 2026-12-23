@@ -145,6 +145,9 @@ def singularDrift (β : ℝ) : ℝ := β / (2 * (1 - β))
 theorem singularDrift_nonneg (hβ : 0 ≤ β) (hβ1 : β < 1) : 0 ≤ singularDrift β :=
   div_nonneg hβ (by linarith)
 
+theorem singularDrift_pos (hβ : 0 < β) (hβ1 : β < 1) : 0 < singularDrift β :=
+  div_pos hβ (by linarith)
+
 /-- The state `F ^ (1 - β) / (1 - β)` as a function of the forward. -/
 def stateOfFwd (β f : ℝ) : ℝ := f ^ (1 - β) / (1 - β)
 

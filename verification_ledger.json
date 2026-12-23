@@ -1119,9 +1119,9 @@
     "mf-bates-characteristic-function": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.4,
-      "input_hash": "0045d8186217ccbe6beaf2034c4c8a3ac182692ce8740a1ac64cd224cc9e59cf",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 3.5,
+      "input_hash": "87147825feb4f6e76117baafd06b83e91fea4ab5d8ac8e18468be004519aa05f",
+      "verified_at_commit": "38b5201"
     },
     "mf-bermudan-sandwich": {
       "benchmark_file": "american_options.json",
@@ -4976,9 +4976,9 @@
     "mf-heston-characteristic-function": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.4,
-      "input_hash": "b6d4c5d6c31611c373401e103aa2bb6a32c919708b62b0c28df9d5eda78bd802",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 2.2,
+      "input_hash": "2b6fbec3f52a7e429c15ab8d79d994a11c595491e2a63c05da37c04e84f77d43",
+      "verified_at_commit": "38b5201"
     },
     "mf-heston-linear-flow-real-moment": {
       "benchmark_file": "black_scholes.json",
@@ -7335,16 +7335,16 @@
     "mf-sabr-absorbed-exists-unique": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.8,
-      "input_hash": "f9f2660db1b09c17d2faba168291b68fd874f5072aeed9f2686dd5618267e97b",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 2.1,
+      "input_hash": "1a240b226f568afbf6c6458d09341aaed03d1824f74bc4c29b54ae953344b706",
+      "verified_at_commit": "38b5201"
     },
     "mf-sabr-absorbed-right-tail": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-23",
-      "elapsed_s": 3.0,
-      "input_hash": "36b0d7923da60e4b882354e861ac5d0e2f70a6c728d71cc519f2bdec89b349ac",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 2.3,
+      "input_hash": "a3a454a14dc0443cf7d980d86e0e8fc3f81fa75332ad18e2acd3d1b2102569b4",
+      "verified_at_commit": "38b5201"
     },
     "mf-sabr-atm-black76-price": {
       "benchmark_file": "black_scholes.json",
@@ -7468,9 +7468,9 @@
     "mf-sde-picard-pathwise": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-12-23",
-      "elapsed_s": 4.2,
-      "input_hash": "ad281e98076acbf9a23c04dc28cc740e0a22598107d66766eedca2776626db6e",
-      "verified_at_commit": "fd33ca67"
+      "elapsed_s": 2.2,
+      "input_hash": "919980b5f458b27e407ca4468dda9ad85f819876554906d7bd5c89c5fc400b36",
+      "verified_at_commit": "38b5201"
     },
     "mf-second-FTAP-single-period": {
       "benchmark_file": "binomial.json",
@@ -9141,16 +9141,16 @@
     "sc-feynman-kac-heston": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.5,
-      "input_hash": "c7e5adca953591f93b08c47de23d20722d1a518d8b4f7777996da93a0653d6bb",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 2.2,
+      "input_hash": "af1f42ff17929838e5f448cab27c0ce32141dc4a6b1f35ac5a21093a8cc27194",
+      "verified_at_commit": "38b5201"
     },
     "sc-feynman-kac-sde-solution": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.7,
-      "input_hash": "ee45f439aa81351642a1544dbfa68d8267e5b6e18056e56a181b3493bcb069d1",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 2.1,
+      "input_hash": "9ef7360d38db8a42da284651195409892bfb219fffea818451239d2bf367d3df",
+      "verified_at_commit": "38b5201"
     },
     "sc-feynman-kac-variable-coefficient": {
       "benchmark_file": "stochastic_calculus.json",
@@ -9169,9 +9169,9 @@
     "sc-heston-discounted-pricing-equation": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.5,
-      "input_hash": "cb0735d74c350d17c118ae4bba7cc10222e9e9aacc185d608317fcc7b40b71f6",
-      "verified_at_commit": "9d0e35fa"
+      "elapsed_s": 2.2,
+      "input_hash": "7f233c4ae909137c9b92c408e60f3342624857e7159b5e0f28b3cd7c68c147c2",
+      "verified_at_commit": "38b5201"
     },
     "sc-ito-brownian-family-kernel-energy": {
       "benchmark_file": "stochastic_calculus.json",
@@ -9603,9 +9603,9 @@
     "sc-reflected-sde-strong-solution": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 3.0,
-      "input_hash": "bdee8e5fc0524ca13b249f75a51a5cd6ed3babbdb2af80cba2d8e3bfe309fafb",
-      "verified_at_commit": "fd33ca67"
+      "elapsed_s": 2.1,
+      "input_hash": "93f1003a9f577be5e7b728e222b7bc16ecace0b46d2c44bec41824b5a92f00f0",
+      "verified_at_commit": "38b5201"
     },
     "sc-riemann-stieltjes-against-ito": {
       "benchmark_file": "stochastic_calculus.json",
@@ -9617,16 +9617,16 @@
     "sc-sde-existence-any-horizon": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.7,
-      "input_hash": "b1fcf722c8ef80077f05c5001c543d88446f0aedaf0663970a14e16ac6b7e36a",
-      "verified_at_commit": "fd33ca67"
+      "elapsed_s": 2.1,
+      "input_hash": "80499dca46a014f8d5f1613f1ffd340382b0b37987b376f36922b984f5404e4d",
+      "verified_at_commit": "38b5201"
     },
     "sc-sde-strong-solution-any-horizon": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.6,
-      "input_hash": "9cba8d240c58311dc41165768c2d08a57db4e092c40ab38eef6bd8b7e1d8fb0b",
-      "verified_at_commit": "fd33ca67"
+      "elapsed_s": 2.1,
+      "input_hash": "fccdbb654fec3169b3d62bc59282780e3add8528d7f024d254451cff618db89b",
+      "verified_at_commit": "38b5201"
     },
     "sc-semimartingale-integral": {
       "benchmark_file": "stochastic_calculus.json",
@@ -9736,9 +9736,9 @@
     "sc-thm-8.2.5": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 6.2,
-      "input_hash": "05cff2a9262b57cb1984c9325d5054522bae0a8ee2b00c134af76135fe4638c4",
-      "verified_at_commit": "fd33ca67"
+      "elapsed_s": 2.1,
+      "input_hash": "674ffbdcb1ed74fd5dbfdb9a4d942ab2d1c9e0c802a08da0b2b17caad0e40dce",
+      "verified_at_commit": "38b5201"
     },
     "sc-thm-9.1.1": {
       "benchmark_file": "stochastic_calculus.json",
@@ -9778,9 +9778,9 @@
     "sde-picard-existence-uniqueness": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 2.7,
-      "input_hash": "b9867f2a66315feddaf61ce4ff4aa7a6c93046886db6cd13932b136226d5db6e",
-      "verified_at_commit": "fd33ca67"
+      "elapsed_s": 2.1,
+      "input_hash": "cf011f06f45c8bdf553c311e10728e42e180ef5b1d013d7aad6f489edfcfed4d",
+      "verified_at_commit": "38b5201"
     }
   }
 }

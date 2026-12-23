@@ -25,14 +25,11 @@ then for the local integral.
 
 ## Main results
 
-* `PathwiseSquareIntegrable.add`, `PathwiseSquareIntegrable.sub`,
-  `PathwiseSquareIntegrable.const_mul`: the class of integrands is a vector space.
+* `PathwiseSquareIntegrable.const_mul`: a multiple of an integrand is an integrand.
 * `localItoMod_linearCombination`: if `χ = a σ + b ψ` almost everywhere, then almost surely the
   integral of `χ` is the same combination of the integrals of `σ` and `ψ`, at all times at once.
-* `localItoMod_add`, `localItoMod_sub`, `localItoMod_const_mul`, `localItoMod_congr`: the special
-  cases.
-* `sum_localItoMod_linearCombination`: the same for the sum of the integrals against the members of
-  a Brownian family.
+* `localItoMod_const_mul`, `localItoMod_congr`: the special cases of a constant factor and of equal
+  integrands.
 * `itoContinuousMod_linearCombination`, `itoContinuousMod_smul_ae`: linearity in the kernel of the
   `L²` integral with continuous paths.
 * `itoContinuousMod_correlated`, `localItoMod_correlated`: the two integrals against the correlated
@@ -68,20 +65,6 @@ lemma PathwiseSquareIntegrable.memLp (hσ : PathwiseSquareIntegrable ℱ T σ) (
     MemLp (fun s ↦ σ s ω) 2 (timeMeasureT T) :=
   (memLp_two_iff_integrable_sq ((hσ.predictable.mono ℱ.predictable_le_prod).comp_measurable
     measurable_prodMk_right).aestronglyMeasurable).mpr (hσ.integrable_sq ω)
-
-/-- The sum of two integrands is an integrand. -/
-theorem PathwiseSquareIntegrable.add (hσ : PathwiseSquareIntegrable ℱ T σ)
-    (hψ : PathwiseSquareIntegrable ℱ T ψ) :
-    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω + ψ s ω where
-  predictable := StronglyMeasurable.add hσ.predictable hψ.predictable
-  integrable_sq ω := ((hσ.memLp ω).add (hψ.memLp ω)).integrable_sq
-
-/-- The difference of two integrands is an integrand. -/
-theorem PathwiseSquareIntegrable.sub (hσ : PathwiseSquareIntegrable ℱ T σ)
-    (hψ : PathwiseSquareIntegrable ℱ T ψ) :
-    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω - ψ s ω where
-  predictable := StronglyMeasurable.sub hσ.predictable hψ.predictable
-  integrable_sq ω := ((hσ.memLp ω).sub (hψ.memLp ω)).integrable_sq
 
 /-- A multiple of an integrand is an integrand. -/
 theorem PathwiseSquareIntegrable.const_mul (a : ℝ) (hσ : PathwiseSquareIntegrable ℱ T σ) :
@@ -168,26 +151,6 @@ theorem localItoMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
   have hc := le_energyStop_of_lt hχ n ht (hn.2.2.trans_lt (lt_add_one _))
   rw [h₁ n t ht hs, h₂ n t ht hp, h₃ n t ht hc, h₄ n t ht hs hp hc]
 
-/-- The local Itô integral of a sum is the sum of the integrals. -/
-theorem localItoMod_add (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
-    (hψ : PathwiseSquareIntegrable ℱ T ψ)
-    (hadd : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω + ψ s ω) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hadd t ω = localItoMod hB hσ t ω + localItoMod hB hψ t ω := by
-  simpa only [one_mul] using localItoMod_linearCombination hB hBc hσ hψ hadd 1 1
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)
-
-/-- The local Itô integral of a difference is the difference of the integrals. -/
-theorem localItoMod_sub (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
-    (hψ : PathwiseSquareIntegrable ℱ T ψ)
-    (hsub : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω - ψ s ω) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hsub t ω = localItoMod hB hσ t ω - localItoMod hB hψ t ω := by
-  filter_upwards [localItoMod_linearCombination hB hBc hσ hψ hsub 1 (-1)
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)] with ω h t ht
-  rw [h t ht]
-  ring
-
 /-- The local Itô integral is homogeneous. -/
 theorem localItoMod_const_mul (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (a : ℝ) (hσ : PathwiseSquareIntegrable ℱ T σ)
@@ -208,20 +171,6 @@ theorem localItoMod_congr (hB : IsFilteredPreBrownian B ℱ μ)
     (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs]; ring)] with ω h t ht
   rw [h t ht]
   ring
-
-/-- Linearity for the sum of the integrals against the members of a Brownian family. -/
-theorem sum_localItoMod_linearCombination {J : Type*} [Fintype J] {W : J → ℝ≥0 → Ω → ℝ}
-    (hW : CommonNoise.IsBrownianFamily W ℱ μ) (hWc : ∀ j ω, Continuous fun t ↦ W j t ω)
-    {f g h : J → ℝ≥0 → Ω → ℝ} (hf : ∀ j, PathwiseSquareIntegrable ℱ T (f j))
-    (hg : ∀ j, PathwiseSquareIntegrable ℱ T (g j)) (hh : ∀ j, PathwiseSquareIntegrable ℱ T (h j))
-    (a b : ℝ) (hfg : ∀ j, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, h j s ω = a * f j s ω + b * g j s ω) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, ∑ j, localItoMod (hW.filtered j) (hh j) t ω
-      = a * ∑ j, localItoMod (hW.filtered j) (hf j) t ω
-        + b * ∑ j, localItoMod (hW.filtered j) (hg j) t ω := by
-  filter_upwards [ae_all_iff.mpr fun j ↦ localItoMod_linearCombination (hW.filtered j) (hWc j)
-    (hf j) (hg j) (hh j) a b (hfg j)] with ω hω t ht
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun j _ ↦ hω j t ht
 
 end Linear
 

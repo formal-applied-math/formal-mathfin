@@ -8,18 +8,18 @@ module
 public import MathFinLib
 
 /-!
-# Using the library: a far digital quoted off the leading-order wing
+# Using the library: the leading term of the SABR tail as a proxy for a far digital
 
 A desk models a forward rate by SABR, absorbed at zero, with negative correlation. It sells digital
-calls: one unit is paid at `T` if the forward is above the strike `f₀ eᵏ`. For strikes far above the
-quoted ones it uses the leading-order wing: the price is `exp (-c₋ k²)`, with
-`c₋ = (1 - β)² / (2 ν² T (1 - ρ²))`. The square of the log-moneyness is the right leading term. By
-which factor is the quote too high?
+calls: one unit is paid at `T` if the forward is above the strike `f₀ eᵏ`. Take the first term of
+the tail expansion alone, `exp (-c₋ k²)` with `c₋ = (1 - β)² / (2 ν² T (1 - ρ²))`, as a proxy for a
+far digital. It is a tail estimate, not a quoted price. By which factor does it exceed the model
+price far from the money?
 
-The factor has no bound, and no exponential in `k` bounds it: for every `c` the quote is more than
-`e ^ (c k)` times the model price once the strike is far enough (`quote_exceeds`). The reason is the
-next term. The logarithm of the factor is `c_{3/2} k ^ (3 / 2)` up to `O(k ^ (4 / 3))`
-(`log_quote_sub_log_price`), with `c_{3/2} = √(2 β) (1 - β) |ρ| / (ν (1 - ρ²) √T)`.
+The factor has no bound, and no exponential in `k` bounds it: for every `c` the proxy is more than
+`e ^ (c k)` times the model price once the strike is far enough (`leadingWing_exceeds`). The reason
+is the next term. The logarithm of the factor is `c_{3/2} k ^ (3 / 2)` up to `O(k ^ (4 / 3))`
+(`log_leadingWing_sub_log_price`), with `c_{3/2} = √(2 β) (1 - β) |ρ| / (ν (1 - ρ²) √T)`.
 
 **Illustrative.** `β = 1 / 2`, `ρ = -1 / 2`, `ν = 1` and `T = 1` give `c₋ = 1 / 6` and
 `c_{3/2} = 1 / 3` (`desk_coefficients`). The missing term alone is a factor between `1.39` and `1.4`
@@ -33,13 +33,13 @@ carries the model.
 * `MathFinLib.SABR.price_digitalCall_isBigO`: the price of the digital call for far strikes.
 * `MathFinLib.SABR.price_digitalCall_eq`: the price is the probability that the forward is above the
   strike.
-* `MathFinLib.SABR.exists_sabr_right_tail`: the model exists, and its tail has the expansion.
+* `MathFinLib.SABR.exists_space_isAbsorbedSABR`: some probability space carries the model.
 
 ## Limits
 
 The numbers at `k = 1` and `k = 4` are the size of one term of an expansion for `k → ∞`. They are
-not bounds on the error of the quote at these strikes: the constant in `O(k ^ (4 / 3))` is not
-computed. Multiplying the quote by `exp (-c_{3/2} k ^ (3 / 2))` removes this term, and what remains
+not bounds on the error of the proxy at these strikes: the constant in `O(k ^ (4 / 3))` is not
+computed. Multiplying the proxy by `exp (-c_{3/2} k ^ (3 / 2))` removes this term, and what remains
 may still grow. The numéraire is `1`, and the price is the expectation under the law of the model;
 that the forward is a martingale under it is not proved.
 
@@ -61,44 +61,45 @@ open scoped NNReal
 
 namespace MathFinLibExamples.FarStrikeDigital
 
-/-- The desk's quote for the digital call with strike `f₀ eᵏ`: the leading-order wing. -/
-noncomputable def wingQuote (β ν ρ T k : ℝ) : ℝ := Real.exp (-(leadingCoeff β ν ρ T * k ^ 2))
+/-- The proxy for the digital call with strike `f₀ eᵏ`: the leading term of the tail alone. -/
+noncomputable def leadingWing (β ν ρ T k : ℝ) : ℝ := Real.exp (-(leadingCoeff β ν ρ T * k ^ 2))
 
 section Model
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {Z Z' F : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {β ν ρ α f₀ : ℝ}
+  {hβ' : 0 ≤ β} {hρ : |ρ| ≤ 1}
 
-/-- **The error of the quote, in logarithms.** It is `c_{3/2} k ^ (3 / 2)` up to
+/-- **The error of the proxy, in logarithms.** It is `c_{3/2} k ^ (3 / 2)` up to
 `O(k ^ (4 / 3))`. -/
-theorem log_quote_sub_log_price (h : IsBrownianFamily ![Z, Z'] ℱ μ)
+theorem log_leadingWing_sub_log_price (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F)
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
     {M : Market Unit Ω} (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) :
-    (fun k : ℝ ↦ Real.log (wingQuote β ν ρ T k)
+    (fun k : ℝ ↦ Real.log (leadingWing β ν ρ T k)
         - Real.log (M.price μ (digitalCall (f₀ * Real.exp k) T))
         - singularCoeff β ν ρ T * k ^ (3 / 2 : ℝ)) =O[atTop] fun k ↦ k ^ (4 / 3 : ℝ) := by
   refine (price_digitalCall_isBigO h hZc hZc' hβ hβ1 hρ1 hρ0 hν hα hf₀ hT hF hN hM).congr_left
     fun k ↦ ?_
-  rw [wingQuote, Real.log_exp]
+  rw [leadingWing, Real.log_exp]
   ring
 
-/-- **The quote is too high by more than any exponential factor.** For every `c`, once the strike is
-far enough, the quote is more than `e ^ (c k)` times the model price. -/
-theorem quote_exceeds (h : IsBrownianFamily ![Z, Z'] ℱ μ)
+/-- **The proxy is too high by more than any exponential factor.** For every `c`, once the strike is
+far enough, the proxy is more than `e ^ (c k)` times the model price. -/
+theorem leadingWing_exceeds (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ < 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
-    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F)
+    (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
     {M : Market Unit Ω} (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) (c : ℝ) :
     ∀ᶠ k in atTop, Real.exp (c * k) * M.price μ (digitalCall (f₀ * Real.exp k) T)
-      < wingQuote β ν ρ T k := by
+      < leadingWing β ν ρ T k := by
   have hs := singularCoeff_pos hβ hβ1 (by nlinarith) hρ0.ne hν (NNReal.coe_pos.2 hT)
   set s := singularCoeff β ν ρ T
   obtain ⟨C, hC⟩ :=
-    (log_quote_sub_log_price h hZc hZc' hβ hβ1 hρ1 hρ0.le hν hα hf₀ hT hF hN hM).bound
+    (log_leadingWing_sub_log_price h hZc hZc' hβ hβ1 hρ1 hρ0.le hν hα hf₀ hT hF hN hM).bound
   -- the term of order `3 / 2` beats those of orders `4 / 3` and `1`
   have hlim : Tendsto (fun k : ℝ ↦ |C| * k ^ (-(1 / 6) : ℝ) + |c| * k ^ (-(1 / 2) : ℝ)) atTop
       (nhds (|C| * 0 + |c| * 0)) :=
@@ -117,7 +118,7 @@ theorem quote_exceeds (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     0 ≤ M.price μ (digitalCall (f₀ * Real.exp k) T)).eq_or_lt with h0 | h0
   · rw [← h0, mul_zero]
     exact Real.exp_pos _
-  · have hw : 0 < wingQuote β ν ρ T k := Real.exp_pos _
+  · have hw : 0 < leadingWing β ν ρ T k := Real.exp_pos _
     rw [← Real.log_lt_log_iff (mul_pos (Real.exp_pos _) h0) hw,
       Real.log_mul (Real.exp_pos _).ne' h0.ne', Real.log_exp]
     linarith
@@ -166,7 +167,7 @@ theorem missing_factor_four : 14 < Real.exp (1 / 3 * (4 : ℝ) ^ (3 / 2 : ℝ)) 
       (by norm_num)
 
 /-- **The conclusion for a forward of 4%.** Some space carries the model with `β = 1 / 2`,
-`ρ = -1 / 2`, `ν = 1`, `T = 1`, `f₀ = α = 1 / 25`, and there, for each `c`, the quote
+`ρ = -1 / 2`, `ν = 1`, `T = 1`, `f₀ = α = 1 / 25`, and there, for each `c`, the proxy
 `exp (-k² / 6)` exceeds the probability of `F_T > f₀ eᵏ` by more than the factor `e ^ (c k)` once
 `k` is large enough. -/
 theorem desk_checked :
@@ -186,10 +187,10 @@ theorem desk_checked :
       numeraire_pos := fun _ _ ↦ one_pos
       asset_adapted := fun _ ↦ hF.adapted
       numeraire_adapted := fun _ ↦ stronglyMeasurable_const }
-  have hq := quote_exceeds h hZc hZc' (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hq := leadingWing_exceeds h hZc hZc' (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     one_pos (by norm_num) (by norm_num) one_pos hF (M := M) (fun _ _ ↦ rfl) rfl c
   filter_upwards [hq] with k hk
-  rw [price_digitalCall_eq hF (M := M) (fun _ _ ↦ rfl) rfl, wingQuote, NNReal.coe_one,
+  rw [price_digitalCall_eq hF (M := M) (fun _ _ ↦ rfl) rfl, leadingWing, NNReal.coe_one,
     desk_coefficients.1] at hk
   convert hk using 2
   ring

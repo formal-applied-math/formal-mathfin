@@ -80,14 +80,12 @@ theorem eq_of_volterra (hg : Continuous (Function.uncurry g)) (hK : 0 ≤ K)
   have hc : Continuous fun s ↦ |x s - y s| := by fun_prop
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := R)).exists_bound_of_continuousOn
     hc.continuousOn
-  have hb := iterate_integral_le (u := fun _ s ↦ |x s - y s|) (T := R) (M := M) hK
-    (fun _ _ _ ↦ integrableOn_Ioc_of_continuousOn hc.continuousOn)
-    (fun s hs ↦ (le_abs_self _).trans (hM s ⟨zero_le, hs⟩)) fun _ s hs ↦ by
-      rw [h1 s hs, h2 s hs, add_sub_add_left_eq_sub]
-      exact abs_integral_sub_le hg hL hx hy hs
-  have hlim : Tendsto (fun n : ℕ ↦ M * ((K * t) ^ n / n !)) atTop (𝓝 0) := by
-    simpa using (FloorSemiring.tendsto_pow_div_factorial_atTop (K * (t : ℝ))).const_mul M
-  have h0 : |x t - y t| ≤ 0 := ge_of_tendsto' hlim fun n ↦ hb n t ht
+  have h0 := gronwall_timeMeasure (u := fun s ↦ |x s - y s|) (A := 0) le_rfl hK
+    (fun _ ↦ integrableOn_Ioc_of_continuousOn hc.continuousOn)
+    (fun s hs ↦ (le_abs_self _).trans (hM s ⟨zero_le, hs⟩)) (fun s hs ↦ by
+      rw [zero_add, h1 s hs, h2 s hs, add_sub_add_left_eq_sub]
+      exact abs_integral_sub_le hg hL hx hy hs) t ht
+  rw [zero_mul] at h0
   exact sub_eq_zero.1 (abs_nonpos_iff.1 h0)
 
 /-- The Picard iterates of `x_t = p_t + ∫₀ᵗ g(s, x_s) ds`, from the start `p`. -/

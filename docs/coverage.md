@@ -466,13 +466,13 @@ tube, used up to the exit from a set with compact closure, bounds it from below.
 comparison theorem for any diffusion in an open set, up to the exit from it
 (`IsSolutionIn.lintegral_le`, `IsSolutionIn.le_mul_measureReal`).
 
-Not proved: a term of order `k^{5/4}` or any later term, the case `ρ > 0`, an expansion of the
-implied volatility, that the forward is a martingale, and that solutions on different spaces have the
-same law.
+Not proved: an error smaller than `O(k^{4/3})`, any term after `k^{3/2}`, the case `ρ > 0`, an
+expansion of the implied volatility, that the forward is a martingale, and that solutions on different
+spaces have the same law.
 
-The [worked example](../MathFinLibExamples/Applications/FarStrikeDigital.lean) prices a far digital
-call off the leading term alone, with `ρ < 0`. For each `c` the quote is too high by more than the
-factor `e^(ck)` once `k` is large enough.
+The [worked example](../MathFinLibExamples/Applications/FarStrikeDigital.lean) takes the leading
+term alone as a proxy for a far digital call, with `ρ < 0`. For each `c` the proxy exceeds the model
+price by more than the factor `e^(ck)` once `k` is large enough.
 
 ### The SABR model absorbed at zero (2026-12-23)
 
@@ -481,9 +481,9 @@ One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-exists-u
 `AbsorbedPath`) and `Probability/Brownian/Ito/Filtered/` (`LocalItoLinear`, `ItoUntilExit`,
 `BrownianFamilySpace`).
 
-The library had formulas for the SABR smile and no SABR process. `SABR.IsAbsorbedSABR` is the
-process of the SDE, stopped at its first zero, on any filtered space with two independent Brownian
-motions. No integrability and no property of the law is part of the definition.
+The library had formulas for the SABR smile and no SABR process. `SABR.IsAbsorbedSABR` says that a
+process solves the SDE until its first zero and stays there, on any filtered space with two
+independent Brownian motions. No integrability and no property of the law is part of the definition.
 
 Proved, for `0 ≤ β < 1`, `|ρ| ≤ 1`, `f₀ > 0`, every `ν` and `α`, and Brownian motions with
 continuous paths:
