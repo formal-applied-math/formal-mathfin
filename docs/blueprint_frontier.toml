@@ -493,6 +493,31 @@ uses = ["thm:cramer-lundberg-claims"]
 area = "risk/insurance"
 
 [[node]]
+label = "thm:exponential-ruin-bound"
+title = "The exponential bound on ruin"
+statement = "If a surplus X is adapted with right-continuous paths and starts at u ≥ 0, and exp(−γX) is a supermartingale for some γ > 0, then the probability that X is ever negative is at most exp(−γu). The bounds for independent gains and for Poisson claims, both proved, become corollaries."
+uses = ["thm:doob-maximal-inequality"]
+core = ["mf-lundberg-inequality-random-walk", "mf-cramer-lundberg-continuous-time-ruin-bound"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:subexponential-ruin"
+title = "Ruin with subexponential claims"
+statement = "For a random walk whose independent, identically distributed steps have mean −m < 0 and a subexponential integrated tail, the probability that its supremum exceeds u is asymptotic to (1/m)∫_u^∞ P(step > x) dx. For claims of mean μ with a subexponential integrated-tail law B₀, arriving at the times of a Poisson process of rate λ against a premium rate c with ρ = λμ/c < 1, the ruin probability from u is asymptotic to ρ/(1 − ρ)·B₀((u, ∞))."
+uses = ["thm:cramer-lundberg-claims", "thm:poisson-interarrival-iid"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:ruin-risky-investment"
+title = "Ruin when the reserve is in a risky asset"
+statement = "Let the reserve be invested in a geometric Brownian motion of return a and volatility σ > 0, with a bounded nonnegative premium rate and positive claims ξ arriving at the times of a Poisson process, and put β = 2a/σ² − 1. If β > 0 and E[ξ^{β+δ}] is finite for some δ > 0, the ruin probability from u lies between two positive multiples of u^{−β} for large u. If β ≤ 0, some E[ξ^δ] with δ > 0 is finite and the claims are unbounded, ruin is certain from every u."
+uses = ["def:gbm", "def:poisson-process", "thm:cramer-lundberg-claims"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
 label = "thm:expected-signature-moment-problem"
 title = "Expected signature of stopped Brownian motion"
 statement = "Open (MF-OP-009): whether the expected signature of Brownian motion stopped at the exit time of a bounded C^{2,α} domain determines the law of its signature."
