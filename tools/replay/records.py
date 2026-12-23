@@ -1,6 +1,7 @@
 """Compare shared records with the base. Also runs in the author's offline workspace."""
 from __future__ import annotations
 
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -33,6 +34,46 @@ def preserved(path: str, before: str, after: str, job: dict) -> bool:
     owned = set(allowed.get(path, ()))
     new = iter(re.findall(pattern, after, re.M))
     return all(name in new for name in re.findall(pattern, before, re.M) if name not in owned)
+
+
+# Commands that run code while Lean compiles, add an axiom or loosen a check. Mathematics needs none
+# of them. The verifier's second container is the guarantee. This refuses them before any Lean run.
+COMMANDS = re.compile(r"""(?<![\w.'])(?:
+    run_(?:cmd|elab|tac|meta) | by_elab | eval_expr | (?:builtin_)?initialize | macro(?:_rules)? | elab(?:_rules)?
+  | syntax | binder_predicate | (?:declare|register)_\w+ | d?simproc(?:_decl)? | unsafe | implemented_by | extern
+  | csimp | axiom | sorryAx | (?:ofR|r)educe(?:Bool|Nat) | trustCompiler | include_str | meta | Meta | IO | Lean
+  | Elab | Qq )(?![\w'])
+  | \#(?:eval|exit|widget|html|check|synth|reduce|help|find|conv|simp|lint|print(?!\ axioms\b))\b!?
+  | \+\s*native\b | (?<![\w'])(?:r\#*|[smf]!)" | «[^»\n]*["/-] | @\[[^\]]*\b(?:builtin_)?init\b""", re.X)
+OPTIONS = re.compile(r"set_option\s+(?!linter\.|maxHeartbeats\b|maxRecDepth\b|synthInstance\.|simprocs\b"
+                     r"|autoImplicit\s+false\b)(\S+)")
+PIN = re.compile(r"/--\s+info:\s+'(\S+)'\s+(?:depends\s+on\s+axioms:\s+\[([^\]]*)\]|does\s+not\s+depend\s+on\s+any\s+"
+                 r"axioms)\s*-/\s*#guard_msgs(?:\s+\(whitespace\s+:=\s+lax\))?\s+in\s+#print\s+axioms\s+(\S+)")
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def commands(path: str, before: str, after: str, strip) -> str:
+    """What a contribution adds that no contribution may. ``strip`` removes comments, keeping lines."""
+    old = set(strip(before).splitlines())
+    lines = [(n, line) for n, line in enumerate(strip(after).splitlines(), 1) if line not in old]
+    found = [f"line {n}: {m[0].strip()}" for n, line in lines
+             for m in (*COMMANDS.finditer(line), *OPTIONS.finditer(line))]
+    if not found:
+        return ""
+    return (f"Remove these from {path}. A contribution may not run code while it compiles, add an axiom, "
+            "change such an option or use a quoted name or an interpolated string. " + "; ".join(found[:8]))
+
+
+def loosened(before: str, after: str) -> list[str]:
+    """Axiom pins that are gone, or that now allow more than the three standard axioms."""
+    def sound(text):
+        return Counter(m[1] for m in PIN.finditer(text) if m[1] == m[3] and
+                       {a.strip() for a in (m[2] or "").split(",") if a.strip()} <= STANDARD)
+
+    def loose(text):
+        return Counter(re.findall(r"(?m)^#print axioms (\S+)", text)) - sound(text)
+
+    return sorted((loose(after) - loose(before)) | (sound(before) - sound(after)))
 
 
 APPLICATIONS = "MathFinLibExamples/Applications/"

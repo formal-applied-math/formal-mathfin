@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from . import author, check, interactive, reuse
+from .records import commands
 from tools.verify.decl_index import DeclIndex
 from tools.verify.draft_gates import parse_lean_output
 from tools.verify.library import imports
@@ -215,14 +216,16 @@ def compile_probe(job: dict, out: Path, source: str, *, audit: bool,
         if prior:
             author.apply_patch(src, prior)
         (src / "MathFinProbe.lean").write_text(source)
-        cmd = [*interactive.docker(job["image"], src), "MathFinProbe"]
+        # An audited proof is also replayed through the kernel, which loads its imports twice more.
+        seconds = 400 if audit else 225
+        cmd = [*interactive.docker(job["image"], src, seconds), "MathFinProbe"]
         if audit and not prior and job["research"].get("classify"):
             report = classifier(out.parent, author.sha(source.encode()))
             (src / "MathFinVerdict.lean").write_text(report)
             cmd.append("MathFinVerdict")
         if audit:
             cmd.extend(["--axioms", LEMMA])
-        r = subprocess.run(cmd, timeout=250, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        r = subprocess.run(cmd, timeout=seconds + 25, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     output = r.stdout.decode(errors="replace")
     if r.returncode not in (0, 1) or "checking MathFinProbe" not in output:
         raise RuntimeError(f"Scratch compiler unavailable ({r.returncode}): {output[-500:]}")
@@ -274,6 +277,8 @@ def verify(job: dict, out: Path, proof: str, *, prior: bytes = b"") -> tuple[boo
     if (not re.search(r"\b(?:lemma|theorem)\s+(?:MathFinProbe\.)?result\b", code)
             or re.search(r"\b(?:axiom|sorry|admit|native_decide|run_cmd|unsafe)\b|(?m:^\s*#)", code)):
         return False, "Expected a scratch theorem without placeholders, axioms or debug commands"
+    if message := commands("the scratch file", "", proof, strip_comments):
+        return False, message
     if prior:
         if imports(proof) != ["MathFinLib"]:
             return False, "The post-review experiment must use only the public import"

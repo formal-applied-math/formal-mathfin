@@ -86,7 +86,9 @@ def launch(spec: str, src: Path, *, context: Path, results: Path | None = None,
         cmd = author.command(read_only, writable=results is not None)
         if schema:
             cmd[-1:-1] = ["--output-schema", str(schema)]
-        return Launch(cmd, None)
+        # Its own sandbox filters files, not variables. A token in the operator's shell stays there.
+        return Launch(cmd, {k: os.environ[k] for k in ("HOME", "USER", "LANG", "PATH", "CODEX_HOME")
+                            if k in os.environ})
     tools = ["Read", "Grep", "Glob"] + (["Edit", "Write"] if results else [])
     # Without -I the server would import from the snapshot, which the author can edit.
     server = [sys.executable, "-I", "-B", str(DESK), "--index", str(context / "decl-index.json")]

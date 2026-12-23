@@ -62,10 +62,12 @@ def test_a_reader_cannot_edit_or_compile(turn, tmp_path):
     assert flag(run.argv, "--json-schema") == schema.read_text()
 
 
-def test_codex_launch_is_unchanged(turn):
+def test_codex_gets_its_own_command_and_no_token(turn, monkeypatch):
     src, context, results = turn
-    assert engine.launch("codex", src, context=context, results=results) == engine.Launch(
-        author.command((context, results)), None)
+    monkeypatch.setenv("GITHUB_TOKEN", "secret")
+    run = engine.launch("codex", src, context=context, results=results)
+    assert run.argv == author.command((context, results))
+    assert "PATH" in run.env and "secret" not in json.dumps(run.env)
     assert engine.brief("codex", "text", context=context, desk=True) == "text"
 
 

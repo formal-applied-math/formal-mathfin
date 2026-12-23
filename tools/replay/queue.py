@@ -44,6 +44,7 @@ def digest(path: Path) -> str:
 def controller() -> str:
     """Don't resume a partially judged patch under a different set of checks or instructions."""
     files = [*author.HERE.glob("*.py"), author.HERE / "interactive.txt", author.HERE / "explore.txt",
+             author.HERE / "Axioms.lean",
              author.REPO / "MathFinLibTools/Blueprint.lean"]
     files.extend(author.HERE.parent / "verify" / f"{name}.py" for name in
                  ("library", "decl_index", "decl_diff", "mathfinlib_index", "blueprint_issues",

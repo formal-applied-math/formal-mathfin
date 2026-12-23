@@ -1,18 +1,20 @@
 """Independently assemble a source patch in a disposable clone and a pinned offline image."""
 from __future__ import annotations
 
+import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import uuid
 
 from . import author, interactive, reach, research, reuse
-from .records import APPLICATIONS, SHARED, preserved, untitled
+from .records import APPLICATIONS, SHARED, commands, loosened, preserved, untitled
 from tools.verify import blueprint_issues as bi
 from tools.verify.decl_diff import diff
 from tools.verify.decl_index import DeclIndex
@@ -104,6 +106,11 @@ def check_credit(path: str, before: str | None, after: str, contributor: str | N
                            f"{contributor}. Do not infer credit from a neighbouring module.")
 
 
+def snippets(text: str) -> dict[str, str]:
+    data = json.loads(text)
+    return {row["id"]: row["code"]["lean"] for row in (data["theorems"] if isinstance(data, dict) else data)}
+
+
 def protect_records(tree: Path, files: list[str], job: dict) -> None:
     """Operate on the disposable clone's index, never on a user or author worktree."""
     def git(*args):
@@ -127,6 +134,17 @@ def protect_records(tree: Path, files: list[str], job: dict) -> None:
             check_credit(path, before, after, job.get("contributor"))
             if before is None and path.startswith(APPLICATIONS) and (message := untitled(path, after)):
                 raise Rejected(message)
+            if message := commands(path, before or "", after, strip_comments):
+                raise Rejected(message)
+            if path == "MathFinLib/AxiomAudit.lean" and (names := loosened(before or "", after)):
+                raise Rejected("Restore these axiom pins. Each allows the three standard axioms and no "
+                               "other: " + ", ".join(names))
+        elif path.startswith("benchmarks/"):
+            old = snippets(git("show", "HEAD:" + path).decode()) if path in tracked else {}
+            for entry, text in snippets((tree / path).read_text()).items():
+                if text != old.get(entry) and (message := commands(f"entry {entry}", old.get(entry, ""), text,
+                                                                   strip_comments)):
+                    raise Rejected(message)
 
 
 class Busy(RuntimeError):
@@ -431,27 +449,42 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         except interactive.SlotBusy as e:
             raise Busy(str(e)) from e
         name = "mathfin-proof-" + uuid.uuid4().hex[:14]
-        docker = ["docker", "exec", name]
-        run(["docker", "run", "--rm", "-d", "--name", name, "--pull=never", "--network=none",
-             "--cap-drop=ALL", "--security-opt=no-new-privileges", "--cpus=2", "--memory=6g",
-             "--pids-limit=256", "--entrypoint=sleep", "-v", f"{tree}:/trial:ro",
-             "-v", f"{clients}:/clients:ro",
-             "-v", f"{author.HERE / 'check.py'}:/helper/check.py:ro",
-             "-v", f"{author.HERE.parent / 'verify/library.py'}:/helper/library.py:ro",
-             "-v", f"{author.REPO / 'MathFinLibTools/Blueprint.lean'}:/helper/Blueprint.lean:ro",
-             "-v", f"{interactive.lock_file()}:/slot:ro", image, "5h"], setup=True)
+
+        def container(name, *mounts):
+            run(["docker", "run", "--rm", "-d", "--name", name, "--pull=never", "--network=none",
+                 "--cap-drop=ALL", "--security-opt=no-new-privileges", "--cpus=2", "--memory=6g",
+                 "--pids-limit=256", "--entrypoint=sleep", "-v", f"{tree}:/trial:ro",
+                 *(x for source, dest in (*interactive.helpers(), *mounts) for x in ("-v", f"{source}:{dest}:ro")),
+                 "-v", f"{interactive.lock_file()}:/slot:ro", image, "5h"], setup=True)
+
+        def checker(name, stage, *args):
+            run(["docker", "exec", name, "python3", "/helper/check.py", "--slot", "/slot", "--stage", stage,
+                 *args], timeout=9000)
+
+        # Every application imports the umbrella. Rebuilding the unchanged ones is left to CI.
+        mods = list(dict.fromkeys([*(m for m in targets if m != "MathFinLibExamples"),
+                                   "MathFinLib", "MathFinLibTest",
+                                   "MathFinLib.Blueprint", "MathFinLib.AxiomAudit",
+                                   "MathFinLib.AxiomAuditGen"]))
+        # Compiling a module can run its code. That happens in a container that judges nothing and
+        # does not hold the assigned use. Only its compiled files go on, to a fresh container.
+        built = Path(tmp) / "built"
+        container(name + "-build")
         try:
-            # Every application imports the umbrella. Rebuilding the unchanged ones is left to CI.
-            mods = list(dict.fromkeys([*(m for m in targets if m != "MathFinLibExamples"),
-                                       "MathFinLib", "MathFinLibTest",
-                                       "MathFinLib.Blueprint", "MathFinLib.AxiomAudit",
-                                       "MathFinLib.AxiomAuditGen"]))
-            run([*docker, "python3", "/helper/check.py", "--lint", "--integrate", "--slot", "/slot", *mods,
-                 *(x for f in sorted(clients.iterdir()) for x in ("--consumer", "/clients/" + f.name)),
-                 "--axioms", *job["axioms"],
-                 *(x for e in job["entries"] for x in ("--entry", e))], timeout=9000)
-            stream.flush()
-            check_warnings(changed, log.read_text(errors="replace"))
+            checker(name + "-build", "compile", "--lint", *mods)
+            archive = run(["docker", "exec", name + "-build", "cat", "/tmp/built.tar"], capture=True)
+        finally:
+            run(["docker", "stop", "--timeout", "2", name + "-build"], timeout=30, setup=True)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as files_built:
+            files_built.extractall(built, filter="data")
+        del archive
+        stream.flush()
+        check_warnings(changed, log.read_text(errors="replace"))
+        docker = ["docker", "exec", name]
+        container(name, (clients, "/clients"), (built, "/built"),
+                  (author.REPO / "MathFinLibTools/Blueprint.lean", "/helper/Blueprint.lean"))
+        try:
+            checker(name, "judge", *mods, "--axioms", *job["axioms"])
             fresh = out / "candidate-index.json"
             fresh.write_bytes(run([*docker, "cat", "/tmp/index.json"], capture=True))
             if "chain_beyond_r3_indexed_permille" in json.loads(
@@ -470,6 +503,8 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             result = lean([*docker, "lake", "env", "lean", "-j1", "--run", "/helper/Blueprint.lean",
                            "MathFinLib.Blueprint", *sorted(labels)], capture=True, timeout=900)
             (out / "nodes.json").write_bytes(result)
+            checker(name, "use", *(x for f in sorted(clients.iterdir()) for x in ("--consumer", "/clients/" + f.name)),
+                    *(x for e in job["entries"] for x in ("--entry", e)))
             for assigned, tested, _ in required:
                 if not any(n["label"] in assigned and n["name"] in tested
                            for n in json.loads(result)):

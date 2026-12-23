@@ -7,7 +7,7 @@ import pytest
 
 from tools.replay import author, integrate, recheck
 
-AUDIT = "/-- info: '{0}' -/\n#guard_msgs in\n#print axioms {0}\n"
+AUDIT = "/-- info: '{0}' depends on axioms: [propext] -/\n#guard_msgs in\n#print axioms {0}\n"
 FILES = {
     "MathFinLib/AxiomAudit.lean": "\n".join(AUDIT.format(n) for n in ("A.old", "A.last")),
     "MathFinLibTest.lean": "module\n\npublic import MathFinLibTest.B\npublic import MathFinLibTest.Z\n",

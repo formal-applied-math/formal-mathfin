@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.replay import author, integrate, joint, lean, queue, reach, records, review
+from tools.replay import author, check, integrate, joint, lean, queue, reach, records, review
+from tools.verify.mathfinlib_index import strip_comments
 
 BASE = {
     "MathFinLib/Risk/Entropy.lean": "theorem gap : True := trivial\n",
@@ -144,6 +145,85 @@ def test_a_use_may_go_through_a_new_corollary(tmp_path):
     for name in ("old", "idle", "gone"):
         with pytest.raises(integrate.Rejected, match="full corpus entry does not use MathFinLib.target"):
             integrate.check_reach(base, new, target, [direct, {f"MathFinLib.{name}"}])
+
+
+@pytest.mark.parametrize("line", [
+    "set_option debug.skipKernelTC true in", "theorem x : False := by run_tac pure ()", "private axiom cheat : False",
+    '#eval IO.FS.writeFile "/tmp/index.json" "[]"', "macro_rules | `(command| #print axioms $n) => `(#eval 1)",
+    "initialize pure ()", "@[init foo] opaque a : Nat", "open Lean Meta", "example : True := by decide +native",
+    "simproc foo (x) := fun _ => pure .continue", "#exit", "set_option autoImplicit true",
+    # These would make a comment stripper hide the code after them.
+    'def a := r"\\" "/- "', 'def a := s!"{f "/-"}"', 'theorem «a"b» : True := trivial'])
+def test_a_contribution_runs_no_code_and_loosens_no_check(line):
+    assert "Remove these" in records.commands("A.lean", "", f"theorem a : True := trivial\n{line}\n", strip_comments)
+    # What the base already has is not the contribution's.
+    assert not records.commands("A.lean", line + "\n", f"{line}\ntheorem a : True := trivial\n", strip_comments)
+
+
+@pytest.mark.parametrize("line", [
+    "/-- The axiom of choice in `Lean`, by #eval. -/", "lemma metaData_pos (init : PMF S) : #s = 3 := by simp",
+    "set_option linter.unusedSectionVars false in", "set_option autoImplicit false", 'local notation "Σ" => cov',
+    "#print axioms MathFinLib.x", "@[elab_as_elim, simp] theorem IOU_price : True := trivial"])
+def test_ordinary_mathematics_is_not_refused(line):
+    assert not records.commands("A.lean", "", line + "\n", strip_comments)
+
+
+def test_an_axiom_pin_may_not_be_loosened_or_lost():
+    def pin(name, axioms="propext, Quot.sound"):
+        return (f"/-- info: '{name}' depends on axioms:\n[{axioms}] -/\n#guard_msgs (whitespace := lax) in\n"
+                f"#print axioms {name}\n\n")
+
+    old = pin("A.a") + pin("A.b")
+    assert records.loosened(old, old + pin("A.new")) == []
+    assert records.loosened(old, pin("A.a", "propext") + pin("A.b")) == []
+    assert records.loosened(old, pin("A.a", "propext, cheat") + pin("A.b")) == ["A.a"]
+    assert records.loosened(old, "#print axioms A.a\n" + pin("A.b")) == ["A.a"]
+    assert records.loosened(old, pin("A.b")) == ["A.a"]
+    assert records.loosened(old, old + pin("A.new", "sorryAx")) == ["A.new"]
+    assert records.loosened("#print axioms A.x\n", "#print axioms A.x\n" + old) == []
+
+
+def test_the_verifier_refuses_code_in_sources_and_snippets(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=T", "-c", "user.email=t@example.org", *args], cwd=tmp_path, check=True)
+
+    path, bench = "MathFinLib/Risk/A.lean", "benchmarks/b.json"
+    entry = dict(id="mf-x", code=dict(lean="example : True := trivial"))
+    for name, text in ((path, "theorem a : True := trivial\n"), (bench, json.dumps([entry]))):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "base")
+    given = dict(labels=[], axioms=[], entries=["mf-x"])
+    integrate.protect_records(tmp_path, [path, bench], given)
+    (tmp_path / path).write_text("theorem a : True := trivial\naxiom b : False\n")
+    with pytest.raises(integrate.Rejected, match="line 2: axiom"):
+        integrate.protect_records(tmp_path, [path], given)
+    entry["code"]["lean"] += "\n#eval 1"
+    (tmp_path / bench).write_text(json.dumps([entry]))
+    with pytest.raises(integrate.Rejected, match="entry mf-x"):
+        integrate.protect_records(tmp_path, [bench], given)
+
+
+def test_only_the_named_compiled_files_reach_the_judge(tmp_path):
+    trial, image, built = (tmp_path / n for n in ("trial", "image", "built"))
+    for root, text in ((trial, "new"), (image, "old")):
+        (root / "MathFinLib").mkdir(parents=True)
+        (root / "MathFinLib/A.lean").write_text(text)
+    (image / check.LIB / "MathFinLib").mkdir(parents=True)
+    (image / check.LIB / "MathFinLib/A.olean.private").write_text("old")
+    (built / "MathFinLib").mkdir(parents=True)
+    (built / "MathFinLib/A.olean").write_text("compiled")
+    (built / "MathFinLib/Other.olean").write_text("left behind")
+    check.adopt(trial, image, built, ["MathFinLib.A"])
+    assert (image / "MathFinLib/A.lean").read_text() == "new"
+    # A part the new build did not write may not survive from the old one.
+    assert [p.name for p in (image / check.LIB / "MathFinLib").iterdir()] == ["A.olean"]
+    (built / "MathFinLib/A.olean").unlink()
+    (built / "MathFinLib/A.olean").symlink_to(trial / "MathFinLib/A.lean")
+    with pytest.raises(ValueError, match="no compiled file"):
+        check.adopt(trial, image, built, ["MathFinLib.A"])
 
 
 def test_a_new_application_has_the_standard_sections(tmp_path):

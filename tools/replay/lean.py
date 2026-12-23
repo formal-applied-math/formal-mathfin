@@ -32,11 +32,35 @@ def source_checks(original: Path) -> int:
             except AssertionError as e:
                 failed = True
                 print(f"{name} failed\n{str(e)[:2200]}")
+    failed = bool(messages := contents(original, Path.cwd())) or failed
+    for message in messages:
+        print(message)
     if (original / "tools/verify/ledger.py").is_file():
         print(f"{outdated(Path.cwd())} corpus entries need a new check after this change.")
     if failed:
         print("Repair the source or example. Do not edit tests, allowlists or thresholds.")
     return int(failed)
+
+
+def contents(original: Path, root: Path) -> list[str]:
+    """The changed Lean text and corpus snippets, compared with the base."""
+    if not (original / "tools/verify/mathfinlib_index.py").is_file():
+        return []
+    sys.path.insert(1, str(Path(__file__).resolve().parent))
+    from records import commands
+    from tools.verify.mathfinlib_index import strip_comments
+
+    def lean(tree):
+        found = {str(p.relative_to(tree)): p.read_text() for p in tree.glob("MathFin*/**/*.lean")}
+        for path in sorted((tree / "benchmarks").glob("*.json")):
+            data = json.loads(path.read_text())
+            for row in data["theorems"] if isinstance(data, dict) else data:
+                found[f"entry {row['id']}"] = row["code"]["lean"]
+        return found
+
+    old = lean(original)
+    return [m for name, text in lean(root).items() if text != old.get(name)
+            and (m := commands(name, old.get(name, ""), text, strip_comments))]
 
 
 def outdated(tree: Path) -> int:

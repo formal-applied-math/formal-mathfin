@@ -106,12 +106,18 @@ def ignored(src: Path, directory: Path, entries: list[str]) -> set[str]:
     return skip
 
 
-def docker(image: str, src: Path) -> list[str]:
+def helpers() -> tuple[tuple[Path, str], ...]:
+    """The controller's own checker, never the candidate's copy."""
+    return ((HERE / "check.py", "/helper/check.py"), (HERE / "Axioms.lean", "/helper/Axioms.lean"),
+            (HERE.parent / "verify/library.py", "/helper/library.py"))
+
+
+def docker(image: str, src: Path, seconds: int = 225) -> list[str]:
     return ["docker", "run", "--rm", "--pull=never", "--network", "none", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--cpus=2", "--memory=6g", "--pids-limit=256",
-            "-v", f"{src}:/trial:ro", "-v", f"{HERE}/check.py:/helper/check.py:ro",
-            "-v", f"{HERE.parent}/verify/library.py:/helper/library.py:ro",
-            "--entrypoint", "timeout", image, "--kill-after=5s", "225s", "python3",
+            "-v", f"{src}:/trial:ro",
+            *(x for source, dest in helpers() for x in ("-v", f"{source}:{dest}:ro")),
+            "--entrypoint", "timeout", image, "--kill-after=5s", f"{seconds}s", "python3",
             "/helper/check.py", "--lint"]
 
 
