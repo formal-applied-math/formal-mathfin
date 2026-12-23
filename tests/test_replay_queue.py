@@ -8,7 +8,8 @@ import shutil
 
 import pytest
 
-from tools.replay import author, integrate, interactive, queue, research, reuse, review
+from tools.replay import author, integrate, interactive, queue, reach, research, reuse, review
+from tools.verify.decl_index import DeclIndex
 
 
 @pytest.fixture
@@ -216,6 +217,90 @@ def test_a_machine_that_fails_does_not_block_the_proof(work, monkeypatch, error,
 
     monkeypatch.setattr(integrate, "assemble", fail)
     assert queue.drain(root.parent, 4) == code and queue.load(root)["phase"] == phase
+
+
+def turns(monkeypatch, *patches):
+    """Authors who submit these sources in turn. None changes nothing and says why."""
+    asked = []
+
+    def run(base, image, context, task, out, prior, spec):
+        patch = patches[len(asked)] if patches[len(asked)] is not None else prior
+        asked.append(task)
+        out.mkdir()
+        (out / "candidate.patch").write_bytes(patch)
+        receipt = dict(state="turn_completed", checks=0, requests=0, patch_sha256=author.sha(patch), changed=[],
+                       report=f"Reason {len(asked)}: the statement fails at zero.")
+        (out / "receipt.json").write_text(json.dumps(receipt))
+        return receipt
+
+    monkeypatch.setattr(interactive, "run", run)
+    return asked
+
+
+def test_two_authors_who_change_nothing_leave_the_decision_to_the_maintainer(work, monkeypatch):
+    root, steps = work
+    asked = turns(monkeypatch, None, None)
+    assert queue.drain(root.parent, 8) == 3
+    state = queue.load(root)
+    assert state["phase"] == "blocked" and state["calls"] == 2 and not steps
+    assert "Reason 2: the statement fails at zero." in state["note"]
+    assert "Test each one" in asked[1] and "Reason 1" in asked[1]
+
+
+def test_a_second_author_may_do_what_the_first_called_impossible(work, monkeypatch):
+    root, steps = work
+    asked = turns(monkeypatch, b"one", None, b"two")
+    seen = []
+
+    def assemble(job, folder, out, source):
+        seen.append(source)
+        (out / "checks.log").write_text("blueprint_islands: 1 > baseline 0")
+        raise integrate.Rejected("Failed: ratchet") if source == b"one" else integrate.ScopeError("done")
+
+    monkeypatch.setattr(integrate, "assemble", assemble)
+    queue.drain(root.parent, 8)
+    # A source is judged by the verifier even if its author never called Lean.
+    assert seen == [b"one", b"two"] and "Failed: ratchet" in asked[2] and "Reason 2" in asked[2]
+    assert "objection" not in queue.load(root)
+
+
+def test_an_author_whose_lean_never_started_is_a_machine_fault(work, monkeypatch):
+    root, steps = work
+
+    def run(base, image, context, task, out, prior, spec):
+        out.mkdir()
+        (out / "candidate.patch").write_bytes(b"x")
+        return dict(state="turn_completed", checks=0, requests=3, patch_sha256=author.sha(b"x"), changed=[])
+
+    monkeypatch.setattr(interactive, "run", run)
+    assert queue.drain(root.parent, 8) == 2 and queue.load(root)["phase"] == "interrupted"
+
+
+def graph(tmp_path, **uses):
+    index = tmp_path / "index.json"
+    index.write_text(json.dumps(dict(decls=[dict(
+        name=n, kind="theorem", module="MathFinLib." + n[0].upper(), path="", line=1, private=False, uses=u,
+        type="", type_hash=n, type_uses=[], doc="", attrs=[]) for n, u in uses.items()])))
+    return DeclIndex.load(index)
+
+
+def test_a_question_on_an_island_is_refused_before_any_call(tmp_path, study, monkeypatch):
+    index = graph(tmp_path, a1=["a2"], a2=[], b1=[], c1=["a1"])
+    nodes = [dict(label="thm:a", name="a2"), dict(label="thm:c", name="c1")]
+    assert reach.ground(index, nodes, "MathFinLib.A") == {"a2": "thm:a"}
+    assert reach.ground(index, nodes, "MathFinLib.B") == {}
+    # An object named in the statement counts as well as the module.
+    assert reach.ground(index, nodes, "MathFinLib.B", "∀ x, 0 ≤ a1 x") == {"a2": "thm:a"}
+    alone = [*nodes, dict(label="thm:b", name="b1")]
+    assert "reaches no landmark" in reach.stranded(index, alone, [["thm:b"]])
+    assert "a2 (thm:a)" in reach.stranded(index, [*nodes, dict(label="thm:x", name="a1")], [["thm:x"]])
+    root, steps = study
+    (root / "interface.txt").write_text("∀ x : ℝ, 0 ≤ x ^ 2")
+    monkeypatch.setattr(reach, "proved", lambda base: nodes)
+    monkeypatch.setattr(reach, "ground", lambda *a: {})
+    with pytest.raises(ValueError, match="would stand alone"):
+        queue.freeze(root.parent, 5)
+    assert not steps and not (root.parent / "batch.json").exists()
 
 
 def test_lock_contender_cannot_even_create_the_author_directory(tmp_path, monkeypatch):
@@ -870,7 +955,6 @@ def test_search_and_author_receive_only_public_base_premises(paired):
 def test_premise_replay_respects_imports_line_order_and_opaque_proofs(tmp_path):
     from tools.replay.evaluate_premises import examples, summary
     from tools.replay.premises import Premises
-    from tools.verify.decl_index import DeclIndex
 
     modules = {"Risk.A": "import MathFinLib.B\n-- import MathFinLib.C",
                "B": "module\nimport MathFinLib.C\npublic import MathFinLib.D",

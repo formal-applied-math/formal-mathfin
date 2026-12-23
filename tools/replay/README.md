@@ -227,6 +227,9 @@ The [cross-domain report](../../docs/autoformalization-generalization-2026-12-20
 gives denominators, exclusions and limitations. Both splits have now been examined.
 
 Each search adds one model call. Five calls fund one search, one author and three readings.
+An author may answer that the statement is false or that a fix cannot be made, and change nothing. A second
+author then tests those reasons. If that one changes nothing either, the job ends as `blocked` with the
+reasons, for the maintainer to settle.
 After a reading the author gets only the fixes the readers require. Their optional ideas stay in the
 record, because a round spent on them raises new questions.
 Up to two rounds that fail the verifier do not count as attempts, since no reader saw them. They do

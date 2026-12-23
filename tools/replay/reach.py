@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -127,16 +128,48 @@ def blueprint_context(baseline: str, rows: list[dict], nodes: list[dict]) -> str
     ])
 
 
+def below(index, *names: str) -> set[str]:
+    """Everything in the library that these declarations use, themselves included."""
+    seen, todo = set(), list(names)
+    while todo:
+        if (n := todo.pop()) not in seen and n in index.decls:
+            seen.add(n)
+            todo.extend(index.decls[n].uses)
+    return seen
+
+
+def proved(base: str) -> list[dict]:
+    """The blueprint's proved nodes at a commit. None if that commit keeps no record of them."""
+    from . import author
+    done = subprocess.run(["git", "show", f"{base}:docs/blueprint_nodes.json"], cwd=author.REPO,
+                          capture_output=True, text=True, timeout=30)
+    return [n for n in json.loads(done.stdout) if n.get("leanOk", True)] if not done.returncode else []
+
+
+def ground(index, nodes: list[dict], module: str, statement: str = "") -> dict[str, str]:
+    """The landmarks a new result in this module could rest on, by the declaration each one tags."""
+    named = {w for word in re.findall(r"[^\W\d][\w.']*", statement) for w in (word, "MathFinLib." + word)}
+    starts = [n for n, d in index.decls.items() if d.module == module or n in named]
+    near = below(index, *starts)
+    return {n["name"]: n["label"] for n in nodes if n["name"] in near}
+
+
+def stranded(index, nodes: list[dict], found: list[list[str]]) -> str:
+    """For each landmark that stands alone, name the proved ones its module already reaches."""
+    lines = []
+    for label in [label for part in found for label in part][:4]:
+        name = next(n["name"] for n in nodes if n["label"] == label)
+        near = ground(index, [n for n in nodes if n["label"] != label and n.get("leanOk", True)],
+                      index.decls[name].module) if name in index.decls else {}
+        lines.append(f"{label} stands alone. No proved landmark is used by {name}, and none uses it. " +
+                     ("Its module already reaches " + ", ".join(f"{k} ({v})" for k, v in sorted(near.items())[:8])
+                      + ". Look for an argument that really goes through one of them." if near else
+                      "Its module reaches no landmark either. A theorem that joins it to one is needed."))
+    return "\n".join(lines)
+
+
 def dropped(places, old, new, nodes: list[dict], codes: dict[str, set[str]]) -> str:
     """Name the entries that left the map, and the node whose old proof used what they cite."""
-    def below(index, name: str) -> set[str]:
-        seen, todo = set(), [name]
-        while todo:
-            if (n := todo.pop()) not in seen and n in index.decls:
-                seen.add(n)
-                todo.extend(index.decls[n].uses)
-        return seen
-
     before, after = ({p.entry for p in found if p.kind == "off-map"} for found in places)
     left = sorted(after - before)[:8]
     lost = {n["label"]: below(old, n["name"]) - below(new, n["name"])
@@ -188,5 +221,6 @@ if __name__ == "__main__":
         print(dropped((pt.place_corpus(first, known), pt.place_corpus(last, pt.load_nodes())), first, last,
                       known, {t["id"]: set(pt.cited_constants(t["code"]["lean"], source))
                               for _, t in pt.iter_entries()}))
+        print(stranded(last, pt.load_nodes(), pt.islands(pt.load_nodes())))
     if new is None and "research" in job and nodes.is_file():
         print(blueprint_context(job["research"]["baseline"], old, json.loads(nodes.read_text())))

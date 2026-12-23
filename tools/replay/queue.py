@@ -199,6 +199,22 @@ def retry(root: Path, job: dict, state: dict, feedback: str, *, failed: bool = F
     save(root, state, "author", "Rework the last source using the saved evidence")
 
 
+def object_to(root: Path, job: dict, state: dict, report: str, before: dict) -> None:
+    """An author who changes nothing may be right: a false statement, or a fix that cannot be made.
+    A second author tests the reasons. If that one changes nothing either, the maintainer decides."""
+    reasons = report.strip() or "No reason was given."
+    if "objection" in state:
+        save(root, state, "blocked", "Two authors in turn changed nothing. The second one says:\n" + reasons[:3000])
+        return
+    state["objection"] = reasons
+    fixes = {k: r["fixes"] or [r["evidence"]] for k, r in before.get("panel", {}).items()
+             if review.decision(r) == "revise"}
+    asked = json.dumps(fixes, ensure_ascii=False) if fixes else before.get("feedback", "")
+    retry(root, job, state, "An earlier author changed nothing and gave the reasons below. Test each one against "
+          "the sources and in Lean. Where one fails, do the work. If all of them hold, change nothing and confirm "
+          f"them in your report.\n{reasons[:2400]}\n\nWhat had been asked:\n{asked[:3200]}", failed=True)
+
+
 def repair_log(path: Path) -> str:
     """Give the author diagnostics without the held-out proof, goal or declaration name."""
     log = path.read_text(errors="replace")
@@ -414,12 +430,16 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
             save(root, pending, "author", str(e))
             raise
         patch = (out / "candidate.patch").read_bytes()
-        if receipt["state"] not in engine.CHECKABLE or not receipt["checks"]:
-            raise RuntimeError(f"Author unavailable or skipped Lean. Inspect {out}/receipt.json")
-        if not patch or receipt["patch_sha256"] != author.sha(patch):
-            raise ValueError("Missing or altered author patch")
+        if receipt["state"] not in engine.CHECKABLE or (receipt.get("requests") and not receipt["checks"]):
+            raise RuntimeError(f"Author or Lean unavailable. Inspect {out}/receipt.json")
+        if patch and receipt["patch_sha256"] != author.sha(patch):
+            raise ValueError("Altered author patch")
         state["artifacts"][f"{out.name}/receipt.json"] = digest(out / "receipt.json")
-        if author.sha(patch) in state["artifacts"].values() or source == patch:
+        if not patch or patch == source:
+            object_to(root, job, state, receipt.get("report", ""), pending)
+            return 1
+        state.pop("objection", None)
+        if author.sha(patch) in state["artifacts"].values():
             save(root, state, "exhausted", "The author repeated a prior solution")
             return 1
         problem = ""
@@ -527,6 +547,11 @@ def freeze(queue: Path, limit: int) -> None:
             baseline = index.decls[job["research"]["baseline"]]
             if baseline.private or baseline.kind not in {"theorem", "lemma"}:
                 raise ValueError("Use a public baseline")
+            nodes = reach.proved(base)
+            if nodes and not reach.ground(index, nodes, baseline.module, (root / "interface.txt").read_text()):
+                raise ValueError(f"Nothing in {baseline.module} or in the statement of {root.name} rests on the "
+                                 "blueprint, so its new landmark would stand alone. Choose another module or make "
+                                 "the link to a proved landmark part of the question")
             assignments[root.name] = dict(inputs=fingerprints, module=baseline.module,
                                           target=job["research"]["target"])
             jobs.append(job)
