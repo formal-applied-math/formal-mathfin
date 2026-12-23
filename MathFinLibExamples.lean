@@ -37,6 +37,7 @@ public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
 public import MathFinLibExamples.Applications.FadingWingSurface
 public import MathFinLibExamples.Applications.FairCoin
+public import MathFinLibExamples.Applications.FarStrikeDigital
 public import MathFinLibExamples.Applications.FilteredItoGains
 public import MathFinLibExamples.Applications.FinancedContinuation
 public import MathFinLibExamples.Applications.FiniteDynamicLog

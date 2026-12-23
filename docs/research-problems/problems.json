@@ -1237,9 +1237,10 @@
       ],
       "background": "Controls the second-order wing of the smile for correlated SABR.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
-        "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning)."
+        "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning).",
+        "For every absorbed solution, on any filtered probability space whose two Brownian motions have continuous paths, and for -1 < rho <= 0, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k); the process exists and is pathwise unique (proved in this repository)."
       ],
       "sources": [
         {
@@ -1259,11 +1260,20 @@
           "locator": "comment by the GitHub user drdedge",
           "role": "context",
           "finding": "The constant of this record was misread: the numerator is sqrt(2 beta) (1 - beta) |rho|, not sqrt(2) beta (1 - beta) |rho|. Confirmed in the TeX source of version 2, Conjecture 8.1."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.SABR.sabr_right_tail_ge",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/StochVol/SABR/RightTail.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Models/StochVol/SABR/RightTail.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}). A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2026-11-07",
         "resolution_searches": [
           "abs:conjecture AND abs:implied volatility"
@@ -1271,7 +1281,7 @@
         "nearby_results_checked": [
           "Adversarial check 2026-11-19: survives. arXiv date is 2026-10-03 (not 11-07; v2 later). Needs SDE/Brownian motion machinery; not finite-dimensional."
         ],
-        "conclusion": "Open by the authors' own statement 12 days before the check; the constant in the statement should be re-read from the PDF (pdftotext garbled the square root layout)."
+        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The constant in the first version of this record was wrong and is corrected. Not decided here: the order of the next term, for which the formal calculation in the paper suggests k^{5/4}."
       },
       "related_problems": [],
       "history": [
@@ -1284,20 +1294,32 @@
           "date": "2026-12-23",
           "status": "open",
           "reason": "Statement corrected: the numerator of the constant is sqrt(2 beta) (1 - beta) |rho|, as pointed out by the GitHub user drdedge on issue #551, and the event is F_T >= f_0 e^k, as in the paper. The model is in the library (SABR.IsAbsorbedSABR), so the conjecture can be stated."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Proved in Lean by MathFinLib.SABR.sabr_right_tail_ge and sabr_right_tail; exists_sabr_right_tail shows that the hypothesis can hold."
         }
       ],
       "issue_number": 551,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/551",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "SABR.sabr_right_tail_ge",
+          "SABR.sabr_right_tail",
+          "SABR.sabr_right_tail_isBigO",
+          "SABR.exists_sabr_right_tail",
+          "SABR.exists_isAbsorbedSABR",
+          "SABR.IsAbsorbedSABR.ae_eq"
+        ],
         "lean_statement": {
-          "status": "statable",
+          "status": "proved",
           "blueprint": "thm:sabr-right-tail-correction",
           "needs": [],
           "lean": null,
-          "note": "The model is MathFinLib.SABR.IsAbsorbedSABR; it exists and is pathwise unique for 0 <= beta < 1."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof."
         }
       }
     },

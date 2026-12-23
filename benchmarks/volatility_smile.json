@@ -881,6 +881,34 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-sabr-absorbed-right-tail",
+      "name": "The k^{3/2} Correction to the Right Tail of Absorbed SABR",
+      "description": "Let Z and Z' be independent Brownian motions with continuous paths on one filtration, W = ρZ + √(1-ρ²)Z' and σ_t = α exp(νZ_t - ν²t/2). The SABR forward absorbed at zero is a continuous adapted process F ≥ 0 with F_0 = f_0 that solves dF = σ F^β dW until it first hits zero and stays at zero afterwards. Let 0 < β < 1, -1 < ρ ≤ 0 and ν, α, f_0, T > 0. As k → ∞, -log P(F_T ≥ f_0 e^k) = c₋ k² + c_{3/2} k^{3/2} + o(k^{3/2}) with c₋ = (1-β)²/(2ν²T(1-ρ²)) and c_{3/2} = √(2β)(1-β)|ρ|/(ν(1-ρ²)√T). The same holds for P(F_T > f_0 e^k). For ρ < 0 this is Conjecture 8.1 of Cao and Huang, catalogued as MF-OP-015; for ρ = 0 the coefficient c_{3/2} is zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.StochVol.SABR.RightTail\n\nopen MeasureTheory Filter Asymptotics\nopen MathFinLib.SABR MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem sabr_absorbed_right_tail {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {Z Z' F : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    {β ν ρ α f₀ : ℝ} (h : IsBrownianFamily ![Z, Z'] ℱ μ)\n    (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)\n    (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)\n    (hf₀ : 0 < f₀) (hT : 0 < T)\n    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F) :\n    (fun k : ℝ ↦ -Real.log (μ.real {ω | f₀ * Real.exp k ≤ F T ω})\n        - ((1 - β) ^ 2 / (2 * ν ^ 2 * T * (1 - ρ ^ 2)) * k ^ 2\n          + √(2 * β) * (1 - β) * |ρ| / (ν * (1 - ρ ^ 2) * √T) * k ^ (3 / 2 : ℝ)))\n      =o[atTop] (fun k ↦ k ^ (3 / 2 : ℝ)) ∧\n    (fun k : ℝ ↦ -Real.log (μ.real {ω | f₀ * Real.exp k < F T ω})\n        - ((1 - β) ^ 2 / (2 * ν ^ 2 * T * (1 - ρ ^ 2)) * k ^ 2\n          + √(2 * β) * (1 - β) * |ρ| / (ν * (1 - ρ ^ 2) * √T) * k ^ (3 / 2 : ℝ)))\n      =o[atTop] (fun k ↦ k ^ (3 / 2 : ℝ)) :=\n  ⟨sabr_right_tail_ge h hZc hZc' hβ hβ1 hρ1 hρ0 hν hα hf₀ hT hF,\n    sabr_right_tail h hZc hZc' hβ hβ1 hρ1 hρ0 hν hα hf₀ hT hF⟩\n"
+      },
+      "metadata": {
+        "reference": "Cao and Huang, The Right Wing of the SABR Smile with an Absorbing Boundary: Resolution of Conjectures of Henry-Labordère (arXiv:2610.04209v2, 2026), Conjecture 8.1",
+        "citations": [
+          {
+            "key": "CaoHuang2026",
+            "locator": "Section 8.1, Conjecture 8.1"
+          },
+          {
+            "key": "HaganKumarLesniewskiWoodward2002"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for every absorbed solution on every filtered probability space with two independent Brownian motions with continuous paths; exists_sabr_right_tail states that a solution exists and has this tail. For ρ < 0 the conjecture and its constant are Cao and Huang's. The reduction is also theirs. In their Section 8.1 the reduction of the generator to the ratio of X = F^(1-β)/(1-β) to the volatility is exact, and so is the Gaussian law of the logarithmic radius given the path of the ratio; the localization in a tube of width λ^(-5/8) and the inversion to a tail are formal. The proof is not in the paper. Upper bound: a power of the radius times e^(-ct) is a supersolution, for every order l ≥ 2b/(1-ρ²) with b = β/(2(1-β)), and Markov's inequality gives the bound with an error O(k). Lower bound: a subsolution in a moving tube, with Dynkin's formula up to the exit from a set with compact closure, gives the bound with an error O(k^{4/3}). The error of the expansion is therefore O(k^{4/3}) (sabr_right_tail_isBigO). NOT PROVED: a term of order k^{5/4} or any later term, the case ρ > 0, an expansion of the implied volatility, the martingale property of F. price_digitalCall_isBigO restates the expansion for a digital call in a market with numéraire 1; that the law is a pricing measure of that market is not proved. Lives in MathFinLib/Models/StochVol/SABR/RightTail.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

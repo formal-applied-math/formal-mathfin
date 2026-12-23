@@ -158,6 +158,17 @@ theorem stateOfFwd_le (hβ1 : β < 1) {f g : ℝ} (hf : 0 ≤ f) (h : f ≤ g) :
     stateOfFwd β f ≤ stateOfFwd β g :=
   div_le_div_of_nonneg_right (Real.rpow_le_rpow hf h (sub_nonneg.2 hβ1.le)) (sub_nonneg.2 hβ1.le)
 
+theorem stateOfFwd_lt_iff (hβ1 : β < 1) {f g : ℝ} (hf : 0 ≤ f) (hg : 0 ≤ g) :
+    stateOfFwd β f < stateOfFwd β g ↔ f < g := by
+  rw [stateOfFwd, stateOfFwd, div_lt_div_iff_of_pos_right (sub_pos.2 hβ1),
+    Real.rpow_lt_rpow_iff hf hg (sub_pos.2 hβ1)]
+
+/-- Multiplying the forward by `eᵏ` multiplies its coordinate by `e ^ ((1 - β) k)`. -/
+theorem stateOfFwd_mul_exp {f : ℝ} (hf : 0 ≤ f) (k : ℝ) :
+    stateOfFwd β (f * Real.exp k) = stateOfFwd β f * Real.exp ((1 - β) * k) := by
+  rw [stateOfFwd, stateOfFwd, Real.mul_rpow hf (Real.exp_pos k).le, ← Real.exp_mul, mul_comm k]
+  ring
+
 theorem hasDerivAt_stateOfFwd (hβ1 : β < 1) {f : ℝ} (hf : 0 < f) :
     HasDerivAt (stateOfFwd β) (f ^ (-β)) f := by
   have h : 1 - β ≠ 0 := (sub_pos.2 hβ1).ne'

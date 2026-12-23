@@ -34,7 +34,6 @@ the generator of `discount · u` is `discount · (L u − r u)` (`generator_disc
 
 ## Main definitions
 
-* `generator`: the generator `L f(z)` for the coefficients `a`, `A = (∑ⱼ bⁱʲ bᵏʲ)`.
 * `discount`: `z ↦ e^{−r z_c}`.
 
 ## Main results
@@ -78,11 +77,6 @@ local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 section Generator
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The generator `∑ᵢ aⁱ ∂ᵢf + ½ ∑ᵢₖ Aⁱᵏ ∂ᵢₖf` of a diffusion with drift `a` and diffusion
-matrix `A = (∑ⱼ bⁱʲ bᵏʲ)`, at the point `z`. -/
-def generator (a : ι → ℝ) (A : ι → ι → ℝ) (f : (ι → ℝ) → ℝ) (z : ι → ℝ) : ℝ :=
-  ∑ i, pd f i z * a i + (1 / 2) * ∑ i, ∑ k, pd2 f i k z * A i k
 
 /-- The discount `z ↦ e^{−r z_c}` along the clock coordinate `c`. -/
 def discount (r : ℝ) (c : ι) (z : ι → ℝ) : ℝ := Real.exp (-r * z c)
