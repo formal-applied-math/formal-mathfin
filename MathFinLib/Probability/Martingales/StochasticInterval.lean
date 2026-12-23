@@ -82,7 +82,8 @@ theorem measurableSet_predictable_lt (hτ : IsStoppingTime 𝓕 τ) :
       = ⋃ q : ℚ, Ioi (q : ℝ).toNNReal ×ˢ {ω | τ ω ≤ (q : ℝ).toNNReal} := by
     ext p
     rw [mem_iUnion]
-    refine ⟨fun h ↦ ?_, fun ⟨q, h1, h2⟩ ↦ lt_of_le_of_lt h2 (WithTop.coe_lt_coe.2 h1)⟩
+    refine ⟨fun h ↦ ?_, fun ⟨q, h1, h2⟩ ↦
+      show τ p.2 < p.1 from lt_of_le_of_lt h2 (WithTop.coe_lt_coe.2 h1)⟩
     have h' : τ p.2 < p.1 := h
     obtain ⟨a, ha⟩ := WithTop.ne_top_iff_exists.1 h'.ne_top
     rw [← ha, WithTop.coe_lt_coe] at h'
