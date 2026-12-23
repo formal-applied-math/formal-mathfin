@@ -139,6 +139,57 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-23 — corpus 1398, modules 1617 — the LHP expected losses are strictly monotone in the asset correlation
+
+Six fresh reviewer rounds, one independent pass and one different-methodology audit reviewed this
+branch's one new module (`Risk/Credit/CorrelationMonotonicity.lean`), the Plackett section of
+`Probability/Gaussian/BivariateNormalCDF.lean` (seven public declarations), and the corpus entry
+`mf-lhp-correlation-monotonicity`, each round against the merged tree of its day. The audit
+re-derived every headline formula from the model definitions by two or three independent routes
+(about sixty numeric comparisons, worst relative error below 1e-15) and, for each of the seven
+headline theorems, removed one load-bearing hypothesis and confirmed from the proof where the
+argument uses it, with numerical counterexamples for the removals. The findings below were fixed
+on the branch unless they appear under next work.
+
+- **Mathematical quality.** The expected losses of the large-homogeneous-pool model are strict in
+  the correlation where they were previously read off a closed form: the stop-loss expectation
+  strictly increases, the base tranche strictly decreases, and a tranche `[a, d]` is strict in
+  one direction once both thresholds sit on one side of the conditional density's peak
+  (`max π (1/2) ≤ a`, or `d ≤ min π (1/2)`).
+- **Mathlib and BrownianMotion.** A representation of the bivariate CDF as a volume against the
+  Gaussian measure restated a fact Mathlib already carries
+  (`integral_gaussianReal_eq_integral_smul`); the lemma was deleted and the proof rewrites through
+  the upstream statement.
+- **Proof economy.** The substrate section began with fourteen private lemmas whose statements
+  named no library constant; eleven are inlined at their use sites and three are public under
+  descriptive names, so the declaration-index ratchet reads zero private restatements.
+- **Architecture.** Plackett's identity lives where the bivariate CDF lives, so every other
+  consumer of `bivariateNormalCDF` (the two-asset closed forms, the copulas) reaches it without a
+  new import edge; the credit module consumes `TrancheLoss`'s closed forms and proves only the
+  monotonicity.
+- **First principles.** The regime hypotheses are exactly the sharp uniform sufficient conditions:
+  the expected loss's derivative has the sign of `(Φ⁻¹a + Φ⁻¹d)/2 − √(1−ρ)·Φ⁻¹π`, and the audit's
+  own sign analysis recovers the filed conditions from it. Between the regimes the loss need not
+  be monotone, and two independent non-monotone instances confirm the disclosure is substantive.
+- **Lean idiom.** The derivative facts are stated as `HasDerivAt` at a point and the monotonicity
+  as `StrictMonoOn`/`StrictAntiOn` on the open interval, matching the library's shapes; the two
+  tranche regimes share one proof structure through the conditional density's two rays.
+- **Concept clarity.** The citation behind the substrate was wrong for four rounds of everyone's
+  attention: Plackett's paper is Biometrika 41, no. 3-4, pp. 351-360, under "A reduction formula
+  for normal multivariate integrals" — not the Annals volume the entry first named. It was caught
+  in review, checked against the DOI record, and corrected in the bibliography, the module
+  docstring and the corpus snippet's gloss in one commit. The scope says the two regimes are
+  sufficient conditions, not a characterization, and that the endpoints are not included.
+- **Elegance and public use.** The entry is the fact behind implied correlation: within each
+  regime, a quoted expected loss picks out at most one correlation.
+
+### Next work in order
+
+1. The converse: classify the tranches by monotonicity in the correlation completely, including
+   the between-regimes region where the loss has an interior extremum.
+2. The endpoint limits as explicit theorems: the stop-loss at `ρ = 0` is `(π − K)⁺` and its
+   `ρ → 1` limit is `π(1 − K)`.
+
 ## 2026-12-23 — corpus 1395, modules 1601 — robust duality, Kellerer's theorem and the worst value-at-risk
 
 Three independent reviews split the eight lenses over the nine entries, the 18 new modules and the
