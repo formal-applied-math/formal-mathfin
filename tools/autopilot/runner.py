@@ -72,8 +72,6 @@ def ending(book: Path) -> tuple[str, str] | None:
 
 def choose(home: Path, cfg: dict, now: float, base: str, context: Path) -> dict | None:
     """The next usable request, or a standing question. A bad request never blocks the ones behind it."""
-    for name in desk.reused(home):
-        set_aside(home, name, ValueError("This name belongs to an earlier investigation. Rename the folder"))
     for folder in desk.waiting(home):
         try:
             topic, source, exclude = desk.request(folder)
@@ -103,13 +101,19 @@ def begin(home: Path, cfg: dict, now: float) -> str:
     if halted := desk.fault_run(home):
         raise RuntimeError("Three machine faults in a row: " + ", ".join(halted)
                            + ". Read their reports, then run `acknowledge`")
+    for name in desk.reused(home):
+        set_aside(home, name, ValueError("This name belongs to an earlier investigation. Rename the folder"))
+    try:
+        base = desk.fetch()
+        desk.tidy(home, base)
+    except FAILURES as e:
+        raise Idle(f"Cannot prepare main yet. {e}") from e
     if why := desk.obstacle(home, cfg, now):
         raise Idle(why)
     if not desk.waiting(home) and not cfg["standing"]:
         raise Idle("The inbox is empty")
     tracker = home / "work" / ".tracker"
     try:
-        base = desk.fetch()
         context = desk.references(home, base)
         queue.write(tracker, prepare.tracker())
         agree = desk.consistent(base, tracker)
@@ -135,7 +139,7 @@ def begin(home: Path, cfg: dict, now: float) -> str:
                          engines=dict(author=cfg["author"], reader=cfg["reader"]))
     except ValueError as e:
         if task["area"]:
-            raise
+            raise RuntimeError(f"Cannot plan a standing question on {task['area']}. {e}") from e
         set_aside(home, name, e)
         raise Idle(f"The request {name} was set aside") from e
     desk.save(home, name, dict(opened=now, stage="research", base=base, area=task["area"],
@@ -176,11 +180,23 @@ def research(home: Path, cfg: dict, name: str, record: dict) -> None:
     if any((folder / "STOP").exists() for folder in (home, book)) or running(book):
         hold(home, name, record, "Held by an operator")
         return
-    before, refused, note, busy, code = mark(book), len(desk.refusals(book)), "", False, None
+    try:
+        # Docker is down, the image was removed or the disk is full. None of this is the proof's fault.
+        desk.references(home, record["base"])
+    except FAILURES as e:
+        hold(home, name, record, f"Cannot work now. {e}")
+        return
+    before, refused, note, busy, changed, code = mark(book), len(desk.refusals(book)), "", False, "", None
     try:
         code = cycle.run(book, cfg["wait_lean"])
+        busy = code == queue.WAITING
     except BUSY as e:
         busy, note = True, str(e)
+    except session.Changed as e:
+        changed = str(e)
+    except session.Unusable as e:
+        close(home, name, record, "design rejected", str(e))
+        return
     except session.Spent as e:
         close(home, name, record, "exhausted", str(e))
         return
@@ -193,6 +209,8 @@ def research(home: Path, cfg: dict, name: str, record: dict) -> None:
         say(name, "advanced by its readers, now checking it on main")
     elif done:
         close(home, name, record, *done)
+    elif changed:
+        close(home, name, record, "stale", changed)
     elif (book / "STOP").exists():
         hold(home, name, record, "Held by an operator")
     elif len(desk.refusals(book)) > refused:
@@ -303,26 +321,32 @@ def tick(home: Path) -> None:
         active = next((n for n, r in desk.records(home).items() if r["stage"] != "closed"), None)
         if active is None:
             try:
-                try:
-                    desk.tidy(home)
-                except FAILURES as e:
-                    raise Idle(f"Cannot tidy the folder. {e}") from e
                 active = begin(home, cfg, now)
-            except Idle as e:
+            except (Idle, *FAILURES) as e:
                 say("idle", str(e))
                 queue.write(home / "idle.json",
                             json.dumps(dict(since=since(idle(home), str(e), now), why=str(e))).encode())
-                return
+                if isinstance(e, Idle):
+                    return
+                raise
             (home / "idle.json").unlink(missing_ok=True)
-        record = desk.records(home)[active]
-        if record["stage"] == "research":
-            if now < record["not_before"]:
-                say(active, "waiting after a refusal")
-                return
-            research(home, cfg, active, record)
-            record = desk.records(home)[active]
-        if record["stage"] == "recheck":
-            finish(home, cfg, active, record)
+        try:
+            work(home, cfg, active, now)
+        except FAILURES as e:
+            hold(home, active, desk.records(home)[active], f"The step broke. {type(e).__name__}: {e}")
+            raise
+
+
+def work(home: Path, cfg: dict, name: str, now: float) -> None:
+    record = desk.records(home)[name]
+    if record["stage"] == "research":
+        if now < record["not_before"]:
+            say(name, "waiting after a refusal")
+            return
+        research(home, cfg, name, record)
+        record = desk.records(home)[name]
+    if record["stage"] == "recheck":
+        finish(home, cfg, name, record)
 
 
 def status(home: Path) -> dict:

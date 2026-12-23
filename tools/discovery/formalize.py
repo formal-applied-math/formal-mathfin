@@ -11,7 +11,7 @@ from tools.verify import draft_gates
 from tools.verify.decl_index import DeclIndex
 from tools.verify.mathfinlib_index import strip_comments
 from .agenda import fields, target_ok
-from .session import Notebook, encoded, read
+from .session import Changed, Notebook, Unusable, encoded, read
 
 DRAFT = fields("target", "opens", "interface", "consumer", "assignment", "label", "application")
 RECONSTRUCT = fields("plain_claim", "quantifiers", "unproved_readings", "degeneracy", "comparison")
@@ -199,7 +199,8 @@ def sweep_evidence(path: Path) -> list[Path]:
             return files
         if not heartbeat_only(text):
             break
-    raise RuntimeError("Inconclusive diagnostic. Inspect " + str(path))
+    raise ValueError("The closer sweep gave no verdict, so nothing shows that the statement is not trivial. "
+                     "State the same claim in terms that elaborate faster. " + text[-1500:])
 
 
 def controls(path: Path, job: dict) -> None:
@@ -212,7 +213,7 @@ def controls(path: Path, job: dict) -> None:
         if receipt.exists():
             record = read(receipt)
             if record["inputs"] != fingerprint or record["log"] != queue.digest(file):
-                raise RuntimeError("Changed verification evidence")
+                raise Changed("Changed verification evidence")
             return record["result"], file.read_text()
         result, log = run()
         queue.write(file, log.encode())
@@ -284,6 +285,6 @@ Reject loss of scope or a surrogate result. Source: {book.data['source']}
         if decision["decision"] == "decline":
             break
         if decision["decision"] != "revise":
-            raise ValueError("Invalid fidelity decision")
+            raise Unusable("Invalid fidelity decision")
         repair += "\nAddress this independent review: " + encoded(decision).decode()
     return None

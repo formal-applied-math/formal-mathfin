@@ -136,8 +136,11 @@ def current(job: dict) -> bool:
     if job["ref"] == "pinned":
         # Main moves several times a day. The base must stay one of its commits, and the source
         # is rechecked on the newest one (recheck.py) before anyone is asked to merge it.
-        return subprocess.run(["git", "merge-base", "--is-ancestor", job["base"], "origin/main"],
-                              cwd=author.REPO, timeout=20).returncode == 0
+        code = subprocess.run(["git", "merge-base", "--is-ancestor", job["base"], "origin/main"],
+                              cwd=author.REPO, timeout=20).returncode
+        if code not in (0, 1):
+            raise RuntimeError("Git cannot compare the base with main")
+        return code == 0
     ref = subprocess.check_output(["git", "rev-parse", "--verify", job["ref"]], cwd=author.REPO,
                                   text=True, timeout=20).strip()
     if job["base"] != ref:
@@ -568,6 +571,11 @@ def batch_budget(queue: Path) -> tuple[dict, int]:
     return data, remaining
 
 
+# ``drain`` returns 0 when every job awaits the maintainer, 2 after a refusal or a fault of the machine,
+# 3 when nothing more can be done now and this when another Lean run held the compiler throughout.
+WAITING = 4
+
+
 def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = None) -> int:
     """Run one step per job at a time. Failed tasks do not displace unrelated work."""
     if not 0 <= budget <= 32:
@@ -647,6 +655,10 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
                     if state["phase"] == "calling":
                         save(root, state, "interrupted", str(e))
                         return 2
+                    if author.machine(e):
+                        save(root, state, state["phase"], str(e))
+                        print(root.name, "paused", e, flush=True)
+                        return 2
                     save(root, state, "blocked", str(e))
                     sleeping.add(root)
                 except (subprocess.SubprocessError, RuntimeError) as e:
@@ -666,7 +678,8 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
                 continue
             if not changed:
                 break
-    return status(queue)
+        code = status(queue)
+        return WAITING if waiting and not paused() else code
 
 
 def status(queue: Path) -> int:

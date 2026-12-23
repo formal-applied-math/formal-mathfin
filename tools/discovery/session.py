@@ -77,6 +77,14 @@ class Spent(RuntimeError):
     """The calls ran out. Nothing is broken, and trying again changes nothing."""
 
 
+class Changed(RuntimeError):
+    """The code, the base or a saved record is no longer what the notebook started with."""
+
+
+class Unusable(RuntimeError):
+    """The models gave no valid answer in the tries they had. The saved answers would only repeat."""
+
+
 class Notebook:
     def __init__(self, root: Path):
         self.root = root
@@ -97,7 +105,7 @@ class Notebook:
                 or self.data["controller"] != queue.controller()
                 or self.data["designer"] != designer()
                 or not queue.current(self.job)):
-            raise ValueError("Changed notebook, controller, references or main")
+            raise Changed("Changed notebook, controller, references or main")
 
     def spent(self) -> int:
         return sum(1 for _ in self.root.glob("turn-*/reservation.json"))
@@ -108,7 +116,7 @@ class Notebook:
         if (stamp["plan"] != self.digest or queue.digest(folder / "prompt.txt") != stamp["prompt"]
                 or stamp != rec["inputs"] or rec["state"] != "turn_completed"
                 or author.sha(rec["report"].encode()) != rec["answer"]):
-            raise ValueError(f"Missing or inconsistent {folder.name} result")
+            raise Changed(f"Missing or inconsistent {folder.name} result")
         return json.loads(rec["report"])
 
     def ask(self, role: str, task: str, schema: dict, *, inventory=False) -> dict:
@@ -134,7 +142,7 @@ Perform your assigned research role and report precisely what remains unverified
             if not (folder / "receipt.json").is_file():
                 raise RuntimeError(f"Interrupted {role}. A reserved turn may not be repeated")
             if read(folder / "reservation.json") != stamp:
-                raise ValueError(f"Changed research request for {role}")
+                raise Changed(f"Changed research request for {role}")
             return self.completed(folder)
         if (self.root / "jobs").exists():
             raise RuntimeError("The design is closed")
@@ -182,7 +190,7 @@ Perform your assigned research role and report precisely what remains unverified
                 break
             except ValueError as error:
                 if attempt == 2:
-                    raise
+                    raise Unusable(f"No valid set of proposals in two tries. {error}") from error
                 prompt += f"\nFix this validation error: {error}. Previous data: {encoded(answers).decode()}"
         prompt = agenda.select(topic, proposals)
         if source:
@@ -192,7 +200,7 @@ Perform your assigned research role and report precisely what remains unverified
         decision = self.ask("select", prompt, agenda.SELECT, inventory=True)
         choice = decision["choice"]
         if type(choice) is not int or choice not in range(4):
-            raise ValueError("Invalid selection")
+            raise Unusable("Invalid selection")
         if not choice:
             queue.write(self.root / "declined.json", encoded(decision))
             return None

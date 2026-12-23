@@ -20,6 +20,8 @@ DEFAULTS = dict(author=engine.DEFAULT, reader=engine.DEFAULT, calls=32, weekly_c
 WEEK = 7 * 24 * 3600
 # One main's image with its compressed layers. Docker has reported up to 29 GB for one.
 IMAGE_GB = 30
+# Below this no step starts. A full disk would break a check and look like a failed proof.
+LOW_GB = 4
 # Charged for a call whose cost nobody reported, because it was cut off or lost. The dearest reported
 # call of the trials cost 1.08.
 UNKNOWN_USD = 2
@@ -214,6 +216,8 @@ def references(home: Path, base: str) -> Path:
     """Remember which images the runner itself pulled. It may delete those later and no others."""
     image = f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}"
     keep, free = settings(home)["free_gb"], shutil.disk_usage(home).free // 10 ** 9
+    if free < LOW_GB:
+        raise RuntimeError(f"Only {free} GB of disk is free")
     if not has_image(image) and free - IMAGE_GB < keep:
         raise RuntimeError(f"Main's image needs {IMAGE_GB} GB, and {free} GB of disk is free with {keep} GB to "
                            "keep. Remove old images with `docker image rm`")
@@ -238,25 +242,34 @@ def consistent(base: str, tracker: Path) -> bool:
 
 
 def slim(book: Path) -> None:
-    """Drop a closed investigation's copies of the repository. Its base and patches rebuild them."""
+    """Drop a closed investigation's copies of the repository. Its base and patches rebuild them.
+    A turn that was lost or cut off left no patch, so its folder is the only copy and stays."""
+    saved = ("source.patch", "candidate.patch", "proof.lean")
     for path in (*book.glob("jobs/investigation/*/src"), *book.glob("jobs/investigation/*/compiler/original")):
-        if path.is_dir() and not path.is_symlink():
+        if (path.is_dir() and not path.is_symlink()
+                and (path.name == "original" or any((path.parent / n).is_file() for n in saved))):
             shutil.rmtree(path)
 
 
-def tidy(home: Path) -> None:
-    """Drop sources and images that no open investigation needs. Records and indexes stay."""
-    live = [r for r in records(home).values() if r["stage"] != "closed"]
+def tidy(home: Path, base: str = "") -> None:
+    """Drop sources and images that no open investigation needs. Records and indexes stay. So does what
+    belongs to ``base``, the newest main, or a wait of days would download it again at every tick."""
+    past = records(home)
+    live = [r for r in past.values() if r["stage"] != "closed"]
     needed = {b for r in live for b in (r.get("base"), r.get("head")) if b}
     # A finished proof is checked on the newest main alone, so two images never have to fit.
     images = {r.get("head") or r["base"] for r in live}
+    if base and shutil.disk_usage(home).free // 10 ** 9 >= settings(home)["free_gb"]:
+        images.add(base)
+        if (home / "work" / base / "decl-index.json").is_file():
+            needed.add(base)
     for path in (home / "work").iterdir():
         if re.fullmatch(r"[0-9a-f]{40}", path.name) and path.name not in needed:
             (home / "indexes").mkdir(mode=0o700, exist_ok=True)
             if (path / "decl-index.json").is_file():
                 (path / "decl-index.json").replace(home / "indexes" / f"{path.name}.json")
             shutil.rmtree(path)
-        elif path.name.startswith("tmp") and path.is_dir():
+        elif path.name.startswith("tmp") and path.name not in past and path.is_dir():
             shutil.rmtree(path)  # Left by a tick that was cut off. The home lock is ours.
     ours = home / "images.json"
     if ours.exists():

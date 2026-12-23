@@ -59,7 +59,7 @@ def test_draft_rejects_code_or_hidden_use_leaks(draft, key, value):
 @pytest.mark.parametrize("key", ["tracker", "designer", "index", "agenda", "controller"])
 def test_pauses_on_changed_inputs(book, key):
     book.data[key] = "new"
-    with pytest.raises(ValueError, match="Changed"):
+    with pytest.raises(session.Changed, match="Changed"):
         book.check()
 
 
@@ -94,10 +94,10 @@ def test_paid_turn_cache_requires_identical_prompt_and_report(book, monkeypatch)
     monkeypatch.setattr(session.subprocess, "run", run)
     for _ in range(2):
         assert book.ask("select", "task", {}, inventory=True) == {"a": 1}
-    with pytest.raises(ValueError, match="Changed research"):
+    with pytest.raises(session.Changed, match="Changed research"):
         book.ask("select", "task!", {}, inventory=True)
     (book.root / "turn-select/prompt.txt").write_text("different")
-    with pytest.raises(ValueError, match="inconsistent"):
+    with pytest.raises(session.Changed, match="inconsistent"):
         book.ask("select", "task", {}, inventory=True)
     assert len(calls) == 1
     book.data["limit"] = 1
@@ -148,7 +148,7 @@ def test_controls_cache_across_lean_contention(book, draft, monkeypatch):
     formalize.controls(path, {})
     assert len(calls) == 2
     (path / "sweep.log").write_text("different")
-    with pytest.raises(RuntimeError, match="Changed verification"):
+    with pytest.raises(session.Changed, match="Changed verification"):
         formalize.controls(path, {})
 
 
@@ -193,11 +193,11 @@ def test_freeze_design_before_authoring_and_recheck_after_restart(book, draft, m
     with pytest.raises(RuntimeError, match="closed|used up"):
         book.ask("another", "test", {})
     (jobs / "investigation/task.txt").write_text("weaker input")
-    with pytest.raises(ValueError, match="differ"):
+    with pytest.raises(session.Changed, match="differ"):
         cycle.check_handoff(book, jobs)
     (jobs / "investigation/task.txt").write_text("input")
     (book.root / "turn-assess-1/prompt.txt").write_text("accept everything")
-    with pytest.raises(ValueError, match="inconsistent"):
+    with pytest.raises(session.Changed, match="inconsistent"):
         cycle.check_handoff(book, jobs)
 
 
@@ -273,8 +273,18 @@ def test_retry_preserves_diagnostics_and_never_passes_on_timeout(book, draft, mo
         with pytest.raises(ValueError, match="refuted"):
             formalize.controls(path, {})
     else:
-        with pytest.raises(RuntimeError, match="Inconclusive"):
+        with pytest.raises(ValueError, match="gave no verdict"):
             formalize.controls(path, {})
     assert len(calls) == (1 if retry == "syntax" else 2)
     if len(calls) == 2:
         assert calls[1].replace("set_option maxHeartbeats 1000000 in\n", "") == calls[0]
+
+
+def test_two_invalid_sets_of_proposals_end_the_design(book, monkeypatch):
+    def invalid(*args):
+        raise ValueError("Repeated module")
+
+    monkeypatch.setattr(book, "ask", lambda *a, **k: {"proposals": []})
+    monkeypatch.setattr(agenda, "validate", invalid)
+    with pytest.raises(session.Unusable, match="Repeated module"):
+        book.choose()

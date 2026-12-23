@@ -7,6 +7,7 @@ evidence of execution only. Never run candidate build scripts in this process.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import io
 import json
@@ -56,6 +57,15 @@ def snapshot(base: str, dest: Path) -> str:
                 raise ValueError(f"Unexpected archive entry {path}")
             tf.extract(member, dest, filter="data")
     return sha(archive)
+
+
+MACHINE = {errno.ENOSPC, errno.EDQUOT, errno.EIO, errno.EROFS, errno.ENOMEM, errno.EMFILE, errno.ENFILE}
+
+
+def machine(error: Exception) -> bool:
+    """The computer failed and not the contribution: a full disk, or a program that is not installed."""
+    return isinstance(error, OSError) and (error.errno in MACHINE or isinstance(error, FileNotFoundError)
+                                           and "/" not in str(error.filename or "/"))
 
 
 def write(path: Path, data: bytes) -> None:

@@ -11,7 +11,7 @@ import time
 
 from tools.replay import interactive, queue
 from .formalize import assess, shared_levels, sweep_evidence
-from .session import Notebook, Spent, encoded, locked, read
+from .session import Changed, Notebook, Spent, encoded, locked, read
 
 
 def design(book: Notebook, wait: int) -> Path | None:
@@ -42,7 +42,7 @@ def evidence(book: Notebook, chosen: Path) -> dict:
              *sweep_evidence(chosen),
              *(chosen / f for f in ("controls.log", "controls.json", "draft.json", "submitted.json"))]
     if len(list(book.root.glob("turn-*/receipt.json"))) != book.spent():
-        raise ValueError("Incomplete design evidence")
+        raise Changed("Incomplete design evidence")
     for folder in book.root.glob("turn-*"):
         book.completed(folder)
     version = chosen.name[-1]
@@ -53,7 +53,7 @@ def evidence(book: Notebook, chosen: Path) -> dict:
             or not book.completed(book.root / f"turn-reconstruct-{version}")
             or read(chosen / "controls.json")["result"] is not True
             or read(chosen / "controls.json")["log"] != queue.digest(chosen / "controls.log")):
-        raise ValueError("Design has no accepted fidelity review and controls")
+        raise Changed("Design has no accepted fidelity review and controls")
     fingerprints = {str(f.relative_to(book.root)): queue.digest(f) for f in files}
     return dict(plan=book.digest, selected=chosen.name, evidence=fingerprints,
                 design_calls=book.spent(), solve_limit=book.data["limit"] - book.spent())
@@ -83,14 +83,14 @@ def check_handoff(book: Notebook, jobs: Path) -> None:
     handoff = read(jobs / "handoff.json")
     chosen = handoff["selected"]
     if chosen not in {"design-1", "design-2", "design-3"}:
-        raise ValueError("Unrecognized design")
+        raise Changed("Unrecognized design")
     record = evidence(book, book.root / chosen)
     record["batch"] = queue.digest(jobs / "batch.json")
     if record != handoff or read(jobs / "batch.json")["limit"] != record["solve_limit"]:
-        raise ValueError("Review, budget or batch changed")
+        raise Changed("Review, budget or batch changed")
     for name in (*queue.INPUTS, "interface.txt"):
         if queue.digest(jobs / "investigation" / name) != queue.digest(book.root / chosen / name):
-            raise ValueError("Accepted design and frozen job differ")
+            raise Changed("Accepted design and frozen job differ")
 
 
 def run(root: Path, wait: int, prepare_only: bool = False) -> int:

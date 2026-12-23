@@ -520,6 +520,117 @@ def test_a_new_request_under_a_used_name_is_answered(home, monkeypatch):
     assert "Rename the folder" in (home / "inbox/kelly/problem.txt").read_text()
 
 
+def test_a_compiler_busy_for_days_never_ends_a_proof(home, monkeypatch):
+    """The queue waits out its budget by itself and reports a code, not an exception."""
+    def busy(book):
+        job(book, "check", calls=4, time=time.time_ns())
+        return queue.WAITING
+
+    calls = plays(monkeypatch, busy)
+    for _ in range(6):
+        runner.tick(home)
+    (shown,) = runner.status(home)["open"].values()
+    assert len(calls) == 6 and only(home)["stalls"] == 0 and "Waiting for Lean" in shown["waiting"]["why"]
+
+
+@pytest.mark.parametrize("trouble", ["Docker does not answer", "Only 2 GB of disk is free"])
+def test_an_open_proof_waits_while_the_machine_cannot_work(home, monkeypatch, trouble):
+    calls = plays(monkeypatch, lambda b: turn(b, f"draft-{time.time_ns()}") or 2)
+    runner.tick(home)
+    good = desk.references
+
+    def down(home, base):
+        raise RuntimeError(trouble)
+
+    monkeypatch.setattr(desk, "references", down)
+    for _ in range(5):
+        assert tick(home, monkeypatch) == 0
+    (shown,) = runner.status(home)["open"].values()
+    assert len(calls) == 1 and only(home)["stalls"] == 0 and trouble in shown["waiting"]["why"]
+    monkeypatch.setattr(desk, "references", good)
+    runner.tick(home)
+    assert len(calls) == 2 and "waiting" not in only(home)
+
+
+def test_a_full_disk_starts_no_step(tmp_path, monkeypatch):
+    write(tmp_path / "config.json", dict(contributor="A Person", free_gb=0))
+    monkeypatch.setattr(desk.shutil, "disk_usage", lambda p: SimpleNamespace(free=2 * 10 ** 9))
+    monkeypatch.setattr(desk, "has_image", lambda image: True)
+    with pytest.raises(RuntimeError, match="Only 2 GB"):
+        desk.references(tmp_path, BASE)
+
+
+@pytest.mark.parametrize("error, outcome", [
+    (session.Changed("Changed notebook, controller, references or main"), "stale"),
+    (session.Unusable("No valid set of proposals in two tries"), "design rejected")])
+def test_an_upgrade_or_a_poor_answer_is_no_machine_fault(home, monkeypatch, error, outcome):
+    def fail(book):
+        raise error
+
+    plays(monkeypatch, fail)
+    runner.tick(home)
+    assert only(home)["outcome"] == outcome and str(error) in only(home)["reason"] and not desk.fault_run(home)
+
+
+def test_a_wait_never_downloads_main_twice(home, monkeypatch):
+    removed = []
+    monkeypatch.setattr(desk.subprocess, "run", lambda cmd, **kw: (
+        removed.append(cmd[-1]) if cmd[2] == "rm" else None, subprocess.CompletedProcess(cmd, 0))[1])
+    monkeypatch.setattr(desk, "consistent", lambda base, tracker: False)
+    image = "ghcr.io/formal-applied-math/mathfinlib-verify:"
+    write(home / "images.json", [image + BASE, image + HEAD])
+    for sha in (BASE, HEAD):
+        write(home / "work" / sha / "decl-index.json", {})
+    for _ in range(3):
+        runner.tick(home)
+    assert removed == [image + HEAD] and (home / "work" / BASE).is_dir() and not (home / "work" / HEAD).exists()
+    # Short of disk, the newest main goes too.
+    write(home / "config.json", dict(contributor="A Person", free_gb=10 ** 6))
+    runner.tick(home)
+    assert removed == [image + HEAD, image + BASE] and "disk" in runner.status(home)["idle"]["why"]
+
+
+def test_an_investigation_named_like_a_leftover_keeps_its_evidence(home, monkeypatch):
+    calls = plays(monkeypatch, lambda b: turn(b, "propose-1", cost_usd=3) or job(b, "blocked") or 3)
+    request(home, "tmp-hedging")
+    runner.tick(home)
+    runner.tick(home)
+    assert len(calls) == 2 and (home / "work/tmp-hedging/turn-propose-1").is_dir()
+    assert desk.spending(home, time.time())["usd"] == 6
+
+
+def test_a_reused_name_is_reported_when_only_requests_run(home, monkeypatch):
+    (home / "config.json").write_text(json.dumps(dict(contributor="A Person", free_gb=0, standing=False)))
+    plays(monkeypatch, lambda b: write(b / "declined.json", dict(assessment="Known.")) or 3)
+    request(home, "kelly")
+    runner.tick(home)
+    (home / "inbox/kelly/remit.txt").write_text("Another question.")
+    runner.tick(home)
+    assert "Rename the folder" in (home / "inbox/kelly/problem.txt").read_text()
+
+
+@pytest.mark.parametrize("where", ["plan", "work"])
+def test_status_shows_what_broke_a_tick(home, monkeypatch, where):
+    def broken(*args, **kw):
+        raise ValueError("a half-written folder")
+
+    plays(monkeypatch, lambda b: job(b, "blocked") or 3)
+    monkeypatch.setattr(*((runner.session, "plan", broken) if where == "plan" else (report, "deliver", broken)))
+    assert tick(home, monkeypatch) == 1
+    shown = runner.status(home)
+    why = shown["idle"]["why"] if where == "plan" else next(iter(shown["open"].values()))["waiting"]["why"]
+    assert "a half-written folder" in why
+
+
+def test_a_turn_without_a_patch_keeps_its_folder(home):
+    work = home / "work/one/jobs/investigation"
+    write(work / "round-1/src/A.lean", 1)
+    write(work / "round-1/candidate.patch", 1)
+    write(work / "refused-1-round-2/src/A.lean", 1)
+    desk.slim(home / "work/one")
+    assert not (work / "round-1/src").exists() and (work / "refused-1-round-2/src/A.lean").exists()
+
+
 def test_two_runners_cannot_share_a_folder(home, capsys, monkeypatch):
     with desk.locked(home):
         monkeypatch.setattr("sys.argv", ["autopilot", "tick", str(home)])

@@ -1,6 +1,7 @@
 """The unattended queue must be bounded, restartable and honest about review."""
 from __future__ import annotations
 
+import errno
 import fcntl
 import json
 import shutil
@@ -180,7 +181,7 @@ def test_busy_lean_slot_and_stop_file_preserve_attempt(work, monkeypatch):
         def occupied(*args):
             raise integrate.Busy()
         patch.setattr(integrate, "assemble", occupied)
-        assert queue.drain(root.parent, 4) == 3
+        assert queue.drain(root.parent, 4) == queue.WAITING
     assert not steps and queue.load(root)["phase"] == "check"
     (root.parent / "STOP").touch()
     assert queue.drain(root.parent, 3) == 3 and not steps
@@ -195,11 +196,26 @@ def test_busy_author_can_resume_without_losing_a_round_or_a_call(work, monkeypat
         def busy(*args, **kwargs):
             raise interactive.SlotBusy("occupied")
         patch.setattr(interactive, "run", busy)
-        assert queue.drain(root.parent, 4) == 3
+        assert queue.drain(root.parent, 4) == queue.WAITING
     state = queue.load(root)
     assert state["phase"] == "author" and state["calls"] == state["round"] == 0
     assert not steps and not (root / "round-1").exists()
     assert queue.drain(root.parent, 4) == 0
+
+
+@pytest.mark.parametrize("error, code, phase", [
+    (OSError(errno.ENOSPC, "No space left on device"), 2, "check"),
+    (FileNotFoundError(errno.ENOENT, "No such file", "docker"), 2, "check"),
+    (FileNotFoundError(errno.ENOENT, "No such file", "/work/src/MathFinLib/Gone.lean"), 3, "blocked")])
+def test_a_machine_that_fails_does_not_block_the_proof(work, monkeypatch, error, code, phase):
+    root, steps = work
+    (root / "source.patch").write_bytes(b"submitted")
+
+    def fail(*args):
+        raise error
+
+    monkeypatch.setattr(integrate, "assemble", fail)
+    assert queue.drain(root.parent, 4) == code and queue.load(root)["phase"] == phase
 
 
 def test_lock_contender_cannot_even_create_the_author_directory(tmp_path, monkeypatch):
@@ -460,7 +476,7 @@ def test_post_review_experiment_uses_only_the_reviewed_patch_and_preserves_it(
 
     monkeypatch.setattr(interactive, "run", run)
     monkeypatch.setattr(research, "compile_probe", check)
-    assert queue.drain(root.parent, 1) == (2 if outcome == "interruption" else 3)
+    assert queue.drain(root.parent, 1) == {"interruption": 2, "edit": 3}.get(outcome, queue.WAITING)
     if outcome in {"pass", "fail", "missing_audit"}:
         assert queue.load(root)["phase"] == "challenge_check"
         assert queue.drain(root.parent, 0) == (0 if outcome == "pass" else 3)
@@ -641,7 +657,7 @@ def test_lean_wait_has_a_shared_bound_and_respects_stop(study, monkeypatch):
     monkeypatch.setattr(research, "discriminate", busy)
     monkeypatch.setattr(interactive, "slot_available", lambda: False)
     monkeypatch.setattr(queue.time, "sleep", waits.append)
-    assert queue.drain(root.parent, 5, 23) == 3
+    assert queue.drain(root.parent, 5, 23) == queue.WAITING
     assert waits == [10, 10, 3] and queue.load(root)["calls"] == 0
 
     def stop(seconds):
