@@ -487,6 +487,22 @@ area = "risk/insurance"
 family = "insurance"
 
 [[node]]
+label = "thm:exact-ruin-probability"
+title = "The exact ruin probability, and when ruin is certain"
+statement = "Let X = u + S, where S is a random walk or a process with independent stationary increments and right-continuous paths, and let τ be the time of ruin. If S tends to infinity, exp(−γS) is a martingale for some γ > 0 and ruin from u has positive probability, then P(τ < ∞) = exp(−γu) / E[exp(−γ X_τ) | τ < ∞], where X_τ ≤ 0 is the surplus at ruin. If S is integrable, not zero, and has mean at most zero, ruin is certain from every u."
+uses = ["thm:exponential-ruin-bound", "thm:cramer-lundberg-claims"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:ruin-interest-reinsurance"
+title = "Ruin with interest and reinsurance"
+statement = "In discrete time let the reserve follow U_n = U_{n−1}(1 + I_n) + c − h(Z_n), where the losses Z are independent and identically distributed, 0 ≤ h(x) ≤ x is the part that the insurer keeps, and the nonnegative interest rates I are a Markov chain with finitely many states, independent of Z. If E h(Z) < c and E exp(R h(Z)) = exp(Rc) for some R > 0, the probability of ruin from u with I_0 = i is at most ξ E[exp(−R u (1 + I_1)) | I_0 = i], where ξ ≤ 1 is the supremum over x ≥ c with P(h(Z) > x) > 0 of exp(Rx) P(h(Z) > x) / E[exp(R h(Z)); h(Z) > x]."
+uses = ["thm:exponential-ruin-bound"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
 label = "thm:ruin-risky-investment"
 title = "Ruin when the reserve is in a risky asset"
 statement = "Let the reserve be invested in a geometric Brownian motion of return a and volatility σ > 0, with a bounded nonnegative premium rate and positive claims ξ arriving at the times of a Poisson process, and put β = 2a/σ² − 1. If β > 0 and E[ξ^{β+δ}] is finite for some δ > 0, the ruin probability from u lies between two positive multiples of u^{−β} for large u. If β ≤ 0, some E[ξ^δ] with δ > 0 is finite and the claims are unbounded, ruin is certain from every u."

@@ -631,7 +631,9 @@ graph TD
   end
   subgraph frontier_riskInsurance["⏳ frontier · Risk · Collective risk theory"]
     optimalDividendProblem["Optimal dividend problems"]:::frontier
+    exactRuinProbability["The exact ruin probability, and when ruin is certain"]:::frontier
     multidimensionalDividendBoundary["Optimal dividends of several insurers on the free boundary"]:::frontier
+    ruinInterestReinsurance["Ruin with interest and reinsurance"]:::frontier
     ruinRiskyInvestment["Ruin when the reserve is in a risky asset"]:::frontier
     subexponentialRuin["Ruin with subexponential claims"]:::frontier
   end
@@ -3068,6 +3070,8 @@ graph TD
   esscherTilt --> esscherEmmLevy
   jumpDiffusionLaw --> esscherEmmLevy
   jumpDiffusionMarket --> esscherEmmLevy
+  exponentialRuinBound --> exactRuinProbability
+  cramerLundbergClaims --> exactRuinProbability
   pathSignature --> expectedSignatureMomentProblem
   feynmanKacHeatEq --> feynmanKacVariableCoefficient
   sdeStrongSolution --> feynmanKacVariableCoefficient
@@ -3139,6 +3143,7 @@ graph TD
   nondominatedModel --> robustAmericanIrregularDuality
   snellEnvelope --> robustAmericanIrregularDuality
   stochasticVolterraEquation --> roughHestonPathwiseUniqueness
+  exponentialRuinBound --> ruinInterestReinsurance
   gbm --> ruinRiskyInvestment
   poissonProcess --> ruinRiskyInvestment
   cramerLundbergClaims --> ruinRiskyInvestment
@@ -3739,6 +3744,7 @@ graph TD
 | `thm:discrete-superhedging-duality` Superhedging duality in discrete time on any probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-superhedging-duality%22%20in%3Abody) |
 | `thm:dupire-local-vol` Dupire local volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adupire-local-vol%22%20in%3Abody) |
 | `thm:esscher-emm-levy` The Esscher measure of a jump-diffusion process | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aesscher-emm-levy%22%20in%3Abody) |
+| `thm:exact-ruin-probability` The exact ruin probability, and when ruin is certain | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-ruin-probability%22%20in%3Abody) |
 | `thm:expected-signature-moment-problem` Expected signature of stopped Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-signature-moment-problem%22%20in%3Abody) |
 | `thm:feynman-kac-variable-coefficient` Feynman–Kac: the expectation solves the equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afeynman-kac-variable-coefficient%22%20in%3Abody) |
 | `thm:finite-difference-scheme` Finite-difference schemes for the Black–Scholes equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-difference-scheme%22%20in%3Abody) |
@@ -3770,6 +3776,7 @@ graph TD
 | `thm:reflected-sde-solution` Reflected SDEs: existence and uniqueness | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-sde-solution%22%20in%3Abody) |
 | `thm:robust-american-irregular-duality` Robust American hedging with irregular payoffs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-irregular-duality%22%20in%3Abody) |
 | `thm:rough-heston-pathwise-uniqueness` Rough-Heston pathwise uniqueness | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arough-heston-pathwise-uniqueness%22%20in%3Abody) |
+| `thm:ruin-interest-reinsurance` Ruin with interest and reinsurance | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-interest-reinsurance%22%20in%3Abody) |
 | `thm:ruin-risky-investment` Ruin when the reserve is in a risky asset | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-risky-investment%22%20in%3Abody) |
 | `thm:sabr-hagan` SABR at-the-money implied volatility at small maturity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-hagan%22%20in%3Abody) |
 | `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
