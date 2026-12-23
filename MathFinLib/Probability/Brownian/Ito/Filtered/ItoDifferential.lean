@@ -333,7 +333,7 @@ theorem exists_version (h : HasItoDifferential hB T X a σ)
   rw [h1 t ht, h2 t ht]
 
 /-- Almost every path of a process with an Itô differential is continuous on `[0, T]`. -/
-theorem continuousOn (h : HasItoDifferential hB T X a σ)
+theorem ae_continuousOn (h : HasItoDifferential hB T X a σ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Icc 0 T) := by
   obtain ⟨x, a', σ', hσ', hx, ha', hai, -, -, he⟩ := h

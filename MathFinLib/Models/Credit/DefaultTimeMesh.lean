@@ -101,7 +101,8 @@ lemma abs_sum_mul_integral_sub_integral_le {g f : ℝ → ℝ} (hg : Continuous 
 /-! ### Grids -/
 
 /-- `t` is a **grid of `[0, T]` of mesh at most `δ`** with `n` cells: monotone, from `0` to `T`,
-with every step at most `δ`. -/
+with every step at most `δ`. The grids of `IsGridSequence` have no common last time, and a grid in the
+sense of `IsGrid` has to contain given times. -/
 def IsGridOfMesh (t : ℕ → ℝ≥0) (n : ℕ) (T δ : ℝ) : Prop :=
   Monotone t ∧ t 0 = 0 ∧ (t n : ℝ) = T ∧ ∀ i < n, (t (i + 1) : ℝ) - t i ≤ δ
 

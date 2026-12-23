@@ -161,6 +161,41 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 | `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
 | `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
 
+### One stochastic calculus
+
+The Itô integral against Brownian motion is proved to be the integral against a semimartingale, and
+an Itô process has one definition. Stopped integrals use the stochastic intervals of BrownianMotion,
+and every Itô formula with a time argument uses one class of functions. All names below are relative
+to `MathFinLib.FilteredIto` unless they are written in full.
+
+| Earlier API | Current API |
+|---|---|
+| `CommonIto.ItoProcFrom` and its lemmas `initial_ae`, `lift`, `restrict`, `ofCoefficients` | `CommonIto.ItoProc`, whose start is now a random variable. A real start `x` is the constant `fun _ ↦ x`. |
+| `CommonIto.ito_formula_from`, `ito_formula_all_from`, `ito_formula_at_from`, `ito_formula_localised_from`, `ito_formula_random_time_from`, `ito_formula_stopped_from` | The same names without `_from`. |
+| `CommonIto.ae_eq_localState_of_itoProcFrom`, `IsLipschitzSDESolution.itoProcFrom` | `CommonIto.ae_eq_localState_of_itoProc`, `IsLipschitzSDESolution.itoProc` |
+| `CommonIto.HasC12On` | `MathFinLib.HasC12On` in `Probability.Analysis.PartialDerivatives`. The time derivative is asked on the interior of the set. `IsC12On.hasC12On` and `HasC12On.isC12On` relate it to the class of the pathwise formula. |
+| `MathFinLib.contDiff_two_of_hasLineDerivAt` | `MathFinLib.contDiffOn_two_of_hasLineDerivAt`, on an open set |
+| `CommonStopping.stochInterval τ`, `measurableSet_stochInterval` | `stochIcc 0 τ` of BrownianMotion, `MathFinLib.measurableSet_stochIcc_zero` |
+| `beforeStop τ`, `measurableSet_beforeStop` | `stochIoc 0 τ` of BrownianMotion, `MathFinLib.measurableSet_stochIoc_zero` |
+| `(beforeStop τ).indicator H`, `beforeStop_indicator_apply` | `MathFinLib.cutIoc τ H`, `MathFinLib.cutIoc_coe_apply` |
+| `driftPath_beforeStop`, `norm_sq_indicator_beforeStop`, `memLp_indicator_beforeStop`, `LocalIto.PathwiseSquareIntegrable.indicator_beforeStop` | `driftPath_cutIoc`, `norm_sq_cutIoc`, `memLp_cutIoc`, `LocalIto.PathwiseSquareIntegrable.cut` |
+
+### One exit time
+
+The first time at which a path is outside a set, capped at a horizon, is `MathFinLib.exitCap`. For a
+continuous adapted process and an open set it is the stopping rule `MathFinLib.exitRule`. The names
+in the first three rows below were in `BlackScholes.AmericanPut.Stopping`.
+
+| Earlier API | Current API |
+|---|---|
+| `firstContactTime Z T`, `firstContactRule` | `exitCap T Z {0}ᶜ`, and `exitRule` for the set `{0}ᶜ`. `firstContactTime_mem` is `notMem_exitCap`, and `firstContactTime_pos_before` is `mem_of_lt_exitCap`. `Z` may be negative. |
+| `rectangleExitRule`, `rectangleMargin` and their lemmas | `exitRule` for the ball of radius `R` around `x`, with the horizon `δ`; `exitCap_pos`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases` |
+| `localizationMargin` and its lemmas | `interiorSet`. `interiorRule` is the exit from it. |
+| `classicalContactRule r q σ hp hadapt hpaths hK hS T` | `classicalContactRule K r q σ S hp hadapt hpaths T` |
+| `brownianClassicalContactRule hp hK hS T` | `brownianClassicalContactRule K S hp T` |
+| `FilteredIto.CommonIto.exitCap` and its lemmas | The same names in `MathFinLib`, in `Probability.Brownian.ExitTime` |
+| `FilteredIto.CommonOptional.exitTime` and its lemmas | `FilteredIto.CommonOptional.ratExitTime`: the infimum over rational dates, for a path that is continuous almost surely |
+
 ### Coherent risk on bounded losses
 
 The representation theorems of `Risk/Delbaen.lean` took monotonicity, translation invariance,

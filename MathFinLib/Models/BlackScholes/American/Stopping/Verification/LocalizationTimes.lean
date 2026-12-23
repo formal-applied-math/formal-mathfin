@@ -60,13 +60,14 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The open region of the `n`-th localization: `Z` above `localizationEps n` and `|W|` below
 `n + 1`. -/
-def interiorSet (n : ℕ) : Set (ℝ × ℝ) := Ioi (localizationEps n) ×ˢ Metric.ball 0 ((n : ℝ)+1)
+noncomputable def interiorSet (n : ℕ) : Set (ℝ × ℝ) :=
+  Ioi (localizationEps n) ×ˢ Metric.ball 0 ((n : ℝ)+1)
 
 theorem isOpen_interiorSet (n : ℕ) : IsOpen (interiorSet n) := isOpen_Ioi.prod Metric.isOpen_ball
 
 theorem mem_interiorSet {n : ℕ} {z w : ℝ} :
     (z, w) ∈ interiorSet n ↔ localizationEps n < z ∧ |w| < (n : ℝ)+1 := by
-  rw [interiorSet, mk_mem_prod, mem_Ioi, mem_ball_zero_iff, Real.norm_eq_abs]
+  rw [interiorSet, prodMk_mem_set_prod_eq, mem_Ioi, mem_ball_zero_iff, Real.norm_eq_abs]
 
 /-- The rule stopping when `(Z, W)` leaves `interiorSet n`, or when the remaining maturity has
 fallen to `localizationEps n`. -/
@@ -104,7 +105,7 @@ theorem interiorRule_at_positive_exit (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W
   have hm := mem_of_le_exitCap (T := T-(localizationEps n).toNNReal)
     (X := fun t ω => (Z t ω, W t ω)) (V := interiorSet n) ((hcZ ω).prodMk (hcW ω))
     (isClosed_Ici.prod Metric.isClosed_closedBall) hsub (hsub (mem_of_lt_exitCap hτ)) le_rfl
-  rw [mk_mem_prod, mem_Ici, mem_closedBall_zero_iff, Real.norm_eq_abs] at hm
+  rw [prodMk_mem_set_prod_eq, mem_Ici, mem_closedBall_zero_iff, Real.norm_eq_abs] at hm
   have hT : τ ≤ T-(localizationEps n).toNNReal := exitCap_le _ _ ω
   have hle : (localizationEps n).toNNReal ≤ T := (tsub_pos_iff_lt.1 (hτ.trans_le hT)).le
   have hT' := NNReal.coe_le_coe.2 ((le_tsub_iff_right hle).1 hT)
