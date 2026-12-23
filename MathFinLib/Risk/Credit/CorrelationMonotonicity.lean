@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Risk.Credit.OneFactorCopula
 public import MathFinLib.Risk.Credit.TrancheLoss
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Sqrt

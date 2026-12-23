@@ -257,16 +257,18 @@ theorem IsLipschitzCoeff.exists_solvesSDE_forall_start (hc : IsLipschitzCoeff b 
     have he : (fun ω ↦ Y ω t) = fun ω ↦ if ω ∈ S then X ω t else x := by
       funext ω
       by_cases hω : ω ∈ S <;> simp [Y, hω]
+    change StronglyMeasurable[ℱ t] fun ω ↦ Y ω t
     rw [he]
     exact StronglyMeasurable.ite (ℱ.mono zero_le _ hS) ((hX t).adapted t) stronglyMeasurable_const
-  refine ⟨Y, ((forall_isSDESolution_iff hBc).1 fun T ↦ ?_).1, fun ω ↦ ?_⟩
-  · obtain ⟨K, hK⟩ := hc T
+  have hYs (T : ℝ≥0) : IsSDESolution hB b σ T (fun _ ↦ x) fun t ω ↦ Y ω t := by
+    obtain ⟨K, hK⟩ := hc T
     exact ((forall_isSDESolution_iff hBc).2 ⟨hX, hXx⟩ T).congr hBc hK hYad
       (fun ω ↦ (Y ω).continuous) (hXx.mono fun ω hω t _ ↦ by rw [hY ω hω])
-  · by_cases hω : ω ∈ S
-    · rw [hY ω hω]
-      exact hω
-    · simp [Y, hω]
+  refine ⟨Y, ((forall_isSDESolution_iff hBc).1 hYs).1, fun ω ↦ ?_⟩
+  by_cases hω : ω ∈ S
+  · rw [hY ω hω]
+    exact hω
+  · simp only [Y, ite_eq_right hω, ContinuousMap.const_apply]
 
 /-- **Existence and uniqueness for Lipschitz coefficients.** On a filtration that contains the null
 sets at time zero there is a solution on `[0, ∞)` from every start `y` that is known at time zero,
