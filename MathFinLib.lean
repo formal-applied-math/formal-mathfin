@@ -149,6 +149,7 @@ public import MathFinLib.Probability.Brownian.UnifPart
 public import MathFinLib.Probability.Brownian.QuadraticVariationL2
 public import MathFinLib.Probability.Laws.ExpMin
 public import MathFinLib.Probability.Laws.ExponentialMGF
+public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 -- The drift of a process from its conditional rate, without Itô's formula
@@ -1569,6 +1570,12 @@ public import MathFinLib.Insurance.AggregateClaims
 public import MathFinLib.Insurance.CramerLundbergProcess
 public import MathFinLib.Insurance.PoissonRuin
 public import MathFinLib.Insurance.CompensatedClaims
+-- Dividends of several insurers until ruin, and a free boundary on which waiting is optimal
+public import MathFinLib.Insurance.OptimalDividends.Model
+public import MathFinLib.Insurance.OptimalDividends.FirstClaim
+public import MathFinLib.Insurance.OptimalDividends.HoldingGain
+public import MathFinLib.Insurance.OptimalDividends.WaitingBoundary
+public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 
 -- Markets
 public import MathFinLib.Markets.Execution.AlmgrenChriss
