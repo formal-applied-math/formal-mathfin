@@ -97,6 +97,11 @@ def test_the_lock_exists_before_a_container_that_mounts_it_starts(tmp_path, monk
     assert lock.is_file()
 
 
+def test_no_count_sends_a_lemma_away_from_where_it_belongs(root):
+    item = solve.job(root, state(), contribute(root), set(), "ready")
+    assert min(item["rows"], item["names"]) > 10_000
+
+
 def test_a_partial_change_leaves_the_node_and_answers_for_what_its_entry_cites(root):
     files = contribute(root)
     with pytest.raises(integrate.Rejected, match="untagged"):

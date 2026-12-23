@@ -28,6 +28,9 @@ OWN = {".git", ".lake", "REPORT.md", "scratch", "__pycache__"}  # in the checkou
 CHECKS, READINGS = 8, 3
 HANDOVER = 1.5  # USD kept back, so that a session that runs out still says where it stands
 HOURS = 8
+# A lemma goes where it belongs, however much depends on that module: an entry takes two seconds to verify again.
+# Unused public declarations are refused by name, so their number says nothing more.
+NO_LIMIT = 10**6
 TAG = re.compile(r"\)\]\s+(\S+)")
 VERDICT = {"type": "object", "additionalProperties": False,
            "properties": {"claim": {"type": "string"},
@@ -232,7 +235,7 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
         raise integrate.Rejected("A delivered result needs a `full` entry under benchmarks/ whose proof cites it")
     return dict(base=state["base"], image=state["image"], context=state["context"], files=files,
                 labels=state["labels"] if word == "ready" else [], advances=state["labels"], entries=entries,
-                reworded=reworded, axioms=names, api=names, names=60, rows=150, records=[FRONTIER], contributor=state["contributor"])
+                reworded=reworded, axioms=names, api=names, names=NO_LIMIT, rows=NO_LIMIT, records=[FRONTIER], contributor=state["contributor"])
 
 
 def consumer(names: list[str]) -> str:
