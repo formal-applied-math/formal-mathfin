@@ -28,6 +28,7 @@ independence of the undiscounted exposure and default does not suffice for facto
 ## Main results
 
 * `valueOfDefaultLoss_eq_integral`: valuation by loss at the actual default time.
+* `valueOfDefaultLoss_mono`: monotonicity in the exposure and in the set of counted defaults.
 * `valueOfDefaultLoss_eq_grid`: valuation by exact default-date events on a finite grid.
 * `valueOfDefaultLoss_eq_grid_add_covariance`: the marginal estimate plus a covariance
   correction on each grid date.
@@ -89,6 +90,31 @@ theorem valueOfDefaultLoss_eq_integral (D V : ℝ≥0 → Ω → ℝ) (τ : Ω �
   change HasCashflows.pathPV (fun t ↦ D t ω) s c = _
   rw [c.pathPV_of_hit _ s ht hhit]
   by_cases hτ : τ ω ≤ T <;> simp [c, s, indicator, hτ, mul_left_comm]
+
+/-- A default-loss value is monotone: if every default counted by `σ` is counted by `τ` at the
+same time, and the exposure read at that time is no larger, the value is no larger. Only the
+larger discounted loss needs to be integrable. -/
+theorem valueOfDefaultLoss_mono {D V W : ℝ≥0 → Ω → ℝ} {σ τ : Ω → ℝ≥0} {T : ℝ≥0} {LGD : ℝ}
+    (hD : ∀ t ω, 0 ≤ D t ω) (hLGD : 0 ≤ LGD)
+    (hτ : ∀ᵐ ω ∂Q, σ ω ≤ T → τ ω = σ ω)
+    (hV : ∀ᵐ ω ∂Q, σ ω ≤ T → V (σ ω) ω ≤ W (σ ω) ω)
+    (hint : Integrable
+      ({v | τ v ≤ T}.indicator fun v ↦ D (τ v) v * max (W (τ v) v) 0) Q) :
+    valueOfDefaultLoss Q D V σ T LGD ≤ valueOfDefaultLoss Q D W τ T LGD := by
+  have hnonneg (U : ℝ≥0 → Ω → ℝ) (θ : Ω → ℝ≥0) (ω : Ω) :
+      0 ≤ {v | θ v ≤ T}.indicator (fun v ↦ D (θ v) v * max (U (θ v) v) 0) ω :=
+    indicator_nonneg (fun v _ ↦ mul_nonneg (hD _ v) (le_max_right _ _)) ω
+  rw [valueOfDefaultLoss_eq_integral, valueOfDefaultLoss_eq_integral]
+  refine mul_le_mul_of_nonneg_left
+    (integral_mono_of_nonneg (.of_forall (hnonneg V σ)) hint ?_) hLGD
+  filter_upwards [hτ, hV] with ω hω hle
+  by_cases h : σ ω ≤ T
+  · have h' : τ ω ≤ T := (hω h).symm ▸ h
+    rw [indicator_of_mem (show ω ∈ {v | σ v ≤ T} from h),
+      indicator_of_mem (show ω ∈ {v | τ v ≤ T} from h'), hω h]
+    exact mul_le_mul_of_nonneg_left (max_le_max (hle h) le_rfl) (hD _ ω)
+  · rw [indicator_of_notMem (show ω ∉ {v | σ v ≤ T} from h)]
+    exact hnonneg W τ ω
 
 /-- With all defaults by maturity on the finite grid, discounting and exposure are evaluated
 on each exact date event. Integrability is required only for the datewise deflated positive

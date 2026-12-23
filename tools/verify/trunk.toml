@@ -93,6 +93,7 @@ asset_dynamics = [
   "MathFinLib.MarketCompletenessInPrice.pricePath",
   "MathFinLib.MarketCompletenessInPrice.pricePathCondExp",
   "MathFinLib.PricePathDrift.pricePathDrift",
+  "MathFinLib.vectorPrice",
 ]
 # Observed or strategic quotes, pool exchange rates and input vectors.
 quotes = [
@@ -111,6 +112,7 @@ quotes = [
 # Marked holdings or accumulated trading gains at a supplied asset price.
 holdings = [
   "MathFinLib.ContinuousMarket.portfolioValue",
+  "MathFinLib.Market.priceGain",
   "MathFinLib.Contracts.BlackScholes.settledCallValue",
   "MathFinLib.Contracts.BlackScholes.hedgeValue",
   "MathFinLib.DeFi.cpPoolValue",
@@ -162,10 +164,12 @@ premium_flows = [
 coefficients = [
   "MathFinLib.DCF.cashFlowValueMultiplier", "MathFinLib.mmMatrixValueCoeff",
 ]
-# Conditional sums of supplied deflated payments, and their supremum over the cutoff. The
-# structure `NonnegativeDeflatedValuation` is what ties them to a price process.
+# Conditional sums of supplied deflated payments, their supremum over the cutoff, and what is left
+# of a supplied value above it. The structure `NonnegativeDeflatedValuation` is what ties them to
+# a price process.
 deflated_sums = [
   "MathFinLib.DCF.partialDeflatedValue", "MathFinLib.DCF.fundamentalDeflatedValue",
+  "MathFinLib.DCF.continuationValue",
 ]
 # The set of pricing laws that reproduce given quotes.
 pricing_laws = [

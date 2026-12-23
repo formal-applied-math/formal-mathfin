@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Pricing.DCF.Transversality
+public import MathFinLib.Pricing.DCF.FundamentalValue
 public import MathFinLib.Probability.Martingales.CondExpConvergence
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.Function.UniformIntegrable
@@ -25,6 +25,9 @@ Within this class, uniform integrability of subjective deflated values is also n
 subjective transversality. The converse uses dominated convergence of the nonnegative
 continuation expectations at time zero, bounded by the initial deflated value. The transfer
 uses the pricing-law transversality condition at time zero, with arbitrary time-zero information.
+
+Uniform integrability cannot be dropped: `ExitLaw` has equivalent laws, a pricing-law transversal
+value and a subjective nonnegative supermartingale without subjective transversality.
 
 ## Main definitions
 
@@ -190,13 +193,11 @@ theorem infinite_deflated_valuation_of_unifIntegrable
     (hUI : UnifIntegrable (fun n ω ↦ V n ω / K n ω) 1 P) (t : ℕ) :
     ∀ᵐ ω ∂P, Tendsto (fun n ↦ ∑ s ∈ Finset.Ioc t (t + n),
       P[(fun x ↦ C s x / K s x) | F t] ω) atTop (𝓝 (V t ω / K t ω)) := by
-  have hSuper : Supermartingale (fun n ω ↦ V n ω / K n ω) F P := by
-    apply supermartingale_nat hAdapted hP
-    intro n
-    filter_upwards [hStep n, condExp_add (hCi n) (hP (n + 1)) (F n),
-      condExp_nonneg (m := F n) (hCnn n)] with ω hω hsum hnon
-    rw [hω, hsum]
-    exact le_add_of_nonneg_left hnon
+  have hVnn (n : ℕ) : 0 ≤ᵐ[P] fun ω ↦ V n ω / K n ω :=
+    hPQ.ae_le ((hB n).mono fun ω ⟨hpos, hle, hnon⟩ ↦ div_nonneg hnon (hpos.le.trans hle))
+  have hSuper := NonnegativeDeflatedValuation.supermartingale (Q := P)
+    (C := fun n ω ↦ C n ω / K n ω) (V := fun n ω ↦ V n ω / K n ω)
+    ⟨hCi, hCnn, hP, hVnn, hAdapted, hStep⟩
   have hPt := (subjective_transversality_iff_unifIntegrable_of_ordered_accounts
     hPQ hB hQ hSuper hTV).2 hUI
   exact riskNeutral_infinite_valuation t hCi hP (hAdapted t).measurable hStep hPt

@@ -87,18 +87,27 @@ filtration is an Itô integral, which is completeness.
   `martingale_representation` (`Probability/Brownian/MartingaleRepresentation.lean`);
   `exists_replicating_strategy_in_price` (`Pricing/MarketCompletenessInPrice.lean`), the hedge as a
   holding in the price.
-* Bracket: `norm_sq_increment_eq_bracket`
-  (`Probability/Brownian/Ito/ItoIntegralAgainstMartingale.lean`) and `condExp_band_second_moment`
-  (`Probability/Martingales/PointwiseBracket.lean`).
+  For several independent Brownian motions,
+  `existsUnique_sum_itoIntegral_representation`
+  (`Probability/Brownian/VectorMartingaleRepresentation.lean`) and
+  `exists_replicating_holdings_ae_unique` (`Pricing/VectorMarketCompleteness.lean`).
+* Bracket: `condExp_band_second_moment` (`Probability/Martingales/PointwiseBracket.lean`) for an Itô
+  integral, and `exists_isLocalBracket` (`Probability/Martingales/LocalBracket.lean`) for any
+  continuous local martingale, as the limit of sums of squared increments.
+* The integral against a continuous semimartingale, for a predictable locally bounded integrand:
+  `IsSemimartingaleDecomposition.exists_integral`
+  (`Probability/Martingales/SemimartingaleIntegral.lean`).
 
-Not proved: Girsanov's theorem is proved for bounded predictable `θ`; Novikov's condition and the
-general progressive `θ` are not. Itô's formula for a general continuous semimartingale and a
-quadratic-variation process are not proved; the Itô process is built from one Brownian motion
-with continuous coefficients. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
-and the converse of completeness (uniqueness of the pricing measure implies completeness) is not
-proved. Stochastic differential equations are solved as a fixed point in `L²` of predictable
-processes, not as a process with continuous adapted paths.
+Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
+motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
+density is a martingale under weaker conditions. Itô's formula is proved for processes driven by Brownian motions, not for a general
+continuous semimartingale. In the Brownian market the hedge is not identified with an explicit
+integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+
+A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
+a constant start has a continuous adapted solution, unique among the square-integrable ones
+(`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
+Weak solutions are open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
 
 ## III. Generator and PDE
 

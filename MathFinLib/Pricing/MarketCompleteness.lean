@@ -82,8 +82,8 @@ For continuous paths `Pricing/FTAP/Continuous/ExtremePricingLaw` characterizes a
 equivalent local martingale law by `L¹` density of cash and elementary trades in the
 stopped prices. `existsUnique_trim_localMartingaleLaw_iff_boundedReplication` equates
 uniqueness on a chosen σ-algebra with NFLVR and exact bounded replication of its bounded
-claims. The hedge is a limit of elementary gains with uniform two-sided bounds. Identifying
-these gains with general semimartingale integrals is a separate problem.
+claims. The hedge is a limit of elementary gains with uniform two-sided bounds. Whether
+each limit is one integral against the prices (`SemimartingaleIntegral`) is a separate problem.
 
 The Brownian `superReplication_eq_emm_price` follows from representation. Finite-state
 duality is `superhedgingPrice_isLUB` in `Risk/Superhedging`. In the continuous admissible

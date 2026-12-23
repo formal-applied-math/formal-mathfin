@@ -144,6 +144,30 @@ theorem payFlows_fixedDated (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : �
   | zero => trivial
   | succ n ih => simp [payFlows, Contract.FixedDated, ih]
 
+/-- The payment dates of a schedule whose dates are all at or before `u` are at or before `u`. -/
+theorem dates_payFlows_le {u : ℝ≥0} (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)
+    (h : ∀ i < n, t i ≤ u) : ∀ s ∈ (payFlows t a n).dates, s ≤ u := by
+  induction n with
+  | zero => simp [payFlows, Contract.dates]
+  | succ n ih =>
+    intro s hs
+    simp only [payFlows, Contract.dates, List.mem_append, List.mem_singleton] at hs
+    rcases hs with hs | rfl
+    · exact ih (fun i hi ↦ h i (hi.trans (Nat.lt_succ_self n))) s hs
+    · exact h n (Nat.lt_succ_self n)
+
+/-- A schedule whose payoffs are all observed at or before `u` reads no later date. -/
+theorem obsList_payFlows_le {u : ℝ≥0} (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)
+    (h : ∀ i < n, ∀ p ∈ (a i).obsList, p.2 ≤ u) : ∀ p ∈ (payFlows t a n).obsList, p.2 ≤ u := by
+  induction n with
+  | zero => simp [payFlows, Contract.obsList]
+  | succ n ih =>
+    intro p hp
+    simp only [payFlows, Contract.obsList, List.mem_append] at hp
+    rcases hp with hp | hp
+    · exact ih (fun i hi ↦ h i (hi.trans (Nat.lt_succ_self n))) p hp
+    · exact h n (Nat.lt_succ_self n) p hp
+
 /-- A **schedule of fixed cash flows**: for each `i < n`, pay `c i` at time `t i`. -/
 noncomputable def fixedFlows (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) : Contract ι :=
   payFlows t (fun i ↦ .const (c i)) n

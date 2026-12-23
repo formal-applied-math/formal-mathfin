@@ -1229,6 +1229,34 @@
       }
     },
     {
+      "id": "mf-finite-pool-law",
+      "name": "The Finite-Pool Law: the Exact Number of Defaults Is a Binomial Mixture",
+      "domain": "mathematical_finance",
+      "description": "In the one-factor Gaussian threshold model with a standard normal factor F, mutually independent standard normal idiosyncratic terms εᵢ independent of F, asset correlation 0 ≤ ρ < 1 and 0 < m, the probability that the loss fraction L_m of the first m obligors equals k/m is m.choose k · ∫ p(x)^k · (1 − p(x))^(m − k) dN(0,1)(x), where p = oneFactorPD π ρ is the conditional default probability: given the factor, defaults are binomial, and the unconditional law integrates the binomial over the factor.",
+      "code": {
+        "lean": "import MathFinLib.Risk.Credit.FinitePool\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- The finite-pool law: the exact law of the loss fraction of `m` obligors. -/\ntheorem finite_pool_law {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {π ρ : ℝ} {F : Ω → ℝ} {ε : ℕ → Ω → ℝ} {m k : ℕ}\n    (hF : HasLaw F (gaussianReal 0 1) P) (hε : ∀ i, HasLaw (ε i) (gaussianReal 0 1) P)\n    (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) (hm : 0 < m) :\n    P.real {ω | oneFactorLossFraction π ρ F ε m ω = k / m} =\n      (m.choose k) * ∫ x, oneFactorPD π ρ x ^ k * (1 - oneFactorPD π ρ x) ^ (m - k)\n        ∂gaussianReal 0 1 :=\n  MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow hF hε hεind hFε hρ hm\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002); M. J. van der Burgt, arXiv:2611.25881 (2026); J. C. Hull, Options, Futures, and Other Derivatives, ch. 25 (the binomial number of defaults given the factor)",
+        "citations": [
+          {
+            "key": "Vasicek2002"
+          },
+          {
+            "key": "VanDerBurgt2026"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 25"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow (MathFinLib/Risk/Credit/FinitePool.lean). SCOPE: the statement asks for ρ < 1 only; for ρ < 0 Lean's √ρ is 0, so the formula then describes a pool without a common factor and not a model with negative correlation. It is the exact law of the loss fraction of the first m names in the one-factor Gaussian threshold model (oneFactorLossFraction), derived from the Bernoulli-mixture representation oneFactor_bernoulliMixture (the variance decomposition additionally uses the joint-default moment formula). Undiscounted, single period, homogeneous pool, zero recovery. The printed equations of Vasicek (2002) were not consulted for this statement; the mixture form was verified against the van der Burgt preprint (2026) — his eq. (4) prints the cumulative form as the pre-limit expression under the `lim`, the closed form being the large-pool limit; the theorem is that expression's atom, the point mass at exactly k. The variance decomposition and its granularity limit (van der Burgt's eq. (9)) are proved in the same module (variance_oneFactorLossFraction_eq_add, tendsto_variance_oneFactorLossFraction) and are not restated here."
+      }
+    },
+    {
       "id": "mf-strip-implied-loss-distribution",
       "name": "The Loss Law Implied by All Real Tranche Strikes",
       "domain": "mathematical_finance",
@@ -1493,6 +1521,28 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "An identity of the default-loss integrals with defaults at maturity included. To interpret the result as minus unilateral CVA, use a law pricing the market, integrable deflated trade remainders and an integrable discounted loss. The identity itself requires only bank survival through maturity almost surely."
+      }
+    },
+    {
+      "id": "mf-counterparty-collateral-default-ordering",
+      "name": "Collateral and Default Ordering in Counterparty Adjustments",
+      "description": "For a netted book with nonnegative losses given default, the signed first-to-default adjustment (own-default benefit less counterparty loss) does not decrease when the signed collateral balance increases, and it is at least the negative of the unilateral counterparty default-loss value computed with the same mark and collateral.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.CounterpartyRisk\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem counterparty_collateral_and_default_ordering {ι Ω C κ : Type*}\n    {mΩ : MeasurableSpace Ω} [HasCashflows ι C] {M : Market ι Ω} {Q : Measure Ω}\n    (book : Finset κ) (trade : κ → C) (margin margin' : ℝ≥0 → Ω → ℝ) (τBank τCP : Ω → ℝ≥0)\n    (T : ℝ≥0) (LGDBank LGDCP : ℝ) (hBank : 0 ≤ LGDBank) (hCP : 0 ≤ LGDCP)\n    (hle : ∀ᵐ ω ∂Q, ∀ t ≤ T, margin t ω ≤ margin' t ω)\n    (hintBank : Integrable ({v | (if τBank v < τCP v then τBank v else T + 1) ≤ T}.indicator\n      fun v ↦ M.deflator (if τBank v < τCP v then τBank v else T + 1) v *\n        max ((margin' - M.netExDividendValue Q book trade)\n          (if τBank v < τCP v then τBank v else T + 1) v) 0) Q)\n    (hintCP : Integrable ({v | (if τCP v < τBank v then τCP v else T + 1) ≤ T}.indicator\n      fun v ↦ M.deflator (if τCP v < τBank v then τCP v else T + 1) v *\n        max ((M.netExDividendValue Q book trade - margin)\n          (if τCP v < τBank v then τCP v else T + 1) v) 0) Q)\n    (hint : Integrable ({v | τCP v ≤ T}.indicator fun v ↦ M.deflator (τCP v) v *\n      max ((M.netExDividendValue Q book trade - margin) (τCP v) v) 0) Q) :\n    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP ≤\n        M.counterpartyCloseout Q book trade margin' τBank τCP T LGDBank LGDCP ∧\n      -CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T\n          LGDCP ≤\n        M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP :=\n  ⟨Market.counterpartyCloseout_mono_margin book trade hBank hCP hle hintBank hintCP,\n    Market.neg_unilateral_le_counterpartyCloseout book trade margin hBank hCP hint⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment, 2011, Section 3.3.",
+        "citations": [
+          {
+            "key": "PallaviciniPeriniBrigo2011",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Inequalities between integrals under one law Q, with the stated discounted counterparty losses integrable. They compare prices when Q prices the trades and the discounted own-default benefit is integrable as well. Both adjustments use the clean mark with full offset of signed collateral and ignore funding costs. The signed adjustment counts only strictly first defaults up to the horizon; the unilateral loss counts every counterparty default up to it."
       }
     }
   ]

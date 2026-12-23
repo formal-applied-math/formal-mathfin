@@ -27,6 +27,8 @@ probability are unique.
 
 * `memLp_uncurry_trimMeasure_of_integral_sq_le`: a predictable process whose second moments at
   the times of `(0, T]` are bounded by a constant is square-integrable for `trimMeasureT T`.
+* `ae_predItoIntegral_eq_of_le`: for an adapted integrand with continuous paths the integral does
+  not depend on the horizon.
 * `tendsto_processToLpPredictable_clip`: the classes of the clips of a square-integrable
   integrand converge to its class in `Lp ℝ 2 (trimMeasureT T)`.
 * `ae_predItoIntegral_eq_itoProcessCLM`: for a predictable integrand with almost surely
@@ -234,6 +236,21 @@ theorem ae_predItoIntegral_eq_itoContinuousMod (hB : IsPreBrownianReal B μ)
   exact (ae_predItoIntegral_eq_itoProcessCLM hB T hBmeas hBcont hpred hθc φ hφ ht).trans
     (FilteredIto.CommonContinuous.itoContinuousMod_modification
       (hB.isFilteredPreBrownian hBmeas) T hBmeas hBcont φ ht).symm
+
+/-- For an adapted integrand with continuous paths, the Itô integral does not depend on the
+horizon: almost surely the integrals built on `[0, T]` and on `[0, H]`, `T ≤ H`, agree on
+`[0, T]`. -/
+theorem ae_predItoIntegral_eq_of_le (hB : IsPreBrownianReal B μ)
+    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    {θ : ℝ≥0 → Ω → ℝ} (hadap : ∀ t, StronglyMeasurable[natFiltration hBm t] (θ t))
+    (hcont : ∀ ω, Continuous fun t ↦ θ t ω) {T H : ℝ≥0} (hTH : T ≤ H)
+    (hpred : IsStronglyPredictable (natFiltration hBm) θ) :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
+      predItoIntegral (μ := μ) H hBm hpred t ω = predItoIntegral (μ := μ) T hBm hpred t ω := by
+  filter_upwards [ae_predItoIntegral_eq_localItoIntegral hB H hBm hBc hadap hcont,
+    ae_predItoIntegral_eq_localItoIntegral hB T hBm hBc hadap hcont,
+    ae_localItoIntegral_eq_of_le hB T hBm hBc hadap hcont hTH] with ω h1 h2 h3 t ht
+  exact (h1 t ⟨zero_le, ht.2.trans hTH⟩).trans ((h3 t ht).symm.trans (h2 t ht).symm)
 
 end ItoIntegralLocalised
 end MathFinLib

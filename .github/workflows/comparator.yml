@@ -47,34 +47,80 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  comparator:
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    outputs:
+      entries: ${{ steps.list.outputs.entries }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Entries with a solution, and a hash of what each depends on
+        id: list
+        run: |
+          set -euo pipefail
+          entries=$(python3 -m tools.verify.ci_inputs comparator)
+          echo "entries=$entries" | tee -a "$GITHUB_OUTPUT"
+
+  # One job for each entry, all at once. In one job they took an hour (2026-12-23), most of it the
+  # six kernels one after another. An entry whose inputs were accepted before is not judged again;
+  # the monthly run and a manual run judge every entry. A pull request's acceptances are its own:
+  # GitHub keeps its cache apart, and main judges what the merge changed.
+  judge:
+    name: judge (${{ matrix.entry.id }})
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        entry: ${{ fromJSON(needs.list.outputs.entries) }}
     steps:
       - uses: actions/checkout@v4
 
+      - name: Already accepted on these inputs?
+        id: accepted
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: .accepted
+          key: comparator-${{ matrix.entry.id }}-${{ matrix.entry.key }}
+          lookup-only: true
+
       - name: Sandbox (bubblewrap, unprivileged user namespaces)
+        if: steps.accepted.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
           # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor; bwrap needs them.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 
       - name: Lean, Mathlib and the compiled library
+        if: steps.accepted.outputs.cache-hit != 'true'
         uses: ./.github/actions/lean-setup
 
-      - name: Judge each Solution against its Challenge (all bundled kernels)
+      - name: Judge the Solution against its Challenge (all bundled kernels)
+        if: steps.accepted.outputs.cache-hit != 'true'
+        env:
+          CONFIG: ${{ matrix.entry.config }}
         run: |
-          status=0
-          for config in Palomar/*/comparator.json; do
-            echo "::group::$config"
-            lake comparator --config "$config" --paranoid || { echo "::error::$config failed"; status=1; }
-            echo "::endgroup::"
-          done
-          for config in comparator/*.json; do
-            solution=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['solution_module'].replace('.', '/') + '.lean')" "$config")
-            if [ ! -f "$solution" ]; then echo "$config: no solution yet ($solution)"; continue; fi
-            echo "::group::$config"
-            lake comparator --config "$config" --paranoid || { echo "::error::$config failed"; status=1; }
-            echo "::endgroup::"
-          done
-          exit $status
+          lake comparator --config "$CONFIG" --paranoid
+          echo "$GITHUB_RUN_ID" > .accepted
+
+      - name: Record the acceptance
+        if: steps.accepted.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .accepted
+          key: comparator-${{ matrix.entry.id }}-${{ matrix.entry.key }}
+
+  # The one check to read: green only when every entry was accepted.
+  comparator:
+    needs: [list, judge]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every entry accepted
+        env:
+          LIST: ${{ needs.list.result }}
+          JUDGE: ${{ needs.judge.result }}
+        run: |
+          echo "list: $LIST, judge: $JUDGE"
+          [ "$LIST" = success ] && [ "$JUDGE" = success ]

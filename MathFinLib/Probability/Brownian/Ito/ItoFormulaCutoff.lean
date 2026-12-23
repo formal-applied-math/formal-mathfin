@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaLocalized
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 
@@ -74,51 +75,11 @@ open ItoIntegralL2 ItoIntegralBrownian ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessL2Infinite ItoIntegralProcessLocalMartingaleGeneral
 
 /-- **The drift primitive is continuous.** `t ↦ ∫_{(0,t]} h dτ` for continuous `h` and
-`τ = timeMeasure` (finite on compacts): dominated convergence, the integrand `t ↦ 𝟙_{(0,t]}(s)·h(s)`
-having its only discontinuity in `t` at the τ-null point `t = s`. -/
+`τ = timeMeasure`. -/
 lemma continuous_timeMeasure_primitive {h : ℝ≥0 → ℝ} (hh : Continuous h) :
-    Continuous fun t : ℝ≥0 ↦ ∫ s in Set.Ioc 0 t, h s ∂ItoIntegralL2.timeMeasure := by
-  have hrw : (fun t : ℝ≥0 ↦ ∫ s in Set.Ioc 0 t, h s ∂ItoIntegralL2.timeMeasure)
-      = fun t ↦ ∫ s, (Set.Ioc 0 t).indicator h s ∂ItoIntegralL2.timeMeasure := by
-    funext t; rw [integral_indicator measurableSet_Ioc]
-  rw [hrw]
-  refine continuous_iff_continuousAt.mpr fun t₀ ↦ ?_
-  refine continuousAt_of_dominated
-    (bound := fun s ↦ (Set.Icc 0 (t₀ + 1)).indicator (fun u ↦ |h u|) s)
-    (Filter.Eventually.of_forall fun t ↦
-      (hh.stronglyMeasurable.indicator measurableSet_Ioc).aestronglyMeasurable)
-    (Filter.eventually_of_mem (Iio_mem_nhds (lt_add_one t₀)) fun t ht ↦
-      Filter.Eventually.of_forall fun s ↦ ?_)
-    ?_ ?_
-  · -- pointwise domination by `𝟙_{[0,t₀+1]}·|h|`
-    by_cases hmem : s ∈ Set.Ioc 0 t
-    · rw [Set.indicator_of_mem hmem, Real.norm_eq_abs,
-        Set.indicator_of_mem (show s ∈ Set.Icc 0 (t₀ + 1) from
-          ⟨zero_le, le_of_lt (lt_of_le_of_lt hmem.2 ht)⟩)]
-    · rw [Set.indicator_of_notMem hmem, norm_zero]
-      exact Set.indicator_nonneg (fun s _ ↦ abs_nonneg _) s
-  · -- the dominator is integrable (continuous on a compact, finite measure there)
-    exact (integrable_indicator_iff measurableSet_Icc).mpr
-      (hh.abs.continuousOn.integrableOn_compact isCompact_Icc)
-  · -- a.e.-`s` continuity in `t` (off the null point `t₀`)
-    have hne : ∀ᵐ s ∂ItoIntegralL2.timeMeasure, s ≠ t₀ := by
-      rw [ae_iff]; simp only [not_not, Set.ofPred_eq_eq_singleton]
-      exact ItoIntegralL2.timeMeasure_singleton t₀
-    filter_upwards [hne] with s hs
-    by_cases hs0 : 0 < s
-    · rcases lt_or_gt_of_ne hs with hlt | hgt
-      · refine (continuousAt_congr ?_).mpr (continuousAt_const (y := h s))
-        filter_upwards [Ioi_mem_nhds hlt] with t ht
-        exact Set.indicator_of_mem (Set.mem_Ioc.mpr ⟨hs0, le_of_lt ht⟩) h
-      · refine (continuousAt_congr ?_).mpr (continuousAt_const (y := (0 : ℝ)))
-        filter_upwards [Iio_mem_nhds hgt] with t ht
-        exact Set.indicator_of_notMem
-          (show s ∉ Set.Ioc 0 t from fun hmem ↦ absurd hmem.2 (not_le.mpr ht)) h
-    · refine (continuousAt_congr ?_).mpr (continuousAt_const (y := (0 : ℝ)))
-      have hs00 : s = 0 := le_antisymm (not_lt.mp hs0) (zero_le)
-      filter_upwards with t
-      exact Set.indicator_of_notMem
-          (by rw [hs00]; exact fun hmem ↦ lt_irrefl 0 (Set.mem_Ioc.mp hmem).1) h
+    Continuous fun t : ℝ≥0 ↦ ∫ s in Set.Ioc 0 t, h s ∂ItoIntegralL2.timeMeasure :=
+  ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc (F := fun _ s ↦ h s) (a := fun _ ↦ 0)
+    (hh.comp continuous_snd) continuous_const continuous_id
 
 namespace SummitC
 

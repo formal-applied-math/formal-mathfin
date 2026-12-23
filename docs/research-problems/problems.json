@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-23",
   "scope": "Research problems in mathematical finance, independent of immediate Lean implementation readiness.",
   "organization_reference": {
     "title": "Ulam AI / UnsolvedMath",
@@ -841,11 +841,12 @@
       ],
       "background": "Multidimensional Kellerer theorem: which marginal families (e.g. calibrated option surfaces on several assets) admit Markovian martingale models.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
         "Kellerer (1972): d=1 existence of Markov martingale.",
         "Pammer-Robinson-Schachermayer (2022/24): regularised multi-d existence; uniqueness fails for d>=2; regularisation necessary w.r.t. usual conditions.",
-        "Lacker-Shkolnikov-Zhang: inversion of Markovian projection (adjacent)."
+        "Lacker-Shkolnikov-Zhang: inversion of Markovian projection (adjacent).",
+        "Liu (2026): every peacock on R^d, over any totally ordered time set, has a mimicking martingale that is Markov for its raw filtration."
       ],
       "sources": [
         {
@@ -856,21 +857,50 @@
           "locator": "Section 4.1, p. 13 ('We do not have an answer to this question, and we leave this as an open problem for future research')",
           "role": "openness",
           "finding": "Exact quote of the open question about the raw filtration; also the intro: the higher dimensional case 'has remained wide open'."
+        },
+        {
+          "id": "liu",
+          "title": "Z. Liu, A multidimensional Kellerer theorem for the raw natural filtration (Zenodo preprint)",
+          "url": "https://zenodo.org/records/25405693",
+          "date": "2026-12-19",
+          "locator": "Theorem 1.1; Lemma 3.1 and Lemma 4.1 for the selection",
+          "role": "resolution",
+          "finding": "Answers the question negatively: every peacock on R^d, over any totally ordered time set, is mimicked by a martingale that is Markov for its raw filtration; càdlàg paths exist on [0,1] exactly when the marginals are weakly right continuous. The Lean proof follows its outline (martingale laws compact and stable under pasting, minimal stable set, forecast variances) for weakly continuous families on [0,1]."
+        },
+        {
+          "id": "liu-lean",
+          "title": "Z. Liu, Lean archive accompanying the preprint (Zenodo)",
+          "url": "https://zenodo.org/records/25410599",
+          "date": "2026-12-19",
+          "locator": "README.md and ASSUMPTIONS.md",
+          "role": "context",
+          "finding": "By its own account the archive gives conditional formal proofs: Strassen's theorem, compactness, pasting and projection facts enter as hypotheses. Nothing from it is used in this repository."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.IsPeacock.exists_isMarkovMartingale",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof for weakly continuous peacocks on [0,1] in a finite-dimensional space, with no hypothesis beyond those of the question. Strassen's theorem in finite dimension is proved on the way (ConvexOrder.exists_martingaleKernel)."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2024-03-22",
         "resolution_searches": [
-          "Markov mimicking martingale multidimensional Gyongy theorem Markovian projection d>=2 Markov martingale marginals open"
+          "Markov mimicking martingale multidimensional Gyongy theorem Markovian projection d>=2 Markov martingale marginals open",
+          "Zenodo 2026-12-23: \"Kellerer theorem\"; \"mimicking Markov martingale\"; \"Kellerer higher dimensions\"",
+          "Crossref 2026-12-23: \"peacock mimicking Markov martingale raw filtration\"; \"Kellerer raw filtration multidimensional 2026\""
         ],
         "nearby_results_checked": [
           "PRS full text read",
           "Larsson-Long, Lacker et al. (adjacent only)",
           "Adversarial check 2026-11-19: survives. Newest source treating it open: PRS 2024 v3."
         ],
-        "conclusion": "The drafted 'minimal regularisation' is NOT what the source leaves open; the source proves some regularisation is necessary for usual-conditions Markov, and leaves only the raw-filtration variant open. Statement narrowed accordingly. No follow-up resolving it was found in one search."
+        "conclusion": "Solved: no weakly continuous peacock on R^d is a counterexample. Liu (2026) proved it, and the statement is proved in this repository. The question was narrowed at admission: the source proves that some regularisation is necessary for the usual-conditions Markov property and leaves only the raw-filtration variant open."
       },
       "related_problems": [],
       "history": [
@@ -878,22 +908,29 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Resolved by Liu (Zenodo, 19 December 2026); proved in Lean by MathFinLib.IsPeacock.exists_isMarkovMartingale."
         }
       ],
       "issue_number": 547,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/547",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "IsPeacock.exists_isMarkovMartingale",
+          "ConvexOrder.exists_martingaleKernel",
+          "ProcessLaw.exists_isMarkovProcess_mem"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:raw-filtration-mimicking-martingale",
-          "needs": [
-            "def:markov-martingale"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs Markov martingales for a given filtration, and convex order on R^d: the library's MathFinLib.ConvexOrder is for laws on the line."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. Catedra/MF_OP_011/Challenge.lean states it with Mathlib's objects only, and lake comparator checks the solution against it."
         }
       }
     },
@@ -1079,11 +1116,12 @@
       ],
       "background": "The quantitative Halmos--Savage theorems and the robust FTAP for large financial markets of Cuchiero--Klein--Köstenberger--Schmidt assume l(L^infty)=E'; without it the multi-period extension of their robust asymptotic-arbitrage theory is not available.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
         "For T=1, l(L^infty)=E' holds for the robust binomial model after a canonical extension (Klein--Köstenberger, arXiv 2605.04912, Section 5.3 and Corollary 46).",
         "l(L^infty) is always weak* dense in E' (Lemma 3.4 of arXiv 2504.06686), so the issue is weak* closedness.",
-        "Klein--Köstenberger (Lemma 40, Remark 41) show the supports of the T=1 sub-families are not disjoint in general and that this already occurs for multi-period; the disjoint-support route of the one-period proof therefore does not transfer directly."
+        "Klein--Köstenberger (Lemma 40, Remark 41) show the supports of the T=1 sub-families are not disjoint in general and that this already occurs for multi-period; the disjoint-support route of the one-period proof therefore does not transfer directly.",
+        "For every T: with injective factor maps the duality holds on the completion of the Borel sigma-algebra for the laws; if some move that the box allows at a reachable history has an uncountable level set, it fails on every extension; on the Borel sigma-algebra and inside its universal completion it holds only for a box with one up move and one down move at every reachable history (proved in this repository)."
       ],
       "sources": [
         {
@@ -1103,11 +1141,29 @@
           "locator": "Section 5.3, Corollary 46, Lemma 40, Remark 41, Appendix 7",
           "role": "partial_result",
           "finding": "Proves the one-step case on the Hahn-extension; remarks that multi-period supports are not disjoint; does not claim the multi-period case."
+        },
+        {
+          "id": "repository-argument",
+          "title": "The case of bijective factor maps, comment on issue #550",
+          "url": "https://github.com/formal-applied-math/mathfinlib/issues/550",
+          "date": "2026-12-09",
+          "locator": "comments",
+          "role": "context",
+          "finding": "The maintainer's argument for bijective factor maps and every T: all laws of the model are purely atomic, so the completion is the power set and the duality holds there (Klein and Köstenberger, Theorem 4 with the localization by point masses of Example 30); on the Borel sigma-algebra and on its universal completion it fails, because the support has a subset that is not universally measurable. The Lean proof uses the same two ideas, without Theorem 4."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Models/Binomial/RobustDuality.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof for every horizon and for a box that may depend on the history: the duality holds on some extension if and only if each allowed move is taken at countably many outcomes. hasLInftyDuality_laws_iff decides the Borel sigma-algebra."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2026-05-13",
         "resolution_searches": [
           "Klein Köstenberger 2026 robust binomial model extension l(L^infty)=E' Liebrich Nendel Riedel Halmos-Savage robust",
@@ -1119,7 +1175,7 @@
           "Liebrich-Nendel-Riedel (2022) characterise the duality in the 'supported' case; Appendix D of that paper gives the multi-period supports.",
           "Adversarial check 2026-11-19: survives. Functional analysis/measure theory; precise uncertainty set must be fixed from the papers. Both sources <7 months old."
         ],
-        "conclusion": "Stated as open by its authors in May 2026 (v3); no resolution located. Dated literature assessment only."
+        "conclusion": "Solved for the model as defined by Blanchard and Carassus. The answer depends on the sigma-algebra and on the factor maps. Cuchiero et al., Klein and Köstenberger, and Liebrich, Maggis and Svindland take the factor maps bijective; in that setting the answer is yes on the completion for the laws and no on the Borel sigma-algebra, unless the box leaves one up move and one down move. Blanchard and Carassus allow maps that are not injective; then the answer is no on every extension as soon as an allowed move has an uncountable level set. The authors of the question have not been asked which extension they intend."
       },
       "related_problems": [
         "MF-OP-010"
@@ -1139,34 +1195,39 @@
           "date": "2026-12-09",
           "status": "open",
           "reason": "The reported resolution is our own argument, neither kernel-checked nor published; it returns to open until it is formalised or published (research program spec §5). The argument moved to the issue."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Proved in Lean by MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae and hasLInftyDuality_laws_iff, for every horizon and for factor maps that need not be injective. This lifts the parking of 2026-12-09, which waited for a formalised argument or an answer from the authors; the authors were not asked."
         }
       ],
       "issue_number": 550,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/550",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "RobustBinomialModel.hasLInftyDuality_tfae",
+          "RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion",
+          "RobustBinomialModel.hasLInftyDuality_iff_of_measurableSet_subset",
+          "hasLInftyDuality_tfae",
+          "hasLInftyDuality_iff_countable",
+          "exists_universallyMeasurable_section"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:robust-binomial-duality",
-          "needs": [
-            "def:nondominated-model"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs the quasi-sure L^∞ space of a nondominated model; the binomial path measure exists."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. A referee reading against the sources on 23 December 2026 found that it asks the authors' question; the one-step priors are the convex hull of Blanchard and Carassus, not its σ-convex version. Catedra/MF_OP_014/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
         }
-      },
-      "parked": {
-        "date": "2026-12-09",
-        "reason": "the argument on the issue is unformalised and unpublished; its next step needs correspondence with the model's authors",
-        "comment": "https://github.com/formal-applied-math/mathfinlib/issues/550#issuecomment-7569693505"
       }
     },
     {
       "id": "MF-OP-015",
       "title": "The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0",
-      "statement": "SABR as above, $\\beta\\in(0,1)$, $\\rho\\in(-1,0)$, absorbed at zero, $P(k)=\\mathbb P(F_T>f_0e^k)$. Conjecture 8.1 of Cao-Huang: $-\\ln P(k)=c_-k^2+c_{3/2}k^{3/2}+o(k^{3/2})$ with $c_{3/2}=\\dfrac{\\sqrt2\\,\\beta(1-\\beta)|\\rho|}{\\nu(1-\\rho^2)\\sqrt T}$, where $c_-=(1-\\beta)^2/(2\\nu^2T(1-\\rho^2))$. Prove or disprove.",
+      "statement": "SABR as above, $\\beta\\in(0,1)$, $\\rho\\in(-1,0)$, absorbed at zero, $P(k)=\\mathbb P(F_T\\ge f_0e^k)$. Conjecture 8.1 of Cao-Huang: $-\\ln P(k)=c_-k^2+c_{3/2}k^{3/2}+o(k^{3/2})$ with $c_{3/2}=\\dfrac{\\sqrt{2\\beta}\\,(1-\\beta)|\\rho|}{\\nu(1-\\rho^2)\\sqrt T}$, where $c_-=(1-\\beta)^2/(2\\nu^2T(1-\\rho^2))$. Prove or disprove.",
       "statement_origin": "source_question",
       "area": "stoch-vol",
       "tags": [
@@ -1176,9 +1237,10 @@
       ],
       "background": "Controls the second-order wing of the smile for correlated SABR.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
-        "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning)."
+        "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning).",
+        "For 0 < beta < 1, -1 < rho <= 0 and nu, alpha, f_0, T > 0, and for every absorbed solution on any filtered probability space whose two Brownian motions have continuous paths, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k). Solutions are pathwise unique, and one exists when F_0 contains the null sets (proved in this repository)."
       ],
       "sources": [
         {
@@ -1189,11 +1251,29 @@
           "locator": "Section 8, Conjecture 8.1, p. 30 (v2, 2026-11-07); constant checked against the PDF",
           "role": "openness",
           "finding": "Authors state the correction is conjectural, supported by formal calculations only; a proof needs a uniform shrinking-tube lower bound or complex saddle-point estimates."
+        },
+        {
+          "id": "constant-correction",
+          "title": "Correction of the constant, comment on issue #551",
+          "url": "https://github.com/formal-applied-math/mathfinlib/issues/551#issuecomment-7979136996",
+          "date": "2026-12-23",
+          "locator": "comment by the GitHub user drdedge",
+          "role": "context",
+          "finding": "The constant of this record was misread: the numerator is sqrt(2 beta) (1 - beta) |rho|, not sqrt(2) beta (1 - beta) |rho|. Confirmed in the TeX source of version 2, Conjecture 8.1."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.SABR.sabr_right_tail_ge",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/StochVol/SABR/RightTail.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Models/StochVol/SABR/RightTail.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of Conjecture 8.1, with the error O(k^{4/3}). A supersolution gives the upper bound for the probability and a subsolution in a moving tube, used up to the exit from a set with compact closure, the lower bound. The conjecture, its constant and the reduction to the ratio and the radius are Cao and Huang's. The theorem also covers rho = 0, where the constant is zero."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2026-11-07",
         "resolution_searches": [
           "abs:conjecture AND abs:implied volatility"
@@ -1201,7 +1281,7 @@
         "nearby_results_checked": [
           "Adversarial check 2026-11-19: survives. arXiv date is 2026-10-03 (not 11-07; v2 later). Needs SDE/Brownian motion machinery; not finite-dimensional."
         ],
-        "conclusion": "Open by the authors' own statement 12 days before the check; the constant in the statement should be re-read from the PDF (pdftotext garbled the square root layout)."
+        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The constant in the first version of this record was wrong and is corrected. Not decided here: the size of the remainder. The formal calculation in the paper has an error O(k^{5/4}), and the proof here gives O(k^{4/3})."
       },
       "related_problems": [],
       "history": [
@@ -1209,22 +1289,37 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "open",
+          "reason": "Statement corrected: the numerator of the constant is sqrt(2 beta) (1 - beta) |rho|, as pointed out by the GitHub user drdedge on issue #551, and the event is F_T >= f_0 e^k, as in the paper. The model is in the library (SABR.IsAbsorbedSABR), so the conjecture can be stated."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Proved in Lean by MathFinLib.SABR.sabr_right_tail_ge and sabr_right_tail; exists_sabr_right_tail shows that the hypothesis can hold."
         }
       ],
       "issue_number": 551,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/551",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "SABR.sabr_right_tail_ge",
+          "SABR.sabr_right_tail",
+          "SABR.sabr_right_tail_isBigO",
+          "SABR.exists_sabr_right_tail",
+          "SABR.exists_isAbsorbedSABR",
+          "SABR.IsAbsorbedSABR.ae_eq"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:sabr-right-tail-correction",
-          "needs": [
-            "def:sabr-model"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "The library has the Hagan smile, not the SABR diffusion absorbed at zero."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof."
         }
       }
     },

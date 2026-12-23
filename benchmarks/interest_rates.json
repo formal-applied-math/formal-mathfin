@@ -1697,11 +1697,11 @@
     },
     {
       "id": "mf-hjm-fixed-flows",
-      "name": "Fixed cash flows in HJM from martingales or deterministic volatility",
-      "description": "In an HJM model with a deterministic initial bond curve, a finite schedule of fixed cash flows within the model horizon is worth the sum of initial bond prices times payments. One proof assumes each discounted bond stopped at maturity is a true martingale. A second derives the valuation from the integrated HJM drift condition for deterministic square-integrable volatility and the stated measurability and integrability hypotheses.",
+      "name": "Fixed Cash Flows in HJM from Martingales, Bounded or Deterministic Volatility",
+      "description": "In an HJM model with a deterministic initial bond curve, a finite schedule of fixed cash flows within the model horizon is worth the sum of initial bond prices times payments. One proof assumes each discounted bond stopped at maturity is a true martingale. A second is for a regular model, with a random volatility: at each payment date the integrated HJM drift condition holds and the integrated volatility is bounded. A third derives the valuation from the integrated drift condition for deterministic square-integrable volatility and the stated measurability and integrability hypotheses.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMDeterministicVol\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts MathFinLib.HJM MathFinLib.ItoIntegralL2\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n\nexample (M : HJMModel μ hB hBmeas H)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}\n    {𝓕 : Filtration ℝ≥0 mΩ}\n    (hdet : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))\n    (hm : ∀ i < n, t i ≤ H ∧ Martingale (fun s ↦ M.discountedBond (min s (t i)) (t i)) 𝓕 μ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, P (t i) * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_of_martingale M X t c n hdet hm\n\nexample (M : HJMModel μ hB hBmeas H)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}\n    {σ : ℝ≥0 → ℝ≥0 → ℝ}\n    (htH : ∀ i < n, t i ≤ H) (hP : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))\n    (hα : ∀ i < n, ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))\n    (hσ : ∀ s u ω, M.vol s u ω = σ s u)\n    (hσ2 : ∀ i < n, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ σ p.1 p.2 ^ 2)\n      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))\n    (hS : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ M.stochTerm q.1 q.2.1 q.2.2)\n    (hcond : ∀ i < n, ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 (t i),\n      M.starDrift s (t i) ω = M.starVol s (t i) ω ^ 2 / 2) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, P (t i) * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_of_detVol M X t c n htH hP hα hσ hσ2 hS hcond\n"
+        "lean": "import MathFinLib.Models.Rates.HJMDeterministicVol\nimport MathFinLib.Models.Rates.HJMDiscountedBond\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts MathFinLib.HJM MathFinLib.ItoIntegralL2\n\nvariable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n\nexample (M : HJMModel μ hB hBmeas H)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}\n    {𝓕 : Filtration ℝ≥0 mΩ}\n    (hdet : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))\n    (hm : ∀ i < n, t i ≤ H ∧ Martingale (fun s ↦ M.discountedBond (min s (t i)) (t i)) 𝓕 μ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, P (t i) * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_of_martingale M X t c n hdet hm\n\nexample (M : HJMModel μ hB hBmeas H) (h : M.IsRegular)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) (ω₀ : Ω)\n    (htH : ∀ i < n, t i ≤ H)\n    (hcond : ∀ i < n, ∀ᵐ ω ∂μ, ∀ s ≤ t i,\n      M.starDrift s (t i) ω = M.starVol s (t i) ω ^ 2 / 2)\n    {C : ℕ → ℝ} (hC : ∀ i < n, ∀ s ω, |M.starVol s (t i) ω| ≤ C i) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, M.bond 0 (t i) ω₀ * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_of_boundedVol M h X t c n ω₀ htH hcond hC\n\nexample (M : HJMModel μ hB hBmeas H)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}\n    {σ : ℝ≥0 → ℝ≥0 → ℝ}\n    (htH : ∀ i < n, t i ≤ H) (hP : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))\n    (hα : ∀ i < n, ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))\n    (hσ : ∀ s u ω, M.vol s u ω = σ s u)\n    (hσ2 : ∀ i < n, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ σ p.1 p.2 ^ 2)\n      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))\n    (hS : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ M.stochTerm q.1 q.2.1 q.2.2)\n    (hcond : ∀ i < n, ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 (t i),\n      M.starDrift s (t i) ω = M.starVol s (t i) ω ^ 2 / 2) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, P (t i) * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_of_detVol M X t c n htH hP hα hσ hσ2 hS hcond\n"
       },
       "metadata": {
         "chapter": 12,
@@ -1721,13 +1721,13 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Neither statement assumes the expected discount identity. A drift restriction for arbitrary random volatility does not by itself supply the true martingales required by the first route. The second route covers dates within the model horizon and deterministic volatility."
+        "formalization_scope": "No statement assumes the expected discount identity. A drift restriction for arbitrary random volatility does not by itself supply the true martingales the first route needs; a bounded integrated volatility does. The third route covers deterministic volatility. Payment dates are within the model horizon."
       }
     },
     {
       "id": "mf-hjm-flat-curve-fixed-flows",
       "name": "Fixed Cash Flows on a Flat Deterministic HJM Forward Curve",
-      "description": "For an HJM model bundle M whose forward curve is flat and deterministic, f(s, u) = r for all s <= u and all outcomes, the stochastic discount factor D(t) = exp(-int_0^t f(s, s) ds) is the deterministic zcbPrice r 0 t = e^{-rt}, and a schedule paying c_i at t_i (fixedFlows t c n), valued with D by Contract.value, is worth sum_i zcbPrice r 0 t_i * c_i = sum_i e^{-r t_i} c_i. Unconditional, but only for the flat deterministic curve, where the HJM drift condition is not involved: the volatility is not constrained and no drift condition is stated or proved. The general case is mf-hjm-fixed-flows, conditional on the bond-pricing hypothesis.",
+      "description": "For an HJM model bundle M whose forward curve is flat and deterministic, f(s, u) = r for all s <= u and all outcomes, the stochastic discount factor D(t) = exp(-int_0^t f(s, s) ds) is the deterministic zcbPrice r 0 t = e^{-rt}, and a schedule paying c_i at t_i (fixedFlows t c n), valued with D by Contract.value, is worth sum_i zcbPrice r 0 t_i * c_i = sum_i e^{-r t_i} c_i. Unconditional, but only for the flat deterministic curve, where the HJM drift condition is not involved: the volatility is not constrained and no drift condition is stated or proved. For other curves see mf-hjm-fixed-flows.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.HJMBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts MathFinLib.HJM\n\n/-- On a flat deterministic forward curve, fixed cash flows are worth `∑ zcbPrice r 0 tᵢ · cᵢ`. -/\ntheorem value_fixedFlows_hjm_flat' {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H) {r : ℝ}\n    (hflat : ∀ s u ω, s ≤ u → M.fwd s u ω = r) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0)\n    (c : ℕ → ℝ) (n : ℕ) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, zcbPrice r 0 (t i) * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_flat M hflat X t c n\n"
@@ -1756,7 +1756,7 @@
     {
       "id": "mf-hjm-drift-condition-core",
       "name": "HJM Drift Condition: Integrated and Pointwise Forms Agree at One Time and Scenario",
-      "description": "For an HJM model bundle M, a time t and an outcome omega such that the drift alpha(t, u) and the volatility sigma(t, u) are continuous in the maturity u on [t, infinity), the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 for all T >= t holds if and only if the pointwise condition alpha(t, T) = sigma(t, T) sigma*(t, T) for all T >= t, where alpha* and sigma* are the time integrals of alpha(t, .) and sigma(t, .) over (t, T]. A deterministic identity between functions of the maturity, by differentiating in T and by the fundamental theorem of calculus. It does not say that the integrated condition is the local-martingale property of the discounted bond: the bond dynamics (stochastic Fubini, Ito formula for the exponential) are not proved, so neither the HJM theorem nor the converse about martingales is stated.",
+      "description": "For an HJM model bundle M, a time t and an outcome omega such that the drift alpha(t, u) and the volatility sigma(t, u) are continuous in the maturity u on [t, infinity), the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 for all T >= t holds if and only if the pointwise condition alpha(t, T) = sigma(t, T) sigma*(t, T) for all T >= t, where alpha* and sigma* are the time integrals of alpha(t, .) and sigma(t, .) over (t, T]. A deterministic identity between functions of the maturity, by differentiating in T and by the fundamental theorem of calculus. It does not say that the integrated condition is the local-martingale property of the discounted bond; that equivalence is mf-hjm-drift-condition.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.HJMDriftCondition\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.HJM\n\n/-- At one time and scenario, the integrated and the pointwise HJM drift conditions agree. -/\ntheorem hjm_drift_condition_core {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} {ω : Ω} (hα : ContinuousOn (fun u ↦ M.drift t u ω) (Ici t))\n    (hσ : ContinuousOn (fun u ↦ M.vol t u ω) (Ici t)) :\n    (∀ T, t ≤ T → M.starDrift t T ω = M.starVol t T ω ^ 2 / 2) ↔\n      ∀ T, t ≤ T → M.drift t T ω = M.vol t T ω * M.starVol t T ω :=\n  M.starDrift_eq_half_sq_iff hα hσ\n"
@@ -1776,7 +1776,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. HJMModel.starDrift_eq_half_sq_iff in MathFinLib/Models/Rates/HJMDriftCondition.lean, from timeIntegral_eq_half_sq_iff: the time integrals over (t, T] become interval integrals of the clamped coefficients (continuous on R), then: differentiating the identity in T (the derivative of S^2/2 is S s, uniqueness of one-sided derivatives on [t, infinity)) gives the pointwise form, and the converse is constancy of F - S^2/2 from its vanishing derivative and its value 0 at T = t. SCOPE: a deterministic statement at one (t, omega) under continuity of drift and volatility in the maturity on [t, infinity). It is steps 4 and 5 of docs/hjm-program.md read pathwise; that the integrated condition characterises local martingales of the discounted bond (steps 1 to 3) is not proved. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.starDrift_eq_half_sq_iff in MathFinLib/Models/Rates/HJMDriftCondition.lean, from timeIntegral_eq_half_sq_iff: the time integrals over (t, T] become interval integrals of the clamped coefficients (continuous on R), then: differentiating the identity in T (the derivative of S^2/2 is S s, uniqueness of one-sided derivatives on [t, infinity)) gives the pointwise form, and the converse is constancy of F - S^2/2 from its vanishing derivative and its value 0 at T = t. SCOPE: a deterministic statement at one (t, omega) under continuity of drift and volatility in the maturity on [t, infinity). It is steps 4 and 5 of docs/hjm-program.md read pathwise; that the integrated condition characterises local martingales of the discounted bond is HJMModel.IsRegular.isLocalMartingale_discountedBond_iff (entry mf-hjm-drift-condition). Axioms-clean."
       }
     },
     {
@@ -1887,7 +1887,7 @@
     {
       "id": "mf-hjm-log-bond-dynamics-fixed-time",
       "name": "HJM Log-Bond Dynamics at a Fixed Time: Xi(t,T) is the Ito Integral of sigma*(.,T)",
-      "description": "For an HJM model bundle M on [0, H] and fixed times t <= T <= H, suppose the drift is jointly integrable on (0,T]^2 almost surely, the truncated volatilities w -> 1_{(0,w]} sigma(.,w) (volTrunc) are Bochner integrable in L^2 over w in (0,T] with jointly integrable representatives, the stochastic terms S(min(w,t), w) are jointly integrable in (w, omega), and g in L^2 represents (v, omega) -> sigma*(v,T)(omega) = int_v^T sigma(v,u)(omega) du. Then, almost surely, log P(t,T) = log P(0,T) + int_0^t (r_s - alpha*(s,T)) ds - (int sigma*(.,T) dB)_t, the last term being the Ito integral process of g at time t. The identity holds almost surely at each fixed t (the null set depends on t), not as an identity of processes; the integrability hypotheses are not derived from the bundle.",
+      "description": "For an HJM model bundle M on [0, H] and fixed times t <= T <= H, suppose the drift is jointly integrable on (0,T]^2 almost surely, the truncated volatilities w -> 1_{(0,w]} sigma(.,w) (volTrunc) are Bochner integrable in L^2 over w in (0,T] with jointly integrable representatives, the stochastic terms S(min(w,t), w) are jointly integrable in (w, omega), and g in L^2 represents (v, omega) -> sigma*(v,T)(omega) = int_v^T sigma(v,u)(omega) du. Then, almost surely, log P(t,T) = log P(0,T) + int_0^t (r_s - alpha*(s,T)) ds - (int sigma*(.,T) dB)_t, the last term being the Ito integral process of g at time t. The identity holds almost surely at each fixed t (the null set depends on t), not as an identity of processes (for that see mf-hjm-log-bond-process); the integrability hypotheses are not derived from the bundle.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.HJMLogBondDynamics\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessGeneral\n\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.StochasticFubini (JointIntegrable)\n\n/-- The HJM log-bond dynamics at a fixed time. -/\ntheorem hjm_log_bond_dynamics_fixed_time {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}\n    (M : HJMModel μ hB hBmeas H)\n    {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H)\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 T ×ˢ Ioc 0 T) (timeMeasure.prod timeMeasure))\n    (hφ : Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 T)))\n    (hψ : JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 T))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω)\n      (timeMeasure.restrict (Ioc 0 T)) μ)\n    (g : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ M.starVol p.1 T p.2) :\n    ∀ᵐ ω ∂μ, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure\n      - itoProcessCLM hB H t hBmeas g ω :=\n  M.log_bond_dynamics ht hT hα hφ hψ hX g hg\n"
@@ -1917,7 +1917,7 @@
     {
       "id": "mf-hjm-expected-discount",
       "name": "HJM with Deterministic Integrated Volatility: E[D(t)] = P(0,t) and Coupon Bond Value under the Drift Condition",
-      "description": "For an HJM model bundle M on [0, H], a time t <= H with deterministic initial bond price P(0,t) = P, suppose the integrated drift condition alpha*(s,t) = sigma*(s,t)^2 / 2 holds for s in (0,t] almost surely, the integrated volatility is deterministic, sigma*(s,t) = F(s) for every s and every scenario with F in L^2((0,H]) (so F vanishes from t on, where sigma*(s,t) = 0), and the integrability hypotheses of the fixed-time log-bond dynamics hold (the truncated volatilities are Bochner integrable in the maturity with jointly integrable representatives, the stochastic terms are jointly integrable, the drift is jointly integrable on (0,t]^2). Then the expected discount factor E[exp(-int_0^t f(s,s) ds)] equals P. This is the pricing hypothesis of mf-hjm-fixed-flows, obtained here only for a deterministic integrated volatility; the martingale property of the discounted bond for a general (stochastic) volatility is not proved. A third theorem derives the remaining integrability hypotheses from a deterministic square integrable volatility sigma(s,u), with the joint measurability of the stochastic term and the joint integrability of the drift still assumed: E[D(t)] = P then follows from the drift condition. A second theorem prices a coupon bond through the contract-value functional: if these hypotheses hold at each payment date t_i <= H, with the initial bond curve deterministic, then the fixed-flows contract (fixedFlows t c n).value mu D X equals the sum of P(t_i) c_i; this is value_fixedFlows_hjm with its pricing hypothesis E[D(t_i)] = P(0,t_i) discharged.",
+      "description": "For an HJM model bundle M on [0, H], a time t <= H with deterministic initial bond price P(0,t) = P, suppose the integrated drift condition alpha*(s,t) = sigma*(s,t)^2 / 2 holds for s in (0,t] almost surely, the integrated volatility is deterministic, sigma*(s,t) = F(s) for every s and every scenario with F in L^2((0,H]) (so F vanishes from t on, where sigma*(s,t) = 0), and the integrability hypotheses of the fixed-time log-bond dynamics hold (the truncated volatilities are Bochner integrable in the maturity with jointly integrable representatives, the stochastic terms are jointly integrable, the drift is jointly integrable on (0,t]^2). Then the expected discount factor E[exp(-int_0^t f(s,s) ds)] equals P. This is the pricing hypothesis of mf-hjm-fixed-flows, obtained here only for a deterministic integrated volatility; this entry does not cover a stochastic volatility (for a bounded one see mf-hjm-bond-market-pricing-measure). A third theorem derives the remaining integrability hypotheses from a deterministic square integrable volatility sigma(s,u), with the joint measurability of the stochastic term and the joint integrability of the drift still assumed: E[D(t)] = P then follows from the drift condition. A second theorem prices a coupon bond through the contract-value functional: if these hypotheses hold at each payment date t_i <= H, with the initial bond curve deterministic, then the fixed-flows contract (fixedFlows t c n).value mu D X equals the sum of P(t_i) c_i; this is value_fixedFlows_hjm with its pricing hypothesis E[D(t_i)] = P(0,t_i) discharged.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.HJMDeterministicVol\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.Contracts\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.StochasticFubini (JointIntegrable)\n\n/-- In an HJM model with deterministic integrated volatility, `𝔼[exp(-∫₀ᵗ f(s,s) ds)] = P(0,t)`. -/\ntheorem hjm_expected_discount {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ ω, M.bond 0 t ω = P)\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 t ×ˢ Ioc 0 t) (timeMeasure.prod timeMeasure))\n    (hφ : Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 t)))\n    (hψ : JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 t))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω)\n      (timeMeasure.restrict (Ioc 0 t)) μ)\n    {F : ℝ → ℝ} (hF : MemLp F 2 (volume.restrict (Ioc (0 : ℝ) H)))\n    (hdet : ∀ (s : ℝ≥0) ω, M.starVol s t ω = F s)\n    (hcond : ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 t, M.starDrift s t ω = M.starVol s t ω ^ 2 / 2) :\n    ∫ ω, M.discount t ω ∂μ = P :=\n  M.integral_discount_eq htH hP hα hφ hψ hX hF hdet hcond\n\n/-- A coupon bond in an HJM model with deterministic integrated volatilities is worth\n`∑ P(0,tᵢ) cᵢ`: `value_fixedFlows_hjm` without its pricing hypothesis. -/\ntheorem hjm_coupon_bond_value {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H)\n    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) {P : ℝ≥0 → ℝ}\n    (htH : ∀ i < n, t i ≤ H) (hP : ∀ i < n, ∀ ω, M.bond 0 (t i) ω = P (t i))\n    (hα : ∀ i < n, ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 (t i) ×ˢ Ioc 0 (t i)) (timeMeasure.prod timeMeasure))\n    (hφ : ∀ i < n, Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 (t i))))\n    (hψ : ∀ i < n, JointIntegrable M.truncVol (timeMeasure.restrict (Ioc 0 (t i)))\n      (trimMeasureT (μ := μ) H (natFiltration hBmeas)))\n    (hX : ∀ i < n, JointIntegrable (fun w ω ↦ M.stochTerm (min w (t i)) w ω)\n      (timeMeasure.restrict (Ioc 0 (t i))) μ)\n    {F : ℕ → ℝ → ℝ} (hF : ∀ i < n, MemLp (F i) 2 (volume.restrict (Ioc (0 : ℝ) H)))\n    (hdet : ∀ i < n, ∀ (s : ℝ≥0) ω, M.starVol s (t i) ω = F i s)\n    (hcond : ∀ i < n, ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 (t i),\n      M.starDrift s (t i) ω = M.starVol s (t i) ω ^ 2 / 2) :\n    (fixedFlows t c n : Contract ι).value μ M.discount X\n      = ∑ i ∈ Finset.range n, P (t i) * c i :=\n  MathFinLib.Contracts.value_fixedFlows_hjm_of_driftCondition M X t c n htH hP hα hφ hψ hX hF hdet hcond\n\n/-- With a deterministic square integrable volatility `σ` the three integrability hypotheses of\n`hjm_expected_discount` are derived: `𝔼[D(t)] = P(0,t)` from the drift condition alone. -/\ntheorem hjm_expected_discount_det_vol {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}\n    {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0} (M : HJMModel μ hB hBmeas H)\n    {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ ω, M.bond 0 t ω = P) {σ : ℝ≥0 → ℝ≥0 → ℝ}\n    (hα : ∀ᵐ ω ∂μ, IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ M.drift p.1 p.2 ω)\n      (Ioc 0 t ×ˢ Ioc 0 t) (timeMeasure.prod timeMeasure))\n    (hσ : ∀ s u ω, M.vol s u ω = σ s u)\n    (hσ2 : IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ σ p.1 p.2 ^ 2) (Ioc 0 t ×ˢ Ioc 0 t)\n      (timeMeasure.prod timeMeasure))\n    (hS : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ M.stochTerm q.1 q.2.1 q.2.2)\n    (hcond : ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 t, M.starDrift s t ω = M.starVol s t ω ^ 2 / 2) :\n    ∫ ω, M.discount t ω ∂μ = P :=\n  M.integral_discount_eq_of_detVol htH hP hα hσ hσ2 hS hcond\n"
@@ -1937,7 +1937,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. HJMModel.integral_discount_eq in MathFinLib/Models/Rates/HJMDiscountExpectation.lean: the fixed-time log-bond dynamics at T = t (log_bond_dynamics, P(t,t) = 1) give int_0^t r = int_0^t alpha*(s,t) ds + (int sigma*(.,t) dB)_t - log P(0,t); with alpha* = F^2/2 and the Ito integral of the deterministic F equal to the Wiener integral (wienerIntegralLp_eq_itoIntegralCLM, F vanishing after t), D(t) = exp(-(m + W)) a.s., and the Wiener exponential moment integral_exp_neg_add_mul_wienerIntegralLp gives E[D(t)] = P. SCOPE: deterministic integrated volatility only (a hypothesis, for every s, which forces F = 0 from t on); in the first two theorems the integrability hypotheses and the drift condition are assumptions; that they hold together is shown by the Ho-Lee model (mf-hjm-holee-expected-discount) and the third theorem, HJMModel.integral_discount_eq_of_detVol (MathFinLib/Models/Rates/HJMDeterministicVol.lean), derives them from a deterministic square integrable volatility sigma on (0,t]^2, with the joint measurability of the stochastic term (hS, derivable from joint measurability of the forward curve and drift by measurable_stochTerm) and the drift integrability as hypotheses; random volatility is not covered; the discounted bond is not shown to be a martingale in general. Axioms-clean. SECOND THEOREM: Contracts.value_fixedFlows_hjm_of_driftCondition, proved through value_fixedFlows_hjm with hprice supplied at each date by integral_discount_eq; same scope limits (per-date deterministic integrated volatility F_i in L2, integrability hypotheses and integrated drift condition assumed); not a general-volatility result."
+        "formalization_scope": "Full formal proof of the statement as written. HJMModel.integral_discount_eq in MathFinLib/Models/Rates/HJMDiscountExpectation.lean: the fixed-time log-bond dynamics at T = t (log_bond_dynamics, P(t,t) = 1) give int_0^t r = int_0^t alpha*(s,t) ds + (int sigma*(.,t) dB)_t - log P(0,t); with alpha* = F^2/2 and the Ito integral of the deterministic F equal to the Wiener integral (wienerIntegralLp_eq_itoIntegralCLM, F vanishing after t), D(t) = exp(-(m + W)) a.s., and the Wiener exponential moment integral_exp_neg_add_mul_wienerIntegralLp gives E[D(t)] = P. SCOPE: deterministic integrated volatility only (a hypothesis, for every s, which forces F = 0 from t on); in the first two theorems the integrability hypotheses and the drift condition are assumptions; that they hold together is shown by the Ho-Lee model (mf-hjm-holee-expected-discount) and the third theorem, HJMModel.integral_discount_eq_of_detVol (MathFinLib/Models/Rates/HJMDeterministicVol.lean), derives them from a deterministic square integrable volatility sigma on (0,t]^2, with the joint measurability of the stochastic term (hS, derivable from joint measurability of the forward curve and drift by measurable_stochTerm) and the drift integrability as hypotheses; random volatility is not covered; this entry does not show the discounted bond to be a martingale (for a regular model with the drift condition and a bounded integrated volatility see mf-hjm-bond-market-pricing-measure). Axioms-clean. SECOND THEOREM: Contracts.value_fixedFlows_hjm_of_driftCondition, proved through value_fixedFlows_hjm with hprice supplied at each date by integral_discount_eq; same scope limits (per-date deterministic integrated volatility F_i in L2, integrability hypotheses and integrated drift condition assumed); not a general-volatility result."
       }
     },
     {
@@ -2552,6 +2552,134 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. existsUnique_swaption_root_hullWhite and value_payerSwaption_hullWhite; each put has the closed form of value_bondPut_hullWhite when sigma != 0 and 0 < T0."
+      }
+    },
+    {
+      "id": "mf-hjm-log-bond-process",
+      "name": "HJM Log-Bond Dynamics as a Process Identity",
+      "description": "For a regular HJM model (forward curve continuous in both times, continuous adapted integrated drift and volatility), almost surely for all t up to T the log bond price is its initial value plus the integral of the short rate less the integrated drift, minus the Ito integral of the integrated volatility.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω\n      + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT)\n          (h.continuous_neg_starVol hT) t ω :=\n  HJM.HJMModel.IsRegular.log_bond_eq h hT\n"
+      },
+      "metadata": {
+        "reference": "HeathJarrowMorton1992, §3",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "§3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One Brownian motion. The regularity bundle IsRegular is a hypothesis; the Ho-Lee and exponential-volatility models satisfy it."
+      }
+    },
+    {
+      "id": "mf-hjm-bond-dynamics",
+      "name": "HJM Bond and Discounted-Bond Dynamics",
+      "description": "For a regular HJM model, almost surely for all t up to T, the bond satisfies dP = P (r - alpha* + sigma*^2/2) dt - sigma* P dB and the discounted bond satisfies dZ = Z (sigma*^2/2 - alpha*) dt - sigma* Z dB, in integral form.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_bond_dynamics (h : M.IsRegular) (hT : T ≤ H) :\n    (∀ᵐ ω ∂μ, ∀ t ≤ T, M.bond t T ω = M.bond 0 T ω\n      + (∫ s in Ioc 0 t, M.bond s T ω\n          * (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) ∂timeMeasure)\n      + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_bondVol hT) t ω) ∧\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, M.discountedBond t T ω = M.discountedBond 0 T ω\n      + (∫ s in Ioc 0 t, M.discountedBond s T ω\n          * (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) ∂timeMeasure)\n      + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_discountedBondVol hT) t ω :=\n  ⟨HJM.HJMModel.IsRegular.bond_dynamics h hT,\n    HJM.HJMModel.IsRegular.discountedBond_dynamics h hT⟩\n"
+      },
+      "metadata": {
+        "reference": "HeathJarrowMorton1992, §3",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "§3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One Brownian motion; regularity of the model is a hypothesis."
+      }
+    },
+    {
+      "id": "mf-hjm-drift-condition",
+      "name": "HJM Drift Condition",
+      "description": "For a regular HJM model with drift and volatility continuous in the maturity, every discounted bond stopped at its maturity (minus its initial value) is a local martingale if and only if, outside one null set, alpha(s,u) = sigma(s,u) sigma*(s,u) for all s < H and u in [s,H].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_drift_condition (h : M.IsRegular)\n    (hα : ∀ s ω, ContinuousOn (fun u ↦ M.drift s u ω) (Ici s))\n    (hσ : ∀ s ω, ContinuousOn (fun u ↦ M.vol s u ω) (Ici s)) :\n    (∀ T ≤ H, IsLocalMartingale\n        (fun t ω ↦ M.discountedBond (min t T) T ω - M.discountedBond 0 T ω)\n        (augFiltration (μ := μ) hBm) μ) ↔\n      ∀ᵐ ω ∂μ, ∀ s u, s < H → s ≤ u → u ≤ H →\n        M.drift s u ω = M.vol s u ω * M.starVol s u ω :=\n  HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq h hα hσ\n"
+      },
+      "metadata": {
+        "reference": "HeathJarrowMorton1992, §3",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "§3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Both directions, under the model's own measure; no change from a physical measure. Local martingales for the null-augmented Brownian filtration. The point s = u = H is not covered. One Brownian motion."
+      }
+    },
+    {
+      "id": "mf-hjm-bond-market-pricing-measure",
+      "name": "HJM Bond Market Pricing Measure",
+      "description": "For a regular HJM model satisfying the integrated drift condition up to T with a bounded integrated volatility to T, the model's measure is a pricing measure of the market formed by the T-bond and the bank account.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_pricing_measure (h : M.IsRegular) (hT : T ≤ H)\n    (hcond : ∀ᵐ ω ∂μ, ∀ s ≤ T, M.starDrift s T ω = M.starVol s T ω ^ 2 / 2) {C : ℝ}\n    (hC : ∀ s ω, |M.starVol s T ω| ≤ C) : (h.bondMarket T).IsPricingMeasure T μ :=\n  HJM.HJMModel.IsRegular.isPricingMeasure_bondMarket h hT hcond hC\n"
+      },
+      "metadata": {
+        "reference": "HeathJarrowMorton1992, §3",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "§3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Bounded integrated volatility is a sufficient condition; Novikov-type conditions are not treated. One bond per market."
+      }
+    },
+    {
+      "id": "mf-hjm-holee-bond-financed",
+      "name": "Financed Bond Position in the Ho-Lee Model",
+      "description": "In the Ho-Lee HJM model with constant volatility, buying the T-bond with its initial price borrowed from the bank account is self-financing, and for t up to T its discounted value has mean zero and variance p^2 (exp(sigma^2 times the integral of (T-s)^2 up to t) - 1), where p is the initial bond price.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hoLee_bond_financed (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T : ℝ≥0} (hT : T ≤ H) :\n    let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀\n    let M := h.bondMarket T\n    let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)\n    let V := portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p)\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›\n    IsSelfFinancing (h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT))\n        (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧\n      ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧\n        Var[fun ω ↦ V t ω / M.numeraire t ω; μ]\n          = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) :=\n  hoLee_bond_financed hB hBm hBc H σ f₀ hf₀ hT\n"
+      },
+      "metadata": {
+        "reference": "HeathJarrowMorton1992, Ho-Lee example",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992",
+            "locator": "Ho-Lee example"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Constant volatility, continuous initial curve, Brownian motion with continuous paths. Expectations under the model's measure."
+      }
+    },
+    {
+      "id": "mf-hjm-exponential-volatility-market",
+      "name": "The Exponential-Volatility HJM Model Prices Its Bond Market",
+      "description": "Take the Heath-Jarrow-Morton forward curve with volatility sigma exp(-kappa (u - t)), kappa not zero, the drift of the drift condition and a continuous initial curve, over a Brownian motion with continuous paths. The model on [0,H] is regular, its integrated drift is half the square of its integrated volatility, and for every maturity T up to H the model's measure is a pricing measure of the market formed by the T-bond and the bank account.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.HJMExpVol\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.HJM\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_expVol_market (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (H : ℝ≥0) {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) :\n    let M := expVol hB hBm hBc H hκ σ f₀ hf₀\n    ∃ h : M.IsRegular,\n      (∀ s T ω, M.starDrift s T ω = M.starVol s T ω ^ 2 / 2) ∧\n      ∀ T ≤ H, (h.bondMarket T).IsPricingMeasure T μ :=\n  ⟨expVol_isRegular hB hBm hBc H hκ σ f₀ hf₀, expVol_starDrift_eq hB hBm hBc H hκ σ f₀ hf₀,\n    fun _ hT ↦ expVol_isPricingMeasure hB hBm hBc H hκ σ f₀ hf₀ hT⟩\n"
+      },
+      "metadata": {
+        "reference": "Heath, Jarrow and Morton, Bond Pricing and the Term Structure of Interest Rates; Brigo and Mercurio, Interest Rate Models",
+        "citations": [
+          {
+            "key": "HeathJarrowMorton1992"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One Brownian motion under the model's own measure; no change from a physical measure. One bond per market. With the initial curve induced by a forcing function the Hull-White bond formulas apply (expVol_hasExponentialVol)."
       }
     }
   ]

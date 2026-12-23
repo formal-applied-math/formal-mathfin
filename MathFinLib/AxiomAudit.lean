@@ -2130,6 +2130,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.valueAtRisk_sum_le_of_dual
 
+/-- info: 'MathFinLib.isGreatest_valueAtRisk_sum' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isGreatest_valueAtRisk_sum
+
 /-- info: 'MathFinLib.finite_riskDensity_expectations_eq' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2637,11 +2642,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HJM.HJMModel.bankAccount_eq_integral
 
-/-- info: 'MathFinLib.HJM.hoLee_zeroVol_bond_financed' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.HJM.hoLee_zeroVol_bond_financed
-
 /-- info: 'MathFinLib.discountedGBM_isEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.discountedGBM_isEMM
@@ -2657,9 +2657,10 @@ identify its IMAGE exactly as the centered `𝓕ᴮ_T`-measurable part of `L²(�
 isometry is a *totality* statement about its range, and it is proved as one: the range is closed
 (the isometric image of a complete space) hence orthogonally complemented, so a centered
 `𝓕ᴮ_T`-measurable `F` splits as `y + z` with `z ⊥ range`; `z` inherits measurability and centering,
-so it is orthogonal to every step-integrand Doléans exponential (`stepDoleans_sub_one_mem_range`
-puts `D − 1` in the range, centering kills the leftover `1`), and Wiener-exponential totality
-(`eq_zero_of_orthogonal_stepDoleans`) forces `z = 0`. No Malliavin calculus, no adapted-integrand
+so it is orthogonal to every step-integrand Doléans exponential
+(`exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` puts `D − 1` in the range, centering kills the
+leftover `1`), and Wiener-exponential totality
+(`eq_zero_of_orthogonal_prod_stepDoleans`) forces `z = 0`. No Malliavin calculus, no adapted-integrand
 Itô formula.
 
 * `itoIntegralCLM_surjective_onto_centered` — submodule form: range ⊔ constants = `lpMeas 𝓕ᴮ_T`.
@@ -2927,7 +2928,7 @@ integral `∫_{(a,b]×F} φ²`. No density argument and no ε-extension.
 
 Not claimed, and stated wherever the claim is: `bracketRep` is not asserted adapted, so the
 bracket is delivered through its increments' conditional expectations rather than as an adapted
-increasing process; and no pathwise quadratic variation is constructed. -/
+increasing process. That it is the limit of sums of squared increments is `ItoBracket`. -/
 
 /-- info: 'MathFinLib.PointwiseBracket.condExp_band_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4390,17 +4391,9 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment
 
-/-- info: 'MathFinLib.trim_eq_of_density_kernel_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_density_kernel_eq_zero
-
 /-- info: 'MathFinLib.trim_eq_of_martingales_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.trim_eq_of_martingales_withDensity
-
-/-- info: 'MathFinLib.trim_eq_of_martingales_of_trivial_common_kernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_martingales_of_trivial_common_kernel
 
 /-- info: 'MathFinLib.FilteredIto.CommonOptional.exists_integrand_optional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5501,6 +5494,14 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.market_covered_interest_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.market_covered_interest_parity
+
+/-- info: 'MathFinLib.market_fx_drift_eq_rate_differential' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.market_fx_drift_eq_rate_differential
+
+/-- info: 'MathFinLib.market_fx_expected_terminal_eq_fxForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.market_fx_expected_terminal_eq_fxForward
 
 /-- info: 'MathFinLib.Heston.hestonTransform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7334,6 +7335,23 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
+/-! ### The finite-pool law and the variance decomposition (2026-12-09) -/
+
+/-- info: 'MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.oneFactor_measureReal_lossFraction_eq_choose_integral_pow
+
+/-- info: 'MathFinLib.variance_oneFactorLossFraction_eq_add' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.variance_oneFactorLossFraction_eq_add
+
+/-- info: 'MathFinLib.tendsto_variance_oneFactorLossFraction' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_variance_oneFactorLossFraction
+
 /-! ## The Black-Scholes calculus remainders -/
 
 /-- info: 'MathFinLib.hasDerivAt_bsDivPutFormula_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -7461,3 +7479,338 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.price_lpPayoff_add_feeClaim
+
+/-! ### Foundations, second round (2026-12-23) -/
+
+/-- info: 'MathFinLib.tfae_hasFatouProperty' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tfae_hasFatouProperty
+
+/-- info: 'MathFinLib.HasFatouProperty' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasFatouProperty
+
+/-- info: 'MathFinLib.essSupLoss' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.essSupLoss
+
+/-- info: 'MathFinLib.essSupLoss_fatou_not_continuousFromAbove' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.essSupLoss_fatou_not_continuousFromAbove
+
+/-- info: 'MathFinLib.Market.counterpartyCloseout_mono_margin' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.counterpartyCloseout_mono_margin
+
+/-- info: 'MathFinLib.tendsto_expectedShortfall_of_monotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_expectedShortfall_of_monotone
+
+/-- info: 'MathFinLib.DCF.PositiveDCFExample.exit_counterexample' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.PositiveDCFExample.exit_counterexample
+
+/-- info: 'MathFinLib.DCF.value_eq_ratio_add_continuationValue' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.value_eq_ratio_add_continuationValue
+
+/-- info: 'MathFinLib.DCF.milesEzzell_residual_continuationValue' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.milesEzzell_residual_continuationValue
+
+/-- info: 'MathFinLib.HJM.HJMModel.IsRegular.log_bond_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.IsRegular.log_bond_eq
+
+/-- info: 'MathFinLib.HJM.HJMModel.IsRegular.bond_dynamics' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.IsRegular.bond_dynamics
+
+/-- info: 'MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq
+
+/-- info: 'MathFinLib.HJM.HJMModel.IsRegular.isPricingMeasure_bondMarket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HJM.HJMModel.IsRegular.isPricingMeasure_bondMarket
+
+/-- info: 'MathFinLib.existsUnique_sum_itoIntegral_representation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.existsUnique_sum_itoIntegral_representation
+
+/-- info: 'MathFinLib.exists_replicating_holdings_ae_unique' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_replicating_holdings_ae_unique
+
+/-- info: 'MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
+
+/-- info: 'MathFinLib.existsUnique_trim_pricingLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.existsUnique_trim_pricingLaw
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.exists_admissibleGain_deflatedGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.exists_admissibleGain_deflatedGains
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.exists_predictable_gains_deflatedGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.exists_predictable_gains_deflatedGains
+
+/-- info: 'MathFinLib.DCF.dynamicValue_payFlows_withContinuation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.dynamicValue_payFlows_withContinuation
+
+/-- info: 'MathFinLib.DCF.exists_predictable_gains_discountedGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DCF.exists_predictable_gains_discountedGains
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.exists_admissibleGain_callStrip' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.exists_admissibleGain_callStrip
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde
+
+/-- info: 'MathFinLib.exists_isLocalBracket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isLocalBracket
+
+/-- info: 'MathFinLib.tendsto_integral_abs_sqSum_itoProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_integral_abs_sqSum_itoProcess
+
+/-- info: 'MathFinLib.IsSemimartingaleDecomposition.exists_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+/-- info: 'MathFinLib.Market.no_arbitrage_integralGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.no_arbitrage_integralGains
+
+/-- info: 'MathFinLib.IsIntegrandFor.exists_isLocalMartingaleIntegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegrandFor.exists_isLocalMartingaleIntegral
+
+/-- info: 'MathFinLib.Market.price_forward_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_forward_eq_zero_iff
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.integral_discounted_eq_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.integral_discounted_eq_of_pde
+
+/-- info: 'MathFinLib.Bachelier.martingale_correlatedProduct' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Bachelier.martingale_correlatedProduct
+
+/-- info: 'MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct
+
+/-- info: 'MathFinLib.trim_eq_of_martingales_of_orthogonal_eq_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trim_eq_of_martingales_of_orthogonal_eq_zero
+
+/-- info: 'MathFinLib.bsPutFormula_logPrice_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bsPutFormula_logPrice_pde
+
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_bsPut' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.martingale_discounted_bsPut
+
+/-- info: 'MathFinLib.Market.exists_integralGains' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_integralGains
+
+/-- info: 'MathFinLib.tendsto_bsPutFormula_payoff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bsPutFormula_payoff
+
+/-- info: 'MathFinLib.IsSemimartingaleIntegral.ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleIntegral.ae_eq
+
+/-- info: 'MathFinLib.IsSemimartingaleIntegral.tendsto_measure_leftPointSum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleIntegral.tendsto_measure_leftPointSum
+
+/-- info: 'MathFinLib.IsLocalBracket.tendsto_measure_sqSum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsLocalBracket.tendsto_measure_sqSum
+
+/-- info: 'MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket
+
+/-! ### Kellerer's theorem on `ℝᵈ` for the raw filtration (2026-12-23) -/
+
+/-- info: 'MathFinLib.IsMarkovMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMarkovMartingale
+
+/-- info: 'ProbabilityTheory.IsFilteredPreBrownian.isMarkovMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsFilteredPreBrownian.isMarkovMartingale
+
+/-- info: 'MathFinLib.convexOrder_iff_exists_martingaleKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
+
+/-- info: 'MathFinLib.IsPeacock.exists_isMarkovMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPeacock.exists_isMarkovMartingale
+
+/-! ### The duality `l(L^∞) = E'` in the robust binomial model (2026-12-23) -/
+
+/-- info: 'MathFinLib.RobustBinomialModel.laws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.laws
+
+/-- info: 'MathFinLib.exists_universallyMeasurable_section' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_universallyMeasurable_section
+
+/-- info: 'MathFinLib.hasLInftyDuality_tfae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLInftyDuality_tfae
+
+/-- info: 'MathFinLib.hasLInftyDuality_iff_countable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLInftyDuality_iff_countable
+
+/-- info: 'MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae
+
+/-- info: 'MathFinLib.RobustBinomialModel.map_coinHistory_mem_laws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.map_coinHistory_mem_laws
+
+/-- info: 'MathFinLib.RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion
+
+/-! ### The SABR model absorbed at zero (2026-12-23) -/
+
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.IsAbsorbedSABR
+
+/-- info: 'MathFinLib.SABR.exists_isAbsorbedSABR_nullAugmentation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.exists_isAbsorbedSABR_nullAugmentation
+
+/-- info: 'MathFinLib.SABR.exists_space_isAbsorbedSABR' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.exists_space_isAbsorbedSABR
+
+/-- info: 'MathFinLib.SABR.IsAbsorbedSABR.ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.IsAbsorbedSABR.ae_eq
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.localItoMod_linearCombination' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.localItoMod_linearCombination
+
+/-- info: 'MathFinLib.exists_isBrownianFamily' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isBrownianFamily
+
+/-! ### The right tail of absorbed SABR (2026-12-23) -/
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.IsSolutionIn.le_mul_measureReal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.IsSolutionIn.le_mul_measureReal
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.IsSolutionIn.lintegral_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.IsSolutionIn.lintegral_le
+
+/-- info: 'MathFinLib.SABR.sabr_right_tail_ge' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.sabr_right_tail_ge
+
+/-- info: 'MathFinLib.SABR.exists_sabr_right_tail' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.exists_sabr_right_tail
+
+/-- info: 'MathFinLib.SABR.price_digitalCall_isBigO' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SABR.price_digitalCall_isBigO

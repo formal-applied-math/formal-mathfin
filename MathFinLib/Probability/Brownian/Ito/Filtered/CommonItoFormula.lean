@@ -33,6 +33,7 @@ cross-variation (`tendsto_covariation_same_L2`, `tendsto_covariation_cross_L2`).
 ## Main definitions
 
 * `pd2`
+* `generator`: the generator `L f(z)` for the coefficients `a`, `A = (∑ⱼ bⁱʲ bᵏʲ)`.
 * `ItoTest`
 * `itoFamilyMod`
 * `ItoProcFrom`: a finite-dimensional state with a possibly random starting point.
@@ -444,6 +445,12 @@ def pd {ι : Type*} [DecidableEq ι] (f : (ι → ℝ) → ℝ) (i : ι) (y : ι
 /-- The second partial derivative `∂ᵢ∂ₖ f(y)`. -/
 def pd2 {ι : Type*} [DecidableEq ι] (f : (ι → ℝ) → ℝ) (i k : ι) (y : ι → ℝ) : ℝ :=
   fderiv ℝ (fderiv ℝ f) y (Pi.single i 1) (Pi.single k 1)
+
+/-- The generator `∑ᵢ aⁱ ∂ᵢf + ½ ∑ᵢₖ Aⁱᵏ ∂ᵢₖf` of a diffusion with drift `a` and diffusion
+matrix `A = (∑ⱼ bⁱʲ bᵏʲ)`, at the point `z`. -/
+def generator {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → ℝ) (A : ι → ι → ℝ)
+    (f : (ι → ℝ) → ℝ) (z : ι → ℝ) : ℝ :=
+  ∑ i, pd f i z * a i + (1 / 2) * ∑ i, ∑ k, pd2 f i k z * A i k
 
 /-- Test functions for Itô's formula: `C²`, bounded first and second derivatives, uniformly
 continuous second derivative. -/

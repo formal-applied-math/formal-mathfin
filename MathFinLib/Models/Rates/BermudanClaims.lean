@@ -422,17 +422,6 @@ noncomputable def callableBond (Q : Measure Ω) (𝓕 : Filtration ℝ≥0 ‹Me
     (D : ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (cpn call : ℕ → ℝ) (m : ℕ) : ℝ :=
   callableValue Q 𝓕 D X (fun k : Fin (m + 1) ↦ t k) fun k ↦ callableBondCost t cpn call k
 
-theorem dates_payFlows_le {u : ℝ≥0} (t : ℕ → ℝ≥0) (a : ℕ → Payoff ι) (n : ℕ)
-    (h : ∀ i < n, t i ≤ u) : ∀ s ∈ (payFlows t a n).dates, s ≤ u := by
-  induction n with
-  | zero => simp [payFlows, Contract.dates]
-  | succ n ih =>
-    intro s hs
-    simp only [payFlows, Contract.dates, List.mem_append, List.mem_singleton] at hs
-    rcases hs with hs | rfl
-    · exact ih (fun i hi ↦ h i (hi.trans (Nat.lt_succ_self n))) s hs
-    · exact h n (Nat.lt_succ_self n)
-
 theorem obsList_fixedFlows (t : ℕ → ℝ≥0) (cpn : ℕ → ℝ) (n : ℕ) :
     (fixedFlows t cpn n : Contract ι).obsList = [] := by
   induction n with

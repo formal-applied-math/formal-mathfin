@@ -21,6 +21,10 @@ At each valuation date the residual is the almost sure limit of the conditional 
 discounted continuation values. Transversality sets this residual to zero and gives
 uniqueness for the given law, filtration and cashflows.
 
+The residual need not vanish: in `ExitLaw` it is strictly positive on the surviving paths under
+the subjective law, while it is zero under the risk-neutral law for the same cash flows and values.
+`AdjustedContinuation` reads it in units of the valuation date.
+
 ## Main definitions
 
 * `partialDeflatedValue`, `fundamentalDeflatedValue`: the finite and infinite discounted
@@ -29,6 +33,7 @@ uniqueness for the given law, filtration and cashflows.
 
 ## Main results
 
+* `NonnegativeDeflatedValuation.supermartingale`: the deflated value is a supermartingale.
 * `NonnegativeDeflatedValuation.tendsto_partialDeflatedValue`: chronological convergence.
 * `NonnegativeDeflatedValuation.fundamental`: the fundamental value prices the payouts.
 * `NonnegativeDeflatedValuation.residual_martingale`: the difference is a nonnegative martingale.
@@ -92,6 +97,15 @@ structure NonnegativeDeflatedValuation (Q : Measure Ω) (F : Filtration ℕ mΩ)
 namespace NonnegativeDeflatedValuation
 
 variable [IsProbabilityMeasure Q] (h : NonnegativeDeflatedValuation Q F C V)
+
+include h in
+/-- With nonnegative payments, the deflated value is a supermartingale. -/
+theorem supermartingale : Supermartingale V F Q := by
+  refine supermartingale_nat h.value_adapted h.value_integrable fun n ↦ ?_
+  filter_upwards [h.step n, condExp_add (h.cashflow_integrable n) (h.value_integrable (n + 1))
+    (F n), condExp_nonneg (m := F n) (h.cashflow_nonneg n)] with ω hs ha hn
+  rw [hs, ha]
+  exact le_add_of_nonneg_left hn
 
 include h in
 private theorem value_eq_partial_add (t n : ℕ) :

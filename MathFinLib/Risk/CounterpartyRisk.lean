@@ -35,6 +35,15 @@ deflated remaining payments.
   follows from the deflated remaining payments and the deflated collateral at each grid date.
 * `Market.counterpartyCloseout_eq_neg_unilateral_of_no_bank_default`: if the bank survives
   through the horizon, the adjustment is the negative of the counterparty loss value.
+* `Market.counterpartyCloseout_mono_margin`: with nonnegative losses given default, the signed
+  adjustment does not decrease when the signed collateral balance increases.
+* `Market.neg_unilateral_le_counterpartyCloseout`: the adjustment is at least the negative of the
+  unilateral counterparty loss value.
+
+The two inequalities compare integrals under one law `Q`. They are inequalities between prices
+when `Q` prices the trades and the discounted losses are integrable. The second inequality asks
+only for the integrability of the unilateral loss, so its right side is a price only when the
+own-default benefit is integrable too: a benefit that is not integrable enters as zero.
 
 ## References
 
@@ -182,5 +191,62 @@ theorem counterpartyCloseout_eq_neg_unilateral_of_no_bank_default
   change CVA.valueOfDefaultLoss Q M.deflator (margin - mark) bank T LGDBank -
     CVA.valueOfDefaultLoss Q M.deflator (mark - margin) cp T LGDCP = _
   rw [hb, hc, zero_sub]
+
+/-- **More collateral raises the signed adjustment.** It lowers the counterparty's loss and
+raises the own-default benefit. -/
+theorem counterpartyCloseout_mono_margin (book : Finset κ) (trade : κ → C)
+    {margin margin' : ℝ≥0 → Ω → ℝ} {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} {LGDBank LGDCP : ℝ}
+    (hBank : 0 ≤ LGDBank) (hCP : 0 ≤ LGDCP)
+    (hle : ∀ᵐ ω ∂Q, ∀ t ≤ T, margin t ω ≤ margin' t ω)
+    (hintBank : Integrable ({v | (if τBank v < τCP v then τBank v else T + 1) ≤ T}.indicator
+      fun v ↦ M.deflator (if τBank v < τCP v then τBank v else T + 1) v *
+        max ((margin' - M.netExDividendValue Q book trade)
+          (if τBank v < τCP v then τBank v else T + 1) v) 0) Q)
+    (hintCP : Integrable ({v | (if τCP v < τBank v then τCP v else T + 1) ≤ T}.indicator
+      fun v ↦ M.deflator (if τCP v < τBank v then τCP v else T + 1) v *
+        max ((M.netExDividendValue Q book trade - margin)
+          (if τCP v < τBank v then τCP v else T + 1) v) 0) Q) :
+    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP ≤
+      M.counterpartyCloseout Q book trade margin' τBank τCP T LGDBank LGDCP := by
+  refine sub_le_sub
+    (CVA.valueOfDefaultLoss_mono (fun t ω ↦ (M.deflator_pos t ω).le) hBank
+      (.of_forall fun _ _ ↦ rfl) ?_ hintBank)
+    (CVA.valueOfDefaultLoss_mono (fun t ω ↦ (M.deflator_pos t ω).le) hCP
+      (.of_forall fun _ _ ↦ rfl) ?_ hintCP)
+  · filter_upwards [hle] with ω hω h
+    exact sub_le_sub_right (hω _ h) _
+  · filter_upwards [hle] with ω hω h
+    exact sub_le_sub_left (hω _ h) _
+
+/-- **The unilateral charge bounds the signed adjustment.** Counting the counterparty's default
+only when it comes first lowers the loss, and the own-default benefit is nonnegative. No
+integrability of the benefit is assumed: where it fails the benefit term is zero and is not a
+price. -/
+theorem neg_unilateral_le_counterpartyCloseout (book : Finset κ) (trade : κ → C)
+    (margin : ℝ≥0 → Ω → ℝ) {τBank τCP : Ω → ℝ≥0} {T : ℝ≥0} {LGDBank LGDCP : ℝ}
+    (hBank : 0 ≤ LGDBank) (hCP : 0 ≤ LGDCP)
+    (hint : Integrable ({v | τCP v ≤ T}.indicator fun v ↦ M.deflator (τCP v) v *
+      max ((M.netExDividendValue Q book trade - margin) (τCP v) v) 0) Q) :
+    -CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T
+        LGDCP ≤
+      M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP := by
+  have hbenefit : 0 ≤ CVA.valueOfDefaultLoss Q M.deflator
+      (margin - M.netExDividendValue Q book trade)
+      (fun ω ↦ if τBank ω < τCP ω then τBank ω else T + 1) T LGDBank := by
+    rw [CVA.valueOfDefaultLoss_eq_integral]
+    exact mul_nonneg hBank (integral_nonneg fun ω ↦ indicator_nonneg
+      (fun v _ ↦ mul_nonneg (M.deflator_pos _ v).le (le_max_right _ _)) ω)
+  have hfirst : CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin)
+        (fun ω ↦ if τCP ω < τBank ω then τCP ω else T + 1) T LGDCP ≤
+      CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T
+        LGDCP := by
+    refine CVA.valueOfDefaultLoss_mono (fun t ω ↦ (M.deflator_pos t ω).le) hCP
+      (.of_forall fun ω h ↦ ?_) (.of_forall fun _ _ ↦ le_rfl) hint
+    by_cases hd : τCP ω < τBank ω
+    · exact (ite_eq_left hd).symm
+    · rw [ite_eq_right hd] at h
+      exact absurd h (lt_add_of_pos_right T zero_lt_one).not_ge
+  rw [counterpartyCloseout, ← zero_sub]
+  exact sub_le_sub hbenefit hfirst
 
 end MathFinLib.Market

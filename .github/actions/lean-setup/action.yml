@@ -36,12 +36,4 @@ runs:
         exit 1
 
     - name: Restore the compiled library
-      uses: actions/cache/restore@v4
-      with:
-        path: |
-          .lake/build
-          .lake/packages/BrownianMotion/.lake/build
-          .lake/packages/LeanArchitect/.lake/build
-        key: library-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ github.sha }}
-        restore-keys: |
-          library-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
+      uses: ./.github/actions/library-cache-restore

@@ -16,11 +16,12 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 /-!
 # Convex order
 
-A law `μ` on `ℝ` is below `ν` in **convex order**, `μ ≤cx ν`, when `∫ φ dμ ≤ ∫ φ dν` for every
-convex `φ`. Spreading mass out (a mean-preserving spread) moves a law up. The order compares
-risk at a fixed mean: the identity and its negative are convex, so ordered laws with a first
-moment have the same mean. Martingale couplings, peacocks and the best-case aggregation of risks
-are stated in it.
+A law `μ` on a real vector space is below `ν` in **convex order**, `μ ≤cx ν`, when
+`∫ φ dμ ≤ ∫ φ dν` for every convex `φ`. Spreading mass out (a mean-preserving spread) moves a law
+up. The order compares risk at a fixed mean: the identity and its negative are convex, so ordered
+laws with a first moment have the same mean. Martingale couplings, peacocks and the best-case
+aggregation of risks are stated in it. Jensen's inequality and the equality of the means hold for
+vector-valued laws; the results on calls, puts and supports are for laws on `ℝ`.
 
 The definition quantifies over the convex `φ` integrable under both laws. The results below use
 three families of convex functions: the identity, the calls `(x − K)⁺` and the puts `(K − x)⁺`.
@@ -63,10 +64,11 @@ namespace MathFinLib
 
 open MeasureTheory Set
 
-/-- **Convex order**: `μ ≤cx ν` when `∫ φ dμ ≤ ∫ φ dν` for every convex `φ : ℝ → ℝ`
+/-- **Convex order**: `μ ≤cx ν` when `∫ φ dμ ≤ ∫ φ dν` for every convex `φ : E → ℝ`
 integrable under both laws. -/
-def ConvexOrder (μ ν : Measure ℝ) : Prop :=
-  ∀ ⦃φ : ℝ → ℝ⦄, ConvexOn ℝ univ φ → Integrable φ μ → Integrable φ ν →
+def ConvexOrder {E : Type*} [AddCommGroup E] [Module ℝ E] [MeasurableSpace E]
+    (μ ν : Measure E) : Prop :=
+  ∀ ⦃φ : E → ℝ⦄, ConvexOn ℝ univ φ → Integrable φ μ → Integrable φ ν →
     ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν
 
 /-- A continuous function is integrable against a finite law that lives on `[a, b]`. -/
@@ -75,29 +77,89 @@ lemma integrable_of_ae_mem_Icc {μ : Measure ℝ} [IsFiniteMeasure μ] {f : ℝ 
   have := hf.integrableOn_Icc (μ := μ) (a := a) (b := b)
   rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem h] at this
 
-variable {μ ν : Measure ℝ}
-
 namespace ConvexOrder
 
-lemma refl (μ : Measure ℝ) : ConvexOrder μ μ := fun _ _ _ _ ↦ le_rfl
+section Vector
+
+variable {E : Type*}
+
+lemma refl [AddCommGroup E] [Module ℝ E] [MeasurableSpace E] (μ : Measure E) : ConvexOrder μ μ :=
+  fun _ _ _ _ ↦ le_rfl
+
+variable [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
 
 /-- **Jensen's inequality, in convex order**: the point mass at the mean of a law is below the
-law. A convex function is continuous on `ℝ`, so `ConvexOn.map_integral_le` applies. -/
-lemma dirac_integral_le (ν : Measure ℝ) [IsProbabilityMeasure ν] (hν : Integrable id ν) :
+law. A convex function is continuous in finite dimension, so `ConvexOn.map_integral_le` applies. -/
+lemma dirac_integral_le [FiniteDimensional ℝ E] [BorelSpace E] (ν : Measure E)
+    [IsProbabilityMeasure ν] (hν : Integrable id ν) :
     ConvexOrder (Measure.dirac (∫ x, x ∂ν)) ν := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   intro φ hφ _ hφν
   rw [integral_dirac]
   exact hφ.map_integral_le (by simpa using hφ.continuousOn_interior) isClosed_univ
     (ae_of_all _ fun _ ↦ mem_univ _) hν hφν
 
-/-- **Ordered laws have equal means.** The identity and its negative are both convex. -/
-lemma integral_id_eq (h : ConvexOrder μ ν) (hμ : Integrable id μ) (hν : Integrable id ν) :
-    ∫ x, x ∂μ = ∫ x, x ∂ν := by
-  refine le_antisymm (h (convexOn_id convex_univ) hμ hν) ?_
-  have := h (concaveOn_id convex_univ).neg hμ.neg hν.neg
-  simp only [Pi.neg_apply, id_eq] at this
-  rw [integral_neg, integral_neg, neg_le_neg_iff] at this
-  exact this
+/-- **Spreading a law away from its mean moves it up in convex order.** With `m` the mean of `ν` and
+`0 ≤ a ≤ b`, the law of `m + a (Y - m)` is below the law of `m + b (Y - m)`: the first variable is
+the average of the second and of the constant `m`, with weights `a / b` and `1 - a / b`. -/
+lemma map_add_smul_sub_mono [FiniteDimensional ℝ E] [BorelSpace E] {ν : Measure E}
+    [IsProbabilityMeasure ν] (hν : Integrable id ν) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
+    ConvexOrder (ν.map fun y ↦ ∫ x, x ∂ν + a • (y - ∫ x, x ∂ν))
+      (ν.map fun y ↦ ∫ x, x ∂ν + b • (y - ∫ x, x ∂ν)) := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have hν' : Integrable (fun y : E ↦ y) ν := hν
+  set m : E := ∫ x, x ∂ν with hm
+  have hg (c : ℝ) : AEMeasurable (fun y : E ↦ m + c • (y - m)) ν :=
+    (by fun_prop : Continuous fun y : E ↦ m + c • (y - m)).aemeasurable
+  intro φ hφ hφa hφb
+  have hc : Continuous φ := continuousOn_univ.1 (hφ.continuousOn isOpen_univ)
+  replace hφa : Integrable (fun y ↦ φ (m + a • (y - m))) ν :=
+    (integrable_map_measure hc.aestronglyMeasurable (hg a)).1 hφa
+  replace hφb : Integrable (fun y ↦ φ (m + b • (y - m))) ν :=
+    (integrable_map_measure hc.aestronglyMeasurable (hg b)).1 hφb
+  rw [integral_map (hg a) hc.aestronglyMeasurable, integral_map (hg b) hc.aestronglyMeasurable]
+  obtain rfl | hb := (ha.trans hab).eq_or_lt
+  · rw [le_antisymm hab ha]
+  have hd : Integrable (fun y : E ↦ b • (y - m)) ν := (hν'.sub (integrable_const m)).smul b
+  have hmean : ∫ y, (m + b • (y - m)) ∂ν = m := by
+    rw [integral_add (integrable_const _) hd, integral_smul, integral_sub hν' (integrable_const m)]
+    simp [← hm]
+  have hjensen : φ m ≤ ∫ y, φ (m + b • (y - m)) ∂ν := by
+    have := hφ.map_integral_le hc.continuousOn isClosed_univ (ae_of_all _ fun _ ↦ mem_univ _)
+      ((integrable_const m).add hd) hφb
+    change φ (∫ y, (m + b • (y - m)) ∂ν) ≤ _ at this
+    rwa [hmean] at this
+  have ha1 : 0 ≤ 1 - a / b := sub_nonneg.2 (div_le_one_of_le₀ hab hb.le)
+  have hpt (y : E) : φ (m + a • (y - m)) ≤ a / b * φ (m + b • (y - m)) + (1 - a / b) * φ m := by
+    have hy : m + a • (y - m) = (a / b) • (m + b • (y - m)) + (1 - a / b) • m := by
+      rw [smul_add, smul_smul, div_mul_cancel₀ _ hb.ne']
+      module
+    rw [hy]
+    exact hφ.2 (mem_univ _) (mem_univ _) (div_nonneg ha hb.le) ha1 (by ring)
+  calc ∫ y, φ (m + a • (y - m)) ∂ν
+      ≤ ∫ y, (a / b * φ (m + b • (y - m)) + (1 - a / b) * φ m) ∂ν :=
+        integral_mono hφa ((hφb.const_mul _).add (integrable_const _)) hpt
+    _ = a / b * ∫ y, φ (m + b • (y - m)) ∂ν + (1 - a / b) * φ m := by
+        rw [integral_add (hφb.const_mul _) (integrable_const _), integral_const_mul]
+        simp
+    _ ≤ ∫ y, φ (m + b • (y - m)) ∂ν := by
+        linarith [mul_le_mul_of_nonneg_left hjensen ha1]
+
+/-- **Ordered laws have equal means.** A continuous linear functional and its negative are both
+convex, and functionals separate points. -/
+lemma integral_id_eq [CompleteSpace E] {μ ν : Measure E} (h : ConvexOrder μ ν)
+    (hμ : Integrable id μ) (hν : Integrable id ν) : ∫ x, x ∂μ = ∫ x, x ∂ν := by
+  have key (l : E →L[ℝ] ℝ) : l (∫ x, id x ∂μ) ≤ l (∫ x, id x ∂ν) := by
+    rw [← l.integral_comp_comm hμ, ← l.integral_comp_comm hν]
+    exact h (l.toLinearMap.convexOn convex_univ) (l.integrable_comp hμ) (l.integrable_comp hν)
+  rw [← sub_eq_zero]
+  refine SeparatingDual.eq_zero_of_forall_dual_eq_zero (R := ℝ) fun l ↦ ?_
+  rw [map_sub, sub_eq_zero]
+  exact le_antisymm (key l) (neg_le_neg_iff.1 (key (-l)))
+
+end Vector
+
+variable {μ ν : Measure ℝ}
 
 /-- **Ordered laws have ordered call prices**: `callTransform μ K ≤ callTransform ν K`. -/
 lemma callTransform_le (h : ConvexOrder μ ν) (K : ℝ)

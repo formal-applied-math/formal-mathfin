@@ -22,6 +22,10 @@ stochastic integrals coincide by stopping-time locality. For an arbitrary spatia
 test, the stochastic term is the eventually constant limit of the integrals of smooth
 cutoffs, on each almost surely bounded state path on the horizon.
 
+When the initial σ-algebra contains the null sets, `ito_formula_localState_gradient` names that
+limit as the sum of the local integrals of the true gradient, and `ito_formula_localState_c12`
+adds time dependence.  The statements here need no such hypothesis.
+
 ## Main definitions
 
 * `localState`: the finite-dimensional state driven by the predictable localized Brownian integrals.
