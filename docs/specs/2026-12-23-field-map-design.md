@@ -45,8 +45,11 @@ Of 40 random arXiv papers older than December 2023, 32 have a usable HTML page. 
 formula is reported. An OCR statement reaches an issue only after a second reading against the image of the page.
 
 **The old papers, in order:** free copies of the works cited most (326 of the 1,026 looked up have one, 103 are
-on arXiv); then the most cited of the rest through a library subscription, if its terms allow it; then
-restatements.
+on arXiv); then another version of the same work, such as a working paper, a thesis or an author's page; then
+restatements. There is no journal subscription. Each of the 1,026 is cited by at least 50 papers of the
+collection, so its theorems can usually be read in several of them. A statement read this way needs two
+independent sources that agree on its hypotheses and conclusion. The issue names them, credits the original, and
+keeps `needs:reading` until someone checks the original.
 
 ## One record per result
 
