@@ -7551,3 +7551,13 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.exists_admissibleGain_callStrip
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde

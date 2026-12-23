@@ -237,6 +237,8 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModificati
 public import MathFinLib.Probability.Brownian.Ito.Filtered.JointItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
@@ -653,6 +655,7 @@ public import MathFinLib.Pricing.RevealedMarketNotIntegrable
 public import MathFinLib.Pricing.Parity
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue
+public import MathFinLib.Pricing.DiscountedSolution
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Pricing.FundedHedge
 public import MathFinLib.Pricing.VectorMarketCompleteness
@@ -856,6 +859,7 @@ public import MathFinLib.Models.StochVol.HestonSmallVolOfVol
 -- the characteristic-function transform), and its agreement with the real Möbius closed forms
 public import MathFinLib.Models.StochVol.HestonCharacteristic
 public import MathFinLib.Models.StochVol.HestonCharacteristicReal
+public import MathFinLib.Models.StochVol.Heston.CommonDiscountedValue
 public import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
 -- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
 public import MathFinLib.Models.StochVol.Heston.CommonFeynmanKac

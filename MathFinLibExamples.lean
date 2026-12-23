@@ -21,6 +21,7 @@ public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.ContinuousMarginal
 public import MathFinLibExamples.Applications.ContinuousTrading
+public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation

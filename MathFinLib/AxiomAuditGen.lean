@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2023 MathFinLib constants, 30 upstream). Citations
+corpus (2026 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1633,6 +1633,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift
 
+/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde
+
 /-- info: 'MathFinLib.FilteredIto.CommonIto.feynman_kac_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.feynman_kac_family
@@ -1652,6 +1656,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1904,6 +1912,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates
+
+/-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.exists_isLocalMartingale_discounted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.CommonAffineTransform.IsHestonState.exists_isLocalMartingale_discounted
 
 /-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.feynman_kac' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

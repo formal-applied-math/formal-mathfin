@@ -392,6 +392,8 @@ import MathFinLib.Pricing.VectorMarketCompleteness
 import MathFinLib.Pricing.FundedHedge
 import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
+import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
+import MathFinLib.Pricing.DiscountedSolution
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5085,6 +5087,25 @@ attribute [blueprint "thm:ito-formula-local-contdiff"
   finite horizon. The stochastic term is a predictable limit of cutoff integrals that
   eventually agree throughout that horizon along almost every path. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
+
+attribute [blueprint "thm:ito-formula-family-c12"
+  (title := "Itô's formula for $C^{1,2}$ functions of a family state")
+  (uses := ["thm:ito-formula-local-contdiff", "def:local-martingale"])
+  (statement := /-- Let a time-zero measurable state evolve with continuous adapted coefficients
+  driven by a finite family of continuous Brownian motions, on a filtration that contains the null
+  sets at time zero. For a function with a continuous time derivative and continuous first and second
+  space derivatives, the change-of-variables formula holds almost surely at all times up to a finite
+  horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a sum of local
+  integrals. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+
+attribute [blueprint "thm:discounted-pricing-equation"
+  (title := "A solution of the pricing equation discounts to a local martingale")
+  (uses := ["thm:ito-formula-family-c12", "def:local-martingale"])
+  (statement := /-- If a $C^{1,2}$ function solves the discounted pricing equation along a diffusion state, its
+  discounted value less the initial value, frozen at the horizon, has a continuous local
+  martingale version. -/)]
+  MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")

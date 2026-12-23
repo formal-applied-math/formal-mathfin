@@ -43,8 +43,9 @@ The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.
 the Lean statements of selected results below and describes the scope of each.
 
 - **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
-- **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for one or
-  two Itô processes on one Brownian motion with continuous adapted coefficients; Lévy's characterization; Girsanov's theorem for
+- **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
+  finitely many Itô processes driven by finitely many independent Brownian motions with continuous
+  adapted coefficients; Lévy's characterization; Girsanov's theorem for
   bounded θ; martingale representation for finitely many independent Brownian motions; for Lipschitz coefficients, a unique fixed point of the
   SDE's Picard map.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
@@ -108,9 +109,9 @@ the Lean statements of selected results below and describes the scope of each.
   ([#503](https://github.com/formal-applied-math/mathfinlib/issues/503),
   [#505](https://github.com/formal-applied-math/mathfinlib/issues/505)).
   The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
-  random start and continuous adapted coefficients without global bounds. Its general
-  test functions are spatial C². A separate time derivative with only C¹ regularity in
-  time is outside this statement.
+  random start and continuous adapted coefficients without global bounds, and functions with one
+  continuous time derivative and two continuous space derivatives. The general form asks for the
+  null sets at time zero. Coefficients whose paths are not continuous are outside it.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.

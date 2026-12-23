@@ -133,6 +133,15 @@ has almost surely continuous paths there. This construction requires neither bou
 derivatives nor a global second moment of the diffusion. The separate stopped formula
 with square-integrable kernels gives an integrable remainder with mean zero.
 
+When the filtration contains the null sets at time zero, the stochastic term is the sum of
+the local integrals of the gradient times the diffusion coefficients, and
+[the formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormulaTime.lean) holds
+for functions with one continuous time derivative and two continuous space derivatives. A
+Brownian family stays one after its filtration is completed. A function of this class that
+solves the discounted pricing equation along the state discounts to a
+[local martingale](../MathFinLib/Pricing/DiscountedSolution.lean), with the Heston equation as
+an instance. The solution is assumed there.
+
 ## Dynamic hedges on a finite state space
 
 With an equivalent martingale measure and a reference law charging every state, bounded

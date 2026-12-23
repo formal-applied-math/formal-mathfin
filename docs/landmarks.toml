@@ -18,13 +18,13 @@ augmented Brownian filtration. For an Itô process built from one Brownian motio
 continuous adapted coefficients and no bounds on them or on f, the full change-of-variables \
 formula holds almost surely at every t ≤ T at once."""
 scope = """The one-driver formula above uses a deterministic start. The finite-family formula \
-allows a time-zero measurable initial state on a common filtration. For continuous adapted \
-coefficients and spatial C² tests, the formula holds almost surely at all times up to the \
-horizon. The stochastic term is the predictable limit of cutoff integrals which eventually \
-agree throughout that horizon along almost every path. This version imposes no global \
-square-integrability bound on the diffusion."""
+allows several independent drivers and a time-zero measurable initial state. For continuous \
+adapted coefficients and functions with one continuous time derivative and two continuous space \
+derivatives, it holds almost surely at all times up to the horizon, with no global \
+square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
+at time zero. Coefficients whose paths are not continuous are not covered."""
 also = [
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
