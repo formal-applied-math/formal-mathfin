@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2068 MathFinLib constants, 30 upstream). Citations
+corpus (2072 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2152,6 +2152,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsMarkovMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsMarkovMartingale
+
+/-- info: 'MathFinLib.IsMinEntropy.klDiv_add_klDiv_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMinEntropy.klDiv_add_klDiv_le
 
 /-- info: 'MathFinLib.IsNormalizedCallPrice.putRatioSq_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4621,6 +4625,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_isMaxOn_logUtility
 
+/-- info: 'MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed
+
 /-- info: 'MathFinLib.existsUnique_isRiskParity_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_isRiskParity_budget
@@ -4753,6 +4761,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isEMM_of_onePeriodDensities
 
+/-- info: 'MathFinLib.exists_isEntropyFit_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isEntropyFit_tendsto
+
 /-- info: 'MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
@@ -4780,6 +4792,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_isMaxOn_sqrtUtility' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isMaxOn_sqrtUtility
+
+/-- info: 'MathFinLib.exists_isMinOn_entropicHedge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isMinOn_entropicHedge
 
 /-- info: 'MathFinLib.exists_jumpDiffusionProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -406,6 +406,7 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -4646,7 +4647,8 @@ attribute [blueprint "thm:entropic-gibbs-gap"
 
 attribute [blueprint "thm:finite-exponential-wealth"
   (title := "Unique optimal terminal wealth for exponential utility")
-  (uses := ["def:expected-utility", "def:finite-gain-pricing"])
+  (uses := ["def:expected-utility", "def:finite-gain-pricing",
+    "thm:exponential-hedge-attained"])
   (statement := /-- In a finite market, assume that the physical law charges every state
   and a strictly positive probability prices every available gain at zero. At any
   initial capital and liability, expected exponential utility at positive risk aversion
@@ -5419,3 +5421,56 @@ attribute [blueprint "thm:semimartingale-integral"
   the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability
   (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`). -/)]
   MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+attribute [blueprint "def:entropy-projection"
+  (title := "The law of least relative entropy in a set")
+  (statement := /-- A measure $Q_0$ in a set $\mathcal Q$ has the least entropy relative to $R$ if
+  $H(Q_0\mid R)$ is finite and at most $H(Q\mid R)$ for every $Q\in\mathcal Q$. The set need not
+  consist of laws equivalent to $R$, and $Q_0$ may charge less than $R$. For the calibrated
+  martingale measures of the two-date model it is their entropy minimiser
+  (`isMinEntropy_calibratedMartingaleMeasures_iff`). -/)]
+  MathFinLib.IsMinEntropy
+
+attribute [blueprint "thm:entropy-projection"
+  (title := "Existence and uniqueness of the law of least entropy")
+  (uses := ["def:entropy-projection"])
+  (statement := /-- Let $\mathcal Q$ be a convex set of probability measures, one of which has
+  finite entropy relative to the finite measure $R$. Let $\mathcal Q$ contain every law that is a
+  limit of its elements in the sense that the densities converge in $L^1(R)$ and the entropies are
+  bounded. Then exactly one law in $\mathcal Q$ has the least entropy. The proof uses the
+  compensation identity and the joint lower semicontinuity of the entropy, and no weak
+  compactness. Csiszár (1975). -/)]
+  MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed
+
+attribute [blueprint "thm:csiszar-inequality"
+  (title := "Csiszár's inequality for the law of least entropy")
+  (uses := ["def:entropy-projection"])
+  (statement := /-- If $Q_0$ has the least entropy relative to $R$ in a convex set of finite
+  measures, then $H(Q\mid Q_0)+H(Q_0\mid R)\le H(Q\mid R)$ for every $Q$ in the set. So $Q_0$
+  charges every event that some $Q$ of finite entropy in the set charges
+  (`IsMinEntropy.absolutelyContinuous`). -/)]
+  MathFinLib.IsMinEntropy.klDiv_add_klDiv_le
+
+attribute [blueprint "thm:entropy-moment-constraints"
+  (title := "Least entropy under countably many moment constraints")
+  (uses := ["thm:entropy-projection", "thm:csiszar-inequality"])
+  (statement := /-- Let $u_i$ be functions with all exponential moments under a probability measure
+  $R$, let the finite index sets $s_n$ increase to the set of all indices, and let some law with
+  $E[u_i]=0$ for all $i$ have finite entropy and the null sets of $R$. For each $n$ there is an
+  exponential law with log-density $\varphi_n=d_n+\sum_{i\in s_n}c^n_iu_i$ that satisfies the
+  constraints in $s_n$, and $d_n$ is its entropy. The numbers $d_n$ tend to the least entropy
+  $H(Q\mid R)$ under all constraints, $e^{\varphi_n}\to dQ/dR$ in $L^1(R)$, and along a subsequence
+  $\varphi_n\to\log(dQ/dR)$ almost surely. Nothing is said about the coefficients $c^n_i$. -/)]
+  MathFinLib.exists_isEntropyFit_tendsto
+
+attribute [blueprint "thm:exponential-hedge-attained"
+  (title := "Finitely many hedging instruments: the optimal exponential hedge exists")
+  (uses := ["def:hedged-entropic-risk", "thm:entropic-gibbs-gap", "thm:entropy-moment-constraints"])
+  (statement := /-- On any probability space let the gains $G$ form a finite-dimensional space such
+  that every residual loss $H-g$ has a finite $\gamma$-exponential moment, $\gamma>0$. The gains
+  form a linear space, so for a bounded $H$ each gain then has all exponential moments. If one law
+  equivalent to $P$, of finite entropy, prices every gain at zero and integrates $H$, then the
+  entropic risk of $H-g$ attains its minimum over $g\in G$. The instruments may be redundant. It is
+  the minimisation that fits an exponential law to finitely many moment constraints, with a
+  liability added. -/)]
+  MathFinLib.exists_isMinOn_entropicHedge

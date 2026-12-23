@@ -1572,3 +1572,7 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+-- laws of least relative entropy, and moment constraints
+public import MathFinLib.Probability.Laws.Entropy.Bounds
+public import MathFinLib.Probability.Laws.Entropy.Projection
+public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
