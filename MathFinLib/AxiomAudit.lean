@@ -7806,3 +7806,55 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### Solutions of stochastic equations on a filtered space (2026-12-23) -/
+
+/-- info: 'MathFinLib.FilteredIto.IsWeakSolutionLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsWeakSolutionLaw
+
+/-- info: 'MathFinLib.FilteredIto.SDEUniqueInLawOn' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SDEUniqueInLawOn
+
+/-- info: 'MathFinLib.FilteredIto.SDEPathwiseUniqueOn' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SDEPathwiseUniqueOn
+
+/-- info: 'MathFinLib.FilteredIto.IsSDESolution.lintegral_iSup_sub_sq_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsSDESolution.lintegral_iSup_sub_sq_le
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.ae_eq_of_lipschitzWith' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.ae_eq_of_lipschitzWith
+
+/-- info: 'MathFinLib.FilteredIto.sdePathwiseUnique_of_lipschitzWith' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.sdePathwiseUnique_of_lipschitzWith
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solvesSDE' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solvesSDE
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzCoeff.exists_isWeakSolutionLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzCoeff.exists_isWeakSolutionLaw
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzSDESolution.exists_solvesSDE' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzSDESolution.exists_solvesSDE

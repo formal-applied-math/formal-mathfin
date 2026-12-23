@@ -32,6 +32,7 @@ public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
+public import MathFinLibExamples.Applications.EarningsGap
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
@@ -144,6 +145,9 @@ Each application states what the library supplies and what it does not.
   probability 95%.
 * `Applications.DynamicHedge`: the least cost of hedging a call contingent on the first move in a
   two-period market with six terminal states.
+* `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
+  two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
+  each on the event that its level is the open.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the

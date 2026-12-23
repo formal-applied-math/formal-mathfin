@@ -319,6 +319,8 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacDiffusion
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
 -- Feynman–Kac for the library's Lipschitz SDE solution
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
+-- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
+public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)

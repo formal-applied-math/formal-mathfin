@@ -35,8 +35,8 @@ surely `driftContinuousMod T hBmeas g t ω = driftPath (fun s ω ↦ ⇑g (s, ω
 
 ## Main results
 
-The rate `b` is bounded and continuous in time throughout, and adapted to the Brownian
-filtration for the measurability results.
+The rate `b` is bounded and continuous in time where nothing else is said, and adapted to the
+Brownian filtration for the measurability results.
 
 * `driftPath_sub`: the increment of the drift path over `(s, t]` is the integral of the rate
   over `(s, t]`.
@@ -44,7 +44,10 @@ filtration for the measurability results.
   constant.
 * `continuous_driftPath`: the drift path is continuous.
 * `stronglyAdapted_driftPath`: the pathwise integral of a bounded rate is adapted.
+* `stronglyAdapted_driftPath_of_isStronglyPredictable`: adaptedness for any predictable rate.
 * `stronglyAdapted_driftPath_of_continuous`: adaptedness for any continuous adapted rate.
+* `continuousOn_setIntegral_Ioc`: the integral of an integrable function is continuous in its upper
+  limit.
 * `stronglyMeasurable_driftPath`, `driftPath_isStronglyPredictable`: `A_t` is measurable for the
   Brownian filtration at time `t`, and the drift path is predictable.
 * `tendsto_sum_mul_driftPath_sub`: at each path with a continuous bounded rate and for each `g`
@@ -80,27 +83,60 @@ theorem stronglyAdapted_driftPath {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact stronglyMeasurable_of_tendsto atTop hmeas (tendsto_pi_nhds.2 fun ω ↦
     tendsto_riemannSum_setIntegral (hb_cont ω) (fun s ↦ hb_bdd s ω) t)
 
-/-- The pathwise integral of a continuous adapted rate is adapted. At time `t`, the rate
-clamped in time at `t` is jointly measurable for `ℱ t` and has the same integral up to `t`. -/
+/-- **The pathwise integral of a predictable rate is adapted.** At time `t`, the rate clamped in
+time at `t` is jointly measurable for `ℱ t` and has the same integral up to `t`. Nothing is asked of
+the paths of the rate: where the rate is not integrable the integral is zero. -/
+theorem stronglyAdapted_driftPath_of_isStronglyPredictable {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {b : ℝ≥0 → Ω → ℝ} (hb : IsStronglyPredictable ℱ b) :
+    StronglyAdapted ℱ (driftPath b) := by
+  intro t
+  have hprog := hb.isStronglyProgressive t
+  let : MeasurableSpace Ω := ℱ t
+  have htime : Measurable fun s : ℝ≥0 ↦ (⟨min s t, min_le_right s t⟩ : Set.Iic t) :=
+    (measurable_id.min measurable_const).subtype_mk
+  have hjoint : StronglyMeasurable fun p : Ω × ℝ≥0 ↦ b (min p.2 t) p.1 :=
+    hprog.comp_measurable ((htime.comp measurable_snd).prodMk measurable_fst)
+  have he : driftPath b t = driftPath (fun s ω ↦ b (min s t) ω) t := by
+    funext ω
+    exact driftPath_congr fun s hs ↦ by rw [min_eq_left hs.2]
+  rw [he]
+  exact hjoint.integral_prod_right
+
+/-- The pathwise integral of a continuous adapted rate is adapted. -/
 theorem stronglyAdapted_driftPath_of_continuous {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {b : ℝ≥0 → Ω → ℝ} (hb : StronglyAdapted ℱ b)
-    (hbc : ∀ ω, Continuous fun s ↦ b s ω) : StronglyAdapted ℱ (driftPath b) := by
-  intro t
-  let g : ℝ≥0 → Ω → ℝ := fun s ω ↦ b (min s t) ω
-  have hm (s : ℝ≥0) : StronglyMeasurable[ℱ t] (g s) :=
-    (hb (min s t)).mono (ℱ.mono (min_le_right s t))
-  have hc (ω : Ω) : Continuous fun s ↦ g s ω :=
-    (hbc ω).comp (continuous_id.min continuous_const)
-  let : MeasurableSpace Ω := ℱ t
-  have hG : StronglyMeasurable (Function.uncurry g) :=
-    stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable hc hm
-  have hJoint : StronglyMeasurable (fun p : Ω × ℝ≥0 ↦ g p.2 p.1) :=
-    hG.comp_measurable measurable_swap
-  have hEq : driftPath b t = driftPath g t := by
-    funext ω
-    exact driftPath_congr fun s hs ↦ by simp only [g, min_eq_left hs.2]
-  rw [hEq]
-  exact hJoint.integral_prod_right
+    (hbc : ∀ ω, Continuous fun s ↦ b s ω) : StronglyAdapted ℱ (driftPath b) :=
+  stronglyAdapted_driftPath_of_isStronglyPredictable
+    (StronglyAdapted.isStronglyPredictable_of_leftContinuous hb
+      fun ω _ ↦ (hbc ω).continuousWithinAt)
+
+/-- **The integral of an integrable function is continuous in its upper limit**, on `[0, T]` if the
+function is integrable on `(0, T]`. -/
+theorem continuousOn_setIntegral_Ioc {g : ℝ≥0 → ℝ} {T : ℝ≥0}
+    (hg : IntegrableOn g (Set.Ioc 0 T) timeMeasure) :
+    ContinuousOn (fun t ↦ ∫ s in Set.Ioc 0 t, g s ∂timeMeasure) (Set.Icc 0 T) := by
+  have hc : Continuous fun t ↦ ∫ s in Set.Ioc 0 T, (Set.Iic t).indicator g s ∂timeMeasure := by
+    refine continuous_iff_continuousAt.2 fun t ↦ ?_
+    refine continuousAt_of_dominated (bound := fun s ↦ ‖g s‖)
+      (Eventually.of_forall fun _ ↦ hg.aestronglyMeasurable.indicator measurableSet_Iic)
+      (Eventually.of_forall fun u ↦ ae_of_all _ fun s ↦ norm_indicator_le_norm_self _ _) hg.norm ?_
+    have hne : ∀ᵐ s ∂(timeMeasure.restrict (Set.Ioc 0 T)), s ≠ t := by
+      refine ae_mono Measure.restrict_le_self ?_
+      change ∀ᵐ s ∂timeMeasure, s ≠ t
+      rw [ae_iff]
+      simpa only [not_not, Set.ofPred_eq_eq_singleton] using timeMeasure_singleton t
+    filter_upwards [hne] with s hst
+    rcases lt_or_gt_of_ne hst with h | h
+    · refine (continuousAt_congr ?_).2 (continuousAt_const (y := g s))
+      filter_upwards [Ioi_mem_nhds h] with u hu
+      exact Set.indicator_of_mem (le_of_lt hu) _
+    · refine (continuousAt_congr ?_).2 (continuousAt_const (y := (0 : ℝ)))
+      filter_upwards [Iio_mem_nhds h] with u hu
+      exact Set.indicator_of_notMem (not_le.2 hu) _
+  refine hc.continuousOn.congr fun t ht ↦ ?_
+  beta_reduce
+  rw [integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
+    Set.inter_comm, Set.Ioc_inter_Iic, min_eq_right ht.2]
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
   {b : ℝ≥0 → Ω → ℝ}

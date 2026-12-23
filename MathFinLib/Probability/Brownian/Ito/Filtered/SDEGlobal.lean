@@ -24,7 +24,9 @@ competitor).
 
 Like `LipschitzSDE`, this file works on the **natural filtration** `natFiltration hBmeas` of the
 Brownian motion `B` (`IsPreBrownianReal`), not on an arbitrary filtration for which `B` is a
-filtered Brownian motion.
+filtered Brownian motion. `Probability/Brownian/SDE/LipschitzSolution.lean` has the equation for a
+vector state on a filtration that contains the null sets, and shows that the solutions of this file
+are a case of it.
 
 ## Main definitions
 

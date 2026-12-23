@@ -107,7 +107,12 @@ integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinl
 A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
 a constant start has a continuous adapted solution, unique among the square-integrable ones
 (`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
-Weak solutions are open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
+For a state with finitely many coordinates, a finite Brownian family and coefficients that depend on
+time, a Lipschitz equation has one solution on `[0, ∞)` from every start known at time zero, on a
+filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
+`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). Weak solutions and uniqueness in law
+are defined (`IsWeakSolutionLaw`, `SDEUniqueInLaw`). That pathwise uniqueness implies uniqueness in law
+is open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
 
 ## III. Generator and PDE
 

@@ -10,20 +10,25 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
-# Dominated convergence in `Lᵖ`
+# Dominated convergence in `Lᵖ`, and a form of Fatou's lemma
 
 The domination assumption makes the `p`th powers of the errors uniformly
 bounded by a single integrable function. This argument works for arbitrary
 measures and all finite exponents, including `0 < p < 1`.
 
+Fatou's lemma is stated for a function that a sequence eventually dominates, the form in which a
+localisation removes its stopping times.
+
 ## Main results
 
 * `MathFinLib.tendsto_eLpNorm_sub_of_dominated_convergence` gives convergence of
   the `Lᵖ` seminorm of the error to zero.
+* `MathFinLib.lintegral_le_of_ae_eventually_le`: a bound for the integrals of a sequence is one for
+  the integral of a function below almost all of its terms.
 
 ## Tags
 
-dominated convergence, Lp spaces, MSC 28A25, MSC 46E30
+dominated convergence, Fatou lemma, Lp spaces, MSC 28A25, MSC 46E30
 -/
 
 @[expose] public section
@@ -73,5 +78,15 @@ theorem tendsto_eLpNorm_sub_of_dominated_convergence {p : ℝ≥0∞} (hp : p �
   refine Tendsto.congr
     (fun n ↦ (eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ((F_measurable n).sub hfm)).symm) ?_
   simpa [ENNReal.zero_rpow_of_pos (inv_pos.2 hp_pos)] using hlin.ennrpow_const (1 / p.toReal)
+
+/-- **Fatou's lemma** for a function that lies almost everywhere below all but finitely many terms
+of a sequence: a bound for the integrals of the sequence is a bound for its integral. -/
+theorem lintegral_le_of_ae_eventually_le {f : α → ℝ≥0∞} {F : ℕ → α → ℝ≥0∞}
+    (hF : ∀ n, AEMeasurable (F n) ν) (h : ∀ᵐ x ∂ν, ∀ᶠ n in atTop, f x ≤ F n x) {c : ℝ≥0∞}
+    (hc : ∀ n, ∫⁻ x, F n x ∂ν ≤ c) : ∫⁻ x, f x ∂ν ≤ c := by
+  refine ((lintegral_mono_ae (h.mono fun x hx ↦ le_liminf_of_le (by isBoundedDefault) hx)).trans
+    (lintegral_liminf_le' hF)).trans (liminf_le_of_le (by isBoundedDefault) fun d hd ↦ ?_)
+  obtain ⟨n, hn⟩ := hd.exists
+  exact hn.trans (hc n)
 
 end MathFinLib

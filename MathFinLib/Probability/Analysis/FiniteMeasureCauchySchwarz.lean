@@ -34,6 +34,9 @@ Gaussian VaR subadditivity.
 
 * `integral_abs_mul_le_sqrt_mul_sqrt`: `∫|f·g| ≤ √(∫ f²)·√(∫ g²)` for `f, g` in `L²(ν)`.
 * `sq_integral_le_measureReal_mul`: `(∫ f)² ≤ ν(univ)·∫ f²` on a finite measure.
+* `sq_lintegral_le_measure_univ_mul`: the same in `ℝ≥0∞`, on any measure.
+* `sq_sum_le_card_mul`: `(∑ f)² ≤ n ∑ f²` for a finite sum in `ℝ≥0∞`, with the cases of two and
+  three terms.
 * `integral_abs_le_sqrt_integral_sq`: `∫|f| ≤ √(∫ f²)` on a probability measure.
 * `covariance_sq_le_variance_mul`: `Cov(X, Y)² ≤ Var X · Var Y`, from the discriminant of
   `t ↦ Var(X + t Y)`.
@@ -53,6 +56,7 @@ L2 bound, MSC 60E15, MSC 28A25
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 namespace MathFinLib
 
@@ -77,6 +81,36 @@ theorem sq_integral_le_measureReal_mul [IsFiniteMeasure ν] {f : α → ℝ} (hf
     _ = (ν Set.univ).toReal * ∫ a, (f a) ^ 2 ∂ν := by
         rw [mul_pow, Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _),
           Real.sq_sqrt measureReal_nonneg, mul_comm, measureReal_def]
+
+/-- **Cauchy–Schwarz against the constant one, in `ℝ≥0∞`**: `(∫⁻ f)² ≤ ν(univ) · ∫⁻ f²`. Neither
+integral need be finite. -/
+theorem sq_lintegral_le_measure_univ_mul {f : α → ℝ≥0∞} (hf : AEMeasurable f ν) :
+    (∫⁻ a, f a ∂ν) ^ 2 ≤ ν Set.univ * ∫⁻ a, f a ^ 2 ∂ν := by
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν Real.HolderConjugate.two_two hf
+    (aemeasurable_const (b := (1 : ℝ≥0∞)))
+  simp only [Pi.mul_apply, mul_one, ENNReal.rpow_two, one_pow, lintegral_const, one_mul] at h
+  refine (pow_le_pow_left₀ zero_le h 2).trans_eq ?_
+  rw [mul_pow, ← ENNReal.rpow_two, ← ENNReal.rpow_two, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
+  norm_num
+  exact mul_comm _ _
+
+/-- **Cauchy–Schwarz for a finite sum in `ℝ≥0∞`**: `(∑ f)² ≤ n ∑ f²`. Mathlib has it for ordered
+rings (`sq_sum_le_card_mul_sum_sq`). -/
+theorem sq_sum_le_card_mul {κ : Type*} (s : Finset κ) (f : κ → ℝ≥0∞) :
+    (∑ k ∈ s, f k) ^ 2 ≤ s.card * ∑ k ∈ s, f k ^ 2 := by
+  have h := ENNReal.rpow_sum_le_const_mul_sum_rpow s f one_le_two
+  simpa only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] using h
+
+/-- The square of a sum of three terms in `ℝ≥0∞`. -/
+theorem sq_add_three_le (a b c : ℝ≥0∞) :
+    (a + b + c) ^ 2 ≤ 3 * a ^ 2 + 3 * b ^ 2 + 3 * c ^ 2 := by
+  have h := sq_sum_le_card_mul (Finset.univ : Finset (Fin 3)) ![a, b, c]
+  simpa [Fin.sum_univ_three, mul_add] using h
+
+/-- The square of a sum of two terms in `ℝ≥0∞`. -/
+theorem sq_add_two_le (a b : ℝ≥0∞) : (a + b) ^ 2 ≤ 2 * a ^ 2 + 2 * b ^ 2 := by
+  have h := sq_sum_le_card_mul (Finset.univ : Finset (Fin 2)) ![a, b]
+  simpa [Fin.sum_univ_two, mul_add] using h
 
 /-- `∫|f| ≤ √(∫ f²)` on a probability measure, the case `g ≡ 1`. -/
 theorem integral_abs_le_sqrt_integral_sq [IsProbabilityMeasure ν] {f : α → ℝ}
