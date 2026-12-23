@@ -1260,6 +1260,7 @@ public import MathFinLib.Risk.CompleteMixability.QuantileGrid
 public import MathFinLib.Risk.CompleteMixability.SelfSimilar
 public import MathFinLib.Risk.CompleteMixability.Triangle
 public import MathFinLib.Risk.CompleteMixability.UniformPiece
+public import MathFinLib.Risk.CompleteMixability.WorstValueAtRisk
 public import MathFinLib.Risk.ConvexOrderSums
 -- The positions convention of the ADEH paper is the loss convention at L ↦ ρ(−L)
 public import MathFinLib.Risk.PositionsConvention
