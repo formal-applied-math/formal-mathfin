@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Analysis.PartialDerivatives
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
@@ -41,10 +42,12 @@ form with the continuous part of the covariation.
 
 * `taylorRemainder`: the remainder of Taylor's formula of second order.
 * `IsC12On`: a function of time and space is once continuously differentiable in time and twice in
-  space, for the times in `[0, t]` and the points in `D`.
+  space, for the times in `[0, t]` and the points in `D`. It is `HasC12On` without the names of the
+  derivatives in space.
 
 ## Main results
 
+* `IsC12On.hasC12On`, `HasC12On.isC12On`: the class and the test by partial derivatives agree.
 * `HasCovariationAlong.ito_formula`: Föllmer's Itô formula in time and space, on an open set.
 * `HasCovariationAlong.ito_formula_continuousPart`: the formula with the continuous part of the
   covariation and with the remainder of first order at the jumps.
@@ -141,7 +144,9 @@ variable {D : Set (ι → ℝ)} {t : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → �
 
 /-- `f (s, y)` is once continuously differentiable in the time `s`, with the derivative `f_t`, and
 twice continuously differentiable in `y`, for `s` in `[0, t]` and `y` in `D`. The derivatives are
-continuous in both variables. The time derivative is asked for on the open time interval only. -/
+continuous in both variables. The time derivative is asked for on the open time interval only. This
+is `HasC12On` on `[0, t] × D` for some derivatives in space (`IsC12On.hasC12On`,
+`HasC12On.isC12On`). -/
 structure IsC12On (f f_t : ℝ × (ι → ℝ) → ℝ) (D : Set (ι → ℝ)) (t : ℝ≥0) : Prop where
   continuousOn : ContinuousOn f (Icc 0 (t : ℝ) ×ˢ D)
   hasDerivAt : ∀ s ∈ Ioo 0 (t : ℝ), ∀ y ∈ D, HasDerivAt (fun r ↦ f (r, y)) (f_t (s, y)) s
@@ -181,6 +186,66 @@ theorem isC12On_of_contDiffOn (hD : IsOpen D) {f : (ι → ℝ) → ℝ} (hf : C
   continuousOn_pd i := (MathFinLib.continuousOn_pd hD hf i).comp continuousOn_snd fun _ hp ↦ hp.2
   continuousOn_pd2 i j :=
     (MathFinLib.continuousOn_pd2 hD hf i j).comp continuousOn_snd fun _ hp ↦ hp.2
+
+/-- A function of class `C^{1,2}` for the times in `[0, t]` and the points in the open set `D` has
+its partial derivatives in the sense of `HasC12On`. -/
+theorem IsC12On.hasC12On (hD : IsOpen D) (h : IsC12On f f_t D t) :
+    HasC12On f f_t (fun i p ↦ pd (fun y ↦ f (p.1, y)) i p.2)
+      (fun i k p ↦ pd2 (fun y ↦ f (p.1, y)) k i p.2) (Icc 0 (t : ℝ) ×ˢ D) where
+  time := by
+    rintro ⟨s, y⟩ hp
+    rw [interior_prod_eq, interior_Icc, hD.interior_eq] at hp
+    have h1 : HasDerivAt (fun r ↦ f (s + r, y)) (f_t (s, y)) 0 :=
+      HasDerivAt.comp_const_add (f := fun r ↦ f (r, y)) s 0
+        (by rw [add_zero]; exact h.hasDerivAt s hp.1 y hp.2)
+    simpa [HasLineDerivAt] using h1
+  space := by
+    rintro i ⟨s, y⟩ ⟨hs, hy⟩
+    have h1 := (((h.contDiffOn s hs).contDiffAt (hD.mem_nhds hy)).differentiableAt
+      two_ne_zero).hasFDerivAt.hasLineDerivAt (Pi.single i (1 : ℝ))
+    simpa [HasLineDerivAt, pd] using h1
+  space_space := by
+    rintro i k ⟨s, y⟩ ⟨hs, hy⟩
+    have h1 := (h.contDiffOn s hs).fderiv_of_isOpen hD (m := 1) one_add_one_eq_two.le
+    have h2 := ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp y
+      ((h1.contDiffAt (hD.mem_nhds hy)).differentiableAt one_ne_zero).hasFDerivAt).hasLineDerivAt
+        (Pi.single k (1 : ℝ))
+    simpa [HasLineDerivAt, pd, pd2, Function.comp_def] using h2
+  continuousOn := h.continuousOn
+  continuousOn_time := h.continuousOn_deriv
+  continuousOn_space := h.continuousOn_pd
+  continuousOn_space_space i k := h.continuousOn_pd2 k i
+
+/-- **The `C^{1,2}` test.** A function with continuous partial derivatives on `[0, t] × D`, where
+`D` is open, is of class `C^{1,2}` there, and these are its derivatives. -/
+theorem HasC12On.isC12On (hD : IsOpen D) {f_x : ι → ℝ × (ι → ℝ) → ℝ}
+    {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} (h : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) :
+    IsC12On f f_t D t ∧ ∀ s ∈ Icc 0 (t : ℝ), ∀ y ∈ D,
+      (∀ i, pd (fun y ↦ f (s, y)) i y = f_x i (s, y)) ∧
+        ∀ i k, pd2 (fun y ↦ f (s, y)) i k y = f_xx k i (s, y) := by
+  have hs {s : ℝ} (hs : s ∈ Icc 0 (t : ℝ)) := contDiffOn_two_of_hasLineDerivAt hD
+    (g := fun y ↦ f (s, y)) (g' := fun i y ↦ f_x i (s, y)) (g'' := fun i k y ↦ f_xx i k (s, y))
+    (fun i y hy ↦ by simpa [HasLineDerivAt] using h.space i (s, y) ⟨hs, hy⟩)
+    (fun i ↦ (h.continuousOn_space i).comp (f := fun y ↦ (s, y)) (by fun_prop)
+      fun y hy ↦ ⟨hs, hy⟩)
+    (fun i k y hy ↦ by simpa [HasLineDerivAt] using h.space_space i k (s, y) ⟨hs, hy⟩)
+    fun i k ↦ (h.continuousOn_space_space i k).comp (f := fun y ↦ (s, y)) (by fun_prop)
+      fun y hy ↦ ⟨hs, hy⟩
+  refine ⟨
+    { continuousOn := h.continuousOn
+      hasDerivAt := fun s hs y hy ↦ by
+        have h1 := h.time (s, y) (by
+          rw [interior_prod_eq, interior_Icc, hD.interior_eq]
+          exact ⟨hs, hy⟩)
+        rw [HasLineDerivAt, ← sub_self s] at h1
+        simpa using h1.comp_sub_const s s
+      continuousOn_deriv := h.continuousOn_time
+      contDiffOn := fun s h1 ↦ (hs h1).1
+      continuousOn_pd := fun i ↦ (h.continuousOn_space i).congr
+        fun p hp ↦ (hs hp.1).2.1 i p.2 hp.2
+      continuousOn_pd2 := fun i k ↦ (h.continuousOn_space_space k i).congr
+        fun p hp ↦ (hs hp.1).2.2 i k p.2 hp.2 },
+    fun s h1 y hy ↦ ⟨fun i ↦ (hs h1).2.1 i y hy, fun i k ↦ (hs h1).2.2 i k y hy⟩⟩
 
 end Class
 

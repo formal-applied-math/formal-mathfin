@@ -153,7 +153,7 @@ theorem localItoMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
       obtain ⟨hs, hp, hc⟩ : p.1 ≤ energyStop T σ n p.2 ∧ p.1 ≤ energyStop T ψ n p.2 ∧
         p.1 ≤ energyStop T χ n p.2 := by simpa only [le_min_iff] using hle
       rw [h₄, Pi.add_apply, h₅, h₆, Pi.smul_apply, Pi.smul_apply, h₁, h₂, h₃]
-      simpa [energyTrunc, stochInterval, hs, hp, hc, Function.uncurry] using h₀
+      simpa [energyTrunc, mem_stochIcc_zero_coe, hs, hp, hc, Function.uncurry] using h₀
     filter_upwards [continuousMod_eq_until hB hBc hρ hKer,
       itoContinuousMod_linearCombination hB hBc a b (energyKernel (μ := μ) hσ n)
         (energyKernel (μ := μ) hψ n)] with ω h₁ h₂ t ht hs hp hc

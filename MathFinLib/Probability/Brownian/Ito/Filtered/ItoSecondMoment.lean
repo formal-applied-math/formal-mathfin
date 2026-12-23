@@ -392,24 +392,28 @@ private lemma ofReal_norm_sq_stopKernel {γ : ℝ≥0 → Ω → ℝ} (hγ : Pat
       = ∫⁻ ω, ∫⁻ s in Ioc 0 (ρ ω), ENNReal.ofReal (γ s ω ^ 2) ∂timeMeasure ∂P := by
   set ψ := stopKernel T hρ (energyKernel (μ := P) hγ n)
   have hm : Measurable[ℱ.predictable] fun p : ℝ≥0 × Ω ↦
-      ENNReal.ofReal ((stochInterval ρ).indicator (Function.uncurry γ) p ^ 2) :=
-    (((hγ.predictable.indicator (measurableSet_stochInterval hρ)).pow 2).measurable).ennreal_ofReal
+      ENNReal.ofReal
+        ((stochIcc 0 fun ω ↦ (ρ ω : WithTop ℝ≥0)).indicator (Function.uncurry γ) p ^ 2) :=
+    (((hγ.predictable.indicator (measurableSet_stochIcc_zero hρ.isStoppingTime)).pow
+      2).measurable).ennreal_ofReal
   have hae : ∀ᵐ p ∂(trimMeasureT (μ := P) T ℱ), ENNReal.ofReal (ψ p ^ 2)
-      = ENNReal.ofReal ((stochInterval ρ).indicator (Function.uncurry γ) p ^ 2) := by
+      = ENNReal.ofReal
+        ((stochIcc 0 fun ω ↦ (ρ ω : WithTop ℝ≥0)).indicator (Function.uncurry γ) p ^ 2) := by
     filter_upwards [coeFn_stopKernel T hρ (energyKernel (μ := P) hγ n),
       coe_energyKernel (μ := P) hγ n] with p h1 h2
     rw [h1, h2, energyTrunc]
     by_cases hp : p.1 ≤ ρ p.2
-    · simp [stopFactor_apply, stochInterval, hp, hp.trans (hρn p.2)]
-    · simp [stopFactor_apply, stochInterval, hp]
+    · simp [stopFactor_apply, mem_stochIcc_zero_coe, hp, hp.trans (hρn p.2)]
+    · simp [stopFactor_apply, mem_stochIcc_zero_coe, hp]
   rw [lp_two_norm_sq, ofReal_integral_eq_lintegral_ofReal (Lp.memLp ψ).integrable_sq
     (ae_of_all _ fun _ ↦ sq_nonneg _), lintegral_congr_ae hae, trimMeasureT,
     lintegral_trim ℱ.predictable_le_prod hm,
     lintegral_prod_symm _ (hm.mono ℱ.predictable_le_prod le_rfl).aemeasurable]
   refine lintegral_congr fun ω ↦ ?_
-  have h1 (s : ℝ≥0) : ENNReal.ofReal ((stochInterval ρ).indicator (Function.uncurry γ) (s, ω) ^ 2)
+  have h1 (s : ℝ≥0) : ENNReal.ofReal
+      ((stochIcc 0 fun ω ↦ (ρ ω : WithTop ℝ≥0)).indicator (Function.uncurry γ) (s, ω) ^ 2)
       = (Iic (ρ ω)).indicator (fun s ↦ ENNReal.ofReal (γ s ω ^ 2)) s := by
-    by_cases hs : s ≤ ρ ω <;> simp [stochInterval, hs]
+    by_cases hs : s ≤ ρ ω <;> simp [mem_stochIcc_zero_coe, hs]
   have h2 : Iic (ρ ω) ∩ Ioc 0 T = Ioc 0 (ρ ω) := by
     ext s
     simp only [mem_inter_iff, mem_Iic, mem_Ioc]

@@ -475,6 +475,7 @@ public import MathFinLib.Probability.Martingales.ItoBracket
 public import MathFinLib.Probability.Martingales.LocalBracket
 public import MathFinLib.Probability.Martingales.LocalIntegral
 public import MathFinLib.Probability.Martingales.QuadraticSums
+public import MathFinLib.Probability.Martingales.StochasticInterval
 public import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.Integrator

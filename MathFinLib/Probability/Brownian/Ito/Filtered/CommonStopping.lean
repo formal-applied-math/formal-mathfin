@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Martingales.StochasticInterval
 import MathFinLib.Probability.Martingales.StoppedProcessPaths
 
 /-!
@@ -92,76 +93,21 @@ lemma measurableSet_lt_of_isStop {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (r 
   ext ω
   simp [not_le]
 
-/-- The closed stochastic interval `{(s, ω) | s ≤ τ ω}`. -/
-def stochInterval (τ : Ω → ℝ≥0) : Set (ℝ≥0 × Ω) := {p | p.1 ≤ τ p.2}
-
-omit mΩ in
-/-- Rational description of the stochastic interval: `s ≤ τ` iff for every rational cut
-`r`, either `s ≤ r` or `r < τ`. -/
-theorem stochInterval_eq_iInter (τ : Ω → ℝ≥0) :
-    stochInterval τ = ⋂ q : ℚ, ((Set.Iic (q : ℝ).toNNReal ×ˢ (Set.univ : Set Ω)) ∪
-      (Set.Ioi (q : ℝ).toNNReal ×ˢ {ω | (q : ℝ).toNNReal < τ ω})) := by
-  ext ⟨s, ω⟩
-  simp only [stochInterval, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_union, Set.mem_prod,
-    Set.mem_Iic, Set.mem_univ, and_true, Set.mem_Ioi]
-  constructor
-  · intro h q
-    by_cases hs : s ≤ (q : ℝ).toNNReal
-    · exact Or.inl hs
-    · push Not at hs
-      exact Or.inr ⟨hs, lt_of_lt_of_le hs h⟩
-  · intro h
-    by_contra hlt
-    push Not at hlt
-    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn (by exact_mod_cast hlt : ((τ ω : ℝ)) < (s : ℝ))
-    have hq0 : (0 : ℝ) ≤ q := le_trans (NNReal.coe_nonneg _) hq1.le
-    have hcoe : (((q : ℝ).toNNReal : ℝ≥0) : ℝ) = q := Real.coe_toNNReal _ hq0
-    rcases h q with h1 | ⟨_, h2⟩
-    · have : (s : ℝ) ≤ q := by rw [← hcoe]; exact_mod_cast h1
-      linarith
-    · have : (q : ℝ) < τ ω := by rw [← hcoe]; exact_mod_cast h2
-      linarith
-
-/-- **The stochastic interval of a stopping time is predictable.** -/
-theorem measurableSet_stochInterval {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
-    MeasurableSet[ℱ.predictable] (stochInterval τ) := by
-  rw [stochInterval_eq_iInter]
-  refine MeasurableSet.iInter fun q => ?_
-  refine MeasurableSet.union ?_ ?_
-  · have hsplit : Set.Iic ((q : ℝ).toNNReal) ×ˢ (Set.univ : Set Ω) =
-        (({⊥} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω)) ∪
-          (Set.Ioc ⊥ ((q : ℝ).toNNReal) ×ˢ (Set.univ : Set Ω)) := by
-      ext ⟨s, ω⟩
-      simp only [Set.mem_prod, Set.mem_Iic, Set.mem_univ, and_true, Set.mem_union,
-        Set.mem_singleton_iff, Set.mem_Ioc, NNReal.bot_eq_zero]
-      constructor
-      · intro h
-        rcases eq_or_lt_of_le (zero_le : (0 : ℝ≥0) ≤ s) with h0 | h0
-        · exact Or.inl h0.symm
-        · exact Or.inr ⟨h0, h⟩
-      · rintro (h | ⟨_, h⟩)
-        · rw [h]; exact zero_le
-        · exact h
-    rw [hsplit]
-    exact (measurableSet_predictable_singleton_bot_prod MeasurableSet.univ).union
-      (measurableSet_predictable_Ioc_prod _ _ MeasurableSet.univ)
-  · exact measurableSet_predictable_Ioi_prod (measurableSet_lt_of_isStop hτ _)
-
 /-- The indicator `𝟙_{s ≤ τ ω}` of the stochastic interval. -/
 def stopFactor (τ : Ω → ℝ≥0) : ℝ≥0 × Ω → ℝ :=
-  (stochInterval τ).indicator (fun _ ↦ (1 : ℝ))
+  (stochIcc 0 fun ω ↦ (τ ω : WithTop ℝ≥0)).indicator (fun _ ↦ (1 : ℝ))
 
 omit mΩ in
 lemma stopFactor_apply (τ : Ω → ℝ≥0) (p : ℝ≥0 × Ω) :
     stopFactor τ p = if p.1 ≤ τ p.2 then 1 else 0 := by
   unfold stopFactor
   by_cases hp : p.1 ≤ τ p.2
-  · rw [Set.indicator_of_mem (show p ∈ stochInterval τ from hp), ite_eq_left hp]
-  · rw [Set.indicator_of_notMem (show p ∉ stochInterval τ from hp), ite_eq_right hp]
+  · rw [Set.indicator_of_mem (mem_stochIcc_zero_coe.2 hp), ite_eq_left hp]
+  · rw [Set.indicator_of_notMem (mt mem_stochIcc_zero_coe.1 hp), ite_eq_right hp]
 
 lemma measurable_stopFactor {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
     Measurable[ℱ.predictable] (stopFactor τ) :=
-  measurable_const.indicator (measurableSet_stochInterval hτ)
+  measurable_const.indicator (measurableSet_stochIcc_zero hτ.isStoppingTime)
 
 omit mΩ in
 lemma abs_stopFactor_le (τ : Ω → ℝ≥0) (p : ℝ≥0 × Ω) : |stopFactor τ p| ≤ 1 := by

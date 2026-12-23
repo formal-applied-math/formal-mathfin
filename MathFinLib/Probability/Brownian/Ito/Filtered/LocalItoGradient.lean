@@ -172,12 +172,11 @@ theorem tendstoInMeasure_localItoMod {B : ℝ≥0 → Ω → ℝ} (hB : IsFilter
       ∀ᵐ ω ∂μ, τ N ω = T → localItoMod hB hσ₀ t ω =
         itoContinuousMod T hB.measurable_eval ψ t ω := by
     obtain ⟨C, hC⟩ := hbound N
-    set A : Set (ℝ≥0 × Ω) := stochInterval (τ N) ∩ Set.Ioi 0 ×ˢ Set.univ with hA
+    set A : Set (ℝ≥0 × Ω) := stochIoc 0 fun ω ↦ (τ N ω : WithTop ℝ≥0)
     have hAm : MeasurableSet[ℱ.predictable] A :=
-      (measurableSet_stochInterval (hτ N)).inter
-        (measurableSet_predictable_Ioi_prod (@MeasurableSet.univ Ω (ℱ 0)))
-    have hmem (p : ℝ≥0 × Ω) : p ∈ A ↔ p.1 ≤ τ N p.2 ∧ 0 < p.1 := by
-      simp [hA, stochInterval]
+      measurableSet_stochIoc_zero (hτ N).isStoppingTime
+    have hmem (p : ℝ≥0 × Ω) : p ∈ A ↔ p.1 ≤ τ N p.2 ∧ 0 < p.1 :=
+      mem_stochIoc_zero_coe.trans and_comm
     have hsm {u : ℝ≥0 → Ω → ℝ} (hu : PathwiseSquareIntegrable ℱ T u) :
         StronglyMeasurable[ℱ.predictable] (A.indicator (Function.uncurry u)) :=
       StronglyMeasurable.indicator hu.predictable hAm

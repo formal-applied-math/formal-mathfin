@@ -121,9 +121,15 @@ theorem IsHestonState.feynman_kac {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : �
       continuous_const).comp hL :)
   have h := hS.integral_discounted_eq hBc hZc (u := fun z ↦ u (L z))
     (u_t := fun z ↦ pd u 0 (L z)) (u_x := fun i z ↦ pd u i.succ (L z))
-    (u_xx := fun i k z ↦ pd2 u k.succ i.succ (L z)) (fun z _ ↦ hut z) (fun i z _ ↦ hux i z)
-    (fun i k z _ ↦ huxx i k z) (hu.continuous.comp hL).continuousOn (hc1 0).continuousOn
-    (fun i ↦ (hc1 _).continuousOn) (fun i k ↦ (hc2 _ _).continuousOn) (C := Cu)
+    (u_xx := fun i k z ↦ pd2 u k.succ i.succ (L z))
+    { time := fun z _ ↦ hut z
+      space := fun i z _ ↦ hux i z
+      space_space := fun i k z _ ↦ huxx i k z
+      continuousOn := (hu.continuous.comp hL).continuousOn
+      continuousOn_time := (hc1 0).continuousOn
+      continuousOn_space := fun i ↦ (hc1 _).continuousOn
+      continuousOn_space_space := fun i k ↦ (hc2 _ _).continuousOn }
+    (hu.continuous.comp hL).continuousOn (C := Cu)
     (fun t x v htT hv ↦ hbu _ t.2 (NNReal.coe_le_coe.mpr htT.le) hv) (fun t x v htT hv ↦ by
       have hz := hpde (L ((t : ℝ), ![x, v])) t.2 (NNReal.coe_le_coe.mpr htT.le) hv
       have hsym : pd2 u 2 1 (L ((t : ℝ), ![x, v])) = pd2 u 1 2 (L ((t : ℝ), ![x, v])) :=

@@ -84,44 +84,26 @@ section Stop
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
 
-/-- The predictable set of the times in `(0, τ]`. -/
-def beforeStop {Ω : Type*} (τ : Ω → ℝ≥0) : Set (ℝ≥0 × Ω) := {x | x.1 ∈ Ioc 0 (τ x.2)}
-
-theorem measurableSet_beforeStop {τ : Ω → ℝ≥0} (hτ : IsStop 𝓕 τ) :
-    MeasurableSet[𝓕.predictable] (beforeStop τ) := by
-  have h0 : MeasurableSet[𝓕.predictable] {x : ℝ≥0 × Ω | 0 < x.1} := by
-    have e : {x : ℝ≥0 × Ω | 0 < x.1} = ⋃ n : ℕ, Ioc 0 (n : ℝ≥0) ×ˢ (univ : Set Ω) := by
-      ext x
-      simp only [mem_ofPred_eq, mem_iUnion, mem_prod, mem_Ioc, mem_univ, and_true, exists_and_left]
-      exact ⟨fun h ↦ ⟨h, exists_nat_ge x.1⟩, fun h ↦ h.1⟩
-    rw [e]
-    exact .iUnion fun n ↦ measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 n MeasurableSet.univ
-  exact h0.inter (measurableSet_stochInterval hτ)
-
-theorem beforeStop_indicator_apply {Ω E : Type*} [Zero E] (τ : Ω → ℝ≥0) (f : ℝ≥0 × Ω → E)
-    (s : ℝ≥0) (ω : Ω) :
-    (beforeStop τ).indicator f (s, ω) = (Ioc 0 (τ ω)).indicator (fun s ↦ f (s, ω)) s := rfl
-
 /-- Cutting the integrand at `τ` stops the integral at `τ`. -/
-theorem driftPath_beforeStop {Ω : Type*} (τ : Ω → ℝ≥0) (f : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    driftPath (fun s ω ↦ (beforeStop τ).indicator f (s, ω)) t ω
+theorem driftPath_cutIoc {Ω : Type*} (τ : Ω → ℝ≥0) (f : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    driftPath (fun s ω ↦ cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) f (s, ω)) t ω
       = driftPath (fun s ω ↦ f (s, ω)) (min t (τ ω)) ω := by
-  simp only [driftPath, beforeStop_indicator_apply]
+  simp only [driftPath, cutIoc_coe_apply]
   rw [integral_indicator measurableSet_Ioc, Measure.restrict_restrict measurableSet_Ioc,
     inter_comm, Ioc_inter_Ioc, max_self]
 
 /-- An integrand cut at a stopping time `τ` is an integrand, on each horizon `T'` for which `τ` or
 `T'` is within the horizon of the integrand. -/
-theorem LocalIto.PathwiseSquareIntegrable.indicator_beforeStop {T T' : ℝ≥0} {ψ : ℝ≥0 → Ω → ℝ}
+theorem LocalIto.PathwiseSquareIntegrable.cut {T T' : ℝ≥0} {ψ : ℝ≥0 → Ω → ℝ}
     (hψ : PathwiseSquareIntegrable 𝓕 T ψ) {τ : Ω → ℝ≥0} (hτ : IsStop 𝓕 τ)
     (hT : ∀ ω, min T' (τ ω) ≤ T) :
     PathwiseSquareIntegrable 𝓕 T' fun t ω ↦
-      (beforeStop τ).indicator (Function.uncurry ψ) (t, ω) := by
-  refine ⟨StronglyMeasurable.indicator hψ.predictable (measurableSet_beforeStop hτ), fun ω ↦ ?_⟩
-  have e : (fun s ↦ (beforeStop τ).indicator (Function.uncurry ψ) (s, ω) ^ 2)
+      cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) (Function.uncurry ψ) (t, ω) := by
+  refine ⟨stronglyMeasurable_cutIoc hτ.isStoppingTime hψ.predictable, fun ω ↦ ?_⟩
+  have e : (fun s ↦ cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) (Function.uncurry ψ) (s, ω) ^ 2)
       = (Ioc 0 (τ ω)).indicator fun s ↦ ψ s ω ^ 2 := by
     funext s
-    rw [beforeStop_indicator_apply]
+    rw [cutIoc_coe_apply]
     by_cases hs : s ∈ Ioc 0 (τ ω)
     · rw [indicator_of_mem hs, indicator_of_mem hs]; rfl
     · rw [indicator_of_notMem hs, indicator_of_notMem hs, zero_pow two_ne_zero]
@@ -143,38 +125,38 @@ theorem setIntegral_predMeasure_rect [IsProbabilityMeasure P] {f : ℝ≥0 × Ω
 
 variable {E : Type*} [NormedAddCommGroup E]
 
-theorem norm_sq_indicator_beforeStop {Ω : Type*} (τ : Ω → ℝ≥0) (v : ℝ≥0 × Ω → E) (ω : Ω) :
-    (fun s ↦ ‖(beforeStop τ).indicator v (s, ω)‖ ^ 2)
+theorem norm_sq_cutIoc {Ω : Type*} (τ : Ω → ℝ≥0) (v : ℝ≥0 × Ω → E) (ω : Ω) :
+    (fun s ↦ ‖cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) v (s, ω)‖ ^ 2)
       = (Ioc 0 (τ ω)).indicator fun s ↦ ‖v (s, ω)‖ ^ 2 := by
   funext s
-  rw [beforeStop_indicator_apply]
+  rw [cutIoc_coe_apply]
   by_cases hs : s ∈ Ioc 0 (τ ω)
   · rw [indicator_of_mem hs, indicator_of_mem hs]
   · rw [indicator_of_notMem hs, indicator_of_notMem hs, norm_zero, zero_pow two_ne_zero]
 
 /-- A predictable vector with bounded energy before `τ` is square integrable before `τ`. -/
-theorem memLp_indicator_beforeStop [IsProbabilityMeasure P] {v : ℝ≥0 × Ω → E}
+theorem memLp_cutIoc [IsProbabilityMeasure P] {v : ℝ≥0 × Ω → E}
     (hv : StronglyMeasurable[𝓕.predictable] v)
     (hi : ∀ ω T, IntegrableOn (fun s ↦ ‖v (s, ω)‖ ^ 2) (Ioc 0 T) timeMeasure) {τ : Ω → ℝ≥0}
     (hτ : IsStop 𝓕 τ) {C : ℝ}
     (hC : ∀ ω, driftPath (fun s ω ↦ ‖v (s, ω)‖ ^ 2) (τ ω) ω ≤ C) :
-    MemLp ((beforeStop τ).indicator v) 2 (predMeasure 𝓕 P) := by
-  have hm := hv.indicator (measurableSet_beforeStop hτ)
+    MemLp (cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) v) 2 (predMeasure 𝓕 P) := by
+  have hm := stronglyMeasurable_cutIoc hτ.isStoppingTime hv
   have hm2 := hm.norm.pow 2
   refine (memLp_two_iff_integrable_sq_norm hm.aestronglyMeasurable).2
     (Integrable.trim 𝓕.predictable_le_prod ?_ hm2)
   have hm2' := hm2.mono 𝓕.predictable_le_prod
   refine (integrable_prod_iff' hm2'.aestronglyMeasurable).2 ⟨ae_of_all _ fun ω ↦ ?_, ?_⟩
-  · change Integrable (fun s ↦ ‖(beforeStop τ).indicator v (s, ω)‖ ^ 2) timeMeasure
-    rw [norm_sq_indicator_beforeStop, integrable_indicator_iff measurableSet_Ioc]
+  · change Integrable (fun s ↦ ‖cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) v (s, ω)‖ ^ 2) timeMeasure
+    rw [norm_sq_cutIoc, integrable_indicator_iff measurableSet_Ioc]
     exact hi ω _
   · refine (integrable_const C).mono'
       (hm2'.norm.integral_prod_left' (μ := timeMeasure)).aestronglyMeasurable
       (ae_of_all _ fun ω ↦ ?_)
     rw [Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)]
-    have e : (fun s ↦ ‖((fun x ↦ ‖(beforeStop τ).indicator v x‖) ^ 2) (s, ω)‖)
+    have e : (fun s ↦ ‖((fun x ↦ ‖cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) v x‖) ^ 2) (s, ω)‖)
         = (Ioc 0 (τ ω)).indicator fun s ↦ ‖v (s, ω)‖ ^ 2 := by
-      rw [← norm_sq_indicator_beforeStop]
+      rw [← norm_sq_cutIoc]
       funext s
       exact Real.norm_of_nonneg (sq_nonneg _)
     rw [e, integral_indicator measurableSet_Ioc]
@@ -233,12 +215,13 @@ theorem ae_forall_eq_sum_localItoMod {Ω E I κ : Type*} [mΩ : MeasurableSpace 
     (hNc : ∀ ω, Continuous fun t ↦ N t ω) (hN : ∀ t ≤ T, N t =ᵐ[P] J (cutTime 0 t G))
     {ψ : κ → ℝ≥0 → Ω → ℝ} (hψ : ∀ k, PathwiseSquareIntegrable 𝓕 T (ψ k)) {τ : Ω → ℝ≥0}
     (hτ : IsStop 𝓕 τ) (hGψ : ∀ k, ∀ᵐ x ∂(predMeasure 𝓕 P),
-      (beforeStop τ).indicator (Function.uncurry (ψ k)) x = ⟪g k x, G x⟫_ℝ) :
+      cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) (Function.uncurry (ψ k)) x = ⟪g k x, G x⟫_ℝ) :
     ∀ᵐ ω ∂P, ∀ t ≤ T, t ≤ τ ω → N t ω = ∑ k, localItoMod (hB k) (hψ k) t ω := by
   -- the integrand cut at the stopping time, as a process and as a class
-  let ξ : κ → ℝ≥0 → Ω → ℝ := fun k t ω ↦ (beforeStop τ).indicator (Function.uncurry (ψ k)) (t, ω)
+  let ξ : κ → ℝ≥0 → Ω → ℝ := fun k t ω ↦
+    cutIoc (fun ω ↦ (τ ω : WithTop ℝ≥0)) (Function.uncurry (ψ k)) (t, ω)
   have hξ (k : κ) : PathwiseSquareIntegrable 𝓕 T (ξ k) :=
-    (hψ k).indicator_beforeStop hτ fun _ ↦ min_le_left _ _
+    (hψ k).cut hτ fun _ ↦ min_le_left _ _
   have hξL (k : κ) : MemLp (Function.uncurry (ξ k)) 2 (trimMeasureT (μ := P) T 𝓕) := by
     rw [trimMeasureT_eq_restrict]
     refine MemLp.restrict _ ((Lp.memLp G).mono (hξ k).predictable.aestronglyMeasurable ?_)
@@ -265,8 +248,7 @@ theorem ae_forall_eq_sum_localItoMod {Ω E I κ : Type*} [mΩ : MeasurableSpace 
     (hξL k).coeFn_toLp
   have huntil (k : κ) := localItoMod_eq_until (hB k) (hBc k) (hψ k) (hξ k) hτ
     (ae_of_all _ fun ω t ht htτ ↦
-      (indicator_of_mem (show (t, ω) ∈ beforeStop τ from ⟨ht.1, htτ⟩)
-        (Function.uncurry (ψ k))).symm)
+      (cutIoc_of_le (H := Function.uncurry (ψ k)) ht.1 (WithTop.coe_le_coe.2 htτ)).symm)
   filter_upwards [hall, ae_all_iff.2 hloc, ae_all_iff.2 huntil] with ω h1 h2 h3 t ht htτ
   rw [h1 t ht]
   exact Finset.sum_congr rfl fun k _ ↦ by rw [h3 k t ht htτ, h2 k t ht]
@@ -371,7 +353,7 @@ def stopped {Ω ι L : Type*} [Fintype L] (M : ι → ℝ≥0 → Ω → ℝ) (�
 /-- The row `i` cut at the `n`-th localising time of `M i`. -/
 def stoppedRow {Ω ι L : Type*} [Fintype L] (M : ι → ℝ≥0 → Ω → ℝ) (σ : ι → L → ℝ≥0 → Ω → ℝ)
     (p : ι × ℕ) : ℝ≥0 × Ω → EuclideanSpace ℝ L :=
-  (beforeStop (localStop M σ p)).indicator (matrixRow σ p.1)
+  cutIoc (fun ω ↦ (localStop M σ p ω : WithTop ℝ≥0)) (matrixRow σ p.1)
 
 omit mΩ in
 theorem stopped_apply (p : ι × ℕ) (t : ℝ≥0) (ω : Ω) :
@@ -382,10 +364,10 @@ omit mΩ in
 /-- The product of two rows, each cut at its time, is the product cut at the earlier time. -/
 theorem inner_stoppedRow (p q : ι × ℕ) (x : ℝ≥0 × Ω) :
     ⟪stoppedRow M σ p x, stoppedRow M σ q x⟫_ℝ
-      = (beforeStop fun ω ↦ min (localStop M σ p ω) (localStop M σ q ω)).indicator
+      = cutIoc (fun ω ↦ ((min (localStop M σ p ω) (localStop M σ q ω) : ℝ≥0) : WithTop ℝ≥0))
         (fun x ↦ ⟪matrixRow σ p.1 x, matrixRow σ q.1 x⟫_ℝ) x := by
   obtain ⟨s, ω⟩ := x
-  simp only [stoppedRow, beforeStop_indicator_apply, indicator_apply, mem_Ioc, le_min_iff]
+  simp only [stoppedRow, cutIoc_coe_apply, indicator_apply, mem_Ioc, le_min_iff]
   by_cases h0 : 0 < s <;> by_cases h1 : s ≤ localStop M σ p ω <;>
     by_cases h2 : s ≤ localStop M σ q ω <;> simp [h0, h1, h2]
 
@@ -441,7 +423,8 @@ theorem rowEnergy_le_of_le_stop {p : ι × ℕ} {ω : Ω} {t : ℝ≥0} (ht : t 
 
 theorem stronglyMeasurable_stoppedRow (p : ι × ℕ) :
     StronglyMeasurable[𝓕.predictable] (stoppedRow M σ p) :=
-  (stronglyMeasurable_matrixRow h.integrand p.1).indicator (measurableSet_beforeStop (h.isStop p))
+  stronglyMeasurable_cutIoc (h.isStop p).isStoppingTime
+    (stronglyMeasurable_matrixRow h.integrand p.1)
 
 theorem norm_stopped_le (p : ι × ℕ) (t : ℝ≥0) (ω : Ω) : ‖stopped M σ p t ω‖ ≤ p.2 + 1 := by
   rw [stopped_apply]
@@ -472,7 +455,7 @@ theorem abs_driftPath_inner_le {p q : ι × ℕ} {ω : Ω} {t : ℝ≥0} (hp : t
 variable [IsProbabilityMeasure P]
 
 theorem memLp_stoppedRow (p : ι × ℕ) : MemLp (stoppedRow M σ p) 2 (predMeasure 𝓕 P) :=
-  memLp_indicator_beforeStop (stronglyMeasurable_matrixRow h.integrand p.1)
+  memLp_cutIoc (stronglyMeasurable_matrixRow h.integrand p.1)
     (integrable_sq_matrixRow h.integrand p.1) (h.isStop p)
     fun _ ↦ h.rowEnergy_le_of_le_stop le_rfl
 
@@ -542,7 +525,7 @@ theorem hasPredictableRate : HasPredictableRate 𝓕 P h.stopProcess h.stopVecto
         A t ω = driftPath (fun s ω ↦ ⟪matrixRow σ p.1 (s, ω), matrixRow σ q.1 (s, ω)⟫_ℝ)
           (min t (min (localStop M σ p ω) (localStop M σ q ω))) ω := by
       simp only [hA, inner_stoppedRow]
-      exact driftPath_beforeStop (fun ω ↦ min (localStop M σ p ω) (localStop M σ q ω)) _ t ω
+      exact driftPath_cutIoc (fun ω ↦ min (localStop M σ p ω) (localStop M σ q ω)) _ t ω
     have hAi (t : ℝ≥0) : Integrable (A t) P :=
       integrable_driftPath_inner (h.coeFn_stopVector p) (h.coeFn_stopVector q) t
     have hm := h.martingale_stopped_mul_sub p q
@@ -561,7 +544,8 @@ theorem hasPredictableRate : HasPredictableRate 𝓕 P h.stopProcess h.stopVecto
     have : (fun u ↦ ⟪stoppedRow M σ p (u, ω), stoppedRow M σ q (u, ω)⟫_ℝ)
         = (Ioc 0 (min (localStop M σ p ω) (localStop M σ q ω))).indicator
           fun u ↦ ⟪matrixRow σ p.1 (u, ω), matrixRow σ q.1 (u, ω)⟫_ℝ :=
-      funext fun u ↦ inner_stoppedRow p q (u, ω)
+      funext fun u ↦ (inner_stoppedRow p q (u, ω)).trans
+        (cutIoc_coe_apply (fun ω ↦ min (localStop M σ p ω) (localStop M σ q ω)) _ u ω)
     rw [this]
     exact (integrableOn_inner_matrixRow h.integrand p.1 q.1 ω T).indicator measurableSet_Ioc
 
@@ -574,7 +558,7 @@ theorem ae_exists_stopVector_eq :
     ∀ᵐ x ∂(predMeasure 𝓕 P), ∀ i, ∃ n, h.stopVector (i, n) x = matrixRow σ i x := by
   filter_upwards [ae_all_iff.2 h.coeFn_stopVector, ae_fst_ne_zero_trim 𝓕] with x hx h0 i
   obtain ⟨n, hn⟩ := (h.eventually_le_stop i x.1 x.2).exists
-  refine ⟨n, (hx (i, n)).trans (indicator_of_mem ?_ _)⟩
+  refine ⟨n, (hx (i, n)).trans (cutIoc_of_mem (mem_stochIoc_zero_coe.2 ?_) _)⟩
   exact ⟨pos_iff_ne_zero.2 h0, hn⟩
 
 /-- A bounded predictable vector in the span of the rows lies in the closed span of the stopped
@@ -621,10 +605,10 @@ theorem exists_brownianFamily_frame (h0 : nullsAlg mΩ P ≤ 𝓕 0) {K : Type*}
         = ∑ k, ⟪g k x, h.stopVector (i, n) x⟫_ℝ • g k x := by
       filter_upwards [h.coeFn_stopVector (i, n), hSg] with x h1 h2
       rw [h1, stoppedRow]
-      by_cases hx : x ∈ beforeStop (localStop M σ (i, n))
-      · rw [indicator_of_mem hx]
+      by_cases hx : x ∈ stochIoc 0 fun ω ↦ (localStop M σ (i, n) ω : WithTop ℝ≥0)
+      · rw [cutIoc_of_mem hx]
         exact h2
-      · rw [indicator_of_notMem hx]
+      · rw [cutIoc_of_notMem hx]
         simp
     have hfst (t : ℝ≥0) : stopped M σ (i, n) t =ᵐ[P] J (cutTime 0 t (h.stopVector (i, n))) := by
       have hz : J (cutTime 0 t (h.stopVector (i, n)))
@@ -641,10 +625,10 @@ theorem exists_brownianFamily_frame (h0 : nullsAlg mΩ P ≤ 𝓕 0) {K : Type*}
       fun k ↦ by
         filter_upwards [h.coeFn_stopVector (i, n)] with x hx
         rw [hx, stoppedRow]
-        by_cases hx : x ∈ beforeStop (localStop M σ (i, n))
-        · rw [indicator_of_mem hx, indicator_of_mem hx]
+        by_cases hx : x ∈ stochIoc 0 fun ω ↦ (localStop M σ (i, n) ω : WithTop ℝ≥0)
+        · rw [cutIoc_of_mem hx, cutIoc_of_mem hx]
           exact hψg k x.1 x.2
-        · rw [indicator_of_notMem hx, indicator_of_notMem hx, inner_zero_right]]
+        · rw [cutIoc_of_notMem hx, cutIoc_of_notMem hx, inner_zero_right]]
       with ω hω t ht htτ
     rw [← hω t ht htτ, stopped_apply, min_eq_left htτ]
   filter_upwards [ae_all_iff.2 key] with ω hω t ht
@@ -786,16 +770,17 @@ private theorem hasMatrixBracket_of_finite [Finite ι] (h0 : nullsAlg mΩ P ≤ 
   have hrs (n : ℕ) : IsStop 𝓕 (r n) :=
     isStop_cap ((isLocalizingSequence_exitTime_succ (μ := P) hEa hEc).isStoppingTime n) _
   let v (n : ℕ) (i : ι) : ℝ≥0 × Ω → EuclideanSpace ℝ L :=
-    (beforeStop (r n)).indicator (matrixRow σ i)
+    cutIoc (fun ω ↦ (r n ω : WithTop ℝ≥0)) (matrixRow σ i)
   have hvm (n : ℕ) (i : ι) : StronglyMeasurable[𝓕.predictable] (v n i) :=
-    (stronglyMeasurable_matrixRow hσ i).indicator (measurableSet_beforeStop (hrs n))
+    stronglyMeasurable_cutIoc (hrs n).isStoppingTime (stronglyMeasurable_matrixRow hσ i)
   have hvi (n : ℕ) (i j : ι) (x : ℝ≥0 × Ω) : ⟪v n i x, v n j x⟫_ℝ
-      = (beforeStop (r n)).indicator (fun x ↦ ⟪matrixRow σ i x, matrixRow σ j x⟫_ℝ) x := by
-    by_cases hx : x ∈ beforeStop (r n)
-    · simp only [v, indicator_of_mem hx]
-    · simp only [v, indicator_of_notMem hx, inner_zero_left]
+      = cutIoc (fun ω ↦ (r n ω : WithTop ℝ≥0))
+        (fun x ↦ ⟪matrixRow σ i x, matrixRow σ j x⟫_ℝ) x := by
+    by_cases hx : x ∈ stochIoc 0 fun ω ↦ (r n ω : WithTop ℝ≥0)
+    · simp only [v, cutIoc_of_mem hx]
+    · simp only [v, cutIoc_of_notMem hx, inner_zero_left]
   have hvL (n : ℕ) (i : ι) : MemLp (v n i) 2 (predMeasure 𝓕 P) := by
-    refine memLp_indicator_beforeStop (stronglyMeasurable_matrixRow hσ i)
+    refine memLp_cutIoc (stronglyMeasurable_matrixRow hσ i)
       (integrable_sq_matrixRow hσ i) (hrs n) (C := n + 1) fun ω ↦ ?_
     have h1 : rowEnergy σ i (r n ω) ω ≤ E (r n ω) ω :=
       Finset.single_le_sum (f := fun i ↦ rowEnergy σ i (r n ω) ω)
@@ -834,16 +819,17 @@ private theorem hasMatrixBracket_of_finite [Finite ι] (h0 : nullsAlg mΩ P ≤ 
       filter_upwards [hGv i, ae_all_iff.2 fun k ↦
         coeFn_bandVector (P := P) (hg.isUnitBounded k) (n : ℝ≥0)] with x h1 h2 e he
       rw [h1]
-      by_cases hx : x ∈ beforeStop (r n)
-      · have hxn : x ∈ Ioc 0 (n : ℝ≥0) ×ˢ (univ : Set Ω) :=
-          ⟨⟨hx.1, hx.2.trans (WithTop.coe_le_coe.1 ((hr n x.2).le.trans (min_le_left _ _)))⟩,
+      by_cases hx : x ∈ stochIoc 0 fun ω ↦ (r n ω : WithTop ℝ≥0)
+      · have hx' := mem_stochIoc_zero_coe.1 hx
+        have hxn : x ∈ Ioc 0 (n : ℝ≥0) ×ˢ (univ : Set Ω) :=
+          ⟨⟨hx'.1, hx'.2.trans (WithTop.coe_le_coe.1 ((hr n x.2).le.trans (min_le_left _ _)))⟩,
             mem_univ _⟩
         have he0 : e = 0 := by
           ext k
           have := he k
           rwa [h2 k, indicator_of_mem hxn, EuclideanSpace.basisFun_inner] at this
         rw [he0, inner_zero_right]
-      · rw [show v n i x = 0 from indicator_of_notMem hx _, inner_zero_left]
+      · rw [show v n i x = 0 from cutIoc_of_notMem hx _, inner_zero_left]
     choose N hN hNc hN0 hNe using fun i ↦ hJ.exists_continuous_version hrate h0 (hG i)
     have hL2 (i : ι) := hJ.isL2Martingale hrate (hG i)
     refine ⟨N, hNc, fun i ↦ (hL2 i).martingale (hN i) (hNe i), fun i j ↦ ?_, fun i ↦ ?_⟩
@@ -853,7 +839,7 @@ private theorem hasMatrixBracket_of_finite [Finite ι] (h0 : nullsAlg mΩ P ≤ 
         (integrable_driftPath_inner (hGv i) (hGv j)) fun s t hst F hF ↦ ?_
       rw [hJ.inner_increment_map (hG i) (hG j) hst hF]
       refine inner_cutRect_eq (hvm n i) (hvm n j) (hGv i) (hGv j) (fun ω T ↦ ?_) hst hF
-      simp only [hvi, beforeStop_indicator_apply]
+      simp only [hvi, cutIoc_coe_apply]
       exact (integrableOn_inner_matrixRow hσ i j ω T).indicator measurableSet_Ioc
     · filter_upwards [hrep n i, ae_forall_eq_sum_localItoMod hJ hrate h0
         (fun k ↦ hg.isUnitBounded k) hS hB.filtered hBc hBe
@@ -861,10 +847,10 @@ private theorem hasMatrixBracket_of_finite [Finite ι] (h0 : nullsAlg mΩ P ≤ 
         (fun k ↦ hσ i k n) (hrs n) fun k ↦ by
           filter_upwards [hGv i] with x hx
           rw [hx]
-          by_cases hx : x ∈ beforeStop (r n)
-          · rw [show v n i x = matrixRow σ i x from indicator_of_mem hx _, indicator_of_mem hx]
+          by_cases hx : x ∈ stochIoc 0 fun ω ↦ (r n ω : WithTop ℝ≥0)
+          · rw [show v n i x = matrixRow σ i x from cutIoc_of_mem hx _, cutIoc_of_mem hx]
             exact (EuclideanSpace.basisFun_inner _ _ (matrixRow σ i x) k).symm
-          · rw [show v n i x = 0 from indicator_of_notMem hx _, indicator_of_notMem hx,
+          · rw [show v n i x = 0 from cutIoc_of_notMem hx _, cutIoc_of_notMem hx,
               inner_zero_right]] with ω h1 h2 u hu
       have hun : u ≤ n := WithTop.coe_le_coe.1 (hu.trans (min_le_left _ _))
       rw [h1 u hun, h2 u hun (WithTop.coe_le_coe.1 (hu.trans (hr n ω).ge))]
@@ -888,7 +874,7 @@ private theorem hasMatrixBracket_of_finite [Finite ι] (h0 : nullsAlg mΩ P ≤ 
         = driftPath (fun s ω ↦ ⟪matrixRow σ i (s, ω), matrixRow σ j (s, ω)⟫_ℝ)
           (min u (r n ω)) ω := by
     simp only [hvi]
-    exact driftPath_beforeStop (r n) _ u ω
+    exact driftPath_cutIoc (r n) _ u ω
   have := hloc (X := fun t ω ↦ M i t ω * M j t ω
       - driftPath (fun s ω ↦ ⟪matrixRow σ i (s, ω), matrixRow σ j (s, ω)⟫_ℝ) t ω)
     (fun t ↦ ((hM i t).mul (hM j t)).sub (stronglyAdapted_driftPath_of_isStronglyPredictable

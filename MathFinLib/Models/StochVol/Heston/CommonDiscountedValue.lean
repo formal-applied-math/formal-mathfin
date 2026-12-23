@@ -138,14 +138,7 @@ theorem IsHestonState.exists_isLocalMartingale_discounted {hP : IsBrownianFamily
     {u u_t : ℝ × (Fin 2 → ℝ) → ℝ} {u_x : Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}
     {u_xx : Fin 2 → Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ} {τ : ℝ} {S : ℝ≥0} (hSτ : (S : ℝ) < τ)
     (hST : S ≤ T)
-    (hu_t : ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ → HasLineDerivAt ℝ u (u_t z) z (1, 0))
-    (hu_x : ∀ i, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ →
-      HasLineDerivAt ℝ u (u_x i z) z (0, Pi.single i 1))
-    (hu_xx : ∀ i k, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ →
-      HasLineDerivAt ℝ (u_x i) (u_xx i k z) z (0, Pi.single k 1))
-    (huc : ContinuousOn u {z | z.1 < τ}) (hu_tc : ContinuousOn u_t {z | z.1 < τ})
-    (hu_xc : ∀ i, ContinuousOn (u_x i) {z | z.1 < τ})
-    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {z | z.1 < τ})
+    (hu : HasC12On u u_t u_x u_xx {z | z.1 < τ})
     (hpde : ∀ (t : ℝ≥0) (x v : ℝ), t ≤ S → 0 ≤ v →
       u_t ((t : ℝ), ![x, v]) + (p.r - p.q - v / 2) * u_x 0 ((t : ℝ), ![x, v])
         + p.kappa * (p.theta - v) * u_x 1 ((t : ℝ), ![x, v])
@@ -167,7 +160,7 @@ theorem IsHestonState.exists_isLocalMartingale_discounted {hP : IsBrownianFamily
     Fin.forall_fin_two.mpr ⟨hBc, hZc⟩
   obtain ⟨M, hMc, hMa, hM, hMeq⟩ := exists_isLocalMartingale_discounted_of_pde (T := T)
     (y := fun i _ ↦ ![x₀, v₀] i) h0 hP hBc' (fun _ ↦ measurable_const) ha haC hb hbC hSτ hST
-    hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc p.r (by
+    hu p.r (by
       filter_upwards [hstate, hgen, hS.nonneg] with ω hs hg hn s hsm
       have hsT : s ≤ T := hsm.2.trans hST
       rw [hs s hsT, hg s hsT]
@@ -185,14 +178,8 @@ theorem IsHestonState.integral_discounted_eq {hP : IsBrownianFamily ![B, Z] ℱ 
     (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (hZc : ∀ ω, Continuous fun t : ℝ≥0 ↦ Z t ω)
     {u u_t : ℝ × (Fin 2 → ℝ) → ℝ} {u_x : Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}
     {u_xx : Fin 2 → Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}
-    (hu_t : ∀ z : ℝ × (Fin 2 → ℝ), z.1 < T → HasLineDerivAt ℝ u (u_t z) z (1, 0))
-    (hu_x : ∀ i, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < T →
-      HasLineDerivAt ℝ u (u_x i z) z (0, Pi.single i 1))
-    (hu_xx : ∀ i k, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < T →
-      HasLineDerivAt ℝ (u_x i) (u_xx i k z) z (0, Pi.single k 1))
-    (huT : ContinuousOn u {z | z.1 ≤ (T : ℝ)}) (hu_tc : ContinuousOn u_t {z | z.1 < (T : ℝ)})
-    (hu_xc : ∀ i, ContinuousOn (u_x i) {z | z.1 < (T : ℝ)})
-    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {z | z.1 < (T : ℝ)}) {C : ℝ}
+    (hu : HasC12On u u_t u_x u_xx {z | z.1 < (T : ℝ)})
+    (huT : ContinuousOn u {z | z.1 ≤ (T : ℝ)}) {C : ℝ}
     (hbu : ∀ (t : ℝ≥0) (x v : ℝ), t < T → 0 ≤ v → |u ((t : ℝ), ![x, v])| ≤ C)
     (hpde : ∀ (t : ℝ≥0) (x v : ℝ), t < T → 0 ≤ v →
       u_t ((t : ℝ), ![x, v]) + (p.r - p.q - v / 2) * u_x 0 ((t : ℝ), ![x, v])
@@ -215,8 +202,7 @@ theorem IsHestonState.integral_discounted_eq {hP : IsBrownianFamily ![B, Z] ℱ 
     (fun t ↦ (IsStronglyPredictable.stronglyAdapted hS.predV t).mono (hle t))
     hS.contV hS.nonneg
   have h := integral_discounted_eq_of_pde (T := T) (y := fun i _ ↦ ![x₀, v₀] i) h0 hP' hBc'
-    (fun _ ↦ measurable_const) ha haC hb hbC hu_t hu_x hu_xx
-    (huT.mono fun z (hz : z.1 < (T : ℝ)) ↦ hz.le) hu_tc hu_xc hu_xxc (r := p.r) (C := C)
+    (fun _ ↦ measurable_const) ha haC hb hbC hu (r := p.r) (C := C)
     (by
       filter_upwards [hstate, hgen, hS.nonneg] with ω hs hg hn s hsm
       rw [hs s hsm.2.le, hg s hsm.2.le]

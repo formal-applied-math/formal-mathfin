@@ -300,8 +300,8 @@ theorem FilteredIto.CommonIto.IsItoProcessUntil.hasItoDifferential
   rw [h1 t ht i, h3]
   rfl
 
-/-- **An Itô process of finite mean energy has an Itô differential**, if its paths are continuous and
-its initial value is known at time zero. In `IsItoProcess` the drift is adapted and jointly
+/-- **An Itô process of finite mean energy has an Itô differential**, if its paths are continuous
+and its initial value is known at time zero. In `IsItoProcess` the drift is adapted and jointly
 measurable, and its predictable version is a hypothesis here. -/
 theorem IsItoProcess.hasItoDifferential {c : Ω → ℝ} {α w : ℝ≥0 → Ω → ℝ} {γ : J → ℝ≥0 → Ω → ℝ}
     (h : IsItoProcess hB T c α γ w) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)

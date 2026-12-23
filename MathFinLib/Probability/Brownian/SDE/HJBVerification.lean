@@ -819,10 +819,12 @@ theorem IsSupersolution.integral_reward_eq (hV : P.IsSupersolution V V_t V_x V_x
   have hj := h.measurable_joint
   let T := P.horizon
   -- the limit integrand
-  let S : Set (ℝ≥0 × Ω) := {p | t₀ < p.1} ∩ stochInterval (P.exit X)
+  let S : Set (ℝ≥0 × Ω) := {p | t₀ < p.1} ∩ stochIcc 0 fun ω ↦ (P.exit X ω : WithTop ℝ≥0)
   have hS : MeasurableSet[ℱ.predictable] S :=
     (WienerIntegralIto.measurable_fst_predictable ℱ measurableSet_Ioi).inter
-      (measurableSet_stochInterval h.isStop_exit)
+      (measurableSet_stochIcc_zero h.isStop_exit.isStoppingTime)
+  have hSi {s : ℝ≥0} {ω : Ω} : (s, ω) ∈ S ↔ t₀ < s ∧ s ≤ P.exit X ω :=
+    and_congr_right fun _ ↦ mem_stochIcc_zero_coe
   let g (q : ι × J) (s : ℝ≥0) (ω : Ω) : ℝ := S.indicator (fun p : ℝ≥0 × Ω ↦
     U.indicator (V_x q.1) ((p.1 : ℝ), fun k ↦ X k p.1 p.2)
       * P.noise q.1 q.2 p.1 (fun k ↦ X k p.1 p.2) (u p.1 p.2)) (s, ω)
@@ -834,10 +836,10 @@ theorem IsSupersolution.integral_reward_eq (hV : P.IsSupersolution V V_t V_x V_x
   have hge (q : ι × J) {s : ℝ≥0} {ω : Ω} (h1 : t₀ < s) (h2 : s < P.exit X ω) : g q s ω
       = V_x q.1 ((s : ℝ), fun k ↦ X k s ω) * P.noise q.1 q.2 s (fun k ↦ X k s ω) (u s ω) := by
     have hU := hV.mem s (h2.trans_le (P.exit_le X ω)) _ (mem_domain_of_lt_exit h2)
-    have hSm : (s, ω) ∈ S := ⟨h1, h2.le⟩
+    have hSm : (s, ω) ∈ S := hSi.2 ⟨h1, h2.le⟩
     simp only [g, indicator_of_mem hSm, indicator_of_mem hU]
   have hg0 (q : ι × J) {s : ℝ≥0} {ω : Ω} (h1 : ¬(t₀ < s ∧ s ≤ P.exit X ω)) : g q s ω = 0 :=
-    indicator_of_notMem (show (s, ω) ∉ S from h1) _
+    indicator_of_notMem (mt hSi.1 h1) _
   have hgL (q : ι × J) : MemLp (Function.uncurry (g q)) 2 (trimMeasureT (μ := μ) T ℱ) := by
     have hm : Measurable (Function.uncurry (g q)) :=
       (hgp q).measurable.mono ℱ.predictable_le_prod le_rfl

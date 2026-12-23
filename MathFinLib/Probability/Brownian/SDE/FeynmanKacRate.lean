@@ -239,15 +239,20 @@ theorem condExp_discounted_eq_of_pde {hP : IsBrownianFamily (fun _ : Unit ↦ B)
   obtain ⟨M, -, -, hM, hMeq⟩ := exists_martingale_discounted_of_pde (T := T)
     (y := fun i ω ↦ ![x ω, 0] i) (u := U) (u_t := U_t) (u_x := U_x) (u_xx := U_xx) (r := 0)
     (C := Real.exp (|K| * T) * C) h0 hP' (fun _ ↦ hBc)
-    (Fin.forall_fin_two.mpr ⟨hx.mono (hle 0) le_rfl, measurable_const⟩) ha haC hβ hβC hdt
-    (Fin.forall_fin_two.mpr ⟨fun p hp ↦ hd0 p (hu_x (p.1, p.2 0) hp), fun p _ ↦ hd1 u p⟩)
-    (Fin.forall_fin_two.mpr
-      ⟨Fin.forall_fin_two.mpr ⟨fun p hp ↦ hd0 p (hu_xx (p.1, p.2 0) hp), fun p _ ↦ hd1 u_x p⟩,
-        Fin.forall_fin_two.mpr ⟨fun p hp ↦ (hd0 p (hu_x (p.1, p.2 0) hp)).neg,
-          fun p _ ↦ (hd1 u p).neg.congr_deriv (neg_neg _)⟩⟩)
-    (hmap hu1) (hmap hu_tc) (Fin.forall_fin_two.mpr ⟨hmap hu_xc, (hmap hu1).neg⟩)
-    (Fin.forall_fin_two.mpr ⟨Fin.forall_fin_two.mpr ⟨hmap hu_xxc, (hmap hu_xc).neg⟩,
-      Fin.forall_fin_two.mpr ⟨(hmap hu_xc).neg, hmap hu1⟩⟩)
+    (Fin.forall_fin_two.mpr ⟨hx.mono (hle 0) le_rfl, measurable_const⟩) ha haC hβ hβC
+    { time := fun p hp ↦ hdt p (interior_subset hp)
+      space := Fin.forall_fin_two.mpr
+        ⟨fun p hp ↦ hd0 p (hu_x (p.1, p.2 0) hp), fun p _ ↦ hd1 u p⟩
+      space_space := Fin.forall_fin_two.mpr
+        ⟨Fin.forall_fin_two.mpr ⟨fun p hp ↦ hd0 p (hu_xx (p.1, p.2 0) hp), fun p _ ↦ hd1 u_x p⟩,
+          Fin.forall_fin_two.mpr ⟨fun p hp ↦ (hd0 p (hu_x (p.1, p.2 0) hp)).neg,
+            fun p _ ↦ (hd1 u p).neg.congr_deriv (neg_neg _)⟩⟩
+      continuousOn := hmap hu1
+      continuousOn_time := hmap hu_tc
+      continuousOn_space := Fin.forall_fin_two.mpr ⟨hmap hu_xc, (hmap hu1).neg⟩
+      continuousOn_space_space := Fin.forall_fin_two.mpr
+        ⟨Fin.forall_fin_two.mpr ⟨hmap hu_xxc, (hmap hu_xc).neg⟩,
+          Fin.forall_fin_two.mpr ⟨(hmap hu_xc).neg, hmap hu1⟩⟩ }
     (by
       filter_upwards [hstate, hcoef, hS] with ω hs hcf hSω s hsm
       obtain ⟨h1, h2, h3, h4⟩ := hcf s hsm.2.le

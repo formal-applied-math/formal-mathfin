@@ -182,17 +182,21 @@ theorem energy_energyStop_le (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ)
 
 /-- The integrand switched off after its `n`th energy stop. -/
 def energyTrunc (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) : ℝ≥0 × Ω → ℝ :=
-  (stochInterval (energyStop T σ n)).indicator (Function.uncurry σ)
+  (stochIcc 0 fun ω ↦ (energyStop T σ n ω : WithTop ℝ≥0)).indicator (Function.uncurry σ)
+
+theorem stronglyMeasurable_energyTrunc (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
+    StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=
+  hσ.predictable.indicator
+    (measurableSet_stochIcc_zero (isStop_energyStop hσ n).isStoppingTime)
 
 theorem memLp_energyTrunc (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
     MemLp (energyTrunc T σ n) 2 (trimMeasureT (μ := μ) T ℱ) := by
-  have hSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=
-    hσ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hσ n))
+  have hSm := stronglyMeasurable_energyTrunc hσ n
   have hSmProd := hSm.mono ℱ.predictable_le_prod
   have hsquare (ω : Ω) : (fun s ↦ energyTrunc T σ n (s, ω) ^ 2) =
       (Set.Iic (energyStop T σ n ω)).indicator (fun s ↦ σ s ω ^ 2) := by
     funext s
-    by_cases hs : s ≤ energyStop T σ n ω <;> simp [energyTrunc, stochInterval, hs]
+    by_cases hs : s ≤ energyStop T σ n ω <;> simp [energyTrunc, mem_stochIcc_zero_coe, hs]
   have hSi (ω : Ω) : Integrable (fun s ↦ energyTrunc T σ n (s, ω) ^ 2) (timeMeasureT T) := by
     rw [hsquare]
     exact (hσ.integrable_sq ω).indicator measurableSet_Iic
@@ -349,7 +353,7 @@ theorem localItoMod_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ)
     filter_upwards [coe_energyKernel (μ := μ) hσ n, coeFn_stopKernel T (isStop_energyStop hσ n) φ,
       hφ] with p h₁ h₂ h₃
     by_cases hp : p.1 ≤ energyStop T σ n p.2 <;>
-      simp [h₁, h₂, h₃, energyTrunc, stochInterval, stopFactor_apply, hp]
+      simp [h₁, h₂, h₃, energyTrunc, mem_stochIcc_zero_coe, stopFactor_apply, hp]
   have hStop (n : ℕ) := itoContinuousMod_stopKernel hB T hB.measurable_eval hBc
     (isStop_energyStop hσ n) φ
   filter_upwards [localItoMod_eq_energyMod hB hBc hσ, ae_all_iff.mpr hStop] with ω h₁ h₂ t ht
@@ -373,16 +377,12 @@ theorem localItoMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
     have hρ := hτ.min_of_isStop ((isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n))
     have hTrunc : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ ρ p.2 →
         energyTrunc T σ n p = energyTrunc T ψ n p := by
-      have pSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=
-        hσ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hσ n))
-      have qSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T ψ n) :=
-        hψ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hψ n))
       let f' := fun p ↦ stopFactor ρ p * energyTrunc T σ n p
       let g' := fun p ↦ stopFactor ρ p * energyTrunc T ψ n p
       have hF : StronglyMeasurable[ℱ.predictable] f' :=
-        (measurable_stopFactor hρ).stronglyMeasurable.mul pSm
+        (measurable_stopFactor hρ).stronglyMeasurable.mul (stronglyMeasurable_energyTrunc hσ n)
       have hG : StronglyMeasurable[ℱ.predictable] g' :=
-        (measurable_stopFactor hρ).stronglyMeasurable.mul qSm
+        (measurable_stopFactor hρ).stronglyMeasurable.mul (stronglyMeasurable_energyTrunc hψ n)
       have hP : f' =ᵐ[trimMeasureT (μ := μ) T ℱ] g' := by
         refine hF.ae_eq_trim_of_stronglyMeasurable ℱ.predictable_le_prod hG ?_
         have hSet : MeasurableSet {p | f' p = g' p} := measurableSet_eq_fun
@@ -395,7 +395,8 @@ theorem localItoMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
         by_cases hp : t ≤ ρ ω
         · have hle : t ≤ τ ω ∧ t ≤ energyStop T σ n ω ∧ t ≤ energyStop T ψ n ω := by
             simpa only [ρ, le_min_iff] using hp
-          simp [f', g', stopFactor_apply, hp, energyTrunc, stochInterval, hle, hω t ht hle.1]
+          simp [f', g', stopFactor_apply, hp, energyTrunc, mem_stochIcc_zero_coe, hle,
+            hω t ht hle.1]
         · simp [f', g', stopFactor_apply, hp]
       filter_upwards [hP] with p hp hle
       simpa [f', g', stopFactor_apply, hle] using hp

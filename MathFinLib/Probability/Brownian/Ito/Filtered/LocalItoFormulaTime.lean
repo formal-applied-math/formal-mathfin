@@ -6,7 +6,6 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
-public import MathFinLib.Probability.Analysis.PartialDerivatives
 public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
 
@@ -636,20 +635,16 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 
 /-- **Itô's formula in time and space, `C^{1,2}` test.** `f_t`, `f_x i` and `f_xx i k` are the
 continuous derivatives of `f` along the time direction, the `i`-th coordinate, and of `f_x i`
-along the `k`-th coordinate. The formula holds for every predictable family of finite pathwise
-energy agreeing almost surely with `f_x i (s,Y_s) bᵢⱼ`; `exists_gradient_localState` provides
-one. -/
+along the `k`-th coordinate (`HasC12On`). The formula holds for every predictable family of finite
+pathwise energy agreeing almost surely with `f_x i (s,Y_s) bᵢⱼ`; `exists_gradient_localState`
+provides one. -/
 theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
-    (hf_t : ∀ p, HasLineDerivAt ℝ f (f_t p) p (1, 0))
-    (hf_x : ∀ i p, HasLineDerivAt ℝ f (f_x i p) p (0, Pi.single i 1))
-    (hf_xx : ∀ i k p, HasLineDerivAt ℝ (f_x i) (f_xx i k p) p (0, Pi.single k 1))
-    (hfc : Continuous f) (hf_tc : Continuous f_t) (hf_xc : ∀ i, Continuous (f_x i))
-    (hf_xxc : ∀ i k, Continuous (f_xx i k)) {g : ι → J → ℝ≥0 → Ω → ℝ}
+    (hf : HasC12On f f_t f_x f_xx univ) {g : ι → J → ℝ≥0 → Ω → ℝ}
     (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j)) :
     let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
       fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
@@ -662,29 +657,17 @@ theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
               * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure
         + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω := by
   intro hL Y hgEq
-  -- on each time slice the partial derivatives of second order are continuous
-  have hs (s : ℝ) := contDiff_two_of_hasLineDerivAt (g := fun x ↦ f (s, x))
-    (g' := fun i x ↦ f_x i (s, x)) (g'' := fun i k x ↦ f_xx i k (s, x))
-    (fun i x ↦ by simpa [HasLineDerivAt] using hf_x i (s, x)) (fun i ↦ by fun_prop)
-    (fun i k x ↦ by simpa [HasLineDerivAt] using hf_xx i k (s, x)) fun i k ↦ by fun_prop
-  have h1 (s : ℝ) (i : ι) (x : ι → ℝ) : pd (fun x ↦ f (s, x)) i x = f_x i (s, x) := (hs s).2.1 i x
-  have h2 (s : ℝ) (i k : ι) (x : ι → ℝ) : pd2 (fun x ↦ f (s, x)) i k x = f_xx k i (s, x) :=
-    (hs s).2.2 i k x
-  have hC : IsC12On f f_t univ T :=
-    { continuousOn := hfc.continuousOn
-      hasDerivAt := fun s _ x _ ↦ by
-        have h := hf_t (s, x)
-        rw [HasLineDerivAt, ← sub_self s] at h
-        simpa using h.comp_sub_const s s
-      continuousOn_deriv := hf_tc.continuousOn
-      contDiffOn := fun s _ ↦ (hs s).1.contDiffOn
-      continuousOn_pd := fun i ↦ by simpa only [h1] using (hf_xc i).continuousOn
-      continuousOn_pd2 := fun i k ↦ by simpa only [h2] using (hf_xxc k i).continuousOn }
+  obtain ⟨hC, hd⟩ := (hf.mono (V := Icc 0 (T : ℝ) ×ˢ univ) (subset_univ _)).isC12On isOpen_univ
+  have hT {s : ℝ≥0} (hs : s ≤ T) : (s : ℝ) ∈ Icc 0 (T : ℝ) :=
+    ⟨s.2, NNReal.coe_le_coe.2 hs⟩
   filter_upwards [ito_formula_localState_of_isC12On h0 hB hBc hy ha haCont hb hbCont isOpen_univ hC
-    hg (.of_forall fun _ _ _ ↦ mem_univ _) (by simpa only [h1] using hgEq)] with ω h t ht
+    hg (.of_forall fun _ _ _ ↦ mem_univ _) (hgEq.mono fun ω h i j s hs ↦
+      (h i j s hs).trans (congrArg (· * _) ((hd s (hT hs) _ (mem_univ _)).1 i).symm))]
+    with ω h t ht
   rw [h t ht]
-  refine congrArg (_ + · + _) (setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_)
-  simp only [h1, h2]
+  refine congrArg (_ + · + _) (setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_)
+  simp only [(hd s (hT (hs.2.trans ht)) _ (mem_univ _)).1,
+    (hd s (hT (hs.2.trans ht)) _ (mem_univ _)).2]
   rw [Finset.sum_comm]
   exact congrArg (_ + 1 / 2 * ·) (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦
     congrArg (_ * ·) (Finset.sum_congr rfl fun m _ ↦ mul_comm _ _))
@@ -697,11 +680,7 @@ theorem exists_isLocalMartingale_of_localState_time_drift_eq_zero (h0 : nullsAlg
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
-    (hf_t : ∀ p, HasLineDerivAt ℝ f (f_t p) p (1, 0))
-    (hf_x : ∀ i p, HasLineDerivAt ℝ f (f_x i p) p (0, Pi.single i 1))
-    (hf_xx : ∀ i k p, HasLineDerivAt ℝ (f_x i) (f_xx i k p) p (0, Pi.single k 1))
-    (hfc : Continuous f) (hf_tc : Continuous f_t) (hf_xc : ∀ i, Continuous (f_x i))
-    (hf_xxc : ∀ i k, Continuous (f_xx i k)) {S : ℝ≥0} (hST : S ≤ T) :
+    (hf : HasC12On f f_t f_x f_xx univ) {S : ℝ≥0} (hST : S ≤ T) :
     let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
       fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
     let Y := localState hB y a hL
@@ -715,15 +694,15 @@ theorem exists_isLocalMartingale_of_localState_time_drift_eq_zero (h0 : nullsAlg
         = f (((min t S : ℝ≥0) : ℝ), fun i ↦ Y i (min t S) ω) - f (0, fun i ↦ y i ω) := by
   intro hL Y hdrift
   obtain ⟨g, hg, hgEq⟩ := exists_gradient_localState (T := T) h0 hB hBc hy ha haCont hb hbCont
-    hf_xc
+    fun i ↦ continuousOn_univ.1 (hf.continuousOn_space i)
   obtain ⟨M, hMc, hMa, hM, hMeq⟩ := exists_isLocalMartingale_sum_localItoMod (μ := μ) h0
     (κ := ι × J) (W := fun k ↦ B k.2) (σ := fun k ↦ g k.1 k.2) (fun k ↦ hB.filtered k.2)
     (fun k ↦ hBc k.2) (fun k ↦ hg k.1 k.2)
   refine ⟨fun t ↦ M (min t S), fun ω ↦ (hMc ω).comp (continuous_id.min continuous_const),
     fun t ↦ (hMa (min t S)).mono (ℱ.mono (min_le_left t S)),
     isLocalMartingale_min_const hM hMc S, ?_⟩
-  filter_upwards [ito_formula_localState_c12 h0 hB hBc hy ha haCont hb hbCont hf_t hf_x hf_xx hfc
-    hf_tc hf_xc hf_xxc hg hgEq, hMeq, hdrift] with ω h hm hd t
+  filter_upwards [ito_formula_localState_c12 h0 hB hBc hy ha haCont hb hbCont hf hg hgEq, hMeq,
+    hdrift] with ω h hm hd t
   have hS : min t S ≤ S := min_le_right _ _
   have ht : min t S ≤ T := hS.trans hST
   have hz : ∫ s in Set.Ioc 0 (min t S), (f_t ((s : ℝ), fun k ↦ Y k s ω)
