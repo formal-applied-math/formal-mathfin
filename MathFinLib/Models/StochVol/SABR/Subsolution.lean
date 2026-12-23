@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -17,7 +17,9 @@ of `FibreRate`. The function
 
 is a subsolution where `|x| ≤ 1` and `G₊ + G₋ ≤ G₀`. The bump keeps the ratio in the tube, where the
 rate of the moment is almost maximal, and `G₀ - G₊ - G₋` keeps the radius in a window that moves at
-the speed of the slope of the rate. The two rates are compared at the same ratio, so the window does
+the speed of the slope of the rate. The orders are `l ± 1` because the ratios `G_± / G₀` are then
+`N ^ (± 1 / 2)` times a function of time: `G₊ + G₋ < G₀` puts the radius between two such functions.
+The two rates are compared at the same ratio, so the window does
 not widen with the oscillation of the rate over the tube.
 
 The part of the tube where `G₊ + G₋ < G₀` has compact closure in the set where the forward is
@@ -30,10 +32,11 @@ the tail from below, at every order `l` for which the tube is valid.
 * `Tube`: the model parameters, the order `l`, the inverse width `q` and the final centre `sb`.
 * `Tube.Valid`: the relations between the parameters under which `u` is a subsolution.
 * `Tube.sub`: the function `u`.
-* `Tube.support`: the part of the tube where `G₊ + G₋ < G₀`, for times in `(-1, T + 1)`.
+* `Tube.domain`: the part of the tube where `G₊ + G₋ < G₀`, for times in `(-1, T + 1)`.
 
 ## Main results
 
+* `product_drift_nonneg`: the inequality between the rates that makes `u` a subsolution.
 * `Tube.Valid.sub_drift_nonneg`: `u` is a subsolution.
 * `Tube.Valid.sub_start`: `u = 1 / 2` at the start.
 * `Tube.Valid.exists_isCompact`: this set is in a compact set on which the forward is positive.
@@ -58,28 +61,7 @@ open MeasureTheory Filter Topology
 open MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal
 
-variable {β ρ ν α l : ℝ} {x : Fin 3 → ℝ}
-
-/-- The exponential in time of a function with derivative `A'`, times a power of the radius: its
-rate is `A' + ν² fibreRate`, and its noise is a multiple of the noise of the radius. -/
-theorem hasIto_timeRadius (hβ1 : β < 1) (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hα : 0 < α)
-    (hx : 0 < x 0) {A A' : ℝ → ℝ} {A'' : ℝ} (hA : ContDiffAt ℝ 2 A (x 2))
-    (h1 : ∀ t, HasDerivAt A (A' t) t) (h2 : HasDerivAt A' A'' (x 2)) (l : ℝ) :
-    HasIto (sabrDrift x) (sabrNoise β ρ ν α x)
-      (fun y ↦ Real.exp (A (y 2)) * radiusSq β ρ ν α y ^ (l / 2)) x
-      ((A' (x 2) + ν ^ 2 * fibreRate (-ρ) (singularDrift β) l (ratio β ν α x))
-        * (Real.exp (A (x 2)) * radiusSq β ρ ν α x ^ (l / 2)))
-      (fun m ↦ Real.exp (A (x 2)) * (l / 2 * (radiusSq β ρ ν α x ^ (l / 2) / radiusSq β ρ ν α x))
-        * ![2 * (1 - ρ ^ 2) * volOf α ν x ^ 2 / ν,
-          2 * orthogonalWeight ρ * volOf α ν x * (lamperti β x - ρ * volOf α ν x / ν)] m) := by
-  refine ((hasIto_time (β := β) (ρ := ρ) (ν := ν) (α := α) (x := x)
-    (ψ := fun t ↦ Real.exp (A t)) (ψ' := fun t ↦ Real.exp (A t) * A' t) hA.exp
-    (Eventually.of_forall fun t ↦ (h1 t).exp) ((h1 _).exp.mul h2)).mul
-    (hasIto_radius hβ1 hρ hν hα hx l)).congr ?_ fun m ↦ ?_
-  · simp only [zero_mul, Finset.sum_const_zero, add_zero]
-    ring
-  · simp only [mul_zero, add_zero]
-    ring
+variable {x : Fin 3 → ℝ}
 
 /-- The linear and exponentially saturating exponents in time of the subsolution. -/
 def growth (a c d q t : ℝ) : ℝ := a + c * t + d * ((1 - Real.exp (-q * t)) / q)
@@ -92,9 +74,23 @@ private lemma hasDerivAt_growth {q : ℝ} (hq : q ≠ 0) (a c d t : ℝ) :
     (((h1.const_sub 1).div_const q).const_mul d)).congr_deriv ?_
   field_simp
 
+private lemma growth_zero (a c d q : ℝ) : growth a c d q 0 = a := by simp [growth]
+
 private lemma contDiff_growth (a c d q : ℝ) : ContDiff ℝ 2 (growth a c d q) := by
   unfold growth
   fun_prop
+
+/-- The estimate behind `Tube.Valid.sub_drift_nonneg`. Take `φ G` with `G = g₀ - g₁ - g₂` and
+orthogonal noises, let `d` be the drift of `φ` and `r₀, r₁, r₂` the rates of the `gᵢ`. If `d` is at
+least `-R φ` and `r₀` is at least `R`, `r₁` and `r₂`, then the drift of the product is nonnegative
+where `G` is. -/
+theorem product_drift_nonneg {φ d R r₀ r₁ r₂ g₀ g₁ g₂ : ℝ} (hφ : 0 ≤ φ) (h₁ : 0 ≤ g₁)
+    (h₂ : 0 ≤ g₂) (hG : 0 ≤ g₀ - g₁ - g₂) (hd : 0 ≤ d + R * φ) (hR : R ≤ r₀) (hr₁ : r₁ ≤ r₀)
+    (hr₂ : r₂ ≤ r₀) :
+    0 ≤ φ * (r₀ * g₀ + -1 * (r₁ * g₁) + -1 * (r₂ * g₂)) + (g₀ + -1 * g₁ + -1 * g₂) * d := by
+  linarith only [mul_nonneg hG hd, mul_nonneg (mul_nonneg hφ hG) (sub_nonneg.2 hR),
+    mul_nonneg (mul_nonneg hφ h₁) (sub_nonneg.2 hr₁),
+    mul_nonneg (mul_nonneg hφ h₂) (sub_nonneg.2 hr₂)]
 
 /-- The model parameters, the order `l` of the moment, the inverse width `q` of the tube, and its
 final centre `sb`. -/
@@ -160,19 +156,17 @@ def A (m : ℝ) : ℝ → ℝ :=
 /-- The centre of the tube. -/
 def center (t : ℝ) : ℝ := D.sb + (D.s₀ - D.sb) * Real.exp (-D.q * t)
 
-/-- The position in the tube; the tube is `|pos| < 1`. -/
-def pos (x : Fin 3 → ℝ) : ℝ := D.q * (ratio D.β D.ν D.α x - D.center (x 2))
+/-- The position in the tube; the tube is `|offset| < 1`. -/
+def offset (x : Fin 3 → ℝ) : ℝ := D.q * (ratio D.β D.ν D.α x - D.center (x 2))
 
 /-- The bump that keeps the ratio in the tube. -/
-def bump (x : Fin 3 → ℝ) : ℝ := (1 - D.pos x ^ 2) ^ 2
+def bump (x : Fin 3 → ℝ) : ℝ := (1 - D.offset x ^ 2) ^ 2
 
 /-- The main term `G₀`. -/
-def G₀ (x : Fin 3 → ℝ) : ℝ :=
-  Real.exp (D.A₀ (x 2)) * radiusSq D.β D.ρ D.ν D.α x ^ (D.l / 2)
+def G₀ : (Fin 3 → ℝ) → ℝ := timeMoment D.β D.ρ D.ν D.α D.A₀ D.l
 
 /-- The terms `G₊` and `G₋`, for `m = 1` and `m = -1`. -/
-def G (m : ℝ) (x : Fin 3 → ℝ) : ℝ :=
-  Real.exp (D.A m (x 2)) * radiusSq D.β D.ρ D.ν D.α x ^ ((D.l + m) / 2)
+def G (m : ℝ) : (Fin 3 → ℝ) → ℝ := timeMoment D.β D.ρ D.ν D.α (D.A m) (D.l + m)
 
 /-- The subsolution `u = (1 - x²)² (G₀ - G₊ - G₋)`. -/
 def sub (x : Fin 3 → ℝ) : ℝ := D.bump x * (D.G₀ x - D.G 1 x - D.G (-1) x)
@@ -197,24 +191,24 @@ theorem ρ_sq (hD : D.Valid) : D.ρ ^ 2 < 1 := by nlinarith [hD.ρ_gt, hD.ρ_non
 theorem N_pos (hD : D.Valid) (x : Fin 3 → ℝ) : 0 < radiusSq D.β D.ρ D.ν D.α x :=
   radiusSq_pos hD.ρ_sq hD.ν_pos hD.α_pos x
 
-theorem inTube (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.pos x| ≤ 1) :
+theorem inTube (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.offset x| ≤ 1) :
     InTube D.s₀ D.q D.sb (Real.exp (-D.q * x 2)) (ratio D.β D.ν D.α x) where
   nonneg := (Real.exp_pos _).le
   le_one := Real.exp_le_one_iff.2 (by nlinarith [hD.param.q_pos])
   mem := by
     have hq := hD.param.q_pos
-    rw [pos, abs_mul, abs_of_pos hq, center] at hw
+    rw [offset, abs_mul, abs_of_pos hq, center] at hw
     rwa [le_div_iff₀' hq]
 
 /-- Drift and noise of the bump. -/
 theorem hasIto_bump (hD : D.Valid) (hx : 0 < x 0) :
     HasIto (sabrDrift x) (sabrNoise D.β D.ρ D.ν D.α x) D.bump x
-      (-4 * D.pos x * (1 - D.pos x ^ 2) * (D.q * (D.ν ^ 2 * (ratio D.β D.ν D.α x + -D.ρ
+      (-4 * D.offset x * (1 - D.offset x ^ 2) * (D.q * (D.ν ^ 2 * (ratio D.β D.ν D.α x + -D.ρ
           - singularDrift D.β / ratio D.β D.ν D.α x)
           + D.q * ((D.s₀ - D.sb) * Real.exp (-D.q * x 2))))
-        + (12 * D.pos x ^ 2 - 4) / 2 * (D.q ^ 2 * (D.ν ^ 2
+        + (12 * D.offset x ^ 2 - 4) / 2 * (D.q ^ 2 * (D.ν ^ 2
           * (1 + 2 * -D.ρ * ratio D.β D.ν D.α x + ratio D.β D.ν D.α x ^ 2))))
-      (fun m ↦ -4 * D.pos x * (1 - D.pos x ^ 2) * D.q
+      (fun m ↦ -4 * D.offset x * (1 - D.offset x ^ 2) * D.q
         * ![D.ν * (D.ρ - ratio D.β D.ν D.α x), D.ν * orthogonalWeight D.ρ] m) := by
   have hr : orthogonalWeight D.ρ ^ 2 = 1 - D.ρ ^ 2 := Real.sq_sqrt (by linarith [hD.ρ_sq])
   have hc (t : ℝ) : HasDerivAt (fun t ↦ -D.center t)
@@ -243,9 +237,9 @@ theorem hasIto_bump (hD : D.Valid) (hx : 0 < x 0) :
     (by fun_prop) (Eventually.of_forall hψ1) (hψ2 _)
   refine hφ.congr ?_ fun m ↦ ?_
   · simp only [← sub_eq_add_neg, add_zero, Fin.sum_univ_two, Matrix.cons_val_one,
-      Matrix.cons_val_zero, mul_pow, hr, pos]
+      Matrix.cons_val_zero, mul_pow, hr, offset]
     ring
-  · simp only [← sub_eq_add_neg, add_zero, pos]
+  · simp only [← sub_eq_add_neg, add_zero, offset]
     ring
 
 theorem hasIto_G₀ (hD : D.Valid) (hx : 0 < x 0) : ∃ c, HasIto (sabrDrift x)
@@ -254,7 +248,7 @@ theorem hasIto_G₀ (hD : D.Valid) (hx : 0 < x 0) : ∃ c, HasIto (sabrDrift x)
       * fibreRate (-D.ρ) (singularDrift D.β) D.l (ratio D.β D.ν D.α x)) * D.G₀ x)
     (fun m ↦ c * ![2 * (1 - D.ρ ^ 2) * volOf D.α D.ν x ^ 2 / D.ν, 2 * orthogonalWeight D.ρ
       * volOf D.α D.ν x * (lamperti D.β x - D.ρ * volOf D.α D.ν x / D.ν)] m) :=
-  ⟨_, hasIto_timeRadius hD.β_lt hD.ρ_sq hD.ν_pos hD.α_pos hx (contDiff_growth _ _ _ _).contDiffAt
+  ⟨_, hasIto_timeMoment hD.β_lt hD.ρ_sq hD.ν_pos hD.α_pos hx (contDiff_growth _ _ _ _).contDiffAt
     (hasDerivAt_growth hD.param.q_pos.ne' _ _ _)
     (((hasDerivAt_const_mul (-D.q)).exp.const_mul _).const_add _) D.l⟩
 
@@ -265,12 +259,12 @@ theorem hasIto_G (hD : D.Valid) (hx : 0 < x 0) (m : ℝ) : ∃ c, HasIto (sabrDr
       * fibreRate (-D.ρ) (singularDrift D.β) (D.l + m) (ratio D.β D.ν D.α x)) * D.G m x)
     (fun j ↦ c * ![2 * (1 - D.ρ ^ 2) * volOf D.α D.ν x ^ 2 / D.ν, 2 * orthogonalWeight D.ρ
       * volOf D.α D.ν x * (lamperti D.β x - D.ρ * volOf D.α D.ν x / D.ν)] j) :=
-  ⟨_, hasIto_timeRadius hD.β_lt hD.ρ_sq hD.ν_pos hD.α_pos hx (contDiff_growth _ _ _ _).contDiffAt
+  ⟨_, hasIto_timeMoment hD.β_lt hD.ρ_sq hD.ν_pos hD.α_pos hx (contDiff_growth _ _ _ _).contDiffAt
     (hasDerivAt_growth hD.param.q_pos.ne' _ _ _)
     (((hasDerivAt_const_mul (-D.q)).exp.const_mul _).const_add _) (D.l + m)⟩
 
 /-- The rate of the main term is at least the cost of the bump. -/
-theorem R_le (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.pos x| ≤ 1) :
+theorem R_le (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.offset x| ≤ 1) :
     D.R ≤ D.c₀ + D.ν ^ 2 * D.K₁ * D.l ^ 2 * Real.exp (-D.q * x 2) + D.ν ^ 2
       * fibreRate (-D.ρ) (singularDrift D.β) D.l (ratio D.β D.ν D.α x) := by
   have h1 := mul_le_mul_of_nonneg_left ((hD.inTube ht hw).fibreRate_ge hD.param) (sq_nonneg D.ν)
@@ -281,7 +275,7 @@ theorem R_le (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.pos x| ≤ 1) :
   linarith
 
 /-- The rates of the terms of order `l ± 1` are at most the rate of the main term. -/
-theorem rate_le (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.pos x| ≤ 1) {m : ℝ} (hm : |m| = 1) :
+theorem rate_le (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.offset x| ≤ 1) {m : ℝ} (hm : |m| = 1) :
     D.c₀ - m * (D.ν ^ 2 * D.slope) - D.ν ^ 2 * D.K₂ * (1 + D.l / D.q)
       + (D.ν ^ 2 * D.K₁ * D.l ^ 2 - D.ν ^ 2 * D.K₂ * D.l) * Real.exp (-D.q * x 2) + D.ν ^ 2
       * fibreRate (-D.ρ) (singularDrift D.β) (D.l + m) (ratio D.β D.ν D.α x)
@@ -322,14 +316,11 @@ theorem rate_le (hD : D.Valid) (ht : 0 ≤ x 2) (hw : |D.pos x| ≤ 1) {m : ℝ}
   rw [h5]
   linarith
 
-theorem G₀_pos (hD : D.Valid) (x : Fin 3 → ℝ) : 0 < D.G₀ x :=
-  mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (hD.N_pos x) _)
-
 theorem G_pos (hD : D.Valid) (m : ℝ) (x : Fin 3 → ℝ) : 0 < D.G m x :=
-  mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (hD.N_pos x) _)
+  timeMoment_pos hD.ρ_sq hD.ν_pos hD.α_pos _ _ x
 
 /-- **The function `u` is a subsolution** in the tube, where `G₊ + G₋ ≤ G₀`. -/
-theorem sub_drift_nonneg (hD : D.Valid) (hx : 0 < x 0) (ht : 0 ≤ x 2) (hw : |D.pos x| ≤ 1)
+theorem sub_drift_nonneg (hD : D.Valid) (hx : 0 < x 0) (ht : 0 ≤ x 2) (hw : |D.offset x| ≤ 1)
     (hG : 0 ≤ D.G₀ x - D.G 1 x - D.G (-1) x) :
     0 ≤ generator (sabrDrift x) (fun i k ↦ ∑ m, sabrNoise D.β D.ρ D.ν D.α x i m
       * sabrNoise D.β D.ρ D.ν D.α x k m) D.sub x := by
@@ -343,7 +334,7 @@ theorem sub_drift_nonneg (hD : D.Valid) (hx : 0 < x 0) (ht : 0 ≤ x 2) (hw : |D
     rw [sub]
     ring
   rw [e, hu.drift]
-  have horth : ∑ m, (-4 * D.pos x * (1 - D.pos x ^ 2) * D.q
+  have horth : ∑ m, (-4 * D.offset x * (1 - D.offset x ^ 2) * D.q
         * ![D.ν * (D.ρ - ratio D.β D.ν D.α x), D.ν * orthogonalWeight D.ρ] m)
       * (a * ![2 * (1 - D.ρ ^ 2) * volOf D.α D.ν x ^ 2 / D.ν, 2 * orthogonalWeight D.ρ
           * volOf D.α D.ν x * (lamperti D.β x - D.ρ * volOf D.α D.ν x / D.ν)] m
@@ -352,40 +343,13 @@ theorem sub_drift_nonneg (hD : D.Valid) (hx : 0 < x 0) (ht : 0 ≤ x 2) (hw : |D
         + -1 * (a₂ * ![2 * (1 - D.ρ ^ 2) * volOf D.α D.ν x ^ 2 / D.ν, 2 * orthogonalWeight D.ρ
           * volOf D.α D.ν x * (lamperti D.β x - D.ρ * volOf D.α D.ν x / D.ν)] m)) = 0 := by
     rw [← noise_orthogonal (β := D.β) (x := x) hD.ρ_sq.le hD.ν_pos hD.α_pos
-      (-4 * D.pos x * (1 - D.pos x ^ 2) * D.q * (a - a₁ - a₂))]
+      (-4 * D.offset x * (1 - D.offset x ^ 2) * D.q * (a - a₁ - a₂))]
     exact Finset.sum_congr rfl fun m _ ↦ by ring
   rw [horth, add_zero]
   have hb := (hD.inTube ht hw).bump_drift_nonneg hD.param hD.ν_pos
-    (x := D.pos x) ((sq_le_one_iff_abs_le_one _).2 hw)
-  have hR := hD.R_le ht hw
-  have hr1 := hD.rate_le ht hw (m := 1) abs_one
-  have hr2 := hD.rate_le ht hw (m := -1) (by simp)
-  have hφ0 : 0 ≤ D.bump x := sq_nonneg _
-  have hφe : (1 - D.pos x ^ 2) ^ 2 = D.bump x := rfl
-  have hRe : InTube.tubeConst (singularDrift D.β) D.s₀ D.ν * D.q ^ 2 = D.R := rfl
-  rw [hφe, hRe] at hb
-  have g1 := (hD.G_pos 1 x).le
-  have g2 := (hD.G_pos (-1) x).le
-  revert hb hR hr1 hr2
-  generalize D.c₀ + D.ν ^ 2 * D.K₁ * D.l ^ 2 * Real.exp (-D.q * x 2) + D.ν ^ 2
-      * fibreRate (-D.ρ) (singularDrift D.β) D.l (ratio D.β D.ν D.α x) = r₀
-  generalize D.c₀ - 1 * (D.ν ^ 2 * D.slope) - D.ν ^ 2 * D.K₂ * (1 + D.l / D.q)
-      + (D.ν ^ 2 * D.K₁ * D.l ^ 2 - D.ν ^ 2 * D.K₂ * D.l) * Real.exp (-D.q * x 2) + D.ν ^ 2
-      * fibreRate (-D.ρ) (singularDrift D.β) (D.l + 1) (ratio D.β D.ν D.α x) = r₁
-  generalize D.c₀ - -1 * (D.ν ^ 2 * D.slope) - D.ν ^ 2 * D.K₂ * (1 + D.l / D.q)
-      + (D.ν ^ 2 * D.K₁ * D.l ^ 2 - D.ν ^ 2 * D.K₂ * D.l) * Real.exp (-D.q * x 2) + D.ν ^ 2
-      * fibreRate (-D.ρ) (singularDrift D.β) (D.l + -1) (ratio D.β D.ν D.α x) = r₂
-  generalize -4 * D.pos x * (1 - D.pos x ^ 2) * (D.q * (D.ν ^ 2 * (ratio D.β D.ν D.α x + -D.ρ
-          - singularDrift D.β / ratio D.β D.ν D.α x)
-          + D.q * ((D.s₀ - D.sb) * Real.exp (-D.q * x 2))))
-        + (12 * D.pos x ^ 2 - 4) / 2 * (D.q ^ 2 * (D.ν ^ 2
-          * (1 + 2 * -D.ρ * ratio D.β D.ν D.α x + ratio D.β D.ν D.α x ^ 2))) = d
-  intro hb hR hr1 hr2
-  have t1 := mul_nonneg hG hb
-  have t2 := mul_nonneg (mul_nonneg hφ0 hG) (sub_nonneg.2 hR)
-  have t3 := mul_nonneg (mul_nonneg hφ0 g1) (sub_nonneg.2 hr1)
-  have t4 := mul_nonneg (mul_nonneg hφ0 g2) (sub_nonneg.2 hr2)
-  linarith only [t1, t2, t3, t4]
+    (x := D.offset x) ((sq_le_one_iff_abs_le_one _).2 hw)
+  exact product_drift_nonneg (sq_nonneg _) (hD.G_pos 1 x).le (hD.G_pos (-1) x).le hG hb
+    (hD.R_le ht hw) (hD.rate_le ht hw abs_one) (hD.rate_le ht hw (by simp))
 
 theorem contDiffAt_sub (hD : D.Valid) (hx : 0 < x 0) : ContDiffAt ℝ 2 D.sub x := by
   obtain ⟨a, h0⟩ := hD.hasIto_G₀ hx
@@ -394,44 +358,44 @@ theorem contDiffAt_sub (hD : D.Valid) (hx : 0 < x 0) : ContDiffAt ℝ 2 D.sub x 
   exact (hD.hasIto_bump hx).contDiffAt.mul
     ((h0.contDiffAt.sub h1.contDiffAt).sub h2.contDiffAt)
 
+/-- The main term by the logarithm of the radius, `log N / 2`. -/
+theorem G₀_eq (hD : D.Valid) (x : Fin 3 → ℝ) :
+    D.G₀ x = Real.exp (D.A₀ (x 2) + D.l * (Real.log (radiusSq D.β D.ρ D.ν D.α x) / 2)) :=
+  timeMoment_eq hD.ρ_sq hD.ν_pos hD.α_pos _ _ x
+
+theorem G_eq (hD : D.Valid) (m : ℝ) (x : Fin 3 → ℝ) : D.G m x
+    = Real.exp (D.A m (x 2) + (D.l + m) * (Real.log (radiusSq D.β D.ρ D.ν D.α x) / 2)) :=
+  timeMoment_eq hD.ρ_sq hD.ν_pos hD.α_pos _ _ x
+
 /-- At the start the ratio is at the centre of the tube. -/
-theorem pos_start : D.pos D.start = 0 := by
+theorem offset_start : D.offset D.start = 0 := by
   have h2 : D.start 2 = 0 := rfl
-  rw [pos, center, h2, mul_zero, Real.exp_zero, s₀]
+  rw [offset, center, h2, mul_zero, Real.exp_zero, s₀]
   ring
 
 theorem G₀_start (hD : D.Valid) : D.G₀ D.start = 1 := by
   have h2 : D.start 2 = 0 := rfl
-  rw [G₀, h2, A₀, growth, mul_zero, mul_zero, Real.exp_zero, sub_self, zero_div, mul_zero,
-    Real.rpow_def_of_pos (hD.N_pos _), ← Real.exp_add, n₀]
-  convert Real.exp_zero using 2
-  ring
+  rw [hD.G₀_eq, h2, A₀, growth_zero, n₀, neg_add_cancel, Real.exp_zero]
 
 theorem G_start (hD : D.Valid) (m : ℝ) : D.G m D.start = 1 / 4 := by
   have h2 : D.start 2 = 0 := rfl
-  rw [G, h2, A, growth, mul_zero, mul_zero, Real.exp_zero, sub_self, zero_div, mul_zero,
-    Real.rpow_def_of_pos (hD.N_pos _), ← Real.exp_add, n₀]
-  have e : (1 : ℝ) / 4 = Real.exp (-Real.log 4) := by
-    rw [Real.exp_neg, Real.exp_log (by norm_num)]
-    norm_num
-  rw [e]
-  congr 1
-  ring
+  rw [hD.G_eq, h2, A, growth_zero, n₀, sub_add_cancel, Real.exp_neg, Real.exp_log (by norm_num),
+    one_div]
 
 theorem sub_start (hD : D.Valid) : D.sub D.start = 1 / 2 := by
-  rw [sub, bump, pos_start, hD.G₀_start, hD.G_start, hD.G_start]
+  rw [sub, bump, offset_start, hD.G₀_start, hD.G_start, hD.G_start]
   norm_num
 
 end Valid
 
-/-! ### The support and the bound for a given order -/
+/-! ### The domain and the bound for a given order -/
 
 variable {D}
 
 /-- The part of the tube where `G₊ + G₋ < G₀`, for times in `(-1, T + 1)`. The subsolution `u` is
 positive there. -/
-def support (D : Tube) (T : ℝ) : Set (Fin 3 → ℝ) :=
-  {x | 0 < x 0 ∧ |D.pos x| < 1 ∧ D.G 1 x + D.G (-1) x < D.G₀ x ∧ -1 < x 2 ∧ x 2 < T + 1}
+def domain (D : Tube) (T : ℝ) : Set (Fin 3 → ℝ) :=
+  {x | 0 < x 0 ∧ |D.offset x| < 1 ∧ D.G 1 x + D.G (-1) x < D.G₀ x ∧ -1 < x 2 ∧ x 2 < T + 1}
 
 /-- The state as a function of the ratio, of the logarithm of the radius and of time. -/
 def chart (D : Tube) (y : ℝ × ℝ × ℝ) : Fin 3 → ℝ :=
@@ -441,53 +405,23 @@ def chart (D : Tube) (y : ℝ × ℝ × ℝ) : Fin 3 → ℝ :=
 
 namespace Valid
 
-theorem continuous_lamperti (hD : D.Valid) : Continuous (lamperti D.β) := by
-  unfold lamperti stateOfFwd
-  exact ((continuous_apply 0).rpow_const fun _ ↦ Or.inr (by linarith [hD.β_lt])).div_const _
-
-theorem continuous_ratio (hD : D.Valid) : Continuous (ratio D.β D.ν D.α) := by
-  unfold ratio
-  exact (continuous_const.mul hD.continuous_lamperti).mul
-    ((continuous_volOf _ _).inv₀ fun y ↦ (volOf_pos hD.α_pos _ y).ne')
-
-theorem continuous_radiusSq (hD : D.Valid) : Continuous (radiusSq D.β D.ρ D.ν D.α) := by
-  have h1 := hD.continuous_lamperti
-  have h2 := continuous_volOf D.α D.ν
-  unfold radiusSq
-  fun_prop
-
-theorem continuous_pos (hD : D.Valid) : Continuous D.pos := by
-  have h1 := hD.continuous_ratio
-  unfold pos center
+theorem continuous_offset (hD : D.Valid) : Continuous D.offset := by
+  have h1 := continuous_ratio (ν := D.ν) hD.β_lt hD.α_pos
+  unfold offset center
   fun_prop
 
 theorem continuous_G₀ (hD : D.Valid) : Continuous D.G₀ :=
-  (((contDiff_growth _ _ _ _).continuous.comp (continuous_apply 2)).rexp).mul
-    (hD.continuous_radiusSq.rpow_const fun y ↦ Or.inl (hD.N_pos y).ne')
+  continuous_timeMoment hD.β_lt hD.ρ_sq hD.ν_pos hD.α_pos (contDiff_growth _ _ _ _).continuous _
 
 theorem continuous_G (hD : D.Valid) (m : ℝ) : Continuous (D.G m) :=
-  (((contDiff_growth _ _ _ _).continuous.comp (continuous_apply 2)).rexp).mul
-    (hD.continuous_radiusSq.rpow_const fun y ↦ Or.inl (hD.N_pos y).ne')
+  continuous_timeMoment hD.β_lt hD.ρ_sq hD.ν_pos hD.α_pos (contDiff_growth _ _ _ _).continuous _
 
-theorem isOpen_support (hD : D.Valid) (T : ℝ) : IsOpen (D.support T) :=
+theorem isOpen_domain (hD : D.Valid) (T : ℝ) : IsOpen (D.domain T) :=
   (isOpen_lt continuous_const (continuous_apply 0)).inter <|
-    (isOpen_lt hD.continuous_pos.abs continuous_const).inter <|
+    (isOpen_lt hD.continuous_offset.abs continuous_const).inter <|
     (isOpen_lt ((hD.continuous_G 1).add (hD.continuous_G (-1))) hD.continuous_G₀).inter <|
     (isOpen_lt continuous_const (continuous_apply 2)).inter
       (isOpen_lt (continuous_apply 2) continuous_const)
-
-/-- The radius is the exponential of `log N / 2`; the powers in terms of its logarithm. -/
-theorem G₀_eq (hD : D.Valid) (x : Fin 3 → ℝ) :
-    D.G₀ x = Real.exp (D.A₀ (x 2) + D.l * (Real.log (radiusSq D.β D.ρ D.ν D.α x) / 2)) := by
-  rw [G₀, Real.rpow_def_of_pos (hD.N_pos x), ← Real.exp_add]
-  congr 1
-  ring
-
-theorem G_eq (hD : D.Valid) (m : ℝ) (x : Fin 3 → ℝ) : D.G m x
-    = Real.exp (D.A m (x 2) + (D.l + m) * (Real.log (radiusSq D.β D.ρ D.ν D.α x) / 2)) := by
-  rw [G, Real.rpow_def_of_pos (hD.N_pos x), ← Real.exp_add]
-  congr 1
-  ring
 
 /-- Where `G₊ + G₋ ≤ G₀`, the logarithm of the radius is in the window from `A₋ - A₀` to
 `A₀ - A₊`. -/
@@ -500,12 +434,12 @@ theorem window (hD : D.Valid) (hG : D.G 1 x + D.G (-1) x ≤ D.G₀ x) :
   constructor <;> linarith
 
 /-- In the tube the centre is at least `s̄`, so the ratio is at least `s̄ / 2`. -/
-theorem half_le_ratio (hD : D.Valid) (hw : |D.pos x| ≤ 1) : D.sb / 2 ≤ ratio D.β D.ν D.α x := by
+theorem half_le_ratio (hD : D.Valid) (hw : |D.offset x| ≤ 1) : D.sb / 2 ≤ ratio D.β D.ν D.α x := by
   have P := hD.param
   have h1 := (abs_le.1 hw).1
   have h2 : 0 ≤ (D.s₀ - D.sb) * Real.exp (-D.q * x 2) :=
     mul_nonneg (sub_nonneg.2 P.le_start) (Real.exp_pos _).le
-  rw [pos, center] at h1
+  rw [offset, center] at h1
   have h3 := P.two_le
   by_contra hlt
   rw [not_le] at hlt
@@ -555,10 +489,10 @@ theorem chart_eq (hD : D.Valid) (hx : 0 < x 0) :
     ring
   · rfl
 
-/-- **The support lies in a compact subset of `{F > 0}`** on which the ratio is in the closed tube
+/-- **The domain lies in a compact subset of `{F > 0}`** on which the ratio is in the closed tube
 and the radius in its closed window. -/
-theorem exists_isCompact (hD : D.Valid) (T : ℝ) : ∃ K, IsCompact K ∧ D.support T ⊆ K ∧
-    ∀ x ∈ K, 0 < x 0 ∧ |D.pos x| ≤ 1 ∧ D.G 1 x + D.G (-1) x ≤ D.G₀ x := by
+theorem exists_isCompact (hD : D.Valid) (T : ℝ) : ∃ K, IsCompact K ∧ D.domain T ⊆ K ∧
+    ∀ x ∈ K, 0 < x 0 ∧ |D.offset x| ≤ 1 ∧ D.G 1 x + D.G (-1) x ≤ D.G₀ x := by
   have P := hD.param
   have hA (m : ℝ) : Continuous fun t ↦ D.A₀ t - D.A m t :=
     (contDiff_growth _ _ _ _).continuous.sub (contDiff_growth _ _ _ _).continuous
@@ -569,10 +503,10 @@ theorem exists_isCompact (hD : D.Valid) (T : ℝ) : ∃ K, IsCompact K ∧ D.sup
   set S := D.sb + (D.s₀ - D.sb) * Real.exp D.q + 1 / D.q
   set B : Set (ℝ × ℝ × ℝ) := Set.Icc (D.sb / 2) S ×ˢ Set.Icc (-C₂) C₁ ×ˢ Set.Icc (-1) (T + 1)
   have hB : IsCompact B := isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
-  have hcl : IsClosed {x : Fin 3 → ℝ | |D.pos x| ≤ 1 ∧ D.G 1 x + D.G (-1) x ≤ D.G₀ x} :=
-    (isClosed_le hD.continuous_pos.abs continuous_const).inter
+  have hcl : IsClosed {x : Fin 3 → ℝ | |D.offset x| ≤ 1 ∧ D.G 1 x + D.G (-1) x ≤ D.G₀ x} :=
+    (isClosed_le hD.continuous_offset.abs continuous_const).inter
       (isClosed_le ((hD.continuous_G 1).add (hD.continuous_G (-1))) hD.continuous_G₀)
-  refine ⟨D.chart '' B ∩ {x | |D.pos x| ≤ 1 ∧ D.G 1 x + D.G (-1) x ≤ D.G₀ x},
+  refine ⟨D.chart '' B ∩ {x | |D.offset x| ≤ 1 ∧ D.G 1 x + D.G (-1) x ≤ D.G₀ x},
     (hB.image hD.continuous_chart).inter_right hcl, ?_, ?_⟩
   · rintro x ⟨hx, hw, hG, ht1, ht2⟩
     refine ⟨⟨_, ⟨⟨hD.half_le_ratio hw.le, ?_⟩, ⟨?_, ?_⟩, ht1.le, ht2.le⟩, hD.chart_eq hx⟩,
@@ -581,7 +515,7 @@ theorem exists_isCompact (hD : D.Valid) (T : ℝ) : ∃ K, IsCompact K ∧ D.sup
       have h2 : Real.exp (-D.q * x 2) ≤ Real.exp D.q :=
         Real.exp_le_exp.2 (by nlinarith [P.q_pos])
       have h3 := mul_le_mul_of_nonneg_left h2 (sub_nonneg.2 P.le_start)
-      rw [pos, ← lt_div_iff₀' P.q_pos, center] at h1
+      rw [offset, ← lt_div_iff₀' P.q_pos, center] at h1
       change ratio D.β D.ν D.α x ≤ S
       linarith
     · have h1 := (hD.window hG.le).1
@@ -601,8 +535,8 @@ theorem exists_isCompact (hD : D.Valid) (T : ℝ) : ∃ K, IsCompact K ∧ D.sup
       ^ (1 / (1 - D.β))
     positivity
 
-/-- In the support the Lamperti coordinate is at least the radius times `s̄ / (2 + s̄)`. -/
-theorem lamperti_ge (hD : D.Valid) (hw : |D.pos x| ≤ 1) :
+/-- In the tube the Lamperti coordinate is at least the radius times `s̄ / (2 + s̄)`. -/
+theorem lamperti_ge (hD : D.Valid) (hw : |D.offset x| ≤ 1) :
     Real.exp (Real.log (radiusSq D.β D.ρ D.ν D.α x) / 2) * (D.sb / (2 + D.sb))
       ≤ lamperti D.β x := by
   have hsb := hD.param.hsb
@@ -642,18 +576,18 @@ theorem half_le (hD : D.Valid) (hF : IsAbsorbedSABR h hZc hβ hρ D.ν D.α D.f�
       * μ.real {ω | D.f₀ * Real.exp k < F T ω} := by
   obtain ⟨K, hK, hVK, hKp⟩ := hD.exists_isCompact T
   have hU : IsOpen {x : Fin 3 → ℝ | 0 < x 0} := isOpen_lt continuous_const (continuous_apply 0)
-  have hV := hD.isOpen_support T
-  have hstart : D.start ∈ D.support T := by
-    refine ⟨hD.f₀_pos, by simp [pos_start], ?_, ?_, ?_⟩
+  have hV := hD.isOpen_domain T
+  have hstart : D.start ∈ D.domain T := by
+    refine ⟨hD.f₀_pos, by simp [offset_start], ?_, ?_, ?_⟩
     · rw [hD.G₀_start, hD.G_start, hD.G_start]
       norm_num
     · change (-1 : ℝ) < 0
       norm_num
     · change (0 : ℝ) < T + 1
       positivity
-  have hbump (x : Fin 3 → ℝ) (hw : |D.pos x| ≤ 1) : D.bump x ≤ 1 := by
+  have hbump (x : Fin 3 → ℝ) (hw : |D.offset x| ≤ 1) : D.bump x ≤ 1 := by
     have h1 := (sq_le_one_iff_abs_le_one _).2 hw
-    have h2 := sq_nonneg (D.pos x)
+    have h2 := sq_nonneg (D.offset x)
     rw [bump]
     nlinarith
   have key := (hF.isSolutionIn hZc').le_mul_measureReal
@@ -685,9 +619,9 @@ theorem half_le (hD : D.Valid) (hF : IsAbsorbedSABR h hZc hβ hρ D.ν D.α D.f�
       (hF.nonneg T ω)).1 ?_
     rw [stateOfFwd_mul_exp hD.f₀_pos.le]
     exact h2
-  · -- on the compact the subsolution vanishes outside the support
+  · -- on the compact the subsolution is at most zero outside the domain
     obtain ⟨hx0, hw, hG⟩ := hKp x hx
-    have h0 : D.pos x ^ 2 = 1 ∨ D.G₀ x - D.G 1 x - D.G (-1) x = 0 := by
+    have h0 : D.offset x ^ 2 = 1 ∨ D.G₀ x - D.G 1 x - D.G (-1) x = 0 := by
       by_contra hne
       rw [not_or] at hne
       refine hxV ⟨hx0, lt_of_le_of_ne hw fun h1 ↦ hne.1 ?_, lt_of_le_of_ne hG fun h1 ↦ hne.2 ?_,

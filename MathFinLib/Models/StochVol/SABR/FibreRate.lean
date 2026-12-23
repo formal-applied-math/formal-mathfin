@@ -14,9 +14,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 For the SABR forward `F` with exponent `β`, volatility of volatility `ν` and correlation `-p`, the
 ratio `s = ν X / a` of the Lamperti coordinate `X = F ^ (1 - β) / (1 - β)` to the volatility `a` is
-an autonomous diffusion, and the logarithmic radius `log √(X² + 2 p X a / ν + (a / ν)²)` is Gaussian
-given the path of `s`. Its exponential moment of order `l` grows at the rate
-`ν² * fibreRate p b l s` with `b = β / (2 (1 - β))`.
+an autonomous diffusion. Cao and Huang use that the logarithmic radius
+`log √(X² + 2 p X a / ν + (a / ν)²)` is Gaussian given the path of `s`, so that its exponential
+moment of order `l` grows at the rate `ν² * fibreRate p b l s` with `b = β / (2 (1 - β))`. That is
+not proved here. The library uses `fibreRate` only as the drift rate of `N ^ (l / 2)`, with `N` the
+squared radius (`hasIto_radius`).
 
 This file has the deterministic part of the upper bound on the right tail: a bound for the rate,
 uniform in `s > 0`, with the term of order `l ^ (3 / 2)` that the singular drift produces, and the
@@ -66,9 +68,6 @@ noncomputable def leadingCoeff (β ν ρ T : ℝ) : ℝ := (1 - β) ^ 2 / (2 * �
 `-log P(F_T > f₀ eᵏ)`, for `ρ ≤ 0`. It vanishes for `ρ = 0`. -/
 noncomputable def singularCoeff (β ν ρ T : ℝ) : ℝ :=
   √(2 * β) * (1 - β) * |ρ| / (ν * (1 - ρ ^ 2) * √T)
-
-theorem singularDrift_pos {β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) : 0 < singularDrift β :=
-  div_pos hβ (by linarith)
 
 theorem leadingCoeff_pos {β ν ρ T : ℝ} (hβ1 : β < 1) (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hT : 0 < T) :
     0 < leadingCoeff β ν ρ T := by
@@ -244,7 +243,8 @@ private lemma abs_sub_le (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb E
     |s - sb| ≤ s₀ * E + 1 / q :=
   abs_le.2 ⟨by linarith [h.neg_width_le P, mul_nonneg P.s₀_pos.le h.nonneg], h.sub_le P⟩
 
-theorem le_start (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb E s) : s ≤ 3 * s₀ := by
+theorem le_three_mul_start (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb E s) :
+    s ≤ 3 * s₀ := by
   have h1 := (abs_le.1 h.mem).2
   nlinarith [P.width_le, P.le_start, P.hsb,
     mul_nonneg (sub_nonneg.2 P.le_start) (sub_nonneg.2 h.le_one)]
@@ -345,6 +345,11 @@ def slopeConst (p b s₀ : ℝ) : ℝ :=
     + ((1 + b) * (1 + 3 * s₀ * (2 + 3 * s₀)) + 8 * b / (1 - p ^ 2) + b * (2 + 3 * s₀)
       + (2 + 3 * s₀) ^ 2 * ((2 + b) * (8 * b / (1 - p ^ 2)) + 3 * b * s₀))
 
+theorem slopeConst_nonneg (hb : 0 ≤ b) (hs₀ : 0 ≤ s₀) (hr : 0 < 1 - p ^ 2) :
+    0 ≤ slopeConst p b s₀ := by
+  rw [slopeConst]
+  positivity
+
 /-- **The slope of the rate in the order `l`.** The value `(1 - p²) l - 3 g₀` with
 `g₀ = p (1 - p²) l s̄` is the same for the whole tube up to the error. -/
 theorem abs_slope_sub_le (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb E s) {κ : ℝ}
@@ -364,7 +369,7 @@ theorem abs_slope_sub_le (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb E
   have hs₀ := P.s₀_pos
   have hq := P.q_pos
   have hE := h.nonneg
-  have hs3 := h.le_start P
+  have hs3 := h.le_three_mul_start P
   set c := 2 + 3 * s₀ with hc
   set z := 2 * p * s + s ^ 2 with hz
   set B := 8 * b / (1 - p ^ 2) with hB
@@ -489,7 +494,7 @@ private lemma abs_drift_le (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb
   have h3 : (s₀ - sb) * E ≤ s₀ := by
     nlinarith [h.le_one, P.hsb, mul_nonneg (sub_nonneg.2 P.le_start) (sub_nonneg.2 h.le_one)]
   have h4 : |s + p - b / s| ≤ (3 * s₀ + 1 + b) * q := by
-    have := h.le_start P
+    have := h.le_three_mul_start P
     have := P.hp1
     have := P.hp
     rw [abs_le]
@@ -521,7 +526,7 @@ theorem bump_drift_nonneg (P : TubeParam p b s₀ l q sb) (h : InTube s₀ q sb 
   set Q := 1 + 2 * p * s + s ^ 2 with hQ
   have hQ1 : 1 ≤ Q := by rw [hQ]; nlinarith [mul_nonneg hp hs.le, sq_nonneg s]
   have hQm : Q ≤ (1 + 3 * s₀) ^ 2 := by
-    have h1 := h.le_start P
+    have h1 := h.le_three_mul_start P
     have h2 : Q ≤ (1 + s) ^ 2 := by rw [hQ]; nlinarith [P.hp1]
     exact h2.trans (pow_le_pow_left₀ (by positivity) (by linarith) 2)
   set y := 1 - x ^ 2 with hy

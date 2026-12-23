@@ -1240,7 +1240,7 @@
       "mathematical_status": "solved",
       "known_results": [
         "Leading k^2 coefficient proved (same paper); k^{3/2} term supported only by two formal calculations (Legendre inversion; angular-path conditioning).",
-        "For every absorbed solution, on any filtered probability space whose two Brownian motions have continuous paths, and for -1 < rho <= 0, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k); the process exists and is pathwise unique (proved in this repository)."
+        "For 0 < beta < 1, -1 < rho <= 0 and nu, alpha, f_0, T > 0, and for every absorbed solution on any filtered probability space whose two Brownian motions have continuous paths, -ln P(k) = c_- k^2 + c_{3/2} k^{3/2} + O(k^{4/3}), for P(F_T >= f_0 e^k) and for P(F_T > f_0 e^k). Solutions are pathwise unique, and one exists when F_0 contains the null sets (proved in this repository)."
       ],
       "sources": [
         {
@@ -1281,7 +1281,7 @@
         "nearby_results_checked": [
           "Adversarial check 2026-11-19: survives. arXiv date is 2026-10-03 (not 11-07; v2 later). Needs SDE/Brownian motion machinery; not finite-dimensional."
         ],
-        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The constant in the first version of this record was wrong and is corrected. Not decided here: the order of the next term, for which the formal calculation in the paper suggests k^{5/4}."
+        "conclusion": "Solved: the conjecture holds, with the constant of the paper. The constant in the first version of this record was wrong and is corrected. Not decided here: the size of the remainder. The formal calculation in the paper has an error O(k^{5/4}), and the proof here gives O(k^{4/3})."
       },
       "related_problems": [],
       "history": [

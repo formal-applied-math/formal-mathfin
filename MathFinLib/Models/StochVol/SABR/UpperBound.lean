@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -72,27 +72,21 @@ theorem IsAbsorbedSABR.tail_le_exp (hF : IsAbsorbedSABR h hZc hβ hρ ν α f₀
   set c := ν ^ 2 * rateBound (-ρ) (singularDrift β) l with hc
   set y : Fin 3 → ℝ := ![f₀, 0, 0] with hy
   have hy0 : 0 < y 0 := hf₀
-  set g : (Fin 3 → ℝ) → ℝ := fun x ↦ Real.exp (-c * x 2) * radiusSq β ρ ν α x ^ (l / 2) with hg
-  have hgI {x : Fin 3 → ℝ} (hx : 0 < x 0) := (hasIto_time (β := β) (ρ := ρ) (ν := ν) (α := α)
-    (x := x) (ψ := fun t ↦ Real.exp (-c * t)) (ψ' := fun t ↦ Real.exp (-c * t) * -c)
-    (ψ'' := Real.exp (-c * x 2) * -c * -c) (by fun_prop)
-    (Eventually.of_forall fun t ↦ by simpa using ((hasDerivAt_id t).const_mul (-c)).exp)
-    (by simpa using (((hasDerivAt_id (x 2)).const_mul (-c)).exp).mul_const (-c))).mul
-    (hasIto_radius hβ1 hρ2 hν hα hx l)
+  set g : (Fin 3 → ℝ) → ℝ := timeMoment β ρ ν α (fun t ↦ -c * t) l with hg
+  have hgI {x : Fin 3 → ℝ} (hx : 0 < x 0) := hasIto_timeMoment hβ1 hρ2 hν hα hx
+    (A := fun t ↦ -c * t) (A' := fun _ ↦ -c) (by fun_prop) (fun _ ↦ hasDerivAt_const_mul (-c))
+    (hasDerivAt_const _ _) l
   have hN (x : Fin 3 → ℝ) := radiusSq_pos (β := β) hρ2 hν hα x
   have hU : IsOpen {x : Fin 3 → ℝ | 0 < x 0} := isOpen_lt continuous_const (continuous_apply 0)
   have key := (hF.isSolutionIn hZc').lintegral_le
     (IsBrownianFamily.continuous_pair hZc hZc') hU hy0 (g := g) (fun x hx ↦ (hgI hx).contDiffAt)
-    (fun x _ ↦ mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg (hN x).le _)) fun x hx ↦ by
+    (fun x _ ↦ (timeMoment_pos hρ2 hν hα _ _ x).le) fun x hx ↦ by
       rw [(hgI hx).drift]
       have h1 := fibreRate_le (neg_nonneg.2 hρ0) (by linarith) hb (ratio_pos hβ1 hν hα hx)
         (l := l) (by rwa [neg_sq])
       have h2 : ν ^ 2 * fibreRate (-ρ) (singularDrift β) l (ratio β ν α x) ≤ c :=
         mul_le_mul_of_nonneg_left h1 (sq_nonneg ν)
-      have h3 : 0 ≤ Real.exp (-c * x 2) * radiusSq β ρ ν α x ^ (l / 2) :=
-        mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg (hN x).le _)
-      simp only [zero_mul, Finset.sum_const_zero, add_zero]
-      nlinarith [mul_nonneg h3 (sub_nonneg.2 h2)]
+      exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (timeMoment_pos hρ2 hν hα _ _ x).le
   -- on the event the forward is not absorbed, and the radius is large
   set X₀ := lamperti β y with hX₀
   have hX₀p : 0 < X₀ := lamperti_pos hβ1 hy0
@@ -120,7 +114,7 @@ theorem IsAbsorbedSABR.tail_le_exp (hF : IsAbsorbedSABR h hZc hβ hρ ν α f₀
           ring
       _ ≤ _ := Real.rpow_le_rpow (sq_nonneg _) h4 (by linarith)
   have hgy : g y = √(radiusSq β ρ ν α y) ^ l := by
-    simp only [hg]
+    simp only [hg, timeMoment]
     rw [show y 2 = 0 from rfl, mul_zero, Real.exp_zero, one_mul, Real.sqrt_eq_rpow,
       ← Real.rpow_mul (hN y).le]
     congr 1

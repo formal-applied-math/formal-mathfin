@@ -15,9 +15,10 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 /-!
 # The absorbed SABR process exists and is unique
 
-For `β ∈ [0, 1)`, `|ρ| ≤ 1`, any `ν` and `α`, and `f₀ > 0`, a process with `IsAbsorbedSABR` exists,
-and two such processes for the same Brownian motions with continuous paths agree almost surely at
-all times in `[0, T]`. The transform `X = F ^ (1 - β) / (1 - β)` turns the equation into
+For `β ∈ [0, 1)`, `|ρ| ≤ 1`, any `ν` and `α`, and `f₀ > 0`, a process with `IsAbsorbedSABR` exists
+when `ℱ 0` contains the null sets, and two such processes for the same Brownian motions with
+continuous paths agree almost surely at all times in `[0, T]`. The transform
+`X = F ^ (1 - β) / (1 - β)` turns the equation into
 
 `dX = σ dW - b σ² / X dt`, `b = β / (2 (1 - β))`,
 
@@ -32,11 +33,10 @@ and uniqueness up to the first zero is standard by localization (Cao and Huang, 
 proof here is the one for the ordinary equation.
 
 `IsAbsorbedSABR` asks for a process that is adapted and continuous on *every* path. The Itô
-integral `M` is only almost surely continuous, so an exceptional null set has to be moved, and this
-needs information at time zero. The hypothesis is that `M` has a version that is adapted and
-continuous on every path; it holds as soon as the null sets are in `ℱ 0`. A filtration without them
-can be enlarged by them, and the two Brownian motions stay a Brownian family. For a filtration
-without the null sets existence is proved only from such a version.
+integral `M` is only almost surely continuous. The proof changes `M` on a null set, and uses the
+null sets in `ℱ 0` to keep it adapted. `exists_isAbsorbedSABR_of_version` assumes instead that
+`M` has a version that is adapted and continuous on every path. A filtration without the null sets
+can be enlarged by them, and the two Brownian motions stay a Brownian family.
 
 ## Main results
 

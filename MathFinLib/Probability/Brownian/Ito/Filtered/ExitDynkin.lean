@@ -227,11 +227,8 @@ theorem le_integral_exit (hX : IsSolutionIn hB hA hS U T y X)
             (fun ω ↦ (hS i j).comp (hX.continuous ω))) i s ω) ∂timeMeasure := by
       refine setIntegral_nonneg measurableSet_Ioc fun s hs ↦ ?_
       rw [← h3 hs.2]
-      have h6 := hfg _ (hmem ω hs.2)
-      have h7 : generator (A (X s ω)) (fun i k ↦ ∑ m, S (X s ω) i m * S (X s ω) k m) f (X s ω)
-          = generator (A (X s ω)) (fun i k ↦ ∑ m, S (X s ω) i m * S (X s ω) k m) g (X s ω) := by
-        rw [generator_eq, generator_eq, h6.fderiv.fderiv_eq (𝕜 := ℝ), h6.fderiv_eq]
-      exact (hd _ (hmem ω hs.2) (hD ω s (hs.2.trans (exitCap_le X V ω)))).trans_eq h7.symm
+      exact (hd _ (hmem ω hs.2) (hD ω s (hs.2.trans (exitCap_le X V ω)))).trans_eq
+        (generator_congr _ _ (hfg _ (hmem ω hs.2))).symm
     linarith
   refine ⟨hfi.congr (ae_of_all _ heq), ?_⟩
   calc g y = ∫ ω, (g y + M ω) ∂μ := by
@@ -291,23 +288,18 @@ theorem lintegral_le (hX : IsSolutionIn hB hA hS U T y X)
     obtain ⟨n, hn⟩ := E.exists_mem ⟨y, hy⟩
     exact ⟨n, _, hn, rfl⟩
   let G : ℕ → Ω → ℝ≥0∞ := fun n ω ↦ ENNReal.ofReal (g (X (exitCap T X (V n) ω) ω))
-  have hGle (n : ℕ) (hn : n₀ ≤ n) : ∫⁻ ω, G n ω ∂μ ≤ ENNReal.ofReal (g y) := by
+  have hG (n : ℕ) (hn : n₀ ≤ n) : AEMeasurable (G n) μ ∧ ∫⁻ ω, G n ω ∂μ ≤ ENNReal.ofReal (g y) := by
     have hyK := hKm hn hn₀
     obtain ⟨hi, hle⟩ := hX.le_integral_exit (g := fun z ↦ -g z) hBc hU (hV n) (hK n) (hVK n)
       (hKU n) hyK (D := Set.univ) (fun _ _ _ ↦ trivial) (fun x hx ↦ (hg x hx).neg) fun x hx _ ↦ by
         rw [generator_neg]; exact neg_nonneg.2 (hd x (hKU n hx))
     rw [integral_neg, neg_le_neg_iff] at hle
     have hi' : Integrable (fun ω ↦ g (X (exitCap T X (V n) ω) ω)) μ := by simpa using hi.neg
+    refine ⟨hi'.aestronglyMeasurable.aemeasurable.ennreal_ofReal, ?_⟩
     rw [← ofReal_integral_eq_lintegral_ofReal hi' (ae_of_all _ fun ω ↦ hg0 _ (hKU n
       (mem_of_le_exitCap (hX.continuous ω) (hK n).isClosed (hVK n)
         ((hX.initial ω).symm ▸ hyK) le_rfl)))]
     exact ENNReal.ofReal_le_ofReal hle
-  have hGm (n : ℕ) (hn : n₀ ≤ n) : AEMeasurable (G n) μ := by
-    have hyK := hKm hn hn₀
-    exact (hX.le_integral_exit (g := fun z ↦ -g z) hBc hU (hV n) (hK n) (hVK n)
-      (hKU n) hyK (D := Set.univ) (fun _ _ _ ↦ trivial) (fun x hx ↦ (hg x hx).neg) fun x hx _ ↦ by
-        rw [generator_neg]; exact neg_nonneg.2 (hd x (hKU n hx))).1.neg.aestronglyMeasurable
-          |>.aemeasurable.congr (ae_of_all _ fun ω ↦ by simp) |>.ennreal_ofReal
   -- a path that stays in `U` stays in one of the compacts
   have hev (ω : Ω) (hω : ∀ s ≤ T, X s ω ∈ U) :
       ∀ᶠ n in atTop, G (n + n₀) ω = ENNReal.ofReal (g (X T ω)) := by
@@ -335,11 +327,11 @@ theorem lintegral_le (hX : IsSolutionIn hB hA hS U T y X)
             ((hev ω hω).mono fun n hn ↦ hn.symm))).ge
     _ ≤ ∫⁻ ω, liminf (fun n ↦ G (n + n₀) ω) atTop ∂μ := setLIntegral_le_lintegral _ _
     _ ≤ liminf (fun n ↦ ∫⁻ ω, G (n + n₀) ω ∂μ) atTop :=
-        lintegral_liminf_le' fun n ↦ hGm _ (Nat.le_add_left _ _)
+        lintegral_liminf_le' fun n ↦ (hG _ (Nat.le_add_left _ _)).1
     _ ≤ ENNReal.ofReal (g y) := by
         refine liminf_le_of_le (by isBoundedDefault) fun b hb ↦ ?_
         obtain ⟨n, hn⟩ := hb.exists
-        exact hn.trans (hGle _ (Nat.le_add_left _ _))
+        exact hn.trans (hG _ (Nat.le_add_left _ _)).2
 
 end IsSolutionIn
 end MathFinLib.FilteredIto.CommonIto
