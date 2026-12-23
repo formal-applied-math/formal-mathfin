@@ -43,3 +43,14 @@ own process has your model login and nothing else of your environment. It cannot
 comment, push or change the verifier.
 
 The issue's text is public input. The agent is told to treat it as data, and the limits above hold if it does not.
+
+## The open lab
+
+```bash
+python3 -m tools.solver.lab ~/solver --out preview/lab --preview   # then open preview/lab/index.html
+```
+
+One room for each issue, with what the agent said, what the verifier refused and what the reader found, and the
+agent's report. Its commands, their output, its reasoning and this machine's paths are never written there. A
+`note.txt` beside a refusal is shown under it, for example when the verifier was wrong. **The command publishes
+nothing.**

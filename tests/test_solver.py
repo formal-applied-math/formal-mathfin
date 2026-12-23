@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from tools.replay import author, engine, integrate, records
-from tools.solver import pick, shell, solve
+from tools.solver import lab, pick, shell, solve
 from tools.verify import blueprint_issues as bi
 
 FRONTIER = '[[node]]\nlabel = "thm:a"\ntitle = "A"\n\n[[node]]\nlabel = "thm:b"\ntitle = "B"\n'
@@ -258,3 +258,23 @@ def test_the_picker_offers_open_unclaimed_issues_that_stand_on_proved_nodes():
     assert [(i.number, n) for i, n in pick.ready(issues, nodes, {8})] == [(2, 1), (1, 0), (7, 0)]
     theirs = issue(9, "thm:a", pr=True, body="closes #1")
     assert [i.number for i, _ in pick.ready([*issues, theirs], nodes, {8})] == [7]
+
+
+def test_the_lab_shows_what_was_said_and_nothing_private(tmp_path):
+    root = tmp_path / "home/7"
+    say = lambda t, *parts: json.dumps(dict(type="assistant", timestamp=t, message=dict(content=list(parts))))  # noqa: E731
+    solve.write(root / "turns/1.events", "\n".join([
+        say("2026-12-23T10:00:00Z", dict(type="thinking", thinking="secret plan"),
+            dict(type="tool_use", name="shell", input=dict(command="cat hidden"))),
+        json.dumps(dict(type="user", message=dict(content="output of hidden"))),
+        say("2026-12-23T10:01:00Z", dict(type="text", text=f"Edited `{root}/src/MathFinLib/A.lean`, not /home/me/x, asked a@b.org."
+                                         ' <script>alert(1)</script> [go](https://e.org/"onclick="x)')), '{"cut']))
+    solve.write(root / "checks/1/refused.txt", "Two rows are stale\n\n+ docker run /var/secret")
+    solve.write(root / "checks/1/note.txt", "Our mistake.")
+    solve.write(root / "tools/issue.md", "# a title\n\nbody")
+    solve.write(root / "src/REPORT.md", "ready\n\n# What is proved\n")
+    solve.write(root / "state.json", json.dumps(state(issue=7)))
+    assert lab.build(tmp_path / "home", tmp_path / "out") == 1
+    text = "".join(p.read_text().partition("<main")[2] for p in (tmp_path / "out").iterdir())
+    assert all(x in text for x in ("<code>MathFinLib/A.lean</code>", "Two rows are stale", "Our mistake", "What is proved"))
+    assert not any(x in text for x in ("secret", "hidden", "/home/me", "a@b.org", str(tmp_path), "<script>alert", 'href="https://e.org'))
