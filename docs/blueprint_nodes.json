@@ -8265,4 +8265,40 @@
   "latexEnv": "theorem",
   "label": "thm:fourier-call-price",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Fourier/FourierCallPrice.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Fourier/FourierCallPrice.lean"},
+ {"uses": [],
+  "title": "The optimal dividend problem of several insurers",
+  "text":
+  "Insurers $i=1,\\dots,n$ have initial surplus $x_i$, premium rate $p_i$ and\n  dividend weight $a_i$. Claims with i.i.d. vectors of any law on $[0,\\infty)^n$ arrive with i.i.d.\n  $\\mathrm{Exp}(\\lambda)$ waiting times. A strategy is an adapted, nondecreasing,\n  right-continuous cumulated dividend $L$, covered by the surplus until the first claim that makes\n  a surplus negative, and constant from then on. The value of $x$ is the supremum over all\n  strategies of $\\mathbb E\\sum_i a_i\\int_{[0,\\infty)}e^{-cs}\\,dL^i_s$. A penalty at ruin and\n  switching to another business are not included.",
+  "name": "MathFinLib.DividendModel.value",
+  "module": "MathFinLib.Insurance.OptimalDividends.Model",
+  "line": 247,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:optimal-dividend-problem",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/Model.lean"},
+ {"uses": ["def:optimal-dividend-problem"],
+  "title": "Waiting on the free boundary of the dividend problem",
+  "text":
+  "Two insurers have premium rates $1$ and $17$, equal weights, and discount and\n  claim rate $1$. A claim costs the first $2$ and the second an $\\mathrm{Exp}(1)$ amount. For\n  $0<T<1/250$ let $t=\\tfrac12\\log\\bigl(1+(e^{17T}-e^{-2T})/19-(1-e^{-2T})/2\\bigr)$. The point\n  $(2-t,\\ \\log 8-17(T+t))$ is on the boundary between the region in which the second insurer pays\n  a lump and the region in which both wait. An optimal strategy from there exists, and each one\n  pays nothing before the time $t>0$ and the first claim. So it pays no lump at once and does not\n  stay on the boundary.",
+  "name": "MathFinLib.DividendModel.twoInsurers_isWaitingBoundaryPoint",
+  "module": "MathFinLib.Insurance.OptimalDividends.ExponentialClaims",
+  "line": 403,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dividend-boundary-waiting",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/ExponentialClaims.lean"},
+ {"uses": ["def:optimal-dividend-problem", "def:poisson-process"],
+  "title": "The dividend problem along a Poisson process",
+  "text":
+  "Let $N$ be a Poisson process of rate $\\lambda$, and let the claims be i.i.d.\n  with the claim law of the model and independent of $N$. The optimal value is the supremum over\n  all strategies of the expected discounted weighted dividends along the interarrival times of $N$\n  and these claims.",
+  "name": "MathFinLib.DividendModel.value_eq_iSup_lintegral",
+  "module": "MathFinLib.Insurance.OptimalDividends.FirstClaim",
+  "line": 796,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dividend-value-poisson",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/FirstClaim.lean"}]

@@ -30,6 +30,7 @@ public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
+public import MathFinLibExamples.Applications.DividendWait
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.EarningsGap
@@ -142,6 +143,8 @@ Each application states what the library supplies and what it does not.
   amount.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
   maturity.
+* `Applications.DividendWait`: two insurers on the boundary of the region in which one of them pays a
+  dividend at once; on a piece of it every optimal strategy pays nothing for a positive time.
 * `Applications.DriftSampleSize`: shows that sampling a Brownian log price more often does not
   sharpen its drift estimate and that 800 years at 20% volatility put it within 0.02 with
   probability 95%.

@@ -4000,6 +4000,13 @@
       "input_hash": "16cb8e74afa1add5b66ffa6ee375ab3085e4ebaa490c495cddeb91c9816f2364",
       "verified_at_commit": "d3bdacc"
     },
+    "mf-dividend-boundary-waiting": {
+      "benchmark_file": "actuarial.json",
+      "date": "2026-12-23",
+      "elapsed_s": 3.9,
+      "input_hash": "84f584971030f8a1a4b71945f6a87070b4ea92c5d511af883907d78bb7d34fe6",
+      "verified_at_commit": "6437131c4"
+    },
     "mf-dividend-process-layer": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
@@ -6995,6 +7002,13 @@
       "elapsed_s": 2.0,
       "input_hash": "97f61d13c5ae8c9085b800467e57c29acac7484a4cce8074a7bf464375350460",
       "verified_at_commit": "d3bdacc"
+    },
+    "mf-optimal-dividend-problem": {
+      "benchmark_file": "actuarial.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.1,
+      "input_hash": "dce5f600d90de72da47ade26a1aa09d96b04ccea2bc0c1a3a8664a1d4f7c93f8",
+      "verified_at_commit": "6437131c4"
     },
     "mf-ou-hermite-modes-decay": {
       "benchmark_file": "interest_rates.json",

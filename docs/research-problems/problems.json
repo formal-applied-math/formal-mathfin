@@ -1112,7 +1112,8 @@
       "known_results": [
         "Gerber 1969, Azcue-Muler: d=1 band strategies.",
         "Albrecher-Azcue-Muler (AAP 2017, arXiv 1505.03980): two insurers, value function smallest viscosity supersolution, curve strategies numerically optimal in an example.",
-        "Azcue-Muler (arXiv 1804.02547): n-dim switching problem, convergent numerical scheme, verification result; conjectures for optimal local control on boundaries."
+        "Azcue-Muler (arXiv 1804.02547): n-dim switching problem, convergent numerical scheme, verification result; conjectures for optimal local control on boundaries.",
+        "Two companies, no ruin penalty and no switching, a fixed claim size for company 1 and exponential claims for company 2, under explicit conditions on the numbers: on a piece of the free boundary of company 2 every optimal strategy pays nothing before a positive time and the first claim, and the premiums carry the surplus into the waiting region (Lean proof by axknxla). So a rate that keeps the surplus on the boundary, or a lump sum, does not describe every boundary point. The examples of Azcue and Muler have other claim laws and an option to merge, and are not decided. Azcue, Muler and Palmowski (arXiv 1603.07019, section 6) describe a control of this kind from numerical results."
       ],
       "sources": [
         {
@@ -1141,6 +1142,15 @@
           "locator": "Theorem 4.1 (local rule), Theorem 7.1 and Corollary 7.3 (dividend measures)",
           "role": "partial_result",
           "finding": "States a local rule for the control at the boundary, given the value function, and models with smooth data and a chosen ruin penalty in which, from a given initial state, the only optimal dividend payments before the first claim follow a prescribed measure on a fixed time interval, so that a rate and countably many lump sums are not enough in general. The paper says that its conclusions do not determine the curves in the two numerical examples of Azcue and Muler. We read the statement and did not check the proof."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.DividendModel.exists_mem_frontier_not_lump_not_slide",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Insurance/OptimalDividends/ExponentialClaims.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Insurance/OptimalDividends/ExponentialClaims.lean",
+          "role": "partial_result",
+          "finding": "Kernel-checked Lean proof by axknxla (#954) that at a point of the free boundary the only optimal control can be to pay nothing. Liu's preprint was public first, by a day; the Lean proof is later and independent of it. An explicit model with two companies has a piece of the boundary with this property (DividendModel.twoInsurers_isWaitingBoundaryPoint), and so has every model with a fixed claim size for company 1 and exponential claims for company 2, under explicit conditions on the numbers (DividendModel.HasExponentialClaims.exists_isWaitingBoundaryPoint). The value function is computed near these points (DividendModel.IsWaitingArc.value_eq_arcGain), so no regularity is assumed. Liu's preprint states models with a chosen ruin penalty in which the optimal dividend payments before the first claim follow a prescribed measure. The Lean model has no ruin penalty, and its optimal strategies pay nothing before a positive time and the first claim. Not covered: the boundaries in the two examples of Azcue and Muler, other points of the boundary, and the shape of the regions in general."
         }
       ],
       "review": {
@@ -1159,7 +1169,7 @@
           "reinsurance multi-line 2002.03295",
           "Adversarial check 2026-11-19: survives. Soft open problem (conjecture from numerics, no crisp statement). Not suitable for Lean as stated."
         ],
-        "conclusion": "Kept open. Azcue and Muler (2018) state the question. Liu (2026, preliminary draft) gives a local rule in terms of the value function and does not determine the boundaries in their two examples."
+        "conclusion": "Kept open. Azcue and Muler (2018) state the question. Liu (2026, preliminary draft) gives a local rule in terms of the value function and does not determine the boundaries in their two examples. Lean proof by axknxla (2026): waiting can be the only optimal control at a boundary point, so the rate-or-lump description does not hold at every point of every free boundary; the two examples are not covered."
       },
       "related_problems": [],
       "history": [
@@ -1181,7 +1191,12 @@
         {
           "date": "2026-12-23",
           "status": "open",
-          "reason": "Source added: a preprint of Z. Liu (22 December 2026) on the local control at the boundary. The wording of the statement is corrected: the conjecture of Azcue and Muler is about the boundaries in their two examples. axknxla argued in issue #549 that the earlier wording of this record, as a description of every boundary point, is false, with an example that is not checked here. The example does not refute the conjecture of Azcue and Muler."
+          "reason": "Source added: a preprint of Z. Liu (22 December 2026) on the local control at the boundary. The wording of the statement is corrected: the conjecture of Azcue and Muler is about the boundaries in their two examples. axknxla argued in issue #549 that the earlier wording of this record, as a description of every boundary point, is false, with an example. The example does not refute the conjecture of Azcue and Muler."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "open",
+          "reason": "The example of issue #549 has a Lean proof by axknxla (#954): MathFinLib.DividendModel.twoInsurers_isWaitingBoundaryPoint and exists_mem_frontier_not_lump_not_slide. The dividend problem is defined in MathFinLib/Insurance/OptimalDividends/Model.lean, without a ruin penalty and without switching. The question stays open."
         }
       ],
       "issue_number": 549,
@@ -1189,15 +1204,18 @@
       "formalization": {
         "status": "not_started",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "DividendModel.value",
+          "DividendModel.twoInsurers_isWaitingBoundaryPoint",
+          "DividendModel.exists_mem_frontier_not_lump_not_slide",
+          "DividendModel.HasExponentialClaims.exists_isWaitingBoundaryPoint"
+        ],
         "lean_statement": {
           "status": "not_a_proposition",
           "blueprint": "thm:multidimensional-dividend-boundary",
-          "needs": [
-            "def:optimal-dividend-problem"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "The question asks to determine the optimal local control; the authors' conjectured description becomes a proposition once the problem is defined."
+          "note": "The question asks to determine the optimal local control. The problem is defined without a ruin penalty and without switching (def:optimal-dividend-problem). The declarations show that a boundary point can have waiting as its only optimal control; they do not answer the question. The authors' conjectured description becomes a proposition once their examples, with the option to merge, are stated."
         }
       },
       "parked": {

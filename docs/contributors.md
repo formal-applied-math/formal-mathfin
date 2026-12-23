@@ -62,7 +62,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
   duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
   tail, Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the Markov
-  property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, and the
-  Carr–Madan call price.
+  property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, the
+  Carr–Madan call price, and the optimal dividend problem of several insurers with a free boundary
+  on which waiting is optimal.
 
 Each module's header names its authors.

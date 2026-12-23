@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2099 MathFinLib constants, 30 upstream). Citations
+corpus (2105 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1584,6 +1584,30 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.DiscreteVaR.valueAtRisk_ofWeights_subadditivity_fails' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DiscreteVaR.valueAtRisk_ofWeights_subadditivity_fails
+
+/-- info: 'MathFinLib.DividendModel.HasExponentialClaims.exists_isWaitingBoundaryPoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DividendModel.HasExponentialClaims.exists_isWaitingBoundaryPoint
+
+/-- info: 'MathFinLib.DividendModel.Strategy.value_le_ofReal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DividendModel.Strategy.value_le_ofReal
+
+/-- info: 'MathFinLib.DividendModel.twoInsurers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DividendModel.twoInsurers
+
+/-- info: 'MathFinLib.DividendModel.twoInsurers_isWaitingBoundaryPoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DividendModel.twoInsurers_isWaitingBoundaryPoint
+
+/-- info: 'MathFinLib.DividendModel.twoInsurers_not_lump_not_slide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DividendModel.twoInsurers_not_lump_not_slide
+
+/-- info: 'MathFinLib.DividendModel.value_eq_iSup_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DividendModel.value_eq_iSup_lintegral
 
 /-- info: 'MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
