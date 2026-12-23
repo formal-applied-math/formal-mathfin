@@ -66,7 +66,8 @@ open scoped NNReal ENNReal Topology Convolution
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}
 
-private lemma localItoMod_eq_zero {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B ℱ μ)
+/-- The local integral of the constant `0` is zero at all times of `[0,T]` at once. -/
+theorem localItoMod_eq_zero {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (h : PathwiseSquareIntegrable ℱ T fun _ _ ↦ (0 : ℝ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB h t ω = 0 := by
