@@ -615,6 +615,66 @@ evaluation, and the call price in the Heston and Bates models. The library has t
 characteristic functions at real frequencies only, and the formula needs a moment of order `1 + a`
 and the transform on the line `Re z = 1 + a`.
 
+### Uniqueness for the Zakai equation with a singular control (2026-12-23)
+
+Two `full` entries in benchmarks/stochastic_calculus.json, `mf-zakai-uniqueness-singular-control`
+and `mf-zakai-density-bound`. New folder `Probability/Filtering` (`SmoothedEnergy`,
+`KernelEstimate`, `EnergyIdentity`, `ZakaiEquation`, `ZakaiUniqueness`), with
+`Analysis/FiniteMeasureFamily`, `Analysis/MovingFrame` and `Gaussian/GaussianKernel` that it uses.
+The stochastic calculus is that of the section on integration by parts below. The first entry
+answers the question of MF-OP-012, which is uniqueness when the jump times of the control
+accumulate.
+
+A signal is moved by a control with paths of finite variation, such as dividends or interventions,
+and is seen only through a noisy observation. Its unnormalised conditional law solves the Zakai
+equation. Calvia and Ferrari (2022) derive the equation and prove that the filter is its only
+solution when the jump times of the control do not accumulate. They leave accumulating jump times
+open. Liu (preprint, 18 December 2026) published a proof of uniqueness in that case on paper first;
+the Lean proof was found independently.
+
+Proved, for every adapted right-continuous control with paths of finite variation, coefficients that
+are jointly measurable, adapted and bounded, with drift and volatility Lipschitz in space, and an
+initial law with a square integrable density:
+
+- Two solutions with values in the finite measures agree almost surely at all times of `[0, T]`
+  (`MathFinLib.ae_forall_eq_of_isZakaiSolution`).
+- At each time a solution has almost surely a density, and the expected squared `L²` norm of the
+  density is at most `‖p₀‖² exp(M t)` with an explicit `M`
+  (`MathFinLib.density_of_isZakaiSolution`).
+
+The equation, the setting and the density argument are those of Calvia and Ferrari. The smoothing
+estimate is that of Kurtz and Xiong (1999), as used by Calvia and Ferrari in Proposition 4.4. The
+step for accumulating jump times is short, and it is in Liu's preprint: a jump of the control
+translates the solution, a translation does not change the `L²` norm, and so the control drops out
+of the energy identity. In Lean the control is removed at one frequency at a time by the factor
+`exp(-i⟨l, ν_t⟩)` (`MathFinLib.movingFrame`), and the energy identity is integrated over the
+frequencies.
+
+The definition of a solution assumes that the integrands `ζ_{s-}(φ g_j)` are predictable with square
+integrable paths. This holds when `g` does not depend on the outcome
+(`MathFinLib.pathwiseSquareIntegrable_integral_leftLimit`).
+
+Xiong, Xu and Yang (2026, Theorem 3.6) prove uniqueness when the coefficients depend on the path of
+the observation. After moving a solution back by the control their theorem would ask for bounded
+derivatives in space of the coefficients up to order `⌊d/2⌋ + 4` and a locally bounded moment of
+order `d + 4`. They do not mention singular controls.
+
+In dimension one, a finite law moved by a right-continuous path of finite variation solves the
+equation without drift, volatility and observation
+(`MathFinLib.integral_shift_eq_add_zakaiControl`), so the definition has solutions when the jump
+times accumulate.
+
+Not proved: that the unnormalised filter solves the equation, which is Theorem 3.4 of the source.
+The filter is not defined, so `def:zakai-equation` stays on the frontier. Not proved either: that
+the densities form a right-continuous process with left limits in `L²`, which the source states and
+Theorem 1.1 of Liu's preprint states for every control, and uniqueness without a square integrable
+initial density.
+
+The [worked example](../MathFinLibExamples/Applications/AccumulatingPayouts.lean) is a lender's view
+of the unseen cash of a firm whose payout dates pile up at the end of the year. Two desks that solve
+the equation agree. Without business risk and without reports the only solution is the first
+estimate moved down by the amount paid.
+
 ### Integration by parts for an Itô process and a path of finite variation (2026-12-23)
 
 One `full` entry in benchmarks/stochastic_calculus.json, `mf-ito-by-parts-finite-variation`. Modules

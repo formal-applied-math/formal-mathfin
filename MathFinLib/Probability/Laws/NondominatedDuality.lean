@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import MathFinLib.Probability.Analysis.UniversalCompletion
+public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
@@ -185,13 +186,8 @@ theorem integral_signedMeasure_eq (μ : SignedMeasure Ω) {h : Ω → ℝ} (hm :
       ∫ ω, h ω ∂μ.toJordanDecomposition.negPart := by
   have hflip : ContinuousLinearMap.lsmul ℝ ℝ = (ContinuousLinearMap.lsmul ℝ ℝ (E := ℝ)).flip := by
     ext; simp
-  have hint : ∀ P : Measure Ω, ∀ _ : IsFiniteMeasure P, P.toSignedMeasure.Integrable h :=
-    fun P _ ↦ by
-      rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
-      exact Integrable.of_bound hm.aestronglyMeasurable C (ae_of_all _ hC)
-  conv_lhs => rw [← μ.toSignedMeasure_toJordanDecomposition, JordanDecomposition.toSignedMeasure]
-  rw [VectorMeasure.integral_sub_vectorMeasure (hint _ inferInstance) (hint _ inferInstance),
-    hflip, VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
+  rw [hflip]
+  exact integral_signedMeasure_eq_sub μ (.of_bound hm.aestronglyMeasurable C (ae_of_all _ hC))
 
 /-- When singletons are measurable, an s-finite measure has countably many points of positive
 mass. -/

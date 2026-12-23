@@ -6,8 +6,10 @@ Authors: axknxla
 module
 
 public import MathFinLib.Init
+public import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
 public import Mathlib.MeasureTheory.VectorMeasure.IntegrationByParts
 public import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
+import Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure
 import Mathlib.Order.SuccPred.IntervalSucc
 
 /-!
@@ -19,6 +21,9 @@ integral against `μ`. If `κ` is the image of `μ` under a continuous linear ma
 moved into the pairing. On `ℝ≥0`, a vector measure `κ` of finite variation without an atom at zero
 is the Stieltjes measure of its primitive `t ↦ κ (0, t]`.
 
+The file also writes an integral against a signed measure as a difference of two integrals against
+finite measures.
+
 ## Main results
 
 * `integral_withDensity_vectorMeasure`: change of density, for a bounded integrand.
@@ -27,6 +32,8 @@ is the Stieltjes measure of its primitive `t ↦ κ (0, t]`.
   intervals `(0, t]`.
 * `boundedVariationOn_primitive`, `vectorMeasure_primitive`: the primitive has bounded variation,
   and its measure is `κ`.
+* `integral_signedMeasure_eq_sub`: the integral against a signed measure and its Jordan
+  decomposition.
 
 ## Tags
 
@@ -260,5 +267,24 @@ lemma vectorMeasure_primitive (κ : VectorMeasure ℝ≥0 G) [IsFiniteMeasure κ
     · rw [leftLim_primitive κ (pos_iff_ne_zero.2 hs), sub_sub_cancel]
 
 end Primitive
+
+section SignedMeasure
+
+variable {X F : Type*} {mX : MeasurableSpace X} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The integral of an integrable function against a signed measure is the difference of its
+integrals against the two parts of the Jordan decomposition. -/
+theorem integral_signedMeasure_eq_sub (μ : SignedMeasure X) {f : X → F}
+    (hf : Integrable f μ.totalVariation) :
+    ∫ᵛ x, f x ∂<•μ = ∫ x, f x ∂μ.toJordanDecomposition.posPart
+      - ∫ x, f x ∂μ.toJordanDecomposition.negPart := by
+  rw [SignedMeasure.totalVariation, integrable_add_measure] at hf
+  conv_lhs => rw [← μ.toSignedMeasure_toJordanDecomposition]
+  rw [JordanDecomposition.toSignedMeasure, VectorMeasure.integral_sub_vectorMeasure]
+  · simp
+  · simpa [VectorMeasure.Integrable] using hf.1
+  · simpa [VectorMeasure.Integrable] using hf.2
+
+end SignedMeasure
 
 end MathFinLib

@@ -1618,3 +1618,13 @@ public import MathFinLib.Probability.Martingales.RobustSnell.Envelope
 public import MathFinLib.Probability.Martingales.RobustSnell.Aggregation
 public import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 public import MathFinLib.Pricing.RobustAmericanPrice
+
+-- the Zakai equation of a system with a singular control: energy method and uniqueness
+public import MathFinLib.Probability.Analysis.FiniteMeasureFamily
+public import MathFinLib.Probability.Analysis.MovingFrame
+public import MathFinLib.Probability.Gaussian.GaussianKernel
+public import MathFinLib.Probability.Filtering.SmoothedEnergy
+public import MathFinLib.Probability.Filtering.KernelEstimate
+public import MathFinLib.Probability.Filtering.EnergyIdentity
+public import MathFinLib.Probability.Filtering.ZakaiEquation
+public import MathFinLib.Probability.Filtering.ZakaiUniqueness

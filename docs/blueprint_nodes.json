@@ -8482,4 +8482,101 @@
   "latexEnv": "theorem",
   "label": "thm:optional-section-raw-filtration",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/OptionalSection.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/OptionalSection.lean"},
+ {"uses": [],
+  "title": "A moving frame removes a path of finite variation, jumps included",
+  "text":
+  "Let $a$ be a right-continuous real path of finite variation and $X$ a\n  continuous complex path. Let $u$ be right-continuous with left limits and equal to $X$ plus the\n  control terms $i\\int u_{s-}\\,da_s$ off the jump times of $a$ and\n  $\\sum_s u_{s-}(e^{i\\Delta a_s}-1)$ over them. Then\n  $e^{-ia_t}u_t=e^{-ia_t}X_t-\\int_{(0,t]}X_s\\,d(e^{-ia})_s$. The jump times may accumulate.",
+  "name": "MathFinLib.movingFrame",
+  "module": "MathFinLib.Probability.Analysis.MovingFrame",
+  "line": 163,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:moving-frame-finite-variation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/MovingFrame.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family"],
+  "title": "Solutions of the Zakai equation with a singular control",
+  "text":
+  "A signal in a finite-dimensional space with drift $b$ and volatility $\\sigma$\n  is moved by a control $\\nu$, an adapted right-continuous process with paths of finite variation.\n  It is seen through an observation with drift $g$, which is a Brownian family $B$ under the\n  reference measure. An adapted family $\\zeta$ of measures, right-continuous with left limits\n  against bounded continuous functions, solves the Zakai equation if $\\zeta_0$ is the initial law\n  moved by $\\nu_0$ and if for every $C^2$ test function $\\varphi$, bounded with its first two\n  derivatives, almost surely for all $t\\le T$,\n  $\\zeta_t(\\varphi)=\\zeta_0(\\varphi)+\\int_0^t\\zeta_s(A_s\\varphi)\\,ds\n  +\\sum_j\\int_0^t\\zeta_{s-}(\\varphi g_j)\\,dB^j_s+C_t(\\varphi)$.\n  Here $C_t$ is the integral of $\\zeta_{s-}(D\\varphi)$ against $d\\nu$ off the jump times plus the\n  sum of $\\zeta_{s-}(\\varphi(\\cdot+\\Delta\\nu_s)-\\varphi)$ over the jump times. The jump times may\n  accumulate. This is the equation of Calvia and Ferrari, here with coefficients that may depend on\n  the outcome. The integrands $\\zeta_{s-}(\\varphi g_j)$ are assumed predictable with square\n  integrable paths, which holds when $g$ does not depend on the outcome and $\\zeta_{0-}$ is taken\n  to be $\\zeta_0$. The filter is not defined, and that it solves the equation is not proved.",
+  "name": "MathFinLib.IsZakaiSolution",
+  "module": "MathFinLib.Probability.Filtering.ZakaiEquation",
+  "line": 380,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:zakai-equation-singular-control",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/ZakaiEquation.lean"},
+ {"uses": [],
+  "title": "The smoothing estimate for the Zakai equation",
+  "text":
+  "Let $T_\\varepsilon\\mu$ be the convolution of a finite signed measure $\\mu$ with\n  a Gaussian density of variance $\\varepsilon$, and $J^\\varepsilon(\\mu)$ the drift of\n  $\\|T_\\varepsilon\\zeta\\|^2$ along the Zakai equation at $\\zeta=\\mu$. If $b$ and $\\sigma$ are\n  bounded and Lipschitz and $g$ is bounded and measurable, then\n  $J^\\varepsilon(\\mu)\\le M\\,\\|T_\\varepsilon|\\mu|\\|^2$ for every $\\varepsilon>0$. The constant $M$\n  depends on the dimension, the two Lipschitz constants and the bound of $g$, and not on\n  $\\varepsilon$. The estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in\n  Proposition 4.4.",
+  "name": "MathFinLib.zakaiForm_le",
+  "module": "MathFinLib.Probability.Filtering.KernelEstimate",
+  "line": 455,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:zakai-smoothing-estimate",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/KernelEstimate.lean"},
+ {"uses": [],
+  "title":
+  "A finite measure with bounded smoothings has a square integrable density",
+  "text":
+  "Let $\\zeta$ be a finite measure on a finite-dimensional space, and let the\n  squared $L^2$ norms of its convolutions with Gaussian densities be at most $C$ for all variances\n  $\\varepsilon>0$. Then $\\zeta$ has a density in $L^2$, and the squared norm of the density is the\n  supremum of these numbers.",
+  "name": "MathFinLib.exists_nonneg_density_of_smoothEnergy_le",
+  "module": "MathFinLib.Probability.Filtering.SmoothedEnergy",
+  "line": 658,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bounded-smoothing-has-density",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/SmoothedEnergy.lean"},
+ {"uses":
+  ["thm:moving-frame-finite-variation",
+   "thm:ito-process-by-parts-finite-variation",
+   "thm:zakai-smoothing-estimate",
+   "def:zakai-equation-singular-control",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Zakai uniqueness under singular control",
+  "text":
+  "Let the coefficients be jointly measurable, adapted and bounded, with $b$ and\n  $\\sigma$ Lipschitz in space, let the control be adapted and right-continuous with paths of finite\n  variation, and let the initial law have a density in $L^2$. Then the Zakai\n  equation has at most one solution with values in the finite measures: two solutions agree almost\n  surely at all times of $[0,T]$. Nothing is assumed about the jump times of the control, so they\n  may accumulate (MF-OP-012, the case left open by Calvia and Ferrari, whose method the proof\n  follows). A jump of the control translates the solution and does not change its $L^2$ norm. Liu\n  (preprint, 18 December 2026) published this remark first, with a proof on paper; the Lean proof\n  was found independently. That the filter is a solution is Theorem 3.4 of Calvia and Ferrari and\n  is not proved here.",
+  "name": "MathFinLib.ae_forall_eq_of_isZakaiSolution",
+  "module": "MathFinLib.Probability.Filtering.ZakaiUniqueness",
+  "line": 739,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:zakai-uniqueness-singular-control",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/ZakaiUniqueness.lean"},
+ {"uses":
+  ["thm:moving-frame-finite-variation",
+   "thm:ito-process-by-parts-finite-variation",
+   "thm:zakai-smoothing-estimate",
+   "thm:bounded-smoothing-has-density",
+   "def:zakai-equation-singular-control",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Solutions of the Zakai equation have a density in L²",
+  "text":
+  "Let the coefficients be jointly measurable, adapted and bounded, with $b$ and\n  $\\sigma$ Lipschitz in space, let the control be adapted and right-continuous with paths of finite\n  variation, and let the initial law have a density $p_0\\in L^2$. If $\\zeta$\n  solves the Zakai equation with a singular control, with values in the finite measures, then for\n  each $t\\le T$ the measure $\\zeta_t$ has almost surely a density $p_t$, and\n  $E\\|p_t\\|^2\\le\\|p_0\\|^2e^{Mt}$ with $M$ the constant of the smoothing estimate. The path\n  $t\\mapsto p_t$ in $L^2$ is not studied.",
+  "name": "MathFinLib.density_of_isZakaiSolution",
+  "module": "MathFinLib.Probability.Filtering.ZakaiUniqueness",
+  "line": 782,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:zakai-density-bound",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/ZakaiUniqueness.lean"}]

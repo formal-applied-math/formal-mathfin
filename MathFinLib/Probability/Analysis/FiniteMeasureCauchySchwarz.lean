@@ -33,6 +33,11 @@ Gaussian VaR subadditivity.
 ## Main results
 
 * `integral_abs_mul_le_sqrt_mul_sqrt`: `∫|f·g| ≤ √(∫ f²)·√(∫ g²)` for `f, g` in `L²(ν)`.
+* `abs_integral_mul_le_sqrt_mul_sqrt`: the same bound for `|∫ f·g|`.
+* `sqrt_integral_sq_le_add`: Minkowski's inequality `√(∫ g²) ≤ √(∫ f²) + √(∫ (f - g)²)`.
+* `le_of_le_sqrt_mul_sqrt`: `a ≤ √C·√a` gives `a ≤ C`, the step that ends a duality argument.
+* `sum_sq_integral_mul_le`: for bounded `φ` and a bounded vector `g`, the sum over `j` of the
+  squares of `∫ φ g_j` is at most the squared bound times the squared mass.
 * `sq_integral_le_measureReal_mul`: `(∫ f)² ≤ ν(univ)·∫ f²` on a finite measure.
 * `sq_lintegral_le_measure_univ_mul`: the same in `ℝ≥0∞`, on any measure.
 * `sq_sum_le_card_mul`: `(∑ f)² ≤ n ∑ f²` for a finite sum in `ℝ≥0∞`, with the cases of two and
@@ -69,6 +74,55 @@ theorem integral_abs_mul_le_sqrt_mul_sqrt {f g : α → ℝ} (hf : MemLp f 2 ν)
     (by rwa [ENNReal.ofReal_ofNat]) (by rwa [ENNReal.ofReal_ofNat])
   have hsq (x : ℝ) : |x| ^ (2 : ℝ) = x ^ 2 := by rw [Real.rpow_two, sq_abs]
   simpa only [Real.norm_eq_abs, hsq, ← Real.sqrt_eq_rpow, ← abs_mul] using h
+
+/-- Cauchy–Schwarz with the absolute value outside: `|∫ f·g| ≤ √(∫ f²)·√(∫ g²)`. -/
+theorem abs_integral_mul_le_sqrt_mul_sqrt {f g : α → ℝ} (hf : MemLp f 2 ν) (hg : MemLp g 2 ν) :
+    |∫ a, f a * g a ∂ν| ≤ √(∫ a, f a ^ 2 ∂ν) * √(∫ a, g a ^ 2 ∂ν) :=
+  abs_integral_le_integral_abs.trans (integral_abs_mul_le_sqrt_mul_sqrt hf hg)
+
+/-- **Minkowski's inequality in `L²`**, in the form of a perturbation bound:
+`√(∫ g²) ≤ √(∫ f²) + √(∫ (f - g)²)`. -/
+theorem sqrt_integral_sq_le_add {f g : α → ℝ} (hf : MemLp f 2 ν) (hg : MemLp g 2 ν) :
+    √(∫ a, g a ^ 2 ∂ν) ≤ √(∫ a, f a ^ 2 ∂ν) + √(∫ a, (f a - g a) ^ 2 ∂ν) := by
+  have hd : MemLp (fun a ↦ f a - g a) 2 ν := hf.sub hg
+  have h := (abs_le.1 (abs_integral_mul_le_sqrt_mul_sqrt hf hd)).1
+  have hs : ∫ a, g a ^ 2 ∂ν = ∫ a, f a ^ 2 ∂ν + ∫ a, (f a - g a) ^ 2 ∂ν
+      - 2 * ∫ a, f a * (f a - g a) ∂ν := by
+    have h1 (a : α) : g a ^ 2 = f a ^ 2 + (f a - g a) ^ 2 - 2 * (f a * (f a - g a)) := by ring
+    have h2 : Integrable (fun a ↦ f a ^ 2 + (f a - g a) ^ 2) ν :=
+      hf.integrable_sq.add hd.integrable_sq
+    have h3 : Integrable (fun a ↦ 2 * (f a * (f a - g a))) ν := (hf.integrable_mul hd).const_mul 2
+    simp_rw [h1]
+    rw [integral_sub h2 h3, integral_add hf.integrable_sq hd.integrable_sq, integral_const_mul]
+  refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
+  rw [add_sq, Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _),
+    Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _), hs]
+  linarith
+
+/-- A number that is at most the geometric mean of `C` and itself is at most `C`. After
+Cauchy–Schwarz this bounds a squared norm. -/
+theorem le_of_le_sqrt_mul_sqrt {C a : ℝ} (hC : 0 ≤ C) (h : a ≤ √C * √a) : a ≤ C := by
+  rw [← Real.sqrt_mul hC] at h
+  by_contra hlt
+  have h2 := (Real.le_sqrt' (lt_of_le_of_lt hC (not_le.1 hlt))).1 h
+  nlinarith [not_le.1 hlt]
+
+/-- The squared length of the vector `(κ(φ g_j))_j` is at most `(C Cg)² κ(E)²`. -/
+lemma sum_sq_integral_mul_le {E J : Type*} [MeasurableSpace E] [Fintype J] (κ : Measure E)
+    [IsFiniteMeasure κ] {φ : E → ℝ} (hφ : AEStronglyMeasurable φ κ) {C Cg : ℝ}
+    (hC : ∀ x, |φ x| ≤ C) {g : E → EuclideanSpace ℝ J} (hg : AEStronglyMeasurable g κ)
+    (hgC : ∀ x, ‖g x‖ ≤ Cg) :
+    ∑ j, (∫ x, φ x * g x j ∂κ) ^ 2 ≤ (C * Cg) ^ 2 * κ.real Set.univ ^ 2 := by
+  have hb (x : E) : ‖φ x • g x‖ ≤ C * Cg := by
+    rw [norm_smul]
+    exact mul_le_mul (hC x) (hgC x) (norm_nonneg _) ((abs_nonneg _).trans (hC x))
+  have hi : Integrable (fun x ↦ φ x • g x) κ :=
+    .of_bound (hφ.smul hg) _ (ae_of_all _ hb)
+  have h1 (j : J) : ∫ x, φ x * g x j ∂κ = (∫ x, φ x • g x ∂κ) j :=
+    (EuclideanSpace.proj (𝕜 := ℝ) j).integral_comp_comm hi
+  simp_rw [h1]
+  rw [← EuclideanSpace.real_norm_sq_eq, ← mul_pow]
+  exact pow_le_pow_left₀ (norm_nonneg _) (norm_integral_le_of_norm_le_const (ae_of_all _ hb)) 2
 
 /-- **Cauchy–Schwarz on a finite measure**: `(∫ f)² ≤ ν(univ)·∫ f²`, the case `g ≡ 1`. -/
 theorem sq_integral_le_measureReal_mul [IsFiniteMeasure ν] {f : α → ℝ} (hf : MemLp f 2 ν) :

@@ -81,7 +81,7 @@ theorem eq_of_volterra (hg : Continuous (Function.uncurry g)) (hK : 0 ≤ K)
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := R)).exists_bound_of_continuousOn
     hc.continuousOn
   have h0 := gronwall_timeMeasure (u := fun s ↦ |x s - y s|) (A := 0) le_rfl hK
-    (fun _ ↦ integrableOn_Ioc_of_continuousOn hc.continuousOn)
+    (integrableOn_Ioc_of_continuousOn hc.continuousOn)
     (fun s hs ↦ (le_abs_self _).trans (hM s ⟨zero_le, hs⟩)) (fun s hs ↦ by
       rw [zero_add, h1 s hs, h2 s hs, add_sub_add_left_eq_sub]
       exact abs_integral_sub_le hg hL hx hy hs) t ht

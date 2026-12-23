@@ -2313,13 +2313,6 @@
       "input_hash": "48deab9714e2f104cb250422bad9c6e7c9415d91b7879cf96eddb384be88802f",
       "verified_at_commit": "4323d24"
     },
-    "mf-ito-by-parts-finite-variation": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-23",
-      "elapsed_s": 6.8,
-      "input_hash": "772a7a6495a65a2afff2dc1e43cb4149b936261e2e835ad3506e58bf80293ae3",
-      "verified_at_commit": "1bdaab4d"
-    },
     "mf-jump-diffusion-call-dominates-bs": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-23",
@@ -3670,6 +3663,20 @@
       "elapsed_s": 2.2,
       "input_hash": "d4976f0b927773684b008e5482abd2af754c277ad5ea97fbe0965885a17bfeb9",
       "verified_at_commit": "196c240"
+    },
+    "mf-zakai-density-bound": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 5.9,
+      "input_hash": "88aa27997cb7f2135e346f7895f0099d8c3e7463c6562dc73a8725bd787c2e7e",
+      "verified_at_commit": "1bdaab4d"
+    },
+    "mf-zakai-uniqueness-singular-control": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 6.0,
+      "input_hash": "350e0944b703294c83b8d703ffed61b04a12e0642b8c8dd67a96d4cdd973c699",
+      "verified_at_commit": "1bdaab4d"
     },
     "mf-zcb-convexity": {
       "benchmark_file": "interest_rates.json",
