@@ -24,6 +24,7 @@ def references(parent: Path, base: str) -> Path:
         run = next((r["databaseId"] for r in runs if r["headSha"] == base), None)
         if not run:
             raise RuntimeError("Main has no successful build at this commit yet")
+        parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=parent) as tmp:
             refs = Path(tmp) / "refs"
             subprocess.run(["gh", "run", "download", str(run), "--repo", bi.REPO, "-n",

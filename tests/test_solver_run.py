@@ -140,3 +140,19 @@ def test_the_picker_never_takes_an_issue_a_stranger_opened(monkeypatch):
     monkeypatch.setattr(bi, "load_nodes", lambda: {})
     monkeypatch.setattr(pick, "ready", lambda issues, nodes, away: away)
     assert pick.free() == {2}
+
+
+def test_the_first_issue_of_a_new_folder_finds_a_place_for_its_references(tmp_path, monkeypatch):
+    """On 2026-12-23 the runner's first real job stopped here."""
+    from tools.replay import prepare
+    asked = []
+    monkeypatch.setattr(prepare.subprocess, "check_output",
+                        lambda *a, **k: json.dumps([dict(databaseId=1, headSha="c" * 40)]))
+
+    def download(cmd, **kw):
+        asked.append(cmd[:3])
+        raise RuntimeError("no network in this test")
+    monkeypatch.setattr(prepare.subprocess, "run", download)
+    with pytest.raises(RuntimeError, match="no network"):
+        prepare.references(tmp_path / "new/refs", "c" * 40)
+    assert asked == [["gh", "run", "download"]]
