@@ -16,6 +16,7 @@ public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CalibratedDigital
+public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ClaimsPooling
@@ -122,6 +123,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CalibratedDigital`: shows how terminal digital quotes lower the superhedging
   capital of a claim that also depends on the initial state, and bounds its exponential
   indifference price.
+* `Applications.CallUpperPrice`: a lognormal stock traded at two dates only, where no bound on the
+  call price is better than the stock price, and the squared stock has no superhedge.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and

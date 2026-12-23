@@ -32,6 +32,8 @@ gives the `Lᵖ` dominator of an `Lᵖ`-bounded martingale in the last section.
   submartingales.
 * `MeasureTheory.Martingale.eLpNorm_norm_runMax_le`: the same for the norm of a martingale with
   values in a Banach space.
+* `MeasureTheory.LpDominator.norm_le_dominator_of_bddAbove`: the real-valued envelope dominates a
+  sequence at every point where the sequence is bounded.
 * `MeasureTheory.LpDominator.dominator_memLp`, `MeasureTheory.LpDominator.norm_le_dominator`: an
   `Lᵖ`-bounded martingale has a dominator in `Lᵖ`.
 
@@ -176,6 +178,14 @@ noncomputable def dominator (f : ℕ → Ω → ℝ) (ω : Ω) : ℝ := (enormSu
 lemma measurable_dominator (hf : ∀ k, Measurable (f k)) : Measurable (dominator f) :=
   (measurable_enormSup hf).ennreal_toReal
 
+omit m0 in
+/-- The real-valued envelope dominates the sequence at every point where the sequence is
+bounded. -/
+lemma norm_le_dominator_of_bddAbove {ω : Ω} (h : BddAbove (range fun n ↦ ‖f n ω‖₊)) (n : ℕ) :
+    ‖f n ω‖ ≤ dominator f ω := by
+  rw [← toReal_eNorm]
+  exact ENNReal.toReal_mono (ENNReal.iSup_coe_lt_top.2 h).ne (le_iSup (fun k : ℕ ↦ ‖f k ω‖ₑ) n)
+
 lemma dominator_memLp [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f 𝒢 μ)
     (hbound : ∀ n, eLpNorm (f n) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
     MemLp (dominator f) (ENNReal.ofReal p) μ := by
@@ -195,9 +205,7 @@ lemma norm_le_dominator [IsFiniteMeasure μ] (hp : 1 < p) (hf : Martingale f �
     (hbound : ∀ n, eLpNorm (f n) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) (n : ℕ) :
     ∀ᵐ ω ∂μ, ‖f n ω‖ ≤ dominator f ω := by
   filter_upwards [enormSup_lt_top_ae hp hf hbound] with ω hlt
-  rw [show ‖f n ω‖ = (‖f n ω‖ₑ).toReal by
-    rw [Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _), Real.norm_eq_abs]]
-  exact ENNReal.toReal_mono hlt.ne <| le_iSup (fun k : ℕ ↦ ‖f k ω‖ₑ) n
+  exact norm_le_dominator_of_bddAbove (ENNReal.iSup_coe_lt_top.1 hlt) n
 
 end LpDominator
 

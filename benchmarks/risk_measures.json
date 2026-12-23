@@ -1564,7 +1564,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The finite-state result for discounted prices in a real Hilbert space. The trading strategy is bounded and predictable through the horizon, with gains given by the martingale transform. The claim is dominated in every state by cash plus gains. Attainment concerns the primal superhedge and the dual expression is a supremum."
+        "formalization_scope": "The finite-state result for discounted prices in a real Hilbert space. The trading strategy is bounded and predictable through the horizon, with gains given by the martingale transform. The claim is dominated in every state by cash plus gains. Attainment concerns the primal superhedge and the dual expression is a supremum. It is derived from the theorem on any probability space, mf-discrete-superhedging-duality."
       }
     },
     {
@@ -1606,7 +1606,82 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The finite-state and finite-horizon optional decomposition with real Hilbert-space discounted prices and a reference measure charging every state. Consumption starts at zero and increases pointwise. The equality is statewise at every date up to the horizon."
+        "formalization_scope": "The finite-state and finite-horizon optional decomposition with real Hilbert-space discounted prices and a reference measure charging every state. Consumption starts at zero and increases pointwise. The equality is statewise at every date up to the horizon. It is derived from the theorem on any probability space, mf-discrete-optional-decomposition."
+      }
+    },
+    {
+      "id": "mf-discrete-superhedging-duality",
+      "name": "Superhedging Duality and Attainment in Discrete Time on Any Probability Space",
+      "domain": "mathematical_finance",
+      "description": "In an arbitrage-free market with finitely many assets and dates on any probability space, the infimum of the constant capitals from which predictable trading dominates a nonnegative measurable discounted claim almost surely is the supremum of the claim's prices under the equivalent martingale measures, in [0, ∞]. If the supremum is finite, it is the least such capital.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.GeneralSuperhedging\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\n/-- The infimum of the numbers from which predictable trading dominates a nonnegative claim is the\nsupremum of its prices under the equivalent martingale measures, in `[0, ∞]`. When the supremum is\nfinite, it is the least such number. -/\ntheorem discrete_superhedging_duality {Ω F : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T) {X : Ω → ℝ}\n    (hXm : Measurable X) (hX0 : 0 ≤ᵐ[P] X) :\n    let π := ⨆ Q, ⨆ _ : IsEMM 𝓕 P S T Q, ∫⁻ ω, ENNReal.ofReal (X ω) ∂Q\n    let H : Set ℝ := {x | ∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n      X ≤ᵐ[P] fun ω ↦ x + martingaleTransform φ S T ω}\n    ⨅ x ∈ H, ENNReal.ofReal x = π ∧ (π ≠ ∞ → IsLeast H π.toReal) :=\n  ⟨iInf_superhedgingCapital_eq_iSup_lintegral hS hNA hXm hX0,\n    isLeast_superhedgingCapital_iSup_lintegral hS hNA hXm hX0⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The prices are discounted, adapted and valued in a finite-dimensional real inner product space; they need not be integrable, and assets may be redundant. The positions are predictable and need not be bounded, and no lower bound on the wealth is asked. The claim is measurable for the ambient σ-algebra. The initial σ-algebra is arbitrary: the capital here is a number, so for nontrivial initial information it covers essentially the worst initial state (mf-discrete-superhedging-initial-information treats capital known at time zero). If the supremum is infinite, no number superhedges the claim. Without no arbitrage there is no equivalent martingale measure and the supremum is over the empty set. The book itself was not opened, so its hypotheses are not compared here. Proof: the terminal gains are closed under almost sure limits, by the criterion behind mf-general-attainable-claim; with convex combinations of the excesses the claims superhedged from zero are closed in L¹ of a martingale measure; a claim outside is separated by a bounded nonnegative density, which is raised by a small constant to give an equivalent martingale measure. Lives in MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean, where predictablySuperhedges_const_iff_forall_integral_le is the form for claims of any sign. The finite-state theorem mf-dynamic-superhedging-duality is derived from it.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-discrete-superhedging-initial-information",
+      "name": "The Least Superhedging Capital Known at Time Zero",
+      "domain": "mathematical_finance",
+      "description": "In an arbitrage-free market with finitely many assets and dates on any probability space, a capital known at time zero superhedges a measurable discounted claim exactly when it dominates, almost surely, the claim's conditional price given the initial information under every equivalent martingale measure that integrates the claim. If some capital known at time zero superhedges the claim, there is an almost surely least one.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.GeneralSuperhedging\n\nopen MathFinLib MeasureTheory\n\n/-- Capital known at time zero superhedges a measurable claim exactly when it dominates the\nconditional price of the claim given the initial information under every equivalent martingale\nmeasure that integrates the claim. If some capital does, there is a least one. -/\ntheorem discrete_superhedging_initial_information {Ω F : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T) {X : Ω → ℝ}\n    (hXm : Measurable X) :\n    let H : Set (Ω → ℝ) := {c | StronglyMeasurable[𝓕 0] c ∧\n      ∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n        X ≤ᵐ[P] fun ω ↦ c ω + martingaleTransform φ S T ω}\n    (∀ c, StronglyMeasurable[𝓕 0] c →\n        (c ∈ H ↔ ∀ Q, IsEMM 𝓕 P S T Q → Integrable X Q → Q[X | 𝓕 0] ≤ᵐ[P] c)) ∧\n      (H.Nonempty → ∃ c₀ ∈ H, ∀ c ∈ H, c₀ ≤ᵐ[P] c) := by\n  refine ⟨fun c hc ↦ (and_iff_right hc).trans\n    (predictablySuperhedges_iff_forall_condExp_le hS hNA hXm hc), fun h ↦ ?_⟩\n  obtain ⟨c₀, hc₀, hleast⟩ := exists_least_superhedgingCapital hS hNA hXm h\n  exact ⟨c₀, ⟨hc₀, (hleast c₀ hc₀).2 (ae_of_all _ fun _ ↦ le_rfl)⟩,\n    fun c hc ↦ (hleast c hc.1).1 hc.2⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for a claim of any sign and any initial σ-algebra. The capital is a random variable measurable for the initial σ-algebra, compared almost surely, and is not assumed integrable. By the equivalence the least one is the essential supremum of the conditional prices over the equivalent martingale measures that integrate the claim; the entry does not say when a superhedging capital exists. It is obtained as the infimum of a sequence of capitals that minimises the expectation of a bounded increasing function, because the smaller of two superhedging capitals superhedges. For trivial initial information the capital is a number, as in mf-discrete-superhedging-duality. The book itself was not opened, so its hypotheses are not compared here. Lives in MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-discrete-optional-decomposition",
+      "name": "Optional Decomposition in Discrete Time on Any Probability Space",
+      "domain": "mathematical_finance",
+      "description": "In an arbitrage-free market with finitely many assets and dates on any probability space, an adapted process is a supermartingale up to the horizon under every equivalent martingale measure if and only if each of these measures integrates it at every date and it equals, almost surely at every date, its initial value plus the gains of one predictable strategy minus one adapted increasing process that starts at zero.",
+      "code": {
+        "lean": "import MathFinLib.Risk.OptionalDecomposition\n\nopen MathFinLib MeasureTheory\n\n/-- An adapted process is a supermartingale under every equivalent martingale measure exactly when\neach of them integrates it and it is its initial value plus predictable trading gains minus one\nadapted increasing process. -/\ntheorem discrete_optional_decomposition {Ω F : Type*} {mΩ : MeasurableSpace Ω} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] {𝓕 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {S : ℕ → Ω → F} {T : ℕ}\n    {V : ℕ → Ω → ℝ} (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T)\n    (hVm : ∀ n ≤ T, StronglyMeasurable[𝓕 n] (V n)) :\n    (∀ Q, IsEMM 𝓕 P S T Q → Supermartingale (fun n ↦ V (min n T)) 𝓕 Q) ↔\n      (∀ Q, IsEMM 𝓕 P S T Q → ∀ n ≤ T, Integrable (V n) Q) ∧\n      ∃ (φ : ℕ → Ω → F) (C : ℕ → Ω → ℝ),\n        (∀ n < T, StronglyMeasurable[𝓕 n] (φ (n + 1))) ∧\n        (∀ n ≤ T, StronglyMeasurable[𝓕 n] (C n)) ∧ C 0 = 0 ∧ Monotone C ∧\n        ∀ n ≤ T, V n =ᵐ[P] fun ω ↦ V 0 ω + martingaleTransform φ S n ω - C n ω :=\n  forall_isEMM_supermartingale_iff_exists_optionalDecomposition hS hNA hVm\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed., de Gruyter (2016), §7.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§7.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the equivalence as written. The process is stopped at the horizon and has no sign condition; the initial σ-algebra is arbitrary; the positions need not be bounded. The increasing process is adapted, not predictable, and neither it nor the strategy is unique. The integrability is a condition of its own: a process with such a decomposition need not be integrable. If the terminal value is nonnegative, integrability of the initial value under every equivalent martingale measure is enough (forall_isEMM_supermartingale_iff_exists_optionalDecomposition_of_nonneg). The book itself was not opened, so its hypotheses are not compared here. Proof: in each period a position dominates the increment of the process, by the separation behind the superhedging duality applied to the market of that period; the bounded density of a one-period law that contradicts this extends to an equivalent martingale measure of the whole market with the same conditional law of the increment. Lives in MathFinLib/Risk/OptionalDecomposition.lean. The finite-state theorem mf-finite-state-optional-decomposition is derived from it.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

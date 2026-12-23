@@ -9063,4 +9063,29 @@
   "latexEnv": "theorem",
   "label": "thm:ito-formula-predictable-coefficients",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean"},
+ {"uses": ["def:emm", "thm:dmw-multi-asset", "thm:martingale-transform"],
+  "title": "Optional decomposition in discrete time on any probability space",
+  "text":
+  "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, an adapted process is a supermartingale up to the horizon under every\n  equivalent martingale measure if and only if each of them integrates it at every date and it is,\n  almost surely, its initial value plus the gains of predictable positions less one adapted\n  increasing process that starts at zero.",
+  "name":
+  "MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition",
+  "module": "MathFinLib.Risk.OptionalDecomposition",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:discrete-optional-decomposition",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/OptionalDecomposition.lean"},
+ {"uses": ["def:emm", "thm:dmw-multi-asset", "thm:martingale-transform"],
+  "title": "Superhedging duality in discrete time on any probability space",
+  "text":
+  "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, a number $x$ and the gains of predictable positions, bounded or not, dominate a\n  measurable claim almost surely if and only if every equivalent martingale measure that integrates\n  the claim gives it a price of at most $x$. Hence the infimum of the constant superhedging capitals\n  of a nonnegative measurable claim is the supremum of its prices in $[0,\\infty]$\n  (`iInf_superhedgingCapital_eq_iSup_lintegral`), and a finite supremum is the least such capital\n  (`isLeast_superhedgingCapital_iSup_lintegral`).",
+  "name": "MathFinLib.predictablySuperhedges_const_iff_forall_integral_le",
+  "module": "MathFinLib.Pricing.FTAP.GeneralSuperhedging",
+  "line": 521,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:discrete-superhedging-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean"}]

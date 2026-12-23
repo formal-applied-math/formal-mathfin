@@ -12,6 +12,8 @@ public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.MeasureTheory.Function.FactorsThrough
 public import Mathlib.Probability.Kernel.CondDistrib
 
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+
 /-!
 # Conditioning when two laws agree on a σ-algebra
 
@@ -31,6 +33,8 @@ a random element is a density with values in `[0, 1]`.
 * `condExp_indicator_sup_of_comap_eq_bot`: conditioning on information that is silent on an event,
   the key lemma of reduced-form credit models.
 * `exists_factor_condExp`, `exists_bounded_condExp`: bounded versions of a conditional expectation.
+* `exists_condExp_mem`: a version with values in a closed convex set containing those of the
+  variable.
 * `exists_density`, `lintegral_condDistrib_mul`: the conditional probability of an event given a
   random element, as a density and through `condDistrib`.
 * `tendsto_integral_abs_sub_indicator`: truncation converges in mean.
@@ -169,6 +173,26 @@ lemma exists_bounded_condExp {Ω : Type*} {m mΩ : MeasurableSpace Ω} (μ : Mea
     ((abs_nonneg _).trans (hC ω₀)) id hC
   rw [MeasurableSpace.comap_id] at h
   exact ⟨φ, hφ, hφC, h.symm⟩
+
+/-- If an integrable variable has almost all its values in a nonempty closed convex set, then its
+conditional expectation has a version with all values in that set. -/
+lemma exists_condExp_mem {Ω E : Type*} {m mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] (hm : m ≤ mΩ)
+    [SigmaFinite (μ.trim hm)] {s : Set E} (hs : Convex ℝ s) (hsc : IsClosed s) (hs0 : s.Nonempty)
+    {V : Ω → E} (hV : Integrable V μ) (hVs : ∀ᵐ ω ∂μ, V ω ∈ s) :
+    ∃ W : Ω → E, StronglyMeasurable[m] W ∧ (∀ ω, W ω ∈ s) ∧ μ[V | m] =ᵐ[μ] W := by
+  classical
+  obtain ⟨x, hx⟩ := hs0
+  borelize E
+  have hA : MeasurableSet[m] {ω | μ[V | m] ω ∈ s} :=
+    stronglyMeasurable_condExp.measurable hsc.measurableSet
+  refine ⟨fun ω ↦ if μ[V | m] ω ∈ s then μ[V | m] ω else x,
+    stronglyMeasurable_condExp.ite hA stronglyMeasurable_const, fun ω ↦ ?_, ?_⟩
+  · dsimp only
+    split_ifs with h
+    exacts [h, hx]
+  · filter_upwards [Convex.condExp_mem hm hV hsc hs hVs] with ω hω
+    exact (ite_eq_left hω).symm
 
 section Density
 

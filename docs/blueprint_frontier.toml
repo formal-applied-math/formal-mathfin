@@ -358,13 +358,6 @@ area = "valuation/general"
 family = "diffusions"
 
 [[node]]
-label = "thm:discrete-superhedging-duality"
-title = "Superhedging duality in discrete time on any probability space"
-statement = "In an arbitrage-free market with finitely many assets and dates on any probability space, a process that is a supermartingale under every equivalent martingale measure is its initial value plus gains from trade less an increasing process, and the least capital that superhedges a nonnegative claim equals the supremum of its prices and is attained when that is finite. The finite-state case is proved."
-uses = ["thm:dmw-multi-asset", "thm:finite-optional-decomposition", "thm:unattainable-price-interval"]
-area = "valuation/general"
-
-[[node]]
 label = "thm:second-ftap-integral"
 title = "Completeness through integrals against the price"
 statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the vector of prices, that integral being a bounded martingale. The process need not be locally bounded, so the integral of thm:semimartingale-integral has to be extended first. The version with limits of elementary gains in place of the integral is proved."

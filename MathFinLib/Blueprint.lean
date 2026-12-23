@@ -103,6 +103,7 @@ import MathFinLib.Probability.Martingales.EquivMeasure
 import MathFinLib.Pricing.EquivMartingaleMeasure
 import MathFinLib.Pricing.ExerciseSuperhedge
 import MathFinLib.Pricing.FTAP.AttainabilityPrices
+import MathFinLib.Pricing.FTAP.GeneralSuperhedging
 import MathFinLib.Insurance.AggregateClaims
 import MathFinLib.Probability.Discrete.MartingaleTransform
 import MathFinLib.Probability.Discrete.ScheduledSnellContact
@@ -4606,9 +4607,31 @@ attribute [blueprint "thm:market-grid-superhedging"
   Both the holdings' payoffs and the claim are expressed in numéraire units. -/)]
   MathFinLib.Market.superPrice_onGrid_eq_superhedgingPrice
 
+attribute [blueprint "thm:discrete-superhedging-duality"
+  (title := "Superhedging duality in discrete time on any probability space")
+  (uses := ["def:emm", "thm:dmw-multi-asset"])
+  (statement := /-- In an arbitrage-free market with finitely many assets and dates on any
+  probability space, a number $x$ and the gains of predictable positions, bounded or not, dominate a
+  measurable claim almost surely if and only if every equivalent martingale measure that integrates
+  the claim gives it a price of at most $x$. Hence the infimum of the constant superhedging capitals
+  of a nonnegative measurable claim is the supremum of its prices in $[0,\infty]$
+  (`iInf_superhedgingCapital_eq_iSup_lintegral`), and a finite supremum is the least such capital
+  (`isLeast_superhedgingCapital_iSup_lintegral`). -/)]
+  MathFinLib.predictablySuperhedges_const_iff_forall_integral_le
+
+attribute [blueprint "thm:discrete-optional-decomposition"
+  (title := "Optional decomposition in discrete time on any probability space")
+  (uses := ["def:emm", "thm:dmw-multi-asset"])
+  (statement := /-- In an arbitrage-free market with finitely many assets and dates on any
+  probability space, an adapted process is a supermartingale up to the horizon under every
+  equivalent martingale measure if and only if each of them integrates it at every date and it is,
+  almost surely, its initial value plus the gains of predictable positions less one adapted
+  increasing process that starts at zero. -/)]
+  MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition
+
 attribute [blueprint "thm:dynamic-superhedging"
   (title := "Dynamic superhedging on a finite state space")
-  (uses := ["def:emm", "thm:superhedging-duality"])
+  (uses := ["def:emm", "thm:discrete-superhedging-duality"])
   (statement := /-- In a finite-state market over a finite horizon with an equivalent
   martingale measure and a full-support reference law, the infimum of the cash needed to hedge a
   claim by bounded predictable trading equals the supremum of its equivalent martingale
@@ -4633,7 +4656,7 @@ attribute [blueprint "thm:dynamic-market-grid-superhedging"
 
 attribute [blueprint "thm:finite-optional-decomposition"
   (title := "Optional decomposition on a finite state space")
-  (uses := ["thm:dynamic-superhedging"])
+  (uses := ["thm:discrete-optional-decomposition"])
   (statement := /-- On a finite state space with a full-support reference law and an
   equivalent martingale measure, a process that is a supermartingale under every
   equivalent martingale measure equals its initial value plus its predictable trading
