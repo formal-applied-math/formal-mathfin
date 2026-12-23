@@ -212,10 +212,6 @@ section ContinuousPart
 
 variable {X Y : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
 
-private theorem abs_fst_mul_snd_le_norm_sq (w : ℝ × ℝ) : |w.1 * w.2| ≤ ‖w‖ ^ 2 := by
-  rw [abs_mul, pow_two]
-  exact mul_le_mul (norm_fst_le w) (norm_snd_le w) (abs_nonneg _) (norm_nonneg _)
-
 /-- The product of the coordinates of `w`, made small of third order near `w = 0`. -/
 private noncomputable def truncMul (N : ℕ) (w : ℝ × ℝ) : ℝ := w.1 * w.2 * min 1 (N * ‖w‖)
 
@@ -290,9 +286,12 @@ theorem aestronglyMeasurable_tsum_jump_mul [IsFiniteMeasure P] (hI : IsIntegralO
           rw [le_div_iff₀ (by positivity)] at huv
           nlinarith [norm_nonneg (v - u)]
         have h4 : 0 ≤ min 1 (N * ‖v - u‖) := le_min zero_le_one (by positivity)
+        have h5 : |(v - u).1 * (v - u).2| ≤ ‖v - u‖ ^ 2 := by
+          rw [abs_mul, pow_two]
+          exact mul_le_mul (norm_fst_le (v - u)) (norm_snd_le (v - u)) (abs_nonneg _)
+            (norm_nonneg _)
         rw [truncMul, abs_mul, abs_of_nonneg h4, mul_comm]
-        exact mul_le_mul ((min_le_right _ _).trans h3) (abs_fst_mul_snd_le_norm_sq _)
-          (abs_nonneg _) hε.le
+        exact mul_le_mul ((min_le_right _ _).trans h3) h5 (abs_nonneg _) hε.le
       · filter_upwards [(((hA t).comp hψ).add (hB t)).eventually_le_const (lt_add_one _)] with m hm
         refine le_trans ?_ hm
         simp only [comp_apply, productSum, pathProductSum, cellProduct, ← Finset.sum_add_distrib]
