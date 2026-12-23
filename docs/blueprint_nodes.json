@@ -9228,4 +9228,89 @@
   "latexEnv": "theorem",
   "label": "thm:product-rule-jumps",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean"},
+ {"uses":
+  ["thm:quadratic-covariation",
+   "thm:pathwise-ito-formula",
+   "def:quadratic-covariation",
+   "def:integral-operator",
+   "def:path-covariation"],
+  "title": "Itô's formula for processes with jumps",
+  "text":
+  "Let $X_1,\\dots,X_d$ be adapted càdlàg processes with integrals, for a finite\n  measure and any filtration, whose covariations have integrals. Let all paths and their left limits\n  stay in an open set $D$, and let $f(s,y)$ be once continuously differentiable in $s$ and twice in\n  $y$, for $s\\in[0,T]$ and $y\\in D$. Then almost surely, for all $t\\le T$ at once,\n  $f(t,X_t)=f(0,X_0)+\\int_0^t\\partial_s f(s,X_s)\\,ds+\\sum_i\\int\\partial_i f(s,X_{s-})\\,dX_i\n  +\\tfrac12\\sum_{i,j}\\int\\partial_{ij}f(s,X_{s-})\\,d[X_i,X_j]+\\sum_{0<s\\le t}R_s$ with the\n  remainders $R_s$ of Taylor's formula of second order at the jumps. That the integrands are\n  predictable and locally bounded is part of the result\n  (`isPredictable_isLocallyBounded_comp_leftVector`). With the continuous parts of the covariations\n  the remainders are those of first order (`ito_formula_cadlag_continuousPart`). For continuous\n  semimartingales the sum is absent (`ito_formula_isSemimartingaleDecomposition`).",
+  "name": "MathFinLib.ito_formula_cadlag",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.ItoFormula",
+  "line": 204,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-formula-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/ItoFormula.lean"},
+ {"uses": [],
+  "title": "The covariation of one path along grids",
+  "text":
+  "A path $x$ in $\\mathbb R^\\iota$ has the covariation $q$ on $[0,T]$ along a\n  sequence of grids if for all $i,j$ and $s\\le T$ the sums of the products of the increments of\n  $x_i$ and $x_j$, stopped at $s$, converge to $q_{ij}(s)$, and the $q_{ii}$ are right-continuous.\n  No probability is involved. For a càdlàg path and grids whose steps tend to $0$, $q_{ii}$ is then\n  increasing and $q_{ij}$ has bounded variation.",
+  "name": "MathFinLib.HasCovariationAlong",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.PathCovariation",
+  "line": 491,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:path-covariation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PathCovariation.lean"},
+ {"uses":
+  ["def:market",
+   "def:quadratic-covariation",
+   "def:local-martingale",
+   "thm:ito-formula-jumps",
+   "thm:holding-gains-jumps",
+   "def:integral-operator",
+   "thm:quadratic-covariation",
+   "thm:pathwise-ito-formula",
+   "def:path-covariation"],
+  "title": "The gain of a delta-hedged option when the price jumps",
+  "text":
+  "Let a market have a finite law, a filtration complete for it and a local pricing\n  law up to $T$. Let the deflated price $S$ of an asset be càdlàg and stay with its left limits in\n  an open set, and let $v(s,x)$ have continuous derivatives $\\theta=\\partial_s v$,\n  $\\delta=\\partial_x v$ and $\\gamma=\\partial_{xx}v$ there. Then $v(t,S_t)-v(0,S_0)$ minus the gain\n  of holding $\\delta(s,S_{s-})$ units is $\\int_0^t\\theta\\,ds+\\tfrac12\\int\\gamma\\,d[S,S]^c\n  +\\sum_{0<s\\le t}[v(s,S_s)-v(s,S_{s-})-\\delta(s,S_{s-})\\Delta S_s]$, almost surely for all\n  $t\\le T$ at once. If $v$ is convex in $x$, no jump term is negative\n  (`Market.theta_gamma_le_value_sub_holdingGain`). The function $v$ need not be a price. For an option\n  on finitely many assets the same holds with one delta for each\n  (`Market.value_sub_sum_holdingGain_ae_eq`).",
+  "name": "MathFinLib.Market.value_sub_holdingGain_ae_eq",
+  "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
+  "line": 585,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:delta-hedge-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+ {"uses": ["def:path-covariation"],
+  "title": "Föllmer's Itô formula for one path",
+  "text":
+  "Let a càdlàg path $x$ have the covariation $q$ along grids whose steps tend to\n  $0$, and let $x$ and its left limits stay in an open set $D$ up to $t$. Let $f(s,y)$ be once\n  continuously differentiable in $s$ and twice in $y$, for $s\\in[0,t]$ and $y\\in D$. Then the sums\n  $\\sum\\partial_i f(t_k,x_{t_k})(x^i_{t_{k+1}}-x^i_{t_k})$ converge, and $f(t,x_t)-f(0,x_0)$ is\n  their limit plus $\\int_0^t\\partial_s f(s,x_s)\\,ds$ plus\n  $\\tfrac12\\sum_{i,j}\\int_{(0,t]}\\partial_{ij}f(s,x_{s-})\\,dq_{ij}$ plus the sum over the jumps of\n  the remainders of Taylor's formula of second order.",
+  "name": "MathFinLib.HasCovariationAlong.ito_formula",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto",
+  "line": 604,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:pathwise-ito-formula",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PathwiseIto.lean"},
+ {"uses":
+  ["def:local-martingale",
+   "thm:ito-formula-jumps",
+   "thm:jump-integral-local-martingale",
+   "thm:general-semimartingale-integral",
+   "thm:quadratic-covariation",
+   "thm:pathwise-ito-formula",
+   "def:quadratic-covariation",
+   "def:integral-operator",
+   "def:path-covariation",
+   "thm:local-martingale-integrator"],
+  "title": "Smooth functions of semimartingales are semimartingales",
+  "text":
+  "Let the measure be finite and the filtration complete. If\n  finitely many semimartingales, jumps allowed, stay with their left limits in an open set $D$ and\n  $f$ is twice continuously differentiable on $D$, then $f(X_1,\\dots,X_d)$ is a semimartingale. The\n  integral of a predictable locally bounded process against a semimartingale is one too\n  (`IsIntegralOperator.isSemimartingale`).",
+  "name": "MathFinLib.isSemimartingale_comp",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete",
+  "line": 674,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:semimartingale-smooth-image",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean"}]

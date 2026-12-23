@@ -110,12 +110,17 @@ filtration is an Itô integral, which is completeness.
   (`Probability/Martingales/Semimartingale/QuadraticCovariation.lean`), defined by integration by
   parts and shown to be the limit of the sums of products of increments. For a continuous local
   martingale it is the bracket above.
+* The formula for finitely many processes with integrals, jumps included: `ito_formula_cadlag`
+  (`Probability/Martingales/Semimartingale/ItoFormula.lean`), in time and space on an open set. It
+  is Föllmer's formula for almost every path (`HasCovariationAlong.ito_formula`), which contains no
+  probability. The formula for continuous semimartingales and the one for a state driven by
+  finitely many Brownian motions (`ito_formula_localState_c12`) follow from the same source.
 
 Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
-density is a martingale under weaker conditions. Itô's formula is proved for processes driven by Brownian motions, not for a general
-semimartingale, continuous or with jumps. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+density is a martingale under weaker conditions. Itô's formula is proved for C² functions, not for
+convex ones. In the Brownian market the hedge is not identified with an explicit integrand
+(Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
 
 A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
 a constant start has a continuous adapted solution, unique among the square-integrable ones

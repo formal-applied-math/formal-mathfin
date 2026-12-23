@@ -48,6 +48,8 @@ martingales (`ProbabilityTheory.predQuadVariation`); this module does not relate
 * `ae_hasSum_covariation`: `[A, X]` is the sum of the common jumps if `A` has finite variation.
 * `IsIntegralOperator.mul`, `exists_isIntegralOperator_mul`: the product rule. The product of two
   integrators is one.
+* `covariation_ae_eq_of_isLocalMartingale_mul_sub`: for continuous local martingales, `[M, N]` is
+  the continuous process `Q` of finite variation for which `M N - Q` is a local martingale.
 * `IsLocalBracket.covariation_ae_eq`: `[M, M]` is the bracket of a continuous local martingale.
 * `IsLocalBracket.tendsto_measure_sqSum`: the dyadic sums of the squared increments of a continuous
   local martingale converge to its bracket.
@@ -496,25 +498,14 @@ theorem exists_isCadlagFiniteVariation_covariation [IsFiniteMeasure P] [𝓕.IsC
     (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) (hY : StronglyAdapted 𝓕 Y)
     (hYc : ∀ ω, IsCadlag (Y · ω)) : ∃ A, IsCadlagFiniteVariation 𝓕 A ∧
       ∀ᵐ ω ∂P, ∀ t, covariation I J X Y t ω = A t ω := by
-  classical
-  have h := (ae_covariation_zero hI hJ hX hXc hY hYc).and
-    (ae_locallyBoundedVariationOn_covariation hI hJ hX hXc hY hYc)
-  set G : Set Ω := {ω | covariation I J X Y 0 ω = 0 ∧
-    LocallyBoundedVariationOn (covariation I J X Y · ω) univ}
-  have hG (t : ℝ≥0) : MeasurableSet[𝓕 t] G := by
-    have h1 : MeasurableSet[𝓕 t] Gᶜ := Filtration.IsComplete.measurableSet_of_null (ae_iff.1 h) t
-    simpa using h1.compl
-  refine ⟨fun t ↦ G.indicator (covariation I J X Y t), ⟨fun t ↦
-    (stronglyAdapted_covariation hI hJ hX hXc hY hYc t).indicator (hG t), fun ω ↦ ?_, fun ω ↦ ?_,
-    fun ω ↦ ?_⟩, h.mono fun ω hω t ↦ (indicator_of_mem (s := G) hω _).symm⟩
-  all_goals by_cases hω : ω ∈ G
-  · simpa only [indicator_of_mem hω] using isCadlag_covariation hI hJ hX hXc hY hYc ω
-  · simpa only [indicator_of_notMem hω] using IsCadlag.const
-  · rw [indicator_of_mem hω, hω.1]
-  · exact indicator_of_notMem hω _
-  · simpa only [indicator_of_mem hω] using hω.2
-  · simpa only [indicator_of_notMem hω] using
-      (monotone_const.monotoneOn _).locallyBoundedVariationOn
+  obtain ⟨A, hA, hp, h⟩ := exists_stronglyAdapted_forall_of_ae (P := P)
+    (stronglyAdapted_covariation hI hJ hX hXc hY hYc)
+    (p := fun a ↦ IsCadlag a ∧ a 0 = 0 ∧ LocallyBoundedVariationOn a univ) (c := fun _ ↦ 0)
+    ⟨.const, rfl, (monotone_const.monotoneOn _).locallyBoundedVariationOn⟩
+    (by filter_upwards [ae_covariation_zero hI hJ hX hXc hY hYc,
+        ae_locallyBoundedVariationOn_covariation hI hJ hX hXc hY hYc] with ω h0 hv using
+      ⟨isCadlag_covariation hI hJ hX hXc hY hYc ω, h0, hv⟩)
+  exact ⟨A, ⟨hA, fun ω ↦ (hp ω).1, fun ω ↦ (hp ω).2.1, fun ω ↦ (hp ω).2.2⟩, h⟩
 
 /-- **The covariation has an integral operator** if the filtration is complete: the Stieltjes
 integral along the paths. -/
@@ -537,27 +528,49 @@ theorem exists_isIntegralOperator_mul [IsFiniteMeasure P] [𝓕.IsComplete P]
 
 /-! ### Continuous semimartingales -/
 
+/-- **The covariation of two continuous local martingales** is the continuous process `Q` of finite
+variation for which `M N - Q` is a local martingale. Indeed `M N = [M, N] + ∫ N dM + ∫ M dN` is
+another such decomposition, and there is only one. -/
+theorem covariation_ae_eq_of_isLocalMartingale_mul_sub [IsProbabilityMeasure P] [𝓕.IsComplete P]
+    {M N Q : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P) (hMa : StronglyAdapted 𝓕 M)
+    (hMc : ∀ ω, Continuous (M · ω)) (hM0 : ∀ ω, M 0 ω = 0) (hN : IsLocalMartingale N 𝓕 P)
+    (hNa : StronglyAdapted 𝓕 N) (hNc : ∀ ω, Continuous (N · ω)) (hN0 : ∀ ω, N 0 ω = 0)
+    (hQ : IsFiniteVariationProcess 𝓕 Q)
+    (hMN : IsLocalMartingale (fun t ω ↦ M t ω * N t ω - Q t ω) 𝓕 P)
+    (hI : IsIntegralOperator 𝓕 P M I) (hJ : IsIntegralOperator 𝓕 P N J) :
+    ∀ᵐ ω ∂P, ∀ t, covariation I J M N t ω = Q t ω := by
+  obtain ⟨A, hA, -⟩ := exists_isLocalBracket hM hMa hMc hM0
+  obtain ⟨B, hB, -⟩ := exists_isLocalBracket hN hNa hNc hN0
+  have hMd (ω : Ω) : IsCadlag (M · ω) := (hMc ω).isCadlag
+  have hNd (ω : Ω) : IsCadlag (N · ω) := (hNc ω).isCadlag
+  have h1 : IsIntegrandFor 𝓕 P M A (leftProcess N) := ⟨hM, hMa, hMc, hM0, hA,
+    stronglyMeasurable_leftProcess hNa hNd, isLocallyBounded_leftProcess hNa hNd⟩
+  have h2 : IsIntegrandFor 𝓕 P N B (leftProcess M) := ⟨hN, hNa, hNc, hN0, hB,
+    stronglyMeasurable_leftProcess hMa hMd, isLocallyBounded_leftProcess hMa hMd⟩
+  obtain ⟨U, hU⟩ := h1.exists_isLocalMartingaleIntegral
+  obtain ⟨V, hV⟩ := h2.exists_isLocalMartingaleIntegral
+  refine (ae_forall_eq_of_decomposition (isLocalMartingale_add hU.isLocalMartingale
+    hV.isLocalMartingale) hMN (hU.adapted.add hV.adapted)
+    (fun t ↦ ((hMa t).mul (hNa t)).sub (hQ.adapted t))
+    (fun ω ↦ (hU.continuous ω).add (hV.continuous ω))
+    (fun ω ↦ ((hMc ω).mul (hNc ω)).sub (hQ.continuous ω)) (fun ω ↦ by simp [hU.zero, hV.zero])
+    (fun ω ↦ by simp [hM0, hQ.zero])
+    (ae_locallyBoundedVariationOn_covariation hI hJ hMa hMd hNa hNd)
+    (.of_forall hQ.boundedVariation) ?_).mono fun ω h t ↦ (h t).2
+  filter_upwards [hU.ae_eq_of_isIntegralOperator hI, hV.ae_eq_of_isIntegralOperator hJ]
+    with ω h h' t
+  simp only [covariation, h t, h' t, hM0]
+  ring
+
 /-- **For a continuous local martingale `[M, M]` is the bracket**: the increasing continuous process
-`A` for which `M² - A` is a local martingale. Indeed `M² = [M, M] + 2 ∫ M dM` is another such
-decomposition, and there is only one. -/
+`A` for which `M² - A` is a local martingale. -/
 theorem IsLocalBracket.covariation_ae_eq [IsProbabilityMeasure P] [𝓕.IsComplete P]
     {M : ℝ≥0 → Ω → ℝ} (hA : IsLocalBracket 𝓕 P M A) (hM : IsLocalMartingale M 𝓕 P)
     (had : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous (M · ω)) (h0 : ∀ ω, M 0 ω = 0)
-    (hI : IsIntegralOperator 𝓕 P M I) : ∀ᵐ ω ∂P, ∀ t, covariation I I M M t ω = A t ω := by
-  have hMc (ω : Ω) : IsCadlag (M · ω) := (hc ω).isCadlag
-  have hint : IsIntegrandFor 𝓕 P M A (leftProcess M) := ⟨hM, had, hc, h0, hA,
-    stronglyMeasurable_leftProcess had hMc, isLocallyBounded_leftProcess had hMc⟩
-  obtain ⟨N, hN⟩ := hint.exists_isLocalMartingaleIntegral
-  refine (ae_forall_eq_of_decomposition (isLocalMartingale_add hN.isLocalMartingale
-    hN.isLocalMartingale) hA.localMartingale (hN.adapted.add hN.adapted)
-    (fun t ↦ ((had t).pow 2).sub (hA.adapted t)) (fun ω ↦ (hN.continuous ω).add (hN.continuous ω))
-    (fun ω ↦ ((hc ω).pow 2).sub (hA.continuous ω)) (fun ω ↦ by simp [hN.zero])
-    (fun ω ↦ by simp [h0, hA.zero]) (ae_locallyBoundedVariationOn_covariation hI hI had hMc had hMc)
-    (.of_forall fun ω ↦ ((hA.mono ω).monotoneOn univ).locallyBoundedVariationOn) ?_).mono
-    fun ω h t ↦ (h t).2
-  filter_upwards [hN.ae_eq_of_isIntegralOperator hI] with ω h t
-  simp only [covariation, h t, h0]
-  ring
+    (hI : IsIntegralOperator 𝓕 P M I) : ∀ᵐ ω ∂P, ∀ t, covariation I I M M t ω = A t ω :=
+  covariation_ae_eq_of_isLocalMartingale_mul_sub hM had hc h0 hM had hc h0
+    ⟨hA.toIsCadlagIncreasing.isCadlagFiniteVariation, hA.continuous⟩
+    (by simpa only [pow_two] using hA.localMartingale) hI hI
 
 /-- Up to `T` the sum of the squared increments of `M` along the dyadic grid of mesh `T / 2 ^ m` is
 the library's `sqSum` over the dyadic nodes of `[0, T]`: the grid goes on after `T`, but these cells

@@ -7,6 +7,8 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Calculus.Deriv.AffineMap
+public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -25,6 +27,9 @@ is strict: the gap `f(X) − line(X)` is nonnegative and positive with positive 
 
 ## Main results
 
+* `ConvexOn.add_apply_sub_le_of_hasFDerivAt`: a convex function on a normed space lies above its
+  tangent plane at a point of differentiability. `ConvexOn.add_deriv_mul_sub_le` is the case of the
+  real line.
 * `ConcaveOn.le_add_deriv_mul_sub`: a concave function lies below its tangent line at a point of
   differentiability, so the tangent supplies the line in the concave case.
 * `le_integral_of_affine_le`: `f(m) ≤ 𝔼[f(X)]` from an affine minorant through `(m, f m)`.
@@ -45,20 +50,33 @@ namespace MathFinLib
 
 open MeasureTheory
 
+/-- **A convex function lies above its tangent plane.** If `u` is convex on a set `D` of a normed
+space and has the derivative `u'` at `x ∈ D`, then on `D` its graph is above the plane through
+`(x, u x)` with the slope `u'`. The point `x` need not be interior to `D`. -/
+theorem _root_.ConvexOn.add_apply_sub_le_of_hasFDerivAt {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {D : Set E} {u : E → ℝ} (hu : ConvexOn ℝ D u) {x y : E} (hx : x ∈ D)
+    (hy : y ∈ D) {u' : E →L[ℝ] ℝ} (h : HasFDerivAt u u' x) : u x + u' (y - x) ≤ u y := by
+  have h1 : HasDerivAt (u ∘ AffineMap.lineMap (k := ℝ) x y) (u' (y - x)) 0 :=
+    HasFDerivAt.comp_hasDerivAt 0 (by simpa using h) AffineMap.hasDerivAt_lineMap
+  have h2 := (hu.comp_affineMap (AffineMap.lineMap (k := ℝ) x y)).le_slope_of_hasDerivAt
+    (by simpa using hx) (by simpa using hy) zero_lt_one h1
+  rw [slope_def_field] at h2
+  simpa [le_sub_iff_add_le'] using h2
+
+/-- **A convex function lies above its tangent line**, on the real line. -/
+theorem _root_.ConvexOn.add_deriv_mul_sub_le {D : Set ℝ} {u : ℝ → ℝ} (hu : ConvexOn ℝ D u)
+    {x y u' : ℝ} (hx : x ∈ D) (hy : y ∈ D) (h : HasDerivAt u u' x) : u x + u' * (y - x) ≤ u y := by
+  simpa [mul_comm] using hu.add_apply_sub_le_of_hasFDerivAt hx hy h.hasFDerivAt
+
 /-- **A concave function lies below its tangent line.** If `u` is concave on `D` and
 differentiable at `x ∈ D`, then on `D` its graph is below the line through `(x, u x)` of slope
 `deriv u x`. The point `x` need not be interior to `D`. -/
 theorem _root_.ConcaveOn.le_add_deriv_mul_sub {D : Set ℝ} {u : ℝ → ℝ}
     (hu : ConcaveOn ℝ D u) {x y : ℝ} (hx : x ∈ D)
     (hy : y ∈ D) (hd : DifferentiableAt ℝ u x) : u y ≤ u x + deriv u x * (y - x) := by
-  rcases lt_trichotomy x y with hxy | rfl | hyx
-  · have h := hu.slope_le_of_hasDerivAt hx hy hxy hd.hasDerivAt
-    rw [slope_def_field, div_le_iff₀ (sub_pos.mpr hxy)] at h
-    linarith
-  · simp
-  · have h := hu.le_slope_of_hasDerivAt hy hx hyx hd.hasDerivAt
-    rw [slope_def_field, le_div_iff₀ (sub_pos.mpr hyx)] at h
-    linarith
+  have h := hu.neg.add_deriv_mul_sub_le hx hy hd.hasDerivAt.neg
+  simp only [Pi.neg_apply] at h
+  linarith
 
 variable {α : Type*} {mα : MeasurableSpace α} {μ : Measure α}
 

@@ -45,7 +45,8 @@ the Lean statements of selected results below and describes the scope of each.
 - **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
-  adapted coefficients; Lévy's characterization; Girsanov's theorem for
+  adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
+  their left limits do not leave; Lévy's characterization; Girsanov's theorem for
   bounded θ; martingale representation for finitely many independent Brownian motions; for Lipschitz coefficients, a unique fixed point of the
   SDE's Picard map.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely

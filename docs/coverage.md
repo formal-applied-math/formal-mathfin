@@ -158,8 +158,8 @@ time zero, and time can only enter as one of the processes.
 When the filtration contains the null sets at time zero, the stochastic term is the sum of
 the local integrals of the gradient times the diffusion coefficients, and
 [the formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormulaTime.lean) holds
-for functions with one continuous time derivative and two continuous space derivatives. A
-Brownian family stays one after its filtration is completed. A function of this class before a
+for functions with one continuous time derivative and two continuous space derivatives, on the
+whole space or on an open set which the state does not leave. A Brownian family stays one after its filtration is completed. A function of this class before a
 time `τ` that solves the discounted pricing equation along the state discounts to a
 [local martingale](../MathFinLib/Probability/Brownian/SDE/DiscountedSolution.lean) up to any
 earlier time, with the Heston equation as an instance. If it is bounded along the state and tends
@@ -1109,6 +1109,46 @@ not an instance and keeps its proof.
 Not proved: superhedging of American claims, and a criterion for the existence of a superhedging
 capital known at time zero.
 
+### Itô's formula for processes with jumps (2026-12-23)
+
+Seven `full` entries: `sc-pathwise-ito-formula`, `sc-ito-formula-jumps`, `sc-ito-formula-jumps-real`,
+`sc-semimartingale-smooth-image`, `sc-ito-formula-continuous-semimartingale` and
+`sc-local-ito-integral-operator` in benchmarks/stochastic_calculus.json, `mf-delta-hedge-jump-gain` in
+benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semimartingale` and one in
+`Probability/Analysis`. The mathematics is in the textbooks, and the proof is Föllmer's (1981).
+
+- Föllmer's formula for one càdlàg path with a covariation along grids, in time and space and on an
+  open set (`MathFinLib.HasCovariationAlong.ito_formula`). No probability is involved.
+- The formula for finitely many adapted càdlàg processes with integrals, for a finite measure and any
+  filtration, for `f(t, x)` once continuously differentiable in time and twice in space on an open
+  set that contains the paths and their left limits, up to a time `T`
+  (`MathFinLib.ito_formula_cadlag`), and its form with the continuous part of the covariation
+  (`MathFinLib.ito_formula_cadlag_continuousPart`). The integrands `∂ᵢf(s, X_{s−})` are shown to be
+  predictable and locally bounded.
+- For a complete filtration it is enough that almost all paths stay in the open set, for a function
+  of space alone (`MathFinLib.ito_formula_cadlag_real` for one process), and `f(X)` is a
+  semimartingale if all paths and left limits stay there (`MathFinLib.isSemimartingale_comp`).
+- Itô's formula for continuous semimartingales is a special case
+  (`MathFinLib.ito_formula_isSemimartingaleDecomposition`). From Föllmer's formula for one path
+  comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
+  (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On`). The statement of
+  `sc-ito-formula-local-c12` did not change. Its old proof, by mollification in time, is gone.
+- The local Itô integral of a continuous adapted process is its integral in the general sense, and
+  one local martingale on the half-line gives it on every horizon
+  (`MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq`).
+- In a market with a local pricing law the gain of a delta-hedged option on finitely many assets is
+  theta, half of gamma against the continuous part of the covariations, and at each jump of the
+  prices the distance between the value and its tangent plane
+  (`MathFinLib.Market.value_sub_sum_holdingGain_ae_eq`). If the value is convex in the prices, jumps
+  never hurt the holder (`MathFinLib.Market.theta_gamma_le_value_sub_sum_holdingGain`).
+
+Not proved: the formula for convex functions which are not C² (Tanaka, Meyer), functions given on an
+open set which the left limits may leave, the integral against the jump measure of a Poisson random
+measure (`thm:ito-levy-formula`), and any statement that `v` prices or replicates the option.
+
+The [worked example](../MathFinLibExamples/Applications/DeltaHedgeJumps.lean) gives a lower bound for
+the loss of a desk which has sold a hedged straddle when the price gaps.
+
 ### Rules of the integral with jumps, local martingales, covariation (2026-12-23)
 
 Six `full` entries: `sc-jump-integral-rules`, `sc-jump-integral-local-martingale`,
@@ -1142,8 +1182,9 @@ mathematics is in the textbooks.
   there (`MathFinLib.Market.no_arbitrage_sum_holdingGain`).
 
 Not proved: the first fundamental theorem for prices with jumps, the integral of processes which are
-not locally bounded, the relation of `[M, M]` to the predictable bracket when `M` jumps, sums
-along partitions by stopping times, the stronger inequalities of Burkholder, Davis and Gundy, and Itô's formula with jumps.
+not locally bounded, the relation of `[M, M]` to the predictable bracket when `M` jumps, sums along
+partitions by stopping times, and the stronger inequalities of Burkholder, Davis and Gundy. Itô's
+formula with jumps is in the section above.
 
 The [worked example](../MathFinLibExamples/Applications/PositionLimit.lean) bounds the probability of
 a large gain or loss under a position limit by the price of a straddle.
@@ -1181,9 +1222,9 @@ Five `full` entries: `sc-local-martingale-integrator`, `sc-general-semimartingal
   of the time and quoted at its mean, and the units held at the revelation are integrable, the gain
   is integrable and has mean zero (`MathFinLib.Market.mean_holdingGain_revealed_prod`).
 
-Not proved: that every integrator is a semimartingale (Bichteler–Dellacherie), the integral of
-processes which are not locally bounded, and Itô's formula with jumps. That `∫ H dM` is a local
-martingale when `M` jumps, and no arbitrage for prices with jumps, are in the section above.
+Not proved: that every integrator is a semimartingale (Bichteler–Dellacherie), and the integral of
+processes which are not locally bounded. That `∫ H dM` is a local martingale when `M` jumps, no
+arbitrage for prices with jumps, and Itô's formula with jumps are in the two sections above.
 
 The [worked example](../MathFinLibExamples/Applications/JumpGains.lean) trades an announcement which
 moves a price from 100 to 110 or 90.

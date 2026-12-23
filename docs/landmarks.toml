@@ -24,8 +24,12 @@ derivatives, it holds almost surely at all times up to the horizon, with no glob
 square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
 at time zero. The formula for predictable coefficients does not: their paths need not be \
 continuous, and the function needs these derivatives only on an open set of times and states, \
-as long as the state is in it."""
+as long as the state is in it. For finitely many adapted càdlàg processes with integrals of the \
+locally bounded predictable processes, for example semimartingales with jumps, the formula has a \
+further sum over the jumps. There the function may be given on an open set which no path and no \
+left limit leaves."""
 also = [
+  "MathFinLib.ito_formula_cadlag",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",

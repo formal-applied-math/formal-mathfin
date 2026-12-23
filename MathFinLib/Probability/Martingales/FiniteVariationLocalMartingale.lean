@@ -48,8 +48,9 @@ adaptedly, and the statement is not claimed.
 
 ## Main results
 
-* `locallyBoundedVariationOn_sub`: a difference of functions of locally bounded variation has
-  locally bounded variation.
+* `locallyBoundedVariationOn_sub`, `locallyBoundedVariationOn_add`,
+  `locallyBoundedVariationOn_finset_sum`: differences and finite sums of functions of locally
+  bounded variation have locally bounded variation.
 * `continuous_variationOnFromTo_of_continuous`: the variation of a continuous path of locally
   bounded variation is continuous in time.
 * `isLocalMartingale_sub`, `isLocalMartingale_add`, `isLocalMartingale_sum`: differences and finite
@@ -107,6 +108,23 @@ theorem locallyBoundedVariationOn_sub {α : Type*} [LinearOrder α] {s : Set α}
         Finset.sum_add_distrib
     _ ≤ eVariationOn f (s ∩ Icc a b) + eVariationOn g (s ∩ Icc a b) :=
         add_le_add (eVariationOn.sum_le p.2.2.1 p.2.2.2) (eVariationOn.sum_le p.2.2.1 p.2.2.2)
+
+/-- A sum of two functions of locally bounded variation has locally bounded variation. -/
+theorem locallyBoundedVariationOn_add {α : Type*} [LinearOrder α] {s : Set α} {f g : α → ℝ}
+    (hf : LocallyBoundedVariationOn f s) (hg : LocallyBoundedVariationOn g s) :
+    LocallyBoundedVariationOn (fun x ↦ f x + g x) s := by
+  simpa using locallyBoundedVariationOn_sub hf (locallyBoundedVariationOn_sub
+    (monotone_const (c := (0 : ℝ)).monotoneOn s).locallyBoundedVariationOn hg)
+
+/-- A finite sum of functions of locally bounded variation has locally bounded variation. -/
+theorem locallyBoundedVariationOn_finset_sum {α κ : Type*} [LinearOrder α] {s : Set α}
+    (S : Finset κ) {f : κ → α → ℝ} (h : ∀ k ∈ S, LocallyBoundedVariationOn (f k) s) :
+    LocallyBoundedVariationOn (fun x ↦ ∑ k ∈ S, f k x) s := by
+  induction S using Finset.cons_induction with
+  | empty => simpa using (monotone_const.monotoneOn s).locallyBoundedVariationOn
+  | cons k S hk ih =>
+    simpa only [Finset.sum_cons] using locallyBoundedVariationOn_add
+      (h k (Finset.mem_cons_self k S)) (ih fun j hj ↦ h j (Finset.mem_cons_of_mem hj))
 
 /-- **The variation of a continuous path of locally bounded variation is continuous in time.**
 On `[0, x + 1]` the path has bounded variation, and there the variation function is continuous

@@ -9,6 +9,8 @@ public import MathFinLib.Pricing.FTAP.Continuous.Market
 public import MathFinLib.Probability.Martingales.LowerBoundedLimit
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
+public import MathFinLib.Probability.Analysis.AffineMinorant
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 
 /-!
@@ -31,6 +33,15 @@ and a total gain which is nonnegative at a time vanishes there. If the deflated 
 martingale under a pricing measure `Q` and the holding is at most `c` in absolute value, the
 `Q`-probability that the gain reaches the level `r` by the time `T` is at most
 `2 c E_Q|D_T - D_0| / r`.
+
+**The delta hedge.** By Itô's formula with jumps, the deflated value of an option minus the gain of
+its delta hedge is the integral of theta, half the integral of gamma against the continuous part of
+the quadratic variation of the price, and at each jump of the price the distance between the value
+and its tangent line at the price before the jump (`Market.value_sub_holdingGain_ae_eq`). If the
+value is convex in the price, no jump costs the holder of the hedged option anything
+(`Market.theta_gamma_le_value_sub_holdingGain`). The same holds for an option on finitely many
+assets, with one delta for each. The option value is any function of the time and the prices with
+enough derivatives. It need not be a price.
 
 **Continuous prices.** If the deflated prices have continuous paths and the filtration is complete
 for `Q`, the integral can be built from the bracket under `Q`, and gives the same gains
@@ -68,6 +79,12 @@ locally bounded are not treated.
   `MathFinLib.Market.no_arbitrage_sum_holdingGain`: total gains which are bounded below.
 * `MathFinLib.Market.mul_measure_holdingGain_le`: a position limit bounds the probability of a
   large gain or loss.
+* `MathFinLib.Market.value_sub_sum_holdingGain_ae_eq`,
+`MathFinLib.Market.value_sub_holdingGain_ae_eq`: the gain of a delta-hedged option on finitely many
+assets, or on one, when the prices jump.
+* `MathFinLib.Market.theta_gamma_le_value_sub_sum_holdingGain`,
+  `MathFinLib.Market.theta_gamma_le_value_sub_holdingGain`: if the value is convex in the prices,
+  jumps never hurt the holder of the hedged option.
 * `MathFinLib.Market.exists_integralGains`: for continuous prices the gains exist under a local
   pricing law, as integrals built from the bracket.
 * `MathFinLib.Market.integralGains_ae_eq_holdingGain`, `MathFinLib.Market.integralGains_ae_eq`: the
@@ -100,7 +117,7 @@ JEL G13, MSC 60H05
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Set Filter
+open MeasureTheory ProbabilityTheory Set Filter MathFinLib.FilteredIto.CommonIto
 open scoped NNReal ENNReal Topology
 
 namespace MathFinLib.Market
@@ -482,6 +499,161 @@ theorem mul_measure_holdingGain_le [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
   simpa only [priceGain, min_self, zero_min, sub_self, sub_zero] using
     (isIntegralOperator_holdingGain hl i (hc i) hq.ac hq.ac').mul_measure_supUpTo_le hm
       (fun ω ↦ isCadlag_priceGain (hc i ω)) hH hb T (r := r)
+
+/-! ### The delta hedge of an option when the price jumps -/
+
+/-- The gain operator of an asset is the integral against the deflated price stopped at `T`, because
+the integral does not see the starting value. -/
+private lemma isIntegralOperator_holdingGain_stopped [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
+    (hQ : Q ∈ M.localPricingLaws T) (i : ι) {S : ℝ≥0 → Ω → ℝ}
+    (hS : ∀ t ω, S t ω = M.deflated i (min t T) ω) (hSc : ∀ ω, IsCadlag (S · ω)) :
+    StronglyAdapted M.𝓕 S ∧ IsIntegralOperator M.𝓕 M.P S (M.holdingGain T i) := by
+  have hS' : S = fun t ω ↦ M.deflated i (min t T) ω := funext fun t ↦ funext fun ω ↦ hS t ω
+  refine ⟨fun t ↦ ?_, (isIntegralOperator_holdingGain hQ i (fun ω ↦ by simpa only [hS'] using hSc ω)
+    .rfl .rfl).iff_of_sub_zero.2 (.of_forall fun ω t ↦ by simp [priceGain, hS'])⟩
+  rw [hS']
+  exact (M.stronglyAdapted_deflated i _).mono (M.𝓕.mono (min_le_left t T))
+
+section Assets
+
+variable {κ : Type*} [Fintype κ] [DecidableEq κ] [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
+  (hQ : Q ∈ M.localPricingLaws T) (a : κ → ι) {S : κ → ℝ≥0 → Ω → ℝ}
+  (hS : ∀ k t ω, S k t ω = M.deflated (a k) (min t T) ω) (hSc : ∀ k ω, IsCadlag (S k · ω))
+  {D : Set (κ → ℝ)} (hD : IsOpen D) (hSD : ∀ t ω, (S · t ω) ∈ D ∧ leftVector S (t, ω) ∈ D)
+  {v θ : ℝ × (κ → ℝ) → ℝ} (hv : IsC12On v θ D T)
+
+include hQ hS hSc hD hSD hv
+
+/-- **The gain of a delta-hedged option on finitely many assets when the prices jump.** Let the
+market have a local pricing law, let its law be finite and its filtration complete, and let `S k` be
+the deflated price of the asset `a k`, stopped at `T`. Let every path of `S` be càdlàg and stay,
+with its left limits, in the open set `D`. Let the deflated option value `v (s, x)` be once
+continuously differentiable in the time, with the derivative `θ`, and twice in the prices, for `s`
+in `[0, T]` and `x` in `D`. Hold the option and sell `∂ₖv (s, S_{s-})` units of each asset `a k`.
+Then almost surely, for all `t ≤ T` at once, the gain of the position is
+`∫₀ᵗ θ (s, S_s) ds + ½ ∑ₖₗ ∫ ∂ₖₗv (s, S_{s-}) d[Sₖ, Sₗ]ᶜ`
+`+ ∑_{0 < s ≤ t} [v (s, S_s) - v (s, S_{s-}) - ∑ₖ ∂ₖv (s, S_{s-}) ΔSₖ]`,
+and the sum over the jumps converges absolutely. Nothing is assumed about how `v` prices the option.
+The holdings are written with the time `min s T`, because nothing is known about `v` after the
+time `T`. -/
+theorem value_sub_sum_holdingGain_ae_eq : ∀ᵐ ω ∂M.P, ∀ t ≤ T,
+      Summable (fun s : Set.Ioc 0 t ↦ v ((s : ℝ≥0), (S · s ω)) - v ((s : ℝ≥0), leftVector S (s, ω))
+        - ∑ k, pd (fun y ↦ v ((s : ℝ≥0), y)) k (leftVector S (s, ω))
+          * (S k s ω - leftProcess (S k) (s, ω))) ∧
+      v (t, (S · t ω)) - v (0, (S · 0 ω)) - ∑ k, M.holdingGain T (a k)
+            (fun z ↦ pd (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k (leftVector S z)) t ω
+        = ∫ s in Set.Ioc 0 t, θ (s, (S · s ω)) ∂ItoIntegralL2.timeMeasure
+          + (1 / 2) * ∑ k, ∑ l, stochInt M.𝓕 M.P (covariationContinuousPart
+              (M.holdingGain T (a k)) (M.holdingGain T (a l)) (S k) (S l))
+            (fun z ↦ pd2 (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k l (leftVector S z)) t ω
+          + ∑' s : Set.Ioc 0 t, (v ((s : ℝ≥0), (S · s ω)) - v ((s : ℝ≥0), leftVector S (s, ω))
+            - ∑ k, pd (fun y ↦ v ((s : ℝ≥0), y)) k (leftVector S (s, ω))
+              * (S k s ω - leftProcess (S k) (s, ω))) := by
+  have h (k : κ) := isIntegralOperator_holdingGain_stopped hQ (a k) (hS k) (hSc k)
+  filter_upwards [ito_formula_cadlag_continuousPart (fun k ↦ (h k).2) (fun k ↦ (h k).1) hSc
+    (fun k l ↦ isIntegralOperator_stochInt (exists_isIntegralOperator_covariationContinuousPart
+      (h k).2 (h l).2 (h k).1 (hSc k) (h l).1 (hSc l))) hD hv hSD] with ω h1 t ht
+  refine ⟨(h1 t ht).1, ?_⟩
+  rw [(h1 t ht).2]
+  ring
+
+/-- **Jumps never hurt the holder of a hedged convex option on finitely many assets.** Under the
+hypotheses of `value_sub_sum_holdingGain_ae_eq`, let the value be convex in the prices on `D`. Then
+almost surely, for all `t ≤ T` at once, the gain of the option minus the gains of its delta hedge is
+at least the theta and gamma part. -/
+theorem theta_gamma_le_value_sub_sum_holdingGain
+    (hconv : ∀ s ∈ Set.Icc 0 (T : ℝ), ConvexOn ℝ D fun y ↦ v (s, y)) : ∀ᵐ ω ∂M.P, ∀ t ≤ T,
+      ∫ s in Set.Ioc 0 t, θ (s, (S · s ω)) ∂ItoIntegralL2.timeMeasure
+          + (1 / 2) * ∑ k, ∑ l, stochInt M.𝓕 M.P (covariationContinuousPart
+              (M.holdingGain T (a k)) (M.holdingGain T (a l)) (S k) (S l))
+            (fun z ↦ pd2 (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k l (leftVector S z)) t ω
+        ≤ v (t, (S · t ω)) - v (0, (S · 0 ω)) - ∑ k, M.holdingGain T (a k)
+            (fun z ↦ pd (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k (leftVector S z)) t ω := by
+  filter_upwards [value_sub_sum_holdingGain_ae_eq hQ a hS hSc hD hSD hv] with ω h t ht
+  refine (le_add_of_nonneg_right (tsum_nonneg fun s : Set.Ioc 0 t ↦ ?_)).trans_eq (h t ht).2.symm
+  have hs : ((s : ℝ≥0) : ℝ) ∈ Set.Icc 0 (T : ℝ) :=
+    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (s.2.2.trans ht)⟩
+  have h1 := (hconv s hs).add_apply_sub_le_of_hasFDerivAt (hSD s ω).2 (hSD s ω).1
+    (((hv.contDiffOn s hs).contDiffAt (hD.mem_nhds (hSD s ω).2)).differentiableAt
+      two_ne_zero).hasFDerivAt
+  rw [fderiv_apply_eq_sum] at h1
+  simp only [Pi.sub_apply, mul_comm (_ - _)] at h1
+  exact sub_nonneg.2 (le_sub_iff_add_le'.2 h1)
+
+end Assets
+
+/-- **The gain of a delta-hedged option when the price jumps.** Let the market have a local pricing
+law, let its law be finite and its filtration complete, and let `S` be the deflated price of the
+asset `i`, stopped at `T`. Let every path of `S` be càdlàg and stay, with its left limits, in the
+open set `D`. For `s` in `[0, T]` and `x` in `D` let `θ`, `δ` and `γ` be the derivatives of the
+deflated option value `v (s, x)` in time, in the price and twice in the price, all continuous in
+both variables. Hold the option and sell `δ (s, S_{s-})` units of the asset. Then almost surely, for
+all `t ≤ T` at once, the gain of the position is
+`∫₀ᵗ θ (s, S_s) ds + ½ ∫ γ (s, S_{s-}) d[S, S]ᶜ`
+`+ ∑_{0 < s ≤ t} [v (s, S_s) - v (s, S_{s-}) - δ (s, S_{s-}) ΔS_s]`:
+the theta, the gamma for the continuous part of the quadratic variation, and at each jump the
+distance between the option value and its tangent line. The sum over the jumps converges absolutely.
+Nothing is assumed about how `v` prices the option. The holding is written with the time `min s T`,
+because nothing is known about `v` after the time `T`. -/
+theorem value_sub_holdingGain_ae_eq [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
+    (hQ : Q ∈ M.localPricingLaws T) (i : ι) {S : ℝ≥0 → Ω → ℝ}
+    (hS : ∀ t ω, S t ω = M.deflated i (min t T) ω) (hSc : ∀ ω, IsCadlag (S · ω)) {D : Set ℝ}
+    (hD : IsOpen D) (hSD : ∀ t ω, S t ω ∈ D ∧ leftProcess S (t, ω) ∈ D) {v θ δ γ : ℝ → ℝ → ℝ}
+    (hθ : ∀ s ∈ Set.Ioo 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (v · x) (θ s x) s)
+    (hδ : ∀ s ∈ Set.Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (v s) (δ s x) x)
+    (hγ : ∀ s ∈ Set.Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (δ s) (γ s x) x)
+    (hvc : ContinuousOn (Function.uncurry v) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hθc : ContinuousOn (Function.uncurry θ) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hδc : ContinuousOn (Function.uncurry δ) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hγc : ContinuousOn (Function.uncurry γ) (Set.Icc 0 (T : ℝ) ×ˢ D)) :
+    ∀ᵐ ω ∂M.P, ∀ t ≤ T,
+      Summable (fun s : Set.Ioc 0 t ↦ v (s : ℝ≥0) (S s ω) - v (s : ℝ≥0) (leftProcess S (s, ω))
+        - δ (s : ℝ≥0) (leftProcess S (s, ω)) * (S s ω - leftProcess S (s, ω))) ∧
+      v t (S t ω) - v 0 (S 0 ω)
+          - M.holdingGain T i (fun z ↦ δ (min z.1 T : ℝ≥0) (leftProcess S z)) t ω
+        = ∫ s in Set.Ioc 0 t, θ s (S s ω) ∂ItoIntegralL2.timeMeasure
+          + (1 / 2) * stochInt M.𝓕 M.P
+            (covariationContinuousPart (M.holdingGain T i) (M.holdingGain T i) S S)
+            (fun z ↦ γ (min z.1 T : ℝ≥0) (leftProcess S z)) t ω
+          + ∑' s : Set.Ioc 0 t, (v (s : ℝ≥0) (S s ω) - v (s : ℝ≥0) (leftProcess S (s, ω))
+            - δ (s : ℝ≥0) (leftProcess S (s, ω)) * (S s ω - leftProcess S (s, ω))) := by
+  obtain ⟨hSa, hI⟩ := isIntegralOperator_holdingGain_stopped hQ i hS hSc
+  filter_upwards [ito_formula_cadlag_time_real hI hSa hSc (isIntegralOperator_stochInt
+    (exists_isIntegralOperator_covariationContinuousPart hI hI hSa hSc hSa hSc)) hD hθ hδ hγ hvc
+    hθc hδc hγc hSD] with ω h t ht
+  refine ⟨(h t ht).1, ?_⟩
+  rw [(h t ht).2]
+  ring
+
+/-- **Jumps never hurt the holder of a hedged convex option.** Under the hypotheses of
+`value_sub_holdingGain_ae_eq`, let the value be convex in the price on `D`. Then almost surely, for
+all `t ≤ T` at once, the gain of the option minus the gain of its delta hedge is at least the theta
+and gamma part. -/
+theorem theta_gamma_le_value_sub_holdingGain [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]
+    (hQ : Q ∈ M.localPricingLaws T) (i : ι) {S : ℝ≥0 → Ω → ℝ}
+    (hS : ∀ t ω, S t ω = M.deflated i (min t T) ω) (hSc : ∀ ω, IsCadlag (S · ω)) {D : Set ℝ}
+    (hD : IsOpen D) (hSD : ∀ t ω, S t ω ∈ D ∧ leftProcess S (t, ω) ∈ D) {v θ δ γ : ℝ → ℝ → ℝ}
+    (hθ : ∀ s ∈ Set.Ioo 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (v · x) (θ s x) s)
+    (hδ : ∀ s ∈ Set.Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (v s) (δ s x) x)
+    (hγ : ∀ s ∈ Set.Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (δ s) (γ s x) x)
+    (hvc : ContinuousOn (Function.uncurry v) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hθc : ContinuousOn (Function.uncurry θ) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hδc : ContinuousOn (Function.uncurry δ) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hγc : ContinuousOn (Function.uncurry γ) (Set.Icc 0 (T : ℝ) ×ˢ D))
+    (hconv : ∀ s ∈ Set.Icc 0 (T : ℝ), ConvexOn ℝ D (v s)) : ∀ᵐ ω ∂M.P, ∀ t ≤ T,
+      ∫ s in Set.Ioc 0 t, θ s (S s ω) ∂ItoIntegralL2.timeMeasure
+          + (1 / 2) * stochInt M.𝓕 M.P
+            (covariationContinuousPart (M.holdingGain T i) (M.holdingGain T i) S S)
+            (fun z ↦ γ (min z.1 T : ℝ≥0) (leftProcess S z)) t ω
+        ≤ v t (S t ω) - v 0 (S 0 ω)
+          - M.holdingGain T i (fun z ↦ δ (min z.1 T : ℝ≥0) (leftProcess S z)) t ω := by
+  filter_upwards [value_sub_holdingGain_ae_eq hQ i hS hSc hD hSD hθ hδ hγ hvc hθc hδc hγc]
+    with ω h t ht
+  refine (le_add_of_nonneg_right (tsum_nonneg fun s : Set.Ioc 0 t ↦ ?_)).trans_eq (h t ht).2.symm
+  have hs : ((s : ℝ≥0) : ℝ) ∈ Set.Icc 0 (T : ℝ) :=
+    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (s.2.2.trans ht)⟩
+  have h1 := (hconv s hs).add_deriv_mul_sub_le (hSD s ω).2 (hSD s ω).1 (hδ s hs _ (hSD s ω).2)
+  linarith
 
 /-! ### Gains built from the bracket, for continuous prices -/
 

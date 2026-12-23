@@ -920,6 +920,13 @@
       "input_hash": "2caab25957e7bafe763835472c5fbc4f5839402a954d064ff8430168257671ad",
       "verified_at_commit": "4323d24"
     },
+    "mf-delta-hedge-jump-gain": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.4,
+      "input_hash": "180c138d3f810fc672637594653dad6036a1b662192695ac19cd25c5108438f7",
+      "verified_at_commit": "0a3cc7bb"
+    },
     "mf-discrete-es-vs-tail-mean": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-22",
@@ -1199,13 +1206,6 @@
       "elapsed_s": 7.8,
       "input_hash": "564a1576b4cddf521e23142433c5de754eb5ddc65be22ef2e45af45a0990aded",
       "verified_at_commit": "7950040d"
-    },
-    "mf-jump-gains-no-arbitrage": {
-      "benchmark_file": "no_arbitrage.json",
-      "date": "2026-12-23",
-      "elapsed_s": 3.8,
-      "input_hash": "bff6c3c3dda4fb25bdf12371edbce0267f734b762767eb69100e88f4635a311b",
-      "verified_at_commit": "0a3cc7bb"
     },
     "mf-kelly-foc": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -1563,13 +1563,6 @@
       "elapsed_s": 2.4,
       "input_hash": "e0c0e9ffd89ca99f93825c77a34ad46bb39971d0b865e778665668813b1d4fe1",
       "verified_at_commit": "4323d24"
-    },
-    "mf-position-limit-gain-bound": {
-      "benchmark_file": "no_arbitrage.json",
-      "date": "2026-12-23",
-      "elapsed_s": 3.9,
-      "input_hash": "cf302d9488a179ca5c522c1573439a490ac8bedcc606e13a96d886d30f970fe8",
-      "verified_at_commit": "0a3cc7bb"
     },
     "mf-power-forward-price": {
       "benchmark_file": "black_scholes.json",
@@ -2502,13 +2495,6 @@
       "input_hash": "ab897bea3bba6cafe4963f8b267440f8ed06dd50f3a6ca4ea9c7ec02d3b27972",
       "verified_at_commit": "fb97b38b"
     },
-    "sc-burkholder-weak-type": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-23",
-      "elapsed_s": 3.2,
-      "input_hash": "0da1519190d134e3dafcc7d3ae3253067bd05d4c6bca7d6c214b86338f73b6ff",
-      "verified_at_commit": "0a3cc7bb"
-    },
     "sc-discrete-cubing-identity": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-22",
@@ -2523,26 +2509,33 @@
       "input_hash": "a6792fd9c3cbef48f4f4d6771274c216d6f5599d06f8b59636d5ef17e4eaac7e",
       "verified_at_commit": "fb97b38b"
     },
+    "sc-ito-formula-continuous-semimartingale": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.3,
+      "input_hash": "775fd09e8e1bfb27e3251225d1a50d8e66f8d6b2c7393dadce318f504cf72816",
+      "verified_at_commit": "0a3cc7bb"
+    },
+    "sc-ito-formula-jumps": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 8.0,
+      "input_hash": "f7dcaf2a92b0483066b356ebba18c10298937dbf132ed48401416fd05043c93c",
+      "verified_at_commit": "0a3cc7bb"
+    },
+    "sc-ito-formula-jumps-real": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.5,
+      "input_hash": "3329b833fd457722b3c9f78bd2486e9a0e98fd7536010b81c683b5ebc138e84d",
+      "verified_at_commit": "0a3cc7bb"
+    },
     "sc-ito-formula-predictable-coefficients": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
       "elapsed_s": 5.0,
       "input_hash": "3583588c927ae548484bd6e2d88ffa31f53b7973e4e32c41b6128e95970ce77f",
       "verified_at_commit": "1bdaab4d"
-    },
-    "sc-jump-integral-local-martingale": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-23",
-      "elapsed_s": 3.9,
-      "input_hash": "2305692b7757f0cd494e389ddbaa8ff5dd44e92e548c8233d1c4e47b81806b10",
-      "verified_at_commit": "0a3cc7bb"
-    },
-    "sc-jump-integral-rules": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-23",
-      "elapsed_s": 3.4,
-      "input_hash": "32f0cb104c0fab85c393e44ab01344c57640cc31a1783d3b2fbe57f2abe38ed7",
-      "verified_at_commit": "0a3cc7bb"
     },
     "sc-levy-bilinear-pairing": {
       "benchmark_file": "stochastic_calculus.json",
@@ -2565,11 +2558,25 @@
       "input_hash": "de92d9efa7f8cb550908b007bc733a65d50b02584de770c5cf42ead2b8d7ecb7",
       "verified_at_commit": "4323d24"
     },
-    "sc-quadratic-covariation-jumps": {
+    "sc-local-ito-integral-operator": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
-      "elapsed_s": 4.4,
-      "input_hash": "3a23811a5134aa064d3d4d1c383b5e8bcefc0a23b63416a43cb5103bd89445b3",
+      "elapsed_s": 4.3,
+      "input_hash": "e538da45fe712f265df416d5e93af3e74614474b996611c1ccda110de20c7eb9",
+      "verified_at_commit": "0a3cc7bb"
+    },
+    "sc-pathwise-ito-formula": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 8.1,
+      "input_hash": "f9728c79de93fc2d4b3daaed97442e4f7f3885a6c4246c7ac672a67f7e8cf189",
+      "verified_at_commit": "0a3cc7bb"
+    },
+    "sc-semimartingale-smooth-image": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.3,
+      "input_hash": "771c220f7c5872ad0c00ac8fb46c7504af704766969cf1f6faa9238b5a730f3a",
       "verified_at_commit": "0a3cc7bb"
     },
     "sc-stochastic-fubini-clm": {
