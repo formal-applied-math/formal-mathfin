@@ -12,14 +12,16 @@ public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 /-!
 # The Itô integral under a measure-preserving map and a new origin of time
 
-Let `φ : Ω' → Ω` preserve the measures and send the past up to `r + t` into the past up to `t`, and
-let the increments of `B'` be those of `B` after `r`, at `φ`. Then almost surely, for all `t ≤ T`,
+Let `φ : Ω' → Ω` preserve the measures, let the preimage of every event of `ℱ (r + t)` be an event
+of `ℱ' t`, and let the increments of `B'` be those of `B` after `r`, at `φ`. Then almost surely, for
+all `t ≤ T`,
 
 `∫₀ᵗ σ(r + s, φ) dB'_s = (∫₀^{r + t} σ dB - ∫₀^r σ dB) ∘ φ`.
 
 With `r = 0` a solution of a stochastic differential equation can be moved between two probability
-spaces, and for `φ = id` the integral does not depend on the filtration. With `φ = id` and any `r`
-the integral, and so a solution, can be restarted at the time `r`.
+spaces, and for `φ = id` the integral is the same for a filtration and for a larger one on which `B`
+is still a Brownian motion. With `φ = id` and any `r` the integral, and so a solution, can be
+restarted at the time `r`.
 
 The map `(s, ω) ↦ (r + s, φ ω)` sends the predictable measure on `(0, T]` to the one on
 `(r, r + T]`. The two sides are continuous linear maps of an `L²` kernel, and they agree on the
@@ -256,8 +258,8 @@ theorem itoContinuousMod_composeKernel (hB : IsFilteredPreBrownian B ℱ μ)
 /-! ### The local integral -/
 
 omit [IsProbabilityMeasure μ] [IsProbabilityMeasure μ'] in
-/-- A pathwise square-integrable process, moved by `r` and composed with a map that sends the past
-up to `r + t` into the past up to `t`. -/
+/-- A pathwise square-integrable process, moved by `r` and composed with a map that pulls the events
+of `ℱ (r + t)` back to events of `ℱ' t`. -/
 theorem PathwiseSquareIntegrable.transport (hφℱ : ∀ t, Measurable[ℱ' t, ℱ (r + t)] φ)
     (hσ : PathwiseSquareIntegrable ℱ (r + T) σ) :
     PathwiseSquareIntegrable ℱ' T fun t ω ↦ σ (r + t) (φ ω) where
@@ -265,10 +267,12 @@ theorem PathwiseSquareIntegrable.transport (hφℱ : ∀ t, Measurable[ℱ' t, �
   integrable_sq ω := (measurePreserving_add_left_timeMeasure r T).integrable_comp_of_integrable
     (IntegrableOn.mono_set (hσ.integrable_sq (φ ω)) (Ioc_subset_Ioc_left zero_le))
 
-/-- **The local Itô integral under a map and a new origin of time.** Let `φ` preserve the measures
-and send the past up to `r + t` into the past up to `t`, and let the increments of `B'` be those of
-`B` after `r`, at `φ`. Then the integral of `σ (r + ·) ∘ φ` against `B'` up to `t` is the integral
-of `σ` against `B` from `r` to `r + t`, at `φ`. For `φ = id` this restarts the integral at `r`. -/
+/-- **The local Itô integral under a map and a new origin of time.** Let `B` and `B'` be Brownian
+motions with continuous paths. Let `φ` preserve the measures, let the preimage of every event of
+`ℱ (r + t)` be an event of `ℱ' t`, and let the increments of `B'` be those of `B` after `r`, at `φ`.
+Let `σ` be pathwise square integrable up to `r + T`. Then almost surely, for all `t ≤ T`, the
+integral of `σ (r + ·) ∘ φ` against `B'` up to `t` is the integral of `σ` against `B` from `r` to
+`r + t`, at `φ`. For `φ = id` this restarts the integral at `r`. -/
 theorem localItoMod_transport (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hB' : IsFilteredPreBrownian B' ℱ' μ')
     (hBc' : ∀ ω, Continuous fun t ↦ B' t ω) (hφ : MeasurePreserving φ μ' μ)
@@ -316,9 +320,10 @@ theorem localItoMod_transport (hB : IsFilteredPreBrownian B ℱ μ)
   rw [h2 n t ht (le_tsub_of_add_le_left (hrt.trans hτ)), h1 n t ht, h3 n _ hrt (hrt.trans hτ),
     h3 n _ hr (hr.trans hτ)]
 
-/-- **The local Itô integral under a map** that preserves the measures, the filtrations and the
-increments of the driver: the integral of `σ ∘ φ` against `B'` is the integral of `σ` against `B`,
-at `φ`. For `φ = id` it says that the integral does not depend on the filtration. -/
+/-- **The local Itô integral under a map** that preserves the measures and the increments of the
+driver and pulls the events of `ℱ t` back to events of `ℱ' t`: the integral of `σ ∘ φ` against `B'`
+is the integral of `σ` against `B`, at `φ`. For `φ = id` the integral is the same for a filtration
+and for a larger one on which `B` is still a Brownian motion. -/
 theorem localItoMod_comp (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hB' : IsFilteredPreBrownian B' ℱ' μ')
     (hBc' : ∀ ω, Continuous fun t ↦ B' t ω) (hφ : MeasurePreserving φ μ' μ)

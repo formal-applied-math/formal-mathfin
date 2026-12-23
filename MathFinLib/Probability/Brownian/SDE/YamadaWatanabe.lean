@@ -184,10 +184,11 @@ theorem measurable_pair_prodFiltration [Finite J] (hB : IsBrownianFamily B ℱ P
 
 variable [IsProbabilityMeasure P]
 
-/-- **Transport.** Let `φ` preserve the measures and send the past up to `r + t` into the past up to
-`t`, and let the increments of `B'` be those of `B` after `r`, at `φ`. If `X` solves the equation
-for `B`, then the path of `X ∘ φ` after `r` solves the equation for `B'`, with the coefficients
-moved by `r`. -/
+/-- **Transport.** Let `B` and `B'` be Brownian families with continuous paths. Let `φ : Ω' → Ω`
+preserve the measures, let the preimage under `φ` of every event of `ℱ (r + t)` be an event of
+`ℱ' t`, for each `t`, and let the increments of `B'` be those of `B` after `r`, at `φ`. If `X`
+solves the equation for `B`, then the path of `X ∘ φ` after `r` solves the equation for `B'`, with
+the coefficients moved by `r`. -/
 theorem SolvesSDE.transport {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {P' : Measure Ω'}
     [IsProbabilityMeasure P'] {ℱ' : Filtration ℝ≥0 mΩ'} {B' : J → ℝ≥0 → Ω' → ℝ}
     {hB : IsBrownianFamily B ℱ P} {X : Ω → C(ℝ≥0, ι → ℝ)} {r : ℝ≥0}
@@ -214,8 +215,8 @@ theorem SolvesSDE.transport {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {P' : Mea
         ((h.drift i (φ ω)).mono_set (Ioc_subset_Ioc_right hrt))]
     ring
 
-/-- **Transport** by a map that preserves the measures, the filtrations and the increments of the
-driver. -/
+/-- **Transport** by a map that preserves the measures and the increments of the driver and pulls
+the events of `ℱ t` back to events of `ℱ' t`. -/
 theorem SolvesSDE.comp {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {P' : Measure Ω'}
     [IsProbabilityMeasure P'] {ℱ' : Filtration ℝ≥0 mΩ'} {B' : J → ℝ≥0 → Ω' → ℝ}
     {hB : IsBrownianFamily B ℱ P} {X : Ω → C(ℝ≥0, ι → ℝ)}
