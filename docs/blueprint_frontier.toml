@@ -493,14 +493,6 @@ uses = ["thm:cramer-lundberg-claims"]
 area = "risk/insurance"
 
 [[node]]
-label = "def:sabr-model"
-title = "The SABR model"
-statement = "Forward dF = σ F^β dW, volatility dσ = ν σ dZ with d⟨W, Z⟩ = ρ dt and absorption at zero for β < 1: the stochastic-volatility model behind the Hagan smile, stated as a weak solution with its law."
-uses = ["thm:sde-strong-solution"]
-area = "valuation/smile"
-family = "volatility"
-
-[[node]]
 label = "thm:expected-signature-moment-problem"
 title = "Expected signature of stopped Brownian motion"
 statement = "Open (MF-OP-009): whether the expected signature of Brownian motion stopped at the exit time of a bounded C^{2,α} domain determines the law of its signature."

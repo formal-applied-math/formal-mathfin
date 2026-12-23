@@ -1227,7 +1227,7 @@
     {
       "id": "MF-OP-015",
       "title": "The k^{3/2} correction to the right tail of absorbed SABR for ρ < 0",
-      "statement": "SABR as above, $\\beta\\in(0,1)$, $\\rho\\in(-1,0)$, absorbed at zero, $P(k)=\\mathbb P(F_T>f_0e^k)$. Conjecture 8.1 of Cao-Huang: $-\\ln P(k)=c_-k^2+c_{3/2}k^{3/2}+o(k^{3/2})$ with $c_{3/2}=\\dfrac{\\sqrt2\\,\\beta(1-\\beta)|\\rho|}{\\nu(1-\\rho^2)\\sqrt T}$, where $c_-=(1-\\beta)^2/(2\\nu^2T(1-\\rho^2))$. Prove or disprove.",
+      "statement": "SABR as above, $\\beta\\in(0,1)$, $\\rho\\in(-1,0)$, absorbed at zero, $P(k)=\\mathbb P(F_T\\ge f_0e^k)$. Conjecture 8.1 of Cao-Huang: $-\\ln P(k)=c_-k^2+c_{3/2}k^{3/2}+o(k^{3/2})$ with $c_{3/2}=\\dfrac{\\sqrt{2\\beta}\\,(1-\\beta)|\\rho|}{\\nu(1-\\rho^2)\\sqrt T}$, where $c_-=(1-\\beta)^2/(2\\nu^2T(1-\\rho^2))$. Prove or disprove.",
       "statement_origin": "source_question",
       "area": "stoch-vol",
       "tags": [
@@ -1250,6 +1250,15 @@
           "locator": "Section 8, Conjecture 8.1, p. 30 (v2, 2026-11-07); constant checked against the PDF",
           "role": "openness",
           "finding": "Authors state the correction is conjectural, supported by formal calculations only; a proof needs a uniform shrinking-tube lower bound or complex saddle-point estimates."
+        },
+        {
+          "id": "constant-correction",
+          "title": "Correction of the constant, comment on issue #551",
+          "url": "https://github.com/formal-applied-math/mathfinlib/issues/551#issuecomment-7979136996",
+          "date": "2026-12-23",
+          "locator": "comment by the GitHub user drdedge",
+          "role": "context",
+          "finding": "The constant of this record was misread: the numerator is sqrt(2 beta) (1 - beta) |rho|, not sqrt(2) beta (1 - beta) |rho|. Confirmed in the TeX source of version 2, Conjecture 8.1."
         }
       ],
       "review": {
@@ -1270,6 +1279,11 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "open",
+          "reason": "Statement corrected: the numerator of the constant is sqrt(2 beta) (1 - beta) |rho|, as pointed out by the GitHub user drdedge on issue #551, and the event is F_T >= f_0 e^k, as in the paper. The model is in the library (SABR.IsAbsorbedSABR), so the conjecture can be stated."
         }
       ],
       "issue_number": 551,
@@ -1279,13 +1293,11 @@
         "scope": "this repository",
         "declarations": [],
         "lean_statement": {
-          "status": "blocked",
+          "status": "statable",
           "blueprint": "thm:sabr-right-tail-correction",
-          "needs": [
-            "def:sabr-model"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "The library has the Hagan smile, not the SABR diffusion absorbed at zero."
+          "note": "The model is MathFinLib.SABR.IsAbsorbedSABR; it exists and is pathwise unique for 0 <= beta < 1."
         }
       }
     },

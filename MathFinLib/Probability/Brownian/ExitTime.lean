@@ -43,6 +43,8 @@ process formula to general `C³` `f`.
   attained, so `hittingAfter X s n ω ≤ i` iff `X_t ω ∈ s` for some `t ∈ [n, i]`.
 * `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous
   adapted process (with values in a pseudometric space) is a stopping time, for any filtration.
+* `measurableSet_forall_mem_of_isOpen`: for such a process and an open set `V`, the event
+  `{X_s ∈ V for all s ≤ t}` is known at time `t`.
 * `nullMeasurableSet_hittingAfter_le`: for a measurable process with values in a pseudometric
   space and almost surely continuous paths, and a closed set `s`, the event
   `{hittingAfter X s 0 ≤ i}` is null-measurable.
@@ -193,6 +195,20 @@ theorem isStoppingTime_hittingAfter_of_isClosed {β : Type*} [PseudoMetricSpace 
     using 1
   ext ω
   exact hittingAfter_le_iff_forall_infDist_lt hs hne (hXcont ω) i
+
+/-- That a continuous adapted process stays in an open set up to time `t` is known at time `t`. -/
+theorem measurableSet_forall_mem_of_isOpen {β : Type*} [PseudoMetricSpace β] [MeasurableSpace β]
+    [BorelSpace β] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → β} (hX : ∀ t, Measurable[𝓕 t] (X t))
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) {V : Set β} (hV : IsOpen V) (t : ℝ≥0) :
+    MeasurableSet[𝓕 t] {ω | ∀ s ≤ t, X s ω ∈ V} := by
+  have hset : {ω | ∀ s ≤ t, X s ω ∈ V} = {ω | hittingAfter X Vᶜ 0 ω ≤ t}ᶜ := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff,
+      hittingAfter_le_iff_of_isClosed hV.isClosed_compl (hXc ω) 0 t]
+    push Not
+    exact ⟨fun h s hs ↦ h s hs.2, fun h s hs ↦ h s ⟨zero_le, hs⟩⟩
+  rw [hset]
+  exact (isStoppingTime_hittingAfter_of_isClosed hX hXc hV.isClosed_compl t).compl
 
 /-- **Almost surely continuous paths: the hitting event is null-measurable.** For a measurable
 process whose paths are continuous almost surely, `{hittingAfter X s 0 ≤ i}` agrees almost
