@@ -2694,6 +2694,95 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "sc-levy-characterization-family",
+      "name": "Lévy's Characterization for a Family of Local Martingales",
+      "description": "Let M_j be continuous adapted processes from zero, for j in any index set. They are independent Brownian motions for one filtration (each increment vector after s is independent of the past at s) if and only if every M_j is a local martingale, every M_j² - t is a local martingale, and every product M_i M_j with i ≠ j is a local martingale.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.LevyFamily\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem levy_characterization_family {Ω J : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {M : J → ℝ≥0 → Ω → ℝ}\n    (hadapt : ∀ j, StronglyAdapted 𝓕 (M j)) (hcont : ∀ j ω, Continuous fun t ↦ M j t ω)\n    (hzero : ∀ j ω, M j 0 ω = 0) :\n    IsBrownianFamily M 𝓕 P ↔ (∀ j, IsLocalMartingale (M j) 𝓕 P) ∧\n      (∀ j, IsLocalMartingale (fun t ω ↦ M j t ω ^ 2 - (t : ℝ)) 𝓕 P) ∧\n      ∀ i j, i ≠ j → IsLocalMartingale (fun t ω ↦ M i t ω * M j t ω) 𝓕 P :=\n  isBrownianFamily_iff_isLocalMartingale hadapt hcont hzero\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.3.16",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.16"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The index set may be infinite; the book has finitely many processes. All paths are continuous and start at zero, not only almost all of them. The filtration need not contain the null sets. Lives in MathFinLib/Probability/Brownian/LevyFamily.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-brackets-iff-ito-integrals",
+      "name": "Brackets ∫σσᵀ and Itô Integrals of σ Are the Same Thing",
+      "description": "Let M_i be countably many continuous adapted processes from zero, on a filtration that contains the measurable null sets, and let σ be a predictable matrix with finitely many columns whose entries are square integrable on every bounded interval of time. Suppose that σ, as a map on column vectors, is injective at almost every time and outcome. The M_i are local martingales with brackets ⟨M_i, M_j⟩ = ∫ (σσᵀ)_ij ds if and only if M_i = ∑_k ∫ σ_ik dB_k for a Brownian family B_k of the same filtration with continuous paths: independent Brownian motions whose increments after each time s are independent of the events of the filtration at s.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.MartingaleIsometry\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem brackets_iff_ito_integrals {Ω ι L : Type*} [Countable ι] [Fintype L]\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}\n    {M : ι → ℝ≥0 → Ω → ℝ} {σ : ι → L → ℝ≥0 → Ω → ℝ} (h0 : nullsAlg mΩ P ≤ 𝓕 0)\n    (hM : ∀ i, StronglyAdapted 𝓕 (M i)) (hMc : ∀ i ω, Continuous fun t ↦ M i t ω)\n    (hM0 : ∀ i ω, M i 0 ω = 0) (hσ : ∀ i k T, PathwiseSquareIntegrable 𝓕 T (σ i k))\n    (hinj : ∀ᵐ x ∂(predMeasure 𝓕 P), ∀ y : L → ℝ, (∀ i, ∑ k, σ i k x.1 x.2 * y k = 0) → y = 0) :\n    HasMatrixBracket 𝓕 P M σ ↔\n      ∃ (B : L → ℝ≥0 → Ω → ℝ) (hB : IsBrownianFamily B 𝓕 P),\n        (∀ k ω, Continuous fun t ↦ B k t ω) ∧\n        ∀ T i, ∀ᵐ ω ∂P, ∀ t ≤ T,\n          M i t ω = ∑ k, localItoMod (hB.filtered k) (hσ i k T) t ω :=\n  hasMatrixBracket_iff_exists_brownianFamily h0 hM hMc hM0 hσ hinj\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.4.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.2"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "Theorem V.3.9"
+          },
+          {
+            "key": "Doob1953"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. 'Almost every time and outcome' is for ds × P on the predictable sets. The integrability of σ is asked at every outcome, not at almost every one. The direction from the integrals to the brackets needs no condition on σ and allows uncountably many rows (hasMatrixBracket_of_isBrownianFamily). The other direction is false for uncountably many rows. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/MatrixBracket.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-doob-representation-extension",
+      "name": "Doob's Representation of Continuous Local Martingales on an Extension",
+      "description": "Let M_i be countably many continuous local martingales from zero with brackets ∫ (σσᵀ)_ij ds, for a predictable matrix σ with finitely many columns whose entries are square integrable on every bounded interval of time. On some extension of the filtered probability space, in which every local martingale stays a local martingale, there are independent Brownian motions B_k, one for each column, with M_i = ∑_k ∫ σ_ik dB_k. Nothing is asked of the rank of σ or of the null sets of the filtration.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem doob_representation {Ω : Type u} {ι : Type*} {L : Type v} [Countable ι] [Fintype L]\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}\n    {M : ι → ℝ≥0 → Ω → ℝ} {σ : ι → L → ℝ≥0 → Ω → ℝ} (h : HasMatrixBracket 𝓕 P M σ) :\n    ∃ (Ω₁ : Type max u v) (m₁ : MeasurableSpace Ω₁) (P₁ : Measure Ω₁)\n      (_ : IsProbabilityMeasure P₁) (𝓕₁ : Filtration ℝ≥0 m₁) (π : Ω₁ → Ω),\n      MeasurePreserving π P₁ P ∧\n      (∀ X : ℝ≥0 → Ω → ℝ, IsLocalMartingale X 𝓕 P →\n        IsLocalMartingale (fun t z ↦ X t (π z)) 𝓕₁ P₁) ∧\n      ∃ (B : L → ℝ≥0 → Ω₁ → ℝ) (hB : IsBrownianFamily B 𝓕₁ P₁)\n        (hσ : ∀ i k T, PathwiseSquareIntegrable 𝓕₁ T fun t z ↦ σ i k t (π z)),\n        ∀ T i, ∀ᵐ z ∂P₁, ∀ t ≤ T,\n          M i t (π z) = ∑ k, localItoMod (hB.filtered k) (hσ i k T) t z := by\n  obtain ⟨Ω₁, m₁, P₁, hP₁, 𝓕₁, π, hπ, -, -, hloc, B, hB, hσ, -, -, hrep⟩ :=\n    HasMatrixBracket.exists_extension h\n  exact ⟨Ω₁, m₁, P₁, hP₁, 𝓕₁, π, hπ, hloc, B, hB, hσ, hrep⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.4.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.2"
+          },
+          {
+            "key": "IkedaWatanabe1989",
+            "locator": "Theorem II.7.1'"
+          },
+          {
+            "key": "Doob1953"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The sources have finitely many martingales; here countably many. The brackets are given with a factor σ; where they are given by a positive semidefinite matrix, a measurable square root is such a factor (exists_measurable_matrixSqrt). The integrability of σ is asked at every outcome. The converse, that Itô integrals on an extension have these brackets on the original space, is proved on the space that carries the Brownian motions only. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/EnlargedRepresentation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

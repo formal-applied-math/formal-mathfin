@@ -73,6 +73,7 @@ public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SmileView
+public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
@@ -249,6 +250,9 @@ Each application states what the library supplies and what it does not.
   index and its volatility index trades three option smiles. The best portfolio is given by the
   Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative
   entropy divided by the risk aversion.
+
+* `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
+  covariance matrix of the shares and a fund that holds both.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,

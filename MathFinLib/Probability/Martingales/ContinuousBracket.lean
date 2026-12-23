@@ -310,7 +310,8 @@ theorem exists_isBracket [IsProbabilityMeasure P] [𝓕.IsComplete P] (hM : Mart
       (Real.sqrt (12 * K ^ 4))
     rwa [Real.sqrt_zero, zero_mul] at h
   obtain ⟨N, hNmart, hNc, hNT, -, hN0, hsup, φ, hφ, hunif⟩ :=
-    exists_martingale_limit (T := T) hXmart hXc (fun n t ω ↦ dyadicCross_min n t ω)
+    exists_martingale_limit (ItoLocalMartingale.nullsAlg_le_of_isComplete 0) (T := T) hXmart hXc
+      (fun n t ω ↦ dyadicCross_min n t ω)
       (fun n ↦ memLp_dyadicCross hM hK n T) hβ0
       fun n m hnm ↦ integral_sq_dyadicCross_sub_le hM hK hnm
   have hNm (t : ℝ≥0) : StronglyMeasurable[𝓕 t] (N t) := hNmart.stronglyAdapted t

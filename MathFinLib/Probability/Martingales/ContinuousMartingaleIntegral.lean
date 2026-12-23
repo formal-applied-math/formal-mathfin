@@ -464,7 +464,8 @@ theorem exists_integralProcess (H : Lp ℝ 2 (hA.doleans T)) :
     refine add_le_add (hV n).le ((hV m).le.trans ?_)
     exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hnm
   obtain ⟨N, hN, hNc, hNT, hNL2, hN0, hsup, -⟩ :=
-    exists_martingale_limit (T := T) (X := X) (fun n ↦ martingale_simpleIntegral hM (V n).val)
+    exists_martingale_limit (ItoLocalMartingale.nullsAlg_le_of_isComplete 0) (T := T) (X := X)
+      (fun n ↦ martingale_simpleIntegral hM (V n).val)
       (fun n ω ↦ continuous_simpleIntegral (V n).val (hc ω))
       (fun n t ω ↦ simpleIntegral_min (V n) M t ω)
       (fun n ↦ memLp_simpleIntegral hL2 T (V n)) hβ0 hgap

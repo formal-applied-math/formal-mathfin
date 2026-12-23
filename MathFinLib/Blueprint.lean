@@ -420,6 +420,8 @@ import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
+import MathFinLib.Pricing.CovarianceMarket
+import MathFinLib.Probability.Brownian.LevyFamily
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -6087,3 +6089,75 @@ attribute [blueprint "thm:spx-vix-potentials-not-integrable"
   approach zero and $1/V$ has no mean, then $h$ is integrable, and the gains of $\Delta$ and of
   $\Gamma$ are not integrable one by one. -/)]
   MathFinLib.SpxVix.exists_potentials_not_integrable
+
+attribute [blueprint "thm:levy-characterization-family"
+  (title := "Lévy's characterization for a family")
+  (uses := ["thm:levy-characterization", "def:brownian-family"])
+  (statement := /-- Let $M^j$, $j\in J$, be continuous adapted processes from zero, for any index
+  set $J$. They are a Brownian family for the filtration if and only if all $M^j$, all $(M^j_t)^2-t$
+  and all products $M^iM^j$ with $i\ne j$ are local martingales. The vector of the increments after
+  $s$ is then independent of the whole past at $s$, not only its components one by one. -/)]
+  MathFinLib.isBrownianFamily_iff_isLocalMartingale
+
+attribute [blueprint "def:matrix-bracket"
+  (title := "Local martingales with brackets of the rate $\\sigma\\sigma^\\top$")
+  (statement := /-- Continuous local martingales $M^i$ from zero with $\langle M^i,M^j\rangle_t=
+  \int_0^t(\sigma\sigma^\top)_{ij}\,ds$, for a predictable matrix $\sigma$ with finitely many
+  columns that is square integrable on every bounded interval of time. -/)]
+  MathFinLib.FilteredIto.HasMatrixBracket
+
+attribute [blueprint "thm:brackets-iff-ito-integrals"
+  (title := "Brackets $\\int\\sigma\\sigma^\\top ds$ and Itô integrals of $\\sigma$")
+  (uses := ["def:matrix-bracket", "thm:levy-characterization-family",
+    "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let the filtration contain the measurable null sets, and let the matrix
+  $\sigma$, with countably many rows, be injective on column vectors at almost every time and
+  outcome. Continuous adapted processes $M^i$ from zero have the brackets
+  $\int(\sigma\sigma^\top)_{ij}\,ds$ if and only if $M^i=\sum_k\int\sigma_{ik}\,dB^k$ for a Brownian
+  family $B$ of the same filtration with continuous paths, where $\sigma$ is predictable with
+  finitely many columns and square integrable on every bounded interval of time at every outcome.
+  From right to left no condition on $\sigma$ is needed (`hasMatrixBracket_of_isBrownianFamily`).
+  -/)]
+  MathFinLib.FilteredIto.hasMatrixBracket_iff_exists_brownianFamily
+
+attribute [blueprint "thm:doob-representation"
+  (title := "Doob's representation of continuous local martingales")
+  (uses := ["def:matrix-bracket", "thm:levy-characterization-family",
+    "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let $M^i$ be countably many continuous local martingales from zero with brackets
+  $\int(\sigma\sigma^\top)_{ij}\,ds$, for a matrix $\sigma$ of any rank. On an extension of the
+  space, in which every local martingale stays one, there is a Brownian family $B$ with
+  $M^i=\sum_k\int\sigma_{ik}\,dB^k$. The extension is the product with a space that carries a
+  Brownian family; without it there may be no Brownian motion at all, for instance if $\sigma=0$.
+  -/)]
+  MathFinLib.FilteredIto.HasMatrixBracket.exists_extension
+
+attribute [blueprint "def:covariance-rate"
+  (title := "The covariance rate of the prices of a market")
+  (uses := ["def:market"])
+  (statement := /-- The deflated prices $X^i$ of a market are continuous, and under $Q$ their
+  covariations up to $T$ are $\int_0^tC_{ij}\,ds$ for a predictable matrix $C$ with integrable
+  diagonal. A desk knows $C$, or an estimate of it, and no Brownian motion. -/)]
+  MathFinLib.Market.HasCovarianceRate
+
+attribute [blueprint "thm:covariance-rate-driven-by-brownian"
+  (title := "Prices given by their covariance rates are driven by Brownian motions")
+  (uses := ["def:covariance-rate", "def:pricing-measure", "thm:doob-representation"])
+  (statement := /-- Let $Q$ be a pricing measure under which the deflated prices have the covariance
+  rate $C$, let there be countably many assets and let $\sigma$ be any predictable matrix with
+  finitely many columns and $\sigma\sigma^\top=C$ at every time and outcome. On an extension of the
+  space $X^i_t=X^i_0+\sum_k\int_0^t\sigma_{ik}\,dB^k$ up to $T$, for independent Brownian motions
+  $B^k$. If $C$ is positive semidefinite, its square root is such a $\sigma$
+  (`HasCovarianceRate.exists_volatility`). -/)]
+  MathFinLib.Market.HasCovarianceRate.exists_brownianFamily
+
+attribute [blueprint "thm:basket-call-from-covariance"
+  (title := "A basket call priced from the covariance matrix")
+  (uses := ["thm:covariance-rate-driven-by-brownian", "def:pricing-functional"])
+  (statement := /-- In a money market at the rate $r$ let the deflated prices have the constant
+  covariance rate $C_0$, a matrix of any rank, and known spot prices $x$. For weights $w$ of either
+  sign with $v=w^\top C_0w\,T>0$, every pricing measure for which this holds prices the call with
+  strike $K$ on the basket $w$ at $m\,\Phi(m/\sqrt v)+\sqrt v\,\varphi(m/\sqrt v)$, where $m=w\cdot
+  x-e^{-rT}K$. The matrices $C_0$ that occur are the positive semidefinite ones
+  (`HasCovarianceRate.posSemidef`, `Market.exists_hasCovarianceRate`). -/)]
+  MathFinLib.Market.HasCovarianceRate.price_basketCall

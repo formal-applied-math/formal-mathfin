@@ -140,6 +140,26 @@ theorem supermartingale_of_isLocalMartingale_of_le [IsFiniteMeasure P] {X : ℝ�
     filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))] with n hn
     exact (stoppedProcess_eq_of_le hn.le).symm
 
+/-- **A nonnegative process cannot have a negative rate.** If `Z ≥ 0` starts at `0` and
+`Z t - c (t ∧ T)` is a local martingale with `0 < T`, then `0 ≤ c`: for `c < 0` it would be a
+supermartingale from `0` whose value at `T` is at least `-c T > 0`. -/
+theorem nonneg_of_isLocalMartingale_sub_mul [IsProbabilityMeasure P] {Z : ℝ≥0 → Ω → ℝ}
+    (hZa : StronglyAdapted 𝓕 Z) (hZ : ∀ t ω, 0 ≤ Z t ω) (h0 : ∀ ω, Z 0 ω = 0) {c : ℝ} {T : ℝ≥0}
+    (hT : 0 < T) (h : IsLocalMartingale (fun t ω ↦ Z t ω - (min t T : ℝ≥0) * c) 𝓕 P) :
+    0 ≤ c := by
+  by_contra! hc
+  have hle (t : ℝ≥0) (ω : Ω) : -((min t T : ℝ≥0) * c) ≤ Z t ω - (min t T : ℝ≥0) * c := by
+    linarith [hZ t ω]
+  have hX := supermartingale_of_isLocalMartingale_of_le h
+    (fun t ↦ (hZa t).sub stronglyMeasurable_const) (fun ω ↦ by simp [h0]) (b := 0)
+    (ae_of_all _ fun ω t ↦ (neg_nonneg.2 (mul_nonpos_of_nonneg_of_nonpos
+      (NNReal.coe_nonneg _) hc.le)).trans (hle t ω))
+  have h1 := hX.setIntegral_le (zero_le : 0 ≤ T) MeasurableSet.univ
+  have h2 := integral_mono (integrable_const _) (hX.integrable T) (hle T)
+  simp only [setIntegral_univ, h0, min_eq_left (zero_le : 0 ≤ T), NNReal.coe_zero, zero_mul,
+    sub_zero, integral_zero, min_self, integral_const, probReal_univ, one_smul] at h1 h2
+  exact absurd (h2.trans h1) (not_le.2 (neg_pos.2 (mul_neg_of_pos_of_neg (NNReal.coe_pos.2 hT) hc)))
+
 /-- The data of a stochastic integral: a continuous local martingale `M` started at `0`, its
 bracket `A` and a predictable locally bounded integrand `H`. -/
 structure IsIntegrandFor (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (M A : ℝ≥0 → Ω → ℝ)
@@ -330,14 +350,9 @@ omit [IsProbabilityMeasure P] [𝓕.IsComplete P] in
 `(0, ρₙ]`. -/
 theorem isLocalizingSequence_localisingTimes {ρ : ℕ → Ω → WithTop ℝ≥0}
     (hρ : IsLocalizingSequence 𝓕 ρ P) :
-    IsLocalizingSequence 𝓕 (localisingTimes M ρ) P := by
-  have hconst : IsLocalizingSequence 𝓕 (fun (n : ℕ) (_ : Ω) ↦ ((n : ℝ≥0) : WithTop ℝ≥0)) P :=
-    { isStoppingTime := fun n ↦ isStoppingTime_const 𝓕 _
-      mono := .of_forall fun _ a b h ↦ WithTop.coe_le_coe.2 (Nat.cast_le.2 h)
-      tendsto_top := .of_forall fun _ ↦
-        WithTop.tendsto_coe_atTop.comp tendsto_natCast_atTop_atTop }
-  exact ((isLocalizingSequence_exitTime_succ (fun t ↦ (hI.adapted t).measurable)
-    hI.continuous).min hρ).min hconst
+    IsLocalizingSequence 𝓕 (localisingTimes M ρ) P :=
+  ((isLocalizingSequence_exitTime_succ (fun t ↦ (hI.adapted t).measurable)
+    hI.continuous).min hρ).min (isLocalizingSequence_natCast 𝓕 P)
 
 omit [IsProbabilityMeasure P] [𝓕.IsComplete P] in
 theorem isLocalisedAt_localisingTimes {ρ : ℕ → Ω → WithTop ℝ≥0}

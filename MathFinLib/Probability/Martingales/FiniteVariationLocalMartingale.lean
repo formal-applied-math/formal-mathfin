@@ -53,7 +53,7 @@ adaptedly, and the statement is not claimed.
 * `continuous_variationOnFromTo_of_continuous`: the variation of a continuous path of locally
   bounded variation is continuous in time.
 * `isLocalMartingale_sub`, `isLocalMartingale_add`: the difference and the sum of two local
-  martingales are local martingales.
+  martingales are local martingales; `isLocalMartingale_sum`: so is a finite linear combination.
 * `ae_eq_zero_of_martingale_of_variation_le`: the bounded case, step 1.
 * `ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation`: **a continuous local
   martingale with everywhere locally bounded variation, `M₀ = 0`, is almost surely `0` at all
@@ -194,6 +194,22 @@ theorem isLocalMartingale_add [IsFiniteMeasure P] {X Y : ℝ≥0 → Ω → ℝ}
     IsLocalMartingale (fun t ω ↦ X t ω + Y t ω) 𝓕 P := by
   simpa using isLocalMartingale_sub hX (hY.mul_of_measurable_bot (g := fun _ ↦ -1)
     measurable_const)
+
+/-- **A finite linear combination of local martingales is a local martingale.** -/
+theorem isLocalMartingale_sum [IsFiniteMeasure P] {κ : Type*} (S : Finset κ)
+    {X : κ → ℝ≥0 → Ω → ℝ} (hX : ∀ k ∈ S, IsLocalMartingale (X k) 𝓕 P) (a : κ → ℝ) :
+    IsLocalMartingale (fun t ω ↦ ∑ k ∈ S, a k * X k t ω) 𝓕 P := by
+  classical
+  induction S using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact Martingale.IsLocalMartingale (martingale_zero ℝ 𝓕 P) fun ω ↦ continuous_const.isCadlag
+  | insert k S hk ih =>
+    simp only [Finset.sum_insert hk]
+    exact isLocalMartingale_add
+      ((hX k (Finset.mem_insert_self k S)).mul_of_measurable_bot (g := fun _ ↦ a k)
+        measurable_const)
+      (ih fun j hj ↦ hX j (Finset.mem_insert_of_mem hj))
 
 end Sub
 

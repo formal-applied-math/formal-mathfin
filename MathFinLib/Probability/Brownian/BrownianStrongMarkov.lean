@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.BrownianMarkov
+public import MathFinLib.Probability.Dependence.IndepPast
 public import BrownianMotion.StochasticIntegral.ApproxSeq
 
 /-!
@@ -336,91 +337,15 @@ lemma indep_comap_of_ae_eq {β : Type*} [MeasurableSpace β] {f g : Ω → β}
 
 /-! ### Filtered Brownian motion -/
 
-/-- Independence from `m₃` survives enlarging `m₁` by a σ-algebra `m₂` independent of `m₁ ⊔ m₃`:
-on the π-system of intersections `a ∩ c`, `P(a ∩ c ∩ b) = P(c) P(a ∩ b) = P(c) P(a) P(b)`. -/
-lemma indep_sup_of_indep_sup [IsProbabilityMeasure P] {m₁ m₂ m₃ : MeasurableSpace Ω}
-    (h₁ : m₁ ≤ mΩ) (h₂ : m₂ ≤ mΩ) (h₃ : m₃ ≤ mΩ) (h13 : Indep m₁ m₃ P)
-    (h2 : Indep m₂ (m₁ ⊔ m₃) P) : Indep (m₁ ⊔ m₂) m₃ P := by
-  set p : Set (Set Ω) := {s | ∃ a c, MeasurableSet[m₁] a ∧ MeasurableSet[m₂] c ∧ s = a ∩ c}
-  have hp : IsPiSystem p := by
-    rintro _ ⟨a, c, ha, hc, rfl⟩ _ ⟨a', c', ha', hc', rfl⟩ -
-    exact ⟨a ∩ a', c ∩ c', ha.inter ha', hc.inter hc', by ext; simp only [Set.mem_inter_iff]; tauto⟩
-  have hgen : m₁ ⊔ m₂ = MeasurableSpace.generateFrom p := by
-    refine le_antisymm (sup_le (fun a ha ↦ ?_) (fun c hc ↦ ?_)) (MeasurableSpace.generateFrom_le ?_)
-    · exact MeasurableSpace.measurableSet_generateFrom ⟨a, Set.univ, ha, .univ, by simp⟩
-    · exact MeasurableSpace.measurableSet_generateFrom ⟨Set.univ, c, .univ, hc, by simp⟩
-    · rintro _ ⟨a, c, ha, hc, rfl⟩
-      exact (le_sup_left (b := m₂) _ ha).inter (le_sup_right (a := m₁) _ hc)
-  refine IndepSets.indep (sup_le h₁ h₂) h₃ hp (@MeasurableSpace.isPiSystem_measurableSet Ω m₃)
-    hgen MeasurableSpace.generateFrom_measurableSet.symm ((IndepSets_iff _ _ _).2 ?_)
-  rintro _ b ⟨a, c, ha, hc, rfl⟩ hb
-  have hI := (Indep_iff _ _ _).1 h2
-  rw [show a ∩ c ∩ b = c ∩ (a ∩ b) by ext; simp only [Set.mem_inter_iff]; tauto,
-    hI _ _ hc ((le_sup_left (b := m₃) _ ha).inter (le_sup_right (a := m₁) _ hb)),
-    (Indep_iff _ _ _).1 h13 _ _ ha hb, Set.inter_comm a c, hI _ _ hc (le_sup_left (b := m₃) _ ha),
-    mul_assoc]
-
 /-- **The simple Markov property of a filtered pre-Brownian motion.** For a pre-Brownian motion
 `X` adapted to `𝓕` whose increments `X_v − X_u` are independent of `𝓕 u`
-(`IsFilteredPreBrownian`), the path restarted at a fixed time `t` is independent of `𝓕 t`.
-The increments after `t` over finitely many times are built one at a time: the increment over
-`[t + w, t + v]` is independent of `𝓕 (t + w)`, which holds `𝓕 t` and the earlier increments
-(`indep_sup_of_indep_sup`); the finite families are directed and generate the path's
-σ-algebra (`indep_iSup_of_monotone`). -/
+(`IsFilteredPreBrownian`), the path restarted at a fixed time `t` is independent of `𝓕 t`. This
+uses only the independence of the increments (`indep_comap_restart`). -/
 theorem _root_.ProbabilityTheory.IsFilteredPreBrownian.indep_randomShift
     {𝓕 : Filtration ℝ≥0 mΩ} (h : IsFilteredPreBrownian X 𝓕 P) (t : ℝ≥0) :
     Indep (MeasurableSpace.comap (randomShift X fun _ ↦ t) inferInstance) (𝓕 t) P := by
   have : IsProbabilityMeasure P := h.isGaussianProcess.isProbabilityMeasure
-  have hXF (u : ℝ≥0) : Measurable[𝓕 u] (X u) := (h.stronglyAdapted u).measurable
-  have hX (u : ℝ≥0) : Measurable (X u) := (hXF u).mono (𝓕.le u) le_rfl
-  -- the σ-algebra of the increments after `t` at the times of a finite set `J`
-  set G : Finset ℝ≥0 → MeasurableSpace Ω := fun J ↦
-    ⨆ u ∈ J, MeasurableSpace.comap (fun ω ↦ X (t + u) ω - X t ω) inferInstance
-  have hGle (J : Finset ℝ≥0) : G J ≤ mΩ :=
-    iSup₂_le fun _ _ ↦ ((hX _).sub (hX _)).comap_le
-  have hGF (J : Finset ℝ≥0) : G J ≤ 𝓕 (t + J.sup id) :=
-    iSup₂_le fun u hu ↦ (((hXF _).mono (𝓕.mono (by gcongr; exact Finset.le_sup (f := id) hu))
-      le_rfl).sub ((hXF t).mono (𝓕.mono le_self_add) le_rfl)).comap_le
-  have hG (J : Finset ℝ≥0) : Indep (G J) (𝓕 t) P := by
-    induction J using Finset.induction_on_max with
-    | empty => simpa [G] using indep_bot_left (𝓕 t)
-    | insert v J hlt ih =>
-      set w := J.sup id
-      have hwv : w ≤ v := Finset.sup_le fun u hu ↦ (hlt u hu).le
-      set D := MeasurableSpace.comap (X (t + v) - X (t + w)) inferInstance
-      have hDm : Measurable[D] (fun ω ↦ X (t + v) ω - X (t + w) ω) := comap_measurable _
-      have hw : Measurable[G J] fun ω ↦ X (t + w) ω - X t ω := by
-        rcases J.eq_empty_or_nonempty with rfl | hne
-        · simp [w]
-        · obtain ⟨u, hu, hwu⟩ := Finset.exists_mem_eq_sup J hne id
-          rw [show w = u from hwu]
-          exact (comap_measurable _).mono
-            (le_iSup₂ (f := fun u (_ : u ∈ J) ↦
-              MeasurableSpace.comap (fun ω ↦ X (t + u) ω - X t ω) inferInstance) u hu) le_rfl
-      have hle : G (insert v J) ≤ G J ⊔ D := by
-        refine iSup₂_le fun u hu ↦ ?_
-        rcases Finset.mem_insert.1 hu with rfl | hu
-        · have : (fun ω ↦ X (t + u) ω - X t ω)
-              = fun ω ↦ (X (t + u) ω - X (t + w) ω) + (X (t + w) ω - X t ω) := by
-            funext ω; ring
-          rw [this]
-          exact ((hDm.mono le_sup_right le_rfl).add (hw.mono le_sup_left le_rfl)).comap_le
-        · exact (le_iSup₂ (f := fun u (_ : u ∈ J) ↦
-            MeasurableSpace.comap (fun ω ↦ X (t + u) ω - X t ω) inferInstance) u hu).trans
-            le_sup_left
-      refine indep_of_indep_of_le_left ?_ hle
-      exact indep_sup_of_indep_sup (hGle J) (((hX _).sub (hX _)).comap_le) (𝓕.le t) ih
-        (indep_of_indep_of_le_right (h.indep _ _ (by gcongr))
-          (sup_le (hGF J) (𝓕.mono le_self_add)))
-  -- the restarted path generates the directed union of the `G J`
-  have hsup : MeasurableSpace.comap (randomShift X fun _ ↦ t) inferInstance = ⨆ J, G J := by
-    rw [show (inferInstance : MeasurableSpace (ℝ≥0 → ℝ)) = MeasurableSpace.pi from rfl,
-      MeasurableSpace.pi, MeasurableSpace.comap_iSup]
-    simp_rw [MeasurableSpace.comap_comp]
-    exact iSup_eq_iSup_finset _
-  rw [hsup]
-  exact indep_iSup_of_monotone hG hGle (𝓕.le t) fun _ _ hJ ↦
-    biSup_mono fun _ hu ↦ Finset.mem_of_subset hJ hu
+  exact indep_comap_restart (fun u ↦ (h.stronglyAdapted u).measurable) h.indep t
 
 /-- **The strong Markov property of Brownian motion**, the stopping-time form of
 Karatzas–Shreve, Theorem 2.6.16. Let
