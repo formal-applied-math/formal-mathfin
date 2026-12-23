@@ -7011,6 +7011,7 @@ Not proved: the piecewise-κ model (mean reversion stays constant); the bond-sid
 assume every breakpoint at or below the horizon, while the short-rate closed form absorbs a
 breakpoint beyond the window through the `min` slide. The corpus counts
 move from 104 to 105 theorems in `benchmarks/interest_rates.json`.
+
 ### Martingales import decoupling (2026-12-14)
 
 `Probability/Martingales/` keeps no import of the Itô development it does not use.
@@ -7183,7 +7184,6 @@ and `ssviVariance_min`. The market realization also assumes strike convexity and
 
 The Lean module also establishes both directions of the natural/raw map and the SVI-JW round
 trip at the fixed slice. The general SVI-JW-to-raw inverse in Lemma 3.2 remains open.
->>>>>>> origin/main
 
 ## History
 
