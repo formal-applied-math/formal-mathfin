@@ -482,6 +482,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
 public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegrator
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
+public import MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.CadlagGrid
 public import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules
