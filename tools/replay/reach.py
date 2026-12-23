@@ -123,8 +123,7 @@ def blueprint_context(baseline: str, rows: list[dict], nodes: list[dict]) -> str
         *lines,
         "Two theorems can use the same definition without either using the other. "
         "Let Lean infer links. Every tagged MathFinLib definition also needs a curated "
-        "axiom guard. Report any missing label or guard outside the assignment. "
-        "Keep the assigned scope fixed.",
+        "axiom guard. Report any missing label outside the assignment.",
     ])
 
 

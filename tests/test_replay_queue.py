@@ -46,9 +46,10 @@ def work(tmp_path, monkeypatch):
             (out / name).write_text("verified")
         return source + b" verified"
 
-    def evaluate(job, root, out, patch, lens, decision="advance", upgrade="U"):
+    def evaluate(job, root, out, patch, lens, decision="advance", upgrade="U", fixes=(), scope=""):
         steps.append((lens, patch))
-        answer = dict(decision=decision, claim="martingale", evidence="T", upgrade=upgrade)
+        answer = dict(decision=decision, claim="martingale", evidence="T", fixes=list(fixes),
+                      upgrade=upgrade)
         (out / f"{lens}.receipt.json").write_text(json.dumps(dict(
             state="turn_completed", report=json.dumps(answer), lens=lens,
             patch_sha256=author.sha(patch))))
@@ -80,18 +81,19 @@ def test_failed_verification_sends_evidence_then_stops_at_the_limit(work, monkey
         raise integrate.Rejected("type mismatch")
     monkeypatch.setattr(integrate, "assemble", reject)
     assert queue.drain(root.parent, 12) == 3
-    assert len(steps) == 2 and "failed on U" in steps[1][1] and steps[1][2] == b"new"
+    # Two attempts, and two rounds that no reader saw.
+    assert len(steps) == 4 and "failed on U" in steps[1][1] and steps[1][2] == b"new"
     assert queue.load(root)["phase"] == "exhausted"
 
 
-@pytest.mark.parametrize("decision", ["stop", "revise"])
+@pytest.mark.parametrize("decision", ["stop", "revise", "advance"])
 def test_negative_reading_is_never_outvoted(work, monkeypatch, decision):
     root, steps = work
     original = review.evaluate
-    def examine(*args):
+    def examine(*args, **kwargs):
         if args[-1] == "economics" and args[-2] == b"new verified":
-            return original(*args, decision=decision, upgrade="Missing stopping value")
-        return original(*args)
+            return original(*args, decision=decision, fixes=["Missing stopping value"], **kwargs)
+        return original(*args, **kwargs)
     monkeypatch.setattr(review, "evaluate", examine)
     rc = queue.drain(root.parent, 12)
     if decision == "stop":
@@ -101,6 +103,22 @@ def test_negative_reading_is_never_outvoted(work, monkeypatch, decision):
         assert rc == 0 and queue.load(root)["calls"] == 8
         assert "Missing stopping value" in steps[5][1]
         assert [s[0] for s in steps[6:]] == ["check", *review.LENSES]
+
+
+def test_an_edit_to_another_assignments_module_goes_back_before_the_verifier(work, monkeypatch):
+    root, steps = work
+    other = root.parent / "other"
+    other.mkdir()
+    (other / "job.json").write_text(json.dumps(dict(
+        queue.read_job(root), labels=["thm:other"], axioms=["MathFinLib.other"], entries=["mf-other"],
+        files=["MathFinLib/Theirs.lean"])))  # no task yet, so it cannot run
+    reach = iter([["MathFinLib/Theirs.lean"], ["MathFinLib/Free.lean"]])
+    monkeypatch.setattr(integrate, "widened", lambda files, job: next(reach) if files else [])
+    monkeypatch.setattr(integrate, "validate", lambda files, job: [])
+    queue.drain(root.parent, 12)
+    assert [s[0] for s in steps] == ["author", "author", "check", *review.LENSES]
+    assert "Undo your edits to MathFinLib/Theirs.lean" in steps[1][1]
+    assert queue.load(root)["phase"] == "maintainer_review" and queue.load(root)["repairs"] == 1
 
 
 @pytest.mark.parametrize("target", ["branch", "controller", "job.json", "Consumer.lean", "issues.json",
@@ -140,9 +158,9 @@ def test_status_never_advertises_a_patch_on_a_partial_or_inconsistent_review(wor
 def test_base_change_during_review_preserves_verdict_and_stops_spending(work, monkeypatch):
     root, steps = work
     original = review.evaluate
-    def change_head(*args):
+    def change_head(*args, **kwargs):
         monkeypatch.setattr(queue, "current", lambda job: False)
-        return original(*args)
+        return original(*args, **kwargs)
     monkeypatch.setattr(review, "evaluate", change_head)
     assert queue.drain(root.parent, 4) == 3
     state = queue.load(root)
@@ -257,7 +275,7 @@ def test_model_failure_stops_the_queue_before_more_calls(work, monkeypatch):
 def test_even_an_explicit_manifest_cannot_give_the_author_control_of_its_gates(file):
     paths = ["MathFinLib/T.lean", "MathFinLibTest/T.lean", file]
     with pytest.raises(ValueError):
-        integrate.validate(paths, paths)
+        integrate.validate(paths, dict(files=paths))
 
 
 def test_export_requires_a_complete_match_and_preserves_other_records():
@@ -278,6 +296,12 @@ def test_readers_cannot_edit_and_have_no_freeform_pass():
     assert any('":workspace_roots"="read"' in s for s in cmd)
     with pytest.raises(ValueError):
         review.verdict({"decision": "advance"})
+    answer = dict(decision="advance", claim="C", evidence="E", fixes=[], upgrade="U")
+    assert review.decision(review.verdict(answer)) == "advance"
+    assert review.decision(review.verdict(answer | dict(fixes=["Move it"]))) == "revise"
+    for fixes in ("Move it", [""], [3], None):
+        with pytest.raises(ValueError, match="Malformed"):
+            review.verdict(answer | dict(fixes=fixes))
 
 
 def test_reviewed_seed_and_feedback_repair_the_exact_source(work):
@@ -311,7 +335,7 @@ def test_one_result_has_to_reach_all_three_consumers(tmp_path, fault):
         with pytest.raises(integrate.Rejected):
             integrate.check_use(tmp_path, [use], consumer, task)
     else:
-        assert integrate.check_use(tmp_path, [use], consumer, task) == {"MathFinLib.price"}
+        assert integrate.check_use(tmp_path, [use], consumer, task) == ({"MathFinLib.price"},) * 2
 
 
 def test_new_base_cannot_be_substituted_during_preparation(work, monkeypatch):
@@ -950,7 +974,7 @@ def test_evidence_from_another_patch_is_rejected_at_the_reader(paired, monkeypat
     root, steps = paired
     original = review.evaluate
     monkeypatch.setattr(review, "evaluate",
-                        lambda job, root, out, patch, lens: original(job, root, out, b"old", lens))
+                        lambda job, root, out, patch, lens, scope: original(job, root, out, b"old", lens))
     queue.freeze(root.parent, 5)
     assert queue.drain(root.parent, 5) == 3
     assert queue.load(root)["phase"] == "stale" and steps[-1] == ("economics", b"old")
@@ -984,6 +1008,8 @@ def test_shared_files_preserve_the_history_and_unassigned_benchmarks(work):
     for name, fmt in (("MathFinLib/AxiomAudit.lean", "#print axioms MathFinLib.{}"),
                       ("MathFinLib/Blueprint.lean", 'attribute [blueprint "thm:{}"'),
                       ("MathFinLibTest.lean", "import MathFinLibTest.{}"),
+                      ("MathFinLibExamples.lean", "* `Applications.{}`: a use"),
+                      ("docs/references.bib", "@article{{{},"),
                       ("docs/coverage.md", "### {}")):
         a, b, c = (fmt.format(key) + "\n" for key in ("old", "other", "test"))
         assert integrate.preserved(name, a + b, a + c + b, job)

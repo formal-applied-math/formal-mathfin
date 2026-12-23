@@ -32,9 +32,23 @@ def source_checks(original: Path) -> int:
             except AssertionError as e:
                 failed = True
                 print(f"{name} failed\n{str(e)[:2200]}")
+    if (original / "tools/verify/ledger.py").is_file():
+        print(f"{outdated(Path.cwd())} corpus entries need a new check after this change.")
     if failed:
         print("Repair the source or example. Do not edit tests, allowlists or thresholds.")
     return int(failed)
+
+
+def outdated(tree: Path) -> int:
+    """Entries whose inputs changed, by the base's own ledger code. Reads the author's files as data."""
+    from tools.verify import ledger
+    ledger.REPO, ledger.BENCH_DIR = tree, tree / "benchmarks"
+    ledger.LEDGER_PATH = tree / "verification_ledger.json"
+    try:
+        _, stale, missing = ledger.classify(ledger.InputHasher(), ledger.load_ledger())
+    except (OSError, ValueError, KeyError) as e:
+        sys.exit(f"The benchmarks or their imports do not load. {e}")
+    return len(stale) + len(missing)
 
 
 def main(target: str) -> int:

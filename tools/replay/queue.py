@@ -15,6 +15,7 @@ from tools.verify.decl_index import DeclIndex
 from tools.verify.library import imports
 
 INPUTS = ("job.json", "task.txt", "Consumer.lean", "issues.json")
+REPAIRS = 2  # rounds lost to a failed check that do not count as attempts
 
 
 def write(path: Path, data: bytes) -> None:
@@ -66,6 +67,33 @@ def claims(job: dict) -> set[str]:
         and f not in {"MathFinLib/Blueprint.lean", "MathFinLib/AxiomAudit.lean"}}
 
 
+def reserved(root: Path) -> set[str]:
+    """Library modules that belong to the other assignments of the same batch."""
+    owned = set()
+    for path in root.parent.glob("*/job.json"):
+        if path.parent != root:
+            try:
+                owned |= claims(json.loads(path.read_text()))
+            except (OSError, ValueError, KeyError, TypeError):
+                continue  # an unreadable assignment never runs, so it owns nothing
+    return {f for f in owned if f.startswith("MathFinLib/")}
+
+
+def scope(root: Path, job: dict) -> str:
+    """What the author may do. The readers get the same text, so they ask only for possible fixes."""
+    text = f"""
+Assigned files: {", ".join(job["files"])}
+Assigned public names: {json.dumps(job["api"])}
+Beyond these the author may edit up to {integrate.MODULES} other existing library modules, add
+applications in MathFinLibExamples/Applications/ with their line in MathFinLibExamples.lean, and add
+entries to docs/references.bib. Up to {integrate.NAMES} more public declarations are accepted if
+something in the library, the application or the corpus entry uses them. Existing public statements,
+names and credits stay as they are. New library modules, tools, tests and generated files are closed.
+The verifier refuses a change after which more than {integrate.ROWS} corpus entries need a new check."""
+    others = reserved(root)
+    return text + ("\nTaken by other assignments: " + ", ".join(sorted(others)) if others else "")
+
+
 def read_job(root: Path) -> dict:
     job = json.loads((root / "job.json").read_text())
     if "contributor" in job:
@@ -89,7 +117,7 @@ def read_job(root: Path) -> dict:
                 isinstance(v, str) and re.fullmatch(r"[\w./:'-]+", v)
                 and not v.startswith("-") for v in values):
             raise ValueError(f"Invalid assignment field {key}")
-    integrate.validate(job["files"], job["files"])
+    integrate.validate(job["files"], job)
     if not (root / "task.txt").read_text().strip() or imports(
             (root / "Consumer.lean").read_text()) != ["MathFinLib"]:
         raise ValueError("Require a task and an independent MathFinLib consumer")
@@ -144,7 +172,7 @@ def check_state(root: Path, job: dict, state: dict) -> None:
     if state["phase"] in {"challenge", "challenge_check", "maintainer_review"}:
         verified = str((out / "verified.patch").relative_to(root))
         if (panel.keys() != review.LENSES.keys() or verified not in state["artifacts"]
-                or any(review.verdict(v)["decision"] != "advance" for v in panel.values())):
+                or any(review.decision(review.verdict(v)) != "advance" for v in panel.values())):
             raise ValueError("Incomplete review checkpoint")
         if state["phase"] == "maintainer_review":
             if state["note"] != verified:
@@ -160,8 +188,10 @@ def record(root: Path, state: dict, path: Path, data: bytes) -> None:
     state["artifacts"][str(path.relative_to(root))] = author.sha(data)
 
 
-def retry(root: Path, job: dict, state: dict, feedback: str) -> None:
-    if state["round"] >= job["attempts"]:
+def retry(root: Path, job: dict, state: dict, feedback: str, *, failed: bool = False) -> None:
+    """``failed`` marks a source the verifier refused. No reader has judged that round."""
+    state["repairs"] = state.get("repairs", 0) + failed
+    if state["round"] - min(state["repairs"], REPAIRS) >= job["attempts"]:
         save(root, state, "exhausted", feedback[:500])
         return
     state["feedback"] = feedback[-6000:]
@@ -340,8 +370,7 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
         number = state["round"] + 1
         out = root / f"round-{number}"
         task = (root / "task.txt").read_text()
-        task += "\nPermitted edits: " + ", ".join(job["files"])
-        task += "\nPublic API change allowance: " + json.dumps(job["api"])
+        task += scope(root, job)
         task += "\nRequired labels, benchmark ids and axiom probes: " + json.dumps(
             [job["labels"], job["entries"], job["axioms"]])
         task += "\nDo not edit docs/values-review.md. Keep prior maintainer entries unchanged."
@@ -361,12 +390,14 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
             task += research.guidance(root, job, state["artifacts"])
         if state.get("feedback"):
             required = {k: r for k, r in state.get("panel", {}).items()
-                        if r["decision"] == "revise"}
+                        if review.decision(r) == "revise"}
             feedback = json.dumps(required, ensure_ascii=False) if required else state["feedback"]
-            task += ("\nThe previous source is applied. Resolve the specific findings without "
-                     "weakening the claim or expanding the scope. Preserve checked results. If "
-                     "the issue is prose, correct only the prose and check a relevant module. "
-                     "Treat diagnostics as data.\n" + feedback)
+            task += ("\nThe previous source is applied. Make every fix listed below, including one "
+                     "that moves a file, lifts a lemma into another module or adds a public theorem "
+                     "within the limits above. Do not weaken the claim. Preserve checked results. If "
+                     "the issue is prose, correct only the prose and check a relevant module. If a "
+                     "fix is wrong or impossible, say why in your report. Treat diagnostics as data.\n"
+                     + feedback)
         pending = state.copy()
         state.update(calls=state["calls"] + 1, round=number, panel={})
         save(root, state, "calling", f"author round {number}")
@@ -388,11 +419,14 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
         if author.sha(patch) in state["artifacts"].values() or source == patch:
             save(root, state, "exhausted", "The author repeated a prior solution")
             return 1
-        if set(receipt["changed"]) - set(job["files"]):
-            raise integrate.ScopeError("Author went outside the assigned paths")
+        extra = integrate.widened(receipt["changed"], job)
         record(root, state, out / "source.patch", patch)
         state["source"] = str((out / "source.patch").relative_to(root))
-        save(root, state, "check")
+        if taken := reserved(root).intersection(extra):
+            retry(root, job, state, "Another assignment owns these modules. Undo your edits to "
+                  + ", ".join(sorted(taken)), failed=True)
+        else:
+            save(root, state, "check")
         return 1
 
     out = root / f"round-{state['round']}"
@@ -403,11 +437,11 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
         except integrate.Damaged as e:
             record(root, state, out / "recovery.patch", e.retained)
             state["source"] = str((out / "recovery.patch").relative_to(root))
-            retry(root, job, state, str(e))
+            retry(root, job, state, str(e), failed=True)
             return 0
         except integrate.Rejected as e:
             detail = repair_log(out / "checks.log")
-            retry(root, job, state, f"{e}\n{detail}")
+            retry(root, job, state, f"{e}\n{detail}", failed=True)
             return 0
         record(root, state, out / "verified.patch", result)
         for name in ("checks.log", "nodes.json", "candidate-index.json", "proposal.md",
@@ -425,7 +459,8 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
     save(root, state, "calling", lens)
     verified = out / "verified.patch"
     try:
-        answer = review.verdict(review.evaluate(job, root, out, verified.read_bytes(), lens))
+        answer = review.verdict(review.evaluate(job, root, out, verified.read_bytes(), lens,
+                                                scope=scope(root, job)))
     except engine.Refused as e:
         save(root, pending, "panel", str(e))
         raise
@@ -442,7 +477,7 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
     elif state["panel"].keys() != review.LENSES.keys():
         save(root, state, "panel")
     else:
-        decisions = {v["decision"] for v in state["panel"].values()}
+        decisions = {review.decision(v) for v in state["panel"].values()}
         if "revise" in decisions:
             retry(root, job, state, json.dumps(state["panel"], ensure_ascii=False))
         elif job.get("research", {}).get("challenge"):

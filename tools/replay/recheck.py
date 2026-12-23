@@ -4,18 +4,22 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 
-from . import author, integrate, interactive, joint, queue, records, research
+from . import author, integrate, interactive, queue, records, research
+
+IMPORTS = re.compile(r"(?m)(?:^public import \S+\n)+")
 
 
 def keep_both(path: str, merged: str) -> str:
-    """Main and the contribution each inserted records at one place. Keep main's, then the new ones.
+    """Two sides each inserted records at one place. Keep main's, then the new ones.
 
-    Any hunk where either side changed an existing line is a real conflict and stops the recheck.
+    Any hunk where either side changed an existing line is a real conflict and stops the merge.
     """
+    spaced = path not in integrate.CLIENTS.values()  # import and bullet lists have no blank lines
     done, side = [], None
     parts: dict[str, list[str]] = {}
     marks = {"<<<<<<<": "main", "|||||||": "base", "=======": "new"}
@@ -26,8 +30,8 @@ def keep_both(path: str, merged: str) -> str:
             parts[side] = []
         elif mark == ">>>>>>>" and side:
             if parts["base"]:
-                raise integrate.ScopeError(f"Main changed the same lines of {path}. Merge it by hand")
-            gap = ["\n"] if parts["main"] and parts["new"] and parts["main"][-1].strip() else []
+                raise integrate.ScopeError(f"Both sides changed the same lines of {path}. Merge it by hand")
+            gap = ["\n"] if spaced and parts["main"] and parts["new"] and parts["main"][-1].strip() else []
             done += parts["main"] + gap + parts["new"]
             parts, side = {}, None
         elif side:
@@ -41,25 +45,30 @@ def settle(tree: Path, git) -> None:
     """Resolve insertions into the shared record files. Everything else stays a conflict."""
     unmerged = set(git("diff", "--name-only", "--diff-filter=U", "-z").decode().split("\0")[:-1])
     if not unmerged:
-        raise integrate.ScopeError("The patch does not apply to the new base")
+        raise integrate.ScopeError("The patch does not apply to this base")
     if stray := unmerged - set(records.SHARED):
-        raise integrate.ScopeError("Main changed the same lines of " + ", ".join(sorted(stray)))
+        raise integrate.ScopeError("Both sides changed the same lines of " + ", ".join(sorted(stray)))
     for path in sorted(unmerged):
         base, main, new = (git("show", f":{n}:{path}").decode() for n in (1, 2, 3))
-        if path == "MathFinLibTest.lean":
-            added = {line for line in new.splitlines() if line not in base.splitlines()}
-            text = joint.merge_imports(main, joint.added_imports(base, new, added))
-        else:
-            with tempfile.TemporaryDirectory(dir=tree.parent) as tmp:
-                names = [Path(tmp) / n for n in ("main", "base", "new")]
-                for name, content in zip(names, (main, base, new), strict=True):
-                    name.write_text(content)
-                merged = subprocess.run(["git", "merge-file", "-p", "--diff3", *names],
-                                        stdout=subprocess.PIPE, timeout=30)
-            text = keep_both(path, merged.stdout.decode())
+        with tempfile.TemporaryDirectory(dir=tree.parent) as tmp:
+            names = [Path(tmp) / n for n in ("main", "base", "new")]
+            for name, content in zip(names, (main, base, new), strict=True):
+                name.write_text(content)
+            merged = subprocess.run(["git", "merge-file", "-p", "--diff3", *names],
+                                    stdout=subprocess.PIPE, timeout=30)
+        text = keep_both(path, merged.stdout.decode())
+        if path in integrate.CLIENTS.values():
+            text = IMPORTS.sub(lambda m: "".join(sorted(m[0].splitlines(keepends=True))), text, count=1)
         (tree / path).write_text(text)
         git("add", "--", path)
         print("Kept both insertions in", path, flush=True)
+
+
+def overlay(tree: Path, git, patch: bytes) -> None:
+    """Apply a source patch to a tree that moved, keeping both sides of the shared records."""
+    if subprocess.run(["git", "apply", "--index", "--3way", "--whitespace=error", "-"], cwd=tree,
+                      input=patch, capture_output=True, timeout=120).returncode:
+        settle(tree, git)
 
 
 def transplant(job: dict, patch: bytes, out: Path) -> bytes:
@@ -75,10 +84,8 @@ def transplant(job: dict, patch: bytes, out: Path) -> bytes:
         git("checkout", "--quiet", "--detach", job["base"])
         paths = git("apply", "--numstat", "-z", "-", data=patch)
         files = [v.split("\t", 2)[2] for v in paths.decode().split("\0") if v]
-        integrate.validate(files, job["files"])
-        if subprocess.run(["git", "apply", "--index", "--3way", "--whitespace=error", "-"], cwd=tree,
-                          input=patch, capture_output=True, timeout=120).returncode:
-            settle(tree, git)
+        integrate.validate(files, job)
+        overlay(tree, git, patch)
         staged = git("diff", "--cached", "--name-only", "--no-renames", "-z")
         if set(staged.decode().split("\0")[:-1]) != set(files) or any(
                 (tree / f).is_symlink() or not (tree / f).is_file() for f in files):

@@ -3,26 +3,6 @@ import pytest
 
 from tools.replay import integrate, joint, queue, research
 
-B = "public import MathFinLibTest.B"
-C = "public import MathFinLibTest.C"
-D = "public import MathFinLibTest.D"
-ORIGINAL = "module\n\n" + B + "\n" + D + "\n\n/-! public tests -/\n"
-
-
-def test_public_tests_merge_deterministically():
-    edited = ORIGINAL.replace(D, C + "\n" + D)
-    assert joint.added_imports(ORIGINAL, edited, {C}) == {C}
-    assert joint.merge_imports(ORIGINAL, {C}) == edited
-    assert joint.merge_imports(ORIGINAL, set()) == ORIGINAL
-    for other in (ORIGINAL, edited.replace(B, ""), edited.replace(C, C + "\n" + C),
-                  edited.replace("public tests", "secret"), edited.replace(C, "public import Other")):
-        with pytest.raises(ValueError):
-            joint.added_imports(ORIGINAL, other, {C})
-    with pytest.raises(ValueError):
-        joint.added_imports(ORIGINAL, edited, set())
-    with pytest.raises(ValueError):
-        joint.merge_imports(ORIGINAL.replace(B, B + "\n-- skip"), {C})
-
 
 def test_cohort_may_not_ignore_a_failed_job(tmp_path, monkeypatch):
     plan = dict(assignments={"a": {}, "b": {}}, base="abc")
@@ -122,4 +102,4 @@ def test_taxonomy_follows_only_the_assigned_verified_landmark():
     with pytest.raises(integrate.Rejected):
         integrate.landmarks(original + '# "MathFinLib.old"\n', [old], [new], [j])
     with pytest.raises(integrate.ScopeError):
-        integrate.validate(["docs/taxonomy.toml"], ["docs/taxonomy.toml"])
+        integrate.validate(["docs/taxonomy.toml"], dict(files=["docs/taxonomy.toml"]))

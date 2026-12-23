@@ -38,19 +38,33 @@ Before editing, identify the economic claim, the exact assumptions a downstream 
 a plausible weaker result that would compile yet fail that use. Trace the shortest proof using
 our existing objects. Look for derivable hypotheses, vacuity, false endpoints, a second caller
 and duplicated mechanisms. Pick an abstraction only when it makes the consumer simpler. Expose
-only results with real use. Preserve credit under CLAUDE.md. Test as a downstream user importing
-MathFinLib. Migrate all consumers, the benchmark snippet, scope, blueprint prose and public tests.
+only results with real use. Preserve credit under CLAUDE.md. Migrate all consumers, the benchmark
+snippet, scope and blueprint prose.
+
+Work where the mathematics belongs, within the limits on edits at the end of the assignment. If the
+core of your proof says nothing about the assigned model, state it once as a general lemma in the
+module that owns the concept, make the assigned theorem an instance, and derive any older special case
+from it with its statement unchanged. A benchmark snippet restates the claim and cites the library. A
+derivation of more than a few lines belongs in the module as a named theorem.
+Show the result at work in MathFinLibExamples/Applications/. Import only MathFinLib and prove, in a
+named public theorem, the answer to a second question. Say where the inputs come from, what the answer
+means and what the model leaves out. Follow a neighbouring application for the layout and add its import
+and its bullet to MathFinLibExamples.lean. MathFinLibTest/ is for signature checks.
+A new blueprint node has to join the proved graph. Either its proof uses a declaration that is already
+tagged, or a tagged result is now proved from it. Look for an existing theorem that follows from the new
+one. When a proof changes, correct every blueprint text that describes the old argument.
 Exercise a genuinely nondegenerate use. A boundary case alone can conceal an empty bound or
 reduce a proposed generalization to the old result. Explain what would break a weaker argument.
 Read each qualifier in the prose against its precise mathematical argument. When a domain
 and a payoff both have a sign, say which is restricted. Test what fails if an endpoint drops.
 Let the blueprint infer dependencies through the proof. A shared topic alone cannot justify
 an explicit uses edge. Never change the proof to create a cosmetic dependency.
-Read the existing benchmark and keep its examples. A new use must flow through the proof of a
-full entry and a wired public test. Pin each new blueprint declaration in the curated audit,
+Read the existing benchmark and keep its examples. The new theorem must be cited in the proof of the
+full entry and in the application. Pin each new blueprint declaration in the curated audit,
 including an existing definition if newly tagged. State any exceptional hypotheses explicitly.
 Inspect new lines for linter warnings and run the shared records check again after the last edit.
 Iterate from actual diagnostics. Read the whole diff critically and simplify before stopping.
 Run python3 -B -m tools.verify.ledger status. A separate operator regenerates derived artifacts,
 checks axioms, verifies stale rows and arranges independent review. Do not claim their results.
-Report exact theorems, remaining hypotheses, migration costs and unresolved doubts.
+Report exact theorems, remaining hypotheses, edits beyond the assigned files, migration costs and
+unresolved doubts.

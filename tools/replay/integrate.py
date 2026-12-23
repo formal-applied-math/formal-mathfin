@@ -17,6 +17,7 @@ from tools.verify import blueprint_issues as bi
 from tools.verify.decl_diff import diff
 from tools.verify.decl_index import DeclIndex
 from tools.verify.library import imports, module_name
+from tools.verify.downstream import PROVENANCE
 from tools.verify.mathfinlib_index import cited_theorems, declaration_index, strip_comments
 from tools.verify.proof_obligation import check_edges
 
@@ -26,6 +27,16 @@ MAINTAINER = "Raphael Coelho"
 DERIVED = {"verification_ledger.json", "MathFinLib/AxiomAuditGen.lean",
            "docs/blueprint.md", "docs/blueprint_nodes.json", "formalization.yaml",
            "docs/taxonomy.toml"}
+# A review can ask for the general lemma in the module where it belongs, for its older instances
+# and for a worked application. A fixed list of files would make such a finding impossible to meet.
+LIBRARY = r"MathFinLib/(?:\w+/)+\w+\.lean"
+APPLICATION = r"MathFinLibExamples/Applications/\w+\.lean"
+COMMON = {"MathFinLibExamples.lean", "docs/references.bib"}
+CLIENTS = {"MathFinLibExamples/Applications/": "MathFinLibExamples.lean",
+           "MathFinLibTest/": "MathFinLibTest.lean"}
+MODULES = 4  # library modules beyond the assignment
+NAMES = 4    # public declarations beyond the assignment
+ROWS = 40    # corpus entries one private check verifies again
 
 
 class Rejected(ValueError):
@@ -120,39 +131,78 @@ class ScopeError(ValueError):
     """An unexpected edit must not be fed back as a repair starting point."""
 
 
-def validate(files: list[str], allowed: list[str]) -> list[str]:
-    if not files or set(files) - set(allowed):
-        raise ScopeError(f"Unassigned edits: {sorted(set(files) - set(allowed))}")
+def widened(files: list[str], job: dict) -> list[str]:
+    """Edits beyond the assigned files: existing library modules, new applications, the bibliography."""
+    extra = sorted(set(files) - set(job["files"]))
+    known = set(subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", job["base"], "--", *extra], cwd=author.REPO,
+        text=True, timeout=30).splitlines()) if extra else set()
+    stray = [p for p in extra if p not in COMMON
+             and not (re.fullmatch(LIBRARY, p) and p in known)
+             and not (re.fullmatch(APPLICATION, p) and p not in known)]
+    if stray:
+        raise ScopeError(f"Unassigned edits: {stray}")
+    return extra
+
+
+def validate(files: list[str], job: dict) -> list[str]:
+    if not files:
+        raise ScopeError("No edits")
+    extra = [p for p in widened(files, job) if p.startswith("MathFinLib/")]
+    if len(extra) > MODULES:
+        raise Rejected(f"Edits to {len(extra)} library modules beyond the assignment, at most {MODULES}: "
+                       + ", ".join(extra))
     modules = []
     for path in files:
         p = Path(path)
         if (path in DERIVED or p.is_absolute() or '..' in p.parts
                 or not re.fullmatch(r"(?:MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean"
-                                    r"|benchmarks/\w+\.json|README\.md|docs/[\w-]+\.md)", path)):
+                                    r"|benchmarks/\w+\.json|README\.md|docs/[\w-]+\.md"
+                                    r"|docs/references\.bib)", path)):
             raise ScopeError(f"Not a contribution source: {path}")
         if p.suffix == ".lean":
             modules.append(module_name(p))
-    if not any(m.startswith("MathFinLibTest.") for m in modules):
-        raise Rejected("Missing a downstream API test")
+    if not any(p.startswith(tuple(CLIENTS)) for p in files):
+        raise Rejected("Missing a public use in MathFinLibExamples/Applications/")
     if not any(m.startswith("MathFinLib.") and m not in
                {"MathFinLib.Blueprint", "MathFinLib.AxiomAudit"} for m in modules):
         raise Rejected("Missing library theorem")
     return modules
 
 
-def check_api(base: Path, candidate: Path, allowed: list[str], target: str | None = None) -> None:
-    added, removed, renamed, changed = diff(DeclIndex.load(base), DeclIndex.load(candidate))
-    public = {d.name for d in added + removed if not d.private}
-    public.update(d.name for pair in renamed + changed for d in pair if not d.private)
-    if public - set(allowed):
-        raise Rejected(f"Unassigned public API changes: {sorted(public - set(allowed))}")
+def check_api(base: Path, candidate: Path, allowed: list[str], target: str | None = None,
+              cited: set[str] = frozenset(), limit: int = NAMES) -> list[str]:
+    """Existing statements stay as they are. A new public declaration needs a user, not a permit."""
+    new = DeclIndex.load(candidate)
+    added, removed, renamed, changed = diff(DeclIndex.load(base), new)
+    # A private lemma made public is an addition. A public one renamed is a change to its callers.
+    added = added + [n for o, n in renamed if o.private]
+    moved = {d.name for d in removed if not d.private}
+    moved.update(d.name for o, n in renamed if not o.private for d in (o, n))
+    moved.update(n.name for _, n in changed if not n.private)
+    if moved - set(allowed):
+        raise Rejected(f"Changed existing public declarations: {sorted(moved - set(allowed))}")
+    names = {d.name for d in added if not d.private}
+    # A structure's fields come with the structure.
+    extra = sorted(n for n in names - set(allowed) if n.rpartition(".")[0] not in names)
+    users = new.used_by
+    idle = [n for n in extra if n not in cited and not users.get(n, frozenset()) - {n}]
+    if idle:
+        raise Rejected(f"Nothing uses these new public declarations: {idle}. Use them, make them "
+                       "private or remove them")
+    if len(extra) > limit:
+        raise Rejected(f"{len(extra)} public declarations beyond the assignment, at most {limit}: {extra}")
     if target and target not in ({d.name for d in added if not d.private} |
                                   {d.name for _, d in changed if not d.private}):
         raise Rejected(f"No new or strengthened statement for {target}")
+    return extra
 
 
-def check_use(tree: Path, files: list[str], consumer: Path, job: dict) -> set[str]:
-    """A common theorem must reach the frozen consumer, changed test and a full entry."""
+def check_use(tree: Path, files: list[str], consumer: Path, job: dict) -> tuple[set[str], set[str]]:
+    """A common theorem must reach the frozen consumer, a changed client and a full entry.
+
+    The second set is everything the clients and entries cite.
+    """
     # The repository's textual resolver caches the current checkout. Use one index per tree.
     cwd = Path.cwd()
     try:
@@ -162,25 +212,32 @@ def check_use(tree: Path, files: list[str], consumer: Path, job: dict) -> set[st
     finally:
         declaration_index.cache_clear()
         os.chdir(cwd)
-    suite = imports(strip_comments((tree / "MathFinLibTest.lean").read_text()))
-    tests, corpus = set(), set()
-    for f in files:
-        if f.startswith("MathFinLibTest/") and module_name(f) in suite:
+    clients, corpus = set(), set()
+    for folder, aggregate in CLIENTS.items():
+        for f in (f for f in files if f.startswith(folder)):
+            suite = imports(strip_comments((tree / aggregate).read_text()))
             code = strip_comments((tree / f).read_text())
-            if imports(code) == ["MathFinLib"]:
-                tests.update(cited_theorems(code, index))
+            if module_name(f) in suite and {"MathFinLib"} <= set(imports(code)) <= {"MathFinLib", PROVENANCE}:
+                clients.update(cited_theorems(code, index))
     for path in (tree / "benchmarks").glob("*.json"):
         data = json.loads(path.read_text())
         for entry in data["theorems"] if isinstance(data, dict) else data:
             if entry["id"] in job["entries"] and entry["metadata"]["formalization_status"] == "full":
                 corpus.update(cited_theorems(entry["code"]["lean"], index))
     code = re.sub(r"(?m)^\s*#.*$", "", consumer.read_text())
-    used = tests & corpus & cited_theorems(code, index) & set(job["axioms"])
+    used = clients & corpus & cited_theorems(code, index) & set(job["axioms"])
     if "research" in job:
         used &= {job["research"]["target"]}
     if not used:
-        raise Rejected("No assigned theorem is used by the consumer, a wired test and a full entry")
-    return used
+        raise Rejected("No assigned theorem is used by the consumer, a public client listed in its "
+                       "aggregate module and a full entry")
+    return used, clients | corpus
+
+
+def tags(source: str) -> dict[str, str]:
+    """Each blueprint tag with its text, so that an edited one is exported again."""
+    blocks = re.split(r'(?m)^(?=attribute \[blueprint ")', source)[1:]
+    return {re.match(r'attribute \[blueprint "([^"]+)"', b)[1]: b for b in blocks}
 
 
 def node_records(raw: str) -> dict[str, str]:
@@ -260,13 +317,13 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
     with tempfile.TemporaryDirectory(dir=out) as tmp, log.open("wb") as stream:
         tree = Path(tmp) / "tree"
 
-        def run(cmd, *, data=None, timeout=120, capture=False, env=None, setup=False):
+        def run(cmd, *, data=None, timeout=120, capture=False, env=None, setup=False, ok=(0,)):
             stream.write(("+ " + " ".join(map(str, cmd)) + "\n").encode())
             stream.flush()
             p = subprocess.run(cmd, cwd=tree if tree.exists() else tmp, input=data, env=env,
                                stdout=subprocess.PIPE if capture else stream, stderr=stream,
                                timeout=timeout)
-            if p.returncode:
+            if p.returncode not in ok:
                 if setup or p.returncode in (125, 126, 127, 137, 143):
                     raise RuntimeError(f"Verifier unavailable: {cmd[:3]} ({p.returncode})")
                 raise Rejected(f"Failed: {' '.join(map(str,cmd[:5]))}")
@@ -288,7 +345,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         run(["git", "checkout", "--quiet", "--detach", job["base"]], setup=True)
         paths = run(["git", "apply", "--numstat", "-z", "-"], data=patch, capture=True)
         files = [x.split("\t", 2)[2] for x in paths.decode().split("\0") if x]
-        targets = validate(files, job["files"])
+        targets = validate(files, job)
         run(["git", "apply", "--index", "--whitespace=error", "-"], data=patch)
         staged = run(["git", "diff", "--cached", "--no-renames", "--name-only", "-z"], capture=True)
         if set(staged.decode().split("\0")[:-1]) != set(files) or any(
@@ -303,13 +360,15 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         clients = Path(tmp) / "clients"
         clients.mkdir()
         tasks = members or [(root, job)]
-        required = []
+        required, cited = [], set()
         for i, (source, item) in enumerate(tasks):
             if item["base"] != job["base"] or item["image"] != image:
                 raise Rejected("Inconsistent verification pins")
             original = source / "Consumer.lean"
-            used = check_use(tree, [p for p in files if p in item["files"]], original, item)
+            own = [p for p in files if not members or p in item["files"]]
+            used, seen = check_use(tree, own, original, item)
             required.append((set(item["labels"]), used))
+            cited |= seen
             mode = item.get("research", {})
             target = mode.get("target")
             code = (research.audited_consumer(original, target, same_inputs=mode.get("same_inputs", False))
@@ -323,11 +382,17 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         gate("formalization_yaml", "--write")
         raw = (tree / bi.NODES_JSON).read_text()
         old = node_records(raw)
-        tags = set(re.findall(r'^attribute \[blueprint "([^"]+)"',
-                              (tree / "MathFinLib/Blueprint.lean").read_text(), re.M))
+        before = tags(run(["git", "show", "HEAD:MathFinLib/Blueprint.lean"], capture=True).decode())
+        now = tags((tree / "MathFinLib/Blueprint.lean").read_text())
         labels = set(job["labels"])
-        if set(old) - tags or tags - set(old) - labels or labels - tags:
+        if set(old) - set(now) or set(now) - set(old) - labels or labels - set(now):
             raise Rejected("Unexpected blueprint addition or removal")
+        labels.update(k for k, text in now.items() if before.get(k) != text)
+        counts = gate("verify.ledger", "status", capture=True, ok=(0, 1)).decode()
+        rows = sum(int(n) for n in re.findall(r"\b(?:stale|missing): (\d+)", counts))
+        if rows > ROWS * len(tasks):
+            raise Rejected(f"{rows} corpus entries would have to be verified again, more than the {ROWS} a "
+                           "private check covers. Put the change in a module that less depends on")
         try:
             with interactive.lean_slot():
                 pass
@@ -344,7 +409,9 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
              "-v", f"{author.REPO / 'MathFinLibTools/Blueprint.lean'}:/helper/Blueprint.lean:ro",
              "-v", f"{interactive.lock_file()}:/slot:ro", image, "5h"], setup=True)
         try:
-            mods = list(dict.fromkeys([*targets, "MathFinLib", "MathFinLibTest",
+            # Every application imports the umbrella. Rebuilding the unchanged ones is left to CI.
+            mods = list(dict.fromkeys([*(m for m in targets if m != "MathFinLibExamples"),
+                                       "MathFinLib", "MathFinLibTest",
                                        "MathFinLib.Blueprint", "MathFinLib.AxiomAudit",
                                        "MathFinLib.AxiomAuditGen"]))
             run([*docker, "python3", "/helper/check.py", "--lint", "--integrate", "--slot", "/slot", *mods,
@@ -362,7 +429,8 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
                 gate("verify.decl_index", "check-frontier", frontier)
             gate("verify.decl_diff", index, fresh)
             for _, item in tasks:
-                check_api(index, fresh, job["api"], item.get("research", {}).get("target"))
+                public = check_api(index, fresh, job["api"], item.get("research", {}).get("target"),
+                                   cited, NAMES * len(tasks))
             rebuilt = set(json.loads(run([*docker, "cat", "/tmp/rebuilt.json"], capture=True)))
             labels.update(k for k, v in old.items() if json.loads(v)["module"] in rebuilt)
             result = lean([*docker, "lake", "env", "lean", "-j1", "--run", "/helper/Blueprint.lean",
@@ -396,8 +464,9 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
                 raise
             env = dict(os.environ, LEDGER_EXEC_CONTAINER=name)
             env.pop("LEDGER_EXEC_LOCAL", None)
-            lean([*PY, "tools.verify.ledger", "verify", "--stale", "--limit", str(3 * len(tasks)),
-                  "--exec", "--timeout", "480"], timeout=1500, env=env)
+            for _ in range(0, rows, 3):  # a few entries for each turn with the Lean slot
+                lean([*PY, "tools.verify.ledger", "verify", "--stale", "--limit", "3",
+                      "--exec", "--timeout", "480"], timeout=1500, env=env)
             gate("verify.ledger", "status")
         finally:
             run(["docker", "stop", "--timeout", "2", name], timeout=30, setup=True)
@@ -417,6 +486,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
             raise ScopeError("Verification changed a source file")
         assembled = run(["git", "diff", "--cached", "--binary", "--full-index"], capture=True)
         provenance = dict(authored=sorted(files), regenerated=sorted(regenerated),
+                          widened=widened(files, job), public=public,
                           source_sha256=author.sha(patch), assembled_sha256=author.sha(assembled))
         (out / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
         return assembled

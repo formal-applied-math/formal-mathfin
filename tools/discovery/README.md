@@ -86,7 +86,7 @@ whether the interruption is recoverable.
    could finish the proof. When neither search closes the claim but at least one fragment
    checks, a third turn tries to supply the missing implication. Unchecked results never
    supply proof evidence. A final author must integrate and expose the result in the
-   existing library, with full examples and a downstream test.
+   existing library, with full examples and a worked application.
 6. Verification checks the API, the hidden proof and its direct dependency, the public
    example, corpus, axioms, kernel replay, index, blueprint, ledger and repository gates.
    Economics, reuse and style readers examine the same assembled bytes. Only unanimous

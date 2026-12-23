@@ -13,7 +13,7 @@ from tools.verify.mathfinlib_index import strip_comments
 from .agenda import fields, target_ok
 from .session import Notebook, encoded, read
 
-DRAFT = fields("target", "opens", "interface", "consumer", "assignment", "label", "test_module")
+DRAFT = fields("target", "opens", "interface", "consumer", "assignment", "label", "application")
 RECONSTRUCT = fields("plain_claim", "quantifiers", "unproved_readings", "degeneracy", "comparison")
 ASSESS = fields("correspondence", "attack", "repair",
                 decision={"type": "string", "enum": ["proceed", "revise", "decline"]})
@@ -45,7 +45,7 @@ quantifiers, binder order, name, and exact conclusions precisely enough to repro
 Do not give the proof, the held-out use or its name. Require a nondegenerate public example.
 label can be the baseline's own landmark only if the new theorem strengthens it and retains the
 previous result as a corollary. Otherwise choose a fresh thm:lower-kebab label with an honest dependency
-on existing results. No invented uses. test_module is a fresh short PascalCase basename.
+on existing results. No invented uses. application is a fresh short PascalCase basename for the worked use.
 Keep the existing API, models and full examples. Do not weaken the chosen mathematical question."""
 
 
@@ -76,8 +76,8 @@ def check_code(draft: dict) -> str:
     if set(draft) != set(DRAFT["required"]) or not all(isinstance(x, str) and len(x) < 12000
                                                         for x in draft.values()):
         raise ValueError("Malformed draft fields")
-    if not re.fullmatch(r"[A-Z][A-Za-z0-9]{2,65}", draft["test_module"]):
-        raise ValueError("Use a PascalCase test module basename")
+    if not re.fullmatch(r"[A-Z][A-Za-z0-9]{2,65}", draft["application"]):
+        raise ValueError("Use a PascalCase basename for the application")
     if not re.fullmatch(r"thm:[a-z0-9]+(-[a-z0-9]+)*", draft["label"]):
         raise ValueError("Invalid theorem label")
     opens = draft["opens"].strip()
@@ -104,19 +104,19 @@ def prepare(book: Notebook, draft: dict, selected: dict, option: dict, root: Pat
     target, proposal = draft["target"], selected["proposal"]
     if not target_ok(target, idx):
         raise ValueError("The target must be fresh and fully qualified")
-    test = f"MathFinLibTest/{draft['test_module']}.lean"
+    application = f"MathFinLibExamples/Applications/{draft['application']}.lean"
     base = book.job["base"]
-    files = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", base, "--", test],
+    files = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", base, "--", application],
                                     cwd=author.REPO, timeout=30)
     if files:
-        raise ValueError("Choose a fresh public test path")
+        raise ValueError("Choose a fresh name for the application")
     nodes = json.loads(subprocess.check_output(["git", "show", f"{base}:docs/blueprint_nodes.json"],
                                                cwd=author.REPO, timeout=30))
     label = draft["label"]
     if any(n["label"] == label and n["name"] != proposal["baseline"] for n in nodes):
         raise ValueError("Other landmarks are outside this assignment")
     job = dict(book.job, contributor=book.data["contributor"], attempts=3,
-               files=[idx.decls[proposal["baseline"]].path, test, "MathFinLibTest.lean",
+               files=[idx.decls[proposal["baseline"]].path, application, "MathFinLibExamples.lean",
                       "MathFinLib/AxiomAudit.lean", "MathFinLib/Blueprint.lean",
                       "benchmarks/" + option["benchmark"], "docs/coverage.md"],
                entries=[option["entry"]], labels=[label], api=[target], axioms=[target],
@@ -131,8 +131,9 @@ the order of its implicit arguments. You may use different names for bound varia
 
 Respect the existing model and API. Extend {option['entry']} and its coverage, retain each
 prior example and exact assumptions in the public text. Use the assigned label {label}
-for the new result. Infer links in Lean. Include a curated axiom guard and a public use
-in {test} wired into MathFinLibTest. Avoid a degenerate illustration. Preserve credits
+for the new result. Infer links in Lean. Include a curated axiom guard and a worked use in
+{application}, listed in MathFinLibExamples. It answers a second financial question.
+Avoid a degenerate illustration. Preserve credits
 and leave generated files to the supervisor. Report a counterexample if the statement fails.
 """
     root.mkdir(mode=0o700, exist_ok=True)

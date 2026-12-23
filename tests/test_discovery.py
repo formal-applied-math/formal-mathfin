@@ -33,7 +33,7 @@ def draft():
     return dict(target="MathFinLib.loss", opens="open MathFinLib", interface="∀ n : ℕ, 0 ≤ n",
                 consumer="theorem ResearchUse : 0 ≤ (3 : ℕ) := by\n  exact MathFinLib.loss 3",
                 assignment="Implement MathFinLib.loss. " + "Explain the sharp limit. " * 4,
-                label="thm:stopping-loss", test_module="StoppingLoss")
+                label="thm:stopping-loss", application="StoppingLoss")
 
 
 def test_draft_layout(draft):
@@ -45,7 +45,7 @@ def test_draft_layout(draft):
 
 
 @pytest.mark.parametrize("key,value", [
-    ("label", "thm:bad--tag"), ("test_module", "../Wrong"),
+    ("label", "thm:bad--tag"), ("application", "../Wrong"),
     ("opens", "open MathFinLib\nimport Other"), ("interface", "True\nrun_cmd x"),
     ("interface", "True\naxiom assumeMe : True"), ("consumer", "theorem ResearchUse := by sorry"),
     ("consumer", "theorem ResearchUse : MathFinLib.loss := by trivial"),

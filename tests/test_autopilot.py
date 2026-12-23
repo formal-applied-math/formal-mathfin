@@ -246,7 +246,7 @@ def advanced(home, monkeypatch):
         for name in ("task.txt", "Consumer.lean", "interface.txt"):
             (folder.parent / name).write_text("x")
         for lens in ("economics", "reuse", "register"):
-            write(folder / f"{lens}.json", dict(decision="advance", claim="C", evidence="E", upgrade="U"))
+            write(folder / f"{lens}.json", dict(decision="advance", claim="C", evidence="E", fixes=[], upgrade="U"))
         job(book, "maintainer_review")
         return 0
 

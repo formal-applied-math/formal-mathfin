@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import author, check, engine, integrate, interactive, queue, research, review
+from . import author, check, engine, integrate, interactive, queue, recheck, research, review
 
 
 def confirm(root: Path, job: dict) -> dict:
@@ -80,33 +80,6 @@ def reviewed(jobs: Path) -> dict:
                 first_round=sum(v["round"] == 1 for v in rows.values()), jobs=rows)
 
 
-def added_imports(original: str, edited: str, tests: set[str]) -> set[str]:
-    """Only additive public test imports have an automatic conflict resolution rule."""
-    existing = set(original.splitlines())
-    extra = set()
-    retained = []
-    for line in edited.splitlines(keepends=True):
-        value = line.rstrip("\n")
-        if value not in existing and value.startswith("public import MathFinLibTest."):
-            if value in extra or value not in tests or not line.endswith("\n"):
-                raise ValueError(f"Unexpected or duplicate test import {value}")
-            extra.add(value)
-        else:
-            retained.append(line)
-    if not extra or "".join(retained) != original:
-        raise ValueError("The test umbrella changed beyond inserting public imports")
-    return extra
-
-
-def merge_imports(original: str, additions: set[str]) -> str:
-    if not additions:
-        return original
-    old = [ln for ln in original.splitlines() if ln.startswith("public import MathFinLibTest.")]
-    if not old or old != sorted(old) or "\n".join(old) not in original:
-        raise ValueError("Test imports are not a single ordered block")
-    return original.replace("\n".join(old), "\n".join(sorted([*old, *additions])), 1)
-
-
 def join_sources(members: list[tuple[Path, dict]], inputs: list[bytes], out: Path) -> tuple[dict, bytes]:
     if len(members) != len(inputs) or not 1 <= len(inputs) <= 3:
         raise ValueError("Need one source for each cohort member")
@@ -124,9 +97,6 @@ def join_sources(members: list[tuple[Path, dict]], inputs: list[bytes], out: Pat
             return subprocess.check_output(["git", *args], cwd=tree, timeout=90, input=data)
 
         git("checkout", "-q", "--detach", job["base"])
-        umbrella = tree / "MathFinLibTest.lean"
-        original = umbrella.read_text()
-        additions = set()
         for (_, spec), patch in zip(members, inputs, strict=True):
             if any(job.get(k) != spec.get(k) for k in ("context", "base", "image", "contributor")):
                 raise ValueError("Mismatched cohort references or credit")
@@ -135,23 +105,12 @@ def join_sources(members: list[tuple[Path, dict]], inputs: list[bytes], out: Pat
             reserved.update(queue.claims(spec))
             paths = [row.split("\t", 2)[2] for row in
                      git("apply", "--numstat", "-z", "-", data=patch).decode().split("\0") if row]
-            integrate.validate(paths, spec["files"])
-            if umbrella.name in paths:
-                git("apply", "--include=" + umbrella.name, "-", data=patch)
-                if umbrella.is_symlink() or not umbrella.is_file():
-                    raise ValueError("Invalid test umbrella")
-                tests = {"public import " + p[:-5].replace("/", ".") for p in paths
-                         if p.startswith("MathFinLibTest/") and p.endswith(".lean")}
-                extra = added_imports(original, umbrella.read_text(), tests)
-                if additions & extra:
-                    raise ValueError("Duplicate public test")
-                additions.update(extra)
-                umbrella.write_text(original)
-            # No ledger, audit generator, generated blueprint or arbitrary conflict resolution.
-            git("apply", "--3way", "--index", "--whitespace=error",
-                "--exclude=" + umbrella.name, "-", data=patch)
-        umbrella.write_text(merge_imports(original, additions))
-        git("add", "--", umbrella.name)
+            integrate.validate(paths, spec)
+            # A member may work beyond its list. The combined check needs to know whose file is whose.
+            spec["files"] = list(dict.fromkeys([*spec["files"], *paths]))
+            job["files"] = list(dict.fromkeys([*job["files"], *paths]))
+            # Two insertions into a shared record are both kept. Any other overlap stops here.
+            recheck.overlay(tree, git, patch)
         git("diff", "--cached", "--check")
         git("diff", "--exit-code")
         return job, git("diff", "--cached", "--binary", "--full-index")

@@ -10,6 +10,8 @@ SHARED = {
     "MathFinLib/Blueprint.lean": r'^attribute \[blueprint "([^"]+)"',
     "MathFinLib.lean": r"^(?:public )?import (\S+)",
     "MathFinLibTest.lean": r"^(?:public )?import (\S+)",
+    "MathFinLibExamples.lean": r"^(?:(?:public )?import|\*) (\S+)",
+    "docs/references.bib": r"^@\w+\{([^,\s]+)",
     "docs/coverage.md": r"^(#+ .+)$",
 }
 

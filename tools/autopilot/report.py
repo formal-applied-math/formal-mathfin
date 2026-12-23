@@ -63,12 +63,20 @@ def render(name: str, record: dict, book: Path) -> str:
             lines += ["**What the encoding loses from the source.** " + chosen["scope_losses"], ""]
     if draft:
         lines += ["## Statement", "", f"`{draft['target']}`", "", "```lean", draft["interface"].strip(), "```", ""]
+    final = book / "jobs/investigation" / f"round-{state.get('round', 0)}" / "provenance.json"
+    wider = _json(final)
+    if wider.get("widened") or wider.get("public"):
+        lines += ["## Beyond the assignment", "",
+                  *(f"- edited `{p}`" for p in wider.get("widened", [])),
+                  *(f"- new public name `{n}`" for n in wider.get("public", [])), ""]
     declined = _json(book / "declined.json")
     if declined:
         lines += ["## Why it was declined", "", declined["assessment"], ""]
     for lens, v in readings(book):
         lines += [f"## Reader: {lens} ({v['decision']})", "", "**Claim.** " + v["claim"], "",
-                  "**Evidence.** " + v["evidence"], "", "**Next improvement.** " + v["upgrade"], ""]
+                  "**Evidence.** " + v["evidence"], ""]
+        lines += ["**Still needed.**", "", *("- " + fix for fix in v["fixes"]), ""] if v["fixes"] else []
+        lines += ["**Next improvement.** " + v["upgrade"], ""]
     if record.get("patch"):
         where = record.get("head") or record["base"]
         lines += ["## To take it", "", "Read the statement and its prose first. In a clean checkout:", "", "```bash",

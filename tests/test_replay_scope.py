@@ -1,0 +1,193 @@
+"""A finding the author may not act on can never be settled. The limits are wide, checked and shared."""
+from __future__ import annotations
+
+import json
+import subprocess
+
+import pytest
+
+from tools.replay import author, integrate, joint, lean, queue, review
+
+BASE = {
+    "MathFinLib/Risk/Entropy.lean": "theorem gap : True := trivial\n",
+    **{f"MathFinLib/Risk/M{i}.lean": "theorem m : True := trivial\n" for i in range(5)},
+    "MathFinLib/Init.lean": "-- attributes\n",
+    "MathFinLib/Kelly.lean": "-- assigned\n",
+    "MathFinLibExamples/Applications/Old.lean": "-- a use\n",
+    "MathFinLibExamples.lean": ("module\n\npublic import MathFinLibExamples.Applications.Old\n"
+                                "public import MathFinLibExamples.Tour\n\n/-!\n* `Applications.Old`: old,\n"
+                                "  on two lines.\n* `Applications.Zero`: last.\n-/\n"),
+    "tools/gate.py": "pass\n",
+    "docs/design.md": "# Design\n",
+}
+USE = "MathFinLibExamples/Applications/New.lean"
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    root.mkdir()
+
+    def git(*args) -> str:
+        return subprocess.check_output(["git", "-c", "user.name=T", "-c", "user.email=t@example.org",
+                                        *args], cwd=root, text=True)
+
+    def commit(edits: dict[str, str]) -> str:
+        for path, text in edits.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text)
+        git("add", "-A")
+        git("commit", "-qm", "change")
+        return git("rev-parse", "HEAD").strip()
+
+    git("init", "-q", "-b", "main")
+    monkeypatch.setattr(author, "REPO", root)
+    return git, commit, commit(BASE)
+
+
+def test_the_author_may_work_where_the_mathematics_belongs(repo):
+    job = dict(base=repo[2], files=["MathFinLib/Kelly.lean"])
+    extra = ["MathFinLib/Risk/Entropy.lean", USE, "MathFinLibExamples.lean", "docs/references.bib"]
+    assert integrate.widened(["MathFinLib/Kelly.lean", *extra], job) == sorted(extra)
+    assert "MathFinLib.Risk.Entropy" in integrate.validate(["MathFinLib/Kelly.lean", *extra], job)
+    with pytest.raises(integrate.Rejected, match="5 library modules beyond"):
+        integrate.validate(["MathFinLib/Kelly.lean", USE, *(f"MathFinLib/Risk/M{i}.lean" for i in range(5))], job)
+    with pytest.raises(integrate.Rejected, match="Missing a public use"):
+        integrate.validate(["MathFinLib/Kelly.lean", "MathFinLib/Risk/Entropy.lean"], job)
+
+
+@pytest.mark.parametrize("path", [
+    "MathFinLib/Risk/Fresh.lean", "MathFinLib/Init.lean", "MathFinLibExamples/Applications/Old.lean",
+    "MathFinLibExamples/Tour.lean", "tools/gate.py", "docs/design.md", "MathFinLib/AxiomAuditGen.lean",
+    "verification_ledger.json", "MathFinLib/Risk/../../tools/gate.py"])
+def test_everything_else_stays_closed(repo, path):
+    with pytest.raises(integrate.ScopeError, match="Unassigned"):
+        integrate.widened(["MathFinLib/Kelly.lean", path], dict(base=repo[2], files=["MathFinLib/Kelly.lean"]))
+
+
+def index(path, *rows):
+    path.write_text(json.dumps({"decls": [
+        dict(dict(kind="theorem", module="MathFinLib.A", type_hash=r["name"]), **r) for r in rows]}))
+    return path
+
+
+def test_a_new_public_name_needs_a_user_and_old_statements_are_fixed(tmp_path):
+    old = dict(name="MathFinLib.old")
+    base = index(tmp_path / "base.json", old, dict(name="MathFinLib.hidden", private=True, type_hash="h"))
+    target = dict(name="MathFinLib.new", uses=["MathFinLib.general"])
+    general = dict(name="MathFinLib.general")
+
+    def api(*rows, cited=frozenset()):
+        return integrate.check_api(base, index(tmp_path / "new.json", *rows), ["MathFinLib.new"],
+                                   "MathFinLib.new", cited)
+
+    hidden = dict(name="MathFinLib.hidden", private=True, type_hash="h")
+    assert api(old, hidden, target, general) == ["MathFinLib.general"]
+    assert api(old, hidden, target | dict(uses=[])) == []
+    market = dict(name="MathFinLib.market", uses=["MathFinLib.new"])
+    assert api(old, hidden, target | dict(uses=[]), market, cited={"MathFinLib.market"}) == ["MathFinLib.market"]
+    # A private lemma made public for a second caller is an addition as well.
+    shown = dict(name="MathFinLib.shown", type_hash="h")
+    assert api(old, target | dict(uses=["MathFinLib.shown"]), shown) == ["MathFinLib.shown"]
+    # The fields of a structure come with it. They need no users of their own.
+    bundle = [dict(name="MathFinLib.B", kind="structure"), dict(name="MathFinLib.B.field")]
+    assert api(old, hidden, target | dict(uses=["MathFinLib.B"]), *bundle) == ["MathFinLib.B"]
+    for rows, text in [
+            ((old, hidden, target | dict(uses=[]), general), "Nothing uses"),
+            ((old, hidden, target | dict(uses=[]), general | dict(uses=["MathFinLib.general"])), "Nothing uses"),
+            ((old | dict(type_hash="weaker"), hidden, target | dict(uses=[])), "Changed existing"),
+            ((hidden, target | dict(uses=[])), "Changed existing"),
+            ((dict(name="MathFinLib.renamed", type_hash="MathFinLib.old"), hidden, target), "Changed existing"),
+            ((old, hidden, target | dict(uses=[f"MathFinLib.x{i}" for i in range(5)]),
+              *(dict(name=f"MathFinLib.x{i}") for i in range(5))), "5 public declarations beyond")]:
+        with pytest.raises(integrate.Rejected, match=text):
+            api(*rows)
+
+
+@pytest.mark.parametrize("listed,header,accepted", [
+    (True, "public import MathFinLib\n", True),
+    (True, "public import MathFinLib\npublic import MathFinLibExamples.Applications.Provenance\n", True),
+    (True, "public import MathFinLib.Kelly\n", False), (False, "public import MathFinLib\n", False)])
+def test_an_application_counts_once_its_aggregate_lists_it(tmp_path, listed, header, accepted):
+    proof = "theorem answer : True := MathFinLib.price\n"
+    entry = {"id": "mf-x", "code": {"lean": proof}, "metadata": {"formalization_status": "full"}}
+    for path, text in {
+            "MathFinLib/Kelly.lean": "namespace MathFinLib\ntheorem price : True := trivial\nend MathFinLib\n",
+            USE: header + proof, "Consumer.lean": "import MathFinLib\n" + proof,
+            "MathFinLibExamples.lean": "public import MathFinLibExamples.Applications.New\n" if listed else "",
+            "benchmarks/b.json": json.dumps({"theorems": [entry]})}.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text)
+    task = dict(entries=["mf-x"], axioms=["MathFinLib.price"])
+    if accepted:
+        assert integrate.check_use(tmp_path, [USE], tmp_path / "Consumer.lean", task)[0] == {"MathFinLib.price"}
+    else:
+        with pytest.raises(integrate.Rejected, match="aggregate module"):
+            integrate.check_use(tmp_path, [USE], tmp_path / "Consumer.lean", task)
+
+
+def test_an_edited_tag_is_exported_again():
+    one, two = ('attribute [blueprint "thm:{}"\n  (statement := /-- {} -/)]\n  MathFinLib.x\n\n'.format(*x)
+                for x in (("one", "from log x"), ("two", "same")))
+    before, after = integrate.tags("import X\n" + one + two), integrate.tags(one.replace("log x", "entropy") + two)
+    assert before.keys() == after.keys() == {"thm:one", "thm:two"}
+    assert [k for k in after if before[k] != after[k]] == ["thm:one"]
+
+
+def test_two_contributions_list_their_applications_together(repo, tmp_path):
+    git, commit, base = repo
+    members, patches = [], []
+    for name in ("Mine", "Theirs"):
+        text = BASE["MathFinLibExamples.lean"].replace(
+            "public import MathFinLibExamples.Tour", f"public import MathFinLibExamples.Applications.{name}\n"
+            "public import MathFinLibExamples.Tour").replace("* `Applications.Zero`",
+                                                             f"* `Applications.{name}`: it.\n* `Applications.Zero`")
+        git("checkout", "-qb", name, base)
+        commit({f"MathFinLib/{name}.lean": "-- result\n", "MathFinLibExamples.lean": text,
+                f"MathFinLibExamples/Applications/{name}.lean": "-- use\n"})
+        patches.append(git("diff", "--binary", "--full-index", base, "HEAD").encode())
+        members.append((tmp_path / name, dict(
+            base=base, image="i", context="c", contributor="T", files=[f"MathFinLib/{name}.lean"], labels=[name],
+            entries=[name], api=[], axioms=[name], research=dict(baseline="a", target="b"))))
+    out = tmp_path / "out"
+    out.mkdir()
+    job, patch = joint.join_sources(members, patches, out)
+    added = [line[1:] for line in patch.decode().splitlines() if line.startswith("+") and "Applications." in line]
+    assert added == ["public import MathFinLibExamples.Applications.Mine",
+                     "public import MathFinLibExamples.Applications.Theirs",
+                     "* `Applications.Mine`: it.", "* `Applications.Theirs`: it."]
+    assert "MathFinLibExamples/Applications/Mine.lean" in members[0][1]["files"]
+    assert set(members[0][1]["files"]) | set(members[1][1]["files"]) == set(job["files"])
+
+
+def test_a_later_reader_starts_from_the_open_fixes(tmp_path):
+    for n in (1, 3):
+        (tmp_path / f"round-{n}").mkdir()
+    out = tmp_path / "round-3"
+    assert review.earlier(out) == ""
+    for lens, fixes in (("economics", []), ("reuse", ["Lift the lemma into Risk"]), ("register", ["Add a space"])):
+        (tmp_path / "round-1" / f"{lens}.json").write_text(json.dumps(dict(decision="revise", fixes=fixes)))
+    # Round 2 failed the verifier, so nobody read it.
+    text = review.earlier(out)
+    assert "Lift the lemma into Risk" in text and "Add a space" in text and "accepted the rest" in text
+
+
+def test_scope_names_the_limits_and_what_belongs_to_others(tmp_path):
+    def assign(name, *files, text=None):
+        (tmp_path / name).mkdir()
+        job = dict(files=[*files], labels=[], entries=[], api=["MathFinLib." + name], axioms=[])
+        (tmp_path / name / "job.json").write_text(text or json.dumps(job))
+        return job
+
+    mine = assign("mine", "MathFinLib/Kelly.lean")
+    assert "Taken by" not in queue.scope(tmp_path / "mine", mine)
+    assign("other", "MathFinLib/Risk/Entropy.lean", "MathFinLib/Blueprint.lean", "docs/coverage.md")
+    assign("broken", text="{")
+    text = queue.scope(tmp_path / "mine", mine)
+    assert text.endswith("Taken by other assignments: MathFinLib/Risk/Entropy.lean")
+    assert f"up to {integrate.MODULES} other" in text and f"more than {integrate.ROWS} corpus" in text
+
+
+def test_the_author_sees_how_much_an_edit_restales():
+    # The checkout's own ledger is current, so an untouched tree owes nothing.
+    assert lean.outdated(author.REPO) == 0

@@ -19,15 +19,16 @@ Put each assignment in its own named directory outside the repository. Include t
   the limits of the change.
 * `Consumer.lean` imports only `MathFinLib`. Write a downstream proof that actually fails for a
   plausible weaker answer. Check it against the old solution first. Keep it outside the author
-  snapshot and separate from the tests the author writes.
-* `job.json` names the allowed source paths, public API changes, public declarations to check for
+  snapshot and separate from the application the author writes.
+* `job.json` names the assigned source paths and public names, public declarations to check for
   axioms, full benchmark entries, blueprint labels and maximum number of rounds. The example
   below illustrates the shape. Use real declarations and paths for the task.
 
 ```json
 {
-  "files": ["MathFinLib/Models/Rates/LiborMartingale.lean", "MathFinLibTest/Libor.lean",
-            "MathFinLibTest.lean", "MathFinLib/Blueprint.lean", "MathFinLib/AxiomAudit.lean",
+  "files": ["MathFinLib/Models/Rates/LiborMartingale.lean",
+            "MathFinLibExamples/Applications/PaymentMeasure.lean", "MathFinLibExamples.lean",
+            "MathFinLib/Blueprint.lean", "MathFinLib/AxiomAudit.lean",
             "benchmarks/interest_rates.json", "docs/coverage.md"],
   "api": ["MathFinLib.Contracts.martingale_forwardLibor"],
   "axioms": ["MathFinLib.Contracts.martingale_forwardLibor"],
@@ -36,6 +37,21 @@ Put each assignment in its own named directory outside the repository. Include t
   "attempts": 2
 }
 ```
+
+The list is where the work starts. A review can rightly ask for the general lemma in the module that
+owns the concept, or for a theorem the assignment did not name, so the author has some room beyond it.
+
+| Beyond the assignment | Limit |
+| --- | --- |
+| Existing library modules | 4, none of them owned by another job of the batch |
+| New applications, their aggregate, the bibliography | open |
+| New public declarations | 4, each used by the library, the application or the corpus entry |
+| Corpus entries that need a new check | 40 |
+| Existing public statements, names, credits and unrelated records | unchanged |
+| New library modules, tools, tests, policies, generated files | closed |
+
+The verifier enforces the limits, the author and the readers see the same text, and
+`provenance.json` lists what went beyond the assignment.
 
 An optional `source.patch` starts at verification and counts as round one. Include `feedback.txt`
 with it to start with a specific repair. Supply source edits only, without generated files or
@@ -160,7 +176,7 @@ falls outside the frozen assignment, report the missing scope and preserve the e
    the reasoning, adapt the proof and propagate the result through the library. The scratch
    theorem can prove a smaller step. It never counts as a library solution.
 4. The compiled API must add or change the target. The downstream proof term must directly use
-   that target and pass an axiom check. The same target must reach the wired test, full corpus
+   that target and pass an axiom check. The same target must reach the application, full corpus
    entry and fresh blueprint. All three readers still assess the financial meaning.
 
 For a difficult problem set `"searches": 2` inside `research`. This buys a second search
@@ -207,7 +223,8 @@ The [cross-domain report](../../docs/autoformalization-generalization-2026-12-20
 gives denominators, exclusions and limitations. Both splits have now been examined.
 
 Each search adds one model call. Five calls fund one search, one author and three readings.
-For two possible author rounds, use `attempts` of 2 and `--max-calls 9` with one search
+Up to two rounds that fail the verifier do not count as attempts, since no reader saw them. They do
+count as calls. For two possible author rounds, use `attempts` of 2 and `--max-calls 9` with one search
 or `--max-calls 10` with both. With both searches and the post-review experiment, allow 11.
 To inspect the experiment first, run with one call and read `control.log`, `research/proof.lean`,
 `research/proof.log` and `research/finding.txt`. The next invocation resumes from the
@@ -284,7 +301,10 @@ The verifier checks each new blueprint edge against the transitive dependencies 
 compiled index. Reviewers get the assembled patch and a breakdown of authorship from
 the staged trees before and after verification. Only the verifier can write derived
 files. Each receipt binds a reader and its verdict to the assembled patch digest.
-A reviewer asking for revision forces a new source round and new reviews. A stop blocks the job.
+Each reader lists the fixes needed before acceptance and, apart from them, one improvement that is
+not needed. Any open fix forces a new source round and new reviews, even next to an `advance`. The
+readers of the next round get the open fixes and check them first. They may ask for something the last
+panel passed over only by naming the error or the broken rule. A stop blocks the job.
 An indeterminate paid call never silently consumes a second call. A stale job releases its
 claim on a module. Its failed status remains visible even after a replacement succeeds.
 
@@ -310,18 +330,19 @@ counts as a fresh solution. The result still needs review against the new main.
 
 ## Scope of the evidence
 
-The controller accepts only the assigned library, public test, benchmark and documentation
-paths. It assembles in a disposable Git clone with full attribution history. The compiler sees
+The controller accepts library, application, public test, benchmark and documentation sources within
+the limits above. It assembles in a disposable Git clone with full attribution history. The compiler sees
 a network-disabled, memory-limited, disposable project image, with no Docker socket. The author
 cannot write the external consumer, the checker or the ledger. The verifier recomputes the
 affected import closure, builds the umbrella and audits, runs the consumer and snippets,
 checks axioms, replays affected kernels, compares compiled public declarations, checks the
-ratchets, regenerates affected blueprint records and runs the repository's tests. The
+ratchets, regenerates the blueprint records of rebuilt modules and edited tags, and runs the repository's tests. The
 blueprint preview includes proposed PR links and leaves the real tracker untouched.
 
-This route is for changes small enough to verify locally. The ledger checks at most three
-affected entries and requires zero stale and missing rows afterward. A wider migration needs
-the project's runner workflow. The focused export re-infers links for requested labels and
+This route is for changes small enough to verify locally. The ledger checks at most 40 affected
+entries, a few for each turn with the Lean slot, and requires zero stale and missing rows afterward.
+A wider migration needs the project's runner workflow. Only the contribution's own applications are
+compiled. The others import the whole library and are left to CI. The focused export re-infers links for requested labels and
 rebuilt modules. Full export, full Lake build and any required comparator remain CI work.
 A reviewer still has to catch vacuity, circular definitions, unnecessary assumptions and
 a wrong reading of the financial claim. Three independent calls can share a model's blind spots.
