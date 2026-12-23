@@ -165,18 +165,18 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (n : ℕ) :
     ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧
-      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f (fun i ↦ y i ω)
-        + ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
+      ∀ᵐ ω ∂μ, f (fun i ↦ Y i (ratExitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω) ω) = f (fun i ↦ y i ω)
+        + ∫ s in Set.Ioc 0 (ratExitTime T (fun t ω ↦ ∑ i, |Y i t ω|) n ω),
             (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
               + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
                 * ∑ m, b i m s ω * b k m s ω) ∂leb + M ω := by
   classical
   set g : ℝ≥0 → Ω → ℝ := fun t ω ↦ ∑ i, |Y i t ω| with hg
-  set σ : Ω → ℝ≥0 := exitTime T g n
-  have hσT : ∀ ω, σ ω ≤ T := exitTime_le T g n
+  set σ : Ω → ℝ≥0 := ratExitTime T g n
+  have hσT : ∀ ω, σ ω ≤ T := ratExitTime_le T g n
   have hgad : ∀ t, Measurable[ℱ t] (g t) := fun t ↦
     Finset.measurable_sum _ fun i _ ↦ continuous_abs.measurable.comp ((hY.proc i).adapted t)
-  have hσopt : IsOptional ℱ σ := isOptional_exitTime hgad T n
+  have hσopt : IsOptional ℱ σ := isOptional_ratExitTime hgad T n
   obtain ⟨C₁, C₂, hT⟩ := itoTest_itoCutoff hf n
   have hIto := ito_formula_random_time hB hBc hY hT hσT
   have hY0 := ae_all_iff.mpr (hY.initial_ae hBc)
@@ -186,7 +186,7 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hbd : ∀ᵐ ω ∂μ, (∑ i, |y i ω|) < n →
       ∀ s : ℝ≥0, s ≤ σ ω → ∑ i, |Y i s ω| ≤ n := by
     filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont, hY0] with ω hc h0 hn s hs
-    refine le_of_le_exitTime (g := g) (ω := ω) ?_ ?_ hs
+    refine le_of_le_ratExitTime (g := g) (ω := ω) ?_ ?_ hs
     · exact continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
     · simpa only [hg, h0] using hn
   have hopt (i : ι) (m : J) := itoContinuousMod_optional (hB.filtered m) (hBc m)
@@ -215,7 +215,7 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
       simp only [pd, pd2, hev.fderiv.fderiv_eq (𝕜 := ℝ), hev.fderiv_eq]
     · have hrat : (0 : ℝ≥0) ∈ ratTimes := ⟨0, by simp⟩
       have hs0 : σ ω = 0 := le_antisymm
-        (exitTime_le_of_mem (g := g) (ω := ω) hrat zero_le
+        (ratExitTime_le_of_mem (g := g) (ω := ω) hrat zero_le
           (by simpa only [hg, h0] using le_of_not_gt hn)) zero_le
       rw [hs0, Set.Ioc_self, Measure.restrict_empty, integral_zero_measure]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]

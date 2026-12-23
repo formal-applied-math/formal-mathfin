@@ -61,8 +61,9 @@ theorem brownianLogState_adapted (β σ x : ℝ) :
 filtration. -/
 noncomputable def rawRectangleExitRule (k h x R : ℝ) (δ : ℝ≥0) :
     StoppingRule brownianFiltration δ :=
-  rectangleExitRule (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
-    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) x R δ
+  exitRule (V := Metric.ball x R) Metric.isOpen_ball
+    (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
+    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) δ
 
 theorem rawRectangleExitRule_time (k h x R : ℝ) (δ : ℝ≥0) (ω : ℝ≥0 → ℝ) :
     (rawRectangleExitRule k h x R δ).time ω = canonicalRectangleExitTime k h x R δ ω := rfl
@@ -91,19 +92,16 @@ theorem rawRectangleExit_path_mem_ae (k h x : ℝ) {R : ℝ} (hR : 0 < R)
         ((s : ℝ),brownian s ω) ∈ driverRectangle k h R δ := by
   filter_upwards [isBrownianReal_brownian.eval_zero_ae_eq_zero] with ω hω
   let θ := rawRectangleExitRule k h x R δ
-  have hs : |logState brownian (k-h-1) (Real.sqrt 2) x 0 ω-x| < R := by
+  have hc := brownianLogState_continuous (k-h-1) (Real.sqrt 2) x ω
+  have hs : logState brownian (k-h-1) (Real.sqrt 2) x 0 ω ∈ Metric.ball x R := by
+    rw [Metric.mem_ball, Real.dist_eq]
     simpa only [logState,NNReal.coe_zero,mul_zero,add_zero,hω,sub_self,abs_zero] using hR
-  have hp := rectangleExitRule_pos (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
-    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) hδ ω hs
-  refine ⟨hp,?_⟩
+  refine ⟨exitCap_pos Metric.isOpen_ball hc hδ hs,?_⟩
   intro s hst
   refine ⟨s.coe_nonneg,by exact_mod_cast hst.trans (θ.le_horizon ω),?_⟩
-  have hb : |logState brownian (k-h-1) (Real.sqrt 2) x s ω-x| ≤ R := by
-    rcases lt_or_eq_of_le hst with hl | he
-    · exact (rectangleExitRule_before (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
-        (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) ω hl).1.le
-    · subst s
-      exact rectangleExitRule_spatial_bound _ _ ω hp
+  have hb := Metric.mem_closedBall.1 (mem_of_le_exitCap hc Metric.isClosed_closedBall
+    Metric.ball_subset_closedBall (Metric.ball_subset_closedBall hs) hst)
+  rw [Real.dist_eq] at hb
   have he : logState brownian (k-h-1) (Real.sqrt 2) x s ω-x =
       (k-h-1)*(s : ℝ)+Real.sqrt 2*brownian s ω := by unfold logState; ring
   rwa [he] at hb

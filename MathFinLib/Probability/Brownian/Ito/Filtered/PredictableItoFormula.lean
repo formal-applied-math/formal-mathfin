@@ -399,7 +399,7 @@ theorem localItoMod_stop (hB : IsFilteredPreBrownian B ℱ μ)
         coeFn_stopKernel T hτ (energyKernel (μ := μ) hσ n)] with p h₀ h₁ h₂ h₃ hle
       rw [le_min_iff] at hle
       rw [h₁, h₃, h₂]
-      simpa [energyTrunc, mem_stochIcc_zero_coe, hle.1, hle.2, Function.uncurry] using h₀
+      simpa [energyTrunc_apply, hle.1, hle.2, Function.uncurry] using h₀
     filter_upwards [continuousMod_eq_until hB hBc hρ hKer, itoContinuousMod_stopKernel hB T
       hB.measurable_eval hBc hτ (energyKernel (μ := μ) hσ n)] with ω h₁ h₂ t ht hp hs
     rw [h₁ t ht (le_min hp hs), h₂ t ht]
@@ -1098,10 +1098,9 @@ theorem exists_localized_ito_formula (hB : IsBrownianFamily B ℱ μ)
         (trimMeasureT (μ := μ) T ℱ) := by
     refine (memLp_energyTrunc (μ := μ) hβ n).mono
       ((hY n).noise i j).predictable.aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
-    rw [Function.uncurry, stopFactor_apply, energyTrunc]
+    rw [Function.uncurry, stopFactor_apply, energyTrunc_apply]
     by_cases hp : p.1 ≤ ρ n p.2
-    · rw [ite_eq_left hp, one_mul, indicator_of_mem (mem_stochIcc_zero_coe.2
-        (le_trans hp (hρE n p.2)))]
+    · rw [ite_eq_left hp, one_mul, ite_eq_left (le_trans hp (hρE n p.2))]
       exact (Finset.single_le_sum (f := fun q : ι × J ↦ |b q.1 q.2 p.1 p.2|)
         (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ (i, j))).trans (le_abs_self _)
     · rw [ite_eq_right hp, zero_mul, norm_zero]

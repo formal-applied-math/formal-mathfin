@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
-public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.ContactRule
 public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
 public import MathFinLib.Probability.Brownian.BrownianMartingale
@@ -151,23 +151,14 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
     linarith
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  -- the log-price and the contact process, which vanishes at the join and at the horizon
+  -- the log-price, stopped when it falls to the join and at the horizon at the latest
   let X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ x + (k - h - 1) * t + Real.sqrt 2 * brownian t ω
-  let Z : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ max (X t ω - d) 0 * max ((T : ℝ) - t) 0
   have hXc (ω : ℝ≥0 → ℝ) : Continuous fun t ↦ X t ω := by
     have := continuous_brownian ω
     fun_prop
-  have hZc (ω : ℝ≥0 → ℝ) : Continuous fun t ↦ Z t ω := by
-    have := hXc ω
-    fun_prop
-  have hZad : Adapted brownianUsualFiltration Z := fun t ↦ by
-    have hB := brownianUsual_adapted t
-    have hf : Continuous fun b : ℝ ↦
-        max (x + (k - h - 1) * t + Real.sqrt 2 * b - d) 0 * max ((T : ℝ) - t) 0 := by fun_prop
-    exact hf.measurable.comp hB
-  have hZnn (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : 0 ≤ Z t ω := mul_nonneg (le_max_right _ _) (le_max_right _ _)
-  have hZT (ω : ℝ≥0 → ℝ) : Z T ω = 0 := by simp [Z]
-  let θ := firstContactRule hZad hZc hZnn T hZT
+  have hXad : Adapted brownianUsualFiltration X := fun t ↦
+    ((brownianUsual_adapted t).const_mul (Real.sqrt 2)).const_add (x + (k - h - 1) * t)
+  let θ := exitRule (V := Ioi d) isOpen_Ioi hXad hXc T
   -- the Wald exponential and the identity `e^{−kt − m X_t} = e^{−m x} N_t`
   let α := -(m * Real.sqrt 2)
   let N : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ Real.exp (α * brownian t ω - α ^ 2 * (t : ℝ) / 2)
@@ -207,18 +198,10 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
         putReward brownian 1 k h (Real.sqrt 2) (Real.exp x) θ.time ω := by
     filter_upwards [h0] with ω hω
     set t := θ.time ω with ht_def
-    obtain ⟨htT, hZ0⟩ := firstContactTime_mem hZc hZT ω
-    change t ≤ T at htT
-    change Z t ω = 0 at hZ0
     have hX0 : X 0 ω = x := by simp [X, hω]
-    -- the log-price is still above the join at the contact time
-    have hXge : d ≤ X t ω := by
-      by_contra! hlt
-      obtain ⟨s, hs, hsd⟩ := intermediate_value_Icc' (zero_le : (0 : ℝ≥0) ≤ t) (hXc ω).continuousOn
-        ⟨hlt.le, hX0 ▸ hx.le⟩
-      have hst : s < t := lt_of_le_of_ne hs.2 fun he ↦ by rw [he] at hsd; linarith
-      have := firstContactTime_pos_before hZc hZnn hZT ω hst
-      simp [Z, hsd] at this
+    -- the log-price is at least the join up to the contact time
+    have hXge : d ≤ X t ω := mem_Ici.1 <| mem_of_le_exitCap (T := T) (V := Ioi d) (hXc ω)
+      isClosed_Ici Ioi_subset_Ici_self (mem_Ici.2 (hX0 ▸ hx.le)) le_rfl
     have hgbm : MathFinLib.gbmValue (Real.exp x) (k - h) (Real.sqrt 2) t (brownian t ω) =
         Real.exp (X t ω) := by
       simp only [MathFinLib.gbmValue, X, hs2, ← Real.exp_add]
@@ -237,10 +220,9 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
     have hle1 : Real.exp (-m * (X t ω - d)) ≤ 1 :=
       Real.exp_le_one_iff.2 (by nlinarith)
     have hek : 0 < Real.exp (-k * t) := Real.exp_pos _
-    rcases mul_eq_zero.1 hZ0 with hc | hc
+    rcases (exitCap_cases (T := T) (V := Ioi d) isOpen_Ioi (hXc ω)).symm with hc | hc
     · -- contact: the log-price is at most the join
-      have hXd : X t ω ≤ d := by
-        have := le_max_left (X t ω - d) 0; rw [hc] at this; linarith
+      have hXd : X t ω ≤ d := notMem_Ioi.1 hc
       have hint : 1 - Real.exp d ≤ max (1 - Real.exp (X t ω)) 0 :=
         (by linarith [Real.exp_le_exp.2 hXd] : 1 - Real.exp d ≤ 1 - Real.exp (X t ω)).trans
           (le_max_left _ _)
@@ -252,9 +234,7 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
         _ ≤ Real.exp (-k * t) * max (1 - Real.exp (X t ω)) 0 := by
             rw [mul_comm]; exact mul_le_mul_of_nonneg_left hint hek.le
     · -- no contact: the time is the horizon
-      have htT' : t = T := by
-        have := le_max_left ((T : ℝ) - t) 0; rw [hc] at this
-        exact le_antisymm htT (by exact_mod_cast (by linarith : (T : ℝ) ≤ t))
+      have htT' : t = T := hc.1
       rw [htT']
       calc (1 - Real.exp d) * (Real.exp (-k * T) * Real.exp (-m * (X T ω - d)) -
               Real.exp (-k * T))

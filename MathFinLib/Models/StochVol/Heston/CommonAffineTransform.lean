@@ -91,7 +91,7 @@ variable {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : ℝ≥0} {p : Parameters} {
 /-- The localization times `σₙ` (rational exit times of `|X| + V`, shifted so that the level
 exceeds the initial value). -/
 def locTime (X V : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) (N₀ n : ℕ) : Ω → ℝ≥0 :=
-  CommonOptional.exitTime T (locFun X V) ((n + N₀ : ℕ) : ℝ)
+  CommonOptional.ratExitTime T (locFun X V) ((n + N₀ : ℕ) : ℝ)
 
 theorem IsHestonState.stopped (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
@@ -108,7 +108,7 @@ theorem IsHestonState.stopped (hS : IsHestonState hP T p hρ x₀ v₀ X V)
     hS.nonneg hHv hHx heqV heqX hn
 
 omit mΩ in
-lemma locTime_le (N₀ n : ℕ) (ω : Ω) : locTime X V T N₀ n ω ≤ T := exitTime_le _ _ _ _
+lemma locTime_le (N₀ n : ℕ) (ω : Ω) : locTime X V T N₀ n ω ≤ T := ratExitTime_le _ _ _ _
 
 /-- Almost surely the localization times are eventually equal to `T`. -/
 theorem IsHestonState.eventually_locTime (hS : IsHestonState hP T p hρ x₀ v₀ X V) (N₀ : ℕ) :
@@ -116,7 +116,7 @@ theorem IsHestonState.eventually_locTime (hS : IsHestonState hP T p hρ x₀ v�
   filter_upwards [hS.contX, hS.contV] with ω hx hv
   have hgc : ContinuousOn (fun t ↦ locFun X V t ω) (Set.Icc 0 T) :=
     (continuous_abs.comp_continuousOn hx).add hv
-  have h := eventually_exitTime_eq hgc
+  have h := eventually_ratExitTime_eq hgc
   have h' := (tendsto_add_atTop_nat N₀).eventually h
   filter_upwards [h'] with n hn
   simpa [locTime] using hn

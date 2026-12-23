@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
+public import MathFinLib.Probability.Martingales.StoppingRule
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.Process.HittingTime
 import MathFinLib.Probability.Martingales.ContinuousExit
@@ -36,6 +37,8 @@ process formula to general `C³` `f`.
 
 * `exitTime`: the exit time `inf {t : N ≤ |B_t ω|}` of a process from `(−N, N)`, valued in
   `WithTop ℝ≥0` (`⊤` if `|B|` never reaches `N`).
+* `exitCap`: the exit time of a process from a set, capped at a horizon `T`.
+* `exitRule`: for a continuous adapted process and an open set, that time as a stopping rule.
 
 ## Main results
 
@@ -43,6 +46,9 @@ process formula to general `C³` `f`.
   attained, so `hittingAfter X s n ω ≤ i` iff `X_t ω ∈ s` for some `t ∈ [n, i]`.
 * `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous
   adapted process (with values in a pseudometric space) is a stopping time, for any filtration.
+* `isStoppingTime_exitCap`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases`: the capped
+  exit time from an open set `V` is a stopping time, the process is in `V` before it and in the
+  closure of `V` up to it, and at that time it is outside `V` unless it stayed inside up to `T`.
 * `measurableSet_forall_mem_of_isOpen`: for such a process and an open set `V`, the event
   `{X_s ∈ V for all s ≤ t}` is known at time `t`.
 * `nullMeasurableSet_hittingAfter_le`: for a measurable process with values in a pseudometric
@@ -198,6 +204,111 @@ theorem isStoppingTime_hittingAfter_of_isClosed {β : Type*} [PseudoMetricSpace 
     using 1
   ext ω
   exact hittingAfter_le_iff_forall_infDist_lt hs hne (hXcont ω) i
+
+/-! ### The exit time from an open set, capped at a horizon -/
+
+section ExitCap
+
+variable {E : Type*} {T : ℝ≥0} {X : ℝ≥0 → Ω → E} {V : Set E} {ω : Ω}
+
+/-- The first time at which the path is outside `V`, capped at `T`. For a continuous path and an
+open `V` it is attained. A first contact is a case: the exit from `{0}ᶜ`. -/
+noncomputable def exitCap (T : ℝ≥0) (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) : ℝ≥0 :=
+  (min (T : WithTop ℝ≥0) (hittingAfter X Vᶜ 0 ω)).untopA
+
+theorem coe_exitCap (T : ℝ≥0) (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) :
+    (exitCap T X V ω : WithTop ℝ≥0) = min (T : WithTop ℝ≥0) (hittingAfter X Vᶜ 0 ω) :=
+  coe_untopA_min _ _
+
+theorem exitCap_le (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) : exitCap T X V ω ≤ T :=
+  WithTop.coe_le_coe.1 ((coe_exitCap T X V ω).le.trans (min_le_left _ _))
+
+theorem mem_of_lt_exitCap {s : ℝ≥0} (hs : s < exitCap T X V ω) : X s ω ∈ V := by
+  by_contra h
+  have h1 := hittingAfter_le_of_mem (zero_le (a := s)) (show X s ω ∈ Vᶜ from h)
+  have h2 := (coe_exitCap T X V ω).le.trans (min_le_right _ _)
+  exact hs.not_ge (WithTop.coe_le_coe.1 (h2.trans h1))
+
+variable [TopologicalSpace E]
+
+/-- Up to and including its exit time from `V` the process is in each closed set that contains `V`
+and the starting point. -/
+theorem mem_of_le_exitCap {K : Set E} (hc : Continuous fun t ↦ X t ω) (hK : IsClosed K)
+    (hVK : V ⊆ K) (h0 : X 0 ω ∈ K) {s : ℝ≥0} (hs : s ≤ exitCap T X V ω) : X s ω ∈ K := by
+  rcases hs.lt_or_eq with h | h
+  · exact hVK (mem_of_lt_exitCap h)
+  rcases eq_or_ne s 0 with rfl | hs0
+  · exact h0
+  have : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, pos_iff_ne_zero.2 hs0⟩
+  refine hK.mem_of_tendsto (hc.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Iio s)))
+    (eventually_nhdsWithin_of_forall fun r hr ↦ hVK (mem_of_lt_exitCap (T := T) (ω := ω) ?_))
+  exact h ▸ hr
+
+/-- A time up to which the process is in the open set `V` is at most the exit time. -/
+theorem le_exitCap (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) {t : ℝ≥0} (ht : t ≤ T)
+    (h : ∀ s ≤ t, X s ω ∈ V) : t ≤ exitCap T X V ω := by
+  apply WithTop.coe_le_coe.1
+  rw [coe_exitCap, le_min_iff]
+  refine ⟨WithTop.coe_le_coe.2 ht, le_of_not_gt fun hlt ↦ ?_⟩
+  obtain ⟨s, hs, hsV⟩ := (hittingAfter_le_iff_of_isClosed hV.isClosed_compl hc 0 t).1 hlt.le
+  exact hsV (h s hs.2)
+
+/-- If the process has not left `V` by the time `T`, the capped exit time is `T`; otherwise it is
+outside `V` at that time. -/
+theorem exitCap_cases (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) :
+    (exitCap T X V ω = T ∧ ∀ s ≤ T, X s ω ∈ V) ∨ X (exitCap T X V ω) ω ∉ V := by
+  by_cases h : ∀ s ≤ T, X s ω ∈ V
+  · exact Or.inl ⟨le_antisymm (exitCap_le X V ω) (le_exitCap hV hc le_rfl h), h⟩
+  · refine Or.inr ?_
+    push Not at h
+    obtain ⟨s, hs, hsV⟩ := h
+    have hle : hittingAfter X Vᶜ 0 ω ≤ T :=
+      (hittingAfter_le_of_mem (zero_le (a := s)) hsV).trans (WithTop.coe_le_coe.2 hs)
+    exact hittingAfter_mem_of_isClosed hV.isClosed_compl hc (n := 0)
+      ((coe_exitCap T X V ω).trans (min_eq_right hle)).symm
+
+/-- A process that is outside `V` at the horizon is outside `V` at its capped exit time. -/
+theorem notMem_exitCap (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) (hT : X T ω ∉ V) :
+    X (exitCap T X V ω) ω ∉ V :=
+  (exitCap_cases hV hc).resolve_left fun h ↦ hT (h.2 T le_rfl)
+
+/-- A time before `T` up to which the process is in the open set `V` is strictly before the exit
+time. -/
+theorem lt_exitCap (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) {t : ℝ≥0} (ht : t < T)
+    (h : ∀ s ≤ t, X s ω ∈ V) : t < exitCap T X V ω := by
+  rcases exitCap_cases (T := T) hV hc with h1 | h1
+  · exact ht.trans_eq h1.1.symm
+  · exact lt_of_not_ge fun hle ↦ h1 (h _ hle)
+
+/-- A process that starts in the open set `V` leaves it at a positive time. -/
+theorem exitCap_pos (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) (hT : 0 < T)
+    (h0 : X 0 ω ∈ V) : 0 < exitCap T X V ω :=
+  lt_exitCap hV hc hT fun s hs ↦ by rwa [le_antisymm hs zero_le]
+
+end ExitCap
+
+section ExitRule
+
+variable {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E] [OpensMeasurableSpace E]
+  {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → E} {V : Set E}
+
+/-- The capped exit time of a continuous adapted process from an open set is a stopping time, for
+any filtration. -/
+theorem isStoppingTime_exitCap (hV : IsOpen V) (ha : Adapted 𝓕 X)
+    (hc : ∀ ω, Continuous fun t ↦ X t ω) (T : ℝ≥0) :
+    IsStoppingTime 𝓕 fun ω ↦ (exitCap T X V ω : WithTop ℝ≥0) := by
+  simpa only [coe_exitCap] using (isStoppingTime_const 𝓕 T).min
+    (isStoppingTime_hittingAfter_of_isClosed ha hc hV.isClosed_compl)
+
+/-- **The exit from an open set as a stopping rule** with horizon `T`: stop when the continuous
+adapted process leaves `V`, and at `T` if it has not. -/
+noncomputable def exitRule (hV : IsOpen V) (ha : Adapted 𝓕 X)
+    (hc : ∀ ω, Continuous fun t ↦ X t ω) (T : ℝ≥0) : StoppingRule 𝓕 T where
+  time := exitCap T X V
+  stopping := isStoppingTime_exitCap hV ha hc T
+  le_horizon := exitCap_le X V
+
+end ExitRule
 
 /-- That a continuous adapted process stays in an open set up to time `t` is known at time `t`. -/
 theorem measurableSet_forall_mem_of_isOpen {β : Type*} [PseudoMetricSpace β] [MeasurableSpace β]

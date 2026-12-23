@@ -201,7 +201,7 @@ theorem integral_eq_of_generator_eq_zero
     (hgen : ∀ᵐ ω ∂μ, ∀ s ≤ T, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) f (fun l ↦ Y l s ω) = 0) :
     ∫ ω, f (fun i ↦ Y i T ω) ∂μ = f y := by
-  set G : ℕ → Ω → ℝ := fun k ω ↦ f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|)
+  set G : ℕ → Ω → ℝ := fun k ω ↦ f (fun i ↦ Y i (ratExitTime T (fun t ω ↦ ∑ i, |Y i t ω|)
     k ω) ω) with hG
   -- the stopped identity: `G k` is `f y` plus a centred integrable variable
   have hstop : ∀ k, Integrable (G k) μ ∧ ∫ ω, G k ω ∂μ = f y := by
@@ -212,12 +212,12 @@ theorem integral_eq_of_generator_eq_zero
       rw [hG]
       simp only
       rw [h1]
-      have hz : ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) k ω),
+      have hz : ∫ s in Set.Ioc 0 (ratExitTime T (fun t ω ↦ ∑ i, |Y i t ω|) k ω),
           (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
             + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb = 0 := by
         refine (setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ (0 : ℝ)) fun s hs ↦
-          h2 s (hs.2.trans (exitTime_le _ _ _ _))).trans (by simp)
+          h2 s (hs.2.trans (ratExitTime_le _ _ _ _))).trans (by simp)
       rw [hz, add_zero]
     refine ⟨((integrable_const (f y)).add hM).congr hae.symm, ?_⟩
     rw [integral_congr_ae hae, integral_add (integrable_const _) hM, hM0]
@@ -228,11 +228,11 @@ theorem integral_eq_of_generator_eq_zero
     refine tendsto_integral_of_dominated_convergence (fun _ ↦ C)
       (fun k ↦ (hstop k).1.aestronglyMeasurable) (integrable_const C) (fun k ↦ ?_) ?_
     · filter_upwards [hbdd] with ω h
-      exact (Real.norm_eq_abs _).trans_le (h _ (exitTime_le _ _ _ _))
+      exact (Real.norm_eq_abs _).trans_le (h _ (ratExitTime_le _ _ _ _))
     · filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont] with ω hc
       have hgc : ContinuousOn (fun t ↦ ∑ i, |Y i t ω|) (Set.Icc 0 T) :=
         continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
-      have h := eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc
+      have h := eventually_ratExitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [h] with k hk
       simp only [hG]

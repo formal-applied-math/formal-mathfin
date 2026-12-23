@@ -401,10 +401,10 @@ private lemma ofReal_norm_sq_stopKernel {γ : ℝ≥0 → Ω → ℝ} (hγ : Pat
         ((stochIcc 0 fun ω ↦ (ρ ω : WithTop ℝ≥0)).indicator (Function.uncurry γ) p ^ 2) := by
     filter_upwards [coeFn_stopKernel T hρ (energyKernel (μ := P) hγ n),
       coe_energyKernel (μ := P) hγ n] with p h1 h2
-    rw [h1, h2, energyTrunc]
+    rw [h1, h2, energyTrunc_apply, stopFactor_apply, indicator_stochIcc_zero_coe]
     by_cases hp : p.1 ≤ ρ p.2
-    · simp [stopFactor_apply, mem_stochIcc_zero_coe, hp, hp.trans (hρn p.2)]
-    · simp [stopFactor_apply, mem_stochIcc_zero_coe, hp]
+    · simp [Function.uncurry, hp, hp.trans (hρn p.2)]
+    · simp [hp]
   rw [lp_two_norm_sq, ofReal_integral_eq_lintegral_ofReal (Lp.memLp ψ).integrable_sq
     (ae_of_all _ fun _ ↦ sq_nonneg _), lintegral_congr_ae hae, trimMeasureT,
     lintegral_trim ℱ.predictable_le_prod hm,
@@ -413,7 +413,8 @@ private lemma ofReal_norm_sq_stopKernel {γ : ℝ≥0 → Ω → ℝ} (hγ : Pat
   have h1 (s : ℝ≥0) : ENNReal.ofReal
       ((stochIcc 0 fun ω ↦ (ρ ω : WithTop ℝ≥0)).indicator (Function.uncurry γ) (s, ω) ^ 2)
       = (Iic (ρ ω)).indicator (fun s ↦ ENNReal.ofReal (γ s ω ^ 2)) s := by
-    by_cases hs : s ≤ ρ ω <;> simp [mem_stochIcc_zero_coe, hs]
+    rw [indicator_stochIcc_zero_coe]
+    by_cases hs : s ≤ ρ ω <;> simp [hs]
   have h2 : Iic (ρ ω) ∩ Ioc 0 T = Ioc 0 (ρ ω) := by
     ext s
     simp only [mem_inter_iff, mem_Iic, mem_Ioc]

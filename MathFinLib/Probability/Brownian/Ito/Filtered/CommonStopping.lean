@@ -99,11 +99,8 @@ def stopFactor (τ : Ω → ℝ≥0) : ℝ≥0 × Ω → ℝ :=
 
 omit mΩ in
 lemma stopFactor_apply (τ : Ω → ℝ≥0) (p : ℝ≥0 × Ω) :
-    stopFactor τ p = if p.1 ≤ τ p.2 then 1 else 0 := by
-  unfold stopFactor
-  by_cases hp : p.1 ≤ τ p.2
-  · rw [Set.indicator_of_mem (mem_stochIcc_zero_coe.2 hp), ite_eq_left hp]
-  · rw [Set.indicator_of_notMem (mt mem_stochIcc_zero_coe.1 hp), ite_eq_right hp]
+    stopFactor τ p = if p.1 ≤ τ p.2 then 1 else 0 :=
+  indicator_stochIcc_zero_coe τ (fun _ ↦ 1) p
 
 lemma measurable_stopFactor {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
     Measurable[ℱ.predictable] (stopFactor τ) :=

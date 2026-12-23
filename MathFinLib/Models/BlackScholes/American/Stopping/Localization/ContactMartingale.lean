@@ -101,10 +101,10 @@ theorem brownianClassicalContactRule_martingale {p : ℝ → ℝ → ℝ} {b : �
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S) (hσ : 0 < σ) (T : ℝ≥0) :
     Martingale (fun t ω => classicalCandidate brownian K r q σ S p T
-      (min t ((brownianClassicalContactRule hp hK hS T).time ω)) ω)
+      (min t ((brownianClassicalContactRule K S hp T).time ω)) ω)
       brownianFiltration gaussianLimit :=
   stoppedCandidate_martingale_of_rule_limit hp brownian_adapted continuous_brownian hK.le hr
-    (brownianClassicalContactRule hp hK hS T) (brownianInteriorRule hp T)
+    (brownianClassicalContactRule K S hp T) (brownianInteriorRule hp T)
     (Eventually.of_forall (brownianInteriorRule_tendsto hp hK hS T))
     (brownianInteriorRule_martingale hp hK hr hS hσ T)
 
@@ -112,9 +112,9 @@ theorem brownianClassicalContactRule_expectedReward {K r q σ S : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ} (T : ℝ≥0)
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S) (hσ : 0 < σ) :
-    (∫ ω, putReward brownian K r q σ S (brownianClassicalContactRule hp hK hS T).time ω
+    (∫ ω, putReward brownian K r q σ S (brownianClassicalContactRule K S hp T).time ω
       ∂gaussianLimit) = K*p (Real.log (S/K)) (σ^2/2*(T : ℝ)) := by
-  let θ := brownianClassicalContactRule hp hK hS T
+  let θ := brownianClassicalContactRule K S hp T
   let U := classicalCandidate brownian K r q σ S p T
   have hm := (brownianClassicalContactRule_martingale hp hK hr hS hσ T).setIntegral_eq
     (i := 0) (j := T) zero_le (s := univ) MeasurableSet.univ

@@ -66,7 +66,7 @@ theorem localItoMod_eq_of_le_horizon [IsProbabilityMeasure μ] (hB : IsFilteredP
         ae_mono (trimMeasureT_mono htT) (coe_energyKernel (μ := μ) hσ n)] with p h₁ h₂ h₃ hle
       rw [le_min_iff] at hle
       rw [h₁, h₂, h₃]
-      simp [energyTrunc, mem_stochIcc_zero_coe, hle.1, hle.2]
+      simp [energyTrunc_apply, hle.1, hle.2]
     filter_upwards [continuousMod_eq_until hB hBc hρ hKer,
       itoContinuousMod_restrictKernel hB hBc htT (energyKernel (μ := μ) hσ n)]
       with ω h₁ h₂ s hs hst hsT

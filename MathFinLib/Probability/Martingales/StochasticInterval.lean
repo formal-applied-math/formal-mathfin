@@ -67,6 +67,14 @@ theorem mem_stochIoc_zero_coe :
     p ∈ stochIoc 0 (fun ω ↦ (υ ω : WithTop ℝ≥0)) ↔ p.1 ∈ Ioc 0 (υ p.2) :=
   mem_stochIoc_zero.trans (and_congr_right fun _ ↦ WithTop.coe_le_coe)
 
+/-- A process switched off after the finite time `υ`, pointwise. -/
+theorem indicator_stochIcc_zero_coe {E : Type*} [Zero E] (υ : Ω → ℝ≥0) (H : ℝ≥0 × Ω → E)
+    (p : ℝ≥0 × Ω) :
+    (stochIcc 0 fun ω ↦ (υ ω : WithTop ℝ≥0)).indicator H p = if p.1 ≤ υ p.2 then H p else 0 := by
+  by_cases hp : p.1 ≤ υ p.2
+  · rw [indicator_of_mem (mem_stochIcc_zero_coe.2 hp), ite_eq_left hp]
+  · rw [indicator_of_notMem (mt mem_stochIcc_zero_coe.1 hp), ite_eq_right hp]
+
 end Membership
 
 /-! ### Predictability -/
