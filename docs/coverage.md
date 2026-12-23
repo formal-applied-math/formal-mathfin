@@ -24,6 +24,71 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Infinite-horizon valuation and market-value financing
+
+Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing
+arguments. The limits refer to a specified measure and discount account. Under the
+pricing recursion, two integrable price processes for the same cash flows can be compared
+with a fixed reference whose discounted conditional continuation vanishes. Agreement
+with that reference is equivalent to the same limit for the candidate. This argument
+allows signed payments and nonzero deterministic gross factors.
+
+For equivalent laws, the perpetual equivalences require both recursions, the stated cash-flow
+growth and nonvanishing hypotheses, positive gross factors and pricing-law transversality.
+The exit-tree example computes conditional averages directly on the observed atoms.
+It supplies positive normalized masses and distinguishes the two continuation limits.
+The example itself uses explicit sums. The general equivalences use Mathlib conditional
+expectation. [`ExitLaw`](../MathFinLib/Pricing/DCF/ExitLaw.lean) puts the same tree on two
+equivalent probability measures and proves that Mathlib's conditional expectations are those
+averages. The subjectively deflated prices are not uniformly integrable.
+
+The market-value financing results distinguish the adjusted pricing recursion from a
+complete tax model. At constant rates the existence theorem constructs a transversal
+solution of that recursion. Positivity needs further hypotheses. The one-period
+Miles–Ezzell correction keeps an integrable remainder at the next date.
+`milesEzzell_residual_continuationValue` identifies that remainder with the discounted
+continuation. It takes nonnegative prices and payments, positive adjusted gross factors,
+deterministic growth under the pricing law with a convergent value multiplier, and the change of
+measure for the next cash flow. The continuation is not shown to vanish. The deterministic
+family `1 + c (23/20)^t` illustrates why discounting at the ordinary rate can leave the
+choice of value unresolved.
+
+The finite results and the source-specific gaps below retain their own scopes. The
+extensions use Kruschwitz and Löffler, chapters 1 and 2, and Laitenberger and Löffler
+(2006), Propositions 1 and 2, as background.
+
+The [market-value financing example](../MathFinLibExamples/Applications/MarketValueFinancing.lean)
+gives two initial quotes, 1 and 2. Both imply a weighted average cost of capital of 15% and
+both pass ordinary continuation checks. Adjusted transversality selects 1. The separate
+[perpetuity example](../MathFinLibExamples/Applications/PerpetuityValuation.lean) derives
+a cutoff estimate after 21 payments under a price bound. On the countable exit tree,
+it also computes the date-zero sums of all payments from the explicit atom moments.
+They are 1 under the subjective law and 2 under the pricing law.
+
+## Coherent risk on a general probability space
+
+[Delbaen's representation](../MathFinLib/Risk/Delbaen.lean) gives a common family of
+absolutely continuous probability measures for every essentially bounded loss. For a
+coherent risk measure the Fatou property is equivalent to this representation. It is
+also equivalent to weak-star closedness of the acceptance cone. It is equivalent too to the
+Fatou inequality under convergence in probability, to continuity along losses increasing to
+their limit, and to representation by a convex, `L¹`-closed family of densities
+([the six conditions](../MathFinLib/Risk/DelbaenFatou.lean)). Continuity along decreasing
+losses implies it and is strictly stronger: on an atomless space the essential supremum
+fails it. The proof separates
+an unacceptable loss by an integrable density. The four coherence axioms are imposed
+on bounded losses throughout. This uses the loss convention of the library for
+Delbaen (2002), Theorem 3.2.
+
+On finite spaces the canonical densities correspond to the existing scenario weights,
+including when the reference law assigns some states zero mass. At level `0 < α < 1`
+the expected-shortfall densities are bounded by `1 / (1 - α)`, and the supremum is
+attained. The [worked stress example](../MathFinLibExamples/Applications/DelbaenStress.lean)
+computes the capital for a unit default loss and tests the same laws on other losses.
+It computes the capital of a loss with infinitely many layers, `4/7`, as the limit over its
+first `n` layers, and shows that the worst-case capital of a shrinking default does not tend
+to zero.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -46,9 +111,127 @@ supply some of the ingredients. They do not change the scope of the checked entr
 | `mf-bgk-discrete-barrier-shift` | Compare the shift with actual discrete monitoring, deriving the correction constant and the error rate. |
 | `mf-jarrow-yildirim-yoy-forward-convexity` | Derive the two-date payment's convexity inputs and the bond ratio under the same filtration and pricing measure (#605). |
 | `mf-on-backward-caplet-black` | Derive the damped compounded-rate law and its forward-measure martingale property, then value the payment. |
+| `mf-finite-attainable-claim` | Nothing is left in the price criterion: `mf-general-attainable-claim` proves it on a general probability space with unbounded predictable holdings. This entry keeps the finite-state equivalences with zero quadratic error and equal price endpoints. |
+| `mf-semistatic-finite-entropy-ftap` | Give the entropy-sensitive trading criterion for general integrable two-date prices ([MF-OP-005](research-problems/README.md)). On finite full-support states finite entropy is automatic. |
 | `mf-gamma-swap-replication` | Remove the compact band and justify the unbounded strike integral and nonzero-rate discounting. |
 | `mf-implied-vol-safeguarded-newton` | Establish when the safeguard accepts Newton steps and prove the local rate for the actual iteration. The global bracket bound is geometric. |
 | `mf-piecewise-linear-arbitrage-free-interpolation` | Give Kahalé's smooth Black–Scholes interpolation. The linear interpolant preserves the shape constraints and has a separate market realization under endpoint conditions. |
+
+## Local Brownian integrals
+
+On a supplied filtration, [the local integral](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean)
+takes a predictable integrand whose squared magnitude has finite time integral
+on every path through the horizon. Stopping when this integral reaches a positive
+integer level, or at the horizon if earlier, gives a martingale.
+
+For a finite Brownian family on this filtration, the
+[change-of-variables formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormula.lean)
+uses a time-zero measurable initial state and continuous adapted drift and diffusion
+coefficients. For each spatial C² test the identity holds simultaneously at every time
+up to the horizon on an event of probability one. On that event the cutoff stochastic
+integrals eventually agree throughout the horizon. Their limit is predictable and
+has almost surely continuous paths there. This construction requires neither bounded
+derivatives nor a global second moment of the diffusion. The separate stopped formula
+with square-integrable kernels gives an integrable remainder with mean zero.
+
+When the filtration contains the null sets at time zero, the stochastic term is the sum of
+the local integrals of the gradient times the diffusion coefficients, and
+[the formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormulaTime.lean) holds
+for functions with one continuous time derivative and two continuous space derivatives. A
+Brownian family stays one after its filtration is completed. A function of this class before a
+time `τ` that solves the discounted pricing equation along the state discounts to a
+[local martingale](../MathFinLib/Probability/Brownian/SDE/DiscountedSolution.lean) up to any
+earlier time, with the Heston equation as an instance. If it is bounded along the state and tends
+to its terminal value, it discounts to a martingale up to `τ`, with no derivative asked there. The
+[put from its pricing equation](../MathFinLibExamples/Applications/PutPricingEquation.lean) is an
+example: with stock and strike at 100, no interest and a volatility of 20 %, the one-year premium is
+proved to lie between 7.9 and 8.
+The solution is assumed in the general theorems.
+
+## Dynamic hedges on a finite state space
+
+With an equivalent martingale measure and a reference law charging every state, bounded
+predictable trading attains the minimum cost of superhedging a discounted claim. The price
+is the supremum of its expectations under equivalent martingale measures. A maximizing
+law can give a state zero probability and then lies outside that family. In the
+[two-period example](../MathFinLibExamples/Applications/DynamicHedge.lean), an investor
+who can trade after observing the first move spends 1/4. A buy-and-hold hedge costs 1/2.
+
+The market theorem connects the dynamic hedge to `Market.superPrice` on a finite grid
+for a terminal asset payoff. The optional decomposition gives predictable holdings and
+adapted increasing consumption for a process that is a supermartingale under every
+equivalent martingale measure. The equality holds in every state through the horizon.
+
+## Hedging at scheduled exercise dates
+
+In a complete discrete-time market with a deterministic initial Snell value, the
+[scheduled hedge](../MathFinLib/Pricing/ExerciseSuperhedge.lean) replicates the
+martingale in the Doob decomposition. Cumulative consumption is the negative of
+the predictable part. Almost surely, consumption stays zero through the first
+eligible contact, when gross wealth equals the exercise amount. Maturity is always
+eligible. Positive mass on each nonempty event in the terminal information turns
+the almost-sure hedge identities into a statewise result.
+The [two-step put](../MathFinLibExamples/Applications/AmericanPutHedge.lean)
+costs 39/50 with early exercise and 27/50 with exercise only at maturity.
+
+## Valuing a stream of payments
+
+`Market.exDividendPriceAt` keeps the payments strictly after the valuation date.
+`Market.cumDividendPriceAt` includes the payment due that day. `Market.priceAt`
+values the entire original contract, including past payments carried to the valuation
+date. In [the two-year coupon example](../MathFinLibExamples/Applications/DividendStream.lean)
+these amounts at maturity are 0, 105 and 110.25. The difference of 5.25 is the first
+coupon carried forward at 5 percent.
+
+The martingale theorem requires integrable total deflated payments and an adapted,
+integrable cumulative deflated payment process. The recursion between stopping times
+requires a finite grid for the first date and a countably valued, bounded second date.
+Numéraire invariance uses a martingale density and an adapted schedule with the deflated
+payments integrable under each law. The DCF theorem values a cashflow stream with
+continuation at a later cutoff under an equivalent martingale measure for the DCF
+discounted gains. Gross rates are positive and payments through valuation are adapted
+and integrable under that law. The filtration
+at valuation and the deflators through the cutoff must match. To read the result as a
+market price, the same law must price the traded assets through the cutoff, and the
+deflated payments must be integrable and known by their due dates. The continuation
+must be known at the cutoff. Matching the filtrations only at valuation leaves these
+payment-date conditions to be checked separately.
+[`ScheduleValue`](../MathFinLib/Pricing/DCF/ScheduleValue.lean) proves them for a schedule with
+its continuation, from the observation dates and integrability, when the market information
+is the DCF information before the cutoff and a pricing measure makes the stopped discounted
+gains a martingale.
+
+[`FundedHedge`](../MathFinLib/Pricing/FundedHedge.lean) starts an account at the price of a
+fixed-dated contract, observed and paid by a horizon, and adds the gains of its hedge. At each
+date up to the horizon the account is almost surely the deflated ex-dividend value plus the
+deflated payments made. This is proved for continuous deflated prices with one terminal pricing
+law, when the present value is integrable and bounded below, and for a market complete on a
+trading grid, when the payments are integrable.
+[`FundedValuation`](../MathFinLib/Pricing/DCF/FundedValuation.lean) states the grid result for a
+DCF schedule, and [the two-state example](../MathFinLibExamples/Applications/FundedDividendHedge.lean)
+computes every amount.
+In Black–Scholes, `exists_admissibleGain_callStrip` finances a finite strip of calls with
+different payment dates, and gives its ex-dividend price as the sum of the values of the calls
+not yet paid.
+
+## Infinite cashflow streams
+
+For a given probability law and nonnegative deflated payouts, take a nonnegative,
+adapted, integrable solution of the one-step pricing equation. The conditional value
+of payouts through each future cutoff increases to the
+[fundamental value](../MathFinLib/Pricing/DCF/FundamentalValue.lean). The difference
+between the given value and this limit is a nonnegative martingale. Its value at each
+date equals the limit of the conditional expected continuation, so transversality
+selects a unique solution.
+
+Transferring transversality between two laws takes additional hypotheses. Suppose the
+subjective law is absolutely continuous with respect to the pricing law, the nonnegative
+subjective deflated value is a supermartingale, and it is bounded above by the
+integrable pricing-law deflated value. Under pricing-law conditional transversality,
+[subjective conditional transversality](../MathFinLib/Pricing/DCF/TransversalityUI.lean)
+then holds exactly when the subjective deflated values are uniformly integrable.
+The [perpetuity example](../MathFinLibExamples/Applications/PerpetuityTransversality.lean)
+uses deterministic payments and two Poisson laws with an unbounded likelihood ratio.
 
 ## Portfolio choice and equilibrium
 
@@ -60,9 +243,12 @@ factor pricing each asset and the riskless return gives the same cross-products
 `capm_from_market_equilibrium_covariance` and require nonzero market variance.
 The discount-factor proof allows arbitrary weights. Its weighted sum of premia equals
 the excess return of the market portfolio in expectation for fully invested weights.
-Neither proof derives market clearing. In a single-index model the variance splits into
-a systematic term using the portfolio's covariance beta and a residual term using
-the individual shock variances. Pairwise zero covariances suffice for this split.
+When finitely many mean-variance investors each hold their optimal position and the positions sum
+to the market portfolio, `capm_of_market_clearing` derives the relation with no tangency hypothesis,
+and `exists_meanVariance_clearing_iff` says when such an equilibrium exists. In a single-index
+model the variance splits into a systematic term using the portfolio's covariance beta and a
+residual term using the individual shock variances. Pairwise zero covariances suffice for this
+split.
 
 The capital market line construction takes one given fund of positive variance and cash.
 For every target volatility there is exactly one nonnegative fund weight giving the
@@ -75,6 +261,33 @@ are jointly Gaussian and uncorrelated, with positive variances. The resulting
 conditional mean minimizes the Theil–Goldberger loss almost surely by the matrix
 result (`isMinOn_blLoss_condExp`). The posterior variance formula is taken as given.
 For several views the normal equation remains the starting hypothesis.
+
+## Counterparty loss on a netting set
+
+The clean mark adds each trade’s ex-dividend price after that date’s payments settle.
+The signed collateral balance offsets the aggregate mark before taking the positive
+part. The bilateral adjustment uses DVA less CVA, includes the maturity date and assigns
+zero loss to simultaneous defaults. On a finite default grid the dependence correction
+at each date is the covariance of the default indicator and the discounted exposure.
+A stochastic deflator stays inside that covariance. When the bank survives past
+maturity, the bilateral loss functional reduces to the negative of the unilateral
+counterparty loss functional. With a law pricing the market, integrable deflated trade
+remainders and an integrable discounted loss, the adjustment is minus unilateral CVA.
+
+Conditional values are defined up to pricing-law null sets. For integrable deflated
+remaining cashflows and a finite pricing law, the
+[exposure theorem](../MathFinLib/Risk/ContractExposure.lean) allows a different
+scenario law. Absolute continuity on the information available at valuation makes
+the conditional marks agree under that law. A candidate mark must be known at
+valuation with integrable deflated value under the valuation law. The exposure
+comparison assumes scenario integrability and allows a fixed collateral offset.
+Potential future exposure uses a confidence level strictly between zero and one.
+
+In the [two-state book](../MathFinLibExamples/Applications/CounterpartyRisk.lean), the
+same default law and fair single-period CDS spread are compatible with CVA of 0, 1/2 or
+1. The middle value comes from independence. Moving default to the state where the
+counterparty owes money raises CVA to 1. This example fixes the cashflows, recovery
+and discounting across the three calculations.
 
 ## Portfolio risk and the cost of a hedge
 
@@ -149,8 +362,8 @@ The payoff at expiry and the discounted forward payoff at zero volatility follow
 from the contract. `bsPutPrice` is the corresponding canonical value for the put.
 
 The entry `mf-bs-call-arbitrage-free-price` joins the market price, terminal
-superreplication cost and terminal delta hedge. The pricing measures in the theorem
-have square-integrable densities relative to the Girsanov measure. Its stock holding
+superreplication cost and terminal delta hedge. The market value holds under every pricing
+measure on the stated Brownian filtration. The stock holding
 class is square-integrable for the discounted stock's bracket measure. The Itô price
 and discounted market asset agree almost surely at each date up to maturity. In this
 holding class the canonical price funds the unique terminal replicating holding, which
@@ -229,6 +442,206 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### Kellerer's theorem on ℝᵈ for the raw filtration (2026-12-23)
+
+Three `full` entries in benchmarks/stochastic_foundations.json: `mf-kellerer-raw-filtration`,
+`mf-strassen-martingale-kernel` and `mf-brownian-markov-martingale`. Modules
+`MathFinLib/Probability/Martingales/Kellerer/`, `Martingales/MarkovMartingale` and `Laws/Strassen`.
+The first solves MF-OP-011.
+
+Proved (`IsPeacock.exists_isMarkovMartingale`): laws on a finite-dimensional space, indexed by
+`[0, 1]`, weakly continuous and increasing in convex order, are the marginals of a martingale that
+is Markov for the filtration it generates. The theorem is Liu's (2026, Theorem 1.1). It answers a
+question of Pammer, Robinson and Schachermayer, whose counterexamples concern the completed
+right-continuous filtration. `lake comparator` checks the proof against a statement written with
+Mathlib's objects only (`Catedra/MF_OP_011/`).
+
+The proof follows Liu's outline. The martingale laws with the given marginals are compact for the
+convergence of finite-dimensional distributions, nonempty, and stable under pasting: at a date `r`,
+the past of one law and the future of another are joined conditionally independently given the value
+at `r`. A minimal compact stable set contains a law whose present forecasts countably many payoffs
+as well as its past does, which is the Markov property. Nonemptiness uses Strassen's theorem
+(`ConvexOrder.exists_martingaleKernel`), proved here in every finite dimension with M. Riesz's
+extension theorem and no topology on the space of laws. For it `ConvexOrder` is now stated on any
+real vector space; its former statement is the case of `ℝ`.
+
+`IsMarkovMartingale` takes the filtration as an argument. `isMarkovProcess_of_indep_sub` gives the
+Markov property to every adapted process with increments independent of the past, so Brownian motion
+is a Markov martingale for every filtration that makes it a filtered pre-Brownian motion.
+
+Not proved: Liu's theorem for a general totally ordered time set and for marginals that are not
+weakly continuous, his criterion for càdlàg paths, and any uniqueness, generator or strong Markov
+property of the martingale. The counterexamples of Pammer, Robinson and Schachermayer for the usual
+conditions are not formalized.
+
+The [worked example](../MathFinLibExamples/Applications/BasketSurface.lean) takes one joint one-year
+law for several assets, quotes the earlier maturities by shrinking the displacement from the initial
+prices, and obtains one Markov martingale that reproduces every joint marginal and prices every
+basket call from the one-year basket calls.
+
+### The FX forward and the drift in a market (2026-12-22)
+
+One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), with
+`MathFinLib/Models/Forwards/FxForwardMarket.lean` (Bagaria, *Notes on Fixed Income Derivative
+Pricing*, ch. 17, Calculation 17.1, eqs. (17.1)–(17.3); Hull, *Options, Futures, and Other
+Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Volga methods applied to
+FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)).
+
+`Market.price_forward_eq_zero_iff` (`MathFinLib/Pricing/Market.lean`) holds in any market whose
+deflator and deflated asset are integrable: the forward on an asset is worth zero exactly when
+the forward price is the price of the delivered asset divided by the price of the zero-coupon
+bond. For an exchange rate the delivered asset is the foreign bond converted at spot, so the
+ratio is `X₀·P_f/P_d`, at any bond prices. `market_covered_interest_parity` is the case of
+deterministic rates. The same identification for the inflation index is
+`jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
+
+`market_fx_drift_eq_rate_differential` takes a domestic money-market numéraire, a lognormal spot
+under the pricing measure, and the price `X₀·e^{−r_f t}` of the claim delivering the spot. The
+lognormal drift is then `r_d − r_f`, which `uncovered_interest_parity` assumes, and the expected
+spot is `fxForward`. Lognormality is a hypothesis, and no stochastic differential equation is
+stated: the drift is the parameter `μ` of the law of the spot at one date.
+
+### One theorem per idea: hedged risk, law invariance, numéraires, swaptions (2026-12-22)
+
+Seventeen entries, all `full`, from the pass that joined separate parts of the library.
+
+- **Risk after hedging, finite state space.** `mf-risk-hedged-coherent-duality`,
+  `mf-risk-hedged-expected-shortfall-good-deal` and `mf-risk-upper-price-coherent`: the least
+  coherent risk over a linear space of zero-cost gains is the largest expected loss over the common
+  pricing and representing vectors, and superhedging is the worst-case instance. The maximum is
+  attained; attainment of the best hedge is not claimed. No portfolio constraints.
+- **Law-invariant risk.** `mf-law-invariant-gaussian-portfolio` is the Gaussian case only, not the
+  elliptical theorem. `mf-comonotone-worst-case-expected-shortfall` covers two margins and expected
+  shortfall, not value-at-risk.
+- **Equilibrium.** `mf-capm-from-market-clearing` and `mf-mean-variance-equilibrium-exists-unique`:
+  one period, common beliefs, mean–variance preferences taken as given.
+- **Ruin.** `mf-lundberg-bound-at-nonpositive-entropic-risk`: a discrete random walk; the existence
+  of the adjustment coefficient is not claimed.
+- **Numéraires.** `mf-numeraire-invariance-market`, `mf-numeraire-invariance-schedule-price` and
+  `mf-forward-measure-prices-market`: fixed payment dates up to the horizon, deterministic initial
+  values. The bond's martingale property is a hypothesis.
+- **Swaptions.** `mf-jamshidian-swaption-one-factor` assumes the one-factor form, the critical rate
+  and integrability. `mf-jamshidian-swaption-hull-white` proves all three for `Kδ ≥ 0`. Receiver
+  swaptions are not covered.
+- **Jumps.** `mf-merton-price-jump-diffusion-market` is one pricing measure of an incomplete one-date
+  market. `mf-variance-swap-strip-jump-diffusion` compares the strip with the variance of the
+  terminal log-return, not with realized variance along a path.
+- **Brownian motion.** `gir-novikov-filtered-brownian` has the drift frozen after the horizon and
+  claims no path continuity. `sc-levy-unit-integrand-brownian` assumes every path of `B` continuous.
+
+### The Wiener API's hypothesis diet: defined numéraire initial value, CLM stopped kernel, measurable-path bundle (2026-12-15)
+
+One updated `full` entry in `benchmarks/interest_rates.json` (statements moved to the new
+API, content unchanged) and one new `full` entry in `benchmarks/brownian_motion.json`;
+one more result, `full`. A hypothesis-diet refactor of
+`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean` plus one new module, from the
+maintainer's asks in issue #731:
+
+- **`wienerNumeraireB0`** (`MathFinLib/Pricing/WienerIntegralNumeraireDrift.lean`): the
+  second numéraire's initial value defined by the data,
+  `B₀ = A₀·exp(m_B − m_A)·exp(‖h‖²/2)` with `h` the log-ratio kernel — the value the
+  normalization `E[B_T/A_T] = B₀/A₀` forces (`integral_wienerNumeraireB0` states the
+  equation; `wienerNumeraireB0_pos` its positivity). The drift-rule theorems
+  (`numeraireMeasure_wienerExp_eq_withDensity`, `numeraireMeasure_wiener_isBrownianOn`,
+  `hasLaw_numeraireMeasure_wienerIntegralLp`, `integral_numeraireMeasure_wienerIntegralLp`)
+  drop both the free `B₀` and the `hnorm` hypothesis and read the numéraire measure at the
+  defined value. The satisfiability lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`
+  is removed: it existed only to excuse the dropped hypothesis, and the unconditional
+  equation replaces it. The consumer `realRate_hasLaw_realMeasure`
+  (`Models/Rates/JarrowYildirimDynamics`) compiles unchanged (the forward-measure
+  theorem's signature is untouched).
+- **`stoppedKernel` as a continuous linear map**: `stoppedKernel u T` is now the
+  library's `WienerCut.kernelCut` at the stopping time — a continuous linear contraction
+  (operator norm at most one) on `L²((0, T])` multiplying by the indicator
+  of `(0, u]` (`stoppedKernel_coeFn`). Its
+  relation to the library's restriction CLM:
+  `inner_stoppedKernel_eq_inner_kernelRestrict` — stopping the kernel at `u` and pairing
+  on `(0, T]` is restricting both kernels to `(0, u]` and pairing there
+  (`⟪stoppedKernel u T f, g⟫ = ⟪kernelRestrict htu f, kernelRestrict htu g⟫`).
+  `stoppedKernel_self` keeps its application form, so the Jarrow–Yildirim real-rate law
+  needs no edit.
+- **`IsMeasurablePathPreBrownian`** (new module
+  `MathFinLib/Probability/Brownian/Wiener/WienerMeasurablePath.lean`): the repeated pair
+  `IsPreBrownianReal B μ` + `∀ t, Measurable (B t)` of the Wiener API as one Prop-class
+  extending Mathlib's `IsPreBrownianReal`. `IsFilteredPreBrownian.toIsMeasurablePathPreBrownian`
+  converts from the filtered bundle (strong adaptedness is strong measurability);
+  `IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural` gives the filtered bundle
+  on the natural filtration of the measurable paths. The Girsanov-step theorem
+  `numeraireMeasure_wiener_isBrownianOn` takes the bundle; the rest of the stack keeps
+  the pair (restating every Girsanov/Ito entry point on the bundle is future work, out
+  of this run's scope). Path continuity is not stated: `IsBrownianReal`'s a.e. path
+  continuity does not give path measurability.
+
+Not proved here: path continuity of the drift-corrected process, the general Itô-process
+form, and the migration of the remaining Girsanov-stack entry points onto the bundle.
+
+### Attainable correlations: the correlation triple, Kendall's tau, and the lognormal bounds (2026-12-09)
+
+One `full` entry, `mf-rank-correlation-attainable` (`benchmarks/quantitative_risk_management.json`), four modules:
+`MathFinLib/Probability/Dependence/CorrelationTriple.lean` (the matrix statement, with the
+returns application beside the portfolio machinery in
+`MathFinLib/Choice/Portfolio/CorrelationTriple.lean`),
+`MathFinLib/Probability/Dependence/KendallTau.lean` and
+`MathFinLib/Probability/Dependence/LognormalCorrelation.lean` (Bagaria ch. 18, Thm 18.2, eqs.
+18.3 and 18.4, Calculation 18.7; Embrechts-McNeil-Straumann (2002), sections 4.1, 5
+(Example 5) and 6.1; Nelsen,
+An Introduction to Copulas, section 5.1). The corpus counts go 1173 to 1174.
+
+The correlation triple (`correlationTriple`): the 3x3 matrix with unit diagonal and
+off-diagonal entries r12, r13, r23 has a nonnegative quadratic form on every weight vector -
+the Markowitz variance reading (`dotProduct_mulVec_correlationTriple_iff`) - exactly when the
+determinant condition 1 - r12^2 - r13^2 - r23^2 + 2 r12 r13 r23 >= 0 holds, once |r13| <= 1
+and |r23| <= 1 (`posSemidef_correlationTriple_iff`; the determinant itself is that expression,
+`det_correlationTriple`). Positive semidefiniteness forces all three pairwise ranges itself
+(`abs_le_of_posSemidef_correlationTriple`), and the determinant condition alone does not make
+the quadratic form nonnegative - the triple (2, 2, 2) satisfies it with weight (1, -1, 0)
+giving -2 (`exists_det_condition_not_posSemidef`). And the constraint binds real returns:
+three square-integrable returns whose covariance matrix is the correlation triple (the
+variances are then one) always satisfy the determinant condition
+(`det_condition_of_covariance_eq_correlationTriple`, through the library's
+`posSemidef_covariance`). The equicorrelated case was already
+`posSemidef_equicorrelationMatrix_iff`; this is the general three-asset criterion,
+Bagaria's Calculation 18.7.
+
+Kendall's tau (`kendallTau`): 4 integral C dC - 1 as a functional of the copula measure. The
+range [-1, 1] for every copula (`neg_one_le_kendallTau`, `IsCopula.kendallTau_le_one`), the
+values 1, -1 and 0 at the comonotone, countermonotone and independence copulas
+(`kendallTau_comonotoneCopula`, `kendallTau_countermonotoneCopula`,
+`kendallTau_independenceCopula`), and linearity on the Farlie-Gumbel-Morgenstern family with
+value 2*theta/9 for |theta| <= 1 (`kendallTau_fgmCopula`), so the family reaches only |tau| <= 2/9. Spearman's
+rho for the same family was already in `CopulaFamilies.lean`; this is the tau companion.
+
+Attainable lognormal correlations (`LognormalCorrelation.lean`): for X = exp(s1 Z1) and
+Y = exp(s2 Z2) with Z1, Z2 standard normal and s1, s2 positive,
+under any coupling of (Z1, Z2) the covariance of
+the exponential pair lies between the anti-diagonal (countermonotone) value
+exp((s1 - s2)^2/2) - exp((s1^2 + s2^2)/2) and the diagonal (comonotone) value
+exp((s1 + s2)^2/2) - exp((s1^2 + s2^2)/2) (`dualCoupling_le_cov_exp_pair`,
+`cov_exp_pair_le_diagCoupling`). The proof computes the two extreme couplings' joint
+distribution functions exactly as the Frechet-Hoeffding bounds - min(Phi(c), Phi(d)) for the
+diagonal and max(Phi(c) + Phi(d) - 1, 0) for the anti-diagonal, through the atomlessness of
+the standard normal and `Phi_neg` - and applies the covariance monotonicity in the joint
+distribution function (`covariance_le_covariance_of_cdf_le`) to the log-transformed quadrants.
+Dividing by the positive standard deviations gives the correlation bounds of eq. 18.3
+(`corr_exp_stdNormalPair_bounds`, positive volatilities). Under the Gaussian coupling with
+r^2 <= 1 and nonzero s1 and s2, the covariance is exp((s1^2 + s2^2 + 2 r s1 s2)/2) - exp((s1^2 + s2^2)/2)
+(`cov_exp_pair_bivariateNormalLaw`, through `map_linear_bivariateNormalLaw`) and the Pearson
+correlation is (exp(r s1 s2) - 1)/sqrt((exp(s1^2) - 1)(exp(s2^2) - 1))
+(`corr_lognormal_gaussianCoupling`, eq. 18.4), which can differ from r.
+At r = 0 the formula gives zero.
+
+Not proved: the identification of the two extreme couplings' copulas with the comonotone and
+countermonotone copulas (their joint distribution functions are computed directly instead);
+the invariance of Kendall's tau under strictly increasing transformations of the margins; the
+inversion of eq. 18.4 in the benchmark. For that last step a positive logarithm argument
+is insufficient. The recovered parameter must also lie in [-1, 1] (Bagaria, §18.2).
+
+The worked [dependence calibration example](../MathFinLibExamples/Applications/DependenceCalibration.lean)
+proves the Gaussian inverse for positive volatilities, including its logarithm domain, parameter
+range, and uniqueness. At volatility `√(log 2)`, Gaussian pairs realize the Pearson quotes `0`
+and `3/4` separately. Three square-integrable returns with positive variances cannot have the
+joint quote triple `(0, 3/4, 3/4)` under a common probability law.
 
 ### The discrete-dividend process layer (2026-12-20)
 
@@ -364,6 +777,28 @@ price of the Black–Scholes market at horizon `T`, under the Girsanov pricing m
 horizon, tends to `V(S₀)` as `T → ∞` (`tendsto_americanPrice_market_brownianPerpetualPut`); no
 single pricing measure on the infinite horizon is constructed. See
 [`PerpetualPut.lean`](../MathFinLib/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean).
+
+### The worst-case value-at-risk of a sum, attained by complete mixability (2026-12-23)
+
+Two `full` entries in `benchmarks/risk_measures.json`. Take `n` losses with an integrable law `μ` and any
+joint law. If the VaR of the sum is at least `x` at every level `β ∈ (α, 1)`, then
+`x ≤ n · ES_α(μ)`: ES averages those VaRs and is subadditive over finite sums
+(`IsCoherentRiskMeasure.sum_le`, `le_expectedShortfall_of_forall_le_valueAtRisk_sum`). If the tail law of
+`μ` above `α`, the image of the uniform law on `(α, 1)` under `quantile μ`, is `n`-completely mixable,
+the bound is attained (Wang–Peng–Yang 2013, Embrechts–Puccetti–Rüschendorf 2013): comonotone bodies
+plus mixed tails give `VaR_β(sum) = n · ES_α(μ)` at every `β ∈ (α, 1)`
+(`exists_valueAtRisk_sum_eq_of_completelyMixable`, `isGreatest_valueAtRisk_sum`;
+`mf-worst-var-sum-complete-mixability`). For `n ≥ 2` uniform losses on `(0, 1)` the worst case is
+`n (1 + α) / 2` (`isGreatest_valueAtRisk_sum_uniform`; `mf-worst-var-sum-uniform`).
+
+The library's VaR is the lower quantile, so the statements quantify over the levels above `α`, the
+upper `α`-quantile. At the level `α` itself the supremum of the lower quantile of the sum is the same,
+but in general no coupling attains it; that case is not formalised. The sharpness of the dual bound
+`valueAtRisk_sum_le_of_dual` is a separate statement and is still not proved. The
+[two-loan example](../MathFinLibExamples/Applications/TwoLoanCapital.lean) applies the theorem to a
+loss law with atoms: two loans whose own 99% value-at-risk is zero can need one unit of capital
+together. See
+[`WorstValueAtRisk.lean`](../MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean).
 
 ### The uniform law on a triangle is completely mixable (2026-12-13)
 
@@ -598,7 +1033,8 @@ of a Brownian motion with Novikov's condition at `T`, `Q = Z_T·μ` (the Doléan
 integral of `θ`) is equivalent to `μ` and the discounted price `S_0·exp(σB^θ_t − ½σ²t)` is a
 `Q`-martingale on `[0, T]`: an `IsEMM` of the continuous-market frame. The martingale property is
 the exponential-martingale field of `isExpQMartingale_of_novikov` at `a = σ`; integrability is the
-`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`; the
+`N(0, t)` law of `B^θ_t`. Not proved: that `t ↦ Z_t` is a martingale, path continuity of `B^θ`
+(since proved: `isBrownianReal_of_novikov`); the
 price is the exponential of the drift-corrected process, not the solution of an SDE with drift
 `r + σθ_t`. The constant case `bs_discounted_isEMM` is unchanged, proved on the Wald exponential.
 
@@ -607,7 +1043,7 @@ price is the exponential of the drift-corrected process, not the solution of an 
 `sc-thm-9.1.8` (benchmarks/stochastic_calculus.json) moves from `reduced_core` to `full`: the
 structure specification whose conclusion was a field is replaced by `girsanov_of_novikov`
 (`MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean`). It advances #311 and delivers the
-blueprint node `thm:novikov-girsanov`.
+blueprint node `thm:girsanov-brownian-characterisation`.
 
 Proved: for a pre-Brownian `B` with measurable coordinates and a predictable `θ` for its natural
 filtration with `∫₀ᵀθ² ds < ∞` almost surely and `𝔼 exp(½∫₀ᵀθ² ds) < ∞`, the density
@@ -623,9 +1059,10 @@ surely, and bounded continuous functions of the increments pass to the limit
 `IsExpQMartingale` by `isExpQMartingale_of_setIntegral_comp_increment`, the converse of
 `isBrownianOn_of_expMartingale`. The `p`-th moment route of the issue is not used.
 
-Not proved: that `t ↦ Z_t` is a martingale; path continuity of `B^θ`; progressive `θ` that is not
-predictable. Novikov's condition is at the single horizon `T`. The bounded theorems are the input,
-not instances of this one.
+Not proved: that `t ↦ Z_t` is a martingale; progressive `θ` that is not predictable. Path continuity
+of `B^θ`, for `B` with almost surely continuous paths, is `isBrownianReal_of_novikov`. Novikov's
+condition is at the single horizon `T`. The truncation limit uses the bounded exponential-martingale
+identity; the public bounded theorems of `GirsanovFiltered` are now instances of the Novikov ones.
 
 ### The compensated-Poisson integral: mean zero and realized jump variation (2026-12-10)
 
@@ -662,7 +1099,7 @@ Not proved: the realized quadratic variation for a general `H` of the closure (a
 `L²(P ⊗ ν̂)` has no `N(ω)`-integral without a predictable representative), `[M] − ⟨M⟩` as a
 martingale (only its mean), and any pathwise statement.
 
-### The Brownian family and Itô's formula for a finite state driven by it (2026-12-10)
+### The Brownian family and Itô's formula for a finite-dimensional state (2026-12-10)
 
 One new `full` entry, `sc-ito-family-localised` (benchmarks/stochastic_calculus.json), module
 `MathFinLib/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
@@ -672,21 +1109,158 @@ rescoped `full` entry, `sc-ito-two-state-two-drivers` (`ito_formula_stochasticIn
 
 Proved: `IsBrownianFamily` (`.../Filtered/BrownianFamily.lean`), independent Brownian motions on
 one filtration with the joint future increments independent of the past; it replaces
-`IndependentPair`, the independent pair being the family on `Fin 2`. Itô's formula for a finite
+`IndependentPair`, the independent pair being the family on `Fin 2`. Itô's formula for a finite-dimensional
 state `Y` driven by the family, `ito_formula` (`CommonItoFormula.lean`): for a test function with
 bounded first and second derivatives and uniformly continuous Hessian, `f(Y_T)` is `f(y)` plus the
 integral of `∑ᵢ ∂ᵢf aⁱ + ½ ∑ᵢₖ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`, plus `∑ᵢⱼ ∫ ∂ᵢf bⁱʲ dBⱼ`; the same at a random
-time and for the stopped process (`CommonItoTime.lean`). `ito_formula_localised` removes the
-bound: for any `C²` function, started inside the `ℓ¹`-ball of radius `n`, at the exit time of the
-ball, the formula holds with a martingale part that is integrable with mean zero.
+time and for the stopped process (`CommonItoTime.lean`). For spatial `C²` functions,
+`ito_formula_localised` gives an integrable mean-zero remainder at the infimum of
+rational times when the state's `ℓ¹` norm is at least `n`, with default `T`. The stop is
+zero if the state starts on or outside the boundary. It can miss an isolated touch at
+an irrational time.
 
-Not proved: the formula on the whole horizon for a test function with unbounded derivatives (a
-local-martingale statement for every `n` at once), and the formula for a process with a general
-time-dependent unbounded coefficient structure driven by independent Brownian motions. The scope
+The subsequent [local Brownian integrals](#local-brownian-integrals) construction gives
+the full-horizon identity for spatial C² functions and continuous adapted coefficients,
+using a predictable limit of cutoff integrals. The scope
 of `sc-thm-7.5.2` is the one-Brownian-motion statement named in its title; the textbook's own
 scope was not rechecked against the book in this session, so a reader who finds the book's
 theorem wider than the entry's statement should reopen #48. The Heston modules moved to the
 family; their statements did not change.
+
+### The second fundamental theorem on general probability spaces (2026-12-16)
+
+Four `full` entries in `benchmarks/no_arbitrage.json` extend the finite-state theorem.
+The blueprint nodes are `thm:second-ftap-converse` and `thm:grid-replication`.
+
+| Entry | Statement |
+|---|---|
+| `mf-second-ftap-general` | Over finitely many dates with adapted prices in a finite-dimensional real inner product space, no arbitrage and completeness hold exactly when the equivalent martingale measures induce a unique law on terminal information. |
+| `mf-complete-market-support` | If those measures induce a unique law on a σ-algebra containing terminal information, the law of each observation measurable there has at most `(d + 1) ^ T` support points in a Hausdorff space with measurable open sets. |
+| `mf-market-second-ftap` | The criterion applies to the deflated asset vector of `Market.onGrid`, comparing pricing measures on the events observable at the last grid date. |
+| `mf-replicate-terminal-claim-grid` | For a market with finite reference measure, finitely many assets and a complete finite grid, a pricing measure through the last date gives an integrable discounted payoff and a bounded predictable hedge at `Market.price` for every measurable payoff of the terminal asset vector. |
+
+`Pricing/FTAP/MartingaleRepresentation.lean` uses bounded perturbations of a martingale
+measure and reconstructs the observable claims one date at a time. Counting the spanning
+family bounds the support of each observable law, even when the sample space is infinite.
+In particular the proof of replication needs no payoff bound. The price process need not
+be integrable under the reference probability. The trading strategies are bounded through
+maturity, as in `IsCompleteMarket`.
+
+`Pricing/FTAP/GridCompleteness.lean` extends the terminal restriction of a pricing measure
+to a globally equivalent law for the discrete theorem, then transfers the value back.
+No uniqueness is claimed beyond the last grid date. These statements concern a fixed
+finite trading grid.
+
+### Continuous-path pricing, completeness and hedging (2026-12-16)
+
+Nineteen `full` entries in `benchmarks/no_arbitrage.json` use the [continuous trading
+class](ftap.md#continuous-trading) in `Pricing/FTAP/Continuous`. Start from localized
+simple gains. A cover uses a common lower bound and Cauchy conditions both uniformly
+in time in probability and under predictable grid transforms with positions bounded
+by one. Bounded replication imposes a uniform two-sided bound and almost sure uniform
+convergence to paths attaining the target at maturity. NFLVR means that the norm closure
+in `L∞` of the claims covered at zero cost meets the positive cone only at zero.
+
+The reference measure is a probability unless stated otherwise. In the first twelve
+entries prices are real-valued coordinates, adapted and continuous on a densely ordered,
+second-countable time interval. The interval is compact except that the extremality
+criterion needs no last date.
+
+| Entry | Statement |
+|---|---|
+| `mf-continuous-nflvr` | NFLVR for localized gains is equivalent to the existence of an equivalent local martingale law. |
+| `mf-continuous-second-ftap` | The laws induce exactly one law on a chosen sub-σ-algebra precisely under NFLVR and bounded replication of every bounded claim measurable there. |
+| `mf-extreme-local-martingale-law` | An equivalent local martingale law `Q` is extreme exactly when cash and elementary gains on the exit-stopped prices span a dense subspace of `L¹(Q)`. |
+| `mf-extreme-law-uniqueness` | The set of equivalent local martingale laws has an extreme point exactly when it is a singleton. |
+| `mf-replication-bounded-changes` | A bounded claim is exactly replicable at its expectation under one such law `Q` precisely when every such law dominated by twice `Q` gives the same value. |
+| `mf-continuous-superhedging-minimum` | Under NFLVR the least capital covering a bounded claim exists and equals its supremum valuation over the local martingale laws. |
+| `mf-superhedging-integrable` | Under NFLVR a measurable claim bounded below has a finite superhedge exactly when it is integrable under every equivalent local martingale law. Its least cost is then the supremum of the expectations. |
+| `mf-admissible-hedge-maximal-price` | When a law attains that supremum a single admissible gain replicates the claim net of the price and is a martingale under every maximizing law. |
+| `mf-admissible-replication-bounded-changes` | Let a measurable claim bounded below be integrable under an equivalent local martingale law `Q`. Agreement under all such laws dominated by twice `Q` is equivalent to exact replication at the `Q` value by an admissible gain that is a `Q`-martingale. |
+| `mf-lower-bounded-price-interval` | Under NFLVR, if a measurable claim bounded below is integrable under every such law and two prices differ, the price interval excludes its lower bound. The upper bound is attained exactly when the claim belongs to the closed trading span in `L¹(Q)` for some such law `Q`. |
+| `mf-continuous-price-interval` | Under NFLVR the valuations of a bounded claim without bounded replication at any capital fill the open interval between their infimum and supremum. |
+| `mf-continuous-countable-paths` | If each price has only countably many possible paths up to a null set, NFLVR holds exactly when each stays at its own initial value almost surely. |
+
+The next three entries use a `Market` with continuous deflated assets on `[0,T]`, each
+almost surely bounded throughout the interval by a deterministic constant. A pricing
+measure is equivalent on the terminal information and makes each stopped deflated price
+a true martingale.
+
+| Entry | Statement |
+|---|---|
+| `mf-market-continuous-ftap` | NFLVR for localized gains holds exactly when the market has a pricing measure through `T`. |
+| `mf-market-static-calibration` | One pricing measure realizes every static quote on bounded terminally measurable discounted cashflows exactly when the Fatou closure test passes for finite static portfolios and terminal trading gains. |
+| `mf-market-superhedging-cashflows` | Under NFLVR the supremum of `Market.price` over pricing measures is the least capital covering the bounded terminally measurable aggregate of discounted payments. |
+
+The following four results need continuous deflated prices and allow unbounded assets.
+
+| Entry | Statement |
+|---|---|
+| `mf-market-continuous-second-ftap` | A unique pricing law on terminal events is equivalent to the existence of a pricing measure and bounded replication of every bounded terminal claim. |
+| `mf-market-replicate-contract` | A unique terminal pricing law gives bounded replication at `Market.price` of a bounded discounted sum of payments from a fixed-dated contract observed and paid by `T`. |
+| `mf-market-price-process` | For a finite reference measure, bounded replication of that contract aggregate yields a common adapted process starting at the replication cost and almost surely continuous under the reference measure. Under each pricing measure it is a martingale and equals deflated `priceAt` almost surely at each fixed date. |
+| `mf-continuous-grid-completeness` | With finitely many assets and a pricing measure, a finite trading grid is complete exactly when every event observable at its last date has probability zero or one. Each date retains the original market's information. |
+
+The continuous second theorem addresses [#181](https://github.com/formal-applied-math/mathfinlib/issues/181)
+for the stated notion of bounded replication. Identifying admissible
+limits with integrals against the prices stays open in the same issue, and jumps in the first
+theorem in [#505](https://github.com/formal-applied-math/mathfinlib/issues/505).
+
+### Price portfolios in a Brownian filtration (2026-12-16)
+
+Eight `full` entries in `benchmarks/no_arbitrage.json` use the natural filtration of
+one continuous Brownian motion. For the portfolio results, the traded prices are true
+martingales whose terminal increments are Brownian integrals of the specified
+volatilities. A holding lies in the `L²` space of its price's bracket measure. The
+terminal gains sum unconditionally in `L²`, including for infinite families. These
+statements impose no common pathwise loss bound. The equivalent common martingale laws
+are equivalent on the ambient σ-algebra and make each price stopped at maturity a
+martingale. Uniqueness compares their restrictions to the information at maturity.
+
+| Entry | Statement |
+|---|---|
+| `mf-brownian-stock-pricing-law` | For an adapted version of a stock given by a constant plus a Brownian integral, with volatility nonzero almost everywhere, an absolutely continuous probability makes the stopped stock a martingale exactly when it prices every terminal Brownian integral at zero. Such laws agree on terminal events. |
+| `mf-brownian-second-ftap` | Uniqueness of the equivalent common martingale law on terminal events is equivalent both to replication of every centered square-integrable terminal claim and to coverage almost everywhere by a countable subfamily of volatilities. |
+| `mf-brownian-unhedgeable-claim` | If coverage fails, a bounded centered terminal claim cannot be hedged at any initial price. Two equivalent common martingale laws with midpoint the reference probability give it values of opposite signs. |
+| `mf-brownian-nonzero-volatility` | For one price, volatility nonzero almost everywhere characterizes uniqueness of the terminal law and replication with a unique holding. |
+| `mf-brownian-variance-optimal-hedge` | For each square-integrable terminal claim the optimal capital is the mean. The optimal gain is unique in `L²`. The squared norm of the residual kernel is the minimum expected squared error. |
+| `mf-brownian-claim-replication` | A square-integrable terminal claim is replicable at a given price exactly when every equivalent common martingale law dominated by twice the reference law values it at that price. |
+| `mf-brownian-price-sensitivity` | The minimum root-mean-square hedging error is the least nonnegative factor bounding the absolute change of price by the `L²` distance of the density from one. Equivalent common martingale laws dominated by twice the reference probability suffice. |
+| `mf-brownian-claim-disagreement` | When the centered payoff cannot be hedged, two such laws with midpoint the reference law put the specified claim strictly on opposite sides of its mean. |
+
+[BrownianHedge](../MathFinLib/Pricing/FTAP/Continuous/BrownianHedge.lean) uses the same
+`IsVarianceOptimal` as the finite-state theory. The optimal gain can have several
+representations. A zero product between the residual kernel and each volatility is
+an almost everywhere statement for each asset separately.
+
+### The pricing law in Black–Scholes and Bachelier (2026-12-16)
+
+Six `full` entries in `benchmarks/black_scholes.json` use the natural filtration of
+a Brownian motion with continuous paths. The stock in Black–Scholes has positive
+initial value and positive volatility. Both models have constant coefficients.
+The closed formulas below use positive strike and maturity. For positive maturity and
+any strike, `Completeness.lean` also identifies the contract prices with `bsCallPrice`
+and `bsPutPrice`.
+
+| Entry | Statement |
+|---|---|
+| `mf-black-scholes-pricing-measure-unique` | Every pricing measure agrees on terminal events with the Girsanov law at any horizon at least as late as maturity. |
+| `mf-black-scholes-prices-every-measure` | Every pricing measure gives the call and put values `bsCallFormula` and `bsPutFormula`. |
+| `mf-black-scholes-completeness-and-grids` | Continuous trading replicates every bounded deflated terminal claim at its expectation under any pricing measure. Every finite trading grid ending at positive time is incomplete with the original information. |
+| `mf-black-scholes-price-process` | At each fixed pre-expiry date, `Market.priceAt` of the call and put agrees almost surely with the formula at the current spot and remaining maturity under any pricing measure. |
+| `mf-black-scholes-admissible-call-hedge` | The call price plus an admissible gain tracks the discounted call formula simultaneously at all dates before expiry and delivers the discounted payoff, outside one physical null event. It is a martingale under every pricing measure. |
+| `mf-bachelier-pricing-measure-unique` | In Bachelier with positive volatility, zero drift and unit numéraire, every pricing measure agrees with the reference law on terminal events and gives the Bachelier call price. |
+
+The argument for [#607](https://github.com/formal-applied-math/mathfinlib/issues/607)
+uses the existing results about square-integrable densities. The bounded-change theorem
+reduces the comparison to pricing measures dominated by twice one globally equivalent
+pricing measure. The terminal conclusion then applies to every pricing measure, with
+no density hypothesis. The older entries with `-l2` in their identifiers still state
+the intermediate results.
+
+The call hedge is a limit of trades with a common loss bound. The identification of
+a stock holding with delta in `BlackScholesStockDelta` concerns the separate Itô
+representation. See [the trading and information conventions](ftap.md).
 
 ### Dalang–Morton–Willinger for several assets (2026-12-10)
 
@@ -705,8 +1279,8 @@ measurable cluster point (`MeasurableCluster.lean`, `TikhonovPotential.lean`,
 `ConditionalFibre.lean`). The hypothesis `ConditionalOnePeriodFTAP` is gone.
 The one-asset theorem is the case `F = ℝ` of `noArbitrage_iff_exists_isEMM`.
 
-Not proved: continuous time (Delbaen–Schachermayer), and a normalised conditional density, which
-can fail to exist.
+The discrete result does not require a normalised conditional density, which can fail to
+exist. The continuous-path theorem above uses a different trading class.
 
 ### Risk measures and expected utility: expectile, entropic, risk aversion, dominance (2026-12-10)
 
@@ -895,7 +1469,9 @@ One `full` entry in `benchmarks/interest_rates.json`.
   with mean shifted by the accumulated covariance rate `d·⟪f stopped at u, h⟫` and variance
   unchanged (`hasLaw_numeraireMeasure_wienerIntegralLp`), and its mean form is the integrated
   eq. 6.13 (`integral_numeraireMeasure_wienerIntegralLp`). (iv) The normalization hypothesis
-  is satisfiable as a theorem (`exists_numeraireMeasure_wienerIntegralLp_hnorm`), and at the
+  is satisfiable as a theorem (the lemma `exists_numeraireMeasure_wienerIntegralLp_hnorm`,
+  removed 2026-12-15 when the drift-rule API started reading the numéraire measure at the
+  defined `wienerNumeraireB0` — see the 2026-12-15 section above), and at the
   bank account against the unit-paying bond it is discharged: under the library's `T`-forward
   measure of a Wiener-represented bank account the stopped rate is Gaussian with mean
   `x₀ − d·c_A·⟪f stopped at u, g_A⟫` and variance unchanged
@@ -1258,6 +1834,31 @@ users can use Mathlib's uniform continuity on compact sets. Not proved: the exac
 eq. (16.5), protection paid at `τ` combined with the accrual premium, and the index-level
 intrinsic-spread rows.
 
+### The finite-pool law and the variance decomposition (2026-12-09)
+
+One `full` entry, `mf-finite-pool-law` (`MathFinLib/Risk/Credit/FinitePool.lean`, beside
+`VasicekIRB.lean` and `BernoulliMixture.lean`). The module derives, for the one-factor Gaussian
+threshold model at any fixed pool size `m`: the exact law of the loss fraction —
+`P[L_m = k/m] = m.choose k · ∫ p(x)^k (1 − p(x))^(m−k) dN(0,1)(x)` with
+`p = oneFactorPD π ρ` (`oneFactor_measureReal_lossFraction_eq_choose_integral_pow`; given the
+factor the defaults are binomial, and the law integrates the binomial over the factor); the
+variance decomposition `Var[L_m] = Var[p(F)] + (∫ p (1 − p) dN(0,1)) / m`
+(`variance_oneFactorLossFraction_eq_add`, the systematic term plus the granularity term); and
+the granularity limit `Var[L_m] → Var[p(F)]` as `m → ∞`
+(`tendsto_variance_oneFactorLossFraction`). The law and the variance are proved for any Bernoulli
+mixture (`measureReal_card_default_eq_choose_integral_pow`, from the binomial count law, and
+`variance_defaultFraction_eq_add`, from the default covariance), and the one-factor model is one
+(`oneFactor_bernoulliMixture`). No constraint on `π` is needed: the statements
+are about the model's threshold, whatever `π` encodes. Not proved: the Vasicek (2002) large-pool
+limiting law itself in its CDF form (the substrate's `measureReal_oneFactorPD_le`, proved
+directly from the normality of `-F`; the almost-sure limit `tendsto_oneFactorLossFraction_ae`
+is a separate substrate theorem), the third and higher moments of `L_m`, and percentiles of the
+finite-pool law (van der Burgt's §3.2). The printed equations of Vasicek
+(2002) were not consulted; the mixture form was verified against the van der Burgt preprint
+(2026) — his eq. (4) prints the cumulative form as the pre-limit expression under the `lim`,
+the closed form being the large-pool limit, and the theorem is that expression's atom — and his
+eq. (9).
+
 ### Merton calibration: unique recovery and derived equity volatility (2026-12-10)
 
 Two `full` entries extend the existing Merton market and calibration reduction.
@@ -1403,8 +2004,8 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`.
   `CAPM_from_market_equilibrium`): the factor premium is the market excess return and the
   intercept is zero. What is not proved: the noisy and asymptotic APT with idiosyncratic
   residuals, uniqueness of the premia in general (the one-factor CAPM identification above is
-  the exception — there the premia are unique), and the derivation of the tangency condition
-  from market clearing (assumed, as in CAPMEquilibrium).
+  the exception — there the premia are unique). The factor-model identification takes the tangency
+  condition as a hypothesis; `capm_of_market_clearing` derives it from market clearing.
 
 ### Implied correlation and dispersion (2026-11-26)
 
@@ -2894,8 +3495,8 @@ split by area. What each bridge proves, by area:
   (`mf-ftap-discrete-one-period`); a sampled continuous-time EMM is a discrete one
   (`mf-continuous-emm-sampled`, one direction). `EMMSet` is now `martingaleProbVectors` (it never
   required equivalence); the law of one price and a positive super-replication lower bound
-  (`mf-replication-martingale-price`, `mf-superhedging-bounded-below`; the duality equality stays
-  open). Triangular no-arbitrage is derived from the multi-state FTAP
+  (`mf-replication-martingale-price`, `mf-superhedging-bounded-below`). Finite-state duality is
+  proved in `Risk/Superhedging`. Triangular no-arbitrage is derived from the multi-state FTAP
   (`mf-triangle-arbitrage-ftap`; frictionless trades, positive rates). A finite arbitrage-free
   smile (increasing strikes, non-increasing prices, non-decreasing secant slopes) admits a
   piecewise-linear interpolant that is itself convex and non-increasing on the whole quoted
@@ -3212,8 +3813,8 @@ structure) along equipartitions tends to `σ² + ΛE[J²]` whatever the drift; t
 that limit by the jump bias `2ΛE[e^J − 1 − J − J²/2]`, is at most it for jumps `≤ 0`, and is
 strictly below it when moreover `Λ > 0` and the jumps are negative with positive probability".
 Not covered:
-- the existence of a `JumpDiffusionProcess` with jumps: the structure is a hypothesis, satisfied
-  without jumps by Brownian motion with drift;
+- the existence of a `JumpDiffusionProcess` with jumps: a hypothesis when this was written, proved
+  since for every jump rate by `exists_jumpDiffusionProcess`;
 - the log contract stated on the process (`S_T = Se^{X_T}` under `P`, with the discounted price a
   martingale): done at corpus 535 (the section above);
 - pricing measures that change `Λ` or `ν`, such as the Esscher transform: the comparison keeps the
@@ -4059,7 +4660,8 @@ nothing about `M`. Dominated convergence in `L^p`, which Mathlib at the pin has 
 is proved on the way for every `p < ∞` and every measure
 (`tendsto_eLpNorm_sub_of_dominated_convergence`).
 
-Scope. The integrator is an Itô integral against a Brownian motion, not a general semimartingale.
+Scope. The integrator is an Itô integral against a Brownian motion. The integral against a
+continuous semimartingale, for locally bounded integrands, is `sc-semimartingale-integral`.
 As in the upstream `SIntegral`, the integral is the terminal value; the process `t ↦ ∫₀ᵗ` is not
 part of the statement. The driver and the domain are `L²` objects: the localised domain
 (`∫ X² d⟨M⟩ < ∞` almost surely) is not covered, and no maximality of the domain is claimed. `itoIntegralAgainst_unique`, uniqueness among continuous linear maps on
@@ -4296,7 +4898,7 @@ path continuity. Each derives from primitives zero start, `N(0, t − s)` increm
 is the level at which these entries assume Brownian motion for `B` itself (`IsPreBrownianReal` or
 `IsFilteredPreBrownian`), and `bm-prop-5.1.2` counts `IsPreBrownianReal` as a Brownian motion
 modulo continuity. Each description says that path continuity is not stated. `sc-thm-9.1.8`, the
-general case under Novikov's condition, stays `reduced_core`.
+general case under Novikov's condition, stayed `reduced_core` then and is `full` since 2026-12-10.
 
 Seven structure entries encoded "independent increments" the same pairwise way, and each now uses
 `HasIndepIncrements`: the definitions `bm-def-5.1.1` (Brownian motion) and `cv-poisson-def`
@@ -4651,8 +5253,9 @@ tagged).
 > conditional expectation, and the conditional bracket identity rearranges into the compensator
 > statement.
 >
-> **Still not claimed.** No pathwise quadratic variation: nothing takes a limit of sums along
-> partitions, so `⟨M⟩` is `∫φ²`, not `[M]`. And no bundled `Martingale` structure for
+> **Still not claimed.** No pathwise quadratic variation: nothing here takes a limit of sums along
+> partitions, so `⟨M⟩` is `∫φ²`, not `[M]` (since 2026-12-23 `ItoBracket` proves the limit along
+> dyadic grids and the bundled martingale). And no bundled `Martingale` structure for
 > `t ↦ M_t² − ⟨M⟩_t`: the `Lp`-valued `M` supplies only a.e. adaptedness, which `Martingale` does
 > not accept. This is also not Doob–Meyer — existence and uniqueness of a compensator for a
 > general submartingale is untouched. Also landed this round: `bracketRep_bandGen`, which
@@ -4671,7 +5274,8 @@ tagged).
 > pin, so the bracket is delivered through its increments' *conditional expectations*, not as an
 > adapted increasing process — which is also why the right-hand side is `𝔼[⟨M⟩_b − ⟨M⟩_a | 𝓕_a]`
 > rather than `⟨M⟩_b − ⟨M⟩_a` (that is the classical statement, the increment being
-> `𝓕_b`-measurable). No pathwise quadratic variation is constructed: nothing in the file takes a
+> `𝓕_b`-measurable). No pathwise quadratic variation is constructed in this file (`ItoBracket` does
+> it): nothing in the file takes a
 > limit of sums along partitions.
 >
 > **The route, because it replaced the planned one.** The design of record (2026-08-25, part 1)
@@ -4857,8 +5461,8 @@ tagged).
 > exhaust `lpMeas ℝ ℝ 𝓕ᴮ_T 2 μ`, and `itoIsometryEquiv` bundles the isometry as an equivalence onto
 > the centered part. The route is orthogonal decomposition against the (closed, because isometric)
 > range, plus totality of the step-integrand Doléans exponentials
-> (`WienerExponentialTotality.eq_zero_of_orthogonal_stepDoleans`,
-> `DoleansStepRepresentation.stepDoleans_sub_one_mem_range`), settled on the dyadic cylinder
+> (`VectorExponentialTotality.eq_zero_of_orthogonal_prod_stepDoleans`,
+> `DoleansStepRepresentation.exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`), settled on the dyadic cylinder
 > σ-algebras of `BrownianCylinderGeneration`, whose supremum is the natural filtration
 > (`iSup_cylinderFiltration_eq_natFiltration`). No Malliavin calculus and no adapted-integrand Itô
 > formula. Centering, `𝔼[∫₀ᵀ φ dB] = 0`, is proved a floor down as
@@ -4873,7 +5477,8 @@ tagged).
 > (`measure_eq_of_pricesGainsAtZero`) is uniqueness of the pricing measure on the Brownian
 > filtration, for measures that price the traded gains at zero.
 >
-> **Scope of the uniqueness result, stated plainly.** `gir-pricing-measure-unique` is **not** the
+> **Scope of the Brownian uniqueness result.** See [the trading-limit converse](ftap.md)
+> for continuous prices. The earlier `gir-pricing-measure-unique` is **not** the
 > unconditional second FTAP, and it does **not** follow from `IsEMM` alone. The textbook argument
 > needs the replicating wealth to be a stochastic integral against the price `S`, hence a martingale
 > under every EMM; the wealth process martingale representation builds is an integral against `B`,
@@ -5122,7 +5727,8 @@ tagged).
 > monotone schedule is a discrete `Q`-martingale). **Honest scope:** meaning-1 (simple strategies).
 > The physical-measure Girsanov EMM `Q ≠ P` is intrinsically bounded-horizon (`Q = withDensity Z_T`
 > is a martingale measure only on `[0,T]`), so a horizon-aware EMM is tracked as follow-up; general
-> admissible strategies / NFLVR / the converse (Delbaen–Schachermayer) are the deferred meaning-2.
+> admissible strategies and NFLVR were deferred in that round. See [the continuous-path
+> theorem](ftap.md#continuous-trading) for the later result and its scope.
 >
 > **Prior (2026-07-11, survival-model foundation):** corpus **326**,
 > **294 full + 18 wrappers = 312/326 delivery-ready**, 14 reduced cores, 0 placeholders. Two new
@@ -5373,9 +5979,9 @@ tagged).
 > — worst-case loss = sup over the whole probability simplex); and `mf-superhedging-emm-bound`
 > (`Pricing/SuperhedgingDuality.emm_le_superReplication`, every equivalent martingale measure
 > prices a claim ≤ its super-replication cost). This realizes the architecture doc's #1 seam (I↔IV;
-> see `mathematical-architecture.md`). **Open:** the superhedging strong-duality *equality*
-> (`superhedge = sup_{EMM}`), blocked on a finite-dimensional Farkas / polyhedral-cone closedness
-> absent from Mathlib at this pin; the Gaussian CVaR robust form.
+> see `mathematical-architecture.md`). At that pin, strong duality and the Gaussian CVaR
+> robust form were open. See `Risk/Superhedging` and [the continuous-path theorem](ftap.md)
+> for the later superhedging results.
 
 > **Prior round (2026-06-29, Summit C in Degenne's `IsLocalMartingale` typeclass — the wrapper
 > completed):** corpus **302**, **267 full + 18 wrappers = 285/302 delivery-ready**, 17 reduced
@@ -6020,6 +6626,31 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > FixedIncome. Both axioms-clean. Net: corpus 292 → **294**, **259 full** + 18 =
 > 277/294 delivery-ready, 17 reduced, 0 placeholders.
 
+### Dividend puts, call limits, the forward PDE and futures carry (2026-12-20)
+
+Yang Ye proved the analytic results in `DividendsGreeks`, `PriceLimits`, `PDE` and
+`Black76Greeks`. The corresponding results for contract values reuse those proofs
+through the existing price formulas. In `mf-bs-calculus-remainders` the three conclusions
+are about `bsDivPutPrice`, `bsCallPrice` and `black76CallPrice` respectively. The put delta is
+`-exp(-q τ) Φ(-d₁)`. The call minus `S - K exp(-r τ)` tends to zero at large spot.
+Differentiating the Black-76 call along the cost-of-carry forward multiplies its futures
+delta by `exp((r-q) τ)`. Strike, volatility, spot and time to maturity are positive
+at the differentiation point. Rates and dividend yield may be real.
+
+The library also gives the dividend put's gamma, vega, rho and derivative in remaining
+time. The call value tends to zero at vanishing positive spot and tends to spot at long
+maturity when the rate is positive. The common Garman valuation identifies the futures
+and spot call prices at the cost-of-carry forward for nonnegative maturity.
+`forward_pde_holds` verifies the derivatives and PDE for the affine profile
+`S - K exp(-r (T-t))`. It makes no uniqueness claim. For the forward see Hull,
+11th ed., Example 15.5 and equation (15.16). The spot-limit estimate uses the Mills
+bound in `NormalTail` and the normal-density identity in `bs_identity`.
+
+The [worked comparison](../MathFinLibExamples/Applications/BlackScholesCalculus.lean)
+recovers a common implied volatility from matching quotes, compares deltas at positive carry
+and derives a synthetic forward’s delta and gamma. It also supplies the terminal value
+for the forward contract and the put limits at both ends of the spot domain.
+
 The line below is the pre-re-audit historical record (kept for provenance):
 **235 / 251 delivery-ready** (211 full + 24 library wrappers), 16 reduced cores, 0 placeholders.
 
@@ -6151,8 +6782,8 @@ times the bivariate normal closed form (`value_trancheLeg_oneFactorPD`); at a co
 `R < 1` the tranche `[a, d]` of the loss `(1 − R)·p(F)` is the tranche `[a/(1 − R), d/(1 − R)]` of
 `p(F)` (`tranchePayoff_mul`), so the closed form and the finite-pool limit hold at the rescaled
 tranche for `d < 1 − R` (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`). The
-distribution of the finite-pool loss and its weak convergence to the Vasicek law are not stated
-(the convergence of the loss fraction is almost sure); random recovery is not covered. The
+exact law of the finite-pool loss is in `Risk/Credit/FinitePool.lean`; its weak convergence to the
+Vasicek law is not stated (the convergence of the loss fraction is almost sure); random recovery is not covered. The
 tranche part of #97 is not what the contributor PR #741 proves (that is the uniqueness of the loss
 law from the strip); the two are independent.
 
@@ -6231,9 +6862,9 @@ every gain. The Hilbert-space step is Mathlib's `Submodule.starProjection` in `L
 map `toL2`); `isMin_integral_sq_iff` is the normal equations on functions, and
 `integral_eq_zero_of_mem_gainsSubspace` (gains have `Q`-mean zero) makes the constants orthogonal to
 the gains. `integral_sq_residual_eq` gives the error `Var_Q(X) - 𝔼_Q[g²]`. Blueprint:
-`thm:variance-optimal-hedging` tagged. Not here: one scalar asset only, `Q` as the `L²` measure (not
-the physical measure), the hedge unique as a function on `Ω` and not as a strategy, and no
-continuous-time or incomplete-information version.
+`thm:variance-optimal-hedging`. This result uses one scalar asset and `Q` as the `L²` measure.
+Uniqueness concerns the gain as a function on `Ω`. See [Brownian price portfolios](ftap.md#brownian-price-portfolios)
+for the continuous-time result. Hedging under incomplete information is outside both statements.
 
 ### Default-time correlation, joint migration, exponential moments (2026-12-10)
 
@@ -6281,9 +6912,9 @@ Two `full` entries; issues #103 and #105.
   `carrMadan_log_spanning`) is integrated against the law of `S_T`: the market theorem is the
   instance at `κ = F` of the law-level `integral_log_eq_strip` (`Models/ModelFree/CarrMadanLaw.lean`),
   with unit numéraire tying the prices to the payoffs' expectations. The strip is integrable exactly
-  when `log S_T` is (`integrable_log_iff_integrableOn_strip`). Blueprint `thm:model-free-variance` tagged. Not here: zero rates only (the discounted
-  form with `e^{rT}` is not stated), and the Black–Scholes value `σ²T/2` of the strip is not
-  derived from it.
+  when `log S_T` is (`integrable_log_iff_integrableOn_strip`). Blueprint `thm:model-free-variance` tagged. The form with
+  numéraire `e^{rt}` is `integral_log_eq_strip_of_numeraire_exp`, of which this is the case `r = 0`.
+  Not here: the Black–Scholes value `σ²T/2` of the strip is not derived from it.
 - **Raw SVI slice** (`volatility_smile.json`, `mf-svi-slice-shape`; #105).
   `SVI.variance_nonneg_iff`, `SVI.convexOn_variance`, `SVI.tendsto_variance_div_abs_atTop`,
   `SVI.tendsto_variance_div_abs_atBot` (`MathFinLib/Models/ModelFree/SVI/Market/SliceShape.lean`): for
@@ -6366,9 +6997,10 @@ Three entries added, all `full`: `mf-jump-diffusion-realized-variance-fluctuatio
   law (`jumpDiffusionPutPrice`, `jumpDiffusionCallPrice`: they are
   the price functions), times `e^{rτ}`, so it rests on the pricing functional. Safe wording: "the
   log contract of a jump-diffusion is cash, a forward and a strip of options over all strikes".
-  Not covered: the unit-numéraire market theorem is the only one tied to a general `Market`'s
-  prices (a money-market numéraire at `r ≠ 0` is not stated for a general `Market`), and the
-  variance swap's fair strike from the strip (that is `mf-jump-diffusion-log-contract`).
+  For a general `Market` with numéraire `e^{rt}` the strip is
+  `integral_log_eq_strip_of_numeraire_exp`, and in the jump-diffusion market it quotes
+  `σ² + 2ΛE[e^J − 1 − J]` (`JumpDiffusion.varianceSwap_strip`). Not covered: that the quote is the
+  fair strike of realized variance along a price path.
 - `lintegral_mertonTerminalPDF_eq_one` is stated for any rate `r` and any expected jump count `ℓ`
   (`mf-merton-price-law` restates it at `r = b + σ²/2 + Λk`, `ℓ = Λτ`).
 - Not done on #304: one time type across the lognormal and Merton density lemmas. The density
@@ -6591,6 +7223,35 @@ regression on in-the-money paths only, the joint limit in the basis size, stoppi
 payoff convergence and a concrete Markov-state instance are not proved and stay open under
 the `thm:longstaff-schwartz` frontier node. The entry adds one result and one `full` result
 to the corpus.
+
+### Uniswap v3 fee growth: tick bookkeeping and the priced fee claim (2026-12-19)
+
+One `full` entry, `mf-v3-fee-growth`, in `MathFinLib/Markets/DeFi/V3FeeGrowth.lean`. The entry
+adds one result and one `full` result to the corpus. Fee
+growth is a per-unit-of-liquidity quantity; each tick stores the growth on one side of it,
+and the whitepaper's equations read the position's uncollected fees off two stored values
+and the current tick. The module proves the printed reading (eqs. 6.17-6.19:
+`feeAbove`, `feeBelow`, `feeGrowthInside`, and the in-range identity
+`feeGrowthInside_eq_outside_sub` — no tick outside the two boundary ticks enters), the
+crossing flip (eq. 6.20: `flipOutside`), and that the bookkeeping is correct: over a run of
+events each accruing at the current tick's cell or crossing one adjacent tick, the stored
+values always equal the fees accrued on the side of
+the tick away from the current price (`FarSide` invariant, `V3FeeState.fresh` starts in it,
+every run preserves it), so the eq. 6.19 formula equals the fees accrued at ticks inside
+the range wherever the current tick is, and the per-unit-of-liquidity collection of
+eq. 6.28 holds over any run (`uncollectedFees_eq`; `farSide_fresh` and `farSide_run`
+supply its hypothesis). The value side composes with
+the priced substrate: adjacent equal-liquidity ranges merge (`v3PositionValue_merge`) and a
+ladder of boundaries telescopes (`v3PositionValue_ladder`), and paying the position
+`lpPayoff L a b T` together with its uncollected fee `f` at `T` is priced additively —
+position price plus `f` times the discounted unit claim, under any measure with both legs
+integrable (`price_lpPayoff_add_feeClaim`, composing with `price_lpPayoff`). The fee is already
+accrued and held in the token that prices are quoted in. Fees in the other token are not priced.
+Scope: the crossing flip and invariant are proved for the discrete event model above; the
+protocol's tick-initialization value is modeled as the fresh pool, not derived from the
+contract's storage layout; fees accrue at the current tick's cell only (a multi-tick swap
+is a sequence of such events); no swap-execution dynamics, no oracle content, no withdrawal
+mechanics.
 
 ### Repricing a futures curve with a time-dependent log spot level
 

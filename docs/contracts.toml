@@ -169,7 +169,7 @@ class = "linear"
 pays = "S_T − F at T"
 status = ["W"]
 lean = ["MathFinLib.Contracts.forward"]
-library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.price_bondForward_eq_zero_iff", "MathFinLib.bondForwardDeliveryPrice_eq_formula"]
+library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.Market.price_forward_eq_zero_iff", "MathFinLib.bondForwardDeliveryPrice_eq_formula"]
 have = "Forward value under the martingale law, storage carry, Schwartz futures and bond-forward cash-and-carry"
 targets = "F = S₀e^{(r−q)T} as a market theorem with the carry leg; the Schwartz forward curve"
 nodes = ["thm:put-call-parity", "thm:schwartz-commodity-futures"]
@@ -181,8 +181,8 @@ name = "FX forward"
 class = "linear"
 pays = "X_T − F at T"
 status = ["U"]
-library = ["MathFinLib.covered_interest_parity", "MathFinLib.market_covered_interest_parity"]
-have = "`covered_interest_parity`, `market_covered_interest_parity`"
+library = ["MathFinLib.covered_interest_parity", "MathFinLib.market_covered_interest_parity", "MathFinLib.Market.price_forward_eq_zero_iff", "MathFinLib.market_fx_drift_eq_rate_differential"]
+have = "`covered_interest_parity`, `market_covered_interest_parity`, `Market.price_forward_eq_zero_iff`, `market_fx_drift_eq_rate_differential`"
 targets = "covered interest parity in a two-currency market"
 nodes = ["def:fx-forward", "thm:interest-rate-parity"]
 
@@ -637,7 +637,7 @@ library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "Mat
 modules = ["MathFinLib.Probability.Discrete.SnellDuality"]
 have = "`americanPutValue` and its boundary tower, the total-return market price, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
 targets = "price = Snell envelope = superhedging price; one object for the four American prices"
-nodes = ["thm:american-price-snell-envelope", "frontier:thm:american-put-superhedging-price"]
+nodes = ["thm:binomial-american-market", "frontier:thm:american-put-superhedging-price"]
 
 [[contract]]
 n = 48
@@ -1038,7 +1038,7 @@ status = ["V", "A"]
 library = ["MathFinLib.Contracts.DefaultLossClaim", "MathFinLib.CVA.price_defaultLoss_eq_cva", "MathFinLib.CVA.cva", "MathFinLib.CVA.dva", "MathFinLib.CVA.expectedExposure_gaussian"]
 have = "Price of a default-loss claim on observed exposure, with a Gaussian evaluation and its DVA counterpart"
 targets = "Identify the exposure with `Market.priceAt` of an underlying contract, and derive EE and PFE from it"
-nodes = ["thm:cva-is-price", "thm:unilateral-cva", "thm:potential-future-exposure"]
+nodes = ["thm:cva-is-price", "thm:unilateral-cva", "def:value-at-risk"]
 
 [[contract]]
 n = 82

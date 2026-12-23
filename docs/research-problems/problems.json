@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-23",
   "scope": "Research problems in mathematical finance, independent of immediate Lean implementation readiness.",
   "organization_reference": {
     "title": "Ulam AI / UnsolvedMath",
@@ -385,7 +385,7 @@
           "blueprint": "thm:semistatic-ftap",
           "needs": [],
           "lean": null,
-          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, and the forward implication. The question asks for an entropy-sensitive trading criterion."
+          "note": "The Lean library provides the admissible strategies, calibrated measures with finite entropy, the forward implication, the finite-state converse, and for a bounded stock the Fatou no-free-lunch criterion for calibrated measures without the entropy bound. The question asks for an entropy-sensitive trading criterion."
         }
       },
       "known_results": [
@@ -727,7 +727,8 @@
           "status": "blocked",
           "blueprint": "thm:expected-signature-moment-problem",
           "needs": [
-            "def:path-signature"
+            "def:path-signature",
+            "def:brownian-signature"
           ],
           "lean": null,
           "note": "Needs signatures of Brownian paths and the expected signature."
@@ -840,11 +841,12 @@
       ],
       "background": "Multidimensional Kellerer theorem: which marginal families (e.g. calibrated option surfaces on several assets) admit Markovian martingale models.",
       "difficulty": "unassessed",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "known_results": [
         "Kellerer (1972): d=1 existence of Markov martingale.",
         "Pammer-Robinson-Schachermayer (2022/24): regularised multi-d existence; uniqueness fails for d>=2; regularisation necessary w.r.t. usual conditions.",
-        "Lacker-Shkolnikov-Zhang: inversion of Markovian projection (adjacent)."
+        "Lacker-Shkolnikov-Zhang: inversion of Markovian projection (adjacent).",
+        "Liu (2026): every peacock on R^d, over any totally ordered time set, has a mimicking martingale that is Markov for its raw filtration."
       ],
       "sources": [
         {
@@ -855,21 +857,50 @@
           "locator": "Section 4.1, p. 13 ('We do not have an answer to this question, and we leave this as an open problem for future research')",
           "role": "openness",
           "finding": "Exact quote of the open question about the raw filtration; also the intro: the higher dimensional case 'has remained wide open'."
+        },
+        {
+          "id": "liu",
+          "title": "Z. Liu, A multidimensional Kellerer theorem for the raw natural filtration (Zenodo preprint)",
+          "url": "https://zenodo.org/records/25405693",
+          "date": "2026-12-19",
+          "locator": "Theorem 1.1; Lemma 3.1 and Lemma 4.1 for the selection",
+          "role": "resolution",
+          "finding": "Answers the question negatively: every peacock on R^d, over any totally ordered time set, is mimicked by a martingale that is Markov for its raw filtration; càdlàg paths exist on [0,1] exactly when the marginals are weakly right continuous. The Lean proof follows its outline (martingale laws compact and stable under pasting, minimal stable set, forecast variances) for weakly continuous families on [0,1]."
+        },
+        {
+          "id": "liu-lean",
+          "title": "Z. Liu, Lean archive accompanying the preprint (Zenodo)",
+          "url": "https://zenodo.org/records/25410599",
+          "date": "2026-12-19",
+          "locator": "README.md and ASSUMPTIONS.md",
+          "role": "context",
+          "finding": "By its own account the archive gives conditional formal proofs: Strassen's theorem, compactness, pasting and projection facts enter as hypotheses. Nothing from it is used in this repository."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.IsPeacock.exists_isMarkovMartingale",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean",
+          "date": "2026-12-23",
+          "locator": "MathFinLib/Probability/Martingales/Kellerer/RawFiltration.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof for weakly continuous peacocks on [0,1] in a finite-dimensional space, with no hypothesis beyond those of the question. Strassen's theorem in finite dimension is proved on the way (ConvexOrder.exists_martingaleKernel)."
         }
       ],
       "review": {
-        "checked_at": "2026-11-19",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-23",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2024-03-22",
         "resolution_searches": [
-          "Markov mimicking martingale multidimensional Gyongy theorem Markovian projection d>=2 Markov martingale marginals open"
+          "Markov mimicking martingale multidimensional Gyongy theorem Markovian projection d>=2 Markov martingale marginals open",
+          "Zenodo 2026-12-23: \"Kellerer theorem\"; \"mimicking Markov martingale\"; \"Kellerer higher dimensions\"",
+          "Crossref 2026-12-23: \"peacock mimicking Markov martingale raw filtration\"; \"Kellerer raw filtration multidimensional 2026\""
         ],
         "nearby_results_checked": [
           "PRS full text read",
           "Larsson-Long, Lacker et al. (adjacent only)",
           "Adversarial check 2026-11-19: survives. Newest source treating it open: PRS 2024 v3."
         ],
-        "conclusion": "The drafted 'minimal regularisation' is NOT what the source leaves open; the source proves some regularisation is necessary for usual-conditions Markov, and leaves only the raw-filtration variant open. Statement narrowed accordingly. No follow-up resolving it was found in one search."
+        "conclusion": "Solved: no weakly continuous peacock on R^d is a counterexample. Liu (2026) proved it, and the statement is proved in this repository. The question was narrowed at admission: the source proves that some regularisation is necessary for the usual-conditions Markov property and leaves only the raw-filtration variant open."
       },
       "related_problems": [],
       "history": [
@@ -877,22 +908,29 @@
           "date": "2026-11-19",
           "status": "open",
           "reason": "Added in round 6 after resolution search and an adversarial check."
+        },
+        {
+          "date": "2026-12-23",
+          "status": "solved",
+          "reason": "Resolved by Liu (Zenodo, 19 December 2026); proved in Lean by MathFinLib.IsPeacock.exists_isMarkovMartingale."
         }
       ],
       "issue_number": 547,
       "issue_url": "https://github.com/formal-applied-math/mathfinlib/issues/547",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "IsPeacock.exists_isMarkovMartingale",
+          "ConvexOrder.exists_martingaleKernel",
+          "ProcessLaw.exists_isMarkovProcess_mem"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:raw-filtration-mimicking-martingale",
-          "needs": [
-            "def:markov-martingale"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs Markov martingales for a given filtration; convex order (peacocks) is in the library (MathFinLib.ConvexOrder)."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. Catedra/MF_OP_011/Challenge.lean states it with Mathlib's objects only, and lake comparator checks the solution against it."
         }
       }
     },

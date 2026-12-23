@@ -424,16 +424,16 @@ theorem taxShield_eq_debtChanges_withContinuation {Q : Measure Ω} [IsProbabilit
   dsimp [x]
   ring
 
-/-- Fernández's theorem (Fernández 2004, eq. (12); Fernández 2005, eq. (16a)).
-Under the valuation identity from `modiglianiMiller_withTaxes` and the
-interest-related tax difference from `firmIncomeTax_difference_of_isEMM`, the
-tax shield can be written using current debt market value and the discounted
-risk-neutral conditional expectations of future changes in
-that market value. The debt process is integrable, the current balance is
-known, and the terminal balance vanishes. Deterministic risk-free rates may
-vary by date. The differences are changes in balances, not additional issues
-of debt. No particular financing policy or separate formula for the tax base
-is imposed. -/
+/-- Fernández's theorem (Fernández 2004, eq. (12), and 2005, eq. (16a)).
+Assume the valuation identity in `modiglianiMiller_withTaxes` and the
+interest tax saving in `firmIncomeTax_difference_of_isEMM`. Debt is
+integrable, its current market value is known and its terminal value is zero.
+Deterministic risk-free rates may vary by date. No specific financing policy
+or tax base formula is required.
+The tax shield equals the tax rate times the sum of current debt and the
+discounted risk-neutral conditional expectations of changes in debt.
+See [Section 6 of the DCF guide](README.md#6-the-tax-shield-and-the-fernández-identity)
+for the derivation and a one-period example. -/
 theorem fernandezTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m}
     {τ : ℝ → ℝ} {Bu Bl D Vu Vl : ℕ → Ω → ℝ} {r : ℕ → ℝ} {τ₀ : ℝ} {t T : ℕ}
     (ht : t ≤ T) (hr : ∀ i < T, 0 < 1 + r i)
@@ -503,54 +503,15 @@ theorem myersTheorem {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration �
   rw [hshield]
   exact Finset.sum_congr rfl fun s hs => by rw [hc s hs]
 
-/-- For nonzero gross rates, discounting to the valuation date gives the
-equivalent formulation of debt transversality in Assumption 2.4. -/
-theorem debtPolicyTransversality_iff {Q : Measure Ω} {F : Filtration ℕ m}
-    {r : ℕ → ℝ} {D : ℕ → Ω → ℝ} (hr : ∀ i, 1 + r i ≠ 0) :
-    MathFinLib.RiskNeutralTransversality Q F (fun i _ ↦ discountDenom r 0 i) D ↔
-      ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n =>
-        (Q[D (t + n) | F t]) ω / discountDenom r t (t + n)) atTop (𝓝 0) := by
-  have hsplit (t n : ℕ) : discountDenom r 0 (t + n) =
-      discountDenom r 0 t * discountDenom r t (t + n) :=
-    (Finset.prod_Ico_consecutive (fun i ↦ 1 + r i) (Nat.zero_le t) (Nat.le_add_right t n)).symm
-  have hrel (t : ℕ) : ∀ᵐ ω ∂Q, ∀ n : ℕ,
-      (Q[(fun x => D (t + n) x / discountDenom r 0 (t + n)) | F t]) ω *
-        discountDenom r 0 t =
-      (Q[D (t + n) | F t]) ω / discountDenom r t (t + n) := by
-    rw [ae_all_iff]
-    intro n
-    have heq : (fun x => D (t + n) x / discountDenom r 0 (t + n)) =
-        (discountDenom r 0 (t + n))⁻¹ • D (t + n) := by
-      funext x
-      change _ = (discountDenom r 0 (t + n))⁻¹ * D (t + n) x
-      rw [div_eq_mul_inv, mul_comm]
-    rw [heq]
-    filter_upwards [condExp_smul (discountDenom r 0 (t + n))⁻¹ (D (t + n)) (F t)]
-      with ω hw
-    change _ = (discountDenom r 0 (t + n))⁻¹ * (Q[D (t + n) | F t]) ω at hw
-    rw [hw, hsplit t n]
-    have h0 := discountDenom_ne_zero (k := r) (t := 0) (s := t) (fun i _ => hr i) le_rfl
-    have h1 := discountDenom_ne_zero (k := r) (t := t) (s := t + n) (fun i _ => hr i) le_rfl
-    field_simp [h0, h1]
-  constructor
-  · intro h t
-    filter_upwards [h t, hrel t] with ω hw he
-    have hl := hw.mul_const (discountDenom r 0 t)
-    rw [zero_mul] at hl
-    exact hl.congr he
-  · intro h t
-    filter_upwards [h t, hrel t] with ω hw he
-    have h0 := discountDenom_ne_zero (t := 0) (s := t) (fun i _ => hr i) le_rfl
-    have hl := hw.div_const (discountDenom r 0 t)
-    rw [zero_div] at hl
-    apply hl.congr
-    intro n
-    rw [← he n, mul_div_cancel_right₀ _ h0]
-
 /-- Under debt transversality the chronological discounted net debt payments
 converge to the current debt market value (and conversely). The debt payments
 must satisfy the one-period risk-neutral pricing equation; this follows
-from adaptation, integrability and full repayment with risk-free interest. -/
+from adaptation, integrability and full repayment with risk-free interest.
+
+Debt transversality (Assumption 2.4) is stated here with the money-market account from date zero.
+For nonzero gross rates it is equivalently the vanishing, at every date `t`, of
+`E_t[D (t + n)] / discountDenom r t (t + n)`:
+`conditional_transversality_iff_deflated_deterministic`. -/
 theorem debtPolicyTransversality_iff_valuation {Q : Measure Ω} [IsProbabilityMeasure Q]
     {F : Filtration ℕ m} {D : ℕ → Ω → ℝ} {r : ℕ → ℝ}
     (hr : ∀ i, 1 + r i ≠ 0) (hD : ∀ i, Integrable (D i) Q)
@@ -571,17 +532,19 @@ theorem debtPolicyTransversality_iff_valuation {Q : Measure Ω} [IsProbabilityMe
       measurable_const.mul (hknown i)
     have hi : Integrable ((1 + r i) • D i) Q := (hD i).const_mul (1 + r i)
     exact (condExp_of_stronglyMeasurable (F.le i) hm.stronglyMeasurable hi).symm.eventuallyEq
-  rw [debtPolicyTransversality_iff hr]
+  unfold MathFinLib.RiskNeutralTransversality
+  rw [← forall_congr' fun t =>
+    conditional_transversality_iff_deflated_deterministic (M := Q) (F := F) (V := D) hr t]
   constructor
   · intro h t
     exact (infinite_valuation_iff_conditional_transversality hC hD (hknown t) hr hstep).mpr (h t)
   · intro h t
     exact (infinite_valuation_iff_conditional_transversality hC hD (hknown t) hr hstep).mp (h t)
 
-/-- Infinite-horizon Fernández identity for the tax shield. Transversality of
-debt removes the terminal debt residual, but does not assert convergence of
-either sum. If the tax shield converges to a finite limit, the discounted
-debt changes converge to that limit less the current tax-weighted debt. -/
+/-- Infinite-horizon Fernández identity. Debt transversality removes the terminal term.
+If the tax shield has a finite limit, current tax-weighted debt plus the discounted
+tax-weighted changes in debt converge to that limit.
+See [Section 6 of the DCF guide](README.md#6-the-tax-shield-and-the-fernández-identity). -/
 theorem fernandezTheorem_perpetual {Q : Measure Ω} [IsProbabilityMeasure Q]
     {F : Filtration ℕ m} {τ : ℝ → ℝ} {Bu Bl D : ℕ → Ω → ℝ}
     {r : ℕ → ℝ} {τ₀ : ℝ} {t : ℕ} {L : Ω → ℝ}
@@ -604,7 +567,8 @@ theorem fernandezTheorem_perpetual {Q : Measure Ω} [IsProbabilityMeasure Q]
     intro n
     exact taxShield_eq_debtChanges_withContinuation (Nat.le_add_right t n)
       (fun i _ => hr i) (fun i _ => hD i) hknown (fun i _ => htax i)
-  have ht := (debtPolicyTransversality_iff (fun i => (hr i).ne')).mp htrans t
+  have ht := (conditional_transversality_iff_deflated_deterministic
+    (fun i => (hr i).ne') t).mpr (htrans t)
   filter_upwards [hf, ht, hlimit] with ω he hz hl
   have hres := hz.const_mul τ₀
   rw [mul_zero] at hres

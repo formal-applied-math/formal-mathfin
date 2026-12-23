@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib.Pricing.Numeraire
+public import MathFinLib.Pricing.Market
 
 /-!
 # The T-forward measure — the zero-coupon bond as numéraire
@@ -54,12 +54,19 @@ curve as its mean of the calibrated short rate
 ## Main results
 
 * `forwardMeasure_isProbabilityMeasure` — `Q^T` is a probability measure.
+* `Market.IsPricingMeasure.forwardMeasure` — in a market with a unit initial money account, the
+  `T`-forward measure prices the market whose numéraire is the zero-coupon bond.
 * `forwardMeasure_price` — the bond-numéraire change-of-measure identity
   `P(0,T)·𝔼^{Q^T}[X] = 𝔼^Q[X/B_T]`.
 * `forwardMeasure_expected_spot` — `𝔼^{Q^T}[S_T] = S_0·e^{rT}` from the EMM property,
   at the constant bank account `e^{rT}`.
 * `futuresForwardBasis_of_integral_mul_exp_neg` — the numéraire step of the futures–forward
   basis, for any law satisfying the covariance identity.
+
+## References
+
+* [H. Geman, N. El Karoui and J.-C. Rochet, *Changes of numéraire, changes of probability measure
+  and option pricing*][GemanElKarouiRochet1995]
 
 ## Tags
 
@@ -72,7 +79,7 @@ risk-neutral measure, bond as numeraire, MSC 91G30, JEL G13, JEL E43
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -123,6 +130,27 @@ theorem forwardMeasure_price {Q : Measure Ω} {B : Ω → ℝ} (X : Ω → ℝ)
   unfold forwardMeasure
   simpa using changeOfNumeraire (Q := Q) (BT := B) (NT := fun _ ↦ (1 : ℝ)) (B0 := 1)
     (N0 := ∫ ω, 1 / B ω ∂Q) X measurable_const hBmeas (fun _ ↦ one_pos) hB zero_le_one hP0
+
+/-- **The forward measure prices the market in units of the bond.** Let `Q` price `M` up to `T`,
+with `B 0 = 1`, and let `P` be a positive adapted price of the bond paying `1` at `T`, with
+`P 0 = p₀` and `P / B` a `Q`-martingale up to `T`. Then `p₀ = 𝔼_Q[1 / B T]`, and the `T`-forward
+measure prices the market with numéraire `P` up to `T`. -/
+theorem Market.IsPricingMeasure.forwardMeasure {ι : Type*} {M : Market ι Ω} {T : ℝ≥0}
+    {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) {P : ℝ≥0 → Ω → ℝ} (hP : ∀ t ω, 0 < P t ω)
+    (hPa : StronglyAdapted M.𝓕 P) {p₀ : ℝ} (hB₀ : ∀ ω, M.numeraire 0 ω = 1)
+    (hP₀ : ∀ ω, P 0 ω = p₀) (hPT : ∀ ω, P T ω = 1)
+    (hmart : Martingale (fun t ω ↦ P (min t T) ω / M.numeraire (min t T) ω) M.𝓕 Q) :
+    p₀ = ∫ ω, 1 / M.numeraire T ω ∂Q ∧
+      (M.withNumeraire P hP hPa).IsPricingMeasure T
+        (MathFinLib.forwardMeasure Q (M.numeraire T)) := by
+  have := hQ.isProb
+  have hp : p₀ = ∫ ω, 1 / M.numeraire T ω ∂Q := by
+    have h := hmart.setIntegral_eq (zero_le (a := T)) MeasurableSet.univ
+    simpa only [min_self, min_eq_left (zero_le (a := T)), hP₀, hPT, hB₀, div_one, setIntegral_univ,
+      Measure.restrict_univ, integral_const, probReal_univ, one_smul] using h
+  have h := hQ.withNumeraire hP hPa hB₀ hP₀ hmart
+  rw [show P T = fun _ ↦ (1 : ℝ) from funext hPT, hp] at h
+  exact ⟨hp, h⟩
 
 /-- **The forward price is the `Q^T`-expectation of the spot**: at the constant bank account
 `e^{rT}` and given the EMM property `𝔼^Q[e^{−rT}·S_T] = S_0`, one has

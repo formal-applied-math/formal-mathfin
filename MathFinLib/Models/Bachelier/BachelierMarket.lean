@@ -34,11 +34,11 @@ The price of the European call in this market, under `μ`, is the Bachelier form
 result applies to it: the cheapest initial wealth from which an Itô-integrable strategy in the
 driver dominates the call is the Bachelier formula (`superReplicationPrice_europeanCall`).
 
-For `σ ≠ 0` the reference measure is also the only pricing measure among those with a
-square-integrable density against it: such a measure agrees with `μ` on `𝓕_T`
+For `σ ≠ 0` every pricing measure with square-integrable density relative to `μ`
+agrees with `μ` on `𝓕_T`
 (`trim_eq_of_isPricingMeasure_withDensity`, from the general uniqueness of
 `Probability/Brownian/MartingaleMeasureUniqueness.lean`), so it prices the call at the Bachelier
-formula too. A pricing measure whose density is not square-integrable is not covered.
+formula too. The module `MathFinLib.Models.Bachelier.Completeness` removes the density assumption.
 
 ## Main definitions
 
@@ -204,8 +204,9 @@ density.** For `σ ≠ 0`, a pricing measure `Q` of the Bachelier market up to `
 respect to the reference measure `μ` is a nonnegative `D ∈ L²(μ)` agrees with `μ` on `𝓕_T`.
 
 The asset `S₀ + σ W` is a `μ`-martingale whose increment over `[0, T]` is the Itô integral of the
-constant `σ` (`exists_itoIntegral_const`), so `trim_eq_of_martingale_withDensity` applies. A
-density that is not square-integrable is not covered. -/
+constant `σ` (`exists_itoIntegral_const`), so `trim_eq_of_martingale_withDensity` applies.
+For arbitrary pricing measures see `trim_eq_of_isPricingMeasure` in
+`MathFinLib.Models.Bachelier.Completeness`. -/
 theorem trim_eq_of_isPricingMeasure_withDensity (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     (hσ : σ ≠ 0) {T : ℝ≥0} {Q : Measure Ω} (hQ : (market μ hWmeas S_0 σ).IsPricingMeasure T Q)
     (D : Lp ℝ 2 μ) (hD : ∀ᵐ ω ∂μ, 0 ≤ D ω)
@@ -231,11 +232,7 @@ theorem trim_eq_of_isPricingMeasure_withDensity (hWcont : ∀ ω, Continuous fun
     filter_upwards [hψc] with z hz
     rw [hz]
     exact hσ
-  have hX0 : MemLp (X 0) 2 μ := by
-    refine (memLp_const S_0).ae_eq ?_
-    filter_upwards [hW.eval_zero_ae_eq_zero] with ω h
-    simp [X, h]
-  exact trim_eq_of_martingale_withDensity hW hWmeas hWcont T hX ψ hψ' hψ0 hX0 D hD hQD hXQ
+  exact trim_eq_of_martingale_withDensity hW hWmeas hWcont T hX ψ hψ' hψ0 D hD hQD hXQ
 
 include hW in
 /-- **Every pricing measure with a square-integrable density prices the European call at the

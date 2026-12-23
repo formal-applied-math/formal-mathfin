@@ -16,7 +16,6 @@ all = [
 ]
 dev = [
     "pytest>=8.0",
-    "pytest-asyncio>=0.24",
 ]
 
 [project.scripts]
@@ -32,6 +31,3 @@ namespaces = true
 # `lakefile.lean` + `lake-manifest.json`; the verifier points at the repo root
 # via mathfinlib.toml `local_project = "."`. (A stale version-mirror block lived
 # here until 2026-06-06 — config.py never read it.)
-
-[tool.mathfinlib.orchestrator]
-default_timeout = 60.0

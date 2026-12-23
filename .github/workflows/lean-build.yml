@@ -31,12 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Lean + Mathlib cache
-        uses: leanprover/lean-action@v1
-        with:
-          build: "false"
-          lint: "false"
-          use-mathlib-cache: "true"
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
 
       - name: lake build
         env:
@@ -44,6 +40,9 @@ jobs:
         run: |
           set -o pipefail
           lake build $TARGETS 2>&1 | tee build.log
+      - name: Save the compiled library
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/library-cache-save
       - name: Errors
         if: always()
         run: grep -nE '^error|error:' build.log | head -200 || true

@@ -44,11 +44,22 @@ measures.
 The finite-horizon Dalang–Morton–Willinger theorem
 `noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
 space. The conditional one-period selection supplies densities, which the proof pastes backward.
-The DCF theorem `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
+The [DCF theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing) `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
 one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
 with continuation at the cutoff.
 
-Superhedging duality here concerns the one-period finite-state setting. The dual of choice
+[Completeness and duality](ftap.md) use the same information at maturity. In discrete
+time, bounded perturbations give a spanning result one trading date at a time. In
+continuous time, separation pairs bounded terminal payoffs with integrable densities.
+The Fatou closure of the payoffs dominated by terminal gains agrees, under NFLVR, with
+coverage by admissible trading limits. Under NFLVR a measurable claim bounded below has a finite
+superhedge exactly when it is integrable under all equivalent local martingale laws.
+When a law attains the supremum of the valuations, the hedge delivers the claim exactly.
+For bounded claims attaining the maximum forces price agreement and permits bounded
+replication. The application to `Market` uses `price` for discounted payments and `priceAt`
+for their conditional value.
+
+The dual of choice
 (marginal utility as a state-price density) is stated for a two-outcome bet and open for a
 finite state space.
 
@@ -76,18 +87,27 @@ filtration is an Itô integral, which is completeness.
   `martingale_representation` (`Probability/Brownian/MartingaleRepresentation.lean`);
   `exists_replicating_strategy_in_price` (`Pricing/MarketCompletenessInPrice.lean`), the hedge as a
   holding in the price.
-* Bracket: `norm_sq_increment_eq_bracket`
-  (`Probability/Brownian/Ito/ItoIntegralAgainstMartingale.lean`) and `condExp_band_second_moment`
-  (`Probability/Martingales/PointwiseBracket.lean`).
+  For several independent Brownian motions,
+  `existsUnique_sum_itoIntegral_representation`
+  (`Probability/Brownian/VectorMartingaleRepresentation.lean`) and
+  `exists_replicating_holdings_ae_unique` (`Pricing/VectorMarketCompleteness.lean`).
+* Bracket: `condExp_band_second_moment` (`Probability/Martingales/PointwiseBracket.lean`) for an Itô
+  integral, and `exists_isLocalBracket` (`Probability/Martingales/LocalBracket.lean`) for any
+  continuous local martingale, as the limit of sums of squared increments.
+* The integral against a continuous semimartingale, for a predictable locally bounded integrand:
+  `IsSemimartingaleDecomposition.exists_integral`
+  (`Probability/Martingales/SemimartingaleIntegral.lean`).
 
-Not proved: Girsanov's theorem is proved for bounded predictable `θ`; Novikov's condition and the
-general progressive `θ` are not. Itô's formula for a general continuous semimartingale and a
-quadratic-variation process are not proved; the Itô process is built from one Brownian motion
-with continuous coefficients. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
-and the converse of completeness (uniqueness of the pricing measure implies completeness) is not
-proved. Stochastic differential equations are solved as a fixed point in `L²` of predictable
-processes, not as a process with continuous adapted paths.
+Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
+motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
+density is a martingale under weaker conditions. Itô's formula is proved for processes driven by Brownian motions, not for a general
+continuous semimartingale. In the Brownian market the hedge is not identified with an explicit
+integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+
+A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
+a constant start has a continuous adapted solution, unique among the square-integrable ones
+(`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
+Weak solutions are open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
 
 ## III. Generator and PDE
 
@@ -138,7 +158,13 @@ Proved connections:
 * I and II. The pricing measure of the Black–Scholes market is an explicit Girsanov density
   (`bs_discounted_isQMartingale`), and martingale representation gives attainability by a unique
   hedge when σ is almost everywhere nonzero (`martingale_representation`,
-  `exists_replicating_strategy_in_price`).
+  `exists_replicating_strategy_in_price`). In [Brownian portfolios](ftap.md#brownian-price-portfolios)
+  the Itô isometry also identifies the variance-optimal residual. Stopping its integral
+  yields a bounded change of probability that separates an unspanned claim. In
+  Black–Scholes the square-integrable density comparison in `PricingMeasureUnique` and
+  the general bounded-change theorem give one law on terminal information. This yields
+  conditional call and put prices in `PriceProcess` and replication by admissible trades
+  in the physical market.
 * I and IV. The numéraire measure (`numeraireMeasure`, `Pricing/Numeraire.lean`) gives the
   Black–Scholes stock numéraire (`Models/BlackScholes/StockNumeraire.lean`), and the change of
   numéraire (`changeOfNumeraire`) prices Margrabe's exchange option

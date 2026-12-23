@@ -17,6 +17,10 @@ Artzner–Delbaen–Eber–Heath representation (from `coherentRisk_isLUB`) spec
 expected loss over the *entire* probability simplex — making the abstract representation tangible:
 the worst case over states equals the worst case over all mixtures of states.
 
+`worstCase` needs no measure: it is the maximum over every state. For essentially bounded losses
+on a general probability space use `essSupLoss` (`Risk/DelbaenFatou.lean`), which ignores null
+states; the two agree when every state has positive probability (`essSupLoss_eq_worstCase`).
+
 ## Main definitions
 
 * `worstCase`: the worst-case loss `maxᵢ Lᵢ` over a finite nonempty state space.

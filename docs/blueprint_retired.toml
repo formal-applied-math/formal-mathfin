@@ -267,5 +267,210 @@ reason = "a moment identity of the willow lattice, a step of its Brownian second
 
 [[retired]]
 label = "thm:optional-sampling"
-folded_into = "thm:snell-optional-sampling"
+folded_into = "thm:snell-envelope"
 reason = "the optional sampling inequality for a discrete submartingale, which BrownianMotion proves (Submartingale.stoppedValue_min_ae_le_condExp_nat); the Snell envelope's optional sampling is its landmark use here"
+
+[[retired]]
+label = "thm:american-put-spot-convexity"
+folded_into = "def:american-put-value"
+reason = "a basic property of the American put value, stated with its definition"
+
+[[retired]]
+label = "thm:american-put-verification"
+folded_into = "thm:american-put-classical-verification"
+reason = "the verification step behind the classical-solution theorem"
+
+[[retired]]
+label = "def:canonical-american-price"
+folded_into = "def:american-put-value"
+reason = "the American put value in normalised coordinates, another encoding of it"
+
+[[retired]]
+label = "thm:pricing-equation-dirichlet"
+folded_into = "thm:american-put-smooth-boundary"
+reason = "a proof step: local solutions used to get the interior equation"
+
+[[retired]]
+label = "thm:american-put-interior-pde"
+folded_into = "thm:american-put-smooth-boundary"
+reason = "the pricing equation in the continuation region, one field of the free-boundary solution"
+
+[[retired]]
+label = "thm:american-put-free-boundary-solution"
+folded_into = "thm:american-put-smooth-boundary"
+reason = "the continuous-boundary contract, contained in the smooth-boundary one at the same rates"
+
+[[retired]]
+label = "def:american-put-smooth-solution"
+folded_into = "def:american-put-free-boundary-problem"
+reason = "the free-boundary problem with one more regularity field"
+
+[[retired]]
+label = "thm:american-put-waiting-inequality"
+folded_into = "thm:american-put-optimal-exercise"
+reason = "a proof step of optimal exercise (one half of dynamic programming)"
+
+[[retired]]
+label = "thm:american-put-discounted-supermartingale"
+folded_into = "thm:american-put-optimal-exercise"
+reason = "a proof step of optimal exercise"
+
+[[retired]]
+label = "thm:american-put-price-c1"
+folded_into = "thm:american-put-smooth-fit"
+reason = "joint C1 regularity of the price, the strong form of smooth fit"
+
+[[retired]]
+label = "thm:american-put-obstacle-comparison"
+folded_into = "thm:american-put-classical-verification"
+reason = "a comparison principle for classical solutions, a tool of their analysis"
+
+[[retired]]
+label = "thm:american-put-time-monotonicity"
+folded_into = "thm:american-put-boundary-continuous"
+reason = "a classical-solution step to monotonicity of the boundary; the canonical price is such a solution"
+
+[[retired]]
+label = "thm:american-put-boundary-monotone"
+folded_into = "thm:american-put-boundary-continuous"
+reason = "monotone boundary for a time-monotone solution; the canonical boundary is covered"
+
+[[retired]]
+label = "thm:american-put-boundary-speed"
+folded_into = "thm:american-put-boundary-continuous"
+reason = "strict monotonicity of the boundary for smooth solutions, which the canonical price is"
+
+[[retired]]
+label = "thm:american-put-classical-boundary-convexity"
+folded_into = "thm:american-put-boundary-convex"
+reason = "log-boundary curvature of smooth solutions, which the canonical price is"
+
+[[retired]]
+label = "thm:american-put-stock-boundary-curvature"
+folded_into = "thm:american-put-boundary-convex"
+reason = "stock-boundary curvature of smooth solutions, which the canonical price is"
+
+[[retired]]
+label = "thm:american-put-gap-complete-monotonicity-obstruction"
+folded_into = "thm:american-put-boundary-hypertranscendental"
+reason = "a narrow structural obstruction about the same boundary"
+
+[[retired]]
+label = "thm:american-put-total-return-market"
+folded_into = "thm:bs-american-market"
+reason = "the dividend case of the market price identity"
+
+[[retired]]
+label = "thm:american-put-premium-strict"
+folded_into = "thm:american-put-dominates-european"
+reason = "the strict form of the European bound on a strip"
+
+[[retired]]
+label = "thm:bermudan-snell-envelope"
+folded_into = "thm:bermudan-approximation"
+reason = "the Snell form of the grid values the approximation uses"
+
+[[retired]]
+label = "thm:american-price-snell-envelope"
+folded_into = "thm:binomial-american-market"
+reason = "the Snell form of the binomial American price"
+
+[[retired]]
+label = "thm:binomial-exercise-least-hedging-capital"
+folded_into = "thm:binomial-american-hedge"
+reason = "the least-capital theorem, now the statement of the hedge node itself"
+
+[[retired]]
+label = "thm:sde-continuous-solution"
+folded_into = "thm:sde-strong-solution"
+reason = "existence and uniqueness, now the statement of the one SDE node"
+
+[[retired]]
+label = "thm:sde-pathwise-uniqueness"
+folded_into = "thm:sde-strong-solution"
+reason = "the uniqueness half of the SDE theorem"
+
+[[retired]]
+label = "thm:bs-pricing-measure-l2"
+folded_into = "thm:bs-pricing-measure-unique-general"
+reason = "the square-integrable case of uniqueness for every pricing measure"
+
+[[retired]]
+label = "thm:bs-delta"
+folded_into = "thm:bs-greeks"
+reason = "the delta, one of the Greeks"
+
+[[retired]]
+label = "thm:bs-canonical-delta"
+folded_into = "thm:bs-greeks"
+reason = "the same delta for the canonical price, one of the Greeks"
+
+[[retired]]
+label = "thm:glosten-milgrom-pricing-measure"
+folded_into = "thm:conditional-expectation-pricing-measure"
+reason = "an instance of efficient prices being martingales"
+
+[[retired]]
+label = "thm:kyle-market-pricing-measure"
+folded_into = "thm:conditional-expectation-pricing-measure"
+reason = "an instance of efficient prices being martingales"
+
+[[retired]]
+label = "thm:equicorrelated-flat-index-variance"
+folded_into = "def:equicorrelation-matrix"
+reason = "a variance computation on the equicorrelation matrix"
+
+[[retired]]
+label = "thm:equicorrelated-systematic-floor"
+folded_into = "def:equicorrelation-matrix"
+reason = "a variance bound on the equicorrelation matrix"
+
+[[retired]]
+label = "thm:potential-future-exposure"
+folded_into = "def:value-at-risk"
+reason = "the positive part of a Gaussian quantile"
+
+[[retired]]
+label = "thm:scheduled-snell-predictable-antitone"
+folded_into = "thm:snell-doob-decomposition"
+reason = "a property of the Snell compensator on scheduled dates"
+
+[[retired]]
+label = "thm:scheduled-snell-compensator"
+folded_into = "thm:snell-doob-decomposition"
+reason = "a property of the Snell compensator on scheduled dates"
+
+[[retired]]
+label = "thm:complete-market-scheduled-exercise-hedge-ae"
+folded_into = "thm:complete-market-scheduled-exercise-hedge"
+reason = "the almost-sure form of the scheduled exercise hedge"
+
+[[retired]]
+label = "thm:snell-optional-sampling"
+folded_into = "thm:snell-envelope"
+reason = "a property of the Snell envelope, stated with Snell's theorem"
+
+[[retired]]
+label = "thm:superhedging-coherent"
+folded_into = "thm:superhedging-duality"
+reason = "the superhedging price is the hedged worst-case risk, a coherent risk measure by the duality it now follows from"
+
+[[retired]]
+label = "thm:gaussian-markowitz-es"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:gaussian-risk-kkt-sufficiency"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:gaussian-expected-shortfall-hedge"
+folded_into = "thm:law-invariant-gaussian-portfolio"
+reason = "a case of the mean plus deviation form of a law-invariant risk measure on Gaussian losses"
+
+[[retired]]
+label = "thm:novikov-girsanov"
+folded_into = "thm:girsanov-brownian-characterisation"
+reason = "Girsanov's theorem is now stated under Novikov's condition"

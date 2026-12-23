@@ -56,10 +56,11 @@ the same reason.
 
 ## Scope
 
-Only `complete ⟹ unique` is reached, as before; the converse still needs Jacod–Yor. The density
-is a hypothesis of the form `Q = μ.withDensity (ENNReal.ofReal ∘ D)` for `D ∈ L²(μ)`, rather
-than a statement about `Measure.rnDeriv` — the same condition for `Q ≪ μ`, phrased so the
-change-of-measure step is the `withDensity` transfer already in `LpMulIsometry`'s neighbourhood.
+Here the probability is given as `Q = μ.withDensity (ENNReal.ofReal ∘ D)` with `D ∈ L²(μ)`.
+The proof tests the continuous gains functional on a dense set of bounded simple processes.
+`MathFinLib.Pricing.FTAP.Continuous.BrownianPricing` obtains the terminal law for a nondegenerate
+Itô price and any `Q ≪ μ` making the stopped price a martingale. `BrownianCompleteness`
+characterizes uniqueness and replication by the volatilities of a family of prices.
 
 ## Main definitions
 
@@ -68,7 +69,8 @@ change-of-measure step is the `withDensity` transfer already in `LpMulIsometry`'
 
 ## Main results
 
-* `integral_eq_inner_density` — `𝔼_Q[X] = ⟪D, X⟫` for `X ∈ L²(μ)`.
+* `gainsFunctional_apply` — the functional is an inner product against the density
+  (`integral_eq_inner_density`).
 * `gainsFunctional_eq_zero` — it vanishes when the price is a `Q`-martingale, by band → simple
   → dense.
 * `pricesGainsAtZero_of_density` — for `σ ≠ 0` a.e. and a `Q`-martingale price, **the hypothesis
@@ -105,39 +107,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}
 
 /-! ### The `Q`-integral as an inner product -/
-
-omit [IsProbabilityMeasure μ] in
-/-- **Change of measure, as an inner product.** With `Q = D·μ` and `D ≥ 0` square-integrable,
-the `Q`-integral of a square-integrable `X` is `⟪D, X⟫`. Both the integrability and the bound
-that make the gains functional continuous come from this one identity.
-
-`D` needs no measurability hypothesis: an `Lp` element carries a strongly measurable
-representative (`Lp.stronglyMeasurable`). -/
-theorem integral_eq_inner_density {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
-    {Q : Measure Ω}
-    (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω)) (X : Lp ℝ 2 μ) :
-    ∫ ω, (X : Ω → ℝ) ω ∂Q = ⟪D, X⟫_ℝ := by
-  rw [hQ, integral_withDensity_eq_integral_toReal_smul
-    (Lp.stronglyMeasurable D).measurable.ennreal_ofReal
-    (Eventually.of_forall fun ω ↦ ENNReal.ofReal_lt_top), L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [hD] with ω hω
-  simp only [smul_eq_mul, ENNReal.toReal_ofReal hω, RCLike.inner_apply, conj_trivial]
-  ring
-
-omit [IsProbabilityMeasure μ] in
-/-- `Q`-integrability of a square-integrable variable, from the same identity. -/
-theorem integrable_of_density {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
-    {Q : Measure Ω}
-    (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω)) (X : Lp ℝ 2 μ) :
-    Integrable (⇑X) Q := by
-  rw [hQ, integrable_withDensity_iff_integrable_smul'
-    (Lp.stronglyMeasurable D).measurable.ennreal_ofReal
-    (Eventually.of_forall fun ω ↦ ENNReal.ofReal_lt_top)]
-  refine Integrable.congr (L2.integrable_inner D X) ?_
-  filter_upwards [hD] with ω hω
-  simp only [smul_eq_mul, ENNReal.toReal_ofReal hω, RCLike.inner_apply, conj_trivial]
-  ring
 
 /-! ### The gains functional -/
 

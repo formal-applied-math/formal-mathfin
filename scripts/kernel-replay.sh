@@ -6,7 +6,7 @@ modules=()
 index=0
 while IFS= read -r -d '' path; do
   case "$path" in
-    MathFinLib/Examples.lean|MathFinLib/AxiomAudit*.lean|MathFinLib/Blueprint.lean) continue ;;
+    MathFinLib/AxiomAudit*.lean|MathFinLib/Blueprint.lean) continue ;;
     MathFinLib/*.lean) ;;
     *) continue ;;
   esac

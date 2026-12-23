@@ -23,6 +23,8 @@ transversality or cash-flow positivity is required.
 
 ## Main results
 
+* `condExp_payoff_of_deterministic_ratio`: a deterministic next-date ratio factors out of the
+  expected payoff.
 * `valuation_proportional_to_cashFlow`
 
 ## References
@@ -47,6 +49,18 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
 It depends on the date and horizon but not on the state of the world. -/
 noncomputable def cashFlowValueMultiplier (g k : ℕ → ℝ) (t T : ℕ) : ℝ :=
   ∑ s ∈ Finset.Ioc t T, discountDenom g t s / discountDenom k t s
+
+omit [IsProbabilityMeasure P] in
+/-- A deterministic next-period price-dividend ratio factors out of the conditional expectation
+of the combined payment and ex-dividend value. -/
+theorem condExp_payoff_of_deterministic_ratio {M : Measure Ω} {B : ℝ}
+    (h : V (t + 1) =ᵐ[M] B • CF (t + 1)) :
+    M[CF (t + 1) + V (t + 1) | F t] =ᵐ[M] (1 + B) • M[CF (t + 1) | F t] := by
+  have he : CF (t + 1) + V (t + 1) =ᵐ[M] (1 + B) • CF (t + 1) := by
+    filter_upwards [h] with ω hω
+    rw [Pi.add_apply, hω, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, add_mul,
+      one_mul]
+  exact (condExp_congr_ae (m := F t) he).trans (condExp_smul _ _ _)
 
 /-- Finite-horizon value is the current cash flow times a deterministic multiplier.
 The assumption on growth is required only before the terminal date. Integrability

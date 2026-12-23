@@ -6,6 +6,8 @@ Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FilteredBrownian
+public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!
@@ -29,6 +31,9 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 
 * `IsBrownianFamily.indepFun_future`
 * `IsBrownianFamily.filtered`
+* `IsBrownianFamily.singleton`
+* `IsBrownianFamily.nullAugmentation`: the `μ`-null sets may be added to the filtration.
+* `IsBrownianFamily.sup_const`
 * `IsBrownianFamily.comp`
 * `IsBrownianFamily.indepFun_paths`
 * `IsBrownianFamily.continuous_pair`
@@ -86,6 +91,52 @@ theorem indepFun_future (h : IsBrownianFamily B ℱ μ) {s : ℝ≥0} {f : Ω �
 theorem filtered (h : IsBrownianFamily B ℱ μ) (j : J) : IsFilteredPreBrownian (B j) ℱ μ :=
   isFilteredPreBrownian_of_indep_shift (h.law j) (h.adapted j) fun _ _ hf ↦
     (h.indepFun_future hf).comp measurable_id (measurable_pi_apply j)
+
+/-- A Brownian motion relative to `ℱ` is a one-member Brownian family on `ℱ`. -/
+theorem singleton {W : ℝ≥0 → Ω → ℝ} (h : IsFilteredPreBrownian W ℱ μ) :
+    IsBrownianFamily (fun _ : Unit ↦ W) ℱ μ where
+  law _ := h.toIsPreBrownianReal
+  adapted _ := h.stronglyAdapted
+  paths_independent := by
+    have : IsProbabilityMeasure μ := h.isGaussianProcess.isProbabilityMeasure
+    exact iIndepFun.of_subsingleton
+  future_independent s := by
+    refine indep_of_indep_of_le_right (h.indep_randomShift s).symm ?_
+    let constPath : (ℝ≥0 → ℝ) → Unit → ℝ≥0 → ℝ := fun f _ ↦ f
+    have hm : Measurable constPath := measurable_pi_iff.mpr fun _ ↦ measurable_id
+    change MeasurableSpace.comap (constPath ∘ MathFinLib.randomShift W (fun _ ↦ s))
+      inferInstance ≤ _
+    rw [← MeasurableSpace.comap_comp]
+    exact MeasurableSpace.comap_mono hm.comap_le
+
+/-- Adjoining information independent of the entire original filtration at time zero
+preserves the Brownian family. -/
+theorem sup_const [IsProbabilityMeasure μ] (h : IsBrownianFamily B ℱ μ)
+    {m₀ : MeasurableSpace Ω} (hm₀ : m₀ ≤ mΩ) (hIndep : Indep m₀ (⨆ t, ℱ t) μ) :
+    IsBrownianFamily B (ℱ ⊔ Filtration.const ℝ≥0 m₀ hm₀) μ where
+  law := h.law
+  adapted j t := (h.adapted j t).mono (show ℱ t ≤ ℱ t ⊔ m₀ from le_sup_left)
+  paths_independent := h.paths_independent
+  future_independent s := by
+    let restart : Ω → J → ℝ≥0 → ℝ := fun ω j u ↦ B j (s + u) ω - B j s ω
+    have hm (j : J) (t : ℝ≥0) : Measurable[⨆ t, ℱ t] (B j t) :=
+      (h.adapted j t).measurable.mono (le_iSup (fun t ↦ ℱ t) t) le_rfl
+    have hRestart : Measurable[⨆ t, ℱ t] restart := by
+      let : MeasurableSpace Ω := ⨆ t, ℱ t
+      exact Measurable.of_eval fun j ↦ Measurable.of_eval fun u ↦ (hm j (s + u)).sub (hm j s)
+    exact MathFinLib.indep_sup_of_indep_sup (ℱ.le s) hm₀
+      ((hRestart.mono (iSup_le ℱ.le) le_rfl).comap_le) (h.future_independent s)
+      (indep_of_indep_of_le_right hIndep (sup_le (le_iSup (fun t ↦ ℱ t) s) hRestart.comap_le))
+
+/-- A Brownian family stays a Brownian family when the `μ`-null sets are added to its
+filtration. The completed filtration has the `μ`-null sets at time zero, and coefficients adapted
+to `ℱ` remain adapted to it. -/
+theorem nullAugmentation [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ μ) :
+    IsBrownianFamily B (MathFinLib.ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
+  refine hB.sup_const MathFinLib.ItoLocalMartingale.nullsAlg_le ?_
+  have h := MathFinLib.indep_sup_nullsAlg (μ := μ) (indep_bot_right (⨆ t, ℱ t))
+  rw [bot_sup_eq] at h
+  exact h.symm
 
 /-- Two distinct members have independent paths. -/
 theorem indepFun_paths (h : IsBrownianFamily B ℱ μ) {j k : J} (hjk : j ≠ k) :

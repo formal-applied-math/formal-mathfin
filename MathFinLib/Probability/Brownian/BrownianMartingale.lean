@@ -8,6 +8,7 @@ module
 public import BrownianMotion.Gaussian.BrownianMotion
 public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
+public import MathFinLib.Probability.Martingales.MarkovMartingale
 
 /-!
 # Martingale properties of Brownian motion
@@ -22,20 +23,29 @@ For a filtered pre-Brownian motion `X`, the following are martingales w.r.t. the
   moments (`MathFinLib.martingale_exp_sub_of_indep_increments`,
   `Probability/Jumps/ExpMartingaleIndepIncrements`)
 
+`X` is also Markov for `𝓕`, so it is a Markov martingale
+(`Probability/Martingales/MarkovMartingale`). The filtration is any one for which `X` is a filtered
+pre-Brownian motion, the natural one in particular (`IsPreBrownianReal.isFilteredPreBrownian`).
+
 ## Main results
 
 * `IsFilteredPreBrownian.congr`: an adapted modification of a filtered pre-Brownian motion is one
+* `IsFilteredPreBrownian.isMarkovMartingale`: `X` is a Markov martingale for `𝓕`
 * `IsFilteredPreBrownian.squareSubTime_isMartingale`
 * `IsFilteredPreBrownian.waldExponential_isMartingale`
 
 ## References
 
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  §2.5
+* [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], Lemma
+  2.3.4
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Proposition 4.3.6; Remark 5.1.6; Theorem 5.1.5
 
 ## Tags
 
 Wald exponential, exponential martingale, Brownian motion, Doléans exponential, martingale,
-MSC 60J65, MSC 60G44
+Markov martingale, MSC 60J65, MSC 60G44
 -/
 
 @[expose] public section
@@ -63,6 +73,15 @@ lemma IsFilteredPreBrownian.congr {Y : ℝ≥0 → Ω → ℝ} (hX : IsFilteredP
     have he := ((h t).sub (h s)).symm.preimage B
     rw [measure_congr (he.inter (Filter.EventuallyEqSet.rfl (s := C))), measure_congr he]
     exact hXi _ _ ⟨B, hB, rfl⟩ hC
+
+/-- **Brownian motion is a Markov martingale** for every filtration that makes it a filtered
+pre-Brownian motion: its increments are independent of the past
+(`MathFinLib.isMarkovProcess_of_indep_sub`). -/
+theorem IsFilteredPreBrownian.isMarkovMartingale [IsProbabilityMeasure P]
+    (hX : IsFilteredPreBrownian X 𝓕 P) : MathFinLib.IsMarkovMartingale X 𝓕 P where
+  martingale := IsPreBrownianReal.isMartingale X 𝓕 P
+  isMarkovProcess := MathFinLib.isMarkovProcess_of_indep_sub
+    (fun t ↦ (hX.stronglyAdapted t).measurable) hX.indep
 
 /-- The centred case of `MathFinLib.integral_exp_mul_gaussianReal`: for `α : ℝ` and `v : ℝ≥0`,
 `∫ x, exp(α x) ∂(gaussianReal 0 v) = exp(α² v / 2)`; also consumed by `BrownianExpMoment`. -/

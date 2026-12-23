@@ -25,6 +25,8 @@ This is a fixed-measure uniqueness result, not uniqueness of the pricing measure
 
 * `riskNeutral_infinite_valuation` gives convergence of chronological sums.
 * `riskNeutral_value_unique` proves fixed-measure uniqueness with a nonzero deflator.
+* `DCF.conditional_transversality_iff_deflated_deterministic` relates deflation to date zero and
+  discounting from the valuation date, for deterministic rates.
 
 ## References
 
@@ -116,4 +118,39 @@ theorem riskNeutral_value_unique
   have heq := tendsto_nhds_unique hvl hwl
   exact (mul_right_cancel₀ hb) ((div_eq_div_iff hb hb).mp heq)
 
+namespace DCF
+
+/-- With deterministic nonzero gross factors, discounting the expected continuation from the
+valuation date `t` and deflating it to date zero give the same vanishing limit. Positivity and
+integrability are not used. Quantified over `t`, the right side is
+`RiskNeutralTransversality M F (fun i _ ↦ discountDenom k 0 i) V`. -/
+theorem conditional_transversality_iff_deflated_deterministic
+    {M : Measure Ω} {F : Filtration ℕ m} {V : ℕ → Ω → ℝ} {k : ℕ → ℝ}
+    (h : ∀ i, 1 + k i ≠ 0) (t : ℕ) :
+    (∀ᵐ ω ∂M, Tendsto (fun n =>
+      (M[V (t + n) | F t]) ω / discountDenom k t (t + n)) atTop (𝓝 0)) ↔
+    (∀ᵐ ω ∂M, Tendsto (fun n =>
+      (M[(fun x => V (t + n) x / discountDenom k 0 (t + n)) | F t]) ω)
+        atTop (𝓝 0)) := by
+  have hd : discountDenom k 0 t ≠ 0 :=
+    discountDenom_ne_zero (T := t) (fun i _ => h i) le_rfl
+  have he : ∀ᵐ ω ∂M, ∀ n : ℕ,
+      (M[(fun x => V (t + n) x / discountDenom k 0 (t + n)) | F t]) ω =
+        (discountDenom k 0 t)⁻¹ * ((M[V (t + n) | F t]) ω / discountDenom k t (t + n)) := by
+    rw [ae_all_iff]
+    intro n
+    have hc : (fun x => V (t + n) x / discountDenom k 0 (t + n)) =
+        (discountDenom k 0 (t + n))⁻¹ • V (t + n) :=
+      funext fun _ => div_eq_inv_mul _ _
+    rw [hc]
+    filter_upwards [condExp_smul (μ := M) (discountDenom k 0 (t + n))⁻¹ (V (t + n)) (F t)]
+      with ω hω
+    rw [hω, Pi.smul_apply, smul_eq_mul,
+      ← discountDenom_mul_consecutive k (Nat.zero_le t) (Nat.le_add_right t n), mul_inv]
+    ring
+  refine eventually_congr (he.mono fun ω hω => ?_)
+  rw [funext hω]
+  simpa using (tendsto_const_smul_iff₀ (inv_ne_zero hd) (a := (0 : ℝ))).symm
+
+end DCF
 end MathFinLib

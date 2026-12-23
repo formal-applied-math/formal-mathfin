@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -48,6 +49,8 @@ is Lean's `x / 0 = 0`; the theorems hold at every wealth of the family's domain,
 * `absoluteRiskAversion_caraUtility`: `A ≡ a` for `a ≠ 0`.
 * `absoluteRiskAversion_crraUtility`, `relativeRiskAversion_crraUtility`: `A = γ / x` and
   `R = γ` on positive wealth.
+* `strictMono_caraUtility`, `strictConcaveOn_caraUtility`: for `a > 0`, CARA utility is strictly
+  increasing and strictly concave.
 * `absoluteRiskAversion_log`, `relativeRiskAversion_log`: `A = 1 / x` and `R = 1`.
 
 ## References
@@ -118,6 +121,17 @@ lemma strictMono_caraUtility {a : ℝ} (ha : 0 < a) : StrictMono (caraUtility a)
   fun x y hxy ↦ by
     unfold caraUtility
     exact neg_lt_neg (exp_lt_exp.2 (by nlinarith))
+
+/-- **CARA utility is strictly concave** for `a > 0`. -/
+lemma strictConcaveOn_caraUtility {a : ℝ} (ha : 0 < a) :
+    StrictConcaveOn ℝ Set.univ (caraUtility a) := by
+  refine ⟨convex_univ, fun x _ y _ hxy s t hs ht hst ↦ ?_⟩
+  have hne : -a * x ≠ -a * y := (mul_right_injective₀ (neg_ne_zero.mpr ha.ne')).ne hxy
+  have h := strictConvexOn_exp.2 (Set.mem_univ (-a * x)) (Set.mem_univ (-a * y)) hne hs ht hst
+  have he : -a * (s • x + t • y) = s • (-a * x) + t • (-a * y) := by
+    simp only [smul_eq_mul]
+    ring
+  simpa only [caraUtility, he, smul_neg, ← neg_add] using neg_lt_neg h
 
 lemma hasDerivAt_crraUtility {γ : ℝ} (hγ : γ ≠ 1) {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (crraUtility γ) (x ^ (-γ)) x := by

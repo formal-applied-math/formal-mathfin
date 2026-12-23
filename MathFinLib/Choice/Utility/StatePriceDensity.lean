@@ -49,6 +49,7 @@ Differentiability of `u` at the optimal wealths is implied by `deriv u (W ω) > 
 
 ## Main results
 
+* `hasDerivAt_expectedUtility_line`: the derivative along a line of finite-state wealths.
 * `hasDerivAt_portfolioUtility_line`: the derivative of the expected utility along a line of
   portfolios is `∑ ω, p ω * u'(W ω) * (payoff of d)`.
 * `sum_marginalUtility_mul_payoff_eq_zero_of_isLocalMaxOn`: at a local maximum on the budget
@@ -113,24 +114,26 @@ lemma sum_mul_portfolioPayoff (l : Fin N → ℝ) (A : Fin M → Fin N → ℝ) 
     (Matrix.dotProduct_mulVec d A l).symm.trans <|
       Finset.sum_congr rfl fun k _ ↦ by simp [Matrix.mulVec, dotProduct, mul_comm]
 
+/-- The derivative of a finite expected utility along a line of terminal wealths. -/
+theorem hasDerivAt_expectedUtility_line {Ω : Type*} [Fintype Ω]
+    (p : Ω → ℝ) (u : ℝ → ℝ) (X g : Ω → ℝ) (hu : ∀ ω, DifferentiableAt ℝ u (X ω)) :
+    HasDerivAt (fun t : ℝ ↦ expectedUtility Finset.univ (fun ω ↦ u (X ω + t * g ω)) p)
+      (∑ ω, p ω * deriv u (X ω) * g ω) 0 := by
+  unfold expectedUtility
+  refine HasDerivAt.fun_sum fun ω _ ↦ ?_
+  have hin : HasDerivAt (fun t : ℝ ↦ X ω + t * g ω) (g ω) 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const (g ω)).const_add (X ω)
+  exact ((((hu ω).hasDerivAt).comp_of_eq (x := 0) hin (by simp)).const_mul (p ω)).congr_deriv
+    (by ring)
+
 /-- **The derivative of expected utility along a line of portfolios**: at `θ`, in the direction
 `d`, it is the marginal-utility-weighted payoff `∑ ω, p ω * u'(W ω) * (payoff of d)`. -/
 theorem hasDerivAt_portfolioUtility_line (p : Fin N → ℝ) (u : ℝ → ℝ) (A : Fin M → Fin N → ℝ)
     (θ d : Fin M → ℝ) (hu : ∀ ω, DifferentiableAt ℝ u (portfolioPayoff A θ ω)) :
     HasDerivAt (fun t : ℝ ↦ portfolioUtility p u A (θ + t • d))
       (∑ ω, p ω * deriv u (portfolioPayoff A θ ω) * portfolioPayoff A d ω) 0 := by
-  have hfun : (fun t : ℝ ↦ portfolioUtility p u A (θ + t • d)) =
-      fun t ↦ ∑ ω, p ω * u (portfolioPayoff A θ ω + t * portfolioPayoff A d ω) := by
-    funext t
-    simp only [portfolioUtility, expectedUtility, portfolioPayoff_add_smul]
-  rw [hfun]
-  refine HasDerivAt.fun_sum fun ω _ ↦ ?_
-  have hin : HasDerivAt (fun t : ℝ ↦ portfolioPayoff A θ ω + t * portfolioPayoff A d ω)
-      (portfolioPayoff A d ω) 0 := by
-    simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const (portfolioPayoff A d ω)).const_add
-      (portfolioPayoff A θ ω)
-  exact ((((hu ω).hasDerivAt).comp_of_eq (x := 0) hin (by simp)).const_mul (p ω)).congr_deriv
-    (by ring)
+  simpa only [portfolioUtility, portfolioPayoff_add_smul] using
+    hasDerivAt_expectedUtility_line p u (portfolioPayoff A θ) (portfolioPayoff A d) hu
 
 /-- **Fermat for the budget-constrained problem.** If `θ` is a local maximum of the expected
 utility on the budget set `{θ' | cost θ' = w₀}`, then for every budget-neutral direction `d`

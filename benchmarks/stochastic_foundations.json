@@ -401,6 +401,89 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of both duality statements, as one IsLeast statement, in discrete time with a finite horizon N and exercise at every date. The lower bound holds for every martingale M adapted to the same filtration with M 0 = 0; the proof attains it at the martingale part of the Doob decomposition of the Snell envelope (snellEnvelope_doob_decomposition), recentred by its value at time 0. The reward Z is the already-discounted payoff: no separate discount factor appears. Not covered: the Andersen-Broadie inner-simulation estimator (Calculation 19.6 of the source) and continuous time."
       }
+    },
+    {
+      "id": "mf-kellerer-raw-filtration",
+      "name": "Kellerer's Theorem on ℝᵈ for the Raw Filtration",
+      "description": "Let (μ_t), t in [0,1], be probability laws on ℝᵈ with a first moment, weakly continuous in t and increasing in convex order (a peacock). Then there is a probability measure on the path space, with coordinate process X, such that X_t has law μ_t for every t, X is a martingale for the filtration it generates, and X is Markov for that filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration is the raw one, neither completed nor made right-continuous. This settles the catalogued problem MF-OP-011, a question of Pammer, Robinson and Schachermayer answered by Liu in 2026, and checks the weakly continuous case on [0,1] of Liu's theorem, not its extension to every totally ordered time set nor its criterion for càdlàg paths. It is an existence statement: no generator, no path regularity and no uniqueness.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Kellerer.RawFiltration\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory Set\nopen scoped unitInterval\nopen MathFinLib\n\ntheorem kellerer_raw_filtration {d : ℕ} {μ : I → ProbabilityMeasure (EuclideanSpace ℝ (Fin d))}\n    (hint : ∀ t, Integrable id (μ t : Measure (EuclideanSpace ℝ (Fin d))))\n    (hconv : ∀ s t, s ≤ t → ∀ φ : EuclideanSpace ℝ (Fin d) → ℝ, ConvexOn ℝ univ φ →\n      Integrable φ (μ s : Measure (EuclideanSpace ℝ (Fin d))) →\n      Integrable φ (μ t : Measure (EuclideanSpace ℝ (Fin d))) →\n      ∫ x, φ x ∂(μ s : Measure (EuclideanSpace ℝ (Fin d))) ≤\n        ∫ x, φ x ∂(μ t : Measure (EuclideanSpace ℝ (Fin d))))\n    (hcont : Continuous μ) :\n    ∃ P : Measure (I → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure P ∧\n      (∀ t, P.map (fun ω ↦ ω t) = μ t) ∧\n      Martingale (fun t (ω : I → EuclideanSpace ℝ (Fin d)) ↦ ω t)\n        (Filtration.natural (fun t (ω : I → EuclideanSpace ℝ (Fin d)) ↦ ω t)\n          fun t ↦ (measurable_pi_apply t).stronglyMeasurable) P ∧\n      ∀ s t, s ≤ t → ∀ f : EuclideanSpace ℝ (Fin d) → ℝ, Measurable f → (∃ C, ∀ x, |f x| ≤ C) →\n        P[fun ω ↦ f (ω t) |\n            Filtration.natural (fun t (ω : I → EuclideanSpace ℝ (Fin d)) ↦ ω t)\n              (fun t ↦ (measurable_pi_apply t).stronglyMeasurable) s] =ᵐ[P]\n          P[fun ω ↦ f (ω t) | MeasurableSpace.comap (fun ω ↦ ω s) inferInstance] := by\n  obtain ⟨P, hP, hlaw, hM⟩ :=\n    IsPeacock.exists_isMarkovMartingale\n      (IsPeacock.mk hint fun s t hst φ hφ ↦ hconv s t hst φ hφ) hcont\n  exact ⟨P, hP, hlaw, IsMarkovMartingale.martingale hM,\n    fun s t hst f hf hb ↦ IsMarkovMartingale.isMarkovProcess hM hst hf hb⟩\n"
+      },
+      "metadata": {
+        "reference": "Z. Liu, A multidimensional Kellerer theorem for the raw natural filtration (Zenodo preprint, 2026), Theorem 1.1; Pammer, Robinson and Schachermayer, A regularized Kellerer theorem in arbitrary dimension (2025), Section 4.1, for the question",
+        "citations": [
+          {
+            "key": "Liu2026Kellerer",
+            "locator": "Theorem 1.1"
+          },
+          {
+            "key": "PammerRobinsonSchachermayer2025",
+            "locator": "Section 4.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, which lake comparator also checks against a Mathlib-only challenge (comparator/MF-OP-011.json). The mathematics is Liu's. The space of process laws carries the topology of the finite-dimensional distributions; the martingale laws with the given marginals are compact (tightness from the marginals), nonempty (Strassen kernels along finite grids, then a limit), equicontinuous in probability (from weak continuity of the marginals) and stable under pasting at a date, where past and future are made conditionally independent given the present. A minimal compact stable subset contains a law whose forecasts of countably many payoffs given the present are as good as given the past, which is the Markov property. Liu's Theorem 1.1 covers every totally ordered time set and characterises the families with càdlàg paths: neither is proved. Lives in MathFinLib/Probability/Martingales/Kellerer/. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-strassen-martingale-kernel",
+      "name": "Strassen's Theorem: Convex Order Gives a Martingale Kernel",
+      "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space, with ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both. Then there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ. Only this direction is stated; the converse is Jensen's inequality.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Strassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\ntheorem strassen_martingale_kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)\n    (hν : Integrable id ν)\n    (h : ∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) :\n    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=\n  ConvexOrder.exists_martingaleKernel hμ hν fun φ hφ ↦ h φ hφ\n"
+      },
+      "metadata": {
+        "reference": "V. Strassen, The existence of probability measures with given marginals, Ann. Math. Statist. 36 (1965), 423-439, Theorem 8",
+        "citations": [
+          {
+            "key": "Strassen1965",
+            "locator": "Theorem 8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in every finite dimension. The functional f(x) + g(y) + h(x)(y - x) ↦ ∫ f dμ + ∫ g dν is positive by convex order, extends to a positive functional on the continuous functions of linear growth by M. Riesz's theorem, and is represented by a measure through Riesz-Markov-Kakutani; the kernel is its disintegration. The converse direction (a martingale kernel gives convex order) is not stated here. Lives in MathFinLib/Probability/Laws/Strassen.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-brownian-markov-martingale",
+      "name": "Brownian Motion Is a Markov Martingale",
+      "description": "Let X be a pre-Brownian motion adapted to a filtration (F_t), t >= 0, on a probability space, with X_t - X_s independent of F_s for s <= t. Then X is a martingale for (F_t), and it is Markov for the same filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration need not be the natural one, nor satisfy the usual conditions.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.BrownianMartingale\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib\n\ntheorem brownian_isMarkovMartingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ}\n    (hX : IsFilteredPreBrownian X 𝓕 P) :\n    Martingale X 𝓕 P ∧ ∀ s t, s ≤ t → ∀ f : ℝ → ℝ, Measurable f → (∃ C, ∀ x, |f x| ≤ C) →\n      P[fun ω ↦ f (X t ω) | 𝓕 s] =ᵐ[P]\n        P[fun ω ↦ f (X t ω) | MeasurableSpace.comap (X s) inferInstance] :=\n  have hM : IsMarkovMartingale X 𝓕 P := IsFilteredPreBrownian.isMarkovMartingale hX\n  ⟨IsMarkovMartingale.martingale hM,\n    fun s t hst f hf hb ↦ IsMarkovMartingale.isMarkovProcess hM hst hf hb⟩\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, section 2.5 (the Markov property); Shreve, Stochastic Calculus for Finance II, Lemma 2.3.4 (independence lemma)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "section 2.5"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Lemma 2.3.4"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The martingale part is IsPreBrownianReal.isMartingale of the BrownianMotion package. The Markov part is isMarkovProcess_of_indep_sub (MathFinLib/Probability/Martingales/MarkovMartingale.lean): given F_s, or given X_s alone, the freezing lemma writes the conditional expectation as the integral of f(X_s + y) against the law of the increment. The simple Markov property at fixed times, not the strong one. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

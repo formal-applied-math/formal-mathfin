@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Andreas Löffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Andreas Löffler
+Authors: Andreas Löffler, Raphael Coelho
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Init
 
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Basic.Real.Basic
 
 /-!
@@ -22,8 +23,9 @@ Finite products of one-period gross returns.
 
 ## Main results
 
-* `discountDenom_self`, `discountDenom_succ`, `discountDenom_ne_zero`,
-  `discountDenom_zero_eq_pow`
+* `discountDenom_self`, `discountDenom_succ`, `discountDenom_mul_consecutive`,
+  `discountDenom_ne_zero`,
+  `discountDenom_pos`, `discountDenom_le_discountDenom`, `discountDenom_zero_eq_pow`
 
 ## References
 
@@ -52,11 +54,27 @@ theorem discountDenom_succ (k : ℕ → ℝ) {t s : ℕ} (hts : t ≤ s) :
     discountDenom k t (s + 1) = discountDenom k t s * (1 + k s) :=
   Finset.prod_Ico_succ_top hts _
 
+/-- The returns from `t` to `s` are those from `t` to `u` times those from `u` to `s`. -/
+theorem discountDenom_mul_consecutive (k : ℕ → ℝ) {t u s : ℕ} (htu : t ≤ u) (hus : u ≤ s) :
+    discountDenom k t u * discountDenom k u s = discountDenom k t s :=
+  Finset.prod_Ico_consecutive _ htu hus
+
 /-- Every denominator ending by the horizon is nonzero. The empty product is allowed. -/
 theorem discountDenom_ne_zero {k : ℕ → ℝ} {T t s : ℕ}
     (hgross : ∀ i < T, 1 + k i ≠ 0) (hs : s ≤ T) :
     discountDenom k t s ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun i hi => hgross i ((Finset.mem_Ico.mp hi).2.trans_le hs)
+
+/-- Positive gross returns over the accrual periods give a positive denominator. -/
+theorem discountDenom_pos {r : ℕ → ℝ} {t s : ℕ}
+    (hr : ∀ i ∈ Finset.Ico t s, 0 < 1 + r i) : 0 < discountDenom r t s :=
+  Finset.prod_pos hr
+
+/-- Ordered rates with nonnegative lower gross returns give ordered denominators. -/
+theorem discountDenom_le_discountDenom {r k : ℕ → ℝ} {t s : ℕ}
+    (hr : ∀ i ∈ Finset.Ico t s, 0 ≤ 1 + r i)
+    (hk : ∀ i ∈ Finset.Ico t s, r i ≤ k i) : discountDenom r t s ≤ discountDenom k t s :=
+  Finset.prod_le_prod₀ hr fun i hi ↦ add_le_add le_rfl (hk i hi)
 
 /-- A rate that is constant over the required periods yields the usual power. -/
 theorem discountDenom_zero_eq_pow {k : ℕ → ℝ} {r : ℝ} {s : ℕ}

@@ -575,6 +575,7 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
+    ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
 }
 
 
@@ -669,3 +670,14 @@ def test_remaining_reduced_cores_match_the_corpus() -> None:
     expected = [entry["id"] for _, entry in iter_entries()
                 if entry["metadata"]["formalization_status"] == "reduced_core"]
     assert sorted(names) == sorted(expected)
+
+
+def test_package_version_is_the_cited_release() -> None:
+    # Reservoir reads the version from the lakefile and readers cite the one in CITATION.cff
+    lakefile = Path("lakefile.lean").read_text(encoding="utf-8")
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    package = re.search(r'^  version := v!"([^"]+)"', lakefile, re.M)
+    cited = re.search(r'^version: "([^"]+)"', citation, re.M)
+    assert package and cited and package[1] == cited[1], (
+        "lakefile.lean `version` and CITATION.cff `version` differ: a release changes both"
+    )

@@ -39,6 +39,8 @@ reaches the polynomials of degree two in `(X, Y)`; a general `f` needs the Taylo
   `X_t Y_t = x₀ y₀ + ∫₀ᵗ (X c + Y b + σ τ) ds + (∫ (X τ + Y σ) dB)_t`.
 * `ito_product_rule_process_split`: the same with the stochastic term
   `(∫ X τ dB)_t + (∫ Y σ dB)_t`.
+* `ae_exp_mul_of_ito_representation`: multiplication by a deterministic exponential, with
+  the diffusion cross term zero and coefficient continuity needed only on the trading horizon.
 * `ito_half_sq_process`: `X_t²/2 = x₀²/2 + ∫₀ᵗ (X b + ½ σ²) ds + (∫ X σ dB)_t` for all `t ∈ [0, T]`
   at once.
 * `ae_localItoIntegral_add`, `ae_localItoProcess_add`, `ae_predItoIntegral_add`: additivity of
@@ -445,3 +447,132 @@ theorem ito_product_rule_process_split :
 
 end ItoFormulaAdapted
 end MathFinLib
+
+namespace MathFinLib.ItoFormulaAdapted
+
+open MeasureTheory ProbabilityTheory Filter Topology Set
+open ItoIntegralL2 ItoIntegralLocalised AdaptedDrift LocalisationInMeasure ItoIntegralRiemannBridge
+open scoped NNReal
+
+/-- The continuous deterministic bank account has Lebesgue rate (q e^{qt}). -/
+theorem exp_eq_one_add_driftPath (q : ℝ) (t : ℝ≥0) :
+    Real.exp (q * t) = 1 + ∫ s in Ioc 0 t, q * Real.exp (q * s) ∂timeMeasure := by
+  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
+    (fun x ↦ q * Real.exp (q * x)), NNReal.coe_zero]
+  have hd (s : ℝ) : HasDerivAt (fun x ↦ Real.exp (q * x)) (q * Real.exp (q * s)) s := by
+    simpa [mul_comm] using (((hasDerivAt_id' s).const_mul q).exp)
+  have hc : Continuous fun s : ℝ ↦ q * Real.exp (q * s) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
+    (hc.intervalIntegrable _ _)]
+  simp
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+
+include hB hBcont in
+/-- Multiplying an Itô process by a deterministic exponential changes its rate from (b) to
+(e^{qt}(b + qX)) and its diffusion from (v) to (e^{qt}v). The finite-variation factor has
+zero diffusion, so the cross term of the Itô product rule vanishes. The original coefficients
+need continuous paths only on the horizon of the representation. -/
+theorem ae_exp_mul_of_ito_representation {X b v : ℝ≥0 → Ω → ℝ} {x₀ : ℝ}
+    (hb : IsStronglyPredictable (natFiltration hBmeas) b)
+    (hv : IsStronglyPredictable (natFiltration hBmeas) v)
+    (hbc : ∀ ω, ContinuousOn (fun t ↦ b t ω) (Icc 0 T))
+    (hvc : ∀ ω, ContinuousOn (fun t ↦ v t ω) (Icc 0 T))
+    (hX : ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
+      X t ω = x₀ + driftPath b t ω + predItoIntegral (μ := μ) T hBmeas hv t ω)
+    (q : ℝ) :
+    ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
+      Real.exp (q * t) * X t ω = x₀
+        + ∫ s in Ioc 0 t, Real.exp (q * s) * (b s ω + q * X s ω) ∂timeMeasure
+        + predItoIntegral (μ := μ) T hBmeas
+            ((isStronglyPredictable_deterministic hBmeas
+              (show Continuous (fun s : ℝ≥0 ↦ Real.exp (q * s)) by fun_prop)).mul hv) t ω := by
+  -- Stop the coefficients after the horizon to apply the process product rule.
+  let b' (t : ℝ≥0) := b (min t T)
+  let v' (t : ℝ≥0) := v (min t T)
+  have hb'a : StronglyAdapted (natFiltration hBmeas) b' :=
+    fun t ↦ (hb.stronglyAdapted (min t T)).mono (Filtration.mono _ (min_le_left _ _))
+  have hv'a : StronglyAdapted (natFiltration hBmeas) v' :=
+    fun t ↦ (hv.stronglyAdapted (min t T)).mono (Filtration.mono _ (min_le_left _ _))
+  have hb'c (ω : Ω) : Continuous fun t ↦ b' t ω :=
+    (hbc ω).comp_continuous (continuous_id.min continuous_const)
+      fun t ↦ ⟨zero_le, min_le_right t T⟩
+  have hv'c (ω : Ω) : Continuous fun t ↦ v' t ω :=
+    (hvc ω).comp_continuous (continuous_id.min continuous_const)
+      fun t ↦ ⟨zero_le, min_le_right t T⟩
+  let U := localItoProcess (μ := μ) T hBmeas hv'a hv'c x₀ b'
+  let e (t : ℝ≥0) (_ : Ω) := Real.exp (q * t)
+  let a (t : ℝ≥0) (ω : Ω) := q * e t ω
+  have hea (t : ℝ≥0) : StronglyMeasurable[natFiltration hBmeas t] (a t) :=
+    show StronglyMeasurable[natFiltration hBmeas t] (fun _ : Ω ↦ q * Real.exp (q * t)) from
+      stronglyMeasurable_const
+  have hec (ω : Ω) : Continuous fun t ↦ e t ω := by dsimp [e]; fun_prop
+  have hac (ω : Ω) : Continuous fun t ↦ a t ω := continuous_const.mul (hec ω)
+  let z : ℝ≥0 → Ω → ℝ := fun _ _ ↦ 0
+  have hza : StronglyAdapted (natFiltration hBmeas) z := fun _ ↦ stronglyMeasurable_const
+  have hzc (ω : Ω) : Continuous fun t ↦ z t ω := continuous_const
+  let E := localItoProcess (μ := μ) T hBmeas hza hzc 1 a
+  have hzero : ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T,
+      localItoIntegral (μ := μ) T hBmeas hza hzc t ω = 0 := by
+    refine ae_forall_eq_of_tendstoInMeasure
+      (ae_continuousOn_localItoIntegral hB T hBmeas hBcont hza hzc)
+      (ae_of_all _ fun _ ↦ continuousOn_const)
+      (fun _ ht ↦ tendstoInMeasure_riemannσ_localItoIntegral hB T hBmeas hBcont hza hzc ht.2)
+      fun t _ ↦ ?_
+    have hr : (fun n ↦ riemannσ (B := B) z t n) = fun _ (_ : Ω) ↦ (0 : ℝ) := by
+      funext n ω
+      simp [riemannσ, z]
+    rw [hr]
+    exact tendstoInMeasure_of_tendsto_ae (fun _ ↦ aestronglyMeasurable_const)
+      (ae_of_all _ fun _ ↦ tendsto_const_nhds)
+  have hE : ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T, E t ω = e t ω := by
+    filter_upwards [hzero] with ω hω t ht
+    simpa [E, localItoProcess, driftPath, e, a, hω t ht] using
+      (exp_eq_one_add_driftPath q t).symm
+  have hv'p := isStronglyPredictable_of_bdd_adapted_cont hBmeas hv'a hv'c
+  have hI := ae_predItoIntegral_congr hB T hBmeas hBcont hv (ae_of_all _ hvc)
+    hv'p (ae_of_all _ fun ω ↦ (hv'c ω).continuousOn)
+    (ae_of_all _ fun ω t ht ↦ by simp [v', min_eq_left ht.2])
+  have hU : ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T, U t ω = X t ω := by
+    filter_upwards [hX, hI, ae_predItoIntegral_eq_localItoIntegral hB T hBmeas hBcont hv'a hv'c]
+      with ω hω hi hl t ht
+    have hd : driftPath b' t ω = driftPath b t ω :=
+      setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by
+        simp [b', min_eq_left (hs.2.trans ht.2)]
+    rw [hω t ht, hi t ht, hl t ht]
+    simp [U, localItoProcess, hd]
+  have hEc := ae_continuousOn_localItoProcess hB T hBmeas hBcont hza hzc hac 1
+  have hUc := ae_continuousOn_localItoProcess hB T hBmeas hBcont hv'a hv'c hb'c x₀
+  have hprod := ito_product_rule_process hB T hBmeas hBcont hv'a hv'c hza hzc hb'a hb'c hea hac x₀ 1
+  have hpred := productIntegrand_isStronglyPredictable hB T hBmeas hBcont hv'a hv'c hza hzc
+    hb'a hb'c hea hac x₀ 1
+  have hep : IsStronglyPredictable (natFiltration hBmeas) e :=
+    isStronglyPredictable_deterministic hBmeas
+      (show Continuous (fun s : ℝ≥0 ↦ Real.exp (q * s)) by fun_prop)
+  have hprodI := ae_predItoIntegral_congr hB T hBmeas hBcont hpred
+    (by
+      filter_upwards [hEc, hUc] with ω hEc hUc
+      exact (hUc.mul (hzc ω).continuousOn).add (hEc.mul (hv'c ω).continuousOn))
+    (hep.mul hv) (ae_of_all _ fun ω ↦ (hec ω).continuousOn.mul (hvc ω))
+    (by
+      filter_upwards [hE] with ω hE t ht
+      change U t ω * z t ω + E t ω * v' t ω = e t ω * v t ω
+      simp [z, v', hE t ht, min_eq_left ht.2])
+  filter_upwards [hprod, hprodI, hU, hE] with ω hp hi hu he t ht
+  have hd : ∫ s in Ioc 0 t, (U s ω * a s ω + E s ω * b' s ω + v' s ω * z s ω)
+        ∂timeMeasure = ∫ s in Ioc 0 t, e s ω * (b s ω + q * X s ω) ∂timeMeasure := by
+    apply setIntegral_congr_fun measurableSet_Ioc
+    intro s hs
+    have hsT : s ∈ Icc 0 T := ⟨zero_le, hs.2.trans ht.2⟩
+    simp [a, z, b', hu s hsT, he s hsT, min_eq_left hsT.2]
+    ring
+  have h := hp t ht
+  change U t ω * E t ω = x₀ * 1
+    + (∫ s in Ioc 0 t, (U s ω * a s ω + E s ω * b' s ω + v' s ω * z s ω) ∂timeMeasure)
+    + _ at h
+  rw [hu t ht, he t ht, hd, hi t ht, mul_one, mul_comm (X t ω)] at h
+  exact h
+
+end MathFinLib.ItoFormulaAdapted

@@ -1,23 +1,24 @@
-// MathFinLib documentation site: theme, search, math, graphs, chart tooltips.
+// MathFinLib documentation site: menu, theme, search, math and filters. Every page reads without it.
 (() => {
   const base = document.body.dataset.base || "";
-  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const root = document.documentElement;
 
-  // ---------------------------------------------------------------- theme
+  // ---------------------------------------------------------------- theme (read in <head>)
   const themeBtn = document.getElementById("theme");
-  try {
-    const saved = localStorage.getItem("mf-theme");
-    if (saved) document.documentElement.dataset.theme = saved;
-  } catch (_) {}
-  const graphs = [];
   if (themeBtn) themeBtn.addEventListener("click", () => {
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-    const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-    const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    const next = (root.dataset.theme || (dark ? "dark" : "light")) === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
     try { localStorage.setItem("mf-theme", next); } catch (_) {}
-    graphs.forEach((g) => g.restyle());
   });
+
+  // ---------------------------------------------------------------- menu: close on Escape or outside
+  const menus = [...document.querySelectorAll("details.menu")];
+  const closeMenus = (but) => menus.forEach((m) => { if (m !== but) m.open = false; });
+  document.addEventListener("click", (e) => closeMenus(e.target.closest("details.menu")));
+  menus.forEach((m) => m.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { m.open = false; m.querySelector("summary").focus(); }
+  }));
 
   // ---------------------------------------------------------------- math
   const renderMath = (el) => {
@@ -28,21 +29,111 @@
       });
     }
   };
-  const mathReady = () => document.querySelectorAll("[data-math]").forEach(renderMath);
+  const mathReady = () => document.querySelectorAll("[data-math]").forEach((el) => {
+    const folded = el.closest("details:not([open])");     // typeset a closed entry when it opens
+    if (folded) folded.addEventListener("toggle", () => renderMath(el), { once: true });
+    else renderMath(el);
+  });
   if (document.readyState === "complete") mathReady(); else addEventListener("load", mathReady);
+
+  // ---------------------------------------------------------------- a link to a closed entry opens it
+  const openTarget = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); }
+  };
+  addEventListener("hashchange", openTarget);
+  openTarget();
+
+  // ---------------------------------------------------------------- filter a list in place
+  document.querySelectorAll("input[data-filter]").forEach((box) => {
+    const scope = document.querySelector(box.dataset.filter);
+    const items = [...scope.querySelectorAll("[data-text]")];
+    const sections = [...scope.querySelectorAll("section")];
+    const count = document.createElement("p");
+    count.className = "muted"; count.setAttribute("role", "status");
+    box.after(count);
+    box.addEventListener("input", () => {
+      const t = box.value.toLowerCase().trim();
+      let n = 0;
+      items.forEach((el) => { el.hidden = Boolean(t) && !el.dataset.text.includes(t); n += !el.hidden; });
+      sections.forEach((s) => { s.hidden = Boolean(t) && !s.querySelector("[data-text]:not([hidden])"); });
+      count.textContent = t ? (n ? `${n} shown` : "Nothing matches.") : "";
+    });
+  });
+
+  // ---------------------------------------------------------------- the corpus, filtered across areas
+  const form = document.getElementById("corpus-filter");
+  if (form) {
+    const out = document.getElementById("corpus-results");
+    const overview = document.getElementById("corpus-areas");
+    const { a, s, q } = form.elements;
+    const names = Object.fromEntries([...a.options].map((o) => [o.value, o.text]));
+    const statuses = Object.fromEntries([...s.options].map((o) => [o.value, o.text]));
+    let data = null, shown = 0, hits = [];
+    const make = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text) el.textContent = text;
+      return el;
+    };
+    const more = () => {
+      out.querySelector("button")?.remove();
+      hits.slice(shown, shown + 100).forEach((r) => {
+        const div = make("div", "entry");
+        const eid = make("div", "eid", `${r.i} · ${names[r.a]} · ${statuses[r.s] || r.s}`);
+        r.m.forEach((m) => {
+          const link = make("a", "", m.slice(m.lastIndexOf(".") + 1));
+          link.href = `${base}m/${m}.html`;
+          eid.append(" · ", link);
+        });
+        div.append(eid, make("div", "ename", r.n), make("p", "", r.d));
+        out.append(div);
+      });
+      shown = Math.min(shown + 100, hits.length);
+      if (shown < hits.length) {
+        const b = make("button", "more", `Show more (${hits.length - shown} left)`);
+        b.type = "button"; b.onclick = more;
+        out.append(b);
+      }
+    };
+    const apply = async () => {
+      const text = q.value.toLowerCase().trim();
+      const params = new URLSearchParams();
+      for (const [k, v] of [["a", a.value], ["s", s.value], ["q", text]]) if (v) params.set(k, v);
+      history.replaceState(null, "", params.size ? `?${params}` : location.pathname + location.hash);
+      out.textContent = "";
+      overview.hidden = params.size > 0;
+      if (!params.size) return;
+      try { data = data || await (await fetch(`${base}corpus.json`)).json(); }
+      catch (_) { out.textContent = "The entries could not be loaded. Open an area below."; overview.hidden = false; return; }
+      if (q.value.toLowerCase().trim() !== text) return;
+      hits = data.filter((r) => (!a.value || r.a === a.value) && (!s.value || r.s === s.value)
+        && (!text || `${r.i} ${r.n} ${r.d}`.toLowerCase().includes(text)));
+      shown = 0;
+      out.textContent = "";
+      out.append(make("p", "muted", hits.length === 1 ? "1 entry" : `${hits.length} entries`));
+      more();
+    };
+    const start = new URLSearchParams(location.search);
+    a.value = start.get("a") || ""; s.value = start.get("s") || ""; q.value = start.get("q") || "";
+    form.addEventListener("input", apply);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    if (start.size) apply();
+  }
 
   // ---------------------------------------------------------------- search
   const box = document.getElementById("q");
   const out = document.getElementById("results");
+  const status = document.getElementById("q-status");
   let rows = null, sel = -1, hits = [];
   const load = async () => rows || (rows = await (await fetch(base + "search.json")).json());
   const score = (r, terms, raw) => {
     const n = r.n.toLowerCase(), short = n.slice(n.lastIndexOf(".") + 1);
     let s = 0;
     for (const t of terms) {
-      if (!r.h.includes(t)) return -1;
       if (short === t) s += 100; else if (short.startsWith(t)) s += 40;
-      else if (n.includes(t)) s += 20; else s += 2;
+      else if (n.includes(t)) s += 20; else if (r.h.includes(t)) s += 2;
+      else return -1;
     }
     if (short === raw) s += 200;
     if (r.k === "theorem" || r.k === "def" || r.k === "structure") s += 3;
@@ -60,16 +151,20 @@
       out.append(a);
     });
     out.classList.toggle("open", hits.length > 0);
+    out.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
   };
   if (box && out) {
     box.addEventListener("input", async () => {
       const raw = box.value.trim().toLowerCase();
       const terms = raw.split(/\s+/).filter(Boolean);
-      if (!terms.length) { hits = []; show(); return; }
-      const all = await load();
+      if (!terms.length) { hits = []; status.textContent = ""; show(); return; }
+      let all;
+      try { all = await load(); } catch (_) { status.textContent = "Search could not be loaded."; return; }
+      if (box.value.trim().toLowerCase() !== raw) return;
       hits = all.map((r) => [score(r, terms, raw), r]).filter(([s]) => s >= 0)
         .sort((a, b) => b[0] - a[0]).slice(0, 40).map(([, r]) => r);
       sel = hits.length ? 0 : -1; show();
+      status.textContent = hits.length ? `${hits.length} results, use the arrow keys` : "No results";
     });
     box.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") { sel = Math.min(sel + 1, hits.length - 1); show(); e.preventDefault(); }
@@ -78,138 +173,10 @@
       else if (e.key === "Escape") { box.blur(); out.classList.remove("open"); }
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "/" && document.activeElement !== box && !/input|textarea/i.test(document.activeElement.tagName)) {
+      if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) {
         box.focus(); e.preventDefault();
       }
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".search")) out.classList.remove("open"); });
   }
-
-  // ---------------------------------------------------------------- tooltips
-  const tip = document.createElement("div"); tip.className = "tip"; document.body.append(tip);
-  const moveTip = (x, y) => {
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = Math.min(x + 14, innerWidth - w - 8) + scrollX + "px";
-    tip.style.top = Math.min(y + 14, innerHeight - h - 8) + scrollY + "px";
-  };
-  const showTip = (htmlText, x, y) => { tip.innerHTML = htmlText; tip.style.display = "block"; moveTip(x, y); };
-  const hideTip = () => { tip.style.display = "none"; };
-  document.querySelectorAll("[data-tip]").forEach((el) => {
-    el.addEventListener("mousemove", (e) => showTip(el.dataset.tip, e.clientX, e.clientY));
-    el.addEventListener("mouseleave", hideTip);
-  });
-
-  // ---------------------------------------------------------------- graphs
-  if (!window.cytoscape) return;
-  if (window.cytoscapeDagre) cytoscape.use(cytoscapeDagre);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  const palette = () => ({
-    ink: css("--ink"), ink2: css("--ink-2"), muted: css("--muted"), line: css("--line"), axis: css("--axis"),
-    surface: css("--surface"), s1: css("--s1"), s2: css("--s2"), s3: css("--s3"), good: css("--good"),
-    accent: css("--accent"),
-  });
-  const layerColor = (p, layer) => ({ roots: p.s1, trunk: p.s2, limbs: p.s3 }[layer] || p.muted);
-
-  const styleFor = (kind, p) => {
-    const common = [
-      { selector: "node", style: {
-          "label": "data(label)", "color": p.ink, "font-family": "system-ui, -apple-system, Segoe UI, sans-serif",
-          "font-size": 11, "text-wrap": "wrap", "text-max-width": 150, "text-valign": "bottom", "text-margin-y": 5,
-          "background-color": p.muted, "border-width": 2, "border-color": p.surface, "width": 14, "height": 14,
-          "min-zoomed-font-size": 6 } },
-      { selector: "edge", style: {
-          "width": 1, "line-color": p.axis, "target-arrow-color": p.axis, "target-arrow-shape": "triangle",
-          "arrow-scale": 0.7, "curve-style": "bezier", "opacity": 0.8 } },
-      { selector: ".faded", style: { "opacity": 0.12 } },
-      { selector: "node.hi", style: { "border-color": p.ink, "border-width": 2.5 } },
-      { selector: "edge.hi", style: { "line-color": p.ink2, "target-arrow-color": p.ink2, "opacity": 1, "width": 2 } },
-    ];
-    if (kind === "map") return common.concat([
-      { selector: "node", style: {
-          "width": "data(sz)", "height": "data(sz)", "background-color": (n) => layerColor(p, n.data("layer")),
-          "font-size": 14, "font-weight": 600, "text-valign": "bottom", "text-margin-y": 6,
-          "text-background-color": p.surface, "text-background-opacity": 0.85, "text-background-padding": 2,
-          "text-background-shape": "round-rectangle", "text-max-width": 140 } },
-      { selector: "edge", style: { "width": "data(ew)", "curve-style": "bezier", "opacity": 0.45,
-          "arrow-scale": 0.7 } },
-    ]);
-    const wFor = (n) => Math.min(String(n.data("label")).length * 6.6, 150) + 20;
-    const hFor = (n) => Math.ceil(String(n.data("label")).length * 6.6 / 150) * 15 + 14;
-    return common.concat([
-      { selector: "node", style: { "shape": "round-rectangle", "width": wFor, "height": hFor,
-          "text-valign": "center", "text-halign": "center", "text-margin-y": 0, "text-max-width": 150,
-          "background-color": p.surface, "border-color": p.axis, "border-width": 1.5, "font-size": 11.5,
-          "min-zoomed-font-size": 4 } },
-      { selector: "node.proved", style: { "border-color": p.good, "border-width": 2 } },
-      { selector: "node.upstream", style: { "border-color": p.s1, "border-width": 2 } },
-      { selector: "node.frontier", style: { "border-style": "dashed", "border-color": p.muted, "color": p.ink2 } },
-      { selector: "node.center", style: { "background-color": p.accent, "color": p.surface, "border-color": p.accent,
-          "font-weight": 600 } },
-      { selector: "node.roots", style: { "border-color": p.s1, "border-width": 2 } },
-      { selector: "node.trunk", style: { "border-color": p.s2, "border-width": 2 } },
-      { selector: "node.limbs", style: { "border-color": p.s3, "border-width": 2 } },
-      { selector: "edge", style: { "curve-style": "bezier", "arrow-scale": 0.6 } },
-    ]);
-  };
-
-  document.querySelectorAll("[data-graph]").forEach((el) => {
-    const spec = JSON.parse(document.getElementById(el.dataset.graph).textContent);
-    const kind = spec.kind || "dag";
-    const p0 = palette();
-    const elements = spec.nodes.map((n) => ({ data: n, classes: n.cls || "" }))
-      .concat(spec.edges.map((e, i) => ({ data: Object.assign({ id: "e" + i }, e), classes: e.cls || "" })));
-    const ring = { roots: 3, trunk: 2, limbs: 1 };
-    const layout = kind === "map"
-      ? { name: "concentric", animate: false, padding: 30, minNodeSpacing: 34, startAngle: 3.4,
-          concentric: (n) => ring[n.data("layer")] || 1, levelWidth: () => 1, avoidOverlap: true }
-      : { name: window.cytoscapeDagre ? "dagre" : "breadthfirst", rankDir: spec.rankDir || "LR",
-          nodeSep: 10, rankSep: 56, edgeSep: 6, padding: 20, directed: true };
-    const cy = cytoscape({ container: el, elements, style: styleFor(kind, p0), layout,
-      minZoom: 0.15, maxZoom: 3, boxSelectionEnabled: false });
-    graphs.push({ restyle: () => cy.style(styleFor(kind, palette())) });
-
-    // a layered graph gets the height that shows it at a readable scale, not a fixed box
-    const fitBox = () => {
-      if (kind !== "map") {
-        const bb = cy.elements().boundingBox();
-        const z = Math.min(1, (el.clientWidth - 40) / Math.max(bb.w, 1));
-        el.style.height = Math.round(Math.max(180, Math.min(1500, bb.h * z + 60))) + "px";
-        cy.resize();
-      }
-      cy.fit(undefined, 24);
-      if (cy.zoom() > 1.1) { cy.zoom(1.1); cy.center(); }
-    };
-    fitBox();
-
-    // hover: neighbourhood highlight + tooltip
-    cy.on("mouseover", "node", (e) => {
-      const n = e.target, hood = n.closedNeighborhood();
-      cy.elements().not(hood).addClass("faded"); hood.addClass("hi");
-      const d = n.data();
-      const lines = [`<b>${esc(d.full || d.label)}</b>`];
-      if (d.info) lines.push(esc(d.info));
-      const oe = e.originalEvent; if (oe) showTip(lines.join("<br>"), oe.clientX, oe.clientY);
-      el.style.cursor = d.url || spec.panel ? "pointer" : "default";
-    });
-    cy.on("mousemove", "node", (e) => { const oe = e.originalEvent; if (oe) moveTip(oe.clientX, oe.clientY); });
-    cy.on("mouseout", "node", () => { cy.elements().removeClass("faded hi"); hideTip(); el.style.cursor = "default"; });
-    cy.on("tap", "node", (e) => {
-      const d = e.target.data();
-      if (spec.panel) {
-        const side = document.getElementById(spec.panel);
-        const card = document.getElementById("bp-" + d.id);
-        if (side && card) {
-          side.innerHTML = card.innerHTML; renderMath(side);
-          side.scrollIntoView({ block: "nearest", behavior: "smooth" }); return;
-        }
-      }
-      if (d.url) location.href = base + d.url;
-    });
-
-    // tools
-    const tools = document.createElement("div"); tools.className = "graph-tools";
-    const fit = document.createElement("button"); fit.textContent = "fit"; fit.onclick = fitBox;
-    tools.append(fit); el.append(tools);
-  });
 })();

@@ -58,5 +58,10 @@ Five of them matter most.
 4. The verification ledger records what each corpus entry last verified under; after any `MathFinLib/` or benchmark edit, run `python3 -m tools.verify.ledger status`.
 5. Take no hard-to-reverse action (pushing, merging, deleting, force operations, spending shared compute) without the maintainer's say-so.
 
+Every major foundational result needs a worked client under
+`MathFinLibExamples/Applications/` that imports the umbrella and uses the result to prove
+a further claim. Update the aggregate import and describe the inputs and limits. See
+`CLAUDE.md` for the compiled checks across all areas.
+
 Lean runs are memory-heavy: one Lean-loaded process at a time, and Docker images are built by CI,
 not locally; `CLAUDE.md` has the commands.

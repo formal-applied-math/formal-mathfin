@@ -120,8 +120,8 @@ theorem ae_unreflected_zero (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltrat
     Lp.coeFn_zero ℝ 2 μ] with ω hd hi hz
   have h0 : itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z) 0 ω = 0 := by
     refine hi.trans ?_
-    have hz0 : CommonProcessGeneral.itoProcessCLM hf T 0 hBmeas (lipComp T hBmeas σ Lσ hσ Z) = 0 :=
-      CommonProcessGeneral.itoProcessCLM_zero_time hf T hBmeas _
+    have hz0 : CommonProcessGeneral.itoProcessCLM hf T 0 (lipComp T hBmeas σ Lσ hσ Z) = 0 :=
+      CommonProcessGeneral.itoProcessCLM_zero_time hf T _
     rw [hz0]
     exact hz
   unfold unreflected

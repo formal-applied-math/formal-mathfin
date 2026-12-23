@@ -22,6 +22,8 @@ Record shape (one per declaration)::
      "line": 42, "private": false, "doc": "…" | null, "type": "∀ …",
      "type_hash": "1234…", "type_uses_mathfin": true,
      "type_uses": ["MathFinLib.bar", …], "uses": ["MathFinLib.bar", …], "attrs": ["simp", …]}
+
+Application records also carry ``value_uses`` and Lean's transitive ``axioms``.
 """
 
 from __future__ import annotations
@@ -48,8 +50,9 @@ class IndexedDecl:
     type_uses_mathfin: bool
     uses: tuple[str, ...]
     attrs: tuple[str, ...]
-    # Older indexes did not distinguish a statement from its proof.
     type_uses: tuple[str, ...] | None = None
+    value_uses: tuple[str, ...] | None = None
+    axioms: tuple[str, ...] | None = None
 
     @property
     def path(self) -> str:
@@ -75,13 +78,14 @@ def _user_name(name: str) -> str:
 class DeclIndex:
     toolchain: str
     decls: dict[str, IndexedDecl] = field(default_factory=dict)
+    revision: str | None = None
 
     # ------------------------------------------------------------- loading
 
     @classmethod
     def load(cls, path: str | Path) -> DeclIndex:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        idx = cls(toolchain=data.get("toolchain", ""))
+        idx = cls(toolchain=data.get("toolchain", ""), revision=data.get("revision"))
         for r in data["decls"]:
             d = IndexedDecl(
                 name=r["name"], kind=r["kind"], module=r["module"], line=r.get("line", 0),
@@ -89,9 +93,16 @@ class DeclIndex:
                 type_hash=str(r["type_hash"]), type_uses_mathfin=r.get("type_uses_mathfin", True),
                 type_uses=tuple(r["type_uses"]) if "type_uses" in r else None,
                 uses=tuple(r.get("uses", ())), attrs=tuple(r.get("attrs", ())),
+                value_uses=tuple(r["value_uses"]) if "value_uses" in r else None,
+                axioms=tuple(r["axioms"]) if "axioms" in r else None,
             )
             idx.decls[d.name] = d
         return idx
+
+    def require_revision(self, expected: str) -> None:
+        if self.revision != expected:
+            raise ValueError(f"expected index from revision {expected}, "
+                             f"found {self.revision or 'no recorded revision'}")
 
     # ------------------------------------------------------------- graph
 

@@ -103,41 +103,13 @@ private theorem sharedCashFlow_deterministicCost
   let B := cashFlowValueMultiplier (fun j => (1 + a j) * (1 + g j) / (1 + k j) - 1) b (i + 1) T
   have hW : W (i + 1) =ᵐ[Q] B • CF (i + 1) :=
     valuation_proportional_to_cashFlow htarget hQ (hknown _ hi) hgQ hterminalW hi
-  have hpay : CF (i + 1) + W (i + 1) =ᵐ[Q] (1 + B) • CF (i + 1) := by
-    filter_upwards [hW] with ω hw
-    change W (i + 1) ω = B * CF (i + 1) ω at hw
-    change CF (i + 1) ω + W (i + 1) ω = (1 + B) * CF (i + 1) ω
-    rw [hw]
-    ring
-  have hpPay : P[CF (i + 1) + W (i + 1) | F i] =ᵐ[P]
-      (1 + B) • P[CF (i + 1) | F i] :=
-    (condExp_congr_ae (m := F i) (hequiv.ac'.ae_le hpay)).trans (condExp_smul _ _ _)
-  have hqPay : Q[CF (i + 1) + W (i + 1) | F i] =ᵐ[Q]
-      (1 + B) • Q[CF (i + 1) | F i] :=
-    (condExp_congr_ae (m := F i) hpay).trans (condExp_smul _ _ _)
+  have hres : W (i + 1) =ᵐ[Q] B • CF (i + 1) + (0 : Ω → ℝ) := by
+    simpa only [add_zero] using hW
   have hc := condExp_cashFlow_riskNeutral_eq_subjective hequiv (hV i hi)
     (hA i hi) (hsource.gross_ne_zero i hi) (onePeriodGrossValue hsource hi) (hq i hi)
-  apply (return_iff_grossValue (hequiv.ac'.ae_le (htarget.value_ne_zero i hi))).mpr
-  filter_upwards [hpPay, hequiv.ac'.ae_le hqPay, hequiv.ac'.ae_le hc,
-    hequiv.ac'.ae_le (onePeriodGrossValue htarget hi)] with ω hp hq' hc' hw
-  change (P[CF (i + 1) + W (i + 1) | F i]) ω = (1 + B) * (P[CF (i + 1) | F i]) ω at hp
-  change (Q[CF (i + 1) + W (i + 1) | F i]) ω = (1 + B) * (Q[CF (i + 1) | F i]) ω at hq'
-  change (Q[CF (i + 1) | F i]) ω =
-    ((1 + a i) / (1 + k i)) * (P[CF (i + 1) | F i]) ω at hc'
-  change (1 + b i) * W i ω = (Q[CF (i + 1) + W (i + 1) | F i]) ω at hw
-  change (1 + ((1 + k i) * (1 + b i) / (1 + a i) - 1)) * W i ω =
-    (P[CF (i + 1) + W (i + 1) | F i]) ω
-  rw [hq', hc'] at hw
-  rw [hp]
-  have hcross : (1 + k i) * ((1 + b i) * W i ω) =
-      (1 + a i) * ((1 + B) * (P[CF (i + 1) | F i]) ω) := by
-    rw [hw]
-    field_simp [hsource.gross_ne_zero i hi]
-  calc
-    _ = ((1 + k i) * ((1 + b i) * W i ω)) / (1 + a i) := by ring
-    _ = _ := by
-      rw [hcross]
-      field_simp [ha i hi]
+  simpa using costOfCapital_residual_adjustment hequiv (hsource.gross_ne_zero i hi) (ha i hi)
+    (hequiv.ac'.ae_le (htarget.value_ne_zero i hi)) (hP (i + 1) hi) (hQ (i + 1) hi)
+    (integrable_zero _ _ _) (integrable_zero _ _ _) hres hc (onePeriodGrossValue htarget hi)
 
 section Taxed
 
