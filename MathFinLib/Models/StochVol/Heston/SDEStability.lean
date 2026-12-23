@@ -120,7 +120,7 @@ theorem norm_sq_l2ItoProcessLp_sub_le (x₀ : ℝ)
   have hg := Volterra.gronwall_timeMeasure (u := fun t ↦ bandEnergy T t hBmeas Δ)
     (A := 2 * T * ‖γ - γ'‖ ^ 2)
     (C := 2 * T * c ^ 2) (M := ‖Δ‖ ^ 2) (by positivity) (by positivity)
-    (integrable_bandEnergy T hBmeas Δ) (fun t _ => bandEnergy_le_norm_sq T t hBmeas Δ) hu T le_rfl
+    (integrable_bandEnergy T hBmeas Δ T) (fun t _ => bandEnergy_le_norm_sq T t hBmeas Δ) hu T le_rfl
   rwa [← norm_sq_eq_bandEnergy] at hg
 
 end Stability

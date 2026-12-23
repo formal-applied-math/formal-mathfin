@@ -879,6 +879,35 @@
         "formalization_status": "full",
         "formalization_scope": "Finite time horizon and finite-dimensional discounted asset space with an equivalent martingale measure. The discounted reward is adapted and integrable. Maturity remains eligible for signed rewards. The portfolio and consumption identities are statewise under the terminal-information support assumption."
       }
+    },
+    {
+      "id": "mf-robust-american-price",
+      "name": "The Supremum of the American Prices over a Nondominated Family of Laws",
+      "description": "M is a nonempty family of probability laws on a standard Borel space with the three properties of measurable dynamic programming: for each time t and state ω a set of laws that are still possible, each carried by the events of time t that contain ω, with an analytic graph, stable under conditioning and under pasting. No law need dominate the others. Let A be a market whose information is the right-continuous version of a filtration of countably generated σ-algebras, and g an American claim whose deflated exercise values are optional, integrable at each stopping time up to T under each law, and bounded above in expectation. Then one process V lies above the exercise values, is optional for the right-continuous version of the completed filtration, is a strong supermartingale under every law, and equals, at each stopping time and under each law, the essential supremum of the conditional expectations of the exercise values at later stopping times, over the laws that agree with that law on the past. The supremum over the laws of the expectation of V_0 equals the supremum over the laws of the American prices of the claim. The paths of the exercise values may be irregular, for example for a claim that is payable on some dates only.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.RobustAmericanPrice\n\nopen MeasureTheory Set MathFinLib MathFinLib.Contracts\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem robust_american_price {ι Ω : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]\n    {𝓕 : Filtration ℝ≥0 mΩ} (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t))\n    (A : Market ι Ω) (hA : A.𝓕 = 𝓕₊) (M : ConditionalLaws 𝓕) (hne : M.laws.Nonempty)\n    {T : ℝ≥0} {g : ℝ≥0 → Payoff ι}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ A.exerciseValue g p.1 p.2)\n    (hi : ∀ Q ∈ M.laws, ∀ τ ∈ stoppingTimes 𝓕₊ 0 T,\n      Integrable (fun ω ↦ A.exerciseValue g (τ ω) ω) Q) {C : ℝ}\n    (hC : ∀ Q ∈ M.laws, ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, A.exerciseValue g (τ ω) ω ∂Q ≤ C) :\n    ∃ (V : ℝ≥0 → Ω → ℝ) (v : ℝ), (∀ t ω, A.exerciseValue g t ω ≤ V t ω) ∧\n      (Measurable[optionalSigmaAlgebra M.completedFiltration₊] fun p : ℝ≥0 × Ω ↦ V p.1 p.2) ∧\n      (∀ Q ∈ M.laws, ∀ τ, ∀ hτ : τ ∈ stoppingTimes A.𝓕 0 T,\n        IsEssSup Q {X | ∃ Q' ∈ M.laws, (∀ B, MeasurableSet[hτ.1.measurableSpace] B → Q' B = Q B) ∧\n          ∃ ρ ∈ stoppingTimes A.𝓕 0 T, τ ≤ ρ ∧\n            X = Q'[fun ω ↦ A.exerciseValue g (ρ ω) ω | hτ.1.measurableSpace]}\n          fun ω ↦ V (τ ω) ω) ∧\n      (∀ Q ∈ M.laws, IsStrongSupermartingale A.𝓕 T V Q) ∧\n      IsLUB ((fun Q ↦ A.americanPrice Q g T) '' M.laws) v ∧\n      IsLUB ((fun Q ↦ ∫ ω, V 0 ω ∂Q) '' M.laws) v := by\n  obtain ⟨V, h1, hV, h1', h2, -, h3, h4⟩ := A.exists_isSnellEnvelope_exerciseValue hA h𝓕 M hne\n    (T := T) (g := g) ⟨hξ, fun Q hQ τ hτ ↦ hi Q hQ τ hτ, C, by\n      rintro _ ⟨Q, hQ, τ, hτ, rfl⟩\n      exact hC Q hQ τ hτ⟩\n  exact ⟨V, _, h1, h1', hV, h2, h3, h4⟩\n"
+      },
+      "metadata": {
+        "reference": "Z. Liu, Robust Hedging of American Options with Irregular Payoffs, preprint, GitHub, December 2026, Theorem 1.1, on the space of càdlàg paths; for càdlàg payoffs M. Rodrigues, Robust Hedging of American Options via Aggregated Snell Envelopes, arXiv:2506.14553 (2025), Theorem 2.3",
+        "citations": [
+          {
+            "key": "Liu2026IrregularAmerican",
+            "locator": "Theorem 1.1, on the space of càdlàg paths; first public written account (preprint, proof not checked here)"
+          },
+          {
+            "key": "Rodrigues2025",
+            "locator": "Assumption 2.2 and Theorem 2.3; stated there for càdlàg payoffs on the space of càdlàg paths"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, by axknxla, later than Liu's preprint and independent of it. The theorem gives the value of the optimal stopping problem in the worst case. It does not show that a seller can hedge the claim for this value under every law (Liu, Theorem 1.2, states this for saturated families of σ-martingale measures with dominating diffusion), and the laws are not required to be pricing measures of the market. Lives in MathFinLib/Pricing/RobustAmericanPrice.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

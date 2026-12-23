@@ -139,6 +139,40 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-23 — corpus 1433, modules 1679 — the Zakai equation, robust Snell envelopes and Schrödinger potentials
+
+Three independent reviews split the eight lenses over the 20 entries and the new modules of six pull
+requests by axknxla (#925, #928, #935, #943, #945, #946), among them the Lean proofs for MF-OP-004,
+MF-OP-012 and the aggregation half of MF-OP-010. The findings below were fixed on this branch unless
+they appear under next work. No statement was found to say something false.
+
+- **Credit.** Zhouding Liu's preprints are the first public written accounts of the three answers. The
+  Lean proofs are by axknxla, later and independent. The records, the entries, the map and the modules
+  say so in the same words, and that the proofs in the preprints were not checked here.
+- **First principles.** The moving-frame identity asked for a path of finite variation that follows from
+  the first hypothesis. The hypothesis is gone. The entry on the American price dropped the property
+  that makes the process a Snell envelope at every stopping time. It states it now.
+- **Concept clarity.** About a dozen sentences left out a hypothesis that the theorem has: nonempty families,
+  countably many assets, laws relative to which entropy is finite, schedules of finite variation, the
+  means that a smile must have.
+- **Mathlib and BrownianMotion.** An optional time is a stopping time of the right-continuous filtration
+  (`isOptional_iff_isStoppingTime_rightCont`). The library had both notions and no link.
+- **Proof economy.** The dyadic time after a random time was defined twice, with the same two bounds.
+  One definition is left (`dyadicAfter`), and the older proof of thirty lines is ten.
+- **Architecture.** The map tagged a corollary of the closedness theorem that no proof uses. It tags the
+  theorem that the calibration uses, `exists_change_tendsto_measurable`.
+- **Register.** The lemmas on optional processes are named `isOptionalProcess_*`, apart from those on
+  optional times.
+- **Elegance.** The energy identity for the Zakai equation removes the whole control by a moving frame,
+  so the jump times never enter. It is the argument to imitate.
+
+### Next work in order
+
+1. An explicit solution of the Zakai equation, and one notion of an Itô process. [#948]
+2. A path space that satisfies the rules of a concatenation, and a worked exponential hedge on an
+   infinite space. [#948]
+3. Shorter proofs of the kernel estimates, and one heat kernel. [#948]
+
 ## 2026-12-23 — corpus 1413, modules 1636 — Lipschitz equations, ruin bounds, Carr–Madan and tranche correlation
 
 Three independent reviews split the eight lenses over the 16 entries and the new modules of six pull

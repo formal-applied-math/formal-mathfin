@@ -615,6 +615,275 @@ evaluation, and the call price in the Heston and Bates models. The library has t
 characteristic functions at real frequencies only, and the formula needs a moment of order `1 + a`
 and the transform on the line `Re z = 1 + a`.
 
+### Uniqueness for the Zakai equation with a singular control (2026-12-23)
+
+Two `full` entries in benchmarks/stochastic_calculus.json, `mf-zakai-uniqueness-singular-control`
+and `mf-zakai-density-bound`. New folder `Probability/Filtering` (`SmoothedEnergy`,
+`KernelEstimate`, `EnergyIdentity`, `ZakaiEquation`, `ZakaiUniqueness`), with
+`Analysis/FiniteMeasureFamily`, `Analysis/MovingFrame` and `Gaussian/GaussianKernel` that it uses.
+The stochastic calculus is that of the section on integration by parts below. The first entry
+answers the question of MF-OP-012, which is uniqueness when the jump times of the control
+accumulate.
+
+A signal is moved by a control with paths of finite variation, such as dividends or interventions,
+and is seen only through a noisy observation. Its unnormalised conditional law solves the Zakai
+equation. Calvia and Ferrari (2022) derive the equation and prove that the filter is its only
+solution when the jump times of the control do not accumulate. They leave accumulating jump times
+open. The first public written account of a proof in that case is Zhouding Liu's (preprint dated 19
+December 2026, on GitHub since 18 December UTC). We did not check it. The Lean proof is by axknxla,
+later and independent.
+
+Proved, for every adapted right-continuous control with paths of finite variation, coefficients that
+are jointly measurable, adapted and bounded, with drift and volatility Lipschitz in space, and an
+initial law with a square integrable density:
+
+- Two solutions with values in the finite measures agree almost surely at all times of `[0, T]`
+  (`MathFinLib.ae_forall_eq_of_isZakaiSolution`).
+- At each time a solution has almost surely a density, and the expected squared `L²` norm of the
+  density is at most `‖p₀‖² exp(M t)` with an explicit `M`
+  (`MathFinLib.density_of_isZakaiSolution`).
+
+The equation, the setting and the density argument are those of Calvia and Ferrari. The smoothing
+estimate is that of Kurtz and Xiong (1999), as used by Calvia and Ferrari in Proposition 4.4. The
+step for accumulating jump times is short, and it is in Liu's preprint: a jump of the control
+translates the solution, a translation does not change the `L²` norm, and so the control drops out
+of the energy identity. In Lean the control is removed at one frequency at a time by the factor
+`exp(-i⟨l, ν_t⟩)` (`MathFinLib.movingFrame`), and the energy identity is integrated over the
+frequencies.
+
+The definition of a solution assumes that the integrands `ζ_{s-}(φ g_j)` are predictable with square
+integrable paths. This holds when `g` does not depend on the outcome
+(`MathFinLib.pathwiseSquareIntegrable_integral_leftLimit`).
+
+Xiong, Xu and Yang (2026, Theorem 3.6) prove uniqueness when the coefficients depend on the path of
+the observation. After moving a solution back by the control their theorem would ask for bounded
+derivatives in space of the coefficients up to order `⌊d/2⌋ + 4` and a locally bounded moment of
+order `d + 4`. They do not mention singular controls.
+
+In dimension one, a finite law moved by a right-continuous path of finite variation solves the
+equation without drift, volatility and observation
+(`MathFinLib.integral_shift_eq_add_zakaiControl`), so the definition has solutions when the jump
+times accumulate.
+
+Not proved: that the unnormalised filter solves the equation, which is Theorem 3.4 of the source.
+The filter is not defined, so `def:zakai-equation` stays on the frontier. Not proved either: that
+the densities form a right-continuous process with left limits in `L²`, which the source states and
+Theorem 1.1 of Liu's preprint states for every control, and uniqueness without a square integrable
+initial density.
+
+The [worked example](../MathFinLibExamples/Applications/AccumulatingPayouts.lean) is a lender's view
+of the unseen cash of a firm whose payout dates pile up at the end of the year. Two desks that solve
+the equation agree. Without business risk and without reports the only solution is the first
+estimate moved down by the amount paid.
+
+### Integration by parts for an Itô process and a path of finite variation (2026-12-23)
+
+One `full` entry in benchmarks/stochastic_calculus.json, `mf-ito-by-parts-finite-variation`. Modules
+`Probability/Analysis/` (`VectorMeasurePrimitive`, `BoundedVariationPath`) and
+`Probability/Brownian/Ito/Filtered/` (`ItoHorizon`, `FiniteMeanEnergy`, `ItoSecondMoment`,
+`IntegrationByParts`, `ItoProcess`).
+
+`FiniteVariationIntegral` integrates against continuous paths. Here the integrator is a
+right-continuous path `v` of finite variation on the half-line. It may jump, and the jump times may
+accumulate. The integral is Mathlib's, against the Stieltjes vector measure of the path. For a
+continuous path of finite variation on the half-line and a predictable integrand with locally bounded
+paths both integrals agree (`IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure`).
+
+The result is classical. Karatzas and Shreve (§3.3) have it for continuous semimartingales, Jacod
+and Shiryaev for semimartingales with jumps.
+
+Proved:
+
+- Integration by parts. For an Itô process `X` with drift and integrands of finite mean energy and
+  an adapted `v` that is bounded by a constant, `v_t X_t - ∫ X dv` is an Itô process with drift `v
+  α` and integrands `v_{s-} γⱼ` (`isItoProcess_mul_sub_integral`).
+- The chain rule for a function of such a path, for the path and for its measure
+  (`setIntegral_differenceQuotient`, `vectorMeasure_comp_eq_withDensity`), and the splitting of an
+  integral into the jumps and the rest (`hasSum_leftJumpSet`).
+- The mean and the second moment of an Itô process with a deterministic initial value
+  (`IsItoProcess.integral_eq`, `IsItoProcess.integral_sq`).
+
+Not covered: integrators of locally finite variation that are not of finite variation on the whole
+half-line, unbounded `v`, and semimartingales `X` with jumps. The equality holds almost surely at
+each time, not at all times at once.
+
+The [worked example](../MathFinLibExamples/Applications/BlockTradeExecution.lean) sells a block
+under permanent linear price impact. The price without the order has no drift and integrands of
+finite mean energy. Then every bounded, adapted, right-continuous schedule of finite variation from
+`q` to `0`, blocks included, has the expected proceeds `q c - κ q² / 2`. A block is paid the average
+of the price before and after it. The schedule sets the variance.
+
+### One Snell envelope for a nondominated family of laws (2026-12-23)
+
+Five `full` entries: `mf-robust-snell-aggregation`, `mf-snell-envelope-irregular-reward`,
+`mf-snell-envelope-one-law-discrete` and `mf-snell-envelope-all-martingale-laws` in
+benchmarks/stochastic_foundations.json, and `mf-robust-american-price` in
+benchmarks/american_options.json. Eleven modules, most of them in
+`Probability/Martingales/RobustSnell`.
+
+- For a nonempty family of laws with conditional laws on a standard Borel space, a filtration of
+  countably generated σ-algebras, and a reward that is optional for `𝓕₊`, integrable at each
+  stopping time under each law and bounded above in expectation, one process is the Snell envelope
+  under every law (`MathFinLib.exists_isSnellEnvelope`). No law need dominate the others, and the
+  paths of the reward need no regularity. Rodrigues (arXiv 2506.14553, Theorem 2.3) has this for
+  càdlàg rewards on the space of càdlàg paths. For rewards that are optional for `𝓕₊` the first
+  public written account is Zhouding Liu's (preprint of December 2026, Theorem 1.1), on the same
+  space; we did not check its proof. The Lean proof is by axknxla, later and independent. It is
+  stated for any standard Borel space. That it contains Liu's theorem is not proved. For
+  right-continuous rewards the envelope is càdlàg (`exists_isSnellEnvelope_isCadlag`).
+- All martingale laws of countably many nonnegative right-continuous prices are such a family
+  (`ConditionalLaws.ofMartingale`). These are true martingale laws, not local ones, and the prices at
+  time zero are not fixed.
+- The two special cases: one law (`exists_isSnellEnvelope_of_measure`), and one law in discrete
+  time, where the envelope is the library's `snellEnvelope` (`isSnellEnvelope_snellEnvelope`).
+- In a market the supremum over the laws of the expected initial envelope is the supremum of the
+  American prices (`Market.exists_isSnellEnvelope_exerciseValue`).
+
+The reward is optional for the raw right-continuous filtration `𝓕₊`, and the envelope is optional
+for the completed filtration `𝓖₊`. The theorem does not cover rewards that are optional for `𝓖₊`
+only. For those a second preprint of Liu (22 December 2026, Theorem 1.1) states a counterexample. The
+horizon is finite. The conditions on the family are hypotheses. They are proved for one law, for all
+martingale laws, and for shifted laws on a space with a concatenation and a shift that satisfy five
+rules. These rules are not checked for the Skorokhod space, and the family of the semimartingale
+laws with prescribed characteristics (a volatility between two bounds) is not constructed.
+
+This is the aggregation half of MF-OP-010. The superhedging duality is not in Lean. Liu's first
+preprint states it for saturated families of σ-martingale measures with dominating diffusion
+(Theorem 1.2), so the record of the problem is `resolution_reported`.
+
+### Analytic selection and one step of a robust dynamic programme (2026-12-23)
+
+Two `full` entries in benchmarks/stochastic_foundations.json: `mf-analytic-selection` and
+`mf-robust-dynamic-programming-step`. Four modules in `Probability/Analysis`.
+
+- An analytic subset of `X × Y`, for any measurable space `X` and a standard Borel space `Y`,
+  contains the graph of a universally measurable map over its projection
+  (`MeasureTheory.IsMeasurableAnalytic.exists_selection`). The library had the case of a Borel map
+  between standard Borel spaces, and BrownianMotion has a selection outside a null set of one law.
+- Upper semianalytic functions, their integrals against a law that varies, and the upper expectation
+  over an analytic set of laws, with an `ε`-optimal universally measurable choice of laws
+  (`MeasureTheory.exists_selection_upperExpectation`).
+- The probability laws on a standard Borel space form a standard Borel space for the σ-algebra of
+  the evaluations (`MeasureTheory.standardBorelSpace_probabilityMeasure`). That this is the Borel
+  σ-algebra of the weak topology is not proved.
+
+The mathematics is in Bertsekas and Shreve (1978), chapter 7. In Proposition 7.49 and in the
+`ε`-optimal part of Proposition 7.50 their selections are measurable for the σ-algebra generated by
+the analytic sets, which is more than universal measurability. The integral of a function that is only universally measurable is not treated, and choices made at
+several dates are not composed into one law.
+
+### Schrödinger potentials for joint SPX/VIX calibration (2026-12-23)
+
+Seven `full` entries: `mf-spx-vix-integrable-potentials`, `mf-spx-vix-small-spread`,
+`mf-spx-vix-integrable-potentials-given-law`, `mf-spx-vix-potentials-characterisation`,
+`mf-spx-vix-no-potentials` and `mf-spx-vix-potentials-not-integrable` in
+benchmarks/volatility_smile.json, `mf-schrodinger-potentials-optimal-hedge` in
+benchmarks/risk_measures.json. New folders `Pricing/Calibration` and `Models/ModelFree/SpxVix`, and
+four modules in `Probability/Analysis`.
+
+The smiles of an index at two dates and of its volatility index at the first date fix three laws.
+Among the joint laws that fit them, with the two conditional means that the martingale property and
+the definition of the VIX ask for, take the one of least entropy relative to a reference law `R`.
+Guyon uses this law for the joint calibration. Nutz and Wiesel (2024) write that it remains open
+whether its density is the exponential of the payoff of a portfolio of options, index and log
+contracts, with integrable parts (MF-OP-004).
+
+The first public written account of an answer is Zhouding Liu's preprint, public since 21 December
+2026. We did not check its proofs. The Lean proof is by axknxla, later and independent. Not in the
+preprint are the Lean proof, more reference laws in the theorems
+on integrability (finite entropy of the product relative to `R`, where Liu asks from Proposition 2.2
+on for a density between two positive constants, up to integrable factors of the marginals), a
+theorem for a given calibrated law (`SpxVix.integrable_potentials`) that does not ask that the
+conditional mean stays in a compact set inside the convex hull, the setting of any finite-dimensional space, and the two examples. Where both apply,
+the theorems of Liu state more: the potentials are bounded except for `h`, which grows at most like
+`1 + y + |log y|`, and each gain is integrable.
+
+- **A test on the smiles.** The mean of `X` must be the mean of `Y`, and the mean of `V²` the price
+  of the variance swap. This is necessary for calibration. Suppose also that two bounded functions
+  `ψ₁(Y)`, `ψ₂(Y)` with prescribed first moments make an explicit density at least `δ > 0`
+  (`MathFinLib.SpxVix.IsCalibratingWeight`). If the product of the three smiles has finite entropy
+  relative to `R`, and `R` has the null sets of a product measure, then the law of least entropy
+  exists and has potentials, the option payoffs are integrable, the gain from trading at the first
+  date is integrable with conditional mean zero, and the potentials solve the dual problem if `R` is
+  equivalent to the product (`MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials`). No
+  hypothesis asks for a joint law. The test is the general form of Theorem 1.1 of Liu, which has
+  `ψ(y) = Σ⁻¹ (T(y) - b)` for compact smiles.
+- **The test can be passed.** For every law of `Y > 0` that no two points carry, with means of `Y`
+  and `log Y`, all `X` and `V` with the right means and a small enough spread pass it
+  (`MathFinLib.SpxVix.exists_isCalibratingWeight`). How small is not computed. Liu has the example
+  of a uniform law on `[1, 4]`.
+- **When there are potentials.** Let `R` have the null sets of a product measure. Then there are
+  potentials exactly if some calibrated law of finite entropy charges every event that the product
+  of the three smiles charges (`MathFinLib.SpxVix.potentials_tfae`). It does not say when there is
+  such a law, and the parts of its proof are known. Liu (Lemma 2.1) has the step from such a law to
+  potentials for `R` equivalent to the product. The converse is immediate.
+- **Integrable without a small spread.** Let such a law be given, and let the product of the three
+  smiles have finite entropy relative to `R`. Let the smiles of `X` and `V` have no atoms and live
+  on compact intervals of positive numbers, and let `Y` exceed with positive probability a level
+  that `X` does not exceed. Then the potentials are integrable in the same sense
+  (`MathFinLib.SpxVix.integrable_potentials`). That such a law exists is a hypothesis on a joint
+  law. It is the analogue of Assumption 2.1 of Nutz and Wiesel, and it is necessary.
+- **What can go wrong.** There are smiles with densities on compact intervals without any potentials
+  (`MathFinLib.SpxVix.exists_isMinEntropy_without_potentials`). The obstruction is the reducibility
+  of Beiglböck and Juillet, which Nutz and Wiesel (Remark 2.2) use for two marginals; the constraint
+  on the VIX does not remove it. For these smiles Theorem 3.1 of Liu excludes an equivalent
+  calibrated law and potentials with bounded parts; that there are no measurable potentials is
+  proved here. And there are smiles with an index that is unbounded at both dates and a VIX away
+  from zero, for which potentials exist and the option payoff `h(Y)` is never integrable
+  (`MathFinLib.SpxVix.exists_potentials_not_integrable`). That the gain from `Δ` and the gain from
+  `Γ` can fail to be integrable one by one is another failure, and it is due to Liu (Theorem 6.1).
+- **What they are for.** `-1/γ` times the potentials is the best portfolio of an investor with the
+  view `R` and exponential utility, and it is worth the least entropy divided by `γ`
+  (`MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk`). For a martingale with one
+  quoted law this duality is due to Nutz, Wiesel and Zhao (2023).
+
+The characterisation, the test and the integrability are proved for three marginals and a
+conditional mean in a finite-dimensional space (`MathFinLib.CalibrationProblem`); the joint
+calibration is the case of the curve `y ↦ (y, -(2/τ) log y)` in the plane.
+
+Two general results that the proofs use have no entry yet. Limits almost everywhere of sums
+`f(x) + g(v) + h(y) + p(x, v) (T(y) - s₁(x) - s₂(v))` are of this form, if no non-zero affine
+function vanishes almost everywhere along `T`
+(`MathFinLib.exists_change_tendsto_measurable`). And for a compact set in the interior of the
+convex hull of the support of a law, every point of the set is the mean of a law with a bounded
+density that depends measurably on the point (`MathFinLib.exists_bounded_density`).
+
+Not proved in Lean, and treated by Liu under further assumptions: an exact criterion on the smiles
+(Theorems 3.1 and 4.1), a VIX that may approach zero (Theorem 5.1), and when the gain from the index
+and the gain from the log contracts are integrable one by one (Theorem 6.1, for laws of `X` and `Y`
+with densities: under every calibrated law of finite entropy exactly if `1/V` has a mean; the
+positions of the optimiser exactly if `1/V²` has one).
+
+Not proved: anything for an index with unbounded support at the first date beyond the example; that
+the dual supremum of the second example is not attained. The smiles of both examples charge disjoint
+intervals.
+
+The [worked example](../MathFinLibExamples/Applications/SmileView.lean) is an investor with a view
+of the joint law who trades the three smiles. The view is worth something exactly if it is not
+calibrated.
+
+### Laws of least relative entropy (2026-12-23)
+
+Three `full` entries: `mf-entropy-projection` and `mf-entropy-moment-constraints` in
+benchmarks/stochastic_foundations.json, `mf-exponential-hedge-finitely-many-instruments` in
+benchmarks/risk_measures.json. New folder `Probability/Laws/Entropy` with three modules.
+
+- A convex set of laws that is closed under `L¹` limits of densities with bounded entropy, and that
+  contains a law of finite entropy, has exactly one law of least entropy
+  (`MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed`). It satisfies Csiszár's inequality
+  (`MathFinLib.IsMinEntropy.klDiv_add_klDiv_le`), so it charges every event that some law of finite
+  entropy in the set charges. The results are Csiszár's (1975).
+- Under countably many moment constraints with exponential moments the law of least entropy is the
+  limit of exponential laws fitted to finitely many of them
+  (`MathFinLib.exists_isEntropyFit_tendsto`). The coefficients of the fitted laws are not studied.
+- With finitely many hedging instruments on any probability space the entropic risk of the residual
+  loss attains its minimum, if there is an equivalent pricing law of finite entropy under which the
+  liability is integrable (`MathFinLib.exists_isMinOn_entropicHedge`). Before, attainment was proved
+  on finite state spaces and was a hypothesis elsewhere. The finite theorem is now a corollary.
+  Every residual loss must have an exponential moment. The gains form a linear space, so for a
+  bounded liability each gain has all of them, and a stock with a lognormal price is excluded. That
+  the absence of arbitrage gives such a pricing law is not proved.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves

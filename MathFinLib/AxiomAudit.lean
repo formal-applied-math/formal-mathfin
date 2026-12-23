@@ -8078,3 +8078,190 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mertonCallFormula_eq_fourierCallPrice
+
+/-! ### Integration by parts for an Itô process and a path of finite variation (2026-12-23) -/
+
+/-- info: 'MathFinLib.isItoProcess_mul_sub_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isItoProcess_mul_sub_integral
+
+/-- info: 'MathFinLib.IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure
+
+/-- info: 'MathFinLib.vectorMeasure_comp_eq_withDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.vectorMeasure_comp_eq_withDensity
+
+/-- info: 'MathFinLib.IsItoProcess.integral_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsItoProcess.integral_sq
+
+/-! ### Analytic selection and one step of a robust dynamic programme (2026-12-23) -/
+
+/-- info: 'MeasureTheory.IsMeasurableAnalytic.exists_selection' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.IsMeasurableAnalytic.exists_selection
+
+/-- info: 'MeasureTheory.IsUpperSemianalytic' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.IsUpperSemianalytic
+
+/-- info: 'MeasureTheory.exists_selection_upperExpectation' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_selection_upperExpectation
+
+/-! ### Laws of least relative entropy (2026-12-23) -/
+
+/-- info: 'MathFinLib.IsMinEntropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMinEntropy
+
+/-- info: 'MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed
+
+/-- info: 'MathFinLib.IsMinEntropy.klDiv_add_klDiv_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMinEntropy.klDiv_add_klDiv_le
+
+/-- info: 'MathFinLib.exists_isEntropyFit_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isEntropyFit_tendsto
+
+/-- info: 'MathFinLib.exists_isMinOn_entropicHedge' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isMinOn_entropicHedge
+
+/-! ### One Snell envelope for a nondominated family of laws (2026-12-23) -/
+
+/-- info: 'MathFinLib.exists_isStoppingTime_rightCont_section' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isStoppingTime_rightCont_section
+
+/-- info: 'MathFinLib.ConditionalLaws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws
+
+/-- info: 'MathFinLib.ConditionalLaws.ofMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.ofMartingale
+
+/-- info: 'MathFinLib.IsSnellEnvelope' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSnellEnvelope
+
+/-- info: 'MathFinLib.exists_isSnellEnvelope' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isSnellEnvelope
+
+/-- info: 'MathFinLib.isSnellEnvelope_snellEnvelope' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isSnellEnvelope_snellEnvelope
+
+/-- info: 'MathFinLib.Market.exists_isSnellEnvelope_exerciseValue' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_isSnellEnvelope_exerciseValue
+
+/-! ### The Zakai equation with a singular control (2026-12-23) -/
+
+/-- info: 'MathFinLib.IsZakaiSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsZakaiSolution
+
+/-- info: 'MathFinLib.movingFrame' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.movingFrame
+
+/-- info: 'MathFinLib.zakaiForm_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.zakaiForm_le
+
+/-- info: 'MathFinLib.exists_nonneg_density_of_smoothEnergy_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_nonneg_density_of_smoothEnergy_le
+
+/-- info: 'MathFinLib.density_of_isZakaiSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.density_of_isZakaiSolution
+
+/-- info: 'MathFinLib.ae_forall_eq_of_isZakaiSolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_forall_eq_of_isZakaiSolution
+
+/-! ### Schrödinger potentials for joint SPX/VIX calibration (2026-12-23) -/
+
+/-- info: 'MathFinLib.SpxVix.IsPotential' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsPotential
+
+/-- info: 'MathFinLib.SpxVix.IsCalibratingWeight' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsCalibratingWeight
+
+/-- info: 'MathFinLib.exists_change_tendsto_measurable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_change_tendsto_measurable
+
+/-- info: 'MathFinLib.SpxVix.potentials_tfae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.potentials_tfae
+
+/-- info: 'MathFinLib.CalibrationProblem.integrable_potentials' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.integrable_potentials
+
+/-- info: 'MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk
+
+/-- info: 'MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials
+
+/-- info: 'MathFinLib.SpxVix.exists_isCalibratingWeight' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_isCalibratingWeight
+
+/-- info: 'MathFinLib.SpxVix.exists_isMinEntropy_without_potentials' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_isMinEntropy_without_potentials
+
+/-- info: 'MathFinLib.SpxVix.exists_potentials_not_integrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_potentials_not_integrable

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_012.Challenge",
+  "solution_module": "Catedra.MF_OP_012.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.zakai_unique_of_singularControl"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

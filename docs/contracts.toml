@@ -928,7 +928,7 @@ class = "volatility"
 pays = "VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)]"
 status = ["V", "U"]
 targets = "VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²)"
-nodes = ["frontier:thm:schrodinger-spx-vix"]
+nodes = ["thm:schrodinger-spx-vix"]
 
 [[contract]]
 n = 73

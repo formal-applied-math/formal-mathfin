@@ -137,13 +137,13 @@ landmarks = ["MathFinLib.exists_separating_of_not_mem_cone"]
 key = "statistics"
 kind = "root"
 title = "Statistics"
-blurb = "estimation, empirical laws, performance statistics, backtesting: what every question consumes"
+blurb = "estimation, filtering, empirical laws, performance statistics, backtesting: what every question consumes"
 modules = [
   "MathFinLib.Probability.Laws.Estimation", "MathFinLib.Probability.Laws.QuantileConvergence",
   "MathFinLib.Choice.Performance", "MathFinLib.Models.Forwards.AR1OUCalibration",
-  "MathFinLib.Markets.Microstructure.RollSpread",
+  "MathFinLib.Markets.Microstructure.RollSpread", "MathFinLib.Probability.Filtering",
 ]
-subjects = ["JEL C13", "JEL C58", "MSC 62G30", "MSC 62P05"]
+subjects = ["JEL C13", "JEL C58", "MSC 60G35", "MSC 62G30", "MSC 62P05"]
 landmarks = ["MathFinLib.tendsto_empiricalCDF_ae", "MathFinLib.sharpeRatio"]
 
 # ───────────────────────────── trunk ─────────────────────────────
@@ -252,9 +252,9 @@ landmarks = [
 [[cell]]
 key = "valuation/volatility"
 title = "Volatility models"
-blurb = "local and stochastic volatility: Dupire, Heston, SABR, time-dependent volatility"
+blurb = "local and stochastic volatility: Dupire, Heston, SABR, time-dependent volatility, joint SPX/VIX calibration"
 modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol",
-  "MathFinLib.Models.ModelFree.SABRChainRuleGreeks"]
+  "MathFinLib.Models.ModelFree.SABRChainRuleGreeks", "MathFinLib.Models.ModelFree.SpxVix"]
 subjects = ["MSC 91G20"]
 landmarks = [
   "MathFinLib.Dupire.breedenLitzenberger_weak", "MathFinLib.Dupire.dupire_pointwise",
@@ -539,7 +539,7 @@ title = "Volatility"
 blurb = "local, stochastic and rough volatility, the smile"
 hue = "--fam-volatility"
 modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol", "MathFinLib.Models.ModelFree.SVI",
-  "MathFinLib.Markets.FxSmileQuotes"]
+  "MathFinLib.Models.ModelFree.SpxVix", "MathFinLib.Markets.FxSmileQuotes"]
 
 [[family]]
 key = "jumps"

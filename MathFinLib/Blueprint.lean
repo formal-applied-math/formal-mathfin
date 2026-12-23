@@ -411,6 +411,14 @@ import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
 import MathFinLib.Models.Jumps.JumpDiffusionMerton
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+import MathFinLib.Probability.Analysis.SemianalyticIntegral
+import MathFinLib.Probability.Laws.Entropy.MomentConstraints
+import MathFinLib.Pricing.RobustAmericanPrice
+import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
+import MathFinLib.Probability.Filtering.ZakaiUniqueness
+import MathFinLib.Probability.Analysis.SeparatedLimits
+import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -4652,7 +4660,8 @@ attribute [blueprint "thm:entropic-gibbs-gap"
 
 attribute [blueprint "thm:finite-exponential-wealth"
   (title := "Unique optimal terminal wealth for exponential utility")
-  (uses := ["def:expected-utility", "def:finite-gain-pricing"])
+  (uses := ["def:expected-utility", "def:finite-gain-pricing",
+    "thm:exponential-hedge-attained"])
   (statement := /-- In a finite market, assume that the physical law charges every state
   and a strictly positive probability prices every available gain at zero. At any
   initial capital and liability, expected exponential utility at positive risk aversion
@@ -5535,6 +5544,20 @@ attribute [blueprint "thm:markov-state-price"
   proved. -/)]
   MathFinLib.Market.priceAt_ae_eq_value_solutionKernel
 
+attribute [blueprint "thm:ito-process-by-parts-finite-variation"
+  (title := "Integration by parts for an Itô process and a path of finite variation")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let $B$ be a finite Brownian family with continuous paths and
+  $X_t=c+\int_0^t\alpha_s\,ds+\sum_j\int_0^t\gamma^j_s\,dB^j_s$ on $[0,T]$. The drift $\alpha$ is
+  jointly measurable, adapted and integrable in time on every path, the $\gamma^j$ are predictable
+  with square integrable paths, all of them have finite mean energy, and $c$ may be random. Let $v$
+  be adapted and right-continuous, bounded by a constant, with paths of finite variation on the
+  half-line. Then for each $t\le T$, almost surely,
+  $v_tX_t-\int_{(0,t]}X\,dv=v_0c+\int_0^tv_s\alpha_s\,ds+\sum_j\int_0^tv_{s-}\gamma^j_s\,dB^j_s$,
+  and the right side is an Itô process of the same kind. The integral on the left is the one against
+  the Stieltjes measure of the path. The jump times of $v$ are not restricted. -/)]
+  MathFinLib.isItoProcess_mul_sub_integral
+
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")
   (uses := ["thm:ito-formula-family-c12", "def:local-martingale"])
@@ -5608,3 +5631,410 @@ attribute [blueprint "thm:semimartingale-integral"
   the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability
   (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`). -/)]
   MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+attribute [blueprint "thm:analytic-selection"
+  (title := "Jankov–von Neumann: selection from an analytic set")
+  (uses := ["thm:universally-measurable-section"])
+  (statement := /-- Let $X$ be any measurable space, $Y$ a nonempty standard Borel space and $A
+  \subseteq X\times Y$ an analytic set, that is the projection of a measurable subset of $X\times
+  Y\times\mathbb R$. One universally measurable map $g:X\to Y$ satisfies $(x,g(x))\in A$ at every $x$
+  in the projection of $A$. In applications $X$ carries the events up to a time, which need not
+  separate points. -/)]
+  MeasureTheory.IsMeasurableAnalytic.exists_selection
+
+attribute [blueprint "def:upper-semianalytic"
+  (title := "Upper semianalytic functions")
+  (statement := /-- A function $f$ on a measurable space is upper semianalytic if $\{f>c\}$ is
+  analytic for every $c$. The class contains the Borel functions and is closed under countable
+  suprema and infima, sums, and suprema over the sections of an analytic set. Its members are
+  universally measurable. A value function of a dynamic programme is of this kind and need not be
+  Borel. -/)]
+  MeasureTheory.IsUpperSemianalytic
+
+attribute [blueprint "thm:robust-dynamic-programming-step"
+  (title := "One step of a dynamic programme over an analytic set of laws")
+  (uses := ["thm:analytic-selection", "def:upper-semianalytic"])
+  (statement := /-- Let $Y$ be a nonempty standard Borel space, let $f:X\times Y\to[-\infty,\infty]$
+  be upper semianalytic and let $\mathcal D\subseteq X\times\mathrm{Prob}(Y)$ be analytic. The upper
+  expectation $J(x)=\sup\{\int f(x,y)\,\nu(dy):(x,\nu)\in\mathcal D\}$ is upper semianalytic
+  (`IsUpperSemianalytic.upperExpectation`); an integral whose positive and negative parts are both
+  infinite counts as $-\infty$. For every $\varepsilon>0$ one universally measurable map
+  $x\mapsto\nu_x$ chooses an allowed law wherever there is one. Its expectation is $J(x)$ if the
+  supremum is attained, at least $J(x)-\varepsilon$ if $J(x)<\infty$, and above $1/\varepsilon$ if
+  $J(x)=\infty$. Bertsekas and Shreve (1978), Propositions 7.47, 7.48 and 7.50. The composition of
+  such choices over several dates into one law is not part of the statement. -/)]
+  MeasureTheory.exists_selection_upperExpectation
+
+attribute [blueprint "def:entropy-projection"
+  (title := "The law of least relative entropy in a set")
+  (statement := /-- A measure $Q_0$ in a set $\mathcal Q$ has the least entropy relative to $R$ if
+  $H(Q_0\mid R)$ is finite and at most $H(Q\mid R)$ for every $Q\in\mathcal Q$. The set need not
+  consist of laws equivalent to $R$, and $Q_0$ may charge less than $R$. For the calibrated
+  martingale measures of the two-date model it is their entropy minimiser
+  (`isMinEntropy_calibratedMartingaleMeasures_iff`). -/)]
+  MathFinLib.IsMinEntropy
+
+attribute [blueprint "thm:entropy-projection"
+  (title := "Existence and uniqueness of the law of least entropy")
+  (uses := ["def:entropy-projection"])
+  (statement := /-- Let $\mathcal Q$ be a convex set of probability measures, one of which has
+  finite entropy relative to the finite measure $R$. Let $\mathcal Q$ contain every law that is a
+  limit of its elements in the sense that the densities converge in $L^1(R)$ and the entropies are
+  bounded. Then exactly one law in $\mathcal Q$ has the least entropy. The proof uses the
+  compensation identity and the joint lower semicontinuity of the entropy, and no weak
+  compactness. Csiszár (1975). -/)]
+  MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed
+
+attribute [blueprint "thm:csiszar-inequality"
+  (title := "Csiszár's inequality for the law of least entropy")
+  (uses := ["def:entropy-projection"])
+  (statement := /-- If $Q_0$ has the least entropy relative to $R$ in a convex set of finite
+  measures, then $H(Q\mid Q_0)+H(Q_0\mid R)\le H(Q\mid R)$ for every $Q$ in the set. So $Q_0$
+  charges every event that some $Q$ of finite entropy in the set charges
+  (`IsMinEntropy.absolutelyContinuous`). -/)]
+  MathFinLib.IsMinEntropy.klDiv_add_klDiv_le
+
+attribute [blueprint "thm:entropy-moment-constraints"
+  (title := "Least entropy under countably many moment constraints")
+  (uses := ["thm:entropy-projection", "thm:csiszar-inequality"])
+  (statement := /-- Let $u_i$ be functions with all exponential moments under a probability measure
+  $R$, let the finite index sets $s_n$ increase to the set of all indices, and let some law with
+  $E[u_i]=0$ for all $i$ have finite entropy and the null sets of $R$. For each $n$ there is an
+  exponential law with log-density $\varphi_n=d_n+\sum_{i\in s_n}c^n_iu_i$ that satisfies the
+  constraints in $s_n$, and $d_n$ is its entropy. The numbers $d_n$ tend to the least entropy
+  $H(Q\mid R)$ under all constraints, $e^{\varphi_n}\to dQ/dR$ in $L^1(R)$, and along a subsequence
+  $\varphi_n\to\log(dQ/dR)$ almost surely. Nothing is said about the coefficients $c^n_i$. -/)]
+  MathFinLib.exists_isEntropyFit_tendsto
+
+attribute [blueprint "thm:exponential-hedge-attained"
+  (title := "Finitely many hedging instruments: the optimal exponential hedge exists")
+  (uses := ["def:hedged-entropic-risk", "thm:entropic-gibbs-gap", "thm:entropy-moment-constraints"])
+  (statement := /-- On any probability space let the gains $G$ form a finite-dimensional space such
+  that every residual loss $H-g$ has a finite $\gamma$-exponential moment, $\gamma>0$. The gains
+  form a linear space, so for a bounded $H$ each gain then has all exponential moments. If one law
+  equivalent to $P$, of finite entropy, prices every gain at zero and integrates $H$, then the
+  entropic risk of $H-g$ attains its minimum over $g\in G$. The instruments may be redundant. It is
+  the minimisation that fits an exponential law to finitely many moment constraints, with a
+  liability added. -/)]
+  MathFinLib.exists_isMinOn_entropicHedge
+
+attribute [blueprint "thm:optional-section-raw-filtration"
+  (title := "Optional section without the usual conditions")
+  (statement := /-- Let $R$ be a finite measure and let every event of $\mathcal G_t$ be almost
+  surely an event of $\mathcal F_t$. For a set $E\subseteq[0,\infty)\times\Omega$ that is optional
+  for $\mathcal G_+$ and any $\delta>0$ there is a stopping time $\tau$ of $\mathcal F_+$ whose graph
+  lies in $E$ almost surely, with $R(\mathrm{proj}\,E)\le R(\tau<\infty)+\delta$. No null set is added
+  to $\mathcal F$, so one optional process can be compared with another under many laws at once.
+  This is a known corollary of the optional section theorem under the usual conditions
+  (`exists_isStoppingTime_section`). -/)]
+  MathFinLib.exists_isStoppingTime_rightCont_section
+
+attribute [blueprint "def:conditional-laws"
+  (title := "Families of laws with conditional laws")
+  (statement := /-- A set $\mathcal P$ of probability laws on a filtered standard Borel space, and for
+  each $t$ and $\omega$ the set $\mathcal P(t,\omega)$ of the laws that are still possible, with an
+  analytic graph and stable under conditioning and pasting: Assumption 2.2 of Rodrigues (2025),
+  after Nutz and van Handel. No law need dominate $\mathcal P$. A conditional law is a law on the
+  whole space that is carried by the paths with the given past, so laws are pasted as mixtures.
+  Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), for a concatenation
+  and a shift that satisfy five rules; no path space is shown to satisfy them here. One law is such a
+  family too (`ConditionalLaws.ofMeasure`). -/)]
+  MathFinLib.ConditionalLaws
+
+attribute [blueprint "def:all-martingale-laws"
+  (title := "The family of all martingale laws")
+  (uses := ["def:conditional-laws"])
+  (statement := /-- Let $S^i$, for countably many $i$, be adapted processes on a standard Borel space
+  with a filtration of countably generated $\sigma$-algebras. For every $\omega$ the values
+  $S^i_t(\omega)$ are nonnegative and the path is right-continuous. The set $\mathcal P$ of all
+  probability laws under which every $S^i$ is a martingale is a family with conditional laws, where
+  $\mathcal P(t,\omega)$ holds the laws that know the past of $\omega$ and under which the $S^i$ are
+  martingales after $t$. These are true martingales, not local ones. The value $S^i_0$ is not fixed,
+  and no law need dominate $\mathcal P$. By right-continuity the martingale property is a countable
+  list of equations, so the graph is analytic; by nonnegativity a paste keeps the price
+  integrable. -/)]
+  MathFinLib.ConditionalLaws.ofMartingale
+
+attribute [blueprint "def:robust-snell-envelope"
+  (title := "Snell envelope for a family of laws")
+  (statement := /-- A process $V$ is a Snell envelope of the reward $\xi$ on $[0,T]$ for a family
+  $\mathcal P$ of laws if, for every $P\in\mathcal P$ and every stopping time $\tau\le T$, $V_\tau$ is the
+  essential supremum under $P$ of $E^{P'}[\xi_\rho\mid\mathcal H_\tau]$ over the stopping times
+  $\rho\in[\tau,T]$ and the laws $P'\in\mathcal P$ that agree with $P$ on $\mathcal H_\tau$. -/)]
+  MathFinLib.IsSnellEnvelope
+
+attribute [blueprint "thm:robust-snell-aggregation"
+  (title := "Aggregation of Snell envelopes over a nondominated family")
+  (uses := ["def:conditional-laws", "def:robust-snell-envelope", "thm:optional-section-raw-filtration",
+    "thm:robust-dynamic-programming-step"])
+  (statement := /-- Let $\mathcal F$ be a filtration of countably generated $\sigma$-algebras on a
+  standard Borel space, $\mathcal P$ a nonempty family with conditional laws and $\xi$ a reward that is
+  optional for $\mathcal F_+$, integrable at each stopping time up to $T$ under each law, with
+  expectations bounded above. One process $V=\max(\xi,W)$ with $W$ càdlàg is a Snell envelope of
+  $\xi$ for $\mathcal P$. It is a strong supermartingale under every law, the smallest optional one
+  above $\xi$, and the only optional envelope, up to $T$ and almost surely under every law. The
+  supremum of $E^P[V_0]$ is the value.
+  The paths of $\xi$ may be irregular. $V$ is optional for $\mathcal G_+$, where $\mathcal G_t$ is
+  the universal completion of $\mathcal F_t$ with the sets that are null for every law, and it is
+  also the envelope for the stopping times of $\mathcal G_+$ and the completed laws. For
+  right-continuous rewards the envelope is càdlàg (`exists_isSnellEnvelope_isCadlag`). Rodrigues
+  (2025), Theorem 2.3, has càdlàg rewards on the space of càdlàg paths. For rewards that are
+  optional for $\mathcal F_+$ the first public written account is Zhouding Liu's (2026, preprint),
+  Theorem 1.1, on the same space; the Lean proof is by axknxla, later and independent. That the theorem here contains Liu's is not proved.
+  For rewards that are optional for $\mathcal G_+$ only, a second preprint of Liu states a
+  counterexample. -/)]
+  MathFinLib.exists_isSnellEnvelope
+
+attribute [blueprint "thm:robust-snell-one-law-discrete"
+  (title := "One law and discrete time: the library's Snell envelope")
+  (uses := ["def:robust-snell-envelope", "def:snell-envelope"])
+  (statement := /-- For an adapted integrable reward in discrete time and one law $P$, the backward
+  recursion of `def:snell-envelope`, read in continuous time along the number of steps, is a Snell
+  envelope for the family $\{P\}$. For one law in continuous time the value is the library's
+  `stoppingValue` (`exists_isSnellEnvelope_of_measure`). -/)]
+  MathFinLib.isSnellEnvelope_snellEnvelope
+
+attribute [blueprint "thm:robust-american-price"
+  (title := "The American prices over a nondominated family")
+  (uses := ["thm:robust-snell-aggregation", "def:american-price", "def:market"])
+  (statement := /-- In a market whose information is $\mathcal F_+$, let the deflated exercise values
+  of an American claim satisfy the conditions of the aggregation theorem for a family $\mathcal Q$
+  of laws. One process $V$ lies above the exercise values and is their Snell envelope under every
+  $Q\in\mathcal Q$, and the supremum over $\mathcal Q$ of the American prices is the supremum of
+  $E^Q[V_0]$. The claim may be payable on some dates only. The set of all martingale laws
+  qualifies as $\mathcal Q$ if there are countably many assets and their prices are nonnegative,
+  right-continuous and adapted to $\mathcal F$ (`ConditionalLaws.ofMartingale`). That a seller can hedge at this value is not part
+  of the statement; Liu (2026, preprint), Theorem 1.2, states it for saturated families of
+  $\sigma$-martingale measures with dominating diffusion. -/)]
+  MathFinLib.Market.exists_isSnellEnvelope_exerciseValue
+
+attribute [blueprint "def:zakai-equation-singular-control"
+  (title := "Solutions of the Zakai equation with a singular control")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- A signal in a finite-dimensional space with drift $b$ and volatility $\sigma$
+  is moved by a control $\nu$, an adapted right-continuous process with paths of finite variation.
+  It is seen through an observation with drift $g$, which is a Brownian family $B$ under the
+  reference measure. An adapted family $\zeta$ of measures, right-continuous with left limits
+  against bounded continuous functions, solves the Zakai equation if $\zeta_0$ is the initial law
+  moved by $\nu_0$ and if for every $C^2$ test function $\varphi$, bounded with its first two
+  derivatives, almost surely for all $t\le T$,
+  $\zeta_t(\varphi)=\zeta_0(\varphi)+\int_0^t\zeta_s(A_s\varphi)\,ds
+  +\sum_j\int_0^t\zeta_{s-}(\varphi g_j)\,dB^j_s+C_t(\varphi)$.
+  Here $C_t$ is the integral of $\zeta_{s-}(D\varphi)$ against $d\nu$ off the jump times plus the
+  sum of $\zeta_{s-}(\varphi(\cdot+\Delta\nu_s)-\varphi)$ over the jump times. The jump times may
+  accumulate. This is the equation of Calvia and Ferrari, here with coefficients that may depend on
+  the outcome. The integrands $\zeta_{s-}(\varphi g_j)$ are assumed predictable with square
+  integrable paths, which holds when $g$ does not depend on the outcome and $\zeta_{0-}$ is taken
+  to be $\zeta_0$. The filter is not defined, and that it solves the equation is not proved. -/)]
+  MathFinLib.IsZakaiSolution
+
+attribute [blueprint "thm:moving-frame-finite-variation"
+  (title := "A moving frame removes a path of finite variation, jumps included")
+  (statement := /-- Let $a$ be a right-continuous real path of finite variation and $X$ a
+  continuous complex path. Let $u$ be right-continuous with left limits and equal to $X$ plus the
+  control terms $i\int u_{s-}\,da_s$ off the jump times of $a$ and
+  $\sum_s u_{s-}(e^{i\Delta a_s}-1)$ over them. Then
+  $e^{-ia_t}u_t=e^{-ia_t}X_t-\int_{(0,t]}X_s\,d(e^{-ia})_s$. The jump times may accumulate. -/)]
+  MathFinLib.movingFrame
+
+attribute [blueprint "thm:zakai-smoothing-estimate"
+  (title := "The smoothing estimate for the Zakai equation")
+  (statement := /-- Let $T_\varepsilon\mu$ be the convolution of a finite signed measure $\mu$ with
+  a Gaussian density of variance $\varepsilon$, and $J^\varepsilon(\mu)$ the drift of
+  $\|T_\varepsilon\zeta\|^2$ along the Zakai equation at $\zeta=\mu$. If $b$ and $\sigma$ are
+  bounded and Lipschitz and $g$ is bounded and measurable, then
+  $J^\varepsilon(\mu)\le M\,\|T_\varepsilon|\mu|\|^2$ for every $\varepsilon>0$. The constant $M$
+  depends on the dimension, the two Lipschitz constants and the bound of $g$, and not on
+  $\varepsilon$. The estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in
+  Proposition 4.4. -/)]
+  MathFinLib.zakaiForm_le
+
+attribute [blueprint "thm:bounded-smoothing-has-density"
+  (title := "A finite measure with bounded smoothings has a square integrable density")
+  (statement := /-- Let $\zeta$ be a finite measure on a finite-dimensional space, and let the
+  squared $L^2$ norms of its convolutions with Gaussian densities be at most $C$ for all variances
+  $\varepsilon>0$. Then $\zeta$ has a density in $L^2$, and the squared norm of the density is the
+  supremum of these numbers. -/)]
+  MathFinLib.exists_nonneg_density_of_smoothEnergy_le
+
+attribute [blueprint "thm:zakai-density-bound"
+  (title := "Solutions of the Zakai equation have a density in L²")
+  (uses := ["def:zakai-equation-singular-control", "thm:ito-process-by-parts-finite-variation",
+    "thm:moving-frame-finite-variation", "thm:zakai-smoothing-estimate",
+    "thm:bounded-smoothing-has-density"])
+  (statement := /-- Let the coefficients be jointly measurable, adapted and bounded, with $b$ and
+  $\sigma$ Lipschitz in space, let the control be adapted and right-continuous with paths of finite
+  variation, and let the initial law have a density $p_0\in L^2$. If $\zeta$
+  solves the Zakai equation with a singular control, with values in the finite measures, then for
+  each $t\le T$ the measure $\zeta_t$ has almost surely a density $p_t$, and
+  $E\|p_t\|^2\le\|p_0\|^2e^{Mt}$ with $M$ the constant of the smoothing estimate. The path
+  $t\mapsto p_t$ in $L^2$ is not studied. -/)]
+  MathFinLib.density_of_isZakaiSolution
+
+attribute [blueprint "thm:zakai-uniqueness-singular-control"
+  (title := "Zakai uniqueness under singular control")
+  (uses := ["def:zakai-equation-singular-control", "thm:ito-process-by-parts-finite-variation",
+    "thm:moving-frame-finite-variation", "thm:zakai-smoothing-estimate"])
+  (statement := /-- Let the coefficients be jointly measurable, adapted and bounded, with $b$ and
+  $\sigma$ Lipschitz in space, let the control be adapted and right-continuous with paths of finite
+  variation, and let the initial law have a density in $L^2$. Then the Zakai
+  equation has at most one solution with values in the finite measures: two solutions agree almost
+  surely at all times of $[0,T]$. Nothing is assumed about the jump times of the control, so they
+  may accumulate (MF-OP-012, the case left open by Calvia and Ferrari, whose method the proof
+  follows). A jump of the control translates the solution and does not change its $L^2$ norm. The first
+  public written account of this remark and of a proof is Zhouding Liu's (preprint, December 2026);
+  the Lean proof is by axknxla, later and independent. That the filter is a solution is Theorem 3.4 of Calvia and Ferrari and
+  is not proved here. -/)]
+  MathFinLib.ae_forall_eq_of_isZakaiSolution
+
+attribute [blueprint "def:spx-vix-potentials"
+  (title := "Joint SPX/VIX calibration and its Schrödinger potentials")
+  (uses := ["def:entropy-projection", "def:calibrated-martingale-measures",
+    "thm:model-free-variance"])
+  (statement := /-- Rates are zero, $X$ and $Y$ are the index at two dates $\tau$ apart, and $V$ is
+  the VIX at the first. A law $Q$ of $(X,V,Y)$ is calibrated to the smiles if its marginals are the
+  given $\mu$, $\theta$, $\nu$ and $E_Q[Y\mid X,V]=X$ and $E_Q[-\tfrac2\tau\log(Y/X)\mid X,V]=V^2$.
+  Schrödinger potentials of $Q$ relative to a reference law $R$ are measurable functions with
+  $\frac{dQ}{dR}=e^{\varphi}$ almost everywhere for $\mu\otimes\theta\otimes\nu$, where
+  $\varphi=f(X)+g(V)+h(Y)+\Delta(X,V)(Y-X)+\Gamma(X,V)(-\tfrac2\tau\log(Y/X)-V^2)$ is the payoff of
+  a portfolio of options on both smiles, the index and log contracts. Among the laws equivalent to a
+  given one, the calibrated laws are the calibrated martingale measures of the two-date model that
+  satisfy the constraints on $X$ and $V$ as well (`SpxVix.mem_calibratedLaws_iff_of_equiv`). -/)]
+  MathFinLib.SpxVix.IsPotential
+
+attribute [blueprint "def:spx-vix-calibrating-weights"
+  (title := "A test on the smiles of SPX and VIX")
+  (uses := ["def:spx-vix-potentials"])
+  (statement := /-- Let $m_1$ and $m_2$ be the means of $Y$ and of $-\tfrac2\tau\log Y$ under $\nu$.
+  Two bounded functions $\psi_1$, $\psi_2$ are calibrating weights of the smiles with margin
+  $\delta>0$ if three things hold. The mean of $X$ is $m_1$, and the mean of $V^2$ is the price
+  $-\tfrac2\tau(E[\log Y]-E[\log X])$ of the variance swap. Both $\psi_i(Y)$ have mean zero,
+  $\psi_1(Y)$ has the means $1$ and $0$ against $Y$ and $-\tfrac2\tau\log Y$, and $\psi_2(Y)$ the
+  means $0$ and $1$. And $1+(x-m_1)\psi_1(y)+(-\tfrac2\tau\log x+v^2-m_2)\psi_2(y)\ge\delta$ for
+  almost all $(x,v,y)$ under $\mu\otimes\theta\otimes\nu$. These are conditions on the three laws.
+  The left side of the last one is then the density of a calibrated law. The equal means are
+  necessary for calibration (`SpxVix.forward_and_varianceSwap_of_mem`). The weights are sufficient;
+  they force $X$ into a compact interval of positive numbers and $V$ to be bounded
+  (`SpxVix.IsCalibratingWeight.exists_ae_mem_Icc`). This is the general form of the test in Theorem
+  1.1 of Liu (2026). For compact smiles the paper takes $\psi(y)=\Sigma^{-1}(T(y)-b)$, where
+  $T(Y)=(Y,-\tfrac2\tau\log Y)$ has the mean $b$ and the covariance $\Sigma$. -/)]
+  MathFinLib.SpxVix.IsCalibratingWeight
+
+attribute [blueprint "thm:separated-potentials-closed"
+  (title := "Sums of separated potentials are closed under almost everywhere limits")
+  (statement := /-- Let $\mu,\theta,\nu$ be s-finite, $\mu$ and $\theta$ not zero, let $T$ take values
+  in a finite-dimensional space, and let no non-zero affine
+  function vanish $\nu$-almost everywhere along $T$. If functions of the form
+  $f(x)+g(v)+h(y)+p(x,v)(T(y)-s_1(x)-s_2(v))$ with measurable parts converge almost everywhere for
+  $\mu\otimes\theta\otimes\nu$, then the limit is of this form. No bound and no integrability is
+  assumed. The parts need not converge, but they do after a change that leaves each sum as it is.
+  Nutz, Wiesel and Zhao, and Chen, Xu and Zhang prove such closedness for martingale
+  constraints. -/)]
+  MathFinLib.exists_change_tendsto_measurable
+
+attribute [blueprint "thm:spx-vix-potentials-characterisation"
+  (title := "When joint SPX/VIX calibration has Schrödinger potentials")
+  (uses := ["def:spx-vix-potentials", "thm:entropy-projection", "thm:csiszar-inequality",
+    "thm:entropy-moment-constraints", "thm:separated-potentials-closed"])
+  (statement := /-- Let $R$ have the null sets of a product measure, and let $Q$ be the calibrated
+  law of least entropy relative to $R$. Then $Q$ has measurable Schrödinger potentials if and only
+  if some calibrated law of finite entropy charges every event that $\mu\otimes\theta\otimes\nu$
+  charges, and if and only if $Q$ does. The step from such a law to potentials is the content; for
+  $R$ equivalent to $\mu\otimes\theta\otimes\nu$ it is Lemma 2.1 of Liu (2026). The converse is
+  immediate, because the density of a law with potentials is positive. The theorem does not say when
+  such a law exists, and it says nothing about integrability. -/)]
+  MathFinLib.SpxVix.potentials_tfae
+
+attribute [blueprint "thm:calibration-integrable-potentials"
+  (title := "Integrable potentials for three marginals and a conditional mean")
+  (uses := ["def:entropy-projection", "thm:csiszar-inequality", "thm:entropy-moment-constraints"])
+  (statement := /-- Calibrate $(X,V,Y)$ to three marginals and to $E[T(Y)\mid X,V]=s_1(X)+s_2(V)$ in
+  a finite-dimensional space. Let $R$ have the null sets of a product measure, let
+  $\mu\otimes\theta\otimes\nu$ have finite entropy relative to $R$, and let the law $Q$ of least
+  entropy charge every event that $\mu\otimes\theta\otimes\nu$ charges. For values $v$ of positive
+  probability let $s_1(X)+s_2(v)$ stay in a compact subset of the interior of the convex hull of the
+  support of $T(Y)$, and the same with $X$ and $V$ exchanged. Then the static parts $f$, $g$, $h$ of
+  all potentials are integrable, the gain of the dynamic part is integrable with conditional mean
+  zero under every calibrated law of finite entropy, and $\int f\,d\mu+\int g\,d\theta+\int h\,d\nu$
+  is the least entropy. If $R$ is equivalent to $\mu\otimes\theta\otimes\nu$, the potentials solve
+  the dual problem. What $Q$ charges is a hypothesis on a joint law, and without it there are no
+  potentials. For two marginals Nutz and Wiesel assume in the same way that some martingale coupling
+  of finite entropy is equivalent to the product of the marginals. For SPX and VIX the theorem
+  applies to laws of $X$ and $V$ without atoms on compact intervals of positive numbers, if $Y$
+  exceeds with positive probability a level that $X$ does not exceed
+  (`SpxVix.integrable_potentials`). -/)]
+  MathFinLib.CalibrationProblem.integrable_potentials
+
+attribute [blueprint "thm:potentials-optimal-exponential-hedge"
+  (title := "Schrödinger potentials are the optimal portfolio for exponential utility")
+  (uses := ["def:entropy-projection", "def:hedged-entropic-risk", "thm:entropic-gibbs-gap"])
+  (statement := /-- Calibrate $(X,V,Y)$ to three marginals and a conditional mean, and let a
+  calibrated law $Q$ of finite entropy relative to $R$ have Schrödinger potentials with integrable
+  static parts and an integrable dynamic gain. Let $R$ charge nothing that
+  $\mu\otimes\theta\otimes\nu$ does not charge. An investor with the view $R$ and the risk
+  aversion $\gamma>0$ buys semistatic portfolios at the prices of the marginals, with integrable
+  static parts and a dynamic gain that is integrable under $Q$. The least entropic
+  risk is $-H(Q\mid R)/\gamma$, and $-1/\gamma$ times the potentials attains it. For a martingale
+  with one quoted law this duality is due to Nutz, Wiesel and Zhao. -/)]
+  MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk
+
+attribute [blueprint "thm:schrodinger-spx-vix"
+  (title := "Schrödinger calibration of SPX/VIX: integrable potentials")
+  (uses := ["def:spx-vix-potentials", "def:spx-vix-calibrating-weights",
+    "thm:calibration-integrable-potentials"])
+  (statement := /-- Let the smiles of $X$, $V$ and $Y$ have calibrating weights. Let $R$ have the
+  null sets of a product measure, and let $\mu\otimes\theta\otimes\nu$ have finite entropy relative
+  to $R$. Then exactly one calibrated law has the least entropy relative to $R$, and it has
+  Schrödinger potentials. For all of them $f$, $g$ and $h$ are integrable, the gain from $\Delta$
+  and $\Gamma$ is integrable with conditional mean zero under every calibrated law of finite
+  entropy, and the price of the portfolio is the least entropy. If $R$ is equivalent to
+  $\mu\otimes\theta\otimes\nu$, the potentials solve the dual problem. All hypotheses are on the
+  three smiles and on $R$. The first public written account of an answer to the question of Nutz and Wiesel
+  is the preprint of Zhouding Liu (2026); the Lean proof is by axknxla, later and independent. Liu has
+  Theorem 1.1 for compact smiles, and Theorem 3.1, which allows an unbounded $Y$ and has
+  an exact criterion on the smiles. Both give bounded positions, for $R$ with a density between two
+  positive constants. Not proved here: anything for an unbounded $X$, and that the gains of $\Delta$
+  and $\Gamma$ are integrable one by one, for which Theorem 6.1 of Liu has a criterion when the VIX
+  may approach zero and $X$ and $Y$ have densities. -/)]
+  MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials
+
+attribute [blueprint "thm:spx-vix-small-spread"
+  (title := "Smiles of SPX and VIX with a small spread pass the test")
+  (uses := ["def:spx-vix-calibrating-weights"])
+  (statement := /-- Let $Y>0$ have a law $\nu$ that no two points carry, with a mean $m$ and a mean
+  of $\log Y$, and let $0<\delta<1$. Let $v_0^2=\tfrac2\tau(\log m-E[\log Y])$, which is positive.
+  There are $\varepsilon>0$ and $\psi_1$, $\psi_2$, which depend on $\nu$, $\tau$ and $\delta$ only,
+  such that $\psi_1$, $\psi_2$ are calibrating weights with margin $\delta$ whenever $X$ has the
+  mean $m$, $V^2$ has the price of the variance swap as its mean, and $|X-m|\le\varepsilon$ and
+  $|V-v_0|\le\varepsilon$ almost surely. For every $\nu$ there are such laws of $X$ and $V$ with
+  densities (`SpxVix.exists_smiles_for_integrable_potentials`). No value of $\varepsilon$ is
+  given. Liu (2026) has the example of a uniform $Y$ on $[1,4]$. -/)]
+  MathFinLib.SpxVix.exists_isCalibratingWeight
+
+attribute [blueprint "thm:spx-vix-no-potentials"
+  (title := "Smiles of SPX and VIX without Schrödinger potentials")
+  (uses := ["thm:spx-vix-potentials-characterisation"])
+  (statement := /-- For every $\tau$ there are smiles with densities on compact intervals of
+  positive numbers such that, relative to $\mu\otimes\theta\otimes\nu$, a calibrated law of finite
+  entropy exists and the one of least entropy has no potentials. The call prices fix the mean
+  distance by which a calibrated law crosses a level. In the example it is zero for a level that the
+  product law does cross. This is the reducibility of martingale couplings that Beiglböck and
+  Juillet describe, and Nutz and Wiesel use it for two marginals. The example shows that the
+  constraint on the VIX does not remove it. The smiles of $X$ and $Y$ there charge two disjoint
+  intervals each. If $X$ and $V$ have compact supports and $(X,-\tfrac2\tau\log X+V^2)$ stays in
+  the interior of the hull, Theorem 3.1 of Liu (2026) states an exact criterion for a calibrated law
+  equivalent to $\mu\otimes\theta\otimes\nu$. For these smiles it excludes such a law, and
+  potentials with bounded parts. That there are no measurable potentials is the theorem here. -/)]
+  MathFinLib.SpxVix.exists_isMinEntropy_without_potentials
+
+attribute [blueprint "thm:spx-vix-potentials-not-integrable"
+  (title := "SPX/VIX potentials where h is not integrable")
+  (uses := ["def:spx-vix-potentials", "thm:spx-vix-potentials-characterisation"])
+  (statement := /-- For every $\tau$ there are smiles with densities, where the VIX lives on a
+  compact interval of positive numbers and the index is unbounded at both dates, such that relative
+  to $\mu\otimes\theta\otimes\nu$ the calibrated law of least entropy has Schrödinger potentials,
+  and the option payoff $h$ is not $\nu$-integrable for any choice of them. Nothing is claimed about
+  the dual problem of the example. In Theorem 6.1 of Liu (2026) something else fails: if $V$ may
+  approach zero and $1/V$ has no mean, then $h$ is integrable, and the gains of $\Delta$ and of
+  $\Gamma$ are not integrable one by one. -/)]
+  MathFinLib.SpxVix.exists_potentials_not_integrable

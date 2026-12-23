@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2099 MathFinLib constants, 30 upstream). Citations
+corpus (2131 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -357,9 +357,49 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CVA.valueOfDefaultLoss_prod_eq_density
 
+/-- info: 'MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk
+
+/-- info: 'MathFinLib.CalibrationProblem.payoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.payoff
+
+/-- info: 'MathFinLib.CalibrationProblem.semistaticGains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.semistaticGains
+
 /-- info: 'MathFinLib.CompletelyMixable.mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CompletelyMixable.mul
+
+/-- info: 'MathFinLib.ConditionalLaws' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws
+
+/-- info: 'MathFinLib.ConditionalLaws.IsReward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.IsReward
+
+/-- info: 'MathFinLib.ConditionalLaws.envelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.envelope
+
+/-- info: 'MathFinLib.ConditionalLaws.isCadlag_rightValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.isCadlag_rightValue
+
+/-- info: 'MathFinLib.ConditionalLaws.isSnellEnvelope_envelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.isSnellEnvelope_envelope
+
+/-- info: 'MathFinLib.ConditionalLaws.isStrongSupermartingale_envelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.isStrongSupermartingale_envelope
+
+/-- info: 'MathFinLib.ConditionalLaws.rightValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConditionalLaws.rightValue
 
 /-- info: 'MathFinLib.ContinuousMarket.Admissible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2217,6 +2257,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsMarkovMartingale
 
+/-- info: 'MathFinLib.IsMinEntropy.klDiv_add_klDiv_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMinEntropy.klDiv_add_klDiv_le
+
 /-- info: 'MathFinLib.IsNormalizedCallPrice.putRatioSq_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsNormalizedCallPrice.putRatioSq_tendsto
@@ -2841,6 +2885,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.exists_isPricingMeasure_with_prices_iff
 
+/-- info: 'MathFinLib.Market.exists_isSnellEnvelope_exerciseValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_isSnellEnvelope_exerciseValue
+
 /-- info: 'MathFinLib.Market.exists_isStockPriceModel_map_asset_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.exists_isStockPriceModel_map_asset_eq
@@ -3381,6 +3429,30 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SemistaticStrategy.gain
 
+/-- info: 'MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials
+
+/-- info: 'MathFinLib.SpxVix.exists_isCalibratingWeight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_isCalibratingWeight
+
+/-- info: 'MathFinLib.SpxVix.exists_isMinEntropy_without_potentials' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_isMinEntropy_without_potentials
+
+/-- info: 'MathFinLib.SpxVix.exists_potentials_not_integrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_potentials_not_integrable
+
+/-- info: 'MathFinLib.SpxVix.integrable_potentials' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.integrable_potentials
+
+/-- info: 'MathFinLib.SpxVix.potentials_tfae' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.potentials_tfae
+
 /-- info: 'MathFinLib.StochasticFubini.stochFubini_exists_versions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticFubini.stochFubini_exists_versions
@@ -3608,6 +3680,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.acceptableUnderUtility_log_iff_kellyGrowth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.acceptableUnderUtility_log_iff_kellyGrowth
+
+/-- info: 'MathFinLib.ae_forall_eq_of_isZakaiSolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_forall_eq_of_isZakaiSolution
 
 /-- info: 'MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4305,6 +4381,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.condExp_stoppedValue_le_snellEnvelope
 
+/-- info: 'MathFinLib.conditionalRewards_singleton' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.conditionalRewards_singleton
+
 /-- info: 'MathFinLib.continuous_jumpDiffusionDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.continuous_jumpDiffusionDensity
@@ -4480,6 +4560,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.delbaen_density_representation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.delbaen_density_representation
+
+/-- info: 'MathFinLib.density_of_isZakaiSolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.density_of_isZakaiSolution
 
 /-- info: 'MathFinLib.det_condition_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4701,6 +4785,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_isMaxOn_logUtility
 
+/-- info: 'MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.existsUnique_isMinEntropy_of_isEntropyClosed
+
 /-- info: 'MathFinLib.existsUnique_isRiskParity_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_isRiskParity_budget
@@ -4833,6 +4921,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isEMM_of_onePeriodDensities
 
+/-- info: 'MathFinLib.exists_isEntropyFit_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isEntropyFit_tendsto
+
 /-- info: 'MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
@@ -4860,6 +4952,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_isMaxOn_sqrtUtility' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isMaxOn_sqrtUtility
+
+/-- info: 'MathFinLib.exists_isMinOn_entropicHedge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isMinOn_entropicHedge
+
+/-- info: 'MathFinLib.exists_isSnellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isSnellEnvelope
+
+/-- info: 'MathFinLib.exists_isSnellEnvelope_of_measure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isSnellEnvelope_of_measure
 
 /-- info: 'MathFinLib.exists_jumpDiffusionProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6169,6 +6273,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isGreatest_valueAtRisk_sum_uniform
 
+/-- info: 'MathFinLib.isItoProcess_mul_sub_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isItoProcess_mul_sub_integral
+
 /-- info: 'MathFinLib.isLeast_expectedUtility_affine_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isLeast_expectedUtility_affine_bounds
@@ -6248,6 +6356,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.isRiskParity_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isRiskParity_two_iff
+
+/-- info: 'MathFinLib.isSnellEnvelope_snellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isSnellEnvelope_snellEnvelope
 
 /-- info: 'MathFinLib.isStoppingTime_blackCoxDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -8313,6 +8425,18 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.zcbPrice_yield_eq_rate
 
+/-- info: 'MeasureTheory.IsMeasurableAnalytic.exists_selection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.IsMeasurableAnalytic.exists_selection
+
+/-- info: 'MeasureTheory.IsMeasurableAnalytic.of_exists' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.IsMeasurableAnalytic.of_exists
+
+/-- info: 'MeasureTheory.IsUpperSemianalytic.upperExpectation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.IsUpperSemianalytic.upperExpectation
+
 /-- info: 'MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MeasureTheory.Submartingale.lintegral_iSup_le_rpow_le
@@ -8320,6 +8444,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MeasureTheory.Submartingale.lintegral_iSup_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MeasureTheory.Submartingale.lintegral_iSup_rpow_le
+
+/-- info: 'MeasureTheory.exists_selection_upperExpectation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_selection_upperExpectation
 
 /-- info: 'MeasureTheory.maximal_ineq_Lp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

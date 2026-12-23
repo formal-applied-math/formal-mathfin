@@ -354,14 +354,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:schrodinger-spx-vix"
-title = "Schrödinger calibration of SPX/VIX"
-statement = "Open (MF-OP-004): whether integrable Schrödinger potentials exist that calibrate a continuum of SPX and VIX option prices at once."
-uses = ["def:calibrated-martingale-measures", "thm:model-free-variance"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "thm:reflected-sde-solution"
 title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or between a floor and a cap that contain its starting point, there is a unique continuous adapted solution with its regulator on every horizon. The scalar equation reflected at zero is proved. The vector case is proved in Lean in Anoop R. Menon's MindFormal, not yet in this library."
@@ -460,15 +452,15 @@ area = "probability/brownian"
 [[node]]
 label = "def:nondominated-model"
 title = "Nondominated models"
-statement = "A set of priors 𝒫 on path space dominated by no single measure, 𝒫-quasi-sure statements, the quasi-sure L^∞ space, and superhedging under every prior: the setting of robust finance."
-uses = ["def:emm"]
+statement = "A set of priors 𝒫 on path space dominated by no single measure, 𝒫-quasi-sure statements, the quasi-sure L^∞ space, and superhedging under every prior: the setting of robust finance. Families of laws that are stable under conditioning and pasting are in the library (def:conditional-laws), and all martingale laws of a nonnegative price are one (def:all-martingale-laws)."
+uses = ["def:emm", "def:conditional-laws", "def:all-martingale-laws"]
 area = "valuation/model-free"
 
 [[node]]
 label = "def:zakai-equation"
 title = "The Zakai equation"
-statement = "The unnormalised filter of a signal observed through Y = ∫ h(X) dt + W under a reference measure, and the Zakai equation it solves: the object of nonlinear filtering under partial information."
-uses = ["def:ito-integral-clm"]
+statement = "The unnormalised filter of a signal observed through Y = ∫ h(X) dt + W under a reference measure, and the Zakai equation it solves: the object of nonlinear filtering under partial information. The equation is in the library as def:zakai-equation-singular-control; the filter is not."
+uses = ["def:zakai-equation-singular-control"]
 area = "statistics"
 
 [[node]]
@@ -520,16 +512,9 @@ area = "probability/brownian"
 [[node]]
 label = "thm:robust-american-irregular-duality"
 title = "Robust American hedging with irregular payoffs"
-statement = "Open (MF-OP-010): whether, under semimartingale-characteristic uncertainty and a non-càdlàg American payoff, the Snell envelopes aggregate and the superhedging duality holds with a minimal hedge."
-uses = ["def:nondominated-model", "def:snell-envelope"]
+statement = "MF-OP-010 (resolution reported, the duality is not in Lean): whether, under semimartingale-characteristic uncertainty and a non-càdlàg American payoff, the superhedging duality holds with a minimal hedge. A preprint (Liu 2026) states it for payoffs that are optional for the raw right-continuous filtration and saturated families of σ-martingale measures with dominating diffusion. A second one states that it fails for payoffs that are optional only for the completed filtration. Neither is in Lean. The aggregation of the Snell envelopes is proved for the first class (thm:robust-snell-aggregation)."
+uses = ["def:nondominated-model", "def:snell-envelope", "thm:robust-snell-aggregation"]
 area = "valuation/american"
-
-[[node]]
-label = "thm:zakai-uniqueness-singular-control"
-title = "Zakai uniqueness under singular control"
-statement = "Open (MF-OP-012): whether the unnormalised filter is the unique solution of the Zakai equation when the jump times of the singular control accumulate."
-uses = ["def:zakai-equation"]
-area = "statistics"
 
 [[node]]
 label = "thm:multidimensional-dividend-boundary"

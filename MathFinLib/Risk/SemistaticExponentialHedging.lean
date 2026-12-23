@@ -5,8 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Pricing.Calibration.Problem
 public import MathFinLib.Pricing.FTAP.SemistaticFinite
 public import MathFinLib.Risk.ExponentialIndifference
+import MathFinLib.Pricing.Calibration.Potentials
 
 /-!
 # Exponential hedging with a quoted terminal law
@@ -18,6 +20,18 @@ zero liability this minimizes relative entropy over the calibrated EMMs. For a s
 the exponential indifference price maximizes its calibrated expectation less an entropy
 penalty measured from that minimum.
 
+The last section has no finiteness. It is about the calibration to three marginals and a conditional
+mean of `Pricing/Calibration/Problem.lean`, without a liability. If a calibrated law `Q` has
+integrable Schrödinger potentials relative to the investor's view `R`, then `-1/γ` times these
+potentials is the optimal portfolio, and its entropic risk is `-H(Q | R) / γ`. For a martingale with
+one quoted law this duality is due to Nutz, Wiesel and Zhao. For which laws there are integrable
+potentials is the question of `Pricing/Calibration/Potentials.lean`.
+
+## Main definitions
+
+* `CalibrationProblem.semistaticGains` is the space of the gains of semistatic portfolios that are
+  bought at the prices of three smiles.
+
 ## Main results
 
 * `noSemistaticArbitrage_iff_finiteEntropyCalibrated_of_finite` gives the finite-state criterion.
@@ -27,6 +41,8 @@ penalty measured from that minimum.
   minimum-entropy calibrated EMM.
 * `eq_exponentialSellerPrice_iff_semistatic` gives the utility indifference equation for
   the actual admissible strategies.
+* `CalibrationProblem.IsPotential.isLeast_entropicRisk` gives the optimal portfolio for exponential
+  utility from Schrödinger potentials.
 
 ## References
 
@@ -34,7 +50,8 @@ penalty measured from that minimum.
   §4.9.
 * [M. Nutz, J. Wiesel and L. Zhao, *Martingale Schrödinger Bridges and Optimal
   Semistatic Portfolios*][NutzWieselZhao2023], Propositions 1.1–1.2 and Theorem 1.3.
-  The results here use full support and a finite state space with bounded predictable holdings.
+  The results on `calibratedMartingaleMeasures` use full support and a finite state space with
+  bounded predictable holdings.
 
 ## Tags
 
@@ -195,5 +212,102 @@ theorem eq_exponentialSellerPrice_iff_semistatic [IsProbabilityMeasure P]
     rw [himage]
     simpa only [zero_sub] using hzero
   simpa only [himage] using eq_exponentialSellerPrice_iff (x := x) (m := m) hγ h₁ h₀
+
+/-! ### Three marginals and a conditional mean, on any state space -/
+
+namespace CalibrationProblem
+
+variable {𝒳 𝒱 𝒴 E : Type*} [MeasurableSpace 𝒳] [MeasurableSpace 𝒱] [MeasurableSpace 𝒴]
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
+  [BorelSpace E] {R Q : Measure ((𝒳 × 𝒱) × 𝒴)}
+
+/-- The gains of the semistatic portfolios that are bought at the prices of the smiles: the payoff
+less `∫ f dμ + ∫ g dθ + ∫ h dν`. The static payoffs are integrable, and the gain of the dynamic
+position is integrable under `Q`. -/
+noncomputable def semistaticGains (C : CalibrationProblem 𝒳 𝒱 𝒴 E) (Q : Measure ((𝒳 × 𝒱) × 𝒴)) :
+    Submodule ℝ ((𝒳 × 𝒱) × 𝒴 → ℝ) where
+  carrier := {k | ∃ (f : 𝒳 → ℝ) (g : 𝒱 → ℝ) (h : 𝒴 → ℝ) (p : 𝒳 × 𝒱 → E →L[ℝ] ℝ), Measurable p ∧
+    Integrable f C.μ ∧ Integrable g C.θ ∧ Integrable h C.ν ∧ Integrable (C.gain p) Q ∧
+    k = fun ω ↦ C.payoff f g h p ω - (∫ x, f x ∂C.μ + ∫ v, g v ∂C.θ + ∫ y, h y ∂C.ν)}
+  zero_mem' := ⟨0, 0, 0, 0, measurable_const, integrable_zero _ _ _, integrable_zero _ _ _,
+    integrable_zero _ _ _, (integrable_zero _ _ _).congr (.of_forall fun ω ↦ by simp [gain]),
+    by ext ω; simp [payoff, gain]⟩
+  add_mem' := by
+    rintro _ _ ⟨f, g, h, p, hp, hf, hg, hh, hi, rfl⟩ ⟨f', g', h', p', hp', hf', hg', hh', hi', rfl⟩
+    refine ⟨f + f', g + g', h + h', p + p', hp.add hp', hf.add hf', hg.add hg', hh.add hh',
+      (hi.add hi').congr (.of_forall fun ω ↦ by simp [gain]), ?_⟩
+    ext ω
+    simp only [Pi.add_apply, payoff, gain, integral_add hf hf', integral_add hg hg',
+      integral_add hh hh', add_apply]
+    ring
+  smul_mem' := by
+    rintro c _ ⟨f, g, h, p, hp, hf, hg, hh, hi, rfl⟩
+    refine ⟨c • f, c • g, c • h, c • p, hp.const_smul c, hf.smul c, hg.smul c, hh.smul c,
+      (hi.smul c).congr (.of_forall fun ω ↦ by simp [gain]), ?_⟩
+    ext ω
+    simp only [Pi.smul_apply, payoff, gain, smul_eq_mul, smul_apply, integral_const_mul]
+    ring
+
+omit [BorelSpace E] in
+/-- **Schrödinger potentials are the optimal hedge for exponential utility.** An investor with the
+view `R` and the risk aversion `γ` buys semistatic portfolios at the prices of the smiles. Let `Q`
+be a calibrated law of finite entropy with potentials whose static parts are integrable, and let `R`
+charge nothing that `μ ⊗ θ ⊗ ν` does not charge. Then no portfolio has a smaller entropic risk than
+`-1/γ` times the potentials, and that risk is `-H(Q | R) / γ`. The normalised marginal utility of
+the optimal gain is the density of `Q`. -/
+theorem IsPotential.isLeast_entropicRisk {C : CalibrationProblem 𝒳 𝒱 𝒴 E} [IsProbabilityMeasure R]
+    {f : 𝒳 → ℝ} {g : 𝒱 → ℝ} {h : 𝒴 → ℝ} {p : 𝒳 × 𝒱 → E →L[ℝ] ℝ} (H : C.IsPotential R Q f g h p)
+    (hRP : R ≪ C.prior) (hQ : Q ∈ C.laws) (hfin : klDiv Q R ≠ ∞) (hf : Integrable f C.μ)
+    (hg : Integrable g C.θ) (hh : Integrable h C.ν) (hi : Integrable (C.gain p) Q) {γ : ℝ}
+    (hγ : 0 < γ) :
+    let k := fun ω ↦ -(C.payoff f g h p ω - (∫ x, f x ∂C.μ + ∫ v, g v ∂C.θ + ∫ y, h y ∂C.ν)) / γ
+    k ∈ entropicHedgeDomain R (C.semistaticGains Q) 0 γ ∧
+      (R.tilted fun ω ↦ γ * (0 - k) ω) = Q ∧
+      entropicRisk (0 - k) R γ = -(klDiv Q R).toReal / γ ∧
+      IsLeast ((fun k ↦ entropicRisk (0 - k) R γ) ''
+        entropicHedgeDomain R (C.semistaticGains Q) 0 γ) (-(klDiv Q R).toReal / γ) := by
+  intro k
+  have := C.isProbabilityMeasure_of_mem_laws hQ
+  have hQR : Q ≪ R := (klDiv_ne_top_iff.1 hfin).1
+  have hexp := H.integral_exp hRP hQR
+  set c := ∫ x, f x ∂C.μ + ∫ v, g v ∂C.θ + ∫ y, h y ∂C.ν
+  have hk : (fun ω ↦ γ * (0 - k) ω) = fun ω ↦ C.payoff f g h p ω - c := by
+    ext ω
+    simp only [k, Pi.sub_apply, Pi.zero_apply]
+    field_simp
+    ring
+  have hmem : k ∈ C.semistaticGains Q := by
+    have : k = -γ⁻¹ • fun ω ↦ C.payoff f g h p ω - c := by
+      ext ω
+      simp only [k, Pi.smul_apply, smul_eq_mul]
+      ring
+    rw [this]
+    exact Submodule.smul_mem _ _ ⟨f, g, h, p, H.measurable_p, hf, hg, hh, hi, rfl⟩
+  have hdom : k ∈ entropicHedgeDomain R (C.semistaticGains Q) 0 γ := by
+    refine ⟨hmem, (hexp.1.div_const (Real.exp c)).congr (.of_forall fun ω ↦ ?_)⟩
+    simp only [congr_fun hk ω, Real.exp_sub]
+  have htilt : (R.tilted fun ω ↦ γ * (0 - k) ω) = Q := by
+    rw [hk, Measure.tilted, ← Measure.withDensity_rnDeriv_eq Q R hQR]
+    refine withDensity_congr_ae ?_
+    filter_upwards [hRP.ae_le H.rnDeriv_eq] with ω hω
+    rw [hω]
+    congr 1
+    simp only [Real.exp_sub, integral_div, hexp.2]
+    field_simp
+  have hfair (k' : (𝒳 × 𝒱) × 𝒴 → ℝ) (hk' : k' ∈ C.semistaticGains Q) :
+      Integrable k' Q ∧ ∫ ω, k' ω ∂Q = 0 := by
+    obtain ⟨f', g', h', p', hp', hf', hg', hh', hi', rfl⟩ := hk'
+    obtain ⟨h₁, h₂⟩ := C.integrable_and_integral_payoff hQ hf' hg' hh' hp' hi'
+    refine ⟨h₁.sub (integrable_const _), ?_⟩
+    rw [integral_sub h₁ (integrable_const _), h₂, integral_const, probReal_univ, one_smul, sub_self]
+  obtain ⟨-, h₁, h₂, -⟩ := exponentialHedge_duality_of_tilt hγ hdom (integrable_zero _ _ _)
+    (by rw [htilt]; exact hfair)
+  have hval : entropicRisk (0 - k) R γ = -(klDiv Q R).toReal / γ := by
+    rw [htilt] at h₁
+    rw [← h₂.csInf_eq, ← hedgedEntropicRisk, ← h₁]
+    simp [div_eq_inv_mul]
+  exact ⟨hdom, htilt, hval, hval ▸ h₂⟩
+
+end CalibrationProblem
 
 end MathFinLib

@@ -251,7 +251,7 @@ more useful fact.
 | Deep hedging / signature methods lack theory | Universal approximation with convergence guarantees; tight dual bounds; convergence proofs for signature methods, primal and dual | Generalization / sample-complexity bounds explaining practice |
 | Uniqueness of clearing vectors | Non-uniqueness under bankruptcy costs + fire sales + cross-holdings is *established*; the equilibrium set need not be connected | Characterization and equilibrium selection |
 | Ross recovery conditions | Borovička–Hansen–Scheinkman: valid only if the martingale component of the pricing kernel is constant | What identifying restrictions restore recovery |
-| Joint SPX/VIX smile calibration (the continuum question is [MF-OP-004](research-problems/README.md) and [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
+| Joint SPX/VIX smile calibration (integrable potentials for a continuum of strikes: [MF-OP-004](research-problems/README.md), answered by Liu (2026) and proved in Lean under a test on the three smiles; the no-arbitrage criterion is [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
 | Positivity-constrained term structure | Filipović–Tappe–Teichmann characterized positivity-preserving models via characteristic coefficients | Essentially closed |
 | Minimax rates for risk-measure estimation | Optimal nonparametric ES estimation (2024): optimal properties under minimal assumptions at all finite sample sizes | Essentially closed |
 
@@ -370,7 +370,7 @@ supersedes the text below where the two differ.
 | # | candidate question |
 |---|---|
 | D41 | Pathwise uniqueness for Kushner–Stratonovich / Zakai equations under general observation structures ⚑ |
-| D42 | Promoted as Zakai uniqueness when control jumps accumulate: [MF-OP-012](research-problems/README.md) |
+| D42 | Promoted as Zakai uniqueness when control jumps accumulate, and solved (first public written account: Zhouding Liu, preprint, December 2026; Lean proof: axknxla, later and independent): [MF-OP-012](research-problems/README.md) |
 | D43 | Filtering under model ambiguity: existence of a robust filter for non-dominated prior sets ⚑ |
 
 ### Insurance and actuarial control

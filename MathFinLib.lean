@@ -1586,3 +1586,57 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+-- integration by parts for an Itô process and a path of finite variation, jumps included
+public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
+public import MathFinLib.Probability.Analysis.BoundedVariationPath
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
+public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+
+-- analytic sets, upper semianalytic functions, measurable selection
+public import MathFinLib.Probability.Analysis.AnalyticSelection
+public import MathFinLib.Probability.Analysis.UpperSemianalytic
+public import MathFinLib.Probability.Analysis.LawsStandardBorel
+public import MathFinLib.Probability.Analysis.SemianalyticIntegral
+
+-- laws of least relative entropy, and moment constraints
+public import MathFinLib.Probability.Laws.Entropy.Bounds
+public import MathFinLib.Probability.Laws.Entropy.Projection
+public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
+
+-- families of laws, optional sections, robust Snell envelopes, robust American prices
+public import MathFinLib.Probability.Martingales.RightContinuousStopping
+public import MathFinLib.Probability.Martingales.OptionalSection
+public import MathFinLib.Probability.Analysis.AtomLaws
+public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws
+public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalValue
+public import MathFinLib.Probability.Martingales.RobustSnell.Restart
+public import MathFinLib.Probability.Martingales.RobustSnell.RightLimit
+public import MathFinLib.Probability.Martingales.RobustSnell.Envelope
+public import MathFinLib.Probability.Martingales.RobustSnell.Aggregation
+public import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
+public import MathFinLib.Pricing.RobustAmericanPrice
+
+-- the Zakai equation of a system with a singular control: energy method and uniqueness
+public import MathFinLib.Probability.Analysis.FiniteMeasureFamily
+public import MathFinLib.Probability.Analysis.MovingFrame
+public import MathFinLib.Probability.Gaussian.GaussianKernel
+public import MathFinLib.Probability.Filtering.SmoothedEnergy
+public import MathFinLib.Probability.Filtering.KernelEstimate
+public import MathFinLib.Probability.Filtering.EnergyIdentity
+public import MathFinLib.Probability.Filtering.ZakaiEquation
+public import MathFinLib.Probability.Filtering.ZakaiUniqueness
+
+-- calibration to three marginals and a conditional mean: the joint SPX/VIX problem
+public import MathFinLib.Probability.Analysis.SeparatedLimits
+public import MathFinLib.Probability.Analysis.PrescribedMean
+public import MathFinLib.Probability.Analysis.SuperlinearWeight
+public import MathFinLib.Probability.Analysis.MarginalIntegrals
+public import MathFinLib.Pricing.Calibration.Problem
+public import MathFinLib.Pricing.Calibration.CalibratedLaws
+public import MathFinLib.Pricing.Calibration.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
+public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples

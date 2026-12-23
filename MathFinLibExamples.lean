@@ -11,6 +11,7 @@ public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesMarket
+public import MathFinLibExamples.Applications.BlockTradeExecution
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
@@ -65,10 +66,12 @@ public import MathFinLibExamples.Applications.PolicyReserve
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Applications.PutPricingEquation
+public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
+public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
@@ -80,6 +83,8 @@ public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
+public import MathFinLibExamples.Applications.WorstCaseVolatility
+public import MathFinLibExamples.Applications.AccumulatingPayouts
 public import MathFinLibExamples.Tour
 
 /-!
@@ -102,6 +107,9 @@ Each application states what the library supplies and what it does not.
   forward’s sensitivities and verify its terminal condition.
 * `Applications.BlackScholesMarket`: proves call price agreement across pricing laws, absence of
   free lunches with vanishing risk, and bounded digital replication in a Brownian market.
+* `Applications.BlockTradeExecution`: selling a block under permanent linear price impact. For a
+  price with no drift, every bounded adapted schedule, blocks included, has the same expected
+  proceeds; the variance is the inventory squared against the variance rate of the price.
 * `Applications.Bootstrapping`: a discount curve solved from par bonds, repricing every input.
 * `Applications.BrownianBarrier`: a crossing probability from a local martingale and the
   probability of a digital event under a change of measure.
@@ -222,6 +230,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.PutPricingEquation`: a solution of the Black–Scholes pricing equation for a put,
   read at today's spot, is its expected discounted payoff: between 7.9 and 8 for a stock and strike
   at 100, no interest, a volatility of 20 % and one year.
+* `Applications.PutUnderAllMartingaleLaws`: a put with three exercise dates on a bounded stock, when
+  only today's price is known: before the last date the Snell envelope for all martingale laws is
+  the value of a static hedge, `105` in cash and `0.525` shares short, and the largest American
+  price is 52.5.
 * `Applications.RiskMeasureFreeHedge`: one hedge ratio that is optimal, when the loss and the
   instrument are jointly Gaussian, for every law-invariant, cash-additive, positively homogeneous
   risk functional nonnegative on a standard normal loss, and the fifth it takes off the charge.
@@ -230,6 +242,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random
   part stops at a random time while its drift goes on, as the limit of rebalancing on the dyadic
   dates; and a holding on rational dates for which such sums mislead.
+* `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an
+  index and its volatility index trades three option smiles. The best portfolio is given by the
+  Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative
+  entropy divided by the risk aversion.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,
@@ -250,4 +266,10 @@ Each application states what the library supplies and what it does not.
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
+* `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
+  volatility is known, and one scenario rule that is nearly the worst at every price.
+
+* `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
+  dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without
+  business risk and reports it is the first estimate moved down by the amount paid.
 -/

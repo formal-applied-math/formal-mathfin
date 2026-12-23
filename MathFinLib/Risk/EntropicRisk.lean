@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Choice.Utility.CertaintyEquivalent
+public import MathFinLib.Probability.Laws.Entropy.Bounds
 public import MathFinLib.Risk.Coherent
 public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.UtilityDerivation
@@ -374,15 +375,9 @@ theorem entropicRisk_sub_dual_eq_klDiv_tilted (hγ : 0 < γ)
     klDiv Q R ≠ ∞ ∧
       entropicRisk X P γ - ((∫ ω, X ω ∂Q) - γ⁻¹ * (klDiv Q P).toReal) =
         γ⁻¹ * (klDiv Q R).toReal := by
-  dsimp only
-  obtain ⟨hQP, hllr⟩ := klDiv_ne_top_iff.1 hQ
-  have hfQ : Integrable (fun ω ↦ γ * X ω) Q := hXQ.const_mul γ
-  have : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
-  have hQt : Q ≪ P.tilted fun ω ↦ γ * X ω := hQP.trans (absolutelyContinuous_tilted hX)
-  refine ⟨klDiv_ne_top hQt (integrable_llr_tilted_right hQP hfQ hllr hX), ?_⟩
-  rw [toReal_klDiv_of_measure_eq hQt (by rw [measure_univ, measure_univ]),
-    integral_llr_tilted_right hQP hfQ hX hllr, integral_const_mul,
-    toReal_klDiv_of_measure_eq hQP (by rw [measure_univ, measure_univ]), entropicRisk]
+  have hγX : Integrable (fun ω ↦ γ * X ω) Q := hXQ.const_mul γ
+  refine ⟨klDiv_tilted_right_ne_top hQ hγX hX, ?_⟩
+  rw [toReal_klDiv_tilted_right hQ hγX hX, integral_const_mul, entropicRisk]
   field_simp
   ring
 
