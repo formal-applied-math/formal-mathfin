@@ -291,6 +291,25 @@ def test_main_moved_while_the_proof_was_written(advanced, monkeypatch, error, ou
     assert Path(record["patch"]).read_bytes() == patch
 
 
+@pytest.mark.parametrize("step", ["fetch", "references", "consistent"])
+def test_a_base_that_cannot_be_prepared_is_a_wait_and_not_a_crash(home, monkeypatch, step):
+    good = getattr(desk, step)
+
+    def fail(*args):
+        raise subprocess.CalledProcessError(1, "docker pull")
+
+    monkeypatch.setattr(desk, step, fail)
+    runner.tick(home)
+    first = runner.status(home)["idle"]
+    assert "Cannot prepare main yet" in first["why"] and not desk.records(home)
+    monkeypatch.setattr(runner.time, "time", lambda clock=time.time: clock() + 3600)
+    runner.tick(home)
+    assert runner.status(home)["idle"] == first
+    monkeypatch.setattr(desk, step, good)
+    runner.tick(home)
+    assert runner.status(home)["idle"] is None and desk.records(home)
+
+
 def test_a_recheck_waits_for_main_to_build_and_for_the_compiler(advanced, monkeypatch):
     monkeypatch.setattr(desk, "fetch", lambda: BASE if not desk.records(advanced) else HEAD)
     monkeypatch.setattr(runner.recheck, "recheck", lambda *a: (_ for _ in ()).throw(integrate.Busy("locked")))

@@ -139,6 +139,15 @@ def test_an_edited_tag_is_exported_again():
     assert [k for k in after if before[k] != after[k]] == ["thm:one"]
 
 
+def test_the_assignment_names_the_new_blueprint_nodes():
+    old = {"thm:a", "thm:b"}
+    integrate.check_labels(old, old | {"thm:new"}, {"thm:new"})
+    integrate.check_labels(old, old, {"thm:a"})
+    for now, label in ((old | {"thm:new", "thm:lemma"}, "thm:lemma"), ({"thm:a", "thm:new"}, "thm:b"), (old, "thm:new")):
+        with pytest.raises(integrate.Rejected, match=f": {label}$"):
+            integrate.check_labels(old, now, {"thm:new"})
+
+
 def test_two_contributions_list_their_applications_together(repo, tmp_path):
     git, commit, base = repo
     members, patches = [], []

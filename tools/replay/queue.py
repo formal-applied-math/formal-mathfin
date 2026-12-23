@@ -88,7 +88,8 @@ Beyond these the author may edit up to {integrate.MODULES} other existing librar
 applications in MathFinLibExamples/Applications/ with their line in {integrate.INDEX}.
 Up to {integrate.NAMES} more public declarations are accepted if something in the library, the
 application or the corpus entry uses them. Existing public statements, names and credits stay as they
-are. New library modules, tools, tests and generated files are closed. So is docs/references.bib,
+are. The assignment names the new blueprint nodes, so a supporting lemma gets no tag of its own.
+New library modules, tools, tests and generated files are closed. So is docs/references.bib,
 unless it is assigned, because nobody here can check a new citation against its source. The author
 cites existing keys and names a missing source in the report. A missing citation is not a fix.
 The verifier refuses a change after which more than {integrate.ROWS} corpus entries need a new check."""

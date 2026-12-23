@@ -20,6 +20,10 @@ BUSY = (interactive.SlotBusy, integrate.Busy)
 FAILURES = (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.SubprocessError)
 
 
+class Idle(Exception):
+    """Nothing to start now. The reason stays in ``status`` until something starts."""
+
+
 def say(name: str, text: str) -> None:
     print(time.strftime("%Y-%m-%d %H:%M"), name, text, flush=True)
 
@@ -95,31 +99,28 @@ def set_aside(home: Path, name: str, error: Exception) -> None:
     say(name, f"set aside. {error}")
 
 
-def begin(home: Path, cfg: dict, now: float) -> str | None:
+def begin(home: Path, cfg: dict, now: float) -> str:
     if halted := desk.fault_run(home):
         raise RuntimeError("Three machine faults in a row: " + ", ".join(halted)
                            + ". Read their reports, then run `acknowledge`")
     if why := desk.obstacle(home, cfg, now):
-        say("idle", why)
-        return None
+        raise Idle(why)
     if not desk.waiting(home) and not cfg["standing"]:
-        say("idle", "the inbox is empty")
-        return None
-    base = desk.fetch()
-    try:
-        context = desk.references(home, base)
-    except RuntimeError as e:
-        say("idle", str(e))
-        return None
+        raise Idle("The inbox is empty")
     tracker = home / "work" / ".tracker"
-    queue.write(tracker, prepare.tracker())
-    if not desk.consistent(base, tracker):
-        say("idle", f"the blueprint and the issues disagree on {base[:12]}, so no submission could pass")
-        return None
+    try:
+        base = desk.fetch()
+        context = desk.references(home, base)
+        queue.write(tracker, prepare.tracker())
+        agree = desk.consistent(base, tracker)
+    except FAILURES as e:
+        # The network, GitHub or a build that has not finished. No model has been asked.
+        raise Idle(f"Cannot prepare main yet. {e}") from e
+    if not agree:
+        raise Idle(f"The blueprint and the issues disagree on {base[:12]}, so no submission could pass")
     task = choose(home, cfg, now, base, context)
     if task is None:
-        say("idle", "no usable request, and no area with three unused modules")
-        return None
+        raise Idle("No usable request, and no area with three unused modules")
     name = task["name"]
     book = home / "work" / name
     if book.exists():
@@ -136,7 +137,7 @@ def begin(home: Path, cfg: dict, now: float) -> str | None:
         if task["area"]:
             raise
         set_aside(home, name, e)
-        return None
+        raise Idle(f"The request {name} was set aside") from e
     desk.save(home, name, dict(opened=now, stage="research", base=base, area=task["area"],
                                source=bool(task["source"]), stalls=0, refused=0, not_before=0))
     say(name, f"started on {base[:12]}")
@@ -243,6 +244,17 @@ def finish(home: Path, cfg: dict, name: str, record: dict) -> None:
         close(home, name, record, "ready", patch=(out / "rechecked.patch").read_bytes())
 
 
+def idle(home: Path) -> dict | None:
+    path = home / "idle.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def since(home: Path, why: str, now: float) -> str:
+    """The first tick that gave this reason, so a wait that never ends is visible."""
+    last = idle(home)
+    return last["since"] if last and last["why"] == why else time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
+
+
 def tick(home: Path) -> None:
     cfg = desk.settings(home)
     with desk.locked(home):
@@ -253,9 +265,13 @@ def tick(home: Path) -> None:
         active = next((n for n, r in desk.records(home).items() if r["stage"] != "closed"), None)
         if active is None:
             desk.tidy(home)
-            active = begin(home, cfg, now)
-        if active is None:
-            return
+            try:
+                active = begin(home, cfg, now)
+            except Idle as e:
+                say("idle", str(e))
+                queue.write(home / "idle.json", json.dumps(dict(since=since(home, str(e), now), why=str(e))).encode())
+                return
+            (home / "idle.json").unlink(missing_ok=True)
         record = desk.records(home)[active]
         if record["stage"] == "research":
             if now < record["not_before"]:
@@ -272,7 +288,7 @@ def status(home: Path) -> dict:
     done = [r for r in past.values() if r["stage"] == "closed"]
     return dict(open={n: r["stage"] for n, r in past.items() if r["stage"] != "closed"},
                 inbox=[p.name for p in desk.waiting(home)],
-                week=desk.spending(home, now), obstacle=desk.obstacle(home, cfg, now),
+                week=desk.spending(home, now), obstacle=desk.obstacle(home, cfg, now), idle=idle(home),
                 stopped=(home / "STOP").exists(), faults=desk.fault_run(home),
                 endings={o: sum(r["outcome"] == o for r in done) for o in sorted({r["outcome"] for r in done})},
                 to_review=[n for n, r in past.items() if r.get("outcome") in

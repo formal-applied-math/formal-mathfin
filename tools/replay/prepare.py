@@ -28,7 +28,9 @@ def references(parent: Path, base: str) -> Path:
             refs = Path(tmp) / "refs"
             subprocess.run(["gh", "run", "download", str(run), "--repo", bi.REPO, "-n",
                             "decl-index", "-D", refs], check=True)
-            subprocess.run(["docker", "pull", image], check=True)
+            if subprocess.run(["docker", "pull", image]).returncode:
+                raise RuntimeError(f"Docker cannot pull the image of {base[:12]}. Publishing it takes a few "
+                                   "minutes longer than main's build")
             cmd = ["docker", "run", "--rm", "--network=none", "--pull=never", "--entrypoint=tar",
                    image, "-C", "/app/.lake/packages", "-cf", "-", "mathlib/Mathlib",
                    "BrownianMotion/BrownianMotion"]

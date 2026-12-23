@@ -255,6 +255,16 @@ def node_records(raw: str) -> dict[str, str]:
     return rows
 
 
+def check_labels(old: set[str], now: set[str], assigned: set[str]) -> None:
+    """The assignment names the new nodes. More landmarks on the map are the maintainer's choice."""
+    for found, rule in ((old - now, "Put these blueprint nodes back"),
+                        (assigned - now, "Tag the assigned blueprint nodes"),
+                        (now - old - assigned, "Remove these blueprint tags, which nobody assigned, and "
+                         "name their results in the text of an assigned node")):
+        if found:
+            raise Rejected(f"{rule}: {', '.join(sorted(found))}")
+
+
 def merge_nodes(base: str, export: str, required: set[str]) -> str:
     rows, changes = node_records(base), node_records(export)
     if set(changes) != required:
@@ -387,8 +397,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         before = tags(run(["git", "show", "HEAD:MathFinLib/Blueprint.lean"], capture=True).decode())
         now = tags((tree / "MathFinLib/Blueprint.lean").read_text())
         labels = set(job["labels"])
-        if set(old) - set(now) or set(now) - set(old) - labels or labels - set(now):
-            raise Rejected("Unexpected blueprint addition or removal")
+        check_labels(set(old), set(now), labels)
         labels.update(k for k, text in now.items() if before.get(k) != text)
         counts = gate("verify.ledger", "status", capture=True, ok=(0, 1)).decode()
         rows = sum(int(n) for n in re.findall(r"\b(?:stale|missing): (\d+)", counts))

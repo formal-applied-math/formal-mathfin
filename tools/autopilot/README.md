@@ -68,7 +68,7 @@ them can tell you that the theorem is worth having.
 ```bash
 cd ~/.local/share/mathfin-autopilot/code
 auto() { ../venv/bin/python -m tools.autopilot "$1" ~/.local/share/mathfin-autopilot/home; }
-auto status        # what is open, what waits for you, this week's use
+auto status        # what is open or why nothing is, what waits for you, this week's use
 auto stop          # pause at the next step boundary
 auto drain         # finish the open investigation and start nothing new
 auto go            # resume

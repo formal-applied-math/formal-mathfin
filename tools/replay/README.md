@@ -45,6 +45,7 @@ owns the concept, or for a theorem the assignment did not name, so the author ha
 | --- | --- |
 | Existing library modules | 4, none of them owned by another job of the batch |
 | New applications and their aggregate | open |
+| New blueprint nodes | none |
 | New public declarations | 4, each used by the library, the application or the corpus entry |
 | Corpus entries that need a new check | 40 |
 | Existing public statements, names, credits and unrelated records | unchanged |
