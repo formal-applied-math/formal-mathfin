@@ -2371,6 +2371,35 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "sc-hjb-verification",
+      "name": "Verification Theorem for the Hamilton–Jacobi–Bellman Equation",
+      "description": "A controlled diffusion dX = b(t, X, u) dt + σ(t, X, u) dB with a predictable control u is run from x at the time t₀ until its state leaves an open domain, or until the horizon. The reward is the integral of a running reward and a payoff at the end. Let V be a classical supersolution of the Hamilton–Jacobi–Bellman equation, in particular a solution, and let 𝒜 be a class of controls with their states along which V plus the collected rewards has an integrable lower bound. If one control of 𝒜 attains the maximum in the equation along its path, collects the payoff V at its end and has ∂ᵢV σⁱʲ in L²(dt ⊗ P), then V(t₀, x) is the greatest expected reward over the controls of 𝒜 with an integrable reward.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.HJBVerification\n\nopen MeasureTheory Set MathFinLib.StochasticControl\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal\n\ntheorem verify_hjb_verification {ι J A Ω : Type*} [Fintype ι] [Fintype J] [DecidableEq ι]\n    [MeasurableSpace A] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (P : ControlProblem ι J A)\n    {V V_t : ℝ × (ι → ℝ) → ℝ} {V_x : ι → ℝ × (ι → ℝ) → ℝ} {V_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    {U : Set (ℝ × (ι → ℝ))} (hV : P.IsSupersolution V V_t V_x V_xx U)\n    {t₀ : ℝ≥0} (ht₀ : t₀ < P.horizon) {x : ι → ℝ} (hx : x ∈ P.domain)\n    {𝒜 : (ℝ≥0 → Ω → A) → (ι → ℝ≥0 → Ω → ℝ) → Prop}\n    (h𝒜 : ∀ u X, 𝒜 u X → P.IsControlled hB t₀ x u X ∧ P.IsLowerBounded μ V t₀ u X)\n    {u : ℝ≥0 → Ω → A} {X : ι → ℝ≥0 → Ω → ℝ} (hu : 𝒜 u X)\n    (hgap : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasure.restrict (Ioc t₀ (P.exit X ω)),\n      P.gap V_t V_x V_xx s (fun k ↦ X k s ω) (u s ω) = 0)\n    (hpay : ∀ᵐ ω ∂μ, P.payoff (P.exit X ω) (fun k ↦ X k (P.exit X ω) ω)\n      = V ((P.exit X ω : ℝ), fun k ↦ X k (P.exit X ω) ω))\n    (hL2 : ∀ i j, ∫⁻ ω, ∫⁻ s in Ioc t₀ (P.exit X ω), ENNReal.ofReal\n      ((V_x i ((s : ℝ), fun k ↦ X k s ω) * P.noise i j s (fun k ↦ X k s ω) (u s ω)) ^ 2)\n      ∂timeMeasure ∂μ < ∞) :\n    IsGreatest {r | ∃ v Y, 𝒜 v Y ∧ Integrable (P.reward t₀ v Y) μ\n      ∧ r = ∫ ω, P.reward t₀ v Y ω ∂μ} (V ((t₀ : ℝ), x)) :=\n  MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest hV hBc ht₀ hx h𝒜 hu hgap\n    hpay hL2\n"
+      },
+      "metadata": {
+        "reference": "B. Øksendal, Stochastic Differential Equations, 6th ed., Chapter 11; H. Pham, Continuous-time Stochastic Control and Optimization with Financial Applications, Chapter 3",
+        "citations": [
+          {
+            "key": "Oksendal2003",
+            "locator": "Chapter 11"
+          },
+          {
+            "key": "Pham2009",
+            "locator": "Chapter 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, finitely many Brownian motions with continuous paths, coefficients that are only measurable. A control comes with its state process: the equation holds along the path until control ends, and no existence or uniqueness theorem for it is used or proved. V has to be C^{1,2} on an open set that contains the domain at the time 0, so it extends to small negative times. IsControlled and IsLowerBounded bound the class; a control whose reward is not integrable has the expected reward -∞ (integrable_reward_posPart). That a value function is C^{1,2}, or that a maximiser exists, is not proved, and there is no dynamic programming principle and no viscosity solution. The bound for one control and the shortfall are separate theorems (lintegral_gap_le, gap_ae_eq_zero). The sources were not opened for this entry; they are cited by chapter. Lives in MathFinLib/Probability/Brownian/SDE/HJBVerification.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

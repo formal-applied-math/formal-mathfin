@@ -227,6 +227,7 @@ graph TD
   marshallOlkin["Marshall–Olkin first-to-default"]:::proved
   martingaleConvergence["Convergence of L²-bounded martingales"]:::proved
   meanDeviationKktOptimality["A mean–variance KKT point minimizes the matching mean plus deviation risk"]:::proved
+  mertonPortfolioFraction["The Merton fraction"]:::proved
   mertonRiskNeutralDrift["Risk-neutral drift of a jump-diffusion"]:::proved
   oneFactorCopulaDefault["One-factor Gaussian copula default"]:::proved
   panjerMean["The mean of Panjer's law is Wald's mean"]:::proved
@@ -573,12 +574,12 @@ graph TD
   itoFormulaPredictableCoefficients["Itô's formula for predictable coefficients on an open set"]:::proved
   sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
   discountedPricingEquationMartingale["A bounded solution of the pricing equation discounts to a martingale up to maturity"]:::proved
+  hjbVerification["Verification for the Hamilton–Jacobi–Bellman equation"]:::proved
   selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::proved
+  mertonAdaptedStrategies["Merton's portfolio problem over adapted strategies"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
-    hjbVerification["Verification for the Hamilton–Jacobi–Bellman equation"]:::frontier
     logOptimalNumeraire["Log-optimal portfolio is the numéraire in continuous time"]:::frontier
-    mertonPortfolioFraction["Merton myopic risky fraction"]:::frontier
     timeInconsistentEquilibrium["Relaxed equilibria under time inconsistency"]:::frontier
   end
   subgraph frontier_choicePreferences["⏳ frontier · Choice · Preferences"]
@@ -830,6 +831,7 @@ graph TD
   survivalFunction --> marshallOlkin
   doobMaximalInequality --> martingaleConvergence
   portfolioVariance --> meanDeviationKktOptimality
+  brownianMotion --> mertonPortfolioFraction
   jumpDiffusionLogReturn --> mertonRiskNeutralDrift
   compoundPoissonMgf --> mertonRiskNeutralDrift
   exponentialMartingaleIndependentIncrements --> mertonRiskNeutralDrift
@@ -2886,6 +2888,15 @@ graph TD
   localMartingale --> discountedPricingEquationMartingale
   discountedPricingEquation --> discountedPricingEquationMartingale
   isometryExtension --> discountedPricingEquationMartingale
+  brownianFamily --> hjbVerification
+  brownianMotion --> hjbVerification
+  commonFiltrationItoIntegral --> hjbVerification
+  fullHorizonItoIntegral --> hjbVerification
+  localItoPathwiseSquareIntegrable --> hjbVerification
+  doobMaximalInequality --> hjbVerification
+  isometryExtension --> hjbVerification
+  itoFormulaFamilyC12 --> hjbVerification
+  itoFormulaPredictableCoefficients --> hjbVerification
   brownianFamily --> selfFinancingNumeraireInvariance
   brownianMotion --> selfFinancingNumeraireInvariance
   commonFiltrationItoIntegral --> selfFinancingNumeraireInvariance
@@ -2894,6 +2905,17 @@ graph TD
   selfFinancingPortfolio --> selfFinancingNumeraireInvariance
   isometryExtension --> selfFinancingNumeraireInvariance
   itoFormulaPredictableCoefficients --> selfFinancingNumeraireInvariance
+  brownianFamily --> mertonAdaptedStrategies
+  brownianMotion --> mertonAdaptedStrategies
+  commonFiltrationItoIntegral --> mertonAdaptedStrategies
+  fullHorizonItoIntegral --> mertonAdaptedStrategies
+  localItoPathwiseSquareIntegrable --> mertonAdaptedStrategies
+  doobMaximalInequality --> mertonAdaptedStrategies
+  hjbVerification --> mertonAdaptedStrategies
+  isometryExtension --> mertonAdaptedStrategies
+  itoFormulaFamilyC12 --> mertonAdaptedStrategies
+  itoFormulaPredictableCoefficients --> mertonAdaptedStrategies
+  mertonPortfolioFraction --> mertonAdaptedStrategies
   pathSignature --> brownianSignature
   brownianFamily --> brownianSignature
   itoIntegralClm --> brownianSignature
@@ -2972,9 +2994,6 @@ graph TD
   blackScholesLaw --> gbmSdeSolution
   hestonCf --> hestonMarket
   pricingMeasure --> hestonMarket
-  itoFormulaC2 --> hjbVerification
-  mertonPortfolioFraction --> hjbVerification
-  expectedUtility --> hjbVerification
   hjmModel --> hjmMusiela
   stochasticFubiniProcess --> hjmMusiela
   hjmModel --> hjmShortRate
@@ -3017,8 +3036,6 @@ graph TD
   martingaleRepresentation --> martingaleRepresentationL1
   jumpDiffusionMixing --> mertonPide
   bsPde --> mertonPide
-  expectedUtility --> mertonPortfolioFraction
-  continuousSelfFinancing --> mertonPortfolioFraction
   optimalDividendProblem --> multidimensionalDividendBoundary
   girsanovBrownianCharacterisation --> novikovDensityMartingale
   dmwFtap --> onePeriodUtilityMaximisation
@@ -3240,6 +3257,7 @@ graph TD
 | `thm:marshall-olkin` Marshall–Olkin first-to-default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarshall-olkin%22%20in%3Abody) |
 | `thm:martingale-convergence` Convergence of L²-bounded martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-convergence%22%20in%3Abody) |
 | `thm:mean-deviation-kkt-optimality` A mean–variance KKT point minimizes the matching mean plus deviation risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-deviation-kkt-optimality%22%20in%3Abody) |
+| `thm:merton-portfolio-fraction` The Merton fraction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-portfolio-fraction%22%20in%3Abody) |
 | `thm:merton-risk-neutral-drift` Risk-neutral drift of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-risk-neutral-drift%22%20in%3Abody) |
 | `thm:one-factor-copula-default` One-factor Gaussian copula default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-factor-copula-default%22%20in%3Abody) |
 | `thm:panjer-mean` The mean of Panjer's law is Wald's mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-mean%22%20in%3Abody) |
@@ -3586,7 +3604,9 @@ graph TD
 | `thm:ito-formula-predictable-coefficients` Itô's formula for predictable coefficients on an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-predictable-coefficients%22%20in%3Abody) |
 | `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
+| `thm:hjb-verification` Verification for the Hamilton–Jacobi–Bellman equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
+| `thm:merton-adapted-strategies` Merton's portfolio problem over adapted strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-adapted-strategies%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
@@ -3625,7 +3645,6 @@ graph TD
 | `thm:futures-forward-convexity` Futures–forward convexity adjustment for a term rate | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afutures-forward-convexity%22%20in%3Abody) |
 | `thm:gbm-sde-solution` Geometric Brownian motion is the solution of its equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agbm-sde-solution%22%20in%3Abody) |
 | `thm:heston-market` Heston is a market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-market%22%20in%3Abody) |
-| `thm:hjb-verification` Verification for the Hamilton–Jacobi–Bellman equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification%22%20in%3Abody) |
 | `thm:hjm-musiela` HJM Musiela parametrization | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-musiela%22%20in%3Abody) |
 | `thm:hjm-short-rate` HJM induces a short-rate model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-short-rate%22%20in%3Abody) |
 | `thm:ito-integral-horizon-free` The Itô integral of a continuous integrand on every horizon at once | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-horizon-free%22%20in%3Abody) |
@@ -3643,7 +3662,6 @@ graph TD
 | `thm:mack-reserve-error` The error of the chain-ladder reserve | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amack-reserve-error%22%20in%3Abody) |
 | `thm:martingale-representation-l1` Martingale representation for integrable claims | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-l1%22%20in%3Abody) |
 | `thm:merton-pide` Merton PIDE | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-pide%22%20in%3Abody) |
-| `thm:merton-portfolio-fraction` Merton myopic risky fraction | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-portfolio-fraction%22%20in%3Abody) |
 | `thm:multidimensional-dividend-boundary` Optimal dividends of several insurers on the free boundary | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amultidimensional-dividend-boundary%22%20in%3Abody) |
 | `thm:novikov-density-martingale` The Novikov density process is a martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
 | `thm:one-period-utility-maximisation` Utility maximisation and no arbitrage in one period | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-period-utility-maximisation%22%20in%3Abody) |

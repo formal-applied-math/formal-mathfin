@@ -402,10 +402,12 @@ blurb = "growth-optimal and log-utility investment, Merton's problem, time consi
 modules = [
   "MathFinLib.Choice.Performance.Kelly", "MathFinLib.Choice.Performance.KellyNumeraire",
   "MathFinLib.Choice.Utility.FiniteLogUtility", "MathFinLib.Choice.Utility.FiniteDynamicUtility",
+  "MathFinLib.Choice.Portfolio.MertonPortfolio",
 ]
 subjects = ["MSC 91G10", "MSC 49L20"]
 landmarks = [
   "MathFinLib.kellyGrowth_deriv_at_kelly", "MathFinLib.martingale_div_dynamicLogOptimal",
+  "MathFinLib.MertonPortfolio.isGreatest_integral_utility",
 ]
 
 [[cell]]

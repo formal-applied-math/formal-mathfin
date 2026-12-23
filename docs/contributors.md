@@ -60,8 +60,9 @@ the [bibliography](references.bib) credits the mathematical sources.
   laws on a parallelotope and on a triangle, the closed form for the perpetual American put, the
   worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
-  duality for the robust multi-period binomial model, the SABR model absorbed at zero with its
-  right tail, Itô's formula for predictable coefficients on an open set, and the change of numéraire
-  for self-financing holdings.
+  duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
+  tail, Itô's formula for predictable coefficients on an open set, the change of numéraire for
+  self-financing holdings, and the verification theorem for the Hamilton–Jacobi–Bellman equation
+  with Merton's portfolio problem.
 
 Each module's header names its authors.

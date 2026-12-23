@@ -331,8 +331,10 @@ The growth-optimal portfolio of the two-state Kelly market prices the bond and t
 bet through its reciprocal wealth. The sign of the stake depends on the physical and
 pricing probabilities of a win. Across independent repetitions, the optimality result
 compares fixed fractions with positive wealth in both states. It makes no comparison
-against adaptive strategies. For exponential utility and Gaussian wealth, the exact
-risk premium is the Arrow–Pratt coefficient times half the variance.
+against adaptive strategies. In continuous time with constant coefficients,
+[Merton's fraction](../MathFinLib/Choice/Portfolio/MertonPortfolio.lean) is optimal among all
+adapted strategies, for the logarithm and for power utility. For exponential utility and Gaussian
+wealth, the exact risk premium is the Arrow–Pratt coefficient times half the variance.
 
 ## Ruin at claim times and in continuous time
 
@@ -451,6 +453,42 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### Verification for the HJB equation, and Merton's portfolio problem (2026-12-23)
+
+Three `full` entries: `sc-hjb-verification` in benchmarks/stochastic_calculus.json, and
+`mf-merton-fraction` and `mf-merton-adapted-strategies` in benchmarks/portfolio_and_performance.json.
+New modules `Probability/Brownian/SDE/HJBVerification` and `Choice/Portfolio/MertonPortfolio`.
+
+Proved for a controlled diffusion with measurable coefficients on a finite horizon, stopped when its
+state leaves an open domain:
+
+- If `V` is a classical supersolution of the Hamilton–Jacobi–Bellman equation, a control along which
+  `V` plus the collected rewards has an integrable lower bound has at most the expected reward
+  `V (t₀, x)`. What the expression in the equation falls short of zero along the control, integrated
+  over time, has at most the difference as its expectation (`IsSupersolution.lintegral_gap_le`).
+- A control that attains the supremum and makes the stochastic integral a martingale attains
+  `V (t₀, x)`, so this is the greatest expected reward (`IsSupersolution.isGreatest`). Only this
+  control needs the martingale condition.
+
+Proved for one stock with constant coefficients and a bank account, for power utility and the
+logarithm:
+
+- Among the constant fractions of the wealth in the stock, `(m - r) / (γ σ²)` is the only best one,
+  with the certainty equivalent of each fraction.
+- It is optimal among all predictable strategies of finite energy with a wealth that is never
+  negative, and every optimal strategy holds it at almost all times. For `γ ≥ 1` the terminal wealth
+  has to be positive.
+- For `0 < γ < 1` and wealth that stays positive this is `IsSupersolution.isGreatest` applied to the
+  value function (`isGreatest_integral_reward_crraUtility`). For `γ ≥ 1` the value function is not
+  bounded below. There, and for wealth that may reach zero, the upper bound is
+  `IsSupersolution.lintegral_gap_le` for the wealth plus a small bank deposit, and attainment is
+  computed from the lognormal law.
+- A self-financing portfolio (`IsSelfFinancingPortfolio`) with a nonnegative value is such a strategy.
+
+Not proved: that a value function is smooth or that a maximiser exists, the dynamic programming
+principle, consumption, several stocks, constraints on the position, and that every strategy is a
+self-financing portfolio.
 
 ### Self-financing does not depend on the numéraire (2026-12-23)
 
