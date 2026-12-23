@@ -152,13 +152,13 @@ they appear under next work. No statement was found to say something false.
 - **First principles.** The moving-frame identity asked for a path of finite variation that follows from
   the first hypothesis. The hypothesis is gone. The entry on the American price dropped the property
   that makes the process a Snell envelope at every stopping time. It states it now.
-- **Concept clarity.** Fifteen sentences left out a hypothesis that the theorem has: nonempty families,
+- **Concept clarity.** About a dozen sentences left out a hypothesis that the theorem has: nonempty families,
   countably many assets, laws relative to which entropy is finite, schedules of finite variation, the
   means that a smile must have.
 - **Mathlib and BrownianMotion.** An optional time is a stopping time of the right-continuous filtration
   (`isOptional_iff_isStoppingTime_rightCont`). The library had both notions and no link.
 - **Proof economy.** The dyadic time after a random time was defined twice, with the same two bounds.
-  One definition is left (`dyadicAfter`), and the older proof of thirty lines is four.
+  One definition is left (`dyadicAfter`), and the older proof of thirty lines is ten.
 - **Architecture.** The map tagged a corollary of the closedness theorem that no proof uses. It tags the
   theorem that the calibration uses, `exists_change_tendsto_measurable`.
 - **Register.** The lemmas on optional processes are named `isOptionalProcess_*`, apart from those on
