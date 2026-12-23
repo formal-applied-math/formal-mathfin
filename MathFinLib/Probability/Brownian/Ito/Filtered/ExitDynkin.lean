@@ -106,25 +106,25 @@ theorem integral_localItoMod_stop {W σ : ℝ≥0 → Ω → ℝ} (hW : IsFilter
     integral_congr_ae (localItoMod_zero_ae hW hWc hσ)] at h1
   simpa using h1.symm
 
-/-- Itô's formula at a bounded stopping time before which the noise matrix is bounded: the
-stochastic term is integrable with mean zero. -/
+/-- **Itô's formula at a bounded stopping time** before which the noise matrix is bounded, from a
+start that is known at time zero: the stochastic term is integrable with mean zero. -/
 theorem ito_at_stop (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (y : ι → ℝ) {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
+    {y : ι → Ω → ℝ} (hy : ∀ i, Measurable[ℱ 0] (y i))
+    {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
     {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hτT : ∀ ω, τ ω ≤ T) {C : ℝ}
     (hC : ∀ i j ω s, 0 < s → s ≤ τ ω → |b i j s ω| ≤ C) :
-    let Y := localState (T := T) hB (fun i _ ↦ y i) a
+    let Y := localState (T := T) hB y a
       (fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j))
     ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧ ∀ᵐ ω ∂μ,
-      f (fun i ↦ Y i (τ ω) ω) = f y + ∫ s in Set.Ioc 0 (τ ω),
+      f (fun i ↦ Y i (τ ω) ω) = f (fun i ↦ y i ω) + ∫ s in Set.Ioc 0 (τ ω),
         generator (fun i ↦ a i s ω) (fun i k ↦ ∑ m, b i m s ω * b k m s ω) f (fun i ↦ Y i s ω)
           ∂timeMeasure
         + M ω := by
   intro Y
-  obtain ⟨hW, hIto⟩ := ito_formula_localState (T := T) hB hBc (y := fun i _ ↦ y i)
-    (fun i ↦ measurable_const) ha haCont hb hbCont hf
+  obtain ⟨hW, hIto⟩ := ito_formula_localState (T := T) hB hBc hy ha haCont hb hbCont hf
   have hM (i : ι) (j : J) := integral_localItoMod_stop (hB.filtered j) (hBc j) (hW i j) hτ hτT
     (C := C₁ * C) fun ω s h0 hs ↦ by
       rw [abs_mul]
@@ -217,7 +217,8 @@ theorem le_integral_exit (hX : IsSolutionIn hB hA hS U T y X)
     hK.exists_bound_of_continuousOn (hS i j).continuousOn
   choose C hC using hbound
   have hC0 (i : ι) (j : J) : 0 ≤ C i j := (norm_nonneg _).trans (hC i j y hy)
-  obtain ⟨M, hMi, hM0, hM⟩ := ito_at_stop (T := T) hB hBc y (a := fun i t ω ↦ A (X t ω) i)
+  obtain ⟨M, hMi, hM0, hM⟩ := ito_at_stop (T := T) hB hBc (y := fun i _ ↦ y i)
+    (fun _ ↦ measurable_const) (a := fun i t ω ↦ A (X t ω) i)
     (b := fun i j t ω ↦ S (X t ω) i j)
     (fun i t ↦ (hA i).comp_stronglyMeasurable (hX.adapted t))
     (fun i ω ↦ (hA i).comp (hX.continuous ω))

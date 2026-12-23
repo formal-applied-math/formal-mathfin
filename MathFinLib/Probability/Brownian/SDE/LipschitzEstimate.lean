@@ -285,28 +285,31 @@ end Estimate
 
 /-! ### Gronwall's inequality -/
 
-/-- **Gronwall's inequality** for a nondecreasing function with finite values in `ℝ≥0∞`, from the
-real one (`Volterra.gronwall_timeMeasure`). -/
-theorem le_mul_exp_of_le_add_lintegral {u : ℝ≥0 → ℝ≥0∞} (hu : Monotone u) (hfin : ∀ t, u t ≠ ∞)
-    {a : ℝ≥0∞} {c T : ℝ≥0} (h : ∀ t ≤ T, u t ≤ a + c * ∫⁻ r in Ioc 0 t, u r ∂timeMeasure)
+/-- **Gronwall's inequality** for a bounded function with values in `ℝ≥0∞`, from the real one
+(`Volterra.gronwall_timeMeasure`). -/
+theorem le_mul_exp_of_le_add_lintegral {u : ℝ≥0 → ℝ≥0∞} (hu : Measurable u) {a M : ℝ≥0∞}
+    (hM : M ≠ ∞) {c T : ℝ≥0} (huM : ∀ t ≤ T, u t ≤ M)
+    (h : ∀ t ≤ T, u t ≤ a + c * ∫⁻ r in Ioc 0 t, u r ∂timeMeasure)
     {t : ℝ≥0} (ht : t ≤ T) : u t ≤ a * ENNReal.ofReal (Real.exp (c * t)) := by
   rcases eq_or_ne a ∞ with rfl | ha
   · rw [ENNReal.top_mul (by simp [Real.exp_pos])]
     exact le_top
-  have hmono : Monotone fun t ↦ (u t).toReal := fun s t hst ↦ ENNReal.toReal_mono (hfin t) (hu hst)
-  have hint (t : ℝ≥0) : ∫⁻ r in Ioc 0 t, u r ∂timeMeasure ≠ ∞ := by
-    refine ne_top_of_le_ne_top (b := u t * ENNReal.ofReal t) (by finiteness [hfin t]) ?_
-    refine (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ hu hr.2).trans_eq ?_
+  have hfin (t : ℝ≥0) (ht : t ≤ T) : u t ≠ ∞ := ne_top_of_le_ne_top hM (huM t ht)
+  have hint (t : ℝ≥0) (ht : t ≤ T) : ∫⁻ r in Ioc 0 t, u r ∂timeMeasure ≠ ∞ := by
+    refine ne_top_of_le_ne_top (b := M * ENNReal.ofReal t) (by finiteness) ?_
+    refine (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ huM r (hr.2.trans ht)).trans_eq ?_
     rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero]
   have h1 := Volterra.gronwall_timeMeasure (u := fun t ↦ (u t).toReal) (A := a.toReal) (C := c)
-    (T := T) (M := (u T).toReal) ENNReal.toReal_nonneg c.coe_nonneg
-    (((hmono.monotoneOn _).integrableOn_isCompact isCompact_Icc).mono_set Ioc_subset_Icc_self)
-    (fun t ht ↦ hmono ht) (fun t ht ↦ by
-      rw [integral_toReal hu.measurable.aemeasurable (ae_of_all _ fun s ↦ (hfin s).lt_top)]
-      refine (ENNReal.toReal_mono (by finiteness [hint t]) (h t ht)).trans_eq ?_
-      rw [ENNReal.toReal_add ha (by finiteness [hint t]), ENNReal.toReal_mul, ENNReal.coe_toReal])
+    (T := T) (M := M.toReal) ENNReal.toReal_nonneg c.coe_nonneg
+    (integrable_toReal_of_lintegral_ne_top hu.aemeasurable (hint T le_rfl))
+    (fun t ht ↦ ENNReal.toReal_mono hM (huM t ht)) (fun t ht ↦ by
+      rw [integral_toReal hu.aemeasurable (ae_restrict_of_forall_mem measurableSet_Ioc
+        fun r hr ↦ (hfin r (hr.2.trans ht)).lt_top)]
+      refine (ENNReal.toReal_mono (by finiteness [hint t ht]) (h t ht)).trans_eq ?_
+      rw [ENNReal.toReal_add ha (by finiteness [hint t ht]), ENNReal.toReal_mul,
+        ENNReal.coe_toReal])
     t ht
-  rw [← ENNReal.ofReal_toReal (hfin t)]
+  rw [← ENNReal.ofReal_toReal (hfin t ht)]
   refine (ENNReal.ofReal_le_ofReal h1).trans_eq ?_
   rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal ha]
 
@@ -508,7 +511,7 @@ theorem lintegral_runningSup_sq_le_of_affine (hB : IsBrownianFamily B ℱ μ)
       fun s t hst ↦ lintegral_mono fun ω ↦
         pow_le_pow_left₀ zero_le (runningSup_mono _ (min_le_min_right _ hst)) 2
     simpa only [NNReal.coe_mul, NNReal.coe_ofNat] using
-      le_mul_exp_of_le_add_lintegral hu (fun t ↦ ne_top_of_le_ne_top hM (h1 t))
+      le_mul_exp_of_le_add_lintegral hu.measurable hM (fun t _ ↦ h1 t)
         (fun t ht ↦ lintegral_stopped_step hB hBc hDc hd hγ heq hβD hγD (hτ N) (hSm N) ht) le_rfl
   refine lintegral_le_of_ae_eventually_le
     (fun N ↦ ((hSm N).comp measurable_prodMk_right).aemeasurable) (ae_of_all _ fun ω ↦ ?_) hN
