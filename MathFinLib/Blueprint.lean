@@ -404,6 +404,7 @@ import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
+import MathFinLib.Models.StochVol.SABR.WellPosedness
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5272,6 +5273,39 @@ attribute [blueprint "thm:ito-formula-family-c12"
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
   sum of local integrals. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+
+attribute [blueprint "def:sabr-model"
+  (title := "The SABR model absorbed at zero")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- On a filtration with two independent Brownian motions $Z$, $Z'$ let $W = \rho Z
+  + \sqrt{1-\rho^2}\,Z'$ and $\sigma_t = \alpha\exp(\nu Z_t - \nu^2 t/2)$. A continuous adapted
+  process $F \ge 0$ is the SABR forward absorbed at zero on $[0,T]$ if $F_0 = f_0$, if almost surely
+  $F_t = f_0 + \int_0^t \sigma_s F_s^\beta\,dW_s$ at all times $t \le T$ up to the first zero, and
+  if $F$ stays at zero afterwards. The equation holds almost surely, the other
+  conditions on every path. The space, the filtration and the Brownian motions, with continuous
+  paths of $Z$, are part of the data, so this is a weak solution. No statement on the law of $F$ is
+  part of the definition. -/)]
+  MathFinLib.SABR.IsAbsorbedSABR
+
+attribute [blueprint "thm:sabr-absorbed-existence"
+  (title := "Existence of the absorbed SABR process")
+  (uses := ["def:sabr-model", "thm:ito-formula-family-local-energy"])
+  (statement := /-- Let $0 \le \beta < 1$, $|\rho| \le 1$ and $f_0 > 0$. For two independent
+  Brownian motions with continuous paths on a filtration, the absorbed SABR process exists on every
+  horizon once the null sets are added to the filtration. The coordinate $X = F^{1-\beta}/(1-\beta)$
+  solves $dX = \sigma\,dW - b\sigma^2/X\,dt$ with $b = \beta/(2(1-\beta))$, whose noise does not
+  depend on $X$, and this equation is solved on each path. Some probability space carries the
+  process (`exists_space_isAbsorbedSABR`). -/)]
+  MathFinLib.SABR.exists_isAbsorbedSABR_nullAugmentation
+
+attribute [blueprint "thm:sabr-absorbed-uniqueness"
+  (title := "Pathwise uniqueness of the absorbed SABR process")
+  (uses := ["def:sabr-model", "thm:ito-formula-family-local-energy"])
+  (statement := /-- For $0 \le \beta < 1$, $|\rho| \le 1$ and $f_0 > 0$, two absorbed SABR processes
+  with the same parameters and the same Brownian motions, both with continuous paths, agree almost
+  surely at all times in $[0,T]$. That solutions on different spaces have the same law is not
+  stated. -/)]
+  MathFinLib.SABR.IsAbsorbedSABR.ae_eq
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")

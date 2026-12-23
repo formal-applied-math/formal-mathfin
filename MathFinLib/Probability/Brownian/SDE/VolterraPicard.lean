@@ -21,6 +21,8 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 ## Main results
 
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
+* `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
+  other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
 * `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
 * `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
@@ -60,6 +62,32 @@ theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :
   rw [timeMeasure_Ioc_eq_interval (g := fun u : ℝ≥0 ↦ (u : ℝ) ^ n), hcongr, integral_pow]
   simp
 
+/-- **Iterated integration gains a factorial.** If `u₀ ≤ M` and `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ(s) ds` on
+`[0, T]`, then `uₙ(t) ≤ M (K t)ⁿ / n!` there. -/
+theorem iterate_integral_le {u : ℕ → ℝ≥0 → ℝ} {T : ℝ≥0} {K M : ℝ} (hK : 0 ≤ K)
+    (hint : ∀ n, ∀ t ≤ T, IntegrableOn (u n) (Set.Ioc 0 t) timeMeasure)
+    (h0 : ∀ t ≤ T, u 0 t ≤ M)
+    (h : ∀ n, ∀ t ≤ T, u (n + 1) t ≤ K * ∫ s in Set.Ioc 0 t, u n s ∂timeMeasure) (n : ℕ) :
+    ∀ t ≤ T, u n t ≤ M * ((K * t) ^ n / n.factorial) := by
+  induction n with
+  | zero => simpa using h0
+  | succ n ih =>
+    intro t ht
+    have hf : (n.factorial : ℝ) ≠ 0 := by positivity
+    have hmono : ∫ s in Set.Ioc (0 : ℝ≥0) t, u n s ∂timeMeasure
+        ≤ ∫ s in Set.Ioc (0 : ℝ≥0) t, (M * K ^ n / n.factorial) * (s : ℝ) ^ n ∂timeMeasure := by
+      refine setIntegral_mono_on (hint n t ht) ?_ measurableSet_Ioc fun s hs ↦ ?_
+      · exact ((continuous_const.mul (NNReal.continuous_coe.pow n)).integrableOn_Icc).mono_set
+          Set.Ioc_subset_Icc_self
+      · calc _ ≤ M * ((K * s) ^ n / n.factorial) := ih s (hs.2.trans ht)
+          _ = _ := by rw [mul_pow]; ring
+    rw [integral_const_mul, setIntegral_pow_Ioc_timeMeasure] at hmono
+    refine ((h n t ht).trans (mul_le_mul_of_nonneg_left hmono hK)).trans_eq ?_
+    rw [Nat.factorial_succ]
+    push_cast
+    field_simp
+    ring
+
 section Picard
 
 variable {E : Type*} [NormedAddCommGroup E] (Φ : E → E) (band : ℝ≥0 → E → ℝ) (T : ℝ≥0) (K : ℝ)
@@ -76,28 +104,12 @@ theorem volterra_iterate_le (hK : 0 ≤ K)
     (x y : E) (n : ℕ) :
     ∀ s : ℝ≥0, s ≤ T →
       band s (Φ^[n] x - Φ^[n] y) ≤ (K * (s : ℝ)) ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2 := by
-  induction n with
-  | zero =>
-    intro s hsT
-    simpa using hband_le s (x - y) hsT
-  | succ n ih =>
-    intro s hsT
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    refine (hΦ _ _ s hsT).trans ?_
-    have hf : (n.factorial : ℝ) ≠ 0 := by positivity
-    have hmono : ∫ u in Set.Ioc (0 : ℝ≥0) s, band u (Φ^[n] x - Φ^[n] y) ∂timeMeasure
-        ≤ ∫ u in Set.Ioc (0 : ℝ≥0) s,
-            (K ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2) * (u : ℝ) ^ n ∂timeMeasure := by
-      refine setIntegral_mono_on (hint _ s) ?_ measurableSet_Ioc fun u hu ↦ ?_
-      · exact ((continuous_const.mul (NNReal.continuous_coe.pow n)).integrableOn_Icc).mono_set
-          Set.Ioc_subset_Icc_self
-      · calc _ ≤ (K * (u : ℝ)) ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2 := ih u (hu.2.trans hsT)
-          _ = _ := by rw [mul_pow]; ring
-    rw [integral_const_mul, setIntegral_pow_Ioc_timeMeasure] at hmono
-    refine (mul_le_mul_of_nonneg_left hmono hK).trans_eq ?_
-    rw [Nat.factorial_succ]
-    push_cast
-    first | (field_simp; done) | (field_simp; ring)
+  intro s hsT
+  rw [mul_comm]
+  refine iterate_integral_le (T := T) (u := fun n s ↦ band s (Φ^[n] x - Φ^[n] y)) hK
+    (fun n t _ ↦ hint _ t) (fun t ht ↦ hband_le t _ ht) (fun n t ht ↦ ?_) n s hsT
+  rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+  exact hΦ _ _ t ht
 
 /-- **A Volterra map has a unique fixed point.** Under the hypotheses of `volterra_iterate_le`, with
 `‖z‖² ≤ band T z` and a complete space, `Φ` has exactly one fixed point: some iterate is a

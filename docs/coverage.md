@@ -443,6 +443,37 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The SABR model absorbed at zero (2026-12-23)
+
+One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-exists-unique`. Modules
+`Models/StochVol/SABR/` (`Model`, `WellPosedness`), `Probability/Brownian/SDE/` (`VolterraPath`,
+`AbsorbedPath`) and `Probability/Brownian/Ito/Filtered/` (`LocalItoLinear`, `ItoUntilExit`,
+`BrownianFamilySpace`).
+
+The library had formulas for the SABR smile and no SABR process. `SABR.IsAbsorbedSABR` is the
+process of the SDE, stopped at its first zero, on any filtered space with two independent Brownian
+motions. No integrability and no property of the law is part of the definition.
+
+Proved, for `0 ≤ β < 1`, `|ρ| ≤ 1`, `f₀ > 0`, every `ν` and `α`, and Brownian motions with
+continuous paths:
+
+- Existence when the filtration contains the null sets at time zero, and after they are added
+  (`exists_isAbsorbedSABR`, `exists_isAbsorbedSABR_nullAugmentation`). The coordinate
+  `F^(1-β)/(1-β)` has a noise that does not depend on it, so the equation is solved on each path.
+- Pathwise uniqueness (`IsAbsorbedSABR.ae_eq`).
+- Some probability space carries the process (`exists_space_isAbsorbedSABR`).
+- In a market with numéraire `1` whose asset at `T` is the forward, a digital call with strike `K` has
+  the price `P(F_T > K)` (`price_digitalCall_eq`). That the law is a pricing measure is not claimed.
+
+General results used on the way: the local Itô integral is linear in the integrand and in a
+correlated driver (`localItoMod_linearCombination`, `localItoMod_correlated`), Itô's formula for a
+scalar process up to its exit from a half-line (`ito_until`), and a space with a Brownian family for
+every index type (`exists_isBrownianFamily`).
+
+Not proved: that the forward is a martingale, that solutions on different spaces have the same law,
+and existence on every filtration without the null sets. The tail of the law, which is the question
+of MF-OP-015, is not treated. Hagan's formula is not derived from the process.
+
 ### The duality `l(L^∞) = E'` in the robust binomial model (2026-12-23)
 
 Two `full` entries in benchmarks/no_arbitrage.json, `mf-robust-binomial-duality` and
