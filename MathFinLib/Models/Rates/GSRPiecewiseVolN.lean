@@ -337,8 +337,8 @@ theorem gsrKernelN_integral_sq_Ioc_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List �
 /-- **The core calculus fact**: the `(0, T]`-window squared `L²` norm of the n-piece kernel is
 the closed form `gsrBondVN κ T 0 σ ts` (`gsrKernelN_integral_sq_Ioc_eq` on the window `(0, T]`;
 the recursion's `max a t` slide makes a breakpoint below the window's left end contribute an
-empty first interval, so no breakpoint-against-window hypothesis is needed — the landed
-lemma's `0 ≤ T*` is subsumed). -/
+empty first interval, so no hypothesis on a breakpoint against the window's left end is
+needed — the landed lemma's `0 ≤ T*` is subsumed; the right-end hypothesis `hhi` remains). -/
 theorem gsrKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) {T : ℝ} (hT : 0 ≤ T) (hhi : ∀ t ∈ ts, t ≤ T) :
     ∫ u in Set.Ioc (0 : ℝ) T, (gsrKernelN σ ts κ T u) ^ 2 ∂volume = gsrBondVN κ T 0 σ ts :=
