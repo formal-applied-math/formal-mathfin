@@ -15,6 +15,8 @@ import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFinLib.Probability.Martingales.BracketCompensator
@@ -251,6 +253,7 @@ import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
 import MathFinLib.Models.StochVol.Bates
 import MathFinLib.Pricing.ContinuousMarket
 import MathFinLib.Pricing.ContinuousSelfFinancing
+import MathFinLib.Pricing.SelfFinancingNumeraire
 import MathFinLib.Pricing.Duality.ConvexDuality
 import MathFinLib.Pricing.DynamicValue
 import MathFinLib.Pricing.DynamicValueNumeraire
@@ -1434,6 +1437,29 @@ attribute [blueprint "def:continuous-self-financing"
     Brownian integrals against those price dynamics. The admissibility condition is a uniform
     lower bound in bank units. Elementary trades implicitly debit and credit the bank. -/)]
   MathFinLib.ContinuousMarket.IsSelfFinancing
+
+attribute [blueprint "def:self-financing-portfolio"
+  (title := "Self-financing holdings in finitely many Itô prices")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Prices $S^i$, finitely many, are Itô processes for a finite Brownian family.
+  Predictable holdings $\varphi$ are self-financing on $[0,T]$ if the wealth
+  $V=\sum_i\varphi^iS^i$ satisfies $dV=\sum_i\varphi^i\,dS^i$. The drift of the whole gain is
+  integrable and its Brownian coefficients are square integrable in time along almost every path.
+  Nothing is asked of the gain of a single asset. For one stock and a bank account,
+  `isSelfFinancing_iff_portfolio` compares this with \ref{def:continuous-self-financing}. -/)]
+  MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio
+
+attribute [blueprint "thm:self-financing-numeraire-invariance"
+  (title := "Self-financing does not depend on the numéraire")
+  (uses := ["def:self-financing-portfolio", "thm:ito-formula-predictable-coefficients"])
+  (statement := /-- Let $N$ be an Itô process without zeros on $[0,T]$, for a finite Brownian family
+  with continuous paths on a filtration that contains the null sets at time zero. Predictable
+  holdings are self-financing in the prices $S^i$ exactly when they are self-financing in the prices
+  $S^i/N$. The integrability of the gain carries over in both directions. The notion for one stock
+  and a bank account asks for the integrability of each gain separately. For it a condition on the
+  bank holdings remains in general (`isSelfFinancing_deflated_iff`), and none in the Black–Scholes
+  market with $\sigma\neq0$ (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`). -/)]
+  MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff
 
 attribute [blueprint "thm:bs-discounted-stock"
   (title := "Discounted Black–Scholes stock")
@@ -5274,6 +5300,22 @@ attribute [blueprint "thm:ito-formula-family-c12"
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
   sum of local integrals. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+
+attribute [blueprint "thm:ito-formula-predictable-coefficients"
+  (title := "Itô's formula for predictable coefficients on an open set")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable",
+    "thm:ito-formula-family-c12"])
+  (statement := /-- Let a vector process with continuous adapted paths have
+  $dX^i = a^i\,dt + \sum_j b^{ij}\,dB^j$ up to a stopping time $\tau\leq T$, for a finite Brownian
+  family with continuous paths. The coefficients are predictable, $a^i$ integrable up to $\tau$
+  along almost every path and $b^{ij}$ square integrable in time along every path. Let $f$ be of
+  class $C^{1,2}$ on an open set $U$ of times and states. Almost surely, at every $t\leq\tau$ up to
+  which $(s,X_s)$ is in $U$,
+  $f(t,X_t) = f(0,X_0) + \int_0^t\bigl(\partial_t f + \sum_i \partial_i f\,a^i
+  + \tfrac12\sum_{i,k}\partial_{ik}f\sum_j b^{ij}b^{kj}\bigr)ds
+  + \sum_{i,j}\int_0^t \partial_i f\,b^{ij}\,dB^j$. The integrands of the last term are given with
+  finite energy along every path. The filtration need not contain the null sets. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_predictable
 
 attribute [blueprint "thm:state-equation-comparison"
   (title := "Sub- and supersolutions bound the law of a diffusion in an open set")

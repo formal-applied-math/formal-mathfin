@@ -6724,7 +6724,7 @@
   "A market's stock follows a square-integrable Brownian diffusion with\n    integrable drift. Its bank account is positive and absolutely continuous. A predictable\n    stock and bank holding is self-financing if its marked wealth grows by the Lebesgue and\n    Brownian integrals against those price dynamics. The admissibility condition is a uniform\n    lower bound in bank units. Elementary trades implicitly debit and credit the bank.",
   "name": "MathFinLib.ContinuousMarket.IsSelfFinancing",
   "module": "MathFinLib.Pricing.ContinuousSelfFinancing",
-  "line": 108,
+  "line": 114,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:continuous-self-financing",
@@ -7959,4 +7959,60 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family"],
+  "title": "Self-financing holdings in finitely many Itô prices",
+  "text":
+  "Prices $S^i$, finitely many, are Itô processes for a finite Brownian family.\n  Predictable holdings $\\varphi$ are self-financing on $[0,T]$ if the wealth\n  $V=\\sum_i\\varphi^iS^i$ satisfies $dV=\\sum_i\\varphi^i\\,dS^i$. The drift of the whole gain is\n  integrable and its Brownian coefficients are square integrable in time along almost every path.\n  Nothing is asked of the gain of a single asset. For one stock and a bank account,\n  `isSelfFinancing_iff_portfolio` compares this with \\ref{def:continuous-self-financing}.",
+  "name": "MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio",
+  "module": "MathFinLib.Pricing.SelfFinancingNumeraire",
+  "line": 90,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:self-financing-portfolio",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/SelfFinancingNumeraire.lean"},
+ {"uses":
+  ["thm:ito-formula-predictable-coefficients",
+   "def:brownian-motion",
+   "def:self-financing-portfolio",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Self-financing does not depend on the numéraire",
+  "text":
+  "Let $N$ be an Itô process without zeros on $[0,T]$, for a finite Brownian family\n  with continuous paths on a filtration that contains the null sets at time zero. Predictable\n  holdings are self-financing in the prices $S^i$ exactly when they are self-financing in the prices\n  $S^i/N$. The integrability of the gain carries over in both directions. The notion for one stock\n  and a bank account asks for the integrability of each gain separately. For it a condition on the\n  bank holdings remains in general (`isSelfFinancing_deflated_iff`), and none in the Black–Scholes\n  market with $\\sigma\\neq0$ (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`).",
+  "name": "MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff",
+  "module": "MathFinLib.Pricing.SelfFinancingNumeraire",
+  "line": 167,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:self-financing-numeraire-invariance",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/SelfFinancingNumeraire.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:ito-formula-family-c12",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Itô's formula for predictable coefficients on an open set",
+  "text":
+  "Let a vector process with continuous adapted paths have\n  $dX^i = a^i\\,dt + \\sum_j b^{ij}\\,dB^j$ up to a stopping time $\\tau\\leq T$, for a finite Brownian\n  family with continuous paths. The coefficients are predictable, $a^i$ integrable up to $\\tau$\n  along almost every path and $b^{ij}$ square integrable in time along every path. Let $f$ be of\n  class $C^{1,2}$ on an open set $U$ of times and states. Almost surely, at every $t\\leq\\tau$ up to\n  which $(s,X_s)$ is in $U$,\n  $f(t,X_t) = f(0,X_0) + \\int_0^t\\bigl(\\partial_t f + \\sum_i \\partial_i f\\,a^i\n  + \\tfrac12\\sum_{i,k}\\partial_{ik}f\\sum_j b^{ij}b^{kj}\\bigr)ds\n  + \\sum_{i,j}\\int_0^t \\partial_i f\\,b^{ij}\\,dB^j$. The integrands of the last term are given with\n  finite energy along every path. The filtration need not contain the null sets.",
+  "name": "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
+  "module":
+  "MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula",
+  "line": 1304,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-formula-predictable-coefficients",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean"}]

@@ -22,9 +22,12 @@ allows several independent drivers and a time-zero measurable initial state. For
 adapted coefficients and functions with one continuous time derivative and two continuous space \
 derivatives, it holds almost surely at all times up to the horizon, with no global \
 square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
-at time zero. Coefficients whose paths are not continuous are not covered."""
+at time zero. The formula for predictable coefficients does not: their paths need not be \
+continuous, and the function needs these derivatives only on an open set of times and states, \
+as long as the state is in it."""
 also = [
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",

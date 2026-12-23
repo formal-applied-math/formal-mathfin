@@ -255,6 +255,10 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
+-- Itô's formula for predictable coefficients on an open set of times and states
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
+-- Itô differentials: functions, products and quotients of processes, uniqueness of coefficients
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
@@ -530,6 +534,8 @@ public import MathFinLib.Pricing.FTAP.ContinuousFTAP
 -- Model-agnostic continuous-market vocabulary: IsEMM on a process, simple strategies, no-arbitrage
 public import MathFinLib.Pricing.ContinuousMarket
 public import MathFinLib.Pricing.ContinuousSelfFinancing
+-- Self-financing does not depend on the numéraire
+public import MathFinLib.Pricing.SelfFinancingNumeraire
 public import MathFinLib.Pricing.ContinuousSimpleSelfFinancing
 public import MathFinLib.Pricing.Girsanov
 public import MathFinLib.Pricing.Numeraire

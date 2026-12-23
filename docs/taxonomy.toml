@@ -161,6 +161,7 @@ modules = [
   "MathFinLib.Pricing.EquivMartingaleMeasure", "MathFinLib.Pricing.FTAP", "MathFinLib.Pricing.NoArbitrageCore",
   "MathFinLib.Pricing.ContinuousMarket", "MathFinLib.Pricing.DiscreteMarket",
   "MathFinLib.Pricing.ContinuousSelfFinancing", "MathFinLib.Pricing.ContinuousSimpleSelfFinancing",
+  "MathFinLib.Pricing.SelfFinancingNumeraire",
 ]
 subjects = ["MSC 91G15", "MSC 91G20", "JEL G10"]
 landmarks = [

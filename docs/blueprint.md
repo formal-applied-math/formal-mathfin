@@ -448,6 +448,7 @@ graph TD
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
   sabrModel["The SABR model absorbed at zero"]:::proved
+  selfFinancingPortfolio["Self-financing holdings in finitely many Itô prices"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
@@ -569,8 +570,10 @@ graph TD
   bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
   discreteHedgeExpectedShortfall["Expected shortfall of a discretely rebalanced delta hedge"]:::proved
+  itoFormulaPredictableCoefficients["Itô's formula for predictable coefficients on an open set"]:::proved
   sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
   discountedPricingEquationMartingale["A bounded solution of the pricing equation discounts to a martingale up to maturity"]:::proved
+  selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
     hjbVerification["Verification for the Hamilton–Jacobi–Bellman equation"]:::frontier
@@ -660,7 +663,6 @@ graph TD
     discreteSuperhedgingDuality["Superhedging duality in discrete time on any probability space"]:::frontier
     fourierCallPrice["Call price from a terminal characteristic function (Carr–Madan inversion)"]:::frontier
     itoMarketFundamentalTheorems["No arbitrage and completeness of an Itô market"]:::frontier
-    selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::frontier
     semistaticFtap["Semistatic FTAP with entropy"]:::frontier
   end
   subgraph frontier_valuationInsurance["⏳ frontier · Valuation · Life contingencies"]
@@ -1733,6 +1735,9 @@ graph TD
   brownianFamily --> sabrModel
   brownianMotion --> sabrModel
   localItoPathwiseSquareIntegrable --> sabrModel
+  brownianFamily --> selfFinancingPortfolio
+  brownianMotion --> selfFinancingPortfolio
+  localItoPathwiseSquareIntegrable --> selfFinancingPortfolio
   admissibleGain --> bachelierPricingLaw
   boundedReplication --> bachelierPricingLaw
   brownianFamily --> bachelierPricingLaw
@@ -2851,6 +2856,14 @@ graph TD
   isometryExtension --> discreteHedgeExpectedShortfall
   itoFormulaC2 --> discreteHedgeExpectedShortfall
   quantileTransform --> discreteHedgeExpectedShortfall
+  brownianFamily --> itoFormulaPredictableCoefficients
+  brownianMotion --> itoFormulaPredictableCoefficients
+  commonFiltrationItoIntegral --> itoFormulaPredictableCoefficients
+  fullHorizonItoIntegral --> itoFormulaPredictableCoefficients
+  localItoPathwiseSquareIntegrable --> itoFormulaPredictableCoefficients
+  doobMaximalInequality --> itoFormulaPredictableCoefficients
+  isometryExtension --> itoFormulaPredictableCoefficients
+  itoFormulaFamilyC12 --> itoFormulaPredictableCoefficients
   brownianFamily --> sabrFarDigital
   brownianMotion --> sabrFarDigital
   commonFiltrationItoIntegral --> sabrFarDigital
@@ -2873,6 +2886,14 @@ graph TD
   localMartingale --> discountedPricingEquationMartingale
   discountedPricingEquation --> discountedPricingEquationMartingale
   isometryExtension --> discountedPricingEquationMartingale
+  brownianFamily --> selfFinancingNumeraireInvariance
+  brownianMotion --> selfFinancingNumeraireInvariance
+  commonFiltrationItoIntegral --> selfFinancingNumeraireInvariance
+  fullHorizonItoIntegral --> selfFinancingNumeraireInvariance
+  localItoPathwiseSquareIntegrable --> selfFinancingNumeraireInvariance
+  selfFinancingPortfolio --> selfFinancingNumeraireInvariance
+  isometryExtension --> selfFinancingNumeraireInvariance
+  itoFormulaPredictableCoefficients --> selfFinancingNumeraireInvariance
   pathSignature --> brownianSignature
   brownianFamily --> brownianSignature
   itoIntegralClm --> brownianSignature
@@ -3019,9 +3040,6 @@ graph TD
   brownianNaturalFiltration --> sdeMarkov
   continuousSecondFtap --> secondFtapIntegral
   semimartingaleIntegral --> secondFtapIntegral
-  continuousSelfFinancing --> selfFinancingNumeraireInvariance
-  numeraireInvariance --> selfFinancingNumeraireInvariance
-  itoFormulaC2 --> selfFinancingNumeraireInvariance
   semistaticNoArbitrage --> semistaticFtap
   dmwFtap --> semistaticFtap
   americanPrice --> shoutFloorValue
@@ -3443,6 +3461,7 @@ graph TD
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
 | `def:sabr-model` The SABR model absorbed at zero | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
+| `def:self-financing-portfolio` Self-financing holdings in finitely many Itô prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aself-financing-portfolio%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
@@ -3564,8 +3583,10 @@ graph TD
 | `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
 | `thm:discrete-hedge-expected-shortfall` Expected shortfall of a discretely rebalanced delta hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedge-expected-shortfall%22%20in%3Abody) |
+| `thm:ito-formula-predictable-coefficients` Itô's formula for predictable coefficients on an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-predictable-coefficients%22%20in%3Abody) |
 | `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
+| `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
@@ -3634,7 +3655,6 @@ graph TD
 | `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
 | `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
 | `thm:second-ftap-integral` Completeness through integrals against the price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-integral%22%20in%3Abody) |
-| `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:semistatic-ftap` Semistatic FTAP with entropy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemistatic-ftap%22%20in%3Abody) |
 | `thm:shout-floor-value` The shout floor is the at-the-money put when r ≤ q | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashout-floor-value%22%20in%3Abody) |
 | `thm:siegel-paradox` Siegel's paradox | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asiegel-paradox%22%20in%3Abody) |

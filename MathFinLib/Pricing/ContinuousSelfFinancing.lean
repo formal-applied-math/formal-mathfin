@@ -29,6 +29,12 @@ respective rates and an Itô integral of shares times the stock's diffusion.
 The stochastic integrals here use the filtered square-integrable Itô integral. The price and
 wealth identities use its continuous modification.
 
+`IsSelfFinancing` asks for the integrability of the stock gain and of the bank gain separately, and
+these conditions can depend on the unit in which prices are quoted.
+`MathFinLib.Pricing.SelfFinancingNumeraire` has the notion for finitely many assets that asks only
+for the gain of the whole portfolio, `IsSelfFinancingPortfolio`. It proves that this notion does not
+depend on the numéraire, and compares the two.
+
 ## Main results
 
 * `ItoMarket.isSelfFinancing_const` constructs the buy-and-hold strategy for any fixed stock
