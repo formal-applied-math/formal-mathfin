@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Analysis.BoundedDensity
 public import MathFinLib.Probability.Martingales.EquivMeasure
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
@@ -127,14 +128,11 @@ lemma exists_density (P : Measure Ω) [IsFiniteMeasure P] {X : Ω → α} (hX : 
     (A : Set Ω) : ∃ a : α → ℝ≥0∞, Measurable a ∧ (∀ x, a x ≤ 1) ∧
       ∀ f : α → ℝ≥0∞, Measurable f →
         ∫⁻ ω in A, f (X ω) ∂P = ∫⁻ x, a x * f x ∂(P.map X) := by
-  have hle : (P.restrict A).map X ≤ P.map X := Measure.map_mono Measure.restrict_le_self hX
-  refine ⟨fun x ↦ min (((P.restrict A).map X).rnDeriv (P.map X) x) 1,
-    (Measure.measurable_rnDeriv _ _).min measurable_const, fun x ↦ min_le_right _ _,
-    fun f hf ↦ ?_⟩
-  rw [← lintegral_map hf hX, ← lintegral_rnDeriv_mul hle.absolutelyContinuous hf.aemeasurable]
-  refine lintegral_congr_ae ?_
-  filter_upwards [Measure.rnDeriv_le_one_of_le hle] with x hx
-  rw [min_eq_left (show _ ≤ (1 : ℝ≥0∞) from hx)]
+  obtain ⟨a, ha, ha1, h⟩ := exists_withDensity_eq_of_le
+    (Measure.map_mono (Measure.restrict_le_self (μ := P) (s := A)) hX)
+  refine ⟨a, ha, ha1, fun f hf ↦ ?_⟩
+  rw [← lintegral_map hf hX, ← h]
+  exact lintegral_withDensity_eq_lintegral_mul _ ha hf
 
 /-- The integral of a function of `X` over the event `Y ∈ B`, through the conditional law of `Y`
 given `X`. -/

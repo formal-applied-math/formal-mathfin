@@ -433,11 +433,11 @@
     },
     {
       "id": "mf-strassen-martingale-kernel",
-      "name": "Strassen's Theorem: Convex Order Gives a Martingale Kernel",
-      "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space, with ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both. Then there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ. Only this direction is stated; the converse is Jensen's inequality.",
+      "name": "Strassen's Theorem: Convex Order Is a Martingale Kernel",
+      "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space. Then ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both if and only if there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ exactly when it is above μ in convex order.",
       "domain": "martingales",
       "code": {
-        "lean": "import MathFinLib.Probability.Laws.Strassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\ntheorem strassen_martingale_kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)\n    (hν : Integrable id ν)\n    (h : ∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) :\n    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=\n  ConvexOrder.exists_martingaleKernel hμ hν fun φ hφ ↦ h φ hφ\n"
+        "lean": "import MathFinLib.Probability.Laws.Strassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\ntheorem strassen_martingale_kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)\n    (hν : Integrable id ν) :\n    (∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) ↔\n    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=\n  convexOrder_iff_exists_martingaleKernel hμ hν\n"
       },
       "metadata": {
         "reference": "V. Strassen, The existence of probability measures with given marginals, Ann. Math. Statist. 36 (1965), 423-439, Theorem 8",
@@ -449,7 +449,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in every finite dimension. The functional f(x) + g(y) + h(x)(y - x) ↦ ∫ f dμ + ∫ g dν is positive by convex order, extends to a positive functional on the continuous functions of linear growth by M. Riesz's theorem, and is represented by a measure through Riesz-Markov-Kakutani; the kernel is its disintegration. The converse direction (a martingale kernel gives convex order) is not stated here. Lives in MathFinLib/Probability/Laws/Strassen.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written, in every finite dimension. The functional f(x) + g(y) + h(x)(y - x) ↦ ∫ f dμ + ∫ g dν is positive by convex order, extends to a positive functional on the continuous functions of linear growth by M. Riesz's theorem, and is represented by a measure through Riesz-Markov-Kakutani; the kernel is its disintegration (ConvexOrder.exists_martingaleKernel). The converse is Jensen's inequality for each κ(x, ·), integrated over μ (ConvexOrder.of_martingaleKernel). Lives in MathFinLib/Probability/Laws/Strassen.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -479,6 +479,31 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. The martingale part is IsPreBrownianReal.isMartingale of the BrownianMotion package. The Markov part is isMarkovProcess_of_indep_sub (MathFinLib/Probability/Martingales/MarkovMartingale.lean): given F_s, or given X_s alone, the freezing lemma writes the conditional expectation as the integral of f(X_s + y) against the law of the increment. The simple Markov property at fixed times, not the strong one. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-universally-measurable-section",
+      "name": "Jankov–von Neumann: a Universally Measurable Section of a Borel Map",
+      "description": "Let Y : X → Z be a Borel map between standard Borel spaces, X nonempty. Then there is a map g : Z → X with Y(g(z)) = z for every z in the range of Y, such that the preimage under g of every Borel set is measurable up to a null set for every probability measure on Z.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.UniversallyMeasurable\n\nopen MeasureTheory Set\n\ntheorem universally_measurable_section {X Z : Type*} [MeasurableSpace X] [StandardBorelSpace X]\n    [MeasurableSpace Z] [StandardBorelSpace Z] [Nonempty X] {Y : X → Z} (hY : Measurable Y) :\n    ∃ g : Z → X, (∀ S, MeasurableSet S → ∀ P : Measure Z, IsProbabilityMeasure P →\n        NullMeasurableSet (g ⁻¹' S) P) ∧ ∀ z ∈ range Y, Y (g z) = z :=\n  have ⟨g, hg, h⟩ := MathFinLib.exists_universallyMeasurable_section hY\n  ⟨g, fun _ hS ↦ MathFinLib.measurableSet_familyCompletion.1 (hg hS), h⟩\n"
+      },
+      "metadata": {
+        "reference": "A. S. Kechris, Classical Descriptive Set Theory (Springer, 1995), Theorem 18.1 (uniformization) and Theorem 21.10 (analytic sets are universally measurable)",
+        "citations": [
+          {
+            "key": "kechris1995",
+            "locator": "Theorems 18.1 and 21.10"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The Baire space is mapped onto X so that the composition with Y is continuous, and g chooses a point of the Baire space over z digit by digit, each time the smallest digit that keeps z in the image; these choices are described by countably many analytic sets. Universal measurability of analytic sets comes from the capacity theorem of the BrownianMotion package. Lives in MathFinLib/Probability/Analysis/UniversallyMeasurable.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

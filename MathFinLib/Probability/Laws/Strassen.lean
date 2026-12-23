@@ -20,9 +20,12 @@ import Mathlib.Topology.ContinuousMap.Bounded.Normed
 # Strassen's theorem: convex order is the existence of a martingale coupling
 
 Two laws `μ` and `ν` with a first moment on a finite-dimensional real normed space are in convex
-order only if `ν` arises from `μ` by moving the mass at each point `x` to a law with barycentre
-`x`. So a law that is larger in convex order is the law of a later martingale value, and one step
-of a martingale can be built from the marginals alone.
+order if and only if `ν` arises from `μ` by moving the mass at each point `x` to a law with
+barycentre `x`. So a law that is larger in convex order is the law of a later martingale value, and
+one step of a martingale can be built from the marginals alone.
+
+That such a move raises the law in convex order is Jensen's inequality at each point
+(`ConvexOrder.of_martingaleKernel`). The rest of the file proves the other direction.
 
 The proof needs no topology on the space of laws. Call `(x, y) ↦ f x + g y + h x (y - x)` a test
 function, for `f` and `g` continuous of linear growth and `h` bounded and continuous with values
@@ -38,8 +41,9 @@ in the dual.
 
 ## Main results
 
-* `ConvexOrder.exists_martingaleKernel`: if `μ ≤cx ν`, a Markov kernel moves `μ` to `ν` and keeps
-  the barycentre of `μ`-almost every point.
+* `convexOrder_iff_exists_martingaleKernel`: `μ ≤cx ν` if and only if a Markov kernel moves `μ` to
+  `ν` and keeps the barycentre of `μ`-almost every point.
+* `ConvexOrder.exists_martingaleKernel`, `ConvexOrder.of_martingaleKernel`: the two directions.
 * `exists_positive_extension`: M. Riesz's extension theorem along a linear map that need not be
   injective.
 
@@ -146,6 +150,12 @@ private lemma tail_prod_le {Y : Type*} [NormedAddCommGroup Y] (n : ℕ) (z : X �
   · refine le_add_of_le_of_nonneg (le_of_eq ?_) (tail_nonneg n z.2)
     simp [tail, cut, Prod.norm_def, max_eq_left h]
 
+private lemma apply_mono_of_nonneg {L : linGrowth X →ₗ[ℝ] ℝ}
+    (hL : ∀ F : linGrowth X, (∀ x, 0 ≤ F.1 x) → 0 ≤ L F) {F G : linGrowth X}
+    (h : ∀ x, F.1 x ≤ G.1 x) : L F ≤ L G := by
+  have := hL (G - F) fun x ↦ sub_nonneg.2 (h x)
+  rwa [map_sub, sub_nonneg] at this
+
 /-- **Riesz representation for functions of linear growth.** A positive functional that does not
 charge the tails is integration against a measure. -/
 private lemma exists_measure_of_positive [ProperSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -153,9 +163,7 @@ private lemma exists_measure_of_positive [ProperSpace X] [MeasurableSpace X] [Bo
     (htail : Tendsto (fun n ↦ L (tail X n)) atTop (𝓝 0)) :
     ∃ π : Measure X, ∀ F : linGrowth X,
       Integrable (fun x ↦ F.1 x) π ∧ ∫ x, F.1 x ∂π = L F := by
-  have hmono : ∀ F G : linGrowth X, (∀ x, F.1 x ≤ G.1 x) → L F ≤ L G := fun F G h ↦ by
-    have := hL (G - F) fun x ↦ sub_nonneg.2 (h x)
-    rwa [map_sub, sub_nonneg] at this
+  have hmono (F G : linGrowth X) (h : ∀ x, F.1 x ≤ G.1 x) : L F ≤ L G := apply_mono_of_nonneg hL h
   let ι : C_c(X, ℝ) →ₗ[ℝ] linGrowth X :=
     { toFun f := ⟨f.toContinuousMap, by
         obtain ⟨C, hC⟩ := f.hasCompactSupport.exists_bound_of_continuous f.continuous
@@ -350,12 +358,9 @@ private lemma ConvexOrder.exists_coupling [FiniteDimensional ℝ E] [IsProbabili
       ∀ h : E →ᵇ StrongDual ℝ E, ∫ z, h z.1 (z.2 - z.1) ∂π = 0 := by
   have : ProperSpace E := FiniteDimensional.proper_real E
   obtain ⟨L, hL, hLa⟩ := hcx.exists_functional hμ hν
-  have hmono (F G : linGrowth (E × E)) (h : ∀ x, F.1 x ≤ G.1 x) : L F ≤ L G := by
-    have := hL (G - F) fun x ↦ sub_nonneg.2 (h x)
-    rwa [map_sub, sub_nonneg] at this
   obtain ⟨π, hπ⟩ := exists_measure_of_positive L hL <|
     squeeze_zero (fun n ↦ hL _ (tail_nonneg n))
-      (fun n ↦ (hmono _ (testMap E (tail E n, tail E n, 0)) fun z ↦ by
+      (fun n ↦ (apply_mono_of_nonneg hL (G := testMap E (tail E n, tail E n, 0)) fun z ↦ by
         simpa [testMap] using tail_prod_le n z).trans_eq (hLa _))
       (by simpa using (tendsto_integral_tail hμ).add (tendsto_integral_tail hν))
   have key (a : Test E) : ∫ z, (a.1.1 z.1 + a.2.1.1 z.2 + a.2.2 z.1 (z.2 - z.1)) ∂π
@@ -379,9 +384,9 @@ end Coupling
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Strassen's theorem.** If `μ ≤cx ν` on a finite-dimensional space and both laws have a
-first moment, then some Markov kernel moves `μ` to `ν` and keeps the barycentre of `μ`-almost
-every point. -/
+/-- **The hard direction of Strassen's theorem.** If `μ ≤cx ν` on a finite-dimensional space and
+both laws have a first moment, then some Markov kernel moves `μ` to `ν` and keeps the barycentre of
+`μ`-almost every point. -/
 theorem ConvexOrder.exists_martingaleKernel {μ ν : Measure E} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (hμ : Integrable id μ) (hν : Integrable id ν)
     (h : ConvexOrder μ ν) :
@@ -421,5 +426,28 @@ theorem ConvexOrder.exists_martingaleKernel {μ ν : Measure E} [IsProbabilityMe
     exact integral_congr_ae (ae_of_all _ fun z ↦ by simp [b])
   filter_upwards [hκ.1, hzero] with x hx hx'
   exact ⟨hx, sub_eq_zero.1 hx'⟩
+
+/-- **Moving each point to a law with that barycentre raises the law in convex order**: Jensen's
+inequality for `κ x`, integrated over `μ`. -/
+theorem ConvexOrder.of_martingaleKernel {μ : Measure E} [IsProbabilityMeasure μ]
+    {κ : Kernel E E} [IsMarkovKernel κ]
+    (hκ : ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x) : ConvexOrder μ (κ ∘ₘ μ) := by
+  intro φ hφ hφμ hφν
+  rw [← Measure.snd_compProd] at hφν ⊢
+  have hF : Integrable (fun z : E × E ↦ φ z.2) (μ ⊗ₘ κ) := hφν.comp_measurable measurable_snd
+  rw [Measure.snd, integral_map measurable_snd.aemeasurable hφν.1, Measure.integral_compProd hF]
+  refine integral_mono_ae hφμ hF.integral_compProd ?_
+  filter_upwards [hκ, ((Measure.integrable_compProd_iff hF.1).1 hF).1] with x ⟨hx, hbar⟩ hφx
+  have := ConvexOrder.dirac_integral_le (κ x) hx hφ (integrable_dirac (by simp)) hφx
+  rwa [integral_dirac, hbar] at this
+
+/-- **Strassen's theorem.** Two laws with a first moment on a finite-dimensional space are in convex
+order if and only if some Markov kernel moves the first to the second and keeps the barycentre of
+almost every point. -/
+theorem convexOrder_iff_exists_martingaleKernel {μ ν : Measure E} [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : Integrable id μ) (hν : Integrable id ν) :
+    ConvexOrder μ ν ↔ ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧
+      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=
+  ⟨ConvexOrder.exists_martingaleKernel hμ hν, fun ⟨_, _, h, hκ⟩ ↦ h ▸ .of_martingaleKernel hκ⟩
 
 end MathFinLib

@@ -7701,12 +7701,49 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.isMarkovMartingale
 
-/-- info: 'MathFinLib.ConvexOrder.exists_martingaleKernel' depends on axioms:
+/-- info: 'MathFinLib.convexOrder_iff_exists_martingaleKernel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ConvexOrder.exists_martingaleKernel
+#print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
 
 /-- info: 'MathFinLib.IsPeacock.exists_isMarkovMartingale' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPeacock.exists_isMarkovMartingale
+
+/-! ### The duality `l(L^∞) = E'` in the robust binomial model (2026-12-23) -/
+
+/-- info: 'MathFinLib.RobustBinomialModel.laws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.laws
+
+/-- info: 'MathFinLib.exists_universallyMeasurable_section' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_universallyMeasurable_section
+
+/-- info: 'MathFinLib.hasLInftyDuality_tfae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLInftyDuality_tfae
+
+/-- info: 'MathFinLib.hasLInftyDuality_iff_countable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLInftyDuality_iff_countable
+
+/-- info: 'MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae
+
+/-- info: 'MathFinLib.RobustBinomialModel.map_coinHistory_mem_laws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.map_coinHistory_mem_laws
+
+/-- info: 'MathFinLib.RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RobustBinomialModel.hasLInftyDuality_iff_of_le_universalCompletion
