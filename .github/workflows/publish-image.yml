@@ -22,14 +22,14 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      push:
-        description: "publish the image (off: build it only, to test a change to this workflow)"
+      latest:
+        description: "publish as `latest` (off: only as `test`, to try a change to this workflow)"
         type: boolean
         default: true
 
 # One republish at a time; cancel any superseded in-flight build.
 concurrency:
-  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.push && github.ref || 'main' }}
+  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.latest && github.ref || 'main' }}
   cancel-in-progress: true
 
 permissions:
@@ -47,7 +47,7 @@ jobs:
     env:
       IMAGE: ghcr.io/formal-applied-math/mathfinlib-verify
       REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
-      PUSH: ${{ github.event_name == 'workflow_run' || inputs.push }}
+      LATEST: ${{ github.event_name == 'workflow_run' || inputs.latest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,10 +66,14 @@ jobs:
       - name: Is there an image of these files?
         id: image
         run: |
+          if [ "$LATEST" != true ]; then
+            echo "tags=$IMAGE:test" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           inputs=$(python3 -m tools.verify.ci_inputs image)
-          echo "tag=$IMAGE:inputs-${inputs:0:16}" >> "$GITHUB_OUTPUT"
-          if [ "$PUSH" = true ] && docker buildx imagetools create \
-              -t "$IMAGE:latest" -t "$IMAGE:$REVISION" "$IMAGE:inputs-${inputs:0:16}"; then
+          tag="$IMAGE:inputs-${inputs:0:16}"
+          echo "tags=$IMAGE:latest,$IMAGE:$REVISION,$tag" >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools create -t "$IMAGE:latest" -t "$IMAGE:$REVISION" "$tag"; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -84,12 +88,14 @@ jobs:
           context: .
           build-contexts: prebuilt=.lake
           file: docker/Dockerfile.verify
-          push: ${{ env.PUSH == 'true' }}
+          push: true
+          # Each image records its layers, so the next build takes the unchanged ones from it.
+          cache-from: |
+            type=registry,ref=${{ env.IMAGE }}:latest
+            type=registry,ref=${{ env.IMAGE }}:test
+          cache-to: type=inline
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ env.REVISION }}
             org.opencontainers.image.title=MathFinLib verification
-          tags: |
-            ${{ env.IMAGE }}:latest
-            ${{ env.IMAGE }}:${{ env.REVISION }}
-            ${{ steps.image.outputs.tag }}
+          tags: ${{ steps.image.outputs.tags }}
