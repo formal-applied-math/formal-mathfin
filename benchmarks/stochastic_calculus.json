@@ -2596,6 +2596,34 @@
         "formalization_status": "full",
         "formalization_scope": "Dyadic grids only. Local boundedness on (0, t] is part of Y being the integral of h; the value of h at 0 is not restricted. No claim is made for general predictable integrands, for which left-point sums can fail."
       }
+    },
+    {
+      "id": "mf-ito-by-parts-finite-variation",
+      "name": "Integration by Parts for an Itô Process and a Path of Finite Variation",
+      "description": "Let B be a finite Brownian family with continuous paths on a filtration and X = c + ∫ α ds + ∑ ∫ γ_j dB^j an Itô process on [0, T]. The initial value c may be random; the drift α is jointly measurable, adapted and integrable in time on every path; the γ_j are predictable with square integrable paths; α and the γ_j have finite mean energy on [0, T]. Let v be adapted and right-continuous, bounded by a constant, with paths of finite variation on the half-line. Then for each t in [0, T], almost surely, v_t X_t - ∫_{(0,t]} X dv = v_0 c + ∫_0^t v α ds + ∑ ∫_0^t v_{s-} γ_j dB^j. The process v may jump, and its jump times may accumulate. The integral against dv is the one against the Stieltjes vector measure of the path.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess\n\nopen MeasureTheory Set MathFinLib\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen scoped ENNReal NNReal\n\ntheorem ito_by_parts_finite_variation {Ω J : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0} {c : Ω → ℝ}\n    {α v : ℝ≥0 → Ω → ℝ} {γ : J → ℝ≥0 → Ω → ℝ} (hα : IsSquareIntegrableDrift ℱ P T α)\n    (hγ : ∀ j, PathwiseSquareIntegrable ℱ T (γ j))\n    (hE : ∀ j, ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal (γ j s ω ^ 2) ∂timeMeasure ∂P < ∞)\n    (hv : ∀ ω, BoundedVariationOn (fun s ↦ v s ω) univ) (hva : ∀ s, Measurable[ℱ s] (v s))\n    {C : ℝ} (hvC : ∀ s ω, |v s ω| ≤ C)\n    (hr : ∀ ω s, ContinuousWithinAt (fun r ↦ v r ω) (Ici s) s) :\n    let X := fun s ω ↦ c ω + ∫ r in Ioc 0 s, α r ω ∂timeMeasure\n      + ∑ j, localItoMod (hB.filtered j) (hγ j) s ω\n    ∃ hvγ : ∀ j, PathwiseSquareIntegrable ℱ T fun s ω ↦\n        Function.leftLim (fun r ↦ v r ω) s * γ j s ω,\n      ∀ t ≤ T, ∀ᵐ ω ∂P, v t ω * X t ω - ∫ᵛ s in Ioc 0 t, X s ω ∂•(hv ω).vectorMeasure\n        = v 0 ω * c ω + ∫ s in Ioc 0 t, v s ω * α s ω ∂timeMeasure\n          + ∑ j, localItoMod (hB.filtered j) (hvγ j) t ω :=\n  have h := isItoProcess_mul_sub_integral (hB := hB) hBc hα hγ hE hv hva hvC hr\n  ⟨h.integrand, h.eq⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.3, for integration by parts between continuous semimartingales; J. Jacod and A. N. Shiryaev, Limit Theorems for Stochastic Processes, for semimartingales with jumps, which covers a factor of finite variation with jumps",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.3"
+          },
+          {
+            "key": "JacodShiryaev2003"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The equality holds almost surely at each time, not at all times at once. The path v has finite variation on the whole half-line and is bounded by one constant for all outcomes; X is continuous. The proof takes the limit of Riemann sums in two ways and uses no Itô formula. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/IntegrationByParts.lean and ItoProcess.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

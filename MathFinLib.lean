@@ -1586,3 +1586,11 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+-- integration by parts for an Itô process and a path of finite variation, jumps included
+public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
+public import MathFinLib.Probability.Analysis.BoundedVariationPath
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
+public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess

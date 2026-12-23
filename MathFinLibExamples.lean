@@ -11,6 +11,7 @@ public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesMarket
+public import MathFinLibExamples.Applications.BlockTradeExecution
 public import MathFinLibExamples.Applications.Bootstrapping
 public import MathFinLibExamples.Applications.BrownianBarrier
 public import MathFinLibExamples.Applications.BrownianDigital
@@ -102,6 +103,9 @@ Each application states what the library supplies and what it does not.
   forward’s sensitivities and verify its terminal condition.
 * `Applications.BlackScholesMarket`: proves call price agreement across pricing laws, absence of
   free lunches with vanishing risk, and bounded digital replication in a Brownian market.
+* `Applications.BlockTradeExecution`: selling a block under permanent linear price impact. For a
+  price with no drift, every bounded adapted schedule, blocks included, has the same expected
+  proceeds; the variance is the inventory squared against the variance rate of the price.
 * `Applications.Bootstrapping`: a discount curve solved from par bonds, repricing every input.
 * `Applications.BrownianBarrier`: a crossing probability from a local martingale and the
   probability of a digital event under a change of measure.

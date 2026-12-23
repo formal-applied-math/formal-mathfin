@@ -25,12 +25,12 @@ then for the local integral.
 
 ## Main results
 
-* `PathwiseSquareIntegrable.sub`, `PathwiseSquareIntegrable.const_mul`: a difference of two
-  integrands and a multiple of an integrand are integrands.
+* `PathwiseSquareIntegrable.add`, `PathwiseSquareIntegrable.sub`,
+  `PathwiseSquareIntegrable.const_mul`: sums, differences and multiples of integrands are integrands.
 * `localItoMod_linearCombination`: if `χ = a σ + b ψ` almost everywhere, then almost surely the
   integral of `χ` is the same combination of the integrals of `σ` and `ψ`, at all times at once.
-* `localItoMod_sub`, `localItoMod_const_mul`, `localItoMod_congr`: the special cases of a
-  difference, of a constant factor and of equal integrands.
+* `localItoMod_add`, `localItoMod_sub`, `localItoMod_const_mul`, `localItoMod_congr`: the special
+  cases of a sum, of a difference, of a constant factor and of equal integrands.
 * `itoContinuousMod_linearCombination`, `itoContinuousMod_smul_ae`: linearity in the kernel of the
   `L²` integral with continuous paths.
 * `itoContinuousMod_correlated`, `localItoMod_correlated`: the two integrals against the correlated
@@ -73,6 +73,13 @@ theorem PathwiseSquareIntegrable.sub (hσ : PathwiseSquareIntegrable ℱ T σ)
     PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω - ψ s ω where
   predictable := StronglyMeasurable.sub hσ.predictable hψ.predictable
   integrable_sq ω := ((hσ.memLp ω).sub (hψ.memLp ω)).integrable_sq
+
+/-- The sum of two integrands is an integrand. -/
+theorem PathwiseSquareIntegrable.add (hσ : PathwiseSquareIntegrable ℱ T σ)
+    (hψ : PathwiseSquareIntegrable ℱ T ψ) :
+    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω + ψ s ω where
+  predictable := StronglyMeasurable.add hσ.predictable hψ.predictable
+  integrable_sq ω := ((hσ.memLp ω).add (hψ.memLp ω)).integrable_sq
 
 /-- A multiple of an integrand is an integrand. -/
 theorem PathwiseSquareIntegrable.const_mul (a : ℝ) (hσ : PathwiseSquareIntegrable ℱ T σ) :
@@ -169,6 +176,15 @@ theorem localItoMod_sub (hB : IsFilteredPreBrownian B ℱ μ)
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)] with ω h t ht
   rw [h t ht]
   ring
+
+/-- The local Itô integral of a sum is the sum of the integrals. -/
+theorem localItoMod_add (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
+    (hψ : PathwiseSquareIntegrable ℱ T ψ)
+    (hadd : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω + ψ s ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hadd t ω = localItoMod hB hσ t ω + localItoMod hB hψ t ω := by
+  simpa only [one_mul] using localItoMod_linearCombination hB hBc hσ hψ hadd 1 1
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)
 
 /-- The local Itô integral is homogeneous. -/
 theorem localItoMod_const_mul (hB : IsFilteredPreBrownian B ℱ μ)
