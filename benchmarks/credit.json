@@ -1494,6 +1494,28 @@
         "formalization_status": "full",
         "formalization_scope": "An identity of the default-loss integrals with defaults at maturity included. To interpret the result as minus unilateral CVA, use a law pricing the market, integrable deflated trade remainders and an integrable discounted loss. The identity itself requires only bank survival through maturity almost surely."
       }
+    },
+    {
+      "id": "mf-counterparty-collateral-default-ordering",
+      "name": "Collateral and Default Ordering in Counterparty Adjustments",
+      "description": "For a netted book with nonnegative losses given default, the signed first-to-default adjustment (own-default benefit less counterparty loss) does not decrease when the signed collateral balance increases, and it is at least the negative of the unilateral counterparty default-loss value computed with the same mark and collateral.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.CounterpartyRisk\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory Set\nopen scoped NNReal\n\ntheorem counterparty_collateral_and_default_ordering {ι Ω C κ : Type*}\n    {mΩ : MeasurableSpace Ω} [HasCashflows ι C] {M : Market ι Ω} {Q : Measure Ω}\n    (book : Finset κ) (trade : κ → C) (margin margin' : ℝ≥0 → Ω → ℝ) (τBank τCP : Ω → ℝ≥0)\n    (T : ℝ≥0) (LGDBank LGDCP : ℝ) (hBank : 0 ≤ LGDBank) (hCP : 0 ≤ LGDCP)\n    (hle : ∀ᵐ ω ∂Q, ∀ t ≤ T, margin t ω ≤ margin' t ω)\n    (hintBank : Integrable ({v | (if τBank v < τCP v then τBank v else T + 1) ≤ T}.indicator\n      fun v ↦ M.deflator (if τBank v < τCP v then τBank v else T + 1) v *\n        max ((margin' - M.netExDividendValue Q book trade)\n          (if τBank v < τCP v then τBank v else T + 1) v) 0) Q)\n    (hintCP : Integrable ({v | (if τCP v < τBank v then τCP v else T + 1) ≤ T}.indicator\n      fun v ↦ M.deflator (if τCP v < τBank v then τCP v else T + 1) v *\n        max ((M.netExDividendValue Q book trade - margin)\n          (if τCP v < τBank v then τCP v else T + 1) v) 0) Q)\n    (hint : Integrable ({v | τCP v ≤ T}.indicator fun v ↦ M.deflator (τCP v) v *\n      max ((M.netExDividendValue Q book trade - margin) (τCP v) v) 0) Q) :\n    M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP ≤\n        M.counterpartyCloseout Q book trade margin' τBank τCP T LGDBank LGDCP ∧\n      -CVA.valueOfDefaultLoss Q M.deflator (M.netExDividendValue Q book trade - margin) τCP T\n          LGDCP ≤\n        M.counterpartyCloseout Q book trade margin τBank τCP T LGDBank LGDCP :=\n  ⟨Market.counterpartyCloseout_mono_margin book trade hBank hCP hle hintBank hintCP,\n    Market.neg_unilateral_le_counterpartyCloseout book trade margin hBank hCP hint⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "A. Pallavicini, D. Perini and D. Brigo, Funding Valuation Adjustment, 2011, Section 3.3.",
+        "citations": [
+          {
+            "key": "PallaviciniPeriniBrigo2011",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Inequalities between integrals under one law Q, with the stated discounted losses integrable. They are price inequalities when Q prices the trades. Both adjustments use the clean mark with full offset of signed collateral, count only strictly first defaults up to the horizon and ignore funding costs."
+      }
     }
   ]
 }

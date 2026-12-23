@@ -45,7 +45,7 @@ the Lean statements of selected results below and describes the scope of each.
 - **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for one or
   two Itô processes on one Brownian motion with continuous adapted coefficients; Lévy's characterization; Girsanov's theorem for
-  bounded θ; martingale representation; for Lipschitz coefficients, a unique fixed point of the
+  bounded θ; martingale representation for finitely many independent Brownian motions; for Lipschitz coefficients, a unique fixed point of the
   SDE's Picard map.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
   many assets and trading dates on a general probability space. For continuous paths, no free
@@ -57,6 +57,8 @@ the Lean statements of selected results below and describes the scope of each.
   In the natural filtration of one Brownian motion, a separate theorem characterizes
   replication by price integrals. The minimum root-mean-square hedging error gives
   the sharp bound on price changes per unit of L² change in the pricing density.
+  With as many assets as independent Brownian motions and an invertible loading matrix, every
+  square-integrable claim has unique holdings that replicate it.
 - **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
   For positive spot, strike, volatility and maturity, all pricing measures give the canonical
   call and put values. The call price equals the terminal superreplication cost for holdings
@@ -77,12 +79,13 @@ the Lean statements of selected results below and describes the scope of each.
 - **The American put.** Its exercise boundary is convex in time to expiry for 0 ≤ q ≤ r, an open
   question settled here by Robert Martin's proof.
 - **Jumps and rates.** Merton's jump-diffusion price derived from the model; Vasicek and
-  Hull–White bonds, Jamshidian's bond options, swaptions under the annuity measure.
+  Hull–White bonds, Jamshidian's bond options, swaptions under the annuity measure; the
+  Heath–Jarrow–Morton drift condition for regular models with one Brownian motion.
 - **[Discounted cash flow (DCF) valuation.](MathFinLib/Pricing/DCF/README.md)** Conditions under which
   discounting expected cash flows at the appropriate costs of capital yields the same firm value
   as risk-neutral valuation, including the APV, FTE, TCF and WACC approaches.
-- **Risk, insurance and choice.** On a finite state space, a coherent risk measure is the supremum
-  of expected losses over a set of probability vectors. Lundberg's bound on the probability of
+- **Risk, insurance and choice.** A coherent risk measure on bounded losses with the Fatou
+  property is the supremum of expected losses over a family of probability laws. Lundberg's bound on the probability of
   ruin of a random-walk surplus. The von Neumann–Morgenstern theorem on finitely many outcomes.
 - **Markov chains.** The strong Markov property and the recurrence criterion on a countable state
   space. A nonempty finite irreducible chain has a unique stationary distribution, and its time

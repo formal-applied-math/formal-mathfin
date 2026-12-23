@@ -31,13 +31,16 @@ public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
+public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
 public import MathFinLibExamples.Applications.FadingWingSurface
 public import MathFinLibExamples.Applications.FilteredItoGains
+public import MathFinLibExamples.Applications.FinancedContinuation
 public import MathFinLibExamples.Applications.FiniteDynamicLog
 public import MathFinLibExamples.Applications.FiniteUtilityMarket
 public import MathFinLibExamples.Applications.ForcingShiftSpread
 public import MathFinLibExamples.Applications.ForeignRateParity
+public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
 public import MathFinLibExamples.Applications.GaussianRiskReport
@@ -61,6 +64,7 @@ public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
+public import MathFinLibExamples.Applications.TwoDriverHedge
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile

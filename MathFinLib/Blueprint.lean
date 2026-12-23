@@ -381,6 +381,17 @@ import MathFinLib.Probability.Brownian.SDE.GyongyMimicry
 import MathFinLib.Models.ModelFree.StaticHedgeMarket
 import MathFinLib.Models.Rates.HJMHoLee
 import MathFinLib.Risk.DependenceUncertainty
+import MathFinLib.Risk.DelbaenFatou
+import MathFinLib.Pricing.DCF.ExitLaw
+import MathFinLib.Pricing.DCF.AdjustedContinuation
+import MathFinLib.Models.Rates.HJMBondDynamics
+import MathFinLib.Models.Rates.HJMDiscountedBond
+import MathFinLib.Models.Rates.HJMTrading
+import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
+import MathFinLib.Pricing.VectorMarketCompleteness
+import MathFinLib.Pricing.FundedHedge
+import MathFinLib.Pricing.DCF.ScheduleValue
+import MathFinLib.Pricing.DCF.FundedValuation
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -721,6 +732,7 @@ attribute [blueprint "thm:ito-formula-2d"
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
+  (uses := ["thm:martingale-representation-vector"])
   (statement := /-- Let $B$ be a Brownian motion with continuous paths and $\mathbb{F}^B$ its
   natural filtration. Every $F \in L^2(\mathcal{F}^B_T)$ is $F = E[F] + \int_0^T \varphi\,dB$ for a
   unique predictable $L^2$ integrand $\varphi$: the range of the Itô isometry is closed, and
@@ -1908,6 +1920,15 @@ attribute [blueprint "def:risk-neutral-transversality"
   tends to zero almost surely at each fixed valuation date. -/)]
   MathFinLib.RiskNeutralTransversality
 
+attribute [blueprint "thm:dcf-exit-transversality"
+  (title := "Risk-neutral transversality without subjective transversality")
+  (uses := ["def:risk-neutral-transversality", "def:dcf-discount-denominator"])
+  (statement := /-- There is a countable model with equivalent subjective and pricing laws,
+  strictly positive cash flows and values, a subjective cash-flow martingale and the one-period
+  recursion at gross rate two under both laws, in which conditional transversality holds under the
+  pricing law and fails under the subjective law. -/)]
+  MathFinLib.DCF.PositiveDCFExample.exit_counterexample
+
 attribute [blueprint "thm:dcf-constant-cost-counterexample"
   (title := "Risk-neutral transversality in the constant-cost example")
   (uses := ["def:risk-neutral-transversality", "thm:product-path-conditioning"])
@@ -1994,6 +2015,23 @@ attribute [blueprint "thm:cashflow-deflated-gains"
   is a martingale. -/)]
   MathFinLib.Market.deflatedGains_martingale
 
+attribute [blueprint "thm:funded-hedge-grid"
+  (title := "The funded hedge on a complete grid")
+  (uses := ["thm:cashflow-deflated-gains"])
+  (statement := /-- In a market complete on a trading grid, price plus the gains of bounded
+  predictable holdings is at each grid date the deflated ex-dividend price of a fixed-dated
+  contract plus the deflated payments made. -/)]
+  MathFinLib.Market.IsPricingMeasure.exists_predictable_gains_deflatedGains
+
+attribute [blueprint "thm:funded-hedge-cashflows"
+  (title := "The funded hedge is the cashflow process")
+  (uses := ["thm:admissible-replication", "thm:cashflow-deflated-gains"])
+  (statement := /-- In a market with continuous deflated prices and one terminal pricing law,
+  price plus the admissible hedge gain of a fixed-dated contract, bounded below and integrable,
+  is at each date the deflated ex-dividend price plus the deflated payments made, almost surely
+  under each pricing measure for which the cashflow hypotheses hold. -/)]
+  MathFinLib.Market.IsPricingMeasure.exists_admissibleGain_deflatedGains
+
 attribute [blueprint "thm:cashflow-cutoff-recursion"
   (title := "Cutoff valuation of a dated claim")
   (uses := ["thm:cashflow-deflated-gains"])
@@ -2032,16 +2070,21 @@ attribute [blueprint "thm:cashflow-ex-dividend-numeraire"
   MathFinLib.Market.exDividendPriceAt_payFlows_withNumeraire
 
 attribute [blueprint "thm:dcf-schedule-ex-dividend"
-  (title := "DCF of an actual cutoff payment schedule")
-  (uses := ["def:ex-dividend-price", "thm:dcf-market-price-at"])
-  (statement := /-- Under an equivalent martingale measure of the DCF discounted gains,
-  consider a market with matching deflators on the integer grid through the cutoff and
-  matching information at the valuation date. A schedule realizing the DCF payments,
-  with continuation paid at the cutoff, has conditional ex-dividend value equal to
-  the DCF ex-payment value if payments through the valuation date are integrable
-  and adapted. The market interpretation requires a law pricing the traded assets and
-  integrable deflated payments known by their due dates, including the continuation. -/)]
-  MathFinLib.DCF.exDividendPriceAt_payFlows_withContinuation
+  (title := "A DCF schedule with continuation as a market claim")
+  (uses := ["thm:cashflow-deflated-gains", "thm:dcf-market-price-at"])
+  (statement := /-- Take a finite DCF schedule with a continuation paid at the cutoff, each amount
+  integrable and observed by its payment date, and a market whose deflators are the DCF discount
+  factors and whose information before the cutoff is the DCF information. Under a pricing measure
+  of the market making the stopped discounted gains a martingale, the ex-dividend price of the
+  schedule before the cutoff is the DCF value and its deflated gains are the discounted gains. -/)]
+  MathFinLib.DCF.dynamicValue_payFlows_withContinuation
+
+attribute [blueprint "thm:dcf-hedge-account"
+  (title := "The DCF value is what the hedge account holds")
+  (uses := ["thm:funded-hedge-grid", "thm:dcf-schedule-ex-dividend"])
+  (statement := /-- In a market complete on the integer dates to the cutoff, price plus the hedge
+  gains of the DCF schedule equals the DCF discounted gains at every date before the cutoff. -/)]
+  MathFinLib.DCF.exists_predictable_gains_discountedGains
 
 attribute [blueprint "thm:dcf-deflated-transversality"
   (uses := ["def:risk-neutral-transversality", "thm:dcf-finite-continuation"])
@@ -2100,6 +2143,24 @@ attribute [blueprint "thm:dcf-fundamental-continuation"
   deflated value, the conditional expectations of the future deflated values at each
   fixed date converge almost surely to the residual at that date. -/)]
   MathFinLib.DCF.NonnegativeDeflatedValuation.tendsto_continuation
+
+attribute [blueprint "thm:dcf-adjusted-continuation"
+  (title := "Value as a price-dividend ratio plus the discounted continuation")
+  (uses := ["thm:dcf-fundamental-continuation", "thm:dcf-fundamental-limit",
+    "thm:gordon-growth-transversality", "def:dcf-discount-denominator"])
+  (statement := /-- For a nonnegative solution of the pricing recursion at positive deterministic
+  rates, with deterministic cash-flow growth and a convergent multiplier, the value is the
+  multiplier times the current cash flow plus the limit of its discounted expected future
+  values. -/)]
+  MathFinLib.DCF.value_eq_ratio_add_continuationValue
+
+attribute [blueprint "thm:dcf-miles-ezzell-continuation"
+  (title := "The Miles–Ezzell correction on the discounted continuation")
+  (uses := ["thm:dcf-adjusted-continuation", "thm:dcf-fundamental-residual", "def:cost-of-capital"])
+  (statement := /-- Under market-value financing at the adjusted rates, the weighted average cost
+  of capital is the Miles–Ezzell rate plus a correction computed from the discounted continuation
+  of the levered value. The continuation is not assumed to vanish. -/)]
+  MathFinLib.DCF.milesEzzell_residual_continuationValue
 
 attribute [blueprint "thm:dcf-fundamental-transversality"
   (title := "Transversality selects the fundamental value")
@@ -2994,6 +3055,38 @@ attribute [blueprint "def:hjm-model"
   \alpha(s,T)\,ds + \int_0^t \sigma(s,T)\,dB_s$ almost surely, for $t \le T$ and $t \le H$. -/)]
   MathFinLib.HJM.HJMModel
 
+attribute [blueprint "thm:hjm-log-bond-dynamics"
+  (title := "HJM log-bond dynamics")
+  (uses := ["thm:stochastic-fubini-process", "def:hjm-model"])
+  (statement := /-- In a regular HJM model, almost surely for all $t \le T$,
+  $\log P(t,T) = \log P(0,T) + \int_0^t (r_s - \alpha^*(s,T))\,ds - \int_0^t \sigma^*(s,T)\,dB_s$.
+  -/)]
+  MathFinLib.HJM.HJMModel.IsRegular.log_bond
+
+attribute [blueprint "thm:hjm-bond-dynamics"
+  (title := "HJM bond-price dynamics")
+  (uses := ["thm:hjm-log-bond-dynamics", "thm:ito-formula-c2", "def:hjm-model"])
+  (statement := /-- In a regular HJM model, $dP/P = (r - \alpha^* + \tfrac12\sigma^{*2})\,dt -
+  \sigma^*\,dB$ up to maturity; the discounted bond has the drift without $r$. -/)]
+  MathFinLib.HJM.HJMModel.IsRegular.bond_dynamics
+
+attribute [blueprint "thm:hjm-bond-market"
+  (title := "The HJM bond market has a pricing measure")
+  (uses := ["thm:hjm-bond-dynamics", "def:market", "def:pricing-measure"])
+  (statement := /-- In a regular HJM model with $\alpha^*(s,T) = \tfrac12\sigma^*(s,T)^2$ for $s \le T$
+  and a bounded integrated volatility $\sigma^*(\cdot,T)$, the model's measure is a pricing measure
+  of the market of the $T$-bond and the bank account. -/)]
+  MathFinLib.HJM.HJMModel.IsRegular.isPricingMeasure_bondMarket
+
+attribute [blueprint "thm:hjm-drift-condition"
+  (title := "HJM drift condition")
+  (uses := ["thm:hjm-bond-dynamics", "def:hjm-model",
+    "thm:ito-process-local-martingale-iff-zero-drift"])
+  (statement := /-- In a regular HJM model with drift and volatility continuous in the maturity,
+  all discounted bonds are local martingales if and only if, outside one null set,
+  $\alpha(s,u) = \sigma(s,u)\,\sigma^*(s,u)$ for $s < H$, $s \le u \le H$. -/)]
+  MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq
+
 attribute [blueprint "thm:hjm-affine-models"
   (title := "HJM with exponential volatility gives the Hull–White bond")
   (uses := ["def:hjm-model", "thm:zero-coupon-bond-price"])
@@ -3237,6 +3330,14 @@ attribute [blueprint "thm:netted-first-to-default-closeout"
   loss sums on their first-default events. The deflated collateral and each trade's deflated
   remainder are integrable on each grid date. Simultaneous defaults give zero adjustment. -/)]
   MathFinLib.Market.counterpartyCloseout_eq_grid
+
+attribute [blueprint "thm:counterparty-collateral-monotone"
+  (title := "Collateral raises the signed counterparty adjustment")
+  (uses := ["thm:netted-first-to-default-closeout"])
+  (statement := /-- With nonnegative losses given default and integrable discounted losses, the
+  signed first-to-default adjustment does not decrease when the signed collateral balance
+  increases. -/)]
+  MathFinLib.Market.counterpartyCloseout_mono_margin
 
 attribute [blueprint "thm:unilateral-cva"
   (title := "Credit valuation adjustment")
@@ -4292,12 +4393,12 @@ attribute [blueprint "thm:coherent-risk-representation"
 
 attribute [blueprint "thm:delbaen-representation"
   (title := "Delbaen's representation of coherent risk measures")
-  (statement := /-- For a coherent risk measure of losses on $L^\infty(\Omega,P)$, the
-  Fatou property is equivalent to representation as the least upper bound of $E_Q[X]$
-  over a common family of absolutely continuous probability laws $Q \ll P$. In the loss
-  convention the four axioms are almost-sure monotonicity, cash additivity, positive
-  homogeneity and subadditivity. -/)]
-  MathFinLib.fatou_iff_exists_probability_representation
+  (statement := /-- For a coherent risk measure of losses on $L^\infty(\Omega,P)$ the following
+  are equivalent: the Fatou property along bounded almost surely convergent sequences; the same
+  along convergence in probability; continuity along losses increasing to their limit; weak-star
+  closedness of the acceptance cone; representation as the least upper bound of $E_Q[X]$ over
+  probabilities $Q \ll P$; representation by a convex, $L^1$-closed family of densities. -/)]
+  MathFinLib.tfae_hasFatouProperty
 
 attribute [blueprint "def:risk-representing-densities"
   (title := "The stress densities a risk measure admits")
@@ -4311,6 +4412,13 @@ attribute [blueprint "thm:expected-shortfall-densities"
   at level $\alpha$ are exactly the probability densities with $z \le (1-\alpha)^{-1}$ almost
   surely. -/)]
   MathFinLib.riskRepresentingDensities_expectedShortfall
+
+attribute [blueprint "thm:es-continuity-from-below"
+  (title := "Expected shortfall is continuous along increasing losses")
+  (uses := ["thm:delbaen-representation", "thm:expected-shortfall-densities"])
+  (statement := /-- For bounded losses $X_n \uparrow Y$ almost surely and
+  $\alpha \in (0,1)$, $\mathrm{ES}_\alpha(X_n) \to \mathrm{ES}_\alpha(Y)$. -/)]
+  MathFinLib.tendsto_expectedShortfall_of_monotone
 
 attribute [blueprint "thm:quantile-elicitability"
   (title := "Elicitability of the quantile")
@@ -4892,6 +5000,32 @@ attribute [blueprint "def:brownian-family"
   correlated-noise and Heston modules is the family on two members. -/)]
   MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
 
+attribute [blueprint "thm:martingale-representation-vector"
+  (title := "Martingale representation for several Brownian motions")
+  (uses := ["def:brownian-family", "def:common-filtration-ito-integral"])
+  (statement := /-- Let $B^j$, $j\in J$ finite, be independent Brownian motions with continuous
+  paths and $\mathcal G$ their joint natural filtration. Every $F\in L^2(\mathcal G_T)$ is
+  $E[F]+\sum_j\int_0^T\varphi_j\,dB^j$ for a unique family of predictable $L^2$ integrands. In
+  martingale form (`vector_martingale_representation`), a $\mathcal G$-martingale square integrable at
+  $T$ is its initial value plus the sum of the integral processes up to $T$. -/)]
+  MathFinLib.exists_unique_sum_itoIntegral_representation
+
+attribute [blueprint "thm:vector-brownian-market-completeness"
+  (title := "Completeness of a market driven by several Brownian motions")
+  (uses := ["thm:martingale-representation-vector", "def:market"])
+  (statement := /-- With as many assets as drivers, prices $S^i_0+\sum_j\int\Lambda_{ij}\,dB^j$
+  under the reference law and $\Lambda$ invertible almost everywhere, every square-integrable
+  claim known at $T$ is its mean plus the gains of predictable holdings, whose exposures to the
+  drivers are square integrable. The constant and the holdings are unique. -/)]
+  MathFinLib.exists_unique_replicating_holdings
+
+attribute [blueprint "thm:vector-market-pricing-law"
+  (title := "One pricing law in a market driven by several Brownian motions")
+  (uses := ["thm:vector-brownian-market-completeness", "thm:continuous-second-ftap", "def:pricing-measure"])
+  (statement := /-- In the same market there is exactly one law on the information at $T$ that
+  extends to a pricing measure. -/)]
+  MathFinLib.existsUnique_trim_pricingLaw
+
 attribute [blueprint "thm:ito-formula-family-random-start"
   (title := "Itô's formula from a random start on a Brownian family")
   (uses := ["def:common-filtration-ito-integral", "def:brownian-family"])
@@ -4964,3 +5098,16 @@ attribute [blueprint "thm:longstaff-schwartz-population"
   Full density in each date's measurable $L^2$ space suffices. Empirical least squares,
   simulated-path convergence, and in-the-money regression remain separate obligations. -/)]
   MathFinLib.LongstaffSchwartz.integral_rule_payoff_tendsto_of_mem_closure
+
+attribute [blueprint "def:ess-sup-loss"
+  (title := "The essential supremum as a risk measure")
+  (statement := /-- The largest level of a bounded loss that is not almost surely excluded. -/)]
+  MathFinLib.essSupLoss
+
+attribute [blueprint "thm:continuity-from-above-fails"
+  (title := "The essential supremum is not continuous from above")
+  (uses := ["def:ess-sup-loss", "thm:delbaen-representation"])
+  (statement := /-- Along indicators of events of positive probability shrinking to a null set,
+  the losses decrease to zero and their essential supremum stays one. The essential supremum
+  has the Fatou property. -/)]
+  MathFinLib.exists_antitone_essSupLoss_eq_one

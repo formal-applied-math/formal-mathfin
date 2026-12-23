@@ -38,13 +38,17 @@ growth and nonvanishing hypotheses, positive gross factors and pricing-law trans
 The exit-tree example computes conditional averages directly on the observed atoms.
 It supplies positive normalized masses and distinguishes the two continuation limits.
 The example itself uses explicit sums. The general equivalences use Mathlib conditional
-expectation.
+expectation. [`ExitLaw`](../MathFinLib/Pricing/DCF/ExitLaw.lean) puts the same tree on two
+equivalent probability measures and proves that Mathlib's conditional expectations are those
+averages. The subjectively deflated prices are not uniformly integrable.
 
 The market-value financing results distinguish the adjusted pricing recursion from a
 complete tax model. At constant rates the existence theorem constructs a transversal
 solution of that recursion. Positivity needs further hypotheses. The one-period
-Miles–Ezzell correction keeps an integrable remainder at the next date. Identification
-of that remainder with a limiting continuation is a separate step. The deterministic
+Miles–Ezzell correction keeps an integrable remainder at the next date. For nonnegative
+prices and payments, positive adjusted gross factors and deterministic growth under the
+pricing law, `milesEzzell_residual_continuationValue` identifies that remainder with the
+discounted continuation. The continuation is not shown to vanish. The deterministic
 family `1 + c (23/20)^t` illustrates why discounting at the ordinary rate can leave the
 choice of value unresolved.
 
@@ -65,7 +69,12 @@ They are 1 under the subjective law and 2 under the pricing law.
 [Delbaen's representation](../MathFinLib/Risk/Delbaen.lean) gives a common family of
 absolutely continuous probability measures for every essentially bounded loss. For a
 coherent risk measure the Fatou property is equivalent to this representation. It is
-also equivalent to weak-star closedness of the acceptance cone. The proof separates
+also equivalent to weak-star closedness of the acceptance cone. It is equivalent too to the
+Fatou inequality under convergence in probability, to continuity along losses increasing to
+their limit, and to representation by a convex, `L¹`-closed family of densities
+([the six conditions](../MathFinLib/Risk/DelbaenFatou.lean)). Continuity along decreasing
+losses implies it and is strictly stronger: on an atomless space the essential supremum
+fails it. The proof separates
 an unacceptable loss by an integrable density. The four coherence axioms are imposed
 on bounded losses throughout. This uses the loss convention of the library for
 Delbaen (2002), Theorem 3.2.
@@ -75,6 +84,9 @@ including when the reference law assigns some states zero mass. At level `0 < α
 the expected-shortfall densities are bounded by `1 / (1 - α)`, and the supremum is
 attained. The [worked stress example](../MathFinLibExamples/Applications/DelbaenStress.lean)
 computes the capital for a unit default loss and tests the same laws on other losses.
+It computes the capital of a loss with infinitely many layers, `4/7`, as the limit over its
+first `n` layers, and shows that the worst-case capital of a shrinking default does not tend
+to zero.
 
 ## Remaining reduced cores
 
@@ -169,6 +181,18 @@ market price, the same law must price the traded assets through the cutoff, and 
 deflated payments must be integrable and known by their due dates. The continuation
 must be known at the cutoff. Matching the filtrations only at valuation leaves these
 payment-date conditions to be checked separately.
+[`ScheduleValue`](../MathFinLib/Pricing/DCF/ScheduleValue.lean) proves them for a schedule with
+its continuation, from the observation dates and integrability, when the market information
+is the DCF information before the cutoff and a pricing measure makes the stopped discounted
+gains a martingale.
+
+[`FundedHedge`](../MathFinLib/Pricing/FundedHedge.lean) starts an account at the price of a
+fixed-dated contract and adds the gains of its hedge. At each date the account is the deflated
+ex-dividend value plus the deflated payments made. This is proved for continuous deflated
+prices with one terminal pricing law and for a market complete on a trading grid.
+[`FundedValuation`](../MathFinLib/Pricing/DCF/FundedValuation.lean) states the grid result for a
+DCF schedule, and [the two-state example](../MathFinLibExamples/Applications/FundedDividendHedge.lean)
+computes every amount.
 
 ## Infinite cashflow streams
 
@@ -5309,8 +5333,8 @@ tagged).
 > exhaust `lpMeas ℝ ℝ 𝓕ᴮ_T 2 μ`, and `itoIsometryEquiv` bundles the isometry as an equivalence onto
 > the centered part. The route is orthogonal decomposition against the (closed, because isometric)
 > range, plus totality of the step-integrand Doléans exponentials
-> (`WienerExponentialTotality.eq_zero_of_orthogonal_stepDoleans`,
-> `DoleansStepRepresentation.stepDoleans_sub_one_mem_range`), settled on the dyadic cylinder
+> (`VectorExponentialTotality.eq_zero_of_orthogonal_prod_stepDoleans`,
+> `DoleansStepRepresentation.exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`), settled on the dyadic cylinder
 > σ-algebras of `BrownianCylinderGeneration`, whose supremum is the natural filtration
 > (`iSup_cylinderFiltration_eq_natFiltration`). No Malliavin calculus and no adapted-integrand Itô
 > formula. Centering, `𝔼[∫₀ᵀ φ dB] = 0`, is proved a floor down as

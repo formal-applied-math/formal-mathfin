@@ -411,7 +411,6 @@ public import MathFinLib.Probability.Brownian.SDE.GyongyMimicry
 public import MathFinLib.Probability.Brownian.Ito.DoleansStepRepresentation
 -- Martingale representation, step 4: the Wiener exponentials are total in `L²(𝓕ᴮ_T)`
 -- (Abel summation + Laplace-transform uniqueness on `ℝⁿ` + Lévy's upward theorem)
-public import MathFinLib.Probability.Brownian.WienerExponentialTotality
 -- Martingale representation, step 5: the Itô integral is onto the centered `𝓕ᴮ_T`-measurable
 -- part of `L²(μ)` — terminal, submodule and process forms of the representation theorem
 public import MathFinLib.Probability.Brownian.MartingaleRepresentation
@@ -473,6 +472,8 @@ public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
+public import MathFinLib.Probability.Brownian.VectorExponentialTotality
+public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 
 -- Contracts
 public import MathFinLib.Contracts.Instruments.Asian
@@ -503,6 +504,7 @@ public import MathFinLib.Pricing.Numeraire
 public import MathFinLib.Pricing.ForwardMeasure
 public import MathFinLib.Pricing.NoArbitrageCore
 public import MathFinLib.Pricing.FTAP.FTAP
+public import MathFinLib.Pricing.DCF.AdjustedContinuation
 public import MathFinLib.Pricing.DCF.DeflatedTransversality
 public import MathFinLib.Pricing.ReplicationPricing
 -- Phase 13 additions:
@@ -593,6 +595,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.Calibration
 public import MathFinLib.Pricing.FTAP.Continuous.ContractValue
 public import MathFinLib.Pricing.FTAP.Continuous.AdmissibleHedge
 public import MathFinLib.Pricing.FTAP.Continuous.AtomicModel
+public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Pricing.FTAP.Continuous.GridCompleteness
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
@@ -630,10 +633,13 @@ public import MathFinLib.Pricing.DCF.MilesEzzellDeterministicExample
 public import MathFinLib.Pricing.DCF.PerpetualAdjustmentProof
 public import MathFinLib.Pricing.DCF.MilesEzzellResidual
 public import MathFinLib.Pricing.DCF.BoundedPriceDividend
+public import MathFinLib.Pricing.DCF.ExitLaw
+public import MathFinLib.Pricing.DCF.FundedValuation
 public import MathFinLib.Pricing.DCF.LaitenbergerLoeffler
 public import MathFinLib.Pricing.DCF.TermwiseTransversality
 public import MathFinLib.Pricing.DCF.PerpetualEquivalences
 public import MathFinLib.Pricing.DCF.PositiveMartingaleExample
+public import MathFinLib.Pricing.DCF.ScheduleValue
 public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.UpperPrice
 public import MathFinLib.Pricing.MonteCarlo
@@ -648,6 +654,8 @@ public import MathFinLib.Pricing.Parity
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue
 public import MathFinLib.Pricing.DiscreteMarket
+public import MathFinLib.Pricing.FundedHedge
+public import MathFinLib.Pricing.VectorMarketCompleteness
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
 public import MathFinLib.Pricing.WienerIntegralForwardMeasure
 -- The change-of-numeraire drift rule for two numeraires whose logarithms are Wiener integrals
@@ -1222,6 +1230,7 @@ public import MathFinLib.Models.Rates.KeyRateDuration
 public import MathFinLib.Models.Rates.HJM
 -- Fixed cash flows in the HJM model: the discount factor, and pricing off the initial bond curve
 public import MathFinLib.Models.Rates.HJMBond
+public import MathFinLib.Models.Rates.HJMBondDynamics
 -- The deterministic core of the HJM drift condition: integrated vs pointwise, Ho–Lee, Vasicek
 public import MathFinLib.Models.Rates.HJMDriftCondition
 public import MathFinLib.Models.Rates.HJMTrading
@@ -1233,6 +1242,7 @@ public import MathFinLib.Models.Rates.HJMLogBondDynamics
 -- The expected discount factor of an HJM model with deterministic volatility
 public import MathFinLib.Models.Rates.HJMDeterministicVol
 public import MathFinLib.Models.Rates.HJMDiscountExpectation
+public import MathFinLib.Models.Rates.HJMDiscountedBond
 -- Ho–Lee as an HJM model: expected discount, coupon bond and the short-rate seam
 public import MathFinLib.Models.Rates.HJMHoLee
 
@@ -1345,6 +1355,7 @@ public import MathFinLib.Risk.Credit.OneFactorCopula
 public import MathFinLib.Risk.Credit.OneFactorMerton
 -- The ends of the one-factor family and the risk-neutral probability shift
 public import MathFinLib.Risk.Credit.OneFactorEnds
+public import MathFinLib.Risk.DelbaenFatou
 
 -- Choice
 public import MathFinLib.Choice.Portfolio.Markowitz

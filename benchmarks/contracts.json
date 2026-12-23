@@ -2635,6 +2635,48 @@
         "formalization_status": "full",
         "formalization_scope": "The statement is price invariance for fixed-date schedules under the library's terminal numéraire measure. The ratio of the numéraires is a martingale when frozen at the common horizon. Integrability of each deflated payment is assumed in the original market and follows in the new one."
       }
+    },
+    {
+      "id": "mf-funded-hedge-cashflow-process",
+      "name": "Funded Hedge of a Dated Contract",
+      "description": "With continuous deflated prices and one terminal pricing law, a fixed-dated contract with integrable present value bounded below has an admissible hedge whose price-plus-gain is, at each date and almost surely under each pricing measure satisfying the cashflow hypotheses, the deflated ex-dividend price plus the deflated payments made.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FundedHedge\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory MathFinLib.Market Set\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n\ntheorem funded_hedge [IsProbabilityMeasure M.P]\n    {T : ℝ≥0} {Q : Measure Ω}\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Set.Icc 0 T))\n    (hQ : M.IsPricingMeasure T Q)\n    (hu : ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν)\n    {c : Contract ι} {b : ℝ} (hfix : c.FixedDated) (hobs : ∀ p ∈ c.obsList, p.2 ≤ T)\n    (hdates : ∀ t ∈ c.dates, t ≤ T)\n    (hb : ∀ᵐ ω ∂M.P, b ≤ M.cashflowPV c ω) (hi : Integrable (M.cashflowPV c) Q) :\n    ∃ X, IsAdmissibleGain (M.intervalFiltration T) M.P (M.continuousGains T) X ∧\n      X ⊤ =ᵐ[M.P] (fun ω ↦ M.cashflowPV c ω - M.price Q c) ∧\n      ∀ R, M.IsPricingMeasure T R → M.CashflowValueInputs R c → ∀ t : Set.Icc 0 T,\n        (fun ω ↦ M.price Q c + X t ω) =ᵐ[R] M.deflatedGains R c t ∧\n        (fun ω ↦ M.price Q c + X t ω - M.paidPV t c ω) =ᵐ[R]\n          fun ω ↦ M.deflator t ω * M.exDividendPriceAt R t c ω :=\n  Market.IsPricingMeasure.exists_admissibleGain_deflatedGains hc hQ hu hfix hobs hdates hb hi\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981",
+            "locator": ""
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous deflated prices and a unique terminal pricing law. Each identity is almost sure at a fixed date; indistinguishability is not claimed."
+      }
+    },
+    {
+      "id": "mf-funded-hedge-complete-grid",
+      "name": "Funded Hedge on a Complete Trading Grid",
+      "description": "In a market complete on a trading grid, a fixed-dated contract whose deflated payments are integrable and known when made has bounded predictable holdings whose gains, added to its price, equal at each grid date its deflated ex-dividend price plus the deflated payments made.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FundedHedge\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n\ntheorem funded_hedge_grid [Fintype ι]\n    [IsFiniteMeasure M.P] {t : ℕ → ℝ≥0} (ht : Monotone t) {N : ℕ} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure (t N) Q)\n    (hc : IsCompleteMarket (ContinuousMarket.sampledFiltration M.𝓕 ht)\n      M.P (fun n ↦ M.deflatedVector (t n)) N)\n    {c : Contract ι} (hfix : c.FixedDated) (hobs : ∀ p ∈ c.obsList, p.2 ≤ t N)\n    (hdates : ∀ d ∈ c.dates, d ≤ t N) (hI : M.CashflowValueInputs Q c) :\n    ∃ φ : ℕ → Ω → EuclideanSpace ℝ ι,\n      (∀ n < N, StronglyMeasurable[M.𝓕 (t n)] (φ (n + 1))) ∧\n      (∃ K : ℝ, ∀ n ≤ N, ∀ ω, ‖φ n ω‖ ≤ K) ∧\n      ∀ n ≤ N, (fun ω ↦ M.price Q c +\n        martingaleTransform φ (fun k ↦ M.deflatedVector (t k)) n ω)\n          =ᵐ[Q] M.deflatedGains Q c (t n) :=\n  Market.IsPricingMeasure.exists_predictable_gains_deflatedGains ht hQ hc hfix hobs hdates hI\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance, Chapter 5",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many assets and grid dates, observations and payments by the last grid date. Completeness on the grid is a hypothesis. Each identity is almost sure under the given pricing measure."
+      }
     }
   ]
 }

@@ -1576,10 +1576,10 @@
     {
       "id": "mf-delbaen-representation",
       "name": "Delbaen Representation of Coherent Risk Measures",
-      "description": "For a coherent risk measure of essentially bounded losses on a probability space, the Fatou property, weak-star closedness of the acceptance cone, and representation by the supremum of expected losses under a common family of absolutely continuous probability laws are equivalent.",
+      "description": "For a coherent risk measure of essentially bounded losses on a probability space the following are equivalent: the Fatou property along bounded almost surely convergent sequences; the same inequality along bounded sequences converging in probability; continuity along losses increasing almost surely to a bounded limit; weak-star closedness of the acceptance cone; representation as the least upper bound of expected losses under a family of absolutely continuous probabilities; and representation by a convex, L¹-closed family of probability densities.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Delbaen\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal\n\ntheorem delbaen_coherent_risk_equivalences {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ}\n    (hmonotone : Monotone ρ)\n    (cash : ∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c)\n    (homogeneous : ∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L)\n    (subadditive : ∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y) :\n    (HasFatouProperty ρ ↔\n      ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧\n        ∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, L ω ∂Q) '' S) (ρ L)) ∧\n    (HasFatouProperty ρ ↔ Lp.weakStarClosure {L | ρ L ≤ 0} = {L | ρ L ≤ 0}) :=\n  ⟨fatou_iff_exists_probability_representation hmonotone cash homogeneous subadditive,\n    fatou_iff_weakStarClosure_riskAcceptance_eq hmonotone cash homogeneous subadditive⟩\n"
+        "lean": "import MathFinLib.Risk.DelbaenFatou\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal Topology\n\ntheorem delbaen_coherent_risk_equivalences {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ}\n    (hmonotone : Monotone ρ)\n    (cash : ∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c)\n    (homogeneous : ∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L)\n    (subadditive : ∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y) :\n    [HasFatouProperty ρ,\n      ∀ (L : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), (∃ C, ∀ n, ‖L n‖ ≤ C) →\n        TendstoInMeasure P (fun n ↦ (L n : Ω → ℝ)) atTop Y →\n        ρ Y ≤ liminf (fun n ↦ ρ (L n)) atTop,\n      ∀ (L : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), Monotone L →\n        (∀ᵐ ω ∂P, Tendsto (fun n ↦ L n ω) atTop (𝓝 (Y ω))) →\n        Tendsto (fun n ↦ ρ (L n)) atTop (𝓝 (ρ Y)),\n      Lp.weakStarClosure {L | ρ L ≤ 0} = {L | ρ L ≤ 0},\n      ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧\n        ∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, L ω ∂Q) '' S) (ρ L),\n      ∃ D : Set (Lp ℝ 1 P), Convex ℝ D ∧ IsClosed D ∧\n        (∀ z ∈ D, 0 ≤ z ∧ (∫ ω, z ω ∂P) = 1) ∧\n        ∀ L : Lp ℝ ∞ P, IsLUB ((fun z ↦ Lp.integralPairing P L z) '' D) (ρ L)].TFAE :=\n  tfae_hasFatouProperty hmonotone cash homogeneous subadditive\n"
       },
       "metadata": {
         "chapter": 8,
@@ -1587,12 +1587,12 @@
         "citations": [
           {
             "key": "Delbaen2002",
-            "locator": "Theorem 3.2 (1)–(3), bounded almost-sure Fatou formulation"
+            "locator": "Theorem 3.2"
           }
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Coherence is imposed on Mathlib L-infinity itself in the loss convention, with almost-sure order, cash additivity, positive homogeneity and subadditivity. Fatou convergence uses an almost-sure limit and a uniformly bounded L-infinity norm. The representing family is allowed to contain laws with vanishing densities. The upper bound is the least upper bound over all such expectations."
+        "formalization_scope": "Coherence is imposed on Mathlib L-infinity in the loss convention, with almost-sure order, cash additivity, positive homogeneity and subadditivity; a monetary utility on positions is phi(X) = -rho(-X), so continuity along increasing losses is continuity along decreasing positions. Bounded sequences have a uniformly bounded L-infinity norm. The families in the last two conditions represent every bounded loss. Weak compactness of the representing family, which corresponds to continuity along decreasing losses, is not treated."
       }
     },
     {
@@ -2278,6 +2278,28 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Two margins. Expected shortfall only; no statement about the worst-case value-at-risk."
+      }
+    },
+    {
+      "id": "mf-delbaen-continuity-from-above",
+      "name": "Continuity from Above is Stronger than the Fatou Property",
+      "description": "A coherent risk measure of bounded losses that is continuous along losses decreasing almost surely to a limit has the Fatou property. On an atomless probability space the converse fails: the essential supremum is coherent and has the Fatou property, yet some bounded losses decreasing to zero all have essential supremum one.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DelbaenFatou\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal Topology\n\ntheorem coherent_continuity_from_above_is_stronger_than_fatou {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    (atomless : ∀ B : Set Ω, MeasurableSet B → P B ≠ 0 →\n      ∃ C ⊆ B, MeasurableSet C ∧ P C ≠ 0 ∧ P (B \\ C) ≠ 0) :\n    (∀ ρ : Lp ℝ ∞ P → ℝ, Monotone ρ →\n      (∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L) →\n      (∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y) →\n      (∀ (L : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), Antitone L →\n        (∀ᵐ ω ∂P, Tendsto (fun n ↦ L n ω) atTop (𝓝 (Y ω))) →\n        Tendsto (fun n ↦ ρ (L n)) atTop (𝓝 (ρ Y))) →\n      HasFatouProperty ρ) ∧\n    Monotone (essSupLoss P) ∧\n    (∀ (L : Lp ℝ ∞ P) (c : ℝ), essSupLoss P (L + Lp.const ∞ P c) = essSupLoss P L + c) ∧\n    (∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → essSupLoss P (c • L) = c * essSupLoss P L) ∧\n    (∀ L Y : Lp ℝ ∞ P, essSupLoss P (L + Y) ≤ essSupLoss P L + essSupLoss P Y) ∧\n    HasFatouProperty (essSupLoss P) ∧\n    ∃ X : ℕ → Lp ℝ ∞ P, Antitone X ∧\n      (∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 ((0 : Lp ℝ ∞ P) ω))) ∧\n      (∀ n, essSupLoss P (X n) = 1) ∧ essSupLoss P 0 = 0 := by\n  obtain ⟨A, hA, hanti, hpos, hnull⟩ := exists_antitone_events_of_atomless atomless\n  obtain ⟨X, _, hX⟩ := exists_antitone_essSupLoss_eq_one hA hanti hpos hnull\n  obtain ⟨h₁, h₂, h₃, h₄⟩ := essSupLoss_isCoherent (P := P)\n  exact ⟨fun _ h h₀ h₁ h₂ ↦ hasFatouProperty_of_tendsto_of_antitone h h₀ h₁ h₂,\n    h₁, h₂, h₃, h₄, hasFatouProperty_essSupLoss, X, hX⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "F. Delbaen, Monetary Utility Functions, Osaka lecture notes, 2011, Chapter 2.",
+        "citations": [
+          {
+            "key": "Delbaen2011",
+            "locator": "Chapter 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Atomless means that every event of positive probability splits into two events of positive probability. The equivalence of continuity from above with weak compactness of the representing densities is not proved."
       }
     }
   ]

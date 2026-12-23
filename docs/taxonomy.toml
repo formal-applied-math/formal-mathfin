@@ -438,7 +438,7 @@ modules = [
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
   "MathFinLib.IsCoherentRiskMeasure", "MathFinLib.coherentRisk_isLUB",
-  "MathFinLib.fatou_iff_exists_probability_representation",
+  "MathFinLib.tfae_hasFatouProperty",
   "MathFinLib.strictlyElicits_pinballLoss", "MathFinLib.not_isElicitable_expectedShortfall",
   "MathFinLib.isElicitable_quantile_lowerExpectedShortfall",
 ]

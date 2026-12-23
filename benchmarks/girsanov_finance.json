@@ -264,7 +264,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof (promoted from reduced_core 2026-08-06; the previous entry was a Prop-structure whose conclusion was a bundled field read off by projection). Re-export of MathFinLib.martingale_representation (MathFinLib/Probability/Brownian/MartingaleRepresentation.lean). The derivation: the terminal Itô integral phi -> int_0^T phi dB is an isometry (ItoIntegralCovariation.itoIsometry) whose range is therefore closed, hence orthogonally complemented in L^2(mu); a centered F^B_T-measurable F splits as y + z with y in the range and z orthogonal to it, and z inherits both F^B_T-measurability and centering. Every step-integrand Doleans exponential minus one lies in the range (DoleansStepRepresentation.stepDoleans_sub_one_mem_range), so z is orthogonal to all of them, and the Wiener-exponential totality theorem (WienerExponentialTotality.eq_zero_of_orthogonal_stepDoleans) forces z = 0. That gives the terminal form exists_itoIntegral_representation (F = E[F] + int_0^T phi dB for a UNIQUE phi, uniqueness being injectivity of an isometry); the process form here spreads it over every t <= T because (phi.B)_t is exactly the F_t-conditional expectation of the terminal integral (itoProcessCLM_eq_condExpL2), and M_0 is the representation read at t = 0 rather than an assumption. Centering, E[int_0^T phi dB] = 0, is proved one floor down (ItoIntegralProcessGeneral.integral_itoIntegralCLM), not assumed. Finite horizon [0,T], L^2 integrands, real scalar Brownian motion. Axioms-clean."
+        "formalization_scope": "Full formal proof (promoted from reduced_core 2026-08-06; the previous entry was a Prop-structure whose conclusion was a bundled field read off by projection). Re-export of MathFinLib.martingale_representation (MathFinLib/Probability/Brownian/MartingaleRepresentation.lean). The derivation: the terminal Itô integral phi -> int_0^T phi dB is an isometry (ItoIntegralCovariation.itoIsometry) whose range is every centered F^B_T-measurable square-integrable variable. This is the case of one driver of mem_range_vectorItoIsometry_of_centered (VectorMartingaleRepresentation): products of step Doleans exponentials minus one are sums of Ito integrals, and these exponentials are total. That gives the terminal form exists_itoIntegral_representation (F = E[F] + int_0^T phi dB for a UNIQUE phi, uniqueness being injectivity of an isometry); the process form here spreads it over every t <= T because (phi.B)_t is exactly the F_t-conditional expectation of the terminal integral (itoProcessCLM_eq_condExpL2), and M_0 is the representation read at t = 0 rather than an assumption. Centering, E[int_0^T phi dB] = 0, is proved one floor down (ItoIntegralProcessGeneral.integral_itoIntegralCLM), not assumed. Finite horizon [0,T], L^2 integrands, real scalar Brownian motion. Axioms-clean."
       }
     },
     {
@@ -290,7 +290,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.itoIntegralCLM_surjective_onto_centered (MathFinLib/Probability/Brownian/MartingaleRepresentation.lean). This is the exact identification of the Itô isometry's IMAGE, the content behind the representation theorem: the inclusion <= is that the terminal integral is F^B_T-measurable (itoIntegralCLM_mem_lpMeas, via the integral PROCESS being adapted) and constants are measurable for every sigma-algebra; the inclusion >= is the representation theorem applied to F - E[F]. Surjectivity is a TOTALITY statement about the range, proved by orthogonal decomposition against the closed range plus the Wiener-exponential totality theorem — no Malliavin calculus, no Ito formula for adapted integrands. The same fact is packaged as MathFinLib.itoIsometryEquiv, a LinearIsometryEquiv from the predictable L^2 integrands onto MathFinLib.centeredBrownianL2 (the F^B_T-measurable subspace intersected with the orthogonal complement of the constants). Finite horizon [0,T], real scalar Brownian motion. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.itoIntegralCLM_surjective_onto_centered (MathFinLib/Probability/Brownian/MartingaleRepresentation.lean). This is the exact identification of the Itô isometry's IMAGE, the content behind the representation theorem: the inclusion <= is that the terminal integral is F^B_T-measurable (itoIntegralCLM_mem_lpMeas, via the integral PROCESS being adapted) and constants are measurable for every sigma-algebra; the inclusion >= is the representation theorem applied to F - E[F]. Surjectivity is a TOTALITY statement about the range, proved for several Brownian motions (VectorMartingaleRepresentation) and read here with one, by orthogonal decomposition against the closed range plus the totality of the step Doleans exponentials — no Malliavin calculus, no Ito formula for adapted integrands. The same fact is packaged as MathFinLib.itoIsometryEquiv, a LinearIsometryEquiv from the predictable L^2 integrands onto MathFinLib.centeredBrownianL2 (the F^B_T-measurable subspace intersected with the orthogonal complement of the constants). Finite horizon [0,T], real scalar Brownian motion. Axioms-clean."
       }
     },
     {
@@ -728,6 +728,69 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Predictable theta for the natural filtration of B, Novikov at the single horizon T. The measure depends on T; after T the drift is frozen. No path continuity is claimed in this entry."
+      }
+    },
+    {
+      "id": "gir-mrt-vector",
+      "name": "Martingale Representation for Several Brownian Motions",
+      "description": "For finitely many independent Brownian motions with continuous paths and their joint natural filtration, every square-integrable variable known at T is its mean plus the sum of one Itô integral against each driver, with unique predictable square-integrable integrands.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_representation\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)\n    (hF : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑F) μ) :\n    ∃! φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω :=\n  exists_unique_sum_itoIntegral_representation h hBcont T F hF\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Theorem 3.4.15",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.15"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, square-integrable variables, the joint natural filtration (not its usual augmentation). Local martingales that are not square integrable and larger filtrations are not covered."
+      }
+    },
+    {
+      "id": "gir-mrt-vector-process",
+      "name": "Martingale Representation for Several Brownian Motions (process form)",
+      "description": "For finitely many independent Brownian motions with continuous paths, a martingale of their joint natural filtration that is square integrable at T equals, at each t up to T, its initial value plus the sum of the integral processes of predictable square-integrable integrands against the drivers.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_representation_process\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) (M : ℝ≥0 → Ω → ℝ)\n    (hM : Martingale M (jointNatFiltration hBmeas) μ) (hMT : MemLp (M T) 2 μ) :\n    ∃ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      ∀ t ≤ T, M t =ᵐ[μ] fun ω ↦ M 0 ω\n        + (∑ j, FilteredIto.CommonProcessGeneral.itoProcessCLM (h.filtered j) T t (φ j)) ω :=\n  vector_martingale_representation h hBcont T M hM hMT\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Theorem 3.4.15",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.15"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Each horizon T separately, for a martingale square integrable at T, on the joint natural filtration."
+      }
+    },
+    {
+      "id": "gir-mrt-vector-isometry",
+      "name": "Itô Isometry onto the Centred Brownian L² Space (several drivers)",
+      "description": "For finitely many independent Brownian motions with continuous paths, the sum of the Itô integrals is a linear isometric equivalence from the ℓ²-sum of the predictable L² integrand spaces onto the mean-zero part of L² that is measurable for the joint natural filtration at T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_isometry_equiv\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) :\n    ∃ e : PiLp 2 (fun _ : J ↦ Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))\n        ≃ₗᵢ[ℝ] centeredJointL2 (μ := μ) hBmeas T,\n      ∀ φ, (e φ : Lp ℝ 2 μ) = ∑ j, itoIntegralCLMT (h.filtered j) T (φ j) :=\n  ⟨vectorItoIsometryEquiv h hBcont T, coe_vectorItoIsometryEquiv h hBcont T⟩\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Theorem 3.4.15",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.15"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, joint natural filtration."
       }
     }
   ]

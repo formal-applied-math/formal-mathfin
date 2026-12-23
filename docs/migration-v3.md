@@ -100,3 +100,30 @@ and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
 `α ∈ Set.Ioo 0 1`. A caller with `hα : α ∈ Set.Ioo (1 / 2) 1` can pass
 `⟨by linarith [hα.1], hα.2⟩`. The corresponding value-at-risk equivalences
 still require a level strictly above the median.
+
+## Changes after v3.1.0
+
+### Martingale representation
+
+The representation theorem, replication and the uniqueness of the pricing law are proved for
+finitely many independent Brownian motions. The results for one Brownian motion keep their names
+and statements and are the case of one driver.
+
+| Earlier API | Current API |
+|---|---|
+| `eq_zero_of_orthogonal_stepDoleans` | `eq_zero_of_orthogonal_prod_stepDoleans` with one driver. |
+| `setIntegral_eq_zero_of_iSup_comap` | `setIntegral_eq_zero_of_orthogonal_exp_linear` |
+| `stepDoleans_sub_one_mem_range` | `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` |
+| `constDoleans_band_mem_range`, `constDoleans_shift_sub_one_mem_range`, `memLp_exp_stepSum`, `integral_mul_exp_linear_eq_zero`, `memLp_exp_linear` | Removed. They were steps of the proof for one driver. |
+| module `Probability.Brownian.WienerExponentialTotality` | `Probability.Brownian.VectorExponentialTotality` |
+
+### Rates and discounted cash flows
+
+| Earlier API | Current API |
+|---|---|
+| `HJM.hoLeeZeroVolMarket`, `HJM.hoLeeZeroVolItoMarket` | `HJM.HJMModel.IsRegular.bondMarket` and `bondItoMarket`, for any volatility of a regular model. |
+| `HJM.hoLee_zeroVol_bond_financed` | `HJM.hoLee_bond_financed` |
+| `HJM.hoLee_zeroVol_rate`, `hoLee_zeroVol_bank`, `hoLee_zeroVol_bond`, `hoLee_zeroVol_bond_eq_bank` | Removed with the zero-volatility market. |
+| `DCF.discountDenom_zero_add_mul` | `DCF.discountDenom_mul_consecutive` at `0 ≤ t ≤ t + n`, with the sides swapped. |
+| `DCF.debtPolicyTransversality_iff` | `DCF.conditional_transversality_iff_deflated_deterministic` at each date, with the sides swapped. |
+| `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |

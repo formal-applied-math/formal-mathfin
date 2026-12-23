@@ -1917,6 +1917,69 @@
         "formalization_status": "full",
         "formalization_scope": "The bond's deflated martingale property is a hypothesis; no term-structure model is constructed."
       }
+    },
+    {
+      "id": "mf-vector-market-completeness",
+      "name": "Completeness of a Market Driven by Several Brownian Motions",
+      "description": "For as many assets as drivers, with prices S0 plus Itô integrals of a predictable square-integrable loading matrix that is invertible almost everywhere, every square-integrable claim known at T on the joint natural filtration is its mean plus the gains of predictable holdings whose exposures to the drivers are square integrable; the constant and the holdings are unique.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.VectorMarketCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_market_completeness [DecidableEq J]\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)\n    (Λ : J → J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))\n    (hΛ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      (Matrix.of fun i j ↦ Λ i j z).det ≠ 0)\n    (H : Lp ℝ 2 μ) (hH : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑H) μ) :\n    ∃ (Δ : J → ℝ≥0 × Ω → ℝ)\n      (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas))),\n      (∀ i, Measurable[(jointNatFiltration hBmeas).predictable] (Δ i)) ∧\n      (∀ j, φ j =ᵐ[trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)]\n        fun z ↦ ∑ i, Δ i z * Λ i j z) ∧\n      (⇑H) =ᵐ[μ] (fun ω ↦ (∫ x, H x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω) ∧\n      ∀ (d : ℝ) (Δ' : J → ℝ≥0 × Ω → ℝ)\n        (φ' : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas))),\n        (∀ j, φ' j =ᵐ[trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)]\n          fun z ↦ ∑ i, Δ' i z * Λ i j z) →\n        (⇑H) =ᵐ[μ] (fun ω ↦ d + (∑ j, itoIntegralCLMT (h.filtered j) T (φ' j)) ω) →\n        d = (∫ x, H x ∂μ) ∧\n          ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)), ∀ i, Δ' i z = Δ i z :=\n  exists_unique_replicating_holdings h T Λ rfl hBcont hΛ H hH\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Methods of Mathematical Finance, Theorem 1.6.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1998",
+            "locator": "Theorem 1.6.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The reference law is the pricing law: prices carry no drift and the numeraire is the unit of account. Square loading matrix. The gains are written as the Itô integrals of the exposures (holdings times loadings) against the drivers. The physical drift, the change of measure and the converse (completeness forces invertibility) are not proved."
+      }
+    },
+    {
+      "id": "mf-vector-market-pricing-law",
+      "name": "Uniqueness of the Pricing Law in a Market with Several Brownian Motions",
+      "description": "For as many assets as drivers with an almost everywhere invertible loading matrix, there is exactly one law on the information at T that extends to a pricing measure of the market.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.VectorMarketCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_market_pricing_law [DecidableEq J]\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)\n    (Λ : J → J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))\n    (S0 : J → ℝ)\n    (hΛ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      (Matrix.of fun i j ↦ Λ i j z).det ≠ 0) :\n    ∃! ν, ∃ Q : Measure Ω, (vectorMarket h T Λ S0).IsPricingMeasure T Q ∧\n      Q.trim ((jointNatFiltration hBmeas).le T) = ν :=\n  existsUnique_trim_pricingLaw h T Λ S0 rfl hBcont hΛ\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Methods of Mathematical Finance, §1.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1998",
+            "locator": "§1.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Uniqueness on the information at T for the driftless square case; the existence of a pricing measure is that of the reference law. No physical drift."
+      }
+    },
+    {
+      "id": "mf-missing-driver-hedge-bound",
+      "name": "An Untraded Brownian Driver Cannot Be Hedged",
+      "description": "In a Brownian family, the L² distance from the integral of a kernel against one driver to any constant plus integrals against other drivers is at least the L² norm of the kernel.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {ℱ : Filtration ℝ≥0 mΩ}\n\ntheorem verify_missing_driver_bound (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0)\n    {k : J} {S : Finset J} (hk : k ∉ S) (a : ℝ) (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (χ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :\n    ‖ψ‖ ≤ ‖itoIntegralCLMT (h.filtered k) T ψ\n      - (Lp.const 2 μ a + ∑ j ∈ S, itoIntegralCLMT (h.filtered j) T (χ j))‖ :=\n  h.norm_le_norm_itoIntegral_sub T hk a ψ χ\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance, chapter 10",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 10"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A lower bound on the hedging error in L² under the law μ for integrands against the listed drivers only."
+      }
     }
   ]
 }

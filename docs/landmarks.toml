@@ -150,12 +150,13 @@ decl = "MathFinLib.delbaen_representation"
 title = "Delbaen’s representation of coherent risk"
 summary = """On any probability space a coherent risk measure on essentially bounded losses \
 with the Fatou property is the supremum of expected loss over a common family of absolutely \
-continuous probability laws."""
+continuous probability laws. The Fatou property is equivalent to five other conditions, among \
+them continuity along losses increasing to their limit."""
 scope = """The converse uses the same almost-sure convergence of uniformly bounded sequences. \
 The canonical densities form a convex, weakly closed subset of L¹. Expected shortfall has a \
 maximizing density. The general statement gives a supremum."""
 also = [
-  "MathFinLib.fatou_iff_exists_probability_representation",
+  "MathFinLib.tfae_hasFatouProperty",
   "MathFinLib.delbaen_density_representation",
   "MathFinLib.image_riskRepresentingDensities_eq_representingSet",
   "MathFinLib.riskRepresentingDensities_expectedShortfall",
@@ -299,20 +300,23 @@ is lognormal under the forward measure (Jamshidian), and a caplet is 1+δK such 
 discount factor, a swap rate tied to the bonds by a model bundle gives the payer swaption as \
 A(0)·E^A[(S−K)⁺] and the CMS swaplet as its forward value plus an exact covariance adjustment. \
 In a Heath–Jarrow–Morton bundle, fixed cash flows are worth ΣP(0,tᵢ)cᵢ given a deterministic \
-time-0 curve and the pricing hypothesis E[D(tᵢ)] = P(0,tᵢ)."""
+time-0 curve and the pricing hypothesis E[D(tᵢ)] = P(0,tᵢ). For a regular model with one Brownian \
+motion, the discounted bonds are local martingales exactly when the drift is σ times its integral \
+over the remaining maturity."""
 scope = """That the Wiener-integral representation solves the short-rate SDE, and the swap of \
 time integrals behind the integrated rate, are cited, not proved. Outside these two models the \
 observed bond is a hypothesis of the model bundle, and so is the lognormality behind the Black-76 \
 caplet and Black's swaption formula. The CMS adjustment is exact for payment at the fixing date; \
 its sign is proved only when every bond but the last is known at the fixing date. The HJM \
-valuation is conditional on the bond-pricing hypothesis, which the HJM drift condition would \
-deliver and which is not proved; the drift condition and the bond dynamics are not proved."""
+pricing hypothesis follows from the drift condition when the integrated volatility is bounded. \
+Several drivers and the change from a physical law are not covered."""
 also = [
   "MathFinLib.Contracts.value_bondPut_hullWhite",
   "MathFinLib.Contracts.value_caplet_eq_bondPut",
   "MathFinLib.Contracts.value_payerSwaption",
   "MathFinLib.Contracts.SwapModel.value_cmsSwaplet_eq",
   "MathFinLib.Contracts.value_fixedFlows_hjm",
+  "MathFinLib.HJM.HJMModel.IsRegular.forall_isLocalMartingale_discountedBond_iff_drift_eq",
 ]
 
 [[landmark]]
