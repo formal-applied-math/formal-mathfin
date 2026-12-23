@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 /-!
 # Equivalent probability measures, and the one from a positive normalised density
@@ -23,10 +24,13 @@ A strictly-positive, `P`-integrable density `g` with `∫ g ∂P = 1` defines an
 probability measure (total mass `∫ g = 1`) and mutually absolutely continuous with `P`
 (`withDensity` is always `≪ P`, and `P ≪` it because the density is a.e. nonzero).
 
-This is the change-of-measure ritual shared by the equivalent-martingale-measure constructions
-in the one-period FTAP files (`FTAPOnePeriod.lean`, `FTAPOnePeriodVector.lean`): each builds its
-fair density (a logistic Esscher weight, or a `(1+‖Y‖)⁻¹` tempering for the `L¹` reduction),
-normalises it, and then needs exactly `IsEquivProbMeasure P Q`.
+A strictly positive weight `g` that is not normalised is divided by its integral. The measure
+`P.withDensity (fun ω ↦ ENNReal.ofReal (g ω / ∫ x, g x ∂P))` is Mathlib's `P.tilted (log ∘ g)`
+(`withDensity_div_integral_eq_tilted`), so its integrals are those of `g • f` under `P`, divided by
+`∫ g ∂P`. This is the change of measure shared by the equivalent-martingale-measure constructions of
+the one-period market: the weight is the marginal utility of an optimal wealth
+(`Pricing/FTAP/OnePeriodUtility.lean`), or the `(1+‖Y‖)⁻¹` tempering of the `L¹` reduction
+(`Pricing/FTAP/FTAPOnePeriodVector.lean`).
 
 An equivalence on a sub-σ-algebra `m` extends to the whole space: `P` weighted by the density
 `d(Q|m)/d(P|m)` of the restrictions is equivalent to `P` everywhere and is `Q` on `m`
@@ -50,6 +54,10 @@ measures equivalent on the whole space.
   strictly positive density `g` is equivalent to `P` as soon as it is a probability measure.
 * `isEquivProbMeasure_withDensity`: for a strictly positive, `P`-integrable `g` with `∫ g ∂P = 1`,
   `P.withDensity (ofReal g)` is an equivalent probability measure.
+* `isEquivProbMeasure_withDensity_div_integral_iff`: for a strictly positive `g` and `P ≠ 0`,
+  `P.withDensity (ofReal (g / ∫ g ∂P))` is an equivalent probability measure iff `g` is integrable.
+* `integrable_withDensity_div_integral_iff`, `integral_withDensity_div_integral`: integrability and
+  integrals under that measure.
 * `trim_withDensity_rnDeriv_trim`: `P` weighted by `d(Q|m)/d(P|m)` restricts to `Q|m` on `m`, when
   `Q|m ≪ P|m`.
 * `integral_rnDeriv_trim_mul`: `∫ (d(Q|m)/d(P|m)) * g ∂P = ∫ g ∂Q` for `m`-measurable `g`, when
@@ -141,6 +149,55 @@ theorem isEquivProbMeasure_withDensity {Ω : Type*} {mΩ : MeasurableSpace Ω} (
       rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
         ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun ω ↦ (hpos ω).le), hsum,
         ENNReal.ofReal_one]⟩
+
+section Normalised
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {g : Ω → ℝ}
+
+/-- A strictly positive weight divided by its integral is Mathlib's exponential tilt by the
+logarithm of the weight. For a weight that is not integrable both sides are `0`. -/
+theorem withDensity_div_integral_eq_tilted (hpos : ∀ ω, 0 < g ω) :
+    P.withDensity (fun ω ↦ ENNReal.ofReal (g ω / ∫ x, g x ∂P)) =
+      P.tilted fun ω ↦ Real.log (g ω) := by
+  simp only [Measure.tilted, Real.exp_log (hpos _)]
+
+/-- **Normalising a positive weight.** For `P ≠ 0` and a strictly positive `g`, the measure with
+density `g / ∫ g ∂P` is a probability measure equivalent to `P` if and only if `g` is
+`P`-integrable. (Without integrability `∫ g ∂P = 0` in Lean, and the measure is `0`.) -/
+theorem isEquivProbMeasure_withDensity_div_integral_iff [NeZero P] (hpos : ∀ ω, 0 < g ω) :
+    IsEquivProbMeasure P (P.withDensity fun ω ↦ ENNReal.ofReal (g ω / ∫ x, g x ∂P)) ↔
+      Integrable g P := by
+  refine ⟨fun h ↦ by_contra fun hg ↦ ?_, fun hg ↦ ?_⟩
+  · have := h.isProb
+    exact IsProbabilityMeasure.ne_zero (P.withDensity fun ω ↦ ENNReal.ofReal (g ω / ∫ x, g x ∂P))
+      (by simp [integral_undef hg])
+  · have hexp : Integrable (fun ω ↦ Real.exp (Real.log (g ω))) P := by
+      simpa only [Real.exp_log (hpos _)] using hg
+    rw [withDensity_div_integral_eq_tilted hpos]
+    exact ⟨isProbabilityMeasure_tilted hexp, tilted_absolutelyContinuous P _,
+      absolutelyContinuous_tilted hexp⟩
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- `f` is integrable under the measure with density `g / ∫ g ∂P` iff `g • f` is `P`-integrable,
+for a strictly positive integrable weight `g`. -/
+theorem integrable_withDensity_div_integral_iff (hpos : ∀ ω, 0 < g ω) (hg : Integrable g P)
+    {f : Ω → E} :
+    Integrable f (P.withDensity fun ω ↦ ENNReal.ofReal (g ω / ∫ x, g x ∂P)) ↔
+      Integrable (fun ω ↦ g ω • f ω) P := by
+  rw [withDensity_div_integral_eq_tilted hpos,
+    integrable_tilted_iff (by simpa only [Real.exp_log (hpos _)] using hg)]
+  simp only [Real.exp_log (hpos _)]
+
+/-- The integral of `f` under the measure with density `g / ∫ g ∂P`, for a strictly positive
+weight `g`, is `(∫ g ∂P)⁻¹ • ∫ g • f ∂P`. -/
+theorem integral_withDensity_div_integral (hpos : ∀ ω, 0 < g ω) (f : Ω → E) :
+    ∫ ω, f ω ∂(P.withDensity fun ω ↦ ENNReal.ofReal (g ω / ∫ x, g x ∂P)) =
+      (∫ ω, g ω ∂P)⁻¹ • ∫ ω, g ω • f ω ∂P := by
+  rw [withDensity_div_integral_eq_tilted hpos, integral_tilted, ← integral_smul]
+  simp only [Real.exp_log (hpos _), div_eq_inv_mul, mul_smul]
+
+end Normalised
 
 /-- **Weighting `P` by the density of the restrictions reproduces `Q` on `m`.** If `Q|m ≪ P|m`, the
 measure `P.withDensity (d(Q|m)/d(P|m))` restricts to `Q|m` on `m ≤ m0`. -/

@@ -238,13 +238,6 @@ uses = ["thm:ito-formula-c2", "thm:merton-portfolio-fraction", "def:expected-uti
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:one-period-utility-maximisation"
-title = "Utility maximisation and no arbitrage in one period"
-statement = "In a one-period market with finitely many assets on any probability space and an increasing, strictly concave, continuously differentiable utility on the real line, bounded above, an optimal portfolio exists exactly when there is no arbitrage, and marginal utility at the optimal wealth, normalised, is the density of an equivalent martingale measure whenever it is integrable against the prices."
-uses = ["thm:dmw-ftap", "thm:marginal-utility-is-sdf", "thm:finite-log-optimal-wealth"]
-area = "choice/preferences"
-
-[[node]]
 label = "thm:convex-decay-no-manipulation"
 title = "Convex decay kernels admit no transaction-triggered manipulation"
 statement = "For a nonnegative nonincreasing convex decay kernel G on [0, ∞) and distinct trading times, the matrix G(|t_i − t_j|) is positive semidefinite, and for G nonconstant every schedule of least cost with a fixed total has all its trades of one sign."

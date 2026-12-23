@@ -422,6 +422,7 @@ import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Probability.Brownian.LevyFamily
+import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -4329,6 +4330,37 @@ attribute [blueprint "thm:finite-log-optimal-wealth"
   pricing vector, a finite gains market admits a unique wealth maximizing expected log utility
   among the attainable positive wealths. Redundant holdings can produce the same wealth. -/)]
   MathFinLib.existsUnique_isMaxOn_logUtility
+
+attribute [blueprint "def:one-period-optimal-portfolio"
+  (title := "Optimal portfolio in one period")
+  (statement := /-- In a one-period market with discounted excess return $Y$ on any probability
+  space, a portfolio $\theta$ is optimal from the capital $w$ for the utility $u$ when
+  $u(w+\langle\theta,Y\rangle)$ is integrable and its expectation is the largest among the
+  portfolios for which it is integrable. For $u$ bounded above the others have expected utility
+  $-\infty$ (`isOptimalPortfolio_iff_lintegral`). -/)]
+  MathFinLib.OnePeriodVector.IsOptimalPortfolio
+
+attribute [blueprint "thm:one-period-utility-maximisation"
+  (title := "An optimal portfolio exists exactly when there is no arbitrage")
+  (uses := ["def:one-period-optimal-portfolio"])
+  (statement := /-- In a one-period market with finitely many assets on any probability space, let
+  $u$ be a concave, strictly increasing utility on the real line, bounded above. From every initial
+  capital an optimal portfolio exists if and only if there is no arbitrage. The returns need not be
+  integrable and assets may be redundant. For a strictly concave $u$ two optimal portfolios differ
+  by one whose gain is almost surely zero (`IsOptimalPortfolio.iff_sub_mem_gainsKernel`). -/)]
+  MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage
+
+attribute [blueprint "thm:one-period-marginal-utility-pricing"
+  (title := "Marginal utility at the optimal wealth is a pricing density")
+  (uses := ["def:one-period-optimal-portfolio", "def:emm"])
+  (statement := /-- Let $S$ be the adapted discounted price of finitely many assets at the dates $0$
+  and $1$ on any probability space, with trivial information at $0$, and $u$ a concave, strictly
+  increasing and differentiable utility on the real line. Let every portfolio near $\theta$ have
+  finite expected utility. Then $\theta$ is optimal from the capital $w$ if and only if
+  $u'(w+\langle\theta,S_1-S_0\rangle)$, normalised, is the density of an equivalent martingale
+  measure. Integrability of $u'(w+\langle\theta,S_1-S_0\rangle)(S_1-S_0)$ at an optimal $\theta$
+  does not suffice: the worked example `HeavyTailedClaims` has a counterexample. -/)]
+  MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isEMM
 
 attribute [blueprint "thm:finite-dynamic-log-optimal-ftap"
   (title := "Absence of arbitrage is equivalent to unique finite dynamic log-optimal wealth")

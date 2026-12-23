@@ -586,6 +586,8 @@ public import MathFinLib.Pricing.FTAP.FTAPComplete
 public import MathFinLib.Pricing.FTAP.FTAPOnePeriod
 -- General-Ω one-period FTAP, d assets (Esscher minimal-divergence EMM, full — finite-dim market)
 public import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
+-- One period, any probability space: optimal portfolios, no arbitrage and marginal utility
+public import MathFinLib.Pricing.FTAP.OnePeriodUtility
 -- Multi-period FTAP on a general space: no arbitrage is local, one-period densities paste, and
 -- the Dalang–Morton–Willinger theorem: the reduction, pasting and the one-asset theorem
 public import MathFinLib.Pricing.FTAP.NoArbitrageLocal

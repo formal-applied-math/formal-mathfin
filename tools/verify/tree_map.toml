@@ -18,4 +18,7 @@
 "thm:carr-madan" = "probability/analysis"           # a pathwise Taylor identity; its market reading is thm:market-carr-madan
 "thm:marshall-olkin" = "probability/dependence"      # stated through the survival function in Insurance/; it is a dependence model
 "thm:implied-vol-existence" = "valuation/smile"    # declared in the Black-Scholes files; the smile's implied volatility is the cell the issue and the taxonomy give it
+"def:one-period-optimal-portfolio" = "choice/preferences"    # declared in Pricing/, where the one-period fundamental theorem uses it; it is an investor's choice
+"thm:one-period-utility-maximisation" = "choice/preferences"    # declared in Pricing/ for the same reason; the optimum of an expected utility
+"thm:one-period-marginal-utility-pricing" = "choice/preferences"    # declared in Pricing/ for the same reason; what the optimum says about prices
 "thm:implied-vol-newton" = "valuation/smile"    # declared in the Black-Scholes files; the safeguarded iteration of the same implied volatility

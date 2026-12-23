@@ -1529,6 +1529,20 @@
       "input_hash": "88d9ec72397f3e0d07a8b18c63912597ad29b5b67d6fe7f1857b94b7f0b70e93",
       "verified_at_commit": "4323d24"
     },
+    "mf-one-period-marginal-utility-emm": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-23",
+      "elapsed_s": 7.0,
+      "input_hash": "bc949fd960cc6f6f436aaa47978d0a66f802f1b918da050d0e7b492e907469a1",
+      "verified_at_commit": "1bdaab4d"
+    },
+    "mf-one-period-optimal-portfolio-iff-no-arbitrage": {
+      "benchmark_file": "no_arbitrage.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.6,
+      "input_hash": "045c2fa7d9d669af32ede7151de78e6b5b10df6c55c696f2d2bd83c1a72588ae",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-ou-semigroup": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-22",

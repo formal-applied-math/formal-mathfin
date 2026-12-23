@@ -9,6 +9,7 @@ when trading is allowed and the restrictions on losses.
 | Setting | Start here |
 |---|---|
 | A finite state space and one period | [Superhedging](../MathFinLib/Risk/Superhedging.lean) gives the coherent risk measure and its dual probability vectors. |
+| One period, arbitrary probability space, an investor with a utility on the real line | [OnePeriodUtility](../MathFinLib/Pricing/FTAP/OnePeriodUtility.lean) shows that for a utility bounded above an optimal portfolio exists exactly when there is no arbitrage. It also gives a condition under which marginal utility at the optimal wealth is a pricing density. |
 | A finite-state market on a trading grid | [SuperhedgingOnGrid](../MathFinLib/Risk/SuperhedgingOnGrid.lean) relates those bounds to pricing measures on the grid. |
 | Finitely many dates, arbitrary probability space | [MartingaleRepresentation](../MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean) gives the second theorem for bounded predictable positions. |
 | A Brownian driver, square-integrable claims and Itô hedges | [MarketCompleteness](../MathFinLib/Pricing/MarketCompleteness.lean) gives replication, superreplication and uniqueness under `PricesGainsAtZero`. |

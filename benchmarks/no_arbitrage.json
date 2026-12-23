@@ -316,13 +316,13 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriod.lean. Scope: one trading period, one scalar L⁰ return Y, arbitrary probability space (Ω, P). The theorem is a corollary of OnePeriodVector.ftap_one_period_vector at F = ℝ (OnePeriod.noArbitrage_iff_vector identifies the scalar and vector no-arbitrage conditions; the scalar IsEMM is the vector IsEMM): backward direction by a bounded strictly-positive density reduction (P̃ = P.withDensity of (1+‖Y‖)⁻¹/κ) making Y integrable, then the softplus-potential minimiser's logistic weight as the EMM density; forward via MathFinLib.emm_implies_no_arbitrage at horizon 1. The general-Ω multi-period DMW (measurable selection) is out of scope. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriod.lean. Scope: one trading period, one scalar L⁰ return Y, arbitrary probability space (Ω, P). The theorem is a corollary of OnePeriodVector.ftap_one_period_vector at F = ℝ (OnePeriod.noArbitrage_iff_vector identifies the scalar and vector no-arbitrage conditions; the scalar IsEMM is the vector IsEMM): backward direction by a bounded strictly-positive density reduction (P̃ = P.withDensity of (1+‖Y‖)⁻¹/κ) making Y integrable, then the softplus-potential minimiser's logistic weight as the EMM density; forward via MathFinLib.emm_implies_no_arbitrage at horizon 1. The general-Ω multi-period theorem is the entry mf-dmw-several-assets. No axioms beyond Mathlib defaults."
       }
     },
     {
       "id": "mf-ftap-one-period-vector",
       "name": "d-Asset One-Period FTAP (Esscher EMM, finite-dimensional market)",
-      "description": "On an arbitrary probability space, for a ℝᵈ-valued discounted excess return Y, no arbitrage ⟺ there is an equivalent martingale measure Q ~ P with Y integrable and E_Q[Y] = 0 ∈ ℝᵈ — with no non-redundancy hypothesis. The backward direction is an explicit logistic-tilt construction (the softplus analogue of the Esscher measure, not the Esscher measure itself): minimise the smooth convex potential θ ↦ E[log(1 + exp⟪θ,Y⟫)]. The potential is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and coercive on its orthogonal complement Nᗮ, so a minimiser on Nᗮ is automatically global (redundant directions absorbed); its first-order condition E[Y·σ⟪θ₀,Y⟫] = 0 (σ logistic) yields a strictly-positive bounded density.",
+      "description": "On an arbitrary probability space, for a ℝᵈ-valued discounted excess return Y, no arbitrage ⟺ there is an equivalent martingale measure Q ~ P with Y integrable and E_Q[Y] = 0 ∈ ℝᵈ — with no non-redundancy hypothesis. The backward direction is an explicit logistic-tilt construction (the softplus analogue of the Esscher measure, not the Esscher measure itself): minimise the smooth convex potential θ ↦ E[log(1 + exp⟪θ,Y⟫)], which is to maximise the expected utility -log(1 + e^(-x)). The potential is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and grows at least linearly on its orthogonal complement Nᗮ, so a minimiser on Nᗮ is automatically global (redundant directions absorbed); its first-order condition E[Y·σ⟪θ₀,Y⟫] = 0 (σ logistic) yields a strictly-positive bounded density.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory\n\n/-- **d-asset one-period FTAP** (Föllmer–Schied §1.2, full). For a measurable\n    `ℝᵈ`-valued discounted excess return `Y` on an arbitrary probability space and\n    constant portfolios `θ ∈ ℝᵈ`, no arbitrage holds iff there is an equivalent martingale\n    measure `Q ~ P` with `Y` integrable and `E_Q[Y] = 0` — with **no non-redundancy\n    hypothesis** (redundant assets are absorbed by minimising the potential over the gains\n    kernel's orthogonal complement). Backward: an explicit logistic-tilt EMM (the softplus\n    analogue of the Esscher measure) from minimising `θ ↦ E[log(1+exp⟪θ,Y⟫)]`. Re-exports\n    `MathFinLib.OnePeriodVector.ftap_one_period_vector` at `F = EuclideanSpace ℝ (Fin d)`. -/\ntheorem ftap_one_period_vector_market {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ} (Y : Ω → EuclideanSpace ℝ (Fin d))\n    (hY : Measurable Y) :\n    MathFinLib.OnePeriodVector.NoArbitrage P Y ↔ ∃ Q, MathFinLib.OnePeriodVector.IsCentringMeasure P Y Q :=\n  MathFinLib.OnePeriodVector.ftap_one_period_vector P Y hY"
@@ -338,7 +338,65 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Honest derivation of the biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriodVector.lean, the FULL unrestricted one-period d-asset FTAP — no non-redundancy hypothesis. The MathFinLib theorem is stated for a discounted excess return valued in any finite-dimensional real inner-product space F (the ℝᵈ market is F = EuclideanSpace ℝ (Fin d)). Scope: one trading period, finite-dimensional market, trivial ℱ₀ (constant θ), arbitrary probability space. Backward direction (NA ⟹ EMM): minimise the smooth convex softplus potential θ ↦ ∫ log(1+exp⟪θ,Y⟫); it is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and, under no arbitrage, coercive on Nᗮ (via the unit-sphere minimum of g(θ)=∫⟪θ,Y⟫⁺ together with N ⊓ Nᗮ = ⊥), so a minimiser on Nᗮ exists and — because the potential is N-translation-invariant — is global over all of F; its first-order condition (differentiation under the integral) is ∫ Y·σ⟪θ₀,Y⟫ = 0, so z = σ⟪θ₀,Y⟫ ∈ (0,1) is a strictly-positive bounded fair density and Q = P.withDensity(z/∫z) is the EMM; integrability is dropped by a bounded-density reduction P̃ = P.withDensity((1+‖Y‖)⁻¹/κ). Redundant assets are thereby absorbed (no quotient by the gains kernel or measurable selection needed). No Hahn–Banach, no L⁰-cone closedness, no measurable selection. Only the general-Ω multi-period DMW remains out of scope. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Honest derivation of the biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriodVector.lean, the FULL unrestricted one-period d-asset FTAP — no non-redundancy hypothesis. The MathFinLib theorem is stated for a discounted excess return valued in any finite-dimensional real inner-product space F (the ℝᵈ market is F = EuclideanSpace ℝ (Fin d)). Scope: one trading period, finite-dimensional market, trivial ℱ₀ (constant θ), arbitrary probability space. Backward direction (NA ⟹ EMM): the softplus potential θ ↦ ∫ log(1+exp⟪θ,Y⟫) is the expected loss of an investor with the utility -log(1+e^(-x)), so its minimiser is an optimal portfolio of MathFinLib/Pricing/FTAP/OnePeriodUtility.lean: the potential is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and, under no arbitrage, grows at least linearly on Nᗮ, because the expected downside E[⟪θ,Y⟫⁻] does. The first-order condition at the minimiser is ∫ Y·σ⟪θ₀,Y⟫ = 0, so z = σ⟪θ₀,Y⟫ ∈ (0,1) is a strictly positive bounded density and Q = P.withDensity(z/∫z) is the EMM; integrability of Y is dropped by a bounded-density reduction P̃ = P.withDensity((1+‖Y‖)⁻¹/κ). Redundant assets are thereby absorbed (no quotient by the gains kernel or measurable selection needed). No Hahn–Banach, no L⁰-cone closedness, no measurable selection. The general-Ω multi-period theorem is the entry mf-dmw-several-assets. No axioms beyond Mathlib defaults."
+      }
+    },
+    {
+      "id": "mf-one-period-optimal-portfolio-iff-no-arbitrage",
+      "name": "An Optimal Portfolio Exists iff There Is No Arbitrage (One Period)",
+      "description": "For d assets with a discounted excess return Y on any probability space, not assumed integrable, and a strictly concave, monotone utility u on the real line that is bounded above: from any capital w, a portfolio θ maximising E[u(w + ⟪θ,Y⟫)] exists if and only if there is no arbitrage, and exactly one exists if and only if moreover no portfolio but 0 has almost surely zero gain.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.OnePeriodUtility\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory\n\n/-- **An optimal portfolio exists if and only if there is no arbitrage** (Spreij's notes,\n    Theorem 6.5, utility on the whole line). For `d` assets with a.e. measurable discounted\n    excess return `Y` on any probability space, a strictly concave, monotone utility `u` bounded\n    above and any capital `w`: an optimal portfolio exists iff there is no arbitrage, and\n    exactly one exists iff moreover no portfolio but `0` has almost surely zero gain. Re-exports\n    `MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage` and\n    `MathFinLib.OnePeriodVector.existsUnique_isOptimalPortfolio_iff`. -/\ntheorem one_period_optimal_portfolio_iff_no_arbitrage {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ} (Y : Ω → EuclideanSpace ℝ (Fin d))\n    (hY : AEMeasurable Y P) {u : ℝ → ℝ} (hu : StrictConcaveOn ℝ Set.univ u) (hmono : Monotone u)\n    (hbdd : BddAbove (Set.range u)) (w : ℝ) :\n    ((∃ θ, MathFinLib.OnePeriodVector.IsOptimalPortfolio P Y u w θ) ↔\n        MathFinLib.OnePeriodVector.NoArbitrage P Y) ∧\n      ((∃! θ, MathFinLib.OnePeriodVector.IsOptimalPortfolio P Y u w θ) ↔\n        MathFinLib.OnePeriodVector.NoArbitrage P Y ∧\n          MathFinLib.OnePeriodVector.gainsKernel P Y = ⊥) :=\n  ⟨MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage hY hu.concaveOn\n      (StrictConcaveOn.strictMono_of_monotone hu hmono) hbdd w,\n    MathFinLib.OnePeriodVector.existsUnique_isOptimalPortfolio_iff hY hu hmono hbdd w⟩\n"
+      },
+      "metadata": {
+        "reference": "P. J. C. Spreij, Portfolio Theory (lecture notes, University of Amsterdam, version of 6 June 2021), Theorem 6.5 under Assumption 6.2(i); after H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1",
+        "citations": [
+          {
+            "key": "Spreij2021",
+            "locator": "Theorem 6.5"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both equivalences, for a utility on the whole real line that is bounded above. Portfolios are compared among those with finite expected utility; the others have expected utility -∞ (isOptimalPortfolio_iff_lintegral states the optimality over all portfolios). Theorem 6.5 also covers a utility on a half-line [a,∞) with admissible portfolios; that case is not formalised. Existence holds for every concave, strictly increasing u bounded above, and with redundant assets the optimal portfolios are a coset of the portfolios with almost surely zero gain (IsOptimalPortfolio.iff_sub_mem_gainsKernel). Proof: without arbitrage the expected downside E[⟪θ,Y⟫⁻] is bounded below by a positive multiple of ‖θ‖ on the orthogonal complement of the redundant portfolios, and so, up to a constant, is the expected loss below the upper bound of u; the expected loss is lower semicontinuous by Fatou's lemma, so it attains its minimum. Conversely an arbitrage added to an optimal portfolio raises its expected utility. The notes follow Föllmer and Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1. The book itself was not opened, so its hypotheses are not compared here. Lives in MathFinLib/Pricing/FTAP/OnePeriodUtility.lean. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-one-period-marginal-utility-emm",
+      "name": "Marginal Utility at the Optimal Wealth Is a Pricing Density (One Period)",
+      "description": "For d assets with a discounted excess return Y on any probability space, a concave, strictly increasing and differentiable utility u on the real line, and a portfolio θ such that every portfolio near θ has finite expected utility: θ maximises E[u(w + ⟪θ,Y⟫)] if and only if u'(w + ⟪θ,Y⟫) / E[u'(w + ⟪θ,Y⟫)] is the density of an equivalent measure under which Y is integrable with mean zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.OnePeriodUtility\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory\n\n/-- **Marginal utility at the optimal wealth is a pricing density** (Spreij's notes, Theorem 6.6\n    and Proposition 6.7, utility on the whole line). For `d` assets with a.e. measurable\n    discounted excess return `Y` on any probability space, a concave, strictly increasing and\n    differentiable utility `u`, and a portfolio `θ` near which every portfolio has finite\n    expected utility: `θ` is optimal iff `u'(w + ⟪θ, Y⟫)`, normalised, is the density of an\n    equivalent martingale measure. Re-exports\n    `MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isCentringMeasure`. -/\ntheorem one_period_marginal_utility_emm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ} (Y : Ω → EuclideanSpace ℝ (Fin d))\n    (hY : AEMeasurable Y P) {u : ℝ → ℝ} (hu : ConcaveOn ℝ Set.univ u) (hmono : StrictMono u)\n    (hd : Differentiable ℝ u) (w : ℝ) (θ : EuclideanSpace ℝ (Fin d))\n    (hfin : ∀ᶠ θ' in nhds θ, Integrable (fun ω ↦ u (w + inner ℝ θ' (Y ω))) P) :\n    MathFinLib.OnePeriodVector.IsOptimalPortfolio P Y u w θ ↔\n      MathFinLib.OnePeriodVector.IsCentringMeasure P Y (P.withDensity fun ω ↦ ENNReal.ofReal\n        (deriv u (w + inner ℝ θ (Y ω)) / ∫ x, deriv u (w + inner ℝ θ (Y x)) ∂P)) :=\n  MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isCentringMeasure hY hu hmono hd hfin\n"
+      },
+      "metadata": {
+        "reference": "P. J. C. Spreij, Portfolio Theory (lecture notes, University of Amsterdam, version of 6 June 2021), Theorem 6.6 and Proposition 6.7; after H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1",
+        "citations": [
+          {
+            "key": "Spreij2021",
+            "locator": "Theorem 6.6; Proposition 6.7"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the equivalence as written, for a utility on the whole real line; u need not be bounded above. The notes assume that every portfolio has finite expected utility; here only those near θ do. The hypothesis cannot be replaced by integrability of u'(w + ⟪θ,Y⟫)Y: MathFinLib.Examples.HeavyTailedClaims.square_claim has the exponential utility and one asset without arbitrage where θ = 0 is optimal, the marginal utility is integrable against Y, and it does not price Y. Without the hypothesis optimality is equivalent to the variational inequality isOptimalPortfolio_iff_integral_deriv_mul_inner_nonpos. Proof: at an optimal θ the difference quotients of the expected utility towards θ' are at most zero, and their integrands are bounded below by an integrable one, so Fatou's lemma gives the integrability of the limit and its sign; a direction and its opposite give zero. The converse is the tangent-line inequality for a concave function. The notes follow Föllmer and Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1. The book itself was not opened, so its hypotheses are not compared here. Lives in MathFinLib/Pricing/FTAP/OnePeriodUtility.lean; isOptimalPortfolio_iff_isEMM is the same statement for prices at two dates and MathFinLib.IsEMM. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
