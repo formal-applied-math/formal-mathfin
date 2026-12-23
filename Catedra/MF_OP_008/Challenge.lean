@@ -5,7 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # MF-OP-008: the pinned statement

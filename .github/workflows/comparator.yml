@@ -47,9 +47,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  comparator:
+  list:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    outputs:
+      configs: ${{ steps.list.outputs.configs }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Entries with a solution
+        id: list
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_OUTPUT"
+          import json, pathlib, sys
+          configs = []
+          for config in [*sorted(pathlib.Path("Palomar").glob("*/comparator.json")),
+                         *sorted(pathlib.Path("comparator").glob("*.json"))]:
+              solution = json.loads(config.read_text())["solution_module"].replace(".", "/") + ".lean"
+              if pathlib.Path(solution).exists():
+                  configs.append(str(config))
+              else:
+                  print(f"{config}: no solution yet ({solution})", file=sys.stderr)
+          print("configs=" + json.dumps(configs))
+          PY
+
+  # One job for each entry, all at once. In one job they took an hour (2026-12-23), most of it the
+  # six kernels one after another.
+  judge:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        config: ${{ fromJSON(needs.list.outputs.configs) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -62,19 +91,21 @@ jobs:
       - name: Lean, Mathlib and the compiled library
         uses: ./.github/actions/lean-setup
 
-      - name: Judge each Solution against its Challenge (all bundled kernels)
+      - name: Judge the Solution against its Challenge (all bundled kernels)
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: lake comparator --config "$CONFIG" --paranoid
+
+  # The one check to read: green only when every entry was judged and accepted.
+  comparator:
+    needs: [list, judge]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every entry accepted
+        env:
+          LIST: ${{ needs.list.result }}
+          JUDGE: ${{ needs.judge.result }}
         run: |
-          status=0
-          for config in Palomar/*/comparator.json; do
-            echo "::group::$config"
-            lake comparator --config "$config" --paranoid || { echo "::error::$config failed"; status=1; }
-            echo "::endgroup::"
-          done
-          for config in comparator/*.json; do
-            solution=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['solution_module'].replace('.', '/') + '.lean')" "$config")
-            if [ ! -f "$solution" ]; then echo "$config: no solution yet ($solution)"; continue; fi
-            echo "::group::$config"
-            lake comparator --config "$config" --paranoid || { echo "::error::$config failed"; status=1; }
-            echo "::endgroup::"
-          done
-          exit $status
+          echo "list: $LIST, judge: $JUDGE"
+          [ "$LIST" = success ] && [ "$JUDGE" = success ]
