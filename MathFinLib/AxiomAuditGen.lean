@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2068 MathFinLib constants, 30 upstream). Citations
+corpus (2079 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2085,6 +2085,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsBracket.tendsto_integral_abs_sqSum_sub
 
+/-- info: 'MathFinLib.IsCoherentOnBoundedLosses.leastPenalty_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsCoherentOnBoundedLosses.leastPenalty_eq
+
 /-- info: 'MathFinLib.IsCompleteMarket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsCompleteMarket
@@ -2188,6 +2192,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsPoissonProcess.ruin_eq_embedded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.ruin_eq_embedded
+
+/-- info: 'MathFinLib.IsRepresentedByPenalty.isLUB_toReal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsRepresentedByPenalty.isLUB_toReal
+
+/-- info: 'MathFinLib.IsRepresentedByPenalty.leastPenalty_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsRepresentedByPenalty.leastPenalty_le
 
 /-- info: 'MathFinLib.IsSemimartingaleDecomposition.exists_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4249,6 +4261,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOrder_sum_of_completelyMixable
 
+/-- info: 'MathFinLib.convexRisk_representation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexRisk_representation
+
 /-- info: 'MathFinLib.convex_riskRepresentingDensities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convex_riskRepresentingDensities
@@ -5669,6 +5685,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasFDerivAt_portfolioVaRN
 
+/-- info: 'MathFinLib.hasFatouProperty_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasFatouProperty_entropicRisk
+
 /-- info: 'MathFinLib.hasFatouProperty_essSupLoss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasFatouProperty_essSupLoss
@@ -6021,6 +6041,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isConcaveDistortion_wangTransform
 
+/-- info: 'MathFinLib.isConvexOnBoundedLosses_and_hasFatouProperty_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isConvexOnBoundedLosses_and_hasFatouProperty_iff
+
+/-- info: 'MathFinLib.isConvexOnBoundedLosses_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isConvexOnBoundedLosses_entropicRisk
+
 /-- info: 'MathFinLib.isConvexRiskMeasure_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isConvexRiskMeasure_entropicRisk
@@ -6152,6 +6180,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.isPricingMeasure_trinomialLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isPricingMeasure_trinomialLaw
+
+/-- info: 'MathFinLib.isRepresentedByPenalty_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isRepresentedByPenalty_entropicRisk
 
 /-- info: 'MathFinLib.isRiskParity_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6496,6 +6528,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.le_superhedgingPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.le_superhedgingPrice
+
+/-- info: 'MathFinLib.leastPenalty' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.leastPenalty
+
+/-- info: 'MathFinLib.leastPenalty_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.leastPenalty_entropicRisk
+
+/-- info: 'MathFinLib.leastPenalty_eq_iSup_acceptance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.leastPenalty_eq_iSup_acceptance
 
 /-- info: 'MathFinLib.levelPaymentBalance_eq_annuityValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

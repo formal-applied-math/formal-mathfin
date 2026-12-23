@@ -3164,7 +3164,7 @@
   "On a finite probability space with the weights $p_i = P\\{i\\}$, the position\n  $-L$ is acceptable under the exponential utility $u(x) = -e^{-\\gamma x}$ at wealth $0$ if and\n  only if the entropic risk $\\gamma^{-1}\\log E[e^{\\gamma L}]$ of the loss $L$ is at most $0$.\n  The entropic risk measure is a convex risk measure on a finite probability space\n  (`isConvexRiskMeasure_entropicRisk`) and is not coherent\n  (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin).",
   "name": "MathFinLib.acceptableUnderUtility_exp_iff",
   "module": "MathFinLib.Risk.EntropicRisk",
-  "line": 246,
+  "line": 259,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:entropic-risk-certainty-equivalent",
@@ -6544,11 +6544,12 @@
   "For a function $\\rho$ of bounded losses, the densities $z \\in L^1(P)$ with\n  $z \\ge 0$, $E[z] = 1$ and $E[zX] \\le \\rho(X)$ for every bounded loss $X$.",
   "name": "MathFinLib.riskRepresentingDensities",
   "module": "MathFinLib.Risk.Delbaen",
-  "line": 90,
+  "line": 83,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:risk-representing-densities",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Delbaen.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Delbaen.lean"},
  {"uses":
   ["def:emm",
    "def:hedged-entropic-risk",
@@ -7057,24 +7058,28 @@
   "label": "thm:market-upper-price-coherent",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Superhedging.lean"},
- {"uses": ["def:fatou-property", "def:risk-representing-densities"],
+ {"uses":
+  ["def:fatou-property",
+   "thm:convex-risk-representation",
+   "def:risk-representing-densities"],
   "title": "Delbaen's representation of coherent risk measures",
   "text":
   "For a coherent risk measure of losses on $L^\\infty(\\Omega,P)$ the following\n  are equivalent: the Fatou property along bounded almost surely convergent sequences; the same\n  along convergence in probability; continuity along losses increasing to their limit; weak-star\n  closedness of the acceptance cone; representation as the least upper bound of $E_Q[X]$ over\n  probabilities $Q \\ll P$; representation by a convex, $L^1$-closed family of densities.",
   "name": "MathFinLib.tfae_hasFatouProperty",
   "module": "MathFinLib.Risk.DelbaenFatou",
-  "line": 216,
+  "line": 238,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:delbaen-representation",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
  {"uses": ["thm:entropic-risk-certainty-equivalent"],
   "title": "Relative entropy gap in the Gibbs bound",
   "text":
   "For $\\gamma>0$, suppose $X$ has a finite $\\gamma$-exponential moment under\n  $P$ and is integrable under a probability $Q$ of finite relative entropy against $P$.\n  The gap from $E_Q[X]-H(Q\\mid P)/\\gamma$ to entropic risk is\n  $H(Q\\mid P^{\\gamma X})/\\gamma$, where $P^{\\gamma X}$ is the Esscher tilt.",
   "name": "MathFinLib.entropicRisk_sub_dual_eq_klDiv_tilted",
   "module": "MathFinLib.Risk.EntropicRisk",
-  "line": 368,
+  "line": 381,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:entropic-gibbs-gap",
@@ -7291,12 +7296,13 @@
   "text":
   "A risk measure $\\rho$ of bounded losses has the Fatou property when\n  $\\rho(Y)\\le\\liminf_n\\rho(X_n)$ for every bounded sequence $X_n\\to Y$ almost surely.",
   "name": "MathFinLib.HasFatouProperty",
-  "module": "MathFinLib.Risk.Delbaen",
-  "line": 75,
+  "module": "MathFinLib.Risk.ConvexRepresentation",
+  "line": 130,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:fatou-property",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Delbaen.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ConvexRepresentation.lean"},
  {"uses":
   ["def:local-martingale",
    "def:brownian-motion",
@@ -7631,11 +7637,12 @@
   "The largest level of a bounded loss that is not almost surely excluded.",
   "name": "MathFinLib.essSupLoss",
   "module": "MathFinLib.Risk.DelbaenFatou",
-  "line": 278,
+  "line": 298,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:ess-sup-loss",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
  {"uses":
   ["thm:ito-integral-martingale",
    "def:brownian-natural-filtration",
@@ -7765,11 +7772,12 @@
   "Let every event of positive probability split into two events of positive\n  probability. The essential supremum is then a coherent risk measure with the Fatou property, and\n  some bounded losses decrease to zero without their essential supremum tending to zero.",
   "name": "MathFinLib.essSupLoss_fatou_not_continuousFromAbove",
   "module": "MathFinLib.Risk.DelbaenFatou",
-  "line": 379,
+  "line": 399,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuity-from-above-fails",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
  {"uses": ["def:dcf-discount-denominator", "def:risk-neutral-transversality"],
   "title": "Risk-neutral transversality without subjective transversality",
   "text":
@@ -7959,4 +7967,28 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses": ["thm:convex-risk-representation", "thm:entropic-gibbs-gap"],
+  "title": "The least penalty of the entropic risk measure",
+  "text":
+  "For $\\gamma>0$ and every probability measure $Q\\ll P$, the supremum of\n  $E_Q[X]-\\gamma^{-1}\\log E_P[e^{\\gamma X}]$ over the bounded losses $X$ is $H(Q\\mid P)/\\gamma$, with\n  the value $\\infty$ on both sides if the relative entropy is infinite. This is the least penalty that\n  represents the entropic risk measure on $L^\\infty(\\Omega,P)$. The proof uses the\n  Donsker–Varadhan formula (`isLUB_klDiv_donskerVaradhan`).",
+  "name": "MathFinLib.leastPenalty_entropicRisk",
+  "module": "MathFinLib.Risk.EntropicRisk",
+  "line": 487,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:entropic-least-penalty",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+ {"uses": ["def:fatou-property", "def:convex-risk-measure"],
+  "title": "Representation of convex risk measures",
+  "text":
+  "Let $\\rho$ be a function of the losses in $L^\\infty(\\Omega,P)$ that is monotone,\n  cash additive and convex (the axioms of a convex risk measure, for bounded losses) and has the\n  Fatou property. Then $\\rho(X)=\\sup_Q(E_Q[X]-\\alpha(Q))$ over the probability measures $Q\\ll P$,\n  with the penalty $\\alpha(Q)=\\sup_X(E_Q[X]-\\rho(X))$. Its values at these measures are in\n  $(-\\infty,\\infty]$. No smaller penalty represents $\\rho$\n  (`IsRepresentedByPenalty.leastPenalty_le`), and every function represented by a penalty has the\n  four properties (`isConvexOnBoundedLosses_and_hasFatouProperty_iff`).",
+  "name": "MathFinLib.convexRisk_representation",
+  "module": "MathFinLib.Risk.ConvexRepresentation",
+  "line": 489,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:convex-risk-representation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ConvexRepresentation.lean"}]

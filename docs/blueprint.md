@@ -188,13 +188,13 @@ graph TD
   continuityFromAboveFails["On an atomless space the essential supremum is not continuous from above"]:::proved
   continuousFtap["An equivalent martingale measure excludes simple arbitrage in continuous time"]:::proved
   continuousNflvr["First fundamental theorem for continuous paths and admissible limits"]:::proved
+  convexRiskRepresentation["Representation of convex risk measures"]:::proved
   cramerLundbergClaims["Cramér–Lundberg claims"]:::proved
   dcfConstantCostCounterexample["Risk-neutral transversality in the constant-cost example"]:::proved
   dcfExitTransversality["Risk-neutral transversality without subjective transversality"]:::proved
   dcfFiniteContinuation["Conditional DCF through a finite cutoff"]:::proved
   dcfGainsEmm["Discounted gains and the one-period pricing equation"]:::proved
   dcfRecombiningCashFlow["Martingale cash flows on a recombining trinomial tree"]:::proved
-  delbaenRepresentation["Delbaen's representation of coherent risk measures"]:::proved
   dmwMultiAsset["Dalang–Morton–Willinger for several assets"]:::proved
   entropicRiskCertaintyEquivalent["Entropic risk is the certainty equivalent of exponential utility"]:::proved
   equicorrelationPsd["Admissible equicorrelation"]:::proved
@@ -302,6 +302,7 @@ graph TD
   dcfRiskFreeDebtInterest["Interest on default-free refinanced debt"]:::proved
   dcfTransversalityUniformIntegrability["Uniform integrability and subjective conditional transversality"]:::proved
   dcfValuation["Finite-horizon discounted cash-flow valuation"]:::proved
+  delbaenRepresentation["Delbaen's representation of coherent risk measures"]:::proved
   dmwFtap["Dalang–Morton–Willinger FTAP on a market trading grid"]:::proved
   entropicGibbsGap["Relative entropy gap in the Gibbs bound"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
@@ -391,6 +392,7 @@ graph TD
   dupireZeroRates["Dupire's formula at zero rates, from the conditional local variance"]:::proved
   embeddedRuinBound["Lundberg's inequality for the embedded walk"]:::proved
   empiricalCdfStrongLaw["Strong law for the empirical distribution function"]:::proved
+  entropicLeastPenalty["The least penalty of the entropic risk measure"]:::proved
   esConvexOrder["Expected shortfall respects convex order"]:::proved
   eulerAllocation["Euler allocation of Gaussian value at risk"]:::proved
   expectedShortfallCoherent["Expected shortfall is a law-invariant coherent risk measure"]:::proved
@@ -624,7 +626,6 @@ graph TD
     subexponentialRuin["Ruin with subexponential claims"]:::frontier
   end
   subgraph frontier_riskMeasures["⏳ frontier · Risk · Risk measures"]
-    convexRiskRepresentation["Representation of convex risk measures"]:::frontier
     kusuoka["Kusuoka representation"]:::frontier
   end
   subgraph frontier_statistics["⏳ frontier · Statistics"]
@@ -769,6 +770,8 @@ graph TD
   martingaleTransform --> continuousFtap
   localMartingale --> continuousNflvr
   nflvr --> continuousNflvr
+  convexRiskMeasure --> convexRiskRepresentation
+  fatouProperty --> convexRiskRepresentation
   compoundPoissonWald --> cramerLundbergClaims
   riskNeutralTransversality --> dcfConstantCostCounterexample
   productPathConditioning --> dcfConstantCostCounterexample
@@ -779,8 +782,6 @@ graph TD
   emm --> dcfGainsEmm
   dcfTrinomialFactors --> dcfRecombiningCashFlow
   productPathConditioning --> dcfRecombiningCashFlow
-  fatouProperty --> delbaenRepresentation
-  riskRepresentingDensities --> delbaenRepresentation
   emm --> dmwMultiAsset
   martingaleTransform --> dmwMultiAsset
   expectedUtility --> entropicRiskCertaintyEquivalent
@@ -1057,6 +1058,9 @@ graph TD
   costOfCapital --> dcfValuation
   dcfDiscountDenominator --> dcfValuation
   dcfFiniteContinuation --> dcfValuation
+  fatouProperty --> delbaenRepresentation
+  riskRepresentingDensities --> delbaenRepresentation
+  convexRiskRepresentation --> delbaenRepresentation
   emm --> dmwFtap
   market --> dmwFtap
   pricingMeasure --> dmwFtap
@@ -1434,6 +1438,8 @@ graph TD
   lundbergAdjustmentCoefficient --> embeddedRuinBound
   ruinBoundEntropic --> embeddedRuinBound
   glivenkoCantelli --> empiricalCdfStrongLaw
+  convexRiskRepresentation --> entropicLeastPenalty
+  entropicGibbsGap --> entropicLeastPenalty
   convexOrder --> esConvexOrder
   expectedShortfall --> esConvexOrder
   quantile --> esConvexOrder
@@ -2915,9 +2921,6 @@ graph TD
   propagatorNoArbitrage --> convexDecayNoManipulation
   convexOrder --> convexOrderMinimalSum
   frechetHoeffding --> convexOrderMinimalSum
-  convexRiskMeasure --> convexRiskRepresentation
-  delbaenRepresentation --> convexRiskRepresentation
-  entropicGibbsGap --> convexRiskRepresentation
   intensityDefaultModel --> coxDefaultConstruction
   cdsParSpread --> coxDefaultConstruction
   pricingFunctional --> coxDefaultConstruction
@@ -3183,13 +3186,13 @@ graph TD
 | `thm:continuity-from-above-fails` On an atomless space the essential supremum is not continuous from above | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuity-from-above-fails%22%20in%3Abody) |
 | `thm:continuous-ftap` An equivalent martingale measure excludes simple arbitrage in continuous time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-ftap%22%20in%3Abody) |
 | `thm:continuous-nflvr` First fundamental theorem for continuous paths and admissible limits | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-nflvr%22%20in%3Abody) |
+| `thm:convex-risk-representation` Representation of convex risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-risk-representation%22%20in%3Abody) |
 | `thm:cramer-lundberg-claims` Cramér–Lundberg claims | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acramer-lundberg-claims%22%20in%3Abody) |
 | `thm:dcf-constant-cost-counterexample` Risk-neutral transversality in the constant-cost example | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-constant-cost-counterexample%22%20in%3Abody) |
 | `thm:dcf-exit-transversality` Risk-neutral transversality without subjective transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-exit-transversality%22%20in%3Abody) |
 | `thm:dcf-finite-continuation` Conditional DCF through a finite cutoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-finite-continuation%22%20in%3Abody) |
 | `thm:dcf-gains-emm` Discounted gains and the one-period pricing equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-gains-emm%22%20in%3Abody) |
 | `thm:dcf-recombining-cash-flow` Martingale cash flows on a recombining trinomial tree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-recombining-cash-flow%22%20in%3Abody) |
-| `thm:delbaen-representation` Delbaen's representation of coherent risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelbaen-representation%22%20in%3Abody) |
 | `thm:dmw-multi-asset` Dalang–Morton–Willinger for several assets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Admw-multi-asset%22%20in%3Abody) |
 | `thm:entropic-risk-certainty-equivalent` Entropic risk is the certainty equivalent of exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-risk-certainty-equivalent%22%20in%3Abody) |
 | `thm:equicorrelation-psd` Admissible equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelation-psd%22%20in%3Abody) |
@@ -3297,6 +3300,7 @@ graph TD
 | `thm:dcf-risk-free-debt-interest` Interest on default-free refinanced debt | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-risk-free-debt-interest%22%20in%3Abody) |
 | `thm:dcf-transversality-uniform-integrability` Uniform integrability and subjective conditional transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-transversality-uniform-integrability%22%20in%3Abody) |
 | `thm:dcf-valuation` Finite-horizon discounted cash-flow valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-valuation%22%20in%3Abody) |
+| `thm:delbaen-representation` Delbaen's representation of coherent risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelbaen-representation%22%20in%3Abody) |
 | `thm:dmw-ftap` Dalang–Morton–Willinger FTAP on a market trading grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Admw-ftap%22%20in%3Abody) |
 | `thm:entropic-gibbs-gap` Relative entropy gap in the Gibbs bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-gibbs-gap%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |
@@ -3386,6 +3390,7 @@ graph TD
 | `thm:dupire-zero-rates` Dupire's formula at zero rates, from the conditional local variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adupire-zero-rates%22%20in%3Abody) |
 | `thm:embedded-ruin-bound` Lundberg's inequality for the embedded walk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aembedded-ruin-bound%22%20in%3Abody) |
 | `thm:empirical-cdf-strong-law` Strong law for the empirical distribution function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aempirical-cdf-strong-law%22%20in%3Abody) |
+| `thm:entropic-least-penalty` The least penalty of the entropic risk measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-least-penalty%22%20in%3Abody) |
 | `thm:es-convex-order` Expected shortfall respects convex order | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aes-convex-order%22%20in%3Abody) |
 | `thm:euler-allocation` Euler allocation of Gaussian value at risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aeuler-allocation%22%20in%3Abody) |
 | `thm:expected-shortfall-coherent` Expected shortfall is a law-invariant coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-shortfall-coherent%22%20in%3Abody) |
@@ -3589,7 +3594,6 @@ graph TD
 | `thm:clark-ocone` Clark–Ocone | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aclark-ocone%22%20in%3Abody) |
 | `thm:convex-decay-no-manipulation` Convex decay kernels admit no transaction-triggered manipulation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-decay-no-manipulation%22%20in%3Abody) |
 | `thm:convex-order-minimal-sum` Convex-order minimal sums | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-order-minimal-sum%22%20in%3Abody) |
-| `thm:convex-risk-representation` Representation of convex risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-risk-representation%22%20in%3Abody) |
 | `thm:cox-default-construction` Default times with a random intensity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acox-default-construction%22%20in%3Abody) |
 | `thm:crr-american-put-limit` The binomial American put converges to the American put | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
 | `thm:delbaen-schachermayer` Delbaen–Schachermayer: no free lunch with vanishing risk | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelbaen-schachermayer%22%20in%3Abody) |

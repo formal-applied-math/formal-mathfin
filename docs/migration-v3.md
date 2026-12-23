@@ -147,6 +147,17 @@ homogeneity and subadditivity as four hypotheses. They now take one,
 `IsCoherentOnBoundedLosses ρ`, with the fields `mono`, `add_const`, `const_mul` and `add_le`.
 `delbaen_representation` takes `ρ` implicitly.
 
+The representation theorems are now the coherent case of `convexRisk_representation`, and the closure
+theorem behind them holds for convex sets.
+
+| Earlier API | Current API |
+|---|---|
+| `HasFatouProperty`, `exists_mem_Icc_of_monotone`, `IsConvexRiskMeasure.congr_ae`, `Lp.mem_Icc_const_of_norm_le` | Same names and statements in `Risk.ConvexRepresentation`, which `Risk.Delbaen` imports. |
+| `Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence` | Same name, for a convex set. The hypotheses that it contains zero and is a cone are gone. |
+| `Lp.FatouClosure.iff_mem_weakStarClosure` | Same name, without the hypothesis `0 ∈ C`. |
+| `Lp.toL1_notMem_closure` | Same name, for the part of the set in a ball of any radius, which is a new argument. |
+| `Lp.bound_polar` | `Lp.weakStarClosure_inter_closedBall_subset` |
+
 ### Worked examples
 
 | Earlier API | Current API |

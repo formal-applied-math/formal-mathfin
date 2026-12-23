@@ -147,6 +147,23 @@ scope = """Finite probability spaces only. It rests on the same cone-separation 
 finite FTAP (ConvexDuality)."""
 
 [[landmark]]
+decl = "MathFinLib.convexRisk_representation"
+title = "Convex risk measures and their least penalty"
+summary = """On any probability space a monotone, cash additive and convex function of the \
+essentially bounded losses with the Fatou property is the supremum of E_Q[X] − α(Q) over the \
+probability laws Q ≪ P, where α is the least penalty with this property. Conversely, every \
+function represented by a penalty has the four properties."""
+scope = """A supremum; attainment is not treated. The least penalty of a coherent risk measure is \
+0 or ∞. The least penalty of the entropic risk measure is the relative entropy over the risk \
+aversion."""
+also = [
+  "MathFinLib.IsRepresentedByPenalty.leastPenalty_le",
+  "MathFinLib.isConvexOnBoundedLosses_and_hasFatouProperty_iff",
+  "MathFinLib.tfae_hasFatouProperty_of_convex",
+  "MathFinLib.leastPenalty_entropicRisk",
+]
+
+[[landmark]]
 decl = "MathFinLib.delbaen_representation"
 title = "Delbaen’s representation of coherent risk"
 summary = """On any probability space a coherent risk measure on essentially bounded losses \

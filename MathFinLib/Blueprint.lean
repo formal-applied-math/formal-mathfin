@@ -107,6 +107,7 @@ import MathFinLib.Probability.Discrete.ScheduledSnellContact
 import MathFinLib.Probability.Dependence.GaussianCopula
 import MathFinLib.Risk.ValueAtRisk
 import MathFinLib.Risk.Coherent
+import MathFinLib.Risk.ConvexRepresentation
 import MathFinLib.Risk.ExpectedShortfall
 import MathFinLib.Risk.CompoundPoissonCVaR
 import MathFinLib.Risk.ContractExposure
@@ -4554,8 +4555,21 @@ attribute [blueprint "thm:coherent-risk-representation"
   property. On a finite space the property follows from coherence. -/)]
   MathFinLib.coherentRisk_isLUB
 
+attribute [blueprint "thm:convex-risk-representation"
+  (title := "Representation of convex risk measures")
+  (uses := ["def:convex-risk-measure", "def:fatou-property"])
+  (statement := /-- Let $\rho$ be a function of the losses in $L^\infty(\Omega,P)$ that is monotone,
+  cash additive and convex (the axioms of a convex risk measure, for bounded losses) and has the
+  Fatou property. Then $\rho(X)=\sup_Q(E_Q[X]-\alpha(Q))$ over the probability measures $Q\ll P$,
+  with the penalty $\alpha(Q)=\sup_X(E_Q[X]-\rho(X))$. Its values at these measures are in
+  $(-\infty,\infty]$. No smaller penalty represents $\rho$
+  (`IsRepresentedByPenalty.leastPenalty_le`), and every function represented by a penalty has the
+  four properties (`isConvexOnBoundedLosses_and_hasFatouProperty_iff`). -/)]
+  MathFinLib.convexRisk_representation
+
 attribute [blueprint "thm:delbaen-representation"
   (title := "Delbaen's representation of coherent risk measures")
+  (uses := ["thm:convex-risk-representation"])
   (statement := /-- For a coherent risk measure of losses on $L^\infty(\Omega,P)$ the following
   are equivalent: the Fatou property along bounded almost surely convergent sequences; the same
   along convergence in probability; continuity along losses increasing to their limit; weak-star
@@ -4643,6 +4657,16 @@ attribute [blueprint "thm:entropic-gibbs-gap"
   The gap from $E_Q[X]-H(Q\mid P)/\gamma$ to entropic risk is
   $H(Q\mid P^{\gamma X})/\gamma$, where $P^{\gamma X}$ is the Esscher tilt. -/)]
   MathFinLib.entropicRisk_sub_dual_eq_klDiv_tilted
+
+attribute [blueprint "thm:entropic-least-penalty"
+  (title := "The least penalty of the entropic risk measure")
+  (uses := ["thm:convex-risk-representation", "thm:entropic-gibbs-gap"])
+  (statement := /-- For $\gamma>0$ and every probability measure $Q\ll P$, the supremum of
+  $E_Q[X]-\gamma^{-1}\log E_P[e^{\gamma X}]$ over the bounded losses $X$ is $H(Q\mid P)/\gamma$, with
+  the value $\infty$ on both sides if the relative entropy is infinite. This is the least penalty that
+  represents the entropic risk measure on $L^\infty(\Omega,P)$. The proof uses the
+  Donsker–Varadhan formula (`isLUB_klDiv_donskerVaradhan`). -/)]
+  MathFinLib.leastPenalty_entropicRisk
 
 attribute [blueprint "thm:finite-exponential-wealth"
   (title := "Unique optimal terminal wealth for exponential utility")

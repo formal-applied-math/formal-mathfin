@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Choice.Utility.CertaintyEquivalent
 public import MathFinLib.Risk.Coherent
+public import MathFinLib.Risk.ConvexRepresentation
 public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.UtilityDerivation
 public import Mathlib.Analysis.MeanInequalities
@@ -15,6 +16,8 @@ public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Probability.Moments.MGFAnalytic
+
+import MathFinLib.Probability.Laws.DonskerVaradhan
 
 /-!
 # Entropic risk: the certainty equivalent of exponential utility
@@ -41,11 +44,17 @@ The **dual representation** is the Gibbs variational principle: the entropic ris
 over the probability measures `Q` of finite relative entropy `H(Q | P)` (Mathlib's `klDiv`)
 under which `X` is integrable of `E_Q[X] − γ⁻¹ H(Q | P)`, and the supremum is attained at the
 Esscher tilt `dQ/dP ∝ exp (γ X)` when `X` is integrable under it (`isGreatest_entropicRisk_dual`).
-The inequality is Gibbs' inequality for the relative entropy of `Q` against the tilt. The penalty
-`γ⁻¹ H(Q | P)` is the one in Föllmer and Schied's representation of the entropic risk measure; that
-representation theorem itself, for a general convex risk measure, is not proved here.
+The inequality is Gibbs' inequality for the relative entropy of `Q` against the tilt.
 
-The convexity and acceptance statements are made on a finite state space with a probability
+On the essentially bounded losses of a probability space this is the representation of a convex
+risk measure with its **least penalty** (`convexRisk_representation`): the entropic risk is
+represented by the penalty `H(Q | P) / γ` (`isRepresentedByPenalty_entropicRisk`), so it is a convex
+risk measure with the Fatou property, and no smaller penalty represents it
+(`leastPenalty_entropicRisk`). The minimality is the Donsker–Varadhan formula for the relative
+entropy.
+
+The convexity statement `isConvexRiskMeasure_entropicRisk` for all integrable losses and the
+acceptance statement are made on a finite state space with a probability
 measure, where every loss is integrable and `exp (γ X)` is too: on a general space `E[exp (γ X)]`
 may be infinite, which Lean's Bochner integral reads as `0`, so convexity on all integrable
 losses would be a statement about that junk value. The acceptance statement is made
@@ -76,13 +85,17 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
   representation `ρ_γ(X) = max_Q (E_Q[X] − γ⁻¹ H(Q | P))`.
 * `entropicRisk_sub_dual_eq_klDiv_tilted`: the Gibbs gap equals relative entropy against the tilt,
   divided by risk aversion.
+* `isRepresentedByPenalty_entropicRisk`, `leastPenalty_entropicRisk`: on bounded losses the entropic
+  risk is represented by the penalty `H(Q | P) / γ`, and this is its least penalty.
 
 ## References
 
 * [H. Föllmer and A. Schied, *Convex measures of risk and trading constraints*][FollmerSchied2002]
 * [J. W. Pratt, *Risk aversion in the small and in the large*][Pratt1964]
 * [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete
-  Time*][FollmerSchied], §4.9
+  Time*][FollmerSchied], §4.9 and Theorem 4.33
+* [M. D. Donsker and S. R. S. Varadhan, *Asymptotic evaluation of certain Markov process
+  expectations for large time, IV*][DonskerVaradhan1983]
 
 ## Tags
 
@@ -240,7 +253,7 @@ theorem isConvexRiskMeasure_entropicRisk [Finite ι] (hγ : 0 < γ) :
     IsConvexRiskMeasure P fun X ↦ entropicRisk X P γ where
   mono _ _ _ _ h := entropicRisk_mono hγ h
   add_const _ _ m := entropicRisk_add_const hγ _ m
-  convexOn := ⟨fun _ _ _ _ _ _ _ _ _ ↦ .of_finite, fun X _ Y _ a b ha hb hab ↦
+  convexOn := ⟨fun _ _ _ _ _ _ _ _ _ ↦ .of_finite, fun X _ Y _ _ _ ha hb hab ↦
     entropicRisk_convex hγ ha hb hab X Y⟩
 
 /-- **Acceptance under exponential utility is entropic risk at most zero.** On a finite
@@ -422,6 +435,91 @@ theorem isGreatest_entropicRisk_dual_of_finite [Finite Ω] [MeasurableSingletonC
     IsGreatest {r | ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ klDiv Q P ≠ ∞ ∧ Integrable X Q ∧
         r = ∫ ω, X ω ∂Q - γ⁻¹ * (klDiv Q P).toReal} (entropicRisk X P γ) :=
   isGreatest_entropicRisk_dual hγ .of_finite .of_finite
+
+/-! ### The least penalty on bounded losses -/
+
+omit [IsProbabilityMeasure P] in
+/-- The exponential moments of a bounded loss are finite. -/
+theorem integrable_exp_mul_of_bounded [IsFiniteMeasure P] (X : Lp ℝ ∞ P) (γ : ℝ) :
+    Integrable (fun ω ↦ exp (γ * X ω)) P := by
+  refine .of_bound (Continuous.comp_aestronglyMeasurable (g := fun x ↦ exp (γ * x)) (by fun_prop)
+    (Lp.aestronglyMeasurable X)) (exp (|γ| * ‖X‖)) ((Lp.ae_le_norm_top X).mono fun ω hω ↦ ?_)
+  rw [norm_of_nonneg (exp_pos _).le, exp_le_exp]
+  refine (le_abs_self _).trans ?_
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left hω (abs_nonneg γ)
+
+/-- **The entropic risk of bounded losses is represented by relative entropy over risk aversion**:
+`ρ_γ(X)` is the supremum of `E_Q[X] - H(Q | P) / γ` over the probability measures `Q ≪ P`. -/
+theorem isRepresentedByPenalty_entropicRisk (hγ : 0 < γ) :
+    IsRepresentedByPenalty (fun X : Lp ℝ ∞ P ↦ entropicRisk X P γ)
+      (fun Q ↦ ((klDiv Q P / ENNReal.ofReal γ : ℝ≥0∞) : EReal)) := by
+  have hpen {Q : Measure Ω} (hK : klDiv Q P ≠ ∞) := EReal.coe_ennreal_toReal
+    (ENNReal.div_ne_top hK (ENNReal.ofReal_pos.2 hγ).ne')
+  simp only [ENNReal.toReal_div, ENNReal.toReal_ofReal hγ.le, div_eq_inv_mul _ γ] at hpen
+  refine isRepresentedByPenalty_iff.2 fun X c ↦ ?_
+  have hX := integrable_exp_mul_of_bounded X γ
+  refine ⟨fun hc Q hQ hQP ↦ ?_, fun h ↦ ?_⟩
+  · by_cases hK : klDiv Q P = ∞
+    · rw [hK, ENNReal.top_div_of_ne_top ENNReal.ofReal_ne_top, EReal.coe_ennreal_top]
+      exact le_top
+    · rw [← hpen hK, EReal.coe_le_coe_iff]
+      have := integral_sub_inv_mul_klDiv_le_entropicRisk hγ hX hK
+        ((Lp.memLp X).integrable_of_ac_top hQP)
+      linarith
+  · have : IsProbabilityMeasure (P.tilted fun ω ↦ γ * X ω) := isProbabilityMeasure_tilted hX
+    obtain ⟨Q, hQ, hK, -, he⟩ := (isGreatest_entropicRisk_dual hγ hX
+      ((Lp.memLp X).integrable_of_ac_top (tilted_absolutelyContinuous P _))).1
+    have hle := h Q hQ (klDiv_ne_top_iff.1 hK).1
+    rw [← hpen hK, EReal.coe_le_coe_iff] at hle
+    linarith
+
+/-- On the bounded losses of a probability space the entropic risk is a convex risk measure. -/
+theorem isConvexOnBoundedLosses_entropicRisk (hγ : 0 < γ) :
+    IsConvexOnBoundedLosses fun X : Lp ℝ ∞ P ↦ entropicRisk X P γ :=
+  (isRepresentedByPenalty_entropicRisk hγ).isConvexOnBoundedLosses
+
+/-- On the bounded losses of a probability space the entropic risk has the Fatou property. -/
+theorem hasFatouProperty_entropicRisk (hγ : 0 < γ) :
+    HasFatouProperty fun X : Lp ℝ ∞ P ↦ entropicRisk X P γ :=
+  (isRepresentedByPenalty_entropicRisk hγ).hasFatouProperty
+
+/-- **The least penalty of the entropic risk is relative entropy over risk aversion.** For every
+probability measure `Q ≪ P`, the supremum of `E_Q[X] - ρ_γ(X)` over the bounded losses is
+`H(Q | P) / γ`, with the value `∞` on both sides if the entropy is infinite. -/
+theorem leastPenalty_entropicRisk (hγ : 0 < γ) {Q : Measure Ω} [IsProbabilityMeasure Q]
+    (hQP : Q ≪ P) :
+    leastPenalty (fun X : Lp ℝ ∞ P ↦ entropicRisk X P γ) Q =
+      ((klDiv Q P / ENNReal.ofReal γ : ℝ≥0∞) : EReal) := by
+  refine ((isRepresentedByPenalty_entropicRisk hγ).leastPenalty_le hQP).antisymm
+    (le_of_forall_lt_imp_le_of_dense fun a ha ↦ ?_)
+  induction a with
+  | bot => exact bot_le
+  | top => exact absurd ha not_top_lt
+  | coe c =>
+    have hc : ((γ * c : ℝ) : EReal) < klDiv Q P := by
+      by_cases hK : klDiv Q P = ∞
+      · rw [hK]
+        exact EReal.coe_lt_top _
+      · rw [← EReal.coe_ennreal_toReal
+          (ENNReal.div_ne_top hK (ENNReal.ofReal_pos.2 hγ).ne'), EReal.coe_lt_coe_iff,
+          ENNReal.toReal_div, ENNReal.toReal_ofReal hγ.le, lt_div_iff₀' hγ] at ha
+        rw [← EReal.coe_ennreal_toReal hK]
+        exact EReal.coe_lt_coe_iff.2 ha
+    obtain ⟨_, ⟨Φ, ⟨hm, C, hC⟩, rfl⟩, h⟩ := (lt_isLUB_iff isLUB_klDiv_donskerVaradhan).1 hc
+    rw [EReal.coe_lt_coe_iff] at h
+    have hΦ : MemLp (fun ω ↦ γ⁻¹ * Φ ω) ∞ P :=
+      (memLp_top_of_bound hm.aestronglyMeasurable C (ae_of_all _ hC)).const_mul γ⁻¹
+    have hrisk : entropicRisk (hΦ.toLp _) P γ = γ⁻¹ * log (∫ ω, exp (Φ ω) ∂P) := by
+      rw [entropicRisk]
+      congr 2
+      refine integral_congr_ae (hΦ.coeFn_toLp.mono fun ω hω ↦ ?_)
+      simp only [hω, mul_inv_cancel_left₀ hγ.ne']
+    have hmean : ∫ ω, hΦ.toLp _ ω ∂Q = γ⁻¹ * ∫ ω, Φ ω ∂Q := by
+      rw [integral_congr_ae (hQP.ae_eq hΦ.coeFn_toLp), integral_const_mul]
+    refine le_trans ?_ (integral_sub_le_leastPenalty _ Q (hΦ.toLp _))
+    rw [EReal.coe_le_coe_iff, hrisk, hmean, ← mul_sub, le_inv_mul_iff₀ hγ]
+    exact h.le
 
 end Dual
 

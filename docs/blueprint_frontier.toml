@@ -295,13 +295,6 @@ uses = ["def:coherent-risk-measure", "thm:delbaen-representation", "thm:quantile
 area = "risk/measures"
 
 [[node]]
-label = "thm:convex-risk-representation"
-title = "Representation of convex risk measures"
-statement = "A monotone, cash-additive, convex risk measure of bounded losses with the Fatou property is the supremum over probability measures Q absolutely continuous with respect to P of E_Q[X] − α(Q), where α is the least penalty with that property. For the entropic risk measure the penalty is relative entropy over the risk aversion."
-uses = ["def:convex-risk-measure", "thm:delbaen-representation", "thm:entropic-gibbs-gap"]
-area = "risk/measures"
-
-[[node]]
 label = "thm:life-table-fractional-ages"
 title = "Life tables at fractional ages"
 statement = "For a life table with deaths d_x = l_x − l_{x+1} uniform within each year of age, survival to age x + t is l_x − t·d_x for t in [0, 1], the probability of death within t is t·q_x, the force of mortality is q_x/(1 − t·q_x), and the central death rate is d_x/(l_x − d_x/2)."

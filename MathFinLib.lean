@@ -1301,6 +1301,8 @@ public import MathFinLib.Risk.UtilityDerivation
 -- The one coherence structure: the four ADEH axioms for losses, ρ(0) = 0, convexity, and (finite
 -- state) pointwise monotonicity and continuity
 public import MathFinLib.Risk.Coherent
+-- Convex risk measures on bounded losses with the Fatou property: the least penalty
+public import MathFinLib.Risk.ConvexRepresentation
 public import MathFinLib.Risk.Delbaen
 public import MathFinLib.Risk.DelbaenExpectedShortfall
 public import MathFinLib.Risk.DelbaenFinite
@@ -1564,6 +1566,7 @@ public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
 public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFinLib.Probability.Laws.NondominatedDuality
+public import MathFinLib.Probability.Laws.DonskerVaradhan
 public import MathFinLib.Models.BlackScholes.LargeStrikeBounds
 public import MathFinLib.Models.BlackScholes.PutValueProcess
 public import MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike

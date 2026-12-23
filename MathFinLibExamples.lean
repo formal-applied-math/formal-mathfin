@@ -131,7 +131,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
-  stress laws that support the risk bound, with continuous and binary scenarios.
+  stress laws that support the risk bound, with continuous and binary scenarios. A rule with a
+  deducted scenario is convex and not coherent, and its least penalty is below the one it was built
+  from. A rule given by a formula gets its stress laws from the convex representation.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta

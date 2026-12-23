@@ -2357,6 +2357,64 @@
         "formalization_status": "full",
         "formalization_scope": "Atomless means that every event of positive probability splits into two events of positive probability. The equivalence of continuity from above with weak compactness of the representing densities is not proved."
       }
+    },
+    {
+      "id": "mf-convex-risk-representation",
+      "name": "Representation of Convex Risk Measures with the Least Penalty",
+      "description": "Let ρ be a real-valued function of the essentially bounded losses of a probability space (Ω, P) that is monotone, cash additive and convex and has the Fatou property. Then ρ(L) is the supremum of E_Q[L] − α(Q) over the probability measures Q ≪ P, where α(Q) = sup_L (E_Q[L] − ρ(L)), and every penalty with this property is at least α at these measures. At a probability measure Q ≪ P, α(Q) is also the supremum of E_Q[L] over the losses with ρ(L) ≤ 0. Conversely, a real-valued function of the bounded losses that some penalty represents is monotone, cash additive and convex and has the Fatou property. For a coherent ρ the least penalty at Q ≪ P is 0 if E_Q[L] ≤ ρ(L) for every bounded L, and ∞ otherwise.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.DelbaenFatou\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal\n\n/-- **Representation with the least penalty.** The penalty `α` is the convex conjugate of `ρ`, and at\nthe probability measures `Q ≪ P` it is the largest expectation of an acceptable loss. It represents\n`ρ`, in extended and in real numbers, and it is the least penalty that does. -/\ntheorem convex_risk_representation {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ} (hmonotone : Monotone ρ)\n    (cash : ∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c)\n    (convex : ConvexOn ℝ Set.univ ρ) (fatou : HasFatouProperty ρ) :\n    ∃ α : Measure Ω → EReal,\n      (∀ Q, α Q = ⨆ L : Lp ℝ ∞ P, ((∫ ω, L ω ∂Q - ρ L : ℝ) : EReal)) ∧\n      (∀ Q, IsProbabilityMeasure Q → Q ≪ P →\n        α Q = ⨆ L ∈ {L : Lp ℝ ∞ P | ρ L ≤ 0}, ((∫ ω, L ω ∂Q : ℝ) : EReal)) ∧\n      (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) - α Q) ''\n        {Q | IsProbabilityMeasure Q ∧ Q ≪ P}) (ρ L : EReal)) ∧\n      (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, L ω ∂Q - (α Q).toReal) ''\n        {Q | IsProbabilityMeasure Q ∧ Q ≪ P ∧ α Q ≠ ⊤}) (ρ L)) ∧\n      ∀ β : Measure Ω → EReal,\n        (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) - β Q) ''\n          {Q | IsProbabilityMeasure Q ∧ Q ≪ P}) (ρ L : EReal)) →\n        ∀ Q, IsProbabilityMeasure Q → Q ≪ P → α Q ≤ β Q :=\n  have h := convexRisk_representation ⟨hmonotone, cash, convex⟩ fatou\n  ⟨leastPenalty ρ, fun _ ↦ rfl, fun _ _ hQ ↦ leastPenalty_eq_iSup_acceptance cash hQ, h,\n    IsRepresentedByPenalty.isLUB_toReal h, fun _ hβ _ _ hQ ↦ IsRepresentedByPenalty.leastPenalty_le hβ hQ⟩\n\n/-- **The functions represented by a penalty** are the monotone, cash additive and convex ones with\nthe Fatou property. -/\ntheorem convex_risk_represented_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ} :\n    (Monotone ρ ∧ (∀ (L : Lp ℝ ∞ P) (c : ℝ), ρ (L + Lp.const ∞ P c) = ρ L + c) ∧\n      ConvexOn ℝ Set.univ ρ ∧ HasFatouProperty ρ) ↔\n    ∃ α : Measure Ω → EReal, ∀ L : Lp ℝ ∞ P,\n      IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) - α Q) ''\n        {Q | IsProbabilityMeasure Q ∧ Q ≪ P}) (ρ L : EReal) :=\n  ⟨fun ⟨h₁, h₂, h₃, h₄⟩ ↦ isConvexOnBoundedLosses_and_hasFatouProperty_iff.1 ⟨⟨h₁, h₂, h₃⟩, h₄⟩,\n    fun h ↦ have ⟨⟨h₁, h₂, h₃⟩, h₄⟩ := isConvexOnBoundedLosses_and_hasFatouProperty_iff.2 h\n      ⟨h₁, h₂, h₃, h₄⟩⟩\n\n/-- **The coherent case.** The least penalty of a coherent risk measure is `0` at the probability\nmeasures `Q ≪ P` whose expected losses it dominates and `∞` at the others. -/\ntheorem coherent_risk_least_penalty {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ρ : Lp ℝ ∞ P → ℝ} (hρ : IsCoherentOnBoundedLosses ρ)\n    {Q : Measure Ω} [IsProbabilityMeasure Q] (hQ : Q ≪ P) :\n    ((∀ L : Lp ℝ ∞ P, ∫ ω, L ω ∂Q ≤ ρ L) → leastPenalty ρ Q = 0) ∧\n    ((¬ ∀ L : Lp ℝ ∞ P, ∫ ω, L ω ∂Q ≤ ρ L) → leastPenalty ρ Q = ⊤) := by\n  classical\n  rw [hρ.leastPenalty_eq hQ]\n  exact ⟨fun h ↦ ite_eq_left h, fun h ↦ ite_eq_right h⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), Theorem 4.33; F. Delbaen, Coherent Risk Measures on General Probability Spaces, 2002, Theorem 3.2, for the coherent case.",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Theorem 4.33"
+          },
+          {
+            "key": "Delbaen2002",
+            "locator": "Theorem 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof on any probability space. Losses are signed as losses: for a risk measure φ of positions put ρ(L) = φ(−L), so the source's continuity from above is continuity along increasing losses. Penalties are functions of measures with values in the extended reals, because ρ(0) = 0 is not assumed and a penalty can be negative; −∞ cannot occur at a probability measure Q ≪ P, and the values at other measures play no role. The least penalty is defined as the convex conjugate, and the statement identifies it with the supremum over the acceptance set. The book was not opened for this entry: the theorem number and its content were taken from papers that quote it (arXiv:1807.01977, Theorem 2.4; arXiv:1510.07030, Theorem 2.2). LIMITS: the representation is a supremum, and when it is attained is not treated; losses are essentially bounded. Proof: by the Krein–Šmulian theorem for convex sets the Fatou property makes the acceptance set weak-star closed, a loss outside it is separated by an integrable weight, and the weight is normalised to a density. The converse is dominated convergence. Lives in MathFinLib/Risk/ConvexRepresentation.lean and MathFinLib/Risk/Delbaen.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropic-risk-least-penalty",
+      "name": "The Least Penalty of the Entropic Risk Measure",
+      "description": "For γ > 0 the entropic risk ρ_γ(L) = γ⁻¹ log E_P[exp(γL)] of the essentially bounded losses of a probability space is monotone, cash additive and convex and has the Fatou property. It is the supremum of E_Q[L] − H(Q | P)/γ over the probability measures Q ≪ P, with H(Q | P) = klDiv Q P. For every probability measure Q ≪ P the supremum of E_Q[L] − ρ_γ(L) over the bounded losses L equals H(Q | P)/γ, with the value ∞ on both sides if the relative entropy is infinite. This supremum is the least penalty that represents ρ_γ.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.EntropicRisk\n\nopen MathFinLib MeasureTheory InformationTheory Real\nopen scoped ENNReal\n\n/-- **The least penalty of the entropic risk measure.** On the bounded losses of a probability space\nthe entropic risk is monotone, cash additive and convex and has the Fatou property. It is the\nsupremum of `E_Q[L] - H(Q | P)/γ` over the probability measures `Q ≪ P`, and `H(Q | P)/γ` is the\nlargest excess of `E_Q[L]` over the entropic risk of `L`, so no smaller penalty represents it. -/\ntheorem entropic_risk_least_penalty {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {γ : ℝ} (hγ : 0 < γ) :\n    IsConvexOnBoundedLosses (fun L : Lp ℝ ∞ P ↦ γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P)) ∧\n    HasFatouProperty (fun L : Lp ℝ ∞ P ↦ γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P)) ∧\n    (∀ L : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ((∫ ω, L ω ∂Q : ℝ) : EReal) -\n      ((klDiv Q P / ENNReal.ofReal γ : ℝ≥0∞) : EReal)) '' {Q | IsProbabilityMeasure Q ∧ Q ≪ P})\n      ((γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P) : ℝ) : EReal)) ∧\n    ∀ Q : Measure Ω, IsProbabilityMeasure Q → Q ≪ P →\n      ⨆ L : Lp ℝ ∞ P, ((∫ ω, L ω ∂Q - γ⁻¹ * log (∫ ω, exp (γ * L ω) ∂P) : ℝ) : EReal) =\n        ((klDiv Q P / ENNReal.ofReal γ : ℝ≥0∞) : EReal) :=\n  ⟨isConvexOnBoundedLosses_entropicRisk hγ, hasFatouProperty_entropicRisk hγ,\n    isRepresentedByPenalty_entropicRisk hγ, fun _ _ hQ ↦ leastPenalty_entropicRisk hγ hQ⟩\n"
+      },
+      "metadata": {
+        "chapter": 8,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, 4th ed. (2016), for the entropic risk measure and its penalty; M. D. Donsker and S. R. S. Varadhan, Asymptotic evaluation of certain Markov process expectations for large time. IV, Comm. Pure Appl. Math. 36 (1983), 183–212, for the variational formula.",
+        "citations": [
+          {
+            "key": "FollmerSchied"
+          },
+          {
+            "key": "DonskerVaradhan1983"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof on any probability space, for bounded losses, where every exponential moment is finite. That the penalty H(Q | P)/γ represents ρ_γ is Gibbs' inequality with the Esscher tilt as maximiser (mf-entropic-risk-gaussian-dual). That it is the least penalty is the Donsker–Varadhan formula, proved here for two arbitrary probability measures and bounded measurable functions (MathFinLib.isLUB_klDiv_donskerVaradhan): the logarithm of the density is truncated, and Fatou's lemma gives the bound without assuming that the entropy is finite. The two sources were not opened for this entry and are cited without theorem numbers. That every other penalty representing ρ_γ is at least this one is the minimality in mf-convex-risk-representation. Lives in MathFinLib/Risk/EntropicRisk.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }
