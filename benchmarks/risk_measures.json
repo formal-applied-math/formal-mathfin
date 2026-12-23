@@ -2382,6 +2382,31 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-schrodinger-potentials-optimal-hedge",
+      "name": "Schrödinger Potentials Are the Optimal Portfolio for Exponential Utility",
+      "description": "Three quantities X, V, Y with given laws are calibrated so that T(Y) has conditional mean S(X, V), with values in a finite-dimensional space. Let a calibrated law Q of finite entropy relative to R have Schrödinger potentials: dQ/dR is the exponential of the payoff of a semistatic portfolio (f, g, h, p), almost surely for the product of the three laws. Let the static payoffs be integrable under the three laws, the dynamic gain under Q, and let R be absolutely continuous with respect to the product of the laws. An investor with the view R and the risk aversion γ > 0 buys such portfolios at the prices given by the three laws. The entropic risk of their losses has the minimum -H(Q | R) / γ, and -1/γ times the potentials attains it. The Esscher tilt of R by γ times the optimal loss is Q.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SemistaticExponentialHedging\n\nopen MeasureTheory InformationTheory\nopen scoped ENNReal\nopen MathFinLib\n\ntheorem potentials_optimal_exponential_hedge {𝒳 𝒱 𝒴 E : Type*} [MeasurableSpace 𝒳]\n    [MeasurableSpace 𝒱] [MeasurableSpace 𝒴] [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {C : CalibrationProblem 𝒳 𝒱 𝒴 E} {R Q : Measure ((𝒳 × 𝒱) × 𝒴)} [IsProbabilityMeasure R]\n    {f : 𝒳 → ℝ} {g : 𝒱 → ℝ} {h : 𝒴 → ℝ} {p : 𝒳 × 𝒱 → E →L[ℝ] ℝ} (H : C.IsPotential R Q f g h p)\n    (hRP : R ≪ C.prior) (hQ : Q ∈ C.laws) (hfin : klDiv Q R ≠ ∞) (hf : Integrable f C.μ)\n    (hg : Integrable g C.θ) (hh : Integrable h C.ν) (hi : Integrable (C.gain p) Q) {γ : ℝ}\n    (hγ : 0 < γ) :\n    let k := fun ω ↦ -(C.payoff f g h p ω - (∫ x, f x ∂C.μ + ∫ v, g v ∂C.θ + ∫ y, h y ∂C.ν)) / γ\n    k ∈ entropicHedgeDomain R (C.semistaticGains Q) 0 γ ∧\n      (R.tilted fun ω ↦ γ * (0 - k) ω) = Q ∧\n      entropicRisk (0 - k) R γ = -(klDiv Q R).toReal / γ ∧\n      IsLeast ((fun k ↦ entropicRisk (0 - k) R γ) ''\n        entropicHedgeDomain R (C.semistaticGains Q) 0 γ) (-(klDiv Q R).toReal / γ) :=\n  MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk H hRP hQ hfin hf hg hh hi hγ\n"
+      },
+      "metadata": {
+        "reference": "Nutz, Wiesel and Zhao, Martingale Schrödinger Bridges and Optimal Semistatic Portfolios (Finance and Stochastics 27, 2023), for a martingale with one quoted law",
+        "citations": [
+          {
+            "key": "NutzWieselZhao2023",
+            "locator": "Theorem 1.3"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The potentials and their integrability are hypotheses; mf-spx-vix-integrable-potentials gives them for the joint calibration of an index and its volatility index. The investor has no liability. The proof applies the certificate of the library for exponential hedges, exponentialHedge_duality_of_tilt. Lives in MathFinLib/Risk/SemistaticExponentialHedging.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

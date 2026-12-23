@@ -909,6 +909,220 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-spx-vix-potentials-characterisation",
+      "name": "When Joint SPX/VIX Calibration Has Schrödinger Potentials",
+      "description": "Rates are zero, X and Y are the levels of an index at two dates τ apart, V is its volatility index at the first date, and option smiles fix their laws μ, θ, ν. A joint law is calibrated if it has these marginals, E[Y | X, V] = X and E[-(2/τ) log (Y / X) | X, V] = V². Schrödinger potentials of a law Q relative to a reference law R are measurable functions f, g, h, Δ, Γ such that dQ/dR = exp(f(X) + g(V) + h(Y) + Δ(X, V) (Y - X) + Γ(X, V) (-(2/τ) log (Y / X) - V²)) almost surely for μ ⊗ θ ⊗ ν. Let R have the null sets of a product measure and let Q be the calibrated law of least entropy relative to R. The following are equivalent: some calibrated law of finite entropy charges every event that μ ⊗ θ ⊗ ν charges; Q charges every such event; Q has Schrödinger potentials.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.Potentials\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped ENNReal\nopen MathFinLib MathFinLib.SpxVix\n\ntheorem spx_vix_potentials_characterisation {τ : ℝ} {μ θ ν : Measure ℝ}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure θ] [IsProbabilityMeasure ν] (hτ : 0 < τ)\n    (hm : IsSmile μ θ ν) {R : Measure ((ℝ × ℝ) × ℝ)} [IsProbabilityMeasure R]\n    (hR : IsEquivProd R) {Q : Measure ((ℝ × ℝ) × ℝ)}\n    (hQ : IsMinEntropy (calibratedLaws τ μ θ ν) R Q) :\n    List.TFAE [\n      ∃ Q' ∈ calibratedLaws τ μ θ ν, klDiv Q' R ≠ ∞ ∧ (μ.prod θ).prod ν ≪ Q',\n      (μ.prod θ).prod ν ≪ Q,\n      ∃ f g h Δ Γ, IsPotential τ μ θ ν R Q f g h Δ Γ] :=\n  MathFinLib.SpxVix.potentials_tfae hτ hm hR hQ\n"
+      },
+      "metadata": {
+        "reference": "Nutz and Wiesel, On the Martingale Schrödinger Bridge between Two Distributions (2024), p. 3, for the question; Guyon, Dispersion-constrained martingale Schrödinger problems and the exact joint S&P 500/VIX smile calibration puzzle (Finance and Stochastics 28, 2024), for the entropy problem; Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint, 21 December 2026), for the first answer",
+        "citations": [
+          {
+            "key": "NutzWiesel2024",
+            "locator": "p. 3: joint SPX/VIX calibration is named as open; Assumption 2.1, Remark 2.2 and Theorem 2.4: two marginals"
+          },
+          {
+            "key": "Guyon2024",
+            "locator": "the entropy problem; read were the abstract, the appendices that the publisher shows openly and the author's slides of January 2021"
+          },
+          {
+            "key": "Liu2026SpxVix",
+            "locator": "Lemma 2.1: potentials from an equivalent calibrated law; preprint"
+          },
+          {
+            "key": "Csiszar1975",
+            "locator": "the inequality for the law of least entropy; cited from secondary sources"
+          },
+          {
+            "key": "ChenXuZhang2026",
+            "locator": "Lemma A.3: closedness of the sums of potentials for martingale constraints"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It is a characterisation: the first condition is a hypothesis on the smiles and the reference law that has to be checked, and the theorem does not say when it holds. It says nothing about the integrability of the potentials. The parts of the proof are known: Csiszár's inequality, approximation by finitely many constraints, and the closedness of sums of separated potentials. The step from the first condition to potentials is the content; for R equivalent to μ ⊗ θ ⊗ ν it is Lemma 2.1 of Liu (2026), found independently. The converse is immediate, because the density of a law with potentials is positive. Lives in MathFinLib/Models/ModelFree/SpxVix/Potentials.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-spx-vix-integrable-potentials",
+      "name": "Integrable Schrödinger Potentials for Joint SPX/VIX Calibration",
+      "description": "Rates are zero, X and Y are the levels of an index at two dates τ apart, V is its volatility index at the first date, and option smiles fix their laws μ, θ, ν. A joint law is calibrated if it has these marginals, E[Y | X, V] = X and E[-(2/τ) log (Y / X) | X, V] = V². Schrödinger potentials of a law Q relative to a reference law R are measurable functions f, g, h, Δ, Γ such that dQ/dR = exp(f(X) + g(V) + h(Y) + Δ(X, V) (Y - X) + Γ(X, V) (-(2/τ) log (Y / X) - V²)) almost surely for μ ⊗ θ ⊗ ν. Suppose the smiles pass this test. The mean of X is the mean m₁ of Y, and the mean of V² is the price of the variance swap, -(2/τ) (E[log Y] - E[log X]). Two bounded functions ψ₁(Y), ψ₂(Y) have mean zero, the products of ψ₁(Y) with Y and with -(2/τ) log Y have the means 1 and 0, those of ψ₂(Y) the means 0 and 1, and with m₂ for the mean of -(2/τ) log Y the number 1 + (x - m₁) ψ₁(y) + (-(2/τ) log x + v² - m₂) ψ₂(y) is at least δ > 0 for almost all x, v, y under μ ⊗ θ ⊗ ν. Let R have the null sets of a product measure and let μ ⊗ θ ⊗ ν have finite entropy relative to R. Then exactly one calibrated law has the least entropy relative to R, and it has Schrödinger potentials. For all of them f, g, h are integrable under μ, θ, ν and their integrals add up to the least entropy. Under every calibrated law of finite entropy the gain from Δ and Γ is integrable with conditional mean zero. If R is equivalent to μ ⊗ θ ⊗ ν, the least entropy is the largest value of the dual problem and the potentials attain it (catalogued as MF-OP-004).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.Potentials\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped ENNReal\nopen MathFinLib MathFinLib.SpxVix\n\ntheorem spx_vix_integrable_potentials {τ : ℝ} {μ θ ν : Measure ℝ}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure θ] [IsProbabilityMeasure ν]\n    (hm : IsSmile μ θ ν) {ψ₁ ψ₂ : ℝ → ℝ} {δ : ℝ} (hψ : IsCalibratingWeight τ μ θ ν ψ₁ ψ₂ δ)\n    {R : Measure ((ℝ × ℝ) × ℝ)} [IsProbabilityMeasure R] (hR : IsEquivProd R)\n    (hPR : klDiv ((μ.prod θ).prod ν) R ≠ ∞) :\n    (∃! Q, IsMinEntropy (calibratedLaws τ μ θ ν) R Q) ∧\n    ∀ Q, IsMinEntropy (calibratedLaws τ μ θ ν) R Q →\n      (∃ f g h Δ Γ, IsPotential τ μ θ ν R Q f g h Δ Γ) ∧\n      ∀ f g h Δ Γ, IsPotential τ μ θ ν R Q f g h Δ Γ →\n        Integrable f μ ∧ Integrable g θ ∧ Integrable h ν ∧\n        ∫ x, f x ∂μ + ∫ v, g v ∂θ + ∫ y, h y ∂ν = (klDiv Q R).toReal ∧\n        (∀ Q' ∈ calibratedLaws τ μ θ ν, klDiv Q' R ≠ ∞ →\n          Integrable (dynamicGain τ Δ Γ) Q' ∧ Q'[dynamicGain τ Δ Γ | info] =ᵐ[Q'] 0 ∧\n          Integrable (llr Q R) Q' ∧ ∫ ω, llr Q R ω ∂Q' = (klDiv Q R).toReal) ∧\n        (R ≪ (μ.prod θ).prod ν → ∫ ω, Real.exp (payoff τ f g h Δ Γ ω) ∂R = 1 ∧\n          IsGreatest (dualValues τ μ θ ν R Q) (klDiv Q R).toReal) :=\n  MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials hm hψ hR hPR\n"
+      },
+      "metadata": {
+        "reference": "Nutz and Wiesel, On the Martingale Schrödinger Bridge between Two Distributions (2024), p. 3, for the question; Guyon, Dispersion-constrained martingale Schrödinger problems and the exact joint S&P 500/VIX smile calibration puzzle (Finance and Stochastics 28, 2024), for the entropy problem; Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint, 21 December 2026), for the first answer",
+        "citations": [
+          {
+            "key": "NutzWiesel2024",
+            "locator": "p. 3: joint SPX/VIX calibration is named as open; Assumption 2.1, Remark 2.2 and Theorem 2.4: two marginals"
+          },
+          {
+            "key": "Guyon2024",
+            "locator": "the entropy problem; read were the abstract, the appendices that the publisher shows openly and the author's slides of January 2021"
+          },
+          {
+            "key": "Liu2026SpxVix",
+            "locator": "Theorem 1.1 with (1.5), Proposition 2.2 and Theorem 3.1; preprint"
+          },
+          {
+            "key": "ChenXuZhang2026",
+            "locator": "Proposition 3.6: a martingale with two marginals and a density bounded and bounded away from zero"
+          },
+          {
+            "key": "CarlierMalamutSylvestre2026",
+            "locator": "dual attainment for moment constraints and compact supports"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Liu (2026) has the first answer to the question. The test is the general form of Theorem 1.1 there, where the smiles are compact and ψ is the inverse covariance of (Y, -(2/τ) log Y) applied to its deviation from the mean. Theorem 3.1 there has an exact criterion on the smiles. The hypothesis on R is weaker here; these theorems of Liu ask for a density between two positive constants, and then the potentials are bounded, except for h, which grows at most like 1 + y + |log y|. All hypotheses are on the three smiles and on R; no calibrated law is assumed. The equal means are necessary for calibration (SpxVix.forward_and_varianceSwap_of_mem). The rest of the test is sufficient and not claimed to be necessary; it implies that X stays in a compact interval of positive numbers and that V is bounded (SpxVix.IsCalibratingWeight.exists_ae_mem_Icc). Smiles that pass it exist for every law of Y (mf-spx-vix-small-spread). Not proved: anything for a law of X with unbounded support, and that the gain from Δ and the gain from Γ are integrable one by one; only their sum is. Liu has a criterion for each gain when V may approach zero and X and Y have densities (Theorem 6.1). The dual problem asks for a gain that is integrable under the minimiser only, so it has more candidates than that of Nutz and Wiesel. Lives in MathFinLib/Models/ModelFree/SpxVix/Potentials.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-spx-vix-small-spread",
+      "name": "Smiles of SPX and VIX with a Small Spread Pass the Test for Integrable Potentials",
+      "description": "Let the later index level Y > 0 have a law ν that no two points carry, with a mean m for Y and a mean for log Y, let τ > 0 and 0 < δ < 1, and let v₀ = √((2/τ) (log m - E[log Y])). There are bounded functions ψ₁, ψ₂ and an ε > 0, which depend on ν, τ and δ only, with this property. Let μ and θ be laws of the index X and the volatility index V at the first date, such that X has the mean m, V² has the mean -(2/τ) (E[log Y] - E[log X]), and almost surely |X - m| ≤ ε and |V - v₀| ≤ ε. Then the smiles μ, θ, ν pass the test of mf-spx-vix-integrable-potentials with ψ₁, ψ₂ and δ.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.Potentials\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped ENNReal\nopen MathFinLib MathFinLib.SpxVix\n\ntheorem spx_vix_small_spread {τ : ℝ} {ν : Measure ℝ} [IsProbabilityMeasure ν] (hτ : 0 < τ)\n    (hpos : ∀ᵐ y ∂ν, 0 < y) (h₁ : Integrable (fun y ↦ y) ν) (h₂ : Integrable Real.log ν)\n    (h₃ : ∀ y₁ y₂ : ℝ, ν {y₁, y₂} < 1) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :\n    ∃ (ψ₁ ψ₂ : ℝ → ℝ) (ε : ℝ), 0 < ε ∧ ∀ (μ θ : Measure ℝ) [IsProbabilityMeasure μ]\n      [IsProbabilityMeasure θ], ∫ x, x ∂μ = ∫ y, y ∂ν →\n      ∫ v, v ^ 2 ∂θ = -(2 / τ) * (∫ y, Real.log y ∂ν - ∫ x, Real.log x ∂μ) →\n      (∀ᵐ x ∂μ, |x - ∫ y, y ∂ν| ≤ ε) →\n      (∀ᵐ v ∂θ, |v - √(2 / τ * (Real.log (∫ y, y ∂ν) - ∫ y, Real.log y ∂ν))| ≤ ε) →\n      IsSmile μ θ ν ∧ IsCalibratingWeight τ μ θ ν ψ₁ ψ₂ δ :=\n  MathFinLib.SpxVix.exists_isCalibratingWeight hτ hpos h₁ h₂ h₃ hδ hδ1\n"
+      },
+      "metadata": {
+        "reference": "Nutz and Wiesel, On the Martingale Schrödinger Bridge between Two Distributions (2024), p. 3, for the question; Guyon, Dispersion-constrained martingale Schrödinger problems and the exact joint S&P 500/VIX smile calibration puzzle (Finance and Stochastics 28, 2024), for the entropy problem; Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint, 21 December 2026), for the first answer",
+        "citations": [
+          {
+            "key": "NutzWiesel2024",
+            "locator": "p. 3: joint SPX/VIX calibration is named as open; Assumption 2.1, Remark 2.2 and Theorem 2.4: two marginals"
+          },
+          {
+            "key": "Liu2026SpxVix",
+            "locator": "the example after Theorem 1.1: Y uniform on [1, 4]; preprint"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The number under the root is positive by Jensen's inequality (SpxVix.integral_log_lt_log_integral). No value of ε is given. Laws of X and V with densities that satisfy the hypotheses exist for every ν (SpxVix.exists_smiles_for_integrable_potentials). Lives in MathFinLib/Models/ModelFree/SpxVix/Potentials.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-spx-vix-integrable-potentials-given-law",
+      "name": "Integrable SPX/VIX Potentials When a Calibrated Law Is Given",
+      "description": "Rates are zero, X and Y are the levels of an index at two dates τ apart, V is its volatility index at the first date, and option smiles fix their laws μ, θ, ν. A joint law is calibrated if it has these marginals, E[Y | X, V] = X and E[-(2/τ) log (Y / X) | X, V] = V². Schrödinger potentials of a law Q relative to a reference law R are measurable functions f, g, h, Δ, Γ such that dQ/dR = exp(f(X) + g(V) + h(Y) + Δ(X, V) (Y - X) + Γ(X, V) (-(2/τ) log (Y / X) - V²)) almost surely for μ ⊗ θ ⊗ ν. Let the laws of X and V have no atoms and live on compact intervals of positive numbers, and let Y exceed with positive probability a level that X does not exceed. Let R have the null sets of a product measure, let μ ⊗ θ ⊗ ν have finite entropy relative to R, let Q be the calibrated law of least entropy, and suppose that some calibrated law of finite entropy charges every event that μ ⊗ θ ⊗ ν charges. Then Q has Schrödinger potentials, and for all of them f, g, h are integrable under μ, θ, ν and their integrals add up to the least entropy. Under every calibrated law of finite entropy the gain from Δ and Γ is integrable with conditional mean zero. If R is equivalent to μ ⊗ θ ⊗ ν, the least entropy is the largest value of the dual problem and the potentials attain it.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.Potentials\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped ENNReal\nopen MathFinLib MathFinLib.SpxVix\n\ntheorem spx_vix_integrable_potentials_given_law {τ : ℝ} {μ θ ν : Measure ℝ}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure θ] [IsProbabilityMeasure ν] (hτ : 0 < τ)\n    (hm : IsSmile μ θ ν) [NullSingletonClass μ] [NullSingletonClass θ] {x₀ x₁ v₀ v₁ : ℝ}\n    (hx₀ : 0 < x₀) (hμ : ∀ᵐ x ∂μ, x ∈ Icc x₀ x₁) (hv₀ : 0 < v₀)\n    (hθ : ∀ᵐ v ∂θ, v ∈ Icc v₀ v₁)\n    (hE : ∃ c, (∀ᵐ x ∂μ, x ≤ c) ∧ 0 < ν (Ioi c))\n    {R : Measure ((ℝ × ℝ) × ℝ)} [IsProbabilityMeasure R] (hR : IsEquivProd R)\n    (hPR : klDiv ((μ.prod θ).prod ν) R ≠ ∞) {Q : Measure ((ℝ × ℝ) × ℝ)}\n    (hQ : IsMinEntropy (calibratedLaws τ μ θ ν) R Q)\n    (hQ' : ∃ Q' ∈ calibratedLaws τ μ θ ν, klDiv Q' R ≠ ∞ ∧ (μ.prod θ).prod ν ≪ Q') :\n    (∃ f g h Δ Γ, IsPotential τ μ θ ν R Q f g h Δ Γ) ∧\n    ∀ f g h Δ Γ, IsPotential τ μ θ ν R Q f g h Δ Γ →\n      Integrable f μ ∧ Integrable g θ ∧ Integrable h ν ∧\n      ∫ x, f x ∂μ + ∫ v, g v ∂θ + ∫ y, h y ∂ν = (klDiv Q R).toReal ∧\n      (∀ Q' ∈ calibratedLaws τ μ θ ν, klDiv Q' R ≠ ∞ →\n        Integrable (dynamicGain τ Δ Γ) Q' ∧ Q'[dynamicGain τ Δ Γ | info] =ᵐ[Q'] 0 ∧\n        Integrable (llr Q R) Q' ∧ ∫ ω, llr Q R ω ∂Q' = (klDiv Q R).toReal) ∧\n      (R ≪ (μ.prod θ).prod ν → ∫ ω, Real.exp (payoff τ f g h Δ Γ ω) ∂R = 1 ∧\n        IsGreatest (dualValues τ μ θ ν R Q) (klDiv Q R).toReal) :=\n  MathFinLib.SpxVix.integrable_potentials hτ hm hx₀ hμ hv₀ hθ hE hR hPR hQ hQ'\n"
+      },
+      "metadata": {
+        "reference": "Nutz and Wiesel, On the Martingale Schrödinger Bridge between Two Distributions (2024), p. 3, for the question; Guyon, Dispersion-constrained martingale Schrödinger problems and the exact joint S&P 500/VIX smile calibration puzzle (Finance and Stochastics 28, 2024), for the entropy problem; Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint, 21 December 2026), for the first answer",
+        "citations": [
+          {
+            "key": "NutzWiesel2024",
+            "locator": "p. 3: joint SPX/VIX calibration is named as open; Assumption 2.1, Remark 2.2 and Theorem 2.4: two marginals"
+          },
+          {
+            "key": "Guyon2024",
+            "locator": "the entropy problem; read were the abstract, the appendices that the publisher shows openly and the author's slides of January 2021"
+          },
+          {
+            "key": "Liu2026SpxVix",
+            "locator": "Proposition 2.2 and Theorems 4.1, 5.1 and 6.1; preprint"
+          },
+          {
+            "key": "ChenXuZhang2026",
+            "locator": "Proposition 3.6: a martingale with two marginals and a density bounded and bounded away from zero"
+          },
+          {
+            "key": "CarlierMalamutSylvestre2026",
+            "locator": "dual attainment for moment constraints and compact supports"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. That some calibrated law of finite entropy charges what the product charges is a hypothesis on a joint law and not on the smiles. It is the analogue of Assumption 2.1 of Nutz and Wiesel for two marginals. It is necessary for potentials (mf-spx-vix-potentials-characterisation), and it can fail (mf-spx-vix-no-potentials). Smiles that pass the test of mf-spx-vix-integrable-potentials satisfy it. Liu (2026) has theorems of this form under other hypotheses: R has a density between two positive constants, and either S(X, V) stays in a compact subset of the interior of the convex hull, with bounded potentials, or V may approach zero and the laws of X and Y have densities. Not proved: anything for a law of X with unbounded support, and that the gain from Δ and the gain from Γ are integrable one by one; only their sum is (Liu has a criterion). Lives in MathFinLib/Models/ModelFree/SpxVix/Potentials.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-spx-vix-no-potentials",
+      "name": "Smiles of SPX and VIX without Schrödinger Potentials",
+      "description": "Rates are zero, X and Y are the levels of an index at two dates τ apart, V is its volatility index at the first date, and option smiles fix their laws μ, θ, ν. A joint law is calibrated if it has these marginals, E[Y | X, V] = X and E[-(2/τ) log (Y / X) | X, V] = V². Schrödinger potentials of a law Q relative to a reference law R are measurable functions f, g, h, Δ, Γ such that dQ/dR = exp(f(X) + g(V) + h(Y) + Δ(X, V) (Y - X) + Γ(X, V) (-(2/τ) log (Y / X) - V²)) almost surely for μ ⊗ θ ⊗ ν. For every τ > 0 there are smiles with densities on compact intervals of positive numbers such that, relative to R = μ ⊗ θ ⊗ ν, a calibrated law of least entropy exists and has no Schrödinger potentials. In the example the conditional mean of (Y, -(2/τ) log Y) stays in a compact subset of the interior of the convex hull of its support.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.Counterexamples\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped ENNReal\nopen MathFinLib MathFinLib.SpxVix\n\ntheorem spx_vix_no_potentials {τ : ℝ} (hτ : 0 < τ) :\n    ∃ (μ θ ν : Measure ℝ) (_ : IsProbabilityMeasure μ) (_ : IsProbabilityMeasure θ)\n      (_ : IsProbabilityMeasure ν) (hm : IsSmile μ θ ν),\n      (μ ≪ volume ∧ θ ≪ volume ∧ ν ≪ volume) ∧\n      (∃ a > 0, ∃ b, (∀ᵐ x ∂μ, x ∈ Icc a b) ∧ (∀ᵐ v ∂θ, v ∈ Icc a b) ∧ ∀ᵐ y ∂ν, y ∈ Icc a b) ∧\n      (∃ N, IsCompact N ∧ N ⊆ (problem τ hm).body ∧\n        ∀ᵐ x ∂μ, ∀ᵐ v ∂θ, (problem τ hm).S (x, v) ∈ N) ∧\n      ∃ Q, IsMinEntropy (calibratedLaws τ μ θ ν) ((μ.prod θ).prod ν) Q ∧\n        ¬∃ f g h Δ Γ, IsPotential τ μ θ ν ((μ.prod θ).prod ν) Q f g h Δ Γ :=\n  MathFinLib.SpxVix.exists_isMinEntropy_without_potentials hτ\n"
+      },
+      "metadata": {
+        "reference": "Nutz and Wiesel, On the Martingale Schrödinger Bridge between Two Distributions (2024), p. 3, for the question; Guyon, Dispersion-constrained martingale Schrödinger problems and the exact joint S&P 500/VIX smile calibration puzzle (Finance and Stochastics 28, 2024), for the entropy problem; Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint, 21 December 2026), for the first answer",
+        "citations": [
+          {
+            "key": "NutzWiesel2024",
+            "locator": "p. 3: joint SPX/VIX calibration is named as open; Assumption 2.1, Remark 2.2 and Theorem 2.4: two marginals"
+          },
+          {
+            "key": "Liu2026SpxVix",
+            "locator": "Theorem 3.1: which smiles have an equivalent calibrated law, in the interior case; preprint"
+          },
+          {
+            "key": "BeiglbockJuillet2016",
+            "locator": "the reducible case of a martingale transport; cited from secondary sources"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The obstruction is the reducibility of a martingale transport, due to Beiglböck and Juillet: all calibrated laws cross a level by the same mean distance. Nutz and Wiesel (Remark 2.2) use the same argument for two marginals. The example shows that the constraint on V does not remove it. In the example the smiles of X and Y charge two disjoint intervals each. Smiles that charge one interval are not discussed. If X and V have compact supports and S(X, V) stays in the interior of the convex hull, Theorem 3.1 of Liu (2026) states an exact criterion on the smiles for an equivalent calibrated law. It fails for the smiles of the example, at the call struck at 7/4, so by that theorem no calibrated law is equivalent to the product and no potentials have bounded parts. The example is not in the preprint, and that there are no measurable potentials at all is proved here. Lives in MathFinLib/Models/ModelFree/SpxVix/Counterexamples.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-spx-vix-potentials-not-integrable",
+      "name": "SPX/VIX Potentials Where h Is Not Integrable",
+      "description": "Rates are zero, X and Y are the levels of an index at two dates τ apart, V is its volatility index at the first date, and option smiles fix their laws μ, θ, ν. A joint law is calibrated if it has these marginals, E[Y | X, V] = X and E[-(2/τ) log (Y / X) | X, V] = V². Schrödinger potentials of a law Q relative to a reference law R are measurable functions f, g, h, Δ, Γ such that dQ/dR = exp(f(X) + g(V) + h(Y) + Δ(X, V) (Y - X) + Γ(X, V) (-(2/τ) log (Y / X) - V²)) almost surely for μ ⊗ θ ⊗ ν. For every τ > 0 there are smiles with densities, where V lives on a compact interval of positive numbers and X and Y stay away from zero and are unbounded, such that relative to R = μ ⊗ θ ⊗ ν the calibrated law of least entropy exists and has Schrödinger potentials, and h is not integrable under ν for any choice of them.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SpxVix.Counterexamples\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped ENNReal\nopen MathFinLib MathFinLib.SpxVix\n\ntheorem spx_vix_potentials_not_integrable {τ : ℝ} (hτ : 0 < τ) :\n    ∃ (μ θ ν : Measure ℝ) (_ : IsProbabilityMeasure μ) (_ : IsProbabilityMeasure θ)\n      (_ : IsProbabilityMeasure ν) (_ : IsSmile μ θ ν),\n      (μ ≪ volume ∧ θ ≪ volume ∧ ν ≪ volume) ∧\n      (∃ a > 0, ∃ b, (∀ᵐ x ∂μ, a ≤ x) ∧ (∀ᵐ v ∂θ, v ∈ Icc a b) ∧ ∀ᵐ y ∂ν, a ≤ y) ∧\n      (∀ c, 0 < μ (Ioi c) ∧ 0 < ν (Ioi c)) ∧\n      ∃ Q, IsMinEntropy (calibratedLaws τ μ θ ν) ((μ.prod θ).prod ν) Q ∧\n        (∃ f g h Δ Γ, IsPotential τ μ θ ν ((μ.prod θ).prod ν) Q f g h Δ Γ) ∧\n        ∀ f g h Δ Γ, IsPotential τ μ θ ν ((μ.prod θ).prod ν) Q f g h Δ Γ → ¬Integrable h ν :=\n  MathFinLib.SpxVix.exists_potentials_not_integrable hτ\n"
+      },
+      "metadata": {
+        "reference": "Nutz and Wiesel, On the Martingale Schrödinger Bridge between Two Distributions (2024), p. 3, for the question; Guyon, Dispersion-constrained martingale Schrödinger problems and the exact joint S&P 500/VIX smile calibration puzzle (Finance and Stochastics 28, 2024), for the entropy problem; Liu, Integrable Potentials for Joint SPX and VIX Calibration (preprint, 21 December 2026), for the first answer",
+        "citations": [
+          {
+            "key": "NutzWiesel2024",
+            "locator": "p. 3: joint SPX/VIX calibration is named as open; Assumption 2.1, Remark 2.2 and Theorem 2.4: two marginals"
+          },
+          {
+            "key": "Liu2026SpxVix",
+            "locator": "Theorem 6.1 and section 7.1: another failure, of the gains from Δ and from Γ one by one; preprint"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Since h is not integrable, these smiles do not pass the test of mf-spx-vix-integrable-potentials. Nothing is claimed about the dual problem of the example; in particular it is not proved that its supremum is not attained. The smiles charge infinitely many disjoint intervals. The statement is about the option payoff h(Y), and V stays away from zero. Liu (2026, Theorem 6.1) has another failure: if V approaches zero and 1/V has no mean, then f, g, h and the total gain are integrable, and neither the gain from Δ nor the gain from Γ is. Lives in MathFinLib/Models/ModelFree/SpxVix/Counterexamples.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

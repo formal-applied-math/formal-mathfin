@@ -7833,3 +7833,55 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isMinOn_entropicHedge
+
+/-! ### Schrödinger potentials for joint SPX/VIX calibration (2026-12-23) -/
+
+/-- info: 'MathFinLib.SpxVix.IsPotential' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsPotential
+
+/-- info: 'MathFinLib.SpxVix.IsCalibratingWeight' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsCalibratingWeight
+
+/-- info: 'MathFinLib.exists_measurable_potentials_of_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_measurable_potentials_of_tendsto
+
+/-- info: 'MathFinLib.SpxVix.potentials_tfae' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.potentials_tfae
+
+/-- info: 'MathFinLib.CalibrationProblem.integrable_potentials' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.integrable_potentials
+
+/-- info: 'MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk
+
+/-- info: 'MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials
+
+/-- info: 'MathFinLib.SpxVix.exists_isCalibratingWeight' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_isCalibratingWeight
+
+/-- info: 'MathFinLib.SpxVix.exists_isMinEntropy_without_potentials' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_isMinEntropy_without_potentials
+
+/-- info: 'MathFinLib.SpxVix.exists_potentials_not_integrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SpxVix.exists_potentials_not_integrable

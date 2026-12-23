@@ -443,6 +443,95 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Schrödinger potentials for joint SPX/VIX calibration (2026-12-23)
+
+Seven `full` entries: `mf-spx-vix-integrable-potentials`, `mf-spx-vix-small-spread`,
+`mf-spx-vix-integrable-potentials-given-law`, `mf-spx-vix-potentials-characterisation`,
+`mf-spx-vix-no-potentials` and `mf-spx-vix-potentials-not-integrable` in
+benchmarks/volatility_smile.json, `mf-schrodinger-potentials-optimal-hedge` in
+benchmarks/risk_measures.json. New folders `Pricing/Calibration` and `Models/ModelFree/SpxVix`, and
+four modules in `Probability/Analysis`.
+
+The smiles of an index at two dates and of its volatility index at the first date fix three laws.
+Among the joint laws that fit them, with the two conditional means that the martingale property and
+the definition of the VIX ask for, take the one of least entropy relative to a reference law `R`.
+Guyon uses this law for the joint calibration. Nutz and Wiesel (2024) write that it remains open
+whether its density is the exponential of the payoff of a portfolio of options, index and log
+contracts, with integrable parts (MF-OP-004).
+
+Liu (2026) has the first answer, in a preprint that is public since 21 December 2026. The work here
+was done without knowledge of it. New here are the Lean proof, more reference laws in the theorems
+on integrability (finite entropy of the product relative to `R`, where Liu asks from Proposition 2.2
+on for a density between two positive constants, up to integrable factors of the marginals), the
+general theorem without the hypothesis that the conditional mean stays in a compact set inside the
+convex hull, the setting of any finite-dimensional space, and the two examples. Where both apply,
+the theorems of Liu state more: the potentials are bounded except for `h`, which grows at most like
+`1 + y + |log y|`, and each gain is integrable.
+
+- **A test on the smiles.** The mean of `X` must be the mean of `Y`, and the mean of `V²` the price
+  of the variance swap. This is necessary for calibration. Suppose also that two bounded functions
+  `ψ₁(Y)`, `ψ₂(Y)` with prescribed first moments make an explicit density at least `δ > 0`
+  (`MathFinLib.SpxVix.IsCalibratingWeight`). If the product of the three smiles has finite entropy
+  relative to `R`, and `R` has the null sets of a product measure, then the law of least entropy
+  exists and has potentials, the option payoffs are integrable, the gain from trading at the first
+  date is integrable with conditional mean zero, and the potentials solve the dual problem if `R` is
+  equivalent to the product (`MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials`). No
+  hypothesis asks for a joint law. The test is the general form of Theorem 1.1 of Liu, which has
+  `ψ(y) = Σ⁻¹ (T(y) - b)` for compact smiles.
+- **The test can be passed.** For every law of `Y > 0` that no two points carry, with means of `Y`
+  and `log Y`, all `X` and `V` with the right means and a small enough spread pass it
+  (`MathFinLib.SpxVix.exists_isCalibratingWeight`). How small is not computed. Liu has the example
+  of a uniform law on `[1, 4]`.
+- **When there are potentials.** Let `R` have the null sets of a product measure. Then there are
+  potentials exactly if some calibrated law of finite entropy charges every event that the product
+  of the three smiles charges (`MathFinLib.SpxVix.potentials_tfae`). It does not say when there is
+  such a law, and the parts of its proof are known. Liu (Lemma 2.1) has the step from such a law to
+  potentials for `R` equivalent to the product. The converse is immediate.
+- **Integrable without a small spread.** Let such a law be given, and let the product of the three
+  smiles have finite entropy relative to `R`. Let the smiles of `X` and `V` have no atoms and live
+  on compact intervals of positive numbers, and let `Y` exceed with positive probability a level
+  that `X` does not exceed. Then the potentials are integrable in the same sense
+  (`MathFinLib.SpxVix.integrable_potentials`). That such a law exists is a hypothesis on a joint
+  law. It is the analogue of Assumption 2.1 of Nutz and Wiesel, and it is necessary.
+- **What can go wrong.** There are smiles with densities on compact intervals without any potentials
+  (`MathFinLib.SpxVix.exists_isMinEntropy_without_potentials`). The obstruction is the reducibility
+  of Beiglböck and Juillet, which Nutz and Wiesel (Remark 2.2) use for two marginals; the constraint
+  on the VIX does not remove it. For these smiles Theorem 3.1 of Liu excludes an equivalent
+  calibrated law and potentials with bounded parts; that there are no measurable potentials is
+  proved here. And there are smiles with an index that is unbounded at both dates and a VIX away
+  from zero, for which potentials exist and the option payoff `h(Y)` is never integrable
+  (`MathFinLib.SpxVix.exists_potentials_not_integrable`). That the gain from `Δ` and the gain from
+  `Γ` can fail to be integrable one by one is another failure, and it is due to Liu (Theorem 6.1).
+- **What they are for.** `-1/γ` times the potentials is the best portfolio of an investor with the
+  view `R` and exponential utility, and it is worth the least entropy divided by `γ`
+  (`MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk`). For a martingale with one
+  quoted law this duality is due to Nutz, Wiesel and Zhao (2023).
+
+The characterisation, the test and the integrability are proved for three marginals and a
+conditional mean in a finite-dimensional space (`MathFinLib.CalibrationProblem`); the joint
+calibration is the case of the curve `y ↦ (y, -(2/τ) log y)` in the plane.
+
+Two general results that the proofs use have no entry yet. Limits almost everywhere of sums
+`f(x) + g(v) + h(y) + p(x, v) (T(y) - s₁(x) - s₂(v))` are of this form, if no non-zero affine
+function vanishes almost everywhere along `T`
+(`MathFinLib.exists_measurable_potentials_of_tendsto`). And for a compact set in the interior of the
+convex hull of the support of a law, every point of the set is the mean of a law with a bounded
+density that depends measurably on the point (`MathFinLib.exists_bounded_density`).
+
+Not proved in Lean, and treated by Liu under further assumptions: an exact criterion on the smiles
+(Theorems 3.1 and 4.1), a VIX that may approach zero (Theorem 5.1), and when the gain from the index
+and the gain from the log contracts are integrable one by one (Theorem 6.1, for laws of `X` and `Y`
+with densities: under every calibrated law of finite entropy exactly if `1/V` has a mean; the
+positions of the optimiser exactly if `1/V²` has one).
+
+Not proved: anything for an index with unbounded support at the first date beyond the example; that
+the dual supremum of the second example is not attained. The smiles of both examples charge disjoint
+intervals.
+
+The [worked example](../MathFinLibExamples/Applications/SmileView.lean) is an investor with a view
+of the joint law who trades the three smiles. The view is worth something exactly if it is not
+calibrated.
+
 ### Laws of least relative entropy (2026-12-23)
 
 Three `full` entries: `mf-entropy-projection` and `mf-entropy-moment-constraints` in

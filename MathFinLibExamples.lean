@@ -67,6 +67,7 @@ public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
+public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
@@ -218,6 +219,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random
   part stops at a random time while its drift goes on, as the limit of rebalancing on the dyadic
   dates; and a holding on rational dates for which such sums mislead.
+* `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an
+  index and its volatility index trades three option smiles. The best portfolio is given by the
+  Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative
+  entropy divided by the risk aversion.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,

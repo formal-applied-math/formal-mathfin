@@ -1576,3 +1576,14 @@ public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
 public import MathFinLib.Probability.Laws.Entropy.Bounds
 public import MathFinLib.Probability.Laws.Entropy.Projection
 public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
+-- calibration to three marginals and a conditional mean: the joint SPX/VIX problem
+public import MathFinLib.Probability.Analysis.SeparatedLimits
+public import MathFinLib.Probability.Analysis.PrescribedMean
+public import MathFinLib.Probability.Analysis.SuperlinearWeight
+public import MathFinLib.Probability.Analysis.MarginalIntegrals
+public import MathFinLib.Pricing.Calibration.Problem
+public import MathFinLib.Pricing.Calibration.CalibratedLaws
+public import MathFinLib.Pricing.Calibration.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.Potentials
+public import MathFinLib.Models.ModelFree.SpxVix.BlockLaws
+public import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
