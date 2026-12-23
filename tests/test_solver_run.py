@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from tools.replay import engine
-from tools.solver import pick, run, solve
+from tools.solver import land, pick, run, solve
 from tools.verify import blueprint_issues as bi
 
 
@@ -23,10 +23,10 @@ def read(home, number):
 def world(tmp_path, monkeypatch):
     """No network, no Docker and no model. ``begun`` lists the issues that were started."""
     begun, base = [], "b" * 40
-    monkeypatch.setattr(run, "newest", lambda: base)
-    monkeypatch.setattr(run.desk, "has_image", lambda image: True)
+    monkeypatch.setattr(land, "newest", lambda: base)
+    monkeypatch.setattr(land.desk, "has_image", lambda image: True)
     monkeypatch.setattr(solve, "settled", lambda n: "closed by #924" if n == 873 else "")
-    monkeypatch.setattr(solve, "carry", lambda root, **kw: "ready")
+    monkeypatch.setattr(land, "carry", lambda root: "ready")
 
     def start(root, number, commit, cfg):
         begun.append(number)
@@ -41,6 +41,8 @@ def test_an_open_issue_continues_before_another_one_starts(world):
     put(world.home, 891, phase="check")
     assert world.step() == "#891 ended: ready" and not world.begun
     put(world.home, 891, phase="ready")
+    assert world.step() == "#891 ended: ready" and not world.begun  # finished, and not on today's main yet
+    put(world.home, 891, phase="ready", branch="solver/891")
     assert world.step() == "#604 ended: ready" and world.begun == [604]
 
 
@@ -67,9 +69,9 @@ def test_a_restart_while_the_workspace_was_being_made_loses_nothing(world):
 
 
 def test_faults_without_progress_stop_everything_and_progress_clears_them(world, monkeypatch):
-    def broken(root, **kw):
+    def broken(root):
         raise RuntimeError("Verifier unavailable")
-    monkeypatch.setattr(solve, "carry", broken)
+    monkeypatch.setattr(land, "carry", broken)
     put(world.home, 891)
     for _ in range(3):
         world.step()
@@ -78,19 +80,19 @@ def test_faults_without_progress_stop_everything_and_progress_clears_them(world,
         world.step()
     assert not world.begun
 
-    def half(root, **kw):
+    def half(root):
         put(world.home, 891, turns=2, faults=2)
         broken(root)
-    monkeypatch.setattr(solve, "carry", half)
+    monkeypatch.setattr(land, "carry", half)
     put(world.home, 891, faults=2)
     world.step()
     assert read(world.home, 891)["faults"] == 1
 
 
 def test_a_refused_call_waits_longer_each_time(world, monkeypatch):
-    def refused(root, **kw):
+    def refused(root):
         raise engine.Refused("weekly limit")
-    monkeypatch.setattr(solve, "carry", refused)
+    monkeypatch.setattr(land, "carry", refused)
     put(world.home, 891)
     world.step()
     first = read(world.home, 891)["not_before"] - time.time()
@@ -104,9 +106,9 @@ def test_a_refused_call_waits_longer_each_time(world, monkeypatch):
 
 def test_the_weekly_limit_and_a_stop_file_hold_new_work(world):
     (world.home / "next.txt").write_text("604")
-    put(world.home, 1, phase="ready", usd=60.0)
+    put(world.home, 1, phase="ready", usd=60.0, branch="b")
     put(world.home, 2, phase="blocked", usd=45.0)
-    put(world.home, 3, phase="ready", usd=500.0, started=0)
+    put(world.home, 3, phase="ready", usd=500.0, started=0, branch="b")
     with pytest.raises(run.Idle, match="105.00 of 100 USD"):
         world.step()
     (world.home / "STOP").touch()
@@ -118,7 +120,7 @@ def test_the_weekly_limit_and_a_stop_file_hold_new_work(world):
 def test_a_build_of_main_that_is_missing_is_waited_for(world, monkeypatch):
     def none():
         raise RuntimeError("Main has no successful build")
-    monkeypatch.setattr(run, "newest", none)
+    monkeypatch.setattr(land, "newest", none)
     (world.home / "next.txt").write_text("604")
     with pytest.raises(run.Idle, match="Cannot start the next issue yet"):
         world.step()
@@ -126,11 +128,11 @@ def test_a_build_of_main_that_is_missing_is_waited_for(world, monkeypatch):
 
 def test_only_images_the_runner_fetched_are_deleted(world, monkeypatch):
     removed = []
-    monkeypatch.setattr(run.subprocess, "run", lambda cmd, **kw: (removed.append(cmd[-1]), SimpleNamespace(returncode=0))[1])
+    monkeypatch.setattr(land.subprocess, "run", lambda cmd, **kw: (removed.append(cmd[-1]), SimpleNamespace(returncode=0))[1])
     (world.home / "images.json").write_text(json.dumps(["old", "new"]))
     (world.home / "refs/old").mkdir(parents=True)
-    assert run.sweep(world.home, "new") == ["new"]
-    assert removed == [run.image("old")] and not (world.home / "refs/old").exists()
+    assert land.sweep(world.home, "new") == ["new"]
+    assert removed == [solve.image("old")] and not (world.home / "refs/old").exists()
 
 
 def test_the_picker_never_takes_an_issue_a_stranger_opened(monkeypatch):

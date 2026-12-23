@@ -1,8 +1,8 @@
 # One agent, one issue
 
 `solve` gives one open issue to one long session, checks what it leaves apart from it, and carries each
-finding back to the same session. **It publishes nothing.** A finished issue is a patch, the text of a pull
-request and a reader's verdict in a private folder.
+finding back to the same session. `land` brings the result onto today's main. **Neither publishes anything.** A
+finished issue is a commit, the text of its pull request and a reader's verdict in a private folder.
 
 ```bash
 python3 -m tools.solver.pick ~/solver                      # issues that can be taken now, best first
@@ -40,6 +40,21 @@ timer is a person's decision, because it spends money unattended.
    runs CI's gates and the sealed axiom audit. A refusal goes back to the session with its log.
 3. **Read.** A second agent sees the issue and the statements as Lean elaborated them. It says what is
    missing, and which sentence claims more than is proved. It does not review style or proofs.
+
+4. **Land.** Main moves while the agent works. `run` puts the accepted change on the newest main whose build passed.
+   Where both sides touched the same lines, the session resolves it, with up to 4 USD more if its limit is spent. The
+   verifier and the reader then see the result again, because a merge can break either. After three such moves it
+   stays on the base it has. What is left is one commit on the branch `solver/<issue>` in the issue's folder `pull`.
+
+Then it waits for a person:
+
+```bash
+python3 -m tools.solver.land 604 ~/solver          # the title, the text and the files. Changes nothing
+python3 -m tools.solver.land 604 ~/solver --open   # push the branch and open a draft from your account
+```
+
+The agent writes the text in `PULL.md`, the reader holds it to the statements, and the lines that name the blueprint
+node and close the issue are added by `land`.
 
 Nobody sees a private run, so somebody else may take the issue meanwhile. The solver asks before it starts and
 between turns whether the issue is closed or an open pull request will close it. Say on the issue that you are on it.

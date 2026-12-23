@@ -12,20 +12,15 @@ import sys
 import threading
 import time
 
-from tools.autopilot import desk
 from tools.replay import author, engine, integrate
-from tools.verify import blueprint_issues as bi
-from . import lab, pick, solve
+from . import lab, land, pick, solve
+from .land import Idle
 
 OPEN = ("work", "check", "read")
 FAULTS = 3  # in a row without progress. The cause is then this machine or the verifier, and a person has to look.
 BACKOFF, LONGEST = 900, 6 * 3600  # after the provider refuses a call
-WEEK, FREE_GB = 7 * 86400, 60
+WEEK = 7 * 86400
 FAILURES = (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.SubprocessError)
-
-
-class Idle(Exception):
-    """Nothing can be done now. The reason is printed, and the next call looks again."""
 
 
 def rooms(home: Path) -> list[tuple[Path, dict]]:
@@ -47,47 +42,13 @@ def upcoming(home: Path, auto: bool) -> int:
     raise Idle("No issue is left to take" if auto else f"Nothing is open, and {listed} names no other free issue")
 
 
-def newest() -> str:
-    """The last commit of main whose build passed."""
-    sha = json.loads(subprocess.check_output([
-        "gh", "run", "list", "--repo", bi.REPO, "--workflow", "build.yml", "--branch", "main", "--event", "push",
-        "--status", "success", "--limit", "1", "--json", "headSha"], timeout=300))[0]["headSha"]
-    subprocess.run(["git", "fetch", "--quiet", f"https://github.com/{bi.REPO}.git", sha], cwd=author.REPO, check=True,
-                   timeout=600)
-    return sha
-
-
-def image(base: str) -> str:
-    return f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}"
-
-
-def sweep(home: Path, base: str) -> list[str]:
-    """Delete the images and references this runner fetched and no longer needs. It never touches any other."""
-    ours = home / "images.json"
-    pulled = json.loads(ours.read_text()) if ours.is_file() else []
-    keep = []
-    for old in pulled:
-        gone = old != base and subprocess.run(["docker", "image", "rm", image(old)], capture_output=True,
-                                              timeout=600).returncode == 0
-        if gone:
-            shutil.rmtree(home / "refs" / old, ignore_errors=True)
-        else:
-            keep.append(old)
-    return keep
-
-
 def begin(home: Path, past: list[dict], args: argparse.Namespace) -> Path:
     spent = sum(s["usd"] + s["reader_usd"] for s in past if s.get("started", 0) > time.time() - WEEK)
     if spent >= args.weekly_usd:
         raise Idle(f"{spent:.2f} of {args.weekly_usd:.0f} USD is spent this week")
     number = upcoming(home, args.auto)
-    base, root = newest(), home / str(number)
-    pulled = sweep(home, base)
-    if not desk.has_image(image(base)):
-        if (free := shutil.disk_usage(home).free // 10**9) < FREE_GB:
-            raise Idle(f"Only {free} GB of disk is free, and main's image needs room. The limit is {FREE_GB} GB")
-        pulled.append(base)
-    author.write(home / "images.json", json.dumps(sorted(set(pulled))).encode())
+    base, root = land.newest(), home / str(number)
+    land.make_room(home, base)
     if root.exists():  # this machine stopped while the workspace was being made, and no agent has seen it
         shutil.rmtree(root)
     solve.start(root, number, base, dict(contributor=integrate.MAINTAINER, author=args.author, reader=args.reader,
@@ -100,7 +61,7 @@ def step(home: Path, args: argparse.Namespace) -> str:
     if (home / "STOP").exists():
         raise Idle("STOP is present")
     past = rooms(home)
-    live = [(r, s) for r, s in past if s["phase"] in OPEN]
+    live = [(r, s) for r, s in past if s["phase"] in OPEN or s["phase"] in land.DONE and not s.get("branch")]
     if halted := [str(s["issue"]) for _, s in live if s.get("faults", 0) >= FAULTS]:
         raise Idle(f"#{', #'.join(halted)} failed {FAULTS} times without progress. Read its log, then set faults to 0")
     if live and not (due := [r for r, s in live if s.get("not_before", 0) <= time.time()]):
@@ -111,7 +72,7 @@ def step(home: Path, args: argparse.Namespace) -> str:
         raise Idle(f"Cannot start the next issue yet. {type(e).__name__}: {e}") from e
     before = json.loads((root / "state.json").read_text())
     try:
-        return f"#{root.name} ended: {solve.carry(root)}"
+        return f"#{root.name} ended: {land.carry(root)}"
     except BlockingIOError:
         raise Idle(f"#{root.name} is being worked on by another process") from None
     except engine.Refused as e:

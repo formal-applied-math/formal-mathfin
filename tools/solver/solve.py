@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import fcntl
 import json
 import os
@@ -24,13 +25,18 @@ from tools.verify.mathfinlib_index import strip_comments
 HERE = Path(__file__).resolve().parent
 ENDINGS = ("ready", "partial", "blocked")
 FRONTIER = "docs/blueprint_frontier.toml"
-OWN = {".git", ".lake", "REPORT.md", "scratch", "__pycache__"}  # in the checkout, not in the change
+LETTERS = ("REPORT.md", "PULL.md")
+OWN = {".git", ".lake", *LETTERS, "scratch", "__pycache__"}  # in the checkout, not in the change
 CHECKS, READINGS = 8, 3
 HANDOVER = 1.5  # USD kept back, so that a session that runs out still says where it stands
 HOURS = 8
 # A lemma goes where it belongs, however much depends on that module: an entry takes two seconds to verify again.
 # Unused public declarations are refused by name, so their number says nothing more.
 NO_LIMIT = 10**6
+PULL = """PULL.md is the pull request as the maintainer will post it from their own account, in their own voice. Its first
+line is the title. Then at most 150 words: what is proved, with its exact hypotheses, what is not, and what else the
+change touches. Lowercase, short plain sentences, no headings, no commands you ran, no mention of an AI or of this
+brief. The lines that name the blueprint node and close the issue are added for you."""
 TAG = re.compile(r"\)\]\s+(\S+)")
 VERDICT = {"type": "object", "additionalProperties": False,
            "properties": {"claim": {"type": "string"},
@@ -81,29 +87,43 @@ def assignment(number: int, tree: Path) -> tuple[str, list[str]]:
     return f"# {raw['title']}\n\n{raw['body']}\n{''.join(said)}\n\n## On the blueprint\n\n{nodes}\n", labels
 
 
-def start(root: Path, number: int, base: str, cfg: dict) -> dict:
-    """The whole workspace. The agent edits ``src`` and nothing else in it."""
-    root.mkdir(mode=0o700, parents=True)
-    context = prepare.references(root.parent / "refs", base)
-    src, tools, slot = root / "src", root / "tools", root / "slot"
+def image(base: str) -> str:
+    return f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}"
+
+
+def fresh(number: int) -> str:
+    return f"mathfin-solver-{number}-{uuid.uuid4().hex[:6]}"
+
+
+def checkout(root: Path, base: str) -> None:
+    """The agent's clone, and beside it the untouched base that its change is compared with."""
+    src, original = root / "src", root / "tools/original"
     subprocess.run(["git", "clone", "--quiet", "--no-checkout", author.REPO, src], check=True, timeout=300)
     subprocess.run(["git", "checkout", "--quiet", "--detach", base], cwd=src, check=True, timeout=300)
     subprocess.run(["git", "remote", "remove", "origin"], cwd=src, check=True, timeout=30)
     (src / ".lake").symlink_to("/app/.lake")  # the image's compiled library, inside the container
-    write(src / ".git/info/exclude", "/.lake\n/REPORT.md\n/scratch/\n__pycache__/\n")
-    tools.mkdir()
-    author.snapshot(base, tools / "original")
+    write(src / ".git/info/exclude", "".join(f"/{x}\n" for x in (".lake", *LETTERS, "scratch/")) + "__pycache__/\n")
+    shutil.rmtree(original, ignore_errors=True)
+    original.parent.mkdir(exist_ok=True)
+    author.snapshot(base, original)
+
+
+def start(root: Path, number: int, base: str, cfg: dict) -> dict:
+    """The whole workspace. The agent edits ``src`` and nothing else in it."""
+    root.mkdir(mode=0o700, parents=True)
+    context = prepare.references(root.parent / "refs", base)
+    tools, slot = root / "tools", root / "slot"
+    checkout(root, base)
     for name in ("lean.py", "records.py"):
         shutil.copyfile(author.REPO / "tools/replay" / name, tools / name)
     text, labels = assignment(number, tools / "original")
     write(tools / "issue.md", text)
     (root / "issues.json").write_bytes(prepare.tracker())
-    name = f"mathfin-solver-{number}-{uuid.uuid4().hex[:6]}"
     write(slot / "shell", SHELL, 0o755)
     for tool in ("lake", "lean"):
         write(slot / tool, LEAN.format(tool), 0o755)
-    state = dict(cfg, issue=number, labels=labels, base=base, context=str(context), container=name,
-                 image=f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}", session=str(uuid.uuid4()),
+    state = dict(cfg, issue=number, labels=labels, base=base, context=str(context), container=fresh(number),
+                 image=image(base), session=str(uuid.uuid4()),
                  opened=False, turns=0, usd=0.0, reader_usd=0.0, checks=0, readings=0, started=time.time())
     save(root, state, phase="work", pending=brief(root, state), note=f"#{number} on {base[:8]}")
     return state
@@ -152,7 +172,7 @@ def command(root: Path, state: dict, limit: float) -> list[str]:
 def turn(root: Path, state: dict, limit: float) -> None:
     """Continue the one session. It keeps everything it has read and tried."""
     container(root, state)
-    prompt, n = state["pending"], state["turns"] + 1
+    prompt, n = state.get("news", "") + state["pending"], state["turns"] + 1
     unfinished = root / f"turns/{n}.events"
     if unfinished.is_file():  # the provider or this machine stopped the same turn earlier
         cut = len(list(root.glob(f"turns/{n}.cut*.events"))) + 1
@@ -173,6 +193,7 @@ def turn(root: Path, state: dict, limit: float) -> None:
     if receipt["state"] == "refused":
         raise engine.Refused(receipt["failure"][:300])
     write(root / f"turns/{n}.json", json.dumps(receipt, indent=2, ensure_ascii=False))
+    state.pop("news", None)
     # The client reports the cost of the whole session, not of this turn.
     save(root, state, turns=n, opened=True, usd=round(receipt["cost_usd"] or state["usd"], 2),
          note=f"turn {n}: {receipt['state']}, {receipt['commands']} commands")
@@ -182,6 +203,18 @@ def ending(root: Path) -> str:
     path = root / "src/REPORT.md"
     word = re.match(r"\W*(\w+)", path.read_text()) if path.is_file() and not path.is_symlink() else None
     return word[1].lower() if word and word[1].lower() in ENDINGS else ""
+
+
+def letter(root: Path) -> str:
+    """What is wrong with the text of the pull request, if anything. It goes out under a person's name."""
+    path = root / "src/PULL.md"
+    text = path.read_text().strip() if path.is_file() and not path.is_symlink() else ""
+    title, _, body = text.partition("\n")
+    if not body.strip() or len(title) > 100:
+        return "PULL.md is missing, or it is not a title of at most 100 characters with a text below it."
+    if credit := re.search(r"(?i)\b(claude|anthropic|codex|openai|chatgpt|co-authored-by|an ai)\b", text):
+        return f"PULL.md mentions {credit[0]!r}. It speaks for the maintainer."
+    return ""
 
 
 def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
@@ -308,6 +341,9 @@ overstated: each sentence that says more than is proved, with its file. Leave ou
 The issue:
 {(root / 'tools/issue.md').read_text()}
 
+The text of the pull request, PULL.md, to be held to the statements like the rest of the prose:
+{(root / 'src/PULL.md').read_text() if (root / 'src/PULL.md').is_file() else 'not written yet'}
+
 Existing corpus entries whose text was changed, to be held to their own unchanged code:
 {', '.join(json.loads((out / 'job.json').read_text()).get('reworded', [])) or 'none'}
 
@@ -336,8 +372,8 @@ def finish(root: Path, state: dict, outcome: str) -> None:
     """Leave the change, the text for the pull request and what the reader said. Post nothing."""
     subprocess.run(["docker", "rm", "-f", state["container"]], capture_output=True, timeout=120)
     last = root / f"checks/{state['checks']}"
-    for name, source in (("contribution.patch", last / "verified.patch"), ("REPORT.md", root / "src/REPORT.md"),
-                         ("reading.json", last / "reading.json")):
+    for name, source in (("contribution.patch", last / "verified.patch"), ("reading.json", last / "reading.json"),
+                         *((x, root / "src" / x) for x in LETTERS)):
         if source.is_file() and not source.is_symlink():
             shutil.copyfile(source, root / name)
     save(root, state, phase=outcome, note=f"{state['usd'] + state['reader_usd']:.2f} USD, {state['turns']} turns, {state['checks']} checks")
@@ -348,7 +384,7 @@ def brief(root: Path, state: dict) -> str:
     for key, value in dict(NUMBER=state["issue"], ISSUE=root / "tools/issue.md", TOOLS=root / "tools",
                            CONTEXT=state["context"], CONTRIBUTOR=state["contributor"]).items():
         text = re.sub(rf"\b{key}\b", str(value), text)
-    return text
+    return f"{text}\n{PULL}\n"
 
 
 def settled(number: int) -> str:
@@ -364,6 +400,7 @@ def settled(number: int) -> str:
 
 def solve(root: Path, state: dict) -> str:
     """Work, verify, read, and carry each finding back to the same session."""
+    before = state.get("before", dict(checks=0, readings=0))  # what was spent before main moved
     while state["phase"] in ("work", "check", "read"):
         try:
             taken = "" if state.get("compare") else settled(state["issue"])
@@ -376,7 +413,7 @@ def solve(root: Path, state: dict) -> str:
         word = ending(root)
         if state["phase"] == "work":
             limit = state["limit_usd"] - HANDOVER
-            if state["usd"] >= limit or state["checks"] >= CHECKS:
+            if state["usd"] >= limit or state["checks"] - before["checks"] >= CHECKS:
                 state["pending"] = ("Your budget is used. Stop the work now. Update REPORT.md for whoever continues: what "
                                     "is proved, what is left, what you tried and why it failed.")
                 turn(root, state, state["usd"] + HANDOVER)
@@ -386,6 +423,8 @@ def solve(root: Path, state: dict) -> str:
             word = ending(root)
             if word == "blocked":
                 finish(root, state, "blocked")
+            elif word and (wrong := letter(root)):
+                state["pending"] = f"{wrong} Write it, and change nothing else.\n\n{PULL}"
             elif word:
                 save(root, state, phase="check", note=f"the agent says {word}")
             else:
@@ -393,7 +432,7 @@ def solve(root: Path, state: dict) -> str:
                                     "Continue the work, or write it if you have finished.")
         elif state["phase"] == "check":
             ok, log = check(root, state, word)
-            again = not ok and repeated(root, state["checks"] + 1)
+            again = not ok and state["checks"] > before["checks"] and repeated(root, state["checks"] + 1)
             save(root, state, checks=state["checks"] + 1, phase="read" if ok else "work",
                  note="verified" if ok else "refused: " + log.splitlines()[0][:160],
                  pending=f"The verifier refused the change. Fix the cause and update REPORT.md.\n\n{log}")
@@ -404,7 +443,7 @@ def solve(root: Path, state: dict) -> str:
             if not verdict["overstated"] and (verdict["delivers"] == "all" or
                                               word == "partial" and verdict["delivers"] == "part"):
                 finish(root, state, word)
-            elif state["readings"] >= READINGS:
+            elif state["readings"] - before["readings"] >= READINGS:
                 finish(root, state, "disputed")
             else:
                 save(root, state, phase="work", note="the reading goes back to the agent", pending=(
@@ -415,11 +454,18 @@ def solve(root: Path, state: dict) -> str:
     return state["phase"]
 
 
-def carry(root: Path, **changes) -> str:
-    """Take one issue from wherever it stands to an ending. Only one process works on it at a time."""
+@contextmanager
+def held(root: Path):
+    """The state of one issue. Only one process works on it at a time."""
     with (root / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        return solve(root, json.loads((root / "state.json").read_text()) | changes)
+        yield json.loads((root / "state.json").read_text())
+
+
+def carry(root: Path, **changes) -> str:
+    """Take one issue from wherever it stands to an ending."""
+    with held(root) as state:
+        return solve(root, state | changes)
 
 
 def main() -> int:

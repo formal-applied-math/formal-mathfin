@@ -122,21 +122,22 @@ def test_ready_without_the_tag_or_without_an_entry_goes_back(root):
         solve.job(root, state(), files, set(), "ready")
 
 
-def drive(root, monkeypatch, words, checks=(), readings=(), settled=lambda n: "", **kw):
+def drive(root, monkeypatch, words, verified=(), read=(), settled=lambda n: "", pull="a title\n\nwhat is proved.", **kw):
     """Run the loop with the model, the verifier and the reader replaced by their answers."""
-    words, checks, readings, sent = iter(words), iter(checks), iter(readings), []
+    words, verified, read, sent = iter(words), iter(verified), iter(read), []
 
     def turn(root, st, limit):
         sent.append(st["pending"])
         st.update(turns=st["turns"] + 1, usd=st["usd"] + 1)
+        (root / "src/PULL.md").write_text(pull)
         (root / "src/REPORT.md").write_text(next(words))
 
     def reading(root, st):
         st["readings"] += 1
-        return dict(claim="c", **dict(zip(("delivers", "gaps", "overstated"), next(readings))))
+        return dict(claim="c", **dict(zip(("delivers", "gaps", "overstated"), next(read))))
     monkeypatch.setattr(solve, "turn", turn)
     monkeypatch.setattr(solve, "reading", reading)
-    monkeypatch.setattr(solve, "check", lambda *a: next(checks))
+    monkeypatch.setattr(solve, "check", lambda *a: next(verified))
     monkeypatch.setattr(solve, "settled", lambda n: settled(n))
     monkeypatch.setattr(solve.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=0))
     st = state(**kw)
@@ -208,6 +209,26 @@ def test_a_file_that_only_imports_has_no_author_to_name():
         integrate.check_credit("MathFinLib/X.lean", "module\n", "module\n", integrate.MAINTAINER)
 
 
+@pytest.mark.parametrize("pull, wrong", [("", "missing"), ("only a title", "missing"), ("t" * 101 + "\nbody", "at most 100"),
+                                         ("a title\n\ndrafted with Claude.", "mentions 'Claude'")])
+def test_the_text_that_goes_out_under_a_name_is_looked_at_before_the_check(root, monkeypatch, pull, wrong):
+    end, sent, st = drive(root, monkeypatch, ["ready"] * 9, pull=pull, limit_usd=4.0)
+    assert end == "exhausted" and st["checks"] == 0 and wrong in sent[1]
+
+
+def test_a_paper_about_an_agent_with_a_utility_is_no_credit_to_an_ai(root):
+    solve.write(root / "src/PULL.md", "a title\n\nan agent with exponential utility in the merton model.")
+    assert solve.letter(root) == ""
+
+
+def test_a_result_brought_to_a_newer_main_has_its_checks_again(root, monkeypatch):
+    for n in (8, 9):  # the same change, refused for the first time on the new base
+        solve.write(root / f"checks/{n}/source.patch", "the same change")
+    end, _, st = drive(root, monkeypatch, ["ready"], [(False, "Failed: lint"), (True, "")], [("all", [], [])],
+                       phase="check", checks=8, readings=3, before=dict(checks=8, readings=3))
+    assert end == "ready" and st["checks"] == 10
+
+
 def test_a_spent_budget_leaves_a_handover(root, monkeypatch):
     end, sent, st = drive(root, monkeypatch, [""] * 9, limit_usd=4.0)
     assert end == "exhausted" and len(sent) == 4 and "for whoever continues" in sent[-1]
@@ -222,14 +243,14 @@ def test_a_turn_that_was_cut_off_continues_in_its_own_session(root, monkeypatch)
         calls.append((cmd, input.decode())), stdout.write(b'{"type":"system","subtype":"init"}\n'),
         SimpleNamespace(returncode=0))[2])
     monkeypatch.setattr(engine, "execution", lambda *a: next(answers))
-    st = state(session="s")
+    st = state(session="s", news="Main moved. ")
     with pytest.raises(engine.Refused):
         solve.turn(root, st, 1.0)
-    assert st["turns"] == 0
+    assert st["turns"] == 0 and st["news"]
     solve.turn(root, st, 1.0)
     (first, said), (second, again) = calls
-    assert "--session-id" in first and said == "go"
-    assert "--resume" in second and again.startswith("Your last turn was cut off") and again.endswith("go")
+    assert "--session-id" in first and said == "Main moved. go" and "news" not in st
+    assert "--resume" in second and again.startswith("Your last turn was cut off") and again.endswith("Main moved. go")
     assert (st["turns"], st["usd"], (root / "turns/1.cut1.events").is_file()) == (1, 1.0, True)
 
 
@@ -285,7 +306,7 @@ def test_the_lab_shows_what_was_said_and_nothing_private(tmp_path):
     solve.write(root / "tools/issue.md", "# a title\n\nbody")
     solve.write(root / "src/REPORT.md", "ready\n\n# What is proved\n")
     solve.write(root / "state.json", json.dumps(state(issue=7)))
-    assert lab.build(tmp_path / "home", tmp_path / "out") == 1
+    assert lab.build(tmp_path / "home", tmp_path / "out", preview=True) == 1 and any((tmp_path / "assets").iterdir())
     text = "".join(p.read_text().partition("<main")[2] for p in (tmp_path / "out").iterdir())
     assert all(x in text for x in ("<code>MathFinLib/A.lean</code>", "Two rows are stale", "Our mistake", "What is proved"))
     assert not any(x in text for x in ("secret", "hidden", "/home/me", "a@b.org", str(tmp_path), "<script>alert", 'href="https://e.org'))

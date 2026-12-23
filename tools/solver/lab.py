@@ -150,6 +150,8 @@ def build(home: Path, out: Path, preview: bool = False) -> int:
     rooms = load(home)
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
+    if preview:  # the site brings its own
+        shutil.copytree(ASSETS, out.parent / "assets", dirs_exist_ok=True)
     note = '<p class="lab-note">Private preview, built from the pilot runs. Nothing here is published.</p>' if preview else ""
 
     def put(name: str, title: str, body: str) -> None:
@@ -196,8 +198,6 @@ def main() -> int:
     cli.add_argument("--preview", action="store_true", help="say on every page that it is private, and bring the site's assets")
     args = cli.parse_args()
     print(f"{build(args.home, args.out, args.preview)} rooms in {args.out}")
-    if args.preview:
-        shutil.copytree(ASSETS, args.out.parent / "assets", dirs_exist_ok=True)
     return 0
 
 
