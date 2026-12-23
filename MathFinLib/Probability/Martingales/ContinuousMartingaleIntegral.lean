@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Martingales.DoleansMeasure
+public import MathFinLib.Probability.Martingales.ContinuousBracket
 public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 
@@ -52,30 +52,6 @@ open scoped NNReal ENNReal Topology InnerProductSpace
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {M A : ℝ≥0 → Ω → ℝ}
-
-/-- The elementary integral of a simple process, written out. -/
-theorem simpleIntegral_apply (V : SimpleProcess ℝ 𝓕) (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V X t ω
-      = ∑ p ∈ V.value.support, V.value p ω * (X (min p.2 t) ω - X (min p.1 t) ω) := by
-  simp only [SimpleProcess.integral, ContinuousLinearMap.mul_apply', Finsupp.sum]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  simp only [stoppedProcess, ← WithTop.coe_min, coe_untopA]
-
-/-- **The elementary integral against a martingale is a martingale.** -/
-theorem martingale_simpleIntegral [IsFiniteMeasure P] (hM : Martingale M 𝓕 P)
-    (V : SimpleProcess ℝ 𝓕) :
-    Martingale (SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V M) 𝓕 P := by
-  have e : SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V M
-      = ∑ p ∈ V.value.support,
-        fun t ω ↦ V.value p ω * (M (min p.2 t) ω - M (min p.1 t) ω) := by
-    funext t ω
-    simp only [simpleIntegral_apply, Finset.sum_apply]
-  rw [e]
-  exact Finset.sum_induction _ (fun X ↦ Martingale X 𝓕 P) (fun _ _ ↦ Martingale.add)
-    (martingale_zero _ _ _) fun p hp ↦
-      martingale_mul_increment hM (V.le_of_mem_support_value p hp)
-        (V.measurable_value p).stronglyMeasurable (C := V.valueBound)
-        fun ω ↦ V.value_le_valueBound p ω
 
 /-- On the horizon the elementary integral of a `T`-bounded simple process is the sum over its
 intervals. -/
@@ -285,7 +261,7 @@ include hM hL2
 /-- **The Itô isometry for simple integrands**: `E[(V ● M)_T²] = ∫ V² dν`. -/
 theorem integral_sq_simple (V : TBoundedSP T 𝓕) :
     ∫ ω, (SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V.val M T ω) ^ 2 ∂P
-      = ∫ z, (V.val z.1 z.2) ^ 2 ∂hA.doleans T := by
+      = ∫ z, (V.val z.1 z.2) ^ 2 ∂hA.doleans T P := by
   have hint := hA.integrable (hL2 T).integrable_sq
   have := hA.isFiniteMeasure_doleans T hint
   set S := V.val.value.support with hS
@@ -301,12 +277,12 @@ theorem integral_sq_simple (V : TBoundedSP T 𝓕) :
     (Ioc p.1 p.2).indicator (fun _ ↦ v p z.2) z.1 with hg
   have hgm (p : ℝ≥0 × ℝ≥0) : StronglyMeasurable[𝓕.predictable] (g p) :=
     stronglyMeasurable_predictable_band p.1 p.2 (hvm p)
-  have hgL2 (p : ℝ≥0 × ℝ≥0) : MemLp (g p) 2 (hA.doleans T) :=
+  have hgL2 (p : ℝ≥0 × ℝ≥0) : MemLp (g p) 2 (hA.doleans T P) :=
     MemLp.of_bound (hgm p).aestronglyMeasurable V.val.valueBound (.of_forall fun z ↦
       (norm_indicator_le_norm_self (fun _ ↦ v p z.2) z.1).trans (hvb p z.2))
   have hcov (p) (hp : p ∈ S) (q) (hq : q ∈ S) :
       ∫ ω, v p ω * (M p.2 ω - M p.1 ω) * (v q ω * (M q.2 ω - M q.1 ω)) ∂P
-        = ∫ z, g p z * g q z ∂hA.doleans T := by
+        = ∫ z, g p z * g q z ∂hA.doleans T P := by
     rw [hA.integral_increment_mul_increment hM hL2 (hle p hp) (hle q hq) (hvm p) (hvm q)
       (hvb p) (hvb q)]
     set lo := max p.1 q.1 with hlo
@@ -329,7 +305,7 @@ theorem integral_sq_simple (V : TBoundedSP T 𝓕) :
     change (Ioc lo hi).indicator (fun _ ↦ v p z.2 * v q z.2) z.1 = g p z * g q z
     rw [hI, hg]
     exact Set.inter_indicator_mul (fun _ ↦ v p z.2) (fun _ ↦ v q z.2) z.1
-  have hae : ∀ᵐ z ∂hA.doleans T, (V.val z.1 z.2) ^ 2 = ∑ p ∈ S, ∑ q ∈ S, g p z * g q z := by
+  have hae : ∀ᵐ z ∂hA.doleans T P, (V.val z.1 z.2) ^ 2 = ∑ p ∈ S, ∑ q ∈ S, g p z * g q z := by
     filter_upwards [hA.ae_fst_mem_Ioc_doleans T] with z hz
     have h0 : z.1 ∉ ({⊥} : Set ℝ≥0) := by
       simpa [NNReal.bot_eq_zero] using hz.1.ne'
@@ -340,7 +316,7 @@ theorem integral_sq_simple (V : TBoundedSP T 𝓕) :
           v p ω * (M p.2 ω - M p.1 ω) * (v q ω * (M q.2 ω - M q.1 ω)) ∂P :=
         integral_congr_ae (.of_forall fun ω ↦ by
           simp only [simpleIntegral_horizon, sq, Finset.sum_mul_sum, hS, hv])
-    _ = ∑ p ∈ S, ∑ q ∈ S, ∫ z, g p z * g q z ∂hA.doleans T := by
+    _ = ∑ p ∈ S, ∑ q ∈ S, ∫ z, g p z * g q z ∂hA.doleans T P := by
         have hi (p q : ℝ≥0 × ℝ≥0) : Integrable (fun ω ↦
             v p ω * (M p.2 ω - M p.1 ω) * (v q ω * (M q.2 ω - M q.1 ω))) P :=
           (hXL2 p).integrable_mul (hXL2 q)
@@ -348,8 +324,8 @@ theorem integral_sq_simple (V : TBoundedSP T 𝓕) :
         refine Finset.sum_congr rfl fun p hp ↦ ?_
         rw [integral_finsetSum _ fun q _ ↦ hi p q]
         exact Finset.sum_congr rfl fun q hq ↦ hcov p hp q hq
-    _ = ∫ z, (V.val z.1 z.2) ^ 2 ∂hA.doleans T := by
-        have hi (p q : ℝ≥0 × ℝ≥0) : Integrable (fun z ↦ g p z * g q z) (hA.doleans T) :=
+    _ = ∫ z, (V.val z.1 z.2) ^ 2 ∂hA.doleans T P := by
+        have hi (p q : ℝ≥0 × ℝ≥0) : Integrable (fun z ↦ g p z * g q z) (hA.doleans T P) :=
           (hgL2 p).integrable_mul (hgL2 q)
         rw [integral_congr_ae hae,
           integral_finsetSum _ fun p _ ↦ integrable_finsetSum _ fun q _ ↦ hi p q]
@@ -360,18 +336,18 @@ theorem integral_sq_simple (V : TBoundedSP T 𝓕) :
 omit hM hL2 [IsProbabilityMeasure P] in
 /-- The Doléans measure as a finite measure, when `M_T` is square integrable. -/
 theorem isFiniteMeasure_doleans_of_memLp [IsFiniteMeasure P] (hL2 : ∀ t, MemLp (M t) 2 P) :
-    IsFiniteMeasure (hA.doleans T) :=
+    IsFiniteMeasure (hA.doleans T P) :=
   hA.isFiniteMeasure_doleans T (hA.integrable (hL2 T).integrable_sq)
 
 theorem norm_simpleTerminal (V : TBoundedSP T 𝓕)
-    [IsFiniteMeasure (hA.doleans T)] :
-    ‖simpleTerminal hL2 T V‖ = ‖simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V‖ := by
+    [IsFiniteMeasure (hA.doleans T P)] :
+    ‖simpleTerminal hL2 T V‖ = ‖simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V‖ := by
   have h (ρ : Type _) [MeasurableSpace ρ] (μ : Measure ρ) (f : Lp ℝ 2 μ) :
       ‖f‖ ^ 2 = ∫ x, (f x) ^ 2 ∂μ := by
     rw [← real_inner_self_eq_norm_sq, L2.inner_def]
     exact integral_congr_ae (.of_forall fun x ↦ by simp [sq])
-  have h2 : ‖simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V‖ ^ 2
-      = ∫ z, (V.val z.1 z.2) ^ 2 ∂hA.doleans T := by
+  have h2 : ‖simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V‖ ^ 2
+      = ∫ z, (V.val z.1 z.2) ^ 2 ∂hA.doleans T P := by
     rw [@h (ℝ≥0 × Ω) 𝓕.predictable]
     exact integral_congr_ae ((coeFn_simpleAssemblyOfMeasure T 𝓕 _ V).mono fun z hz ↦ by
       change _ ^ 2 = _ ^ 2
@@ -388,29 +364,29 @@ theorem norm_simpleTerminal (V : TBoundedSP T 𝓕)
 
 omit hM hL2 [IsProbabilityMeasure P] in
 /-- Simple integrands are dense in `L²(ν)`. -/
-theorem denseRange_simple [SFinite P] [IsFiniteMeasure (hA.doleans T)] :
-    DenseRange (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T)) :=
+theorem denseRange_simple [SFinite P] [IsFiniteMeasure (hA.doleans T P)] :
+    DenseRange (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P)) :=
   (dense_span_rectangles T 𝓕 _ (hA.ae_fst_mem_Ioc_doleans T)).mono fun _ hf ↦
     LinearMap.mem_range.1 <| Submodule.span_le.2
       (by rintro _ ⟨a, b, hab, hbT, F, hF, rfl⟩; exact LinearMap.mem_range_self _ _) hf
 
 /-- **The stochastic integral on `(0, T]`** against a square-integrable martingale with bracket
 `A`, on `L²` of the Doléans measure. -/
-noncomputable def integralCLM : Lp ℝ 2 (hA.doleans T) →L[ℝ] Lp ℝ 2 P :=
+noncomputable def integralCLM : Lp ℝ 2 (hA.doleans T P) →L[ℝ] Lp ℝ 2 P :=
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
-  (simpleTerminal hL2 T).extendOfNorm (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T))
+  (simpleTerminal hL2 T).extendOfNorm (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P))
 
 /-- **The Itô isometry**: `‖∫₀ᵀ H dM‖_{L²(P)} = ‖H‖_{L²(ν)}`. -/
-theorem norm_integralCLM (H : Lp ℝ 2 (hA.doleans T)) : ‖hA.integralCLM hL2 T H‖ = ‖H‖ := by
+theorem norm_integralCLM (H : Lp ℝ 2 (hA.doleans T P)) : ‖hA.integralCLM hL2 T H‖ = ‖H‖ := by
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
   exact LinearMap.norm_extendOfNorm_eq_of_isometry (hA.denseRange_simple T)
     (fun V ↦ hA.norm_simpleTerminal hM hL2 T V) H
 
 /-- On a simple integrand the integral is the elementary one. -/
-theorem integralCLM_simple [IsFiniteMeasure (hA.doleans T)] (V : TBoundedSP T 𝓕) :
-    hA.integralCLM hL2 T (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V)
+theorem integralCLM_simple [IsFiniteMeasure (hA.doleans T P)] (V : TBoundedSP T 𝓕) :
+    hA.integralCLM hL2 T (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V)
       =ᵐ[P] SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V.val M T := by
-  have h : hA.integralCLM hL2 T (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V)
+  have h : hA.integralCLM hL2 T (simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V)
       = simpleTerminal hL2 T V :=
     LinearMap.extendOfNorm_eq (hA.denseRange_simple T)
       ⟨1, fun W ↦ by rw [one_mul]; exact (hA.norm_simpleTerminal hM hL2 T W).le⟩ V
@@ -425,14 +401,14 @@ include hc
 
 /-- There is a continuous martingale, started at `0` and constant after `T`, whose terminal value
 is `∫₀ᵀ H dM`. -/
-theorem exists_integralProcess (H : Lp ℝ 2 (hA.doleans T)) :
+theorem exists_integralProcess (H : Lp ℝ 2 (hA.doleans T P)) :
     ∃ N : ℝ≥0 → Ω → ℝ, Martingale N 𝓕 P ∧ (∀ ω, Continuous fun t ↦ N t ω) ∧
       (∀ t ω, N (min t T) ω = N t ω) ∧ (∀ t, MemLp (N t) 2 P) ∧ (∀ ω, N 0 ω = 0) ∧
       N T =ᵐ[P] hA.integralCLM hL2 T H := by
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
   -- simple integrands converging fast to `H`
   have happ (n : ℕ) : ∃ V : TBoundedSP T 𝓕,
-      ‖H - simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) V‖ < (1 / 2) ^ n := by
+      ‖H - simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) V‖ < (1 / 2) ^ n := by
     obtain ⟨V, hV⟩ := (hA.denseRange_simple T).exists_dist_lt H (ε := (1 / 2) ^ n) (by positivity)
     exact ⟨V, by rwa [dist_eq_norm] at hV⟩
   choose V hV using happ
@@ -474,7 +450,7 @@ theorem exists_integralProcess (H : Lp ℝ 2 (hA.doleans T)) :
   -- identify the terminal value as the limit in `L²`
   have h1 : Tendsto (fun n ↦ simpleTerminal hL2 T (V n)) atTop
       (𝓝 (hA.integralCLM hL2 T H)) := by
-    have hH : Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T) (V n)) atTop
+    have hH : Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) (V n)) atTop
         (𝓝 H) := by
       refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
         (fun n ↦ (norm_sub_rev _ _).le.trans (hV n).le)
@@ -503,10 +479,10 @@ theorem exists_integralProcess (H : Lp ℝ 2 (hA.doleans T)) :
   exact (hNL2 T).coeFn_toLp.symm
 
 /-- The integral `t ↦ ∫₀ᵗ H dM` for `t ≤ T`, constant after `T`: a continuous martingale. -/
-noncomputable def integralProcess (H : Lp ℝ 2 (hA.doleans T)) : ℝ≥0 → Ω → ℝ :=
+noncomputable def integralProcess (H : Lp ℝ 2 (hA.doleans T P)) : ℝ≥0 → Ω → ℝ :=
   (hA.exists_integralProcess hM hL2 T hc H).choose
 
-variable (H : Lp ℝ 2 (hA.doleans T))
+variable (H : Lp ℝ 2 (hA.doleans T P))
 
 theorem martingale_integralProcess : Martingale (hA.integralProcess hM hL2 T hc H) 𝓕 P :=
   (hA.exists_integralProcess hM hL2 T hc H).choose_spec.1
@@ -547,11 +523,11 @@ theorem isBracket_brownian [IsProbabilityMeasure P] (hB : IsFilteredPreBrownian 
 /-- **For Brownian motion the integral against it is the Itô integral** `itoIntegralCLMT`. -/
 theorem integralCLM_brownian [IsProbabilityMeasure P] (hB : IsFilteredPreBrownian B 𝓕 P)
     (hL2 : ∀ t, MemLp (B t) 2 P) (hBm : Martingale B 𝓕 P) (T : ℝ≥0)
-    (H : Lp ℝ 2 ((isBracket_brownian hB).doleans T))
-    (H' : Lp ℝ 2 (trimMeasureT (μ := P) T 𝓕)) (h : ⇑H =ᵐ[(isBracket_brownian hB).doleans T] ⇑H') :
+    (H : Lp ℝ 2 ((isBracket_brownian hB).doleans T P))
+    (H' : Lp ℝ 2 (trimMeasureT (μ := P) T 𝓕)) (h : ⇑H =ᵐ[(isBracket_brownian hB).doleans T P] ⇑H') :
     (isBracket_brownian hB).integralCLM hL2 T H
       = FilteredIto.CommonIntegral.itoIntegralCLMT hB T H' := by
-  have hν : (isBracket_brownian hB).doleans T = trimMeasureT (μ := P) T 𝓕 :=
+  have hν : (isBracket_brownian hB).doleans T P = trimMeasureT (μ := P) T 𝓕 :=
     (isBracket_brownian hB).doleans_eq_trimMeasureT T fun _ _ ↦ rfl
   have key : ∀ (ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable) (e : ν = trimMeasureT (μ := P) T 𝓕)
       (I : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 P) [IsFiniteMeasure ν],

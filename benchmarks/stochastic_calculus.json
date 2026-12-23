@@ -2323,7 +2323,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Continuous semimartingales only; no jumps. The integrand is bounded along a localizing sequence of stopping times."
+        "formalization_scope": "Continuous semimartingales only; the integral for semimartingales with jumps is entry sc-general-semimartingale-integral. The integrand is bounded along a localizing sequence of stopping times."
       }
     },
     {
@@ -2345,6 +2345,101 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Dyadic grids only. Local boundedness on (0, t] is part of Y being the integral of h; the value of h at 0 is not restricted. No claim is made for general predictable integrands, for which left-point sums can fail."
+      }
+    },
+    {
+      "id": "sc-local-martingale-integrator",
+      "name": "Every Càdlàg Local Martingale Is an Integrator",
+      "description": "Let M be an adapted local martingale with càdlàg paths, at every scenario, for a finite measure P, on any filtration. For each T there is a finite measure ν on the predictable sets such that, for every bound c and every ε > 0, there is a δ > 0 with this property: if V is a simple predictable process with |V| ≤ c and the mean of |V| under ν is at most δ, then the probability that the supremum over t ≤ T of |∫₀ᵗ V dM| reaches ε is at most ε. M may jump and need not be locally square integrable.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegrator\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem local_martingale_integrator [IsFiniteMeasure P] {M : ℝ≥0 → Ω → ℝ}\n    (hM : IsLocalMartingale M 𝓕 P) (ha : StronglyAdapted 𝓕 M) (hc : ∀ ω, IsCadlag (M · ω))\n    (T : ℝ≥0) : ∃ ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable, @IsFiniteMeasure _ 𝓕.predictable ν ∧\n      ∀ (c : ℝ) (ε : ℝ≥0∞), 0 < ε → ∃ δ : ℝ≥0∞, 0 < δ ∧ ∀ V : SimpleProcess ℝ 𝓕,\n        (∀ t ω, |V t ω| ≤ c) → ∫⁻ z, ‖V z.1 z.2‖ₑ ∂ν ≤ δ →\n          P {ω | ε ≤ supUpTo T (simpleInt V M) ω} ≤ ε := by\n  obtain ⟨ν, hν⟩ := IsIntegrator.control (isIntegrator_of_isLocalMartingale hM ha hc) T\n  exact ⟨ν, hν.finite, hν.small⟩\n"
+      },
+      "metadata": {
+        "reference": "In the spirit of Bichteler, Stochastic integration and L^p-theory of semimartingales (Annals of Probability 9, 1981), and Métivier and Pellaumail, Mesures stochastiques à valeurs dans des espaces L_0 (Z. Wahrscheinlichkeitstheorie verw. Gebiete 40, 1977); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "Bichteler1981",
+            "locator": "cited for the approach through integrators; the paper was not read"
+          },
+          {
+            "key": "MetivierPellaumail1977",
+            "locator": "cited for the approach through measures on the predictable sets; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The process is a local martingale in the sense of BrownianMotion: stopped at the times of a localizing sequence it is a martingale with càdlàg paths. For a martingale M the measure ν is the Doléans measure of the submartingale √(1 + M²), and the bound is a maximal inequality for the transforms of a discrete martingale. The theorem of Bichteler and Dellacherie, that every process with this property is a semimartingale, is not proved. Lives in MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean and SubmartingaleDoleans.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-general-semimartingale-integral",
+      "name": "The Stochastic Integral Against a Semimartingale with Jumps",
+      "description": "(i) Let P be a finite measure, 𝓕 a filtration complete for P, and X = X₀ + M + A a semimartingale: M is a local martingale with càdlàg paths and A an adapted càdlàg process with paths of locally bounded variation. Both may jump. Then X has an integral H ↦ ∫ H dX of the locally bounded predictable processes: its values are adapted and càdlàg, it is linear, it equals the elementary sum on simple integrands, and it is continuous under dominated convergence, uniformly on bounded time intervals in probability. Any two maps with these properties give indistinguishable processes. (ii) For every map I with these properties and every time t, the map H ↦ I(H)ₜ, extended to the processes which are indistinguishable from a predictable locally bounded one, is a stochastic integral for X stopped at t in the sense of BrownianMotion's IsStochasticIntegral: it extends the elementary integral, is linear and continuous in measure under dominated convergence, and agrees with every other map with these rules on the common domain.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.Integral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem general_semimartingale_integral [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} (hX : IsSemimartingale 𝓕 P X) :\n    ∃ I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ, IsIntegralOperator 𝓕 P X I ∧\n      ∀ J, IsIntegralOperator 𝓕 P X J → ∀ H, StronglyMeasurable[𝓕.predictable] H →\n        IsLocallyBounded 𝓕 P H → ∀ᵐ ω ∂P, ∀ t, J H t ω = I H t ω :=\n  IsSemimartingale.exists_isIntegralOperator hX\n\ntheorem general_semimartingale_integral_at_time [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (t : ℝ≥0) : ∃ J : (ℝ≥0 → Ω → ℝ) → Ω → ℝ,\n      IsStochasticIntegral P (fun s ↦ X (min s t)) 𝓕 J\n        {H | ∃ G : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] G ∧ IsLocallyBounded 𝓕 P G ∧\n          ∀ᵐ ω ∂P, ∀ s, H s ω = G (s, ω)} ∧\n      ∀ G : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] G → IsLocallyBounded 𝓕 P G →\n        J (fun s ω ↦ G (s, ω)) =ᵐ[P] I G t :=\n  IsIntegralOperator.isStochasticIntegral hI t\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005); in the spirit of Bichteler, Stochastic integration and L^p-theory of semimartingales (Annals of Probability 9, 1981), and Métivier and Pellaumail, Mesures stochastiques à valeurs dans des espaces L_0 (Z. Wahrscheinlichkeitstheorie verw. Gebiete 40, 1977)",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          },
+          {
+            "key": "Bichteler1981",
+            "locator": "cited for the approach through integrators; the paper was not read"
+          },
+          {
+            "key": "MetivierPellaumail1977",
+            "locator": "cited for the approach through measures on the predictable sets; the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration contains the null sets; it need not be right-continuous. A process is locally bounded when it is bounded on (0, ρₙ] along stopping times ρₙ increasing to infinity. These are stopping times of 𝓕, so without right-continuity a predictable process with bounded paths need not be locally bounded. Integrands which are not locally bounded are outside the statement, and so is Itô's formula with jumps. It is not shown that ∫ H dM is a local martingale when M jumps. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and IntegralOperator.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-semimartingale-integral-decomposition",
+      "name": "The Integral Against a Semimartingale from Its Parts",
+      "description": "Let 𝓕 be complete for P and let H be predictable and locally bounded. (i) For a finite measure P, if X = X₀ + M + A with A adapted, càdlàg and of locally bounded variation, started at 0, then almost surely, at all times, ∫ H dX is the sum of ∫ H dM and the Stieltjes integral of H against A along the paths, for any integrals against X and M. (ii) If X = A is itself such a process, with P finite, then almost surely, for all t ≤ T, ∫₀ᵗ H dX is the integral of H over (0, t] against the vector measure of the path stopped at T. (iii) For a probability measure P and a continuous semimartingale X, a process is the integral of H against X built from the bracket and the Stieltjes integral if and only if it is adapted, has continuous paths and is indistinguishable from ∫ H dX.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.Integral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [𝓕.IsComplete P] {X M A : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {H : ℝ≥0 × Ω → ℝ}\n\ntheorem integral_eq_add_stieltjes [IsFiniteMeasure P] (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P M J) (hA : IsCadlagFiniteVariation 𝓕 A)\n    (h : ∀ t ω, X t ω = X 0 ω + M t ω + A t ω) (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) :\n    ∀ᵐ ω ∂P, ∀ t, I H t ω = J H t ω + hA.integral H t ω :=\n  IsIntegralOperator.ae_eq_add_integral hI hJ hA h hH hb\n\ntheorem integral_eq_vectorMeasure [IsFiniteMeasure P] (hI : IsIntegralOperator 𝓕 P A I)\n    (hA : IsCadlagFiniteVariation 𝓕 A) (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : ∀ᵐ ω ∂P, ∀ T, ∀ t ≤ T, I H t ω\n      = ∫ᵛ s in Set.Ioc 0 t, H (s, ω) ∂•(hA.boundedVariationOn_stopped T ω).vectorMeasure :=\n  IsIntegralOperator.ae_eq_setIntegral_vectorMeasure hI hA hH hb\n\ntheorem integral_continuous_iff [IsProbabilityMeasure P]\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M A) (hI : IsIntegralOperator 𝓕 P X I)\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) (Y : ℝ≥0 → Ω → ℝ) :\n    IsSemimartingaleIntegral 𝓕 P X H Y ↔ StronglyAdapted 𝓕 Y ∧ (∀ ω, Continuous (Y · ω)) ∧\n      ∀ᵐ ω ∂P, ∀ t, Y t ω = I H t ω :=\n  IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff hX hI hH hb\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005); Revuz and Yor, Continuous Martingales and Brownian Motion, IV.2, for the continuous case",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "IV.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The integrals against X and against M are any maps with the properties of entry sc-general-semimartingale-integral. The Stieltjes integral over (0, t] is taken against the total variation of the path and against the variation minus the path. On paths along which H is not bounded on bounded time intervals, which have probability zero, its value has no meaning. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and MathFinLib/Probability/Martingales/FiniteVariationIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

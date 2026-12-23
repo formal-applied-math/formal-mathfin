@@ -1,44 +1,73 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Probability.Martingales.DoleansMeasure
-public import MathFinLib.Probability.Martingales.StochasticIntegral
+public import MathFinLib.Probability.Martingales.ContinuousBracket
 public import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
+public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
+public import Mathlib.MeasureTheory.VectorMeasure.IntegrationByParts
+public import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
+public import Mathlib.Order.SuccPred.IntervalSucc
 
 /-!
 # The integral against a finite-variation process
 
-For a continuous adapted process `F` with paths of locally bounded variation, started at `0`, and
-a predictable `H` bounded on bounded time intervals, `∫₀ᵗ H dF` is defined path by path as the
-difference of the Lebesgue–Stieltjes integrals against the total variation `V` of `F` and against
-`V − F`. Any other way of writing `F` as a difference of increasing processes gives the same
-integral. It is linear in `H`, adapted, continuous in `t`, of locally bounded variation, equal to
-the elementary integral on simple integrands, and continuous under dominated convergence.
+For an adapted càdlàg process `A` with paths of locally bounded variation, started at `0`, and a
+predictable `H` bounded on bounded time intervals, `∫ H dA` over `(0, t]` is defined path by path as
+the difference of the Lebesgue–Stieltjes integrals against the total variation `V` of `A` and
+against `V − A`. The paths may jump. Any other way of writing `A` as a difference of increasing
+processes gives the same integral. It is linear in `H`, adapted, càdlàg in `t` with the jumps
+`H ΔA`, of locally bounded variation, equal to the elementary integral on simple integrands, and
+continuous under dominated convergence. If the paths of the process are continuous, so are those of
+the integral.
+
+* **`A` is an integrator** for every finite measure `P`. The finite measure
+  `ν(S) = E[∫_{(0,T]} 1_S |dA| / (1 + V_T)]` controls `A` on `[0, T]`: the supremum of `|∫ H dA|` up
+  to `T` is at most `∫ |H| |dA|`, and `V_T` is bounded outside a set of small probability.
+* **The integral along the paths is the integral against `A`** in the sense of `IsIntegralOperator`,
+  for a finite measure and a complete filtration. A locally bounded `H` is bounded on bounded time
+  intervals along almost every path. On the other paths the integral is set to `0`, and completeness
+  makes the result adapted.
+* **The vector measure of a path.** A path stopped at `T` has bounded variation, and `∫ H dA` is the
+  integral of `H` against its vector measure (`BoundedVariationOn.vectorMeasure`).
 
 ## Main definitions
 
-* `IsIncreasingProcess.pathIntegral`: `∫ H(s, ω) dA_s(ω)` over `(0, t]`.
-* `IsFiniteVariationProcess`: continuous, adapted, of locally bounded variation, started at `0`.
-* `IsFiniteVariationProcess.integral`: the pathwise integral `∫₀ᵗ H dF`.
+* `IsCadlagFiniteVariation`: adapted, càdlàg, of locally bounded variation, started at `0`.
+* `IsCadlagFiniteVariation.integral`: the pathwise integral `∫_{(0,t]} H dA`.
+* `IsCadlagFiniteVariation.controlMeasure`: the measure `ν` above.
+* `IsCadlagFiniteVariation.stieltjesOperator`: the integral, set to `0` along the paths on which `H`
+  is unbounded on a bounded time interval.
+* `IsFiniteVariationProcess`: the processes of finite variation with continuous paths.
 
 ## Main results
 
-* `IsFiniteVariationProcess.integral_eq_sub`: independence of the decomposition of `F`.
-* `IsFiniteVariationProcess.integral_simple`: on simple integrands it is the elementary sum.
-* `IsFiniteVariationProcess.tendsto_measure_integral_sub`: dominated convergence, uniformly on
-  `[0, T]` in probability.
+* `IsCadlagFiniteVariation.integral_eq_sub`: independence of the decomposition of `A`.
+* `IsCadlagFiniteVariation.integral_simple`: on simple integrands it is the elementary sum.
+* `IsCadlagFiniteVariation.eNorm_integral_le`: `|∫ H dA| ≤ ∫ |H| |dA|`.
+* `IsCadlagFiniteVariation.integral_sub_leftLim`, `IsCadlagFiniteVariation.integral_of_single_jump`:
+  the jumps of the integral, and the integral against a path which jumps once.
+* `IsCadlagFiniteVariation.isIntegrator`, `IsCadlagFiniteVariation.isIntegralOperator`: a process of
+  finite variation is an integrator, and its integral is the Stieltjes integral.
+* `IsCadlagFiniteVariation.tendstoUcp_integral`: dominated convergence, uniformly on bounded time
+  intervals in probability.
+* `IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq`: the integral against the vector measure.
+* `IsFiniteVariationProcess.continuous_integral`: the integral against a continuous process is
+  continuous.
 
 ## References
 
-* [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], IV.1
+* [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], chapter 0, §4, and
+  IV.1
+* [P. Protter, *Stochastic Integration and Differential Equations*][Protter2005], chapter II
 
 ## Tags
 
-finite variation, Lebesgue–Stieltjes integral, semimartingale, predictable integrand, MSC 60H05
+finite variation, Lebesgue–Stieltjes integral, semimartingale, predictable integrand, càdlàg, jumps,
+integrator, vector measure, MSC 60H05, MSC 60G07, MSC 28A25
 -/
 
 @[expose] public section
@@ -46,173 +75,740 @@ finite variation, Lebesgue–Stieltjes integral, semimartingale, predictable int
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
+open IsCadlagIncreasing (mass mass_ne_zero mass_ne_top)
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {A B C F : ℝ≥0 → Ω → ℝ} {H G : ℝ≥0 × Ω → ℝ}
 
-/-- `H` is bounded on every bounded time interval along the path `ω`. -/
-def IsPathBounded (H : ℝ≥0 × Ω → ℝ) (ω : Ω) : Prop :=
-  ∀ T : ℝ≥0, ∃ c : ℝ, ∀ s ∈ Ioc 0 T, |H (s, ω)| ≤ c
+/-- `A` has **finite variation**, jumps allowed: adapted, started at `0`, with càdlàg paths which
+have bounded variation on bounded time intervals. -/
+structure IsCadlagFiniteVariation (𝓕 : Filtration ℝ≥0 mΩ) (A : ℝ≥0 → Ω → ℝ) : Prop where
+  adapted : StronglyAdapted 𝓕 A
+  cadlag : ∀ ω, IsCadlag (A · ω)
+  zero : ∀ ω, A 0 ω = 0
+  boundedVariation : ∀ ω, LocallyBoundedVariationOn (A · ω) univ
 
-theorem IsPathBounded.add {ω : Ω} (hH : IsPathBounded H ω) (hG : IsPathBounded G ω) :
-    IsPathBounded (H + G) ω := fun T ↦ by
-  obtain ⟨c, hc⟩ := hH T
-  obtain ⟨c', hc'⟩ := hG T
-  exact ⟨c + c', fun s hs ↦ (abs_add_le _ _).trans (add_le_add (hc s hs) (hc' s hs))⟩
+/-- The variation of a right-continuous path of locally bounded variation is right-continuous. -/
+theorem isRightContinuous_variationOnFromTo {g : ℝ≥0 → ℝ} (hg : IsRightContinuous g)
+    (hbv : LocallyBoundedVariationOn g univ) (a : ℝ≥0) :
+    IsRightContinuous (variationOnFromTo g univ a) := fun x ↦ by
+  set b := min a x
+  set s := Icc b (max a x + 1)
+  have hx : x ∈ s := ⟨min_le_right _ _, (le_max_right _ _).trans le_self_add⟩
+  have ha : a ∈ s := ⟨min_le_left _ _, (le_max_left _ _).trans le_self_add⟩
+  have hs : BoundedVariationOn g s := by
+    simpa only [univ_inter] using hbv b (max a x + 1) (mem_univ _) (mem_univ _)
+  have h := hs.continuousWithinAt_variationOnFromTo_inter_Ici ha hx
+    ((continuousWithinAt_Ioi_iff_Ici.1 (hg x)).mono inter_subset_right)
+  have hsx : s ∈ 𝓝[Ioi x] x := by
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+      (Iio_mem_nhds ((le_max_right a x).trans_lt (lt_add_one _)))] with t h1 h2
+    exact ⟨(min_le_right _ _).trans (le_of_lt h1), le_of_lt h2⟩
+  have e {t : ℝ≥0} (ht : t ∈ s) : variationOnFromTo g s a t = variationOnFromTo g univ a t := by
+    simp only [variationOnFromTo, univ_inter]
+    rw [inter_eq_self_of_subset_right (Icc_subset_Icc ha.1 ht.2),
+      inter_eq_self_of_subset_right (Icc_subset_Icc ht.1 ha.2)]
+  have h2 : ContinuousWithinAt (variationOnFromTo g s a) (Ioi x) x := by
+    refine h.mono_of_mem_nhdsWithin ?_
+    exact inter_mem hsx (mem_of_superset self_mem_nhdsWithin fun t ht ↦ le_of_lt ht)
+  exact h2.congr_of_eventuallyEq (mem_of_superset hsx fun t ht ↦ (e ht).symm) (e hx).symm
 
-/-- A locally bounded integrand is bounded on bounded time intervals along almost every path. -/
-theorem IsLocallyBounded.ae_isPathBounded (hH : IsLocallyBounded 𝓕 P H) :
-    ∀ᵐ ω ∂P, IsPathBounded H ω := by
-  obtain ⟨ρ, c, hρ, hb⟩ := hH
-  filter_upwards [hρ.tendsto_top] with ω hω T
-  obtain ⟨n, hn⟩ := (hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))).exists
-  exact ⟨c n, fun s hs ↦ hb n ω s hs.1 ((WithTop.coe_le_coe.2 hs.2).trans hn.le)⟩
+/-- The deterministic process which jumps by `x ≥ 0` at the time `a > 0` is increasing. -/
+theorem isCadlagIncreasing_single_jump (𝓕 : Filtration ℝ≥0 mΩ) {a : ℝ≥0} (ha : 0 < a) {x : ℝ}
+    (hx : 0 ≤ x) : IsCadlagIncreasing 𝓕 fun (t : ℝ≥0) (_ : Ω) ↦ if a ≤ t then x else 0 where
+  adapted _ := stronglyMeasurable_const
+  rightContinuous _ s := by
+    refine (continuousWithinAt_const (b := if a ≤ s then x else 0)).congr_of_eventuallyEq ?_ rfl
+    rcases le_or_gt a s with h | h
+    · filter_upwards [self_mem_nhdsWithin] with r (hr : s < r)
+      rw [ite_eq_left h, ite_eq_left (h.trans hr.le)]
+    · filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds h)] with r (hr : r < a)
+      rw [ite_eq_right h.not_ge, ite_eq_right hr.not_ge]
+  zero _ := ite_eq_right ha.not_ge
+  mono _ r s hrs := by
+    by_cases h : a ≤ r
+    · simp only [ite_eq_left h, ite_eq_left (h.trans hrs), le_refl]
+    · simp only [ite_eq_right h]
+      exact ite_nonneg hx le_rfl
 
-namespace IsIncreasingProcess
+/-- **A process which jumps once has finite variation**: an adapted process whose path is `0` before
+the time `a ω > 0` and `c ω` from `a ω` on. -/
+theorem isCadlagFiniteVariation_of_single_jump (hA : StronglyAdapted 𝓕 A) {a : Ω → ℝ≥0}
+    (ha : ∀ ω, 0 < a ω) {c : Ω → ℝ} (h : ∀ t ω, A t ω = if a ω ≤ t then c ω else 0) :
+    IsCadlagFiniteVariation 𝓕 A := by
+  have hp (ω : Ω) := isCadlagIncreasing_single_jump 𝓕 (ha ω) (le_max_right (c ω) 0)
+  have hn (ω : Ω) := isCadlagIncreasing_single_jump 𝓕 (ha ω) (le_max_right (-c ω) 0)
+  have e (ω : Ω) : (A · ω) = fun t ↦
+      (if a ω ≤ t then max (c ω) 0 else 0) - if a ω ≤ t then max (-c ω) 0 else 0 := by
+    funext t
+    rw [h]
+    split_ifs
+    · exact (max_zero_sub_max_neg_zero_eq_self _).symm
+    · exact (sub_zero 0).symm
+  refine ⟨hA, fun ω ↦ ?_, fun ω ↦ ?_, fun ω ↦ ?_⟩
+  · rw [e]
+    exact ((hp ω).cadlag ω).sub ((hn ω).cadlag ω)
+  · rw [h, ite_eq_right (ha ω).not_ge]
+  · rw [e]
+    exact locallyBoundedVariationOn_sub (((hp ω).mono ω).monotoneOn _).locallyBoundedVariationOn
+      (((hn ω).mono ω).monotoneOn _).locallyBoundedVariationOn
 
-variable (hA : IsIncreasingProcess 𝓕 A)
+/-- An increasing process has finite variation. -/
+theorem IsCadlagIncreasing.isCadlagFiniteVariation (hB : IsCadlagIncreasing 𝓕 B) :
+    IsCadlagFiniteVariation 𝓕 B :=
+  ⟨hB.adapted, hB.cadlag, hB.zero, fun ω ↦ ((hB.mono ω).monotoneOn _).locallyBoundedVariationOn⟩
+
+namespace IsCadlagFiniteVariation
+
+variable (hA : IsCadlagFiniteVariation 𝓕 A)
 
 include hA
 
-theorem add (hB : IsIncreasingProcess 𝓕 B) : IsIncreasingProcess 𝓕 (A + B) where
-  adapted := hA.adapted.add hB.adapted
-  continuous ω := (hA.continuous ω).add (hB.continuous ω)
-  zero ω := by simp [hA.zero, hB.zero]
-  mono ω := (hA.mono ω).add (hB.mono ω)
+/-- The total variation of `A` is an increasing process. -/
+theorem variation : IsCadlagIncreasing 𝓕 (variationProcess A 0) where
+  adapted _ := (hA.adapted.measurable_variationProcess_of_continuousWithinAt_Ioi
+    (fun ω ↦ (hA.cadlag ω).isRightContinuous) zero_le).stronglyMeasurable
+  rightContinuous ω :=
+    isRightContinuous_variationOnFromTo (hA.cadlag ω).isRightContinuous (hA.boundedVariation ω) 0
+  zero _ := variationOnFromTo.self _ _ _
+  mono ω := monotone_variationProcess (hA.boundedVariation ω) 0
 
-theorem pathMeasure_singleton (T : ℝ≥0) (ω : Ω) (x : ℝ≥0) : hA.pathMeasure T ω {x} = 0 := by
-  have hc : Continuous (hA.pathStieltjes T ω) :=
-    (hA.continuous ω).comp (continuous_id.min continuous_const)
-  have h : Function.leftLim (hA.pathStieltjes T ω) x = hA.pathStieltjes T ω x := by
-    rcases eq_or_neBot (𝓝[<] x) with hx | hx
-    · exact leftLim_eq_of_eq_bot _ hx
-    · have := hx
-      exact leftLim_eq_of_tendsto hc.continuousWithinAt
-  rw [pathMeasure, StieltjesFunction.measure_singleton, h, sub_self, ENNReal.ofReal_zero]
+/-- The variation minus `A` is an increasing process. -/
+theorem variationSub : IsCadlagIncreasing 𝓕 (variationProcess A 0 - A) where
+  adapted := hA.variation.adapted.sub hA.adapted
+  rightContinuous ω :=
+    (hA.variation.rightContinuous ω).sub (hA.cadlag ω).isRightContinuous
+  zero ω := by simp [hA.variation.zero, hA.zero]
+  mono ω := monotoneOn_univ.1
+    (variationOnFromTo.sub_self_monotoneOn (hA.boundedVariation ω) (mem_univ 0))
 
-/-- The measure `dA` on `(0, t]` is the restriction of the one on `(0, T]`. -/
-theorem pathMeasure_eq_restrict {t T : ℝ≥0} (htT : t ≤ T) (ω : Ω) :
-    hA.pathMeasure t ω = (hA.pathMeasure T ω).restrict (Iic t) := by
-  refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-  rw [Measure.restrict_apply measurableSet_Iic, Iic_inter_Iic, hA.pathMeasure_Iic,
-    hA.pathMeasure_Iic]
-  rw [min_eq_left ((min_le_right x t).trans htT)]
+/-- The variation plus `A` is an increasing process. -/
+theorem variationAdd : IsCadlagIncreasing 𝓕 (variationProcess A 0 + A) where
+  adapted := hA.variation.adapted.add hA.adapted
+  rightContinuous ω :=
+    (hA.variation.rightContinuous ω).add (hA.cadlag ω).isRightContinuous
+  zero ω := by simp [hA.variation.zero, hA.zero]
+  mono ω := monotoneOn_univ.1
+    (variationOnFromTo.add_self_monotoneOn (hA.boundedVariation ω) (mem_univ 0))
 
-theorem ae_mem_Ioc_pathMeasure (t : ℝ≥0) (ω : Ω) : ∀ᵐ s ∂hA.pathMeasure t ω, s ∈ Ioc 0 t := by
-  have h0 : ∀ᵐ s ∂hA.pathMeasure t ω, s ≠ 0 :=
-    measure_eq_zero_iff_ae_notMem.1 (hA.pathMeasure_singleton t ω 0)
-  have ht : ∀ᵐ s ∂hA.pathMeasure t ω, s ∈ Iic t := by
-    rw [hA.pathMeasure_eq_restrict le_rfl]
-    exact ae_restrict_mem measurableSet_Iic
-  filter_upwards [h0, ht] with s h1 h2
-  exact ⟨pos_iff_ne_zero.2 h1, h2⟩
+/-- **The integral `∫_{(0,t]} H dA`**, path by path: the difference of the integrals against the
+variation of `A` and against the variation minus `A`. It is over `(0, t]`: the value of `H` at time
+`0` does not matter (`integral_congr_integrand`), and the integral is `0` at time `0`
+(`integral_zero`). It has its meaning along the paths on which `H` is integrable against both, in
+particular where a predictable `H` is bounded on bounded time intervals. -/
+noncomputable def integral (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  hA.variation.pathIntegral H t ω - hA.variationSub.pathIntegral H t ω
 
-/-- `∫ H(s, ω) dA_s(ω)` over `(0, t]`. -/
-noncomputable def pathIntegral (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
-  ∫ s, H (s, ω) ∂hA.pathMeasure t ω
-
-theorem integrable_pathMeasure (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
+/-- **The integral does not depend on how `A` is written** as a difference of increasing processes,
+for a predictable `H` which is bounded on bounded time intervals along the path. -/
+theorem integral_eq_sub (hB : IsCadlagIncreasing 𝓕 B) (hC : IsCadlagIncreasing 𝓕 C) {ω : Ω}
+    (h : ∀ t, A t ω = B t ω - C t ω) (hH : StronglyMeasurable[𝓕.predictable] H)
     (hb : IsPathBounded H ω) (t : ℝ≥0) :
-    Integrable (fun s ↦ H (s, ω)) (hA.pathMeasure t ω) := by
-  obtain ⟨c, hc⟩ := hb t
+    hA.integral H t ω = hB.pathIntegral H t ω - hC.pathIntegral H t ω := by
+  have hV := hA.variation
+  have hW := hA.variationSub
+  have hm : hV.pathMeasure t ω + hC.pathMeasure t ω = hW.pathMeasure t ω + hB.pathMeasure t ω := by
+    rw [← hV.pathMeasure_add hC, ← hW.pathMeasure_add hB]
+    refine IsCadlagIncreasing.pathMeasure_congr _ _ _ fun s _ ↦ ?_
+    simp only [Pi.add_apply, Pi.sub_apply, h]
+    ring
+  have e := congrArg (fun μ : Measure ℝ≥0 ↦ ∫ s, H (s, ω) ∂μ) hm
+  rw [integral_add_measure (hV.integrable_pathMeasure hH hb t) (hC.integrable_pathMeasure hH hb t),
+    integral_add_measure (hW.integrable_pathMeasure hH hb t)
+      (hB.integrable_pathMeasure hH hb t)] at e
+  simp only [integral, IsCadlagIncreasing.pathIntegral]
+  linarith
+
+/-- The integral is over `(0, t]`: only the values of `H` there matter. -/
+theorem integral_congr_integrand {t : ℝ≥0} {ω : Ω} (h : ∀ s ∈ Ioc 0 t, H (s, ω) = G (s, ω)) :
+    hA.integral H t ω = hA.integral G t ω := by
+  rw [integral, integral, hA.variation.pathIntegral_congr h,
+    hA.variationSub.pathIntegral_congr h]
+
+/-- The integral depends on the process only through its path. -/
+theorem integral_congr (hB : IsCadlagFiniteVariation 𝓕 B) {ω : Ω} (h : ∀ t, A t ω = B t ω)
+    (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) : hA.integral H t ω = hB.integral H t ω := by
+  have hV (s : ℝ≥0) : variationProcess A 0 s ω = variationProcess B 0 s ω :=
+    congrArg (fun g ↦ variationOnFromTo g univ 0 s) (funext h)
+  have h1 := hA.variation.pathMeasure_congr t hB.variation fun s _ ↦ hV s
+  have h2 := hA.variationSub.pathMeasure_congr t hB.variationSub (ω := ω) fun s _ ↦ by
+    simp only [Pi.sub_apply, hV, h]
+  simp only [integral, IsCadlagIncreasing.pathIntegral, h1, h2]
+
+/-- The integral is `0` at time `0`. -/
+theorem integral_zero (H : ℝ≥0 × Ω → ℝ) (ω : Ω) : hA.integral H 0 ω = 0 := by
+  rw [integral, IsCadlagIncreasing.pathIntegral_zero, IsCadlagIncreasing.pathIntegral_zero,
+    sub_zero]
+
+/-- The integral of a predictable process is adapted. -/
+theorem stronglyAdapted_integral (hH : StronglyMeasurable[𝓕.predictable] H) :
+    StronglyAdapted 𝓕 (hA.integral H) := fun t ↦
+  (hA.variation.stronglyAdapted_pathIntegral hH t).sub
+    (hA.variationSub.stronglyAdapted_pathIntegral hH t)
+
+/-- Let `H` be predictable. Along a path on which `H` is bounded on bounded time intervals the
+integral is càdlàg. -/
+theorem isCadlag_integral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
+    (hb : IsPathBounded H ω) : IsCadlag fun t ↦ hA.integral H t ω :=
+  (hA.variation.isCadlag_pathIntegral hH hb).sub
+    (hA.variationSub.isCadlag_pathIntegral hH hb)
+
+/-- **The jump of the integral** at `t` is `H t` times the jump of `A`, for a predictable `H` which
+is bounded on bounded time intervals along the path. -/
+theorem integral_sub_leftLim (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
+    (hb : IsPathBounded H ω) (t : ℝ≥0) :
+    hA.integral H t ω - Function.leftLim (hA.integral H · ω) t
+      = H (t, ω) * (A t ω - Function.leftLim (A · ω) t) := by
+  have hV := hA.variation
+  have hW := hA.variationSub
+  have hs {f g : ℝ≥0 → ℝ} (hf : IsCadlag f) (hg : IsCadlag g) :
+      Function.leftLim (fun s ↦ f s - g s) t = Function.leftLim f t - Function.leftLim g t := by
+    rcases eq_or_neBot (𝓝[<] t) with h | h
+    · simp only [leftLim_eq_of_eq_bot _ h]
+    · exact leftLim_eq_of_tendsto
+        ((hf.tendsto_nhdsLT_leftLim t).sub (hg.tendsto_nhdsLT_leftLim t))
+  have h1 := hs (hV.isCadlag_pathIntegral hH hb) (hW.isCadlag_pathIntegral hH hb)
+  have h2 := hs (hV.cadlag ω) (hA.cadlag ω)
+  have h3 := hV.pathIntegral_sub_leftLim hH hb t
+  have h4 := hW.pathIntegral_sub_leftLim hH hb t
+  simp only [Pi.sub_apply] at h4
+  rw [h2] at h4
+  simp only [integral]
+  rw [h1]
+  linear_combination h3 - h4
+
+/-- **The integral against a single jump.** If the path of `A` is `0` before the time `a > 0` and
+`c` from `a` on, then `∫ H dA` is `0` before `a` and `H a * c` from `a` on, for a predictable `H`
+which is bounded on bounded time intervals along the path. -/
+theorem integral_of_single_jump {ω : Ω} {a : ℝ≥0} (ha : 0 < a) {c : ℝ}
+    (h : ∀ t, A t ω = if a ≤ t then c else 0) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hb : IsPathBounded H ω) (t : ℝ≥0) :
+    hA.integral H t ω = if a ≤ t then H (a, ω) * c else 0 := by
+  -- the positive and the negative part of the jump, as deterministic processes
+  have hs {x : ℝ} (hx : 0 ≤ x) := isCadlagIncreasing_single_jump 𝓕 ha hx
+  have hi {x : ℝ} (hx : 0 ≤ x) :
+      (hs hx).pathIntegral H t ω = if a ≤ t then H (a, ω) * x else 0 := by
+    have hm : (hs hx).pathMeasure t ω
+        = if a ≤ t then ENNReal.ofReal x • Measure.dirac a else 0 := by
+      refine Measure.ext_of_Iic _ _ fun y ↦ ?_
+      rw [IsCadlagIncreasing.pathMeasure_Iic]
+      by_cases hat : a ≤ t
+      · by_cases hay : a ≤ y <;> simp [hat, hay]
+      · simp [hat]
+    rw [IsCadlagIncreasing.pathIntegral, hm]
+    split_ifs with hat
+    · rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal hx, smul_eq_mul, mul_comm]
+    · exact integral_zero_measure _
+  have hp : 0 ≤ max c 0 := le_max_right _ _
+  have hn : 0 ≤ max (-c) 0 := le_max_right _ _
+  have he (s : ℝ≥0) :
+      A s ω = (if a ≤ s then max c 0 else 0) - if a ≤ s then max (-c) 0 else 0 := by
+    rw [h]
+    split_ifs
+    · exact (max_zero_sub_max_neg_zero_eq_self c).symm
+    · exact (sub_zero 0).symm
+  rw [hA.integral_eq_sub (hs hp) (hs hn) he hH hb, hi hp, hi hn]
+  split_ifs
+  · rw [← mul_sub, max_zero_sub_max_neg_zero_eq_self]
+  · exact sub_zero 0
+
+/-- At a time at which the path of `A` is continuous the integral is continuous, for a predictable
+`H` which is bounded on bounded time intervals along the path. -/
+theorem continuousAt_integral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
+    (hb : IsPathBounded H ω) {t : ℝ≥0} (hc : ContinuousAt (A · ω) t) :
+    ContinuousAt (fun s ↦ hA.integral H s ω) t := by
+  have hJ := hA.isCadlag_integral hH hb
+  have h := hA.integral_sub_leftLim hH hb t
+  rw [hc.continuousWithinAt.leftLim_eq, sub_self, mul_zero, sub_eq_zero] at h
+  have hl := hJ.tendsto_nhdsLT_leftLim t
+  rw [← h] at hl
+  exact continuousAt_iff_continuous_left'_right'.2 ⟨hl, hJ.isRightContinuous t⟩
+
+theorem integral_add (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hG : StronglyMeasurable[𝓕.predictable] G) {ω : Ω} (hb : IsPathBounded H ω)
+    (hb' : IsPathBounded G ω) (t : ℝ≥0) :
+    hA.integral (H + G) t ω = hA.integral H t ω + hA.integral G t ω := by
+  simp only [integral, hA.variation.pathIntegral_add hH hG hb hb',
+    hA.variationSub.pathIntegral_add hH hG hb hb']
+  ring
+
+theorem integral_smul (a : ℝ) (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    hA.integral (a • H) t ω = a * hA.integral H t ω := by
+  simp only [integral, IsCadlagIncreasing.pathIntegral_smul, mul_sub]
+
+/-- The integral is linear in predictable integrands, along a path on which both are bounded on
+bounded time intervals. -/
+theorem integral_add_smul (a : ℝ) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hG : StronglyMeasurable[𝓕.predictable] G) {ω : Ω} (hb : IsPathBounded H ω)
+    (hb' : IsPathBounded G ω) (t : ℝ≥0) :
+    hA.integral (H + a • G) t ω = hA.integral H t ω + a * hA.integral G t ω := by
+  rw [hA.integral_add hH (hG.const_smul a) hb (hb'.const_smul a), hA.integral_smul]
+
+/-- Let `H` be predictable. Along a path on which `H` is bounded on bounded time intervals the
+integral has locally bounded variation. -/
+theorem locallyBoundedVariationOn_integral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
+    (hb : IsPathBounded H ω) : LocallyBoundedVariationOn (fun t ↦ hA.integral H t ω) univ := by
+  -- the positive and the negative part of `H`
+  set Hp : ℝ≥0 × Ω → ℝ := fun z ↦ max (H z) 0
+  set Hm : ℝ≥0 × Ω → ℝ := fun z ↦ max (-H z) 0
+  have hp : StronglyMeasurable[𝓕.predictable] Hp :=
+    (continuous_id.max continuous_const).comp_stronglyMeasurable hH
+  have hm : StronglyMeasurable[𝓕.predictable] Hm :=
+    (continuous_neg.max continuous_const).comp_stronglyMeasurable hH
+  have hbp : IsPathBounded Hp ω := hb.of_abs_le fun s ↦ by
+    rw [abs_of_nonneg (le_max_right _ _)]
+    exact max_le (le_abs_self _) (abs_nonneg _)
+  have hbm : IsPathBounded Hm ω := hb.of_abs_le fun s ↦ by
+    rw [abs_of_nonneg (le_max_right _ _)]
+    exact max_le (neg_le_abs _) (abs_nonneg _)
+  have hsplit : H = Hp + (-1 : ℝ) • Hm := by
+    funext z
+    simp [Hp, Hm, ← sub_eq_add_neg]
+  have hV := hA.variation
+  have hW := hA.variationSub
+  have e : (fun t ↦ hA.integral H t ω)
+      = fun t ↦ (hV.pathIntegral Hp t ω + hW.pathIntegral Hm t ω)
+        - (hV.pathIntegral Hm t ω + hW.pathIntegral Hp t ω) := by
+    funext t
+    rw [hsplit, hA.integral_add_smul _ hp hm hbp hbm, integral, integral]
+    ring
+  rw [e]
+  exact locallyBoundedVariationOn_sub
+    ((((hV.monotone_pathIntegral hp hbp fun _ ↦ le_max_right _ _).add
+      (hW.monotone_pathIntegral hm hbm fun _ ↦ le_max_right _ _)).monotoneOn
+        _).locallyBoundedVariationOn)
+    ((((hV.monotone_pathIntegral hm hbm fun _ ↦ le_max_right _ _).add
+      (hW.monotone_pathIntegral hp hbp fun _ ↦ le_max_right _ _)).monotoneOn
+        _).locallyBoundedVariationOn)
+
+/-- **`|∫ H dA| ≤ ∫ |H| |dA|`** for a predictable `H`, where `|dA|` is the measure of the variation
+of `A`. The right side may be infinite. -/
+theorem eNorm_integral_le (hH : StronglyMeasurable[𝓕.predictable] H) (t : ℝ≥0) (ω : Ω) :
+    ‖hA.integral H t ω‖ₑ
+      ≤ ∫⁻ s, ‖H (s, ω)‖ₑ ∂hA.variation.pathMeasure t ω := by
+  have hV := hA.variation
+  have hW := hA.variationSub
+  -- the positive variation `B` and the negative variation `C`
+  have hB := hA.variationAdd.const_smul (c := 2⁻¹) (by norm_num)
+  have hC := hW.const_smul (c := 2⁻¹) (by norm_num)
+  have hVm : hV.pathMeasure t ω = hB.pathMeasure t ω + hC.pathMeasure t ω := by
+    rw [← hB.pathMeasure_add hC]
+    refine IsCadlagIncreasing.pathMeasure_congr _ _ _ fun s _ ↦ ?_
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  have hWm : hW.pathMeasure t ω = hC.pathMeasure t ω + hC.pathMeasure t ω := by
+    rw [← hC.pathMeasure_add hC]
+    refine IsCadlagIncreasing.pathMeasure_congr _ _ _ fun s _ ↦ ?_
+    simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  rcases eq_or_ne (∫⁻ s, ‖H (s, ω)‖ₑ ∂hV.pathMeasure t ω) ∞ with h | h
+  · exact h ▸ le_top
   have hm : StronglyMeasurable fun s ↦ H (s, ω) :=
     (hH.mono 𝓕.predictable_le_prod).comp_measurable measurable_prodMk_right
-  exact Integrable.of_bound hm.aestronglyMeasurable c
-    ((hA.ae_mem_Ioc_pathMeasure t ω).mono fun s hs ↦ hc s hs)
+  have hi : Integrable (fun s ↦ H (s, ω)) (hB.pathMeasure t ω + hC.pathMeasure t ω) :=
+    hVm ▸ ⟨hm.aestronglyMeasurable, h.lt_top⟩
+  have e : hA.integral H t ω = hB.pathIntegral H t ω - hC.pathIntegral H t ω := by
+    simp only [integral, IsCadlagIncreasing.pathIntegral]
+    rw [hVm, hWm, integral_add_measure hi.left_of_add_measure hi.right_of_add_measure,
+      integral_add_measure hi.right_of_add_measure hi.right_of_add_measure]
+    ring
+  rw [e, hVm, lintegral_add_measure]
+  exact eNorm_sub_le.trans (add_le_add (eNorm_integral_le_lintegral_eNorm _)
+    (eNorm_integral_le_lintegral_eNorm _))
 
-theorem pathIntegral_zero (H : ℝ≥0 × Ω → ℝ) (ω : Ω) : hA.pathIntegral H 0 ω = 0 := by
-  have h : hA.pathMeasure 0 ω = 0 := by
-    rw [← Measure.measure_univ_eq_zero, hA.pathMeasure_univ, hA.zero, ENNReal.ofReal_zero]
-  rw [pathIntegral, h, integral_zero_measure]
+/-- On a simple integrand the integral is the elementary sum. -/
+theorem integral_simple (V : SimpleProcess ℝ 𝓕) (t : ℝ≥0) (ω : Ω) :
+    hA.integral (Function.uncurry ⇑V) t ω = simpleInt V A t ω := by
+  rw [integral, IsCadlagIncreasing.pathIntegral_simple, IsCadlagIncreasing.pathIntegral_simple]
+  simp only [simpleIntegral_apply, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  simp only [Pi.sub_apply]
+  ring
 
-theorem stronglyAdapted_pathIntegral (hH : StronglyMeasurable[𝓕.predictable] H) :
-    StronglyAdapted 𝓕 (hA.pathIntegral H) := fun t ↦ by
-  -- the process frozen at `t`, as an increasing process over the single σ-algebra `𝓕 t`
-  have hB : @IsIncreasingProcess Ω (𝓕 t) (Filtration.const ℝ≥0 (𝓕 t) le_rfl)
-      fun s ω ↦ A (min s t) ω :=
-    @IsIncreasingProcess.mk Ω (𝓕 t) (Filtration.const ℝ≥0 (𝓕 t) le_rfl) _
-      (fun s ↦ (hA.adapted (min s t)).mono (𝓕.mono (min_le_right s t)))
-      (fun ω ↦ (hA.continuous ω).comp (continuous_id.min continuous_const))
-      (fun ω ↦ by simp only [zero_min, hA.zero])
-      (fun ω _ _ h ↦ hA.mono ω (min_le_min h le_rfl))
-  set K := @unitKernel Ω (𝓕 t) _ _ hB t with hK
-  have hKf : @IsFiniteKernel Ω ℝ≥0 (𝓕 t) _ K := by
-    rw [hK]
-    infer_instance
-  have hprog : StronglyMeasurable[Subtype.instMeasurableSpace.prod (𝓕 t)]
-      fun p : Iic t × Ω ↦ H (p.1, p.2) :=
-    (show IsStronglyPredictable 𝓕 (Function.curry H) from hH).isStronglyProgressive t
-  have hH' : StronglyMeasurable[(𝓕 t).prod inferInstance]
-      fun q : Ω × ℝ≥0 ↦ H (min q.2 t, q.1) := by
-    let : MeasurableSpace Ω := 𝓕 t
-    exact hprog.comp_measurable (g := fun q : Ω × ℝ≥0 ↦
-        ((⟨min q.2 t, min_le_right _ _⟩ : Iic t), q.1))
-      (((measurable_snd.min measurable_const).subtype_mk).prodMk measurable_fst)
-  have hint : StronglyMeasurable[𝓕 t] fun ω ↦ ∫ s, H (min s t, ω) ∂K ω := by
-    let : MeasurableSpace Ω := 𝓕 t
-    exact hH'.integral_kernel_prod_right'
-  have hmass : Measurable[𝓕 t] (mass (fun s ω ↦ A (min s t) ω) t) := by
-    refine measurable_const.add (Measurable.ennreal_ofReal ?_)
-    exact ((hA.adapted (min t t)).mono (𝓕.mono (min_le_right t t))).measurable
-  have e : hA.pathIntegral H t = fun ω ↦ (mass (fun s ω ↦ A (min s t) ω) t ω).toReal
-      * ∫ s, H (min s t, ω) ∂K ω := by
-    funext ω
-    have hμ : @pathMeasure Ω (𝓕 t) _ _ hB t ω = hA.pathMeasure t ω := by
-      refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-      rw [@pathMeasure_Iic Ω (𝓕 t) _ _ hB, hA.pathMeasure_Iic, min_assoc, min_self]
-    have hKω : K ω = (mass (fun s ω ↦ A (min s t) ω) t ω)⁻¹ • hA.pathMeasure t ω := by
-      rw [← hμ]
-      rfl
-    rw [hKω, integral_smul_measure, smul_eq_mul, ← mul_assoc, ENNReal.toReal_inv,
-      mul_inv_cancel₀ (ENNReal.toReal_ne_zero.2 ⟨mass_ne_zero t ω, mass_ne_top t ω⟩), one_mul]
-    refine integral_congr_ae ((hA.ae_mem_Ioc_pathMeasure t ω).mono fun s hs ↦ ?_)
-    change H (s, ω) = H (min s t, ω)
-    rw [min_eq_left hs.2]
-  rw [e]
-  exact hmass.ennreal_toReal.stronglyMeasurable.mul hint
+/-- The running supremum of an elementary integral is at most the integral of `|V|` against the
+variation. -/
+theorem supUpTo_simpleInt_le (V : SimpleProcess ℝ 𝓕) (T : ℝ≥0) (ω : Ω) :
+    supUpTo T (simpleInt V A) ω
+      ≤ ∫⁻ s, ‖V s ω‖ₑ ∂hA.variation.pathMeasure T ω := by
+  refine supUpTo_le_iff.2 fun t ht ↦ ?_
+  rw [← hA.integral_simple V t ω]
+  refine (hA.eNorm_integral_le V.isStronglyPredictable t ω).trans ?_
+  rw [hA.variation.pathMeasure_eq_restrict ht]
+  exact setLIntegral_le_lintegral _ _
+
+/-- The control measure `S ↦ E[∫_{(0,T]} 1_S |dA| / (1 + Var_T A)]`: the Doléans measure of the
+variation of `A`, for the finite measure with density `1 / (1 + Var_T A)` with respect to `P`. -/
+noncomputable def controlMeasure (P : Measure Ω) (T : ℝ≥0) : @Measure (ℝ≥0 × Ω) 𝓕.predictable :=
+  hA.variation.doleans T
+    (P.withDensity fun ω ↦ (mass (variationProcess A 0) T ω)⁻¹)
+
+/-- Integration against the control measure is integration in time against `|dA| / (1 + Var_T A)`,
+then in `ω`. -/
+theorem lintegral_controlMeasure [SFinite P] (T : ℝ≥0) {f : ℝ≥0 × Ω → ℝ≥0∞}
+    (hf : Measurable[𝓕.predictable] f) : ∫⁻ z, f z ∂hA.controlMeasure P T
+      = ∫⁻ ω, ∫⁻ s, f (s, ω) ∂hA.variation.unitKernel T ω ∂P := by
+  have hV := hA.variation
+  have hm : Measurable fun ω ↦ (mass (variationProcess A 0) T ω)⁻¹ := (hV.measurable_mass T).inv
+  rw [controlMeasure, hV.lintegral_doleans T hf,
+    lintegral_withDensity_eq_lintegral_mul_non_measurable _ hm
+      (.of_forall fun ω ↦ (ENNReal.inv_ne_top.2 (mass_ne_zero T ω)).lt_top)]
+  refine lintegral_congr fun ω ↦ ?_
+  rw [Pi.mul_apply, ← hV.mass_mul_lintegral_unitKernel, ← mul_assoc,
+    ENNReal.inv_mul_cancel (mass_ne_zero T ω) (mass_ne_top T ω), one_mul]
+
+/-- For a finite measure `P` the measure `S ↦ E[∫_{(0,T]} 1_S |dA| / (1 + Var_T A)]` controls `A` on
+`[0, T]`. -/
+theorem isControlMeasure [IsFiniteMeasure P] (T : ℝ≥0) :
+    IsControlMeasure 𝓕 P A T (hA.controlMeasure P T) where
+  finite := by
+    refine ⟨?_⟩
+    have h := hA.lintegral_controlMeasure (P := P) T
+      (@measurable_const _ _ _ 𝓕.predictable (1 : ℝ≥0∞))
+    simp only [lintegral_const, one_mul] at h
+    rw [h]
+    exact (lintegral_mono fun ω ↦ hA.variation.unitKernel_univ_le_one T ω).trans_lt
+      (by simp)
+  small _ ε hε := by
+    rcases eq_or_ne ε ∞ with rfl | hε'
+    · exact ⟨1, one_pos, fun _ _ _ ↦ le_top⟩
+    have hV := hA.variation
+    set D := mass (variationProcess A 0) T
+    -- the variation is bounded by some `n` outside a set of probability `ε / 2`
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, P {ω | (n : ℝ≥0∞) < D ω} ≤ ε / 2 := by
+      have h := tendsto_measure_iInter_atTop (μ := P) (s := fun n : ℕ ↦ {ω | (n : ℝ≥0∞) < D ω})
+        (fun n ↦ (measurableSet_lt measurable_const (hV.measurable_mass T)).nullMeasurableSet)
+        (fun m n hmn ω (hω : (n : ℝ≥0∞) < D ω) ↦
+          show (m : ℝ≥0∞) < D ω from (Nat.cast_le.2 hmn).trans_lt hω) ⟨0, measure_ne_top _ _⟩
+      have h0 : ⋂ n : ℕ, {ω | (n : ℝ≥0∞) < D ω} = ∅ := by
+        refine eq_empty_of_forall_notMem fun ω hω ↦ ?_
+        obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt (mass_ne_top (A := variationProcess A 0) T ω)
+        exact lt_asymm hn (mem_iInter.1 hω n)
+      rw [h0, measure_empty] at h
+      exact (ENNReal.tendsto_nhds_zero.1 h _ (ENNReal.half_pos hε.ne')).exists
+    set r := ε / (n + 1)
+    have hr0 : r ≠ 0 := (ENNReal.div_pos hε.ne' (by finiteness)).ne'
+    have hrt : r ≠ ∞ := ENNReal.div_ne_top hε' (by simp)
+    refine ⟨r * (ε / 2), ENNReal.mul_pos hr0 (ENNReal.half_pos hε.ne').ne', fun W _ hW ↦ ?_⟩
+    have hWm : Measurable[𝓕.predictable] fun z : ℝ≥0 × Ω ↦ ‖W z.1 z.2‖ₑ := by
+      have h : StronglyMeasurable[𝓕.predictable] (Function.uncurry ⇑W) := W.isStronglyPredictable
+      let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+      exact h.measurable.eNorm
+    rw [hA.lintegral_controlMeasure T hWm] at hW
+    set Z : Ω → ℝ≥0∞ := fun ω ↦ ∫⁻ s, ‖W s ω‖ₑ ∂hV.unitKernel T ω
+    have hZ : Measurable Z := Measurable.lintegral_kernel_prod_right'
+      ((hWm.mono 𝓕.predictable_le_prod le_rfl).comp measurable_swap)
+    calc P {ω | ε ≤ supUpTo T (simpleInt W A) ω}
+        ≤ P ({ω | (n : ℝ≥0∞) < D ω} ∪ {ω | r ≤ Z ω}) := by
+          refine measure_mono fun ω hω ↦ or_iff_not_imp_left.2 fun hD ↦ ?_
+          refine ENNReal.div_le_of_le_mul' ((show ε ≤ _ from hω).trans
+            ((hA.supUpTo_simpleInt_le W T ω).trans ?_))
+          rw [← hV.mass_mul_lintegral_unitKernel]
+          exact mul_le_mul_left ((not_lt.1 hD).trans le_self_add) _
+      _ ≤ ε / 2 + ε / 2 := by
+          refine (measure_union_le _ _).trans (add_le_add hn ?_)
+          refine (meas_ge_le_lintegral_div hZ.aemeasurable hr0 hrt).trans ?_
+          exact ENNReal.div_le_of_le_mul' hW
+      _ = ε := ENNReal.add_halves ε
+
+/-- **A process of finite variation is an integrator**, for every finite measure `P`. Jumps are
+allowed. -/
+theorem isIntegrator [IsFiniteMeasure P] : IsIntegrator 𝓕 P A where
+  adapted := hA.adapted
+  cadlag := hA.cadlag
+  control T := ⟨_, hA.isControlMeasure T⟩
+
+/-! ### The integral as an operator -/
+
+/-- **The Stieltjes integral `∫_{(0,t]} H dA`** as an operator on processes. It is taken path by
+path, and is `0` along the paths on which `H` is unbounded on a bounded time interval. The integral
+is over `(0, t]`, so the value of `H` at time `0` does not matter. For a locally bounded `H` it is
+`IsCadlagFiniteVariation.integral` along almost every path (`stieltjesOperator_ae_eq`). -/
+noncomputable def stieltjesOperator (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) : Ω → ℝ :=
+  {ω | IsPathBounded H ω}.indicator (hA.integral H t)
+
+theorem stieltjesOperator_of_isPathBounded {ω : Ω} (hb : IsPathBounded H ω) (t : ℝ≥0) :
+    hA.stieltjesOperator H t ω = hA.integral H t ω :=
+  indicator_of_mem (s := {ω | IsPathBounded H ω}) hb _
+
+theorem stieltjesOperator_of_not_isPathBounded {ω : Ω} (hb : ¬IsPathBounded H ω) (t : ℝ≥0) :
+    hA.stieltjesOperator H t ω = 0 :=
+  indicator_of_notMem (s := {ω | IsPathBounded H ω}) hb _
+
+/-- For a locally bounded `H` the operator is the integral path by path, along almost every path. -/
+theorem stieltjesOperator_ae_eq (hH : IsLocallyBounded 𝓕 P H) :
+    ∀ᵐ ω ∂P, ∀ t, hA.stieltjesOperator H t ω = hA.integral H t ω :=
+  hH.ae_isPathBounded.mono fun _ hb t ↦ hA.stieltjesOperator_of_isPathBounded hb t
+
+/-- For a complete filtration the integral of a locally bounded predictable process is again an
+adapted càdlàg process of finite variation. -/
+theorem isCadlagFiniteVariation_stieltjesOperator [𝓕.IsComplete P]
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :
+    IsCadlagFiniteVariation 𝓕 (hA.stieltjesOperator H) where
+  adapted t := by
+    refine (hA.stronglyAdapted_integral hH t).indicator ?_
+    have h : MeasurableSet[𝓕 t] {ω | IsPathBounded H ω}ᶜ :=
+      Filtration.IsComplete.measurableSet_of_null (ae_iff.1 hb.ae_isPathBounded) t
+    simpa using h.compl
+  cadlag ω := by
+    by_cases hω : IsPathBounded H ω
+    · simpa only [hA.stieltjesOperator_of_isPathBounded hω] using hA.isCadlag_integral hH hω
+    · simpa only [hA.stieltjesOperator_of_not_isPathBounded hω] using IsCadlag.const
+  zero ω := by
+    by_cases hω : IsPathBounded H ω
+    · rw [hA.stieltjesOperator_of_isPathBounded hω, hA.integral_zero]
+    · exact hA.stieltjesOperator_of_not_isPathBounded hω 0
+  boundedVariation ω := by
+    by_cases hω : IsPathBounded H ω
+    · simpa only [hA.stieltjesOperator_of_isPathBounded hω] using
+        hA.locallyBoundedVariationOn_integral hH hω
+    · simpa only [hA.stieltjesOperator_of_not_isPathBounded hω] using
+        (monotone_const.monotoneOn _).locallyBoundedVariationOn
+
+/-- **Dominated convergence** for the Stieltjes integral of predictable processes, uniformly on
+bounded time intervals in probability, for a finite measure `P`. Along almost every path the
+integrands must have a common bound on each `(0, T]` and converge at every time `s > 0`. -/
+theorem tendstoUcp_integral [IsFiniteMeasure P] {Hn : ℕ → ℝ≥0 × Ω → ℝ}
+    (hHn : ∀ n, StronglyMeasurable[𝓕.predictable] (Hn n))
+    (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hb : ∀ᵐ ω ∂P, ∀ T : ℝ≥0, ∃ c, ∀ n, ∀ s ∈ Ioc 0 T, |Hn n (s, ω)| ≤ c)
+    (hlim : ∀ᵐ ω ∂P, ∀ s : ℝ≥0, 0 < s → Tendsto (fun n ↦ Hn n (s, ω)) atTop (𝓝 (H (s, ω)))) :
+    TendstoUcp P (fun n ↦ hA.integral (Hn n)) atTop (hA.integral H) := by
+  intro T ε hε
+  have hV := hA.variation
+  -- the integral of `|Hₙ - H|` against the variation bounds the error on `[0, T]`
+  set Y : ℕ → Ω → ℝ≥0∞ := fun n ω ↦ ∫⁻ s, ‖Hn n (s, ω) - H (s, ω)‖ₑ ∂hV.pathMeasure T ω
+  have hm (n : ℕ) : Measurable fun z ↦ ‖Hn n z - H z‖ₑ :=
+    ((hHn n).mono 𝓕.predictable_le_prod |>.sub (hH.mono 𝓕.predictable_le_prod)).measurable.eNorm
+  have hle {ω : Ω} {S : ℝ≥0} {c : ℝ} (hc : ∀ n, ∀ s ∈ Ioc 0 S, |Hn n (s, ω)| ≤ c)
+      (hl : ∀ s : ℝ≥0, 0 < s → Tendsto (fun n ↦ Hn n (s, ω)) atTop (𝓝 (H (s, ω)))) :
+      ∀ s ∈ Ioc 0 S, |H (s, ω)| ≤ c := fun s hs ↦
+    le_of_tendsto' (hl s hs.1).abs fun n ↦ hc n s hs
+  have hY : ∀ᵐ ω ∂P, Tendsto (fun n ↦ Y n ω) atTop (𝓝 0) := by
+    filter_upwards [hb, hlim] with ω hω hl
+    obtain ⟨c, hc⟩ := hω T
+    have h := tendsto_lintegral_of_dominated_convergence (μ := hV.pathMeasure T ω)
+      (F := fun n s ↦ ‖Hn n (s, ω) - H (s, ω)‖ₑ) (f := fun _ ↦ 0)
+      (fun _ ↦ ENNReal.ofReal (c + c)) (fun n ↦ (hm n).comp measurable_prodMk_right)
+      (fun n ↦ (hV.ae_mem_Ioc_pathMeasure T ω).mono fun s hs ↦ ?_)
+      (by simp [ENNReal.mul_eq_top]) ((hV.ae_mem_Ioc_pathMeasure T ω).mono fun s hs ↦ ?_)
+    · simpa using h
+    · change ‖Hn n (s, ω) - H (s, ω)‖ₑ ≤ ENNReal.ofReal (c + c)
+      rw [Real.eNorm_eq_ofReal_abs]
+      exact ENNReal.ofReal_le_ofReal
+        ((abs_sub _ _).trans (add_le_add (hc n s hs) (hle hc hl s hs)))
+    · simpa using ((hl s hs.1).sub_const (H (s, ω))).eNorm
+  have h0 : Tendsto (fun n ↦ P {ω | ε ≤ Y n ω}) atTop (𝓝 (P ∅)) :=
+    tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop MeasurableSet.empty
+      (fun n ↦ measurableSet_le measurable_const (hV.measurable_lintegral_pathMeasure T (hm n)))
+      (hY.mono fun ω hω ↦ by
+        filter_upwards [hω.eventually (eventually_lt_nhds hε)] with n hn
+        exact iff_of_false (not_le.2 hn) (notMem_empty ω))
+  rw [measure_empty] at h0
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
+    fun n ↦ measure_mono_ae ?_
+  filter_upwards [hb, hlim] with ω hω hl h
+  have hbn : IsPathBounded (Hn n) ω := fun S ↦ (hω S).imp fun c hc ↦ hc n
+  have hbH : IsPathBounded H ω := fun S ↦ (hω S).imp fun c hc ↦ hle hc hl
+  refine le_trans (show ε ≤ _ from h) (supUpTo_le_iff.2 fun t ht ↦ ?_)
+  have e : hA.integral (Hn n) t ω - hA.integral H t ω
+      = hA.integral (Hn n + (-1 : ℝ) • H) t ω := by
+    rw [hA.integral_add_smul _ (hHn n) hH hbn hbH]
+    ring
+  rw [Pi.sub_apply, Pi.sub_apply, e]
+  refine (hA.eNorm_integral_le ((hHn n).add (hH.const_smul _)) t ω).trans ?_
+  rw [hV.pathMeasure_eq_restrict ht]
+  refine (setLIntegral_le_lintegral _ _).trans (le_of_eq (lintegral_congr fun s ↦ ?_))
+  simp [← sub_eq_add_neg]
+
+/-- **The Stieltjes integral along the paths is the integral against `A`**: for a finite measure `P`
+and a complete filtration it satisfies the conditions of `IsIntegralOperator`. -/
+theorem isIntegralOperator [IsFiniteMeasure P] [𝓕.IsComplete P] :
+    IsIntegralOperator 𝓕 P A hA.stieltjesOperator where
+  adapted _ hH hb := (hA.isCadlagFiniteVariation_stieltjesOperator hH hb).adapted
+  cadlag _ hH hb := (hA.isCadlagFiniteVariation_stieltjesOperator hH hb).cadlag
+  simple V := by
+    filter_upwards [hA.stieltjesOperator_ae_eq (isLocallyBounded_simpleProcess V)] with ω hω t
+    rw [hω t, hA.integral_simple]
+  add_smul a H G hH hHb hG hGb := by
+    filter_upwards [hHb.ae_isPathBounded, hGb.ae_isPathBounded] with ω h1 h2 t
+    rw [hA.stieltjesOperator_of_isPathBounded (h1.add (h2.const_smul a)),
+      hA.stieltjesOperator_of_isPathBounded h1, hA.stieltjesOperator_of_isPathBounded h2,
+      hA.integral_add_smul a hH hG h1 h2]
+  tendsto Hn H K hHn hH hK hle hlim := by
+    have hb (n : ℕ) : IsLocallyBounded 𝓕 P (Hn n) :=
+      hK.of_abs_le fun z ↦ (hle n z).trans (le_abs_self _)
+    have hbH : IsLocallyBounded 𝓕 P H := hK.of_abs_le fun z ↦
+      (le_of_tendsto' (hlim z).abs fun n ↦ hle n z).trans (le_abs_self _)
+    refine (hA.tendstoUcp_integral hHn hH (hK.ae_isPathBounded.mono fun ω hω T ↦ ?_)
+      (.of_forall fun ω s _ ↦ hlim (s, ω))).congr
+      (fun n ↦ (hA.stieltjesOperator_ae_eq (hb n)).mono fun ω h t ↦ (h t).symm)
+      ((hA.stieltjesOperator_ae_eq hbH).mono fun ω h t ↦ (h t).symm)
+    exact (hω T).imp fun c hc n s hs ↦ (hle n _).trans ((le_abs_self _).trans (hc s hs))
+
+end IsCadlagFiniteVariation
+
+/-! ### The vector measure of a path -/
+
+/-- Two vector measures on `ℝ≥0` which agree on the intervals `[0, x]` are equal. -/
+theorem vectorMeasure_ext_of_Iic {E : Type*} [NormedAddCommGroup E] {μ κ : VectorMeasure ℝ≥0 E}
+    (h : ∀ x, μ (Iic x) = κ (Iic x)) : μ = κ := by
+  refine VectorMeasure.ext_of_generateFrom (range Iic) (by rintro _ ⟨x, rfl⟩; exact h x)
+    (BorelSpace.measurable_eq.trans (borel_eq_generateFrom_Iic ℝ≥0)) isPiSystem_Iic ?_
+  have hm : Monotone fun x : ℝ≥0 ↦ Iic x := fun _ _ h ↦ Iic_subset_Iic.2 h
+  have hm' : Monotone fun n : ℕ ↦ Iic (n : ℝ≥0) := hm.comp Nat.mono_cast
+  have hU : ⋃ n : ℕ, Iic (n : ℝ≥0) = univ := eq_univ_of_forall fun x ↦
+    mem_iUnion.2 (exists_nat_ge x)
+  rw [← hU]
+  exact tendsto_nhds_unique
+    (VectorMeasure.tendsto_vectorMeasure_iUnion_atTop_nat hm' fun _ ↦ measurableSet_Iic)
+    ((VectorMeasure.tendsto_vectorMeasure_iUnion_atTop_nat hm' fun _ ↦ measurableSet_Iic).congr
+      fun n ↦ (h n).symm)
+
+namespace IsCadlagFiniteVariation
+
+variable (hA : IsCadlagFiniteVariation 𝓕 A) {a : ℝ≥0 → ℝ} {t : ℝ≥0} {ω : Ω}
+
+include hA
+
+/-- Let `a` be a right-continuous function of bounded variation on `ℝ≥0` which agrees with the path
+of `A` up to time `t`. On `(0, t]` its vector measure is the difference of the measures of the
+variation of `A` and of the variation minus `A`. -/
+theorem restrict_vectorMeasure_eq (ha : BoundedVariationOn a univ) (hr : IsRightContinuous a)
+    (h : ∀ s ≤ t, a s = A s ω) : ha.vectorMeasure.restrict (Ioc 0 t)
+      = (hA.variation.pathMeasure t ω).toSignedMeasure
+        - (hA.variationSub.pathMeasure t ω).toSignedMeasure := by
+  have hV := hA.variation
+  have hW := hA.variationSub
+  have hrl (s : ℝ≥0) : a.rightLim s = a s :=
+    (continuousWithinAt_Ioi_iff_Ici.1 (hr s)).rightLim_eq
+  refine vectorMeasure_ext_of_Iic fun x ↦ ?_
+  have hI : Iic x ∩ Ioc 0 t = Ioc 0 (min x t) := by
+    ext y
+    simp only [mem_inter_iff, mem_Iic, mem_Ioc, le_min_iff]
+    tauto
+  rw [VectorMeasure.restrict_apply _ measurableSet_Ioc measurableSet_Iic, hI,
+    ha.vectorMeasure_Ioc zero_le, hrl, hrl, h _ (min_le_right _ _), h 0 zero_le, hA.zero, sub_zero,
+    Measure.toSignedMeasure_sub_apply measurableSet_Iic, measureReal_def, measureReal_def,
+    hV.pathMeasure_Iic, hW.pathMeasure_Iic, ENNReal.toReal_ofReal (hV.nonneg _ _),
+    ENNReal.toReal_ofReal (hW.nonneg _ _)]
+  simp only [Pi.sub_apply]
+  ring
+
+/-- **The variation of the vector measure of a path is the measure of the variation of `A`.** Let
+`a` be a right-continuous function of bounded variation on `ℝ≥0` which agrees with the path of `A`
+up to time `t`. The two measures agree on `(0, t]`. -/
+theorem variation_restrict_vectorMeasure (ha : BoundedVariationOn a univ)
+    (hr : IsRightContinuous a) (h : ∀ s ≤ t, a s = A s ω) :
+    ha.vectorMeasure.variation.restrict (Ioc 0 t)
+      = hA.variation.pathMeasure t ω := by
+  have hrl : a.rightLim = a :=
+    funext fun s ↦ (continuousWithinAt_Ioi_iff_Ici.1 (hr s)).rightLim_eq
+  refine Measure.ext_of_Iic _ _ fun x ↦ ?_
+  have hI : Iic x ∩ Ioc 0 t = Ioc 0 (min x t) := by
+    ext y
+    simp only [mem_inter_iff, mem_Iic, mem_Ioc, le_min_iff]
+    tauto
+  have hle : min x t ≤ t := min_le_right x t
+  have hfin : BoundedVariationOn (A · ω) (Icc 0 (min x t)) := by
+    simpa only [univ_inter] using hA.boundedVariation ω 0 _ (mem_univ _) (mem_univ _)
+  rw [Measure.restrict_apply measurableSet_Iic, hI, hA.variation.pathMeasure_Iic,
+    variationProcess_eq_toReal_eVariationOn_Icc _ zero_le, ENNReal.ofReal_toReal hfin,
+    ← eVariationOn.congr fun s (hs : s ∈ Icc 0 (min x t)) ↦ h s (hs.2.trans hle)]
+  refine le_antisymm ?_ (iSup_le ?_)
+  · rw [ha.variation_vectorMeasure_Ioc, hrl]
+    exact eVariationOn.mono _ Ioc_subset_Icc_self
+  · rintro ⟨n, u, hu, hus⟩
+    have hstep (i : ℕ) : edist (a (u (i + 1))) (a (u i))
+        ≤ ha.vectorMeasure.variation (Ioc (u i) (u (i + 1))) := by
+      have hI : ha.vectorMeasure (Ioc (u i) (u (i + 1))) = a (u (i + 1)) - a (u i) := by
+        rw [ha.vectorMeasure_Ioc (hu i.le_succ), hrl]
+      rw [eDist_eq_eNorm_sub, ← hI]
+      exact VectorMeasure.eNorm_measure_le_variation _ _
+    refine (Finset.sum_le_sum fun i _ ↦ hstep i).trans ?_
+    have hd : Pairwise (Function.onFun Disjoint fun i ↦ Ioc (u i) (u (i + 1))) :=
+      Monotone.pairwise_disjoint_on_Ioc_succ hu
+    rw [← measure_biUnion_finset (hd.set_pairwise _) fun _ _ ↦ measurableSet_Ioc]
+    exact measure_mono (iUnion₂_subset fun i _ ↦ Ioc_subset_Ioc zero_le (hus _).2)
+
+/-- **The integral as an integral against the vector measure of a path.** Let `a` be a
+right-continuous function of bounded variation on `ℝ≥0` which agrees with the path of `A` up to
+time `t`, and let `H` be predictable and bounded on bounded time intervals along the path. Then the
+integral of `H` over `(0, t]` against the vector measure of `a` is `∫_{(0,t]} H dA`. -/
+theorem setIntegral_vectorMeasure_eq (ha : BoundedVariationOn a univ) (hr : IsRightContinuous a)
+    (h : ∀ s ≤ t, a s = A s ω) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hb : IsPathBounded H ω) :
+    ∫ᵛ s in Ioc 0 t, H (s, ω) ∂•ha.vectorMeasure = hA.integral H t ω := by
+  have hflip : (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ)
+      = (ContinuousLinearMap.lsmul ℝ ℝ).flip := by
+    ext
+    simp
+  have hi {B : ℝ≥0 → Ω → ℝ} (hB : IsCadlagIncreasing 𝓕 B) :
+      (hB.pathMeasure t ω).toSignedMeasure.Integrable fun s ↦ H (s, ω) := by
+    rw [VectorMeasure.Integrable, Measure.variation_toSignedMeasure]
+    exact hB.integrable_pathMeasure hH hb t
+  rw [hA.restrict_vectorMeasure_eq ha hr h, VectorMeasure.integral_sub_vectorMeasure
+    (hi hA.variation) (hi hA.variationSub), hflip,
+    VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
+  rfl
+
+/-- The path of `A` stopped at `T` has bounded variation on `ℝ≥0`. -/
+theorem boundedVariationOn_stopped (T : ℝ≥0) (ω : Ω) :
+    BoundedVariationOn (fun s ↦ A (min s T) ω) univ := by
+  have h := hA.boundedVariation ω 0 T (mem_univ _) (mem_univ _)
+  rw [univ_inter] at h
+  exact ne_top_of_le_ne_top h (eVariationOn.comp_le_of_monotoneOn (A · ω) (fun s ↦ min s T)
+    (fun _ _ _ _ h ↦ min_le_min h le_rfl) fun s _ ↦ ⟨zero_le, min_le_right _ _⟩)
+
+/-- For `t ≤ T` the integral over `(0, t]` is the one against the vector measure of the path stopped
+at `T`, for a predictable `H` which is bounded on bounded time intervals along the path. -/
+theorem integral_eq_setIntegral_stopped {T : ℝ≥0} (htT : t ≤ T)
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsPathBounded H ω) : hA.integral H t ω
+      = ∫ᵛ s in Ioc 0 t, H (s, ω) ∂•(hA.boundedVariationOn_stopped T ω).vectorMeasure :=
+  (hA.setIntegral_vectorMeasure_eq _ ((hA.cadlag ω).isRightContinuous.comp_of_monotone_of_continuous
+    (fun _ _ h ↦ min_le_min h le_rfl) (continuous_id.min continuous_const))
+    (fun _ hs ↦ congrArg (A · ω) (min_eq_left (hs.trans htT))) hH hb).symm
+
+end IsCadlagFiniteVariation
+
+/-! ### Continuous paths -/
+
+namespace IsIncreasingProcess
+
+variable (hB : IsIncreasingProcess 𝓕 B)
+
+include hB
+
+theorem add (hC : IsIncreasingProcess 𝓕 C) : IsIncreasingProcess 𝓕 (B + C) where
+  toIsCadlagIncreasing := hB.toIsCadlagIncreasing.add hC.toIsCadlagIncreasing
+  continuous ω := (hB.continuous ω).add (hC.continuous ω)
+
+/-- The path measures of a continuous increasing process have no atoms. -/
+theorem pathMeasure_singleton (T : ℝ≥0) (ω : Ω) (x : ℝ≥0) : hB.pathMeasure T ω {x} = 0 := by
+  have hc : Continuous (hB.pathStieltjes T ω) :=
+    (hB.continuous ω).comp (continuous_id.min continuous_const)
+  rw [IsCadlagIncreasing.pathMeasure, StieltjesFunction.measure_singleton,
+    hc.continuousWithinAt.leftLim_eq, sub_self, ENNReal.ofReal_zero]
 
 /-- Along a path on which `H` is bounded on bounded intervals the integral is continuous. -/
 theorem continuous_pathIntegral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
-    (hb : IsPathBounded H ω) : Continuous fun t ↦ hA.pathIntegral H t ω := by
-  refine continuous_iff_continuousAt.2 fun x ↦ ?_
-  have hc := continuous_setIntegral_Iic (hA.pathMeasure_singleton (x + 1) ω)
-    (hA.integrable_pathMeasure hH hb (x + 1))
-  refine hc.continuousAt.congr ?_
-  filter_upwards [Iio_mem_nhds (lt_add_one x)] with t ht
-  rw [pathIntegral, hA.pathMeasure_eq_restrict (le_of_lt ht)]
-
-/-- The integral of a nonnegative integrand is nondecreasing. -/
-theorem monotone_pathIntegral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
-    (hb : IsPathBounded H ω) (h0 : ∀ z, 0 ≤ H z) : Monotone fun t ↦ hA.pathIntegral H t ω := by
-  intro s t hst
-  change ∫ u, H (u, ω) ∂hA.pathMeasure s ω ≤ ∫ u, H (u, ω) ∂hA.pathMeasure t ω
-  rw [hA.pathMeasure_eq_restrict hst]
-  exact setIntegral_le_integral (hA.integrable_pathMeasure hH hb t) (.of_forall fun _ ↦ h0 _)
-
-theorem pathMeasure_add (hB : IsIncreasingProcess 𝓕 B) (t : ℝ≥0) (ω : Ω) :
-    (hA.add hB).pathMeasure t ω = hA.pathMeasure t ω + hB.pathMeasure t ω := by
-  refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-  rw [add_apply, pathMeasure_Iic, hA.pathMeasure_Iic, hB.pathMeasure_Iic]
-  exact ENNReal.ofReal_add ((hA.zero ω).symm.trans_le (hA.mono ω zero_le))
-    ((hB.zero ω).symm.trans_le (hB.mono ω zero_le))
-
-/-- On a band `(a, b]` the integral is the increment of `A`. -/
-theorem pathIntegral_band (a b : ℝ≥0) (hab : a ≤ b) (c : ℝ) (t : ℝ≥0) (ω : Ω) :
-    ∫ s, (Ioc a b).indicator (fun _ ↦ c) s ∂hA.pathMeasure t ω
-      = c * (A (min b t) ω - A (min a t) ω) := by
-  rw [integral_indicator_const _ measurableSet_Ioc, measureReal_def, hA.pathMeasure_Ioc,
-    ENNReal.toReal_ofReal (sub_nonneg.2 (hA.mono ω (min_le_min hab le_rfl))), smul_eq_mul,
-    mul_comm]
+    (hb : IsPathBounded H ω) : Continuous fun t ↦ hB.pathIntegral H t ω :=
+  continuous_iff_continuousAt.2 fun t ↦ by
+    have hJ := hB.isCadlag_pathIntegral hH hb
+    have h := hB.pathIntegral_sub_leftLim hH hb t
+    rw [(hB.continuous ω).continuousWithinAt.leftLim_eq, sub_self, mul_zero, sub_eq_zero] at h
+    have hl := hJ.tendsto_nhdsLT_leftLim t
+    rw [← h] at hl
+    exact continuousAt_iff_continuous_left'_right'.2 ⟨hl, hJ.isRightContinuous t⟩
 
 end IsIncreasingProcess
 
-/-- A continuous adapted process with paths of locally bounded variation, started at `0`. -/
-structure IsFiniteVariationProcess (𝓕 : Filtration ℝ≥0 mΩ) (F : ℝ≥0 → Ω → ℝ) : Prop where
-  adapted : StronglyAdapted 𝓕 F
+/-- `F` has finite variation and continuous paths: a continuous adapted process with paths of
+locally bounded variation, started at `0`. -/
+structure IsFiniteVariationProcess (𝓕 : Filtration ℝ≥0 mΩ) (F : ℝ≥0 → Ω → ℝ) : Prop
+    extends IsCadlagFiniteVariation 𝓕 F where
   continuous : ∀ ω, Continuous fun t ↦ F t ω
-  zero : ∀ ω, F 0 ω = 0
-  boundedVariation : ∀ ω, LocallyBoundedVariationOn (fun t ↦ F t ω) univ
+  cadlag := fun ω ↦ (continuous ω).isCadlag
 
 theorem IsIncreasingProcess.isFiniteVariationProcess_sub (hB : IsIncreasingProcess 𝓕 B)
     (hC : IsIncreasingProcess 𝓕 C) : IsFiniteVariationProcess 𝓕 (B - C) where
@@ -229,144 +825,33 @@ variable (hF : IsFiniteVariationProcess 𝓕 F)
 
 include hF
 
-/-- The total variation of `F` is an increasing process. -/
+/-- The total variation of a continuous process of finite variation is continuous. -/
 theorem variation : IsIncreasingProcess 𝓕 (variationProcess F 0) where
-  adapted _ := (hF.adapted.measurable_variationProcess_of_continuous (a := 0)
-    (fun ω ↦ (hF.continuous ω).continuousOn) (zero_le)).stronglyMeasurable
+  toIsCadlagIncreasing := hF.toIsCadlagFiniteVariation.variation
   continuous ω :=
     continuous_variationOnFromTo_of_continuous (hF.continuous ω) (hF.boundedVariation ω)
-  zero _ := variationOnFromTo.self _ _ _
-  mono ω := monotoneOn_univ.1
-    (variationOnFromTo.monotoneOn (hF.boundedVariation ω) (mem_univ 0))
 
-/-- The variation minus `F` is an increasing process. -/
+/-- The variation minus `F` is a continuous increasing process. -/
 theorem variationSub : IsIncreasingProcess 𝓕 (variationProcess F 0 - F) where
-  adapted := hF.variation.adapted.sub hF.adapted
+  toIsCadlagIncreasing := hF.toIsCadlagFiniteVariation.variationSub
   continuous ω := (hF.variation.continuous ω).sub (hF.continuous ω)
-  zero ω := by simp [hF.variation.zero, hF.zero]
-  mono ω := monotoneOn_univ.1
-    (variationOnFromTo.sub_self_monotoneOn (hF.boundedVariation ω) (mem_univ 0))
 
-/-- **The integral `∫₀ᵗ H dF`**, path by path. -/
-noncomputable def integral (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
-  hF.variation.pathIntegral H t ω - hF.variationSub.pathIntegral H t ω
-
-/-- **The integral does not depend on how `F` is written** as a difference of increasing
-processes. -/
-theorem integral_eq_sub (hB : IsIncreasingProcess 𝓕 B) (hC : IsIncreasingProcess 𝓕 C)
-    (h : ∀ ω t, F t ω = B t ω - C t ω) (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
-    (hb : IsPathBounded H ω) (t : ℝ≥0) :
-    hF.integral H t ω = hB.pathIntegral H t ω - hC.pathIntegral H t ω := by
-  have hm : hF.variation.pathMeasure t ω + hC.pathMeasure t ω
-      = hF.variationSub.pathMeasure t ω + hB.pathMeasure t ω := by
-    rw [← hF.variation.pathMeasure_add hC, ← hF.variationSub.pathMeasure_add hB]
-    refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-    rw [IsIncreasingProcess.pathMeasure_Iic, IsIncreasingProcess.pathMeasure_Iic]
-    congr 1
-    simp only [Pi.add_apply, Pi.sub_apply, h]
-    ring
-  have e := congrArg (fun μ : Measure ℝ≥0 ↦ ∫ s, H (s, ω) ∂μ) hm
-  rw [integral_add_measure (hF.variation.integrable_pathMeasure hH hb t)
-      (hC.integrable_pathMeasure hH hb t),
-    integral_add_measure (hF.variationSub.integrable_pathMeasure hH hb t)
-      (hB.integrable_pathMeasure hH hb t)] at e
-  simp only [integral, IsIncreasingProcess.pathIntegral]
-  linarith
-
-theorem stronglyAdapted_integral (hH : StronglyMeasurable[𝓕.predictable] H) :
-    StronglyAdapted 𝓕 (hF.integral H) := fun t ↦
-  (hF.variation.stronglyAdapted_pathIntegral hH t).sub
-    (hF.variationSub.stronglyAdapted_pathIntegral hH t)
-
+/-- Along a path on which `H` is bounded on bounded intervals the integral is continuous. -/
 theorem continuous_integral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
     (hb : IsPathBounded H ω) : Continuous fun t ↦ hF.integral H t ω :=
-  (hF.variation.continuous_pathIntegral hH hb).sub (hF.variationSub.continuous_pathIntegral hH hb)
+  continuous_iff_continuousAt.2 fun _ ↦
+    hF.continuousAt_integral hH hb (hF.continuous ω).continuousAt
 
-theorem integral_zero (H : ℝ≥0 × Ω → ℝ) (ω : Ω) : hF.integral H 0 ω = 0 := by
-  rw [integral, hF.variation.pathIntegral_zero, hF.variationSub.pathIntegral_zero, sub_zero]
-
-theorem integral_add (hH : StronglyMeasurable[𝓕.predictable] H)
-    (hG : StronglyMeasurable[𝓕.predictable] G) {ω : Ω} (hb : IsPathBounded H ω)
-    (hb' : IsPathBounded G ω) (t : ℝ≥0) :
-    hF.integral (H + G) t ω = hF.integral H t ω + hF.integral G t ω := by
-  simp only [integral, IsIncreasingProcess.pathIntegral, Pi.add_apply]
-  rw [MeasureTheory.integral_add (hF.variation.integrable_pathMeasure hH hb t)
-      (hF.variation.integrable_pathMeasure hG hb' t),
-    MeasureTheory.integral_add (hF.variationSub.integrable_pathMeasure hH hb t)
-      (hF.variationSub.integrable_pathMeasure hG hb' t)]
-  ring
-
-theorem integral_smul (a : ℝ) (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    hF.integral (a • H) t ω = a * hF.integral H t ω := by
-  simp only [integral, IsIncreasingProcess.pathIntegral, Pi.smul_apply, smul_eq_mul,
-    integral_const_mul, mul_sub]
-
-/-- The integral has paths of locally bounded variation. -/
-theorem locallyBoundedVariationOn_integral (hH : StronglyMeasurable[𝓕.predictable] H) {ω : Ω}
-    (hb : IsPathBounded H ω) : LocallyBoundedVariationOn (fun t ↦ hF.integral H t ω) univ := by
-  set Hp : ℝ≥0 × Ω → ℝ := fun z ↦ max (H z) 0 with hHp
-  set Hm : ℝ≥0 × Ω → ℝ := fun z ↦ max (-H z) 0 with hHm
-  have hp : StronglyMeasurable[𝓕.predictable] Hp :=
-    (continuous_id.max continuous_const).comp_stronglyMeasurable hH
-  have hm : StronglyMeasurable[𝓕.predictable] Hm :=
-    (continuous_neg.max continuous_const).comp_stronglyMeasurable hH
-  have hbp : IsPathBounded Hp ω := fun T ↦ (hb T).imp fun c hc s hs ↦ by
-    rw [hHp, abs_of_nonneg (le_max_right _ _)]
-    exact max_le ((le_abs_self _).trans (hc s hs)) ((abs_nonneg _).trans (hc s hs))
-  have hbm : IsPathBounded Hm ω := fun T ↦ (hb T).imp fun c hc s hs ↦ by
-    rw [hHm, abs_of_nonneg (le_max_right _ _)]
-    exact max_le ((neg_le_abs _).trans (hc s hs)) ((abs_nonneg _).trans (hc s hs))
-  have hmono {D : ℝ≥0 → Ω → ℝ} (hD : IsIncreasingProcess 𝓕 D) {K : ℝ≥0 × Ω → ℝ}
-      (hK : StronglyMeasurable[𝓕.predictable] K) (hbK : IsPathBounded K ω) (h0 : ∀ z, 0 ≤ K z) :
-      LocallyBoundedVariationOn (fun t ↦ hD.pathIntegral K t ω) univ :=
-    ((hD.monotone_pathIntegral hK hbK h0).monotoneOn _).locallyBoundedVariationOn
-  have hsplit : H = Hp - Hm := by
-    funext z
-    exact (max_zero_sub_max_neg_zero_eq_self _).symm
-  have e : (fun t ↦ hF.integral H t ω)
-      = fun t ↦ (hF.variation.pathIntegral Hp t ω - hF.variation.pathIntegral Hm t ω)
-        - (hF.variationSub.pathIntegral Hp t ω - hF.variationSub.pathIntegral Hm t ω) := by
-    funext t
-    have h {D : ℝ≥0 → Ω → ℝ} (hD : IsIncreasingProcess 𝓕 D) :
-        hD.pathIntegral H t ω = hD.pathIntegral Hp t ω - hD.pathIntegral Hm t ω := by
-      simp only [IsIncreasingProcess.pathIntegral]
-      rw [← MeasureTheory.integral_sub (hD.integrable_pathMeasure hp hbp t)
-        (hD.integrable_pathMeasure hm hbm t)]
-      exact integral_congr_ae (.of_forall fun s ↦ congrFun hsplit (s, ω))
-    rw [integral, h hF.variation, h hF.variationSub]
-  rw [e]
-  exact locallyBoundedVariationOn_sub
-    (locallyBoundedVariationOn_sub
-      (hmono hF.variation hp hbp fun _ ↦ le_max_right _ _)
-      (hmono hF.variation hm hbm fun _ ↦ le_max_right _ _))
-    (locallyBoundedVariationOn_sub
-      (hmono hF.variationSub hp hbp fun _ ↦ le_max_right _ _)
-      (hmono hF.variationSub hm hbm fun _ ↦ le_max_right _ _))
-
-/-- On a simple integrand the integral is the elementary sum. -/
-theorem integral_simple (V : SimpleProcess ℝ 𝓕) (t : ℝ≥0) (ω : Ω) :
-    hF.integral (Function.uncurry ⇑V) t ω
-      = SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V F t ω := by
-  have h {D : ℝ≥0 → Ω → ℝ} (hD : IsIncreasingProcess 𝓕 D) :
-      hD.pathIntegral (Function.uncurry ⇑V) t ω
-        = ∑ p ∈ V.value.support, V.value p ω * (D (min p.2 t) ω - D (min p.1 t) ω) := by
-    have e : (fun s ↦ Function.uncurry ⇑V (s, ω)) =ᵐ[hD.pathMeasure t ω]
-        fun s ↦ ∑ p ∈ V.value.support, (Ioc p.1 p.2).indicator (fun _ ↦ V.value p ω) s := by
-      filter_upwards [hD.ae_mem_Ioc_pathMeasure t ω] with s hs
-      have h0 : s ∉ ({⊥} : Set ℝ≥0) := fun h ↦ hs.1.ne' h
-      rw [Function.uncurry_apply_pair, SimpleProcess.apply_eq, indicator_of_notMem h0, zero_add]
-      rfl
-    have hi (p : ℝ≥0 × ℝ≥0) : Integrable
-        ((Ioc p.1 p.2).indicator fun _ ↦ V.value p ω) (hD.pathMeasure t ω) :=
-      (integrable_const _).indicator measurableSet_Ioc
-    rw [IsIncreasingProcess.pathIntegral, integral_congr_ae e, integral_finsetSum _ fun p _ ↦ hi p]
-    exact Finset.sum_congr rfl fun p hp ↦
-      hD.pathIntegral_band p.1 p.2 (V.le_of_mem_support_value p hp) _ t ω
-  rw [integral, h hF.variation, h hF.variationSub, simpleIntegral_apply,
-    ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  simp only [Pi.sub_apply]
-  ring
+/-- For a complete filtration the integral of a locally bounded predictable process against a
+continuous process of finite variation is again one. -/
+theorem isFiniteVariationProcess_stieltjesOperator [𝓕.IsComplete P]
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :
+    IsFiniteVariationProcess 𝓕 (hF.stieltjesOperator H) where
+  toIsCadlagFiniteVariation := hF.isCadlagFiniteVariation_stieltjesOperator hH hb
+  continuous ω := by
+    by_cases hω : IsPathBounded H ω
+    · simpa only [hF.stieltjesOperator_of_isPathBounded hω] using hF.continuous_integral hH hω
+    · simpa only [hF.stieltjesOperator_of_not_isPathBounded hω] using continuous_const
 
 /-- **Dominated convergence** for the pathwise integral, uniformly on `[0, T]` in probability. -/
 theorem tendsto_measure_integral_sub [IsFiniteMeasure P] {Hk : ℕ → ℝ≥0 × Ω → ℝ}
@@ -374,74 +859,15 @@ theorem tendsto_measure_integral_sub [IsFiniteMeasure P] {Hk : ℕ → ℝ≥0 �
     (hH : StronglyMeasurable[𝓕.predictable] H) {ρ : ℕ → Ω → WithTop ℝ≥0} {c : ℕ → ℝ}
     (hρ : IsLocalizingSequence 𝓕 ρ P)
     (hbk : ∀ k n ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ ρ n ω → |Hk k (t, ω)| ≤ c n)
-    (hb : ∀ n ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ ρ n ω → |H (t, ω)| ≤ c n)
     (hlim : ∀ ω (t : ℝ≥0), 0 < t → Tendsto (fun k ↦ Hk k (t, ω)) atTop (𝓝 (H (t, ω))))
     (T : ℝ≥0) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun k ↦ P {ω | ∃ t ≤ T, ε ≤ |hF.integral (Hk k) t ω - hF.integral H t ω|}) atTop
       (𝓝 0) := by
-  set D : ℕ → ℝ≥0 × Ω → ℝ := fun k z ↦ |Hk k z - H z| with hD
-  have hDm (k : ℕ) : StronglyMeasurable[𝓕.predictable] (D k) :=
-    continuous_abs.comp_stronglyMeasurable ((hHk k).sub hH)
-  set Y : ℕ → Ω → ℝ := fun k ω ↦
-    hF.variation.pathIntegral (D k) T ω + hF.variationSub.pathIntegral (D k) T ω with hY
-  have hYm (k : ℕ) : StronglyMeasurable (Y k) :=
-    (((hF.variation.stronglyAdapted_pathIntegral (hDm k)) T).mono (𝓕.le T)).add
-      (((hF.variationSub.stronglyAdapted_pathIntegral (hDm k)) T).mono (𝓕.le T))
-  have hbounds : ∀ᵐ ω ∂P, ∃ C : ℝ, (∀ k, ∀ s ∈ Ioc 0 T, |Hk k (s, ω)| ≤ C)
-      ∧ ∀ s ∈ Ioc 0 T, |H (s, ω)| ≤ C := by
-    filter_upwards [hρ.tendsto_top] with ω hω
-    obtain ⟨n, hn⟩ := (hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))).exists
-    have hle (s : ℝ≥0) (hs : s ∈ Ioc 0 T) : (s : WithTop ℝ≥0) ≤ ρ n ω :=
-      (WithTop.coe_le_coe.2 hs.2).trans hn.le
-    exact ⟨c n, fun k s hs ↦ hbk k n ω s hs.1 (hle s hs), fun s hs ↦ hb n ω s hs.1 (hle s hs)⟩
-  have hYlim : ∀ᵐ ω ∂P, Tendsto (fun k ↦ Y k ω) atTop (𝓝 0) := by
-    filter_upwards [hbounds] with ω ⟨C, h1, h2⟩
-    have h {E : ℝ≥0 → Ω → ℝ} (hE : IsIncreasingProcess 𝓕 E) :
-        Tendsto (fun k ↦ hE.pathIntegral (D k) T ω) atTop (𝓝 0) := by
-      have := tendsto_integral_of_dominated_convergence (μ := hE.pathMeasure T ω)
-        (F := fun k s ↦ D k (s, ω)) (f := fun _ ↦ 0) (fun _ ↦ C + C)
-        (fun k ↦ ((hDm k).mono 𝓕.predictable_le_prod).comp_measurable
-          measurable_prodMk_right |>.aestronglyMeasurable) (integrable_const _)
-        (fun k ↦ (hE.ae_mem_Ioc_pathMeasure T ω).mono fun s hs ↦ by
-          rw [Real.norm_eq_abs, hD, abs_abs]
-          exact (abs_sub _ _).trans (add_le_add (h1 k s hs) (h2 s hs)))
-        ((hE.ae_mem_Ioc_pathMeasure T ω).mono fun s hs ↦ by
-          have h := ((hlim ω s hs.1).sub_const (H (s, ω))).abs
-          rwa [sub_self, abs_zero] at h)
-      rw [MeasureTheory.integral_zero] at this
-      exact this
-    have := (h hF.variation).add (h hF.variationSub)
-    rwa [add_zero] at this
-  have hm := tendstoInMeasure_of_tendsto_ae (fun k ↦ (hYm k).aestronglyMeasurable) hYlim
-  have h0 := tendstoInMeasure_iff_norm.1 hm ε hε
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0 (fun _ ↦ zero_le)
-    fun k ↦ measure_mono_ae ?_
-  filter_upwards [hbounds] with ω ⟨C, h1, h2⟩
-  rintro ⟨t, htT, ht⟩
-  have key {E : ℝ≥0 → Ω → ℝ} (hE : IsIncreasingProcess 𝓕 E) :
-      |hE.pathIntegral (Hk k) t ω - hE.pathIntegral H t ω| ≤ hE.pathIntegral (D k) T ω := by
-    have hi {K : ℝ≥0 × Ω → ℝ} (hK : StronglyMeasurable[𝓕.predictable] K)
-        (h : ∀ s ∈ Ioc 0 T, |K (s, ω)| ≤ C) :
-        Integrable (fun s ↦ K (s, ω)) (hE.pathMeasure T ω) :=
-      Integrable.of_bound ((hK.mono 𝓕.predictable_le_prod).comp_measurable
-        measurable_prodMk_right).aestronglyMeasurable C
-        ((hE.ae_mem_Ioc_pathMeasure T ω).mono h)
-    have hik := hi (hHk k) (h1 k)
-    have hiH := hi hH h2
-    simp only [IsIncreasingProcess.pathIntegral]
-    rw [hE.pathMeasure_eq_restrict htT, ← MeasureTheory.integral_sub hik.restrict hiH.restrict]
-    exact (abs_integral_le_integral_abs).trans (setIntegral_le_integral (hik.sub hiH).abs
-      (.of_forall fun _ ↦ abs_nonneg _))
-  change ε ≤ ‖Y k ω - 0‖
-  rw [sub_zero]
-  refine le_trans (ht.trans ?_) (le_abs_self _)
-  have e : hF.integral (Hk k) t ω - hF.integral H t ω
-      = (hF.variation.pathIntegral (Hk k) t ω - hF.variation.pathIntegral H t ω)
-        - (hF.variationSub.pathIntegral (Hk k) t ω - hF.variationSub.pathIntegral H t ω) := by
-    simp only [integral]
-    ring
-  rw [e]
-  exact (abs_sub _ _).trans (add_le_add (key hF.variation) (key hF.variationSub))
+  refine tendstoUcp_iff_forall_exists_le.1 (hF.tendstoUcp_integral hHk hH ?_
+    (.of_forall fun ω s hs ↦ hlim ω s hs)) T ε hε
+  filter_upwards [hρ.tendsto_top] with ω hω S
+  obtain ⟨n, hn⟩ := (hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top S))).exists
+  exact ⟨c n, fun k s hs ↦ hbk k n ω s hs.1 ((WithTop.coe_le_coe.2 hs.2).trans hn.le)⟩
 
 end IsFiniteVariationProcess
 

@@ -2736,8 +2736,8 @@ a name for a formula, and the weighted **density** theorem is what a dense famil
 requires. The conditional-density argument first treats measures with square-integrable
 densities. For an Itô price with nonzero volatility almost everywhere, the bounded change
 of law argument below extends the identification on terminal events to every dominated
-probability making the stopped price a martingale. Integration against general
-semimartingales remains open. -/
+probability making the stopped price a martingale. Integration of locally bounded processes
+against general semimartingales is `IsSemimartingale.exists_isIntegralOperator`. -/
 
 /-- info: 'MathFinLib.ItoIntegralAgainstMartingale.itoIntegralAgainst_eq_itoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7806,3 +7806,75 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### The integral of semimartingales with jumps (2026-12-23) -/
+
+/-- info: 'MathFinLib.IsIntegralOperator' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegralOperator
+
+/-- info: 'MathFinLib.isIntegrator_of_isLocalMartingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isIntegrator_of_isLocalMartingale
+
+/-- info: 'MathFinLib.IsSemimartingale.exists_isIntegralOperator' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingale.exists_isIntegralOperator
+
+/-- info: 'MathFinLib.IsIntegralOperator.ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegralOperator.ae_eq
+
+/-- info: 'MathFinLib.IsIntegralOperator.ae_eq_add_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegralOperator.ae_eq_add_integral
+
+/-- info: 'MathFinLib.IsIntegralOperator.isStochasticIntegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegralOperator.isStochasticIntegral
+
+/-- info: 'MathFinLib.IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff
+
+/-- info: 'MathFinLib.IsIntegrator.of_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegrator.of_le
+
+/-- info: 'MathFinLib.Market.isIntegralOperator_holdingGain' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isIntegralOperator_holdingGain
+
+/-- info: 'MathFinLib.Market.integralGains_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.integralGains_ae_eq
+
+/-- info: 'MathFinLib.Market.exists_forall_measure_holdingGain_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.exists_forall_measure_holdingGain_le
+
+/-- info: 'MathFinLib.Market.isSemimartingaleIntegral_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isSemimartingaleIntegral_ae_eq
+
+/-- info: 'MathFinLib.Market.isIntegralOperator_priceGain_revealed' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isIntegralOperator_priceGain_revealed
+
+/-- info: 'MathFinLib.Market.mean_holdingGain_revealed_prod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.mean_holdingGain_revealed_prod

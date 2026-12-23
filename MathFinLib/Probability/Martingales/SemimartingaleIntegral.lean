@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Martingales.FiniteVariationIntegral
+public import MathFinLib.Probability.Martingales.StochasticIntegral
 
 /-!
 # The stochastic integral against a continuous semimartingale
@@ -21,7 +22,9 @@ locally bounded the sums `Σ H(tᵢ)(X_{tᵢ₊₁ ∧ t} − X_{tᵢ ∧ t})` o
 converge to it, uniformly on `[0, T]` in probability.
 
 Convergence of left-point sums is stated for left-continuous integrands only: it is false for
-general predictable ones. Processes with jumps are not treated.
+general predictable ones. The integral against a semimartingale with jumps is in
+`Semimartingale.Integral`; for a continuous one it is this integral
+(`IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`).
 
 ## Main definitions
 
@@ -65,8 +68,8 @@ theorem IsBracket.integralProcess_congr [IsProbabilityMeasure P] [𝓕.IsComplet
     (hA : IsBracket 𝓕 P M A) (hA' : IsBracket 𝓕 P M' A') (hM : Martingale M 𝓕 P)
     (hM' : Martingale M' 𝓕 P) (hL2 : ∀ t, MemLp (M t) 2 P) (hL2' : ∀ t, MemLp (M' t) 2 P)
     (T : ℝ≥0) (hc : ∀ ω, Continuous fun t ↦ M t ω) (hc' : ∀ ω, Continuous fun t ↦ M' t ω)
-    (hMM : ∀ᵐ ω ∂P, ∀ t, M t ω = M' t ω) {H : ℝ≥0 × Ω → ℝ} (h1 : MemLp H 2 (hA.doleans T))
-    (h2 : MemLp H 2 (hA'.doleans T)) :
+    (hMM : ∀ᵐ ω ∂P, ∀ t, M t ω = M' t ω) {H : ℝ≥0 × Ω → ℝ} (h1 : MemLp H 2 (hA.doleans T P))
+    (h2 : MemLp H 2 (hA'.doleans T P)) :
     ∀ᵐ ω ∂P, ∀ t, hA.integralProcess hM hL2 T hc (h1.toLp H) t ω
       = hA'.integralProcess hM' hL2' T hc' (h2.toLp H) t ω := by
   -- the two brackets agree
@@ -77,18 +80,18 @@ theorem IsBracket.integralProcess_congr [IsProbabilityMeasure P] [𝓕.IsComplet
       hMM.mono fun ω hω ↦ by simp only [hω u]
     exact (condExp_congr_ae (h t)).trans
       ((hA'.martingale.condExp_ae_eq hst).trans (h s).symm)
-  have hν : hA'.doleans T = hA.doleans T := by
+  have hν : hA'.doleans T P = hA.doleans T P := by
     refine @Measure.ext _ 𝓕.predictable _ _ fun S hS ↦ ?_
     rw [hA'.doleans_apply T hS, hA.doleans_apply T hS]
     refine lintegral_congr_ae ((hA.ae_eq hA'').mono fun ω hω ↦ ?_)
     have e : hA'.pathMeasure T ω = hA.pathMeasure T ω := by
       refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-      rw [IsIncreasingProcess.pathMeasure_Iic, IsIncreasingProcess.pathMeasure_Iic, hω]
+      rw [IsCadlagIncreasing.pathMeasure_Iic, IsCadlagIncreasing.pathMeasure_Iic, hω]
     simp only [e]
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
   have := hA'.isFiniteMeasure_doleans_of_memLp T hL2'
   obtain ⟨V, hV⟩ := hA.exists_tendsto_simple T (h1.toLp H)
-  have key (ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable) [IsFiniteMeasure ν] (e : ν = hA.doleans T)
+  have key (ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable) [IsFiniteMeasure ν] (e : ν = hA.doleans T P)
       (h : MemLp H 2 ν) :
       Tendsto (fun n ↦ simpleAssemblyOfMeasure T 𝓕 ν (V n)) atTop (𝓝 (h.toLp H)) := by
     subst e
@@ -182,36 +185,11 @@ theorem exists_integral (hH : StronglyMeasurable[𝓕.predictable] H)
   obtain ⟨A, hI⟩ := hX.exists_isIntegrandFor hH hHb
   obtain ⟨N, hN⟩ := hI.exists_isLocalMartingaleIntegral
   -- the finite-variation part, set to `0` on the null set where `H` is unbounded
-  set G : Set Ω := {ω | IsPathBounded H ω} with hG
-  have hGae : ∀ᵐ ω ∂P, ω ∈ G := hHb.ae_isPathBounded
-  have hG0 (t : ℝ≥0) : MeasurableSet[𝓕 t] G := by
-    have h : MeasurableSet[𝓕 t] Gᶜ :=
-      Filtration.IsComplete.measurableSet_of_null (ae_iff.1 hGae) t
-    simpa using h.compl
-  set J : ℝ≥0 → Ω → ℝ := fun t ↦ G.indicator (hX.finiteVariation.integral H t) with hJ
-  have hJon {ω : Ω} (hω : ω ∈ G) :
-      (fun t ↦ J t ω) = fun t ↦ hX.finiteVariation.integral H t ω :=
-    funext fun t ↦ indicator_of_mem hω _
-  have hJoff {ω : Ω} (hω : ω ∉ G) : (fun t ↦ J t ω) = fun _ ↦ (0 : ℝ) :=
-    funext fun t ↦ indicator_of_notMem hω _
-  have hJfv : IsFiniteVariationProcess 𝓕 J := by
-    refine ⟨fun t ↦ (hX.finiteVariation.stronglyAdapted_integral hH t).indicator (hG0 t),
-      fun ω ↦ ?_, fun ω ↦ ?_, fun ω ↦ ?_⟩
-    · by_cases hω : ω ∈ G
-      · rw [hJon hω]
-        exact hX.finiteVariation.continuous_integral hH hω
-      · rw [hJoff hω]
-        exact continuous_const
-    · by_cases hω : ω ∈ G
-      · exact (congrFun (hJon hω) 0).trans (hX.finiteVariation.integral_zero H ω)
-      · exact congrFun (hJoff hω) 0
-    · by_cases hω : ω ∈ G
-      · rw [hJon hω]
-        exact hX.finiteVariation.locallyBoundedVariationOn_integral hH hω
-      · rw [hJoff hω]
-        exact (monotone_const.monotoneOn _).locallyBoundedVariationOn
+  set J := hX.finiteVariation.stieltjesOperator H
+  have hJfv : IsFiniteVariationProcess 𝓕 J :=
+    hX.finiteVariation.isFiniteVariationProcess_stieltjesOperator hH hHb
   have hJae : ∀ᵐ ω ∂P, ∀ t, J t ω = hX.finiteVariation.integral H t ω :=
-    hGae.mono fun ω hω t ↦ indicator_of_mem hω _
+    hX.finiteVariation.stieltjesOperator_ae_eq hHb
   have hY0 (ω : Ω) : N 0 ω + J 0 ω = 0 := by rw [hN.zero, hJfv.zero, add_zero]
   refine ⟨N + J, N, J, ⟨hN.adapted.add hJfv.adapted,
     fun ω ↦ (hN.continuous ω).add (hJfv.continuous ω),
@@ -231,24 +209,6 @@ theorem ae_eq_parts (hX' : IsSemimartingaleDecomposition 𝓕 P X M' F') :
     (.of_forall fun ω t ↦ by linarith [hX.eq_add t ω, hX'.eq_add t ω])
 
 end IsSemimartingaleDecomposition
-
-/-- Pathwise integrals against finite-variation processes with the same path agree. -/
-theorem IsFiniteVariationProcess.integral_congr (hF : IsFiniteVariationProcess 𝓕 F)
-    (hF' : IsFiniteVariationProcess 𝓕 F') {ω : Ω} (h : ∀ t, F t ω = F' t ω)
-    (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) : hF.integral H t ω = hF'.integral H t ω := by
-  have hV : ∀ s, variationProcess F 0 s ω = variationProcess F' 0 s ω := fun s ↦ by
-    have e : (fun u ↦ F u ω) = fun u ↦ F' u ω := funext h
-    change variationOnFromTo (fun u ↦ F u ω) univ 0 s
-      = variationOnFromTo (fun u ↦ F' u ω) univ 0 s
-    rw [e]
-  have h1 : hF.variation.pathMeasure t ω = hF'.variation.pathMeasure t ω := by
-    refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-    rw [IsIncreasingProcess.pathMeasure_Iic, IsIncreasingProcess.pathMeasure_Iic, hV]
-  have h2 : hF.variationSub.pathMeasure t ω = hF'.variationSub.pathMeasure t ω := by
-    refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-    rw [IsIncreasingProcess.pathMeasure_Iic, IsIncreasingProcess.pathMeasure_Iic]
-    simp only [Pi.sub_apply, hV, h]
-  simp only [IsFiniteVariationProcess.integral, IsIncreasingProcess.pathIntegral, h1, h2]
 
 namespace IsSemimartingaleIntegral
 
@@ -274,7 +234,8 @@ theorem eq_add_of_decomposition (hY : IsSemimartingaleIntegral 𝓕 P X H Y)
   have hparts := hX'.ae_eq_parts hX
   have hNN := hN'.congr_integrator hN (hparts.mono fun ω h t ↦ (h t).1)
   filter_upwards [h, hNN, hparts] with ω h1 h2 h3 t
-  rw [h1 t, h2 t, hX'.finiteVariation.integral_congr hX.finiteVariation (fun s ↦ (h3 s).2)]
+  rw [h1 t, h2 t, hX'.finiteVariation.integral_congr
+    hX.finiteVariation.toIsCadlagFiniteVariation (fun s ↦ (h3 s).2)]
 
 /-- **The integral is unique**, whatever decompositions of `X` are used. -/
 theorem ae_eq (hY : IsSemimartingaleIntegral 𝓕 P X H Y)
@@ -362,7 +323,7 @@ theorem tendsto_measure_sub {Hk : ℕ → ℝ≥0 × Ω → ℝ} {Yk : ℕ → �
   have h1 := IsLocalMartingaleIntegral.tendsto_measure_sub (hk := hIk) hNk hN hρ hbk hb hlim T
     (half_pos hε)
   have h2 := hX.finiteVariation.tendsto_measure_integral_sub (fun k ↦ (hYk k).predictable)
-    hY.predictable hρ hbk hb hlim T (half_pos hε)
+    hY.predictable hρ hbk hlim T (half_pos hε)
   have h := h1.add h2
   rw [add_zero] at h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le)
@@ -417,14 +378,14 @@ theorem IsSemimartingaleDecomposition.isSemimartingaleIntegral_indicator_countab
   have hN : IsLocalMartingaleIntegral hI 0 := by
     refine ⟨fun _ ↦ stronglyMeasurable_const, fun _ ↦ continuous_const, fun _ ↦ rfl,
       fun {τ T K c} d ↦ ?_⟩
-    have h0 : H =ᵐ[(d.isBracket hI).doleans T] 0 := by
+    have h0 : H =ᵐ[(d.isBracket hI).doleans T P] 0 := by
       have hmS : MeasurableSet[𝓕.predictable] {z : ℝ≥0 × Ω | z.1 ∈ S} := by
         have e : {z : ℝ≥0 × Ω | z.1 ∈ S} = H ⁻¹' {1} := by
           ext z
           by_cases hz : z.1 ∈ S <;> simp [hH, hz]
         rw [e]
         exact hHm.measurable (measurableSet_singleton 1)
-      have hz : (d.isBracket hI).doleans T {z : ℝ≥0 × Ω | z.1 ∈ S} = 0 := by
+      have hz : (d.isBracket hI).doleans T P {z : ℝ≥0 × Ω | z.1 ∈ S} = 0 := by
         rw [(d.isBracket hI).doleans_apply T hmS]
         refine lintegral_eq_zero_of_ae_eq_zero (.of_forall fun ω ↦ ?_)
         exact (measure_null_iff_singleton hS).2 fun x _ ↦
@@ -449,68 +410,11 @@ theorem IsSemimartingaleDecomposition.isSemimartingaleIntegral_indicator_countab
     M, F, A, 0, hX, hI, hN, .of_forall fun ω t ↦ ?_⟩
   have h {D : ℝ≥0 → Ω → ℝ} (hD : IsIncreasingProcess 𝓕 D) : hD.pathIntegral H t ω = 0 :=
     integral_eq_zero_of_ae (hnull hD t ω)
-  simp only [IsFiniteVariationProcess.integral, h, sub_self, add_zero, Pi.zero_apply]
+  have h1 := h hX.finiteVariation.variation
+  have h2 := h hX.finiteVariation.variationSub
+  simp only [IsCadlagFiniteVariation.integral, h1, h2, sub_self, add_zero, Pi.zero_apply]
 
 /-! ### Left-point Riemann sums -/
-
-/-- The simple process equal to `W` on `(a, b]`, for `W` bounded and known at `a`. -/
-noncomputable def bandProcess (a b : ℝ≥0) (hab : a ≤ b) (W : Ω → ℝ)
-    (hW : Measurable[𝓕 a] W) (hWb : ∃ C, ∀ ω, ‖W ω‖ ≤ C) : SimpleProcess ℝ 𝓕 where
-  valueBot := 0
-  value := Finsupp.single (a, b) W
-  le_of_mem_support_value p hp := by
-    rw [Finset.mem_singleton.1 (Finsupp.support_single_subset hp)]
-    exact hab
-  measurable_valueBot := measurable_const
-  measurable_value' p hp := by
-    obtain rfl := Finset.mem_singleton.1 (Finsupp.support_single_subset hp)
-    rwa [Finsupp.single_eq_same]
-  bounded_valueBot := ⟨0, fun _ ↦ by simp⟩
-  bounded_value := by
-    obtain ⟨C, hC⟩ := hWb
-    refine ⟨C, fun p hp ω ↦ ?_⟩
-    obtain rfl := Finset.mem_singleton.1 (Finsupp.support_single_subset hp)
-    rw [Finsupp.single_eq_same]
-    exact hC ω
-
-theorem coe_bandProcess (a b : ℝ≥0) (hab : a ≤ b) (W : Ω → ℝ) (hW : Measurable[𝓕 a] W)
-    (hWb : ∃ C, ∀ ω, ‖W ω‖ ≤ C) (s : ℝ≥0) (ω : Ω) :
-    bandProcess a b hab W hW hWb s ω = (Ioc a b).indicator (fun _ ↦ W ω) s := by
-  rw [SimpleProcess.apply_eq]
-  change ({⊥} : Set ℝ≥0).indicator (fun _ ↦ (0 : ℝ)) s
-    + (Finsupp.single (a, b) W).sum (fun p v ↦ (Ioc p.1 p.2).indicator (fun _ ↦ v ω) s) = _
-  rw [Finsupp.sum_single_index (by simp), indicator_zero, zero_add]
-
-/-- The sum of the bands `W i` on `(t i, t (i+1)]`, `i < n`. -/
-theorem exists_stepProcess (t : ℕ → ℝ≥0) (ht : Monotone t) (W : ℕ → Ω → ℝ)
-    (hW : ∀ i, Measurable[𝓕 (t i)] (W i)) (hWb : ∀ i, ∃ C, ∀ ω, ‖W i ω‖ ≤ C) (n : ℕ) :
-    ∃ V : SimpleProcess ℝ 𝓕,
-      (∀ s ω, V s ω = ∑ i ∈ Finset.range n, (Ioc (t i) (t (i + 1))).indicator
-        (fun _ ↦ W i ω) s) ∧
-      ∀ (Z : ℝ≥0 → Ω → ℝ) u ω, SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V Z u ω
-        = ∑ i ∈ Finset.range n, W i ω * (Z (min (t (i + 1)) u) ω - Z (min (t i) u) ω) := by
-  induction n with
-  | zero =>
-    refine ⟨0, fun s ω ↦ by simp, fun Z u ω ↦ ?_⟩
-    rw [simpleIntegral_apply]
-    simp
-  | succ n ih =>
-    obtain ⟨V, hV, hVi⟩ := ih
-    set U := bandProcess (t n) (t (n + 1)) (ht n.le_succ) (W n) (hW n) (hWb n) with hU
-    refine ⟨V + U, fun s ω ↦ ?_, fun Z u ω ↦ ?_⟩
-    · rw [SimpleProcess.coe_add, Finset.sum_range_succ, Pi.add_apply, Pi.add_apply, hV, hU,
-        coe_bandProcess]
-    · have h : SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) U Z u ω
-          = W n ω * (Z (min (t (n + 1)) u) ω - Z (min (t n) u) ω) := by
-        rw [simpleIntegral_apply]
-        change ∑ p ∈ (Finsupp.single (t n, t (n + 1)) (W n)).support,
-          Finsupp.single (t n, t (n + 1)) (W n) p ω * (Z (min p.2 u) ω - Z (min p.1 u) ω) = _
-        rw [Finset.sum_subset Finsupp.support_single_subset, Finset.sum_singleton,
-          Finsupp.single_eq_same]
-        intro p _ hp
-        rw [Finsupp.notMem_support_iff.1 hp, Pi.zero_apply, zero_mul]
-      rw [SimpleProcess.integral_add_left, Pi.add_apply, Pi.add_apply, hVi, h,
-        Finset.sum_range_succ]
 
 /-- **Left-point Riemann sums converge to `∫ H dX`** uniformly on `[0, T]` in probability, for
 `H` adapted, left-continuous and locally bounded (the last is part of `Y` being the integral of

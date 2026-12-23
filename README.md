@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1397 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1358 are proved in
+The [corpus](docs/glossary.md#corpus) records 1402 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1363 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -105,10 +105,11 @@ the Lean statements of selected results below and describes the scope of each.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
-  The continuous-path pricing theorems use limits of localized gains. The integral against a
-  continuous semimartingale is defined; showing that those limits are such integrals
-  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and handling jumps
-  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
+  The pricing theorems in continuous time ask for continuous prices and use limits of localized
+  gains. The integral of a locally bounded process against a semimartingale is defined, jumps
+  included; showing that those limits are such integrals
+  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and proving the theorems for
+  prices with jumps ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)) remain open.
   The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
   random start and continuous adapted coefficients without global bounds, and functions with one
   continuous time derivative and two continuous space derivatives. The general form asks for the

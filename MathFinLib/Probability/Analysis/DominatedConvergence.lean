@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -16,10 +17,16 @@ The domination assumption makes the `p`th powers of the errors uniformly
 bounded by a single integrable function. This argument works for arbitrary
 measures and all finite exponents, including `0 < p < 1`.
 
+Two special cases are stated separately: functions with a common bound for a finite measure, and
+one integrable function over a family of sets that converges pointwise.
+
 ## Main results
 
 * `MathFinLib.tendsto_eLpNorm_sub_of_dominated_convergence` gives convergence of
   the `Lᵖ` seminorm of the error to zero.
+* `MathFinLib.tendsto_lintegral_enorm_of_bounded`: bounded convergence in the mean.
+* `MathFinLib.tendsto_setIntegral_of_eventually_mem_iff`: integrals over sets that converge
+  pointwise converge.
 
 ## Tags
 
@@ -73,5 +80,38 @@ theorem tendsto_eLpNorm_sub_of_dominated_convergence {p : ℝ≥0∞} (hp : p �
   refine Tendsto.congr
     (fun n ↦ (eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ((F_measurable n).sub hfm)).symm) ?_
   simpa [ENNReal.zero_rpow_of_pos (inv_pos.2 hp_pos)] using hlin.ennrpow_const (1 / p.toReal)
+
+/-- **Bounded convergence in the mean** of a finite measure: functions with a common bound that tend
+to `0` everywhere tend to `0` in the mean. -/
+theorem tendsto_lintegral_enorm_of_bounded (ν : Measure α) [IsFiniteMeasure ν] {D : ℕ → α → E}
+    {c : ℝ} (hD : ∀ n, AEStronglyMeasurable (D n) ν) (hc : ∀ n z, ‖D n z‖ ≤ c)
+    (hlim : ∀ z, Tendsto (fun n ↦ D n z) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∫⁻ z, ‖D n z‖ₑ ∂ν) atTop (𝓝 0) := by
+  have h := tendsto_lintegral_of_dominated_convergence' (μ := ν) (F := fun n z ↦ ‖D n z‖ₑ)
+    (f := fun _ ↦ 0) (fun _ ↦ ENNReal.ofReal c) (fun n ↦ (hD n).eNorm)
+    (fun n ↦ .of_forall fun z ↦ by
+      beta_reduce
+      rw [← ofReal_norm]
+      exact ENNReal.ofReal_le_ofReal (hc n z))
+    (by rw [lintegral_const]; finiteness)
+    (.of_forall fun z ↦ by simpa using (hlim z).eNorm)
+  rwa [lintegral_zero] at h
+
+/-- The integrals of an integrable function over measurable sets that converge pointwise converge to
+the integral over the limit set. -/
+theorem tendsto_setIntegral_of_eventually_mem_iff {ι : Type*} {g : α → ℝ}
+    (hg : Integrable g ν) {l : Filter ι} [l.IsCountablyGenerated]
+    {s : ι → Set α} {S : Set α} (hs : ∀ i, MeasurableSet (s i)) (hS : MeasurableSet S)
+    (h : ∀ x, ∀ᶠ i in l, x ∈ s i ↔ x ∈ S) :
+    Tendsto (fun i ↦ ∫ x in s i, g x ∂ν) l (𝓝 (∫ x in S, g x ∂ν)) := by
+  simp only [← integral_indicator (hs _), ← integral_indicator hS]
+  refine tendsto_integral_filter_of_dominated_convergence (fun x ↦ ‖g x‖)
+    (.of_forall fun i ↦ hg.aestronglyMeasurable.indicator (hs i))
+    (.of_forall fun i ↦ .of_forall fun x ↦ norm_indicator_le_norm_self g x) hg.norm
+    (.of_forall fun x ↦ tendsto_const_nhds.congr' ?_)
+  filter_upwards [h x] with i hi
+  by_cases hx : x ∈ S
+  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem (hi.2 hx)]
+  · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem (mt hi.1 hx)]
 
 end MathFinLib

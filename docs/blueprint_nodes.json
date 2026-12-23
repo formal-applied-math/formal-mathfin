@@ -3136,7 +3136,7 @@
   "For a martingale $M$ and a bounded predictable $A$ on a finite measure\n  space, $(A \\cdot M)_n = \\sum_{k<n} \\langle A_{k+1}, M_{k+1} - M_k \\rangle$ is a martingale:\n  the discrete stochastic integral, and the gains process of a trading strategy.",
   "name": "MathFinLib.martingaleTransform_isMartingale",
   "module": "MathFinLib.Probability.Discrete.MartingaleTransform",
-  "line": 184,
+  "line": 191,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:martingale-transform",
@@ -4241,11 +4241,12 @@
   "In a market on the Brownian information $\\mathcal{F}^B$ for which the reference\n  measure $\\mu$ is a pricing measure up to $T$, every measure $Q \\ll \\mu$ that prices the\n  traded gains at zero is a pricing measure, and a contract whose deflated present value is\n  square-integrable and known at $T$ has under $Q$ its superreplication price — the least initial\n  wealth from which an Itô-integrable strategy in the driver $B$ dominates it — as its market\n  price. The underlying fact is the representation theorem: every square-integrable\n  $\\mathcal{F}^B_T$-claim is replicated from initial wealth $E_\\mu[H]$ by a unique predictable\n  $L^2$ integrand (`exists_replicating_strategy`). The traded gain is the integral against $B$\n  itself; the integral against a general price is not used here. In the Bachelier market\n  `Bachelier.superReplicationPrice_europeanCall` is the instance for the call.",
   "name": "MathFinLib.Market.superReplicationPrice_eq_price",
   "module": "MathFinLib.Pricing.MarketCompleteness",
-  "line": 361,
+  "line": 363,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-completeness",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/MarketCompleteness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/MarketCompleteness.lean"},
  {"uses": ["thm:glivenko-cantelli"],
   "title": "Strong law for the empirical distribution function",
   "text":
@@ -5746,7 +5747,7 @@
   "name":
   "MathFinLib.Market.noFreeLunchVanishingRisk_iff_exists_isPricingMeasure",
   "module": "MathFinLib.Pricing.FTAP.Continuous.Market",
-  "line": 169,
+  "line": 175,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-continuous-ftap",
@@ -7455,7 +7456,7 @@
   "Let $X=X_0+M+F$ be a continuous semimartingale on a complete filtration and\n  $H$ predictable and locally bounded. The integral $\\int H\\,dX$ exists, is continuous and\n  adapted, and is a semimartingale with parts $\\int H\\,dM$ and $\\int H\\,dF$. It does not depend on\n  the decomposition (`IsSemimartingaleIntegral.ae_eq`). If $H$ is also left-continuous it is\n  the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability\n  (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`).",
   "name": "MathFinLib.IsSemimartingaleDecomposition.exists_integral",
   "module": "MathFinLib.Probability.Martingales.SemimartingaleIntegral",
-  "line": 174,
+  "line": 177,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:semimartingale-integral",
@@ -7601,11 +7602,12 @@
   "A continuous adapted local martingale $M$ started at $0$, on a complete\n  filtration, has a continuous adapted nondecreasing process $A$ with $M^2-A$ a local martingale\n  (`exists_isLocalBracket`). It is unique up to indistinguishability (`IsLocalBracket.ae_eq`), and\n  the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly\n  on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`).",
   "name": "MathFinLib.exists_isLocalBracket",
   "module": "MathFinLib.Probability.Martingales.LocalBracket",
-  "line": 245,
+  "line": 226,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuous-martingale-bracket",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalBracket.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalBracket.lean"},
  {"uses":
   ["thm:ito-formula-c2",
    "def:brownian-natural-filtration",
@@ -7653,11 +7655,12 @@
   "Let the probability be complete, $B$ have continuous paths, $\\varphi$ be\n  predictable and square integrable, and $M$ be the continuous version of $\\int\\varphi\\,dB$. The\n  sums of squared increments of $M$ along the dyadic grids of $[0,S]$\n  converge to $\\int_0^{S\\wedge T}\\varphi^2\\,ds$ in $L^1$. With $A$ the continuous version of\n  $t\\mapsto\\int_0^{t\\wedge T}\\varphi^2\\,ds$, the process $M^2-A$ is a martingale\n  for the completed filtration of $B$\n  (`exists_isBracket_itoProcess`).",
   "name": "MathFinLib.tendsto_integral_abs_sqSum_itoProcess",
   "module": "MathFinLib.Probability.Martingales.ItoBracket",
-  "line": 291,
+  "line": 292,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bracket-quadratic-variation",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ItoBracket.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ItoBracket.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -7697,11 +7700,12 @@
   "Let $Q$ be a local pricing law for deflated prices with continuous paths,\n  on a filtration complete for $Q$.\n  Predictable locally bounded holdings have stochastic integrals against the deflated prices\n  (`Market.exists_integralGains`). If the total gain over finitely many assets is bounded below at\n  all times and nonnegative at $t$, it vanishes at $t$ almost surely.",
   "name": "MathFinLib.Market.no_arbitrage_integralGains",
   "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
-  "line": 302,
+  "line": 401,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:integral-gains-no-arbitrage",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
  {"uses":
   ["thm:doob-maximal-inequality",
    "def:local-martingale",
@@ -7713,11 +7717,12 @@
   "Let $M$ be a continuous adapted local martingale started at $0$ on a complete\n  filtration, and $H$ predictable and locally bounded. There is a continuous adapted $N$ which,\n  stopped at any time up to which $M$ and $H$ are bounded, is the $L^2$ integral of $H$ against the\n  stopped $M$. It is unique (`IsLocalMartingaleIntegral.ae_eq`) and a local martingale\n  (`IsLocalMartingaleIntegral.isLocalMartingale`).",
   "name": "MathFinLib.IsIntegrandFor.exists_isLocalMartingaleIntegral",
   "module": "MathFinLib.Probability.Martingales.StochasticIntegral",
-  "line": 364,
+  "line": 334,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:local-martingale-integral",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/StochasticIntegral.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/StochasticIntegral.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "thm:vector-martingale-law-unique",
@@ -7959,4 +7964,61 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses": [],
+  "title": "Integral of the locally bounded predictable processes",
+  "text":
+  "An integral operator for a process $X$ is a map $H\\mapsto\\int H\\,dX$ on the\n  locally bounded predictable processes with adapted càdlàg values. It is linear, equals the\n  elementary sum on simple integrands, and is continuous under dominated convergence, uniformly on\n  bounded time intervals in probability.",
+  "name": "MathFinLib.IsIntegralOperator",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator",
+  "line": 85,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:integral-operator",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/IntegralOperator.lean"},
+ {"uses":
+  ["def:local-martingale",
+   "def:integral-operator",
+   "thm:local-martingale-integrator"],
+  "title": "The stochastic integral against a semimartingale with jumps",
+  "text":
+  "Let $X=X_0+M+A$ with a càdlàg local martingale $M$ and an adapted càdlàg process\n  $A$ of locally bounded variation, for a finite measure and a filtration complete for it. Both\n  parts may jump. Then $X$ has exactly one integral of the locally bounded predictable processes, up\n  to indistinguishability. It is $\\int H\\,dM+\\int H\\,dA$, where the second integral is taken along\n  the paths (`IsIntegralOperator.ae_eq_add_integral`). At each time it is a stochastic integral in\n  the sense of BrownianMotion (`IsIntegralOperator.isStochasticIntegral`). For a probability measure\n  and a continuous $X$ it is the integral of `IsSemimartingaleDecomposition.exists_integral`\n  (`IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`).",
+  "name": "MathFinLib.IsSemimartingale.exists_isIntegralOperator",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.Integral",
+  "line": 108,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:general-semimartingale-integral",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/Integral.lean"},
+ {"uses":
+  ["def:market",
+   "def:local-martingale",
+   "def:integral-operator",
+   "thm:local-martingale-integrator"],
+  "title": "Gains of predictable holdings when prices jump",
+  "text":
+  "Let a market have a finite law, a filtration complete for it, a local pricing law\n  up to $T$ and a deflated price with càdlàg paths on $[0,T]$. The gain of a predictable locally\n  bounded holding is its stochastic integral against the deflated price. It is the same under every\n  finite measure with the null sets of the market, so under the law of the market and under every\n  local pricing law. For a continuous price it is the gain of `Market.exists_integralGains`, which is\n  built from the bracket under one local pricing law (`Market.integralGains_ae_eq_holdingGain`). The\n  gains of the holdings with values in $[-1,1]$ are bounded in probability on $[0,T]$\n  (`Market.exists_forall_measure_holdingGain_le`).",
+  "name": "MathFinLib.Market.isIntegralOperator_holdingGain",
+  "module": "MathFinLib.Pricing.FTAP.Continuous.IntegralGains",
+  "line": 307,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:holding-gains-jumps",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+ {"uses": ["def:local-martingale"],
+  "title": "Local martingales with jumps are integrators",
+  "text":
+  "Let $M$ be an adapted càdlàg local martingale for a finite measure, on any\n  filtration. For each $T$ there is a finite measure $\\nu$ on the predictable sets with this\n  property: for simple $V$ with a common bound, $\\sup_{t\\le T}|\\int_0^t V\\,dM|$ is small in\n  probability as soon as $\\int|V|\\,d\\nu$ is small. $M$ need not be locally square integrable.",
+  "name": "MathFinLib.isIntegrator_of_isLocalMartingale",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegrator",
+  "line": 545,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:local-martingale-integrator",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean"}]

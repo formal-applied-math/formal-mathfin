@@ -18,11 +18,11 @@ bounded stopping time for which `M` stopped at `τ` is bounded and `H` is bounde
 under further stopping, so there is a continuous local martingale which, stopped at any such `τ`,
 is that integral: the stochastic integral `∫ H dM`. It is unique up to indistinguishability,
 linear in `H`, equal to the elementary integral on simple integrands, and continuous under
-dominated convergence, uniformly on `[0, T]` in probability.
+dominated convergence, uniformly on `[0, T]` in probability. For local martingales with jumps see
+`IsSemimartingale.exists_isIntegralOperator`.
 
 ## Main definitions
 
-* `IsLocallyBounded`: a process bounded on `(0, ρₙ]` along a localising sequence.
 * `IsIntegrandFor`: the data of an integral, `M`, its bracket and a predictable locally bounded
   integrand.
 * `IsLocalMartingaleIntegral`: `N` is the stochastic integral of `H` against `M`.
@@ -55,36 +55,6 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {M A N : ℝ≥0 → Ω → ℝ} {H G : ℝ≥0 × Ω → ℝ}
-
-/-- `H` is **locally bounded**: bounded on `(0, ρₙ]` for a localising sequence `ρₙ`. -/
-def IsLocallyBounded (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (H : ℝ≥0 × Ω → ℝ) : Prop :=
-  ∃ (ρ : ℕ → Ω → WithTop ℝ≥0) (c : ℕ → ℝ), IsLocalizingSequence 𝓕 ρ P ∧
-    ∀ n ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ ρ n ω → |H (t, ω)| ≤ c n
-
-/-- A bounded integrand is locally bounded. -/
-theorem isLocallyBounded_of_bounded {c : ℝ} (h : ∀ z, |H z| ≤ c) : IsLocallyBounded 𝓕 P H :=
-  ⟨fun _ _ ↦ ⊤, fun _ ↦ c, isLocalizingSequence_const_top 𝓕 P, fun _ _ _ _ _ ↦ h _⟩
-
-/-- A simple process is locally bounded. -/
-theorem isLocallyBounded_simpleProcess (V : SimpleProcess ℝ 𝓕) :
-    IsLocallyBounded 𝓕 P (Function.uncurry ⇑V) :=
-  have ⟨_, hC⟩ := V.coe_bounded
-  isLocallyBounded_of_bounded fun z ↦ hC z.1 z.2
-
-theorem IsLocallyBounded.add (hH : IsLocallyBounded 𝓕 P H) (hG : IsLocallyBounded 𝓕 P G) :
-    IsLocallyBounded 𝓕 P (H + G) := by
-  obtain ⟨ρ, c, hρ, hb⟩ := hH
-  obtain ⟨ρ', c', hρ', hb'⟩ := hG
-  refine ⟨min ρ ρ', fun n ↦ c n + c' n, hρ.min hρ', fun n ω t ht hle ↦ ?_⟩
-  exact (abs_add_le _ _).trans (add_le_add (hb n ω t ht (hle.trans (min_le_left _ _)))
-    (hb' n ω t ht (hle.trans (min_le_right _ _))))
-
-theorem IsLocallyBounded.const_mul (hH : IsLocallyBounded 𝓕 P H) (a : ℝ) :
-    IsLocallyBounded 𝓕 P (a • H) := by
-  obtain ⟨ρ, c, hρ, hb⟩ := hH
-  refine ⟨ρ, fun n ↦ |a| * c n, hρ, fun n ω t ht hle ↦ ?_⟩
-  rw [Pi.smul_apply, smul_eq_mul, abs_mul]
-  exact mul_le_mul_of_nonneg_left (hb n ω t ht hle) (abs_nonneg a)
 
 /-- A locally bounded process known at time `0` is bounded on `[0, ρₙ]`, on the event `ρₙ > 0`,
 along a localising sequence. -/
@@ -205,12 +175,12 @@ theorem memLp_integrator (t : ℝ≥0) : MemLp (stoppedProcess M τ t) 2 P :=
   MemLp.of_bound (((d.martingale hI).stronglyAdapted t).mono (𝓕.le t)).aestronglyMeasurable K
     (.of_forall fun ω ↦ d.bound_integrator t ω)
 
-theorem ae_abs_le : ∀ᵐ z ∂(d.isBracket hI).doleans T, |H z| ≤ c :=
+theorem ae_abs_le : ∀ᵐ z ∂(d.isBracket hI).doleans T P, |H z| ≤ c :=
   (d.isBracket hI).ae_abs_le_doleans_of_stopped T
     (fun t ω ↦ by rw [stoppedProcess_stoppedProcess_of_le_left le_rfl]) hI.predictable
     d.bound_integrand
 
-theorem memLp : MemLp H 2 ((d.isBracket hI).doleans T) :=
+theorem memLp : MemLp H 2 ((d.isBracket hI).doleans T P) :=
   (d.isBracket hI).memLp_doleans_of_stopped T
     (fun t ω ↦ by rw [stoppedProcess_stoppedProcess_of_le_left le_rfl])
     ((d.isBracket hI).integrable (d.memLp_integrator hI T).integrable_sq) hI.predictable
@@ -425,8 +395,8 @@ theorem isLocalMartingale : IsLocalMartingale N 𝓕 P := by
   obtain ⟨σ, c, hσ, d⟩ := hI.exists_localising
   refine ⟨σ, hσ, fun n ↦ ?_⟩
   rw [stoppedProcess_indicator_of_zero hN.zero]
-  have had := stronglyAdapted_stoppedProcess_of_zero hN.adapted hN.continuous hN.zero
-    (hσ.isStoppingTime n)
+  have had := stronglyAdapted_stoppedProcess hN.adapted
+    (fun ω ↦ (hN.continuous ω).isRightContinuous) (hσ.isStoppingTime n)
   have h (u : ℝ≥0) : stoppedProcess N (σ n) u =ᵐ[P] (d n).integral hI u :=
     (hN.stopped (d n)).mono fun ω hω ↦ hω u
   refine ⟨⟨had, fun s t hst ↦ ?_⟩, fun ω ↦
@@ -572,7 +542,7 @@ theorem tendsto_measure_sub {Hk : ℕ → ℝ≥0 × Ω → ℝ} {Nk : ℕ → �
   have hnorm : Tendsto (fun k ↦ ‖((dk k).memLp (hk k)).toLp (Hk k) - (d.memLp hI).toLp H‖ ^ 2)
       atTop (𝓝 0) := by
     have e (k : ℕ) : ‖((dk k).memLp (hk k)).toLp (Hk k) - (d.memLp hI).toLp H‖ ^ 2
-        = ∫ z, (Hk k z - H z) ^ 2 ∂(d.isBracket hI).doleans n := by
+        = ∫ z, (Hk k z - H z) ^ 2 ∂(d.isBracket hI).doleans n P := by
       rw [← MemLp.toLp_sub, ← real_inner_self_eq_norm_sq, L2.inner_def]
       refine integral_congr_ae ?_
       filter_upwards [(((dk k).memLp (hk k)).sub (d.memLp hI)).coeFn_toLp] with z hz
@@ -580,7 +550,7 @@ theorem tendsto_measure_sub {Hk : ℕ → ℝ≥0 × Ω → ℝ} {Nk : ℕ → �
       simp [sq]
     simp only [e]
     have h := tendsto_integral_of_dominated_convergence
-      (μ := (d.isBracket hI).doleans n) (F := fun k z ↦ (Hk k z - H z) ^ 2) (f := fun _ ↦ 0)
+      (μ := (d.isBracket hI).doleans n P) (F := fun k z ↦ (Hk k z - H z) ^ 2) (f := fun _ ↦ 0)
       (fun _ ↦ (c n + c n) ^ 2)
       (fun k ↦ (((hk k).predictable.sub hI.predictable).pow 2).aestronglyMeasurable)
       (integrable_const _)

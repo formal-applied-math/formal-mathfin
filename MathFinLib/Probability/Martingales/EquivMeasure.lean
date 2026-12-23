@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+import Mathlib.MeasureTheory.Integral.Indicator
 
 /-!
 # Equivalent probability measures, and the one from a positive normalised density
@@ -56,6 +57,8 @@ measures equivalent on the whole space.
   agrees there with one equivalent to `P` on the whole space.
 * `exists_memLp_two_withDensity_of_bdd`: for `Z > 0` with `1/Z` integrable, a bounded density `D`
   against `μ` is the square-integrable density `D/Z` against `Z·μ`.
+* `exists_forall_measure_le_of_absolutelyContinuous`: for a finite `Q ≪ P`, events of small
+  `P`-measure have small `Q`-measure.
 
 ## Tags
 
@@ -79,7 +82,8 @@ end MeasureTheory
 
 namespace MathFinLib
 
-open MeasureTheory
+open Filter MeasureTheory
+open scoped ENNReal Topology
 
 /-- A density that is a.e. strictly positive makes `P` absolutely continuous with respect to
 `P.withDensity (fun ω ↦ ENNReal.ofReal (g ω))`: the density vanishes only on a `P`-null set.
@@ -210,5 +214,26 @@ theorem exists_memLp_two_withDensity_of_bdd {Ω : Type*} {mΩ : MeasurableSpace 
     exact div_nonneg (hD0 ω) (hZpos ω).le
   · rw [hQD']
     exact withDensity_congr_ae (hmem.coeFn_toLp.mono fun ω hω ↦ congrArg ENNReal.ofReal hω.symm)
+
+/-- If `Q` is finite and `Q ≪ P`, every event of small `P`-measure has small `Q`-measure. Nothing
+is assumed about the size of `P`, and the events need not be measurable. -/
+theorem exists_forall_measure_le_of_absolutelyContinuous {Ω : Type*} {_ : MeasurableSpace Ω}
+    {P Q : Measure Ω} [IsFiniteMeasure Q] (h : Q ≪ P) {ε : ℝ≥0∞} (hε : 0 < ε) :
+    ∃ δ : ℝ≥0∞, 0 < δ ∧ ∀ s, P s ≤ δ → Q s ≤ ε := by
+  by_contra! hcon
+  choose s hsP hsQ using fun n : ℕ ↦ hcon (2⁻¹ ^ n) (ENNReal.pow_pos (by simp) n)
+  have h1 : ∑' n, P (toMeasurable P (s n)) ≠ ∞ := by
+    simp only [measure_toMeasurable]
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hsP)
+    rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
+    exact ENNReal.ofNat_ne_top
+  have h2 : ∀ᵐ ω ∂Q, ∀ᶠ n in atTop, ω ∉ toMeasurable P (s n) := h.ae_le (ae_eventually_notMem h1)
+  have h3 : Tendsto (fun n ↦ Q (toMeasurable P (s n))) atTop (𝓝 (Q ∅)) :=
+    tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop MeasurableSet.empty
+      (fun n ↦ measurableSet_toMeasurable P (s n))
+      (h2.mono fun ω hω ↦ hω.mono fun n hn ↦ by simp [hn])
+  rw [measure_empty] at h3
+  obtain ⟨n, hn⟩ := (h3.eventually_lt_const hε).exists
+  exact absurd ((hsQ n).trans_le (measure_mono (subset_toMeasurable P (s n)))) hn.not_gt
 
 end MathFinLib

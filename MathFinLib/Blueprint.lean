@@ -401,6 +401,7 @@ import MathFinLib.Probability.Brownian.SDE.DiscountedSolution
 import MathFinLib.Probability.Martingales.LocalBracket
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
+import MathFinLib.Probability.Martingales.Semimartingale.Integral
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
@@ -5419,3 +5420,45 @@ attribute [blueprint "thm:semimartingale-integral"
   the limit of its left-point sums along dyadic grids, uniformly on $[0,T]$ in probability
   (`IsSemimartingaleIntegral.tendsto_measure_leftPointSum`). -/)]
   MathFinLib.IsSemimartingaleDecomposition.exists_integral
+
+attribute [blueprint "def:integral-operator"
+  (title := "Integral of the locally bounded predictable processes")
+  (statement := /-- An integral operator for a process $X$ is a map $H\mapsto\int H\,dX$ on the
+  locally bounded predictable processes with adapted càdlàg values. It is linear, equals the
+  elementary sum on simple integrands, and is continuous under dominated convergence, uniformly on
+  bounded time intervals in probability. -/)]
+  MathFinLib.IsIntegralOperator
+
+attribute [blueprint "thm:local-martingale-integrator"
+  (title := "Local martingales with jumps are integrators")
+  (statement := /-- Let $M$ be an adapted càdlàg local martingale for a finite measure, on any
+  filtration. For each $T$ there is a finite measure $\nu$ on the predictable sets with this
+  property: for simple $V$ with a common bound, $\sup_{t\le T}|\int_0^t V\,dM|$ is small in
+  probability as soon as $\int|V|\,d\nu$ is small. $M$ need not be locally square integrable. -/)]
+  MathFinLib.isIntegrator_of_isLocalMartingale
+
+attribute [blueprint "thm:general-semimartingale-integral"
+  (title := "The stochastic integral against a semimartingale with jumps")
+  (uses := ["def:integral-operator", "thm:local-martingale-integrator"])
+  (statement := /-- Let $X=X_0+M+A$ with a càdlàg local martingale $M$ and an adapted càdlàg process
+  $A$ of locally bounded variation, for a finite measure and a filtration complete for it. Both
+  parts may jump. Then $X$ has exactly one integral of the locally bounded predictable processes, up
+  to indistinguishability. It is $\int H\,dM+\int H\,dA$, where the second integral is taken along
+  the paths (`IsIntegralOperator.ae_eq_add_integral`). At each time it is a stochastic integral in
+  the sense of BrownianMotion (`IsIntegralOperator.isStochasticIntegral`). For a probability measure
+  and a continuous $X$ it is the integral of `IsSemimartingaleDecomposition.exists_integral`
+  (`IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`). -/)]
+  MathFinLib.IsSemimartingale.exists_isIntegralOperator
+
+attribute [blueprint "thm:holding-gains-jumps"
+  (title := "Gains of predictable holdings when prices jump")
+  (uses := ["def:integral-operator", "thm:local-martingale-integrator", "def:market"])
+  (statement := /-- Let a market have a finite law, a filtration complete for it, a local pricing law
+  up to $T$ and a deflated price with càdlàg paths on $[0,T]$. The gain of a predictable locally
+  bounded holding is its stochastic integral against the deflated price. It is the same under every
+  finite measure with the null sets of the market, so under the law of the market and under every
+  local pricing law. For a continuous price it is the gain of `Market.exists_integralGains`, which is
+  built from the bracket under one local pricing law (`Market.integralGains_ae_eq_holdingGain`). The
+  gains of the holdings with values in $[-1,1]$ are bounded in probability on $[0,T]$
+  (`Market.exists_forall_measure_holdingGain_le`). -/)]
+  MathFinLib.Market.isIntegralOperator_holdingGain
