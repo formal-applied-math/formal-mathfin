@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import pytest
 
 from tools.replay import author, engine, integrate
-from tools.solver import shell, solve
+from tools.solver import pick, shell, solve
+from tools.verify import blueprint_issues as bi
 
 FRONTIER = '[[node]]\nlabel = "thm:a"\ntitle = "A"\n\n[[node]]\nlabel = "thm:b"\ntitle = "B"\n'
 TAGS = 'attribute [blueprint "thm:old" (title := "Old")]\n  MathFinLib.old\n'
@@ -180,3 +181,18 @@ def test_the_shell_keeps_both_ends_of_a_long_log(monkeypatch):
 def test_the_brief_leaves_no_placeholder(root):
     text = solve.brief(root, state())
     assert not solve.re.search(r"\b(?:NUMBER|ISSUE|TOOLS|CONTEXT|CONTRIBUTOR|BOX)\b", text)
+
+
+def test_the_picker_offers_open_unclaimed_issues_that_stand_on_proved_nodes():
+    node = lambda label, status="frontier", uses=(): bi.Node(label, label, status, tuple(uses))  # noqa: E731
+    nodes = {n.label: n for n in (node("thm:done", "proved"), node("thm:a", uses=["thm:done"]),
+                                  node("thm:b", uses=["thm:a"]), node("thm:c", uses=["thm:done"]))}
+
+    def issue(number, label, *labels, pr=False, body=""):
+        return bi.Issue(number, "t", "open", frozenset(labels), f"{body}\nBlueprint: {label}\n", pr)
+    issues = [issue(1, "thm:c", "difficulty:medium"), issue(2, "thm:a", "difficulty:medium"), issue(3, "thm:b"),
+              issue(4, "thm:done"), issue(5, "thm:c", "status:blocked-upstream"), issue(6, "thm:c", "open-problem"),
+              issue(7, "thm:c", "difficulty:hard"), issue(8, "thm:c")]
+    assert [(i.number, n) for i, n in pick.ready(issues, nodes, {8})] == [(2, 1), (1, 0), (7, 0)]
+    theirs = issue(9, "thm:a", pr=True, body="closes #1")
+    assert [i.number for i, _ in pick.ready([*issues, theirs], nodes, {8})] == [7]
