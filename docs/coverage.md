@@ -443,6 +443,43 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Kellerer's theorem on ℝᵈ for the raw filtration (2026-12-23)
+
+Three `full` entries in benchmarks/stochastic_foundations.json: `mf-kellerer-raw-filtration`,
+`mf-strassen-martingale-kernel` and `mf-brownian-markov-martingale`. Modules
+`MathFinLib/Probability/Martingales/Kellerer/`, `Martingales/MarkovMartingale` and `Laws/Strassen`.
+The first solves MF-OP-011.
+
+Proved (`IsPeacock.exists_isMarkovMartingale`): laws on a finite-dimensional space, indexed by
+`[0, 1]`, weakly continuous and increasing in convex order, are the marginals of a martingale that
+is Markov for the filtration it generates. The theorem is Liu's (2026, Theorem 1.1). It answers a
+question of Pammer, Robinson and Schachermayer, whose counterexamples concern the completed
+right-continuous filtration. `lake comparator` checks the proof against a statement written with
+Mathlib's objects only (`Catedra/MF_OP_011/`).
+
+The proof follows Liu's outline. The martingale laws with the given marginals are compact for the
+convergence of finite-dimensional distributions, nonempty, and stable under pasting: at a date `r`,
+the past of one law and the future of another are joined conditionally independently given the value
+at `r`. A minimal compact stable set contains a law whose present forecasts countably many payoffs
+as well as its past does, which is the Markov property. Nonemptiness uses Strassen's theorem
+(`ConvexOrder.exists_martingaleKernel`), proved here in every finite dimension with M. Riesz's
+extension theorem and no topology on the space of laws. For it `ConvexOrder` is now stated on any
+real vector space; its former statement is the case of `ℝ`.
+
+`IsMarkovMartingale` takes the filtration as an argument. `isMarkovProcess_of_indep_sub` gives the
+Markov property to every adapted process with increments independent of the past, so Brownian motion
+is a Markov martingale for every filtration that makes it a filtered pre-Brownian motion.
+
+Not proved: Liu's theorem for a general totally ordered time set and for marginals that are not
+weakly continuous, his criterion for càdlàg paths, and any uniqueness, generator or strong Markov
+property of the martingale. The counterexamples of Pammer, Robinson and Schachermayer for the usual
+conditions are not formalized.
+
+The [worked example](../MathFinLibExamples/Applications/BasketSurface.lean) takes one joint one-year
+law for several assets, quotes the earlier maturities by shrinking the displacement from the initial
+prices, and obtains one Markov martingale that reproduces every joint marginal and prices every
+basket call from the one-year basket calls.
+
 ### The FX forward and the drift in a market (2026-12-22)
 
 One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), with

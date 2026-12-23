@@ -98,6 +98,7 @@ graph TD
   localMartingale["Local martingale (BrownianMotion, upstream)"]:::upstream
   lundbergAdjustmentCoefficient["Lundberg adjustment coefficient"]:::proved
   market["Market"]:::proved
+  markovMartingale["Markov martingales"]:::proved
   markovPathMeasure["The Markov path measure"]:::proved
   nflvr["No free lunch with vanishing risk"]:::proved
   poissonProcess["Poisson process"]:::proved
@@ -240,6 +241,7 @@ graph TD
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
   ssviSliceIsRawSvi["An SSVI slice is a raw SVI slice"]:::proved
   staticParity["Static parity"]:::proved
+  strassenMartingaleKernel["Strassen's theorem: convex order is a martingale kernel"]:::proved
   strongMarkov["Strong Markov property of Brownian motion"]:::proved
   survivalModel["Survival model and life tables"]:::proved
   sviPositiveVariance["Positivity of the raw SVI total variance"]:::proved
@@ -343,6 +345,7 @@ graph TD
   numeraireInvariance["Numéraire invariance of the pricing measure"]:::proved
   oneLawReplication["Testing exact admissible replication at a single price"]:::proved
   putCallParity["Put-call parity"]:::proved
+  rawFiltrationMimickingMartingale["Kellerer's theorem on ℝᵈ for the raw filtration"]:::proved
   revealedMarket["The market of a value revealed at a random time"]:::proved
   riskMeasureFamilies["Entropic, distortion and expectile risk measures"]:::proved
   ruinBoundEntropic["Ruin bound at nonpositive entropic risk"]:::proved
@@ -597,9 +600,6 @@ graph TD
     itoLevyFormula["Itô–Lévy change of variables"]:::frontier
     stochasticFubiniLevy["Stochastic Fubini for Itô–Lévy integrals"]:::frontier
   end
-  subgraph frontier_probabilityMartingales["⏳ frontier · Probability · Continuous martingales"]
-    markovMartingale["Markov martingales"]:::frontier
-  end
   subgraph frontier_riskAggregation["⏳ frontier · Risk · Aggregation and diversification"]
     convexOrderMinimalSum["Convex-order minimal sums"]:::frontier
     uniformConvexCompleteMixability["Complete mixability of uniform laws on convex bodies"]:::frontier
@@ -660,7 +660,6 @@ graph TD
   end
   subgraph frontier_valuationModelFree["⏳ frontier · Valuation · Static replication and model-free bounds"]
     nondominatedModel["Nondominated models"]:::frontier
-    rawFiltrationMimickingMartingale["Mimicking Markov martingales for the raw filtration"]:::frontier
   end
   subgraph frontier_valuationSmile["⏳ frontier · Valuation · The smile"]
     sabrModel["The SABR model"]:::frontier
@@ -843,6 +842,7 @@ graph TD
   rawSvi --> ssviSliceIsRawSvi
   contract --> staticParity
   contractValue --> staticParity
+  convexOrder --> strassenMartingaleKernel
   brownianMotion --> strongMarkov
   survivalFunction --> survivalModel
   survivalProbability --> survivalModel
@@ -1238,6 +1238,9 @@ graph TD
   contract --> putCallParity
   contractValue --> putCallParity
   staticParity --> putCallParity
+  convexOrder --> rawFiltrationMimickingMartingale
+  markovMartingale --> rawFiltrationMimickingMartingale
+  strassenMartingaleKernel --> rawFiltrationMimickingMartingale
   market --> revealedMarket
   pricingMeasure --> revealedMarket
   coherentRiskMeasure --> riskMeasureFamilies
@@ -2802,7 +2805,6 @@ graph TD
   pathSignature --> brownianSignature
   brownianFamily --> brownianSignature
   itoIntegralClm --> brownianSignature
-  brownianMotion --> markovMartingale
   emm --> nondominatedModel
   cramerLundbergClaims --> optimalDividendProblem
   sdeStrongSolution --> relaxedControlledDiffusion
@@ -2930,8 +2932,6 @@ graph TD
   dmwFtap --> onePeriodUtilityMaximisation
   marginalUtilityIsSdf --> onePeriodUtilityMaximisation
   finiteLogOptimalWealth --> onePeriodUtilityMaximisation
-  convexOrder --> rawFiltrationMimickingMartingale
-  markovMartingale --> rawFiltrationMimickingMartingale
   sdeStrongSolution --> reflectedSdeSolution
   brownianFamily --> reflectedSdeSolution
   nondominatedModel --> robustAmericanIrregularDuality
@@ -3020,6 +3020,7 @@ graph TD
 | `def:local-martingale` Local martingale (BrownianMotion, upstream) | ✅ upstream | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-martingale%22%20in%3Abody) |
 | `def:lundberg-adjustment-coefficient` Lundberg adjustment coefficient | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alundberg-adjustment-coefficient%22%20in%3Abody) |
 | `def:market` Market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarket%22%20in%3Abody) |
+| `def:markov-martingale` Markov martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:markov-path-measure` The Markov path measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-path-measure%22%20in%3Abody) |
 | `def:nflvr` No free lunch with vanishing risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anflvr%22%20in%3Abody) |
 | `def:poisson-process` Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-process%22%20in%3Abody) |
@@ -3162,6 +3163,7 @@ graph TD
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
 | `thm:ssvi-slice-is-raw-svi` An SSVI slice is a raw SVI slice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Assvi-slice-is-raw-svi%22%20in%3Abody) |
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
+| `thm:strassen-martingale-kernel` Strassen's theorem: convex order is a martingale kernel | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrassen-martingale-kernel%22%20in%3Abody) |
 | `thm:strong-markov` Strong Markov property of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrong-markov%22%20in%3Abody) |
 | `thm:survival-model` Survival model and life tables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asurvival-model%22%20in%3Abody) |
 | `thm:svi-positive-variance` Positivity of the raw SVI total variance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-positive-variance%22%20in%3Abody) |
@@ -3265,6 +3267,7 @@ graph TD
 | `thm:numeraire-invariance` Numéraire invariance of the pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-invariance%22%20in%3Abody) |
 | `thm:one-law-replication` Testing exact admissible replication at a single price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-law-replication%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
+| `thm:raw-filtration-mimicking-martingale` Kellerer's theorem on ℝᵈ for the raw filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Araw-filtration-mimicking-martingale%22%20in%3Abody) |
 | `thm:revealed-market` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
 | `thm:risk-measure-families` Entropic, distortion and expectile risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arisk-measure-families%22%20in%3Abody) |
 | `thm:ruin-bound-entropic` Ruin bound at nonpositive entropic risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-bound-entropic%22%20in%3Abody) |
@@ -3480,7 +3483,6 @@ graph TD
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
-| `def:markov-martingale` Markov martingales | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
 | `def:optimal-dividend-problem` Optimal dividend problems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aoptimal-dividend-problem%22%20in%3Abody) |
 | `def:path-signature` Signature of a path of bounded variation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
@@ -3539,7 +3541,6 @@ graph TD
 | `thm:multidimensional-dividend-boundary` Optimal dividends of several insurers on the free boundary | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amultidimensional-dividend-boundary%22%20in%3Abody) |
 | `thm:novikov-density-martingale` The Novikov density process is a martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anovikov-density-martingale%22%20in%3Abody) |
 | `thm:one-period-utility-maximisation` Utility maximisation and no arbitrage in one period | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-period-utility-maximisation%22%20in%3Abody) |
-| `thm:raw-filtration-mimicking-martingale` Mimicking Markov martingales for the raw filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Araw-filtration-mimicking-martingale%22%20in%3Abody) |
 | `thm:reflected-sde-solution` Reflected SDEs: existence and uniqueness | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-sde-solution%22%20in%3Abody) |
 | `thm:robust-american-irregular-duality` Robust American hedging with irregular payoffs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-irregular-duality%22%20in%3Abody) |
 | `thm:robust-binomial-duality` Quasi-sure duality for the robust multi-period binomial model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-binomial-duality%22%20in%3Abody) |

@@ -7,6 +7,7 @@ module
 
 public import MathFinLibExamples.Applications.AmericanPutHedge
 public import MathFinLibExamples.Applications.Attainability
+public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesMarket

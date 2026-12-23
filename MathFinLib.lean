@@ -210,6 +210,17 @@ public import MathFinLib.Probability.Dependence.LognormalCorrelation
 public import MathFinLib.Probability.Dependence.KendallTau
 public import MathFinLib.Probability.Laws.ExtremeValue
 public import MathFinLib.Probability.Laws.ConvexOrder
+public import MathFinLib.Probability.Analysis.CondExpAgree
+public import MathFinLib.Probability.Analysis.CylinderApproximation
+public import MathFinLib.Probability.Laws.Strassen
+public import MathFinLib.Probability.Martingales.MarkovMartingale
+public import MathFinLib.Probability.Martingales.Kellerer.ProcessLaw
+public import MathFinLib.Probability.Martingales.Kellerer.Forecast
+public import MathFinLib.Probability.Martingales.Kellerer.Pasting
+public import MathFinLib.Probability.Martingales.Kellerer.CutMinimiser
+public import MathFinLib.Probability.Martingales.Kellerer.Selection
+public import MathFinLib.Probability.Martingales.Kellerer.MartingaleLaws
+public import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 public import MathFinLib.Probability.Laws.GeneralizedPareto
 public import MathFinLib.Probability.Jumps.PoissonMaxima
 public import MathFinLib.Probability.Analysis.DerivOfDeriv
