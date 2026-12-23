@@ -299,8 +299,11 @@ python3 -m tools.replay.recheck "$new/jobs/trading" \
   "$old/jobs/trading/round-1/source.patch" "$new/checks/trading"
 ```
 
-This command makes no model calls. It attempts a three-way application in a disposable
-clone, stops on a conflict or a changed path set, reruns both controls and rebuilds the
+This command makes no model calls. Like the joint check below, it waits 15 minutes for the Lean slot
+unless `--wait-lean` says otherwise. It attempts a three-way application in a disposable
+clone. Where main and the contribution both inserted records at one place in the axiom audit, the
+blueprint, the coverage document or an import list, it keeps both. It stops when either side changed
+an existing line, or on a changed path set. Otherwise it reruns both controls and rebuilds the
 contribution. It writes `rechecked.patch` only after verification on the new base.
 Keep both runs. Prior reviews do not transfer. This is an assisted recheck and never
 counts as a fresh solution. The result still needs review against the new main.

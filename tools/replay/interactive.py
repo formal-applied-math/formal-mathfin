@@ -175,6 +175,12 @@ def wait_seconds(text: str) -> int:
     return seconds
 
 
+def wait_option(parser: argparse.ArgumentParser) -> None:
+    """For a one-shot check, which would otherwise give up when the compiler is busy."""
+    parser.add_argument("--wait-lean", type=wait_seconds, default=900, metavar="SECONDS",
+                        help="Total time to wait for the compiler, at most 12 hours")
+
+
 def lock_file() -> Path:
     """The lock every Lean client on this machine shares. A container can hold it too."""
     path = Path(os.environ.get("LEAN_CHECK_LOCK", "/tmp/mathfinlib-lean-repl.lock"))

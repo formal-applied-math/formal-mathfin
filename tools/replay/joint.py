@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import author, check, engine, integrate, queue, research, review
+from . import author, check, engine, integrate, interactive, queue, research, review
 
 
 def confirm(root: Path, job: dict) -> dict:
@@ -198,9 +198,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jobs", type=Path)
     parser.add_argument("output", type=Path)
+    interactive.wait_option(parser)
     args = parser.parse_args()
     try:
-        qualify(args.jobs, args.output)
+        with interactive.WaitBudget(args.wait_lean, lambda: False).active():
+            qualify(args.jobs, args.output)
     except (ValueError, OSError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as e:
         print("No joint handoff.", e, file=sys.stderr)
         raise SystemExit(3)
