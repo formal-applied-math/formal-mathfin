@@ -123,6 +123,7 @@ graph TD
   upperSemianalytic["Upper semianalytic functions"]:::proved
   v3PositionValue["Value of a concentrated-liquidity position"]:::proved
   affineBondPde["Affine bond prices solve the term-structure equation"]:::proved
+  boundedSmoothingHasDensity["A finite measure with bounded smoothings has a square integrable density"]:::proved
   carrMadan["Carr–Madan spanning identity"]:::proved
   changeOfNumeraire["Change of numéraire"]:::proved
   cirBondLoadings["CIR bond-price loadings"]:::proved
@@ -141,16 +142,19 @@ graph TD
   kktSufficiency["Karush–Kuhn–Tucker sufficiency for convex quadratic programs"]:::proved
   martingaleTransform["Martingale transform"]:::proved
   monteCarloConsistency["Consistency of the Monte Carlo sample mean"]:::proved
+  movingFrameFiniteVariation["A moving frame removes a path of finite variation, jumps included"]:::proved
   nondominatedLinftyDuality["The duality l(L^∞) = E' and atomic laws"]:::proved
   optionalSectionRawFiltration["Optional section without the usual conditions"]:::proved
   panjerRecursion["Panjer recursion"]:::proved
   productPathConditioning["Conditional expectation on an independent product path"]:::proved
   propagatorNoArbitrage["Transient-impact propagator: no price manipulation iff positive semidefinite"]:::proved
   sdfCapmHansenJagannathan["CAPM from a discount factor affine in the market return"]:::proved
+  separatedPotentialsClosed["Sums of separated potentials are closed under almost everywhere limits"]:::proved
   stiemke["Stiemke's lemma"]:::proved
   superhedgingPriceLowerBound["The superhedging price dominates every martingale price"]:::proved
   universallyMeasurableSection["Jankov–von Neumann: a universally measurable section"]:::proved
   utilityStatePriceDensity["Marginal utility is a state-price density"]:::proved
+  zakaiSmoothingEstimate["The smoothing estimate for the Zakai equation"]:::proved
   allMartingaleLaws["The family of all martingale laws"]:::proved
   americanPrice["The American price of an exercise right"]:::proved
   brownianFamily["Independent Brownian family on a filtration"]:::proved
@@ -385,6 +389,7 @@ graph TD
   itoIntegralClm["Itô integral and Itô isometry"]:::proved
   localItoPathwiseSquareIntegrable["Predictable Brownian integral by energy localization"]:::proved
   netExDividendValue["Ex-dividend mark of a finite netting set"]:::proved
+  spxVixPotentials["Joint SPX/VIX calibration and its Schrödinger potentials"]:::proved
   admissibleReplication["The value process of an integrable contract bounded below"]:::proved
   americanPutDominatesEuropean["The American put value dominates the Black–Scholes European price"]:::proved
   americanPutPremium["American put early-exercise premium"]:::proved
@@ -449,6 +454,7 @@ graph TD
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
   piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
   piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
+  potentialsOptimalExponentialHedge["Schrödinger potentials are the optimal portfolio for exponential utility"]:::proved
   quantileElicitability["Elicitability of the quantile"]:::proved
   reflectedOuHalfNormal["Reflected Ornstein–Uhlenbeck law at a fixed time"]:::proved
   robustSnellAggregation["Aggregation of Snell envelopes over a nondominated family"]:::proved
@@ -465,12 +471,15 @@ graph TD
   sabrModel["The SABR model absorbed at zero"]:::proved
   sdePathwiseUniqueness["Pathwise uniqueness"]:::proved
   sdeWeakSolution["Weak solutions of a stochastic differential equation"]:::proved
+  spxVixCalibratingWeights["A test on the smiles of SPX and VIX"]:::proved
+  zakaiEquationSingularControl["Solutions of the Zakai equation with a singular control"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
   brownianUnhedgeableClaim["One bounded claim witnesses both failures"]:::proved
   brownianVarianceOptimalHedge["Variance-optimal hedging with Brownian price portfolios"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
+  calibrationIntegrablePotentials["Integrable potentials for three marginals and a conditional mean"]:::proved
   cashflowCutoffRecursion["Cutoff valuation of a dated claim"]:::proved
   comonotoneWorstCase["The comonotone coupling is the worst case for expected shortfall"]:::proved
   continuousDownOutValue["Reflection and the continuously monitored cashflow"]:::proved
@@ -514,6 +523,7 @@ graph TD
   sdeLipschitzSolution["Existence and uniqueness for Lipschitz coefficients on a filtered space"]:::proved
   semimartingaleIntegral["The stochastic integral against a continuous semimartingale"]:::proved
   smileNoArbitrage["Roper's converse: every normalised call price function is a market's"]:::proved
+  spxVixPotentialsCharacterisation["When joint SPX/VIX calibration has Schrödinger potentials"]:::proved
   stochasticFubini["Stochastic Fubini theorem for the Itô integral"]:::proved
   stoppedLocalItoEnergy["Energy stops give true Brownian integral martingales"]:::proved
   sviTailCondition["The tail condition for raw SVI and butterfly-free slices"]:::proved
@@ -568,12 +578,18 @@ graph TD
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   sabrAbsorbedExistence["Existence of the absorbed SABR process"]:::proved
   sabrAbsorbedUniqueness["Pathwise uniqueness of the absorbed SABR process"]:::proved
+  schrodingerSpxVix["Schrödinger calibration of SPX/VIX: integrable potentials"]:::proved
+  spxVixNoPotentials["Smiles of SPX and VIX without Schrödinger potentials"]:::proved
+  spxVixPotentialsNotIntegrable["SPX/VIX potentials where h is not integrable"]:::proved
+  spxVixSmallSpread["Smiles of SPX and VIX with a small spread pass the test"]:::proved
   stateEquationComparison["Sub- and supersolutions bound the law of a diffusion in an open set"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   varianceSwapJumpBias["The variance swap strip and the jump bias"]:::proved
   vectorMarketPricingLaw["One pricing law in a market driven by several Brownian motions"]:::proved
   yamadaWatanabeStrong["Pathwise uniqueness makes every solution a strong one"]:::proved
+  zakaiDensityBound["Solutions of the Zakai equation have a density in L²"]:::proved
+  zakaiUniquenessSingularControl["Zakai uniqueness under singular control"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
   americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
@@ -660,7 +676,6 @@ graph TD
   subgraph frontier_statistics["⏳ frontier · Statistics"]
     marchenkoPasturLaw["The Marchenko–Pastur law"]:::frontier
     zakaiEquation["The Zakai equation"]:::frontier
-    zakaiUniquenessSingularControl["Zakai uniqueness under singular control"]:::frontier
   end
   subgraph frontier_valuationAmerican["⏳ frontier · Valuation · American options and optimal stopping"]
     americanPutPremiumIntegral["The early-exercise premium of the American put"]:::frontier
@@ -725,7 +740,6 @@ graph TD
     hestonMarket["Heston is a market"]:::frontier
     roughHestonPathwiseUniqueness["Rough-Heston pathwise uniqueness"]:::frontier
     sabrHagan["SABR at-the-money implied volatility at small maturity"]:::frontier
-    schrodingerSpxVix["Schrödinger calibration of SPX/VIX"]:::frontier
   end
 
   conditionalLaws --> allMartingaleLaws
@@ -1365,6 +1379,9 @@ graph TD
   commonFiltrationItoIntegral --> localItoPathwiseSquareIntegrable
   exDividendPrice --> netExDividendValue
   market --> netExDividendValue
+  calibratedMartingaleMeasures --> spxVixPotentials
+  entropyProjection --> spxVixPotentials
+  modelFreeVariance --> spxVixPotentials
   admissibleGain --> admissibleReplication
   boundedReplication --> admissibleReplication
   contract --> admissibleReplication
@@ -1721,6 +1738,9 @@ graph TD
   impliedVolExistence --> piterbargCriterion
   impliedVolLargeStrike --> piterbargCriterion
   revealedMarket --> piterbargCriterion
+  entropyProjection --> potentialsOptimalExponentialHedge
+  hedgedEntropicRisk --> potentialsOptimalExponentialHedge
+  entropicGibbsGap --> potentialsOptimalExponentialHedge
   expectedShortfall --> quantileElicitability
   quantile --> quantileElicitability
   valueAtRisk --> quantileElicitability
@@ -1796,6 +1816,10 @@ graph TD
   brownianFamily --> sdeWeakSolution
   brownianMotion --> sdeWeakSolution
   localItoPathwiseSquareIntegrable --> sdeWeakSolution
+  spxVixPotentials --> spxVixCalibratingWeights
+  brownianFamily --> zakaiEquationSingularControl
+  brownianMotion --> zakaiEquationSingularControl
+  localItoPathwiseSquareIntegrable --> zakaiEquationSingularControl
   admissibleGain --> bachelierPricingLaw
   boundedReplication --> bachelierPricingLaw
   brownianFamily --> bachelierPricingLaw
@@ -1861,6 +1885,10 @@ graph TD
   standardNormalCdf --> bsCall
   girsanovBrownianCharacterisation --> bsCall
   physicalMeasurePricing --> bsCall
+  entropyProjection --> calibrationIntegrablePotentials
+  csiszarInequality --> calibrationIntegrablePotentials
+  entropyMomentConstraints --> calibrationIntegrablePotentials
+  separatedPotentialsClosed --> calibrationIntegrablePotentials
   exDividendPrice --> cashflowCutoffRecursion
   market --> cashflowCutoffRecursion
   cashflowDeflatedGains --> cashflowCutoffRecursion
@@ -2148,6 +2176,12 @@ graph TD
   pricingFunctional --> smileNoArbitrage
   pricingMeasure --> smileNoArbitrage
   oneDateMarket --> smileNoArbitrage
+  entropyProjection --> spxVixPotentialsCharacterisation
+  spxVixPotentials --> spxVixPotentialsCharacterisation
+  csiszarInequality --> spxVixPotentialsCharacterisation
+  entropyMomentConstraints --> spxVixPotentialsCharacterisation
+  entropyProjection --> spxVixPotentialsCharacterisation
+  separatedPotentialsClosed --> spxVixPotentialsCharacterisation
   brownianMotion --> stochasticFubini
   brownianNaturalFiltration --> stochasticFubini
   itoIntegralClm --> stochasticFubini
@@ -2621,6 +2655,22 @@ graph TD
   sabrModel --> sabrAbsorbedUniqueness
   isometryExtension --> sabrAbsorbedUniqueness
   itoFormulaFamilyLocalEnergy --> sabrAbsorbedUniqueness
+  entropyProjection --> schrodingerSpxVix
+  spxVixCalibratingWeights --> schrodingerSpxVix
+  spxVixPotentials --> schrodingerSpxVix
+  calibrationIntegrablePotentials --> schrodingerSpxVix
+  csiszarInequality --> schrodingerSpxVix
+  entropyProjection --> schrodingerSpxVix
+  separatedPotentialsClosed --> schrodingerSpxVix
+  entropyProjection --> spxVixNoPotentials
+  spxVixPotentials --> spxVixNoPotentials
+  entropyProjection --> spxVixNoPotentials
+  spxVixPotentialsCharacterisation --> spxVixNoPotentials
+  entropyProjection --> spxVixPotentialsNotIntegrable
+  spxVixPotentials --> spxVixPotentialsNotIntegrable
+  entropyProjection --> spxVixPotentialsNotIntegrable
+  spxVixPotentialsCharacterisation --> spxVixPotentialsNotIntegrable
+  spxVixCalibratingWeights --> spxVixSmallSpread
   brownianFamily --> stateEquationComparison
   brownianMotion --> stateEquationComparison
   commonFiltrationItoIntegral --> stateEquationComparison
@@ -2671,6 +2721,27 @@ graph TD
   localItoPathwiseSquareIntegrable --> yamadaWatanabeStrong
   sdePathwiseUniqueness --> yamadaWatanabeStrong
   isometryExtension --> yamadaWatanabeStrong
+  brownianFamily --> zakaiDensityBound
+  brownianMotion --> zakaiDensityBound
+  commonFiltrationItoIntegral --> zakaiDensityBound
+  fullHorizonItoIntegral --> zakaiDensityBound
+  localItoPathwiseSquareIntegrable --> zakaiDensityBound
+  zakaiEquationSingularControl --> zakaiDensityBound
+  boundedSmoothingHasDensity --> zakaiDensityBound
+  isometryExtension --> zakaiDensityBound
+  itoProcessByPartsFiniteVariation --> zakaiDensityBound
+  movingFrameFiniteVariation --> zakaiDensityBound
+  zakaiSmoothingEstimate --> zakaiDensityBound
+  brownianFamily --> zakaiUniquenessSingularControl
+  brownianMotion --> zakaiUniquenessSingularControl
+  commonFiltrationItoIntegral --> zakaiUniquenessSingularControl
+  fullHorizonItoIntegral --> zakaiUniquenessSingularControl
+  localItoPathwiseSquareIntegrable --> zakaiUniquenessSingularControl
+  zakaiEquationSingularControl --> zakaiUniquenessSingularControl
+  isometryExtension --> zakaiUniquenessSingularControl
+  itoProcessByPartsFiniteVariation --> zakaiUniquenessSingularControl
+  movingFrameFiniteVariation --> zakaiUniquenessSingularControl
+  zakaiSmoothingEstimate --> zakaiUniquenessSingularControl
   americanPrice --> americanPutBoundaryConvex
   americanPutFreeBoundaryProblem --> americanPutBoundaryConvex
   americanPutValue --> americanPutBoundaryConvex
@@ -3073,7 +3144,7 @@ graph TD
   itoIntegralClm --> stochasticVolterraEquation
   sdeStrongSolution --> stochasticVolterraEquation
   brownianMotion --> supercooledStefanSolution
-  itoIntegralClm --> zakaiEquation
+  zakaiEquationSingularControl --> zakaiEquation
   affineBondPde --> affineTermStructure
   vasicekBondPde --> affineTermStructure
   sdeStrongSolution --> affineTermStructure
@@ -3204,8 +3275,6 @@ graph TD
   cramerLundbergClaims --> ruinRiskyInvestment
   sabrModel --> sabrHagan
   impliedVolExistence --> sabrHagan
-  calibratedMartingaleMeasures --> schrodingerSpxVix
-  modelFreeVariance --> schrodingerSpxVix
   continuousSecondFtap --> secondFtapIntegral
   semimartingaleIntegral --> secondFtapIntegral
   continuousSelfFinancing --> selfFinancingNumeraireInvariance
@@ -3233,8 +3302,6 @@ graph TD
   bsCall --> varianceGammaCall
   stochasticFubini --> vasicekIntegratedRate
   vasicekShortRateLaw --> vasicekIntegratedRate
-  zakaiEquation --> zakaiUniquenessSingularControl
-  itoProcessByPartsFiniteVariation --> zakaiUniquenessSingularControl
 
   classDef proved fill:#d4edda,stroke:#28a745,color:#111;
   classDef upstream fill:#d9e8f6,stroke:#1f6fb2,color:#111;
@@ -3308,6 +3375,7 @@ graph TD
 | `def:upper-semianalytic` Upper semianalytic functions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aupper-semianalytic%22%20in%3Abody) |
 | `def:v3-position-value` Value of a concentrated-liquidity position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Av3-position-value%22%20in%3Abody) |
 | `thm:affine-bond-pde` Affine bond prices solve the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-bond-pde%22%20in%3Abody) |
+| `thm:bounded-smoothing-has-density` A finite measure with bounded smoothings has a square integrable density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-smoothing-has-density%22%20in%3Abody) |
 | `thm:carr-madan` Carr–Madan spanning identity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acarr-madan%22%20in%3Abody) |
 | `thm:change-of-numeraire` Change of numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Achange-of-numeraire%22%20in%3Abody) |
 | `thm:cir-bond-loadings` CIR bond-price loadings | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-loadings%22%20in%3Abody) |
@@ -3326,16 +3394,19 @@ graph TD
 | `thm:kkt-sufficiency` Karush–Kuhn–Tucker sufficiency for convex quadratic programs | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akkt-sufficiency%22%20in%3Abody) |
 | `thm:martingale-transform` Martingale transform | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transform%22%20in%3Abody) |
 | `thm:monte-carlo-consistency` Consistency of the Monte Carlo sample mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-consistency%22%20in%3Abody) |
+| `thm:moving-frame-finite-variation` A moving frame removes a path of finite variation, jumps included | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amoving-frame-finite-variation%22%20in%3Abody) |
 | `thm:nondominated-linfty-duality` The duality l(L^∞) = E' and atomic laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anondominated-linfty-duality%22%20in%3Abody) |
 | `thm:optional-section-raw-filtration` Optional section without the usual conditions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-section-raw-filtration%22%20in%3Abody) |
 | `thm:panjer-recursion` Panjer recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-recursion%22%20in%3Abody) |
 | `thm:product-path-conditioning` Conditional expectation on an independent product path | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-path-conditioning%22%20in%3Abody) |
 | `thm:propagator-no-arbitrage` Transient-impact propagator: no price manipulation iff positive semidefinite | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apropagator-no-arbitrage%22%20in%3Abody) |
 | `thm:sdf-capm-hansen-jagannathan` CAPM from a discount factor affine in the market return | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asdf-capm-hansen-jagannathan%22%20in%3Abody) |
+| `thm:separated-potentials-closed` Sums of separated potentials are closed under almost everywhere limits | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aseparated-potentials-closed%22%20in%3Abody) |
 | `thm:stiemke` Stiemke's lemma | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astiemke%22%20in%3Abody) |
 | `thm:superhedging-price-lower-bound` The superhedging price dominates every martingale price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-price-lower-bound%22%20in%3Abody) |
 | `thm:universally-measurable-section` Jankov–von Neumann: a universally measurable section | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniversally-measurable-section%22%20in%3Abody) |
 | `thm:utility-state-price-density` Marginal utility is a state-price density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Autility-state-price-density%22%20in%3Abody) |
+| `thm:zakai-smoothing-estimate` The smoothing estimate for the Zakai equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-smoothing-estimate%22%20in%3Abody) |
 | `def:all-martingale-laws` The family of all martingale laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aall-martingale-laws%22%20in%3Abody) |
 | `def:american-price` The American price of an exercise right | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aamerican-price%22%20in%3Abody) |
 | `def:brownian-family` Independent Brownian family on a filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-family%22%20in%3Abody) |
@@ -3570,6 +3641,7 @@ graph TD
 | `def:ito-integral-clm` Itô integral and Itô isometry | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aito-integral-clm%22%20in%3Abody) |
 | `def:local-ito-pathwise-square-integrable` Predictable Brownian integral by energy localization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-ito-pathwise-square-integrable%22%20in%3Abody) |
 | `def:net-ex-dividend-value` Ex-dividend mark of a finite netting set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anet-ex-dividend-value%22%20in%3Abody) |
+| `def:spx-vix-potentials` Joint SPX/VIX calibration and its Schrödinger potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aspx-vix-potentials%22%20in%3Abody) |
 | `thm:admissible-replication` The value process of an integrable contract bounded below | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadmissible-replication%22%20in%3Abody) |
 | `thm:american-put-dominates-european` The American put value dominates the Black–Scholes European price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-dominates-european%22%20in%3Abody) |
 | `thm:american-put-premium` American put early-exercise premium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium%22%20in%3Abody) |
@@ -3634,6 +3706,7 @@ graph TD
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
 | `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
 | `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
+| `thm:potentials-optimal-exponential-hedge` Schrödinger potentials are the optimal portfolio for exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apotentials-optimal-exponential-hedge%22%20in%3Abody) |
 | `thm:quantile-elicitability` Elicitability of the quantile | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-elicitability%22%20in%3Abody) |
 | `thm:reflected-ou-half-normal` Reflected Ornstein–Uhlenbeck law at a fixed time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-ou-half-normal%22%20in%3Abody) |
 | `thm:robust-snell-aggregation` Aggregation of Snell envelopes over a nondominated family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-snell-aggregation%22%20in%3Abody) |
@@ -3650,12 +3723,15 @@ graph TD
 | `def:sabr-model` The SABR model absorbed at zero | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asabr-model%22%20in%3Abody) |
 | `def:sde-pathwise-uniqueness` Pathwise uniqueness | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-pathwise-uniqueness%22%20in%3Abody) |
 | `def:sde-weak-solution` Weak solutions of a stochastic differential equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-weak-solution%22%20in%3Abody) |
+| `def:spx-vix-calibrating-weights` A test on the smiles of SPX and VIX | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aspx-vix-calibrating-weights%22%20in%3Abody) |
+| `def:zakai-equation-singular-control` Solutions of the Zakai equation with a singular control | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Azakai-equation-singular-control%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
 | `thm:brownian-unhedgeable-claim` One bounded claim witnesses both failures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-unhedgeable-claim%22%20in%3Abody) |
 | `thm:brownian-variance-optimal-hedge` Variance-optimal hedging with Brownian price portfolios | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-variance-optimal-hedge%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
+| `thm:calibration-integrable-potentials` Integrable potentials for three marginals and a conditional mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acalibration-integrable-potentials%22%20in%3Abody) |
 | `thm:cashflow-cutoff-recursion` Cutoff valuation of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-cutoff-recursion%22%20in%3Abody) |
 | `thm:comonotone-worst-case` The comonotone coupling is the worst case for expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomonotone-worst-case%22%20in%3Abody) |
 | `thm:continuous-down-out-value` Reflection and the continuously monitored cashflow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-value%22%20in%3Abody) |
@@ -3699,6 +3775,7 @@ graph TD
 | `thm:sde-lipschitz-solution` Existence and uniqueness for Lipschitz coefficients on a filtered space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-solution%22%20in%3Abody) |
 | `thm:semimartingale-integral` The stochastic integral against a continuous semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-integral%22%20in%3Abody) |
 | `thm:smile-no-arbitrage` Roper's converse: every normalised call price function is a market's | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asmile-no-arbitrage%22%20in%3Abody) |
+| `thm:spx-vix-potentials-characterisation` When joint SPX/VIX calibration has Schrödinger potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-potentials-characterisation%22%20in%3Abody) |
 | `thm:stochastic-fubini` Stochastic Fubini theorem for the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini%22%20in%3Abody) |
 | `thm:stopped-local-ito-energy` Energy stops give true Brownian integral martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astopped-local-ito-energy%22%20in%3Abody) |
 | `thm:svi-tail-condition` The tail condition for raw SVI and butterfly-free slices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-tail-condition%22%20in%3Abody) |
@@ -3753,12 +3830,18 @@ graph TD
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:sabr-absorbed-existence` Existence of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-existence%22%20in%3Abody) |
 | `thm:sabr-absorbed-uniqueness` Pathwise uniqueness of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-uniqueness%22%20in%3Abody) |
+| `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX: integrable potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
+| `thm:spx-vix-no-potentials` Smiles of SPX and VIX without Schrödinger potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-no-potentials%22%20in%3Abody) |
+| `thm:spx-vix-potentials-not-integrable` SPX/VIX potentials where h is not integrable | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-potentials-not-integrable%22%20in%3Abody) |
+| `thm:spx-vix-small-spread` Smiles of SPX and VIX with a small spread pass the test | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-small-spread%22%20in%3Abody) |
 | `thm:state-equation-comparison` Sub- and supersolutions bound the law of a diffusion in an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astate-equation-comparison%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:variance-swap-jump-bias` The variance swap strip and the jump bias | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
 | `thm:vector-market-pricing-law` One pricing law in a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-market-pricing-law%22%20in%3Abody) |
 | `thm:yamada-watanabe-strong` Pathwise uniqueness makes every solution a strong one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe-strong%22%20in%3Abody) |
+| `thm:zakai-density-bound` Solutions of the Zakai equation have a density in L² | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-density-bound%22%20in%3Abody) |
+| `thm:zakai-uniqueness-singular-control` Zakai uniqueness under singular control | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-uniqueness-singular-control%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
@@ -3851,7 +3934,6 @@ graph TD
 | `thm:ruin-interest-reinsurance` Ruin with interest and reinsurance | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-interest-reinsurance%22%20in%3Abody) |
 | `thm:ruin-risky-investment` Ruin when the reserve is in a risky asset | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-risky-investment%22%20in%3Abody) |
 | `thm:sabr-hagan` SABR at-the-money implied volatility at small maturity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-hagan%22%20in%3Abody) |
-| `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
 | `thm:second-ftap-integral` Completeness through integrals against the price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-integral%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:semistatic-ftap` Semistatic FTAP with entropy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemistatic-ftap%22%20in%3Abody) |
@@ -3867,7 +3949,6 @@ graph TD
 | `thm:variance-gamma-call` Variance-gamma European call | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-gamma-call%22%20in%3Abody) |
 | `thm:vasicek-integrated-rate` The integral of the Vasicek rate from the rate itself | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avasicek-integrated-rate%22%20in%3Abody) |
 | `thm:weak-forward-flow-gaussian` A constant-coefficient weak forward flow is the initial law convolved with a Gaussian | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-forward-flow-gaussian%22%20in%3Abody) |
-| `thm:zakai-uniqueness-singular-control` Zakai uniqueness under singular control | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Azakai-uniqueness-singular-control%22%20in%3Abody) |
 <!-- END GENERATED SPINE -->
 
 ## The spine, stage by stage
