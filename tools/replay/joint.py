@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import author, check, integrate, queue, research, review
+from . import author, check, engine, integrate, queue, research, review
 
 
 def confirm(root: Path, job: dict) -> dict:
@@ -42,7 +42,7 @@ def confirm(root: Path, job: dict) -> dict:
         raise ValueError("Provenance differs from the submitted source")
     for name in (*searches, final, "challenge"):
         rec = json.loads((root / name / "receipt.json").read_text())
-        if (rec["state"] != "turn_completed" or not rec["checks"] or rec["base"] != job["base"]
+        if (rec["state"] not in engine.CHECKABLE or not rec["checks"] or rec["base"] != job["base"]
                 or rec["index_sha256"] != state["inputs"]["decl-index.json"]
                 or rec["image"] != job["image"]):
             raise ValueError(f"Wrong {name} receipt")
@@ -73,8 +73,8 @@ def reviewed(jobs: Path) -> dict:
     for name in sorted(plan["assignments"]):
         root = jobs / name
         job = queue.read_job(root)
-        if not job.get("live") or not job.get("contributor"):
-            raise ValueError("Require current main and explicit credit for new files")
+        if not (job.get("live") or job["ref"] == "pinned") or not job.get("contributor"):
+            raise ValueError("Require current or pinned main and explicit credit for new files")
         rows[name] = confirm(root, job)
     return dict(batch=queue.digest(jobs / "batch.json"), base=plan["base"], remaining=left,
                 first_round=sum(v["round"] == 1 for v in rows.values()), jobs=rows)

@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from . import author, integrate, reuse
+from . import author, engine, integrate, reuse
 
 LENSES = {
     "economics": "Inspired math, first principles, concept clarity. Reconstruct the actual financial "
@@ -54,6 +54,7 @@ files alone. Flag any actual discrepancy and say which source or verifier needs 
 
 
 def evaluate(job: dict, root: Path, out: Path, patch: bytes, lens: str) -> dict:
+    spec, context = engine.chosen(job, "reader"), Path(job["context"])
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         src = Path(tmp) / "src"
         author.snapshot(job["base"], src)
@@ -76,13 +77,17 @@ Original assignment:
             sources = "\n".join((src / path).read_text() for path in job["files"]
                                 if path.startswith("MathFinLib/") and (src / path).is_file()
                                 and path not in {"MathFinLib/Blueprint.lean", "MathFinLib/AxiomAudit.lean"})
-            prompt += reuse.suggestions(Path(job["context"]) / "decl-index.json", sources)
-        cmd = author.command((Path(job["context"]),), writable=False)
-        cmd[-1:-1] = ["--output-schema", str(src / "Review.schema.json")]
+            prompt += reuse.suggestions(context / "decl-index.json", sources)
+        prompt = engine.brief(spec, prompt, context=context, desk=False)
+        turn = engine.launch(spec, src, context=context, schema=src / "Review.schema.json")
         with (out / f"{lens}.events").open("wb") as events, (out / f"{lens}.log").open("wb") as log:
-            r = subprocess.run(["timeout", "--kill-after=10s", "480s", *cmd], cwd=src,
+            r = subprocess.run(["timeout", "--kill-after=10s", "900s", *turn.argv], cwd=src, env=turn.env,
                                input=prompt.encode(), stdout=events, stderr=log)
-    receipt = author.execution((out / f"{lens}.events").read_text(), r.returncode)
+    receipt = engine.execution(spec, (out / f"{lens}.events").read_text(), r.returncode)
+    if receipt["state"] == "refused":
+        n = 1 + sum(1 for _ in out.glob(f"refused-*-{lens}.json"))
+        (out / f"refused-{n}-{lens}.json").write_text(json.dumps(receipt, indent=2))
+        raise engine.Refused(f"{spec} refused the {lens} reading: {receipt['failure'][:300]}")
     receipt.update(lens=lens, patch_sha256=author.sha(patch))
     (out / f"{lens}.receipt.json").write_text(json.dumps(receipt, indent=2))
     if receipt["state"] != "turn_completed":

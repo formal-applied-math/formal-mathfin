@@ -1,7 +1,9 @@
-"""Run Codex against a clean snapshot with a disposable offline Lean checker.
+"""Run one author turn against a clean snapshot with a disposable offline Lean checker.
 
 Only a validated module name crosses from the author to the supervisor. Each request gets a
 fresh container and output path. Diagnostics are for editing, never evidence of final success.
+The machine's one Lean slot is held for a single request, so other work can use it while the
+author reads and writes. Time spent waiting for it is not charged to the author.
 """
 from __future__ import annotations
 
@@ -21,11 +23,12 @@ import tempfile
 import time
 from typing import Callable
 
-from . import author
+from . import author, engine
 
-LIMIT = 1200
+LIMIT = 1800
 HERE = author.HERE
-SLOT_WAIT = 75
+SLOT_WAIT = 1500
+SETTLE = 75
 CHECK_LIMIT = 40
 
 
@@ -134,32 +137,45 @@ def reply(src: Path, results: Path, image: str, name: str, *, remaining: int = C
         return False
     # No author-supplied paths are opened by the host. In particular, no candidate
     # Python, Lake configuration or shell code runs here.
-    started = False
+    started, asked, waited = False, time.monotonic(), 0.0
     if not remaining:
         rc, log = 3, "Compiler budget used. Finish the work with the evidence already available."
-    elif not wait_for_slot(SLOT_WAIT):
-        rc, log = 2, "Local Lean slot occupied. No check ran."
     else:
-        started = True
-        result = subprocess.run([*docker(image, src), module], timeout=250,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        rc, log = result.returncode, result.stdout.decode(errors="replace")
-    payload = {"module": module, "exit": rc, "log": log, "started": started}
+        try:
+            with WaitBudget(SLOT_WAIT, lambda: False).active(), lean_slot():
+                waited, started = time.monotonic() - asked, True
+                result = subprocess.run([*docker(image, src), module], timeout=250,
+                                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            rc, log = result.returncode, result.stdout.decode(errors="replace")
+        except SlotBusy:
+            waited = time.monotonic() - asked
+            rc, log = 2, "Local Lean slot occupied. No check ran."
+    payload = {"module": module, "exit": rc, "log": log, "started": started, "waited": round(waited, 1)}
     tmp = output.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload))
     tmp.replace(output)
     return started
 
 
+def lock_file() -> Path:
+    """The lock every Lean client on this machine shares. A container can hold it too."""
+    path = Path(os.environ.get("LEAN_CHECK_LOCK", "/tmp/mathfinlib-lean-repl.lock"))
+    path.touch(exist_ok=True)
+    return path
+
+
 @contextmanager
-def lean_slot():
-    lock = Path(os.environ.get("LEAN_CHECK_LOCK", "/tmp/mathfinlib-lean-repl.lock"))
-    with lock.open("a") as fd:
+def lean_slot(settle: float = SETTLE):
+    """Hold the slot for one Lean process, never across a model turn.
+
+    The process before this one can still be closing when its lock is already free.
+    """
+    with lock_file().open("a") as fd:
         try:
             acquire(fd)
         except BlockingIOError as e:
             raise SlotBusy("Local Lean slot locked") from e
-        if not slot_available():
+        if not wait_for_slot(settle):
             raise SlotBusy("Local Lean slot occupied")
         yield
 
@@ -167,19 +183,22 @@ def lean_slot():
 def slot_ready() -> bool:
     """A running author can own the lock between requests to the compiler."""
     try:
-        with lean_slot():
+        with lean_slot(0):
             return True
     except SlotBusy:
         return False
 
 
 def run(base: str, image: str, context: Path, task: str, out: Path, *, prior: bytes = b"",
-        explore: bool = False) -> dict:
+        explore: bool = False, spec: str = engine.DEFAULT) -> dict:
+    # Do not spend a turn while another process has the compiler for good.
     with lean_slot():
-        return _turn(base, image, context, task, out, prior, explore)
+        pass
+    return _turn(base, image, context, task, out, prior, explore, spec)
 
 
-def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: bytes, explore: bool) -> dict:
+def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: bytes, explore: bool,
+          spec: str) -> dict:
     if not all((context / name).exists() for name in
                ("decl-index.json", "mathlib/Mathlib", "BrownianMotion/BrownianMotion")):
         raise ValueError("Missing build index or pinned dependency sources")
@@ -204,15 +223,19 @@ def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: byt
     template = "explore.txt" if explore else "interactive.txt"
     brief = (HERE / template).read_text().replace("ORIGINAL", str(results / "original")).replace(
         "CONTEXT", str(context)).replace(
-        "CLIENT", str(results / "lean.py")) + "\n" + task.strip() + "\n"
+        "CLIENT", str(results / "lean.py")).replace("MINUTES", str(LIMIT // 60)) + "\n" + task.strip() + "\n"
+    brief = engine.brief(spec, brief, context=context, desk=True)
     (out / "prompt.txt").write_text(brief)
-    start = time.monotonic()
+    start, began = time.monotonic(), int(time.time())
     events = out / "events.jsonl"
     remaining = CHECK_LIMIT
     with events.open("wb") as stdout, (out / "cli.log").open("wb") as stderr:
-        cmd = ["timeout", "--kill-after=10s", f"{LIMIT}s", *author.command((context, results))]
+        turn = engine.launch(spec, src, context=context, results=results, limit=LIMIT)
+        # The supervisor ends the turn on working time. The outer limit only catches a hang.
+        cmd = ["timeout", "--kill-after=10s", f"{LIMIT * 4}s", *turn.argv]
+        waited, expired = 0.0, False
         with (out / "prompt.txt").open("rb") as stdin, subprocess.Popen(
-                cmd, cwd=src, stdin=stdin, stdout=stdout, stderr=stderr) as proc:
+                cmd, cwd=src, env=turn.env, stdin=stdin, stdout=stdout, stderr=stderr) as proc:
             try:
                 while proc.poll() is None:
                     if queue.is_symlink():
@@ -223,11 +246,19 @@ def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: byt
                             break
                         if reply(src, results, image, entry.name, remaining=remaining):
                             remaining -= 1
+                    if requests:
+                        waited = sum(json.loads(p.read_text()).get("waited", 0)
+                                     for p in results.glob("*.json"))
+                    if not expired and time.monotonic() - start - waited > LIMIT:
+                        expired = True
+                        proc.terminate()
                     time.sleep(0.25)
             except BaseException:
                 proc.terminate()
                 raise
-    data = author.execution(events.read_text(), proc.returncode)
+    data = engine.execution(spec, events.read_text(), 124 if expired else proc.returncode)
+    if data["state"] == "refused":
+        raise engine.Refused(set_aside(out, data))
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         clean, candidate = Path(tmp) / "base", Path(tmp) / "candidate"
         author.snapshot(base, clean)
@@ -242,7 +273,7 @@ def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: byt
             raise ValueError("An author cannot certify its own review")
     (out / "candidate.patch").write_bytes(patch)
     responses = [json.loads(p.read_text()) for p in results.glob("*.json")]
-    data.update(base=base, archive_sha256=archive, image=image, elapsed_s=int(time.monotonic() - start),
+    data.update(base=base, archive_sha256=archive, image=image, elapsed_s=int(time.monotonic() - start), began=began, waited_s=int(waited),
                 changed=changed, patch_sha256=author.sha(patch), prompt_sha256=author.sha(brief.encode()),
                 index_sha256=author.sha((context / "decl-index.json").read_bytes()),
                 requests=len(responses), started=CHECK_LIMIT - remaining,
@@ -253,6 +284,14 @@ def _turn(base: str, image: str, context: Path, task: str, out: Path, prior: byt
     return data
 
 
+def set_aside(out: Path, data: dict) -> str:
+    """Keep the record of a refused call, and free its folder for the call that replaces it."""
+    n = 1 + sum(1 for _ in out.parent.glob(f"refused-*-{out.name}"))
+    (out / "refusal.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    out.rename(out.with_name(f"refused-{n}-{out.name}"))
+    return f"{data['engine']} refused the call: {data['failure'][:300]}"
+
+
 def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("base")
@@ -261,9 +300,11 @@ def main() -> int:
     cli.add_argument("task", type=Path)
     cli.add_argument("out", type=Path)
     cli.add_argument("--prior", type=Path, help="previously reviewed patch against the same base")
+    cli.add_argument("--engine", type=engine.valid, default=engine.DEFAULT)
     args = cli.parse_args()
     result = run(args.base, args.image, args.context.resolve(), args.task.read_text(),
-                 args.out.resolve(), prior=args.prior.read_bytes() if args.prior else b"")
+                 args.out.resolve(), prior=args.prior.read_bytes() if args.prior else b"",
+                 spec=args.engine)
     print(json.dumps(result, ensure_ascii=False))
     return int(result["state"] != "turn_completed" or not result["changed"] or not result["checks"])
 

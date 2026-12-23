@@ -1,5 +1,5 @@
 Investigate the mathematical obstacle in the assignment below. You have a private,
-history-free checkout of MathFinLib and 20 minutes including Lean time. Read AGENTS.md,
+history-free checkout of MathFinLib and MINUTES minutes including Lean time. Read AGENTS.md,
 CLAUDE.md and docs/values-review.md. Your only editable file is MathFinProbe.lean at the
 checkout root. No changes to library sources, policy, tests or metadata. Do not publish,
 delegate, access the network, use git, Docker, Lake or Lean directly, or create other files.

@@ -1,7 +1,6 @@
 """Independently assemble a source patch in a disposable clone and a pinned offline image."""
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -258,8 +257,7 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
     index = context / "decl-index.json"
     log = out / "checks.log"
     image = job["image"]
-    lock = Path(os.environ.get("LEAN_CHECK_LOCK", "/tmp/mathfinlib-lean-repl.lock"))
-    with tempfile.TemporaryDirectory(dir=out) as tmp, log.open("wb") as stream, lock.open("a") as fd:
+    with tempfile.TemporaryDirectory(dir=out) as tmp, log.open("wb") as stream:
         tree = Path(tmp) / "tree"
 
         def run(cmd, *, data=None, timeout=120, capture=False, env=None, setup=False):
@@ -276,6 +274,15 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
 
         def gate(tool, *args, **kw):
             return run([*PY, "tools." + tool, *args], **kw)
+
+        def lean(cmd, **kw):
+            """Hold the machine's Lean slot for this step alone. A long queue defers the job."""
+            try:
+                with (interactive.WaitBudget(interactive.SLOT_WAIT, lambda: False).active(),
+                      interactive.lean_slot()):
+                    return run(cmd, **kw)
+            except interactive.SlotBusy as e:
+                raise Busy(str(e)) from e
 
         run(["git", "clone", "--quiet", "--shared", "--no-checkout", author.REPO, tree], setup=True)
         run(["git", "checkout", "--quiet", "--detach", job["base"]], setup=True)
@@ -322,12 +329,10 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         if set(old) - tags or tags - set(old) - labels or labels - tags:
             raise Rejected("Unexpected blueprint addition or removal")
         try:
-            interactive.acquire(fd)
-        except BlockingIOError as e:
-            raise Busy("Lean slot locked") from e
-        if subprocess.run(["pgrep", "-x", "lean|lean-repl|leanchecker|lake"],
-                          stdout=subprocess.DEVNULL).returncode != 1:
-            raise Busy("Lean slot occupied")
+            with interactive.lean_slot():
+                pass
+        except interactive.SlotBusy as e:
+            raise Busy(str(e)) from e
         name = "mathfin-proof-" + uuid.uuid4().hex[:14]
         docker = ["docker", "exec", name]
         run(["docker", "run", "--rm", "-d", "--name", name, "--pull=never", "--network=none",
@@ -337,15 +342,15 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
              "-v", f"{author.HERE / 'check.py'}:/helper/check.py:ro",
              "-v", f"{author.HERE.parent / 'verify/library.py'}:/helper/library.py:ro",
              "-v", f"{author.REPO / 'MathFinLibTools/Blueprint.lean'}:/helper/Blueprint.lean:ro",
-             image, "90m"], setup=True)
+             "-v", f"{interactive.lock_file()}:/slot:ro", image, "5h"], setup=True)
         try:
             mods = list(dict.fromkeys([*targets, "MathFinLib", "MathFinLibTest",
                                        "MathFinLib.Blueprint", "MathFinLib.AxiomAudit",
                                        "MathFinLib.AxiomAuditGen"]))
-            run([*docker, "python3", "/helper/check.py", "--lint", "--integrate", *mods,
+            run([*docker, "python3", "/helper/check.py", "--lint", "--integrate", "--slot", "/slot", *mods,
                  *(x for f in sorted(clients.iterdir()) for x in ("--consumer", "/clients/" + f.name)),
                  "--axioms", *job["axioms"],
-                 *(x for e in job["entries"] for x in ("--entry", e))], timeout=2100)
+                 *(x for e in job["entries"] for x in ("--entry", e))], timeout=9000)
             stream.flush()
             check_warnings(changed, log.read_text(errors="replace"))
             fresh = out / "candidate-index.json"
@@ -360,8 +365,8 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
                 check_api(index, fresh, job["api"], item.get("research", {}).get("target"))
             rebuilt = set(json.loads(run([*docker, "cat", "/tmp/rebuilt.json"], capture=True)))
             labels.update(k for k, v in old.items() if json.loads(v)["module"] in rebuilt)
-            result = run([*docker, "lake", "env", "lean", "-j1", "--run", "/helper/Blueprint.lean",
-                          "MathFinLib.Blueprint", *sorted(labels)], capture=True, timeout=900)
+            result = lean([*docker, "lake", "env", "lean", "-j1", "--run", "/helper/Blueprint.lean",
+                           "MathFinLib.Blueprint", *sorted(labels)], capture=True, timeout=900)
             (out / "nodes.json").write_bytes(result)
             for assigned, targets_used in required:
                 if not any(n["label"] in assigned and n["name"] in targets_used
@@ -391,13 +396,11 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
                 raise
             env = dict(os.environ, LEDGER_EXEC_CONTAINER=name)
             env.pop("LEDGER_EXEC_LOCAL", None)
-            gate("verify.ledger", "verify", "--stale", "--limit", str(3 * len(tasks)),
-                 "--exec", "--timeout", "480",
-                 timeout=1500, env=env)
+            lean([*PY, "tools.verify.ledger", "verify", "--stale", "--limit", str(3 * len(tasks)),
+                  "--exec", "--timeout", "480"], timeout=1500, env=env)
             gate("verify.ledger", "status")
         finally:
             run(["docker", "stop", "--timeout", "2", name], timeout=30, setup=True)
-        fcntl.flock(fd, fcntl.LOCK_UN)
         gate("formalization_yaml", "--check")
         run([*PY, "pytest", "tests/", "-q", "--tb=short"], timeout=600)
         body = "Blueprint: " + ", ".join(sorted(job["labels"])) + "\n"

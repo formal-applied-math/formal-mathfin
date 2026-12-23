@@ -61,7 +61,7 @@ def main(target: str) -> int:
     (Path(".requests") / (key + "." + ".".join(parts))).touch(exist_ok=False)
     reply = Path(__file__).parent / (key + ".json")
     # Allow the supervisor to wait for a busy Lean slot before starting a cold check.
-    for _ in range(3400):
+    for _ in range(34000):
         if reply.exists():
             result = json.loads(reply.read_text())
             print(result["log"])

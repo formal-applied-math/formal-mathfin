@@ -134,6 +134,11 @@ run_cmd liftTermElabM do
 """
 
 
+def implied(name: str) -> str:
+    """Close a goal of the requested type with this theorem and the goal's own hypotheses."""
+    return f"intros; apply {name} <;> first | assumption | infer_instance"
+
+
 def with_interface(root: Path, code: str, name: str, *, assume: bool = False,
                    compare: str | None = None) -> str:
     """Test the entire interface, including arguments the economic example specializes."""
@@ -145,9 +150,14 @@ def with_interface(root: Path, code: str, name: str, *, assume: bool = False,
     if not decl:
         raise ValueError("Use one top-level named theorem for interface testing")
     hypothesis = f"variable ({name} :\n  {statement})\ninclude {name}\n\n" if assume else ""
-    # Require the named term itself at the full type. Keeping the binders inside
-    # Nonempty avoids duplicating the consumer section's typeclass instances.
-    check_type = f"example : Nonempty (\n  {statement}) :=\n  ⟨{name}⟩\n\n"
+    # Keeping the binders inside Nonempty avoids duplicating the consumer section's
+    # typeclass instances.
+    # A caller of the requested interface must be served, so the result has to imply it. Other
+    # argument orders and fewer hypotheses do. same_inputs asks for the exact telescope besides.
+    check_type = (f"set_option linter.unusedTactic false in\nset_option linter.unreachableTactic false in\n"
+                  f"example : Nonempty (\n  {statement}) := by\n  first\n  | exact ⟨{name}⟩\n"
+                  f"  | refine ⟨?_⟩\n    {implied(name)}\n"
+                  f"    trace \"the requested interface follows from {name}\"\n\n")
     audit = input_audit(statement, compare) if compare else ""
     return code[:decl.start()] + audit + hypothesis + check_type + code[decl.start():]
 
@@ -175,6 +185,10 @@ example : True := by
     trace "{stamp}-refutation"
     exact True.intro
   | have _positive : ({statement}) := @{LEMMA}
+    trace "{stamp}-full"
+    exact True.intro
+  | have _positive : ({statement}) := by
+      {implied("@" + LEMMA)}
     trace "{stamp}-full"
     exact True.intro
   | trace "{stamp}-fragment"
@@ -247,6 +261,8 @@ def discriminate(root: Path, job: dict) -> tuple[bool, str]:
 
 def scratch(out: Path) -> str:
     path = out / "src/MathFinProbe.lean"
+    if not path.exists() and not path.is_symlink():
+        return ""  # A search that left nothing fails its check. It does not stop the queue.
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 48 * 1024:
         raise ValueError("No regular scratch proof within the size limit")
     return path.read_text()

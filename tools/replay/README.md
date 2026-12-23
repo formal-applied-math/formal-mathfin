@@ -1,4 +1,4 @@
-# Private Codex contributions
+# Private model contributions
 
 Use the queue for scoped improvements to the existing library. It stops at a private patch for
 the maintainer. A maintainer chooses the question and fixes a downstream use before generation.
@@ -9,7 +9,7 @@ opens a PR, deploys a workflow or changes the checkout.
 ## Prepare and run
 
 Use a full local clone on Linux, the project's Python test environment (Python 3.12 or newer),
-Git, Docker, GNU timeout, a logged-in Codex CLI and read access to the project's GitHub artifacts
+Git, Docker, GNU timeout, a logged-in Codex or Claude Code CLI and read access to the project's GitHub artifacts
 through `gh`. Run from the same checkout on each invocation. CI must have published the main
 build index and image. Preparation downloads them. Running the queue spends model calls.
 
@@ -57,7 +57,35 @@ commit as `base`, `ref` set to `HEAD`, the matching `image`, a `context` directo
 base index and both pinned source packages, and `issues.json` from that date. Such an evaluation
 cannot establish readiness against a later main.
 
-## Asking Codex to find the mathematics
+## Choose the engine
+
+A job runs on Codex unless `job.json` names another engine. The author runs searches, submissions
+and the challenge. The reader judges them. The two can differ, which gives a second provider's view
+of the patch.
+
+```json
+{"engines": {"author": "claude/claude-sonnet-5-6", "reader": "codex"}}
+```
+
+Codex gets a shell inside its permission profile. Claude gets no shell. It has file tools confined
+to the snapshot and the pinned references, and the controller's own server (`desk.py`) for index
+search, Lean, the records check and a diff. That server runs outside the confinement, so it reads
+the snapshot as data and never imports from it. Neither engine sees the network, the operator's
+settings, tokens for other services, the live checkout or another job.
+
+When a provider refuses a call over quota, sign-in or load, nothing was judged. The queue restores
+the checkpoint before the call, keeps the refusal under `refused-N-…`, prints `paused` and exits
+with 2. The same command continues later, and the refused call is not counted. Any other lost
+response still becomes `interrupted`.
+
+## Work while main moves
+
+By default a job goes stale when main moves. For a run of several hours use `--pin` with `prepare`
+or with the notebook's `start`. The job then keeps its base as long as that commit is still an
+ancestor of `origin/main`. A pinned result says nothing about the newer main. Run `recheck` on the
+current main before anyone is asked to merge it.
+
+## Asking a model to find the mathematics
 
 Use research mode when the operator knows the financial question and a required downstream
 consequence, but has no implementation. Add a `research` object to the job. For example, the
@@ -87,6 +115,13 @@ hypothesis of the proposed type. A compiler error or warning stops that job befo
 can spend a call. On the candidate it checks that the actual result supplies the entire
 type, even when the use specializes an argument. It also checks the proof term of the
 original use. Neither hidden file is part of an author's workspace.
+
+The submitted theorem has to imply the proposed type. The supervisor accepts the exact term, or
+applies the theorem to the proposed hypotheses and closes each premise with one of them. Another
+order of arguments, fewer hypotheses or a more general statement with the same conclusion passes.
+An added assumption, a narrower range or a different conclusion does not. A conjunction with extra
+parts also fails, since `apply` has to match the whole conclusion. The log records which of the two
+succeeded.
 
 When a conclusion must change under **exactly the same inputs**, set
 `research.same_inputs` to `true`. Lean compares the full sequence of binders
@@ -118,7 +153,7 @@ falls outside the frozen assignment, report the missing scope and preserve the e
    Success means the existing API already suffices. A missing name, bad import or an
    unrecognized failure gives no evidence of a stronger result. Both cases block spending.
    A type or proof mismatch only distinguishes these interfaces. It cannot prove novelty.
-2. A separate Codex turn compares routes, looks for counterexamples and tests intermediate
+2. A separate turn compares routes, looks for counterexamples and tests intermediate
    arguments. Only `MathFinProbe.lean` may contain work. The supervisor rebuilds this single
    file in a fresh base snapshot and checks the axioms of `MathFinProbe.result`.
 3. The author gets the tested argument and a separate, unverified report. It must evaluate
@@ -210,8 +245,11 @@ The queue processes the batch present at startup. It rotates among jobs, holds o
 the queue and shares the single local Lean lock. Overlapping named obligations or library
 modules stay separate. Each invocation has a total model-call ceiling. A fresh round costs
 at most four calls, one author and three readers. Token and dollar costs can vary widely.
-The search and author turns each have 20 minutes and up to 40 compiler invocations. A busy
-reply does not count as an invocation. Each reader has eight minutes. Between steps the
+The search and author turns each have 30 minutes of working time and up to 40 compiler
+invocations. Waiting for the machine's Lean slot is not charged to the turn, and a busy reply does
+not count as an invocation. When the time runs out, the supervisor checks what the turn left behind
+like any other submission. Each reader has 15 minutes. The Lean slot is taken for one process at a
+time, so other Lean work on the machine can run between two checks. Between steps the
 queue waits up to five minutes total for the Lean slot. Use `--wait-lean 0` to defer immediately
 or `--wait-lean 1200` to allow twenty minutes. Other jobs can progress during contention.
 Use `--max-calls 0` to run pending deterministic checks only. A `STOP` file in the jobs directory

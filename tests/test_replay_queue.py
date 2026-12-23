@@ -29,7 +29,7 @@ def work(tmp_path, monkeypatch):
     (root / "Consumer.lean").write_text("import MathFinLib\n")
     steps = []
 
-    def run(base, image, context, task, out, prior):
+    def run(base, image, context, task, out, prior, spec):
         steps.append(("author", task, prior))
         patch = prior + b"new"
         out.mkdir()
@@ -353,9 +353,9 @@ def study(work, monkeypatch):
                                            "type_hash": "old", "module": "MathFinLib.Source"}]}))
     ordinary = interactive.run
 
-    def turn(base, image, context, task, out, *, explore=False, prior=b""):
+    def turn(base, image, context, task, out, *, explore=False, prior=b"", spec="codex"):
         if not explore:
-            return ordinary(base, image, context, task, out, prior=prior)
+            return ordinary(base, image, context, task, out, prior=prior, spec=spec)
         steps.append(("search", task))
         (out / "src").mkdir(parents=True)
         (out / "src/MathFinProbe.lean").write_text("theorem MathFinProbe.result : True := trivial")
@@ -405,7 +405,7 @@ def test_post_review_experiment_uses_only_the_reviewed_patch_and_preserves_it(
     probes = []
 
     def run(*args, **kwargs):
-        assert kwargs == {"prior": prior, "explore": True}
+        assert kwargs == {"prior": prior, "explore": True, "spec": "codex"}
         task = args[3]
         assert "usePrice" not in task and "Economics reader" in task
         if outcome == "interruption":

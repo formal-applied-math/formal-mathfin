@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from tools.replay import author, prepare, queue
+from tools.replay import author, engine, prepare, queue
 from . import cycle, session
 
 
@@ -31,7 +31,8 @@ def start(root: Path, args: argparse.Namespace) -> None:
         ctx = prepare.references(root.parent, base)
         issues = Path(tmp) / "tracker"
         issues.write_bytes(prepare.tracker())
-        session.plan(root, ctx, issues, topic, args.contributor, set(exclude), args.max_calls, excerpt)
+        session.plan(root, ctx, issues, topic, args.contributor, set(exclude), args.max_calls, excerpt,
+                     engines=dict(author=args.author, reader=args.reader), pin=args.pin)
 
 
 def status(root: Path) -> int:
@@ -69,6 +70,11 @@ def main() -> int:
             sub.add_argument("--source", type=Path, help="Translate this particular source excerpt")
             sub.add_argument("--exclude", type=Path, help="JSON list of unassigned modules")
             sub.add_argument("--contributor", required=True)
+            for part in engine.ROLES:
+                sub.add_argument("--" + part, type=engine.valid, default=engine.DEFAULT,
+                                 metavar="ENGINE", help="codex or claude/<model id>")
+            sub.add_argument("--pin", action="store_true",
+                             help="keep this base while main moves, and recheck before any handoff")
             sub.add_argument("--max-calls", type=int, choices=range(13, 33), required=True,
                              metavar="13..32")
     args = parser.parse_args()

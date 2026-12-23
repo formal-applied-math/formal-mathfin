@@ -25,6 +25,12 @@ python3 -m tools.discovery status "$work/notebook"
 python3 -m tools.discovery resume "$work/notebook" --wait-lean 900
 ```
 
+Add `--author` and `--reader` to choose the engine of each role, for example
+`--author claude/claude-sonnet-5-6`. The author proposes and drafts. The reader selects, checks the
+translation and judges. Add `--pin` to keep the notebook's base while main moves. A pinned
+result needs a recheck on the current main before any handoff. A call the provider refuses is not
+counted, and `resume` repeats it. See the [queue's notes](../replay/README.md#choose-the-engine).
+
 To work from a particular paper, add `--source "$work/excerpt.txt"` to **start**.
 Supply a self-contained excerpt with the actual theorem, assumptions, notation and
 source reference. The operator chooses the excerpt. There is no automatic access to

@@ -67,15 +67,23 @@ def test_warn_only_on_added_lines():
 
 
 @pytest.mark.parametrize("message", ["error: Type mismatch", "error: Application type mismatch",
-                                     "error(lean.applicationTypeMismatch): Application type mismatch"])
+                                     "error(lean.applicationTypeMismatch): Application type mismatch",
+                                     "error: Tactic `apply` failed: could not unify the conclusion"])
 def test_diagnose_signature_without_leaking_the_private_use(tmp_path, message):
     log = tmp_path / "checks.log"
     log.write_text(f"checking independent downstream use\n/Consumer.lean:16:3: {message}\n"
                    "secret has type\nbut is expected to have type\nmore secret\n"
                    "verified downstream proof SecretUse using MathFinLib.target\n")
     report = queue.repair_log(log)
-    assert "implicit arguments" in report and "secret" not in report.lower()
-    assert "class arguments" in report and "fully elaborated binder order" in report
+    assert "does not imply the full assigned statement" in report and "secret" not in report.lower()
+    assert "fully elaborated binder order" in report
+
+
+def test_a_failed_economic_use_is_reported_as_such(tmp_path):
+    log = tmp_path / "checks.log"
+    log.write_text("checking independent downstream use\n/Consumer.lean:16:3: error: unsolved goals\nsecret")
+    report = queue.repair_log(log)
+    assert "downstream use failed" in report and "secret" not in report
 
 
 def test_scope_is_bound_to_the_verified_scratch_file():

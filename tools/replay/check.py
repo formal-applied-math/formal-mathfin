@@ -7,6 +7,8 @@ a candidate lakefile. This does not check the aggregate library or the ledger.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -53,9 +55,24 @@ def plan(trial: Path, image: Path, targets: list[str]) -> dict[str, bool]:
     return order
 
 
+@contextmanager
+def one_lean(lock: Path | None):
+    """Take the machine's one Lean slot for a single process, then let other work have it."""
+    if lock is None:
+        yield
+        return
+    with lock.open() as fd:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+
+
 def check(trial: Path, image: Path, targets: list[str], names: list[str], out: Path,
           entries: list[str], *, lint: bool = False, consumer: Path | list[Path] | None = None,
-          integrate: bool = False) -> int:
+          integrate: bool = False, lock: Path | None = None) -> int:
+    def lean_run(command, **options):
+        with one_lean(lock):
+            return subprocess.run(command, **options)
+
     consumers = [consumer] if isinstance(consumer, Path) else consumer or []
     for path in consumers:
         if imports(path.read_text()) != ["MathFinLib"]:
@@ -99,15 +116,15 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
             src = module_path(mod, image)
             src.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(module_path(mod, trial), src)
-        result = subprocess.run([*build, "-R", str(root), "-o", str(dest),
-                                 str(module_path(mod, root))], cwd=root, env=env, timeout=300)
+        result = lean_run([*build, "-R", str(root), "-o", str(dest),
+                           str(module_path(mod, root))], cwd=root, env=env, timeout=300)
         if result.returncode:
             return result.returncode
     print("selected modules compiled", flush=True)
     for path in consumers:
         print("checking independent downstream use", flush=True)
-        result = subprocess.run([*cmd, "-DwarningAsError=true", str(path)],
-                                cwd=out, env=env, timeout=360)
+        result = lean_run([*cmd, "-DwarningAsError=true", str(path)],
+                          cwd=out, env=env, timeout=360)
         if result.returncode:
             return result.returncode
         print("independent downstream use passed", flush=True)
@@ -115,8 +132,8 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
         probe = out / "Probe.lean"
         probe.write_text("".join(f"import {m}\n" for m in targets if m != "MathFinLibFrontier")
                          + "".join(f"#print axioms {name}\n" for name in names))
-        r = subprocess.run([*cmd, str(probe)], cwd=out, env=env, timeout=360,
-                           stdout=subprocess.PIPE, text=True)
+        r = lean_run([*cmd, str(probe)], cwd=out, env=env, timeout=360,
+                     stdout=subprocess.PIPE, text=True)
         print(r.stdout, end="")
         if r.returncode:
             return r.returncode
@@ -131,8 +148,8 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
         print("checking snippet", entry, flush=True)
         probe = out / "Snippet.lean"
         probe.write_text(snippets[0])
-        result = subprocess.run([*cmd, "-DwarningAsError=true", str(probe)],
-                                cwd=out, env=env, timeout=180)
+        result = lean_run([*cmd, "-DwarningAsError=true", str(probe)],
+                          cwd=out, env=env, timeout=180)
         if result.returncode:
             return result.returncode
     if integrate:
@@ -141,14 +158,14 @@ def check(trial: Path, image: Path, targets: list[str], names: list[str], out: P
         shutil.copyfile(trial / "scripts/replay-module.lean", image / "scripts/replay-module.lean")
         modules = [m for m in order if m.startswith("MathFinLib.") and order[m]]
         paths = b"".join((str(module_path(m)) + "\0").encode() for m in modules)
-        subprocess.run(["bash", str(trial / "scripts/kernel-replay.sh")], cwd=image, env=env,
-                       input=paths, check=True, timeout=900)
-        subprocess.run([str(lean), "-j1", "--run", str(trial / "MathFinLibTools/Index.lean"),
-                        "/tmp/index.json", "1"], cwd=image, env=env, check=True, timeout=600)
+        lean_run(["bash", str(trial / "scripts/kernel-replay.sh")], cwd=image, env=env,
+                 input=paths, check=True, timeout=900)
+        lean_run([str(lean), "-j1", "--run", str(trial / "MathFinLibTools/Index.lean"),
+                  "/tmp/index.json", "1"], cwd=image, env=env, check=True, timeout=600)
         if "MathFinLibFrontier" in targets:
-            subprocess.run([str(lean), "-j1", "--run", str(trial / "MathFinLibTools/Index.lean"),
-                            "/tmp/frontier.json", "1", "MathFinLibFrontier"],
-                           cwd=image, env=env, check=True, timeout=600)
+            lean_run([str(lean), "-j1", "--run", str(trial / "MathFinLibTools/Index.lean"),
+                      "/tmp/frontier.json", "1", "MathFinLibFrontier"],
+                     cwd=image, env=env, check=True, timeout=600)
         Path("/tmp/rebuilt.json").write_text(json.dumps(modules))
     return 0
 
@@ -174,8 +191,9 @@ if __name__ == "__main__":
                         help="independent file importing only MathFinLib, repeat for a batch")
     parser.add_argument("--axioms", nargs="+", default=[])
     parser.add_argument("--entry", action="append", default=[])
+    parser.add_argument("--slot", type=Path, help="lock file shared with the machine's other Lean work")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit(check(Path("/trial"), Path("/app"), args.modules, args.axioms,
                                Path(tmp), args.entry, lint=args.lint, consumer=args.consumer,
-                               integrate=args.integrate))
+                               integrate=args.integrate, lock=args.slot))

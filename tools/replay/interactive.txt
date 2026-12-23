@@ -1,6 +1,6 @@
 You own one MathFinLib contribution from the financial question through its public API.
 Read AGENTS.md, CLAUDE.md and the lenses in docs/values-review.md. Work unaided in this
-history-free checkout. You have 20 minutes including compiler time. Start testing early.
+history-free checkout. You have MINUTES minutes including compiler time. Start testing early.
 
 The pristine base is read-only at ORIGINAL. In particular, large shared files like the
 axiom audit, blueprint and coverage document may exceed the terminal output limit. Never
@@ -23,7 +23,8 @@ For #check experiments write MathFinProbe.lean in the root and check it with the
 Check one at a time. The supervisor owns .requests and filters that and MathFinProbe.lean from
 the patch. No other scratch files. Use no network, git, external services, delegates, Docker,
 direct Lean or Lake, CI, commits or publishing. No policy, tools, ledger or threshold changes.
-The supervisor waits for a busy compiler. If a request still returns exit 2, use the time to
+The supervisor waits for a busy compiler and does not charge you for the wait. If a request
+still returns exit 2, use the time to
 advance another part of the contribution. After 40 compiler invocations, finish from the
 existing evidence. State which checks are outstanding.
 

@@ -1,4 +1,4 @@
-"""Bounded, resumable Codex contributions. Never publishes, merges or changes the checkout."""
+"""Bounded, resumable private contributions. Never publishes, merges or changes the checkout."""
 from __future__ import annotations
 
 import argparse
@@ -10,7 +10,7 @@ import re
 import subprocess
 import time
 
-from . import author, integrate, interactive, premises, reach, research, review
+from . import author, engine, integrate, interactive, premises, reach, research, review
 from tools.verify.decl_index import DeclIndex
 from tools.verify.library import imports
 
@@ -76,9 +76,11 @@ def read_job(root: Path) -> dict:
     if not re.fullmatch("[0-9a-f]{40}", base) or job["image"] != (
             "ghcr.io/formal-applied-math/mathfinlib-verify:" + base):
         raise ValueError("Require the full base and matching published image")
-    if job["ref"] not in {"HEAD", "origin/main"} or type(job["attempts"]) is not int or not (
+    for role in engine.ROLES:
+        engine.chosen(job, role)
+    if job["ref"] not in {"HEAD", "origin/main", "pinned"} or type(job["attempts"]) is not int or not (
             1 <= job["attempts"] <= 4):
-        raise ValueError("Use HEAD or origin/main and 1 to 4 attempts")
+        raise ValueError("Use HEAD, origin/main or pinned, and 1 to 4 attempts")
     if "live" in job and (type(job["live"]) is not bool or job["live"] and job["ref"] != "origin/main"):
         raise ValueError("Live assignments must follow origin/main")
     for key in ("files", "entries", "labels", "api", "axioms"):
@@ -105,6 +107,11 @@ def read_job(root: Path) -> dict:
 
 
 def current(job: dict) -> bool:
+    if job["ref"] == "pinned":
+        # Main moves several times a day. The base must stay one of its commits, and the source
+        # is rechecked on the newest one (recheck.py) before anyone is asked to merge it.
+        return subprocess.run(["git", "merge-base", "--is-ancestor", job["base"], "origin/main"],
+                              cwd=author.REPO, timeout=20).returncode == 0
     ref = subprocess.check_output(["git", "rev-parse", "--verify", job["ref"]], cwd=author.REPO,
                                   text=True, timeout=20).strip()
     if job["base"] != ref:
@@ -168,16 +175,14 @@ def repair_log(path: Path) -> str:
     if started:
         _, passed, after = tail.partition("independent downstream use passed\n")
         if not passed:
-            if ("verified downstream proof " in tail
-                    and re.search(r"error(?:\([^)]*\))?: (?:application )?type mismatch\b", tail, re.I)
-                    and "but is expected to have type" in tail):
-                return ("The independent downstream use failed its full signature check even "
-                        "though the economic proof elaborated. Compare the type of the theorem "
-                        "itself with the assignment, especially implicit arguments, their order "
-                        "relative to the hypotheses they belong to, and class arguments after "
-                        "explicit parameters. If the task requires the same inputs as an existing "
-                        "theorem, preserve its fully elaborated binder order. Report a conflict. "
-                        "Do not weaken the conclusion or discard existing uses.")
+            if "verified downstream proof " in tail:
+                return ("The economic use of your theorem elaborated, but the theorem does not "
+                        "imply the full assigned statement. The supervisor applies it to the "
+                        "assigned hypotheses, in any argument order. Compare each hypothesis and "
+                        "conclusion with the assignment: an added assumption, a narrower range or a "
+                        "missing conclusion fails. If the task requires the same inputs as an "
+                        "existing theorem, preserve its fully elaborated binder order. Report a "
+                        "conflict. Do not weaken the conclusion or discard existing uses.")
             return ("The independent downstream use failed. Recheck the full assigned statement "
                     "and its assumptions from an umbrella-only import.")
         log = before + after
@@ -216,7 +221,8 @@ def investigate(root: Path, job: dict, state: dict, budget: int) -> int:
         record(root, state, lab / "proof.log", log.encode())
         if ok:
             receipt = json.loads((lab / "receipt.json").read_text())
-            record(root, state, lab / "finding.txt", receipt["report"][:6000].encode())
+            record(root, state, lab / "finding.txt",
+                   (receipt["report"][:6000] or "The turn ran out of time before its report.").encode())
             if not challenge and job["research"].get("classify"):
                 role = research.classification((lab / "proof.lean").read_text(), log)
                 record(root, state, lab / "scope.txt", role.encode())
@@ -273,11 +279,15 @@ def investigate(root: Path, job: dict, state: dict, budget: int) -> int:
     save(root, state, "calling", "explore " + lab.name)
     try:
         receipt = interactive.run(job["base"], job["image"], Path(job["context"]),
-                                  task, lab, explore=True, prior=prior)
+                                  task, lab, explore=True, prior=prior,
+                                  spec=engine.chosen(job, "author"))
     except interactive.SlotBusy as e:
         save(root, pending, phase, str(e))
         raise integrate.Busy(str(e)) from e
-    if receipt["state"] != "turn_completed" or not receipt["checks"]:
+    except engine.Refused as e:
+        save(root, pending, phase, str(e))
+        raise
+    if receipt["state"] not in engine.CHECKABLE or not receipt["checks"]:
         raise RuntimeError(f"No completed mathematical experiment. Inspect {lab.name}/receipt.json")
     if receipt["changed"] or (lab / "candidate.patch").read_bytes():
         save(root, state, "blocked", "Research changed sources beyond the scratch file")
@@ -362,12 +372,15 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
         save(root, state, "calling", f"author round {number}")
         try:
             receipt = interactive.run(job["base"], job["image"], Path(job["context"]), task, out,
-                                      prior=source)
+                                      prior=source, spec=engine.chosen(job, "author"))
         except interactive.SlotBusy as e:
             save(root, pending, "author", str(e))
             raise integrate.Busy(str(e)) from e
+        except engine.Refused as e:
+            save(root, pending, "author", str(e))
+            raise
         patch = (out / "candidate.patch").read_bytes()
-        if receipt["state"] != "turn_completed" or not receipt["checks"]:
+        if receipt["state"] not in engine.CHECKABLE or not receipt["checks"]:
             raise RuntimeError(f"Author unavailable or skipped Lean. Inspect {out}/receipt.json")
         if not patch or receipt["patch_sha256"] != author.sha(patch):
             raise ValueError("Missing or altered author patch")
@@ -407,10 +420,15 @@ def step(root: Path, job: dict, state: dict, budget: int) -> int:
         return 0
 
     lens = next(k for k in review.LENSES if k not in state["panel"])
+    pending = state.copy()
     state["calls"] += 1
     save(root, state, "calling", lens)
     verified = out / "verified.patch"
-    answer = review.verdict(review.evaluate(job, root, out, verified.read_bytes(), lens))
+    try:
+        answer = review.verdict(review.evaluate(job, root, out, verified.read_bytes(), lens))
+    except engine.Refused as e:
+        save(root, pending, "panel", str(e))
+        raise
     state["panel"][lens] = answer
     state["artifacts"][f"{out.name}/{lens}.receipt.json"] = digest(out / f"{lens}.receipt.json")
     record(root, state, out / f"{lens}.json", json.dumps(answer, indent=2).encode())
@@ -580,6 +598,10 @@ def drain(queue: Path, budget: int, wait_lean: int = 0, *, stop: Path | None = N
                     waiting.add(root)
                     print(root.name, "waiting for the Lean slot", flush=True)
                     continue
+                except engine.Refused as e:
+                    # The checkpoint before the call is already back in place.
+                    print(root.name, "paused,", e, flush=True)
+                    return 2
                 except (ValueError, KeyError, TypeError, OSError) as e:
                     if state["phase"] == "calling":
                         save(root, state, "interrupted", str(e))

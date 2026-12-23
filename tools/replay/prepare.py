@@ -45,7 +45,7 @@ def tracker() -> bytes:
     return json.dumps(data, ensure_ascii=False).encode()
 
 
-def prepare(parent: Path, assignment: Path) -> Path:
+def prepare(parent: Path, assignment: Path, *, pin: bool = False) -> Path:
     if parent.is_relative_to(author.REPO):
         raise ValueError("Choose a private workspace outside the checkout")
     job = json.loads((assignment / "job.json").read_text())
@@ -61,7 +61,8 @@ def prepare(parent: Path, assignment: Path) -> Path:
     if dest.exists():
         raise FileExistsError(f"Use a new job name, preserving {dest}")
     context = references(parent, base)
-    job.update(base=base, image=image, ref="origin/main", context=str(context), live=True)
+    job.update(base=base, image=image, ref="pinned" if pin else "origin/main", context=str(context),
+               live=not pin)
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
         root = Path(tmp) / "input"
         root.mkdir(mode=0o700)
@@ -81,5 +82,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
     parser.add_argument("assignment", type=Path)
+    parser.add_argument("--pin", action="store_true",
+                        help="keep this base while main moves, and recheck before any handoff")
     args = parser.parse_args()
-    print(prepare(args.workspace.resolve(), args.assignment.resolve()))
+    print(prepare(args.workspace.resolve(), args.assignment.resolve(), pin=args.pin))
