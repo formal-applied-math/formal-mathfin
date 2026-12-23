@@ -58,8 +58,9 @@ the Lean statements of selected results below and describes the scope of each.
   In the natural filtration of one Brownian motion, a separate theorem characterizes
   replication by price integrals. The minimum root-mean-square hedging error gives
   the sharp bound on price changes per unit of L² change in the pricing density.
-  With as many assets as independent Brownian motions and an invertible loading matrix, every
-  square-integrable claim has unique holdings that replicate it.
+  When prices have no drift under the pricing law and as many assets as independent Brownian
+  motions, with an invertible loading matrix, every square-integrable claim on the information of
+  those Brownian motions is replicated, and the holdings are unique.
 - **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
   For positive spot, strike, volatility and maturity, all pricing measures give the canonical
   call and put values. The call price equals the terminal superreplication cost for holdings

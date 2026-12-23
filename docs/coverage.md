@@ -45,10 +45,11 @@ averages. The subjectively deflated prices are not uniformly integrable.
 The market-value financing results distinguish the adjusted pricing recursion from a
 complete tax model. At constant rates the existence theorem constructs a transversal
 solution of that recursion. Positivity needs further hypotheses. The one-period
-Miles–Ezzell correction keeps an integrable remainder at the next date. For nonnegative
-prices and payments, positive adjusted gross factors and deterministic growth under the
-pricing law, `milesEzzell_residual_continuationValue` identifies that remainder with the
-discounted continuation. The continuation is not shown to vanish. The deterministic
+Miles–Ezzell correction keeps an integrable remainder at the next date.
+`milesEzzell_residual_continuationValue` identifies that remainder with the discounted
+continuation. It takes nonnegative prices and payments, positive adjusted gross factors,
+deterministic growth under the pricing law with a convergent value multiplier, and the change of
+measure for the next cash flow. The continuation is not shown to vanish. The deterministic
 family `1 + c (23/20)^t` illustrates why discounting at the ordinary rate can leave the
 choice of value unresolved.
 
@@ -196,9 +197,11 @@ is the DCF information before the cutoff and a pricing measure makes the stopped
 gains a martingale.
 
 [`FundedHedge`](../MathFinLib/Pricing/FundedHedge.lean) starts an account at the price of a
-fixed-dated contract and adds the gains of its hedge. At each date the account is the deflated
-ex-dividend value plus the deflated payments made. This is proved for continuous deflated
-prices with one terminal pricing law and for a market complete on a trading grid.
+fixed-dated contract, observed and paid by a horizon, and adds the gains of its hedge. At each
+date up to the horizon the account is almost surely the deflated ex-dividend value plus the
+deflated payments made. This is proved for continuous deflated prices with one terminal pricing
+law, when the present value is integrable and bounded below, and for a market complete on a
+trading grid, when the payments are integrable.
 [`FundedValuation`](../MathFinLib/Pricing/DCF/FundedValuation.lean) states the grid result for a
 DCF schedule, and [the two-state example](../MathFinLibExamples/Applications/FundedDividendHedge.lean)
 computes every amount.

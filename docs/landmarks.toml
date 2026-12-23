@@ -301,8 +301,9 @@ discount factor, a swap rate tied to the bonds by a model bundle gives the payer
 A(0)·E^A[(S−K)⁺] and the CMS swaplet as its forward value plus an exact covariance adjustment. \
 In a Heath–Jarrow–Morton bundle, fixed cash flows are worth ΣP(0,tᵢ)cᵢ given a deterministic \
 time-0 curve and the pricing hypothesis E[D(tᵢ)] = P(0,tᵢ). For a regular model with one Brownian \
-motion, the discounted bonds are local martingales exactly when the drift is σ times its integral \
-over the remaining maturity."""
+motion, with drift and volatility continuous in the maturity, the discounted bonds are local \
+martingales exactly when almost surely the drift is σ times its integral over the remaining \
+maturity."""
 scope = """That the Wiener-integral representation solves the short-rate SDE, and the swap of \
 time integrals behind the integrated rate, are cited, not proved. Outside these two models the \
 observed bond is a hypothesis of the model bundle, and so is the lognormality behind the Black-76 \
