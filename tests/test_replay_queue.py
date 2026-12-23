@@ -1342,6 +1342,20 @@ def test_new_blueprint_edges_must_survive_a_walk_through_the_proof(tmp_path):
         integrate.check_edges(previous, nodes, labels, idx)
 
 
+def test_the_issue_check_counts_what_the_change_adds_and_not_what_the_base_already_had():
+    """Issues move on after the base. On 2026-12-23 two changes were refused over nodes neither had touched."""
+    last = "blueprint ↔ issues: 588 nodes (81 frontier), 395 issues/PRs naming nodes, {} problem(s)"
+    before = "\n".join(["note (relabelled from main at merge): #1: x", "#910 names `thm:far`, which is not a node",
+                        last.format(1)])
+    after = "\n".join(["Preview with proposed PR links. No delivery has been recorded.",
+                       "#910 names `thm:far`, which is not a node", "proposed PR names unknown node `thm:typo`",
+                       last.format(2)])
+    assert integrate.problems(after) - integrate.problems(before) == {"proposed PR names unknown node `thm:typo`"}
+    for broken in ("", "Traceback (most recent call last):\nKeyError: 'state'"):
+        with pytest.raises(RuntimeError, match="did not finish"):
+            integrate.problems(broken)
+
+
 def test_a_link_to_an_upstream_definition_is_not_judged_by_the_library_index(tmp_path):
     """The index lists the library's own names, so it never shows a use of `IsPreBrownianReal`."""
     idx = tmp_path / "index.json"

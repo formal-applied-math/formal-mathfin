@@ -374,6 +374,14 @@ def landmarks(text: str, before: list[dict], after: list[dict], jobs: list[dict]
     return text
 
 
+def problems(report: str) -> set[str]:
+    """What ``blueprint_issues check`` holds against a tree. A run without its last line has judged nothing."""
+    lines = report.splitlines()
+    if not lines or not lines[-1].startswith("blueprint ↔ issues:"):
+        raise RuntimeError("Verifier unavailable: the check of the blueprint against the issues did not finish")
+    return {x for x in lines[:-1] if not x.startswith(("note (", "Preview with proposed PR links"))}
+
+
 def equipped() -> None:
     """Refuse to start under a Python that cannot run the last gate. The author has no answer to that refusal."""
     if importlib.util.find_spec("pytest") is None:
@@ -391,10 +399,10 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
     with tempfile.TemporaryDirectory(dir=out) as tmp, log.open("wb") as stream:
         tree = Path(tmp) / "tree"
 
-        def run(cmd, *, data=None, timeout=120, capture=False, env=None, setup=False, ok=(0,)):
+        def run(cmd, *, data=None, timeout=120, capture=False, env=None, setup=False, ok=(0,), cwd=None):
             stream.write(("+ " + " ".join(map(str, cmd)) + "\n").encode())
             stream.flush()
-            p = subprocess.run(cmd, cwd=tree if tree.exists() else tmp, input=data, env=env,
+            p = subprocess.run(cmd, cwd=cwd or (tree if tree.exists() else tmp), input=data, env=env,
                                stdout=subprocess.PIPE if capture else stream, stderr=stream,
                                timeout=timeout)
             if p.returncode not in ok:
@@ -582,8 +590,16 @@ def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
         (out / "proposal.md").write_text(body)
         # The trusted controller supplies preview mode even when the base predates it.
         env = dict(os.environ, PYTHONPATH=str(author.REPO))
-        run([sys.executable, "-P", "-B", "-m", "tools.verify.blueprint_issues", "check", "--branch",
-             "--issues", root / "issues.json", "--proposed-pr", out / "proposal.md"], env=env)
+        links = [sys.executable, "-P", "-B", "-m", "tools.verify.blueprint_issues", "check", "--branch",
+                 "--issues", root / "issues.json"]
+        found = run([*links, "--proposed-pr", out / "proposal.md"], env=env, capture=True, ok=(0, 1)).decode()
+        stream.write(found.encode())
+        if problems(found):
+            # The issues are today's and the base is older, so the base alone may already disagree with them.
+            author.snapshot(job["base"], Path(tmp) / "untouched")
+            before = run(links, env=env, capture=True, ok=(0, 1), cwd=Path(tmp) / "untouched").decode()
+            if added := problems(found) - problems(before):
+                raise Rejected("The blueprint and the issues disagree:\n" + "\n".join(sorted(added)))
         run(["git", "add", "-u"])
         run(["git", "diff", "--cached", "--check"])
         regenerated = run(["git", "diff", "--cached", "--no-renames", "--name-only", "-z",
