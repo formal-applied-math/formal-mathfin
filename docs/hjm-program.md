@@ -1,12 +1,11 @@
 # The Heath–Jarrow–Morton drift condition
 
-Status of one open program: the HJM drift condition, with the bond dynamics derived from a
-stochastic Fubini theorem. The umbrella issue is
+The HJM drift condition, with the bond dynamics derived from a stochastic Fubini theorem. The
+equivalence is proved for regular models with one Brownian motion; the extensions below are open. The umbrella issue is
 [#138](https://github.com/formal-applied-math/mathfinlib/issues/138). The program sits in the
 term-structure [model family](organization.md#kinds-of-randomness-the-model-families); its
-frontier nodes are in [`blueprint_frontier.toml`](blueprint_frontier.toml)
-(`thm:hjm-log-bond-dynamics`, `thm:hjm-bond-dynamics`, `thm:hjm-drift-condition`,
-`thm:hjm-affine-models`, `thm:hjm-short-rate`, `thm:hjm-musiela`).
+proved nodes are `thm:hjm-log-bond-dynamics`, `thm:hjm-bond-dynamics`, `thm:hjm-drift-condition` and
+`thm:hjm-bond-market`; the open ones are in [`blueprint_frontier.toml`](blueprint_frontier.toml).
 
 ## The goal
 
@@ -32,8 +31,8 @@ five identities. Writing `α*` and `σ*` for the integrals of `α` and `σ` over
 5. Differentiating in `T` gives `α = σσ*`; integrating from `t` to `T` using `σ*(t,t) = 0` gives
    the converse.
 
-The martingale statement needs an integrability condition beyond the local-martingale form; the
-first target is the local-martingale equivalence.
+The martingale statement needs an integrability condition beyond the local-martingale form; a
+bounded integrated volatility is enough.
 
 ## The shared primitive
 
@@ -109,60 +108,55 @@ once for any continuous linear map, and each integral is an instance.
   is `zcbPrice r t T`).
 * `value_fixedFlows_hjm` and `value_fixedFlows_hjm_flat` (`Models/Rates/HJMBond.lean`): a schedule
   of fixed cash flows is worth `∑ P(0, tᵢ) cᵢ` given the pricing hypothesis `𝔼[D tᵢ] = P(0, tᵢ)`,
-  and unconditionally on a flat deterministic curve. The hypothesis is what the drift condition
-  would deliver, so the first of these is a `reduced_core` entry (`mf-hjm-fixed-flows`; the flat
-  case is `mf-hjm-flat-curve-fixed-flows`).
+  and unconditionally on a flat deterministic curve. The drift condition gives the hypothesis
+  when the integrated volatility is bounded (`value_fixedFlows_hjm_of_boundedVol`, below) or
+  deterministic (`value_fixedFlows_hjm_of_detVol`). Corpus entries `mf-hjm-fixed-flows` and
+  `mf-hjm-flat-curve-fixed-flows`.
 
 * [HJMHoLee](../MathFinLib/Models/Rates/HJMHoLee.lean) gives the Ho–Lee affine bond
   for constant volatility at each observation. With exponential volatility and compatible
   initial data, [HJMExponential](../MathFinLib/Models/Rates/HJMExponential.lean) identifies
   the HJM bond with the Hull–White conditional price. Constant forcing recovers the
   Vasicek price at the observed short rate.
+* `HJMModel.IsRegular` (`Models/Rates/HJMBondDynamics.lean`): the forward curve continuous in
+  `(t,u)` and the Brownian paths continuous, a deterministic initial curve, `α*(·,T)` and
+  `σ*(·,T)` continuous and adapted, and the integrability conditions of stochastic Fubini.
+  Under it, `IsRegular.log_bond_eq`, `IsRegular.bond_dynamics` and
+  `IsRegular.discountedBond_dynamics` give steps 1 to 3 for all `t ≤ T` at once. Ho–Lee
+  (`hoLee_isRegular`) and volatility `σ e^{-κ(u-t)}` (`expVol_isRegular`) are instances. Corpus
+  entries `mf-hjm-log-bond-process` and `mf-hjm-bond-dynamics`.
+* `IsRegular.isLocalMartingale_discountedBond_iff` (`Models/Rates/HJMDiscountedBond.lean`): step 4
+  at one maturity, both directions. With drift and volatility continuous in the maturity,
+  `forall_isLocalMartingale_discountedBond_iff` and
+  `forall_isLocalMartingale_discountedBond_iff_drift_eq` give all maturities with one exceptional
+  set, the pointwise form for `s < H`. Corpus entry `mf-hjm-drift-condition`.
+* `IsRegular.martingale_discountedBond` and `Contracts.value_fixedFlows_hjm_of_boundedVol`: under
+  the drift condition and a bounded integrated volatility the discounted bond is a martingale and
+  the initial curve prices fixed cash flows.
+* `IsRegular.bondMarket`, `IsRegular.bondItoMarket` and `IsRegular.isPricingMeasure_bondMarket`
+  (`Models/Rates/HJMTrading.lean`): the bond and the bank account as a market.
+  `hoLee_bond_financed` gives the mean and variance of a financed bond position. Corpus entries
+  `mf-hjm-bond-market-pricing-measure` and `mf-hjm-holee-bond-financed`.
 
 ## What is open
 
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
-* The log-bond dynamics **as an identity of processes in `t`** (step 1 is proved at each fixed `t`
-  only; the all-`t` form can now go through `stochFubini_process`, which since #444 holds with no
-  hypothesis on the versions), then the bond and discounted-bond dynamics (Itô's formula for the
-  exponential along `ito_formula_adapted_unbounded_process`, whose input is a `localItoProcess`)
-  and the equivalence of `α* = ½σ*²` with the local-martingale property of the discounted bond
-  (steps 2 to 4). The direction "local martingale ⇒ zero drift" rests on the uniqueness of the
-  semimartingale decomposition, proved (`ae_forall_eq_of_decomposition`), applied in
-  `DriftUniqueness.isLocalMartingale_iff_drift_eq_zero` (abstract in the martingale) and
-  instantiated at the library's Itô process, `localItoProcess`
-  (`ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`, entry
-  `sc-ito-process-local-martingale-iff-zero-drift`): for every continuous version `X` of the Itô
-  process on `[0, T]`, adapted to the null-augmented Brownian filtration and frozen at `T`, `X − X₀`
-  is a local martingale iff the drift rate vanishes on `(0, T]`. What the HJM drift condition still
-  needs from the model: the discounted bond as such an Itô process. `HJMModel` states the forward
-  curve only almost surely at each fixed `(t, T)` (`fwd_ito`), so `bond · T` and `discountedBond · T`
-  are not shown to have any pathwise regularity in `t`; the all-`t` log-bond dynamics, and the
-  coefficients `α*(·,T)`, `σ*(·,T)` as continuous adapted processes (needed to read the log bond as
-  a `localItoProcess`), need a version bundle beside `HJMModel` (a forward curve continuous in
-  `(t, u)` with the dynamics holding on every path of a version), and the integrated volatility's
-  Itô integral must be identified with `localItoIntegral` (the integral of the `L²` class `g`
-  representing `σ*(·,T)` is `itoProcessCLM`, while `localItoIntegral` is the clipped continuous
-  version).
-  Step 5 is proved as a deterministic identity.
-* The general dynamics of the diagonal forward and the Musiela parametrization remain open.
-* Removing the pricing hypothesis of `value_fixedFlows_hjm` once the drift condition is a theorem
-  about martingales.
+* The dynamics of the diagonal forward `f(t,t)` for a general model
+  ([#155](https://github.com/formal-applied-math/mathfinlib/issues/155)) and the Musiela
+  parametrization ([#158](https://github.com/formal-applied-math/mathfinlib/issues/158)).
+* True martingales when the integrated volatility is not bounded.
+* Several driving Brownian motions, and the change from a physical to a pricing measure.
 
 ## Open issues
 
 | issue | content |
 |---|---|
 | [#138](https://github.com/formal-applied-math/mathfinlib/issues/138) | umbrella |
-| [#142](https://github.com/formal-applied-math/mathfinlib/issues/142) | Stochastic Fubini, Itô, terminal |
-| [#143](https://github.com/formal-applied-math/mathfinlib/issues/143) | Stochastic Fubini, Itô, process |
 | [#144](https://github.com/formal-applied-math/mathfinlib/issues/144) | Stochastic Fubini, Wiener, and the Vasicek refactor |
 | [#145](https://github.com/formal-applied-math/mathfinlib/issues/145) | Stochastic Fubini, Lévy (also unblocks #132, #133) |
-| [#146](https://github.com/formal-applied-math/mathfinlib/issues/146), [#147](https://github.com/formal-applied-math/mathfinlib/issues/147), [#148](https://github.com/formal-applied-math/mathfinlib/issues/148) | log-bond dynamics: fixed lower limit, moving-boundary term, assembly |
-| [#149](https://github.com/formal-applied-math/mathfinlib/issues/149), [#150](https://github.com/formal-applied-math/mathfinlib/issues/150) | bond and discounted-bond dynamics |
-| [#151](https://github.com/formal-applied-math/mathfinlib/issues/151), [#152](https://github.com/formal-applied-math/mathfinlib/issues/152), [#153](https://github.com/formal-applied-math/mathfinlib/issues/153), [#154](https://github.com/formal-applied-math/mathfinlib/issues/154) | drift condition: integrated, pointwise, converse, equivalence |
-| [#155](https://github.com/formal-applied-math/mathfinlib/issues/155), [#156](https://github.com/formal-applied-math/mathfinlib/issues/156), [#157](https://github.com/formal-applied-math/mathfinlib/issues/157), [#158](https://github.com/formal-applied-math/mathfinlib/issues/158) | short rate, Ho–Lee, Vasicek and Hull–White, Musiela |
+| [#155](https://github.com/formal-applied-math/mathfinlib/issues/155) | The short rate `f(t,t)` and its equation |
+| [#158](https://github.com/formal-applied-math/mathfinlib/issues/158) | Musiela parametrization |
 
 The Itô-jump consumers of the Lévy instance are
 [#132](https://github.com/formal-applied-math/mathfinlib/issues/132) (the Itô–Lévy formula)

@@ -123,7 +123,7 @@ theorem existsUnique_trim_martingaleLaw_iff_countable_cover :
     refine ⟨_, ⟨μ, hμ, ht, rfl⟩, ?_⟩
     rintro _ ⟨Q, hQ, hm, rfl⟩
     have := hQ.isProb
-    exact trim_eq_of_martingales_of_trivial_common_kernel hB hBmeas hBc hx σ hs
+    exact trim_eq_of_martingales_of_orthogonal_eq_zero hB hBmeas hBc hx σ hs
       ((LpMulIsometry.countable_cover_iff σ).mp hc) hQ.ac hm
 
 /-- **Second FTAP in the Brownian prices.** The left side is uniqueness

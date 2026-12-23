@@ -118,32 +118,6 @@ area = "valuation/forwards"
 family = "term"
 
 [[node]]
-label = "thm:hjm-bond-dynamics"
-title = "HJM bond-price dynamics"
-statement = "Under the HJM forward-rate dynamics with volatility σ and drift α, the bond price satisfies dP/P = (r − α* + ½σ*²)dt − σ*dW, and the discounted bond has the analogous dynamics, where α* and σ* are the integrals of α and σ over the maturity."
-uses = ["thm:hjm-log-bond-dynamics", "thm:ito-formula-c2", "def:hjm-model"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:hjm-drift-condition"
-title = "HJM drift condition"
-statement = "In the HJM model the discounted bond price is a local martingale if and only if the drift satisfies α = σ∫σ, stated in integrated and pointwise form and with its converse."
-uses = ["thm:hjm-bond-dynamics", "def:hjm-model", "thm:ito-process-local-martingale-iff-zero-drift"]
-core = ["mf-hjm-drift-condition-core"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:hjm-log-bond-dynamics"
-title = "HJM log-bond dynamics"
-statement = "In the HJM model, almost surely for all t ≤ T at once, log P(t,T) = log P(0,T) + ∫₀ᵗ (r_s − α*(s,T))ds − ∫₀ᵗ σ*(s,T)dW_s, where α* and σ* are the integrals of α and σ over the maturity. The identity at each fixed t is proved; the identity of processes needs versions of the forward curve continuous in both times."
-uses = ["thm:stochastic-fubini-process", "def:hjm-model"]
-core = ["mf-hjm-log-bond-pathwise", "mf-hjm-log-bond-dynamics-fixed-time", "mf-hjm-expected-discount"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:hjm-musiela"
 title = "HJM Musiela parametrization"
 statement = "With r(t,x) = f(t,t+x) in the HJM model under the drift condition, r satisfies the mild equation r(t,x) = r(0,t+x) + ∫₀ᵗ α(s,t+x)ds + ∫₀ᵗ σ(s,t+x)dW_s. When the initial curve and the coefficients are continuously differentiable in the maturity it solves dr(t,x) = (∂ₓr(t,x) + σ(t,t+x)∫₀ˣσ(t,t+y)dy)dt + σ(t,t+x)dW_t for each x."
@@ -174,13 +148,6 @@ statement = "For the Vasicek short rate r, the pathwise integral of r over [0, T
 uses = ["thm:stochastic-fubini", "thm:vasicek-short-rate-law"]
 area = "valuation/term"
 family = "term"
-
-[[node]]
-label = "thm:bracket-quadratic-variation"
-title = "Bracket is the quadratic variation of an Itô integral"
-statement = "For an Itô integral M = ∫φ dB, the bracket ∫φ² dt is the limit in probability of the realized quadratic variation of M along partitions with vanishing mesh, and M² − ⟨M⟩ is a martingale in the bundled sense."
-uses = ["thm:bracket-compensator", "thm:quadratic-variation", "thm:ito-integral-martingale"]
-area = "probability/brownian"
 
 [[node]]
 label = "thm:clark-ocone"
@@ -254,13 +221,6 @@ statement = "S₀exp((r − σ²/2)t + σB_t) is the strong solution of dX = rX 
 uses = ["thm:sde-strong-solution", "def:black-scholes-law"]
 area = "probability/brownian"
 family = "diffusions"
-
-[[node]]
-label = "thm:martingale-representation-vector"
-title = "Vector martingale representation"
-statement = "Every square-integrable martingale of the filtration of a d-dimensional Brownian motion is its initial value plus an Itô integral of a predictable d-dimensional integrand against the vector driver."
-uses = ["thm:martingale-representation"]
-area = "probability/brownian"
 
 [[node]]
 label = "thm:semistatic-ftap"
@@ -437,7 +397,7 @@ family = "diffusions"
 label = "thm:ito-market-fundamental-theorems"
 title = "No arbitrage and completeness of an Itô market"
 statement = "In a market of finitely many Itô prices driven by n Brownian motions with bounded coefficients, on their natural filtration, a bounded solution θ of σθ = b − r1 defines an equivalent martingale measure, and that measure is the only one on the terminal events exactly when σ has rank n almost everywhere, in which case every bounded claim is replicated."
-uses = ["thm:girsanov-continuous-emm", "thm:market-completeness", "thm:continuous-second-ftap", "thm:martingale-representation-vector"]
+uses = ["thm:vector-brownian-market-completeness", "thm:girsanov-continuous-emm", "thm:market-completeness", "thm:continuous-second-ftap", "thm:martingale-representation-vector"]
 area = "valuation/general"
 family = "diffusions"
 
@@ -458,21 +418,14 @@ area = "valuation/general"
 [[node]]
 label = "thm:second-ftap-integral"
 title = "Completeness through integrals against the price"
-statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the prices, that integral being a bounded martingale. The version with limits of elementary gains in place of the integral is proved."
+statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the vector of prices, that integral being a bounded martingale. The process need not be locally bounded, so the integral of thm:semimartingale-integral has to be extended first. The version with limits of elementary gains in place of the integral is proved."
 uses = ["thm:continuous-second-ftap", "thm:semimartingale-integral"]
 area = "market"
 
 [[node]]
-label = "thm:semimartingale-integral"
-title = "The stochastic integral against a semimartingale"
-statement = "For a continuous semimartingale X = M + A and a locally bounded predictable integrand H, the integral ∫H dX exists and is a semimartingale. When H is adapted and left-continuous it is the limit in probability of its left-point Riemann sums, uniformly on compact time sets. The admissible limits in thm:continuous-nflvr use localized gains and do not supply this integral."
-uses = ["def:ito-integral-clm", "def:local-martingale", "thm:bracket-compensator"]
-area = "probability/martingales"
-
-[[node]]
 label = "thm:delbaen-schachermayer"
 title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
-statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr."
+statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:semimartingale-integral covers continuous prices and locally bounded integrands; here both restrictions go."
 uses = ["thm:continuous-nflvr", "thm:semimartingale-integral", "thm:dmw-multi-asset"]
 core = ["mf-continuous-nflvr", "mf-market-continuous-ftap"]
 area = "market"

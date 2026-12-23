@@ -134,15 +134,6 @@ theorem IsPricingMeasure.replicates_europeanCall {M : Market Unit Ω}
   have h := hQ.replicates_contract_of_bddBelow hc hu (b := 0) hfix hobs hd
   simp only [pathPV_europeanCall, scenarioAt] at h
   refine h (ae_of_all _ fun ω ↦ mul_nonneg (M.deflator_pos T ω).le (le_max_right _ _)) ?_
-  have hi := hQ.integrable_deflator_mul_asset hN ()
-  have hm : Measurable (fun ω ↦ M.deflator T ω * max (M.asset () T ω - K) 0) :=
-    (M.measurable_deflator T).mul
-      (((M.measurable_asset () T).sub measurable_const).max measurable_const)
-  refine hi.norm.mono' hm.aestronglyMeasurable (ae_of_all _ fun ω ↦ ?_)
-  have hp := (M.deflator_pos T ω).le
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hp (le_max_right _ _)),
-    mul_max_of_nonneg _ _ hp, mul_zero]
-  exact max_le ((mul_le_mul_of_nonneg_left (sub_le_self _ hK) hp).trans (le_abs_self _))
-    (abs_nonneg _)
+  exact hQ.integrable_deflator_mul_call hN hK ()
 
 end MathFinLib.Market

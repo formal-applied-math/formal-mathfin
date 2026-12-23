@@ -282,7 +282,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. For a market interpretation, the same law must price the traded assets through the cutoff and each deflated amount must be integrable and known by its due date, including the continuation. Matching information only at valuation does not establish payment-date observability."
+        "formalization_scope": "The contract uses actual payment and continuation payoff expressions, with matching deterministic DCF deflators through the cutoff and matching information on the valuation date. For a market interpretation, the same law must price the traded assets through the cutoff and each deflated amount must be integrable and known by its due date, including the continuation. Matching information only at valuation does not establish payment-date observability; mf-dcf-schedule-dynamic-value has these conditions as hypotheses and gives the ex-dividend price and the deflated gains at every date before the cutoff."
       }
     },
     {
@@ -638,6 +638,128 @@
         ],
         "formalization_status": "full",
         "formalization_scope": "Research extension, not a statement attributed to the cited source. In the explicit countable exit model, discounted conditional values computed on atoms tend to zero under the pricing law at every date but fail to do so under the subjective law at date zero. This uses explicit sums rather than the general conditional expectation operator."
+      }
+    },
+    {
+      "id": "mf-dcf-exit-transversality",
+      "name": "Risk-neutral transversality without subjective transversality",
+      "domain": "mathematical_finance",
+      "description": "In a countable exit tree with equivalent subjective and pricing laws, the cash flow and value are strictly positive, the cash flow is a subjective martingale, the value prices next cash flow plus value at gross rate two under both laws, and conditional transversality at the account 2^t holds under the pricing law and fails under the subjective law.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.ExitLaw\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\nopen MathFinLib.DCF.PositiveDCFExample\n\ntheorem dcf_exit_transversality :\n    IsEquivProbMeasure (law false) (law true) ∧\n    (∀ t w, 0 < C t w ∧ 0 < V t w) ∧\n    Martingale C information (law false) ∧\n    (∀ q t, (2 : ℝ) • V t =ᵐ[law q] (law q)[C (t + 1) + V (t + 1) | information t]) ∧\n    RiskNeutralTransversality (law true) information (fun n _ => 2 ^ n) V ∧\n    ¬ RiskNeutralTransversality (law false) information (fun n _ => 2 ^ n) V :=\n  exit_counterexample\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, §1.4.4, as background",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "One specific countably infinite tree, after A. Löffler's example and not a statement of the cited source. Both laws discount at a net rate of one, that is 100% per period."
+      }
+    },
+    {
+      "id": "mf-dcf-exit-fundamental-value",
+      "name": "Fundamental value and uniform integrability in the exit tree",
+      "domain": "mathematical_finance",
+      "description": "In the exit tree, the value deflated by 2^t is not uniformly integrable under the subjective law; the fundamental value of the deflated cash flows is the deflated cash flow itself under the subjective law and the deflated value under the pricing law.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.ExitLaw\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\nopen MathFinLib.DCF.PositiveDCFExample\n\ntheorem dcf_exit_fundamental_value :\n    ¬ UnifIntegrable (deflated V) 1 (law false) ∧\n    fundamentalDeflatedValue (law false) information (deflated C) = deflated C ∧\n    fundamentalDeflatedValue (law true) information (deflated C) = deflated V :=\n  ⟨not_unifIntegrable_subjective, fundamentalDeflatedValue_subjective,\n    fundamentalDeflatedValue_riskNeutral⟩\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, §1.4.4, as background",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "One specific countably infinite tree, not a statement of the cited source. The fundamental value is the sum of the conditional expectations of the deflated future cash flows, so it can differ from the price under the subjective law."
+      }
+    },
+    {
+      "id": "mf-dcf-value-ratio-plus-continuation",
+      "name": "Value as a price-dividend ratio plus the discounted continuation",
+      "domain": "mathematical_finance",
+      "description": "For nonnegative integrable cash flows and values solving the recursion at deterministic rates whose gross rates are positive, with deterministic conditional cash-flow growth and a convergent multiplier at date t, the value is the multiplier times the cash flow plus the residual of the deflated value over its fundamental value, expressed at date t.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.AdjustedContinuation\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\ntheorem dcf_value_ratio_plus_continuation {Ω : Type*} [MeasurableSpace Ω] {M : Measure Ω}\n    [IsProbabilityMeasure M] {F : Filtration ℕ ‹_›} {CF W : ℕ → Ω → ℝ} {ρ g B : ℕ → ℝ} {t : ℕ}\n    (h : NonnegativeDeflatedValuation M F (fun i => (discountDenom ρ 0 i)⁻¹ • CF i)\n      (fun i => (discountDenom ρ 0 i)⁻¹ • W i))\n    (hρ : ∀ i, 0 < 1 + ρ i) (hC : ∀ i, Integrable (CF i) M) (hCm : Measurable[F t] (CF t))\n    (hg : ∀ i, M[CF (i + 1) | F i] =ᵐ[M] (1 + g i) • CF i)\n    (hL : Tendsto (fun n => cashFlowValueMultiplier g ρ t (t + n)) atTop (𝓝 (B t))) :\n    W t =ᵐ[M] B t • CF t + continuationValue M F CF W ρ t :=\n  value_eq_ratio_add_continuationValue h hρ hC hCm hg hL\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, §1.4.4, as background",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "Research extension, not a statement attributed to the cited source. For nonnegative integrable cash flows and values solving the recursion at deterministic rates whose gross rates are positive, with deterministic conditional cash-flow growth and a convergent multiplier at date t, the value is the multiplier times the cash flow plus the residual of the deflated value over its fundamental value, expressed at date t. The continuation is not shown to vanish."
+      }
+    },
+    {
+      "id": "mf-dcf-miles-ezzell-continuation-correction",
+      "name": "Miles–Ezzell correction on the discounted continuation",
+      "domain": "mathematical_finance",
+      "description": "Take nonnegative cash flows and values, a nonzero value at t, deterministic positive adjusted gross rates, deterministic pricing-law cash-flow growth with a convergent multiplier at t+1, and the cash-flow change of measure. The WACC at t is then almost surely the Miles–Ezzell rate plus (E^P[H_{t+1}] - (1+k)/(1+r) (1+rho) H_t)/V_t, where the expectation is conditional on the information at t and H is the discounted continuation of the levered value.",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.AdjustedContinuation\n\nopen MeasureTheory Filter MathFinLib MathFinLib.DCF\nopen scoped Topology\n\ntheorem dcf_miles_ezzell_continuation_correction {Ω : Type*} [MeasurableSpace Ω]\n    {F : Filtration ℕ ‹_›}\n    {P Q : Measure Ω} [IsProbabilityMeasure Q] {τ : ℝ → ℝ} {Bu Xu Vl : ℕ → Ω → ℝ}\n    {r l gQ B : ℕ → ℝ} {k τ₀ : ℝ} {t : ℕ}\n    (hequiv : IsEquivProbMeasure P Q)\n    (h : NonnegativeDeflatedValuation Q F\n      (fun i ↦ (discountDenom (fun j ↦ r j - τ₀ * r j * l j) 0 i)⁻¹ •\n        firmCashFlowAfterTax τ Bu Xu i)\n      (fun i ↦ (discountDenom (fun j ↦ r j - τ₀ * r j * l j) 0 i)⁻¹ • Vl i))\n    (hρ : ∀ i, 0 < 1 + (r i - τ₀ * r i * l i))\n    (hk : 1 + k ≠ 0) (hr : 1 + r t ≠ 0)\n    (hVne : ∀ᵐ ω ∂P, Vl t ω ≠ 0)\n    (hCP : Integrable (firmCashFlowAfterTax τ Bu Xu (t + 1)) P)\n    (hCQ : ∀ i, Integrable (firmCashFlowAfterTax τ Bu Xu i) Q)\n    (hVP : Integrable (Vl (t + 1)) P)\n    (hCm : Measurable[F (t + 1)] (firmCashFlowAfterTax τ Bu Xu (t + 1)))\n    (hg : ∀ i, Q[firmCashFlowAfterTax τ Bu Xu (i + 1) | F i] =ᵐ[Q]\n      (1 + gQ i) • firmCashFlowAfterTax τ Bu Xu i)\n    (hL : Tendsto (fun n ↦ cashFlowValueMultiplier gQ (fun j ↦ r j - τ₀ * r j * l j)\n      (t + 1) (t + 1 + n)) atTop (𝓝 (B (t + 1))))\n    (hc : Q[firmCashFlowAfterTax τ Bu Xu (t + 1) | F t] =ᵐ[Q]\n      ((1 + r t) / (1 + k)) • P[firmCashFlowAfterTax τ Bu Xu (t + 1) | F t]) :\n    let H := continuationValue Q F (firmCashFlowAfterTax τ Bu Xu) Vl\n      (fun j ↦ r j - τ₀ * r j * l j)\n    waccCostOfCapital P F τ Bu Xu Vl t =ᵐ[P] fun ω ↦\n      (1 + k) * (1 + (r t - τ₀ * r t * l t)) / (1 + r t) - 1 +\n        ((P[H (t + 1) | F t]) ω -\n          (1 + k) / (1 + r t) * ((1 + (r t - τ₀ * r t * l t)) * H t ω)) / Vl t ω :=\n  milesEzzell_residual_continuationValue hequiv h hρ hk hr hVne hCP hCQ hVP hCm hg hL hc\n"
+      },
+      "metadata": {
+        "reference": "Kruschwitz and Löffler, Stochastic Discounted Cash Flow, June 2026 draft, Theorems 2.3 and 2.13, as background",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "Theorems 2.3 and 2.13"
+          }
+        ],
+        "formalization_status": "full",
+        "formalization_scope": "An extension, not a statement of the cited source. The cash-flow change of measure is a hypothesis, and the continuation is not shown to vanish."
+      }
+    },
+    {
+      "id": "mf-dcf-schedule-dynamic-value",
+      "name": "DCF Schedule with Continuation as a Market Claim",
+      "description": "Take a finite DCF schedule with a continuation paid at the cutoff, with integrable amounts observed by their payment dates, market deflators equal to the DCF discount factors, and market information equal to the DCF information before the cutoff. Under a pricing measure making the stopped discounted gains a martingale, the ex-dividend price before the cutoff is almost surely the DCF value and the deflated gains are the discounted gains.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.ScheduleValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory MathFinLib.DCF\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {Q : Measure Ω}\n  {r : ℕ → ℝ} {CF V : ℕ → Ω → ℝ} {a : ℕ → Payoff ι} {b : Payoff ι} {u : ℕ}\n\ntheorem schedule_value {F : Filtration ℕ m}\n    (hQ : M.IsPricingMeasure u Q)\n    (hG : Martingale (fun n ↦ discountedGains r CF V (min n u)) F Q)\n    (hr : ∀ i < u, 0 < 1 + r i) (hF : ∀ i < u, M.𝓕 i = F i)\n    (hD : ∀ i ≤ u, ∀ ω, M.deflator i ω = (discountDenom r 0 i)⁻¹)\n    (hCFpay : ∀ i ≤ u, ∀ ω, CF i ω = (a i).eval (scenarioAt M.asset ω))\n    (hV : ∀ ω, V u ω = b.eval (scenarioAt M.asset ω))\n    (hobs : ∀ i ≤ u, ∀ p ∈ (a i).obsList, p.2 ≤ (i : ℝ≥0))\n    (hobsb : ∀ p ∈ b.obsList, p.2 ≤ (u : ℝ≥0))\n    (hCF : ∀ i ≤ u, Integrable (CF i) Q) (hVu : Integrable (V u) Q) :\n    let c := Contract.both (payFlows (fun i ↦ i) a (u + 1)) (Contract.pay u b)\n    M.CashflowValueInputs Q c ∧ ∀ t < u, M.exDividendPriceAt Q t c =ᵐ[Q] V t ∧\n      M.deflatedGains Q c t =ᵐ[Q] discountedGains r CF V t :=\n  DCF.dynamicValue_payFlows_withContinuation hQ hG hr hF hD hCFpay hV hobs hobsb hCF hVu\n"
+      },
+      "metadata": {
+        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, Theorem 1.2",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Deterministic rates above -1. The martingale property of the discounted gains and the equality of market and DCF information before the cutoff are hypotheses: pricing the traded assets does not imply the first."
+      }
+    },
+    {
+      "id": "mf-dcf-hedge-account-value",
+      "name": "DCF Value as the Hedge Account",
+      "description": "Take a finite DCF schedule of integrable amounts observed by their payment dates, with a continuation paid at the cutoff, and a pricing measure in a market complete on the integer dates to the cutoff whose deflators are the DCF discount factors. If the stopped DCF discounted gains are a martingale under that measure and the market and DCF information agree before the cutoff, some bounded predictable holdings have gains that, added to the price of the schedule, equal the DCF discounted gains almost surely at every date before the cutoff.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DCF.FundedValuation\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory MathFinLib.DCF\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {Q : Measure Ω}\n  {r : ℕ → ℝ} {CF V : ℕ → Ω → ℝ} {a : ℕ → Payoff ι} {b : Payoff ι} {u : ℕ}\n\ntheorem dcf_hedge [Fintype ι] [IsFiniteMeasure M.P]\n    {F : Filtration ℕ m} (hQ : M.IsPricingMeasure u Q)\n    (hc : IsCompleteMarket (ContinuousMarket.sampledFiltration M.𝓕 (Nat.mono_cast (α := ℝ≥0)))\n      M.P (fun n ↦ M.deflatedVector n) u)\n    (hG : Martingale (fun n ↦ discountedGains r CF V (min n u)) F Q)\n    (hr : ∀ i < u, 0 < 1 + r i) (hF : ∀ i < u, M.𝓕 i = F i)\n    (hD : ∀ i ≤ u, ∀ ω, M.deflator i ω = (discountDenom r 0 i)⁻¹)\n    (hCFpay : ∀ i ≤ u, ∀ ω, CF i ω = (a i).eval (scenarioAt M.asset ω))\n    (hV : ∀ ω, V u ω = b.eval (scenarioAt M.asset ω))\n    (hobs : ∀ i ≤ u, ∀ p ∈ (a i).obsList, p.2 ≤ (i : ℝ≥0))\n    (hobsb : ∀ p ∈ b.obsList, p.2 ≤ (u : ℝ≥0))\n    (hCF : ∀ i ≤ u, Integrable (CF i) Q) (hVu : Integrable (V u) Q) :\n    let c := Contract.both (payFlows (fun i ↦ i) a (u + 1)) (Contract.pay u b)\n    ∃ φ : ℕ → Ω → EuclideanSpace ℝ ι,\n      (∀ n < u, StronglyMeasurable[M.𝓕 n] (φ (n + 1))) ∧\n      (∃ K : ℝ, ∀ n ≤ u, ∀ ω, ‖φ n ω‖ ≤ K) ∧\n      ∀ t < u, (fun ω ↦ M.price Q c +\n        martingaleTransform φ (fun n ↦ M.deflatedVector n) t ω)\n          =ᵐ[Q] discountedGains r CF V t :=\n  DCF.exists_predictable_gains_discountedGains hQ hc hG hr hF hD hCFpay hV hobs hobsb hCF hVu\n"
+      },
+      "metadata": {
+        "reference": "L. Kruschwitz and A. Löffler, Stochastic Discounted Cash Flow, Theorem 1.2",
+        "citations": [
+          {
+            "key": "KruschwitzLoefflerDCFDraft2026",
+            "locator": "§1.4.4, Theorem 1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Deterministic rates above -1, integrable amounts observed by their payment dates, market deflators equal to the DCF discount factors. Completeness on the integer grid, the discounted-gains martingale and equality of market and DCF information before the cutoff are hypotheses."
       }
     }
   ]

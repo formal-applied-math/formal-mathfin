@@ -135,20 +135,16 @@ theorem covered_eq_uncovered_interest_parity {ι : Type*} (s : Finset ι) (q S_T
 finite measure `Q` (`Market.price`), suppose the claim paying `1` at `T` is worth `e^{−r_d T}`
 (the domestic bond) and the claim paying the spot `S_T` is worth `S e^{−r_f T}` (the foreign
 bond, held in domestic currency). Then the forward paying `S_T − F` at `T` is worth zero if and
-only if `F = S e^{(r_d − r_f)T}`. The prices are state-price sums
-(`Market.price_pay_eq_statePricePricing`), and `covered_interest_parity` solves for `F`. -/
-theorem market_covered_interest_parity {Ω : Type*} [MeasurableSpace Ω] [Fintype Ω]
+only if `F = S e^{(r_d − r_f)T}`. This is `Market.price_forward_eq_zero_iff`, which holds in any
+market and at any bond prices. -/
+theorem market_covered_interest_parity {Ω : Type*} [MeasurableSpace Ω] [Finite Ω]
     [MeasurableSingletonClass Ω] (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
     (T : ℝ≥0) {S r_d r_f F : ℝ}
     (h_dom : M.price Q (Contracts.zeroCouponBond T) = Real.exp (-(r_d * T)))
     (h_for : M.price Q (.pay T (.obs () T)) = S * Real.exp (-(r_f * T))) :
     M.price Q (.pay T (.sub (.obs () T) (.const F))) = 0 ↔ F = fxForward S r_d r_f T := by
-  rw [Market.price_pay_eq_statePricePricing] at h_dom h_for ⊢
-  have key := covered_interest_parity Finset.univ (M.statePrice Q T)
-    (fun ω ↦ M.asset () T ω) S r_d r_f T F
-    (by simpa [statePricePricing, Contracts.Payoff.eval] using h_dom)
-    (by simpa [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt] using h_for)
-  rw [← key]
-  simp [statePricePricing, Contracts.Payoff.eval, Contracts.scenarioAt]
+  rw [Market.price_forward_eq_zero_iff .of_finite .of_finite (h_dom ▸ (Real.exp_pos _).ne'),
+    h_dom, h_for, fxForward, mul_div_assoc, ← Real.exp_sub]
+  ring_nf
 
 end MathFinLib

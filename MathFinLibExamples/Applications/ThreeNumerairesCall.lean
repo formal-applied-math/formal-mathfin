@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib
+public import MathFinLibExamples.Applications.FairCoin
 
 /-!
 # One call, three numéraires
@@ -41,13 +42,6 @@ open MeasureTheory MathFinLib MathFinLib.Contracts
 open scoped NNReal ENNReal
 
 namespace MathFinLib.Examples.ThreeNumerairesCall
-
-/-- Each state has probability one half. -/
-noncomputable def Q : Measure Bool := (2 : ℝ≥0∞)⁻¹ • Measure.count
-
-instance : IsProbabilityMeasure Q := ⟨by
-  rw [Q, smul_apply, Measure.count_univ]
-  simp [ENNReal.inv_mul_cancel]⟩
 
 /-- The stock at the end of the period. -/
 def stockEnd (ω : Bool) : ℝ := if ω then 150 else 80
@@ -90,7 +84,7 @@ theorem adapted_date (x : ℝ) (Y : Bool → ℝ) :
 
 /-- The market: the stock in units of the money account. -/
 noncomputable def market : Market Unit Bool where
-  P := Q
+  P := FairCoin.law
   𝓕 := Market.dateFiltration Bool 1
   asset _ := stock
   numeraire := money
@@ -100,28 +94,25 @@ noncomputable def market : Market Unit Bool where
     unfold money
     exact adapted_date 1 moneyEnd t
 
-private theorem integral_Q (f : Bool → ℝ) : ∫ ω, f ω ∂Q = (f true + f false) / 2 := by
-  rw [Q, integral_smul_measure, integral_count, Fintype.sum_bool, ENNReal.toReal_inv,
-    smul_eq_mul]
-  norm_num
-  ring
-
 /-- The two-value process with mean `x` frozen at the end of the period is a martingale: it is the
 discounted asset of the one-date market at rate zero. -/
 private theorem martingale_date (x : ℝ) (Y : Bool → ℝ) (h : (Y true + Y false) / 2 = x) :
-    Martingale (fun t ω ↦ if min t 1 < 1 then x else Y ω) (Market.dateFiltration Bool 1) Q := by
-  have hm := (Market.isPricingMeasure_oneDate (P := Q) (Q := Q) (X := Y) (s₀ := x) (r := 0)
+    Martingale (fun t ω ↦ if min t 1 < 1 then x else Y ω) (Market.dateFiltration Bool 1)
+      FairCoin.law := by
+  have hm := (Market.isPricingMeasure_oneDate (P := FairCoin.law) (Q := FairCoin.law) (X := Y) (s₀
+    := x) (r := 0)
     (τ := 1) (hX := measurable_of_finite Y) .rfl .rfl Integrable.of_finite
-    (by rw [integral_Q, h]; simp)).martingale ()
+    (by rw [FairCoin.integral_eq, ← add_div, h]; simp)).martingale ()
   have he : (fun t ω ↦ if min t 1 < 1 then x else Y ω)
-      = fun t ↦ (Market.oneDate Q (measurable_of_finite Y) x 0 1).deflated () (min t 1) := by
+      = fun t ↦ (Market.oneDate FairCoin.law (measurable_of_finite Y) x 0 1).deflated () (min t 1)
+        := by
     funext t ω
     simp [Market.deflated, Market.oneDate]
   rw [he]
   exact hm
 
-/-- `Q` prices the market in units of the money account. -/
-theorem pricing_money : market.IsPricingMeasure 1 Q := by
+/-- `FairCoin.law` prices the market in units of the money account. -/
+theorem pricing_money : market.IsPricingMeasure 1 FairCoin.law := by
   refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun _ ↦ ?_
   have he : (fun t ω ↦ if min t 1 < 1 then (100 : ℝ) else stockEnd ω / moneyEnd ω)
       = fun t ↦ market.deflated () (min t 1) := by
@@ -133,11 +124,11 @@ theorem pricing_money : market.IsPricingMeasure 1 Q := by
   exact martingale_date _ _ (by norm_num [stockEnd, moneyEnd])
 
 private theorem stock_over_money :
-    Martingale (fun t ω ↦ stock (min t 1) ω / money (min t 1) ω) market.𝓕 Q :=
+    Martingale (fun t ω ↦ stock (min t 1) ω / money (min t 1) ω) market.𝓕 FairCoin.law :=
   pricing_money.martingale ()
 
 private theorem bond_over_money :
-    Martingale (fun t ω ↦ bond (min t 1) ω / money (min t 1) ω) market.𝓕 Q := by
+    Martingale (fun t ω ↦ bond (min t 1) ω / money (min t 1) ω) market.𝓕 FairCoin.law := by
   have he : (fun t ω ↦ if min t 1 < 1 then (9 / 10 : ℝ) else 1 / moneyEnd ω)
       = fun t ω ↦ bond (min t 1) ω / money (min t 1) ω := by
     funext t ω
@@ -162,7 +153,7 @@ private theorem bond_zero (ω : Bool) : bond 0 ω = 9 / 10 := by simp [bond]
 
 /-- The stock measure. -/
 noncomputable def stockMeasure : Measure Bool :=
-  numeraireMeasure Q (money 1) (stock 1) 1 100
+  numeraireMeasure FairCoin.law (money 1) (stock 1) 1 100
 
 /-- The market in units of the stock. -/
 noncomputable def stockMarket : Market Unit Bool :=
@@ -178,17 +169,18 @@ noncomputable def bondMarket : Market Unit Bool :=
 
 /-- The bond costs `9/10` and the forward measure prices the market in units of the bond. -/
 theorem pricing_bond :
-    (9 / 10 : ℝ) = ∫ ω, 1 / money 1 ω ∂Q ∧
-      bondMarket.IsPricingMeasure 1 (forwardMeasure Q (money 1)) :=
+    (9 / 10 : ℝ) = ∫ ω, 1 / money 1 ω ∂FairCoin.law ∧
+      bondMarket.IsPricingMeasure 1 (forwardMeasure FairCoin.law (money 1)) :=
   pricing_money.forwardMeasure bond_pos bond_adapted money_zero bond_zero
     (fun _ ↦ by simp [bond]) bond_over_money
 
 /-- The call is worth `16` under the money numéraire. -/
-theorem call_money : market.price Q (europeanCall (110 : ℝ) 1) = 16 := by
-  change (Contract.pay 1 (europeanCallPayoff 110 1)).value Q market.deflator market.asset = 16
-  rw [Contract.value_pay, integral_Q]
-  change (money 0 true / money 1 true * max (stock 1 true - 110) 0
-    + money 0 false / money 1 false * max (stock 1 false - 110) 0) / 2 = 16
+theorem call_money : market.price FairCoin.law (europeanCall (110 : ℝ) 1) = 16 := by
+  change (Contract.pay 1 (europeanCallPayoff 110 1)).value FairCoin.law market.deflator
+    market.asset = 16
+  rw [Contract.value_pay, FairCoin.integral_eq]
+  change money 0 true / money 1 true * max (stock 1 true - 110) 0 / 2
+    + money 0 false / money 1 false * max (stock 1 false - 110) 0 / 2 = 16
   norm_num [money, stock, moneyEnd, stockEnd]
 
 private theorem call_observable :
@@ -197,15 +189,18 @@ private theorem call_observable :
 
 /-- The call is worth `16` under the stock numéraire. -/
 theorem call_stock : stockMarket.price stockMeasure (europeanCall (110 : ℝ) 1) = 16 :=
-  (Market.price_pay_withNumeraire_of_le (M := market) (Q := Q) stock_pos stock_adapted
+  (Market.price_pay_withNumeraire_of_le (M := market) (Q := FairCoin.law) stock_pos stock_adapted
     money_zero stock_zero stock_over_money le_rfl _ call_observable).trans call_money
 
 /-- The call is worth `16` under the bond numéraire. -/
-theorem call_bond : bondMarket.price (forwardMeasure Q (money 1)) (europeanCall (110 : ℝ) 1)
+theorem call_bond : bondMarket.price (forwardMeasure FairCoin.law (money 1)) (europeanCall (110 :
+    ℝ) 1)
     = 16 := by
-  have h := (Market.price_pay_withNumeraire_of_le (M := market) (Q := Q) bond_pos bond_adapted
+  have h := (Market.price_pay_withNumeraire_of_le (M := market) (Q := FairCoin.law) bond_pos
+    bond_adapted
     money_zero bond_zero bond_over_money le_rfl _ call_observable).trans call_money
-  have hQ : forwardMeasure Q (money 1) = numeraireMeasure Q (money 1) (bond 1) 1 (9 / 10) := by
+  have hQ : forwardMeasure FairCoin.law (money 1) = numeraireMeasure FairCoin.law (money 1) (bond
+    1) 1 (9 / 10) := by
     rw [forwardMeasure, ← pricing_bond.1]
     congr 1
     funext ω
@@ -215,19 +210,20 @@ theorem call_bond : bondMarket.price (forwardMeasure Q (money 1)) (europeanCall 
 
 private theorem real_singleton_true (BT NT : Bool → ℝ) (B0 N0 : ℝ)
     (h : 0 ≤ NT true * B0 / (N0 * BT true)) :
-    (numeraireMeasure Q BT NT B0 N0).real {true} = NT true * B0 / (N0 * BT true) / 2 := by
+    (numeraireMeasure FairCoin.law BT NT B0 N0).real {true} = NT true * B0 / (N0 * BT true) / 2 :=
+      by
   rw [numeraireMeasure, Measure.real, withDensity_apply _ (measurableSet_singleton _),
-    lintegral_singleton, Q, smul_apply, Measure.count_singleton, numeraireDensity,
-    smul_eq_mul, mul_one, ENNReal.toReal_mul, ENNReal.toReal_ofReal h, ENNReal.toReal_inv]
-  simp [div_eq_mul_inv]
+    lintegral_singleton, numeraireDensity, ENNReal.toReal_mul, ENNReal.toReal_ofReal h,
+    ← measureReal_def, FairCoin.real_singleton]
+  ring
 
 /-- Under the stock numéraire the good state has probability `3/5`. -/
 theorem prob_up_stock : stockMeasure.real {true} = 3 / 5 := by
   rw [stockMeasure, real_singleton_true] <;> norm_num [money, stock, moneyEnd, stockEnd]
 
 /-- Under the forward measure the good state has probability `4/9`. -/
-theorem prob_up_forward : (forwardMeasure Q (money 1)).real {true} = 4 / 9 := by
-  have h : ∫ ω, 1 / money 1 ω ∂Q = 9 / 10 := pricing_bond.1.symm
+theorem prob_up_forward : (forwardMeasure FairCoin.law (money 1)).real {true} = 4 / 9 := by
+  have h : ∫ ω, 1 / money 1 ω ∂FairCoin.law = 9 / 10 := pricing_bond.1.symm
   rw [forwardMeasure, h, real_singleton_true] <;> norm_num [money, moneyEnd]
 
 end MathFinLib.Examples.ThreeNumerairesCall
