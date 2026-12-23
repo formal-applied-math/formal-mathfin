@@ -101,7 +101,7 @@ def start(root: Path, number: int, base: str, cfg: dict) -> dict:
         write(slot / tool, LEAN.format(tool), 0o755)
     state = dict(cfg, issue=number, labels=labels, base=base, context=str(context), container=name,
                  image=f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}", session=str(uuid.uuid4()),
-                 opened=False, turns=0, usd=0.0, checks=0, readings=0)
+                 opened=False, turns=0, usd=0.0, reader_usd=0.0, checks=0, readings=0)
     save(root, state, phase="work", pending=brief(root, state), note=f"#{number} on {base[:8]}")
     return state
 
@@ -169,7 +169,8 @@ def turn(root: Path, state: dict, limit: float) -> None:
     if receipt["state"] == "refused":
         raise engine.Refused(receipt["failure"][:300])
     write(root / f"turns/{n}.json", json.dumps(receipt, indent=2, ensure_ascii=False))
-    save(root, state, turns=n, opened=True, usd=round(state["usd"] + (receipt["cost_usd"] or 0), 2),
+    # The client reports the cost of the whole session, not of this turn.
+    save(root, state, turns=n, opened=True, usd=round(receipt["cost_usd"] or state["usd"], 2),
          note=f"turn {n}: {receipt['state']}, {receipt['commands']} commands")
 
 
@@ -197,16 +198,22 @@ def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
         return files, patch
 
 
+def records_of(path: Path) -> dict[str, dict]:
+    data = json.loads(path.read_text()) if path.is_file() else []
+    return {row["id"]: row for row in (data["theorems"] if isinstance(data, dict) else data)}
+
+
 def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -> dict:
     """Read the contribution's own claims off its sources. The verifier then holds it to them."""
     src = root / "src"
     blocks = integrate.tags((src / "MathFinLib/Blueprint.lean").read_text())
     names = [m[1] for label in state["labels"] if label in blocks and (m := TAG.search(blocks[label]))]
-    entries = []
+    entries, reworded = [], []
     for path in (p for p in files if p.startswith("benchmarks/")):
         before = root / "tools/original" / path
-        old = integrate.snippets(before.read_text()) if before.is_file() else {}
-        entries += [k for k, text in integrate.snippets((src / path).read_text()).items() if old.get(k) != text]
+        old, new = records_of(before), records_of(src / path)
+        entries += [k for k, row in new.items() if old.get(k, {}).get("code") != row["code"]]
+        reworded += [k for k, row in new.items() if k in old and old[k] != row and old[k]["code"] == row["code"]]
     if word == "ready" and len(names) != len(state["labels"]):
         raise integrate.Rejected("The report says ready, but these nodes are not tagged in MathFinLib/Blueprint.lean: "
                                  + ", ".join(x for x in state["labels"] if x not in blocks))
@@ -223,7 +230,7 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
         raise integrate.Rejected("A delivered result needs a `full` entry under benchmarks/ whose proof cites it")
     return dict(base=state["base"], image=state["image"], context=state["context"], files=files,
                 labels=state["labels"] if word == "ready" else [], advances=state["labels"], entries=entries,
-                axioms=names, api=names, names=60, rows=150, records=[FRONTIER], contributor=state["contributor"])
+                reworded=reworded, axioms=names, api=names, names=60, rows=150, records=[FRONTIER], contributor=state["contributor"])
 
 
 def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
@@ -250,6 +257,12 @@ def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
         tail = "\n".join(x for x in log.splitlines() if not x.startswith("::") and " ok in " not in x)[-6000:]
         write(out / "refused.txt", f"{e}\n\n{tail}")
         return False, f"{e}\n\n{tail}"
+
+
+def repeated(root: Path, n: int) -> bool:
+    """Whether the verifier refused the very same change before."""
+    now, before = (root / f"checks/{i}/source.patch" for i in (n, n - 1))
+    return now.is_file() and before.is_file() and now.read_bytes() == before.read_bytes()
 
 
 def statements(old: Path, new: Path) -> str:
@@ -285,6 +298,9 @@ overstated: each sentence that says more than is proved, with its file. Leave ou
 The issue:
 {(root / 'tools/issue.md').read_text()}
 
+Existing corpus entries whose text was changed, to be held to their own unchanged code:
+{', '.join(json.loads((out / 'job.json').read_text()).get('reworded', [])) or 'none'}
+
 New and changed public declarations, as Lean elaborated them:
 {statements(context / 'decl-index.json', out / 'candidate-index.json')[:60000]}"""
         spec = state["reader"]
@@ -300,7 +316,8 @@ New and changed public declarations, as Lean elaborated them:
         raise RuntimeError(f"The reading did not finish, see {out}/reading.events")
     verdict = json.loads(receipt["report"])
     write(out / "reading.json", json.dumps(verdict, indent=2, ensure_ascii=False))
-    save(root, state, usd=round(state["usd"] + (receipt["cost_usd"] or 0), 2), readings=state["readings"] + 1,
+    save(root, state, reader_usd=round(state["reader_usd"] + (receipt["cost_usd"] or 0), 2),
+         readings=state["readings"] + 1,
          note=f"delivers {verdict['delivers']}, {len(verdict['gaps'])} gaps, {len(verdict['overstated'])} overstated")
     return verdict
 
@@ -313,7 +330,7 @@ def finish(root: Path, state: dict, outcome: str) -> None:
                          ("reading.json", last / "reading.json")):
         if source.is_file() and not source.is_symlink():
             shutil.copyfile(source, root / name)
-    save(root, state, phase=outcome, note=f"{state['usd']} USD, {state['turns']} turns, {state['checks']} checks")
+    save(root, state, phase=outcome, note=f"{state['usd'] + state['reader_usd']:.2f} USD, {state['turns']} turns, {state['checks']} checks")
 
 
 def brief(root: Path, state: dict) -> str:
@@ -329,14 +346,14 @@ def solve(root: Path, state: dict) -> str:
     while state["phase"] in ("work", "check", "read"):
         word = ending(root)
         if state["phase"] == "work":
-            left = state["limit_usd"] - HANDOVER - state["usd"]
-            if left <= 0 or state["checks"] >= CHECKS:
+            limit = state["limit_usd"] - HANDOVER
+            if state["usd"] >= limit or state["checks"] >= CHECKS:
                 state["pending"] = ("Your budget is used. Stop the work now. Update REPORT.md for whoever continues: what "
                                     "is proved, what is left, what you tried and why it failed.")
-                turn(root, state, HANDOVER)
+                turn(root, state, state["usd"] + HANDOVER)
                 finish(root, state, "exhausted")
                 break
-            turn(root, state, left)
+            turn(root, state, limit)
             word = ending(root)
             if word == "blocked":
                 finish(root, state, "blocked")
@@ -347,9 +364,12 @@ def solve(root: Path, state: dict) -> str:
                                     "Continue the work, or write it if you have finished.")
         elif state["phase"] == "check":
             ok, log = check(root, state, word)
+            again = not ok and repeated(root, state["checks"] + 1)
             save(root, state, checks=state["checks"] + 1, phase="read" if ok else "work",
                  note="verified" if ok else "refused: " + log.splitlines()[0][:160],
                  pending=f"The verifier refused the change. Fix the cause and update REPORT.md.\n\n{log}")
+            if again:  # the agent answered a refusal without a change, so the operator has to look
+                finish(root, state, "disputed")
         else:
             verdict = reading(root, state)
             if not verdict["overstated"] and (verdict["delivers"] == "all" or

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.replay import author, engine, integrate
+from tools.replay import author, engine, integrate, records
 from tools.solver import pick, shell, solve
 from tools.verify import blueprint_issues as bi
 
@@ -29,7 +29,7 @@ def root(tmp_path, monkeypatch):
 
 def state(**kw):
     return dict(dict(issue=1, labels=["thm:a"], base="b", image="i", context="c", contributor="C", container="x",
-                     author="claude/claude-x", reader="claude/claude-x", limit_usd=10.0, usd=0.0, turns=0, checks=0,
+                     author="claude/claude-x", reader="claude/claude-x", limit_usd=10.0, usd=0.0, reader_usd=0.0, turns=0, checks=0,
                      readings=0, opened=False, pending="go", phase="work"), **kw)
 
 
@@ -133,6 +133,31 @@ def test_a_partial_result_is_accepted_only_when_it_says_so(root, monkeypatch):
 def test_an_agent_that_is_stuck_ends_without_a_check(root, monkeypatch):
     end, sent, st = drive(root, monkeypatch, ["blocked"])
     assert end == "blocked" and len(sent) == 1 and (root / "REPORT.md").read_text() == "blocked"
+
+
+def test_a_refusal_the_agent_cannot_answer_stops_for_the_operator(root, monkeypatch):
+    for n in (1, 2):
+        solve.write(root / f"checks/{n}/source.patch", "the same change")
+    end, sent, st = drive(root, monkeypatch, ["ready"] * 9, [(False, "Ambiguous credit")] * 9)
+    assert end == "disputed" and st["checks"] == 2
+
+
+def test_an_entry_may_be_reworded_but_not_redirected():
+    row = dict(id="old", domain="d", code=dict(lean="x"), description="not proved",
+               metadata=dict(formalization_status="full"))
+    job = dict(entries=[], reworded=["old"])
+
+    def kept(**changes):
+        return records.preserved("benchmarks/x.json", json.dumps([row]), json.dumps([row | changes]), job)
+    assert kept(description="proved in new")
+    assert not kept(code=dict(lean="y")) and not kept(metadata=dict(formalization_status="library_wrapper"))
+    assert not records.preserved("benchmarks/x.json", json.dumps([row]), "[]", job)
+
+
+def test_a_file_that_only_imports_has_no_author_to_name():
+    integrate.check_credit("MathFinLib.lean", "import A\n", "import A\nimport B\n", integrate.MAINTAINER)
+    with pytest.raises(integrate.Rejected):
+        integrate.check_credit("MathFinLib/X.lean", "module\n", "module\n", integrate.MAINTAINER)
 
 
 def test_a_spent_budget_leaves_a_handover(root, monkeypatch):

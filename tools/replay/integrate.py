@@ -37,6 +37,7 @@ SOURCE = (r"MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean|benchmarks/\w+\.json|REA
 LIBRARY = r"MathFinLib/(?:\w+/)+\w+\.lean"
 APPLICATION = r"MathFinLibExamples/Applications/\w+\.lean"
 INDEX = "MathFinLibExamples.lean"
+HEADLESS = {"MathFinLib.lean"}  # it only imports, and names no author
 CLIENTS = {"MathFinLibExamples/Applications/": INDEX,
            "MathFinLibTest/": "MathFinLibTest.lean"}
 MODULES = 4  # library modules beyond the assignment
@@ -95,6 +96,8 @@ def check_credit(path: str, before: str | None, after: str, contributor: str | N
         return re.findall(r"^(?:Copyright \(c\)|Authors?:).*", header, re.M)
 
     actual = credit(after)
+    if path in HEADLESS and not credit(before or "") and not actual:
+        return
     if before is not None:
         expected = credit(before)
         if contributor == MAINTAINER:

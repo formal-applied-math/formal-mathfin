@@ -31,7 +31,11 @@ def preserved(path: str, before: str, after: str, job: dict, strip=None) -> bool
         def records(source):
             data = json.loads(source)
             rows = data["theorems"] if isinstance(data, dict) else data
-            return [row for row in rows if row["id"] not in job["entries"]]
+            # A reworded entry keeps its place, its code and its status.
+            return [{k: row.get(k) for k in ("id", "domain", "code")}
+                    | {"status": row.get("metadata", {}).get("formalization_status")}
+                    if row["id"] in job.get("reworded", ()) else row
+                    for row in rows if row["id"] not in job["entries"]]
         try:
             return records(before) == records(after)
         except (KeyError, TypeError, ValueError):
