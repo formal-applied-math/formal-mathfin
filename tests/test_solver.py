@@ -139,17 +139,24 @@ def test_a_spent_budget_leaves_a_handover(root, monkeypatch):
     assert end == "exhausted" and len(sent) == 4 and "for whoever continues" in sent[-1]
 
 
-def test_a_refused_call_changes_nothing_but_the_way_back(root, monkeypatch):
+def test_a_turn_that_was_cut_off_continues_in_its_own_session(root, monkeypatch):
     monkeypatch.setattr(solve, "container", lambda *a: None)
-    monkeypatch.setattr(solve, "command", lambda *a: [])
     monkeypatch.setattr(solve.shutil, "which", lambda name: "/bin/true")
-    monkeypatch.setattr(solve.subprocess, "run", lambda *a, stdout, **k: (
-        stdout.write(b'{"type":"system","subtype":"init"}\n'), SimpleNamespace(returncode=1))[1])
-    monkeypatch.setattr(engine, "execution", lambda *a: dict(state="refused", commands=3, failure="weekly limit"))
-    st = state()
+    calls, answers = [], iter([dict(state="refused", failure="weekly limit"),
+                               dict(state="turn_completed", commands=3, cost_usd=1.0)])
+    monkeypatch.setattr(solve.subprocess, "run", lambda cmd, *, input, stdout, **k: (
+        calls.append((cmd, input.decode())), stdout.write(b'{"type":"system","subtype":"init"}\n'),
+        SimpleNamespace(returncode=0))[2])
+    monkeypatch.setattr(engine, "execution", lambda *a: next(answers))
+    st = state(session="s")
     with pytest.raises(engine.Refused):
         solve.turn(root, st, 1.0)
-    assert st["opened"] and st["turns"] == 0 and "cut your last turn off" in st["pending"]
+    assert st["turns"] == 0
+    solve.turn(root, st, 1.0)
+    (first, said), (second, again) = calls
+    assert "--session-id" in first and said == "go"
+    assert "--resume" in second and again.startswith("Your last turn was cut off") and again.endswith("go")
+    assert (st["turns"], st["usd"], (root / "turns/1.cut1.events").is_file()) == (1, 1.0, True)
 
 
 def test_the_agent_has_file_tools_and_the_containers_shell_only(tmp_path):

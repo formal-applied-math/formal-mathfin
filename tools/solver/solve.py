@@ -148,8 +148,14 @@ def command(root: Path, state: dict, limit: float) -> list[str]:
 def turn(root: Path, state: dict, limit: float) -> None:
     """Continue the one session. It keeps everything it has read and tried."""
     container(root, state)
-    prompt = state["pending"]
-    n = state["turns"] + 1
+    prompt, n = state["pending"], state["turns"] + 1
+    unfinished = root / f"turns/{n}.events"
+    if unfinished.is_file():  # the provider or this machine stopped the same turn earlier
+        cut = len(list(root.glob(f"turns/{n}.cut*.events"))) + 1
+        if '"subtype":"init"' in unfinished.read_text():
+            state["opened"] = True
+            prompt = f"Your last turn was cut off. Continue from where you stopped. Its message was:\n\n{prompt}"
+        unfinished.rename(root / f"turns/{n}.cut{cut}.events")
     write(root / f"turns/{n}.prompt", prompt)
     env = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "CLAUDE_CODE_OAUTH_TOKEN") if k in os.environ}
     env.update(PATH=os.pathsep.join([str(Path(shutil.which("claude")).parent), "/usr/bin", "/bin"]),
@@ -160,13 +166,10 @@ def turn(root: Path, state: dict, limit: float) -> None:
                            cwd=root / "src", env=env, input=prompt.encode(), stdout=out, stderr=log)
     events = (root / f"turns/{n}.events").read_text()
     receipt = engine.execution(state["author"], events, r.returncode)
-    state["opened"] = state["opened"] or '"subtype":"init"' in events
     if receipt["state"] == "refused":
-        if receipt["commands"]:
-            state["pending"] = "The provider cut your last turn off. Continue from where you stopped."
         raise engine.Refused(receipt["failure"][:300])
     write(root / f"turns/{n}.json", json.dumps(receipt, indent=2, ensure_ascii=False))
-    save(root, state, turns=n, usd=round(state["usd"] + (receipt["cost_usd"] or 0), 2),
+    save(root, state, turns=n, opened=True, usd=round(state["usd"] + (receipt["cost_usd"] or 0), 2),
          note=f"turn {n}: {receipt['state']}, {receipt['commands']} commands")
 
 
@@ -233,8 +236,8 @@ def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
         files, patch = collect(root, state, out)
         item = job(root, state, files, set(DeclIndex.load(index).decls), word)
         write(out / "job.json", json.dumps(item, indent=2))
-        write(out / "Consumer.lean", "import MathFinLib\n" + "".join(
-            f"\ntheorem use{i} : True := by\n  have _h := @{n}\n  trivial\n" for i, n in enumerate(item["axioms"])))
+        write(out / "Consumer.lean", "import MathFinLib\n\n" + "".join(
+            f"alias use{i} := {n}\n" for i, n in enumerate(item["axioms"])))
         shutil.copyfile(root / "issues.json", out / "issues.json")
         while True:
             try:
