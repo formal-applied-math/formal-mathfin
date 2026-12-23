@@ -18,8 +18,8 @@ Let `n ≥ 2` and let `B` be an `n`-dimensional Brownian motion. The equation
 `dX = -c X dt + √(2 (1 - |X|²)) dB`
 
 has solutions that stay in the closed unit ball. Every coordinate of the noise has the same size,
-and it dies at the boundary like the square root of the distance to it. In dimension one the
-theorem of Yamada and Watanabe covers such a coefficient. In higher dimension it does not.
+and it dies at the boundary like the square root of the distance to it. The theorem of Yamada and
+Watanabe covers such a coefficient in dimension one. In higher dimension it does not.
 
 Two solutions for the same Brownian motion and from the same start: are they the same path? This is
 known for `c = 0` and for `c > 2 (√2 - 1)`, about `0.83`. The statement below asserts it for the
