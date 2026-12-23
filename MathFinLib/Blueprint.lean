@@ -406,6 +406,8 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Pricing.Fourier.FourierCallPrice
+import MathFinLib.Models.Jumps.JumpDiffusionMerton
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5110,6 +5112,29 @@ attribute [blueprint "thm:jump-diffusion-law"
   $e^{\tau\psi}$, and these laws form a convolution semigroup in $\tau$. -/)]
   MathFinLib.jumpDiffusionIncrementLaw_conv
 
+attribute [blueprint "thm:fourier-call-price"
+  (title := "Call price from the transform of the terminal price (Carr–Madan)")
+  (uses := ["def:pricing-functional"])
+  (statement := /-- Let the numéraire be $e^{rt}$, and let $Q$ be a measure under which the asset
+  at $T$ is almost everywhere nonnegative with $\mathbb E_Q[S_T^{1+a}]<\infty$ for some $a>0$. For
+  every strike $K>0$, with $k=\log K$, the price of the call under $Q$ is
+  $$e^{-rT}\,\frac{e^{-ak}}{\pi}\int_0^\infty\mathrm{Re}\,
+  \frac{e^{-ivk}\,\mathbb E_Q[S_T^{1+a+iv}]}{a^2+a-v^2+i(2a+1)v}\,dv.$$
+  The integrand is integrable for every such law, atoms included, and $S_T$ may vanish with positive
+  probability. The value is an arbitrage-free price when $Q$ is a pricing measure. -/)]
+  MathFinLib.Market.price_europeanCall_eq_fourierCallPrice
+
+attribute [blueprint "thm:jump-diffusion-fourier-price"
+  (title := "The jump-diffusion series and the Fourier price agree")
+  (uses := ["thm:fourier-call-price", "thm:jump-diffusion-law"])
+  (statement := /-- Let a jump-diffusion have volatility $\sigma>0$, jump rate $\Lambda$, a jump law
+  $\nu$ with $\int e^{(1+a)x}\,d\nu<\infty$ for some $a>0$, and the drift
+  $b=r-\sigma^2/2-\Lambda(\int e^x\,d\nu-1)$. For $S,K,\tau>0$ Merton's
+  $\mathrm{Poisson}(\Lambda\tau)$ mixture of Black–Scholes prices equals $e^{-r\tau}$ times the
+  Carr–Madan integral of
+  $z\mapsto\exp\bigl(z\log S+\tau(bz+\sigma^2z^2/2+\Lambda(\int e^{zx}\,d\nu-1))\bigr)$. -/)]
+  MathFinLib.integral_bsCallFormula_poisson_eq_fourierCallPrice
+
 attribute [blueprint "thm:compensated-claims-martingale"
   (title := "Compensated claims martingale")
   (statement := /-- If the aggregate claims $S$ form a compound-Poisson process of rate $\lambda$
@@ -5125,6 +5150,16 @@ attribute [blueprint "def:lundberg-adjustment-coefficient"
   $M(0) = 1$; the Lundberg bound uses a positive one. -/)]
   MathFinLib.IsLundbergAdjustmentCoefficient
 
+attribute [blueprint "thm:exponential-ruin-bound"
+  (title := "The exponential bound on ruin")
+  (statement := /-- Let a surplus $X$ start at $u$ and have right-continuous paths, both almost
+  surely. If $e^{-\gamma X}$ is a supermartingale for some $\gamma\ge 0$, then
+  $P(\exists t,\ X_t<0)\le e^{-\gamma u}$. The times are any linear order with a first element and a
+  second-countable order topology, so discrete and continuous time are one theorem. Lundberg's
+  inequality for a random walk is its discrete case, and the bound for Poisson claims is that case
+  for the walk at the claim times. -/)]
+  MathFinLib.measure_exists_neg_le_exp
+
 attribute [blueprint "thm:embedded-ruin-bound"
   (title := "Lundberg's inequality for the embedded walk")
   (uses := ["def:lundberg-adjustment-coefficient"])
@@ -5136,7 +5171,7 @@ attribute [blueprint "thm:embedded-ruin-bound"
 
 attribute [blueprint "thm:ruin-bound-entropic"
   (title := "Ruin bound at nonpositive entropic risk")
-  (uses := ["thm:entropic-risk-certainty-equivalent"])
+  (uses := ["thm:entropic-risk-certainty-equivalent", "thm:exponential-ruin-bound"])
   (statement := /-- For an i.i.d. surplus walk and $R>0$ with $e^{-RY_0}$ integrable, if the
   entropic risk of the loss $-Y_0$ at aversion $R$ is at most $0$ then
   $P(\text{ruin})\le e^{-Ru}$. -/)]

@@ -156,6 +156,7 @@ public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 public import MathFinLib.Probability.Discrete.MartingaleTransform
 public import MathFinLib.Probability.Discrete.MartingalePerturbation
 public import MathFinLib.Probability.Martingales.DoobLp
+public import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
@@ -826,6 +827,9 @@ public import MathFinLib.Models.Jumps.JumpDiffusionCarrMadan
 public import MathFinLib.Models.Jumps.JumpDiffusionOptionPrices
 public import MathFinLib.Models.BlackScholes.GaussianSmoothing
 public import MathFinLib.Models.Jumps.JumpDiffusionMerton
+-- The call price from the transform of the log price (Carr–Madan), and the inversion behind it
+public import MathFinLib.Probability.Fourier.ShiftedKernelInversion
+public import MathFinLib.Pricing.Fourier.FourierCallPrice
 public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
 -- Scaling a jump-diffusion; the exponential martingales e^{θX_t − κ(θ)t} for the Laplace
 -- exponent κ (where the jump law has the moment of order θ); power claims at each date
@@ -1485,14 +1489,14 @@ public import MathFinLib.Insurance.BuhlmannCredibility
 -- and under Mack's model the predictions of the ultimate are a martingale
 public import MathFinLib.Insurance.ChainLadder
 public import MathFinLib.Insurance.EsscherPremium
--- Collective risk theory: Lundberg's inequality for a random-walk surplus, and the Cramér–Lundberg
--- adjustment equation of the embedded walk
+-- Collective risk theory: the exponential ruin bound for any surplus, Lundberg's inequality for a
+-- random-walk surplus, and the Cramér–Lundberg adjustment equation of the embedded walk
 public import MathFinLib.Insurance.Lundberg
 public import MathFinLib.Insurance.CramerLundberg
 -- The first two Lundberg moments of the aggregate claims
 public import MathFinLib.Insurance.AggregateClaims
--- Ruin of the continuous-time surplus process, the compensated claims process and the Lundberg
--- exponential martingale
+-- Ruin of the continuous-time surplus process, the compensated claims process, the Lundberg
+-- exponential martingale and the ruin bound for jump-diffusion surpluses
 public import MathFinLib.Insurance.CramerLundbergProcess
 public import MathFinLib.Insurance.PoissonRuin
 public import MathFinLib.Insurance.CompensatedClaims

@@ -385,6 +385,11 @@ members = ["MathFinLib.bsPutFormula", "MathFinLib.bsDivCallFormula", "MathFinLib
            "MathFinLib.totalVarianceCall", "MathFinLib.SVI.blackCall"]
 
 [[duplicate]]
+concept = "Market call price and Carr–Madan integral"
+canonical = "MathFinLib.Market.price"
+members = ["MathFinLib.fourierCallPrice"]
+
+[[duplicate]]
 concept = "Merton jump-diffusion call"
 canonical = "MathFinLib.jumpDiffusionCallPrice"
 members = ["MathFinLib.mertonCallFormula"]

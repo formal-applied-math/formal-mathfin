@@ -337,6 +337,12 @@ identifies the claim count at every time, so the pathwise argument in
 [`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean)
 also gives the continuous-time bound. This uses a positive adjustment root.
 
+The bound for the walk is a case of the exponential ruin bound for any surplus
+(`measure_exists_neg_le_exp`, [`Lundberg`](../MathFinLib/Insurance/Lundberg.lean)). When the claims are
+given as a compound-Poisson process with right-continuous paths, the same bound applies to the surplus
+in continuous time, without the walk and for claims of any sign (`claimsProcess_ruin_le`,
+[`CompensatedClaims`](../MathFinLib/Insurance/CompensatedClaims.lean)).
+
 ## How the pricing inventory is checked
 
 The [inventory](../tools/verify/trunk.toml) records claim values, alternate representations,
@@ -442,6 +448,54 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### One exponential ruin bound (2026-12-23)
+
+Two `full` entries in benchmarks/actuarial.json, `mf-exponential-ruin-bound` and
+`mf-jump-diffusion-ruin-bound`. Modules `Probability/Martingales/SupermartingaleMaximal` (new),
+`Insurance/Lundberg` and `Insurance/CompensatedClaims`.
+
+- If a surplus `X` starts at `u`, has right-continuous paths, and `e^(-γX)` is a supermartingale for
+  some `γ ≥ 0`, then `P(∃ t, X_t < 0) ≤ e^(-γu)` (`measure_exists_neg_le_exp`), in discrete and in
+  continuous time. The proof is the maximal inequality for a nonnegative right-continuous
+  supermartingale over all times (`Supermartingale.measure_exists_le_le`).
+- Lundberg's inequality for i.i.d. gains is the case of the times `ℕ`, and the two bounds for Poisson
+  claims are that case for the walk at the claim times. Their statements are unchanged.
+- For claims given as a compound-Poisson process, and for a jump-diffusion surplus whose Laplace
+  exponent is nonpositive at `-γ`, the bound is applied in continuous time (`claimsProcess_ruin_le`,
+  `JumpDiffusionProcess.measure_exists_nonpos_le_exp`). With a Brownian term and exponential claims the
+  exponent is explicit (`perturbed_ruin_le`).
+
+Differences from Spielmann (arXiv 1709.10295), Theorem 1 (B) and (D) and Proposition 1: the paper treats
+Lévy processes, and `JumpDiffusionProcess` has finitely many jumps in bounded time. It fixes the laws of
+the increments and not the paths, so right-continuity is a hypothesis. Not proved: the exact value
+of the ruin probability, that ruin is certain or impossible in the remaining cases, a surplus whose
+population changes with time, interest and reinsurance, and that a sum built from a Poisson process is
+a `JumpDiffusionProcess`.
+
+### The call price by Fourier inversion (2026-12-23)
+
+Two `full` entries: `mf-carr-madan-call-price` in benchmarks/volatility_smile.json and
+`mf-merton-series-eq-fourier-price` in benchmarks/jumps_and_variance_swaps.json. Modules
+`Probability/Fourier/ShiftedKernelInversion` (new), `Pricing/Fourier/FourierCallPrice` (new) and
+`Models/Jumps/JumpDiffusionMerton`.
+
+- If `E[e^((1+a)X)] < ∞` for some `a > 0`, the undiscounted call `E[(e^X - e^k)⁺]` is the Carr–Madan
+  integral of `E[e^((1+a+iv)X)]` for every `k` (`integral_max_exp_sub_exp_eq_fourierCallPrice`). The law
+  may have atoms. The integrand is always integrable (`integrable_carrMadanIntegrand`), so this is not
+  a hypothesis.
+- The same for a terminal price that may be zero with positive probability, and for the market price
+  of the call contract under a money-market numéraire (`Market.price_europeanCall_eq_fourierCallPrice`).
+- For the jump-diffusion the transform at a complex argument is explicit
+  (`complexMGF_jumpDiffusionIncrementLaw`). The Poisson mixture of Black–Scholes prices equals the
+  Fourier price for every jump law with the moment, and Merton's series does for every `a > 0`
+  (`mertonCallFormula_eq_fourierCallPrice`).
+
+Carr and Madan (1999, Section 3.1) assume a density of the log price, which is not used here, and print
+the half-line integral without the real part, which is needed. Not proved: the error of a numerical
+evaluation, and the call price in the Heston and Bates models. Their characteristic functions are
+known at real frequencies only, and the formula needs a moment of order `1 + a` and the transform on the
+line `Re z = 1 + a`.
 
 ### The right tail of absorbed SABR (2026-12-23)
 
@@ -642,7 +696,8 @@ Seventeen entries, all `full`, from the pass that joined separate parts of the l
 - **Equilibrium.** `mf-capm-from-market-clearing` and `mf-mean-variance-equilibrium-exists-unique`:
   one period, common beliefs, mean–variance preferences taken as given.
 - **Ruin.** `mf-lundberg-bound-at-nonpositive-entropic-risk`: a discrete random walk; the existence
-  of the adjustment coefficient is not claimed.
+  of the adjustment coefficient is not claimed. `mf-exponential-ruin-bound`: the exponent and the
+  supermartingale property are hypotheses.
 - **Numéraires.** `mf-numeraire-invariance-market`, `mf-numeraire-invariance-schedule-price` and
   `mf-forward-measure-prices-market`: fixed payment dates up to the horizon, deterministic initial
   values. The bond's martingale property is a hypothesis.
@@ -1057,7 +1112,9 @@ is integrable and has expectation one.
 
 The entry is `full` for this fixed-maturity characteristic-function statement. It does not
 construct a joint stochastic process, prove discounted-price martingality, or derive vanilla
-option prices by Fourier inversion. Those parts of #137 remain separate obligations.
+option prices by Fourier inversion. Those parts of #137 remain separate obligations. The inversion
+theorem is now `mf-carr-madan-call-price`; for Bates it still needs a moment of order `1 + a` of the
+terminal price, its transform on the line `Re z = 1 + a`, and a model under a pricing measure.
 
 ### Explicit CRR European call convergence rate (2026-12-11)
 

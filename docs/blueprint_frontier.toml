@@ -493,15 +493,6 @@ uses = ["thm:cramer-lundberg-claims"]
 area = "risk/insurance"
 
 [[node]]
-label = "thm:exponential-ruin-bound"
-title = "The exponential bound on ruin"
-statement = "If a surplus X is adapted with right-continuous paths and starts at u ≥ 0, and exp(−γX) is a supermartingale for some γ > 0, then the probability that X is ever negative is at most exp(−γu). The bounds for independent gains and for Poisson claims, both proved, become corollaries."
-uses = ["thm:doob-maximal-inequality"]
-core = ["mf-lundberg-inequality-random-walk", "mf-cramer-lundberg-continuous-time-ruin-bound"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:subexponential-ruin"
 title = "Ruin with subexponential claims"
 statement = "For a random walk whose independent, identically distributed steps have mean −m < 0 and a subexponential integrated tail, the probability that its supremum exceeds u is asymptotic to (1/m)∫_u^∞ P(step > x) dx. For claims of mean μ with a subexponential integrated-tail law B₀, arriving at the times of a Poisson process of rate λ against a premium rate c with ρ = λμ/c < 1, the ruin probability from u is asymptotic to ρ/(1 − ρ)·B₀((u, ∞))."
@@ -643,14 +634,6 @@ statement = "For κ, θ, v₀ ≥ 0, vol-of-variance ξ > 0 and no dividend, und
 uses = ["thm:heston-cf", "def:pricing-measure"]
 area = "valuation/volatility"
 family = "volatility"
-
-[[node]]
-label = "thm:fourier-call-price"
-title = "Call price from a terminal characteristic function (Carr–Madan inversion)"
-statement = "If E[S_T^(1+a)] is finite for some a > 0 and the inversion integrand is integrable, the call price at log-strike k = log K is e^(−ak)/π times the integral over v > 0 of the real part of e^(−ivk) e^(−rT) φ(v − (a+1)i)/(a² + a − v² + i(2a+1)v), with φ the characteristic function of log S_T."
-uses = ["def:pricing-functional"]
-area = "valuation/general"
-ground = "Mathlib: Fourier inversion and characteristic functions"
 
 [[node]]
 label = "thm:cir-bond-expectation"

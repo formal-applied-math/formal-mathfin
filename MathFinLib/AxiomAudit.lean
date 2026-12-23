@@ -7806,3 +7806,47 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### The exponential ruin bound (2026-12-23) -/
+
+/-- info: 'MeasureTheory.Supermartingale.measure_exists_le_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.Supermartingale.measure_exists_le_le
+
+/-- info: 'MathFinLib.measure_exists_neg_le_exp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measure_exists_neg_le_exp
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.measure_exists_nonpos_le_exp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.measure_exists_nonpos_le_exp
+
+/-- info: 'MathFinLib.perturbed_ruin_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.perturbed_ruin_le
+
+/-! ### The call price by Fourier inversion (2026-12-23) -/
+
+/-- info: 'MathFinLib.integral_max_exp_sub_exp_eq_fourierCallPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_max_exp_sub_exp_eq_fourierCallPrice
+
+/-- info: 'MathFinLib.Market.price_europeanCall_eq_fourierCallPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.price_europeanCall_eq_fourierCallPrice
+
+/-- info: 'MathFinLib.integral_bsCallFormula_poisson_eq_fourierCallPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_bsCallFormula_poisson_eq_fourierCallPrice
+
+/-- info: 'MathFinLib.mertonCallFormula_eq_fourierCallPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mertonCallFormula_eq_fourierCallPrice
