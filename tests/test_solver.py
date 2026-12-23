@@ -1,5 +1,6 @@
 """The issue solver's own rules: what it collects, what it claims, and how a finding returns to the session."""
 import json
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -280,3 +281,13 @@ def test_the_lab_shows_what_was_said_and_nothing_private(tmp_path):
     text = "".join(p.read_text().partition("<main")[2] for p in (tmp_path / "out").iterdir())
     assert all(x in text for x in ("<code>MathFinLib/A.lean</code>", "Two rows are stale", "Our mistake", "What is proved"))
     assert not any(x in text for x in ("secret", "hidden", "/home/me", "a@b.org", str(tmp_path), "<script>alert", 'href="https://e.org'))
+
+
+def test_a_python_without_pytest_never_reaches_the_agent(tmp_path, monkeypatch):
+    """The last gate runs pytest. On 2026-12-23 five sound changes were refused because it was missing."""
+    monkeypatch.setattr(integrate.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(sys, "argv", ["solve", "7", str(tmp_path / "home")])
+    with pytest.raises(RuntimeError, match="has no pytest"):
+        solve.main()
+    with pytest.raises(RuntimeError, match="has no pytest"):
+        integrate.assemble({}, tmp_path, tmp_path, b"")

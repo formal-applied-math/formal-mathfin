@@ -422,6 +422,7 @@ def main() -> int:
     cli.add_argument("--compare", action="store_true", help="go on when somebody's open pull request closes the issue")
     cli.add_argument("--usd", type=float, default=20.0, help="spending limit for this issue")
     args = cli.parse_args()
+    integrate.equipped()  # now, not after an hour of work
     home = args.home.resolve()
     if home.is_relative_to(author.REPO):
         cli.error("choose a folder outside the checkout")

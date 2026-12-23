@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -373,9 +374,16 @@ def landmarks(text: str, before: list[dict], after: list[dict], jobs: list[dict]
     return text
 
 
+def equipped() -> None:
+    """Refuse to start under a Python that cannot run the last gate. The author has no answer to that refusal."""
+    if importlib.util.find_spec("pytest") is None:
+        raise RuntimeError(f"Verifier unavailable: {sys.executable} has no pytest")
+
+
 def assemble(job: dict, root: Path, out: Path, patch: bytes, *,
              members: list[tuple[Path, dict]] | None = None) -> bytes:
     """No model credentials, GitHub writes, or candidate-supplied build scripts."""
+    equipped()
     context = Path(job["context"])
     index = context / "decl-index.json"
     log = out / "checks.log"
