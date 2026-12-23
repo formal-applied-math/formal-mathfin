@@ -68,6 +68,7 @@ public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
+public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
@@ -152,6 +153,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.TwoEngines`: a book on one stock with a local volatility function, priced by an
   equity engine with one driver and by a hybrid engine whose stock is correlated with a volatility
   factor; the two prices are equal for every correlation, by uniqueness in law.
+* `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
+  zero; the zero-coupon bond at a later date is one continuous function of the time to maturity and
+  of the shadow rate on that date, whatever the path was.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the

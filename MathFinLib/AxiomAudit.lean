@@ -7915,3 +7915,85 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.price_eq_of_sdeUniqueInLawOn
+
+/-! ### The Markov property of Lipschitz equations (2026-12-23) -/
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.restart' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.restart
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solutionMap' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solutionMap
+
+/-- info: 'MathFinLib.FilteredIto.solutionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.solutionKernel
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.map_eq_solutionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.map_eq_solutionKernel
+
+/-- info: 'MathFinLib.FilteredIto.transitionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.transitionKernel
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.map_eq_transitionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.map_eq_transitionKernel
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.condExp_pathAfter' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.condExp_pathAfter
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.condExp_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.condExp_eq
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.hasCondDistrib' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.hasCondDistrib
+
+/-- info: 'MathFinLib.FilteredIto.SolvesSDE.isMarkovProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.SolvesSDE.isMarkovProcess
+
+/-- info: 'MathFinLib.FilteredIto.transitionKernel_comp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.transitionKernel_comp
+
+/-- info: 'MathFinLib.FilteredIto.continuous_integral_solutionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.continuous_integral_solutionKernel
+
+/-- info: 'MathFinLib.FilteredIto.IsLipschitzSDESolution.condExp_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsLipschitzSDESolution.condExp_eq
+
+/-- info: 'MathFinLib.Market.priceAt_ae_eq_value_solutionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.priceAt_ae_eq_value_solutionKernel
+
+/-- info: 'MathFinLib.Market.priceAt_ae_eq_value_of_bankAccount' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.priceAt_ae_eq_value_of_bankAccount
+
+/-- info: 'MathFinLib.Market.bondPrice_ae_eq_integral_solutionKernel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.bondPrice_ae_eq_integral_solutionKernel

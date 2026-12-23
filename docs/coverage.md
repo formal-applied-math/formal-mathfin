@@ -443,6 +443,46 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Markov property of Lipschitz equations, and prices as functions of the state (2026-12-23)
+
+Five `full` entries. In benchmarks/stochastic_calculus.json: `sc-sde-lipschitz-l2-dependence-start`,
+`sc-sde-lipschitz-solution-map`, `sc-sde-lipschitz-markov` and
+`sc-sde-lipschitz-transition-kernels`. In benchmarks/no_arbitrage.json: `mf-markov-state-price`.
+Modules `Probability/Brownian/SDE/LipschitzSolutionMap`, `Probability/Brownian/SDE/LipschitzMarkov`
+and `Pricing/MarkovMarket`.
+
+These are textbook theorems. The equation is `dX = b(t, X) dt + σ(t, X) dB` for a state in `ι → ℝ`
+with `ι` finite and a finite Brownian family; the coefficients may depend on time, are jointly
+measurable and, on each `[0, T]`, Lipschitz in the state and bounded at the origin. Proved:
+
+- After a time `s` a solution solves the equation moved by `s`, for the increments of the driver
+  after `s` (`SolvesSDE.restart`). This needs no condition on the coefficients.
+- One measurable `F` has `X = F (X₀, B)` for every solution, from every start
+  (`IsLipschitzCoeff.exists_solutionMap`).
+- For two solutions for one driver on one filtration,
+  `E sup_{t ≤ T} ‖X t - Y t‖² ≤ C E ‖X 0 - Y 0‖²` (`IsSDESolution.lintegral_iSup_sub_sq_le`, proved
+  with the Lipschitz case; its corpus entry is new).
+- For `s ≤ t` the conditional law of `X t` given `ℱ s` is `transitionKernel hc s t (X s)`, the law
+  of the solution started at `X s` and run for `t - s` with the coefficients moved by `s`
+  (`SolvesSDE.condExp_eq`), also for the whole path after `s` (`SolvesSDE.condExp_pathAfter`). It is
+  the conditional law given `X s` as well (`SolvesSDE.hasCondDistrib`), and a solution is an
+  `IsMarkovProcess`.
+- The kernels satisfy the Chapman–Kolmogorov equation (`transitionKernel_comp`). If the coefficients
+  do not depend on time, they are functions of `t - s` (`transitionKernel_eq_of_const`). The law of
+  the path, and so of `X t`, depends continuously on the starting point
+  (`continuous_integral_solutionKernel`, `continuous_integral_transitionKernel`).
+- In a market whose numéraire is a bank account at a rate `ρ(t, X t)` and whose assets are functions
+  `a i t (X t)`, the price at `s` of a contract with fixed dates from `s` on is a function of `X s`
+  (`Market.priceAt_ae_eq_value_of_bankAccount`).
+
+Null sets: none of these asks for null sets in `ℱ 0`. Only the existence of a solution on a given
+space does (`IsLipschitzCoeff.exists_solvesSDE`), and the solution in part (2) of
+`sc-sde-lipschitz-solution-map` is on the filtration with the null sets added.
+
+Not proved: the strong Markov property, local Lipschitz conditions, so CIR and Heston are not
+covered, and that the price function solves the backward equation
+(`thm:feynman-kac-variable-coefficient` on the blueprint frontier).
+
 ### The Yamada–Watanabe theorem, and prices in a diffusion model (2026-12-23)
 
 Four `full` entries. In benchmarks/stochastic_calculus.json: `sc-yamada-watanabe-uniqueness-in-law`,
@@ -476,10 +516,11 @@ pays at fixed dates does not depend on the space or on the driver
 
 Difference from the usual statement: it asks for the integrability of the coefficients along the
 solutions only. Coefficients that are bounded on bounded sets of times and states satisfy the
-condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved: one solution map for all
-starts at once, the martingale problem, the Markov property, and uniqueness in law for the Heston
-model. The pathwise uniqueness of the Heston state (`heston_unique_common`) is for a fixed start and
-square-integrable integrands, and is not yet in the form `SDEPathwiseUniqueOn`.
+condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved in these entries: one
+solution map for all starts at once and the Markov property, for which see the section above. Not
+proved: the martingale problem, and uniqueness in law for the Heston model. The pathwise uniqueness
+of the Heston state (`heston_unique_common`) is for a fixed start and square-integrable integrands,
+and is not yet in the form `SDEPathwiseUniqueOn`.
 
 ### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
 
@@ -514,9 +555,9 @@ conditions, the integrands are admissible on every path and not almost surely, a
 drivers are continuous. Pathwise uniqueness is for two solutions on one filtration, as in Revuz and
 Yor; Definition 5.3.2 of Karatzas and Shreve allows two.
 
-Not proved in these entries: uniqueness in law, for which see the Yamada–Watanabe entries of the same
-date, the Markov property, local Lipschitz conditions. Existence uses the null sets; whether it can
-fail without them is not treated.
+Not proved in these entries: uniqueness in law and the Markov property, for which see the two
+sections of the same date above. Not proved: local Lipschitz conditions. Existence uses the null
+sets; whether it can fail without them is not treated.
 
 ### The right tail of absorbed SABR (2026-12-23)
 

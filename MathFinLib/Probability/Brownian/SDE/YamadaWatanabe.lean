@@ -58,6 +58,7 @@ square-root modulus, from a fixed start and for square-integrable integrands.
   and states are path-integrable.
 * `SolvesSDE.transport`, `SolvesSDE.comp`: a solution moved to another space, and to a new origin of
   time.
+* `SolvesSDE.restart`: the equation after a time `r`, for any coefficients.
 * `SolvesSDE.map_mem_solutionPairs`, `solvesSDE_of_map_mem_solutionPairs`: a process solves the
   equation if and only if the canonical pair does under the law of (process, Brownian path).
 * `SDEPathwiseUniqueOn.sdeUniqueInLawOn`: pathwise uniqueness implies uniqueness in law.
@@ -227,6 +228,22 @@ theorem SolvesSDE.comp {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {P' : Measure 
     (hX : SolvesSDE hB b σ X) : SolvesSDE hB' b σ fun ω ↦ X (φ ω) := by
   simpa only [zero_add, pathAfter_zero] using hX.transport (r := 0) hBc hB' hBc' hφ
     (fun t ↦ by rw [zero_add]; exact hφℱ t) (by simpa only [zero_add] using hinc)
+
+/-- **Restart.** After the time `r` a solution solves the equation with the coefficients moved by
+`r`, for the increments of the Brownian family after `r` and on the filtration `t ↦ ℱ (r + t)`. No
+condition on the coefficients is needed. -/
+theorem SolvesSDE.restart {hB : IsBrownianFamily B ℱ P} {X : Ω → C(ℝ≥0, ι → ℝ)}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hX : SolvesSDE hB b σ X) (r : ℝ≥0) :
+    SolvesSDE (hB.shift r) (fun t ↦ b (r + t)) (fun t ↦ σ (r + t)) fun ω ↦ pathAfter r (X ω) :=
+  hX.transport hBc (hB.shift r) (IsBrownianFamily.continuous_shift hBc r) (.id P)
+    (fun _ ↦ measurable_id) fun _ _ _ _ ↦ sub_sub_sub_cancel_right _ _ _
+
+/-- A solution stays a solution when the null sets are added to the filtration. -/
+theorem SolvesSDE.nullAugmentation {hB : IsBrownianFamily B ℱ P} {X : Ω → C(ℝ≥0, ι → ℝ)}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hX : SolvesSDE hB b σ X) :
+    SolvesSDE hB.nullAugmentation b σ X :=
+  hX.comp hBc hB.nullAugmentation hBc (.id P) (fun _ ↦ measurable_id'' le_sup_left)
+    fun _ _ _ _ ↦ rfl
 
 omit [IsProbabilityMeasure P] in
 /-- Two processes that agree along `φ` on `[0, T]` agree for the image measure, if both are
