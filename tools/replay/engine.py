@@ -34,6 +34,7 @@ You have no shell in this run. The controller gives you these tools in place of 
 in the brief.
 - find: the declaration index, in place of `python3 -m tools.verify.find`.
 - Read, Grep and Glob: the snapshot, and the read-only sources under CONTEXT.
+Any other command the brief or CLAUDE.md names is not available here. Skip it. The operator runs it.
 """
 DESK_NOTES = """- lean_check: compile one file, in place of `python3 CLIENT <path>`.
 - records: the shared-record, ratchet, citation and doc checks, in place of `python3 CLIENT --records`.
@@ -161,7 +162,8 @@ def _claude(events: str, exit_code: int) -> dict:
             if not isinstance(block, dict):
                 continue
             if row.get("type") == "assistant" and block.get("type") == "tool_use":
-                calls += 1
+                # Handing in the answer is not evidence that anything was read.
+                calls += block.get("name") != "StructuredOutput"
             elif row.get("type") == "user" and block.get("type") == "tool_result":
                 errors += bool(block.get("is_error"))
         if row.get("type") == "result":
@@ -177,4 +179,5 @@ def _claude(events: str, exit_code: int) -> dict:
         state = "turn_completed"
     usage = {k: v for k, v in (last.get("usage") or {}).items() if isinstance(v, int)}
     return dict(state=state, exit_code=exit_code, commands=calls, nonzero_commands=errors, usage=usage,
-                denied=len(last.get("permission_denials") or []), report=report.strip())
+                denied=len(last.get("permission_denials") or []),
+                cost_usd=round(last.get("total_cost_usd") or 0, 4), report=report.strip())

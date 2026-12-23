@@ -100,6 +100,9 @@ def test_claude_receipt_matches_the_shared_format():
     assert json.loads(answer["report"]) == {"decision": "advance"}
     assert engine.execution(CLAUDE, claude_events(calls=0), 0)["state"] == "execution_error"
     assert engine.execution(CLAUDE, claude_events(result=""), 0)["state"] == "execution_error"
+    unread = claude_events().replace('"Read"', '"StructuredOutput"')
+    assert engine.execution(CLAUDE, unread, 0)["state"] == "execution_error"
+    assert engine.execution(CLAUDE, claude_events(total_cost_usd=0.12345), 0)["cost_usd"] == 0.1235
     assert engine.execution(CLAUDE, claude_events(), 124)["state"] == "timeout"
     assert engine.execution(CLAUDE, "", 1)["state"] == "execution_error"
 
