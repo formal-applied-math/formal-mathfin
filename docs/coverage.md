@@ -746,11 +746,10 @@ One `full` entry in benchmarks/stochastic_calculus.json, `mf-ito-by-parts-finite
 `Probability/Brownian/Ito/Filtered/` (`ItoHorizon`, `FiniteMeanEnergy`, `ItoSecondMoment`,
 `IntegrationByParts`, `ItoProcess`).
 
-`FiniteVariationIntegral` integrates against continuous paths. Here the integrator is a
-right-continuous path `v` of finite variation on the half-line. It may jump, and the jump times may
-accumulate. The integral is Mathlib's, against the Stieltjes vector measure of the path. For a
-continuous path of finite variation on the half-line and a predictable integrand with locally bounded
-paths both integrals agree (`IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure`).
+The integrator is a right-continuous path `v` of finite variation on the half-line. It may jump, and
+the jump times may accumulate. The integral is Mathlib's, against the Stieltjes vector measure of the
+path. For a predictable integrand with locally bounded paths it is the pathwise integral of
+`FiniteVariationIntegral` (`IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq`).
 
 The result is classical. Karatzas and Shreve (§3.3) have it for continuous semimartingales, Jacod
 and Shiryaev for semimartingales with jumps.

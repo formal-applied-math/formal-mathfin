@@ -8082,10 +8082,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isItoProcess_mul_sub_integral
 
-/-- info: 'MathFinLib.IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure' depends on axioms:
+/-- info: 'MathFinLib.IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure
+#print axioms MathFinLib.IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq
 
 /-- info: 'MathFinLib.vectorMeasure_comp_eq_withDensity' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
