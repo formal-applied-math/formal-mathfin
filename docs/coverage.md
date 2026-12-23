@@ -438,6 +438,41 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The FX forward and the drift in a market (2026-12-22)
+
+One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), one module:
+`MathFinLib/Models/Forwards/FxForwardMarket.lean` (Bagaria, *Notes on Fixed Income Derivative
+Pricing*, ch. 17, Calculation 17.1, eqs. (17.1)–(17.3); Hull, *Options, Futures, and Other
+Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Volga methods applied to
+FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)). The corpus counts go 1349 to 1350.
+
+`market_covered_interest_parity_bond_ratio`: in a finite-state market priced under a finite
+measure (`Market.price`), the forward paying the spot minus `F` at `T` is worth zero exactly at
+the bond ratio `F = X₀·P_f/P_d`, where `P_d` (≠ 0) is the domestic zero-coupon bond's price and
+`X₀·P_f` prices the spot-delivery claim (the foreign bond converted at spot). The bond prices
+are whatever the market says; no determinism is assumed, and `market_covered_interest_parity`
+is the deterministic-rate instance whose ratio is `fxForward`. The library's general
+bond-forward statement `price_bondForward_eq_zero_iff` is the same ratio for any delivered
+asset at market prices; the parity names the FX reading. The same chapter's sibling
+identification, under another name and measure, is the inflation index forward
+`jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
+`market_fx_drift_eq_rate_differential`: if the market prices the spot-delivery claim at the
+converted foreign bond `X₀·e^{−r_f t}` and the pricing measure values the same claim as the
+domestic discount factor `e^{−r_d t}` times a lognormal model's expected terminal spot, then
+the lognormal drift under that measure is the rate differential `r_d − r_f` — proved through
+`expected_terminal_eq_forward` and the injectivity of `Real.exp`, so the drift hypothesis of
+`uncovered_interest_parity` is derived from two prices and a distributional assumption rather
+than assumed; `market_fx_expected_terminal_eq_fxForward` closes the loop with the expected
+terminal spot equal to `fxForward` at the market's rates. Not proved: no stochastic
+differential equation is stated (the drift is the parameter `μ` of the lognormal move, where
+Bagaria's equations (17.1)–(17.2) and the vanna-volga paper's eqs. (35)–(36) state the SDE),
+no tradable or self-financing machinery is used, lognormality and the pricing link remain
+hypotheses, and the market and the lognormal model are separate hypotheses sharing the
+spot-claim price — the drift statement drops the finiteness assumptions of the parity
+statement because it never reduces to state prices, and statement 1's finite-state market
+cannot itself carry the Gaussian law, so the two statements cannot be merged on one finite
+space.
+
 ### One theorem per idea: hedged risk, law invariance, numéraires, swaptions (2026-12-22)
 
 Seventeen entries, all `full`, from the pass that joined separate parts of the library.
