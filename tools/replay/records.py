@@ -35,6 +35,21 @@ def preserved(path: str, before: str, after: str, job: dict) -> bool:
     return all(name in new for name in re.findall(pattern, before, re.M) if name not in owned)
 
 
+APPLICATIONS = "MathFinLibExamples/Applications/"
+HEADINGS = ("Main results", "References", "Tags")
+
+
+def untitled(path: str, source: str) -> str:
+    """A new application follows the module doc standard. No reader is paid to say so."""
+    doc = re.search(r"/-!(.*?)-/", source, re.S)
+    lost = [s for s in HEADINGS if not doc or not re.search(rf"^## {s}[ \t]*$", doc[1], re.M)]
+    if not lost:
+        return ""
+    return (f"Complete the module docstring of {path}. It has no " + ", no ".join(f"`## {s}`" for s in lost)
+            + ". Main results lists each public theorem with what it says, References cites a key that "
+              "docs/references.bib already has, and Tags gives search terms with MSC and JEL codes.")
+
+
 def diagnostics(base: Path, root: Path) -> list[str]:
     """Give early feedback. The verifier repeats the check against Git independently."""
     messages = []
@@ -46,6 +61,10 @@ def diagnostics(base: Path, root: Path) -> list[str]:
                                                    {"labels": [], "axioms": []})):
             messages.append(f"Check {path}. Base records are missing or reordered. "
                             f"Restore from {previous} and reapply only the intended edits.")
+    for path in sorted((root / APPLICATIONS).glob("*.lean")):
+        name = APPLICATIONS + path.name
+        if not (base / name).exists() and (message := untitled(name, path.read_text())):
+            messages.append(message)
     return messages
 
 

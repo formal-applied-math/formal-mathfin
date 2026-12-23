@@ -48,8 +48,9 @@ from it with its statement unchanged. A benchmark snippet restates the claim and
 derivation of more than a few lines belongs in the module as a named theorem.
 Show the result at work in MathFinLibExamples/Applications/. Import only MathFinLib and prove, in a
 named public theorem, the answer to a second question. Say where the inputs come from, what the answer
-means and what the model leaves out. Follow a neighbouring application for the layout and add its import
-and its bullet to MathFinLibExamples.lean. MathFinLibTest/ is for signature checks.
+means and what the model leaves out. Its module docstring has `## Main results`, `## References` and
+`## Tags`, whatever a neighbouring application lacks. Add its import and its bullet to
+MathFinLibExamples.lean. MathFinLibTest/ is for signature checks.
 A new blueprint node has to join the proved graph. Either its proof uses a declaration that is already
 tagged, or a tagged result is now proved from it. Look for an existing theorem that follows from the new
 one. When a proof changes, correct every blueprint text that describes the old argument.

@@ -12,7 +12,7 @@ import tomllib
 import uuid
 
 from . import author, interactive, reach, research, reuse
-from .records import SHARED, preserved
+from .records import APPLICATIONS, SHARED, preserved, untitled
 from tools.verify import blueprint_issues as bi
 from tools.verify.decl_diff import diff
 from tools.verify.decl_index import DeclIndex
@@ -123,7 +123,10 @@ def protect_records(tree: Path, files: list[str], job: dict) -> None:
     for path in files:
         if path.endswith(".lean"):
             before = git("show", "HEAD:" + path).decode() if path in tracked else None
-            check_credit(path, before, (tree / path).read_text(), job.get("contributor"))
+            after = (tree / path).read_text()
+            check_credit(path, before, after, job.get("contributor"))
+            if before is None and path.startswith(APPLICATIONS) and (message := untitled(path, after)):
+                raise Rejected(message)
 
 
 class Busy(RuntimeError):

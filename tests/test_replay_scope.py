@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.replay import author, integrate, joint, lean, queue, reach, review
+from tools.replay import author, integrate, joint, lean, queue, reach, records, review
 
 BASE = {
     "MathFinLib/Risk/Entropy.lean": "theorem gap : True := trivial\n",
@@ -144,6 +144,24 @@ def test_a_use_may_go_through_a_new_corollary(tmp_path):
     for name in ("old", "idle", "gone"):
         with pytest.raises(integrate.Rejected, match="full corpus entry does not use MathFinLib.target"):
             integrate.check_reach(base, new, target, [direct, {f"MathFinLib.{name}"}])
+
+
+def test_a_new_application_has_the_standard_sections(tmp_path):
+    base, root = tmp_path / "base", tmp_path / "root"
+    folder = "MathFinLibExamples/Applications"
+    for tree in (base, root):
+        (tree / folder).mkdir(parents=True)
+        (tree / folder / "Old.lean").write_text("/-!\n# Old\n-/\n")
+    whole = "/-!\n# New\n\n## Main results\n\n* `a`\n\n## References\n\n* b\n\n## Tags\n\nc\n-/\n"
+    new = root / folder / "New.lean"
+    new.write_text(whole)
+    assert records.diagnostics(base, root) == []
+    # A heading outside the module docstring does not count.
+    new.write_text(whole.replace("## Tags\n\nc\n-/", "-/\n/-- \n## Tags\n-/"))
+    [message] = records.diagnostics(base, root)
+    assert "New.lean" in message and "`## Tags`" in message and "`## References`" not in message
+    new.write_text("theorem a : True := trivial\n")
+    assert "no `## Main results`, no `## References`, no `## Tags`" in records.diagnostics(base, root)[0]
 
 
 def test_an_entry_that_leaves_the_map_is_named_with_its_cause():
