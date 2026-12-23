@@ -2130,6 +2130,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.valueAtRisk_sum_le_of_dual
 
+/-- info: 'MathFinLib.isGreatest_valueAtRisk_sum' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isGreatest_valueAtRisk_sum
+
 /-- info: 'MathFinLib.finite_riskDensity_expectations_eq' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

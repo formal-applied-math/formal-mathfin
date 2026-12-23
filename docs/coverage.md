@@ -1808,9 +1808,10 @@ factor the defaults are binomial, and the law integrates the binomial over the f
 variance decomposition `Var[L_m] = Var[p(F)] + (∫ p (1 − p) dN(0,1)) / m`
 (`variance_oneFactorLossFraction_eq_add`, the systematic term plus the granularity term); and
 the granularity limit `Var[L_m] → Var[p(F)]` as `m → ∞`
-(`tendsto_variance_oneFactorLossFraction`). Both rest on the Bernoulli-mixture representation
-(`oneFactor_bernoulliMixture`); the variance decomposition additionally uses the joint-default
-moment formula (`measureReal_iInter_default_eq_integral_pow`). No constraint on `π` is needed: the statements
+(`tendsto_variance_oneFactorLossFraction`). The law and the variance are proved for any Bernoulli
+mixture (`measureReal_card_default_eq_choose_integral_pow`, from the binomial count law, and
+`variance_defaultFraction_eq_add`, from the default covariance), and the one-factor model is one
+(`oneFactor_bernoulliMixture`). No constraint on `π` is needed: the statements
 are about the model's threshold, whatever `π` encodes. Not proved: the Vasicek (2002) large-pool
 limiting law itself in its CDF form (the substrate's `measureReal_oneFactorPD_le`, proved
 directly from the normality of `-F`; the almost-sure limit `tendsto_oneFactorLossFraction_ae`
@@ -6705,8 +6706,8 @@ times the bivariate normal closed form (`value_trancheLeg_oneFactorPD`); at a co
 `R < 1` the tranche `[a, d]` of the loss `(1 − R)·p(F)` is the tranche `[a/(1 − R), d/(1 − R)]` of
 `p(F)` (`tranchePayoff_mul`), so the closed form and the finite-pool limit hold at the rescaled
 tranche for `d < 1 − R` (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`). The
-distribution of the finite-pool loss and its weak convergence to the Vasicek law are not stated
-(the convergence of the loss fraction is almost sure); random recovery is not covered. The
+exact law of the finite-pool loss is in `Risk/Credit/FinitePool.lean`; its weak convergence to the
+Vasicek law is not stated (the convergence of the loss fraction is almost sure); random recovery is not covered. The
 tranche part of #97 is not what the contributor PR #741 proves (that is the uniqueness of the loss
 law from the strip); the two are independent.
 
