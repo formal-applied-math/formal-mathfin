@@ -406,6 +406,7 @@ import MathFinLib.Probability.Martingales.StochasticIntegral
 import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5345,6 +5346,20 @@ attribute [blueprint "thm:sabr-far-digital"
   $f_0e^k$ is $c_-k^2 + c_{3/2}k^{3/2} + O(k^{4/3})$. The price is $P(F_T > f_0e^k)$ under the law
   of the model; that this law is a pricing measure of the market is not proved. -/)]
   MathFinLib.SABR.price_digitalCall_isBigO
+
+attribute [blueprint "thm:ito-process-by-parts-finite-variation"
+  (title := "Integration by parts for an Itô process and a path of finite variation")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let $B$ be a finite Brownian family with continuous paths and
+  $X_t=c+\int_0^t\alpha_s\,ds+\sum_j\int_0^t\gamma^j_s\,dB^j_s$ on $[0,T]$. The drift $\alpha$ is
+  jointly measurable, adapted and integrable in time on every path, the $\gamma^j$ are predictable
+  with square integrable paths, all of them have finite mean energy, and $c$ may be random. Let $v$
+  be adapted and right-continuous, bounded by a constant, with paths of finite variation on the
+  half-line. Then for each $t\le T$, almost surely,
+  $v_tX_t-\int_{(0,t]}X\,dv=v_0c+\int_0^tv_s\alpha_s\,ds+\sum_j\int_0^tv_{s-}\gamma^j_s\,dB^j_s$,
+  and the right side is an Itô process of the same kind. The integral on the left is the one against
+  the Stieltjes measure of the path. The jump times of $v$ are not restricted. -/)]
+  MathFinLib.isItoProcess_mul_sub_integral
 
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")

@@ -7959,4 +7959,23 @@
   "latexEnv": "theorem",
   "label": "thm:state-equation-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ExitDynkin.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title":
+  "Integration by parts for an Itô process and a path of finite variation",
+  "text":
+  "Let $B$ be a finite Brownian family with continuous paths and\n  $X_t=c+\\int_0^t\\alpha_s\\,ds+\\sum_j\\int_0^t\\gamma^j_s\\,dB^j_s$ on $[0,T]$. The drift $\\alpha$ is\n  jointly measurable, adapted and integrable in time on every path, the $\\gamma^j$ are predictable\n  with square integrable paths, all of them have finite mean energy, and $c$ may be random. Let $v$\n  be adapted and right-continuous, bounded by a constant, with paths of finite variation on the\n  half-line. Then for each $t\\le T$, almost surely,\n  $v_tX_t-\\int_{(0,t]}X\\,dv=v_0c+\\int_0^tv_s\\alpha_s\\,ds+\\sum_j\\int_0^tv_{s-}\\gamma^j_s\\,dB^j_s$,\n  and the right side is an Itô process of the same kind. The integral on the left is the one against\n  the Stieltjes measure of the path. The jump times of $v$ are not restricted.",
+  "name": "MathFinLib.isItoProcess_mul_sub_integral",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess",
+  "line": 130,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-process-by-parts-finite-variation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoProcess.lean"}]

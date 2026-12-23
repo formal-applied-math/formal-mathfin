@@ -443,6 +443,43 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Integration by parts for an Itô process and a path of finite variation (2026-12-23)
+
+One `full` entry in benchmarks/stochastic_calculus.json, `mf-ito-by-parts-finite-variation`. Modules
+`Probability/Analysis/` (`VectorMeasurePrimitive`, `BoundedVariationPath`) and
+`Probability/Brownian/Ito/Filtered/` (`ItoHorizon`, `FiniteMeanEnergy`, `ItoSecondMoment`,
+`IntegrationByParts`, `ItoProcess`).
+
+`FiniteVariationIntegral` integrates against continuous paths. Here the integrator is a
+right-continuous path `v` of finite variation on the half-line. It may jump, and the jump times may
+accumulate. The integral is Mathlib's, against the Stieltjes vector measure of the path. For a
+continuous path of finite variation on the half-line and a predictable integrand with locally bounded
+paths both integrals agree (`IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure`).
+
+The result is classical. Karatzas and Shreve (§3.3) have it for continuous semimartingales, Jacod
+and Shiryaev for semimartingales with jumps.
+
+Proved:
+
+- Integration by parts. For an Itô process `X` with drift and integrands of finite mean energy and
+  an adapted `v` that is bounded by a constant, `v_t X_t - ∫ X dv` is an Itô process with drift `v
+  α` and integrands `v_{s-} γⱼ` (`isItoProcess_mul_sub_integral`).
+- The chain rule for a function of such a path, for the path and for its measure
+  (`setIntegral_differenceQuotient`, `vectorMeasure_comp_eq_withDensity`), and the splitting of an
+  integral into the jumps and the rest (`hasSum_leftJumpSet`).
+- The mean and the second moment of an Itô process with a deterministic initial value
+  (`IsItoProcess.integral_eq`, `IsItoProcess.integral_sq`).
+
+Not covered: integrators of locally finite variation that are not of finite variation on the whole
+half-line, unbounded `v`, and semimartingales `X` with jumps. The equality holds almost surely at
+each time, not at all times at once.
+
+The [worked example](../MathFinLibExamples/Applications/BlockTradeExecution.lean) sells a block
+under permanent linear price impact. The price without the order has no drift and integrands of
+finite mean energy. Then every bounded adapted schedule from `q` to `0`, blocks included, has the
+expected proceeds `q c - κ q² / 2`. A block is paid the average of the price before and after it.
+The schedule sets the variance.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves

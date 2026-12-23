@@ -535,7 +535,7 @@ area = "valuation/american"
 label = "thm:zakai-uniqueness-singular-control"
 title = "Zakai uniqueness under singular control"
 statement = "Open (MF-OP-012): whether the unnormalised filter is the unique solution of the Zakai equation when the jump times of the singular control accumulate."
-uses = ["def:zakai-equation"]
+uses = ["def:zakai-equation", "thm:ito-process-by-parts-finite-variation"]
 area = "statistics"
 
 [[node]]

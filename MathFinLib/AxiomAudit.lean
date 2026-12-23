@@ -7806,3 +7806,25 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SABR.price_digitalCall_isBigO
+
+/-! ### Integration by parts for an Itô process and a path of finite variation (2026-12-23) -/
+
+/-- info: 'MathFinLib.isItoProcess_mul_sub_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isItoProcess_mul_sub_integral
+
+/-- info: 'MathFinLib.IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsFiniteVariationProcess.integral_eq_setIntegral_vectorMeasure
+
+/-- info: 'MathFinLib.vectorMeasure_comp_eq_withDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.vectorMeasure_comp_eq_withDensity
+
+/-- info: 'MathFinLib.IsItoProcess.integral_sq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsItoProcess.integral_sq

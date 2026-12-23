@@ -22,6 +22,8 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
   continuous integrand over `(a x, b x]` is continuous in the parameter.
 * `MathFinLib.ItoIntegralL2.continuousOn_timeIntegral_Ioc`: continuity in the upper limit for an
   integrand continuous on `[t, ∞)`.
+* `MathFinLib.ItoIntegralL2.sq_setIntegral_eq`: the square of an integral over `(0, t]` as an
+  iterated integral.
 
 ## Tags
 
@@ -102,6 +104,50 @@ theorem continuousOn_timeIntegral_Ioc {t : ℝ≥0} {a : ℝ≥0 → ℝ} (ha : 
     (fun _ _ ↦ hc.intervalIntegrable _ _) (t : ℝ)).comp
     NNReal.continuous_coe).continuousOn).congr fun T hT ↦ ?_
   exact setIntegral_timeMeasure_Ioc_eq_clamp hT a
+
+/-- The square of an integral over `(0, t]` is twice the integral of the function against its
+primitive. The square `(0, t]²` is cut along the diagonal, which has measure zero. -/
+lemma sq_setIntegral_eq {a : ℝ≥0 → ℝ} {t : ℝ≥0} (ha : IntegrableOn a (Ioc 0 t) timeMeasure) :
+    (∫ s in Ioc 0 t, a s ∂timeMeasure) ^ 2
+      = 2 * ∫ s in Ioc 0 t, (∫ r in Ioc 0 s, a r ∂timeMeasure) * a s ∂timeMeasure := by
+  set ν : Measure ℝ≥0 := timeMeasure.restrict (Ioc 0 t) with hν
+  have : IsFiniteMeasure ν := ⟨by simp [hν, timeMeasure_Ioc]⟩
+  have : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
+  have : NullSingletonClass ν := inferInstanceAs (NullSingletonClass (timeMeasure.restrict _))
+  have hF : Integrable (fun p : ℝ≥0 × ℝ≥0 ↦ a p.1 * a p.2) (ν.prod ν) := ha.mul_prod ha
+  have hD : MeasurableSet {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2} :=
+    measurableSet_le measurable_fst measurable_snd
+  have hin (s : ℝ≥0) (hs : s ∈ Ioc 0 t) :
+      ∫ r in Iic s, a r ∂ν = ∫ r in Ioc 0 s, a r ∂timeMeasure := by
+    rw [hν, Measure.restrict_restrict measurableSet_Iic]
+    congr 2
+    ext r
+    simp only [mem_inter_iff, mem_Iic, mem_Ioc]
+    exact ⟨fun h ↦ ⟨h.2.1, h.1⟩, fun h ↦ ⟨h.2, h.1, h.2.trans hs.2⟩⟩
+  have hlow : ∫ p in {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2}, a p.1 * a p.2 ∂(ν.prod ν)
+      = ∫ s in Ioc 0 t, (∫ r in Ioc 0 s, a r ∂timeMeasure) * a s ∂timeMeasure := by
+    rw [← integral_indicator hD, integral_prod_symm _ (hF.indicator hD)]
+    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+    have : (fun r ↦ {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2}.indicator (fun p ↦ a p.1 * a p.2) (r, s))
+        = (Iic s).indicator fun r ↦ a r * a s := by
+      funext r
+      simp [indicator]
+    change ∫ r, {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2}.indicator (fun p ↦ a p.1 * a p.2) (r, s) ∂ν = _
+    rw [this, integral_indicator measurableSet_Iic, integral_mul_const, hin s hs]
+  have hup : ∫ p in {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2}ᶜ, a p.1 * a p.2 ∂(ν.prod ν)
+      = ∫ s in Ioc 0 t, (∫ r in Ioc 0 s, a r ∂timeMeasure) * a s ∂timeMeasure := by
+    rw [← integral_indicator hD.compl, integral_prod _ (hF.indicator hD.compl)]
+    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
+    have : (fun r ↦ {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2}ᶜ.indicator (fun p ↦ a p.1 * a p.2) (s, r))
+        = (Iio s).indicator fun r ↦ a r * a s := by
+      funext r
+      simp [indicator, mul_comm]
+    change ∫ r, {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2}ᶜ.indicator (fun p ↦ a p.1 * a p.2) (s, r) ∂ν = _
+    rw [this, integral_indicator measurableSet_Iio, integral_mul_const,
+      setIntegral_congr_set (Iio_ae_eq_Iic (μ := ν)), hin s hs]
+  rw [two_mul, ← hlow]
+  nth_rewrite 2 [hlow]
+  rw [← hup, integral_add_compl hD hF, integral_prod_mul, sq]
 
 end ItoIntegralL2
 
