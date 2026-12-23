@@ -157,6 +157,11 @@ exercise_analysis = [
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianTerminalValue",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.priceFromHeat",
 ]
+# The value function of a control problem, a utility or an expected reward, and its derivatives.
+control_values = [
+  "MathFinLib.MertonPortfolio.value", "MathFinLib.MertonPortfolio.derivValue",
+  "MathFinLib.MertonPortfolio.timeDerivValue", "MathFinLib.MertonPortfolio.secondDerivValue",
+]
 # Early exercise premium above the unclipped payoff.
 difference = [
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalIntrinsicPremium",

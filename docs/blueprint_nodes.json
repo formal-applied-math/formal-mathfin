@@ -2833,14 +2833,15 @@
  {"uses": [],
   "title": "The Kelly fraction is a critical point of the growth rate",
   "text":
-  "For win probability $p \\in (0,1)$ and odds $b > 0$, the expected log\n  growth of one bet, $g(f) = p\\log(1+fb) + (1-p)\\log(1-f)$, has derivative zero at the Kelly\n  fraction $f^* = (pb - q)/b$, $q = 1-p$: the first-order condition of growth-optimal betting.\n  Over $n$ repeated bets the growth is $n\\,g$, with the same stationary fraction\n  (`kelly_n_periods_deriv_at_kelly`). With $\\log x \\le x - 1$ the condition gives the global\n  form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both\n  states (`kelly_log_le`). The continuous-time case is not proved\n  (`thm:log-optimal-numeraire`).",
+  "For win probability $p \\in (0,1)$ and odds $b > 0$, the expected log\n  growth of one bet, $g(f) = p\\log(1+fb) + (1-p)\\log(1-f)$, has derivative zero at the Kelly\n  fraction $f^* = (pb - q)/b$, $q = 1-p$: the first-order condition of growth-optimal betting.\n  Over $n$ repeated bets the growth is $n\\,g$, with the same stationary fraction\n  (`kelly_n_periods_deriv_at_kelly`). With $\\log x \\le x - 1$ the condition gives the global\n  form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both\n  states (`kelly_log_le`). In continuous time with constant coefficients the best fraction for the\n  logarithm is in \\ref{thm:merton-adapted-strategies}. That its wealth is a numéraire is not proved\n  (`thm:log-optimal-numeraire`).",
   "name": "MathFinLib.kellyGrowth_deriv_at_kelly",
   "module": "MathFinLib.Choice.Performance.Ratios",
   "line": 210,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:kelly-criterion",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/Ratios.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/Ratios.lean"},
  {"uses": [],
   "title": "Karush–Kuhn–Tucker sufficiency for convex quadratic programs",
   "text":
@@ -9043,6 +9044,64 @@
   "label": "thm:self-financing-numeraire-invariance",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/SelfFinancingNumeraire.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "The Merton fraction",
+  "text":
+  "An investor with $U'(z)=z^{-\\gamma}$, $\\gamma>0$, that is power utility or, for\n  $\\gamma=1$, the logarithm, holds the constant fraction $\\pi$ of the wealth $w$ in a stock with the\n  return $m\\,dt+\\sigma\\,dB$, $\\sigma\\neq0$, and the rest at the rate $r$. The expected utility after\n  the time $T$ is that of the sure wealth\n  $w\\exp((r+\\pi(m-r)-\\tfrac12\\gamma\\sigma^2\\pi^2)T)$ (`integral_utility_fractionWealth`). Over all\n  real $\\pi$ it is greatest at $\\pi^*=(m-r)/(\\gamma\\sigma^2)$ and at no other fraction.",
+  "name":
+  "MathFinLib.MertonPortfolio.isMaxOn_integral_utility_fractionWealth_iff",
+  "module": "MathFinLib.Choice.Portfolio.MertonPortfolio",
+  "line": 713,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:merton-portfolio-fraction",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MertonPortfolio.lean"},
+ {"uses":
+  ["thm:hjb-verification",
+   "thm:ito-formula-predictable-coefficients",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:merton-portfolio-fraction",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "thm:isometry-extension",
+   "thm:ito-formula-family-c12",
+   "def:full-horizon-ito-integral",
+   "def:brownian-family"],
+  "title": "Merton's portfolio problem over adapted strategies",
+  "text":
+  "The investor of \\ref{thm:merton-portfolio-fraction} may hold any predictable amount\n  $\\varphi$ of finite energy in the stock, so that $dX=(rX+\\varphi(m-r))\\,dt+\\sigma\\varphi\\,dB$, as\n  long as the wealth $X$ is never negative. For $\\gamma\\geq1$, where the utility tends to $-\\infty$\n  at zero, the terminal wealth has to be positive. The greatest expected utility of $X_T$ is\n  $U(w\\,e^{\\kappa T})$ with $\\kappa=r+(m-r)^2/(2\\gamma\\sigma^2)$, and the constant fraction $\\pi^*$\n  attains it. Every optimal strategy has $\\varphi=\\pi^*X$ at almost all times\n  (`IsWealth.ae_eq_mertonFraction_mul`). The upper bound is that of \\ref{thm:hjb-verification},\n  applied to the wealth plus a small bank deposit. For $0<\\gamma<1$ and wealth that stays positive\n  the result is an instance of the whole theorem (`isGreatest_integral_reward_crraUtility`). A\n  portfolio with a nonnegative value that is self-financing in the sense of\n  \\ref{def:self-financing-portfolio} is such a strategy\n  (`exists_isWealth_of_isSelfFinancingPortfolio`).",
+  "name": "MathFinLib.MertonPortfolio.isGreatest_integral_utility",
+  "module": "MathFinLib.Choice.Portfolio.MertonPortfolio",
+  "line": 743,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:merton-adapted-strategies",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MertonPortfolio.lean"},
+ {"uses":
+  ["thm:ito-formula-predictable-coefficients",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "thm:isometry-extension",
+   "thm:ito-formula-family-c12",
+   "def:full-horizon-ito-integral"],
+  "title": "Verification for the Hamilton–Jacobi–Bellman equation",
+  "text":
+  "Run $dX = b(t,X,u)\\,dt + \\sigma(t,X,u)\\,dB$, with measurable coefficients and a\n  predictable control $u$, from $x$ at $t_0<T$ until the state leaves an open domain $D$ or until\n  $T$. The reward is $\\int f\\,dt$ until then plus $g$ at the end. Let $V$ be $C^{1,2}$ on an open set\n  that contains $[0,T)\\times D$ and continuous up to the end, with\n  $\\partial_tV + \\sup_a(b\\cdot\\nabla V + \\tfrac12\\mathrm{tr}(\\sigma\\sigma^\\top\\nabla^2V) + f)\\leq0$,\n  and $V\\geq g$ where control ends. If $V$ plus the collected rewards has an integrable lower bound\n  along a control, its expected reward is at most $V(t_0,x)$. What the expression falls short of zero\n  along the control, integrated over time, has an expectation of at most the difference\n  (`lintegral_gap_le`). A control attains $V(t_0,x)$ if it makes the expression zero along its path,\n  collects $g=V$ at its end and has $\\nabla V^\\top\\sigma$ in $L^2(dt\\otimes P)$. So $V(t_0,x)$ is the\n  greatest expected reward over any class of controls with such lower bounds that contains it.",
+  "name":
+  "MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest",
+  "module": "MathFinLib.Probability.Brownian.SDE.HJBVerification",
+  "line": 911,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:hjb-verification",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HJBVerification.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",

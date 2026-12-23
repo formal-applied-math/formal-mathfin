@@ -223,21 +223,6 @@ uses = ["thm:change-of-numeraire", "def:continuous-self-financing", "thm:girsano
 area = "choice/dynamic"
 
 [[node]]
-label = "thm:merton-portfolio-fraction"
-title = "Merton myopic risky fraction"
-statement = "In the Black–Scholes market with CRRA utility of relative risk aversion γ > 0, expected utility of terminal wealth over constant fractions of wealth in the risky asset is maximised exactly at (μ − r)/(γσ²)."
-uses = ["def:expected-utility", "def:continuous-self-financing"]
-area = "choice/dynamic"
-family = "diffusions"
-
-[[node]]
-label = "thm:hjb-verification"
-title = "Verification for the Hamilton–Jacobi–Bellman equation"
-statement = "A classical solution of the Hamilton–Jacobi–Bellman equation of a controlled diffusion, with the integrability that makes the stochastic integrals martingales and a maximising control that is admissible, is the value function and the control is optimal. The Merton problem with CRRA utility over adapted strategies is an instance."
-uses = ["thm:ito-formula-c2", "thm:merton-portfolio-fraction", "def:expected-utility"]
-area = "choice/dynamic"
-
-[[node]]
 label = "thm:convex-decay-no-manipulation"
 title = "Convex decay kernels admit no transaction-triggered manipulation"
 statement = "For a nonnegative nonincreasing convex decay kernel G on [0, ∞) and distinct trading times, the matrix G(|t_i − t_j|) is positive semidefinite, and for G nonconstant every schedule of least cost with a fixed total has all its trades of one sign."

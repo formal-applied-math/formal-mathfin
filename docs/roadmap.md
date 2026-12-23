@@ -89,16 +89,18 @@ papers, so these three are well measured.
 * **Dynamic choice** (`choice/dynamic`): 8.0% of the field, 0.9% of the library (8 entries, one
   proved node). It rests on Merton's continuous-time portfolio problem (1969, 1971),
   Kramkov–Schachermayer's utility maximisation in incomplete markets, and Fleming–Soner's
-  controlled Markov processes.
+  controlled Markov processes. Since this count, Merton's problem without consumption and the
+  verification theorem behind it are proved (`thm:merton-adapted-strategies`,
+  `thm:hjb-verification`; 2026-12-23).
 * **Market microstructure** (`choice/trading`): 6.7% of the field, 1.2% of the library (11
   entries, three proved nodes). It rests on Almgren–Chriss optimal execution, Kyle's insider
   trading model and Avellaneda–Stoikov market making.
 
 These are candidates, not commitments: depth before breadth still decides. All three meet the
 spine at known points. Ruin theory would build on the compound Poisson law (the jumps rung
-above), Merton's problem on Itô's formula through a verification theorem, and optimal execution on
-discrete-time control over the library's `Market`. A cell can also be dense for empirical work
-the library does not formalise. The next step is a literature trail per cell (milestone 4 of the
+above), portfolio problems with consumption or constraints on the verification theorem, and optimal
+execution on discrete-time control over the library's `Market`. A cell can also be dense for
+empirical work the library does not formalise. The next step is a literature trail per cell (milestone 4 of the
 spec), before any issue is opened.
 
 ## What stays out

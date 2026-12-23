@@ -155,6 +155,7 @@ import MathFinLib.Choice.Portfolio.SingleIndexModel
 import MathFinLib.Choice.Portfolio.TwoFundSeparation
 import MathFinLib.Choice.Portfolio.ArbitragePricingTheory
 import MathFinLib.Choice.Portfolio.ConvexQPKKT
+import MathFinLib.Choice.Portfolio.MertonPortfolio
 import MathFinLib.Choice.Utility.VonNeumannMorgenstern
 import MathFinLib.Insurance.AnnuityValue
 import MathFinLib.Insurance.EsscherPremium
@@ -306,6 +307,7 @@ import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 import MathFinLib.Probability.Brownian.LevyCharacterization
 import MathFinLib.Probability.Brownian.MartingaleRepresentation
 import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
+import MathFinLib.Probability.Brownian.SDE.HJBVerification
 import MathFinLib.Probability.Dependence.Copula
 import MathFinLib.Probability.Dependence.HoeffdingCovariance
 import MathFinLib.Insurance.SurvivalUnification
@@ -4493,7 +4495,8 @@ attribute [blueprint "thm:kelly-criterion"
   Over $n$ repeated bets the growth is $n\,g$, with the same stationary fraction
   (`kelly_n_periods_deriv_at_kelly`). With $\log x \le x - 1$ the condition gives the global
   form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both
-  states (`kelly_log_le`). The continuous-time case is not proved
+  states (`kelly_log_le`). In continuous time with constant coefficients the best fraction for the
+  logarithm is in \ref{thm:merton-adapted-strategies}. That its wealth is a numéraire is not proved
   (`thm:log-optimal-numeraire`). -/)]
   MathFinLib.kellyGrowth_deriv_at_kelly
 
@@ -4533,6 +4536,52 @@ attribute [blueprint "thm:kelly-is-log-optimal"
   under the fair-odds pricing measure $q_+ = 1/(b+1)$, $q_- = b/(b+1)$, and
   $E_P[S_k(1)/W] = S_k(0)$ for the bond and the bet (price $0$). The market is complete. -/)]
   MathFinLib.kellyMarket_numeraire_portfolio
+
+attribute [blueprint "thm:hjb-verification"
+  (title := "Verification for the Hamilton–Jacobi–Bellman equation")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable",
+    "thm:ito-formula-predictable-coefficients"])
+  (statement := /-- Run $dX = b(t,X,u)\,dt + \sigma(t,X,u)\,dB$, with measurable coefficients and a
+  predictable control $u$, from $x$ at $t_0<T$ until the state leaves an open domain $D$ or until
+  $T$. The reward is $\int f\,dt$ until then plus $g$ at the end. Let $V$ be $C^{1,2}$ on an open set
+  that contains $[0,T)\times D$ and continuous up to the end, with
+  $\partial_tV + \sup_a(b\cdot\nabla V + \tfrac12\mathrm{tr}(\sigma\sigma^\top\nabla^2V) + f)\leq0$,
+  and $V\geq g$ where control ends. If $V$ plus the collected rewards has an integrable lower bound
+  along a control, its expected reward is at most $V(t_0,x)$. What the expression falls short of zero
+  along the control, integrated over time, has an expectation of at most the difference
+  (`lintegral_gap_le`). A control attains $V(t_0,x)$ if it makes the expression zero along its path,
+  collects $g=V$ at its end and has $\nabla V^\top\sigma$ in $L^2(dt\otimes P)$. So $V(t_0,x)$ is the
+  greatest expected reward over any class of controls with such lower bounds that contains it. -/)]
+  MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest
+
+attribute [blueprint "thm:merton-portfolio-fraction"
+  (title := "The Merton fraction")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- An investor with $U'(z)=z^{-\gamma}$, $\gamma>0$, that is power utility or, for
+  $\gamma=1$, the logarithm, holds the constant fraction $\pi$ of the wealth $w$ in a stock with the
+  return $m\,dt+\sigma\,dB$, $\sigma\neq0$, and the rest at the rate $r$. The expected utility after
+  the time $T$ is that of the sure wealth
+  $w\exp((r+\pi(m-r)-\tfrac12\gamma\sigma^2\pi^2)T)$ (`integral_utility_fractionWealth`). Over all
+  real $\pi$ it is greatest at $\pi^*=(m-r)/(\gamma\sigma^2)$ and at no other fraction. -/)]
+  MathFinLib.MertonPortfolio.isMaxOn_integral_utility_fractionWealth_iff
+
+attribute [blueprint "thm:merton-adapted-strategies"
+  (title := "Merton's portfolio problem over adapted strategies")
+  (uses := ["def:local-ito-pathwise-square-integrable", "thm:ito-formula-predictable-coefficients",
+    "thm:hjb-verification", "thm:merton-portfolio-fraction"])
+  (statement := /-- The investor of \ref{thm:merton-portfolio-fraction} may hold any predictable amount
+  $\varphi$ of finite energy in the stock, so that $dX=(rX+\varphi(m-r))\,dt+\sigma\varphi\,dB$, as
+  long as the wealth $X$ is never negative. For $\gamma\geq1$, where the utility tends to $-\infty$
+  at zero, the terminal wealth has to be positive. The greatest expected utility of $X_T$ is
+  $U(w\,e^{\kappa T})$ with $\kappa=r+(m-r)^2/(2\gamma\sigma^2)$, and the constant fraction $\pi^*$
+  attains it. Every optimal strategy has $\varphi=\pi^*X$ at almost all times
+  (`IsWealth.ae_eq_mertonFraction_mul`). The upper bound is that of \ref{thm:hjb-verification},
+  applied to the wealth plus a small bank deposit. For $0<\gamma<1$ and wealth that stays positive
+  the result is an instance of the whole theorem (`isGreatest_integral_reward_crraUtility`). A
+  portfolio with a nonnegative value that is self-financing in the sense of
+  \ref{def:self-financing-portfolio} is such a strategy
+  (`exists_isWealth_of_isSelfFinancingPortfolio`). -/)]
+  MathFinLib.MertonPortfolio.isGreatest_integral_utility
 
 -- ===== choice/trading: Strategic trading =====
 

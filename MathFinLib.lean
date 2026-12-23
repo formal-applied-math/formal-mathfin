@@ -334,6 +334,9 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 
 -- Feynman–Kac with a discount rate that depends on the state
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
+
+-- The verification theorem for the Hamilton–Jacobi–Bellman equation of a controlled diffusion
+public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
@@ -1492,6 +1495,8 @@ public import MathFinLib.Choice.Portfolio.BlackLittermanND
 public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 -- PSD-form Cauchy–Schwarz and the mean–standard-deviation tradeoff at a mean–variance KKT point
 public import MathFinLib.Choice.Portfolio.PosSemidefCauchySchwarz
+-- Merton's portfolio problem: the constant fraction is optimal among all adapted strategies
+public import MathFinLib.Choice.Portfolio.MertonPortfolio
 public import MathFinLib.Choice.Performance.Ratios
 public import MathFinLib.Choice.Performance.RatiosExtended
 public import MathFinLib.Choice.Performance.BacktestStatistics

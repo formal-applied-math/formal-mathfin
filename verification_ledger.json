@@ -1424,6 +1424,20 @@
       "input_hash": "329a1917cc42cb2341362d7f8f81565fada83c6ffcebd463e3288a4247f48fd4",
       "verified_at_commit": "4323d24"
     },
+    "mf-merton-adapted-strategies": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-23",
+      "elapsed_s": 5.2,
+      "input_hash": "3d68a030fadca40f531b73ef15ab06c8b8f1094f75129683ac815d6651440765",
+      "verified_at_commit": "1bdaab4d"
+    },
+    "mf-merton-fraction": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-23",
+      "elapsed_s": 4.5,
+      "input_hash": "47488556633afcedeee22a77dec47d118cde9730a84610cdae518c2bb6b1002a",
+      "verified_at_commit": "1bdaab4d"
+    },
     "mf-merton-series-eq-fourier-price": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-23",
@@ -2494,6 +2508,13 @@
       "elapsed_s": 3.4,
       "input_hash": "a6792fd9c3cbef48f4f4d6771274c216d6f5599d06f8b59636d5ef17e4eaac7e",
       "verified_at_commit": "fb97b38b"
+    },
+    "sc-hjb-verification": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-23",
+      "elapsed_s": 3.6,
+      "input_hash": "9dbf824293ec04088e815b208c6624a061405d0f94db9639ab73027e96cd9d15",
+      "verified_at_commit": "1bdaab4d"
     },
     "sc-ito-formula-predictable-coefficients": {
       "benchmark_file": "stochastic_calculus.json",
