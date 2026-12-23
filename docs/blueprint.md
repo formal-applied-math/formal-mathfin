@@ -555,6 +555,7 @@ graph TD
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
   varianceSwapJumpBias["The variance swap strip and the jump bias"]:::proved
   vectorMarketPricingLaw["One pricing law in a market driven by several Brownian motions"]:::proved
+  yamadaWatanabeStrong["Pathwise uniqueness makes every solution a strong one"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
   americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
@@ -564,16 +565,19 @@ graph TD
   bsCallWealth["The admissible wealth process for a Black–Scholes call"]:::proved
   bsDiscountedStock["Discounted Black–Scholes stock"]:::proved
   dcfMilesEzzellContinuation["The Miles–Ezzell correction on the discounted continuation"]:::proved
+  diffusionPriceInvariance["The price depends on the equation and not on the driver"]:::proved
   finiteOptionalDecomposition["Optional decomposition on a finite state space"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
   hjmDriftCondition["HJM drift condition"]:::proved
   itoFormulaFamilyC12["Itô's formula for $C^{1,2}$ functions of a family state"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
   sabrRightTailCorrection["SABR right tail: the $k^{3/2}$ correction"]:::proved
+  yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
   bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
   discreteHedgeExpectedShortfall["Expected shortfall of a discretely rebalanced delta hedge"]:::proved
   sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
+  sdeLipschitzUniqueLaw["One law of the solution for Lipschitz coefficients"]:::proved
   discountedPricingEquationMartingale["A bounded solution of the pricing equation discounts to a martingale up to maturity"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
@@ -2591,6 +2595,13 @@ graph TD
   pricingMeasure --> vectorMarketPricingLaw
   isometryExtension --> vectorMarketPricingLaw
   vectorMartingaleLawUnique --> vectorMarketPricingLaw
+  brownianFamily --> yamadaWatanabeStrong
+  brownianMotion --> yamadaWatanabeStrong
+  commonFiltrationItoIntegral --> yamadaWatanabeStrong
+  fullHorizonItoIntegral --> yamadaWatanabeStrong
+  localItoPathwiseSquareIntegrable --> yamadaWatanabeStrong
+  sdePathwiseUniqueness --> yamadaWatanabeStrong
+  isometryExtension --> yamadaWatanabeStrong
   americanPrice --> americanPutBoundaryConvex
   americanPutFreeBoundaryProblem --> americanPutBoundaryConvex
   americanPutValue --> americanPutBoundaryConvex
@@ -2754,6 +2765,18 @@ graph TD
   dcfAdjustedContinuation --> dcfMilesEzzellContinuation
   dcfFundamentalRecursion --> dcfMilesEzzellContinuation
   dcfFundamentalResidual --> dcfMilesEzzellContinuation
+  brownianFamily --> diffusionPriceInvariance
+  brownianMotion --> diffusionPriceInvariance
+  commonFiltrationItoIntegral --> diffusionPriceInvariance
+  contract --> diffusionPriceInvariance
+  contractValue --> diffusionPriceInvariance
+  fullHorizonItoIntegral --> diffusionPriceInvariance
+  localItoPathwiseSquareIntegrable --> diffusionPriceInvariance
+  market --> diffusionPriceInvariance
+  pricingFunctional --> diffusionPriceInvariance
+  sdeUniquenessInLaw --> diffusionPriceInvariance
+  sdeWeakSolution --> diffusionPriceInvariance
+  isometryExtension --> diffusionPriceInvariance
   emm --> finiteOptionalDecomposition
   finiteGainPricing --> finiteOptionalDecomposition
   dynamicSuperhedgeAttainment --> finiteOptionalDecomposition
@@ -2810,6 +2833,15 @@ graph TD
   isometryExtension --> sabrRightTailCorrection
   itoFormulaFamilyLocalEnergy --> sabrRightTailCorrection
   stateEquationComparison --> sabrRightTailCorrection
+  brownianFamily --> yamadaWatanabe
+  brownianMotion --> yamadaWatanabe
+  commonFiltrationItoIntegral --> yamadaWatanabe
+  fullHorizonItoIntegral --> yamadaWatanabe
+  localItoPathwiseSquareIntegrable --> yamadaWatanabe
+  sdePathwiseUniqueness --> yamadaWatanabe
+  sdeUniquenessInLaw --> yamadaWatanabe
+  sdeWeakSolution --> yamadaWatanabe
+  isometryExtension --> yamadaWatanabe
   blackScholesLaw --> bsArbitrageFreePrice
   brownianFamily --> bsArbitrageFreePrice
   brownianMotion --> bsArbitrageFreePrice
@@ -2882,6 +2914,19 @@ graph TD
   itoFormulaFamilyLocalEnergy --> sabrFarDigital
   sabrRightTailCorrection --> sabrFarDigital
   stateEquationComparison --> sabrFarDigital
+  brownianFamily --> sdeLipschitzUniqueLaw
+  brownianMotion --> sdeLipschitzUniqueLaw
+  brownianNaturalFiltration --> sdeLipschitzUniqueLaw
+  commonFiltrationItoIntegral --> sdeLipschitzUniqueLaw
+  fullHorizonItoIntegral --> sdeLipschitzUniqueLaw
+  localItoPathwiseSquareIntegrable --> sdeLipschitzUniqueLaw
+  sdePathwiseUniqueness --> sdeLipschitzUniqueLaw
+  sdeUniquenessInLaw --> sdeLipschitzUniqueLaw
+  sdeWeakSolution --> sdeLipschitzUniqueLaw
+  doobMaximalInequality --> sdeLipschitzUniqueLaw
+  isometryExtension --> sdeLipschitzUniqueLaw
+  sdeLipschitzSolution --> sdeLipschitzUniqueLaw
+  yamadaWatanabe --> sdeLipschitzUniqueLaw
   brownianFamily --> discountedPricingEquationMartingale
   brownianMotion --> discountedPricingEquationMartingale
   commonFiltrationItoIntegral --> discountedPricingEquationMartingale
@@ -3565,6 +3610,7 @@ graph TD
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
 | `thm:variance-swap-jump-bias` The variance swap strip and the jump bias | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-swap-jump-bias%22%20in%3Abody) |
 | `thm:vector-market-pricing-law` One pricing law in a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-market-pricing-law%22%20in%3Abody) |
+| `thm:yamada-watanabe-strong` Pathwise uniqueness makes every solution a strong one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe-strong%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
@@ -3574,16 +3620,19 @@ graph TD
 | `thm:bs-call-wealth` The admissible wealth process for a Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call-wealth%22%20in%3Abody) |
 | `thm:bs-discounted-stock` Discounted Black–Scholes stock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-discounted-stock%22%20in%3Abody) |
 | `thm:dcf-miles-ezzell-continuation` The Miles–Ezzell correction on the discounted continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-miles-ezzell-continuation%22%20in%3Abody) |
+| `thm:diffusion-price-invariance` The price depends on the equation and not on the driver | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiffusion-price-invariance%22%20in%3Abody) |
 | `thm:finite-optional-decomposition` Optional decomposition on a finite state space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-optional-decomposition%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
 | `thm:ito-formula-family-c12` Itô's formula for $C^{1,2}$ functions of a family state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-c12%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
 | `thm:sabr-right-tail-correction` SABR right tail: the $k^{3/2}$ correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
+| `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
 | `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
 | `thm:discrete-hedge-expected-shortfall` Expected shortfall of a discretely rebalanced delta hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedge-expected-shortfall%22%20in%3Abody) |
 | `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
+| `thm:sde-lipschitz-unique-law` One law of the solution for Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-unique-law%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |

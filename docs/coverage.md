@@ -443,6 +443,44 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Yamada–Watanabe theorem, and prices in a diffusion model (2026-12-23)
+
+Four `full` entries. In benchmarks/stochastic_calculus.json: `sc-yamada-watanabe-uniqueness-in-law`,
+`sc-yamada-watanabe-strong-solution` and `sc-sde-lipschitz-unique-law`. In
+benchmarks/no_arbitrage.json: `mf-weak-solution-price-invariance`. Modules
+`Probability/Brownian/Ito/Filtered/LocalItoTransport`, `Probability/Brownian/PathFiltration`,
+`Probability/Dependence/Compatible`, `Probability/Dependence/PathwiseUniqueness`,
+`Probability/Brownian/DrivenLaw`, `Probability/Brownian/SDE/YamadaWatanabe` and
+`Pricing/DiffusionMarket`.
+
+These are textbook theorems, and the proof is that of Kurtz (2014). For the equation
+`dX = b(t, X) dt + σ(t, X) dB` with jointly measurable coefficients such that along every continuous
+path `b` is integrable and `σ` square integrable in time on bounded intervals
+(`IsPathIntegrableCoeff`), and among the solutions with paths in a Borel set `𝒞`:
+
+- Pathwise uniqueness implies uniqueness in law (`SDEPathwiseUniqueOn.sdeUniqueInLawOn`).
+- Pathwise uniqueness holds if and only if, for each law of the start, one measurable `F` gives
+  `X = F (X₀, B)` for every solution whose start has that law (`sdePathwiseUniqueOn_iff`). The map is
+  adapted up to null sets (`SDEPathwiseUniqueOn.exists_solutionMap`).
+- With pathwise uniqueness, a solution on some space gives one on every filtered space that has the
+  null sets at time zero (`SDEPathwiseUniqueOn.exists_solvesSDE`).
+- With pathwise uniqueness, two solutions for one `B` agree also when each is adapted to a filtration
+  of its own (`SDEPathwiseUniqueOn.ae_eq_of_filtrations`), which is the uniqueness of Karatzas and
+  Shreve, Definition 5.3.2.
+
+For Lipschitz coefficients each law of the start gives exactly one law of the solution
+(`IsLipschitzCoeff.existsUnique_isWeakSolutionLaw`). In a market whose assets and numéraire are
+functions of a state that solves an equation with uniqueness in law, the price of a contract that
+pays at fixed dates does not depend on the space or on the driver
+(`Market.price_eq_of_sdeUniqueInLawOn`).
+
+Difference from the usual statement: it asks for the integrability of the coefficients along the
+solutions only. Coefficients that are bounded on bounded sets of times and states satisfy the
+condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved: one solution map for all
+starts at once, the martingale problem, the Markov property, and uniqueness in law for the Heston
+model. The pathwise uniqueness of the Heston state (`heston_unique_common`) is for a fixed start and
+square-integrable integrands, and is not yet in the form `SDEPathwiseUniqueOn`.
+
 ### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
 
 Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
@@ -476,9 +514,9 @@ conditions, the integrands are admissible on every path and not almost surely, a
 drivers are continuous. Pathwise uniqueness is for two solutions on one filtration, as in Revuz and
 Yor; Definition 5.3.2 of Karatzas and Shreve allows two.
 
-Not proved: that pathwise uniqueness implies uniqueness in law, uniqueness in law for Lipschitz
-coefficients, the Markov property, local Lipschitz conditions. Existence uses the null sets; whether
-it can fail without them is not treated.
+Not proved in these entries: uniqueness in law, for which see the Yamada–Watanabe entries of the same
+date, the Markov property, local Lipschitz conditions. Existence uses the null sets; whether it can
+fail without them is not treated.
 
 ### The right tail of absorbed SABR (2026-12-23)
 

@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
+public import BrownianMotion.Gaussian.BrownianMotion
 public import Mathlib.Probability.Independence.InfinitePi
 
 /-!
@@ -21,6 +22,9 @@ random variable with any given law that is known at time zero.
 * `exists_isBrownianFamily`: a space with a Brownian family, for each index type.
 * `isPreBrownianReal_map_iff`, `iIndepFun_map_iff`: the two notions depend only on the law.
 * `exists_isBrownianFamily_start`: a space with a Brownian family and a start with a given law.
+* `IsBrownianFamily.map`: a Brownian family that factors through a map is one for the image measure.
+* `IsBrownianFamily.map_prodMk_eq`: the joint law of a variable that is known at time zero and of
+  the paths of a Brownian family.
 
 ## Tags
 
@@ -202,5 +206,75 @@ theorem exists_isBrownianFamily_start (J : Type v) {E : Type u} [MeasurableSpace
     (measurePreserving_fst (μ := μ₀) (ν := Q)).map_eq⟩
   exact (comap_measurable (Prod.fst : E × Ω' → E)).mono
     (le_sup_right (a := jointNatFiltration hWm' 0)) le_rfl
+
+/-! ### Image of a family, and its law -/
+
+namespace FilteredIto.CommonNoise.IsBrownianFamily
+
+variable {Ω Ω' J : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω}
+  {P' : Measure Ω'} {Φ : Ω → Ω'} {ℱ : Filtration ℝ≥0 mΩ} {ℱ' : Filtration ℝ≥0 mΩ'}
+  {B : J → ℝ≥0 → Ω → ℝ} {B' : J → ℝ≥0 → Ω' → ℝ}
+
+/-- The measure of a Brownian family is a probability measure. -/
+theorem isProbabilityMeasure (h : IsBrownianFamily B ℱ P) : IsProbabilityMeasure P :=
+  h.paths_independent.isProbabilityMeasure
+
+/-- Each time of each component is a random variable. -/
+theorem measurable (h : IsBrownianFamily B ℱ P) (j : J) (t : ℝ≥0) : Measurable (B j t) :=
+  (h.adapted j t).measurable.mono (ℱ.le t) le_rfl
+
+/-- A Brownian family that factors through `Φ` is a Brownian family for the image measure. The
+filtration there may be any that `Φ` pulls back into the given one. -/
+theorem map (h : IsBrownianFamily (fun j t ω ↦ B' j t (Φ ω)) ℱ P) (hΦ : Measurable Φ)
+    (hℱ : ∀ t, Measurable[ℱ t, ℱ' t] Φ) (hB' : ∀ j, StronglyAdapted ℱ' (B' j)) :
+    IsBrownianFamily B' ℱ' (P.map Φ) where
+  law j := (isPreBrownianReal_map_iff hΦ fun t ↦ ((hB' j t).mono (ℱ'.le t)).measurable).2 (h.law j)
+  adapted := hB'
+  paths_independent := (iIndepFun_map_iff hΦ fun j ↦ measurable_pi_iff.2 fun t ↦
+    ((hB' j t).mono (ℱ'.le t)).measurable).2 h.paths_independent
+  future_independent s := by
+    have hm : Measurable fun ω j u ↦ B' j (s + u) ω - B' j s ω :=
+      measurable_pi_iff.2 fun j ↦ measurable_pi_iff.2 fun u ↦
+        ((hB' j _).mono (ℱ'.le _)).measurable.sub ((hB' j _).mono (ℱ'.le _)).measurable
+    rw [Indep_iff]
+    rintro A _ hA ⟨C, hC, rfl⟩
+    rw [Measure.map_apply hΦ ((ℱ'.le s _ hA).inter (hm hC)), Measure.map_apply hΦ (ℱ'.le s _ hA),
+      Measure.map_apply hΦ (hm hC)]
+    exact (Indep_iff _ _ _).1 (h.future_independent s) _ _ (hℱ s hA) ⟨C, hC, rfl⟩
+
+/-- A Brownian family starts from zero. -/
+theorem ae_zero_eq_zero [Countable J] (h : IsBrownianFamily B ℱ P) : ∀ᵐ ω ∂P, ∀ j, B j 0 ω = 0 :=
+  ae_all_iff.2 fun j ↦ (h.law j).eval_zero_ae_eq_zero
+
+/-- The joint law of all paths of a Brownian family. -/
+theorem map_paths_eq (h : IsBrownianFamily B ℱ P) :
+    P.map (fun ω j t ↦ B j t ω) = Measure.infinitePi fun _ ↦ gaussianLimit := by
+  have hm (j : J) : Measurable fun ω t ↦ B j t ω := measurable_pi_iff.2 (h.measurable j)
+  rw [h.paths_independent.map_fun_eq_infinitePi_map₀ (measurable_pi_iff.2 hm).aemeasurable]
+  congr with j : 1
+  exact ((h.law j).hasLaw_gaussianLimit (hm j).aemeasurable).map_eq
+
+/-- What is known at time zero is independent of all paths. -/
+theorem indepFun_paths_of_measurable_zero [Countable J] {E : Type*} {mE : MeasurableSpace E}
+    (h : IsBrownianFamily B ℱ P) {ξ : Ω → E} (hξ : Measurable[ℱ 0] ξ) :
+    IndepFun ξ (fun ω j t ↦ B j t ω) P := by
+  have h' : IndepFun ξ (fun ω j u ↦ B j (0 + u) ω - B j 0 ω) P := by
+    rw [IndepFun_iff_Indep]
+    exact indep_of_indep_of_le_left (h.future_independent 0) hξ.comap_le
+  refine h'.congr .rfl ?_
+  filter_upwards [h.ae_zero_eq_zero] with ω hω
+  simp [hω]
+
+/-- The joint law of a variable that is known at time zero and of all paths. -/
+theorem map_prodMk_eq [Countable J] {E : Type*} {mE : MeasurableSpace E}
+    (h : IsBrownianFamily B ℱ P) {ξ : Ω → E} (hξ : Measurable[ℱ 0] ξ) :
+    P.map (fun ω ↦ (ξ ω, fun j t ↦ B j t ω)) =
+      (P.map ξ).prod (Measure.infinitePi fun _ ↦ gaussianLimit) := by
+  have := h.isProbabilityMeasure
+  rw [(indepFun_iff_map_prod_eq_prod_map_map (hξ.mono (ℱ.le 0) le_rfl).aemeasurable
+    (measurable_pi_iff.2 fun j ↦ measurable_pi_iff.2 (h.measurable j)).aemeasurable).1
+    (h.indepFun_paths_of_measurable_zero hξ), h.map_paths_eq]
+
+end FilteredIto.CommonNoise.IsBrownianFamily
 
 end MathFinLib
