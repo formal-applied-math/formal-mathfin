@@ -1390,6 +1390,9 @@ public import MathFinLib.Risk.Credit.VasicekIRB
 public import MathFinLib.Risk.Credit.FinitePool
 -- LHP tranche expected loss: the Vasicek (2002) stop-loss closed form and the finite-pool limit
 public import MathFinLib.Risk.Credit.TrancheLoss
+-- LHP expected losses are strictly monotone in the asset correlation:
+-- Plackett's identity and the compound regimes
+public import MathFinLib.Risk.Credit.CorrelationMonotonicity
 -- The loss distribution implied by the tranche strip: equal leg values give one loss law
 public import MathFinLib.Risk.Credit.TrancheStrip
 public import MathFinLib.Risk.SACCRExposure
