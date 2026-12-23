@@ -714,8 +714,9 @@ theorem mul_exp_le_integral_call_expAtomLaw {K : ℝ}
       (integral_nonneg (f := fun y : ℝ ↦ max (y - K) 0) fun _ ↦ le_max_right _ _)] at h2
 
 /-- **`expAtomLaw` is the exponential tilt of the unweighted atomic measure**: the count of the
-atoms `∑ₙ dirac (x n)` tilted by `−w` (`Measure.tilted`), for a measurable scale with summable
-masses. The tilt normalises the masses `exp (−w (x n))` by their total, which is the normalisation
+atoms `∑ₙ dirac (x n)` tilted by `−w` (`Measure.tilted`), for atoms whose scale grows past every
+integer (`(n : ℝ) + 1 ≤ w (x n)`, which makes the masses summable). The tilt normalises the
+masses `exp (−w (x n))` by their total, which is the normalisation
 the mixture law performs with Dirac masses. -/
 theorem expAtomLaw_eq_tilted {w : ℝ → ℝ} (hw : Measurable w) (x : ℕ → ℝ)
     (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :

@@ -90,7 +90,8 @@ Every law `ρ` on the nonnegative reals with a finite mean and unbounded support
 (`Market.exists_isStockPriceModel_map_asset_eq`). The market, `Market.ofLaw`, is on the plane under
 `ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`: the positive part of the first coordinate is the
 value at `T`, the time at which it is revealed is the second coordinate where that lies in
-`(0, T]` and `T` elsewhere, and the quote is the discounted mean of `ρ`. So the asset starts at
+`(0, T]` and `T` elsewhere, and the quote is the discounted mean of `ρ`'s positive part.
+So the asset starts at
 the quote and is nonnegative in every scenario, not only almost surely. The call of maturity `t`
 struck at `K` pays a positive amount where the value is revealed by `t` and exceeds
 `K e^{r(T−t)}`, an event of probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
@@ -103,7 +104,8 @@ struck at `K` pays a positive amount where the value is revealed by `t` and exce
   before, with the money-market numéraire at the rate `r`.
 * `Market.ofLaw`: the market of a law — the revealed market on the plane of a value and an
   independent clock, its value the discounted positive part of the first coordinate revealed at
-  the time read on the second, quoted at the discounted mean of the law before.
+  the time read on the second, quoted at the discounted mean of the law's positive part
+  before.
 
 ## Main results
 
@@ -736,7 +738,8 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
 /-- **The market of a law**: on the plane of a value and an independent clock, the revealed market
 whose value is the discounted positive part `e^{−rT} x⁺` of the first coordinate, revealed at the
 time read on the second coordinate where that lies in `(0, T]` and `T` elsewhere, and quoted at
-the discounted mean of `ρ` before. At `isStockPriceModel_ofLaw` it is a stock-price model at the
+the discounted mean of `ρ`'s positive part before. At `isStockPriceModel_ofLaw` it is a
+stock-price model at the
 rate `r`, and `exists_isStockPriceModel_map_asset_eq` realises a law with finite mean and
 unbounded support as the law at `T` of its asset. -/
 noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit (ℝ × ℝ) :=
@@ -748,9 +751,9 @@ noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit
     (∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ) r
 
 /-- **The market of a law is a stock-price model.** For a probability law `ρ` on the line with
-`x ≥ 0` for `ρ`-almost every `x`, a finite mean and `ρ (K, ∞) ≠ 0` for every `K`, a rate `r` and
-a date `T > 0`, `Market.ofLaw ρ r T` is a stock-price model at the rate `r` under `ρ ⊗ ν`, with
-`ν` the uniform law on `(0, T]`, and the initial price the discounted mean of `ρ`, which is its
+a finite mean and `ρ (K, ∞) ≠ 0` for every `K`, a rate `r` and a date `T > 0`, `Market.ofLaw ρ r
+T` is a stock-price model at the rate `r` under `ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`,
+and the initial price the discounted mean of the positive part `e^{−rT} x⁺`, which is its
 quote. This is the stock-price-model component of `exists_isStockPriceModel_map_asset_eq`. -/
 theorem isStockPriceModel_ofLaw (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
     (hint : Integrable (fun x : ℝ ↦ x) ρ) (hsupp : ∀ K, ρ (Set.Ioi K) ≠ 0)

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
@@ -40,9 +40,13 @@ Throughout, the scale `w` is nondecreasing on `(0, ∞)`, the atoms are positive
   `w (x n)` tends to infinity, so every tail integral at an exponent `q ≥ 0` above `1 + c` is
   infinite (`lintegral_tail_expSpreadLaw_eq_top`).
 
-Together: for positive widths that satisfy both conditions with one `c`, on a scale that is
-nonnegative on `(0, ∞)` and gains a vanishing fraction of its height over each interval, the tail
-index of the spread law is `min (p̂, 1 + c)` (`tailExpMomentIndex_expSpreadLaw_eq_min`). Widths
+Together: for positive widths on a scale that is nonnegative on `(0, ∞)` and gains a vanishing
+fraction of its height over each interval, the tail index of the spread law is the smaller of
+the tail index `p̂` of the atoms and `1 + λ`, where `λ` is the `liminf` of
+`−log (δ n) / w (x n)`, the exponential rate at which the widths decay along the atoms
+(`tailExpMomentIndex_expSpreadLaw_eq_liminf`). At an exact rate `λ = c`, positive widths that
+satisfy both conditions above with that `c` give the tail index `min (p̂, 1 + c)`
+(`tailExpMomentIndex_expSpreadLaw_eq_min`). Widths
 eventually below a multiple and frequently above a positive multiple of `exp (−c · w (x n))`
 satisfy both (`eventually_le_exp_of_eventually_le_mul_exp`,
 `frequently_exp_le_of_frequently_mul_exp_le`). At `c = 0` the second condition is that the widths
@@ -85,6 +89,7 @@ tripling scale.
 * `tailExpMomentIndex_expSpreadLaw_le`, `lintegral_tail_expSpreadLaw_lt_top`,
   `min_le_tailExpMomentIndex_expSpreadLaw`, `mul_le_lintegral_call_expSpreadLaw`,
   `lintegral_tail_expSpreadLaw_eq_top`, `tailExpMomentIndex_expSpreadLaw_le_ofReal`,
+  `tailExpMomentIndex_expSpreadLaw_eq_liminf`,
   `tailExpMomentIndex_expSpreadLaw_eq_min`,
   `tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`,
   `tailExpMomentIndex_expSpreadLaw_le_one`, `tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex`:

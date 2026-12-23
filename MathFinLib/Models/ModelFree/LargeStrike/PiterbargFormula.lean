@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
@@ -128,8 +128,8 @@ available.
 * `TriplingScale.limsup_impliedVol_spreadLaw`: when the asset at `T > 0` has the law
   `spreadLaw c`, `c ≥ 0`, under a pricing measure up to `T` in a market with the money-market
   numéraire, the `limsup` is `1 / √(2 T · min (3, 1 + c))`.
-* `PiterbargCounterexample`: the counterexample as one object — a law and a scale with the
-  fourteen properties of the statement of record as fields.
+* `PiterbargCounterexample`: the counterexample as one object — the law and the scale as
+  data fields, and the twelve properties of the statement of record as fields.
 * `exists_not_piterbargFormula`: the statement of record, `Nonempty PiterbargCounterexample`.
   There are a probability law with a
   density, all moments finite and unbounded support, and a continuous, strictly increasing scale
