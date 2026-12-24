@@ -495,22 +495,24 @@ log-strike where the two raw SVI total variances agree is a real root of the exp
 (`natDegree_crossingQuartic_le`), so two slices whose quartic is not the zero polynomial cross
 in at most four points (`crossing_encard_le_four`, bounded through
 `Polynomial.ncard_rootSet_le`). When the quartic has no real root the slices never meet, the
-continuous variance difference keeps one sign, and a dominance witness at a single log-strike
-fixes it everywhere (`variance_le_of_eval_crossingQuartic_ne`, by the intermediate value
-theorem). For butterfly-free slices — the slices the market realisation realises — the order
-lifts to the SVI-smiled call prices (`bsSmile_le_of_eval_crossingQuartic_ne`) and to the
-realised markets: the two slices are realised by markets with unit numéraire and forward one
-whose call prices at maturity one are ordered at every positive strike
-(`exists_market_call_le_of_eval_crossingQuartic_ne`), through
+continuous variance difference keeps one strict sign, and a dominance witness at a single
+log-strike fixes it everywhere (`variance_lt_of_eval_crossingQuartic_ne`, by the intermediate value
+theorem). For butterfly-free slices — the slices the market realisation realises — the strict
+order lifts to the SVI-smiled call prices (`bsSmile_lt_of_eval_crossingQuartic_ne`) and to the
+realised markets: the two slices are realised by markets with unit numéraire and forward one,
+and at every positive strike the call at maturity one is worth strictly more in the second
+(`exists_market_call_lt_of_eval_crossingQuartic_ne`), through
 `SVI.exists_market_of_butterflyFreeFormula` and the strict monotonicity of the total-variance
 call.
 
 The no-root condition is sufficient and not necessary (the paper's Remark 3.1).
 `MathFinLibExamples/Applications/RaisedSmile.lean` lifts a slice with `b > 0` and `σ > 0` by a
 constant `c > 0`: the two slices never meet, and the quartic has a real root exactly when
-`c ≥ 2bσ`.
+`c ≥ 2bσ`. The same file proves the smiles `a + √(k² + 1)` free of butterfly arbitrage for `a ≥ 4`
+and applies the market form to `a = 4` and `a = 5` with nothing assumed
+(`exists_markets_unitSmile`).
 
-Not proved: butterfly-freeness, which the market form assumes of both slices; the polynomial-sign
+Not proved: butterfly-freeness of general slices, which the market form assumes; the polynomial-sign
 engine that would decide the no-root condition on given parameters is not wired in. One `full`
 entry is added to `volatility_smile.json`.
 

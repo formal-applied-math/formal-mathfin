@@ -24,11 +24,11 @@ crossing `k` is a real root of the quartic `crossingQuartic p q`. A quartic has 
 real roots, so two slices cross in at most four points whenever their quartic is not the zero
 polynomial. When the quartic has no real root the slices do not intersect, so their variance
 difference keeps one sign, and one dominance witness fixes which: if the second slice's total
-variance is strictly above the first's at one log-strike, it is at least the first's at every
+variance is strictly above the first's at one log-strike, it is strictly above at every
 log-strike. For butterfly-free slices — the slices the market realisation realises — the order
 lifts to the smiled call prices and to the realised markets: there are markets with unit numéraire
-and forward one realising the two slices, and the two markets' call prices at maturity one are
-ordered at every positive strike.
+and forward one realising the two slices, and at every positive strike the call at maturity one is
+worth strictly more in the second market.
 
 ## Main definitions
 
@@ -44,11 +44,12 @@ ordered at every positive strike.
   their crossing quartic.
 * `natDegree_crossingQuartic_le`: the quartic has degree at most four.
 * `crossing_encard_le_four`: two slices whose quartic is nonzero cross in at most four points.
-* `variance_le_of_eval_crossingQuartic_ne`: no real root plus one dominance witness give the
-  variance order at every log-strike.
-* `bsSmile_le_of_eval_crossingQuartic_ne`: the same order for the SVI-smiled call prices.
-* `exists_market_call_le_of_eval_crossingQuartic_ne`: butterfly-free slices under these
-  conditions are realised by markets whose call prices are ordered at every positive strike.
+* `variance_lt_of_eval_crossingQuartic_ne`: no real root plus one dominance witness give the
+  strict variance order at every log-strike.
+* `bsSmile_lt_of_eval_crossingQuartic_ne`: the same strict order for the SVI-smiled call prices.
+* `exists_market_call_lt_of_eval_crossingQuartic_ne`: butterfly-free slices under these
+  conditions are realised by markets whose call prices are strictly ordered at every positive
+  strike.
 
 The no-root condition is sufficient, not necessary: a real root of the quartic can be spurious,
 introduced by the squarings (Gatheral and Jacquier's Remark 3.1).
@@ -128,44 +129,43 @@ theorem eval_crossingQuartic_of_variance_eq (p q : Params) {k : ℝ}
 
 /-- **No quartic root and one dominance witness order the slices everywhere.** If the crossing
 quartic has no real root the slices never meet, so their continuous variance difference keeps
-one sign; a dominance witness at one log-strike fixes the sign (Gatheral–Jacquier 2014,
+one strict sign; a dominance witness at one log-strike fixes the sign (Gatheral–Jacquier 2014,
 Lemma 3.3: the slices do not intersect). -/
-theorem variance_le_of_eval_crossingQuartic_ne (p q : Params)
+theorem variance_lt_of_eval_crossingQuartic_ne (p q : Params)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀)
-    (k : ℝ) : variance p k ≤ variance q k := by
-  by_contra hcon
-  have hlt : variance q k < variance p k := lt_of_not_ge hcon
+    (k : ℝ) : variance p k < variance q k := by
+  by_contra! hle
   have hne : ∀ x, variance q x - variance p x ≠ 0 := fun x hx ↦
     h x (eval_crossingQuartic_of_variance_eq p q
       (show variance p x = variance q x by linarith))
   have hmem : (0 : ℝ) ∈ Set.Icc (variance q k - variance p k)
       (variance q k₀ - variance p k₀) := ⟨by linarith, by linarith⟩
-  rcases le_total k k₀ with hle | hle
-  · obtain ⟨x, -, hx⟩ := intermediate_value_Icc hle
+  rcases le_total k k₀ with hk | hk
+  · obtain ⟨x, -, hx⟩ := intermediate_value_Icc hk
       ((variance_continuous q).sub (variance_continuous p) |>.continuousOn) hmem
     exact hne x hx
-  · obtain ⟨x, -, hx⟩ := intermediate_value_Icc' hle
+  · obtain ⟨x, -, hx⟩ := intermediate_value_Icc' hk
       ((variance_continuous q).sub (variance_continuous p) |>.continuousOn) hmem
     exact hne x hx
 
 /-- **No quartic root plus a dominance witness order the smiles.** The total-variance call is
-strictly increasing in total variance on the positive axis, so the variance order lifts to the
-SVI-smiled call prices at every positive strike wherever both slices' total variance is
-positive. -/
-theorem bsSmile_le_of_eval_crossingQuartic_ne (p q : Params)
+strictly increasing in total variance on the positive axis, so the strict variance
+order lifts to the SVI-smiled call prices at every positive strike when the lower slice's total
+variance is positive. -/
+theorem bsSmile_lt_of_eval_crossingQuartic_ne (p q : Params)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀)
-    (hv : ∀ k, 0 < variance p k) (hvq : ∀ k, 0 < variance q k) {K : ℝ} (hK : 0 < K) :
-    bsSmile p K ≤ bsSmile q K := by
+    (hv : ∀ k, 0 < variance p k) {K : ℝ} (hK : 0 < K) :
+    bsSmile p K < bsSmile q K := by
   rw [bsSmile, bsSmile]
-  exact ((strictMonoOn_totalVarianceCall hK one_pos).le_iff_le (hv _) (hvq _)).mpr
-    (variance_le_of_eval_crossingQuartic_ne p q h hw _)
+  have hlt := variance_lt_of_eval_crossingQuartic_ne p q h hw (Real.log K)
+  exact strictMonoOn_totalVarianceCall hK one_pos (hv _) ((hv _).trans hlt) hlt
 
 /-- **Gatheral–Jacquier's slice-crossing quartic in the market form.** Two butterfly-free raw
 SVI slices whose crossing quartic has no real root, with the second slice's total variance
 above the first's at one log-strike, are realised by markets with unit numéraire and forward
-one, and the two markets' call prices at maturity one are ordered at every positive strike
-(Gatheral–Jacquier 2014, Lemma 3.3, through the market realisation). -/
-theorem exists_market_call_le_of_eval_crossingQuartic_ne (p q : Params)
+one, and at every positive strike the call at maturity one is worth strictly more in the second
+market (Gatheral–Jacquier 2014, Lemma 3.3, through the market realisation). -/
+theorem exists_market_call_lt_of_eval_crossingQuartic_ne (p q : Params)
     (hb : butterflyFreeFormula.eval p = true) (hbq : butterflyFreeFormula.eval q = true)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀) :
     ∃ (M M' : Market Unit ℝ) (Q Q' : Measure ℝ),
@@ -175,14 +175,13 @@ theorem exists_market_call_le_of_eval_crossingQuartic_ne (p q : Params)
         M.price Q (.pay 1 (.obs () 1)) = 1 ∧ M'.price Q' (.pay 1 (.obs () 1)) = 1 ∧
         (∀ k > 0, M.price Q (europeanCall k 1) = bsSmile p k) ∧
         (∀ k > 0, M'.price Q' (europeanCall k 1) = bsSmile q k) ∧
-        ∀ K > 0, M.price Q (europeanCall K 1) ≤ M'.price Q' (europeanCall K 1) := by
+        ∀ K > 0, M.price Q (europeanCall K 1) < M'.price Q' (europeanCall K 1) := by
   obtain ⟨M, Q, hN, hA, hQ, hP, hC⟩ := exists_market_of_butterflyFreeFormula hb
   obtain ⟨M', Q', hN', hA', hQ', hP', hC'⟩ := exists_market_of_butterflyFreeFormula hbq
   have hvp : ∀ k, 0 < variance p k := ((butterflyFreeFormula_iff p).1 hb).2.2.2.1
-  have hvq : ∀ k, 0 < variance q k := ((butterflyFreeFormula_iff q).1 hbq).2.2.2.1
   refine ⟨M, M', Q, Q', hN, hN', hA, hA', hQ, hQ', hP, hP', hC, hC', fun K hK ↦ ?_⟩
   rw [hC K hK, hC' K hK]
-  exact bsSmile_le_of_eval_crossingQuartic_ne p q h hw hvp hvq hK
+  exact bsSmile_lt_of_eval_crossingQuartic_ne p q h hw hvp hK
 
 /-- The crossing quartic has degree at most four: it is built from quadratics by two
 squarings and one multiplication. -/

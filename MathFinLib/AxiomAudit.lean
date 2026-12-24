@@ -3225,8 +3225,8 @@ numéraire the unit account, so the rate is zero), and the futures price — def
 
 Gatheral–Jacquier 2014, Lemma 2.1: martingale calls rise with maturity; prices rise with
 maturity iff total variance does; the raw-SVI family form; and the slice-crossing quartic of two
-raw SVI slices (their Lemma 3.3), with the order of variances, calls and markets when it has no
-real root. -/
+raw SVI slices (their Lemma 3.3), with the strict order of variances, calls and markets when it
+has no real root. -/
 
 /-- info: 'MathFinLib.integral_posPart_sub_mono_of_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3256,19 +3256,19 @@ real root. -/
 #guard_msgs in
 #print axioms MathFinLib.SVI.crossing_encard_le_four
 
-/-- info: 'MathFinLib.SVI.variance_le_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SVI.variance_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFinLib.SVI.variance_le_of_eval_crossingQuartic_ne
+#print axioms MathFinLib.SVI.variance_lt_of_eval_crossingQuartic_ne
 
-/-- info: 'MathFinLib.SVI.bsSmile_le_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SVI.bsSmile_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFinLib.SVI.bsSmile_le_of_eval_crossingQuartic_ne
+#print axioms MathFinLib.SVI.bsSmile_lt_of_eval_crossingQuartic_ne
 
-/-- info: 'MathFinLib.SVI.exists_market_call_le_of_eval_crossingQuartic_ne' depends on axioms: [propext,
+/-- info: 'MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext,
  Classical.choice,
  Quot.sound] -/
 #guard_msgs in
-#print axioms MathFinLib.SVI.exists_market_call_le_of_eval_crossingQuartic_ne
+#print axioms MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne
 
 /-! ### SABR: the ATM limit, the backbone law, the ATM Black-76 price (2026-10-22)
 
