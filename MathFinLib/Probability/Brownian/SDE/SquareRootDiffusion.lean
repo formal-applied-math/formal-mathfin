@@ -186,7 +186,7 @@ theorem integrable_driftPath (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
   have hnorm (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
     rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
   have h1 := (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h (by
-    simpa only [hnorm] using (memLp_two_iff_lintegral hy.1).1 hy)
+    simpa only [hnorm] using (memLp_two_iff_lintegral hy.aestronglyMeasurable).1 hy)
   refine ⟨((stronglyAdapted_driftPath_of_isStronglyProgressive
     h.isStronglyPredictable.isStronglyProgressive t).mono (ℱ.le t)).aestronglyMeasurable, ?_⟩
   have h2 (ω : Ω) : ‖driftPath V t ω‖ₑ
@@ -209,6 +209,13 @@ theorem integrable_driftPath (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     lintegral_const, measure_univ, mul_one]
   exact ENNReal.mul_lt_top ENNReal.coe_lt_top (ENNReal.add_lt_top.2 ⟨ENNReal.one_lt_top,
     lt_top_iff_ne_top.2 h1⟩)
+
+/-- The integral `∫₀ᵗ V ds` is known at time `t`. -/
+theorem condExp_driftPath (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) {t : ℝ≥0} (ht : t ≤ T) :
+    μ[driftPath V t | ℱ t] = driftPath V t :=
+  condExp_of_stronglyMeasurable (ℱ.le t) (stronglyAdapted_driftPath_of_isStronglyProgressive
+    h.isStronglyPredictable.isStronglyProgressive t) (h.integrable_driftPath hBc hy ht)
 
 end IsSquareRootDiffusion
 

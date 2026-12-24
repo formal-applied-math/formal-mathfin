@@ -442,9 +442,9 @@ theorem IsSDESolution.isPicardStep {ι : Type*} {b : ℝ≥0 → (ι → ℝ) �
   ⟨hX.diffusion, hX.equation⟩
 
 /-- **Solutions of nearby equations are close.** On a fixed horizon and for fixed constants there
-is, for each `ε > 0`, a `c > 0` with this property. If two solutions from one start have one drift and
-the diffusion coefficients `σ` and `σ'` with `∑ⱼ (σⱼ(t, u) - σ'ⱼ(t, v))² ≤ A |u - v| + c`, and their
-distance has a finite second moment, then that moment is at most `ε`. -/
+is, for each `ε > 0`, a `c > 0` with this property. If two solutions from one start have one drift
+and the diffusion coefficients `σ` and `σ'` with `∑ⱼ (σⱼ(t, u) - σ'ⱼ(t, v))² ≤ A |u - v| + c`, and
+their distance has a finite second moment, then that moment is at most `ε`. -/
 theorem exists_forall_lintegral_runningSup_sub_sq_le (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T K A : ℝ≥0)
     {ε : ℝ≥0∞} (hε : ε ≠ 0) :

@@ -80,21 +80,6 @@ local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- **A Brownian motion is a Brownian family with one member** on its natural filtration: the
-future increments are independent of the natural σ-algebra (`shift_indep_natural`). -/
-theorem isBrownianFamily_natFiltration (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) :
-    IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ where
-  law _ := hB
-  adapted _ := MathFinLib.ItoIntegralL2.stronglyAdapted_natFiltration hBmeas
-  paths_independent := iIndepFun.of_subsingleton
-  future_independent s := by
-    refine indep_of_indep_of_le_right (MathFinLib.shift_indep_natural hB hBmeas s).symm ?_
-    have hg : Measurable (fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f) :=
-      measurable_pi_iff.2 fun _ ↦ measurable_id
-    exact le_of_eq_of_le (MeasurableSpace.comap_comp (f := fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f)
-      (g := fun ω (t : ℝ≥0) ↦ B (s + t) ω - B s ω)).symm (MeasurableSpace.comap_mono hg.comap_le)
-
 /-- The space-time state `(t, X_t)` of a process `X`. -/
 def sdeState (X : ℝ≥0 → Ω → ℝ) : Fin 2 → ℝ≥0 → Ω → ℝ := ![fun t _ ↦ (t : ℝ), X]
 
