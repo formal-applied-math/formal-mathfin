@@ -358,3 +358,15 @@ The present value of a class is the linear map `Contract.Static.pvₗ`.
 | `Contract.Static.pv` | `Contract.Static.pvₗ` |
 | `Contract.Static.pv_injective` | `Contract.Static.pvₗ_injective` |
 | `Contract.Static.pv_zero`, `pv_add`, `pv_smul`, `pv_neg`, `pv_sub` | `map_zero`, `map_add`, `map_smul`, `map_neg`, `map_sub` for `pvₗ`. |
+
+### The unit numéraire
+
+A market with unit numéraire is the money market at the rate zero. Results that took
+`hN : ∀ t ω, M.numeraire t ω = 1` take `hN : M.IsMoneyMarket 0`. From the earlier hypothesis it is
+`⟨fun t ω ↦ by simp [hN]⟩`, and `hN.numeraire_eq` gives the numéraire back as `Real.exp (0 * t)`.
+
+| Earlier API | Current API |
+|---|---|
+| `Market.IsMoneyMarket.of_numeraire_eq_one` | Removed. State the hypothesis as `M.IsMoneyMarket 0`. |
+| `Market.price_europeanCall_of_numeraire_eq_one`, `Market.price_europeanPut_of_numeraire_eq_one` | `Market.price_europeanCall_of_numeraire_exp` and `Market.price_europeanPut_of_numeraire_exp` at `r = 0`; `simpa using` removes the discount factor. |
+| `Market.IsPricingMeasure.integral_asset_pos` | `Market.IsPricingMeasure.integral_asset_pos_of_numeraire_exp` |
