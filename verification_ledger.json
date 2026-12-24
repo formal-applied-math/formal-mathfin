@@ -34,9 +34,9 @@
     "bm-exit-interval": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.2,
-      "input_hash": "69fd4b9abf1127dfbc6a295408cdb4c17fd17df088db0b74abdd5e37284874c5",
-      "verified_at_commit": "0d0246699"
+      "elapsed_s": 2.5,
+      "input_hash": "6417542469cb3c43a2c46eea85586d55b98645f6819e72ee5678c3c76c506e6b",
+      "verified_at_commit": "6de6e30f2"
     },
     "bm-first-passage-increments": {
       "benchmark_file": "brownian_motion.json",

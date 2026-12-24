@@ -141,13 +141,12 @@ lemma ae_stoppedProcess_mem_Icc (hB : IsBrownianReal X P) (hlo : lo < 0) (hhi : 
   exact mem_Icc_of_le_hittingAfter_compl_Ioo hc h0
     ((coe_untopA_min t _).le.trans (min_le_right _ _))
 
-variable [IsProbabilityMeasure P]
-
 /-- Optional stopping at the exit time: `X_τ` is integrable with mean zero. -/
 lemma integral_stoppedValue_exit (hB : IsBrownianReal X P) (hX : ∀ t, Measurable (X t))
     (hcont : ∀ ω, Continuous fun t ↦ X t ω) (hlo : lo < 0) (hhi : 0 < hi) :
     Integrable (stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0)) P ∧
       ∫ ω, stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0) ω ∂P = 0 := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   have hF := hB.toIsPreBrownianReal.isFilteredPreBrownian hX
   have h := (IsPreBrownianReal.isMartingale X _ P).integral_stoppedValue_of_bounded
     (fun ω ↦ (hcont ω).isCadlag.isRightContinuous)
@@ -174,6 +173,7 @@ lemma integral_comp_stoppedValue_exit (hB : IsBrownianReal X P)
     ∫ ω, f (stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0) ω) ∂P
       = f hi + (f lo - f hi)
         * P.real {ω | stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0) ω = lo} := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   set Y := stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0)
   have hA := hB.nullMeasurableSet_stoppedValue_eq_lower hX hcont hlo hhi
   have h : (fun ω ↦ f (Y ω)) =ᵐ[P]
@@ -200,6 +200,7 @@ theorem measureReal_stoppedValue_eq_lower (hB : IsBrownianReal X P) (hX : ∀ t,
 theorem measureReal_stoppedValue_eq_upper (hB : IsBrownianReal X P) (hX : ∀ t, Measurable (X t))
     (hcont : ∀ ω, Continuous fun t ↦ X t ω) (hlo : lo < 0) (hhi : 0 < hi) :
     P.real {ω | stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0) ω = hi} = -lo / (hi - lo) := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   have hne : lo ≠ hi := (hlo.trans hhi).ne
   set Y := stoppedValue X (hittingAfter X (Ioo lo hi)ᶜ 0) with hY
   have hA := hB.nullMeasurableSet_stoppedValue_eq_lower hX hcont hlo hhi
@@ -231,12 +232,11 @@ theorem integral_exitTime_Ioo (hB : IsBrownianReal X P) (hX : ∀ t, Measurable 
     (hcont : ∀ ω, Continuous fun t ↦ X t ω) (hlo : lo < 0) (hhi : 0 < hi) :
     Integrable (fun ω ↦ ((hittingAfter X (Ioo lo hi)ᶜ 0 ω).untopA : ℝ)) P ∧
       ∫ ω, ((hittingAfter X (Ioo lo hi)ᶜ 0 ω).untopA : ℝ) ∂P = -lo * hi := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval 0).isProbabilityMeasure
   have hF := hB.toIsPreBrownianReal.isFilteredPreBrownian hX
   set τ := hittingAfter X (Ioo lo hi)ᶜ 0
   have hτ : IsStoppingTime _ τ := isStoppingTime_hittingAfter_of_isClosed
     (fun t ↦ (hF.stronglyAdapted t).measurable) hcont isOpen_Ioo.isClosed_compl
-  -- the clock `n ∧ τ`
-  let c (n : ℕ) (ω : Ω) : ℝ := (min ((n : ℝ≥0) : WithTop ℝ≥0) (τ ω)).untopA
   have hrc (ω : Ω) : IsRightContinuous (X · ω) := (hcont ω).isCadlag.isRightContinuous
   have hbd (n : ℕ) : ∀ᵐ ω ∂P, ‖stoppedProcess X τ n ω ^ 2‖ ≤ max |lo| |hi| ^ 2 := by
     filter_upwards [hB.ae_stoppedProcess_mem_Icc hlo hhi n] with ω hω
@@ -248,10 +248,11 @@ theorem integral_exitTime_Ioo (hB : IsBrownianReal X P) (hX : ∀ t, Measurable 
   have hM := hF.squareSubTime_isMartingale
   have hMc (ω : Ω) : IsRightContinuous fun t ↦ X t ω ^ 2 - (t : ℝ) :=
     (((hcont ω).pow 2).sub NNReal.continuous_coe).isCadlag.isRightContinuous
-  have hci (n : ℕ) : Integrable (c n) P := by
+  have hci (n : ℕ) : Integrable (fun ω ↦ (exitCap n X (Ioo lo hi) ω : ℝ)) P := by
     refine ((hstop n).sub ((hM.stoppedProcess hMc hτ).integrable n)).congr (.of_forall fun ω ↦ ?_)
-    simp [c, stoppedProcess]
-  have hmean (n : ℕ) : ∫ ω, c n ω ∂P = ∫ ω, stoppedProcess X τ n ω ^ 2 ∂P := by
+    simp [exitCap, stoppedProcess, τ]
+  have hmean (n : ℕ) : ∫ ω, (exitCap n X (Ioo lo hi) ω : ℝ) ∂P
+      = ∫ ω, stoppedProcess X τ n ω ^ 2 ∂P := by
     have h := hM.integral_stoppedProcess hMc hτ n
     have h0 : ∫ ω, (X 0 ω ^ 2 - ((0 : ℝ≥0) : ℝ)) ∂P = 0 := by
       rw [integral_congr_ae (g := 0) (hB.eval_zero_ae_eq_zero.mono fun ω hω ↦ by simp [hω])]
@@ -272,20 +273,23 @@ theorem integral_exitTime_Ioo (hB : IsBrownianReal X P) (hX : ∀ t, Measurable 
     have : hi - lo ≠ 0 := by linarith
     field_simp
     ring
-  have hlim : Tendsto (fun n ↦ ∫ ω, c n ω ∂P) atTop (𝓝 (-lo * hi)) := by
+  have hlim : Tendsto (fun n : ℕ ↦ ∫ ω, (exitCap n X (Ioo lo hi) ω : ℝ) ∂P) atTop
+      (𝓝 (-lo * hi)) := by
     simp only [hmean, ← hsq]
     refine tendsto_integral_of_dominated_convergence (fun _ ↦ max |lo| |hi| ^ 2)
       (fun n ↦ (hstop n).aestronglyMeasurable) (integrable_const _) hbd ?_
     filter_upwards [hev] with ω hω
     refine tendsto_const_nhds.congr' (hω.mono fun n hn ↦ ?_)
     simp only [stoppedProcess, stoppedValue, hn]
-  have hmono : ∀ᵐ ω ∂P, Monotone fun n ↦ ENNReal.ofReal (c n ω) := .of_forall fun ω m n h ↦
-    ENNReal.ofReal_le_ofReal (NNReal.coe_le_coe.2 (WithTop.coe_le_coe.1 (by
-      rw [coe_untopA_min, coe_untopA_min]
+  have hmono : ∀ᵐ ω ∂P, Monotone fun n : ℕ ↦ ENNReal.ofReal (exitCap n X (Ioo lo hi) ω) :=
+    .of_forall fun ω m n h ↦ ENNReal.ofReal_le_ofReal (NNReal.coe_le_coe.2 (WithTop.coe_le_coe.1 (by
+      rw [coe_exitCap, coe_exitCap]
       exact min_le_min_right _ (WithTop.coe_le_coe.2 (Nat.cast_le.2 h)))))
-  have hclim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ c n ω) atTop (𝓝 ((τ ω).untopA : ℝ)) := by
+  have hclim : ∀ᵐ ω ∂P, Tendsto (fun n : ℕ ↦ (exitCap n X (Ioo lo hi) ω : ℝ)) atTop
+      (𝓝 ((τ ω).untopA : ℝ)) := by
     filter_upwards [hev] with ω hω
-    exact tendsto_const_nhds.congr' (hω.mono fun n hn ↦ by simp only [c, hn])
+    exact tendsto_const_nhds.congr' (hω.mono fun n hn ↦
+      congrArg (fun x : WithTop ℝ≥0 ↦ (x.untopA : ℝ)) hn.symm)
   have hl := lintegral_tendsto_of_tendsto_of_monotone
     (fun n ↦ (hci n).aemeasurable.ennreal_ofReal) hmono
     (hclim.mono fun ω h ↦ ENNReal.tendsto_ofReal h)

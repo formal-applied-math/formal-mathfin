@@ -51,8 +51,8 @@ namespace MathFinLib.Examples.StopLossTarget
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-  {X : ℝ≥0 → Ω → ℝ} {σ L G : ℝ}
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : ℝ≥0 → Ω → ℝ}
+  {σ L G : ℝ}
 
 /-- The gain at time `t` of a position with volatility `σ`. -/
 def gain (σ : ℝ) (X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ := σ * X t ω
