@@ -91,17 +91,10 @@ theorem rawRectangleExit_path_mem_ae (k h x : ℝ) {R : ℝ} (hR : 0 < R)
       ∀ s ≤ (rawRectangleExitRule k h x R δ).time ω,
         ((s : ℝ),brownian s ω) ∈ driverRectangle k h R δ := by
   filter_upwards [isBrownianReal_brownian.eval_zero_ae_eq_zero] with ω hω
-  let θ := rawRectangleExitRule k h x R δ
-  have hc := brownianLogState_continuous (k-h-1) (Real.sqrt 2) x ω
-  have hs : logState brownian (k-h-1) (Real.sqrt 2) x 0 ω ∈ Metric.ball x R := by
-    rw [Metric.mem_ball, Real.dist_eq]
-    simpa only [logState,NNReal.coe_zero,mul_zero,add_zero,hω,sub_self,abs_zero] using hR
-  refine ⟨exitCap_pos Metric.isOpen_ball hc hδ hs,?_⟩
-  intro s hst
-  refine ⟨s.coe_nonneg,by exact_mod_cast hst.trans (θ.le_horizon ω),?_⟩
-  have hb := Metric.mem_closedBall.1 (mem_of_le_exitCap hc Metric.isClosed_closedBall
-    Metric.ball_subset_closedBall (Metric.ball_subset_closedBall hs) hst)
-  rw [Real.dist_eq] at hb
+  obtain ⟨hpos, hb⟩ := canonicalRectangleExit_of_brownian_zero k h x hR hδ hω
+  refine ⟨hpos, fun s hst ↦ ⟨s.coe_nonneg,
+    by exact_mod_cast hst.trans ((rawRectangleExitRule k h x R δ).le_horizon ω), ?_⟩⟩
+  replace hb := hb s hst
   have he : logState brownian (k-h-1) (Real.sqrt 2) x s ω-x =
       (k-h-1)*(s : ℝ)+Real.sqrt 2*brownian s ω := by unfold logState; ring
   rwa [he] at hb

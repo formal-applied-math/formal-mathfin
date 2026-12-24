@@ -585,39 +585,38 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
       simp only [α]
       linear_combination (norm := (field_simp; ring)) (-(t : ℝ) * σ ^ 2 / 2) * hquad
     -- optional sampling at the bounded times `τ ∧ n`
-    let s (n : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ≥0 := (min (τ ω) n).untopA
+    let s (n : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ≥0 := exitCap n P (Ioi Sstar) ω
     have hs (n : ℝ≥0) (ω : ℝ≥0 → ℝ) : ((s n ω : ℝ≥0) : WithTop ℝ≥0) = min (τ ω) n := by
-      simp only [s]
-      rw [WithTop.untopA_eq_untop (ne_top_of_le_ne_top WithTop.coe_ne_top (min_le_right _ _)),
-        WithTop.coe_untop]
+      rw [min_comm, coe_exitCap, compl_Ioi]
     have hN0 : ∫ ω, N 0 ω ∂μ = 1 := by
       rw [integral_congr_ae (h0.mono fun ω hω ↦ show N 0 ω = 1 by simp [N, hω])]
       simp
     have hNs (n : ℝ≥0) : Integrable (fun ω ↦ N (s n ω) ω) μ ∧ ∫ ω, N (s n ω) ω ∂μ = 1 := by
       have hos := hN.stoppedValue_ae_eq_condExp_of_le_const'
-        (fun ω a ↦ (hNc ω).continuousAt.continuousWithinAt) (hτ.min_const n) (n := n)
-        (fun ω ↦ min_le_right _ _)
+        (fun ω a ↦ (hNc ω).continuousAt.continuousWithinAt)
+        (isStoppingTime_exitCap isOpen_Ioi hPad hPc n) (n := n)
+        (fun ω ↦ WithTop.coe_le_coe.2 (exitCap_le P (Ioi Sstar) ω))
       change (fun ω ↦ N (s n ω) ω) =ᵐ[μ] _ at hos
       refine ⟨integrable_condExp.congr hos.symm, ?_⟩
       rw [integral_congr_ae hos, integral_condExp, ← hN0]
       simpa only [setIntegral_univ] using
         (hN.setIntegral_eq (zero_le : (0 : ℝ≥0) ≤ n) MeasurableSet.univ).symm
     -- the path at and before the hitting time
-    have hge (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) (t : ℝ≥0) (ht : (t : WithTop ℝ≥0) ≤ τ ω) :
-        Sstar ≤ P t ω := by
-      rcases eq_or_ne t 0 with rfl | ht0
-      · exact hle.le.trans_eq (hP0 ω hω).symm
-      · exact mem_of_le_hittingAfter (s := Iic Sstar) (isClosed_Ici (a := Sstar))
-          (compl_Iic.trans_subset Ioi_subset_Ici_self) (hPc ω) (pos_iff_ne_zero.2 ht0) ht
-    have hat (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) {t : ℝ≥0} (ht : τ ω = t) : P t ω = Sstar :=
-      le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) (hge ω hω t ht.ge)
+    have hge (n : ℝ≥0) (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) : Sstar ≤ P (s n ω) ω :=
+      mem_of_le_exitCap (K := Ici Sstar) (hPc ω) isClosed_Ici Ioi_subset_Ici_self
+        (hle.le.trans_eq (hP0 ω hω).symm) le_rfl
+    have hat (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) {t : ℝ≥0} (ht : τ ω = t) : P t ω = Sstar := by
+      have hst : s t ω = t := WithTop.coe_injective (by rw [hs, ht, min_self])
+      have hle' := hge t ω hω
+      rw [hst] at hle'
+      exact le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) hle'
     -- `G n = (S / S*)^{−m} N_{τ ∧ n}` lies in `[0, 1]` and tends to `e^{−rτ}; τ < ∞`
     let Ginf : (ℝ≥0 → ℝ) → ℝ := fun ω ↦ if τ ω = ⊤ then 0 else Real.exp (-r * (τ ω).untopA)
     have hGle (n : ℝ≥0) (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) :
         Real.exp (-r * s n ω) * Real.exp (-m * (Real.log (P (s n ω) ω) - Real.log Sstar)) ≤
           Real.exp (-r * s n ω) := by
       refine mul_le_of_le_one_right (Real.exp_pos _).le (Real.exp_le_one_iff.2 ?_)
-      have := Real.log_le_log hSs (hge ω hω (s n ω) ((hs n ω).trans_le (min_le_left _ _)))
+      have := Real.log_le_log hSs (hge n ω hω)
       nlinarith
     have hlim : Tendsto (fun n : ℕ ↦ ∫ ω, A * N (s n ω) ω ∂μ) atTop (𝓝 (∫ ω, Ginf ω ∂μ)) := by
       refine tendsto_integral_of_dominated_convergence (fun _ ↦ 1)

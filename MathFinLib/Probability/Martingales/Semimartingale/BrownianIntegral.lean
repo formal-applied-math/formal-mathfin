@@ -26,15 +26,19 @@ inequality and the operator by definition. So they agree for bounded integrands.
 integrand is bounded up to stopping times that tend to infinity, and both integrals up to a stopping
 time depend only on the integrand up to that time.
 
-The Itô integral keeps a wider class of integrands in one respect: a predictable process can be
-square integrable in time on every path without being locally bounded.
+Neither class of integrands contains the other. A predictable process can be square integrable in
+time on every path without being locally bounded. Local boundedness is a property of almost every
+path, while the Itô integral asks for square integrability on every path; for a complete filtration
+a locally bounded process has a version that both integrals accept.
 
 ## Main results
 
 * `IsIntegralOperator.localItoMod_ae_eq`: the Itô integral is the integral of the operator.
 * `localItoMod_simpleProcess_ae_eq`: the Itô integral of a simple process is its finite sum.
+* `IsLocallyBounded.exists_pathwiseSquareIntegrable`: a predictable, locally bounded process has a
+  version that is square integrable in time on every path, for a complete filtration.
 * `exists_isLocalMartingale_localItoMod_ae_eq`: one local martingale on the half-line is the Itô
-  integral on every horizon.
+  integral of all such versions on every horizon.
 
 ## References
 
@@ -143,34 +147,66 @@ theorem IsIntegralOperator.localItoMod_ae_eq (hI : IsIntegralOperator 𝓕 P B I
     (clampM_eq_self ((hc n ω t h0 ht).trans (Nat.le_ceil _))).symm
   filter_upwards [hρ.tendsto_top,
     ae_all_iff.2 fun n ↦ localItoMod_eq_until hB hBc h (hG' n) (isStop_cap (hρ.isStoppingTime n) T)
-      (.of_forall fun ω t ht hle ↦ he n ω t ht.1 <| by
-        have := WithTop.coe_le_coe.2 hle
-        rw [coe_untopA_min] at this
-        exact this.trans (min_le_right _ _)),
+      (.of_forall fun ω t ht hle ↦ he n ω t ht.1 (le_untopA_min_iff.1 hle).2),
     ae_all_iff.2 fun n ↦ localItoMod_ae_eq_of_bounded hI hB hBc (hG n) ⟨_, hGc n⟩ (hG' n),
     ae_all_iff.2 fun n ↦ hI.ae_eq_of_eqOn (hρ.isStoppingTime n) hσ hb (hG n)
       (isLocallyBounded_of_bounded (hGc n)) (he n)] with ω h1 h2 h3 h4 t ht
   obtain ⟨n, hn⟩ := (h1.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))).exists
   have htn : (t : WithTop ℝ≥0) ≤ ρ n ω := (WithTop.coe_le_coe.2 ht).trans hn.le
-  rw [h2 n t ht ?_, h3 n t ht, h4 n t htn]
-  rw [← WithTop.coe_le_coe, coe_untopA_min]
-  exact le_min (WithTop.coe_le_coe.2 ht) htn
+  rw [h2 n t ht (le_untopA_min_iff.2 ⟨ht, htn⟩), h3 n t ht, h4 n t htn]
+
+/-- **A predictable, locally bounded process has a version that the Itô integral accepts**, for a
+complete filtration: it is set to zero on the null event on which its path is not bounded. The
+version is square integrable in time on every path and on every horizon, and it is locally bounded
+too. -/
+theorem IsLocallyBounded.exists_pathwiseSquareIntegrable [𝓕.IsComplete P]
+    (hb : IsLocallyBounded 𝓕 P (Function.uncurry σ)) (hσ : IsStronglyPredictable 𝓕 σ) :
+    ∃ v : ℝ≥0 → Ω → ℝ, (∀ T, PathwiseSquareIntegrable 𝓕 T v) ∧
+      IsLocallyBounded 𝓕 P (Function.uncurry v) ∧ ∀ᵐ ω ∂P, ∀ t, v t ω = σ t ω := by
+  set G : Set Ω := {ω | IsPathBounded (Function.uncurry σ) ω} with hG
+  have hG0 : MeasurableSet[𝓕 0] G :=
+    (Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) (ae_iff.1 hb.ae_isPathBounded)
+      0).of_compl
+  have hv : IsStronglyPredictable 𝓕 fun t ↦ G.indicator (σ t) := hσ.indicator_of_bot hG0
+  have he : ∀ᵐ ω ∂P, ∀ t, G.indicator (σ t) ω = σ t ω :=
+    hb.ae_isPathBounded.mono fun ω hω t ↦ indicator_of_mem (s := G) hω _
+  refine ⟨fun t ↦ G.indicator (σ t), fun T ↦ ⟨hv, fun ω ↦ ?_⟩,
+    hb.congr_ae (he.mono fun ω h t ↦ (h t).symm), he⟩
+  by_cases hω : ω ∈ G
+  · obtain ⟨c, hc⟩ := hω T
+    have hm : Measurable fun s ↦ G.indicator (σ s) ω :=
+      (hv.mono 𝓕.predictable_le_prod).measurable.comp measurable_prodMk_right
+    refine Integrable.of_bound (hm.pow_const 2).aestronglyMeasurable (c ^ 2)
+      ((ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_)
+    rw [indicator_of_mem hω, Real.norm_eq_abs, abs_pow]
+    exact pow_le_pow_left₀ (abs_nonneg _) (hc s hs) 2
+  · simp [indicator_of_notMem hω]
 
 /-- **The Itô integral on every horizon at once.** Let `B` be a Brownian motion with continuous
 paths for a complete filtration, and let `σ` be predictable and locally bounded. There is one local
-martingale `Y` on the half-line, with almost surely continuous paths, which is the Itô integral of
-`σ` on `[0, T]` for every horizon `T` on which `σ` is square integrable in time. -/
+martingale `Y` on the half-line, with almost surely continuous paths, which on every horizon is the
+Itô integral of every version of `σ` that is square integrable in time on every path. There is such
+a version by `IsLocallyBounded.exists_pathwiseSquareIntegrable`. -/
 theorem exists_isLocalMartingale_localItoMod_ae_eq [𝓕.IsComplete P]
     (hB : IsFilteredPreBrownian B 𝓕 P) (hBc : ∀ ω, Continuous (B · ω))
     (hσ : IsStronglyPredictable 𝓕 σ) (hb : IsLocallyBounded 𝓕 P (Function.uncurry σ)) :
     ∃ Y, IsLocalMartingale Y 𝓕 P ∧ StronglyAdapted 𝓕 Y ∧ (∀ᵐ ω ∂P, Continuous (Y · ω)) ∧
-      ∀ (T : ℝ≥0) (h : PathwiseSquareIntegrable 𝓕 T σ),
-        ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = Y t ω := by
+      ∀ (T : ℝ≥0) (v : ℝ≥0 → Ω → ℝ) (h : PathwiseSquareIntegrable 𝓕 T v),
+        (∀ᵐ ω ∂P, ∀ᵐ s ∂timeMeasureT T, v s ω = σ s ω) →
+          ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = Y t ω := by
   have hBl : IsLocalMartingale B 𝓕 P :=
     .of_prop ⟨hB.isMarkovMartingale.martingale, fun ω ↦ (hBc ω).isCadlag⟩
   obtain ⟨I, hI⟩ := (isIntegrator_of_isLocalMartingale hBl hB.stronglyAdapted fun ω ↦
     (hBc ω).isCadlag).exists_isIntegralOperator
-  exact ⟨_, hI.isLocalMartingale hBl hσ hb, hI.adapted _ hσ hb,
-    hI.ae_continuous (.of_forall hBc) hσ hb, fun T h ↦ hI.localItoMod_ae_eq hB hBc hb h⟩
+  obtain ⟨w, hw, hwb, hwσ⟩ := hb.exists_pathwiseSquareIntegrable hσ
+  refine ⟨_, hI.isLocalMartingale hBl hσ hb, hI.adapted _ hσ hb,
+    hI.ae_continuous (.of_forall hBc) hσ hb, fun T v h hv ↦ ?_⟩
+  have hvw : ∀ᵐ ω ∂P, ∀ᵐ s ∂timeMeasureT T, v s ω = w s ω := by
+    filter_upwards [hv, hwσ] with ω h1 h2
+    exact h1.mono fun s h3 ↦ h3.trans (h2 s).symm
+  filter_upwards [localItoMod_congr hB hBc (hw T) h hvw, hI.localItoMod_ae_eq hB hBc hwb (hw T),
+    hI.ae_eq_of_indistinguishable (hw T).predictable hwb hσ hb (hwσ.mono fun ω h t _ ↦ h t)]
+    with ω h1 h2 h3 t ht
+  rw [h1 t ht, h2 t ht, h3 t]
 
 end MathFinLib

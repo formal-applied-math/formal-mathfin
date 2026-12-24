@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.SDE.QuadraticEstimates
 
 /-!
@@ -26,7 +27,6 @@ The filtration has to contain the null sets of the sample space at the time `0`.
 
 ## Main results
 
-* `HasItoDifferential.exists_isLocalMartingale`: the noise is a continuous local martingale.
 * `HasItoDifferential.submartingale_of_classD`: nonnegative drift and class D.
 * `HasItoDifferential.integral_eq_iff_of_classD`: a constant mean means no drift.
 * `HasItoDifferential.exists_martingale_exp`: exponentials of integrals of bounded mean oscillation.
@@ -60,44 +60,6 @@ namespace MathFinLib
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
   {hB : IsBrownianFamily B ℱ μ} {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
-
-/-- **The noise of an Itô process is a continuous local martingale.** For `dX = a dt + ∑ⱼ σⱼ dBʲ` on
-`[0, T]` there is a continuous local martingale `M` from `0`, frozen after `T`, with
-`X_t = X_0 + ∫_0^t a ds + M_t` for all `t ≤ T`, almost surely. -/
-theorem HasItoDifferential.exists_isLocalMartingale (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hX : HasItoDifferential hB T X a σ) :
-    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
-      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
-      (HasItoDifferential hB T M (fun _ _ ↦ 0) σ) ∧
-      ∀ᵐ ω ∂μ, ∀ t, X (min t T) ω = X 0 ω + driftPath a (min t T) ω + M t ω := by
-  obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := hX
-  obtain ⟨N, hNc, hNa, hN, hNe⟩ := CommonIto.exists_isLocalMartingale_sum_localItoMod h0
-    (fun j ↦ hB.filtered j) hBc hσ'
-  have hN0 : ∀ᵐ ω ∂μ, N 0 ω = 0 := by
-    filter_upwards [hNe, ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)]
-      with ω h1 h2
-    rw [h1, min_eq_left zero_le]
-    exact Finset.sum_eq_zero fun j _ ↦ h2 j
-  have hMa : StronglyAdapted ℱ fun t ω ↦ N t ω - N 0 ω := fun t ↦
-    (hNa t).sub ((hNa 0).mono (ℱ.mono zero_le))
-  have hMc (ω : Ω) : Continuous fun t ↦ N t ω - N 0 ω := (hNc ω).sub continuous_const
-  refine ⟨fun t ω ↦ N t ω - N 0 ω, isLocalMartingale_congr_ae hN hMa (fun ω ↦ (hMc ω).isCadlag) ?_,
-    hMa, hMc, fun ω ↦ sub_self _, ?_, ?_⟩
-  · filter_upwards [hN0] with ω h1 t
-    rw [h1, sub_zero]
-  · refine HasItoDifferential.of_eq (x := fun _ ↦ 0) measurable_const (.const 0) hσ' hσe ?_
-    filter_upwards [hNe, hN0] with ω h1 h2 t ht
-    rw [h1, h2, min_eq_left ht]
-    simp [driftPath]
-  · filter_upwards [he, hNe, hN0, hae] with ω h1 h2 h3 h4 t
-    have h5 {t : ℝ≥0} (ht : t ≤ T) : driftPath a' t ω = driftPath a t ω :=
-      integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht) h4)
-    have h6 := h1 0 zero_le
-    have h7 := h2 0
-    rw [min_eq_left zero_le] at h7
-    rw [← h7, h3] at h6
-    rw [h1 _ (min_le_right t T), h2, h6, h3, h5 (min_le_right t T)]
-    simp [driftPath]
 
 /-- **An Itô process of class D with a nonnegative drift is a submartingale.** The drift need not be
 integrable over the outcomes. -/

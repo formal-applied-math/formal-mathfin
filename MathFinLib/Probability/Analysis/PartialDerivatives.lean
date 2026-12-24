@@ -173,7 +173,8 @@ variable {ι : Type*} [DecidableEq ι]
 /-- `f` is of class `C^{1,2}` on the set `U` of times and states: `f_t` is its derivative in time,
 `f_x i` the derivative along the `i`-th coordinate, `f_xx i k` the derivative of `f_x i` along the
 `k`-th coordinate, and all of them are continuous on `U`. The derivative in time is asked for in the
-interior of `U` only, so `U = [0, t] × D` is allowed. -/
+interior of `U` only, so `U = [0, t] × D` is allowed; for `t = 0` nothing is asked of `f_t` but that
+it is continuous. -/
 structure HasC12On (f f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (ι → ℝ) → ℝ)
     (f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ) (U : Set (ℝ × (ι → ℝ))) : Prop where
   time : ∀ p ∈ interior U, HasLineDerivAt ℝ f (f_t p) p (1, 0)
