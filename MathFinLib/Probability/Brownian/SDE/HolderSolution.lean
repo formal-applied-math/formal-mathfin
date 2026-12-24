@@ -301,6 +301,35 @@ private lemma enorm_unit (x : Unit → ℝ) : ‖x‖ₑ = ENNReal.ofReal |x ()|
   rw [← ofReal_norm]
   exact congrArg ENNReal.ofReal (pi_norm_const (ι := Unit) (x ()))
 
+private lemma ofReal_sqrt_sq (K A c : ℝ≥0) (x : Unit → ℝ) :
+    ENNReal.ofReal √((K : ℝ) ^ 2 * |x ()| ^ 2 + A * |x ()| + c) ^ 2
+      = (K : ℝ≥0∞) ^ 2 * ‖x‖ₑ ^ 2 + A * ‖x‖ₑ + c := by
+  have h1 := abs_nonneg (x ())
+  rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt (by positivity), enorm_unit,
+    ENNReal.ofReal_add (by positivity) (by positivity),
+    ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow K.coe_nonneg, ENNReal.ofReal_pow h1,
+    ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal]
+
+/-- The energy of the bound in the next theorem, with the two integrals exchanged. -/
+private lemma lintegral_lintegral_affine {D : ℝ≥0 → Ω → Unit → ℝ}
+    (hD : ∀ s, StronglyMeasurable (D s)) (hDc : ∀ ω, Continuous fun s ↦ D s ω) (K A c : ℝ≥0∞)
+    (t : ℝ≥0) :
+    ∫⁻ ω, ∫⁻ s in Ioc 0 t, (K * ‖D s ω‖ₑ ^ 2 + A * ‖D s ω‖ₑ + c) ∂timeMeasure ∂μ
+      = ∫⁻ s in Ioc 0 t, (K * ∫⁻ ω, ‖D s ω‖ₑ ^ 2 ∂μ + A * ∫⁻ ω, ‖D s ω‖ₑ ∂μ + c)
+          ∂timeMeasure := by
+  have hm : Measurable fun p : Ω × ℝ≥0 ↦ ‖D p.2 p.1‖ₑ :=
+    ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable hDc hD).comp_measurable
+      measurable_swap).eNorm
+  have hm2 : Measurable fun p : Ω × ℝ≥0 ↦ K * ‖D p.2 p.1‖ₑ ^ 2 + A * ‖D p.2 p.1‖ₑ + c :=
+    (((hm.pow_const 2).const_mul K).add (hm.const_mul A)).add measurable_const
+  rw [lintegral_lintegral_swap hm2.aemeasurable]
+  refine lintegral_congr fun s ↦ ?_
+  have h1 : Measurable fun ω ↦ ‖D s ω‖ₑ := (hD s).eNorm
+  rw [lintegral_add_right _ measurable_const, lintegral_add_right _ (h1.const_mul A),
+    lintegral_const_mul K (h1.pow_const 2), lintegral_const_mul A h1, lintegral_const,
+    measure_univ, mul_one]
+
 /-- **One Picard step for two diffusion coefficients.** If
 `∑ⱼ (σⱼ(t, u) - σ'ⱼ(t, v))² ≤ A |u - v| + c`, the second moment of the maximum of the distance of
 the results is bounded by the first two moments of the distance of the arguments, and by `c`. -/
@@ -321,19 +350,6 @@ theorem IsPicardStep.lintegral_runningSup_sub_sq_le_of_holder
   let e (s : ℝ≥0) (ω : Ω) : ℝ := |X s ω () - Y s ω ()|
   let g (s : ℝ≥0) (ω : Ω) : ℝ := (K : ℝ) ^ 2 * e s ω ^ 2 + A * e s ω + c
   have he (s : ℝ≥0) (ω : Ω) : 0 ≤ e s ω := abs_nonneg _
-  have hg (s : ℝ≥0) (ω : Ω) : 0 ≤ g s ω := by
-    have := he s ω
-    positivity
-  have hg2 (s : ℝ≥0) (ω : Ω) : ENNReal.ofReal √(g s ω) ^ 2
-      = (K : ℝ≥0∞) ^ 2 * ‖X s ω - Y s ω‖ₑ ^ 2 + A * ‖X s ω - Y s ω‖ₑ + c := by
-    have h1 := he s ω
-    rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt (hg s ω), enorm_unit]
-    change ENNReal.ofReal ((K : ℝ) ^ 2 * e s ω ^ 2 + A * e s ω + c)
-      = (K : ℝ≥0∞) ^ 2 * ENNReal.ofReal (e s ω) ^ 2 + A * ENNReal.ofReal (e s ω) + c
-    rw [ENNReal.ofReal_add (by positivity) (by positivity),
-      ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
-      ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow K.coe_nonneg, ENNReal.ofReal_pow h1,
-      ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal]
   have hgc (ω : Ω) : Continuous fun s ↦ g s ω := by
     have h1 : Continuous fun s ↦ X s ω () := (continuous_apply ()).comp (hXc ω)
     have h2 : Continuous fun s ↦ Y s ω () := (continuous_apply ()).comp (hYc ω)
@@ -346,26 +362,15 @@ theorem IsPicardStep.lintegral_runningSup_sub_sq_le_of_holder
     (γ := fun s ω _ j ↦ σ s (X s ω ()) j - σ' s (Y s ω ()) j)
     (G := fun s ω ↦ ENNReal.ofReal √(g s ω)) (aemeasurable_const (b := ‖(0 : Unit → ℝ)‖ₑ)) hγ heq
     (fun ω ↦ ((hgc ω).sqrt.measurable).ennreal_ofReal) (fun ω s hs ↦ ?_) (fun ω s hs ↦ ?_) hstop ht
-  · simp only [hg2] at h
-    rw [min_eq_left ht] at h
-    have hm : Measurable fun p : Ω × ℝ≥0 ↦ ‖X p.2 p.1 - Y p.2 p.1‖ₑ :=
-      ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
-        (u := fun s ω ↦ X s ω - Y s ω) (fun ω ↦ (hXc ω).sub (hYc ω))
-        fun s ↦ ((hX s).sub (hY s)).mono (ℱ.le s)).comp_measurable measurable_swap).eNorm
-    have hm1 (s : ℝ≥0) : Measurable fun ω ↦ ‖X s ω - Y s ω‖ₑ := hm.comp measurable_prodMk_right
-    have hm2 : Measurable fun p : Ω × ℝ≥0 ↦ (K : ℝ≥0∞) ^ 2 * ‖X p.2 p.1 - Y p.2 p.1‖ₑ ^ 2
-        + A * ‖X p.2 p.1 - Y p.2 p.1‖ₑ + c :=
-      (((hm.pow_const 2).const_mul _).add (hm.const_mul _)).add measurable_const
+  · have hg2 (s : ℝ≥0) (ω : Ω) : ENNReal.ofReal √(g s ω) ^ 2
+        = (K : ℝ≥0∞) ^ 2 * ‖X s ω - Y s ω‖ₑ ^ 2 + A * ‖X s ω - Y s ω‖ₑ + c :=
+      ofReal_sqrt_sq K A c (X s ω - Y s ω)
+    simp only [hg2, min_eq_left ht] at h
+    rw [lintegral_lintegral_affine (D := fun s ω ↦ X s ω - Y s ω)
+      (fun s ↦ ((hX s).sub (hY s)).mono (ℱ.le s)) fun ω ↦ (hXc ω).sub (hYc ω)] at h
     refine h.trans_eq ?_
-    rw [lintegral_lintegral_swap hm2.aemeasurable]
-    have h1 (s : ℝ≥0) :
-        ∫⁻ ω, ((K : ℝ≥0∞) ^ 2 * ‖X s ω - Y s ω‖ₑ ^ 2 + A * ‖X s ω - Y s ω‖ₑ + c) ∂μ
-        = (K : ℝ≥0∞) ^ 2 * ∫⁻ ω, ‖X s ω - Y s ω‖ₑ ^ 2 ∂μ + A * ∫⁻ ω, ‖X s ω - Y s ω‖ₑ ∂μ + c := by
-      rw [lintegral_add_right _ measurable_const, lintegral_add_right _ ((hm1 s).const_mul _),
-        lintegral_const_mul _ ((hm1 s).pow_const 2), lintegral_const_mul _ (hm1 s),
-        lintegral_const, measure_univ, mul_one]
-    simp only [h1]
-    simp
+    simp only [Pi.zero_apply, eNorm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      lintegral_zero, mul_zero, zero_add]
   · rw [ENNReal.coe_one, one_mul, enorm_unit]
     refine ENNReal.ofReal_le_ofReal (Real.abs_le_sqrt ?_)
     have h1 := (hb s hs).dist_le_mul (X s ω ()) (Y s ω ())
@@ -534,11 +539,13 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
   have hcauchy (m : ℕ) : ∃ N, ∀ k ≥ N, ∀ l ≥ k,
       ∫⁻ ω, runningSup (fun s ↦ Z l s ω - Z k s ω) T ^ 2 ∂μ ≤ 1 * (8⁻¹) ^ m := by
     obtain ⟨c, hc0, hest⟩ := exists_forall_lintegral_runningSup_sub_sq_le (J := J) h0 hB hBc T K
-      (2 * A) (ε := 1 * (8⁻¹) ^ m) (by simp)
+      (2 * A) (ε := (1 * 8⁻¹ ^ m : ℝ≥0∞)) (by simp)
     have h1 : Tendsto (fun n ↦ 4 * (A : ℝ) * (h n + h n)) atTop (𝓝 0) := by
       simpa using (hhlim.add hhlim).const_mul (4 * (A : ℝ))
     obtain ⟨N, hN⟩ := eventually_atTop.1 (h1.eventually_le_const (NNReal.coe_pos.2 hc0))
-    refine ⟨N, fun k hk l hl ↦ hest hc.lipschitz_drift (fun t ht u v ↦ ?_)
+    refine ⟨N, fun k hk l hl ↦ hest (σ := fun t x j ↦ steklovAverage (h l) (fun u ↦ σ t u j) x)
+      (σ' := fun t x j ↦ steklovAverage (h k) (fun u ↦ σ t u j) x) hc.lipschitz_drift
+      (fun t ht u v ↦ ?_)
       (hL l).pathIntegrableCoeff (hL k).pathIntegrableCoeff (hZ l) (hZ k) (hZZ l k)⟩
     refine (hc.sum_sq_average_sub_average_le (hh l).le (hh k).le ht u v).trans ?_
     push_cast
@@ -568,7 +575,7 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
       ∫⁻ ω, ‖X s ω - Z (φ n) s ω‖ₑ ∂μ ≤ 3 * (2⁻¹) ^ n := by
     have hm : Measurable fun ω ↦ ‖X s ω - Z (φ n) s ω‖ₑ :=
       (((hX s).sub ((hZ (φ n)).adapted s)).mono (ℱ.le s)).eNorm
-    refine (pow_le_pow_iff_left two_ne_zero).1 ?_
+    refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_
     refine (sq_lintegral_le_measure_univ_mul hm.aemeasurable).trans ?_
     rw [measure_univ, one_mul]
     refine (hsq n s hs).trans ?_
@@ -584,6 +591,7 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
       have := (hh (φ n)).le
       positivity
     refine (hstep.lintegral_runningSup_sub_sq_le_of_holder hBc hc.lipschitz_drift (A := 2 * A)
+      (σ' := fun t x j ↦ steklovAverage (h (φ n)) (fun u ↦ σ t u j) x)
       (c := (4 * A * h (φ n)).toNNReal) (fun t ht u v ↦ ?_) hc.pathIntegrableCoeff
       (hL (φ n)).pathIntegrableCoeff hX hXc (hZ (φ n)).adapted (hZ (φ n)).continuous
       (hZ (φ n)).isPicardStep le_rfl).trans ?_

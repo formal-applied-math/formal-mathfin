@@ -154,8 +154,6 @@ theorem lintegral_ofReal_le_mul_exp_of_isLocalMartingale {Y M : ℝ≥0 → Ω �
         (measurable_const.add (measurable_const.mul hm.lintegral_prod_left')).aemeasurable
         ?_).trans_eq ?_
       · filter_upwards [hstep n] with ω h1
-        change ENNReal.ofReal (Z n r ω - N n r ω)
-          ≤ a + K * ∫⁻ s in Ioc 0 r, ENNReal.ofReal (Z n s ω) ∂timeMeasure
         rw [← ofReal_integral_eq_lintegral_ofReal (hZi n ω r) (ae_of_all _ fun s ↦ hZ0 n s ω)]
         refine (ENNReal.ofReal_le_ofReal (sub_le_iff_le_add.2 (h1 r hr))).trans_eq ?_
         rw [ENNReal.ofReal_add a.coe_nonneg
