@@ -15,7 +15,7 @@ public import MathFinLib.Models.BlackScholes.DividendsGreeks
 public import MathFinLib.Models.Credit.KMVMertonStructural
 
 /-!
-# Pricing entry points from a pre-Brownian motion (phase 31)
+# Pricing entry points from a pre-Brownian motion
 
 This file restates the Black–Scholes-family pricing formulas that are stated under the
 marginal hypothesis `BSCallHyp` or `BachelierHyp` (call, put, put-call parity, the

@@ -15,13 +15,14 @@ public import Mathlib.Algebra.Ring.IsFormallyReal
 /-!
 # Vasicek short rate under a constant market price of risk
 
-Textbook background (the SDEs are not formalized): with a constant market price of risk `λ`, the
+With a constant market price of risk `λ`, the
 Vasicek short rate has real-world dynamics `dr = κ(θ − r)dt + σ dB` and, under the Girsanov
 measure `Q_λ = μ.withDensity(exp(−λB_T − λ²T/2))`, dynamics `dr = κ(θ − λσ/κ − r)dt + σ dB^λ`
 with `B^λ_t = B_t + λt`. The risk-adjusted long-run level is `θ − λσ/κ`. In the Lean, `r_T` and
 `∫₀ᵀ r_s ds` are carried in their Wiener representations (`vasicekShortRate_hasLaw_gaussian`,
 `vasicekIntegratedRate`), as elsewhere in the Vasicek layer.
-That they solve the SDE, and the time-order swap behind the integrated rate, are cited, not proved.
+The equation for `r` is `gaussRatePath_solves_sde` (`Models/Rates/GaussianShortRateSDE.lean`); that
+`vasicekIntegratedRate` is the time integral of the rate is not proved here.
 `Q_λ` is the measure the library constructs: `isProbabilityMeasure_withDensity_girsanov` shows
 it is a probability measure, and with a filtration `Btheta_isBrownianOn` shows that `B^λ`
 has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.

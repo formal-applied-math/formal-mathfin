@@ -38,7 +38,7 @@ Blueprint: thm:<node-label>
       `metadata.provenance` does not ship.
 - [ ] If the result bears on an entry in `docs/open-problems.md`, that entry is reconciled in the
       same PR — the repo must not list a problem as open and prove it in the same tree.
-- [ ] `docs/coverage.md` row added / updated.
+- [ ] `docs/coverage.md` updated when an entry's status or scope changes.
 - [ ] `python3 -m tools.verify.axiom_audit_gen --write` re-run (regenerates `MathFinLib/AxiomAuditGen.lean`).
 - [ ] `python3 -m tools.verify.ledger status` exits 0 (all entries fresh).
 - [ ] `docker compose -f docker/docker-compose.yml run --rm --entrypoint python3 verify -m pytest tests/ -q` passes.

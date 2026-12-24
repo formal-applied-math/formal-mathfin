@@ -474,7 +474,6 @@ modules = [
   "MathFinLib.Risk.VaRSuperadditivity", "MathFinLib.Risk.ComponentVaR", "MathFinLib.Risk.Concentration",
   "MathFinLib.Risk.ConcentrationVariance", "MathFinLib.Risk.EquicorrelationConcentration",
   "MathFinLib.Risk.GaussianRiskMarkowitz", "MathFinLib.Risk.PortfolioOptimization",
-  "MathFinLib.Risk.Additivity",
 ]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [

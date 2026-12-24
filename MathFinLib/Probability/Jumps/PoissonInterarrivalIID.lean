@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Jumps.PoissonArrivals
+public import MathFinLib.Probability.Jumps.PoissonCounting
 public import MathFinLib.Probability.Laws.ExpPartialSums
 
 /-!
@@ -36,6 +37,8 @@ equal to `0`.
   law of the partial sums of `m + 1` i.i.d. `Exp(λ)` variables.
 * `MathFinLib.IsPoissonProcess.iIndepFun_interarrival`: the interarrival times are independent.
 * `MathFinLib.IsPoissonProcess.map_interarrival`: each interarrival time is `Exp(λ)`.
+* `MathFinLib.IsPoissonProcess.isArrivalCount`: a Poisson process counts the arrivals of its own
+  interarrival times.
 * `MathFinLib.IsPoissonProcess.ae_le_leftLim_add_one`: almost surely all jumps have size one.
 
 ## References
@@ -156,6 +159,39 @@ theorem IsPoissonProcess.interarrival_iid (hP : IsPoissonProcess N rate μ) (hr 
     iIndepFun (fun k ω ↦ interarrival N k ω) μ ∧
       ∀ k, μ.map (interarrival N k) = expMeasure (rate : ℝ) :=
   ⟨hP.iIndepFun_interarrival hr, hP.map_interarrival hr⟩
+
+/-- Almost surely every interarrival time of a Poisson process is positive. -/
+theorem IsPoissonProcess.ae_interarrival_pos (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
+    ∀ᵐ ω ∂μ, ∀ k, 0 < interarrival N k ω := by
+  refine ae_all_iff.2 fun k ↦ ?_
+  rw [ae_iff]
+  have he := expMeasure_Iic rate hr (le_refl 0)
+  rw [← hP.map_interarrival hr k, Measure.map_apply (measurable_interarrival hP k)
+    measurableSet_Iic] at he
+  simpa [Set.preimage, not_lt] using he
+
+/-- **A Poisson process counts the arrivals of its own interarrival times**: almost surely, at every
+time `t`, `n ≤ N t` exactly when the first `n` interarrival times sum to at most `t`. With
+`interarrival_iid` and `exists_isPoissonProcess` this shows that at every rate there are i.i.d.
+exponential waiting times and a count of their arrivals. -/
+theorem IsPoissonProcess.isArrivalCount (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
+    IsArrivalCount (interarrival N) N μ := by
+  filter_upwards [hP.ae_interarrival_pos hr] with ω hω t n
+  -- a missing arrival would give a nonpositive interarrival time after taking `toReal`
+  have hf : countArrivalTime N n ω ≠ ⊤ := by
+    cases n with
+    | zero => simp [countArrivalTime_zero]
+    | succ n =>
+      intro h
+      have he := hω n
+      rw [interarrival, h, ENNReal.toReal_top, zero_sub] at he
+      exact (neg_nonpos.mpr ENNReal.toReal_nonneg).not_gt he
+  have hs : arrivalTime (interarrival N) n ω = (countArrivalTime N n ω).toReal := by
+    unfold arrivalTime interarrival
+    rw [Finset.sum_range_sub (fun j ↦ (countArrivalTime N j ω).toReal), countArrivalTime_zero,
+      ENNReal.toReal_zero, sub_zero]
+  rw [hs, ← countArrivalTime_le_iff (hP.mono ω) (hP.rightCont ω)]
+  exact (ENNReal.toReal_le_toReal hf (ENNReal.coe_ne_top : (t : ℝ≥0∞) ≠ ⊤)).symm
 
 /-- **A Poisson process has jumps of size one**: almost surely `N_t ≤ N_{t-} + 1` for all `t`. -/
 theorem IsPoissonProcess.ae_le_leftLim_add_one (hP : IsPoissonProcess N rate μ) :

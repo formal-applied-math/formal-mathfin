@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 from tools.verify import blueprint_issues as bi
 
@@ -268,3 +271,14 @@ def test_islands_are_components_apart_from_brownian_motion() -> None:
     ]
     assert islands(nodes) == [["def:f"]]
     assert islands(nodes[:4]) == [["def:b", "thm:c"]]
+
+
+def test_a_label_that_is_already_gone_is_no_failure(monkeypatch) -> None:
+    def answer(stderr):
+        return lambda cmd, **_: subprocess.CompletedProcess(cmd, 1, "", stderr)
+
+    monkeypatch.setattr(bi.subprocess, "run", answer("gh: Label does not exist (HTTP 404)"))
+    bi._drop_label("o/r", 604, "area:probability/brownian")
+    monkeypatch.setattr(bi.subprocess, "run", answer("gh: Forbidden (HTTP 403)"))
+    with pytest.raises(subprocess.CalledProcessError):
+        bi._drop_label("o/r", 604, "area:probability/brownian")

@@ -20,7 +20,7 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Lean library wrapper of Mathlib master `Mathlib.Probability.Distributions.Gaussian.Multivariate.measurePreserving_eval_multivariateGaussian`. The textbook formulation X = D·W + μ matches `multivariateGaussian μ S` with S = D·Dᵀ; the marginal-is-Gaussian conclusion is exactly the `map_eq` field of the measure-preserving statement. Requires Lean v4.30+ (multivariateGaussian landed at v4.29.0-rc6)."
+        "formalization_scope": "Lean library wrapper of Mathlib's ProbabilityTheory.measurePreserving_eval_multivariateGaussian. The textbook formulation X = D·W + μ corresponds to multivariateGaussian μ S with S = D·Dᵀ (not restated here); the marginal-is-Gaussian conclusion is the map_eq field of the measure-preserving statement."
       }
     },
     {
@@ -71,7 +71,7 @@
     {
       "id": "dist-exp-memoryless",
       "name": "Memoryless Property of Exponential",
-      "description": "Appendix B.2: τ ~ Exp(λ) ⇔ τ is memoryless: P(τ > t + s | τ > s) = P(τ > t) for all s, t ≥ 0",
+      "description": "Appendix B.2: the exponential law is memoryless. For λ > 0 and F the distribution function of Exp(λ), (1 − F(s + t))/(1 − F(s)) = 1 − F(t) for all s, t ≥ 0, that is P(τ > s + t | τ > s) = P(τ > t). The converse, that a memoryless law is exponential, is not proved.",
       "domain": "measure_theory",
       "code": {
         "lean": "import Mathlib\n\nopen ProbabilityTheory Real MeasureTheory\n\n-- Distribution-level memoryless identity for Exp(r), expressed via the\n-- abstract CDF of `expMeasure r` (Mathlib v4.30): for s, t ≥ 0,\n--   (1 - F(s+t)) / (1 - F(s)) = 1 - F(t),\n-- where F = cdf (expMeasure r). Equivalently P(τ > s+t | τ > s) = P(τ > t).\nexample {r s t : ℝ} (hr : 0 < r) (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    (1 - cdf (expMeasure r) (s + t)) / (1 - cdf (expMeasure r) s)\n      = 1 - cdf (expMeasure r) t := by\n  rw [cdf_expMeasure_eq hr (s + t), cdf_expMeasure_eq hr s, cdf_expMeasure_eq hr t]\n  simp [hs, ht, add_nonneg hs ht]\n  field_simp [Real.exp_ne_zero]\n  rw [← Real.exp_add]\n  congr 1\n  ring\n"
@@ -109,7 +109,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Survival-function identity for the minimum of jointly independent exponentials, derived from joint independence (iIndepFun.meas_iInter) and individual exponential laws (exp_law + expMeasure CDF formula). At the survival-function (CDF) level, matching the precedent of dist-exp-memoryless. The structure no longer axiomatizes the minimum's distribution as a field; the conclusion is derived."
+        "formalization_scope": "Survival-function identity for the minimum of jointly independent exponentials, derived from joint independence (iIndepFun.meas_iInter) and individual exponential laws (exp_law + expMeasure CDF formula). At the survival-function (CDF) level."
       }
     },
     {

@@ -143,12 +143,13 @@ variable [OrderTop I] [OrderTopology I] [SecondCountableTopology I] [DenselyOrde
 /-- The square comparison turns a bound on the probability of profits at small
 risk into a simultaneous bound over all elementary predictable tests. -/
 theorem cauchyInTransforms (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hz : ∀ n, Z n ∈ G) (hc : CauchyUniformInProbability P Z) :
     CauchyInTransforms 𝓕 P Z := by
   intro ε hε δ hδ
   have hd := half_pos hδ
-  obtain ⟨b, hb, he⟩ := ht.probability_unit (hg.measurable_proj ⊤) hd
+  obtain ⟨b, hb, he⟩ := ht.probability_unit
+    (fun x hx ↦ (hg.measurable_proj ⊤ x hx).aestronglyMeasurable) hd
   let c := ε ^ 2 / 2
   have hcp : 0 < c := by unfold c; positivity
   let a := min 1 (min c (b * c))

@@ -17,16 +17,13 @@ public import MathFinLib.Models.BlackScholes.Price
 
 `Models/BlackScholes/PDE.lean` proves `bs_pde_holds` *backward*: it has the closed form
 `bsCallFormula` and checks, by differentiating it, that it satisfies
-`∂_t V + ½σ²S²∂_SS V + rS∂_S V − rV = 0`. `Models/BlackScholes/PDEFromIto.lean` records
-the *algebraic* shape of the no-arbitrage relation but is explicit that the
-continuous-time martingale step is deferred — its `… = 0` is a `ring` identity,
-not a derivation.
+`∂_t V + ½σ²S²∂_SS V + rS∂_S V − rV = 0`.
 
-This file closes that gap from the **probabilistic** side. The Black–Scholes
-value is a Gaussian convolution of the payoff — a Feynman–Kac representation —
-and it satisfies the PDE *because* the heat kernel does. The deep machinery of
-`Probability/Gaussian/FeynmanKacHeatEquation.lean` — previously an orphan, consumed by no
-pricing result — is now load-bearing for pricing.
+This file derives the equation from the probabilistic side. The Black–Scholes value is a Gaussian
+convolution of the payoff, a Feynman–Kac representation, and it satisfies the PDE because the heat
+kernel satisfies the heat equation (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
+`Models/BlackScholes/PDEFromIto.lean` reads the same equation in the Brownian coordinate
+(`discountedCallBrownian_heat_equation`).
 
 ## The program (four steps)
 
