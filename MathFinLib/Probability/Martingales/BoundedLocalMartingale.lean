@@ -282,9 +282,11 @@ theorem isLocalMartingale_of_forall_min {Y : ℝ≥0 → Ω → ℝ} (hY : Stron
       mono := .of_forall fun ω _ _ hle ↦ min_le_min (exitTime_mono Y ω (Nat.add_le_add_right hle 1))
         (WithTop.coe_le_coe.2 (Nat.cast_le.2 (Nat.add_le_add_right hle 1)))
       tendsto_top := .of_forall fun ω ↦ by
-        simpa only [min_self] using ((exitTime_tendsto_top hc ω).comp (tendsto_add_atTop_nat 1)).min
+        have h := ((exitTime_tendsto_top hc ω).comp (tendsto_add_atTop_nat 1)).min
           (WithTop.tendsto_coe_atTop.comp (tendsto_natCast_atTop_atTop.comp
-            (tendsto_add_atTop_nat 1))) }
+            (tendsto_add_atTop_nat 1)))
+        rw [min_self] at h
+        exact h }
   refine ⟨σ, hσ, fun n ↦ ⟨?_, isStable_isCadlag Y (fun ω ↦ (hc ω).isCadlag) _
     (hσ.isStoppingTime n)⟩⟩
   have he : stoppedProcess Y (σ n)
