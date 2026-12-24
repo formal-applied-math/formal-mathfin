@@ -374,10 +374,9 @@ theorem of_driftPath (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuou
   have hz : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (0 : ℝ) :=
     ⟨IsStronglyPredictable.const, fun _ ↦ by simp⟩
   refine of_eq hx ha (fun _ ↦ hz) (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) ?_
-  filter_upwards [hX, ae_all_iff.mpr fun j ↦ localItoMod_linearCombination (hB.filtered j)
-    (hBc j) hz hz hz 0 0 (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)] with ω h1 h2 t ht
-  have h3 (j : J) : localItoMod (hB.filtered j) hz t ω = 0 := by rw [h2 j t ht]; ring
-  simp [h1 t ht, h3]
+  filter_upwards [hX, ae_all_iff.mpr fun j ↦ CommonIto.localItoMod_eq_zero (hB.filtered j)
+    (hBc j) hz] with ω h1 h2 t ht
+  rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
 
 /-- A process that does not move. -/
 theorem const (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0)
@@ -921,6 +920,16 @@ theorem ae_forall_eq (h : HasItoDifferential hB T X a σ)
       add_zero] at h6
   rw [h1 t ht, driftPath_congr_ae h2 ht, h5, Finset.sum_congr rfl fun j _ ↦ h4 j t ht]
 
+/-- A process without noise is its initial value plus the integral of its drift. -/
+theorem ae_forall_eq_driftPath (h : HasItoDifferential hB T X a fun _ _ _ ↦ 0) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X 0 ω + driftPath a t ω := by
+  have hz : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (0 : ℝ) :=
+    ⟨IsStronglyPredictable.const, fun _ ↦ by simp⟩
+  filter_upwards [h.ae_forall_eq hBc (fun _ ↦ hz)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl,
+    ae_all_iff.2 fun j ↦ CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz] with ω h1 h2 t ht
+  rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
+
 /-- **The closed horizon.** A price is often smooth before the maturity `T` only, so Itô's formula
 gives its differential on `[0, S]` for each `S < T`. If the coefficients are integrable up to `T`
 and almost every path is continuous from the left at `T`, this is the differential on `[0, T]`. -/
@@ -1066,7 +1075,7 @@ theorem HasItoDifferential.ae_eq_add_itoProcessCLM {W X σ : ℝ≥0 → Ω → 
     {t : ℝ≥0} (ht : t ≤ T) :
     X t =ᵐ[μ] fun ω ↦ X 0 ω
       + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω := by
-  filter_upwards [(hasItoDifferential_iff_itoContinuousMod hW hWc hX stronglyMeasurable_const
+  filter_upwards [(hasItoDifferential_iff_itoContinuousMod hW hWc hX IsStronglyPredictable.const
       (ae_of_all _ fun _ ↦ integrableOn_zero) hσ).mp h,
     itoContinuousMod_modification hW T hW.measurable_eval hWc (hσ.toLp _) ht] with ω h1 h2
   rw [h1 t ht, ← h2, integral_zero, add_zero]
