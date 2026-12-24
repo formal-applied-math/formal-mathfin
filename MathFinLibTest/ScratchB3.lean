@@ -352,8 +352,15 @@ theorem ito_integral_predictable_riemann_sums {Ω : Type*} {mΩ : MeasurableSpac
     (hT : 0 < T) {t : ℝ≥0} (ht : t ≤ T) :
     ∃ g : ℝ≥0 → Ω → ℝ, ∃ hg : PathwiseSquareIntegrable ℱ T g,
       (∀ᵐ ω ∂μ, ∀ s ≤ T, σ s ω = g s ω) ∧
+      IsStronglyPredictable ℱ (localItoMod hB hg) ∧
+      (∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ localItoMod hB hg s ω) (Set.Icc 0 T)) ∧
       TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (B · ω)
-        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB hg t) :=
+        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB hg t) ∧
+      ∀ b : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ b → (∀ ω, Continuous fun s ↦ b s ω) →
+        ∀ (hbL : PathwiseSquareIntegrable ℱ T b)
+          (h : PathwiseSquareIntegrable ℱ T fun s ω ↦ g s ω * b s ω),
+          TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (localItoMod hB hbL · ω)
+            (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB h t) :=
   exists_tendstoInMeasure_pathLeftSum_brownian hB hBc hσ hσc hT ht
 
 end

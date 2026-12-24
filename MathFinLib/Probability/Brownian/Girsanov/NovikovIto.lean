@@ -34,6 +34,10 @@ its hypotheses from the Itô integral, by truncating `θ`:
 The condition `E exp(½A') < ∞` also forces `E A' < ∞`, i.e. `θ ∈ L²((0,T] × Ω)`, which is the
 domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
 
+## Main definitions
+
+* `ItoIntegralLocalised.clip`: a process clipped to `[−N, N]`.
+
 ## Main results
 
 * `lintegral_exp_scaled_eq_one`: for a bounded predictable `ψ` and any real `c`,

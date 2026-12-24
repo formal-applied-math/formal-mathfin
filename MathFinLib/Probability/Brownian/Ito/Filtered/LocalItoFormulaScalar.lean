@@ -38,6 +38,8 @@ Brownian motion.  The formula holds at all times of `[0, T]` at once.
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   Theorem 3.3.6
+* [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], §IV.2
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Chapter 7
 
 ## Tags
 
@@ -294,7 +296,8 @@ theorem tendstoInMeasure_pathLeftSum_brownian (hB : IsFilteredPreBrownian B ℱ 
 
 /-- **Left-point sums of an integrand with almost surely continuous paths**, on a complete
 filtration: an adapted `σ` is almost surely equal on `[0,T]` to an integrand `g` whose local
-integral is the limit in probability of the sums of `σ`. -/
+integral is predictable, has continuous paths, and is the limit in probability of the sums of `σ`
+against `B`; the sums of `σ` against `∫ b dB` converge to `∫ g b dB`. -/
 theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hσ : StronglyAdapted ℱ σ)
@@ -302,8 +305,15 @@ theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
     (hT : 0 < T) {t : ℝ≥0} (ht : t ≤ T) :
     ∃ g : ℝ≥0 → Ω → ℝ, ∃ hg : PathwiseSquareIntegrable ℱ T g,
       (∀ᵐ ω ∂μ, ∀ s ≤ T, σ s ω = g s ω) ∧
+      IsStronglyPredictable ℱ (localItoMod hB hg) ∧
+      (∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ localItoMod hB hg s ω) (Set.Icc 0 T)) ∧
       TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (B · ω)
-        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB hg t) := by
+        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB hg t) ∧
+      ∀ b : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ b → (∀ ω, Continuous fun s ↦ b s ω) →
+        ∀ (hbL : PathwiseSquareIntegrable ℱ T b)
+          (h : PathwiseSquareIntegrable ℱ T fun s ω ↦ g s ω * b s ω),
+          TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (localItoMod hB hbL · ω)
+            (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB h t) := by
   obtain ⟨g, hga, hgc, hge⟩ := exists_stronglyAdapted_forall_of_ae (P := μ) (𝓕 := ℱ)
     (A := fun s ↦ σ (min s T))
     (fun s ↦ (hσ (min s T)).mono (ℱ.mono (min_le_left _ _))) (p := Continuous) (c := fun _ ↦ 0)
@@ -312,9 +322,13 @@ theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
   have hg : PathwiseSquareIntegrable ℱ T g := .ofContinuous hga hgc
   have heq : ∀ᵐ ω ∂μ, ∀ s ≤ T, σ s ω = g s ω := hge.mono fun ω h s hs ↦ by
     rw [← h s, min_eq_left hs]
-  refine ⟨g, hg, heq, (tendstoInMeasure_pathLeftSum_brownian hB hBc hga hgc hg hT ht).congr_left
-    fun m ↦ ?_⟩
-  filter_upwards [heq] with ω h
-  exact Finset.sum_congr rfl fun k _ ↦ by rw [h _ ((min_le_right _ _).trans ht)]
+  refine ⟨g, hg, heq, localItoMod_isStronglyPredictable hB hBc hg,
+    localItoMod_continuousOn hB hBc hg,
+    (tendstoInMeasure_pathLeftSum_brownian hB hBc hga hgc hg hT ht).congr_left fun m ↦ ?_,
+    fun b hb hbc hbL h ↦ (tendstoInMeasure_pathLeftSum_localItoMod hB hBc hga hgc hb hbc hbL h
+      hT ht).congr_left fun m ↦ ?_⟩
+  all_goals
+    filter_upwards [heq] with ω h
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [h _ ((min_le_right _ _).trans ht)]
 
 end MathFinLib.FilteredIto.CommonIto

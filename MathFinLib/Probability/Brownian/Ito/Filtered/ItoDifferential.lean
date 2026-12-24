@@ -70,6 +70,9 @@ derivative in time.
   Theorem 3.3.6
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII],
   §4.4 (Itô processes) and §4.6 (several variables, the product rule)
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Chapter 7
+* [B. Øksendal, *Stochastic Differential Equations*][Oksendal2003], §7.4
+* [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], §IV.3
 
 ## Tags
 
