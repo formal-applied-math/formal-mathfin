@@ -81,7 +81,7 @@ section DriftPath
 variable {Ω : Type*} {T : ℝ≥0} {u v : ℝ≥0 → Ω → ℝ} {ω : Ω}
 
 /-- Rates that agree at almost every time of `(0, T]` have the same integral up to `T`. -/
-private lemma driftPath_congr_ae (h : ∀ᵐ s ∂timeMeasureT T, u s ω = v s ω) {t : ℝ≥0}
+theorem driftPath_congr_ae (h : ∀ᵐ s ∂timeMeasureT T, u s ω = v s ω) {t : ℝ≥0}
     (ht : t ≤ T) : driftPath u t ω = driftPath v t ω :=
   integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht) h)
 

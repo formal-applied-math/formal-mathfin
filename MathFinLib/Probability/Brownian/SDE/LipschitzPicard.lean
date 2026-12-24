@@ -145,6 +145,31 @@ theorem IsPicardStep.isSDESolution {hB : IsBrownianFamily B ℱ μ} (hc : PathIn
   filter_upwards [hXY, h] with ω h1 h2 t ht i
   rw [h1 t ht, h2 t ht i]
 
+/-- **The difference of two Picard steps from the same start**, for two equations. It solves the
+integral equation from zero whose coefficients are the differences of the coefficients. -/
+theorem IsPicardStep.exists_sub_eq {hB : IsBrownianFamily B ℱ μ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {b' : ℝ≥0 → (ι → ℝ) → ι → ℝ}
+    {σ' : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : PathIntegrableCoeff b σ T)
+    (hc' : PathIntegrableCoeff b' σ' T) {X' Y' : ℝ≥0 → Ω → ι → ℝ}
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) (hYc : ∀ ω, Continuous fun t ↦ Y t ω)
+    (hX' : IsPicardStep hB b σ T y X X') (hY' : IsPicardStep hB b' σ' T y Y Y') :
+    ∃ hγ : ∀ i j, PathwiseSquareIntegrable ℱ T fun s ω ↦ (σ s (X s ω) - σ' s (Y s ω)) i j,
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, ∀ i, (X' t ω - Y' t ω) i = (0 : Ω → ι → ℝ) ω i
+        + ∫ s in Ioc 0 t, (b s (X s ω) - b' s (Y s ω)) i ∂timeMeasure
+        + ∑ j, localItoMod (hB.filtered j) (hγ i j) t ω := by
+  obtain ⟨hσX, hX'⟩ := hX'
+  obtain ⟨hσY, hY'⟩ := hY'
+  refine ⟨fun i j ↦ (hσX i j).sub (hσY i j), ?_⟩
+  filter_upwards [hX', hY', ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
+    localItoMod_sub (hB.filtered j) (hBc j) (hσX i j) (hσY i j) ((hσX i j).sub (hσY i j))]
+    with ω h1 h2 h3 t ht i
+  have hs : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right ht
+  simp only [Pi.sub_apply, Pi.zero_apply]
+  rw [h1 t ht i, h2 t ht i, integral_sub ((hc.drift (hXc ω) i).mono_set hs)
+    ((hc'.drift (hYc ω) i).mono_set hs), Finset.sum_congr rfl fun j _ ↦ h3 i j t ht,
+    Finset.sum_sub_distrib]
+  ring
+
 /-- **Two Picard steps from the same start**: the distance of the results in terms of the distance
 of the arguments. -/
 theorem IsPicardStep.lintegral_sub_sq_le {hB : IsBrownianFamily B ℱ μ}
@@ -155,35 +180,23 @@ theorem IsPicardStep.lintegral_sub_sq_le {hB : IsBrownianFamily B ℱ μ}
     (ht : t ≤ T) :
     ∫⁻ ω, runningSup (fun s ↦ X' s ω - Y' s ω) t ^ 2 ∂μ
       ≤ stepConst ι J T K * ∫⁻ r in Ioc 0 t, ∫⁻ ω, ‖X r ω - Y r ω‖ₑ ^ 2 ∂μ ∂timeMeasure := by
-  obtain ⟨hσX, hX'⟩ := hX'
-  obtain ⟨hσY, hY'⟩ := hY'
+  obtain ⟨hγ, heq⟩ :=
+    hX'.exists_sub_eq hBc hc.pathIntegrableCoeff hc.pathIntegrableCoeff hXc hYc hY'
   have hstop : IsStop ℱ fun _ : Ω ↦ T := fun r ↦ MeasurableSet.const _
   have h := lintegral_runningSup_sq_le (T := T) (K := K) hB hBc
-    (D := fun t ω ↦ X' t ω - Y' t ω) (d := fun _ ↦ 0)
-    (β := fun s ω ↦ b s (X s ω) - b s (Y s ω)) (γ := fun s ω ↦ σ s (X s ω) - σ s (Y s ω))
-    (G := fun s ω ↦ ‖X s ω - Y s ω‖ₑ) aemeasurable_const (fun i j ↦ (hσX i j).sub (hσY i j)) ?_
+    (G := fun s ω ↦ ‖X s ω - Y s ω‖ₑ) (by simp) hγ heq
     (fun ω ↦ ((hXc ω).sub (hYc ω)).measurable.eNorm)
     (fun ω s hs ↦ enorm_sub_le_of_lipschitzWith (hc.lipschitz_drift s hs) _ _)
     (fun ω s hs ↦ enorm_sub_le_of_lipschitzWith (hc.lipschitz_diffusion s hs) _ _) hstop ht
-  · have hm : Measurable fun p : Ω × ℝ≥0 ↦ ‖X p.2 p.1 - Y p.2 p.1‖ₑ ^ 2 :=
-      ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
-        (u := fun s ω ↦ X s ω - Y s ω) (fun ω ↦ (hXc ω).sub (hYc ω))
-        fun s ↦ ((hX s).sub (hY s)).mono (ℱ.le s)).comp_measurable
-          measurable_swap).eNorm.pow_const 2
-    rw [min_eq_left ht] at h
-    refine h.trans_eq ?_
-    rw [lintegral_lintegral_swap hm.aemeasurable]
-    simp
-  · filter_upwards [hX', hY', ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
-      localItoMod_sub (hB.filtered j) (hBc j) (hσX i j) (hσY i j) ((hσX i j).sub (hσY i j))]
-      with ω h1 h2 h3 t ht i
-    have hs : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right ht
-    simp only [Pi.sub_apply, Pi.zero_apply]
-    rw [h1 t ht i, h2 t ht i, integral_sub
-      ((hc.pathIntegrableCoeff.drift (hXc ω) i).mono_set hs)
-      ((hc.pathIntegrableCoeff.drift (hYc ω) i).mono_set hs),
-      Finset.sum_congr rfl fun j _ ↦ h3 i j t ht, Finset.sum_sub_distrib]
-    ring
+  have hm : Measurable fun p : Ω × ℝ≥0 ↦ ‖X p.2 p.1 - Y p.2 p.1‖ₑ ^ 2 :=
+    ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
+      (u := fun s ω ↦ X s ω - Y s ω) (fun ω ↦ (hXc ω).sub (hYc ω))
+      fun s ↦ ((hX s).sub (hY s)).mono (ℱ.le s)).comp_measurable
+        measurable_swap).eNorm.pow_const 2
+  rw [min_eq_left ht] at h
+  refine h.trans_eq ?_
+  rw [lintegral_lintegral_swap hm.aemeasurable]
+  simp
 
 /-- The distance of the first step from the start. -/
 theorem IsPicardStep.lintegral_sub_start_sq_le {hB : IsBrownianFamily B ℱ μ}

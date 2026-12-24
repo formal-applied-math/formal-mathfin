@@ -39,6 +39,8 @@ bounds the mean of `D⁺`.
 * `HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction`: the mean of `D⁺` when
   `∑ⱼ γⱼ² ≤ A D + c` for the noise coefficients `γⱼ` of `D`. The constant `c` lets the coefficients
   of two equations differ, which is what the construction of a solution needs.
+* `HasItoDifferential.exists_forall_lintegral_ofReal_le`: that mean is small when `c` is, whatever
+  the process.
 * `HasItoDifferential.ae_forall_nonpos`: with `c = 0` the process `D` stays at or below zero.
 * `HasItoDifferential.ae_forall_le`: the comparison theorem.
 
@@ -272,6 +274,44 @@ theorem HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction (h0 : nullsAl
         rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]
     _ ≤ _ := add_le_add le_rfl hg
 
+/-- **The estimate survives a small error in the noise.** On a fixed horizon and for fixed constants
+`K` and `A` there is, for each `δ > 0`, a `c > 0` with this property. If `dD = β dt + ∑ⱼ γⱼ dBʲ`
+with `D₀ ≤ 0`, and `β ≤ K D` and `∑ⱼ γⱼ² ≤ A D + c` at the times at which `D > 0`, then
+`E D_t⁺ ≤ δ` for all `t ≤ T`. The number `c` does not depend on the process. -/
+theorem HasItoDifferential.exists_forall_lintegral_ofReal_le (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T K A : ℝ≥0)
+    {δ : ℝ≥0∞} (hδ : δ ≠ 0) :
+    ∃ c : ℝ≥0, 0 < c ∧ ∀ {D β : ℝ≥0 → Ω → ℝ} {γ : J → ℝ≥0 → Ω → ℝ},
+      HasItoDifferential hB T D β γ → (∀ᵐ ω ∂μ, D 0 ω ≤ 0) →
+      (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → β s ω ≤ K * D s ω) →
+      (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * D s ω + c) →
+      ∀ t ≤ T, ∫⁻ ω, ENNReal.ofReal (D t ω) ∂μ ≤ δ := by
+  let R : ℝ≥0∞ := 1 + ((K + A / 2 + 1 / 2) * T : ℝ≥0) * ENNReal.ofReal (Real.exp (K * T))
+  have hR : R ≠ ∞ := by
+    simp only [R]
+    finiteness
+  obtain ⟨η, hη, hlt⟩ := ENNReal.exists_nnreal_pos_mul_lt hR hδ
+  obtain ⟨φ, hφ⟩ := exists_isYamadaFunction (NNReal.coe_pos.2 hη) (NNReal.coe_pos.2 hη)
+  obtain ⟨L, hL⟩ := hφ.exists_abs_deriv2_le
+  let l : ℝ≥0 := L.toNNReal + 1
+  have hl : 0 < l := zero_lt_one.trans_le le_add_self
+  have hLl (x : ℝ) : |deriv (deriv φ) x| ≤ l :=
+    (hL x).trans ((Real.le_coe_toNNReal L).trans (NNReal.coe_le_coe.2 le_self_add))
+  refine ⟨η / l, div_pos hη hl, fun hD hD0 hβ hγ t ht ↦ ?_⟩
+  refine (hD.lintegral_ofReal_le_of_isYamadaFunction h0 hBc hD0 hβ hγ hφ hLl ht).trans
+    (le_trans ?_ hlt.le)
+  have h2 : (K * η + (A * η + η / l * l) / 2) * T = η * ((K + A / 2 + 1 / 2) * T) := by
+    rw [div_mul_cancel₀ _ hl.ne']
+    ring
+  have h3 : ENNReal.ofReal (Real.exp (K * t)) ≤ ENNReal.ofReal (Real.exp (K * T)) :=
+    ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2
+      (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) K.coe_nonneg))
+  rw [h2]
+  refine (add_le_add le_rfl (mul_le_mul_right h3 _)).trans_eq ?_
+  simp only [R]
+  rw [ENNReal.coe_mul]
+  ring
+
 /-- **A process that is pushed back at zero stays at or below zero.** Let `dD = β dt + ∑ⱼ γⱼ dBʲ`
 on `[0, T]` with `D₀ ≤ 0`, and at the times at which `D > 0` let `β ≤ K D` and `∑ⱼ γⱼ² ≤ A D`. Then
 `D ≤ 0` on `[0, T]`, almost surely. -/
@@ -283,21 +323,12 @@ theorem HasItoDifferential.ae_forall_nonpos (hBc : ∀ j ω, Continuous fun t �
   have h0 : nullsAlg mΩ μ ≤ ItoLocalMartingale.nullAugmentation ℱ μ 0 := le_sup_right
   have hD' := hD.nullAugmentation hBc
   have hmean (t : ℝ≥0) (ht : t ≤ T) : ∫⁻ ω, ENNReal.ofReal (D t ω) ∂μ = 0 := by
-    let R : ℝ≥0∞ := 1 + ((K + A / 2) * T : ℝ≥0) * ENNReal.ofReal (Real.exp (K * t))
-    have hR : R ≠ ∞ := by
-      simp only [R]
-      finiteness
     by_contra h1
-    obtain ⟨δ, hδ, hlt⟩ := ENNReal.exists_nnreal_pos_mul_lt hR h1
-    obtain ⟨φ, hφ⟩ := exists_isYamadaFunction (NNReal.coe_pos.2 hδ) (NNReal.coe_pos.2 hδ)
-    obtain ⟨L, hL⟩ := hφ.exists_abs_deriv2_le
-    refine hlt.not_ge ((hD'.lintegral_ofReal_le_of_isYamadaFunction (K := K) (A := A) (c := 0)
-      (L := L.toNNReal) h0 hBc hD0 hβ (by simpa only [NNReal.coe_zero, add_zero] using hγ) hφ
-      (fun x ↦ (hL x).trans (Real.le_coe_toNNReal L)) ht).trans_eq ?_)
-    have h2 : (K * δ + (A * δ + 0 * L.toNNReal) / 2) * T = δ * ((K + A / 2) * T) := by ring
-    simp only [R]
-    rw [h2, ENNReal.coe_mul]
-    ring
+    obtain ⟨δ, h2, h3⟩ := exists_between (pos_iff_ne_zero.2 h1)
+    obtain ⟨c, -, hc⟩ := HasItoDifferential.exists_forall_lintegral_ofReal_le h0
+      hB.nullAugmentation hBc T K A h2.ne'
+    refine h3.not_ge (hc hD' hD0 hβ (hγ.mono fun ω h ↦ h.mono fun s h4 h5 ↦ ?_) t ht)
+    exact (h4 h5).trans (le_add_of_nonneg_right c.coe_nonneg)
   obtain ⟨Z, hZa, hZc, hZe⟩ := hD'.exists_version hBc h0
   have hdense : ∀ᵐ ω ∂μ, ∀ n : ℕ, Z (min (TopologicalSpace.denseSeq ℝ≥0 n) T) ω ≤ 0 := by
     refine ae_all_iff.2 fun n ↦ ?_

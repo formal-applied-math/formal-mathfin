@@ -360,7 +360,9 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
 -- The verification theorem for the Hamilton–Jacobi–Bellman equation of a controlled diffusion
 public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 -- backward stochastic differential equations
+public import MathFinLib.Probability.Brownian.SDE.HolderSolution
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
+public import MathFinLib.Probability.Brownian.SDE.ItoSolution
 public import MathFinLib.Probability.Brownian.SDE.BackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.BackwardComparison
 public import MathFinLib.Choice.Utility.StochasticDifferentialUtility
