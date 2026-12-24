@@ -2131,6 +2131,13 @@
       "input_hash": "19236a7bfa8e971500fde255df5503ccda27720d38260fe426d29071779b775e",
       "verified_at_commit": "fc76a8d08"
     },
+    "mf-bs-settled-call-self-financing": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-24",
+      "elapsed_s": 3.3,
+      "input_hash": "a5a798437be9f116879be9965a4ab3dd3f569bfa9cc9dd151acd6dcd7f99dbeb",
+      "verified_at_commit": "a18b77a6e"
+    },
     "mf-bs-speed": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
@@ -5088,9 +5095,9 @@
     "mf-gsr-n-piece-forward-measure-short-rate": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-24",
-      "elapsed_s": 3.1,
-      "input_hash": "56d4f589405299f238260e51fc628edb4dbe7ec8b2bfa1f8a7da2b5e30cba510",
-      "verified_at_commit": "bf4a2f2dc"
+      "elapsed_s": 2.9,
+      "input_hash": "09836b2395c6ea0580eff9db57f7fdcecc446779675181dec75c94d57e197526",
+      "verified_at_commit": "a18b77a6e"
     },
     "mf-gsr-two-piece-bond-price": {
       "benchmark_file": "interest_rates.json",
@@ -10233,23 +10240,23 @@
     "sc-sde-unit-ball-law-solution-map": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
-      "elapsed_s": 4.9,
-      "input_hash": "e6ab75d3b2d9fcf9c031e23554499880736ef78003941d70153d818fc3a4fef3",
-      "verified_at_commit": "fc76a8d08"
+      "elapsed_s": 3.1,
+      "input_hash": "26bc803e76d3b1ca710574def5edc813d15de269248761034550073683760815",
+      "verified_at_commit": "a18b77a6e"
     },
     "sc-sde-unit-ball-lipschitz-drift": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
-      "elapsed_s": 4.8,
-      "input_hash": "7875ac7cc842d9ec844133e7fa777978daf0529596ead17840bb479b5ed39809",
-      "verified_at_commit": "fc76a8d08"
+      "elapsed_s": 3.0,
+      "input_hash": "212d6310bad76fb2fd1548b35977b2f9dc53e1dad1df7d8fdaeffa4eef2c65e8",
+      "verified_at_commit": "a18b77a6e"
     },
     "sc-sde-unit-ball-pathwise-uniqueness": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
-      "elapsed_s": 4.4,
-      "input_hash": "1f4e0c18ee4b5732832e2fdf6c2e6ec3c0a15db08d7fc1c9ec20c83b852efe7a",
-      "verified_at_commit": "fc76a8d08"
+      "elapsed_s": 3.0,
+      "input_hash": "858cf0639913ebf304ddb37698ec1d06c6f41527846a3916c2a3d53a842676a8",
+      "verified_at_commit": "a18b77a6e"
     },
     "sc-semimartingale-integral": {
       "benchmark_file": "stochastic_calculus.json",
