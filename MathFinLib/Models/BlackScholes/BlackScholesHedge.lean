@@ -110,7 +110,7 @@ theorem europeanCall_deltaHedge {μ : Measure Ω} [IsProbabilityMeasure μ] {B :
   · filter_upwards [hB.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hω
     rw [value_europeanCall_pathAssets hB.toIsPreBrownianReal (NNReal.coe_pos.2 hT)]
     simp [pathAssets, hω]
-  · have h := hasItoDifferential_discounted_bsCallPrice (fun _ ↦ hBcont) h0 hT hK hσ
+  · have h := hasItoDifferential_discounted_bsCallPrice (r := r) (fun _ ↦ hBcont) h0 hT hK hσ
       (isStronglyPredictable_pathAssets hB.stronglyAdapted hBcont S_0 r σ)
       (hasItoDifferential_pathAssets hB hBcont T S_0 r σ)
       (ae_of_all _ fun ω t _ ↦ mul_pos hS₀ (Real.exp_pos _))
