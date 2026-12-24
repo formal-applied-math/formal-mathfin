@@ -127,7 +127,7 @@
   "The model map of the Black–Scholes market along a Brownian path $B$: the\n  asset at time $u$ is $S_u = S_0 \\exp((r - \\tfrac12\\sigma^2)u + \\sigma B_u)$, the GBM value\n  function $S(t,x) = S_0 \\exp((r - \\tfrac12\\sigma^2)t + \\sigma x)$ at $x = B_u$\n  (`pathAssets_eq_gbmValue`). It is the asset of `BlackScholes.market`, with the physical drift\n  in the place of $r$.",
   "name": "MathFinLib.Contracts.BlackScholes.pathAssets",
   "module": "MathFinLib.Models.BlackScholes.PathAssets",
-  "line": 45,
+  "line": 47,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:gbm",
@@ -249,7 +249,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-arbitrage-free-price",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean"},
  {"uses": ["def:market", "def:pricing-measure", "def:emm"],
   "title": "Efficient prices are martingales",
   "text":
@@ -1011,7 +1012,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:liquidation-first-passage",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
  {"uses": ["def:emm", "def:dcf-discount-denominator", "thm:dcf-gains-emm"],
   "title": "Interest on default-free refinanced debt",
   "text":
@@ -2420,7 +2422,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:merton-credit-spread",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonSpread.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonSpread.lean"},
  {"uses": [],
   "title": "Value of a cashflow claim",
   "text":
@@ -2681,7 +2684,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-scholes-market",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses":
   ["def:emm",
    "def:dcf-discount-denominator",
@@ -3684,7 +3688,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:forward-start-call",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Quadratic variation of Brownian motion",
   "text":
@@ -3790,7 +3795,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:merton-calibration",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
  {"uses":
   ["def:copula",
    "thm:quantile-transform",
@@ -4347,7 +4353,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heston-bs-market-limit",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/HestonSmallVolOfVol.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/HestonSmallVolOfVol.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -5060,7 +5067,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heynen-kat-independent",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
  {"uses": ["def:lundberg-adjustment-coefficient", "thm:ruin-bound-entropic"],
   "title": "Lundberg's inequality for the embedded walk",
   "text":
@@ -5590,7 +5598,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-pricing-measure-unique-general",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
  {"uses": ["def:nflvr", "def:local-martingale", "thm:continuous-nflvr"],
   "title": "Least cost of a superhedge for a bounded claim",
   "text":
@@ -5811,7 +5820,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-call-wealth",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -6688,7 +6698,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:discrete-hedge-expected-shortfall",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteDeltaHedge.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteDeltaHedge.lean"},
  {"uses":
   ["thm:finite-semistatic-entropy-ftap",
    "thm:superhedging-duality",
@@ -6904,11 +6915,12 @@
   "The finite-variation product rule for the Black–Scholes stock and the\n    exponential discount removes the stock’s drift at the risk-neutral rate. Its discounted\n    value is its initial spot plus the Itô integral of the discounted diffusion.",
   "name": "MathFinLib.Contracts.BlackScholes.discounted_pathAssets_solves_sde",
   "module": "MathFinLib.Models.BlackScholes.BlackScholesSDE",
-  "line": 217,
+  "line": 232,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-discounted-stock",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"},
  {"uses":
   ["def:attainable-wealth",
    "thm:exponential-hedge-attained",
@@ -7619,7 +7631,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-scholes-funded-call-strip",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:local-martingale",
    "thm:doob-maximal-inequality",
@@ -9722,4 +9735,24 @@
   "latexEnv": "theorem",
   "label": "thm:dividend-value-poisson",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/FirstClaim.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/FirstClaim.lean"},
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-c2",
+   "thm:sde-strong-solution",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Geometric Brownian motion is the solution of its equation",
+  "text":
+  "For a Brownian motion $B$ with continuous paths, its natural filtration, any\n  horizon $T$ and any reals $S_0$, $r$, $\\sigma$, the path\n  $S_t = S_0\\exp((r - \\sigma^2/2)t + \\sigma B_t)$ is a strong solution on $[0,T]$ of\n  $dX = rX\\,dt + \\sigma X\\,dB$, $X_0 = S_0$, and every predictable solution that is square\n  integrable for $dt \\otimes dP$ is indistinguishable from it on $[0,T]$, with no continuity\n  assumed of the competitor.",
+  "name": "MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution",
+  "module": "MathFinLib.Models.BlackScholes.BlackScholesSDE",
+  "line": 354,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:gbm-sde-solution",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"}]
