@@ -812,21 +812,24 @@ theorem comp_time₂ (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferent
   have htime (p : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ
       (fun p : ℝ × (Fin 2 → ℝ) ↦ f p.1 (p.2 0) (p.2 1)) (f_t p.1 (p.2 0) (p.2 1)) p (1, 0) := by
     have h : HasDerivAt (fun s ↦ f (p.1 + s) (p.2 0) (p.2 1)) (f_t p.1 (p.2 0) (p.2 1)) 0 :=
-      HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact hf_t _ _ _)
+      HasDerivAt.comp_const_add (f := fun s ↦ f s (p.2 0) (p.2 1)) p.1 0
+        (by rw [add_zero]; exact hf_t p.1 (p.2 0) (p.2 1))
     simpa [HasLineDerivAt] using h
   have h0x {v v' : ℝ → ℝ → ℝ → ℝ} (hv : ∀ t x y, HasDerivAt (fun u ↦ v t u y) (v' t x y) x)
       (p : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ
       (fun p : ℝ × (Fin 2 → ℝ) ↦ v p.1 (p.2 0) (p.2 1)) (v' p.1 (p.2 0) (p.2 1)) p
         (0, Pi.single 0 1) := by
     have h : HasDerivAt (fun s ↦ v p.1 (p.2 0 + s) (p.2 1)) (v' p.1 (p.2 0) (p.2 1)) 0 :=
-      HasDerivAt.comp_const_add (p.2 0) 0 (by rw [add_zero]; exact hv _ _ _)
+      HasDerivAt.comp_const_add (f := fun u ↦ v p.1 u (p.2 1)) (p.2 0) 0
+        (by rw [add_zero]; exact hv p.1 (p.2 0) (p.2 1))
     simpa [HasLineDerivAt, Pi.single_apply] using h
   have h1y {v v' : ℝ → ℝ → ℝ → ℝ} (hv : ∀ t x y, HasDerivAt (fun u ↦ v t x u) (v' t x y) y)
       (p : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ
       (fun p : ℝ × (Fin 2 → ℝ) ↦ v p.1 (p.2 0) (p.2 1)) (v' p.1 (p.2 0) (p.2 1)) p
         (0, Pi.single 1 1) := by
     have h : HasDerivAt (fun s ↦ v p.1 (p.2 0) (p.2 1 + s)) (v' p.1 (p.2 0) (p.2 1)) 0 :=
-      HasDerivAt.comp_const_add (p.2 1) 0 (by rw [add_zero]; exact hv _ _ _)
+      HasDerivAt.comp_const_add (f := fun u ↦ v p.1 (p.2 0) u) (p.2 1) 0
+        (by rw [add_zero]; exact hv p.1 (p.2 0) (p.2 1))
     simpa [HasLineDerivAt, Pi.single_apply] using h
   have hf : HasC12On (fun p : ℝ × (Fin 2 → ℝ) ↦ f p.1 (p.2 0) (p.2 1))
       (fun p ↦ f_t p.1 (p.2 0) (p.2 1))
