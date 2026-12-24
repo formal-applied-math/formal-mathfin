@@ -153,6 +153,7 @@ import MathFinLib.Choice.Utility.MarketMarginalUtility
 import MathFinLib.Probability.Laws.FiniteWeights
 import MathFinLib.Choice.Portfolio.TangentPortfolio
 import MathFinLib.Choice.Performance.Kelly
+import MathFinLib.Choice.Performance.MarchenkoPasturEdge
 import MathFinLib.Choice.Performance.PurgedCV
 import MathFinLib.Choice.Performance.Ratios
 import MathFinLib.Choice.Portfolio.CAPMEquilibrium
@@ -4279,6 +4280,25 @@ attribute [blueprint "thm:equicorrelation-psd"
   (statement := /-- For $d \ge 2$, the $d \times d$ equicorrelation matrix is positive
   semidefinite exactly when $-1/(d-1) \le \rho \le 1$. -/)]
   MathFinLib.posSemidef_equicorrelationMatrix_iff
+
+attribute [blueprint "def:marchenko-pastur-law"
+  (title := "The Marchenko–Pastur law")
+  (statement := /-- For $\sigma \ne 0$ and aspect ratio $c > 0$, with
+  $\lambda_\pm = \sigma^2 (1 \pm \sqrt c)^2$, the probability measure on $[0,\infty)$ with
+  density $\sqrt{(\lambda_+ - x)(x - \lambda_-)}/(2\pi\sigma^2 c x)$ on
+  $[\lambda_-, \lambda_+]$ and an atom of mass $\max(0, 1 - 1/c)$ at $0$
+  (`isProbabilityMeasure_mpMeasure`). Its mean is $\sigma^2$ (`integral_id_mpMeasure`). Its
+  support is $[\lambda_-, \lambda_+]$ when $c \le 1$, and that interval together with $0$ when
+  $c > 1$ (`support_mpMeasure_of_le_one`, `support_mpMeasure_of_one_lt`). That the spectra of
+  sample covariance matrices converge to it is not proved. -/)]
+  MathFinLib.mpMeasure
+
+attribute [blueprint "thm:marchenko-pastur-mean"
+  (title := "The mean of the Marchenko–Pastur law")
+  (statement := /-- For $\sigma = 1$ and every $c > 0$ the mean of the law is the average
+  eigenvalue of every equicorrelation matrix, whatever its size and its $\rho$: both are $1$.
+  Only the means agree. -/)]
+  MathFinLib.integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix
 
 attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
   (title := "Equal weights minimize expected shortfall under equicorrelation")
