@@ -145,14 +145,19 @@ theorem measurable_logPrice (h : IsHestonState hB T p x₀ v₀ X V) (t : ℝ≥
     Measurable[ℱ t] (X t) :=
   (measurable_pi_apply 0).comp (IsSDESolution.adapted h t).measurable
 
+/-- The value of the variance at time `t` is known at time `t`. -/
+theorem measurable_variance (h : IsHestonState hB T p x₀ v₀ X V) (t : ℝ≥0) :
+    Measurable[ℱ t] (V t) :=
+  (measurable_pi_apply 1).comp (IsSDESolution.adapted h t).measurable
+
 /-- **The variance is the square-root diffusion** with speed `κ`, level `θ` and volatility vector
 `(ξ, 0)`. -/
 theorem isSquareRootDiffusion (h : IsHestonState hB T p x₀ v₀ X V) :
     IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun _ ↦ v₀) V where
   adapted t := by
+    have h1 := h.measurable_variance t
     let : MeasurableSpace Ω := ℱ t
-    exact (Measurable.of_eval fun _ ↦
-      (measurable_pi_apply 1).comp (IsSDESolution.adapted h t).measurable).stronglyMeasurable
+    exact (Measurable.of_eval fun _ ↦ h1).stronglyMeasurable
   continuous ω := continuous_pi fun _ ↦ (continuous_apply 1).comp (IsSDESolution.continuous h ω)
   drift _ := IsSDESolution.drift h 1
   diffusion _ := IsSDESolution.diffusion h 1
@@ -204,9 +209,10 @@ private theorem exists_isHestonState_of_variance (h0 : nullsAlg mΩ μ ≤ ℱ 0
   have hc := isPathIntegrableCoeff_heston p T
   have had {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
       StronglyAdapted ℱ fun t ω ↦ ![Y t ω, V t ω] := fun t ↦ by
+    have h1 := (hY t).measurable
+    have h2 := (hV.adapted t).measurable
     let : MeasurableSpace Ω := ℱ t
-    exact (Measurable.of_eval (Fin.forall_fin_two.2
-      ⟨(hY t).measurable, (hV.adapted t).measurable⟩)).stronglyMeasurable
+    exact (Measurable.of_eval (Fin.forall_fin_two.2 ⟨h1, h2⟩)).stronglyMeasurable
   have hco {Y : ℝ≥0 → Ω → ℝ} (hY : ∀ ω, Continuous fun t ↦ Y t ω) (ω : Ω) :
       Continuous fun t ↦ ![Y t ω, V t ω] :=
     continuous_pi (Fin.forall_fin_two.2 ⟨hY ω, hV.continuous ω⟩)

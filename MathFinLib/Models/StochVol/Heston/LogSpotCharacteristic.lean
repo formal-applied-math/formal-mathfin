@@ -1,131 +1,183 @@
 /-
 Copyright (c) 2026 Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu
+Authors: Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.StochVol.Heston.CommonAffineTransform
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import MathFinLib.Models.StochVol.Heston.CharacteristicBranch
-public import MathFinLib.Pricing.Market
 public import MathFinLib.Models.StochVol.Heston.LaplaceGenerator
+public import MathFinLib.Models.StochVol.Heston.State
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 
 /-!
-# Log Spot Characteristic
+# The characteristic function of the Heston log-price
+
+For a Heston state `(X, V)` on `[0, T]`, an exponent `u` with real part zero and an exponent `w`
+with nonpositive real part,
+
+`E[e^{u X_T + w V_T} | ℱ_t] = exp(C(T - t) + u X_t + D(T - t) V_t)`,
+
+where `C` and `D` solve the Heston Riccati equations (`globalLaplaceC`, `globalLaplaceD`). This is
+the exponential-affine transform of `ExponentialAffine.lean`: the drift and the covariance of a
+Heston state are affine in its variance, and the Riccati equations say that the drift of the
+right-hand side is zero. The right-hand side is at most one in norm, so no moment of the state is
+needed.
+
+At `t = 0`, `u = ik` and `w = 0` it is the characteristic function of the log-price, in the form
+without a branch of the logarithm. The little-Heston-trap formula with principal values is the same
+function.
 
 ## Main results
 
-* `IsHestonState.charFun_logSpot`
-* `exists_hestonState_charFun_trap` constructs the state and evaluates the principal-log formula
-  at every real frequency.
-* `exists_hestonState_charFun`
-* `IsHestonState.hasDerivWithinAt_charFun_logAsset`
+* `IsHestonState.condExp_transform`: the joint transform of log-price and variance given `ℱ_t`.
+* `IsHestonState.integral_transform`: the joint transform at time zero.
+* `IsHestonState.charFun_logSpot`, `IsHestonState.charFun_logSpot_trap`: the characteristic function
+  of the log-price, by the global Riccati solution and by the trap formula.
+* `IsHestonState.hasDerivWithinAt_charFun_logAsset`: its derivative in the maturity, for a traded
+  asset.
 
 ## References
 
 * [S. Heston, *A closed-form solution for options with stochastic volatility*][Heston1993]
+* [D. Duffie and R. Kan, *A yield-factor model of interest rates*][DuffieKan1996]
 
 ## Tags
 
-Heston model, stochastic volatility, MSC 91G20, JEL G13
+Heston model, characteristic function, affine transform, Riccati equation, stochastic volatility,
+MSC 60H10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
 
-namespace MathFinLib.Heston.CommonAffineTransform
-open MathFinLib.FilteredIto
-open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.Heston.CommonAffineStopped
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonStopping
-      MathFinLib.Heston.CommonHestonIto MathFinLib.Heston.CommonAffine
+namespace MathFinLib.Heston
+
+open MeasureTheory ProbabilityTheory Set
+open MathFinLib.AdaptedDrift (driftPath_const)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal
 
-open MathFinLib.FilteredIto.CommonHorizon
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {p : Parameters} {x₀ v₀ : ℝ}
+  {X V : ℝ≥0 → Ω → ℝ}
 
-/-- Restrict both stochastic integrals of a Heston state to a shorter horizon. -/
-theorem IsHestonState.restrict
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ}
-    {s T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
-    (hS : IsHestonState hP T p hρ x₀ v₀ X V)
-    (hBc : ∀ ω, Continuous (fun t ↦ B t ω)) (hZc : ∀ ω, Continuous (fun t ↦ Z t ω))
-    (hs : s ≤ T) : IsHestonState hP s p hρ x₀ v₀ X V := by
-  refine ⟨hS.predX, hS.predV, hS.contX.mono fun ω h ↦ h.mono (Set.Icc_subset_Icc le_rfl hs),
-    hS.contV.mono fun ω h ↦ h.mono (Set.Icc_subset_Icc le_rfl hs),
-    hS.nonneg.mono fun ω h t ht ↦ h t (ht.trans hs), ?_⟩
-  obtain ⟨Hv, Hx, hv, hx, hV, hX⟩ := hS.kernels
-  refine ⟨restrictKernel hs Hv, restrictKernel hs Hx,
-    (coeFn_restrictKernel hs Hv).trans (ae_mono (trimMeasureT_mono hs) hv),
-    (coeFn_restrictKernel hs Hx).trans (ae_mono (trimMeasureT_mono hs) hx), ?_, ?_⟩
-  · filter_upwards [hV, itoContinuousMod_restrictKernel hP.left hBc hs Hv] with ω he hi
-    intro t ht
-    rw [hi t ht, he t (ht.trans hs)]
-  · have hc : ∀ ω, Continuous fun t ↦ correlatedNoise p.rho B Z t ω := fun ω ↦
-      ((hBc ω).const_mul p.rho).add ((hZc ω).const_mul (orthogonalWeight p.rho))
-    filter_upwards [hX, itoContinuousMod_restrictKernel (hP.correlated_brownian hρ) hc hs Hx]
-      with ω he hi
-    intro t ht
-    rw [hi t ht, he t (ht.trans hs)]
+namespace IsHestonState
 
-/-- The unconditional characteristic function of terminal log-spot for an actual
-Heston state driven by a prescribed independent Brownian pair. -/
-theorem IsHestonState.charFun_logSpot
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ}
-    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
-    (hS : IsHestonState hP T p hρ x₀ v₀ X V)
-    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
-    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀) (k : ℝ) :
-    charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
-  have hm : Measurable (X T) :=
-    ((MathFinLib.FilteredIto.CommonClock.contProcess_of_predictable hS.predX
-        hS.contX).adapted T).mono
-          (ℱ.le T) le_rfl
-  have hf : Continuous (fun x : ℝ ↦ Complex.exp ((k : ℂ) * x * Complex.I)) := by fun_prop
-  rw [charFun_apply_real, integral_map hm.aemeasurable hf.aestronglyMeasurable]
-  let u : ℂ := Complex.I * k
-  have hu : u.re = 0 := by simp [u, Complex.mul_re]
+variable {hB : IsBrownianFamily B ℱ μ}
+
+/-- **The conditional transform of the Heston state**: for `Re u = 0` and `Re w ≤ 0`,
+`E[e^{u X_T + w V_T} | ℱ_t]` is the global affine transform at the state `(X_t, V_t)` and the time
+to maturity `T - t`. -/
+theorem condExp_transform (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa)
+    (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) {u w : ℂ} (hu : u.re = 0) (hw : w.re ≤ 0) {t : ℝ≥0}
+    (ht : t ≤ T) :
+    μ[fun ω ↦ Complex.exp (u * (X T ω : ℂ) + w * (V T ω : ℂ)) | ℱ t]
+      =ᵐ[μ] fun ω ↦ globalAffineTransform p u w (X t ω) (V t ω) (T - t) := by
   have hs : inClosedLaplaceStrip u := ⟨hu.ge, hu.le.trans zero_le_one⟩
-  obtain ⟨N, hN⟩ := exists_nat_gt (|x₀| + v₀)
-  let F (n : ℕ) (ω : Ω) := affST p u 0 T
-    (fun l ↦ hestonY X V l (locTime X V T N n ω) ω)
-  have hstop := hS.stopped hBc hZc hξ hs (w := 0) (by simp) hv hN
-  have hbd (n : ℕ) : ∀ᵐ ω ∂μ, ‖F n ω‖ ≤ 1 := by
-    filter_upwards [hS.nonneg] with ω hnn
-    have ht := locTime_le (X := X) (V := V) (T := T) N n ω
-    exact globalAffineTransform_norm_le_one p u 0 hξ hρ hu (by simp) hκ hθ _ _ _
-      (hnn _ ht) (sub_nonneg.mpr (NNReal.coe_le_coe.mpr ht))
-  have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ F n ω) atTop
-      (𝓝 (Complex.exp (u * (X T ω : ℂ)))) := by
-    filter_upwards [hS.eventually_locTime N] with ω hω
-    apply tendsto_const_nhds.congr'
-    filter_upwards [hω] with n hn
-    change _ = globalAffineTransform p u 0 _ _ ((T : ℝ) - (locTime X V T N n ω : ℝ))
-    simp [hn, hestonY, globalAffineTransform_initial]
-  have hconv := tendsto_integral_of_dominated_convergence (μ := μ) (fun _ ↦ (1 : ℝ))
-    (fun n ↦ (hstop n).1.aestronglyMeasurable) (integrable_const _) hbd hlim
-  have e (n : ℕ) : ∫ ω, F n ω ∂μ = affST p u 0 T (hestonY0 x₀ v₀) := (hstop n).2
-  change Tendsto (fun n ↦ ∫ ω, F n ω ∂μ) _ _ at hconv
-  simp only [e] at hconv
-  have he := (tendsto_nhds_unique hconv tendsto_const_nhds)
-  simpa [affST, hestonY0, u, mul_comm, mul_left_comm, mul_assoc] using he
+  have hV := h.ae_forall_nonneg hBc (mul_nonneg hκ hθ) hv₀
+  let C (t : ℝ) : ℂ := globalLaplaceC p u w (T - t)
+  let D (t : ℝ) : ℂ := globalLaplaceD p u w (T - t)
+  have he (t x v : ℝ) : affineExp C ![fun _ ↦ u, D] (t, ![x, v])
+      = globalAffineTransform p u w x v (T - t) := by
+    rw [affineExp, globalAffineTransform, Fin.sum_univ_two, ← add_assoc]
+    rfl
+  have hD (t : ℝ) (ht : t ≤ T) : HasDerivAt D (-laplaceRhs p u (D t)) t :=
+    HasDerivAt.comp_const_sub (T : ℝ) t
+      (hasDerivAt_globalLaplaceD p u w hξ hρ hs hw _ (sub_nonneg.2 ht))
+  have hC (t : ℝ) (ht : t ≤ T) : HasDerivAt C (-(laplaceCarry p u + modelA p * D t)) t :=
+    HasDerivAt.comp_const_sub (T : ℝ) t
+      (hasDerivAt_globalLaplaceC p u w hξ hρ hs hw _ (sub_nonneg.2 ht))
+  have hDc : ContinuousOn D (Iio T) := fun t ht ↦ (hD t (mem_Iio.1 ht).le).continuousAt
+    |>.continuousWithinAt
+  have h1 := HasItoDifferential.condExp_affineExp (X := fun i t ω ↦ ![X t ω, V t ω] i)
+    (ρ := fun _ _ ↦ 0) (I := Iio (T : ℝ)) (φ := C) (ψ := ![fun _ ↦ u, D])
+    (φ' := fun t ↦ -(laplaceCarry p u + modelA p * D t))
+    (ψ' := ![fun _ ↦ 0, fun t ↦ -laplaceRhs p u (D t)]) (G := fun _ ↦ 1) hBc
+    (IsSDESolution.hasItoDifferential hBc
+      ((continuous_hestonDrift p).measurable.comp measurable_snd) h)
+    (fun i t _ ↦ ((measurable_pi_apply i).comp
+      (IsSDESolution.adapted h t).measurable).stronglyMeasurable)
+    .const (ae_of_all _ fun _ ↦ integrableOn_zero) isOpen_Iio Ico_subset_Iio_self
+    (fun t ht ↦ hC t (mem_Iio.1 ht).le)
+    (Fin.forall_fin_two.2 ⟨fun t _ ↦ hasDerivAt_const t u, fun t ht ↦ hD t (mem_Iio.1 ht).le⟩)
+    (continuousOn_const.add (continuousOn_const.mul hDc)).neg
+    (Fin.forall_fin_two.2 ⟨continuousOn_const,
+      (((continuousOn_const.mul (hDc.pow 2)).add (continuousOn_const.mul hDc)).add
+        continuousOn_const).neg⟩)
+    (hC T le_rfl).continuousAt.continuousWithinAt
+    (Fin.forall_fin_two.2 ⟨continuousWithinAt_const, (hD T le_rfl).continuousAt.continuousWithinAt⟩)
+    (by
+      filter_upwards [hV] with ω h2
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hsT _
+      have h3 (i k : Fin 2) := sum_hestonDiffusion_mul hρ (z := ![X s ω, V s ω]) (h2 s hsT.2) i k
+      simp only [h3]
+      simp only [Fin.sum_univ_two]
+      change -(laplaceCarry p u + modelA p * D s)
+          + (0 * (X s ω : ℂ) + -laplaceRhs p u (D s) * (V s ω : ℂ))
+          + (u * ((p.r - p.q - V s ω / 2 : ℝ) : ℂ)
+            + D s * ((p.kappa * (p.theta - V s ω) : ℝ) : ℂ))
+          + 1 / 2 * (u * u * ((1 * V s ω : ℝ) : ℂ)
+            + u * D s * ((p.rho * p.xi * V s ω : ℝ) : ℂ)
+            + (D s * u * ((p.rho * p.xi * V s ω : ℝ) : ℂ)
+              + D s * D s * ((p.xi ^ 2 * V s ω : ℝ) : ℂ))) = ((0 : ℝ) : ℂ)
+      simp only [laplaceRhs, laplaceA, laplaceB, laplaceConstant, laplaceCarry, modelA]
+      push_cast
+      ring)
+    (integrable_const _) (by
+      filter_upwards [hV] with ω h2 s hsT
+      rw [driftPath_const, mul_zero, neg_zero, Real.exp_zero, Complex.ofReal_one, one_mul]
+      exact (congrArg norm (he s (X s ω) (V s ω))).trans_le
+        (globalAffineTransform_norm_le_one p u w hξ hρ hu hw hκ hθ _ _ _ (h2 s hsT)
+          (sub_nonneg.2 (NNReal.coe_le_coe.2 hsT)))) ht
+  simp only [driftPath_const, mul_zero, neg_zero, Real.exp_zero, Complex.ofReal_one, one_mul] at h1
+  refine (condExp_congr_ae (ae_of_all _ fun ω ↦ ?_)).trans
+    (h1.trans (ae_of_all _ fun ω ↦ he t (X t ω) (V t ω)))
+  refine ((he T (X T ω) (V T ω)).trans ?_).symm
+  rw [sub_self, globalAffineTransform_initial]
 
-/-- The characteristic function of terminal log-spot equals the little-Heston-trap transform
-with its principal square root and the difference of its two principal logarithms. -/
-theorem IsHestonState.charFun_logSpot_trap
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ μ}
-    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
-    (hS : IsHestonState hP T p hρ x₀ v₀ X V)
-    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
-    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀) (k : ℝ) :
+/-- **The joint transform of the Heston log-price and variance at time zero**: for `Re u = 0` and
+`Re w ≤ 0`, `E[e^{u X_T + w V_T}]` is the global affine transform at `(x₀, v₀)` and maturity `T`. -/
+theorem integral_transform (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa)
+    (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) {u w : ℂ} (hu : u.re = 0) (hw : w.re ≤ 0) :
+    ∫ ω, Complex.exp (u * (X T ω : ℂ) + w * (V T ω : ℂ)) ∂μ
+      = globalAffineTransform p u w x₀ v₀ T := by
+  have h1 : μ[fun ω ↦ Complex.exp (u * (X T ω : ℂ) + w * (V T ω : ℂ)) | ℱ 0]
+      =ᵐ[μ] fun _ ↦ globalAffineTransform p u w x₀ v₀ T := by
+    filter_upwards [h.condExp_transform hBc hξ hρ hκ hθ hv₀ hu hw zero_le, h.zero_ae hBc]
+      with ω h2 h3
+    rw [h2, h3.1, h3.2, NNReal.coe_zero, sub_zero]
+  rw [← integral_condExp (ℱ.le 0), integral_congr_ae h1, integral_const, probReal_univ, one_smul]
+
+/-- **The characteristic function of the Heston log-price** at maturity `T`, by the solution of the
+Riccati equations on the whole half-line. -/
+theorem charFun_logSpot (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa)
+    (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) (k : ℝ) :
+    charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
+  have hf : Continuous fun x : ℝ ↦ Complex.exp ((k : ℂ) * x * Complex.I) := by fun_prop
+  rw [← h.integral_transform hBc hξ hρ hκ hθ hv₀ (by simp) (by simp), charFun_apply_real,
+    integral_map ((h.measurable_logPrice T).mono (ℱ.le T) le_rfl).aemeasurable
+      hf.aestronglyMeasurable]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ congrArg Complex.exp ?_)
+  ring
+
+/-- **The characteristic function of the Heston log-price, by the trap formula**: the
+little-Heston-trap transform with its principal square root and the difference of its two principal
+logarithms. -/
+theorem charFun_logSpot_trap (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa)
+    (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) (k : ℝ) :
     let u := Complex.I * (k : ℂ)
     charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u
       (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ := by
   by_cases hk : k = 0
   · subst k
+    have hP : IsProbabilityMeasure (μ.map (X T)) :=
+      Measure.isProbabilityMeasure_map ((h.measurable_logPrice T).mono (ℱ.le T) le_rfl).aemeasurable
     have hd : (hestonDisc p.kappa p.xi p.rho 0).sqrt = (p.kappa : ℂ) := by
       simp only [hestonDisc, hestonCoeff, mul_zero, sub_zero, zero_pow (by decide : 2 ≠ 0),
         sub_self, add_zero]
@@ -135,68 +187,38 @@ theorem IsHestonState.charFun_logSpot_trap
       · exact Complex.sq_cpow_two_inv h
     simp [hd, hestonTrapTransform, hestonProfileC, hestonTrapC, hestonTrapD, hestonTrapG,
       hestonCoeff, charFun_zero]
-  · rw [hS.charFun_logSpot hBc hZc hξ hκ hθ hv]
+  · rw [h.charFun_logSpot hBc hξ hρ hκ hθ hv₀]
     exact globalAffineTransform_eq_trap_characteristic p hk T.coe_nonneg hξ hκ hρ x₀ v₀
 
-/-- Construct the state and identify its terminal log-spot law for every real frequency. -/
-theorem exists_hestonState_charFun
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ)
-    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
-    (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)
-    (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :
-    ∃ X V : ℝ≥0 → Ω → ℝ, IsHestonState hP T p hρ x₀ v₀ X V ∧
-      ∀ k : ℝ, charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
-  obtain ⟨X, V, hS⟩ := exists_isHestonState hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv
-  exact ⟨X, V, hS, fun k ↦ hS.charFun_logSpot hBc hZc hξ hκ hθ hv k⟩
-
-/-- Construct a Heston state and identify its characteristic function at every frequency
-with the explicit principal-log trap formula. -/
-theorem exists_hestonState_charFun_trap
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownianFamily ![B, Z] ℱ μ)
-    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
-    (T : ℝ≥0) (p : Parameters) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi)
-    (hρ : |p.rho| ≤ 1) (x₀ v₀ : ℝ) (hv : 0 ≤ v₀) :
-    ∃ X V : ℝ≥0 → Ω → ℝ, IsHestonState hP T p hρ x₀ v₀ X V ∧
-      ∀ k : ℝ, let u := Complex.I * (k : ℂ)
-        charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u
-          (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ := by
-  obtain ⟨X, V, hS⟩ := exists_isHestonState hP T hBc hZc p hκ hθ hξ hρ x₀ v₀ hv
-  exact ⟨X, V, hS, fun k ↦ hS.charFun_logSpot_trap hBc hZc hξ hκ hθ hv k⟩
-
-/-- The maturity derivative of the characteristic function of a traded Heston log-price
-within the model horizon is the Heston generator applied to the affine continuation
-transform at the initial state. The drift uses the carry $r-q$. -/
-theorem IsHestonState.hasDerivWithinAt_charFun_logAsset
-    {ι Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    (M : Market ι Ω) (i : ι) {B Z : ℝ≥0 → Ω → ℝ}
-    {hP : IsBrownianFamily ![B, Z] M.𝓕 μ} {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1}
-    {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
-    (hS : IsHestonState hP T p hρ x₀ v₀ X V)
-    (hasset : ∀ s ≤ T, M.asset i s =ᵐ[μ] fun ω ↦ Real.exp (X s ω))
-    (hBc : ∀ ω, Continuous (fun t ↦ B t ω)) (hZc : ∀ ω, Continuous (fun t ↦ Z t ω))
-    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀)
-    (k : ℝ) {t : ℝ} (ht : t ∈ Set.Icc 0 (T : ℝ)) :
-    HasDerivWithinAt (fun s : ℝ ↦ charFun (μ.map (fun ω ↦ Real.log (M.asset i s.toNNReal ω))) k)
+/-- **The characteristic function of a traded Heston log-price solves the Heston equation**: its
+derivative in the maturity, within the horizon of the model, is the Heston generator applied to the
+affine transform at the initial state. The drift uses the carry $r-q$. -/
+theorem hasDerivWithinAt_charFun_logAsset {ι : Type*} (M : Market ι Ω) (i : ι)
+    {hB : IsBrownianFamily B M.𝓕 μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsHestonState hB T p x₀ v₀ X V)
+    (hasset : ∀ s ≤ T, M.asset i s =ᵐ[μ] fun ω ↦ Real.exp (X s ω)) (hξ : 0 < p.xi)
+    (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) (k : ℝ) {t : ℝ}
+    (ht : t ∈ Icc 0 (T : ℝ)) :
+    HasDerivWithinAt (fun s : ℝ ↦ charFun (μ.map fun ω ↦ Real.log (M.asset i s.toNNReal ω)) k)
       (hestonGenerator (p.r - p.q) p.kappa p.theta p.xi p.rho
         (fun x v ↦ globalAffineTransform p (Complex.I * k) 0 x v t) x₀ v₀)
-      (Set.Icc 0 (T : ℝ)) t := by
-  let u : ℂ := Complex.I * k
-  have hu : inClosedLaplaceStrip u := by simp [inClosedLaplaceStrip, u, Complex.mul_re]
+      (Icc 0 (T : ℝ)) t := by
+  have hu : inClosedLaplaceStrip (Complex.I * k) := by simp [inClosedLaplaceStrip, Complex.mul_re]
   have hw : (0 : ℂ).re ≤ 0 := by simp
-  have hd := hasDerivAt_globalAffineTransform p u 0 hξ hρ hu hw x₀ v₀ t ht.1
-  rw [← globalAffineTransform_generator_pde p u 0 hξ hρ hu hw x₀ v₀ t ht.1, hd.deriv]
-  have he (s : ℝ) (hs : s ∈ Set.Icc 0 (T : ℝ)) :
-      charFun (μ.map (fun ω ↦ Real.log (M.asset i s.toNNReal ω))) k =
-        globalAffineTransform p u 0 x₀ v₀ s := by
-    have hsT := Real.toNNReal_le_iff_le_coe.mpr hs.2
+  have hd := hasDerivAt_globalAffineTransform p _ 0 hξ hρ hu hw x₀ v₀ t ht.1
+  rw [← globalAffineTransform_generator_pde p _ 0 hξ hρ hu hw x₀ v₀ t ht.1, hd.deriv]
+  have he (s : ℝ) (hs : s ∈ Icc 0 (T : ℝ)) :
+      charFun (μ.map fun ω ↦ Real.log (M.asset i s.toNNReal ω)) k
+        = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ s := by
+    have hsT := Real.toNNReal_le_iff_le_coe.2 hs.2
     have heq : (fun ω ↦ Real.log (M.asset i s.toNNReal ω)) =ᵐ[μ] X s.toNNReal := by
       filter_upwards [hasset _ hsT] with ω hω
       rw [hω, Real.log_exp]
     rw [Measure.map_congr heq]
     simpa only [Real.coe_toNNReal _ hs.1] using
-      (hS.restrict hBc hZc hsT).charFun_logSpot hBc hZc hξ hκ hθ hv k
+      (h.mono_horizon hBc hsT).charFun_logSpot hBc hξ hρ hκ hθ hv₀ k
   exact hd.hasDerivWithinAt.congr he (he t ht)
 
-end MathFinLib.Heston.CommonAffineTransform
+end IsHestonState
+
+end MathFinLib.Heston

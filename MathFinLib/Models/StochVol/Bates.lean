@@ -30,8 +30,8 @@ discounted-price martingality, or a Fourier-inversion option-pricing theorem.
 * `Bates.charFun_compensatedJumpLaw`: the factor is the characteristic function of an actual law.
 * `Bates.exp_compensatedJumpLaw`: the compensated price multiplier is integrable with mean one.
 * `Bates.charFun_add_compensatedJumps`: independence gives the product with any terminal state.
-* `Heston.CommonAffineTransform.IsHestonState.charFun_bates`: the explicit Bates formula for a
-  Heston state and a compound-Poisson random sum.
+* `Heston.IsHestonState.charFun_bates`: the explicit Bates formula for a Heston state and a
+  compound-Poisson random sum.
 
 ## References
 
@@ -123,20 +123,18 @@ theorem charFun_add_compensatedJumps
 
 end Bates
 
-namespace Heston.CommonAffineTransform
+namespace Heston
 
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonNoise
 
 /-- The Bates characteristic function at a fixed maturity, derived from an actual Heston
 state and an independent Poisson sum of Gaussian log-jumps, with the exponential compensator.
 The Heston factor uses its principal-square-root, principal-logarithm trap formula. -/
-theorem IsHestonState.charFun_bates
-    {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
-    {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ} {hP : IsBrownianFamily ![B, Z] ℱ Q}
-    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}
-    (hS : IsHestonState hP T p hρ x₀ v₀ X V)
-    (hBc : ∀ ω, Continuous (fun s ↦ B s ω)) (hZc : ∀ ω, Continuous (fun s ↦ Z s ω))
-    (hξ : 0 < p.xi) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv : 0 ≤ v₀)
+theorem IsHestonState.charFun_bates {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ Q} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}
+    {p : Parameters} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ} (h : IsHestonState hB T p x₀ v₀ X V)
+    (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀)
     {intensity : ℝ≥0} {m : ℝ} {v : ℝ≥0} {N : Ω → ℕ} {J : ℕ → Ω → ℝ}
     (hJ : IsCompoundPoisson Q (intensity * T) N J)
     (hJlaw : HasLaw (J 0) (gaussianReal m v) Q)
@@ -146,15 +144,13 @@ theorem IsHestonState.charFun_bates
       = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho (Complex.I * u)
           (hestonDisc p.kappa p.xi p.rho (Complex.I * u)).sqrt T 0 x₀ v₀
         * Bates.jumpFactor (intensity * T) m v u := by
-  have hX : Measurable (X T) :=
-    ((CommonClock.contProcess_of_predictable hS.predX hS.contX).adapted T).mono
-      (ℱ.le T) le_rfl
   have hsum : HasLaw (compoundSum N J)
       (compoundPoissonMeasure (intensity * T) (gaussianReal m v)) Q := by
     simpa only [hJlaw.map_eq] using hJ.hasLaw_compoundSum
-  rw [Bates.charFun_add_compensatedJumps hX.aemeasurable hsum hind,
-    hS.charFun_logSpot_trap hBc hZc hξ hκ hθ hv]
+  rw [Bates.charFun_add_compensatedJumps
+    ((h.measurable_logPrice T).mono (ℱ.le T) le_rfl).aemeasurable hsum hind,
+    h.charFun_logSpot_trap hBc hξ hρ hκ hθ hv₀]
 
-end Heston.CommonAffineTransform
+end Heston
 
 end MathFinLib
