@@ -1276,7 +1276,6 @@ public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 public import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
-public import MathFinLib.Models.BlackScholes.BlackScholesItoMarket
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
@@ -1290,8 +1289,6 @@ public import MathFinLib.Models.BlackScholes.RunningMinimumDrift
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 -- The call hedge settled at expiry, and rebalanced on a finite grid: its error and second moment
-public import MathFinLib.Models.BlackScholes.CallSettlement
-public import MathFinLib.Models.BlackScholes.CallSettlementFinancing
 public import MathFinLib.Models.BlackScholes.DiscreteHedge
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeMoments
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeIsometry
