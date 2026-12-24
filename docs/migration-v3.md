@@ -344,6 +344,7 @@ no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for 
 | `map_count_eq_poissonMeasure`, `map_add_count_eq_poissonMeasure`, `thinned_streams_of_arrival_times` | Same names, with `N : ℝ≥0 → Ω → ℕ` and `IsArrivalCount`. |
 | `measurable_count_comap` | Removed. `IsArrivalCount.indepFun` gives the independence it was used for. |
 | `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability, for a time `τ` that is almost surely the first arrival. |
+| `IsPoissonProcess.cramerLundberg_ruin_le`, `IsPoissonProcess.embedded_ruin_le` | Same names, for claims of any sign and with `0 ≤ c` and `0 ≤ R`. The first has no hypothesis that the claims are nonnegative. |
 
 ### Bond markets indexed by the yield
 

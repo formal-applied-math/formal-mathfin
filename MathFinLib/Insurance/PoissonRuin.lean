@@ -1,34 +1,36 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
+public import MathFinLib.Insurance.CompensatedClaims
 public import MathFinLib.Insurance.CramerLundbergProcess
+public import MathFinLib.Models.Jumps.JumpDiffusionPrice
 public import MathFinLib.Probability.Dependence.IndependentPairs
 public import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
-public import MathFinLib.Probability.Laws.ExpMin
 
 /-!
 # Ruin under Poisson arrivals and independent claim sizes
 
-For a Poisson counting process of positive rate, the waiting times are independent
-exponentials, and the process counts their arrivals at every date at once, outside one null set
-(`IsPoissonProcess.isArrivalCount`). This permits the pathwise comparison even for the event of
-ruin at an arbitrary real time.
+Let the claims be independent and identically distributed, and independent of a Poisson count of
+positive rate. Then the aggregate claims are a compound Poisson process
+(`IsPoissonProcess.jumpDiffusionProcess_compoundSum`), and Lundberg's inequality is the one for a
+claims process in continuous time (`claimsProcess_ruin_le`). The claims may have any sign.
 
-Independence of the claim sequence from the entire count path gives independence
-from the waiting times. Pairing the two sequences then supplies the independent
-identically distributed increments required by Lundberg's inequality.
+A Poisson process counts the arrivals of its waiting times at every date at once, outside one null
+set (`IsPoissonProcess.isArrivalCount`), and the waiting times are positive. So the surplus at the
+`n`-th arrival is the surplus after `n` claims. For claims which are not negative and a premium rate
+`c ≥ 0`, ruin at some real time is almost surely the same event as ruin after some claim.
 
 ## Main results
 
 * `IsPoissonProcess.ruin_eq_embedded` identifies the two ruin events almost surely.
 * `IsPoissonProcess.nullMeasurableSet_ruin` gives measurability in the completion.
 * `IsPoissonProcess.gap_iid` gives the i.i.d. surplus increments at claim times.
-* `IsPoissonProcess.embedded_ruin_le` bounds the surplus shortfall event at claim times.
-* `IsPoissonProcess.cramerLundberg_ruin_le` bounds ruin under Poisson arrivals.
+* `IsPoissonProcess.cramerLundberg_ruin_le` bounds the probability of ruin at some time.
+* `IsPoissonProcess.embedded_ruin_le` bounds the probability of ruin at a claim time.
 
 ## References
 
@@ -98,29 +100,51 @@ theorem gap_iid {X : ℕ → Ω → ℝ} (c : ℝ) (hm : ∀ k, Measurable (X k)
   have hg : Measurable (fun p : ℝ × ℝ ↦ c * p.1 - p.2) := by fun_prop
   exact ⟨hp.comp (fun _ p ↦ c * p.1 - p.2) fun _ ↦ hg, fun k ↦ (hdist k).comp hg, hpair 0⟩
 
-/-- Lundberg's bound at claim times. The Poisson law of the increments supplies the
-waiting-time law and the independence of the surplus increments follows by pairing. -/
-theorem embedded_ruin_le {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ)
-    (hc : 0 < c) (hR : 0 < R) (hm : ∀ k, Measurable (X k))
-    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)
-    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)
-    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :
-    P {ω | ∃ n, surplus u (fun k ω ↦ c * interarrival N k ω - X k ω) n ω < 0}
-      ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
-  obtain ⟨hgi, hgd, hpair⟩ := hN.gap_iid hr c hm hi hd hind
-  exact cramerLundberg_embedded_ruin_le u hr hc hR (measurable_interarrival hN) hm hgi hgd
-    hpair ⟨(measurable_interarrival hN 0).aemeasurable, (hN.interarrival_iid hr).2 0⟩ hadj
-
-/-- Lundberg's bound for a Poisson count and i.i.d. nonnegative claims independent of
-the count path. Ruin is observed over all times, including the initial date. -/
+/-- **Lundberg's inequality for a Poisson count** and i.i.d. claims independent of the count path.
+The claims may have any sign. Ruin is observed over all times, including the initial date. The
+aggregate claims are a compound Poisson process (`jumpDiffusionProcess_compoundSum`), so this is the
+bound in continuous time, `claimsProcess_ruin_le`. -/
 theorem cramerLundberg_ruin_le {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ)
-    (hc : 0 < c) (hR : 0 < R) (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))
+    (hc : 0 ≤ c) (hR : 0 ≤ R) (hm : ∀ k, Measurable (X k))
     (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)
     (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)
     (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :
     P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
       ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
-  rw [measure_congr (hN.ruin_eq_embedded hr hX u hc.le)]
-  exact hN.embedded_ruin_le hr u hc hR hm hi hd hind hadj
+  have hmgf (r : ℝ) : ∫ x, Real.exp (r * x) ∂P.map (X 0) = mgf (X 0) P r :=
+    integral_map (hm 0).aemeasurable (by fun_prop)
+  have hF : Integrable (fun x ↦ Real.exp (R * x)) (P.map (X 0)) := by
+    refine .of_integral_ne_zero fun h ↦ ?_
+    have h1 : (rate : ℝ) * (mgf (X 0) P R - 1) - c * R = 0 := hadj
+    rw [← hmgf, h] at h1
+    have : 0 < (rate : ℝ) := hr
+    nlinarith [mul_nonneg hc hR]
+  refine claimsProcess_ruin_le (hN.jumpDiffusionProcess_compoundSum hm hi
+    (fun k ↦ ⟨(hm k).aemeasurable, (hd k).map_eq⟩) hind) u hR hF (by simpa only [hmgf] using hadj)
+    (ae_of_all _ fun ω ↦ ?_)
+  exact (isCadlag_comp_nat (hN.mono ω) (hN.rightCont ω) fun n ↦ ∑ i ∈ Finset.range n, X i ω).1
+
+/-- Lundberg's bound at claim times. The surplus at the `n`-th arrival is the one after `n` claims,
+because no two claims arrive together. -/
+theorem embedded_ruin_le {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ)
+    (hc : 0 ≤ c) (hR : 0 ≤ R) (hm : ∀ k, Measurable (X k))
+    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)
+    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)
+    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :
+    P {ω | ∃ n, surplus u (fun k ω ↦ c * interarrival N k ω - X k ω) n ω < 0}
+      ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+  refine (measure_mono_ae ?_).trans (hN.cramerLundberg_ruin_le hr u hc hR hm hi hd hind hadj)
+  filter_upwards [hN.isArrivalCount hr, hN.ae_interarrival_pos hr] with ω h hpos
+  rintro ⟨n, hn⟩
+  let t : ℝ≥0 := ⟨arrivalTime (interarrival N) n ω, Finset.sum_nonneg fun k _ ↦ (hpos k).le⟩
+  have hNt : N t ω = n := by
+    refine le_antisymm (Nat.lt_succ_iff.1 (not_le.1 fun h1 ↦ ?_)) ((h t n).2 le_rfl)
+    have h2 : arrivalTime (interarrival N) (n + 1) ω ≤ arrivalTime (interarrival N) n ω :=
+      (h t _).1 h1
+    rw [arrivalTime, Finset.sum_range_succ] at h2
+    exact (lt_add_of_pos_right _ (hpos n)).not_ge h2
+  refine ⟨t, ?_⟩
+  rw [surplus_gap_eq] at hn
+  rwa [cramerLundbergSurplus, compoundSum, hNt]
 
 end MathFinLib.IsPoissonProcess

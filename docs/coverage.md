@@ -378,21 +378,22 @@ Gaussian wealth, the exact risk premium is the Arrow–Pratt coefficient times h
 
 ## Ruin at claim times and in continuous time
 
-The [Poisson application](../MathFinLib/Insurance/PoissonRuin.lean) takes a Poisson
-count and an independent sequence of i.i.d. claims. The waiting times are derived
-from that count. Independence of the **two sequences** allows their coordinates to
-be paired. Independence of each claim from its own waiting time alone would leave
-open dependence across dates. The bound for the embedded walk therefore applies
-without a separate assumption on its increments. A single event of probability one
-identifies the claim count at every time, so the pathwise argument in
-[`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean)
-also gives the continuous-time bound. This uses a positive adjustment root.
-
 The bound for the walk is a case of the exponential ruin bound for any surplus
 (`measure_exists_neg_le_exp`, [`Lundberg`](../MathFinLib/Insurance/Lundberg.lean)). When the claims are
 given as a compound-Poisson process with right-continuous paths, the same bound applies to the surplus
 in continuous time, without the walk and for claims of any sign (`claimsProcess_ruin_le`,
 [`CompensatedClaims`](../MathFinLib/Insurance/CompensatedClaims.lean)).
+
+The [Poisson application](../MathFinLib/Insurance/PoissonRuin.lean) takes a Poisson
+count and an independent sequence of i.i.d. claims, of any sign. Independence of the
+**two sequences** makes the aggregate claims a compound-Poisson process
+(`IsPoissonProcess.jumpDiffusionProcess_compoundSum`), so the bound in continuous time
+applies. Independence of each claim from its own waiting time alone would leave
+open dependence across dates. The bound at the claim times follows, because a single
+event of probability one identifies the claim count at every time.
+[`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean) goes the
+other way, from the walk to the process, by a pathwise argument for nonnegative waiting
+times and claims.
 
 ## How the pricing inventory is checked
 
@@ -1242,8 +1243,9 @@ Two `full` entries in benchmarks/actuarial.json, `mf-exponential-ruin-bound` and
   some `γ ≥ 0`, then `P(∃ t, X_t < 0) ≤ e^(-γu)` (`measure_exists_neg_le_exp`), in discrete and in
   continuous time. The proof is the maximal inequality for a nonnegative right-continuous
   supermartingale over all times (`Supermartingale.measure_exists_le_le`).
-- Lundberg's inequality for i.i.d. gains is the case of the times `ℕ`, and the two bounds for Poisson
-  claims are that case for the walk at the claim times. Their statements are unchanged.
+- Lundberg's inequality for i.i.d. gains is the case of the times `ℕ`. The two bounds for Poisson claims
+  were that case for the walk at the claim times. Since 2026-12-24 they come from the bound in continuous
+  time, hold for claims of any sign, and need `0 ≤ c` and `0 ≤ R` only.
 - For claims given as a compound-Poisson process, and for a jump-diffusion surplus whose Laplace
   exponent is nonpositive at `-γ`, the bound is applied in continuous time (`claimsProcess_ruin_le`,
   `JumpDiffusionProcess.measure_exists_nonpos_le_exp`). With a Brownian term and exponential claims the

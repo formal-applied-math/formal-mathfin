@@ -46,8 +46,9 @@ is a hypothesis of the ruin bounds. It cannot be dropped: moving the paths to a 
 one independent uniform time changes no increment law and makes ruin certain.
 
 The hypothesis is the law of the increments given the past, as for every jump-diffusion process
-(`Models/Jumps/JumpDiffusionProcess.lean`); constructing the process from Poisson arrivals is not
-done here.
+(`Models/Jumps/JumpDiffusionProcess.lean`). For a Poisson count and independent claims it is proved
+in `Models/Jumps/JumpDiffusionPrice.lean` (`IsPoissonProcess.jumpDiffusionProcess_compoundSum`), and
+`Insurance/PoissonRuin.lean` has the ruin bound for that case.
 
 ## Main definitions
 
