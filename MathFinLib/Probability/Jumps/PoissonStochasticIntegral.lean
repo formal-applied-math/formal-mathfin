@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Analysis.DominatedConvergence
+public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
 
@@ -47,6 +48,9 @@ the `L²` integral only.
 * `PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq`: the stochastic integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq`: the `L²` integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt`: the two integrals agree.
+* `PoissonRandomMeasure.integral_stochInt_compensatedProcess_eq_zero`,
+  `PoissonRandomMeasure.integral_sq_stochInt_compensatedProcess`: so the stochastic integral of a
+  bounded predictable `H` has mean `0` and second moment `ν(A) E[∫₀ᵀ H_s² ds]`.
 
 ## References
 
@@ -543,6 +547,49 @@ theorem exists_itoLevyIntegralL2_ae_eq_stochInt [𝓕.IsComplete P] (h𝓕 : ∀
   filter_upwards [stochInt_compensatedProcess_ae_eq h𝓕 hA hν
     (hH.mono (FilteredIto.CommonLift.predictable_le h𝓕)) (isLocallyBounded_of_bounded hc)] with ω h
   exact (h T).symm
+
+/-- **The integral of a bounded predictable process against the compensated process has mean
+zero.** -/
+theorem integral_stochInt_compensatedProcess_eq_zero [𝓕.IsComplete P]
+    (h𝓕 : ∀ t, N.history t ≤ 𝓕 t) (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0)
+    {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[N.history.predictable] H)
+    (hb : ∃ c, ∀ z, |H z| ≤ c) :
+    ∫ ω, stochInt 𝓕 P (N.compensatedProcess A) H T ω ∂P = 0 := by
+  obtain ⟨G, -, hG⟩ := exists_itoLevyIntegralL2_ae_eq_stochInt h𝓕 hA hν T hH hb
+  rw [← integral_congr_ae hG]
+  exact integral_itoLevyIntegralL2_eq_zero N G
+
+/-- **The isometry for the stochastic integral.** Let `ν A` be finite and let `H` be bounded and
+predictable for the history of `N`. Then `E[(∫₀ᵀ H dÑ(A))²] = ν(A) E[∫₀ᵀ H_s² ds]`. -/
+theorem integral_sq_stochInt_compensatedProcess [𝓕.IsComplete P]
+    (h𝓕 : ∀ t, N.history t ≤ 𝓕 t) (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0)
+    {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[N.history.predictable] H)
+    (hb : ∃ c, ∀ z, |H z| ≤ c) :
+    ∫ ω, stochInt 𝓕 P (N.compensatedProcess A) H T ω ^ 2 ∂P
+      = (ν A).toReal * ∫ ω, ∫ s in Ioc 0 T, H (s, ω) ^ 2 ∂timeMeasure ∂P := by
+  obtain ⟨G, hG, hI⟩ := exists_itoLevyIntegralL2_ae_eq_stochInt h𝓕 hA hν T hH hb
+  have hbox : MeasurableSet (Ioc (0 : ℝ) T ×ˢ A) := measurableSet_Ioc.prod hA
+  have hsq : (fun p ↦ (G.1 : Ω × (ℝ × E) → ℝ) p ^ 2) =ᵐ[P.prod (referenceIntensity ν)]
+      (Prod.snd ⁻¹' (Ioc (0 : ℝ) T ×ˢ A)).indicator fun p ↦ H (p.2.1.toNNReal, p.1) ^ 2 := by
+    filter_upwards [hG] with p hp
+    by_cases h : p ∈ Prod.snd ⁻¹' (Ioc (0 : ℝ) T ×ˢ A) <;> simp [hp, h]
+  calc ∫ ω, stochInt 𝓕 P (N.compensatedProcess A) H T ω ^ 2 ∂P
+      = ‖itoLevyIntegralL2 N G‖ ^ 2 := by
+        rw [lp_two_norm_sq]
+        exact integral_congr_ae (hI.mono fun ω h ↦ by simp only [h])
+    _ = ∫ p, (Prod.snd ⁻¹' (Ioc (0 : ℝ) T ×ˢ A)).indicator
+          (fun p : Ω × (ℝ × E) ↦ H (p.2.1.toNNReal, p.1) ^ 2) p
+            ∂P.prod (referenceIntensity ν) := by
+        rw [itoLevyIntegralL2_norm, ← Submodule.norm_coe, lp_two_norm_sq]
+        exact integral_congr_ae hsq
+    _ = ∫ ω, ∫ z in Ioc (0 : ℝ) T ×ˢ A, H (z.1.toNNReal, ω) ^ 2 ∂referenceIntensity ν ∂P := by
+        rw [integral_prod _ ((Lp.memLp G.1).integrable_sq.congr hsq)]
+        refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+        exact integral_indicator hbox
+    _ = (ν A).toReal * ∫ ω, ∫ s in Ioc 0 T, H (s, ω) ^ 2 ∂timeMeasure ∂P := by
+        rw [← integral_const_mul]
+        exact integral_congr_ae (ae_of_all _ fun ω ↦
+          setIntegral_referenceIntensity (H := fun z ↦ H z ^ 2) hA hν (hH.pow 2) T ω)
 
 end PoissonRandomMeasure
 
