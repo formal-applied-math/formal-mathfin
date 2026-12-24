@@ -10,25 +10,23 @@
 #   also    optional companion declarations, statements shown below the main one
 
 [[landmark]]
-decl = "MathFinLib.ito_formula_unrestricted"
+decl = "MathFinLib.HasItoDifferential.comp_time_of_isOpen"
 title = "Itô's formula"
-summary = """For f(t,x) with continuous f, f_t, f_x and f_xx and no growth condition, \
-f(t,B_t) − f(0,B_0) − ∫₀ᵗ (f_t + ½ f_xx)(s,B_s) ds is a continuous local martingale for the \
-augmented Brownian filtration. For an Itô process built from one Brownian motion, with \
-continuous adapted coefficients and no bounds on them or on f, the full change-of-variables \
-formula holds almost surely at every t ≤ T at once."""
-scope = """The one-driver formula above uses a deterministic start. The finite-family formula \
-allows several independent drivers and a time-zero measurable initial state. For continuous \
-adapted coefficients and functions with one continuous time derivative and two continuous space \
-derivatives, it holds almost surely at all times up to the horizon, with no global \
-square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
-at time zero. The formula for predictable coefficients does not: their paths need not be \
-continuous, and the function needs these derivatives only on an open set of times and states, \
-as long as the state is in it. For finitely many adapted càdlàg processes with integrals of the \
-locally bounded predictable processes, for example semimartingales with jumps, the formula has a \
-further sum over the jumps. There the function may be given on an open set which no path and no \
-left limit leaves."""
+summary = """Let finitely many processes have Itô differentials dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ on \
+[0,T], for independent Brownian motions Bʲ and predictable coefficients. For f(t,x) with one \
+continuous time derivative and two continuous space derivatives, f(t,X) has the differential \
+(f_t + ∑ᵢ f_xᵢ aⁱ + ½ ∑ᵢₖ f_xᵢxₖ ∑ⱼ σⁱʲσᵏʲ) dt + ∑ⱼ (∑ᵢ f_xᵢ σⁱʲ) dBʲ."""
+scope = """The Brownian paths are continuous and the filtration contains the null sets at time \
+zero. Along almost every path aⁱ is integrable in time and σⁱʲ square integrable; nothing else is \
+bounded, neither the coefficients nor f. The derivatives are needed only on an open set of times \
+and states that the state does not leave. For one Brownian motion, \
+f(t,B_t) − f(0,B_0) − ∫₀ᵗ (f_t + ½ f_xx)(s,B_s) ds is a local martingale for its own filtration \
+with the null sets added. For finitely many adapted càdlàg processes with \
+integrals of the locally bounded predictable processes, for example semimartingales with jumps, \
+the formula has a further sum over the jumps. There the function may be given on an open set which \
+no path and no left limit leaves."""
 also = [
+  "MathFinLib.ito_formula_unrestricted",
   "MathFinLib.ito_formula_cadlag",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
