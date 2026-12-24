@@ -69,7 +69,8 @@ open scoped Topology
 /-- One backward time step `Δt` of the explicit finite-difference scheme on the grid of
 log-prices with spacing `dx`, for the operator `(σ²/2) ∂² + ν ∂` and the discount factor `D`:
 `D (g + Δt ((σ²/2) δ²g + ν δg))`, with `δ²g` the second central difference of the grid values
-`g` and `δg` the first one. -/
+`g` and `δg` the first one. At `dx = 0` the value is junk: both difference quotients are
+`0`. -/
 noncomputable def fdExplicitStep (σ ν D Δt dx : ℝ) (g : ℤ → ℝ) (m : ℤ) : ℝ :=
   D * (g m + Δt * (σ ^ 2 / 2 * ((g (m + 1) - 2 * g m + g (m - 1)) / dx ^ 2)
     + ν * ((g (m + 1) - g (m - 1)) / (2 * dx))))
