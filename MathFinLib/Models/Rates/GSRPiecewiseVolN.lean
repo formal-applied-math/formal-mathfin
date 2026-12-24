@@ -536,7 +536,8 @@ lemma gsrShortKernelNLp_two {κ : ℝ} (hκ : 0 ≤ κ) (σ1 σ2 Tstar : ℝ) (t
     (by rw [gsrShortKernelN_two])
 
 /-- **The n-piece short-rate closed form at one breakpoint is `gsrShortRateV`**
-(whatever the breakpoint against the window: the `min` slide reproduces its `min T* t`). -/
+for `0 ≤ T*` and `0 ≤ t`; the breakpoint may lie beyond `t`, where the `min` slide reproduces
+`min T* t`. -/
 lemma gsrShortRateVN_two {Tstar t : ℝ} (hTstar : 0 ≤ Tstar) (ht : 0 ≤ t) (κ σ1 σ2 : ℝ) :
     gsrShortRateVN κ t 0 [σ1, σ2] [Tstar] = gsrShortRateV κ σ1 σ2 Tstar t := by
   simp only [gsrShortRateVN, stepVariance_cons_cons, stepVariance_single, gsrShortRateV,
