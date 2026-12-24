@@ -162,6 +162,20 @@ theorem IsPricingMeasure.integral_sdf_mul_grossReturn [IsFiniteMeasure M.P]
   simp_rw [e]
   rw [integral_const_mul, h, inv_mul_cancel₀ hc0]
 
+/-- **The `sdf` has positive mean**: an integrable `sdf` of a pricing measure satisfies
+`0 < E_P[sdf]`. The deflator is positive, so a zero mean would make the density of `Q` vanish
+`P`-almost everywhere, against its `P`-mean `1`. -/
+theorem IsPricingMeasure.integral_sdf_pos [IsFiniteMeasure M.P] (hQ : M.IsPricingMeasure T Q)
+    (hsdf : Integrable (M.sdf Q T) M.P) : 0 < ∫ ω, M.sdf Q T ω ∂M.P := by
+  have := hQ.isProb
+  refine (integral_nonneg fun ω ↦ sdf_nonneg ω).lt_of_ne' fun h ↦ ?_
+  have h0 := (integral_eq_zero_iff_of_nonneg (fun ω ↦ sdf_nonneg ω) hsdf).1 h
+  have h1 := hQ.integral_rnDeriv_mul (stronglyMeasurable_const (b := (1 : ℝ)))
+  rw [integral_eq_zero_of_ae] at h1
+  · simp at h1
+  · filter_upwards [h0] with ω hω
+    simpa using (mul_eq_zero.1 hω).resolve_right (M.deflator_pos T ω).ne'
+
 /-- **The Hansen–Jagannathan bound for a market with a pricing measure.** Let `Q` price the market
 up to `T`, and let asset `i` have a deterministic initial price `c ≠ 0` and a square-integrable
 gross return `R_i` with positive variance under `P`. If the `sdf` is square integrable and `r_f` is
@@ -174,10 +188,7 @@ theorem IsPricingMeasure.abs_sharpeRatio_le [IsProbabilityMeasure M.P]
     (hrf : rf * ∫ ω, M.sdf Q T ω ∂M.P = 1) :
     |sharpeRatio (∫ ω, M.grossReturn i T ω ∂M.P) rf √(Var[M.grossReturn i T; M.P])|
       ≤ √(Var[M.sdf Q T; M.P]) / ∫ ω, M.sdf Q T ω ∂M.P := by
-  have hm0 : 0 < ∫ ω, M.sdf Q T ω ∂M.P := by
-    refine lt_of_le_of_ne (integral_nonneg fun ω ↦ sdf_nonneg ω) fun h ↦ ?_
-    rw [← h, mul_zero] at hrf
-    exact zero_ne_one hrf
+  have hm0 := hQ.integral_sdf_pos (hm.integrable one_le_two)
   exact abs_sharpeRatio_le_of_discountFactor hm hR hm0 hR0 hrf
     (hQ.integral_sdf_mul_grossReturn hN₀ i hc0 hc)
 
@@ -200,20 +211,6 @@ theorem IsPricingMeasure.capm_of_affine_sdf [IsProbabilityMeasure M.P]
   capm_of_affine_discountFactor hm hRj hRi hrf
     (hQ.integral_sdf_mul_grossReturn hN₀ i hci0 hci)
     (hQ.integral_sdf_mul_grossReturn hN₀ j hcj0 hcj) hvar
-
-/-- **The `sdf` has positive mean**: an integrable `sdf` of a pricing measure satisfies
-`0 < E_P[sdf]`. The deflator is positive, so a zero mean would make the density of `Q` vanish
-`P`-almost everywhere, against its `P`-mean `1`. -/
-theorem IsPricingMeasure.integral_sdf_pos [IsFiniteMeasure M.P] (hQ : M.IsPricingMeasure T Q)
-    (hsdf : Integrable (M.sdf Q T) M.P) : 0 < ∫ ω, M.sdf Q T ω ∂M.P := by
-  have := hQ.isProb
-  refine (integral_nonneg fun ω ↦ sdf_nonneg ω).lt_of_ne' fun h ↦ ?_
-  have h0 := (integral_eq_zero_iff_of_nonneg (fun ω ↦ sdf_nonneg ω) hsdf).1 h
-  have h1 := hQ.integral_rnDeriv_mul (stronglyMeasurable_const (b := (1 : ℝ)))
-  rw [integral_eq_zero_of_ae] at h1
-  · simp at h1
-  · filter_upwards [h0] with ω hω
-    simpa using (mul_eq_zero.1 hω).resolve_right (M.deflator_pos T ω).ne'
 
 /-- **The price is a discounted mean plus a covariance.** Let `Q` price the market up to `T`, let
 `X` be a payoff known at `T`, and let `X` and the kernel `M.sdf Q T` be square integrable under
@@ -249,8 +246,9 @@ theorem IsPricingMeasure.price_div_sdf_eq_expectation_add_cov [IsProbabilityMeas
 utility, `deriv u (W ω) = μ * M.sdf Q T ω` with `μ ≠ 0`, the shift of
 `IsPricingMeasure.price_div_sdf_eq_expectation_add_cov` is the covariance of the payoff with
 marginal utility over the mean of marginal utility: the ratio does not see the scale `μ`. On a
-finite market, `IsPricingMeasure.exists_deriv_eq_mul_sdf_of_isLocalMaxOn` gives the
-proportionality at a local optimum of expected utility. -/
+complete finite market, `IsPricingMeasure.exists_deriv_eq_mul_sdf_of_isLocalMaxOn` gives the
+proportionality at a local optimum of expected utility with positive terminal wealth and marginal
+utility. -/
 theorem IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility
     [IsProbabilityMeasure M.P] (hQ : M.IsPricingMeasure T Q) {X : Ω → ℝ}
     (hX : StronglyMeasurable[M.𝓕 T] X) (hsdf : MemLp (M.sdf Q T) 2 M.P) (hX2 : MemLp X 2 M.P)
