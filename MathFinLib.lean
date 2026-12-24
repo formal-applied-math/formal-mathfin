@@ -507,6 +507,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.JumpSeries
 public import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
 -- the semimartingale topology and the vector integral of integrands that are not locally bounded
 public import MathFinLib.Probability.Analysis.SubsequenceInMeasure
+public import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology
+public import MathFinLib.Probability.Martingales.Semimartingale.EmeryContinuous
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
