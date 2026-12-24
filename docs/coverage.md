@@ -8648,8 +8648,8 @@ call at the shifted strike `K + D · e^{r(T − t₁)}`
 (`expectedExercise_exDate_eq_bsCallFormula`, `expectedExercise_expiry_eq_bsCallFormula`); if
 `D ≤ K(1 − e^{−r(T − t₁)})` — the dividend does not exceed the interest forgone on the strike —
 stopping at the ex-date is worth at most waiting to the horizon
-(`expectedExercise_exDate_le_expectedExercise_expiry`, by conditional Jensen for the positive
-part on the deflated-asset martingale); the maximum of the two European values — Black's
+(`expectedExercise_exDate_le_expectedExercise_expiry`, from the monotonicity in maturity
+of calls on the deflated-asset martingale); the maximum of the two European values — Black's
 approximation — is at most the American price of the exercise right whenever the expected
 exercise values are bounded above (`blackApproximation_le_americanPrice`), and under the
 threshold the maximum collapses to the shifted-strike value
