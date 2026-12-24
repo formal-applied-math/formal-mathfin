@@ -13,6 +13,7 @@ import threading
 import time
 
 from tools.replay import author, engine, integrate
+from tools.verify import blueprint_issues as bi
 from . import lab, land, pick, solve
 from .land import Idle
 
@@ -20,6 +21,7 @@ OPEN = ("work", "check", "read")
 FAULTS = 3  # in a row without progress. The cause is then this machine or the verifier, and a person has to look.
 BACKOFF, LONGEST = 900, 6 * 3600  # after the provider refuses a call
 WEEK = 7 * 86400
+CLAIM = "working on this one now. i'll write here if i get stuck."
 FAILURES = (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.SubprocessError)
 
 
@@ -56,6 +58,15 @@ def begin(home: Path, past: list[dict], args: argparse.Namespace) -> Path:
     return root
 
 
+def claim(number: int) -> None:
+    """Tell people that the issue is being worked on, once, from the operator's account."""
+    raw = json.loads(subprocess.check_output(
+        ["gh", "issue", "view", str(number), "--repo", bi.REPO, "--json", "comments"], timeout=120))
+    if not any(c["author"]["login"] == pick.MAINTAINER and c["body"].strip() == CLAIM for c in raw["comments"]):
+        subprocess.run(["gh", "issue", "comment", str(number), "--repo", bi.REPO, "--body", CLAIM], check=True,
+                       stdout=subprocess.DEVNULL, timeout=120)
+
+
 def step(home: Path, args: argparse.Namespace) -> str:
     """One issue at a time, to its ending or to the first thing that stops it."""
     if (home / "STOP").exists():
@@ -71,6 +82,12 @@ def step(home: Path, args: argparse.Namespace) -> str:
     except FAILURES as e:  # the network, GitHub, Docker or a build of main that has not finished
         raise Idle(f"Cannot start the next issue yet. {type(e).__name__}: {e}") from e
     before = json.loads((root / "state.json").read_text())
+    if args.claim and before["phase"] in OPEN and not before.get("claimed"):
+        try:
+            claim(before["issue"])
+        except FAILURES as e:
+            raise Idle(f"#{root.name} waits until its comment can be posted. {type(e).__name__}: {e}") from e
+        solve.save(root, before, claimed=True)
     try:
         return f"#{root.name} ended: {land.carry(root)}"
     except BlockingIOError:
@@ -107,6 +124,7 @@ def main() -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("home", type=Path, help="a private folder outside any checkout. next.txt in it lists issues")
     cli.add_argument("--auto", action="store_true", help="when next.txt is used up, let the picker choose")
+    cli.add_argument("--claim", action="store_true", help="comment on an issue from your account when its work starts")
     cli.add_argument("--weekly-usd", type=float, default=100.0)
     cli.add_argument("--usd", type=float, default=20.0, help="spending limit for one issue")
     cli.add_argument("--author", default="claude/claude-sonnet-5-6")

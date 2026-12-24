@@ -32,7 +32,7 @@ def world(tmp_path, monkeypatch):
         begun.append(number)
         put(tmp_path, number)
     monkeypatch.setattr(solve, "start", start)
-    args = SimpleNamespace(auto=False, weekly_usd=100.0, usd=20.0, author="a", reader="r")
+    args = SimpleNamespace(auto=False, claim=False, weekly_usd=100.0, usd=20.0, author="a", reader="r")
     return SimpleNamespace(home=tmp_path, begun=begun, args=args, step=lambda: run.step(tmp_path, args))
 
 
@@ -102,6 +102,29 @@ def test_a_refused_call_waits_longer_each_time(world, monkeypatch):
     world.step()
     second = read(world.home, 891)["not_before"] - time.time()
     assert 800 < first < 901 and 1700 < second < 1801 and read(world.home, 891)["phase"] == "work"
+
+
+def test_the_claim_is_posted_once_and_only_when_asked(world, monkeypatch):
+    comments, up = [], [False]
+
+    def gh(cmd, **kw):
+        if not up[0]:
+            raise run.subprocess.CalledProcessError(1, "gh")
+        return json.dumps(dict(comments=comments))
+    monkeypatch.setattr(run.subprocess, "check_output", gh)
+    monkeypatch.setattr(run.subprocess, "run", lambda cmd, **kw: comments.append(
+        dict(author=dict(login=pick.MAINTAINER), body=cmd[-1])))
+    put(world.home, 891)
+    assert world.step() == "#891 ended: ready" and not comments
+    world.args.claim = True
+    with pytest.raises(run.Idle, match="comment can be posted"):
+        world.step()
+    up[0] = True
+    world.step()
+    world.step()
+    put(world.home, 891)  # a crash after the comment and before the note
+    world.step()
+    assert [c["body"] for c in comments] == [run.CLAIM] and read(world.home, 891)["claimed"]
 
 
 def test_the_weekly_limit_and_a_stop_file_hold_new_work(world):

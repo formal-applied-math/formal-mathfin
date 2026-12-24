@@ -25,6 +25,8 @@ timer is a person's decision, because it spends money unattended.
 
 - **It takes only what `next.txt` names.** `--auto` lets the picker choose when the list is used up, and then only
   among issues the maintainer opened. Anybody can open an issue, and its text goes to an agent.
+- **`--claim`** posts one comment from your account when it starts an issue, so that nobody does the work twice. If the
+  issue then ends without a result, write there again yourself.
 - **It waits** after the provider refuses a call, when main has no finished build, when 100 USD were spent within a
   week, or when less than 60 GB of disk is free.
 - **It stops** after three faults without progress, because the cause is then this machine or the verifier. Read the
