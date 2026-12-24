@@ -176,8 +176,8 @@ include hW in
 /-- **Physical value is risk-neutral value.** For `σ ≠ 0` and any fixed-dated contract `c` whose
 observation dates lie in the horizon `[0, H]`, its value on the physical asset
 `pathAssets S₀ m σ W` under the Girsanov measure `Q` of `θ = (m − r)/σ` is its value on the
-risk-neutral asset `pathAssets S₀ r σ W*` of the driver, for any deflator `D`. The physical drift `m`
-enters only through `Q`. -/
+risk-neutral asset `pathAssets S₀ r σ W*` of the driver, for any deflator `D`. The physical drift
+`m` enters only through `Q`. -/
 theorem value_physical_eq_riskNeutral {S_0 m r σ : ℝ} (hσ : σ ≠ 0) (H : ℝ≥0) {D : ℝ≥0 → Ω → ℝ}
     (c : Contract Unit) (hc : c.FixedDated) (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :
     c.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) D (pathAssets S_0 m σ W)

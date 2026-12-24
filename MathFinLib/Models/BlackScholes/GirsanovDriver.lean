@@ -21,6 +21,10 @@ driven by `W*`. The density of `Q*` is the Wald density `exp(−θ W_H − θ²H
 That every pricing measure agrees with `Q*` at maturity is
 `MathFinLib.Models.BlackScholes.Completeness`.
 
+## Main definitions
+
+* `BlackScholes.ZTconst`: the Doléans density of the constant price of risk, the density of `Q*`.
+
 ## Main results
 
 * `BlackScholes.natFiltration_girsanovDriver`: the driver generates the filtration of `W`.
