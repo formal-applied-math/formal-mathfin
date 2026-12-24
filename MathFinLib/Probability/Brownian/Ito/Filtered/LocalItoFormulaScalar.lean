@@ -288,6 +288,7 @@ theorem tendstoInMeasure_pathLeftSum_brownian (hB : IsFilteredPreBrownian B ℱ 
     (fun m ↦ ?_) ?_
   · filter_upwards [localItoMod_one hB hBc h1] with ω h
     refine Finset.sum_congr rfl fun k _ ↦ ?_
+    dsimp only
     rw [h _ ((min_le_right _ _).trans ht), h _ ((min_le_right _ _).trans ht)]
     ring
   · filter_upwards [localItoMod_congr hB hBc hσL hσ1
@@ -329,6 +330,6 @@ theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
       hT ht).congr_left fun m ↦ ?_⟩
   all_goals
     filter_upwards [heq] with ω h
-    exact Finset.sum_congr rfl fun k _ ↦ by rw [h _ ((min_le_right _ _).trans ht)]
+    exact pathLeftSum_congr (fun i j hij ↦ by gcongr) (fun s hs ↦ (h s (hs.trans ht)).symm) _
 
 end MathFinLib.FilteredIto.CommonIto
