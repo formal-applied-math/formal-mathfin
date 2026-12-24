@@ -28,8 +28,8 @@ the maturity, so one volatility curve prices the bonds of every maturity:
 * the integral of `(σN g)²` over a window has the closed form `stepVariance`, for every continuous
   `g` with a known antiderivative of `g²` (`integral_sq_gsrSigmaN_mul`), by one induction over the
   breakpoints. `gsrBondVN` and `gsrShortRateVN` are its two instances, for the kernel of the
-  integrated rate and that of the short rate; at one breakpoint they are `gsrBondVIoc` and
-  `gsrShortRateV`.
+  integrated rate and that of the short rate; at one breakpoint `T*` they are `gsrBondVIoc`, for
+  `T* ≤ T`, and `gsrShortRateV`, for `0 ≤ T*` and `0 ≤ t`.
 * the bond price and the laws of the rates carry over with the closed forms in the variance slot.
 
 ## Main definitions
@@ -47,8 +47,9 @@ the maturity, so one volatility curve prices the bonds of every maturity:
 * `integral_sq_gsrSigmaN_mul` — the integral of `(σN g)²` over a window, by induction over the
   breakpoints; `gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq` — its instances for
   the two kernels.
-* `gsrBondVN_two`, `gsrShortRateVN_two`, `gsrIntegratedRateN_two` — at one breakpoint the n-piece
-  objects are `gsrBondVIoc`, `gsrShortRateV` and `gsrIntegratedRate` (the bridge).
+* `gsrBondVN_two`, `gsrShortRateVN_two`, `gsrIntegratedRateN_two` — at one breakpoint `T*` the
+  n-piece objects are `gsrBondVIoc` (for `T* ≤ T`), `gsrShortRateV` (for `0 ≤ T*` and `0 ≤ t`) and
+  `gsrIntegratedRate` (the bridge).
 * `gsrBondPriceN_eq`, `gsrIntegratedRateN_hasLaw_gaussian` — the bond price at `0` and the law of
   the integrated rate.
 * `gsrShortRateN_hasLaw_forwardMeasure` — the headline: under the `t`-forward measure of the
@@ -535,7 +536,8 @@ lemma gsrShortKernelNLp_two {κ : ℝ} (hκ : 0 ≤ κ) (σ1 σ2 Tstar : ℝ) (t
     (by rw [gsrShortKernelN_two])
 
 /-- **The n-piece short-rate closed form at one breakpoint is `gsrShortRateV`**
-(whatever the breakpoint against the window: the `min` slide reproduces its `min T* t`). -/
+for `0 ≤ T*` and `0 ≤ t`; the breakpoint may lie beyond `t`, where the `min` slide reproduces
+`min T* t`. -/
 lemma gsrShortRateVN_two {Tstar t : ℝ} (hTstar : 0 ≤ Tstar) (ht : 0 ≤ t) (κ σ1 σ2 : ℝ) :
     gsrShortRateVN κ t 0 [σ1, σ2] [Tstar] = gsrShortRateV κ σ1 σ2 Tstar t := by
   simp only [gsrShortRateVN, stepVariance_cons_cons, stepVariance_single, gsrShortRateV,

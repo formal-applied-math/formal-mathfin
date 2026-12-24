@@ -169,7 +169,7 @@ theorem exists_market_call_lt_of_eval_crossingQuartic_ne (p q : Params)
     (hb : butterflyFreeFormula.eval p = true) (hbq : butterflyFreeFormula.eval q = true)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀) :
     ∃ (M M' : Market Unit ℝ) (Q Q' : Measure ℝ),
-      (∀ t ω, M.numeraire t ω = 1) ∧ (∀ t ω, M'.numeraire t ω = 1) ∧
+      M.IsMoneyMarket 0 ∧ M'.IsMoneyMarket 0 ∧
         (∀ ω, 0 ≤ M.asset () 1 ω) ∧ (∀ ω, 0 ≤ M'.asset () 1 ω) ∧
         M.IsPricingMeasure 1 Q ∧ M'.IsPricingMeasure 1 Q' ∧
         M.price Q (.pay 1 (.obs () 1)) = 1 ∧ M'.price Q' (.pay 1 (.obs () 1)) = 1 ∧
