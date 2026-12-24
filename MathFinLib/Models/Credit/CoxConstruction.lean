@@ -124,17 +124,15 @@ theorem restrict_lt_clock_apply (hm : m ≤ mΩ) (hL : Measurable[m] L) (hL0 : �
     {A : Set Ω} (hA : MeasurableSet[m] A) :
     μ.restrict {ω | L ω < ξ ω} A
       = μ.withDensity (fun ω ↦ ENNReal.ofReal (rexp (-L ω))) A := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   have hL' : Measurable L := hL.mono hm le_rfl
   have hs : MeasurableSet {p : ℝ × ℝ | p.1 < p.2} := measurableSet_lt measurable_fst measurable_snd
   have h := DFunLike.congr_fun (map_restrict_prodMk_of_indep hm hL hξ.aemeasurable hi hA)
     {p : ℝ × ℝ | p.1 < p.2}
   rw [Measure.map_apply_of_aemeasurable (hL'.aemeasurable.prodMk hξ.aemeasurable).restrict hs,
-    Measure.restrict_apply' (hm A hA), Measure.prod_apply hs, hξ.map_eq,
-    lintegral_map (measurable_measure_prodMk_left hs) hL'] at h
-  rw [Measure.restrict_apply (hm A hA), inter_comm, withDensity_apply _ (hm A hA)]
-  refine h.trans (setLIntegral_congr_fun_ae (hm A hA) (hL0.mono fun ω hω _ ↦ ?_))
-  exact expClock_Ioi hω
+    Measure.restrict_apply' (hm A hA), hξ.map_eq, cox_mixing_survival (L := fun x ↦ x) measurable_id
+      ((ae_map_iff hL'.aemeasurable measurableSet_Ici).2 (ae_restrict_of_ae hL0)),
+    lintegral_map (by fun_prop) hL'] at h
+  rwa [Measure.restrict_apply (hm A hA), inter_comm, withDensity_apply _ (hm A hA)]
 
 variable (hm : m ≤ mΩ) (hL : Measurable[m] L) (hL0 : ∀ᵐ ω ∂μ, 0 ≤ L ω)
   (hξ : HasLaw ξ (expMeasure 1) μ) (hi : Indep (MeasurableSpace.comap ξ inferInstance) m μ)
@@ -759,17 +757,15 @@ theorem condExp_lt_defaultTime_prod (hΛ : IsHazardProcess μ₁ 𝓕₁ Λ) (t 
   have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   hΛ.prod.condExp_lt_defaultTime hasLaw_clock (indep_clock_marketHistory t)
 
+omit [IsProbabilityMeasure μ₁] in
 /-- **Mixed survival of the Cox default time**: on the product of the market with a unit exponential
-clock, the first time the hazard reaches the clock exceeds `t` with probability `𝔼[e^{−Λ_t}]`. This
-is `cox_mixed_survival` with the time constructed instead of assumed. -/
+clock, the first time the hazard reaches the clock exceeds `t` with probability `𝔼[e^{−Λ_t}]`. -/
 theorem measure_lt_defaultTime_prod (hΛ : IsHazardProcess μ₁ 𝓕₁ Λ) (t : ℝ≥0) :
     (μ₁.prod (expMeasure 1))
         {p | (t : WithTop ℝ≥0) < defaultTime (fun s p ↦ Λ s p.1) Prod.snd p}
-      = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ t ω)) ∂μ₁ := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  exact (hΛ.prod.measure_lt_defaultTime hasLaw_clock (indep_clock_marketHistory t)).trans
-    (measurePreserving_fst.lintegral_comp
-      ((hΛ.adapted t).mono (𝓕₁.le t)).measurable.neg.exp.ennreal_ofReal)
+      = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ t ω)) ∂μ₁ :=
+  (measure_congr (hΛ.prod.survival_ae_eq Prod.snd t)).trans (cox_mixing_survival
+    ((hΛ.adapted t).mono (𝓕₁.le t)).measurable (hΛ.nonneg.mono fun _ h ↦ h t))
 
 end Product
 

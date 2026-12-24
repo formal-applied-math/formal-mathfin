@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.AtomLaws
+public import MathFinLib.Probability.Brownian.PathFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 import MathFinLib.Probability.Analysis.SemianalyticIntegral
 import Mathlib.MeasureTheory.SetAlgebra
@@ -25,7 +26,7 @@ a law on `Ω` itself that is carried by the atom of `𝓕 t`, that is by the pat
 Concatenation then disappears: the paste of `P` with a kernel `κ` at time `t` is the mixture
 `P.bind κ`. `ShiftedLaws.toConditionalLaws` shows that nothing is lost: a family of shifted laws
 gives a `ConditionalLaws`, for any space with a concatenation and a shift that satisfy five rules.
-These rules are not checked here for a particular path space.
+The space of the continuous paths that start at zero satisfies them (`Concatenation.startedPath`).
 
 A single law is a family too (`ConditionalLaws.ofMeasure`), and so is the set of all martingale laws
 of a nonnegative right-continuous price (`ConditionalLaws.ofMartingale`, in a file of its own).
@@ -42,7 +43,10 @@ events need not be Borel. Under one law `P ∈ 𝒫` each event of `𝓖 t` is a
 * `ConditionalLaws.completedLaw`: a law of the family, extended to the `𝒫`-completion.
 * `ConditionalLaws.ofMeasure`: the family with a single law.
 * `Concatenation 𝓕`: two operations on `Ω`, the concatenation `ω ⊗_t ω'` and the shift by `t`.
+* `Concatenation.startedPath`: the two operations on the continuous paths that start at zero.
 * `ShiftedLaws C`: a family of laws of shifted paths, for a concatenation `C`.
+* `ShiftedLaws.all C`: the family of all probability laws.
+* `ConditionalLaws.allStartedPath`: this family on the continuous paths that start at zero.
 * `ShiftedLaws.toConditionalLaws`: the family `𝒫(t, ω)` is replaced by the laws of `ω ⊗_t ω'`, where
   `ω'` has a law in `𝒫(t, ω)`.
 
@@ -341,6 +345,47 @@ theorem measurableSet_map_concat_map_shift_eq (t : ℝ≥0) :
 
 end Concatenation
 
+section StartedPath
+
+variable {E : Type*} [AddGroup E] [TopologicalSpace E] [IsTopologicalAddGroup E] [PolishSpace E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- **The continuous paths that start at zero have a concatenation.** The path `ω ⊗_t ω'` is
+`s ↦ ω' (s - t) + ω (min s t)`, with the difference `s - t` cut at zero, and the shift of `ω` by `t`
+is `s ↦ ω (t + s) - ω t`. The group need not be commutative. -/
+def Concatenation.startedPath : Concatenation (startedPathFiltration E) where
+  concat t ω ω' := ⟨⟨fun s ↦ ω'.1 (s - t) + ω.1 (min s t), by fun_prop⟩, by simp [ω.2, ω'.2]⟩
+  shift t ω := ⟨pathAfter t ω.1 - .const _ (ω.1 t), by simp⟩
+  measurable_concat t := by
+    refine measurable_startedPath_iff.2 fun s ↦ ?_
+    have h1 : Measurable[startedPathFiltration E t] fun ω : StartedPath E ↦ ω.1 (min s t) :=
+      measurable_startedPathFiltration_iff.1 measurable_id _ (min_le_right s t)
+    have h2 : Measurable fun ω : StartedPath E ↦ ω.1 (s - t) :=
+      measurable_startedPath_iff.1 measurable_id _
+    exact (h2.comp (@measurable_snd _ _ (startedPathFiltration E t) _)).add
+      (h1.comp (@measurable_fst _ _ (startedPathFiltration E t) _))
+  measurable_shift t := measurable_startedPath_iff.2 fun s ↦
+    (measurable_startedPath_iff.1 measurable_id (t + s)).sub
+      (measurable_startedPath_iff.1 measurable_id t)
+  shift_concat t ω ω' := by
+    ext s
+    simp [ω'.2]
+  concat_shift t ω := by
+    ext s
+    obtain h | h := le_total s t
+    · simp [h, tsub_eq_zero_of_le h]
+    · simp [h, add_tsub_cancel_of_le h]
+  concat_mem_iff {t A} hA ω ω' := by
+    obtain ⟨B, hB, rfl⟩ := hA
+    rw [pathFiltration, Filtration.natural_eq_comap] at hB
+    obtain ⟨C, -, rfl⟩ := hB
+    -- the two paths agree up to `t`
+    refine iff_of_eq (congrArg (· ∈ C) (funext fun s ↦ ?_))
+    have hs : (s : ℝ≥0) ≤ t := s.2
+    simp [min_eq_left hs, tsub_eq_zero_of_le hs, ω'.2]
+
+end StartedPath
+
 namespace ShiftedLaws
 
 variable {C : Concatenation 𝓕} (M : ShiftedLaws C)
@@ -378,8 +423,8 @@ theorem isMeasurableAnalytic_fullCondLaws (t : ℝ≥0) :
 
 /-- **The model of the literature is an instance.** A family of laws of shifted paths gives a family
 of conditional laws in the sense of `ConditionalLaws`, with the same `𝒫`, for a concatenation and a
-shift that satisfy the five rules of `Concatenation`. No path space is shown to satisfy them here.
--/
+shift that satisfy the five rules of `Concatenation`. For continuous paths that start at zero see
+`ConditionalLaws.allStartedPath`. -/
 noncomputable def toConditionalLaws (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t)) :
     ConditionalLaws 𝓕 where
   laws := M.laws
@@ -407,6 +452,54 @@ noncomputable def toConditionalLaws (h𝓕 : ∀ t, @MeasurableSpace.CountablyGe
       ((Measure.measurable_map _ (C.measurable_shift t)).comp hκ) (h'.mono fun ω hω ↦ hω.1)
     rwa [Measure.bind_congr_right (h'.mono fun ω hω ↦ hω.2)] at this
 
+/-- The family of all probability laws, for any concatenation: at each time every law of the
+shifted path is still possible. -/
+def all (C : Concatenation 𝓕) : ShiftedLaws C where
+  laws := {P | IsProbabilityMeasure P}
+  condLaws _ _ := {Q | IsProbabilityMeasure Q}
+  isProbabilityMeasure h := h
+  isProbabilityMeasure_condLaws h := h
+  condLaws_congr _ := rfl
+  isMeasurableAnalytic t := by
+    have h : {p : Ω × Measure Ω | IsProbabilityMeasure p.2} = {p | p.2 univ = 1} :=
+      Set.ext fun p ↦ isProbabilityMeasure_iff
+    exact h ▸ (measurableSet_eq_fun ((Measure.measurable_coe .univ).comp measurable_snd)
+      measurable_const).isMeasurableAnalytic
+  condExpKernel_map_mem t P _ _ := ae_of_all _ fun ω ↦
+    inferInstanceAs (IsProbabilityMeasure ((condExpKernel P (𝓕 t) ω).map _))
+  bind_map_mem t P κ (hP : IsProbabilityMeasure P) hκ h := by
+    classical
+    -- a Markov kernel that agrees with `κ` almost surely
+    have hs : MeasurableSet {ω | κ ω univ = 1} :=
+      (Measure.measurable_coe .univ).comp (hκ.mono (𝓕.le t) le_rfl) (measurableSet_singleton 1)
+    let K : Kernel Ω Ω := ⟨fun ω ↦ if κ ω univ = 1 then κ ω else Measure.dirac ω,
+      Measurable.ite hs (hκ.mono (𝓕.le t) le_rfl) Measure.measurable_dirac⟩
+    have hK : IsMarkovKernel K := ⟨fun ω ↦ by
+      change IsProbabilityMeasure (if κ ω univ = 1 then κ ω else Measure.dirac ω)
+      split_ifs with h1
+      · exact ⟨h1⟩
+      · infer_instance⟩
+    have hc : Measurable fun p : Ω × Ω ↦ C.concat t p.1 p.2 :=
+      (C.measurable_concat t).mono (MeasurableSpace.prod_mono (𝓕.le t) le_rfl) le_rfl
+    have h2 : (fun ω ↦ (κ ω).map (C.concat t ω)) =ᵐ[P]
+        ((Kernel.id ×ₖ K).map fun p ↦ C.concat t p.1 p.2) := by
+      filter_upwards [h] with ω hω
+      have h3 : K ω = κ ω := ite_eq_left (isProbabilityMeasure_iff.1 hω)
+      rw [Kernel.map_apply _ hc, Kernel.prod_apply, h3, Kernel.id_apply, Measure.dirac_prod,
+        Measure.map_map hc measurable_prodMk_left]
+      rfl
+    change IsProbabilityMeasure _
+    rw [Measure.bind_congr_right h2]
+    have := Kernel.IsMarkovKernel.map (Kernel.id ×ₖ K) hc
+    infer_instance
+
 end ShiftedLaws
+
+/-- All probability laws on the continuous paths that start at zero, with values in a Polish group.
+At time `t` every law is still possible that is carried by the paths with the given past. -/
+noncomputable def ConditionalLaws.allStartedPath (E : Type*) [AddGroup E] [TopologicalSpace E]
+    [IsTopologicalAddGroup E] [PolishSpace E] [MeasurableSpace E] [BorelSpace E] :
+    ConditionalLaws (startedPathFiltration E) :=
+  (ShiftedLaws.all .startedPath).toConditionalLaws countablyGenerated_startedPathFiltration
 
 end MathFinLib

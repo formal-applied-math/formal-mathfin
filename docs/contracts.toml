@@ -819,9 +819,9 @@ name = "European swaption"
 class = "rates"
 pays = "annuity × (S_{T₀} − K)⁺"
 status = ["W"]
-lean = ["MathFinLib.Contracts.payerSwaption"]
+lean = ["MathFinLib.Contracts.payerSwaption", "MathFinLib.Contracts.cashSettledPayerSwaption"]
 library = ["MathFinLib.Contracts.value_payerSwaption_black", "MathFinLib.swaption_payer_receiver_parity"]
-have = "`value_payerSwaption_black`, `swaption_payer_receiver_parity`"
+have = "`value_payerSwaption_black`, `swaption_payer_receiver_parity`; the cash-settled payer swaption against the physically settled one, under sufficient conditions on the last bond's yield at the expiry (`Models/Rates/ConvexityAdjustment.lean`)"
 targets = "payer − receiver = forward swap (parity); Black under the annuity measure"
 nodes = ["thm:change-of-numeraire"]
 

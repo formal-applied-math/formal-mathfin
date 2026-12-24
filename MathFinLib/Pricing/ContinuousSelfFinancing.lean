@@ -1,49 +1,48 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Pricing.ContinuousMarket
 public import MathFinLib.Pricing.Market
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 
 /-!
-# Self-financing trading in a one-stock Brownian market
+# Self-financing trading in continuous time
 
-An `ItoMarket` specifies the dynamics of an existing `Market Unit Ω` on a finite horizon:
-the stock has a drift rate and Brownian diffusion, and the bank account has an absolutely
-continuous path. Their gains are Lebesgue integrals of the traded quantities against the
-respective rates and an Itô integral of shares times the stock's diffusion.
+Holdings are self-financing when the value of the portfolio changes only through the prices. For
+prices with Itô differentials `dSⁱ = bⁱ dt + ∑ⱼ σⁱʲ dBʲ` this is `dV = ∑ᵢ φⁱ dSⁱ`, where
+`V = ∑ᵢ φⁱ Sⁱ`. What has to be integrable is the gain of the whole portfolio, not the gain of each
+position. This is the one notion of the library for a market driven by Brownian motions: a position
+in a market (`IsSelfFinancing`) is the case in which the prices are those of the assets and of the
+numéraire.
+
+`MathFinLib.Pricing.SelfFinancingNumeraire` proves that the notion does not depend on the numéraire,
+and `MathFinLib.Pricing.DeltaHedging` that the delta hedge of a pricing function is self-financing.
 
 ## Main definitions
 
-* `ItoMarket` equips the market with a filtered Brownian driver and verifies both price equations.
-* `portfolioValue` marks the stock and bank holdings to market.
-* `IsSelfFinancing` requires predictable holdings, integrability of the actual gain integrands
-  and the self-financing equation, almost surely at all dates on the horizon at once.
-* `Admissible` is a uniform lower wealth bound in units of the bank account.
-
-The stochastic integrals here use the filtered square-integrable Itô integral. The price and
-wealth identities use its continuous modification.
-
-`IsSelfFinancing` asks for the integrability of the stock gain and of the bank gain separately, and
-these conditions can depend on the unit in which prices are quoted.
-`MathFinLib.Pricing.SelfFinancingNumeraire` has the notion for finitely many assets that asks only
-for the gain of the whole portfolio, `IsSelfFinancingPortfolio`. It proves that this notion does not
-depend on the numéraire, and compares the two.
+* `IsSelfFinancingPortfolio`: self-financing holdings in finitely many Itô prices.
+* `portfolioValue`, `Admissible`: the value of holdings in the assets and in the numéraire of a
+  market, and a lower bound for it in units of the numéraire.
+* `IsSelfFinancing`: self-financing holdings in the assets and in the numéraire of a market.
 
 ## Main results
 
-* `ItoMarket.isSelfFinancing_const` constructs the buy-and-hold strategy for any fixed stock
-  and bank quantities.
+* `isSelfFinancingPortfolio_iff`: the equation with any Itô differentials of the prices.
+* `isSelfFinancingPortfolio_const`, `isSelfFinancingPortfolio_elim_const`: constant holdings.
+* `isSelfFinancingPortfolio_elim_iff`, `isSelfFinancingPortfolio_pair_iff`: the equation for
+  holdings in assets and in a numéraire, and for one asset and a numéraire.
+* `isSelfFinancingPortfolio_residual_iff`, `isSelfFinancingPortfolio_pair_residual_iff`: holdings in
+  assets, with the rest of the value in the bank account.
 
 ## References
 
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], §4.5
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+* [J. M. Harrison and S. R. Pliska, *Martingales and Stochastic Integrals in the Theory of
+  Continuous Trading*][HarrisonPliska1981]
 
 ## Tags
 
@@ -53,111 +52,195 @@ JEL G13
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Set
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.ItoIntegralL2 (timeMeasure)
+noncomputable section
+
+open MeasureTheory ProbabilityTheory Filter Set
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal
 
 namespace MathFinLib.ContinuousMarket
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω]
+section Portfolio
 
-/-- Brownian stock and finite-variation bank dynamics on the same market and horizon. -/
-structure ItoMarket (M : Market Unit Ω) (B : ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
-    [IsProbabilityMeasure M.P] where
-  driver : IsFilteredPreBrownian B M.𝓕 M.P
-  driver_measurable : ∀ t, Measurable (B t)
-  driver_continuous : ∀ ω, Continuous fun t ↦ B t ω
-  /-- The drift rate of the stock, in currency units per unit time. -/
-  stockDrift : ℝ≥0 → Ω → ℝ
-  /-- The coefficient of the stock's Brownian increment. -/
-  stockVol : ℝ≥0 → Ω → ℝ
-  /-- The rate of change of the bank account, in currency units per unit time. -/
-  bankRate : ℝ≥0 → Ω → ℝ
-  stockDrift_predictable : IsStronglyPredictable M.𝓕 stockDrift
-  stockVol_predictable : IsStronglyPredictable M.𝓕 stockVol
-  bankRate_predictable : IsStronglyPredictable M.𝓕 bankRate
-  stockDrift_integrable : ∀ᵐ ω ∂M.P, IntegrableOn (fun s ↦ stockDrift s ω) (Ioc 0 T) timeMeasure
-  bankRate_integrable : ∀ᵐ ω ∂M.P, IntegrableOn (fun s ↦ bankRate s ω) (Ioc 0 T) timeMeasure
-  stockVol_memLp : MemLp (Function.uncurry stockVol) 2 (trimMeasureT (μ := M.P) T M.𝓕)
-  asset_eq : ∀ᵐ ω ∂M.P, ∀ t ≤ T, M.asset () t ω = M.asset () 0 ω
-    + ∫ s in Ioc 0 t, stockDrift s ω ∂timeMeasure
-    + itoContinuousMod T driver_measurable (stockVol_memLp.toLp _) t ω
-  numeraire_eq : ∀ᵐ ω ∂M.P, ∀ t ≤ T, M.numeraire t ω = M.numeraire 0 ω
-    + ∫ s in Ioc 0 t, bankRate s ω ∂timeMeasure
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {J ι : Type*} [Fintype J] [Fintype ι] {B : J → ℝ≥0 → Ω → ℝ}
+  {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {S S' φ : ι → ℝ≥0 → Ω → ℝ}
 
-/-- The liquidation value of `Δ` shares and `ψ` units of the bank account. -/
-noncomputable def portfolioValue (M : Market Unit Ω) (Δ ψ : ℝ≥0 → Ω → ℝ)
-    (t : ℝ≥0) (ω : Ω) : ℝ :=
-  Δ t ω * M.asset () t ω + ψ t ω * M.numeraire t ω
+/-- **Self-financing holdings in finitely many Itô prices.** The holdings `φⁱ` are predictable, the
+prices have Itô differentials `dSⁱ = bⁱ dt + ∑ⱼ σⁱʲ dBʲ`, and the value `V = ∑ᵢ φⁱ Sⁱ` moves only
+through the prices: `dV = ∑ᵢ φⁱ dSⁱ = (∑ᵢ φⁱ bⁱ) dt + ∑ⱼ (∑ᵢ φⁱ σⁱʲ) dBʲ` on `[0, T]`.
 
-/-- The liquidation value has a deterministic lower bound in bank-account units, on one
+What has to be integrable is the gain of the whole portfolio, along almost every path:
+`∑ᵢ φⁱ bⁱ` in `L¹(0, T]` and `∑ᵢ φⁱ σⁱʲ` in `L²(0, T]` for each `j`. The products `φⁱ bⁱ` and
+`φⁱ σⁱʲ` of one asset need not be integrable, and no moment is asked. -/
+structure IsSelfFinancingPortfolio (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+    (S φ : ι → ℝ≥0 → Ω → ℝ) : Prop where
+  predictable : ∀ i, IsStronglyPredictable ℱ (φ i)
+  exists_gain : ∃ (b : ι → ℝ≥0 → Ω → ℝ) (σ : ι → J → ℝ≥0 → Ω → ℝ),
+    (∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) ∧
+    HasItoDifferential hB T (fun t ω ↦ ∑ i, φ i t ω * S i t ω)
+      (fun s ω ↦ ∑ i, φ i s ω * b i s ω) fun j s ω ↦ ∑ i, φ i s ω * σ i j s ω
+
+/-- Prices that agree on `[0, T]` along almost every path have the same self-financing
+holdings. -/
+theorem IsSelfFinancingPortfolio.congr (h : IsSelfFinancingPortfolio hB T S φ)
+    (hS : ∀ᵐ ω ∂μ, ∀ t ≤ T, ∀ i, S i t ω = S' i t ω) : IsSelfFinancingPortfolio hB T S' φ := by
+  obtain ⟨hφ, b, σ, hb, hV⟩ := h
+  refine ⟨hφ, b, σ, fun i ↦ (hb i).congr (hS.mono fun ω h t ht ↦ h t ht i)
+    (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl, hV.congr (hS.mono fun ω h t ht ↦ ?_)
+    (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [h t ht i]
+
+variable (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {b : ι → ℝ≥0 → Ω → ℝ}
+  {σ : ι → J → ℝ≥0 → Ω → ℝ}
+include hBc
+
+/-- The self-financing equation may be tested with any Itô differentials of the prices, if the
+Brownian paths are continuous: the coefficients are unique up to a null set
+(`HasItoDifferential.unique`). -/
+theorem isSelfFinancingPortfolio_iff
+    (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) :
+    IsSelfFinancingPortfolio hB T S φ ↔ (∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+      HasItoDifferential hB T (fun t ω ↦ ∑ i, φ i t ω * S i t ω)
+        (fun s ω ↦ ∑ i, φ i s ω * b i s ω) fun j s ω ↦ ∑ i, φ i s ω * σ i j s ω := by
+  refine ⟨fun ⟨hφ, b', σ', hS', hV⟩ ↦ ⟨hφ, ?_⟩, fun ⟨hφ, hV⟩ ↦ ⟨hφ, b, σ, hS, hV⟩⟩
+  have hu := fun i ↦ (hS' i).unique hBc (hS i)
+  refine hV.congr (ae_of_all _ fun ω t _ ↦ rfl) ?_ fun j ↦ ?_
+  · filter_upwards [ae_all_iff.mpr fun i ↦ (hu i).1] with ω h
+    filter_upwards [ae_all_iff.mpr h] with s hs
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [hs i]
+  · filter_upwards [ae_all_iff.mpr fun i ↦ (hu i).2 j] with ω h
+    filter_upwards [ae_all_iff.mpr h] with s hs
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [hs i]
+
+/-- **Constant holdings are self-financing**, whatever the prices. -/
+theorem isSelfFinancingPortfolio_const (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i))
+    (c : ι → ℝ) : IsSelfFinancingPortfolio hB T S fun i _ _ ↦ c i :=
+  ⟨fun _ ↦ stronglyMeasurable_const, b, σ, hS,
+    HasItoDifferential.sum hBc Finset.univ fun i _ ↦ (hS i).const_mul hBc (c i)⟩
+
+/-- **Holdings in assets and in a numéraire.** The self-financing equation of `ψ` units of the
+numéraire `N` and `φⁱ` units of the assets `Sⁱ`: the value `ψ N + ∑ᵢ φⁱ Sⁱ` changes by
+`ψ dN + ∑ᵢ φⁱ dSⁱ`. -/
+theorem isSelfFinancingPortfolio_elim_iff {N ν ψ : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N ν η) (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) :
+    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S) (fun k ↦ k.elim ψ φ) ↔
+      (IsStronglyPredictable ℱ ψ ∧ ∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+        HasItoDifferential hB T (fun t ω ↦ ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω)
+          (fun s ω ↦ ψ s ω * ν s ω + ∑ i, φ i s ω * b i s ω)
+          fun j s ω ↦ ψ s ω * η j s ω + ∑ i, φ i s ω * σ i j s ω := by
+  rw [isSelfFinancingPortfolio_iff hBc (HasItoDifferential.optionElim hN hS), Option.forall]
+  simp only [Fintype.sum_option, Option.elim_none, Option.elim_some]
+
+/-- **Constant holdings of assets and of a numéraire are self-financing.** -/
+theorem isSelfFinancingPortfolio_elim_const {N ν : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N ν η) (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i))
+    (c₀ : ℝ) (c : ι → ℝ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S)
+      fun k ↦ k.elim (fun _ _ ↦ c₀) fun i _ _ ↦ c i := by
+  have h : (fun (k : Option ι) (_ : ℝ≥0) (_ : Ω) ↦ k.elim c₀ c)
+      = fun k ↦ k.elim (fun _ _ ↦ c₀) fun i _ _ ↦ c i := funext fun k ↦ by cases k <;> rfl
+  rw [← h]
+  exact isSelfFinancingPortfolio_const hBc (HasItoDifferential.optionElim hN hS) fun k ↦ k.elim c₀ c
+
+/-- **Holdings in assets, with the rest of the value in the bank account.** Let `dN = ρ N dt` be a
+bank account without zeros and `dSⁱ = bⁱ dt + ∑ⱼ σⁱʲ dBʲ`. Hold `φⁱ` units of the assets and put
+what is left of `X`, which is `X - ∑ᵢ φⁱ Sⁱ`, in the account. These holdings are worth `X`. They are
+self-financing if and only if they are predictable and `X` moves by the gains of the assets and the
+interest on the rest:
+`dX = (∑ᵢ φⁱ bⁱ + ρ (X - ∑ᵢ φⁱ Sⁱ)) dt + ∑ⱼ (∑ᵢ φⁱ σⁱʲ) dBʲ`. -/
+theorem isSelfFinancingPortfolio_residual_iff {N ρ X : ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N (fun s ω ↦ ρ s ω * N s ω) fun _ _ _ ↦ 0)
+    (hN0 : ∀ t ω, N t ω ≠ 0) (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) :
+    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S)
+        (fun k ↦ k.elim (fun t ω ↦ (X t ω - ∑ i, φ i t ω * S i t ω) / N t ω) φ) ↔
+      (IsStronglyPredictable ℱ (fun t ω ↦ (X t ω - ∑ i, φ i t ω * S i t ω) / N t ω) ∧
+          ∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+        HasItoDifferential hB T X
+          (fun s ω ↦ ∑ i, φ i s ω * b i s ω + ρ s ω * (X s ω - ∑ i, φ i s ω * S i s ω))
+          fun j s ω ↦ ∑ i, φ i s ω * σ i j s ω := by
+  have hvalue (t : ℝ≥0) (ω : Ω) : (X t ω - ∑ i, φ i t ω * S i t ω) / N t ω * N t ω
+      + ∑ i, φ i t ω * S i t ω = X t ω := by
+    rw [div_mul_cancel₀ _ (hN0 t ω), sub_add_cancel]
+  have hgain (s : ℝ≥0) (ω : Ω) : (X s ω - ∑ i, φ i s ω * S i s ω) / N s ω * (ρ s ω * N s ω)
+      + ∑ i, φ i s ω * b i s ω
+      = ∑ i, φ i s ω * b i s ω + ρ s ω * (X s ω - ∑ i, φ i s ω * S i s ω) := by
+    rw [mul_left_comm, div_mul_cancel₀ _ (hN0 s ω), add_comm]
+  rw [isSelfFinancingPortfolio_elim_iff hBc hN hS]
+  simp only [hvalue, hgain, mul_zero, zero_add]
+
+end Portfolio
+
+/-! ### One asset and a numéraire -/
+
+section Pair
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+  {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {S φ b N : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
+  (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+include hBc
+
+/-- **Holdings in one asset and a numéraire**: the value `ψ N + φ S` changes by `ψ dN + φ dS`. -/
+theorem isSelfFinancingPortfolio_pair_iff {ν ψ : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N ν η) (hS : HasItoDifferential hB T S b σ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option Unit ↦ k.elim N fun _ ↦ S)
+        (fun k ↦ k.elim ψ fun _ ↦ φ) ↔
+      (IsStronglyPredictable ℱ ψ ∧ IsStronglyPredictable ℱ φ) ∧
+        HasItoDifferential hB T (fun t ω ↦ ψ t ω * N t ω + φ t ω * S t ω)
+          (fun s ω ↦ ψ s ω * ν s ω + φ s ω * b s ω)
+          fun j s ω ↦ ψ s ω * η j s ω + φ s ω * σ j s ω := by
+  simpa only [Fintype.sum_unique, forall_const] using
+    isSelfFinancingPortfolio_elim_iff (φ := fun _ : Unit ↦ φ) hBc hN fun _ : Unit ↦ hS
+
+/-- **Holdings in one asset, with the rest of the value in the bank account**: the case of one asset
+of `isSelfFinancingPortfolio_residual_iff`. -/
+theorem isSelfFinancingPortfolio_pair_residual_iff {ρ X : ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N (fun s ω ↦ ρ s ω * N s ω) fun _ _ _ ↦ 0)
+    (hN0 : ∀ t ω, N t ω ≠ 0) (hS : HasItoDifferential hB T S b σ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option Unit ↦ k.elim N fun _ ↦ S)
+        (fun k ↦ k.elim (fun t ω ↦ (X t ω - φ t ω * S t ω) / N t ω) fun _ ↦ φ) ↔
+      (IsStronglyPredictable ℱ (fun t ω ↦ (X t ω - φ t ω * S t ω) / N t ω) ∧
+          IsStronglyPredictable ℱ φ) ∧
+        HasItoDifferential hB T X (fun s ω ↦ φ s ω * b s ω + ρ s ω * (X s ω - φ s ω * S s ω))
+          fun j s ω ↦ φ s ω * σ j s ω := by
+  simpa only [Fintype.sum_unique, forall_const] using
+    isSelfFinancingPortfolio_residual_iff (X := X) (φ := fun _ : Unit ↦ φ) hBc hN hN0
+      fun _ : Unit ↦ hS
+
+end Pair
+
+/-! ### The assets and the numéraire of a market -/
+
+section Market
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {ι : Type*} [Fintype ι]
+
+/-- The value of `φⁱ` units of the assets and `ψ` units of the numéraire. -/
+def portfolioValue (M : Market ι Ω) (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  ψ t ω * M.numeraire t ω + ∑ i, φ i t ω * M.asset i t ω
+
+/-- The value of the portfolio has a deterministic lower bound in units of the numéraire, on one
 full-measure set of scenarios for the whole horizon. -/
-def Admissible (M : Market Unit Ω) (T : ℝ≥0) (Δ ψ : ℝ≥0 → Ω → ℝ) : Prop :=
-  ∃ a : ℝ, ∀ᵐ ω ∂M.P, ∀ t ≤ T, a ≤ portfolioValue M Δ ψ t ω / M.numeraire t ω
+def Admissible (M : Market ι Ω) (T : ℝ≥0) (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop :=
+  ∃ a : ℝ, ∀ᵐ ω ∂M.P, ∀ t ≤ T, a ≤ portfolioValue M φ ψ t ω / M.numeraire t ω
 
-variable {M : Market Unit Ω} {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} [IsProbabilityMeasure M.P]
+variable {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J]
+  {B : J → ℝ≥0 → Ω → ℝ}
 
-/-- Gain against the stock `∫ Δ dS = ∫ Δ b ds + ∫ Δ σ dB`. -/
-noncomputable def ItoMarket.stockGain (D : ItoMarket M B T) (Δ : ℝ≥0 → Ω → ℝ)
-    (hΔ : MemLp (Function.uncurry fun s ω ↦ Δ s ω * D.stockVol s ω) 2
-      (trimMeasureT (μ := M.P) T M.𝓕)) (t : ℝ≥0) (ω : Ω) : ℝ :=
-  (∫ s in Ioc 0 t, Δ s ω * D.stockDrift s ω ∂timeMeasure)
-    + itoContinuousMod T D.driver_measurable (hΔ.toLp _) t ω
+/-- **Self-financing holdings in a market**: `φⁱ` units of the assets and `ψ` units of the
+numéraire, as holdings in finitely many Itô prices. The Brownian family has its own measure `μ` and
+its own filtration `ℱ`, so that the null events may be added to the information of the market, and
+so that the prices may be read under a pricing measure. The definition does not relate them to the
+market: it speaks of the market if `μ` and `M.P` have the same null events and `ℱ` contains the
+information of the market. -/
+abbrev IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+    (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop :=
+  IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
+    fun k ↦ k.elim ψ φ
 
-/-- Gain against the bank account `∫ ψ dN = ∫ ψ a ds`, where `a` is the rate of the account. -/
-noncomputable def ItoMarket.bankGain (D : ItoMarket M B T) (ψ : ℝ≥0 → Ω → ℝ)
-    (t : ℝ≥0) (ω : Ω) : ℝ :=
-  ∫ s in Ioc 0 t, ψ s ω * D.bankRate s ω ∂timeMeasure
-
-/-- Predictable stock and bank holdings are self-financing when the marked portfolio wealth
-changes only through integrals against the two assets. -/
-structure IsSelfFinancing (D : ItoMarket M B T) (Δ ψ : ℝ≥0 → Ω → ℝ) : Prop where
-  stock_predictable : IsStronglyPredictable M.𝓕 Δ
-  bank_predictable : IsStronglyPredictable M.𝓕 ψ
-  stockDrift_integrable : ∀ᵐ ω ∂M.P,
-    IntegrableOn (fun s ↦ Δ s ω * D.stockDrift s ω) (Ioc 0 T) timeMeasure
-  bankRate_integrable : ∀ᵐ ω ∂M.P,
-    IntegrableOn (fun s ↦ ψ s ω * D.bankRate s ω) (Ioc 0 T) timeMeasure
-  stockVol_memLp : MemLp (Function.uncurry fun s ω ↦ Δ s ω * D.stockVol s ω) 2
-    (trimMeasureT (μ := M.P) T M.𝓕)
-  value_eq : ∀ᵐ ω ∂M.P, ∀ t ≤ T, portfolioValue M Δ ψ t ω = portfolioValue M Δ ψ 0 ω
-    + D.stockGain Δ stockVol_memLp t ω + D.bankGain ψ t ω
-
-/-- A fixed number of shares and bank units can be held without any additional funding. -/
-theorem ItoMarket.isSelfFinancing_const (D : ItoMarket M B T) (d p : ℝ) :
-    IsSelfFinancing D (fun _ _ ↦ d) (fun _ _ ↦ p) := by
-  have hd : MemLp (Function.uncurry fun s ω ↦ d * D.stockVol s ω) 2
-      (trimMeasureT (μ := M.P) T M.𝓕) := D.stockVol_memLp.const_mul d
-  refine ⟨stronglyMeasurable_const, stronglyMeasurable_const,
-    D.stockDrift_integrable.mono (fun _ h ↦ h.const_mul _),
-    D.bankRate_integrable.mono (fun _ h ↦ h.const_mul _), hd, ?_⟩
-  have hlp : hd.toLp _ = d • D.stockVol_memLp.toLp _ := by
-    refine Lp.ext ?_
-    filter_upwards [hd.coeFn_toLp, D.stockVol_memLp.coeFn_toLp,
-      Lp.coeFn_smul d (D.stockVol_memLp.toLp _)] with z h1 h2 h3
-    rw [h1, h3, Pi.smul_apply, smul_eq_mul, h2]
-    rfl
-  have hmod : ∀ᵐ ω ∂M.P, ∀ t ≤ T,
-      itoContinuousMod T D.driver_measurable (hd.toLp _) t ω
-        = d * itoContinuousMod T D.driver_measurable (D.stockVol_memLp.toLp _) t ω := by
-    refine ae_forall_eq_of_continuousOn T
-      (itoContinuousMod_continuousOn D.driver T D.driver_measurable D.driver_continuous _)
-      ((itoContinuousMod_continuousOn D.driver T D.driver_measurable D.driver_continuous _).mono
-        fun _ h ↦ continuousOn_const.mul h) fun t ht ↦ ?_
-    filter_upwards
-      [itoContinuousMod_modification D.driver T D.driver_measurable D.driver_continuous
-        (hd.toLp _) ht,
-       itoContinuousMod_modification D.driver T D.driver_measurable D.driver_continuous
-        (D.stockVol_memLp.toLp _) ht,
-       Lp.coeFn_smul d (CommonProcessGeneral.itoProcessCLM D.driver T t
-          (D.stockVol_memLp.toLp _))] with ω h1 h2 h3
-    rw [h1, h2, hlp, map_smul, h3]
-    rfl
-  filter_upwards [D.asset_eq, D.numeraire_eq, hmod] with ω hS hN hI t ht
-  rw [portfolioValue, portfolioValue, ItoMarket.stockGain, ItoMarket.bankGain, hS t ht, hN t ht,
-    hI t ht, integral_const_mul, integral_const_mul]
-  ring
+end Market
 
 end MathFinLib.ContinuousMarket

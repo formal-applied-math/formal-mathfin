@@ -20,8 +20,13 @@ the augmented past at `u`, because adding null sets changes no probability
 `u ↓ s` the increments `B t − B u` converge to `B t − B s` by path continuity, so independence
 passes to the limit along `𝓝[>] s` (`indep_comap_of_tendsto`).
 
+The probability space can be completed first: the motion and its filtration are the same, read on
+the completed space.
+
 ## Main results
 
+* `ProbabilityTheory.IsFilteredPreBrownian.completion`: a filtered pre-Brownian motion is one for
+  the same filtration on the completed probability space.
 * `ProbabilityTheory.IsFilteredPreBrownian.nullAugmentation_rightCont`: if `B` is a filtered
   pre-Brownian motion for `𝓕` under a probability `P` and every path is continuous, then `B` is a
   filtered pre-Brownian motion for `(nullAugmentation 𝓕 P).rightCont`.
@@ -46,6 +51,14 @@ open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
   {𝓕 : Filtration ℝ≥0 mΩ}
+
+/-- A filtered pre-Brownian motion is one for the same filtration on the completed probability
+space. -/
+theorem IsFilteredPreBrownian.completion (h : IsFilteredPreBrownian B 𝓕 P) :
+    @IsFilteredPreBrownian Ω (MathFinLib.completedMeasurableSpace P) B
+      (MathFinLib.completedAmbientFiltration P 𝓕) (MathFinLib.completedMeasure P) :=
+  @IsFilteredPreBrownian.mk _ _ _ _ _ ⟨fun I ↦ MathFinLib.hasLaw_completion P (h.hasLaw I)⟩
+    h.stronglyAdapted fun s t hst ↦ MathFinLib.indep_completion P (h.indep s t hst)
 
 /-- **A continuous filtered pre-Brownian motion is one for the usual augmentation.** If `B` is a
 filtered pre-Brownian motion for `𝓕` under a probability `P`, with every path continuous, then it is

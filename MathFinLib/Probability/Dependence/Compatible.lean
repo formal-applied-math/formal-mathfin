@@ -44,6 +44,8 @@ The index set may be any preorder. With the discrete order a filtration is any f
   without conditional expectations, and in terms of the conditional law of `X`.
 * `map_left_condIndepCoupling`, `map_right_condIndepCoupling`, `condIndepFun_condIndepCoupling`: the
   three properties that define the coupling.
+* `condIndepCoupling_map`, `map_condIndepCoupling`: the coupling of the laws of two pairs, and of
+  functions of the two outputs.
 * `IsCompatible.condIndepCoupling`: the coupling of compatible laws is compatible.
 * `IsCompatible.indep`, `IsCompatible.of_indep`: compatibility and the independence of the future.
 
@@ -327,6 +329,49 @@ theorem condIndepFun_condIndepCoupling [StandardBorelSpace 𝕐] (h : μ₁.snd 
     rw [Kernel.prod_apply, Kernel.prod_apply, hy₁, hy₂]
   rw [Measure.compProd_congr h₃, condIndepCoupling, Measure.map_map (by fun_prop) measurable_swap]
   exact Measure.map_id
+
+/-- The coupling of the laws of two pairs `(X₁, Y₁)` and `(X₂, Y₂)`, where `Y₁` and `Y₂` have the
+same law, in terms of the conditional laws of `X₁` given `Y₁` and of `X₂` given `Y₂`. -/
+theorem condIndepCoupling_map {Ω₁ Ω₂ : Type*} {mΩ₁ : MeasurableSpace Ω₁} {mΩ₂ : MeasurableSpace Ω₂}
+    {P₁ : Measure Ω₁} {P₂ : Measure Ω₂} [IsFiniteMeasure P₁] [IsFiniteMeasure P₂] {X₁ : Ω₁ → 𝕏₁}
+    {Y₁ : Ω₁ → 𝕐} {X₂ : Ω₂ → 𝕏₂} {Y₂ : Ω₂ → 𝕐} (hX₁ : Measurable X₁) (hY₁ : Measurable Y₁)
+    (hX₂ : Measurable X₂) (hY₂ : Measurable Y₂) (h : P₁.map Y₁ = P₂.map Y₂) :
+    condIndepCoupling (P₁.map fun ω ↦ (X₁ ω, Y₁ ω)) (P₂.map fun ω ↦ (X₂ ω, Y₂ ω)) =
+      (P₁.map Y₁ ⊗ₘ (condDistrib X₁ Y₁ P₁ ×ₖ condDistrib X₂ Y₂ P₂)).map Prod.swap := by
+  have h₁ : condDistrib Prod.fst Prod.snd (P₁.map fun ω ↦ (X₁ ω, Y₁ ω))
+      =ᵐ[P₁.map Y₁] condDistrib X₁ Y₁ P₁ :=
+    condDistrib_map measurable_snd.aemeasurable measurable_fst.aemeasurable
+      (hX₁.prodMk hY₁).aemeasurable
+  have h₂ : condDistrib Prod.fst Prod.snd (P₂.map fun ω ↦ (X₂ ω, Y₂ ω))
+      =ᵐ[P₁.map Y₁] condDistrib X₂ Y₂ P₂ :=
+    h ▸ condDistrib_map measurable_snd.aemeasurable measurable_fst.aemeasurable
+      (hX₂.prodMk hY₂).aemeasurable
+  rw [condIndepCoupling, Measure.snd_map_prodMk hX₁ hY₁]
+  refine congrArg (Measure.map Prod.swap) (Measure.compProd_congr ?_)
+  filter_upwards [h₁, h₂] with y hy₁ hy₂
+  rw [Kernel.prod_apply, Kernel.prod_apply, hy₁, hy₂]
+
+/-- The coupling commutes with measurable functions of the two outputs. The two laws have the same
+marginal on the input. -/
+theorem map_condIndepCoupling {𝕏₁' 𝕏₂' : Type*} {mX₁' : MeasurableSpace 𝕏₁'}
+    {mX₂' : MeasurableSpace 𝕏₂'} [StandardBorelSpace 𝕏₁'] [Nonempty 𝕏₁'] [StandardBorelSpace 𝕏₂']
+    [Nonempty 𝕏₂'] {f : 𝕏₁ → 𝕏₁'} {g : 𝕏₂ → 𝕏₂'} (hf : Measurable f) (hg : Measurable g)
+    (h : μ₁.snd = μ₂.snd) :
+    (condIndepCoupling μ₁ μ₂).map (Prod.map (Prod.map f g) id) =
+      condIndepCoupling (μ₁.map (Prod.map f id)) (μ₂.map (Prod.map g id)) := by
+  have h₁ := condDistrib_comp (μ := μ₁) measurable_snd.aemeasurable measurable_fst.aemeasurable hf
+  have h₂ := condDistrib_comp (μ := μ₂) measurable_snd.aemeasurable measurable_fst.aemeasurable hg
+  rw [← Measure.snd, ← h] at h₂
+  have hc : Prod.map (Prod.map f g) id ∘ Prod.swap (α := 𝕐) =
+      Prod.swap ∘ Prod.map id (Prod.map f g) := rfl
+  refine Eq.trans ?_ (condIndepCoupling_map (hf.comp measurable_fst) measurable_snd
+    (hg.comp measurable_fst) measurable_snd h).symm
+  rw [condIndepCoupling, Measure.map_map (by fun_prop) measurable_swap, hc,
+    ← Measure.map_map measurable_swap (by fun_prop), ← Measure.compProd_map (hf.prodMap hg),
+    ← Kernel.map_prod_map _ _ hf hg]
+  refine congrArg (Measure.map Prod.swap) (Measure.compProd_congr ?_)
+  filter_upwards [h₁, h₂] with y hy₁ hy₂
+  rw [Kernel.prod_apply, Kernel.prod_apply, hy₁, hy₂]
 
 end Coupling
 

@@ -60,7 +60,6 @@ import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
-import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 import MathFinLib.Models.Forwards.SchwartzOneFactor
@@ -988,17 +987,14 @@ attribute [blueprint "thm:local-martingale-iff-zero-drift"
 
 attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
   (title := "An Itô process is a local martingale iff its drift vanishes")
-  (statement := /-- Let $B$ be a Brownian motion with continuous paths, $\sigma$ and $b$ adapted to
-  its natural filtration with every path continuous (not bounded), $T \ge 0$, and $X$ a process
-  adapted to the null-augmented Brownian filtration, with every path continuous, frozen at $T$, and
-  almost surely equal at every $t \le T$ to the Itô process $x_0 + \int_0^t b\,ds + \int_0^t
-  \sigma\,dB$ built from the clipped $L^2$ integrals. Then $X - X_0$ is a local martingale if and
-  only if, almost surely, $b_s = 0$ for every $s \in (0, T]$; for the jointly measurable rate $b$
-  this is $b = 0$ for $ds \otimes dP$ on $(0, T] \times \Omega$. Such a version exists, $X = x_0 +
-  \int_0^{t \wedge T} b\,ds + M$ with $M$ the repaired Itô integral, and the proof is the
-  uniqueness of the semimartingale decomposition for it. The statement is for a version of the
-  process, continuous on every path, on the horizon $[0, T]$ only. -/)]
-  MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
+  (statement := /-- Let $X$ be adapted with every path continuous and let
+  $dX=a\,dt+\sum_j\sigma_j\,dB^j$ on $[0,T]$, for a finite Brownian family with continuous paths on a
+  filtration that contains the null sets at time zero. The coefficients are predictable, $a$ is
+  integrable and $\sigma_j$ square integrable in time along almost every path. Then $X-X_0$, stopped
+  at $T$, is a local martingale if and only if, for almost every path, $a_s=0$ for almost every
+  $s\le T$. The noise part has a version that is a continuous local martingale, and a continuous local
+  martingale of finite variation is constant. -/)]
+  MathFinLib.HasItoDifferential.isLocalMartingale_iff
 
 attribute [blueprint "def:brownian-natural-filtration"
   (title := "Natural Brownian filtration")
@@ -1067,7 +1063,8 @@ attribute [blueprint "thm:poisson-process-wald"
   (statement := /-- For a Poisson process $N$ of rate $\lambda$ and i.i.d. integrable claims
   $X_i$ independent of the count $N_t$, the sum $\sum_{i < N_t} X_i$ is compound Poisson of
   intensity $\lambda t$, and $E[\sum_{i < N_t} X_i] = \lambda t\, E[X_0]$. Only the count at the
-  fixed time $t$ enters; the process-level compound Poisson process is not stated. -/)]
+  fixed time $t$ enters. The compound Poisson process is
+  `IsPoissonProcess.jumpDiffusionProcess_compoundSum`. -/)]
   MathFinLib.IsPoissonProcess.integral_compoundSum
 
 attribute [blueprint "thm:poisson-interarrival-iid"
@@ -1521,12 +1518,14 @@ attribute [blueprint "thm:continuous-ftap"
   MathFinLib.ContinuousMarket.isEMM_noArbitrageSimple
 
 attribute [blueprint "def:continuous-self-financing"
-  (title := "Self-financing trading in a one-stock Itô market")
-  (statement := /-- A market's stock follows a square-integrable Brownian diffusion with
-    integrable drift. Its bank account is positive and absolutely continuous. A predictable
-    stock and bank holding is self-financing if its marked wealth grows by the Lebesgue and
-    Brownian integrals against those price dynamics. The admissibility condition is a uniform
-    lower bound in bank units. Elementary trades implicitly debit and credit the bank. -/)]
+  (title := "Self-financing trading in a market with a numéraire")
+  (uses := ["def:self-financing-portfolio", "def:market"])
+  (statement := /-- In a market with finitely many assets and a numéraire $N$, whose prices are Itô
+  processes of a finite Brownian family, holdings $\varphi$ of the assets and $\psi$ units of the
+  numéraire are self-financing on $[0,T]$ if they are self-financing in the prices $N, S^i$: the value
+  $V=\psi N+\sum_i\varphi^iS^i$ satisfies $dV=\psi\,dN+\sum_i\varphi^i\,dS^i$. They are admissible
+  if $V/N$ is bounded below by a constant. Elementary trades that are paid from the numéraire are
+  self-financing. -/)]
   MathFinLib.ContinuousMarket.IsSelfFinancing
 
 attribute [blueprint "def:self-financing-portfolio"
@@ -1536,8 +1535,7 @@ attribute [blueprint "def:self-financing-portfolio"
   Predictable holdings $\varphi$ are self-financing on $[0,T]$ if the wealth
   $V=\sum_i\varphi^iS^i$ satisfies $dV=\sum_i\varphi^i\,dS^i$. The drift of the whole gain is
   integrable and its Brownian coefficients are square integrable in time along almost every path.
-  Nothing is asked of the gain of a single asset. For one stock and a bank account,
-  `isSelfFinancing_iff_portfolio` compares this with \ref{def:continuous-self-financing}. -/)]
+  Nothing is asked of the gain of a single asset. -/)]
   MathFinLib.ContinuousMarket.IsSelfFinancingPortfolio
 
 attribute [blueprint "thm:self-financing-numeraire-invariance"
@@ -1546,11 +1544,7 @@ attribute [blueprint "thm:self-financing-numeraire-invariance"
   (statement := /-- Let $N$ be an Itô process without zeros on $[0,T]$, for a finite Brownian family
   with continuous paths on a filtration that contains the null sets at time zero. Predictable
   holdings are self-financing in the prices $S^i$ exactly when they are self-financing in the prices
-  $S^i/N$. The integrability of the gain carries over in both directions. The notion for one stock
-  and a bank account asks for the integrability of each gain separately. For it, with a bank account
-  between two positive constants, a condition on the bank holdings remains in general
-  (`isSelfFinancing_deflated_iff`), and none in the Black–Scholes market with $\sigma\neq0$
-  (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`). -/)]
+  $S^i/N$. The integrability of the gain carries over in both directions. -/)]
   MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff
 
 attribute [blueprint "thm:gbm-sde-solution"
@@ -1565,10 +1559,11 @@ attribute [blueprint "thm:gbm-sde-solution"
 
 attribute [blueprint "thm:bs-discounted-stock"
   (title := "Discounted Black–Scholes stock")
-  (statement := /-- The finite-variation product rule for the Black–Scholes stock and the
-    exponential discount removes the stock’s drift at the risk-neutral rate. Its discounted
-    value is its initial spot plus the Itô integral of the discounted diffusion. -/)]
-  MathFinLib.Contracts.BlackScholes.discounted_pathAssets_solves_sde
+  (uses := ["thm:gbm-sde-solution"])
+  (statement := /-- For a Black–Scholes stock with drift $m$, the discounted stock
+  $\tilde S_t=e^{-rt}S_t$ satisfies $d\tilde S=(m-r)\tilde S\,dt+\sigma\tilde S\,dB$ on every
+  $[0,T]$. At the risk-neutral drift $m=r$ it is the initial spot plus an Itô integral. -/)]
+  MathFinLib.Contracts.BlackScholes.hasItoDifferential_discounted_pathAssets
 
 attribute [blueprint "def:nflvr"
   (title := "No free lunch with vanishing risk")
@@ -2835,17 +2830,15 @@ attribute [blueprint "thm:bs-pricing-measure-unique-general"
 
 attribute [blueprint "thm:bs-delta-hedge"
   (title := "Black–Scholes delta hedging")
-  (statement := /-- With $C(t,S) = $ `bsCallFormula` the call price and $S_t$ geometric Brownian motion,
-  for every $T' < T$, almost surely and for all $t \le T'$ at once, $e^{-rt}C(t,S_t) =
-  C(0,S_0) + \int_0^t \Phi(d_1)\,\sigma e^{-rs}S_s\,dB_s$: the discounted value is the initial
-  price plus the gains of holding $\Delta = \Phi(d_1)$ shares. The price tends to the payoff
-  as $t \to T^-$ (`tendsto_bsCallFormula_gbm_payoff`); the identity itself is stated on $[0,T']$, and
-  the hedge is not packaged as a trading-strategy structure. Along the path the hedge
-  satisfies the self-financing equation $V_t = V_0 + \int_0^t \Delta\,dS + \int_0^t r\psi\,ds$
-  with $\psi_t = V_t - \Delta_tS_t$ in the bank (`europeanCall_selfFinancing`), as an integral
-  identity and not as a trading-strategy structure. The terminal replication and the
-  initial market price are joined in `thm:bs-arbitrage-free-price`. -/)]
-  MathFinLib.bs_delta_hedge_replication
+  (uses := ["def:continuous-self-financing", "thm:bs-discounted-stock"])
+  (statement := /-- In the Black–Scholes market with any stock drift $m$ and $S_0,K,\sigma,T>0$, hold
+  $\Delta_t=\Phi(d_1(S_t,T-t))$ shares and the rest of the call price $C(S_t,T-t)$ in the bank account.
+  These holdings are self-financing on the whole of $[0,T]$, the maturity included. They are worth the
+  call price (`portfolioValue_hedge`), which is $(S_T-K)^+$ at the maturity. For $m=r$ the discounted value starts at the value of the contract and satisfies
+  $d(e^{-rt}C)=\Delta\,d\tilde S$ (`europeanCall_deltaHedge`). The same holds for every positive
+  price with constant volatility, whatever its drift (`hasItoDifferential_discounted_bsCallPrice`).
+  The initial market price is joined to this in `thm:bs-arbitrage-free-price`. -/)]
+  MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing
 
 attribute [blueprint "thm:bs-call-wealth"
   (title := "The admissible wealth process for a Black–Scholes call")
@@ -3406,16 +3399,19 @@ attribute [blueprint "def:hjm-model"
 attribute [blueprint "thm:hjm-log-bond-dynamics"
   (title := "HJM log-bond dynamics")
   (uses := ["thm:stochastic-fubini-process", "def:hjm-model"])
-  (statement := /-- In a regular HJM model, almost surely for all $t \le T$, $\log P(t,T) = \log
-  P(0,T) + \int_0^t (r_s - \alpha^*(s,T))\,ds - \int_0^t \sigma^*(s,T)\,dB_s$. -/)]
-  MathFinLib.HJM.HJMModel.IsRegular.log_bond_eq
+  (statement := /-- In a regular HJM model, $d\log P(t,T) = (r_t - \alpha^*(t,T))\,dt -
+  \sigma^*(t,T)\,dB_t$ on $[0,T]$: the integral equation holds almost surely for all $t \le T$ at
+  once. -/)]
+  MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_log_bond
 
 attribute [blueprint "thm:hjm-bond-dynamics"
   (title := "HJM bond-price dynamics")
-  (uses := ["thm:hjm-log-bond-dynamics", "thm:ito-formula-c2", "def:hjm-model"])
+  (uses := ["thm:hjm-log-bond-dynamics", "thm:ito-formula-predictable-coefficients",
+    "def:hjm-model"])
   (statement := /-- In a regular HJM model, $dP/P = (r - \alpha^* + \tfrac12\sigma^{*2})\,dt -
-  \sigma^*\,dB$ up to maturity; the discounted bond has the drift without $r$. -/)]
-  MathFinLib.HJM.HJMModel.IsRegular.bond_dynamics
+  \sigma^*\,dB$ up to maturity; the discounted bond has the drift without $r$
+  (`hasItoDifferential_discountedBond`). -/)]
+  MathFinLib.HJM.HJMModel.IsRegular.hasItoDifferential_bond
 
 attribute [blueprint "thm:hjm-bond-market"
   (title := "The HJM bond market has a pricing measure")
@@ -5554,8 +5550,8 @@ attribute [blueprint "thm:exponential-ruin-bound"
   surely. If $e^{-\gamma X}$ is a supermartingale for some $\gamma\ge 0$, then
   $P(\exists t,\ X_t<0)\le e^{-\gamma u}$. The times are any linear order with a first element and a
   second-countable order topology, so discrete and continuous time are one theorem. Lundberg's
-  inequality for a random walk is its discrete case, and the bound for Poisson claims is that case
-  for the walk at the claim times. -/)]
+  inequality for a random walk is its discrete case, and the bound for Poisson claims is a case in
+  continuous time. -/)]
   MathFinLib.measure_exists_neg_le_exp
 
 attribute [blueprint "thm:embedded-ruin-bound"
@@ -5586,13 +5582,14 @@ attribute [blueprint "thm:lundberg-ruin-bound"
 
 attribute [blueprint "thm:poisson-ruin"
   (title := "Lundberg's inequality from Poisson arrivals")
-  (uses := ["thm:poisson-interarrival-iid", "thm:embedded-ruin-bound"])
-  (statement := /-- Suppose $N$ is a Poisson process of rate $\lambda > 0$ and the nonnegative
-  i.i.d. claims $X_i$ are independent of the count path. If $c > 0$ and $R > 0$ solves
+  (uses := ["thm:exponential-ruin-bound", "thm:jump-diffusion-law",
+    "def:lundberg-adjustment-coefficient"])
+  (statement := /-- Suppose $N$ is a Poisson process of rate $\lambda > 0$ and the i.i.d. claims
+  $X_i$, of any sign, are independent of the count path. If $c\ge 0$ and $R\ge 0$ solves
   $\lambda(\mathbb E[e^{R X_0}]-1)=cR$, the probability that
   $u+ct-\sum_{i<N_t}X_i$ is negative at some $t\ge 0$ is at most $e^{-Ru}$.
-  The interarrival times and claims give i.i.d. surplus increments at the claim times,
-  and the two ruin events agree almost surely. -/)]
+  The aggregate claims are a compound Poisson process, so $e^{-R(u+ct-\sum_{i<N_t}X_i)}$ is a
+  martingale, and the bound is the maximal inequality for it. -/)]
   MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
 
 attribute [blueprint "thm:ruin-geometric-sum"
@@ -6266,8 +6263,8 @@ attribute [blueprint "def:conditional-laws"
   after Nutz and van Handel. No law need dominate $\mathcal P$. A conditional law is a law on the
   whole space that is carried by the paths with the given past, so laws are pasted as mixtures.
   Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), for a concatenation
-  and a shift that satisfy five rules; no path space is shown to satisfy them here. One law is such a
-  family too (`ConditionalLaws.ofMeasure`). -/)]
+  and a shift that satisfy five rules; the space of the continuous paths that start at zero does
+  (`Concatenation.startedPath`). One law is such a family too (`ConditionalLaws.ofMeasure`). -/)]
   MathFinLib.ConditionalLaws
 
 attribute [blueprint "def:all-martingale-laws"

@@ -1504,7 +1504,7 @@
       "id": "mf-gaussian-mean-abs-deviation",
       "name": "Mean Absolute Value of a Centred Gaussian: E|Z| = √(2v/π)",
       "domain": "mathematical_finance",
-      "description": "For Z ∼ N(0, v), E|Z| = √(2v/π). So the one-sample volatility estimator |Z| underestimates σ = √v by the exact factor √(2/π) ≈ 0.798. The n-sample constant √(2/n)·Γ((n+1)/2)/Γ(n/2) for n ≥ 2 is not covered.",
+      "description": "For Z ∼ N(0, v), E|Z| = √(2v/π). So the one-sample volatility estimator |Z| underestimates σ = √v by the exact factor √(2/π) ≈ 0.798. The n-sample constant √(2/n)·Γ((n+1)/2)/Γ(n/2) is mf-volatility-estimator-bias.",
       "code": {
         "lean": "import MathFinLib.Probability.Laws.Estimation\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\n/-- **Mean absolute value of a centred Gaussian.** -/\ntheorem gaussian_mean_abs_deviation_thm (v : ℝ≥0) :\n    ∫ x, |x| ∂(gaussianReal 0 v) = √(2 * v / π) :=\n  MathFinLib.integral_abs_gaussianReal v\n"
       },
@@ -1520,6 +1520,32 @@
         "difficulty": "introductory",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.integral_abs_gaussianReal (MathFinLib/Probability/Laws/Estimation.lean): for v = 1, Mathlib's integral_comp_abs and the truncated first moment integral_id_mul_gaussianPDFReal_Ioi (MathFinLib/Probability/Gaussian/GaussianPartialMoments.lean) give E|Z| = 2φ(0); a general v by gaussianReal_map_const_mul. SCOPE: the one-sample (n = 1) case of the square-root bias."
+      }
+    },
+    {
+      "id": "mf-volatility-estimator-bias",
+      "name": "Bias and mean squared error of the sample volatility of Gaussian returns",
+      "description": "For n ≥ 1 independent N(0, σ²) returns with σ² > 0, the volatility estimator σ̂ = √((X₁² + ⋯ + Xₙ²)/n) has mean σ·√(2/n)·Γ((n+1)/2)/Γ(n/2), and mean squared error E[(σ̂ − σ)²] = 2σ²·(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2)).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Estimation\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\n/-- The mean of the volatility estimated from `n` independent `N(0, v)` increments. -/\ntheorem volatility_estimator_mean {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] {X : ι → Ω → ℝ} {v : ℝ≥0}\n    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :\n    ∫ ω, √((∑ i, X i ω ^ 2) / Fintype.card ι) ∂P\n      = √v * (√(2 / Fintype.card ι)\n          * (Gamma ((Fintype.card ι + 1) / 2) / Gamma (Fintype.card ι / 2))) :=\n  integral_sqrt_mean_sq_gaussianReal hX hind\n\n/-- Its mean squared error about `√v`. -/\ntheorem volatility_estimator_mean_sq_error {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] {X : ι → Ω → ℝ} {v : ℝ≥0}\n    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :\n    ∫ ω, (√((∑ i, X i ω ^ 2) / Fintype.card ι) - √v) ^ 2 ∂P\n      = 2 * v * (1 - √(2 / Fintype.card ι)\n          * (Gamma ((Fintype.card ι + 1) / 2) / Gamma (Fintype.card ι / 2))) :=\n  integral_sqrt_mean_sq_sub_sq_gaussianReal hX hind\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Bagaria (2026) ch. 21, eq. (21.3)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 21, eq. (21.3)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The returns have mean zero, known to be zero (the estimator does not subtract a sample mean), equal variance and are independent. The sum of squares over σ² is chi-squared with n degrees of freedom, from the library's law of a sum of squared unit normals, and the mean of σ̂ is σ/√n times the moment of order 1/2 of that gamma law; the mean squared error follows from it and E[σ̂²] = σ². The large-n expansion 1 − 1/(4n) of the factor and noise in the observed price are not covered. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; statements and proofs revised by Claude (Opus 5.6), under the contributor's direction."
+        }
       }
     },
     {
@@ -1646,6 +1672,32 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.capm_of_affine_sdf in MathFinLib/Choice/Portfolio/MarketSDF.lean: the market's sdf prices the gross return of every asset with a deterministic initial price (integral_sdf_mul_grossReturn, from the change of measure on 𝓕_T and IsPricingMeasure.price_pay_obs), so MathFinLib.capm_of_affine_discountFactor applies. SCOPE: the sdf being affine in the return of a traded asset and Var R_j ≠ 0 are hypotheses, as is a constant numéraire at time 0; this is the security market line from a discount factor, not a derivation of that affine form from market clearing. No axioms beyond Mathlib defaults."
+      }
+    },
+    {
+      "id": "mf-market-pricing-kernel-covariance",
+      "name": "The Normalized Price Is a Mean Plus a Covariance",
+      "description": "For a market with a pricing measure Q up to T, a payoff X known at T, and the kernel M.sdf Q T (the density of Q against P on the events known at T, times the deflator N_0/N_T), with X and the kernel square integrable under P: the deflated price E_Q[(N_0/N_T) X] divided by the kernel mean equals E_P[X] + Cov_P(sdf, X)/E_P[sdf], the physical mean shifted by the covariance of the payoff with the kernel. If the kernel is proportional to marginal utility, u'(W) = mu*sdf with mu nonzero, the same price equals E_P[X] + Cov_P(u'(W), X)/E_P[u'(W)]. The proportionality is a hypothesis of the second statement.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MarketSDF\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem market_normalized_mean_covariance {ι Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market ι Ω)\n    [IsProbabilityMeasure M.P] {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)\n    {X : Ω → ℝ} (hX : StronglyMeasurable[M.𝓕 T] X) (hsdf : MemLp (M.sdf Q T) 2 M.P)\n    (hX2 : MemLp X 2 M.P) :\n    (∫ ω, M.deflator T ω * X ω ∂Q) / ∫ ω, M.sdf Q T ω ∂M.P\n      = ∫ ω, X ω ∂M.P + cov[M.sdf Q T, X; M.P] / ∫ ω, M.sdf Q T ω ∂M.P :=\n  MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov hQ hX hsdf hX2\n\ntheorem market_normalized_mean_covariance_marginalUtility {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure T Q) {X : Ω → ℝ} (hX : StronglyMeasurable[M.𝓕 T] X)\n    (hsdf : MemLp (M.sdf Q T) 2 M.P) (hX2 : MemLp X 2 M.P)\n    {u : ℝ → ℝ} {W : Ω → ℝ} {μ : ℝ} (hμ : μ ≠ 0) (hu : ∀ ω, deriv u (W ω) = μ * M.sdf Q T ω) :\n    (∫ ω, M.deflator T ω * X ω ∂Q) / ∫ ω, M.sdf Q T ω ∂M.P\n      = ∫ ω, X ω ∂M.P\n        + cov[fun ω ↦ deriv u (W ω), X; M.P] / ∫ ω, deriv u (W ω) ∂M.P :=\n  MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility hQ hX\n    hsdf hX2 hμ hu\n"
+      },
+      "metadata": {
+        "chapter": 6,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 6, eqs. (6.17)-(6.18)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 6, eqs. (6.17)-(6.18)"
+          }
+        ],
+        "difficulty": "beginner",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov and price_div_sdf_eq_expectation_add_cov_of_marginalUtility in MathFinLib/Choice/Portfolio/MarketSDF.lean: the change of measure on the events known at T (integral_sdf_mul) turns the deflated price into E_P[sdf*X], Mathlib's covariance_eq_sub splits that into the product of the means plus the covariance, and integral_sdf_pos proves the kernel mean positive. SCOPE: square integrability of the kernel and of the payoff are hypotheses; the price is the deflated integral E_Q[(N_0/N_T)*X], not the value of a Contract; the marginal-utility statement assumes u'(W) = mu*sdf, which the library proves on a complete finite market at a local optimum of expected utility with positive terminal wealth and marginal utility (IsPricingMeasure.exists_deriv_eq_mul_sdf_of_isLocalMaxOn); the source calls the ratio a forward price, and no forward contract is constructed here. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3, claude-opus-5-6",
+          "note": "Statements and proofs drafted by ZCode/GLM-5.3; integral_sdf_pos, the removal of the positivity hypothesis and the final prose drafted by Claude (Opus 5.6), under the contributor's direction."
+        }
       }
     },
     {

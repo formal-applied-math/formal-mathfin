@@ -1579,6 +1579,64 @@
       }
     },
     {
+      "id": "mf-contract-bond-yield-convexity-adjustment",
+      "name": "A Contract Paying the Bond Yield Is Worth at Least the Discounted Forward Yield",
+      "description": "Let the underlying b carry the price at T0 of the zero-coupon bond with maturity T1, as the conditional expectation of a stochastic discount factor D with D(T0) positive, measurable and integrable and D(T1) integrable, and let the price be positive almost surely. The yield per period of a bond with price x and n periods left is discYield n x = x^(-1/n) - 1; the term is a yield for n >= 1. If the discounted yield is integrable, then the yield at the forward price P(0,T1)/P(0,T0) is at most the mean of the yield under the T0-forward measure, and a contract that pays the yield at T0 is worth at least P(0,T0) times the yield at the forward price. No model of the short rate and no lower bound on the bond price is assumed. The size of the difference is not estimated.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.ConvexityAdjustment\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem forward_yield_le_mean_yield {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}\n    {b c : ι} {T₀ T₁ : ℝ≥0} (h : HasBondPrice Q 𝓕 D X b T₀ T₁) (hDm : Measurable (D T₀))\n    (hD : Integrable (D T₀) Q) (hpos : ∀ᵐ ω ∂Q, 0 < X b T₀ ω) {n : ℕ}\n    (hc : X c T₀ =ᵐ[Q] fun ω ↦ discYield n (X b T₀ ω))\n    (hy : Integrable (fun ω ↦ D T₀ ω * discYield n (X b T₀ ω)) Q) :\n    discYield n (zeroCurve Q D T₁ / zeroCurve Q D T₀)\n        ≤ ∫ ω, discYield n (X b T₀ ω) ∂(forwardMeasure Q fun ω ↦ 1 / D T₀ ω)\n      ∧ zeroCurve Q D T₀ * discYield n (zeroCurve Q D T₁ / zeroCurve Q D T₀)\n        ≤ (Contract.pay T₀ (.obs c T₀)).value Q D X :=\n  ⟨h.discYield_forward_le_integral hDm hD hpos n hy,\n    h.discYield_forward_le_value hDm hD hpos hc hy⟩\n"
+      },
+      "metadata": {
+        "chapter": 30,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed., lecture slides, ch. 30, slides 2–4 (the forward yield does not necessarily equal the expected future yield, the relation between yields and prices being non-linear). The contract is a term of the payoff language after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 30, slides 2–4"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral and HasBondPrice.discYield_forward_le_value in MathFinLib/Models/Rates/ConvexityAdjustment.lean: the mean of the bond price under the forward measure is the forward price (HasBondPrice.integral_bond_forward), and the convex yield (discYield_convexOn) lies above its tangent line there (le_integral_of_affine_le). SCOPE: the integrability of the discounted yield is a hypothesis; the inequality is weak; no size of the adjustment is proved. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; the statements and proofs as they stand drafted by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-contract-cash-settled-swaption",
+      "name": "Cash Against Physical Settlement of a Payer Swaption: Sufficient Conditions on the Last Bond's Yield",
+      "description": "In a swap model with n payment dates and accrual delta, the physically settled payer swaption pays A(T0) (S - K)+ at T0, with S the par swap rate and A(T0) the annuity of the bond prices. The cash-settled one pays annCash n delta S (S - K)+, with annCash n delta S = delta * sum_{i=1..n} (1 + delta S)^(-i), the annuity of a flat curve at the swap rate. Let K >= 0. If, whenever S > K, the yield per period of the bond with the last maturity is at least delta S, the cash-settled swaption is worth at most the physically settled one. If, whenever S > K, that yield is at most delta S, it is worth at least the physically settled one. The source's exercise claims the first inequality for a strike at the forward without a condition on the curve; here the condition is a hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.ConvexityAdjustment\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem cash_against_physical {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}\n    {σ η : ι} {b : ℕ → ι} {T : ℕ → ℝ≥0} {n : ℕ} {δ : ℝ} (h : SwapModel Q 𝓕 D X σ b T n δ)\n    (hη : X η (T 0) =ᵐ[Q] fun ω ↦ annCash n δ (X σ (T 0) ω)) {K : ℝ} (hK : 0 ≤ K) :\n    ((∀ᵐ ω ∂Q, K < X σ (T 0) ω → δ * X σ (T 0) ω ≤ discYield n (X (b n) (T 0) ω)) →\n      (cashSettledPayerSwaption σ η (T 0) K).value Q D X\n        ≤ (payerSwaption b (T 0) n δ K).value Q D X)\n    ∧ ((∀ᵐ ω ∂Q, K < X σ (T 0) ω → discYield n (X (b n) (T 0) ω) ≤ δ * X σ (T 0) ω) →\n      (payerSwaption b (T 0) n δ K).value Q D X\n        ≤ (cashSettledPayerSwaption σ η (T 0) K).value Q D X) :=\n  ⟨h.value_cashSettledPayerSwaption_le hη hK, h.le_value_cashSettledPayerSwaption hη hK⟩\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 15, §15.4 (the formula annuity Anncash, and the exercise which compares the two settlements at the forward). The contract is a term of the payoff language after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 15, §15.4"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le and SwapModel.le_value_cashSettledPayerSwaption in MathFinLib/Models/Rates/ConvexityAdjustment.lean: S A(T0) = 1 - P(T0,Tn) and S annCash n delta S = 1 - (1 + delta S)^(-n) (mul_annCash), so the order of the annuities is the order of the last bond price and the flat-curve price. SCOPE: the comparison of the last bond's yield with the swap rate on exercise is a hypothesis, and curves that rise in some exercised states and fall in others are not covered; the strike is nonnegative; the cash annuity is an observed underlying, since the payoff language has no division; the claim of the source's exercise is not proved, and MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean has a swaption struck at the forward for which it fails (that example does not impose the source's on-average agreement of the two annuities, and imposing it does not rescue the claim: a variant checked numerically, not in Lean, keeps the ratio 36/35); the growth of the difference with the volatility, also asked there, is not proved. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; the statements and proofs as they stand drafted by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-exercise-claim-snell",
       "name": "A Claim Exercised Along a Schedule Is Worth the Expected Snell Envelope",
       "description": "For a strictly increasing exercise schedule e 0 < ... < e m and a contract c k for each exercise date (what the holder receives on exercising at e k), whose deflated present value under a deflator D in a model X is F(e k)-measurable and Q-integrable: the stopping value of the discounted reward over the stopping rules that stop only on the schedule equals the Q-expectation at 0 of the Snell envelope (all dates exercisable) of the discounted reward for the filtration k -> F(e k); some stopping rule on the schedule attains it; and it is at least the value (Contract.value) of each European exercise c k. The measurability, integrability and the exercise contracts are hypotheses; no term-structure model is asserted.",
@@ -1847,10 +1905,10 @@
     {
       "id": "mf-bs-call-contract-hedge",
       "name": "The Contract Value of the Call Is the Delta Hedge's Initial Capital",
-      "description": "Let B be a Brownian motion with continuous paths, T > 0, K, sigma, S_0 > 0, and T' < T. Along the Black-Scholes path S_u = S_0 exp((r - sigma^2/2) u + sigma B_u) (BlackScholes.pathAssets), almost surely and for all t in [0, T'] at once, the discounted call price e^{-rt} bsCallPrice K r sigma S_t (T - t) equals the value of the reified contract europeanCall K T (discount e^{-ru}) plus the predictable Ito integral on [0, T'] of the delta-hedge integrand sigma e^{-rs} S_s Phi(d_1(S_s, T - s)). So the contract's value is the initial capital of the delta hedge (the value is bsCallPrice K r sigma S_0 T by mf-bs-call-contract-value-pathassets). The same module also proves tendsto_hedge_europeanCall_payoff: along a path continuous at T the discounted call price tends, as t -> T from below, to the contract's discounted payoff (Contract.pathPV); that limit is not part of this statement. Stated on [0, T'] with T' < T. Not proved: that the hedge is an admissible self-financing strategy as a structure, or that the integral against B equals the integral of the delta against the discounted stock.",
+      "description": "Let B be a Brownian motion with continuous paths, on a filtration that contains the null sets at time zero, and let T, K, σ, S₀ > 0. Along the Black–Scholes path S_u = S₀ exp((r − σ²/2)u + σB_u) (BlackScholes.pathAssets) let C_t = e^{−rt} bsCallPrice K r σ S_t (T − t) be the discounted call price. Almost surely C_0 is the value of the reified contract europeanCall K T with the discount e^{−ru}. On [0, T] the process C has the differential Φ(d₁(S_t, T − t)) dS̃_t, where dS̃ = σ S̃ dB is the discounted stock. In every scenario C_T is the discounted payoff of the contract. So the value of the contract is the initial capital of a delta hedge that delivers it.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesHedge\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- Along the Black-Scholes path the discounted call price is the value of `europeanCall K T`\nplus the gains of the delta hedge, on `[0, T']` for every `T' < T`. -/\ntheorem europeanCall_deltaHedge' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0} (hT : 0 < (T : ℝ))\n    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (T' : ℝ≥0) (hT' : T' < T) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ≥0) T',\n      Real.exp (-(r * t)) * bsCallPrice K r σ (BlackScholes.pathAssets S_0 r σ B () t ω) (T - t)\n        = (europeanCall K T).value μ (fun u _ ↦ Real.exp (-r * u)) (BlackScholes.pathAssets S_0 r σ B)\n          + ItoIntegralLocalised.predItoIntegral (μ := μ) T' hBmeas\n            (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S_0 (T : ℝ)) t ω :=\n  BlackScholes.europeanCall_deltaHedge hB hBmeas hBcont hT hS₀ hK hσ T' hT'\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesHedge\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes (pathAssets)\n\n/-- The discounted call price starts at the value of the contract, has the differential\n`Φ(d₁) dS̃` on `[0, T]`, and ends at the discounted payoff of the contract. -/\ntheorem verify_call_contract_hedge {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0} (hT : 0 < T) {S₀ K r σ : ℝ}\n    (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) :\n    let C := fun (t : ℝ≥0) ω ↦\n      Real.exp (-r * t) * bsCallPrice K r σ (pathAssets S₀ r σ B () t ω) (T - t)\n    (∀ᵐ ω ∂μ, C 0 ω\n      = (europeanCall K T).value μ (fun u _ ↦ Real.exp (-r * u)) (pathAssets S₀ r σ B)) ∧\n    HasItoDifferential (IsBrownianFamily.singleton hB) T C (fun _ _ ↦ 0)\n      (fun _ s ω ↦ hedgeDelta K r σ T (pathAssets S₀ r σ B ()) s ω\n        * (σ * pathAssets S₀ 0 σ B () s ω)) ∧\n    ∀ ω, C T ω = (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))\n      (scenarioAt (pathAssets S₀ r σ B) ω) :=\n  MathFinLib.Contracts.BlackScholes.europeanCall_deltaHedge hB hBc h0 hT hS₀ hK hσ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1869,7 +1927,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. europeanCall_deltaHedge in MathFinLib/Models/BlackScholes/BlackScholesHedge.lean rewrites the contract value with value_europeanCall_pathAssets (mf-bs-call-contract-value-pathassets) and applies bs_delta_hedge_replication (mf-bs-delta-hedge-replication) to the pathAssets path, which is gbmValue at the Brownian coordinate (pathAssets_eq_gbmValue, by rfl). SCOPE: the integral is predItoIntegral (horizon T') against B, the identity is on [0, T'] for T' < T, and the maturity limit is a separate theorem of the module (tendsto_hedge_europeanCall_payoff, the left limit of the discounted call price is the discounted payoff of the contract along any path continuous at T). There is no strategy structure and no admissibility or self-financing predicate. Not a legal instrument. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written, europeanCall_deltaHedge in MathFinLib/Models/BlackScholes/BlackScholesHedge.lean: the contract value is value_europeanCall_pathAssets (mf-bs-call-contract-value-pathassets), the differential is mf-bs-delta-hedge-replication on this path, and the last clause is the value of the formula at zero time to maturity. The stock has the drift r. The self-financing portfolio of shares and bank units, for any drift, is mf-bs-delta-hedge-self-financing-strategy. Not a legal instrument. Axioms-clean."
       }
     },
     {
@@ -1902,34 +1960,6 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full derivation as stated in BlackScholes.value_europeanCall_pathAssets. Brownian scaling identifies the standard normal law of the terminal sample, and law invariance identifies the discounted contract value with bsCallPrice."
-      }
-    },
-    {
-      "id": "mf-bs-path-solves-sde",
-      "name": "The Black-Scholes Contract Path Solves dS = rS dt + sigma S dB",
-      "description": "For a pre-Brownian motion B under a probability measure, with every path continuous, and any horizon T, the geometric Brownian path of the contract model S_u = S_0 exp((r - sigma^2/2) u + sigma B_u) (BlackScholes.pathAssets) satisfies, almost surely and for all t in [0, T] at once, S_t = S_0 + int_0^t r S_s ds + I_t, where I is the library's predictable Ito integral predItoIntegral on [0, T] of the predictable integrand sigma S. So the path solves dS = rS dt + sigma S dB. This entry states existence of a solution only; that the path is the unique strong solution is mf-bs-path-strong-solution.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSDE\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised MathFinLib.Contracts\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\n/-- The Black-Scholes path satisfies `S_t = S₀ + ∫₀ᵗ r S_s ds + (∫ σ S dB)_t` on `[0, T]`. -/\ntheorem pathAssets_solves_sde' (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) (S_0 r σ : ℝ) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,\n      BlackScholes.pathAssets S_0 r σ B () t ω\n        = S_0 + ∫ s in Ioc 0 t, r * BlackScholes.pathAssets S_0 r σ B () s ω ∂timeMeasure\n          + predItoIntegral (μ := μ) T hBmeas\n            (BlackScholes.isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) t ω :=\n  BlackScholes.pathAssets_solves_sde hB hBmeas hBcont T S_0 r σ\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Geometric Brownian motion as the strong solution of dS = rS dt + sigma S dB (Black and Scholes 1973; Shreve, Stochastic Calculus for Finance II, 4.4). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
-        "citations": [
-          {
-            "key": "BlackScholes1973"
-          },
-          {
-            "key": "ShreveSCFII",
-            "locator": "4.4"
-          },
-          {
-            "key": "Bilokon2026"
-          }
-        ],
-        "difficulty": "research",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. pathAssets_solves_sde in MathFinLib/Models/BlackScholes/BlackScholesSDE.lean is Ito's formula as an identity of processes (ItoFormulaAdapted.ito_formula_adapted_unbounded_process) for the smooth value function gbmValue S_0 r sigma t x evaluated along the Brownian path (B is the Ito integral of 1, ae_localItoIntegral_one_eq): the drift f_t + (1/2) f_xx = (r - sigma^2/2) f + (1/2) sigma^2 f is r S and the x-derivative sigma f is the integrand, which is predictable (isStronglyPredictable_diffusion_pathAssets); ae_predItoIntegral_congr moves the integral to that integrand. SCOPE: this entry states that the path solves the equation; that it is the only strong solution is mf-bs-path-strong-solution. The integral is predItoIntegral against B with horizon T. Not a legal instrument. Axioms-clean."
       }
     },
     {
@@ -2175,34 +2205,6 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. exists_isPricingMeasure_parity in MathFinLib/Pricing/DiscreteMarket.lean: noArbitrage_iff_exists_isEMM at F = R (the one-asset Dalang-Morton-Willinger theorem, mf-dmw-one-asset) gives an equivalent martingale measure Q, which is a pricing measure of toMarket (isPricingMeasure_toMarket_of_isEMM, through Martingale.indexComap along the floor filtration t -> 𝓕 floor(t)); the price in toMarket is the contract value with D = 1 (price_toMarket), and value_forward and value_europeanCall_sub_put (the risk-neutral lemmas of Pricing/Parity.lean applied to the model map discreteAssets S T, the price frozen at the horizon) give the two identities. SCOPE: one asset, undiscounted price in numeraire units (unit numeraire), contracts the forward and the European call and put of Contracts/Instruments/Options.lean; between integer dates the underlying is constant. Not a legal instrument. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-bs-self-financing-hedge",
-      "name": "The Self-Financing Equation of the Black-Scholes Delta Hedge of the Call (Integral Identity on [0, T'])",
-      "description": "With a continuous Brownian stock and positive spot, strike and volatility, the call value on every compact pre-maturity horizon equals its initial premium plus the gain of delta shares and interest on the cash at the bank. The stock gain is the sum of its drift integral and the predictable Brownian integral of delta times the stock diffusion. The identity holds on a single full-measure set throughout the horizon.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory Filter Topology Set\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\n/-- The call value is its initial value plus the gain `∫ Δ dS` of the delta hedge, written as\n`∫ Δ r S ds + ∫ Δ σ S dB`, plus the interest `∫ r ψ ds` on the bank position, on `[0, T']`. -/\ntheorem europeanCall_selfFinancing' {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0} (hT : 0 < (T : ℝ))\n    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (T' : ℝ≥0) (hT' : T' < T) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T',\n      BlackScholes.hedgeValue K r σ S_0 T B t ω\n        = (europeanCall K T).value μ (fun u _ ↦ Real.exp (-r * u)) (BlackScholes.pathAssets S_0 r σ B)\n          + ((∫ s in Ioc 0 t, BlackScholes.hedgeDelta K r σ S_0 T B s ω\n                * (r * BlackScholes.pathAssets S_0 r σ B () s ω) ∂timeMeasure)\n              + predItoIntegral (μ := μ) T' hBmeas\n                (BlackScholes.hedgeGain_isStronglyPredictable hBmeas hBcont K r σ S_0 T) t ω)\n          + ∫ s in Ioc 0 t, r * BlackScholes.hedgeBank K r σ S_0 T B s ω ∂timeMeasure :=\n  BlackScholes.europeanCall_selfFinancing hB hBmeas hBcont hT hS₀ hK hσ T' hT'\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Self-financing property of the delta hedge in the Black-Scholes model (Black and Scholes 1973; Shreve, Stochastic Calculus for Finance II, 4.5). Contract-reification framing after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
-        "citations": [
-          {
-            "key": "BlackScholes1973"
-          },
-          {
-            "key": "ShreveSCFII",
-            "locator": "4.5"
-          },
-          {
-            "key": "Bilokon2026"
-          }
-        ],
-        "difficulty": "research",
-        "formalization_status": "full",
-        "formalization_scope": "The exponential-bank specialization of the Itô product rule turns the discounted replication identity into the cash-denominated gain equation. The bank and stock terms split r times the call value. This benchmark is the localized-integral equation on a strict pre-maturity horizon. The separate theorem europeanCall_isSelfFinancing gives a predictable stock-and-bank portfolio with square-integrable diffusion gain, and europeanCall_hedge_admissible proves its lower wealth bound."
       }
     },
     {

@@ -8,6 +8,7 @@ module
 public import BrownianMotion.StochasticIntegral.Quasimartingale.Basic
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
 import MathFinLib.Probability.Analysis.CondExpAgree
+import MathFinLib.Probability.Martingales.CompletedFiltration
 import MathFinLib.Probability.Martingales.LocalBracket
 import MathFinLib.Probability.Martingales.RightContinuousStopping
 import MathFinLib.Probability.Martingales.Semimartingale.BoundedInProbability
@@ -553,8 +554,7 @@ complete filtration `𝓕`, the integrators are the `𝓕`-adapted semimartingal
 filtration `𝓕₊`. -/
 theorem isIntegrator_iff_isSemimartingale_rightCont [IsFiniteMeasure P] [𝓕.IsComplete P] :
     IsIntegrator 𝓕 P X ↔ StronglyAdapted 𝓕 X ∧ IsSemimartingale 𝓕₊ P X := by
-  have : 𝓕₊.IsComplete P := ⟨fun s hs t ↦
-    𝓕.le_rightCont t _ (Filtration.IsComplete.measurableSet_of_null hs t)⟩
+  have : 𝓕₊.IsComplete P := isComplete_rightCont
   refine ⟨fun hX ↦ ⟨hX.adapted, ?_⟩, fun ⟨ha, hX⟩ ↦ hX.isIntegrator.of_le 𝓕.le_rightCont ha⟩
   refine (isSemimartingale_iff_bounded_in_probability
     (fun t ↦ (hX.adapted t).mono (𝓕.le_rightCont t)) hX.cadlag).2 fun T ε hε ↦ ?_

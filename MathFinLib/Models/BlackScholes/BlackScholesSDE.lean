@@ -5,56 +5,39 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.BlackScholesAsian
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
+public import MathFinLib.Models.BlackScholes.PathAssets
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
-public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 public import MathFinLib.Probability.Brownian.SDE.LinearEquation
 
 /-!
-# The Black–Scholes contract model is the strong solution of `dS = rS dt + σS dB`
+# The Black–Scholes stock is the strong solution of `dS = mS dt + σS dB`
 
 Every Black–Scholes contract theorem prices on `BlackScholes.pathAssets`, the geometric Brownian
-path `S_u = S₀ exp((r − σ²/2)u + σ B_u)` (`Models/BlackScholes/BlackScholesAsian.lean`). Here it is
-shown to be a solution of the stochastic differential equation the name promises:
+path `S_u = S₀ exp((m − σ²/2)u + σ B_u)` (`Models/BlackScholes/PathAssets.lean`). It is a solution
+of the stochastic differential equation
 
-  `S_t = S₀ + ∫₀ᵗ r S_s ds + ∫₀ᵗ σ S_s dB_s`
+  `dS = m S dt + σ S dB`, `S_0 = S₀`,
 
-almost surely, for all `t ≤ T` at once, for a pre-Brownian motion `B` with continuous paths. The
-stochastic integral is the library's `predItoIntegral` of the predictable integrand `σ S`.
+on every horizon, for a Brownian motion `B` of any filtration with continuous paths, and it is the
+only one (`pathAssets_strong_solution`): it is the solution of the linear equation
+(`LinearEquation.lean`). Discounting at a rate `r` lowers the drift by `r`, so the discounted stock
+has the drift `m − r` (`hasItoDifferential_discounted_pathAssets`), which vanishes in the
+risk-neutral model `m = r`.
 
-The proof is Itô's formula as an identity of processes
-(`ItoFormulaAdapted.ito_formula_adapted_unbounded_process`) for the smooth value function
-`gbmValue S₀ r σ t x = S₀ exp((r − σ²/2)t + σ x)` evaluated along the Brownian path
-(`B` is the Itô integral of `1`, `ae_localItoIntegral_one_eq`): the drift of the formula,
-`f_t + ½ f_xx = (r − σ²/2) f + ½ σ² f = r f`, is exactly `r S`, and the `x`-derivative `σ f` is the
-integrand. The same decomposition is `ito_formula_gbm` for a single time; this statement is the
-process-level, contract-facing form. Multiplying the stock by the deterministic discount applies
-the Itô product rule. This gives a discounted drift of `(m − r) e^{−rt} S_t` when the stock drift is
-`m`, and zero drift in the risk-neutral case `m = r`.
-
-The path is also the solution of the equation in the sense of the library's stochastic differential
-equations (`IsScalarSDESolution`), and the only one (`pathAssets_strong_solution`): that is
-geometric Brownian motion as the solution of the linear equation (`LinearEquation.lean`), on every
-filtration of the driver. The statements with `predItoIntegral` are on the natural filtration of
-`B`. The second moment `𝔼 S_s² = S₀² e^{(2r + σ²)s}` puts `S` and `σ S` in the predictable `L²`
-space. The horizon `[0, T]` is one at a time.
+The second moment `𝔼 S_s² = S₀² e^{(2m + σ²)s}` puts `S` and `σ S` in the predictable `L²` space of
+the natural filtration of `B`, where the `L²` hedges are.
 
 ## Main results
 
-* `BlackScholes.isStronglyPredictable_diffusion_pathAssets`: the diffusion coefficient `σ S` is a
-  predictable process.
-* `BlackScholes.pathAssets_solves_sde`: almost surely, for all `t ∈ [0, T]`,
-  `S_t = S₀ + ∫₀ᵗ r S_s ds + (∫ σ S dB)_t`.
-* `BlackScholes.memLp_two_pathAssets`, `BlackScholes.memLp_two_diffusion_pathAssets`: `S` and `σ S`
-  are square-integrable on `(0, T] × Ω`.
+* `BlackScholes.isStronglyPredictable_pathAssets`: the stock is predictable, on every filtration to
+  which its driver is adapted.
 * `BlackScholes.pathAssets_strong_solution`: `S` is a strong solution, and every solution with
   initial value `S₀` is indistinguishable from it on `[0, T]`, on every filtration of the driver.
 * `BlackScholes.ae_forall_eq_pathAssets`: a process that solves the equation is `S`.
-* `BlackScholes.discount_pathAssets_solves_sde`: the product rule gives the discounted SDE.
-* `BlackScholes.discounted_pathAssets_solves_sde`: at the risk-neutral drift the discounted
-  stock is its initial spot plus its Brownian integral.
+* `BlackScholes.hasItoDifferential_pathAssets`: the differential of the stock.
+* `BlackScholes.hasItoDifferential_discounted_pathAssets`: that of the discounted stock.
+* `BlackScholes.memLp_two_pathAssets`, `BlackScholes.memLp_two_diffusion_pathAssets`: `S` and `σ S`
+  are square-integrable on `(0, T] × Ω`.
 
 ## References
 
@@ -75,8 +58,6 @@ open MathFinLib.FilteredIto (IsScalarSDESolution)
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.ItoIntegralL2
-    MathFinLib.ItoFormulaAdapted
-  MathFinLib.ItoIntegralLocalised
 open scoped NNReal
 
 namespace MathFinLib.Contracts.BlackScholes
@@ -96,150 +77,70 @@ theorem continuous_pathAssets (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B
     fun_prop
   exact hg.comp (NNReal.continuous_coe.prodMk (hBcont ω))
 
-/-- The Black–Scholes stock is strongly predictable for the natural filtration of its driver. -/
-theorem isStronglyPredictable_pathAssets (hBmeas : ∀ t, Measurable (B t))
+omit [IsProbabilityMeasure μ] in
+/-- The Black–Scholes stock is predictable, on every filtration to which its driver is adapted. -/
+theorem isStronglyPredictable_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : StronglyAdapted ℱ B)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 m σ : ℝ) :
-    IsStronglyPredictable (natFiltration hBmeas) (pathAssets S_0 m σ B ()) := by
-  refine isStronglyPredictable_comp_path hBmeas hBcont
-    (h := fun s x ↦ gbmValue S_0 m σ s x) ?_
+    IsStronglyPredictable ℱ (pathAssets S_0 m σ B ()) := by
+  refine FilteredIto.isStronglyPredictable_comp (f := fun s x ↦ gbmValue S_0 m σ s x) ?_ hB hBcont
   unfold gbmValue
   fun_prop
 
-/-- **The diffusion coefficient `σ S` of the Black–Scholes path is predictable.** It is a jointly
-continuous function of time and of the Brownian path, which is predictable (adapted and
-left-continuous). -/
-theorem isStronglyPredictable_diffusion_pathAssets (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 r σ : ℝ) :
-    IsStronglyPredictable (natFiltration hBmeas)
-      fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω :=
-  stronglyMeasurable_const.mul (isStronglyPredictable_pathAssets hBmeas hBcont S_0 r σ)
+/-! ### The strong solution -/
 
-/-- **The Black–Scholes contract model solves `dS = rS dt + σS dB`.** For a pre-Brownian motion
-`B` with continuous paths, almost surely, for every `t ∈ [0, T]` at once,
-
-  `S_t = S₀ + ∫₀ᵗ r S_s ds + (∫ σ S dB)_t`,
-
-where `S = pathAssets S₀ r σ B ()` and the stochastic integral is `predItoIntegral` of the
-predictable integrand `σ S` (`isStronglyPredictable_diffusion_pathAssets`). -/
-theorem pathAssets_solves_sde (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+/-- **Geometric Brownian motion is the strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`.** Let `B`
+be a Brownian motion of any filtration, with continuous paths. On every `[0, T]` the path
+`S_t = S₀ exp((r − σ²/2)t + σB_t)` solves the equation, and every process `X` with
+`dX = rX dt + σX dB` and `X₀ = S₀` is indistinguishable from it: almost surely `X_t = S_t` at all
+`t ≤ T` at once. No moment of `X` is assumed, and no continuity. The reals `S₀`, `r`, `σ` have any
+sign. -/
+theorem pathAssets_strong_solution {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
-    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
-      pathAssets S_0 r σ B () t ω
-        = S_0 + ∫ s in Ioc 0 t, r * pathAssets S_0 r σ B () s ω ∂timeMeasure
-          + predItoIntegral (μ := μ) T hBmeas
-            (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) t ω := by
-  set f : ℝ → ℝ → ℝ := fun t x ↦ gbmValue S_0 r σ t x with hf
-  set f_x : ℝ → ℝ → ℝ := fun t x ↦ σ * gbmValue S_0 r σ t x with hfx
-  set f_xx : ℝ → ℝ → ℝ := fun t x ↦ σ ^ 2 * gbmValue S_0 r σ t x with hfxx
-  set f_t : ℝ → ℝ → ℝ := fun t x ↦ (r - σ ^ 2 / 2) * gbmValue S_0 r σ t x with hft
-  have hf_t (t x : ℝ) : HasDerivAt (fun s ↦ f s x) (f_t t x) t :=
-    hasDerivAt_gbmValue_time S_0 r σ t x
-  have hf_x (t x : ℝ) : HasDerivAt (fun u ↦ f t u) (f_x t x) x :=
-    hasDerivAt_gbmValue_space S_0 r σ t x
-  have hf_xx (t x : ℝ) : HasDerivAt (fun u ↦ f_x t u) (f_xx t x) x :=
-    hasDerivAt_gbmValue_space_space S_0 r σ t x
-  have hf_t_cont : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2 := by
-    simp only [hft]; unfold gbmValue; fun_prop
-  have hf_x_cont : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2 := by
-    simp only [hfx]; unfold gbmValue; fun_prop
-  have hf_xx_cont : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2 := by
-    simp only [hfxx]; unfold gbmValue; fun_prop
-  set Xp : ℝ≥0 → Ω → ℝ := localItoProcess (μ := μ) T hBmeas
-    (σ := fun _ _ ↦ (1 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) 0
-    (fun _ _ ↦ (0 : ℝ)) with hXp
-  -- Itô's formula for `B = ∫ 1 dB`
-  have hIto := ito_formula_adapted_unbounded_process hB T hBmeas hBcont
-    (σ := fun _ _ ↦ (1 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
-    (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) 0
-    hf_t hf_x hf_xx hf_t_cont hf_x_cont hf_xx_cont
-  have hX := ae_localItoIntegral_one_eq hB T hBmeas hBcont
-  have hXc := ae_continuousOn_localItoProcess hB T hBmeas hBcont
-    (σ := fun _ _ ↦ (1 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
-    (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ continuous_const) 0
-  have hθX := itoIntegrand_isStronglyPredictable hB T hBmeas hBcont
-    (σ := fun _ _ ↦ (1 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const)
-    (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) 0
-    hf_x_cont
-  have hθXc : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦ f_x s (Xp s ω) * 1) (Icc 0 T) :=
-    hXc.mono fun ω h ↦ (hf_x_cont.comp_continuousOn
-      (NNReal.continuous_coe.continuousOn.prodMk h)).mul continuousOn_const
-  have hHc : ∀ᵐ ω ∂μ, ContinuousOn (fun s : ℝ≥0 ↦ σ * pathAssets S_0 r σ B () s ω) (Icc 0 T) :=
-    ae_of_all _ fun ω ↦
-      (hf_x_cont.comp (NNReal.continuous_coe.prodMk (hBcont ω))).continuousOn
-  have hXs (ω : Ω) (hω : ∀ t ∈ Icc (0 : ℝ≥0) T, localItoIntegral (μ := μ) T hBmeas
-      (σ := fun _ _ ↦ (1 : ℝ)) (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) t ω
-        = B t ω) (s : ℝ≥0) (hs : s ∈ Icc (0 : ℝ≥0) T) : Xp s ω = B s ω := by
-    simp [Xp, localItoProcess, AdaptedDrift.driftPath, hω s hs]
-  have hcongr := ae_predItoIntegral_congr hB T hBmeas hBcont hθX
-    (by simpa only [mul_one] using hθXc)
-    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) hHc
-    (by
-      filter_upwards [hX] with ω hω s hs
-      change f_x s (Xp s ω) * 1 = σ * pathAssets S_0 r σ B () s ω
-      rw [hXs ω hω s hs, mul_one]
-      rfl)
-  filter_upwards [hIto, hX, hcongr] with ω h1 hXω hc t ht
-  have e2 : f (t : ℝ) (Xp t ω) = pathAssets S_0 r σ B () t ω := by
-    rw [hXs ω hXω t ht]
-    rfl
-  have e3 : f 0 0 = S_0 := by simp [hf, gbmValue]
-  have hint : ∫ s in Ioc 0 t, (f_t s (Xp s ω) + f_x s (Xp s ω) * 0
-        + 1 / 2 * (f_xx s (Xp s ω) * 1 ^ 2)) ∂timeMeasure
-      = ∫ s in Ioc 0 t, r * pathAssets S_0 r σ B () s ω ∂timeMeasure := by
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    have hsT : s ∈ Icc (0 : ℝ≥0) T := ⟨zero_le, hs.2.trans ht.2⟩
-    change (r - σ ^ 2 / 2) * gbmValue S_0 r σ s (Xp s ω) + σ * gbmValue S_0 r σ s (Xp s ω) * 0
-        + 1 / 2 * (σ ^ 2 * gbmValue S_0 r σ s (Xp s ω) * 1 ^ 2) = _
-    rw [hXs ω hXω s hsT]
-    change _ = r * gbmValue S_0 r σ s (B s ω)
-    ring
-  have key := h1 t ht
-  have hc' := hc t ht
-  linarith [key, hint, hc', e2, e3]
+    IsScalarSDESolution (.singleton hB) (fun _ x ↦ r * x) (fun _ x _ ↦ σ * x) T (fun _ ↦ S_0)
+        (pathAssets S_0 r σ B ()) ∧
+      ∀ X : ℝ≥0 → Ω → ℝ, HasItoDifferential (.singleton hB) T X (fun s ω ↦ r * X s ω)
+          (fun _ s ω ↦ σ * X s ω) → X 0 =ᵐ[μ] (fun _ ↦ S_0) →
+        ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = pathAssets S_0 r σ B () t ω := by
+  have h (t : ℝ≥0) (ω : Ω) : S_0 * Real.exp ((r - 1 / 2 * ∑ _j : Unit, σ ^ 2) * t
+      + ∑ _j : Unit, σ * B t ω) = pathAssets S_0 r σ B () t ω :=
+    congrArg (fun x ↦ S_0 * Real.exp x) (by rw [Fintype.sum_unique, Fintype.sum_unique]; ring)
+  refine ⟨?_, fun X hX hX0 ↦ ?_⟩
+  · have h1 := isScalarSDESolution_geometric (.singleton hB) (fun _ ↦ hBcont)
+      (measurable_const (a := S_0)) r (fun _ ↦ σ) T
+    simpa only [h] using h1
+  · filter_upwards [hX.ae_forall_eq_geometric (v := fun _ ↦ σ) (fun _ ↦ hBcont) hX0] with ω h1 t ht
+    rw [h1 t ht, h]
 
-/-- The discounted diffusion `e^{−rt} σ S_t` is predictable under either stock drift. -/
-theorem isStronglyPredictable_discountedDiffusion (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 m r σ : ℝ) :
-    IsStronglyPredictable (natFiltration hBmeas) fun t ω ↦
-      Real.exp (-r * t) * (σ * pathAssets S_0 m σ B () t ω) :=
-  (isStronglyPredictable_deterministic hBmeas (by fun_prop)).mul
-    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 m σ)
+/-- **Every solution of `dX = rX dt + σX dB`, `X₀ = S₀`, is the Black–Scholes path**, almost surely
+and at all times of `[0, T]`, however it was constructed. -/
+theorem ae_forall_eq_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0} {S_0 r σ : ℝ} {X : ℝ≥0 → Ω → ℝ}
+    (hX : IsScalarSDESolution (.singleton hB) (fun _ x ↦ r * x) (fun _ x _ ↦ σ * x) T
+      (fun _ ↦ S_0) X) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = pathAssets S_0 r σ B () t ω :=
+  (pathAssets_strong_solution hB hBcont T S_0 r σ).2 X
+    (hX.hasItoDifferential (fun _ ↦ hBcont) (measurable_snd.const_mul r))
+    (hX.zero_ae fun _ ↦ hBcont)
 
-/-- Discount the stock with a bank account earning `r`. Its drift under the Brownian law is
-the excess drift `(m − r)` times its discounted price. The product rule uses the SDE of the
-original stock, and the bank factor has zero Brownian diffusion. -/
-theorem discount_pathAssets_solves_sde (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (T : ℝ≥0) (S_0 m r σ : ℝ) :
-    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
-      Real.exp (-r * t) * pathAssets S_0 m σ B () t ω = S_0
-        + (∫ s in Ioc 0 t, (m - r) * (Real.exp (-r * s) * pathAssets S_0 m σ B () s ω)
-            ∂timeMeasure)
-        + predItoIntegral (μ := μ) T hBmeas
-            (isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 m r σ) t ω := by
-  have hS (ω : Ω) := (continuous_pathAssets hBcont S_0 m σ ω).continuousOn (s := Icc 0 T)
-  have hs := isStronglyPredictable_pathAssets hBmeas hBcont S_0 m σ
-  have h := ae_exp_mul_of_ito_representation hB T hBmeas hBcont
-    (b := fun s ω ↦ m * pathAssets S_0 m σ B () s ω) (stronglyMeasurable_const.mul hs)
-    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 m σ)
-    (fun ω ↦ continuousOn_const.mul (hS ω)) (fun ω ↦ continuousOn_const.mul (hS ω))
-    (pathAssets_solves_sde hB hBmeas hBcont T S_0 m σ) (-r)
-  filter_upwards [h] with ω hω t ht
-  rw [hω t ht]
-  congr 2
-  exact setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ by ring
+/-- **The differential of the Black–Scholes stock**: `dS = m S dt + σ S dB` on every horizon. -/
+theorem hasItoDifferential_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) (S_0 m σ : ℝ) :
+    HasItoDifferential (.singleton hB) T (pathAssets S_0 m σ B ())
+      (fun s ω ↦ m * pathAssets S_0 m σ B () s ω) fun _ s ω ↦ σ * pathAssets S_0 m σ B () s ω :=
+  (pathAssets_strong_solution hB hBcont T S_0 m σ).1.hasItoDifferential (fun _ ↦ hBcont)
+    (measurable_snd.const_mul m)
 
-/-- The discounted stock in the risk-neutral model is its initial spot plus the Brownian integral
-of its discounted diffusion, almost surely as a process on the horizon. -/
-theorem discounted_pathAssets_solves_sde (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (T : ℝ≥0) (S_0 r σ : ℝ) :
-    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,
-      Real.exp (-r * t) * pathAssets S_0 r σ B () t ω = S_0
-        + predItoIntegral (μ := μ) T hBmeas
-            (isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 r r σ) t ω := by
-  simpa only [sub_self, zero_mul, integral_zero, add_zero] using
-    discount_pathAssets_solves_sde hB hBmeas hBcont T S_0 r r σ
+/-- **The differential of the discounted Black–Scholes stock.** With `S̃ = e^{−rt} S`,
+`dS̃ = (m − r) S̃ dt + σ S̃ dB`: the drift is the excess of the drift `m` of the stock over the rate
+`r`, and it vanishes when `m = r`. -/
+theorem hasItoDifferential_discounted_pathAssets {ℱ : Filtration ℝ≥0 mΩ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+    (S_0 m r σ : ℝ) :
+    HasItoDifferential (.singleton hB) T
+      (fun t ω ↦ Real.exp (-r * t) * pathAssets S_0 m σ B () t ω)
+      (fun s ω ↦ (m - r) * (Real.exp (-r * s) * pathAssets S_0 m σ B () s ω))
+      fun _ s ω ↦ σ * (Real.exp (-r * s) * pathAssets S_0 m σ B () s ω) := by
+  simpa only [exp_neg_mul_pathAssets] using hasItoDifferential_pathAssets hB hBcont T S_0 (m - r) σ
 
 /-! ### `S` and `σ S` are square-integrable -/
 
@@ -286,32 +187,9 @@ theorem memLp_two_pathAssets (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
     MemLp (Function.uncurry (pathAssets S_0 r σ B ())) 2
       (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
-    (isStronglyPredictable_pathAssets hBmeas hBcont S_0 r σ) T _
+  ItoIntegralLocalised.memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
+    (isStronglyPredictable_pathAssets (stronglyAdapted_natFiltration hBmeas) hBcont S_0 r σ) T _
     fun _ hs ↦ integral_sq_pathAssets_le hB S_0 r σ hs.2
-
-omit mΩ in
-/-- The square of the diffusion coefficient, as a constant times an exponential of the Brownian
-value. -/
-theorem sq_diffusion_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
-    (σ * pathAssets S_0 r σ B () s ω) ^ 2
-      = σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s) * Real.exp ((2 * σ) * B s ω) := by
-  rw [mul_pow, sq_pathAssets]
-  ring
-
-omit [IsProbabilityMeasure μ] in
-/-- **Second moment of the diffusion coefficient.** At a time `s ≤ T`, `(σ S_s)²` is integrable
-with expectation at most `σ² S₀² e^{|2r + σ²| T}` (`integral_sq_pathAssets_le`). -/
-theorem integral_sq_diffusion_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r σ : ℝ)
-    {T s : ℝ≥0} (hs : s ≤ T) :
-    Integrable (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) μ ∧
-      ∫ ω, (σ * pathAssets S_0 r σ B () s ω) ^ 2 ∂μ
-        ≤ σ ^ 2 * S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) := by
-  have h := integral_sq_pathAssets_le hB S_0 r σ hs
-  simp only [mul_pow σ]
-  refine ⟨h.1.const_mul _, ?_⟩
-  rw [integral_const_mul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left h.2 (sq_nonneg σ)
 
 /-- **The diffusion coefficient `σ S` is square-integrable on `(0, T] × Ω`** for the predictable
 measure, as a constant multiple of the path (`memLp_two_pathAssets`). -/
@@ -321,48 +199,5 @@ theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
     MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω) 2
       (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
   (memLp_two_pathAssets hB hBmeas hBcont T S_0 r σ).const_mul σ
-
-omit mΩ in
-/-- Every path of the diffusion coefficient is continuous. -/
-theorem continuousOn_diffusion_pathAssets (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (S_0 r σ : ℝ) (T : ℝ≥0) (ω : Ω) :
-    ContinuousOn (fun s : ℝ≥0 ↦ σ * pathAssets S_0 r σ B () s ω) (Icc 0 T) :=
-  (continuous_const.mul (continuous_pathAssets hBcont S_0 r σ ω)).continuousOn
-
-/-! ### The strong solution -/
-
-/-- **Geometric Brownian motion is the strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`.** Let `B`
-be a Brownian motion of any filtration, with continuous paths. On every `[0, T]` the path
-`S_t = S₀ exp((r − σ²/2)t + σB_t)` solves the equation, and every process `X` with
-`dX = rX dt + σX dB` and `X₀ = S₀` is indistinguishable from it: almost surely `X_t = S_t` at all
-`t ≤ T` at once. No moment of `X` is assumed, and no continuity. The reals `S₀`, `r`, `σ` have any
-sign. -/
-theorem pathAssets_strong_solution {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
-    IsScalarSDESolution (.singleton hB) (fun _ x ↦ r * x) (fun _ x _ ↦ σ * x) T (fun _ ↦ S_0)
-        (pathAssets S_0 r σ B ()) ∧
-      ∀ X : ℝ≥0 → Ω → ℝ, HasItoDifferential (.singleton hB) T X (fun s ω ↦ r * X s ω)
-          (fun _ s ω ↦ σ * X s ω) → X 0 =ᵐ[μ] (fun _ ↦ S_0) →
-        ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = pathAssets S_0 r σ B () t ω := by
-  have h (t : ℝ≥0) (ω : Ω) : S_0 * Real.exp ((r - 1 / 2 * ∑ _j : Unit, σ ^ 2) * t
-      + ∑ _j : Unit, σ * B t ω) = pathAssets S_0 r σ B () t ω :=
-    congrArg (fun x ↦ S_0 * Real.exp x) (by rw [Fintype.sum_unique, Fintype.sum_unique]; ring)
-  refine ⟨?_, fun X hX hX0 ↦ ?_⟩
-  · have h1 := isScalarSDESolution_geometric (.singleton hB) (fun _ ↦ hBcont)
-      (measurable_const (a := S_0)) r (fun _ ↦ σ) T
-    simpa only [h] using h1
-  · filter_upwards [hX.ae_forall_eq_geometric (v := fun _ ↦ σ) (fun _ ↦ hBcont) hX0] with ω h1 t ht
-    rw [h1 t ht, h]
-
-/-- **Every solution of `dX = rX dt + σX dB`, `X₀ = S₀`, is the Black–Scholes path**, almost surely
-and at all times of `[0, T]`, however it was constructed. -/
-theorem ae_forall_eq_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0} {S_0 r σ : ℝ} {X : ℝ≥0 → Ω → ℝ}
-    (hX : IsScalarSDESolution (.singleton hB) (fun _ x ↦ r * x) (fun _ x _ ↦ σ * x) T
-      (fun _ ↦ S_0) X) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = pathAssets S_0 r σ B () t ω :=
-  (pathAssets_strong_solution hB hBcont T S_0 r σ).2 X
-    (hX.hasItoDifferential (fun _ ↦ hBcont) (measurable_snd.const_mul r))
-    (hX.zero_ae fun _ ↦ hBcont)
 
 end MathFinLib.Contracts.BlackScholes

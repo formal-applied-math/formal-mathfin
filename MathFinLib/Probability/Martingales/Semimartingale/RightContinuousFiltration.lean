@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellacherie
 public import MathFinLib.Probability.Martingales.Semimartingale.CommonSupermartingale
@@ -220,10 +221,6 @@ theorem stronglyMeasurable_predictable_indicator_of_rightCont {H : ℝ≥0 × Ω
     ((measurable_const (a := (0 : ℝ)) hs).diff h0)
 
 /-! ### Complete filtrations -/
-
-/-- The right-continuous filtration of a complete one is complete. -/
-theorem isComplete_rightCont [𝓕.IsComplete P] : 𝓕₊.IsComplete P :=
-  ⟨fun _ hs t ↦ 𝓕.le_rightCont t _ (Filtration.IsComplete.measurableSet_of_null hs t)⟩
 
 /-- For a complete filtration, a real variable is known at the time `t` if an almost surely equal
 one is. -/
