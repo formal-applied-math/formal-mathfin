@@ -50,8 +50,9 @@ pricing measure only under the further equation in `isPricingMeasure_trinomialLa
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*, lecture slides][HullOFOD11eSlides],
   ch. 21, slides 33 to 40: the grid, the equivalence of the explicit method with a trinomial tree,
-  and the logarithm of the price as the better variable. The slides do not print the difference
-  equations; the weights here are derived.
+  and the logarithm of the price as the better variable. The slides print the central differences
+  and the three-point form of the explicit step on a grid in the stock price, but not its
+  coefficients; the weights on the log-price grid are derived here.
 
 ## Tags
 

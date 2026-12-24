@@ -808,7 +808,7 @@
       },
       "metadata": {
         "chapter": 9,
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th edition, lecture slides, ch. 21, slides 33 to 40 (the grid and the equivalence of the explicit method with a trinomial tree; the slides do not print the difference equations, and the weights are derived)",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th edition, lecture slides, ch. 21, slides 33 to 40 (the grid and the equivalence of the explicit method with a trinomial tree). The slides print the central differences and the three-point form of the explicit step on a grid in the stock price, but not its coefficients; the weights on the log-price grid are derived here.",
         "citations": [
           {
             "key": "HullOFOD11eSlides",
