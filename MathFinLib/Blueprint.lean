@@ -2915,10 +2915,10 @@ attribute [blueprint "thm:american-put-boundary-convex"
   American put on Wiener space (time measured to expiry) is strictly convex on $(0,\infty)$, and
   $\log(b(\tau)/K)$ is convex there. For $q = 0$ convexity was known (Chen, Chadam, Cheng and
   Saunders; Ekström) and for $q > r$ it fails globally; the range $0 < q < r$ was open, and this is
-  Robert Martin's proof of it (catalogue MF-OP-006). For a smooth-boundary classical solution, hence
-  for the canonical price (`thm:american-put-smooth-boundary`), the logarithmic boundary also has
-  $b'' \ge 0$ (`dividend_log_curvature`) and the boundary in stock units has a strictly positive
-  second derivative (`dividend_stock_curvature`); strict logarithmic curvature is not asserted. -/)]
+  Robert Martin's proof of it (catalogue MF-OP-006). The boundary is smooth
+  (`thm:american-put-smooth-boundary`), and its second derivative is positive
+  (`deriv_deriv_brownianUsualExerciseBoundary_pos`). For the logarithm the second derivative is at
+  least $0$ (`dividend_log_curvature`); that it is positive is not asserted. -/)]
   MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn
 
 attribute [blueprint "thm:american-put-boundary-hypertranscendental"

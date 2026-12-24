@@ -245,9 +245,10 @@ summary = """For K, r, σ > 0 and dividend yield 0 ≤ q ≤ r, the early-exerci
 American put, defined from its value over stopping times of the completed Brownian filtration, is \
 strictly convex in the time to expiry on (0, ∞), and the logarithm of the strike-normalised \
 boundary is convex. This settled an open question (MF-OP-006), proved by Robert Martin."""
-scope = """Convexity is in the chord sense: no second derivative of the boundary is asserted. For \
-q > r the boundary is known not to be convex, and that case is not treated."""
-also = ["MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn"]
+scope = """The second derivative of the boundary is positive too; for the logarithm only convexity is \
+proved. For q > r the boundary is known not to be convex, and that case is not treated."""
+also = ["MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.deriv_deriv_brownianUsualExerciseBoundary_pos"]
 
 [[landmark]]
 decl = "MathFinLib.binomialPrice_call_tendsto_bs_closed"
