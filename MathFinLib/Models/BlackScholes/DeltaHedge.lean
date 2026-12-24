@@ -257,9 +257,11 @@ theorem isStronglyPredictable_bsCallPrice (hS : IsStronglyPredictable ℱ S) :
 
 /-- The delta along a predictable stock is predictable. -/
 theorem isStronglyPredictable_hedgeDelta (hS : IsStronglyPredictable ℱ S) :
-    IsStronglyPredictable ℱ (hedgeDelta K r σ T S) :=
-  FilteredIto.IsStronglyPredictable.comp_time hS (f := fun t x ↦ Phi (bsd1 x K r σ (T - t)))
-    ((measurable_Phi_bsd1 K r σ T).comp (Measurable.prodMk (by fun_prop) measurable_snd))
+    IsStronglyPredictable ℱ (hedgeDelta K r σ T S) := by
+  have hp : Measurable fun p : ℝ≥0 × ℝ ↦ ((p.1 : ℝ), p.2) := by fun_prop
+  have hf : Measurable (Function.uncurry fun (t : ℝ≥0) (x : ℝ) ↦ Phi (bsd1 x K r σ (T - t))) :=
+    (measurable_Phi_bsd1 K r σ T).comp hp
+  exact FilteredIto.IsStronglyPredictable.comp_time hS hf
 
 /-- The bank position along a predictable stock is predictable. -/
 theorem isStronglyPredictable_hedgeBankUnits (hS : IsStronglyPredictable ℱ S) :
