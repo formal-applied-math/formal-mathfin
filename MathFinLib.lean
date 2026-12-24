@@ -744,6 +744,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
 public import MathFinLib.Pricing.FTAP.Continuous.SellerPriceProcess
+public import MathFinLib.Pricing.FTAP.Continuous.CompletenessJumps
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
 public import MathFinLib.Pricing.FTAP.QuotedGains
