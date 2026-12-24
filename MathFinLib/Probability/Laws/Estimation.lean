@@ -569,8 +569,8 @@ theorem integral_rpow_gammaMeasure {a q r : ℝ} (ha : 0 < a) (hr : 0 < r) (hq :
 variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [Fintype ι] {X : ι → Ω → ℝ}
   {v : ℝ≥0}
 
-/-- The sum of the squares of `n` independent `N(0, v)` variables, divided by `v`, is chi-squared
-with `n` degrees of freedom: the gamma law of shape `n/2` and rate `1/2`. -/
+/-- The sum of the squares of `n` independent `N(0, v)` variables, divided by `v`, is, for
+`v ≠ 0`, chi-squared with `n` degrees of freedom: the gamma law of shape `n/2` and rate `1/2`. -/
 theorem hasLaw_sum_sq_div_gammaMeasure [Nonempty ι] (hv : v ≠ 0)
     (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :
     HasLaw (fun ω ↦ (∑ i, X i ω ^ 2) / v) (gammaMeasure (Fintype.card ι / 2) (1 / 2)) P := by
@@ -620,7 +620,7 @@ theorem integral_sqrt_mean_sq_gaussianReal [Nonempty ι]
   field_simp
 
 /-- **The mean squared error of the volatility estimator.** The mean of `σ̂²` is `σ²`, so the
-mean squared error of `σ̂` about `σ = √v` is twice `σ²` less `σ·E[σ̂]`:
+mean squared error of `σ̂` about `σ = √v` is `2(σ² − σ·E[σ̂])`, that is
 `2σ²(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2))`. -/
 theorem integral_sqrt_mean_sq_sub_sq_gaussianReal [Nonempty ι]
     (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :
