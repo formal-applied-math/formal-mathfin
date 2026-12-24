@@ -4431,8 +4431,8 @@
       "benchmark_file": "binomial.json",
       "date": "2026-12-25",
       "elapsed_s": 2.2,
-      "input_hash": "a6605d87ff6f58a9deb261f2b948857b3c8c1c71af0c5e46f041aae31542f3f1",
-      "verified_at_commit": "c0e224b6f"
+      "input_hash": "4098a23bf186364423826930e90dc2ad10338231f3ddce7c80fd959ae4ba2b0c",
+      "verified_at_commit": "b0ad2cb8a"
     },
     "mf-exponential-entropy-duality": {
       "benchmark_file": "risk_measures.json",
