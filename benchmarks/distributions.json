@@ -132,6 +132,48 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof for every real x: the weighted series ∑ e^{-r} rⁿ/n! xⁿ is the exponential series at r·x rescaled by e^{-r} (NormedSpace.expSeries_div_hasSum_exp, the same route Mathlib uses for the pmf normalisation), then integral_poissonMeasure converts the expectation to the series. Lives in MathFinLib/Probability/Jumps/PoissonPgf.lean. Axioms-clean."
       }
+    },
+    {
+     "id": "dist-noncentral-chi-squared-laplace",
+     "name": "Noncentral chi-squared law: Laplace transform",
+     "description": "For delta > 0 (any real), lambda >= 0 and s > -1/2, the Poisson(lambda/2) mixture over n of the Gamma(delta/2 + n, 1/2) laws is a probability measure whose Laplace transform at s is (1 + 2s)^(-delta/2) exp(-lambda s/(1 + 2s)).",
+     "domain": "measure_theory",
+     "code": {
+      "lean": "import MathFinLib.Probability.Laws.NoncentralChiSquared\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal\n\ntheorem noncentral_chi_squared_laplace_thm (δ : ℝ) (hδ : 0 < δ) (lam : ℝ≥0) :\n    IsProbabilityMeasure ((poissonMeasure (lam / 2)).bind\n      fun n ↦ gammaMeasure (δ / 2 + n) (1 / 2)) ∧\n    ∀ s : ℝ, -(1 / 2) < s →\n      ∫ x, exp (-(s * x)) ∂((poissonMeasure (lam / 2)).bind\n          fun n ↦ gammaMeasure (δ / 2 + n) (1 / 2))\n        = (1 + 2 * s) ^ (-(δ / 2)) * exp (-(lam * s) / (1 + 2 * s)) :=\n  ⟨isProbabilityMeasure_noncentralChiSquaredMeasure hδ lam,\n    fun _ hs ↦ integral_exp_neg_mul_noncentralChiSquaredMeasure hδ lam hs⟩\n"
+     },
+     "metadata": {
+      "reference": "Noncentral chi-squared law as the Poisson mixture of gamma laws (standard)",
+      "citations": [
+       {
+        "key": "JohnsonKotzBalakrishnan1995",
+        "locator": "Ch 29"
+       }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof for every real delta > 0, lambda >= 0 and s > -1/2, with the mixture written out in the statement. Each mixture component's exponential moment is that of Gamma(delta/2) times the n-th power of that of Exp(1/2), and the Poisson average is compoundPoisson_mgf. Nothing is claimed for delta <= 0 or s <= -1/2. No density is derived. Lives in MathFinLib/Probability/Laws/NoncentralChiSquared.lean. Axioms-clean."
+     }
+    },
+    {
+     "id": "dist-noncentral-chi-squared-sum-of-squares",
+     "name": "Sum of squares of independent unit normals is noncentral chi-squared",
+     "description": "If X_i, i in a nonempty finite type, are independent with X_i ~ N(m_i, 1), then the sum of X_i^2 has the noncentral chi-squared law with as many degrees of freedom as there are summands and noncentrality the sum of m_i^2.",
+     "domain": "measure_theory",
+     "code": {
+      "lean": "import MathFinLib.Probability.Laws.NoncentralChiSquared\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem sum_sq_noncentral_chi_squared_thm {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] (X : ι → Ω → ℝ) (m : ι → ℝ)\n    (hX : ∀ i, HasLaw (X i) (gaussianReal (m i) 1) P) (hind : iIndepFun X P) :\n    HasLaw (fun ω ↦ ∑ i, X i ω ^ 2)\n      ((poissonMeasure ((∑ i, m i ^ 2).toNNReal / 2)).bind\n        fun n ↦ gammaMeasure ((Fintype.card ι : ℝ) / 2 + n) (1 / 2)) P :=\n  hasLaw_sum_sq_noncentralChiSquaredMeasure hX hind\n"
+     },
+     "metadata": {
+      "reference": "Noncentral chi-squared law as the Poisson mixture of gamma laws (standard)",
+      "citations": [
+       {
+        "key": "JohnsonKotzBalakrishnan1995",
+        "locator": "Ch 29"
+       }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof: the sum has the moment-generating function of the mixture for t < 1/2 (mgf_sq_gaussianReal and independence), and a law is determined by that function near 0 (measure_eq_of_mgf_id_eventuallyEq). Integer degrees of freedom at least 1. Lives in MathFinLib/Probability/Laws/NoncentralChiSquared.lean. Axioms-clean."
+     }
     }
   ]
 }

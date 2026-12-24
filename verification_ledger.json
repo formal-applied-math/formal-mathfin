@@ -234,6 +234,20 @@
       "input_hash": "78d37ab33af32ddd31af246f4b052866c665bf8a570a456613c20653888c3bb0",
       "verified_at_commit": "4323d24"
     },
+    "dist-noncentral-chi-squared-laplace": {
+      "benchmark_file": "distributions.json",
+      "date": "2026-12-24",
+      "elapsed_s": 3.1,
+      "input_hash": "001559cb98863a0d5f57b24d74d9f8d8d70ec585968e62110feb521b4c13fb2c",
+      "verified_at_commit": "fddf6a255"
+    },
+    "dist-noncentral-chi-squared-sum-of-squares": {
+      "benchmark_file": "distributions.json",
+      "date": "2026-12-24",
+      "elapsed_s": 2.4,
+      "input_hash": "1593362ab2bc6aea0e93a7bab4947b9e67ab1261a233015b19b3e2a3afa0c3be",
+      "verified_at_commit": "fddf6a255"
+    },
     "dist-poisson-pgf": {
       "benchmark_file": "distributions.json",
       "date": "2026-12-23",
