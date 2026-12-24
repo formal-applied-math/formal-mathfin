@@ -56,7 +56,7 @@ not proved either.
 ## Tags
 
 Ornstein–Uhlenbeck process, Fokker–Planck equation, forward equation, probability flux, adjoint
-generator, duality, Vasicek model, MSC 60J60, MSC 35Q84, MSC 91G30, JEL E43
+generator, duality, Vasicek model, MSC 60J60, MSC 91G30, JEL E43
 -/
 @[expose] public section
 
