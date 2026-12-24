@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib
 public import MathFinLibExamples.Applications.FairCoin
 
 /-!
