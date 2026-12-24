@@ -165,8 +165,8 @@ Each application states what the library supplies and what it does not.
   that price holds one share and keeps the smaller of stock and strike.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
-* `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, where the slope of the
-  curve decides whether cash or physical settlement is worth more.
+* `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, ordered against cash
+  settlement by sufficient conditions on the yield of the last bond.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
