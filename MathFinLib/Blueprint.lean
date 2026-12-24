@@ -7,6 +7,7 @@ module
 
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
+import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
@@ -1098,6 +1099,16 @@ attribute [blueprint "thm:gaussian-quantile"
   MathFinLib.quantile_gaussianReal
 
 -- ===== probability/laws: Laws =====
+
+attribute [blueprint "def:noncentral-chi-squared"
+  (title := "The noncentral chi-squared law")
+  (statement := /-- For $\delta > 0$ degrees of freedom and noncentrality $\lambda \ge 0$, let
+  $\chi'^2_\delta(\lambda)$ be the $\mathrm{Poisson}(\lambda/2)$ mixture over $n$ of the gamma laws
+  of shape $\delta/2 + n$ and rate $1/2$ (`noncentralChiSquaredMeasure`). Its Laplace transform at
+  $s > -1/2$ is $(1 + 2s)^{-\delta/2} e^{-\lambda s/(1 + 2s)}$. A sum of squares of $k \ge 1$
+  independent $N(m_i, 1)$ variables has the law $\chi'^2_k(\sum_i m_i^2)$
+  (`hasLaw_sum_sq_noncentralChiSquaredMeasure`). -/)]
+  MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure
 
 attribute [blueprint "def:quantile"
   (title := "Quantile function")
