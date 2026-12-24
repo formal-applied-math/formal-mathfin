@@ -356,8 +356,8 @@ Each application states what the library supplies and what it does not.
   replicates.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
-* `Applications.RaisedSmile`: an SVI smile lifted by a constant `c > 0` stays above the first one,
-  and the crossing quartic sees it exactly when `c < 2bσ`.
+* `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
+  stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the

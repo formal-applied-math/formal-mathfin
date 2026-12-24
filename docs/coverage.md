@@ -493,7 +493,7 @@ Lemma 3.3). With the paper's coefficients `crossingAlpha` and `crossingBeta`, le
 log-strike where the two raw SVI total variances agree is a real root of the explicit quartic
 `crossingQuartic` (`eval_crossingQuartic_of_variance_eq`). The quartic has degree at most four
 (`natDegree_crossingQuartic_le`), so two slices whose quartic is not the zero polynomial cross
-in at most four points (`crossing_ncard_le_four`, bounded through
+in at most four points (`crossing_encard_le_four`, bounded through
 `Polynomial.ncard_rootSet_le`). When the quartic has no real root the slices never meet, the
 continuous variance difference keeps one sign, and a dominance witness at a single log-strike
 fixes it everywhere (`variance_le_of_eval_crossingQuartic_ne`, by the intermediate value
@@ -506,8 +506,9 @@ whose call prices at maturity one are ordered at every positive strike
 call.
 
 The no-root condition is sufficient and not necessary (the paper's Remark 3.1).
-`MathFinLibExamples/Applications/RaisedSmile.lean` lifts a slice by a constant `c > 0`: the two
-slices never meet, and the quartic has a real root exactly when `c ≥ 2bσ`.
+`MathFinLibExamples/Applications/RaisedSmile.lean` lifts a slice with `b > 0` and `σ > 0` by a
+constant `c > 0`: the two slices never meet, and the quartic has a real root exactly when
+`c ≥ 2bσ`.
 
 Not proved: butterfly-freeness, which the market form assumes of both slices; the polynomial-sign
 engine that would decide the no-root condition on given parameters is not wired in. One `full`
@@ -5373,7 +5374,8 @@ commits after the values review of 2026-10-21 (`docs/values-review.md`). Seven e
   `t ↦ w(k, t)` rises at every `k`, and likewise for a raw-SVI family. Both are stated on
   maturities `t > 0` (`MonotoneOn … (Ioi 0)`), with total variance positive there and nothing
   assumed at `t ≤ 0`, so the flat `w = σ²t` is covered. Not proved: the local-variance
-  characterisation and SSVI. The slice-crossing quartic is `mf-svi-crossing-quartic`.
+  characterisation, and the SSVI surface with its calendar-spread conditions (a single SSVI slice
+  is `mf-ssvi-tail-condition`). The slice-crossing quartic is `mf-svi-crossing-quartic`.
 - **SA-CCR** (`mf-saccr-ead-mono`, `mf-saccr-effnotional-diversification-bound`,
   `Risk/SACCRExposure.lean`). `EAD = α·(RC + PFE)` is nondecreasing in `RC` and in `PFE`
   for `α ≥ 0`, with `RC` and `PFE` free real numbers. `effNotionalIR D₁ D₂ D₃ =

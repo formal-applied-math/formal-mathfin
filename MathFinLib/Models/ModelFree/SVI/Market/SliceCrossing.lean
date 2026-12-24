@@ -24,26 +24,26 @@ crossing `k` is a real root of the quartic `crossingQuartic p q`. A quartic has 
 real roots, so two slices cross in at most four points whenever their quartic is not the zero
 polynomial. When the quartic has no real root the slices do not intersect, so their variance
 difference keeps one sign, and one dominance witness fixes which: if the second slice's total
-variance is above the first's at one log-strike, it is above at every log-strike. For
-butterfly-free slices — the slices the market realisation realises — the order lifts to the
-smiled call prices and to the realised markets: there are markets with unit numéraire and
-forward one realising the two slices whose call prices at maturity one are ordered at every positive
-strike, so the realised surface carries no calendar spread inversion between the two slices.
+variance is strictly above the first's at one log-strike, it is at least the first's at every
+log-strike. For butterfly-free slices — the slices the market realisation realises — the order
+lifts to the smiled call prices and to the realised markets: there are markets with unit numéraire
+and forward one realising the two slices, and the two markets' call prices at maturity one are
+ordered at every positive strike.
 
 ## Main definitions
 
 * `crossingAlpha`, `crossingBeta`: the linear coefficients `α`, `β` of the crossing equation.
 * `crossingQuad`: the quadratic side of the first squaring, the right side as the paper prints it,
   `b₁²((k − m₁)² + σ₁²) − b₂²((k − m₂)² + σ₂²) − (α + βk)²`.
-* `crossingQuartic`: the slice-crossing quartic, the first squaring's left side squared minus
-  its right side squared.
+* `crossingQuartic`: the slice-crossing quartic, the first squaring's right side squared minus
+  its left side squared.
 
 ## Main results
 
 * `eval_crossingQuartic_of_variance_eq`: every crossing point of two slices is a real root of
   their crossing quartic.
 * `natDegree_crossingQuartic_le`: the quartic has degree at most four.
-* `crossing_ncard_le_four`: two slices whose quartic is nonzero cross in at most four points.
+* `crossing_encard_le_four`: two slices whose quartic is nonzero cross in at most four points.
 * `variance_le_of_eval_crossingQuartic_ne`: no real root plus one dominance witness give the
   variance order at every log-strike.
 * `bsSmile_le_of_eval_crossingQuartic_ne`: the same order for the SVI-smiled call prices.
@@ -67,7 +67,6 @@ MSC 91G20, JEL G13
 @[expose] public section
 
 open MeasureTheory MathFinLib.Contracts
-open scoped NNReal
 
 namespace MathFinLib
 namespace SVI
@@ -83,7 +82,7 @@ def crossingBeta (p q : Params) : ℝ :=
   q.b * q.rho - p.b * p.rho
 
 /-- The crossing equation's linear part in the expanded form the reduction consumes. -/
-theorem crossingAlpha_add_crossingBeta_mul (p q : Params) (k : ℝ) :
+private theorem crossingAlpha_add_crossingBeta_mul (p q : Params) (k : ℝ) :
     crossingAlpha p q + crossingBeta p q * k =
       (q.a - p.a) + q.b * (q.rho * (k - q.m)) - p.b * (p.rho * (k - p.m)) := by
   simp only [crossingAlpha, crossingBeta]
@@ -192,9 +191,8 @@ theorem bsSmile_le_of_eval_crossingQuartic_ne (p q : Params)
 /-- **Gatheral–Jacquier's slice-crossing quartic in the market form.** Two butterfly-free raw
 SVI slices whose crossing quartic has no real root, with the second slice's total variance
 above the first's at one log-strike, are realised by markets with unit numéraire and forward
-one whose call prices at maturity one are ordered at every positive strike: the realised
-surface has no calendar spread inversion between the two slices (Gatheral–Jacquier 2014,
-Lemma 3.3, through the market realisation). -/
+one, and the two markets' call prices at maturity one are ordered at every positive strike
+(Gatheral–Jacquier 2014, Lemma 3.3, through the market realisation). -/
 theorem exists_market_call_le_of_eval_crossingQuartic_ne (p q : Params)
     (hb : butterflyFreeFormula.eval p = true) (hbq : butterflyFreeFormula.eval q = true)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀) :
@@ -221,10 +219,10 @@ theorem natDegree_crossingQuartic_le (p q : Params) : (crossingQuartic p q).natD
   compute_degree
 
 /-- **Two slices cross in at most four points.** The crossing quartic has degree at most four
-and every crossing is one of its real roots, so a nonzero quartic bounds the crossing set
-(Gatheral–Jacquier 2014, §3.4, equation (3.7)). -/
-theorem crossing_ncard_le_four (p q : Params) (hq : crossingQuartic p q ≠ 0) :
-    Set.ncard {k | variance p k = variance q k} ≤ 4 := by
+and every crossing is one of its real roots, so a nonzero quartic makes the crossing set finite,
+with at most four elements (Gatheral–Jacquier 2014, §3.4, equation (3.7)). -/
+theorem crossing_encard_le_four (p q : Params) (hq : crossingQuartic p q ≠ 0) :
+    Set.encard {k | variance p k = variance q k} ≤ 4 := by
   have hsub : {k | variance p k = variance q k} ⊆ (crossingQuartic p q).rootSet ℝ := by
     intro k hk
     refine (Polynomial.mem_rootSet_of_ne hq).2 ?_
@@ -234,8 +232,10 @@ theorem crossing_ncard_le_four (p q : Params) (hq : crossingQuartic p q ≠ 0) :
       rw [Polynomial.aeval_def, hid, Polynomial.eval₂_id]
     rw [haeval]
     exact eval_crossingQuartic_of_variance_eq p q hk
-  exact (Set.ncard_le_ncard hsub (Polynomial.rootSet_finite _ _)).trans
-    (((crossingQuartic p q).ncard_rootSet_le ℝ).trans (natDegree_crossingQuartic_le p q))
+  refine (Set.encard_le_encard hsub).trans ?_
+  rw [← (Polynomial.rootSet_finite _ _).cast_ncard_eq]
+  exact_mod_cast ((crossingQuartic p q).ncard_rootSet_le ℝ).trans
+    (natDegree_crossingQuartic_le p q)
 
 end SVI
 end MathFinLib

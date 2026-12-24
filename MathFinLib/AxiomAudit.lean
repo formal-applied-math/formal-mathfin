@@ -3250,9 +3250,9 @@ maturity iff total variance does; the raw-SVI family form. -/
 #guard_msgs in
 #print axioms MathFinLib.SVI.natDegree_crossingQuartic_le
 
-/-- info: 'MathFinLib.SVI.crossing_ncard_le_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SVI.crossing_encard_le_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms MathFinLib.SVI.crossing_ncard_le_four
+#print axioms MathFinLib.SVI.crossing_encard_le_four
 
 /-- info: 'MathFinLib.SVI.variance_le_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
