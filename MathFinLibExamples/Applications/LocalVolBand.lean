@@ -144,11 +144,11 @@ theorem ito_ae_eq_integral {t T : ℝ≥0} (ht : t ≤ T) :
   have hBc : ∀ (_ : Unit) w, Continuous fun t ↦ brownian t w := fun _ ↦ continuous_brownian
   have hF : ContDiff ℝ 2 fun x : ℝ ↦ 15 * x + 10 * Real.sin x := by fun_prop
   have hF' : deriv (fun x : ℝ ↦ 15 * x + 10 * Real.sin x) = fun x ↦ 15 + 10 * Real.cos x :=
-    funext fun x ↦ (by simpa using ((hasDerivAt_id x).const_mul 15).fun_add
-      ((Real.hasDerivAt_sin x).const_mul 10) : HasDerivAt _ _ x).deriv
+    funext fun x ↦ HasDerivAt.deriv <| by
+      simpa using ((hasDerivAt_id x).const_mul 15).fun_add ((Real.hasDerivAt_sin x).const_mul 10)
   have hF'' : deriv (fun x : ℝ ↦ 15 + 10 * Real.cos x) = fun x ↦ -(10 * Real.sin x) :=
-    funext fun x ↦ (by simpa using ((Real.hasDerivAt_cos x).const_mul 10).const_add 15 :
-      HasDerivAt _ _ x).deriv
+    funext fun x ↦ HasDerivAt.deriv <| by
+      simpa using ((Real.hasDerivAt_cos x).const_mul 10).const_add 15
   have hBd : HasItoDifferential hB T brownian (fun _ _ ↦ 0) fun _ _ _ ↦ 1 :=
     (HasItoDifferential.drift_add_brownian hB hBc T 0 fun _ ↦ 1).congr
       (ae_of_all _ fun w t _ ↦ by simp) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
