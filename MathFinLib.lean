@@ -80,6 +80,7 @@ public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Analysis.ConvolutionMoments
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFinLib.Probability.Analysis.AffineMinorant
+public import MathFinLib.Probability.Analysis.ConcaveDeriv
 public import MathFinLib.Probability.Analysis.AeTrim
 public import MathFinLib.Probability.Analysis.AtomlessEvents
 public import MathFinLib.Probability.Analysis.Sublinear
@@ -1603,6 +1604,13 @@ public import MathFinLib.Choice.Utility.FiniteLogUtility
 public import MathFinLib.Choice.Utility.FinitePortfolioUtility
 public import MathFinLib.Choice.Utility.FiniteDynamicUtility
 public import MathFinLib.Choice.Utility.MarketMarginalUtility
+-- utility maximisation by duality (Kramkov-Schachermayer)
+public import MathFinLib.Choice.Utility.InadaUtility
+public import MathFinLib.Choice.Utility.UtilityDuality
+public import MathFinLib.Choice.Utility.UtilityDualityOptimisers
+public import MathFinLib.Choice.Utility.MarketUtilityDuality
+-- robust utility maximisation by duality (Schied-Wu)
+public import MathFinLib.Choice.Utility.RobustUtilityDuality
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses
 public import MathFinLib.Choice.Portfolio.Equicorrelation
