@@ -15,8 +15,8 @@ them side by side, at most three Lean processes at once. A Lean command stops af
 stays. Git is there to read, not to commit.
 
 Time counts. An ordinary issue should be finished in half an hour and a hard one in an hour. Write a whole module, then
-repair all of its errors together. Build the module you changed, and the whole library only once at the end. While a
-long build runs, write the corpus entry, the docs and the application.
+repair all of its errors together. Build the module you changed, and leave the whole library to `gates` at the end.
+While a long build runs, write the corpus entry, the docs and the application.
 
 Work in this order.
 1. Say in one sentence, in words, what the issue asks. Write the Lean statement before any proof. Test it on a
@@ -26,33 +26,55 @@ Work in this order.
 2. Prove it where it belongs, at the generality its proof has, by using what the library has. Existing public
    statements stay as they are, and an older special case is derived from the new result.
 3. Finish the change, as CLAUDE.md asks of a delivered result:
-   - the declaration tagged under the issue's label in MathFinLib/Blueprint.lean, and that node deleted from
-     docs/blueprint_frontier.toml. Lean finds the links by itself: write no `uses` the proof does not have. Tag nothing
-     else, with one exception. If the declaration uses nothing tagged and nothing tagged uses it, prove one theorem that
-     ties it to a tagged object and says something true and worth knowing, and tag that theorem as well;
+   - the declaration tagged under the issue's label in MathFinLib/Blueprint.lean, its module imported there, and that
+     node deleted from docs/blueprint_frontier.toml;
    - an axiom guard in MathFinLib/AxiomAudit.lean, and new modules imported in MathFinLib.lean;
    - a `full` entry in the fitting file under benchmarks/, and its text in docs/coverage.md;
    - a worked use in MathFinLibExamples/Applications/, importing only MathFinLib, that answers a second
      question, listed in MathFinLibExamples.lean, with every section of the module doc standard.
+   The proof of the entry and the proof in the application both go through the tagged declaration.
    Cite only works already in docs/references.bib: without a network you cannot check a new one.
    Cite each for what it holds, never as a stand-in. When the source the issue names is not there, leave it uncited
    and name it, with its chapter, under `Missing source` in REPORT.md. The maintainer adds it.
-   New Lean files carry MAINTAINER on the copyright and the Authors line. Never credit an AI. Leave generated files
-   alone (verification_ledger.json, AxiomAuditGen.lean, blueprint.md, blueprint_nodes.json, formalization.yaml,
-   taxonomy.toml). The verifier writes them. Never edit tools, tests, ratchet.json, subjects.toml, CI or pins.
-4. Run `python3 -I -B TOOLS/records.py` until it is clean, and read its advice. Run `counts` too, which builds the
-   library and says in a minute more whether a node stands apart from the map (blueprint_islands), a statement is there
-   twice or a file has grown too long. What either names would come back to you later and cost more. Then read your whole diff
-   as a stranger: every docstring, description and scope against the statement it describes, each step you wrote
-   twice, each lemma that belongs in a more general module.
+   New Lean files carry MAINTAINER on the copyright and the Authors line. An edited file keeps both lines and gains that
+   name at the end of Authors. Never credit an AI. Leave generated files alone (verification_ledger.json,
+   AxiomAuditGen.lean, blueprint.md, blueprint_nodes.json, formalization.yaml, taxonomy.toml, the counts in README.md).
+   The gates write them. Never edit tools, tests, ratchet.json, subjects.toml, CI or pins.
+4. Read your whole diff as a stranger: every docstring, description and scope against the statement it describes, each
+   step you wrote twice, each lemma that belongs in a more general module.
+5. Run `gates` until it accepts the change, and only then stop. It builds the library and applies the rules your change is
+   held to afterwards, in about three minutes once the library is built. It names every fault at once, so repair them
+   all before you run it again. `python3 -I -B TOOLS/records.py` is its first part, on the text alone, in seconds.
+
+Lean accepts all of the following and the library does not. Nearly every change that came back broke one of them.
+Write with them in mind, from the first lemma on.
+- A new public declaration has a user: another declaration, the corpus entry or the application. Its tag, its axiom guard
+  and a docstring are no users. Do not state a corollary because it is easy.
+- A private lemma has something of the library in its statement. When one speaks of Mathlib's objects alone, look for it
+  in Mathlib first and cite it. If it takes a step or two, write them where they are used. If it is a fact worth a name,
+  make it public in the general module it belongs to, and use it. So "make it private" is no way out for such a lemma.
+- No two theorems state the same thing, in your change or with the library.
+- Lean finds a node's links itself, from the statement and the proof. Many older tags carry `(uses := …)`. Leave it out of
+  yours: a link the proof does not have is refused, and no step is added to a proof for the sake of a link.
+- Tag only the issue's own nodes, with one exception. If a declaration uses nothing tagged and nothing tagged uses it, it
+  would stand apart from the map. Then prove one theorem that ties it to a tagged object and is worth knowing for itself,
+  and tag that theorem too.
+- The name of a new public definition holds none of the words Price, Premium, Quote and Value, in any place (callPriceCurve,
+  value_at). Each such name is listed in a table only the maintainer edits. State the price through Market.price or
+  Contract.value, as its neighbours do, and if the issue needs the name itself, say so in REPORT.md.
+- Prose carries the hypotheses. The usual fault is a docstring or a description that leaves out a sign, a positivity or a
+  special parameter which the theorem assumes, calls a sufficient condition necessary, or says that two things agree
+  without saying in what.
+- Lines have at most 100 characters and modules at most 1500 lines, and no binder of a public theorem starts with `_`.
 
 When you stop, leave REPORT.md in the root of the checkout. Its first line is one word:
   ready    the whole issue is delivered
   partial  something worth merging is proved, and the issue stays open. If the issue names several nodes, tag and
-           delete the ones you deliver whole. A node you deliver in part stays untagged and on the frontier
+           delete the ones you deliver whole. A node you deliver in part stays untagged and on the frontier.
+           If only one of the library's rules stands between the work and `ready`, open the report with that rule
   blocked  nothing worth merging. A false statement or a missing object is a good answer: say which, and show it
 After it, write the text of the pull request for the maintainer: what is proved, with its exact hypotheses, what is
 not, and what you decided that they might have decided otherwise. Short plain sentences.
 
-Then the library's gates run, a draft goes up and is built on another machine, and a reader who does not see your
+Then the library's own tests run, a draft goes up and is built on another machine, and a reader who does not see your
 reasoning compares the statement with the issue. Their findings come back to this session.

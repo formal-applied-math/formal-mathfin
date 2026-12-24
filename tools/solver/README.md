@@ -5,7 +5,8 @@ it has not tried. Name one yourself with `gh workflow run solver.yml -f issue=60
 
 1. **Statement.** The agent writes the Lean statement first, and a second agent compares it with the issue. A wrong or
    false statement is found before its proof is paid for.
-2. **Work.** The same session proves it and finishes the change, over the library main has already compiled.
+2. **Work.** The same session proves it and finishes the change, over the library main has already compiled. Before it stops
+   it runs `gates` itself (`preview.py`), which applies the rules of the next step.
 3. **Gates.** `gates.py` holds the change to CI's rules and this package's own, and names every fault at once.
 4. **Draft.** The pull request goes up. Its own build judges it on another machine, under a workflow the agent cannot
    change, while the reader compares the result with the issue. What either finds goes back to the session.
@@ -50,6 +51,11 @@ network and no credentials. The checkout's `.git` is read-only there. The operat
 and the draft, by this package and never by the agent. The issue's text is public input: the agent is told to treat it as
 data, and the limits above hold if it does not.
 
+## When a change comes back
+
+A refusal the agent could not foresee is a fault of this package. Look first at whether the rule is in `brief.txt`, whether
+`gates` shows it, and whether the message says what to do. `ADVICE` in `gates.py` holds that for each count.
+
 ## The open lab
 
 ```bash
@@ -70,6 +76,7 @@ nothing.**
 | `solve.py`, `brief.txt` | the session: its workspace, its turns, what it claims to deliver, and the reader |
 | `client.py`, `shell.py` | how a model is called, and the one tool that runs commands in the container |
 | `gates.py`, `verifier.py` | the order of the checks, and the rules |
+| `preview.py` | the same rules, run by the agent before it stops |
 | `records.py` | the rules about a change's text. The agent runs the same file before it stops |
 | `land.py` | the move to today's main, the commit and the text of the draft |
 | `lab.py` | the pages of the open lab |

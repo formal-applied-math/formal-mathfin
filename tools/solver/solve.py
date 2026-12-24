@@ -24,10 +24,11 @@ HERE = Path(__file__).resolve().parent
 ENDINGS = ("ready", "partial", "blocked")
 MODEL = "claude-sonnet-5-6"
 HANDOVER = 1.5  # USD kept back, so that a session that runs out still says where it stands
-PULL = """PULL.md is the pull request as the maintainer will post it from their own account, in their own voice. Its first
-line is the title. Then at most 150 words: what is proved, with its exact hypotheses, what is not, and what else the
-change touches. Lowercase, short plain sentences, no headings, no commands you ran, no mention of an AI or of this
-brief. The lines that name the blueprint node and close the issue are added for you."""
+PULL = """PULL.md is the pull request as the maintainer will post it from their own account, in their own voice. Its first line
+is the title. Then at most 150 words: what is proved, with its exact hypotheses, what is not, and what else the change
+touches. Lowercase, short plain sentences, no headings, no commands you ran, no mention of an AI or of this brief.
+Formulas and Lean names keep their own capitals. A condition that suffices is not called necessary. The lines that
+name the blueprint node and close the issue are added for you."""
 TAG = re.compile(r"\)\]\s+(\S+)")
 VERDICT = {"type": "object", "additionalProperties": False,
            "properties": {"claim": {"type": "string"},
@@ -91,7 +92,6 @@ def start(root: Path, number: int, base: str, cfg: dict) -> dict:
     context = workspace.references(root.parent / "refs", base)
     tools = root / "tools"
     checkout(root, base)
-    shutil.copyfile(HERE / "records.py", tools / "records.py")
     text, labels = assignment(number, tools / "original")
     write(tools / "issue.md", text)
     (root / "issues.json").write_bytes(workspace.tracker())
@@ -152,6 +152,13 @@ def letter(root: Path) -> str:
     return ""
 
 
+def untouched(before: Path, after: Path, labels: list[str]) -> None:
+    """Only the issue's own nodes leave the frontier or change there."""
+    old, new = (frontier((t / FRONTIER).read_text()) for t in (before, after))
+    if moved := [k for k in old.keys() | new.keys() if old.get(k) != new.get(k) and k not in labels]:
+        raise Rejected(f"Put these nodes of {FRONTIER} back: {', '.join(sorted(moved))}")
+
+
 def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
     """Compare files. The agent could have changed the checkout's own Git configuration."""
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -164,9 +171,7 @@ def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
             shutil.copyfile(clean / path, mine / path)
         files, patch = workspace.difference(clean, mine)
         workspace.write(out / "source.patch", patch)
-        old, new = (frontier((t / FRONTIER).read_text()) for t in (clean, mine))
-        if moved := [k for k in old.keys() | new.keys() if old.get(k) != new.get(k) and k not in state["labels"]]:
-            raise Rejected(f"Put these nodes of {FRONTIER} back: {', '.join(sorted(moved))}")
+        untouched(clean, mine, state["labels"])
         return files, patch
 
 

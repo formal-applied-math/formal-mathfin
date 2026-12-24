@@ -283,8 +283,8 @@ def unused(old: dict[str, str], new: dict[str, str], strip) -> list[str]:
     known = {n for p, text in old.items() if p.startswith("MathFinLib/") for n in DECLARED.findall(text)}
     words = Counter(re.findall(r"[^\W\d][\w'!?]*", "\n".join(t for p, t in code.items() if not RECORDED.fullmatch(p))))
     tagged = code.get("MathFinLib/Blueprint.lean", "")
-    return [f"{p}: nothing seems to use {n}. The verifier refuses a public declaration without a user, so use it, make "
-            "it private or remove it" for p, text in code.items()
+    return [f"{p}: nothing seems to use {n}. A public declaration without a user is refused. Remove it, use it, or make "
+            "it private if its statement has something of the library in it" for p, text in code.items()
             if p.startswith("MathFinLib/") and text != old.get(p) and not RECORDED.fullmatch(p)
             for n in DECLARED.findall(text) if n not in known and words[last := n.rpartition(".")[2]] < 2
             and not re.search(rf"^\s+\S*\b{re.escape(last)}$", tagged, re.M)]

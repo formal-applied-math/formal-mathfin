@@ -146,7 +146,8 @@ def check_api(base: Path, candidate: Path, results: set[str], cited: set[str]) -
     # A structure's fields come with the structure.
     if idle := sorted(n for n in names - results - cited if n.rpartition(".")[0] not in names
                       and not users.get(n, frozenset()) - {n}):
-        raise Rejected(f"Nothing uses these new public declarations: {idle}. Use them, make them private or remove them")
+        raise Rejected(f"Nothing uses these new public declarations: {idle}. Remove them, or use them in the corpus entry or the "
+                       "application. A helper of its own file is private, unless it speaks of Mathlib's objects alone")
 
 
 def check_reach(base: Path, candidate: Path, results: set[str], sides: list[set[str]]) -> None:
@@ -198,7 +199,7 @@ def check_nodes(before: list[dict], after: list[dict], job: dict, index: Path) -
                 continue  # Upstream. The index holds only the library, and the exporter read the proof itself.
             if not target or target == node["name"] or target not in reach.closure(node["name"]):
                 raise Rejected(f"The blueprint says {label} uses {dep}, but {node['name']} does not depend on {target}. "
-                               "Remove the link. Do not add a step to the proof for its sake.")
+                               f"Take {dep} out of the tag's `uses`. Do not add a step to the proof for its sake.")
 
 
 def blocks(raw: str) -> dict[str, tuple[dict, str]]:

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.solver import client, cloud, gates, pick, solve, verifier
+from tools.solver import client, cloud, gates, pick, preview, solve, verifier
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/solver.yml").read_text()
@@ -151,20 +151,58 @@ def test_the_claim_is_posted_once_and_with_the_operators_token(monkeypatch):
     assert [(c["body"], c["token"]) for c in comments[1:]] == [(cloud.CLAIM, "theirs")]
 
 
-def test_the_agents_own_count_leaves_the_generated_file_as_it_was(tmp_path, monkeypatch):
-    monkeypatch.setattr(cloud.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
-    monkeypatch.setattr(gates, "box", lambda *a: None)
-    cloud.room(tmp_path, dict(container="x", context="c"))
-    src, slot = tmp_path / "src", tmp_path / "slot"
-    for at, text in (("src/docs", "base"), ("tools/original/docs", "base")):
-        solve.write(tmp_path / at / "blueprint_nodes.json", text)
-    (slot / "lake").write_text('#!/bin/sh\ncase "$*" in *index.json*) echo i > scratch/index.json;; *export*Blue*) echo new;; esac\n')
-    (slot / "python3").write_text('#!/bin/sh\ncat docs/blueprint_nodes.json\nexit 1\n')
-    (slot / "python3").chmod(0o755)
-    monkeypatch.undo()
-    done = subprocess.run(["bash", slot / "counts"], cwd=src, env=dict(PATH=f"{slot}:/usr/bin:/bin"), capture_output=True, text=True)
-    assert (done.returncode, done.stdout, done.stderr) == (1, "new\n", "")
-    assert (src / "docs/blueprint_nodes.json").read_text() == "base"
+def test_the_agents_own_gates_stop_at_the_text_and_name_every_fault_after_the_build(tmp_path, monkeypatch, capsys):
+    """``gates`` runs the rules of ``gates.py``. The run on GitHub tests it over the real library."""
+    tools, src = tmp_path / "tools", tmp_path / "src"
+    for path in (tools / "original" / preview.bi.NODES_JSON, src / preview.bi.NODES_JSON):
+        solve.write(path, "[]")
+    for path in ("docs/blueprint_frontier.toml", "MathFinLib/Blueprint.lean"):
+        solve.write(tools / "original" / path, "")
+        solve.write(src / path, "")
+    solve.write(tools / "job.json", json.dumps(dict(issue=1, labels=["thm:a"], base="b", context=str(tmp_path))))
+    solve.write(tmp_path / "decl-index.json", '{"decls": []}')
+    solve.write(tools / "records.py", "raise SystemExit(1)")
+    monkeypatch.chdir(src)
+    monkeypatch.setattr("sys.argv", ["preview.py", str(tools)])
+    ran, seen = [], []
+    monkeypatch.setattr(preview, "run", lambda *cmd, **kw: ran.append(cmd) or b"[]")
+    assert preview.main() == 1 and not ran and "nothing was built" in capsys.readouterr().out
+
+    def broken(reason):
+        seen.append((src / preview.bi.NODES_JSON).read_text())
+        raise verifier.Rejected(reason)
+    solve.write(tools / "records.py", "")
+    monkeypatch.setattr(solve, "job", lambda *a: dict(labels=[], results=["A.x"], entries=[]))
+    for name in ("scope", "check_use", "check_labels"):
+        monkeypatch.setattr(verifier, name, lambda *a: [])
+    monkeypatch.setattr(verifier, "exported", lambda raw, before: "[1]")
+    monkeypatch.setattr(gates, "compiled", lambda *a: [lambda: broken("idle"), lambda: broken("counts")])
+    assert preview.main() == 1
+    text = capsys.readouterr().out
+    assert "idle" in text and "counts" in text and seen == ["[1]"] * 2  # the counts read the new map
+    assert (src / preview.bi.NODES_JSON).read_text() == "[]"
+    monkeypatch.setattr(gates, "compiled", lambda *a: [])
+    assert preview.main() == 0 and "accept" in capsys.readouterr().out
+
+
+def test_a_count_that_rose_comes_back_with_what_to_do():
+    def gate(tool, *args, **kw):
+        if tool.endswith("ratchet"):
+            raise verifier.Rejected("Failed\nratchet: private_mathlib_shaped: 2 > baseline 0\nratchet: improved, long_files: 0 < baseline 1")
+        return b"- `helper` (MathFinLib/A.lean:3)\n"
+    with pytest.raises(verifier.Rejected) as e:
+        gates.counted(gate, Path("index.json"))
+    first, second, *_ = str(e.value).splitlines()
+    assert first.endswith("have risen: private_mathlib_shaped") and "Cite the lemma of Mathlib" in second and "helper" in str(e.value)
+    assert gates.ADVICE.keys() <= json.loads((ROOT / "ratchet.json").read_text())["baseline"].keys()
+
+
+def test_the_brief_names_each_rule_that_sent_work_back():
+    """Lean accepts what these forbid, so the agent can only know them from here."""
+    text = " ".join((ROOT / "tools/solver/brief.txt").read_text().split())
+    for rule in ("has a user", "private lemma", "same thing", "(uses := …)", "stand apart from the map", "Price, Premium, Quote",
+                 "carries the hypotheses", "100 characters", "Run `gates` until it accepts"):
+        assert rule in text, rule
 
 
 def test_a_conflict_with_main_is_seen_before_the_push(tmp_path, monkeypatch):

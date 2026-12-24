@@ -21,17 +21,19 @@ import sys
 import time
 
 from tools.verify import blueprint_issues as bi
+from tools.verify.decl_index import DeclIndex
 from . import client, gates, land, pick, solve, verifier, workspace
 from .records import SOURCE, derived
 
 CHECKS, READINGS, MOVES = 8, 5, 3
 CLAIM = "working on this one now. i'll write here if i get stuck."
 DRAFT = "scratch/Statement.lean"
-STATEMENT = f"""This first turn ends with step 1. Look at what the library has and plan the proof, so that the statement is one
-you can prove. Then leave the definitions and statements you will deliver in {DRAFT}, compiled, with `sorry` for each
-proof and above each a sentence that says it in words. If the issue's claim is false as written, state and prove the
-counterexample there, and beside it the theorem you propose instead. Write no REPORT.md yet and end the turn. A reader
-compares the statement with the issue at once, and you go on in this same session."""
+STATEMENT = f"""This first turn ends with step 1. Look at what the library has and plan the proof, so that the statement is one you
+can prove, and name the tagged object of the library that will join it to the map. Then leave the definitions and
+statements you will deliver in {DRAFT}, compiled, with `sorry` for each proof and above each a sentence that says it
+in words. If the issue's claim is false as written, state and prove the counterexample there, and beside it the
+theorem you propose instead. Write no REPORT.md yet and end the turn. A reader compares the statement with the issue
+at once, and you go on in this same session."""
 GO = """A reader who saw only the issue and your statement says this about it. Test each point, and correct the statement
 where the reader is right. Then go on with steps 2 to 4, to the end.
 
@@ -75,31 +77,24 @@ umask 0
 export PATH=/slot:/lean/bin:$PATH HOME=/root
 exec bash -c "$1"
 """
-# What the gates will count, over the library the agent has just built. The generated file it needs goes back at the end.
-COUNTS = """#!/bin/bash
-set -e
-mkdir -p scratch
-lake build MathFinLib mathfinlib_index blueprint_export
-lake env .lake/build/bin/mathfinlib_index scratch/index.json 2 & index=$!
-lake env .lake/build/bin/blueprint_export MathFinLib.Blueprint > scratch/nodes.json
-wait $index
-trap 'cp {0}/original/{1} {1}' EXIT
-cp scratch/nodes.json {1}
-python3 -B -m tools.verify.ratchet check --index scratch/index.json
+GATES = """#!/bin/sh
+exec python3 -I -B /solver/tools/solver/preview.py {0}
 """
 
 
 def room(root: Path, state: dict) -> None:
-    """The agent's container, over its checkout and the compiled library."""
+    """The agent's container, over its checkout and the compiled library. Its own run of the gates reads the rules from here."""
+    shutil.copyfile(solve.HERE / "records.py", root / "tools/records.py")
+    solve.write(root / "tools/job.json", json.dumps({k: state[k] for k in ("issue", "labels", "base", "context")}))
     if subprocess.run(["docker", "start", state["container"]], capture_output=True, timeout=120).returncode == 0:
         return
     solve.write(root / "slot/shell", SHELL, 0o755)
     for tool in ("lake", "lean"):
         solve.write(root / "slot" / tool, TOOL.format(tool), 0o755)
-    solve.write(root / "slot/counts", COUNTS.format(root / "tools", bi.NODES_JSON), 0o755)
+    solve.write(root / "slot/gates", GATES.format(root / "tools"), 0o755)
     src = root / "src"
     gates.box(state["container"], f"{src}:{src}", *(f"{p}:{p}:ro" for p in (src / ".git", root / "tools", state["context"])),
-              f"{root / 'slot'}:/slot:ro")
+              f"{root / 'slot'}:/slot:ro", f"{workspace.REPO / 'tools'}:/solver/tools:ro")
 
 
 # --- GitHub ----------------------------------------------------------------------------------------------------------
@@ -274,7 +269,8 @@ def work(root: Path, state: dict, minutes: float) -> str:
         again = state["checks"] and solve.repeated(root, state["checks"] + 1)
         solve.save(root, state, checks=state["checks"] + 1, phase="work",
                    note="passes the gates" if ok else "refused: " + log.splitlines()[0][:160],
-                   pending=f"The gates refuse the change, for every reason below. Fix them all and update REPORT.md.\n\n{log}")
+                   pending=f"The gates refuse the change, for every reason below. Fix them all, run `gates` again and update "
+                           f"REPORT.md.\n\n{log}")
         if not ok:
             state.setdefault("refused", []).append(log.splitlines()[0][:160])
             if again:  # the agent answered a refusal without a change, so a person has to look
@@ -316,6 +312,36 @@ def summary(root: Path, state: dict, outcome: str) -> str:
             + (report.read_text() if report.is_file() and not report.is_symlink() else "The agent left no report."))
 
 
+FAULTS = """
+private theorem selftest_shape (n : ℕ) : n + 0 = n := Nat.add_zero n
+
+theorem MathFinLib.selftest_idle : (1 : ℕ) + 1 = 2 := rfl
+"""
+
+
+def rehearse(root: Path, state: dict) -> None:
+    """The agent's own command, on the same change and then on one with two faults that Lean does not mind."""
+    state["container"] = solve.fresh(state["issue"])
+    room(root, state)
+    try:
+        for faults, expected in (("", ("The gates accept this change.",)),
+                                 (FAULTS, ("selftest_idle", "private_mathlib_shaped"))):
+            if faults:
+                name = json.loads((root / "checks/1/job.json").read_text())["results"][0]
+                index = DeclIndex.load(root / "checks/1/candidate-index.json")
+                with (root / "src" / index.decls[name].path).open("a") as module:
+                    module.write(faults)
+            began = time.time()
+            done = subprocess.run(["docker", "exec", "-w", root / "src", state["container"], "/slot/shell", "gates"],
+                                  capture_output=True, text=True, timeout=3600)
+            print(f"the agent's gates, {'two faults' if faults else 'the same change'}: exit {done.returncode} in "
+                  f"{(time.time() - began) / 60:.1f} minutes")
+            if done.returncode != bool(faults) or not all(x in done.stdout for x in expected):
+                raise SystemExit(done.stdout + done.stderr)
+    finally:
+        subprocess.run(["docker", "rm", "-f", state["container"]], capture_output=True, timeout=120)
+
+
 def replay(home: Path, commit: str) -> None:
     """The gates on a change that main already took, to test this machine without a model."""
     def git(*args, **kw):
@@ -346,6 +372,7 @@ def replay(home: Path, commit: str) -> None:
     print((root / "checks/1/steps.log").read_text())
     if not ok:
         raise SystemExit(log)
+    rehearse(root, state)
 
 
 def main() -> int:
