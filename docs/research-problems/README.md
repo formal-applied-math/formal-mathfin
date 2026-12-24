@@ -206,8 +206,9 @@ searches found no earlier proof.
   (`docs/specs/2026-12-09-research-program-design.md` §5).
 - `python3 -m tools.verify.catedra next` names the next chair for every open record and every
   open `status:ready` issue that is no record's own.
-- The scheduled runner, [catedra.yml](../../.github/workflows/catedra.yml), runs one chair a day
-  headless on a GitHub runner: `catedra pick` chooses the least-attempted Lean work item (a
+- The runner, [catedra.yml](../../.github/workflows/catedra.yml), runs one chair headless on a GitHub
+  runner when somebody starts it (the one agent on a schedule is the issue solver, `tools/solver/`):
+  `catedra pick` chooses the least-attempted Lean work item (a
   question worked on paper waits for a session), `catedra brief` gives the chair its task, and
   `catedra log` writes its row. A run that changed the repository opens a pull request; one that
   did not adds its row to the `catedra/log` branch, whose single pull request collects them.
