@@ -155,18 +155,21 @@ theorem HasCovarianceRate.hasMatrixBracket (h : M.HasCovarianceRate T Q C)
     refine martingale_const_fun _ _ (M.stronglyAdapted_deflated i 0) ?_
     have := (hQ.martingale i).integrable 0
     rwa [min_eq_left zero_le] at this
-  refine ⟨fun i t ↦ ?_, fun i ω ↦ ?_, fun i ω ↦ ?_, fun i ↦ ?_, fun i k T' ↦
-    (h.pathwiseSquareIntegrable hσ hC i k).indicator_beforeStop (τ := fun _ ↦ T)
-      (fun _ ↦ MeasurableSet.const _) fun _ ↦ min_le_right _ _, fun i j ↦ ?_⟩
+  refine ⟨fun i t ↦ ?_, fun i ω ↦ ?_, fun i ω ↦ ?_, fun i ↦ ?_, fun i k T' ↦ ?_,
+    fun i j ↦ ?_⟩
   · exact M.stronglyAdapted_deflated_sub T i t
   · exact ((h.continuous i ω).comp (continuous_id.min continuous_const)).sub continuous_const
   · rw [min_eq_left zero_le, sub_self]
   · exact Martingale.IsLocalMartingale ((hQ.martingale i).sub (h0 i)) fun ω ↦
       (((h.continuous i ω).comp (continuous_id.min continuous_const)).sub continuous_const).isCadlag
+  · simpa only [cutIoc_coe_apply, Function.uncurry_apply_pair] using
+      (h.pathwiseSquareIntegrable hσ hC i k).cut (τ := fun _ ↦ T) (T' := T')
+        (fun _ ↦ MeasurableSet.const _) fun _ ↦ min_le_right _ _
   · simp only [hcut]
     have e (t : ℝ≥0) (ω : Ω) : driftPath (fun s ω ↦ (Set.Ioc 0 T).indicator
-        (fun s ↦ C s ω i j) s) t ω = driftPath (fun s ω ↦ C s ω i j) (min t T) ω :=
-      driftPath_beforeStop (fun _ ↦ T) (fun x ↦ C x.1 x.2 i j) t ω
+        (fun s ↦ C s ω i j) s) t ω = driftPath (fun s ω ↦ C s ω i j) (min t T) ω := by
+      simpa only [cutIoc_coe_apply] using
+        driftPath_cutIoc (fun _ ↦ T) (fun x ↦ C x.1 x.2 i j) t ω
     simp only [e]
     exact h.covariation i j
 

@@ -186,7 +186,7 @@ theorem hasC12On_value (hU : ∀ z > 0, HasDerivAt U (z ^ (-γ)) z) (κ T : ℝ)
       (by fun_prop))
   · have h : HasDerivAt (fun s ↦ Real.exp (κ * (T - s))) (Real.exp (κ * (T - p.1)) * -κ) p.1 := by
       simpa using (((hasDerivAt_id' p.1).const_sub T).const_mul κ).exp
-    exact (hU _ (hpos hp)).comp p.1 (h.const_mul p.2)
+    exact (hU _ (hpos (interior_subset hp))).comp p.1 (h.const_mul p.2)
   · have h := (hU _ (hpos hp)).comp p.2 ((hasDerivAt_id' p.2).mul_const (Real.exp (κ * (T - p.1))))
     simpa [derivValue, value, Function.comp_def] using h
   · have h := ((Real.hasDerivAt_rpow_const (p := -γ) (Or.inl (hpos hp).ne')).comp p.2

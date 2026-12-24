@@ -284,7 +284,8 @@ theorem _root_.Monotone.sum_sub_leftLim_le {q : ℝ≥0 → ℝ} (hq : Monotone 
 /-! ### Grids whose steps tend to `0` -/
 
 /-- Grids from `0`, increasing, whose steps on bounded intervals tend to `0` and whose last points
-tend to infinity. -/
+tend to infinity. A single grid of `[0, T]` that contains given times is an `IsGrid`, and one with a
+bound on its steps is an `IsGridOfMesh`. -/
 structure IsGridSequence (g : ℕ → ℕ → ℝ≥0) (n : ℕ → ℕ) : Prop where
   zero : ∀ m, g m 0 = 0
   mono : ∀ m, Monotone (g m)

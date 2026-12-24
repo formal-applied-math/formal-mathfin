@@ -167,7 +167,7 @@ theorem brownianUsualAmericanPut_eq_raw {K r q σ S : ℝ}
   have hI0 := integral_completion_original gaussianLimit hU0
   have hinitial :=
       classicalCandidate_initial isBrownianReal_brownian.eval_zero_ae_eq_zero K r q σ S p T
-  let θ := brownianClassicalContactRule hp hK hS T
+  let θ := brownianClassicalContactRule K S hp T
   have hreward := integral_completion_original gaussianLimit
     (putReward_measurable measurable_brownian_uncurry K r q σ S
         θ.measurable_time).stronglyMeasurable

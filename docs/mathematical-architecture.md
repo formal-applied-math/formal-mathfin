@@ -116,6 +116,15 @@ filtration is an Itô integral, which is completeness.
   is Föllmer's formula for almost every path (`HasCovariationAlong.ito_formula`), which contains no
   probability. The formula for continuous semimartingales and the one for a state driven by
   finitely many Brownian motions (`ito_formula_localState_c12`) follow from the same source.
+* The two integrals agree. For a Brownian motion with continuous paths, the Itô integral
+  `localItoMod`, built from the isometry, is the integral against the Brownian motion as a
+  semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
+  `Probability/Martingales/Semimartingale/BrownianIntegral.lean`), for a predictable locally bounded
+  integrand that is square integrable in time on every path.
+* An Itô process is a process with an Itô differential, `HasItoDifferential`
+  (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`). On `[0, T]` it agrees with a continuous
+  semimartingale (`HasItoDifferential.exists_isSemimartingaleDecomposition`), so the integral and the
+  formula above apply to it.
 
 Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the

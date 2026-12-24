@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.ClassicalCandidate
 public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.ContinuousBoundaryProblem
 
@@ -123,22 +123,24 @@ theorem classicalGap_terminal (hp : PutEnvelope p)
     classicalGap W K r q σ S p T T ω = 0 := by
   simp only [classicalGap,classicalCandidate_maturity hp W hK hS,frozenPutReward,min_self,sub_self]
 
-/-- The rule that exercises at the first zero of `classicalGap`, admissible by
-`firstContactRule`. -/
-noncomputable def classicalContactRule (r q σ : ℝ) (hp : PutEnvelope p)
-    (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
-    (hK : 0 < K) (hS : 0 < S) (T : ℝ≥0) : StoppingRule 𝓕 T :=
-  firstContactRule (Z := classicalGap W K r q σ S p T)
-    (classicalGap_adapted hp hadapt T) (classicalGap_continuous hp hpaths T)
-    (classicalGap_nonneg hp hK hS T) T (classicalGap_terminal hp hK hS T)
+/-- The rule that exercises at the first zero of `classicalGap`, capped at `T`: the exit of the
+gap from `{0}ᶜ`. For `0 < K` and `0 < S` the gap vanishes at `T`, so the rule stops at a zero
+(`classicalContactRule_gap`). -/
+noncomputable def classicalContactRule (K r q σ S : ℝ) (hp : PutEnvelope p)
+    (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω)) (T : ℝ≥0) :
+    StoppingRule 𝓕 T :=
+  exitRule (X := classicalGap W K r q σ S p T) (V := {0}ᶜ) isOpen_compl_singleton
+    (classicalGap_adapted hp hadapt T) (classicalGap_continuous hp hpaths T) T
 
 theorem classicalContactRule_gap (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) (T : ℝ≥0) (ω : Ω) :
     classicalGap W K r q σ S p T
-      ((classicalContactRule r q σ hp hadapt hpaths hK hS T).time ω) ω = 0 :=
-  (firstContactTime_mem (classicalGap_continuous (r := r) (q := q) (σ := σ) hp hpaths T)
-    (classicalGap_terminal hp hK hS T) ω).2
+      ((classicalContactRule K r q σ S hp hadapt hpaths T).time ω) ω = 0 :=
+  mem_singleton_iff.1 <| notMem_compl_iff.1 <|
+    notMem_exitCap (T := T) (X := classicalGap W K r q σ S p T) (V := {0}ᶜ) isOpen_compl_singleton
+      (classicalGap_continuous hp hpaths T ω)
+      (notMem_compl_iff.2 (mem_singleton_iff.2 (classicalGap_terminal hp hK hS T ω)))
 
 omit [MeasurableSpace Ω] in
 private theorem candidate_eq_putReward_of_gap {T : ℝ≥0} (θ : Ω → ℝ≥0) (ω : Ω)
@@ -153,9 +155,9 @@ private theorem candidate_eq_putReward_of_gap {T : ℝ≥0} (θ : Ω → ℝ≥0
 theorem classicalContactRule_contact (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) (T : ℝ≥0) (ω : Ω) :
-    let θ := classicalContactRule r q σ hp hadapt hpaths hK hS T
+    let θ := classicalContactRule K r q σ S hp hadapt hpaths T
     classicalCandidate W K r q σ S p T (θ.time ω) ω = putReward W K r q σ S θ.time ω := by
-  let θ := classicalContactRule r q σ hp hadapt hpaths hK hS T
+  let θ := classicalContactRule K r q σ S hp hadapt hpaths T
   exact candidate_eq_putReward_of_gap θ.time ω (θ.le_horizon ω)
     (classicalContactRule_gap hp hadapt hpaths hK hS T ω)
 
@@ -182,16 +184,16 @@ theorem classicalGap_zero_iff (hp : ContinuousBoundaryPutSolution k h p b)
 theorem classicalContactRule_gap_pos (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) {T t : ℝ≥0} (ω : Ω)
-    (ht : t < (classicalContactRule r q σ hp hadapt hpaths hK hS T).time ω) :
+    (ht : t < (classicalContactRule K r q σ S hp hadapt hpaths T).time ω) :
     0 < classicalGap W K r q σ S p T t ω :=
-  firstContactTime_pos_before (classicalGap_continuous (r := r) (q := q) (σ := σ) hp hpaths T)
-    (classicalGap_nonneg hp hK hS T) (classicalGap_terminal hp hK hS T) ω ht
+  (classicalGap_nonneg hp hK hS T t ω).lt_of_ne' <| mem_compl_singleton_iff.1 <|
+    mem_of_lt_exitCap (T := T) (X := classicalGap W K r q σ S p T) (V := {0}ᶜ) ht
 
 /-- Before first contact the discounted price strictly exceeds the discounted payoff. -/
 theorem classicalContactRule_reward_lt (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) {T t : ℝ≥0} (ω : Ω)
-    (ht : t < (classicalContactRule r q σ hp hadapt hpaths hK hS T).time ω) :
+    (ht : t < (classicalContactRule K r q σ S hp hadapt hpaths T).time ω) :
     frozenPutReward W K r q σ S T t ω < classicalCandidate W K r q σ S p T t ω :=
   sub_pos.mp (classicalContactRule_gap_pos hp hadapt hpaths hK hS ω ht)
 
@@ -199,7 +201,7 @@ theorem classicalContactRule_reward_lt (hp : PutEnvelope p)
 theorem classicalContactRule_price_eq (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) (T : ℝ≥0) (ω : Ω) :
-    let θ := classicalContactRule r q σ hp hadapt hpaths hK hS T
+    let θ := classicalContactRule K r q σ S hp hadapt hpaths T
     p (classicalLogSpot W K r q σ S (θ.time ω) ω) (σ^2/2*((T : ℝ)-(θ.time ω : ℝ))) =
       putPayoff (classicalLogSpot W K r q σ S (θ.time ω) ω) := by
   intro θ
@@ -212,11 +214,11 @@ theorem classicalContactRule_price_eq (hp : PutEnvelope p)
 theorem classicalContactRule_payoff_lt (hp : PutEnvelope p)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) {T t : ℝ≥0} (ω : Ω)
-    (ht : t < (classicalContactRule r q σ hp hadapt hpaths hK hS T).time ω) :
+    (ht : t < (classicalContactRule K r q σ S hp hadapt hpaths T).time ω) :
     t < T ∧ putPayoff (classicalLogSpot W K r q σ S t ω) <
       p (classicalLogSpot W K r q σ S t ω) (σ^2/2*((T : ℝ)-(t : ℝ))) := by
   have htT : t < T := ht.trans_le
-    ((classicalContactRule r q σ hp hadapt hpaths hK hS T).le_horizon ω)
+    ((classicalContactRule K r q σ S hp hadapt hpaths T).le_horizon ω)
   have hpos := classicalContactRule_gap_pos hp hadapt hpaths hK hS ω ht
   rw [classicalGap_eq hK hS htT.le] at hpos
   exact ⟨htT,sub_pos.mp ((mul_pos_iff_of_pos_left hK).mp
@@ -225,8 +227,7 @@ theorem classicalContactRule_payoff_lt (hp : PutEnvelope p)
 theorem classicalContactRule_continuation (hp : ContinuousBoundaryPutSolution k h p b)
     (hadapt : Adapted 𝓕 W) (hpaths : ∀ ω, Continuous (fun t => W t ω))
     (hK : 0 < K) (hS : 0 < S) (hσ : 0 < σ) {T t : ℝ≥0} (ω : Ω)
-    (ht : t < (classicalContactRule r q σ hp.toPutEnvelope hadapt hpaths
-      hK hS T).time ω) :
+    (ht : t < (classicalContactRule K r q σ S hp.toPutEnvelope hadapt hpaths T).time ω) :
     t < T ∧ b (σ^2/2*((T : ℝ)-(t : ℝ))) < classicalLogSpot W K r q σ S t ω := by
   obtain ⟨htT,hlt⟩ := classicalContactRule_payoff_lt hp.toPutEnvelope hadapt hpaths hK hS ω ht
   refine ⟨htT,lt_of_not_ge fun hx => hlt.ne' ?_⟩
@@ -242,11 +243,11 @@ theorem classical_price_eq_value_of_contact_verification
     (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S)
     (hsuper : Supermartingale (classicalCandidate W K r q σ S p T) 𝓕 P)
     (hmart : Martingale (fun t ω => classicalCandidate W K r q σ S p T
-      (min t ((classicalContactRule r q σ hp hadapt hpaths hK hS T).time ω)) ω)
+      (min t ((classicalContactRule K r q σ S hp hadapt hpaths T).time ω)) ω)
           𝓕 P) :
     americanPutValue P 𝓕 W K r q σ S T = K*p (Real.log (S/K)) (σ^2/2*(T : ℝ)) :=
   classical_price_eq_value_of_verification hp hW hpaths hzero hK hr hS hsuper
-    (classicalContactRule r q σ hp hadapt hpaths hK hS T)
+    (classicalContactRule K r q σ S hp hadapt hpaths T)
     (Filter.Eventually.of_forall (classicalContactRule_contact hp hadapt hpaths hK hS T)) hmart
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -761,9 +761,9 @@ private theorem IsLocalBracket.measure_exists_le_abs_stochInt_le
   have hBσ : ∀ᵐ ω ∂P, ∀ t, hAi.pathIntegral (cutIoc σ φ * cutIoc σ φ) t ω ≤ δ := by
     have e : cutIoc σ φ * cutIoc σ φ = cutIoc σ (φ * φ) := by
       funext z
-      by_cases hz : z ∈ {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ σ z.2}
-      · simp only [cutIoc, Pi.mul_apply, indicator_of_mem hz]
-      · simp only [cutIoc, Pi.mul_apply, indicator_of_notMem hz, mul_zero]
+      by_cases hz : z ∈ stochIoc 0 σ
+      · simp only [Pi.mul_apply, cutIoc_of_mem hz]
+      · simp only [Pi.mul_apply, cutIoc_of_notMem hz, mul_zero]
     filter_upwards [hJ.ae_eq_stieltjes hAv (hψ.mul hψ) (hψb.mul hψb),
       hJ.stoppedProcess_ae_eq hσ hφ2 hφ2b, hJ.zero_ae_eq hφ2 hφ2b,
       hJ.ae_continuous (.of_forall hA.continuous) hφ2 hφ2b] with ω h1 h2 h3 h4 t
