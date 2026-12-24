@@ -54,7 +54,8 @@ verification theorem use: dominated convergence, the martingale case, stopping, 
   limit of continuous adapted processes with the same bound.
 * `exists_subseq_tendstoUniformlyOn_localItoMod`: dominated convergence for the local integral.
 * `integrable_localItoMod`, `integral_localItoMod_eq_zero`: for an integrand in `L²(dt ⊗ P)` the
-  local integral is integrable with mean zero.
+  local integral is integrable with mean zero. `integrable_sum_localItoMod` and
+  `integral_sum_localItoMod_eq_zero` are the same for all noise terms of a system together.
 * `localItoMod_stop`, `localItoMod_indicator_Ioi`: the integral stopped at a stopping time, and
   started at a later time.
 
@@ -339,6 +340,32 @@ theorem integral_localItoMod_eq_zero (hB : IsFilteredPreBrownian B ℱ μ)
     ∫ ω, localItoMod hB hσ T ω ∂μ = 0 :=
   (integral_congr_ae (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h)).trans
     (integral_itoProcessCLM hB _)
+
+section Sum
+
+variable {ι J : Type*} [Fintype ι] [Fintype J] {W : J → ℝ≥0 → Ω → ℝ}
+  (hW : ∀ j, IsFilteredPreBrownian (W j) ℱ μ) (hWc : ∀ j ω, Continuous fun t ↦ W j t ω)
+  {σ : ι → J → ℝ≥0 → Ω → ℝ} (hσ : ∀ i j, PathwiseSquareIntegrable ℱ T (σ i j))
+  (h : ∀ i j, MemLp (Function.uncurry (σ i j)) 2 (trimMeasureT (μ := μ) T ℱ))
+include hWc h
+
+/-- The noise terms of a system with integrands in `L²(dt ⊗ P)` have an integrable sum. -/
+theorem integrable_sum_localItoMod :
+    Integrable (fun ω ↦ ∑ i, ∑ j, localItoMod (hW j) (hσ i j) T ω) μ :=
+  integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
+    integrable_localItoMod (hW j) (hWc j) (hσ i j) (h i j)
+
+/-- The noise terms of a system with integrands in `L²(dt ⊗ P)` have a sum of mean zero. -/
+theorem integral_sum_localItoMod_eq_zero :
+    ∫ ω, ∑ i, ∑ j, localItoMod (hW j) (hσ i j) T ω ∂μ = 0 := by
+  have hi (i : ι) (j : J) := integrable_localItoMod (hW j) (hWc j) (hσ i j) (h i j)
+  rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hi i j]
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  rw [integral_finsetSum _ fun j _ ↦ hi i j]
+  exact Finset.sum_eq_zero fun j _ ↦
+    integral_localItoMod_eq_zero (hW j) (hWc j) (hσ i j) (h i j)
+
+end Sum
 
 /-- Let finitely many sequences of integrands, each with its own driver, be dominated by elements of
 `L²(dt ⊗ P)` and converge for almost every path and time. Then the sums of their integrals converge

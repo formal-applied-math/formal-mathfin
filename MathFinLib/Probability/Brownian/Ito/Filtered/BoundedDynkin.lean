@@ -159,9 +159,6 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
       rw [norm_mul]
       exact mul_le_mul (hF.abs_pd_le i _) (h s hs i j) (norm_nonneg _) hF.nonneg₁
-  have hM (i : ι) (j : J) := integrable_localItoMod (hB.filtered j) (hBc j) (hg i j) (hL2 i j)
-  have hM0 (i : ι) (j : J) := integral_localItoMod_eq_zero (hB.filtered j) (hBc j) (hg i j)
-    (hL2 i j)
   -- Itô's formula
   have hito := ito_formula_predictable hB hBc isOpen_univ
     (HasC12On.of_contDiffOn isOpen_univ hF.contDiff.contDiffOn) hy
@@ -196,17 +193,12 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
   have hG : Integrable (fun ω ↦ ∫ s, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) F (fun i ↦ X i s ω) ∂timeMeasureT T) μ :=
     hint.integral_prod_right
-  have hN : Integrable (fun ω ↦ ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) T ω) μ :=
-    integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hM i j
-  have hN0 : ∫ ω, ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) T ω ∂μ = 0 := by
-    rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hM i j]
-    refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [integral_finsetSum _ fun j _ ↦ hM i j]
-    exact Finset.sum_eq_zero fun j _ ↦ hM0 i j
   rw [heq T le_rfl, heq 0 zero_le, ← integral_congr_ae hgen, integral_prod_symm _ hint,
     integral_congr_ae hpath, integral_add (f := fun ω ↦ F (fun i ↦ X i 0 ω) + ∫ s, generator
       (fun i ↦ a i s ω) (fun i k ↦ ∑ m, b i m s ω * b k m s ω) F (fun i ↦ X i s ω)
-        ∂timeMeasureT T) ((hFi 0 zero_le).add hG) hN, hN0, add_zero,
+        ∂timeMeasureT T) ((hFi 0 zero_le).add hG)
+      (integrable_sum_localItoMod hB.filtered hBc hg hL2),
+    integral_sum_localItoMod_eq_zero hB.filtered hBc hg hL2, add_zero,
     integral_add (hFi 0 zero_le) hG]
 
 end MathFinLib.FilteredIto.CommonIto
