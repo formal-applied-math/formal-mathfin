@@ -1408,8 +1408,10 @@ for the completed filtration `𝓖₊`. The theorem does not cover rewards that 
 only. For those a second preprint of Liu (22 December 2026, Theorem 1.1) states a counterexample. The
 horizon is finite. The conditions on the family are hypotheses. They are proved for one law, for all
 martingale laws, and for shifted laws on a space with a concatenation and a shift that satisfy five
-rules. These rules are not checked for the Skorokhod space, and the family of the semimartingale
-laws with prescribed characteristics (a volatility between two bounds) is not constructed.
+rules. The space of the continuous paths that start at zero satisfies them
+(`Concatenation.startedPath`). They are not checked for the Skorokhod space, and the family of the
+semimartingale laws with prescribed characteristics (a volatility between two bounds) is not
+constructed.
 
 This is the aggregation half of MF-OP-010. The superhedging duality is not in Lean. Liu's first
 preprint states it for saturated families of σ-martingale measures with dominating diffusion

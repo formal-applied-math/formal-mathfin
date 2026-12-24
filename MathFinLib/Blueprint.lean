@@ -6266,8 +6266,8 @@ attribute [blueprint "def:conditional-laws"
   after Nutz and van Handel. No law need dominate $\mathcal P$. A conditional law is a law on the
   whole space that is carried by the paths with the given past, so laws are pasted as mixtures.
   Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), for a concatenation
-  and a shift that satisfy five rules; no path space is shown to satisfy them here. One law is such a
-  family too (`ConditionalLaws.ofMeasure`). -/)]
+  and a shift that satisfy five rules; the space of the continuous paths that start at zero does
+  (`Concatenation.startedPath`). One law is such a family too (`ConditionalLaws.ofMeasure`). -/)]
   MathFinLib.ConditionalLaws
 
 attribute [blueprint "def:all-martingale-laws"
