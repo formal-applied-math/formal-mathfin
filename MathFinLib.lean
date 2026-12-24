@@ -514,9 +514,16 @@ public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralRu
 public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralCriteria
 public import MathFinLib.Probability.Analysis.MeasurableSubspaceField
 public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed
+-- integrators are semimartingales (Bichteler-Dellacherie), quasimartingales (Rao)
+public import MathFinLib.Probability.Martingales.Semimartingale.LocalSemimartingale
+public import MathFinLib.Probability.Martingales.Semimartingale.BoundedInProbability
+public import MathFinLib.Probability.Martingales.Semimartingale.MeanVariation
+public import MathFinLib.Probability.Martingales.Semimartingale.QuasimartingaleDecomposition
+public import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellacherie
 -- predictable compensators and special semimartingales
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.Compensator
+public import MathFinLib.Probability.Martingales.Semimartingale.Special
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.StochasticIntegral
