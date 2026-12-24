@@ -148,7 +148,8 @@ private lemma counting_eq {ω : Ω} (hω : ω ∈ N.finiteJumps A) (t : ℝ≥0)
 
 private lemma compensatedProcess_eq {ω : Ω} (hω : ω ∈ N.finiteJumps A) (t : ℝ≥0) :
     N.compensatedProcess A t ω = N.counting A t ω - (ν A).toReal * t := by
-  rw [compensatedProcess, compensated, referenceIntensity_box_toReal le_rfl t.coe_nonneg, counting_eq hω]
+  rw [compensatedProcess, compensated, referenceIntensity_box_toReal le_rfl t.coe_nonneg,
+    counting_eq hω]
   ring
 
 /-- The count of the jumps up to `t` with a mark in `A` is known at the time `t`. -/
