@@ -1,59 +1,60 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Models.Rates.CIRRiccati
 public import MathFinLib.Models.Rates.ShortRateMarket
-public import MathFinLib.Models.StochVol.Heston.CIRStrong
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
+public import MathFinLib.Probability.Analysis.CondExpAgree
+public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
+public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
 
 /-!
 # The bond price of the Cox–Ingersoll–Ross short rate
 
-For the strong solution `V` of `dV = κ(θ − V) dt + ξ √V dB`, `V₀ = v₀`, with `κ, θ, v₀ ≥ 0` and
-`ξ ≠ 0`, the affine formula of `Models/Rates/CIRRiccati.lean` is the bond price:
+The Cox–Ingersoll–Ross short rate is the square-root diffusion `dV = κ(θ − V) dt + ξ √V dB`
+(`IsSquareRootDiffusion`). With `κθ ≥ 0`, a start `v₀ ≥ 0` and `ξ ≠ 0`, the affine formula of
+`Models/Rates/CIRRiccati.lean` is the bond price:
 
 `𝔼[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀)`   (`cirBondPrice_eq`),
 
-and at a later time, for the information `𝓕_t` of the Brownian motion,
+and at a later time, for the information `ℱ_t`,
 
-`𝔼[exp(−∫₀ᵀ V_s ds) | 𝓕_t] = exp(−∫₀ᵗ V_s ds) · exp(A(T − t) − B(T − t) V_t)`
+`𝔼[exp(−∫₀ᵀ V_s ds) | ℱ_t] = exp(−∫₀ᵗ V_s ds) · exp(A(T − t) − B(T − t) V_t)`
 (`cirBondPrice_condExp`).
+
+The filtration is any one for which the driving processes are independent Brownian motions. The rate
+may be driven by several of them, as `√V ∑ⱼ βⱼ dBʲ`; the price depends on `ξ² = ∑ⱼ βⱼ²` only.
+
+The proof is the exponential-affine transform (`HasItoDifferential.condExp_exp_affine`) with the
+coefficients `A(T − t)` and `−B(T − t)`, whose Riccati equations are `hasDerivAt_cirBond_riccati`.
 
 ## The boundary at zero
 
 The Feller condition `ξ² ≤ 2κθ` is not assumed: `V` may reach `0`, and with `θ = 0` it stays there.
-The proof is the Feynman–Kac formula with the rate `c(v) = v` on the state space `[0, ∞)`
-(`CommonIto.condExp_discounted_eq_of_pde`). The bond function solves its equation at every `v ≥ 0`,
-the boundary included, and it is a smooth function on the whole line, so Itô's formula holds for it
-through every visit of `V` to `0`. The state space matters in two places: `(ξ√v)² = ξ² v` holds for
-`v ≥ 0` only, and `exp(A − B v)` is bounded for `v ≥ 0` only.
+The bond function is smooth on the whole line, so Itô's formula holds for it through every visit of
+`V` to `0`. The sign of `V` matters in two places: `(ξ√v)² = ξ² v` holds for `v ≥ 0` only, and
+`exp(A − B v)` is bounded for `v ≥ 0` only.
 
 ## Where the hypotheses are used
 
-`κ, θ, v₀ ≥ 0` give `V ≥ 0`; the conditional formula `condExp_exp_neg_driftPath_cir` needs nothing
-else of them, so it holds for every nonnegative Itô process with these coefficients, on every
-filtration for which `B` is a Brownian motion. `ξ ≠ 0` is needed for the formula: `A(T)` has `ξ²`
+`κθ ≥ 0` and a nonnegative start give `V ≥ 0`. `ξ ≠ 0` is needed for the formula: `A(T)` has `ξ²`
 in the denominator. At `ξ = 0` the rate is deterministic, and with Mathlib's `x / 0 = 0` the
 formula gives `1` for `v₀ = 0`, `κ, θ > 0`, where the bond is worth less than `1`
 (`cirBondFormula_junk_at_zero_vol`).
 
 ## Main results
 
-* `condExp_exp_neg_driftPath_cir`: the conditional formula for a nonnegative Itô process with the
-  CIR coefficients.
-* `cirBondPrice_condExp`, `cirBondPrice_eq`: the formula for the strong solution, given `𝓕_t` and at
-  time `0`.
+* `cirBondPrice_condExp`, `cirBondPrice_eq`: the formula given `ℱ_t` and at time `0`.
 * `price_fixedFlows_cir`, `price_zeroCouponBond_cir`: the coupon bond and the zero-coupon bond as
   market prices in the market of the CIR short rate.
 * `cirMarket_asset_ae_eq`: the closed form of the traded bond.
 
 The rate has to solve its equation on every horizon for a market with bonds of all maturities;
-`exists_cir_solution_all_horizons` gives such a process for all `κ, θ, v₀ ≥ 0`. The pricing measure
-is the reference measure (`Market.isPricingMeasure_ofShortRate`).
+`exists_isSquareRootDiffusion` gives such a process. The pricing measure is the reference measure
+(`Market.isPricingMeasure_ofShortRate`).
 
 ## References
 
@@ -72,177 +73,135 @@ Feller condition, Feynman–Kac formula, MSC 91G30, MSC 60H30, MSC 60J60, JEL E4
 namespace MathFinLib.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.AdaptedDrift MathFinLib.Contracts MathFinLib.FilteredIto MathFinLib.Heston
-open MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.AdaptedDrift MathFinLib.Contracts
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} {V : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
+  {κ θ ξ : ℝ} {β : J → ℝ} {V : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+  (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hβ : ∑ j, β j ^ 2 = ξ ^ 2) (hξ : ξ ≠ 0)
+  (hκθ : 0 ≤ κ * θ)
+include hBc hβ hξ hκθ
 
-/-! ### The conditional discount factor -/
+/-! ### The bond price -/
 
-/-- **The conditional discount factor of a CIR rate**, for every filtration `ℱ` for which `B` is a
-Brownian motion: if `V` is an Itô process on `[0, T]` with drift `κ(θ − V)` and diffusion `ξ√V`,
-started from an initial value known at time `0`, almost surely nonnegative, and `ξ ≠ 0`, then for
-`t ≤ T`, `𝔼[exp(−∫₀ᵀ V) | ℱ_t] = exp(−∫₀ᵗ V) · exp(A(T − t) − B(T − t) V_t)` almost surely. No sign
-of `κ` or `θ` and no Feller condition is asked for. -/
-theorem condExp_exp_neg_driftPath_cir {ℱ : Filtration ℝ≥0 mΩ}
-    {hP : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ} (hBc : ∀ ω, Continuous fun t ↦ B t ω)
-    (p : Parameters) (hξ : p.xi ≠ 0) {x : Ω → ℝ} (hx : Measurable[ℱ 0] x)
-    {φ : Unit → Unit → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hV : ItoProc hP T (fun _ : Unit ↦ V) (fun _ ↦ x) (fun _ s ω ↦ cirDrift p (V s ω))
-      (fun _ _ s ω ↦ cirDiffusion p (V s ω)) φ)
-    (h0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V t ω) {t : ℝ≥0} (ht : t ≤ T) :
-    μ[fun ω ↦ Real.exp (-driftPath V T ω) | ℱ t] =ᵐ[μ] fun ω ↦ Real.exp (-driftPath V t ω)
-      * cirBondFormula p.kappa p.theta p.xi (V t ω) (T - t : ℝ≥0) := by
-  set A := cirBondA p.kappa p.theta p.xi with hAdef
-  set L := cirBondB p.kappa p.xi with hLdef
-  have hA (s : ℝ) : HasDerivAt A (-(p.kappa * p.theta) * L s) s :=
-    (hasDerivAt_cirBond_riccati _ _ hξ s).2
-  have hL (s : ℝ) : HasDerivAt L (1 - p.kappa * L s - p.xi ^ 2 / 2 * L s ^ 2) s :=
-    (hasDerivAt_cirBond_riccati p.kappa p.theta hξ s).1
-  have hAc : Continuous A := continuous_iff_continuousAt.2 fun s ↦ (hA s).continuousAt
-  have hLc : Continuous L := continuous_iff_continuousAt.2 fun s ↦ (hL s).continuousAt
-  -- the bond function in calendar time
-  let u : ℝ × ℝ → ℝ := fun z ↦ Real.exp (A (T - z.1) - L (T - z.1) * z.2)
-  have huc : Continuous u := by fun_prop
-  have hsub (z : ℝ × ℝ) : HasDerivAt (fun s : ℝ ↦ (T : ℝ) - s) (-1) z.1 :=
-    (hasDerivAt_id z.1).const_sub _
-  have hu_x (z : ℝ × ℝ) : HasDerivAt (fun y ↦ u (z.1, y)) (-L (T - z.1) * u z) z.2 :=
-    (((hasDerivAt_id z.2).const_mul (L (T - z.1))).const_sub (A (T - z.1))).exp.congr_deriv
-      (by simp only [id, u]; ring)
-  -- the loading is nonnegative before the horizon, so the function is bounded on `[0, ∞)`
+/-- **The CIR bond price at time `t`.** Let `V` solve `dV = κ(θ − V) dt + √V ∑ⱼ βⱼ dBʲ` on `[0, T]`
+from a start that is almost surely nonnegative, with `κθ ≥ 0` and `∑ⱼ βⱼ² = ξ² ≠ 0`. For `t ≤ T`,
+`𝔼[exp(−∫₀ᵀ V) | ℱ_t] = exp(−∫₀ᵗ V) · exp(A(T − t) − B(T − t) V_t)` almost surely: the price at `t`
+of one unit paid at `T` is `cirBondFormula κ θ ξ V_t (T − t)`. The Feller condition is not needed.
+The measure is read as the pricing measure. -/
+theorem cirBondPrice_condExp {y : Ω → ℝ} (hV : IsSquareRootDiffusion hB κ θ β T y V)
+    (hy : ∀ᵐ ω ∂μ, 0 ≤ y ω) {t : ℝ≥0} (ht : t ≤ T) :
+    μ[fun ω ↦ Real.exp (-driftPath V T ω) | ℱ t] =ᵐ[μ] fun ω ↦
+      Real.exp (-driftPath V t ω) * cirBondFormula κ θ ξ (V t ω) (T - t : ℝ≥0) := by
+  have hA (s : ℝ) : HasDerivAt (cirBondA κ θ ξ) (-(κ * θ) * cirBondB κ ξ s) s :=
+    (hasDerivAt_cirBond_riccati κ θ hξ s).2
+  have hL (s : ℝ) : HasDerivAt (cirBondB κ ξ)
+      (1 - κ * cirBondB κ ξ s - ξ ^ 2 / 2 * cirBondB κ ξ s ^ 2) s :=
+    (hasDerivAt_cirBond_riccati κ θ hξ s).1
+  have hAc : Continuous (cirBondA κ θ ξ) :=
+    continuous_iff_continuousAt.2 fun s ↦ (hA s).continuousAt
+  have hLc : Continuous (cirBondB κ ξ) :=
+    continuous_iff_continuousAt.2 fun s ↦ (hL s).continuousAt
+  have hAT : Continuous fun s : ℝ ↦ cirBondA κ θ ξ (T - s) := by fun_prop
+  have hLT : Continuous fun s : ℝ ↦ -cirBondB κ ξ (T - s) := by fun_prop
+  have hsub (s : ℝ) : HasDerivAt (fun r : ℝ ↦ (T : ℝ) - r) (-1) s := (hasDerivAt_id s).const_sub _
   obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
     hAc.continuousOn
-  have h := condExp_discounted_eq_of_pde (S := Ici 0) (K := 0) (C := Real.exp C) (u := u)
-    (u_t := fun z ↦ (p.kappa * p.theta * L (T - z.1)
-      + (1 - p.kappa * L (T - z.1) - p.xi ^ 2 / 2 * L (T - z.1) ^ 2) * z.2) * u z)
-    (u_x := fun z ↦ -L (T - z.1) * u z) (u_xx := fun z ↦ L (T - z.1) ^ 2 * u z)
-    hBc (lipschitzWith_cirDrift p).continuous (continuous_cirDiffusion p) continuous_id hx hV h0
-    (fun y hy ↦ neg_zero.trans_le hy)
-    (fun z _ ↦ (((hA (T - z.1)).comp z.1 (hsub z)).sub
-      (((hL (T - z.1)).comp z.1 (hsub z)).mul_const z.2)).exp.congr_deriv
-        (by simp only [Function.comp, Pi.sub_apply, u]; ring))
-    (fun z _ ↦ hu_x z)
-    (fun z _ ↦ ((hu_x z).const_mul (-L (T - z.1))).congr_deriv (by ring))
-    huc.continuousOn (by fun_prop) (by fun_prop) (by fun_prop)
-    (fun s y hs hy ↦ by
+  have h0 := hV.ae_forall_nonneg hBc hκθ hy
+  have h := HasItoDifferential.condExp_exp_affine (ι := Unit) (I := univ) (X := fun _ ↦ V)
+    (φ := fun s ↦ cirBondA κ θ ξ (T - s)) (φ' := fun s ↦ κ * θ * cirBondB κ ξ (T - s))
+    (ψ := fun _ s ↦ -cirBondB κ ξ (T - s))
+    (ψ' := fun _ s ↦ 1 - κ * cirBondB κ ξ (T - s) - ξ ^ 2 / 2 * cirBondB κ ξ (T - s) ^ 2)
+    (G := fun _ ↦ Real.exp C) hBc (fun _ ↦ hV.hasItoDifferential hBc) (fun _ t _ ↦ hV.adapted t)
+    hV.isStronglyPredictable (ae_of_all _ (hV.integrableOn T)) isOpen_univ (subset_univ _)
+    (fun s _ ↦ ((hA (T - s)).comp s (hsub s)).congr_deriv (by ring))
+    (fun _ s _ ↦ ((hL (T - s)).comp s (hsub s)).neg.congr_deriv (by ring))
+    (by fun_prop) (fun _ ↦ by fun_prop) hAT.continuousWithinAt
+    (fun _ ↦ hLT.continuousWithinAt) (by
+      filter_upwards [h0] with ω h1
+      refine ae_of_all _ fun s hs ↦ ?_
+      have h2 (j : J) : β j * √(V s ω) * (β j * √(V s ω)) = β j ^ 2 * V s ω := by
+        rw [mul_mul_mul_comm, Real.mul_self_sqrt (h1 s hs.le), sq]
+      simp only [Finset.univ_unique, Finset.sum_singleton, h2, ← Finset.sum_mul, hβ]
+      ring) (integrable_const _) (by
+      filter_upwards [h0] with ω h1 s hs
       have hs' : (s : ℝ) ≤ T := NNReal.coe_le_coe.2 hs
-      have h1 := hC (T - s) ⟨sub_nonneg.2 hs', sub_le_self _ s.coe_nonneg⟩
-      have h2 : 0 ≤ L (T - s) * y :=
-        mul_nonneg (cirBondB_nonneg _ _ (sub_nonneg.2 hs')) hy
-      rw [abs_of_pos (Real.exp_pos _)]
-      exact Real.exp_le_exp.2 (by linarith [le_abs_self (A (T - s)), Real.norm_eq_abs (A (T - s))]))
-    (fun s y _ hy ↦ by
-      simp only [id]
-      rw [cirDiffusion_sq p y hy, cirDrift]
-      ring)
-    ht
-  have huT (y : ℝ) : u (T, y) = 1 := by simp [u, hAdef, hLdef, cirBondA_zero, cirBondB_zero]
-  refine (condExp_congr_ae (ae_of_all _ fun ω ↦ ?_)).trans (h.trans (ae_of_all _ fun ω ↦ ?_))
-  · simp only [huT, mul_one]
-    rfl
-  · simp only [u, cirBondFormula, NNReal.coe_sub ht]
-    rfl
+      have h2 := hC (T - s) ⟨sub_nonneg.2 hs', sub_le_self _ s.coe_nonneg⟩
+      have h3 : 0 ≤ cirBondB κ ξ (T - s) * V s ω :=
+        mul_nonneg (cirBondB_nonneg _ _ (sub_nonneg.2 hs')) (h1 s hs)
+      have h4 : 0 ≤ driftPath V s ω :=
+        setIntegral_nonneg measurableSet_Ioc fun r hr ↦ h1 r (hr.2.trans hs)
+      rw [← Real.exp_add]
+      simp only [Finset.univ_unique, Finset.sum_singleton]
+      exact Real.exp_le_exp.2 (by linarith [(Real.le_norm_self _).trans h2])) ht
+  simp only [Finset.univ_unique, Finset.sum_singleton, sub_self, cirBondA_zero, cirBondB_zero,
+    neg_zero, zero_mul, add_zero, Real.exp_zero, mul_one, neg_mul, ← sub_eq_add_neg] at h
+  simpa only [cirBondFormula, NNReal.coe_sub ht] using h
 
-/-! ### The strong solution -/
+variable {v₀ : ℝ} (hv₀ : 0 ≤ v₀)
+include hv₀
 
-section Solution
-
-variable (hB : IsPreBrownianReal B μ) {hBm : ∀ t, Measurable (B t)}
-  (hBc : ∀ ω, Continuous fun t ↦ B t ω) {p : Parameters} (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta)
-  (hξ : p.xi ≠ 0) {v₀ : ℝ} (hv₀ : 0 ≤ v₀)
-include hB hBc hκ hθ hξ hv₀
-
-/-- **The CIR bond price at time `t`.** Let `V` be the strong solution on `[0, T]` of
-`dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`, with `κ, θ, v₀ ≥ 0` and `ξ ≠ 0`. Given the information
-`𝓕_t` of the Brownian motion, the discount factor has conditional mean
-`𝔼[exp(−∫₀ᵀ V) | 𝓕_t] = exp(−∫₀ᵗ V) · exp(A(T − t) − B(T − t) V_t)` almost surely, for `t ≤ T`:
-the price at `t` of one unit paid at `T` is `cirBondFormula κ θ ξ V_t (T − t)`. The Feller condition
-is not needed. The measure is read as the pricing measure. -/
-theorem cirBondPrice_condExp {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBm))}
-    (hV : IsLipschitzSDESolution T hBm (cirDrift p) (cirDiffusion p) v₀ V H) {t : ℝ≥0}
-    (ht : t ≤ T) :
-    μ[fun ω ↦ Real.exp (-driftPath V T ω) | natFiltration hBm t] =ᵐ[μ] fun ω ↦
-      Real.exp (-driftPath V t ω)
-        * cirBondFormula p.kappa p.theta p.xi (V t ω) (T - t : ℝ≥0) :=
-  condExp_exp_neg_driftPath_cir hBc p hξ measurable_const
-    (hV.itoProc hB hBc (lipschitzWith_cirDrift p).continuous (continuous_cirDiffusion p)
-      (cir_solution_continuousOn hB T hBm hBc p hV))
-    (cir_solution_nonneg hB T hBm hBc p hκ hθ hv₀ hV) ht
-
-/-- **The CIR bond price**: for the strong solution `V` of `dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`,
-with `κ, θ, v₀ ≥ 0` and `ξ ≠ 0`, `𝔼[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀)`. The Feller condition
-is not needed. The measure is read as the pricing measure. -/
-theorem cirBondPrice_eq {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBm))}
-    (hV : IsLipschitzSDESolution T hBm (cirDrift p) (cirDiffusion p) v₀ V H) :
-    ∫ ω, Real.exp (-driftPath V T ω) ∂μ = cirBondFormula p.kappa p.theta p.xi v₀ T := by
-  have h0 := (hV.itoProc hB hBc (lipschitzWith_cirDrift p).continuous
-    (continuous_cirDiffusion p) (cir_solution_continuousOn hB T hBm hBc p hV)).initial_ae
-      (fun _ ↦ hBc) ()
-  have h : μ[fun ω ↦ Real.exp (-driftPath V T ω) | natFiltration hBm 0]
-      =ᵐ[μ] fun _ ↦ cirBondFormula p.kappa p.theta p.xi v₀ T := by
-    filter_upwards [cirBondPrice_condExp hB hBc hκ hθ hξ hv₀ hV (zero_le : (0 : ℝ≥0) ≤ T), h0]
-      with ω h1 h2
+/-- **The CIR bond price**: `𝔼[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀)` for the solution `V` on
+`[0, T]` of `dV = κ(θ − V) dt + √V ∑ⱼ βⱼ dBʲ`, `V₀ = v₀`, with `κθ, v₀ ≥ 0` and `∑ⱼ βⱼ² = ξ² ≠ 0`.
+The Feller condition is not needed. The measure is read as the pricing measure. -/
+theorem cirBondPrice_eq (hV : IsSquareRootDiffusion hB κ θ β T (fun _ ↦ v₀) V) :
+    ∫ ω, Real.exp (-driftPath V T ω) ∂μ = cirBondFormula κ θ ξ v₀ T := by
+  have h : μ[fun ω ↦ Real.exp (-driftPath V T ω) | ℱ 0]
+      =ᵐ[μ] fun _ ↦ cirBondFormula κ θ ξ v₀ T := by
+    filter_upwards [cirBondPrice_condExp hBc hβ hξ hκθ hV (ae_of_all _ fun _ ↦ hv₀)
+      (zero_le : (0 : ℝ≥0) ≤ T), hV.zero_ae hBc] with ω h1 h2
     rw [h1, driftPath_zero, neg_zero, Real.exp_zero, one_mul, h2, tsub_zero]
-  rw [← integral_condExp ((natFiltration hBm).le 0), integral_congr_ae h, integral_const,
-    probReal_univ, one_smul]
-
-end Solution
+  exact integral_eq_of_condExp_ae_eq_const (ℱ.le 0) h
 
 /-! ### The market of the CIR short rate -/
 
 section Market
 
-variable {hBm : ∀ t, Measurable (B t)} {p : Parameters} {v₀ : ℝ} {ι : Type*} (τ : ι → ℝ≥0)
-
-variable (hB : IsPreBrownianReal B μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
-  (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : p.xi ≠ 0) (hv₀ : 0 ≤ v₀)
-  (hV : ∀ T : ℝ≥0, ∃ H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBm)),
-    IsLipschitzSDESolution T hBm (cirDrift p) (cirDiffusion p) v₀ V H)
-include hB hBc hκ hθ hξ hv₀ hV
+variable {ι : Type*} (τ : ι → ℝ≥0)
+  (hV : ∀ T, IsSquareRootDiffusion hB κ θ β T (fun _ ↦ v₀) V)
+include hV
 
 /-- **A coupon bond in the CIR model is a market price**: in the market of the CIR short rate, whose
 numéraire is the bank account `exp ∫₀ᵗ V` and whose assets are zero-coupon bonds of maturities `τ`,
 the schedule paying `cᵢ` at `tᵢ` is worth `∑ exp(A(tᵢ) − B(tᵢ) v₀) cᵢ`. `V` solves the equation on
-every horizon (`exists_cir_solution_all_horizons`), and the reference measure is the pricing measure
+every horizon (`exists_isSquareRootDiffusion`), and the reference measure is the pricing measure
 (`Market.isPricingMeasure_ofShortRate`). -/
 theorem price_fixedFlows_cir (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
-    (Market.ofShortRate μ (natFiltration hBm) (driftPath V) τ).price μ (fixedFlows t c n)
-      = ∑ i ∈ Finset.range n, cirBondFormula p.kappa p.theta p.xi v₀ (t i) * c i :=
-  Market.price_fixedFlows_ofShortRate μ (natFiltration hBm) _ τ
+    (Market.ofShortRate μ ℱ (driftPath V) τ).price μ (fixedFlows t c n)
+      = ∑ i ∈ Finset.range n, cirBondFormula κ θ ξ v₀ (t i) * c i :=
+  Market.price_fixedFlows_ofShortRate μ ℱ _ τ
     (fun s ↦ (stronglyAdapted_driftPath_of_isStronglyProgressive
-      (hV s).choose_spec.predictable.isStronglyProgressive s).aestronglyMeasurable)
-    (fun s ↦ (hV s).choose_spec.integrable_driftPath) (ae_of_all _ fun ω ↦ driftPath_zero V ω)
-    t c n (P := fun s ↦ cirBondFormula p.kappa p.theta p.xi v₀ s)
-    (fun i _ ↦ cirBondPrice_eq hB hBc hκ hθ hξ hv₀ (hV (t i)).choose_spec)
-    fun _ _ ↦ (Real.exp_pos _).ne'
+      (hV s).isStronglyPredictable.isStronglyProgressive s).aestronglyMeasurable)
+    (fun s ↦ (hV s).integrable_driftPath hBc (memLp_const v₀) le_rfl)
+    (ae_of_all _ fun ω ↦ driftPath_zero V ω) t c n (P := fun s ↦ cirBondFormula κ θ ξ v₀ s)
+    (fun i _ ↦ cirBondPrice_eq hBc hβ hξ hκθ hv₀ (hV (t i))) fun _ _ ↦ (Real.exp_pos _).ne'
 
 /-- **The market price of one unit paid at `T` is the CIR bond price** `exp(A(T) − B(T) v₀)`, in the
 market of the CIR short rate and under its pricing measure. -/
 theorem price_zeroCouponBond_cir (T : ℝ≥0) :
-    (Market.ofShortRate μ (natFiltration hBm) (driftPath V) τ).price μ (zeroCouponBond T)
-      = cirBondFormula p.kappa p.theta p.xi v₀ T := by
-  rw [← cirBondPrice_eq hB hBc hκ hθ hξ hv₀ (hV T).choose_spec, Market.price_contract,
-    Contract.value_pay]
+    (Market.ofShortRate μ ℱ (driftPath V) τ).price μ (zeroCouponBond T)
+      = cirBondFormula κ θ ξ v₀ T := by
+  rw [← cirBondPrice_eq hBc hβ hξ hκθ hv₀ (hV T), Market.price_contract, Contract.value_pay]
   simp [Payoff.eval, Market.deflator, Market.ofShortRate, driftPath_zero,
-    (hV 0).choose_spec.condExp_driftPath, (hV T).choose_spec.condExp_driftPath, Real.exp_neg]
+    (hV 0).condExp_driftPath hBc (memLp_const v₀) le_rfl,
+    (hV T).condExp_driftPath hBc (memLp_const v₀) le_rfl, Real.exp_neg]
 
 /-- **The closed form of the traded bond**: in the market of the CIR short rate the bond of maturity
 `τᵢ` is worth `exp(A(τᵢ − t) − B(τᵢ − t) V_t)` at `t ≤ τᵢ`, and afterwards its proceeds are held in
 the bank account: with `s = t ∧ τᵢ`, almost surely the asset at `t` is
 `exp(∫ₛᵗ V) · exp(A(τᵢ − s) − B(τᵢ − s) Vₛ)`. -/
 theorem cirMarket_asset_ae_eq (i : ι) (t : ℝ≥0) :
-    (Market.ofShortRate μ (natFiltration hBm) (driftPath V) τ).asset i t =ᵐ[μ] fun ω ↦
+    (Market.ofShortRate μ ℱ (driftPath V) τ).asset i t =ᵐ[μ] fun ω ↦
       Real.exp (driftPath V t ω - driftPath V (min t (τ i)) ω)
-        * cirBondFormula p.kappa p.theta p.xi (V (min t (τ i)) ω) (τ i - min t (τ i) : ℝ≥0) := by
-  filter_upwards [cirBondPrice_condExp hB hBc hκ hθ hξ hv₀ (hV (τ i)).choose_spec
+        * cirBondFormula κ θ ξ (V (min t (τ i)) ω) (τ i - min t (τ i) : ℝ≥0) := by
+  filter_upwards [cirBondPrice_condExp hBc hβ hξ hκθ (hV (τ i)) (ae_of_all _ fun _ ↦ hv₀)
     (min_le_right t (τ i))] with ω h
-  change Real.exp (μ[driftPath V t | natFiltration hBm t] ω)
-    * (μ[fun ω ↦ Real.exp (-driftPath V (τ i) ω) | natFiltration hBm (min t (τ i))]) ω = _
-  rw [(hV t).choose_spec.condExp_driftPath, h, sub_eq_add_neg, Real.exp_add, mul_assoc]
+  change Real.exp (μ[driftPath V t | ℱ t] ω)
+    * (μ[fun ω ↦ Real.exp (-driftPath V (τ i) ω) | ℱ (min t (τ i))]) ω = _
+  rw [(hV t).condExp_driftPath hBc (memLp_const v₀) le_rfl, h, sub_eq_add_neg, Real.exp_add,
+    mul_assoc]
 
 end Market
 

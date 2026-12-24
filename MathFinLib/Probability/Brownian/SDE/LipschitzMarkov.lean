@@ -59,8 +59,6 @@ This is a textbook theorem.
 * `transitionKernel_comp`: the Chapman–Kolmogorov equation.
 * `continuous_integral_solutionKernel`, `continuous_integral_transitionKernel`: the Feller property,
   for bounded continuous functionals of the path and at one time.
-* `IsLipschitzSDESolution.condExp_eq`: the Markov property of the scalar strong solution of
-  `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`.
 
 ## References
 
@@ -380,42 +378,5 @@ theorem continuous_integral_transitionKernel (hc : IsLipschitzCoeff b σ) (s t :
     integral_map he.aemeasurable f.continuous.measurable.aestronglyMeasurable]
   exact continuous_integral_solutionKernel (hc.shift s)
     (f.compContinuous ⟨fun w ↦ w (t - s), ContinuousEvalConst.continuous_eval_const _⟩)
-
-/-! ### The scalar strong solution -/
-
-/-- **The strong solution of the scalar equation is Markov.** Let `X` be the strong solution on
-`[0, T]` of `dX = b(X) dt + σ(X) dW` with Lipschitz `b` and `σ` (`IsLipschitzSDESolution`). For
-`s ≤ t ≤ T` the conditional law of `X t` given the past of `W` up to `s` is the law of the solution
-started at `X s` and run for `t - s`. The state space of the kernel is `Unit → ℝ`. -/
-theorem IsLipschitzSDESolution.condExp_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ} {b σ : ℝ → ℝ} {Lb Lσ T : ℝ≥0} {x₀ : ℝ}
-    {X : ℝ≥0 → Ω → ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (hW : IsPreBrownianReal W P) (hWm : ∀ t, Measurable (W t))
-    (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)
-    {H : Lp ℝ 2 (trimMeasureT (μ := P) T (natFiltration hWm))}
-    (hX : IsLipschitzSDESolution T hWm b σ x₀ X H) {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T)
-    {f : ℝ → E} (hf : StronglyMeasurable f) (hfi : Integrable (fun ω ↦ f (X t ω)) P) :
-    P[fun ω ↦ f (X t ω) | natFiltration hWm s] =ᵐ[P] fun ω ↦
-      ∫ z, f (z ()) ∂(transitionKernel (isLipschitzCoeff_scalar hb hσ) s t fun _ ↦ X s ω) := by
-  obtain ⟨Z, hZ, -, hZX⟩ := hX.exists_solvesSDE hW hWm hWc hb hσ
-  have hc := isLipschitzCoeff_scalar hb hσ
-  have hf' : StronglyMeasurable fun z : Unit → ℝ ↦ f (z ()) :=
-    hf.comp_measurable (measurable_pi_apply ())
-  have h1 : (fun ω ↦ f (Z ω t ())) =ᵐ[P] fun ω ↦ f (X t ω) :=
-    hZX.mono fun ω hω ↦ congrArg f (hω t htT)
-  have h3 : P[fun ω ↦ f (X t ω) | nullAugmentation (natFiltration hWm) P s] =ᵐ[P] fun ω ↦
-      ∫ z, f (z ()) ∂(transitionKernel hc s t fun _ ↦ X s ω) := by
-    refine (condExp_congr_ae h1.symm).trans
-      ((hZ.condExp_eq hc (fun _ ↦ hWc) hst hf' (hfi.congr h1.symm)).trans ?_)
-    filter_upwards [hZX] with ω hω
-    rw [show Z ω s = fun _ ↦ X s ω from funext fun _ ↦ hω s (hst.trans htT)]
-  have hm : StronglyMeasurable[natFiltration hWm s] fun ω ↦
-      ∫ z, f (z ()) ∂(transitionKernel hc s t fun _ ↦ X s ω) :=
-    (hf'.integral_kernel (κ := transitionKernel hc s t)).comp_measurable
-      (@Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ (hX.predictable.stronglyAdapted s).measurable)
-  have h5 : natFiltration hWm s ≤ nullAugmentation (natFiltration hWm) P s := le_sup_left
-  refine (condExp_condExp_of_le h5 (Filtration.le _ s)).symm.trans
-    ((condExp_congr_ae h3).trans ?_)
-  rw [condExp_of_stronglyMeasurable (Filtration.le _ s) hm (integrable_condExp.congr h3)]
 
 end MathFinLib.FilteredIto

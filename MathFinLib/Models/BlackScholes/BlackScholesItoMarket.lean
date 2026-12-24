@@ -14,7 +14,7 @@ public import MathFinLib.Pricing.ContinuousSelfFinancing
 
 The existing Black–Scholes market has Itô dynamics under its Brownian law. Its stock has drift
 `mS` and diffusion `σS`. The bank account has rate of change `r e^{rt}`. The stock equation
-is the integral equation of the strong solution (`isLipschitzSDESolution_pathAssets`), with the
+is the integral equation of the strong solution (`pathAssets_strong_solution`), with the
 square-integrability of the lognormal diffusion.
 
 ## Main definitions
@@ -74,12 +74,16 @@ noncomputable def itoMarket (hW : IsPreBrownianReal W μ)
         (show Continuous fun t : ℝ≥0 ↦ r * Real.exp (r * t) by fun_prop).continuousOn
       stockVol_memLp := memLp_two_diffusion_pathAssets hW hWmeas hWcont T S_0 m σ
       asset_eq := by
-        filter_upwards [(isLipschitzSDESolution_pathAssets hW hWmeas hWcont T S_0 m σ).equation,
-          hW.eval_zero_ae_eq_zero] with ω hS h0 t ht
-        change pathAssets S_0 m σ W () t ω = pathAssets S_0 m σ W () 0 ω + _ + _
-        have hinit : pathAssets S_0 m σ W () 0 ω = S_0 := by simp [pathAssets, h0]
-        rw [hS t ht, hinit]
-        rfl
+        have hF := hW.isFilteredPreBrownian hWmeas
+        exact (hasItoDifferential_iff_itoContinuousMod
+          (a := fun t ω ↦ m * pathAssets S_0 m σ W () t ω) hF hWcont
+          ((isStronglyPredictable_pathAssets hWmeas hWcont S_0 m σ).stronglyAdapted 0).measurable
+          (stronglyMeasurable_const.mul (isStronglyPredictable_pathAssets hWmeas hWcont S_0 m σ))
+          (ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn
+            (continuous_const.mul (continuous_pathAssets hWcont S_0 m σ ω)).continuousOn)
+          (memLp_two_diffusion_pathAssets hW hWmeas hWcont T S_0 m σ)).1
+          (((pathAssets_strong_solution hF hWcont T S_0 m σ).1.hasItoDifferential (fun _ ↦ hWcont)
+            (by fun_prop)).nullAugmentation fun _ ↦ hWcont)
       numeraire_eq := ae_of_all _ fun ω t _ ↦ by
         change Real.exp (r * t) = Real.exp (r * (0 : ℝ≥0)) + _
         simpa using exp_eq_one_add_driftPath r t }
