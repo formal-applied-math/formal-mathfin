@@ -270,7 +270,7 @@ theorem exists_isVectorIntegral_of_mem_continuousGains (hQ : (M.localPricingLaws
       fun i ω ↦ continuousOn_iff_continuous_domRestrict.1 (hc i ω)
   change SimpleGain _ _ X at hX
   induction hX with
-  | zero => exact (isAdmissibleGain_zero hS T).exists_integrand
+  | zero => exact (isAdmissibleIntegral_zero hS T).exists_integrand
   | coord k =>
     obtain ⟨i, n⟩ := k
     set σ : Ω → WithTop (Icc 0 T) :=

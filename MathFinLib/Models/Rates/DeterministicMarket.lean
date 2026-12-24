@@ -283,7 +283,7 @@ noncomputable def keyRateNumeraire (n : ℕ) (t : ℕ → ℕ) (k : ℕ → ℝ)
 /-- At a tenor that is not a node the key-rate numéraire is `1`. -/
 theorem keyRateNumeraire_of_not_node {n : ℕ} {t : ℕ → ℕ} (k : ℕ → ℝ) {u : ℝ≥0}
     (h : ¬∃ i < n, ((t i : ℕ) : ℝ≥0) = u) : keyRateNumeraire n t k u = 1 :=
-  if_neg h
+  ite_eq_right h
 
 /-- At the tenor of a node, for distinct tenors, the key-rate numéraire is the growth of one unit at
 the node's rate: `(1 + k i)^{t i}`. -/
@@ -293,13 +293,13 @@ theorem keyRateNumeraire_tenor {n : ℕ} {t : ℕ → ℕ} (k : ℕ → ℝ) (hi
   have hn : keyRateNode n t ((t i : ℕ) : ℝ≥0) = i :=
     hinj (by simpa using (keyRateNode_spec h).1) (by simpa using hi)
       (Nat.cast_injective (keyRateNode_spec h).2)
-  rw [keyRateNumeraire, if_pos h, hn]
+  rw [keyRateNumeraire, ite_eq_left h, hn]
 
 /-- The key-rate numéraire is positive when every node rate has `1 + k i > 0`. -/
 theorem keyRateNumeraire_pos {n : ℕ} {t : ℕ → ℕ} {k : ℕ → ℝ} (hk : ∀ i < n, 0 < 1 + k i)
     (u : ℝ≥0) : 0 < keyRateNumeraire n t k u := by
   by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = u
-  · rw [keyRateNumeraire, if_pos h]
+  · rw [keyRateNumeraire, ite_eq_left h]
     exact pow_pos (hk _ (keyRateNode_spec h).1) _
   · rw [keyRateNumeraire_of_not_node k h]
     exact one_pos
@@ -307,7 +307,7 @@ theorem keyRateNumeraire_pos {n : ℕ} {t : ℕ → ℕ} {k : ℕ → ℝ} (hk :
 /-- The key-rate numéraire starts at `1`. -/
 theorem keyRateNumeraire_zero (n : ℕ) (t : ℕ → ℕ) (k : ℕ → ℝ) : keyRateNumeraire n t k 0 = 1 := by
   by_cases h : ∃ i < n, ((t i : ℕ) : ℝ≥0) = 0
-  · rw [keyRateNumeraire, if_pos h, Nat.cast_eq_zero.1 (keyRateNode_spec h).2, pow_zero]
+  · rw [keyRateNumeraire, ite_eq_left h, Nat.cast_eq_zero.1 (keyRateNode_spec h).2, pow_zero]
   · exact keyRateNumeraire_of_not_node k h
 
 /-- **The key-rate price is a market price on one discount curve.** If the tenors `t i`, `i < n`,

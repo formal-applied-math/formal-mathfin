@@ -267,17 +267,6 @@ theorem existsUnique_trim_localMartingaleLaws_iff_exists_isVectorIntegral (hm : 
 
 /-! ### Perturbation of a σ-martingale law -/
 
-/-- A gain which is a martingale on `[0, T]` under `Q` has the mean zero. -/
-private lemma integral_eq_zero_of_martingale_min (hQ : IsEquivProbMeasure P Q)
-    (hY : IsVectorIntegral 𝓕 P S H Y) (hM : Martingale (fun t ↦ Y (min t T)) 𝓕 Q) :
-    Integrable (Y T) Q ∧ ∫ ω, Y T ω ∂Q = 0 := by
-  have := hQ.isProb
-  refine ⟨by simpa only [min_self] using hM.integrable T, ?_⟩
-  have h1 := hM.setIntegral_eq (zero_le (a := T)) .univ
-  simp only [setIntegral_univ, min_self, min_eq_left (zero_le (a := T))] at h1
-  rw [← h1]
-  exact integral_eq_zero_of_ae (hQ.ac.ae_le hY.zero_ae_eq)
-
 /-- Let a gain be a martingale on `[0, T]` under `Q`, and let every such gain have the mean zero
 under `R`. Then it is a martingale on `[0, T]` under `R` too. -/
 private lemma martingale_min_of_forall_integral_eq_zero (hQ : IsEquivProbMeasure P Q)
@@ -409,7 +398,7 @@ private lemma exists_isVectorIntegral_of_mem_closure (hQ : IsEquivProbMeasure P 
   have hspan (x : Lp ℝ 1 Q) (hx : x ∈ momentSpan Q (fun j : martingaleGains 𝓕 P S T Q ↦ j.1)) :
       ∃ (a : ℝ) (H : ι → ℝ≥0 × Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral 𝓕 P S H Y ∧
         Martingale (fun t ↦ Y (min t T)) 𝓕 Q ∧ x =ᵐ[Q] fun ω ↦ a + Y T ω := by
-    have h0 : ∃ H, IsVectorIntegral 𝓕 P S H 0 := (isAdmissibleGain_zero hS T).exists_integrand
+    have h0 : ∃ H, IsVectorIntegral 𝓕 P S H 0 := (isAdmissibleIntegral_zero hS T).exists_integrand
     obtain ⟨H₀, hH₀⟩ := h0
     induction hx using Submodule.span_induction with
     | mem x hx =>
@@ -442,7 +431,7 @@ private lemma exists_isVectorIntegral_of_mem_closure (hQ : IsEquivProbMeasure P 
       ring
   obtain ⟨x, hx, hlim⟩ := mem_closure_iff_seq_limit.1 h
   choose a H Y hY hM hxY using fun n ↦ hspan (x n) (hx n)
-  have h0 (n : ℕ) := integral_eq_zero_of_martingale_min hQ (hY n) (hM n)
+  have h0 (n : ℕ) := (hY n).integral_eq_zero_of_martingale_min hQ.ac (hM n)
   set b := ∫ ω, f ω ∂Q with hb
   have ha : Tendsto a atTop (𝓝 b) := by
     have h1 := (continuous_integral.tendsto (hf.toL1 f)).comp hlim
@@ -506,14 +495,14 @@ theorem tfae_sigmaMartingaleLaws (hm : m' ≤ m)
     obtain ⟨R, R', hR, hR', he, -, hlt, hj⟩ := exists_tilt_of_notMem_closure_momentSpan
       (Y := fun j : martingaleGains 𝓕 P S T Q ↦ j.1) (by
         rintro ⟨_, H, Y, hY, hM, rfl⟩
-        exact (integral_eq_zero_of_martingale_min hQ.1 hY hM).1) hn
+        exact (hY.integral_eq_zero_of_martingale_min hQ.1.ac hM).1) hn
     have hmem {R : Measure Ω} (hR : IsEquivProbMeasure Q R)
         (h : ∀ j : martingaleGains 𝓕 P S T Q, Integrable j.1 R ∧ ∫ ω, j.1 ω ∂R = ∫ ω, j.1 ω ∂Q) :
         R ∈ sigmaMartingaleLaws 𝓕 P fun i t ↦ S i (min t T) := by
       refine mem_sigmaMartingaleLaws_of_forall_integral_eq_zero hS hQ (hR.comp hQ.1)
         fun H Y hY hM ↦ ?_
       have h1 := h ⟨_, H, Y, hY, hM, rfl⟩
-      exact ⟨h1.1, h1.2.trans (integral_eq_zero_of_martingale_min hQ.1 hY hM).2⟩
+      exact ⟨h1.1, h1.2.trans (hY.integral_eq_zero_of_martingale_min hQ.1.ac hM).2⟩
     have h1 : R.trim hm = Q.trim hm := by
       refine h.2 ⟨R, hmem hR fun j ↦ (hj j).1, rfl⟩ ⟨R', hmem hR' fun j ↦ (hj j).2, rfl⟩
         ⟨2⁻¹, 2⁻¹, by norm_num, by norm_num, ?_, ?_⟩

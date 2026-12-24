@@ -203,7 +203,7 @@ theorem boundedGains_smul_mem (a : ℝ) (hg : g ∈ boundedGains 𝓕 P S T) :
 def boundedGainsSubmodule (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (T : ℝ≥0) : Submodule ℝ (Ω → ℝ) where
   carrier := boundedGains 𝓕 P S T
   zero_mem' :=
-    have ⟨H, hH⟩ := (isAdmissibleGain_zero hS T).exists_integrand
+    have ⟨H, hH⟩ := (isAdmissibleIntegral_zero hS T).exists_integrand
     ⟨H, 0, 0, hH, .of_forall fun ω t _ ↦ by simp, rfl⟩
   add_mem' := boundedGains_add_mem
   smul_mem' a _ := boundedGains_smul_mem a
@@ -308,17 +308,6 @@ theorem martingale_min_of_isLocalMartingale_of_forall_abs_le
   exact (martingale_min_of_forall_abs_le hmix hY hc).of_smul_add_measure h2 h2' h2'
     (martingale_min_of_forall_abs_le hQ₀ hY hc)
 
-/-- A gain which is a martingale on `[0, T]` under `Q ≪ P` has the mean zero. -/
-private lemma integral_eq_zero_of_martingale_min
-    [IsProbabilityMeasure Q] (hac : Q ≪ P) (hY : IsVectorIntegral 𝓕 P S H Y)
-    (hM : Martingale (fun t ↦ Y (min t T)) 𝓕 Q) :
-    Integrable (Y T) Q ∧ ∫ ω, Y T ω ∂Q = 0 := by
-  refine ⟨by simpa only [min_self] using hM.integrable T, ?_⟩
-  have e := hM.setIntegral_eq (zero_le (a := T)) .univ
-  simp only [setIntegral_univ, min_self, min_eq_left (zero_le (a := T))] at e
-  rw [← e]
-  exact integral_eq_zero_of_ae (hac.ae_le hY.zero_ae_eq)
-
 /-- **Local martingale laws are the laws under which bounded gains have the mean zero.** Let the
 prices be integrators with locally bounded increments, and let some local martingale law be
 equivalent to the finite measure `P`. Then a probability `Q ≪ P` makes the increments of all prices,
@@ -333,7 +322,7 @@ theorem isLocalMartingale_iff_boundedGains (hS : ∀ i, IsIntegrator 𝓕 P (S i
   classical
   refine ⟨fun h ↦ ?_, fun h i ↦ ?_⟩
   · rintro _ ⟨H, Y, c, hY, hc, rfl⟩
-    exact (integral_eq_zero_of_martingale_min hac hY
+    exact (hY.integral_eq_zero_of_martingale_min hac
       (martingale_min_of_isLocalMartingale_of_forall_abs_le hb hQ₀ hac h hY hc)).2
   · obtain ⟨ρ, c, hρ, hc⟩ := hb i
     obtain ⟨hWc, hiff⟩ := isLocalMartingale_iff_stopped (T := T) hS hac i hρ hc
@@ -580,14 +569,14 @@ theorem integrable_and_integral_eq_zero_of_mem_entropyMartingaleGains
     Integrable g Q ∧ ∫ ω, g ω ∂Q = 0 := by
   obtain ⟨H, Y, hY, hM, rfl⟩ := hg
   have := hQ.1
-  exact integral_eq_zero_of_martingale_min (klDiv_ne_top_iff.1 hQ.2.1).1 hY (hM Q hQ)
+  exact hY.integral_eq_zero_of_martingale_min (klDiv_ne_top_iff.1 hQ.2.1).1 (hM Q hQ)
 
 /-- **The martingale gains form a linear space.** -/
 def entropyMartingaleGainsSubmodule (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (T : ℝ≥0) :
     Submodule ℝ (Ω → ℝ) where
   carrier := entropyMartingaleGains 𝓕 P S T
   zero_mem' :=
-    have ⟨H, hH⟩ := (isAdmissibleGain_zero hS T).exists_integrand
+    have ⟨H, hH⟩ := (isAdmissibleIntegral_zero hS T).exists_integrand
     ⟨H, 0, hH, fun Q _ ↦ martingale_zero _ _ Q, rfl⟩
   add_mem' := by
     rintro _ _ ⟨H, Y, hY, hYM, rfl⟩ ⟨G, Z, hZ, hZM, rfl⟩

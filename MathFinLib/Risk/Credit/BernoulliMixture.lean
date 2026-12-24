@@ -211,7 +211,7 @@ lemma injective_oneFactorPD (π : ℝ) {ρ : ℝ} (hρ : ρ ∈ Ioo 0 1) :
     Function.Injective (oneFactorPD π ρ) := fun x y hxy ↦ by
   have hs : 0 < √(1 - ρ) := Real.sqrt_pos.2 (sub_pos.2 hρ.2)
   have h := strictMono_Phi.injective hxy
-  rw [div_left_inj' hs.ne'] at h
+  rw [div_left_inj₀ hs.ne'] at h
   exact mul_left_cancel₀ (Real.sqrt_pos.2 hρ.1).ne' (by linarith)
 
 omit [IsProbabilityMeasure P] in

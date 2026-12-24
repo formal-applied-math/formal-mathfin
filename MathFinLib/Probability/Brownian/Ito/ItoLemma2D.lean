@@ -41,6 +41,12 @@ These are statements on coefficients. Itô's formula as an identity of processes
 * `gbm_solves_sde`: along Brownian motion `gbmValue` has the drift `μ S` and the diffusion
   coefficient `σ S`.
 
+## References
+
+* [T. Nagy, *From Itô to Black--Scholes: A Machine-Verified Derivation in Lean 4*][Nagy2026], §5, an
+  earlier Lean statement of the drift coefficient and of the drift of the logarithm, from which the
+  two here come
+
 ## Tags
 
 Itô lemma, time-dependent function, geometric Brownian motion, SDE for stock price, Itô correction,
@@ -118,7 +124,7 @@ lemma hasDerivAt_gbmValue_space_space (S₀ μ σ t x : ℝ) :
   have h := (hasDerivAt_gbmValue_space S₀ μ σ t x).const_mul σ
   convert h using 1; ring
 
-/-- **Geometric Brownian motion solves the GBM SDE (drift + diffusion).** The
+/-- **Geometric Brownian motion has the drift and diffusion coefficients of its equation.** The
 partials enter as `HasDerivAt` hypotheses — so by `HasDerivAt.unique` they are
 *forced* to be the genuine derivatives of `gbmValue` (`∂_t = (μ−½σ²)S`,
 `∂_x = σS`, `∂_xx = σ²S`), not free parameters a caller could fake. Under the

@@ -42,6 +42,8 @@ last value has a nonnegative mean.
   under convergence in `L¹` at each time.
 * `exists_isVectorIntegral_martingale_min_of_tendsto`: the same on `[0, T]`, with convergence at the
   time `T` only.
+* `IsVectorIntegral.integral_eq_zero_of_martingale_min`: gains which are martingales on `[0, T]` have
+  the mean zero.
 * `Martingale.exists_forall_le_integrable_exp`: exponential moments of the maximum.
 * `isLocalMartingale_iff_forall_martingale_stoppedProcess`: locally bounded local martingales by
   their stopped processes.
@@ -165,6 +167,18 @@ theorem exists_isVectorIntegral_martingale_min_of_tendsto {Yn : ℕ → ℝ≥0 
       · simpa only [min_eq_right (not_lt.1 ht)] using h
   refine ⟨H, Y, hY, martingale_min_of_martingale hYM T, ?_⟩
   simpa only [lt_irrefl, ite_false] using hYf T
+
+/-- A gain which is a martingale on `[0, T]` under a probability `Q ≪ P` is integrable at `T` and has
+the mean zero there. -/
+theorem IsVectorIntegral.integral_eq_zero_of_martingale_min [IsProbabilityMeasure Q]
+    {H : ι → ℝ≥0 × Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ} (hY : IsVectorIntegral 𝓕 P S H Y) (hac : Q ≪ P)
+    (hM : Martingale (fun t ↦ Y (min t T)) 𝓕 Q) :
+    Integrable (Y T) Q ∧ ∫ ω, Y T ω ∂Q = 0 := by
+  refine ⟨by simpa only [min_self] using hM.integrable T, ?_⟩
+  have e := hM.setIntegral_eq (zero_le (a := T)) .univ
+  simp only [setIntegral_univ, min_self, min_eq_left (zero_le (a := T))] at e
+  rw [← e]
+  exact integral_eq_zero_of_ae (hac.ae_le hY.zero_ae_eq)
 
 end Closed
 

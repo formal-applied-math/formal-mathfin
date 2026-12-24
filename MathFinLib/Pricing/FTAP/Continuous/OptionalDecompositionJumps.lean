@@ -580,7 +580,7 @@ private lemma exists_hedge_finset (hS : ∀ i, IsIntegrator 𝓕 P (S i))
       ∀ᵐ ω ∂P, ∀ a ∈ insert 0 E, ∀ b ∈ insert 0 E, a ≤ b → V b ω - V a ω ≤ X b ω - X a ω := by
   induction E using Finset.induction_on_max with
   | empty =>
-    obtain ⟨H, hH⟩ := (isAdmissibleGain_zero hS T).exists_integrand
+    obtain ⟨H, hH⟩ := (isAdmissibleIntegral_zero hS T).exists_integrand
     refine ⟨H, 0, hH, ?_, .of_forall fun ω a ha b hb _ ↦ ?_⟩
     · filter_upwards [h0] with ω h t _
       simpa using h 0 zero_le

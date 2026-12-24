@@ -106,7 +106,7 @@ theorem isWealthProcessSet_admissibleWealth (hS : ∀ i, IsIntegrator 𝓕 P (S 
     filter_upwards [hH.zero_ae_eq] with ω hω
     simpa [sub_eq_zero] using hω
   one_mem := by
-    have h := (isAdmissibleGain_zero hS T).mono zero_le_one
+    have h := (isAdmissibleIntegral_zero hS T).mono zero_le_one
     rwa [← sub_self (1 : ℝ≥0 → Ω → ℝ)] at h
   convex X hX Y hY a b ha hb hab := by
     have h := (hX.smul ha).add (hY.smul hb)

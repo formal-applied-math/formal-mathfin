@@ -165,8 +165,9 @@ theorem expectedShortfall_le_iff_of_hasGaussianLaw {Y : Ω → ℝ}
     Real.sqrt_le_sqrt_iff (variance_nonneg Y P)]
 
 omit [IsProbabilityMeasure P] in
-/-- **Perfect correlation gives no diversification**: for a jointly Gaussian pair with correlation
-one (`cov[X, Y] = σ_X σ_Y`), `ES_α(X + Y) = ES_α(X) + ES_α(Y)` at every level. -/
+/-- **Perfect correlation gives no diversification**: for a jointly Gaussian pair with
+`cov[X, Y] = σ_X σ_Y` (correlation one, or one of the two is constant),
+`ES_α(X + Y) = ES_α(X) + ES_α(Y)` at every level. -/
 theorem expectedShortfall_add_of_covariance_eq {Y : Ω → ℝ}
     (h : HasGaussianLaw (fun ω ↦ (X ω, Y ω)) P) (hcorr : cov[X, Y; P] = √Var[X; P] * √Var[Y; P])
     (hα : α ∈ Ioo 0 1) :
