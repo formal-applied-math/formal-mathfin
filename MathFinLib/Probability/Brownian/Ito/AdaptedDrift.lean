@@ -29,10 +29,6 @@ stands, with no modification:
 * `driftPath`: the drift path `A_t(ω) = ∫₀ᵗ b_s(ω) ds` (`DriftPath`, the path-level half of this
   development).
 
-The pathwise limit process `driftContinuousMod` of the `L²` drift operator is this path for the
-rate `(s, ω) ↦ ⇑g (s, ω)`: `driftContinuousMod_ae_eq_driftPath` gives, for each `t ≤ T`, almost
-surely `driftContinuousMod T hBmeas g t ω = driftPath (fun s ω ↦ ⇑g (s, ω)) t ω`.
-
 ## Main results
 
 The rate `b` is bounded and continuous in time where nothing else is said, and adapted to the

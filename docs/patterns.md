@@ -1788,7 +1788,7 @@ private theorem measurable_integral_section {Ω' : Type*} (m : MeasurableSpace �
 ### `Adapted` here means `Measurable[𝓕 i]`; `StronglyAdapted` is the strong one
 
 With Degenne's package in scope, `Adapted 𝓕 u` unfolds to `∀ i, Measurable[𝓕 i] (u i)` and
-`StronglyAdapted` is the `StronglyMeasurable` variant (`DriftProcessPredictable` uses the latter).
+`StronglyAdapted` is the `StronglyMeasurable` variant.
 `exact h.stronglyMeasurable` against an `Adapted` goal fails with an expected type of
 `Measurable …`, which reads like a defeq problem and is not one.
 

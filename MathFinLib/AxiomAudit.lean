@@ -1570,6 +1570,11 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale
 
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
+
 -- Summit B / B1b (2026-06-12): the GENERAL-integrand Itô integral
 -- `(φ●B)_t = ∫₀ᵗ φ dB` for `φ ∈ L2Predictable[0,T]`, built by extending B1a's
 -- t-process along the dense `simpleAssemblyT` (`Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`).
@@ -2342,37 +2347,16 @@ adapted (`residual_stronglyMeasurable`), the drift integral being `𝓕_t`-measu
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ito_formula_unrestricted
 
-/-! ## The pathwise drift process
+/-! ## The distance of simple processes to a class, path by path
 
-`driftContinuousMod_tendsto` is the drift analog of `itoContinuousMod_tendsto`: the elementary drifts
-`∫₀ᵗ Vₙ ds` converge a.e., by a direct Chebyshev maximal bound (no martingale, unlike the Itô side's
-Doob inequality) and Borel–Cantelli. `driftProcessAssembled_coeFn` identifies the `coeFn` of the
-drift operator with that pointwise limit a.e.: both are limits in measure of `driftSimpleProcessLp Vₙ`
-on the finite trim space. -/
-
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_tendsto
-
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftProcessAssembled_coeFn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftProcessAssembled_coeFn
-
-/-! ## The pathwise drift as one Lebesgue integral (#33)
-
-`driftContinuousMod_eq_setIntegral` proves `driftContinuousMod g t ω = ∫₀ᵗ ⇑g(s,ω) ds` a.e. for every
-`t ≤ T`: the energies `Dₙ(ω) = ∫₀ᵀ(⇑Vₙ − ⇑g)² ds` decay in `L¹(μ)` (`drift_slice_energy_eq`, Tonelli
-through the trim↔product transfer), so a subsequence has `Dₙₖ(ω) → 0` a.e., and the interval
-Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` matches the limits. -/
+The mean energy on `(0, T]` of the difference between the paths of a simple process and those of a
+class is their squared `L²` distance (Tonelli through the transfer from the trimmed to the product
+measure). The drifts of the simple approximations in Girsanov's theorem converge by it. -/
 
 /-- info: 'MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq
-
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral
 
 /-! ## The change of numéraire — price invariance (IV↔I seam)
 
@@ -2544,11 +2528,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ItoFormulaAdapted.ae_exp_mul_of_ito_representation
-
-/-- info: 'MathFinLib.ItoIntegralLocalised.ae_predItoIntegral_eq_itoContinuousMod' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralLocalised.ae_predItoIntegral_eq_itoContinuousMod
 
 /-- info: 'MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_const' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

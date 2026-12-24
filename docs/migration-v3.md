@@ -121,7 +121,8 @@ price of risk itself, stopped at the horizon.
 | `continuous_girsanovDriver hWcont θ H`, `continuous_constBthetaPath` | `continuous_girsanovDriver (hWcont ω) θ H`, for one path. |
 | `price_europeanPut_le_americanPutValue`, `price_europeanPut_lt_americanPutValue_of_deep_in_the_money` | Same names; they assume `W` jointly measurable instead of the shifted process. |
 | `BthetaPred_ae_eq_BthetaCont` | `BthetaPred_eq_BthetaCont`, an equality at every path. |
-| `driftContinuousMod_of_ge`, `ae_continuous_driftContinuousMod`, `driftSimpleProcess_of_ge`, `driftContinuousMod_ae_eq_integral`, `ae_ae_slice_eq` | Removed. The drift path stops at the horizon by definition and is continuous where `θ` is integrable. |
+| Modules `Probability.Brownian.Ito.DriftProcessPredictable` and `DriftProcessModification` (`driftSimpleProcess`, `driftProcessAssembled`, `driftContinuousMod` and their lemmas) | Removed. The drift is the pathwise integral `AdaptedDrift.driftPath`, which stops at the horizon by definition and is continuous where `θ` is integrable. |
+| Module `Probability.Brownian.Ito.ItoIntegralPredictableL2` (`ae_predItoIntegral_eq_itoContinuousMod`, `ae_predItoIntegral_eq_itoProcessCLM`) | Removed. The local integral of an integrand in `L²` is the `L²` integral: `FilteredIto.LocalIto.localItoMod_eq_continuousMod`. |
 | `memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le`, for any filtration. |
 | `drift_slice_energy_eq`, `drift_slice_sq_integrable`, `memLp_slice` | Same names in `FilteredIto.CommonPredictable`, for any filtration. |
 

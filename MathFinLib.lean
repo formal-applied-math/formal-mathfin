@@ -335,13 +335,10 @@ public import MathFinLib.Probability.Analysis.StdSimplexProd
 public import MathFinLib.Probability.Analysis.SubalgebraWeight
 public import MathFinLib.Probability.Analysis.SteklovAverage
 public import MathFinLib.Probability.Analysis.JointVersion
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
 public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 -- Bounded-in-L² ⟹ uniformly-integrable-in-L¹ (Chebyshev truncation; the α4 Vitali producer)
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
--- The assembled drift's pathwise realization: convergence + coeFn = driftContinuousMod
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
 public import MathFinLib.Probability.Brownian.SDE.PicardIteration
 public import MathFinLib.Probability.Brownian.SDE.Pasting
@@ -432,7 +429,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableRiemann
 -- The Itô integral of a predictable integrand with almost surely continuous paths
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
 -- Itô's formula as an identity of processes; its stochastic term is a local martingale
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 -- The product rule for two Itô processes driven by one Brownian motion
