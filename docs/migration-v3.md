@@ -280,3 +280,18 @@ definitions of its own any more.
 | `mf-gaussian-var-translation-law`, `mf-gaussian-var-pos-homog-law`, `mf-gaussian-es-translation-law`, `mf-gaussian-es-pos-homog-law` | `mf-gaussian-var-affine`, `mf-gaussian-cvar-affine`: one affine rule for each risk measure. |
 | `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
 | `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |
+
+### Contracts up to static equivalence
+
+The put–call, box spread and cap–floor parities are stated once, as identities between classes in
+`Contract.Static`. `Contract.Static.mk_eq_mk.1` turns a class identity back into the `≈` statement.
+The present value of a class is the linear map `Contract.Static.pvₗ`.
+
+| Earlier API | Current API |
+|---|---|
+| `europeanCall_equiv_put_add_forward` | `mk_europeanCall`, through `Contract.Static.mk_eq_mk.1`. |
+| `boxSpread_equiv` | `mk_boxSpread`, through `Contract.Static.mk_eq_mk.1` after `Contract.Static.mk_scale`. |
+| `cap_sub_floor_equiv` | `mk_cap_sub_floor`, through `Contract.Static.mk_eq_mk.1` after `Contract.Static.mk_both`, `Contract.Static.mk_scale`, `neg_one_smul` and `← sub_eq_add_neg`. |
+| `Contract.Static.pv` | `Contract.Static.pvₗ` |
+| `Contract.Static.pv_injective` | `Contract.Static.pvₗ_injective` |
+| `Contract.Static.pv_zero`, `pv_add`, `pv_smul`, `pv_neg`, `pv_sub` | `map_zero`, `map_add`, `map_smul`, `map_neg`, `map_sub` for `pvₗ`. |
