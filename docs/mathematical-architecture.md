@@ -139,13 +139,16 @@ is `Z₀` times the stochastic exponential (`eq_add_integral_iff_eq_mul_stochast
 is the case where `X` is a Brownian motion with drift plus a compound Poisson sum
 (`Models/Jumps/JumpDiffusionPrice.lean`).
 
-A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
-a constant start has a continuous adapted solution, unique among the square-integrable ones
-(`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
-For a state with finitely many coordinates, a finite Brownian family and coefficients that depend on
-time, a Lipschitz equation has one solution on `[0, ∞)` from every start known at time zero, on a
+A solution of a stochastic differential equation is a continuous adapted process with the Itô
+differential of the equation (`isSDESolution_iff_hasItoDifferential`,
+`Probability/Brownian/SDE/ItoSolution.lean`), so Itô's formula applies to it. For a state with
+finitely many coordinates, a finite Brownian family and coefficients that depend on time, a Lipschitz
+equation has one solution on `[0, ∞)` from every start known at time zero, on a
 filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
-`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). Pathwise uniqueness
+`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). For a real state the diffusion
+coefficient may be Hölder of order `1/2` (`IsHolderCoeff.exists_unique_solvesSDE`,
+`HolderSolution.lean`), which covers the square-root diffusion of the Cox–Ingersoll–Ross and Heston
+models (`SquareRootDiffusion.lean`). Pathwise uniqueness
 implies uniqueness in law and makes every solution a function of its start and its driver, for
 measurable coefficients that are integrable and square integrable in time along every continuous path
 (the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
@@ -175,10 +178,13 @@ proved through the heat kernel.
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
 
-For a diffusion with variable coefficients the verification direction is proved: a bounded classical
-solution of the backward equation, with bounded space derivatives, is the conditional expectation of
-its terminal value (corpus entries `sc-feynman-kac-variable-coefficient` and
-`sc-feynman-kac-sde-solution`). Not proved: that the expectation is a classical solution of the
+For any Itô process the verification direction is proved, with a rate that is a process: a classical
+solution of the backward equation before a horizon, dominated along the process by an integrable
+variable, is the conditional expectation of its terminal value
+(`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
+with a killing rate, the Heston equation and the exponential-affine transforms
+(`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases
+of it. Not proved: that the expectation is a classical solution of the
 equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
 equation and the Vasicek PDE are instances.
 

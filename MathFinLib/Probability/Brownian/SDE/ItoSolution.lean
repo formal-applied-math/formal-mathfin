@@ -20,6 +20,8 @@ differentials apply to solutions: Itô's formula, the product rule, comparison.
 * `IsSDESolution.hasItoDifferential`: the coordinates of a solution have Itô differentials.
 * `isSDESolution_iff_hasItoDifferential`: the two forms of the equation are equivalent, for
   coefficients that are integrable along continuous paths.
+* `IsSDESolution.of_nullAugmentation`: a solution on the filtration with the null sets added, if it
+  is adapted to the filtration itself, is a solution there.
 
 ## References
 

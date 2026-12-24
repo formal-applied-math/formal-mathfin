@@ -23,8 +23,8 @@ bounded adapted `β, δ` and uniformly nondegenerate diffusion (`δ_t² ≥ λ >
 diffusion with coefficients
 `a(t, x) = 𝔼[β_t | X_t = x]`, `b²(t, x) = 𝔼[δ_t² | X_t = x]` has the same one-time
 marginals as `X`. The existence and uniqueness of the mimicking diffusion `Y` (an SDE with
-merely-measurable coefficients, outside MathFinLib's Lipschitz/Picard `SDEExistence.lean`) are
-not proved; this module proves the generator-matching part of the argument and states the
+merely-measurable coefficients, which neither `LipschitzSolution.lean` nor `HolderSolution.lean`
+covers) are not proved; this module proves the generator-matching part of the argument and states the
 mimicry under a flow-uniqueness hypothesis:
 
 * the **generator-matching identities** `𝔼[f'(X_t) β_t] = 𝔼[f'(X_t) a_t]` and

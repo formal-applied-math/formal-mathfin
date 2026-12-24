@@ -35,7 +35,6 @@ while the state has continuous paths only almost surely.
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
 * `exists_gradient_localState`, `ito_formula_localState_gradient`
-* `ae_eq_localState_of_itoProc`
 
 ## References
 
@@ -397,35 +396,5 @@ theorem ito_formula_localState_gradient (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   exact hF t ht
 
 end Formula
-
-/-- An Itô process written with `L²` kernels is the `localState` of any adapted coefficients with
-continuous paths that agree with its own along the horizon. So every formula for `localState`
-applies to it. -/
-theorem ae_eq_localState_of_itoProc {ι J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
-    {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a a' : ι → ℝ≥0 → Ω → ℝ}
-    {b b' : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) [Finite ι]
-    (hb' : ∀ i j, StronglyAdapted ℱ (b' i j)) (hb'c : ∀ i j ω, Continuous fun t ↦ b' i j t ω)
-    (haa : ∀ᵐ ω ∂μ, ∀ i, ∀ s ≤ T, a i s ω = a' i s ω)
-    (hbb : ∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T, b i j s ω = b' i j s ω) :
-    ∀ᵐ ω ∂μ, ∀ i, ∀ t ≤ T, Y i t ω = localState hB y a'
-      (fun i j ↦ PathwiseSquareIntegrable.ofContinuous (T := T) (hb' i j) (hb'c i j)) i t ω := by
-  have hL (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T (b' i j) :=
-    PathwiseSquareIntegrable.ofContinuous (hb' i j) (hb'c i j)
-  have hker (i : ι) (j : J) : ⇑(φ i j) =ᵐ[trimMeasureT (μ := μ) T ℱ]
-      Function.uncurry (b' i j) := by
-    refine (hY.ker i j).trans (ae_trim_of_ae_ae ?_ ?_)
-    · exact measurableSet_eq_fun (hY.diff i j).pred (hL i j).predictable.measurable
-    · have hT : ∀ᵐ s ∂(timeMeasureT T), s ∈ Set.Ioc 0 T := ae_restrict_mem measurableSet_Ioc
-      filter_upwards [hT] with s hs
-      filter_upwards [hbb] with ω h using h i j s hs.2
-  have h (i : ι) (j : J) := localItoMod_eq_continuousMod (hB.filtered j) (hBc j) (hL i j) (φ i j)
-    (hker i j)
-  filter_upwards [hY.eq, haa, ae_all_iff.mpr fun i ↦ ae_all_iff.mpr (h i)] with ω he ha' h i t ht
-  rw [he i t ht]
-  refine congrArg₂ (· + ·) (congrArg (y i ω + ·) ?_) (Finset.sum_congr rfl fun j _ ↦
-    (h i j t ht).symm)
-  exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ha' i s (hs.2.trans ht)
 
 end MathFinLib.FilteredIto.CommonIto

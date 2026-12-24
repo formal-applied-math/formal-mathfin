@@ -24,7 +24,7 @@ Black–Scholes model.
 
 ## Main results
 
-* `HasItoDifferential.exp`: the differential of `e^L`.
+* `HasItoDifferential.rexp`: the differential of `e^L`.
 * `HasItoDifferential.ae_forall_eq_zero`: a process without drift and noise does not move.
 * `HasItoDifferential.mul_exp`: `ξ e^L` solves the linear equation.
 * `HasItoDifferential.ae_forall_eq_mul_exp`: every solution is `X_0 e^{L - L_0}`.
@@ -67,7 +67,7 @@ variable {X L ℓ a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ
 
 /-- **The differential of an exponential.** If `dL = ℓ dt + ∑ⱼ σⱼ dBʲ`, then
 `d(e^L) = (ℓ + ½ ∑ⱼ σⱼ²) e^L dt + ∑ⱼ σⱼ e^L dBʲ`. -/
-theorem exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+theorem rexp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hL : HasItoDifferential hB T L ℓ σ) :
     HasItoDifferential hB T (fun t ω ↦ Real.exp (L t ω))
       (fun s ω ↦ (ℓ s ω + 1 / 2 * ∑ j, σ j s ω ^ 2) * Real.exp (L s ω))
@@ -108,7 +108,7 @@ theorem mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg m
       fun j s ω ↦ σ j s ω * (ξ ω * Real.exp (L s ω)) := by
   have h1 : HasItoDifferential hB T (fun _ ω ↦ ξ ω) (fun _ _ ↦ 0) fun _ _ _ ↦ 0 :=
     of_driftPath hB hBc hξ (.const 0) (ae_of_all _ fun _ _ _ ↦ by simp [driftPath])
-  refine (h1.mul hBc h0 (hL.exp hBc h0)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+  refine (h1.mul hBc h0 (hL.rexp hBc h0)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_) fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
   · simp only [zero_mul, Finset.sum_const_zero]
     ring
@@ -123,7 +123,7 @@ theorem ae_forall_eq_mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X 0 ω * Real.exp (L t ω - L 0 ω) := by
   -- `X e^{-L}` has neither drift nor noise
   have h1 := (hX.nullAugmentation hBc).mul hBc le_sup_right
-    (((const hB.nullAugmentation hBc T 0).sub (hL.nullAugmentation hBc) hBc).exp hBc le_sup_right)
+    (((const hB.nullAugmentation hBc T 0).sub (hL.nullAugmentation hBc) hBc).rexp hBc le_sup_right)
   have h2 : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ X t ω * Real.exp (0 - L t ω))
       (fun _ _ ↦ 0) fun _ _ _ ↦ 0 := by
     refine h1.congr (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
@@ -176,7 +176,8 @@ theorem isScalarSDESolution_geometric (hB : IsBrownianFamily B ℱ μ)
     ((isScalarSDESolution_iff_hasItoDifferential (b := fun _ x ↦ m * x)
       (σ := fun _ x j ↦ v j * x) hBc (hc T)).2 ⟨fun t ↦
       ((hX t).mono (hle t) le_rfl).stronglyMeasurable, fun ω ↦ ?_, ?_,
-      (HasItoDifferential.brownian hB.nullAugmentation hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v).mul_exp
+      (HasItoDifferential.drift_add_brownian hB.nullAugmentation hBc T
+        (m - 1 / 2 * ∑ j, v j ^ 2) v).mul_exp
         (a := fun _ _ ↦ m) hBc le_sup_right (hξ.mono (hle 0) le_rfl)⟩)
   · have h1 (j : J) := hBc j ω
     fun_prop

@@ -26,9 +26,11 @@ the index of its only coordinate. It is a definition, not a second theory: every
 * `IsScalarSDESolution.hasItoDifferential`: `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ`.
 * `isScalarSDESolution_iff_hasItoDifferential`: an adapted continuous process with that differential
   is a solution.
-* `LipschitzCoeff.of_scalar`, `isLipschitzCoeff_scalar`: Lipschitz functions of a real state are
-  Lipschitz coefficients.
+* `LipschitzCoeff.of_scalar`, `isLipschitzCoeff_scalar`, `LipschitzCoeff.of_abs_le`: Lipschitz
+  functions of a real state are Lipschitz coefficients.
 * `LipschitzCoeff.exists_unique_isScalarSDESolution`: existence and uniqueness on `[0, T]`.
+* `exists_unique_isScalarSDESolution_of_abs_le`: the same in the usual form, for one Brownian motion
+  and a start with a second moment.
 * `IsLipschitzCoeff.exists_isScalarSDESolution`: one solution on all `[0, T]`.
 * `IsScalarSDESolution.ae_forall_eq_of_lipschitzWith`: two solutions from one start agree.
 * `IsScalarSDESolution.lintegral_iSup_sq_le`: the second moment of the maximum of a solution.
@@ -111,6 +113,24 @@ theorem isLipschitzCoeff_scalar {b : ℝ → ℝ} {σ : ℝ → J → ℝ} {Lb L
     (fun _ _ ↦ hb.weaken ((le_max_left _ _).trans (le_max_left _ _)))
     (fun _ _ ↦ hσ'.weaken ((le_max_right _ _).trans (le_max_left _ _)))
     (fun _ _ ↦ NNReal.coe_le_coe.2 h1) fun _ _ ↦ NNReal.coe_le_coe.2 h2⟩
+
+/-- **The usual conditions for one Brownian motion**: on `[0, T]`,
+`|b(t, x) - b(t, z)| + |σ(t, x) - σ(t, z)| ≤ K |x - z|`, and `|b(t, 0)| + |σ(t, 0)| ≤ K`, which is
+the linear growth condition at `x = 0`. -/
+theorem LipschitzCoeff.of_abs_le {b σ : ℝ≥0 → ℝ → ℝ} (hb : Measurable (Function.uncurry b))
+    (hσ : Measurable (Function.uncurry σ))
+    (hL : ∀ t ≤ T, ∀ x z, |b t x - b t z| + |σ t x - σ t z| ≤ K * |x - z|)
+    (h0 : ∀ t ≤ T, |b t 0| + |σ t 0| ≤ K) :
+    LipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
+      (fun t x _ (_ : Unit) ↦ σ t (x ())) T K :=
+  .of_scalar (b := b) (σ := fun t x _ ↦ σ t x) hb (measurable_pi_iff.2 fun _ ↦ hσ)
+    (fun t ht ↦ .of_dist_le_mul fun x z ↦
+      (le_add_of_nonneg_right (abs_nonneg _)).trans (hL t ht x z))
+    (fun t ht ↦ .of_dist_le_mul fun x z ↦ (dist_pi_le_iff (by positivity)).2 fun _ ↦
+      (le_add_of_nonneg_left (abs_nonneg _)).trans (hL t ht x z))
+    (fun t ht ↦ (le_add_of_nonneg_right (abs_nonneg _)).trans (h0 t ht))
+    fun t ht ↦ (pi_norm_le_iff_of_nonneg K.coe_nonneg).2 fun _ ↦
+      (le_add_of_nonneg_left (abs_nonneg _)).trans (h0 t ht)
 
 end Unit
 
@@ -225,6 +245,29 @@ theorem LipschitzCoeff.exists_unique_isScalarSDESolution
   obtain ⟨X, hX⟩ := hc.exists_isSDESolution h0 hB hBc hy'
   exact ⟨fun t ω ↦ X t ω (), hX, fun Y hY ↦ (IsSDESolution.indistinguishable hBc hc.lipschitz_drift
     hc.lipschitz_diffusion hY hX .rfl).mono fun _ h t ht ↦ congrFun (h t ht) ()⟩
+
+/-- **Existence and uniqueness for the equation with one Brownian motion**, in the usual form. Let
+`|b(t, x) - b(t, z)| + |σ(t, x) - σ(t, z)| ≤ K |x - z|` and `|b(t, x)| + |σ(t, x)| ≤ K (1 + |x|)` on
+`[0, T]`, and let the start `y` be known at time zero with a second moment. Then
+`dX = b(t, X) dt + σ(t, X) dB`, `X₀ = y`, has a solution whose maximum over `[0, T]` has a second
+moment, and every solution agrees with it on `[0, T]`, almost surely. -/
+theorem exists_unique_isScalarSDESolution_of_abs_le {b σ : ℝ≥0 → ℝ → ℝ} {B : ℝ≥0 → Ω → ℝ}
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hb : Measurable (Function.uncurry b))
+    (hσ : Measurable (Function.uncurry σ))
+    (hL : ∀ t ≤ T, ∀ x z, |b t x - b t z| + |σ t x - σ t z| ≤ K * |x - z|)
+    (hG : ∀ t ≤ T, ∀ x, |b t x| + |σ t x| ≤ K * (1 + |x|)) (hy : Measurable[ℱ 0] y)
+    (hy2 : MemLp y 2 μ) :
+    ∃ X, IsScalarSDESolution (.singleton hB) b (fun t x _ ↦ σ t x) T y X ∧
+      ∫⁻ ω, (⨆ t ≤ T, ‖X t ω‖ₑ) ^ 2 ∂μ ≠ ∞ ∧
+      ∀ Y, IsScalarSDESolution (.singleton hB) b (fun t x _ ↦ σ t x) T y Y →
+        ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω := by
+  have hc := LipschitzCoeff.of_abs_le hb hσ hL fun t ht ↦ by simpa using hG t ht 0
+  obtain ⟨X, hX, hu⟩ := hc.exists_unique_isScalarSDESolution (b := b) (σ := fun t x _ ↦ σ t x) h0
+    (.singleton hB) (fun _ ↦ hBc) hy
+  have h2 : ∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ ≠ ∞ := (memLp_two_iff_lintegral hy2.aestronglyMeasurable).1 hy2
+  exact ⟨X, hX, ne_top_of_le_ne_top (by finiteness)
+    (IsScalarSDESolution.lintegral_iSup_sq_le (b := b) (fun _ ↦ hBc) hc hX), hu⟩
 
 /-- **Existence for Lipschitz coefficients.** On a filtration that contains the null sets at time
 zero, from every start that is known at time zero, there is one process that solves the equation on

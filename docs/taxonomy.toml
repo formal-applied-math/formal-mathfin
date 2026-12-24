@@ -91,7 +91,7 @@ landmarks = [
   "MathFinLib.exists_itoIntegral_representation",
   "MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation",
   "MathFinLib.StochasticFubini.stochFubini_ito",
-  "MathFinLib.FilteredIto.exists_continuous_lipschitz_sde",
+  "MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE",
 ]
 
 [[cell]]

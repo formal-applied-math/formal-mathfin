@@ -44,7 +44,6 @@ the first form, a function that is given on an open set only.
 * `ito_formula_localState_of_isC12On`: the formula on an open set.
 * `ito_formula_localState_c12`: the formula for a function with continuous partial derivatives on
   the whole space.
-* `exists_isLocalMartingale_of_localState_time_drift_eq_zero`
 
 The case of one state and one driver is in `Filtered.LocalItoFormulaScalar`.
 
@@ -669,47 +668,6 @@ theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   rw [Finset.sum_comm]
   exact congrArg (_ + 1 / 2 * ·) (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦
     congrArg (_ * ·) (Finset.sum_congr rfl fun m _ ↦ mul_comm _ _))
-
-/-- If the Itô drift of a `C^{1,2}` function vanishes along the state up to a time `S ≤ T`, then
-`f(t,Y_t) - f(0,y)`, frozen at `S`, has a version that is a continuous local martingale. -/
-theorem exists_isLocalMartingale_of_localState_time_drift_eq_zero (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hB : IsBrownianFamily B ℱ μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
-    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
-    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
-    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
-    (hf : HasC12On f f_t f_x f_xx univ) {S : ℝ≥0} (hST : S ≤ T) :
-    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
-      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
-    let Y := localState hB y a hL
-    (∀ᵐ ω ∂μ, ∀ s ∈ Set.Ioc 0 S, f_t ((s : ℝ), fun k ↦ Y k s ω)
-      + ∑ i, f_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω
-      + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ Y k s ω)
-          * ∑ m, b i m s ω * b k m s ω = 0) →
-    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧
-      IsLocalMartingale M ℱ μ ∧
-      ∀ᵐ ω ∂μ, ∀ t, M t ω
-        = f (((min t S : ℝ≥0) : ℝ), fun i ↦ Y i (min t S) ω) - f (0, fun i ↦ y i ω) := by
-  intro hL Y hdrift
-  obtain ⟨g, hg, hgEq⟩ := exists_gradient_localState (T := T) h0 hB hBc hy ha haCont hb hbCont
-    fun i ↦ continuousOn_univ.1 (hf.continuousOn_space i)
-  obtain ⟨M, hMc, hMa, hM, hMeq⟩ := exists_isLocalMartingale_sum_localItoMod (μ := μ) h0
-    (κ := ι × J) (W := fun k ↦ B k.2) (σ := fun k ↦ g k.1 k.2) (fun k ↦ hB.filtered k.2)
-    (fun k ↦ hBc k.2) (fun k ↦ hg k.1 k.2)
-  refine ⟨fun t ↦ M (min t S), fun ω ↦ (hMc ω).comp (continuous_id.min continuous_const),
-    fun t ↦ (hMa (min t S)).mono (ℱ.mono (min_le_left t S)),
-    isLocalMartingale_min_const hM hMc S, ?_⟩
-  filter_upwards [ito_formula_localState_c12 h0 hB hBc hy ha haCont hb hbCont hf hg hgEq, hMeq,
-    hdrift] with ω h hm hd t
-  have hS : min t S ≤ S := min_le_right _ _
-  have ht : min t S ≤ T := hS.trans hST
-  have hz : ∫ s in Set.Ioc 0 (min t S), (f_t ((s : ℝ), fun k ↦ Y k s ω)
-      + ∑ i, f_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω
-      + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ Y k s ω)
-          * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure = 0 :=
-    setIntegral_eq_zero_of_forall_eq_zero fun s hs ↦ hd s ⟨hs.1, hs.2.trans hS⟩
-  rw [hm (min t S), min_eq_left ht, Fintype.sum_prod_type, h _ ht, hz]
-  ring
 
 end Formula
 

@@ -29,6 +29,7 @@ solution on `[0, ∞)`. It is nonnegative when `κ θ ≥ 0` and the start is. T
 ## Main results
 
 * `sq_sqrt_sub_sqrt_le`: `(√x - √y)² ≤ |x - y|` for all real `x` and `y`.
+* `not_lipschitzWith_mul_sqrt`: `x ↦ β √x` is not Lipschitz for `β ≠ 0`.
 * `exists_isSquareRootDiffusion`: one process that solves the equation on every `[0, T]`.
 * `IsSquareRootDiffusion.ae_forall_eq`: two solutions from one start agree.
 * `IsSquareRootDiffusion.ae_forall_nonneg`: the solution is nonnegative.

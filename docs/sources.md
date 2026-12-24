@@ -99,12 +99,10 @@ and what each took:
   library's reflection principle.
 
 Partly ported: the scalar reflected SDE at the zero floor with Lipschitz coefficients
-(`ReflectedLipschitzSDE`): the Picard map `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` on the library's filtered SDE
-layer, contracting in the band energy through Doob's inequality up to each band
-(`CommonPathCLM.lintegral_iSup_itoContinuousMod_le`) and the 2-Lipschitz bound of the Skorokhod map, with predictability of `Γ` on
-the almost surely continuous modifications (`PredictableModification`, `ReflectedProcess`).
-Not ported: the vector equation with floors and caps (`IntervalReflection`), which needs a
-vector SDE layer the library does not have.
+(`ReflectedLipschitzSDE`): Picard iteration through the Skorokhod map, with its 2-Lipschitz bound and
+Doob's inequality. Since 2026-12-24 it is on the library's estimates for Lipschitz equations
+(`IsPicardStep`), for any filtration and a random start.
+Not ported: the vector equation with floors and caps (`IntervalReflection`).
 
 ## Bilokon, *The Contract Is Not the Model* (2026)
 

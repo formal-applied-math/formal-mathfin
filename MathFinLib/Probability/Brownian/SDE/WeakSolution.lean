@@ -51,8 +51,8 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
 
 * `forall_isSDESolution_iff`: a solution on every horizon with the start `y`, in the two forms.
 * `IsSDESolution.mono_horizon`: a solution on `[0, T]` is one on each shorter interval.
-* `integrableOn_comp_of_norm_le`, `pathwiseSquareIntegrable_comp_of_norm_le`: a coefficient that is
-  bounded along each path of a continuous adapted process gives integrands of the two integrals.
+* `integrableOn_comp_of_norm_le`, `integrableOn_sq_comp_of_norm_le`: a coefficient that is bounded
+  along a path gives integrands of the two integrals.
 * `IsPathIntegrableCoeff.of_locallyBounded`, `IsPathIntegrableCoeff.of_continuous`: coefficients
   that are bounded on bounded sets of times and states are path-integrable, and so are continuous
   coefficients that do not depend on time.
@@ -291,19 +291,6 @@ theorem integrableOn_sq_comp_of_norm_le [Fintype J] [Fintype ι] {σ : ℝ≥0 �
       rw [norm_pow]
       exact pow_le_pow_left₀ (norm_nonneg _) (((norm_le_pi_norm _ j).trans
         (norm_le_pi_norm _ i)).trans (hC s hs)) 2
-
-/-- A matrix coefficient that is bounded on `[0, T]` along each path of a continuous adapted process
-gives integrands of the local Itô integral. The bound may depend on the path. -/
-theorem pathwiseSquareIntegrable_comp_of_norm_le [Fintype J] [Fintype ι]
-    {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hσ : Measurable (Function.uncurry σ))
-    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
-    (hC : ∀ ω, ∃ C : ℝ, ∀ s ≤ T, ‖σ s (X s ω)‖ ≤ C) (i : ι) (j : J) :
-    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s (X s ω) i j where
-  predictable := isStronglyPredictable_comp (f := fun s x ↦ σ s x i j)
-    ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hσ)) hX hXc
-  integrable_sq ω := by
-    obtain ⟨C, hC⟩ := hC ω
-    exact integrableOn_sq_comp_of_norm_le hσ (hXc ω).measurable hC i j
 
 end Coefficient
 

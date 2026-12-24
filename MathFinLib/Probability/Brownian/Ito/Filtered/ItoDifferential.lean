@@ -48,6 +48,7 @@ derivative in time.
   processes alone, of class `C²` on an open set, and on the whole space.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
+* `HasItoDifferential.drift_add_brownian`: Brownian motion with drift.
 * `HasItoDifferential.unique`: uniqueness of the coefficients.
 * `hasItoDifferential_iff_itoContinuousMod`: the equation with the `L²` integral.
 
@@ -333,8 +334,8 @@ theorem const (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t
     (ae_of_all _ fun _ _ _ ↦ by simp [driftPath])
 
 /-- **Brownian motion with drift**: `d(m t + ∑ⱼ cⱼ Bʲ_t) = m dt + ∑ⱼ cⱼ dBʲ`. -/
-theorem brownian (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (T : ℝ≥0) (m : ℝ) (c : J → ℝ) :
+theorem drift_add_brownian (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0) (m : ℝ) (c : J → ℝ) :
     HasItoDifferential hB T (fun t ω ↦ m * t + ∑ j, c j * B j t ω) (fun _ _ ↦ m)
       fun j _ _ ↦ c j := by
   have h1 : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ) :=
