@@ -533,6 +533,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBrack
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
+public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
 -- wealth processes with a maximal final value converge in the semimartingale topology
 public import MathFinLib.Probability.Analysis.MaximalInProbability
 public import MathFinLib.Probability.Martingales.Semimartingale.WealthProcesses
