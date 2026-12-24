@@ -297,12 +297,10 @@ private lemma enorm_le_of_norm_le {E F : Type*} [NormedAddCommGroup E] [NormedAd
 theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : HolderCoeff b σ T K A) (hX : IsScalarSDESolution hB b σ T x X) (hx : MemLp x 2 μ) :
     ∫⁻ ω, runningSup (fun t ↦ X t ω) T ^ 2 ∂μ ≠ ∞ := by
-  have hnorm (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
-    rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
   have hx2 : ∫⁻ ω, ‖fun _ : Unit ↦ x ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
-    simpa only [hnorm] using (memLp_two_iff_lintegral hx.aestronglyMeasurable).1 hx
+    simpa only [enorm_unit_const] using (memLp_two_iff_lintegral hx.aestronglyMeasurable).1 hx
   suffices h : ∫⁻ ω, runningSup (fun t (_ : Unit) ↦ X t ω) T ^ 2 ∂μ ≠ ∞ by
-    simpa only [runningSup, hnorm] using h
+    simpa only [runningSup, enorm_unit_const] using h
   refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2
     ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hx2, by finiteness⟩) ENNReal.ofReal_ne_top)
     (lintegral_runningSup_sq_le_of_affine (T := T) (K := K + 2 * A + 1) (g := 1) hB hBc

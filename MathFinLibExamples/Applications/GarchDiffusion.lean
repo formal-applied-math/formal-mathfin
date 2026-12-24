@@ -8,30 +8,32 @@ module
 public import MathFinLib
 
 /-!
-# A mean-reverting variance equation beyond the short-horizon contraction
+# A mean-reverting variance over one year
 
 The GARCH diffusion `dv = κ(θ − v) dt + ξ v dW`, a continuous-time limit of GARCH(1,1), is a
-standard model of a mean-reverting variance. Take `κ = 2`, long-run variance
-`θ = 0.04`, `ξ = 0.5`, initial variance `0.09` and a horizon of one year. Does the equation have
-exactly one solution over the whole year, and how fast does Picard iteration find it?
+standard model of a mean-reverting variance. Take `κ = 2`, long-run variance `θ = 0.04`, `ξ = 0.5`
+and initial variance `0.09`. Does the equation have exactly one solution, and what variance does it
+predict for the end of the year?
 
-The drift is `2`-Lipschitz and the diffusion coefficient `1/2`-Lipschitz, so the one-step
-contraction constant `T·L_b + √T·L_σ` equals `5/2` and the direct Banach argument does not apply.
-The any-horizon theorem still gives exactly one fixed point, and thirty Picard iterations from
-any starting process reduce the squared `L²` distance to it by a factor of at least `100`
-(`solution_oneYear`).
+Both coefficients are Lipschitz functions of the variance, so there is one solution, for all times.
+The mean of the variance after one year is `0.04 + 0.05 e^{−2}`, about `0.0468`: the excess of the
+initial variance over the long-run level has shrunk by the factor `e^{−2}` (`mean_variance`). The
+number does not depend on `ξ`. The proof takes the solution `u(t, x) = θ + (x − θ) e^{−κ(1 − t)}` of
+the backward equation and applies the Feynman–Kac formula with the rate zero.
 
 ## Scope
 
-The parameters are illustrative. The solution is a fixed point in the predictable `L²` space on
-`[0, 1]`; positivity of the variance and properties of its paths are not claimed. The Brownian
-motion is given, with continuous paths, as the canonical one is (`solution_canonical`).
+The parameters are illustrative. The Brownian motion is given, with continuous paths, on a filtration
+that contains the null sets; the canonical one is such a case (`exists_solution_canonical`). That the
+variance stays positive is not claimed.
 
 ## What the library supplies
 
-* `MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon`: existence and
-  uniqueness on every horizon.
-* `MathFinLib.SDEExistence.picardMap_iterate_norm_sq_le`: the factorial rate of the iterates.
+* `MathFinLib.FilteredIto.LipschitzCoeff.exists_unique_isScalarSDESolution`: existence and
+  uniqueness for Lipschitz coefficients.
+* `MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq`: the Feynman–Kac formula.
+* `MathFinLib.FilteredIto.IsScalarSDESolution.lintegral_iSup_sq_le`: the maximum of the solution has
+  a second moment, so the formula applies to a function that is not bounded.
 
 ## References
 
@@ -39,7 +41,7 @@ motion is given, with continuous paths, as the canonical one is (`solution_canon
 
 ## Tags
 
-GARCH diffusion, mean-reverting variance, stochastic differential equation, Picard iteration,
+GARCH diffusion, mean-reverting variance, stochastic differential equation, Feynman–Kac formula,
 existence and uniqueness, MSC 60H10, MSC 91G30, JEL C58
 -/
 
@@ -47,10 +49,12 @@ existence and uniqueness, MSC 60H10, MSC 91G30, JEL C58
 
 namespace MathFinLib.Examples.GarchDiffusion
 
-open MeasureTheory ProbabilityTheory MathFinLib.SDEExistence
-open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open scoped NNReal
+open MeasureTheory ProbabilityTheory Set
+open MathFinLib.AdaptedDrift (driftPath_const)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoIntegralL2 (timeMeasure natFiltration)
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open scoped NNReal ENNReal
 
 /-- Reversion at speed `2` towards the variance `0.04`. -/
 noncomputable def drift (v : ℝ) : ℝ := 2 * (0.04 - v)
@@ -69,45 +73,89 @@ theorem lipschitz_diffusion : LipschitzWith (1 / 2) diffusion :=
     rw [Real.dist_eq, Real.dist_eq, diffusion, diffusion, ← sub_div, abs_div]
     norm_num [div_eq_inv_mul]
 
+/-- The two coefficients are Lipschitz on every horizon. -/
+theorem isLipschitzCoeff : IsLipschitzCoeff (fun _ (x : Unit → ℝ) (_ : Unit) ↦ drift (x ()))
+    fun _ x _ (_ : Unit) ↦ diffusion (x ()) :=
+  isLipschitzCoeff_scalar lipschitz_drift fun _ ↦ lipschitz_diffusion
+
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
 
-/-- The constant initial variance `0.09`, as an element of the predictable `L²` space. -/
-noncomputable def initial (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (hBm : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) 1 (natFiltration hBm)) :=
-  (memLp_const 0.09).toLp _
+/-- `v` solves the equation over one year, from the variance `0.09`. -/
+abbrev Solves (hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ) (v : ℝ≥0 → Ω → ℝ) : Prop :=
+  IsScalarSDESolution hB (fun _ ↦ drift) (fun _ x _ ↦ diffusion x) 1 (fun _ ↦ 0.09) v
 
-/-- The Picard map of the sample equation over one year. -/
-noncomputable def step (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
-    (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) :=
-  picardMap hB 1 hBm hBc lipschitz_drift lipschitz_diffusion (initial μ hBm)
+/-- **One solution over the year**, up to a null set. -/
+theorem exists_unique_solution (hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) :
+    ∃ v, Solves hB v ∧ ∀ w, Solves hB w → ∀ᵐ ω ∂μ, ∀ t ≤ (1 : ℝ≥0), w t ω = v t ω :=
+  have ⟨_, hK⟩ := isLipschitzCoeff 1
+  hK.exists_unique_isScalarSDESolution (b := fun _ ↦ drift) (σ := fun _ x _ ↦ diffusion x) h0 hB
+    (fun _ ↦ hBc) measurable_const
 
-/-- **One solution over the year, though one Picard step does not contract.** The short-horizon
-constant is at least `1`, the Picard map has exactly one fixed point, and thirty iterations from
-any starting process cut the squared distance to it at least a hundredfold. -/
-theorem solution_oneYear (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
-    (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) :
-    1 ≤ ((1 : ℝ≥0) : ℝ) * ((2 : ℝ≥0) : ℝ)
-        + Real.sqrt ((1 : ℝ≥0) : ℝ) * ((1 / 2 : ℝ≥0) : ℝ) ∧
-      ∃ X, step hB hBm hBc X = X ∧ (∀ Y, step hB hBm hBc Y = Y → Y = X) ∧
-        ∀ Y, ‖(step hB hBm hBc)^[30] Y - X‖ ^ 2 ≤ 1 / 100 * ‖Y - X‖ ^ 2 := by
-  refine ⟨by norm_num, ?_⟩
-  obtain ⟨X, hX, huniq⟩ := picardMap_exists_unique_fixedPoint_any_horizon hB 1 hBm hBc
-    lipschitz_drift lipschitz_diffusion (initial μ hBm)
-  refine ⟨X, hX, huniq, fun Y ↦ ?_⟩
-  have h := picardMap_iterate_norm_sq_le hB 1 hBm hBc lipschitz_drift lipschitz_diffusion
-    (initial μ hBm) Y X 30
-  rw [Function.iterate_fixed hX 30] at h
-  refine h.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
-  norm_num [picardRate, Nat.factorial]
+/-- **The mean of the variance after one year is `0.04 + 0.05 e^{−2}`**, for every solution. -/
+theorem mean_variance {hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ}
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {v : ℝ≥0 → Ω → ℝ} (h : Solves hB v) :
+    ∫ ω, v 1 ω ∂μ = 0.04 + 0.05 * Real.exp (-2) := by
+  -- the maximum of the variance is a square-integrable bound
+  obtain ⟨K, hK⟩ := isLipschitzCoeff 1
+  have hS : ∫⁻ ω, runningSup (fun t ↦ v t ω) 1 ^ 2 ∂μ ≠ ∞ := by
+    refine ne_top_of_le_ne_top ?_ (IsScalarSDESolution.lintegral_iSup_sq_le (b := fun _ ↦ drift)
+      (σ := fun _ x _ ↦ diffusion x) (fun _ ↦ hBc) hK h)
+    simp only [lintegral_const, measure_univ, mul_one]
+    finiteness
+  obtain ⟨hG, hle⟩ := memLp_two_toReal_runningSup
+    (fun s ↦ ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable) h.continuous hS
+  -- the solution of the backward equation with the terminal value `x`
+  let e (t : ℝ) : ℝ := Real.exp (-2 * (1 - t))
+  have he (t : ℝ) : HasDerivAt e (e t * 2) t := by
+    have h1 : HasDerivAt (fun t : ℝ ↦ -2 * (1 - t)) 2 t := by
+      simpa using ((hasDerivAt_id t).const_sub 1).const_mul (-2)
+    exact h1.exp
+  have hec : Continuous e := by fun_prop
+  have hu := HasC12On.of_scalar (f := fun t x ↦ 0.04 + (x - 0.04) * e t)
+    (f_t := fun t x ↦ (x - 0.04) * (e t * 2)) (f_x := fun t _ ↦ e t) (f_xx := fun _ _ ↦ 0)
+    (U := univ) (fun p _ ↦ ((he p.1).const_mul _).const_add _)
+    (fun p _ ↦ by simpa using (((hasDerivAt_id p.2).sub_const 0.04).mul_const (e p.1)).const_add _)
+    (fun p _ ↦ hasDerivAt_const _ _) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+  have key := h.integral_discounted_eq (c := fun _ _ ↦ 0) (D := univ) (fun _ ↦ hBc)
+    (lipschitz_drift.continuous.measurable.comp measurable_snd) measurable_const
+    (ae_of_all _ fun _ ↦ integrableOn_zero) (ae_of_all _ fun _ _ _ ↦ mem_univ _) isOpen_univ hu
+    (fun _ _ _ _ ↦ mem_univ _) (by unfold Function.uncurry; fun_prop) (fun _ _ ↦ by fun_prop)
+    (fun t _ _ x _ ↦ by simp only [drift]; ring)
+    ((hG.integrable one_le_two).add (integrable_const 0.08)) (by
+      filter_upwards [hle] with ω h1 t ht
+      have h2 : e t ≤ 1 := Real.exp_le_one_iff.2 (by
+        have : (t : ℝ) ≤ 1 := ht
+        linarith)
+      have h3 : 0 < e t := Real.exp_pos _
+      have h4 := h1 t ht
+      rw [Real.norm_eq_abs] at h4
+      rw [driftPath_const, mul_zero, neg_zero, Real.exp_zero, one_mul]
+      calc |0.04 + (v t ω - 0.04) * e t| ≤ |0.04| + |v t ω - 0.04| * e t := by
+            simpa only [abs_mul, abs_of_pos h3] using abs_add_le 0.04 ((v t ω - 0.04) * e t)
+        _ ≤ 0.04 + (|v t ω| + 0.04) * 1 := by
+            gcongr
+            · norm_num
+            · calc |v t ω - 0.04| ≤ |v t ω| + |0.04| := abs_sub _ _
+                _ = |v t ω| + 0.04 := by norm_num
+        _ ≤ _ := by
+            simp only [Pi.add_apply]
+            linarith)
+  have h5 : e 1 = 1 := by simp [e]
+  have h6 : e 0 = Real.exp (-2) := by simp [e]
+  simp only [driftPath_const, mul_zero, neg_zero, Real.exp_zero, one_mul, NNReal.coe_one, h5, h6,
+    mul_one, add_sub_cancel, integral_const, probReal_univ, one_smul] at key
+  rw [key]
+  norm_num
 
-/-- The canonical Brownian motion carries the solution, so the statement is not vacuous. -/
-theorem solution_canonical :
-    ∃! X, step isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
-      continuous_brownian X = X :=
-  let ⟨_, X, hX, huniq, _⟩ := solution_oneYear
-    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian continuous_brownian
-  ⟨X, hX, huniq⟩
+/-- The canonical Brownian motion, with the null sets added to its filtration, carries a solution, so
+the statements are not vacuous. -/
+theorem exists_solution_canonical :
+    ∃ v, Solves (isBrownianFamily_natFiltration isBrownianReal_brownian.toIsPreBrownianReal
+      measurable_brownian).nullAugmentation v ∧
+        ∫ ω, v 1 ω ∂gaussianLimit = 0.04 + 0.05 * Real.exp (-2) :=
+  have ⟨v, hv, _⟩ := exists_unique_solution _ continuous_brownian le_sup_right
+  ⟨v, hv, mean_variance continuous_brownian hv⟩
 
 end MathFinLib.Examples.GarchDiffusion

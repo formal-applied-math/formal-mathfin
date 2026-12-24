@@ -325,25 +325,21 @@ public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
 public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 -- Bounded-in-L² ⟹ uniformly-integrable-in-L¹ (Chebyshev truncation; the α4 Vitali producer)
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
--- The Picard map and its contraction estimate (SDE existence, #44)
-public import MathFinLib.Probability.Brownian.SDE.DiscountedSolution
-public import MathFinLib.Probability.Brownian.SDE.SDEExistence
--- Pathwise SDE uniqueness via the L²-energy Grönwall argument (#19)
-public import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
 -- The assembled drift's pathwise realization: convergence + coeFn = driftContinuousMod
--- (SDE-existence bridge)
 public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
--- The strong solution as a pathwise process: slicing the Picard fixed point (pathwise SDE
--- existence)
-public import MathFinLib.Probability.Brownian.SDE.SDEPathwise
--- Feynman–Kac for a diffusion with variable coefficients (verification form)
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacDiffusion
--- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
--- Feynman–Kac for the library's Lipschitz SDE solution
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
 public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+-- The equation with Itô differentials, one real state, a Hölder diffusion coefficient
+public import MathFinLib.Probability.Brownian.SDE.ItoSolution
+public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
+public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
+public import MathFinLib.Probability.Brownian.SDE.HolderSolution
+-- Linear equations, the square-root diffusion
+public import MathFinLib.Probability.Brownian.SDE.LinearEquation
+public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
+-- The Feynman–Kac formula, and its solutions that are exponentials of affine functions
+public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
+public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 
@@ -354,15 +350,10 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
 public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
 public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 
--- Feynman–Kac with a discount rate that depends on the state
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
-
 -- The verification theorem for the Hamilton–Jacobi–Bellman equation of a controlled diffusion
 public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 -- backward stochastic differential equations
-public import MathFinLib.Probability.Brownian.SDE.HolderSolution
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
-public import MathFinLib.Probability.Brownian.SDE.ItoSolution
 public import MathFinLib.Probability.Brownian.SDE.BackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.BackwardComparison
 public import MathFinLib.Choice.Utility.StochasticDifferentialUtility
@@ -371,7 +362,6 @@ public import MathFinLib.Probability.Martingales.ClassD
 public import MathFinLib.Probability.Martingales.BMOMartingale
 public import MathFinLib.Probability.Brownian.SDE.QuadraticEstimates
 public import MathFinLib.Probability.Brownian.SDE.QuadraticComparison
-public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
 public import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.ItoSubmartingale
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
@@ -598,8 +588,6 @@ public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUPath
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedProcess
-public import MathFinLib.Probability.Brownian.Reflected.ReflectedSDEBounds
-public import MathFinLib.Probability.Brownian.Reflected.ReflectedPicard
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedLipschitzSDE
 public import MathFinLib.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
@@ -1050,10 +1038,10 @@ public import MathFinLib.Models.StochVol.HestonSmallVolOfVol
 -- the characteristic-function transform), and its agreement with the real Möbius closed forms
 public import MathFinLib.Models.StochVol.HestonCharacteristic
 public import MathFinLib.Models.StochVol.HestonCharacteristicReal
-public import MathFinLib.Models.StochVol.Heston.CommonDiscountedValue
+-- The Heston state, its pricing equation and the characteristic function of its log-price
+public import MathFinLib.Models.StochVol.Heston.State
+public import MathFinLib.Models.StochVol.Heston.PricingEquation
 public import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
--- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
-public import MathFinLib.Models.StochVol.Heston.CommonFeynmanKac
 public import MathFinLib.Models.StochVol.Bates
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)

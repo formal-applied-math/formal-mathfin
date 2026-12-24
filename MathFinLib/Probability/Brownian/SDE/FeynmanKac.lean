@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
-public import MathFinLib.Probability.Brownian.SDE.ItoSolution
+public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
 
 /-!
 # The Feynman–Kac formula
@@ -49,6 +49,8 @@ such a function is not proved here.
   Feynman–Kac formula, conditional and at time zero.
 * `IsSDESolution.condExp_discounted_eq`, `IsSDESolution.integral_discounted_eq`: the formula for
   the solution of `dX = b(t, X) dt + σ(t, X) dB` with the rate `c(t, X)`.
+* `IsScalarSDESolution.condExp_discounted_eq`, `IsScalarSDESolution.integral_discounted_eq`: the
+  same for one real process, with the equation written with ordinary derivatives.
 
 ## References
 
@@ -362,5 +364,78 @@ theorem integral_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
   simp only [driftPath_zero, neg_zero, Real.exp_zero, one_mul, NNReal.coe_zero, h1]
 
 end FilteredIto.IsSDESolution
+
+/-! ### One real process -/
+
+namespace FilteredIto.IsScalarSDESolution
+
+variable {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} {y : Ω → ℝ} {X : ℝ≥0 → Ω → ℝ} {c : ℝ≥0 → ℝ → ℝ}
+  {D : Set ℝ} {u u_t u_x u_xx : ℝ → ℝ → ℝ} {U : Set (ℝ × ℝ)}
+
+/-- **The Feynman–Kac formula for one real process.** Let `X` solve
+`dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ` on `[0, T]` and stay almost surely in the set `D`, let `c(t, X)`
+be integrable in time, and let `u` be continuous on `[0, T] × D`, of class `C^{1,2}` on an open set
+that contains `[0, T) × D`, with `∂ₜu + b ∂ₓu + ½ (∑ⱼ σⱼ²) ∂ₓₓu = c u` on `(0, T) × D`. If
+`|e^{-∫₀ᵗ c(s, X_s) ds} u(t, X_t)|` is at most an integrable variable for all `t ≤ T`, then
+`E[e^{-∫₀ᵀ c(s, X_s) ds} u(T, X_T) | ℱ_t] = e^{-∫₀ᵗ c(s, X_s) ds} u(t, X_t)` for `t ≤ T`.
+`HasC12On.of_scalar` gives the hypothesis `hu` from the ordinary derivatives. -/
+theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsScalarSDESolution hB b σ T y X) (hb : Measurable (Function.uncurry b))
+    (hc : Measurable (Function.uncurry c))
+    (hci : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ c s (X s ω)) (Ioc 0 T) timeMeasure)
+    (hD : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ∈ D) (hU : IsOpen U)
+    (hu : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ u p.1 (p.2 ())) (fun p ↦ u_t p.1 (p.2 ()))
+      (fun _ p ↦ u_x p.1 (p.2 ())) (fun _ _ p ↦ u_xx p.1 (p.2 ()))
+      ((fun p ↦ (p.1, p.2 ())) ⁻¹' U))
+    (hDU : ∀ t : ℝ≥0, t < T → ∀ x ∈ D, ((t : ℝ), x) ∈ U)
+    (huc : ContinuousOn (Function.uncurry u) (Icc 0 (T : ℝ) ×ˢ D))
+    (hum : ∀ t : ℝ≥0, t ≤ T → Measurable (u t))
+    (hpde : ∀ t : ℝ≥0, 0 < t → t < T → ∀ x ∈ D,
+      u_t t x + b t x * u_x t x + 1 / 2 * (∑ j, σ t x j ^ 2) * u_xx t x = c t x * u t x)
+    {G : Ω → ℝ} (hG : Integrable G μ)
+    (hVG : ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      |Real.exp (-driftPath (fun s ω ↦ c s (X s ω)) t ω) * u t (X t ω)| ≤ G ω)
+    {t : ℝ≥0} (ht : t ≤ T) :
+    μ[fun ω ↦ Real.exp (-driftPath (fun s ω ↦ c s (X s ω)) T ω) * u T (X T ω) | ℱ t]
+      =ᵐ[μ] fun ω ↦ Real.exp (-driftPath (fun s ω ↦ c s (X s ω)) t ω) * u t (X t ω) := by
+  have hcu : Measurable (Function.uncurry fun (t : ℝ≥0) (x : Unit → ℝ) ↦ c t (x ())) :=
+    hc.comp (measurable_fst.prodMk ((measurable_pi_apply ()).comp measurable_snd))
+  refine IsSDESolution.condExp_discounted_eq (c := fun t x ↦ c t (x ()))
+    (D := {x : Unit → ℝ | x () ∈ D}) hBc h (measurable_uncurry_unit hb) hcu hci hD
+    (hU.preimage (by fun_prop)) hu (fun t ht x hx ↦ hDU t ht _ hx)
+    (huc.comp (f := fun p : ℝ × (Unit → ℝ) ↦ (p.1, p.2 ())) (by fun_prop) fun p hp ↦ hp)
+    (fun t ht ↦ (hum t ht).comp (measurable_pi_apply ())) (fun t h0 ht x hx ↦ ?_) hG hVG ht
+  rw [← hpde t h0 ht (x ()) hx, itoDriftND]
+  simp only [Finset.univ_unique, Finset.sum_singleton, sq]
+  ring
+
+/-- **The Feynman–Kac formula for one real process at time zero**: under the hypotheses of
+`condExp_discounted_eq`, `E[e^{-∫₀ᵀ c(s, X_s) ds} u(T, X_T)] = E[u(0, y)]`, where `y` is the start
+of the solution. -/
+theorem integral_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsScalarSDESolution hB b σ T y X) (hb : Measurable (Function.uncurry b))
+    (hc : Measurable (Function.uncurry c))
+    (hci : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ c s (X s ω)) (Ioc 0 T) timeMeasure)
+    (hD : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ∈ D) (hU : IsOpen U)
+    (hu : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ u p.1 (p.2 ())) (fun p ↦ u_t p.1 (p.2 ()))
+      (fun _ p ↦ u_x p.1 (p.2 ())) (fun _ _ p ↦ u_xx p.1 (p.2 ()))
+      ((fun p ↦ (p.1, p.2 ())) ⁻¹' U))
+    (hDU : ∀ t : ℝ≥0, t < T → ∀ x ∈ D, ((t : ℝ), x) ∈ U)
+    (huc : ContinuousOn (Function.uncurry u) (Icc 0 (T : ℝ) ×ˢ D))
+    (hum : ∀ t : ℝ≥0, t ≤ T → Measurable (u t))
+    (hpde : ∀ t : ℝ≥0, 0 < t → t < T → ∀ x ∈ D,
+      u_t t x + b t x * u_x t x + 1 / 2 * (∑ j, σ t x j ^ 2) * u_xx t x = c t x * u t x)
+    {G : Ω → ℝ} (hG : Integrable G μ)
+    (hVG : ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      |Real.exp (-driftPath (fun s ω ↦ c s (X s ω)) t ω) * u t (X t ω)| ≤ G ω) :
+    ∫ ω, Real.exp (-driftPath (fun s ω ↦ c s (X s ω)) T ω) * u T (X T ω) ∂μ
+      = ∫ ω, u 0 (y ω) ∂μ := by
+  rw [← integral_condExp (ℱ.le 0)]
+  refine integral_congr_ae ((h.condExp_discounted_eq hBc hb hc hci hD hU hu hDU huc hum hpde hG hVG
+    zero_le).trans ?_)
+  filter_upwards [h.zero_ae hBc] with ω h1
+  simp only [driftPath_zero, neg_zero, Real.exp_zero, one_mul, NNReal.coe_zero, h1]
+
+end FilteredIto.IsScalarSDESolution
 
 end MathFinLib

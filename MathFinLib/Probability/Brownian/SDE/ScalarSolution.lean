@@ -28,8 +28,10 @@ the index of its only coordinate. It is a definition, not a second theory: every
   is a solution.
 * `LipschitzCoeff.of_scalar`, `isLipschitzCoeff_scalar`: Lipschitz functions of a real state are
   Lipschitz coefficients.
+* `LipschitzCoeff.exists_unique_isScalarSDESolution`: existence and uniqueness on `[0, T]`.
 * `IsLipschitzCoeff.exists_isScalarSDESolution`: one solution on all `[0, T]`.
 * `IsScalarSDESolution.ae_forall_eq_of_lipschitzWith`: two solutions from one start agree.
+* `IsScalarSDESolution.lintegral_iSup_sq_le`: the second moment of the maximum of a solution.
 
 ## References
 
@@ -73,6 +75,10 @@ theorem lipschitzWith_unit [PseudoMetricSpace E] {f : ℝ → E} (hf : Lipschitz
   LipschitzWith.of_dist_le_mul fun x z ↦ (dist_pi_le_iff (by positivity)).2 fun _ ↦
     (hf.dist_le_mul _ _).trans
       (mul_le_mul_of_nonneg_left (dist_le_pi_dist x z ()) K.coe_nonneg)
+
+/-- A constant function on a point has the norm of its value. -/
+theorem enorm_unit_const (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
+  rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
 
 variable {J : Type*} [Fintype J]
 
@@ -168,6 +174,14 @@ theorem ae_forall_eq_of_lipschitzWith (hBc : ∀ j ω, Continuous fun t ↦ B j 
     (fun t ht ↦ lipschitzWith_unit (hσ t ht)) hX hY (h.mono fun _ h1 ↦ funext fun _ ↦ h1)).mono
       fun _ h1 t ht ↦ congrFun (h1 t ht) ()
 
+/-- **The second moment of the maximum** of a solution with Lipschitz coefficients. -/
+theorem lintegral_iSup_sq_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : LipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
+      (fun t x _ ↦ σ t (x ())) T K)
+    (h : IsScalarSDESolution hB b σ T y X) :
+    ∫⁻ ω, (⨆ t ≤ T, ‖X t ω‖ₑ) ^ 2 ∂μ ≤ sdeConst Unit J T K * (∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ + 1) := by
+  simpa only [enorm_unit_const] using IsSDESolution.lintegral_iSup_sq_le hBc hc h
+
 end IsScalarSDESolution
 
 /-- **The two forms of the scalar equation.** For coefficients that are integrable along continuous
@@ -193,6 +207,24 @@ theorem SolvesSDE.isScalarSDESolution {hB : IsBrownianFamily B ℱ μ}
     (hy : ∀ᵐ ω ∂μ, X ω 0 = fun _ ↦ y ω) (T : ℝ≥0) :
     IsScalarSDESolution hB b σ T y fun t ω ↦ X ω t () :=
   (forall_isSDESolution_iff hBc).2 ⟨hX, hy⟩ T
+
+/-- **Existence and uniqueness for Lipschitz coefficients on `[0, T]`.** On a filtration that
+contains the null sets at time zero, from every start that is known at time zero, the equation has a
+solution, and every solution from that start agrees with it on `[0, T]`, almost surely. The start
+needs no moment. -/
+theorem LipschitzCoeff.exists_unique_isScalarSDESolution
+    (hc : LipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
+      (fun t x _ ↦ σ t (x ())) T K)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
+    ∃ X, IsScalarSDESolution hB b σ T y X ∧
+      ∀ Y, IsScalarSDESolution hB b σ T y Y → ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω := by
+  have hy' : Measurable[ℱ 0] fun ω (_ : Unit) ↦ y ω := by
+    let : MeasurableSpace Ω := ℱ 0
+    exact Measurable.of_eval fun _ ↦ hy
+  obtain ⟨X, hX⟩ := hc.exists_isSDESolution h0 hB hBc hy'
+  exact ⟨fun t ω ↦ X t ω (), hX, fun Y hY ↦ (IsSDESolution.indistinguishable hBc hc.lipschitz_drift
+    hc.lipschitz_diffusion hY hX .rfl).mono fun _ h t ht ↦ congrFun (h t ht) ()⟩
 
 /-- **Existence for Lipschitz coefficients.** On a filtration that contains the null sets at time
 zero, from every start that is known at time zero, there is one process that solves the equation on

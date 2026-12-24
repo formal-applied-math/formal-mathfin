@@ -14,9 +14,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Let `f ≥ 0` satisfy `f t ≤ ∫₀ᵗ κ (f s) ds` on `[0, T]`, where `κ` is nondecreasing on `[0, r]` and
 positive on `(0, r]`, and `1 / κ` is not integrable at `0`. Then `f = 0` on `[0, T]`. For
-`κ x = L x` with `L > 0` this is Grönwall's lemma with the initial value zero, and
-`gronwall_zero_of_le_const_mul_integral` is deduced from it. The condition also admits moduli that
-are larger than linear at zero, such as `x (a - b log x)` with `b > 0`. It is the step that turns an
+`κ x = L x` with `L > 0` this is Grönwall's lemma with the initial value zero. The condition also
+admits moduli that are larger than linear at zero, such as `x (a - b log x)` with `b > 0`. It is the step that turns an
 estimate with a non-Lipschitz modulus into uniqueness, for ordinary and for stochastic differential
 equations.
 

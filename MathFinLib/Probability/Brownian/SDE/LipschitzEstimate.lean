@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -43,6 +43,7 @@ almost surely the right side is zero.
 * `lintegral_runningSup_sq_le`: the basic estimate.
 * `IsSDESolution.lintegral_iSup_sub_sq_le`: stability in the start.
 * `IsSDESolution.lintegral_iSup_sq_le`: the second moment of the maximum of a solution.
+* `memLp_two_toReal_runningSup`: with that moment the maximum is a square-integrable bound.
 * `IsSDESolution.indistinguishable`: two solutions on `[0, T]` with one start agree.
 * `SolvesSDE.ae_eq_of_lipschitzWith`, `sdePathwiseUnique_of_lipschitzWith`: pathwise uniqueness from
   the Lipschitz bounds alone.
@@ -166,6 +167,24 @@ theorem ae_forall_eq_of_lintegral_runningSup_sub_sq_eq_zero {X Y : ℝ≥0 → �
   have h2 := (enorm_le_runningSup (fun t ↦ X t ω - Y t ω) ht).trans_eq
     ((pow_eq_zero_iff two_ne_zero).1 h1)
   exact sub_eq_zero.1 (eNorm_eq_zero.1 (nonpos_iff_eq_zero.1 h2))
+
+/-- **A square-integrable bound for a whole path.** If the maximum of the norm on `[0, T]` has a
+finite second moment, it is a square-integrable random variable, and it bounds the norm at every
+time of `[0, T]`, almost surely. -/
+theorem memLp_two_toReal_runningSup {X : ℝ≥0 → Ω → E} {T : ℝ≥0}
+    (hX : ∀ s, AEStronglyMeasurable (X s) μ) (hXc : ∀ ω, Continuous fun s ↦ X s ω)
+    (h : ∫⁻ ω, runningSup (fun s ↦ X s ω) T ^ 2 ∂μ ≠ ∞) :
+    MemLp (fun ω ↦ (runningSup (fun s ↦ X s ω) T).toReal) 2 μ ∧
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, ‖X t ω‖ ≤ (runningSup (fun s ↦ X s ω) T).toReal := by
+  have hm : AEMeasurable (fun ω ↦ runningSup (fun s ↦ X s ω) T) μ :=
+    aemeasurable_runningSup hX (ae_of_all _ fun ω ↦ (hXc ω).continuousOn)
+  refine ⟨(memLp_two_iff_integrable_sq hm.ennreal_toReal.aestronglyMeasurable).2 ?_, ?_⟩
+  · simp_rw [← ENNReal.toReal_pow]
+    exact integrable_toReal_of_lintegral_ne_top (hm.pow_const 2) h
+  · filter_upwards [ae_lt_top' (hm.pow_const 2) h] with ω h1 t ht
+    rw [← toReal_eNorm]
+    exact ENNReal.toReal_mono (fun h2 ↦ h1.ne (by simp [h2]))
+      (enorm_le_runningSup (fun s ↦ X s ω) ht)
 
 end RunningSup
 

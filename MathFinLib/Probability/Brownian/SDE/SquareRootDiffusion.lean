@@ -75,6 +75,18 @@ theorem sq_sqrt_sub_sqrt_le (x y : ℝ) : (√x - √y) ^ 2 ≤ |x - y| := by
       rw [← abs_mul, ← sq_sub_sq, Real.sq_sqrt', Real.sq_sqrt']
     _ ≤ |x - y| := abs_max_sub_max_le_abs x y 0
 
+/-- The diffusion coefficient `v ↦ β √v` is not Lipschitz, so the theory of Lipschitz equations does
+not apply to it. -/
+theorem not_lipschitzWith_mul_sqrt {β : ℝ} (hβ : β ≠ 0) (L : ℝ≥0) :
+    ¬ LipschitzWith L fun v ↦ β * √v := fun h ↦ by
+  set c : ℝ := |β| / (L + 1)
+  have hc : 0 < c := by positivity
+  have h1 := h.dist_le_mul (c ^ 2) 0
+  rw [Real.dist_eq, Real.dist_eq, Real.sqrt_sq hc.le, Real.sqrt_zero, mul_zero, sub_zero, sub_zero,
+    abs_mul, abs_of_pos hc, abs_of_pos (by positivity : 0 < c ^ 2),
+    ← div_mul_cancel₀ |β| (by positivity : (L : ℝ) + 1 ≠ 0)] at h1
+  nlinarith [pow_pos hc 2]
+
 variable {J : Type*} [Fintype J]
 
 /-- The coefficients of the square-root diffusion are Lipschitz and Hölder. -/
@@ -85,16 +97,16 @@ theorem holderCoeff_squareRoot (κ θ : ℝ) (β : J → ℝ) (T : ℝ≥0) :
   measurable_diffusion := measurable_pi_iff.2 fun j ↦ measurable_snd.sqrt.const_mul (β j)
   lipschitz_drift _ _ := LipschitzWith.of_dist_le_mul fun x y ↦ by
     rw [Real.dist_eq, Real.dist_eq, show κ * (θ - x) - κ * (θ - y) = -κ * (x - y) by ring, abs_mul,
-      abs_neg, NNReal.coe_add, coe_nnnorm, Real.norm_eq_abs]
+      abs_neg, NNReal.coe_add, coe_nnNorm, Real.norm_eq_abs]
     exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (NNReal.coe_nonneg _)) (abs_nonneg _)
   sum_sq_sub_le _ _ x y := by
     have h (j : J) : (β j * √x - β j * √y) ^ 2 = β j ^ 2 * (√x - √y) ^ 2 := by ring
-    simp only [h, ← Finset.sum_mul, NNReal.coe_sum, NNReal.coe_pow, coe_nnnorm, Real.norm_eq_abs,
+    simp only [h, ← Finset.sum_mul, NNReal.coe_sum, NNReal.coe_pow, coe_nnNorm, Real.norm_eq_abs,
       sq_abs]
     exact mul_le_mul_of_nonneg_left (sq_sqrt_sub_sqrt_le x y)
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
   abs_drift_zero_le _ _ := by
-    rw [sub_zero, NNReal.coe_add, coe_nnnorm, coe_nnnorm, Real.norm_eq_abs, Real.norm_eq_abs]
+    rw [sub_zero, NNReal.coe_add, coe_nnNorm, coe_nnNorm, Real.norm_eq_abs, Real.norm_eq_abs]
     exact le_add_of_nonneg_left (abs_nonneg _)
   sum_sq_zero_le _ _ := by
     simp only [Real.sqrt_zero, mul_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,

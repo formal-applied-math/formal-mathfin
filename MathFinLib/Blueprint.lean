@@ -61,7 +61,6 @@ import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Credit.CVA
@@ -77,7 +76,6 @@ import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
-import MathFinLib.Probability.Brownian.SDE.SDEExistence
 import MathFinLib.Probability.Brownian.SDE.BackwardComparison
 import MathFinLib.Choice.Utility.StochasticDifferentialUtility
 import MathFinLib.Probability.Martingales.BMOMartingale
@@ -316,7 +314,6 @@ import MathFinLib.Pricing.VarianceOptimalHedge
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 import MathFinLib.Probability.Brownian.LevyCharacterization
 import MathFinLib.Probability.Brownian.MartingaleRepresentation
-import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
 import MathFinLib.Probability.Brownian.SDE.HJBVerification
 import MathFinLib.Probability.Dependence.Copula
 import MathFinLib.Probability.Dependence.HoeffdingCovariance
@@ -416,7 +413,6 @@ import MathFinLib.Pricing.FundedHedge
 import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
-import MathFinLib.Probability.Brownian.SDE.DiscountedSolution
 import MathFinLib.Probability.Martingales.LocalBracket
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
@@ -5904,8 +5900,8 @@ attribute [blueprint "thm:osgood-lemma"
   (statement := /-- Let $\kappa$ be nondecreasing on $[0,r]$ and positive on $(0,r]$, and let
   $1/\kappa$ not be integrable at $0$. If $f\ge0$ on $[0,T]$, $\kappa\circ f$ is integrable and
   $f(t)\le\int_0^t\kappa(f(s))\,ds$ for all $t\le T$, then $f=0$ on $[0,T]$. Neither function has to
-  be continuous. For $\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero
-  (`gronwall_zero_of_le_const_mul_integral`). The modulus $\kappa(x)=x(a-b\log x)$ with $b>0$ is
+  be continuous. For $\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero.
+  The modulus $\kappa(x)=x(a-b\log x)$ with $b>0$ is
   another case (`eq_zero_of_le_integral_mul_sub_log`). -/)]
   MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv
 
