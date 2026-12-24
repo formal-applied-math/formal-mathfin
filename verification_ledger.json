@@ -4707,6 +4707,13 @@
       "input_hash": "e539a468ee069166bd631a591ef1df9203ce11fa27af464a65695cbe44713c72",
       "verified_at_commit": "ad8ddbe"
     },
+    "mf-first-order-dominance-real-laws": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-24",
+      "elapsed_s": 8.4,
+      "input_hash": "2541fa1be76647a08ef98bf1b2cc9793c0ec54804b3297a51c465e87cec8522b",
+      "verified_at_commit": "b04f0cf"
+    },
     "mf-first-to-default-spread": {
       "benchmark_file": "credit.json",
       "date": "2026-12-22",
@@ -8342,10 +8349,10 @@
     },
     "mf-stochastic-dominance-expected-utility": {
       "benchmark_file": "risk_measures.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.0,
-      "input_hash": "a301e3b134b7ae72b759c2f56d04209b36630901783733e96b091218db9e37b2",
-      "verified_at_commit": "4323d24"
+      "date": "2026-12-24",
+      "elapsed_s": 11.9,
+      "input_hash": "8c5d5e6c39697df1cfb10c0149b93b0a2706b431d030bacbec0f6932d053b1d2",
+      "verified_at_commit": "b04f0cf"
     },
     "mf-storage-forward-convenience-yield": {
       "benchmark_file": "commodities.json",
