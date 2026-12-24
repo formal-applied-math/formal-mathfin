@@ -5,29 +5,29 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Probability.Brownian.MartingaleRepresentation
+public import MathFinLib.Probability.Brownian.MartingaleRepresentation
 
 /-!
 # The martingale representation theorem for Brownian motion: solution
 
 The declarations of `Palomar.MartingaleRepresentation.Challenge`, repeated verbatim, discharged
 against the library. The Challenge's objects are the library's up to unfolding:
-`brownianFiltration` is `MathFin.ItoIntegralL2.natFiltration`, `integrandMeasure` is
-`MathFin.FilteredIto.CommonPredictable.trimMeasureT` at the natural filtration. The library's Itô
+`brownianFiltration` is `MathFinLib.ItoIntegralL2.natFiltration`, `integrandMeasure` is
+`MathFinLib.FilteredIto.CommonPredictable.trimMeasureT` at the natural filtration. The library's Itô
     integral `itoIntegralCLM` is an Itô
 integral in the Challenge's sense (`isItoIntegral_itoIntegralCLM`, by `itoSimple_iocSPT`),
 and it is the only one (`eq_itoIntegralCLM`, by `ext_rectangleIndicators`: the rectangles span a
 dense subspace). The isometry is then `itoIntegralCLM_norm` and the representation is
-`MathFin.exists_itoIntegral_representation`.
+`MathFinLib.exists_itoIntegral_representation`.
 -/
 
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
-open MathFin.ItoIntegralL2 (natFiltration)
-open MathFin.FilteredIto.CommonPredictable (simpleAssemblyT iocSPT ae_simpleAssemblyT_iocSPT
+open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (simpleAssemblyT iocSPT ae_simpleAssemblyT_iocSPT
   ext_rectangleIndicators)
-open MathFin.FilteredIto.CommonL2 (itoSimple_iocSPT)
+open MathFinLib.FilteredIto.CommonL2 (itoSimple_iocSPT)
 open scoped NNReal
 
 namespace BrownianRepresentation
@@ -56,7 +56,7 @@ def IsItoIntegral (μ : Measure Ω) (B : ℝ≥0 → Ω → ℝ) (hB : ∀ t, Me
 
 variable {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
 
-open MathFin.ItoIntegralCLM in
+open MathFinLib.ItoIntegralCLM in
 /-- The library's Itô integral is an Itô integral in the Challenge's sense: an integrand equal to
 the indicator of `(s, t] × F` is the embedded simple process `iocSPT`, whose integral is
 `𝟙_F (B_t − B_s)`. -/
@@ -76,7 +76,7 @@ theorem isItoIntegral_itoIntegralCLM [IsProbabilityMeasure μ] (hB : IsPreBrowni
     ← itoSimple_iocSPT (natFiltration hBmeas) hBmeas hst htT hF]
   exact MemLp.coeFn_toLp _
 
-open MathFin.ItoIntegralCLM in
+open MathFinLib.ItoIntegralCLM in
 /-- An Itô integral in the Challenge's sense is the library's: the two agree on the rectangles,
 which span a dense subspace. -/
 theorem eq_itoIntegralCLM [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
@@ -101,7 +101,7 @@ theorem norm_apply_of_isItoIntegral (hB : IsPreBrownianReal B μ)
     ‖I φ‖ = ‖φ‖ := by
   have := hB.isGaussianProcess.isProbabilityMeasure
   obtain rfl := eq_itoIntegralCLM hB hBmeas hI
-  exact MathFin.ItoIntegralCLM.itoIntegralCLM_norm hB T hBmeas φ
+  exact MathFinLib.ItoIntegralCLM.itoIntegralCLM_norm hB T hBmeas φ
 
 theorem existsUnique_itoIntegral_representation (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0}
@@ -111,6 +111,6 @@ theorem existsUnique_itoIntegral_representation (hB : IsPreBrownianReal B μ)
     ∃! φ, ⇑H =ᵐ[μ] fun ω ↦ (∫ ω', H ω' ∂μ) + I φ ω := by
   have := hB.isGaussianProcess.isProbabilityMeasure
   obtain rfl := eq_itoIntegralCLM hB hBmeas hI
-  exact MathFin.exists_itoIntegral_representation hB hBmeas hBcont T H hH
+  exact MathFinLib.exists_itoIntegral_representation hB hBmeas hBcont T H hH
 
 end BrownianRepresentation

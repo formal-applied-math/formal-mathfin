@@ -73,14 +73,14 @@ def _resolve_repl_source(project_dir: str) -> tuple[str | None, str | None]:
     ``leanprover-community/repl`` tags each toolchain, so we point at it and pick
     the tag matching the project's ``lean-toolchain``. lean-interact then tries
     ``{rev}_lean-toolchain-{ver}`` and falls back to ``{rev}`` (the bare tag,
-    which exists upstream). Override either with ``MATHFIN_REPL_GIT`` /
-    ``MATHFIN_REPL_REV``.
+    which exists upstream). Override either with ``MATHFINLIB_REPL_GIT`` /
+    ``MATHFINLIB_REPL_REV``.
 
     Returns ``(None, None)`` — meaning "use lean-interact's own defaults" — only
     when the toolchain file is unreadable and no env override is set.
     """
-    repl_git = os.environ.get("MATHFIN_REPL_GIT", _DEFAULT_REPL_GIT)
-    repl_rev = os.environ.get("MATHFIN_REPL_REV")
+    repl_git = os.environ.get("MATHFINLIB_REPL_GIT", _DEFAULT_REPL_GIT)
+    repl_rev = os.environ.get("MATHFINLIB_REPL_REV")
     if repl_rev is None:
         try:
             toolchain = Path(project_dir, "lean-toolchain").read_text().strip()
@@ -98,7 +98,7 @@ class LeanBackend:
     All authoritative project state lives in the Lake project: ``lakefile.lean``
     declares the dependency set, ``lake-manifest.json`` freezes transitive
     revisions, ``lean-toolchain`` pins the Lean version, and
-    ``MathFin/*.lean`` holds the proof library. Benchmark snippets only
+    ``MathFinLib/*.lean`` holds the proof library. Benchmark snippets only
     typecheck against the prebuilt library, so complex derivations live as
     real Lean files (full ``lake build`` memory budget + incremental
     compilation + LSP authoring) and benchmarks just import + reference them

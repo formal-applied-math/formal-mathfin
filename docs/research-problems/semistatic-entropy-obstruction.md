@@ -1,6 +1,6 @@
 # An entropy obstruction for semistatic FTAP
 
-This example concerns [MF-OP-005](https://github.com/formal-applied-math/formal-mathfin/issues/330),
+This example concerns [MF-OP-005](https://github.com/formal-applied-math/mathfinlib/issues/330),
 the trading criterion for the finite-entropy calibration hypothesis in equation (1.3) of
 [Nutz, Wiesel and Zhao](https://www.math.columbia.edu/~mnutz/docs/MartingaleSchroedingerBridges.pdf#page=3).
 It gives a bounded two-date price process with a unique calibrated equivalent martingale
@@ -40,6 +40,6 @@ semistatic arbitrage for this class of trades. This example shows the need
 for an entropy-sensitive condition even when the vanilla option prices under
 the reference law already agree with the calibration target.
 
-The Lean result `MathFin.noSemistaticArbitrage_of_calibrated` formalizes the
+The Lean result `MathFinLib.noSemistaticArbitrage_of_calibrated` formalizes the
 no-arbitrage implication used here. The countable construction and entropy
 calculation above are a mathematical proof in prose.

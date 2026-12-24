@@ -8,7 +8,7 @@ whose docstring says so even when its name does not.
     python3 -m tools.verify.find forward measure
     python3 -m tools.verify.find --kind def numeraire
     python3 -m tools.verify.find --mentions IsEMM            # everything stated about IsEMM
-    python3 -m tools.verify.find --used-by MathFin.IsExpQMartingale
+    python3 -m tools.verify.find --used-by MathFinLib.IsExpQMartingale
 
 ``--index`` defaults to ``decl-index.json`` at the repo root. Get a current index from the
 ``decl-index`` artifact of main's latest ``build`` run:
@@ -16,7 +16,7 @@ whose docstring says so even when its name does not.
     gh run download "$(gh run list --workflow build.yml --branch main --status success \
         --limit 1 --json databaseId --jq '.[0].databaseId')" --name decl-index --dir .
 
-or build it, as CI does, with ``lake exe mathfin_index decl-index.json`` (a Lean process that
+or build it, as CI does, with ``lake exe mathfinlib_index decl-index.json`` (a Lean process that
 loads the whole environment, so stop any REPL daemon first).
 """
 
@@ -40,18 +40,18 @@ def _first_line(doc: str | None) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="python3 -m tools.verify.find",
-        description="Search the declaration index of MathFin by name, docstring and statement.",
+        description="Search the declaration index of MathFinLib by name, docstring and statement.",
         epilog=(
             "examples:\n"
             "  python3 -m tools.verify.find forward measure     words in a name, docstring or statement\n"
             "  python3 -m tools.verify.find --kind def numeraire   only definitions\n"
             "  python3 -m tools.verify.find --mentions IsEMM    declarations that use IsEMM\n"
-            "  python3 -m tools.verify.find --used-by MathFin.IsExpQMartingale\n"
+            "  python3 -m tools.verify.find --used-by MathFinLib.IsExpQMartingale\n"
             "                                                   declarations that use this one\n"
             "\n"
             "The index is the decl-index artifact of main's latest build run "
             "(gh run download <run-id> --name decl-index), or "
-            "`lake exe mathfin_index decl-index.json`."
+            "`lake exe mathfinlib_index decl-index.json`."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

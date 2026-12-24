@@ -1,6 +1,6 @@
 # The contract is not the model: a reified payoff tower — design
 
-**Date:** 2026-08-16 · **Status:** design, awaiting approval · **Corpus at design time:** 358
+**Date:** 2026-08-16 · **Status:** implemented (`MathFinLib/Contracts/`, `MathFinLib/Pricing/Value.lean`) · **Corpus at design time:** 358
 **Companions:** [`mathematical-architecture.md`](../mathematical-architecture.md),
 [`bridges.md`](../bridges.md), [`roadmap.md`](../archive/roadmap-history.md),
 [Itô chain-rule work in PR #198](https://github.com/formal-applied-math/formal-mathfin/pull/198)
