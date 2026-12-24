@@ -15,7 +15,9 @@ when trading is allowed and the restrictions on losses.
 | Finitely many dates, arbitrary probability space | [MartingaleRepresentation](../MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean) gives the second theorem for bounded predictable positions. |
 | A Brownian driver, square-integrable claims and Itô hedges | [MarketCompleteness](../MathFinLib/Pricing/MarketCompleteness.lean) gives replication, superreplication and uniqueness under `PricesGainsAtZero`. |
 | A family of martingales driven by one Brownian motion | [BrownianCompleteness](../MathFinLib/Pricing/FTAP/Continuous/BrownianCompleteness.lean) tests uniqueness and spanning. [BrownianClaim](../MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean) tests replication at a proposed price. |
-| Continuous adapted prices, trading by localized gains and their limits | [LocalizedGains](../MathFinLib/Pricing/FTAP/Continuous/LocalizedGains.lean) gives the first theorem and [ExactReplication](../MathFinLib/Pricing/FTAP/Continuous/ExactReplication.lean) the second. |
+| Continuous adapted prices, trading by localized gains and their limits | [LocalizedGains](../MathFinLib/Pricing/FTAP/Continuous/LocalizedGains.lean) gives the first theorem and [ExactReplication](../MathFinLib/Pricing/FTAP/Continuous/ExactReplication.lean) the second. For finitely many prices [IntegralCompleteness](../MathFinLib/Pricing/FTAP/Continuous/IntegralCompleteness.lean) writes the replicating gain as one vector stochastic integral, and [OptionalDecomposition](../MathFinLib/Pricing/FTAP/Continuous/OptionalDecomposition.lean) gives the decomposition of supermartingales. |
+| Finitely many semimartingale prices, possibly with jumps, and admissible vector stochastic integrals | [DelbaenSchachermayer](../MathFinLib/Pricing/FTAP/Continuous/DelbaenSchachermayer.lean) and, for σ-martingale laws, [SigmaMartingaleLaw](../MathFinLib/Pricing/FTAP/Continuous/SigmaMartingaleLaw.lean) give the first theorem and the superhedging duality ([JumpSuperhedging](../MathFinLib/Pricing/FTAP/Continuous/JumpSuperhedging.lean)), [CompletenessJumps](../MathFinLib/Pricing/FTAP/Continuous/CompletenessJumps.lean) the second theorem, and [OptionalDecompositionJumps](../MathFinLib/Pricing/FTAP/Continuous/OptionalDecompositionJumps.lean) the decomposition of supermartingales. |
+| An investor with an Inada utility on the positive half-line, with finitely many dates, continuous prices, or locally bounded prices with jumps | [MarketUtilityDuality](../MathFinLib/Choice/Utility/MarketUtilityDuality.lean) gives, for asymptotic elasticity below one and a finite value, the optimal terminal wealth and the dual optimiser, which need not be the density of a law. |
 
 The discrete and continuous results both compare laws on observable events. If the
 sample space also records information revealed *after* maturity, two measures can price
@@ -227,15 +229,29 @@ finite trading grid ending at positive time.
 
 ## Scope
 
-The proofs work directly with the specified limits of trading gains. The integral of a locally
-bounded process against a semimartingale, jumps included, is in
-[`Semimartingale/Integral`](../MathFinLib/Probability/Martingales/Semimartingale/Integral.lean).
+The theorems with localized gains work directly with the specified limits and allow infinitely many
+prices. The theorems with stochastic integrals ask for finitely many prices which are integrators
+and for a complete filtration. Their strategies are predictable vectors integrable against the
+price vector
+([`VectorIntegral`](../MathFinLib/Probability/Martingales/Semimartingale/VectorIntegral.lean)); the
+holdings need not be locally bounded, and the integral of one component need not exist by itself.
+For continuous prices no free lunch with vanishing risk for localized gains means that the prices
+are integrators and that there is none for the gains of integrals
+(`Market.noFreeLunchVanishingRisk_admissibleGains_iff_continuousGains`). If some price is not an
+integrator, there is no vector integral, the set of admissible gains is empty, and the condition
+with integrals alone says nothing.
+
 [`IntegralGains`](../MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean) takes the gains of
-predictable locally bounded holdings as such integrals against the deflated prices. When the market
+predictable locally bounded holdings as integrals against the deflated prices. When the market
 has a finite law, a filtration complete for it, a local pricing law and càdlàg deflated prices, the
-gains are the same under every equivalent law, and the local pricing law excludes arbitrage by these
-holdings when the total gain is bounded below, also when prices jump. Two steps remain open: that
-the limits of trading gains are stochastic integrals
-([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), and jumps in the first
-theorem ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The [coverage
-table](coverage.md) lists the corresponding corpus statements.
+gains are the same under every equivalent law.
+
+With jumps the first theorem has two versions, both for prices which are integrators. For locally
+bounded prices the laws make every price a local martingale. Without local boundedness they make
+every price a σ-martingale
+([`SigmaMartingaleLaw`](../MathFinLib/Pricing/FTAP/Continuous/SigmaMartingaleLaw.lean)). The second
+theorem ([`CompletenessJumps`](../MathFinLib/Pricing/FTAP/Continuous/CompletenessJumps.lean)) and the optional
+decomposition
+([`OptionalDecompositionJumps`](../MathFinLib/Pricing/FTAP/Continuous/OptionalDecompositionJumps.lean))
+hold for the same prices. The filtration is complete and need not be right-continuous. The
+[coverage table](coverage.md) lists the corresponding corpus statements.

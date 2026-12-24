@@ -5,8 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Risk.Gaussian
-public import MathFinLib.Risk.CoherentAxioms
+public import MathFinLib.Risk.GaussianValueAtRisk
 
 /-!
 # The GARCH(1,1) and EWMA variance recursions
@@ -169,13 +168,13 @@ private lemma garchForecast_tendsto (om al be v : ℝ) (hal : 0 ≤ al) (hbe : 0
     ((tendsto_pow_atTop_nhds_zero_of_lt_one (add_nonneg hal hbe) hlt).mul tendsto_const_nhds)
 
 /-- The value-at-risk of a standard Gaussian loss scaled by `√s`: the Gaussian scaling
-bridge `valueAtRisk_const_mul_of_hasGaussianLaw` with the standard parameters substituted;
+theorem `valueAtRisk_affine_of_hasGaussianLaw` with the standard parameters substituted;
 for `s < 0` the square root is the junk `0`. -/
 private theorem valueAtRisk_gaussian_scale (hX : HasGaussianLaw X P) (hμ : P[X] = 0)
     (hVar : Var[X; P] = 1) (hα : α ∈ Ioo 0 1) (s : ℝ) :
     valueAtRisk (fun ω ↦ √s * X ω) P α = √s * PhiInv α := by
-  rw [valueAtRisk_const_mul_of_hasGaussianLaw hX hα (Real.sqrt_nonneg s), hμ, hVar]
-  simp [gaussianVaR]
+  simpa only [add_zero, hμ, hVar, Real.sqrt_one, one_mul, zero_add] using
+    valueAtRisk_affine_of_hasGaussianLaw hX hα (Real.sqrt_nonneg s) 0
 
 /-- **The EWMA value-at-risk**, Hull's equation 23.7 read through the Gaussian value-at-risk
 closed form: for a standard Gaussian loss `X` (mean zero, variance one), the value-at-risk of

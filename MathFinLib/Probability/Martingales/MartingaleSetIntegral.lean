@@ -24,6 +24,8 @@ equivalent martingale measure, promoted local martingales) are built.
 
 * `martingale_iff_setIntegral_eq`: a process is a martingale iff it is adapted, integrable, and
   for `i ≤ j` its set integrals over `𝒢 i`-measurable sets agree at times `i` and `j`.
+* `Martingale.smul_add_measure`, `Martingale.of_smul_add_measure`: martingales under a mixture of
+  two measures, and back to one of them.
 * `setIntegral_eq_of_isPiSystem`: two functions with the same integral over the sets of a
   `π`-system, and over the whole space, have the same integral over each set it generates.
 * `integral_mul_sub_condExp_eq_zero`: a bounded function known to `m` is orthogonal to
@@ -80,6 +82,26 @@ theorem Martingale.smul_add_measure {ν : Measure Ω} [IsFiniteMeasure μ] [IsFi
         ((hν.integrable k).integrableOn.smul_measure hb),
       integral_smul_measure, integral_smul_measure]
   rw [hsplit, hsplit, hμ.setIntegral_eq hij hs, hν.setIntegral_eq hij hs]
+
+/-- **A martingale under a mixture and under one of the two laws is one under the other law**, if
+the other law has a positive weight. -/
+theorem Martingale.of_smul_add_measure {ν : Measure Ω} [IsFiniteMeasure μ]
+    [IsFiniteMeasure ν] {X : ι → Ω → ℝ} {a b : ℝ≥0∞} (ha0 : a ≠ 0) (ha : a ≠ ∞) (hb : b ≠ ∞)
+    (h : Martingale X 𝒢 (a • μ + b • ν)) (hν : Martingale X 𝒢 ν) : Martingale X 𝒢 μ := by
+  have := μ.smul_finite ha
+  have := ν.smul_finite hb
+  have hi (i : ι) : Integrable (X i) μ :=
+    (integrable_smul_measure ha0 ha).1 (h.integrable i).left_of_add_measure
+  refine martingale_iff_setIntegral_eq.2 ⟨h.stronglyAdapted, hi, fun i j hij s hs ↦ ?_⟩
+  have e (k : ι) : ∫ ω in s, X k ω ∂(a • μ + b • ν)
+      = a.toReal * ∫ ω in s, X k ω ∂μ + b.toReal * ∫ ω in s, X k ω ∂ν := by
+    rw [Measure.restrict_add, integral_add_measure
+      ((hi k).smul_measure ha).integrableOn (((hν.integrable k).smul_measure hb).integrableOn),
+      Measure.restrict_smul, Measure.restrict_smul, integral_smul_measure, integral_smul_measure,
+      smul_eq_mul, smul_eq_mul]
+  have h1 := h.setIntegral_eq hij hs
+  rw [e, e, hν.setIntegral_eq hij hs] at h1
+  exact mul_left_cancel₀ (ENNReal.toReal_pos ha0 ha).ne' (add_right_cancel h1)
 
 /-- **The tower property for a choice made with the information `m`.** If one is paid `f` on an
 `m`-measurable set `A` and `g` off it, the mean payoff is that of being paid the conditional

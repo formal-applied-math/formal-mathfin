@@ -19,12 +19,16 @@ Continuity at expiry is inherited from the continuous contract in the regime `0 
 * `canonicalPrice_dividendPutSolution`: the canonical price and boundary satisfy the classical
   contract.
 * `normalizedExistence`: the zero-dividend case supplies a canonical witness.
+* `deriv_deriv_brownianUsualExerciseBoundary_pos`: the second derivative of the exercise boundary in
+  the time to expiry is positive.
 
 ## References
 
 * [R. Martin, *Hypertranscendence of the American put exercise
   boundary*][MartinAmericanPutHypertranscendence]
   supplies the boundary analyticity used here.
+* [R. Martin, *Log-convexity of the exercise boundary of an American put
+  option*][MartinAmericanPutConvexity]
 
 ## Tags
 
@@ -52,5 +56,14 @@ theorem canonicalPrice_dividendPutSolution {k h : ℝ}
 theorem normalizedExistence : NormalizedExistenceClaim :=
   fun k hk ↦ ⟨canonicalPrice k 0, canonicalLogBoundary k 0,
     canonicalPrice_dividendPutSolution hk le_rfl hk.le⟩
+
+/-- For `0 < r`, `0 ≤ q ≤ r`, `0 < K` and `0 < σ` the exercise boundary of the American put has a
+positive second derivative in the time to expiry, at each positive time. -/
+theorem deriv_deriv_brownianUsualExerciseBoundary_pos {K r q σ : ℝ}
+    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hqr : q ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
+    0 < deriv (deriv fun s : ℝ ↦ brownianUsualExerciseBoundary K r q σ s.toNNReal) τ :=
+  have ⟨hk, hh, hhk⟩ := normalized_dividend_regime hr hq hqr hσ
+  (brownianUsual_boundary_conclusions (canonicalPrice_dividendPutSolution hk hh hhk)
+    hK hr.le hσ hτ).2
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

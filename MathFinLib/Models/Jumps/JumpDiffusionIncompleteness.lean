@@ -39,8 +39,9 @@ laws equal (`measure_eq_of_integral_call_eq`). Equal laws have equal Lévy measu
 (`jumpDiffusionIncrementLaw_eq_iff`), but the Esscher law's is `e^{θx}` times the physical one
 (`smul_tilted_eq_withDensity`), and `e^{θx} ≠ 1` for `x ≠ 0`.
 
-The statement is about laws at one date. The process-level changes of measure behind the two laws,
-equivalent martingale measures for the price process, are not formalized here.
+The statement is about laws at one date. Equivalent martingale measures for the price process are in
+`JumpDiffusionMeasureChange` (`JumpDiffusionDrivers.isPricingMeasure_market_iff`). That the two laws
+here are laws of the log-return under two of them is not proved.
 
 ## Main results
 

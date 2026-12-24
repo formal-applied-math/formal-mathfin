@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Insurance.CramerLundberg
+public import MathFinLib.Probability.Jumps.PoissonCounting
 public import Mathlib.Probability.Moments.MGFAnalytic
 
 /-!
@@ -20,8 +21,8 @@ Lundberg's inequality for the walk (`cramerLundberg_embedded_ruin_le`) is Lundbe
 for the process itself, `ψ(u) ≤ e^{−R u}` (`cramerLundberg_ruin_le`).
 
 The counting process is given by its arrival times: `N` counts the claims arrived by `t` when
-`n ≤ N_t ↔ ∑_{k<n} Tₖ ≤ t` (`IsClaimCount`). Nothing here uses that the waiting times are
-exponential except through the embedded theorem; claims and waiting times are nonnegative.
+`n ≤ N_t ↔ ∑_{k<n} Tₖ ≤ t` (`IsArrivalCount`, almost surely). Nothing here uses that the waiting
+times are exponential except through the embedded theorem; claims and waiting times are nonnegative.
 
 Under the net-profit condition `c > λ𝔼[X]` and a claim law with a finite exponential moment
 beyond a root's level, the adjustment equation has a positive root
@@ -30,13 +31,12 @@ negative slope there, and is nonnegative where the claims' moment generating fun
 
 ## Main definitions
 
-* `arrivalTime T n`: the `n`-th arrival time `∑_{k<n} Tₖ`.
-* `IsClaimCount T N`: `N` is the counting process of the arrival times of the waiting times `T`.
 * `cramerLundbergSurplus u c N X t`: the surplus `u + c t − ∑_{i<N_t} Xᵢ`.
 
 ## Main results
 
-* `exists_surplus_neg_iff`: ruin at some time is ruin of the embedded walk.
+* `exists_surplus_neg_iff`, `ruin_ae_eq_embedded`: ruin at some time is ruin of the embedded walk,
+  on a path and up to a null set.
 * `cramerLundberg_ruin_le`: `ℙ(∃ t, U_t < 0) ≤ e^{−R u}` at a positive root `R` of the
   Cramér–Lundberg equation.
 * `exists_isLundbergAdjustmentCoefficient`: net profit gives a positive root if the MGF
@@ -61,16 +61,6 @@ open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- The `n`-th **arrival time** `∑_{k<n} Tₖ` of the waiting times `T`. -/
-def arrivalTime (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
-  ∑ k ∈ Finset.range n, T k ω
-
-/-- `N` is the **claim-counting process** of the waiting times `T`: `N t` is the number of claims
-that have arrived by time `t`, that is, `n ≤ N t` exactly when the `n`-th arrival time is at most
-`t`. -/
-def IsClaimCount (T : ℕ → Ω → ℝ) (N : ℝ≥0 → Ω → ℕ) : Prop :=
-  ∀ ω (t : ℝ≥0) n, n ≤ N t ω ↔ arrivalTime T n ω ≤ t
-
 /-- The **Cramér–Lundberg surplus** `u + c t − ∑_{i<N_t} Xᵢ`: initial capital `u`, premium at rate
 `c` and the claims that arrived by time `t`. -/
 def cramerLundbergSurplus (u c : ℝ) (N : ℝ≥0 → Ω → ℕ) (X : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
@@ -90,7 +80,7 @@ at some time iff `u + ∑_{k<n}(c Tₖ − Xₖ)` is negative for some `n`, incl
 negative surplus at `t` stays negative at the last arrival before `t`, where less premium has been
 collected and the same claims paid; conversely at the `n`-th arrival at least `n` claims have been
 paid. -/
-theorem exists_surplus_neg_iff_of_path {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {u c : ℝ} (hc : 0 ≤ c)
+theorem exists_surplus_neg_iff {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {u c : ℝ} (hc : 0 ≤ c)
     (ω : Ω) (hN : ∀ t n, n ≤ N t ω ↔ arrivalTime T n ω ≤ t)
     (hT0 : ∀ k, 0 ≤ T k ω) (hX0 : ∀ k, 0 ≤ X k ω) :
     (∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0)
@@ -115,34 +105,32 @@ theorem exists_surplus_neg_iff_of_path {T X : ℕ → Ω → ℝ} {N : ℝ≥0 �
     rw [ht₀]
     linarith
 
-/-- The ruin events agree on every path of a claim count with nonnegative
-waiting times and losses. -/
-theorem exists_surplus_neg_iff {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {u c : ℝ} (hc : 0 ≤ c)
-    (hN : IsClaimCount T N) (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (ω : Ω) :
-    (∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0)
-      ↔ ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0 := by
-  exact exists_surplus_neg_iff_of_path hc ω (hN ω) (fun k ↦ hT0 k ω) (fun k ↦ hX0 k ω)
+/-- Ruin at some time and ruin of the embedded walk are the same event up to a null set, when `N`
+counts the claims and the waiting times and claims are nonnegative. -/
+theorem ruin_ae_eq_embedded {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} (u : ℝ) {c : ℝ} (hc : 0 ≤ c)
+    (hN : IsArrivalCount T N P) (hT0 : ∀ k, 0 ≤ᵐ[P] T k) (hX0 : ∀ k, 0 ≤ᵐ[P] X k) :
+    {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} =ᵐ[P]
+      {ω | ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0} := by
+  filter_upwards [hN, ae_all_iff.2 hT0, ae_all_iff.2 hX0] with ω h h1 h2
+  exact exists_surplus_neg_iff hc ω h h1 h2
 
 variable [IsProbabilityMeasure P]
 
 /-- **Lundberg's inequality for the Cramér–Lundberg process.** Let the claims `Xₖ` and waiting times
-`Tₖ` be nonnegative with `N` the claim-counting process of the `Tₖ`, and let the gaps
+`Tₖ` be nonnegative, let `N` count the arrivals of the `Tₖ` (`IsArrivalCount`), and let the gaps
 `c Tₖ − Xₖ` be i.i.d. with `T₀ ∼ Exp(λ)` independent of `X₀`. If `R > 0` solves the
 Cramér–Lundberg equation `λ(𝔼[e^{R X₀}] − 1) − c R = 0`, then the probability that the surplus
 `u + c t − ∑_{i<N_t} Xᵢ` is ever negative is at most `e^{−R u}`. -/
 theorem cramerLundberg_ruin_le {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {lam c R : ℝ} (u : ℝ)
-    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsClaimCount T N)
-    (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (hTm : ∀ k, Measurable (T k))
+    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsArrivalCount T N P)
+    (hT0 : ∀ k, 0 ≤ᵐ[P] T k) (hX0 : ∀ k, 0 ≤ᵐ[P] X k) (hTm : ∀ k, Measurable (T k))
     (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)
     (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)
     (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)
     (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :
     P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
       ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
-  have hset : {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
-      = {ω | ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0} :=
-    Set.ext fun ω ↦ exists_surplus_neg_iff hc.le hN hT0 hX0 ω
-  rw [hset]
+  rw [measure_congr (ruin_ae_eq_embedded u hc.le hN hT0 hX0)]
   exact cramerLundberg_embedded_ruin_le u hlam hc hR hTm hXm hindep hident hpair hT hadj
 
 /-- **The net-profit condition gives an adjustment coefficient.** Let the claim `X ≥ 0` have a

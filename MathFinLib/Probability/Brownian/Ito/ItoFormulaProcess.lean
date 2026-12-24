@@ -116,8 +116,9 @@ lemma exists_fullHorizon_extension (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B 
     _ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ⇑g := hgh.symm
 
 /-- **The time-dependent Itô formula as a process (semimartingale decomposition).** For `f(t,x)`
-with the `C^{1,2}`-with-bounds package, there is a `[0,∞)` predictable `L²` integrand `F`
-(realizing `f_x(s, B_s)` on `(0,T]`), the same for all `t ≤ T`, such that **at each `t ≤ T`**,
+with the `C^{1,2}`-with-bounds package, there is a `[0,∞)` predictable `L²` integrand `F`, equal to
+`f_x(s, B_s)` almost everywhere on `(0,T] × Ω` and the same for all `t ≤ T`, such that **at each
+`t ≤ T`**,
 
   `f(t, B_t) − f(0, B_0) =ᵐ (itoProcessL2Inf t F) + ∫₀ᵗ (f_t + ½f_xx)(s, B_s) ds`,
 
@@ -143,6 +144,7 @@ theorem ito_formula_td_process
     (hbd_xxx : ∀ t x, |f_xxx t x| ≤ Cxxx) :
     ∃ F : Lp ℝ 2 ((timeMeasure.prod μ).trim
       (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod),
+      (⇑F =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       (∀ t : ℝ≥0, t ≤ T →
         (fun ω ↦ f (t : ℝ) (B t ω) - f 0 (B 0 ω)) =ᵐ[μ]
           (fun ω ↦ (itoProcessL2Inf hB t hBmeas F) ω
@@ -163,7 +165,7 @@ theorem ito_formula_td_process
   have hF_fx : (⇑F : ℝ≥0 × Ω → ℝ)
       =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ f_x z.1 (B z.1 z.2) := hF_eq.trans
           hgfxT_eq
-  refine ⟨F, fun t ht ↦ ?_, fun i j hij ↦ itoProcessL2Inf_isMartingale hB hBmeas F hij,
+  refine ⟨F, hF_fx, fun t ht ↦ ?_, fun i j hij ↦ itoProcessL2Inf_isMartingale hB hBmeas F hij,
     exists_continuous_localMartingale_modification_infinite hB hBmeas hBcont (f := F)⟩
   -- the explicit horizon-`t` witness and terminal identity at `t`
   obtain ⟨gfxt, hgfxt_eq, hMt⟩ := ito_formula_td_L2_bddDeriv hB hBmeas hBcont t

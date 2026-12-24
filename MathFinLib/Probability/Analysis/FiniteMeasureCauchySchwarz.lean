@@ -40,6 +40,7 @@ Gaussian VaR subadditivity.
   squares of `∫ φ g_j` is at most the squared bound times the squared mass.
 * `sq_integral_le_measureReal_mul`: `(∫ f)² ≤ ν(univ)·∫ f²` on a finite measure.
 * `sq_lintegral_le_measure_univ_mul`: the same in `ℝ≥0∞`, on any measure.
+* `memLp_two_iff_lintegral`: `f` is in `L²(ν)` exactly when `∫⁻ ‖f‖²` is finite.
 * `sq_sum_le_card_mul`: `(∑ f)² ≤ n ∑ f²` for a finite sum in `ℝ≥0∞`, with the cases of two and
   three terms.
 * `integral_abs_le_sqrt_integral_sq`: `∫|f| ≤ √(∫ f²)` on a probability measure.
@@ -47,6 +48,7 @@ Gaussian VaR subadditivity.
   `t ↦ Var(X + t Y)`.
 * `covariance_le_sqrt_mul_sqrt`: `cov(X, Y) ≤ √Var X · √Var Y` for `X, Y` in `L²(P)`.
 * `sqrt_variance_add_le`: `√Var(X + Y) ≤ √Var X + √Var Y` for `X, Y` in `L²(P)`.
+* `sqrt_variance_add_of_covariance_eq`: equality when `cov(X, Y) = √Var X · √Var Y`.
 
 ## References
 
@@ -148,6 +150,13 @@ theorem sq_lintegral_le_measure_univ_mul {f : α → ℝ≥0∞} (hf : AEMeasura
   norm_num
   exact mul_comm _ _
 
+/-- A function is in `L²(ν)` exactly when the integral of its squared norm in `ℝ≥0∞` is finite. -/
+theorem memLp_two_iff_lintegral {E : Type*} [NormedAddCommGroup E] {f : α → E}
+    (hf : AEStronglyMeasurable f ν) : MemLp f 2 ν ↔ ∫⁻ a, ‖f a‖ₑ ^ 2 ∂ν ≠ ∞ := by
+  have h := eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (f := f) (μ := ν) two_ne_zero
+    ENNReal.ofNat_ne_top hf
+  simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two, lt_top_iff_ne_top, memLp_iff] using h
+
 /-- **Cauchy–Schwarz for a finite sum in `ℝ≥0∞`**: `(∑ f)² ≤ n ∑ f²`. Mathlib has it for ordered
 rings (`sq_sum_le_card_mul_sum_sq`). -/
 theorem sq_sum_le_card_mul {κ : Type*} (s : Finset κ) (f : κ → ℝ≥0∞) :
@@ -204,6 +213,14 @@ theorem sqrt_variance_add_le (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
   have hcs := covariance_le_sqrt_mul_sqrt hX hY
   refine Real.sqrt_le_iff.2 ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
   nlinarith [Real.sq_sqrt (variance_nonneg X P), Real.sq_sqrt (variance_nonneg Y P)]
+
+/-- Standard deviations add up when the covariance is as large as it can be, that is, when the
+correlation is one: `sd(X + Y) = sd(X) + sd(Y)`. -/
+theorem sqrt_variance_add_of_covariance_eq (hX : MemLp X 2 P) (hY : MemLp Y 2 P)
+    (h : cov[X, Y; P] = √Var[X; P] * √Var[Y; P]) :
+    √Var[fun ω ↦ X ω + Y ω; P] = √Var[X; P] + √Var[Y; P] := by
+  rw [variance_fun_add hX hY, h, ← Real.sqrt_sq (by positivity : 0 ≤ √Var[X; P] + √Var[Y; P]),
+    add_sq, Real.sq_sqrt (variance_nonneg X P), Real.sq_sqrt (variance_nonneg Y P), mul_assoc]
 
 end Covariance
 

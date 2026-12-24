@@ -8,9 +8,9 @@ module
 public import MathFinLib.Probability.Brownian.BrownianQuadraticVariation
 
 /-!
-# Variance-swap log-price increment from Brownian quadratic variation (phase 32)
+# Variance-swap log-price increment from Brownian quadratic variation
 
-The pre-existing `Models/ModelFree/VarianceSwap.lean` proves the Demeterfi-
+`Models/ModelFree/VarianceSwap.lean` proves the Demeterfi-
 Derman-Kamal log-payoff identity `(2/T) · E[log(F/S_T)] = σ²` — the
 *replicating-portfolio* characterisation of the variance-swap fair strike.
 
@@ -27,18 +27,11 @@ using
 * `BrownianQuadraticVariation.integral_increment`: `E[B_t − B_s] = 0`,
 * `BrownianQuadraticVariation.integral_sq_increment`: `E[(B_t − B_s)²] = t − s`.
 
-In the limit of finer partitions of `[0, T]` (deferred to follow-up), the
-drift contribution `(r−σ²/2)²·T²/(n+1)` vanishes and the realised
+In the limit of finer partitions of `[0, T]`
+(`tendsto_expected_bsLogPrice_equipartition_sum`, `VarianceSwapLimit.lean`), the drift
+contribution `(r−σ²/2)²·T²/(n+1)` vanishes and the realised
 variance converges to `σ²·T`, matching the `varianceSwap_log_contribution`
 result via a different functional of the same price process.
-
-## Why this is a "bridge"
-
-`Probability/Brownian/BrownianQuadraticVariation.lean` (L¹ QV identity for pure BM)
-was previously **not consumed by any pricing module**. This file gives it
-its first downstream use: deriving the per-increment expectation of the
-*log-price* (with drift), the building block for the realised-variance /
-QV-style derivation of the variance-swap fair strike.
 
 ## Main definitions
 
@@ -67,7 +60,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω →
 noncomputable def bsLogPrice (S_0 r σ : ℝ) (B : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   Real.log S_0 + (r - σ ^ 2 / 2) * t + σ * B t ω
 
-/-- **Variance-swap per-increment QV identity** (phase 32, main theorem).
+/-- **Variance-swap per-increment QV identity**.
 Under the `BrownianQuadraticVariation` hypothesis on `B` and a probability
 measure `μ`, the expected squared increment of the BS log-price equals
 
@@ -83,8 +76,8 @@ contribution sums to `(r − σ²/2)² · T² / (n + 1) → 0`, so
 
   `lim_n E[Σ (X_{t_{k+1}} − X_{t_k})²] = σ² · T`,
 
-the QV / realised-variance characterisation of the variance-swap fair
-strike (deferred to a follow-up phase). -/
+the realised-variance characterisation of the variance-swap fair strike
+(`tendsto_expected_bsLogPrice_equipartition_sum`). -/
 theorem expected_bsLogPrice_sq_increment
     [IsProbabilityMeasure μ]
     (hB : BrownianQuadraticVariation μ B)

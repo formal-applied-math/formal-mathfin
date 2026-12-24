@@ -10,12 +10,12 @@ public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 
 /-!
-# The square-root-of-time rule is a theorem about Brownian increments
+# The square-root-of-time rule
 
-`Risk/Gaussian.lean` records the square-root-of-time scaling of the Gaussian VaR formula
-as an algebraic identity (`gaussianVaR_volatility_scaling`). Here it is a statement about the loss
-of a geometric Brownian motion `S_t = gbmValue S₀ μ σ t B_t`
-(`Probability/Brownian/Ito/ItoLemma2D.lean`) driven
+Losses over a horizon add up. The sum of `n` independent losses with the law `N(m, v)` has the
+value-at-risk `n m + √n √v Φ⁻¹(α)` (`valueAtRisk_sum_range_of_hasLaw_gaussianReal`): the volatility
+term grows with the square root of the horizon. The same rule holds for the loss of a geometric
+Brownian motion `S_t = gbmValue S₀ μ σ t B_t` (`Probability/Brownian/Ito/ItoLemma2D.lean`) driven
 by a pre-Brownian motion `B`. The `h`-period loss `L = −log(S_{t+h}/S_t)` satisfies
 
   `VaR_α(L) = −(μ − σ²/2)·h + σ √h · Φ⁻¹(α)`   (`σ ≥ 0`).
@@ -24,12 +24,13 @@ The volatility term scales with `√h` and the drift term with `h` (McNeil–Fre
 Example 9.4; QRM Exercises 3.16, 9.13). The loss is Gaussian because the Brownian increment is
 (`hasLaw_increment`), and its VaR is read off `valueAtRisk_of_hasLaw_gaussianReal`.
 
-A certified unification of two known textbook facts, not new finance. The rule is exact here
-because the increments are Gaussian. For heavy-tailed or volatility-clustering returns it is only
-an approximation, which is the stylized-facts caveat of MFE §3.1.
+The rule is exact here because the increments are Gaussian. For heavy-tailed or
+volatility-clustering returns it is only an approximation (MFE §3.1).
 
 ## Main results
 
+* `valueAtRisk_sum_range_of_hasLaw_gaussianReal`: the rule for a sum of independent Gaussian losses
+  with one law.
 * `log_gbmValue_div`: the `h`-period log-return of GBM is `(μ − σ²/2)·h + σ·(B_{t+h} − B_t)`.
 * `valueAtRisk_gbm_loss`: the square-root-of-time rule for the GBM loss.
 
@@ -51,6 +52,16 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
+
+/-- **The square-root-of-time rule for independent Gaussian losses**: if the losses `L 0, L 1, …`
+are independent with the law `N(m, v)`, then `VaR_α(L 0 + ⋯ + L (n − 1)) = n m + √n √v Φ⁻¹(α)`. -/
+theorem valueAtRisk_sum_range_of_hasLaw_gaussianReal {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} {L : ℕ → Ω → ℝ} {m : ℝ} {v : ℝ≥0} (hL : ∀ i, HasLaw (L i) (gaussianReal m v) P)
+    (hind : iIndepFun L P) (n : ℕ) {α : ℝ} (hα : α ∈ Ioo 0 1) :
+    valueAtRisk (fun ω ↦ ∑ i ∈ Finset.range n, L i ω) P α = n * m + √n * √v * PhiInv α := by
+  have h := valueAtRisk_of_hasLaw_gaussianReal (hasLaw_sum_range_gaussianReal hL hind n) hα
+  rwa [Finset.sum_fn, gaussianVaR, NNReal.coe_mul, NNReal.coe_natCast,
+    Real.sqrt_mul n.cast_nonneg] at h
 
 /-- The log-return of GBM over `[t, t + h]` is its drift plus the scaled Brownian increment. -/
 lemma log_gbmValue_div {S₀ : ℝ} (hS₀ : 0 < S₀) (μ σ t h x y : ℝ) :

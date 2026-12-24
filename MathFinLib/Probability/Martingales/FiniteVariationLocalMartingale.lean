@@ -56,6 +56,8 @@ adaptedly, and the statement is not claimed.
 * `isLocalMartingale_sub`, `isLocalMartingale_add`, `isLocalMartingale_sum`: differences and finite
   sums of local martingales are local martingales; `isLocalMartingale_linearCombination`: so are
   finite linear combinations.
+* `IsLocalMartingale.smul_add_measure`: a local martingale under two laws with the same null sets is
+  one under their mixtures.
 * `ae_eq_zero_of_martingale_of_variation_le`: the bounded case, step 1.
 * `ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation`: **a continuous local
   martingale with everywhere locally bounded variation, `M₀ = 0`, is almost surely `0` at all
@@ -207,12 +209,45 @@ theorem isLocalMartingale_sub [IsFiniteMeasure P] {X Y : ℝ≥0 → Ω → ℝ}
   rw [e]
   exact ⟨h1.1.sub h2.1, fun ω ↦ (h1.2 ω).sub (h2.2 ω)⟩
 
+/-- **Mixtures of laws keep the local martingales.** Let the finite measures `Q` and `R` have the
+same null sets. A process which is a local martingale under `Q` and under `R` is one under
+`a Q + b R`: the smaller one of the two localising times works for both laws. -/
+theorem _root_.ProbabilityTheory.IsLocalMartingale.smul_add_measure {Q R : Measure Ω}
+    {X : ℝ≥0 → Ω → ℝ} [IsFiniteMeasure Q] [IsFiniteMeasure R] (hQR : Q ≪ R) (hRQ : R ≪ Q)
+    (hX : IsLocalMartingale X 𝓕 Q) (hX' : IsLocalMartingale X 𝓕 R) {a b : ℝ≥0∞} (ha : a ≠ ∞)
+    (hb : b ≠ ∞) : IsLocalMartingale X 𝓕 (a • Q + b • R) := by
+  obtain ⟨σ, hσ, h1⟩ := hX
+  obtain ⟨τ, hτ, h2⟩ := hX'
+  have ac {μ ν : Measure Ω} (h : μ ≪ ν) {ρ : ℕ → Ω → WithTop ℝ≥0}
+      (hρ : IsLocalizingSequence 𝓕 ρ ν) : IsLocalizingSequence 𝓕 ρ μ :=
+    ⟨⟨hρ.isStoppingTime, h.ae_le hρ.tendsto_top⟩, h.ae_le hρ.mono⟩
+  have hW : a • Q + b • R ≪ Q :=
+    .add_left (Measure.AbsolutelyContinuous.rfl.smul_left a) (hRQ.smul_left b)
+  refine ⟨σ ⊓ τ, ac hW (hσ.min (ac hQR hτ)), fun n ↦ ?_⟩
+  have h3 := stable_stoppedProcess_inf (isStable_martingale (𝓕 := 𝓕) (P := Q)) (ac hQR hτ) n (h1 n)
+  have h4 := stable_stoppedProcess_inf (isStable_martingale (𝓕 := 𝓕) (P := R)) (ac hRQ hσ) n (h2 n)
+  rw [inf_comm τ σ] at h4
+  exact ⟨h3.1.smul_add_measure ha hb h4.1, h3.2⟩
+
 /-- **The sum of two local martingales is a local martingale.** -/
 theorem isLocalMartingale_add [IsFiniteMeasure P] {X Y : ℝ≥0 → Ω → ℝ}
     (hX : IsLocalMartingale X 𝓕 P) (hY : IsLocalMartingale Y 𝓕 P) :
     IsLocalMartingale (fun t ω ↦ X t ω + Y t ω) 𝓕 P := by
   simpa using isLocalMartingale_sub hX (hY.mul_of_measurable_bot (g := fun _ ↦ -1)
     measurable_const)
+
+/-- A process which does not move is a local martingale if its value is known at the time `0`. -/
+theorem isLocalMartingale_const [IsFiniteMeasure P] {ξ : Ω → ℝ} (hξ : StronglyMeasurable[𝓕 0] ξ) :
+    IsLocalMartingale (fun _ : ℝ≥0 ↦ ξ) 𝓕 P := by
+  simpa only [mul_one] using (Martingale.IsLocalMartingale (martingale_const 𝓕 P (1 : ℝ))
+    fun _ ↦ .const).mul_of_measurable_bot (g := ξ) hξ.measurable
+
+/-- An adapted càdlàg process which is indistinguishable from `0` is a local martingale. -/
+theorem isLocalMartingale_of_ae_eq_zero [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
+    (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, IsCadlag (X · ω))
+    (h : ∀ᵐ ω ∂P, ∀ t, X t ω = 0) : IsLocalMartingale X 𝓕 P :=
+  isLocalMartingale_congr_ae (isLocalMartingale_const (ξ := fun _ ↦ 0) stronglyMeasurable_const)
+    ha hc (h.mono fun _ h t ↦ (h t).symm)
 
 /-- **A finite sum of local martingales is a local martingale.** -/
 theorem isLocalMartingale_sum [IsFiniteMeasure P] {κ : Type*} (s : Finset κ)

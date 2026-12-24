@@ -27,9 +27,9 @@ the measure of the path of `A`, and the step functions tend to the jumps of `X`.
 **Relation to the bracket.** For a continuous local martingale `M` the library has the bracket
 `IsLocalBracket`, the increasing continuous process `A` for which `M² - A` is a local martingale.
 Then `[M, M] = A` (`IsLocalBracket.covariation_ae_eq`), and `[X, X] = A` for a continuous
-semimartingale `X` with martingale part `M`. When `M` jumps, `[M, M]` jumps too. It is not the
-predictable bracket `⟨M, M⟩`. BrownianMotion defines that one for locally square integrable
-martingales (`ProbabilityTheory.predQuadVariation`); this module does not relate the two.
+semimartingale `X` with martingale part `M`. When `M` jumps, `[M, M]` jumps too, and in general it
+is not predictable. Its compensator is the predictable bracket `⟨M, M⟩`
+(`isPredictableBracket_iff_covariation` in `PredictableBracket`).
 
 ## Main definitions
 
