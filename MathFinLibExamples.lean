@@ -44,6 +44,7 @@ public import MathFinLibExamples.Applications.EarlyExercisePremium
 public import MathFinLibExamples.Applications.EquationOnlyCall
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
+public import MathFinLibExamples.Applications.ExponentialClaimsRuin
 public import MathFinLibExamples.Applications.ExponentialIndifference
 public import MathFinLibExamples.Applications.FadingWingSurface
 public import MathFinLibExamples.Applications.FairCoin

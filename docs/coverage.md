@@ -101,6 +101,25 @@ infinite there. For the average of expected shortfall and entropic risk, which c
 scenarios, the convex representation gives stress laws with finite deductions that come as close to
 the capital of the default loss as required.
 
+## The ruin probability, exactly and asymptotically
+
+Lundberg's inequality now has its exact companions for Poisson arrivals (#1002).
+[`PollaczekKhinchine`](../MathFinLib/Insurance/PollaczekKhinchine.lean) gives
+`1 − ψ(u) = (1 − ρ) Σₙ ρⁿ B₀*ⁿ([0, u])` with `ρ = λμ/c < 1` and `B₀` the equilibrium law of the
+claims, the equation of `ψ`, and its uniqueness among solutions bounded on bounded intervals.
+[`CramerAsymptotics`](../MathFinLib/Insurance/CramerAsymptotics.lean) gives
+`e^{Ru} ψ(u) → (c − λμ)/(λE[Xe^{RX}] − c)` at an adjustment coefficient `R`. Entries
+`mf-pollaczek-khinchine-ruin` and `mf-cramer-ruin-asymptotics` are `full`.
+
+The limit rests on the key renewal theorem for a law with a density
+([`KeyRenewal`](../MathFinLib/Probability/Laws/KeyRenewal.lean), entry `mf-key-renewal-density`,
+`full`). It takes `z` measurable, bounded, integrable and tending to zero, which every Borel
+measurable directly Riemann integrable function is; that implication is not formalized.
+Nonarithmetic laws without a density are not covered. The [exponential-claims
+example](../MathFinLibExamples/Applications/ExponentialClaimsRuin.lean) finds
+`ψ(u) = ρ e^{−(β − λ/c)u}`, sums the geometric series of exponential variables and shows that
+Cramér's approximation is then exact.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -2684,7 +2703,8 @@ product of the conditional Gaussian densities when every `σ²ₖ` in the window
 EWMA covariance matrix as the scalar EWMA of the squared portfolio returns
 (`dotProduct_ewmaCov_mulVec`; a variance for `λ ∈ [0, 1]` and positive semidefinite `Σ₀`, otherwise
 it need not be nonnegative); positive semidefiniteness of that matrix with one weight
-`λ ∈ [0, 1]` and positive semidefinite `Σ₀` and updates (`posSemidef_ewmaCov`), and a two-asset example where a separate weight for each entry loses it
+`λ ∈ [0, 1]` and positive semidefinite `Σ₀` and updates (`posSemidef_ewmaCov`), and a two-asset
+example where a separate weight for each entry loses it
 (`exists_entrywise_ewma_not_posSemidef`). Not proved: a law of the return process with this
 likelihood, maximum-likelihood estimation, variance targeting.
 

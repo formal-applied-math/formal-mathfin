@@ -872,30 +872,6 @@ area = "statistics"
 # ---- Insurance risk: ruin
 
 [[node]]
-label = "thm:ruin-geometric-sum"
-title = "The largest loss is a geometric sum (Pollaczek–Khinchine)"
-statement = "Let positive claims of mean μ arrive at the times of a Poisson process of rate λ against a premium rate c, with ρ = λμ/c < 1, and let B₀ be the law with density P(claim > x)/μ. The probability of no ruin from u ≥ 0 is (1 − ρ) ∑_{n≥0} ρⁿ B₀^{*n}([0, u]): the largest aggregate loss is a sum of independent variables of law B₀ whose number is geometric. Equivalently, the ruin probability ψ is the bounded solution of c ψ(u) = λ∫₀ᵘ ψ(u − y) P(claim > y) dy + λ∫ᵤ^∞ P(claim > y) dy."
-uses = ["thm:cramer-lundberg-claims", "thm:poisson-ruin"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
-label = "thm:key-renewal-density"
-title = "The key renewal theorem for a law with a density"
-statement = "Let F be a probability law on [0, ∞) with a density and a finite mean m, and let z be directly Riemann integrable on [0, ∞). The locally bounded solution of Z(t) = z(t) + ∫₀ᵗ Z(t − y) F(dy) tends to (1/m) ∫₀^∞ z(x) dx as t → ∞."
-uses = []
-area = "probability/laws"
-ground = "Mathlib: convolution of measures and of functions, the Riemann–Lebesgue lemma, Fourier inversion"
-
-[[node]]
-label = "thm:cramer-ruin-asymptotics"
-title = "The exact exponential decay of the ruin probability (Cramér)"
-statement = "Let positive claims Y of mean μ arrive at the times of a Poisson process of rate λ against a premium rate c > λμ, and let R > 0 solve λ(E[exp(RY)] − 1) = cR with E[Y exp(RY)] finite. Then the ruin probability ψ satisfies exp(Ru) ψ(u) → (c − λμ) / (λ E[Y exp(RY)] − c) as u → ∞."
-uses = ["thm:ruin-geometric-sum", "thm:key-renewal-density", "thm:poisson-ruin"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:time-of-ruin-transform"
 title = "The Laplace transform and the mean of the time of ruin"
 statement = "Let positive claims Y of mean μ and law F arrive at the times of a Poisson process of rate λ against a premium rate c, and let T be the time of ruin. For δ ≥ 0 the function φ(u) = E_u[exp(−δT); T < ∞] solves c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(Y > u) = 0 for u > 0, with the right derivative. If c > λμ and E[Y²] is finite, then without initial reserve c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du = λ E[Y²] / (2(c − λμ)), where ψ is the ruin probability."
