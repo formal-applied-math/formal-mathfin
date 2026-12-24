@@ -543,6 +543,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
+public import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 -- stochastic differential equations driven by semimartingales
 public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleGronwall
 public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquation
