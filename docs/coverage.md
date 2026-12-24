@@ -522,8 +522,11 @@ Skantzos and Deelstra, §3.3 and §4.1.
 - The vega-weighted volatility solves eq. (12) read as an equality, and is the mean of the wing
   volatilities at strikes with opposite `d₁`.
 
-The [application](../MathFinLibExamples/Applications/VannaVolgaWings.lean) takes a quoted smile and
-shows that the method returns the smile prices of the 25-delta call and put.
+The [application](../MathFinLibExamples/Applications/VannaVolgaWings.lean) takes a quoted smile,
+assumes that its wing volatilities hold at the strikes of delta ±1/4 at the at-the-money volatility
+(the hedge strikes of §4; the quotes belong to strikes with delta ±1/4 at their own volatility,
+premium included, with a foreign rate), and shows that the method returns the prices of that
+call and put at those volatilities.
 
 Not proved: any no-arbitrage or replication statement about the method, the attenuation factors of
 eq. (21), a foreign interest rate, the premium-included delta, and the broker strangle with strikes

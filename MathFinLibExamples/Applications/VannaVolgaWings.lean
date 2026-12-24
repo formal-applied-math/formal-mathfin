@@ -8,13 +8,14 @@ module
 public import MathFinLib
 
 /-!
-# The vanna-volga price of an option that the market already quotes
+# The vanna-volga price of the two wing options of a quoted smile
 
 A desk prices one-year FX options with the vanna-volga method. The market quotes an at-the-money
 volatility of 16.85%, a risk reversal of −1.3% and a butterfly of 1.1% at 25 delta, so the smile
 volatility is 17.3% at the 25-delta call strike and 18.6% at the 25-delta put strike. The method
-sees the smile only through the prices of three hedges. Does it give back the prices of the two
-options behind the quotes, and what single volatility prices the two together?
+sees the smile only through the prices of three hedges. Assign the two wing volatilities to the call
+and the put whose delta at the at-the-money volatility is ±1/4, the hedge strikes of the paper's §4.
+Does the method give back their prices, and what single volatility prices the two together?
 
 * The vega, vanna and volga of the call are those of one half straddle, half a risk reversal and one
   butterfly. The method prices the call at exactly its 17.3% price (`price_call`), and the put at
@@ -25,9 +26,15 @@ options behind the quotes, and what single volatility prices the two together?
 ## Limits
 
 The quotes are those of USDCHF on 8 January 2009 in Table 1 of the paper, with its spot 1.0902 and
-domestic rate 1.3%. The library's Black–Scholes price has no foreign rate, so the foreign rate of
-the table, 2.03%, is set to zero and the strikes are not those of the table. The strikes have delta
-±1/4 at the at-the-money volatility.
+domestic rate 1.3%. This module uses `bsCallPrice` and `bsPutPrice`, which have no foreign rate, so
+the foreign rate of the table, 2.03%, is set to zero. The library's two-rate (Garman–Kohlhagen)
+price, `bsDivCallPrice` and `bsDivPutPrice` with `r = r_d` and `q = r_f`, is not covered here.
+
+The two priced options are not the ones the quotes belong to. That the wing volatilities hold at
+the strikes used here is an assumption. A quoted 25-delta volatility belongs to the strike whose delta
+is ±1/4 at its own smile volatility, and for USDCHF the delta includes the premium and uses the foreign
+rate 2.03%. The strikes here take delta at the at-the-money volatility, without the premium and with
+foreign rate zero, so they are not those of the table.
 
 ## References
 

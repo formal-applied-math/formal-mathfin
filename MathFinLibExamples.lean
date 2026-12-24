@@ -364,8 +364,9 @@ Each application states what the library supplies and what it does not.
   replicates.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
-* `Applications.VannaVolgaWings`: the vanna-volga method gives back the smile prices of the 25-delta
-  call and put behind its quotes, and one volatility prices the two together.
+* `Applications.VannaVolgaWings`: the vanna-volga method gives the call and put at the
+  at-the-money-volatility 25-delta strikes, with the quoted wing volatilities assigned to them,
+  their prices at those volatilities, and one volatility prices the two together.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
