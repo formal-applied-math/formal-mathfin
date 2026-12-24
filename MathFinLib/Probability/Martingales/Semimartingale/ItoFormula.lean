@@ -367,35 +367,18 @@ theorem ito_formula_cadlag_time_real [IsFiniteMeasure P] (hI : IsIntegralOperato
         + (1 / 2) * L (fun z ↦ f_xx (min z.1 T : ℝ≥0) (leftProcess X z)) t ω
         + ∑' s : Ioc 0 t, (f (s : ℝ≥0) (X s ω) - f (s : ℝ≥0) (leftProcess X (s, ω))
           - f_x (s : ℝ≥0) (leftProcess X (s, ω)) * (X s ω - leftProcess X (s, ω))) := by
-  -- the partial derivatives as functions on `Unit → ℝ`
+  -- the same function on `Unit → ℝ`, and its partial derivatives
+  obtain ⟨hf, hd⟩ := HasC12On.isC12On (t := T) (D := (fun y : Unit → ℝ ↦ y ()) ⁻¹' D)
+    (hD.preimage (continuous_apply ())) (HasC12On.of_scalar (U := Icc 0 (T : ℝ) ×ˢ D)
+      (fun p hp ↦ by
+        rw [interior_prod_eq, interior_Icc, hD.interior_eq] at hp
+        exact hf_t p.1 hp.1 p.2 hp.2)
+      (fun p hp ↦ hf_x p.1 hp.1 p.2 hp.2) (fun p hp ↦ hf_xx p.1 hp.1 p.2 hp.2) hfc hf_tc hf_xc
+      hf_xxc)
   have h1 {s : ℝ} (hs : s ∈ Icc 0 (T : ℝ)) {y : Unit → ℝ} (hy : y () ∈ D) :
-      pd (fun y : Unit → ℝ ↦ f s (y ())) () y = f_x s (y ()) := by
-    rw [pd_unit, (hf_x s hs _ hy).deriv]
+      pd (fun y : Unit → ℝ ↦ f s (y ())) () y = f_x s (y ()) := (hd s hs y hy).1 ()
   have h2 {s : ℝ} (hs : s ∈ Icc 0 (T : ℝ)) {y : Unit → ℝ} (hy : y () ∈ D) :
-      pd2 (fun y : Unit → ℝ ↦ f s (y ())) () () y = f_xx s (y ()) := by
-    rw [pd2_unit, EventuallyEq.deriv_eq ((hD.eventually_mem hy).mono fun x hx ↦
-      (hf_x s hs x hx).deriv), (hf_xx s hs _ hy).deriv]
-  have h3 : ContinuousOn (fun p : ℝ × (Unit → ℝ) ↦ (p.1, p.2 ()))
-      (Icc 0 (T : ℝ) ×ˢ ((fun y : Unit → ℝ ↦ y ()) ⁻¹' D)) := by fun_prop
-  have h4 (p : ℝ × (Unit → ℝ)) (hp : p ∈ Icc 0 (T : ℝ) ×ˢ ((fun y : Unit → ℝ ↦ y ()) ⁻¹' D)) :
-      (p.1, p.2 ()) ∈ Icc 0 (T : ℝ) ×ˢ D := hp
-  have hf : IsC12On (fun p ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
-      ((fun y : Unit → ℝ ↦ y ()) ⁻¹' D) T :=
-    { continuousOn := hfc.comp h3 h4
-      hasDerivAt := fun s hs y hy ↦ hf_t s hs _ hy
-      continuousOn_deriv := hf_tc.comp h3 h4
-      contDiffOn := fun s hs ↦ by
-        have h5 : ContDiffOn ℝ (1 + 1) (f s) D := by
-          refine (contDiffOn_succ_iff_deriv_of_isOpen hD).2
-            ⟨fun x hx ↦ (hf_x s hs x hx).differentiableAt.differentiableWithinAt, by simp, ?_⟩
-          refine ContDiffOn.congr ?_ fun x hx ↦ (hf_x s hs x hx).deriv
-          rw [← zero_add (1 : WithTop ℕ∞), contDiffOn_succ_iff_deriv_of_isOpen hD, contDiffOn_zero]
-          exact ⟨fun x hx ↦ (hf_xx s hs x hx).differentiableAt.differentiableWithinAt, by simp,
-            (hf_xxc.comp (f := fun x ↦ (s, x)) (by fun_prop) fun x hx ↦ ⟨hs, hx⟩).congr
-              fun x hx ↦ (hf_xx s hs x hx).deriv⟩
-        exact (one_add_one_eq_two (R := WithTop ℕ∞) ▸ h5).comp (by fun_prop) fun _ hy ↦ hy
-      continuousOn_pd := fun _ ↦ (hf_xc.comp h3 h4).congr fun p hp ↦ h1 hp.1 hp.2
-      continuousOn_pd2 := fun _ _ ↦ (hf_xxc.comp h3 h4).congr fun p hp ↦ h2 hp.1 hp.2 }
+      pd2 (fun y : Unit → ℝ ↦ f s (y ())) () () y = f_xx s (y ()) := (hd s hs y hy).2 () ()
   have hT (s : ℝ≥0) : ((min s T : ℝ≥0) : ℝ) ∈ Icc 0 (T : ℝ) :=
     ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right s T)⟩
   have h5 := ito_formula_cadlag_continuousPart (X := fun _ : Unit ↦ X) (I := fun _ ↦ I)

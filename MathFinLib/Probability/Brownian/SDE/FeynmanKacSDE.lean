@@ -108,7 +108,8 @@ theorem sdeItoProc (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, 
     {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hX : IsLipschitzSDESolution T hBmeas b σ x₀ X H)
     (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) :
-    ItoProc (isBrownianFamily_natFiltration hB hBmeas) T (sdeState X) ![0, x₀]
+    ItoProc (isBrownianFamily_natFiltration hB hBmeas) T (sdeState X)
+      (fun i _ ↦ ![0, x₀] i)
       ![fun _ _ ↦ 1, fun s ω ↦ b (X s ω)]
       (fun i _ ↦ ![fun _ _ ↦ (0 : ℝ), fun s ω ↦ σ (X s ω)] i)
       (fun i _ ↦ ![0, H] i) where
