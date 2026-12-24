@@ -287,6 +287,9 @@ The foundry's scheduled workflows (the pipeline and its assembly canary) were di
 2026-12-10. Its last run had proved and been refused the same target (cal-bk-72) a second time.
 The archive waits for this exit.
 
+The chair's own schedule ended on 2026-12-24. The issue solver (`tools/solver/`) does this work faster
+and is the one scheduled agent. The runner still runs a chair that somebody starts.
+
 **P2 Problems** (in parallel with P1).
 - MF-OP-017 delivered. The exit is the cátedra's Phase 1 exit, unchanged.
 - MF-OP-013 attacked to a complete answer. For n = 2 that means one of three outcomes:

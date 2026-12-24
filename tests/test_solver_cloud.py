@@ -113,6 +113,18 @@ def test_only_sonnet_runs():
         client.receipt(ran("claude-sonnet-5-6", "claude-opus-5-6"), 0)
 
 
+def test_the_solver_is_the_one_scheduled_agent_and_every_agent_is_sonnet():
+    scheduled = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        text = path.read_text()
+        if "claude -p" in text or "CLAUDE_CODE_OAUTH_TOKEN" in text:
+            scheduled += [path.name] * len(re.findall(r"(?m)^\s*- cron:", text))
+            assert set(re.findall(r"claude-([a-z]+)-\d", text)) == {"sonnet"}, path.name
+    assert scheduled == ["solver.yml"]
+    for path in (ROOT / ".claude/agents").glob("*.md"):
+        assert re.search(r"(?m)^model: (.*)$", path.read_text())[1] == "sonnet", path.name
+
+
 def test_the_schedule_is_one_issue_a_week():
     assert re.findall(r'cron: "(.*)"', WORKFLOW) == ["17 9 * * 1"]
     assert "persist-credentials: false" in WORKFLOW and "contents: read" in WORKFLOW and "contents: write" not in WORKFLOW
