@@ -9810,3 +9810,13 @@ The Poisson mixture of gamma laws, its Laplace transform, and the sum of squares
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasLaw_sum_sq_noncentralChiSquaredMeasure
+
+/-- info: 'MathFinLib.IsIntegralOperator.localItoMod_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsIntegralOperator.localItoMod_ae_eq
+
+/-- info: 'MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition
