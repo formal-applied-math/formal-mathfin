@@ -2832,8 +2832,8 @@ attribute [blueprint "thm:bs-delta-hedge"
   (uses := ["def:continuous-self-financing", "thm:bs-discounted-stock"])
   (statement := /-- In the Black–Scholes market with any stock drift $m$ and $S_0,K,\sigma,T>0$, hold
   $\Delta_t=\Phi(d_1(S_t,T-t))$ shares and the rest of the call price $C(S_t,T-t)$ in the bank account.
-  These holdings are self-financing on the whole of $[0,T]$, the maturity included, where they are
-  worth $(S_T-K)^+$. For $m=r$ the discounted value starts at the value of the contract and satisfies
+  These holdings are self-financing on the whole of $[0,T]$, the maturity included. They are worth the
+  call price (`portfolioValue_hedge`), which is $(S_T-K)^+$ at the maturity. For $m=r$ the discounted value starts at the value of the contract and satisfies
   $d(e^{-rt}C)=\Delta\,d\tilde S$ (`europeanCall_deltaHedge`). The same holds for every positive
   price with constant volatility, whatever its drift (`hasItoDifferential_discounted_bsCallPrice`).
   The initial market price is joined to this in `thm:bs-arbitrage-free-price`. -/)]

@@ -28,8 +28,8 @@ gives, almost surely at every `t ≤ T` at once,
 
   `R_t = V(P_t) − ½ ∫₀ᵗ V''(P_s) ∑ⱼ ηⱼ² ds`,
 
-and this process is the value of a rebalancing strategy (`isRebalancingValue_iff`). When the
-volatility of the price is `σ`, `∑ⱼ ηⱼ² = σ² P²` and
+and there is a rebalancing strategy with this value (`isRebalancingValue_iff`,
+`exists_isRebalancingValue`). When the volatility of the price is `σ`, `∑ⱼ ηⱼ² = σ² P²` and
 
   `R_t − V(P_t) = −½ ∫₀ᵗ σ_s² P_s² V''(P_s) ds`
 
@@ -60,6 +60,7 @@ cumulative over subintervals. No identity between the two is proved here.
 
 * `isRebalancingValue_iff`: the value of the rebalancing strategy is the value of the pool less half
   the integral of `V''(P)` against the quadratic variation of the price.
+* `exists_isRebalancingValue`: there is a rebalancing strategy.
 * `IsRebalancingValue.sub_poolValue_eq`: the loss-versus-rebalancing at the volatility `σ`.
 * `IsRebalancingValue.poolValue_le`: the loss is not negative for a concave value function.
 * `IsRebalancingValue.sub_cpPoolValue_eq`: the constant-product pool loses `σ²/8` of its value per
@@ -84,8 +85,8 @@ impermanent loss, Itô correction, MSC 91G80, JEL G23
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.AdaptedDrift (driftPath driftPath_zero)
-open MathFinLib.ContinuousMarket (IsSelfFinancingPortfolio isSelfFinancingPortfolio_elim_iff)
+open MathFinLib.ContinuousMarket (IsSelfFinancingPortfolio
+  isSelfFinancingPortfolio_pair_residual_iff)
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
@@ -115,113 +116,123 @@ structure IsRebalancingValue (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (V :
 variable (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hP : HasItoDifferential hB T P a η)
 include hBc hP
 
+/-- A process is the value of the rebalancing strategy if and only if it starts at `V(P₀)`, the
+holdings are predictable, and it moves by `dR = V'(P) dP`. -/
+theorem isRebalancingValue_iff_hasItoDifferential :
+    IsRebalancingValue hB T V P R ↔ (∀ᵐ ω ∂μ, R 0 ω = V (P 0 ω)) ∧
+      (IsStronglyPredictable ℱ (fun t ω ↦ R t ω - deriv V (P t ω) * P t ω) ∧
+        IsStronglyPredictable ℱ fun t ω ↦ deriv V (P t ω)) ∧
+      HasItoDifferential hB T R (fun s ω ↦ deriv V (P s ω) * a s ω)
+        fun j s ω ↦ deriv V (P s ω) * η j s ω := by
+  have h := isSelfFinancingPortfolio_pair_residual_iff (N := fun _ _ ↦ 1) (ρ := fun _ _ ↦ 0)
+    (X := R) (φ := fun t ω ↦ deriv V (P t ω)) hBc
+    (by simpa only [zero_mul] using HasItoDifferential.const hB hBc T 1) (fun _ _ ↦ one_ne_zero) hP
+  simp only [div_one, zero_mul, add_zero] at h
+  exact ⟨fun hR ↦ ⟨hR.initial, h.mp hR.selfFinancing⟩, fun hR ↦ ⟨hR.1, h.mpr hR.2⟩⟩
+
 /-- The value of the rebalancing strategy moves by `dR = V'(P) dP`. -/
 theorem IsRebalancingValue.hasItoDifferential (h : IsRebalancingValue hB T V P R) :
     HasItoDifferential hB T R (fun s ω ↦ deriv V (P s ω) * a s ω)
-      fun j s ω ↦ deriv V (P s ω) * η j s ω := by
-  have hsum (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
-  refine ((isSelfFinancingPortfolio_elim_iff hBc (HasItoDifferential.const hB hBc T 1)
-    fun _ ↦ hP).mp h.selfFinancing).2.congr (ae_of_all _ fun ω t _ ↦ ?_)
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-  · rw [hsum, mul_one, sub_add_cancel]
-  · rw [hsum, mul_zero, zero_add]
-  · rw [hsum, mul_zero, zero_add]
+      fun j s ω ↦ deriv V (P s ω) * η j s ω :=
+  ((isRebalancingValue_iff_hasItoDifferential hBc hP).mp h).2.2
 
 variable (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < P t ω)
   (hV : ContDiffOn ℝ 2 V (Ioi 0))
 include h0 hpos hV
 
-/-- **The value of the rebalancing strategy** (eq. (31) of the source against eq. (5)). For a
-positive price with `dP = a dt + ∑ⱼ ηⱼ dBʲ` and a value function of class `C²` on `(0, ∞)`, a
-predictable process `R` is the value of the rebalancing strategy if and only if, almost surely at
-every `t ≤ T` at once, `R_t = V(P_t) − ½ ∫₀ᵗ V''(P_s) ∑ⱼ ηⱼ² ds`. In particular there is such a
-strategy, and its value is unique. -/
-theorem isRebalancingValue_iff (hPp : IsStronglyPredictable ℱ P) (hRp : IsStronglyPredictable ℱ R) :
-    IsRebalancingValue hB T V P R ↔ ∀ᵐ ω ∂μ, ∀ t ≤ T, R t ω = V (P t ω)
-      - 1 / 2 * ∫ s in Ioc 0 t, deriv (deriv V) (P s ω) * ∑ j, η j s ω ^ 2 ∂timeMeasure := by
+/-- The value of the pool, less the correction of Itô's formula, moves by `V'(P) dP`. -/
+theorem hasItoDifferential_poolValue_sub :
+    HasItoDifferential hB T (fun t ω ↦ V (P t ω)
+        - 1 / 2 * ∫ s in Ioc 0 t, deriv (deriv V) (P s ω) * ∑ j, η j s ω ^ 2 ∂timeMeasure)
+      (fun s ω ↦ deriv V (P s ω) * a s ω) fun j s ω ↦ deriv V (P s ω) * η j s ω := by
   let c (s : ℝ≥0) (ω : Ω) : ℝ := 1 / 2 * (deriv (deriv V) (P s ω) * ∑ j, η j s ω ^ 2)
-  have hc_int (t : ℝ≥0) (ω : Ω) : driftPath c t ω
-      = 1 / 2 * ∫ s in Ioc 0 t, deriv (deriv V) (P s ω) * ∑ j, η j s ω ^ 2 ∂timeMeasure :=
-    integral_const_mul _ _
   have hVP : HasItoDifferential hB T (fun t ω ↦ V (P t ω))
       (fun s ω ↦ deriv V (P s ω) * a s ω + c s ω) fun j s ω ↦ deriv V (P s ω) * η j s ω := by
     simpa only [c, sq] using hP.comp_scalar hBc h0 isOpen_Ioi hV hpos
-  simp only [← hc_int]
-  refine ⟨fun h ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
-  · -- the difference of the two differentials has no noise
-    have hD := ((hVP.sub (h.hasItoDifferential hBc hP) hBc).congr (b := c) (τ := fun _ _ _ ↦ 0)
-      (ae_of_all _ fun _ _ _ ↦ rfl)
-      (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [add_sub_cancel_left])
-      fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ sub_self _).ae_forall_eq_driftPath hBc
-    filter_upwards [hD, h.initial] with ω h1 h2 t ht
-    linear_combination h2 - h1 t ht
-  · filter_upwards [h] with ω h1
-    rw [h1 0 zero_le, driftPath_zero, sub_zero]
-  · -- the correction is a drift, because `V''` is bounded along the path
-    have hc : PredictableMemLp ℱ μ T 1 c := by
-      have h1 : PredictableMemLp ℱ μ T ∞ fun s ω ↦ deriv (deriv V) (P s ω) :=
-        PredictableMemLp.of_continuousOn_comp h0 (X := fun _ : Unit ↦ P)
-          (g := fun p ↦ deriv (deriv V) (p.2 ())) (U := {p | 0 < p.2 ()})
-          (fun _ ↦ hP.exists_version hBc h0) (measurableSet_lt measurable_const (by fun_prop))
-          (((hV.deriv_of_isOpen isOpen_Ioi one_add_one_eq_two.le).continuousOn_deriv_of_isOpen
-            isOpen_Ioi le_rfl).comp (Continuous.continuousOn (by fun_prop)) fun _ h ↦ h) hpos
-      have h2 : PredictableMemLp ℱ μ T 1 fun s ω ↦ ∑ j, η j s ω * η j s ω :=
-        PredictableMemLp.sum Finset.univ fun j ↦ (hP.noise j).mul (hP.noise j)
-      simpa only [c, sq] using (h1.mul h2).const_mul (1 / 2)
-    have hR := (hVP.sub (HasItoDifferential.of_driftPath hB hBc (x := fun _ ↦ 0) measurable_const hc
-      (ae_of_all _ fun _ _ _ ↦ (zero_add _).symm)) hBc).congr (Y := R)
-      (b := fun s ω ↦ deriv V (P s ω) * a s ω) (τ := fun j s ω ↦ deriv V (P s ω) * η j s ω)
-      (h.mono fun ω h1 t ht ↦ (h1 t ht).symm)
-      (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ add_sub_cancel_right _ _)
-      fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ sub_zero _
-    have hφ : IsStronglyPredictable ℱ fun t ω ↦ deriv V (P t ω) :=
-      FilteredIto.IsStronglyPredictable.comp_time hPp (f := fun _ x ↦ deriv V x)
-        ((measurable_deriv V).comp measurable_snd)
-    have hsum (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
-    refine (isSelfFinancingPortfolio_elim_iff hBc (HasItoDifferential.const hB hBc T 1)
-      fun _ ↦ hP).mpr ⟨⟨hRp.sub (hφ.mul hPp), fun _ ↦ hφ⟩, hR.congr (ae_of_all _ fun ω t _ ↦ ?_)
-        (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-        fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_⟩
-    · rw [hsum, mul_one, sub_add_cancel]
-    · rw [hsum, mul_zero, zero_add]
-    · rw [hsum, mul_zero, zero_add]
+  -- the correction is a drift, because `V''` is bounded along the path
+  have hc : PredictableMemLp ℱ μ T 1 c := by
+    have h1 : PredictableMemLp ℱ μ T ∞ fun s ω ↦ deriv (deriv V) (P s ω) :=
+      PredictableMemLp.of_continuousOn_comp h0 (X := fun _ : Unit ↦ P)
+        (g := fun p ↦ deriv (deriv V) (p.2 ())) (U := {p | 0 < p.2 ()})
+        (fun _ ↦ hP.exists_version hBc h0) (measurableSet_lt measurable_const (by fun_prop))
+        (((hV.deriv_of_isOpen isOpen_Ioi one_add_one_eq_two.le).continuousOn_deriv_of_isOpen
+          isOpen_Ioi le_rfl).comp (Continuous.continuousOn (by fun_prop)) fun _ h ↦ h) hpos
+    have h2 : PredictableMemLp ℱ μ T 1 fun s ω ↦ ∑ j, η j s ω * η j s ω :=
+      PredictableMemLp.sum Finset.univ fun j ↦ (hP.noise j).mul (hP.noise j)
+    simpa only [c, sq] using (h1.mul h2).const_mul (1 / 2)
+  exact (hVP.sub (HasItoDifferential.of_driftPath hB hBc (x := fun _ ↦ 0) measurable_const hc
+    (ae_of_all _ fun _ _ _ ↦ (zero_add _).symm)) hBc).congr
+    (ae_of_all _ fun ω t _ ↦ congrArg (V (P t ω) - ·) (integral_const_mul _ _))
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ add_sub_cancel_right _ _)
+    fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ sub_zero _
 
-variable (h : IsRebalancingValue hB T V P R)
-  (hvol : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, ∑ j, η j s ω ^ 2 = (σ s ω * P s ω) ^ 2)
-include h hvol
+/-- The value of a rebalancing strategy is `R_t = V(P_t) − ½ ∫₀ᵗ V''(P_s) ∑ⱼ ηⱼ² ds`, almost surely
+at every `t ≤ T` at once. -/
+theorem IsRebalancingValue.eq_poolValue_sub (h : IsRebalancingValue hB T V P R) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, R t ω = V (P t ω)
+      - 1 / 2 * ∫ s in Ioc 0 t, deriv (deriv V) (P s ω) * ∑ j, η j s ω ^ 2 ∂timeMeasure := by
+  filter_upwards [(h.hasItoDifferential hBc hP).ae_forall_sub_eq hBc
+    (hasItoDifferential_poolValue_sub hBc hP h0 hpos hV), h.initial] with ω h1 h2 t ht
+  have h3 := h1 t ht
+  rw [h2, Ioc_self, setIntegral_empty, mul_zero, sub_zero, sub_self] at h3
+  exact sub_eq_zero.mp h3
 
-/-- **Loss-versus-rebalancing** (eq. (6) of the source with Lemma 2). For a price with volatility
-`σ` the rebalancing strategy is ahead of the pool by the integral of the rate
-`ℓ(σ, P) = −½ σ² P² V''(P)`, almost surely at every `t ≤ T` at once. The identity is signed. -/
-theorem IsRebalancingValue.sub_poolValue_eq :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, R t ω - V (P t ω)
-      = ∫ s in Ioc 0 t, -(1 / 2) * (σ s ω * P s ω) ^ 2 * deriv (deriv V) (P s ω) ∂timeMeasure := by
-  have hVP := hP.comp_scalar hBc h0 isOpen_Ioi hV hpos
-  have hD := ((h.hasItoDifferential hBc hP).sub hVP hBc).congr
-    (b := fun s ω ↦ -(1 / 2) * (σ s ω * P s ω) ^ 2 * deriv (deriv V) (P s ω))
-    (τ := fun _ _ _ ↦ 0) (ae_of_all _ fun _ _ _ ↦ rfl) (by
-      filter_upwards [hvol] with ω h1
-      filter_upwards [h1] with s h2
-      simp only [← sq, h2]
-      ring) fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ sub_self _
-  filter_upwards [hD.ae_forall_eq_driftPath hBc, h.initial] with ω h1 h2 t ht
-  rw [h1 t ht, h2, sub_self, zero_add, driftPath]
+/-- **The value of the rebalancing strategy** (eq. (31) of the source against eq. (5)). For a
+positive price with `dP = a dt + ∑ⱼ ηⱼ dBʲ` and a value function of class `C²` on `(0, ∞)`, a
+predictable process `R` is the value of the rebalancing strategy if and only if, almost surely at
+every `t ≤ T` at once, `R_t = V(P_t) − ½ ∫₀ᵗ V''(P_s) ∑ⱼ ηⱼ² ds`. So the value is unique;
+`exists_isRebalancingValue` is the existence. -/
+theorem isRebalancingValue_iff (hPp : IsStronglyPredictable ℱ P) (hRp : IsStronglyPredictable ℱ R) :
+    IsRebalancingValue hB T V P R ↔ ∀ᵐ ω ∂μ, ∀ t ≤ T, R t ω = V (P t ω)
+      - 1 / 2 * ∫ s in Ioc 0 t, deriv (deriv V) (P s ω) * ∑ j, η j s ω ^ 2 ∂timeMeasure := by
+  refine ⟨fun h ↦ h.eq_poolValue_sub hBc hP h0 hpos hV, fun h ↦ ?_⟩
+  have hφ : IsStronglyPredictable ℱ fun t ω ↦ deriv V (P t ω) :=
+    FilteredIto.IsStronglyPredictable.comp_time hPp (f := fun _ x ↦ deriv V x)
+      ((measurable_deriv V).comp measurable_snd)
+  refine (isRebalancingValue_iff_hasItoDifferential hBc hP).mpr
+    ⟨h.mono fun ω h1 ↦ ?_, ⟨hRp.sub (hφ.mul hPp), hφ⟩,
+      (hasItoDifferential_poolValue_sub hBc hP h0 hpos hV).congr
+        (h.mono fun ω h1 t ht ↦ (h1 t ht).symm) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+        fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
+  rw [h1 0 zero_le, Ioc_self, setIntegral_empty, mul_zero, sub_zero]
+
+/-- **There is a rebalancing strategy**, for a positive price with an Itô differential and a value
+function of class `C²` on `(0, ∞)`. -/
+theorem exists_isRebalancingValue (hPp : IsStronglyPredictable ℱ P) :
+    ∃ R, IsRebalancingValue hB T V P R := by
+  obtain ⟨R, hRa, hRc, hR⟩ :=
+    (hasItoDifferential_poolValue_sub hBc hP h0 hpos hV).exists_version hBc h0
+  exact ⟨R, (isRebalancingValue_iff hBc hP h0 hpos hV hPp
+    (hRa.isStronglyPredictable_of_leftContinuous fun ω _ ↦ (hRc ω).continuousWithinAt)).mpr hR⟩
 
 /-- **The loss is not negative** (Lemma 2 of the source): when the value function is concave, the
 pool is never ahead of the rebalancing strategy. -/
-theorem IsRebalancingValue.poolValue_le (hconc : ConcaveOn ℝ (Ioi 0) V) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, V (P t ω) ≤ R t ω := by
+theorem IsRebalancingValue.poolValue_le (h : IsRebalancingValue hB T V P R)
+    (hconc : ConcaveOn ℝ (Ioi 0) V) : ∀ᵐ ω ∂μ, ∀ t ≤ T, V (P t ω) ≤ R t ω := by
   have hV2 {p : ℝ} (hp : 0 < p) : deriv (deriv V) p ≤ 0 := by
     have hd (x : ℝ) (hx : x ∈ Ioi 0) : DifferentiableAt ℝ V x :=
       (hV.contDiffAt (isOpen_Ioi.mem_nhds hx)).differentiableAt two_ne_zero
     rw [← derivWithin_of_isOpen isOpen_Ioi (mem_Ioi.2 hp)]
     exact (hconc.antitoneOn_deriv hd).derivWithin_nonpos
-  filter_upwards [h.sub_poolValue_eq hBc hP h0 hpos hV hvol, hpos] with ω h1 h2 t ht
-  rw [← sub_nonneg, h1 t ht]
-  refine setIntegral_nonneg measurableSet_Ioc fun s hs ↦ ?_
-  exact mul_nonneg_of_nonpos_of_nonpos
-    (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (sq_nonneg _)) (hV2 (h2 s (hs.2.trans ht)))
+  filter_upwards [h.eq_poolValue_sub hBc hP h0 hpos hV, hpos] with ω h1 h2 t ht
+  rw [h1 t ht, le_sub_self_iff]
+  exact mul_nonpos_of_nonneg_of_nonpos one_half_pos.le
+    (setIntegral_nonpos measurableSet_Ioc fun s hs ↦ mul_nonpos_of_nonpos_of_nonneg
+      (hV2 (h2 s (hs.2.trans ht))) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
+
+/-- **Loss-versus-rebalancing** (eq. (6) of the source with Lemma 2). For a price with volatility
+`σ` the rebalancing strategy is ahead of the pool by the integral of the rate
+`ℓ(σ, P) = −½ σ² P² V''(P)`, almost surely at every `t ≤ T` at once. The identity is signed. -/
+theorem IsRebalancingValue.sub_poolValue_eq (h : IsRebalancingValue hB T V P R)
+    (hvol : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, ∑ j, η j s ω ^ 2 = (σ s ω * P s ω) ^ 2) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, R t ω - V (P t ω)
+      = ∫ s in Ioc 0 t, -(1 / 2) * (σ s ω * P s ω) ^ 2 * deriv (deriv V) (P s ω) ∂timeMeasure := by
+  filter_upwards [h.eq_poolValue_sub hBc hP h0 hpos hV, hvol] with ω h1 h2 t ht
+  rw [h1 t ht, sub_sub_cancel_left, ← integral_const_mul, ← integral_neg]
+  refine integral_congr_ae ((ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht)
+    h2).mono fun s h3 ↦ ?_)
+  simp only [h3]
+  ring
 
 end Rebalancing
 

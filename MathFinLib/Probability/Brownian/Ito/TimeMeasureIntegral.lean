@@ -14,6 +14,7 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 * `MathFinLib.ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral`: change variables
   along the embedding `ℝ≥0 → ℝ` to read a time-measure integral as a real interval integral.
+* `MathFinLib.ItoIntegralL2.exp_setIntegral_Ioc_eq_one_add`: the bank account at a continuous rate.
 * `MathFinLib.ItoIntegralL2.exp_mul_eq_one_add_setIntegral_Ioc`: the bank account at a constant
   rate.
 * `MathFinLib.ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval`: the zero-anchored version
@@ -64,17 +65,41 @@ theorem setIntegral_timeMeasure_Ioc_eq_intervalIntegral {a b : ℝ≥0} (hab : a
     exact ⟨⟨x, (a.coe_nonneg.trans hx.le)⟩, rfl⟩
   rw [inter_eq_left.mpr hsub]
 
+/-- **The bank account at a continuous rate**: `N_t = exp(∫₀ᵗ ρ ds)` satisfies
+`N_t = 1 + ∫₀ᵗ ρ_s N_s ds`. -/
+theorem exp_setIntegral_Ioc_eq_one_add {ρ : ℝ≥0 → ℝ} (hρ : Continuous ρ) (t : ℝ≥0) :
+    Real.exp (∫ s in Ioc 0 t, ρ s ∂timeMeasure)
+      = 1 + ∫ s in Ioc 0 t, ρ s * Real.exp (∫ u in Ioc 0 s, ρ u ∂timeMeasure) ∂timeMeasure := by
+  let f : ℝ → ℝ := fun s ↦ ρ s.toNNReal
+  let A : ℝ → ℝ := fun u ↦ ∫ s in (0 : ℝ)..u, f s
+  have hf : Continuous f := hρ.comp continuous_real_toNNReal
+  have hA (u : ℝ) : HasDerivAt A (f u) u :=
+    intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable _ _)
+      (hf.stronglyMeasurableAtFilter _ _) hf.continuousAt
+  have hAeq (u : ℝ≥0) : ∫ s in Ioc 0 u, ρ s ∂timeMeasure = A u := by
+    simpa only [f, A, Real.toNNReal_coe, NNReal.coe_zero] using
+      setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := u)) f
+  have hd (u : ℝ) : HasDerivAt (fun s ↦ Real.exp (A s)) (f u * Real.exp (A u)) u := by
+    simpa only [mul_comm] using (hA u).exp
+  have hc : Continuous fun u ↦ f u * Real.exp (A u) :=
+    hf.mul (Real.continuous_exp.comp (continuous_iff_continuousAt.mpr fun u ↦ (hA u).continuousAt))
+  have h := setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
+    fun u ↦ f u * Real.exp (A u)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
+    (hc.intervalIntegrable _ _)] at h
+  have h0 : A ((0 : ℝ≥0) : ℝ) = 0 := by simp [A]
+  have hf' (s : ℝ≥0) : f s = ρ s := congrArg ρ Real.toNNReal_coe
+  simp only [h0, hf', Real.exp_zero] at h
+  simp only [hAeq, h]
+  ring
+
 /-- The bank account at a constant rate: `e^{qt} = 1 + ∫₀ᵗ q e^{qs} ds`. -/
 theorem exp_mul_eq_one_add_setIntegral_Ioc (q : ℝ) (t : ℝ≥0) :
     Real.exp (q * t) = 1 + ∫ s in Ioc 0 t, q * Real.exp (q * s) ∂timeMeasure := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
-    (fun x ↦ q * Real.exp (q * x)), NNReal.coe_zero]
-  have hd (s : ℝ) : HasDerivAt (fun x ↦ Real.exp (q * x)) (q * Real.exp (q * s)) s := by
-    simpa [mul_comm] using (((hasDerivAt_id' s).const_mul q).exp)
-  have hc : Continuous fun s : ℝ ↦ q * Real.exp (q * s) := by fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-    (hc.intervalIntegrable _ _)]
-  simp
+  have hq (u : ℝ≥0) : ∫ _ in Ioc 0 u, q ∂timeMeasure = q * u := by
+    rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := u)) fun _ ↦ q,
+      intervalIntegral.integral_const, NNReal.coe_zero, sub_zero, smul_eq_mul, mul_comm]
+  simpa only [hq] using exp_setIntegral_Ioc_eq_one_add (ρ := fun _ ↦ q) continuous_const t
 
 /-- The same for a function on `ℝ≥0`: `∫_{(a,b]} f = ∫_a^b f(max x a)`, the clamp making the
 integrand defined and continuous on all of `ℝ` when `f` is continuous on `[a, ∞)`. -/

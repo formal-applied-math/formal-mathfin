@@ -29,12 +29,13 @@ market, and under every measure that keeps the equation. The differential of the
 
 and discounting leaves `d(e^{−rt} C(t, S_t)) = Δ_t d(e^{−rt} S_t)`.
 
-The proof is the delta hedge of a general pricing function
-(`isSelfFinancingPortfolio_of_pricingEquation_of_lt`) with the Black–Scholes equation
-(`bs_pde_holds`). The price is singular at the maturity: its derivatives are used before `T` only.
-At `T` it is enough that `C(t, S_t)` tends to the payoff along the path
-(`tendsto_bsCallPrice_payoff`) and that the gain is integrable, which holds because the delta is
-between `0` and `1` and the price between `0` and the spot.
+The proof is the differential of a general pricing function
+(`hasItoDifferential_of_pricingEquation_of_lt`) with the Black–Scholes equation (`bs_pde_holds`).
+The hedge is then self-financing by `isSelfFinancingPortfolio_pair_residual_iff`. The price is
+singular at the maturity: its derivatives are used before `T` only. At `T` it is enough that
+`C(t, S_t)` tends to the payoff along the path (`tendsto_bsCallPrice_payoff`) and that the gain is
+integrable, which holds because the delta is between `0` and `1` and the price between `0` and the
+spot.
 
 At the maturity itself `Φ(d₁)` has no meaning, since `d₁` divides by the remaining time. The number
 that Lean assigns to it there does not matter: one date does not contribute to a gain, and the bank
@@ -49,9 +50,9 @@ position is defined as the rest of the price, so the value at `T` is the payoff.
 
 * `hasC12On_bsCallPrice`: the call price is of class `C^{1,2}` before the maturity.
 * `tendsto_bsCallPrice_payoff`: the call price tends to the payoff.
-* `isSelfFinancingPortfolio_hedge`: the delta hedge is self-financing up to the maturity.
 * `hasItoDifferential_bsCallPrice`, `hasItoDifferential_discounted_bsCallPrice`: the differential of
   the call price and of the discounted call price along the path.
+* `isSelfFinancingPortfolio_hedge`: the delta hedge is self-financing up to the maturity.
 
 ## References
 
@@ -71,8 +72,8 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open FilteredIto FilteredIto.CommonIto FilteredIto.CommonNoise FilteredIto.CommonPredictable
-open ContinuousMarket (IsSelfFinancingPortfolio isSelfFinancingPortfolio_elim_iff
-  isSelfFinancingPortfolio_of_pricingEquation_of_lt)
+open ContinuousMarket (IsSelfFinancingPortfolio isSelfFinancingPortfolio_pair_residual_iff
+  hasItoDifferential_of_pricingEquation_of_lt)
 open ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 
@@ -232,15 +233,19 @@ theorem hedgeBankUnits_mul_exp (t : ℝ≥0) (ω : Ω) :
       = bsCallPrice K r σ (S t ω) (T - t) - hedgeDelta K r σ T S t ω * S t ω :=
   div_mul_cancel₀ _ (Real.exp_pos _).ne'
 
+/-- The delta `Φ(d₁(x, T − t))` is measurable in the date and the spot. -/
+theorem measurable_Phi_bsd1 (K r σ T : ℝ) :
+    Measurable fun p : ℝ × ℝ ↦ Phi (bsd1 p.2 K r σ (T - p.1)) := by
+  have := continuous_Phi.measurable
+  unfold bsd1
+  fun_prop
+
 /-- The delta at one date is measurable for any information that contains the stock price at that
 date. -/
 theorem stronglyMeasurable_hedgeDelta {m : MeasurableSpace Ω} {t : ℝ≥0} (hS : Measurable[m] (S t)) :
-    StronglyMeasurable[m] (hedgeDelta K r σ T S t) := by
-  have hf : Measurable fun x : ℝ ↦ Phi (bsd1 x K r σ (T - t)) := by
-    have := continuous_Phi.measurable
-    unfold bsd1
-    fun_prop
-  exact (hf.comp hS).stronglyMeasurable
+    StronglyMeasurable[m] (hedgeDelta K r σ T S t) :=
+  ((measurable_Phi_bsd1 K r σ T).comp
+    ((measurable_const (a := (t : ℝ))).prodMk hS)).stronglyMeasurable
 
 variable [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 mΩ}
 
@@ -252,12 +257,9 @@ theorem isStronglyPredictable_bsCallPrice (hS : IsStronglyPredictable ℱ S) :
 
 /-- The delta along a predictable stock is predictable. -/
 theorem isStronglyPredictable_hedgeDelta (hS : IsStronglyPredictable ℱ S) :
-    IsStronglyPredictable ℱ (hedgeDelta K r σ T S) := by
-  have hf : Measurable (Function.uncurry fun (t : ℝ≥0) (x : ℝ) ↦ Phi (bsd1 x K r σ (T - t))) := by
-    have := continuous_Phi.measurable
-    unfold bsd1
-    fun_prop
-  exact FilteredIto.IsStronglyPredictable.comp_time hS hf
+    IsStronglyPredictable ℱ (hedgeDelta K r σ T S) :=
+  FilteredIto.IsStronglyPredictable.comp_time hS (f := fun t x ↦ Phi (bsd1 x K r σ (T - t)))
+    ((measurable_Phi_bsd1 K r σ T).comp (Measurable.prodMk (by fun_prop) measurable_snd))
 
 /-- The bank position along a predictable stock is predictable. -/
 theorem isStronglyPredictable_hedgeBankUnits (hS : IsStronglyPredictable ℱ S) :
@@ -283,20 +285,20 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   (hvol : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, ∑ j, η j s ω ^ 2 = (σ * S s ω) ^ 2)
 include hBc h0 hT hK hσ hSp hS hpos hvol
 
-/-- **The Black–Scholes hedge of a call is self-financing up to and including the maturity.** Let
-the stock be positive on `[0, T]` with `dS = a dt + ∑ⱼ ηⱼ dBʲ` and `∑ⱼ ηⱼ² = σ² S²` for a constant
-`σ > 0`. Then `Φ(d₁(S_t, T − t))` shares and the rest of the Black–Scholes price in the bank account
-`e^{rt}` are self-financing on `[0, T]`. The drift `a` is any coefficient that is integrable in
-time. The Brownian paths are continuous and the null events are known at time zero. -/
-theorem isSelfFinancingPortfolio_hedge :
-    IsSelfFinancingPortfolio hB T
-      (fun k : Option Unit ↦ k.elim (fun t _ ↦ Real.exp (r * t)) fun _ ↦ S)
-      fun k ↦ k.elim (hedgeBankUnits K r σ T S) fun _ ↦ hedgeDelta K r σ T S := by
+/-- **The differential of the call price along the stock.** Let the stock be positive on `[0, T]`
+with `dS = a dt + ∑ⱼ ηⱼ dBʲ` and `∑ⱼ ηⱼ² = σ² S²` for a constant `σ > 0`. On `[0, T]`, with
+`Δ_t = Φ(d₁(S_t, T − t))`, `dC(t, S_t) = Δ_t dS_t + r (C(t, S_t) − Δ_t S_t) dt`. At `T` the value is
+the payoff (`bsCallPrice_zero_tau`). The drift `a` is any coefficient that is integrable in time.
+The Brownian paths are continuous and the null events are known at time zero. -/
+theorem hasItoDifferential_bsCallPrice :
+    HasItoDifferential hB T (fun t ω ↦ bsCallPrice K r σ (S t ω) (T - t))
+      (fun s ω ↦ hedgeDelta K r σ T S s ω * a s ω
+        + r * (bsCallPrice K r σ (S s ω) (T - s) - hedgeDelta K r σ T S s ω * S s ω))
+      fun j s ω ↦ hedgeDelta K r σ T S s ω * η j s ω := by
   have hU : IsOpen {p : ℝ × (Unit → ℝ) | p.1 < T ∧ 0 < p.2 ()} :=
     (isOpen_lt continuous_fst continuous_const).and (isOpen_lt continuous_const (by fun_prop))
-  have hsum (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
   have hc := hS.ae_continuousOn hBc
-  have hΔ (p : ENNReal) : PredictableMemLp ℱ μ T p (hedgeDelta K r σ T S) :=
+  have hΔ : PredictableMemLp ℱ μ T ⊤ (hedgeDelta K r σ T S) :=
     .of_norm_le (isStronglyPredictable_hedgeDelta hSp) (g := fun _ _ ↦ 1)
       (fun _ ↦ continuousOn_const) fun ω s _ ↦ norm_hedgeDelta_le_one s ω
   have hcash : PredictableMemLp ℱ μ T 1 fun s ω ↦
@@ -310,13 +312,20 @@ theorem isSelfFinancingPortfolio_hedge :
     have h4 : hedgeDelta K r σ T S s ω * S s ω ≤ S s ω :=
       mul_le_of_le_one_left (h s hs).le (Phi_le_one _)
     exact abs_le.2 ⟨by linarith, by linarith⟩
-  refine isSelfFinancingPortfolio_of_pricingEquation_of_lt (ρ := fun _ _ ↦ r)
-    (S := fun _ : Unit ↦ S) (φ := fun _ ↦ hedgeDelta K r σ T S) hBc h0 hT
-    (HasItoDifferential.exp_mul hB hBc T r) (fun _ ↦ hS) hU (hasC12On_bsCallPrice hK hσ r T)
+  have hdrift : PredictableMemLp ℱ μ T 1 fun s ω ↦ hedgeDelta K r σ T S s ω * a s ω :=
+    hΔ.mul hS.drift
+  have hnoise (j : J) : PredictableMemLp ℱ μ T 2 fun s ω ↦ hedgeDelta K r σ T S s ω * η j s ω :=
+    hΔ.mul (hS.noise j)
+  refine (hasItoDifferential_of_pricingEquation_of_lt (ρ := fun _ _ ↦ r) (S := fun _ : Unit ↦ S)
+    (φ := fun _ ↦ hedgeDelta K r σ T S) (X := fun t ω ↦ bsCallPrice K r σ (S t ω) (T - t)) hBc h0 hT
+    (fun _ ↦ hS) hU (hasC12On_bsCallPrice hK hσ r T)
     (hpos.mono fun ω h t ht ↦ ⟨NNReal.coe_lt_coe.2 ht, h t ht.le⟩) ?_
-    (fun _ ↦ isStronglyPredictable_hedgeDelta hSp) (isStronglyPredictable_hedgeBankUnits hSp)
-    (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun ω t _ ↦ ?_) ?_
-    (fun j ↦ ?_) ?_
+    (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun _ _ _ ↦ rfl)
+    (by simpa only [Fintype.sum_unique] using hdrift.add (hcash.const_mul r))
+    (fun j ↦ by simpa only [Fintype.sum_unique] using hnoise j) ?_).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [Fintype.sum_unique])
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [Fintype.sum_unique]
   · -- the Black–Scholes equation along the path, before `T`
     filter_upwards [hpos, hvol] with ω h1 h2
     filter_upwards [h2, FilteredIto.CommonPredictable.ae_lt_timeMeasureT T] with s h3 hs
@@ -324,43 +333,32 @@ theorem isSelfFinancingPortfolio_hedge :
     have h4 : ∑ j, η j s ω * η j s ω = (σ * S s ω) ^ 2 := by simpa only [← sq] using h3
     have h5 := bs_pde_holds (K := K) (r := r) hσ (h1 s hs.le) hs'
     rw [← bsCallPrice_eq_formula (h1 s hs.le) hK hσ (sub_pos.2 hs')] at h5
-    simp only [itoDriftND, hsum, h4, bsGamma]
+    simp only [itoDriftND, Fintype.sum_unique, h4, bsGamma]
     linear_combination h5
-  · rw [hsum, hedgeBankUnits_mul_exp, sub_add_cancel]
-  · refine ((hcash.const_mul r).add ((hΔ ⊤).mul hS.drift)).congr
-      (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-    rw [hsum]
-    linear_combination -r * hedgeBankUnits_mul_exp (K := K) (r := r) (σ := σ) (T := T) (S := S) s ω
-  · exact ((hΔ ⊤).mul (hS.noise j)).congr
-      (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [hsum])
-  · -- the price tends to the payoff, which is the value of the holdings at `T`
+  · -- the price tends to the payoff
     filter_upwards [hpos, hc] with ω h1 h2
-    rw [hsum, hedgeBankUnits_mul_exp, sub_add_cancel, sub_self, bsCallPrice_zero_tau]
+    simp only [sub_self, bsCallPrice_zero_tau]
     refine tendsto_bsCallPrice_payoff hK hσ (h1 T le_rfl)
       ((h2 T ⟨zero_le, le_rfl⟩).tendsto.mono_left (nhdsWithin_le_iff.2 (Icc_mem_nhdsLT hT)))
       (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)
-    · have h := (tendsto_const_nhds (x := (T : ℝ))).sub (NNReal.continuous_coe.tendsto T)
-      simpa using h.mono_left nhdsWithin_le_nhds
+    · simpa using ((tendsto_const_nhds (x := (T : ℝ))).sub
+        (NNReal.continuous_coe.tendsto T)).mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with t ht
       exact sub_pos.2 (NNReal.coe_lt_coe.2 ht)
 
-/-- **The differential of the call price along the stock**: on `[0, T]`, with
-`Δ_t = Φ(d₁(S_t, T − t))`, `dC(t, S_t) = Δ_t dS_t + r (C(t, S_t) − Δ_t S_t) dt`. At `T` the value is
-the payoff (`bsCallPrice_zero_tau`). -/
-theorem hasItoDifferential_bsCallPrice :
-    HasItoDifferential hB T (fun t ω ↦ bsCallPrice K r σ (S t ω) (T - t))
-      (fun s ω ↦ hedgeDelta K r σ T S s ω * a s ω
-        + r * (bsCallPrice K r σ (S s ω) (T - s) - hedgeDelta K r σ T S s ω * S s ω))
-      fun j s ω ↦ hedgeDelta K r σ T S s ω * η j s ω := by
-  have hsum (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
-  refine ((isSelfFinancingPortfolio_elim_iff hBc (HasItoDifferential.exp_mul hB hBc T r)
-    fun _ ↦ hS).mp (isSelfFinancingPortfolio_hedge hBc h0 hT hK hσ hSp hS hpos hvol)).2.congr
-    (ae_of_all _ fun ω t _ ↦ ?_) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-  · rw [hsum, hedgeBankUnits_mul_exp, sub_add_cancel]
-  · rw [hsum]
-    linear_combination r * hedgeBankUnits_mul_exp (K := K) (r := r) (σ := σ) (T := T) (S := S) s ω
-  · rw [hsum, mul_zero, zero_add]
+/-- **The Black–Scholes hedge of a call is self-financing up to and including the maturity.** For a
+stock as in `hasItoDifferential_bsCallPrice`, `Φ(d₁(S_t, T − t))` shares and the rest of the
+Black–Scholes price in the bank account `e^{rt}` are self-financing on `[0, T]`: the differential of
+the price is the gain of the shares and the interest on the rest. -/
+theorem isSelfFinancingPortfolio_hedge :
+    IsSelfFinancingPortfolio hB T
+      (fun k : Option Unit ↦ k.elim (fun t _ ↦ Real.exp (r * t)) fun _ ↦ S)
+      fun k ↦ k.elim (hedgeBankUnits K r σ T S) fun _ ↦ hedgeDelta K r σ T S :=
+  (isSelfFinancingPortfolio_pair_residual_iff (ρ := fun _ _ ↦ r)
+    (X := fun t ω ↦ bsCallPrice K r σ (S t ω) (T - t)) hBc (HasItoDifferential.exp_mul hB hBc T r)
+    (fun _ _ ↦ (Real.exp_pos _).ne') hS).mpr
+      ⟨⟨isStronglyPredictable_hedgeBankUnits hSp, isStronglyPredictable_hedgeDelta hSp⟩,
+        hasItoDifferential_bsCallPrice hBc h0 hT hK hσ hSp hS hpos hvol⟩
 
 /-- **The discounted call price moves with the discounted stock**: on `[0, T]`,
 `d(e^{−rt} C(t, S_t)) = Δ_t d(e^{−rt} S_t)`, where `d(e^{−rt} S_t)` has the drift

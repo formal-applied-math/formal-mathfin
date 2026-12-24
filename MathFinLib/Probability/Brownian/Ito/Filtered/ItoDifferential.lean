@@ -529,13 +529,21 @@ theorem sum (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {K : Type*} (S : Fin
     (hX : ∀ k ∈ S, HasItoDifferential hB T (X k) (a k) (σ k)) :
     HasItoDifferential hB T (fun t ω ↦ ∑ k ∈ S, X k t ω) (fun s ω ↦ ∑ k ∈ S, a k s ω)
       fun j s ω ↦ ∑ k ∈ S, σ k j s ω := by
-  classical
-  induction S using Finset.induction_on with
+  induction S using Finset.cons_induction with
   | empty => simpa only [Finset.sum_empty] using const hB hBc T 0
-  | insert k S hk ih =>
-    simp only [Finset.sum_insert hk]
-    exact (hX k (Finset.mem_insert_self k S)).add
-      (ih fun i hi ↦ hX i (Finset.mem_insert_of_mem hi)) hBc
+  | cons k S hk ih =>
+    simp only [Finset.sum_cons]
+    exact (hX k (Finset.mem_cons_self k S)).add
+      (ih fun i hi ↦ hX i (Finset.mem_cons_of_mem hi)) hBc
+
+/-- One process and a family of processes, as one family. -/
+theorem optionElim {K : Type*} {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ} {Y b : K → ℝ≥0 → Ω → ℝ}
+    {τ : K → J → ℝ≥0 → Ω → ℝ} (hX : HasItoDifferential hB T X a σ)
+    (hY : ∀ k, HasItoDifferential hB T (Y k) (b k) (τ k)) (k : Option K) :
+    HasItoDifferential hB T (k.elim X Y : ℝ≥0 → Ω → ℝ) (k.elim a b) (k.elim σ τ) := by
+  cases k with
+  | none => exact hX
+  | some k => exact hY k
 
 /-- **The gain of a position that is opened at a date.** Let `Z` be known at time `a`. The gain
 `Z (X_t - X_{t ∧ a})` of `Z` units held from `a` on has the differential `Z 1_{t > a} dX`. The
@@ -943,6 +951,15 @@ theorem ae_forall_eq_driftPath (h : HasItoDifferential hB T X a fun _ _ _ ↦ 0)
     ae_all_iff.2 fun j ↦ FilteredIto.CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz]
     with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
+
+/-- **Processes with the same differential differ by their initial values.** -/
+theorem ae_forall_sub_eq (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y a σ) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω - Y t ω = X 0 ω - Y 0 ω := by
+  filter_upwards [((hX.sub hY hBc).congr (b := fun _ _ ↦ 0) (τ := fun _ _ _ ↦ 0)
+    (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ sub_self _)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ sub_self _).ae_forall_eq_driftPath hBc]
+    with ω h t ht
+  rw [h t ht, driftPath, integral_zero, add_zero]
 
 /-- **The closed horizon.** A price is often smooth before the maturity `T` only, so Itô's formula
 gives its differential on `[0, S]` for each `S < T`. If the coefficients are integrable up to `T`

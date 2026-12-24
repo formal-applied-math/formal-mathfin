@@ -3705,7 +3705,8 @@ drift and a volatility that may be random. The rebalancing strategy is a self-fi
 keeps the rest in cash. For a value function `V` that is C² on `(0, ∞)`, almost surely at every `t ≤ T`
 at once, `R_t − V(P_t) = −½∫₀ᵗ σ²P²V''(P) ds` (`IsRebalancingValue.sub_poolValue_eq`), which is not
 negative for concave `V` (`IsRebalancingValue.poolValue_le`), and this identity characterizes the value
-of the strategy (`isRebalancingValue_iff`). The constant-product value and hedge are the library's
+of the strategy (`isRebalancingValue_iff`), which exists when the price is predictable
+(`exists_isRebalancingValue`). The constant-product value and hedge are the library's
 static LP objects (`cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`), and for
 `V(P) = 2L√P`: `R_t − V(P_t) = ⅛∫₀ᵗ σ_s² V(P_s) ds` (`IsRebalancingValue.sub_cpPoolValue_eq`), a signed
 identity that for `0 ≤ L` reads as a loss of `σ²/8` of pool value per unit time. Not proved: fees (the

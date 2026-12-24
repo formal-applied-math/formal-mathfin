@@ -17,9 +17,11 @@ Two strategies in the market `BlackScholes.market`, whose stock has the drift `m
 **The delta hedge of a call.** Write `C(t, x)` for the call price and `Δ_t = Φ(d₁(S_t, T − t))`. The
 hedge holds `Δ_t` shares and `(C(t, S_t) − Δ_t S_t) / e^{rt}` units of the bank account. It is worth
 `C(t, S_t)`, so it is never negative, and it is self-financing up to and including the maturity
-(`europeanCall_isSelfFinancing`). Neither the holdings nor the value depend on `m`.
+(`europeanCall_isSelfFinancing`). As functions of the stock path, neither the holdings nor the value
+depend on `m`.
 
-**One share.** Buying one share and holding it is self-financing in every market. In the units of
+**One share.** Constant holdings of Itô prices are self-financing
+(`isSelfFinancingPortfolio_elim_const`), and one share of this stock is an instance. In the units of
 the bank account its value has the drift `(m − r) S̃`, the premium of the stock over the rate
 (`longStock_isSelfFinancing`).
 
@@ -107,14 +109,10 @@ theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) 
       HasItoDifferential (.singleton hB) T ((market μ hBmeas S_0 m r σ).deflated ())
         (fun s ω ↦ (m - r) * (market μ hBmeas S_0 m r σ).deflated () s ω)
         fun _ s ω ↦ σ * (market μ hBmeas S_0 m r σ).deflated () s ω := by
-  refine ⟨(isSelfFinancingPortfolio_elim_iff (fun _ ↦ hBcont)
+  refine ⟨isSelfFinancingPortfolio_elim_const (fun _ ↦ hBcont)
     (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBcont) T r)
-    fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ).mpr
-      ⟨⟨stronglyMeasurable_const, fun _ ↦ stronglyMeasurable_const⟩, ?_⟩,
+    (fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ) 0 fun _ ↦ 1,
     ⟨0, ae_of_all _ fun ω t _ ↦ ?_⟩, ?_⟩
-  · exact (hasItoDifferential_pathAssets hB hBcont T S_0 m σ).congr
-      (ae_of_all _ fun ω t _ ↦ by simp [market]) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp)
-      fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp
   · simpa [portfolioValue, market] using
       div_nonneg (pathAssets_nonneg B hS₀ m σ t ω) (Real.exp_pos (r * t)).le
   · have h : (market μ hBmeas S_0 m r σ).deflated () = pathAssets S_0 (m - r) σ B () := by

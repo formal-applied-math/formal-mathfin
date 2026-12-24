@@ -114,7 +114,7 @@ theorem isSelfFinancingPortfolio_div_iff {N ν : ℝ≥0 → Ω → ℝ} {η : J
 
 /-- **Holdings of the assets and of the numéraire.** With `φⁱ` units of the assets `Sⁱ` and `ψ`
 units of the numéraire `N`, which almost surely has no zero on `[0, T]`, the wealth
-`V = ∑ᵢ φⁱ Sⁱ + ψ N` is self-financing if and only if the holdings are predictable and the
+`V = ψ N + ∑ᵢ φⁱ Sⁱ` is self-financing if and only if the holdings are predictable and the
 wealth in units of `N` moves only through the deflated assets: `d(V/N) = ∑ᵢ φⁱ d(Sⁱ/N)`. The
 numéraire holdings have dropped out of the gain. The differentials
 `d(Sⁱ/N) = bⁱ dt + ∑ⱼ σⁱʲ dBʲ` are given; `HasItoDifferential.div` computes them (continuous
@@ -124,8 +124,8 @@ theorem isSelfFinancingPortfolio_option_iff {N ν ψ : ℝ≥0 → Ω → ℝ} {
     (hN : HasItoDifferential hB T N ν η) (hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, N t ω ≠ 0)
     (hS : ∀ i, HasItoDifferential hB T (fun t ω ↦ S i t ω / N t ω) (b i) (σ i)) :
     IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S) (fun k ↦ k.elim ψ φ) ↔
-      ((∀ i, IsStronglyPredictable ℱ (φ i)) ∧ IsStronglyPredictable ℱ ψ) ∧
-      HasItoDifferential hB T (fun t ω ↦ (∑ i, φ i t ω * S i t ω + ψ t ω * N t ω) / N t ω)
+      (IsStronglyPredictable ℱ ψ ∧ ∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+      HasItoDifferential hB T (fun t ω ↦ (ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω) / N t ω)
         (fun s ω ↦ ∑ i, φ i s ω * b i s ω) fun j s ω ↦ ∑ i, φ i s ω * σ i j s ω := by
   have hprice (k : Option ι) : HasItoDifferential hB T
       (fun t ω ↦ (k.elim N S : ℝ≥0 → Ω → ℝ) t ω / N t ω) (k.elim (fun _ _ ↦ 0) b)
@@ -138,14 +138,10 @@ theorem isSelfFinancingPortfolio_option_iff {N ν ψ : ℝ≥0 → Ω → ℝ} {
       filter_upwards [hN0] with ω h t ht
       exact (div_self (h t ht)).symm
     | some i => exact hS i
-  rw [← isSelfFinancingPortfolio_div_iff hBc h0 hN hN0, isSelfFinancingPortfolio_iff hBc hprice]
-  refine and_congr ⟨fun h ↦ ⟨fun i ↦ h (some i), h none⟩, fun h k ↦ ?_⟩ ?_
-  · cases k with
-    | none => exact h.2
-    | some i => exact h.1 i
-  · simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, mul_zero, zero_add,
-      add_div, Finset.sum_div, mul_div_assoc]
-    simp only [add_comm]
+  rw [← isSelfFinancingPortfolio_div_iff hBc h0 hN hN0, isSelfFinancingPortfolio_iff hBc hprice,
+    Option.forall]
+  simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, mul_zero, zero_add, add_div,
+    Finset.sum_div, mul_div_assoc]
 
 /-- **The bank account as numéraire.** Let `dN = r N dt` be a bank account that almost surely has no
 zero on `[0, T]`, with a short rate `r`, and `dSⁱ = bⁱ dt + ∑ⱼ σⁱʲ dBʲ`. Only the product `r N` is
@@ -159,8 +155,8 @@ theorem isSelfFinancingPortfolio_bank_iff {N r ψ : ℝ≥0 → Ω → ℝ} {b :
     (hN0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, N t ω ≠ 0)
     (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) :
     IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S) (fun k ↦ k.elim ψ φ) ↔
-      ((∀ i, IsStronglyPredictable ℱ (φ i)) ∧ IsStronglyPredictable ℱ ψ) ∧
-      HasItoDifferential hB T (fun t ω ↦ (∑ i, φ i t ω * S i t ω + ψ t ω * N t ω) / N t ω)
+      (IsStronglyPredictable ℱ ψ ∧ ∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+      HasItoDifferential hB T (fun t ω ↦ (ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω) / N t ω)
         (fun s ω ↦ ∑ i, φ i s ω * ((b i s ω - r s ω * S i s ω) / N s ω))
         fun j s ω ↦ ∑ i, φ i s ω * (σ i j s ω / N s ω) := by
   refine isSelfFinancingPortfolio_option_iff hBc h0 hN hN0 fun i ↦
