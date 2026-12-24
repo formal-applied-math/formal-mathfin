@@ -528,6 +528,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.Compensator
 public import MathFinLib.Probability.Martingales.Semimartingale.Special
 -- predictable sections, brackets, projections; the Galtchouk–Kunita–Watanabe decomposition
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection
+public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
+public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 -- wealth processes with a maximal final value converge in the semimartingale topology
