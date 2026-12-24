@@ -3245,29 +3245,27 @@ has no real root. -/
 #print axioms MathFinLib.SVI.bsSmile_calendar_free_iff
 
 /-- info: 'MathFinLib.SVI.eval_crossingQuartic_of_variance_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.eval_crossingQuartic_of_variance_eq
 
 /-- info: 'MathFinLib.SVI.natDegree_crossingQuartic_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.natDegree_crossingQuartic_le
 
 /-- info: 'MathFinLib.SVI.crossing_encard_le_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.crossing_encard_le_four
 
 /-- info: 'MathFinLib.SVI.variance_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.variance_lt_of_eval_crossingQuartic_ne
 
 /-- info: 'MathFinLib.SVI.bsSmile_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.bsSmile_lt_of_eval_crossingQuartic_ne
 
-/-- info: 'MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext,
- Classical.choice,
- Quot.sound] -/
-#guard_msgs in
+/-- info: 'MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne
 
 /-! ### SABR: the ATM limit, the backbone law, the ATM Black-76 price (2026-10-22)
