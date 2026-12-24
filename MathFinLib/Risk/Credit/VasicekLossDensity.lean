@@ -23,9 +23,12 @@ and the shape he states for it: unimodal for `ρ < 1/2`, with mode
 
 The shape follows from one identity. The exponent is quadratic in `Φ⁻¹(x)`, and for `ρ ≠ 1/2` its
 completed square is `Φ⁻¹(π)²/(2(1 − 2ρ)) − (1 − 2ρ)/(2ρ) · (Φ⁻¹(x) − Φ⁻¹(m))²`, with `m` the point
-above (`largePoolLossDensity_eq_exp_sub_sq`). The sign of `1 − 2ρ` decides the shape.
+above (`largePoolLossDensity_eq_exp_sub_sq`), so there the sign of `1 − 2ρ` decides the shape. At
+`ρ = 1/2` the exponent is linear in `Φ⁻¹(x)` (`largePoolLossDensity_half`), and the sign of
+`Φ⁻¹(π)` decides it.
 
-The statements hold for every real `π`. The credit reading needs `π ∈ (0, 1)`.
+Except for the two monotonicity statements at `ρ = 1/2`, the statements hold for every real `π`.
+The credit reading needs `π ∈ (0, 1)`.
 
 ## Main definitions
 
@@ -78,10 +81,6 @@ noncomputable def largePoolLossMode (π ρ : ℝ) : ℝ :=
   Phi (√(1 - ρ) * PhiInv π / (1 - 2 * ρ))
 
 /-! ### The density -/
-
-private lemma largePoolLossDensity_pos (hρ : ρ ∈ Ioo 0 1) (π x : ℝ) :
-    0 < largePoolLossDensity π ρ x :=
-  mul_pos (Real.sqrt_pos.2 (div_pos (sub_pos.2 hρ.2) hρ.1)) (Real.exp_pos _)
 
 /-- The Vasicek argument `(√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ` and its derivative. -/
 private lemma hasDerivAt_vasicekArg (π ρ : ℝ) (hx : x ∈ Ioo 0 1) :
@@ -265,9 +264,8 @@ theorem largePoolLossDensity_half (π x : ℝ) :
 /-- At `ρ = 1/2` and `π < 1/2` the density decreases strictly on `(0, 1)`. -/
 theorem strictAntiOn_largePoolLossDensity_half (hπ : π ∈ Ioo 0 (1 / 2)) :
     StrictAntiOn (largePoolLossDensity π (1 / 2)) (Ioo 0 1) := fun x hx y hy hxy ↦ by
-  have hc : PhiInv π < 0 := by
-    rw [← PhiInv_half]
-    exact strictMonoOn_PhiInv ⟨hπ.1, by linarith [hπ.2]⟩ (by norm_num) hπ.2
+  have hc : PhiInv π < 0 :=
+    not_le.1 fun h ↦ hπ.2.not_ge ((PhiInv_nonneg_iff ⟨hπ.1, by linarith [hπ.2]⟩).1 h)
   rw [largePoolLossDensity_half, largePoolLossDensity_half, Real.exp_lt_exp]
   exact sub_lt_sub_right (mul_lt_mul_of_neg_left (strictMonoOn_PhiInv hx hy hxy)
     (mul_neg_of_pos_of_neg (by positivity) hc)) _

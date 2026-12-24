@@ -516,10 +516,11 @@ Vasicek curve `measureReal_oneFactorPD_le`. For `ρ ∈ (0, 1)`:
 - The law of `p(F)` is Lebesgue measure on `(0, 1)` weighted by the density Vasicek (2002) prints
   after eq. (5) (`map_oneFactorPD_eq_withDensity`), and that density is the derivative of the
   distribution function (`hasDerivAt_measureReal_oneFactorPD_le`).
-- The exponent is quadratic in `Φ⁻¹(x)`. Its completed square
+- The exponent is quadratic in `Φ⁻¹(x)`. For `ρ ≠ 1/2` its completed square
   (`largePoolLossDensity_eq_exp_sub_sq`) gives the shape he states: unimodal for `ρ < 1/2` with mode
-  `Φ(√(1 − ρ) Φ⁻¹(π)/(1 − 2ρ))`, U-shaped for `ρ > 1/2`, and at `ρ = 1/2` decreasing for `π < 1/2`
-  and increasing for `π > 1/2`.
+  `Φ(√(1 − ρ) Φ⁻¹(π)/(1 − 2ρ))` and U-shaped for `ρ > 1/2`. At `ρ = 1/2` the exponent is linear in
+  `Φ⁻¹(x)` (`largePoolLossDensity_half`), and the sign of `Φ⁻¹(π)` decides: the density decreases
+  for `π < 1/2` and increases for `π > 1/2`.
 
 Not proved: a density for unequal loans or a random recovery. A finite pool has a discrete loss.
 

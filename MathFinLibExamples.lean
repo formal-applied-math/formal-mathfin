@@ -101,12 +101,12 @@ public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
-public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.TwoDriverHedge
 public import MathFinLibExamples.Applications.TwoEngines
 public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
+public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
@@ -364,9 +364,6 @@ Each application states what the library supplies and what it does not.
   how much of each order flow is informed, and how far 1,000 shares move the price.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,
   stock and bond numéraires, with the probability each gives the good state.
-* `Applications.TypicalPoolLoss`: the most likely default rate of a large loan pool is below the
-  median, and the median is below the expected rate. At an expected rate of 8.1% they are about
-  0.003% and 4.0%.
 * `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every
   dependence between them, and the diversification credit an independence assumption would claim.
 * `Applications.TwoDriverHedge`: replicates every square-integrable claim with two correlated
@@ -376,6 +373,9 @@ Each application states what the library supplies and what it does not.
   investors in two stocks, with their betas and market premium.
 * `Applications.TwoLoanCapital`: two loans with no 99% value-at-risk of their own can need one
   unit of capital together, and neither independence nor joint default shows it.
+* `Applications.TypicalPoolLoss`: the most likely default rate of a large loan pool is below the
+  median, and the median is below the expected rate. At an expected rate of 8.1% they are about
+  0.003% and 4.0%.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
   signal, and the open interval of prices of a digital on that signal which no strategy
   replicates.

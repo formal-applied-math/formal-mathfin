@@ -71,9 +71,8 @@ theorem expected_eq (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 1) 
   rwa [← hF.map_eq,
     integral_map hF.aemeasurable (measurable_oneFactorPD π ρ).aestronglyMeasurable] at h
 
-private lemma PhiInv_neg (hπ : π ∈ Ioo 0 (1 / 2)) : PhiInv π < 0 := by
-  rw [← PhiInv_half]
-  exact strictMonoOn_PhiInv ⟨hπ.1, by linarith [hπ.2]⟩ (by norm_num) hπ.2
+private lemma PhiInv_lt_zero (hπ : π ∈ Ioo 0 (1 / 2)) : PhiInv π < 0 :=
+  not_le.1 fun h ↦ hπ.2.not_ge ((PhiInv_nonneg_iff ⟨hπ.1, by linarith [hπ.2]⟩).1 h)
 
 /-- The most likely default rate is below the median. -/
 theorem mode_lt_median (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 (1 / 2))
@@ -84,7 +83,7 @@ theorem mode_lt_median (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 
   refine strictMono_Phi ?_
   rw [div_lt_div_iff₀ (by linarith [hρ.2]) (Real.sqrt_pos.2 h1)]
   rw [mul_right_comm, Real.mul_self_sqrt h1.le]
-  linarith [mul_neg_of_pos_of_neg hρ.1 (PhiInv_neg hπ)]
+  linarith [mul_neg_of_pos_of_neg hρ.1 (PhiInv_lt_zero hπ)]
 
 /-- The median default rate is below the expected one: the pool loses less than its expected loss
 in at least half of the years. -/
@@ -97,7 +96,7 @@ theorem median_lt_expected (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Io
   conv_rhs => rw [← Phi_PhiInv hπ']
   refine strictMono_Phi ?_
   rw [div_lt_iff₀ (Real.sqrt_pos.2 (sub_pos.2 hρ.2))]
-  nlinarith [PhiInv_neg hπ]
+  nlinarith [PhiInv_lt_zero hπ]
 
 /-- **The typical default rate is below the expected one.** For `π, ρ ∈ (0, 1/2)` some rate `m` is
 the unique maximizer on `(0, 1)` of the derivative of the distribution function of the pool's
