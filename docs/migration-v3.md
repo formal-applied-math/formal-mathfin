@@ -163,14 +163,18 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 
 ### Completed probability spaces
 
-The completed space is in `Probability.Martingales.CompletedFiltration`, for every probability model.
-The earlier names below are relative to `MathFinLib.BlackScholes.AmericanPut.Stopping`, the current
-ones to `MathFinLib`.
+The completed space is in `Probability.Martingales.CompletedFiltration`, for every probability model,
+together with `ItoLocalMartingale.nullAugmentation`. The earlier names below are relative to
+`MathFinLib.BlackScholes.AmericanPut.Stopping`, the current ones to `MathFinLib`.
 
 | Earlier API | Current API |
 |---|---|
-| `completedMeasurableSpace`, `completedMeasure`, `completedAmbientFiltration`, `ambient_le_completion`, `completion_trim_original`, `integral_completion_original`, `completedMeasure_apply_of_measurableSet`, `hasLaw_completion`, `indep_completion` | Same names. |
+| `completedMeasurableSpace`, `completedMeasure`, `completedAmbientFiltration`, `ambient_le_completion`, `completion_trim_original`, `integral_completion_original` | Same names. The filtration may have any ordered set of times. |
+| `completedMeasure_apply_of_measurableSet` | `completedMeasure_apply`, for every set |
+| `indep_completion` with `m₁ ≤ mΩ` and `m₂ ≤ mΩ` | `indep_completion` without these two hypotheses |
+| `hasLaw_completion` with `Measurable f` | `hasLaw_completion` without this hypothesis |
 | `bounded_supermartingale_completion` | `supermartingale_completion`, with no bound on the process |
+| `brownian_isPreBrownianReal_completed` | `IsFilteredPreBrownian.completion` in the namespace `ProbabilityTheory`, for every filtered pre-Brownian motion. `brownian_completed_filtered` is its case for `brownian`. |
 
 ### One stochastic calculus
 

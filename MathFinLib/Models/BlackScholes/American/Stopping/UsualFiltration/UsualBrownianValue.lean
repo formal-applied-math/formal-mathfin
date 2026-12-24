@@ -29,10 +29,9 @@ public import
   `brownianUsualFiltration`.
 * `brownian_completed_measurable`: `brownian` is jointly measurable for the completed Gaussian
   σ-algebra.
-* `brownian_isPreBrownianReal_completed`, `brownian_completed_filtered`, `brownian_usual_filtered`:
-  `brownian` is a pre-Brownian
-  motion under the completed Gaussian limit measure, and a Brownian motion for
-  `brownianUsualFiltration` there: adapted, with each increment independent of the completed,
+* `brownian_completed_filtered`, `brownian_usual_filtered`: under the completed Gaussian limit
+  measure `brownian` is a Brownian motion for the completed raw filtration and for
+  `brownianUsualFiltration`: adapted, with each increment independent of the completed,
   right-continuous past (`IsFilteredPreBrownian`, the predicate the Girsanov and Black-Scholes
   files use). The value results below are about this Brownian motion on this usual filtration.
 * `brownianClassicalCandidate_usual_supermartingale`: for a `DividendPutSolution`, `0 ≤ K`,
@@ -62,7 +61,8 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
-open MathFinLib.ItoLocalMartingale (nullAugmentation supermartingale_nullAugmentation)
+open MathFinLib.ItoLocalMartingale (isComplete_nullAugmentation nullAugmentation
+  supermartingale_nullAugmentation)
 
 /-- The usual filtration of `brownian`: the completed raw filtration, null-augmented and then
 made right-continuous. -/
@@ -84,17 +84,10 @@ instance brownianUsualFiltration_isRightContinuous : brownianUsualFiltration.IsR
     (completedMeasure gaussianLimit)).rightCont.IsRightContinuous)
 
 instance brownianUsualFiltration_isComplete :
-    brownianUsualFiltration.IsComplete (completedMeasure gaussianLimit) := by
-  constructor
-  intro s hs t
-  apply (nullAugmentation (m0 := completedMeasurableSpace gaussianLimit)
+    brownianUsualFiltration.IsComplete (completedMeasure gaussianLimit) :=
+  have := isComplete_nullAugmentation (μ := completedMeasure gaussianLimit)
     (completedAmbientFiltration gaussianLimit brownianFiltration)
-    (completedMeasure gaussianLimit)).le_rightCont t
-  apply (show MathFinLib.ItoLocalMartingale.nullsAlg _ (completedMeasure gaussianLimit) ≤
-    nullAugmentation (m0 := completedMeasurableSpace gaussianLimit)
-      (completedAmbientFiltration gaussianLimit brownianFiltration)
-      (completedMeasure gaussianLimit) t from le_sup_right)
-  exact MeasurableSpace.measurableSet_generateFrom ⟨measurableSet_of_null hs,hs⟩
+  isComplete_rightCont
 
 theorem brownian_completed_measurable :
     @Measurable (ℝ≥0 × (ℝ≥0 → ℝ)) ℝ
@@ -106,23 +99,13 @@ theorem brownian_completed_measurable :
   exact measurable_uncurry_of_continuous_of_measurable continuous_brownian
     hm
 
-theorem brownian_isPreBrownianReal_completed :
-    @IsPreBrownianReal (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) brownian
-      (completedMeasure gaussianLimit) :=
-  ⟨fun I ↦ hasLaw_completion gaussianLimit (isBrownianReal_brownian.hasLaw I)
-    (Measurable.of_eval fun i ↦ measurable_brownian i)⟩
-
 /-- `brownian` is a Brownian motion for the completed raw filtration under the completed Gaussian
 limit measure: the raw independence of increments transfers to the completion. -/
 theorem brownian_completed_filtered :
     @IsFilteredPreBrownian (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) brownian
       (completedAmbientFiltration gaussianLimit brownianFiltration)
       (completedMeasure gaussianLimit) :=
-  @IsFilteredPreBrownian.mk _ _ _ _ _ brownian_isPreBrownianReal_completed
-    (fun t ↦ brownian_filtered.stronglyAdapted t)
-    (fun s t hst ↦ indep_completion gaussianLimit
-      (Measurable.comap_le ((measurable_brownian t).sub (measurable_brownian s)))
-      (brownianFiltration.le s) (brownian_filtered.indep s t hst))
+  brownian_filtered.completion
 
 /-- **`brownian` is a Brownian motion for the usual filtration.** Under the completed Gaussian
 limit measure, `brownian` is adapted to `brownianUsualFiltration` and each increment
