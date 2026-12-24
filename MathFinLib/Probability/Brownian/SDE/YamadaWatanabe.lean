@@ -41,22 +41,17 @@ the law of the solution exists and is unique for each law of the start.
 * **The null sets** in `ℱ 0` are used for the existence of a solution on a given space, because `F`
   is adapted up to null sets. We did not look for a counterexample without them.
 
-Yamada and Watanabe (1971) also prove pathwise uniqueness under a condition on the modulus of
-continuity of `σ`.
-That theorem is not in this file; `Models/StochVol/Heston/CommonYamada.lean` has the case of a
-square-root modulus, from a fixed start and for square-integrable integrands.
+Yamada and Watanabe (1971) also prove pathwise uniqueness for a scalar equation under a condition on
+the modulus of continuity of `σ`. That theorem is in `HolderSolution.lean`, for the modulus of a
+square root.
 
 ## Main definitions
 
-* `IsPathIntegrableCoeff b σ`: the coefficients are jointly measurable, and integrable and square
-  integrable along every continuous path.
 * `brownianPath`: the path of a Brownian family as a random element of `C(ℝ≥0, J → ℝ)`.
 * `solutionPairs b σ 𝒞`: the laws of (solution, Brownian path) on path space.
 
 ## Main results
 
-* `IsPathIntegrableCoeff.of_locallyBounded`: coefficients that are bounded on bounded sets of times
-  and states are path-integrable.
 * `SolvesSDE.transport`, `SolvesSDE.comp`: a solution moved to another space, and to a new origin of
   time.
 * `SolvesSDE.restart`: the equation after a time `r`, for any coefficients.
@@ -102,53 +97,7 @@ universe u v w w'
 variable {ι : Type u} {J : Type v}
   {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {𝒞 : Set C(ℝ≥0, ι → ℝ)}
 
-/-! ### Coefficients that are integrable along the paths -/
-
-variable (b σ) in
-/-- **Path-integrable coefficients**: jointly measurable, and along every continuous path the drift
-is integrable and the diffusion coefficient square integrable in time on each `[0, T]`. -/
-structure IsPathIntegrableCoeff : Prop where
-  /-- The drift is jointly measurable in time and state. -/
-  measurable_drift : Measurable (Function.uncurry b)
-  /-- The diffusion coefficient is jointly measurable in time and state. -/
-  measurable_diffusion : Measurable (Function.uncurry σ)
-  /-- The drift is integrable in time along every continuous path. -/
-  drift : ∀ (x : C(ℝ≥0, ι → ℝ)) (T : ℝ≥0) (i : ι),
-    IntegrableOn (fun s ↦ b s (x s) i) (Ioc 0 T) timeMeasure
-  /-- The diffusion coefficient is square integrable in time along every continuous path. -/
-  diffusion : ∀ (x : C(ℝ≥0, ι → ℝ)) (T : ℝ≥0) (i : ι) (j : J),
-    IntegrableOn (fun s ↦ σ s (x s) i j ^ 2) (Ioc 0 T) timeMeasure
-
 variable [Finite ι] [Fintype J]
-
-omit [Finite ι] in
-/-- **Locally bounded coefficients are path-integrable**: it is enough that they are jointly
-measurable, and bounded on bounded sets of times and states. -/
-theorem IsPathIntegrableCoeff.of_locallyBounded [Fintype ι] (hb : Measurable (Function.uncurry b))
-    (hσ : Measurable (Function.uncurry σ))
-    (h : ∀ T R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C) :
-    IsPathIntegrableCoeff b σ := by
-  have hC (x : C(ℝ≥0, ι → ℝ)) (T : ℝ≥0) :
-      ∃ C : ℝ, ∀ s ≤ T, ‖b s (x s)‖ ≤ C ∧ ‖σ s (x s)‖ ≤ C := by
-    obtain ⟨R, hR⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
-      x.continuous.continuousOn
-    obtain ⟨C, hC⟩ := h T R.toNNReal
-    exact ⟨C, fun s hs ↦ hC s hs _ ((hR s ⟨zero_le, hs⟩).trans (Real.le_coe_toNNReal R))⟩
-  refine ⟨hb, hσ, fun x T i ↦ ?_, fun x T i j ↦ ?_⟩
-  · obtain ⟨C, hC⟩ := hC x T
-    exact (integrableOn_comp_of_norm_le hb x.continuous.measurable fun s hs ↦ (hC s hs).1).eval i
-  · obtain ⟨C, hC⟩ := hC x T
-    exact integrableOn_sq_comp_of_norm_le hσ x.continuous.measurable (fun s hs ↦ (hC s hs).2) i j
-
-omit [Finite ι] in
-/-- Lipschitz coefficients are path-integrable. -/
-theorem IsLipschitzCoeff.isPathIntegrableCoeff [Fintype ι] (h : IsLipschitzCoeff b σ) :
-    IsPathIntegrableCoeff b σ := by
-  obtain ⟨_, h0⟩ := h 0
-  refine .of_locallyBounded h0.measurable_drift h0.measurable_diffusion fun T R ↦ ?_
-  obtain ⟨K, hK⟩ := h T
-  refine ⟨K * (R + 1), fun t ht x hx ↦ ⟨(hK.norm_drift_le ht x).trans ?_,
-    (hK.norm_diffusion_le ht x).trans ?_⟩⟩ <;> gcongr
 
 /-! ### Between a sample space and path space -/
 
@@ -306,14 +255,14 @@ theorem SolvesSDE.map_mem_solutionPairs (hc : IsPathIntegrableCoeff b σ)
     Measurable.stronglyMeasurable <| (measurable_eval_pathFiltration le_rfl).comp
       (@measurable_fst _ _ (pathFiltration (ι → ℝ) t) (pathFiltration (J → ℝ) t))
   refine ⟨hprob, hB₀, fun T ↦ ?_, (ae_map_iff hφ.aemeasurable (measurable_fst h𝒞)).2 hX𝒞⟩
-  have hdr (i : ι) (p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ)) := hc.drift p.1 T i
+  have hdr (i : ι) (p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ)) := (hc T).drift p.1.continuous i
   have hdi (i : ι) (j : J) : PathwiseSquareIntegrable
       (prodFiltration (pathFiltration (ι → ℝ)) (pathFiltration (J → ℝ))) T
       fun s (p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ)) ↦ σ s (p.1 s) i j :=
     ⟨isStronglyPredictable_comp (f := fun s x ↦ σ s x i j)
       (X := fun t (p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ)) ↦ p.1 t)
-      ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hc.measurable_diffusion)) ha
-      fun p ↦ p.1.continuous, fun p ↦ hc.diffusion p.1 T i j⟩
+      ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp (hc T).measurable_diffusion)) ha
+      fun p ↦ p.1.continuous, fun p ↦ (hc T).diffusion p.1.continuous i j⟩
   refine ⟨ha, fun p ↦ p.1.continuous, hdr, hdi, ?_⟩
   suffices h : ∀ i, ∀ᵐ p ∂P.map φ, ∀ t ≤ T, p.1 t i = p.1 0 i
       + ∫ s in Ioc 0 t, b s (p.1 s) i ∂timeMeasure
@@ -325,7 +274,7 @@ theorem SolvesSDE.map_mem_solutionPairs (hc : IsPathIntegrableCoeff b σ)
       fun s (p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ)) ↦ b s (p.1 s) i :=
     isStronglyPredictable_comp (f := fun t x ↦ b t x i)
       (X := fun t (p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ)) ↦ p.1 t)
-      ((measurable_pi_apply i).comp hc.measurable_drift) ha fun p ↦ p.1.continuous
+      ((measurable_pi_apply i).comp (hc T).measurable_drift) ha fun p ↦ p.1.continuous
   have hev (t : ℝ≥0) : Measurable fun p : C(ℝ≥0, ι → ℝ) × C(ℝ≥0, J → ℝ) ↦ p.1 t i :=
     (measurable_pi_apply i).comp ((ContinuousMap.measurable_eval t).comp measurable_fst)
   refine ae_map_of_forall_comp_eq hφ (fun t ↦ (hev t).aemeasurable) (fun t ↦ ?_)
@@ -568,9 +517,7 @@ omit [Finite ι] in
 start needs no moment. -/
 theorem IsLipschitzCoeff.existsUnique_isWeakSolutionLaw [Fintype ι] (hc : IsLipschitzCoeff b σ)
     (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :
-    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ := by
-  obtain ⟨Q, hQ, h0⟩ := hc.exists_isWeakSolutionLaw μ₀
-  exact ⟨Q, ⟨hQ, h0⟩, fun Q' ⟨hQ', h0'⟩ ↦ hc.sdeUniqueInLaw Q' Q hQ' hQ
-    (ae_of_all _ fun _ ↦ mem_univ _) (ae_of_all _ fun _ ↦ mem_univ _) (h0'.trans h0.symm)⟩
+    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=
+  hc.sdeUniqueInLaw.existsUnique_isWeakSolutionLaw (hc.exists_isWeakSolutionLaw μ₀)
 
 end MathFinLib.FilteredIto

@@ -29,6 +29,9 @@ one integrable function over a family of sets that converges pointwise.
   the `Lᵖ` seminorm of the error to zero.
 * `MathFinLib.lintegral_le_of_ae_eventually_le`: a bound for the integrals of a sequence is one for
   the integral of a function below almost all of its terms.
+* `MathFinLib.ofReal_integral_le_lintegral_ofReal`, `MathFinLib.lintegral_ofReal_le_of_sub_le`: the
+  integral of a real function against that of its positive part, and a bound up to a term of mean
+  zero.
 * `MathFinLib.ae_tendsto_zero_of_tsum_lintegral_ne_top`: functions with a finite sum of integrals
   tend to zero almost everywhere.
 * `MathFinLib.tendsto_lintegral_enorm_of_bounded`: bounded convergence in the mean.
@@ -97,6 +100,35 @@ theorem lintegral_le_of_ae_eventually_le {f : α → ℝ≥0∞} {F : ℕ → α
     (lintegral_liminf_le' hF)).trans (liminf_le_of_le (by isBoundedDefault) fun d hd ↦ ?_)
   obtain ⟨n, hn⟩ := hd.exists
   exact hn.trans (hc n)
+
+/-- The integral of a real function is at most the integral of its positive part. -/
+theorem ofReal_integral_le_lintegral_ofReal (f : α → ℝ) :
+    ENNReal.ofReal (∫ x, f x ∂ν) ≤ ∫⁻ x, ENNReal.ofReal (f x) ∂ν := by
+  by_cases hf : Integrable f ν
+  · rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hf]
+    exact ENNReal.ofReal_le_of_le_toReal (sub_le_self _ ENNReal.toReal_nonneg)
+  · rw [integral_undef hf, ENNReal.ofReal_zero]
+    exact zero_le
+
+/-- **A term of mean zero may be dropped from a bound**: if `f - M ≤ r` almost everywhere, where
+`f` is nonnegative and `M` is integrable with integral zero, then `∫ f ≤ ∫ r`. The integrability of
+`f` is not assumed. -/
+theorem lintegral_ofReal_le_of_sub_le {f M : α → ℝ} {r : α → ℝ≥0∞} (hf : AEStronglyMeasurable f ν)
+    (hf0 : ∀ x, 0 ≤ f x) (hM : Integrable M ν) (hM0 : ∫ x, M x ∂ν = 0) (hr : AEMeasurable r ν)
+    (h : ∀ᵐ x ∂ν, ENNReal.ofReal (f x - M x) ≤ r x) :
+    ∫⁻ x, ENNReal.ofReal (f x) ∂ν ≤ ∫⁻ x, r x ∂ν := by
+  rcases eq_or_ne (∫⁻ x, r x ∂ν) ∞ with h1 | h1
+  · exact h1 ▸ le_top
+  have hri := integrable_toReal_of_lintegral_ne_top hr h1
+  have hfin := ae_lt_top' hr h1
+  have hle : ∀ᵐ x ∂ν, f x ≤ (r x).toReal + M x := by
+    filter_upwards [h, hfin] with x h2 h3
+    exact sub_le_iff_le_add.1 ((ENNReal.ofReal_le_iff_le_toReal h3.ne).1 h2)
+  have hfi : Integrable f ν := (hri.add hM).mono' hf (hle.mono fun x hx ↦ by
+    rwa [Real.norm_of_nonneg (hf0 x)])
+  rw [← ofReal_integral_eq_lintegral_ofReal hfi (ae_of_all _ hf0)]
+  refine ENNReal.ofReal_le_of_le_toReal ((integral_mono_ae hfi (hri.add hM) hle).trans_eq ?_)
+  exact (integral_add hri hM).trans (by rw [hM0, add_zero, integral_toReal hr hfin])
 
 /-- **Almost sure convergence from a finite sum of integrals**: nonnegative functions whose
 integrals have a finite sum tend to zero almost everywhere. -/

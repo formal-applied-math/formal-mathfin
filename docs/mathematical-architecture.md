@@ -139,18 +139,24 @@ is `Z₀` times the stochastic exponential (`eq_add_integral_iff_eq_mul_stochast
 is the case where `X` is a Brownian motion with drift plus a compound Poisson sum
 (`Models/Jumps/JumpDiffusionPrice.lean`).
 
-A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
-a constant start has a continuous adapted solution, unique among the square-integrable ones
-(`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
-For a state with finitely many coordinates, a finite Brownian family and coefficients that depend on
-time, a Lipschitz equation has one solution on `[0, ∞)` from every start known at time zero, on a
+For coefficients that are integrable along continuous paths, a solution of a stochastic differential
+equation is a continuous adapted process with the start and the Itô differential of the equation
+(`isSDESolution_iff_hasItoDifferential`,
+`Probability/Brownian/SDE/ItoSolution.lean`), so Itô's formula applies to it. For a state with
+finitely many coordinates, a finite Brownian family and coefficients that depend on time, a Lipschitz
+equation has one solution on `[0, ∞)` from every start known at time zero, on a
 filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
-`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). Pathwise uniqueness
+`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). For a real state the diffusion
+coefficient may be Hölder of order `1/2` for near states and grow linearly
+(`IsHolderCoeff.exists_unique_solvesSDE`, `HolderSolution.lean`). This contains the Lipschitz
+equations, and it covers the square-root diffusion of the Cox–Ingersoll–Ross and Heston
+models (`SquareRootDiffusion.lean`). Pathwise uniqueness
 implies uniqueness in law and makes every solution a function of its start and its driver, for
 measurable coefficients that are integrable and square integrable in time along every continuous path
 (the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
 `SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
-each law of the start, and in a model whose assets and numéraire are functions of such a state, the
+each law of the start, the Heston equation does too, for all parameters
+(`Heston.existsUnique_isWeakSolutionLaw`), and in a model whose assets and numéraire are functions of such a state, the
 price of a contract that pays at fixed dates does not depend on the space or on the driver
 (`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). Pathwise uniqueness also
 holds for a Lipschitz drift and the noise `γ(t) √(1 - |X|²) dB`, which is the same in every direction
@@ -175,10 +181,14 @@ proved through the heat kernel.
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
 
-For a diffusion with variable coefficients the verification direction is proved: a bounded classical
-solution of the backward equation, with bounded space derivatives, is the conditional expectation of
-its terminal value (corpus entries `sc-feynman-kac-variable-coefficient` and
-`sc-feynman-kac-sde-solution`). Not proved: that the expectation is a classical solution of the
+For any Itô process the verification direction is proved, with a rate that is a process: a classical
+solution of the backward equation before a horizon that is adapted along the process, tends to its
+terminal value there and is dominated by an integrable variable is the conditional expectation of
+that terminal value
+(`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
+with a killing rate, the Heston equation and the exponential-affine transforms
+(`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases
+of it. Not proved: that the expectation is a classical solution of the
 equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
 equation and the Vasicek PDE are instances.
 

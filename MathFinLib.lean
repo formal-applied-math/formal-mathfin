@@ -199,6 +199,8 @@ public import MathFinLib.Probability.Analysis.CondDistribSub
 public import MathFinLib.Probability.Analysis.BisectionStraddle
 -- Safeguarded bisection: any proposal point split at, kept inside the bracket, with the
 -- enclosure, the halving and the convergence of bisection
+public import MathFinLib.Probability.Analysis.RunningSup
+public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
@@ -327,42 +329,39 @@ public import MathFinLib.Probability.Analysis.ShortfallBound
 public import MathFinLib.Probability.Analysis.StdSimplexMix
 public import MathFinLib.Probability.Analysis.StdSimplexProd
 public import MathFinLib.Probability.Analysis.SubalgebraWeight
+public import MathFinLib.Probability.Analysis.SteklovAverage
 public import MathFinLib.Probability.Analysis.JointVersion
 public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
 public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 -- Bounded-in-L² ⟹ uniformly-integrable-in-L¹ (Chebyshev truncation; the α4 Vitali producer)
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
--- The Picard map and its contraction estimate (SDE existence, #44)
-public import MathFinLib.Probability.Brownian.SDE.DiscountedSolution
-public import MathFinLib.Probability.Brownian.SDE.SDEExistence
--- Pathwise SDE uniqueness via the L²-energy Grönwall argument (#19)
-public import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
 -- The assembled drift's pathwise realization: convergence + coeFn = driftContinuousMod
--- (SDE-existence bridge)
 public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
--- The strong solution as a pathwise process: slicing the Picard fixed point (pathwise SDE
--- existence)
-public import MathFinLib.Probability.Brownian.SDE.SDEPathwise
--- Feynman–Kac for a diffusion with variable coefficients (verification form)
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacDiffusion
--- Feynman–Kac for a finite state driven by a Brownian family, with a clock coordinate
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
--- Feynman–Kac for the library's Lipschitz SDE solution
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
+public import MathFinLib.Probability.Brownian.SDE.PicardIteration
+public import MathFinLib.Probability.Brownian.SDE.Pasting
 public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+-- The equation with Itô differentials, one real state, a Hölder diffusion coefficient
+public import MathFinLib.Probability.Brownian.SDE.ItoSolution
+public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
+public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
+public import MathFinLib.Probability.Brownian.SDE.HolderSolution
+-- Linear equations, the square-root diffusion
+public import MathFinLib.Probability.Brownian.SDE.LinearEquation
+public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
+-- The Feynman–Kac formula, and its solutions that are exponentials of affine functions
+public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
+public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood
+public import MathFinLib.Probability.Analysis.YamadaFunction
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
 public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
 public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
-
--- Feynman–Kac with a discount rate that depends on the state
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
 
 -- The verification theorem for the Hamilton–Jacobi–Bellman equation of a controlled diffusion
 public import MathFinLib.Probability.Brownian.SDE.HJBVerification
@@ -602,8 +601,6 @@ public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUPath
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUGaussian
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedProcess
-public import MathFinLib.Probability.Brownian.Reflected.ReflectedSDEBounds
-public import MathFinLib.Probability.Brownian.Reflected.ReflectedPicard
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedLipschitzSDE
 public import MathFinLib.Probability.Brownian.Reflected.BrownianDrawup
 -- Estimation: Gaussian variance-ratio KL, realised-variance noise bias, square-root bias
@@ -1054,10 +1051,10 @@ public import MathFinLib.Models.StochVol.HestonSmallVolOfVol
 -- the characteristic-function transform), and its agreement with the real Möbius closed forms
 public import MathFinLib.Models.StochVol.HestonCharacteristic
 public import MathFinLib.Models.StochVol.HestonCharacteristicReal
-public import MathFinLib.Models.StochVol.Heston.CommonDiscountedValue
+-- The Heston state, its pricing equation and the characteristic function of its log-price
+public import MathFinLib.Models.StochVol.Heston.State
+public import MathFinLib.Models.StochVol.Heston.PricingEquation
 public import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic
--- Feynman–Kac for the Heston state: the generator equation, the correlation in the mixing matrix
-public import MathFinLib.Models.StochVol.Heston.CommonFeynmanKac
 public import MathFinLib.Models.StochVol.Bates
 -- The Heston transform at zero maturity: the Riccati flows vanish at τ = 0 and the
 -- profile degenerates to the point-mass mgf (the undiscounted-payoff convention)

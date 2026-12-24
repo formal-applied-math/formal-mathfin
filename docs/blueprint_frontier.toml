@@ -88,8 +88,8 @@ family = "default"
 label = "thm:affine-term-structure"
 title = "Affine term structure: bond prices as expectations"
 statement = "If the short rate solves dr = (b₀(t) + b₁r)dt + √(a₀(t) + a₁r)dW and A, B solve the Riccati system with A = B = 0 at maturity, then the conditional expectation of exp(−∫ₜᵀ r) is exp(A(t,T) − B(t,T)r_t) whenever the discounted candidate is a martingale. Vasicek, Ho–Lee, Hull–White and Cox–Ingersoll–Ross are instances."
-uses = ["thm:affine-bond-pde", "thm:vasicek-bond-pde", "thm:sde-strong-solution"]
-core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price"]
+uses = ["thm:affine-bond-pde", "thm:vasicek-bond-pde", "thm:sde-lipschitz-solution"]
+core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price", "sc-exponential-affine-transform", "mf-cir-bond-expectation"]
 area = "valuation/term"
 family = "term"
 
@@ -113,7 +113,7 @@ family = "term"
 label = "thm:lmm-construction"
 title = "Existence of a LIBOR market model"
 statement = "On a Brownian filtration, given positive initial forward rates and deterministic volatilities, there are bond prices on a finite tenor grid whose forward rates are each a lognormal martingale under the forward measure of their payment date, so that every caplet is worth Black's formula at once."
-uses = ["thm:lmm-forward-martingale", "thm:black76-caplet", "thm:forward-measure", "thm:sde-strong-solution", "thm:girsanov-brownian-characterisation"]
+uses = ["thm:lmm-forward-martingale", "thm:black76-caplet", "thm:forward-measure", "thm:sde-lipschitz-solution", "thm:girsanov-brownian-characterisation"]
 area = "valuation/term"
 family = "term"
 
@@ -166,9 +166,9 @@ family = "jumps"
 label = "thm:feynman-kac-variable-coefficient"
 title = "Feynman–Kac: the expectation solves the equation"
 statement = "For coefficients b, σ and terminal data g with bounded continuous derivatives up to second order, u(t,x) = E[g(X_T) | X_t = x] for the solution X of dX = b(X)dt + σ(X)dB is once differentiable in t and twice in x and solves the backward equation. The converse, that a bounded classical solution is this expectation, is proved."
-uses = ["thm:feynman-kac-heat-eq", "thm:sde-strong-solution", "thm:ito-formula-c2", "thm:sde-markov", "thm:sde-flow-derivative"]
+uses = ["thm:feynman-kac-heat-eq", "thm:sde-lipschitz-solution", "thm:ito-formula-c2", "thm:sde-markov", "thm:sde-flow-derivative"]
 area = "probability/brownian"
-core = ["sc-feynman-kac-variable-coefficient", "sc-feynman-kac-brownian-family", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
+core = ["sc-discounted-pricing-equation-martingale", "sc-feynman-kac-variable-coefficient", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
 
 [[node]]
 label = "thm:ito-levy-formula"
@@ -297,7 +297,7 @@ family = "volatility"
 label = "thm:reflected-sde-solution"
 title = "Reflected SDEs: existence and uniqueness"
 statement = "For a vector SDE driven by a Brownian family on one filtration, with Lipschitz drift and diffusion and each coordinate reflected at zero or between a floor and a cap that contain its starting point, there is a unique continuous adapted solution with its regulator on every horizon. The scalar equation reflected at zero is proved. The vector case is proved in Lean in Anoop R. Menon's MindFormal, not yet in this library."
-uses = ["thm:sde-strong-solution", "def:brownian-family"]
+uses = ["thm:sde-lipschitz-solution", "def:brownian-family"]
 area = "probability/brownian"
 core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 
@@ -327,7 +327,7 @@ family = "diffusions"
 label = "def:stochastic-volterra-equation"
 title = "Stochastic Volterra equations"
 statement = "A solution of X_t = x₀ + ∫₀ᵗ K(t−s) b(X_s) ds + ∫₀ᵗ K(t−s) σ(X_s) dB_s for a kernel K ∈ L²_loc, possibly singular at 0: a continuous adapted process equal to the right side almost surely at every t, the Itô integral taken for each t of its own integrand s ↦ K(t−s) σ(X_s). Rough volatility is stated in it."
-uses = ["def:ito-integral-clm", "thm:sde-strong-solution"]
+uses = ["def:ito-integral-clm", "thm:sde-lipschitz-solution"]
 area = "valuation/volatility"
 family = "volatility"
 
@@ -343,7 +343,7 @@ family = "default"
 label = "def:relaxed-controlled-diffusion"
 title = "Relaxed controlled diffusions"
 statement = "Relaxed Markov policies π(x, du) on a compact action set, the controlled generator L^π f = ∫_U (b·∇f + ½ tr(a D²f)) π(·, du) with action-dependent covariance a(x, u), and the reward of a policy along its diffusion: the setting of time-inconsistent control."
-uses = ["thm:sde-strong-solution"]
+uses = ["thm:sde-lipschitz-solution"]
 area = "choice/dynamic"
 
 [[node]]
@@ -819,7 +819,7 @@ family = "mechanisms"
 label = "thm:sde-flow-derivative"
 title = "The solution of an SDE is differentiable in its starting point"
 statement = "If the coefficients of an SDE, bounded at x = 0, have bounded continuous derivatives in x of orders one and two, the solution has a version continuously differentiable in the starting point, and the derivative solves the linearised equation and has moments of every order bounded on compacts; the solution is moreover twice differentiable in the starting point in every Lᵖ, the second derivative solving the twice linearised equation."
-uses = ["thm:sde-solution-map", "thm:sde-strong-solution"]
+uses = ["thm:sde-solution-map", "thm:sde-lipschitz-solution"]
 area = "probability/brownian"
 
 [[node]]
