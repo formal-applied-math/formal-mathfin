@@ -27,10 +27,11 @@ continuous paths, so the iteration is written for the maximum of the paths.
 
 ## Main results
 
-* `LipschitzCoeff.integrableOn_drift`, `LipschitzCoeff.pathwiseSquareIntegrable`: continuous
-  adapted processes may be put into Lipschitz coefficients.
-* `IsSDESolution.congr`: a solution may be changed on a null set of paths.
+* `IsLipschitzCoeff.isPathIntegrableCoeff`: Lipschitz coefficients are path-integrable.
+* `exists_isPicardStep`, `IsPicardStep.isSDESolution`: a Picard step is possible for all
+  path-integrable coefficients, and a process that is its own step is a solution.
 * `exists_limit_of_lintegral_sub_sq_le`: the limit of a sequence of continuous adapted processes.
+* `ae_forall_eq_of_tendsto_lintegral_runningSup`: such a sequence has one limit.
 * `LipschitzCoeff.exists_isSDESolution_of_lintegral_sq_ne_top`: existence on `[0, T]` for a
   square-integrable start.
 
@@ -76,54 +77,20 @@ theorem LipschitzCoeff.norm_diffusion_le (hc : LipschitzCoeff b σ T K) {t : ℝ
   rwa [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_add (by finiteness) (by finiteness),
     toReal_eNorm] at h
 
-/-- Along a continuous path both coefficients are bounded on `[0, T]`. -/
-theorem LipschitzCoeff.exists_norm_le (hc : LipschitzCoeff b σ T K) {z : ℝ≥0 → ι → ℝ}
-    (hz : Continuous z) : ∃ C : ℝ, ∀ s ≤ T, ‖b s (z s)‖ ≤ C ∧ ‖σ s (z s)‖ ≤ C := by
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc 0 T) hz.continuousOn
-  have h (s : ℝ≥0) (hs : s ≤ T) : (K : ℝ) * (‖z s‖ + 1) ≤ K * (C + 1) := by
-    gcongr
-    exact hC s ⟨zero_le, hs⟩
-  exact ⟨K * (C + 1), fun s hs ↦ ⟨(hc.norm_drift_le hs _).trans (h s hs),
-    (hc.norm_diffusion_le hs _).trans (h s hs)⟩⟩
+/-- Lipschitz coefficients are path-integrable on `[0, T]`. -/
+theorem LipschitzCoeff.pathIntegrableCoeff (hc : LipschitzCoeff b σ T K) :
+    PathIntegrableCoeff b σ T := by
+  refine .of_locallyBounded hc.measurable_drift hc.measurable_diffusion fun R ↦ ?_
+  refine ⟨K * (R + 1), fun t ht x hx ↦ ⟨(hc.norm_drift_le ht x).trans ?_,
+    (hc.norm_diffusion_le ht x).trans ?_⟩⟩ <;> gcongr
 
-/-- Along a continuous path the drift is integrable in time. -/
-theorem LipschitzCoeff.integrableOn_drift (hc : LipschitzCoeff b σ T K) {z : ℝ≥0 → ι → ℝ}
-    (hz : Continuous z) (i : ι) : IntegrableOn (fun s ↦ b s (z s) i) (Ioc 0 T) timeMeasure := by
-  obtain ⟨C, hC⟩ := hc.exists_norm_le hz
-  exact (integrableOn_comp_of_norm_le hc.measurable_drift hz.measurable fun s hs ↦
-    (hC s hs).1).eval i
-
-/-- A continuous adapted process in the diffusion coefficient gives an integrand of the local Itô
-integral. -/
-theorem LipschitzCoeff.pathwiseSquareIntegrable (hc : LipschitzCoeff b σ T K)
-    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) (i : ι) (j : J) :
-    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s (X s ω) i j :=
-  pathwiseSquareIntegrable_comp_of_norm_le hc.measurable_diffusion hX hXc
-    (fun ω ↦ (hc.exists_norm_le (hXc ω)).imp fun _ h s hs ↦ (h s hs).2) i j
+/-- Lipschitz coefficients are path-integrable. -/
+theorem IsLipschitzCoeff.isPathIntegrableCoeff (h : IsLipschitzCoeff b σ) :
+    IsPathIntegrableCoeff b σ := fun T ↦ by
+  obtain ⟨K, hK⟩ := h T
+  exact hK.pathIntegrableCoeff
 
 variable [IsProbabilityMeasure μ]
-
-/-- **A solution may be changed on a null set of paths**, and after the horizon: a continuous
-adapted process that agrees with a solution on `[0, T]` almost surely is a solution. -/
-theorem IsSDESolution.congr {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : LipschitzCoeff b σ T K)
-    (hX : IsSDESolution hB b σ T y X) (hY : StronglyAdapted ℱ Y)
-    (hYc : ∀ ω, Continuous fun t ↦ Y t ω) (h : ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω) :
-    IsSDESolution hB b σ T y Y where
-  adapted := hY
-  continuous := hYc
-  drift i ω := hc.integrableOn_drift (hYc ω) i
-  diffusion := hc.pathwiseSquareIntegrable hY hYc
-  equation := by
-    have h1 (i : ι) (j : J) := localItoMod_congr (hB.filtered j) (hBc j) (hX.diffusion i j)
-      (hc.pathwiseSquareIntegrable hY hYc i j) (h.mono fun ω hω ↦ by
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-        rw [hω s hs.2])
-    filter_upwards [h, hX.equation, ae_all_iff.2 fun i ↦ ae_all_iff.2 (h1 i)]
-      with ω h2 h3 h4 t ht i
-    rw [h2 t ht, h3 t ht i, Finset.sum_congr rfl fun j _ ↦ h4 i j t ht]
-    congr 2
-    exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by rw [h2 s (hs.2.trans ht)]
 
 /-! ### One step of the iteration -/
 
@@ -138,14 +105,12 @@ def IsPicardStep (hB : IsBrownianFamily B ℱ μ) (b : ℝ≥0 → (ι → ℝ) 
 /-- The step is possible from every continuous adapted process, inside continuous adapted
 processes. Here the null sets of `ℱ 0` are used. -/
 theorem exists_isPicardStep (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : LipschitzCoeff b σ T K)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : PathIntegrableCoeff b σ T)
     (hy : Measurable[ℱ 0] y) (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) :
     ∃ Z, StronglyAdapted ℱ Z ∧ (∀ ω, Continuous fun t ↦ Z t ω) ∧
       IsPicardStep hB b σ T y X Z := by
   have hσ := hc.pathwiseSquareIntegrable hX hXc
-  have hb (i : ι) : IsStronglyPredictable ℱ fun s ω ↦ b s (X s ω) i :=
-    isStronglyPredictable_comp (f := fun s x ↦ b s x i)
-      ((measurable_pi_apply i).comp hc.measurable_drift) hX hXc
+  have hb := hc.isStronglyPredictable_drift hX hXc
   have hyi (i : ι) (t : ℝ≥0) : StronglyMeasurable[ℱ t] fun ω ↦ y ω i :=
     Measurable.stronglyMeasurable <|
       @Measurable.eval _ _ _ (ℱ t) _ i _ (hy.mono (ℱ.mono zero_le) le_rfl)
@@ -160,7 +125,7 @@ theorem exists_isPicardStep (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFam
       filter_upwards [ae_all_iff.2 fun j ↦
         localItoMod_continuousOn (hB.filtered j) (hBc j) (hσ i j)] with ω h
       exact (continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc
-        (hc.integrableOn_drift (hXc ω) i))).add (continuousOn_finsetSum _ fun j _ ↦ h j))
+        (hc.drift (hXc ω) i))).add (continuousOn_finsetSum _ fun j _ ↦ h j))
   choose Z hZ hZc hZX using h1
   refine ⟨fun t ω i ↦ Z i t ω, fun t ↦
     Measurable.stronglyMeasurable <|
@@ -168,6 +133,17 @@ theorem exists_isPicardStep (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFam
     fun ω ↦ continuous_pi fun i ↦ hZc i ω, hσ, ?_⟩
   filter_upwards [ae_all_iff.2 hZX] with ω h t ht i
   exact h i t ht
+
+/-- **A fixed point is a solution**: a continuous adapted process that agrees on `[0, T]`, almost
+surely, with the result of the Picard step from it solves the equation. -/
+theorem IsPicardStep.isSDESolution {hB : IsBrownianFamily B ℱ μ} (hc : PathIntegrableCoeff b σ T)
+    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
+    (h : IsPicardStep hB b σ T y X Y) (hXY : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω) :
+    IsSDESolution hB b σ T y X := by
+  obtain ⟨hσ, h⟩ := h
+  refine ⟨hX, hXc, fun i ω ↦ hc.drift (hXc ω) i, hσ, ?_⟩
+  filter_upwards [hXY, h] with ω h1 h2 t ht i
+  rw [h1 t ht, h2 t ht i]
 
 /-- **Two Picard steps from the same start**: the distance of the results in terms of the distance
 of the arguments. -/
@@ -203,9 +179,10 @@ theorem IsPicardStep.lintegral_sub_sq_le {hB : IsBrownianFamily B ℱ μ}
       with ω h1 h2 h3 t ht i
     have hs : Ioc 0 t ⊆ Ioc 0 T := Ioc_subset_Ioc_right ht
     simp only [Pi.sub_apply, Pi.zero_apply]
-    rw [h1 t ht i, h2 t ht i, integral_sub ((hc.integrableOn_drift (hXc ω) i).mono_set hs)
-      ((hc.integrableOn_drift (hYc ω) i).mono_set hs), Finset.sum_congr rfl fun j _ ↦ h3 i j t ht,
-      Finset.sum_sub_distrib]
+    rw [h1 t ht i, h2 t ht i, integral_sub
+      ((hc.pathIntegrableCoeff.drift (hXc ω) i).mono_set hs)
+      ((hc.pathIntegrableCoeff.drift (hYc ω) i).mono_set hs),
+      Finset.sum_congr rfl fun j _ ↦ h3 i j t ht, Finset.sum_sub_distrib]
     ring
 
 /-- The distance of the first step from the start. -/
@@ -339,6 +316,41 @@ theorem exists_limit_of_lintegral_sub_sq_le (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       _ ≤ 4 * (4⁻¹) ^ n * (2 * M) := mul_le_mul_right hW _
       _ = 8 * M * (4⁻¹) ^ n := by ring
 
+/-- **The limit is unique**: two continuous adapted processes are equal on `[0, T]`, almost surely,
+if the maxima of their distances to one sequence of continuous adapted processes tend to zero in
+mean square. -/
+theorem ae_forall_eq_of_tendsto_lintegral_runningSup {Z : ℕ → ℝ≥0 → Ω → ι → ℝ}
+    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
+    (hY : StronglyAdapted ℱ Y) (hYc : ∀ ω, Continuous fun t ↦ Y t ω)
+    (hZ : ∀ n, StronglyAdapted ℱ (Z n)) (hZc : ∀ n ω, Continuous fun t ↦ Z n t ω)
+    (hXZ : Tendsto (fun n ↦ ∫⁻ ω, runningSup (fun s ↦ X s ω - Z n s ω) T ^ 2 ∂μ) atTop (𝓝 0))
+    (hYZ : Tendsto (fun n ↦ ∫⁻ ω, runningSup (fun s ↦ Y s ω - Z n s ω) T ^ 2 ∂μ) atTop (𝓝 0)) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
+  have hm (n : ℕ) : Measurable fun ω ↦ runningSup (fun s ↦ Y s ω - Z n s ω) T :=
+    measurable_runningSup (fun s ↦ ((hY s).sub (hZ n s)).mono (ℱ.le s))
+      (fun ω ↦ (hYc ω).sub (hZc n ω)) measurable_const measurable_id
+  have h1 (n : ℕ) : ∫⁻ ω, runningSup (fun s ↦ X s ω - Y s ω) T ^ 2 ∂μ
+      ≤ 2 * ∫⁻ ω, runningSup (fun s ↦ X s ω - Z n s ω) T ^ 2 ∂μ
+        + 2 * ∫⁻ ω, runningSup (fun s ↦ Y s ω - Z n s ω) T ^ 2 ∂μ := by
+    rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
+      ← lintegral_const_mul _ ((hm n).pow_const 2),
+      ← lintegral_add_right _ (((hm n).pow_const 2).const_mul 2)]
+    refine lintegral_mono fun ω ↦ (pow_le_pow_left₀ zero_le (runningSup_le fun s hs ↦ ?_)
+      2).trans (sq_add_two_le _ _)
+    calc ‖X s ω - Y s ω‖ₑ
+      _ = ‖(X s ω - Z n s ω) - (Y s ω - Z n s ω)‖ₑ := by rw [sub_sub_sub_cancel_right]
+      _ ≤ _ := eNorm_sub_le.trans (add_le_add
+        (enorm_le_runningSup (fun s ↦ X s ω - Z n s ω) hs)
+        (enorm_le_runningSup (fun s ↦ Y s ω - Z n s ω) hs))
+  have h2 : Tendsto (fun n ↦ 2 * ∫⁻ ω, runningSup (fun s ↦ X s ω - Z n s ω) T ^ 2 ∂μ
+      + 2 * ∫⁻ ω, runningSup (fun s ↦ Y s ω - Z n s ω) T ^ 2 ∂μ) atTop (𝓝 0) := by
+    simpa using (ENNReal.Tendsto.const_mul hXZ (.inr ENNReal.ofNat_ne_top)).add
+      (ENNReal.Tendsto.const_mul hYZ (.inr ENNReal.ofNat_ne_top))
+  exact ae_forall_eq_of_lintegral_runningSup_sub_sq_eq_zero
+    (fun s ↦ ((hX s).mono (ℱ.le s)).aestronglyMeasurable)
+    (fun s ↦ ((hY s).mono (ℱ.le s)).aestronglyMeasurable) hXc hYc
+    (nonpos_iff_eq_zero.1 (ge_of_tendsto' h2 h1))
+
 /-! ### Existence -/
 
 /-- **Existence for a square-integrable start**, on `[0, T]`, on a filtration that contains the null
@@ -351,7 +363,7 @@ theorem LipschitzCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : Lipschi
   -- the iterates
   let P : Type _ := {Z : ℝ≥0 → Ω → ι → ℝ // StronglyAdapted ℱ Z ∧ ∀ ω, Continuous fun t ↦ Z t ω}
   have hstep (Z : P) : ∃ Z' : P, IsPicardStep hB b σ T y Z.1 Z'.1 := by
-    obtain ⟨Z', h1, h2, h3⟩ := exists_isPicardStep h0 hB hBc hc hy Z.2.1 Z.2.2
+    obtain ⟨Z', h1, h2, h3⟩ := exists_isPicardStep h0 hB hBc hc.pathIntegrableCoeff hy Z.2.1 Z.2.2
     exact ⟨⟨Z', h1, h2⟩, h3⟩
   choose Φ hΦ using hstep
   let Z₀ : P := ⟨fun _ ↦ y, fun t ↦ (hy.mono (ℱ.mono zero_le) le_rfl).stronglyMeasurable,
@@ -419,60 +431,31 @@ theorem LipschitzCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : Lipschi
   obtain ⟨X, hX, hXc, hXZ⟩ := exists_limit_of_lintegral_sub_sq_le (T := T) (μ := μ) h0
     (fun n ↦ (Z n).2.1) (fun n ↦ (Z n).2.2) hM fun n ↦ (hdecay n T le_rfl).trans_eq (by ring)
   -- the limit is a fixed point
-  obtain ⟨X', hX', hX'c, hstep⟩ := exists_isPicardStep h0 hB hBc hc hy hX hXc
-  have hdiff (n : ℕ) : ∫⁻ ω, runningSup (fun s ↦ X' s ω - X s ω) T ^ 2 ∂μ
-      ≤ (2 * (c * T * (8 * M)) + 2 * (8 * M)) * (4⁻¹) ^ n := by
-    have h1 : ∫⁻ ω, runningSup (fun s ↦ X' s ω - (Z (n + 1)).1 s ω) T ^ 2 ∂μ
-        ≤ c * T * (8 * M) * (4⁻¹) ^ n := by
-      refine (hstep.lintegral_sub_sq_le hBc hc hX hXc (Z n).2.1 (Z n).2.2 (hZ n) le_rfl).trans ?_
-      calc (c : ℝ≥0∞) * ∫⁻ r in Ioc 0 T, ∫⁻ ω, ‖X r ω - (Z n).1 r ω‖ₑ ^ 2 ∂μ ∂timeMeasure
-        _ ≤ c * ∫⁻ r in Ioc 0 T, 8 * M * (4⁻¹) ^ n ∂timeMeasure := by
-          refine mul_le_mul_right (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ ?_) _
-          refine (lintegral_mono fun ω ↦ ?_).trans (hXZ n)
-          exact pow_le_pow_left₀ zero_le
-            (enorm_le_runningSup (fun s ↦ X s ω - (Z n).1 s ω) hr.2) 2
-        _ = _ := by
-          rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
-            ENNReal.ofReal_coe_nnreal]
-          ring
-    have h2 : ∫⁻ ω, runningSup (fun s ↦ X s ω - (Z (n + 1)).1 s ω) T ^ 2 ∂μ
-        ≤ 8 * M * (4⁻¹) ^ n := by
-      refine (hXZ (n + 1)).trans (mul_le_mul_right ?_ _)
-      exact pow_le_pow_of_le_one zero_le (ENNReal.inv_le_one.2 (by norm_num)) n.le_succ
-    have hm : Measurable fun ω ↦ runningSup (fun s ↦ X s ω - (Z (n + 1)).1 s ω) T :=
-      measurable_runningSup (fun s ↦ ((hX s).sub ((Z (n + 1)).2.1 s)).mono (ℱ.le s))
-        (fun ω ↦ (hXc ω).sub ((Z (n + 1)).2.2 ω)) measurable_const measurable_id
-    calc ∫⁻ ω, runningSup (fun s ↦ X' s ω - X s ω) T ^ 2 ∂μ
-      _ ≤ ∫⁻ ω, (2 * runningSup (fun s ↦ X' s ω - (Z (n + 1)).1 s ω) T ^ 2
-          + 2 * runningSup (fun s ↦ X s ω - (Z (n + 1)).1 s ω) T ^ 2) ∂μ := by
-        refine lintegral_mono fun ω ↦ (pow_le_pow_left₀ zero_le (runningSup_le fun s hs ↦ ?_)
-          2).trans (sq_add_two_le _ _)
-        calc ‖X' s ω - X s ω‖ₑ
-          _ = ‖(X' s ω - (Z (n + 1)).1 s ω) - (X s ω - (Z (n + 1)).1 s ω)‖ₑ := by
-            rw [sub_sub_sub_cancel_right]
-          _ ≤ _ := eNorm_sub_le.trans (add_le_add
-            (enorm_le_runningSup (fun s ↦ X' s ω - (Z (n + 1)).1 s ω) hs)
-            (enorm_le_runningSup (fun s ↦ X s ω - (Z (n + 1)).1 s ω) hs))
-      _ ≤ 2 * (c * T * (8 * M) * (4⁻¹) ^ n) + 2 * (8 * M * (4⁻¹) ^ n) := by
-        rw [lintegral_add_right _ ((hm.pow_const 2).const_mul 2),
-          lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_const_mul _ (hm.pow_const 2)]
-        exact add_le_add (mul_le_mul_right h1 _) (mul_le_mul_right h2 _)
-      _ = _ := by ring
-  have hzero : ∫⁻ ω, runningSup (fun s ↦ X' s ω - X s ω) T ^ 2 ∂μ = 0 := by
-    have h1 : Tendsto (fun n : ℕ ↦ (2 * (c * T * (8 * M)) + 2 * (8 * M)) * (4⁻¹ : ℝ≥0∞) ^ n) atTop
-        (𝓝 0) := by
-      have h2 := ENNReal.Tendsto.const_mul (a := 2 * (c * T * (8 * M)) + 2 * (8 * M))
-        (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 4⁻¹)
-          (ENNReal.inv_lt_one.2 (by norm_num))) (Or.inr (by finiteness))
-      rwa [mul_zero] at h2
-    exact nonpos_iff_eq_zero.1 (ge_of_tendsto' h1 hdiff)
-  have heq : ∀ᵐ ω ∂μ, ∀ t ≤ T, X' t ω = X t ω :=
-    ae_forall_eq_of_lintegral_runningSup_sub_sq_eq_zero
-      (fun s ↦ ((hX' s).mono (ℱ.le s)).aestronglyMeasurable)
-      (fun s ↦ ((hX s).mono (ℱ.le s)).aestronglyMeasurable) hX'c hXc hzero
-  obtain ⟨hσ, hstep⟩ := hstep
-  refine ⟨X, hX, hXc, fun i ω ↦ hc.integrableOn_drift (hXc ω) i, hσ, ?_⟩
-  filter_upwards [heq, hstep] with ω h1 h2 t ht i
-  rw [← h1 t ht, h2 t ht i]
+  obtain ⟨X', hX', hX'c, hstep⟩ := exists_isPicardStep h0 hB hBc hc.pathIntegrableCoeff hy hX hXc
+  have hlim (C : ℝ≥0∞) (hC : C ≠ ∞) : Tendsto (fun n : ℕ ↦ C * (4⁻¹ : ℝ≥0∞) ^ n) atTop (𝓝 0) := by
+    have h1 := ENNReal.Tendsto.const_mul (a := C)
+      (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 4⁻¹)
+        (ENNReal.inv_lt_one.2 (by norm_num))) (Or.inr hC)
+    rwa [mul_zero] at h1
+  have hX'Z (n : ℕ) : ∫⁻ ω, runningSup (fun s ↦ X' s ω - (Z (n + 1)).1 s ω) T ^ 2 ∂μ
+      ≤ c * T * (8 * M) * (4⁻¹) ^ n := by
+    refine (hstep.lintegral_sub_sq_le hBc hc hX hXc (Z n).2.1 (Z n).2.2 (hZ n) le_rfl).trans ?_
+    calc (c : ℝ≥0∞) * ∫⁻ r in Ioc 0 T, ∫⁻ ω, ‖X r ω - (Z n).1 r ω‖ₑ ^ 2 ∂μ ∂timeMeasure
+      _ ≤ c * ∫⁻ r in Ioc 0 T, 8 * M * (4⁻¹) ^ n ∂timeMeasure := by
+        refine mul_le_mul_right (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ ?_) _
+        refine (lintegral_mono fun ω ↦ ?_).trans (hXZ n)
+        exact pow_le_pow_left₀ zero_le
+          (enorm_le_runningSup (fun s ↦ X s ω - (Z n).1 s ω) hr.2) 2
+      _ = _ := by
+        rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+          ENNReal.ofReal_coe_nnreal]
+        ring
+  refine ⟨X, hstep.isSDESolution hc.pathIntegrableCoeff hX hXc ?_⟩
+  exact ae_forall_eq_of_tendsto_lintegral_runningSup hX hXc hX' hX'c
+    (fun n ↦ (Z (n + 1)).2.1) (fun n ↦ (Z (n + 1)).2.2)
+    ((tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hlim (8 * M) (by finiteness))
+      (fun _ ↦ zero_le) hXZ).comp (tendsto_add_atTop_nat 1))
+    (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (hlim (c * T * (8 * M)) (by finiteness)) (fun _ ↦ zero_le) hX'Z)
 
 end MathFinLib.FilteredIto

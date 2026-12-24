@@ -42,6 +42,9 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
 * `IsWeakSolutionLaw b σ Q`: `Q` is the law of a weak solution.
 * `SDEUniqueInLawOn b σ 𝒞`, `SDEUniqueInLaw b σ`: uniqueness in law.
 * `SDEPathwiseUniqueOn b σ 𝒞`, `SDEPathwiseUnique b σ`: pathwise uniqueness.
+* `PathIntegrableCoeff b σ T`, `IsPathIntegrableCoeff b σ`: along every continuous path the drift is
+  integrable and the diffusion coefficient square integrable in time, on `[0, T]` and on every
+  `[0, T]`.
 
 ## Main results
 
@@ -49,6 +52,9 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
 * `IsSDESolution.mono_horizon`: a solution on `[0, T]` is one on each shorter interval.
 * `integrableOn_comp_of_norm_le`, `pathwiseSquareIntegrable_comp_of_norm_le`: a coefficient that is
   bounded along each path of a continuous adapted process gives integrands of the two integrals.
+* `IsPathIntegrableCoeff.of_locallyBounded`: coefficients that are bounded on bounded sets of times
+  and states are path-integrable.
+* `IsSDESolution.congr`, `SolvesSDE.exists_forall_start`: a solution may be changed on a null set.
 
 ## References
 
@@ -298,5 +304,127 @@ theorem pathwiseSquareIntegrable_comp_of_norm_le [Fintype J] [Fintype ι]
     exact integrableOn_sq_comp_of_norm_le hσ (hXc ω).measurable hC i j
 
 end Coefficient
+
+/-! ### Coefficients that are integrable along the paths -/
+
+section PathIntegrable
+
+variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
+  {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {T : ℝ≥0}
+
+/-- **Path-integrable coefficients on `[0, T]`**: jointly measurable, and along every continuous
+path the drift is integrable and the diffusion coefficient square integrable in time on `[0, T]`. -/
+structure PathIntegrableCoeff (b : ℝ≥0 → (ι → ℝ) → ι → ℝ) (σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ)
+    (T : ℝ≥0) : Prop where
+  /-- The drift is jointly measurable in time and state. -/
+  measurable_drift : Measurable (Function.uncurry b)
+  /-- The diffusion coefficient is jointly measurable in time and state. -/
+  measurable_diffusion : Measurable (Function.uncurry σ)
+  /-- The drift is integrable in time along every continuous path. -/
+  drift : ∀ {x : ℝ≥0 → ι → ℝ}, Continuous x → ∀ i,
+    IntegrableOn (fun s ↦ b s (x s) i) (Ioc 0 T) timeMeasure
+  /-- The diffusion coefficient is square integrable in time along every continuous path. -/
+  diffusion : ∀ {x : ℝ≥0 → ι → ℝ}, Continuous x → ∀ i j,
+    IntegrableOn (fun s ↦ σ s (x s) i j ^ 2) (Ioc 0 T) timeMeasure
+
+/-- **Path-integrable coefficients**: on every `[0, T]`. -/
+def IsPathIntegrableCoeff (b : ℝ≥0 → (ι → ℝ) → ι → ℝ) (σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ) : Prop :=
+  ∀ T, PathIntegrableCoeff b σ T
+
+/-- **Coefficients that are bounded on bounded sets of states**, uniformly in `t ≤ T`, are
+path-integrable on `[0, T]` if they are jointly measurable. -/
+theorem PathIntegrableCoeff.of_locallyBounded [Fintype ι] [Fintype J]
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (h : ∀ R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C) :
+    PathIntegrableCoeff b σ T := by
+  have hC {x : ℝ≥0 → ι → ℝ} (hx : Continuous x) :
+      ∃ C : ℝ, ∀ s ≤ T, ‖b s (x s)‖ ≤ C ∧ ‖σ s (x s)‖ ≤ C := by
+    obtain ⟨R, hR⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
+      hx.continuousOn
+    obtain ⟨C, hC⟩ := h R.toNNReal
+    exact ⟨C, fun s hs ↦ hC s hs _ ((hR s ⟨zero_le, hs⟩).trans (Real.le_coe_toNNReal R))⟩
+  refine ⟨hb, hσ, fun hx i ↦ ?_, fun hx i j ↦ ?_⟩
+  · obtain ⟨C, hC⟩ := hC hx
+    exact (integrableOn_comp_of_norm_le hb hx.measurable fun s hs ↦ (hC s hs).1).eval i
+  · obtain ⟨C, hC⟩ := hC hx
+    exact integrableOn_sq_comp_of_norm_le hσ hx.measurable (fun s hs ↦ (hC s hs).2) i j
+
+/-- **Locally bounded coefficients are path-integrable**: it is enough that they are jointly
+measurable, and bounded on bounded sets of times and states. -/
+theorem IsPathIntegrableCoeff.of_locallyBounded [Fintype ι] [Fintype J]
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (h : ∀ T R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C) :
+    IsPathIntegrableCoeff b σ := fun T ↦ .of_locallyBounded hb hσ (h T)
+
+variable [Finite ι] {X Y : ℝ≥0 → Ω → ι → ℝ}
+
+/-- The drift along a continuous adapted process is predictable. -/
+theorem PathIntegrableCoeff.isStronglyPredictable_drift (hc : PathIntegrableCoeff b σ T)
+    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) (i : ι) :
+    IsStronglyPredictable ℱ fun s ω ↦ b s (X s ω) i :=
+  isStronglyPredictable_comp (f := fun s x ↦ b s x i)
+    ((measurable_pi_apply i).comp hc.measurable_drift) hX hXc
+
+/-- The diffusion coefficient along a continuous adapted process is an integrand of the local Itô
+integral. -/
+theorem PathIntegrableCoeff.pathwiseSquareIntegrable (hc : PathIntegrableCoeff b σ T)
+    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) (i : ι) (j : J) :
+    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s (X s ω) i j where
+  predictable := isStronglyPredictable_comp (f := fun s x ↦ σ s x i j)
+    ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hc.measurable_diffusion)) hX hXc
+  integrable_sq ω := hc.diffusion (hXc ω) i j
+
+/-- **A solution may be changed on a null set of paths**, and after the horizon: a continuous
+adapted process that agrees with a solution on `[0, T]` almost surely is a solution. -/
+theorem IsSDESolution.congr [Fintype J] [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {y : Ω → ι → ℝ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : PathIntegrableCoeff b σ T) (hX : IsSDESolution hB b σ T y X) (hY : StronglyAdapted ℱ Y)
+    (hYc : ∀ ω, Continuous fun t ↦ Y t ω) (h : ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω) :
+    IsSDESolution hB b σ T y Y where
+  adapted := hY
+  continuous := hYc
+  drift i ω := hc.drift (hYc ω) i
+  diffusion := hc.pathwiseSquareIntegrable hY hYc
+  equation := by
+    have h1 (i : ι) (j : J) := localItoMod_congr (hB.filtered j) (hBc j) (hX.diffusion i j)
+      (hc.pathwiseSquareIntegrable hY hYc i j) (h.mono fun ω hω ↦ by
+        filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+        rw [hω s hs.2])
+    filter_upwards [h, hX.equation, ae_all_iff.2 fun i ↦ ae_all_iff.2 (h1 i)]
+      with ω h2 h3 h4 t ht i
+    rw [h2 t ht, h3 t ht i, Finset.sum_congr rfl fun j _ ↦ h4 i j t ht]
+    congr 2
+    exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by rw [h2 s (hs.2.trans ht)]
+
+/-- **A start on every path.** A solution that starts from the point `x` almost surely can be
+changed on an event of probability zero that is known at time zero, so that it starts there on every
+path. -/
+theorem SolvesSDE.exists_forall_start [Fintype J] [IsProbabilityMeasure μ]
+    {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : IsPathIntegrableCoeff b σ) {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X) {x : ι → ℝ}
+    (hXx : ∀ᵐ ω ∂μ, X ω 0 = x) :
+    ∃ Y, SolvesSDE hB b σ Y ∧ (∀ ω, Y ω 0 = x) ∧ ∀ᵐ ω ∂μ, Y ω = X ω := by
+  classical
+  let S : Set Ω := {ω | X ω 0 = x}
+  have hS : MeasurableSet[ℱ 0] S := hX.measurable_apply 0 (measurableSet_singleton x)
+  let Y (ω : Ω) : C(ℝ≥0, ι → ℝ) := if ω ∈ S then X ω else ContinuousMap.const _ x
+  have hY (ω : Ω) (hω : ω ∈ S) : Y ω = X ω := ite_eq_left hω
+  have hYad : StronglyAdapted ℱ fun t ω ↦ Y ω t := fun t ↦ by
+    have he : (fun ω ↦ Y ω t) = fun ω ↦ if ω ∈ S then X ω t else x := by
+      funext ω
+      by_cases hω : ω ∈ S <;> simp [Y, hω]
+    change StronglyMeasurable[ℱ t] fun ω ↦ Y ω t
+    rw [he]
+    exact StronglyMeasurable.ite (ℱ.mono zero_le _ hS) ((hX t).adapted t) stronglyMeasurable_const
+  have hYs (T : ℝ≥0) : IsSDESolution hB b σ T (fun _ ↦ x) fun t ω ↦ Y ω t :=
+    ((forall_isSDESolution_iff hBc).2 ⟨hX, hXx⟩ T).congr hBc (hc T) hYad
+      (fun ω ↦ (Y ω).continuous) (hXx.mono fun ω hω t _ ↦ by rw [hY ω hω])
+  refine ⟨Y, ((forall_isSDESolution_iff hBc).1 hYs).1, fun ω ↦ ?_, hXx.mono hY⟩
+  by_cases hω : ω ∈ S
+  · rw [hY ω hω]
+    exact hω
+  · simp only [Y, ite_eq_right hω, ContinuousMap.const_apply]
+
+end PathIntegrable
 
 end MathFinLib.FilteredIto

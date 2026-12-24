@@ -33,6 +33,8 @@ such a solution is, up to a null set and up to its horizon, a solution in the se
 
 * `IsSDESolution.piecewise`, `SolvesSDE.piecewise`: countably many solutions may be pasted
   along a variable that is known at time zero.
+* `exists_isSDESolution_of_forall_lintegral_sq_ne_top`, `exists_solvesSDE_of_forall_nat`: from
+  square-integrable starts to all starts, and from each horizon to `[0, ∞)`, for any coefficients.
 * `IsLipschitzCoeff.exists_solvesSDE`: existence on a filtration that contains the null sets.
 * `IsLipschitzCoeff.exists_solvesSDE_forall_start`: from a point, on every path.
 * `IsLipschitzCoeff.exists_unique_solvesSDE`: the same with uniqueness.
@@ -161,10 +163,13 @@ end Paste
 
 variable [Fintype ι]
 
-/-- **Existence on `[0, T]`**, for every start that is measurable at time zero. -/
-theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)
-    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
+/-- **From square-integrable starts to all starts.** If there is a solution on `[0, T]` from every
+square-integrable start that is measurable at time zero, there is one from every start that is
+measurable at time zero: the start is cut into countably many bounded pieces. -/
+theorem exists_isSDESolution_of_forall_lintegral_sq_ne_top {hB : IsBrownianFamily B ℱ μ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : ∀ y : Ω → ι → ℝ, Measurable[ℱ 0] y → ∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ ≠ ∞ →
+      ∃ X, IsSDESolution hB b σ T y X) (hy : Measurable[ℱ 0] y) :
     ∃ X, IsSDESolution hB b σ T y X := by
   classical
   let κ (ω : Ω) : ℕ := ⌊‖y ω‖⌋₊
@@ -186,8 +191,7 @@ theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)
     refine ne_top_of_le_ne_top ?_ (lintegral_mono hle)
     rw [lintegral_const, measure_univ, mul_one]
     finiteness
-  choose X hX using fun k ↦
-    hc.exists_isSDESolution_of_lintegral_sq_ne_top h0 hB hBc (hy' k) (hy2 k)
+  choose X hX using fun k ↦ h (y' k) (hy' k) (hy2 k)
   refine ⟨fun t ω ↦ X (κ ω) t ω, ?_⟩
   have h := IsSDESolution.piecewise hBc hκ hX
   have he : (fun ω ↦ y' (κ ω) ω) = y := by
@@ -195,19 +199,27 @@ theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)
     simp only [y', ite_true]
   rwa [he] at h
 
-/-- **Existence.** Let the coefficients be Lipschitz on every horizon and let the filtration
-contain the null sets at time zero. For every start `y` that is measurable at time zero, one
-continuous adapted process solves the equation on every horizon and starts from `y` almost surely.
-No moment of `y` is assumed. -/
-theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (hy : Measurable[ℱ 0] y) : ∃ X, SolvesSDE hB b σ X ∧ ∀ᵐ ω ∂μ, X ω 0 = y ω := by
+/-- **Existence on `[0, T]`**, for every start that is measurable at time zero. -/
+theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
+    ∃ X, IsSDESolution hB b σ T y X :=
+  exists_isSDESolution_of_forall_lintegral_sq_ne_top hBc
+    (fun _ ↦ hc.exists_isSDESolution_of_lintegral_sq_ne_top h0 hB hBc) hy
+
+/-- **Gluing the horizons.** Let the equation have a solution from `y` on each `[0, n]`, and let any
+two of them agree. On a filtration that contains the null sets at time zero one continuous adapted
+process then solves the equation on every horizon, and starts from `y` almost surely. -/
+theorem exists_solvesSDE_of_forall_nat (h0 : nullsAlg mΩ μ ≤ ℱ 0) {hB : IsBrownianFamily B ℱ μ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : IsPathIntegrableCoeff b σ)
+    (hex : ∀ n : ℕ, ∃ X, IsSDESolution hB b σ n y X)
+    (hu : ∀ (n : ℕ) (X X' : ℝ≥0 → Ω → ι → ℝ), IsSDESolution hB b σ n y X →
+      IsSDESolution hB b σ n y X' → ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), X t ω = X' t ω) :
+    ∃ X, SolvesSDE hB b σ X ∧ ∀ᵐ ω ∂μ, X ω 0 = y ω := by
   classical
-  choose K hK using hc
-  choose Z hZ using fun n : ℕ ↦ (hK n).exists_isSDESolution h0 hB hBc hy
+  choose Z hZ using hex
   have hcomp (m n : ℕ) (hmn : m ≤ n) : ∀ᵐ ω ∂μ, ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω :=
-    (hZ m).indistinguishable hBc (hK m).lipschitz_drift (hK m).lipschitz_diffusion
-      ((hZ n).mono_horizon hBc (Nat.cast_le.2 hmn)) .rfl
+    hu m _ _ (hZ m) ((hZ n).mono_horizon hBc (Nat.cast_le.2 hmn))
   obtain ⟨S, hS, hSc, hSZ⟩ := exists_nullsAlg_of_ae (μ := μ)
     (p := fun ω ↦ ∀ m n : ℕ, m ≤ n → ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω)
     (ae_all_iff.2 fun m ↦ ae_all_iff.2 fun n ↦ ae_all_iff.2 fun hmn ↦ hcomp m n hmn)
@@ -230,7 +242,7 @@ theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nul
       exact continuous_const
   refine ⟨fun ω ↦ ⟨fun t ↦ X t ω, hXc ω⟩, (forall_isSDESolution_iff hBc).1 fun T ↦ ?_⟩
   have h1 : IsSDESolution hB b σ (⌈T⌉₊ : ℝ≥0) y X := by
-    refine (hZ ⌈T⌉₊).congr hBc (hK _) hX hXc ?_
+    refine (hZ ⌈T⌉₊).congr hBc (hc _) hX hXc ?_
     have hSae : ∀ᵐ ω ∂μ, ω ∈ S := by
       rw [ae_iff]
       exact hSc
@@ -238,37 +250,29 @@ theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nul
     exact hXZ ω hω _ t ht
   exact h1.mono_horizon hBc (Nat.le_ceil T)
 
+/-- **Existence.** Let the coefficients be Lipschitz on every horizon and let the filtration
+contain the null sets at time zero. For every start `y` that is measurable at time zero, one
+continuous adapted process solves the equation on every horizon and starts from `y` almost surely.
+No moment of `y` is assumed. -/
+theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hy : Measurable[ℱ 0] y) : ∃ X, SolvesSDE hB b σ X ∧ ∀ᵐ ω ∂μ, X ω 0 = y ω := by
+  choose K hK using hc
+  exact exists_solvesSDE_of_forall_nat h0 hBc (fun T ↦ (hK T).pathIntegrableCoeff)
+    (fun n ↦ (hK n).exists_isSDESolution h0 hB hBc hy) fun n _ _ hX hX' ↦
+      hX.indistinguishable hBc (hK n).lipschitz_drift (hK n).lipschitz_diffusion hX' .rfl
+
 /-- **Existence from a point, on every path.** From a deterministic start the solution can be taken
-to start there on every path: a path that starts elsewhere is replaced by the constant path, on an
-event of probability zero that is known at time zero. The comparison theorems up to an exit time
-ask for such a solution (`SolvesSDE.isSolutionIn`). -/
+to start there on every path. The comparison theorems up to an exit time ask for such a solution
+(`SolvesSDE.isSolutionIn`). -/
 theorem IsLipschitzCoeff.exists_solvesSDE_forall_start (hc : IsLipschitzCoeff b σ)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (x : ι → ℝ) :
     ∃ X, SolvesSDE hB b σ X ∧ ∀ ω, X ω 0 = x := by
-  classical
   obtain ⟨X, hX, hXx⟩ := hc.exists_solvesSDE h0 hB hBc (y := fun _ ↦ x)
     (@measurable_const _ _ _ (ℱ 0) x)
-  let S : Set Ω := {ω | X ω 0 = x}
-  have hS : MeasurableSet[ℱ 0] S := hX.measurable_apply 0 (measurableSet_singleton x)
-  let Y (ω : Ω) : C(ℝ≥0, ι → ℝ) := if ω ∈ S then X ω else ContinuousMap.const _ x
-  have hY (ω : Ω) (hω : ω ∈ S) : Y ω = X ω := ite_eq_left hω
-  have hYad : StronglyAdapted ℱ fun t ω ↦ Y ω t := fun t ↦ by
-    have he : (fun ω ↦ Y ω t) = fun ω ↦ if ω ∈ S then X ω t else x := by
-      funext ω
-      by_cases hω : ω ∈ S <;> simp [Y, hω]
-    change StronglyMeasurable[ℱ t] fun ω ↦ Y ω t
-    rw [he]
-    exact StronglyMeasurable.ite (ℱ.mono zero_le _ hS) ((hX t).adapted t) stronglyMeasurable_const
-  have hYs (T : ℝ≥0) : IsSDESolution hB b σ T (fun _ ↦ x) fun t ω ↦ Y ω t := by
-    obtain ⟨K, hK⟩ := hc T
-    exact ((forall_isSDESolution_iff hBc).2 ⟨hX, hXx⟩ T).congr hBc hK hYad
-      (fun ω ↦ (Y ω).continuous) (hXx.mono fun ω hω t _ ↦ by rw [hY ω hω])
-  refine ⟨Y, ((forall_isSDESolution_iff hBc).1 hYs).1, fun ω ↦ ?_⟩
-  by_cases hω : ω ∈ S
-  · rw [hY ω hω]
-    exact hω
-  · simp only [Y, ite_eq_right hω, ContinuousMap.const_apply]
+  obtain ⟨Y, hY, hYx, -⟩ := hX.exists_forall_start hBc hc.isPathIntegrableCoeff hXx
+  exact ⟨Y, hY, hYx⟩
 
 /-- **Existence and uniqueness for Lipschitz coefficients.** On a filtration that contains the null
 sets at time zero there is a solution on `[0, ∞)` from every start `y` that is known at time zero,
@@ -363,8 +367,9 @@ theorem IsLipschitzSDESolution.exists_isSDESolution (hW : IsPreBrownianReal W μ
       fun t ω (_ : Unit) ↦ Z t ω := fun t ↦
     Measurable.stronglyMeasurable <| @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ (hZ t).measurable
   have hZc' (ω : Ω) : Continuous fun t (_ : Unit) ↦ Z t ω := continuous_pi fun _ ↦ hZc ω
-  have hS := hK.pathwiseSquareIntegrable hZ' hZc'
-  refine ⟨fun t ω _ ↦ Z t ω, ⟨hZ', hZc', fun i ω ↦ hK.integrableOn_drift (hZc' ω) i, hS, ?_⟩, hZX⟩
+  have hK' := hK.pathIntegrableCoeff
+  have hS := hK'.pathwiseSquareIntegrable hZ' hZc'
+  refine ⟨fun t ω _ ↦ Z t ω, ⟨hZ', hZc', fun i ω ↦ hK'.drift (hZc' ω) i, hS, ?_⟩, hZX⟩
   -- the integrand of the scalar solution, on the larger filtration
   have h1 : ⇑(CommonLift.lpLift hle T H)
       =ᵐ[trimMeasureT (μ := μ) T (nullAugmentation (natFiltration hWm) μ)]
