@@ -3208,7 +3208,7 @@ the SABR model are not proved. -/
 /-! ### Dupire: the distributional headline and the pointwise Thm 9.5 (2026-10-25)
 
 Bagaria ch. 9, zero rates, on a driftless Itô process `dX = ∑ⱼ δⱼ dBʲ` with bounded
-coefficients (`GyongyMimicry.IsBoundedItoProcess`); below `δ_t²` is short for `∑ⱼ (δⱼ)_t²`.
+coefficients (`GyongyMimicry.IsBoundedCoeffItoProcess`); below `δ_t²` is short for `∑ⱼ (δⱼ)_t²`.
 `dupire_weak` (Thm 9.5 ∘
 Thm 9.7 in distributional form): for every smooth compactly supported strike density `ψ`,
 `d/dT ∫ ψ(K) C(T, K) dK = ½ · 𝔼[ψ(X_T) · b̂²(T, X_T)]` — together with `breedenLitzenberger_weak`

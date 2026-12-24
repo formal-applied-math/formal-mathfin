@@ -23,7 +23,7 @@ the mimicry under a flow-uniqueness hypothesis.
 
 The process is given by its Itô differential (`HasItoDifferential`) on any filtration, for a finite
 family of Brownian motions, with bounded path-continuous coefficients
-(`IsBoundedItoProcess`). Its marginals then satisfy, by Itô's formula in the mean,
+(`IsBoundedCoeffItoProcess`). Its marginals then satisfy, by Itô's formula in the mean,
 
   `𝔼[f(X_s)] = 𝔼[f(X_0)] + ∫₀ˢ 𝔼[f'(X_u) β_u + ½ f''(X_u) ∑ⱼ (δʲ_u)²] du`
 
@@ -32,7 +32,7 @@ by functions of the state.
 
 ## Main definitions
 
-* `IsBoundedItoProcess hB T X β δ`: `dX = β dt + ∑ⱼ δʲ dBʲ` on `[0, T]`, with `β`, `δʲ` bounded,
+* `IsBoundedCoeffItoProcess hB T X β δ`: `dX = β dt + ∑ⱼ δʲ dBʲ` on `[0, T]`, with `β`, `δʲ` bounded,
   `X`, `β`, `δʲ` measurable at each time with continuous paths, and `X_0` integrable.
 * `sigmaGen`: `σ(X_t)`, the pullback of the Borel σ-algebra along `X t`.
 * `driftCoeff`, `diffCoeffSq`: the Gyöngy coefficients `a_t = 𝔼[β_t | σ(X_t)]` and
@@ -44,9 +44,9 @@ by functions of the state.
 
 * `tower_identity`, `expectation_beta_eq_a`, `expectation_deltaSq_eq_b2`: the generator-matching
   identities.
-* `IsBoundedItoProcess.lintegral_runningSup_ne_top`, `IsBoundedItoProcess.integrable`: the maximum
+* `IsBoundedCoeffItoProcess.lintegral_runningSup_ne_top`, `IsBoundedCoeffItoProcess.integrable`: the maximum
   of `|X|` on `[0, T]` is integrable.
-* `IsBoundedItoProcess.integral_comp_eq`: the mean of `f(X_s)`, `s ≤ T`.
+* `IsBoundedCoeffItoProcess.integral_comp_eq`: the mean of `f(X_s)`, `s ≤ T`.
 * `marginal_flow_weak_equation`, `marginal_flow_weak_equation_fn`: the weak forward equation, as a
   derivative in `t ∈ (0, T)`, with the conditional expectations and with Borel coefficient
   functions `â`, `b̂²`.
@@ -211,7 +211,7 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
 /-- **An Itô process with bounded coefficients**: `dX = β dt + ∑ⱼ δʲ dBʲ` on `[0, T]`, with `β`
 and the `δʲ` bounded, `X`, `β`, `δʲ` measurable at each time with continuous paths, and `X_0`
 integrable. The filtration is any one for which `B` is a Brownian family. -/
-structure IsBoundedItoProcess (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (X β : ℝ≥0 → Ω → ℝ)
+structure IsBoundedCoeffItoProcess (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (X β : ℝ≥0 → Ω → ℝ)
     (δ : J → ℝ≥0 → Ω → ℝ) : Prop where
   ito : HasItoDifferential hB T X β δ
   continuous_noise : ∀ j ω, Continuous fun t => B j t ω
@@ -234,10 +234,10 @@ noncomputable def generatorIntegrand (X β : ℝ≥0 → Ω → ℝ) (δ : J →
 identified with `0` (`X_{t⁺} = X_{max t 0}`). -/
 abbrev reindexed {Ω : Type*} (X : ℝ≥0 → Ω → ℝ) (s : ℝ) (ω : Ω) : ℝ := X (Real.toNNReal s) ω
 
-namespace IsBoundedItoProcess
+namespace IsBoundedCoeffItoProcess
 
 variable {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-  (h : IsBoundedItoProcess hB T X β δ) {f f' f'' : ℝ → ℝ} {C1 C2 : ℝ}
+  (h : IsBoundedCoeffItoProcess hB T X β δ) {f f' f'' : ℝ → ℝ} {C1 C2 : ℝ}
 include h
 
 /-- The squared diffusion coefficient is bounded. -/
@@ -472,7 +472,7 @@ theorem integral_generatorIntegrand_fn {afn bfn : ℝ → ℝ → ℝ}
         + 1 / 2 * ∫ ω, f'' (X x.toNNReal ω) * bfn x (X x.toNNReal ω) ∂μ := by
   simp only [h.integral_generatorIntegrand hf' hf'' hg1 hg2, hafn, hbfn]
 
-end IsBoundedItoProcess
+end IsBoundedCoeffItoProcess
 
 variable {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
 
@@ -486,7 +486,7 @@ variable {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω �
 for `f` of class `C²` with bounded `f'`, `f''`. This is the computation whose
 uniqueness-up-to-marginals content is Gyöngy's theorem; the mimicking diffusion's
 existence is not proved (see the module docstring). -/
-theorem marginal_flow_weak_equation (h : IsBoundedItoProcess hB T X β δ) {f f' f'' : ℝ → ℝ}
+theorem marginal_flow_weak_equation (h : IsBoundedCoeffItoProcess hB T X β δ) {f f' f'' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
     (h2 : ContDiff ℝ 2 f) {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T) :
@@ -574,7 +574,7 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
 where `â, b̂² : ℝ → ℝ → ℝ` are any Borel coefficient *functions* representing the Gyöngy
 coefficients pointwise (provided at every time by `GyongyMimicry.exists_driftCoeff_fn` and
 `GyongyMimicry.exists_diffCoeffSq_fn`). -/
-theorem marginal_flow_weak_equation_fn (h : IsBoundedItoProcess hB T X β δ)
+theorem marginal_flow_weak_equation_fn (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -605,7 +605,7 @@ the same initial law, and `hgate` turns the two solutions into equal one-time ma
 
 /-- **Thm 9.6's one-time-marginal mimicry, under a flow-uniqueness hypothesis.** Given
 
-* (i) the Itô process `X` (`IsBoundedItoProcess`) with coefficient functions `afn = â`,
+* (i) the Itô process `X` (`IsBoundedCoeffItoProcess`) with coefficient functions `afn = â`,
   `bfn = b̂²` (Borel, representing the Gyöngy coefficients pointwise);
 * (ii) `hyflow` — the Y-side integrated forward identity for the test class: for every
   `C²` test function with bounded first, second and third derivatives,
@@ -630,7 +630,7 @@ measure-flow solutions from the same initial law, and then `hgate` is false.
 The conclusion is *measure-level* (`ρ s = η s`), so of the test-function data only
 `h2 : ContDiff ℝ 2 f` (through the measurability of `f` in the `integral_map` transports) is
 used for `f`. -/
-theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
+theorem gyongy_mimicry_gated (h : IsBoundedCoeffItoProcess hB T X β δ)
     {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {ν : Measure Ω'} [IsProbabilityMeasure ν]
     (Y : ℝ → Ω' → ℝ) (hYmeas : ∀ s, Measurable (Y s))
     {afn bfn : ℝ → ℝ → ℝ}
@@ -746,7 +746,7 @@ pointwise (`hafnRep`, `hbfnRep`), and `hyflow` is the Y-side forward identity wi
 constants `b`, `v` (with interval-integrable integrand). The conclusion is that of
 `gyongy_mimicry_gated`: `∫ f(Y_t) ∂ν = ∫ f(X_{t⁺}) ∂μ` for every `C²` test `f` and
 `t ∈ (0, ↑T]`. -/
-theorem gyongy_mimicry_const (h : IsBoundedItoProcess hB T X β δ)
+theorem gyongy_mimicry_const (h : IsBoundedCoeffItoProcess hB T X β δ)
     {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {ν : Measure Ω'} [IsProbabilityMeasure ν]
     (Y : ℝ → Ω' → ℝ) (hYmeas : ∀ s, Measurable (Y s))
     {b v : ℝ}

@@ -113,7 +113,7 @@ on the window, then `σloc(K)² = 2 C_T(t, K) / (K² C_KK(t, K))` at every strik
 theorem dupire_price_europeanCall [IsProbabilityMeasure Q] (hN : M.IsMoneyMarket 0)
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ Q} {H : ℝ≥0} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB H (M.asset ()) (fun _ _ ↦ 0) δ)
+    (h : IsBoundedCoeffItoProcess hB H (M.asset ()) (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htH : Real.toNNReal t < H)
     {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b,

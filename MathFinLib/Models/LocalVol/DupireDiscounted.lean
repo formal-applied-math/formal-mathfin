@@ -59,7 +59,7 @@ theorem dupire_pointwise_discounted
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))

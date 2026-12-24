@@ -38,7 +38,7 @@ function `f_ψ` (its double primitive) which *is* the static call book
 * `driftTail` — `𝔼[a(X_T)·1{X_T > K}]`, the drift's contribution to the call surface.
 * `integral_tailPrimitive_mul` — Fubini: `𝔼[(∫_{(-∞, Y)} ψ)·g(Y)] = ∫ψ(K)·𝔼[g(Y)1{Y > K}]dK`.
 * **`dupire_weak_drift`** (headline) — for `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded `β`, `δⱼ`
-  (`GyongyMimicry.IsBoundedItoProcess`),
+  (`GyongyMimicry.IsBoundedCoeffItoProcess`),
   `d/dT ∫ψ(K)C(T, K)dK = ∫ψ(K)·𝔼[â(T, X_T)1{X_T > K}]dK + ½·𝔼[ψ(X_T)·b̂²(T, X_T)]`.
 * `dupire_weak` — the same at `β = 0`: `d/dT ∫ψ(K)C(T, K)dK = ½·𝔼[ψ(X_T)·b̂²(T, X_T)]`.
 
@@ -74,7 +74,7 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
   regularity of the call surface (with continuous `C_KK`, jointly continuous `C_T`) plus a
   continuous version of `b̂²` as hypotheses.
 * Lognormal `δ = σ_loc·S`: the process
-  class has bounded drift rate and bounded diffusion (`GyongyMimicry.IsBoundedItoProcess`); the
+  class has bounded drift rate and bounded diffusion (`GyongyMimicry.IsBoundedCoeffItoProcess`); the
   lognormal flat-vol check (Ex. 9.2) is therefore outside this module's bounded-coefficient
   class (removing boundedness by localization is not done). Nonzero drift is covered inside
   that class (`dupire_weak_drift`, `dupire_pointwise_drift`, `dupire_pointwise_linearDrift`),
@@ -421,7 +421,7 @@ private theorem driftTail_zero_fun {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ :
   funext fun K => by simp [driftTail]
 
 /-- **Dupire's formula with drift, distributional form (the headline of the drift case).**
-For the Itô process `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded coefficients (`IsBoundedItoProcess`)
+For the Itô process `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded coefficients (`IsBoundedCoeffItoProcess`)
 and every smooth compactly supported strike
 density `ψ`, the `ψ`-pairing of the *defined* call surface `C(s, K) = 𝔼[(X_{s⁺} − K)⁺]` is
 differentiable in maturity on `(0, ↑T)`, with
@@ -446,7 +446,7 @@ theorem dupire_weak_drift
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -484,7 +484,7 @@ theorem dupire_weak_drift
 
 /-- **Dupire's formula, distributional form (Bagaria ch. 9 Thm 9.5 ∘ Thm 9.7, zero rates) —
 the zero-drift case.** For the driftless Itô process `dX = ∑ⱼ δⱼ dBʲ` with bounded `δⱼ`
-(`IsBoundedItoProcess`) and every smooth
+(`IsBoundedCoeffItoProcess`) and every smooth
 compactly supported strike density `ψ`, the `ψ`-pairing of the
 *defined* call surface `C(s, K) = 𝔼[(X_{s⁺} − K)⁺]` is differentiable in maturity on
 `(0, ↑T)`, with
@@ -505,7 +505,7 @@ theorem dupire_weak
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
+    (h : IsBoundedCoeffItoProcess hB T X (fun _ _ ↦ 0) δ)
     {bfn : ℝ → ℝ → ℝ}
     (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) s ω
       = bfn s (X (Real.toNNReal s) ω))
@@ -772,7 +772,7 @@ theorem dupire_ae_window
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -944,7 +944,7 @@ theorem dupire_ae
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1000,7 +1000,7 @@ theorem dupire_pointwise_coeff
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1072,7 +1072,7 @@ private theorem dupire_pointwise_coeff_zeroRate
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
+    (h : IsBoundedCoeffItoProcess hB T X (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)
@@ -1113,7 +1113,7 @@ theorem dupire_pointwise_drift
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1204,7 +1204,7 @@ theorem dupire_pointwise_linearDrift
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X β δ)
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1255,7 +1255,7 @@ theorem dupire_pointwise
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
+    (h : IsBoundedCoeffItoProcess hB T X (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)
@@ -1293,7 +1293,7 @@ theorem dupire_localVol
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
-    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
+    (h : IsBoundedCoeffItoProcess hB T X (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)

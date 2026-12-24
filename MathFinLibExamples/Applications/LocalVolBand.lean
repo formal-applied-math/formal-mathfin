@@ -183,7 +183,7 @@ theorem index_hasItoDifferential :
 
 /-- **The index is a bounded-volatility Itô process** on `[0, 2]`, with no drift. -/
 theorem index_isBoundedItoProcess :
-    IsBoundedItoProcess isBrownianFamily_brownian.nullAugmentation 2 index (fun _ _ ↦ 0)
+    IsBoundedCoeffItoProcess isBrownianFamily_brownian.nullAugmentation 2 index (fun _ _ ↦ 0)
       fun _ : Unit ↦ vol where
   ito := index_hasItoDifferential
   continuous_noise _ := continuous_brownian
