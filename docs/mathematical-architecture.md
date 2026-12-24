@@ -146,8 +146,9 @@ finitely many coordinates, a finite Brownian family and coefficients that depend
 equation has one solution on `[0, ∞)` from every start known at time zero, on a
 filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
 `sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). For a real state the diffusion
-coefficient may be Hölder of order `1/2` (`IsHolderCoeff.exists_unique_solvesSDE`,
-`HolderSolution.lean`), which covers the square-root diffusion of the Cox–Ingersoll–Ross and Heston
+coefficient may be Hölder of order `1/2` for near states and grow linearly
+(`IsHolderCoeff.exists_unique_solvesSDE`, `HolderSolution.lean`). This contains the Lipschitz
+equations, and it covers the square-root diffusion of the Cox–Ingersoll–Ross and Heston
 models (`SquareRootDiffusion.lean`). Pathwise uniqueness
 implies uniqueness in law and makes every solution a function of its start and its driver, for
 measurable coefficients that are integrable and square integrable in time along every continuous path
@@ -179,8 +180,9 @@ proved through the heat kernel.
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
 
 For any Itô process the verification direction is proved, with a rate that is a process: a classical
-solution of the backward equation before a horizon, dominated along the process by an integrable
-variable, is the conditional expectation of its terminal value
+solution of the backward equation before a horizon that is adapted along the process, tends to its
+terminal value there and is dominated by an integrable variable is the conditional expectation of
+that terminal value
 (`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
 with a killing rate, the Heston equation and the exponential-affine transforms
 (`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases

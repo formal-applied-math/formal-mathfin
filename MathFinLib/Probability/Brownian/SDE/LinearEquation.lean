@@ -195,7 +195,7 @@ theorem HasItoDifferential.ae_forall_eq_geometric (hBc : ∀ j ω, Continuous fu
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       X t ω = ξ ω * Real.exp ((m - 1 / 2 * ∑ j, v j ^ 2) * t + ∑ j, v j * B j t ω) := by
   filter_upwards [ae_forall_eq_mul_exp (a := fun _ _ ↦ m) (σ := fun j _ _ ↦ v j) hBc hX
-    (brownian hB hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v), hξ,
+    (drift_add_brownian hB hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v), hξ,
     ae_all_iff.2 fun j ↦ (hB.law j).eval_zero_ae_eq_zero] with ω h1 h2 h3 t ht
   rw [h1 t ht, h2]
   simp [h3]

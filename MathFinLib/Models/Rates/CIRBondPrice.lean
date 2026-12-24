@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.CIRRiccati
 public import MathFinLib.Models.Rates.ShortRateMarket
+public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
 
@@ -152,7 +153,7 @@ theorem cirBondPrice_eq (hV : IsSquareRootDiffusion hB κ θ β T (fun _ ↦ v�
     filter_upwards [cirBondPrice_condExp hBc hβ hξ hκθ hV (ae_of_all _ fun _ ↦ hv₀)
       (zero_le : (0 : ℝ≥0) ≤ T), hV.zero_ae hBc] with ω h1 h2
     rw [h1, driftPath_zero, neg_zero, Real.exp_zero, one_mul, h2, tsub_zero]
-  rw [← integral_condExp (ℱ.le 0), integral_congr_ae h, integral_const, probReal_univ, one_smul]
+  exact integral_eq_of_condExp_ae_eq_const (ℱ.le 0) h
 
 /-! ### The market of the CIR short rate -/
 

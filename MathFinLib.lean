@@ -191,6 +191,7 @@ public import MathFinLib.Probability.Analysis.CondDistribSub
 public import MathFinLib.Probability.Analysis.BisectionStraddle
 -- Safeguarded bisection: any proposal point split at, kept inside the bracket, with the
 -- enclosure, the halving and the convergence of bisection
+public import MathFinLib.Probability.Analysis.RunningSup
 public import MathFinLib.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹

@@ -34,7 +34,7 @@ while the state has continuous paths only almost surely.
 * `tendstoInMeasure_localItoMod`: the local integral is continuous along integrands that converge
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
-* `exists_gradient_localState`, `ito_formula_localState_gradient`
+* `ito_formula_localState_gradient`
 
 ## References
 
@@ -313,43 +313,13 @@ theorem exists_isLocalMartingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0
     exact Finset.sum_congr rfl fun k _ ↦ hω k _ (min_le_right _ _)
 
 section Formula
-variable {ι J : Type*} [Finite ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+variable {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
-
-/-- Integrands `f'ᵢ(s, Y_s) bᵢⱼ`, with `f'ᵢ` continuous in time and state, agree almost surely
-on `[0,T]` with predictable processes of finite energy on every path. These are the integrands of
-the stochastic term in Itô's formula, with `f'ᵢ = ∂ᵢf`. -/
-theorem exists_gradient_localState (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
-    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
-    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
-    {f' : ι → ℝ × (ι → ℝ) → ℝ} (hf' : ∀ i, Continuous (f' i)) :
-    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
-      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
-    let Y := localState hB y a hL
-    ∃ g : ι → J → ℝ≥0 → Ω → ℝ, (∀ i j, PathwiseSquareIntegrable ℱ T (g i j)) ∧
-      ∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T,
-        g i j s ω = f' i ((s : ℝ), fun k ↦ Y k s ω) * b i j s ω := by
-  intro hL Y
-  have hY (i : ι) : ContProcess ℱ μ T (Y i) := localState_contProcess hB hBc hy ha haCont hL i
-  choose Z hZa hZc hZ using fun i ↦ exists_continuous_version (T := T) (μ := μ) h0
-    (X := Y i) (fun t ↦ ((hY i).adapted t).stronglyMeasurable) (hY i).cont
-  refine ⟨fun i j s ω ↦ f' i ((s : ℝ), fun k ↦ Z k s ω) * b i j s ω, fun i j ↦ ?_, ?_⟩
-  · refine PathwiseSquareIntegrable.ofContinuous (fun t ↦ ?_) (fun ω ↦ ?_)
-    · let : MeasurableSpace Ω := ℱ t
-      exact ((hf' i).measurable.comp (measurable_const.prodMk (Measurable.of_eval fun k ↦
-        (hZa k t).measurable))).stronglyMeasurable.mul (hb i j t)
-    · exact ((hf' i).comp (NNReal.continuous_coe.prodMk
-        (continuous_pi fun k ↦ hZc k ω))).mul (hbCont i j ω)
-  · filter_upwards [ae_all_iff.mpr hZ] with ω h i j s hs
-    simp only [fun k ↦ h k s hs]
-
-variable [Fintype ι] [DecidableEq ι]
 
 /-- **Itô's formula with the true gradient.** For a `C²` function `f` of the state, the
 stochastic term is the sum of the local Itô integrals of `∂ᵢf(Y) bᵢⱼ`. The formula holds for
 every predictable family of finite pathwise energy that agrees almost surely with these
-integrands; `exists_gradient_localState` provides one. -/
+integrands. -/
 theorem ito_formula_localState_gradient (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))

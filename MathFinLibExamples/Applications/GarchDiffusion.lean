@@ -15,22 +15,26 @@ standard model of a mean-reverting variance. Take `κ = 2`, long-run variance `�
 and initial variance `0.09`. Does the equation have exactly one solution, and what variance does it
 predict for the end of the year?
 
-Both coefficients are Lipschitz functions of the variance, so there is one solution, for all times.
-The mean of the variance after one year is `0.04 + 0.05 e^{−2}`, about `0.0468`: the excess of the
-initial variance over the long-run level has shrunk by the factor `e^{−2}` (`mean_variance`). The
-number does not depend on `ξ`. The proof takes the solution `u(t, x) = θ + (x − θ) e^{−κ(1 − t)}` of
-the backward equation and applies the Feynman–Kac formula with the rate zero.
+Both coefficients are Lipschitz functions of the variance, so there is one solution over the year.
+It stays nonnegative: at zero the noise vanishes and the drift is positive, and the comparison
+theorem keeps the solution above the constant zero (`variance_nonneg`). The mean of the variance
+after one year is `0.04 + 0.05 e^{−2}`, about `0.0468`: the excess of the initial variance over the
+long-run level has shrunk by the factor `e^{−2}` (`mean_variance`). The proof takes the solution
+`u(t, x) = θ + (x − θ) e^{−κ(1 − t)}` of the backward equation and applies the Feynman–Kac formula
+with the rate zero.
 
 ## Scope
 
-The parameters are illustrative. The Brownian motion is given, with continuous paths, on a filtration
-that contains the null sets; the canonical one is such a case (`exists_solution_canonical`). That the
-variance stays positive is not claimed.
+The parameters are illustrative. The Brownian motion is given, with continuous paths, on a
+filtration that contains the null sets; the canonical one is such a case
+(`exists_solution_canonical`). That the variance never reaches zero is not claimed.
 
 ## What the library supplies
 
 * `MathFinLib.FilteredIto.LipschitzCoeff.exists_unique_isScalarSDESolution`: existence and
   uniqueness for Lipschitz coefficients.
+* `MathFinLib.FilteredIto.HolderCoeff.of_lipschitzWith` and
+  `MathFinLib.FilteredIto.HolderCoeff.ae_forall_nonneg`: the comparison with zero.
 * `MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq`: the Feynman–Kac formula.
 * `MathFinLib.FilteredIto.IsScalarSDESolution.lintegral_iSup_sq_le`: the maximum of the solution has
   a second moment, so the formula applies to a function that is not bounded.
@@ -93,6 +97,28 @@ theorem exists_unique_solution (hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ �
   hK.exists_unique_isScalarSDESolution (b := fun _ ↦ drift) (σ := fun _ x _ ↦ diffusion x) h0 hB
     (fun _ ↦ hBc) measurable_const
 
+/-- **The variance stays nonnegative over the year**, for every solution. -/
+theorem variance_nonneg {hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ}
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {v : ℝ≥0 → Ω → ℝ} (h : Solves hB v) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ (1 : ℝ≥0), 0 ≤ v t ω := by
+  have hσ : LipschitzWith 2 fun x (_ : Unit) ↦ diffusion x := .of_dist_le_mul fun x y ↦
+    (dist_pi_le_iff (by positivity)).2 fun _ ↦ (lipschitz_diffusion.dist_le_mul x y).trans
+      (mul_le_mul_of_nonneg_right (by push_cast; norm_num) dist_nonneg)
+  have hc : HolderCoeff (fun _ ↦ drift) (fun _ x (_ : Unit) ↦ diffusion x) 1 2
+      (Fintype.card Unit * 2 ^ 2) := by
+    refine .of_lipschitzWith (lipschitz_drift.continuous.measurable.comp measurable_snd)
+      (hσ.continuous.measurable.comp measurable_snd) (fun _ _ ↦ lipschitz_drift) (fun _ _ ↦ hσ)
+      (fun _ _ ↦ ?_) fun _ _ ↦ (pi_norm_le_iff_of_nonneg (by positivity)).2 fun _ ↦ ?_
+    · change |2 * (0.04 - (0 : ℝ))| ≤ ((2 : ℝ≥0) : ℝ)
+      rw [abs_of_nonneg (by norm_num)]
+      norm_num
+    · change ‖(0 : ℝ) / 2‖ ≤ ((2 : ℝ≥0) : ℝ)
+      norm_num
+  refine hc.ae_forall_nonneg (fun _ ↦ hBc) (fun _ _ ↦ ?_) (fun _ _ _ ↦ zero_div 2) h
+    (ae_of_all _ fun _ ↦ by norm_num)
+  change 0 ≤ 2 * (0.04 - (0 : ℝ))
+  norm_num
+
 /-- **The mean of the variance after one year is `0.04 + 0.05 e^{−2}`**, for every solution. -/
 theorem mean_variance {hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ}
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {v : ℝ≥0 → Ω → ℝ} (h : Solves hB v) :
@@ -149,8 +175,8 @@ theorem mean_variance {hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ}
   rw [key]
   norm_num
 
-/-- The canonical Brownian motion, with the null sets added to its filtration, carries a solution, so
-the statements are not vacuous. -/
+/-- The canonical Brownian motion, with the null sets added to its filtration, carries a solution,
+so the statements are not vacuous. -/
 theorem exists_solution_canonical :
     ∃ v, Solves (isBrownianFamily_natFiltration isBrownianReal_brownian.toIsPreBrownianReal
       measurable_brownian).nullAugmentation v ∧

@@ -496,33 +496,38 @@ them with fewer hypotheses, and five that had become cases of others are removed
 `SquareRootDiffusion`, `FeynmanKac`, `ExponentialAffine`; and `Models/StochVol/Heston/State` and
 `PricingEquation`.
 
-The library had five notions of solution, and a Feynman–Kac formula for each. Now a solution of
+The library had several notions of solution and several Feynman–Kac formulas. Now a solution of
 `dX = b(t, X) dt + σ(t, X) dB` is `IsSDESolution`, for finitely many coordinates and Brownian motions
-on any filtration, and a solution is the same as a continuous adapted process with the Itô
-differential of the equation (`isSDESolution_iff_hasItoDifferential`).
+on any filtration. For coefficients that are integrable along continuous paths, a solution is the
+same as a continuous adapted process with the start and the Itô differential of the equation
+(`isSDESolution_iff_hasItoDifferential`).
 
 Proved:
 
 - Existence and uniqueness for Lipschitz coefficients on a filtration that contains the null sets at
   time zero, in the form of the textbooks for one Brownian motion (`sc-thm-8.2.5`).
-- For a real state, a Lipschitz drift and `∑ⱼ (σⱼ(t, x) − σⱼ(t, z))² ≤ A |x − z|`: existence on
-  `[0, ∞)`, uniqueness, and comparison of two solutions (`IsHolderCoeff.exists_unique_solvesSDE`,
-  `HolderCoeff.ae_forall_le`). The square-root diffusion is a case, for all signs of `κ` and `θ`; it
-  stays nonnegative when `κθ ≥ 0` (`exists_isSquareRootDiffusion`,
+- For a real state, a Lipschitz drift and `∑ⱼ (σⱼ(t, x) − σⱼ(t, z))² ≤ A (|x − z| + |x − z|²)`:
+  existence on `[0, ∞)`, uniqueness, and comparison of two solutions
+  (`IsHolderCoeff.exists_unique_solvesSDE`, `HolderCoeff.ae_forall_le`). Lipschitz coefficients are a
+  case (`HolderCoeff.of_lipschitzWith`), so the comparison theorem holds for them. The square-root
+  diffusion is another case, for all signs of `κ` and `θ`; it stays nonnegative when `κθ ≥ 0` (`exists_isSquareRootDiffusion`,
   `IsSquareRootDiffusion.ae_forall_nonneg`).
 - The Feynman–Kac formula for an Itô process, a rate that is a process, and a solution of the pricing
-  equation that is smooth before the horizon only and dominated by an integrable variable, as a
-  conditional expectation at every time (`HasItoDifferential.condExp_discounted_eq`). The formula for
+  equation that is smooth before the horizon only, adapted along the process, tends to its terminal
+  value and is dominated by an integrable variable, as a conditional expectation at every time
+  (`HasItoDifferential.condExp_discounted_eq`). The formula for
   a diffusion with a killing rate, for the Heston model and for the Cox–Ingersoll–Ross bond are cases.
 - The exponential-affine transform with complex coefficients
   (`HasItoDifferential.condExp_affineExp`), from which come the Heston characteristic function and the
   Cox–Ingersoll–Ross bond price.
-- The reflected equation with several Brownian motions, coefficients that depend on time and a random
-  start (`ReflectedSDE.exists_isReflectedSDESolution`).
+- The parameters and the start of the Heston model determine the law of the log-price at each time,
+  on any probability space (`Heston.IsHestonState.map_logPrice_eq`).
+- The reflected equation with several Brownian motions, Lipschitz coefficients that depend on time
+  and a square-integrable random start `y ≥ 0` (`ReflectedSDE.exists_isReflectedSDESolution`).
 
 The proof for the Hölder case keeps the argument of Granville Gu's earlier files for the
-Cox–Ingersoll–Ross equation: the approximation of `|x|` by Yamada and Watanabe, and Lipschitz
-approximations of the square root.
+Cox–Ingersoll–Ross equation: the functions of Yamada and Watanabe, here for the positive part, and
+Lipschitz approximations of the diffusion coefficient, here its averages over short intervals.
 
 Not proved: a general modulus of continuity of Yamada and Watanabe, locally Lipschitz coefficients,
 that the conditional expectation of a payoff solves the equation
@@ -1518,9 +1523,9 @@ right-continuous; the integral of a progressive nonnegative intensity, finite at
 Proved for the solution `V` of `dV = κ(θ − V) dt + ξ√V dB` with `κθ ≥ 0`, `V_0 ≥ 0` and `ξ ≠ 0`,
 without the Feller condition: `𝔼[exp(−∫₀ᵀ V)]` is `cirBondFormula` at `V_0` (`cirBondPrice_eq`), with
 its conditional form at `t ≤ T` (`cirBondPrice_condExp`), and it is the price of the zero-coupon bond
-in the market of the CIR short rate (`price_zeroCouponBond_cir`). The tool is a Feynman–Kac formula
-whose discount rate depends on the state and whose equation is asked only where the solution lives
-(`FilteredIto.IsSDESolution.condExp_discounted_eq`). With `V` as the intensity, `P(τ > t)` is the same formula
+in the market of the CIR short rate (`price_zeroCouponBond_cir`). The tool is the
+exponential-affine transform of an Itô process, with the state as the discount rate
+(`HasItoDifferential.condExp_exp_affine`). With `V` as the intensity, `P(τ > t)` is the same formula
 (`cir_survival_prod`).
 
 Not proved: the value of a payment at the default time for a random intensity, and a joint model of a

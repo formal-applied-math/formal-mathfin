@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.Credit.CoxConstruction
 public import MathFinLib.Models.Rates.CIRBondPrice
+public import MathFinLib.Probability.Analysis.MixingJensen
 
 /-!
 # Default with a Cox–Ingersoll–Ross intensity
@@ -73,16 +74,20 @@ theorem isIntensity_cir : IsIntensity μ ℱ V where
     exact h n t hn
   integrableOn := ae_of_all _ fun ω t ↦ (hV 0).integrableOn t ω
 
+private theorem integrable_exp_neg_driftPath_cir (t : ℝ≥0) :
+    Integrable (fun ω ↦ Real.exp (-driftPath V t ω)) μ :=
+  have hΛ := (isIntensity_cir hBc hκθ hv₀ hV).isHazardProcess
+  MixingJensen.integrable_exp_neg_of_nonneg ((hΛ.adapted t).mono (ℱ.le t)).aestronglyMeasurable
+    (hΛ.nonneg.mono fun _ h ↦ h t)
+
 variable (hβ : ∑ j, β j ^ 2 = ξ ^ 2) (hξ : ξ ≠ 0) {ζ : Ω → ℝ}
 include hβ hξ
 
 private theorem lintegral_exp_neg_driftPath_cir (t : ℝ≥0) :
     ∫⁻ ω, ENNReal.ofReal (Real.exp (-driftPath V t ω)) ∂μ
       = ENNReal.ofReal (cirBondFormula κ θ ξ v₀ t) := by
-  have h := cirBondPrice_eq hBc hβ hξ hκθ hv₀ (hV t)
-  rw [← h, ofReal_integral_eq_lintegral_ofReal
-    (Integrable.of_integral_ne_zero (h.trans_ne (Real.exp_pos _).ne'))
-    (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)]
+  rw [← cirBondPrice_eq hBc hβ hξ hκθ hv₀ (hV t), ofReal_integral_eq_lintegral_ofReal
+    (integrable_exp_neg_driftPath_cir hBc hκθ hv₀ hV t) (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)]
 
 /-- **Survival with a CIR intensity is the CIR bond price**: with the intensity `V` and a unit
 exponential clock independent of the information at `t`, `P(τ > t) = exp(A(t) − B(t) v₀)`, for
@@ -117,8 +122,7 @@ theorem cir_condExp_survival (hζ : HasLaw ζ (expMeasure 1) μ) {τ : Ω → Wi
         cirBondFormula κ θ ξ (V s ω) (t - s : ℝ≥0) := by
   have hΛ := (isIntensity_cir hBc hκθ hv₀ hV).isHazardProcess
   have hint : Integrable (fun ω ↦ Real.exp (-driftPath V t ω) * 1) μ := by
-    simpa only [mul_one] using Integrable.of_integral_ne_zero
-      ((cirBondPrice_eq hBc hβ hξ hκθ hv₀ (hV t)).trans_ne (Real.exp_pos _).ne')
+    simpa only [mul_one] using integrable_exp_neg_driftPath_cir hBc hκθ hv₀ hV t
   refine (hΛ.condExp_survival_sup_defaultHistory hζ hτ hτζ le_rfl hst hi measurable_const
     hint).trans (EventuallyEq.indicator ?_)
   filter_upwards [cirBondPrice_condExp hBc hβ hξ hκθ (hV t) (ae_of_all _ fun _ ↦ hv₀) hst] with ω h

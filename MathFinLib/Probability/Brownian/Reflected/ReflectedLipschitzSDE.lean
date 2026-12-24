@@ -29,6 +29,7 @@ gives uniqueness (`lintegral_runningSup_sq_le_of_affine`).
 
 ## Main results
 
+* `IsReflectedSDESolution.ae_forall_nonneg`: the solution is nonnegative.
 * `IsReflectedSDESolution.ae_forall_eq`: two solutions agree on `[0, T]`, together with their
   regulators, almost surely. The filtration is any, and no moment is assumed.
 * `exists_isReflectedSDESolution`: existence for a square-integrable start, on a filtration that
@@ -112,6 +113,11 @@ theorem isPicardStep (h : IsReflectedSDESolution hB b σ T y X L) :
       (fun ω _ ↦ y ω) (fun t ω _ ↦ X t ω) fun t ω _ ↦ X t ω - L t ω :=
   ⟨fun _ ↦ h.diffusion, h.equation.mono fun _ h1 t ht _ ↦ sub_eq_iff_eq_add.2 (h1 t ht)⟩
 
+/-- **The solution is nonnegative**, almost surely at all times of `[0, T]`. -/
+theorem ae_forall_nonneg (h : IsReflectedSDESolution hB b σ T y X L) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ X t ω :=
+  h.regulator.mono fun ω h1 t ht ↦ by simpa only [sub_add_cancel] using h1.nonneg t ht
+
 /-- **The regulator is the running maximum of the unreflected path.** -/
 theorem ae_regulator_eq (h : IsReflectedSDESolution hB b σ T y X L) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, L t ω = runMax (fun s ↦ X s ω - L s ω) t :=
@@ -187,7 +193,7 @@ theorem exists_isReflectedSDESolution
     (hy0 : ∀ᵐ ω ∂μ, 0 ≤ y ω) : ∃ X L, IsReflectedSDESolution hB b σ T y X L := by
   have hcp := hc.pathIntegrableCoeff
   let v (ω : Ω) (_ : Unit) : ℝ := y ω
-  have hv : Measurable[ℱ 0] v := @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ hy
+  have hv : Measurable[ℱ 0] v := measurable_fun_unit hy
   -- the reflection of a process
   let Γ (Z : ℝ≥0 → Ω → Unit → ℝ) (t : ℝ≥0) (ω : Ω) (_ : Unit) : ℝ :=
     Z t ω () + runMax (fun s ↦ Z s ω ()) t
@@ -230,9 +236,7 @@ theorem exists_isReflectedSDESolution
       sub_zero] at h1
     exact h1.trans (mul_le_mul_right (runningSup_le fun _ _ ↦ le_rfl) _)
   have hv2 : ∫⁻ ω, ‖v ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
-    have h1 (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
-      rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
-    simpa only [v, h1] using (memLp_two_iff_lintegral hy2.aestronglyMeasurable).1 hy2
+    simpa only [v, enorm_unit] using (memLp_two_iff_lintegral hy2.aestronglyMeasurable).1 hy2
   have hfin : stepConst Unit J T K * ∫⁻ ω, ∫⁻ s in Ioc 0 T, (‖Γ (fun _ ↦ v) s ω‖ₑ + 1) ^ 2
       ∂timeMeasure ∂μ ≠ ∞ := by
     refine ENNReal.mul_ne_top ENNReal.coe_ne_top (ne_top_of_le_ne_top ?_ (lintegral_mono fun ω ↦

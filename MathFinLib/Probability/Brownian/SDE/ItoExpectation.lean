@@ -123,7 +123,8 @@ theorem le_mul_exp_of_le_add_lintegral_Ioc {e : ℝ≥0 → ℝ≥0∞} {A : ℝ
     gcongr
   have hle (r : ℝ≥0) : ∫⁻ s in Ioc (T - r) T, e s ∂timeMeasure
       ≤ ∫⁻ s in Ioc 0 T, e s ∂timeMeasure := lintegral_mono_set (Ioc_subset_Ioc_left zero_le)
-  have h1 := le_mul_exp_of_le_add_lintegral hu.measurable (T := T) (a := A) (M := u T) (c := L)
+  have h1 := Volterra.le_mul_exp_of_le_add_lintegral hu.measurable (T := T) (a := A) (M := u T)
+    (c := L)
     (ENNReal.add_ne_top.2 ⟨hA, ENNReal.mul_ne_top ENNReal.coe_ne_top
       (ne_top_of_le_ne_top hfin (hle T))⟩) (fun r hr ↦ hu hr) (fun r hr ↦ by
         dsimp only [u]

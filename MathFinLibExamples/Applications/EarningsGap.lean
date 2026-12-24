@@ -101,7 +101,8 @@ theorem gap_eq_run (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {good : Ω �
     (hrun : ∀ g, SolvesSDE hB drift vol (run g)) (hrun0 : ∀ g, ∀ᵐ ω ∂P, run g ω 0 = level g)
     {X : Ω → C(ℝ≥0, Unit → ℝ)} (hX : SolvesSDE hB drift vol X)
     (hX0 : ∀ᵐ ω ∂P, X ω 0 = level (good ω)) : ∀ᵐ ω ∂P, X ω = run (good ω) ω := by
-  refine isLipschitzCoeff.solvesSDE_ae_eq hBc hX (.piecewise hBc hgood hrun) ?_
+  refine hX.ae_eq_of_lipschitzWith hBc isLipschitzCoeff.exists_lipschitzWith
+    (.piecewise hBc hgood hrun) ?_
   filter_upwards [hX0, ae_all_iff.2 hrun0] with ω h1 h2 using h1.trans (h2 _).symm
 
 /-- **The value with the unknown open is the sum of the two runs**, each on the event that its

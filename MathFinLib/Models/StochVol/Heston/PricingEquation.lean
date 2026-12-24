@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.StochVol.Heston.State
+public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 
 /-!
@@ -16,8 +17,9 @@ Let `u(t, x, v)` solve the Heston equation
 `∂ₜu + (r - q - v/2) ∂ₓu + κ (θ - v) ∂ᵥu + ½ v ∂ₓₓu + ρ ξ v ∂ₓᵥu + ½ ξ² v ∂ᵥᵥu = r u`
 
 for `v ≥ 0`. Along a Heston state `(X, V)` the discounted value `e^{-rt} u(t, X_t, V_t)` is then a
-local martingale, and if `u` is bounded for `v ≥ 0` it is the conditional expectation of the
-discounted payoff. Both are the general theorems of `FeynmanKac.lean`, on the state space `v ≥ 0`
+local martingale, and if one integrable variable dominates it at all times, it is the conditional
+expectation of the discounted payoff. A bounded `u`, such as the price of a put, is dominated by a
+constant. Both are the general theorems of `FeynmanKac.lean`, on the state space `v ≥ 0`
 that the variance does not leave. The equation is asked for on that set only, `v = 0` included, so
 no separate boundary condition appears; the diffusion matrix is not Lipschitz at `v = 0`, which
 these theorems do not need.
@@ -127,8 +129,9 @@ theorem exists_isLocalMartingale_discounted (hBc : ∀ j ω, Continuous fun t �
   rw [h2.1, h2.2]
 
 /-- **The Feynman–Kac formula for the Heston model.** Let `u` be continuous on
-`[0, T] × ℝ × [0, ∞)`, bounded there, of class `C^{1,2}` on an open set that contains
-`[0, T) × ℝ × [0, ∞)`, and let it solve the Heston equation for `0 < t < T` and `v ≥ 0`. Then
+`[0, T] × ℝ × [0, ∞)`, of class `C^{1,2}` on an open set that contains `[0, T) × ℝ × [0, ∞)`, and
+let it solve the Heston equation for `0 < t < T` and `v ≥ 0`. If `|e^{-rt} u(t, X_t, V_t)|` is at
+most an integrable variable for all `t ≤ T`, then
 `E[e^{-rT} u(T, X_T, V_T) | ℱ_t] = e^{-rt} u(t, X_t, V_t)` for `t ≤ T`. -/
 theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsHestonState hB T p x₀ v₀ X V) (hρ : |p.rho| ≤ 1) (hκθ : 0 ≤ p.kappa * p.theta)
@@ -143,32 +146,25 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
           + p.rho * p.xi * v * (u_xx 0 1 ((t : ℝ), ![x, v]) + u_xx 1 0 ((t : ℝ), ![x, v]))
           + p.xi ^ 2 * v * u_xx 1 1 ((t : ℝ), ![x, v]))
         = p.r * u ((t : ℝ), ![x, v]))
-    {C : ℝ} (hC : ∀ t : ℝ≥0, t ≤ T → ∀ x v : ℝ, 0 ≤ v → |u ((t : ℝ), ![x, v])| ≤ C)
+    {G : Ω → ℝ} (hG : Integrable G μ)
+    (hVG : ∀ᵐ ω ∂μ, ∀ t ≤ T, |Real.exp (-(p.r * t)) * u ((t : ℝ), ![X t ω, V t ω])| ≤ G ω)
     {t : ℝ≥0} (ht : t ≤ T) :
     μ[fun ω ↦ Real.exp (-(p.r * T)) * u ((T : ℝ), ![X T ω, V T ω]) | ℱ t]
       =ᵐ[μ] fun ω ↦ Real.exp (-(p.r * t)) * u ((t : ℝ), ![X t ω, V t ω]) := by
-  have hV := h.ae_forall_nonneg hBc hκθ hv₀
-  have h1 := IsSDESolution.condExp_discounted_eq (c := fun _ _ ↦ p.r) (D := {z | 0 ≤ z 1})
-    (G := fun _ ↦ Real.exp (|p.r| * T) * C) hBc h
+  have h1 := IsSDESolution.condExp_discounted_eq (c := fun _ _ ↦ p.r) (D := {z | 0 ≤ z 1}) hBc h
     ((continuous_hestonDrift p).measurable.comp measurable_snd) measurable_const
     (ae_of_all _ fun _ ↦ integrableOn_const (by
       rw [ItoIntegralL2.timeMeasure_Ioc]
       exact ENNReal.ofReal_ne_top))
-    hV hU hu
+    (h.ae_forall_nonneg hBc hκθ hv₀) hU hu
     (fun t ht ↦ forall_of_forall (P := fun z ↦ ((t : ℝ), z) ∈ U) (hTU t ht)) huc hum
     (fun t ht0 ht ↦ forall_of_forall
       (P := fun z ↦ itoDriftND u_t u_x u_xx ((t : ℝ), z) (hestonDrift p z) (hestonDiffusion p z)
         = p.r * u ((t : ℝ), z)) fun x v hv ↦
       (itoDriftND_heston hρ t x hv).trans (hpde t ht0 ht x v hv))
-    (integrable_const _) (by
-      filter_upwards [hV] with ω h2 s hs
-      rw [abs_mul, abs_of_pos (Real.exp_pos _), driftPath_const]
-      refine mul_le_mul (Real.exp_le_exp.2 ?_) (hC s hs _ _ (h2 s hs)) (abs_nonneg _)
-        (Real.exp_pos _).le
-      have h3 : -((s : ℝ) * p.r) ≤ |p.r| * s := by
-        rw [mul_comm, ← neg_mul]
-        exact mul_le_mul_of_nonneg_right (neg_le_abs _) s.coe_nonneg
-      exact h3.trans (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hs) (abs_nonneg _))) ht
+    hG (hVG.mono fun ω h2 s hs ↦ by
+      rw [driftPath_const, mul_comm (s : ℝ)]
+      exact h2 s hs) ht
   simpa only [driftPath_const, mul_comm] using h1
 
 /-- **The Feynman–Kac formula for the Heston model at time zero**: under the hypotheses of
@@ -186,14 +182,13 @@ theorem integral_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
           + p.rho * p.xi * v * (u_xx 0 1 ((t : ℝ), ![x, v]) + u_xx 1 0 ((t : ℝ), ![x, v]))
           + p.xi ^ 2 * v * u_xx 1 1 ((t : ℝ), ![x, v]))
         = p.r * u ((t : ℝ), ![x, v]))
-    {C : ℝ} (hC : ∀ t : ℝ≥0, t ≤ T → ∀ x v : ℝ, 0 ≤ v → |u ((t : ℝ), ![x, v])| ≤ C) :
+    {G : Ω → ℝ} (hG : Integrable G μ)
+    (hVG : ∀ᵐ ω ∂μ, ∀ t ≤ T, |Real.exp (-(p.r * t)) * u ((t : ℝ), ![X t ω, V t ω])| ≤ G ω) :
     ∫ ω, Real.exp (-(p.r * T)) * u ((T : ℝ), ![X T ω, V T ω]) ∂μ = u (0, ![x₀, v₀]) := by
-  have h1 : μ[fun ω ↦ Real.exp (-(p.r * T)) * u ((T : ℝ), ![X T ω, V T ω]) | ℱ 0]
-      =ᵐ[μ] fun _ ↦ u (0, ![x₀, v₀]) := by
-    filter_upwards [h.condExp_discounted_eq hBc hρ hκθ hv₀ hU hu hTU huc hum hpde hC zero_le,
-      h.zero_ae hBc] with ω h2 h3
-    rw [h2, h3.1, h3.2, NNReal.coe_zero, mul_zero, neg_zero, Real.exp_zero, one_mul]
-  rw [← integral_condExp (ℱ.le 0), integral_congr_ae h1, integral_const, probReal_univ, one_smul]
+  refine integral_eq_of_condExp_ae_eq_const (ℱ.le 0) ?_
+  filter_upwards [h.condExp_discounted_eq hBc hρ hκθ hv₀ hU hu hTU huc hum hpde hG hVG zero_le,
+    h.zero_ae hBc] with ω h2 h3
+  rw [h2, h3.1, h3.2, NNReal.coe_zero, mul_zero, neg_zero, Real.exp_zero, one_mul]
 
 end IsHestonState
 

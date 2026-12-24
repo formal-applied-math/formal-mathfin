@@ -633,8 +633,7 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 /-- **Itô's formula in time and space, `C^{1,2}` test.** `f_t`, `f_x i` and `f_xx i k` are the
 continuous derivatives of `f` along the time direction, the `i`-th coordinate, and of `f_x i`
 along the `k`-th coordinate (`HasC12On`). The formula holds for every predictable family of finite
-pathwise energy agreeing almost surely with `f_x i (s,Y_s) bᵢⱼ`; `exists_gradient_localState`
-provides one. -/
+pathwise energy agreeing almost surely with `f_x i (s,Y_s) bᵢⱼ`. -/
 theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))

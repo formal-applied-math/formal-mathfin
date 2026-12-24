@@ -197,9 +197,9 @@ A solution of `dX = b(t, X) dt + σ(t, X) dB` on `[0, T]` is `FilteredIto.IsSDES
 with finitely many coordinates and a finite Brownian family on any filtration;
 `FilteredIto.IsScalarSDESolution` is the case of a real state, and `FilteredIto.SolvesSDE` is a
 solution on `[0, ∞)`. A solution is adapted with every path continuous. The earlier scalar theories
-took predictable square-integrable processes on the natural filtration instead: a process that has
-the Itô differential of the equation has a version of the new kind
-(`HasItoDifferential.exists_version`). The rate of convergence of the Picard iterates,
+took predictable square-integrable processes on the natural filtration instead: on a filtration with
+the null sets at time zero, a process that has the Itô differential of the equation has a version of
+the new kind (`HasItoDifferential.exists_version`). The rate of convergence of the Picard iterates,
 `(2 (T L_b² + L_σ²) T)ⁿ / n!` for the squared distance, was proved for the earlier map and is not in
 the library any more.
 
@@ -209,7 +209,7 @@ All names below are relative to `MathFinLib.FilteredIto` unless they are written
 |---|---|
 | `IsLipschitzSDESolution T hBm b σ x₀ X H` | `IsScalarSDESolution (.singleton hB) (fun _ ↦ b) (fun _ x _ ↦ σ x) T (fun _ ↦ x₀) X`. There is no integrand `H`. |
 | `exists_continuous_lipschitz_sde`, `exists_lipschitz_sde_solution`, `exists_solution_all_horizons`, `exists_continuous_lipschitz_sde_on_small_horizon`, `MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint` and its form on any horizon | `LipschitzCoeff.exists_unique_isScalarSDESolution`; in the usual form for one Brownian motion, `exists_unique_isScalarSDESolution_of_abs_le`. The filtration is any one that contains the null sets at time zero; `IsBrownianFamily.nullAugmentation` gives one. |
-| `IsLipschitzSDESolution.indistinguishable`, `MathFinLib.IsL2SolutionPair` and its `uniqueness`, `uniqueness_ito`, `MathFinLib.sde_pathwise_uniqueness` | `IsScalarSDESolution.ae_forall_eq_of_lipschitzWith`, `IsSDESolution.indistinguishable` |
+| `IsLipschitzSDESolution.indistinguishable`, `MathFinLib.IsL2SolutionPair` and its `uniqueness`, `uniqueness_ito`, `MathFinLib.sde_pathwise_uniqueness` | `IsScalarSDESolution.ae_forall_eq_of_lipschitzWith`, `IsSDESolution.ae_forall_eq_of_lipschitzWith` |
 | `IsLipschitzSDESolution.restrict` | `IsScalarSDESolution.mono_horizon` |
 | `IsLipschitzSDESolution.itoProc`, `CommonIto.sdeItoProc`, `MathFinLib.SDEExistence.sde_pathwise_decomposition`, `sde_pathwise_drift_eq_setIntegral` | `IsScalarSDESolution.hasItoDifferential` |
 | `IsLipschitzSDESolution.condExp_eq`, `IsLipschitzSDESolution.exists_solvesSDE` | `SolvesSDE.condExp_eq`, `SolvesSDE.isScalarSDESolution` |
@@ -221,11 +221,11 @@ All names below are relative to `MathFinLib.FilteredIto` unless they are written
 | `CommonIto.feynman_kac_sde`, `IsLipschitzSDESolution.integral_discounted_eq_of_pde`, `condExp_discounted_eq_of_pde`, `MathFinLib.FeynmanKacDiffusion.expectation_discounted_eq_of_pde` | `IsSDESolution.condExp_discounted_eq`, `IsSDESolution.integral_discounted_eq`; for a real state, the same names in `IsScalarSDESolution` |
 | `CommonIto.exists_isLocalMartingale_of_localState_time_drift_eq_zero`, `CommonIto.ae_eq_localState_of_itoProcFrom` | `MathFinLib.HasItoDifferential.exists_isLocalMartingale` after `MathFinLib.HasItoDifferential.comp_time_of_isOpen` |
 | `CommonIto.isBrownianFamily_natFiltration` | `CommonNoise.isBrownianFamily_natFiltration` |
-| `ito_formula_L2`, `ito_formula_L2_at`, `ito_formula_L2_integral`, `ito_formula_contAdapted`, `ContAdaptedBdd` and the density of its members | Removed. `MathFinLib.HasItoDifferential.comp_time_of_isOpen` is Itô's formula for an Itô process, without a bound on the derivatives. |
+| `ito_formula_L2`, `ito_formula_L2_at`, `ito_formula_L2_integral`, `ito_formula_contAdapted`, `ContAdaptedBdd` and the density of its members | Removed. `MathFinLib.HasItoDifferential.comp_time_of_isOpen` is Itô's formula for an Itô process on a filtration with the null sets at time zero, without a bound on the derivatives. |
 | `MathFinLib.Heston.CommonAffineTransform.IsHestonState hP T p hρ x₀ v₀ X V` | `MathFinLib.Heston.IsHestonState hB T p x₀ v₀ X V`, for a family `B : Fin 2 → ℝ≥0 → Ω → ℝ`. It is `IsSDESolution` with the drift `Heston.hestonDrift p` and the diffusion `Heston.hestonDiffusion p`; the bound on `ρ` is asked where it is used. |
 | `CommonAffineTransform.exists_isHestonState`, `CommonState.exists_heston_state` | `MathFinLib.Heston.exists_isHestonState`: one pair of processes for all horizons |
 | `CommonYamada.heston_unique_common`, `IsHestonState.restrict` | `MathFinLib.Heston.IsHestonState.ae_forall_eq`, `MathFinLib.Heston.IsHestonState.mono_horizon` |
-| `CommonAffineTransform.exists_hestonState_charFun`, `exists_hestonState_charFun_trap`, `IsHestonState.feynman_kac` | `MathFinLib.Heston.IsHestonState.charFun_logSpot`, `charFun_logSpot_trap`, `integral_discounted_eq` |
+| `CommonAffineTransform.exists_hestonState_charFun`, `exists_hestonState_charFun_trap`, `IsHestonState.feynman_kac` | `MathFinLib.Heston.exists_isHestonState` for the state, then `MathFinLib.Heston.IsHestonState.charFun_logSpot`, `charFun_logSpot_trap`, `integral_discounted_eq` |
 | `MathFinLib.Heston.exists_cir_strong_solution`, `exists_cir_solution_all_horizons`, `exists_cir_l2_solution`, `CommonCIR.exists_cir_on_common_filtration` | `MathFinLib.exists_isSquareRootDiffusion`, for any signs of `κ` and `θ` and several Brownian motions |
 | `MathFinLib.Heston.cir_strong_solution_unique`, `cir_pathwise_unique`, `cir_solution_indistinguishable`, `CommonYamada.cir_unique_common`, `cir_solution_nonneg` | `HolderCoeff.ae_forall_eq`, `MathFinLib.IsSquareRootDiffusion.ae_forall_nonneg` |
 | `MathFinLib.Heston.cirDrift p`, `cirDiffusion p` | Written out: `fun _ v ↦ κ * (θ - v)` and `fun _ v j ↦ β j * √v` in `MathFinLib.IsSquareRootDiffusion` |

@@ -13,9 +13,8 @@ public import MathFinLib.Probability.Brownian.SDE.HolderSolution
 
 `dV = κ (θ - V) dt + √V ∑ⱼ βⱼ dBʲ`, the process of Feller that Cox, Ingersoll and Ross use for the
 short rate and Heston for the variance. With one Brownian motion and `β = ξ` it is
-`dV = κ (θ - V) dt + ξ √V dB`; with several, only `∑ⱼ βⱼ²` enters the law of `V`, and the vector `β`
-records how `V` is correlated with other processes driven by the same family. In the Heston model
-`β = (ξ, 0)`.
+`dV = κ (θ - V) dt + ξ √V dB`. With several, the vector `β` records how `V` is correlated with other
+processes driven by the same family. In the Heston model `β = (ξ, 0)`.
 
 The square root is not Lipschitz at zero, but `(√x - √y)² ≤ |x - y|`, so the equation is one of
 those of `HolderSolution.lean`: from every start that is known at time zero there is exactly one
@@ -104,7 +103,8 @@ theorem holderCoeff_squareRoot (κ θ : ℝ) (β : J → ℝ) (T : ℝ≥0) :
     have h (j : J) : (β j * √x - β j * √y) ^ 2 = β j ^ 2 * (√x - √y) ^ 2 := by ring
     simp only [h, ← Finset.sum_mul, NNReal.coe_sum, NNReal.coe_pow, coe_nnNorm, Real.norm_eq_abs,
       sq_abs]
-    exact mul_le_mul_of_nonneg_left (sq_sqrt_sub_sqrt_le x y)
+    exact mul_le_mul_of_nonneg_left
+      ((sq_sqrt_sub_sqrt_le x y).trans (le_add_of_nonneg_right (sq_nonneg _)))
       (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
   abs_drift_zero_le _ _ := by
     rw [sub_zero, NNReal.coe_add, coe_nnNorm, coe_nnNorm, Real.norm_eq_abs, Real.norm_eq_abs]
@@ -130,14 +130,9 @@ def IsSquareRootDiffusion (hB : IsBrownianFamily B ℱ μ) (κ θ : ℝ) (β : J
 is known at time zero, there is one process that solves the equation on every `[0, T]`. -/
 theorem exists_isSquareRootDiffusion (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (κ θ : ℝ) (β : J → ℝ) (hy : Measurable[ℱ 0] y) :
-    ∃ V, ∀ T, IsSquareRootDiffusion hB κ θ β T y V := by
-  have hc : IsHolderCoeff (fun _ v ↦ κ * (θ - v)) fun _ v j ↦ β j * √v := fun T ↦
-    ⟨_, _, holderCoeff_squareRoot κ θ β T⟩
-  have hy' : Measurable[ℱ 0] fun ω (_ : Unit) ↦ y ω := by
-    let : MeasurableSpace Ω := ℱ 0
-    exact Measurable.of_eval fun _ ↦ hy
-  obtain ⟨X, hX, hXy, -⟩ := hc.exists_unique_solvesSDE h0 hB hBc hy'
-  exact ⟨_, hX.isScalarSDESolution hBc hXy⟩
+    ∃ V, ∀ T, IsSquareRootDiffusion hB κ θ β T y V :=
+  IsHolderCoeff.exists_isScalarSDESolution (fun T ↦ ⟨_, _, holderCoeff_squareRoot κ θ β T⟩) h0 hB
+    hBc hy
 
 namespace IsSquareRootDiffusion
 
@@ -170,7 +165,8 @@ theorem ae_forall_nonneg (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
   (holderCoeff_squareRoot κ θ β T).ae_forall_nonneg hBc
     (fun _ _ ↦ by rwa [sub_zero]) (fun _ _ _ ↦ by rw [Real.sqrt_zero, mul_zero]) h hy
 
-/-- The integral `∫₀ᵗ V ds` has a finite mean, for a square-integrable start. -/
+/-- The integral `∫₀ᵗ V ds` has a finite mean, for a square-integrable start. The second moment is a
+convenience: it bounds the maximum of `V`, and with it the integral. -/
 theorem integrable_driftPath (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) {t : ℝ≥0} (ht : t ≤ T) :
     Integrable (driftPath V t) μ := by

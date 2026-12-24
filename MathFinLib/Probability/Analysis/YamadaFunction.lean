@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -32,8 +33,8 @@ at zero.
 
 * `exists_isYamadaFunction`: there is one for all `b, ε > 0`.
 * `IsYamadaFunction.max_le`: `max x 0 ≤ b + φ x`.
-* `IsYamadaFunction.exists_abs_deriv2_le`, `IsYamadaFunction.uniformContinuous_deriv2`: the second
-  derivative is bounded and uniformly continuous.
+* `IsYamadaFunction.exists_abs_deriv2_le`: the second derivative is bounded.
+* `IsYamadaFunction.deriv2_mul_sq_le`: `|φ''(x)| x² ≤ ε b`.
 
 ## References
 
@@ -57,16 +58,24 @@ of `(0, ∞)` and is at most `ε / |x|`. -/
 structure IsYamadaFunction (φ : ℝ → ℝ) (b ε : ℝ) : Prop where
   contDiff : ContDiff ℝ 2 φ
   eq_zero : ∀ x ≤ 0, φ x = 0
-  nonneg : ∀ x, 0 ≤ φ x
   sub_le : ∀ x, x - b ≤ φ x
   deriv_mem : ∀ x, deriv φ x ∈ Icc (0 : ℝ) 1
-  deriv_eq_zero : ∀ x ≤ 0, deriv φ x = 0
   deriv2_eq_zero : ∃ a > 0, ∀ x ∉ Icc a b, deriv (deriv φ) x = 0
   deriv2_mul_le : ∀ x, |deriv (deriv φ) x| * |x| ≤ ε
 
 namespace IsYamadaFunction
 
 variable {φ : ℝ → ℝ} {b ε : ℝ}
+
+theorem nonneg (h : IsYamadaFunction φ b ε) (x : ℝ) : 0 ≤ φ x := by
+  rcases le_total x 0 with hx | hx
+  · exact (h.eq_zero x hx).ge
+  · exact (h.eq_zero 0 le_rfl).ge.trans (monotone_of_deriv_nonneg
+      (h.contDiff.differentiable two_ne_zero) (fun y ↦ (h.deriv_mem y).1) hx)
+
+/-- A Yamada function is least on `(-∞, 0]`, so its slope vanishes there. -/
+theorem deriv_eq_zero (h : IsYamadaFunction φ b ε) (x : ℝ) (hx : x ≤ 0) : deriv φ x = 0 :=
+  IsLocalMin.deriv_eq_zero (Eventually.of_forall fun y ↦ (h.eq_zero x hx).trans_le (h.nonneg y))
 
 theorem max_le (h : IsYamadaFunction φ b ε) (x : ℝ) : max x 0 ≤ b + φ x := by
   have h0 := h.sub_le 0
@@ -90,9 +99,20 @@ theorem exists_abs_deriv2_le (h : IsYamadaFunction φ b ε) :
     ∃ M, ∀ x, |deriv (deriv φ) x| ≤ M :=
   h.continuous_deriv2.bounded_above_of_compact_support h.hasCompactSupport_deriv2
 
-theorem uniformContinuous_deriv2 (h : IsYamadaFunction φ b ε) :
-    UniformContinuous (deriv (deriv φ)) :=
-  h.hasCompactSupport_deriv2.uniformContinuous_of_continuous h.continuous_deriv2
+/-- The second derivative vanishes beyond `b`, so against `x²` it is even smaller than against
+`|x|`. -/
+theorem deriv2_mul_sq_le (h : IsYamadaFunction φ b ε) (hb : 0 ≤ b) (x : ℝ) :
+    |deriv (deriv φ) x| * x ^ 2 ≤ ε * b := by
+  obtain ⟨a, ha, h1⟩ := h.deriv2_eq_zero
+  have hε : 0 ≤ ε := (mul_nonneg (abs_nonneg _) (abs_nonneg _)).trans (h.deriv2_mul_le 0)
+  by_cases hx : x ∈ Icc a b
+  · have hx0 : 0 < x := ha.trans_le hx.1
+    have h2 := h.deriv2_mul_le x
+    rw [abs_of_pos hx0] at h2
+    calc |deriv (deriv φ) x| * x ^ 2 = |deriv (deriv φ) x| * x * x := by ring
+      _ ≤ ε * b := mul_le_mul h2 hx.2 hx0.le hε
+  · rw [h1 x hx, abs_zero, zero_mul]
+    exact mul_nonneg hε hb
 
 end IsYamadaFunction
 
@@ -184,7 +204,7 @@ theorem exists_isYamadaFunction {b ε : ℝ} (hb : 0 < b) (hε : 0 < ε) :
     rcases le_total x 0 with hx | hx
     · exact (hφ0 x hx).ge
     · exact intervalIntegral.integral_nonneg hx fun t _ ↦ (hψn t).1
-  refine ⟨φ, ⟨?_, hφ0, hφn, fun x ↦ ?_, fun x ↦ hφ' ▸ hψn x, fun x hx ↦ ?_,
+  refine ⟨φ, ⟨?_, hφ0, fun x ↦ ?_, fun x ↦ hφ' ▸ hψn x,
     ⟨a, ha, fun x hx ↦ hφ' ▸ hd0 x hx⟩, fun x ↦ hφ' ▸ hd x⟩⟩
   · rw [show (2 : WithTop ℕ∞) = 1 + 1 by norm_num, contDiff_succ_iff_deriv]
     exact ⟨fun x ↦ (hφ x).differentiableAt, by norm_num, hφ' ▸ hψc⟩
@@ -197,7 +217,5 @@ theorem exists_isYamadaFunction {b ε : ℝ} (hb : 0 < b) (hε : 0 < ε) :
       have h2 : φ b + ∫ t in b..x, ψ t = φ x :=
         intervalIntegral.integral_add_adjacent_intervals (hψi 0 b) (hψi b x)
       linarith [hφn b]
-  · rw [hφ']
-    exact hψ0 x (hx.trans ha.le)
 
 end MathFinLib

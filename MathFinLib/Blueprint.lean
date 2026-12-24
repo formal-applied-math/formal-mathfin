@@ -1555,8 +1555,8 @@ attribute [blueprint "thm:self-financing-numeraire-invariance"
 attribute [blueprint "thm:gbm-sde-solution"
   (title := "Geometric Brownian motion is the solution of its equation")
   (uses := ["def:sde-weak-solution"])
-  (statement := /-- For a Brownian motion $B$ with continuous paths, for any filtration, any horizon
-  $T$ and any reals $S_0$, $r$, $\sigma$, the path
+  (statement := /-- For any filtration, any Brownian motion $B$ of that filtration with continuous
+  paths, any horizon $T$ and any reals $S_0$, $r$, $\sigma$, the path
   $S_t = S_0\exp((r - \sigma^2/2)t + \sigma B_t)$ solves $dX = rX\,dt + \sigma X\,dB$, $X_0 = S_0$,
   on $[0,T]$, and every process with that Itô differential and that start is indistinguishable from
   it on $[0,T]$. No moment is assumed of the competitor. -/)]
@@ -5866,12 +5866,13 @@ attribute [blueprint "thm:sde-holder-solution"
   (uses := ["thm:sde-lipschitz-solution"])
   (statement := /-- Let the state be real, let $b(t,x)$ and $\sigma_j(t,x)$ be jointly measurable
   and, on each $[0,T]$, let $b$ be Lipschitz in $x$ uniformly in $t$, let
-  $\sum_j(\sigma_j(t,x)-\sigma_j(t,y))^2\le A|x-y|$, and let both be bounded at $x=0$. On a
-  filtration that contains the null sets at time zero, from any random start that is measurable at
+  $\sum_j(\sigma_j(t,x)-\sigma_j(t,y))^2\le A(|x-y|+|x-y|^2)$, and let both be bounded at $x=0$. On
+  a filtration that contains the null sets at time zero, from any random start that is measurable at
   time zero, $dX = b(t,X)\,dt + \sum_j\sigma_j(t,X)\,dB^j$ has a continuous adapted solution on
   $[0,\infty)$, and any two agree almost surely at all times. Uniqueness is the theorem of Yamada
-  and Watanabe for the exponent $1/2$. The square-root diffusion of Cox, Ingersoll and Ross is a
-  case, and it stays nonnegative from a nonnegative start when $\kappa\theta\ge0$
+  and Watanabe for the exponent $1/2$. Lipschitz coefficients are a case. The
+  square-root diffusion of Cox, Ingersoll and Ross is another, and it stays nonnegative from a
+  nonnegative start when $\kappa\theta\ge0$
   (`exists_isSquareRootDiffusion`, `IsSquareRootDiffusion.ae_forall_nonneg`). -/)]
   MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE
 
@@ -6051,8 +6052,9 @@ attribute [blueprint "thm:discounted-pricing-equation-martingale"
   (title := "The Feynman–Kac formula along an Itô process")
   (uses := ["thm:discounted-pricing-equation"])
   (statement := /-- In `thm:discounted-pricing-equation` ask for the derivatives of $u$ and for the
-  equation before the horizon $T$ only, let $u(t,X_t)$ tend to $u(T,X_T)$ as $t$ increases to $T$,
-  and let one integrable variable dominate $|e^{-\int_0^t\rho\,ds}u(t,X_t)|$ for all $t\le T$. Then
+  equation before the horizon $T$ only. Let $u(t,X_t)$ be $\mathcal F_t$-measurable for $t\le T$ and
+  tend to $u(T,X_T)$ as $t$ increases to $T$, and let one integrable variable dominate
+  $|e^{-\int_0^t\rho\,ds}u(t,X_t)|$ for all $t\le T$. Then
   $E[e^{-\int_0^T\rho\,ds}u(T,X_T)\mid\mathcal F_t] = e^{-\int_0^t\rho\,ds}u(t,X_t)$ for $t\le T$.
   The payoff may have a kink, and the filtration need not contain the null sets. It is the
   verification direction: $u$ is given. The coefficients and the rate are processes, so the solution

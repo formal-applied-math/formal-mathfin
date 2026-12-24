@@ -154,10 +154,7 @@ theorem measurable_variance (h : IsHestonState hB T p x₀ v₀ X V) (t : ℝ≥
 `(ξ, 0)`. -/
 theorem isSquareRootDiffusion (h : IsHestonState hB T p x₀ v₀ X V) :
     IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun _ ↦ v₀) V where
-  adapted t := by
-    have h1 := h.measurable_variance t
-    let : MeasurableSpace Ω := ℱ t
-    exact (Measurable.of_eval fun _ ↦ h1).stronglyMeasurable
+  adapted t := (measurable_fun_unit (h.measurable_variance t)).stronglyMeasurable
   continuous ω := continuous_pi fun _ ↦ (continuous_apply 1).comp (IsSDESolution.continuous h ω)
   drift _ := IsSDESolution.drift h 1
   diffusion _ := IsSDESolution.diffusion h 1

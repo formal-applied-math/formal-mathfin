@@ -79,9 +79,14 @@ theorem lipschitzWith_unit [PseudoMetricSpace E] {f : ℝ → E} (hf : Lipschitz
     (hf.dist_le_mul _ _).trans
       (mul_le_mul_of_nonneg_left (dist_le_pi_dist x z ()) K.coe_nonneg)
 
-/-- A constant function on a point has the norm of its value. -/
-theorem enorm_unit_const (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
-  rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
+/-- A state with one coordinate has the norm of its coordinate. -/
+theorem enorm_unit (x : Unit → ℝ) : ‖x‖ₑ = ‖x ()‖ₑ := by
+  rw [← ofReal_norm, ← ofReal_norm]
+  exact congrArg ENNReal.ofReal (pi_norm_const (ι := Unit) (x ()))
+
+/-- A real random variable, read as a state with one coordinate. The `σ`-algebra is any. -/
+theorem measurable_fun_unit {α : Type*} {m : MeasurableSpace α} {y : α → ℝ} (hy : Measurable y) :
+    Measurable fun a (_ : Unit) ↦ y a := .of_eval fun _ ↦ hy
 
 variable {J : Type*} [Fintype J]
 
@@ -191,7 +196,7 @@ theorem ae_forall_eq_of_lipschitzWith (hBc : ∀ j ω, Continuous fun t ↦ B j 
     (hb : ∀ t ≤ T, LipschitzWith K (b t)) (hσ : ∀ t ≤ T, LipschitzWith K (σ t))
     (hX : IsScalarSDESolution hB b σ T y X) (hY : IsScalarSDESolution hB b σ T y' Y)
     (h : y =ᵐ[μ] y') : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω :=
-  (IsSDESolution.indistinguishable hBc (fun t ht ↦ lipschitzWith_unit (hb t ht))
+  (IsSDESolution.ae_forall_eq_of_lipschitzWith hBc (fun t ht ↦ lipschitzWith_unit (hb t ht))
     (fun t ht ↦ lipschitzWith_unit (hσ t ht)) hX hY (h.mono fun _ h1 ↦ funext fun _ ↦ h1)).mono
       fun _ h1 t ht ↦ congrFun (h1 t ht) ()
 
@@ -201,7 +206,7 @@ theorem lintegral_iSup_sq_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
       (fun t x _ ↦ σ t (x ())) T K)
     (h : IsScalarSDESolution hB b σ T y X) :
     ∫⁻ ω, (⨆ t ≤ T, ‖X t ω‖ₑ) ^ 2 ∂μ ≤ sdeConst Unit J T K * (∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ + 1) := by
-  simpa only [enorm_unit_const] using IsSDESolution.lintegral_iSup_sq_le hBc hc h
+  simpa only [enorm_unit] using IsSDESolution.lintegral_iSup_sq_le hBc hc h
 
 end IsScalarSDESolution
 
@@ -240,18 +245,17 @@ theorem LipschitzCoeff.exists_unique_isScalarSDESolution
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
     ∃ X, IsScalarSDESolution hB b σ T y X ∧
       ∀ Y, IsScalarSDESolution hB b σ T y Y → ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω := by
-  have hy' : Measurable[ℱ 0] fun ω (_ : Unit) ↦ y ω := by
-    let : MeasurableSpace Ω := ℱ 0
-    exact Measurable.of_eval fun _ ↦ hy
-  obtain ⟨X, hX⟩ := hc.exists_isSDESolution h0 hB hBc hy'
-  exact ⟨fun t ω ↦ X t ω (), hX, fun Y hY ↦ (IsSDESolution.indistinguishable hBc hc.lipschitz_drift
-    hc.lipschitz_diffusion hY hX .rfl).mono fun _ h t ht ↦ congrFun (h t ht) ()⟩
+  obtain ⟨X, hX⟩ := hc.exists_isSDESolution h0 hB hBc (measurable_fun_unit hy)
+  exact ⟨fun t ω ↦ X t ω (), hX, fun Y hY ↦
+    (IsSDESolution.ae_forall_eq_of_lipschitzWith hBc hc.lipschitz_drift hc.lipschitz_diffusion hY hX
+      .rfl).mono fun _ h t ht ↦ congrFun (h t ht) ()⟩
 
 /-- **Existence and uniqueness for the equation with one Brownian motion**, in the usual form. Let
 `|b(t, x) - b(t, z)| + |σ(t, x) - σ(t, z)| ≤ K |x - z|` and `|b(t, x)| + |σ(t, x)| ≤ K (1 + |x|)` on
 `[0, T]`, and let the start `y` be known at time zero with a second moment. Then
 `dX = b(t, X) dt + σ(t, X) dB`, `X₀ = y`, has a solution whose maximum over `[0, T]` has a second
-moment, and every solution agrees with it on `[0, T]`, almost surely. -/
+moment, and every solution agrees with it on `[0, T]`, almost surely. The growth condition is the
+textbook one; it follows from its case `x = 0`, which is all the proof uses. -/
 theorem exists_unique_isScalarSDESolution_of_abs_le {b σ : ℝ≥0 → ℝ → ℝ} {B : ℝ≥0 → Ω → ℝ}
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hb : Measurable (Function.uncurry b))
@@ -278,10 +282,7 @@ theorem IsLipschitzCoeff.exists_isScalarSDESolution
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
     ∃ X, ∀ T, IsScalarSDESolution hB b σ T y X := by
-  have hy' : Measurable[ℱ 0] fun ω (_ : Unit) ↦ y ω := by
-    let : MeasurableSpace Ω := ℱ 0
-    exact Measurable.of_eval fun _ ↦ hy
-  obtain ⟨X, hX, hXy⟩ := hc.exists_solvesSDE h0 hB hBc hy'
+  obtain ⟨X, hX, hXy⟩ := hc.exists_solvesSDE h0 hB hBc (measurable_fun_unit hy)
   exact ⟨_, hX.isScalarSDESolution hBc hXy⟩
 
 end MathFinLib.FilteredIto

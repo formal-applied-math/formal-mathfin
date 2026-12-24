@@ -16,29 +16,29 @@ Let `dX = a dt + ∑ⱼ σⱼ dBʲ` and `dY = b dt + ∑ⱼ τⱼ dBʲ` on `[0, 
 Brownian motions, with `X₀ ≤ Y₀`. If at the times at which `X > Y`
 
 * the drifts satisfy `a - b ≤ K (X - Y)`, and
-* the noise coefficients satisfy `∑ⱼ (σⱼ - τⱼ)² ≤ A (X - Y)`,
+* the noise coefficients satisfy `∑ⱼ (σⱼ - τⱼ)² ≤ A ((X - Y) + (X - Y)²)`,
 
 then `X ≤ Y` on `[0, T]`, almost surely. The coefficients are only predictable and integrable along
 the paths, no moment is assumed, and nothing is asked at the times at which `X ≤ Y`.
 
-For two equations with one diffusion coefficient `σ` the second condition says that `σ` is Hölder
-continuous with the exponent `1/2` in the state, as `σ(x) = ξ √x⁺`. So the theorem compares the
-solutions of two equations with ordered drifts. With equal drifts it is Yamada and Watanabe's
-theorem that the solution is unique, and with the constant solution `0` on one side it keeps the
-other nonnegative.
+For two equations with one diffusion coefficient `σ` the second condition holds if `σ` is Lipschitz
+in the state, and also if it is Hölder continuous with the exponent `1/2`, as `σ(x) = ξ √x⁺`. So the
+theorem compares the solutions of two equations with ordered drifts. With equal drifts it is Yamada
+and Watanabe's theorem that the solution is unique, and with the constant solution `0` on one side
+it keeps the other nonnegative.
 
 The proof applies a Yamada function `φ` to `D = X - Y`. It is a `C²` function close to `x ↦ x⁺` with
-`φ''(x) |x| ≤ ε`. The noise part of the drift of `φ(D)` is then of order `ε`, and `φ(D)` is at most
-its own integral, a small constant and a local martingale. A Gronwall lemma for such processes
-bounds the mean of `D⁺`.
+`φ''(x) |x| ≤ ε`, and `φ''(x) = 0` beyond a small `b`. The noise part of the drift of `φ(D)` is then
+of order `ε`, and `φ(D)` is at most its own integral, a small constant and a local martingale. A
+Gronwall lemma for such processes bounds the mean of `D⁺`.
 
 ## Main results
 
 * `lintegral_ofReal_le_mul_exp_of_isLocalMartingale`: if `0 ≤ Y_t ≤ a + K ∫₀ᵗ Y ds + M_t` for a
   continuous local martingale `M` from `0`, then `E Y_t ≤ a e^{K t}`.
 * `HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction`: the mean of `D⁺` when
-  `∑ⱼ γⱼ² ≤ A D + c` for the noise coefficients `γⱼ` of `D`. The constant `c` lets the coefficients
-  of two equations differ, which is what the construction of a solution needs.
+  `∑ⱼ γⱼ² ≤ A (D + D²) + c` for the noise coefficients `γⱼ` of `D`. The constant `c` lets the
+  coefficients of two equations differ, which is what the construction of a solution needs.
 * `HasItoDifferential.exists_forall_lintegral_ofReal_le`: that mean is small when `c` is, whatever
   the process.
 * `HasItoDifferential.ae_forall_nonpos`: with `c = 0` the process `D` stays at or below zero.
@@ -140,7 +140,7 @@ theorem lintegral_ofReal_le_mul_exp_of_isLocalMartingale {Y M : ℝ≥0 → Ω �
       ∫⁻ ω, ENNReal.ofReal (Z n t ω) ∂μ ≤ a * ENNReal.ofReal (Real.exp (K * t)) := by
     have hm : Measurable (Function.uncurry fun (r : ℝ≥0) (ω : Ω) ↦ ENNReal.ofReal (Z n r ω)) :=
       ENNReal.measurable_ofReal.comp (hZm n)
-    refine le_mul_exp_of_le_add_lintegral (T := T)
+    refine Volterra.le_mul_exp_of_le_add_lintegral (T := T)
       (M := ENNReal.ofReal ((a + ((n + 1 : ℕ) : ℝ)) * Real.exp (K * T)))
       (u := fun r ↦ ∫⁻ ω, ENNReal.ofReal (Z n r ω) ∂μ) hm.lintegral_prod_right'
       ENNReal.ofReal_ne_top (fun r hr ↦ ?_) (fun r hr ↦ ?_) ht
@@ -178,17 +178,18 @@ section Estimate
 variable {hB : IsBrownianFamily B ℱ μ} {D β : ℝ≥0 → Ω → ℝ} {γ : J → ℝ≥0 → Ω → ℝ} {K A c : ℝ≥0}
 
 /-- **Yamada's estimate.** Let `dD = β dt + ∑ⱼ γⱼ dBʲ` on `[0, T]` with `D₀ ≤ 0`. At the times at
-which `D > 0` let `β ≤ K D` and `∑ⱼ γⱼ² ≤ A D + c`. For a Yamada function with the parameters `b`
-and `ε`, whose second derivative is at most `L`,
-`E D_t⁺ ≤ b + (K b + (A ε + c L) / 2) T e^{K t}` for `t ≤ T`. -/
+which `D > 0` let `β ≤ K D` and `∑ⱼ γⱼ² ≤ A (D + D²) + c`. For a Yamada function with the parameters
+`b` and `ε`, whose second derivative is at most `L`,
+`E D_t⁺ ≤ b + (K b + (A (ε + ε b) + c L) / 2) T e^{K t}` for `t ≤ T`. -/
 theorem HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hD : HasItoDifferential hB T D β γ)
     (hD0 : ∀ᵐ ω ∂μ, D 0 ω ≤ 0)
     (hβ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → β s ω ≤ K * D s ω)
-    (hγ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * D s ω + c)
+    (hγ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+      0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * (D s ω + D s ω ^ 2) + c)
     {φ : ℝ → ℝ} {b ε L : ℝ≥0} (hφ : IsYamadaFunction φ b ε)
     (hL : ∀ x, |deriv (deriv φ) x| ≤ L) {t : ℝ≥0} (ht : t ≤ T) :
-    ∫⁻ ω, ENNReal.ofReal (D t ω) ∂μ ≤ b + ((K * b + (A * ε + c * L) / 2) * T : ℝ≥0)
+    ∫⁻ ω, ENNReal.ofReal (D t ω) ∂μ ≤ b + ((K * b + (A * (ε + ε * b) + c * L) / 2) * T : ℝ≥0)
       * ENNReal.ofReal (Real.exp (K * t)) := by
   obtain ⟨Z, hZa, hZc, hZe⟩ := hD.exists_version hBc h0
   have hφc : Continuous φ := hφ.contDiff.continuous
@@ -200,8 +201,8 @@ theorem HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction (h0 : nullsAl
     filter_upwards [he] with ω h1
     exact (memLp_one_iff_integrable.1 (hv ω)).congr h1
   obtain ⟨M, hM, hMa, hMc, hM0, -, hMe⟩ := hY.exists_isLocalMartingale h0 hBc
-  let C : ℝ≥0 := K * b + (A * ε + c * L) / 2
-  have hC : (C : ℝ) = K * b + (A * ε + c * L) / 2 := by simp [C]
+  let C : ℝ≥0 := K * b + (A * (ε + ε * b) + c * L) / 2
+  have hC : (C : ℝ) = K * b + (A * (ε + ε * b) + c * L) / 2 := by simp [C]
   -- the drift of `φ(D)`
   have hdrift : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, deriv φ (D s ω) * β s ω
       + (1 / 2) * (deriv (deriv φ) (D s ω) * ∑ j, γ j s ω * γ j s ω) ≤ K * φ (D s ω) + C := by
@@ -219,16 +220,18 @@ theorem HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction (h0 : nullsAl
       (mul_le_mul_of_nonneg_left (h3 h5) h6).trans
         ((mul_le_of_le_one_left (mul_nonneg K.coe_nonneg h5.le) h7).trans
           (mul_le_mul_of_nonneg_left (by linarith) K.coe_nonneg))
-    have h11 : deriv (deriv φ) (D s ω) * ∑ j, γ j s ω * γ j s ω ≤ A * ε + c * L := by
+    have h11 : deriv (deriv φ) (D s ω) * ∑ j, γ j s ω * γ j s ω ≤ A * (ε + ε * b) + c * L := by
       simp only [← sq]
       calc deriv (deriv φ) (D s ω) * ∑ j, γ j s ω ^ 2
-          ≤ |deriv (deriv φ) (D s ω)| * (A * D s ω + c) :=
+          ≤ |deriv (deriv φ) (D s ω)| * (A * (D s ω + D s ω ^ 2) + c) :=
             (mul_le_mul_of_nonneg_right (le_abs_self _)
               (Finset.sum_nonneg fun j _ ↦ sq_nonneg _)).trans
                 (mul_le_mul_of_nonneg_left (h4 h5) (abs_nonneg _))
-        _ = A * (|deriv (deriv φ) (D s ω)| * D s ω) + c * |deriv (deriv φ) (D s ω)| := by ring
-        _ ≤ A * ε + c * L := add_le_add (mul_le_mul_of_nonneg_left h9 A.coe_nonneg)
-            (mul_le_mul_of_nonneg_left (hL _) c.coe_nonneg)
+        _ = A * (|deriv (deriv φ) (D s ω)| * D s ω + |deriv (deriv φ) (D s ω)| * D s ω ^ 2)
+            + c * |deriv (deriv φ) (D s ω)| := by ring
+        _ ≤ A * (ε + ε * b) + c * L := add_le_add
+            (mul_le_mul_of_nonneg_left (add_le_add h9 (hφ.deriv2_mul_sq_le b.coe_nonneg _))
+              A.coe_nonneg) (mul_le_mul_of_nonneg_left (hL _) c.coe_nonneg)
     rw [hC]
     linarith
   have hφZ : ∀ᵐ ω ∂μ, ∀ t ≤ T, φ (Z t ω)
@@ -274,7 +277,7 @@ theorem HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction (h0 : nullsAl
 
 /-- **The estimate survives a small error in the noise.** On a fixed horizon and for fixed constants
 `K` and `A` there is, for each `δ > 0`, a `c > 0` with this property. If `dD = β dt + ∑ⱼ γⱼ dBʲ`
-with `D₀ ≤ 0`, and `β ≤ K D` and `∑ⱼ γⱼ² ≤ A D + c` at the times at which `D > 0`, then
+with `D₀ ≤ 0`, and `β ≤ K D` and `∑ⱼ γⱼ² ≤ A (D + D²) + c` at the times at which `D > 0`, then
 `E D_t⁺ ≤ δ` for all `t ≤ T`. The number `c` does not depend on the process. -/
 theorem HasItoDifferential.exists_forall_lintegral_ofReal_le (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T K A : ℝ≥0)
@@ -282,14 +285,18 @@ theorem HasItoDifferential.exists_forall_lintegral_ofReal_le (h0 : nullsAlg mΩ 
     ∃ c : ℝ≥0, 0 < c ∧ ∀ {D β : ℝ≥0 → Ω → ℝ} {γ : J → ℝ≥0 → Ω → ℝ},
       HasItoDifferential hB T D β γ → (∀ᵐ ω ∂μ, D 0 ω ≤ 0) →
       (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → β s ω ≤ K * D s ω) →
-      (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * D s ω + c) →
+      (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+        0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * (D s ω + D s ω ^ 2) + c) →
       ∀ t ≤ T, ∫⁻ ω, ENNReal.ofReal (D t ω) ∂μ ≤ δ := by
   let R : ℝ≥0∞ := 1 + ((K + A / 2 + 1 / 2) * T : ℝ≥0) * ENNReal.ofReal (Real.exp (K * T))
   have hR : R ≠ ∞ := by
     simp only [R]
     finiteness
   obtain ⟨η, hη, hlt⟩ := ENNReal.exists_nnreal_pos_mul_lt hR hδ
-  obtain ⟨φ, hφ⟩ := exists_isYamadaFunction (NNReal.coe_pos.2 hη) (NNReal.coe_pos.2 hη)
+  obtain ⟨ε, hε, hεη⟩ : ∃ ε : ℝ≥0, 0 < ε ∧ ε + ε * η = η :=
+    ⟨η / (1 + η), div_pos hη (by positivity), by
+      rw [← mul_one_add, div_mul_cancel₀ _ (by positivity)]⟩
+  obtain ⟨φ, hφ⟩ := exists_isYamadaFunction (NNReal.coe_pos.2 hη) (NNReal.coe_pos.2 hε)
   obtain ⟨L, hL⟩ := hφ.exists_abs_deriv2_le
   let l : ℝ≥0 := L.toNNReal + 1
   have hl : 0 < l := zero_lt_one.trans_le le_add_self
@@ -298,8 +305,9 @@ theorem HasItoDifferential.exists_forall_lintegral_ofReal_le (h0 : nullsAlg mΩ 
   refine ⟨η / l, div_pos hη hl, fun hD hD0 hβ hγ t ht ↦ ?_⟩
   refine (hD.lintegral_ofReal_le_of_isYamadaFunction h0 hBc hD0 hβ hγ hφ hLl ht).trans
     (le_trans ?_ hlt.le)
-  have h2 : (K * η + (A * η + η / l * l) / 2) * T = η * ((K + A / 2 + 1 / 2) * T) := by
-    rw [div_mul_cancel₀ _ hl.ne']
+  have h2 : (K * η + (A * (ε + ε * η) + η / l * l) / 2) * T
+      = η * ((K + A / 2 + 1 / 2) * T) := by
+    rw [hεη, div_mul_cancel₀ _ hl.ne']
     ring
   have h3 : ENNReal.ofReal (Real.exp (K * t)) ≤ ENNReal.ofReal (Real.exp (K * T)) :=
     ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2
@@ -311,12 +319,13 @@ theorem HasItoDifferential.exists_forall_lintegral_ofReal_le (h0 : nullsAlg mΩ 
   ring
 
 /-- **A process that is pushed back at zero stays at or below zero.** Let `dD = β dt + ∑ⱼ γⱼ dBʲ`
-on `[0, T]` with `D₀ ≤ 0`, and at the times at which `D > 0` let `β ≤ K D` and `∑ⱼ γⱼ² ≤ A D`. Then
-`D ≤ 0` on `[0, T]`, almost surely. -/
+on `[0, T]` with `D₀ ≤ 0`, and at the times at which `D > 0` let `β ≤ K D` and
+`∑ⱼ γⱼ² ≤ A (D + D²)`. Then `D ≤ 0` on `[0, T]`, almost surely. -/
 theorem HasItoDifferential.ae_forall_nonpos (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hD : HasItoDifferential hB T D β γ) (hD0 : ∀ᵐ ω ∂μ, D 0 ω ≤ 0)
     (hβ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → β s ω ≤ K * D s ω)
-    (hγ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * D s ω) :
+    (hγ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+      0 < D s ω → ∑ j, γ j s ω ^ 2 ≤ A * (D s ω + D s ω ^ 2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, D t ω ≤ 0 := by
   have h0 : nullsAlg mΩ μ ≤ ItoLocalMartingale.nullAugmentation ℱ μ 0 := le_sup_right
   have hD' := hD.nullAugmentation hBc
@@ -358,52 +367,20 @@ variable {hB : IsBrownianFamily B ℱ μ} {X Y a b : ℝ≥0 → Ω → ℝ} {σ
 
 /-- **The comparison theorem.** Let `dX = a dt + ∑ⱼ σⱼ dBʲ` and `dY = b dt + ∑ⱼ τⱼ dBʲ` on `[0, T]`
 with `X₀ ≤ Y₀`. If at the times at which `Y < X` the drifts satisfy `a - b ≤ K (X - Y)` and the
-noise coefficients `∑ⱼ (σⱼ - τⱼ)² ≤ A (X - Y)`, then `X ≤ Y` on `[0, T]`, almost surely. -/
+noise coefficients `∑ⱼ (σⱼ - τⱼ)² ≤ A ((X - Y) + (X - Y)²)`, then `X ≤ Y` on `[0, T]`, almost
+surely. -/
 theorem HasItoDifferential.ae_forall_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
     (hXY : ∀ᵐ ω ∂μ, X 0 ω ≤ Y 0 ω)
     (hab : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
       Y s ω < X s ω → a s ω - b s ω ≤ K * (X s ω - Y s ω))
     (hστ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
-      Y s ω < X s ω → ∑ j, (σ j s ω - τ j s ω) ^ 2 ≤ A * (X s ω - Y s ω)) :
+      Y s ω < X s ω → ∑ j, (σ j s ω - τ j s ω) ^ 2
+        ≤ A * ((X s ω - Y s ω) + (X s ω - Y s ω) ^ 2)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ≤ Y t ω := by
   simpa only [sub_nonpos] using (hX.sub hY hBc).ae_forall_nonpos (K := K) (A := A) hBc
     (by simpa only [sub_nonpos] using hXY) (by simpa only [sub_pos] using hab)
     (by simpa only [sub_pos] using hστ)
-
-/-- **Uniqueness by comparison.** Two Itô processes from one start are equal if at all times their
-drifts satisfy `(a - b) (X - Y) ≤ K (X - Y)²` and their noise coefficients
-`∑ⱼ (σⱼ - τⱼ)² ≤ A |X - Y|`. -/
-theorem HasItoDifferential.ae_forall_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
-    (hXY : ∀ᵐ ω ∂μ, X 0 ω = Y 0 ω)
-    (hab : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
-      (a s ω - b s ω) * (X s ω - Y s ω) ≤ K * (X s ω - Y s ω) ^ 2)
-    (hστ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
-      ∑ j, (σ j s ω - τ j s ω) ^ 2 ≤ A * |X s ω - Y s ω|) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
-  have h1 := hX.ae_forall_le (K := K) (A := A) hBc hY (hXY.mono fun _ h ↦ h.le)
-    (by
-      filter_upwards [hab] with ω h
-      filter_upwards [h] with s h2 h3
-      exact le_of_mul_le_mul_right (h2.trans_eq (by ring)) (sub_pos.2 h3))
-    (by
-      filter_upwards [hστ] with ω h
-      filter_upwards [h] with s h2 h3
-      rwa [abs_of_pos (sub_pos.2 h3)] at h2)
-  have h2 := hY.ae_forall_le (K := K) (A := A) hBc hX (hXY.mono fun _ h ↦ h.ge)
-    (by
-      filter_upwards [hab] with ω h
-      filter_upwards [h] with s h2 h3
-      have h4 : (b s ω - a s ω) * (Y s ω - X s ω) ≤ K * (Y s ω - X s ω) * (Y s ω - X s ω) := by
-        linarith
-      exact le_of_mul_le_mul_right h4 (sub_pos.2 h3))
-    (by
-      filter_upwards [hστ] with ω h
-      filter_upwards [h] with s h2 h3
-      rw [abs_sub_comm, abs_of_pos (sub_pos.2 h3)] at h2
-      exact (Finset.sum_congr rfl fun j _ ↦ sub_sq_comm _ _).trans_le h2)
-  filter_upwards [h1, h2] with ω h3 h4 t ht using (h3 t ht).antisymm (h4 t ht)
 
 end Comparison
 

@@ -148,6 +148,12 @@ theorem IsPicardStep.isSDESolution {hB : IsBrownianFamily B ℱ μ} (hc : PathIn
   filter_upwards [hXY, h] with ω h1 h2 t ht i
   rw [h1 t ht, h2 t ht i]
 
+omit [Fintype ι] in
+/-- A solution is the result of the Picard step from itself. -/
+theorem IsSDESolution.isPicardStep {hB : IsBrownianFamily B ℱ μ} (hX : IsSDESolution hB b σ T y X) :
+    IsPicardStep hB b σ T y X X :=
+  ⟨hX.diffusion, hX.equation⟩
+
 /-- **The difference of two Picard steps from the same start**, for two equations. It solves the
 integral equation from zero whose coefficients are the differences of the coefficients. -/
 theorem IsPicardStep.exists_sub_eq {hB : IsBrownianFamily B ℱ μ}

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -20,7 +20,9 @@ yield exceeds `r` by the spread
 `(B(T) v₀ − A(T)) / T`,
 
 in closed form and affine in the current intensity `v₀`. No condition keeps the intensity away from
-zero: the formula holds when `2κθ < ξ²` as well. The intensity is adapted to the history of the
+zero: the formula holds when `2κθ < ξ²` as well. The issuer survives `T` with the probability
+`exp(A(T) − B(T) v₀)` (`survival_eq`), so without recovery the bond is worth the riskless discount
+factor times the survival probability. The intensity is adapted to the history of the
 Brownian motion with the null sets added.
 -/
 
@@ -71,6 +73,18 @@ theorem exists_bondValue_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurab
     unitAt, mul_one, neg_add, Real.exp_add]
   exact (integral_fun_fst (μ := μ) (ν := expMeasure 1)
     fun ω ↦ Real.exp (-(r * T)) * Real.exp (-driftPath V T ω)).trans (by simp)
+
+/-- **The survival probability of the issuer** up to `T` is `exp(A(T) − B(T) v₀)`. With
+`exists_bondValue_eq` the value of the bond is `e^{−rT}` times this probability. -/
+theorem survival_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {κ θ ξ v₀ : ℝ} (hκθ : 0 ≤ κ * θ) (hξ : ξ ≠ 0)
+    (hv₀ : 0 ≤ v₀) {V : ℝ≥0 → Ω → ℝ}
+    (hV : ∀ T, IsSquareRootDiffusion (isBrownianFamily_natFiltration hB hBm).nullAugmentation κ θ
+      (fun _ ↦ ξ) T (fun _ ↦ v₀) V) (T : ℝ≥0) :
+    (μ.prod (expMeasure 1))
+        {q | (T : WithTop ℝ≥0) < defaultTime (fun t q ↦ driftPath V t q.1) Prod.snd q}
+      = ENNReal.ofReal (cirBondFormula κ θ ξ v₀ T) :=
+  cir_survival_prod (fun _ ↦ hBc) hκθ hv₀ hV (by simp) hξ T
 
 /-- **The credit spread** of such a bond, its yield less the short rate, is `(B(T) v₀ − A(T)) / T`:
 affine in the current intensity. -/

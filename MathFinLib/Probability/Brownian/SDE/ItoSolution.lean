@@ -11,8 +11,10 @@ public import MathFinLib.Probability.Brownian.SDE.WeakSolution
 /-!
 # Solutions of a stochastic differential equation as Itô processes
 
-`X` solves `dX = b(t, X) dt + σ(t, X) dB` on `[0, T]` exactly when it is continuous and adapted and
-each coordinate has the Itô differential that the equation prescribes. With this the rules for Itô
+For coefficients that can be integrated along continuous paths, `X` solves
+`dX = b(t, X) dt + σ(t, X) dB` on `[0, T]` from `y` exactly when it is continuous and adapted,
+starts from `y` almost surely, and each coordinate has the Itô differential that the equation
+prescribes. With this the rules for Itô
 differentials apply to solutions: Itô's formula, the product rule, comparison.
 
 ## Main results

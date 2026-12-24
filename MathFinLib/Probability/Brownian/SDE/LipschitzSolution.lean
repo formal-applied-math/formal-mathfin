@@ -254,7 +254,8 @@ theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nul
   choose K hK using hc
   exact exists_solvesSDE_of_forall_nat h0 hBc (fun T ↦ (hK T).pathIntegrableCoeff)
     (fun n ↦ (hK n).exists_isSDESolution h0 hB hBc hy) fun n _ _ hX hX' ↦
-      hX.indistinguishable hBc (hK n).lipschitz_drift (hK n).lipschitz_diffusion hX' .rfl
+      hX.ae_forall_eq_of_lipschitzWith hBc (hK n).lipschitz_drift (hK n).lipschitz_diffusion hX'
+        .rfl
 
 /-- **Existence from a point, on every path.** From a deterministic start the solution can be taken
 to start there on every path. The comparison theorems up to an exit time ask for such a solution
@@ -280,7 +281,8 @@ theorem IsLipschitzCoeff.exists_unique_solvesSDE (hc : IsLipschitzCoeff b σ)
       ∀ X', SolvesSDE hB b σ X' → (∀ᵐ ω ∂μ, X' ω 0 = y ω) → ∀ᵐ ω ∂μ, X' ω = X ω := by
   obtain ⟨X, hX, hXy⟩ := hc.exists_solvesSDE h0 hB hBc hy
   exact ⟨X, hX, hXy, fun X' hX' hX'y ↦
-    hc.solvesSDE_ae_eq hBc hX' hX (hXy.mp (hX'y.mono fun _ h' h ↦ h'.trans h.symm))⟩
+    hX'.ae_eq_of_lipschitzWith hBc hc.exists_lipschitzWith hX
+      (hXy.mp (hX'y.mono fun _ h' h ↦ h'.trans h.symm))⟩
 
 end Vector
 

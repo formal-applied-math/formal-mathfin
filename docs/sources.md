@@ -101,7 +101,8 @@ and what each took:
 Partly ported: the scalar reflected SDE at the zero floor with Lipschitz coefficients
 (`ReflectedLipschitzSDE`): Picard iteration through the Skorokhod map, with its 2-Lipschitz bound and
 Doob's inequality. Since 2026-12-24 it is on the library's estimates for Lipschitz equations
-(`IsPicardStep`), for any filtration and a random start.
+(`IsPicardStep`), on any filtration with the null sets at time zero and from a square-integrable
+start `y ≥ 0`.
 Not ported: the vector equation with floors and caps (`IntervalReflection`).
 
 ## Bilokon, *The Contract Is Not the Model* (2026)

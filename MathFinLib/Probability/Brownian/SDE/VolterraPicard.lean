@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Granville Gu
+Authors: Raphael Coelho, Granville Gu, axknxla
 -/
 module
 
@@ -25,6 +25,8 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
 * `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. If `u(t) ≤ A + C ∫₀ᵗ u` on
   `[0, T]` and `u` is integrable and bounded above there, then `u(t) ≤ A e^{C t}`.
+* `MathFinLib.Volterra.le_mul_exp_of_le_add_lintegral`: the same for functions with values in
+  `ℝ≥0∞`.
 * `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
 * `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
@@ -43,11 +45,11 @@ differential equation, MSC 60H10
 @[expose] public section
 
 open MeasureTheory Filter Topology
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace MathFinLib.Volterra
 
-open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
 
 /-- `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)` against `timeMeasure` (the Lebesgue measure on `ℝ≥0`). -/
@@ -124,6 +126,34 @@ theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (
   have hlim : Tendsto (fun n : ℕ ↦ M * ((C * t) ^ n / n.factorial)) atTop (𝓝 0) := by
     simpa using (FloorSemiring.tendsto_pow_div_factorial_atTop (C * (t : ℝ))).const_mul M
   exact sub_nonpos.1 (ge_of_tendsto' hlim fun n ↦ hv n t ht)
+
+/-- **Gronwall's inequality** for a bounded function with values in `ℝ≥0∞`, from the real one
+(`gronwall_timeMeasure`). -/
+theorem le_mul_exp_of_le_add_lintegral {u : ℝ≥0 → ℝ≥0∞} (hu : Measurable u) {a M : ℝ≥0∞}
+    (hM : M ≠ ∞) {c T : ℝ≥0} (huM : ∀ t ≤ T, u t ≤ M)
+    (h : ∀ t ≤ T, u t ≤ a + c * ∫⁻ r in Set.Ioc 0 t, u r ∂timeMeasure)
+    {t : ℝ≥0} (ht : t ≤ T) : u t ≤ a * ENNReal.ofReal (Real.exp (c * t)) := by
+  rcases eq_or_ne a ∞ with rfl | ha
+  · rw [ENNReal.top_mul (by simp [Real.exp_pos])]
+    exact le_top
+  have hfin (t : ℝ≥0) (ht : t ≤ T) : u t ≠ ∞ := ne_top_of_le_ne_top hM (huM t ht)
+  have hint (t : ℝ≥0) (ht : t ≤ T) : ∫⁻ r in Set.Ioc 0 t, u r ∂timeMeasure ≠ ∞ := by
+    refine ne_top_of_le_ne_top (b := M * ENNReal.ofReal t) (by finiteness) ?_
+    refine (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ huM r (hr.2.trans ht)).trans_eq ?_
+    rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero]
+  have h1 := gronwall_timeMeasure (u := fun t ↦ (u t).toReal) (A := a.toReal) (C := c)
+    (T := T) (M := M.toReal) ENNReal.toReal_nonneg c.coe_nonneg
+    (integrable_toReal_of_lintegral_ne_top hu.aemeasurable (hint T le_rfl))
+    (fun t ht ↦ ENNReal.toReal_mono hM (huM t ht)) (fun t ht ↦ by
+      rw [integral_toReal hu.aemeasurable (ae_restrict_of_forall_mem measurableSet_Ioc
+        fun r hr ↦ (hfin r (hr.2.trans ht)).lt_top)]
+      refine (ENNReal.toReal_mono (by finiteness [hint t ht]) (h t ht)).trans_eq ?_
+      rw [ENNReal.toReal_add ha (by finiteness [hint t ht]), ENNReal.toReal_mul,
+        ENNReal.coe_toReal])
+    t ht
+  rw [← ENNReal.ofReal_toReal (hfin t ht)]
+  refine (ENNReal.ofReal_le_ofReal h1).trans_eq ?_
+  rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal ha]
 
 section Picard
 
