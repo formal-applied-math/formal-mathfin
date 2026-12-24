@@ -33,12 +33,12 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 
 ## Main results
 
-* `le_mul_exp_of_le_add_lintegral_Ioc`: Gronwall's inequality backwards in time, for functions with
-  values in `ℝ≥0∞` and without a measurability condition.
 * `HasItoDifferential.lintegral_comp_add_eq`, `HasItoDifferential.lintegral_comp_add_le`: Itô's
   formula in the mean, and the inequality for a drift that is bounded on one side.
 * `HasItoDifferential.lintegral_sq_add_le`: the case of the square.
 * `HasItoDifferential.lintegral_runningSup_sq_le`: the second moment of the maximum.
+* `lintegral_sq_add_le_of_components`, `lintegral_runningSup_sq_le_of_components`: both estimates
+  for a system, in the maximum norms.
 * `exists_martingale_sum_localItoMod`: integrals of integrands that are square integrable in time
   and outcome are martingales.
 * `exists_localItoMod_eq_itoIntegralCLMT`: an `L²` Itô integral is the local integral of a process
@@ -54,8 +54,8 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 
 ## Tags
 
-Itô's formula, energy estimate, maximal inequality, Gronwall lemma, martingale, conditional
-expectation, MSC 60H05, MSC 60H10
+Itô's formula, energy estimate, maximal inequality, martingale, conditional expectation, MSC 60H05,
+MSC 60H10
 -/
 
 @[expose] public section
@@ -75,69 +75,6 @@ open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
-
-/-! ### Backward Gronwall inequality -/
-
-/-- Reversal of time on `[0, T]`. -/
-theorem setLIntegral_timeMeasure_sub_left (F : ℝ≥0 → ℝ≥0∞) {t : ℝ≥0} (ht : t ≤ T) :
-    ∫⁻ s in Ioc (T - t) T, F (T - s) ∂timeMeasure = ∫⁻ r in Ioc 0 t, F r ∂timeMeasure := by
-  have hreal (G : ℝ≥0 → ℝ≥0∞) (a b : ℝ≥0) :
-      ∫⁻ s in Ioc a b, G s ∂timeMeasure = ∫⁻ x in Ioc (a : ℝ) b, G x.toNNReal := by
-    have he : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
-      NNReal.isClosedEmbedding_coe.measurableEmbedding
-    have hp : ((↑) : ℝ≥0 → ℝ) ⁻¹' Ioc (a : ℝ) b = Ioc a b := by
-      ext x
-      simp
-    have hsub : Ioc (a : ℝ) b ⊆ range ((↑) : ℝ≥0 → ℝ) := fun x hx ↦
-      ⟨⟨x, a.coe_nonneg.trans hx.1.le⟩, rfl⟩
-    rw [← Measure.restrict_restrict_of_subset hsub, ← he.map_comap, he.restrict_map,
-      he.lintegral_map, hp]
-    simp only [Real.toNNReal_coe, timeMeasure]
-  have hpre : (fun x : ℝ ↦ (T : ℝ) - x) ⁻¹' Ico (0 : ℝ) t = Ioc ((T - t : ℝ≥0) : ℝ) T := by
-    rw [preimage_const_sub_Ico, NNReal.coe_sub ht, sub_zero]
-  have h1 : ∫⁻ x in Ioc (0 : ℝ) t, F x.toNNReal = ∫⁻ x in Ico (0 : ℝ) t, F x.toNNReal :=
-    setLIntegral_congr Ico_ae_eq_Ioc.symm
-  have h2 := (Measure.measurePreserving_sub_left (volume : Measure ℝ) (T : ℝ))
-    |>.setLIntegral_comp_preimage_emb (Homeomorph.subLeft (T : ℝ)).measurableEmbedding
-      (fun x ↦ F x.toNNReal) (Ico 0 t)
-  rw [hreal, hreal, NNReal.coe_zero, ← hpre, h1, ← h2]
-  refine setLIntegral_congr_fun (measurableSet_Ico.preimage (by fun_prop)) fun x hx ↦ ?_
-  rw [hpre] at hx
-  have hx0 : 0 ≤ x := (NNReal.coe_nonneg _).trans hx.1.le
-  congr 1
-  rw [NNReal.sub_def, Real.coe_toNNReal x hx0]
-
-/-- **Backward Gronwall inequality.** If `e t ≤ A + L ∫_t^T e` for `t ≤ T`, and the integral of `e`
-over `[0, T]` is finite, then `e t ≤ A exp (L T)` for `t ≤ T`. The function `e` need not be
-measurable. -/
-theorem le_mul_exp_of_le_add_lintegral_Ioc {e : ℝ≥0 → ℝ≥0∞} {A : ℝ≥0∞} {L : ℝ≥0}
-    (hfin : ∫⁻ s in Ioc 0 T, e s ∂timeMeasure ≠ ∞)
-    (h : ∀ t ≤ T, e t ≤ A + L * ∫⁻ s in Ioc t T, e s ∂timeMeasure) {t : ℝ≥0} (ht : t ≤ T) :
-    e t ≤ A * ENNReal.ofReal (Real.exp (L * T)) := by
-  rcases eq_or_ne A ∞ with rfl | hA
-  · rw [ENNReal.top_mul (by simp [Real.exp_pos])]
-    exact le_top
-  let u (r : ℝ≥0) : ℝ≥0∞ := A + L * ∫⁻ s in Ioc (T - r) T, e s ∂timeMeasure
-  have hu : Monotone u := fun r r' hr ↦ by
-    dsimp only [u]
-    gcongr
-  have hle (r : ℝ≥0) : ∫⁻ s in Ioc (T - r) T, e s ∂timeMeasure
-      ≤ ∫⁻ s in Ioc 0 T, e s ∂timeMeasure := lintegral_mono_set (Ioc_subset_Ioc_left zero_le)
-  have h1 := Volterra.le_mul_exp_of_le_add_lintegral hu.measurable (T := T) (a := A) (M := u T)
-    (c := L)
-    (ENNReal.add_ne_top.2 ⟨hA, ENNReal.mul_ne_top ENNReal.coe_ne_top
-      (ne_top_of_le_ne_top hfin (hle T))⟩) (fun r hr ↦ hu hr) (fun r hr ↦ by
-        dsimp only [u]
-        gcongr A + L * ?_
-        rw [← setLIntegral_timeMeasure_sub_left _ hr]
-        refine setLIntegral_mono' measurableSet_Ioc fun s hs ↦ ?_
-        rw [tsub_tsub_cancel_of_le hs.2]
-        exact h s hs.2) (tsub_le_self : T - t ≤ T)
-  refine ((h t ht).trans_eq ?_).trans (h1.trans ?_)
-  · dsimp only [u]
-    rw [tsub_tsub_cancel_of_le ht]
-  · gcongr
-    exact tsub_le_self
 
 /-! ### Measurability and size of the coefficients -/
 
@@ -642,6 +579,129 @@ theorem HasItoDifferential.lintegral_runningSup_sq_le (hBc : ∀ j ω, Continuou
         gcongr
         refine le_add_left (le_of_eq ?_)
         ring
+
+/-- **The maximum of a system of Itô processes in the mean square, from its value at the horizon.**
+If `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]` for `n` processes and `m` Brownian motions, then
+`E sup_{t ≤ T} |X_t|² ≤ n² (3 + 48 m) (E |X_T|² + E (∫₀ᵀ |a| dt)² + m E ∫₀ᵀ |σ|² dt)`, in the
+maximum norms. The Brownian motions and `X` have continuous paths, and the right side may be
+infinite. -/
+theorem lintegral_runningSup_sq_le_of_components {ι : Type*} [Fintype ι]
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X a : ℝ≥0 → Ω → ι → ℝ} {σ : ℝ≥0 → Ω → ι → J → ℝ}
+    (hX : ∀ i, HasItoDifferential hB T (fun t ω ↦ X t ω i) (fun t ω ↦ a t ω i)
+      fun j t ω ↦ σ t ω i j)
+    (hXm : ∀ t, Measurable (X t)) (hXc : ∀ ω, Continuous fun t ↦ X t ω) :
+    ∫⁻ ω, runningSup (fun s ↦ X s ω) T ^ 2 ∂μ
+      ≤ (Fintype.card ι ^ 2 * (3 + 48 * Fintype.card J) : ℝ≥0) * (∫⁻ ω, ‖X T ω‖ₑ ^ 2 ∂μ
+        + ∫⁻ ω, (∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure) ^ 2 ∂μ
+        + Fintype.card J * ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ) := by
+  have hn (x : ι → ℝ) (i : ι) : ‖x i‖ₑ ≤ ‖x‖ₑ := eNorm_le_iff_norm_le.2 (norm_le_pi_norm x i)
+  have hn' (x : ι → J → ℝ) (i : ι) (j : J) : ‖x i j‖ₑ ≤ ‖x‖ₑ :=
+    eNorm_le_iff_norm_le.2 ((norm_le_pi_norm _ j).trans (norm_le_pi_norm x i))
+  let S (i : ι) (ω : Ω) : ℝ≥0∞ := runningSup (fun s ↦ X s ω i) T
+  have hS (i : ι) : AEMeasurable (S i) μ := aemeasurable_runningSup
+    (fun s ↦ ((measurable_pi_apply i).comp (hXm s)).aestronglyMeasurable)
+    (ae_of_all _ fun ω ↦ ((continuous_apply i).comp (hXc ω)).continuousOn)
+  let R : ℝ≥0∞ := ∫⁻ ω, ‖X T ω‖ₑ ^ 2 ∂μ
+    + ∫⁻ ω, (∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure) ^ 2 ∂μ
+    + Fintype.card J * ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ
+  have hle (i : ι) : ∫⁻ ω, S i ω ^ 2 ∂μ ≤ (3 + 48 * Fintype.card J : ℝ≥0) * R := by
+    refine ((hX i).lintegral_runningSup_sq_le hBc).trans ?_
+    dsimp only [R]
+    gcongr with ω ω s
+    · exact hn _ i
+    · exact hn _ i
+    · refine (Finset.sum_le_card_nsmul _ _ _ fun j _ ↦ ?_).trans_eq
+        (by rw [nsmul_eq_mul, Finset.card_univ])
+      gcongr with ω s
+      exact hn' _ i j
+  calc ∫⁻ ω, runningSup (fun s ↦ X s ω) T ^ 2 ∂μ
+    _ ≤ ∫⁻ ω, Fintype.card ι * ∑ i, S i ω ^ 2 ∂μ := by
+      refine lintegral_mono fun ω ↦ ?_
+      refine (pow_le_pow_left₀ zero_le (runningSup_le fun s hs ↦ ?_) 2).trans
+        (sq_sum_le_card_mul Finset.univ fun i ↦ S i ω)
+      have h1 := pi_enorm_pow_le_sum (X s ω) one_ne_zero
+      simp only [pow_one] at h1
+      exact h1.trans (Finset.sum_le_sum fun i _ ↦ enorm_le_runningSup (fun s ↦ X s ω i) hs)
+    _ = Fintype.card ι * ∑ i, ∫⁻ ω, S i ω ^ 2 ∂μ := by
+      rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top _),
+        lintegral_finsetSum' _ fun i _ ↦ (hS i).pow_const 2]
+    _ ≤ Fintype.card ι * (Fintype.card ι * ((3 + 48 * Fintype.card J : ℝ≥0) * R)) := by
+      gcongr
+      exact (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hle i).trans_eq
+        (by rw [nsmul_eq_mul, Finset.card_univ])
+    _ = _ := by
+      push_cast
+      ring
+
+/-- **The square of a system of Itô processes in the mean**: if `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on
+`[0, T]` for `n` processes, then
+`E |X_t|² + E ∫_t^T |σ|² ds ≤ n (E |X_T|² + 2 E ∫_t^T |X| |a| ds)`, in the maximum norms. The
+filtration contains the null sets, `X` is adapted, the Brownian motions and `X` have continuous
+paths, `σ` is jointly measurable, and the maximum of `|X|`, the integral of `|a|` and `|σ|` have
+finite second moments, as in `HasItoDifferential.lintegral_sq_add_le`. -/
+theorem lintegral_sq_add_le_of_components {ι : Type*} [Fintype ι] (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X a : ℝ≥0 → Ω → ι → ℝ} {σ : ℝ≥0 → Ω → ι → J → ℝ}
+    (hX : ∀ i, HasItoDifferential hB T (fun t ω ↦ X t ω i) (fun t ω ↦ a t ω i)
+      fun j t ω ↦ σ t ω i j)
+    (hXa : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
+    (hσm : Measurable (Function.uncurry σ))
+    (hXs : ∫⁻ ω, runningSup (fun s ↦ X s ω) T ^ 2 ∂μ ≠ ∞)
+    (ha : ∫⁻ ω, (∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)
+    (hσ : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞) {t : ℝ≥0} (ht : t ≤ T) :
+    ∫⁻ ω, ‖X t ω‖ₑ ^ 2 ∂μ + ∫⁻ ω, ∫⁻ s in Ioc t T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ
+      ≤ Fintype.card ι * (∫⁻ ω, ‖X T ω‖ₑ ^ 2 ∂μ
+        + ∫⁻ ω, ∫⁻ s in Ioc t T, 2 * (‖X s ω‖ₑ * ‖a s ω‖ₑ) ∂timeMeasure ∂μ) := by
+  have hn (x : ι → ℝ) (i : ι) : ‖x i‖ₑ ≤ ‖x‖ₑ := eNorm_le_iff_norm_le.2 (norm_le_pi_norm x i)
+  have hn' (x : ι → J → ℝ) (i : ι) (j : J) : ‖x i j‖ₑ ≤ ‖x‖ₑ :=
+    eNorm_le_iff_norm_le.2 ((norm_le_pi_norm _ j).trans (norm_le_pi_norm x i))
+  have hle (i : ι) : ∫⁻ ω, ‖X t ω i‖ₑ ^ 2 ∂μ
+      + ∫⁻ ω, ∫⁻ s in Ioc t T, ∑ j, ‖σ s ω i j‖ₑ ^ 2 ∂timeMeasure ∂μ
+      ≤ ∫⁻ ω, ‖X T ω‖ₑ ^ 2 ∂μ
+        + ∫⁻ ω, ∫⁻ s in Ioc t T, 2 * (‖X s ω‖ₑ * ‖a s ω‖ₑ) ∂timeMeasure ∂μ := by
+    have h1 : ∫⁻ ω, runningSup (fun s ↦ X s ω i) T ^ 2 ∂μ ≠ ∞ := by
+      refine ne_top_of_le_ne_top hXs ?_
+      gcongr with ω
+      exact runningSup_le fun s hs ↦ (hn _ i).trans (enorm_le_runningSup (fun s ↦ X s ω) hs)
+    have h2 : ∫⁻ ω, (∫⁻ s in Ioc 0 T, ‖a s ω i‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞ := by
+      refine ne_top_of_le_ne_top ha ?_
+      gcongr with ω s
+      exact hn _ i
+    have h3 (j : J) : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω i j‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
+      refine ne_top_of_le_ne_top hσ ?_
+      gcongr with ω s
+      exact hn' _ i j
+    refine ((hX i).lintegral_sq_add_le h0 hBc
+      (fun s ↦ (measurable_pi_apply i).stronglyMeasurable.comp_measurable (hXa s).measurable)
+      (fun ω ↦ (continuous_apply i).comp (hXc ω)) h1 h2 h3 ht).trans ?_
+    gcongr with ω ω s
+    · exact hn _ i
+    · exact hn _ i
+    · exact hn _ i
+  have hm (i : ι) : Measurable fun ω ↦ ‖X t ω i‖ₑ ^ 2 :=
+    ((measurable_pi_apply i).comp ((hXa t).mono (ℱ.le t)).measurable).eNorm.pow_const 2
+  have hσi (i : ι) (j : J) : Measurable fun p : ℝ≥0 × Ω ↦ σ p.1 p.2 i j :=
+    (measurable_pi_apply j).comp ((measurable_pi_apply i).comp hσm)
+  have hσs (i : ι) (ω : Ω) : Measurable fun s ↦ ∑ j, ‖σ s ω i j‖ₑ ^ 2 :=
+    Finset.measurable_fun_sum _ fun j _ ↦
+      ((hσi i j).comp (measurable_prodMk_right (y := ω))).eNorm.pow_const 2
+  have hσt (i : ι) : Measurable fun ω ↦ ∫⁻ s in Ioc t T, ∑ j, ‖σ s ω i j‖ₑ ^ 2 ∂timeMeasure :=
+    Measurable.lintegral_prod_left' (f := fun p : ℝ≥0 × Ω ↦ ∑ j, ‖σ p.1 p.2 i j‖ₑ ^ 2)
+      (Finset.measurable_fun_sum _ fun j _ ↦ (hσi i j).eNorm.pow_const 2)
+  calc ∫⁻ ω, ‖X t ω‖ₑ ^ 2 ∂μ + ∫⁻ ω, ∫⁻ s in Ioc t T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ
+    _ ≤ ∫⁻ ω, ∑ i, ‖X t ω i‖ₑ ^ 2 ∂μ
+        + ∫⁻ ω, ∑ i, ∫⁻ s in Ioc t T, ∑ j, ‖σ s ω i j‖ₑ ^ 2 ∂timeMeasure ∂μ := by
+      refine add_le_add (lintegral_mono fun ω ↦ pi_enorm_pow_le_sum _ two_ne_zero)
+        (lintegral_mono fun ω ↦ ?_)
+      rw [← lintegral_finsetSum _ fun i _ ↦ hσs i ω]
+      exact lintegral_mono fun s ↦ (pi_enorm_pow_le_sum _ two_ne_zero).trans
+        (Finset.sum_le_sum fun i _ ↦ pi_enorm_pow_le_sum _ two_ne_zero)
+    _ = ∑ i, (∫⁻ ω, ‖X t ω i‖ₑ ^ 2 ∂μ
+        + ∫⁻ ω, ∫⁻ s in Ioc t T, ∑ j, ‖σ s ω i j‖ₑ ^ 2 ∂timeMeasure ∂μ) := by
+      rw [lintegral_finsetSum _ fun i _ ↦ hm i,
+        lintegral_finsetSum _ fun i _ ↦ hσt i,
+        Finset.sum_add_distrib]
+    _ ≤ _ := (Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ hle i).trans_eq
+      (by rw [nsmul_eq_mul, Finset.card_univ])
 
 /-- **A sum of Itô integrals of square-integrable integrands is a martingale.** For integrands that
 are square integrable in time and outcome, the sum of the integrals against the members of a

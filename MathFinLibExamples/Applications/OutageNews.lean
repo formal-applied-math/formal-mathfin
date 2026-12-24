@@ -105,19 +105,20 @@ theorem exists_isOutageModel : ∃ (Ω : Type) (m : MeasurableSpace Ω) (𝓕 : 
         · exact le_rfl
         · exact bot_le }
   have h1 : (inferInstance : MeasurableSpace ℝ) ≤ 𝓖 1 := by simp [𝓖]
-  have hR (A : Set ℝ) : augmentedMeasure R A = R A := augmentedMeasure_apply A
-  refine ⟨ℝ, _, (augmentedFiltration 𝓖 R)₊, augmentedMeasure R, id,
-    ⟨by rw [hR, measure_univ]⟩, inferInstance, inferInstance, fun B hB ↦
-      (augmentedFiltration 𝓖 R).le_rightCont 1 _ ⟨B, h1 _ hB, .rfl⟩, ?_, ?_⟩
-  · have h2 : ⨆ t : Iio (1 : ℝ≥0), (augmentedFiltration 𝓖 R)₊ t
-        ≤ eventuallyMeasurableSpace ⊥ (ae R) := by
+  have hR := completedMeasure_apply R
+  -- the null sets are added on the completed space
+  let 𝓗 := ItoLocalMartingale.nullAugmentation (completedAmbientFiltration R 𝓖) (completedMeasure R)
+  have h𝓗 (t : ℝ≥0) : 𝓗 t = eventuallyMeasurableSpace (𝓖 t) (ae R) :=
+    nullAugmentation_completedAmbientFiltration_apply R 𝓖 t
+  have : 𝓗.IsComplete (completedMeasure R) := ItoLocalMartingale.isComplete_nullAugmentation _
+  refine ⟨ℝ, _, 𝓗₊, completedMeasure R, id, inferInstance, isComplete_rightCont, inferInstance,
+    fun B hB ↦ 𝓗.le_rightCont 1 _ (h𝓗 1 ▸ ⟨B, h1 _ hB, .rfl⟩), ?_, ?_⟩
+  · have h2 : ⨆ t : Iio (1 : ℝ≥0), 𝓗₊ t ≤ eventuallyMeasurableSpace ⊥ (ae R) := by
       refine iSup_le fun ⟨t, ht⟩ ↦ ?_
       obtain ⟨s, hts, hs⟩ := exists_between (mem_Iio.1 ht)
       rw [Filtration.rightCont_eq]
-      refine (iInf₂_le s hts).trans ?_
-      rintro A ⟨B, hB, h⟩
       have h3 : 𝓖 s = ⊥ := ite_eq_right (not_le.2 hs)
-      exact ⟨B, h3 ▸ hB, h⟩
+      exact (iInf₂_le s hts).trans (h3 ▸ h𝓗 s).le
     rw [Indep_iff]
     intro A B hA _
     obtain ⟨C, hC, h⟩ := h2 _ hA

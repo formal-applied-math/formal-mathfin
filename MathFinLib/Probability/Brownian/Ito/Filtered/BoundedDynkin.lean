@@ -70,14 +70,14 @@ lemma ae_prod_of_ae_forall {P : ℝ≥0 → Ω → Prop} (h : ∀ᵐ ω ∂μ, �
 
 omit [DecidableEq ι] [Fintype ι] in
 /-- A continuous function of the state is predictable. -/
-private lemma isStronglyPredictable_comp_state [Finite ι] {hB : IsBrownianFamily B ℱ μ}
+private lemma IsItoProcessUntil.isStronglyPredictable_comp [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     (hX : IsItoProcessUntil hB T (fun _ ↦ T) y a b X) {w : (ι → ℝ) → ℝ} (hw : Continuous w) :
     IsStronglyPredictable ℱ fun t ω ↦ w fun i ↦ X i t ω :=
-  StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun t ↦ by
-      have h (i : ι) : Measurable[ℱ t] (X i t) := (hX.adapted i t).measurable
-      let : MeasurableSpace Ω := ℱ t
-      exact (hw.measurable.comp (measurable_pi_iff.2 h)).stronglyMeasurable)
-    fun ω _ ↦ (hw.comp (continuous_pi fun i ↦ hX.continuous i ω)).continuousWithinAt
+  FilteredIto.isStronglyPredictable_comp (f := fun _ ↦ w) (X := fun t ω i ↦ X i t ω)
+    (hw.measurable.comp measurable_snd)
+    (fun t ↦ (@Measurable.of_eval _ _ _ (ℱ t) _ _ fun i ↦
+      (hX.adapted i t).measurable).stronglyMeasurable)
+    fun ω ↦ continuous_pi fun i ↦ hX.continuous i ω
 
 /-- The generator of a test function along the state is jointly measurable. -/
 private lemma measurable_generator {hB : IsBrownianFamily B ℱ μ}
@@ -87,10 +87,10 @@ private lemma measurable_generator {hB : IsBrownianFamily B ℱ μ}
       (fun i k ↦ ∑ m, b i m p.1 p.2 * b k m p.1 p.2) f fun i ↦ X i p.1 p.2 := by
   have hm {w : ℝ≥0 → Ω → ℝ} (h : IsStronglyPredictable ℱ w) :
       Measurable fun p : ℝ≥0 × Ω ↦ w p.1 p.2 := (h.mono ℱ.predictable_le_prod).measurable
-  refine (Finset.measurable_sum _ fun i _ ↦ (hm (isStronglyPredictable_comp_state hX
+  refine (Finset.measurable_sum _ fun i _ ↦ (hm (hX.isStronglyPredictable_comp
     (hf.continuous_pd i))).mul (hm (hX.drift i))).add (Measurable.const_mul
       (Finset.measurable_sum _ fun i _ ↦ Finset.measurable_sum _ fun k _ ↦
-        (hm (isStronglyPredictable_comp_state hX (hf.continuous_pd2 i k))).mul
+        (hm (hX.isStronglyPredictable_comp (hf.continuous_pd2 i k))).mul
           (Finset.measurable_sum _ fun m _ ↦ (hm (hX.noise i m).predictable).mul
             (hm (hX.noise k m).predictable))) _)
 
@@ -144,7 +144,7 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
       exact mul_le_mul (h2 i m) (h2 k m) (norm_nonneg _) ((abs_nonneg _).trans (h2 i m))
   refine ⟨hint.congr hgen, ?_⟩
   -- the stochastic integrals have mean zero
-  have hpd (i : ι) := isStronglyPredictable_comp_state hX (hF.continuous_pd i)
+  have hpd (i : ι) := hX.isStronglyPredictable_comp (hF.continuous_pd i)
   have hg (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T
       fun s ω ↦ pd F i (fun k ↦ X k s ω) * b i j s ω :=
     (hX.noise i j).bdd_mul (hpd i) fun t ω ↦ hF.abs_pd_le i _
@@ -159,9 +159,6 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
       rw [norm_mul]
       exact mul_le_mul (hF.abs_pd_le i _) (h s hs i j) (norm_nonneg _) hF.nonneg₁
-  have hM (i : ι) (j : J) := integrable_localItoMod (hB.filtered j) (hBc j) (hg i j) (hL2 i j)
-  have hM0 (i : ι) (j : J) := integral_localItoMod_eq_zero (hB.filtered j) (hBc j) (hg i j)
-    (hL2 i j)
   -- Itô's formula
   have hito := ito_formula_predictable hB hBc isOpen_univ
     (HasC12On.of_contDiffOn isOpen_univ hF.contDiff.contDiffOn) hy
@@ -196,17 +193,12 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
   have hG : Integrable (fun ω ↦ ∫ s, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) F (fun i ↦ X i s ω) ∂timeMeasureT T) μ :=
     hint.integral_prod_right
-  have hN : Integrable (fun ω ↦ ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) T ω) μ :=
-    integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hM i j
-  have hN0 : ∫ ω, ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) T ω ∂μ = 0 := by
-    rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hM i j]
-    refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [integral_finsetSum _ fun j _ ↦ hM i j]
-    exact Finset.sum_eq_zero fun j _ ↦ hM0 i j
   rw [heq T le_rfl, heq 0 zero_le, ← integral_congr_ae hgen, integral_prod_symm _ hint,
     integral_congr_ae hpath, integral_add (f := fun ω ↦ F (fun i ↦ X i 0 ω) + ∫ s, generator
       (fun i ↦ a i s ω) (fun i k ↦ ∑ m, b i m s ω * b k m s ω) F (fun i ↦ X i s ω)
-        ∂timeMeasureT T) ((hFi 0 zero_le).add hG) hN, hN0, add_zero,
+        ∂timeMeasureT T) ((hFi 0 zero_le).add hG)
+      (integrable_sum_localItoMod hB.filtered hBc hg hL2),
+    integral_sum_localItoMod_eq_zero hB.filtered hBc hg hL2, add_zero,
     integral_add (hFi 0 zero_le) hG]
 
 end MathFinLib.FilteredIto.CommonIto
