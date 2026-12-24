@@ -80,6 +80,10 @@ measures, for the Dirac masses at the points;
   frequently at least `exp (−p · w K)`.
 * `expMomentIndex_le_tailExpMomentIndex`: `p̃_w ≤ p̂_w` for a scale that is nondecreasing on
   `(0, ∞)` and dominates the logarithm.
+* `eventually_le_exp_of_eventually_le_mul_exp`, `frequently_exp_le_of_frequently_mul_exp_le`,
+  `eventually_le_one_add_mul_of_le_add`, `ofReal_lt_ofReal_log_inv_div_iff`: along points with
+  `n + 1 ≤ w (x n)`, a constant factor does not change the exponential rate of a sequence, a
+  bounded gain of the scale is a vanishing fraction of its height, and a rate read in `[0, ∞]`.
 * `lintegral_expMixture`, `tsum_mul_le_lintegral_expMixture`, `lintegral_expMixture_le_tsum_mul`,
   `expMixture_univ`, `isProbabilityMeasure_expMixtureLaw`, `lintegral_expMixtureLaw_lt_top_iff`,
   `ae_expMixtureLaw_of_forall`, `expMixtureLaw_absolutelyContinuous`, `expMixtureLaw_ne_zero`,
@@ -453,6 +457,61 @@ theorem expMomentIndex_le_tailExpMomentIndex [IsFiniteMeasure ρ] (hmono : Monot
         rw [lintegral_add_left measurable_const, lintegral_const]
     _ < ∞ := ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top ρ _),
         Integrable.lintegral_lt_top hp⟩
+
+/-! ### Exponential rates along a sequence -/
+
+section Rate
+
+variable {x δ : ℕ → ℝ}
+
+/-- A scale that eventually gains at most a fixed amount `G` over each interval gains a vanishing
+fraction of its height there, because `w (x n) ≥ n + 1`. -/
+lemma eventually_le_one_add_mul_of_le_add (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {G : ℝ}
+    (hshort : ∀ᶠ n in atTop, w (x n + δ n) ≤ w (x n) + G) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n) := by
+  filter_upwards [hshort, eventually_ge_atTop ⌈G / ε⌉₊] with n hn hnG
+  have h1 : G ≤ (n : ℝ) * ε := (div_le_iff₀ hε).1 (Nat.ceil_le.1 hnG)
+  nlinarith [mul_le_mul_of_nonneg_left (hx n) hε.le]
+
+/-- Widths eventually below a multiple of `exp (−c · w (x n))` are eventually below
+`exp (−(c − ε) · w (x n))`, for every `ε > 0`, because `w (x n)` tends to infinity. -/
+lemma eventually_le_exp_of_eventually_le_mul_exp (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+    {A c : ℝ} (h : ∀ᶠ n in atTop, δ n ≤ A * rexp (-c * w (x n))) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n in atTop, δ n ≤ rexp (-(c - ε) * w (x n)) := by
+  filter_upwards [h, eventually_le_exp_mul_of_tendsto_atTop
+    (tendsto_atTop_mono (fun n ↦ (lt_add_one _).le.trans (hx n)) tendsto_natCast_atTop_atTop)
+    A hε] with n hn hA
+  calc δ n ≤ A * rexp (-c * w (x n)) := hn
+    _ ≤ rexp (ε * w (x n)) * rexp (-c * w (x n)) :=
+        mul_le_mul_of_nonneg_right hA (exp_pos _).le
+    _ = rexp (-(c - ε) * w (x n)) := by
+        rw [← exp_add]
+        congr 1
+        ring
+
+/-- Widths frequently above a positive multiple of `exp (−c · w (x n))` are frequently above
+`exp (−(c + ε) · w (x n))`, for every `ε > 0`, because `w (x n)` tends to infinity. -/
+lemma frequently_exp_le_of_frequently_mul_exp_le (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+    {a c : ℝ} (ha : 0 < a) (h : ∃ᶠ n in atTop, a * rexp (-c * w (x n)) ≤ δ n) (ε : ℝ)
+    (hε : 0 < ε) : ∃ᶠ n in atTop, rexp (-(c + ε) * w (x n)) ≤ δ n := by
+  refine (h.and_eventually (eventually_le_exp_mul_of_tendsto_atTop
+    (tendsto_atTop_mono (fun n ↦ (lt_add_one _).le.trans (hx n)) tendsto_natCast_atTop_atTop)
+    a⁻¹ hε)).mono fun n hn ↦ le_trans ?_ hn.1
+  calc rexp (-(c + ε) * w (x n)) = (rexp (ε * w (x n)))⁻¹ * rexp (-c * w (x n)) := by
+        rw [← Real.exp_neg, ← exp_add]
+        congr 1
+        ring
+    _ ≤ a * rexp (-c * w (x n)) :=
+        mul_le_mul_of_nonneg_right (inv_le_of_inv_le₀ ha hn.2) (exp_pos _).le
+
+/-- **The exponential rate of a width**: at a height `u > 0`, the rate `−log d / u` of a width
+`d > 0`, read in `[0, ∞]`, exceeds `a ≥ 0` exactly when `d < exp (−a · u)`. -/
+lemma ofReal_lt_ofReal_log_inv_div_iff {d u a : ℝ} (hd : 0 < d) (hu : 0 < u) (ha : 0 ≤ a) :
+    ENNReal.ofReal a < ENNReal.ofReal (Real.log d⁻¹) / ENNReal.ofReal u ↔ d < rexp (-a * u) := by
+  rw [← ENNReal.ofReal_div_of_pos hu, ENNReal.ofReal_lt_ofReal_iff_of_nonneg ha, lt_div_iff₀ hu,
+    Real.log_inv, lt_neg, ← neg_mul, Real.log_lt_iff_lt_exp hd]
+
+end Rate
 
 /-! ### Mixtures weighted by `exp (−w)` -/
 

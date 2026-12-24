@@ -113,17 +113,6 @@ namespace MathFinLib
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal
 
-/-- The uniform law on an interval of positive width is a probability measure. -/
-private lemma isProbabilityMeasure_cond_Ioc {a d : ℝ} (hd : 0 < d) :
-    IsProbabilityMeasure volume[|Ioc a (a + d)] :=
-  cond_isProbabilityMeasure_of_finite (by simp [hd]) measure_Ioc_lt_top.ne
-
-/-- A real sequence with `n + 1 ≤ a n` tends to infinity. -/
-private lemma tendsto_atTop_of_natCast_add_one_le {a : ℕ → ℝ} (h : ∀ n : ℕ, (n : ℝ) + 1 ≤ a n) :
-    Tendsto a atTop atTop :=
-  tendsto_atTop_mono (fun n ↦ (le_add_of_nonneg_right zero_le_one).trans (h n))
-    tendsto_natCast_atTop_atTop
-
 section Spread
 
 variable (w : ℝ → ℝ) (x δ : ℕ → ℝ)
@@ -157,7 +146,8 @@ lemma lintegral_expSpread (f : ℝ → ℝ≥0∞) :
 lemma tsum_mul_le_lintegral_expSpread (hδ : ∀ n, 0 < δ n) {f : ℝ → ℝ≥0∞} {c : ℕ → ℝ≥0∞}
     (hf : ∀ n, ∀ y ∈ Ioc (x n) (x n + δ n), c n ≤ f y) :
     ∑' n, ENNReal.ofReal (rexp (-w (x n))) * c n ≤ ∫⁻ y, f y ∂expSpread w x δ :=
-  tsum_mul_le_lintegral_expMixture (fun n ↦ isProbabilityMeasure_cond_Ioc (hδ n))
+  tsum_mul_le_lintegral_expMixture
+    (fun n ↦ cond_isProbabilityMeasure_of_finite (by simp [hδ n]) measure_Ioc_lt_top.ne)
     fun n ↦ ae_cond_of_forall_mem measurableSet_Ioc (hf n)
 
 /-- **An upper bound of the integrand on each interval bounds the integral from above.** -/
@@ -169,12 +159,14 @@ lemma lintegral_expSpread_le_tsum_mul {f : ℝ → ℝ≥0∞} {c : ℕ → ℝ�
 
 /-- For positive widths, spreading does not change the total mass. -/
 lemma expSpread_univ (hδ : ∀ n, 0 < δ n) : expSpread w x δ univ = expAtoms w x univ :=
-  (expMixture_univ fun n ↦ isProbabilityMeasure_cond_Ioc (hδ n)).trans expAtoms_univ.symm
+  (expMixture_univ fun n ↦
+    cond_isProbabilityMeasure_of_finite (by simp [hδ n]) measure_Ioc_lt_top.ne).trans
+      expAtoms_univ.symm
 
 lemma isProbabilityMeasure_expSpreadLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
     (hδ : ∀ n, 0 < δ n) : IsProbabilityMeasure (expSpreadLaw w x δ) :=
   isProbabilityMeasure_expMixtureLaw (tsum_ofReal_exp_neg_ne_top hx)
-    fun n ↦ isProbabilityMeasure_cond_Ioc (hδ n)
+    fun n ↦ cond_isProbabilityMeasure_of_finite (by simp [hδ n]) measure_Ioc_lt_top.ne
 
 lemma lintegral_expSpreadLaw (f : ℝ → ℝ≥0∞) :
     ∫⁻ y, f y ∂expSpreadLaw w x δ = (expAtoms w x univ)⁻¹ * ∫⁻ y, f y ∂expSpread w x δ := by
@@ -284,15 +276,6 @@ theorem integrable_exp_expSpreadLaw_iff (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (
           ring
         linarith
 
-/-- A scale that eventually gains at most a fixed amount `G` over each interval gains a vanishing
-fraction of its height there, because `w (x n) ≥ n + 1`. -/
-lemma eventually_le_one_add_mul_of_le_add (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {G : ℝ}
-    (hshort : ∀ᶠ n in atTop, w (x n + δ n) ≤ w (x n) + G) (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n) := by
-  filter_upwards [hshort, eventually_ge_atTop ⌈G / ε⌉₊] with n hn hnG
-  have h1 : G ≤ (n : ℝ) * ε := (div_le_iff₀ hε).1 (Nat.ceil_le.1 hnG)
-  nlinarith [mul_le_mul_of_nonneg_left (hx n) hε.le]
-
 /-- **The exponential-moment index of the spread law is `1`**, under the hypotheses of
 `integrable_exp_expSpreadLaw_iff`. -/
 theorem expMomentIndex_expSpreadLaw (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
@@ -314,21 +297,6 @@ theorem tailExpMomentIndex_expSpreadLaw_le (hδ : ∀ n, 0 < δ n) :
   rw [lintegral_expAtomLaw, lintegral_expSpreadLaw]
   exact mul_le_mul' le_rfl (tsum_mul_le_lintegral_expSpread hδ fun n y hy ↦
     lintegral_mono_set (Ioo_subset_Ioo_right hy.1.le))
-
-/-- Widths eventually below a multiple of `exp (−c · w (x n))` are eventually below
-`exp (−(c − ε) · w (x n))`, for every `ε > 0`, because `w (x n)` tends to infinity. -/
-lemma eventually_le_exp_of_eventually_le_mul_exp (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
-    {A c : ℝ} (h : ∀ᶠ n in atTop, δ n ≤ A * rexp (-c * w (x n))) (ε : ℝ) (hε : 0 < ε) :
-    ∀ᶠ n in atTop, δ n ≤ rexp (-(c - ε) * w (x n)) := by
-  filter_upwards [h, eventually_le_exp_mul_of_tendsto_atTop
-    (tendsto_atTop_of_natCast_add_one_le hx) A hε] with n hn hA
-  calc δ n ≤ A * rexp (-c * w (x n)) := hn
-    _ ≤ rexp (ε * w (x n)) * rexp (-c * w (x n)) :=
-        mul_le_mul_of_nonneg_right hA (exp_pos _).le
-    _ = rexp (-(c - ε) * w (x n)) := by
-        rw [← exp_add]
-        congr 1
-        ring
 
 /-- **Narrow intervals keep the tail integrals finite.** For positive atoms with
 `w (x n) ≥ n + 1`, let the scale be nondecreasing on `(0, ∞)` and gain only a vanishing fraction
@@ -462,7 +430,8 @@ theorem lintegral_tail_expSpreadLaw_eq_top (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ 
     (hcq : 1 + c < q) :
     tailExpIntegral (expSpreadLaw w x δ) w q = ∞ := by
   refine lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call (K := x) hmono
-    (tendsto_atTop_of_natCast_add_one_le hx) (a := (expAtoms w x univ)⁻¹.toReal / 4)
+    (tendsto_atTop_mono (fun n ↦ (lt_add_one _).le.trans (hx n)) tendsto_natCast_atTop_atTop)
+    (a := (expAtoms w x univ)⁻¹.toReal / 4)
     (div_pos (toReal_inv_expAtoms_univ_pos hx) (by norm_num)) hq0 hcq
     (hwide.mono fun n hn ↦ ⟨hx0 n, ?_⟩)
   calc ENNReal.ofReal ((expAtoms w x univ)⁻¹.toReal / 4 * rexp (-(1 + c) * w (x n)))
@@ -495,62 +464,6 @@ theorem tailExpMomentIndex_expSpreadLaw_le_ofReal (hx : ∀ n : ℕ, (n : ℝ) +
     exact hp.not_ge (by simpa using ENNReal.ofReal_le_ofReal (not_lt.1 h))
   exact lintegral_tail_expSpreadLaw_eq_top hx hx0 hmono
     (hwide ((p - (1 + c)) / 2) (by linarith)) p.coe_nonneg (by linarith)
-
-/-- Widths frequently above a positive multiple of `exp (−c · w (x n))` are frequently above
-`exp (−(c + ε) · w (x n))`, for every `ε > 0`, because `w (x n)` tends to infinity. -/
-lemma frequently_exp_le_of_frequently_mul_exp_le (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
-    {a c : ℝ} (ha : 0 < a) (h : ∃ᶠ n in atTop, a * rexp (-c * w (x n)) ≤ δ n) (ε : ℝ)
-    (hε : 0 < ε) : ∃ᶠ n in atTop, rexp (-(c + ε) * w (x n)) ≤ δ n := by
-  refine (h.and_eventually (eventually_le_exp_mul_of_tendsto_atTop
-    (tendsto_atTop_of_natCast_add_one_le hx) a⁻¹ hε)).mono fun n hn ↦ le_trans ?_ hn.1
-  calc rexp (-(c + ε) * w (x n)) = (rexp (ε * w (x n)))⁻¹ * rexp (-c * w (x n)) := by
-        rw [← Real.exp_neg, ← exp_add]
-        congr 1
-        ring
-    _ ≤ a * rexp (-c * w (x n)) :=
-        mul_le_mul_of_nonneg_right (inv_le_of_inv_le₀ ha hn.2) (exp_pos _).le
-
-/-- A rate bound: if `-log δ n / w (x n)` exceeds `a ≥ 0`, the width is at most
-`exp (−a · w (x n))`. -/
-private lemma le_exp_of_lt_log_div {n : ℕ} {a : ℝ} (ha : 0 ≤ a) (hδn : 0 < δ n)
-    (hw : 0 < w (x n))
-    (h : ENNReal.ofReal a < ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))) :
-    δ n ≤ rexp (-a * w (x n)) := by
-  have h' : ENNReal.ofReal a * ENNReal.ofReal (w (x n))
-      < ENNReal.ofReal (Real.log (δ n)⁻¹) :=
-    (ENNReal.lt_div_iff_mul_lt (Or.inr ENNReal.ofReal_ne_top)
-      (Or.inl ENNReal.ofReal_ne_top)).1 h
-  rw [← ENNReal.ofReal_mul ha] at h'
-  have h'' : a * w (x n) < Real.log (δ n)⁻¹ :=
-    (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (mul_nonneg ha hw.le)).1 h'
-  have h3 : rexp (a * w (x n)) < (δ n)⁻¹ := by
-    rw [← Real.exp_log (inv_pos.2 hδn)]
-    exact Real.exp_lt_exp.2 h''
-  rw [neg_mul, Real.exp_neg]
-  have h4 := (inv_lt_inv₀ (inv_pos.2 hδn) (exp_pos _)).2 h3
-  rw [inv_inv] at h4
-  exact le_of_lt h4
-
-/-- The converse rate bound: if `-log δ n / w (x n)` is below `a > 0`, the width is at least
-`exp (−a · w (x n))`. -/
-private lemma exp_le_of_gt_log_div {n : ℕ} {a : ℝ} (ha : 0 < a) (hδn : 0 < δ n)
-    (hw : 0 < w (x n))
-    (h : ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n)) < ENNReal.ofReal a) :
-    rexp (-a * w (x n)) ≤ δ n := by
-  have h' : ENNReal.ofReal (Real.log (δ n)⁻¹)
-      ≤ ENNReal.ofReal a * ENNReal.ofReal (w (x n)) :=
-    (ENNReal.div_le_iff_le_mul (Or.inr ENNReal.ofReal_ne_top)
-      (Or.inl ENNReal.ofReal_ne_top)).1 (le_of_lt h)
-  rw [← ENNReal.ofReal_mul ha.le] at h'
-  have h'' : Real.log (δ n)⁻¹ ≤ a * w (x n) :=
-    (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h'
-  have h3 : (δ n)⁻¹ ≤ rexp (a * w (x n)) := by
-    rw [← Real.exp_log (inv_pos.2 hδn)]
-    exact Real.exp_le_exp.2 h''
-  have h4 := inv_anti₀ (inv_pos.2 hδn) h3
-  rw [inv_inv] at h4
-  rw [neg_mul, Real.exp_neg]
-  exact h4
 
 /-- **The tail index of the spread law, at the exponential rate of the widths.** For positive
 atoms with `w (x n) ≥ n + 1` and positive widths eventually at most `1`, on a scale that is
@@ -602,7 +515,8 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_liminf (hx : ∀ n : ℕ, (n : ℝ) +
                 (by linarith [hε, ENNReal.toReal_nonneg (a := rate)])
         exact absurd (lt_of_lt_of_le hlt hge) (lt_irrefl rate)
       refine hf.mono fun n hn ↦
-        exp_le_of_gt_log_div (by linarith [hε, ENNReal.toReal_nonneg (a := rate)]) (hδ n) (hw0 n) hn
+        not_lt.1 fun h ↦ hn.not_gt ((ofReal_lt_ofReal_log_inv_div_iff (hδ n) (hw0 n)
+          (add_nonneg ENNReal.toReal_nonneg hε.le)).2 h)
   · -- below the minimum: `q − 1 < rate` gives a rate `c` with `q < 1 + c` and narrow widths
     refine le_tailExpMomentIndex fun q hq ↦ ?_
     obtain ⟨hqp, hqrate⟩ := lt_min_iff.1 hq
@@ -635,7 +549,7 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_liminf (hx : ∀ n : ℕ, (n : ℝ) +
           (hδc := (eventually_lt_of_lt_liminf (by
             rw [← hratelim, hratetop]
             exact ENNReal.ofReal_lt_top)).mono fun n hn ↦
-            le_exp_of_lt_log_div q.coe_nonneg (hδ n) (hw0 n) hn)
+            ((ofReal_lt_ofReal_log_inv_div_iff (hδ n) (hw0 n) q.coe_nonneg).1 hn).le)
       · -- `rate < ⊤`: the rate `((q − 1) + rate.toReal) / 2` sits strictly between
         -- `q − 1` and `rate`, so `q < 1 + c` and the widths are narrow at it
         have hqrater : (q : ℝ) - 1 < rate.toReal := by
@@ -656,9 +570,8 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_liminf (hx : ∀ n : ℕ, (n : ℝ) +
           (hδc := (eventually_lt_of_lt_liminf (by
             rw [← hratelim]
             exact hmid)).mono
-          fun n hn ↦ le_exp_of_lt_log_div
-            (le_trans (show (0 : ℝ) ≤ (q : ℝ) - 1 by linarith) hc1.le)
-            (hδ n) (hw0 n) hn)
+          fun n hn ↦ ((ofReal_lt_ofReal_log_inv_div_iff (hδ n) (hw0 n)
+            ((sub_nonneg.2 hq1).trans hc1.le)).1 hn).le)
 
 /-- **The tail index of the spread law is `min (p̂, 1 + c)`** when the widths decay at the
 exponential rate `c` along the atoms. For positive atoms with `w (x n) ≥ n + 1` and positive
