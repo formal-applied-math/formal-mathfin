@@ -986,13 +986,13 @@
         ],
         "difficulty": "basic",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Real analysis of the closed form; the Clayton measure itself is not constructed here. Lives in MathFinLib/Probability/Dependence/CopulaFamilies.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Real analysis of the closed form; the Clayton measure is constructed in the entry qrm-clayton-copula. Lives in MathFinLib/Probability/Dependence/CopulaFamilies.lean. Axioms-clean."
       }
     },
     {
       "id": "qrm-clayton-copula",
       "name": "The Clayton Copula Is a Copula",
-      "description": "For θ > 0 the measure claytonCopula θ is a bivariate copula, and its distribution function equals the closed form C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. claytonCopula θ is defined as the law of ![x, t(x, y)], where (x, y) are independent uniforms on (0, 1) and t(x, y) = ((y·x^(θ+1))^(−θ/(θ+1)) + 1 − x^(−θ))^(−1/θ). The agreement leaves out the zero coordinates, where the closed form in real powers is not the copula: C_θ(0, v) > 0 for 0 < v < 1, while a copula gives 0.",
+      "description": "For θ > 0 the measure claytonCopula θ is a bivariate copula, and its distribution function equals the closed form C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. claytonCopula θ is defined as the law of ![x, t(x, y)], where (x, y) are independent uniforms on (0, 1) and t(x, y) = ((y·x^(θ+1))^(−θ/(θ+1)) + 1 − x^(−θ))^(−1/θ). The agreement leaves out the zero coordinates, where the closed form in real powers can differ from the copula: C_θ(0, v) > 0 for 0 < v < 1, while a copula gives 0.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Probability.Dependence.ClaytonCopula\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem claytonCopula_thm {θ : ℝ} (hθ : 0 < θ) :\n    IsCopula (claytonCopula θ) ∧\n    (∀ u : Fin 2 → ℝ, (∀ i, u i ∈ Ioc (0 : ℝ) 1) →\n      (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1)) ∧\n    ∀ v : ℝ, 0 < v → v < 1 → 0 < claytonCopulaFun θ 0 v :=\n  ⟨MathFinLib.isCopula_claytonCopula hθ, MathFinLib.claytonCopula_real_Iic hθ,\n    fun _ hv hv1 ↦ MathFinLib.claytonCopulaFun_zero_coord hθ hv hv1⟩\n\n"

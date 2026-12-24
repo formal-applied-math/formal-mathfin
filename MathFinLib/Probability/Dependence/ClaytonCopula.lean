@@ -11,7 +11,7 @@ public import MathFinLib.Probability.Dependence.CopulaFamilies
 # The Clayton copula is a copula
 
 For `θ > 0` the Clayton copula function `claytonCopulaFun θ` of
-`Probability/Dependence/CopulaFamilies.lean` is the distribution function of a copula
+`Probability/Dependence/CopulaFamilies.lean` is the distribution function of a copula on `(0, 1]²`
 (McNeil–Frey–Embrechts, Chapter 7). The copula is built by the conditional distribution method.
 Take two independent uniforms `(x, y)` on `(0, 1)` and set
 
@@ -156,8 +156,10 @@ private lemma claytonCondCdf_nonneg (hθ : 0 < θ) {x w : ℝ} (hx : 0 < x) (hw 
 /-- `G(x, ·)` is strictly increasing on `(0, 1]`: `claytonCondCdf θ x a < claytonCondCdf θ x b`
 for `0 < a < b ≤ 1`. -/
 private lemma claytonCondCdf_lt_claytonCondCdf (hθ : 0 < θ) {x a b : ℝ} (hx : 0 < x) (ha : 0 < a)
-    (ha1 : a ≤ 1) (hb : 0 < b) (hb1 : b ≤ 1) (hab : a < b) :
+    (hb1 : b ≤ 1) (hab : a < b) :
     claytonCondCdf θ x a < claytonCondCdf θ x b := by
+  have ha1 : a ≤ 1 := hab.le.trans hb1
+  have hb : 0 < b := ha.trans hab
   have hq : (-1 / θ - 1) < 0 :=
     by linarith [div_nonpos_of_nonpos_of_nonneg (by norm_num : (-1 : ℝ) ≤ 0) hθ.le]
   have h1a : 1 ≤ a ^ (-θ) :=
@@ -211,12 +213,12 @@ private lemma claytonCondInv_le_iff (hθ : 0 < θ) {x y w : ℝ} (hx : 0 < x) (h
     rcases lt_or_eq_of_le hle with hlt | rfl
     · calc y = claytonCondCdf θ x (claytonCondInv θ x y) := hcond.symm
         _ ≤ claytonCondCdf θ x w :=
-            (claytonCondCdf_lt_claytonCondCdf hθ hx hmem.1 hmem.2 hw hw1 hlt).le
+            (claytonCondCdf_lt_claytonCondCdf hθ hx hmem.1 hw1 hlt).le
     · linarith [hcond]
   · intro hle
     by_contra hcon
     have hcon' : w < claytonCondInv θ x y := not_le.1 hcon
-    have hgt := claytonCondCdf_lt_claytonCondCdf hθ hx hw hw1 hmem.1 hmem.2 hcon'
+    have hgt := claytonCondCdf_lt_claytonCondCdf hθ hx hw hmem.2 hcon'
     linarith [hcond ▸ hgt]
 
 /-! ### The conditional function as a derivative, and its zero limit -/
@@ -329,7 +331,6 @@ uniform laws on `(0, 1)`. -/
 private lemma aemeasurable_claytonMap (hθ : 0 < θ) :
     AEMeasurable (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2])
       ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))) := by
-  classical
   have hs : MeasurableSet (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) :=
     measurableSet_Ioo.prod measurableSet_Ioo
   have hcont : ContinuousOn (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2])
@@ -380,7 +381,6 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
     (hw : 0 < w) (hw1 : w ≤ 1) :
     ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))).real
       {p : ℝ × ℝ | p.1 ≤ u ∧ claytonCondInv θ p.1 p.2 ≤ w} = claytonCopulaFun θ u w := by
-  classical
   have hGae : AEMeasurable (fun x ↦ claytonCondCdf θ x w)
       (volume.restrict (Ioo (0 : ℝ) 1)) :=
     ContinuousOn.aemeasurable ((continuousOn_claytonCondCdf_fst hθ hw hw1).mono
@@ -513,8 +513,6 @@ private lemma claytonCopula_map_eval_one (hθ : 0 < θ) :
     rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 1).aemeasurable
       (aemeasurable_claytonMap hθ)]
     infer_instance
-  have : IsFiniteMeasure ((claytonCopula θ).map (fun v ↦ v 1)) :=
-    ⟨by rw [hprob1.measure_univ]; exact ENNReal.one_lt_top⟩
   refine Measure.ext_of_Iic _ _ fun t ↦ ?_
   rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 1).aemeasurable
     (aemeasurable_claytonMap hθ)]

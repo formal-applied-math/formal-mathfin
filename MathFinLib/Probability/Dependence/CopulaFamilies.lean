@@ -29,7 +29,7 @@ the level of the function. This file proves its coefficient of lower tail depend
 `lim_{u → 0⁺} C_θ(u, u)/u = 2^{−1/θ}` (`tendsto_claytonCopulaFun_diag_div`), and its limits in the
 parameter: the independence copula `uv` as `θ → 0⁺` (`tendsto_claytonCopulaFun_zero`) and the
 comonotonicity copula `min(u, v)` as `θ → ∞` (`tendsto_claytonCopulaFun_atTop`). That
-`C_θ` is the distribution function of a copula is proved in
+for `θ > 0` the function `C_θ` is the distribution function of a copula on `(0, 1]²` is proved in
 `MathFinLib/Probability/Dependence/ClaytonCopula.lean` (`claytonCopula_real_Iic`), by a
 direct construction: the law of `![x, t(x, y)]` where `t` is the inverse of the Clayton
 conditional distribution function.
@@ -55,6 +55,7 @@ computed on its copula (MFE Definition 7.33). Under a copula it equals `12 E[U�
 * `spearmanRho_fgmCopula`: `ρ_S = θ/3`.
 * `tendsto_claytonCopulaFun_diag_div`: Clayton lower tail dependence `λ_l = 2^{−1/θ}`.
 * `tendsto_claytonCopulaFun_zero`, `tendsto_claytonCopulaFun_atTop`: the limits `Π` and `M`.
+* `claytonCopulaFun_zero_coord`: for `θ > 0` and `0 < v < 1`, `C_θ(0, v) > 0`.
 
 ## References
 
@@ -377,11 +378,11 @@ theorem spearmanRho_fgmCopula (hθ : |θ| ≤ 1) : spearmanRho (fgmCopula θ) = 
 
 /-! ### The Clayton copula function -/
 
-/-- The **Clayton copula function** `C_θ(u, v) = (u^{−θ} + v^{−θ} − 1)^{−1/θ}`. That it is the
-distribution function of a copula is proved in `ClaytonCopula.lean`
-(`claytonCopula_real_Iic`), where the agreement with this closed form is stated on the
-nondegenerate square `(0, 1]²`: at `(0, v)` with `0 < v < 1` the closed form leaves the copula
-boundary (`claytonCopulaFun_zero_coord`). -/
+/-- The **Clayton copula function** `C_θ(u, v) = (u^{−θ} + v^{−θ} − 1)^{−1/θ}`. That for
+`θ > 0` it is the distribution function of a copula on the nondegenerate square `(0, 1]²` is proved
+in `ClaytonCopula.lean` (`claytonCopula_real_Iic`). The square leaves out the zero coordinates: at
+`(0, v)` with `0 < v < 1` the closed form leaves the copula boundary
+(`claytonCopulaFun_zero_coord`). -/
 noncomputable def claytonCopulaFun (θ u v : ℝ) : ℝ :=
   (u ^ (-θ) + v ^ (-θ) - 1) ^ (-1 / θ)
 

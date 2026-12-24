@@ -9162,9 +9162,9 @@
     "qrm-clayton-copula": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.9,
-      "input_hash": "c4a8937a5cf3fadc0c6bddc5e89eb0d6857c87a093fbfe3c4f6ddc22cc14331e",
-      "verified_at_commit": "bd9b9b4f1"
+      "elapsed_s": 1.9,
+      "input_hash": "d67f7778584489820f598cfc19746f31215c3e28bdd5f50a85fa77fb607a2583",
+      "verified_at_commit": "bd4d14e79"
     },
     "qrm-clayton-tail-dependence": {
       "benchmark_file": "quantitative_risk_management.json",
