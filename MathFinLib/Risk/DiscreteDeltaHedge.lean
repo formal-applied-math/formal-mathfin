@@ -73,7 +73,7 @@ theorem callGridLoss_eq_neg_contractLoss_sub_gains (hBm : ∀ t, Measurable (B t
   let A : SimpleStrategy M.𝓕 ℝ := uniformCallStrategy hBm K r σ S₀ T n
   let c := europeanCall K T
   change c.pathPV (fun u ↦ Real.exp (-r * u)) (scenarioAt M.asset ω) -
-      portfolioValue M A.shares (A.bankUnits (M.price Q c)) T ω / M.numeraire T ω =
+      portfolioValue M (fun _ ↦ A.shares) (A.bankUnits (M.price Q c)) T ω / M.numeraire T ω =
     -c.loss (M.price Q c) (fun u ↦ Real.exp (-r * u)) M.asset ω - A.gains (M.deflated ()) ω
   rw [A.terminalValue_eq_martingaleTransform (unifPart_le_T (j := n) le_rfl),
     ← A.gains_eq_martingaleTransform]

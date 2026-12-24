@@ -89,7 +89,6 @@ asset_dynamics = [
   "MathFinLib.jumpDiffusionPrice",
   "MathFinLib.storageSpotPrice",
   "MathFinLib.rollPriceChange",
-  "MathFinLib.DeFi.gbmLogPrice",
   "MathFinLib.MarketCompletenessInPrice.pricePath",
   "MathFinLib.MarketCompletenessInPrice.pricePathCondExp",
   "MathFinLib.PricePathDrift.pricePathDrift",
@@ -115,11 +114,7 @@ quotes = [
 holdings = [
   "MathFinLib.ContinuousMarket.portfolioValue",
   "MathFinLib.Market.priceGain",
-  "MathFinLib.Contracts.BlackScholes.settledCallValue",
-  "MathFinLib.Contracts.BlackScholes.hedgeValue",
   "MathFinLib.DeFi.cpPoolValue",
-  "MathFinLib.DeFi.cpRebalancingValue",
-  "MathFinLib.DeFi.rebalancingValue",
   "MathFinLib.DeFi.v3PositionValue",
 ]
 # Discounted reward at exercise before optimizing or taking expectations.

@@ -231,7 +231,7 @@ landmarks = [
   "MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure", "MathFinLib.bs_pde_holds",
   "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
   "MathFinLib.hasDerivAt_bsCallPrice_S",
-  "MathFinLib.bs_delta_hedge_replication", "MathFinLib.Market.superReplicationPrice_eq_price",
+  "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing", "MathFinLib.Market.superReplicationPrice_eq_price",
   "MathFinLib.margrabe_exchange_price", "MathFinLib.Bachelier.price_europeanCall",
   "MathFinLib.Contracts.BlackScholes.value_physical_eq_riskNeutral",
 ]

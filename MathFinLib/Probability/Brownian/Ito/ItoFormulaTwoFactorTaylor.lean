@@ -163,12 +163,12 @@ theorem abs_discreteTaylorRemainder3D_le_of_osc
     rw [abs_le]
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
   have hP2 := abs_discreteTaylorRemainder_le_of_abs_sub_le (f := fun u ↦ f t₀ u y₁)
-    (f' := fun u ↦ f_x t₀ u y₁) (f'' := fun u ↦ f_xx t₀ u y₁) (fun u ↦ hf_x t₀ u y₁)
-    (fun u ↦ hf_xx t₀ u y₁) (x := x₀) (y := x₁) (η := 2 * η) hxx
+    (f' := fun u ↦ f_x t₀ u y₁) (f'' := fun u ↦ f_xx t₀ u y₁) (fun u _ ↦ hf_x t₀ u y₁)
+    (fun u _ ↦ hf_xx t₀ u y₁) (x := x₀) (y := x₁) (η := 2 * η) hxx
   -- `P₃`: the `y`-Taylor remainder of the section through `(t₀, x₀, ·)`
   have hP3 := abs_discreteTaylorRemainder_le_of_abs_sub_le (f := fun v ↦ f t₀ x₀ v)
-    (f' := fun v ↦ f_y t₀ x₀ v) (f'' := fun v ↦ f_yy t₀ x₀ v) (fun v ↦ hf_y t₀ x₀ v)
-    (fun v ↦ hf_yy t₀ x₀ v) (x := y₀) (y := y₁) (η := η) hηyy
+    (f' := fun v ↦ f_y t₀ x₀ v) (f'' := fun v ↦ f_yy t₀ x₀ v) (fun v _ ↦ hf_y t₀ x₀ v)
+    (fun v _ ↦ hf_yy t₀ x₀ v) (x := y₀) (y := y₁) (η := η) hηyy
   -- `P₄`: the mean value correction of `f_x(t₀, x₀, ·)`
   have hd4 (v : ℝ) : HasDerivAt (fun r ↦ f_x t₀ x₀ r - f_xy t₀ x₀ y₀ * r)
       (f_xy t₀ x₀ v - f_xy t₀ x₀ y₀) v :=

@@ -31,7 +31,7 @@ Common-filtration extension for Heston, 2026-10-18.
 ## Main results
 
 * `itoProcessCLM_norm_terminal`
-* `integral_itoIntegralCLMT`
+* `integral_itoProcessCLM`, `integral_itoIntegralCLMT`: the integral has mean zero
 * `itoProcess_martingale`: the Itô integral of a general integrand is a `Martingale`
 * `itoIntegralProcessGen_l2_continuous`
 
@@ -212,14 +212,19 @@ theorem itoProcessCLM_norm_terminal (T : ℝ≥0)
     ‖itoProcessCLM hB T T φ‖ = ‖φ‖ := by
   rw [itoProcessCLM_terminal_eq hB T φ, itoIntegralCLMT_norm hB T φ]
 
+/-- **The `L²` Itô integral has mean zero** at every date. -/
+theorem integral_itoProcessCLM (T t : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∫ ω, itoProcessCLM hB T t φ ω ∂μ = 0 := by
+  have hmart := itoIntegralProcessGen_isMartingale hB T φ (i := 0) (j := t) zero_le
+  rw [itoProcessCLM_zero_time hB T φ] at hmart
+  rw [← integral_condExp (ℱ.le 0), integral_congr_ae hmart]
+  simp
+
 theorem integral_itoIntegralCLMT (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∫ ω, itoIntegralCLMT hB T φ ω ∂μ = 0 := by
-  have hmart := itoIntegralProcessGen_isMartingale hB T φ (i := 0) (j := T) zero_le
-  rw [itoProcessCLM_zero_time hB T φ] at hmart
-  rw [← itoProcessCLM_terminal_eq hB T φ,
-    ← integral_condExp (ℱ.le 0), integral_congr_ae hmart]
-  simp
+  rw [← itoProcessCLM_terminal_eq hB T φ]
+  exact integral_itoProcessCLM hB T T φ
 
 theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
