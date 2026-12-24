@@ -1434,6 +1434,43 @@ barrier is hit.
 The [worked example](../MathFinLibExamples/Applications/BarrierAtStrike.lean) prices a knock-out call
 with the barrier at the strike and a dividend yield equal to the rate, and what a shorter window adds.
 
+### Optimal dividends of several insurers (2026-12-23)
+
+Two `full` entries in benchmarks/actuarial.json, `mf-optimal-dividend-problem` and
+`mf-dividend-boundary-waiting`. Modules `Insurance/OptimalDividends/` (`Model`, `FirstClaim`,
+`HoldingGain`, `WaitingBoundary`, `ExponentialClaims`) and `Probability/Laws/ExponentialClock`. Part of
+MF-OP-013, which stays open.
+
+- **The problem.** `DividendModel` has any finite number of insurers, premiums, weights, a discount
+  rate, a claim rate and any claim law on the orthant. The optimal value is the supremum over the
+  admissible strategies of the expected discounted weighted dividends until ruin. It is the same along
+  the claims of any Poisson process of the given rate (`DividendModel.value_eq_iSup_lintegral`), and it
+  is at most the initial surplus plus all discounted premiums, weighted. It is also the least upper
+  bound of the values of contracts that pay, at a fixed date, the dividends up to that date with
+  interest (`DividendModel.value_eq_iSup_account`). These values are with the law of the claims; the
+  model has no traded asset.
+- **The first claim.** A strategy is worth at most its payments before the first claim plus the optimal
+  value of the surplus left by that claim (`Strategy.value_le_total`).
+- **Waiting on the free boundary.** For two insurers with a fixed claim for the first there is a piece
+  of the free boundary of the second at which every optimal strategy pays nothing before a positive time
+  and the first claim (`IsWaitingArc.isWaitingBoundaryPoint`). It exists if `IsThreshold` holds and the
+  gain at the level `m` is concave, with a positive largest value at some `y > 0`, and is continuously
+  differentiable and strictly smaller just below `y` (`exists_isWaitingArc`).
+  For exponential claims of the second insurer the conditions are explicit, and `twoInsurers` is one
+  model with numbers. On its piece no optimal strategy pays a lump at once or stays in the closed
+  payment regions (`twoInsurers_not_lump_not_slide`). So "at each point of the free boundary an optimal
+  strategy pays a lump or keeps the surplus on the boundary" is false. The value near the piece is
+  known (`IsWaitingArc.value_eq_arcGain`).
+
+The definitions follow Azcue and Muler (arXiv 1804.02547, Section 2). The penalty at ruin and the
+switch to another business are left out. The payment and waiting regions are defined by the optimal
+controls, where the paper reads them off the HJB equation; no relation between the two is proved. Not
+proved: the HJB variational inequality, the regularity of
+the value, the existence of an optimal strategy in general, and the form of the control at the other
+points of the boundary. The conjecture of Azcue and Muler (Section 6) is about the boundaries in
+their two examples, where a claim hits one insurer and the insurers may merge; it is not decided. Azcue,
+Muler and Palmowski (arXiv 1603.07019, Section 6) describe a control of this kind from numerical results.
+
 ### The right tail of absorbed SABR (2026-12-23)
 
 One `full` entry in benchmarks/volatility_smile.json, `mf-sabr-absorbed-right-tail`, which solves

@@ -39,6 +39,7 @@ import MathFinLib.Models.BlackScholes.Call
 import MathFinLib.Models.Jumps.JumpDiffusionLevy
 import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
+import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
 import MathFinLib.Models.BlackScholes.ImpliedVolExistence
@@ -5514,6 +5515,36 @@ attribute [blueprint "thm:poisson-ruin"
   The interarrival times and claims give i.i.d. surplus increments at the claim times,
   and the two ruin events agree almost surely. -/)]
   MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
+
+attribute [blueprint "def:optimal-dividend-problem"
+  (title := "The optimal dividend problem of several insurers")
+  (statement := /-- Insurers $i=1,\dots,n$ have initial surplus $x_i$, premium rate $p_i$ and
+  dividend weight $a_i$. Claims with i.i.d. vectors of any law on $[0,\infty)^n$ arrive with i.i.d.
+  $\mathrm{Exp}(\lambda)$ waiting times. A strategy is an adapted, nondecreasing,
+  right-continuous cumulated dividend $L$, covered by the surplus until the first claim that makes
+  a surplus negative, and constant from then on. The value of $x$ is the supremum over all
+  strategies of $\mathbb E\sum_i a_i\int_{[0,\infty)}e^{-cs}\,dL^i_s$. A penalty at ruin and
+  switching to another business are not included. -/)]
+  MathFinLib.DividendModel.value
+
+attribute [blueprint "thm:dividend-value-poisson"
+  (title := "The dividend problem along a Poisson process")
+  (statement := /-- Let $N$ be a Poisson process of rate $\lambda$, and let the claims be i.i.d.
+  with the claim law of the model and independent of $N$. The optimal value is the supremum over
+  all strategies, as functions of the waiting times and the claims, of the expected discounted
+  weighted dividends along the interarrival times of $N$ and these claims. -/)]
+  MathFinLib.DividendModel.value_eq_iSup_lintegral
+
+attribute [blueprint "thm:dividend-boundary-waiting"
+  (title := "Waiting on the free boundary of the dividend problem")
+  (statement := /-- Two insurers have premium rates $1$ and $17$, equal weights, and discount and
+  claim rate $1$. A claim costs the first $2$ and the second an $\mathrm{Exp}(1)$ amount. For
+  $0<T<1/250$ let $t=\tfrac12\log\bigl(1+(e^{17T}-e^{-2T})/19-(1-e^{-2T})/2\bigr)$. The point
+  $(2-t,\ \log 8-17(T+t))$ is on the boundary between the region in which the second insurer can
+  pay a lump at no loss and the region in which every optimal strategy waits. An optimal strategy from there exists, and each one
+  pays nothing before the time $t>0$ and the first claim. So it pays no lump at once and does not
+  stay on the boundary. -/)]
+  MathFinLib.DividendModel.twoInsurers_isWaitingBoundaryPoint
 
 attribute [blueprint "def:brownian-family"
   (title := "Independent Brownian family on a filtration")

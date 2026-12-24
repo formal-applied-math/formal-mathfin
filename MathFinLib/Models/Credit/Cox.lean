@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Jumps.PoissonInterarrival
 public import MathFinLib.Probability.Laws.ExpMin
+import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import MathFinLib.Models.Credit.Credit
 public import MathFinLib.Models.Credit.HazardCurve
@@ -270,24 +271,12 @@ theorem expClock_Ioi {x : ℝ} (hx : 0 ≤ x) :
     expMeasure 1 (Set.Ioi x) = ENNReal.ofReal (rexp (-x)) := by
   simpa using expMeasure_Ioi 1 one_pos hx
 
-/-- The unit exponential clock is almost surely nonnegative. -/
-theorem expClock_null_neg {ξ : Ω → ℝ} (hξmeas : Measurable ξ)
-    (hξlaw : Measure.map ξ μ = expMeasure 1) : μ {ω | ξ ω < 0} = 0 := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  rw [show {ω | ξ ω < 0} = ξ ⁻¹' Set.Iio 0 from rfl,
-    ← Measure.map_apply hξmeas measurableSet_Iio, hξlaw]
-  refine le_antisymm
-    (le_trans (measure_mono (show {y : ℝ | y < 0} ⊆ Set.Iic 0 from Set.Iio_subset_Iic_self)) ?_)
-    zero_le
-  rw [expClock_Iic le_rfl]
-  norm_num
-
 /-- Almost-sure nonnegativity of the clock. -/
 theorem expClock_nonneg_ae {ξ : Ω → ℝ} (hξmeas : Measurable ξ)
     (hξlaw : Measure.map ξ μ = expMeasure 1) : ∀ᵐ ω ∂μ, 0 ≤ ξ ω := by
-  rw [ae_iff]
-  simp only [not_le]
-  exact expClock_null_neg hξmeas hξlaw
+  refine ae_of_ae_map hξmeas.aemeasurable ?_
+  rw [hξlaw]
+  exact (ae_expMeasure_pos one_pos).mono fun _ h ↦ h.le
 
 /-- **The Cox default time (deterministic-intensity layer)**: invert a
 unit-exponential clock through the cumulative hazard `Λ`. -/
