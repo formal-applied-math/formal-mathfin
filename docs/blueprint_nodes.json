@@ -9771,4 +9771,24 @@
   "latexEnv": "theorem",
   "label": "thm:unit-ball-pathwise-uniqueness",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean"},
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:ito-formula-c2",
+   "thm:sde-strong-solution",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Geometric Brownian motion is the solution of its equation",
+  "text":
+  "For a Brownian motion $B$ with continuous paths, its natural filtration, any\n  horizon $T$ and any reals $S_0$, $r$, $\\sigma$, the path\n  $S_t = S_0\\exp((r - \\sigma^2/2)t + \\sigma B_t)$ is a strong solution on $[0,T]$ of\n  $dX = rX\\,dt + \\sigma X\\,dB$, $X_0 = S_0$, and every predictable solution that is square\n  integrable for $dt \\otimes dP$ is indistinguishable from it on $[0,T]$, with no continuity\n  assumed of the competitor.",
+  "name": "MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution",
+  "module": "MathFinLib.Models.BlackScholes.BlackScholesSDE",
+  "line": 354,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:gbm-sde-solution",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"}]

@@ -9432,3 +9432,18 @@ proof uses Osgood's lemma and Dynkin's formula for a bounded Itô process. -/
 /-- info: 'MathFinLib.Contracts.value_bondPut_gsrN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_bondPut_gsrN
+
+/-! ### Geometric Brownian motion as the strong solution (#604)
+
+The Black–Scholes path is a strong solution of `dX = rX dt + σX dB` on every horizon, and every
+strong solution with the same initial value is indistinguishable from it. -/
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.isLipschitzSDESolution_pathAssets' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.isLipschitzSDESolution_pathAssets
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution

@@ -6,12 +6,14 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesAsian
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
 public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 
 /-!
-# The Black–Scholes contract model solves `dS = rS dt + σS dB`
+# The Black–Scholes contract model is the strong solution of `dS = rS dt + σS dB`
 
 Every Black–Scholes contract theorem prices on `BlackScholes.pathAssets`, the geometric Brownian
 path `S_u = S₀ exp((r − σ²/2)u + σ B_u)` (`Models/BlackScholes/BlackScholesAsian.lean`). Here it is
@@ -32,8 +34,13 @@ process-level, contract-facing form. Multiplying the stock by the deterministic 
 the Itô product rule. This gives a discounted drift of `(m − r) e^{−rt} S_t` when the stock drift is
 `m`, and zero drift in the risk-neutral case `m = r`.
 
-Not proved here: that `pathAssets` is *the* solution (pathwise or `L²` uniqueness through the
-Picard fixed point of `SDEExistence`); only that it solves the equation.
+The equation has Lipschitz coefficients `b x = r x` and `σ x = σ x`, so it also has a solution in
+the sense of `FilteredIto.IsLipschitzSDESolution`, unique up to indistinguishability on every
+horizon (`FilteredIto.exists_continuous_lipschitz_sde`). The path is that solution: the second
+moment `𝔼 S_s² = S₀² e^{(2r + σ²)s}` puts `S` and `σ S` in the predictable `L²` space, where the
+localised integral of `σ S` is the continuous modification of its Itô integral
+(`ae_predItoIntegral_eq_itoContinuousMod`). The filtration is the natural one of `B`, and the
+statements are on one horizon `[0, T]` at a time.
 
 ## Main results
 
@@ -41,6 +48,11 @@ Picard fixed point of `SDEExistence`); only that it solves the equation.
   predictable process.
 * `BlackScholes.pathAssets_solves_sde`: almost surely, for all `t ∈ [0, T]`,
   `S_t = S₀ + ∫₀ᵗ r S_s ds + (∫ σ S dB)_t`.
+* `BlackScholes.memLp_two_pathAssets`, `BlackScholes.memLp_two_diffusion_pathAssets`: `S` and `σ S`
+  are square-integrable on `(0, T] × Ω`.
+* `BlackScholes.isLipschitzSDESolution_pathAssets`: `S` is a strong solution on `[0, T]`.
+* `BlackScholes.pathAssets_strong_solution`: it is a strong solution, and every strong solution
+  with initial value `S₀` is indistinguishable from it on `[0, T]`.
 * `BlackScholes.discount_pathAssets_solves_sde`: the product rule gives the discounted SDE.
 * `BlackScholes.discounted_pathAssets_solves_sde`: at the risk-neutral drift the discounted
   stock is its initial spot plus its Brownian integral.
@@ -49,16 +61,19 @@ Picard fixed point of `SDEExistence`); only that it solves the equation.
 
 * [F. Black and M. Scholes, *The pricing of options and corporate liabilities*][BlackScholes1973]
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.4
+* [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 
 ## Tags
 
-geometric Brownian motion, stochastic differential equation, Black–Scholes model, Itô formula,
-MSC 60H10, MSC 91G20, JEL G13
+geometric Brownian motion, stochastic differential equation, strong solution, pathwise uniqueness,
+Black–Scholes model, Itô formula, MSC 60H10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
 
+open MathFinLib.FilteredIto (IsLipschitzSDESolution exists_continuous_lipschitz_sde)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.ItoIntegralL2
     MathFinLib.ItoFormulaAdapted
   MathFinLib.ItoIntegralLocalised
@@ -225,5 +240,136 @@ theorem discounted_pathAssets_solves_sde (hB : IsPreBrownianReal B μ)
             (isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 r r σ) t ω := by
   simpa only [sub_self, zero_mul, integral_zero, add_zero] using
     discount_pathAssets_solves_sde hB hBmeas hBcont T S_0 r r σ
+
+/-! ### `S` and `σ S` are square-integrable -/
+
+omit mΩ in
+/-- The square of the Black–Scholes path, as a constant times an exponential of the Brownian
+value. -/
+theorem sq_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
+    pathAssets S_0 r σ B () s ω ^ 2
+      = S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s) * Real.exp ((2 * σ) * B s ω) := by
+  have h : ((r - σ ^ 2 / 2) * s + σ * B s ω) + ((r - σ ^ 2 / 2) * s + σ * B s ω)
+      = (2 * r - σ ^ 2) * s + (2 * σ) * B s ω := by ring
+  simp only [pathAssets]
+  rw [mul_pow, sq (Real.exp _), ← Real.exp_add, h, Real.exp_add]
+  ring
+
+omit [IsProbabilityMeasure μ] in
+/-- **Second moment of the Black–Scholes path.** At a time `s ≤ T`, `S_s²` is integrable with
+expectation at most `S₀² e^{|2r + σ²| T}`: the lognormal moment `𝔼 exp(2σ B_s) = exp(2σ² s)`. -/
+theorem integral_sq_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r σ : ℝ) {T s : ℝ≥0}
+    (hs : s ≤ T) :
+    Integrable (fun ω ↦ pathAssets S_0 r σ B () s ω ^ 2) μ ∧
+      ∫ ω, pathAssets S_0 r σ B () s ω ^ 2 ∂μ ≤ S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) := by
+  refine ⟨integrable_gbm_pow hB S_0 r σ 2 s, ?_⟩
+  have hlaw := hB.hasLaw_eval s
+  have hmgf : ∫ ω, Real.exp ((2 * σ) * B s ω) ∂μ
+      = Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2) := mgf_gaussianReal hlaw (2 * σ)
+  simp only [sq_pathAssets]
+  rw [integral_const_mul, hmgf]
+  have h1 : Real.exp ((2 * r - σ ^ 2) * s)
+      * Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2)
+        = Real.exp ((2 * r + σ ^ 2) * s) := by
+    rw [← Real.exp_add]
+    exact congrArg Real.exp (by ring)
+  have h2 : (2 * r + σ ^ 2) * (s : ℝ) ≤ |2 * r + σ ^ 2| * T :=
+    (mul_le_mul_of_nonneg_right (le_abs_self _) (NNReal.coe_nonneg s)).trans
+      (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hs) (abs_nonneg _))
+  rw [mul_assoc, h1]
+  exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h2) (sq_nonneg _)
+
+/-- **The Black–Scholes path is square-integrable on `(0, T] × Ω`** for the predictable measure:
+it is predictable (`isStronglyPredictable_pathAssets`) with second moments bounded on `(0, T]`
+(`integral_sq_pathAssets_le`). -/
+theorem memLp_two_pathAssets (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
+    MemLp (Function.uncurry (pathAssets S_0 r σ B ())) 2
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
+    (isStronglyPredictable_pathAssets hBmeas hBcont S_0 r σ) T _
+    fun _ hs ↦ integral_sq_pathAssets_le hB S_0 r σ hs.2
+
+omit mΩ in
+/-- The square of the diffusion coefficient, as a constant times an exponential of the Brownian
+value. -/
+theorem sq_diffusion_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
+    (σ * pathAssets S_0 r σ B () s ω) ^ 2
+      = σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s) * Real.exp ((2 * σ) * B s ω) := by
+  rw [mul_pow, sq_pathAssets]
+  ring
+
+omit [IsProbabilityMeasure μ] in
+/-- **Second moment of the diffusion coefficient.** At a time `s ≤ T`, `(σ S_s)²` is integrable
+with expectation at most `σ² S₀² e^{|2r + σ²| T}` (`integral_sq_pathAssets_le`). -/
+theorem integral_sq_diffusion_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r σ : ℝ)
+    {T s : ℝ≥0} (hs : s ≤ T) :
+    Integrable (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) μ ∧
+      ∫ ω, (σ * pathAssets S_0 r σ B () s ω) ^ 2 ∂μ
+        ≤ σ ^ 2 * S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) := by
+  have h := integral_sq_pathAssets_le hB S_0 r σ hs
+  simp only [mul_pow σ]
+  refine ⟨h.1.const_mul _, ?_⟩
+  rw [integral_const_mul, mul_assoc]
+  exact mul_le_mul_of_nonneg_left h.2 (sq_nonneg σ)
+
+/-- **The diffusion coefficient `σ S` is square-integrable on `(0, T] × Ω`** for the predictable
+measure, as a constant multiple of the path (`memLp_two_pathAssets`). -/
+theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
+    (S_0 r σ : ℝ) :
+    MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω) 2
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  (memLp_two_pathAssets hB hBmeas hBcont T S_0 r σ).const_mul σ
+
+omit mΩ in
+/-- Every path of the diffusion coefficient is continuous. -/
+theorem continuousOn_diffusion_pathAssets (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (S_0 r σ : ℝ) (T : ℝ≥0) (ω : Ω) :
+    ContinuousOn (fun s : ℝ≥0 ↦ σ * pathAssets S_0 r σ B () s ω) (Icc 0 T) :=
+  (continuous_const.mul (continuous_pathAssets hBcont S_0 r σ ω)).continuousOn
+
+/-! ### The strong solution -/
+
+/-- **The Black–Scholes path is a strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`,** on every
+horizon `[0, T]`: the integrand is the class of `σ S`, and `pathAssets_solves_sde` is the integral
+equation once its localised integral is read as the Itô integral of that class. -/
+theorem isLipschitzSDESolution_pathAssets (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+    (S_0 r σ : ℝ) :
+    IsLipschitzSDESolution T hBmeas (fun x ↦ r * x) (fun x ↦ σ * x) S_0 (pathAssets S_0 r σ B ())
+      ((memLp_two_diffusion_pathAssets (μ := μ) hB hBmeas hBcont T S_0 r σ).toLp _) where
+  predictable := isStronglyPredictable_pathAssets hBmeas hBcont S_0 r σ
+  memLp := memLp_two_pathAssets hB hBmeas hBcont T S_0 r σ
+  diffusion := MemLp.coeFn_toLp _
+  equation := by
+    have hv := memLp_two_diffusion_pathAssets (μ := μ) hB hBmeas hBcont T S_0 r σ
+    filter_upwards [pathAssets_solves_sde hB hBmeas hBcont T S_0 r σ,
+      ae_predItoIntegral_eq_itoContinuousMod hB T hBmeas hBcont
+        (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ)
+        (ae_of_all _ (continuousOn_diffusion_pathAssets hBcont S_0 r σ T))
+        (hv.toLp _) hv.coeFn_toLp] with ω hS hI t ht
+    rw [hS t ⟨zero_le, ht⟩, hI t ht]
+
+/-- **Geometric Brownian motion is the strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`.** On
+every horizon `[0, T]`, the path `S_t = S₀ exp((r − σ²/2)t + σB_t)` is a strong solution
+(`IsLipschitzSDESolution`), and every strong solution `X` with initial value `S₀` is
+indistinguishable from it: almost surely `X_t = S_t` at all `t ≤ T` at once. A competitor is
+predictable and square-integrable; no path continuity is assumed of it. The reals `S₀`, `r`, `σ`
+have any sign. -/
+theorem pathAssets_strong_solution (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+    (S_0 r σ : ℝ) :
+    (∃ H, IsLipschitzSDESolution (μ := μ) T hBmeas (fun x ↦ r * x) (fun x ↦ σ * x) S_0
+        (pathAssets S_0 r σ B ()) H) ∧
+      ∀ (X : ℝ≥0 → Ω → ℝ) (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
+        IsLipschitzSDESolution T hBmeas (fun x ↦ r * x) (fun x ↦ σ * x) S_0 X H →
+          ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = pathAssets S_0 r σ B () t ω := by
+  have hS := isLipschitzSDESolution_pathAssets (μ := μ) hB hBmeas hBcont T S_0 r σ
+  refine ⟨⟨_, hS⟩, fun X H hX ↦ ?_⟩
+  obtain ⟨Y, -, -, -, huniq⟩ := exists_continuous_lipschitz_sde hB T hBmeas hBcont
+    (b := fun x ↦ r * x) (σ := fun x ↦ σ * x) (lipschitzWith_smul r) (lipschitzWith_smul σ) S_0
+  filter_upwards [huniq _ _ hS, huniq _ _ hX] with ω hSY hXY t ht
+  rw [hXY t ht, hSY t ht]
 
 end MathFinLib.Contracts.BlackScholes
