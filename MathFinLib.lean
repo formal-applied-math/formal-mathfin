@@ -530,6 +530,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.Special
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 -- wealth processes with a maximal final value converge in the semimartingale topology
