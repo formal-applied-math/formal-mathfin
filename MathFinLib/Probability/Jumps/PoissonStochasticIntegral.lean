@@ -81,7 +81,7 @@ variable {E : Type*} [MeasurableSpace E] {A : Set E} {m : Measure (ℝ × E)} {�
 /-- If `m ((0, t] × A)` is the value of an increasing process at every time `t`, then the integrals
 along the path are integrals over the boxes `(0, t] × A`. -/
 theorem IsCadlagIncreasing.pathIntegral_eq_setIntegral_box (hB : IsCadlagIncreasing 𝓕 B)
-    (hA : MeasurableSet A) (h : ∀ t : ℝ≥0, m (Ioc (0 : ℝ) t ×ˢ A) = ENNReal.ofReal (B t ω))
+    (h : ∀ t : ℝ≥0, m (Ioc (0 : ℝ) t ×ˢ A) = ENNReal.ofReal (B t ω))
     {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable fun s ↦ H (s, ω)) (t : ℝ≥0) :
     hB.pathIntegral H t ω = ∫ z in Ioc (0 : ℝ) t ×ˢ A, H (z.1.toNNReal, ω) ∂m := by
   have hφ : Measurable fun z : ℝ × E ↦ z.1.toNNReal := measurable_fst.real_toNNReal
@@ -270,8 +270,8 @@ theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
   have hN (t : ℝ≥0) : N.N ω (Ioc (0 : ℝ) t ×ˢ A) = ENNReal.ofReal (N.counting A t ω) := by
     rw [counting_eq hω, ENNReal.ofReal_toReal (count_ne_top hω t)]
   rw [h1 t, hV.integral_eq_sub hC (h0.const_smul hc) (fun _ ↦ rfl) hH h2 t,
-    hC.pathIntegral_eq_setIntegral_box hA hN hHω,
-    (h0.const_smul hc).pathIntegral_eq_setIntegral_box hA hν' hHω,
+    hC.pathIntegral_eq_setIntegral_box hN hHω,
+    (h0.const_smul hc).pathIntegral_eq_setIntegral_box hν' hHω,
     setIntegral_referenceIntensity fun s ↦ H (s, ω)]
 
 /-! ### The `L²` integral -/
@@ -430,6 +430,7 @@ private lemma exists_itoLevyIntegralL2_simple (hA : MeasurableSet A) (hν : ν A
     rw [Finsupp.embDomain_apply_self, ← mul_sub]
     rfl
 
+omit mΩ [MeasurableSpace E] in
 /-- The integrand on the box is dominated by a constant times the indicator of the box. -/
 private lemma norm_boxIntegrand_le (T : ℝ≥0) {H : ℝ≥0 × Ω → ℝ} {c : ℝ} (hc : ∀ z, |H z| ≤ c)
     (p : Ω × (ℝ × E)) : ‖boxIntegrand A T H p‖
@@ -440,6 +441,7 @@ private lemma norm_boxIntegrand_le (T : ℝ≥0) {H : ℝ≥0 × Ω → ℝ} {c 
   · rw [boxIntegrand, indicator_of_notMem (mt mem_preimage.1 hp), indicator_of_notMem hp, norm_zero,
       mul_zero]
 
+omit [IsProbabilityMeasure P] [SigmaFinite ν] in
 private lemma aestronglyMeasurable_boxIntegrand (hA : MeasurableSet A) (T : ℝ≥0)
     {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H) :
     AEStronglyMeasurable (boxIntegrand A T H) (P.prod (referenceIntensity ν)) := by
