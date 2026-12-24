@@ -6032,6 +6032,18 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.clusterLikelihoodRatio_eq_one_iff
 
+/-- info: 'MathFinLib.RegimeFilter.posterior_eq_cond' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.posterior_eq_cond
+
+/-- info: 'MathFinLib.RegimeFilter.cond_next_observation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.cond_next_observation
+
+/-- info: 'MathFinLib.RegimeFilter.predict_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.predict_eq_self_iff
+
 /-- info: 'MathFinLib.dotProduct_mulVec_covTwo_hedged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.dotProduct_mulVec_covTwo_hedged

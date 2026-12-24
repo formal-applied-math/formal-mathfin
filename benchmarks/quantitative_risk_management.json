@@ -1974,6 +1974,34 @@
       }
     },
     {
+      "id": "mf-regime-filter",
+      "name": "The Regime Filter Is the Conditional Law of the Hidden Regime",
+      "description": "A regime is a finite Markov chain that is not observed; at each date it emits an observation, in a countable set, whose law depends on the regime. The filter predicts its weights by the switching probabilities, multiplies each by the probability its regime gives to the new observation, and divides by the sum. Under the law of the pair (regime, observation) on trajectories, the filter's weight for a regime after the observations up to time n is the conditional probability of that regime at time n given these observations. The conditional law of the next observation is the mixture of the regimes' observation laws with the predicted weights. No positivity is assumed: when the observations have probability zero, both sides of each identity are zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.RegimeFilter\n\nopen MeasureTheory ProbabilityTheory MathFinLib.RegimeFilter\nopen scoped ENNReal\n\ntheorem regime_filter {ι β : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]\n    [Countable β] [MeasurableSpace β] [MeasurableSingletonClass β]\n    (init : PMF ι) (P : ι → PMF ι) (L : ι → PMF β) (y : ℕ → β) (n : ℕ) :\n    (∀ s, posterior init P L y n s\n      = (pathLaw init P L)[{ω | (ω n).1 = s} | observed y n]) ∧\n    ∀ b, (pathLaw init P L)[{ω | (ω (n + 1)).2 = b} | observed y n]\n      = ∑ s, predict P (posterior init P L y n) s * L s b :=\n  ⟨posterior_eq_cond init P L y n, cond_next_observation init P L y n⟩\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 21 §21.3 (the Bayesian filter for a regime)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 21 §21.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, by the Markov property of the pair (regime, observation) at time n. The source describes two regimes and two observation densities; the statement covers any finite number of regimes, and observations in a countable set, so observation laws with densities are not covered. The transition, observation and initial laws are known inputs and are not estimated. The detection delay ln(1/α)/D of eq. (21.2) is not derived. The conditional probabilities are Mathlib's ProbabilityTheory.cond, which is the zero measure when the conditioning event is null.",
+        "provenance": {
+          "source": "mathfinlib",
+          "upstream": "MathFinLib/Probability/Discrete/RegimeFilter.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12). A first version for two regimes, stated as a ratio of sums of cylinder probabilities under full support, was drafted with ZCode/GLM-5.3. claude-opus-5-6 restated it as a conditional probability for finitely many regimes without the support hypotheses, rewrote the proofs, and drafted the forecast theorem and the worked application MathFinLibExamples/Applications/RegimeAlarm.lean.",
+          "model": "ZCode/GLM-5.3; claude-opus-5-6"
+        }
+      }
+    },
+    {
       "id": "qrm-es-splitting-first-fall",
       "name": "Expected Shortfall Falls at the Split Where Value-at-Risk Jumps",
       "description": "At the 95% level, a fixed notional split into two independent half-bonds (each defaulting with probability 1/25) has expected shortfall 258/5 = 51.6 at the joint law - the quantile average MathFinLib.expectedShortfall - strictly below the single bond's 80, while the value-at-risk of the split position (50) exceeds the sum of the halves' (0 + 0): the subadditivity failure of value-at-risk and the fall of expected shortfall under diversification are the two sides of the same split.",

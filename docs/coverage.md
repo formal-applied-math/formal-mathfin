@@ -484,6 +484,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The filter of a hidden regime (2026-12-24)
+
+One `full` entry, `mf-regime-filter` (`benchmarks/quantitative_risk_management.json`), in
+`MathFinLib/Probability/Discrete/RegimeFilter.lean`. A regime moves as a finite Markov chain and
+emits an observation in a countable set. The filter predicts by the switching probabilities and
+updates by Bayes' rule. `RegimeFilter.posterior_eq_cond` proves that its weights are the
+conditional probabilities of the regime given the observations so far, under the path law
+`markovPathMeasure` of the pair (regime, observation). `RegimeFilter.cond_next_observation` gives
+the conditional law of the next observation as a mixture over the regimes. Neither needs a positivity
+hypothesis. `RegimeFilter.predict_eq_self_iff` computes the stationary law of two regimes from
+their switching probabilities.
+
+`MathFinLibExamples/Applications/RegimeAlarm.lean` applies the filter to days with a large loss. In
+its two-regime market one such day raises the probability of another on the next day from 1/40 to
+323/5000.
+
+Not covered: observation laws with densities, the estimation of the switching probabilities, and
+the detection delay `ln(1/α)/D` of the source.
+
 ### Backward stochastic differential equations and recursive utility (2026-12-24)
 
 Three `full` entries: `sc-bsde-lipschitz` and `sc-bsde-comparison` in

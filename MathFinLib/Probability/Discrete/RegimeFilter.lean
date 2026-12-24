@@ -5,693 +5,311 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Init
-public import MathFinLib.Probability.Discrete.MarkovPathMeasure
-public import MathFinLib.Probability.Discrete.ExceptionClustering
+public import MathFinLib.Probability.Discrete.MarkovPathSpace
+public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
-# The two-state regime filter
+# The regime filter
 
-A regime is a latent two-state chain: volatility takes one of two values, the state switches
-at random times, and the state is not observed. The Bayesian filter for it is cheap — predict
-by the switching probability, update by Bayes against the two observation laws, renormalise:
-"two multiplications per observation". This file states the filter on the library's Markov
-path law: the joint (regime, observation) process is the Markov chain `regimeObsPathMeasure`
-on `Bool × β` — the regime moves by the chain's transition `P`, the observation is drawn from
-the regime's channel `L` — and its cylinder probabilities are exactly the weights the filter
-recurses on (`regimeObs_cylinder_eq`, by `markovPathMeasure_cylinder`).
+A regime is a finite Markov chain that nobody observes. What is observed is a signal, drawn at
+each date from a law that depends on the current regime: a large loss or none, a rating, a return
+rounded to a grid. The filter keeps one weight per regime. At each date it moves the weights by the
+switching probabilities, multiplies each by the probability its regime gives to the new
+observation, and divides by the sum.
 
-The headline, `regimePosterior_eq_cylinderMass`: the predict–update recursion
-(`regimePosterior`) computes exactly the joint path law's regime weights normalized by the
-total evidence weight — after the observations `y 0, …, y n`, the filter's weight for regime
-`s` is the joint law's total mass on regime histories ending in `s` (with the observations as
-given) divided by its total mass over all regime histories. Corollaries: the posterior is a
-probability (`regimePosterior_nonneg`, `regimePosterior_sum_eq_one`,
-`regimePosterior_mem_Icc`, the `[0, 1]` invariant), and the stationary prior implied by the
-switching probabilities is a fixed point of the predict step (`regimeStationaryPrior`), which
-is the prior the filter is started from so as not to open biased toward either regime.
+This file proves that these weights are conditional probabilities. The pair (regime, observation)
+is a Markov chain, and `pathLaw` is its law on trajectories, an instance of `markovPathMeasure`.
+Under that law the filter's weight for the regime `s` at time `n` is the conditional probability
+that the regime at time `n` is `s`, given the observations up to time `n` (`posterior_eq_cond`).
+The step is the Markov property at time `n` (`markovPathMeasure_inter_shift`). The same argument
+gives the forecast of the next observation, a mixture over the regimes with the predicted weights
+(`cond_next_observation`).
 
-The detection question — how many observations a regime shift takes to notice — is answered
-by Wald's delay `≈ ln(1/α)/D`, whose denominator `D` is the per-observation
-Kullback–Leibler discrimination information between the two regimes' observation laws. For
-centred Gaussian observation laws with variance ratio `r = σ²_high/σ²_low`, `D = ½(r − 1 −
-ln r)` is the library's `MathFinLib.kl_gaussianReal_var_ratio`
-(`MathFinLib/Probability/Laws/Estimation.lean`); the delay itself is not restated here. The
-delay names no quantity the filter computes, and the filter names no quantity the delay
-needs: the connection between them is that both are read off the same two observation laws.
+No positivity is assumed. If the observations have probability zero, the filter divides `0` by `0`
+and returns `0`, and conditioning on a null event gives the zero measure, so both sides agree. The
+weights sum to one when the observations have positive probability.
+
+With two regimes the usual starting law is the stationary one, which `predict` leaves unchanged.
+`predict_eq_self_iff` computes it from the two switching probabilities.
+
+Observations take values in a countable type, because `markovPathMeasure` is the law of a chain on
+a countable state space. Observation laws with densities are not covered, nor is the number of
+observations a filter needs to notice a switch, `ln (1 / α) / D` in the source. The divergence `D`
+of that formula, for two centred Gaussian laws, is `kl_gaussianReal_var_ratio`.
 
 ## Main definitions
 
-* `regimeObsJoint`, `regimeObsKernel`, `regimeObsPathMeasure`: the joint (regime, observation)
-  chain — the point mass of a pair `(s, b)` is `init s * (L s) b`, and the one-step law moves
-  the regime by `P` and draws the observation from the new regime's channel `L`.
-* `regimeObsWeight`: the cylinder probability of a (regime history, observations) pair.
-* `filterPredict`, `filterUpdate`, `filterStep`: the predict, update and combined
-  predict–update steps of the filter.
-* `regimePosterior`: the filtered regime weights by the recursion.
-* `regimeStationaryPrior`: the stationary prior implied by the switching probabilities.
+* `emissionLaw`: the law of the pair (regime, observation) when the regime has a given law.
+* `pathLaw`: the law of the regimes and the observations on trajectories.
+* `observed`: the event that the observations up to time `n` are `y 0, …, y n`.
+* `predict`, `update`: the two steps of the filter.
+* `posterior`: the filter, started from a prior law of the regime.
 
 ## Main results
 
-* `regimeObs_cylinder_eq`: the joint chain's cylinder probability along a paired path equals
-  the product of the per-step masses.
-* `regimeWeights_eq_cylinderMass`: the recursion's unnormalized weights are the joint law's
-  total mass on regime histories ending in the regime.
-* `regimePosterior_eq_cylinderMass`: the recursion computes the normalized regime weights —
-  the filter is the chain's posterior.
-* `regimePosterior_nonneg`, `regimePosterior_sum_eq_one`, `regimePosterior_mem_Icc`: the
-  `[0, 1]` invariant.
-* `regimeStationaryPrior_isPrior`, `regimeStationaryPrior_isFixedPoint`: the stationary prior
-  exists and is a fixed point of the predict step.
-* `regimePosterior_eq_cylinderMass_applies`, `regimeFilter_uniformInstance`: every hypothesis
-  is satisfiable, on the uniform instance.
+* `emissionLaw_apply`: the pair `(s, b)` has probability `p s * L s b`.
+* `measurableSet_observed`: the event `observed y n` is measurable.
+* `pathLaw_next`: the joint probability of the observations up to time `n` and of the next pair.
+* `posterior_eq_cond`: the filter is the conditional law of the regime given the observations.
+* `sum_posterior`: its weights sum to one when the observations have positive probability.
+* `cond_next_observation`: the conditional law of the next observation.
+* `predict_eq_self_iff`: the stationary law of two regimes.
 
 ## References
 
-* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21 §21.3 (the
-  two-state filter; eq. (21.2)'s delay and discrimination information `D`)
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21 §21.3 (the filter
+  for two regimes, its stationary prior, and eq. (21.2))
 
 ## Tags
 
-regime filter, hidden Markov model, Bayes recursion, two-state chain, filtering,
-MSC 60J10, MSC 62M20
+regime switching, hidden Markov model, filtering, Bayes' rule, posterior probability, forecast,
+stationary distribution, MSC 60G35, MSC 60J10
 -/
 
 @[expose] public section
 
-namespace MathFinLib
+namespace MathFinLib.RegimeFilter
 
 open MeasureTheory ProbabilityTheory Finset
-open scoped ENNReal
+open scoped ENNReal NNReal
 
-variable {β : Type*} [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β]
+variable {ι β : Type*}
 
-/-! ### The joint (regime, observation) chain -/
+/-! ### The law of the regimes and the observations -/
 
-/-- The joint (regime, observation) chain's initial law: the point mass of a pair `(s, b)` is
-the prior mass of regime `s` times the mass `b` carries under `s`'s channel. -/
-noncomputable def regimeObsJoint (init : PMF Bool) (L : Bool → PMF β) : PMF (Bool × β) :=
-  PMF.ofFintype (fun q ↦ init q.1 * (L q.1) q.2) (by
-    rw [Fintype.sum_prod_type]
-    have key : ∀ s : Bool, ∑ b : β, init s * (L s) b = init s := fun s ↦ by
-      rw [← Finset.mul_sum, show (∑ b : β, (L s) b = 1) from
-        by simpa [tsum_fintype] using PMF.tsum_coe (L s), mul_one]
-    rw [Finset.sum_congr rfl fun s (_ : s ∈ Finset.univ) ↦ key s]
-    exact (by simpa [tsum_fintype] using PMF.tsum_coe init))
+/-- The law of the pair (regime, observation) when the regime has law `p` and the regime `s` emits
+an observation of law `L s`. -/
+noncomputable def emissionLaw (L : ι → PMF β) (p : PMF ι) : PMF (ι × β) :=
+  p.bind fun s ↦ (L s).map (Prod.mk s)
 
-/-- The joint chain's one-step law from a (regime, observation) pair: the regime moves by the
-chain's transition `P`, then the observation is drawn from the *new* regime's channel `L`. -/
-noncomputable def regimeObsKernel (P : Bool → PMF Bool) (L : Bool → PMF β) :
-    Bool × β → PMF (Bool × β) :=
-  fun t ↦ PMF.ofFintype (fun q ↦ (P t.1) q.1 * (L q.1) q.2) (by
-    rw [Fintype.sum_prod_type]
-    have key : ∀ s : Bool, ∑ b : β, (P t.1) s * (L s) b = (P t.1) s := fun s ↦ by
-      rw [← Finset.mul_sum, show (∑ b : β, (L s) b = 1) from
-        by simpa [tsum_fintype] using PMF.tsum_coe (L s), mul_one]
-    rw [Finset.sum_congr rfl fun s (_ : s ∈ Finset.univ) ↦ key s]
-    exact (by simpa [tsum_fintype] using PMF.tsum_coe (P t.1)))
+/-- The pair `(s, b)` has probability `p s * L s b`. -/
+lemma emissionLaw_apply (L : ι → PMF β) (p : PMF ι) (s : ι) (b : β) :
+    emissionLaw L p (s, b) = p s * L s b := by
+  classical
+  rw [emissionLaw, PMF.bind_apply, tsum_eq_single s]
+  · congr 1
+    rw [PMF.map_apply, tsum_eq_single b]
+    · simp
+    · intro c hc
+      simp [Ne.symm hc]
+  · intro t ht
+    simp [PMF.map_apply, Ne.symm ht]
 
-/-- The law of the joint (regime, observation) process on trajectories: the Markov path
-measure of the joint chain. Its cylinder probabilities are the filter's weights
-(`regimeObs_cylinder_eq`). -/
-noncomputable def regimeObsPathMeasure (init : PMF Bool) (P : Bool → PMF Bool)
-    (L : Bool → PMF β) : Measure (ℕ → Bool × β) :=
-  markovPathMeasure (regimeObsJoint init L) (regimeObsKernel P L)
-
-instance (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β) :
-    IsProbabilityMeasure (regimeObsPathMeasure init P L) :=
-  inferInstanceAs (IsProbabilityMeasure
-    (markovPathMeasure (regimeObsJoint init L) (regimeObsKernel P L)))
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The joint path following regime history `h` and observations `y` up to time `n`
-(the coordinates past `n` are never read by the cylinder). -/
-def pairPath {n : ℕ} (h : Fin (n + 1) → Bool) (y : ℕ → β) : ℕ → Bool × β :=
-  fun k ↦ if hk : k < n + 1 then (h ⟨k, hk⟩, y k) else (h ⟨n, by omega⟩, y n)
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-lemma pairPath_lt {n : ℕ} (h : Fin (n + 1) → Bool) (y : ℕ → β) {k : ℕ} (hk : k ≤ n) :
-    pairPath h y k = (h ⟨k, by omega⟩, y k) := by
-  simp [pairPath, show k < n + 1 from Nat.lt_succ_of_le hk]
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The weight the joint chain assigns to following regime history `h` with observations
-`y` up to time `n`: the prior mass of the first regime, times the mass its first observation
-carries, times the product over steps of (transition × new-regime observation). -/
-noncomputable def regimeObsWeight (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    {n : ℕ} (h : Fin (n + 1) → Bool) (y : ℕ → β) : ℝ :=
-  (init (h ⟨0, by omega⟩)).toReal * (L (h ⟨0, by omega⟩) (y 0)).toReal *
-    ∏ k : Fin n, (P (h ⟨k, Nat.lt_succ_of_lt k.isLt⟩)
-        (h ⟨k + 1, Nat.succ_lt_succ k.isLt⟩)).toReal *
-      (L (h ⟨k + 1, Nat.succ_lt_succ k.isLt⟩) (y (k + 1))).toReal
-
-/-- **The joint chain's cylinder probability is the filter's weight.** Under the joint
-(regime, observation) chain, the probability of a trajectory that follows regime history `h`
-with observations `y` up to time `n` is the initial pair mass times the product over steps of
-the one-step masses — `markovPathMeasure_cylinder` (the path law of a Markov chain) applied
-to the joint chain, whose initial law and one-step law carry the point masses by
-construction. -/
-theorem regimeObs_cylinder_eq (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    {n : ℕ} (h : Fin (n + 1) → Bool) (y : ℕ → β) :
-    regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)
-      = (init (h ⟨0, by omega⟩) * (L (h ⟨0, by omega⟩)) (y 0)) *
-          ∏ k : Fin n, (P (h ⟨k, Nat.lt_succ_of_lt k.isLt⟩)
-              (h ⟨k + 1, Nat.succ_lt_succ k.isLt⟩)) *
-            (L (h ⟨k + 1, Nat.succ_lt_succ k.isLt⟩) (y (k + 1))) := by
-  rw [regimeObsPathMeasure, markovPathMeasure_cylinder, Finset.prod_range,
-    Finset.prod_congr rfl fun k (_ : k ∈ Finset.univ) ↦ by
-      rw [pairPath_lt h y (Nat.le_of_lt k.isLt), pairPath_lt h y (by omega)],
-    pairPath_lt h y (by omega)]
-  simp only [regimeObsJoint, regimeObsKernel, PMF.ofFintype_apply]
-
-/-- The cylinder mass of a (history, observations) pair, in `ℝ`: the weight. -/
-lemma regimeObs_cylinder_toReal (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    {n : ℕ} (h : Fin (n + 1) → Bool) (y : ℕ → β) :
-    (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal
-      = regimeObsWeight init P L h y := by
-  rw [regimeObs_cylinder_eq, regimeObsWeight, ENNReal.toReal_mul, ENNReal.toReal_prod]
-  simp only [ENNReal.toReal_mul]
-
-/-! ### Appending a last state to a regime history -/
-
-/-- The regime history `h` extended by the last state `c`. -/
-private def finSnoc {m : ℕ} (h : Fin m → Bool) (c : Bool) : Fin (m + 1) → Bool :=
-  fun k ↦ if hk : (k : ℕ) < m then h ⟨k, hk⟩ else c
-
-private lemma finSnoc_of_lt {m : ℕ} (h : Fin m → Bool) (c : Bool) (k : Fin (m + 1))
-    (hk : (k : ℕ) < m) :
-    finSnoc h c k = h ⟨(k : ℕ), hk⟩ := by
-  simp only [finSnoc]
-  split
-  · rfl
-  · omega
-
-private lemma finSnoc_of_ge {m : ℕ} (h : Fin m → Bool) (c : Bool) (k : Fin (m + 1))
-    (hk : m ≤ (k : ℕ)) :
-    finSnoc h c k = c := by
-  simp only [finSnoc]
-  split
-  · omega
-  · rfl
-
-/-- Appending a last state is a bijection between (shorter history, last state) and
-histories one step longer. -/
-private def finSnocEquiv (m : ℕ) : (Fin m → Bool) × Bool ≃ (Fin (m + 1) → Bool) where
-  toFun p := finSnoc p.1 p.2
-  invFun h := (fun k ↦ h (Fin.castSucc k), h (Fin.last m))
-  left_inv p := by
-    obtain ⟨h, c⟩ := p
-    refine Prod.ext (funext fun k' ↦ ?_) ?_
-    · dsimp only
-      have hval : ((Fin.castSucc k' : Fin (m + 1)) : ℕ) < m := by
-        simp [Fin.val_castSucc]
-      rw [finSnoc_of_lt h c (Fin.castSucc k') hval]
-      exact congrArg h (Fin.ext (Fin.val_castSucc k'))
-    · dsimp only
-      rw [finSnoc_of_ge h c (Fin.last m) (by simp [Fin.val_last])]
-  right_inv h := by
-    funext k
-    dsimp only
-    by_cases hk : (k : ℕ) < m
-    · rw [finSnoc_of_lt (fun k' : Fin m ↦ h (Fin.castSucc k')) (h (Fin.last m)) k hk]
-      exact congrArg h (Fin.ext (by simp [Fin.castSucc]))
-    · have hk' : (k : ℕ) = m := by omega
-      rw [finSnoc_of_ge (fun k' : Fin m ↦ h (Fin.castSucc k')) (h (Fin.last m)) k
-        (by omega)]
-      exact congrArg h (Fin.ext (by rw [Fin.val_last, hk']))
-
-/-- Reindex a sum over histories one step longer through the appended last state. -/
-private lemma sumFinSnoc {m : ℕ} (g : (Fin (m + 1) → Bool) → ℝ) :
-    ∑ h : Fin (m + 1) → Bool, g h = ∑ h : Fin m → Bool, ∑ c : Bool, g (finSnoc h c) := by
-  have h2 := Fintype.sum_prod_type
-    (fun p : (Fin m → Bool) × Bool ↦ g (finSnoc p.1 p.2))
-  exact (Fintype.sum_equiv (finSnocEquiv m).symm (fun x : Fin (m + 1) → Bool ↦ g x)
-    (fun p : (Fin m → Bool) × Bool ↦ g (finSnoc p.1 p.2))
-    (fun x ↦ (congrArg g ((finSnocEquiv m).right_inv x)).symm)).trans h2
-
-/-- A sum over histories with a prescribed last state drops the last coordinate. -/
-private lemma sumFinSnoc_last {m : ℕ} (g : (Fin (m + 1) → Bool) → ℝ) (t : Bool) :
-    ∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last m) = t), g h
-      = ∑ h : Fin m → Bool, g (finSnoc h t) := by
-  rw [Finset.sum_filter, sumFinSnoc]
-  refine Finset.sum_congr rfl fun h _ ↦ ?_
-  rw [Finset.sum_congr rfl fun c (_ : c ∈ Finset.univ) ↦ by
-    rw [finSnoc_of_ge h c (Fin.last m) (by simp [Fin.val_last])]]
-  rw [Finset.sum_ite_eq' Finset.univ t (fun c ↦ g (finSnoc h c))]
-  simp
-
-/-- Partition a sum over histories by their last state. -/
-lemma sum_univ_partition_last {m : ℕ} (g : (Fin (m + 1) → Bool) → ℝ) :
-    ∑ h : Fin (m + 1) → Bool, g h
-      = ∑ t : Bool, ∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last m) = t), g h := by
-  calc ∑ h : Fin (m + 1) → Bool, g h
-      = ∑ h ∈ Finset.univ, ∑ t : Bool, (if h (Fin.last m) = t then g h else 0) := by
-        refine Finset.sum_congr rfl fun h (_ : h ∈ Finset.univ) ↦ ?_
-        rw [Finset.sum_ite_eq Finset.univ (h (Fin.last m)) (fun _ : Bool ↦ g h)]
-        simp
-    _ = ∑ t : Bool, ∑ h ∈ Finset.univ, (if h (Fin.last m) = t then g h else 0) :=
-        Finset.sum_comm
-    _ = ∑ t : Bool, ∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last m) = t), g h := by
-        exact Finset.sum_congr rfl fun t (_ : t ∈ Finset.univ) ↦
-          (Finset.sum_filter _ _).symm
+/-- The event that the observations up to time `n` are `y 0, …, y n`. -/
+def observed (y : ℕ → β) (n : ℕ) : Set (ℕ → ι × β) := {ω | ∀ k ≤ n, (ω k).2 = y k}
 
 /-! ### The filter -/
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The predict step of the two-state regime filter: the current regime weights pushed
-through the chain's one-step transition law ("predict by the switching probability"). -/
-noncomputable def filterPredict (P : Bool → PMF Bool) (w : Bool → ℝ) : Bool → ℝ :=
-  fun s ↦ ∑ t, w t * (P t s).toReal
+/-- The first step of the filter: the weights move by the switching probabilities. -/
+noncomputable def predict [Fintype ι] (P : ι → PMF ι) (w : ι → ℝ≥0∞) (s : ι) : ℝ≥0∞ :=
+  ∑ t, w t * P t s
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The update step of the two-state regime filter: the predicted weights reweighted by the
-observation's regime-conditional likelihoods and renormalised. The value is junk where the
-evidence `∑ u, w u * (L u y).toReal` is `0` — the theorems about it carry the positivity that
-rules this out. -/
-noncomputable def filterUpdate (L : Bool → PMF β) (w : Bool → ℝ) (y : β) : Bool → ℝ :=
-  fun s ↦ w s * (L s y).toReal / ∑ u, w u * (L u y).toReal
+/-- The second step: each weight is multiplied by the probability its regime gives to the
+observation `b`, and the products are divided by their sum. -/
+noncomputable def update [Fintype ι] (L : ι → PMF β) (w : ι → ℝ≥0∞) (b : β) (s : ι) : ℝ≥0∞ :=
+  w s * L s b / ∑ u, w u * L u b
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- One filter step: predict by the transition law, then update on the new observation —
-"two multiplications per observation". -/
-noncomputable def filterStep (P : Bool → PMF Bool) (L : Bool → PMF β) (w : Bool → ℝ)
-    (y : β) : Bool → ℝ :=
-  filterUpdate L (filterPredict P w) y
+/-- The filter: `posterior init P L y n s` is the weight of the regime `s` after the observations
+`y 0, …, y n`. It is the conditional probability of `s` by `posterior_eq_cond`. -/
+noncomputable def posterior [Fintype ι] (init : PMF ι) (P : ι → PMF ι) (L : ι → PMF β)
+    (y : ℕ → β) : ℕ → ι → ℝ≥0∞
+  | 0 => update L init (y 0)
+  | n + 1 => update L (predict P (posterior init P L y n)) (y (n + 1))
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The two-state regime filter: `regimePosterior init P L y n s` is the filtered weight of
-regime `s` after the observations `y 0, …, y n` — the recursion starts from the prior updated
-on the first observation, and each further observation costs one predict–update step
-(Bagaria ch. 21 §21.3). It is the joint chain's posterior probability of the regime given the
-observations whenever the evidence is positive (`regimePosterior_eq_cylinderMass`,
-`regimePosterior_sum_eq_one`); where the evidence is `0` the value is junk `0`. -/
-noncomputable def regimePosterior (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) : ℕ → Bool → ℝ
-  | 0 => filterUpdate L (fun s ↦ (init s).toReal) (y 0)
-  | n + 1 => filterStep P L (regimePosterior init P L y n) (y (n + 1))
+/-! ### The filter is the conditional law -/
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The filter's unnormalized weights, by the forward recursion. -/
-noncomputable def regimeWeights (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) : ℕ → Bool → ℝ
-  | 0 => fun s ↦ (init s).toReal * (L s (y 0)).toReal
-  | n + 1 => fun s ↦ (∑ t, regimeWeights init P L y n t * (P t s).toReal)
-      * (L s (y (n + 1))).toReal
+section Law
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-private lemma regimeWeights_zero (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) (s : Bool) :
-    regimeWeights init P L y 0 s = (init s).toReal * (L s (y 0)).toReal := rfl
+variable [MeasurableSpace ι] [MeasurableSingletonClass ι]
+  [MeasurableSpace β] [MeasurableSingletonClass β]
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-private lemma regimeWeights_succ (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) (n : ℕ) (s : Bool) :
-    regimeWeights init P L y (n + 1) s
-      = (∑ t, regimeWeights init P L y n t * (P t s).toReal)
-          * (L s (y (n + 1))).toReal := rfl
+omit [MeasurableSingletonClass ι] in
+/-- The event that the observations are `y 0, …, y n` is measurable. -/
+lemma measurableSet_observed (y : ℕ → β) (n : ℕ) : MeasurableSet (observed (ι := ι) y n) := by
+  have h : observed (ι := ι) y n = ⋂ k ∈ Set.Iic n, (fun ω ↦ (ω k).2) ⁻¹' {y k} := by
+    ext ω
+    simp [observed]
+  rw [h]
+  exact .biInter (Set.to_countable _) fun k _ ↦
+    (measurable_snd.comp (measurable_pi_apply k)) (measurableSet_singleton _)
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-private lemma regimePosterior_succ (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) (n : ℕ) :
-    regimePosterior init P L y (n + 1)
-      = filterStep P L (regimePosterior init P L y n) (y (n + 1)) := rfl
+private lemma measurableSet_joint (y : ℕ → β) (n : ℕ) (s : ι) :
+    MeasurableSet (observed y n ∩ {ω | (ω n).1 = s}) :=
+  (measurableSet_observed y n).inter
+    ((measurable_fst.comp (measurable_pi_apply n)) (measurableSet_singleton s))
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-private lemma weightSnoc (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) {n : ℕ} (h : Fin (n + 1) → Bool) (c : Bool) :
-    regimeObsWeight init P L (finSnoc h c) y
-      = regimeObsWeight init P L h y * (P (h (Fin.last n)) c).toReal
-          * (L c (y (n + 1))).toReal := by
-  rw [regimeObsWeight, regimeObsWeight, Fin.prod_univ_castSucc]
-  simp only [Fin.val_castSucc]
-  rw [Finset.prod_congr rfl fun k (_ : k ∈ Finset.univ) ↦ by
-    rw [finSnoc_of_lt (m := n + 1) h c
-        (⟨↑k, Nat.lt_succ_of_lt (Nat.lt_succ_of_lt k.isLt)⟩ : Fin (n + 2))
-        (Nat.lt_succ_of_lt k.isLt),
-      finSnoc_of_lt (m := n + 1) h c
-        (⟨↑k + 1, Nat.succ_lt_succ (Nat.lt_succ_of_lt k.isLt)⟩ : Fin (n + 2))
-        (Nat.succ_lt_succ k.isLt)]]
-  simp only [Fin.val_last]
-  rw [finSnoc_of_lt (m := n + 1) h c (⟨0, Nat.zero_lt_succ (n + 1)⟩ : Fin (n + 2))
-      (Nat.zero_lt_succ n),
-    finSnoc_of_lt (m := n + 1) h c
-      (⟨n, Nat.lt_succ_of_lt (Nat.lt_succ_self n)⟩ : Fin (n + 2)) (Nat.lt_succ_self n),
-    finSnoc_of_ge (m := n + 1) h c
-      (⟨n + 1, Nat.succ_lt_succ (Nat.lt_succ_self n)⟩ : Fin (n + 2)) (Nat.le_refl (n + 1))]
-  have hlastFin : ((Fin.last n : Fin (n + 1))) = ⟨n, Nat.lt_succ_self n⟩ := rfl
-  rw [hlastFin]
-  push_cast
-  ring
-
-/-! ### The recursion is the chain's posterior -/
-
-/-- The recursion's unnormalized weights are the joint path law's total mass on regime
-histories ending in the regime: each step appends one (transition, observation) pair to every
-history, by `markovPathMeasure_cylinder`'s factorization. -/
-theorem regimeWeights_eq_cylinderMass (init : PMF Bool) (P : Bool → PMF Bool)
-    (L : Bool → PMF β) (y : ℕ → β) :
-    ∀ (n : ℕ) (s : Bool),
-    ∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last n) = s),
-      (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal
-      = regimeWeights init P L y n s := by
-  intro n
-  induction n with
-  | zero =>
-      intro s
-      rw [Finset.sum_congr rfl fun h (_ : h ∈ Finset.univ.filter _) ↦
-        regimeObs_cylinder_toReal init P L h y]
-      rw [sumFinSnoc_last (fun h ↦ regimeObsWeight init P L h y) s, regimeWeights_zero]
-      have hcard : ∀ h : Fin 0 → Bool, h = default := fun h ↦ Subsingleton.elim h default
-      have hsum0 : ∑ h' : Fin 0 → Bool,
-          regimeObsWeight init P L (finSnoc (m := 0) h' s) y
-            = regimeObsWeight init P L (finSnoc (m := 0) default s) y := by
-        rw [Finset.sum_congr rfl
-          (f := fun h' : Fin 0 → Bool ↦
-              regimeObsWeight init P L (finSnoc (m := 0) h' s) y)
-          (g := fun _ : Fin 0 → Bool ↦
-              regimeObsWeight init P L (finSnoc (m := 0) default s) y)
-          (fun h (_ : h ∈ Finset.univ) ↦ by rw [hcard h]),
-          Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-        have hcard1 : Fintype.card (Fin 0 → Bool) = 1 := by decide
-        rw [hcard1, Nat.cast_one, one_mul]
-      rw [hsum0]
-      simp only [regimeObsWeight]
-      rw [finSnoc_of_ge (m := 0) default s (⟨0, Nat.zero_lt_one⟩ : Fin 1) (Nat.zero_le 0)]
-      simp
-  | succ n ih =>
-      intro s
-      rw [Finset.sum_congr rfl fun h (_ : h ∈ Finset.univ.filter _) ↦
-        regimeObs_cylinder_toReal init P L h y]
-      rw [sumFinSnoc_last (fun h ↦ regimeObsWeight init P L h y) s,
-        Finset.sum_congr rfl fun h (_ : h ∈ Finset.univ) ↦ weightSnoc init P L y h s]
-      rw [← Finset.sum_mul]
-      rw [sum_univ_partition_last (fun h ↦ regimeObsWeight init P L h y *
-        (P (h (Fin.last n)) s).toReal), Finset.sum_mul, regimeWeights_succ,
-        Finset.sum_mul]
-      have ihw : ∀ t : Bool, ∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last n) = t),
-          regimeObsWeight init P L h y = regimeWeights init P L y n t := fun t ↦ by
-        rw [Finset.sum_congr rfl fun h (_ : h ∈ Finset.univ.filter _) ↦
-          (regimeObs_cylinder_toReal init P L h y).symm]
-        exact ih t
-      refine Finset.sum_congr rfl fun t (_ : t ∈ Finset.univ) ↦ ?_
-      rw [Finset.sum_congr rfl fun h (hm : h ∈ Finset.univ.filter _) ↦ by
-        rw [(Finset.mem_filter.mp hm).2], ← Finset.sum_mul, ihw t]
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-private lemma regimePosterior_eq_weights_div (init : PMF Bool) (P : Bool → PMF Bool)
-    (L : Bool → PMF β) (y : ℕ → β) :
-    ∀ (n : ℕ), (∀ j ≤ n, 0 < ∑ u, regimeWeights init P L y j u) → ∀ s : Bool,
-    regimePosterior init P L y n s
-      = regimeWeights init P L y n s / ∑ u, regimeWeights init P L y n u := by
-  intro n
-  induction n with
-  | zero =>
-      intro _ s
-      rfl
-  | succ n ih =>
-      intro hall s
-      have hD : 0 < ∑ u, regimeWeights init P L y n u :=
-        hall n (Nat.le_succ n)
-      have hne : ∑ u, regimeWeights init P L y n u ≠ 0 := ne_of_gt
-        (hall n (Nat.le_succ n))
-      have hpre : ∀ u : Bool, filterPredict P (regimePosterior init P L y n) u
-          = filterPredict P (regimeWeights init P L y n) u
-              / ∑ u, regimeWeights init P L y n u := by
-        intro u
-        simp only [filterPredict, ih (fun j hj ↦ hall j (Nat.le_succ_of_le hj)),
-          div_mul_eq_mul_div, ← Finset.sum_div]
-      rw [regimePosterior_succ, filterStep, filterUpdate]
-      simp only [hpre]
-      simp only [filterPredict, div_mul_eq_mul_div, ← Finset.sum_div,
-        regimeWeights_succ]
-      field_simp
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The recursion's unnormalized weights are positive at every level: with a prior that
-charges both regimes, a transition law that charges every move, and channels that charge
-every observation, every (history, observations) pair carries positive weight. -/
-private lemma regimeWeights_pos {init : PMF Bool} {P : Bool → PMF Bool} {L : Bool → PMF β}
-    (y : ℕ → β) (hinit : ∀ t : Bool, init t ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ t : Bool, ∀ b : β, (L t) b ≠ 0) :
-    ∀ (j : ℕ) (t : Bool), 0 < regimeWeights init P L y j t := by
-  intro j
-  induction j with
-  | zero =>
-      intro t
-      rw [regimeWeights_zero]
-      exact mul_pos
-        (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hinit t)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
-        (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hL t _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
-  | succ j ih =>
-      intro t
-      rw [regimeWeights_succ]
-      exact mul_pos
-        (Finset.sum_pos'
-          (fun u (_ : u ∈ Finset.univ) ↦ le_of_lt (mul_pos (ih u)
-            (ENNReal.toReal_pos_iff.mpr
-              ⟨lt_of_le_of_ne zero_le (Ne.symm (hP u t)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)))
-          ⟨default, Finset.mem_univ default, mul_pos (ih default)
-            (ENNReal.toReal_pos_iff.mpr
-              ⟨lt_of_le_of_ne zero_le (Ne.symm (hP default t)),
-                Ne.lt_top (PMF.apply_ne_top _ _)⟩)⟩)
-        (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hL t _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-private lemma regimeWeights_sum_pos {init : PMF Bool} {P : Bool → PMF Bool} {L : Bool → PMF β}
-    (y : ℕ → β) (hinit : ∀ t : Bool, init t ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ t : Bool, ∀ b : β, (L t) b ≠ 0) (j : ℕ) :
-    0 < ∑ u, regimeWeights init P L y j u :=
-  Finset.sum_pos' (fun u (_ : u ∈ Finset.univ) ↦ le_of_lt
-    (regimeWeights_pos y hinit hP hL j u))
-    ⟨default, Finset.mem_univ default, regimeWeights_pos y hinit hP hL j default⟩
-
-/-- **The filter recursion is the chain's posterior.** The predict–update recursion computes
-exactly the joint (regime, observation) chain's regime weights normalized by the total
-evidence weight: the filter's weight for regime `s` after the observations `y 0, …, y n` is
-the joint path law's total mass on regime histories ending in `s`, divided by its total mass
-over all regime histories. -/
-theorem regimePosterior_eq_cylinderMass (init : PMF Bool) (P : Bool → PMF Bool)
-    (L : Bool → PMF β) (y : ℕ → β) (n : ℕ) (s : Bool)
-    (hinit : ∀ t : Bool, init t ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ t : Bool, ∀ b : β, (L t) b ≠ 0) :
-    regimePosterior init P L y n s
-      = (∑ h ∈ Finset.univ.filter (fun h ↦ h (Fin.last n) = s),
-          (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal)
-        / (∑ h : Fin (n + 1) → Bool,
-          (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal) := by
-  have hmass : ∀ h : Fin (n + 1) → Bool,
-      (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal
-        = regimeObsWeight init P L h y := fun h ↦ regimeObs_cylinder_toReal init P L h y
-  have hall : ∀ j ≤ n, 0 < ∑ u, regimeWeights init P L y j u := fun j _ ↦
-    regimeWeights_sum_pos y hinit hP hL j
-  rw [regimePosterior_eq_weights_div init P L y n hall s,
-    regimeWeights_eq_cylinderMass init P L y n s]
+omit [MeasurableSingletonClass β] in
+/-- The joint probabilities of the regime and an event sum to the probability of the event. -/
+private lemma sum_joint [Fintype ι] (μ : Measure (ℕ → ι × β)) (n : ℕ) {A : Set (ℕ → ι × β)}
+    (hA : MeasurableSet A) : ∑ s, μ (A ∩ {ω | (ω n).1 = s}) = μ A := by
+  have hX : Measurable fun ω : ℕ → ι × β ↦ (ω n).1 := measurable_fst.comp (measurable_pi_apply n)
+  have hd : (↑(univ : Finset ι) : Set ι).PairwiseDisjoint fun s ↦ A ∩ {ω | (ω n).1 = s} :=
+    fun s _ s' _ hne ↦ Set.disjoint_left.2 fun ω h h' ↦ hne (h.2.symm.trans h'.2)
+  rw [← measure_biUnion_finset hd fun s _ ↦ hA.inter (hX (measurableSet_singleton s))]
   congr 1
-  rw [sum_univ_partition_last (g := fun h ↦
-      (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal)]
-  exact Finset.sum_congr rfl fun t (_ : t ∈ Finset.univ) ↦
-    (regimeWeights_eq_cylinderMass init P L y n t).symm
+  ext ω
+  simp
 
-/-! ### The `[0, 1]` invariant -/
+variable [Countable β]
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The filter's posterior is nonnegative. -/
-theorem regimePosterior_nonneg (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) (n : ℕ) (s : Bool)
-    (hinit : ∀ t : Bool, init t ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ t : Bool, ∀ b : β, (L t) b ≠ 0) :
-    0 ≤ regimePosterior init P L y n s := by
-  have hall : ∀ j ≤ n, 0 < ∑ u, regimeWeights init P L y j u := fun j _ ↦
-    regimeWeights_sum_pos y hinit hP hL j
-  rw [regimePosterior_eq_weights_div init P L y n hall s]
-  exact div_nonneg (le_of_lt (regimeWeights_pos y hinit hP hL n s))
-    (le_of_lt (hall n (Nat.le_refl n)))
+/-- The law on trajectories of the regimes and the observations: the regime starts with law `init`
+and moves by `P`, and each regime `s` emits an observation of law `L s`. -/
+noncomputable def pathLaw [Countable ι] (init : PMF ι) (P : ι → PMF ι) (L : ι → PMF β) :
+    Measure (ℕ → ι × β) :=
+  markovPathMeasure (emissionLaw L init) fun x ↦ emissionLaw L (P x.1)
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The filter's posterior weights sum to one: it is a probability distribution over the
-two regimes. -/
-theorem regimePosterior_sum_eq_one (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) (n : ℕ)
-    (hinit : ∀ t : Bool, init t ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ t : Bool, ∀ b : β, (L t) b ≠ 0) :
-    ∑ s, regimePosterior init P L y n s = 1 := by
-  have hD : 0 < ∑ u, regimeWeights init P L y n u :=
-    regimeWeights_sum_pos y hinit hP hL n
-  rw [Finset.sum_congr rfl fun s (_ : s ∈ Finset.univ) ↦
-    regimePosterior_eq_weights_div init P L y n (fun j _ ↦
-      regimeWeights_sum_pos y hinit hP hL j) s, ← Finset.sum_div, div_self hD.ne']
+variable (init : PMF ι) (P : ι → PMF ι) (L : ι → PMF β) (y : ℕ → β)
 
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- **The `[0, 1]` invariant.** The filter's posterior for each regime lies in `[0, 1]`. -/
-theorem regimePosterior_mem_Icc (init : PMF Bool) (P : Bool → PMF Bool) (L : Bool → PMF β)
-    (y : ℕ → β) (n : ℕ) (s : Bool)
-    (hinit : ∀ t : Bool, init t ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ t : Bool, ∀ b : β, (L t) b ≠ 0) :
-    regimePosterior init P L y n s ∈ Set.Icc (0 : ℝ) 1 := by
-  have hD : 0 < ∑ u, regimeWeights init P L y n u :=
-    regimeWeights_sum_pos y hinit hP hL n
+instance [Countable ι] : IsProbabilityMeasure (pathLaw init P L) :=
+  inferInstanceAs (IsProbabilityMeasure (markovPathMeasure _ _))
+
+private lemma pathLaw_zero [Countable ι] (s : ι) :
+    pathLaw init P L (observed y 0 ∩ {ω | (ω 0).1 = s}) = init s * L s (y 0) := by
+  have h : observed y 0 ∩ {ω | (ω 0).1 = s} = pathCylinder (fun _ ↦ (s, y 0)) 0 := by
+    ext ω
+    simp [observed, pathCylinder, Prod.ext_iff, and_comm]
+  rw [h, pathLaw, markovPathMeasure_cylinder_zero, emissionLaw_apply]
+
+variable [Fintype ι]
+
+/-- The observations up to time `n`, followed by the pair `(s, b)`: the regime moves from its
+position at time `n` to `s`, and `s` emits `b`. This is the Markov property at time `n`. -/
+theorem pathLaw_next (n : ℕ) (s : ι) (b : β) :
+    pathLaw init P L (observed y n ∩ {ω | ω (n + 1) = (s, b)})
+      = (∑ t, pathLaw init P L (observed y n ∩ {ω | (ω n).1 = t}) * P t s) * L s b := by
+  have hU : observed y n ∩ {ω | ω (n + 1) = (s, b)}
+      = ⋃ t ∈ (univ : Finset ι), (observed y n ∩ {ω | (ω n).1 = t}) ∩
+          shiftBy n ⁻¹' stepCylinder (t, y n) (s, b) := by
+    ext ω
+    simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_preimage, mem_stepCylinder, shiftBy,
+      Set.mem_ofPred_eq, Nat.add_zero, mem_univ, exists_true_left]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨(ω n).1, ⟨h1, rfl⟩, Prod.ext rfl (h1 n le_rfl), h2⟩
+    · rintro ⟨t, ⟨h1, -⟩, -, h2⟩
+      exact ⟨h1, h2⟩
+  have hd : (↑(univ : Finset ι) : Set ι).PairwiseDisjoint fun t ↦
+      (observed y n ∩ {ω | (ω n).1 = t}) ∩ shiftBy n ⁻¹' stepCylinder (t, y n) (s, b) :=
+    fun t _ t' _ hne ↦ Set.disjoint_left.2 fun ω h h' ↦ hne (h.1.2.symm.trans h'.1.2)
+  rw [hU, measure_biUnion_finset hd fun t _ ↦ (measurableSet_joint y n t).inter
+    (measurable_shiftBy n (measurableSet_stepCylinder _ _)), sum_mul]
+  refine sum_congr rfl fun t _ ↦ ?_
+  let B : Set (Π _ : Iic n, ι × β) :=
+    {h | (∀ k, (h k).2 = y k) ∧ (h ⟨n, mem_Iic.2 le_rfl⟩).1 = t}
+  have hB : observed y n ∩ {ω | (ω n).1 = t} = Preorder.frestrictLe n ⁻¹' B := by
+    ext ω
+    simp [observed, B]
+  rw [hB, pathLaw, markovPathMeasure_inter_shift _ _ n (j := (t, y n)) B
+    (fun h hh ↦ Prod.ext hh.2 (hh.1 _)) (measurableSet_stepCylinder _ _),
+    markovPathMeasure_stepCylinder, emissionLaw_apply, mul_assoc]
+
+private lemma pathLaw_succ (n : ℕ) (s : ι) :
+    pathLaw init P L (observed y (n + 1) ∩ {ω | (ω (n + 1)).1 = s})
+      = predict P (fun t ↦ pathLaw init P L (observed y n ∩ {ω | (ω n).1 = t})) s
+        * L s (y (n + 1)) := by
+  rw [predict, ← pathLaw_next]
+  congr 1
+  ext ω
+  simp only [observed, Set.mem_inter_iff, Set.mem_ofPred_eq, Prod.ext_iff, Nat.le_succ_iff,
+    or_imp, forall_and, forall_eq]
+  tauto
+
+omit [MeasurableSpace ι] [MeasurableSingletonClass ι] in
+private lemma predict_div (w : ι → ℝ≥0∞) (c : ℝ≥0∞) (s : ι) :
+    predict P (fun t ↦ w t / c) s = predict P w s / c := by
+  simp only [predict, div_eq_mul_inv, sum_mul, mul_right_comm]
+
+/-- The filter is the joint probability of the regime and the observations, divided by the
+probability of the observations. -/
+private lemma posterior_eq_div (n : ℕ) (s : ι) :
+    posterior init P L y n s = pathLaw init P L (observed y n ∩ {ω | (ω n).1 = s})
+      / pathLaw init P L (observed y n) := by
+  induction n generalizing s with
+  | zero =>
+    rw [← sum_joint _ 0 (measurableSet_observed y 0)]
+    simp only [posterior, update, pathLaw_zero]
+  | succ n ih =>
+    have hJ (u : ι) : posterior init P L y n u = _ := ih u
+    have hc (u : ι) : predict P (posterior init P L y n) u * L u (y (n + 1))
+        = pathLaw init P L (observed y (n + 1) ∩ {ω | (ω (n + 1)).1 = u})
+          * (pathLaw init P L (observed y n))⁻¹ := by
+      rw [funext hJ, predict_div, div_eq_mul_inv, mul_right_comm, pathLaw_succ]
+    simp only [posterior, update, hc, ← sum_mul]
+    rw [sum_joint _ (n + 1) (measurableSet_observed y (n + 1))]
+    rcases eq_or_ne (pathLaw init P L (observed y n)) 0 with h0 | h0
+    · have h1 : pathLaw init P L (observed y (n + 1) ∩ {ω | (ω (n + 1)).1 = s}) = 0 :=
+        measure_mono_null (t := observed y n) (fun ω hω k hk ↦ hω.1 k (Nat.le_succ_of_le hk)) h0
+      simp [h1]
+    · exact ENNReal.mul_div_mul_right _ _ (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
+        (ENNReal.inv_ne_top.2 h0)
+
+/-- **The filter is the conditional law of the regime.** After the observations `y 0, …, y n`, the
+weight of the regime `s` is the conditional probability, under the law of the chain, that the
+regime at time `n` is `s`. If the observations have probability zero, both sides are zero. -/
+theorem posterior_eq_cond (n : ℕ) (s : ι) :
+    posterior init P L y n s = (pathLaw init P L)[{ω | (ω n).1 = s} | observed y n] := by
+  rw [posterior_eq_div, cond_apply (measurableSet_observed y n), mul_comm, div_eq_mul_inv]
+
+/-- The weights of the filter sum to one when the observations have positive probability. -/
+theorem sum_posterior {n : ℕ} (h : pathLaw init P L (observed y n) ≠ 0) :
+    ∑ s, posterior init P L y n s = 1 := by
+  simp only [posterior_eq_div, div_eq_mul_inv, ← sum_mul]
+  rw [sum_joint _ n (measurableSet_observed y n), ENNReal.mul_inv_cancel h (measure_ne_top _ _)]
+
+/-- **The forecast of the filter.** Given the observations up to time `n`, the next observation
+follows the mixture of the laws `L s`, weighted by the predicted probabilities of the regimes. -/
+theorem cond_next_observation (n : ℕ) (b : β) :
+    (pathLaw init P L)[{ω | (ω (n + 1)).2 = b} | observed y n]
+      = ∑ s, predict P (posterior init P L y n) s * L s b := by
+  have hb : MeasurableSet {ω : ℕ → ι × β | (ω (n + 1)).2 = b} :=
+    (measurable_snd.comp (measurable_pi_apply (n + 1))) (measurableSet_singleton b)
+  have h (s : ι) : predict P (posterior init P L y n) s * L s b
+      = (pathLaw init P L (observed y n))⁻¹ * pathLaw init P L
+        (observed y n ∩ {ω | (ω (n + 1)).2 = b} ∩ {ω | (ω (n + 1)).1 = s}) := by
+    have he : observed y n ∩ {ω | (ω (n + 1)).2 = b} ∩ {ω | (ω (n + 1)).1 = s}
+        = observed y n ∩ {ω | ω (n + 1) = (s, b)} := by
+      ext ω
+      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Prod.ext_iff]
+      tauto
+    rw [he, pathLaw_next, funext (posterior_eq_div init P L y n), predict_div, div_eq_mul_inv,
+      mul_right_comm, mul_comm, predict]
+  rw [cond_apply (measurableSet_observed y n), sum_congr rfl fun s _ ↦ h s, ← mul_sum,
+    sum_joint _ (n + 1) ((measurableSet_observed y n).inter hb)]
+
+end Law
+
+/-! ### The stationary law of two regimes -/
+
+/-- With two regimes, `predict` leaves the law `p` unchanged exactly when the probability of the
+regime `true` is the probability of switching to it, divided by the sum of the two switching
+probabilities. The sum must be positive: a chain that never switches leaves every law unchanged. -/
+theorem predict_eq_self_iff {P : Bool → PMF Bool} (h : P false true + P true false ≠ 0)
+    (p : PMF Bool) :
+    predict P p = p ↔ p true = P false true / (P false true + P true false) := by
+  have hs (q : PMF Bool) : q true + q false = 1 := by
+    rw [← Fintype.sum_bool, ← tsum_fintype (L := .unconditional _), q.tsum_coe]
+  have h1 := hs p
+  have h2 := hs (P true)
+  have h3 := hs (P false)
+  rw [ENNReal.eq_div_iff h
+      (ENNReal.add_ne_top.2 ⟨(P false).apply_ne_top _, (P true).apply_ne_top _⟩),
+    funext_iff, Bool.forall_bool, predict, predict, Fintype.sum_bool, Fintype.sum_bool]
+  clear h hs
+  lift p true to ℝ≥0 using p.apply_ne_top _ with x
+  lift p false to ℝ≥0 using p.apply_ne_top _ with x'
+  lift P true true to ℝ≥0 using (P true).apply_ne_top _ with a
+  lift P true false to ℝ≥0 using (P true).apply_ne_top _ with a'
+  lift P false true to ℝ≥0 using (P false).apply_ne_top _ with b
+  lift P false false to ℝ≥0 using (P false).apply_ne_top _ with b'
+  norm_cast at h1 h2 h3 ⊢
+  simp only [← NNReal.coe_inj, NNReal.coe_add, NNReal.coe_mul, NNReal.coe_one] at h1 h2 h3 ⊢
   constructor
-  · exact regimePosterior_nonneg init P L y n s hinit hP hL
-  · rw [regimePosterior_eq_weights_div init P L y n (fun j _ ↦
-      regimeWeights_sum_pos y hinit hP hL j) s, div_le_one hD, Fintype.sum_bool]
-    cases s with
-    | true =>
-        have hw := regimeWeights_pos y hinit hP hL n false
-        linarith
-    | false =>
-        have hw := regimeWeights_pos y hinit hP hL n true
-        linarith
+  · rintro ⟨-, h4⟩
+    linear_combination x * h2 + b * h1 - h4
+  · intro h4
+    constructor
+    · linear_combination x' * h3 - b * h1 + h4
+    · linear_combination x * h2 + b * h1 - h4
 
-/-! ### The stationary prior -/
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The stationary prior implied by the switching probabilities: with `a` the
-true-to-false switching probability and `b` the false-to-true one, the prior that charges
-`true` with `b/(a+b)` and `false` with `a/(a+b)`. The value is junk where `a + b = 0` — both
-switching probabilities zero, so the formula degenerates to `0/0`, which is not a prior
-(the chain itself never mixes; every prior is then a fixed point of the predict step) — and
-the theorems about it carry the positivity that rules this out. Started here, the filter
-opens without bias toward either regime (Bagaria ch. 21 §21.3). -/
-noncomputable def regimeStationaryPrior (P : Bool → PMF Bool) : Bool → ℝ :=
-  fun s ↦ if s then (P false true).toReal / ((P false true).toReal + (P true false).toReal)
-          else (P true false).toReal / ((P false true).toReal + (P true false).toReal)
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The stationary prior is a prior: it is nonnegative, at most one, and sums to one. -/
-theorem regimeStationaryPrior_isPrior (P : Bool → PMF Bool)
-    (hab : 0 < (P false true).toReal + (P true false).toReal) :
-    (∀ s, 0 ≤ regimeStationaryPrior P s ∧ regimeStationaryPrior P s ≤ 1) ∧
-      ∑ s, regimeStationaryPrior P s = 1 := by
-  have ha : 0 ≤ (P true false).toReal := ENNReal.toReal_nonneg
-  have hb : 0 ≤ (P false true).toReal := ENNReal.toReal_nonneg
-  constructor
-  · intro s
-    cases s with
-    | true =>
-        simp only [regimeStationaryPrior]
-        split
-        · exact ⟨div_nonneg hb hab.le, by rw [div_le_one hab]; linarith⟩
-        · exact (‹¬True› True.intro).elim
-    | false =>
-        simp only [regimeStationaryPrior]
-        split
-        · exact absurd ‹(false : Bool) = true› (by decide : ¬((false : Bool) = true))
-        · exact ⟨div_nonneg ha hab.le, by rw [div_le_one hab]; linarith⟩
-  · rw [Fintype.sum_bool]
-    change (P false true).toReal / ((P false true).toReal + (P true false).toReal)
-        + (P true false).toReal / ((P false true).toReal + (P true false).toReal) = 1
-    have hne : (P false true).toReal + (P true false).toReal ≠ 0 := ne_of_gt hab
-    field_simp
-
-omit [MeasurableSpace β] [MeasurableSingletonClass β] [Fintype β] in
-/-- The stationary prior is a fixed point of the predict step: predicting a stationary
-distribution through the switching law returns it unchanged, so the filter started there
-opens without bias toward either regime. -/
-theorem regimeStationaryPrior_isFixedPoint (P : Bool → PMF Bool)
-    (hab : 0 < (P false true).toReal + (P true false).toReal) :
-    filterPredict P (regimeStationaryPrior P) = regimeStationaryPrior P := by
-  have h1 : (P false true).toReal + (P false false).toReal = 1 := by
-    have h : ∑ a : Bool, (P false) a = 1 := by
-      simpa [tsum_fintype] using PMF.tsum_coe (P false)
-    rw [Fintype.sum_bool] at h
-    rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _), h]
-    norm_num
-  have h2 : (P true true).toReal + (P true false).toReal = 1 := by
-    have h : ∑ a : Bool, (P true) a = 1 := by
-      simpa [tsum_fintype] using PMF.tsum_coe (P true)
-    rw [Fintype.sum_bool] at h
-    rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _), h]
-    norm_num
-  have hne : (P false true).toReal + (P true false).toReal ≠ 0 := ne_of_gt hab
-  have hvT : regimeStationaryPrior P true
-      = (P false true).toReal / ((P false true).toReal + (P true false).toReal) := by
-    simp only [regimeStationaryPrior]
-    split
-    · rfl
-    · exact (‹¬True› True.intro).elim
-  have hvF : regimeStationaryPrior P false
-      = (P true false).toReal / ((P false true).toReal + (P true false).toReal) := by
-    simp only [regimeStationaryPrior]
-    split
-    · exact absurd ‹(false : Bool) = true› (by decide : ¬((false : Bool) = true))
-    · rfl
-  funext s
-  cases s with
-  | true =>
-      simp only [filterPredict, Fintype.sum_bool, hvT, hvF]
-      field_simp
-      rw [h2, mul_one]
-  | false =>
-      simp only [filterPredict, Fintype.sum_bool, hvT, hvF]
-      field_simp
-      rw [h1, mul_one]
-
-/-! ### Satisfiability -/
-
-/-- Under full support the evidence is positive: if the prior charges both regimes, both
-channels charge every observation, and the transition law charges every move, then the total
-cylinder mass of any observation sequence is positive. Satisfiability of the hypotheses
-themselves is witnessed by `regimeFilter_uniformInstance` below. -/
-theorem regimePosterior_eq_cylinderMass_applies {init : PMF Bool} {P : Bool → PMF Bool}
-    {L : Bool → PMF β} (hinit : ∀ s : Bool, init s ≠ 0) (hP : ∀ i j : Bool, P i j ≠ 0)
-    (hL : ∀ s : Bool, ∀ b : β, (L s) b ≠ 0) (y : ℕ → β) (n : ℕ) :
-    0 < ∑ h : Fin (n + 1) → Bool,
-      (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal := by
-  have hmass : ∀ h : Fin (n + 1) → Bool,
-      (regimeObsPathMeasure init P L (pathCylinder (pairPath h y) n)).toReal
-        = regimeObsWeight init P L h y := fun h ↦ regimeObs_cylinder_toReal init P L h y
-  have hpos : ∀ h : Fin (n + 1) → Bool, 0 < regimeObsWeight init P L h y := by
-    intro h
-    rw [regimeObsWeight]
-    exact mul_pos
-      (mul_pos (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hinit _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
-        (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hL _ _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩))
-      (Finset.prod_pos fun k _ ↦ mul_pos
-        (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hP _ _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩)
-        (ENNReal.toReal_pos_iff.mpr
-          ⟨lt_of_le_of_ne zero_le (Ne.symm (hL _ _)), Ne.lt_top (PMF.apply_ne_top _ _)⟩))
-  rw [Finset.sum_congr rfl fun h (_ : h ∈ Finset.univ) ↦ hmass h]
-  exact Finset.sum_pos' (fun h (_ : h ∈ Finset.univ) ↦ le_of_lt (hpos h))
-    ⟨fun _ ↦ true, by simp, hpos (fun _ ↦ true)⟩
-
-/-- The equal masses: the uniform point masses of an `N`-state law. -/
-lemma sum_card_inv {α : Type*} [Fintype α] [Nonempty α] :
-    ∑ _a : α, ((Fintype.card α : ℝ≥0∞))⁻¹ = 1 := by
-  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, ENNReal.mul_inv_cancel
-    (by exact_mod_cast (Fintype.card_pos (α := α)).ne') (ENNReal.natCast_ne_top _)]
-
-/-- The equal-mass law on a nonempty finite observation space: every point carries
-mass `1 / Fintype.card`. -/
-noncomputable def equalMassPMF (γ : Type*) [Fintype γ] [Nonempty γ] : PMF γ :=
-  PMF.ofFintype (fun _ ↦ ((Fintype.card γ : ℝ≥0∞))⁻¹) sum_card_inv
-
-/-- The uniform two-state law: the equal-mass law on `Bool`. -/
-noncomputable def halfPMF : PMF Bool := equalMassPMF Bool
-
-/-- The uniform instance: the uniform prior, the constant uniform transition
-(`constTransition`), and the uniform observation channel satisfy every hypothesis on every
-observation sequence, so the filter theorems apply to it. -/
-theorem regimeFilter_uniformInstance {γ : Type*} [MeasurableSpace γ]
-    [MeasurableSingletonClass γ] [Fintype γ] [Nonempty γ] (y : ℕ → γ) (n : ℕ) :
-    0 < ∑ h : Fin (n + 1) → Bool,
-      (regimeObsPathMeasure halfPMF (constTransition halfPMF)
-        (fun _ ↦ equalMassPMF γ) (pathCylinder (pairPath h y) n)).toReal
-      ∧ 0 < (constTransition halfPMF false true).toReal
-          + (constTransition halfPMF true false).toReal := by
-  refine ⟨regimePosterior_eq_cylinderMass_applies (init := halfPMF)
-    (P := constTransition halfPMF) (L := fun _ ↦ equalMassPMF γ)
-    (fun _ ↦ ENNReal.inv_ne_zero.mpr (by norm_num : ((2 : ℝ≥0∞)) ≠ ∞))
-    (fun _ _ ↦ ENNReal.inv_ne_zero.mpr (by norm_num : ((2 : ℝ≥0∞)) ≠ ∞))
-    (fun _ _ ↦ ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top (Fintype.card γ))) y n, ?_⟩
-  simp only [constTransition, halfPMF, equalMassPMF, PMF.ofFintype_apply,
-    ENNReal.toReal_inv]
-  norm_num
-
-end MathFinLib
+end MathFinLib.RegimeFilter
