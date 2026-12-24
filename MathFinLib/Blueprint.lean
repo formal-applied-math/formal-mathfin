@@ -428,6 +428,7 @@ import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
@@ -5823,6 +5824,50 @@ attribute [blueprint "thm:yamada-watanabe-strong"
   filtered space that has the null sets at time zero, from every start with the law $\mu_0$ known at
   time zero (`SDEPathwiseUniqueOn.exists_solvesSDE`). -/)]
   MathFinLib.FilteredIto.SDEPathwiseUniqueOn.exists_solutionMap
+
+attribute [blueprint "thm:osgood-lemma"
+  (title := "Osgood's lemma")
+  (statement := /-- Let $\kappa$ be nondecreasing on $[0,r]$ and positive on $(0,r]$, and let
+  $1/\kappa$ not be integrable at $0$. If $f\ge0$ on $[0,T]$, $\kappa\circ f$ is integrable and
+  $f(t)\le\int_0^t\kappa(f(s))\,ds$ for all $t\le T$, then $f=0$ on $[0,T]$. Neither function has to
+  be continuous. For $\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero
+  (`gronwall_zero_of_le_const_mul_integral`). The modulus $\kappa(x)=x(a-b\log x)$ with $b>0$ is
+  another case (`eq_zero_of_le_integral_mul_sub_log`). -/)]
+  MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv
+
+attribute [blueprint "thm:dynkin-formula-bounded-ito-process"
+  (title := "Dynkin's formula for a bounded Itô process")
+  (uses := ["def:brownian-family", "thm:ito-formula-predictable-coefficients"])
+  (statement := /-- Let $dX^i=a^i\,dt+\sum_jb^{ij}\,dB^j$ on $[0,T]$ for a finite Brownian family
+  with continuous paths, with predictable coefficients and a start that is measurable at time zero.
+  Let almost surely the path stay in a compact set up to $T$ and the coefficients be bounded by one
+  constant. Then for every function $f$ that is $C^2$ on an open set containing the compact set
+  $E f(X_T)=E f(X_0)+E\int_0^T\bigl(\sum_i a^i\,\partial_if
+  +\tfrac12\sum_{i,k}\sum_jb^{ij}b^{kj}\,\partial_{ik}f\bigr)(X_s)\,ds$, and the integrand is
+  integrable for the product of time and probability. The coefficients may depend on the past. -/)]
+  MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
+
+attribute [blueprint "thm:unit-ball-pathwise-uniqueness"
+  (title := "Pathwise uniqueness for a diffusion in the unit ball")
+  (uses := ["def:sde-pathwise-uniqueness", "thm:osgood-lemma",
+    "thm:dynkin-formula-bounded-ito-process"])
+  (statement := /-- Let $B$ be a Brownian motion in $\mathbb R^n$ and
+  $dX=b(t,X)\,dt+\gamma(t)\sqrt{1-|X|^2}\,dB$. Let $b$ be jointly measurable, and on each $[0,T]$
+  let $b(t,\cdot)$ be Lipschitz on the closed unit ball uniformly in $t$, with $b(t,0)$ and
+  $\gamma(t)$ bounded. Then pathwise uniqueness holds among the solutions that stay in the closed
+  unit ball. For $b(t,x)=-cx$ and $\gamma=\sqrt2$ this holds for every real $c$ and every $n$
+  (`sdePathwiseUniqueOn_unitBall_neg_mul`); for $c<0$ and $n\ge1$ no solution stays in the ball, so
+  the content is $c\ge0$. It solves MF-OP-019, which asks for $n\ge2$ and
+  $0<c\le2(\sqrt2-1)$: the first question in Section 5 of DeBlassie (2004). That paper proves it
+  for $c>2(\sqrt2-1)$, after Swart (2002) for $c\ge1$; for $c=0$ standard methods suffice. The proof
+  here is by axknxla. A function $F$ of two points with $|x-y|\le F$ has, up to errors that vanish
+  with its two parameters, a drift of at most $C\,|x-y|\,(5-2\log|x-y|)$ along two solutions, and
+  Osgood's lemma applies to $E|X_t-X'_t|$.
+  That a solution stays in the ball, or that there is one, is not proved. For the linear drift the
+  law of such a solution is determined by the law of its start, and the path is one function of the
+  start and the noise, by the theorem of Yamada and Watanabe
+  (`exists_solutionMap_unitBall_neg_mul`). -/)]
+  MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall
 
 attribute [blueprint "thm:sde-lipschitz-unique-law"
   (title := "One law of the solution for Lipschitz coefficients")

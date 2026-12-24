@@ -1782,6 +1782,150 @@
       }
     },
     {
+      "id": "sc-sde-unit-ball-pathwise-uniqueness",
+      "name": "Pathwise Uniqueness for a Diffusion in the Unit Ball with a Linear Drift",
+      "description": "Let B be a Brownian motion in ℝⁿ and dX = -c X dt + √(2(1 - |X|²)) dB. Two solutions on one filtered space, for the same B, with the same start, whose paths stay in the closed unit ball almost surely, are the same path almost surely. This holds for every n and every real c; for c < 0 and n ≥ 1 no solution stays in the ball, so the content is c ≥ 0. For n ≥ 2 and 0 < c ≤ 2(√2 - 1) it was the first open question of DeBlassie (2004), Section 5, catalogued as MF-OP-019, which this entry solves; larger c and c = 0 were known. That a solution stays in the ball, or that there is one that does, is not proved.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness\n\nopen MathFinLib.FilteredIto\n\ntheorem sde_unit_ball_pathwise_uniqueness {n : ℕ} (c : ℝ) :\n    SDEPathwiseUniqueOn (fun _ (x : Fin n → ℝ) i ↦ -c * x i)\n      (fun _ x i (j : Fin n) ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0)\n      {x | ∀ t, ∑ k, x t k ^ 2 ≤ 1} :=\n  sdePathwiseUniqueOn_unitBall_neg_mul c\n"
+      },
+      "metadata": {
+        "reference": "DeBlassie, Uniqueness for diffusions degenerating at the boundary of a smooth bounded set (2004), Theorem 1.1 and Section 5, question 1",
+        "citations": [
+          {
+            "key": "DeBlassie2004",
+            "locator": "Theorem 1.1; Section 5, question 1"
+          },
+          {
+            "key": "Swart2002"
+          },
+          {
+            "key": "LarssonPulido2017",
+            "locator": "Section 4.2, Theorem 4.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of sdePathwiseUniqueOn_unitBall_neg_mul (MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean). The statement pinned for MF-OP-019 is the case n ≥ 2, 0 < c ≤ 2(√2 - 1), and lake comparator checks it word for word (comparator/MF-OP-019.json). The proof: a function F of two points x, y of the ball with |x - y| ≤ F has, along two solutions, a drift of at most C r(5 - 2 log r) with r = |x - y|, up to errors that vanish with its two parameters (UnitBallLyapunov.lean); Dynkin's formula (sc-dynkin-bounded-ito-process), Jensen's inequality and Osgood's lemma (sc-osgood-lemma) give E|X_t - X'_t| = 0. DIFFERENCES FROM THE SOURCE: DeBlassie's factors γ and g of the noise and the drift may depend on |X|; here both are constant, and sc-sde-unit-ball-lipschitz-drift allows a general Lipschitz drift and a noise factor that depends on time only. LIMITS: both solutions are adapted to one filtration (SDEPathwiseUniqueOn.ae_eq_of_filtrations with isPathIntegrableCoeff_unitBall_neg_mul removes this); for c < 0 there is no solution in the ball when n ≥ 1 (the mean of 1 - |X|² would become negative; not proved here), so the statement is empty there. Swart (2002) was cited through DeBlassie (2004) and not read. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-unit-ball-lipschitz-drift",
+      "name": "Pathwise Uniqueness in the Unit Ball for a Lipschitz Drift",
+      "description": "The equation dX = b(t, X) dt + γ(t) √(1 - |X|²) dB in ℝ^ι, ι finite, with a Brownian motion B of the same dimension. The drift b is jointly measurable, and for each T there is a K such that for all t ≤ T the function b(t, ·) is K-Lipschitz on the closed unit ball, ‖b(t, 0)‖ ≤ K and |γ(t)| ≤ K. Two solutions on one filtered space, for the same B, with the same start, whose paths stay in the closed unit ball almost surely, are the same path almost surely. Nothing is asked of b outside the ball, and γ may have any sign. That a solution stays in the ball, or that there is one that does, is not proved.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness\n\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u\n\ntheorem sde_unit_ball_lipschitz_drift {ι : Type u} [Fintype ι] [DecidableEq ι]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {γ : ℝ≥0 → ℝ} (hb : Measurable (Function.uncurry b))\n    (hc : ∀ T, ∃ K : ℝ≥0, ∀ t ≤ T, LipschitzOnWith K (b t) {x | ∑ k, x k ^ 2 ≤ 1} ∧\n      ‖b t 0‖ ≤ K ∧ |γ t| ≤ K) :\n    SDEPathwiseUniqueOn b (fun t x i (j : ι) ↦ if i = j then γ t * √(1 - ∑ k, x k ^ 2) else 0)\n      {x | ∀ t, ∑ k, x t k ^ 2 ≤ 1} :=\n  sdePathwiseUniqueOn_unitBall hb hc\n"
+      },
+      "metadata": {
+        "reference": "DeBlassie, Uniqueness for diffusions degenerating at the boundary of a smooth bounded set (2004), Section 5, question 1, for the equation and the question; the proof was not taken from a published source",
+        "citations": [
+          {
+            "key": "DeBlassie2004",
+            "locator": "Theorem 1.1; Section 5, question 1"
+          },
+          {
+            "key": "LarssonPulido2017",
+            "locator": "Section 4.2, Theorem 4.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of sdePathwiseUniqueOn_unitBall (MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean); the proof is described in sc-sde-unit-ball-pathwise-uniqueness, which is the case b(t, x) = -c x, γ = √2. The Lipschitz constant and the norm of b are those of the maximum norm on ℝ^ι, and the ball is Euclidean. LIMITS: the domain is the ball; the noise is the same in every direction, and its factor γ does not depend on the state, where DeBlassie allows a function of |X|. The equation (4.9) of Larsson and Pulido has an additional noise that is tangential to the sphere; it is not covered, while their tangential drift is. Uniqueness in law is not stated for this class, because the drift is not controlled outside the ball. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-unit-ball-law-solution-map",
+      "name": "The Law of a Diffusion in the Unit Ball, and Its Path as a Function of the Noise",
+      "description": "The equation dX = -c X dt + √(2(1 - |X|²)) dB in ℝ^ι, ι finite, for a real number c. (1) Two weak solutions, on two spaces, whose paths stay in the closed unit ball almost surely and whose starts have one law, have one law on C(ℝ≥0, ℝ^ι). (2) For each law μ₀ on ℝ^ι there is one measurable F with X = F(X₀, B) almost surely for every solution X whose paths stay in the closed unit ball almost surely and whose start has the law μ₀, on every space and for every Brownian family B with continuous paths. That there is a solution is not proved.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness\n\nopen MeasureTheory MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\nuniverse u w\n\ntheorem sde_unit_ball_law_solution_map {ι : Type u} [Fintype ι] [DecidableEq ι] (c : ℝ) :\n    SDEUniqueInLawOn (fun _ (x : ι → ℝ) i ↦ -c * x i)\n      (fun _ x i (j : ι) ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0)\n      {x | ∀ t, ∑ k, x t k ^ 2 ≤ 1} ∧\n    ∀ μ₀ : Measure (ι → ℝ), ∃ F : (ι → ℝ) × C(ℝ≥0, ι → ℝ) → C(ℝ≥0, ι → ℝ), Measurable F ∧\n      ∀ (Ω : Type w) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n        (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : ι → ℝ≥0 → Ω → ℝ)\n        (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n        (X : Ω → C(ℝ≥0, ι → ℝ)),\n        SolvesSDE hB (fun _ x i ↦ -c * x i)\n          (fun _ x i j ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0) X →\n        (∀ᵐ ω ∂P, ∀ t, ∑ k, X ω t k ^ 2 ≤ 1) → P.map (fun ω ↦ X ω 0) = μ₀ →\n          ∀ᵐ ω ∂P, X ω = F (X ω 0, brownianPath hBc ω) :=\n  ⟨sdeUniqueInLawOn_unitBall_neg_mul c, fun μ₀ ↦\n    let ⟨F, hF, h⟩ := exists_solutionMap_unitBall_neg_mul c μ₀\n    ⟨F, hF, fun Ω _ P _ ℱ B hB hBc X hX hXb h0 ↦ (h Ω P ℱ B hB hBc X hX hXb h0).1⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "Yamada and Watanabe, On the uniqueness of solutions of stochastic differential equations (1971), applied to the pathwise uniqueness of sc-sde-unit-ball-pathwise-uniqueness",
+        "citations": [
+          {
+            "key": "YamadaWatanabe1971"
+          },
+          {
+            "key": "DeBlassie2004",
+            "locator": "Section 1"
+          },
+          {
+            "key": "Swart2002"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of sdeUniqueInLawOn_unitBall_neg_mul and exists_solutionMap_unitBall_neg_mul (MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean), which are sc-yamada-watanabe-uniqueness-in-law and sc-yamada-watanabe-strong-solution (1) for this equation; the coefficients are continuous in the state, so they are integrable along every continuous path (isPathIntegrableCoeff_unitBall_neg_mul), and the paths in the ball form a closed set. (1) was known for c ≥ 0 (Swart 2002, as restated by DeBlassie 2004). The library theorem also says that F is adapted to the filtration of the start and the noise, completed with the null sets. LIMITS: F is chosen for one law of the start. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-dynkin-bounded-ito-process",
+      "name": "Dynkin's Formula for a Bounded Itô Process",
+      "description": "Let Xⁱ_t = yⁱ + ∫₀ᵗ aⁱ ds + Σⱼ ∫₀ᵗ bⁱʲ dBʲ on [0, T], with i and j in finite sets, a Brownian family B with continuous paths, predictable coefficients and a start y that is measurable at time zero. Suppose that almost surely the path stays in a compact set K up to T and all coefficients are bounded by a constant C on (0, T]. Then for every function f that is C² on an open set U containing K the generator G = Σᵢ aⁱ ∂ᵢf(X) + ½ Σᵢₖ Σⱼ bⁱʲbᵏʲ ∂ᵢ∂ₖf(X) is integrable for the product of time on (0, T] and probability, and E f(X_T) = E f(X_0) + ∫ G. No bound on f or its derivatives is asked. The coefficients may depend on the past.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin\n\nopen MeasureTheory Set MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\n  MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonPredictable\nopen scoped NNReal\n\ntheorem dynkin_bounded_ito_process {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [DecidableEq ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}\n    {b : ι → J → ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (hX : IsItoProcessUntil hB T (fun _ ↦ T) y a b X) {K : Set (ι → ℝ)} (hK : IsCompact K)\n    (hXK : ∀ᵐ ω ∂μ, ∀ t ≤ T, (fun i ↦ X i t ω) ∈ K) {C : ℝ}\n    (ha : ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 T, ∀ i, |a i s ω| ≤ C)\n    (hb : ∀ᵐ ω ∂μ, ∀ s ∈ Ioc 0 T, ∀ i j, |b i j s ω| ≤ C) {U : Set (ι → ℝ)}\n    (hU : IsOpen U) (hKU : K ⊆ U) {f : (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 2 f U) :\n    Integrable (fun p : ℝ≥0 × Ω ↦ generator (fun i ↦ a i p.1 p.2)\n        (fun i k ↦ ∑ m, b i m p.1 p.2 * b k m p.1 p.2) f fun i ↦ X i p.1 p.2)\n      ((timeMeasureT T).prod μ) ∧\n    ∫ ω, f (fun i ↦ X i T ω) ∂μ = ∫ ω, f (fun i ↦ X i 0 ω) ∂μ\n      + ∫ p, generator (fun i ↦ a i p.1 p.2) (fun i k ↦ ∑ m, b i m p.1 p.2 * b k m p.1 p.2) f\n          (fun i ↦ X i p.1 p.2) ∂(timeMeasureT T).prod μ :=\n  hX.integral_comp_eq hBc hy hK hXK ha hb hU hKU hf\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6 (Itô's rule), taken in expectation",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of CommonIto.IsItoProcessUntil.integral_comp_eq (MathFinLib/Probability/Brownian/Ito/Filtered/BoundedDynkin.lean). A test function with bounded derivatives agrees with f near K, Itô's formula for predictable coefficients (ito_formula_predictable) applies to it, and the stochastic integrals have bounded integrands, so their mean is zero. The time integral is written over the product of (0, T] with Lebesgue measure and the sample space. The formula is a textbook result. LIMITS: a fixed time T and not a stopping time; the path and the coefficients are bounded. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-osgood-lemma",
+      "name": "Osgood's Lemma: Uniqueness Beyond a Lipschitz Modulus",
+      "description": "Let κ be nondecreasing on [0, r] and positive on (0, r], r > 0, and let 1/κ not be integrable on (0, r]. Let f ≥ 0 on [0, T], let κ ∘ f be integrable on (0, T], and let f(t) ≤ ∫₀ᵗ κ(f(s)) ds for all t in [0, T]. Then f = 0 on [0, T]. Neither κ nor f is assumed continuous, and f may take values above r. With κ(x) = L x this is Grönwall's lemma with the initial value zero.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.Osgood\n\nopen MeasureTheory Set MathFinLib\n\ntheorem osgood_lemma {κ f : ℝ → ℝ} {r T : ℝ} (hr : 0 < r) (hκ : MonotoneOn κ (Icc 0 r))\n    (hpos : ∀ x ∈ Ioc 0 r, 0 < κ x) (hdiv : ¬IntegrableOn (fun x ↦ (κ x)⁻¹) (Ioc 0 r))\n    (hf0 : ∀ t ∈ Icc 0 T, 0 ≤ f t) (hint : IntegrableOn (fun s ↦ κ (f s)) (Ioc 0 T))\n    (h : ∀ t ∈ Icc 0 T, f t ≤ ∫ s in (0)..t, κ (f s)) : ∀ t ∈ Icc 0 T, f t = 0 :=\n  eq_zero_of_le_integral_of_not_integrableOn_inv hr hκ hpos hdiv hf0 hint h\n"
+      },
+      "metadata": {
+        "reference": "Osgood, Beweis der Existenz einer Lösung der Differentialgleichung dy/dx = f(x, y) ohne Hinzunahme der Cauchy-Lipschitz'schen Bedingung (1898); Bihari, A generalization of a lemma of Bellman (1956)",
+        "citations": [
+          {
+            "key": "Osgood1898"
+          },
+          {
+            "key": "Bihari1956"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of eq_zero_of_le_integral_of_not_integrableOn_inv (MathFinLib/Probability/Analysis/Osgood.lean). The proof compares the times at which the integral reaches c/2ᵏ: between two of them the speed is at most κ(c/2ᵏ), so the integral of 1/κ up to c would be at most 2T. gronwall_zero_of_le_const_mul_integral is deduced from it, and eq_zero_of_le_integral_mul_sub_log is the case κ(x) = x(a - b log x), b > 0, which sc-sde-unit-ball-pathwise-uniqueness uses. The result is a textbook lemma; the two papers are cited for its origin and were not read. LIMITS: the initial value is zero; Bihari's bound for a positive initial value is not stated. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-sde-lipschitz-l2-dependence-start",
       "name": "The Solution of a Lipschitz SDE Depends Continuously in L² on Its Start",
       "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B with continuous paths on a filtration. The coefficients are jointly measurable and, for t ≤ T, Lipschitz in x and bounded at x = 0, with the constant K. For any two solutions X and Y for the same B on the same filtration, E sup_{t ≤ T} ‖X_t - Y_t‖² ≤ C E‖X_0 - Y_0‖², where C depends only on T, K and the numbers of coordinates and of drivers. The starts are any random points known at time zero; if E‖X_0 - Y_0‖² is infinite the bound is empty.",
