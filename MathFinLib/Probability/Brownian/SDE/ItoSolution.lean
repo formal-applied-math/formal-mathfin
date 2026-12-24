@@ -84,19 +84,10 @@ theorem isSDESolution_iff_hasItoDifferential (hBc : ∀ j ω, Continuous fun t �
   have h1 (i : ι) : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω i = y ω i
       + ∫ s in Ioc 0 t, b s (X s ω) i ∂timeMeasure
       + ∑ j, localItoMod (hB.filtered j) (hσ i j) t ω := by
-    obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := h i
-    filter_upwards [he, hae, h0,
-      ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j),
-      ae_all_iff.2 fun j ↦ localItoMod_congr (hB.filtered j) (hBc j) (hσ i j) (hσ' j) (hσe j)]
-      with ω h1 h2 h3 h4 h5 t ht
-    have h6 : X 0 ω i = x ω := by
-      have h7 := h1 0 zero_le
-      rwa [Finset.sum_eq_zero fun j _ ↦ h4 j, driftPath, Ioc_self, setIntegral_empty, add_zero,
-        add_zero] at h7
-    have h8 := h1 t ht
-    rw [driftPath_congr_ae (v := fun s ω ↦ b s (X s ω) i) h2 ht, ← h6, h3,
-      Finset.sum_congr rfl fun j _ ↦ h5 j t ht] at h8
-    exact h8
+    filter_upwards [(h i).ae_forall_eq hBc (hσ i) fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦
+      rfl, h0] with ω h1 h2 t ht
+    rw [h1 t ht, h2]
+    rfl
   exact ⟨hX, hXc, fun i ω ↦ hc.drift (hXc ω) i, hσ,
     (ae_all_iff.2 h1).mono fun ω h t ht i ↦ h i t ht⟩
 

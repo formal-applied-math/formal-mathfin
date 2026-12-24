@@ -45,6 +45,7 @@ HJM, Ho–Lee model, zero-coupon bond, self-financing strategy, MSC 91G30, JEL G
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib MathFinLib.HJM MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2
 open MathFinLib.ItoIntegralProcessLocalMartingaleGeneral (augFiltration)
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily isBrownianFamily_natFiltration)
 open scoped NNReal
 
 namespace MathFinLib.Examples.HJMBondFinancing
@@ -71,6 +72,12 @@ theorem integral_initialCurve :
 
 local notation "hBrownian" => isBrownianReal_brownian.toIsPreBrownianReal
 
+/-- The Brownian motion that drives the curve, with the null events added to its information. -/
+theorem driver : IsBrownianFamily (fun _ : Unit ↦ brownian)
+    (ItoLocalMartingale.nullAugmentation (natFiltration measurable_brownian) gaussianLimit)
+    gaussianLimit :=
+  (isBrownianFamily_natFiltration hBrownian measurable_brownian).nullAugmentation
+
 /-- The Ho–Lee model on the sample curve, over one year, with volatility `σ`. -/
 noncomputable abbrev model (σ : ℝ) :=
   hoLee hBrownian measurable_brownian continuous_brownian 1 σ initialCurve
@@ -91,10 +98,8 @@ theorem oneYearBondLoan_repaid :
       continuous_initialCurve
     let M := h.bondMarket 1
     let p := Real.exp (-0.035)
-    IsSelfFinancing (h.bondItoMarket le_rfl (hoLee_memLp_bondVol hBrownian measurable_brownian
-        continuous_brownian 1 0 initialCurve continuous_initialCurve le_rfl))
-      (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧
-    (∀ t ≤ 1, Var[fun ω ↦ portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p) t ω
+    IsSelfFinancing M driver 1 (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) ∧
+    (∀ t ≤ 1, Var[fun ω ↦ portfolioValue M (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) t ω
       / M.numeraire t ω; gaussianLimit] = 0) ∧
     ∀ ω, p * (model 0).bankAccount 1 ω = (model 0).bond 1 1 ω := by
   intro h M p
@@ -114,11 +119,9 @@ theorem oneYearBondLoan_stochastic :
       initialCurve continuous_initialCurve
     let M := h.bondMarket 1
     let p := Real.exp (-0.035)
-    let G := fun ω ↦ portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p) 1 ω / M.numeraire 1 ω
+    let G := fun ω ↦ portfolioValue M (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) 1 ω / M.numeraire 1 ω
     M.IsPricingMeasure 1 gaussianLimit ∧
-    IsSelfFinancing (h.bondItoMarket le_rfl (hoLee_memLp_bondVol hBrownian measurable_brownian
-        continuous_brownian 1 0.01 initialCurve continuous_initialCurve le_rfl))
-      (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧
+    IsSelfFinancing M driver 1 (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) ∧
     ∫ ω, G ω ∂gaussianLimit = 0 ∧
     Real.sqrt Var[G; gaussianLimit] = p * Real.sqrt (Real.exp (0.01 ^ 2 / 3) - 1) ∧
     Real.sqrt Var[G; gaussianLimit] ∈ Ioo 0.0055 0.0056 := by

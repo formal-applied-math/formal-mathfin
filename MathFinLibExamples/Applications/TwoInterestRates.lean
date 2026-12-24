@@ -189,12 +189,10 @@ theorem hasItoDifferential_prices (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Me
         fun t _ ↦ R * Real.exp (R * t)] : Fin 3 → ℝ≥0 → Ω → ℝ) i)
       fun _ ↦ (![fun t ω ↦ σ * pathAssets S₀ m σ W () t ω, fun _ _ ↦ 0, fun _ _ ↦ 0] :
         Fin 3 → ℝ≥0 → Ω → ℝ) i := by
-  let : IsProbabilityMeasure (market μ hWm S₀ m r σ).P := ‹IsProbabilityMeasure μ›
-  let : IsProbabilityMeasure (market μ hWm S₀ m R σ).P := ‹IsProbabilityMeasure μ›
   fin_cases i
-  · exact (itoMarket hW hWm hWc T S₀ m r σ).hasItoDifferential_asset
-  · exact (itoMarket hW hWm hWc T S₀ m r σ).hasItoDifferential_numeraire
-  · exact (itoMarket hW hWm hWc T S₀ m R σ).hasItoDifferential_numeraire
+  · exact hasItoDifferential_pathAssets ((isBrownianFamily hW hWm).filtered ()) hWc T S₀ m σ
+  · exact .exp_mul (isBrownianFamily hW hWm) (fun _ ↦ hWc) T r
+  · exact .exp_mul (isBrownianFamily hW hWm) (fun _ ↦ hWc) T R
 
 /-- The representation property on the information of the Brownian motion. -/
 theorem hasPredictableRepresentation (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measurable (W t))
@@ -258,8 +256,8 @@ theorem isHedge_hedgeHoldings (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measur
     hYa.isStronglyPredictable_of_leftContinuous fun ω _ ↦ (hYc ω).continuousWithinAt
   have hSp : IsStronglyPredictable (nullAugmentation (natFiltration hWm) μ)
       (pathAssets S₀ m σ W ()) :=
-    CommonLift.predictable_mono (fun _ ↦ le_sup_left)
-      (isStronglyPredictable_pathAssets hWm hWc S₀ m σ)
+    isStronglyPredictable_pathAssets ((isBrownianFamily hW hWm).filtered ()).stronglyAdapted hWc
+      S₀ m σ
   have hZp := (hZ ()).predictable
   have hexp (a : ℝ) : IsStronglyPredictable (nullAugmentation (natFiltration hWm) μ)
       fun (t : ℝ≥0) (_ : Ω) ↦ Real.exp (a * t) :=
@@ -322,8 +320,8 @@ theorem IsHedge.le_value {hW : IsPreBrownianReal W μ} {hWm : ∀ t, Measurable 
   let D (t : ℝ≥0) (ω : Ω) : ℝ := -φ 2 t ω * Real.exp (R * t)
   have hSp : IsStronglyPredictable (nullAugmentation (natFiltration hWm) μ)
       (pathAssets S₀ m σ W ()) :=
-    CommonLift.predictable_mono (fun _ ↦ le_sup_left)
-      (isStronglyPredictable_pathAssets hWm hWc S₀ m σ)
+    isStronglyPredictable_pathAssets ((isBrownianFamily hW hWm).filtered ()).stronglyAdapted hWc
+      S₀ m σ
   have hle := (nullAugmentation (natFiltration hWm) μ).predictable_le_prod
   have hφm (i : Fin 3) : Measurable fun q : ℝ≥0 × Ω ↦ φ i q.1 q.2 := ((hφp i).mono hle).measurable
   have hSm : Measurable fun q : ℝ≥0 × Ω ↦ pathAssets S₀ m σ W () q.1 q.2 :=
@@ -428,8 +426,8 @@ theorem lintegral_iSup_stateDensity_sq_ne_top (hW : IsPreBrownianReal W μ)
   let H := stateDensity m σ ρ W
   have hH := hasItoDifferential_prices hW hWm hWc T 1 (-ρ) θ 0 0 0
   have hHm : Measurable fun q : ℝ≥0 × Ω ↦ ‖H q.1 q.2‖ₑ :=
-    ((isStronglyPredictable_pathAssets hWm hWc 1 (-ρ) θ).mono
-      (natFiltration hWm).predictable_le_prod).measurable.eNorm
+    ((isStronglyPredictable_pathAssets (hW.isFilteredPreBrownian hWm).stronglyAdapted hWc 1 (-ρ)
+      θ).mono (natFiltration hWm).predictable_le_prod).measurable.eNorm
   have hE : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖H s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
     rw [lintegral_lintegral_swap
       (by exact ((hHm.pow_const 2).comp measurable_swap).aemeasurable)]
@@ -471,8 +469,8 @@ theorem ae_eq_singleRatePrice (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measur
   have key := h.mul_ae_eq_condExp (Γ := stateDensity m σ ρ W) (β := fun _ _ ↦ -ρ)
     (γ := fun _ _ _ ↦ -((m - ρ) / σ)) (φ := fun _ _ ↦ 0) (fun _ ↦ hWc) hK hξ
     (hasItoDifferential_prices hW hWm hWc T 1 (-ρ) (-((m - ρ) / σ)) 0 0 0)
-    (fun s ↦ (CommonLift.predictable_mono (fun _ ↦ le_sup_left)
-      (isStronglyPredictable_pathAssets hWm hWc 1 (-ρ) (-((m - ρ) / σ)))).stronglyAdapted s)
+    (isStronglyPredictable_pathAssets ((isBrownianFamily hW hWm).filtered ()).stronglyAdapted hWc 1
+      (-ρ) (-((m - ρ) / σ))).stronglyAdapted
     (lintegral_iSup_stateDensity_sq_ne_top hW hWm hWc T m σ ρ) ht
   filter_upwards [key] with ω h1
   have h2 : stateDensity m σ ρ W t ω ≠ 0 := pathAssets_ne_zero one_ne_zero t ω
