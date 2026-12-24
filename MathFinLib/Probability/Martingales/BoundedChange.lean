@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
+import MathFinLib.Probability.Analysis.DominatedMeasure
 import MathFinLib.Probability.Martingales.Approximable
 import Mathlib.Topology.Metrizable.Urysohn
 
@@ -38,7 +39,7 @@ local martingale, bounded density, optional sampling, uniform integrability, MSC
 @[expose] public section
 
 open Filter ProbabilityTheory Set
-open scoped ENNReal Topology
+open scoped NNReal ENNReal Topology
 
 namespace MeasureTheory
 
@@ -47,37 +48,17 @@ variable {Ω I : Type*} {m : MeasurableSpace Ω} {Q R : Measure Ω}
 
 /-- If `R ≤ c • Q` with finite `c`, then `R` has a real nonnegative density
 in every `Lp` space over the finite measure `Q`. -/
-theorem exists_memLp_withDensity_of_le_smul [IsFiniteMeasure Q] [IsFiniteMeasure R]
-    (p : ℝ≥0∞) (hc0 : c ≠ 0) (hc : c ≠ ∞) (hr : R ≤ c • Q) :
+theorem exists_memLp_withDensity_of_le_smul [IsFiniteMeasure Q]
+    (p : ℝ≥0∞) (hc : c ≠ ∞) (hr : R ≤ c • Q) :
     ∃ D : Lp ℝ p Q, (∀ᵐ ω ∂Q, 0 ≤ D ω) ∧
       R = Q.withDensity fun ω ↦ ENNReal.ofReal (D ω) := by
-  have : IsFiniteMeasure (c • Q) := by
-    constructor
-    rw [smul_apply, smul_eq_mul]
-    exact ENNReal.mul_lt_top hc.lt_top (measure_lt_top _ _)
-  have hle : ∀ᵐ ω ∂Q, R.rnDeriv Q ω ≤ c := by
-    filter_upwards [Measure.rnDeriv_smul_right_of_ne_top' R Q hc0 hc,
-      (Measure.absolutelyContinuous_smul hc0).ae_le (Measure.rnDeriv_le_one_of_le hr)]
-      with ω he hl
-    rw [he, Pi.smul_apply, smul_eq_mul, Pi.one_apply, ENNReal.inv_mul_le_iff hc0 hc, mul_one] at hl
-    exact hl
-  let d (ω) := (R.rnDeriv Q ω).toReal
-  have hd : MemLp d p Q := by
-    refine MemLp.of_bound (Measure.measurable_rnDeriv R Q).ennreal_toReal.aestronglyMeasurable
-      c.toReal ?_
-    filter_upwards [hle] with ω hω
-    rw [Real.norm_eq_abs, abs_of_nonneg ENNReal.toReal_nonneg]
-    exact ENNReal.toReal_mono hc hω
-  have hac := (Measure.absolutelyContinuous_of_le hr).trans
-    (Measure.AbsolutelyContinuous.rfl.smul_left c)
-  refine ⟨hd.toLp d, ?_, (Measure.withDensity_rnDeriv_eq R Q hac).symm.trans ?_⟩
-  · filter_upwards [hd.coeFn_toLp] with ω hω
-    rw [hω]
-    exact ENNReal.toReal_nonneg
-  · refine withDensity_congr_ae ?_
-    filter_upwards [hd.coeFn_toLp, Measure.rnDeriv_lt_top R Q] with ω hω ht
-    rw [hω]
-    exact (ENNReal.ofReal_toReal ht.ne).symm
+  lift c to ℝ≥0 using hc
+  obtain ⟨d, hdm, hd, hR⟩ := MathFinLib.exists_eq_withDensity_of_le_smul hr
+  have hp : MemLp d p Q := .of_bound hdm.aestronglyMeasurable c (.of_forall fun ω ↦ by
+    rw [Real.norm_eq_abs, abs_of_nonneg (hd ω).1]
+    exact (hd ω).2)
+  exact ⟨hp.toLp d, hp.coeFn_toLp.mono fun ω h ↦ h.symm ▸ (hd ω).1,
+    hR.trans (withDensity_congr_ae (hp.coeFn_toLp.mono fun ω h ↦ by beta_reduce; rw [h]))⟩
 
 /-- Set integrals against a dominated measure respect convergence in `L¹`
 of the dominating measure. -/

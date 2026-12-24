@@ -91,8 +91,8 @@ instance {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ} :
 initial payoff on all log prices: the case `h = 0` of `DividendPutSolution`. The smoothness
 requirements describe the intended classical solution class. The canonical stopping price is proved
 to satisfy the `ContinuousBoundaryPutSolution` part
-(`canonicalPrice_continuousBoundaryPutSolution`); smoothness of its boundary (`boundary_smooth`)
-is the remaining separate obligation. -/
+(`canonicalPrice_continuousBoundaryPutSolution`), and its boundary is smooth
+(`canonicalPrice_dividendPutSolution`). -/
 abbrev NormalizedPutSolution (k : ℝ) (p : ℝ → ℝ → ℝ) (b : ℝ → ℝ) : Prop :=
   DividendPutSolution k 0 p b
 

@@ -51,21 +51,18 @@ The next rungs, each carried by an open issue; the blueprint's
 * **The spine's open seams.** Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
   and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/mathfinlib/issues/366), partly blocked on Doob–Meyer
   upstream).
-* **Continuous trading.** [Both fundamental theorems](ftap.md) hold for continuous paths
-  and limits of localized gains, including the converse for bounded replication
-  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)). The same argument
-  shows that all Black–Scholes pricing measures agree on terminal events
-  ([#607](https://github.com/formal-applied-math/mathfinlib/issues/607)). The next step is to
-  identify the limits with admissible stochastic integrals and extend the first theorem to
-  locally bounded semimartingales with jumps
-  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The integral of a locally
-  bounded process against such a price is in the library
-  (`IsSemimartingale.exists_isIntegralOperator`), and so is the direction from a local pricing law to
-  no arbitrage for locally bounded holdings with gains bounded below
-  (`Market.no_arbitrage_sum_holdingGain`).
-* **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
-  ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
-  ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
+* **Continuous trading.** [Both fundamental theorems](ftap.md) hold for continuous paths, with
+  limits of localized gains and, for finitely many prices, with vector stochastic integrals. The
+  same argument shows that all Black–Scholes pricing measures agree on terminal events
+  ([#607](https://github.com/formal-applied-math/mathfinlib/issues/607)). Both theorems, the
+  superhedging duality and the optional decomposition also hold for finitely many semimartingales
+  with jumps, with σ-martingale laws if the jumps are not locally bounded. A next step is an
+  infinite horizon.
+* **Interest rates.** The Heath–Jarrow–Morton drift condition is proved for regular models with one
+  driver, and the CMS convexity adjustment in the linear terminal swap-rate model. Next are several
+  drivers, the change from the physical to a pricing measure, the equation of the short rate and the
+  Musiela parametrization ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138);
+  [`hjm-program.md`](hjm-program.md#what-is-open)).
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
   is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
   `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). It supplies the
@@ -118,10 +115,13 @@ theorem.
 
 * Consumption and an infinite horizon: `thm:hjb-verification-infinite-horizon` →
   `thm:merton-consumption` → `thm:davis-norman`.
-* Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer` →
-  `thm:robust-utility-duality`. The same abstract theorem gives `thm:transaction-cost-duality`.
-* Backward equations: `thm:bsde-lipschitz` → `thm:bsde-quadratic` →
-  `thm:exponential-utility-constraints`.
+* Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer`,
+  and → `thm:robust-utility-duality`, all four proved. The same abstract theorem gives
+  `thm:transaction-cost-duality`.
+* Exponential utility: `thm:minimal-entropy-martingale-measure` → `thm:exponential-entropy-duality`
+  → `thm:indifference-price-superhedging-limit`, all three proved.
+* Backward equations: `thm:bsde-lipschitz` → `thm:bsde-comparison`, and `thm:bsde-quadratic` →
+  `thm:exponential-utility-constraints`, all four proved.
 * Preferences that change over time: `def:equilibrium-control` → `thm:mean-variance-equilibrium`.
 
 **Trading.** Starts from the discrete optimum of Almgren and Chriss, the propagator criterion, Kyle's
@@ -134,9 +134,11 @@ auctions and the Poisson random measure.
 * Order flow: `def:hawkes-process` → `thm:hawkes-nearly-unstable`.
 
 Some planned results stood alone because a definition or a theorem below them was missing. Those are
-on the frontier too: the integral of integrands that are not locally bounded, optional decomposition,
-the derivative of a solution in its starting point, the Malliavin derivative, Donsker's theorem,
-viscosity solutions, and the tails of random sums and perpetuities.
+on the frontier too: the derivative of a solution in its starting point, the Malliavin derivative,
+Donsker's theorem, viscosity solutions, and the tails of random sums and perpetuities. The integral
+of integrands that are not locally bounded and the optional decomposition for continuous prices were
+among them and are proved (`def:stochastic-integral-general`,
+`thm:optional-decomposition-continuous`).
 
 ## What stays out
 

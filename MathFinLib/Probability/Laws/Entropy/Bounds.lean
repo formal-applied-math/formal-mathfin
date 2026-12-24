@@ -39,7 +39,7 @@ other direction a bound of the density gives a bound of the entropy.
   expectations and its equality case.
 * `integrable_max_zero_of_klDiv_ne_top`, `integral_max_zero_le_toReal_klDiv_add_log`: the positive
   part of a function with an exponential moment, under a law of finite entropy.
-* `integrable_of_klDiv_ne_top_of_exp`: a function `Φ` with `exp Φ` and `exp (-Φ)` integrable under
+* `integrable_of_klDiv_ne_top_of_exp_mul`: a function with an exponential moment of each sign under
   `M` is integrable under every law of finite entropy with respect to `M`.
 * `llr_add_llr`: the chain rule for log-likelihood ratios.
 * `integrable_llr_of_klDiv_ne_top`, `integral_llr_eq_toReal_klDiv_sub`: if `H(Q | R)` and
@@ -171,6 +171,11 @@ theorem klDiv_tilted_right_ne_top [IsFiniteMeasure Q] [SigmaFinite M] (h : klDiv
   klDiv_ne_top (hac.trans (absolutelyContinuous_tilted hexp))
     (integrable_llr_tilted_right hac hΦ hllr hexp)
 
+/-- If the tilted measure is not zero, the exponential is integrable. -/
+theorem integrable_exp_of_tilted_ne_zero (h : M.tilted Φ ≠ 0) :
+    Integrable (fun ω ↦ exp (Φ ω)) M :=
+  by_contra fun hn ↦ h (tilted_of_not_integrable hn)
+
 section Expectations
 
 variable [IsProbabilityMeasure Q] [IsProbabilityMeasure M]
@@ -269,14 +274,38 @@ theorem integral_max_zero_le_toReal_klDiv_add_log [IsProbabilityMeasure Q] [IsPr
   · refine (integral_mono hmax hi hle).trans_eq ?_
     rw [integral_add (integrable_const 1) hexp, integral_const, probReal_univ, one_smul]
 
+/-- A function with an exponential moment is almost everywhere strongly measurable. -/
+theorem aestronglyMeasurable_of_exp_mul {a : ℝ} (ha : a ≠ 0)
+    (h : Integrable (fun ω ↦ exp (a * Φ ω)) M) : AEStronglyMeasurable Φ M :=
+  (aemeasurable_of_aemeasurable_exp_mul ha h.aemeasurable).aestronglyMeasurable
+
+/-- A function with an exponential moment of each sign under `M` is integrable under every measure
+of finite entropy with respect to `M`. The two exponents may be small and different. -/
+theorem integrable_of_klDiv_ne_top_of_exp_mul [IsFiniteMeasure Q] [IsFiniteMeasure M]
+    (h : klDiv Q M ≠ ∞) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (h₁ : Integrable (fun ω ↦ exp (a * Φ ω)) M)
+    (h₂ : Integrable (fun ω ↦ exp (-b * Φ ω)) M) : Integrable Φ Q := by
+  have hm := (aestronglyMeasurable_of_exp_mul ha.ne' h₁).mono_ac (klDiv_ne_top_iff.1 h).1
+  refine (((integrable_max_zero_of_klDiv_ne_top h h₁).const_mul a⁻¹).add
+    ((integrable_max_zero_of_klDiv_ne_top h h₂).const_mul b⁻¹)).mono' hm
+    (.of_forall fun ω ↦ ?_)
+  have h3 : Φ ω ≤ a⁻¹ * max (a * Φ ω) 0 := by
+    rw [le_inv_mul_iff₀ ha]
+    exact le_max_left _ _
+  have h4 : -Φ ω ≤ b⁻¹ * max (-b * Φ ω) 0 := by
+    rw [le_inv_mul_iff₀ hb, mul_neg, ← neg_mul]
+    exact le_max_left _ _
+  have h5 : 0 ≤ a⁻¹ * max (a * Φ ω) 0 := by positivity
+  have h6 : 0 ≤ b⁻¹ * max (-b * Φ ω) 0 := by positivity
+  rw [norm_eq_abs, abs_le]
+  constructor <;> simp only [Pi.add_apply] <;> linarith
+
 /-- A function `Φ` with `exp Φ` and `exp (-Φ)` integrable under `M` is integrable under every
 measure of finite entropy with respect to `M`. -/
 theorem integrable_of_klDiv_ne_top_of_exp [IsFiniteMeasure Q] [IsFiniteMeasure M]
     (h : klDiv Q M ≠ ∞) (h₁ : Integrable (fun ω ↦ exp (Φ ω)) M)
-    (h₂ : Integrable (fun ω ↦ exp (-Φ ω)) M) : Integrable Φ Q := by
-  refine ((integrable_max_zero_of_klDiv_ne_top h h₁).sub
-    (integrable_max_zero_of_klDiv_ne_top h h₂)).congr (ae_of_all _ fun ω ↦ ?_)
-  exact max_zero_sub_max_neg_zero_eq_self (Φ ω)
+    (h₂ : Integrable (fun ω ↦ exp (-Φ ω)) M) : Integrable Φ Q :=
+  integrable_of_klDiv_ne_top_of_exp_mul h one_pos one_pos (by simpa using h₁) (by simpa using h₂)
 
 /-! ### The chain rule for log-likelihood ratios -/
 

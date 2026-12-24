@@ -13,7 +13,7 @@ public import MathFinLib.Probability.Brownian.ExpMartingaleQBrownian
 /-!
 # Simple (piecewise-constant adapted) Girsanov — the increments of `B^θ` under `Q`
 
-Route-α, brick α3 (`docs/plans/2026-07-06-girsanov-track-alpha.md`). For a market price of risk
+For a market price of risk
 `θ` that is **simple** (piecewise-constant adapted) over a partition `s : ℕ → ℝ≥0` with bounded,
 `𝓕_{s i}`-measurable multipliers `c`, the Girsanov density is the simple Doléans exponential
 `Z_T = E^{−c}_T` (`simpleDoleansExp s (fun i ↦ −c i) N T`). Under `Q = P.withDensity Z_T`, the

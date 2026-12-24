@@ -34,7 +34,11 @@ bounded intervals in probability, where no dominating process is at hand.
 * `covariation_add_smul_of_continuous_ae_eq`: a continuous process of finite variation does not
   change a covariation, `[F + a X, Y] = a [X, Y]`.
 * `covariation_ae_eq_of_sub_zero`: the covariation depends only on the increments.
-* `isIntegralOperator_drift_brownian`: `Y_t = b t + σ W_t` is an integrator, with `[Y, Y]_t = σ² t`.
+* `covariation_stoppedProcess_ae_eq`: the covariation of stopped processes is the stopped
+  covariation.
+* `covariation_ae_eq_neg_integral`: `[L, Y] = -∫ H d[X, Y]` for `L = L₀ - ∫ H dX`.
+* `isIntegrator_drift_brownian`, `isIntegralOperator_drift_brownian`: `Y_t = b t + σ W_t` is an
+  integrator, with `[Y, Y]_t = σ² t`.
 
 ## References
 
@@ -519,6 +523,54 @@ theorem covariation_ae_eq_of_sub_zero [IsFiniteMeasure P] {X' Y' : ℝ≥0 → �
     key hJ hJ' hI' hY hYc hY' hYc' hX' hXc' hYY] with ω h1 h2 t
   rw [h1, covariation_comm I' J, h2, covariation_comm J']
 
+omit [𝓕.IsComplete P] in
+/-- **The covariation of stopped processes is the stopped covariation**, for a stopping time. -/
+theorem covariation_stoppedProcess_ae_eq (hI : IsIntegralOperator 𝓕 P X I)
+    (hJ : IsIntegralOperator 𝓕 P Y J) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
+    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, IsCadlag (Y · ω)) {σ : Ω → WithTop ℝ≥0}
+    (hσ : IsStoppingTime 𝓕 σ) :
+    ∀ᵐ ω ∂P, ∀ t, covariation (fun H ↦ stoppedProcess (I H) σ) (fun H ↦ stoppedProcess (J H) σ)
+      (stoppedProcess X σ) (stoppedProcess Y σ) t ω
+        = stoppedProcess (covariation I J X Y) σ t ω := by
+  have h {U V : ℝ≥0 → Ω → ℝ} {G : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hG : IsIntegralOperator 𝓕 P U G)
+      (hV : StronglyAdapted 𝓕 V) (hVc : ∀ ω, IsCadlag (V · ω)) : ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
+        (t : WithTop ℝ≥0) ≤ σ ω → G (leftProcess (stoppedProcess V σ)) t ω
+          = G (leftProcess V) t ω := by
+    have hVa := stronglyAdapted_stoppedProcess hV (fun ω ↦ (hVc ω).isRightContinuous) hσ
+    have hVc' (ω : Ω) : IsCadlag (stoppedProcess V σ · ω) := (hVc ω).stoppedProcess σ
+    exact hG.ae_eq_of_eqOn hσ (stronglyMeasurable_leftProcess hVa hVc')
+      (isLocallyBounded_leftProcess hVa hVc') (stronglyMeasurable_leftProcess hV hVc)
+      (isLocallyBounded_leftProcess hV hVc) fun ω t h0 ht ↦ leftProcess_stoppedProcess hVc h0 ht
+  filter_upwards [h hI hY hYc, h hJ hX hXc] with ω h1 h2 t
+  have h3 := (coe_untopA_min t (σ ω)).trans_le (min_le_right _ _)
+  have h0 (Z : ℝ≥0 → Ω → ℝ) : stoppedProcess Z σ 0 ω = Z 0 ω :=
+    stoppedProcess_eq_of_le (show ((0 : ℝ≥0) : WithTop ℝ≥0) ≤ σ ω from bot_le)
+  simp only [covariation, h0]
+  simp only [stoppedProcess, covariation]
+  rw [← h1 _ h3, ← h2 _ h3]
+
+/-- **The covariation with a short position**: if `Z = Z₀ - ∫ H dX` with a locally bounded
+predictable `H`, then `[Z, Y] = -∫ H d[X, Y]`. -/
+theorem covariation_ae_eq_neg_integral [IsFiniteMeasure P] {Z : ℝ≥0 → Ω → ℝ}
+    {K D : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓕 P Y J)
+    (hK : IsIntegralOperator 𝓕 P Z K) (hD : IsIntegralOperator 𝓕 P (covariation I J X Y) D)
+    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) (hY : StronglyAdapted 𝓕 Y)
+    (hYc : ∀ ω, IsCadlag (Y · ω)) (hZ : StronglyAdapted 𝓕 Z) (hZc : ∀ ω, IsCadlag (Z · ω))
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H)
+    (h : ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω - I H t ω) :
+    ∀ᵐ ω ∂P, ∀ t, covariation K J Z Y t ω = -D H t ω := by
+  have hH' : StronglyMeasurable[𝓕.predictable] ((-1 : ℝ) • H) := hH.const_smul (-1)
+  have hb' : IsLocallyBounded 𝓕 P ((-1 : ℝ) • H) := hb.const_mul (-1)
+  have h1 := covariation_ae_eq_of_sub_zero hK (hI.assoc hH' hb') hJ hJ hZ hZc
+    (hI.adapted _ hH' hb') (hI.cadlag _ hH' hb') hY hYc hY hYc (by
+      filter_upwards [h, hI.neg_ae_eq hH hb, hI.zero_ae_eq hH hb] with ω h3 h4 h5 t
+      rw [h3 t, h4 t, h4 0, h5]
+      ring) (.of_forall fun _ _ ↦ rfl)
+  filter_upwards [h1, covariation_integral_left_ae_eq hI hJ hD hX hXc hY hYc hH' hb',
+    hD.neg_ae_eq hH hb] with ω h1 h2 h3 t
+  rw [h1 t, h2 t, h3 t]
+
 end Covariation
 
 /-! ### Brownian motion with drift -/
@@ -540,6 +592,15 @@ private lemma isLocalBracket_brownian_sub_zero [IsProbabilityMeasure P]
   exact ⟨had, hc, fun ω ↦ by simp [hM], Locally.of_prop
     ⟨IsPreBrownianReal.isMartingale M 𝓕 P, fun ω ↦ (hc ω).isCadlag⟩,
     (isBracket_brownian hB).isLocalBracket hc⟩
+
+/-- Brownian motion with drift is an integrator, for every filtration: `b t + σ W_t` for a Brownian
+motion `W` of the filtration with continuous paths and a probability measure. -/
+theorem isIntegrator_drift_brownian [IsProbabilityMeasure P] (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hWc : ∀ ω, Continuous (W · ω)) (b σ : ℝ) :
+    IsIntegrator 𝓕 P fun t ω ↦ b * t + σ * W t ω :=
+  (isIntegrator_time.const_smul b).add <| (isIntegrator_of_isLocalMartingale
+    (.of_prop ⟨hW.isMarkovMartingale.martingale, fun ω ↦ (hWc ω).isCadlag⟩) hW.stronglyAdapted
+    fun ω ↦ (hWc ω).isCadlag).const_smul σ
 
 /-- **Brownian motion with drift as an integrator.** Let `P` be a probability measure, `𝓕` complete,
 and `W` a Brownian motion of `𝓕` with continuous paths. Then `Y_t = b t + σ W_t` has an integral

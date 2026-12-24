@@ -54,6 +54,9 @@ on all of `Ω`. This file collects what that needs, almost all of it without sto
   `[0, T]`" is an event.
 * `tendsto_measure_compl_abs_le`, `tendsto_measure_compl_abs_le_of_stronglyAdapted`: the measure
   of the complement of `{∀ t ∈ [0, T], |X t| ≤ N}` tends to `0` as `N → ∞`.
+* `exists_isPreLocalizingSequence_forall_le`: an adapted increasing process is locally bounded.
+* `exists_nat_forall_measure_le`: a finite measurable function reaches a high level with small
+  probability only.
 * `ae_eventually_lt_two_inv_pow`: Borel–Cantelli for functions that exceed `2⁻ᵏ` with probability at
   most `2⁻ᵏ`.
 * `exists_subseq_ae_tendsto_zero`, `exists_subseq_ae_tendsto`: countably many sequences which
@@ -70,7 +73,7 @@ sample space event, MSC 60G07, MSC 28A25
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open scoped NNReal ENNReal
+open scoped NNReal ENNReal MeasureTheory.Filtration
 
 /-! ### Localising sequences, and Borel–Cantelli along powers of `1/2` -/
 
@@ -87,6 +90,66 @@ theorem _root_.ProbabilityTheory.IsPreLocalizingSequence.tendsto_measure_le {Ω 
       filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))] with n hn
       exact iff_of_false hn.not_ge (Set.notMem_empty ω))
   simpa using h
+
+/-- For a finite measure a finite measurable function reaches a high level with small probability
+only. -/
+theorem exists_nat_forall_measure_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] {f : Ω → ℝ≥0∞} (hf : Measurable f) (hfin : ∀ ω, f ω ≠ ∞)
+    {ε : ℝ≥0∞} (hε : 0 < ε) : ∃ n : ℕ, ∀ a : ℝ≥0∞, n ≤ a → P {ω | a ≤ f ω} ≤ ε := by
+  have hlim : Tendsto (fun n : ℕ ↦ P {ω | (n : ℝ≥0∞) ≤ f ω}) atTop
+      (𝓝 (P (⋂ n : ℕ, {ω | (n : ℝ≥0∞) ≤ f ω}))) :=
+    tendsto_measure_iInter_atTop (fun n ↦ (hf measurableSet_Ici).nullMeasurableSet)
+      (fun m n h ω (hω : (n : ℝ≥0∞) ≤ f ω) ↦ (Nat.cast_le.2 h : (m : ℝ≥0∞) ≤ n).trans hω)
+      ⟨0, measure_ne_top _ _⟩
+  have h0 : ⋂ n : ℕ, {ω | (n : ℝ≥0∞) ≤ f ω} = ∅ := eq_empty_of_forall_notMem fun ω hω ↦ by
+    obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt (hfin ω)
+    exact (mem_iInter.1 hω n).not_gt hn
+  rw [h0, measure_empty] at hlim
+  obtain ⟨n, hn⟩ := (hlim.eventually (ge_mem_nhds hε)).exists
+  exact ⟨n, fun a ha ↦ (measure_mono fun ω h ↦ ha.trans h).trans hn⟩
+
+/-- **An adapted increasing process is locally bounded**: there are stopping times `ρ n` of `𝓕₊`
+which tend to infinity such that `K ≤ n` strictly before `ρ n`. The paths of `K` need not be
+right-continuous. -/
+theorem exists_isPreLocalizingSequence_forall_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) {𝓕 : Filtration ℝ≥0 mΩ} {K : ℝ≥0 → Ω → ℝ≥0}
+    (hK : ∀ t, Measurable[𝓕 t] (K t)) (hKm : ∀ ω, Monotone (K · ω)) :
+    ∃ ρ : ℕ → Ω → WithTop ℝ≥0, IsPreLocalizingSequence 𝓕₊ ρ P ∧
+      ∀ n ω (s : ℝ≥0), (s : WithTop ℝ≥0) < ρ n ω → K s ω ≤ n := by
+  classical
+  let d := TopologicalSpace.denseSeq ℝ≥0
+  let τ (n m : ℕ) (ω : Ω) : WithTop ℝ≥0 := if (n : ℝ≥0) < K (d m) ω then (d m : WithTop ℝ≥0) else ⊤
+  have hiff (n m : ℕ) (ω : Ω) (t : ℝ≥0) : τ n m ω ≤ t ↔ (n : ℝ≥0) < K (d m) ω ∧ d m ≤ t := by
+    by_cases hω : (n : ℝ≥0) < K (d m) ω
+    · simp only [τ, ite_eq_left hω, hω, true_and]
+      exact WithTop.coe_le_coe
+    · simp only [τ, ite_eq_right hω, hω, false_and, iff_false]
+      exact not_le.2 (WithTop.coe_lt_top t)
+  have hτ (n m : ℕ) : IsStoppingTime 𝓕₊ (τ n m) := fun t ↦ by
+    simp only [hiff]
+    by_cases h : d m ≤ t
+    · simp only [h, and_true]
+      refine 𝓕.le_rightCont t _ (𝓕.mono h _ ?_)
+      exact (hK (d m)) measurableSet_Ioi
+    · simp only [h, and_false]
+      exact @MeasurableSet.empty _ (𝓕₊ t)
+  refine ⟨fun n ω ↦ ⨅ m, τ n m ω, ⟨fun n ↦ .iInf (hτ n), .of_forall fun ω ↦ ?_⟩, fun n ω s hs ↦ ?_⟩
+  · refine (WithTop.tendsto_nhds_top_iff _).2 fun T ↦ ?_
+    obtain ⟨N, hN⟩ := exists_nat_ge (K (T + 1) ω)
+    filter_upwards [eventually_ge_atTop N] with n hn
+    refine (WithTop.coe_lt_coe.2 (lt_add_one T)).trans_le (le_iInf fun m ↦ ?_)
+    by_cases hω : (n : ℝ≥0) < K (d m) ω
+    · simp only [τ, hω, ite_true]
+      refine WithTop.coe_le_coe.2 (le_of_not_gt fun h ↦ hω.not_ge ?_)
+      exact (hKm ω h.le).trans (hN.trans (Nat.cast_le.2 hn))
+    · simp only [τ, hω, ite_false, le_top]
+  · by_contra! h
+    obtain ⟨u, hu, hu'⟩ := WithTop.lt_iff_exists_coe_btwn.1 hs
+    obtain ⟨m, hm⟩ := (TopologicalSpace.denseRange_denseSeq ℝ≥0).exists_mem_open isOpen_Ioo
+      (nonempty_Ioo.2 (WithTop.coe_lt_coe.1 hu))
+    have h1 : τ n m ω = (d m : WithTop ℝ≥0) := ite_eq_left (h.trans_le (hKm ω hm.1.le))
+    exact absurd ((iInf_le (fun m ↦ τ n m ω) m).trans_eq h1)
+      (not_le.2 ((WithTop.coe_lt_coe.2 hm.2).trans hu'))
 
 /-- Borel–Cantelli along the powers of `1/2`: if `fₖ` exceeds `2⁻ᵏ` with probability at most `2⁻ᵏ`,
 then almost surely `fₖ < 2⁻ᵏ` for all large `k`. -/

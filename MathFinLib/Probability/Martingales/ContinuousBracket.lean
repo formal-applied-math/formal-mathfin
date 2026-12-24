@@ -65,8 +65,10 @@ structure IsIncreasingProcess (𝓕 : Filtration ℝ≥0 mΩ) (A : ℝ≥0 → �
   continuous : ∀ ω, Continuous fun t ↦ A t ω
   rightContinuous := fun ω ↦ (continuous ω).isRightContinuous
 
-/-- `A` is a bracket (quadratic variation) of `M`: an increasing process such that `M² − A` is a
-martingale. -/
+/-- `A` is a **continuous bracket** of `M`: a continuous increasing process such that `M² − A` is a
+martingale. For a continuous `M` it is the quadratic variation. For an `M` with jumps it is the
+predictable bracket `⟨M⟩` and not `[M, M]`: the compensated Poisson process `N_t − λt` has the
+continuous bracket `λt`, and its quadratic variation is `N_t`. -/
 structure IsBracket (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (M A : ℝ≥0 → Ω → ℝ) : Prop
     extends IsIncreasingProcess 𝓕 A where
   martingale : Martingale (fun t ω ↦ M t ω ^ 2 - A t ω) 𝓕 P

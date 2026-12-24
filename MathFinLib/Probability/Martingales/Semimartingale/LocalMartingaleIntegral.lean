@@ -6,9 +6,10 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.DominatedConvergence
+public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules
-public import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums
+public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
 
 /-!
@@ -39,6 +40,10 @@ integrable martingale, and `E[(∫₀ᵀ H dM)²] = ∫ H² dν` with the Doléa
 no assumption on the filtration. For each such `H` there are simple `V` close to `H` in `Lᵖ(ν)`
 whose integrals are close to `∫ H dM` in `Lᵖ(P)`.
 
+**The maximal inequality.** For a local martingale `N` from `0` Doob's inequality holds with the
+quadratic variation in the place of the terminal value. The process `N² - [N, N] = 2 ∫ N₋ dN` is a
+local martingale, and if `[N, N]_T` is integrable it is a supermartingale up to `T`.
+
 ## Main results
 
 * `IsLocalMartingale.locally_abs_le`: a càdlàg local martingale is locally bounded by integrable
@@ -51,6 +56,8 @@ whose integrals are close to `∫ H dM` in `Lᵖ(P)`.
 * `IsIntegralOperator.eLpNorm_two_eq`: the isometry for bounded predictable integrands.
 * `IsIntegralOperator.martingale`: the integral of a bounded predictable process against a square
   integrable martingale is a square integrable martingale.
+* `lintegral_sq_supUpTo_le_covariation`: `E sup_{t ≤ T} Nₜ² ≤ 4 E [N, N]_T` for a local martingale
+  from `0`, finite or not.
 
 ## References
 
@@ -59,7 +66,8 @@ whose integrals are close to `∫ H dM` in `Lᵖ(P)`.
 ## Tags
 
 stochastic integral, local martingale, jumps, càdlàg process, localization, Itô isometry, square
-integrable martingale, Doléans measure, monotone class, dominated convergence, MSC 60H05, MSC 60G44
+integrable martingale, Doléans measure, monotone class, maximal inequality, dominated convergence,
+MSC 60H05, MSC 60G44
 -/
 
 @[expose] public section
@@ -462,5 +470,167 @@ theorem IsIntegralOperator.martingale [IsFiniteMeasure P] (hI : IsIntegralOperat
     exact (eLpNorm_sub_le one_le_two).trans (add_le_add (hV s hst)
       ((eLpNorm_condExp_le_eLpNorm _ one_le_two).trans (hV t self_mem_Iic)))
   exact (sub_ae_eq_zero _ _).1 ((eLpNorm_eq_zero_iff two_ne_zero).1 (le_antisymm h0 zero_le))
+
+/-! ### The maximal inequality -/
+
+/-- The maximal inequality for a local martingale with all paths from `0`. -/
+private lemma lintegral_sq_supUpTo_le_covariation_aux [IsFiniteMeasure P] {N : ℝ≥0 → Ω → ℝ}
+    {J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hN : IsLocalMartingale N 𝓕 P) (ha : StronglyAdapted 𝓕 N)
+    (hc : ∀ ω, IsCadlag (N · ω)) (h0 : ∀ ω, N 0 ω = 0) (hJ : IsIntegralOperator 𝓕 P N J)
+    (T : ℝ≥0) :
+    ∫⁻ ω, supUpTo T N ω ^ 2 ∂P ≤ 4 * ∫⁻ ω, ENNReal.ofReal (covariation J J N N T ω) ∂P := by
+  set V := covariation J J N N with hV
+  have hr (ω : Ω) : IsRightContinuous (N · ω) := (hc ω).isRightContinuous
+  have hVa : StronglyAdapted 𝓕 V := stronglyAdapted_covariation hJ hJ ha hc ha hc
+  have hV0 : ∀ᵐ ω ∂P, 0 ≤ V T ω ∧ ∀ t ≤ T, V t ω ≤ V T ω := by
+    filter_upwards [ae_monotone_covariation_self hJ ha hc, ae_covariation_zero hJ hJ ha hc ha hc]
+      with ω hω h
+    exact ⟨h.symm.trans_le (hω zero_le), fun t ht ↦ hω ht⟩
+  by_cases hfin : ∫⁻ ω, ENNReal.ofReal (V T ω) ∂P = ∞
+  · rw [hfin, ENNReal.mul_top (by norm_num)]
+    exact le_top
+  have hVi : Integrable (V T) P := by
+    refine ⟨((hVa T).mono (𝓕.le T)).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (hV0.mono fun _ h ↦ h.1)]
+    exact lt_top_iff_ne_top.2 hfin
+  set L := J (leftProcess N) with hL
+  have hLm : StronglyMeasurable[𝓕.predictable] (leftProcess N) :=
+    stronglyMeasurable_leftProcess ha hc
+  have hLb : IsLocallyBounded 𝓕 P (leftProcess N) := isLocallyBounded_leftProcess ha hc
+  have hLl : IsLocalMartingale L 𝓕 P := hJ.isLocalMartingale hN hLm hLb
+  have hLa : StronglyAdapted 𝓕 L := hJ.adapted _ hLm hLb
+  have hLc (ω : Ω) : IsCadlag (L · ω) := hJ.cadlag _ hLm hLb ω
+  have hid (t : ℝ≥0) (ω : Ω) : N t ω ^ 2 = V t ω + 2 * L t ω := by
+    simp only [hV, covariation, h0, hL]
+    ring
+  obtain ⟨τ, hτ, hm⟩ := hN
+  -- the bound for the martingale stopped at `τ n`
+  have key (n : ℕ) : ∫⁻ ω, supUpTo T (stoppedProcess N (τ n)) ω ^ 2 ∂P
+      ≤ 4 * ∫⁻ ω, ENNReal.ofReal (V T ω) ∂P := by
+    have hmn := hm n
+    rw [stoppedProcess_indicator_of_zero h0] at hmn
+    have hD := hmn.1.lintegral_iSup_le_enorm_rpow_le T
+      (fun ω ↦ (hmn.2 ω).isRightContinuous) one_lt_two
+    have e4 : ENNReal.ofReal (((2 : ℝ) / (2 - 1)) ^ (2 : ℝ)) = 4 := by norm_num
+    rw [e4] at hD
+    have e1 (ω : Ω) : (⨆ t ≤ T, ‖stoppedProcess N (τ n) t ω‖ₑ) ^ (2 : ℝ)
+        = supUpTo T (stoppedProcess N (τ n)) ω ^ 2 := by
+      rw [ENNReal.rpow_two, supUpTo, iSup_subtype]
+      rfl
+    simp_rw [e1] at hD
+    refine hD.trans (mul_le_mul_right ?_ _)
+    -- the supermartingale `∫ N₋ dN`, stopped
+    set ρ : Ω → WithTop ℝ≥0 := fun ω ↦ min (T : WithTop ℝ≥0) (τ n ω) with hρ
+    have hρs : IsStoppingTime 𝓕 ρ := (isStoppingTime_const 𝓕 T).min (hτ.isStoppingTime n)
+    set X := stoppedProcess (fun i ↦ {ω | ⊥ < ρ ω}.indicator (L i)) ρ with hX
+    have hXl : IsLocalMartingale X 𝓕 P := isStable_martingale.locally _ hLl ρ hρs
+    have hXt (t : ℝ≥0) (ω : Ω) (h : ⊥ < ρ ω) : ∃ u ≤ T, X t ω = L u ω :=
+      ⟨(min (t : WithTop ℝ≥0) (ρ ω)).untopA, WithTop.coe_le_coe.1 ((coe_untopA_min _ _).trans_le
+        ((min_le_right _ _).trans (min_le_left _ _))),
+        indicator_of_mem (s := {ω | ⊥ < ρ ω}) h _⟩
+    have hXn (t : ℝ≥0) (ω : Ω) (h : ¬ ⊥ < ρ ω) : X t ω = 0 :=
+      indicator_of_notMem (s := {ω | ⊥ < ρ ω}) h _
+    have hX0 : X 0 =ᵐ[P] 0 := by
+      filter_upwards [hJ.zero_ae_eq hLm hLb] with ω hω
+      by_cases h : ⊥ < ρ ω
+      · refine (indicator_of_mem (s := {ω | ⊥ < ρ ω}) h _).trans ?_
+        simpa [untopA_min_zero] using hω
+      · exact hXn 0 ω h
+    have hXs : Supermartingale X 𝓕 P := by
+      refine supermartingale_of_isLocalMartingale_of_integrable_le hXl
+        (hLa.stoppedProcess_indicator (fun ω ↦ (hLc ω).isRightContinuous) hρs)
+        ((integrable_congr hX0).2 (integrable_zero _ _ _)) fun S ↦ ⟨fun ω ↦ -V T ω, hVi.neg, ?_⟩
+      filter_upwards [hV0] with ω hω t _
+      by_cases h : ⊥ < ρ ω
+      · obtain ⟨u, hu, e⟩ := hXt t ω h
+        rw [e]
+        linarith [hω.2 u hu, sq_nonneg (N u ω), hid u ω, hω.1]
+      · rw [hXn t ω h]
+        linarith [hω.1]
+    have hXT : ∫ ω, X T ω ∂P ≤ 0 := by
+      have h1 := hXs.setIntegral_le (zero_le : 0 ≤ T) MeasurableSet.univ
+      rwa [setIntegral_univ, setIntegral_univ, integral_congr_ae hX0, integral_zero'] at h1
+    have hle : ∀ᵐ ω ∂P, stoppedProcess N (τ n) T ω ^ 2 ≤ V T ω + 2 * X T ω := by
+      filter_upwards [hV0] with ω hω
+      by_cases h : ⊥ < ρ ω
+      · have e1 : X T ω = L (ρ ω).untopA ω := by
+          refine (indicator_of_mem (s := {ω | ⊥ < ρ ω}) h _).trans ?_
+          rw [min_eq_right (min_le_left _ _)]
+        have hu : (ρ ω).untopA ≤ T := WithTop.coe_le_coe.1
+          ((coe_untopA_min _ _).trans_le (min_le_left _ _))
+        have e2 := hid (ρ ω).untopA ω
+        rw [e1]
+        exact e2.trans_le (add_le_add_left (hω.2 _ hu) _)
+      · have e : stoppedProcess N (τ n) T ω = 0 := by
+          have h1 : ρ ω = ((0 : ℝ≥0) : WithTop ℝ≥0) := not_bot_lt_iff.1 h
+          change N (ρ ω).untopA ω = 0
+          rw [h1]
+          exact h0 ω
+        rw [e, hXn T ω h]
+        linarith [hω.1]
+    have hint : Integrable (fun ω ↦ V T ω + 2 * X T ω) P :=
+      hVi.add ((hXs.integrable T).const_mul 2)
+    calc ∫⁻ ω, ‖stoppedProcess N (τ n) T ω‖ₑ ^ (2 : ℝ) ∂P
+        = ∫⁻ ω, ENNReal.ofReal (stoppedProcess N (τ n) T ω ^ 2) ∂P := lintegral_congr fun ω ↦ by
+          rw [ENNReal.rpow_two, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _),
+            sq_abs]
+      _ ≤ ∫⁻ ω, ENNReal.ofReal (V T ω + 2 * X T ω) ∂P :=
+          lintegral_mono_ae (hle.mono fun ω h ↦ ENNReal.ofReal_le_ofReal h)
+      _ = ENNReal.ofReal (∫ ω, (V T ω + 2 * X T ω) ∂P) :=
+          (ofReal_integral_eq_lintegral_ofReal hint
+            (hle.mono fun ω h ↦ (sq_nonneg _).trans h)).symm
+      _ ≤ ENNReal.ofReal (∫ ω, V T ω ∂P) := by
+          refine ENNReal.ofReal_le_ofReal ?_
+          rw [integral_add hVi ((hXs.integrable T).const_mul 2), integral_const_mul]
+          linarith
+      _ = ∫⁻ ω, ENNReal.ofReal (V T ω) ∂P :=
+          ofReal_integral_eq_lintegral_ofReal hVi (hV0.mono fun _ h ↦ h.1)
+  -- the times `τ n` tend to infinity
+  have hms (n : ℕ) : Measurable fun ω ↦ supUpTo T (stoppedProcess N (τ n)) ω ^ 2 :=
+    ((measurable_supUpTo (stronglyAdapted_stoppedProcess ha hr (hτ.isStoppingTime n)) (fun ω ↦ by
+      have := (hm n).2 ω
+      rw [stoppedProcess_indicator_of_zero h0] at this
+      exact this.isRightContinuous) T).mono (𝓕.le T) le_rfl).pow_const 2
+  calc ∫⁻ ω, supUpTo T N ω ^ 2 ∂P
+      ≤ ∫⁻ ω, liminf (fun n ↦ supUpTo T (stoppedProcess N (τ n)) ω ^ 2) atTop ∂P := by
+        refine lintegral_mono_ae ?_
+        filter_upwards [hτ.tendsto_top] with ω hω
+        refine le_liminf_of_le (by isBoundedDefault) ?_
+        filter_upwards [hω.eventually (Ioi_mem_nhds (WithTop.coe_lt_top T))] with n hn
+        refine pow_le_pow_left' (iSup_mono fun t ↦ ?_) 2
+        have e : stoppedProcess N (τ n) t ω = N t ω :=
+          stoppedProcess_eq_of_le
+            ((WithTop.coe_le_coe.2 (show (t : ℝ≥0) ≤ T from t.2)).trans (le_of_lt hn))
+        exact (congrArg _ e).ge
+    _ ≤ liminf (fun n ↦ ∫⁻ ω, supUpTo T (stoppedProcess N (τ n)) ω ^ 2 ∂P) atTop :=
+        lintegral_liminf_le hms
+    _ ≤ 4 * ∫⁻ ω, ENNReal.ofReal (V T ω) ∂P :=
+        liminf_le_of_le (by isBoundedDefault) fun b hb ↦ by
+          obtain ⟨n, hn⟩ := hb.exists
+          exact hn.trans (key n)
+
+/-- **The maximal inequality for the quadratic variation**: `E sup_{t ≤ T} Nₜ² ≤ 4 E [N, N]_T` for a
+càdlàg local martingale `N` with `N₀ = 0` almost surely and a finite measure. The right side may be
+infinite. -/
+theorem lintegral_sq_supUpTo_le_covariation [IsFiniteMeasure P] {N : ℝ≥0 → Ω → ℝ}
+    {J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hN : IsLocalMartingale N 𝓕 P) (ha : StronglyAdapted 𝓕 N)
+    (hc : ∀ ω, IsCadlag (N · ω)) (h0 : ∀ᵐ ω ∂P, N 0 ω = 0) (hJ : IsIntegralOperator 𝓕 P N J)
+    (T : ℝ≥0) :
+    ∫⁻ ω, supUpTo T N ω ^ 2 ∂P ≤ 4 * ∫⁻ ω, ENNReal.ofReal (covariation J J N N T ω) ∂P := by
+  let N' : ℝ≥0 → Ω → ℝ := fun t ω ↦ N t ω - N 0 ω
+  have ha' : StronglyAdapted 𝓕 N' := fun t ↦ (ha t).sub ((ha 0).mono (𝓕.mono zero_le))
+  have hc' (ω : Ω) : IsCadlag (N' · ω) := (hc ω).sub .const
+  have he : ∀ᵐ ω ∂P, ∀ t, N t ω = N' t ω := h0.mono fun ω h t ↦ by simp only [N', h, sub_zero]
+  have hJ' : IsIntegralOperator 𝓕 P N' J := hJ.iff_of_sub_zero.2 (h0.mono fun ω h t ↦ by
+    simp only [N', sub_self, sub_zero])
+  have h1 := lintegral_sq_supUpTo_le_covariation_aux
+    (isLocalMartingale_congr_ae hN ha' hc' he) ha' hc'
+    (fun ω ↦ sub_self _) hJ' T
+  refine (lintegral_congr_ae ?_).trans_le (h1.trans_eq (congrArg _ (lintegral_congr_ae ?_)))
+  · filter_upwards [he] with ω h
+    simp only [supUpTo, h]
+  · filter_upwards [covariation_ae_eq hJ' hJ hJ' hJ ha' hc' ha hc ha' hc' ha hc
+      (he.mono fun ω h t ↦ (h t).symm) (he.mono fun ω h t ↦ (h t).symm)] with ω h
+    rw [h]
 
 end MathFinLib

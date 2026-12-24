@@ -30,7 +30,8 @@ the gains of the two holdings.
   written in cash and the localized Brownian integral.
 * `europeanCall_isSelfFinancing`: the holdings define a self-financing strategy on the
   Black–Scholes market, with gains given by its actual stock and bank dynamics.
-* `europeanCall_hedge_admissible`: the strategy has nonnegative discounted wealth.
+* `portfolioValue_hedge_div_numeraire_nonneg`, `europeanCall_hedge_admissible`: the strategy has
+  nonnegative discounted wealth, so it is admissible.
 
 ## References
 
@@ -312,16 +313,25 @@ theorem europeanCall_isSelfFinancing {μ : Measure Ω} [IsProbabilityMeasure μ]
   simp_rw [hBD]
   exact h
 
-/-- The Black–Scholes call hedge has nonnegative wealth in bank-account units on every
-strictly pre-maturity horizon. -/
+/-- **The Black–Scholes call hedge has nonnegative wealth**, in bank-account units, in every
+scenario and at every date strictly before maturity: its wealth is the price of the call. -/
+theorem portfolioValue_hedge_div_numeraire_nonneg {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hBmeas : ∀ t, Measurable (B t)) {T t : ℝ≥0} (ht : t < T)
+    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (ω : Ω) :
+    0 ≤ portfolioValue (market μ hBmeas S_0 r r σ) (hedgeDelta K r σ S_0 T B)
+        (hedgeBankUnits K r σ S_0 T B) t ω / (market μ hBmeas S_0 r r σ).numeraire t ω := by
+  rw [portfolioValue_hedgeDelta_hedgeBankUnits]
+  exact div_nonneg (bsCallFormula_nonneg_of_pos (mul_pos hS₀ (Real.exp_pos _)) hK hσ
+    (sub_pos.mpr (NNReal.coe_lt_coe.2 ht))) (Real.exp_pos _).le
+
+/-- The Black–Scholes call hedge is admissible on every strictly pre-maturity horizon: its wealth
+in bank-account units is bounded below by zero. -/
 theorem europeanCall_hedge_admissible {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hBmeas : ∀ t, Measurable (B t)) {T T' : ℝ≥0} (hT' : T' < T)
     {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
     Admissible (market μ hBmeas S_0 r r σ) T' (hedgeDelta K r σ S_0 T B)
-      (hedgeBankUnits K r σ S_0 T B) := by
-  refine ⟨0, ae_of_all _ fun ω t ht ↦ ?_⟩
-  rw [portfolioValue_hedgeDelta_hedgeBankUnits]
-  exact div_nonneg (bsCallFormula_nonneg_of_pos (mul_pos hS₀ (Real.exp_pos _)) hK hσ
-    (sub_pos.mpr (NNReal.coe_lt_coe.2 (ht.trans_lt hT')))) (Real.exp_pos _).le
+      (hedgeBankUnits K r σ S_0 T B) :=
+  ⟨0, ae_of_all _ fun ω _ ht ↦
+    portfolioValue_hedge_div_numeraire_nonneg hBmeas (ht.trans_lt hT') hS₀ hK hσ ω⟩
 
 end MathFinLib.Contracts.BlackScholes

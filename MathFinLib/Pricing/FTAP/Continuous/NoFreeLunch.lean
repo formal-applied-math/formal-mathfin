@@ -93,7 +93,7 @@ variable [TopologicalSpace I]
 The closure is used only on an indicator minus a vanishing constant. -/
 lemma NoFreeLunchVanishingRisk.noSmallLoss (h : NoFreeLunchVanishingRisk 𝓕 P G)
     (hg : IsStableProcessSpace 𝓕 G) :
-    Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)) := by
+    Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))) := by
   intro A hA ha
   let e := indicatorConstLp ∞ hA (measure_ne_top P A) (1 : ℝ)
   let u := Lp.const ∞ P (1 : ℝ)

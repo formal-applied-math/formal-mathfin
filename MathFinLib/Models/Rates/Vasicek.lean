@@ -25,14 +25,11 @@ properties at the level of real-valued calculus:
 * the closed form satisfies the ODE;
 * limiting value `r(∞) = θ` (asymptotic, via positivity of `κ`).
 
-The full Vasicek model including the stochastic part — the SDE closed-form
-`r_t ~ N(r_0 e^{−κt} + θ(1−e^{−κt}), σ²(1−e^{−2κt})/(2κ))` — is *stated* (in the
-`BSCallHyp` terminal-distribution style) in `MathFinLib/Models/Rates/VasicekSDE.lean`.
-There the variance `σ²(1−e^{−2κt})/(2κ)` is the L² norm that the simple-process
-Itô isometry *would* assign to the deterministic integrand `e^{−κ(t−s)}`; the
-SDE→distribution derivation itself is not yet formalized (it is gated on the
-continuous Itô integral). This file covers only the deterministic
-(mean-reversion ODE) part.
+With `σ > 0` the short rate has the law
+`N(r_0 e^{−κt} + θ(1−e^{−κt}), σ²(1−e^{−2κt})/(2κ))`. `Models/Rates/VasicekSDE.lean` names this mean
+and variance, `Models/Rates/VasicekSDEGaussian.lean` derives the law from the Wiener integral of
+`e^{−κ(t−s)}`, and `Models/Rates/GaussianShortRateSDE.lean` proves the stochastic differential
+equation. This file covers the deterministic part.
 
 ## The half-life
 
