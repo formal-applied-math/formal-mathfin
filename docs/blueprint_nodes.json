@@ -2021,7 +2021,7 @@
   "Under the embedded bound's hypotheses on the i.i.d. gaps, first\n  exponential waiting time, first claim and positive adjustment root, suppose also\n  $X_i,T_i\\ge 0$ and $n\\le N_t$ exactly when $\\sum_{k<n}T_k\\le t$. The probability that\n  $u+ct-\\sum_{i<N_t}X_i$ is negative at some $t\\ge 0$ is at most $e^{-Ru}$.",
   "name": "MathFinLib.cramerLundberg_ruin_le",
   "module": "MathFinLib.Insurance.CramerLundbergProcess",
-  "line": 119,
+  "line": 126,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:lundberg-ruin-bound",
@@ -5069,7 +5069,7 @@
   "Suppose $N$ is a Poisson process of rate $\\lambda > 0$ and the nonnegative\n  i.i.d. claims $X_i$ are independent of the count path. If $c > 0$ and $R > 0$ solves\n  $\\lambda(\\mathbb E[e^{R X_0}]-1)=cR$, the probability that\n  $u+ct-\\sum_{i<N_t}X_i$ is negative at some $t\\ge 0$ is at most $e^{-Ru}$.\n  The interarrival times and claims give i.i.d. surplus increments at the claim times,\n  and the two ruin events agree almost surely.",
   "name": "MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le",
   "module": "MathFinLib.Insurance.PoissonRuin",
-  "line": 101,
+  "line": 114,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:poisson-ruin",
@@ -11057,23 +11057,6 @@
   "label": "thm:sde-holder-solution",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HolderSolution.lean"},
- {"uses":
-  ["def:brownian-natural-filtration",
-   "def:brownian-motion",
-   "def:common-filtration-ito-integral",
-   "thm:isometry-extension",
-   "def:full-horizon-ito-integral"],
-  "title": "Lipschitz SDEs have a unique strong solution",
-  "text":
-  "For Lipschitz $b$, $\\sigma$, any horizon $T$ and any initial value $x_0$, the\n  equation $dX = b(X)\\,dt + \\sigma(X)\\,dB$ has a strong solution with almost surely continuous paths\n  on $[0,T]$, square integrable for $dt \\otimes dP$, and every predictable $L^2$ solution is\n  indistinguishable from it on $[0,T]$, with no continuity assumed on the competitor. The solution\n  is the fixed point of the Picard map, whose $n$-th iterate shrinks the squared $L^2$ distance by\n  the factor $(2(TL_b^2+L_\\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the\n  filtration is its natural one.",
-  "name": "MathFinLib.FilteredIto.exists_continuous_lipschitz_sde",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal",
-  "line": 390,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:sde-strong-solution",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/SDEGlobal.lean"},
  {"uses":
   ["def:poisson-process",
    "def:lundberg-adjustment-coefficient",

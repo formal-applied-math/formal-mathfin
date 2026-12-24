@@ -510,7 +510,6 @@ graph TD
   robustSnellAggregation["Aggregation of Snell envelopes over a nondominated family"]:::proved
   rockafellarUryasev["Rockafellar–Uryasev formula"]:::proved
   schwartzCommodityFutures["Schwartz commodity futures price"]:::proved
-  sdeStrongSolution["Lipschitz SDEs have a unique strong solution"]:::proved
   spectralStepCoherence["Coherence of finite mixtures of expected-shortfall spectra"]:::proved
   stochasticFubiniProcess["Stochastic Fubini for the integral process"]:::proved
   superhedgingDuality["Superhedging duality, one period and finitely many states"]:::proved
@@ -2016,11 +2015,6 @@ graph TD
   pricingFunctional --> schwartzCommodityFutures
   wienerIntegral --> schwartzCommodityFutures
   vasicekShortRateLaw --> schwartzCommodityFutures
-  brownianMotion --> sdeStrongSolution
-  brownianNaturalFiltration --> sdeStrongSolution
-  commonFiltrationItoIntegral --> sdeStrongSolution
-  fullHorizonItoIntegral --> sdeStrongSolution
-  isometryExtension --> sdeStrongSolution
   coherentRiskMeasure --> spectralStepCoherence
   convexRiskMeasure --> spectralStepCoherence
   expectedShortfall --> spectralStepCoherence
@@ -4905,7 +4899,6 @@ graph TD
 | `thm:robust-snell-aggregation` Aggregation of Snell envelopes over a nondominated family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-snell-aggregation%22%20in%3Abody) |
 | `thm:rockafellar-uryasev` Rockafellar–Uryasev formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arockafellar-uryasev%22%20in%3Abody) |
 | `thm:schwartz-commodity-futures` Schwartz commodity futures price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschwartz-commodity-futures%22%20in%3Abody) |
-| `thm:sde-strong-solution` Lipschitz SDEs have a unique strong solution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-strong-solution%22%20in%3Abody) |
 | `thm:spectral-step-coherence` Coherence of finite mixtures of expected-shortfall spectra | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspectral-step-coherence%22%20in%3Abody) |
 | `thm:stochastic-fubini-process` Stochastic Fubini for the integral process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-process%22%20in%3Abody) |
 | `thm:superhedging-duality` Superhedging duality, one period and finitely many states | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-duality%22%20in%3Abody) |
