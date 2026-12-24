@@ -27,7 +27,10 @@ namespace MathFinLibExamples.BrownianBarrier
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
+open MathFinLib.ItoIntegralCLM (itoIntegralCLM)
+open MathFinLib.ItoIntegralProcessContinuousModification (driftContinuousMod)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
@@ -53,8 +56,8 @@ activated by an event in `ℱ_s` has a factorized Gaussian probability. -/
 theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
     (hM : IsPreBrownianReal M P) (hMm : ∀ t, Measurable (M t))
     (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hMm) θ)
-    (φ : Lp ℝ 2 (ItoIntegralL2.trimMeasureT (μ := P) T (natFiltration hMm)))
-    (hφ : φ =ᵐ[ItoIntegralL2.trimMeasureT (μ := P) T (natFiltration hMm)] Function.uncurry θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := P) T (natFiltration hMm)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := P) T (natFiltration hMm)] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂P ≠ ⊤)
     {s t : ℝ≥0} (hst : s < t) {A : Set Ω} (hA : MeasurableSet[natFiltration hMm s] A)
@@ -64,9 +67,7 @@ theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
     let W := fun u ω ↦ M u ω + driftContinuousMod T hMm φ u ω
     Q (A ∩ {ω | a ≤ W t ω - W s ω}) =
       Q A * ENNReal.ofReal (Phi (-a / Real.sqrt (t - s : ℝ≥0))) := by
-  let Q := P.withDensity fun ω ↦
-    ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hM T hMm φ)) θ T ω)
-  let W := fun u ω ↦ M u ω + driftContinuousMod T hMm φ u ω
+  intro Q W
   have hW : IsFilteredPreBrownian W (natFiltration hMm) Q :=
     isFilteredPreBrownian_of_novikov hM hMm T hpred φ hφ hNov
   have hprod := (Indep_iff _ _ Q).mp (hW.indep s t hst.le).symm A
