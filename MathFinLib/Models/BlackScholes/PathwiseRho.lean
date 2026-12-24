@@ -38,7 +38,8 @@ For the call the pathwise derivative has the value `K τ e^{−rτ} Φ(d₂)` of
 ## References
 
 * [S. Burgos and M. B. Giles, *The computation of Greeks with multilevel Monte
-  Carlo*][BurgosGiles2010], §1.2, for the chain rule under the integral for a Lipschitz payoff
+  Carlo*][BurgosGiles2010], §1.2, for the chain rule under the integral for a Lipschitz payoff.
+  The source also asks for a piecewise differentiable payoff; here Lipschitz is enough.
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], Ch. 19, for the rho of the call
 
 ## Tags
