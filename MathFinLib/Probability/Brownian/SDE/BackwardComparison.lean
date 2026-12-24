@@ -147,7 +147,7 @@ private lemma ae_forall_nonpos_of_moments (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       · filter_upwards [hT] with ω h8 using ENNReal.ofReal_le_ofReal (h4 _ h8)
       · simp
     refine (lintegral_mono fun ω ↦ ENNReal.ofReal_le_ofReal (h5 _)).trans
-      (le_mul_exp_of_le_add_lintegral_Ioc (e := e) ?_ hen ht)
+      (Volterra.le_mul_exp_of_le_add_lintegral_Ioc (e := e) ?_ hen ht)
     have h7 (s : ℝ≥0) (hs : s ≤ T) :
         e s ≤ 3 * (1 + ∫⁻ ω, runningSup (fun s ↦ X s ω) T ^ 2 ∂μ) := by
       have h8 : AEMeasurable (fun _ : Ω ↦ (1 : ℝ≥0∞)) μ := aemeasurable_const
@@ -618,7 +618,7 @@ private lemma setLIntegral_sqrt_le (hBc : ∀ j ω, Continuous fun t ↦ B j t �
         simp only [F, ite_eq_left hu.1.le]
         exact le_rfl
   -- Gronwall's inequality, backwards in time
-  have hrev := le_mul_exp_of_le_add_lintegral_Ioc (T := T) (e := fun x ↦ F (T - x))
+  have hrev := Volterra.le_mul_exp_of_le_add_lintegral_Ioc (T := T) (e := fun x ↦ F (T - x))
     (A := ENNReal.ofReal √ε) (L := L) ?_ (fun x hx ↦ ?_) (tsub_le_self (a := T) (b := s))
   · simp only [tsub_tsub_cancel_of_le hs, F, ite_eq_left hts] at hrev
     exact hrev
@@ -627,7 +627,8 @@ private lemma setLIntegral_sqrt_le (hBc : ∀ j ω, Continuous fun t ↦ B j t �
     rw [setLIntegral_const, timeMeasure_Ioc]
     exact ENNReal.mul_ne_top hcfin ENNReal.ofReal_ne_top
   · have h1 := hF (T - x) tsub_le_self
-    rwa [← setLIntegral_timeMeasure_sub_left F tsub_le_self, tsub_tsub_cancel_of_le hx] at h1
+    rwa [← Volterra.setLIntegral_timeMeasure_sub_left F tsub_le_self,
+      tsub_tsub_cancel_of_le hx] at h1
 
 /-- **The strong maximum principle for Itô differentials.** Let `dX = -g dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`
 with `X ≤ 0` and `g ≤ K (|X| + ‖σ‖)`, where the maximum of `|X|`, the integral of `|g|` over time

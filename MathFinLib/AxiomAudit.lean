@@ -2089,6 +2089,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_payerSwaption_black
 
+/-- info: 'MathFinLib.Contracts.discYield_convexOn' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.discYield_convexOn
+
+/-- info: 'MathFinLib.Contracts.zcbPriceDisc_discYield' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.zcbPriceDisc_discYield
+
+/-- info: 'MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral
+
+/-- info: 'MathFinLib.Contracts.HasBondPrice.discYield_forward_le_value' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.HasBondPrice.discYield_forward_le_value
+
+/-- info: 'MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption
+
+/-- info: 'MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le
+
+/-- info: 'MathFinLib.Contracts.SwapModel.le_value_cashSettledPayerSwaption' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.le_value_cashSettledPayerSwaption
+
 /-- info: 'MathFinLib.Contracts.value_cdsBuyer_eq_zero_iff' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3089,6 +3124,18 @@ than definitionally, since `driftContinuousMod 0` is a `limUnder` along a chosen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_le_eq_copulaOf
 
+/-- info: 'MathFinLib.isCopula_claytonCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isCopula_claytonCopula
+
+/-- info: 'MathFinLib.claytonCopula_real_Iic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.claytonCopula_real_Iic
+
+/-- info: 'MathFinLib.exists_isCopula_claytonCopulaFun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isCopula_claytonCopulaFun
+
 /-- info: 'MathFinLib.covariance_eq_integral_cdf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.covariance_eq_integral_cdf
@@ -3157,7 +3204,9 @@ numéraire the unit account, so the rate is zero), and the futures price — def
 /-! ### Calendar-spread arbitrage
 
 Gatheral–Jacquier 2014, Lemma 2.1: martingale calls rise with maturity; prices rise with
-maturity iff total variance does; the raw-SVI family form. -/
+maturity iff total variance does; the raw-SVI family form; and the slice-crossing quartic of two
+raw SVI slices (their Lemma 3.3), with the strict order of variances, calls and markets when it
+has no real root. -/
 
 /-- info: 'MathFinLib.integral_posPart_sub_mono_of_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3174,6 +3223,30 @@ maturity iff total variance does; the raw-SVI family form. -/
 /-- info: 'MathFinLib.SVI.bsSmile_calendar_free_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SVI.bsSmile_calendar_free_iff
+
+/-- info: 'MathFinLib.SVI.eval_crossingQuartic_of_variance_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.eval_crossingQuartic_of_variance_eq
+
+/-- info: 'MathFinLib.SVI.natDegree_crossingQuartic_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.natDegree_crossingQuartic_le
+
+/-- info: 'MathFinLib.SVI.crossing_encard_le_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.crossing_encard_le_four
+
+/-- info: 'MathFinLib.SVI.variance_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.variance_lt_of_eval_crossingQuartic_ne
+
+/-- info: 'MathFinLib.SVI.bsSmile_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.bsSmile_lt_of_eval_crossingQuartic_ne
+
+/-- info: 'MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne
 
 /-! ### SABR: the ATM limit, the backbone law, the ATM Black-76 price (2026-10-22)
 
@@ -4759,6 +4832,22 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.IsPricingMeasure.capm_of_affine_sdf
 
+/-- info: 'MathFinLib.Market.IsPricingMeasure.integral_sdf_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.integral_sdf_pos
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.price_eq_expectation_add_cov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.price_eq_expectation_add_cov
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility
+
 /-- info: 'MathFinLib.exists_premia_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_premia_of_isPricingMeasure
@@ -5976,6 +6065,22 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.clusterLikelihoodRatio_eq_one_iff
 
+/-- info: 'MathFinLib.RegimeFilter.posterior_eq_cond' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.posterior_eq_cond
+
+/-- info: 'MathFinLib.RegimeFilter.cond_next_observation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.cond_next_observation
+
+/-- info: 'MathFinLib.RegimeFilter.predict_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.predict_eq_self_iff
+
+/-- info: 'MathFinLib.RegimeFilter.isStationary_transitionMatrix_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.isStationary_transitionMatrix_iff
+
 /-- info: 'MathFinLib.dotProduct_mulVec_covTwo_hedged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.dotProduct_mulVec_covTwo_hedged
@@ -7050,6 +7155,43 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GarchEwma.garchForecast_valueAtRisk_tendsto
+
+/-! ### ARCH(m), the GARCH likelihood, the EWMA covariance and the volatility bias (2026-12-25) -/
+
+/-- info: 'MathFinLib.GarchEwma.archVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.archVar_valueAtRisk
+
+/-- info: 'MathFinLib.GarchEwma.exp_garchLogLik' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.exp_garchLogLik
+
+/-- info: 'MathFinLib.GarchEwma.dotProduct_ewmaCov_mulVec' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.dotProduct_ewmaCov_mulVec
+
+/-- info: 'MathFinLib.GarchEwma.posSemidef_ewmaCov' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.posSemidef_ewmaCov
+
+/-- info: 'MathFinLib.GarchEwma.exists_entrywise_ewma_not_posSemidef' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.exists_entrywise_ewma_not_posSemidef
+
+/-- info: 'MathFinLib.integral_sqrt_mean_sq_gaussianReal' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sqrt_mean_sq_gaussianReal
+
+/-- info: 'MathFinLib.integral_sqrt_mean_sq_sub_sq_gaussianReal' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sqrt_mean_sq_sub_sq_gaussianReal
 
 /-- info: 'MathFinLib.DCF.discountDenom' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

@@ -112,7 +112,6 @@ theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : �
           (fun w ↦ A.hold i w * M.deflated () (A.time i.castSucc) w) z)
     exact stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
       (hpred (hcost i (hab i))).sub (hpred (hcost i le_rfl)))
-  have hunit (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
   -- the wealth is `p` bank units and, for each interval, a purchase and a sale
   have hV := (hN.const_mul hBc p).add (HasItoDifferential.sum hBc Finset.univ fun i _ ↦
     ((hS.mul_sub_min hBc (hm i le_rfl)).sub (hS.mul_sub_min hBc (hm i (hab i))) hBc).sub
@@ -131,20 +130,15 @@ theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : �
     refine congrArg (p * y + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
     simp only [afterFactor, indicator_apply, mem_Ioi]
     split_ifs <;> ring
-  refine (isSelfFinancingPortfolio_elim_iff hBc hN fun _ ↦ hS).mpr
-    ⟨⟨hbank, fun _ ↦ hshares⟩, hV.congr ?_ ?_ fun j ↦ ?_⟩
-  · refine ae_of_all _ fun ω t _ ↦ ?_
-    rw [hunit, shares, bankUnits, add_mul, add_assoc, Finset.sum_mul, Finset.sum_mul,
-      ← Finset.sum_add_distrib]
-    refine congrArg (p * M.numeraire t ω + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
-    linear_combination afterFactor_value M (A.hold i) (A.time i.succ) t ω
-      - afterFactor_value M (A.hold i) (A.time i.castSucc) t ω
-  · refine ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-    rw [hunit]
-    exact hcoeff (a s ω) (ν s ω) s ω
-  · refine ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-    rw [hunit]
-    exact hcoeff (σ j s ω) (η j s ω) s ω
+  refine (isSelfFinancingPortfolio_pair_iff hBc hN hS).mpr ⟨⟨hbank, hshares⟩, hV.congr
+    (ae_of_all _ fun ω t _ ↦ ?_)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ hcoeff (a s ω) (ν s ω) s ω)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ hcoeff (σ j s ω) (η j s ω) s ω⟩
+  rw [shares, bankUnits, add_mul, add_assoc, Finset.sum_mul, Finset.sum_mul,
+    ← Finset.sum_add_distrib]
+  refine congrArg (p * M.numeraire t ω + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
+  linear_combination afterFactor_value M (A.hold i) (A.time i.succ) t ω
+    - afterFactor_value M (A.hold i) (A.time i.castSucc) t ω
 
 /-- At the horizon the bank-unit wealth has earned the martingale transform of the sampled
 discounted stock, with the initial bank units added. This accounting identity is pathwise. -/

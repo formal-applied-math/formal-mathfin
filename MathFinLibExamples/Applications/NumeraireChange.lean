@@ -103,16 +103,33 @@ theorem callHedge_inShares :
   have hS : HasItoDifferential driver 1 stock (fun t ω ↦ 0.05 * stock t ω)
       fun _ t ω ↦ 0.2 * stock t ω :=
     hasItoDifferential_pathAssets (driver.filtered ()) continuous_brownian 1 100 0.05 0.2
-  -- the change of numéraire, with the coefficients of the two prices in shares
+  -- in shares, the bank account has a differential and the stock is constant
+  have hbank : HasItoDifferential driver 1 (fun t ω ↦ callMarket.numeraire t ω / stock t ω)
+      (fun t ω ↦ 0.04 * (Real.exp (0.05 * t) / stock t ω))
+      fun _ t ω ↦ -0.2 * (Real.exp (0.05 * t) / stock t ω) := by
+    refine (hN.div hBc h0 hS hpos').congr (ae_of_all _ fun _ _ _ ↦ rfl)
+      (ae_of_all _ fun ω ↦ ae_of_all _ fun t ↦ ?_)
+      fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun t ↦ ?_
+    · simp only [Fintype.sum_unique]
+      linear_combination (Real.exp (0.05 * t) / stock t ω * (0.04 * (stock t ω / stock t ω) - 0.01))
+        * div_self (hpos t ω)
+    · linear_combination (-0.2 * (Real.exp (0.05 * t) / stock t ω)) * div_self (hpos t ω)
+  have hstock : HasItoDifferential driver 1 (fun t ω ↦ callMarket.asset () t ω / stock t ω)
+      (fun _ _ ↦ 0) fun _ _ _ ↦ 0 :=
+    (HasItoDifferential.const driver hBc 1 1).congr
+      (ae_of_all _ fun ω t _ ↦ (div_self (hpos t ω)).symm)
+      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+  -- the change of numéraire
   have hshares := (isSelfFinancingPortfolio_div_iff hBc h0 hS hpos').mpr callHedge_inCurrency
-  have hprice (k : Option Unit) := HasItoDifferential.div hBc h0
-    (show HasItoDifferential driver 1 (k.elim callMarket.numeraire callMarket.asset)
-      (k.elim (fun t _ ↦ 0.05 * Real.exp (0.05 * t)) fun _ t ω ↦ 0.05 * stock t ω)
-      (k.elim (fun _ _ _ ↦ 0) fun _ _ t ω ↦ 0.2 * stock t ω) from by
-        cases k with
-        | none => exact hN
-        | some i => exact hS)
-    hS hpos'
+  have hprice (k : Option Unit) : HasItoDifferential driver 1
+      (fun t ω ↦ (k.elim callMarket.numeraire callMarket.asset : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) t ω
+        / stock t ω)
+      (k.elim (fun t ω ↦ 0.04 * (Real.exp (0.05 * t) / stock t ω)) fun _ _ _ ↦ 0)
+      (k.elim (fun _ t ω ↦ -0.2 * (Real.exp (0.05 * t) / stock t ω)) fun _ _ _ _ ↦ 0) := by
+    cases k with
+    | none => exact hbank
+    | some _ => exact hstock
   refine ((isSelfFinancingPortfolio_iff hBc hprice).mp hshares).2.congr
     (ae_of_all _ fun ω t _ ↦ ?_) (ae_of_all _ fun ω ↦ ae_of_all _ fun t ↦ ?_)
     fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun t ↦ ?_
@@ -123,20 +140,12 @@ theorem callHedge_inShares :
     rw [← h, portfolioValue, Fintype.sum_option]
     simp only [Option.elim_none, Option.elim_some, Finset.univ_unique, Finset.sum_singleton]
     rw [add_div, mul_div_assoc, mul_div_assoc]
-  · have h4 : callMarket.asset () t ω = stock t ω := rfl
-    have h5 : callMarket.numeraire t ω = Real.exp (0.05 * t) := rfl
-    have h6 := hpos t ω
-    simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, Finset.univ_unique,
-      PUnit.default_eq_unit, Finset.sum_singleton, h4, h5]
-    field_simp
-    ring
-  · have h4 : callMarket.asset () t ω = stock t ω := rfl
-    have h5 : callMarket.numeraire t ω = Real.exp (0.05 * t) := rfl
-    have h6 := hpos t ω
-    simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, Finset.univ_unique,
-      PUnit.default_eq_unit, Finset.sum_singleton, h4, h5]
-    field_simp
-    ring
+  · simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, mul_zero,
+      Finset.sum_const_zero, add_zero]
+    exact mul_left_comm _ _ _
+  · simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, mul_zero,
+      Finset.sum_const_zero, add_zero]
+    exact mul_left_comm _ _ _
 
 /-! ### Gains that are integrable only together -/
 
@@ -161,23 +170,20 @@ theorem offsetting_isSelfFinancing (r : ℝ) :
   have hBc := fun _ : Unit ↦ continuous_brownian
   have hasset (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : pathAssets 1 r 0 brownian () t ω = Real.exp (r * t) := by
     simp [pathAssets]
-  refine (isSelfFinancingPortfolio_elim_iff hBc (HasItoDifferential.exp_mul driver hBc 1 r)
-    fun _ ↦ hasItoDifferential_pathAssets (driver.filtered ()) continuous_brownian 1 1 r 0).mpr
-      ⟨⟨(predictable_shares _).neg, fun _ ↦ predictable_shares _⟩,
+  refine (isSelfFinancingPortfolio_pair_iff hBc (HasItoDifferential.exp_mul driver hBc 1 r)
+    (hasItoDifferential_pathAssets (driver.filtered ()) continuous_brownian 1 1 r 0)).mpr
+      ⟨⟨(predictable_shares _).neg, predictable_shares _⟩,
         (HasItoDifferential.const _ hBc 1 0).congr (ae_of_all _ fun ω t _ ↦ ?_)
           (ae_of_all _ fun ω ↦ ae_of_all _ fun t ↦ ?_)
           fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun t ↦ ?_⟩
-  · simp only [Finset.univ_unique, Finset.sum_singleton]
-    change 0 = -(t : ℝ)⁻¹ * Real.exp (r * t) + (t : ℝ)⁻¹ * pathAssets 1 r 0 brownian () t ω
+  · change 0 = -(t : ℝ)⁻¹ * Real.exp (r * t) + (t : ℝ)⁻¹ * pathAssets 1 r 0 brownian () t ω
     rw [hasset]
     ring
-  · simp only [Finset.univ_unique, Finset.sum_singleton]
-    change 0 = -(t : ℝ)⁻¹ * (r * Real.exp (r * t))
+  · change 0 = -(t : ℝ)⁻¹ * (r * Real.exp (r * t))
       + (t : ℝ)⁻¹ * (r * pathAssets 1 r 0 brownian () t ω)
     rw [hasset]
     ring
-  · simp only [Finset.univ_unique, Finset.sum_singleton]
-    change 0 = -(t : ℝ)⁻¹ * 0 + (t : ℝ)⁻¹ * (0 * pathAssets 1 r 0 brownian () t ω)
+  · change 0 = -(t : ℝ)⁻¹ * 0 + (t : ℝ)⁻¹ * (0 * pathAssets 1 r 0 brownian () t ω)
     ring
 
 /-- **The interest on the debt alone is not integrable** at time zero, in any scenario. -/

@@ -6,9 +6,12 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.LpIndicator
+public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
 public import MathFinLib.Probability.Dependence.IndepLimit
+public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
+import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
 import MathFinLib.Probability.Martingales.MartingaleSetIntegral
@@ -25,8 +28,10 @@ continuous paths, if the filtration contains the measurable null sets: this hold
 generators, for their linear combinations, and in the limit by Doob's inequality.
 
 No integral against a martingale is used: the map `J` replaces it. The integral of
-`Martingales/ContinuousMartingaleIntegral.lean` is for one martingale with a bounded path or finite
-second moments; here the martingales are many, and the integrands are vectors.
+`Martingales/ContinuousMartingaleIntegral.lean` is for one martingale, and its bracket need not have
+a rate; here the martingales are many, and the integrands are vectors. Where both are defined they
+agree (`IsIntegralMap.map_eq_integralCLM`): for a real rate `S i`, `J` sends `H S i` to the integral
+of `H` against `z i`.
 
 ## Main definitions
 
@@ -46,6 +51,10 @@ second moments; here the martingales are many, and the integrands are vectors.
   `t ↦ J (𝟙_{(0,t]} G')` have the bracket rate `⟪G, G'⟫`.
 * `IsIntegralMap.isL2Martingale`: `t ↦ J (𝟙_{(0,t]} G)` is a square integrable martingale.
 * `IsIntegralMap.exists_continuous_version`: the continuous version of `t ↦ J (𝟙_{(0,t]} G)`.
+* `HasPredictableRate.doleans_eq_sqWeight`: the Doléans measure of a bracket with a rate has the
+  square of the rate as its density.
+* `IsIntegralMap.map_eq_integralCLM`: for one martingale `J` is the stochastic integral
+  `IsBracket.integralCLM`.
 
 ## References
 
@@ -66,6 +75,9 @@ namespace MathFinLib.FilteredIto.MartingaleIsometry
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
+open MathFinLib.LpMulIsometry (sqWeight sqWeight_congr_ae mulLI coeFn_mulLI sqDensity_ne_zero
+  measurable_sqDensity)
+open MathFinLib.FilteredIto.CommonPredictable
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -168,6 +180,32 @@ theorem IsL2Martingale.martingale [IsProbabilityMeasure P] {z : ℝ≥0 → Lp �
   rw [integral_sub (hint t).integrableOn (hint s).integrableOn] at h
   rw [integral_congr_ae (ae_restrict_of_ae (hNz s)), integral_congr_ae (ae_restrict_of_ae (hNz t))]
   linarith
+
+/-- The product of the increments of two martingales has the mean of the increment of the
+product. -/
+theorem IsL2Martingale.inner_increment {b b' : ℝ≥0 → Lp ℝ 2 P} (hb : IsL2Martingale 𝓕 b)
+    (hb' : IsL2Martingale 𝓕 b') {N N' : ℝ≥0 → Ω → ℝ} (hN : ∀ t, N t =ᵐ[P] b t)
+    (hN' : ∀ t, N' t =ᵐ[P] b' t) {s t : ℝ≥0} (hst : s ≤ t) {F : Set Ω}
+    (hF : MeasurableSet[𝓕 s] F) :
+    ⟪cutEvent hF (b t - b s), b' t - b' s⟫_ℝ
+      = (∫ ω in F, N t ω * N' t ω ∂P) - ∫ ω in F, N s ω * N' s ω ∂P := by
+  have h1 : ⟪cutEvent hF (b s), b' t - b' s⟫_ℝ = 0 :=
+    hb'.orthogonal s t hst _ (aestronglyMeasurable_indicatorLpTwoCLM _ hF (hb.adapted s))
+  have h2 : ⟪cutEvent hF (b t - b s), b' s⟫_ℝ = 0 := by
+    rw [inner_indicatorLpTwoCLM_comm, real_inner_comm]
+    exact hb.orthogonal s t hst _ (aestronglyMeasurable_indicatorLpTwoCLM _ hF (hb'.adapted s))
+  have h3 (u : ℝ≥0) : ⟪cutEvent hF (b u), b' u⟫_ℝ = ∫ ω in F, N u ω * N' u ω ∂P := by
+    rw [inner_indicatorLpTwoCLM]
+    refine integral_congr_ae (ae_restrict_of_ae ?_)
+    filter_upwards [hN u, hN' u] with ω h1 h2
+    rw [h1, h2, RCLike.inner_apply, conj_trivial, mul_comm]
+  rw [← h3, ← h3]
+  have h4 : ⟪cutEvent hF (b t - b s), b' t - b' s⟫_ℝ
+      = ⟪cutEvent hF (b t), b' t⟫_ℝ - ⟪cutEvent hF (b s), b' s⟫_ℝ
+        - ⟪cutEvent hF (b s), b' t - b' s⟫_ℝ - ⟪cutEvent hF (b t - b s), b' s⟫_ℝ := by
+    simp only [map_sub, inner_sub_left, inner_sub_right]
+    ring
+  rw [h4, h1, h2, sub_zero, sub_zero]
 
 /-! ### Families of martingales with a predictable rate -/
 
@@ -556,5 +594,172 @@ theorem exists_continuous_version [IsProbabilityMeasure P] (h0 : nullsAlg mΩ P 
   CommonIto.exists_continuous_version_of_forall h0 fun n ↦ hJ.exists_continuous_version_le h h0 hG n
 
 end IsIntegralMap
+
+/-! ### The integral against one martingale -/
+
+section OneMartingale
+
+variable [IsProbabilityMeasure P] {z : I → ℝ≥0 → Lp ℝ 2 P} {S : I → Lp ℝ 2 (predMeasure 𝓕 P)}
+  {M A : ℝ≥0 → Ω → ℝ} {i : I}
+
+/-- **The Doléans measure of a bracket with a rate.** If a member `M` of the family has the rate
+`(S i)²`, then the Doléans measure of its bracket on `(0, T]` has the density `(S i)²` for time
+times probability. -/
+theorem HasPredictableRate.doleans_eq_sqWeight (h : HasPredictableRate 𝓕 P z S)
+    (hA : IsBracket 𝓕 P M A) (hz : ∀ t, M t =ᵐ[P] z i t) (T : ℝ≥0) :
+    hA.doleans T P = sqWeight (predMeasure 𝓕 P) (cutTime 0 T (S i)) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  have hL2 (t : ℝ≥0) : MemLp (M t) 2 P := (memLp_congr_ae (hz t)).2 (Lp.memLp _)
+  have hAi (t : ℝ≥0) : Integrable (A t) P := hA.integrable (hL2 t).integrable_sq
+  have := hA.isFiniteMeasure_doleans_of_memLp T hL2
+  let D : Set (ℝ≥0 × Ω) := Ioc 0 T ×ˢ univ
+  have hD : MeasurableSet D := measurableSet_predictable_Ioc_prod 0 T MeasurableSet.univ
+  have hS : ⇑(cutTime 0 T (S i)) =ᵐ[predMeasure 𝓕 P] D.indicator (S i) :=
+    coeFn_indicatorLpTwoCLM _ _
+  -- both measures are carried by `(0, T] × Ω`
+  have h1 : hA.doleans T P Dᶜ = 0 :=
+    measure_mono_null (t := {x | x.1 ∉ Ioc 0 T}) (fun x hx h ↦ hx ⟨h, mem_univ _⟩)
+      (ae_iff.1 (hA.ae_fst_mem_Ioc_doleans T))
+  have h2 : sqWeight (predMeasure 𝓕 P) (cutTime 0 T (S i)) Dᶜ = 0 := by
+    rw [sqWeight_congr_ae hS, sqWeight, withDensity_apply _ hD.compl]
+    refine (setLIntegral_congr_fun hD.compl fun x hx ↦ ?_).trans (lintegral_zero (μ := _))
+    simp [indicator_of_notMem hx]
+  -- the rectangles inside
+  have hrect {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[𝓕 a] F) :
+      hA.doleans T P (Ioc a b ×ˢ F)
+        = sqWeight (predMeasure 𝓕 P) (cutTime 0 T (S i)) (Ioc a b ×ˢ F) := by
+    have hR : MeasurableSet (Ioc a b ×ˢ F) := measurableSet_predictable_Ioc_prod a b hF
+    have hF' := 𝓕.le a F hF
+    have h3 : ∫ ω in F, (A b ω - A a ω) ∂P = ∫ x in Ioc a b ×ˢ F, S i x ^ 2 ∂predMeasure 𝓕 P := by
+      have h4 := hA.martingale.setIntegral_eq hab hF
+      rw [integral_sub (hL2 a).integrable_sq.integrableOn (hAi a).integrableOn,
+        integral_sub (hL2 b).integrable_sq.integrableOn (hAi b).integrableOn] at h4
+      have h5 := (h.isL2Martingale i).inner_increment (h.isL2Martingale i) hz hz hab hF
+      rw [h.rate i i a b hab F hF, cutRect, inner_indicatorLpTwoCLM] at h5
+      rw [integral_sub (hAi b).integrableOn (hAi a).integrableOn]
+      have h6 : ∫ x in Ioc a b ×ˢ F, S i x ^ 2 ∂predMeasure 𝓕 P
+          = ∫ x in Ioc a b ×ˢ F, ⟪S i x, S i x⟫_ℝ ∂predMeasure 𝓕 P := by
+        simp only [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
+      rw [h6, h5]
+      simp only [← sq]
+      linarith
+    rw [hA.doleans_apply T hR, sqWeight_congr_ae hS, sqWeight, withDensity_apply _ hR]
+    calc ∫⁻ ω, hA.pathMeasure T ω ((fun t ↦ (t, ω)) ⁻¹' Ioc a b ×ˢ F) ∂P
+      _ = ∫⁻ ω in F, ENNReal.ofReal (A b ω - A a ω) ∂P := by
+        rw [← lintegral_indicator hF']
+        refine lintegral_congr fun ω ↦ ?_
+        by_cases hω : ω ∈ F
+        · rw [mk_preimage_prod_left hω, hA.pathMeasure_Ioc, min_eq_left hbT,
+            min_eq_left (hab.trans hbT), indicator_of_mem hω]
+        · rw [mk_preimage_prod_left_eq_empty hω, measure_empty, indicator_of_notMem hω]
+      _ = ENNReal.ofReal (∫ ω in F, (A b ω - A a ω) ∂P) :=
+        (ofReal_integral_eq_lintegral_ofReal ((hAi b).sub (hAi a)).integrableOn
+          (ae_of_all _ fun ω ↦ sub_nonneg.2 (hA.mono ω hab))).symm
+      _ = ∫⁻ x in Ioc a b ×ˢ F, ENNReal.ofReal (S i x ^ 2) ∂predMeasure 𝓕 P := by
+        rw [h3, ofReal_integral_eq_lintegral_ofReal (Lp.memLp (S i)).integrable_sq.integrableOn
+          (ae_of_all _ fun x ↦ sq_nonneg _)]
+      _ = _ := by
+        refine setLIntegral_congr_fun hR fun x hx ↦ ?_
+        have hx' : x ∈ D := ⟨⟨zero_le.trans_lt hx.1.1, hx.1.2.trans hbT⟩, mem_univ _⟩
+        rw [indicator_of_mem hx', ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
+          Real.eNorm_eq_ofReal_abs]
+  refine ext_of_generate_finite (predictableRect 𝓕) (generateFrom_predictableRect 𝓕).symm
+    (isPiSystem_predictableRect 𝓕) (fun R hR ↦ ?_) ?_
+  · rw [← measure_inter_conull h1, ← measure_inter_conull h2]
+    rcases hR with ⟨F, hF, rfl⟩ | ⟨a, b, hab, F, hF, rfl⟩
+    · have : {(⊥ : ℝ≥0)} ×ˢ F ∩ D = ∅ := by
+        ext x
+        simp only [D, mem_inter_iff, mem_prod, mem_singleton_iff, mem_Ioc, mem_empty_iff_false,
+          iff_false, not_and]
+        exact fun hx h ↦ absurd (hx.1 ▸ h.1) (lt_irrefl _)
+      rw [this, measure_empty, measure_empty]
+    · have : Ioc a b ×ˢ F ∩ D = Ioc a (min b T) ×ˢ F := by
+        rw [prod_inter_prod, Ioc_inter_Ioc, inter_univ, max_eq_left zero_le]
+      rw [this]
+      rcases le_or_gt a (min b T) with hle | hlt
+      · exact hrect hle (min_le_right _ _) hF
+      · rw [Ioc_eq_empty hlt.not_gt, empty_prod, measure_empty, measure_empty]
+  · rw [← measure_inter_conull h1, ← measure_inter_conull h2, univ_inter]
+    exact hrect zero_le le_rfl MeasurableSet.univ
+
+variable {J : Lp ℝ 2 (predMeasure 𝓕 P) →L[ℝ] Lp ℝ 2 P}
+
+/-- **For one martingale the isometry is the stochastic integral.** If a member `M` of the family
+has a bracket, then `J (H S i)` is the integral of `H` against `M` on `(0, T]`, for every `H` that
+is square integrable for the Doléans measure. -/
+theorem IsIntegralMap.map_eq_integralCLM (hJ : IsIntegralMap z S J)
+    (h : HasPredictableRate 𝓕 P z S) (hA : IsBracket 𝓕 P M A) (hz : ∀ t, M t =ᵐ[P] z i t)
+    (hM : Martingale M 𝓕 P) (hL2 : ∀ t, MemLp (M t) 2 P) (T : ℝ≥0) (H : Lp ℝ 2 (hA.doleans T P))
+    {G : Lp ℝ 2 (predMeasure 𝓕 P)}
+    (hG : G =ᵐ[predMeasure 𝓕 P] fun x ↦ cutTime 0 T (S i) x * H x) :
+    G ∈ predictableSpan S ∧ J G = hA.integralCLM hL2 T H := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  have := hA.isFiniteMeasure_doleans_of_memLp T hL2
+  have hν := h.doleans_eq_sqWeight hA hz T
+  have hf : Measurable (cutTime 0 T (S i)) := (Lp.stronglyMeasurable _).measurable
+  -- multiplication by `S i`
+  obtain ⟨Φ, hΦ⟩ : ∃ Φ : Lp ℝ 2 (hA.doleans T P) →L[ℝ] Lp ℝ 2 (predMeasure 𝓕 P),
+      ∀ K, Φ K =ᵐ[predMeasure 𝓕 P] fun x ↦ cutTime 0 T (S i) x * K x := by
+    rw [hν]
+    exact ⟨(mulLI _ hf).toContinuousLinearMap, coeFn_mulLI _ hf⟩
+  obtain rfl : G = Φ H := Lp.ext (hG.trans (hΦ H).symm)
+  have htr {p : ℝ≥0 × Ω → Prop} (hp : ∀ᵐ x ∂hA.doleans T P, p x) :
+      ∀ᵐ x ∂predMeasure 𝓕 P, cutTime 0 T (S i) x ≠ 0 → p x := by
+    rw [hν, sqWeight, ae_withDensity_iff (measurable_sqDensity hf)] at hp
+    exact hp.mono fun x hx h0 ↦ hx (sqDensity_ne_zero h0)
+  have hMm (t : ℝ≥0) : Measurable (M t) := ((hM.stronglyAdapted t).mono (𝓕.le t)).measurable
+  have hcut : ⇑(cutTime 0 T (S i)) =ᵐ[predMeasure 𝓕 P] (Ioc 0 T ×ˢ univ).indicator (S i) :=
+    coeFn_indicatorLpTwoCLM _ _
+  -- both maps on the rectangles
+  have hrect {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[𝓕 a] F) :
+      Φ (simpleAssemblyOfMeasure T 𝓕 _ (iocSPT 𝓕 hab hbT hF))
+        = rectVector S ⟨i, a, b, hab, F, hF⟩ := by
+    refine Lp.ext ?_
+    filter_upwards [hΦ (simpleAssemblyOfMeasure T 𝓕 _ (iocSPT 𝓕 hab hbT hF)),
+      htr (coeFn_simpleAssemblyOfMeasure T 𝓕 (hA.doleans T P) (iocSPT 𝓕 hab hbT hF)),
+      coeFn_indicatorLpTwoCLM (measurableSet_predictable_Ioc_prod a b hF) (S i),
+      hcut] with x h1 h2 h3 h4
+    rw [h1, rectVector, cutRect, h3]
+    by_cases hx : x ∈ Ioc a b ×ˢ F
+    · have hx' : x ∈ Ioc 0 T ×ˢ (univ : Set Ω) :=
+        ⟨⟨zero_le.trans_lt hx.1.1, hx.1.2.trans hbT⟩, mem_univ _⟩
+      rw [indicator_of_mem hx, ← indicator_of_mem hx' (S i), ← h4]
+      rcases eq_or_ne (cutTime 0 T (S i) x) 0 with h0 | h0
+      · rw [h0, zero_mul]
+      · rw [h2 h0, uncurry_iocSPT_eq, indicator_of_mem hx, mul_one]
+    · rw [indicator_of_notMem hx]
+      rcases eq_or_ne (cutTime 0 T (S i) x) 0 with h0 | h0
+      · rw [h0, zero_mul]
+      · rw [h2 h0, uncurry_iocSPT_eq, indicator_of_notMem hx, mul_zero]
+  have hint {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[𝓕 a] F) :
+      rectIncrement z ⟨i, a, b, hab, F, hF⟩
+        = hA.integralCLM hL2 T (simpleAssemblyOfMeasure T 𝓕 _ (iocSPT 𝓕 hab hbT hF)) := by
+    refine Lp.ext (EventuallyEq.trans ?_ (hA.integralCLM_simple hM hL2 T _).symm)
+    have h1 : SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (iocSPT 𝓕 hab hbT hF).val M T
+        = F.indicator fun ω ↦ M b ω - M a ω := by
+      rw [← CommonL2.itoSimple_iocSPT 𝓕 hMm hab hbT hF]
+      exact funext fun ω ↦ simpleIntegral_horizon _ M ω
+    rw [h1]
+    filter_upwards [coeFn_indicatorLpTwoCLM (𝓕.le a F hF) (z i b - z i a),
+      Lp.coeFn_sub (z i b) (z i a), hz a, hz b] with ω h2 h3 h4 h5
+    rw [rectIncrement, cutEvent, h2]
+    by_cases hω : ω ∈ F
+    · rw [indicator_of_mem hω, indicator_of_mem hω, h3, Pi.sub_apply, h4, h5]
+    · rw [indicator_of_notMem hω, indicator_of_notMem hω]
+  -- the rectangles span a dense subspace
+  have hd := dense_span_rectangles T 𝓕 (hA.doleans T P) (hA.ae_fst_mem_Ioc_doleans T)
+  constructor
+  · refine closure_minimal (t := ((predictableSpan S).comap Φ.toLinearMap : Set _))
+      (Submodule.span_le.2 ?_)
+      ((Submodule.isClosed_topologicalClosure _).preimage Φ.continuous) (hd H)
+    rintro _ ⟨a, b, hab, hbT, F, hF, rfl⟩
+    change Φ _ ∈ predictableSpan S
+    rw [hrect hab hbT hF]
+    exact rectVector_mem S _
+  · refine DFunLike.congr_fun (ContinuousLinearMap.ext_on (f := J.comp Φ) hd ?_) H
+    rintro _ ⟨a, b, hab, hbT, F, hF, rfl⟩
+    rw [ContinuousLinearMap.comp_apply, hrect hab hbT hF, hJ.map_rect, hint hab hbT hF]
+
+end OneMartingale
 
 end MathFinLib.FilteredIto.MartingaleIsometry

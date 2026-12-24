@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -46,6 +46,15 @@ the gross return `R = S_i(T) / S_i(0)` (`integral_sdf_mul_grossReturn`). So the 
   measure, an instance of `abs_sharpeRatio_le_of_discountFactor`.
 * `Market.IsPricingMeasure.capm_of_affine_sdf`: the security market line for a market whose `sdf`
   is affine in the return of one of its assets, an instance of `capm_of_affine_discountFactor`.
+* `Market.IsPricingMeasure.integral_sdf_pos`: an integrable `sdf` has positive mean.
+* `Market.IsPricingMeasure.price_eq_expectation_add_cov`: the deflated price of a payoff known at
+  `T` is the kernel's mean times the physical mean plus the covariance of the payoff with the
+  kernel.
+* `Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov`: the same price over the kernel's
+  mean is `E_P[X] + Cov_P(sdf, X) / E_P[sdf]`.
+* `Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility`: with the
+  kernel proportional to marginal utility, the shift is the covariance of the payoff with marginal
+  utility over the mean of marginal utility.
 
 The moments are taken under the reference measure `P`. The riskless return `r_f` is a number with
 `r_f * E[sdf] = 1`: the market need not contain a riskless asset. That the `sdf` is square
@@ -53,6 +62,8 @@ integrable is a hypothesis.
 
 ## References
 
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 6, eqs. (6.17) and
+  (6.18)
 * [L. P. Hansen and R. Jagannathan, *Implications of security market data for models of dynamic
   economies*][HansenJagannathan1991]
 * [J. H. Cochrane, *Asset Pricing*][Cochrane2005], §1.2, §6.3 and §9.1
@@ -151,6 +162,20 @@ theorem IsPricingMeasure.integral_sdf_mul_grossReturn [IsFiniteMeasure M.P]
   simp_rw [e]
   rw [integral_const_mul, h, inv_mul_cancel₀ hc0]
 
+/-- **The `sdf` has positive mean**: an integrable `sdf` of a pricing measure satisfies
+`0 < E_P[sdf]`. The deflator is positive, so a zero mean would make the density of `Q` vanish
+`P`-almost everywhere, against its `P`-mean `1`. -/
+theorem IsPricingMeasure.integral_sdf_pos [IsFiniteMeasure M.P] (hQ : M.IsPricingMeasure T Q)
+    (hsdf : Integrable (M.sdf Q T) M.P) : 0 < ∫ ω, M.sdf Q T ω ∂M.P := by
+  have := hQ.isProb
+  refine (integral_nonneg fun ω ↦ sdf_nonneg ω).lt_of_ne' fun h ↦ ?_
+  have h0 := (integral_eq_zero_iff_of_nonneg (fun ω ↦ sdf_nonneg ω) hsdf).1 h
+  have h1 := hQ.integral_rnDeriv_mul (stronglyMeasurable_const (b := (1 : ℝ)))
+  rw [integral_eq_zero_of_ae] at h1
+  · simp at h1
+  · filter_upwards [h0] with ω hω
+    simpa using (mul_eq_zero.1 hω).resolve_right (M.deflator_pos T ω).ne'
+
 /-- **The Hansen–Jagannathan bound for a market with a pricing measure.** Let `Q` price the market
 up to `T`, and let asset `i` have a deterministic initial price `c ≠ 0` and a square-integrable
 gross return `R_i` with positive variance under `P`. If the `sdf` is square integrable and `r_f` is
@@ -163,10 +188,7 @@ theorem IsPricingMeasure.abs_sharpeRatio_le [IsProbabilityMeasure M.P]
     (hrf : rf * ∫ ω, M.sdf Q T ω ∂M.P = 1) :
     |sharpeRatio (∫ ω, M.grossReturn i T ω ∂M.P) rf √(Var[M.grossReturn i T; M.P])|
       ≤ √(Var[M.sdf Q T; M.P]) / ∫ ω, M.sdf Q T ω ∂M.P := by
-  have hm0 : 0 < ∫ ω, M.sdf Q T ω ∂M.P := by
-    refine lt_of_le_of_ne (integral_nonneg fun ω ↦ sdf_nonneg ω) fun h ↦ ?_
-    rw [← h, mul_zero] at hrf
-    exact zero_ne_one hrf
+  have hm0 := hQ.integral_sdf_pos (hm.integrable one_le_two)
   exact abs_sharpeRatio_le_of_discountFactor hm hR hm0 hR0 hrf
     (hQ.integral_sdf_mul_grossReturn hN₀ i hc0 hc)
 
@@ -189,5 +211,52 @@ theorem IsPricingMeasure.capm_of_affine_sdf [IsProbabilityMeasure M.P]
   capm_of_affine_discountFactor hm hRj hRi hrf
     (hQ.integral_sdf_mul_grossReturn hN₀ i hci0 hci)
     (hQ.integral_sdf_mul_grossReturn hN₀ j hcj0 hcj) hvar
+
+/-- **The price is a discounted mean plus a covariance.** Let `Q` price the market up to `T`, let
+`X` be a payoff known at `T`, and let `X` and the kernel `M.sdf Q T` be square integrable under
+`P`. The deflated price of `X`, which is `E_P[sdf * X]` by `IsPricingMeasure.integral_sdf_mul`, is
+
+  `E_Q[(N 0 / N T) X] = E_P[sdf] * E_P[X] + Cov_P(sdf, X)`. -/
+theorem IsPricingMeasure.price_eq_expectation_add_cov [IsProbabilityMeasure M.P]
+    (hQ : M.IsPricingMeasure T Q) {X : Ω → ℝ} (hX : StronglyMeasurable[M.𝓕 T] X)
+    (hsdf : MemLp (M.sdf Q T) 2 M.P) (hX2 : MemLp X 2 M.P) :
+    ∫ ω, M.deflator T ω * X ω ∂Q
+      = (∫ ω, M.sdf Q T ω ∂M.P) * ∫ ω, X ω ∂M.P + cov[M.sdf Q T, X; M.P] := by
+  rw [← hQ.integral_sdf_mul hX]
+  linear_combination -(covariance_eq_sub hsdf hX2)
+
+/-- **The normalized price is a mean plus a covariance.** The deflated price of `X` over the mean
+of the kernel `M_T = sdf` is the physical mean of `X` plus a shift with the sign of the covariance
+of the payoff with the kernel:
+
+  `E_P[M_T X] / E_P[M_T] = E_P[X] + Cov_P(M_T, X) / E_P[M_T]`,
+
+the numerator being the deflated price by `IsPricingMeasure.integral_sdf_mul`. The denominator is
+positive by `IsPricingMeasure.integral_sdf_pos`. -/
+theorem IsPricingMeasure.price_div_sdf_eq_expectation_add_cov [IsProbabilityMeasure M.P]
+    (hQ : M.IsPricingMeasure T Q) {X : Ω → ℝ} (hX : StronglyMeasurable[M.𝓕 T] X)
+    (hsdf : MemLp (M.sdf Q T) 2 M.P) (hX2 : MemLp X 2 M.P) :
+    (∫ ω, M.deflator T ω * X ω ∂Q) / ∫ ω, M.sdf Q T ω ∂M.P
+      = ∫ ω, X ω ∂M.P + cov[M.sdf Q T, X; M.P] / ∫ ω, M.sdf Q T ω ∂M.P := by
+  have hmean := (hQ.integral_sdf_pos (hsdf.integrable one_le_two)).ne'
+  rw [hQ.price_eq_expectation_add_cov hX hsdf hX2]
+  field_simp
+
+/-- **The shift read through marginal utility.** If the kernel is proportional to marginal
+utility, `deriv u (W ω) = μ * M.sdf Q T ω` with `μ ≠ 0`, the shift of
+`IsPricingMeasure.price_div_sdf_eq_expectation_add_cov` is the covariance of the payoff with
+marginal utility over the mean of marginal utility: the ratio does not see the scale `μ`. On a
+complete finite market, `IsPricingMeasure.exists_deriv_eq_mul_sdf_of_isLocalMaxOn` gives the
+proportionality at a local optimum of expected utility with positive terminal wealth and marginal
+utility. -/
+theorem IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility
+    [IsProbabilityMeasure M.P] (hQ : M.IsPricingMeasure T Q) {X : Ω → ℝ}
+    (hX : StronglyMeasurable[M.𝓕 T] X) (hsdf : MemLp (M.sdf Q T) 2 M.P) (hX2 : MemLp X 2 M.P)
+    {u : ℝ → ℝ} {W : Ω → ℝ} {μ : ℝ} (hμ : μ ≠ 0) (hu : ∀ ω, deriv u (W ω) = μ * M.sdf Q T ω) :
+    (∫ ω, M.deflator T ω * X ω ∂Q) / ∫ ω, M.sdf Q T ω ∂M.P
+      = ∫ ω, X ω ∂M.P
+        + cov[fun ω ↦ deriv u (W ω), X; M.P] / ∫ ω, deriv u (W ω) ∂M.P := by
+  simp_rw [hu, covariance_const_mul_left, integral_const_mul]
+  rw [hQ.price_div_sdf_eq_expectation_add_cov hX hsdf hX2, mul_div_mul_left _ _ hμ]
 
 end MathFinLib.Market

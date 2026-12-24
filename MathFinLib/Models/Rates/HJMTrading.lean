@@ -72,32 +72,8 @@ variable {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)}
 continuous short-rate path. -/
 theorem HJMModel.bankAccount_eq_integral (J : HJMModel μ hB hBm H) {ω : Ω}
     (h : Continuous fun s ↦ J.shortRate s ω) (t : ℝ≥0) :
-    J.bankAccount t ω = 1 + ∫ s in Ioc 0 t, J.shortRate s ω * J.bankAccount s ω ∂timeMeasure := by
-  let ρ : ℝ → ℝ := fun s ↦ J.shortRate s.toNNReal ω
-  have hc : Continuous ρ := h.comp continuous_real_toNNReal
-  let A : ℝ → ℝ := fun u ↦ ∫ s in (0 : ℝ)..u, ρ s
-  have hA (u : ℝ) : HasDerivAt A (ρ u) u :=
-    intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
-      (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
-  have heq (u : ℝ≥0) : J.bankAccount u ω = Real.exp (A u) :=
-    congrArg Real.exp (timeMeasure_Ioc_eq_interval u)
-  have hd (u : ℝ) : HasDerivAt (fun s ↦ Real.exp (A s)) (ρ u * Real.exp (A u)) u := by
-    simpa only [mul_comm] using (hA u).exp
-  have hi : Continuous fun u ↦ ρ u * Real.exp (A u) :=
-    hc.mul (Real.continuous_exp.comp (continuous_iff_continuousAt.mpr fun u ↦ (hA u).continuousAt))
-  calc
-    J.bankAccount t ω = Real.exp (A t) := heq t
-    _ = 1 + ∫ s in (0 : ℝ)..(t : ℝ), ρ s * Real.exp (A s) := by
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-        (hi.intervalIntegrable _ _)]
-      simp [A]
-    _ = _ := by
-      simp_rw [heq]
-      rw [timeMeasure_Ioc_eq_interval]
-      congr 1
-      refine intervalIntegral.integral_congr fun x hx ↦ ?_
-      have hx₀ : 0 ≤ x := ((uIcc_of_le (NNReal.coe_nonneg t)) ▸ hx).1
-      simp only [ρ, Real.coe_toNNReal x hx₀]
+    J.bankAccount t ω = 1 + ∫ s in Ioc 0 t, J.shortRate s ω * J.bankAccount s ω ∂timeMeasure :=
+  exp_setIntegral_Ioc_eq_one_add h t
 
 namespace HJMModel.IsRegular
 
@@ -118,13 +94,9 @@ noncomputable def bondMarket (T : ℝ≥0) : Market Unit Ω where
 of the bond, in any regular model. -/
 theorem isSelfFinancing_const (hT : T ≤ H) (a b : ℝ) :
     IsSelfFinancing (h.bondMarket T) (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
-      (fun _ _ _ ↦ a) fun _ _ ↦ b := by
-  have hW : ∀ (_ : Unit) (ω : Ω), Continuous fun t ↦ B t ω := fun _ ↦ h.continuous_path
-  refine (isSelfFinancingPortfolio_elim_iff hW (h.hasItoDifferential_bankAccount T)
-    fun _ ↦ h.hasItoDifferential_bond hT).mpr
-      ⟨⟨stronglyMeasurable_const, fun _ ↦ stronglyMeasurable_const⟩, ?_⟩
-  exact ((h.hasItoDifferential_bankAccount T).const_mul hW b).add
-    (.sum hW Finset.univ fun _ _ ↦ (h.hasItoDifferential_bond hT).const_mul hW a) hW
+      (fun _ _ _ ↦ a) fun _ _ ↦ b :=
+  isSelfFinancingPortfolio_elim_const (fun _ ↦ h.continuous_path)
+    (h.hasItoDifferential_bankAccount T) (fun _ ↦ h.hasItoDifferential_bond hT) b fun _ ↦ a
 
 /-- **The model's measure is a pricing measure of the bond market** under the integrated drift
 condition, when the integrated volatility to `T` is bounded. -/

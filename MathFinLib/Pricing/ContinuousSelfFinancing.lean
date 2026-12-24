@@ -31,8 +31,11 @@ and `MathFinLib.Pricing.DeltaHedging` that the delta hedge of a pricing function
 ## Main results
 
 * `isSelfFinancingPortfolio_iff`: the equation with any Itô differentials of the prices.
-* `isSelfFinancingPortfolio_const`: constant holdings.
-* `isSelfFinancingPortfolio_elim_iff`: the equation for holdings in assets and in a numéraire.
+* `isSelfFinancingPortfolio_const`, `isSelfFinancingPortfolio_elim_const`: constant holdings.
+* `isSelfFinancingPortfolio_elim_iff`, `isSelfFinancingPortfolio_pair_iff`: the equation for
+  holdings in assets and in a numéraire, and for one asset and a numéraire.
+* `isSelfFinancingPortfolio_residual_iff`, `isSelfFinancingPortfolio_pair_residual_iff`: holdings in
+  assets, with the rest of the value in the bank account.
 
 ## References
 
@@ -128,15 +131,86 @@ theorem isSelfFinancingPortfolio_elim_iff {N ν ψ : ℝ≥0 → Ω → ℝ} {η
         HasItoDifferential hB T (fun t ω ↦ ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω)
           (fun s ω ↦ ψ s ω * ν s ω + ∑ i, φ i s ω * b i s ω)
           fun j s ω ↦ ψ s ω * η j s ω + ∑ i, φ i s ω * σ i j s ω := by
-  have hprice (k : Option ι) : HasItoDifferential hB T (k.elim N S : ℝ≥0 → Ω → ℝ) (k.elim ν b)
-      (k.elim η σ) := by
-    cases k with
-    | none => exact hN
-    | some i => exact hS i
-  rw [isSelfFinancingPortfolio_iff hBc hprice, Option.forall]
+  rw [isSelfFinancingPortfolio_iff hBc (HasItoDifferential.optionElim hN hS), Option.forall]
   simp only [Fintype.sum_option, Option.elim_none, Option.elim_some]
 
+/-- **Constant holdings of assets and of a numéraire are self-financing.** -/
+theorem isSelfFinancingPortfolio_elim_const {N ν : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N ν η) (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i))
+    (c₀ : ℝ) (c : ι → ℝ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S)
+      fun k ↦ k.elim (fun _ _ ↦ c₀) fun i _ _ ↦ c i := by
+  have h : (fun (k : Option ι) (_ : ℝ≥0) (_ : Ω) ↦ k.elim c₀ c)
+      = fun k ↦ k.elim (fun _ _ ↦ c₀) fun i _ _ ↦ c i := funext fun k ↦ by cases k <;> rfl
+  rw [← h]
+  exact isSelfFinancingPortfolio_const hBc (HasItoDifferential.optionElim hN hS) fun k ↦ k.elim c₀ c
+
+/-- **Holdings in assets, with the rest of the value in the bank account.** Let `dN = ρ N dt` be a
+bank account without zeros and `dSⁱ = bⁱ dt + ∑ⱼ σⁱʲ dBʲ`. Hold `φⁱ` units of the assets and put
+what is left of `X`, which is `X - ∑ᵢ φⁱ Sⁱ`, in the account. These holdings are worth `X`. They are
+self-financing if and only if they are predictable and `X` moves by the gains of the assets and the
+interest on the rest:
+`dX = (∑ᵢ φⁱ bⁱ + ρ (X - ∑ᵢ φⁱ Sⁱ)) dt + ∑ⱼ (∑ᵢ φⁱ σⁱʲ) dBʲ`. -/
+theorem isSelfFinancingPortfolio_residual_iff {N ρ X : ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N (fun s ω ↦ ρ s ω * N s ω) fun _ _ _ ↦ 0)
+    (hN0 : ∀ t ω, N t ω ≠ 0) (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) :
+    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S)
+        (fun k ↦ k.elim (fun t ω ↦ (X t ω - ∑ i, φ i t ω * S i t ω) / N t ω) φ) ↔
+      (IsStronglyPredictable ℱ (fun t ω ↦ (X t ω - ∑ i, φ i t ω * S i t ω) / N t ω) ∧
+          ∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+        HasItoDifferential hB T X
+          (fun s ω ↦ ∑ i, φ i s ω * b i s ω + ρ s ω * (X s ω - ∑ i, φ i s ω * S i s ω))
+          fun j s ω ↦ ∑ i, φ i s ω * σ i j s ω := by
+  have hvalue (t : ℝ≥0) (ω : Ω) : (X t ω - ∑ i, φ i t ω * S i t ω) / N t ω * N t ω
+      + ∑ i, φ i t ω * S i t ω = X t ω := by
+    rw [div_mul_cancel₀ _ (hN0 t ω), sub_add_cancel]
+  have hgain (s : ℝ≥0) (ω : Ω) : (X s ω - ∑ i, φ i s ω * S i s ω) / N s ω * (ρ s ω * N s ω)
+      + ∑ i, φ i s ω * b i s ω
+      = ∑ i, φ i s ω * b i s ω + ρ s ω * (X s ω - ∑ i, φ i s ω * S i s ω) := by
+    rw [mul_left_comm, div_mul_cancel₀ _ (hN0 s ω), add_comm]
+  rw [isSelfFinancingPortfolio_elim_iff hBc hN hS]
+  simp only [hvalue, hgain, mul_zero, zero_add]
+
 end Portfolio
+
+/-! ### One asset and a numéraire -/
+
+section Pair
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+  {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {S φ b N : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
+  (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+include hBc
+
+/-- **Holdings in one asset and a numéraire**: the value `ψ N + φ S` changes by `ψ dN + φ dS`. -/
+theorem isSelfFinancingPortfolio_pair_iff {ν ψ : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N ν η) (hS : HasItoDifferential hB T S b σ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option Unit ↦ k.elim N fun _ ↦ S)
+        (fun k ↦ k.elim ψ fun _ ↦ φ) ↔
+      (IsStronglyPredictable ℱ ψ ∧ IsStronglyPredictable ℱ φ) ∧
+        HasItoDifferential hB T (fun t ω ↦ ψ t ω * N t ω + φ t ω * S t ω)
+          (fun s ω ↦ ψ s ω * ν s ω + φ s ω * b s ω)
+          fun j s ω ↦ ψ s ω * η j s ω + φ s ω * σ j s ω := by
+  simpa only [Fintype.sum_unique, forall_const] using
+    isSelfFinancingPortfolio_elim_iff (φ := fun _ : Unit ↦ φ) hBc hN fun _ : Unit ↦ hS
+
+/-- **Holdings in one asset, with the rest of the value in the bank account**: the case of one asset
+of `isSelfFinancingPortfolio_residual_iff`. -/
+theorem isSelfFinancingPortfolio_pair_residual_iff {ρ X : ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N (fun s ω ↦ ρ s ω * N s ω) fun _ _ _ ↦ 0)
+    (hN0 : ∀ t ω, N t ω ≠ 0) (hS : HasItoDifferential hB T S b σ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option Unit ↦ k.elim N fun _ ↦ S)
+        (fun k ↦ k.elim (fun t ω ↦ (X t ω - φ t ω * S t ω) / N t ω) fun _ ↦ φ) ↔
+      (IsStronglyPredictable ℱ (fun t ω ↦ (X t ω - φ t ω * S t ω) / N t ω) ∧
+          IsStronglyPredictable ℱ φ) ∧
+        HasItoDifferential hB T X (fun s ω ↦ φ s ω * b s ω + ρ s ω * (X s ω - φ s ω * S s ω))
+          fun j s ω ↦ φ s ω * σ j s ω := by
+  simpa only [Fintype.sum_unique, forall_const] using
+    isSelfFinancingPortfolio_residual_iff (X := X) (φ := fun _ : Unit ↦ φ) hBc hN hN0
+      fun _ : Unit ↦ hS
+
+end Pair
 
 /-! ### The assets and the numéraire of a market -/
 
@@ -157,9 +231,11 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 m
   {B : J → ℝ≥0 → Ω → ℝ}
 
 /-- **Self-financing holdings in a market**: `φⁱ` units of the assets and `ψ` units of the
-numéraire, as holdings in finitely many Itô prices. The Brownian family has its own measure and its
-own filtration, so that the null events may be added to the information of the market, and so that
-the prices may be read under a pricing measure. -/
+numéraire, as holdings in finitely many Itô prices. The Brownian family has its own measure `μ` and
+its own filtration `ℱ`, so that the null events may be added to the information of the market, and
+so that the prices may be read under a pricing measure. The definition does not relate them to the
+market: it speaks of the market if `μ` and `M.P` have the same null events and `ℱ` contains the
+information of the market. -/
 abbrev IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop :=
   IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)

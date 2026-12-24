@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Gaussian.GaussianKernel
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -30,10 +30,11 @@ This proof does **not** use Itô calculus. The mechanism is:
    `∂_t pdf(t, y) = (1/2) ∂²_y pdf(t, y)` (pure calculus).
 3. Differentiating under the integral sign passes the PDE through to `u`.
 
+`K(t, y)` below is `heatKernel t y` on the line, from `Probability/Gaussian/GaussianKernel.lean`.
+Statements about it assume `0 < t`.
+
 ## Main definitions
 
-* `heatKernel`: `K(t, y) = (2π t)^{-1/2} · exp(−y² / (2 t))`, defined for all `t : ℝ`; the
-  statements about it assume `0 < t`.
 * `feynmanU`: `feynmanU g t x = ∫ z, g z · K(t, z − x) dz`, the heat-kernel form of
   `E[g(x + B_t)]`.
 
@@ -87,25 +88,16 @@ namespace FeynmanKacHeatEquation
 
 We prove `∂_t pdf(0, t, y) = (1/2) ∂²_y pdf(0, t, y)` for `t > 0`. -/
 
-/-- Our own heat-kernel form: `K(t, y) = (2π t)^{-1/2} · exp(−y² / (2 t))`.
-Defined for all `t : ℝ` (when `t ≤ 0` the formula returns nonsense but the
-heat-kernel statements gate on `0 < t`). -/
-noncomputable def heatKernel (t y : ℝ) : ℝ :=
-  (Real.sqrt (2 * Real.pi * t))⁻¹ * Real.exp (-(y ^ 2) / (2 * t))
-
-/-- For `t > 0`, the Mathlib `gaussianPDFReal 0 t y` equals our heatKernel. -/
+/-- For `t > 0`, the heat kernel on the line is Mathlib's `gaussianPDFReal 0 t`. -/
 lemma heatKernel_eq_gaussianPDFReal {t : ℝ} (ht : 0 < t) (y : ℝ) :
     heatKernel t y = gaussianPDFReal 0 t.toNNReal y := by
-  rw [heatKernel, gaussianPDFReal_def]
-  have htN : (t.toNNReal : ℝ) = t := Real.coe_toNNReal _ ht.le
-  rw [htN]
-  ring_nf
+  rw [gaussianPDFReal_eq_heatKernel, Real.coe_toNNReal _ ht.le, sub_zero]
 
 /-- The shifted heat kernel is the Gaussian density at mean `m`: for `0 < v`,
 `K(v, y - m) = gaussianPDFReal m v y`. -/
 lemma heatKernel_shift_eq_gaussianPDFReal {v : ℝ} (hv : 0 < v) (m y : ℝ) :
     heatKernel v (y - m) = gaussianPDFReal m v.toNNReal y := by
-  rw [heatKernel_eq_gaussianPDFReal hv, gaussianPDFReal_sub, zero_add]
+  rw [gaussianPDFReal_eq_heatKernel, Real.coe_toNNReal _ hv.le]
 
 /-- First `y`-derivative of the heat kernel: `∂_y K = -(y/t) K`. -/
 lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
@@ -123,8 +115,8 @@ lemma hasDerivAt_heatKernel_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
   have h_val :
       (Real.sqrt (2 * Real.pi * t))⁻¹ * (Real.exp (-(y ^ 2) / (2 * t)) * -(y / t))
         = -(y / t) * heatKernel t y := by
-    unfold heatKernel; ring
-  rw [← h_val]; exact h_mul
+    simp only [heatKernel_real]; ring
+  rw [← h_val]; simpa only [heatKernel_real] using h_mul
 
 /-- First `t`-derivative of the heat kernel: `∂_t K = K · (y² − t) / (2 t²)`. -/
 private lemma hasDerivAt_heatKernel_t {y : ℝ} {t : ℝ} (ht : 0 < t) :
@@ -183,11 +175,11 @@ private lemma hasDerivAt_heatKernel_t {y : ℝ} {t : ℝ} (ht : 0 < t) :
         + (Real.sqrt (2 * Real.pi * t))⁻¹
             * (Real.exp (-(y ^ 2) / (2 * t)) * (-(y ^ 2) * (-2 / (2 * t) ^ 2)))
         = heatKernel t y * (y ^ 2 - t) / (2 * t ^ 2) := by
-    unfold heatKernel
+    rw [heatKernel_real]
     rw [h_sqrt_sq]
     field_simp
     ring
-  rw [← h_val]; exact h_K
+  rw [← h_val]; simp only [heatKernel_real]; exact h_K
 
 /-- Second `y`-derivative of the heat kernel: `∂²_y K = K · (y² − t) / t²`.
 The first-derivative function being `z ↦ -(z/t) · K(t, z)`. -/
@@ -258,12 +250,13 @@ lemma hasFDerivAt_heatKernel {t₀ : ℝ} (ht₀ : 0 < t₀) (y₀ : ℝ) :
   have hnum := (hsnd.pow 2).neg
   have hden := (hasDerivAt_inv h2t0_ne).comp_hasFDerivAt (t₀, y₀) hlin2
   have hB := (hnum.mul hden).exp
+  simp only [heatKernel_real]
   convert hA.mul hB using 1 <;> try rfl
   refine ContinuousLinearMap.ext fun v ↦ ?_
   simp only [add_apply, smul_apply,
     neg_apply, ContinuousLinearMap.coe_fst',
     ContinuousLinearMap.coe_snd', smul_eq_mul,
-    Pi.mul_apply, Pi.neg_apply, Function.comp_apply, heatKernel]
+    Pi.mul_apply, Pi.neg_apply, Function.comp_apply]
   rw [show -(y₀ ^ 2) / (2 * t₀) = -(y₀ ^ 2) * (2 * t₀)⁻¹ from div_eq_mul_inv _ _,
       show Real.sqrt (2 * Real.pi * t₀) ^ 2 = 2 * Real.pi * t₀ from Real.sq_sqrt h2pit.le]
   field_simp
@@ -300,19 +293,7 @@ private lemma heatKernel_t_eq_half_y_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
   have ht_ne : t ≠ 0 := ht.ne'
   field_simp
 
-/-! ### Auxiliary integrability + nonnegativity for the heat kernel -/
-
-/-- The heat kernel is nonnegative. -/
-lemma heatKernel_nonneg {t : ℝ} (ht : 0 < t) (y : ℝ) : 0 ≤ heatKernel t y := by
-  rw [heatKernel_eq_gaussianPDFReal ht]
-  exact gaussianPDFReal_nonneg 0 _ y
-
-/-- For `t > 0`, the heat kernel is integrable in `y` over Lebesgue. -/
-lemma integrable_heatKernel {t : ℝ} (ht : 0 < t) :
-    Integrable (fun y ↦ heatKernel t y) volume := by
-  have := integrable_gaussianPDFReal (0 : ℝ) t.toNNReal
-  refine this.congr (Filter.Eventually.of_forall fun y ↦ ?_)
-  exact (heatKernel_eq_gaussianPDFReal ht y).symm
+/-! ### Integrability with the heat kernel -/
 
 /-- **Transfer integrability from the Gaussian law to the heat kernel.** If `g ∈ L¹(N(0,t))`,
 then `g · K(t,·)` is Lebesgue-integrable — because `N(0,t) = volume.withDensity K(t,·)`. This
@@ -401,10 +382,6 @@ lemma ibp_heatKernel {t : ℝ} (ht : 0 < t) {f f' f'' : ℝ → ℝ}
     (fun x _ ↦ hf' x) (fun x _ ↦ hasDerivAt_heatKernel_y ht x) hi_f'_dK hi_f''_K hi_f'_K
   rw [ibp1, ibp2, neg_neg]
 
-/-- The heat kernel is continuous in the space variable (for any fixed time). -/
-lemma continuous_heatKernel (s : ℝ) : Continuous (fun y ↦ heatKernel s y) := by
-  unfold heatKernel; fun_prop
-
 /-- The polynomial-times-heat-kernel function `(y² + c)·K(s, y)` is integrable (`s > 0`). This
 is the integrable majorant used to dominate `∂_t K(·, y)` over a time-neighbourhood of `t`
 (instantiated at `s = 3t/2`); built directly from the moment integrabilities
@@ -426,7 +403,7 @@ private lemma exp_mul_heatKernel {σ : ℝ} (hσ : 0 < σ) (c z : ℝ) :
     Real.exp z * heatKernel σ (z - c)
       = Real.exp (c + σ / 2) * heatKernel σ (z - (c + σ)) := by
   have hσ' : σ ≠ 0 := hσ.ne'
-  simp only [heatKernel]
+  simp only [heatKernel_real]
   rw [mul_left_comm, mul_left_comm (Real.exp (c + σ / 2))]
   congr 1
   rw [← Real.exp_add, ← Real.exp_add]
@@ -449,7 +426,7 @@ lemma integrable_exp_mul_poly_heatKernel {σ : ℝ} (hσ : 0 < σ) (c d : ℝ) :
       volume := by
     have h1 := integrable_sq_mul_heatKernel hσ
     have h2 := (integrable_id_mul_heatKernel hσ).const_mul (2 * σ)
-    have h3 := (integrable_heatKernel hσ).const_mul (σ ^ 2 + d)
+    have h3 := (integrable_heatKernel (E := ℝ) hσ).const_mul (σ ^ 2 + d)
     exact (h1.add h2).add h3
   have htrans := (hbase.comp_sub_right (c + σ)).const_mul (Real.exp (c + σ / 2))
   refine htrans.congr (Filter.Eventually.of_forall fun z ↦ ?_)
@@ -512,11 +489,11 @@ lemma heatKernel_shift_le {t : ℝ} (ht : 0 < t) {x x₀ δ : ℝ}
         mul_inv_cancel₀ (Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2)).ne', one_mul]
   have hKeq : (Real.sqrt (2 * Real.pi * t))⁻¹ * Real.exp (-(z - x₀) ^ 2 / (4 * t))
       = Real.sqrt 2 * heatKernel (2 * t) (z - x₀) := by
-    rw [heatKernel, show -(z - x₀) ^ 2 / (2 * (2 * t)) = -(z - x₀) ^ 2 / (4 * t) from by
+    rw [heatKernel_real, show -(z - x₀) ^ 2 / (2 * (2 * t)) = -(z - x₀) ^ 2 / (4 * t) from by
           rw [show 2 * (2 * t) = 4 * t from by ring], hconst]
     ring
   calc heatKernel t (z - x)
-      = (Real.sqrt (2 * Real.pi * t))⁻¹ * Real.exp (-(z - x) ^ 2 / (2 * t)) := by rw [heatKernel]
+      = (Real.sqrt (2 * Real.pi * t))⁻¹ * Real.exp (-(z - x) ^ 2 / (2 * t)) := heatKernel_real _ _
     _ ≤ (Real.sqrt (2 * Real.pi * t))⁻¹
           * (Real.exp (δ ^ 2 / (2 * t)) * Real.exp (-(z - x₀) ^ 2 / (4 * t))) :=
         mul_le_mul_of_nonneg_left hexp_le (by positivity)
@@ -533,7 +510,7 @@ lemma heatKernel_temporal_le {t s : ℝ} (ht : 0 < t) (hs_lo : t / 2 < s) (hs_hi
     (y : ℝ) : heatKernel s y ≤ Real.sqrt 3 * heatKernel (3 * t / 2) y := by
   have hs_pos : 0 < s := by linarith
   have hKstep : heatKernel s y ≤ (Real.sqrt (Real.pi * t))⁻¹ * Real.exp (-(y ^ 2) / (3 * t)) := by
-    rw [heatKernel]
+    rw [heatKernel_real]
     have hf1 : (Real.sqrt (2 * Real.pi * s))⁻¹ ≤ (Real.sqrt (Real.pi * t))⁻¹ :=
       inv_anti₀ (by positivity) (Real.sqrt_le_sqrt (by nlinarith [Real.pi_pos, hs_lo]))
     have hf2 : Real.exp (-(y ^ 2) / (2 * s)) ≤ Real.exp (-(y ^ 2) / (3 * t)) := by
@@ -546,7 +523,7 @@ lemma heatKernel_temporal_le {t s : ℝ} (ht : 0 < t) (hs_lo : t / 2 < s) (hs_hi
     have hsqrt : Real.sqrt (2 * Real.pi * (3 * t / 2)) = Real.sqrt 3 * Real.sqrt (Real.pi * t) := by
       rw [show 2 * Real.pi * (3 * t / 2) = 3 * (Real.pi * t) from by ring,
           Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 3)]
-    simp only [heatKernel]
+    simp only [heatKernel_real]
     rw [show -(y ^ 2) / (2 * (3 * t / 2)) = -(y ^ 2) / (3 * t) from by
           rw [show 2 * (3 * t / 2) = 3 * t from by ring],
         hsqrt, mul_inv]
@@ -738,7 +715,7 @@ lemma tendsto_integral_heatKernel_zero {f : ℝ → ℝ} (hfc : Continuous f)
     have hεne : ε ≠ 0 := hε.ne'
     have hscale : ∀ u, Real.sqrt ε * heatKernel ε (Real.sqrt ε * u) = g u := by
       intro u
-      simp only [hg, heatKernel]
+      simp only [hg, heatKernel_real]
       have hse2 : Real.sqrt ε ^ 2 = ε := Real.sq_sqrt hε.le
       have hexp : -(Real.sqrt ε * u) ^ 2 / (2 * ε) = -(1 / 2) * u ^ 2 := by
         rw [mul_pow, hse2]; field_simp
@@ -774,19 +751,13 @@ lemma tendsto_integral_heatKernel_zero {f : ℝ → ℝ} (hfc : Continuous f)
       have := hsqrt0.mul_const u; rwa [zero_mul] at this
     exact (hfc.tendsto 0).comp h_inner
 
-/-- The heat kernel integrates to `1` over `ℝ` (it is a probability density), for `s > 0`. -/
-private lemma integral_heatKernel_eq_one {s : ℝ} (hs : 0 < s) :
-    ∫ y, heatKernel s y ∂volume = 1 := by
-  rw [integral_congr_ae (Filter.Eventually.of_forall (heatKernel_eq_gaussianPDFReal hs))]
-  exact integral_gaussianPDFReal_eq_one 0 (Real.toNNReal_pos.mpr hs).ne'
-
 /-- The shifted heat kernel integrates to `1` as well, at every centre: `∫ y, K(v, y - m)
 ∂volume = 1` for `v > 0`. The unshifted mass carried around by the translation invariance of
 the integral; kernel fact for the semigroup of `Probability/Brownian/SDE/OUSemigroup.lean`. -/
 theorem integral_heatKernel_shift_eq_one {v m : ℝ} (hv : 0 < v) :
     ∫ y, heatKernel v (y - m) ∂volume = 1 := by
   rw [MeasureTheory.integral_sub_right_eq_self (fun y : ℝ ↦ heatKernel v y) m]
-  exact integral_heatKernel_eq_one hv
+  exact integral_heatKernel hv
 
 /-- Uniform bound on the time-derivative `φ′(s) = ½∫f″·K(s,·)`: `|φ′(s)| ≤ ½·Cf″` for `s > 0` (since
 `∫ K(s,·) = 1` and `|f″| ≤ Cf″`). The majorant making `φ′` interval-integrable on `[0, t]`. -/
@@ -803,7 +774,7 @@ private lemma abs_half_integral_ddf_heatKernel_le {s : ℝ} (hs : 0 < s) {f'' : 
         change |f'' y * heatKernel s y| ≤ Cf'' * heatKernel s y
         rw [abs_mul, abs_of_nonneg (heatKernel_nonneg hs y)]
         exact mul_le_mul_of_nonneg_right (hCf'' y) (heatKernel_nonneg hs y)
-    _ = Cf'' := by rw [integral_const_mul, integral_heatKernel_eq_one hs, mul_one]
+    _ = Cf'' := by rw [integral_const_mul, integral_heatKernel hs, mul_one]
 
 /-- **Itô's formula in expectation — analytic core (Feynman–Kac).** For `f ∈ C²_b` and `t > 0`,
 `∫ f(y)·K(t,y) dy = f(0) + ∫₀ᵗ ½·(∫ f″(y)·K(s,y) dy) ds`. The Gaussian convolution at time `t`

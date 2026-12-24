@@ -75,7 +75,7 @@ theorem isLocalMartingale_discountedBond_iff (hT : T ≤ H) :
     (fun _ ↦ h.continuous_path) (fun t ↦ (h.adapted_discountedBond t T).mono le_sup_left)
     (h.continuous_discountedBond T)
   refine hiff.trans (Filter.eventually_congr (ae_of_all _ fun ω ↦ ⟨fun hz s hs ↦ ?_, fun hc ↦ ?_⟩))
-  · -- the drift of the logarithm vanishes for almost every time, and it is continuous
+  · -- the relative drift `½σ*² - α*` vanishes for almost every time, and it is continuous
     have hc : Continuous fun s ↦ M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω :=
       (((h.continuous_starVol T hT ω).pow 2).div_const 2).sub (h.continuous_starDrift T hT ω)
     have hz' : ∀ᵐ s ∂timeMeasureT T, M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω = 0 :=

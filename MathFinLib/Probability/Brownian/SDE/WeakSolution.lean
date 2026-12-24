@@ -268,15 +268,6 @@ section Coefficient
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 mΩ} [Finite ι]
   {X : ℝ≥0 → Ω → ι → ℝ} {T : ℝ≥0}
 
-/-- A jointly measurable function of time and of a continuous adapted process is predictable. -/
-theorem isStronglyPredictable_comp {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
-    [BorelSpace E] [SecondCountableTopology E] {f : ℝ≥0 → (ι → ℝ) → E}
-    (hf : Measurable (Function.uncurry f)) (hX : StronglyAdapted ℱ X)
-    (hXc : ∀ ω, Continuous fun t ↦ X t ω) :
-    IsStronglyPredictable ℱ fun t ω ↦ f t (X t ω) :=
-  IsStronglyPredictable.comp_time (StronglyAdapted.isStronglyPredictable_of_leftContinuous hX
-    fun ω _ ↦ (hXc ω).continuousWithinAt) hf
-
 omit [Finite ι] in
 /-- A coefficient that is bounded along a path on `[0, T]` is integrable in time there. -/
 theorem integrableOn_comp_of_norm_le {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]

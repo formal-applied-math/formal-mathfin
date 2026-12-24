@@ -186,6 +186,21 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 | `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
 | `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
 
+### Completed probability spaces
+
+The completed space is in `Probability.Martingales.CompletedFiltration`, for every probability model,
+together with `ItoLocalMartingale.nullAugmentation`. The earlier names below are relative to
+`MathFinLib.BlackScholes.AmericanPut.Stopping`, the current ones to `MathFinLib`.
+
+| Earlier API | Current API |
+|---|---|
+| `completedMeasurableSpace`, `completedMeasure`, `completedAmbientFiltration`, `ambient_le_completion`, `completion_trim_original`, `integral_completion_original` | Same names. The filtration may have any ordered set of times. |
+| `completedMeasure_apply_of_measurableSet` | `completedMeasure_apply`, for every set |
+| `indep_completion` with `m₁ ≤ mΩ` and `m₂ ≤ mΩ` | `indep_completion` without these two hypotheses |
+| `hasLaw_completion` with `Measurable f` | `hasLaw_completion` without this hypothesis |
+| `bounded_supermartingale_completion` | `supermartingale_completion`, with no bound on the process |
+| `brownian_isPreBrownianReal_completed` | `IsFilteredPreBrownian.completion` in the namespace `ProbabilityTheory`, for every filtered pre-Brownian motion. `brownian_completed_filtered` is its case for `brownian`. |
+
 ### One stochastic calculus
 
 The Itô integral of a locally bounded integrand against Brownian motion is proved to be the integral
@@ -213,8 +228,9 @@ keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate the two. Al
 | `driftPath_beforeStop`, `norm_sq_indicator_beforeStop`, `memLp_indicator_beforeStop`, `LocalIto.PathwiseSquareIntegrable.indicator_beforeStop` | `driftPath_cutIoc`, `norm_sq_cutIoc`, `memLp_cutIoc`, `LocalIto.PathwiseSquareIntegrable.cut` |
 | `CommonStopping.stochInterval_eq_iInter` | Removed. `stochIcc` is predictable by `MathFinLib.measurableSet_stochIcc_zero`. |
 | `CommonIto.exists_isStop_abs_le` | `CommonStopping.exists_isStop_norm_le`, for a process with values in a normed space |
+| `MathFinLib.isStronglyPredictable_comp_path` | `isStronglyPredictable_comp`, for any filtration, a function `f : ℝ≥0 → E → F` and a continuous adapted process with values in `E`. For the natural filtration pass `stronglyAdapted_natFiltration`. |
 | `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for a predictable integrand that is locally bounded. The first asks that it is square integrable in time on every path, and needs no complete filtration. The second is for every version `v` of `σ` with that property; for `σ` itself pass `v = σ`. |
-| `MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`, `isLocalMartingale_localItoProcess_iff_ae_prod`, `exists_decomposed_version_localItoProcess`, `MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, `ae_forall_Ioc_eq_zero_iff_ae_prod` | `MathFinLib.HasItoDifferential.isLocalMartingale_iff` and `exists_isLocalMartingale`, for any drift that is integrable in time |
+| `MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`, `isLocalMartingale_localItoProcess_iff_ae_prod`, `exists_decomposed_version_localItoProcess`, `MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, `ae_forall_Ioc_eq_zero_iff_ae_prod` | `MathFinLib.HasItoDifferential.isLocalMartingale_iff` and `exists_isLocalMartingale`, for any drift that is integrable in time. The drift vanishes for almost every time along almost every path; the form with the product measure is not restated. |
 | `MathFinLib.monotone_setIntegral_Ioc`, `MathFinLib.locallyBoundedVariationOn_driftPath_comp` | Same names, for a rate that is integrable on each interval `(0, τ t]`, with a monotone clock `τ`. |
 
 ### One theory of stochastic differential equations
@@ -336,6 +352,8 @@ theorem behind them holds for convex sets.
 | Earlier API | Current API |
 |---|---|
 | `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
+| `Cox.cox_mixing_survival` for a family `Λ : ℝ → Ω₁ → ℝ` at a time `t` | Same name, for one measurable level `L` that is almost surely nonnegative: `L := Λ t`. |
+| `Cox.cox_mixed_survival` | `Cox.measure_lt_defaultTime_prod`, for the first time the hazard reaches the clock. For another time, rewrite the survival event and use `Cox.cox_mixing_survival`. |
 
 ### Arrival times of a claim or Poisson stream
 
@@ -352,6 +370,7 @@ no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for 
 | `map_count_eq_poissonMeasure`, `map_add_count_eq_poissonMeasure`, `thinned_streams_of_arrival_times` | Same names, with `N : ℝ≥0 → Ω → ℕ` and `IsArrivalCount`. |
 | `measurable_count_comap` | Removed. `IsArrivalCount.indepFun` gives the independence it was used for. |
 | `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability, for a time `τ` that is almost surely the first arrival. |
+| `IsPoissonProcess.cramerLundberg_ruin_le`, `IsPoissonProcess.embedded_ruin_le` | Same names, for claims of any sign and with `0 ≤ c` and `0 ≤ R`. The first has no hypothesis that the claims are nonnegative. |
 
 ### One notion of a self-financing portfolio
 
@@ -424,6 +443,16 @@ such markets asked for one at every real yield.
 |---|---|
 | `price_family_eq_bondPriceDisc` | `price_family_eventuallyEq_bondPriceDisc`, near a yield `y > -1`. |
 | `sum_deriv_keyRate_eq_deriv_price`, `hasDerivAt_price_yield`, `hasDerivAt_deriv_price_yield` | Same names, with `0 < 1 + y` in the hypotheses. `exists_yieldFamily` gives such a family. |
+
+### The heat kernel
+
+There is one heat kernel, in `Probability.Gaussian.GaussianKernel`: the Gaussian density on a
+Euclidean space of any dimension.
+
+| Earlier API | Current API |
+|---|---|
+| `FeynmanKacHeatEquation.heatKernel` | `heatKernel`. On the line `heatKernel_real` is the earlier formula: use `simp only [heatKernel_real]` in place of `unfold heatKernel`. |
+| `FeynmanKacHeatEquation.heatKernel_nonneg`, `integrable_heatKernel`, `continuous_heatKernel` | `heatKernel_nonneg`, `integrable_heatKernel`, `continuous_heatKernel` |
 
 ### Gaussian value-at-risk and expected shortfall
 

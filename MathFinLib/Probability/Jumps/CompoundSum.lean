@@ -18,7 +18,8 @@ jump-diffusion and the aggregate claims of the Cramér–Lundberg process all re
 object. This file holds the definition and the facts about it that need nothing but the sum
 itself, or at most the law of the count:
 
-* it is measurable as a function of the count and the summands (`measurable_sum_range_prod`);
+* it is measurable as a function of the count and the summands (`measurable_sum_range_prod`,
+  `measurable_compoundSum`);
 * lattice summands have a lattice sum (`ae_lattice_compoundSum`);
 * for a Poisson count independent of identically distributed integrable summands the sum is
   integrable (`integrable_compoundPoisson`, Wald's bound: each `n`-term sum has
@@ -78,6 +79,11 @@ lemma measurable_sum_range_prod :
     show Measurable fun j : ℕ → ℝ ↦ ∑ i ∈ Finset.range n, j i by fun_prop
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ} {X : ℕ → Ω → ℝ}
+
+/-- The compound sum of measurable summands up to a measurable count is measurable. -/
+lemma measurable_compoundSum (hN : Measurable N) (hX : ∀ i, Measurable (X i)) :
+    Measurable (compoundSum N X) :=
+  measurable_sum_range_prod.comp (hN.prodMk (Measurable.of_eval hX))
 
 /-- **The compound-Poisson random sum model**: a `Poisson(Λ)` count `N` independent of the whole
 sequence of summands `Xᵢ`, which are independent and identically distributed. Then `∑_{i<N} Xᵢ` is a
