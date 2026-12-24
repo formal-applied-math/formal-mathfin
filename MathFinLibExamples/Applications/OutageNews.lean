@@ -394,7 +394,7 @@ theorem superhedge_iff (h : IsOutageModel 𝓕 P ξ) {A : Set Ω} (hA0 : P A ≠
     linarith
   · intro ha
     have hS (_ : Unit) := isIntegrator_price (P := P) h.measurable
-    refine ⟨0, (isAdmissibleGain_zero hS 2).mem_admissibleGains, .of_forall fun ω ↦ ?_⟩
+    refine ⟨0, (isAdmissibleIntegral_zero hS 2).mem_admissibleGains, .of_forall fun ω ↦ ?_⟩
     simp only [Pi.zero_apply, add_zero]
     exact (indicator_le_self' (fun _ _ ↦ zero_le_one) ω).trans ha
 

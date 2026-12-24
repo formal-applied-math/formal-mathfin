@@ -311,7 +311,7 @@ theorem map_count_eq_poissonMeasure [IsProbabilityMeasure μ]
     rw [hmap, hTlaw k hk, gammaMeasure_Iic hk1 hr ht]
   -- at least `k` arrivals by time `t` is the `k`-th arrival event, up to a null set
   have hge : ∀ k : ℕ, {ω | k ≤ N t ω} =ᵐ[μ] {ω | arrivalTime ξ k ω ≤ t} := fun k ↦
-    eventuallyEqSet_iff.2 (by filter_upwards [hcount] with ω h using h t k)
+    Filter.eventuallyEqSet_iff.2 (hcount.mono fun ω h ↦ h t k)
   have hdiff : ∀ k : ℕ, μ ((N t) ⁻¹' {k})
       = μ {ω | arrivalTime ξ k ω ≤ t} - μ {ω | arrivalTime ξ (k + 1) ω ≤ t} := by
     intro k
@@ -322,8 +322,9 @@ theorem map_count_eq_poissonMeasure [IsProbabilityMeasure μ]
     have hnull : NullMeasurableSet {ω | k + 1 ≤ N t ω} μ :=
       (measurableSet_le (hTmeas (k + 1)) measurable_const).nullMeasurableSet.congr
         (hge (k + 1)).symm
-    rw [hpre, measure_sdiff (fun ω (h : k + 1 ≤ N t ω) ↦ (Nat.le_succ k).trans h) hnull
-      (measure_ne_top μ _), measure_congr (hge k), measure_congr (hge (k + 1))]
+    rw [hpre, measure_sdiff
+        (Set.ofPred_subset_ofPred.2 fun ω (h : k + 1 ≤ N t ω) ↦ (Nat.le_succ k).trans h) hnull
+        (measure_ne_top μ _), measure_congr (hge k), measure_congr (hge (k + 1))]
   -- assemble per singleton
   refine Measure.ext_of_singleton fun k ↦ ?_
   rw [Measure.map_apply_of_aemeasurable (hcount.aemeasurable_count hmeas t)

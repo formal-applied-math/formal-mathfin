@@ -124,7 +124,7 @@ theorem IsAdmissibleIntegral.add (hY : IsAdmissibleIntegral 𝓕 P S T a Y)
   exact add_le_add (h1 t ht) (h2 t ht)
 
 /-- The strategy which does nothing. -/
-theorem isAdmissibleGain_zero (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (T : ℝ≥0) :
+theorem isAdmissibleIntegral_zero (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (T : ℝ≥0) :
     IsAdmissibleIntegral 𝓕 P S T 0 (0 : ℝ≥0 → Ω → ℝ) := by
   have h0 : IsVectorIntegral 𝓕 P S (0 : ι → ℝ≥0 × Ω → ℝ) (sumInt 𝓕 P S 0) :=
     isVectorIntegral_sumInt hS (fun _ ↦ stronglyMeasurable_const)
@@ -143,7 +143,7 @@ theorem IsAdmissibleIntegral.smul (hY : IsAdmissibleIntegral 𝓕 P S T a Y) {c 
 def admissibleGainsCone (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (T : ℝ≥0) :
     PointedCone ℝ (Ω → ℝ) where
   carrier := admissibleGains 𝓕 P S T
-  zero_mem' := (isAdmissibleGain_zero hS T).mem_admissibleGains
+  zero_mem' := (isAdmissibleIntegral_zero hS T).mem_admissibleGains
   add_mem' := by
     rintro _ _ ⟨a, Y, hY, rfl⟩ ⟨b, Z, hZ, rfl⟩
     exact (hY.add hZ).mem_admissibleGains

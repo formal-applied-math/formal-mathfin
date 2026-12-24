@@ -324,7 +324,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriod.lean. Scope: one trading period, one scalar L⁰ return Y, arbitrary probability space (Ω, P). The theorem is a corollary of OnePeriodVector.ftap_one_period_vector at F = ℝ (OnePeriod.noArbitrage_iff_vector identifies the scalar and vector no-arbitrage conditions; the scalar IsEMM is the vector IsEMM): backward direction by a bounded strictly-positive density reduction (P̃ = P.withDensity of (1+‖Y‖)⁻¹/κ) making Y integrable, then the softplus-potential minimiser's logistic weight as the EMM density; forward via MathFinLib.emm_implies_no_arbitrage at horizon 1. The general-Ω multi-period theorem is the entry mf-dmw-several-assets. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriod.lean. Scope: one trading period, one scalar L⁰ return Y, arbitrary probability space (Ω, P). The theorem is a corollary of OnePeriodVector.ftap_one_period_vector at F = ℝ (OnePeriod.noArbitrage_iff_vector identifies the scalar and vector no-arbitrage conditions; the scalar IsEMM is the vector IsEMM): backward direction by a bounded strictly-positive density reduction (P̃ = P.withDensity of (1+‖Y‖)⁻¹/κ) making Y integrable, then the softplus-potential minimiser's logistic weight as the EMM density; forward via MathFinLib.IsEMM.noArbitrage at horizon 1. The general-Ω multi-period theorem is the entry mf-dmw-several-assets. No axioms beyond Mathlib defaults."
       }
     },
     {
@@ -425,7 +425,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full re-export of MathFinLib.changeOfNumeraire (MathFinLib/Pricing/Numeraire.lean): N₀·E^{Q^N}[X/N_T] = B₀·E^Q[X/B_T] where Q^N = Q.withDensity((N_T·B₀)/(N₀·B_T)). The identity is a pure measure-transport fact (integral_withDensity_eq_integral_toReal_smul) plus scalar cancellation of N_T — it holds for every claim X with NO integrability or square-integrability hypothesis, needing only strict positivity of the two numéraires. Companion numeraireMeasure_isProbabilityMeasure shows Q^N is a probability measure under the tradeability/normalization condition E^Q[N_T/B_T] = N₀/B₀ (N/B a Q-martingale). The abstract backbone is CONSUMED by the Black–Scholes stock numéraire: stockNumeraireMeasure_eq_numeraireMeasure (MathFinLib/Models/BlackScholes/StockNumeraire.lean) exhibits dQ^(S)/dQ = e^{−rT}·S_T/S₀ as the instance B_T = e^{rT}, B₀ = 1, N = S. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full re-export of MathFinLib.changeOfNumeraire (MathFinLib/Pricing/Numeraire.lean): N₀·E^{Q^N}[X/N_T] = B₀·E^Q[X/B_T] where Q^N = Q.withDensity((N_T·B₀)/(N₀·B_T)). The identity is a pure measure-transport fact (integral_withDensity_eq_integral_toReal_smul) plus scalar cancellation of N_T — it holds for every claim X with NO integrability or square-integrability hypothesis, needing only strict positivity of the two numéraires. Companion numeraireMeasure_isProbabilityMeasure shows Q^N is a probability measure under the tradeability/normalization condition E^Q[N_T/B_T] = N₀/B₀ (N/B a Q-martingale). No axioms beyond Mathlib defaults."
       }
     },
     {

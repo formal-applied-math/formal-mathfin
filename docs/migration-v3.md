@@ -255,7 +255,8 @@ no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for 
 | `claimCount_ae` | `IsPoissonProcess.isArrivalCount` |
 | `exists_surplus_neg_iff_of_path` | `exists_surplus_neg_iff`, for the path of one scenario. |
 | `map_count_eq_poissonMeasure`, `map_add_count_eq_poissonMeasure`, `thinned_streams_of_arrival_times` | Same names, with `N : ℝ≥0 → Ω → ℕ` and `IsArrivalCount`. |
-| `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability. |
+| `measurable_count_comap` | Removed. `IsArrivalCount.indepFun` gives the independence it was used for. |
+| `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability, for a time `τ` that is almost surely the first arrival. |
 
 ### Bond markets indexed by the yield
 
@@ -269,14 +270,16 @@ such markets asked for one at every real yield.
 
 ### Gaussian value-at-risk and expected shortfall
 
-`Risk/Gaussian.lean` keeps the closed forms `gaussianVaR` and `gaussianCVaR`. The statements about the
-formulas alone are gone, and the theorems are about losses.
+`Risk/Gaussian.lean` keeps the closed forms `gaussianVaR` and `gaussianCVaR`. Its statements about the
+formulas alone are gone, and its theorems are about losses.
 
 | Earlier API | Current API |
 |---|---|
 | `gaussianVaR_affine`, `gaussianCVaR_affine` | `valueAtRisk_affine_of_hasGaussianLaw`, `expectedShortfall_affine_of_hasGaussianLaw` |
 | `gaussianVaR_standard`, `gaussianCVaR_standard` | `valueAtRisk_of_hasLaw_stdNormal`, `expectedShortfall_of_hasLaw_stdNormal` |
 | `gaussianCVaR_sub_VaR`, `gaussianCVaR_eq_VaR_plus_tail_term` | `expectedShortfall_sub_valueAtRisk_of_hasGaussianLaw` |
+| `valueAtRisk_add_const_of_hasGaussianLaw`, `valueAtRisk_const_mul_of_hasGaussianLaw` | `valueAtRisk_affine_of_hasGaussianLaw` |
+| `expectedShortfall_add_const_of_hasGaussianLaw`, `expectedShortfall_const_mul_of_hasGaussianLaw` | `expectedShortfall_affine_of_hasGaussianLaw` |
 | `gaussianVaR_volatility_scaling` | `valueAtRisk_sum_range_of_hasLaw_gaussianReal` |
 | `gaussianVaR_additive_at_rho_one`, `gaussianCVaR_additive_at_rho_one` (`Risk/Additivity.lean`) | `valueAtRisk_add_of_covariance_eq`, `expectedShortfall_add_of_covariance_eq` |
 
@@ -284,7 +287,7 @@ formulas alone are gone, and the theorems are about losses.
 
 | Earlier API | Current API |
 |---|---|
-| `price_europeanCall_of_isPricingMeasure_bdd`, `exists_memLp_two_density_of_bdd`, `exists_memLp_two_withDensity_of_bdd`, `integrable_inv_ZTpred_const`, `ae_mul_ZTpred_const_neg` | Removed. `trim_eq_of_isPricingMeasure` (`Models/BlackScholes/Completeness.lean`) needs no bound on the density. |
+| `price_europeanCall_of_isPricingMeasure_bdd`, `exists_memLp_two_density_of_bdd`, `exists_memLp_two_withDensity_of_bdd`, `integrable_inv_ZTpred_const`, `ae_mul_ZTpred_const_neg`, `processToLpPredictable_neg` | Removed. `trim_eq_of_isPricingMeasure` (`Models/BlackScholes/Completeness.lean`) needs no bound on the density. |
 
 ### The market with two states and the discrete Itô formula
 
@@ -304,3 +307,11 @@ definitions of its own any more.
 | `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
 | `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
 | Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
+
+### Corpus entries that were removed
+
+| Entry | Now |
+|---|---|
+| `mf-gaussian-var-translation-law`, `mf-gaussian-var-pos-homog-law`, `mf-gaussian-es-translation-law`, `mf-gaussian-es-pos-homog-law` | `mf-gaussian-var-affine`, `mf-gaussian-cvar-affine`: one affine rule for each risk measure. |
+| `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
+| `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |

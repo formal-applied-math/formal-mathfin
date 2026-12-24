@@ -119,6 +119,7 @@ public import MathFinLibExamples.Applications.ModelErrorHedge
 public import MathFinLibExamples.Applications.OutageNews
 public import MathFinLibExamples.Applications.QuotedClaim
 public import MathFinLibExamples.Applications.SameTargetSameWealth
+public import MathFinLibExamples.Applications.TwoFunds
 public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
@@ -288,6 +289,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
   and identify which has vanishing adjusted continuation.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.TwoFunds`: a fund house needs two funds to give each client the portfolio of least
+  variance for the expected return the client names.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond

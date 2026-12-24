@@ -43,7 +43,8 @@ which time does not move.
 * [H. Föllmer, *Calcul d'Itô sans probabilités*][Follmer1981], where the formula is proved path by
   path
 * [T. Nagy, *From Itô to Black--Scholes: A Machine-Verified Derivation in Lean 4*][Nagy2026], §3, an
-  earlier Lean proof for a function of space
+  earlier Lean proof for a function of space, from which `discreteTaylorRemainder` and the statement
+  of `discrete_ito_formula` come
 
 ## Tags
 

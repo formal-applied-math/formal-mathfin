@@ -402,8 +402,9 @@ theorem valueAtRisk_add_le_of_hasGaussianLaw {X Y : Ω → ℝ}
   nlinarith [mul_le_mul_of_nonneg_right (sqrt_variance_add_le h.fst.memLp_two h.snd.memLp_two)
     ((PhiInv_nonneg_iff hα).2 hα₂)]
 
-/-- **Perfect correlation gives no diversification**: for a jointly Gaussian pair with correlation
-one (`cov[X, Y] = σ_X σ_Y`), `VaR_α(X + Y) = VaR_α(X) + VaR_α(Y)` at every level. -/
+/-- **Perfect correlation gives no diversification**: for a jointly Gaussian pair with
+`cov[X, Y] = σ_X σ_Y` (correlation one, or one of the two is constant),
+`VaR_α(X + Y) = VaR_α(X) + VaR_α(Y)` at every level. -/
 theorem valueAtRisk_add_of_covariance_eq {X Y : Ω → ℝ} (h : HasGaussianLaw (fun ω ↦ (X ω, Y ω)) P)
     (hcorr : cov[X, Y; P] = √Var[X; P] * √Var[Y; P]) (hα : α ∈ Ioo 0 1) :
     valueAtRisk (fun ω ↦ X ω + Y ω) P α = valueAtRisk X P α + valueAtRisk Y P α := by
