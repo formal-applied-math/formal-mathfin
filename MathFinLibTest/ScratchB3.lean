@@ -257,7 +257,7 @@ theorem ito_formula_exp_growth {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Mea
       (⇑gfx =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       ∀ t ≤ T, (fun ω ↦ f t (B t ω) - f 0 (B 0 ω)) =ᵐ[μ] fun ω ↦ itoProcessCLM hB T t gfx ω
         + ∫ s in Set.Ioc 0 t, (f_t s (B s ω) + 1 / 2 * f_xx s (B s ω)) ∂timeMeasure :=
-  ito_formula_brownian_itoProcessCLM hB hBc hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc hgr
+  ito_formula_brownian_itoProcessCLM hB hBc hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc hgx
 
 end
 end S_sc_ito_formula_localized

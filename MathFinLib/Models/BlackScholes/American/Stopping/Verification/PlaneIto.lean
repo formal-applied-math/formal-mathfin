@@ -91,7 +91,7 @@ theorem plane_ito_localMartingale {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : M
   have hd : Differentiable ℝ G := hG.differentiable (by norm_num)
   have hx : ContDiff ℝ 1 (planePartial G (0,1)) := planePartial_contDiff hG _
   have hcont {H : ℝ × ℝ → ℝ} (hH : Continuous H) : Continuous fun p : ℝ × ℝ => H (p.1, p.2) := hH
-  have hM := hW.isLocalMartingale_ito hpaths (f := fun t w => G (t,w))
+  have hM := IsFilteredPreBrownian.isLocalMartingale_ito hW hpaths (f := fun t w => G (t,w))
     (f_t := fun t w => planePartial G (1,0) (t,w)) (f_x := fun t w => planePartial G (0,1) (t,w))
     (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
     (fun _ _ => planePartial_hasDeriv_time (hd _)) (fun _ _ => planePartial_hasDeriv_space (hd _))

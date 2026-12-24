@@ -220,7 +220,7 @@ theorem ito_formula_brownian_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)
     (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
     (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {C c : ℝ}
-    (hgr : ∀ s ≤ (T : ℝ), ∀ x, |f_x s x| ≤ C * Real.exp (c * |x|)) :
+    (hgr : ∀ s ≤ T, ∀ x : ℝ, |f_x s x| ≤ C * Real.exp (c * |x|)) :
     ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (⇑gfx =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       ∀ t ≤ T, (fun ω ↦ f t (B t ω) - f 0 (B 0 ω)) =ᵐ[μ] fun ω ↦
@@ -230,7 +230,7 @@ theorem ito_formula_brownian_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
   have h2 : MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ f_x s (B s ω)) 2
       (trimMeasureT (μ := μ) T ℱ) :=
     memLp_trimMeasureT_of_abs_le_exp hB.toIsPreBrownianReal hg.predictable
-      fun s hs ω ↦ hgr _ (NNReal.coe_le_coe.2 hs.2) _
+      fun s hs ω ↦ hgr s hs.2 _
   refine ⟨h2.toLp _, h2.coeFn_toLp, fun t ht ↦ ?_⟩
   filter_upwards [ito_formula_brownian_localItoMod hB hBc hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc
     hg (ae_of_all _ fun _ _ _ ↦ rfl), localItoMod_eq_continuousMod hB hBc hg _ h2.coeFn_toLp,
