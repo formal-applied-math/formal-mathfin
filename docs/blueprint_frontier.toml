@@ -469,6 +469,7 @@ title = "The Marchenko–Pastur law"
 statement = "For σ > 0 and aspect ratio c > 0 the Marchenko–Pastur law is the probability measure on [0, ∞) with density √((λ₊ − x)(x − λ₋))/(2πσ²c x) on [λ₋, λ₊], λ± = σ²(1 ± √c)², plus an atom of mass 1 − 1/c at 0 when c > 1; its support is [λ₋, λ₊] together with 0 when c > 1."
 ground = "Mathlib: Measure.withDensity, the support of a measure, and Real.sqrt"
 area = "statistics"
+core = ["mf-marchenko-pastur-law"]
 
 [[node]]
 label = "thm:shout-floor-value"
