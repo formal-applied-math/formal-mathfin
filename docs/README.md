@@ -8,10 +8,11 @@ library's own vocabulary; the [README](../README.md) gives the main results and 
 | Document | What it is |
 |---|---|
 | [`beginners-manual.md`](beginners-manual.md) | Lean 4 and the library for mathematicians who have not used Lean: reading a file and a statement, finding a theorem, checked exercises. |
-| [`../MathFinExamples/`](../MathFinExamples) | Worked examples: a tour of headline results, and applications from a capped call to a chain-ladder reserve, each saying what the library supplies and what it does not. |
+| [`../MathFinLibExamples/`](../MathFinLibExamples) | Worked examples: a tour of headline results, and applications from a capped call to a chain-ladder reserve, each saying what the library supplies and what it does not. |
 | [`organization.md`](organization.md) | How the library organizes mathematical finance: one object, three questions, the model families, the tools. |
 | [`mathematical-architecture.md`](mathematical-architecture.md) | The four methods the library's results are proved with, and the seams between them. |
 | [`glossary.md`](glossary.md) | The words the library uses in a sense of its own. |
+| [Stochastic discounted cash flow valuation](../MathFinLib/Pricing/DCF/README.md) | Market values, costs of capital, taxes and financing in discrete time, with links to the Lean proofs. |
 | [`american-put-boundary.md`](american-put-boundary.md) | The convexity of the American put's exercise boundary: statements, definitions, proof sketch. |
 
 ## Build
@@ -48,8 +49,7 @@ library's own vocabulary; the [README](../README.md) gives the main results and 
 | [`status.md`](status.md) | Where the program stands and where the work is: the issue tracker by area. |
 | [`roadmap.md`](roadmap.md) | Strategy: depth before breadth, and how a new area is admitted. |
 | [`values-review.md`](values-review.md) | The judgment review that closes each session adding proof content, and its record. |
-| [`palomar.md`](palomar.md) | The Palomar registry entry and the comparator check behind it. |
-| [`hammer-pilot-2026-06-06.md`](hammer-pilot-2026-06-06.md) | The LeanHammer pilot, why its verdict has expired, and how to re-test it. |
+| [`palomar.md`](palomar.md) | The three Palomar entries and their Comparator checks. |
 
 ## Data the tools read
 

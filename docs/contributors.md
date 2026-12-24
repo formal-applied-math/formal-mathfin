@@ -5,13 +5,18 @@ work on the project. Lean module headers and commit history identify formalizati
 the [bibliography](references.bib) credits the mathematical sources.
 
 - [Code-yD](https://github.com/Code-yD): finite-law value-at-risk commutes with nondecreasing
-  transformations, including at level one.
-- [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow,
-  including risk-neutral valuation and transversality.
+  transformations, including at level one, and flips the level under nonincreasing ones; the
+  quantile identity for the historical value-at-risk of a Uniswap v3 position.
+- [Andreas Löffler](https://github.com/andreasloe): stochastic discounted cash flow, including
+  risk-neutral valuation, corporate income tax with debt financing, transversality on an infinite
+  horizon and the Miles–Ezzell adjustment.
 - [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing,
   measurable terminal claims, CDS grid bounds and convergence, population Longstaff–Schwartz
   convergence, Merton calibration and equity dynamics, the compensated Bates characteristic
-  function, and the Ho–Lee affine bond pricing formula at arbitrary observation dates.
+  function, the Ho–Lee affine bond pricing formula at arbitrary observation dates, Hull–White
+  rates and Vasicek bond prices from HJM, interpolation and flat extrapolation on a tenor grid, the
+  real-rate drift shift with the Gaussian inflation caplet, and the forward LIBOR martingale under
+  the payment-date measure.
 - [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
 - [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
 - [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
@@ -23,15 +28,20 @@ the [bibliography](references.bib) credits the mathematical sources.
   by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
   ([preprint](https://doi.org/10.5281/zenodo.24967704)).
 - [Robert Martin](https://github.com/robertmartin8): American put boundary geometry and
-  hypertranscendence, joint price regularity, and the SVI polynomial-sign certificate, ported from his
+  hypertranscendence, joint price regularity, and the SVI polynomial-sign certificate, ported from
   [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
   [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
 - [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
-  right-continuous submartingales, ported from his
-  [MindFormal](https://github.com/anoopmenon9/mindformal).
+  right-continuous submartingales, the family of independent Brownian motions on one filtration, the
+  arguments behind Itô's formula for a finite state and its localised form, the Skorokhod map with
+  the reflected equation at a floor, the law of a reflected Ornstein–Uhlenbeck process, and the
+  Brownian drawup, ported from
+  [MindFormal](https://github.com/anoopmenon9/mindformal) (what each port took is in
+  [`sources.md`](sources.md)).
 - [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
   performance metrics.
-- [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
+- [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm and speed, the Black-76
+  speed, and the Black-76 caplet and floorlet with their parity.
 - [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
   pin-bump policy.
 - [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
@@ -57,6 +67,29 @@ the [bibliography](references.bib) credits the mathematical sources.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
   motion with a first application to its first-passage times, complete mixability of the uniform
-  laws on a parallelotope and on a triangle, and the closed form for the perpetual American put.
+  laws on a parallelotope and on a triangle, the closed form for the perpetual American put, the
+  worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
+  theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
+  duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
+  tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
+  measures with the least penalty, superhedging and the optional decomposition in discrete time on
+  any probability space, the stochastic integral of semimartingales with jumps with its covariation,
+  Itô's formula and the stochastic exponential, Itô's formula for predictable coefficients with the
+  change of numéraire for self-financing holdings, the verification theorem for the
+  Hamilton–Jacobi–Bellman equation with Merton's portfolio problem, the early-exercise premium of
+  the American put with the integral equation of its boundary, the equilibrium of Kyle's model with
+  several auctions, the Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times
+  with a random intensity and the Cox–Ingersoll–Ross bond price as an expectation, Doob's
+  representation of continuous local martingales with Lévy's characterization of a Brownian family,
+  Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the Markov
+  property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, the
+  Carr–Madan call price, integration by parts for an Itô process and a path of finite variation,
+  measurable selection from analytic sets with one step of a robust dynamic programme, laws of least
+  relative entropy under moment constraints, the optimal dividend problem of several insurers with a
+  free boundary on which waiting is the only optimal control, pathwise uniqueness for diffusions in
+  the unit ball with any mean reversion, and Lean proofs of uniqueness for the Zakai equation with a
+  singular control, of one Snell envelope for a nondominated family of laws, and of
+  Schrödinger potentials for the joint calibration to SPX and VIX (the first public written accounts
+  of these three are Zhouding Liu's).
 
 Each module's header names its authors.

@@ -9,7 +9,7 @@ name: release
 # for the occasion, and the release page is where they live.
 #
 #   gh workflow run release.yml -f tag=v1.5.0 \
-#     -f title="formal-mathfin v1.5.0" -f notes="$(cat notes.md)"
+#     -f title="mathfinlib v1.5.0" -f notes="$(cat notes.md)"
 #
 # The inputs reach the shell only through env, never through ${{ }} inside a
 # `run` script, so no input is ever executed.

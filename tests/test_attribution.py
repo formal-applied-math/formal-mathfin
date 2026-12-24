@@ -1,6 +1,6 @@
 """Attribution gate — contributors stay credited, in their headers and in the README.
 
-A `MathFin/` file first committed by a contributor must name that contributor
+A `MathFinLib/` file first committed by a contributor must name that contributor
 on both its `Copyright` line and its `Authors:` line. The copyright stays with
 the author (no CLA assigns it here), and Apache-2.0 §4(c) requires keeping the
 attribution notices of a contribution, so the header is not ours to reassign.
@@ -49,7 +49,7 @@ MAINTAINERS = frozenset({"Raphael Coelho"})
 #: Files whose contributor-written header names another copyright holder,
 #: pending the contributor's answer. Path → the open question.
 PENDING: dict[str, str] = {
-    "MathFin/Choice/Performance/DownsideMetrics.lean": (
+    "MathFinLib/Choice/Performance/DownsideMetrics.lean": (
         "Aleksey Salkutsan wrote `Copyright (c) 2026 Raphael Coelho` with "
         "`Authors: Aleksey Salkutsan`; asking which copyright holder they intend"
     ),
@@ -138,7 +138,7 @@ def misattributed(ref: str = "HEAD") -> dict[str, str]:
     """Contributor-added Lean source files (library, examples, tests) whose header does not name the contributor."""
     added_by = first_authors(ref)
     files = _git("ls-tree", "-r", "--name-only", ref, "--",
-                 "MathFin", "MathFinExamples", "MathFinTest").split()
+                 "MathFinLib", "MathFinLibExamples", "MathFinLibTest").split()
     problems = {}
     for path in files:
         who = added_by.get(path)

@@ -36,7 +36,7 @@ JEL G13, MSC 91G20
 """
 
 
-def _doc(src: str, path: str = "MathFin/X.lean") -> ds.ModuleDoc:
+def _doc(src: str, path: str = "MathFinLib/X.lean") -> ds.ModuleDoc:
     doc = ds.module_doc(Path(path), src)
     assert doc is not None
     return doc
@@ -76,7 +76,7 @@ def test_references_and_tags_close_the_docstring() -> None:
 
 
 def test_coverage_counts_what_a_module_owes() -> None:
-    bare = _doc("/-!\n# T\n\nText.\n-/", "MathFin/Bare.lean")
+    bare = _doc("/-!\n# T\n\nText.\n-/", "MathFinLib/Bare.lean")
     good = _doc(GOOD)
     # `bare` declares a theorem and a def and formalizes a corpus entry citing Hull; `good`
     # declares a theorem only, and its References already cite Hull.

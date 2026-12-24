@@ -1,7 +1,7 @@
 name: hf-publish
 
 # Refresh the public Hugging Face dataset
-# (formal-applied-math/formal-mathfin-theorems) whenever the corpus or library
+# (formal-applied-math/mathfinlib-theorems) whenever the corpus or library
 # sources change on main. Generate the theorem table and card from the same
 # checkout used to mirror the tracked Lean sources and their pins.
 #
@@ -18,8 +18,8 @@ on:
     branches: [main]
     paths:
       - 'benchmarks/**'
-      - 'MathFin/**'
-      - 'MathFin.lean'
+      - 'MathFinLib/**'
+      - 'MathFinLib.lean'
       - 'lean-toolchain'
       - 'lakefile.lean'
       - 'lake-manifest.json'
@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           python3 -m tools.verify.hf_dataset --out dist/hf --source-commit "$GITHUB_SHA"
-          git archive "$GITHUB_SHA" MathFin MathFin.lean lean-toolchain lakefile.lean \
+          git archive "$GITHUB_SHA" MathFinLib MathFinLib.lean lean-toolchain lakefile.lean \
             lake-manifest.json LICENSE CITATION.cff docs/references.bib | tar -xf - -C dist/hf
 
       - name: Upload to Hugging Face
@@ -63,8 +63,10 @@ jobs:
 
           from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 
+          from tools.verify.migrate_mathfinlib import LEGACY_HUB_FILES, MOVES
+
           api = HfApi(token=os.environ["HF_TOKEN"])
-          repo_id = "formal-applied-math/formal-mathfin-theorems"
+          repo_id = "formal-applied-math/mathfinlib-theorems"
           parent = api.repo_info(repo_id, repo_type="dataset", revision="main").sha
           remote_files = api.list_repo_files(repo_id, repo_type="dataset", revision=parent)
           root = Path("dist/hf")
@@ -72,11 +74,18 @@ jobs:
                    for path in sorted(root.rglob("*")) if path.is_file()}
           operations = [CommitOperationAdd(path_in_repo=name, path_or_fileobj=path)
                         for name, path in files.items()]
+          legacy_root = next(old for old, new in MOVES.items() if new == "MathFinLib")
+          superseded_files = LEGACY_HUB_FILES | {f"{legacy_root}.lean"}
           operations.extend(
               CommitOperationDelete(path_in_repo=name, is_folder=False)
               for name in remote_files
-              if name.startswith("MathFin/") and name.endswith(".lean") and name not in files
+              if name not in files and (
+                  name in superseded_files
+                  or (name.startswith("MathFinLib/") and name.endswith(".lean"))
+              )
           )
+          if any(name.startswith(f"{legacy_root}/") for name in remote_files):
+              operations.append(CommitOperationDelete(path_in_repo=legacy_root, is_folder=True))
           commit = api.create_commit(
               repo_id=repo_id,
               repo_type="dataset",

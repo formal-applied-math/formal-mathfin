@@ -1,6 +1,6 @@
 name: kernel-replay
 
-# Defense in depth below the elaborator: replay every MathFin content module's declarations
+# Defense in depth below the elaborator: replay every MathFinLib content module's declarations
 # through the Lean kernel with the toolchain's `leanchecker`, so an elaborator bug or an
 # environment hack cannot slip past. The enforced floor stays build.yml (a green `lake build`
 # and AxiomAudit's `#guard_msgs`-pinned axioms); this is the layer under it.
@@ -55,10 +55,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Same cache key family as build.yml (manifest-keyed): on a hit the inner `lake build`
-      # is an incremental no-op and leanchecker only pays import loads.
-      - name: Build / restore (elan + Mathlib cache + lake build)
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
+
+      # On a hit `lake build` has nothing to do and leanchecker only pays import loads. The linter
+      # runs in build.yml: a lint finding must not stop the replay.
+      - name: Build
         uses: leanprover/lean-action@v1
+        with:
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
 
       - name: Replay this shard's modules through the kernel
         run: |
@@ -71,4 +78,4 @@ jobs:
           ( while true; do free -m | awk '/^Mem/{print strftime("%T"), "avail:", $7, "MB"}'; sleep 15; done ) &
           TICKER=$!
           trap 'kill "$TICKER" 2>/dev/null || true' EXIT
-          git ls-files -z -- 'MathFin/*.lean' | lake env bash scripts/kernel-replay.sh
+          git ls-files -z -- 'MathFinLib/*.lean' | lake env bash scripts/kernel-replay.sh

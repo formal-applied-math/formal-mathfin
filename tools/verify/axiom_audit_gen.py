@@ -1,18 +1,18 @@
-"""Generate ``MathFin/AxiomAuditGen.lean`` — the exhaustive axiom audit.
+"""Generate ``MathFinLib/AxiomAuditGen.lean`` — the exhaustive axiom audit.
 
-The curated ``MathFin/AxiomAudit.lean`` pins the *headliner* theorems with
+The curated ``MathFinLib/AxiomAudit.lean`` pins the *headliner* theorems with
 dated, storied sections. This generator closes the complement: every constant
-declared in ``MathFin/`` that a benchmark snippet's proof cites gets a
+declared in ``MathFinLib/`` that a benchmark snippet's proof cites gets a
 ``#guard_msgs``-pinned ``#print axioms`` check, so no benchmark-cited theorem
 can pick up ``sorryAx`` (a ``sorry``) or a non-standard axiom without
 breaking ``lake build``.
 
 Citations are resolved by declaration, not by spelling
-(``tools/verify/mathfin_index.py``): a snippet may ``open MathFin`` and cite a
+(``tools/verify/mathfinlib_index.py``): a snippet may ``open MathFinLib`` and cite a
 name unqualified, use dot notation on a typed hypothesis, or cite a theorem a
-MathFin file declares in ``namespace ProbabilityTheory`` or
+MathFinLib file declares in ``namespace ProbabilityTheory`` or
 ``namespace MeasureTheory``. Until 2026-09-25 this generator matched only the
-spelling ``MathFin.…``, and five theorems cited by ``full`` entries escaped
+spelling ``MathFinLib.…``, and five theorems cited by ``full`` entries escaped
 both audit files.
 
 Scope (documented, deliberate):
@@ -46,16 +46,16 @@ from pathlib import Path
 
 from tools.verify import library
 from tools.verify.corpus import iter_entries
-from tools.verify.mathfin_index import cited_constants, declaration_index, strip_comments
+from tools.verify.mathfinlib_index import cited_constants, declaration_index, strip_comments
 
-GEN_PATH = Path("MathFin/AxiomAuditGen.lean")
-GEN_NAMESPACE = "MathFin.AxiomAuditGen"
+GEN_PATH = Path("MathFinLib/AxiomAuditGen.lean")
+GEN_NAMESPACE = "MathFinLib.AxiomAuditGen"
 
 STANDARD_AXIOMS = "[propext, Classical.choice, Quot.sound]"
 
 # name -> full #guard_msgs doc-comment body, for results whose axiom set is a
-# strict subset of the standard three (pure-algebra theorems). Populated from
-# build output; the build is the oracle for these strings. The five below are
+# strict subset of the standard three. The messages are read from Lean's
+# build output. The first five are
 # upstream constants cited by library_wrapper entries (build.yml run
 # 36151826318, 2026-09-25).
 EXPECTED_OVERRIDES: dict[str, str] = {
@@ -64,11 +64,14 @@ EXPECTED_OVERRIDES: dict[str, str] = {
     "Pi.add_apply": "info: 'Pi.add_apply' does not depend on any axioms",
     "inferInstance": "info: 'inferInstance' does not depend on any axioms",
     "min_eq_left": "info: 'min_eq_left' depends on axioms: [propext]",
+    "MathFinLib.ContinuousMarket.sampledFiltration": (
+        "info: 'MathFinLib.ContinuousMarket.sampledFiltration' depends on axioms: [propext, Quot.sound]"
+    ),
 }
 
 # The upstream constants each `library_wrapper` entry's proof cites, fully
 # qualified, including lemmas reached by dot notation (`hf.smul` is
-# `MeasureTheory.Integrable.smul`). `mathfin_index` resolves only MathFin
+# `MeasureTheory.Integrable.smul`). `mathfinlib_index` resolves only MathFinLib
 # declarations, so this list is kept by hand. The names were checked against
 # the pinned sources on 2026-09-25 (Mathlib 0434c033, BrownianMotion 314f04a),
 # and their pinned axioms held again after the bumps to BrownianMotion 0d5b6eb
@@ -124,23 +127,23 @@ def collect_upstream_names() -> list[str]:
 
 
 def upstream_imports() -> list[str]:
-    """The non-MathFin modules the `library_wrapper` snippets import. `import
-    MathFin` brings in all of Mathlib, but not every BrownianMotion module."""
+    """The non-MathFinLib modules the `library_wrapper` snippets import. `import
+    MathFinLib` brings in all of Mathlib, but not every BrownianMotion module."""
     modules: set[str] = set()
     for _path, theorem in iter_entries():
         if theorem.get("metadata", {}).get("formalization_status") != "library_wrapper":
             continue
         code = strip_comments(theorem.get("code", {}).get("lean", ""))
         modules |= {m for m in library.imports(code)
-                    if m != "Mathlib" and not m.startswith("MathFin")}
+                    if m != "Mathlib" and not m.startswith("MathFinLib")}
     return sorted(modules)
 
 
 def _check_unambiguous(names: set[str], index) -> None:
-    """`#print axioms N` runs inside `namespace MathFin.AxiomAuditGen`, where Lean
-    tries `MathFin.AxiomAuditGen.N` and `MathFin.N` before `N`. A name outside
-    `MathFin` (say `MeasureTheory.maximal_ineq_Lp`) would silently print a
-    different constant if MathFin declared the same name under its namespace."""
+    """`#print axioms N` runs inside `namespace MathFinLib.AxiomAuditGen`, where Lean
+    tries `MathFinLib.AxiomAuditGen.N` and `MathFinLib.N` before `N`. A name outside
+    `MathFinLib` (say `MeasureTheory.maximal_ineq_Lp`) would silently print a
+    different constant if MathFinLib declared the same name under its namespace."""
     parts = GEN_NAMESPACE.split(".")
     prefixes = [".".join(parts[:k]) for k in range(len(parts), 0, -1)]
     shadowed = sorted(f"{name} (shadowed by {p}.{name})" for name in names
@@ -162,7 +165,7 @@ def _guard_block(name: str) -> str:
 def generate() -> str:
     names = collect_proof_position_names()
     upstream = collect_upstream_names()
-    imports = "".join(f"public import {m}\n" for m in ["MathFin", *upstream_imports()])
+    imports = "".join(f"public import {m}\n" for m in ["MathFinLib", *upstream_imports()])
     header = f"""/-
   GENERATED FILE — do not edit by hand.
 
@@ -175,17 +178,17 @@ module
 /-!
 # Exhaustive axiom audit
 
-Every constant declared in MathFin/ that a benchmark snippet's proof cites is
+Every constant declared in MathFinLib/ that a benchmark snippet's proof cites is
 #guard_msgs-pinned to its exact axiom set, so no benchmark-cited theorem can
 pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 `lake build`.
 
-The curated, storied audit is MathFin/AxiomAudit.lean (headliners + dated
+The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus ({len(names)} MathFin constants, {len(upstream)} upstream). Citations
-are resolved by declaration (tools/verify/mathfin_index.py), so a name cited
+corpus ({len(names)} MathFinLib constants, {len(upstream)} upstream). Citations
+are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
-outside the MathFin namespace is pinned like any other. Statement-position
+outside the MathFinLib namespace is pinned like any other. Statement-position
 defs are exercised by elaboration + the verification ledger. The second
 section pins the Mathlib and BrownianMotion constants that library_wrapper
 entries cite (UPSTREAM_CITATIONS in the generator).
