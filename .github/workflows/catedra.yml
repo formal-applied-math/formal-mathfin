@@ -34,9 +34,9 @@ name: catedra
 # (`tools/verify/draft_gates.py`) on their fixtures, so the runner's Lean side can be tested on its
 # own. A pull request that changes the runner or the gates runs it.
 
+# It runs only when somebody starts it. solver.yml is the one agent on a schedule (2026-12-24).
+
 on:
-  schedule:
-    - cron: "23 4 * * *"
   pull_request:
     paths:
       - .github/workflows/catedra.yml
