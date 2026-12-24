@@ -6,9 +6,9 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Analysis.Osgood
 public import MathFinLib.Probability.Brownian.SDE.SDEExistence
 public import Mathlib.Algebra.Ring.IsFormallyReal
-public import Mathlib.Analysis.ODE.Gronwall
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -29,9 +29,8 @@ integral equations (the initial condition `η` cancels) and taking `L²` norms,
   library it is `MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_sq` /
   `variance_itoIntegralCLM`) — and the Lipschitz bound on `σ`, giving `≤ 2Lσ² ∫₀ᵗ g`.
 
-Together `g t ≤ K ∫₀ᵗ g` with `K = 2(t·Lμ² + Lσ²)`, and Grönwall (in the `a = 0` form
-`eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right`, fed the primitive `G t = ∫₀ᵗ g`)
-forces `g ≡ 0`, i.e. `Xₜ = Yₜ` a.s. for every `t` of the horizon `[0,T]`.
+Together `g t ≤ K ∫₀ᵗ g` with `K = 2(t·Lμ² + Lσ²)`, and Grönwall (in the `a = 0` form, the linear
+case of Osgood's lemma) forces `g ≡ 0`, i.e. `Xₜ = Yₜ` a.s. for every `t` of the horizon `[0,T]`.
 
 **Honest scope.** This is the *uniqueness* half only; existence of a strong solution is
 delivered separately (and, at the current toolchain, conditionally in the `L²` space `E`) by
@@ -77,46 +76,26 @@ open scoped NNReal ENNReal
 namespace MathFinLib
 
 /-- **Grönwall, integral form, `a = 0`.** A nonnegative `g`, continuous on `[0,b]`, with
-`g t ≤ K · ∫₀ᵗ g` for every `t ∈ [0,b]`, vanishes on `[0,b]`. The primitive `G t = ∫₀ᵗ g` has
-`G' = g` from the right on `[0,t)` (FTC, `g` continuous), `G 0 = 0`, and
-`‖G' x‖ = g x ≤ K·G x = K‖G x‖`, so `eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right` gives
-`G ≡ 0`; then `g t ≤ K·G t = 0` with `g ≥ 0` gives `g t = 0`. -/
+`g t ≤ K · ∫₀ᵗ g` for every `t ∈ [0,b]`, vanishes on `[0,b]`. This is Osgood's lemma
+(`eq_zero_of_le_integral_of_not_integrableOn_inv`) for a linear modulus: `1 / x` is not integrable
+at `0`. -/
 theorem gronwall_zero_of_le_const_mul_integral {g : ℝ → ℝ} {K b : ℝ}
     (hg0 : ∀ t, 0 ≤ g t) (hgc : ContinuousOn g (Set.Icc 0 b))
     (hle : ∀ t ∈ Set.Icc 0 b, g t ≤ K * ∫ s in (0 : ℝ)..t, g s) :
     ∀ t ∈ Set.Icc 0 b, g t = 0 := by
-  intro t ⟨ht0, htb⟩
-  set G : ℝ → ℝ := fun u ↦ ∫ s in (0:ℝ)..u, g s with hGdef
-  have hgii (u : ℝ) (hu : u ∈ Set.Icc 0 b) : IntervalIntegrable g volume 0 u := by
-    apply ContinuousOn.intervalIntegrable
-    rw [Set.uIcc_of_le hu.1]
-    exact hgc.mono (Set.Icc_subset_Icc_right hu.2)
-  have hGcont : ContinuousOn G (Set.Icc 0 t) := by
-    have hInt : IntegrableOn g (Set.uIcc 0 t) volume := by
-      apply ContinuousOn.integrableOn_uIcc
-      rw [Set.uIcc_of_le ht0]
-      exact hgc.mono (Set.Icc_subset_Icc_right htb)
-    have hc := intervalIntegral.continuousOn_primitive_interval hInt
-    rwa [Set.uIcc_of_le ht0] at hc
-  have hGderiv (x : ℝ) (hx : x ∈ Set.Ico 0 t) : HasDerivWithinAt G (g x) (Set.Ici x) x := by
-    have hxb : x ∈ Set.Ico 0 b := ⟨hx.1, hx.2.trans_le htb⟩
-    have hmem : Set.Icc 0 b ∈ 𝓝[>] x := Icc_mem_nhdsGT_of_mem hxb
-    have hcont : ContinuousWithinAt g (Set.Ioi x) x :=
-      (hgc x (Set.Ico_subset_Icc_self hxb)).mono_of_mem_nhdsWithin hmem
-    have hmeas : StronglyMeasurableAtFilter g (𝓝[Set.Ioi x] x) volume :=
-      (hgc.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc x).filter_mono
-        (nhdsWithin_le_of_mem hmem)
-    exact intervalIntegral.integral_hasDerivWithinAt_right
-      (hgii x (Set.Ico_subset_Icc_self hxb)) hmeas hcont
-  have hbound (x : ℝ) (hx : x ∈ Set.Ico 0 t) : ‖g x‖ ≤ K * ‖G x‖ := by
-    rw [Real.norm_of_nonneg (hg0 x),
-      Real.norm_of_nonneg (intervalIntegral.integral_nonneg hx.1 fun s _ ↦ hg0 s : 0 ≤ G x)]
-    exact hle x ⟨hx.1, hx.2.le.trans htb⟩
-  have hGt : G t = 0 := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right hGcont hGderiv
-    (by simp [hGdef]) hbound t (Set.right_mem_Icc.mpr ht0)
-  have hlt := hle t ⟨ht0, htb⟩
-  rw [show (∫ s in (0:ℝ)..t, g s) = 0 from hGt, mul_zero] at hlt
-  exact le_antisymm hlt (hg0 t)
+  have hK : 0 < |K| + 1 := by positivity
+  refine eq_zero_of_le_integral_of_not_integrableOn_inv (κ := fun x ↦ (|K| + 1) * x) one_pos
+    (fun x _ y _ h ↦ mul_le_mul_of_nonneg_left h hK.le) (fun x hx ↦ mul_pos hK hx.1) (fun h ↦ ?_)
+    (fun t _ ↦ hg0 t) ((hgc.integrableOn_Icc.mono_set Ioc_subset_Icc_self).const_mul _)
+    fun t ht ↦ ?_
+  · have h1 : IntervalIntegrable (fun x : ℝ ↦ x⁻¹) volume 0 1 :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2 <|
+        (h.const_mul (|K| + 1)).congr <| ae_of_all _ fun x ↦ by
+          simp only [mul_inv, mul_inv_cancel_left₀ hK.ne']
+    simpa using intervalIntegrable_inv_iff.1 h1
+  · rw [intervalIntegral.integral_const_mul]
+    exact (hle t ht).trans <| mul_le_mul_of_nonneg_right (by linarith [le_abs_self K])
+      (intervalIntegral.integral_nonneg ht.1 fun s _ ↦ hg0 s)
 
 /-- **Cauchy–Schwarz in time** (interval-integral form): `(∫₀ˢ f)² ≤ s·∫₀ˢ f²` for `0 ≤ s`,
 given `f ∈ L²` on `(0,s]`. -/

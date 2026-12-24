@@ -123,7 +123,7 @@
           "url": "https://arxiv.org/abs/2610.04209",
           "date": "2026-10-03",
           "locator": "Conjecture 8.1, p.30",
-          "finding": "Verified in PDF text: c_{3/2}=sqrt2*beta(1-beta)|rho|/(nu(1-rho^2)sqrt T) (the square root placement in the denominator is garbled in pdftotext; re-read from PDF). Supported by two formal calculations only. No follow-up on arXiv (API search SABR right tail/absorbing empty)."
+          "finding": "c_{3/2}=sqrt(2 beta)(1-beta)|rho|/(nu(1-rho^2)sqrt T) (corrected 2026-12-23 after drdedge's comment on issue #551; the text extraction had lost the extent of the first square root). Supported by two formal calculations only. No follow-up on arXiv (API search SABR right tail/absorbing empty)."
         }
       ],
       "elementary": false,
@@ -4448,7 +4448,7 @@
     {
       "candidate": "new",
       "title": "Subleading k^{3/2} correction to the SABR right tail for rho<0",
-      "statement": "SABR as above, $\\beta\\in(0,1)$, $\\rho\\in(-1,0)$, absorbed at zero, $P(k)=\\mathbb P(F_T>f_0e^k)$. Conjecture 8.1 of Cao-Huang: $-\\ln P(k)=c_-k^2+c_{3/2}k^{3/2}+o(k^{3/2})$ with $c_{3/2}=\\dfrac{\\sqrt2\\,\\beta(1-\\beta)|\\rho|}{\\nu(1-\\rho^2)\\sqrt T}$ (as printed; exact constant to be re-read from the PDF), where $c_-=(1-\\beta)^2/(2\\nu^2T(1-\\rho^2))$. Prove or disprove.",
+      "statement": "SABR as above, $\\beta\\in(0,1)$, $\\rho\\in(-1,0)$, absorbed at zero, $P(k)=\\mathbb P(F_T>f_0e^k)$. Conjecture 8.1 of Cao-Huang: $-\\ln P(k)=c_-k^2+c_{3/2}k^{3/2}+o(k^{3/2})$ with $c_{3/2}=\\dfrac{\\sqrt{2\\beta}\\,(1-\\beta)|\\rho|}{\\nu(1-\\rho^2)\\sqrt T}$, where $c_-=(1-\\beta)^2/(2\\nu^2T(1-\\rho^2))$. Prove or disprove.",
       "statement_origin": "source_question",
       "mathematical_status": "open",
       "area": "SABR / implied-volatility wings",
