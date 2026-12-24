@@ -6936,9 +6936,9 @@
     "mf-migration-loss-horizon-quantile": {
       "benchmark_file": "credit.json",
       "date": "2026-12-24",
-      "elapsed_s": 3.2,
-      "input_hash": "c3a2f923eaac4c31f55c9a39e1cc027d20be69f702e74df96bfb69c515491008",
-      "verified_at_commit": "458559797"
+      "elapsed_s": 2.1,
+      "input_hash": "7c5666b4c3de546c120297d3de96c6d279b1853c06671a55d155b3da604010e0",
+      "verified_at_commit": "fddf6a255"
     },
     "mf-missing-driver-hedge-bound": {
       "benchmark_file": "no_arbitrage.json",
