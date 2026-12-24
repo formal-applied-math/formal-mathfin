@@ -1081,7 +1081,7 @@ theorem IsScalarBSDESolution.mul_ae_eq_condExp (hBc : ∀ j ω, Continuous fun t
     · exact (mul_le_mul_left h1 _).trans ((sq (G ω)).ge.trans le_add_self)
     · exact (mul_le_mul_right h1 _).trans ((sq (F ω)).ge.trans le_self_add)
   have hΓs : AEMeasurable (fun ω ↦ runningSup (fun s ↦ Γ s ω) T) μ := aemeasurable_runningSup
-    (fun s ↦ ((hΓa s).mono (ℱ.le s)).aestronglyMeasurable) (hΓ.continuousOn hBc)
+    (fun s ↦ ((hΓa s).mono (ℱ.le s)).aestronglyMeasurable) (hΓ.ae_continuousOn hBc)
   -- the product has no term in `Y` and `Z` in its drift
   have hX : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ Γ t ω * Y t ω)
       (fun t ω ↦ -(Γ t ω * φ t ω)) fun j t ω ↦ Γ t ω * Z t ω j + Y t ω * (γ t ω j * Γ t ω) := by

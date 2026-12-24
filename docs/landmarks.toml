@@ -33,8 +33,8 @@ also = [
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_all",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised",
   "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
   "MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula",
 ]

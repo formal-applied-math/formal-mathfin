@@ -98,7 +98,7 @@ theorem brownian_price_identification_of_localMartingale {K r q σ S : ℝ}
     (hsuper : Supermartingale (classicalCandidate brownian K r q σ S p T)
         brownianFiltration gaussianLimit)
     (hlocal : IsLocalMartingale (fun t ω => classicalCandidate brownian K r q σ S p T
-      (min t ((brownianClassicalContactRule hp hK hS T).time ω)) ω) brownianAugFiltration
+      (min t ((brownianClassicalContactRule K S hp T).time ω)) ω) brownianAugFiltration
           gaussianLimit) :
     brownianAmericanPut K r q σ S T = K*p (Real.log (S/K)) (σ^2/2*(T : ℝ)) :=
   brownian_price_identification_of_martingales hp hK hr hS hsuper
@@ -112,7 +112,7 @@ theorem brownian_boundary_curvature_of_localMartingales {K r q σ : ℝ}
       Supermartingale (classicalCandidate brownian K r q σ S p T) brownianFiltration gaussianLimit)
     (hlocal : ∀ (T : ℝ≥0) (S : ℝ) (hS : 0 < S),
       IsLocalMartingale (fun t ω => classicalCandidate brownian K r q σ S p T
-        (min t ((brownianClassicalContactRule hp hK hS T).time ω)) ω)
+        (min t ((brownianClassicalContactRule K S hp T).time ω)) ω)
             brownianAugFiltration gaussianLimit)
     {τ : ℝ} (hτ : 0 < τ) :
     0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=

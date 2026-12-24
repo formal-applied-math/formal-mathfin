@@ -174,7 +174,7 @@ lemma exitFamily_properties (ha : ∀ j, StronglyAdapted 𝓕 (S j))
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨j, n⟩
     have ht : IsStoppingTime 𝓕 (σ j n) :=
-      (ha j).isStoppingTime_hittingAfter_norm (hc j) n
+      (ha j).isStoppingTime_hittingAfter_norm (hc j) n ⊥
     exact (ha j).stoppedProcess_indicator (fun ω ↦ (hc j ω).isRightContinuous) ht
   · rintro ⟨j, n⟩ ω
     unfold exitFamily stoppedFamily
@@ -199,7 +199,7 @@ theorem isLocalMartingale_iff_martingale_exitFamily {Q : Measure Ω} [IsProbabil
   refine locally_martingale_iff_martingale_stoppedFamily (Measure.AbsolutelyContinuous.refl Q)
     (τ := fun j (n : ℕ) ↦ hittingAfter (S j) {x | n ≤ ‖x‖} ⊥) ha
     (fun j ω ↦ (hc j ω).isRightContinuous)
-    (fun j ↦ (ha j).isLocalizingSequence_hittingAfter_norm (hc j) Q) ?_
+    (fun j ↦ (ha j).isLocalizingSequence_hittingAfter_norm (hc j) ⊥ Q) ?_
   intro j n _
   obtain ⟨C, hC⟩ := (exitFamily_properties ha hc).2.2 (j, n)
   exact ⟨C, ae_of_all Q fun ω t _ ↦ hC t ω⟩

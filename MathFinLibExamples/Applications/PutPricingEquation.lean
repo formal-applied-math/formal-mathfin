@@ -137,10 +137,15 @@ theorem solution_at_todays_spot (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsFiltere
     (fun _ ↦ measurable_const) (fun _ _ ↦ stronglyMeasurable_const) (fun _ _ ↦ continuous_const)
     (fun _ _ _ ↦ stronglyMeasurable_const) (fun _ _ _ ↦ continuous_const) (u := u)
     (u_t := fun p ↦ v_t (x p)) (u_x := fun _ p ↦ σ * v_x (x p))
-    (u_xx := fun _ _ p ↦ σ ^ 2 * v_xx (x p)) hut (fun _ ↦ hux) (fun _ _ ↦ huxx)
-    ((hvc.comp hxc.continuousOn hmaps).congr fun _ hp ↦ huf hp) (hv_tc.comp hxc.continuousOn hmaps)
-    (fun _ ↦ continuousOn_const.mul (hv_xc.comp hxc.continuousOn hmaps))
-    (fun _ _ ↦ continuousOn_const.mul (hv_xxc.comp hxc.continuousOn hmaps)) (r := r)
+    (u_xx := fun _ _ p ↦ σ ^ 2 * v_xx (x p))
+    { time := fun p hp ↦ hut p (interior_subset hp)
+      space := fun _ ↦ hux
+      space_space := fun _ _ ↦ huxx
+      continuousOn := (hvc.comp hxc.continuousOn hmaps).congr fun _ hp ↦ huf hp
+      continuousOn_time := hv_tc.comp hxc.continuousOn hmaps
+      continuousOn_space := fun _ ↦ continuousOn_const.mul (hv_xc.comp hxc.continuousOn hmaps)
+      continuousOn_space_space := fun _ _ ↦
+        continuousOn_const.mul (hv_xxc.comp hxc.continuousOn hmaps) } (r := r)
     (C := K * Real.exp (|r| * T)) (by
       refine ae_of_all _ fun ω s hs ↦ ?_
       set p : ℝ × (Unit → ℝ) := ((s : ℝ), fun k ↦ localState hG (fun _ _ ↦ 0) (fun _ _ _ ↦ ν)

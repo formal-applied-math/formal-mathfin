@@ -56,7 +56,7 @@ theorem tendstoEmery_zero_of_isLocalMartingale_of_continuous [IsFiniteMeasure P]
         ε * P {ω | (δ : ℝ≥0∞) ≤ supUpTo T (Yn k) ω} + 2 * (2 * δ * P univ) := by
     set τ : Ω → WithTop ℝ≥0 := hittingAfter (Yn k) {x | (δ : ℝ) ≤ ‖x‖} ⊥ with hτ
     set N := stoppedProcess (fun s ↦ {ω | ⊥ < τ ω}.indicator (Yn k s)) τ with hN
-    have hτs : IsStoppingTime 𝓕 τ := (ha k).isStoppingTime_hittingAfter_norm (hc k) δ
+    have hτs : IsStoppingTime 𝓕 τ := (ha k).isStoppingTime_hittingAfter_norm (hc k) δ ⊥
     have hNb (t : ℝ≥0) (ω : Ω) : ‖N t ω‖ ≤ δ :=
       norm_stoppedIndicator_hittingAfter_le (hc k) δ.2 t ω
     have hNm : Martingale N 𝓕 P := by
@@ -69,9 +69,9 @@ theorem tendstoEmery_zero_of_isLocalMartingale_of_continuous [IsFiniteMeasure P]
         P {ω | (δ : ℝ≥0∞) ≤ supUpTo T (Yn k) ω} + P {ω | ε ≤ supUpTo T (simpleInt V N) ω} := by
       refine (measure_mono fun ω hω ↦ ?_).trans (measure_union_le _ _)
       by_cases hT : τ ω ≤ T
-      · obtain ⟨u, hu, h1⟩ := (hittingAfter_bot_le_iff_of_continuous (hc k ω)
-          (isClosed_le continuous_const continuous_norm)).1 hT
-        refine .inl (le_trans ?_ (enorm_le_supUpTo (Yn k) hu ω))
+      · obtain ⟨u, hu, h1⟩ := (hittingAfter_le_iff_of_isClosed
+          (isClosed_le continuous_const continuous_norm) (hc k ω) ⊥ T).1 hT
+        refine .inl (le_trans ?_ (enorm_le_supUpTo (Yn k) hu.2 ω))
         rw [← ofReal_norm, ← ENNReal.ofReal_coe_nnreal]
         exact ENNReal.ofReal_le_ofReal h1
       · refine .inr (le_trans hω (supUpTo_le_iff.2 fun t ht ↦ ?_))

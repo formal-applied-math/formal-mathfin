@@ -136,8 +136,8 @@ theorem knockOutValue_eq_heynenKatA {Z : Ω → ℝ} {S₁ K b₁ σ₁ η : ℝ
       intro t
       dsimp [gbmValue]
       fun_prop
-  have hv := integral_indicator_avoid_of_indepFun hX hc (s := Ici (φ * H)) isClosed_Ici
-    nonempty_Ici T hf hin
+  have hv := integral_indicator_avoid_of_indepFun hX hc (s := Ici (φ * H)) isClosed_Ici T hf
+    hin
   simp only [mem_Ici, X, f] at hv
   rw [knockOutValue, discountedValue_eq_integral, hv, ← mul_assoc, signed_payoff r h hη,
     prob_avoid_gbm_eq_heynenKatFactor hB hm hφ hS hH ha hσ (NNReal.coe_pos.mp h.T_pos) σ₁,

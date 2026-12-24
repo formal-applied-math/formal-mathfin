@@ -748,7 +748,7 @@ theorem exists_boundedGains_neg_le {k : Ω → ℝ} (hk : k ∈ boundedGains �
     filter_upwards [measure_eq_zero_iff_ae_notMem.1 hN] with ω h t
     simp only [hXdef, indicator_of_mem (mem_compl h)]
   have hX := hY.congr_ae hXa (fun ω ↦ (hXc ω).isCadlag) hXY
-  have hτ := isStoppingTime_hittingAfter_of_isClosed (fun t ↦ (hXa t).measurable) hXc
+  have hτ := isStoppingTime_hittingAfter_of_isClosed (n := 0) (fun t ↦ (hXa t).measurable) hXc
     (isClosed_Iic (a := -c))
   set τ := hittingAfter X (Iic (-c)) 0 with hτdef
   refine ⟨stoppedProcess X τ T, ⟨_, _, b, hX.stoppedProcess hτ, ?_, rfl⟩, ?_⟩

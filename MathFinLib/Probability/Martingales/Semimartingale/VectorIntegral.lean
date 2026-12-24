@@ -771,7 +771,7 @@ theorem IsVectorIntegral.stoppedProcess (hY : IsVectorIntegral 𝓕 P S H Y)
     IsVectorIntegral 𝓕 P S (fun i ↦ cutIoc τ (H i)) (stoppedProcess Y τ) := by
   have hYi := hY.isIntegrator
   have hYs := hYi.stoppedProcess hτ
-  have h1 : StronglyMeasurable[𝓕.predictable] (cutIoc τ 1) :=
+  have h1 : StronglyMeasurable[𝓕.predictable] (cutIoc τ (1 : ℝ≥0 × Ω → ℝ)) :=
     stronglyMeasurable_cutIoc hτ stronglyMeasurable_one
   have h := hY.mul_left h1 (isLocallyBounded_one.of_abs_le fun z ↦ abs_cutIoc_le τ 1 z)
   simp only [← cutIoc_eq_mul] at h

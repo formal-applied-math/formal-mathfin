@@ -291,9 +291,8 @@ theorem localItoMod_transport (hB : IsFilteredPreBrownian B ℱ μ)
       (measurable_stopFactor (isStop_energyStop hσ n)).stronglyMeasurable
       fun t ω ↦ abs_stopFactor_le _ (t, ω)).transport hφℱ
     convert h using 3 with t ω
-    simpa only [energyTrunc, stopFactor, one_mul, Function.uncurry_apply_pair] using
-      indicator_mul_left (i := (r + t, φ ω)) (stochInterval (energyStop (r + T) σ n))
-        (fun _ ↦ 1) (Function.uncurry σ)
+    simp only [energyTrunc_apply, stopFactor_apply]
+    split_ifs <;> simp
   have hker (n : ℕ) : ∀ᵐ ω ∂μ', ∀ t ≤ T, localItoMod hB' (hint n) t ω
       = itoContinuousMod (r + T) hB.measurable_eval (energyKernel (μ := μ) hσ n) (r + t) (φ ω)
         - itoContinuousMod (r + T) hB.measurable_eval (energyKernel (μ := μ) hσ n) r (φ ω) := by
@@ -308,8 +307,7 @@ theorem localItoMod_transport (hB : IsFilteredPreBrownian B ℱ μ)
       have h1 : r + t ≤ energyStop (r + T) σ n (φ ω) := by
         have h2 : r < energyStop (r + T) σ n (φ ω) := tsub_pos_iff_lt.1 (ht.1.trans_le hle)
         exact (le_tsub_iff_left h2.le).1 hle
-      have h3 : (r + t, φ ω) ∈ stochInterval (energyStop (r + T) σ n) := h1
-      exact (indicator_of_mem h3 (Function.uncurry σ)).symm)
+      exact ((energyTrunc_apply (r + T) σ n (r + t, φ ω)).trans (ite_eq_left h1)).symm)
   filter_upwards [ae_all_iff.2 hker, ae_all_iff.2 huntil,
     hφ.quasiMeasurePreserving.ae (localItoMod_eq_energyMod hB hBc hσ)] with ω h1 h2 h3 t ht
   obtain ⟨n, hn⟩ := exists_nat_ge (energy (r + T) σ (r + T) (φ ω))

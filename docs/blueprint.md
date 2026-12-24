@@ -558,6 +558,7 @@ graph TD
   integralGainsNoArbitrage["No arbitrage for predictable integral gains"]:::proved
   itoFormulaC2["Itô's formula"]:::proved
   itoFormulaFamilyLocalEnergy["Itô's formula for continuous unbounded coefficients on a Brownian family"]:::proved
+  itoIntegralIsSemimartingaleIntegral["The Itô integral is the integral against a semimartingale"]:::proved
   itoProcessByPartsFiniteVariation["Integration by parts for an Itô process and a path of finite variation"]:::proved
   jamshidianSwaption["Jamshidian: a Hull--White swaption is a portfolio of bond puts"]:::proved
   jumpDiffusionMarket["The jump-diffusion market at one date"]:::proved
@@ -630,6 +631,7 @@ graph TD
   irbValueAtRisk["The large-portfolio value at risk (Vasicek–Gordy)"]:::proved
   itoFormula2d["Two-process Itô formula"]:::proved
   itoFormulaLocalContdiff["Itô's formula for spatially twice continuously differentiable functions"]:::proved
+  itoProcessSemimartingale["An Itô process is a continuous semimartingale"]:::proved
   itoProductRule["Itô's product rule"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   jumpDiffusionMixing["Merton's formula"]:::proved
@@ -2343,6 +2345,13 @@ graph TD
   localItoPathwiseSquareIntegrable --> itoFormulaFamilyLocalEnergy
   isometryExtension --> itoFormulaFamilyLocalEnergy
   itoFormulaFamilyRandomStart --> itoFormulaFamilyLocalEnergy
+  brownianMotion --> itoIntegralIsSemimartingaleIntegral
+  commonFiltrationItoIntegral --> itoIntegralIsSemimartingaleIntegral
+  fullHorizonItoIntegral --> itoIntegralIsSemimartingaleIntegral
+  integralOperator --> itoIntegralIsSemimartingaleIntegral
+  localItoPathwiseSquareIntegrable --> itoIntegralIsSemimartingaleIntegral
+  doobMaximalInequality --> itoIntegralIsSemimartingaleIntegral
+  isometryExtension --> itoIntegralIsSemimartingaleIntegral
   brownianFamily --> itoProcessByPartsFiniteVariation
   brownianMotion --> itoProcessByPartsFiniteVariation
   commonFiltrationItoIntegral --> itoProcessByPartsFiniteVariation
@@ -2923,6 +2932,14 @@ graph TD
   localItoPathwiseSquareIntegrable --> itoFormulaLocalContdiff
   isometryExtension --> itoFormulaLocalContdiff
   itoFormulaFamilyLocalEnergy --> itoFormulaLocalContdiff
+  brownianFamily --> itoProcessSemimartingale
+  brownianMotion --> itoProcessSemimartingale
+  commonFiltrationItoIntegral --> itoProcessSemimartingale
+  fullHorizonItoIntegral --> itoProcessSemimartingale
+  localItoPathwiseSquareIntegrable --> itoProcessSemimartingale
+  localMartingale --> itoProcessSemimartingale
+  isometryExtension --> itoProcessSemimartingale
+  stoppedLocalItoEnergy --> itoProcessSemimartingale
   brownianMotion --> itoProductRule
   brownianNaturalFiltration --> itoProductRule
   commonFiltrationItoIntegral --> itoProductRule
@@ -4903,6 +4920,7 @@ graph TD
 | `thm:integral-gains-no-arbitrage` No arbitrage for predictable integral gains | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aintegral-gains-no-arbitrage%22%20in%3Abody) |
 | `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
 | `thm:ito-formula-family-local-energy` Itô's formula for continuous unbounded coefficients on a Brownian family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-local-energy%22%20in%3Abody) |
+| `thm:ito-integral-is-semimartingale-integral` The Itô integral is the integral against a semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-is-semimartingale-integral%22%20in%3Abody) |
 | `thm:ito-process-by-parts-finite-variation` Integration by parts for an Itô process and a path of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-by-parts-finite-variation%22%20in%3Abody) |
 | `thm:jamshidian-swaption` Jamshidian: a Hull--White swaption is a portfolio of bond puts | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajamshidian-swaption%22%20in%3Abody) |
 | `thm:jump-diffusion-market` The jump-diffusion market at one date | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-market%22%20in%3Abody) |
@@ -4975,6 +4993,7 @@ graph TD
 | `thm:irb-value-at-risk` The large-portfolio value at risk (Vasicek–Gordy) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Airb-value-at-risk%22%20in%3Abody) |
 | `thm:ito-formula-2d` Two-process Itô formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-2d%22%20in%3Abody) |
 | `thm:ito-formula-local-contdiff` Itô's formula for spatially twice continuously differentiable functions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-local-contdiff%22%20in%3Abody) |
+| `thm:ito-process-semimartingale` An Itô process is a continuous semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-semimartingale%22%20in%3Abody) |
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:jump-diffusion-mixing` Merton's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-mixing%22%20in%3Abody) |

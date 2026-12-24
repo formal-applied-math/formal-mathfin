@@ -92,7 +92,7 @@ theorem condExp_exp_neg_driftPath_cir {ℱ : Filtration ℝ≥0 mΩ}
     {hP : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ} (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (p : Parameters) (hξ : p.xi ≠ 0) {x : Ω → ℝ} (hx : Measurable[ℱ 0] x)
     {φ : Unit → Unit → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hV : ItoProcFrom hP T (fun _ : Unit ↦ V) (fun _ ↦ x) (fun _ s ω ↦ cirDrift p (V s ω))
+    (hV : ItoProc hP T (fun _ : Unit ↦ V) (fun _ ↦ x) (fun _ s ω ↦ cirDrift p (V s ω))
       (fun _ _ s ω ↦ cirDiffusion p (V s ω)) φ)
     (h0 : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ V t ω) {t : ℝ≥0} (ht : t ≤ T) :
     μ[fun ω ↦ Real.exp (-driftPath V T ω) | ℱ t] =ᵐ[μ] fun ω ↦ Real.exp (-driftPath V t ω)
@@ -169,7 +169,7 @@ theorem cirBondPrice_condExp {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltra
       Real.exp (-driftPath V t ω)
         * cirBondFormula p.kappa p.theta p.xi (V t ω) (T - t : ℝ≥0) :=
   condExp_exp_neg_driftPath_cir hBc p hξ measurable_const
-    (hV.itoProcFrom hB hBc (lipschitzWith_cirDrift p).continuous (continuous_cirDiffusion p)
+    (hV.itoProc hB hBc (lipschitzWith_cirDrift p).continuous (continuous_cirDiffusion p)
       (cir_solution_continuousOn hB T hBm hBc p hV))
     (cir_solution_nonneg hB T hBm hBc p hκ hθ hv₀ hV) ht
 
@@ -179,7 +179,7 @@ is not needed. The measure is read as the pricing measure. -/
 theorem cirBondPrice_eq {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBm))}
     (hV : IsLipschitzSDESolution T hBm (cirDrift p) (cirDiffusion p) v₀ V H) :
     ∫ ω, Real.exp (-driftPath V T ω) ∂μ = cirBondFormula p.kappa p.theta p.xi v₀ T := by
-  have h0 := (hV.itoProcFrom hB hBc (lipschitzWith_cirDrift p).continuous
+  have h0 := (hV.itoProc hB hBc (lipschitzWith_cirDrift p).continuous
     (continuous_cirDiffusion p) (cir_solution_continuousOn hB T hBm hBc p hV)).initial_ae
       (fun _ ↦ hBc) ()
   have h : μ[fun ω ↦ Real.exp (-driftPath V T ω) | natFiltration hBm 0]

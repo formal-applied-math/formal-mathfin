@@ -108,16 +108,16 @@ lemma cutoff (h : X ∈ G) {a : ℝ} (ha : 0 < a) :
     ∃ Z ∈ G, (∀ t ω, ‖Z t ω‖ ≤ a) ∧
       ∀ ω, (∀ t, ‖X t ω‖ < a) → ∀ t, Z t ω = X t ω := by
   let τ := hittingAfter X {x | a ≤ ‖x‖} ⊥
-  have ht := (hg.adapted _ h).isStoppingTime_hittingAfter_norm (hg.continuous _ h) a
+  have ht := (hg.adapted _ h).isStoppingTime_hittingAfter_norm (hg.continuous _ h) a ⊥
   refine ⟨stoppedProcess X τ, hg.stop _ h _ ht, fun t ω ↦ ?_, fun ω hw t ↦ ?_⟩
   · have hu := norm_stoppedIndicator_hittingAfter_le (hg.continuous _ h) ha.le t ω
     have hτ : (⊥ : I) < τ ω := by
       apply lt_of_not_ge
       intro hle
-      obtain ⟨u, hu, hh⟩ := (hittingAfter_bot_le_iff_of_continuous
-        (hg.continuous _ h ω) (isClosed_le continuous_const continuous_norm)).mp hle
+      obtain ⟨u, hu, hh⟩ := (MathFinLib.hittingAfter_le_iff_of_isClosed
+        (isClosed_le continuous_const continuous_norm) (hg.continuous _ h ω) ⊥ ⊥).mp hle
       change a ≤ ‖X u ω‖ at hh
-      rw [le_bot_iff.mp hu, hg.start _ h, norm_zero] at hh
+      rw [le_bot_iff.mp hu.2, hg.start _ h, norm_zero] at hh
       exact ha.not_ge hh
     change ‖stoppedProcess (fun s ↦ {ω | ⊥ < τ ω}.indicator (X s)) τ t ω‖ ≤ a at hu
     rw [stoppedProcess_indicator_comm, indicator_of_mem hτ] at hu
@@ -125,8 +125,8 @@ lemma cutoff (h : X ∈ G) {a : ℝ} (ha : 0 < a) :
   · apply stoppedProcess_eq_of_le
     apply le_of_not_ge
     intro hu
-    obtain ⟨u, _, hu'⟩ := (hittingAfter_bot_le_iff_of_continuous
-      (hg.continuous _ h ω) (isClosed_le continuous_const continuous_norm)).mp hu
+    obtain ⟨u, _, hu'⟩ := (MathFinLib.hittingAfter_le_iff_of_isClosed
+      (isClosed_le continuous_const continuous_norm) (hg.continuous _ h ω) ⊥ t).mp hu
     exact (hw u).not_ge hu'
 
 omit [DenselyOrdered I] in
@@ -143,7 +143,7 @@ lemma switch (hx : X ∈ G) (hy : Y ∈ G) {a : ℝ} (ha : 0 < a) :
   have hc (ω) : Continuous (fun t ↦ D t ω) :=
     ((hg.continuous _ hx ω).sub (hg.continuous _ hy ω)).max continuous_const
   let τ := hittingAfter D {x | a ≤ ‖x‖} ⊥
-  have ht := hD.isStoppingTime_hittingAfter_norm hc a
+  have ht := hD.isStoppingTime_hittingAfter_norm hc a ⊥
   refine ⟨Y + stoppedProcess (X - Y) τ, G.add_mem hy (hg.stop _ (G.sub_mem hx hy) _ ht), ?_⟩
   intro t ω
   simp only [Pi.add_apply]
@@ -151,9 +151,9 @@ lemma switch (hx : X ∈ G) (hy : Y ∈ G) {a : ℝ} (ha : 0 < a) :
   · right
     apply add_le_add le_rfl
     rw [stoppedProcess, min_eq_right h, Pi.sub_apply, Pi.sub_apply]
-    have hm : a ≤ ‖D (τ ω).untopA ω‖ :=
-      hittingAfter_bot_mem_of_le_of_continuous (hc ω)
-        (isClosed_le (continuous_const (y := a)) continuous_norm) h
+    have hm : a ≤ ‖D (τ ω).untopA ω‖ := MathFinLib.hittingAfter_untopA_mem_of_isClosed
+      (isClosed_le continuous_const continuous_norm) (hc ω)
+      (ne_top_of_le_ne_top WithTop.coe_ne_top h)
     dsimp only [D] at hm
     rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)] at hm
     exact (le_max_iff.mp hm).resolve_right ha.not_ge

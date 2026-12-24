@@ -36,7 +36,6 @@ motions have continuous paths.
 ## Main results
 
 * `ito_at_stop`: Itô's formula at a bounded stopping time, with a remainder of mean zero.
-* `measurable_exit`: the value at the exit from an open set is measurable.
 * `IsSolutionIn.le_mul_measureReal`: the lower bound from a subsolution.
 * `IsSolutionIn.lintegral_le`: the upper bound from a nonnegative supersolution.
 * `SolvesSDE.isSolutionIn`: a solution on `[0, ∞)` is a solution up to the exit from any set.
@@ -169,18 +168,6 @@ theorem _root_.MathFinLib.FilteredIto.SolvesSDE.isSolutionIn {hB : IsBrownianFam
     filter_upwards [(h T).equation] with ω hω t ht _ i
     simpa only [localState, AdaptedDrift.driftPath, hy ω] using hω t ht i
 
-/-- The value of a continuous adapted process at its exit from an open set, capped at `T`, is
-measurable. -/
-theorem measurable_exit {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E] [BorelSpace E]
-    {X : ℝ≥0 → Ω → E} {V : Set E}
-    (hX : ∀ t, StronglyMeasurable[ℱ t] (X t)) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
-    (hV : IsOpen V) : Measurable fun ω ↦ X (exitCap T X V ω) ω := by
-  have hτ : Measurable (exitCap T X V) := measurable_of_Iic fun r ↦
-    ℱ.le r _ (isStop_exitCap hV hX hXc r)
-  have hj : Measurable (Function.uncurry X) := measurable_uncurry_of_continuous_of_measurable
-    hXc fun t ↦ ((hX t).mono (ℱ.le t)).measurable
-  exact hj.comp (hτ.prodMk measurable_id)
-
 namespace IsSolutionIn
 
 variable {hB : IsBrownianFamily B ℱ μ} {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ}
@@ -194,7 +181,7 @@ theorem integrable_exit [Finite ι] (hX : IsSolutionIn hB hA hS U T y X) (hV : I
   cases nonempty_fintype ι
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hf.continuousOn
   exact Integrable.of_bound (hf.measurable.comp
-    (measurable_exit hX.adapted hX.continuous hV)).aestronglyMeasurable C
+    (measurable_apply_exitCap hX.adapted hX.continuous hV)).aestronglyMeasurable C
     (ae_of_all _ fun ω ↦ hC _ (mem_of_le_exitCap (hX.continuous ω) hK.isClosed hVK
       ((hX.initial ω).symm ▸ hy) le_rfl))
 
