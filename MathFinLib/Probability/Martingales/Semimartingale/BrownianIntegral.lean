@@ -155,6 +155,7 @@ theorem IsIntegralOperator.localItoMod_ae_eq (hI : IsIntegralOperator 𝓕 P B I
   have htn : (t : WithTop ℝ≥0) ≤ ρ n ω := (WithTop.coe_le_coe.2 ht).trans hn.le
   rw [h2 n t ht (le_untopA_min_iff.2 ⟨ht, htn⟩), h3 n t ht, h4 n t htn]
 
+omit [IsProbabilityMeasure P] in
 /-- **A predictable, locally bounded process has a version that the Itô integral accepts**, for a
 complete filtration: it is set to zero on the null event on which its path is not bounded. The
 version is square integrable in time on every path and on every horizon, and it is locally bounded
