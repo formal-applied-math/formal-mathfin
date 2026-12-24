@@ -6179,6 +6179,22 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
  {"uses":
+  ["thm:entropy-moment-constraints",
+   "def:hedged-entropic-risk",
+   "thm:entropic-gibbs-gap"],
+  "title":
+  "Finitely many hedging instruments: the optimal exponential hedge exists",
+  "text":
+  "On any probability space let the gains $G$ form a finite-dimensional space such\n  that every residual loss $H-g$ has a finite $\\gamma$-exponential moment, $\\gamma>0$. The gains\n  form a linear space, so for a bounded $H$ each gain then has all exponential moments. If one law\n  equivalent to $P$, of finite entropy, prices every gain at zero and integrates $H$, then the\n  entropic risk of $H-g$ attains its minimum over $g\\in G$. The instruments may be redundant. It is\n  the minimisation that fits an exponential law to finitely many moment constraints, with a\n  liability added.",
+  "name": "MathFinLib.exists_isMinOn_entropicHedge",
+  "module": "MathFinLib.Risk.ExponentialHedging",
+  "line": 216,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:exponential-hedge-attained",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
+ {"uses":
   ["thm:quadratic-covariation",
    "thm:pathwise-ito-formula",
    "def:quadratic-covariation",
@@ -6207,22 +6223,6 @@
   "label": "thm:doob-maximal-inequality",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/DoobLp.lean"},
- {"uses":
-  ["thm:entropy-moment-constraints",
-   "def:hedged-entropic-risk",
-   "thm:entropic-gibbs-gap"],
-  "title":
-  "Finitely many hedging instruments: the optimal exponential hedge exists",
-  "text":
-  "On any probability space let the gains $G$ form a finite-dimensional space such\n  that every residual loss $H-g$ has a finite $\\gamma$-exponential moment, $\\gamma>0$. The gains\n  form a linear space, so for a bounded $H$ each gain then has all exponential moments. If one law\n  equivalent to $P$, of finite entropy, prices every gain at zero and integrates $H$, then the\n  entropic risk of $H-g$ attains its minimum over $g\\in G$. The instruments may be redundant. It is\n  the minimisation that fits an exponential law to finitely many moment constraints, with a\n  liability added.",
-  "name": "MathFinLib.exists_isMinOn_entropicHedge",
-  "module": "MathFinLib.Risk.ExponentialHedging",
-  "line": 216,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:exponential-hedge-attained",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
  {"uses": ["def:coherent-risk-measure", "def:expected-utility"],
   "title": "Acceptance sets from expected utility",
   "text":
@@ -6235,18 +6235,6 @@
   "label": "thm:log-utility-acceptance",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/UtilityDerivation.lean"},
- {"uses": ["def:sde-weak-solution"],
-  "title": "Uniqueness in law",
-  "text":
-  "The equation has uniqueness in law among the solutions with paths in a set\n  $\\mathcal C$ if two laws of weak solutions, both carried by $\\mathcal C$, are equal as soon as\n  their marginals at time zero are. The two solutions may live on different spaces. With\n  $\\mathcal C$ the whole space this is uniqueness in law. Existence is not part of it.",
-  "name": "MathFinLib.FilteredIto.SDEUniqueInLawOn",
-  "module": "MathFinLib.Probability.Brownian.SDE.WeakSolution",
-  "line": 217,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:sde-uniqueness-in-law",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/WeakSolution.lean"},
  {"uses":
   ["def:stochastic-integral-general",
    "thm:kunita-watanabe-decomposition",
@@ -6275,6 +6263,18 @@
   "label": "thm:variance-optimal-hedge-jumps",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/QuadraticHedge.lean"},
+ {"uses": ["def:sde-weak-solution"],
+  "title": "Uniqueness in law",
+  "text":
+  "The equation has uniqueness in law among the solutions with paths in a set\n  $\\mathcal C$ if two laws of weak solutions, both carried by $\\mathcal C$, are equal as soon as\n  their marginals at time zero are. The two solutions may live on different spaces. With\n  $\\mathcal C$ the whole space this is uniqueness in law. Existence is not part of it.",
+  "name": "MathFinLib.FilteredIto.SDEUniqueInLawOn",
+  "module": "MathFinLib.Probability.Brownian.SDE.WeakSolution",
+  "line": 217,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:sde-uniqueness-in-law",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/WeakSolution.lean"},
  {"uses": ["thm:dcf-finite-continuation", "def:dcf-discount-denominator"],
   "title": "Gordon–Shapiro valuation and transversality",
   "text":
@@ -6287,18 +6287,6 @@
   "label": "thm:gordon-growth-transversality",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/GordonGrowth.lean"},
- {"uses": ["def:standard-normal-cdf"],
-  "title": "One-factor Gaussian copula default",
-  "text":
-  "In the one-factor Gaussian model, a name defaults when its latent variable\n  $\\sqrt\\rho F + \\sqrt{1-\\rho}\\,\\varepsilon_i$ falls below a threshold $c_i$, and its default\n  probability given the factor is $p(F) = \\Phi((c_i - \\sqrt\\rho F)/\\sqrt{1-\\rho})$. The vector\n  $(F, \\varepsilon_1, \\dots, \\varepsilon_n)$ of independent standard normals has the law\n  `stdNormalFactors` of the Gaussian factor copula (`hasLaw_factors_stdNormalFactors`), and the\n  probability that all names default is $\\int \\prod_i \\Phi((c_i - \\sqrt\\rho x)/\\sqrt{1-\\rho})\\,\n  d\\mathcal N(0,1)(x)$ for any thresholds (`oneFactor_measureReal_iInter_default_of_thresholds`).\n  Zero-recovery limits extend to a common recovery by rescaling the tranche\n  (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`), and two obligors' joint\n  rating migration is the bivariate normal mass of the product of their buckets, with the two\n  migration rows as marginals (`sum_jointMigration_right`). Weak convergence of the loss laws and\n  the Heaviside limit at $\\rho \\to 1$ are not stated.",
-  "name": "MathFinLib.oneFactor_measureReal_iInter_default_of_thresholds",
-  "module": "MathFinLib.Risk.Credit.OneFactorCopula",
-  "line": 219,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:one-factor-copula-default",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/OneFactorCopula.lean"},
  {"uses":
   ["def:gbm",
    "def:brownian-motion",
@@ -6321,6 +6309,18 @@
   "label": "thm:continuous-down-out-value",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ContinuousBarrierPrice.lean"},
+ {"uses": ["def:standard-normal-cdf"],
+  "title": "One-factor Gaussian copula default",
+  "text":
+  "In the one-factor Gaussian model, a name defaults when its latent variable\n  $\\sqrt\\rho F + \\sqrt{1-\\rho}\\,\\varepsilon_i$ falls below a threshold $c_i$, and its default\n  probability given the factor is $p(F) = \\Phi((c_i - \\sqrt\\rho F)/\\sqrt{1-\\rho})$. The vector\n  $(F, \\varepsilon_1, \\dots, \\varepsilon_n)$ of independent standard normals has the law\n  `stdNormalFactors` of the Gaussian factor copula (`hasLaw_factors_stdNormalFactors`), and the\n  probability that all names default is $\\int \\prod_i \\Phi((c_i - \\sqrt\\rho x)/\\sqrt{1-\\rho})\\,\n  d\\mathcal N(0,1)(x)$ for any thresholds (`oneFactor_measureReal_iInter_default_of_thresholds`).\n  Zero-recovery limits extend to a common recovery by rescaling the tranche\n  (`tendsto_integral_tranchePayoff_oneFactorLossFraction_recovery`), and two obligors' joint\n  rating migration is the bivariate normal mass of the product of their buckets, with the two\n  migration rows as marginals (`sum_jointMigration_right`). Weak convergence of the loss laws and\n  the Heaviside limit at $\\rho \\to 1$ are not stated.",
+  "name": "MathFinLib.oneFactor_measureReal_iInter_default_of_thresholds",
+  "module": "MathFinLib.Risk.Credit.OneFactorCopula",
+  "line": 219,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:one-factor-copula-default",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/OneFactorCopula.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",
@@ -6361,23 +6361,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Reflected/ReflectedOUHalfNormal.lean"},
  {"uses":
-  ["def:value-at-risk",
-   "def:quantile",
-   "def:standard-normal-cdf",
-   "thm:quantile-convergence-in-distribution",
-   "thm:large-portfolio-limit"],
-  "title": "The large-portfolio value at risk (Vasicek–Gordy)",
-  "text":
-  "In the one-factor Gaussian model with common default probability and asset\n  correlation $\\rho < 1$, idiosyncratic factors pairwise independent, the value at risk at level\n  $\\alpha \\in (0,1)$ of the default fraction of $m$ names tends, as $m \\to \\infty$, to the\n  asymptotic single-risk-factor quantile (`asrfQuantile`), the quantile inside the Basel IRB\n  formula; it is also the value at risk of the conditional default probability\n  (`valueAtRisk_oneFactorPD`). Homogeneous portfolio, unit loss given default.",
-  "name": "MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction",
-  "module": "MathFinLib.Risk.Credit.VasicekIRB",
-  "line": 222,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:irb-value-at-risk",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
- {"uses":
   ["def:brownian-natural-filtration",
    "def:hjm-model",
    "thm:ito-formula-predictable-coefficients",
@@ -6399,6 +6382,23 @@
   "label": "thm:hjm-bond-dynamics",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMBondDynamics.lean"},
+ {"uses":
+  ["def:value-at-risk",
+   "def:quantile",
+   "def:standard-normal-cdf",
+   "thm:quantile-convergence-in-distribution",
+   "thm:large-portfolio-limit"],
+  "title": "The large-portfolio value at risk (Vasicek–Gordy)",
+  "text":
+  "In the one-factor Gaussian model with common default probability and asset\n  correlation $\\rho < 1$, idiosyncratic factors pairwise independent, the value at risk at level\n  $\\alpha \\in (0,1)$ of the default fraction of $m$ names tends, as $m \\to \\infty$, to the\n  asymptotic single-risk-factor quantile (`asrfQuantile`), the quantile inside the Basel IRB\n  formula; it is also the value at risk of the conditional default probability\n  (`valueAtRisk_oneFactorPD`). Homogeneous portfolio, unit loss given default.",
+  "name": "MathFinLib.tendsto_valueAtRisk_oneFactorLossFraction",
+  "module": "MathFinLib.Risk.Credit.VasicekIRB",
+  "line": 222,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:irb-value-at-risk",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Credit/VasicekIRB.lean"},
  {"uses": ["def:market", "def:ex-dividend-price"],
   "title": "Deflated gains of a dated claim",
   "text":
@@ -6545,6 +6545,22 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/WeakSolution.lean"},
  {"uses":
+  ["def:value-at-risk",
+   "def:quantile",
+   "def:risk-contribution",
+   "thm:gaussian-portfolio-var"],
+  "title": "Euler allocation of Gaussian value at risk",
+  "text":
+  "For a Gaussian vector $X$, weights $w$ with positive portfolio variance\n  and $\\alpha \\in (0,1)$, the component VaRs $\\mathrm{CVaR}_i = w_i\\cdot$marginal VaR$_i$ at\n  the multiplier $\\Phi^{-1}(\\alpha)$ sum to the portfolio VaR in excess of its mean: $\\sum_i\n  \\mathrm{CVaR}_i = \\mathrm{VaR}_\\alpha(\\sum_i w_iX_i) - \\sum_i w_iEX_i$. Gaussian losses\n  only.",
+  "name": "MathFinLib.sum_componentVaR_eq_valueAtRisk_sub",
+  "module": "MathFinLib.Risk.ComponentVaR",
+  "line": 229,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:euler-allocation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
+ {"uses":
   ["thm:yamada-watanabe",
    "def:sde-weak-solution",
    "thm:sde-holder-solution",
@@ -6593,34 +6609,6 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianClaim.lean"},
  {"uses":
   ["def:value-at-risk",
-   "def:quantile",
-   "def:risk-contribution",
-   "thm:gaussian-portfolio-var"],
-  "title": "Euler allocation of Gaussian value at risk",
-  "text":
-  "For a Gaussian vector $X$, weights $w$ with positive portfolio variance\n  and $\\alpha \\in (0,1)$, the component VaRs $\\mathrm{CVaR}_i = w_i\\cdot$marginal VaR$_i$ at\n  the multiplier $\\Phi^{-1}(\\alpha)$ sum to the portfolio VaR in excess of its mean: $\\sum_i\n  \\mathrm{CVaR}_i = \\mathrm{VaR}_\\alpha(\\sum_i w_iX_i) - \\sum_i w_iEX_i$. Gaussian losses\n  only.",
-  "name": "MathFinLib.sum_componentVaR_eq_valueAtRisk_sub",
-  "module": "MathFinLib.Risk.ComponentVaR",
-  "line": 229,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:euler-allocation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ComponentVaR.lean"},
- {"uses": ["thm:universally-measurable-section"],
-  "title": "Jankov–von Neumann: selection from an analytic set",
-  "text":
-  "Let $X$ be any measurable space, $Y$ a nonempty standard Borel space and $A\n  \\subseteq X\\times Y$ an analytic set, that is the projection of a measurable subset of $X\\times\n  Y\\times\\mathbb R$. One universally measurable map $g:X\\to Y$ satisfies $(x,g(x))\\in A$ at every $x$\n  in the projection of $A$. In applications $X$ carries the events up to a time, which need not\n  separate points.",
-  "name": "MeasureTheory.IsMeasurableAnalytic.exists_selection",
-  "module": "MathFinLib.Probability.Analysis.AnalyticSelection",
-  "line": 230,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:analytic-selection",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/AnalyticSelection.lean"},
- {"uses":
-  ["def:value-at-risk",
    "def:coherent-risk-measure",
    "thm:quantile-transform",
    "def:quantile",
@@ -6637,6 +6625,18 @@
   "label": "thm:spectral-step-coherence",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Spectral.lean"},
+ {"uses": ["thm:universally-measurable-section"],
+  "title": "Jankov–von Neumann: selection from an analytic set",
+  "text":
+  "Let $X$ be any measurable space, $Y$ a nonempty standard Borel space and $A\n  \\subseteq X\\times Y$ an analytic set, that is the projection of a measurable subset of $X\\times\n  Y\\times\\mathbb R$. One universally measurable map $g:X\\to Y$ satisfies $(x,g(x))\\in A$ at every $x$\n  in the projection of $A$. In applications $X$ carries the events up to a time, which need not\n  separate points.",
+  "name": "MeasureTheory.IsMeasurableAnalytic.exists_selection",
+  "module": "MathFinLib.Probability.Analysis.AnalyticSelection",
+  "line": 230,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:analytic-selection",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/AnalyticSelection.lean"},
  {"uses":
   ["def:value-at-risk",
    "def:quantile",
@@ -6657,18 +6657,18 @@
   "label": "thm:worst-case-var-complete-mixability",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/CompleteMixability/WorstValueAtRisk.lean"},
- {"uses": ["def:market", "def:self-financing-portfolio", "def:brownian-family"],
-  "title": "Self-financing trading in a market with a numéraire",
+ {"uses": ["def:survival-function", "def:hazard-survival"],
+  "title": "Marshall–Olkin first-to-default",
   "text":
-  "In a market with finitely many assets and a numéraire $N$, whose prices are Itô\n  processes of a finite Brownian family, holdings $\\varphi$ of the assets and $\\psi$ units of the\n  numéraire are self-financing on $[0,T]$ if they are self-financing in the prices $N, S^i$: the value\n  $V=\\psi N+\\sum_i\\varphi^iS^i$ satisfies $dV=\\psi\\,dN+\\sum_i\\varphi^i\\,dS^i$. They are admissible\n  if $V/N$ is bounded below by a constant. Elementary trades that are paid from the numéraire are\n  self-financing.",
-  "name": "MathFinLib.ContinuousMarket.IsSelfFinancing",
-  "module": "MathFinLib.Pricing.ContinuousSelfFinancing",
+  "With independent exponential clocks $T_0, T_1, T_2$ of positive rates and\n  default times $\\min(T_0,T_2)$, $\\min(T_1,T_2)$ (a common shock $T_2$), the first default\n  survives past $t \\ge 0$ with probability $e^{-(\\lambda_0+\\lambda_1+\\lambda_2)t}$: its\n  survival function is the credit survival curve of the constant hazard\n  $\\lambda_0+\\lambda_1+\\lambda_2$. The default-indicator covariance is\n  `covariance_indicator_marshallOlkin`; it is not normalised to a correlation.",
+  "name": "MathFinLib.marshallOlkin_firstToDefault_survivalFunction",
+  "module": "MathFinLib.Insurance.SurvivalUnification",
   "line": 233,
   "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:continuous-self-financing",
+  "latexEnv": "theorem",
+  "label": "thm:marshall-olkin",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousSelfFinancing.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/SurvivalUnification.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -6696,30 +6696,18 @@
   "label": "thm:forward-start-call",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
- {"uses": ["def:survival-function", "def:hazard-survival"],
-  "title": "Marshall–Olkin first-to-default",
+ {"uses": ["def:market", "def:self-financing-portfolio", "def:brownian-family"],
+  "title": "Self-financing trading in a market with a numéraire",
   "text":
-  "With independent exponential clocks $T_0, T_1, T_2$ of positive rates and\n  default times $\\min(T_0,T_2)$, $\\min(T_1,T_2)$ (a common shock $T_2$), the first default\n  survives past $t \\ge 0$ with probability $e^{-(\\lambda_0+\\lambda_1+\\lambda_2)t}$: its\n  survival function is the credit survival curve of the constant hazard\n  $\\lambda_0+\\lambda_1+\\lambda_2$. The default-indicator covariance is\n  `covariance_indicator_marshallOlkin`; it is not normalised to a correlation.",
-  "name": "MathFinLib.marshallOlkin_firstToDefault_survivalFunction",
-  "module": "MathFinLib.Insurance.SurvivalUnification",
+  "In a market with finitely many assets and a numéraire $N$, whose prices are Itô\n  processes of a finite Brownian family, holdings $\\varphi$ of the assets and $\\psi$ units of the\n  numéraire are self-financing on $[0,T]$ if they are self-financing in the prices $N, S^i$: the value\n  $V=\\psi N+\\sum_i\\varphi^iS^i$ satisfies $dV=\\psi\\,dN+\\sum_i\\varphi^i\\,dS^i$. They are admissible\n  if $V/N$ is bounded below by a constant. Elementary trades that are paid from the numéraire are\n  self-financing.",
+  "name": "MathFinLib.ContinuousMarket.IsSelfFinancing",
+  "module": "MathFinLib.Pricing.ContinuousSelfFinancing",
   "line": 233,
   "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:marshall-olkin",
+  "latexEnv": "definition",
+  "label": "def:continuous-self-financing",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/SurvivalUnification.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Quadratic variation of Brownian motion",
-  "text":
-  "Along the uniform partition of $[0,T]$ into $n$ pieces, $\\sum_k\n  (B_{t_{k+1}}-B_{t_k})^2 \\to T$ in $L^2$ at rate $2T^2/n$: realized variance accumulates\n  linearly in time at unit rate — the root of the \"$\\sigma^2 \\cdot$ time\" that pervades\n  pricing.",
-  "name": "MathFinLib.QuadraticVariationL2.tendsto_qv",
-  "module": "MathFinLib.Probability.Brownian.QuadraticVariationL2",
-  "line": 234,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:quadratic-variation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/QuadraticVariationL2.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousSelfFinancing.lean"},
  {"uses": ["thm:kkt-sufficiency", "def:portfolio-variance"],
   "title": "CAPM from market clearing",
   "text":
@@ -6732,6 +6720,18 @@
   "label": "thm:capm-equilibrium",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/CAPMEquilibrium.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Quadratic variation of Brownian motion",
+  "text":
+  "Along the uniform partition of $[0,T]$ into $n$ pieces, $\\sum_k\n  (B_{t_{k+1}}-B_{t_k})^2 \\to T$ in $L^2$ at rate $2T^2/n$: realized variance accumulates\n  linearly in time at unit rate — the root of the \"$\\sigma^2 \\cdot$ time\" that pervades\n  pricing.",
+  "name": "MathFinLib.QuadraticVariationL2.tendsto_qv",
+  "module": "MathFinLib.Probability.Brownian.QuadraticVariationL2",
+  "line": 234,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:quadratic-variation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/QuadraticVariationL2.lean"},
  {"uses":
   ["def:dcf-fundamental-deflated-value",
    "thm:dcf-fundamental-limit",
@@ -6761,42 +6761,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SharpeFOCDerivation.lean"},
  {"uses":
-  ["def:state-price-pricing",
-   "thm:utility-state-price-density",
-   "thm:kelly-criterion"],
-  "title": "The sigmoid Kelly stake makes the even-money bet fair",
-  "text":
-  "With even-money odds and $0<p<1$, consider a stake $f$ with\n  $1+f>0$ and $1-f>0$. The weights $p/(1+f)$ and $(1-p)/(1-f)$ price the bet at zero\n  exactly when $f=m_w(\\sqrt w\\,z)$, where $w>0$, $m_w(x)=x/\\sqrt{w+x^2}$ and\n  $z=(p-1/2)/\\sqrt{p(1-p)}$.",
-  "name": "MathFinLib.kellyEvenMoney_pricesBet_iff_betSize",
-  "module": "MathFinLib.Choice.Performance.KellyNumeraire",
-  "line": 237,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:kelly-even-money-sigmoid-pricing",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
- {"uses":
-  ["def:market",
-   "def:jump-diffusion-log-return",
-   "def:contract",
-   "thm:jump-diffusion-market",
-   "def:pricing-functional",
-   "def:standard-normal-cdf",
-   "def:black-scholes-law",
-   "thm:compound-poisson-mgf",
-   "def:contract-value"],
-  "title": "Merton's formula",
-  "text":
-  "In the one-date jump-diffusion market with any physical drift, the Merton\n  pricing measure (compensated drift) prices the European call at the Poisson mixture of\n  Black--Scholes prices for the jump law, and the discounted expected payoff of every realisation\n  of the model (the mixing formula) is that price. The Esscher measures of\n  \\ref{thm:jump-diffusion-price} give the same mixture for tilted characteristics.",
-  "name": "MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market",
-  "module": "MathFinLib.Models.Jumps.Market",
-  "line": 237,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:jump-diffusion-mixing",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/Market.lean"},
- {"uses":
   ["def:local-martingale",
    "thm:no-arbitrage-jumps",
    "def:stochastic-integral-general",
@@ -6821,6 +6785,42 @@
   "label": "thm:delbaen-schachermayer",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/DelbaenSchachermayer.lean"},
+ {"uses":
+  ["def:market",
+   "def:jump-diffusion-log-return",
+   "def:contract",
+   "thm:jump-diffusion-market",
+   "def:pricing-functional",
+   "def:standard-normal-cdf",
+   "def:black-scholes-law",
+   "thm:compound-poisson-mgf",
+   "def:contract-value"],
+  "title": "Merton's formula",
+  "text":
+  "In the one-date jump-diffusion market with any physical drift, the Merton\n  pricing measure (compensated drift) prices the European call at the Poisson mixture of\n  Black--Scholes prices for the jump law, and the discounted expected payoff of every realisation\n  of the model (the mixing formula) is that price. The Esscher measures of\n  \\ref{thm:jump-diffusion-price} give the same mixture for tilted characteristics.",
+  "name": "MathFinLib.JumpDiffusionHyp.integral_call_eq_price_market",
+  "module": "MathFinLib.Models.Jumps.Market",
+  "line": 237,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-diffusion-mixing",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/Market.lean"},
+ {"uses":
+  ["def:state-price-pricing",
+   "thm:utility-state-price-density",
+   "thm:kelly-criterion"],
+  "title": "The sigmoid Kelly stake makes the even-money bet fair",
+  "text":
+  "With even-money odds and $0<p<1$, consider a stake $f$ with\n  $1+f>0$ and $1-f>0$. The weights $p/(1+f)$ and $(1-p)/(1-f)$ price the bet at zero\n  exactly when $f=m_w(\\sqrt w\\,z)$, where $w>0$, $m_w(x)=x/\\sqrt{w+x^2}$ and\n  $z=(p-1/2)/\\sqrt{p(1-p)}$.",
+  "name": "MathFinLib.kellyEvenMoney_pricesBet_iff_betSize",
+  "module": "MathFinLib.Choice.Performance.KellyNumeraire",
+  "line": 237,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:kelly-even-money-sigmoid-pricing",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -6918,6 +6918,24 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Parity.lean"},
  {"uses":
+  ["def:bs-call-price",
+   "thm:esscher-tilt",
+   "def:standard-normal-cdf",
+   "def:contract",
+   "def:black-scholes-law",
+   "def:contract-value"],
+  "title": "Margrabe's exchange option formula",
+  "text":
+  "For two geometric Brownian motions with correlated Gaussian drivers, the\n  discounted expected exchange payoff $\\mathbb E[e^{-rT}(S^1_T - S^2_T)^+]$ equals Margrabe's\n  price: a Black–Scholes call on the ratio at effective volatility $\\sqrt{\\sigma_1^2 +\n  \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}$, by splitting off an independent residual.",
+  "name": "MathFinLib.margrabe_exchange_price",
+  "module": "MathFinLib.Models.BlackScholes.MargrabeGrounding",
+  "line": 244,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:margrabe",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/MargrabeGrounding.lean"},
+ {"uses":
   ["def:common-filtration-ito-integral",
    "thm:doob-maximal-inequality",
    "def:brownian-natural-filtration",
@@ -6940,24 +6958,6 @@
   "label": "def:sde-transition-kernel",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean"},
- {"uses":
-  ["def:bs-call-price",
-   "thm:esscher-tilt",
-   "def:standard-normal-cdf",
-   "def:contract",
-   "def:black-scholes-law",
-   "def:contract-value"],
-  "title": "Margrabe's exchange option formula",
-  "text":
-  "For two geometric Brownian motions with correlated Gaussian drivers, the\n  discounted expected exchange payoff $\\mathbb E[e^{-rT}(S^1_T - S^2_T)^+]$ equals Margrabe's\n  price: a Black–Scholes call on the ratio at effective volatility $\\sqrt{\\sigma_1^2 +\n  \\sigma_2^2 - 2\\rho\\sigma_1\\sigma_2}$, by splitting off an independent residual.",
-  "name": "MathFinLib.margrabe_exchange_price",
-  "module": "MathFinLib.Models.BlackScholes.MargrabeGrounding",
-  "line": 244,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:margrabe",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/MargrabeGrounding.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",
@@ -7003,6 +7003,23 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/Model.lean"},
  {"uses":
+  ["def:dcf-fundamental-deflated-value",
+   "thm:dcf-fundamental-recursion",
+   "def:dcf-discount-denominator",
+   "thm:dcf-finite-continuation",
+   "thm:dcf-fundamental-limit"],
+  "title": "The residual of a deflated firm value is a nonnegative martingale",
+  "text":
+  "For nonnegative integrable deflated payouts and a nonnegative adapted\n  integrable solution of the deflated pricing recursion, the difference between this\n  solution and the fundamental value is a nonnegative martingale.",
+  "name": "MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale",
+  "module": "MathFinLib.Pricing.DCF.FundamentalValue",
+  "line": 250,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-fundamental-residual",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
+ {"uses":
   ["def:local-martingale",
    "def:stochastic-integral-general",
    "thm:integrable-superhedging",
@@ -7025,39 +7042,6 @@
   "label": "thm:jump-superhedging",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/JumpSuperhedging.lean"},
- {"uses":
-  ["def:dcf-fundamental-deflated-value",
-   "thm:dcf-fundamental-recursion",
-   "def:dcf-discount-denominator",
-   "thm:dcf-finite-continuation",
-   "thm:dcf-fundamental-limit"],
-  "title": "The residual of a deflated firm value is a nonnegative martingale",
-  "text":
-  "For nonnegative integrable deflated payouts and a nonnegative adapted\n  integrable solution of the deflated pricing recursion, the difference between this\n  solution and the fundamental value is a nonnegative martingale.",
-  "name": "MathFinLib.DCF.NonnegativeDeflatedValuation.residual_martingale",
-  "module": "MathFinLib.Pricing.DCF.FundamentalValue",
-  "line": 250,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:dcf-fundamental-residual",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
- {"uses":
-  ["def:copula",
-   "thm:quantile-transform",
-   "def:quantile",
-   "def:standard-normal-cdf"],
-  "title": "One-factor Gaussian copula",
-  "text":
-  "The copula on $n$ names of the latent vector $X_i = \\rho Z_0 +\n  \\sqrt{1-\\rho^2}\\,Z_i$ with independent standard normals; it is a copula for $\\rho \\in\n  [-1,1]$ (`isCopula_gaussianFactorCopula`, the tagged declaration).",
-  "name": "MathFinLib.isCopula_gaussianFactorCopula",
-  "module": "MathFinLib.Probability.Dependence.GaussianCopula",
-  "line": 251,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "def:gaussian-factor-copula",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Dependence/GaussianCopula.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -7091,18 +7075,22 @@
   "label": "thm:merton-calibration",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
- {"uses": ["def:common-filtration-ito-integral", "def:brownian-motion"],
-  "title": "Predictable Brownian integral by energy localization",
+ {"uses":
+  ["def:copula",
+   "thm:quantile-transform",
+   "def:quantile",
+   "def:standard-normal-cdf"],
+  "title": "One-factor Gaussian copula",
   "text":
-  "Suppose a predictable integrand has finite squared time integral on\n  every path through the horizon. Stop it at successive levels of this integral.\n  Each stopped integrand is square-integrable in the predictable\n  product-measure space, and the stopped Brownian integrals agree on the common initial\n  intervals. This defines a predictable local integral with almost surely continuous\n  paths on the finite horizon.",
-  "name": "MathFinLib.FilteredIto.LocalIto.localItoMod",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral",
-  "line": 252,
+  "The copula on $n$ names of the latent vector $X_i = \\rho Z_0 +\n  \\sqrt{1-\\rho^2}\\,Z_i$ with independent standard normals; it is a copula for $\\rho \\in\n  [-1,1]$ (`isCopula_gaussianFactorCopula`, the tagged declaration).",
+  "name": "MathFinLib.isCopula_gaussianFactorCopula",
+  "module": "MathFinLib.Probability.Dependence.GaussianCopula",
+  "line": 251,
   "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:local-ito-pathwise-square-integrable",
+  "latexEnv": "theorem",
+  "label": "def:gaussian-factor-copula",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Dependence/GaussianCopula.lean"},
  {"uses":
   ["def:convex-risk-measure",
    "thm:coherent-risk-representation",
@@ -7119,6 +7107,18 @@
   "label": "thm:superhedging-duality",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Superhedging.lean"},
+ {"uses": ["def:common-filtration-ito-integral", "def:brownian-motion"],
+  "title": "Predictable Brownian integral by energy localization",
+  "text":
+  "Suppose a predictable integrand has finite squared time integral on\n  every path through the horizon. Stop it at successive levels of this integral.\n  Each stopped integrand is square-integrable in the predictable\n  product-measure space, and the stopped Brownian integrals agree on the common initial\n  intervals. This defines a predictable local integral with almost surely continuous\n  paths on the finite horizon.",
+  "name": "MathFinLib.FilteredIto.LocalIto.localItoMod",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral",
+  "line": 252,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:local-ito-pathwise-square-integrable",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean"},
  {"uses": ["def:emm", "thm:martingale-transform"],
   "title":
   "An equivalent martingale measure excludes simple arbitrage in continuous time",
@@ -7132,22 +7132,6 @@
   "label": "thm:continuous-ftap",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ContinuousMarket.lean"},
- {"uses":
-  ["def:hedged-entropic-risk",
-   "def:entropy-projection",
-   "thm:entropic-gibbs-gap"],
-  "title":
-  "Schrödinger potentials are the optimal portfolio for exponential utility",
-  "text":
-  "Calibrate $(X,V,Y)$ to three marginals and a conditional mean, and let a\n  calibrated law $Q$ of finite entropy relative to $R$ have Schrödinger potentials with integrable\n  static parts and an integrable dynamic gain. Let $R$ charge nothing that\n  $\\mu\\otimes\\theta\\otimes\\nu$ does not charge. An investor with the view $R$ and the risk\n  aversion $\\gamma>0$ buys semistatic portfolios at the prices of the marginals, with integrable\n  static parts and a dynamic gain that is integrable under $Q$. The least entropic\n  risk is $-H(Q\\mid R)/\\gamma$, and $-1/\\gamma$ times the potentials attains it. For a martingale\n  with one quoted law this duality is due to Nutz, Wiesel and Zhao.",
-  "name": "MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk",
-  "module": "MathFinLib.Risk.SemistaticExponentialHedging",
-  "line": 252,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:potentials-optimal-exponential-hedge",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
  {"uses":
   ["def:local-martingale",
    "thm:abstract-utility-duality",
@@ -7169,6 +7153,22 @@
   "label": "thm:kramkov-schachermayer",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/MarketUtilityDuality.lean"},
+ {"uses":
+  ["def:hedged-entropic-risk",
+   "def:entropy-projection",
+   "thm:entropic-gibbs-gap"],
+  "title":
+  "Schrödinger potentials are the optimal portfolio for exponential utility",
+  "text":
+  "Calibrate $(X,V,Y)$ to three marginals and a conditional mean, and let a\n  calibrated law $Q$ of finite entropy relative to $R$ have Schrödinger potentials with integrable\n  static parts and an integrable dynamic gain. Let $R$ charge nothing that\n  $\\mu\\otimes\\theta\\otimes\\nu$ does not charge. An investor with the view $R$ and the risk\n  aversion $\\gamma>0$ buys semistatic portfolios at the prices of the marginals, with integrable\n  static parts and a dynamic gain that is integrable under $Q$. The least entropic\n  risk is $-H(Q\\mid R)/\\gamma$, and $-1/\\gamma$ times the potentials attains it. For a martingale\n  with one quoted law this duality is due to Nutz, Wiesel and Zhao.",
+  "name": "MathFinLib.CalibrationProblem.IsPotential.isLeast_entropicRisk",
+  "module": "MathFinLib.Risk.SemistaticExponentialHedging",
+  "line": 252,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:potentials-optimal-exponential-hedge",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:gbm",
@@ -7203,38 +7203,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/MatrixBracket.lean"},
  {"uses":
-  ["thm:levy-characterization",
-   "def:local-martingale",
-   "def:brownian-family",
-   "def:brownian-motion"],
-  "title": "Lévy's characterization for a family",
-  "text":
-  "Let $M^j$, $j\\in J$, be continuous adapted processes from zero, for any index\n  set $J$. They are a Brownian family for the filtration if and only if all $M^j$, all $(M^j_t)^2-t$\n  and all products $M^iM^j$ with $i\\ne j$ are local martingales. The vector of the increments after\n  $s$ is then independent of the whole past at $s$, not only its components one by one.",
-  "name": "MathFinLib.isBrownianFamily_iff_isLocalMartingale",
-  "module": "MathFinLib.Probability.Brownian.LevyFamily",
-  "line": 257,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:levy-characterization-family",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/LevyFamily.lean"},
- {"uses":
-  ["def:market",
-   "def:ex-dividend-price",
-   "def:contract",
-   "def:pricing-functional"],
-  "title": "Conditional price of the whole cashflow claim",
-  "text":
-  "With adapted and integrable cumulative deflated payments and an\n  integrable total, the conditional market price of the original contract equals\n  its ex-dividend price plus all payments through the valuation date, re-expressed\n  at that date.",
-  "name": "MathFinLib.Market.priceAt_eq_exDividendPriceAt_add_paid",
-  "module": "MathFinLib.Pricing.DynamicValue",
-  "line": 257,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:cashflow-price-at-decomposition",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DynamicValue.lean"},
- {"uses":
   ["def:market-upper-price",
    "def:market",
    "thm:dmw-ftap",
@@ -7254,6 +7222,38 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DynamicSuperhedging.lean"},
  {"uses":
+  ["def:market",
+   "def:ex-dividend-price",
+   "def:contract",
+   "def:pricing-functional"],
+  "title": "Conditional price of the whole cashflow claim",
+  "text":
+  "With adapted and integrable cumulative deflated payments and an\n  integrable total, the conditional market price of the original contract equals\n  its ex-dividend price plus all payments through the valuation date, re-expressed\n  at that date.",
+  "name": "MathFinLib.Market.priceAt_eq_exDividendPriceAt_add_paid",
+  "module": "MathFinLib.Pricing.DynamicValue",
+  "line": 257,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cashflow-price-at-decomposition",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DynamicValue.lean"},
+ {"uses":
+  ["thm:levy-characterization",
+   "def:local-martingale",
+   "def:brownian-family",
+   "def:brownian-motion"],
+  "title": "Lévy's characterization for a family",
+  "text":
+  "Let $M^j$, $j\\in J$, be continuous adapted processes from zero, for any index\n  set $J$. They are a Brownian family for the filtration if and only if all $M^j$, all $(M^j_t)^2-t$\n  and all products $M^iM^j$ with $i\\ne j$ are local martingales. The vector of the increments after\n  $s$ is then independent of the whole past at $s$, not only its components one by one.",
+  "name": "MathFinLib.isBrownianFamily_iff_isLocalMartingale",
+  "module": "MathFinLib.Probability.Brownian.LevyFamily",
+  "line": 257,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:levy-characterization-family",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/LevyFamily.lean"},
+ {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
    "def:common-filtration-ito-integral",
@@ -7271,6 +7271,18 @@
   "label": "thm:ito-formula-c2",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaAdaptedProcess.lean"},
+ {"uses": ["def:emm"],
+  "title": "Variance-optimal hedging in a finite-state market",
+  "text":
+  "On a finite probability space with $P\\{\\omega\\} > 0$ and an equivalent martingale\n  measure $Q$ of a discrete one-asset market, every claim $X$ has a unique variance-optimal\n  hedge: the pair $(c, g)$ of an initial capital and an attainable gain minimising\n  $E_Q[(X - c - g)^2]$ over all capitals and gains. It is characterised by $c = E_Q[X]$ and\n  orthogonality of the residual $X - c - g$ in $L^2(Q)$ to every attainable gain, so $g$ is the\n  orthogonal projection of $X - E_Q[X]$ on the gains, and the hedging error is the variance of $X$\n  less $E_Q[g^2]$. One scalar asset; the gains are the span `gainsSubspace` of the one-period\n  increment-indicators of the price, each the gain of a predictable strategy.",
+  "name": "MathFinLib.existsUnique_isVarianceOptimal",
+  "module": "MathFinLib.Pricing.VarianceOptimalHedge",
+  "line": 258,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:variance-optimal-hedging",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VarianceOptimalHedge.lean"},
  {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
@@ -7293,18 +7305,6 @@
   "label": "thm:jump-diffusion-market-incomplete",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/Market.lean"},
- {"uses": ["def:emm"],
-  "title": "Variance-optimal hedging in a finite-state market",
-  "text":
-  "On a finite probability space with $P\\{\\omega\\} > 0$ and an equivalent martingale\n  measure $Q$ of a discrete one-asset market, every claim $X$ has a unique variance-optimal\n  hedge: the pair $(c, g)$ of an initial capital and an attainable gain minimising\n  $E_Q[(X - c - g)^2]$ over all capitals and gains. It is characterised by $c = E_Q[X]$ and\n  orthogonality of the residual $X - c - g$ in $L^2(Q)$ to every attainable gain, so $g$ is the\n  orthogonal projection of $X - E_Q[X]$ on the gains, and the hedging error is the variance of $X$\n  less $E_Q[g^2]$. One scalar asset; the gains are the span `gainsSubspace` of the one-period\n  increment-indicators of the price, each the gain of a predictable strategy.",
-  "name": "MathFinLib.existsUnique_isVarianceOptimal",
-  "module": "MathFinLib.Pricing.VarianceOptimalHedge",
-  "line": 258,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:variance-optimal-hedging",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/VarianceOptimalHedge.lean"},
  {"uses": ["def:law-invariant", "def:portfolio-variance"],
   "title":
   "Gaussian losses: a law-invariant, cash-additive, homogeneous risk measure is mean plus deviation",
@@ -7318,6 +7318,20 @@
   "label": "thm:law-invariant-gaussian-portfolio",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/GaussianRiskMarkowitz.lean"},
+ {"uses": ["def:local-martingale", "def:integral-operator"],
+  "title":
+  "The integral against a local martingale with jumps is a local martingale",
+  "text":
+  "Let the measure be finite, $M$ a càdlàg local martingale with an integral and $H$\n  predictable and locally bounded. Then $\\int H\\,dM$ is a local martingale. $M$ may jump, and the\n  filtration is any on which the integral exists. If $M$ is a square integrable martingale and $H$ is\n  bounded, Itô's isometry holds at each time $T$, for the $L^2$ norms, with a finite measure on the\n  predictable sets, in the proof the Doléans measure of $M^2$ up to $T$\n  (`IsIntegralOperator.eLpNorm_two_eq`).",
+  "name": "MathFinLib.IsIntegralOperator.isLocalMartingale",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral",
+  "line": 261,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:jump-integral-local-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegral.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:sabr-model",
@@ -7338,20 +7352,6 @@
   "label": "thm:sabr-absorbed-existence",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/SABR/WellPosedness.lean"},
- {"uses": ["def:local-martingale", "def:integral-operator"],
-  "title":
-  "The integral against a local martingale with jumps is a local martingale",
-  "text":
-  "Let the measure be finite, $M$ a càdlàg local martingale with an integral and $H$\n  predictable and locally bounded. Then $\\int H\\,dM$ is a local martingale. $M$ may jump, and the\n  filtration is any on which the integral exists. If $M$ is a square integrable martingale and $H$ is\n  bounded, Itô's isometry holds at each time $T$, for the $L^2$ norms, with a finite measure on the\n  predictable sets, in the proof the Doléans measure of $M^2$ up to $T$\n  (`IsIntegralOperator.eLpNorm_two_eq`).",
-  "name": "MathFinLib.IsIntegralOperator.isLocalMartingale",
-  "module":
-  "MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral",
-  "line": 261,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:jump-integral-local-martingale",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegral.lean"},
  {"uses":
   ["def:market",
    "def:standard-normal-cdf",
@@ -7400,19 +7400,35 @@
   "label": "thm:risk-measure-families",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DistortionRisk.lean"},
- {"uses": ["def:emm", "thm:dmw-multi-asset", "thm:martingale-transform"],
-  "title": "Optional decomposition in discrete time on any probability space",
+ {"uses": ["def:expected-utility"],
+  "title": "Entropic risk is the certainty equivalent of exponential utility",
   "text":
-  "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, an adapted process is a supermartingale up to the horizon under every\n  equivalent martingale measure if and only if each of them integrates it at every date and it is,\n  almost surely, its initial value plus the gains of predictable positions less one adapted\n  increasing process that starts at zero.",
-  "name":
-  "MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition",
-  "module": "MathFinLib.Risk.OptionalDecomposition",
+  "On a finite probability space with the weights $p_i = P\\{i\\}$, the position\n  $-L$ is acceptable under the exponential utility $u(x) = -e^{-\\gamma x}$ at wealth $0$ if and\n  only if the entropic risk $\\gamma^{-1}\\log E[e^{\\gamma L}]$ of the loss $L$ is at most $0$.\n  The entropic risk measure is a convex risk measure on a finite probability space\n  (`isConvexRiskMeasure_entropicRisk`) and is not coherent\n  (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin).",
+  "name": "MathFinLib.acceptableUnderUtility_exp_iff",
+  "module": "MathFinLib.Risk.EntropicRisk",
   "line": 267,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:discrete-optional-decomposition",
+  "label": "thm:entropic-risk-certainty-equivalent",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/OptionalDecomposition.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
+ {"uses":
+  ["def:market",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:contract-value"],
+  "title": "APT exact-factor pricing",
+  "text":
+  "In a market with $K$ factors whose assets $i$ pay $a_i + \\sum_k\n  \\beta_{ik} F_k$ at $T$ under a pricing measure with a deterministic numéraire, the constant\n  parts $a_i$ of the payoffs are affine in the loadings at the asset prices: there are\n  $\\lambda_0$ and $\\lambda_k$ with\n  $a_i = p_i \\lambda_0 + \\sum_k \\beta_{ik} \\lambda_k$ on the asset set, where $p_i$ is the\n  price of the claim paying asset $i$ at $T$. The pricing measure delivers the exact-factor\n  no-arbitrage condition (`exactFactorNoArbitrage_of_pricingMeasure`), and the condition\n  yields the decomposition by finite-dimensional duality. Companion results, proved as\n  separate theorems and not part of the tagged statement: at unit prices the decomposition is\n  `exists_premia_of_exactFactorNoArbitrage`, with $\\lambda_0$ the payoff of a zero-loading\n  asset $i_0$ on the set (`lam0_eq_of_zeroLoadingAsset`); in the one-factor case with the\n  market portfolio as the factor, the loading the CAPM beta, the tangency first-order\n  condition, and a zero-loading and a nonzero-loading asset on the set, every premia\n  decomposition of the excess returns takes the security market line's form\n  (`factorPremium_eq_marketPremium`).",
+  "name": "MathFinLib.exists_premia_of_isPricingMeasure",
+  "module": "MathFinLib.Choice.Portfolio.ArbitragePricingTheory",
+  "line": 267,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:apt-pricing",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/ArbitragePricingTheory.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:gbm",
@@ -7458,35 +7474,19 @@
   "label": "thm:fissler-ziegel",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/JointElicitability.lean"},
- {"uses": ["def:expected-utility"],
-  "title": "Entropic risk is the certainty equivalent of exponential utility",
+ {"uses": ["def:emm", "thm:dmw-multi-asset", "thm:martingale-transform"],
+  "title": "Optional decomposition in discrete time on any probability space",
   "text":
-  "On a finite probability space with the weights $p_i = P\\{i\\}$, the position\n  $-L$ is acceptable under the exponential utility $u(x) = -e^{-\\gamma x}$ at wealth $0$ if and\n  only if the entropic risk $\\gamma^{-1}\\log E[e^{\\gamma L}]$ of the loss $L$ is at most $0$.\n  The entropic risk measure is a convex risk measure on a finite probability space\n  (`isConvexRiskMeasure_entropicRisk`) and is not coherent\n  (`not_isCoherentRiskMeasure_entropicRisk`: positive homogeneity fails on a fair coin).",
-  "name": "MathFinLib.acceptableUnderUtility_exp_iff",
-  "module": "MathFinLib.Risk.EntropicRisk",
+  "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, an adapted process is a supermartingale up to the horizon under every\n  equivalent martingale measure if and only if each of them integrates it at every date and it is,\n  almost surely, its initial value plus the gains of predictable positions less one adapted\n  increasing process that starts at zero.",
+  "name":
+  "MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition",
+  "module": "MathFinLib.Risk.OptionalDecomposition",
   "line": 267,
   "leanOk": true,
   "latexEnv": "theorem",
-  "label": "thm:entropic-risk-certainty-equivalent",
+  "label": "thm:discrete-optional-decomposition",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/EntropicRisk.lean"},
- {"uses":
-  ["def:market",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:contract-value"],
-  "title": "APT exact-factor pricing",
-  "text":
-  "In a market with $K$ factors whose assets $i$ pay $a_i + \\sum_k\n  \\beta_{ik} F_k$ at $T$ under a pricing measure with a deterministic numéraire, the constant\n  parts $a_i$ of the payoffs are affine in the loadings at the asset prices: there are\n  $\\lambda_0$ and $\\lambda_k$ with\n  $a_i = p_i \\lambda_0 + \\sum_k \\beta_{ik} \\lambda_k$ on the asset set, where $p_i$ is the\n  price of the claim paying asset $i$ at $T$. The pricing measure delivers the exact-factor\n  no-arbitrage condition (`exactFactorNoArbitrage_of_pricingMeasure`), and the condition\n  yields the decomposition by finite-dimensional duality. Companion results, proved as\n  separate theorems and not part of the tagged statement: at unit prices the decomposition is\n  `exists_premia_of_exactFactorNoArbitrage`, with $\\lambda_0$ the payoff of a zero-loading\n  asset $i_0$ on the set (`lam0_eq_of_zeroLoadingAsset`); in the one-factor case with the\n  market portfolio as the factor, the loading the CAPM beta, the tangency first-order\n  condition, and a zero-loading and a nonzero-loading asset on the set, every premia\n  decomposition of the excess returns takes the security market line's form\n  (`factorPremium_eq_marketPremium`).",
-  "name": "MathFinLib.exists_premia_of_isPricingMeasure",
-  "module": "MathFinLib.Choice.Portfolio.ArbitragePricingTheory",
-  "line": 267,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:apt-pricing",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/ArbitragePricingTheory.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/OptionalDecomposition.lean"},
  {"uses":
   ["def:dcf-fundamental-deflated-value",
    "thm:dcf-finite-continuation",
@@ -7650,30 +7650,6 @@
   "label": "thm:svi-tail-condition",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SVI/Market/TailCondition.lean"},
- {"uses": ["def:poisson-random-measure", "thm:isometry-extension"],
-  "title": "Compensated-Poisson integral",
-  "text":
-  "Against a Poisson random measure $N$ with mark-intensity $\\nu$, every $H$ in the\n  $L^2$ closure of the marked simple integrands gives a process $t \\mapsto \\int_{(0,t]} H\\,d\\tilde N$\n  that is an $L^2$ martingale for the past filtration of $N$ (`martingale_levyIntegralProcess`),\n  with mean zero and conditionally mean-zero increments over $(s,t]$, and its $L^2$ norm at every\n  time is at most $\\|\\int H\\,d\\tilde N\\|_{L^2} = \\|H\\|$, the norm in the Itô–Lévy isometry\n  (`itoLevyIntegralL2_norm`). For a marked simple integrand the realized jump quadratic variation\n  $\\int_{(0,T]\\times E} H^2\\,dN$ has mean $\\mathbb E[(\\int_{(0,T]} H\\,d\\tilde N)^2]$ and its\n  difference from $\\int H^2\\,d\\hat\\nu$ has mean zero (`integral_jumpQV_clipSimple`,\n  `integral_jumpQV_sub_compensator`). The quadratic variation is not stated for a general $H$ of\n  the closure.",
-  "name": "MathFinLib.martingale_levyIntegralProcess_eLpNorm_le",
-  "module": "MathFinLib.Probability.Jumps.PoissonCompensatedProcess",
-  "line": 278,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:compensated-poisson-integral",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonCompensatedProcess.lean"},
- {"uses": ["def:integral-operator"],
-  "title": "Convergence in the semimartingale topology",
-  "text":
-  "Processes $Y_n$ converge to $Y$ in the semimartingale topology of Émery if\n  $|Y_n(0)-Y(0)|\\to0$ in probability and, for each $T$ and $\\varepsilon>0$, the probability that\n  $\\sup_{t\\le T}|\\int_0^tV\\,d(Y_n-Y)|$ reaches $\\varepsilon$ tends to $0$ uniformly over the simple\n  predictable $V$ with $|V|\\le1$. For a finite measure and adapted right-continuous processes this\n  is convergence for Émery's distance (`tendstoEmery_iff_tendsto_emeryEDist`). It implies uniform\n  convergence on bounded time intervals in probability.",
-  "name": "MathFinLib.TendstoEmery",
-  "module": "MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology",
-  "line": 278,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:emery-topology",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/EmeryTopology.lean"},
  {"uses":
   ["thm:compensator",
    "thm:quadratic-covariation",
@@ -7698,6 +7674,30 @@
   "label": "thm:predictable-density",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PredictableDensity.lean"},
+ {"uses": ["def:integral-operator"],
+  "title": "Convergence in the semimartingale topology",
+  "text":
+  "Processes $Y_n$ converge to $Y$ in the semimartingale topology of Émery if\n  $|Y_n(0)-Y(0)|\\to0$ in probability and, for each $T$ and $\\varepsilon>0$, the probability that\n  $\\sup_{t\\le T}|\\int_0^tV\\,d(Y_n-Y)|$ reaches $\\varepsilon$ tends to $0$ uniformly over the simple\n  predictable $V$ with $|V|\\le1$. For a finite measure and adapted right-continuous processes this\n  is convergence for Émery's distance (`tendstoEmery_iff_tendsto_emeryEDist`). It implies uniform\n  convergence on bounded time intervals in probability.",
+  "name": "MathFinLib.TendstoEmery",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology",
+  "line": 278,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:emery-topology",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/EmeryTopology.lean"},
+ {"uses": ["def:poisson-random-measure", "thm:isometry-extension"],
+  "title": "Compensated-Poisson integral",
+  "text":
+  "Against a Poisson random measure $N$ with mark-intensity $\\nu$, every $H$ in the\n  $L^2$ closure of the marked simple integrands gives a process $t \\mapsto \\int_{(0,t]} H\\,d\\tilde N$\n  that is an $L^2$ martingale for the past filtration of $N$ (`martingale_levyIntegralProcess`),\n  with mean zero and conditionally mean-zero increments over $(s,t]$, and its $L^2$ norm at every\n  time is at most $\\|\\int H\\,d\\tilde N\\|_{L^2} = \\|H\\|$, the norm in the Itô–Lévy isometry\n  (`itoLevyIntegralL2_norm`). For a marked simple integrand the realized jump quadratic variation\n  $\\int_{(0,T]\\times E} H^2\\,dN$ has mean $\\mathbb E[(\\int_{(0,T]} H\\,d\\tilde N)^2]$ and its\n  difference from $\\int H^2\\,d\\hat\\nu$ has mean zero (`integral_jumpQV_clipSimple`,\n  `integral_jumpQV_sub_compensator`). The quadratic variation is not stated for a general $H$ of\n  the closure.",
+  "name": "MathFinLib.martingale_levyIntegralProcess_eLpNorm_le",
+  "module": "MathFinLib.Probability.Jumps.PoissonCompensatedProcess",
+  "line": 278,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:compensated-poisson-integral",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonCompensatedProcess.lean"},
  {"uses": ["def:markov-path-measure", "def:coin-flip-measure"],
   "title": "The coin-flip law is a Markov chain's path law",
   "text":
@@ -7727,22 +7727,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/GaussianRiskMarkowitz.lean"},
  {"uses":
-  ["def:dcf-fundamental-deflated-value",
-   "def:risk-neutral-transversality",
-   "thm:dcf-fundamental-continuation",
-   "thm:dcf-deflated-transversality"],
-  "title": "Transversality selects the fundamental value",
-  "text":
-  "With nonnegative integrable payouts, an admitted nonnegative deflated\n  value satisfies conditional transversality if and only if it agrees almost surely with\n  the fundamental value at each date.",
-  "name": "MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_iff",
-  "module": "MathFinLib.Pricing.DCF.FundamentalValue",
-  "line": 281,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:dcf-fundamental-transversality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
- {"uses":
   ["def:sde-transition-kernel",
    "def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",
@@ -7768,6 +7752,22 @@
   "label": "thm:sde-markov",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean"},
+ {"uses":
+  ["def:dcf-fundamental-deflated-value",
+   "def:risk-neutral-transversality",
+   "thm:dcf-fundamental-continuation",
+   "thm:dcf-deflated-transversality"],
+  "title": "Transversality selects the fundamental value",
+  "text":
+  "With nonnegative integrable payouts, an admitted nonnegative deflated\n  value satisfies conditional transversality if and only if it agrees almost surely with\n  the fundamental value at each date.",
+  "name": "MathFinLib.DCF.NonnegativeDeflatedValuation.transversal_iff",
+  "module": "MathFinLib.Pricing.DCF.FundamentalValue",
+  "line": 281,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-fundamental-transversality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
  {"uses": ["def:standard-normal-cdf"],
   "title": "Implied volatility for every arbitrage-free price",
   "text":
@@ -7792,18 +7792,6 @@
   "label": "thm:black-litterman-scalar-mixed-estimation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/BlackLittermanND.lean"},
- {"uses": ["def:emm", "def:chain-ladder-prediction"],
-  "title": "Mack's model: the chain-ladder predictions are a martingale",
-  "text":
-  "For one accident year, let the cumulative claims $C_j$ after $j$ development\n  years be adapted and integrable with $\\mathbb E[C_{j+1}\\mid\\mathcal F_j]=f_j C_j$ (Mack's\n  model). Then the reference measure is an equivalent martingale measure, up to the ultimate date\n  $N$, of the prediction $m\\mapsto(\\prod_{m\\le k<N}f_k)\\,C_m$ of the ultimate $C_N$; this\n  prediction is $\\mathbb E[C_N\\mid\\mathcal F_m]$, and the claims development result from $m$ to\n  $m+1$ has conditional mean zero. The chain-ladder completion of a triangle is this prediction\n  with the selected factors $\\hat f_j$ in place of $f_j$; their unbiasedness and the standard error\n  of the reserve are not covered.",
-  "name": "MathFinLib.IsMackRow.isEMM_chainPrediction",
-  "module": "MathFinLib.Insurance.ChainLadder",
-  "line": 289,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:mack-chain-ladder",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/ChainLadder.lean"},
  {"uses": ["def:portfolio-variance"],
   "title": "Markowitz first-order conditions are necessary",
   "text":
@@ -7816,6 +7804,18 @@
   "label": "thm:markowitz-kkt-necessity",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
+ {"uses": ["def:emm", "def:chain-ladder-prediction"],
+  "title": "Mack's model: the chain-ladder predictions are a martingale",
+  "text":
+  "For one accident year, let the cumulative claims $C_j$ after $j$ development\n  years be adapted and integrable with $\\mathbb E[C_{j+1}\\mid\\mathcal F_j]=f_j C_j$ (Mack's\n  model). Then the reference measure is an equivalent martingale measure, up to the ultimate date\n  $N$, of the prediction $m\\mapsto(\\prod_{m\\le k<N}f_k)\\,C_m$ of the ultimate $C_N$; this\n  prediction is $\\mathbb E[C_N\\mid\\mathcal F_m]$, and the claims development result from $m$ to\n  $m+1$ has conditional mean zero. The chain-ladder completion of a triangle is this prediction\n  with the selected factors $\\hat f_j$ in place of $f_j$; their unbiasedness and the standard error\n  of the reserve are not covered.",
+  "name": "MathFinLib.IsMackRow.isEMM_chainPrediction",
+  "module": "MathFinLib.Insurance.ChainLadder",
+  "line": 289,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:mack-chain-ladder",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/ChainLadder.lean"},
  {"uses":
   ["def:local-martingale",
    "thm:abstract-utility-duality",
@@ -7837,6 +7837,18 @@
   "label": "thm:robust-utility-duality",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/RobustMarketUtility.lean"},
+ {"uses": ["def:hedged-entropic-risk", "def:expected-utility"],
+  "title": "Cash equalizing exponential utility with and without a liability",
+  "text":
+  "Given attained optimal entropic risks with and without a liability,\n  the seller's incoming cash makes the two maximized expected exponential utilities\n  equal exactly when it equals the difference of the two optimal risks.",
+  "name": "MathFinLib.eq_exponentialSellerPrice_iff",
+  "module": "MathFinLib.Risk.ExponentialHedging",
+  "line": 291,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:exponential-indifference-equation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
  {"uses":
   ["thm:ito-integral-martingale",
    "def:brownian-natural-filtration",
@@ -7866,18 +7878,6 @@
   "label": "thm:bracket-quadratic-variation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ItoBracket.lean"},
- {"uses": ["def:hedged-entropic-risk", "def:expected-utility"],
-  "title": "Cash equalizing exponential utility with and without a liability",
-  "text":
-  "Given attained optimal entropic risks with and without a liability,\n  the seller's incoming cash makes the two maximized expected exponential utilities\n  equal exactly when it equals the difference of the two optimal risks.",
-  "name": "MathFinLib.eq_exponentialSellerPrice_iff",
-  "module": "MathFinLib.Risk.ExponentialHedging",
-  "line": 291,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:exponential-indifference-equation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialHedging.lean"},
  {"uses":
   ["thm:exponential-ruin-bound", "thm:entropic-risk-certainty-equivalent"],
   "title": "Ruin bound at nonpositive entropic risk",
@@ -7955,18 +7955,6 @@
   "label": "thm:exponential-indifference-superhedging-limit",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExponentialIndifference.lean"},
- {"uses": [],
-  "title": "The essential supremum as a risk measure",
-  "text":
-  "The largest level of a bounded loss that is not almost surely excluded.",
-  "name": "MathFinLib.essSupLoss",
-  "module": "MathFinLib.Risk.DelbaenFatou",
-  "line": 298,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:ess-sup-loss",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
  {"uses": ["def:emm", "thm:martingale-transform", "thm:stiemke"],
   "title": "First fundamental theorem on a finite space (Harrison–Pliska)",
   "text":
@@ -7979,6 +7967,18 @@
   "label": "thm:first-ftap",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/FTAPDiscrete.lean"},
+ {"uses": [],
+  "title": "The essential supremum as a risk measure",
+  "text":
+  "The largest level of a bounded loss that is not almost surely excluded.",
+  "name": "MathFinLib.essSupLoss",
+  "module": "MathFinLib.Risk.DelbaenFatou",
+  "line": 298,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:ess-sup-loss",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
  {"uses": ["def:law-invariant"],
   "title": "One hedge ratio for every law-invariant risk measure",
   "text":
@@ -8009,6 +8009,22 @@
   "label": "thm:market-upper-price-coherent",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Superhedging.lean"},
+ {"uses":
+  ["thm:bipolar-l0",
+   "thm:integrable-superhedging",
+   "thm:discrete-superhedging-duality",
+   "thm:jump-superhedging"],
+  "title": "Superhedged claims and pricing densities are polar to each other",
+  "text":
+  "Let a set $K$ of final gains and a nonempty set $\\mathcal Q$ of equivalent\n  probabilities satisfy the superhedging duality for nonnegative claims. Then the claims superhedged\n  from capital $1$ are the polar of the densities of $\\mathcal Q$. If $\\mathcal Q$ is convex, a\n  nonnegative $f$ has $E[fX]\\le1$ for all these claims if and only if $\\min(f,Z_n)\\to f$ almost\n  surely for some densities $Z_n$ of $\\mathcal Q$ (`IsSuperhedgingPair.mem_polarL0_setOf_iff`). The\n  duality holds for finitely many dates, for continuous prices and for locally bounded prices with\n  jumps, each time with the equivalent (local) martingale laws (`isSuperhedgingPair_isEMM`,\n  `isSuperhedgingPair_localizedGains`, `isSuperhedgingPair_admissibleGains`).",
+  "name": "MathFinLib.IsSuperhedgingPair.setOf_eq_polarL0",
+  "module": "MathFinLib.Pricing.FTAP.SuperhedgingPolar",
+  "line": 305,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:superhedging-polar",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/SuperhedgingPolar.lean"},
  {"uses": ["def:snell-envelope"],
   "title": "Population Longstaff-Schwartz convergence",
   "text":
@@ -8038,22 +8054,6 @@
   "label": "thm:quantile-elicitability",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Elicitability.lean"},
- {"uses":
-  ["thm:bipolar-l0",
-   "thm:integrable-superhedging",
-   "thm:discrete-superhedging-duality",
-   "thm:jump-superhedging"],
-  "title": "Superhedged claims and pricing densities are polar to each other",
-  "text":
-  "Let a set $K$ of final gains and a nonempty set $\\mathcal Q$ of equivalent\n  probabilities satisfy the superhedging duality for nonnegative claims. Then the claims superhedged\n  from capital $1$ are the polar of the densities of $\\mathcal Q$. If $\\mathcal Q$ is convex, a\n  nonnegative $f$ has $E[fX]\\le1$ for all these claims if and only if $\\min(f,Z_n)\\to f$ almost\n  surely for some densities $Z_n$ of $\\mathcal Q$ (`IsSuperhedgingPair.mem_polarL0_setOf_iff`). The\n  duality holds for finitely many dates, for continuous prices and for locally bounded prices with\n  jumps, each time with the equivalent (local) martingale laws (`isSuperhedgingPair_isEMM`,\n  `isSuperhedgingPair_localizedGains`, `isSuperhedgingPair_admissibleGains`).",
-  "name": "MathFinLib.IsSuperhedgingPair.setOf_eq_polarL0",
-  "module": "MathFinLib.Pricing.FTAP.SuperhedgingPolar",
-  "line": 305,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:superhedging-polar",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/SuperhedgingPolar.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Itô integral on the half-line for a supplied filtration",
   "text":
@@ -8085,18 +8085,6 @@
   "label": "thm:ito-formula-2d",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean"},
- {"uses": ["def:conditional-laws"],
-  "title": "The family of all martingale laws",
-  "text":
-  "Let $S^i$, for countably many $i$, be adapted processes on a standard Borel space\n  with a filtration of countably generated $\\sigma$-algebras. For every $\\omega$ the values\n  $S^i_t(\\omega)$ are nonnegative and the path is right-continuous. The set $\\mathcal P$ of all\n  probability laws under which every $S^i$ is a martingale is a family with conditional laws, where\n  $\\mathcal P(t,\\omega)$ holds the laws that know the past of $\\omega$ and under which the $S^i$ are\n  martingales after $t$. These are true martingales, not local ones. The value $S^i_0$ is not fixed,\n  and no law need dominate $\\mathcal P$. By right-continuity the martingale property is a countable\n  list of equations, so the graph is analytic; by nonnegativity a paste keeps the price\n  integrable.",
-  "name": "MathFinLib.ConditionalLaws.ofMartingale",
-  "module": "MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws",
-  "line": 308,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:all-martingale-laws",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean"},
  {"uses": ["def:local-martingale", "def:brownian-motion"],
   "title": "Lévy's characterization of Brownian motion",
   "text":
@@ -8109,6 +8097,18 @@
   "label": "thm:levy-characterization",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/LevyCharacterization.lean"},
+ {"uses": ["def:conditional-laws"],
+  "title": "The family of all martingale laws",
+  "text":
+  "Let $S^i$, for countably many $i$, be adapted processes on a standard Borel space\n  with a filtration of countably generated $\\sigma$-algebras. For every $\\omega$ the values\n  $S^i_t(\\omega)$ are nonnegative and the path is right-continuous. The set $\\mathcal P$ of all\n  probability laws under which every $S^i$ is a martingale is a family with conditional laws, where\n  $\\mathcal P(t,\\omega)$ holds the laws that know the past of $\\omega$ and under which the $S^i$ are\n  martingales after $t$. These are true martingales, not local ones. The value $S^i_0$ is not fixed,\n  and no law need dominate $\\mathcal P$. By right-continuity the martingale property is a countable\n  list of equations, so the graph is analytic; by nonnegativity a paste keeps the price\n  integrable.",
+  "name": "MathFinLib.ConditionalLaws.ofMartingale",
+  "module": "MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws",
+  "line": 308,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:all-martingale-laws",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean"},
  {"uses": ["def:local-martingale"],
   "title": "Predictable compensator",
   "text":
@@ -8121,22 +8121,6 @@
   "label": "def:compensator",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/Compensator.lean"},
- {"uses":
-  ["def:expected-shortfall",
-   "thm:quantile-transform",
-   "def:value-at-risk",
-   "def:quantile"],
-  "title": "Expected shortfall equals the mean only for a constant loss",
-  "text":
-  "If $L$ is integrable and $0<\\alpha<1$, then\n  $E[L]\\le\\mathrm{ES}_\\alpha(L)$, with equality exactly when $L=E[L]$ almost surely.\n  The constant density gives the lower bound. At the quantile, the pointwise\n  Rockafellar–Uryasev bound is strict away from that quantile.",
-  "name": "MathFinLib.expectedShortfall_eq_integral_iff",
-  "module": "MathFinLib.Risk.ExpectedShortfall",
-  "line": 319,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:expected-shortfall-mean-equality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -8156,6 +8140,22 @@
   "label": "thm:smile-no-arbitrage",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/RoperConverse.lean"},
+ {"uses":
+  ["def:expected-shortfall",
+   "thm:quantile-transform",
+   "def:value-at-risk",
+   "def:quantile"],
+  "title": "Expected shortfall equals the mean only for a constant loss",
+  "text":
+  "If $L$ is integrable and $0<\\alpha<1$, then\n  $E[L]\\le\\mathrm{ES}_\\alpha(L)$, with equality exactly when $L=E[L]$ almost surely.\n  The constant density gives the lower bound. At the quantile, the pointwise\n  Rockafellar–Uryasev bound is strict away from that quantile.",
+  "name": "MathFinLib.expectedShortfall_eq_integral_iff",
+  "module": "MathFinLib.Risk.ExpectedShortfall",
+  "line": 319,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:expected-shortfall-mean-equality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ExpectedShortfall.lean"},
  {"uses":
   ["def:covariance-rate",
    "thm:covariance-rate-driven-by-brownian",
@@ -8267,18 +8267,6 @@
   "label": "thm:jump-diffusion-fourier-price",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionMerton.lean"},
- {"uses": ["thm:product-path-conditioning", "def:risk-neutral-transversality"],
-  "title": "Risk-neutral transversality in the constant-cost example",
-  "text":
-  "The firm process in the constant-cost example satisfies risk-neutral conditional transversality\n  under the constructed pricing law and the unit account. The companion subjective continuation\n  limit fails even though the two constructed product laws are equivalent.",
-  "name": "MathFinLib.DCF.ConstantCostCounterexample.riskNeutral_transversal",
-  "module": "MathFinLib.Pricing.DCF.ConstantCostCounterexample",
-  "line": 334,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:dcf-constant-cost-counterexample",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/ConstantCostCounterexample.lean"},
  {"uses": [],
   "title": "The bipolar theorem for nonnegative random variables",
   "text":
@@ -8291,6 +8279,18 @@
   "label": "thm:bipolar-l0",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/BipolarL0.lean"},
+ {"uses": ["thm:product-path-conditioning", "def:risk-neutral-transversality"],
+  "title": "Risk-neutral transversality in the constant-cost example",
+  "text":
+  "The firm process in the constant-cost example satisfies risk-neutral conditional transversality\n  under the constructed pricing law and the unit account. The companion subjective continuation\n  limit fails even though the two constructed product laws are equivalent.",
+  "name": "MathFinLib.DCF.ConstantCostCounterexample.riskNeutral_transversal",
+  "module": "MathFinLib.Pricing.DCF.ConstantCostCounterexample",
+  "line": 334,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dcf-constant-cost-counterexample",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/ConstantCostCounterexample.lean"},
  {"uses": ["thm:glivenko-cantelli"],
   "title": "Strong law for the empirical distribution function",
   "text":
@@ -8370,19 +8370,18 @@
   "label": "thm:girsanov-canonical-decomposition",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/GirsanovMeyer.lean"},
- {"uses": ["thm:quadratic-covariation", "thm:compensator", "def:compensator"],
-  "title": "The predictable bracket",
+ {"uses": ["def:hazard-survival"],
+  "title": "Intensity model of default",
   "text":
-  "The predictable bracket $\\langle M,N\\rangle$ is the compensator of\n  $MN-M_0N_0$: a predictable càdlàg process of finite variation from $0$ whose difference to\n  $MN-M_0N_0$ is a local martingale. Locally square integrable means here that $M$, stopped at the\n  times $\\tau_n$ of a localising sequence and set to $0$ where $\\tau_n=0$, is a martingale bounded\n  in $L^2$. So $M_0$ need not be square integrable, and the bracket compensates $M^2-M_0^2$. Let the\n  measure be finite and $M$, $N$ adapted càdlàg local martingales. Then it is the compensator of $[M,N]$ (`isPredictableBracket_iff_covariation`). Under\n  the usual conditions $\\langle M,M\\rangle$ exists if and only if $M$ is locally square integrable\n  (`exists_isPredictableBracket_self_iff`), and $\\langle M,N\\rangle$ exists if both are\n  (`exists_isPredictableBracket`). If the filtration is complete and $M$ has continuous paths\n  almost surely, then $\\langle M,N\\rangle$ exists for every such $N$ and is $[M,N]$\n  (`exists_isPredictableBracket_covariation_ae_eq`).",
-  "name": "MathFinLib.IsPredictableBracket",
-  "module":
-  "MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket",
+  "For a continuous positive hazard rate $h$ with $\\int_0^\\infty h = \\infty$\n  and a unit-exponential random variable $\\xi$, the default time $\\tau = \\Lambda^{-1}(\\xi)$\n  with $\\Lambda(t) = \\int_0^t h$ has survival probability $P(\\tau > t) = e^{-\\Lambda(t)}$. The\n  intensity is deterministic; `Cox.defaultTime` has the default time of a random one.",
+  "name": "MathFinLib.Cox.cox_survival_timeVarying",
+  "module": "MathFinLib.Models.Credit.Cox",
   "line": 355,
   "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:predictable-bracket",
+  "latexEnv": "theorem",
+  "label": "thm:intensity-default-model",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PredictableBracket.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/Cox.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
@@ -8401,18 +8400,6 @@
   "label": "thm:ito-product-rule",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoProductRule.lean"},
- {"uses": ["def:hazard-survival"],
-  "title": "Intensity model of default",
-  "text":
-  "For a continuous positive hazard rate $h$ with $\\int_0^\\infty h = \\infty$\n  and a unit-exponential random variable $\\xi$, the default time $\\tau = \\Lambda^{-1}(\\xi)$\n  with $\\Lambda(t) = \\int_0^t h$ has survival probability $P(\\tau > t) = e^{-\\Lambda(t)}$. The\n  intensity is deterministic; `Cox.defaultTime` has the default time of a random one.",
-  "name": "MathFinLib.Cox.cox_survival_timeVarying",
-  "module": "MathFinLib.Models.Credit.Cox",
-  "line": 355,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:intensity-default-model",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/Cox.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:one-date-market"],
   "title": "Trinomial lattice step as a pricing measure",
   "text":
@@ -8437,6 +8424,19 @@
   "label": "thm:ruin-geometric-sum",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PollaczekKhinchine.lean"},
+ {"uses": ["thm:quadratic-covariation", "thm:compensator", "def:compensator"],
+  "title": "The predictable bracket",
+  "text":
+  "The predictable bracket $\\langle M,N\\rangle$ is the compensator of\n  $MN-M_0N_0$: a predictable càdlàg process of finite variation from $0$ whose difference to\n  $MN-M_0N_0$ is a local martingale. Locally square integrable means here that $M$, stopped at the\n  times $\\tau_n$ of a localising sequence and set to $0$ where $\\tau_n=0$, is a martingale bounded\n  in $L^2$. So $M_0$ need not be square integrable, and the bracket compensates $M^2-M_0^2$. Let the\n  measure be finite and $M$, $N$ adapted càdlàg local martingales. Then it is the compensator of $[M,N]$ (`isPredictableBracket_iff_covariation`). Under\n  the usual conditions $\\langle M,M\\rangle$ exists if and only if $M$ is locally square integrable\n  (`exists_isPredictableBracket_self_iff`), and $\\langle M,N\\rangle$ exists if both are\n  (`exists_isPredictableBracket`). If the filtration is complete and $M$ has continuous paths\n  almost surely, then $\\langle M,N\\rangle$ exists for every such $N$ and is $[M,N]$\n  (`exists_isPredictableBracket_covariation_ae_eq`).",
+  "name": "MathFinLib.IsPredictableBracket",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket",
+  "line": 355,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:predictable-bracket",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/PredictableBracket.lean"},
  {"uses":
   ["def:expected-shortfall",
    "thm:quantile-transform",
@@ -8691,6 +8691,18 @@
   "label": "thm:burkholder-stochastic-integral",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/BurkholderInequality.lean"},
+ {"uses": ["def:cox-default-time"],
+  "title": "Default times with a random intensity",
+  "text":
+  "Let $\\Lambda$ be adapted to $(\\mathcal F_t)$ and almost surely nonnegative,\n  nondecreasing and right-continuous, for instance $\\Lambda_t=\\int_0^t h_s\\,ds$ for a progressive\n  intensity $h\\ge 0$ whose integral is finite at every date. Let the clock be unit exponential and\n  independent of $\\mathcal F_t$. The default time $\\tau$ then satisfies\n  $P(\\tau>t\\mid\\mathcal F_t)=e^{-\\Lambda_t}$. On the product of the market with a clock every such\n  $\\Lambda$ has a default time (`Cox.condExp_lt_defaultTime_prod`). Conditioning also on the default\n  history up to $s\\le t$ gives $1_{\\{\\tau>s\\}}e^{-(\\Lambda_t-\\Lambda_s)}$\n  (`Cox.IsHazardProcess.condExp_lt_sup_defaultHistory`).",
+  "name": "MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime",
+  "module": "MathFinLib.Models.Credit.CoxConstruction",
+  "line": 385,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cox-default-construction",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CoxConstruction.lean"},
  {"uses": ["def:emm", "thm:martingale-transform", "thm:dmw-multi-asset"],
   "title": "The second fundamental theorem on a general probability space",
   "text":
@@ -8704,18 +8716,6 @@
   "label": "thm:second-ftap-converse",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean"},
- {"uses": ["def:cox-default-time"],
-  "title": "Default times with a random intensity",
-  "text":
-  "Let $\\Lambda$ be adapted to $(\\mathcal F_t)$ and almost surely nonnegative,\n  nondecreasing and right-continuous, for instance $\\Lambda_t=\\int_0^t h_s\\,ds$ for a progressive\n  intensity $h\\ge 0$ whose integral is finite at every date. Let the clock be unit exponential and\n  independent of $\\mathcal F_t$. The default time $\\tau$ then satisfies\n  $P(\\tau>t\\mid\\mathcal F_t)=e^{-\\Lambda_t}$. On the product of the market with a clock every such\n  $\\Lambda$ has a default time (`Cox.condExp_lt_defaultTime_prod`). Conditioning also on the default\n  history up to $s\\le t$ gives $1_{\\{\\tau>s\\}}e^{-(\\Lambda_t-\\Lambda_s)}$\n  (`Cox.IsHazardProcess.condExp_lt_sup_defaultHistory`).",
-  "name": "MathFinLib.Cox.IsHazardProcess.condExp_lt_defaultTime",
-  "module": "MathFinLib.Models.Credit.CoxConstruction",
-  "line": 385,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:cox-default-construction",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CoxConstruction.lean"},
  {"uses":
   ["def:jump-diffusion-log-return",
    "thm:compound-poisson-mgf",
@@ -8808,19 +8808,6 @@
   "label": "thm:buhlmann-credibility",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/BuhlmannCredibility.lean"},
- {"uses": ["def:fatou-property", "def:ess-sup-loss"],
-  "title":
-  "On an atomless space the essential supremum is not continuous from above",
-  "text":
-  "Let every event of positive probability split into two events of positive\n  probability. The essential supremum is then a coherent risk measure with the Fatou property, and\n  some bounded losses decrease to zero without their essential supremum tending to zero.",
-  "name": "MathFinLib.essSupLoss_fatou_not_continuousFromAbove",
-  "module": "MathFinLib.Risk.DelbaenFatou",
-  "line": 399,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:continuity-from-above-fails",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -8852,6 +8839,44 @@
   "label": "thm:glosten-milgrom-quote",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/GlostenMilgromSequential.lean"},
+ {"uses": ["def:fatou-property", "def:ess-sup-loss"],
+  "title":
+  "On an atomless space the essential supremum is not continuous from above",
+  "text":
+  "Let every event of positive probability split into two events of positive\n  probability. The essential supremum is then a coherent risk measure with the Fatou property, and\n  some bounded losses decrease to zero without their essential supremum tending to zero.",
+  "name": "MathFinLib.essSupLoss_fatou_not_continuousFromAbove",
+  "module": "MathFinLib.Risk.DelbaenFatou",
+  "line": 399,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:continuity-from-above-fails",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DelbaenFatou.lean"},
+ {"uses":
+  ["def:stock-price-model",
+   "def:market",
+   "def:standard-normal-cdf",
+   "def:exp-moment-index",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:implied-vol-existence",
+   "thm:market-of-law",
+   "def:pricing-measure",
+   "def:black-scholes-law",
+   "def:contract-value",
+   "thm:implied-vol-large-strike"],
+  "title":
+  "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises",
+  "text":
+  "For a scale $w$ that is nondecreasing and nonnegative on $(0,\\infty)$ with\n  $w(K)/\\log K \\to \\infty$, formula (55), $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K =\n  1/\\sqrt{2T\\tilde p_w}$, holds in every stock-price model (`def:stock-price-model`) at a rate\n  $r \\ge 0$, at every maturity $T > 0$ at which the asset has all moments finite, for every\n  implied volatility $I$ at large strikes, if and only if $w$ has no sharp rises, Gulisashvili's\n  condition (57). In a given market the formula holds exactly when $\\tilde p_w = \\hat p_w$\n  (`Market.piterbargFormula_iff`), and under (57) it holds for every pricing measure up to $T$\n  with a nonnegative asset at $T$ of positive price (`Market.piterbargFormula_of_hasNoSharpRises`).",
+  "name": "MathFinLib.forall_piterbargFormula_iff_hasNoSharpRises",
+  "module": "MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula",
+  "line": 401,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:piterbarg-criterion",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean"},
  {"uses":
   ["def:local-martingale",
    "def:brownian-motion",
@@ -8885,31 +8910,6 @@
   "label": "thm:dcf-exit-transversality",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/ExitLaw.lean"},
- {"uses":
-  ["def:stock-price-model",
-   "def:market",
-   "def:standard-normal-cdf",
-   "def:exp-moment-index",
-   "def:contract",
-   "def:pricing-functional",
-   "thm:implied-vol-existence",
-   "thm:market-of-law",
-   "def:pricing-measure",
-   "def:black-scholes-law",
-   "def:contract-value",
-   "thm:implied-vol-large-strike"],
-  "title":
-  "Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises",
-  "text":
-  "For a scale $w$ that is nondecreasing and nonnegative on $(0,\\infty)$ with\n  $w(K)/\\log K \\to \\infty$, formula (55), $\\limsup_{K\\to\\infty} I(K)\\sqrt{w(K)}/\\log K =\n  1/\\sqrt{2T\\tilde p_w}$, holds in every stock-price model (`def:stock-price-model`) at a rate\n  $r \\ge 0$, at every maturity $T > 0$ at which the asset has all moments finite, for every\n  implied volatility $I$ at large strikes, if and only if $w$ has no sharp rises, Gulisashvili's\n  condition (57). In a given market the formula holds exactly when $\\tilde p_w = \\hat p_w$\n  (`Market.piterbargFormula_iff`), and under (57) it holds for every pricing measure up to $T$\n  with a nonnegative asset at $T$ of positive price (`Market.piterbargFormula_of_hasNoSharpRises`).",
-  "name": "MathFinLib.forall_piterbargFormula_iff_hasNoSharpRises",
-  "module": "MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula",
-  "line": 401,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:piterbarg-criterion",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean"},
  {"uses": ["def:optimal-dividend-problem"],
   "title": "Waiting on the free boundary of the dividend problem",
   "text":
@@ -8953,19 +8953,6 @@
   "label": "thm:key-rate-grid-interpolation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/KeyRateDuration.lean"},
- {"uses": ["def:local-martingale"],
-  "title": "A continuous local martingale of finite variation vanishes",
-  "text":
-  "Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose\n  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The\n  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the\n  stopped process is a bounded martingale of bounded variation, whose second moment is the mean\n  sum of squared increments, at most the variation times the mean largest increment, which tends\n  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of\n  locally bounded variation and needs nothing of the filtration; its companions in the module, the\n  almost-sure-variation version and the uniqueness of the semimartingale decomposition\n  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete.",
-  "name":
-  "MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation",
-  "module": "MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale",
-  "line": 405,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:finite-variation-local-martingale",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/FiniteVariationLocalMartingale.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -8983,6 +8970,19 @@
   "label": "thm:girsanov-brownian-characterisation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
+ {"uses": ["def:local-martingale"],
+  "title": "A continuous local martingale of finite variation vanishes",
+  "text":
+  "Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose\n  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The\n  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the\n  stopped process is a bounded martingale of bounded variation, whose second moment is the mean\n  sum of squared increments, at most the variation times the mean largest increment, which tends\n  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of\n  locally bounded variation and needs nothing of the filtration; its companions in the module, the\n  almost-sure-variation version and the uniqueness of the semimartingale decomposition\n  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete.",
+  "name":
+  "MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation",
+  "module": "MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale",
+  "line": 405,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:finite-variation-local-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/FiniteVariationLocalMartingale.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -9325,6 +9325,18 @@
   "label": "thm:perpetual-american",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean"},
+ {"uses": ["def:exp-moment-index"],
+  "title": "When the two exponential-moment indices agree",
+  "text":
+  "For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, the exponential-moment index is at most the tail index\n  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on\n  $(0,\\infty)$ the two agree for every probability law on the nonnegative reals with all\n  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's\n  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
+  "name": "MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff",
+  "module": "MathFinLib.Probability.Laws.ExpMoment.SharpRises",
+  "line": 452,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:exp-moment-agree",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean"},
  {"uses": [],
   "title": "Panjer recursion",
   "text":
@@ -9716,6 +9728,28 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/CompleteMixability.lean"},
  {"uses":
+  ["thm:ito-formula-jumps",
+   "thm:product-rule-jumps",
+   "def:integral-operator",
+   "def:stochastic-exponential",
+   "thm:quadratic-covariation",
+   "thm:pathwise-ito-formula",
+   "def:quadratic-covariation",
+   "def:path-covariation"],
+  "title":
+  "The stochastic exponential solves dZ = Z₋ dX, and nothing else does",
+  "text":
+  "Let $X$ be adapted and càdlàg with an integral, for a finite measure and a\n  filtration complete for it. An adapted càdlàg $Z$ satisfies $Z_t=Z_0+\\int_0^tZ_-\\,dX$ for all $t$,\n  almost surely, if and only if $Z=Z_0\\,\\mathcal E(X)$, up to indistinguishability. The jumps of $X$\n  are arbitrary. Hence $\\mathcal E(X)\\,\\mathcal E(Y)=\\mathcal E(X+Y+[X,Y])$ (Yor,\n  `stochasticExp_mul_ae_eq`), and every adapted càdlàg process indistinguishable from\n  $Z_0\\,\\mathcal E(X)$ is a local martingale if $X$ is one\n  (`isLocalMartingale_of_eq_mul_stochasticExp`).",
+  "name": "MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential",
+  "line": 526,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:stochastic-exponential-equation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean"},
+ {"uses":
   ["thm:finite-variation-local-martingale",
    "def:compensator",
    "thm:stochastic-exponential-equation",
@@ -9738,28 +9772,6 @@
   "label": "thm:compensator",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/Compensator.lean"},
- {"uses":
-  ["thm:ito-formula-jumps",
-   "thm:product-rule-jumps",
-   "def:integral-operator",
-   "def:stochastic-exponential",
-   "thm:quadratic-covariation",
-   "thm:pathwise-ito-formula",
-   "def:quadratic-covariation",
-   "def:path-covariation"],
-  "title":
-  "The stochastic exponential solves dZ = Z₋ dX, and nothing else does",
-  "text":
-  "Let $X$ be adapted and càdlàg with an integral, for a finite measure and a\n  filtration complete for it. An adapted càdlàg $Z$ satisfies $Z_t=Z_0+\\int_0^tZ_-\\,dX$ for all $t$,\n  almost surely, if and only if $Z=Z_0\\,\\mathcal E(X)$, up to indistinguishability. The jumps of $X$\n  are arbitrary. Hence $\\mathcal E(X)\\,\\mathcal E(Y)=\\mathcal E(X+Y+[X,Y])$ (Yor,\n  `stochasticExp_mul_ae_eq`), and every adapted càdlàg process indistinguishable from\n  $Z_0\\,\\mathcal E(X)$ is a local martingale if $X$ is one\n  (`isLocalMartingale_of_eq_mul_stochasticExp`).",
-  "name": "MathFinLib.eq_add_integral_iff_eq_mul_stochasticExp",
-  "module":
-  "MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential",
-  "line": 526,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:stochastic-exponential-equation",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean"},
  {"uses": ["def:upper-semianalytic", "thm:analytic-selection"],
   "title": "One step of a dynamic programme over an analytic set of laws",
   "text":
@@ -9990,24 +10002,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/MinimalEntropyMeasure.lean"},
  {"uses":
-  ["def:stochastic-integral-general",
-   "thm:emery-complete",
-   "def:emery-topology",
-   "def:integral-operator"],
-  "title":
-  "The integrals against a vector of semimartingales are closed (Mémin, Jacod)",
-  "text":
-  "Let the measure be finite, the filtration complete and $S_1,\\dots,S_d$\n  integrators. If vector integrals $\\int H^n\\,dS$ tend to an adapted càdlàg process $Y$ in the\n  semimartingale topology, then $Y=\\int H\\,dS$ for an integrable predictable $H$. A subsequence of\n  integrands $G^n$ with the same integrals as the $H^n$ converges to $H$ at every time and in every\n  state (`exists_isVectorIntegral_tendsto_of_tendstoEmery`).",
-  "name": "MathFinLib.exists_isVectorIntegral_of_tendstoEmery",
-  "module":
-  "MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed",
-  "line": 616,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:vector-integral-closed",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/VectorIntegralClosed.lean"},
- {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
    "def:contract",
@@ -10041,6 +10035,24 @@
   "label": "thm:american-put-premium-integral",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/PremiumIntegral.lean"},
+ {"uses":
+  ["def:stochastic-integral-general",
+   "thm:emery-complete",
+   "def:emery-topology",
+   "def:integral-operator"],
+  "title":
+  "The integrals against a vector of semimartingales are closed (Mémin, Jacod)",
+  "text":
+  "Let the measure be finite, the filtration complete and $S_1,\\dots,S_d$\n  integrators. If vector integrals $\\int H^n\\,dS$ tend to an adapted càdlàg process $Y$ in the\n  semimartingale topology, then $Y=\\int H\\,dS$ for an integrable predictable $H$. A subsequence of\n  integrands $G^n$ with the same integrals as the $H^n$ converges to $H$ at every time and in every\n  state (`exists_isVectorIntegral_tendsto_of_tendstoEmery`).",
+  "name": "MathFinLib.exists_isVectorIntegral_of_tendstoEmery",
+  "module":
+  "MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed",
+  "line": 616,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:vector-integral-closed",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/VectorIntegralClosed.lean"},
  {"uses":
   ["thm:dynkin-formula-bounded-ito-process",
    "thm:osgood-lemma",
@@ -10242,21 +10254,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/OptionalSection.lean"},
  {"uses":
-  ["thm:nondominated-linfty-duality",
-   "def:robust-binomial-model",
-   "thm:universally-measurable-section"],
-  "title": "Quasi-sure duality for the robust multi-period binomial model",
-  "text":
-  "Let the outcome spaces be standard Borel. For every horizon $T$, the duality\n  $l(L^\\infty) = E'$ holds for the laws of the robust binomial model on some extension of the Borel\n  σ-algebra if and only if each factor that the box allows at a reachable history is taken at\n  countably many outcomes only. It then holds on the completion for the laws; injective factor maps\n  are such a case. On the Borel σ-algebra, and on every extension inside the universal completion,\n  the duality needs in addition a box with one up move and one down move at every reachable history\n  (`hasLInftyDuality_iff_of_le_universalCompletion`). This is MF-OP-014, a question of Cuchiero,\n  Klein, Köstenberger and Schmidt, who take the factor maps bijective. There the answer is yes on\n  the completion; the failure on every extension concerns maps that are not injective.",
-  "name": "MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae",
-  "module": "MathFinLib.Models.Binomial.RobustDuality",
-  "line": 674,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:robust-binomial-duality",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/RobustDuality.lean"},
- {"uses":
   ["def:market",
    "def:quadratic-covariation",
    "def:local-martingale",
@@ -10277,6 +10274,21 @@
   "label": "thm:delta-hedge-jumps",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
+ {"uses":
+  ["thm:nondominated-linfty-duality",
+   "def:robust-binomial-model",
+   "thm:universally-measurable-section"],
+  "title": "Quasi-sure duality for the robust multi-period binomial model",
+  "text":
+  "Let the outcome spaces be standard Borel. For every horizon $T$, the duality\n  $l(L^\\infty) = E'$ holds for the laws of the robust binomial model on some extension of the Borel\n  σ-algebra if and only if each factor that the box allows at a reachable history is taken at\n  countably many outcomes only. It then holds on the completion for the laws; injective factor maps\n  are such a case. On the Borel σ-algebra, and on every extension inside the universal completion,\n  the duality needs in addition a box with one up move and one down move at every reachable history\n  (`hasLInftyDuality_iff_of_le_universalCompletion`). This is MF-OP-014, a question of Cuchiero,\n  Klein, Köstenberger and Schmidt, who take the factor maps bijective. There the answer is yes on\n  the completion; the failure on every extension concerns maps that are not injective.",
+  "name": "MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae",
+  "module": "MathFinLib.Models.Binomial.RobustDuality",
+  "line": 674,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:robust-binomial-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/RobustDuality.lean"},
  {"uses": ["def:cox-default-time", "def:contract-value"],
   "title":
   "A claim subject to default is discounted at the short rate plus the intensity",
@@ -10290,18 +10302,6 @@
   "label": "thm:defaultable-claim-value",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/CoxConstruction.lean"},
- {"uses": ["def:exp-moment-index"],
-  "title": "When the two exponential-moment indices agree",
-  "text":
-  "For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, the exponential-moment index is at most the tail index\n  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on\n  $(0,\\infty)$ the two agree for every probability law on the nonnegative reals with all\n  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's\n  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
-  "name": "MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff",
-  "module": "MathFinLib.Models.ModelFree.LargeStrike.SpreadAtoms",
-  "line": 700,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:exp-moment-agree",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/LargeStrike/SpreadAtoms.lean"},
  {"uses": ["def:heston-affine-intercept"],
   "title": "The explicit Heston transform",
   "text":
@@ -10390,6 +10390,18 @@
   "label": "thm:heston-pde",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/Heston.lean"},
+ {"uses": ["thm:change-of-numeraire", "def:market", "def:pricing-measure"],
+  "title": "Numéraire invariance of the pricing measure",
+  "text":
+  "If $Q$ prices the market up to $T$, $N$ is positive and adapted, both\n  numéraires have deterministic initial values and $N_{t\\wedge T}/B_{t\\wedge T}$ is a\n  $Q$-martingale, then the numéraire measure prices the market quoted in units of $N$ up to $T$.\n  A payment dated and observed by $T$ has one price in the two numéraires.",
+  "name": "MathFinLib.Market.IsPricingMeasure.withNumeraire",
+  "module": "MathFinLib.Pricing.Market",
+  "line": 722,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:numeraire-invariance",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Market.lean"},
  {"uses":
   ["thm:model-free-variance",
    "def:market",
@@ -10413,18 +10425,6 @@
   "label": "thm:variance-swap-jump-bias",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionVarianceSwap.lean"},
- {"uses": ["thm:change-of-numeraire", "def:market", "def:pricing-measure"],
-  "title": "Numéraire invariance of the pricing measure",
-  "text":
-  "If $Q$ prices the market up to $T$, $N$ is positive and adapted, both\n  numéraires have deterministic initial values and $N_{t\\wedge T}/B_{t\\wedge T}$ is a\n  $Q$-martingale, then the numéraire measure prices the market quoted in units of $N$ up to $T$.\n  A payment dated and observed by $T$ has one price in the two numéraires.",
-  "name": "MathFinLib.Market.IsPricingMeasure.withNumeraire",
-  "module": "MathFinLib.Pricing.Market",
-  "line": 722,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:numeraire-invariance",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Market.lean"},
  {"uses":
   ["thm:quadratic-covariation",
    "def:quadratic-covariation",
@@ -11172,6 +11172,19 @@
   "label": "thm:merton-exponential-constraints",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/ConstrainedExponentialUtility.lean"},
+ {"uses": ["thm:emery-complete", "def:emery-topology"],
+  "title":
+  "Wealth processes with a maximal limit converge in the semimartingale topology",
+  "text":
+  "Let the measure be finite and the filtration complete. Let $\\mathcal X$ be a\n  convex and fork convex set of adapted càdlàg processes which start from $1$, are nonnegative on\n  $[0,T]$ and include the constant $1$, with final values bounded in probability. If final values\n  $X_n(T)$ of processes in $\\mathcal X$ tend in probability to an asymptotically maximal $\\xi$, then\n  the $X_n$ stopped at $T$ converge in the semimartingale topology to an adapted càdlàg process with\n  the value $\\xi$ at $T$. The sequence itself converges: one does not pass to convex combinations of\n  its tail.",
+  "name": "MathFinLib.IsWealthProcessSet.exists_tendstoEmery",
+  "module": "MathFinLib.Probability.Martingales.Semimartingale.WealthProcesses",
+  "line": 1201,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:wealth-processes-emery",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/WealthProcesses.lean"},
  {"uses":
   ["def:spx-vix-calibrating-weights",
    "thm:calibration-integrable-potentials",
@@ -11191,19 +11204,6 @@
   "label": "thm:schrodinger-spx-vix",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/Potentials.lean"},
- {"uses": ["thm:emery-complete", "def:emery-topology"],
-  "title":
-  "Wealth processes with a maximal limit converge in the semimartingale topology",
-  "text":
-  "Let the measure be finite and the filtration complete. Let $\\mathcal X$ be a\n  convex and fork convex set of adapted càdlàg processes which start from $1$, are nonnegative on\n  $[0,T]$ and include the constant $1$, with final values bounded in probability. If final values\n  $X_n(T)$ of processes in $\\mathcal X$ tend in probability to an asymptotically maximal $\\xi$, then\n  the $X_n$ stopped at $T$ converge in the semimartingale topology to an adapted càdlàg process with\n  the value $\\xi$ at $T$. The sequence itself converges: one does not pass to convex combinations of\n  its tail.",
-  "name": "MathFinLib.IsWealthProcessSet.exists_tendstoEmery",
-  "module": "MathFinLib.Probability.Martingales.Semimartingale.WealthProcesses",
-  "line": 1201,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:wealth-processes-emery",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/WealthProcesses.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",

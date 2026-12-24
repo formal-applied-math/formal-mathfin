@@ -1766,6 +1766,7 @@ public import MathFinLib.Probability.Analysis.UniversallyMeasurable
 public import MathFinLib.Probability.Laws.CallTransform
 public import MathFinLib.Probability.Laws.ExpMoment.Indices
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
+public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFinLib.Probability.Laws.NondominatedDuality
 public import MathFinLib.Probability.Laws.DonskerVaradhan
 public import MathFinLib.Models.BlackScholes.LargeStrikeBounds
@@ -1776,7 +1777,6 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
-public import MathFinLib.Models.ModelFree.LargeStrike.SpreadAtoms
 public import MathFinLib.Models.ModelFree.LargeStrike.TriplingScale
 -- integration by parts for an Itô process and a path of finite variation, jumps included
 public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive

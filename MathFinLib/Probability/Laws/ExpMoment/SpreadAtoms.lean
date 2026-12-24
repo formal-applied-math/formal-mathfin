@@ -6,7 +6,6 @@ Authors: Pavel Gusev, Yang Ye
 module
 
 public import MathFinLib.Probability.Laws.ExpMoment.Indices
-public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
 
 /-!
 # Atoms spread over intervals: what the width does to the two indices
@@ -58,8 +57,8 @@ other end, on a scale that is nonnegative on `(0, ∞)` and gains a vanishing fr
 height over each interval, positive widths that are eventually below `exp (−c · w (x n))` for
 every `c` keep the tail index `p̂` of the atoms
 (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`).
-`TriplingScale.lean`, in this folder, has the family `min (1/2) (exp (−c · w (x n)))` on the
-tripling scale.
+`Models/ModelFree/LargeStrike/TriplingScale.lean` has the family `min (1/2) (exp (−c · w (x n)))`
+on the tripling scale.
 
 ## Main definitions
 
@@ -69,12 +68,6 @@ tripling scale.
 
 ## Main results
 
-* `exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`,
-  `forall_tailExpMomentIndex_eq_expMomentIndex_iff`: a scale with sharp rises
-  (`SharpRises.lean`) carries a probability law with a density, carried by `(0, ∞)`, with all
-  moments and unbounded support, whose exponential-moment index is `1` and whose tail index is
-  greater than `1`; and the two indices agree for every probability law on the nonnegative reals
-  with all moments finite and unbounded support exactly when the scale has no sharp rises.
 * `lintegral_expSpread`, `tsum_mul_le_lintegral_expSpread`, `lintegral_expSpread_le_tsum_mul`: a
   lower integral against `expSpread` is a series of means over the intervals, between the series
   of any lower and upper bounds of the integrand on them.
@@ -640,85 +633,5 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_expMomentIndex
     (expMomentIndex_le_tailExpMomentIndex hmono hw)
 
 end Spread
-
-/-! ### Sharp rises: the law that separates the indices -/
-
-variable {w : ℝ → ℝ}
-
-/-- **A law with a density separates the two indices of a scale with sharp rises.** Let `w` be
-nondecreasing and nonnegative on `(0, ∞)` and dominate the logarithm. If `w` has sharp rises,
-there is a probability law with a density, carried by `(0, ∞)`, with all moments finite and
-unbounded support, whose exponential-moment index is `1` and whose tail index is greater than
-`1`. In the proof the law is a spread law (`expSpreadLaw`): atoms at sharp rises after which the
-scale gains at most `1` over a short stretch
-(`frequently_lintegral_exp_lt_and_exists_le_add_one`, `exists_atoms_tailExpMomentIndex_ge`), each
-spread over an interval within that stretch of width at most `exp (−ε · w (x n))`, which keeps
-the tail index above `1` (`min_le_tailExpMomentIndex_expSpreadLaw`). The statement asserts that
-such a law exists, not its form. -/
-theorem exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises
-    (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)
-    (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) (h : ¬HasNoSharpRises w) :
-    ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
-      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
-      expMomentIndex ρ w = 1 ∧ 1 < tailExpMomentIndex ρ w := by
-  obtain ⟨ε₀, hε₀, hfreq₀⟩ := not_hasNoSharpRises_iff.1 h
-  -- a sharp rise for `ε₀` is one for `ε = min ε₀ 1`
-  obtain ⟨ε, hε, hε1, hεε₀⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ ε ≤ ε₀ :=
-    ⟨min ε₀ 1, lt_min hε₀ one_pos, min_le_right _ _, min_le_left _ _⟩
-  have hfreq : ∃ᶠ x in atTop, ∫⁻ u in Ioo 0 x, ENNReal.ofReal (rexp (w u))
-      < ENNReal.ofReal (rexp ((1 - ε) * w x)) :=
-    (hfreq₀.and_eventually (eventually_gt_atTop 0)).mono fun x hx ↦ hx.1.trans_le
-      (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right
-        (by linarith) (hpos x hx.2))))
-  -- atoms at sharp rises, each followed by a stretch of width `δ' n` over which `w` gains `≤ 1`
-  obtain ⟨x, hgain, hxw, hx1, -, htail⟩ := exists_atoms_tailExpMomentIndex_ge hmono hpos hw hε
-    (frequently_lintegral_exp_lt_and_exists_le_add_one hmono hε1 hfreq)
-  choose δ' hδ'0 hδ' using hgain
-  have hx0 (n : ℕ) : 0 < x n := (by positivity : (0 : ℝ) < n + 1).trans_le (hx1 n)
-  -- the widths: within that stretch, and at most `exp (−ε · w (x n))`
-  obtain ⟨δ, hδ0, hδδ', hδexp⟩ : ∃ δ : ℕ → ℝ, (∀ n, 0 < δ n) ∧ (∀ n, δ n ≤ δ' n) ∧
-      ∀ n, δ n ≤ rexp (-ε * w (x n)) :=
-    ⟨fun n ↦ min (δ' n) (rexp (-ε * w (x n))), fun n ↦ lt_min (hδ'0 n) (exp_pos _),
-      fun n ↦ min_le_left _ _, fun n ↦ min_le_right _ _⟩
-  have hratio := eventually_le_one_add_mul_of_le_add (δ := δ) hxw (G := 1)
-    (.of_forall fun n ↦ (hmono (mem_Ioi.2 (by linarith [hx0 n, hδ0 n]))
-      (mem_Ioi.2 (by linarith [hx0 n, hδ'0 n])) (add_le_add le_rfl (hδδ' n))).trans (hδ' n))
-  have := isProbabilityMeasure_expSpreadLaw hxw hδ0
-  refine ⟨expSpreadLaw w x δ, this, expSpreadLaw_absolutelyContinuous, ae_expSpreadLaw_pos hx0,
-    integrable_pow_of_integrable_exp_mul_of_tendsto_div_log hw
-      ((ae_expSpreadLaw_pos hx0).mono fun _ h ↦ h.le) (half_pos one_pos)
-      ((integrable_exp_expSpreadLaw_iff hxw hx0 hδ0 hmono hratio).2 (by norm_num)),
-    expSpreadLaw_Ioi_ne_zero hxw hδ0 hx1,
-    expMomentIndex_expSpreadLaw hxw hx0 hδ0 hmono hratio, ?_⟩
-  -- the tail index is at least `min (p̂, 1 + ε)`, and the tail index `p̂` of the atoms is `≥ 1 + ε`
-  refine lt_of_lt_of_le ?_ (min_le_tailExpMomentIndex_expSpreadLaw hxw hx0 hmono hpos hratio
-    (c := ε) (eventually_le_exp_of_eventually_le_mul_exp hxw (A := 1)
-      (.of_forall fun n ↦ (hδexp n).trans_eq (one_mul _).symm)))
-  rw [ENNReal.ofReal_add zero_le_one hε.le, ENNReal.ofReal_one, min_eq_right htail]
-  exact ENNReal.lt_add_right ENNReal.one_ne_top (ENNReal.ofReal_pos.2 hε).ne'
-
-/-- **The two indices agree for every law exactly when the scale has no sharp rises.** For a
-scale that is nondecreasing and nonnegative on `(0, ∞)` and dominates the logarithm,
-`tailExpMomentIndex ρ w = expMomentIndex ρ w` for every probability law `ρ` on the nonnegative
-reals with all moments finite and unbounded support, `ρ (K, ∞) ≠ 0` for every `K`, if and only if
-`w` satisfies Gulisashvili's condition. These are the laws of the conjecture: an asset price at
-the maturity that is nonnegative, has all moments and makes every call worth something. Under the
-condition the indices agree without the moments and without the support
-(`tailExpMomentIndex_le_expMomentIndex`, `expMomentIndex_le_tailExpMomentIndex`); the statement
-keeps both so that the law which separates the indices of a scale with sharp rises
-(`exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises`) is of the class the
-equivalence is about. -/
-theorem forall_tailExpMomentIndex_eq_expMomentIndex_iff (hmono : MonotoneOn w (Ioi 0))
-    (hpos : ∀ u, 0 < u → 0 ≤ w u) (hw : Tendsto (fun x ↦ w x / Real.log x) atTop atTop) :
-    (∀ ρ : Measure ℝ, IsProbabilityMeasure ρ → (∀ᵐ x ∂ρ, 0 ≤ x) →
-      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) → (∀ K, ρ (Ioi K) ≠ 0) →
-      tailExpMomentIndex ρ w = expMomentIndex ρ w) ↔ HasNoSharpRises w := by
-  refine ⟨fun h ↦ ?_,
-    fun h ρ _ hρ _ _ ↦ le_antisymm ?_ (expMomentIndex_le_tailExpMomentIndex hmono hw)⟩
-  · by_contra hns
-    obtain ⟨ρ, hρ, -, hρ0, hmom, hsupp, hidx, htail⟩ :=
-      exists_expMomentIndex_lt_tailExpMomentIndex_of_not_hasNoSharpRises hmono hpos hw hns
-    exact htail.ne' ((h ρ hρ (hρ0.mono fun _ h ↦ h.le) hmom hsupp).trans hidx)
-  · exact tailExpMomentIndex_le_expMomentIndex hmono hw hρ h
 
 end MathFinLib

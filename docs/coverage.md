@@ -4245,7 +4245,7 @@ horizon, and an example of a value that is not integrable (entry
 `mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
 the atoms spread uniformly over short intervals give a law with a density and the same indices
 `1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
-`mf-tripling-scale-spread-laws`, on the module `Models/ModelFree/LargeStrike/SpreadAtoms.lean`, which has
+`mf-tripling-scale-spread-laws`, on the module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
 the general bounds for short intervals and for intervals of a width bounded below); the statement
 of record is now for the law with a density, and says that the scale violates (57). The law at
 the maturity and the positive calls of a value revealed at an independent time are lemmas of
@@ -4355,7 +4355,7 @@ for the start and the sign of the revealed asset.
   asset starts at its initial price in every scenario and has that law at `T`, and in which an
   implied volatility exists at large strikes; the statement asserts that they exist, and that
   the scale violates (57).
-- **`mf-tripling-scale-spread-laws`** (MathFinLib/Models/ModelFree/LargeStrike/SpreadAtoms.lean,
+- **`mf-tripling-scale-spread-laws`** (MathFinLib/Probability/Laws/ExpMoment/SpreadAtoms.lean,
   TriplingScale.lean): the gap between the indices does not need atoms. `expSpreadLaw w x δ`
   spreads the mass `exp(−w(x_n))` of each atom of `expAtomLaw w x` uniformly over the interval
   `(x_n, x_n + δ_n]`, which gives a law with a density

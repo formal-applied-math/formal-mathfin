@@ -12,7 +12,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.LocallyFinite
 public import Mathlib.Topology.Order.AtTopBotIxx
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
-public import MathFinLib.Models.ModelFree.LargeStrike.SpreadAtoms
+public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 
 /-!
 # A law whose two exponential-moment indices differ
@@ -45,7 +45,8 @@ its exponential-moment index is still `1`, while for `c ≥ 0` its tail index is
 (`TriplingScale.tailExpMomentIndex_spreadLaw`). At `c = 2` the interval is as short as the
 stretch that holds the ramp below the atom, and the indices are `1` and `3` as for the atoms; at
 `c = 0` the intervals are the half cells `(n + 1, n + 3/2]` and both indices are `1`; in between
-the tail index is `1 + c`. The general statements are in `SpreadAtoms.lean`.
+the tail index is `1 + c`. The general statements are in
+`Probability/Laws/ExpMoment/SpreadAtoms.lean`.
 
 ## Main definitions
 

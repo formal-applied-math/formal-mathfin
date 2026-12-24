@@ -47,7 +47,7 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Sh
 and, for the tripling scale, `Models/ModelFree/LargeStrike/TriplingScale.lean`). It is the
 mixture law `expMixtureLaw w x κ`, masses proportional to `exp (−w (x n))` on a family `κ` of
 measures, for the Dirac masses at the points;
-`Models/ModelFree/LargeStrike/SpreadAtoms.lean` takes the uniform laws on intervals.
+`SpreadAtoms.lean` takes the uniform laws on intervals.
 
 ## Main definitions
 
