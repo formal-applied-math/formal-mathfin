@@ -307,18 +307,6 @@ theorem exists_subseq_tendstoUniformlyOn_localItoMod {κ : Type*} [Finite κ]
 
 /-! ### Square integrable integrands -/
 
-/-- The `L²` Itô integral has mean zero. -/
-private theorem integral_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∫ ω, CommonProcessGeneral.itoProcessCLM hB T T φ ω ∂μ = 0 := by
-  have h := (CommonProcessGeneral.itoProcess_martingale hB T φ).setIntegral_eq (zero_le (a := T))
-    MeasurableSet.univ
-  rw [setIntegral_univ, setIntegral_univ,
-    integral_congr_ae (CommonProcessGeneral.itoProcess_ae_eq hB T φ 0),
-    integral_congr_ae (CommonProcessGeneral.itoProcess_ae_eq hB T φ T),
-    CommonProcessGeneral.itoProcessCLM_zero_time, integral_congr_ae (Lp.coeFn_zero ℝ 2 μ)] at h
-  simpa using h.symm
-
 /-- For an integrand in `L²(dt ⊗ P)` the local integral at the horizon is the `L²` integral. -/
 theorem localItoMod_ae_eq_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
@@ -341,7 +329,7 @@ theorem integral_localItoMod_eq_zero (hB : IsFilteredPreBrownian B ℱ μ)
     (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∫ ω, localItoMod hB hσ T ω ∂μ = 0 :=
   (integral_congr_ae (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h)).trans
-    (integral_itoProcessCLM hB _)
+    (CommonProcessGeneral.integral_itoProcessCLM hB T T _)
 
 /-- Let finitely many sequences of integrands, each with its own driver, be dominated by elements of
 `L²(dt ⊗ P)` and converge for almost every path and time. Then the sums of their integrals converge
@@ -370,7 +358,7 @@ theorem exists_subseq_tendsto_sum_localItoMod {κ : Type*} [Fintype κ]
   refine ⟨⇑(∑ k, Φ k ((h₀ k).toLp _)), (Lp.memLp _).integrable one_le_two, ?_, ns, hns, ?_⟩
   · rw [integral_congr_ae (hsum _),
       integral_finsetSum _ fun k _ ↦ (Lp.memLp _).integrable one_le_two]
-    exact Finset.sum_eq_zero fun k _ ↦ integral_itoProcessCLM (hW k) _
+    exact Finset.sum_eq_zero fun k _ ↦ CommonProcessGeneral.integral_itoProcessCLM (hW k) T T _
   · filter_upwards [hae, ae_all_iff.2 fun n ↦ hsum fun k ↦ Φ k ((h k n).toLp _),
       ae_all_iff.2 fun k ↦ ae_all_iff.2 fun n ↦
         localItoMod_ae_eq_itoProcessCLM (hW k) (hWc k) (hσ k n) (h k n)] with ω h1 h2 h3
