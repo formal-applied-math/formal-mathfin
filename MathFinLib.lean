@@ -1552,6 +1552,8 @@ public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture
 public import MathFinLib.Risk.Credit.CreditMetrics
 public import MathFinLib.Risk.Credit.VasicekIRB
+-- The density and the mode of the large-pool loss
+public import MathFinLib.Risk.Credit.VasicekLossDensity
 -- The market-value loss of rating migrations at a shorter horizon (Vasicek 2002)
 public import MathFinLib.Risk.Credit.MigrationLoss
 public import MathFinLib.Risk.Credit.FinitePool

@@ -6549,6 +6549,50 @@ Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_oneFactorPD_le
 
+/-- info: 'MathFinLib.hasDerivAt_measureReal_oneFactorPD_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_measureReal_oneFactorPD_le
+
+/-- info: 'MathFinLib.map_oneFactorPD_eq_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.map_oneFactorPD_eq_withDensity
+
+/-- info: 'MathFinLib.largePoolLossDensity_eq_exp_sub_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.largePoolLossDensity_eq_exp_sub_sq
+
+/-- info: 'MathFinLib.largePoolLossDensity_lt_mode' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.largePoolLossDensity_lt_mode
+
+/-- info: 'MathFinLib.strictMonoOn_largePoolLossDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictMonoOn_largePoolLossDensity
+
+/-- info: 'MathFinLib.strictAntiOn_largePoolLossDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictAntiOn_largePoolLossDensity
+
+/-- info: 'MathFinLib.strictAntiOn_largePoolLossDensity_of_half_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictAntiOn_largePoolLossDensity_of_half_lt
+
+/-- info: 'MathFinLib.strictMonoOn_largePoolLossDensity_of_half_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictMonoOn_largePoolLossDensity_of_half_lt
+
+/-- info: 'MathFinLib.largePoolLossDensity_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.largePoolLossDensity_half
+
+/-- info: 'MathFinLib.strictAntiOn_largePoolLossDensity_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictAntiOn_largePoolLossDensity_half
+
+/-- info: 'MathFinLib.strictMonoOn_largePoolLossDensity_half' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.strictMonoOn_largePoolLossDensity_half
+
 /-! ### The Brownian family; the two-process Itô formula (#702, #48)
 
 `IsBrownianFamily` is a family of Brownian motions on one filtration, independent with jointly
