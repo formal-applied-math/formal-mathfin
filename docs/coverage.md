@@ -2160,21 +2160,22 @@ One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), with
 `MathFinLib/Models/Forwards/FxForwardMarket.lean` (Bagaria, *Notes on Fixed Income Derivative
 Pricing*, ch. 17, Calculation 17.1, eqs. (17.1)–(17.3); Hull, *Options, Futures, and Other
 Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Volga methods applied to
-FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)).
+FX derivatives*, arXiv:0904.1074, §5.1, eq. (35)).
 
 `Market.price_forward_eq_zero_iff` (`MathFinLib/Pricing/Market.lean`) holds in any market whose
-deflator and deflated asset are integrable: the forward on an asset is worth zero exactly when
-the forward price is the price of the delivered asset divided by the price of the zero-coupon
-bond. For an exchange rate the delivered asset is the foreign bond converted at spot, so the
-ratio is `X₀·P_f/P_d`, at any bond prices. `market_covered_interest_parity` is the case of
-deterministic rates. The same identification for the inflation index is
-`jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
+deflator and deflated asset are integrable and whose zero-coupon bond has a nonzero price: the
+forward on an asset is worth zero exactly when the forward price is the price of the delivered
+asset divided by the price of the zero-coupon bond. For an exchange rate the delivered asset is one
+unit of foreign currency. Its price today is `X₀·P_f`, the foreign bond converted at spot, so the
+ratio is `X₀·P_f/P_d`. `market_covered_interest_parity` is the case of a finite state space with the
+two bond prices written as `e^{−r_d T}` and `e^{−r_f T}`. The same identification for the inflation
+index is `jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
 
 `market_fx_drift_eq_rate_differential` takes a domestic money-market numéraire, a lognormal spot
-under the pricing measure, and the price `X₀·e^{−r_f t}` of the claim delivering the spot. The
-lognormal drift is then `r_d − r_f`, which `uncovered_interest_parity` assumes, and the expected
-spot is `fxForward`. Lognormality is a hypothesis, and no stochastic differential equation is
-stated: the drift is the parameter `μ` of the law of the spot at one date.
+under the law `Q` used for pricing, and the price `X₀·e^{−r_f t}` of the claim delivering the
+spot. The lognormal drift is then `r_d − r_f`, which `uncovered_interest_parity` assumes, and the
+expected spot is `fxForward`. Lognormality is a hypothesis, and no stochastic differential equation
+is stated: the drift is the parameter `μ` of the law of the spot at one date.
 
 ### One theorem per idea: hedged risk, law invariance, numéraires, swaptions (2026-12-22)
 
@@ -8887,14 +8888,15 @@ variance integrals as closed forms, both from one induction over the breakpoints
 `gsrKernelN_integral_sq_Ioc_eq` and `gsrShortKernelN_integral_sq_eq` are its instances), the bond
 price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
 bond put (`value_bondPut_gsrN`, for positive breakpoints and a nonzero first piece). Breakpoints
-beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one breakpoint the n-piece volatility, kernels, variances,
-integrated rate and short rate are proved equal to the two-piece ones of `GSRPiecewiseVol.lean`
-and `GSRBondPriceAt.lean` (among them `gsrBondVN_two`, `gsrShortRateVN_two`,
-`gsrIntegratedRateN_two`); no such equality is stated for the bond-price coefficient.
+beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one
+breakpoint `T*` the n-piece volatility, kernels, variances, integrated rate and short rate are
+proved equal to the two-piece ones of `GSRPiecewiseVol.lean` and `GSRBondPriceAt.lean`. The bond
+variance needs `T* ≤ T` (`gsrBondVN_two`) and the short-rate variance `0 ≤ T*` and `0 ≤ t`
+(`gsrShortRateVN_two`). No such equality is stated for the bond-price coefficient.
 
-Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and `gsrIntegratedRateN`
-are defined by their Wiener representations; that they solve the short-rate SDE, and the integral
-relation between them, are cited, not proved. The corpus counts
+Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and
+`gsrIntegratedRateN` are defined by their Wiener representations; that they solve the short-rate
+SDE, and the integral relation between them, are cited, not proved. The corpus counts
 move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
 
 ### Martingales import decoupling (2026-12-14)
