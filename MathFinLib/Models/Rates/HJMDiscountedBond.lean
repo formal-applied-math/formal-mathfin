@@ -239,7 +239,7 @@ theorem martingale_discountedBond (hT : T ≤ H)
   have hv := h.isStronglyPredictable_discountedBondVol hT
   have hL : MemLp (Function.uncurry fun t ω ↦ -M.starVol t T ω * M.discountedBond t T ω) 2
       (trimMeasureT (μ := μ) T (natFiltration hBm)) := by
-    refine memLp_uncurry_trimMeasure_of_integral_sq_le hBm hv T
+    refine ItoIntegralLocalised.memLp_uncurry_trimMeasure_of_integral_sq_le hBm hv T
       (C ^ 2 * (M.bond 0 T ω₀ ^ 2 * Real.exp (C ^ 2 * T))) fun s hs ↦ ?_
     obtain ⟨hi, hb⟩ := h.integral_sq_discountedBond_le hT hcond hC ω₀ hs.2
     have hle (ω : Ω) : (-M.starVol s T ω * M.discountedBond s T ω) ^ 2
