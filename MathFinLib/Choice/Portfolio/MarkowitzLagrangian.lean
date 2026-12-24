@@ -10,6 +10,7 @@ public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import MathFinLib.Choice.Portfolio.CovariancePSD
 public import MathFinLib.Choice.Portfolio.Markowitz
 public import MathFinLib.Choice.Portfolio.TangentPortfolio
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
 # N-asset Markowitz from constrained-variance Lagrangian (first principles)
@@ -81,6 +82,8 @@ that polynomial in `t` (no derivative statement is proved).
   minimum-variance portfolio by its covariance with the assets.
 * `isMin_iff_eq_two_fund`, `isMinOn_variance_iff_eq_two_fund`: the two-fund theorem. For a positive
   definite covariance matrix the minimum-variance portfolios are the mixes of any two of them.
+* `exists_isMinOn_variance`: such portfolios exist at every expected return, when two assets have
+  different expected returns.
 * `isTangentPortfolioN_covariance_and_variance_le`: the tangent-portfolio theorem for random
   returns, from `variance_le_of_lagrangian_FOC`.
 * `posSemidef_covariance`, `variance_le_of_lagrangian_FOC`: the same for the covariance
@@ -340,6 +343,71 @@ lemma eq_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) {μ w v : �
   rw [star_trivial, hzero] at hpos
   exact hpos.false
 
+/-- For a positive definite `Σ` and two assets with different expected returns, some fully invested
+portfolio with the expected return `m` satisfies the Lagrangian FOC. With `Σp = 1` and `Σq = μ` it
+is the mix `((c − b m) p + (a m − b) q) / (a c − b²)`, where `a = p ⬝ 1`, `b = p ⬝ μ` and
+`c = q ⬝ μ`. -/
+theorem exists_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) {μ : ι → ℝ} {i j : ι}
+    (hμ : μ i ≠ μ j) (m : ℝ) :
+    ∃ w : ι → ℝ, ∑ k, w k = 1 ∧ w ⬝ᵥ μ = m ∧ ∃ l₁ l₂ : ℝ, ∀ k, (Sg *ᵥ w) k = l₁ + l₂ * μ k := by
+  have hsurj (u : ι → ℝ) : ∃ v, Sg *ᵥ v = u :=
+    LinearMap.injective_iff_surjective.1 (f := Sg.mulVecLin) hSg.mulVec_injective u
+  have hpos (v : ι → ℝ) (hv : Sg *ᵥ v ≠ 0) : 0 < v ⬝ᵥ (Sg *ᵥ v) := by
+    simpa only [star_trivial] using
+      hSg.dotProduct_mulVec_pos (x := v) fun h ↦ hv (by rw [h, mulVec_zero])
+  obtain ⟨p, hp⟩ := hsurj 1
+  obtain ⟨q, hq⟩ := hsurj μ
+  obtain ⟨a, hpa⟩ : ∃ a, p ⬝ᵥ (1 : ι → ℝ) = a := ⟨_, rfl⟩
+  obtain ⟨b, hpb⟩ : ∃ b, p ⬝ᵥ μ = b := ⟨_, rfl⟩
+  obtain ⟨c, hqc⟩ : ∃ c, q ⬝ᵥ μ = c := ⟨_, rfl⟩
+  have hqb : q ⬝ᵥ (1 : ι → ℝ) = b := by
+    have h := (isHermitian_iff_isSymm.mp hSg.isHermitian).dotProduct_mulVec_comm (x := q) (y := p)
+    rwa [hp, hq, hpb] at h
+  have ha : 0 < a := by
+    have h := hpos p (by rw [hp]; exact fun h ↦ one_ne_zero (congr_fun h i))
+    rwa [hp, hpa] at h
+  have hD : 0 < a * c - b ^ 2 := by
+    have hv : Sg *ᵥ (a • q - b • p) = a • μ - b • (1 : ι → ℝ) := by
+      rw [mulVec_sub, mulVec_smul, mulVec_smul, hp, hq]
+    have hk (h : a • μ - b • (1 : ι → ℝ) = 0) (k : ι) : a * μ k = b := by
+      simpa [sub_eq_zero] using congr_fun h k
+    have h := hpos (a • q - b • p) (by
+      rw [hv]
+      exact fun h ↦ hμ (mul_left_cancel₀ ha.ne' ((hk h i).trans (hk h j).symm)))
+    have e : (a • q - b • p) ⬝ᵥ (a • μ - b • (1 : ι → ℝ)) = a * (a * c - b ^ 2) := by
+      simp only [sub_dotProduct, dotProduct_sub, smul_dotProduct, dotProduct_smul, smul_eq_mul, hpa,
+        hpb, hqb, hqc]
+      ring
+    rw [hv, e] at h
+    exact (mul_pos_iff_of_pos_left ha).1 h
+  refine ⟨((c - b * m) / (a * c - b ^ 2)) • p + ((a * m - b) / (a * c - b ^ 2)) • q,
+    (dotProduct_one _).symm.trans ?_, ?_, (c - b * m) / (a * c - b ^ 2),
+    (a * m - b) / (a * c - b ^ 2), fun k ↦ ?_⟩
+  · rw [add_dotProduct, smul_dotProduct, smul_dotProduct, hpa, hqb, smul_eq_mul, smul_eq_mul,
+      div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hD.ne']
+    ring
+  · rw [add_dotProduct, smul_dotProduct, smul_dotProduct, hpb, hqc, smul_eq_mul, smul_eq_mul,
+      div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hD.ne']
+    ring
+  · simp only [mulVec_add, mulVec_smul, hp, hq, Pi.add_apply, Pi.smul_apply, Pi.one_apply,
+      smul_eq_mul, mul_one]
+
+/-- **A portfolio of least variance exists at every expected return.** Let the covariance matrix of
+the square-integrable returns `R` be positive definite, and let two assets have different expected
+returns. Then for each `m` some fully invested portfolio with the expected return `m` minimises the
+variance among all of them. -/
+theorem exists_isMinOn_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    (hcov : (Matrix.of fun i j ↦ cov[R i, R j; P]).PosDef) {i j : ι} (hμ : P[R i] ≠ P[R j])
+    (m : ℝ) :
+    ∃ w : ι → ℝ, (∑ i, w i = 1 ∧ w ⬝ᵥ (fun i ↦ P[R i]) = m) ∧
+      IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])
+        {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m} w := by
+  obtain ⟨w, h₁, h₂, _, _, h⟩ := exists_lagrangian_FOC hcov (μ := fun i ↦ P[R i]) hμ m
+  refine ⟨w, ⟨h₁, h₂⟩, ?_⟩
+  simp only [isMinOn_iff, Set.mem_ofPred_eq, and_imp]
+  exact fun v hv₁ hvμ ↦ variance_le_of_lagrangian_FOC R hR h₁ h₂ h hv₁ hvμ
+
 /-- **The two-fund theorem.** Let `Σ` be positive definite, and let `w₁` and `w₂` have the least
 variance among the fully invested portfolios with expected returns `m₁ ≠ m₂`. Then the portfolio of
 least variance at any other expected return `m` is the mix of these two funds with weight
@@ -383,7 +451,8 @@ theorem isMin_iff_eq_two_fund {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) {μ w₁
 returns `R` be positive definite, and let `w₁` and `w₂` minimise the variance of the portfolio
 return over the fully invested portfolios with expected returns `m₁ ≠ m₂`. Then the minimiser at
 any expected return `m` is the mix of these two funds with weight `(m − m₁) / (m₂ − m₁)` in the
-second. -/
+second. The two funds exist when two assets have different expected returns
+(`exists_isMinOn_variance`). -/
 theorem isMinOn_variance_iff_eq_two_fund {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
     (hcov : (Matrix.of fun i j ↦ cov[R i, R j; P]).PosDef) {w₁ w₂ : ι → ℝ} {m₁ m₂ : ℝ}

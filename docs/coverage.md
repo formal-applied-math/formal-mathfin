@@ -7558,8 +7558,7 @@ tagged).
 > is numéraire-invariant: with `Q^N = Q.withDensity((N_T·B₀)/(N₀·B_T))`, every terminal claim `X`
 > satisfies `N₀·𝔼^{Q^N}[X/N_T] = B₀·𝔼^Q[X/B_T]` — a pure measure-transport identity plus cancellation
 > of `N_T`, needing **no integrability hypothesis**. The backbone is **consumed**, not orphaned:
-> `StockNumeraire.stockNumeraireMeasure_eq_numeraireMeasure` exhibits the BS stock numéraire as the
-> instance `B_T = e^{rT}`, `B₀ = 1`, `N = S`, and `ExchangeOption.exchangeOption_numeraire_price` (entry
+> `ExchangeOption.exchangeOption_numeraire_price` (entry
 > `mf-exchange-numeraire`, **`full`**) exhibits Margrabe's `S²`-numéraire valuation as the instance
 > `X =` exchange payoff, `N = S²`. (2) `Choice/Performance/KellyNumeraire.kellyNumeraire_isRiskNeutral` (entry
 > `mf-kelly-numeraire-emm`, **`full`**) delivers the martingale half of the *numéraire-portfolio ⟹ EMM*

@@ -27,6 +27,8 @@ Continuity at expiry is inherited from the continuous contract in the regime `0 
 * [R. Martin, *Hypertranscendence of the American put exercise
   boundary*][MartinAmericanPutHypertranscendence]
   supplies the boundary analyticity used here.
+* [R. Martin, *Log-convexity of the exercise boundary of an American put
+  option*][MartinAmericanPutConvexity]
 
 ## Tags
 
@@ -55,8 +57,8 @@ theorem normalizedExistence : NormalizedExistenceClaim :=
   fun k hk ↦ ⟨canonicalPrice k 0, canonicalLogBoundary k 0,
     canonicalPrice_dividendPutSolution hk le_rfl hk.le⟩
 
-/-- For `0 ≤ q ≤ r` the exercise boundary of the American put has a positive second derivative at
-each positive time to expiry. The boundary is analytic there, so this is its curvature. -/
+/-- For `0 < r`, `0 ≤ q ≤ r`, `0 < K` and `0 < σ` the exercise boundary of the American put has a
+positive second derivative in the time to expiry, at each positive time. -/
 theorem deriv_deriv_brownianUsualExerciseBoundary_pos {K r q σ : ℝ}
     (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hqr : q ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
     0 < deriv (deriv fun s : ℝ ↦ brownianUsualExerciseBoundary K r q σ s.toNNReal) τ :=

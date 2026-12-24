@@ -39,8 +39,9 @@ of `a X + b` are `a` times those of `X`, plus `b`, in closed form
 `gaussianCVaR_monotone_mean`, `joint_stdev_le`, `gaussianVaR_subadditive` and
 `gaussianCVaR_subadditive` are identities and inequalities about the two real functions `μ + σ z`
 and `μ + σ ϕ(z)/(1 − α)` on all real parameters, including `σ < 0` and `α ≥ 1`, where neither is
-the risk measure of any law. They stay as parameter algebra for that reason. Monotonicity in the mean
-orders the parameters at equal volatility, not random variables, so it keeps its parameter form.
+the risk measure of any law. They stay as parameter algebra for that reason. Monotonicity in the
+mean orders the parameters at equal volatility, not random variables, so it keeps its parameter
+form.
 In `gaussianVaR_subadditive` and `gaussianCVaR_subadditive` the correlation `ρ` is a free parameter;
 `valueAtRisk_add_le_of_hasGaussianLaw` and `gaussianCVaR_sd_add_le` are the statements at the
 correlation a pair actually has.

@@ -272,3 +272,11 @@ definitions of its own any more.
 | `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
 | `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
 | Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
+
+### Corpus entries that were removed
+
+| Entry | Now |
+|---|---|
+| `mf-gaussian-var-translation-law`, `mf-gaussian-var-pos-homog-law`, `mf-gaussian-es-translation-law`, `mf-gaussian-es-pos-homog-law` | `mf-gaussian-var-affine`, `mf-gaussian-cvar-affine`: one affine rule for each risk measure. |
+| `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
+| `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |
