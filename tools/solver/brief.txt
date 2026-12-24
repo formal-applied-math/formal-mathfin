@@ -27,6 +27,8 @@ Work in this order.
    - a worked use in MathFinLibExamples/Applications/, importing only MathFinLib, that answers a second
      question, listed in MathFinLibExamples.lean, with every section of the module doc standard.
    Cite only works already in docs/references.bib: without a network you cannot check a new one.
+   Cite each for what it holds, never as a stand-in. When the source the issue names is not there, leave it uncited
+   and name it, with its chapter, under `Missing source` in REPORT.md. The maintainer adds it.
    New Lean files carry CONTRIBUTOR on the copyright and the Authors line. Never credit an AI. Leave generated files
    alone (verification_ledger.json, AxiomAuditGen.lean, blueprint.md, blueprint_nodes.json, formalization.yaml,
    taxonomy.toml). The verifier writes them. Never edit tools, tests, ratchet.json, CI or pins.
