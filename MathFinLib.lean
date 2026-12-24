@@ -540,6 +540,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.RightContinuousF
 public import MathFinLib.Probability.Martingales.Semimartingale.ProgressiveDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
 -- change of measure for processes with jumps, predictable densities
+public import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
@@ -741,6 +742,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.WealthClosed
 public import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 public import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 public import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
+public import MathFinLib.Pricing.MarketPriceOfRisk
 public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
