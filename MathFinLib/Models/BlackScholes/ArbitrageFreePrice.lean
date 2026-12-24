@@ -76,7 +76,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
         claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM hB T hBm vol ψ ω} = C ∧
       ∃ ψ, replicates ψ ∧
         (⇑ψ =ᵐ[bracketMeasure T hBm vol]
-          fun z ↦ hedgeDelta K r σ S_0 T (girsanovDriver W θ H) z.1 z.2) ∧
+          fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ (girsanovDriver W θ H) ()) z.1 z.2) ∧
         ∀ ψ', replicates ψ' → ψ' = ψ := by
   intro θ Q₀ hB hBm vol M call claim C replicates
   have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H

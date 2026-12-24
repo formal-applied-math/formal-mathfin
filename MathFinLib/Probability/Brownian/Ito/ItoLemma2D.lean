@@ -93,6 +93,13 @@ Evaluated at `x = B_t`, this is geometric Brownian motion. -/
 noncomputable def gbmValue (S₀ μ σ t x : ℝ) : ℝ :=
   S₀ * Real.exp ((μ - σ ^ 2 / 2) * t + σ * x)
 
+/-- Discounting at the rate `r` lowers the drift by `r`. -/
+theorem exp_neg_mul_gbmValue (S₀ μ r σ t x : ℝ) :
+    Real.exp (-r * t) * gbmValue S₀ μ σ t x = gbmValue S₀ (μ - r) σ t x := by
+  unfold gbmValue
+  rw [mul_left_comm, ← Real.exp_add]
+  exact congrArg (fun y ↦ S₀ * Real.exp y) (by ring)
+
 /-- **Space partial** `∂_x S = σ · S` — genuine `HasDerivAt`, via the
 `Real.exp` chain rule on the affine exponent. -/
 lemma hasDerivAt_gbmValue_space (S₀ μ σ t x : ℝ) :

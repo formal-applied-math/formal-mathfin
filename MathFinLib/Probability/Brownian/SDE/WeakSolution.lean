@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoMaximal
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 
 /-!
@@ -272,14 +273,9 @@ theorem isStronglyPredictable_comp {E : Type*} [NormedAddCommGroup E] [Measurabl
     [BorelSpace E] [SecondCountableTopology E] {f : ℝ≥0 → (ι → ℝ) → E}
     (hf : Measurable (Function.uncurry f)) (hX : StronglyAdapted ℱ X)
     (hXc : ∀ ω, Continuous fun t ↦ X t ω) :
-    IsStronglyPredictable ℱ fun t ω ↦ f t (X t ω) := by
-  have h1 : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ t :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
-      fun _ _ ↦ continuous_id.continuousWithinAt
-  have h2 : IsStronglyPredictable ℱ X :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous hX
-      fun ω _ ↦ (hXc ω).continuousWithinAt
-  exact (hf.comp (h1.measurable.prodMk h2.measurable)).stronglyMeasurable
+    IsStronglyPredictable ℱ fun t ω ↦ f t (X t ω) :=
+  IsStronglyPredictable.comp_time (StronglyAdapted.isStronglyPredictable_of_leftContinuous hX
+    fun ω _ ↦ (hXc ω).continuousWithinAt) hf
 
 omit [Finite ι] in
 /-- A coefficient that is bounded along a path on `[0, T]` is integrable in time there. -/

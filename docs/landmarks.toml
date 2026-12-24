@@ -89,7 +89,7 @@ by this theorem."""
 also = [
   "MathFinLib.FilteredIto.SDEPathwiseUniqueOn.sdeUniqueInLawOn",
   "MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE",
-  "MathFinLib.Contracts.BlackScholes.pathAssets_solves_sde",
+  "MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution",
 ]
 
 [[landmark]]
@@ -203,25 +203,26 @@ scope = """This is the Gaussian-integral form of Feynman–Kac; no stochastic di
 equation enters."""
 
 [[landmark]]
-decl = "MathFinLib.bs_delta_hedge_replication"
+decl = "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing"
 title = "Black–Scholes delta hedge"
-summary = """e^{−rt}·C(t,S_t) = C(0,S₀) + ∫₀ᵗ Δ σ e^{−rs} S_s dB_s almost surely, for all \
-t ≤ T' < T."""
-scope = """The displayed identity holds up to any earlier date. The stock integral theorem \
-identifies the terminal replicating holding with delta almost everywhere for the discounted \
-stock's bracket measure. A separate admissible trading limit in the physical market tracks \
-the discounted call formula at all dates before maturity and delivers the discounted payoff. \
-The proof does not identify that limiting sequence with sampled delta hedges. Under the \
-risk-neutral law the delta hedge sampled on a uniform grid is treated separately, with mean \
-square error of order 1/n (`callGridLoss_secondMoment`)."""
+summary = """Φ(d₁(S_t, T−t)) shares and the rest of the call price in the bank account are \
+self-financing on the whole of [0,T], the maturity included, where they are worth (S_T − K)⁺. The \
+stock may have any constant drift."""
+scope = """Constant volatility and rate, one stock, a filtration that contains the null sets at \
+time zero. The stock integral theorem identifies the terminal replicating holding with delta almost \
+everywhere for the discounted stock's bracket measure. A separate admissible trading limit in the \
+physical market tracks the discounted call formula at all dates before maturity and delivers the \
+discounted payoff. The proof does not identify that limiting sequence with sampled delta hedges. \
+Under the risk-neutral law the delta hedge sampled on a uniform grid is treated separately, with \
+mean square error of order 1/n (`callGridLoss_secondMoment`)."""
 also = [
+  "MathFinLib.hasItoDifferential_discounted_bsCallPrice",
   "MathFinLib.Contracts.BlackScholes.europeanCall_deltaHedge",
-  "MathFinLib.Contracts.BlackScholes.europeanCall_selfFinancing",
   "MathFinLib.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta",
   "MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall",
   "MathFinLib.Contracts.BlackScholes.priceAt_europeanCall_of_isPricingMeasure",
   "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
-  "MathFinLib.tendsto_bsCallFormula_gbm_payoff",
+  "MathFinLib.tendsto_bsCallPrice_payoff",
 ]
 
 [[landmark]]

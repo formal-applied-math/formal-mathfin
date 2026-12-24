@@ -106,6 +106,28 @@ theorem integrable_bsPutPrice_pathPV (K r σ S τ : ℝ) :
     Payoff.eval, scenarioAt, assets] using
       integrable_bsPut_payoff HasLaw.id S K r σ τ.toNNReal
 
+/-- The call price as a Gaussian integral of the discounted payoff. -/
+theorem bsCallPrice_eq_integral (K r σ S τ : ℝ) :
+    bsCallPrice K r σ S τ = ∫ z, Real.exp (-r * τ.toNNReal)
+      * max (bsTerminal S r σ τ.toNNReal z - K) 0 ∂(gaussianReal 0 1) := by
+  simp only [bsCallPrice, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
+    scenarioAt, assets, id_eq]
+
+/-- A call is never worth less than zero. -/
+theorem bsCallPrice_nonneg (K r σ S τ : ℝ) : 0 ≤ bsCallPrice K r σ S τ := by
+  rw [bsCallPrice_eq_integral]
+  exact integral_nonneg fun z ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+
+/-- The call price is jointly measurable in the spot and the time to maturity. -/
+theorem measurable_bsCallPrice (K r σ : ℝ) :
+    Measurable fun p : ℝ × ℝ ↦ bsCallPrice K r σ p.1 p.2 := by
+  have h : Measurable fun q : (ℝ × ℝ) × ℝ ↦ Real.exp (-r * q.1.2.toNNReal)
+      * max (bsTerminal q.1.1 r σ q.1.2.toNNReal q.2 - K) 0 := by
+    unfold bsTerminal
+    fun_prop
+  simpa only [bsCallPrice_eq_integral] using
+    (h.stronglyMeasurable.integral_prod_right' (ν := gaussianReal 0 1)).measurable
+
 /-- For positive spot, strike, volatility and maturity, the call's value is the closed form. -/
 theorem bsCallPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hτ : 0 < τ) : bsCallPrice K r σ S τ = bsCallFormula K r σ S τ := by

@@ -131,7 +131,7 @@ and statements and are the case of one driver.
 
 | Earlier API | Current API |
 |---|---|
-| `HJM.hoLeeZeroVolMarket`, `HJM.hoLeeZeroVolItoMarket` | `HJM.HJMModel.IsRegular.bondMarket` and `bondItoMarket`, for any volatility of a regular model. |
+| `HJM.hoLeeZeroVolMarket`, `HJM.hoLeeZeroVolItoMarket` | `HJM.HJMModel.IsRegular.bondMarket`, for any volatility of a regular model. Its prices are Itô processes by `hasItoDifferential_bond` and `hasItoDifferential_bankAccount`. |
 | `HJM.hoLee_zeroVol_bond_financed` | `HJM.hoLee_bond_financed` |
 | `HJM.hoLee_zeroVol_rate`, `hoLee_zeroVol_bank`, `hoLee_zeroVol_bond`, `hoLee_zeroVol_bond_eq_bank` | Removed with the zero-volatility market. |
 | `DCF.discountDenom_zero_add_mul` | `DCF.discountDenom_mul_consecutive` at `0 ≤ t ≤ t + n`, with the sides swapped. |
@@ -189,6 +189,7 @@ keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate the two. Al
 | `CommonStopping.stochInterval_eq_iInter` | Removed. `stochIcc` is predictable by `MathFinLib.measurableSet_stochIcc_zero`. |
 | `CommonIto.exists_isStop_abs_le` | `CommonStopping.exists_isStop_norm_le`, for a process with values in a normed space |
 | `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for a predictable integrand that is locally bounded. The first asks that it is square integrable in time on every path, and needs no complete filtration. The second is for every version `v` of `σ` with that property; for `σ` itself pass `v = σ`. |
+| `MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`, `isLocalMartingale_localItoProcess_iff_ae_prod`, `exists_decomposed_version_localItoProcess`, `MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, `ae_forall_Ioc_eq_zero_iff_ae_prod` | `MathFinLib.HasItoDifferential.isLocalMartingale_iff` and `exists_isLocalMartingale`, for any drift that is integrable in time. The drift vanishes for almost every time along almost every path; the form with the product measure is not restated. |
 | `MathFinLib.monotone_setIntegral_Ioc`, `MathFinLib.locallyBoundedVariationOn_driftPath_comp` | Same names, for a rate that is integrable on each interval `(0, τ t]`, with a monotone clock `τ`. |
 
 ### One theory of stochastic differential equations
@@ -327,6 +328,68 @@ no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for 
 | `measurable_count_comap` | Removed. `IsArrivalCount.indepFun` gives the independence it was used for. |
 | `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability, for a time `τ` that is almost surely the first arrival. |
 
+### One notion of a self-financing portfolio
+
+A portfolio is self-financing if its value is an Itô process whose differential is the sum of the
+holdings times the differentials of the prices (`ContinuousMarket.IsSelfFinancingPortfolio`).
+`IsSelfFinancing M hB T φ ψ` is the case of a market `M` with holdings `φ i` of its assets and `ψ`
+units of its numéraire, for a finite Brownian family `hB` on any filtration. The market for one stock and
+a bank account with Lebesgue and Brownian coefficients is gone. Holdings are indexed by the assets, so
+a holding `φ` of one stock is `fun _ ↦ φ`. Names without a prefix are in `MathFinLib.ContinuousMarket`.
+
+| Earlier API | Current API |
+|---|---|
+| `ItoMarket`, `stockGain`, `bankGain` | Removed. The prices of a market are Itô processes by hypotheses `HasItoDifferential`. |
+| `IsSelfFinancing D φ ψ` | `IsSelfFinancing M hB T (fun _ ↦ φ) ψ`. The integrability is asked of the gain of the whole portfolio. |
+| `portfolioValue M φ ψ`, `Admissible M T φ ψ` | Same names, with one holding for each asset. |
+| `SimpleStrategy.isSelfFinancing` | Same name, for any numéraire that is an Itô process. |
+| `SimpleStrategy.shares_predictable`, `bankUnits_predictable`, `afterFactor` lemmas `integrate_afterFactor`, `integral_afterFactor` | Removed. A position opened at a date has the differential `HasItoDifferential.mul_sub_min`. |
+| `ItoFormulaAdapted.exp_eq_one_add_driftPath` | `ItoIntegralL2.exp_mul_eq_one_add_setIntegral_Ioc` |
+| `ItoFormulaAdapted.integrableOn_Ioc_of_continuousOn` | `ItoIntegralL2.integrableOn_Ioc_of_continuousOn` |
+
+### The Black–Scholes hedge up to the maturity
+
+The delta hedge is a statement about Itô differentials on the closed interval `[0, T]`, for a stock with
+any drift. The statements on `[0, T']` for `T' < T` and the separate settlement at the expiry are
+gone. The holdings are functions of the path `S` of the stock. Names without a prefix are in
+`MathFinLib.Contracts.BlackScholes`.
+
+| Earlier API | Current API |
+|---|---|
+| `MathFinLib.bs_delta_hedge_replication`, `MathFinLib.bsCallPrice_delta_hedge_replication` | `MathFinLib.hasItoDifferential_discounted_bsCallPrice`, for any positive price with constant volatility. |
+| `europeanCall_deltaHedge`, `tendsto_hedge_europeanCall_payoff` | `europeanCall_deltaHedge`: the initial value, the differential on `[0, T]` and the payoff at `T`. |
+| `europeanCall_selfFinancing` | `MathFinLib.hasItoDifferential_bsCallPrice` |
+| `europeanCall_isSelfFinancing` | Same name, up to and including `T`, for any drift. For any price process, `MathFinLib.isSelfFinancingPortfolio_hedge`. |
+| `europeanCall_hedge_admissible`, `portfolioValue_hedgeDelta_hedgeBankUnits` | `europeanCall_admissible`, `portfolioValue_hedge` |
+| `hedgeDelta K r σ S₀ T B`, `hedgeBankUnits K r σ S₀ T B` | `MathFinLib.hedgeDelta K r σ T S`, `MathFinLib.hedgeBankUnits K r σ T S`, with the path `S` of the stock. |
+| `hedgeValue`, `hedgeBank` | `bsCallPrice K r σ (S t ω) (T - t)`, and `hedgeBankUnits` times the bank account (`MathFinLib.hedgeBankUnits_mul_exp`). |
+| `settledCallValue`, `settledCallShares`, `settledCallBankUnits` and modules `CallSettlement`, `CallSettlementFinancing` | Removed. The hedge itself reaches the expiry. |
+| `settledCall_isSelfFinancing_discounted` | `europeanCall_isSelfFinancing` with `ContinuousMarket.isSelfFinancingPortfolio_div_iff` for units of the bank account. |
+| `pathAssets_solves_sde` | `pathAssets_strong_solution`, `hasItoDifferential_pathAssets` |
+| `discount_pathAssets_solves_sde`, `discounted_pathAssets_solves_sde` | `hasItoDifferential_discounted_pathAssets` |
+| `itoMarket` and module `BlackScholesItoMarket` | Removed. `hasItoDifferential_pathAssets` and `HasItoDifferential.exp_mul` are the prices of `market`. |
+| `physical_longStock_selfFinancing` | `longStock_isSelfFinancing` |
+| `isStronglyPredictable_diffusion_pathAssets`, `isStronglyPredictable_discountedDiffusion` | `isStronglyPredictable_pathAssets`, for a driver adapted to any filtration. |
+| `MathFinLib.deltaHedgeIntegrand` and its lemmas, `memLp_two_deltaHedgeIntegrand`, `europeanCall_deltaHedge_eq_itoProcessCLM` | `deltaHedgeLp`, `discounted_bsCallPrice_ae_eq` |
+| `sq_diffusion_pathAssets`, `integral_sq_diffusion_pathAssets_le` | `sq_pathAssets`, `integral_sq_pathAssets_le` |
+| `MathFinLib.tendsto_bsCallFormula_gbm_payoff` | `MathFinLib.tendsto_bsCallPrice_payoff`, along any filter. |
+| `MathFinLib.timeCap` and its lemmas | Removed. |
+| `Merton.equityGain_isStronglyPredictable`, `Merton.continuousOn_equity_data` | Removed. `Merton.hasItoDifferential_equity` is the differential of the equity. |
+
+### Loss-versus-rebalancing
+
+The price of the pool is any positive Itô process, and the rebalancing strategy is a self-financing
+portfolio. Names are in `MathFinLib.DeFi`.
+
+| Earlier API | Current API |
+|---|---|
+| `rebalancingValue`, `cpRebalancingValue` | `IsRebalancingValue hB T V P R`: `R` is the value of the strategy along `P`. |
+| `poolValue_eq_rebalancingValue_add_correction` | `isRebalancingValue_iff` |
+| `rebalancingValue_sub_poolValue_eq_lvr`, `lvr_nonneg` | `IsRebalancingValue.sub_poolValue_eq`, `IsRebalancingValue.poolValue_le` |
+| `lvr_constantProduct`, `lvr_constantProduct_eq_sigma_sq_over_eight` | `IsRebalancingValue.sub_cpPoolValue_eq`, for a random volatility. |
+| `losses_nonneg` | `IsRebalancingValue.poolValue_le` for the loss over time. The static loss is `impermanentLoss_nonpos`. |
+| `gbmLogPrice`, `rebalancingValue_id_eq_price`, `continuous_rebalancingHolding`, `cpCurvature_pointwise`, `cpPoolCurvature_nonpos`, `continuousOn_cpPoolCurvature` | Removed. |
+
 ### Bond markets indexed by the yield
 
 A market with numéraire `(1 + y)^⌊t⌋` exists for `y > -1` only, and the statements about a family of
@@ -386,6 +449,8 @@ definitions of its own any more.
 | `sde-picard-existence-uniqueness`, `sc-sde-existence-any-horizon`, `sc-sde-strong-solution-any-horizon`, `mf-sde-picard-pathwise` | `sc-thm-8.2.5`, which is now existence and uniqueness; for several coordinates, `sc-sde-lipschitz-filtered-exists-unique`. |
 | `sc-feynman-kac-brownian-family` | `sc-discounted-pricing-equation-martingale`, for an Itô process, and `sc-feynman-kac-sde-solution`, for the solution of an equation. |
 | `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |
+| `mf-bs-path-solves-sde` | `mf-bs-path-strong-solution`, which is existence and uniqueness. |
+| `mf-bs-self-financing-hedge`, `mf-bs-settled-call-self-financing` | `mf-bs-delta-hedge-self-financing-strategy`, now up to and including the expiry. |
 
 ### Contracts up to static equivalence
 
