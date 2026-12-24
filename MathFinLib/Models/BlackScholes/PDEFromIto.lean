@@ -39,10 +39,10 @@ time slot of `u` and `∂_x` only its space slot, so the heat equation `∂_τ u
 (`deriv_feynmanU_t_eq_half_deriv_deriv`, on `deriv` values) gives
 `f_t + ½ f_xx = e^{−rT}·σ²·(−u_τ + ½ u_yy) = 0`.
 
-Not proved here: the stochastic-integral statement itself, that `f(t, B_t)` is a local
-martingale on `[0, T)`. Applying the localized Itô formula to `f` needs exponential growth
-bounds on `f` and its partials up to third order, uniformly in time, and a localization away
-from `t = T`, where the call price can lose differentiability.
+The stochastic statement, that the discounted price of the call along the stock is a stochastic
+integral of the delta against the discounted stock up to the maturity, is
+`hasItoDifferential_discounted_bsCallPrice` (`Models/BlackScholes/DeltaHedge`). It is proved in the
+spot coordinate, for any stock with volatility `σ`.
 
 ## Main definitions
 
@@ -54,6 +54,8 @@ from `t = T`, where the call price can lose differentiability.
 * `discountedCallBrownian_eq_heatFlow`: its heat-flow (Feynman–Kac) form for `t < T`.
 * `hasDerivAt_discountedCallBrownian_x`: `f_x = σ · e^{−rt} S · Φ(d₁)`.
 * `discountedCallBrownian_heat_equation`: `f_t + ½ f_xx = 0` for `t < T`.
+* `hasDerivAt_discountedCallBrownian_xx`, `hasDerivAt_discountedCallBrownian_t`: the values of
+  `f_xx` and of `f_t`, with the delta and the gamma of the call.
 
 ## References
 
@@ -161,5 +163,38 @@ theorem discountedCallBrownian_heat_equation {K r σ S₀ T t x : ℝ} (hK : 0 <
   refine ⟨hdt.differentiableAt, hdxx.differentiableAt, ?_⟩
   rw [hdt.deriv, hdxx.deriv, deriv_feynmanU_t_eq_half_deriv_deriv hτ hhc hhb]
   ring
+
+/-- **The second derivative in the Brownian coordinate**: for `K, σ, S₀ > 0` and `t < T`,
+`∂_xx f(t, x) = σ² e^{−rt} (S Φ(d₁) + S² Γ)` with the gamma `Γ` of the call at
+`S = gbmValue S₀ r σ t x`. -/
+theorem hasDerivAt_discountedCallBrownian_xx {K r σ S₀ T t : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    (hS₀ : 0 < S₀) (ht : t < T) (x : ℝ) :
+    HasDerivAt (fun y ↦ σ * (Real.exp (-(r * t)) * gbmValue S₀ r σ t y) *
+        Phi (bsd1 (gbmValue S₀ r σ t y) K r σ (T - t)))
+      (σ ^ 2 * Real.exp (-(r * t)) *
+        (gbmValue S₀ r σ t x * Phi (bsd1 (gbmValue S₀ r σ t x) K r σ (T - t))
+          + gbmValue S₀ r σ t x ^ 2 * bsGamma K r (gbmValue S₀ r σ t x) (T - t) σ)) x := by
+  have hG : 0 < gbmValue S₀ r σ t x := mul_pos hS₀ (Real.exp_pos _)
+  have hS := hasDerivAt_gbmValue_space S₀ r σ t x
+  have hΦ : HasDerivAt (fun y ↦ Phi (bsd1 (gbmValue S₀ r σ t y) K r σ (T - t)))
+      (bsGamma K r (gbmValue S₀ r σ t x) (T - t) σ * (σ * gbmValue S₀ r σ t x)) x :=
+    (hasDerivAt_Phi_bsd1_S (r := r) hK hσ hG (sub_pos.mpr ht)).comp x hS
+  exact (((hS.const_mul (Real.exp (-(r * t)))).const_mul σ).mul hΦ).congr_deriv (by ring)
+
+/-- **The time derivative in the Brownian coordinate**, `∂_t f = −½ ∂_xx f`: the heat equation
+`discountedCallBrownian_heat_equation` with the value of `∂_xx f`. -/
+theorem hasDerivAt_discountedCallBrownian_t {K r σ S₀ T t : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+    (hS₀ : 0 < S₀) (ht : t < T) (x : ℝ) :
+    HasDerivAt (fun s ↦ discountedCallBrownian K r σ S₀ T s x)
+      (-(1 / 2) * (σ ^ 2 * Real.exp (-(r * t)) *
+        (gbmValue S₀ r σ t x * Phi (bsd1 (gbmValue S₀ r σ t x) K r σ (T - t))
+          + gbmValue S₀ r σ t x ^ 2 * bsGamma K r (gbmValue S₀ r σ t x) (T - t) σ))) t := by
+  obtain ⟨hd, -, hheat⟩ := discountedCallBrownian_heat_equation (x := x) hK hσ hS₀ ht
+  have hx : (deriv fun y ↦ discountedCallBrownian K r σ S₀ T t y) = fun y ↦
+      σ * (Real.exp (-(r * t)) * gbmValue S₀ r σ t y) *
+        Phi (bsd1 (gbmValue S₀ r σ t y) K r σ (T - t)) :=
+    funext fun y ↦ (hasDerivAt_discountedCallBrownian_x hK hσ hS₀ ht y).deriv
+  rw [hx, (hasDerivAt_discountedCallBrownian_xx hK hσ hS₀ ht x).deriv] at hheat
+  exact hd.hasDerivAt.congr_deriv (by linarith)
 
 end MathFinLib

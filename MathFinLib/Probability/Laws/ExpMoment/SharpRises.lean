@@ -402,5 +402,4 @@ theorem exists_atoms_tailExpMomentIndex_ge (hmono : MonotoneOn w (Ioi 0))
           ← exp_add, ← exp_add]
         ring_nf
 
-
 end MathFinLib

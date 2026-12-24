@@ -1,0 +1,99 @@
+name: solver
+
+# One issue a week, by one agent on one machine (tools/solver/cloud.py): a statement that a second reader compares with
+# the issue, its proof, and a draft pull request that build.yml judges like any other. Merging stays a person's act.
+#
+# By hand, name an issue: gh workflow run solver.yml -f issue=608
+#
+# The agent runs on Claude Sonnet, and a session that ran on anything else stops the work (tools/solver/client.py). It
+# has file tools on its own checkout and a shell in a container without network or credentials. Its transcript is
+# neither printed nor kept, because everything here is public.
+#
+# Secrets: CLAUDE_CODE_OAUTH_TOKEN runs the agent; MAIN_PR_TOKEN posts the claim, pushes the branch and opens the draft,
+# because a pull request opened with GITHUB_TOKEN starts no build.
+#
+# A pull request that changes the solver replays the gates on a change main already took. That uses no model and no secret.
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "issue number (default: the best free one)"
+        default: ""
+      usd:
+        description: "spending limit in USD"
+        default: "10"
+  pull_request:
+    paths:
+      - .github/workflows/solver.yml
+      - tools/solver/**
+
+permissions:
+  actions: read
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: solver-${{ github.event.pull_request.number || 'issue' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      CLAUDE_CODE_VERSION: "2.1.358"
+      REPLAY: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Both secrets are tried before anything is built, so a bad one fails the run in seconds and says which.
+      - name: Secrets work
+        if: env.REPLAY != 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+        run: |
+          [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)" = true ] ||
+            { echo "::error::MAIN_PR_TOKEN cannot push"; exit 1; }
+          npm install -g --silent "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          claude -p "Reply with the single word ok." --model claude-sonnet-5-6 --max-turns 1 --output-format json \
+            > "$RUNNER_TEMP/ping.json" 2> /dev/null || true
+          jq -e '.is_error == false' "$RUNNER_TEMP/ping.json" > /dev/null ||
+            { echo "::error::CLAUDE_CODE_OAUTH_TOKEN did not run a turn"; exit 1; }
+
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
+
+      - name: The agent's container
+        run: |
+          pip install --quiet pytest
+          docker build --quiet --tag mathfin-box - <<'EOF'
+          FROM python:3.12-bookworm@sha256:1881c05f01b230414fa4b1fc23f0ac4890a34d1ebdfddbf8e06324dc0bf02ff3
+          RUN pip install --quiet --root-user-action=ignore pytest
+          EOF
+          git config --global user.name "Raphael Coelho"
+          git config --global user.email "$(git log -1 --author='Raphael Coelho' --format=%ae)"
+
+      - name: Replay the gates on a merged change
+        if: env.REPLAY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B -u -m tools.solver.cloud "$RUNNER_TEMP/solver" --replay 98c27d441
+
+      - name: Solve
+        if: env.REPLAY != 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          PUSH_TOKEN: ${{ secrets.MAIN_PR_TOKEN }}
+          ISSUE: ${{ inputs.issue }}
+          USD: ${{ inputs.usd || '10' }}
+        run: python3 -B -u -m tools.solver.cloud "$RUNNER_TEMP/solver" --usd "$USD" ${ISSUE:+--issue "$ISSUE"}

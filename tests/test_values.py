@@ -433,10 +433,6 @@ SCOPE_WORDS = {
     "replicat": "replicat",
 }
 SCOPE_NAME_ALLOWLIST = {
-    # the name says "Equation ... (Integral Identity on [0, T'])": it claims the identity the
-    # integral form of the hedge satisfies, and the "Not proved" clause says the strategy is not
-    # a structure, which the name does not claim.
-    "mf-bs-self-financing-hedge",
     # the name claims only the lower bound; the clause that mentions the super-replication cone
     # disclaims the duality equality, which the name does not claim.
     "mf-superhedging-bounded-below",
@@ -568,16 +564,25 @@ ESCAPED_2026_09_25 = (
 # (entry id, identifier) pairs the resolver cannot resolve, each checked by hand
 # not to be a MathFinLib citation.
 UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
+    ("mf-one-factor-heterogeneous-thresholds", "IndepFun.comp"): "Mathlib's `IndepFun.comp`",
     ("mf-asian-avgstrike-conditioning-lower-bound", "Fin.castSucc"):
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
+    ("sc-ito-formula-local-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
     ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
     ("mf-heston-characteristic-function", "μ.map"):
         "Mathlib's `Measure.map` on the law of the log-spot, not `IsPurelyAtomic.map`",
+    ("mf-sortino-translation", "shift"):
+        "a real variable of the statement, not `IsBrownianFamily.shift` or `IsLipschitzCoeff.shift`",
+    ("sc-feynman-kac-variable-coefficient", ".measurable"): "Mathlib's `Continuous.measurable`, by dot notation on a term",
+    ("sc-feynman-kac-variable-coefficient", "hu.mono"): "Mathlib's `ContinuousOn.mono`",
+    ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
+    ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
+        "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
 }
 
 

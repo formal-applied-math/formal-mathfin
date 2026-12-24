@@ -85,7 +85,12 @@ open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousM
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 
 /-- The Doléans density in `exp`-form `exp(−W − ½∫₀ᵀθ²ds)`, parameterized by the Itô integral
-`W = ∫₀ᵀθ dB` (a chosen `Lp`-representative). -/
+`W = ∫₀ᵀθ dB` (a chosen `Lp`-representative). The stochastic exponential of any semimartingale,
+as a process and with jumps, is `stochasticExp`
+(`Probability/Martingales/Semimartingale/StochasticExponential.lean`). For an adapted continuous
+local martingale `M` from `0` with bracket `∫₀ᵗ θ² ds`, a probability measure and a complete
+filtration, it is `contDoleansExp (-M_t) θ t` for all `t`, almost surely
+(`IsLocalBracket.stochasticExp_ae_eq_contDoleansExp`). -/
 noncomputable def contDoleansExp (W : Ω → ℝ) (θ : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (-W ω - 2⁻¹ * ∫ s in Set.Ioc (0 : ℝ≥0) T, (θ s ω) ^ 2 ∂timeMeasure)
 

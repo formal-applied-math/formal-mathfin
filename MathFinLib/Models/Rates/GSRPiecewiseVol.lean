@@ -23,16 +23,13 @@ Mean reversion is kept constant here, matching common GSR calibration practice
 separate contribution and composes with this one in principle, but is not combined
 here).
 
-**Scope note**: this file proves
-the **two-piece** case — volatility `σ₁` on `(0, T*]`, `σ₂` on `(T*, T]`, for a fixed
-breakpoint `T* ∈ [0, T]` — not the general finitely-many-pieces GSR. The obstruction to
-full generality is not conceptual (the argument below is already piece-count-agnostic
-in spirit: split, apply FTC on each piece, sum variances) but mechanical: each
-additional piece needs its own disjoint-union / interval-additivity bookkeeping, which
-is better done once as an induction over a list of breakpoints than hand-duplicated.
-Two pieces is the smallest case that is genuinely new (distinct from the
-constant-`σ` Vasicek bond price `vasicekBondPrice_eq`) and already demonstrates the
-mechanism in full.
+**Scope note**: this file proves the **two-piece** case — volatility `σ₁` on `(0, T*]`,
+`σ₂` on `(T*, T]`, for a fixed breakpoint `T* ∈ [0, T]`. It is the smallest case distinct
+from the constant-`σ` Vasicek bond price `vasicekBondPrice_eq`, and it shows the mechanism:
+split the window, apply FTC on each piece, sum the variances. The general case, finitely many
+pieces over a list of breakpoints, is `Models/Rates/GSRPiecewiseVolN.lean`
+(`gsrBondPriceN_eq`), by induction over the list; at one breakpoint its objects are proved
+equal to the ones here.
 
 ## Why this is still "the same Gaussian-moment substrate"
 

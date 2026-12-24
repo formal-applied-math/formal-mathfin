@@ -48,7 +48,7 @@ inside a proof.
 
 ### landmark
 A result with a textbook name, proved at the generality the library reaches, which may be less
-than the textbook's: Itô's formula, Girsanov's theorem (for bounded predictable θ), the
+than the textbook's: Itô's formula, Girsanov's theorem (under Novikov's condition), the
 fundamental theorems of asset pricing. The headline landmarks, with their
 exact statements and scope, are on the site's
 [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) and in

@@ -133,15 +133,14 @@ makes an admissible gain a supermartingale. -/
 theorem supermartingale : Supermartingale X 𝓕 Q := by
   obtain ⟨Z, b, hz, hb, _, _, he⟩ := h.approximation
   exact supermartingale_of_lower_bounded_limits h.adapted
-    (fun n ↦ hg.martingale_of_integral_eq_zero hqp hQ (hz n))
-    (fun n ↦ funext fun ω ↦ hg.start _ (hz n) ω)
-    (b := b) (fun n t ↦ hqp.ae_le ((hb n).mono fun _ hw ↦ hw t))
+    (fun n ↦ (hg.martingale_of_integral_eq_zero hqp hQ (hz n)).supermartingale)
+    (fun n ↦ (integral_eq_zero_of_ae (.of_forall fun ω ↦ hg.start _ (hz n) ω)).le)
+    (fun t ↦ ⟨fun _ ↦ b, integrable_const b, fun n ↦ hqp.ae_le ((hb n).mono fun _ hw ↦ hw t)⟩)
     (fun t ↦ hqp.ae_le (he.mono fun _ hw ↦ hw.tendsto_at t))
 
 /-- Terminal gains have nonpositive mean. -/
-theorem integral_nonpos : (∫ ω, X ⊤ ω ∂Q) ≤ 0 := by
-  simpa [h.start] using (h.supermartingale hg hqp hQ).setIntegral_le
-    (show (⊥ : I) ≤ ⊤ from bot_le) MeasurableSet.univ
+theorem integral_nonpos : (∫ ω, X ⊤ ω ∂Q) ≤ 0 :=
+  (h.supermartingale hg hqp hQ).integral_nonpos_of_bot (by rw [h.start]) ⊤
 
 /-- No surplus is possible above a zero-mean claim. Equality at maturity also
 gives the martingale property at all earlier dates. -/

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.UnifPart
+import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.Probability.Martingale.Basic
@@ -142,20 +143,13 @@ theorem IsSlowClock.apply_le (hA : IsSlowClock A) (r : ℝ≥0) (ω : Ω) : A r 
 /-! ### Martingale increments against a bounded past factor -/
 
 /-- **A martingale increment is orthogonal to the bounded past.** For a martingale `f`, `i ≤ j`,
-and a bounded `𝓕 i`-measurable `V`, `E[V·(f j − f i)] = 0`: the pull-out property moves `V` out
-of `E[V·f j | 𝓕 i]`, and the martingale property replaces `E[f j | 𝓕 i]` by `f i`. -/
+and a bounded `𝓕 i`-measurable `V`, `E[V·(f j − f i)] = 0`: this is
+`integral_mul_sub_condExp_eq_zero` for `f i = E[f j | 𝓕 i]`. -/
 theorem integral_mul_increment_eq_zero {ι : Type*} [Preorder ι] {𝓕 : Filtration ι mΩ}
     [IsFiniteMeasure P] {f : ι → Ω → ℝ} (hf : Martingale f 𝓕 P) {i j : ι} (hij : i ≤ j)
     {V : Ω → ℝ} (hV : StronglyMeasurable[𝓕 i] V) {C : ℝ} (hC : ∀ ω, |V ω| ≤ C) :
-    ∫ ω, V ω * (f j ω - f i ω) ∂P = 0 := by
-  have hb (k : ι) : Integrable (fun ω ↦ V ω * f k ω) P :=
-    (hf.integrable k).bdd_mul (hV.mono (𝓕.le i)).aestronglyMeasurable (.of_forall hC)
-  simp_rw [mul_sub]
-  rw [integral_sub (hb j) (hb i), sub_eq_zero, ← integral_condExp (𝓕.le i)]
-  refine integral_congr_ae ?_
-  filter_upwards [condExp_mul_of_stronglyMeasurable_left hV (hb j) (hf.integrable j),
-    hf.condExp_ae_eq hij] with ω h1 h2
-  exact h1.trans (by rw [Pi.mul_apply, h2])
+    ∫ ω, V ω * (f j ω - f i ω) ∂P = 0 :=
+  (integral_mul_sub_condExp_eq_zero (𝓕.le i) hV hC (hf.integrable j) (hf.condExp_ae_eq hij).symm).2
 
 variable {𝓕 : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ} {K : ℝ}
 

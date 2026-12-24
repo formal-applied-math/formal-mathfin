@@ -28,7 +28,7 @@ Yuri F. Saporito, *Stochastic Processes*. The stochastic-processes part of the b
 
 Robert Martin's [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity)
 (Apache-2.0) and the manuscript *Log-convexity of the exercise boundary of an American put option*
-are ported into `MathFinLib/Models/BlackScholes/American/`, with the module headers naming him as
+are ported into `MathFinLib/Models/BlackScholes/American/`, with the module headers naming Martin as
 author. The same repository, at commit `5dabcb0`, with the manuscript *Hypertranscendence of the
 American put exercise boundary*, is the source of the analyticity and hypertranscendence modules
 (`American/{Geometry,Hypertranscendence}/`, `American/Stopping/Smoothness/` and
@@ -38,13 +38,13 @@ The results, their statements and their provenance are on
 
 His [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI) is ported into
 `MathFinLib/Models/ModelFree/SVI/`: the polynomial-sign certificate that characterises when the
-Black–Scholes call with a raw SVI volatility is convex in the strike. The modules carry his name
+Black–Scholes call with a raw SVI volatility is convex in the strike. The modules carry Martin's name
 and the landmark `MathFinLib.SVI.extendedCertificateFormula_iff_bsSmile_convex` records its scope.
 
 **Licence.** The upstream ButterflyFreeSVI repository carries no licence file. The grant is
 Robert Martin's reply on [#174](https://github.com/formal-applied-math/mathfinlib/issues/174),
 in answer to the maintainer's offer to port the certificate under this repository's Apache-2.0
-licence: "Apache-2.0 is fine with me." The port is therefore Apache-2.0, and the headers keep his
+licence: "Apache-2.0 is fine with me." The port is therefore Apache-2.0, and the headers keep Martin's
 copyright. A LICENSE file upstream would make the grant self-standing, but the library does not
 wait on one.
 
@@ -52,28 +52,28 @@ wait on one.
 
 Anoop R. Menon's [MindFormal](https://github.com/anoopmenon9/mindformal) (Apache-2.0; "MindFormal,
 the Lean formalization of One Mind. Copyright 2026 Anoop R. Menon") carries a ported slice of
-BrownianMotion in which he proved the two statements of Doob's Lᵖ inequality in continuous time
-that BrownianMotion's `StochasticIntegral/DoobLp` leaves `sorry`, without changing them. His proof
+BrownianMotion with proofs of the two statements of Doob's Lᵖ inequality in continuous time
+that BrownianMotion's `StochasticIntegral/DoobLp` leaves `sorry`, unchanged. The proof
 is ported into `MathFinLib/Probability/Martingales/DoobLp.lean` (from MindFormal v1.0.0, commit
-`f21542b`), whose header names him as author and whose docstring lists what changed: the
-inequalities are stated for non-negative right-continuous submartingales, with his martingale
-statements as corollaries. The discrete-time inequality `maximal_ineq_Lp` and the continuous-time
+`f21542b`), whose header names Menon as author and whose docstring lists what changed: the
+inequalities are stated for non-negative right-continuous submartingales, with the martingale
+statements of the source as corollaries. The discrete-time inequality `maximal_ineq_Lp` and the continuous-time
 Brownian bound `E[sup_{s ≤ t} B_s²] ≤ 4t` are now instances of it. MindFormal in turn carries a
 ported copy of this library for its Itô integral.
 
-His `BrownianFiltration` (independent Brownian motions on one filtration, with the joint future
+The `BrownianFiltration` of MindFormal (independent Brownian motions on one filtration, with the joint future
 increments independent of the past) is ported as `IsBrownianFamily`
 (`MathFinLib/Probability/Brownian/Ito/Filtered/BrownianFamily.lean`): it replaces `IndependentPair`,
-and the independent pair is the family on `Fin 2`. His finite-state Itô formula
+and the independent pair is the family on `Fin 2`. Its finite-state Itô formula
 (`finiteRowIto_boundedGradient`) is the model of `CommonIto.ito_formula`, Itô's formula for a
 finite state driven by the family (drift plus `∑ⱼ ∫ bⁱʲ dBⱼ`, correction
-`½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`), and his `localizedRowIto`, a cutoff of the test function stopped where the
+`½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`), and its `localizedRowIto`, a cutoff of the test function stopped where the
 state leaves a ball, is the model of `ito_formula_localised` (`CommonItoLocal.lean`). Argument
-ported, encodings not: the library's exit time, Itô integrals and `ItoProc` replace his row
-structures. The modules that carry his argument name him in `Authors:`.
+ported, encodings not: the library's exit time, Itô integrals and `ItoProc` replace the row
+structures of the source. The modules that carry the argument name Menon in `Authors:`.
 
 The reflected-path chain is ported from the same commit, onto this library's objects rather than
-MindFormal's encodings. Modules whose header names him (`Authors: Anoop R. Menon, Raphael Coelho`)
+MindFormal's encodings. Modules whose header names Menon (`Authors: Anoop R. Menon, Raphael Coelho`)
 and what each took:
 
 * `MathFinLib/Probability/Brownian/Reflected/Skorokhod.lean`: the Skorokhod map at the zero floor
@@ -90,7 +90,7 @@ and what each took:
   the clocked Brownian motion and the half-normal law (`ReflectedOU/`); changed: the Wiener
   integral is identified with the pathwise integral through
   `MathFinLib/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
-  (Riemann sums, cut-off kernels) in place of his Itô filtration, and the law is stated as the
+  (Riemann sums, cut-off kernels) in place of the Itô filtration of the source, and the law is stated as the
   pushforward of a Gaussian by `abs`.
 * `MathFinLib/Probability/Brownian/Reflected/BrownianDrawup.lean` and
   `MathFinLib/Probability/Gaussian/GaussianAbsTail.lean`: the time reversal of a Brownian motion, the
@@ -99,12 +99,11 @@ and what each took:
   library's reflection principle.
 
 Partly ported: the scalar reflected SDE at the zero floor with Lipschitz coefficients
-(`ReflectedLipschitzSDE`): the Picard map `Γ(x₀ + ∫b(Z) + ∫σ(Z) dB)` on the library's filtered SDE
-layer, contracting in the band energy through Doob's inequality up to each band
-(`CommonPathCLM.lintegral_iSup_itoContinuousMod_le`) and the 2-Lipschitz bound of the Skorokhod map, with predictability of `Γ` on
-the almost surely continuous modifications (`PredictableModification`, `ReflectedProcess`).
-Not ported: the vector equation with floors and caps (`IntervalReflection`), which needs a
-vector SDE layer the library does not have.
+(`ReflectedLipschitzSDE`): Picard iteration through the Skorokhod map, with its 2-Lipschitz bound and
+Doob's inequality. Since 2026-12-24 it is on the library's estimates for Lipschitz equations
+(`IsPicardStep`), on any filtration with the null sets at time zero and from a square-integrable
+start `y ≥ 0`.
+Not ported: the vector equation with floors and caps (`IntervalReflection`).
 
 ## Bilokon, *The Contract Is Not the Model* (2026)
 
@@ -117,7 +116,7 @@ Code: <https://github.com/thalesians/lean_contracts>, Apache-2.0.
 "contract is not the model" thesis; the five-layer decomposition; contract-semantic
 risk as a named category; unmodelled clauses as first-class data; the
 lifecycle-as-state-machine design — not yet built, and when it is, it is built as
-his design.
+Bilokon's design.
 
 **Not taken:** no code. Our type design (typed underlying index, `ℝ≥0` time, a
 single inductive), the measurability and adaptedness theorems, and the reduction
@@ -147,3 +146,37 @@ mortality and the survival function rebuilt from it) follow the entry's theorems
 measure, layer-cake formula and dominated convergence in place of the entry's measure-theoretic
 infrastructure, and the entry is credited in each module docstring. See the module docstrings in
 `MathFinLib/Insurance/`.
+
+## Nagy, *From Itô to Black–Scholes* (2026)
+
+Tamás Nagy, *From Itô to Black–Scholes: A Machine-Verified Derivation in Lean 4*, SSRN working
+paper 6336503, March 2026. The paper has earlier Lean proofs of the discrete Itô formula (Theorem
+3.1), of the drift of the logarithm of geometric Brownian motion (Theorem 5.2) and of the
+fundamental theorem for a market with two states (Theorems 7.1 to 7.3).
+
+Until December 2026 three modules here adapted the Lean printed in the paper. They have since been
+replaced. The market with two states is now a case of the market with finitely many states, with a
+condition on signs and unique weights (`MathFinLib/Pricing/FTAP/FTAPTwoState.lean`). The discrete Itô
+formula is proved in time and space by induction on the number of steps, and the formula for a
+function of space is a case of it (`MathFinLib/Probability/Discrete/DiscreteIto.lean`). The drift of
+the log-price is computed from the derivatives of the logarithm
+(`MathFinLib/Probability/Brownian/Ito/ItoLemma2D.lean`). The modules cite the paper as the earlier
+Lean proof.
+
+## Pusceddu and Bartoletti, automated market makers
+
+Daniele Pusceddu and Massimo Bartoletti, *Formalizing Automated Market Makers in the Lean 4 Theorem
+Prover*, FMBC 2024 ([doi](https://doi.org/10.4230/OASIcs.FMBC.2024.5), code at
+[lean4-amm](https://github.com/dpusceddu/lean4-amm)), with the theory of Bartoletti, Chiang and
+Lluch-Lafuente, *A theory of Automated Market Makers in DeFi* (2022).
+`MathFinLib/Markets/DeFi/ConstantProductAMM.lean` follows their constant-product invariant, swap
+output, invariant preservation and arbitrage gain, stated for real reserves and one pair. No Lean
+was copied.
+
+## Garry, LevyStochCalc
+
+Christian Garry's [LevyStochCalc](https://github.com/cgarryZA/LevyStochCalc) (Apache-2.0) is where the
+fields of the Poisson random measure in `MathFinLib/Probability/Jumps/PoissonRandomMeasure.lean` were
+consulted, after Applebaum's Definition 2.3.1. LevyStochCalc v0.1.1 proves the compensated Poisson
+isometry for processes (`itoLevyIsometry`); the isometry in `MathFinLib/Probability/Jumps/` is proved
+separately, and its modules cite Garry's.

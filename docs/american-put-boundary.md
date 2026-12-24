@@ -36,6 +36,9 @@ theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
       (fun τ : ℝ => brownianUsualExerciseBoundary K r q σ τ.toNNReal)
 ```
 
+The boundary is analytic in positive time, and `deriv_deriv_brownianUsualExerciseBoundary_pos`
+(`Hypertranscendence/Boundary/DividendSolution.lean`) gives `0 < B''(τ)` under the same hypotheses.
+
 `τ.toNNReal` makes the function total; the domain is strictly positive real time, where the
 conversion does not change time. Corpus entries: `mf-american-put-log-boundary-convex` and
 `mf-american-put-stock-boundary-strict-convex`
@@ -74,7 +77,10 @@ for their role. The folders form a chain: a module imports from its own folder o
 12. `Optimality/`: optimality of the first-contact rule, the mean-value property of the price and
     its smooth test functions.
 13. `Regularity/`: regularity of the canonical price and of its exercise boundary (smooth fit,
-    continuity, expiry behaviour, convexity).
+    continuity, expiry behaviour, convexity), and the rate at which waiting costs value.
+
+`PremiumIntegral.lean`, beside the folders, uses that rate for the early-exercise premium as an
+integral over the exercise region and for the integral equation of the boundary.
 
 The folders of `Boundary/` are likewise a chain: `Problem/` (the contract with a continuous
 exercise boundary), `Obstacle/` (obstacle comparison and the near-expiry barrier), `Monotonicity/`
@@ -221,8 +227,7 @@ time. That monotonicity is proved by the classical comparison
 (`canonicalPrice_monotone_time`). The identification theorem in `Stopping/Classical/ClassicalBridge.lean`
 states what is needed to transfer a curvature result from another classical price to the
 Brownian stopping value. The hypertranscendence theorem follows the stopping construction
-directly. The landmark entry in [`landmarks.toml`](landmarks.toml) separately records the
-verification principle `value_eq_of_attained`, with a supermartingale hypothesis.
+directly.
 
 ## Verification
 
@@ -241,7 +246,7 @@ entries are tracked by the verification ledger.
 Ported from Robert Martin's
 [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity), Apache-2.0, with the
 manuscript *Log-convexity of the exercise boundary of an American put option*; the modules carry
-his name in their headers. The author reports that the proof and formalization were substantially
+Martin's name in their headers. The author reports that the proof and formalization were substantially
 AI-assisted (ChatGPT-6 Pro (Astra) for the proof, Fable 5.1 for checking, gpt-6-astra-high in
 Codex for the Lean). Those reports are provenance, not independent review or verification
 evidence. See [`sources.md`](sources.md).

@@ -122,9 +122,8 @@ finiteness at every `p < p̂_w` says that the upper tail of `ρ` decays at least
 `exp (p · w)` in the scale `w` (`tailExpMomentIndex`). If `w` is not `ρ`-almost everywhere
 measurable, the inner integrand is not measurable and the value is junk; the reading
 assumes a measurable scale, as every theorem about these objects does. The two indices and
-this integral take
-the measure first, the scale second; Mathlib's set of integrable exponents `integrableExpSet w ρ`,
-of which `expMomentIndex` is the right end, takes the scale first. -/
+this integral take the measure first, the scale second; Mathlib's set of integrable exponents
+`integrableExpSet w ρ`, of which `expMomentIndex` is the right end, takes the scale first. -/
 noncomputable def tailExpIntegral (ρ : Measure ℝ) (w : ℝ → ℝ) (p : ℝ) : ℝ≥0∞ :=
   ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ
 

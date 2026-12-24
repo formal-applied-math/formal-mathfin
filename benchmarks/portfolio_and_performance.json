@@ -5,7 +5,7 @@
     {
       "id": "mf-markowitz-variance-factored",
       "name": "Two-Asset Markowitz Variance Factorization",
-      "description": "Completing-the-square: Var(w) = D·(w - w*)² + V_min where D = σ₁² - 2ρσ₁σ₂ + σ₂², w* is the min-var weight, V_min = σ₁²σ₂²(1-ρ²)/D.",
+      "description": "Completing the square: when D = σ₁² − 2ρσ₁σ₂ + σ₂² is nonzero, Var(w) = D·(w − w*)² + V_min for every weight w, where w* = (σ₂² − ρσ₁σ₂)/D is the minimum-variance weight and V_min = σ₁²σ₂²(1 − ρ²)/D.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.Markowitz\n\nopen MathFinLib\n\ntheorem markowitz_variance_factored_thm {σ₁ σ₂ ρ : ℝ}\n    (hD : MathFinLib.minVarDenom σ₁ σ₂ ρ ≠ 0) (w : ℝ) :\n    MathFinLib.portfolioVarTwo σ₁ σ₂ ρ w =\n      MathFinLib.minVarDenom σ₁ σ₂ ρ *\n        (w - MathFinLib.minVarWeightTwo σ₁ σ₂ ρ) ^ 2\n      + MathFinLib.minPortfolioVarTwo σ₁ σ₂ ρ :=\n  MathFinLib.portfolioVarTwo_eq_quad hD w\n"
@@ -27,7 +27,7 @@
     {
       "id": "mf-markowitz-min-var-value",
       "name": "Two-Asset Markowitz Variance at Min Weight",
-      "description": "The portfolio variance evaluated at the min-variance weight equals V_min = σ₁²σ₂²(1-ρ²)/D.",
+      "description": "When D = σ₁² − 2ρσ₁σ₂ + σ₂² is nonzero, the two-asset portfolio variance evaluated at the minimum-variance weight equals V_min = σ₁²σ₂²(1 − ρ²)/D.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.Markowitz\n\nopen MathFinLib\n\ntheorem markowitz_min_var_value_thm {σ₁ σ₂ ρ : ℝ}\n    (hD : MathFinLib.minVarDenom σ₁ σ₂ ρ ≠ 0) :\n    MathFinLib.portfolioVarTwo σ₁ σ₂ ρ (MathFinLib.minVarWeightTwo σ₁ σ₂ ρ) =\n      MathFinLib.minPortfolioVarTwo σ₁ σ₂ ρ :=\n  MathFinLib.portfolioVarTwo_at_minVarWeight hD\n"
@@ -93,7 +93,7 @@
     {
       "id": "mf-capm-beta-market",
       "name": "CAPM Beta of the Market Portfolio",
-      "description": "The market's beta is one: β_M = Cov(R_M, R_M)/Var(R_M) = 1.",
+      "description": "The library's CAPM beta is the quotient β(c, v) = c / v, and β(v, v) = 1 for every nonzero real v. Read with v = Var(R_M) = Cov(R_M, R_M) this says the market has beta one; no random return appears in the statement.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_market_thm {varRm : ℝ} (hVar : varRm ≠ 0) :\n    MathFinLib.beta varRm varRm = 1 :=\n  MathFinLib.beta_market hVar\n"
@@ -118,7 +118,7 @@
     {
       "id": "mf-capm-beta-riskfree",
       "name": "CAPM Beta of a Risk-Free Asset",
-      "description": "A risk-free asset (zero covariance with the market) has beta zero: β = 0/Var(R_M) = 0.",
+      "description": "The library's CAPM beta β(c, v) = c / v vanishes at c = 0: β(0, v) = 0 for every real v (at v = 0 by Lean's convention x / 0 = 0). Read with c the covariance with the market, this is the zero beta of a riskless asset; no random return appears in the statement.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_riskfree_thm (varRm : ℝ) :\n    MathFinLib.beta 0 varRm = 0 :=\n  MathFinLib.beta_of_riskFree varRm\n"
@@ -143,7 +143,7 @@
     {
       "id": "mf-capm-beta-linearity-two",
       "name": "CAPM Beta Linearity for Two-Asset Portfolio",
-      "description": "Beta of a portfolio R_p = w₁R₁ + w₂R₂ is the weighted sum of betas: β_p = w₁β₁ + w₂β₂. Bilinearity of covariance.",
+      "description": "The quotient β(c, v) = c / v is linear in its numerator: β(w₁c₁ + w₂c₂, v) = w₁β(c₁, v) + w₂β(c₂, v) for v ≠ 0. With cᵢ = Cov(Rᵢ, R_M) this gives the portfolio beta rule once the covariance of the portfolio is known to be w₁c₁ + w₂c₂, which the statement does not prove.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_linearity_two_thm {varRm : ℝ} (hVar : varRm ≠ 0)\n    (w₁ w₂ covR₁Rm covR₂Rm : ℝ) :\n    MathFinLib.beta (w₁ * covR₁Rm + w₂ * covR₂Rm) varRm =\n      w₁ * MathFinLib.beta covR₁Rm varRm + w₂ * MathFinLib.beta covR₂Rm varRm :=\n  MathFinLib.beta_linearity_two hVar w₁ w₂ covR₁Rm covR₂Rm\n"
@@ -159,13 +159,13 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via bilinearity of covariance, axiomatized as `(w₁·c₁ + w₂·c₂)/v = w₁·c₁/v + w₂·c₂/v`. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof of the arithmetic identity `(w₁·c₁ + w₂·c₂)/v = w₁·c₁/v + w₂·c₂/v`; bilinearity of covariance is not part of the statement. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-capm-beta-linearity-finset",
       "name": "CAPM Beta Linearity for Finset-Indexed Portfolio",
-      "description": "Beta of a portfolio R_p = ∑ w_i R_i is the weighted sum of betas: β_p = ∑ w_i β_i. Bilinearity over a finite-index family.",
+      "description": "The quotient β(c, v) = c / v is linear in its numerator over a finite family: β(∑ wᵢcᵢ, v) = ∑ wᵢβ(cᵢ, v). With cᵢ = Cov(Rᵢ, R_M) this gives the portfolio beta rule once the covariance of the portfolio is known to be ∑ wᵢcᵢ, which the statement does not prove.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_linearity_finset_thm\n    {ι : Type*} (s : Finset ι) (w c : ι → ℝ) (varRm : ℝ) :\n    MathFinLib.beta (∑ i ∈ s, w i * c i) varRm =\n      ∑ i ∈ s, w i * MathFinLib.beta (c i) varRm :=\n  MathFinLib.beta_linearity_finset s w c varRm\n"
@@ -272,7 +272,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation (upgraded-properly 2026-06-04): the PSD property is DERIVED, not assumed. dotProduct_mulVec_covariance_nonneg (Choice/Portfolio/CovariancePSD.lean) proves the Markowitz quadratic form with the genuine covariance kernel cov(R_i, R_j) of L2 random returns equals Var[sum w_i R_i] >= 0 — the self-dot variance identity, via Mathlib's variance_sum' (variance of a sum = double sum of covariances) with covariance_smul_left/right peeling the weights. Replaces the former conclusion-in-hypothesis form (PSD assumed, instantiated at w). Axioms-clean."
+        "formalization_scope": "Full derivation: the PSD property is derived, not assumed. dotProduct_mulVec_covariance_nonneg (Choice/Portfolio/CovariancePSD.lean) proves that the Markowitz quadratic form with the covariance kernel cov(R_i, R_j) of L2 random returns equals Var[sum w_i R_i] >= 0, the self-dot variance identity, via Mathlib's variance_sum' with covariance_smul_left/right. Axioms-clean."
       }
     },
     {
@@ -294,7 +294,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Finset.univ on Fin 2 expansion + ring. Lives in MathFinLib/Choice/Portfolio/MarkowitzNAsset.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: portfolioVarTwo_eq_dotProduct read backwards. Lives in MathFinLib/Choice/Portfolio/Markowitz.lean. Axioms-clean."
       }
     },
     {
@@ -325,7 +325,7 @@
     {
       "id": "mf-sharpe-sqrtT-scaling",
       "name": "Sharpe Ratio √T Time-Aggregation Scaling",
-      "description": "When the mean and risk-free benchmark scale by T > 0 and the nonzero volatility input scales by √T, the Sharpe ratio scales by √T. Sums of independent identically distributed returns with finite positive variance and an additive risk-free benchmark have these moment scalings.",
+      "description": "When the mean and the risk-free benchmark are multiplied by T > 0 and the nonzero volatility input by √T, the Sharpe ratio is multiplied by √T. This is an algebraic identity; that sums of returns have these moment scalings is not part of the statement.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.Ratios\n\nopen MathFinLib Real\n\ntheorem sharpe_sqrtT_thm {μ r_f σ T : ℝ} (hT : 0 < T) (hσ : σ ≠ 0) :\n    MathFinLib.sharpeRatio (T * μ) (T * r_f) (σ * Real.sqrt T) =\n      Real.sqrt T * MathFinLib.sharpeRatio μ r_f σ :=\n  MathFinLib.sharpeRatio_scaleT hT hσ\n"
@@ -345,7 +345,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Re-exports MathFinLib.sharpeRatio_scaleT from MathFinLib/Choice/Performance/Ratios.lean. The statement assumes T > 0 and σ ≠ 0 and proves an algebraic scaling identity for a mean and benchmark multiplied by T and a volatility multiplied by √T. Sums of iid returns with finite variance give these moment scalings, with a benchmark added across periods."
+        "formalization_scope": "Re-exports MathFinLib.sharpeRatio_scaleT from MathFinLib/Choice/Performance/Ratios.lean. The statement assumes T > 0 and σ ≠ 0 and proves an algebraic scaling identity for a mean and benchmark multiplied by T and a volatility multiplied by √T. That sums of iid returns have these moment scalings is not proved here."
       }
     },
     {
@@ -602,7 +602,7 @@
     {
       "id": "mf-downside-performance-metrics",
       "name": "Omega, Maximum Drawdown, and Calmar",
-      "description": "Finite-state Omega is nonnegative and satisfies its threshold identity; finite-path maximum drawdown is nonnegative and positively homogeneous; the Calmar ratio is invariant under positive common scaling.",
+      "description": "Finite-state Omega is nonnegative and, when the expected downside below the threshold is nonzero, Ω − 1 equals the mean excess over the threshold divided by the expected downside; finite-path maximum drawdown is nonnegative and positively homogeneous; the Calmar ratio is invariant under positive common scaling.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.DownsideMetrics\n\nopen MathFinLib\n\ntheorem downside_performance_metrics_full\n    {ι : Type*} [Fintype ι] (m : MathFinLib.FiniteReturnModel ι) (threshold : ℝ)\n    (hdown : MathFinLib.omegaDownside m threshold ≠ 0)\n    {n : ℕ} (price : Fin n → ℝ) (annualReturn c : ℝ) (hc : 0 < c) :\n    (0 ≤ MathFinLib.omegaRatio m threshold ∧\n      MathFinLib.omegaRatio m threshold - 1 =\n        (MathFinLib.finiteExpectedReturn m - threshold) / MathFinLib.omegaDownside m threshold) ∧\n    (0 ≤ MathFinLib.maximumDrawdown price ∧\n      MathFinLib.maximumDrawdown (fun i => c * price i) =\n        c * MathFinLib.maximumDrawdown price) ∧\n    MathFinLib.calmarRatio (c * annualReturn) (c * MathFinLib.maximumDrawdown price) =\n      MathFinLib.calmarRatio annualReturn (MathFinLib.maximumDrawdown price) :=\n  MathFinLib.downsideMetrics_bundle m threshold hdown price annualReturn c hc\n"
@@ -1087,10 +1087,10 @@
     {
       "id": "mf-performance-gain_to_pain",
       "name": "Gain-to-Pain Ratio is Nonnegative",
-      "description": "The gain-to-pain ratio, total gains over total losses on a finite period set, is nonnegative — unconditionally.",
+      "description": "Over a finite set of periods with at least one loss, the gain-to-pain ratio, total gains over total losses, is nonnegative, and it is at least one if and only if the returns sum to a nonnegative number.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MathFinLib\n\n/-- The gain-to-pain ratio is nonnegative: both legs are sums of positive/negative parts. -/\ntheorem mf_performance_gain_to_pain {ι : Type*} (s : Finset ι) (r : ι → ℝ) :\n    0 ≤ gainToPain s r :=\n  MathFinLib.gainToPain_nonneg s r\n"
+        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MathFinLib\n\n/-- Over a set of periods with at least one loss, the gain-to-pain ratio (total gains over total\nlosses) is nonnegative, and it is at least one exactly when the returns sum to a nonnegative\nnumber. -/\ntheorem mf_performance_gain_to_pain {ι : Type*} (s : Finset ι) (r : ι → ℝ)\n    (h : 0 < ∑ i ∈ s, (r i)⁻) :\n    0 ≤ gainToPain s r ∧ (1 ≤ gainToPain s r ↔ 0 ≤ ∑ i ∈ s, r i) :=\n  ⟨gainToPain_nonneg s r, one_le_gainToPain_iff s r h⟩"
       },
       "metadata": {
         "chapter": 0,
@@ -1098,7 +1098,7 @@
         "citations": [],
         "difficulty": "good-first",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean (autoformalized statement, leanstral proof, human-refined at review). Re-export from MathFinLib. Axioms-clean. Introduces definitions: gainToPain (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean (gainToPain_nonneg, one_le_gainToPain_iff). The ratio needs a positive total loss, which is a hypothesis. Axioms-clean.",
         "provenance": {
           "statement_source": "autoform",
           "statement_model": "autoform",
@@ -1126,7 +1126,7 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean (autoformalized statement, leanstral proof, human-refined at review). Re-export from MathFinLib. Axioms-clean. Introduces definitions: upCapture (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean. Re-export from MathFinLib. Axioms-clean. Introduces definitions: upCapture (new-defs review class).",
         "provenance": {
           "statement_source": "autoform",
           "statement_model": "autoform",
@@ -1196,7 +1196,7 @@
       "id": "mf-markowitz-variance-random-returns",
       "name": "Markowitz Minimum Variance for Random Returns",
       "domain": "mathematical_finance",
-      "description": "For square-integrable random returns R₁, …, Rₙ, a portfolio w with ∑ wᵢ = 1, ∑ wᵢ μᵢ = m and Lagrangian first-order condition ∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ for every asset satisfies Var[∑ wᵢ Rᵢ] ≤ Var[∑ vᵢ Rᵢ] for every portfolio v meeting the same constraints. Positive semidefiniteness of the covariance matrix is derived, not assumed. Sufficiency only: necessity of the first-order condition is not proved.",
+      "description": "For square-integrable random returns R₁, …, Rₙ, a portfolio w with ∑ wᵢ = 1, ∑ wᵢ μᵢ = m and Lagrangian first-order condition ∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ for every asset satisfies Var[∑ wᵢ Rᵢ] ≤ Var[∑ vᵢ Rᵢ] for every portfolio v meeting the same constraints. Positive semidefiniteness of the covariance matrix is derived, not assumed. This entry is the sufficiency half; necessity is mf-markowitz-lagrangian-necessary-random-returns.",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen MeasureTheory ProbabilityTheory Matrix\nopen MathFinLib\n\n/-- **Markowitz for random returns.** A budget- and target-feasible portfolio whose\ncovariances with the assets satisfy the Lagrangian FOC minimises the variance of the\nportfolio return among all feasible portfolios. -/\ntheorem markowitz_variance_random_returns_thm {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}\n    (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)\n    (h_FOC : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i =\n      lam₁ + lam₂ * μ i)\n    {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : v ⬝ᵥ μ = m) :\n    Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P] :=\n  MathFinLib.variance_le_of_lagrangian_FOC R hR hw₁ hwμ h_FOC hv₁ hvμ\n"
       },
@@ -1241,6 +1241,27 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.lagrangian_FOC_of_variance_isMin (MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean): the variance Var[∑ wᵢ Rᵢ] is the quadratic form of the covariance matrix (dotProduct_mulVec_covariance_eq_variance, MathFinLib/Choice/Portfolio/CovariancePSD.lean), so the claim is lagrangian_FOC_of_isMin (an instance of kkt_necessary_of_eq) for that matrix, whose symmetry is posSemidef_covariance. SCOPE: finitely many assets, the budget and one return-target equality; the means μ are given numbers (not required to be E[Rᵢ]); square-integrability on a finite measure is assumed; no long-only or other inequality constraint."
+      }
+    },
+    {
+      "id": "mf-two-fund-theorem",
+      "name": "The two-fund theorem",
+      "description": "Let finitely many square-integrable returns have a positive definite covariance matrix, and let w₁ and w₂ be fully invested portfolios of least variance at two different expected returns m₁ and m₂. Then a fully invested portfolio with expected return m has the least variance among all such portfolios if and only if it is w₁ + ((m − m₁)/(m₂ − m₁))(w₂ − w₁). So two funds span the minimum-variance portfolios. If two of the assets have different expected returns, then such a portfolio of least variance exists at every expected return. Short positions are allowed, and there is no riskless asset.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen Matrix MeasureTheory ProbabilityTheory\n\n/-- **The two-fund theorem.** Let the covariance matrix of the square-integrable returns `R` be\npositive definite, and let `w₁` and `w₂` minimise the variance of the portfolio return over the fully\ninvested portfolios with expected returns `m₁ ≠ m₂`. A fully invested portfolio with expected return\n`m` has the least variance among those portfolios if and only if it is\n`w₁ + ((m - m₁) / (m₂ - m₁)) • (w₂ - w₁)`. -/\ntheorem two_fund_theorem {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)\n    (hcov : (Matrix.of fun i j ↦ cov[R i, R j; P]).PosDef) {w₁ w₂ : ι → ℝ} {m₁ m₂ : ℝ}\n    (hm : m₁ ≠ m₂) (hw₁ : ∑ i, w₁ i = 1 ∧ w₁ ⬝ᵥ (fun i ↦ P[R i]) = m₁)\n    (hmin₁ : IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n      {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m₁} w₁)\n    (hw₂ : ∑ i, w₂ i = 1 ∧ w₂ ⬝ᵥ (fun i ↦ P[R i]) = m₂)\n    (hmin₂ : IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n      {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m₂} w₂) {w : ι → ℝ} {m : ℝ} :\n    (∑ i, w i = 1 ∧ w ⬝ᵥ (fun i ↦ P[R i]) = m) ∧\n        IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n          {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m} w ↔\n      w = w₁ + ((m - m₁) / (m₂ - m₁)) • (w₂ - w₁) :=\n  MathFinLib.isMinOn_variance_iff_eq_two_fund R hR hcov hm hw₁ hmin₁ hw₂ hmin₂\n\n/-- **The two funds exist.** If the covariance matrix is positive definite and two assets have\ndifferent expected returns, then at each expected return `m` some fully invested portfolio has the\nleast variance. -/\ntheorem exists_minimum_variance_portfolio {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) (hcov : (Matrix.of fun i j ↦ cov[R i, R j; P]).PosDef) {i j : ι}\n    (hij : P[R i] ≠ P[R j]) (m : ℝ) :\n    ∃ w : ι → ℝ, (∑ i, w i = 1 ∧ w ⬝ᵥ (fun i ↦ P[R i]) = m) ∧\n      IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n        {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m} w :=\n  MathFinLib.exists_isMinOn_variance R hR hcov hij m"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Two-fund theorem for risky assets (Merton 1972)",
+        "citations": [
+          {
+            "key": "Merton1972"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean. A minimiser satisfies the first-order condition Σw = λ₁·1 + λ₂·μ (lagrangian_FOC_of_isMin), the condition is affine in the portfolio, and for a positive definite covariance matrix two portfolios that satisfy it with the same budget and expected return are equal (eq_of_lagrangian_FOC). That such minimisers exist when two assets have different expected returns is the second theorem, exists_isMinOn_variance, with an explicit mix of the solutions of Σp = 1 and Σq = μ. Axioms-clean."
       }
     },
     {
@@ -1338,7 +1359,7 @@
       "id": "mf-black-litterman-gls-minimizer",
       "name": "Black–Litterman Posterior Mean Minimises the Mixed-Estimation Loss",
       "domain": "mathematical_finance",
-      "description": "If μ_post solves the Black–Litterman normal equation (Σ⁻¹ + PᵀΩ⁻¹P) μ_post = Σ⁻¹π + PᵀΩ⁻¹Q and the precisions Σ⁻¹, Ω⁻¹ are positive semidefinite, then μ_post minimises the Theil–Goldberger mixed-estimation loss ½(μ − π)ᵀΣ⁻¹(μ − π) + ½(Pμ − Q)ᵀΩ⁻¹(Pμ − Q). The normal equation is taken as the definition of the posterior mean; its derivation by Gaussian conditioning is not formalized.",
+      "description": "If μ_post solves the Black–Litterman normal equation (Σ⁻¹ + PᵀΩ⁻¹P) μ_post = Σ⁻¹π + PᵀΩ⁻¹Q and the precisions Σ⁻¹, Ω⁻¹ are positive semidefinite, then μ_post minimises the Theil–Goldberger mixed-estimation loss ½(μ − π)ᵀΣ⁻¹(μ − π) + ½(Pμ − Q)ᵀΩ⁻¹(Pμ − Q). The normal equation is taken as the definition of the posterior mean; its derivation by Gaussian conditioning is formalized for one scalar view only (mf-black-litterman-1d-mean), not in this matrix form.",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.BlackLittermanND\n\nopen MathFinLib\n\n/-- **The Black–Litterman posterior mean is a generalized-least-squares minimiser.** -/\ntheorem black_litterman_gls_minimizer_thm {n m : ℕ} {μ_post π : Fin n → ℝ} {Q : Fin m → ℝ}\n    {Sg_inv : Matrix (Fin n) (Fin n) ℝ} {P : Matrix (Fin m) (Fin n) ℝ}\n    {Om_inv : Matrix (Fin m) (Fin m) ℝ} (h : IsBLPosteriorMean μ_post π Q Sg_inv P Om_inv)\n    (hS : Sg_inv.PosSemidef) (hO : Om_inv.PosSemidef) (μ : Fin n → ℝ) :\n    blLoss π Q Sg_inv P Om_inv μ_post ≤ blLoss π Q Sg_inv P Om_inv μ :=\n  h.blLoss_le hS hO μ\n"
       },
@@ -1355,7 +1376,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.IsBLPosteriorMean.blLoss_le (MathFinLib/Choice/Portfolio/BlackLittermanND.lean): blLoss_eq_convexQP_obj writes the loss as the convex QP objective with Hessian the posterior precision, and the unconstrained case of kkt_sufficient_of_eq (MathFinLib/Choice/Portfolio/ConvexQPKKT.lean) applies. SCOPE: minimisation given a solution of the normal equation; the normal equation is the definition of IsBLPosteriorMean, and the Bayesian (Gaussian-conjugate) derivation of the posterior is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.IsBLPosteriorMean.blLoss_le (MathFinLib/Choice/Portfolio/BlackLittermanND.lean): blLoss_eq_convexQP_obj writes the loss as the convex QP objective with Hessian the posterior precision, and the unconstrained case of kkt_sufficient_of_eq (MathFinLib/Choice/Portfolio/ConvexQPKKT.lean) applies. SCOPE: minimisation given a solution of the normal equation; the normal equation is the definition of IsBLPosteriorMean, and the Bayesian (Gaussian-conjugate) derivation of the posterior is formalized for one scalar view only (condExp_eq_posteriorMean1d), not in matrix form."
       }
     },
     {
@@ -1483,7 +1504,7 @@
       "id": "mf-gaussian-mean-abs-deviation",
       "name": "Mean Absolute Value of a Centred Gaussian: E|Z| = √(2v/π)",
       "domain": "mathematical_finance",
-      "description": "For Z ∼ N(0, v), E|Z| = √(2v/π). So the one-sample volatility estimator |Z| underestimates σ = √v by the exact factor √(2/π) ≈ 0.798. The n-sample constant √(2/n)·Γ((n+1)/2)/Γ(n/2) for n ≥ 2 is not covered.",
+      "description": "For Z ∼ N(0, v), E|Z| = √(2v/π). So the one-sample volatility estimator |Z| underestimates σ = √v by the exact factor √(2/π) ≈ 0.798. The n-sample constant √(2/n)·Γ((n+1)/2)/Γ(n/2) is mf-volatility-estimator-bias.",
       "code": {
         "lean": "import MathFinLib.Probability.Laws.Estimation\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\n/-- **Mean absolute value of a centred Gaussian.** -/\ntheorem gaussian_mean_abs_deviation_thm (v : ℝ≥0) :\n    ∫ x, |x| ∂(gaussianReal 0 v) = √(2 * v / π) :=\n  MathFinLib.integral_abs_gaussianReal v\n"
       },
@@ -1499,6 +1520,32 @@
         "difficulty": "introductory",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.integral_abs_gaussianReal (MathFinLib/Probability/Laws/Estimation.lean): for v = 1, Mathlib's integral_comp_abs and the truncated first moment integral_id_mul_gaussianPDFReal_Ioi (MathFinLib/Probability/Gaussian/GaussianPartialMoments.lean) give E|Z| = 2φ(0); a general v by gaussianReal_map_const_mul. SCOPE: the one-sample (n = 1) case of the square-root bias."
+      }
+    },
+    {
+      "id": "mf-volatility-estimator-bias",
+      "name": "Bias and mean squared error of the sample volatility of Gaussian returns",
+      "description": "For n ≥ 1 independent N(0, σ²) returns with σ² > 0, the volatility estimator σ̂ = √((X₁² + ⋯ + Xₙ²)/n) has mean σ·√(2/n)·Γ((n+1)/2)/Γ(n/2), and mean squared error E[(σ̂ − σ)²] = 2σ²·(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2)).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Estimation\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\n/-- The mean of the volatility estimated from `n` independent `N(0, v)` increments. -/\ntheorem volatility_estimator_mean {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] {X : ι → Ω → ℝ} {v : ℝ≥0}\n    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :\n    ∫ ω, √((∑ i, X i ω ^ 2) / Fintype.card ι) ∂P\n      = √v * (√(2 / Fintype.card ι)\n          * (Gamma ((Fintype.card ι + 1) / 2) / Gamma (Fintype.card ι / 2))) :=\n  integral_sqrt_mean_sq_gaussianReal hX hind\n\n/-- Its mean squared error about `√v`. -/\ntheorem volatility_estimator_mean_sq_error {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] {X : ι → Ω → ℝ} {v : ℝ≥0}\n    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :\n    ∫ ω, (√((∑ i, X i ω ^ 2) / Fintype.card ι) - √v) ^ 2 ∂P\n      = 2 * v * (1 - √(2 / Fintype.card ι)\n          * (Gamma ((Fintype.card ι + 1) / 2) / Gamma (Fintype.card ι / 2))) :=\n  integral_sqrt_mean_sq_sub_sq_gaussianReal hX hind\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Bagaria (2026) ch. 21, eq. (21.3)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 21, eq. (21.3)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The returns have mean zero, known to be zero (the estimator does not subtract a sample mean), equal variance and are independent. The sum of squares over σ² is chi-squared with n degrees of freedom, from the library's law of a sum of squared unit normals, and the mean of σ̂ is σ/√n times the moment of order 1/2 of that gamma law; the mean squared error follows from it and E[σ̂²] = σ². The large-n expansion 1 − 1/(4n) of the factor and noise in the observed price are not covered. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; statements and proofs revised by Claude (Opus 5.6), under the contributor's direction."
+        }
       }
     },
     {
@@ -1628,6 +1675,32 @@
       }
     },
     {
+      "id": "mf-market-pricing-kernel-covariance",
+      "name": "The Normalized Price Is a Mean Plus a Covariance",
+      "description": "For a market with a pricing measure Q up to T, a payoff X known at T, and the kernel M.sdf Q T (the density of Q against P on the events known at T, times the deflator N_0/N_T), with X and the kernel square integrable under P: the deflated price E_Q[(N_0/N_T) X] divided by the kernel mean equals E_P[X] + Cov_P(sdf, X)/E_P[sdf], the physical mean shifted by the covariance of the payoff with the kernel. If the kernel is proportional to marginal utility, u'(W) = mu*sdf with mu nonzero, the same price equals E_P[X] + Cov_P(u'(W), X)/E_P[u'(W)]. The proportionality is a hypothesis of the second statement.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MarketSDF\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem market_normalized_mean_covariance {ι Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market ι Ω)\n    [IsProbabilityMeasure M.P] {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q)\n    {X : Ω → ℝ} (hX : StronglyMeasurable[M.𝓕 T] X) (hsdf : MemLp (M.sdf Q T) 2 M.P)\n    (hX2 : MemLp X 2 M.P) :\n    (∫ ω, M.deflator T ω * X ω ∂Q) / ∫ ω, M.sdf Q T ω ∂M.P\n      = ∫ ω, X ω ∂M.P + cov[M.sdf Q T, X; M.P] / ∫ ω, M.sdf Q T ω ∂M.P :=\n  MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov hQ hX hsdf hX2\n\ntheorem market_normalized_mean_covariance_marginalUtility {ι Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (M : Market ι Ω) [IsProbabilityMeasure M.P] {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure T Q) {X : Ω → ℝ} (hX : StronglyMeasurable[M.𝓕 T] X)\n    (hsdf : MemLp (M.sdf Q T) 2 M.P) (hX2 : MemLp X 2 M.P)\n    {u : ℝ → ℝ} {W : Ω → ℝ} {μ : ℝ} (hμ : μ ≠ 0) (hu : ∀ ω, deriv u (W ω) = μ * M.sdf Q T ω) :\n    (∫ ω, M.deflator T ω * X ω ∂Q) / ∫ ω, M.sdf Q T ω ∂M.P\n      = ∫ ω, X ω ∂M.P\n        + cov[fun ω ↦ deriv u (W ω), X; M.P] / ∫ ω, deriv u (W ω) ∂M.P :=\n  MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility hQ hX\n    hsdf hX2 hμ hu\n"
+      },
+      "metadata": {
+        "chapter": 6,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 6, eqs. (6.17)-(6.18)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 6, eqs. (6.17)-(6.18)"
+          }
+        ],
+        "difficulty": "beginner",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.price_div_sdf_eq_expectation_add_cov and price_div_sdf_eq_expectation_add_cov_of_marginalUtility in MathFinLib/Choice/Portfolio/MarketSDF.lean: the change of measure on the events known at T (integral_sdf_mul) turns the deflated price into E_P[sdf*X], Mathlib's covariance_eq_sub splits that into the product of the means plus the covariance, and integral_sdf_pos proves the kernel mean positive. SCOPE: square integrability of the kernel and of the payoff are hypotheses; the price is the deflated integral E_Q[(N_0/N_T)*X], not the value of a Contract; the marginal-utility statement assumes u'(W) = mu*sdf, which the library proves on a complete finite market at a local optimum of expected utility with positive terminal wealth and marginal utility (IsPricingMeasure.exists_deriv_eq_mul_sdf_of_isLocalMaxOn); the source calls the ratio a forward price, and no forward contract is constructed here. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3, claude-opus-5-6",
+          "note": "Statements and proofs drafted by ZCode/GLM-5.3; integral_sdf_pos, the removal of the positivity hypothesis and the final prose drafted by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-marginal-utility-is-sdf",
       "name": "Marginal Utility Is the Stochastic Discount Factor of a Complete Market",
       "description": "In a market on a finite sample space Fin N with a pricing measure Q up to T, a probability measure P charging every state, deterministic initial prices pr and terminal payoffs spanning the states (no nonzero x has Σ_ω x_ω S_k(T)(ω) = 0 for every asset k): at a portfolio θ of cost w₀ > 0 with terminal wealth W > 0, u'(W) > 0 and Σ_ω P{ω} u'(W_ω) W^d_ω = 0 for every budget-neutral d, there is μ > 0 with μ w₀ = E_P[u'(W) W] and u'(W_ω) = μ·sdf(ω) in every state. Local maxima of ∫ u(W) dP on the budget set are stationary (a sibling theorem). The Euler equation is the library's finite one; completeness is a hypothesis; global optimality and incomplete markets are not covered.",
@@ -1681,7 +1754,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal in MathFinLib/Choice/Utility/MarketMarginalUtility.lean: the previous entry's theorem at u = log (deriv log = inv) gives W⁻¹ = μ·sdf, and μ w₀ = Σ_ω P{ω} W_ω⁻¹ W_ω = 1. SCOPE: one period, finite sample space, complete market and a constant initial numéraire (hypotheses), stationarity of expected log-wealth on the budget set (not global optimality); the continuous-time statement is thm:log-optimal-numeraire, still a frontier node. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal in MathFinLib/Choice/Utility/MarketMarginalUtility.lean: the theorem of mf-marginal-utility-is-sdf at u = log (deriv log = inv) gives W⁻¹ = μ·sdf, and μ w₀ = Σ_ω P{ω} W_ω⁻¹ W_ω = 1. SCOPE: one period, finite sample space, complete market and a constant initial numéraire (hypotheses), stationarity of expected log-wealth on the budget set (not global optimality); the continuous-time statement is thm:log-optimal-numeraire, still a frontier node. No axioms beyond Mathlib defaults."
       }
     },
     {
@@ -1768,7 +1841,7 @@
     {
       "id": "mf-implied-correlation-dispersion",
       "name": "Implied Correlation and Dispersion",
-      "description": "The equicorrelation quadratic form is affine in the common correlation. Nonzero exposure gives the unique fitted parameter. At zero exposure exactly the diagonal variance is attainable. For d ≥ 2 assets with nonzero exposure, the fit is positive semidefinite exactly when the parameter belongs to [−1/(d−1), 1]. The Bossu proxy differs from the common correlation by the idiosyncratic variance share, with bounds under the stated sign and normalization conditions. For a unit-diagonal matrix the variance ratio equals the normalized sum over distinct pairs when their total weight is nonzero. With nonnegative normalized weights this is a weighted average.",
+      "description": "The equicorrelation quadratic form is affine in the common correlation. Nonzero exposure gives the unique fitted parameter. At zero exposure exactly the diagonal variance is attainable. For d ≥ 2 assets with nonzero exposure, the fit is positive semidefinite exactly when the parameter belongs to [−1/(d−1), 1]. When (∑ wᵢσᵢ)² ≠ 0, the Bossu proxy exceeds the common correlation by (1 − ρ) times the idiosyncratic variance share ∑ wᵢ²σᵢ²/(∑ wᵢσᵢ)²; for nonnegative weights and volatilities and ρ ≤ 1 it lies in [ρ, 1], and for nonnegative weights summing to one, nonnegative volatilities and a nonnegative index variance, the index variance divided by ∑ wᵢσᵢ² is at most the proxy. For a unit-diagonal matrix the variance ratio equals the normalized sum over distinct pairs when their total weight is nonzero. With nonnegative normalized weights this is a weighted average.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.Dispersion\nopen MathFinLib Finset Matrix\ntheorem index_variance_equicorrelation_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) :\n    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)\n      = (1 - ρ) * ∑ i, w i ^ 2 * σ i ^ 2 + ρ * (∑ i, w i * σ i) ^ 2 :=\n  indexVar_equicorrelation w σ ρ\ntheorem implied_correlation_defines_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (V : ℝ) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :\n    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n (impliedCorrelation w σ V) i j) *ᵥ w) = V ∧\n      ∀ ρ : ℝ, w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) = V → ρ = impliedCorrelation w σ V :=\n  ⟨indexVar_impliedCorrelation w σ V hSW, fun _ρ h =>\n    impliedCorrelation_unique w σ\n      (h.trans (indexVar_impliedCorrelation w σ V hSW).symm) hSW⟩\ntheorem bossu_proxy_gap_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ i) ^ 2 ≠ 0) :\n    bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w))\n      = ρ + (1 - ρ) * (∑ i, w i ^ 2 * σ i ^ 2) / (∑ i, w i * σ i) ^ 2 :=\n  bossuProxy_eq_add_gap w σ ρ hS\ntheorem bossu_proxy_between_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ i) ^ 2 ≠ 0) (hρ : ρ ≤ 1)\n    (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i) :\n    ρ ≤ bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w))\n      ∧ bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)) ≤ 1 :=\n  bossuProxy_between w σ ρ hS hρ hw hσ\ntheorem jensen_proxy_le_bossu_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hsum : ∑ i, w i = 1) (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i)\n    (hV : 0 ≤ w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)) :\n    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) / (∑ i, w i * σ i ^ 2)\n      ≤ bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)) :=\n  jensenProxy_le_bossuProxy w σ ρ hsum hw hσ hV\ntheorem correlation_swap_leg_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w : n → ℝ) (ρ : ℝ) (hW : (∑ i, w i) ^ 2 ≠ ∑ i, w i ^ 2) :\n    (w ⬝ᵥ ((equicorrelationMatrix n ρ) *ᵥ w) - ∑ i, w i ^ 2)\n        / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) = ρ := realisedCorrelation_equicorrelation w ρ hW\n/-- A degenerate index fits exactly one variance observation. -/\ntheorem indexVariance_degenerate_fit {n : Type*} [Fintype n] [DecidableEq n] (w σ : n → ℝ) (V : ℝ)\n    (h : (∑ i, w i * σ i) ^ 2 = ∑ i, w i ^ 2 * σ i ^ 2) :\n    (∃ ρ : ℝ, w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) = V)\n      ↔ V = ∑ i, w i ^ 2 * σ i ^ 2 :=\n  MathFinLib.exists_correlation_of_sq_sum_eq w σ V h\n\nopen Finset in\ntheorem benchmark_exists_admissible_impliedCorrelation_iff {n : Type*} [Fintype n] [DecidableEq n] (w σ : n → ℝ) (V : ℝ)\n    (hn : 2 ≤ Fintype.card n) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :\n    (∃ ρ : ℝ, (equicorrelationMatrix n ρ).PosSemidef ∧\n      w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) = V) ↔\n      -1 / ((Fintype.card n : ℝ) - 1) ≤ impliedCorrelation w σ V ∧\n        impliedCorrelation w σ V ≤ 1 :=\n  MathFinLib.exists_admissible_impliedCorrelation_iff w σ V hn hSW\n\nopen Finset in\ntheorem benchmark_realisedCorrelation_eq_pairAverage {n : Type*} [Fintype n] [DecidableEq n] (w : n → ℝ) (R : Matrix n n ℝ) (hd : ∀ i, R i i = 1) :\n    (w ⬝ᵥ (R *ᵥ w) - ∑ i, w i ^ 2) / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) =\n      (∑ i, ∑ j ∈ univ.erase i, w i * w j * R i j) /\n        (∑ i, ∑ j ∈ univ.erase i, w i * w j) :=\n  MathFinLib.realisedCorrelation_eq_pairAverage w R hd\n"
@@ -1817,7 +1890,7 @@
       "description": "The hedged position (1, -h) under the two-asset covariance kernel has portfolio variance sigma1^2 - 2 rho sigma1 sigma2 h + sigma2^2 h^2, minimised for nonzero futures volatility sigma2 at h* = rho sigma1 / sigma2. For spot and futures price changes with positive futures variance this is Cov(ΔS, ΔF)/Var(ΔF). At the optimum the minimised variance is sigma1^2 (1 - rho^2) and h* is the beta of the spot change against the futures change. In the probability shape the same quadratic is Var(Y - h X), minimised at the regression slope beta cov[Y, X] Var[X], with minimum Var Y - Cov^2 / Var X: the minimum-variance hedge ratio is the least-squares slope.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.FuturesHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib Matrix\n\ntheorem futuresHedgeMinVar_thm {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsFiniteMeasure P] {Y X : Ω → ℝ} {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0)\n    (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[X; P] ≠ 0) :\n    ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      ≤ ![1, -h] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h])\n    ∧ ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      = σ₁ ^ 2 * (1 - ρ ^ 2)\n    ∧ ρ * σ₁ / σ₂ = MathFinLib.beta (ρ * σ₁ * σ₂) (σ₂ ^ 2)\n    ∧ Var[fun ω ↦ Y ω - MathFinLib.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      ≤ Var[fun ω ↦ Y ω - h * X ω; P] :=\n  ⟨MathFinLib.dotProduct_mulVec_covTwo_hedge_min, MathFinLib.dotProduct_mulVec_covTwo_hedge_min_eq σ₁ σ₂ ρ hσ₂,\n    MathFinLib.hedgeWeight_eq_beta σ₁ σ₂ ρ, MathFinLib.variance_hedged_min_eq_beta hY hX hvar h⟩\n"
+        "lean": "import MathFinLib.Choice.Portfolio.FuturesHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib Matrix\n\ntheorem futuresHedgeMinVar_thm {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsFiniteMeasure P] {Y X : Ω → ℝ} {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0)\n    (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[X; P] ≠ 0) :\n    ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      ≤ ![1, -h] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h])\n    ∧ ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      = σ₁ ^ 2 * (1 - ρ ^ 2)\n    ∧ ρ * σ₁ / σ₂ = MathFinLib.beta (ρ * σ₁ * σ₂) (σ₂ ^ 2)\n    ∧ Var[fun ω ↦ Y ω - MathFinLib.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      ≤ Var[fun ω ↦ Y ω - h * X ω; P]\n    ∧ Var[fun ω ↦ Y ω - MathFinLib.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      = Var[Y; P] - cov[Y, X; P] ^ 2 / Var[X; P] :=\n  ⟨MathFinLib.dotProduct_mulVec_covTwo_hedge_min, MathFinLib.dotProduct_mulVec_covTwo_hedge_min_eq σ₁ σ₂ ρ hσ₂,\n    MathFinLib.hedgeWeight_eq_beta σ₁ σ₂ ρ, MathFinLib.variance_hedged_min_eq_beta hY hX hvar h,\n    MathFinLib.variance_hedged_min_eq hY hX hvar⟩\n"
       },
       "metadata": {
         "chapter": 3,
@@ -1830,7 +1903,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset quadratic form w ⬝ᵥ (covTwo *ᵥ w) with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Risk/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
+        "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset quadratic form w ⬝ᵥ (covTwo *ᵥ w) with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Choice/Portfolio/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
       }
     },
     {
@@ -2300,6 +2373,237 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Existence and uniqueness are of the excess returns. Positions are unique when S is positive definite (meanVariance_equilibrium_iff)."
+      }
+    },
+    {
+      "id": "mf-merton-fraction",
+      "name": "Merton's Portfolio Fraction",
+      "description": "In a Black–Scholes market with stock drift m, interest rate r and volatility σ ≠ 0, an investor with constant relative risk aversion γ > 0, γ ≠ 1, holds the constant fraction π of the wealth w > 0 in the stock. The expected utility of the wealth at T > 0 is the utility of the sure wealth w exp((r + π(m − r) − γσ²π²/2)T). Over all real fractions it is greatest at π = (m − r)/(γσ²) and at no other fraction.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MertonPortfolio\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem verify_merton_fraction {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    {r m σ γ w : ℝ} {T : ℝ≥0} (hγ : 0 < γ) (hγ1 : γ ≠ 1) (hσ : σ ≠ 0) (hw : 0 < w) (hT : 0 < T)\n    (π : ℝ) :\n    let W (π : ℝ) (ω : Ω) := w * Real.exp ((r + π * (m - r) - (π * σ) ^ 2 / 2) * T\n      + π * σ * (B T ω - B 0 ω))\n    (IsMaxOn (fun π ↦ ∫ ω, MathFinLib.crraUtility γ (W π ω) ∂μ) Set.univ π\n        ↔ π = (m - r) / (γ * σ ^ 2)) ∧\n      ∫ ω, MathFinLib.crraUtility γ (W π ω) ∂μ = MathFinLib.crraUtility γ\n        (w * Real.exp ((r + π * (m - r) - γ * σ ^ 2 * π ^ 2 / 2) * T)) := by\n  intro W\n  have hU : ∀ z > 0, HasDerivAt (MathFinLib.crraUtility γ) (z ^ (-γ)) z :=\n    fun z hz ↦ MathFinLib.hasDerivAt_crraUtility hγ1 (ne_of_gt hz)\n  have h1 := MathFinLib.MertonPortfolio.isMaxOn_integral_utility_fractionWealth_iff (r := r)\n    (m := m) hU hB hγ hσ hw hT π\n  have h2 := (MathFinLib.MertonPortfolio.integral_utility_fractionWealth (r := r) (m := m)\n    (σ := σ) hU hB hw hT.le π).2\n  have hW (π : ℝ) (ω : Ω) :\n      MathFinLib.MertonPortfolio.fractionWealth r m σ 0 w B π T ω = W π ω := by\n    simp [MathFinLib.MertonPortfolio.fractionWealth, W]\n  simp only [hW, NNReal.coe_zero, sub_zero] at h1 h2\n  exact ⟨h1, h2⟩\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton, Lifetime portfolio selection under uncertainty: the continuous-time case, Review of Economics and Statistics 51 (1969)",
+        "citations": [
+          {
+            "key": "Merton1969"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Constant fractions only; mf-merton-adapted-strategies compares with all adapted strategies. The wealth is given as the geometric Brownian motion of a constant fraction; that it solves the wealth equation is isWealth_fractionWealth. No consumption. The library theorem covers every utility with the marginal utility z^(-γ), so also the logarithm for γ = 1. The paper was not opened for this entry. Lives in MathFinLib/Choice/Portfolio/MertonPortfolio.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-merton-adapted-strategies",
+      "name": "Merton's Portfolio Problem over Adapted Strategies",
+      "description": "An investor with the wealth w > 0 holds any predictable amount of finite energy in a stock with the return m dt + σ dB, σ ≠ 0, and the rest in a bank account at the rate r, as long as the wealth is never negative. For constant relative risk aversion γ > 0, γ ≠ 1, the greatest expected utility of the wealth at T is the utility of w exp((r + (m − r)²/(2γσ²))T), and the constant fraction (m − r)/(γσ²) of the wealth attains it. For γ > 1 the terminal wealth has to be positive.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MertonPortfolio\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem verify_merton_adapted_strategies {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    {r m σ γ w : ℝ} {T : ℝ≥0} (hγ : 0 < γ) (hγ1 : γ ≠ 1) (hσ : σ ≠ 0) (hw : 0 < w) (hT : 0 < T) :\n    let v := MathFinLib.crraUtility γ\n      (w * Real.exp ((r + (m - r) ^ 2 / (2 * γ * σ ^ 2)) * T))\n    let q := (m - r) / (γ * σ ^ 2)\n    let X := MathFinLib.MertonPortfolio.fractionWealth r m σ 0 w B q\n    IsGreatest {c | ∃ φ Y, MathFinLib.MertonPortfolio.IsWealth hB r m σ T 0 w φ Y ∧\n        (1 < γ → ∀ᵐ ω ∂μ, 0 < Y T ω) ∧\n        Integrable (fun ω ↦ MathFinLib.crraUtility γ (Y T ω)) μ ∧\n        c = ∫ ω, MathFinLib.crraUtility γ (Y T ω) ∂μ} v ∧\n      MathFinLib.MertonPortfolio.IsWealth hB r m σ T 0 w (fun t ω ↦ q * X t ω) X ∧\n      ∫ ω, MathFinLib.crraUtility γ (X T ω) ∂μ = v := by\n  intro v q X\n  have h := MathFinLib.MertonPortfolio.isGreatest_integral_crraUtility (r := r) (m := m) hB hBc hγ\n    hγ1 hσ hw hT\n  have h2 := (MathFinLib.MertonPortfolio.integral_utility_fractionWealth (r := r) (m := m) (σ := σ)\n    (fun z hz ↦ MathFinLib.hasDerivAt_crraUtility hγ1 (ne_of_gt hz)) hB.toIsPreBrownianReal hw\n    hT.le (MathFinLib.MertonPortfolio.mertonFraction r m σ γ)).2\n  rw [MathFinLib.MertonPortfolio.growthRate_mertonFraction hγ.ne' hσ] at h2\n  simp only [NNReal.coe_zero, sub_zero] at h h2\n  exact ⟨h, MathFinLib.MertonPortfolio.isWealth_fractionWealth hB hBc hw q, h2⟩\n"
+      },
+      "metadata": {
+        "reference": "R. C. Merton, Lifetime portfolio selection under uncertainty: the continuous-time case, Review of Economics and Statistics 51 (1969); H. Pham, Continuous-time Stochastic Control and Optimization with Financial Applications, Chapter 3",
+        "citations": [
+          {
+            "key": "Merton1969"
+          },
+          {
+            "key": "Pham2009",
+            "locator": "Chapter 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One stock with constant coefficients, one Brownian motion with continuous paths, terminal wealth only: no consumption, no constraint on the position, no transaction costs. The Lean utility of zero wealth is 0, and the true one is -∞ for γ > 1, so for γ > 1 the terminal wealth is asked to be positive. A strategy whose utility is not integrable has the expected utility -∞ and is left out (IsWealth.integrable_utility_posPart). The upper bound applies the bound of the verification theorem to the wealth plus a small bank deposit. Attainment is computed from the lognormal law. For 0 < γ < 1 and wealth that stays positive the result is also an instance of the whole verification theorem (isGreatest_integral_reward_crraUtility). Every optimal strategy holds this fraction at almost all times (IsWealth.ae_eq_mertonFraction_mul), and the case γ = 1 is isGreatest_integral_log. A self-financing portfolio with a nonnegative value is such a strategy (exists_isWealth_of_isSelfFinancingPortfolio, with the null sets in the initial information); the converse is not proved. The sources were not opened for this entry. Lives in MathFinLib/Choice/Portfolio/MertonPortfolio.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-inada-conjugate",
+      "name": "The Conjugate of an Inada Utility",
+      "description": "Let U be strictly concave and differentiable on (0, ∞) with U′(0+) = ∞ and U′(∞) = 0, and let V(y) = sup_{x > 0} (U(x) − xy). (i) For every y > 0 there is an x > 0 with U′(x) = y; the supremum is attained there, V(y) = U(x) − xy, and V is differentiable at y with V′(y) = −x. (ii) U(x) = inf_{y > 0} (V(y) + xy) for every x > 0. (iii) If U is positive somewhere, the asymptotic elasticity limsup_{x → ∞} x U′(x)/U(x) lies in [0, 1].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.InadaUtility\n\nopen MathFinLib Filter Set\nopen scoped Topology\n\nvariable {U : ℝ → ℝ} (hU : StrictConcaveOn ℝ (Ioi 0) U)\n  (hd : ∀ x, 0 < x → DifferentiableAt ℝ U x) (h0 : Tendsto (deriv U) (𝓝[>] 0) atTop)\n  (hi : Tendsto (deriv U) atTop (𝓝 0))\n\ninclude hU hd h0 hi\n\ntheorem inada_conjugate_derivative {y : ℝ} (hy : 0 < y) :\n    ∃ x, 0 < x ∧ deriv U x = y ∧\n      ⨆ z ∈ Ioi (0 : ℝ), ((U z - z * y : ℝ) : EReal) = ((U x - x * y : ℝ) : EReal) ∧\n      HasDerivAt (fun y ↦ (⨆ z ∈ Ioi (0 : ℝ), ((U z - z * y : ℝ) : EReal)).toReal) (-x) y :=\n  have h : IsInadaUtility U := ⟨hU, hd, h0, hi⟩\n  ⟨inverseMarginal U y, h.inverseMarginal_pos hy, h.deriv_inverseMarginal hy,\n    h.utilityConjugate_eq hy, h.hasDerivAt_utilityConjugate hy⟩\n\ntheorem inada_biconjugate {x : ℝ} (hx : 0 < x) :\n    (U x : EReal) = ⨅ y ∈ Ioi (0 : ℝ),\n      ((⨆ z ∈ Ioi (0 : ℝ), ((U z - z * y : ℝ) : EReal)) + ((x * y : ℝ) : EReal)) :=\n  IsInadaUtility.eq_iInf_utilityConjugate ⟨hU, hd, h0, hi⟩ hx\n\ntheorem inada_asymptotic_elasticity {x : ℝ} (hx : 0 < x) (h : 0 < U x) :\n    limsup (fun x ↦ ((x * deriv U x / U x : ℝ) : EReal)) atTop ∈ Icc 0 1 :=\n  IsInadaUtility.asymptoticElasticity_mem_Icc ⟨hU, hd, h0, hi⟩ hx h\n"
+      },
+      "metadata": {
+        "reference": "Kramkov and Schachermayer, The asymptotic elasticity of utility functions and optimal investment in incomplete markets (Annals of Applied Probability 9, 1999)",
+        "citations": [
+          {
+            "key": "KramkovSchachermayer1999",
+            "locator": "sections 2 and 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. V takes values in the extended real line, and the derivative is that of its real part, which is all of it for y > 0. The module also proves that V is continuously differentiable, strictly convex and strictly decreasing. Lives in MathFinLib/Choice/Utility/InadaUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-abstract-utility-duality",
+      "name": "Utility Duality Between Two Polar Sets of Random Variables",
+      "description": "Let C and D be sets of nonnegative random variables on a probability space, each the polar of the other for E[gh] ≤ 1, with 1 in C and an almost surely positive element of D. Let U be an Inada utility with conjugate V, u(x) = sup_{g ∈ C} E[U(xg)] and v(y) = inf_{h ∈ D} E[V(yh)], with u finite somewhere. (i) Then u is finite on (0, ∞) and continuously differentiable, u(x) = inf_{y > 0} (v(y) + xy) and v(y) = sup_{x > 0} (u(x) − xy), v is finite for all large y and strictly convex where it is finite, and a finite v(y) is attained by a unique h in D. (ii) If the asymptotic elasticity of U is below 1, then v is finite everywhere, u is again an Inada utility, and for x > 0 and y = u′(x) the minimum v(y) is attained by an h > 0 in D, there is a g in C with xg = I(yh), where I is the inverse of U′, E[U(xg)] = u(x) and E[xg·yh] = xy, and g is the only maximiser.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.UtilityDualityOptimisers\n\nopen MathFinLib MeasureTheory Set\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  {C D : Set (Ω → ℝ)} {U : ℝ → ℝ}\n\ntheorem abstract_utility_duality (hC : C = polarL0 P D) (hD : D = polarL0 P C)\n    (h1 : (fun _ ↦ 1) ∈ C) (hpos : ∃ h ∈ D, ∀ᵐ ω ∂P, 0 < h ω) (hU : IsInadaUtility U)\n    (hfin : ∃ x, 0 < x ∧ primalUtilityValue P U C x < ⊤) :\n    (∀ x, 0 < x → primalUtilityValue P U C x < ⊤ ∧ primalUtilityValue P U C x =\n        ⨅ y ∈ Ioi (0 : ℝ), (dualUtilityValue P U D y + ((x * y : ℝ) : EReal))) ∧\n      (∀ y, 0 < y → dualUtilityValue P U D y =\n        ⨆ x ∈ Ioi (0 : ℝ), (primalUtilityValue P U C x - ((x * y : ℝ) : EReal))) ∧\n      ContDiffOn ℝ 1 (fun x ↦ (primalUtilityValue P U C x).toReal) (Ioi 0) ∧\n      (∃ y₀, 0 < y₀ ∧ ∀ y, y₀ ≤ y → dualUtilityValue P U D y < ⊤) ∧\n      StrictConvexOn ℝ {y | 0 < y ∧ dualUtilityValue P U D y < ⊤}\n        (fun y ↦ (dualUtilityValue P U D y).toReal) ∧\n      ∀ y, 0 < y → dualUtilityValue P U D y < ⊤ →\n        ∃ h ∈ D, erealIntegral P (fun ω ↦ utilityConjugate U (y * h ω)) =\n            dualUtilityValue P U D y ∧\n          ∀ h' ∈ D, erealIntegral P (fun ω ↦ utilityConjugate U (y * h' ω)) =\n            dualUtilityValue P U D y → h' =ᵐ[P] h :=\n  have hCD : IsUtilityDualPair P C D := ⟨hC, hD, h1, hpos⟩\n  ⟨fun _ hx ↦ ⟨hCD.primalUtilityValue_lt_top hU hfin hx, hCD.primalUtilityValue_eq_iInf hU hx⟩,\n    fun _ hy ↦ hCD.dualUtilityValue_eq_iSup hU hy, hCD.contDiffOn_primalUtilityValue hU hfin,\n    hCD.exists_forall_dualUtilityValue_lt_top hU hfin,\n    hCD.strictConvexOn_dualUtilityValue hU,\n    fun _ hy hv ↦ hCD.exists_dual_optimiser hU hy hv⟩\n\ntheorem abstract_utility_duality_optimisers (hC : C = polarL0 P D) (hD : D = polarL0 P C)\n    (h1 : (fun _ ↦ 1) ∈ C) (hpos : ∃ h ∈ D, ∀ᵐ ω ∂P, 0 < h ω) (hU : IsInadaUtility U)\n    (hAE : asymptoticElasticity U < 1) (hfin : ∃ x, 0 < x ∧ primalUtilityValue P U C x < ⊤)\n    {x y : ℝ} (hx : 0 < x) (hy : y = deriv (fun x ↦ (primalUtilityValue P U C x).toReal) x) :\n    (∀ z, 0 < z → dualUtilityValue P U D z < ⊤) ∧\n      IsInadaUtility (fun x ↦ (primalUtilityValue P U C x).toReal) ∧\n      ∃ h ∈ D, (∀ᵐ ω ∂P, 0 < h ω) ∧\n      erealIntegral P (fun ω ↦ utilityConjugate U (y * h ω)) = dualUtilityValue P U D y ∧\n      ∃ g ∈ C, (∀ᵐ ω ∂P, x * g ω = inverseMarginal U (y * h ω)) ∧\n        erealIntegral P (fun ω ↦ extendedUtility U (x * g ω)) = primalUtilityValue P U C x ∧\n        Integrable (fun ω ↦ x * g ω * (y * h ω)) P ∧ ∫ ω, x * g ω * (y * h ω) ∂P = x * y ∧\n        ∀ g' ∈ C, erealIntegral P (fun ω ↦ extendedUtility U (x * g' ω)) =\n          primalUtilityValue P U C x → g' =ᵐ[P] g :=\n  have hCD : IsUtilityDualPair P C D := ⟨hC, hD, h1, hpos⟩\n  have hv := fun z (hz : 0 < z) ↦ hCD.dualUtilityValue_lt_top hU hAE hfin hz\n  ⟨hv, hCD.isInadaUtility_primalUtilityValue hU hv,\n    hCD.exists_optimisers_of_asymptoticElasticity_lt_one hU hAE hfin hx hy⟩\n"
+      },
+      "metadata": {
+        "reference": "Kramkov and Schachermayer, The asymptotic elasticity of utility functions and optimal investment in incomplete markets (Annals of Applied Probability 9, 1999)",
+        "citations": [
+          {
+            "key": "KramkovSchachermayer1999",
+            "locator": "theorems 3.1 and 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Random variables are almost everywhere measurable real functions, the utility of zero wealth is its limit U(0+), and an expectation ∞ − ∞ counts as −∞. Boundedness of C in probability follows from the positive element of D and is not a hypothesis. The bound of Kramkov and Schachermayer for the asymptotic elasticity of u is not part of the entry. Lives in MathFinLib/Choice/Utility/UtilityDualityOptimisers.lean, with the conjugacy from Choice/Utility/RobustUtilityDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-kramkov-schachermayer",
+      "name": "Utility Maximisation in an Incomplete Market with Continuous Prices",
+      "description": "Let a family of prices be adapted and continuous on a compact time interval, on a probability space, with at least one equivalent local martingale law. Let U be an Inada utility with asymptotic elasticity below 1 and conjugate V, and let u(x), the supremum of E[U(x + G_T)] over the admissible gains G with x + G_T ≥ 0, be finite for some x > 0. Let D be the smallest convex and solid set of random variables, closed in probability, which contains the densities of the equivalent local martingale laws. For x > 0 and y = u′(x), the minimum of E[V(yY)] over D is attained by a unique Y, which is positive; some admissible gain G attains u(x), and its final value is unique; x + G_T = I(yY) for the inverse I of U′, and E[(x + G_T) yY] = xy.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.MarketUtilityDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  [ConditionallyCompleteLinearOrderBot I] [OrderTop I] [TopologicalSpace I] [OrderTopology I]\n  [SecondCountableTopology I] [DenselyOrdered I] {𝓕 : Filtration I mΩ}\n\ntheorem kramkov_schachermayer {S : J → I → Ω → ℝ} (ha : ∀ j, StronglyAdapted 𝓕 (S j))\n    (hc : ∀ j ω, Continuous fun t ↦ S j t ω) (hne : (localMartingaleLaws 𝓕 P S).Nonempty)\n    {U : ℝ → ℝ} (hU : IsInadaUtility U) (hAE : asymptoticElasticity U < 1) {u : ℝ → EReal}\n    (hu : u = gainUtilityValue P U\n      {k | ∃ G, ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G ∧ k = G ⊤})\n    (hfin : ∃ x, 0 < x ∧ u x < ⊤) {x y : ℝ} (hx : 0 < x)\n    (hy : y = deriv (fun x ↦ (u x).toReal) x) {D : Set (Ω → ℝ)}\n    (hD : D = polarL0 P (polarL0 P (lawDensities P (localMartingaleLaws 𝓕 P S)))) :\n    ∃ Y ∈ D, (∀ᵐ ω ∂P, 0 < Y ω) ∧\n      erealIntegral P (fun ω ↦ utilityConjugate U (y * Y ω)) = dualUtilityValue P U D y ∧\n      (∀ Y' ∈ D, erealIntegral P (fun ω ↦ utilityConjugate U (y * Y' ω)) =\n        dualUtilityValue P U D y → Y' =ᵐ[P] Y) ∧\n      ∃ G, ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G ∧\n        (∀ᵐ ω ∂P, x + G ⊤ ω = inverseMarginal U (y * Y ω)) ∧\n        erealIntegral P (fun ω ↦ extendedUtility U (x + G ⊤ ω)) = u x ∧\n        Integrable (fun ω ↦ (x + G ⊤ ω) * (y * Y ω)) P ∧\n        ∫ ω, (x + G ⊤ ω) * (y * Y ω) ∂P = x * y ∧\n        ∀ G', ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G' →\n          (∀ᵐ ω ∂P, 0 ≤ x + G' ⊤ ω) →\n          erealIntegral P (fun ω ↦ extendedUtility U (x + G' ⊤ ω)) = u x → G' ⊤ =ᵐ[P] G ⊤ :=\n  exists_optimal_localizedGain ha hc hne hU hAE hu hfin hx hy hD\n"
+      },
+      "metadata": {
+        "reference": "Kramkov and Schachermayer, The asymptotic elasticity of utility functions and optimal investment in incomplete markets (Annals of Applied Probability 9, 1999)",
+        "citations": [
+          {
+            "key": "KramkovSchachermayer1999",
+            "locator": "theorems 2.1 and 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Admissible gains are the limits of localized gains, bounded below, of entry mf-continuous-nflvr. D is written as the bipolar of the densities; that it is the smallest such set is entry mf-bipolar-l0. The supermartingale deflators of the paper do not occur, and the paper has semimartingale prices. Locally bounded prices with jumps, with vector stochastic integrals, are exists_optimal_admissibleGain in the same module. Lives in MathFinLib/Choice/Utility/MarketUtilityDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-stochastic-differential-utility",
+      "name": "Stochastic Differential Utility for a Lipschitz Aggregator",
+      "description": "Take the filtration generated by finitely many independent Brownian motions with continuous paths, together with the null sets. Let c be a predictable consumption rate, ξ square integrable, and f(c, v) an aggregator that is measurable in c and Lipschitz in v, with ∫₀ᵀ |f(c_s, 0)| ds square integrable. Then there is an adapted continuous process V, square integrable in time and outcome, with V_t = E[ξ + ∫_t^T f(c_s, V_s) ds | 𝓕_t] almost surely for each t ≤ T, and any other one agrees with it at all times up to T, almost surely. If f increases with c, then V increases with c and ξ. If f is concave in (c, v) for c in a convex set, and ∫₀ᵀ |f(c_s, 0)| ds is square integrable for the mixed consumption as well, the utility process of a mixture of two pairs (c, ξ) is at least the mixture of the two utility processes. Both hold at all times up to T, almost surely.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticDifferentialUtility\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen scoped NNReal ENNReal\n\nvariable {Ω J C : Type*} [Finite J] [MeasurableSpace C] [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ} {hBm : ∀ j t, Measurable (B j t)} {T K : ℝ≥0}\n  {f : C → ℝ → ℝ} {c c' : ℝ≥0 → Ω → C} {ξ ξ' : Ω → ℝ} {V V' W : ℝ≥0 → Ω → ℝ}\n\ntheorem stochastic_differential_utility_exists_unique\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hf : ∀ v, Measurable fun x ↦ f x v) (hfK : ∀ x, LipschitzWith K (f x))\n    (hc : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c))\n    (hc0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞) (hξ : MemLp ξ 2 μ) :\n    ∃ V, IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T f c ξ V ∧\n      ∀ V', IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n        f c ξ V' → ∀ᵐ ω ∂μ, ∀ t ≤ T, V' t ω = V t ω :=\n  exists_unique_isStochasticDifferentialUtility_jointNatFiltration h hBc hf hfK hc hc0 hξ\n\ntheorem stochastic_differential_utility_monotone [Preorder C]\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hf : ∀ v, Measurable fun x ↦ f x v) (hfK : ∀ x, LipschitzWith K (f x))\n    (hc : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c))\n    (hc0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞) (hξ : MemLp ξ 2 μ)\n    (hc' : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c'))\n    (hc0' : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c' t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (hξ' : MemLp ξ' 2 μ) (hmono : ∀ v, Monotone fun x ↦ f x v)\n    (hcc' : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, c t ω ≤ c' t ω) (hξξ' : ξ ≤ᵐ[μ] ξ')\n    (hV : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c ξ V)\n    (hV' : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c' ξ' V') :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω ≤ V' t ω :=\n  have := Fintype.ofFinite J\n  IsStochasticDifferentialUtility.ae_le_of_le\n    (HasPredictableRepresentation.nullAugmentation\n      (hasPredictableRepresentation_jointNatFiltration h hBc T)) le_sup_right hBc\n    hmono (isLipschitzDriver_aggregator hf hfK hc hc0)\n    (isLipschitzDriver_aggregator hf hfK hc' hc0') hξ hξ' hV hV' hξξ' hcc'\n\ntheorem stochastic_differential_utility_concave [AddCommGroup C] [Module ℝ C] {S : Set C} {a b : ℝ}\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hf : ∀ v, Measurable fun x ↦ f x v) (hfK : ∀ x, LipschitzWith K (f x))\n    (hc : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c))\n    (hc0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞) (hξ : MemLp ξ 2 μ)\n    (hc' : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c'))\n    (hc0' : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c' t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (hξ' : MemLp ξ' 2 μ)\n    (hm : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry fun t ω ↦ a • c t ω + b • c' t ω))\n    (hm0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (a • c t ω + b • c' t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)\n    (hconc : ConcaveOn ℝ (S ×ˢ univ) fun p : C × ℝ ↦ f p.1 p.2)\n    (hcS : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, c t ω ∈ S ∧ c' t ω ∈ S)\n    (hV : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c ξ V)\n    (hV' : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c' ξ' V')\n    (hW : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f (fun t ω ↦ a • c t ω + b • c' t ω) (fun ω ↦ a * ξ ω + b * ξ' ω) W) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, a * V t ω + b * V' t ω ≤ W t ω :=\n  have := Fintype.ofFinite J\n  IsStochasticDifferentialUtility.smul_add_smul_ae_le\n    (HasPredictableRepresentation.nullAugmentation\n      (hasPredictableRepresentation_jointNatFiltration h hBc T)) le_sup_right hBc\n    hconc ha hb hab (isLipschitzDriver_aggregator hf hfK hc hc0)\n    (isLipschitzDriver_aggregator hf hfK hc' hc0') (isLipschitzDriver_aggregator hf hfK hm hm0)\n    hξ hξ' hV hV' hW hcS\n"
+      },
+      "metadata": {
+        "reference": "Duffie and Epstein, Stochastic Differential Utility (Econometrica 60, 1992); El Karoui, Peng and Quenez, Backward Stochastic Differential Equations in Finance (Mathematical Finance 7, 1997)",
+        "citations": [
+          {
+            "key": "DuffieEpstein1992",
+            "locator": "not read"
+          },
+          {
+            "key": "ElKarouiPengQuenez1997",
+            "locator": "not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. A finite horizon. The Lipschitz constant is the same for all rates of consumption, which may have values in any measurable space. For the concavity the integral of |f(c, 0)| over [0, T] is square integrable along the mixture too. The Epstein–Zin aggregator is not Lipschitz in v and is not covered. Lives in MathFinLib/Choice/Utility/StochasticDifferentialUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-robust-utility-duality",
+      "name": "Robust Utility Maximisation by Duality",
+      "description": "Let a family of prices be adapted and continuous on a compact time interval, on a probability space (Ω, P), with at least one equivalent local martingale law. Let U be an Inada utility. Let 𝒬 be a convex set of probability measures whose densities are closed in probability, and let an event be null under P if and only if it is null under every Q in 𝒬. For x > 0 let u(x) be the supremum of inf_{Q ∈ 𝒬} E_Q[U(x + G_T)] over the admissible gains G with x + G_T ≥ 0 P-almost surely, and let u_Q(x) be the supremum of E_Q[U(x + G_T)] over the same gains for one Q. Suppose that u_Q is finite somewhere for some Q in 𝒬 equivalent to P. Let v(y) be the infimum of the dual values v_Q(y) over the Q in 𝒬 equivalent to P. Then for x > 0: u(x) = u_Q(x) for some Q in 𝒬, u(x) is the infimum of u_Q(x) over the Q in 𝒬 equivalent to P, U(x) ≤ u(x) < ∞, and u(x) = inf_{y > 0} (v(y) + xy). The function u is concave. For y > 0: v(y) > −∞, and if v(y) < ∞, then v(y) = sup_{x > 0} (u(x) − xy). If the asymptotic elasticity of U is below 1, then v is finite everywhere.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.RobustMarketUtility\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  [ConditionallyCompleteLinearOrderBot I] [OrderTop I] [TopologicalSpace I] [OrderTopology I]\n  [SecondCountableTopology I] [DenselyOrdered I] {𝓕 : Filtration I mΩ}\n\ntheorem robust_utility_duality {S : J → I → Ω → ℝ} (ha : ∀ j, StronglyAdapted 𝓕 (S j))\n    (hc : ∀ j ω, Continuous fun t ↦ S j t ω) (hne : (localMartingaleLaws 𝓕 P S).Nonempty)\n    {𝒬 : Set (Measure Ω)} (hprob : ∀ Q ∈ 𝒬, IsProbabilityMeasure Q) (hconv : Convex ℝ≥0∞ 𝒬)\n    (hclosed : ∀ (Z : ℕ → Ω → ℝ) (f : Ω → ℝ), (∀ n, Z n ∈ lawDensities P 𝒬) →\n      TendstoInMeasure P Z Filter.atTop f → f ∈ lawDensities P 𝒬)\n    (hnull : ∀ A, MeasurableSet A → (P A = 0 ↔ ∀ Q ∈ 𝒬, Q A = 0))\n    {U : ℝ → ℝ} (hU : IsInadaUtility U) {K : Set (Ω → ℝ)}\n    (hK : K = {k | ∃ G, ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G ∧ k = G ⊤})\n    (hfin : ∃ Q ∈ 𝒬, P ≪ Q ∧ ∃ x, 0 < x ∧ gainUtilityValue Q U K x < ⊤) {u v : ℝ → EReal}\n    (hu : u = fun x ↦ ⨆ k ∈ {k | k ∈ K ∧ ∀ᵐ ω ∂P, 0 ≤ x + k ω},\n      ⨅ Q ∈ 𝒬, erealIntegral Q (fun ω ↦ extendedUtility U (x + k ω)))\n    (hv : v = fun y ↦ ⨅ Q ∈ {Q | Q ∈ 𝒬 ∧ P ≪ Q}, dualUtilityValue Q U\n      (polarL0 Q (polarL0 Q (lawDensities Q (localMartingaleLaws 𝓕 P S)))) y) :\n    (∀ x, 0 < x →\n      (∃ Q ∈ 𝒬, u x = ⨆ k ∈ {k | k ∈ K ∧ ∀ᵐ ω ∂P, 0 ≤ x + k ω},\n        erealIntegral Q (fun ω ↦ extendedUtility U (x + k ω))) ∧\n      u x = ⨅ Q ∈ {Q | Q ∈ 𝒬 ∧ P ≪ Q}, gainUtilityValue Q U K x ∧ U x ≤ u x ∧ u x < ⊤ ∧\n      u x = ⨅ y ∈ Ioi (0 : ℝ), (v y + ((x * y : ℝ) : EReal))) ∧\n    ConcaveOn ℝ (Ioi 0) (fun x ↦ (u x).toReal) ∧\n    ∀ y, 0 < y → ⊥ < v y ∧ (asymptoticElasticity U < 1 → v y < ⊤) ∧\n      (v y < ⊤ → v y = ⨆ x ∈ Ioi (0 : ℝ), (u x - ((x * y : ℝ) : EReal))) := by\n  have h𝒬 : IsPriorSet P 𝒬 := isPriorSet_iff.2 ⟨hprob, hconv, hclosed, hnull⟩\n  have h := robust_duality_localizedGains ha hc hne h𝒬 hU hK hfin hu hv\n  refine ⟨fun x hx ↦ ?_, h.2⟩\n  obtain ⟨⟨Q, hQ, hQu⟩, -, hu⟩ := h.1 x hx\n  exact ⟨⟨Q, hQ, hQu.trans (by simp only [robustGainUtilityValue, iInf_singleton])⟩, hu⟩\n"
+      },
+      "metadata": {
+        "reference": "Schied and Wu, Duality theory for optimal investments under model uncertainty (Statistics & Decisions 23, 2005)",
+        "citations": [
+          {
+            "key": "SchiedWu2005",
+            "locator": "theorem 2.2 without the limits (10), and the least favourable measure of theorem 2.6; numbering of SFB 649 Discussion Paper 2005-025"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Admissible gains are those of entry mf-kramkov-schachermayer. The dual value v_Q(y) is the infimum of E_Q[V(yY)], for the conjugate V of U, over the smallest convex, solid and closed set which contains the densities of the equivalent local martingale laws with respect to Q; the supermartingales of the paper do not occur. The paper states v(y) = sup (u(x) − xy) for all y > 0; the entry has it where v(y) is finite. That some gain attains u(x), and the limits of u′ at 0 and of v′ at ∞, are not part of the entry. Locally bounded prices with jumps are robust_duality_admissibleGains in the same module. Lives in MathFinLib/Choice/Utility/RobustMarketUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-exponential-utility-constraints",
+      "name": "Exponential Utility with Trading Constraints",
+      "description": "Take the filtration generated by finitely many independent Brownian motions B with continuous paths, together with the null sets. Let finitely many stocks have a predictable drift b and volatility σ, both bounded, with σσᵀ uniformly elliptic, let the interest rate be 0 and θ = σᵀ(σσᵀ)⁻¹b. Let the amounts invested lie in a nonempty closed set A, put C_t = Aσ_t, let the liability F be bounded and known at T, and let α > 0. Consider the strategies π in A whose exposure πσ has a predictable version with square-integrable paths, and for which exp(−αX), taken at all stopping times up to T, is uniformly integrable, where X is the wealth from x. Then the backward equation Y_T = F, dY = (−(α/2) dist²(Z + θ/α, C) + Zθ + |θ|²/(2α)) dt + Z dB has exactly one solution with a bounded Y and a square-integrable Z, Y₀ is a number, and the largest value of E[−exp(−α(X_T − F))] is −exp(−α(x − Y₀)). A predictable strategy with E∫₀ᵀ|πσ|² dt < ∞ reaches it, and a strategy reaches it if and only if its exposure is a projection of Z + θ/α on C at almost all times.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ConstrainedExponentialUtility\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory\nopen ProbabilityTheory Metric Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen scoped NNReal ENNReal\n\nvariable {Ω ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J] {mΩ : MeasurableSpace Ω}\n  {μ : Measure Ω} [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ} {hBm : ∀ j t, Measurable (B j t)}\n  {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ} {A : Set (EuclideanSpace ℝ ι)}\n\ntheorem exponential_utility_constraints {T : ℝ≥0} {F : Ω → ℝ} {α ε L M : ℝ}\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hM : IsEllipticMarket (nullAugmentation (jointNatFiltration hBm) μ) b S ε L)\n    (hA : IsClosed A) (hA0 : A.Nonempty) (hα : 0 < α)\n    (hF : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] F μ)\n    (hFM : ∀ᵐ ω ∂μ, |F ω| ≤ M) :\n    ∃ Y Z, ∃ y : ℝ, IsScalarBSDESolution h.nullAugmentation T\n        (constrainedDriver α (fun t ω ↦ riskPrice (b t ω) (S t ω))\n          fun t ω ↦ noiseExposure (S t ω) '' A) F Y Z ∧\n      (∃ R, ∀ᵐ ω ∂μ, ∀ t ≤ T, |Y t ω| ≤ R) ∧\n      (∀ Y' Z' (R : ℝ), IsScalarBSDESolution h.nullAugmentation T\n          (constrainedDriver α (fun t ω ↦ riskPrice (b t ω) (S t ω))\n            fun t ω ↦ noiseExposure (S t ω) '' A) F Y' Z' →\n        (∀ᵐ ω ∂μ, ∀ t ≤ T, |Y' t ω| ≤ R) → (∀ᵐ ω ∂μ, ∀ t ≤ T, Y' t ω = Y t ω) ∧\n          ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, Z' t ω = Z t ω) ∧\n      (∀ᵐ ω ∂μ, Y 0 ω = y) ∧\n      ∀ x, IsGreatest {u | ∃ π X, IsConstrainedInvestment h.nullAugmentation T b S A α x π X ∧\n          ∫ ω, caraUtility α (X T ω - F ω) ∂μ = u} (caraUtility α (x - y)) ∧\n        (∃ π X, IsConstrainedInvestment h.nullAugmentation T b S A α x π X ∧\n          IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ) π ∧\n          ∫⁻ ω, ∫⁻ t in Ioc 0 T, ‖noiseExposure (S t ω) (π t ω)‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ ∧\n          ∫ ω, caraUtility α (X T ω - F ω) ∂μ = caraUtility α (x - y)) ∧\n        ∀ π X, IsConstrainedInvestment h.nullAugmentation T b S A α x π X →\n          (∫ ω, caraUtility α (X T ω - F ω) ∂μ = caraUtility α (x - y) ↔\n            ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T,\n              dist (WithLp.toLp 2 (Z t ω) + α⁻¹ • riskPrice (b t ω) (S t ω))\n                  (noiseExposure (S t ω) (π t ω))\n                = infDist (WithLp.toLp 2 (Z t ω) + α⁻¹ • riskPrice (b t ω) (S t ω))\n                  (noiseExposure (S t ω) '' A)) :=\n  hM.exists_isGreatest_integral_caraUtility h hBc hA hA0 hα hF hFM\n"
+      },
+      "metadata": {
+        "reference": "Hu, Imkeller and Müller, Utility maximization in incomplete markets (Annals of Applied Probability 15, 2005)",
+        "citations": [
+          {
+            "key": "HuImkellerMuller2005",
+            "locator": "theorem 7"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The volatility is that of the returns, and the strategies are amounts of money. The bounds on the drift and the volatility hold at every time and for every outcome. The set A need not be convex, so there can be several optimal strategies. Hu, Imkeller and Müller also ask of a strategy that E∫₀ᵀ|πσ|² dt is finite; here the class is larger and the value the same. The backward equation is not solved in closed form. Lives in MathFinLib/Choice/Utility/ConstrainedExponentialUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-merton-exponential-constraints",
+      "name": "Merton's Problem with Exponential Utility and Constraints",
+      "description": "Let finitely many Brownian motions with continuous paths be a Brownian family for a filtration that contains the null sets. Let the drift b and the volatility σ of finitely many stocks be predictable and bounded with σσᵀ uniformly elliptic, let the interest rate be 0, A closed and α > 0, and let g(t) = max over a in A of a·b_t − (α/2)|aσ_t|² be deterministic for t ≤ T. Over the strategies in A whose exposure πσ has a predictable version with square-integrable paths, and for which exp(−αX), taken at all stopping times up to T, is uniformly integrable, the largest value of E[−exp(−αX_T)] from the wealth x is −exp(−α(x + ∫₀ᵀ g dt)). A predictable strategy with E∫₀ᵀ|πσ|² dt < ∞ reaches it, and a strategy reaches it if and only if its amounts attain the maximum at almost all times.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ConstrainedExponentialUtility\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory\nopen ProbabilityTheory Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal RealInnerProductSpace\n\nvariable {Ω ι J : Type*} [Fintype ι] [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n  {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ} {A : Set (EuclideanSpace ℝ ι)}\n\ntheorem merton_exponential_constraints {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {α ε L : ℝ}\n    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hM : IsEllipticMarket ℱ b S ε L) (hA : IsClosed A) (hα : 0 < α) {g : ℝ≥0 → ℝ}\n    (hg : ∀ t ≤ T, ∀ ω, IsGreatest\n      ((fun a ↦ ⟪a, b t ω⟫ - α / 2 * ‖noiseExposure (S t ω) a‖ ^ 2) '' A) (g t)) (x : ℝ) :\n    IsGreatest {u | ∃ π X, IsConstrainedInvestment hB T b S A α x π X ∧\n        ∫ ω, caraUtility α (X T ω) ∂μ = u}\n      (caraUtility α (x + ∫ t in Ioc 0 T, g t ∂timeMeasure)) ∧\n    (∃ π X, IsConstrainedInvestment hB T b S A α x π X ∧ IsStronglyPredictable ℱ π ∧\n      ∫⁻ ω, ∫⁻ t in Ioc 0 T, ‖noiseExposure (S t ω) (π t ω)‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ ∧\n      ∫ ω, caraUtility α (X T ω) ∂μ = caraUtility α (x + ∫ t in Ioc 0 T, g t ∂timeMeasure)) ∧\n    ∀ π X, IsConstrainedInvestment hB T b S A α x π X →\n      (∫ ω, caraUtility α (X T ω) ∂μ = caraUtility α (x + ∫ t in Ioc 0 T, g t ∂timeMeasure) ↔\n        ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T,\n          ⟪π t ω, b t ω⟫ - α / 2 * ‖noiseExposure (S t ω) (π t ω)‖ ^ 2 = g t) :=\n  hM.isGreatest_integral_caraUtility_of_deterministic h0 hBc hA hα hg x\n"
+      },
+      "metadata": {
+        "reference": "Hu, Imkeller and Müller, Utility maximization in incomplete markets (Annals of Applied Probability 15, 2005)",
+        "citations": [
+          {
+            "key": "HuImkellerMuller2005",
+            "locator": "theorem 7 with a deterministic driver; proved here on any filtration that contains the null sets"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The bounds on the drift and the volatility hold at every time and for every outcome. That the maximum depends on the time only is a hypothesis; it holds for deterministic coefficients. There is no liability and no consumption. Lives in MathFinLib/Choice/Utility/ConstrainedExponentialUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

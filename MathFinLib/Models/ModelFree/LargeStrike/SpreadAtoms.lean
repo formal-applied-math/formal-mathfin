@@ -42,14 +42,13 @@ Throughout, the scale `w` is nondecreasing on `(0, ∞)`, the atoms are positive
 
 Together: for positive widths, eventually at most `1`, on a scale that is nonnegative on
 `(0, ∞)` and gains a vanishing fraction of its height over each interval, the tail index of the
-spread law is the smaller of
-the tail index `p̂` of the atoms and `1 + λ`, where `λ` is the `liminf` of
-`−log (δ n) / w (x n)`, the exponential rate at which the widths decay along the atoms
-(`tailExpMomentIndex_expSpreadLaw_eq_liminf`). At an exact rate `λ = c`, positive widths that
-satisfy both conditions above with that `c` give the tail index `min (p̂, 1 + c)`
-(`tailExpMomentIndex_expSpreadLaw_eq_min`). Widths
-eventually below a multiple and frequently above a positive multiple of `exp (−c · w (x n))`
-satisfy both (`eventually_le_exp_of_eventually_le_mul_exp`,
+spread law is the smaller of the tail index `p̂` of the atoms and `1 + λ`, where `λ` is the
+`liminf` of `−log (δ n) / w (x n)`, the exponential rate at which the widths decay along the
+atoms (`tailExpMomentIndex_expSpreadLaw_eq_liminf`). At an exact rate `λ = c`, positive widths
+that satisfy both conditions above with that `c` give the tail index `min (p̂, 1 + c)`
+(`tailExpMomentIndex_expSpreadLaw_eq_min`). Widths eventually below a
+multiple and frequently above a positive multiple of `exp (−c · w (x n))` satisfy both
+(`eventually_le_exp_of_eventually_le_mul_exp`,
 `frequently_exp_le_of_frequently_mul_exp_le`). At `c = 0` the second condition is that the widths
 are frequently above a positive constant, and the tail index is then at most `1`
 (`tailExpMomentIndex_expSpreadLaw_le_one`); for a scale that dominates the logarithm and gains a

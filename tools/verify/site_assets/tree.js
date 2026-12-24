@@ -536,7 +536,7 @@ const probG = view.append("g").attr("class", "layer-problems dimmable");
     probG.insert("line", ".prob-nd").attr("class", "prob-tie").attr("x1", d.px).attr("y1", d.py).attr("x2", x).attr("y2", y);
     g.append("path").attr("class", "prob " + p.mathematical_status).attr("d", "M0,-7 L7,0 L0,7 L-7,0Z");
     g.append("circle").attr("r", 10).attr("class", "hit");
-    const tip = `<b>${esc(p.id)} · ${esc(p.title)}</b>${esc(PSTAT[p.mathematical_status] || p.mathematical_status)} · Lean ${esc(p.lean_status.replace(/_/g, " "))} · next: ${esc(p.next || "none")}`;
+    const tip = `<b>${esc(p.id)} · ${esc(p.title)}</b>${esc(PSTAT[p.mathematical_status] || p.mathematical_status)} · Lean ${esc(p.lean_status.replace(/_/g, " "))} · next: ${esc(p.next || "none")}${p.credit ? `<br>${esc(p.credit)}` : ""}`;
     g.on("mousemove", ev => showTip(ev, tip)).on("mouseleave", () => hideTip())
       .on("click", ev => { ev.stopPropagation(); if (p.issue) window.open(GH + p.issue, "_blank", "noopener"); }); } }
    // connectors sit above everything else

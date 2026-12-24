@@ -31,13 +31,10 @@ surely `S₀ exp(σ B^θ_t − σ²t/2)`, the Wald exponential martingale of `B^
 
 The price of a contract in this market is its value with the discount `e^{−rt}` on the physical
 asset (`price_market`); under `Q` the European call is worth the Black–Scholes formula
-(`price_europeanCall_constGirsanovMeasure`). Among the pricing measures it is the only one, on
-`𝓕 T`, with a density square-integrable under it, and every pricing measure with a bounded density
-against `μ` is of that kind: `Models/BlackScholes/PricingMeasureUnique.lean` proves such a measure
-agrees with `Q` on `𝓕 T` and prices the call alike. A pricing measure with an arbitrary density is
-not covered; that is the general uniqueness half of the completeness argument of
-`Pricing/MarketCompleteness.lean`, which needs the gains of a strategy to be fair under every
-pricing measure.
+(`price_europeanCall_constGirsanovMeasure`). It is the only pricing measure on `𝓕 T`:
+`Models/BlackScholes/PricingMeasureUnique.lean` proves this among the measures with a density
+square-integrable under `Q`, and `Models/BlackScholes/Completeness.lean` among all pricing measures
+(`trim_eq_of_isPricingMeasure`).
 
 The Black–Scholes market has no arbitrage on any grid of dates inside the Girsanov horizon
 (`noArbitrage_market`): a pricing measure rules out arbitrage
@@ -50,6 +47,7 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
 
 ## Main results
 
+* `MathFinLib.Contracts.BlackScholes.isMoneyMarket`: the market is the money market at the rate `r`.
 * `MathFinLib.Contracts.BlackScholes.deflator_market`, `deflated_market`: the deflator is `e^{−rt}`
   and the deflated asset `S₀ exp((m − r − σ²/2)t + σ W_t)`.
 * `MathFinLib.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure
@@ -117,10 +115,15 @@ section Market
 
 variable (μ : Measure Ω) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r σ : ℝ)
 
+/-- The Black–Scholes market is the money market at the rate `r`: the numéraire is the bank
+account `e^{rt}`. -/
+theorem isMoneyMarket : (market μ hWmeas S_0 m r σ).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- The deflator of the Black–Scholes market is the discount `e^{−rt}`. -/
 theorem deflator_market (t : ℝ≥0) (ω : Ω) :
     (market μ hWmeas S_0 m r σ).deflator t ω = Real.exp (-r * t) :=
-  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ t ω
+  Market.deflator_of_numeraire_exp (isMoneyMarket μ hWmeas S_0 m r σ) t ω
 
 /-- The deflated asset of the Black–Scholes market is `S₀ exp((m − r − σ²/2)t + σ W_t)`. -/
 theorem deflated_market (t : ℝ≥0) (ω : Ω) :
@@ -341,8 +344,7 @@ theorem isStockPriceModel_market (hS₀ : 0 < S_0) (hσ : 0 < σ) :
       exact value_europeanCall_eq_bsCallPrice hZlaw K r σ S_0 t
     rw [hprice]
     exact bsCallPrice_pos hS₀ hσ ht
-  have hmm : (market μ hWmeas S_0 r r σ).IsMoneyMarket r := ⟨fun _ _ ↦ rfl⟩
-  refine ⟨hmm, hpm, ae_asset_zero_eq hW hWmeas (S_0 := S_0) (m := r) (r := r) (σ := σ) .rfl,
-    hnn, hcall⟩
+  exact ⟨isMoneyMarket μ hWmeas S_0 r r σ, hpm,
+    ae_asset_zero_eq hW hWmeas (S_0 := S_0) (m := r) (r := r) (σ := σ) .rfl, hnn, hcall⟩
 
 end MathFinLib.Contracts.BlackScholes

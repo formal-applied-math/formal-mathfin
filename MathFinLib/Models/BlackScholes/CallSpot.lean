@@ -52,8 +52,7 @@ include hW in
 theorem Contracts.BlackScholes.price_europeanCall_zero {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q ≪ μ) :
     (market μ hWmeas S m r σ).price Q (europeanCall K 0) = max (S - K) 0 := by
-  rw [Market.price_europeanCall_of_numeraire_exp
-    (show (market μ hWmeas S m r σ).IsMoneyMarket r from ⟨fun _ _ ↦ rfl⟩)]
+  rw [Market.price_europeanCall_of_numeraire_exp (isMoneyMarket μ hWmeas S m r σ)]
   have hs : ∀ᵐ ω ∂Q, (market μ hWmeas S m r σ).asset () 0 ω = S :=
     ae_asset_zero_eq hW hWmeas hQ
   rw [integral_congr_ae (hs.mono fun _ hω ↦ by rw [hω]), integral_const]

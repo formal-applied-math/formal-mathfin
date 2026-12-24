@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 public import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
 public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.Process.Filtration
 
 /-!
 # Independence survives null sets and pointwise limits
@@ -34,6 +35,9 @@ continuous as `ε ↓ 0`.
 * `MathFinLib.ItoLocalMartingale.exists_ae_eq_of_sup_nulls`: every set measurable for the
   null-augmented σ-algebra `m₁ ⊔ nullsAlg` is `μ`-almost everywhere equal to an `m₁`-measurable
   set.
+* `MathFinLib.measurableSet_sup_nullsAlg_of_ae_eq`: the converse, for a measurable set.
+* `MathFinLib.ItoLocalMartingale.measurableSet_of_nullsAlg_le`: a filtration that contains the
+  measurable null sets at time `s` knows every measurable set of full measure from `s` on.
 * `MathFinLib.indep_sup_nullsAlg`: independence from `m₂` is independence from `m₂` together with
   the `μ`-null measurable sets.
 * `MathFinLib.indep_comap_of_tendsto`: a pointwise limit, along a countably generated filter, of
@@ -84,7 +88,39 @@ theorem exists_ae_eq_of_sup_nulls {m₁ : MeasurableSpace Ω}
       ⟨∅, m₁.measurableSet_empty, ae_eq_empty.mpr hu.2⟩) :
     m₁ ⊔ nullsAlg m0 μ ≤ eventuallyMeasurableSpace m₁ (ae μ)) s hs
 
+/-- A measurable set of full measure is known from the time on at which the filtration contains the
+measurable null sets. -/
+theorem measurableSet_of_nullsAlg_le {ι : Type*} [Preorder ι] {𝓕 : Filtration ι m0} {s t : ι}
+    (h : nullsAlg m0 μ ≤ 𝓕 s) (hst : s ≤ t) {G : Set Ω} (hG : MeasurableSet G)
+    (hnull : μ Gᶜ = 0) : MeasurableSet[𝓕 t] G :=
+  (𝓕.mono hst _ (h _ (MeasurableSpace.measurableSet_generateFrom
+    (show Gᶜ ∈ {s | MeasurableSet[m0] s ∧ μ s = 0} from ⟨hG.compl, hnull⟩)))).of_compl
+
+/-- A filtration complete for `μ` contains the measurable null sets. -/
+theorem nullsAlg_le_of_isComplete {ι : Type*} [Preorder ι] {𝓕 : Filtration ι m0} [𝓕.IsComplete μ]
+    (t : ι) : nullsAlg m0 μ ≤ 𝓕 t :=
+  MeasurableSpace.generateFrom_le fun _ hs ↦
+    Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕) hs.2 t
+
 end ItoLocalMartingale
+
+open ItoLocalMartingale (nullsAlg)
+
+/-- A measurable set that differs by a null set from a set of `m` belongs to `m` completed by the
+null sets. -/
+theorem measurableSet_sup_nullsAlg_of_ae_eq {Ω : Type*} {m mΩ : MeasurableSpace Ω} (hm : m ≤ mΩ)
+    {P : Measure Ω} {s t : Set Ω} (hs : MeasurableSet s) (ht : MeasurableSet[m] t)
+    (h : s =ᵐ[P] t) : MeasurableSet[m ⊔ nullsAlg mΩ P] s := by
+  have hnull (N : Set Ω) (hN : MeasurableSet N) (h0 : P N = 0) :
+      MeasurableSet[m ⊔ nullsAlg mΩ P] N :=
+    le_sup_right (a := m) _ (MeasurableSpace.measurableSet_generateFrom ⟨hN, h0⟩)
+  obtain ⟨h₁, h₂⟩ := ae_eq_set.1 h
+  have he : s = (t \ (t \ s)) ∪ (s \ t) := by
+    ext ω
+    by_cases hs : ω ∈ s <;> by_cases ht : ω ∈ t <;> simp [hs, ht]
+  rw [he]
+  exact (MeasurableSet.diff (le_sup_left (b := nullsAlg mΩ P) _ ht)
+    (hnull _ ((hm _ ht).diff hs) h₂)).union (hnull _ (hs.diff (hm _ ht)) h₁)
 
 /-- Independence from `m₂` is independence from `m₂` together with the `μ`-null sets. -/
 theorem indep_sup_nullsAlg {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}

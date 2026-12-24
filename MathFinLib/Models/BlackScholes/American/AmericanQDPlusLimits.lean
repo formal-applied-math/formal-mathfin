@@ -100,20 +100,6 @@ noncomputable def qdfpDi (B : ℝ → ℝ) (r q σ τ b u : ℝ) : ℝ :=
 theorem gaussianPDFReal_zero_one_zero : gaussianPDFReal 0 1 0 = 1 / Real.sqrt (2 * π) := by
   simp [gaussianPDFReal]
 
-theorem tendsto_gaussianPDFReal_zero_one_atTop :
-    Tendsto (gaussianPDFReal 0 1) atTop (𝓝 0) := by
-  have h : Tendsto (fun x : ℝ ↦ -(x - 0) ^ 2 / (2 * ((1 : NNReal) : ℝ))) atTop atBot := by
-    have : Tendsto (fun x : ℝ ↦ x ^ 2) atTop atTop := tendsto_pow_atTop two_ne_zero
-    simpa [neg_div] using (tendsto_neg_atTop_atBot.comp this).atBot_div_const two_pos
-  have := (Real.tendsto_exp_atBot.comp h).const_mul (Real.sqrt (2 * π * ((1 : NNReal) : ℝ)))⁻¹
-  rw [mul_zero] at this
-  exact this
-
-theorem tendsto_gaussianPDFReal_zero_one_atBot :
-    Tendsto (gaussianPDFReal 0 1) atBot (𝓝 0) := by
-  have := tendsto_gaussianPDFReal_zero_one_atTop.comp tendsto_neg_atBot_atTop
-  simpa [Function.comp_def, gaussianPDFReal_zero_one_neg] using this
-
 theorem gaussianPDFReal_zero_one_ne_zero_point {x : ℝ} (hx : x ≠ 0) :
     gaussianPDFReal 0 1 x ≠ gaussianPDFReal 0 1 0 := by
   intro h

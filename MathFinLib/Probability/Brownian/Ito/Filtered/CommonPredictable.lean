@@ -32,6 +32,8 @@ Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
 
 * `uncurry_iocSPT_eq`, `ae_simpleAssemblyT_iocSPT`
 * `trim_singleton_zero_prod_eq_zero`, `ae_trimMeasureT_of_ae_prod`, `memLp_prod_of_lp`
+* `ae_ae_of_ae_trimMeasureT`: from almost everywhere for the predictable trim to almost every path
+  at almost every time
 * `setIntegral_eq_setIntegral_inter_supp`
 * `dense_span_rectangles`: the embedded rectangles span a dense subspace of `L²(ν)` for every
   finite predictable measure `ν` carried by `(0,T] × Ω`
@@ -179,6 +181,15 @@ lemma ae_trimMeasureT_of_ae_prod (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) {C
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z ∈ C := by
   rw [ae_iff, trimMeasureT]
   exact (trim_measurableSet_eq ℱ.predictable_le_prod hC.compl).trans (ae_iff.mp h)
+
+omit [IsProbabilityMeasure μ] in
+/-- What holds almost everywhere for the predictable trim of `dt ⊗ μ` holds for almost every path
+at almost every time. -/
+theorem ae_ae_of_ae_trimMeasureT [SFinite μ] {T : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ}
+    {p : ℝ≥0 × Ω → Prop} (h : ∀ᵐ z ∂trimMeasureT (μ := μ) T ℱ, p z) :
+    ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, p (s, ω) :=
+  Measure.ae_ae_of_ae_prod
+    (Measure.measurePreserving_swap.quasiMeasurePreserving.ae (ae_of_ae_trim _ h))
 
 omit [IsProbabilityMeasure μ] in
 /-- **The time origin is trim-null.** For any time measure `ν` that charges no point at the

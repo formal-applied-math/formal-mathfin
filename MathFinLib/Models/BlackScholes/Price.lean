@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.BlackScholes
 public import MathFinLib.Models.BlackScholes.Formula
 public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Laws.CallTransform
 
 /-!
 # Canonical Black–Scholes prices
@@ -106,6 +107,28 @@ theorem integrable_bsPutPrice_pathPV (K r σ S τ : ℝ) :
   simpa [Contract.pathPV, Contract.cashflows, europeanPut, europeanPutPayoff,
     Payoff.eval, scenarioAt, assets] using
       integrable_bsPut_payoff HasLaw.id S K r σ τ.toNNReal
+
+/-- The call price as a Gaussian integral of the discounted payoff. -/
+theorem bsCallPrice_eq_integral (K r σ S τ : ℝ) :
+    bsCallPrice K r σ S τ = ∫ z, Real.exp (-r * τ.toNNReal)
+      * max (bsTerminal S r σ τ.toNNReal z - K) 0 ∂(gaussianReal 0 1) := by
+  simp only [bsCallPrice, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
+    scenarioAt, assets, id_eq]
+
+/-- A call is never worth less than zero. -/
+theorem bsCallPrice_nonneg (K r σ S τ : ℝ) : 0 ≤ bsCallPrice K r σ S τ := by
+  rw [bsCallPrice_eq_integral]
+  exact integral_nonneg fun z ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+
+/-- The call price is jointly measurable in the spot and the time to maturity. -/
+theorem measurable_bsCallPrice (K r σ : ℝ) :
+    Measurable fun p : ℝ × ℝ ↦ bsCallPrice K r σ p.1 p.2 := by
+  have h : Measurable fun q : (ℝ × ℝ) × ℝ ↦ Real.exp (-r * q.1.2.toNNReal)
+      * max (bsTerminal q.1.1 r σ q.1.2.toNNReal q.2 - K) 0 := by
+    unfold bsTerminal
+    fun_prop
+  simpa only [bsCallPrice_eq_integral] using
+    (h.stronglyMeasurable.integral_prod_right' (ν := gaussianReal 0 1)).measurable
 
 /-- For positive spot, strike, volatility and maturity, the call's value is the closed form. -/
 theorem bsCallPrice_eq_formula {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
@@ -239,72 +262,20 @@ theorem bsCallPut_boxSpread (K₁ K₂ r σ S τ : ℝ) :
   rw [bsCallPrice_sub_bsPutPrice, bsCallPrice_sub_bsPutPrice]
   ring
 
-/-- **The Black–Scholes call price is positive.** For a positive spot, a positive volatility
-and a positive maturity, the price of the call is positive at every strike: the discounted payoff
-is nonnegative, and it is strictly positive wherever the terminal price exceeds the strike — the
-Gaussian draws above the forward-log-moneyness threshold, a set of measure `Φ` of a real, positive
-by `Phi_pos`. -/
+/-- **The Black–Scholes call price is positive** at every real strike, for a positive spot,
+volatility and maturity: the terminal price exceeds the strike with positive probability
+(`integral_call_pos_iff`), on the standard normal draws above `−d₂` (`bsTerminal_gt_K_iff`). A
+nonpositive strike is exceeded wherever the strike `1` is. -/
 theorem bsCallPrice_pos {K r σ S τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
     0 < bsCallPrice K r σ S τ := by
-  have hTcoe : ((τ.toNNReal : ℝ≥0) : ℝ) = τ := Real.coe_toNNReal τ hτ.le
-  have hg0 : ∀ z : ℝ, 0 ≤ Real.exp (-r * τ.toNNReal) *
-      Payoff.eval (scenarioAt (assets S r σ τ.toNNReal id) z)
-        (europeanCallPayoff K τ.toNNReal) := fun z ↦
-    mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
-  have hgi : Integrable (fun z : ℝ ↦ Real.exp (-r * τ.toNNReal) *
-      Payoff.eval (scenarioAt (assets S r σ τ.toNNReal id) z)
-        (europeanCallPayoff K τ.toNNReal)) (gaussianReal 0 1) := by
-    simpa [Contract.pathPV, Contract.cashflows, europeanCall] using
-      integrable_bsCallPrice_pathPV K r σ S τ
-  rw [bsCallPrice, europeanCall, Contract.value_pay]
-  by_contra hpos
-  have hzero : ∫ z, Real.exp (-r * τ.toNNReal) *
-      Payoff.eval (scenarioAt (assets S r σ τ.toNNReal id) z)
-        (europeanCallPayoff K τ.toNNReal) ∂(gaussianReal 0 1) = 0 :=
-    le_antisymm (le_of_not_gt hpos) (integral_nonneg hg0)
-  have hae := (integral_eq_zero_iff_of_nonneg hg0 hgi).1 hzero
-  have hnull : (gaussianReal 0 1) {z : ℝ |
-      ¬(Real.exp (-r * τ.toNNReal) * Payoff.eval
-        (scenarioAt (assets S r σ τ.toNNReal id) z)
-        (europeanCallPayoff K τ.toNNReal) = 0)} = 0 := ae_iff.1 hae
-  -- wherever the terminal price exceeds the strike, the payoff is positive
-  set w : ℝ :=
-    max ((Real.log (max K 0 / S) - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ)) 0 with hw
-  have hsub : Set.Ioi w ⊆ {z : ℝ |
-      ¬(Real.exp (-r * τ.toNNReal) * Payoff.eval
-        (scenarioAt (assets S r σ τ.toNNReal id) z)
-        (europeanCallPayoff K τ.toNNReal) = 0)} := by
-    intro z hz
-    have hKlt : K < bsTerminal S r σ τ z := by
-      by_cases hK : K ≤ 0
-      · simp only [bsTerminal]
-        exact lt_of_le_of_lt hK (mul_pos hS (Real.exp_pos _))
-      · have hK0 : 0 < K := not_le.1 hK
-        have h1 : w < z := Set.mem_Ioi.1 hz
-        rw [hw, max_eq_left (le_of_lt hK0)] at h1
-        have h2 : (Real.log (K / S) - (r - σ ^ 2 / 2) * τ) / (σ * Real.sqrt τ) < z :=
-          lt_of_le_of_lt (le_max_left _ _) h1
-        rw [div_lt_iff₀ (by positivity : (0 : ℝ) < σ * Real.sqrt τ)] at h2
-        have hlog : Real.log (K / S) < (r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z := by
-          linarith [h2]
-        have h2 : K / S < Real.exp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z) := by
-          rw [← Real.exp_log (div_pos hK0 hS)]
-          exact Real.exp_lt_exp.2 hlog
-        simp only [bsTerminal]
-        rw [← div_lt_iff₀' hS]
-        exact h2
-    have hpay : 0 < bsTerminal S r σ τ z - K := sub_pos.2 hKlt
-    simp only [europeanCallPayoff, Payoff.call, Payoff.eval, scenarioAt, assets, id_eq, hTcoe]
-    intro hcon
-    rw [max_eq_left (le_of_lt hpay)] at hcon
-    exact mul_ne_zero (Real.exp_ne_zero _) (ne_of_gt hpay) hcon
-  have hIoi0 : (gaussianReal 0 1) (Set.Ioi w) = 0 :=
-    le_antisymm (le_trans (measure_mono hsub) hnull.le) (by simp)
-  have hPhi : Phi (-w) = 0 := by
-    have h1 := congrArg ENNReal.toReal hIoi0
-    rw [gaussianReal_Ioi_toReal, ENNReal.toReal_zero] at h1
-    exact h1
-  exact (Phi_pos (-w)).ne' hPhi
+  rw [bsCallPrice_eq_integral, integral_const_mul, Real.coe_toNNReal τ hτ.le]
+  refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
+    ((integrable_bsTerminal_gaussianReal S r σ τ).sub' (integrable_const K)).pos_part).2
+      fun h ↦ (Phi_pos (bsd2 S (max K 1) r σ τ)).ne' ?_)
+  have hIoi : gaussianReal 0 1 (Set.Ioi (-bsd2 S (max K 1) r σ τ)) = 0 :=
+    measure_mono_null (fun z hz ↦ (le_max_left K 1).trans_lt
+      ((bsTerminal_gt_K_iff hS (lt_max_of_lt_right one_pos) hσ hτ z).2 hz)) h
+  simpa [hIoi] using (gaussianReal_Ioi_toReal (-bsd2 S (max K 1) r σ τ)).symm
 
 /-- The canonical call price is at least the spot minus the discounted strike. -/
 theorem bsCallPrice_ge_forward_lower_bound (K r σ S τ : ℝ) :

@@ -32,6 +32,7 @@ binomial tree become markets indexed by `ℝ≥0` this way (`Pricing/DiscreteMar
 
 * `MeasureTheory.Martingale.of_indexComap`: the converse, along a time change with a monotone right
   inverse.
+* `monotone_floor_div`: the step count is a monotone time change.
 
 ## References
 
@@ -99,3 +100,13 @@ theorem Filtration.twoStep_of_ne_zero {n : ℕ} (hn : n ≠ 0) : Filtration.twoS
 end TwoStep
 
 end MeasureTheory
+
+namespace MathFinLib
+
+open scoped NNReal
+
+/-- The step count `t ↦ ⌊t / h⌋₊` is monotone for a step `h ≥ 0`. -/
+theorem monotone_floor_div {h : ℝ} (hh : 0 ≤ h) : Monotone fun t : ℝ≥0 ↦ ⌊(t : ℝ) / h⌋₊ :=
+  fun _ _ hst ↦ Nat.floor_mono (div_le_div_of_nonneg_right (NNReal.coe_le_coe.2 hst) hh)
+
+end MathFinLib

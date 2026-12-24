@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye, Raphael Coelho
+Authors: Yang Ye, Raphael Coelho, axknxla
 -/
 module
 
@@ -38,10 +38,15 @@ of scope. **`CA` is also call-only**: QuantLib's `CA` is commented
 `calculate()` via the put–call spot-reflection symmetry (strike `X ↦ S²/X`, barrier `H ↦ S²/H`,
 barrier direction mirrored, the `CA`-call result on the transformed inputs scaled by `X/S`) rather
 than a second closed form — that symmetry transform is not formalized here either. The knock-in
-case (`CIA = vanilla − CA`) is in–out parity — the closed-form counterpart of
-`BarrierParity.lean`'s `knockIn_add_knockOut_eq_vanilla` (the barrier-hit event and its
-complement partition the payoff) — rather than an independent closed form, so it is not
-separately formalized.
+case (`CIA = vanilla − CA`) is in–out parity, not an independent closed form.
+
+This file is about the formulas. That `ptCA` is the discounted expected payoff of the call with the
+barrier monitored on `[0, t₁]`, for `0 < t₁ ≤ T`, a barrier at or beyond the spot and any positive
+strike, is `value_partialBarrierCall` in `ContinuousBarrierPrice.lean`, with the price in the
+Black–Scholes market `price_partialBarrierCall_of_isPricingMeasure` and the knock-in
+`value_partialBarrierCall_knockIn_eq_sub`. The put with the same window is priced directly, without
+the symmetry, by `value_barrierOption_knockOut` and `value_barrierOption_knockIn` in
+`BarrierClaimPrice.lean`.
 
 Transcribed from QuantLib's
 `ql/pricingengines/barrier/analyticpartialtimebarrieroptionengine.cpp` (`CA`, upstream commit
@@ -75,11 +80,11 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   monitoring window `t₁`, with `ptE3`, `ptE4` carrying the barrier reflection term.
 * `ptF1`, `ptF2`: `d₁` and `d₂` shifted by the barrier reflection term over the full life `T`.
 * `ptCA`: the partial-time-start barrier call closed form `CA(η)` (`η = 1` down, `η = −1` up),
-  Haug's expression with the barrier live on `[0, t₁]`; not proved to be a discounted expected
-  payoff.
+  Haug's expression with the barrier live on `[0, t₁]`. `ContinuousBarrierPrice.lean` proves that it
+  is a discounted expected payoff (`value_partialBarrierCall`).
 * `ptDownOutCall`: the full-life down-and-out call closed form (Rubinstein–Reiner), as transcribed
-  in this file. `ContinuousBarrierPrice.lean` proves the cashflow valuation at `b = r`,
-  `0 < H < S` and `H ≤ K`.
+  in this file. `ContinuousBarrierPrice.lean` proves that it is the cashflow value for every carry
+  `b`, `0 < H ≤ S` and `H ≤ K`, and the price in the Black–Scholes market.
 
 ## Main results
 
@@ -100,9 +105,9 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
   `Φ(min(a, ηb))` via `bivariateNormalCDF_one`, and `X ≥ H` orders every such pair so the `d`/`f`
   term is the minimum, reducing `CA(1)` directly to `ptDownOutCall`, the closed form
   `ptCA_down_add_up` reaches.
-  Both identities concern the formulas. The valuation theorem applies at full monitoring
-  with arbitrary constant dividend yield in the down-and-out branch `0 < H < S`, `H ≤ X`
-  and positive volatility and maturity.
+  Both identities concern the formulas. At full monitoring `ptDownOutCall` is the value of the
+  down-and-out call for `0 < H ≤ S` and `H ≤ X`, and `ptCA 1` with `t₁ = T` is its value for any
+  positive strike.
 
 * `ptDownOutCall_eq_image`: `ptDownOutCall S K H r r σ T` is the image form
   `bsCallFormula K r σ S T − (H/S)^{2r/σ²−1} · bsCallFormula K r σ (H²/S) T`, for positive `S, K, H,
@@ -171,7 +176,10 @@ noncomputable def ptF2 (S X H b σ T : ℝ) : ℝ := ptF1 S X H b σ T - σ * Re
 
 /-- **Partial-time-start barrier call value** `CA(η)` (QuantLib's
 `AnalyticPartialTimeBarrierOptionEngine::CA`; `η = 1` down, `η = −1` up; call-only — see the
-module docstring's "Scope" paragraph for how QuantLib prices the put side instead). -/
+module docstring's "Scope" paragraph for how QuantLib prices the put side instead). It is the
+value of the contract for `0 < t₁ ≤ T` and a barrier at or beyond the spot
+(`value_partialBarrierCall`). At `t₁ = 0` the exponents `e₁` to `e₄` divide by `√0` and the
+expression is a junk value. -/
 noncomputable def ptCA (eta S X H b r σ t1 T : ℝ) : ℝ :=
   S * Real.exp ((b - r) * T) *
       (bivariateNormalCDF (ptD1 S X b σ T) (eta * ptE1 S H b σ t1) (eta * ptRho t1 T)

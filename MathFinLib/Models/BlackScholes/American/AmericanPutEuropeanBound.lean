@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 public import MathFinLib.Models.BlackScholes.PricingFromBrownian
 public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 
@@ -31,9 +32,11 @@ exercise-boundary results (`bsDivPutFormula_le_brownianAmericanPut`,
 `bsDivPutFormula_le_brownianUsualAmericanPut`).
 
 Not proved here: that the inequality is strict (a positive early-exercise premium), or any
-optimal-stopping characterization of the value. The strict version, at spots strictly below
-the exercise threshold, is `PremiumStrict.lean`'s
-`bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`.
+optimal-stopping characterization of the value. `PremiumStrict.lean` has the strict version at
+spots strictly below the exercise threshold
+(`bsPutFormula_lt_brownianUsualAmericanPut_of_lt_exerciseThreshold`). `PremiumIntegral.lean` has the
+premium as an integral, and that it is positive exactly when `r > 0` or `q < 0`
+(`bsDivPutPrice_lt_americanPutValue_iff`).
 
 ## Main results
 

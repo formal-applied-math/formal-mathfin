@@ -91,10 +91,10 @@ Every law `ρ` on the nonnegative reals with a finite mean and unbounded support
 `ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`: the positive part of the first coordinate is the
 value at `T`, the time at which it is revealed is the second coordinate where that lies in
 `(0, T]` and `T` elsewhere, and the quote is the discounted mean of `ρ`'s positive part.
-So the asset starts at
-the quote and is nonnegative in every scenario, not only almost surely. The call of maturity `t`
-struck at `K` pays a positive amount where the value is revealed by `t` and exceeds
-`K e^{r(T−t)}`, an event of probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
+So the
+asset starts at the quote and is nonnegative in every scenario, not only almost surely. The call
+of maturity `t` struck at `K` pays a positive amount where the value is revealed by `t` and
+exceeds `K e^{r(T−t)}`, an event of probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
 
 ## Main definitions
 
@@ -109,6 +109,7 @@ struck at `K` pays a positive amount where the value is revealed by `t` and exce
 
 ## Main results
 
+* `Market.isMoneyMarket_revealed`: the market is the money market at the rate `r`.
 * `Market.measurableSet_revealedSpace_iff`, `Market.revealedSpace_le`,
   `Market.revealedSpace_mono`: the events known at `t`, a sub-σ-algebra that grows with `t`.
 * `Market.measurable_revealedSpace_of_const_on`, `Market.measurable_revealedSpace_ite`: a
@@ -392,6 +393,11 @@ noncomputable def revealed (P : Measure Ω) {D θ : Ω → ℝ} (hD : Measurable
 section Revealed
 
 variable {P : Measure Ω} {D θ : Ω → ℝ} {hD : Measurable D} {hθ : Measurable θ} {s₀ r : ℝ}
+
+/-- The revealed market is the money market at the rate `r`: the numéraire is the bank account
+`e^{rt}`. -/
+theorem isMoneyMarket_revealed : (revealed P hD hθ s₀ r).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
 
 /-- The asset of the revealed market from the revelation on is `e^{rt} D`. -/
 theorem asset_revealed_of_le {ω : Ω} {t : ℝ≥0} (h : θ ω ≤ t) :
@@ -727,10 +733,10 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
   have hpos : μ.prod ν ({x | K < Real.exp (r * t) * X x} ×ˢ {u | g u ≤ t}) ≠ 0 := by
     rw [Measure.prod_prod]
     exact mul_ne_zero hK ht
-  rw [price_europeanCall_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩]
+  rw [price_europeanCall_of_numeraire_exp isMoneyMarket_revealed]
   refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff (integrable_call
     ((isPricingMeasure_revealed_prod μ ν hX hint hg r t).integrable_asset_of_numeraire_exp
-      ⟨fun _ _ ↦ rfl⟩) K)).2
+      isMoneyMarket_revealed) K)).2
     (measure_pos_of_superset (fun ω hω ↦ ?_) hpos).ne')
   rw [Set.mem_ofPred_eq, asset_revealed_of_le (ω := ω) hω.2]
   exact hω.1
@@ -738,11 +744,10 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
 /-- **The market of a law**: on the plane of a value and an independent clock, the revealed market
 whose value is the discounted positive part `e^{−rT} x⁺` of the first coordinate, revealed at the
 time read on the second coordinate where that lies in `(0, T]` and `T` elsewhere, and quoted at
-the discounted mean of `ρ`'s positive part before. At `isStockPriceModel_ofLaw` it is a
-stock-price model at the
-rate `r`, and `exists_isStockPriceModel_map_asset_eq` realises a law with finite mean and
-unbounded support as the law at `T` of its asset. If the positive part of `ρ` is not
-integrable the mean is the junk value `0`; every theorem about this market asks the
+the discounted mean of `ρ`'s positive part before. By `isStockPriceModel_ofLaw` it is
+a stock-price model at the rate `r`, and `exists_isStockPriceModel_map_asset_eq` realises a law
+with finite mean and unbounded support as the law at `T` of its asset. If the positive part of
+`ρ` is not integrable the mean is the junk value `0`; every theorem about this market asks the
 integrability. -/
 noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit (ℝ × ℝ) :=
   revealed (ρ.prod volume[|Set.Ioc 0 (T : ℝ)])
@@ -779,7 +784,7 @@ theorem isStockPriceModel_ofLaw (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
     rw [integral_const_mul]
     exact mul_pos (Real.exp_pos _)
       ((integral_max_zero_pos_iff hint.pos_part).2 (hsupp 0))
-  refine ⟨⟨fun _ _ ↦ rfl⟩,
+  refine ⟨isMoneyMarket_revealed,
     isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
     .of_forall fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
     fun _ ω ↦ asset_revealed_nonneg

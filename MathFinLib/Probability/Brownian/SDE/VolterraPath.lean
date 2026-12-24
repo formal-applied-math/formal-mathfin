@@ -5,11 +5,11 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
 public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
-public import MathFinLib.Probability.Brownian.SDE.VolterraPicard
 
 /-!
 # An integral equation with additive forcing, path by path
@@ -19,8 +19,8 @@ times, the equation `x_t = p_t + ∫₀ᵗ g(s, x_s) ds` has exactly one continu
 `[0, ∞)`. It is the pointwise limit of the Picard iterates. When `p` and `g` depend on a random
 path in an adapted way, so do the iterates, and hence their limit, the solution.
 
-`Volterra.existsUnique_fixedPoint_of_volterra` is the version for maps of a Banach space of
-processes. Here the unknown is one path and nothing is averaged.
+Here the unknown is one path and nothing is averaged. The iteration for a stochastic equation, whose
+steps are close in mean square only, is in `PicardIteration.lean`.
 
 ## Main definitions
 
@@ -49,8 +49,7 @@ namespace MathFinLib.Volterra
 
 open MeasureTheory Filter Topology
 open MathFinLib.AdaptedDrift (stronglyAdapted_driftPath_of_continuous)
-open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.ItoFormulaAdapted (integrableOn_Ioc_of_continuousOn)
+open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
 open scoped NNReal ENNReal Nat
 
 variable {p x y : ℝ≥0 → ℝ} {g : ℝ≥0 → ℝ → ℝ} {R : ℝ≥0} {K : ℝ}
@@ -81,7 +80,7 @@ theorem eq_of_volterra (hg : Continuous (Function.uncurry g)) (hK : 0 ≤ K)
   obtain ⟨M, hM⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := R)).exists_bound_of_continuousOn
     hc.continuousOn
   have h0 := gronwall_timeMeasure (u := fun s ↦ |x s - y s|) (A := 0) le_rfl hK
-    (fun _ ↦ integrableOn_Ioc_of_continuousOn hc.continuousOn)
+    (integrableOn_Ioc_of_continuousOn hc.continuousOn)
     (fun s hs ↦ (le_abs_self _).trans (hM s ⟨zero_le, hs⟩)) (fun s hs ↦ by
       rw [zero_add, h1 s hs, h2 s hs, add_sub_add_left_eq_sub]
       exact abs_integral_sub_le hg hL hx hy hs) t ht

@@ -22,12 +22,19 @@ allows several independent drivers and a time-zero measurable initial state. For
 adapted coefficients and functions with one continuous time derivative and two continuous space \
 derivatives, it holds almost surely at all times up to the horizon, with no global \
 square-integrability bound on the diffusion. It asks for a filtration that contains the null sets \
-at time zero. Coefficients whose paths are not continuous are not covered."""
+at time zero. The formula for predictable coefficients does not: their paths need not be \
+continuous, and the function needs these derivatives only on an open set of times and states, \
+as long as the state is in it. For finitely many adapted càdlàg processes with integrals of the \
+locally bounded predictable processes, for example semimartingales with jumps, the formula has a \
+further sum over the jumps. There the function may be given on an open set which no path and no \
+left limit leaves."""
 also = [
+  "MathFinLib.ito_formula_cadlag",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_all_from",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_all",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised",
   "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
   "MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula",
 ]
@@ -40,23 +47,25 @@ martingales for a filtration F is an F-Brownian motion."""
 scope = """The hypothesis is that M² − t is a local martingale. This says that t is the bracket \
 of M, the limit of its sums of squared increments along dyadic grids when the filtration is \
 complete (exists_isLocalBracket)."""
-also = ["MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket"]
+also = [
+  "MathFinLib.LevyCharacterization.isBrownianReal_of_isLocalBracket",
+  "MathFinLib.isBrownianFamily_iff_isLocalMartingale",
+]
 
 [[landmark]]
-decl = "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd"
+decl = "MathFinLib.isFilteredPreBrownian_of_novikov"
 title = "Girsanov's theorem"
-summary = """For bounded predictable θ and a horizon T, under the measure with density \
-exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² dt), an adapted modification of B_t + ∫₀^{t∧T} θ_s ds is a Brownian motion \
-for the Brownian filtration F: it starts at 0, has N(0,t−s) increments, and each increment is independent of F_s, \
-on all of [0,∞). If B has continuous paths so does the new process."""
-scope = """The Brownian change of measure uses bounded θ and an adapted modification. Its density \
-depends on the horizon T and the drift stays fixed after T. For predictable θ with almost surely \
-finite energy satisfying Novikov's exponential moment condition, the density has unit mean at T. \
-The Brownian change of measure for this wider class remains open."""
+summary = """Let θ be predictable for the Brownian filtration F and satisfy Novikov's condition \
+E exp(½∫₀ᵀ θ² dt) < ∞. Under the measure with density exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² dt), an adapted \
+modification of B_t + ∫₀^{t∧T} θ_s ds is a Brownian motion for F: it starts at 0, has N(0,t−s) \
+increments, and each increment is independent of F_s, on all of [0,∞). If B has continuous paths so \
+does the new process."""
+scope = """The density depends on the horizon T, and the drift stays fixed after T. That the density \
+process t ↦ Z_t is a martingale is not stated."""
 also = [
   "MathFinLib.exists_integral_contDoleansExp_eq_one_of_novikov",
-  "MathFinLib.Btheta_isBrownianReal_predictable_of_bdd",
-  "MathFinLib.Btheta_isBrownianOn_predictable_of_bdd",
+  "MathFinLib.isBrownianReal_of_novikov",
+  "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd",
 ]
 
 [[landmark]]
@@ -68,19 +77,19 @@ scope = """This proves that a hedge exists and is unique, but does not identify 
 the Clark–Ocone formula (open)."""
 
 [[landmark]]
-decl = "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon"
+decl = "MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE"
 title = "Stochastic differential equations"
-summary = """For Lipschitz b and σ and any horizon T, the Picard map of dX = b(X)dt + σ(X)dB \
-has a unique fixed point in the L² space of predictable processes on [0,T]. The Picard map \
-is itself a contraction only when T·L_b + √T·L_σ < 1; for any horizon some iterate is, since \
-the energy of ΦⁿX − ΦⁿY decays like cⁿtⁿ/n!. The Black–Scholes path S₀exp((r−σ²/2)t + σB_t) \
-solves dS = rS dt + σS dB."""
-scope = """The solution is in the predictable L² space; path regularity and pathwise uniqueness \
-are not claimed. The Black–Scholes path is shown to solve its SDE (pathAssets_solves_sde) but is \
-not identified with the fixed point."""
+summary = """For Lipschitz b and σ and finitely many Brownian motions, dX = b(t,X)dt + σ(t,X)dB has \
+a continuous adapted solution on [0,∞) from every random start known at time zero, and any two \
+solutions from that start agree almost surely at all times. The start needs no moment. The \
+Black–Scholes path S₀exp((r−σ²/2)t + σB_t) solves dS = rS dt + σS dB."""
+scope = """The Lipschitz bounds hold on each [0,T], and existence asks for a filtration that \
+contains the null sets at time zero. Coefficients that are only locally Lipschitz are not covered \
+by this theorem."""
 also = [
-  "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint",
-  "MathFinLib.Contracts.BlackScholes.pathAssets_solves_sde",
+  "MathFinLib.FilteredIto.SDEPathwiseUniqueOn.sdeUniqueInLawOn",
+  "MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE",
+  "MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution",
 ]
 
 [[landmark]]
@@ -91,8 +100,10 @@ on a finite probability space of full support admits no arbitrage exactly when a
 equivalent martingale measure exists."""
 scope = """The Dalang–Morton–Willinger theorem below extends this to finitely many assets \
 on an arbitrary probability space without assuming integrability of the original prices. \
-For continuous paths, no free lunch with vanishing risk is equivalent to existence of an \
-equivalent local martingale law for the stated trading limits. The case with jumps remains open."""
+In continuous time, no free lunch with vanishing risk is equivalent to existence of an \
+equivalent local martingale law: for continuous paths with the stated trading limits, and for \
+finitely many locally bounded semimartingale prices, jumps included, with admissible vector \
+stochastic integrals under a complete filtration."""
 also = [
   "MathFinLib.OnePeriodVector.ftap_one_period_vector",
   "MathFinLib.ftap_two",
@@ -100,6 +111,7 @@ also = [
   "MathFinLib.exists_isEMM_of_onePeriodDensities",
   "MathFinLib.noArbitrage_iff_exists_isEMM",
   "ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk",
+  "MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk",
 ]
 
 [[landmark]]
@@ -111,12 +123,13 @@ terminal law induced by an equivalent martingale measure."""
 scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
 at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
 terminal information is equivalent to bounded replication of every bounded terminal claim. \
-This uses limits of localized gains. That each limit is one integral against the prices \
-is open."""
+This uses limits of localized gains. For finitely many prices and a complete filtration the \
+bounded replicating gain is one vector stochastic integral against them."""
 also = [
   "MathFinLib.encard_support_map_le_of_existsUnique_isEMM",
   "MathFinLib.exists_replicatingStrategy_of_existsUnique_isEMM",
   "ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication",
+  "MathFinLib.Market.existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral",
 ]
 
 [[landmark]]
@@ -147,6 +160,23 @@ scope = """Finite probability spaces only. It rests on the same cone-separation 
 finite FTAP (ConvexDuality)."""
 
 [[landmark]]
+decl = "MathFinLib.convexRisk_representation"
+title = "Convex risk measures and their least penalty"
+summary = """On any probability space a monotone, cash additive and convex function of the \
+essentially bounded losses with the Fatou property is the supremum of E_Q[X] − α(Q) over the \
+probability laws Q ≪ P, where α is the least penalty with this property. Conversely, every \
+function represented by a penalty has the four properties."""
+scope = """A supremum; attainment is not treated. The least penalty of a coherent risk measure is \
+0 or ∞. The least penalty of the entropic risk measure is the relative entropy over the risk \
+aversion."""
+also = [
+  "MathFinLib.IsRepresentedByPenalty.leastPenalty_le",
+  "MathFinLib.isConvexOnBoundedLosses_and_hasFatouProperty_iff",
+  "MathFinLib.tfae_hasFatouProperty_of_convex",
+  "MathFinLib.leastPenalty_entropicRisk",
+]
+
+[[landmark]]
 decl = "MathFinLib.delbaen_representation"
 title = "Delbaen’s representation of coherent risk"
 summary = """On any probability space a coherent risk measure on essentially bounded losses \
@@ -173,25 +203,26 @@ scope = """This is the Gaussian-integral form of Feynman–Kac; no stochastic di
 equation enters."""
 
 [[landmark]]
-decl = "MathFinLib.bs_delta_hedge_replication"
+decl = "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing"
 title = "Black–Scholes delta hedge"
-summary = """e^{−rt}·C(t,S_t) = C(0,S₀) + ∫₀ᵗ Δ σ e^{−rs} S_s dB_s almost surely, for all \
-t ≤ T' < T."""
-scope = """The displayed identity holds up to any earlier date. The stock integral theorem \
-identifies the terminal replicating holding with delta almost everywhere for the discounted \
-stock's bracket measure. A separate admissible trading limit in the physical market tracks \
-the discounted call formula at all dates before maturity and delivers the discounted payoff. \
-The proof does not identify that limiting sequence with sampled delta hedges. Under the \
-risk-neutral law the delta hedge sampled on a uniform grid is treated separately, with mean \
-square error of order 1/n (`callGridLoss_secondMoment`)."""
+summary = """Φ(d₁(S_t, T−t)) shares and the rest of the call price in the bank account are \
+self-financing on the whole of [0,T], the maturity included, where they are worth (S_T − K)⁺. The \
+stock may have any constant drift."""
+scope = """Constant volatility and rate, one stock, a filtration that contains the null sets at \
+time zero. The stock integral theorem identifies the terminal replicating holding with delta almost \
+everywhere for the discounted stock's bracket measure. A separate admissible trading limit in the \
+physical market tracks the discounted call formula at all dates before maturity and delivers the \
+discounted payoff. The proof does not identify that limiting sequence with sampled delta hedges. \
+Under the risk-neutral law the delta hedge sampled on a uniform grid is treated separately, with \
+mean square error of order 1/n (`callGridLoss_secondMoment`)."""
 also = [
+  "MathFinLib.hasItoDifferential_discounted_bsCallPrice",
   "MathFinLib.Contracts.BlackScholes.europeanCall_deltaHedge",
-  "MathFinLib.Contracts.BlackScholes.europeanCall_selfFinancing",
   "MathFinLib.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta",
   "MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall",
   "MathFinLib.Contracts.BlackScholes.priceAt_europeanCall_of_isPricingMeasure",
   "MathFinLib.Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge",
-  "MathFinLib.tendsto_bsCallFormula_gbm_payoff",
+  "MathFinLib.tendsto_bsCallPrice_payoff",
 ]
 
 [[landmark]]
@@ -203,8 +234,9 @@ is a martingale exactly when b = r − σ²/2 − Λ(∫eˣdν − 1). With Gaus
 and reading P as the pricing measure, the conditional discounted call payoff is Merton's 1976 \
 series."""
 scope = """The results assume the properties bundled in JumpDiffusionProcess; a process with \
-them is constructed for every jump rate and jump law, with no claim about the regularity of its \
-paths. A change of measure that alters the jump rate or the jump law is not covered."""
+them is constructed for every jump rate and jump law, and one with càdlàg paths from a Brownian \
+motion, a Poisson process and the jump sizes (exists_jumpDiffusionDrivers). A change of measure \
+that alters the jump rate or the jump law is not covered."""
 also = ["MathFinLib.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula"]
 
 [[landmark]]
@@ -214,9 +246,10 @@ summary = """For K, r, σ > 0 and dividend yield 0 ≤ q ≤ r, the early-exerci
 American put, defined from its value over stopping times of the completed Brownian filtration, is \
 strictly convex in the time to expiry on (0, ∞), and the logarithm of the strike-normalised \
 boundary is convex. This settled an open question (MF-OP-006), proved by Robert Martin."""
-scope = """Convexity is in the chord sense: no second derivative of the boundary is asserted. For \
-q > r the boundary is known not to be convex, and that case is not treated."""
-also = ["MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn"]
+scope = """The second derivative of the boundary is positive too; for the logarithm only convexity is \
+proved. For q > r the boundary is known not to be convex, and that case is not treated."""
+also = ["MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.deriv_deriv_brownianUsualExerciseBoundary_pos"]
 
 [[landmark]]
 decl = "MathFinLib.binomialPrice_call_tendsto_bs_closed"

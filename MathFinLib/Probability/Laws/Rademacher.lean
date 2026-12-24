@@ -36,7 +36,7 @@ in a module of its own so that a consumer of the law alone does not import the G
 
 ## Tags
 
-random sign, Rademacher law, Bernoulli law, multiplicative convolution, MSC 60E05, MSC 62E10
+random sign, Rademacher law, Bernoulli law, multiplicative convolution, MSC 60E05
 -/
 
 @[expose] public section

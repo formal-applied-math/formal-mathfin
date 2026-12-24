@@ -185,7 +185,7 @@
     {
       "id": "mf-annuity-closed-form",
       "name": "Annuity Closed Form via Geometric Series",
-      "description": "A_n(c, r, Δt) = c·e^{-rΔt}·(1 - e^{-nrΔt})/(1 - e^{-rΔt}), the standard annuity present-value formula derived from the geometric series identity.",
+      "description": "For rΔt ≠ 0, the annuity value A_n = Σ_{k<n} c·e^{−r(k+1)Δt} equals c·e^{−rΔt}·(1 − e^{−nrΔt})/(1 − e^{−rΔt}), by the geometric series.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.CouponBonds\n\nopen MathFinLib Real\n\ntheorem annuity_closed_form_thm (n : ℕ) (c r Δt : ℝ)\n    (h : Real.exp (-(r * Δt)) ≠ 1) :\n    MathFinLib.annuityValue n c r Δt =\n      c * Real.exp (-(r * Δt)) *\n        (1 - Real.exp (-(r * Δt)) ^ n) / (1 - Real.exp (-(r * Δt))) :=\n  MathFinLib.annuityValue_closed_form n c r Δt h\n"
@@ -306,7 +306,7 @@
     {
       "id": "mf-bond-single-conv",
       "name": "Single-Bond Portfolio Convexity",
-      "description": "A single-bond portfolio's convexity-times-value equals w·(T-t)²·exp(-r(T-t)), matching the ZCB second-order sensitivity in FixedIncome.lean.",
+      "description": "A single-bond portfolio's convexity-times-value equals w·(T − t)²·exp(−r(T − t)).",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.ConvexityImmunization\n\nopen MathFinLib\n\ntheorem bond_single_conv_thm\n    {ι : Type*} [DecidableEq ι] (i : ι) (w T : ι → ℝ) (t r : ℝ) :\n    MathFinLib.bondPortfolioConv {i} w T t r =\n      w i * (T i - t) ^ 2 * Real.exp (-(r * (T i - t))) :=\n  MathFinLib.bondPortfolio_single_bond_conv i w T t r\n"
@@ -583,7 +583,7 @@
       "id": "mf-vasicek-sde-terminal-gaussian",
       "name": "Vasicek Terminal Distribution is Gaussian (Wiener Representation)",
       "domain": "mathematical_finance",
-      "description": "The Vasicek short-rate SDE dr = κ(θ − r)dt + σ dB has the textbook solution r_T = r₀e^{−κT} + θ(1 − e^{−κT}) + σ ∫₀ᵀ e^{−κ(T−s)} dB_s (cited, not proved here). For κ > 0 and r_T in this Wiener representation, this theorem DERIVES (no longer posits) the terminal law r_T ~ N(vasicekSDEMean, vasicekSDEVariance) = N(r₀e^{−κT}+θ(1−e^{−κT}), σ²(1−e^{−2κT})/(2κ)). The stochastic term is the Wiener integral of the DETERMINISTIC integrand e^{−κ(T−s)}, hence Gaussian (sc-wiener-integral-gaussian) with variance its squared L²-norm ∫₀ᵀ e^{−2κ(T−s)} ds = (1−e^{−2κT})/(2κ) (an FTC computation); the affine map x ↦ mean + σx then sends N(0, ∫kernel²) to N(mean, σ²·∫kernel²) = N(vasicekSDEMean, vasicekSDEVariance) via gaussianReal_const_mul / gaussianReal_const_add. This is the FIRST consumer of the deterministic-integrand Itô tower in the FixedIncome layer — the analytic Wiener/Itô machinery made load-bearing in a pricing module, closing the two-tower gap for the Vasicek short rate (VasicekSDE.lean previously stated this law without derivation).",
+      "description": "Let r_T = r₀e^{−κT} + θ(1 − e^{−κT}) + σ∫₀ᵀ e^{−κ(T−s)} dB_s be the Wiener representation of the Vasicek short rate, with κ > 0 and B a pre-Brownian motion. Then r_T is Gaussian with mean r₀e^{−κT} + θ(1 − e^{−κT}) and variance σ²(1 − e^{−2κT})/(2κ). That r_T solves dr = κ(θ − r)dt + σ dB is cited, not proved.",
       "code": {
         "lean": "import MathFinLib.Models.Rates.VasicekSDEGaussian\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.WienerIntegralL2\n\ntheorem vasicek_sde_terminal_gaussian\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :\n    HasLaw (fun ω => vasicekSDEMean r₀ θ κ (T : ℝ)\n        + σ * (wienerIntegralLp B hB T (vasicekKernelLp κ hκ.le T) ω))\n      (gaussianReal (vasicekSDEMean r₀ θ κ (T : ℝ))\n        (vasicekSDEVariance σ κ (T : ℝ)).toNNReal) μ :=\n  MathFinLib.vasicekShortRate_hasLaw_gaussian hB r₀ θ σ hκ T\n"
       },
@@ -597,7 +597,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Models.Rates.VasicekSDEGaussian (vasicekShortRate_hasLaw_gaussian). DERIVES the Vasicek terminal Gaussian law (previously posited as closed-form defs in VasicekSDE.lean) for the short rate in its Wiener representation, the textbook solution of the SDE (that it solves the SDE is cited, not proved): the diffusion term sigma * (Wiener integral of e^{-kappa(T-s)}) is Gaussian by the deterministic-integrand Wiener-Gaussian theorem (sc-wiener-integral-gaussian); the variance is fixed by the FTC integral int_0^T e^{-2kappa(T-s)} ds = (1-e^{-2kappa T})/(2kappa) (vasicekKernel_integral_sq, antiderivative e^{-2kappa(T-s)}/(2kappa)); the affine map x |-> mean + sigma*x transports the law N(0, var) to N(vasicekSDEMean, vasicekSDEVariance) via gaussianReal_const_mul / gaussianReal_const_add with the NNReal variance algebra. First consumer of the deterministic-integrand Ito tower in FixedIncome -- the two-tower bridge. Axioms-clean: [propext, Classical.choice, Quot.sound]."
+        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Models.Rates.VasicekSDEGaussian (vasicekShortRate_hasLaw_gaussian). Derives the Vasicek terminal Gaussian law for the short rate in its Wiener representation, the textbook solution of the SDE (that it solves the SDE is cited, not proved): the diffusion term sigma * (Wiener integral of e^{-kappa(T-s)}) is Gaussian by the deterministic-integrand Wiener-Gaussian theorem (sc-wiener-integral-gaussian); the variance is int_0^T e^{-2kappa(T-s)} ds = (1-e^{-2kappa T})/(2kappa) (vasicekKernel_integral_sq); the affine map x |-> mean + sigma*x transports the law. Axioms-clean: [propext, Classical.choice, Quot.sound]."
       }
     },
     {
@@ -714,7 +714,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondB_zero and MathFinLib.hasDerivAt_cirBondB (Models/Rates/CIRRiccati.lean). SCOPE. Only the term-structure equation is verified; the bond price P = E[exp(-int_0^T r_s ds)] needs the affine (Feynman-Kac) framework, which is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondB_zero and MathFinLib.hasDerivAt_cirBondB (Models/Rates/CIRRiccati.lean). SCOPE. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)], for kappa, theta, r0 >= 0 and sigma != 0, is the entry mf-cir-bond-expectation."
       }
     },
     {
@@ -739,14 +739,14 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondA_zero and MathFinLib.hasDerivAt_cirBondA (Models/Rates/CIRRiccati.lean). A is the log-form level loading of P = exp(A - B*r0), so A(0) = 0. SCOPE. sigma != 0 is needed because the factor 2*kappa*theta/sigma^2 divides by sigma^2. Only the term-structure equation is verified; the bond price needs the affine (Feynman-Kac) framework, which is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondA_zero and MathFinLib.hasDerivAt_cirBondA (Models/Rates/CIRRiccati.lean). A is the log-form level loading of P = exp(A - B*r0), so A(0) = 0. SCOPE. sigma != 0 is needed because the factor 2*kappa*theta/sigma^2 divides by sigma^2. Only the term-structure equation is verified; that exp(A(T) - B(T) r0) is the expectation E[exp(-int_0^T r_s ds)], for kappa, theta, r0 >= 0 and sigma != 0, is the entry mf-cir-bond-expectation."
       }
     },
     {
       "id": "mf-cir-forward-curve",
       "name": "The CIR Forward Curve From the Riccati Loadings",
       "domain": "mathematical_finance",
-      "description": "For the Cox-Ingersoll-Ross short rate with sigma != 0, in the affine form P(0,T) = exp(A(T) - B(T) r0) of its bond price (cirBondFormula, the closed-form loadings A and B), the instantaneous forward rate f(0,T) = -d/dT log P(0,T) exists at every real T and equals kappa theta B(T) + (1 - kappa B(T) - sigma^2 B(T)^2/2) r0. The bond price is the affine closed form; that it is the expectation of exp(-int_0^T r) for the CIR process is not proved.",
+      "description": "For the Cox-Ingersoll-Ross short rate with sigma != 0, in the affine form P(0,T) = exp(A(T) - B(T) r0) of its bond price (cirBondFormula, the closed-form loadings A and B), the instantaneous forward rate f(0,T) = -d/dT log P(0,T) exists at every real T and equals kappa theta B(T) + (1 - kappa B(T) - sigma^2 B(T)^2/2) r0. The bond price is the affine closed form; for kappa, theta, r0 >= 0 it is the expectation of exp(-int_0^T r) for the CIR process (mf-cir-bond-expectation).",
       "code": {
         "lean": "import MathFinLib.Models.Rates.CIRRiccati\n\nopen MathFinLib\n\n/-- The CIR forward curve `f(0, T) = −∂_T log P(0, T)`. -/\ntheorem cir_forward_curve (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (r₀ T : ℝ) :\n    HasDerivAt (fun s ↦ -Real.log (cirBondFormula κ θ σ r₀ s))\n      (κ * θ * cirBondB κ σ T\n        + (1 - κ * cirBondB κ σ T - σ ^ 2 / 2 * cirBondB κ σ T ^ 2) * r₀) T :=\n  hasDerivAt_neg_log_cirBondFormula κ θ hσ r₀ T\n"
       },
@@ -764,7 +764,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.hasDerivAt_neg_log_cirBondFormula (MathFinLib/Models/Rates/CIRRiccati.lean): the two Riccati equations hasDerivAt_cirBondB and hasDerivAt_cirBondA assembled by rate_eq_neg_log_deriv (Probability/Analysis/ExponentialDiscount.lean) at H = B r0 - A. SCOPE: sigma != 0 (the A loading divides by sigma^2); the bond price is the affine closed form exp(A - B r0), a function checked against its equations, not the expectation of exp(-int_0^T r_s ds) of the CIR process (the Feynman-Kac step is not formalized); the forward curve is the derivative at today's short rate r0."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.hasDerivAt_neg_log_cirBondFormula (MathFinLib/Models/Rates/CIRRiccati.lean): the two Riccati equations hasDerivAt_cirBondB and hasDerivAt_cirBondA assembled by rate_eq_neg_log_deriv (Probability/Analysis/ExponentialDiscount.lean) at H = B r0 - A. SCOPE: sigma != 0 (the A loading divides by sigma^2); the bond price is the affine closed form exp(A - B r0), a function checked against its equations; that it is the expectation of exp(-int_0^T r_s ds) of the CIR process is the entry mf-cir-bond-expectation; the forward curve is the derivative at today's short rate r0."
       }
     },
     {
@@ -811,7 +811,7 @@
     {
       "id": "mf-fixedincome-swap",
       "name": "Vanilla Interest-Rate Swap: Zero Value iff Par Swap Rate",
-      "description": "Vanilla interest-rate swap: annuity, payer-swap value, par swap rate, and the par identity over the zcbPrice curve.",
+      "description": "For a payer interest-rate swap on the zcbPrice curve at a constant rate r, with daycount δ > 0 and a nonempty payment schedule, the swap value P(0,T0) − P(0,Tn) − K·A, where A = δ·Σ P(0,T_i) is the annuity, is zero if and only if K equals the par swap rate (P(0,T0) − P(0,Tn))/A.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Rates.InterestRateSwap\n\nopen MathFinLib\n\n/-- Vanilla interest-rate swap par identity on the zcbPrice curve: with a positive daycount and a nonempty payment schedule, the payer swap is worth zero iff the fixed rate is the par swap rate. -/\ntheorem mf_fixedincome_swap {ι : Type*} (r δ K T0 Tn : ℝ) (T : ι → ℝ) (s : Finset ι)\n    (hδ : 0 < δ) (hs : s.Nonempty) :\n    payerSwapValue (zcbPrice r 0 T0) (zcbPrice r 0 Tn) K (annuity δ (fun i ↦ zcbPrice r 0 (T i)) s) = 0 ↔\n      K = parSwapRate (zcbPrice r 0 T0) (zcbPrice r 0 Tn) (annuity δ (fun i ↦ zcbPrice r 0 (T i)) s) :=\n  MathFinLib.payerSwapValue_zcbPrice_eq_zero_iff r δ K T0 Tn T s hδ hs\n"
@@ -822,7 +822,7 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Models/Rates/InterestRateSwap.lean (magistral-drafted statement, leanstral proof, human-refined at review). The par identity payerSwapValue = 0 ↔ K = parSwapRate is proved abstractly for any nonzero annuity (payerSwapValue_eq_zero_iff) and instantiated on the zcbPrice curve with positivity discharged by zcbPrice_pos + annuity_pos rather than assumed. Re-export from MathFinLib. Axioms-clean. Introduces definitions: annuity, payerSwapValue, parSwapRate (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFinLib/Models/Rates/InterestRateSwap.lean. The par identity payerSwapValue = 0 ↔ K = parSwapRate is proved abstractly for any nonzero annuity (payerSwapValue_eq_zero_iff) and instantiated on the zcbPrice curve with positivity discharged by zcbPrice_pos + annuity_pos rather than assumed. Re-export from MathFinLib. Axioms-clean. Definitions used: annuity, payerSwapValue, parSwapRate.",
         "provenance": {
           "statement_source": "magistral-autoform",
           "statement_model": "magistral-medium",
@@ -882,7 +882,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Models/Forwards/Black76.lean. Derived by application of swaption_payer_receiver_parity rather than re-running the Phi-symmetry argument: blackCaplet_eq_blackPayerSwaption records that the caplet is the payer swaption's formula with the accrual factor where the annuity sits. The caplet and floorlet price definitions are exercised through this identity and the ledger; they carry no separate benchmark entry, since price-equals-definition closes by rfl. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof in MathFinLib/Models/Forwards/Black76.lean. Derived by application of swaption_payer_receiver_parity rather than re-running the Phi-symmetry argument: blackCaplet_eq_blackPayerSwaption records that the caplet is the payer swaption's formula with the accrual factor where the annuity sits. The caplet and floorlet price definitions are exercised through this identity and the ledger; they carry no separate benchmark entry, since price-equals-definition closes by rfl. Re-export from MathFinLib. Axioms-clean. Mert Unsal contributed the original definitions and the parity theorem in PR #38."
       }
     },
     {
@@ -1045,7 +1045,7 @@
       "id": "mf-cir-closed-form-bond-pde",
       "name": "CIR Closed-Form Bond Price Solves the CIR Term-Structure PDE",
       "domain": "mathematical_finance",
-      "description": "For the Cox–Ingersoll–Ross short rate dr = κ(θ − r)dt + σ√r dW with σ ≠ 0, the closed-form affine price u(τ, r) = exp(A(τ) − B(τ)·r), with γ = √(κ² + 2σ²), B(τ) = 2(e^{γτ} − 1)/((γ + κ)(e^{γτ} − 1) + 2γ) and A(τ) = (2κθ/σ²)·log(2γe^{(κ+γ)τ/2}/((γ + κ)(e^{γτ} − 1) + 2γ)), satisfies the CIR pricing PDE −∂_τu + κ(θ − r)∂_ru + ½σ²r∂²_ru − r·u = 0 at every (τ, r). That this closed form equals the bond price E[exp(−∫₀ᵀ r_s ds)] of the CIR process (Feynman–Kac) is not proved.",
+      "description": "For the Cox–Ingersoll–Ross short rate dr = κ(θ − r)dt + σ√r dW with σ ≠ 0, the closed-form affine price u(τ, r) = exp(A(τ) − B(τ)·r), with γ = √(κ² + 2σ²), B(τ) = 2(e^{γτ} − 1)/((γ + κ)(e^{γτ} − 1) + 2γ) and A(τ) = (2κθ/σ²)·log(2γe^{(κ+γ)τ/2}/((γ + κ)(e^{γτ} − 1) + 2γ)), satisfies the CIR pricing PDE −∂_τu + κ(θ − r)∂_ru + ½σ²r∂²_ru − r·u = 0 at every (τ, r). For κ, θ, r₀ ≥ 0 the closed form is the bond price E[exp(−∫₀ᵀ r_s ds)] of the CIR process (mf-cir-bond-expectation).",
       "code": {
         "lean": "import MathFinLib.Models.Rates.AffineTermStructurePDE\n\nopen MathFinLib\n\n/-- **The CIR closed form solves the CIR pricing PDE.** For `σ ≠ 0`,\n`u(τ, r) = exp(cirBondA κ θ σ τ − cirBondB κ σ τ · r)` satisfies\n`−∂_τu + κ(θ − r)∂_ru + ½σ²r∂²_ru − r·u = 0`. Re-exports `MathFinLib.cirBondFormula_solves_pde`. -/\ntheorem cir_closed_form_bond_price_solves_pde (κ θ : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (τ r : ℝ) :\n    -deriv (fun t ↦ Real.exp (cirBondA κ θ σ t - cirBondB κ σ t * r)) τ\n      + κ * (θ - r) * deriv (fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r\n      + σ ^ 2 * r / 2 * deriv (deriv fun x ↦ Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * x)) r\n      - r * Real.exp (cirBondA κ θ σ τ - cirBondB κ σ τ * r) = 0 :=\n  cirBondFormula_solves_pde κ θ hσ τ r\n"
       },
@@ -1062,7 +1062,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondFormula_solves_pde (MathFinLib/Models/Rates/AffineTermStructurePDE.lean): MathFinLib.affineBondPrice_solves_pde at (α, β) = (0, σ²), fed by MathFinLib.hasDerivAt_cirBondA and MathFinLib.hasDerivAt_cirBondB (MathFinLib/Models/Rates/CIRRiccati.lean). SCOPE: the closed form solves the PDE; a finite-horizon CIR solution exists in Heston/CommonCIR.lean but identifying this formula with E[exp(−∫r)] remains open; σ ≠ 0 because A divides by σ²."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.cirBondFormula_solves_pde (MathFinLib/Models/Rates/AffineTermStructurePDE.lean): MathFinLib.affineBondPrice_solves_pde at (α, β) = (0, σ²), fed by MathFinLib.hasDerivAt_cirBondA and MathFinLib.hasDerivAt_cirBondB (MathFinLib/Models/Rates/CIRRiccati.lean). SCOPE: the closed form solves the PDE; that it is E[exp(−∫r)] for the CIR process with κ, θ, r₀ ≥ 0 is the entry mf-cir-bond-expectation; σ ≠ 0 because A divides by σ²."
       }
     },
     {
@@ -1185,7 +1185,7 @@
       "id": "mf-gsr-two-piece-bond-price",
       "name": "GSR Zero-Coupon Bond Price with Two-Piece Volatility",
       "domain": "mathematical_finance",
-      "description": "The Gaussian short-rate (GSR) model with constant mean reversion κ > 0, constant level θ and a two-piece volatility: σ₁ on (0, T*] and σ₂ on (T*, T], one fixed breakpoint 0 ≤ T* ≤ T. The bond price E[exp(−∫₀ᵀ r_s ds)] equals exp(−M(T) + gsrBondV/2). M(T) is the Vasicek mean of the integrated rate. gsrBondV = σ₁²(F(T*) − F(0)) + σ₂²(F(T) − F(T*)), with F the antiderivative of the squared integrated kernel g(u) = (1 − e^{−κ(T−u)})/κ. Only the two-piece case is proved, not the general piecewise-constant GSR. The proof is the Wiener bond-price lemma applied to the kernel σ(u)·g(u). The short rate and its time integral are carried in their Wiener representations (integrals of deterministic kernels against the pre-Brownian driver B under μ); that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved. The expectation is under the measure carrying B, read as the pricing measure.",
+      "description": "The Gaussian short-rate (GSR) model with constant mean reversion κ > 0, constant level θ and a two-piece volatility: σ₁ on (0, T*] and σ₂ on (T*, T], one fixed breakpoint 0 ≤ T* ≤ T. The bond price E[exp(−∫₀ᵀ r_s ds)] equals exp(−M(T) + gsrBondV/2). M(T) is the Vasicek mean of the integrated rate. gsrBondV = σ₁²(F(T*) − F(0)) + σ₂²(F(T) − F(T*)), with F the antiderivative of the squared integrated kernel g(u) = (1 − e^{−κ(T−u)})/κ. This entry is the two-piece case; the bond price for finitely many pieces is MathFinLib.gsrBondPriceN_eq, in the module of the entry mf-gsr-n-piece-forward-measure-short-rate. The proof is the Wiener bond-price lemma applied to the kernel σ(u)·g(u). The short rate and its time integral are carried in their Wiener representations (integrals of deterministic kernels against the pre-Brownian driver B under μ); that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved. The expectation is under the measure carrying B, read as the pricing measure.",
       "code": {
         "lean": "import MathFinLib.Models.Rates.GSRPiecewiseVol\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.WienerIntegralL2\n\n/-- **GSR bond price, two-piece volatility**: `𝔼[exp(−∫₀ᵀ r_s ds)] = exp(−M(T) + gsrBondV/2)`. -/\ntheorem gsr_two_piece_bond_price\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ σ1 σ2 : ℝ) {κ : ℝ} (hκ : 0 < κ) (Tstar T : ℝ≥0) (hTstarT : (Tstar : ℝ) ≤ (T : ℝ)) :\n    ∫ ω, Real.exp (-(gsrIntegratedRate hB r₀ θ σ1 σ2 hκ Tstar T ω)) ∂μ\n      = Real.exp (-(vasicekIntegratedMean r₀ θ κ (T : ℝ))\n          + gsrBondV κ σ1 σ2 (Tstar : ℝ) (T : ℝ) / 2) :=\n  gsrBondPrice_eq hB r₀ θ σ1 σ2 hκ Tstar T hTstarT\n"
       },
@@ -1204,7 +1204,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.gsrBondPrice_eq (MathFinLib/Models/Rates/GSRPiecewiseVol.lean). SCOPE: two volatility pieces with one breakpoint, constant κ and θ; the general finitely-many-pieces GSR is not formalized. The integrated rate is defined by its Wiener representation (gsrIntegratedRate); that it integrates the GSR SDE solution is cited, not proved. The same module proves that with σ₁ = σ₂ = σ the GSR integrated rate is a.s. the Vasicek integrated rate (gsrIntegratedRate_self_ae) and gsrBondV = σ²·vasicekBondV (gsrBondV_self)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.gsrBondPrice_eq (MathFinLib/Models/Rates/GSRPiecewiseVol.lean). SCOPE: two volatility pieces with one breakpoint, constant κ and θ; the bond price for finitely many pieces is MathFinLib.gsrBondPriceN_eq (MathFinLib/Models/Rates/GSRPiecewiseVolN.lean, the module of the entry mf-gsr-n-piece-forward-measure-short-rate). The integrated rate is defined by its Wiener representation (gsrIntegratedRate); that it integrates the GSR SDE solution is cited, not proved. The same module proves that with σ₁ = σ₂ = σ the GSR integrated rate is a.s. the Vasicek integrated rate (gsrIntegratedRate_self_ae) and gsrBondV = σ²·vasicekBondV (gsrBondV_self)."
       }
     },
     {
@@ -1474,9 +1474,9 @@
       "id": "mf-bond-price-duration-market",
       "name": "The Market Price of a Coupon Bond Has Derivative -ModNum in the Yield",
       "domain": "mathematical_finance",
-      "description": "In markets M y whose numeraire is (1 + y)^floor(t), at a yield y with 1 + y != 0, the market price of the schedule of cash flows c i at the integer dates t i (i < n) is differentiable in the yield with derivative -ModNum(y) = -sum t_i c_i / (1 + y)^(t_i + 1). So the modified duration ModNum / P is the percentage sensitivity of the market price, not of a discounted sum. The price is the pricing-functional value of the schedule; it equals the closed form sum c_i / (1 + y)^t_i (bondPriceDisc) for every y. The price is the pricing functional Market.price under any probability measure Q, with no pricing-measure hypothesis: the numeraire and the flows are deterministic, so it does not depend on Q, and it is the market price of M y whenever Q is a pricing measure of M y.",
+      "description": "In markets M y, one for each yield y > -1, whose numeraire is (1 + y)^floor(t), the market price of the schedule of cash flows c i at the integer dates t i (i < n) is differentiable in the yield with derivative -ModNum(y) = -sum t_i c_i / (1 + y)^(t_i + 1). So the modified duration ModNum / P is the percentage sensitivity of the market price. Near every such yield the price is the closed form sum c_i / (1 + y)^t_i (bondPriceDisc). The price is the pricing functional Market.price under any probability measure Q: the numeraire and the flows are deterministic, so it does not depend on Q. Such a family of markets exists (exists_yieldFamily).",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts MathFinLib.Rates\nopen scoped NNReal\n\n/-- **Duration, for market prices.** -/\ntheorem bond_price_duration_market\n    {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)\n    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)\n    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :\n    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))\n      (-modifiedNumerator (Finset.range n) t c y) y :=\n  hasDerivAt_price_yield Q n t c M hM hy\n"
+        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts MathFinLib.Rates\nopen scoped NNReal\n\n/-- **Duration, for market prices.** -/\ntheorem bond_price_duration_market\n    {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)\n    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)\n    (hM : ∀ y, 0 < 1 + y → ∀ s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 0 < 1 + y) :\n    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))\n      (-modifiedNumerator (Finset.range n) t c y) y :=\n  hasDerivAt_price_yield Q n t c M hM hy\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1495,16 +1495,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Rates.hasDerivAt_price_yield (MathFinLib/Models/Rates/DeterministicMarket.lean): the market price of fixedFlows in a market with numeraire (1 + y)^floor(t) is bondPriceDisc (bondPriceDisc_eq_price, collected as price_family_eq_bondPriceDisc), whose derivative is -modifiedNumerator (hasDerivAt_bondPriceDisc, from hasDerivAt_coupon_term). SCOPE: annual compounding, integer dates, one flat yield; the numeraire is the bank account of that yield, deterministic. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Rates.hasDerivAt_price_yield (MathFinLib/Models/Rates/DeterministicMarket.lean): near a yield y > -1 the market price of fixedFlows is bondPriceDisc (price_family_eventuallyEq_bondPriceDisc, from bondPriceDisc_eq_price), whose derivative is -modifiedNumerator (hasDerivAt_bondPriceDisc). Only the markets with y > -1 are constrained, since a numeraire is positive; exists_yieldFamily gives a family of deterministic bond markets that satisfies the hypothesis. SCOPE: annual compounding, integer dates, one flat yield y > -1; the numeraire is the bank account of that yield, deterministic. Axioms-clean."
       }
     },
     {
       "id": "mf-bond-price-convexity-market",
       "name": "The Market Price of a Coupon Bond Has Second Derivative ConvNum in the Yield",
       "domain": "mathematical_finance",
-      "description": "In markets M y whose numeraire is (1 + y)^floor(t), at a yield y with 1 + y != 0, the derivative in the yield of the market price's derivative is ConvNum(y) = sum t_i (t_i + 1) c_i / (1 + y)^(t_i + 2) for the schedule of cash flows c i at the integer dates t i (i < n). So the convexity ConvNum / P is the percentage second derivative of the market price. The derivative of the price is taken as the function y' |-> deriv of the price at y', and it is differentiable at y with this derivative. The price is the pricing functional Market.price under any probability measure Q, with no pricing-measure hypothesis: the numeraire and the flows are deterministic, so it does not depend on Q, and it is the market price of M y whenever Q is a pricing measure of M y.",
+      "description": "In markets M y, one for each yield y > -1, whose numeraire is (1 + y)^floor(t), the derivative in the yield of the market price's derivative is ConvNum(y) = sum t_i (t_i + 1) c_i / (1 + y)^(t_i + 2) for the schedule of cash flows c i at the integer dates t i (i < n). So the convexity ConvNum / P is the percentage second derivative of the market price. The derivative of the price is taken as the function y' |-> deriv of the price at y', and it is differentiable at y with this derivative. The price is the pricing functional Market.price under any probability measure Q: the numeraire and the flows are deterministic, so it does not depend on Q. Such a family of markets exists (exists_yieldFamily).",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts MathFinLib.Rates\nopen scoped NNReal\n\n/-- **Convexity, for market prices.** -/\ntheorem bond_price_convexity_market\n    {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)\n    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)\n    (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 1 + y ≠ 0) :\n    HasDerivAt\n      (deriv fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))\n      (convexityNumerator (Finset.range n) t c y) y :=\n  hasDerivAt_deriv_price_yield Q n t c M hM hy\n"
+        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts MathFinLib.Rates\nopen scoped NNReal\n\n/-- **Convexity, for market prices.** -/\ntheorem bond_price_convexity_market\n    {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ)\n    (t : ℕ → ℕ) (c : ℕ → ℝ) (M : ℝ → Market ι Ω)\n    (hM : ∀ y, 0 < 1 + y → ∀ s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 0 < 1 + y) :\n    HasDerivAt\n      (deriv fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))\n      (convexityNumerator (Finset.range n) t c y) y :=\n  hasDerivAt_deriv_price_yield Q n t c M hM hy\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1523,7 +1523,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Rates.hasDerivAt_deriv_price_yield (MathFinLib/Models/Rates/DeterministicMarket.lean): the market price is bondPriceDisc as a function of the yield (price_family_eq_bondPriceDisc); on the open set 1 + y' != 0 its derivative is -modifiedNumerator (hasDerivAt_bondPriceDisc), whose derivative at y is convexityNumerator (hasDerivAt_bondPriceDisc_secondDeriv, from hasDerivAt_modifiedNumerator). SCOPE: annual compounding, integer dates, one flat yield; the numeraire is the bank account of that yield, deterministic. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Rates.hasDerivAt_deriv_price_yield (MathFinLib/Models/Rates/DeterministicMarket.lean): near a yield y > -1 the market price is bondPriceDisc as a function of the yield (price_family_eventuallyEq_bondPriceDisc), whose second derivative is convexityNumerator (hasDerivAt_bondPriceDisc_secondDeriv, from hasDerivAt_modifiedNumerator). Only the markets with y > -1 are constrained, since a numeraire is positive; exists_yieldFamily gives a family that satisfies the hypothesis. SCOPE: annual compounding, integer dates, one flat yield y > -1; the numeraire is the bank account of that yield, deterministic. Axioms-clean."
       }
     },
     {
@@ -2189,10 +2189,10 @@
     {
       "id": "mf-key-rate-market-price",
       "name": "Key-Rate Durations for Market Prices",
-      "description": "In a family of markets M y whose numeraire is (1+y)^floor(t), under any probability measure Q, at a flat curve y with 1 + y != 0 the key-rate partial derivatives of a coupon bond (cash flows c at integer dates t) sum to the derivative in y of the market price of its fixed cash-flow schedule. These are dollar durations (no division by price); deterministic numeraire only; the market family is a hypothesis.",
+      "description": "In a family of markets M y, one for each yield y > -1, whose numeraire is (1 + y)^floor(t), under any probability measure Q, at a flat curve y > -1 the key-rate partial derivatives of a coupon bond (cash flows c at integer dates t) sum to the derivative in y of the market price of its fixed cash-flow schedule. These are dollar durations (no division by price); deterministic numeraire only. Such a family of markets exists (exists_yieldFamily).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Rates MeasureTheory\nopen scoped NNReal\n\n/-- The key-rate partials of a coupon bond sum to the yield-derivative of the market price of its\ncash flows. -/\ntheorem key_rate_market_price {ι Ω : Type*} [MeasurableSpace Ω]\n    (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ) (t : ℕ → ℕ) (c : ℕ → ℝ)\n    (M : ℝ → Market ι Ω) (hM : ∀ y s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊)\n    {y : ℝ} (hy : 1 + y ≠ 0) :\n    ∑ j ∈ Finset.range n, deriv (fun x ↦ bondPriceKeyRate (Finset.range n) t c\n        (Function.update (fun _ ↦ y) j x)) y =\n      deriv (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) y :=\n  sum_deriv_keyRate_eq_deriv_price Q n t c M hM hy\n"
+        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Rates MeasureTheory\nopen scoped NNReal\n\n/-- The key-rate partials of a coupon bond sum to the yield-derivative of the market price of its\ncash flows. -/\ntheorem key_rate_market_price {ι Ω : Type*} [MeasurableSpace Ω]\n    (Q : Measure Ω) [IsProbabilityMeasure Q] (n : ℕ) (t : ℕ → ℕ) (c : ℕ → ℝ)\n    (M : ℝ → Market ι Ω) \n    (hM : ∀ y, 0 < 1 + y → ∀ s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) {y : ℝ} (hy : 0 < 1 + y) :\n    ∑ j ∈ Finset.range n, deriv (fun x ↦ bondPriceKeyRate (Finset.range n) t c\n        (Function.update (fun _ ↦ y) j x)) y =\n      deriv (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n)) y :=\n  sum_deriv_keyRate_eq_deriv_price Q n t c M hM hy\n"
       },
       "metadata": {
         "reference": "Fabozzi, Fixed Income Mathematics, ch. 5",
@@ -2204,7 +2204,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. sum_deriv_keyRate_eq_deriv_price in MathFinLib/Models/Rates/DeterministicMarket.lean rewrites the market price as bondPriceDisc (bondPriceDisc_eq_price) and applies sum_deriv_keyRate_eq_deriv_bondPriceDisc. SCOPE: deterministic numeraire (1+y)^floor t; integer payment dates; dollar durations."
+        "formalization_scope": "Full formal proof. sum_deriv_keyRate_eq_deriv_price in MathFinLib/Models/Rates/DeterministicMarket.lean rewrites the market price near y as bondPriceDisc (price_family_eventuallyEq_bondPriceDisc) and applies sum_deriv_keyRate_eq_deriv_bondPriceDisc. Only the markets with y > -1 are constrained, since a numeraire is positive; exists_yieldFamily gives a family that satisfies the hypothesis. SCOPE: deterministic numeraire (1 + y)^floor t; integer payment dates; dollar durations."
       }
     },
     {
@@ -2341,10 +2341,10 @@
     {
       "id": "mf-on-backward-caplet-black",
       "name": "Backward-looking caplet: Black formula at the integrated damping variance",
-      "description": "A caplet on a compounded overnight rate over [tau0, tau1], with the rate lognormal at total variance sigma^2 Theta under the payment measure, where Theta is the integral from 0 to tau1 of psi(t)^2 and psi(t) = min(1, ((tau1 - t)/(tau1 - tau0))^q) is the volatility damping, has expected undiscounted payoff equal to the Black formula R0 Phi(d1) - K Phi(d2) at that variance. The identification of Theta with s + (tau1 - s) x^(2q)/(2q + 1), s = max(tau0, 0), x = (tau1 - s)/(tau1 - tau0), is proved. The lognormal law of the compounded rate (the Ito isometry for dR = psi sigma R dB) and the martingale property of the rate are hypotheses, not derived; the entry is an expectation under that law, not a contract-level price.",
+      "description": "A caplet on a compounded overnight rate over [tau0, tau1], with the rate lognormal at total variance sigma^2 Theta under the payment measure, where Theta is the integral from 0 to tau1 of psi(t)^2 and psi(t) = min(1, ((tau1 - t)/(tau1 - tau0))^q) is the volatility damping, has expected undiscounted payoff equal to the Black formula R0 Phi(d1) - K Phi(d2) at that variance. In closed form Theta = s + (tau1 - s) x^(2q)/(2q + 1) with s = max(tau0, 0) and x = (tau1 - s)/(tau1 - tau0). The lognormal law of the compounded rate (the Ito isometry for dR = psi sigma R dB) and the martingale property of the rate are hypotheses, not derived; the entry is an expectation under that law, not a contract-level price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.OvernightCompounding\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {R₀ K σ τ₀ τ₁ q : ℝ} {Z : Ω → ℝ}\n\ntheorem on_backward_caplet_black_example (hq : 0 < q) (hτ : τ₀ < τ₁) (hτ1 : 0 < τ₁)\n    (hR₀ : 0 < R₀) (hK : 0 < K) (hσ : 0 < σ) (hZ : HasLaw Z (gaussianReal 0 1) Q) :\n    ∫ ω, max (bsTerminal R₀ 0 σ (∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2) (Z ω) - K) 0 ∂Q\n      = R₀ * Phi (bsd1 R₀ K 0 σ (∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2))\n        - K * Phi (bsd2 R₀ K 0 σ (∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2)) :=\n  backwardCaplet_black_integral hq hτ hτ1 hR₀ hK hσ hZ\n"
+        "lean": "import MathFinLib.Models.Rates.OvernightCompounding\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {R₀ K σ τ₀ τ₁ q : ℝ} {Z : Ω → ℝ}\n\n/-- The damped variance time `Θ` in closed form, with `s = max τ₀ 0`. -/\ntheorem on_damping_variance_time (hq : 0 < q) (hτ : τ₀ < τ₁) (hτ1 : 0 < τ₁) :\n    ∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2 =\n      max τ₀ 0 + (τ₁ - max τ₀ 0) * (((τ₁ - max τ₀ 0) / (τ₁ - τ₀)) ^ (2 * q)) / (2 * q + 1) :=\n  integral_onDamping_sq hq hτ hτ1\n\ntheorem on_backward_caplet_black_example (hq : 0 < q) (hτ : τ₀ < τ₁) (hτ1 : 0 < τ₁)\n    (hR₀ : 0 < R₀) (hK : 0 < K) (hσ : 0 < σ) (hZ : HasLaw Z (gaussianReal 0 1) Q) :\n    ∫ ω, max (bsTerminal R₀ 0 σ (∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2) (Z ω) - K) 0 ∂Q\n      = R₀ * Phi (bsd1 R₀ K 0 σ (∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2))\n        - K * Phi (bsd2 R₀ K 0 σ (∫ t in (0 : ℝ)..τ₁, onDamping τ₀ τ₁ q t ^ 2)) :=\n  backwardCaplet_black_integral hq hτ hτ1 hR₀ hK hσ hZ\n"
       },
       "metadata": {
         "chapter": null,
@@ -2556,11 +2556,11 @@
     },
     {
       "id": "mf-hjm-log-bond-process",
-      "name": "HJM Log-Bond Dynamics as a Process Identity",
-      "description": "For a regular HJM model (forward curve continuous in both times, continuous adapted integrated drift and volatility), almost surely for all t up to T the log bond price is its initial value plus the integral of the short rate less the integrated drift, minus the Ito integral of the integrated volatility.",
+      "name": "The Differential of the Log Bond in an HJM Model",
+      "description": "For a regular HJM model (forward curve continuous in both times, continuous adapted integrated drift α* and volatility σ*) and a maturity T within its horizon, the log bond price has on [0, T] the differential d log P(t, T) = (r_t − α*(t, T)) dt − σ*(t, T) dB_t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω\n      + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT)\n          (h.continuous_neg_starVol hT) t ω :=\n  HJM.HJMModel.IsRegular.log_bond_eq h hT\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.HJM\nopen MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T\n      (fun t ω ↦ Real.log (M.bond t T ω)) (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω)\n      fun _ s ω ↦ -M.starVol s T ω :=\n  HJM.HJMModel.IsRegular.hasItoDifferential_log_bond h hT\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, §3",
@@ -2572,16 +2572,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "One Brownian motion. The regularity bundle IsRegular is a hypothesis; the Ho-Lee and exponential-volatility models satisfy it."
+        "formalization_scope": "One Brownian motion, with the filtration it generates and the null sets. The differential is an equation at all t ≤ T at once, almost surely. The regularity bundle IsRegular is a hypothesis; the Ho–Lee and exponential-volatility models satisfy it."
       }
     },
     {
       "id": "mf-hjm-bond-dynamics",
       "name": "HJM Bond and Discounted-Bond Dynamics",
-      "description": "For a regular HJM model, almost surely for all t up to T, the bond satisfies dP = P (r - alpha* + sigma*^2/2) dt - sigma* P dB and the discounted bond satisfies dZ = Z (sigma*^2/2 - alpha*) dt - sigma* Z dB, in integral form.",
+      "description": "For a regular HJM model and a maturity T within its horizon, on [0, T] the bond has the differential dP = (r − α* + ½σ*²) P dt − σ* P dB, the bank account β accrues at the short rate, dβ = r β dt, and the discounted bond Z = P/β has the differential dZ = (½σ*² − α*) Z dt − σ* Z dB.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_bond_dynamics (h : M.IsRegular) (hT : T ≤ H) :\n    (∀ᵐ ω ∂μ, ∀ t ≤ T, M.bond t T ω = M.bond 0 T ω\n      + (∫ s in Ioc 0 t, M.bond s T ω\n          * (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) ∂timeMeasure)\n      + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_bondVol hT) t ω) ∧\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, M.discountedBond t T ω = M.discountedBond 0 T ω\n      + (∫ s in Ioc 0 t, M.discountedBond s T ω\n          * (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) ∂timeMeasure)\n      + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_discountedBondVol hT) t ω :=\n  ⟨HJM.HJMModel.IsRegular.bond_dynamics h hT,\n    HJM.HJMModel.IsRegular.discountedBond_dynamics h hT⟩\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.HJM\nopen MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_bond_dynamics (h : M.IsRegular) (hT : T ≤ H) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T\n        (fun t ω ↦ M.bond t T ω)\n        (fun s ω ↦ (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) * M.bond s T ω)\n        (fun _ s ω ↦ -M.starVol s T ω * M.bond s T ω) ∧\n      HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T M.bankAccount\n        (fun s ω ↦ M.shortRate s ω * M.bankAccount s ω) (fun _ _ _ ↦ 0) ∧\n      HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T\n        (fun t ω ↦ M.discountedBond t T ω)\n        (fun s ω ↦ (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) * M.discountedBond s T ω)\n        fun _ s ω ↦ -M.starVol s T ω * M.discountedBond s T ω :=\n  ⟨HJM.HJMModel.IsRegular.hasItoDifferential_bond h hT,\n    HJM.HJMModel.IsRegular.hasItoDifferential_bankAccount h T,\n    HJM.HJMModel.IsRegular.hasItoDifferential_discountedBond h hT⟩\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, §3",
@@ -2593,7 +2593,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "One Brownian motion; regularity of the model is a hypothesis."
+        "formalization_scope": "One Brownian motion, with the filtration it generates and the null sets; regularity of the model is a hypothesis. Each differential is an equation at all t ≤ T at once, almost surely."
       }
     },
     {
@@ -2644,7 +2644,7 @@
       "description": "In the Ho-Lee HJM model with constant volatility, buying the T-bond with its initial price borrowed from the bank account is self-financing, and for t up to T its discounted value has mean zero and variance p^2 (exp(sigma^2 times the integral of (T-s)^2 up to t) - 1), where p is the initial bond price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hoLee_bond_financed (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T : ℝ≥0} (hT : T ≤ H) :\n    let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀\n    let M := h.bondMarket T\n    let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)\n    let V := portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p)\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›\n    IsSelfFinancing (h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT))\n        (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧\n      ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧\n        Var[fun ω ↦ V t ω / M.numeraire t ω; μ]\n          = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) :=\n  hoLee_bond_financed hB hBm hBc H σ f₀ hf₀ hT\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ContinuousMarket\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily isBrownianFamily_natFiltration)\nopen scoped NNReal\n\ntheorem verify_hoLee_bond_financed {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T : ℝ≥0} (hT : T ≤ H) :\n    let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀\n    let M := h.bondMarket T\n    let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)\n    let V := portfolioValue M (fun _ _ _ ↦ 1) (fun _ _ ↦ -p)\n    IsSelfFinancing M (IsBrownianFamily.nullAugmentation (isBrownianFamily_natFiltration hB hBm)) T\n        (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) ∧\n      ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧\n        Var[fun ω ↦ V t ω / M.numeraire t ω; μ]\n          = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) :=\n  hoLee_bond_financed hB hBm hBc H σ f₀ hf₀ hT\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, Ho-Lee example",
@@ -2680,6 +2680,63 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "One Brownian motion under the model's own measure; no change from a physical measure. One bond per market. With the initial curve induced by a forcing function the Hull-White bond formulas apply (expVol_hasExponentialVol)."
+      }
+    },
+    {
+      "id": "mf-cir-bond-expectation",
+      "name": "The CIR Bond Formula Is a Discounted Expectation",
+      "description": "Let V solve the Cox–Ingersoll–Ross equation dV = κ(θ − V) dt + ξ√V dB, V₀ = v₀, on [0, T], with κθ ≥ 0, v₀ ≥ 0 and ξ ≠ 0, for a Brownian motion B with continuous paths for any filtration. Then E[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀), with the closed-form loadings A and B at volatility ξ. The Feller condition is not assumed: V may reach zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.CIRBondPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\n/-- **The CIR bond formula is a discounted expectation** (Cox–Ingersoll–Ross). For a solution `V` of\n`dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀ ≥ 0`, with `κθ ≥ 0` and `ξ ≠ 0`,\n`𝔼[exp(−∫₀ᵀ V_s ds)] = exp(A(T) − B(T) v₀)`, with no Feller condition. Re-exports\n`MathFinLib.Rates.cirBondPrice_eq`. -/\ntheorem cir_bond_formula_is_expectation\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {hB : IsFilteredPreBrownian B ℱ μ}\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {κ θ ξ v₀ : ℝ} (hκθ : 0 ≤ κ * θ) (hξ : ξ ≠ 0)\n    (hv₀ : 0 ≤ v₀) {T : ℝ≥0} {V : ℝ≥0 → Ω → ℝ}\n    (hV : IsSquareRootDiffusion (.singleton hB) κ θ (fun _ ↦ ξ) T (fun _ ↦ v₀) V) :\n    ∫ ω, Real.exp (-∫ s in Set.Ioc 0 T, V s ω ∂timeMeasure) ∂μ\n      = Real.exp (cirBondA κ θ ξ T - cirBondB κ ξ T * v₀) :=\n  MathFinLib.Rates.cirBondPrice_eq (fun _ ↦ hBc) (by simp) hξ hκθ hv₀ hV\n"
+      },
+      "metadata": {
+        "reference": "J. C. Cox, J. E. Ingersoll and S. A. Ross, A Theory of the Term Structure of Interest Rates, Econometrica 53(2) (1985), 385–407; D. Brigo and F. Mercurio, Interest Rate Models — Theory and Practice (2nd ed., Springer, 2006)",
+        "citations": [
+          {
+            "key": "CoxIngersollRoss1985"
+          },
+          {
+            "key": "BrigoMercurio2006"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof (MathFinLib/Models/Rates/CIRBondPrice.lean). Both sources give the formula; their equation numbers were not checked and are not cited, and they write σ for ξ. A is the logarithm of their factor. Proof: the bond formula is the exponential of an affine function whose coefficients solve the Riccati equations, so it is a bounded solution on [0, ∞) of the pricing equation with the rate c(v) = v, and the Feynman–Kac formula applies (Probability/Brownian/SDE/ExponentialAffine.lean). The equation holds at v = 0 as at v > 0, so no boundary condition appears. ξ ≠ 0 is needed: A divides by ξ², and at ξ = 0 the Lean formula need not be the bond price (cirBondFormula_junk_at_zero_vol). The sign of κ and of θ is free when κθ ≥ 0. A solution (IsSquareRootDiffusion) is an adapted process with continuous paths; one exists on every filtration with the null sets at time zero, it is unique, and it is nonnegative when κθ ≥ 0 and v₀ ≥ 0 (exists_isSquareRootDiffusion, IsSquareRootDiffusion.ae_forall_eq, IsSquareRootDiffusion.ae_forall_nonneg). In the library and not in the snippet: several Brownian motions, the conditional expectation at t ≤ T (cirBondPrice_condExp), and the zero-coupon and coupon bonds as prices in the market of the CIR short rate, whose pricing measure is the reference measure (price_zeroCouponBond_cir, price_fixedFlows_cir, cirMarket_asset_ae_eq). Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-gsr-n-piece-forward-measure-short-rate",
+      "name": "GSR Short Rate Under the Forward Measure with n-Piece Piecewise-Constant Volatility",
+      "domain": "mathematical_finance",
+      "description": "The Gaussian short-rate (GSR) model with constant mean reversion kappa > 0, constant level theta and a volatility piecewise constant over a list of breakpoints: n pieces sigma separated by n - 1 strictly increasing breakpoints ts (GsrVolSpec, the lengths pairing). Under the t-forward measure of the bank account exp(int_0^t r) - the bond-numeraire change of measure forwardMeasure - the short rate r_t = m_t + int_0^t sigmaN(u) e^{-kappa(t-u)} dB_u (carried in its Wiener representation; that it solves the short-rate SDE is cited, not proved) stays Gaussian with the same variance as under the pricing measure and the mean shifted by minus the covariance with the integrated rate: N(m_t - <<sigmaN e^{-kappa(t-.)}, sigmaN g_t>>, gsrShortRateVN kappa t 0 sigma ts), where g_t(u) = (1 - e^{-kappa(t-u)})/kappa is the kernel of the integrated rate and gsrShortRateVN is the piecewise closed form sum_i sigma_i^2 (G(m_i) - G(m_{i-1})) over the breakpoint slide (G the antiderivative of e^{-2 kappa (t-.)}; a piece that starts after t contributes nothing). The proof is the Wiener forward-measure lemma hasLaw_forwardMeasure_wienerIntegralLp at the n-piece kernels.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.GSRPiecewiseVolN\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen scoped InnerProductSpace\nopen MathFinLib WienerIntegralL2\n\n/-- **The n-piece GSR short rate under the `t`-forward measure**: `r_t` stays Gaussian with the\nsame variance `gsrShortRateVN`, the mean shifted by minus the covariance with `int_0^t r`. -/\ntheorem gsr_n_piece_forward_measure_short_rate\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : MathFinLib.GsrVolSpec σ ts) (t : ℝ≥0) :\n    HasLaw (gsrShortRateN hB r₀ θ hκ σ ts t)\n      (gaussianReal (vasicekSDEMean r₀ θ κ (t : ℝ)\n          - ⟪gsrShortKernelNLp hκ.le σ ts t, gsrKernelNLp hκ σ ts t⟫_ℝ)\n        (gsrShortRateVN κ (t : ℝ) 0 σ ts).toNNReal)\n      (forwardMeasure μ fun ω ↦ Real.exp (gsrIntegratedRateN hB r₀ θ hκ σ ts t ω)) :=\n  gsrShortRateN_hasLaw_forwardMeasure hB r₀ θ hκ hspec t\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "QuantLib, Gsr one-factor Gaussian short-rate model with piecewise-constant volatility; D. Brigo & F. Mercurio, Interest Rate Models — Theory and Practice, 2nd ed. (Springer, 2006), §3.3 (the forward measure of a Gaussian short-rate model)",
+        "citations": [
+          {
+            "key": "QuantLib",
+            "locator": "Gsr model"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written (gsrShortRateN_hasLaw_forwardMeasure, MathFinLib/Models/Rates/GSRPiecewiseVolN.lean), an instance of hasLaw_forwardMeasure_wienerIntegralLp (MathFinLib/Pricing/WienerIntegralForwardMeasure.lean), the bond-numeraire change of measure forwardMeasure_price. SCOPE: constant mean reversion kappa > 0 and constant level theta; the volatility is piecewise constant over a strictly increasing breakpoint list whose lengths pair with the pieces (GsrVolSpec); the breakpoints may lie anywhere, inside or outside the window. The same module has the bond price at 0 and at t (gsrBondPriceN_eq, bondPrice_gsrN) and the bond put (value_bondPut_gsrN, for positive breakpoints and a nonzero first piece), which are not part of this entry. Mean reversion is held constant, as in the two-piece module MathFinLib/Models/Rates/GSRPiecewiseVol.lean. The integrated rate and the short rate are carried in their Wiener representations (that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved). The measure is read as the pricing measure. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash",
+          "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
+        }
       }
     }
   ]

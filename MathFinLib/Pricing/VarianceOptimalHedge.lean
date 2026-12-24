@@ -34,6 +34,9 @@ statement on functions:
   variance is the variance of `X` less the variance of the hedge
   (`existsUnique_isVarianceOptimal`, `integral_sq_residual_eq`).
 
+`Pricing/FTAP/Continuous/QuadraticHedge` has the theorem for prices in continuous time which are
+local martingales and may jump, with the same predicate `IsVarianceOptimal`.
+
 ## Main definitions
 
 * `IsVarianceOptimal`: `(c, g)` minimises `𝔼_Q[(X − (c' + h))²]` over `c' ∈ ℝ`, `h ∈ G`, for a

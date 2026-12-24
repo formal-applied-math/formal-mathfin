@@ -168,7 +168,7 @@ variable [OrderTopology I] [SecondCountableTopology I] [DenselyOrdered I]
 /-- Coverage passes to almost sure limits along a sequence of claims with a
 common lower bound. The limit may be unbounded above. -/
 theorem covered_of_tendsto (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G)
     {u : ℕ → Ω → ℝ} {f : Ω → ℝ} {b : ℝ}
     (hm : ∀ n, Measurable (u n)) (hf : Measurable f)
@@ -200,7 +200,7 @@ theorem covered_of_tendsto (hg : IsStableProcessSpace 𝓕 G)
 provided that a unit event cannot be covered for free and a unit profit at
 vanishing risk has vanishing probability. -/
 theorem covered_of_fatouClosure (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G)
     (h : Lp.FatouClosure {x | ∃ g ∈ terminalSpace P G, x ≤ g} f) :
     f ∈ coveredCone 𝓕 P G := by
@@ -216,7 +216,7 @@ theorem covered_of_fatouClosure (hg : IsStableProcessSpace 𝓕 G)
 /-- Exact closedness, with the weak-star topology for bounded claims paired with
 integrable random variables. -/
 theorem coveredCone_eq_weakStarClosure (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G) :
     coveredCone 𝓕 P G = Lp.weakStarClosure {x | ∃ g ∈ terminalSpace P G, x ≤ g} := by
   ext f

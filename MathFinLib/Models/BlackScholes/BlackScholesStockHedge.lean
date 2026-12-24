@@ -8,7 +8,6 @@ module
 public import MathFinLib.Pricing.ContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
 
 /-!
 # In Black–Scholes, a contract on the stock is replicated by a holding in the stock
@@ -20,12 +19,12 @@ Brownian motion with volatility `σ S̃`, so its price in the sense of `pricePat
 `vol = σ S̃`.
 
 * `stockVol` is the class of `σ S̃` in `Lp ℝ 2 (trimMeasureT T)`. It exists because `σ S̃` is
-  predictable (`isStronglyPredictable_diffusion_pathAssets`) and its second moments are bounded on
-  `[0, T]` by the lognormal moment (`memLp_two_diffusion_pathAssets`).
+  predictable and its second moments are bounded on `[0, T]` by the lognormal moment
+  (`memLp_two_diffusion_pathAssets`, `BlackScholesSDE`).
 * `pricePath_stockVol_ae_eq`: `pricePath` with volatility `stockVol` is, at every `t ≤ T`, almost
-  surely the discounted stock. The product rule gives the discounted stock SDE
-  (`discounted_pathAssets_solves_sde`), and for a square-integrable integrand
-  that integral is the `L²` one behind `pricePath` (`ae_predItoIntegral_eq_itoProcessCLM`).
+  surely the discounted stock, because `dS̃ = σ S̃ dB` (`hasItoDifferential_pathAssets`) and a
+  differential with a square-integrable coefficient and no drift is the `L²` integral behind
+  `pricePath` (`HasItoDifferential.ae_eq_add_itoProcessCLM`).
 * `exists_unique_hedge_in_stock`: for every contract on the stock that pays at fixed dates in
   `[0, T]` and whose discounted cash flows are square-integrable, a unique holding in this price
   — the discounted stock — has terminal wealth the contract's discounted cash flow, at initial
@@ -38,8 +37,7 @@ The wealth is in discounted units, as in `Pricing/ContractHedge.lean`, and the c
 stock `pathAssets S₀ r σ B` with the deterministic discount `e^{−ru}`. The statements here do not
 say what the holding `ψ` is: it is an `L²` class, given by the representation theorem. That it is
 the delta `Φ(d₁)` of `europeanCall_deltaHedge` is `europeanCall_hedge_in_stock_eq_delta`
-(`BlackScholesStockDelta`), which passes from that theorem's localised integral on `[0, T']`,
-`T' < T`, to the `L²` integral on `[0, T]`.
+(`BlackScholesStockDelta`).
 Square-integrability of the cash flows is a hypothesis (`hL2`), discharged for the call.
 
 ## Main definitions
@@ -48,7 +46,6 @@ Square-integrability of the cash flows is a hypothesis (`hL2`), discharged for t
 
 ## Main results
 
-* `BlackScholes.memLp_two_diffusion_pathAssets`: `σ S` is square-integrable on `(0, T] × Ω`.
 * `BlackScholes.pricePath_stockVol_ae_eq`: the price with volatility `stockVol` is the
   discounted stock.
 * `BlackScholes.exists_unique_hedge_in_stock`, `BlackScholes.europeanCall_hedge_in_stock`; the
@@ -71,83 +68,13 @@ contract value, MSC 91G20, MSC 60H05, JEL G13
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralLocalised
+open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
 
 namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
-
-/-! ### The volatility `σ S` is square-integrable -/
-
-omit mΩ in
-/-- The square of the diffusion coefficient, as a constant times an exponential of the Brownian
-value. -/
-theorem sq_diffusion_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
-    (σ * pathAssets S_0 r σ B () s ω) ^ 2
-      = σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s) * Real.exp ((2 * σ) * B s ω) := by
-  have h : ((r - σ ^ 2 / 2) * s + σ * B s ω) + ((r - σ ^ 2 / 2) * s + σ * B s ω)
-      = (2 * r - σ ^ 2) * s + (2 * σ) * B s ω := by ring
-  simp only [pathAssets]
-  rw [mul_pow, mul_pow, sq (Real.exp _), ← Real.exp_add, h, Real.exp_add]
-  ring
-
-omit [IsProbabilityMeasure μ] in
-/-- **Second moment of the diffusion coefficient.** At a time `s ≤ T`, `(σ S_s)²` is integrable
-with expectation at most `σ² S₀² e^{|2r + σ²| T}`: the lognormal moment
-`𝔼 exp(2σ B_s) = exp(2σ² s)`. -/
-theorem integral_sq_diffusion_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r σ : ℝ)
-    {T s : ℝ≥0} (hs : s ≤ T) :
-    Integrable (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) μ ∧
-      ∫ ω, (σ * pathAssets S_0 r σ B () s ω) ^ 2 ∂μ
-        ≤ σ ^ 2 * S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) := by
-  have hlaw := hB.hasLaw_eval s
-  have hint : Integrable (fun ω ↦ Real.exp ((2 * σ) * B s ω)) μ := by
-    refine Integrable.comp_aemeasurable (g := fun x ↦ Real.exp ((2 * σ) * x)) ?_
-      hlaw.aemeasurable
-    rw [hlaw.map_eq]
-    exact integrable_exp_mul_gaussianReal _
-  have hmgf : ∫ ω, Real.exp ((2 * σ) * B s ω) ∂μ
-      = Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2) := mgf_gaussianReal hlaw (2 * σ)
-  have hfun : (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) = fun ω ↦
-      (σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s)) * Real.exp ((2 * σ) * B s ω) :=
-    funext fun ω ↦ sq_diffusion_pathAssets S_0 r σ s ω
-  rw [hfun]
-  refine ⟨hint.const_mul _, ?_⟩
-  rw [integral_const_mul, hmgf]
-  have h1 : Real.exp ((2 * r - σ ^ 2) * s)
-      * Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2)
-        = Real.exp ((2 * r + σ ^ 2) * s) := by
-    rw [← Real.exp_add]
-    exact congrArg Real.exp (by ring)
-  have h2 : (2 * r + σ ^ 2) * (s : ℝ) ≤ |2 * r + σ ^ 2| * T :=
-    (mul_le_mul_of_nonneg_right (le_abs_self _) (NNReal.coe_nonneg s)).trans
-      (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hs) (abs_nonneg _))
-  calc σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s)
-        * Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2)
-      = σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r + σ ^ 2) * s) := by rw [mul_assoc, h1]
-    _ ≤ σ ^ 2 * S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) :=
-        mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h2) (by positivity)
-
-/-- **The diffusion coefficient `σ S` is square-integrable on `(0, T] × Ω`** for the predictable
-measure: it is predictable (`isStronglyPredictable_diffusion_pathAssets`) with second moments
-bounded on `(0, T]` (`integral_sq_diffusion_pathAssets_le`). -/
-theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (S_0 r σ : ℝ) :
-    MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω) 2
-      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
-    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) T _
-    fun s hs ↦ integral_sq_diffusion_pathAssets_le hB S_0 r σ hs.2
-
-omit mΩ in
-/-- Every path of the diffusion coefficient is continuous. -/
-theorem continuousOn_diffusion_pathAssets (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (S_0 r σ : ℝ) (T : ℝ≥0) (ω : Ω) :
-    ContinuousOn (fun s : ℝ≥0 ↦ σ * pathAssets S_0 r σ B () s ω) (Icc 0 T) := by
-  exact (continuous_const.mul (continuous_pathAssets hBcont S_0 r σ ω)).continuousOn
 
 /-! ### The discounted stock as a price -/
 
@@ -176,52 +103,34 @@ theorem stockVol_ne_zero (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurab
   rw [hz]
   exact mul_ne_zero hσ (mul_pos hS₀ (Real.exp_pos _)).ne'
 
-omit mΩ in
-/-- Discounting the stock at the rate `r` gives the geometric Brownian path with rate zero. -/
-theorem exp_neg_mul_pathAssets (S_0 r σ : ℝ) (t : ℝ≥0) (ω : Ω) :
-    Real.exp (-r * t) * pathAssets S_0 r σ B () t ω = pathAssets S_0 0 σ B () t ω := by
-  simp only [pathAssets]
-  rw [mul_left_comm, ← Real.exp_add]
-  exact congrArg (fun x ↦ S_0 * Real.exp x) (by ring)
+/-- **The price with the volatility `σ S̃` is the discounted stock** `S̃`, at every date up to `T`,
+almost surely. -/
+theorem pricePath_stockVol_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 σ : ℝ) {t : ℝ≥0}
+    (ht : t ≤ T) :
+    MarketCompletenessInPrice.pricePath hB T hBmeas S_0 (stockVol hB hBmeas hBcont T S_0 σ) t
+      =ᵐ[μ] pathAssets S_0 0 σ B () t := by
+  have hF := hB.isFilteredPreBrownian hBmeas
+  have h := HasItoDifferential.ae_eq_add_itoProcessCLM hF hBcont
+    (((hasItoDifferential_pathAssets hF hBcont T S_0 0 σ).nullAugmentation fun _ ↦ hBcont).congr
+      (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ zero_mul _)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+    (measurable_pathAssets_natFiltration hBmeas S_0 0 σ () 0)
+    (memLp_two_diffusion_pathAssets hB hBmeas hBcont T S_0 0 σ) ht
+  filter_upwards [h, hB.eval_zero_ae_eq_zero] with ω h1 h2
+  have h3 : pathAssets S_0 0 σ B () 0 ω = S_0 := by simp [pathAssets, h2]
+  rw [h1, h3]
+  rfl
 
-/-- The price process whose volatility is `stockVol` agrees with the discounted stock.
-The product rule gives the stock's discounted SDE, and its stochastic integral agrees
-with the square-integrable price integral. -/
+/-- The same with the stock and the discount written out. -/
 theorem pricePath_stockVol_ae_eq_discounted (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 r σ : ℝ) {t : ℝ≥0}
     (ht : t ≤ T) :
     MarketCompletenessInPrice.pricePath hB T hBmeas S_0 (stockVol hB hBmeas hBcont T S_0 σ) t
       =ᵐ[μ] fun ω ↦ Real.exp (-r * t) * pathAssets S_0 r σ B () t ω := by
-  have hpred := isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 r r σ
-  have hVol := stockVol_ae_eq hB hBmeas hBcont T S_0 σ
-  have hEq : stockVol hB hBmeas hBcont T S_0 σ
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
-        Function.uncurry (fun (s : ℝ≥0) ω ↦
-          Real.exp (-r * s) * (σ * pathAssets S_0 r σ B () s ω)) :=
-    hVol.mono fun z hz ↦ by
-      change stockVol hB hBmeas hBcont T S_0 σ z
-        = Real.exp (-r * z.1) * (σ * pathAssets S_0 r σ B () z.1 z.2)
-      rw [mul_left_comm, exp_neg_mul_pathAssets]
-      exact hz
-  have hcont : Continuous fun s : ℝ≥0 ↦ Real.exp (-r * s) := by fun_prop
-  have hA := ae_predItoIntegral_eq_itoProcessCLM hB T hBmeas hBcont hpred
-    (ae_of_all _ fun ω ↦ hcont.continuousOn.mul
-      (continuousOn_diffusion_pathAssets hBcont S_0 r σ T ω))
-    (stockVol hB hBmeas hBcont T S_0 σ) hEq ht
-  filter_upwards [discounted_pathAssets_solves_sde hB hBmeas hBcont T S_0 r σ, hA]
-    with ω hS hI
-  rw [hS t ⟨zero_le, ht⟩, hI]
-  rfl
-
-/-- The volatility class of the discounted stock yields the rate-zero geometric Brownian price. -/
-theorem pricePath_stockVol_ae_eq (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 σ : ℝ) {t : ℝ≥0}
-    (ht : t ≤ T) :
-    MarketCompletenessInPrice.pricePath hB T hBmeas S_0 (stockVol hB hBmeas hBcont T S_0 σ) t
-      =ᵐ[μ] pathAssets S_0 0 σ B () t :=
-  (pricePath_stockVol_ae_eq_discounted hB hBmeas hBcont T S_0 0 σ ht).trans
-    (ae_of_all _ fun ω ↦ exp_neg_mul_pathAssets S_0 0 σ t ω)
+  simpa only [exp_neg_mul_pathAssets, sub_self] using
+    pricePath_stockVol_ae_eq hB hBmeas hBcont T S_0 σ ht
 
 /-! ### The hedge in the stock -/
 

@@ -139,6 +139,332 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1555, modules 1815 — Itô's formula for continuous semimartingales, and the Poisson integral
+
+Three reviewers split the eight lenses and read the branch. No theorem is false or vacuous. The findings
+below were fixed on the branch unless they appear under next work.
+
+- **Inspired math.** Itô's formula for a function of time and of finitely many continuous semimartingales
+  is written with stochastic integrals against the processes and against their covariations, so no
+  decomposition has to be chosen. The compensated Poisson integral of a bounded predictable process is
+  the stochastic integral of the theory of semimartingales.
+- **Prose against statement.** The texts said that the two Poisson integrals agree without the
+  conditions on the integrand, and that integrands with marks are sums of the ones here, which nothing
+  proves. They state now what is proved. The example on default protection says that a payment of `1` at
+  the first event rests on a fact which is not proved.
+- **First principles.** The mean and the second moment of the integral stood without its integrability,
+  and an integral that does not exist has the value `0` in Lean. `memLp_stochInt_compensatedProcess`
+  is part of the entry now.
+- **Proof economy.** The integral over a box of times and marks is Fubini's theorem and went through a
+  Stieltjes measure. The probability of no jump in a set was proved inside an example. It is
+  `PoissonRandomMeasure.measureReal_count_eq_zero`, and the example uses it twice in place of a limit.
+- **Coherence.** That a continuous process is its own process of left limits was proved in three files.
+  It is stated once, beside the definition of the left limits.
+- **Public use.** `DefaultSwapGain.lean`: at the fair premium the variance of the gain on default
+  protection is the probability of a default before the maturity.
+
+### Next work in order
+
+1. A Poisson random measure exists for every σ-finite intensity, no two jumps share an instant, and the
+   number of jumps with a mark in a set of finite intensity is a Poisson process. [#1050]
+2. State the entries that still use the older Brownian integral with `stochInt`, and remove that
+   integral. [#951]
+
+## 2026-12-24 — corpus 1546, modules 1809 — finance models on one Itô differential
+
+Three reviewers split the eight lenses and read the branch after it compiled. They found no false or
+vacuous theorem. The delta hedge, simple strategies, the change of numéraire, loss-versus-rebalancing,
+Merton's equity and the bond market each had their own notion of a price process and of its gain. They
+are stated now with `HasItoDifferential` and one notion of a self-financing portfolio. The findings
+below were fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** All three reports met at one missing rule. Hold `φ` in the assets and put
+  the rest of `X` in the bank account: this is self-financing if and only if `X` moves by the gains of
+  the assets and the interest on the rest (`isSelfFinancingPortfolio_residual_iff`). The Black–Scholes
+  hedge and the rebalancing strategy of a pool are the case of one asset. The delta hedge of a pricing
+  function is now a differential of the price, and the hedge follows from the rule.
+- **First principles.** The hedge is self-financing on the closed interval up to the maturity. It asks
+  only that the price be positive with constant volatility: the drift may be random and there may be
+  several Brownian motions. The settlement at the expiry was a separate module and is gone.
+- **Prose against statement.** A docstring said that a rebalancing strategy exists, and the module
+  proved its uniqueness only. `exists_isRebalancingValue` is the existence, and it is in the corpus
+  entry. The module on delta hedging claimed stochastic volatility; it says now that the pricing
+  function depends on the time and the prices, and what that covers.
+- **Proof economy.** Constant holdings were proved by hand twice beside a lemma with no user, and the
+  exponential of an integral was differentiated twice. Each has one proof
+  (`isSelfFinancingPortfolio_elim_const`, `exp_setIntegral_Ioc_eq_one_add`). Two processes with the same
+  differential differ by their initial values (`HasItoDifferential.ae_forall_sub_eq`), which replaces a
+  subtraction written out by hand. The loss of a pool with a concave value is not negative without any
+  hypothesis on the volatility.
+- **Public use.** `NumeraireChange.lean` takes the call hedge to shares of the stock, and has holdings
+  that are self-financing although the interest on the debt alone is not integrable.
+
+### Next work in order
+
+1. State the short-rate models and the remaining users of the older integral with
+   `HasItoDifferential`, and remove that integral. [#951]
+2. A market form of `IsSelfFinancing` that ties the measure and the filtration of the Brownian family
+   to those of the market. [#951]
+3. One finite-variation argument for the two theorems that a local martingale has no drift, and one
+   lemma that a measurable function of time is predictable. [#1022]
+4. Reindexing of a portfolio, so that a traded asset can be the numéraire of a `Market`. [#951]
+5. Retire `ItoProductRule.lean`, `gbm_solves_sde` and `europeanCall_hedge_in_price`, or connect them.
+   [#951]
+
+## 2026-12-24 — corpus 1546, modules 1804 — one theory of stochastic differential equations
+
+Three reviewers split the eight lenses and read the branch after its first form. Three others then read
+it for economy, for the statements and for the prose, and one more read the last corrections. No false
+or vacuous theorem was found. The library had a vector theory of these equations and, beside it, a
+scalar theory in `L²`, one for the square-root equation, one for the Heston state and one for the
+reflected equation, each with its own notion of solution. There is one notion now, `IsSDESolution`, on
+any filtration and for finitely many Brownian motions, and it is the same as an Itô differential with a
+start. The branch is about six thousand lines shorter than what it replaces.
+
+- **Architecture.** Iteration, pasting and Grönwall's inequality are in files of their own
+  (`PicardIteration.lean`, `Pasting.lean`, `Gronwall.lean`). The Lipschitz and the reflected equation
+  had an iteration each, and share this one. The Lipschitz, the Hölder and the Heston equation share the
+  step from one interval and one kind of start to all of them.
+- **Mathematical quality.** The scalar theorem is for a Lipschitz drift and a diffusion coefficient with
+  Hölder exponent 1/2, with several Brownian motions: existence for all time, uniqueness and comparison
+  of two solutions. The Lipschitz equation in one dimension and the square-root diffusion are cases.
+- **First principles.** The Heston equation has one law of the solution for each law of the start, for
+  all real parameters. Before, the library had a solution for admissible parameters and compared two
+  solutions only on one probability space. Nothing said that the price of a payoff is a function of the
+  parameters.
+- **One Feynman–Kac formula.** It is stated for an Itô process, a rate that is a process, and a solution
+  that is smooth before the horizon only. The formulas for a diffusion, for a Lipschitz equation, for
+  the Heston model and for the bond with a Cox–Ingersoll–Ross rate are cases. The characteristic
+  function of the Heston model and that bond price are cases of one exponential-affine transform.
+- **Concept clarity.** Texts that said "the solution" where a filtration must contain the null sets say
+  so. The Heston pricing equation is written with one operator, `hestonOperator`.
+- **Credit.** The existence and uniqueness of the square-root equation and of the Heston state were
+  Granville Gu's, and the vector theory axknxla's. Their arguments carry the general theorems, and the
+  headers of the new files name them.
+- **Public use.** Seven applications use the new theorems from `import MathFinLib`. In
+  `HestonTwoDesks.lean` two desks simulate the model on different probability spaces and quote the same
+  price.
+
+### Next work in order
+
+1. State the finance models that still use the older integral for `HasItoDifferential`, and remove that
+   integral. [#951]
+2. The discounted Heston asset is a true martingale, so that `E[S_T] = S₀ e^{(r−q)T}`. [#889]
+3. A solution of the reflected equation from a start without a second moment. [#947]
+4. Coefficients that are only locally Lipschitz, with an explosion time. [#947]
+5. The averages of `SteklovAverage.lean` for functions with values in a normed space. [#947]
+
+## 2026-12-24 — corpus 1546, modules 1823 — one stochastic calculus, first step
+
+Three reviewers split the eight lenses and read the branch twice, before and after the corrections. No
+false theorem was found in either reading. This step joins the integral built from the isometry with the
+general integral of #1019, ties each notion of an Itô process to `HasItoDifferential`, and leaves one
+exit time of an open set, capped at a horizon. The findings below were fixed on the branch unless they
+appear under next work.
+
+- **Architecture.** For a Brownian motion with continuous paths the two integrals are proved equal
+  (`IsIntegralOperator.localItoMod_ae_eq`), and a process with an Itô differential is, up to the horizon,
+  a continuous semimartingale (`HasItoDifferential.exists_isSemimartingaleDecomposition`). A theorem on
+  the general integral now applies to the Brownian one. Until now nothing tied them.
+- **Mathlib and BrownianMotion.** The library had its own closed and half-open intervals up to a
+  stopping time. They are BrownianMotion's `stochIcc 0 τ` and `stochIoc 0 τ` now. Hitting times are
+  Mathlib's `hittingAfter`.
+- **Proof economy.** The exit times written by hand for the American put (from the contact set, from a
+  rectangle, from the interior), for the perpetual put and in the local Itô formula are one, `exitCap`.
+  Its adapted form is one stopping rule (`exitRule`). `BrownianIntegral.lean` proved the locality of the
+  integral a second time and now cites it.
+- **First principles.** The first form of `exists_isLocalMartingale_localItoMod_ae_eq` said nothing for
+  some integrands: a rate `1/t` on a null set is predictable and locally bounded, and no horizon gives
+  it a finite energy on every path. The theorem now speaks of every version of the integrand, and
+  `IsLocallyBounded.exists_pathwiseSquareIntegrable` shows that a version with finite energy exists.
+- **Concept clarity.** The texts said "almost every path" where a theorem asks every path, left out the
+  null sets at time zero, and forgot the paths that start outside the set when they described an exit
+  time. They state the hypotheses now.
+- **Mathematical quality.** The class of functions for Itô's formula in time and space (`HasC12On`) asks
+  for the time derivative on the interior of the set only, so the set can be a closed interval of time.
+- **Credit.** Lemmas on hitting times by axknxla and on stochastic intervals by Granville Gu moved to
+  other files. The first draft of those files named the maintainer alone. Both name their authors now.
+- **Public use.** `SemimartingaleGains.lean` uses both results from `import MathFinLib`: a stock given by
+  its Itô differential has gains, discrete rebalancing converges to them, and for a Brownian motion they
+  are the Itô integral.
+
+### Next work in order
+
+1. One theory of stochastic differential equations: the square-root equation, the Heston state and the
+   Lipschitz equation in one coordinate as cases of `SolvesSDE`. [#951]
+2. Remove the older integrals that know the filtration of the Brownian motion only, and state their
+   consumers for `HasItoDifferential`. [#951]
+3. One class of functions for Itô's formula. `IsC12On` remains for the formula along one path and the
+   formula with jumps, and four statements still list the derivatives one by one. [#951]
+4. Itô's formula for a continuous semimartingale with the general integral, along any partitions. [#951]
+5. Public uses for `exitRule`. [#1025]
+
+## 2026-12-24 — corpus 1544, modules 1823 — the whole library, entry by entry, and the general stochastic integral
+
+This review covered the whole library. Every corpus entry on main was read against its Lean statement,
+the modules were read by area, and the new modules of #1019 by axknxla (the general stochastic integral
+and duality) were read by five reviewers. Then a panel of three split the eight lenses over the corrected
+tree. The findings below were fixed on this branch unless they appear under next work.
+
+- **First principles.** Seven published entries had hypotheses that nothing satisfies, so they proved
+  nothing. Four asked for the number of arrivals at negative times too (`pp-thm-3.3.5`,
+  `pp-thm-3.3.9`, `pp-thm-3.3.10`, `mf-poisson-merged-arrivals`). Three asked for a market with the
+  numéraire `(1 + y)^⌊t⌋` at every real yield, and at `y = -1` it is zero
+  (`mf-bond-price-duration-market`, `mf-key-rate-market-price`, `mf-bond-price-convexity-market`). An
+  eighth, `mf-black-scholes-pricing-measure-unique-bounded`, asked for a pricing measure with a bounded
+  density, which exists only when the drift is the interest rate. It and `mf-poisson-merged-arrivals` are
+  gone, because another entry covers them. The other six are restated, and the library shows an object
+  that satisfies the new hypotheses. No earlier gate or review had seen this. The way to
+  find it is to put the edge values into each hypothesis that starts with "for all".
+- **Concept clarity.** 234 of the 1493 entries have a new description or scope note. About half named a
+  file or lemma that is gone, or told the history of the entry. 35 claimed more than the
+  statement, 31 left out a hypothesis, and 44 did not say that the result is one line of algebra.
+- **Mathematical quality.** The two-fund theorem is new, for random returns with a positive definite
+  covariance matrix, and with the proof that the two funds exist. The exercise boundary of the American
+  put has a positive second derivative. The Gaussian risk formulas are about losses with that law and no
+  longer about two real functions.
+- **Architecture.** A market with two states is a market with finitely many states and has no
+  definitions of its own. One notion says that a process counts arrivals (`IsArrivalCount`), and the
+  theorems on Poisson streams and on ruin use it.
+- **Proof economy.** The affine rule for Gaussian risk had four special cases with their own proofs, and
+  the mean of a martingale gain was computed twice in #1019. Each has one proof now.
+- **Mathlib and BrownianMotion.** #1019 states Émery's topology, σ-martingales and the vector integral on
+  BrownianMotion's predictable σ-algebra and on Mathlib's `Martingale`. The reviewers found no copy of
+  a result of either in it.
+- **Credit.** The deletion of an old module had removed the note that its statement of the Itô drift comes
+  from Tamás Nagy's work. The note is back, in the module that has the statement now. Whoever deletes a
+  module has to move its references with its content.
+- **Elegance.** The two-state theorem is one weight function and one condition on signs
+  (`hasEMMMultiState_two_iff`). It is the argument to imitate.
+- **Public use.** The two-fund theorem has an application, a fund house that needs two funds
+  (`TwoFunds.lean`). Eight results still have none.
+
+### Next work in order
+
+1. One integral and one Itô process, from the general integral of #1019. [#951]
+2. The steps that the general integral leaves: Girsanov for a measure that is only absolutely continuous,
+   one second fundamental theorem, one theory of the indifference price. [#1020]
+3. An example for each list of assumptions that has none. [#1023]
+4. Entries that prove less than their name. [#1024]
+5. One proof for each result, by area. [#1022]
+6. The Gaussian short rate with a volatility that is constant on pieces, once. [#1021]
+7. Landmarks and worked applications that are missing. [#1025]
+
+## 2026-12-23 — corpus 1483, modules 1728 — the integral with jumps, control, optimal portfolios and superhedging
+
+Four independent reviews split the eight lenses over the 50 entries and the new modules of fourteen
+pull requests by axknxla (#926, #929, #930, #932, #933, #934, #936, #937, #938, #939, #940,
+#941, #942, #944), on the merged tree. The findings below were fixed on this branch unless they
+appear under next work. No statement was found to say something false.
+
+- **Mathematical quality.** The integral of a predictable locally bounded process against every
+  semimartingale, jumps included, is the center of the group: its rules, the quadratic covariation,
+  Itô's formula, the bracket and Burkholder's inequality all start from it. The next best is a pair on
+  one-period portfolios. For a strictly concave utility bounded above, an optimal one exists exactly
+  when there is no arbitrage. The marginal utility there is a pricing density if all portfolios nearby
+  have finite expected utility, and a counterexample shows that the condition matters.
+- **Concept clarity.** This is where most findings were. Fifteen entries left out a hypothesis or named
+  a stronger theorem than they prove: the strict concavity in the theorem on cosets, a positive
+  strike, a filtration that contains the null sets, a positive wealth and horizon in Merton's problem, a
+  formula that holds at each time and not at all times at once.
+- **Proof economy.** The Itô formula with predictable coefficients proved again that a time integral is
+  adapted and continuous and that the clock is predictable. It uses `DriftPath.lean` and
+  `WienerIntegralIto.lean` now. The cut-off of an integrand at a stopping time was proved twice and is
+  `PathwiseSquareIntegrable.stopFactor_mul`.
+- **Architecture.** Measurability of the power utility sat with Merton's problem and is with the
+  utility. Two structures were called `IsItoProcess`, one private; that one is `IsItoSystem`.
+- **Mathlib and BrownianMotion.** The dual formula for the relative entropy had its easy half proved
+  twice. The library has several words for an interval that ends at a stopping time, one of them
+  BrownianMotion's. That is next work.
+- **Credit.** Modules that took over older code name both authors on both header lines.
+- **Elegance.** One convex function, `√(1 + x²)`, controls the integral against every local martingale
+  (`isIntegrator_of_isLocalMartingale`). It is the argument to imitate.
+- **Public use.** Merton's theorem and the optional decomposition had no worked application. The first
+  says now what a wrong fraction of stocks costs (`WrongFraction.lean`), the second what the seller of a
+  call at the upper price keeps (`CallUpperPrice.lean`).
+
+### Next work in order
+
+1. Agreement of the integral with jumps with the older integrals, and Itô's formula for continuous
+   semimartingales in that notation. [#951]
+2. One notion of an Itô process, and one word for an interval that ends at a stopping time. [#951]
+3. Contracts and portfolios that are defined twice, and credit payments at default with a random
+   intensity. [#951]
+
+## 2026-12-23 — corpus 1433, modules 1679 — the Zakai equation, robust Snell envelopes and Schrödinger potentials
+
+Three independent reviews split the eight lenses over the 20 entries and the new modules of six pull
+requests by axknxla (#925, #928, #935, #943, #945, #946), among them the Lean proofs for MF-OP-004,
+MF-OP-012 and the aggregation half of MF-OP-010. The findings below were fixed on this branch unless
+they appear under next work. No statement was found to say something false.
+
+- **Credit.** Zhouding Liu's preprints are the first public written accounts of the three answers. The
+  Lean proofs are by axknxla, later and independent. The records, the entries, the map and the modules
+  say so in the same words, and that the proofs in the preprints were not checked here.
+- **First principles.** The moving-frame identity asked for a path of finite variation that follows from
+  the first hypothesis. The hypothesis is gone. The entry on the American price dropped the property
+  that makes the process a Snell envelope at every stopping time. It states it now.
+- **Concept clarity.** About a dozen sentences left out a hypothesis that the theorem has: nonempty families,
+  countably many assets, laws relative to which entropy is finite, schedules of finite variation, the
+  means that a smile must have.
+- **Mathlib and BrownianMotion.** An optional time is a stopping time of the right-continuous filtration
+  (`isOptional_iff_isStoppingTime_rightCont`). The library had both notions and no link.
+- **Proof economy.** The dyadic time after a random time was defined twice, with the same two bounds.
+  One definition is left (`dyadicAfter`), and the older proof of thirty lines is ten.
+- **Architecture.** The map tagged a corollary of the closedness theorem that no proof uses. It tags the
+  theorem that the calibration uses, `exists_change_tendsto_measurable`.
+- **Register.** The lemmas on optional processes are named `isOptionalProcess_*`, apart from those on
+  optional times.
+- **Elegance.** The energy identity for the Zakai equation removes the whole control by a moving frame,
+  so the jump times never enter. It is the argument to imitate.
+
+### Next work in order
+
+1. An explicit solution of the Zakai equation, and one notion of an Itô process. [#948]
+2. A path space that satisfies the rules of a concatenation, and a worked exponential hedge on an
+   infinite space. [#948]
+3. Shorter proofs of the kernel estimates, and one heat kernel. [#948]
+
+## 2026-12-23 — corpus 1413, modules 1636 — Lipschitz equations, ruin bounds, Carr–Madan and tranche correlation
+
+Three independent reviews split the eight lenses over the 16 entries and the new modules of six pull
+requests by two contributors (#916, #921, #922, #924, #927, #931). The findings below were fixed on
+this branch unless they appear under next work. No statement was found to say something false.
+
+- **Credit.** An earlier Lean proof of the uniqueness of the Kyle equilibrium (MF-OP-008), by Ali
+  Shehral, has been public since 3 November 2026. We missed it, because our searches had not covered
+  GitHub. The record, the map, the entry and the module name it now, before the proof in this library
+  by Alfredo Garcia. The searches of MF-OP-006, 007 and 017 were extended in the same way and found no
+  proof that we had missed. Every solved record names the author of the Lean proof, and of the first
+  written account where there is one.
+- **Mathematical quality.** The theory of Lipschitz equations is complete in the usual sense: existence
+  and uniqueness for any start, Yamada–Watanabe, the Markov property, and a price that is a function of
+  the state (`Market.priceAt_ae_eq_value_solutionKernel`). The SDE landmark was the L² fixed point. It is
+  `IsLipschitzCoeff.exists_unique_solvesSDE` now.
+- **Mathlib and BrownianMotion.** The half-line integral in Plackett's identity was a dominated
+  convergence argument by hand. It is `integral_Iic_of_hasDerivAt_of_tendsto'`.
+- **Proof economy.** The bound `φ ≤ 1/√(2π)` was proved twice, and the derivative of the conditional
+  density twice. Each is one lemma. The derivative of a tranche in the correlation repeated the one of
+  the stop-loss. It is the difference of two stop-losses.
+- **Architecture.** The mean of the conditional default probability was proved from the bivariate
+  normal distribution. It is the smoothing of `Φ` over a Gaussian, which sat in a file on dividends and
+  has its own module now (`NormalSmoothing.lean`).
+- **First principles.** A solution on `[0, ∞)` is a solution up to an exit time
+  (`SolvesSDE.isSolutionIn`). The bridge asked for a start on every path and existence gave it almost
+  surely. `IsLipschitzCoeff.exists_solvesSDE_forall_start` closes the gap.
+- **Concept clarity.** `SDEPathwise.lean` named the wrong definition as the textbook solution. A text on
+  tranches said more about the regimes in between than is proved. Two texts called MF-OP-018 open after
+  a preprint had reported an answer.
+- **Elegance and public use.** The equations have worked applications. Carr–Madan, the tranche theorem
+  and the ruin bound in continuous time have none yet.
+
+### Next work in order
+
+1. One theory of stochastic differential equations with a scalar interface, and uniqueness in law for
+   CIR and Heston. [#947]
+2. A wider regime for the tranche theorem, and public examples for Carr–Madan, tranches and ruin. [#947]
+3. A test that compares the text on an open problem with the status in its record. [#947]
+
 ## 2026-12-23 — corpus 1397, modules 1616 — the absorbed SABR process and its right tail
 
 Three independent reviews split the eight lenses over the two entries, the 15 new modules and the

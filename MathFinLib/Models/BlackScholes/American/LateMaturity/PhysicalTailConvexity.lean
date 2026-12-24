@@ -68,7 +68,7 @@ private theorem physical_strict_transfer {S : Set ℝ}
   have ha : 0 < σ^2/2 := by positivity
   have hp {τ : ℝ} (hτ : τ ∈ S) : physicalLog K r q σ τ =
       canonicalLogBoundary (normalizedRate r σ) (normalizedRate q σ) (σ^2/2*τ) :=
-    physical_log_normalization hK hr hq hσ (hS hτ)
+    brownianUsualLogBoundary_normalization hK hr.le hσ (hS hτ)
   have hl : StrictConvexOn ℝ S (physicalLog K r q σ) := by
     refine ⟨hc,?_⟩
     intro x hx y hy hxy a b hax hby hab

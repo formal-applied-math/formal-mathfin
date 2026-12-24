@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -77,7 +77,7 @@ theorem log_leadingWing_sub_log_price (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
     (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
-    {M : Market Unit Ω} (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) :
+    {M : Market Unit Ω} (hN : M.IsMoneyMarket 0) (hM : M.asset () T = F T) :
     (fun k : ℝ ↦ Real.log (leadingWing β ν ρ T k)
         - Real.log (M.price μ (digitalCall (f₀ * Real.exp k) T))
         - singularCoeff β ν ρ T * k ^ (3 / 2 : ℝ)) =O[atTop] fun k ↦ k ^ (4 / 3 : ℝ) := by
@@ -93,7 +93,7 @@ theorem leadingWing_exceeds (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ < 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
     (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
-    {M : Market Unit Ω} (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) (c : ℝ) :
+    {M : Market Unit Ω} (hN : M.IsMoneyMarket 0) (hM : M.asset () T = F T) (c : ℝ) :
     ∀ᶠ k in atTop, Real.exp (c * k) * M.price μ (digitalCall (f₀ * Real.exp k) T)
       < leadingWing β ν ρ T k := by
   have hs := singularCoeff_pos hβ hβ1 (by nlinarith) hρ0.ne hν (NNReal.coe_pos.2 hT)
@@ -187,10 +187,11 @@ theorem desk_checked :
       numeraire_pos := fun _ _ ↦ one_pos
       asset_adapted := fun _ ↦ hF.adapted
       numeraire_adapted := fun _ ↦ stronglyMeasurable_const }
+  have hN : M.IsMoneyMarket 0 := ⟨fun _ _ ↦ by simp [M]⟩
   have hq := leadingWing_exceeds h hZc hZc' (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    one_pos (by norm_num) (by norm_num) one_pos hF (M := M) (fun _ _ ↦ rfl) rfl c
+    one_pos (by norm_num) (by norm_num) one_pos hF hN rfl c
   filter_upwards [hq] with k hk
-  rw [price_digitalCall_eq hF (M := M) (fun _ _ ↦ rfl) rfl, leadingWing, NNReal.coe_one,
+  rw [price_digitalCall_eq hF hN rfl, leadingWing, NNReal.coe_one,
     desk_coefficients.1] at hk
   convert hk using 2
   ring

@@ -81,6 +81,10 @@ history credits you. If your git name differs from the one in your headers, add 
 `README.md` with your name as its alt text, and a line in `docs/contributors.md` saying what you
 contributed (`tests/test_attribution.py` checks the README).
 
+If your result is on paper somewhere, cite that work, also when you found your proof without it. For
+an open problem of the catalogue, search GitHub as well as arXiv for an earlier proof, and say in the
+pull request what you searched ([how a solution is recorded](docs/research-problems/README.md#how-a-solution-is-recorded)).
+
 ## 4. The documentation standard
 
 Every module docstring has Mathlib's layout, checked by `tools/verify/doc_standard.py`:

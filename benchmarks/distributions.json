@@ -20,7 +20,7 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Lean library wrapper of Mathlib master `Mathlib.Probability.Distributions.Gaussian.Multivariate.measurePreserving_eval_multivariateGaussian`. The textbook formulation X = D·W + μ matches `multivariateGaussian μ S` with S = D·Dᵀ; the marginal-is-Gaussian conclusion is exactly the `map_eq` field of the measure-preserving statement. Requires Lean v4.30+ (multivariateGaussian landed at v4.29.0-rc6)."
+        "formalization_scope": "Lean library wrapper of Mathlib's ProbabilityTheory.measurePreserving_eval_multivariateGaussian. The textbook formulation X = D·W + μ corresponds to multivariateGaussian μ S with S = D·Dᵀ (not restated here); the marginal-is-Gaussian conclusion is the map_eq field of the measure-preserving statement."
       }
     },
     {
@@ -71,7 +71,7 @@
     {
       "id": "dist-exp-memoryless",
       "name": "Memoryless Property of Exponential",
-      "description": "Appendix B.2: τ ~ Exp(λ) ⇔ τ is memoryless: P(τ > t + s | τ > s) = P(τ > t) for all s, t ≥ 0",
+      "description": "Appendix B.2: the exponential law is memoryless. For λ > 0 and F the distribution function of Exp(λ), (1 − F(s + t))/(1 − F(s)) = 1 − F(t) for all s, t ≥ 0, that is P(τ > s + t | τ > s) = P(τ > t). The converse, that a memoryless law is exponential, is not proved.",
       "domain": "measure_theory",
       "code": {
         "lean": "import Mathlib\n\nopen ProbabilityTheory Real MeasureTheory\n\n-- Distribution-level memoryless identity for Exp(r), expressed via the\n-- abstract CDF of `expMeasure r` (Mathlib v4.30): for s, t ≥ 0,\n--   (1 - F(s+t)) / (1 - F(s)) = 1 - F(t),\n-- where F = cdf (expMeasure r). Equivalently P(τ > s+t | τ > s) = P(τ > t).\nexample {r s t : ℝ} (hr : 0 < r) (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    (1 - cdf (expMeasure r) (s + t)) / (1 - cdf (expMeasure r) s)\n      = 1 - cdf (expMeasure r) t := by\n  rw [cdf_expMeasure_eq hr (s + t), cdf_expMeasure_eq hr s, cdf_expMeasure_eq hr t]\n  simp [hs, ht, add_nonneg hs ht]\n  field_simp [Real.exp_ne_zero]\n  rw [← Real.exp_add]\n  congr 1\n  ring\n"
@@ -109,7 +109,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Survival-function identity for the minimum of jointly independent exponentials, derived from joint independence (iIndepFun.meas_iInter) and individual exponential laws (exp_law + expMeasure CDF formula). At the survival-function (CDF) level, matching the precedent of dist-exp-memoryless. The structure no longer axiomatizes the minimum's distribution as a field; the conclusion is derived."
+        "formalization_scope": "Survival-function identity for the minimum of jointly independent exponentials, derived from joint independence (iIndepFun.meas_iInter) and individual exponential laws (exp_law + expMeasure CDF formula). At the survival-function (CDF) level."
       }
     },
     {
@@ -132,6 +132,48 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof for every real x: the weighted series ∑ e^{-r} rⁿ/n! xⁿ is the exponential series at r·x rescaled by e^{-r} (NormedSpace.expSeries_div_hasSum_exp, the same route Mathlib uses for the pmf normalisation), then integral_poissonMeasure converts the expectation to the series. Lives in MathFinLib/Probability/Jumps/PoissonPgf.lean. Axioms-clean."
       }
+    },
+    {
+     "id": "dist-noncentral-chi-squared-laplace",
+     "name": "Noncentral chi-squared law: Laplace transform",
+     "description": "For delta > 0 (any real), lambda >= 0 and s > -1/2, the Poisson(lambda/2) mixture over n of the Gamma(delta/2 + n, 1/2) laws is a probability measure whose Laplace transform at s is (1 + 2s)^(-delta/2) exp(-lambda s/(1 + 2s)).",
+     "domain": "measure_theory",
+     "code": {
+      "lean": "import MathFinLib.Probability.Laws.NoncentralChiSquared\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal\n\ntheorem noncentral_chi_squared_laplace_thm (δ : ℝ) (hδ : 0 < δ) (lam : ℝ≥0) :\n    IsProbabilityMeasure ((poissonMeasure (lam / 2)).bind\n      fun n ↦ gammaMeasure (δ / 2 + n) (1 / 2)) ∧\n    ∀ s : ℝ, -(1 / 2) < s →\n      ∫ x, exp (-(s * x)) ∂((poissonMeasure (lam / 2)).bind\n          fun n ↦ gammaMeasure (δ / 2 + n) (1 / 2))\n        = (1 + 2 * s) ^ (-(δ / 2)) * exp (-(lam * s) / (1 + 2 * s)) :=\n  ⟨isProbabilityMeasure_noncentralChiSquaredMeasure hδ lam,\n    fun _ hs ↦ integral_exp_neg_mul_noncentralChiSquaredMeasure hδ lam hs⟩\n"
+     },
+     "metadata": {
+      "reference": "Noncentral chi-squared law as the Poisson mixture of gamma laws (standard)",
+      "citations": [
+       {
+        "key": "JohnsonKotzBalakrishnan1995",
+        "locator": "Ch 29"
+       }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof for every real delta > 0, lambda >= 0 and s > -1/2, with the mixture written out in the statement. Each mixture component's exponential moment is that of Gamma(delta/2) times the n-th power of that of Exp(1/2), and the Poisson average is compoundPoisson_mgf. Nothing is claimed for delta <= 0 or s <= -1/2. No density is derived. Lives in MathFinLib/Probability/Laws/NoncentralChiSquared.lean. Axioms-clean."
+     }
+    },
+    {
+     "id": "dist-noncentral-chi-squared-sum-of-squares",
+     "name": "Sum of squares of independent unit normals is noncentral chi-squared",
+     "description": "If X_i, i in a nonempty finite type, are independent with X_i ~ N(m_i, 1), then the sum of X_i^2 has the noncentral chi-squared law with as many degrees of freedom as there are summands and noncentrality the sum of m_i^2.",
+     "domain": "measure_theory",
+     "code": {
+      "lean": "import MathFinLib.Probability.Laws.NoncentralChiSquared\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem sum_sq_noncentral_chi_squared_thm {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] (X : ι → Ω → ℝ) (m : ι → ℝ)\n    (hX : ∀ i, HasLaw (X i) (gaussianReal (m i) 1) P) (hind : iIndepFun X P) :\n    HasLaw (fun ω ↦ ∑ i, X i ω ^ 2)\n      ((poissonMeasure ((∑ i, m i ^ 2).toNNReal / 2)).bind\n        fun n ↦ gammaMeasure ((Fintype.card ι : ℝ) / 2 + n) (1 / 2)) P :=\n  hasLaw_sum_sq_noncentralChiSquaredMeasure hX hind\n"
+     },
+     "metadata": {
+      "reference": "Noncentral chi-squared law as the Poisson mixture of gamma laws (standard)",
+      "citations": [
+       {
+        "key": "JohnsonKotzBalakrishnan1995",
+        "locator": "Ch 29"
+       }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof: the sum has the moment-generating function of the mixture for t < 1/2 (mgf_sq_gaussianReal and independence), and a law is determined by that function near 0 (measure_eq_of_mgf_id_eventuallyEq). Integer degrees of freedom at least 1. Lives in MathFinLib/Probability/Laws/NoncentralChiSquared.lean. Axioms-clean."
+     }
     }
   ]
 }

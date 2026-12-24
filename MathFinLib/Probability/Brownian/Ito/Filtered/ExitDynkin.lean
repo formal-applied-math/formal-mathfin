@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoJet
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoUntilExit
+public import MathFinLib.Probability.Brownian.SDE.WeakSolution
 public import Mathlib.Topology.Compactness.SigmaCompact
 
 /-!
@@ -35,9 +36,9 @@ motions have continuous paths.
 ## Main results
 
 * `ito_at_stop`: Itô's formula at a bounded stopping time, with a remainder of mean zero.
-* `measurable_exit`: the value at the exit from an open set is measurable.
 * `IsSolutionIn.le_mul_measureReal`: the lower bound from a subsolution.
 * `IsSolutionIn.lintegral_le`: the upper bound from a nonnegative supersolution.
+* `SolvesSDE.isSolutionIn`: a solution on `[0, ∞)` is a solution up to the exit from any set.
 
 ## References
 
@@ -104,25 +105,25 @@ theorem integral_localItoMod_stop {W σ : ℝ≥0 → Ω → ℝ} (hW : IsFilter
     integral_congr_ae (localItoMod_zero_ae hW hWc hσ)] at h1
   simpa using h1.symm
 
-/-- Itô's formula at a bounded stopping time before which the noise matrix is bounded: the
-stochastic term is integrable with mean zero. -/
+/-- **Itô's formula at a bounded stopping time** before which the noise matrix is bounded, from a
+start that is known at time zero: the stochastic term is integrable with mean zero. -/
 theorem ito_at_stop (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (y : ι → ℝ) {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
+    {y : ι → Ω → ℝ} (hy : ∀ i, Measurable[ℱ 0] (y i))
+    {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
     {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hτT : ∀ ω, τ ω ≤ T) {C : ℝ}
     (hC : ∀ i j ω s, 0 < s → s ≤ τ ω → |b i j s ω| ≤ C) :
-    let Y := localState (T := T) hB (fun i _ ↦ y i) a
+    let Y := localState (T := T) hB y a
       (fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j))
     ∃ M : Ω → ℝ, Integrable M μ ∧ ∫ ω, M ω ∂μ = 0 ∧ ∀ᵐ ω ∂μ,
-      f (fun i ↦ Y i (τ ω) ω) = f y + ∫ s in Set.Ioc 0 (τ ω),
+      f (fun i ↦ Y i (τ ω) ω) = f (fun i ↦ y i ω) + ∫ s in Set.Ioc 0 (τ ω),
         generator (fun i ↦ a i s ω) (fun i k ↦ ∑ m, b i m s ω * b k m s ω) f (fun i ↦ Y i s ω)
           ∂timeMeasure
         + M ω := by
   intro Y
-  obtain ⟨hW, hIto⟩ := ito_formula_localState (T := T) hB hBc (y := fun i _ ↦ y i)
-    (fun i ↦ measurable_const) ha haCont hb hbCont hf
+  obtain ⟨hW, hIto⟩ := ito_formula_localState (T := T) hB hBc hy ha haCont hb hbCont hf
   have hM (i : ι) (j : J) := integral_localItoMod_stop (hB.filtered j) (hBc j) (hW i j) hτ hτT
     (C := C₁ * C) fun ω s h0 hs ↦ by
       rw [abs_mul]
@@ -151,17 +152,21 @@ structure IsSolutionIn (hB : IsBrownianFamily B ℱ μ) {A : (ι → ℝ) → ι
         (fun t ↦ (hS i j).comp_stronglyMeasurable (adapted t))
         (fun ω ↦ (hS i j).comp (continuous ω))) i t ω
 
-/-- The value of a continuous adapted process at its exit from an open set, capped at `T`, is
-measurable. -/
-theorem measurable_exit {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E] [BorelSpace E]
-    {X : ℝ≥0 → Ω → E} {V : Set E}
-    (hX : ∀ t, StronglyMeasurable[ℱ t] (X t)) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
-    (hV : IsOpen V) : Measurable fun ω ↦ X (exitCap T X V ω) ω := by
-  have hτ : Measurable (exitCap T X V) := measurable_of_Iic fun r ↦
-    ℱ.le r _ (isStop_exitCap hV hX hXc r)
-  have hj : Measurable (Function.uncurry X) := measurable_uncurry_of_continuous_of_measurable
-    hXc fun t ↦ ((hX t).mono (ℱ.le t)).measurable
-  exact hj.comp (hτ.prodMk measurable_id)
+omit [Fintype ι] [DecidableEq ι] in
+/-- A solution of `dX = A(X) dt + S(X) dB` on `[0, ∞)` that starts at `y` is a solution up to the
+exit from any set. So the comparison theorems of this file hold for it. For Lipschitz coefficients
+`IsLipschitzCoeff.exists_solvesSDE_forall_start` gives such a solution. -/
+theorem _root_.MathFinLib.FilteredIto.SolvesSDE.isSolutionIn {hB : IsBrownianFamily B ℱ μ}
+    {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ} {X : Ω → C(ℝ≥0, ι → ℝ)}
+    (h : SolvesSDE hB (fun _ ↦ A) (fun _ ↦ S) X) (hA : ∀ i, Continuous fun x ↦ A x i)
+    (hS : ∀ i j, Continuous fun x ↦ S x i j) (U : Set (ι → ℝ)) (T : ℝ≥0) {y : ι → ℝ}
+    (hy : ∀ ω, X ω 0 = y) : IsSolutionIn hB hA hS U T y fun t ω ↦ X ω t where
+  adapted := (h T).adapted
+  continuous ω := (X ω).continuous
+  initial := hy
+  equation := by
+    filter_upwards [(h T).equation] with ω hω t ht _ i
+    simpa only [localState, AdaptedDrift.driftPath, hy ω] using hω t ht i
 
 namespace IsSolutionIn
 
@@ -176,7 +181,7 @@ theorem integrable_exit [Finite ι] (hX : IsSolutionIn hB hA hS U T y X) (hV : I
   cases nonempty_fintype ι
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hf.continuousOn
   exact Integrable.of_bound (hf.measurable.comp
-    (measurable_exit hX.adapted hX.continuous hV)).aestronglyMeasurable C
+    (measurable_apply_exitCap hX.adapted hX.continuous hV)).aestronglyMeasurable C
     (ae_of_all _ fun ω ↦ hC _ (mem_of_le_exitCap (hX.continuous ω) hK.isClosed hVK
       ((hX.initial ω).symm ▸ hy) le_rfl))
 
@@ -199,7 +204,8 @@ theorem le_integral_exit (hX : IsSolutionIn hB hA hS U T y X)
     hK.exists_bound_of_continuousOn (hS i j).continuousOn
   choose C hC using hbound
   have hC0 (i : ι) (j : J) : 0 ≤ C i j := (norm_nonneg _).trans (hC i j y hy)
-  obtain ⟨M, hMi, hM0, hM⟩ := ito_at_stop (T := T) hB hBc y (a := fun i t ω ↦ A (X t ω) i)
+  obtain ⟨M, hMi, hM0, hM⟩ := ito_at_stop (T := T) hB hBc (y := fun i _ ↦ y i)
+    (fun _ ↦ measurable_const) (a := fun i t ω ↦ A (X t ω) i)
     (b := fun i j t ω ↦ S (X t ω) i j)
     (fun i t ↦ (hA i).comp_stronglyMeasurable (hX.adapted t))
     (fun i ω ↦ (hA i).comp (hX.continuous ω))

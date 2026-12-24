@@ -6,6 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Martingales.RightContinuousStopping
 import MathFinLib.Probability.Analysis.DominatedConvergence
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
 import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
@@ -24,19 +25,21 @@ exit times give examples on filtrations without a completeness assumption.
 
 ## Main definitions
 
+* `IsOptional`
 * `dyadicUpper`
 * `ratTimes`
-* `exitTime`
+* `ratExitTime`
 
 ## Main results
 
+* `isOptional_iff_isStoppingTime_rightCont`: an optional time is a stopping time of `ℱ₊`.
 * `exists_integrand_optional` identifies the stopped kernel on the original filtration.
 * `itoContinuousMod_optional` gives integrability and zero mean.
 * `exists_bounded_integral` obtains bounded terminal integrals with norms above any
   nonnegative threshold below the full norm.
-* `le_of_le_exitTime`
-* `exitTime_eq_of_lt`
-* `eventually_exitTime_eq`
+* `le_of_le_ratExitTime`
+* `ratExitTime_eq_of_lt`
+* `eventually_ratExitTime_eq`
 
 ## References
 
@@ -57,7 +60,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
   MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonProcessGeneral
   MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonStopping
-open scoped NNReal ENNReal
+open scoped NNReal ENNReal MeasureTheory.Filtration
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
@@ -66,75 +69,40 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 def IsOptional (ℱ : Filtration ℝ≥0 mΩ) (σ : Ω → ℝ≥0) : Prop :=
   ∀ r : ℝ≥0, MeasurableSet[ℱ r] {ω | σ ω < r}
 
+/-- The optional times are the stopping times of the right-continuous version of the filtration. -/
+lemma isOptional_iff_isStoppingTime_rightCont {σ : Ω → ℝ≥0} :
+    IsOptional ℱ σ ↔ IsStoppingTime ℱ₊ fun ω ↦ (σ ω : WithTop ℝ≥0) := by
+  simp only [isStoppingTime_rightCont_iff, WithTop.coe_lt_coe, IsOptional]
+
 /-! ### Dyadic approximation from above -/
 
-/-- Dyadic approximation from above of a random time, capped at `T`. -/
+/-- The first dyadic point after a random time (`dyadicAfter`), capped at `T`. -/
 def dyadicUpper (T : ℝ≥0) (k : ℕ) (σ : Ω → ℝ≥0) (ω : Ω) : ℝ≥0 :=
-  min T (((⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ : ℝ≥0) + 1) / 2 ^ k)
+  min T (dyadicAfter k (σ ω))
 
 omit mΩ in
 lemma dyadicUpper_le (T : ℝ≥0) (k : ℕ) (σ : Ω → ℝ≥0) (ω : Ω) : dyadicUpper T k σ ω ≤ T :=
   min_le_left _ _
 
-lemma lt_dyadic (k : ℕ) (x : ℝ≥0) : x < ((⌊(2 : ℝ≥0) ^ k * x⌋₊ : ℝ≥0) + 1) / 2 ^ k := by
-  have h2 : (0 : ℝ≥0) < 2 ^ k := pow_pos two_pos k
-  rw [lt_div_iff₀ h2, mul_comm]
-  exact Nat.lt_floor_add_one _
-
-lemma dyadic_le (k : ℕ) (x : ℝ≥0) :
-    ((⌊(2 : ℝ≥0) ^ k * x⌋₊ : ℝ≥0) + 1) / 2 ^ k ≤ x + 1 / 2 ^ k := by
-  have h2 : (0 : ℝ≥0) < 2 ^ k := pow_pos two_pos k
-  rw [div_le_iff₀ h2, add_mul, one_div, inv_mul_cancel₀ h2.ne', mul_comm x]
-  exact add_le_add (Nat.floor_le (by positivity)) le_rfl
-
 lemma isStop_dyadicUpper {σ : Ω → ℝ≥0} (hσ : IsOptional ℱ σ) (T : ℝ≥0) (k : ℕ) :
     IsStop ℱ (dyadicUpper T k σ) := by
   intro r
   by_cases hTr : T ≤ r
-  · have : {ω | dyadicUpper T k σ ω ≤ r} = Set.univ :=
-      Set.eq_univ_of_forall fun ω => (dyadicUpper_le T k σ ω).trans hTr
-    rw [this]; exact MeasurableSet.univ
-  · replace hTr : r < T := not_le.mp hTr
-    have h2 : (0 : ℝ≥0) < 2 ^ k := pow_pos two_pos k
-    set rk : ℝ≥0 := (⌊r * 2 ^ k⌋₊ : ℝ≥0) / 2 ^ k with hrk
-    have hrkr : rk ≤ r := by
-      rw [hrk, div_le_iff₀ h2]; exact Nat.floor_le (by positivity)
-    have hset : {ω | dyadicUpper T k σ ω ≤ r} = {ω | σ ω < rk} := by
+  · have h : {ω | dyadicUpper T k σ ω ≤ r} = Set.univ :=
+      Set.eq_univ_of_forall fun ω ↦ (dyadicUpper_le T k σ ω).trans hTr
+    rw [h]; exact MeasurableSet.univ
+  · have h : {ω | dyadicUpper T k σ ω ≤ r} = {ω | σ ω < ⌊r * 2 ^ k⌋₊ / 2 ^ k} := by
       ext ω
-      simp only [Set.mem_ofPred_eq, dyadicUpper, min_le_iff, not_le.mpr hTr, false_or]
-      rw [div_le_iff₀ h2, hrk, lt_div_iff₀ h2]
-      constructor
-      · intro h
-        have h' : ⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ + 1 ≤ ⌊r * 2 ^ k⌋₊ := by
-          rw [Nat.le_floor_iff (by positivity)]; exact_mod_cast h
-        have h'' : ⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ < ⌊r * 2 ^ k⌋₊ := Nat.lt_of_lt_of_le (Nat.lt_succ_self
-              _) h'
-        rw [Nat.floor_lt (by positivity)] at h''
-        rw [mul_comm (σ ω)]; exact h''
-      · intro h
-        have h' : ⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ < ⌊r * 2 ^ k⌋₊ := by
-          rw [Nat.floor_lt (by positivity), mul_comm ((2 : ℝ≥0) ^ k)]; exact h
-        have h'' : ((⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ + 1 : ℕ) : ℝ≥0) ≤ (⌊r * 2 ^ k⌋₊ : ℝ≥0) := by
-          exact_mod_cast Nat.succ_le_of_lt h'
-        calc ((⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ : ℝ≥0) + 1) = ((⌊(2 : ℝ≥0) ^ k * σ ω⌋₊ + 1 : ℕ) : ℝ≥0) := by
-              push_cast; rfl
-          _ ≤ (⌊r * 2 ^ k⌋₊ : ℝ≥0) := h''
-          _ ≤ r * 2 ^ k := Nat.floor_le (by positivity)
-    rw [hset]
-    exact ℱ.mono hrkr _ (hσ rk)
+      simp only [Set.mem_ofPred_eq, dyadicUpper, min_le_iff, hTr, false_or, dyadicAfter_le_iff]
+    rw [h]
+    exact ℱ.mono ((div_le_iff₀ (by positivity)).2 (Nat.floor_le (by positivity))) _ (hσ _)
 
 omit mΩ in
 lemma tendsto_dyadicUpper {T : ℝ≥0} {σ : Ω → ℝ≥0} (hσT : ∀ ω, σ ω ≤ T) (ω : Ω) :
     Tendsto (fun k ↦ dyadicUpper T k σ ω) atTop (𝓝 (σ ω)) := by
-  have h0 : Tendsto (fun k : ℕ ↦ (1 : ℝ≥0) / 2 ^ k) atTop (𝓝 0) :=
-    (NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 1 / 2) (by norm_num)).congr
-      fun k => one_div_pow (2 : ℝ≥0) k
-  have hup : Tendsto (fun k : ℕ ↦ σ ω + 1 / 2 ^ k) atTop (𝓝 (σ ω)) := by
-    simpa using (tendsto_const_nhds (x := σ ω)).add h0
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hup (fun k => ?_)
-    (fun k => ?_)
-  · exact le_min (hσT ω) (lt_dyadic k (σ ω)).le
-  · exact (min_le_right _ _).trans (dyadic_le k (σ ω))
+  change Tendsto (fun k ↦ min T (dyadicAfter k (σ ω))) atTop (𝓝 (σ ω))
+  simpa only [min_eq_right (hσT ω)] using (tendsto_const_nhds (x := T)).min
+    ((tendsto_dyadicAfter (σ ω)).mono_right nhdsWithin_le_nhds)
 
 /-! ### The Itô integral at an optional time -/
 
@@ -161,7 +129,7 @@ theorem exists_integrand_optional (hB : IsFilteredPreBrownian B ℱ μ)
     apply tendsto_const_nhds.congr'
     by_cases h : p.1 ≤ σ p.2
     · refine Eventually.of_forall fun k ↦ ?_
-      have he : p.1 ≤ τ k p.2 := h.trans (le_min (hσT _) (lt_dyadic _ _).le)
+      have he : p.1 ≤ τ k p.2 := h.trans (le_min (hσT _) (lt_dyadicAfter _ _).le)
       simp only [F, hp k, g, stopFactor_apply, ite_eq_left h, ite_eq_left he]
     · filter_upwards [(tendsto_dyadicUpper hσT p.2).eventually (gt_mem_nhds (not_le.mp h))]
         with k hk
@@ -222,23 +190,25 @@ lemma exists_ratTimes_between {a b : ℝ≥0} (hab : a < b) : ∃ q ∈ ratTimes
   · rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ hq0]; exact hq1
   · rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ hq0]; exact hq2
 
-/-- Infimum of rational dates in `[0, T]` at which `g ≥ n`, with value `T` if none qualify. -/
-def exitTime (T : ℝ≥0) (g : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) : ℝ≥0 :=
+/-- The infimum of the rational times in `[0, T]` at which `g ≥ n`, or `T` if there is none. Capped
+at `T`, a continuous path reaches `n` no later than this and exceeds `n` no earlier. It is an
+optional time for every adapted `g` (`isOptional_ratExitTime`), whatever the paths are. -/
+def ratExitTime (T : ℝ≥0) (g : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) : ℝ≥0 :=
   sInf (insert T {q | q ∈ ratTimes ∧ q ≤ T ∧ n ≤ g q ω})
 
 omit mΩ in
-lemma exitTime_le (T : ℝ≥0) (g : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) : exitTime T g n ω ≤ T :=
+lemma ratExitTime_le (T : ℝ≥0) (g : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) : ratExitTime T g n ω ≤ T :=
   csInf_le (OrderBot.bddBelow _) (Set.mem_insert _ _)
 
 omit mΩ in
-lemma exitTime_le_of_mem {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω} {q : ℝ≥0}
-    (hq : q ∈ ratTimes) (hqT : q ≤ T) (hn : n ≤ g q ω) : exitTime T g n ω ≤ q :=
+lemma ratExitTime_le_of_mem {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω} {q : ℝ≥0}
+    (hq : q ∈ ratTimes) (hqT : q ≤ T) (hn : n ≤ g q ω) : ratExitTime T g n ω ≤ q :=
   csInf_le (OrderBot.bddBelow _) (Set.mem_insert_of_mem _ ⟨hq, hqT, hn⟩)
 
 omit mΩ in
-lemma exitTime_lt_iff {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω} {r : ℝ≥0} :
-    exitTime T g n ω < r ↔ T < r ∨ ∃ q ∈ ratTimes, q ≤ T ∧ n ≤ g q ω ∧ q < r := by
-  unfold exitTime
+lemma ratExitTime_lt_iff {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω} {r : ℝ≥0} :
+    ratExitTime T g n ω < r ↔ T < r ∨ ∃ q ∈ ratTimes, q ≤ T ∧ n ≤ g q ω ∧ q < r := by
+  unfold ratExitTime
   rw [csInf_lt_iff (OrderBot.bddBelow _) (Set.insert_nonempty _ _)]
   constructor
   · rintro ⟨b, hb, hbr⟩
@@ -250,13 +220,13 @@ lemma exitTime_lt_iff {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω :
     · exact ⟨q, Set.mem_insert_of_mem _ ⟨hq, hqT, hn⟩, hqr⟩
 
 /-- Rational exit times of adapted processes are optional times. -/
-lemma isOptional_exitTime {g : ℝ≥0 → Ω → ℝ} (hg : ∀ t, Measurable[ℱ t] (g t)) (T : ℝ≥0)
-    (n : ℝ) : IsOptional ℱ (exitTime T g n) := by
+lemma isOptional_ratExitTime {g : ℝ≥0 → Ω → ℝ} (hg : ∀ t, Measurable[ℱ t] (g t)) (T : ℝ≥0)
+    (n : ℝ) : IsOptional ℱ (ratExitTime T g n) := by
   intro r
-  have hset : {ω | exitTime T g n ω < r} = {ω | T < r} ∪
+  have hset : {ω | ratExitTime T g n ω < r} = {ω | T < r} ∪
       ⋃ q ∈ {q : ℝ≥0 | q ∈ ratTimes ∧ q ≤ T ∧ q < r}, {ω | n ≤ g q ω} := by
     ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_iUnion, exitTime_lt_iff, exists_prop]
+    simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_iUnion, ratExitTime_lt_iff, exists_prop]
     constructor
     · rintro (h | ⟨q, hq, hqT, hn, hqr⟩)
       · exact Or.inl h
@@ -275,12 +245,12 @@ lemma isOptional_exitTime {g : ℝ≥0 → Ω → ℝ} (hg : ∀ t, Measurable[�
 omit mΩ in
 /-- Before a rational exit time, a path that is continuous on `[0, T]` and starts below the
 level stays below the level. -/
-lemma le_of_le_exitTime {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω}
+lemma le_of_le_ratExitTime {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω}
     (hc : ContinuousOn (fun t ↦ g t ω) (Set.Icc 0 T)) (h0 : g 0 ω < n)
-    {s : ℝ≥0} (hs : s ≤ exitTime T g n ω) : g s ω ≤ n := by
+    {s : ℝ≥0} (hs : s ≤ ratExitTime T g n ω) : g s ω ≤ n := by
   by_contra hgt'
   have hgt : n < g s ω := not_le.mp hgt'
-  have hsT : s ≤ T := hs.trans (exitTime_le T g n ω)
+  have hsT : s ≤ T := hs.trans (ratExitTime_le T g n ω)
   have hspos : 0 < s := by
     rcases eq_or_lt_of_le (zero_le : (0 : ℝ≥0) ≤ s) with h | h
     · rw [← h] at hgt; linarith
@@ -294,13 +264,13 @@ lemma le_of_le_exitTime {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω
   obtain ⟨l, hl, hIoo⟩ := (mem_nhdsLT_iff_exists_Ioo_subset' hspos).1 hev'
   obtain ⟨q, hq, hlq, hqs⟩ := exists_ratTimes_between (show l < s from hl)
   have hgq : n < g q ω := hIoo ⟨hlq, hqs⟩
-  have := exitTime_le_of_mem (g := g) (ω := ω) hq (hqs.le.trans hsT) hgq.le
+  have := ratExitTime_le_of_mem (g := g) (ω := ω) hq (hqs.le.trans hsT) hgq.le
   exact absurd (this.trans_lt hqs) (not_lt.2 hs)
 
 omit mΩ in
-lemma exitTime_eq_of_lt {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω}
-    (h : ∀ t ≤ T, g t ω < n) : exitTime T g n ω = T := by
-  apply le_antisymm (exitTime_le T g n ω)
+lemma ratExitTime_eq_of_lt {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω : Ω}
+    (h : ∀ t ≤ T, g t ω < n) : ratExitTime T g n ω = T := by
+  apply le_antisymm (ratExitTime_le T g n ω)
   apply le_csInf (Set.insert_nonempty _ _)
   rintro b (rfl | ⟨_, hqT, hn⟩)
   · exact le_rfl
@@ -309,13 +279,13 @@ lemma exitTime_eq_of_lt {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {n : ℝ} {ω
 omit mΩ in
 /-- For a path continuous on `[0, T]`, the rational exit times at levels `n → ∞` are
 eventually equal to `T`. -/
-lemma eventually_exitTime_eq {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {ω : Ω}
+lemma eventually_ratExitTime_eq {T : ℝ≥0} {g : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hc : ContinuousOn (fun t ↦ g t ω) (Set.Icc 0 T)) :
-    ∀ᶠ n : ℕ in atTop, exitTime T g n ω = T := by
+    ∀ᶠ n : ℕ in atTop, ratExitTime T g n ω = T := by
   obtain ⟨M, hM⟩ := (isCompact_Icc.image_of_continuousOn hc).bddAbove
   obtain ⟨N, hN⟩ := exists_nat_gt M
   filter_upwards [eventually_ge_atTop N] with n hn
-  apply exitTime_eq_of_lt
+  apply ratExitTime_eq_of_lt
   intro t ht
   have hle : g t ω ≤ M := hM ⟨t, ⟨zero_le, ht⟩, rfl⟩
   calc g t ω ≤ M := hle
@@ -345,9 +315,9 @@ theorem exists_bounded_integral (hB : IsFilteredPreBrownian B ℱ μ)
     have h := itoContinuousMod_modification hB T hB.measurable_eval hBc φ (show 0 ≤ T from zero_le)
     rw [itoProcessCLM_zero_time] at h
     exact h.trans (Lp.coeFn_zero ℝ 2 μ)
-  let τ := fun n : ℕ ↦ exitTime T Y (n : ℝ)
+  let τ := fun n : ℕ ↦ ratExitTime T Y (n : ℝ)
   choose ψ he hu using fun n : ℕ ↦ exists_integrand_optional hB hBc φ
-    (isOptional_exitTime hy T n) (exitTime_le T Y n)
+    (isOptional_ratExitTime hy T n) (ratExitTime_le T Y n)
   let Z := fun n : ℕ ↦ itoIntegralCLMT hB T (ψ n)
   have hex : ∃ n : ℕ, 0 < (n : ℝ) ∧ r < ‖Z n‖ := by
     by_contra! h
@@ -356,7 +326,7 @@ theorem exists_bounded_integral (hB : IsFilteredPreBrownian B ℱ μ)
     have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ Z n ω) atTop (𝓝 (itoIntegralCLMT hB T φ ω)) := by
       filter_upwards [hc, ht, ae_all_iff.mpr hu] with ω hw heq hω
       refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_exitTime_eq (g := Y) hw] with n hn
+      filter_upwards [eventually_ratExitTime_eq (g := Y) hw] with n hn
       exact heq.symm.trans ((congrArg (fun t ↦ X t ω) hn.symm).trans (hω n).symm)
     have hb : ∀ᶠ n in atTop, eLpNorm (⇑(Z n)) 2 μ ≤ ENNReal.ofReal r := by
       filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
@@ -373,7 +343,7 @@ theorem exists_bounded_integral (hB : IsFilteredPreBrownian B ℱ μ)
     split <;> simp
   · filter_upwards [hu n, hc, h0] with ω hw hω hz
     rw [hw]
-    exact le_of_le_exitTime (g := Y) hω (show Y 0 ω < n by simp [Y, hz, hn]) le_rfl
+    exact le_of_le_ratExitTime (g := Y) hω (show Y 0 ω < n by simp [Y, hz, hn]) le_rfl
 
 end CommonOptional
 end MathFinLib.FilteredIto

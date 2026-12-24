@@ -54,9 +54,10 @@ For continuous deflated prices this test is equivalent to existence of an equiva
 local martingale law (`Market.localPricingLaws_nonempty_iff`). An almost sure uniform
 bound for each asset gives the version with `Market.IsPricingMeasure`.
 
-This leaves open the general locally bounded semimartingale theorem, including jumps
-and identification of the admissible limits with the integrals `∫ φ dS` of
-`Pricing/FTAP/Continuous/IntegralGains`.
+For finitely many semimartingales, jumps included, the gains are vector stochastic integrals
+(`Market.admissibleGains`, `Pricing/FTAP/Continuous/GeneralGains`), and
+`localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk` is the theorem for locally bounded
+prices.
 No converse for `NoArbitrageSimple` alone is asserted. The Brownian representation
 in `Pricing/MarketCompleteness` uses square-integrable predictable integrands.
 

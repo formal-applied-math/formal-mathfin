@@ -44,9 +44,12 @@ measures.
 The finite-horizon Dalang–Morton–Willinger theorem
 `noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
 space. The conditional one-period selection supplies densities, which the proof pastes backward.
-The [DCF theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing) `DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to
-one asset's discounted cum-dividend gains. The measure then feeds the conditional valuation
-with continuation at the cutoff.
+In the same setting, without arbitrage, `predictablySuperhedges_const_iff_forall_integral_le` gives
+the superhedging duality over the equivalent martingale measures. The [DCF
+theorem](../MathFinLib/Pricing/DCF/README.md#1-market-values-and-risk-neutral-pricing)
+`DCF.noArbitrage_discountedGains_iff_exists_riskNeutral` applies that result to one asset's
+discounted cum-dividend gains. The measure then feeds the conditional valuation with continuation at
+the cutoff.
 
 [Completeness and duality](ftap.md) use the same information at maturity. In discrete
 time, bounded perturbations give a spanning result one trading date at a time. In
@@ -59,9 +62,9 @@ For bounded claims attaining the maximum forces price agreement and permits boun
 replication. The application to `Market` uses `price` for discounted payments and `priceAt`
 for their conditional value.
 
-The dual of choice
-(marginal utility as a state-price density) is stated for a two-outcome bet and open for a
-finite state space.
+The dual of choice is marginal utility as a state-price density: a portfolio is optimal exactly
+when the measure weighted by marginal utility is an equivalent martingale measure
+(`OnePeriodVector.isOptimalPortfolio_iff_isEMM`, `Pricing/FTAP/FTAPOnePeriodVector.lean`).
 
 ## II. Itô calculus
 
@@ -97,17 +100,80 @@ filtration is an Itô integral, which is completeness.
 * The integral against a continuous semimartingale, for a predictable locally bounded integrand:
   `IsSemimartingaleDecomposition.exists_integral`
   (`Probability/Martingales/SemimartingaleIntegral.lean`).
+* The integral against a semimartingale with jumps, for a predictable locally bounded integrand:
+  `IsSemimartingale.exists_isIntegralOperator`
+  (`Probability/Martingales/Semimartingale/Integral.lean`), existence and uniqueness. It rests on
+  `isIntegrator_of_isLocalMartingale`: the Doléans measure of `√(1 + M²)` controls the elementary
+  integrals against `M`. If `M` is a local martingale, so is `∫ H dM`
+  (`IsIntegralOperator.isLocalMartingale`): a limit, uniform on bounded intervals in probability, of
+  local martingales with a common bound for the jumps is one.
+* The quadratic covariation of two processes with integrals, jumps included: `covariation`
+  (`Probability/Martingales/Semimartingale/QuadraticCovariation.lean`), defined by integration by
+  parts and shown to be the limit of the sums of products of increments. For a continuous local
+  martingale it is the bracket above.
+* The formula for finitely many processes with integrals, jumps included: `ito_formula_cadlag`
+  (`Probability/Martingales/Semimartingale/ItoFormula.lean`), in time and space on an open set. It
+  is Föllmer's formula for almost every path (`HasCovariationAlong.ito_formula`), which contains no
+  probability. The formula for a state driven by finitely many Brownian motions
+  (`ito_formula_localState_c12`) follows from the same source.
+* The formula for continuous semimartingales is its case without jumps: `ito_formula_continuous`
+  (`Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean`), an equation between
+  stochastic integrals, in which no decomposition is chosen.
+* The two integrals agree. For a Brownian motion with continuous paths, the Itô integral
+  `localItoMod`, built from the isometry, is the integral against the Brownian motion as a
+  semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
+  `Probability/Martingales/Semimartingale/BrownianIntegral.lean`), for a predictable locally bounded
+  integrand that is square integrable in time on every path.
+  Likewise, for the jumps with a mark in a set `A` of finite intensity, the compensated-Poisson
+  integral `itoLevyIntegralL2` of `H_s 1_{(0, T] × A}` is the integral of `H` up to `T` against the
+  compensated jump process, if `H` is bounded and predictable for the history of the jumps
+  (`PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt`,
+  `Probability/Jumps/PoissonStochasticIntegral.lean`).
+* An Itô process is a process with an Itô differential, `HasItoDifferential`
+  (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`). On `[0, T]` it agrees with a continuous
+  semimartingale (`HasItoDifferential.exists_isSemimartingaleDecomposition`), so the integral and the
+  formula above apply to it.
 
 Girsanov's theorem is proved for predictable `θ`, for the natural filtration of the Brownian
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
-density is a martingale under weaker conditions. Itô's formula is proved for processes driven by Brownian motions, not for a general
-continuous semimartingale. In the Brownian market the hedge is not identified with an explicit
-integrand (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+density is a martingale under weaker conditions. Itô's formula is proved for C² functions, not for
+convex ones. In the Brownian market the hedge is not identified with an explicit integrand
+(Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
 
-A scalar stochastic differential equation `dX = b(X) dt + σ(X) dB` with Lipschitz `b` and `σ` and
-a constant start has a continuous adapted solution, unique among the square-integrable ones
-(`exists_continuous_lipschitz_sde`, `Probability/Brownian/Ito/Filtered/SDEGlobal.lean`).
-Weak solutions are open ([#874](https://github.com/formal-applied-math/mathfinlib/issues/874)).
+The linear equation `Z = Z₀ + ∫ Z₋ dX` is solved for every adapted càdlàg `X` with an integral, jumps
+included, for a finite measure and a complete filtration: up to indistinguishability its one solution
+is `Z₀` times the stochastic exponential (`eq_add_integral_iff_eq_mul_stochasticExp`,
+`Probability/Martingales/Semimartingale/StochasticExponential.lean`). The price of a jump-diffusion
+is the case where `X` is a Brownian motion with drift plus a compound Poisson sum
+(`Models/Jumps/JumpDiffusionPrice.lean`).
+
+For coefficients that are integrable along continuous paths, a solution of a stochastic differential
+equation is a continuous adapted process with the start and the Itô differential of the equation
+(`isSDESolution_iff_hasItoDifferential`,
+`Probability/Brownian/SDE/ItoSolution.lean`), so Itô's formula applies to it. For a state with
+finitely many coordinates, a finite Brownian family and coefficients that depend on time, a Lipschitz
+equation has one solution on `[0, ∞)` from every start known at time zero, on a
+filtration that contains the null sets (`IsLipschitzCoeff.exists_solvesSDE`,
+`sdePathwiseUnique_of_lipschitzWith`, `Probability/Brownian/SDE/`). For a real state the diffusion
+coefficient may be Hölder of order `1/2` for near states and grow linearly
+(`IsHolderCoeff.exists_unique_solvesSDE`, `HolderSolution.lean`). This contains the Lipschitz
+equations, and it covers the square-root diffusion of the Cox–Ingersoll–Ross and Heston
+models (`SquareRootDiffusion.lean`). Pathwise uniqueness
+implies uniqueness in law and makes every solution a function of its start and its driver, for
+measurable coefficients that are integrable and square integrable in time along every continuous path
+(the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
+`SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
+each law of the start, the Heston equation does too, for all parameters
+(`Heston.existsUnique_isWeakSolutionLaw`), and in a model whose assets and numéraire are functions of such a state, the
+price of a contract that pays at fixed dates does not depend on the space or on the driver
+(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). Pathwise uniqueness also
+holds for a Lipschitz drift and the noise `γ(t) √(1 - |X|²) dB`, which is the same in every direction
+and vanishes at the unit sphere, among the solutions that stay in the unit ball
+(`sdePathwiseUniqueOn_unitBall`, `Probability/Brownian/SDE/UnitBallUniqueness.lean`). The solutions of a
+Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
+(`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
+when assets and rate are functions of time and state, the price at a date `s` of a contract with
+integrable cash flows that pays at fixed dates and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
 
 ## III. Generator and PDE
 
@@ -116,17 +182,23 @@ infinitesimal generator: Itô's formula gives the Kolmogorov backward equation, 
 identifies the expectation with its solution. In the library the constant-coefficient case is
 proved through the heat kernel.
 
-* Root: `heatKernel` and its derivative lemmas
+* Root: `heatKernel` (`Probability/Gaussian/GaussianKernel.lean`) and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
 * Where it works: `bsCallFormula_satisfies_bs_pde_via_feynmanKac`
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`), the Black–Scholes price satisfies the
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
 
-Not proved: a general generator framework. Feynman–Kac is not stated for an arbitrary diffusion
-with a Kolmogorov backward equation of which the Black–Scholes PDE, the heat equation and the
-Vasicek PDE would be instances, and the step from a local-martingale form of Itô's formula to the
-PDE is not carried out in general.
+For any Itô process the verification direction is proved, with a rate that is a process: a classical
+solution of the backward equation before a horizon that is adapted along the process, tends to its
+terminal value there and is dominated by an integrable variable is the conditional expectation of
+that terminal value
+(`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
+with a killing rate, the Heston equation and the exponential-affine transforms
+(`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases
+of it. Not proved: that the expectation is a classical solution of the
+equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
+equation and the Vasicek PDE are instances.
 
 ## IV. Intensities and exponential families
 
@@ -141,14 +213,15 @@ the Esscher transform, a change of measure by an exponential density.
   (`Probability/Analysis/ExponentialDiscount.lean`).
 * Mortality and credit are the same object: `survivalFunction_eq_hazardSurvival`
   (`Insurance/SurvivalUnification.lean`); the Cox default time `coxDefaultTime` for a deterministic
-  intensity (`Models/Credit/Cox.lean`).
+  intensity (`Models/Credit/Cox.lean`), and `Cox.defaultTime` for a stochastic one
+  (`Models/Credit/CoxConstruction.lean`), with the square-root intensity as the instance
+  (`Models/Credit/CIRIntensity.lean`).
 * The tilt: `gaussianReal_withDensity_exp` (`Probability/Laws/Esscher.lean`), and
   `esscherPremium_eq_price` (`Insurance/EsscherPremium.lean`), the Esscher premium as a price
   under the tilted measure. That theorem is the joint of valuation and risk for premium
   principles.
 
-Not proved: intensities are deterministic. A stochastic (doubly stochastic) intensity is not
-constructed, and the discrete Esscher tilt is not unified with the continuous Girsanov change of
+Not proved: the discrete Esscher tilt is not unified with the continuous Girsanov change of
 measure.
 
 ## Seams between the methods
@@ -177,15 +250,16 @@ Proved connections:
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
   functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.
 * Valuation and risk. `superhedgingPrice_isLUB` and `esscherPremium_eq_price`.
+* Valuation and choice. `OnePeriodVector.isOptimalPortfolio_iff_isEMM`, and the Hansen–Jagannathan bound
+  `Market.IsPricingMeasure.abs_sharpeRatio_le` (`Choice/Portfolio/MarketSDF.lean`).
+* I and II with IV. A bond price under a square-root default intensity
+  (`Models/Credit/CIRIntensity.lean`).
 
 Open connections:
 
 * The continuous numéraire-portfolio theorem (Long, Platen), which needs a state-price-density
   model.
-* The finite-state dual of choice (marginal utility as a state-price density) and the
-  Hansen–Jagannathan bound, which join convex duality to the choice limb.
 * A general generator abstraction joining II and III.
-* Stochastic intensity joining IV to the Brownian calculus of II.
 
 The stated and unproved results are the [frontier](glossary.md#frontier) nodes of
 [`blueprint.md`](blueprint.md).

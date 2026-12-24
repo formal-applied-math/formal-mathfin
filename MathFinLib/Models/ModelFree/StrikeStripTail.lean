@@ -114,7 +114,7 @@ statements). The error is the mass the call strip holds beyond the cut-off, and 
 the call price in the strike bounds that mass by the price at `A` over `A`. -/
 theorem Market.IsPricingMeasure.expectedLogStripTail_le
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
-    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t x, M.numeraire t x = 1)
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     {L U κ A : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκA : κ ≤ A)
     (hS : ∀ᵐ x ∂Q, M.asset () T x ∈ Icc L U) :
     |∫ x, Real.log (M.asset () T x) ∂Q
@@ -136,7 +136,7 @@ theorem Market.IsPricingMeasure.expectedLogStripTail_le
   have hU0 : (0 : ℝ) < U' :=
     hL.trans_le ((hLκ.trans hκA).trans hAU')
   have hrep : ∀ K : ℝ, M.price Q (europeanCall K T) = ∫ x, max (M.asset () T x - K) 0 ∂Q :=
-    fun K ↦ price_europeanCall_of_numeraire_eq_one hN K
+    fun K ↦ by simpa using price_europeanCall_of_numeraire_exp (r := 0) hN Q K T
   have hnn (K : ℝ) : 0 ≤ M.price Q (europeanCall K T) := by
     rw [hrep K]
     exact integral_nonneg fun x ↦ le_max_right _ _

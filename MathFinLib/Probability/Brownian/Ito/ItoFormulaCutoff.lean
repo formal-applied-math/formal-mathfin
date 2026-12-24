@@ -25,8 +25,6 @@ apply to it. This file holds that cutoff and the capped exit-time localizer that
 * `sigmaSeq B N = min(τ_N, N)`, the exit time of `B` from `[−N, N]` capped at the level, and
   `isLocalizingSequence_sigma`: a localizing sequence for the null-augmented Brownian filtration.
   On `{t ≤ σ_N}` both the space cut and the time cut are inert.
-* `continuous_timeMeasure_primitive`: the primitive `t ↦ ∫_{(0,t]} h` of a continuous `h` is
-  continuous.
 
 The unrestricted-`C²` Itô formula itself, the residual `f(t, B_t) − f(0, B_0) − ∫₀ᵗ (f_t + ½ f_xx)
 ds` being a local martingale localised by `sigmaSeq`, is `ito_formula_unrestricted`
@@ -53,7 +51,6 @@ cutoff.
 * `fTrunc_eq_of`: for `|s|, |y| ≤ N`, `fTrunc N (s, y) = f(s, y)`; likewise the partials.
 * `isLocalizingSequence_sigma`: for `B` with continuous paths, `sigmaSeq B` is a localizing
   sequence for the null-augmented Brownian filtration.
-* `continuous_timeMeasure_primitive`: for continuous `h`, `t ↦ ∫_{(0,t]} h` is continuous.
 
 ## References
 
@@ -73,13 +70,6 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal Topology
 open ItoIntegralL2 ItoIntegralBrownian ItoIntegralCLM ItoIntegralProcessGeneral
 open ItoIntegralProcessL2Infinite ItoIntegralProcessLocalMartingaleGeneral
-
-/-- **The drift primitive is continuous.** `t ↦ ∫_{(0,t]} h dτ` for continuous `h` and
-`τ = timeMeasure`. -/
-lemma continuous_timeMeasure_primitive {h : ℝ≥0 → ℝ} (hh : Continuous h) :
-    Continuous fun t : ℝ≥0 ↦ ∫ s in Set.Ioc 0 t, h s ∂ItoIntegralL2.timeMeasure :=
-  ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc (F := fun _ s ↦ h s) (a := fun _ ↦ 0)
-    (hh.comp continuous_snd) continuous_const continuous_id
 
 namespace SummitC
 
@@ -276,6 +266,6 @@ lemma isLocalizingSequence_sigma (hBmeas : ∀ t, Measurable (B t))
     filter_upwards [htop c, h2] with N hN1 hN2
     exact lt_min hN1 hN2
   mono := Filter.Eventually.of_forall fun ω _ _ hNM ↦
-    min_le_min (exitTime_monotone hBcont ω hNM) (by exact_mod_cast hNM)
+    min_le_min (exitTime_mono B ω hNM) (by exact_mod_cast hNM)
 
 end MathFinLib

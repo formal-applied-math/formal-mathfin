@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -18,17 +18,19 @@ bounded stopping time for which `M` stopped at `τ` is bounded and `H` is bounde
 under further stopping, so there is a continuous local martingale which, stopped at any such `τ`,
 is that integral: the stochastic integral `∫ H dM`. It is unique up to indistinguishability,
 linear in `H`, equal to the elementary integral on simple integrands, and continuous under
-dominated convergence, uniformly on `[0, T]` in probability.
+dominated convergence, uniformly on `[0, T]` in probability. For local martingales with jumps see
+`IsSemimartingale.exists_isIntegralOperator`.
 
 ## Main definitions
 
-* `IsLocallyBounded`: a process bounded on `(0, ρₙ]` along a localising sequence.
 * `IsIntegrandFor`: the data of an integral, `M`, its bracket and a predictable locally bounded
   integrand.
 * `IsLocalMartingaleIntegral`: `N` is the stochastic integral of `H` against `M`.
 
 ## Main results
 
+* `supermartingale_of_isLocalMartingale_of_integrable_le`: a local martingale with integrable lower
+  bounds is a supermartingale.
 * `IsIntegrandFor.exists_isLocalMartingaleIntegral`, `IsLocalMartingaleIntegral.ae_eq`:
   existence and uniqueness.
 * `IsLocalMartingaleIntegral.isLocalMartingale`.
@@ -55,36 +57,6 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {M A N : ℝ≥0 → Ω → ℝ} {H G : ℝ≥0 × Ω → ℝ}
-
-/-- `H` is **locally bounded**: bounded on `(0, ρₙ]` for a localising sequence `ρₙ`. -/
-def IsLocallyBounded (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (H : ℝ≥0 × Ω → ℝ) : Prop :=
-  ∃ (ρ : ℕ → Ω → WithTop ℝ≥0) (c : ℕ → ℝ), IsLocalizingSequence 𝓕 ρ P ∧
-    ∀ n ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ ρ n ω → |H (t, ω)| ≤ c n
-
-/-- A bounded integrand is locally bounded. -/
-theorem isLocallyBounded_of_bounded {c : ℝ} (h : ∀ z, |H z| ≤ c) : IsLocallyBounded 𝓕 P H :=
-  ⟨fun _ _ ↦ ⊤, fun _ ↦ c, isLocalizingSequence_const_top 𝓕 P, fun _ _ _ _ _ ↦ h _⟩
-
-/-- A simple process is locally bounded. -/
-theorem isLocallyBounded_simpleProcess (V : SimpleProcess ℝ 𝓕) :
-    IsLocallyBounded 𝓕 P (Function.uncurry ⇑V) :=
-  have ⟨_, hC⟩ := V.coe_bounded
-  isLocallyBounded_of_bounded fun z ↦ hC z.1 z.2
-
-theorem IsLocallyBounded.add (hH : IsLocallyBounded 𝓕 P H) (hG : IsLocallyBounded 𝓕 P G) :
-    IsLocallyBounded 𝓕 P (H + G) := by
-  obtain ⟨ρ, c, hρ, hb⟩ := hH
-  obtain ⟨ρ', c', hρ', hb'⟩ := hG
-  refine ⟨min ρ ρ', fun n ↦ c n + c' n, hρ.min hρ', fun n ω t ht hle ↦ ?_⟩
-  exact (abs_add_le _ _).trans (add_le_add (hb n ω t ht (hle.trans (min_le_left _ _)))
-    (hb' n ω t ht (hle.trans (min_le_right _ _))))
-
-theorem IsLocallyBounded.const_mul (hH : IsLocallyBounded 𝓕 P H) (a : ℝ) :
-    IsLocallyBounded 𝓕 P (a • H) := by
-  obtain ⟨ρ, c, hρ, hb⟩ := hH
-  refine ⟨ρ, fun n ↦ |a| * c n, hρ, fun n ω t ht hle ↦ ?_⟩
-  rw [Pi.smul_apply, smul_eq_mul, abs_mul]
-  exact mul_le_mul_of_nonneg_left (hb n ω t ht hle) (abs_nonneg a)
 
 /-- A locally bounded process known at time `0` is bounded on `[0, ρₙ]`, on the event `ρₙ > 0`,
 along a localising sequence. -/
@@ -121,24 +93,61 @@ theorem IsLocallyBounded.exists_bound_of_pos {h : ℝ≥0 → Ω → ℝ}
     · rw [Set.piecewise_eq_of_notMem _ _ _ hn] at hpos
       exact absurd hpos (lt_irrefl _)
 
-/-- A continuous local martingale started at `0` and bounded below is a supermartingale. -/
+/-- **A local martingale with integrable lower bounds is a supermartingale.** Let `P` be finite and
+`X` an adapted local martingale with an integrable starting value. If on each time interval `[0, T]`
+some integrable random variable is almost surely a lower bound for `X`, then `X` is a
+supermartingale. The paths may jump. -/
+theorem supermartingale_of_isLocalMartingale_of_integrable_le [IsFiniteMeasure P]
+    {X : ℝ≥0 → Ω → ℝ} (hX : IsLocalMartingale X 𝓕 P) (ha : StronglyAdapted 𝓕 X)
+    (h0 : Integrable (X 0) P)
+    (hb : ∀ T : ℝ≥0, ∃ B : Ω → ℝ, Integrable B P ∧ ∀ᵐ ω ∂P, ∀ t ≤ T, B ω ≤ X t ω) :
+    Supermartingale X 𝓕 P := by
+  obtain ⟨σ, hσ, hσX⟩ := hX
+  refine supermartingale_of_lower_bounded_limits ha (fun n ↦ (hσX n).1.supermartingale)
+    (c := ∫ ω, |X 0 ω| ∂P) (fun n ↦ ?_) (fun t ↦ ?_) fun t ↦ ?_
+  · refine integral_mono ((hσX n).1.integrable 0) h0.abs fun ω ↦ (le_abs_self _).trans ?_
+    simp only [stoppedProcess, bot_eq_zero, untopA_min_zero]
+    exact norm_indicator_le_norm_self (X 0) ω
+  · obtain ⟨B, hB, hBt⟩ := hb t
+    refine ⟨fun ω ↦ -|B ω|, hB.abs.neg, fun n ↦ ?_⟩
+    filter_upwards [hBt] with ω hω
+    have hs : (min (t : WithTop ℝ≥0) (σ n ω)).untopA ≤ t :=
+      WithTop.coe_le_coe.1 ((coe_untopA_min _ _).trans_le (min_le_left _ _))
+    by_cases h : ω ∈ {ω | ⊥ < σ n ω}
+    · exact (neg_abs_le _).trans ((hω _ hs).trans_eq (indicator_of_mem h _).symm)
+    · exact (neg_nonpos.2 (abs_nonneg _)).trans_eq (indicator_of_notMem h _).symm
+  · filter_upwards [hσ.eventuallyEq_stoppedProcess_indicator X t] with ω hω
+    exact tendsto_const_nhds.congr' (EventuallyEq.symm hω)
+
+/-- An adapted local martingale from `0` which is bounded below is a supermartingale, for a finite
+measure. The start at `0` and the bound are needed almost surely only, and the paths may jump. -/
 theorem supermartingale_of_isLocalMartingale_of_le [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
     (hX : IsLocalMartingale X 𝓕 P) (had : StronglyAdapted 𝓕 X)
-    (h0 : ∀ ω, X 0 ω = 0) {b : ℝ}
-    (hb : ∀ᵐ ω ∂P, ∀ t, b ≤ X t ω) : Supermartingale X 𝓕 P := by
-  obtain ⟨σ, hσ, hσX⟩ := hX
-  refine supermartingale_of_lower_bounded_limits (Y := fun n ↦ stoppedProcess X (σ n)) had
-    (fun n ↦ ?_) (fun n ↦ funext fun ω ↦ ?_) (b := b) (fun n t ↦ ?_) fun t ↦ ?_
-  · have h := (hσX n).1
-    rwa [stoppedProcess_indicator_of_zero h0] at h
-  · change stoppedProcess X (σ n) 0 ω = 0
-    simp only [stoppedProcess, untopA_min_zero, h0]
-  · filter_upwards [hb] with ω hω
-    exact hω _
-  · filter_upwards [hσ.tendsto_top] with ω hω
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))] with n hn
-    exact (stoppedProcess_eq_of_le hn.le).symm
+    (h0 : ∀ᵐ ω ∂P, X 0 ω = 0) {b : ℝ}
+    (hb : ∀ᵐ ω ∂P, ∀ t, b ≤ X t ω) : Supermartingale X 𝓕 P :=
+  supermartingale_of_isLocalMartingale_of_integrable_le hX had
+    ((integrable_congr h0).2 (integrable_zero _ _ _))
+    fun _ ↦ ⟨fun _ ↦ b, integrable_const b, hb.mono fun _ h t _ ↦ h t⟩
+
+/-- **A nonnegative process cannot have a negative rate.** If `Z ≥ 0` starts at `0` and
+`Z t - c (t ∧ T)` is a local martingale with `0 < T`, then `0 ≤ c`: for `c < 0` it would be a
+supermartingale from `0` whose value at `T` is at least `-c T > 0`. -/
+theorem nonneg_of_isLocalMartingale_sub_mul [IsProbabilityMeasure P] {Z : ℝ≥0 → Ω → ℝ}
+    (hZa : StronglyAdapted 𝓕 Z) (hZ : ∀ t ω, 0 ≤ Z t ω) (h0 : ∀ ω, Z 0 ω = 0) {c : ℝ} {T : ℝ≥0}
+    (hT : 0 < T) (h : IsLocalMartingale (fun t ω ↦ Z t ω - (min t T : ℝ≥0) * c) 𝓕 P) :
+    0 ≤ c := by
+  by_contra! hc
+  have hle (t : ℝ≥0) (ω : Ω) : -((min t T : ℝ≥0) * c) ≤ Z t ω - (min t T : ℝ≥0) * c := by
+    linarith [hZ t ω]
+  have hX := supermartingale_of_isLocalMartingale_of_le h
+    (fun t ↦ (hZa t).sub stronglyMeasurable_const) (ae_of_all _ fun ω ↦ by simp [h0])
+    (b := 0) (ae_of_all _ fun ω t ↦ (neg_nonneg.2 (mul_nonpos_of_nonneg_of_nonpos
+      (NNReal.coe_nonneg _) hc.le)).trans (hle t ω))
+  have h1 := hX.setIntegral_le (zero_le : 0 ≤ T) MeasurableSet.univ
+  have h2 := integral_mono (integrable_const _) (hX.integrable T) (hle T)
+  simp only [setIntegral_univ, h0, min_eq_left (zero_le : 0 ≤ T), NNReal.coe_zero, zero_mul,
+    sub_zero, integral_zero, min_self, integral_const, probReal_univ, one_smul] at h1 h2
+  exact absurd (h2.trans h1) (not_le.2 (neg_pos.2 (mul_neg_of_pos_of_neg (NNReal.coe_pos.2 hT) hc)))
 
 /-- The data of a stochastic integral: a continuous local martingale `M` started at `0`, its
 bracket `A` and a predictable locally bounded integrand `H`. -/
@@ -205,12 +214,12 @@ theorem memLp_integrator (t : ℝ≥0) : MemLp (stoppedProcess M τ t) 2 P :=
   MemLp.of_bound (((d.martingale hI).stronglyAdapted t).mono (𝓕.le t)).aestronglyMeasurable K
     (.of_forall fun ω ↦ d.bound_integrator t ω)
 
-theorem ae_abs_le : ∀ᵐ z ∂(d.isBracket hI).doleans T, |H z| ≤ c :=
+theorem ae_abs_le : ∀ᵐ z ∂(d.isBracket hI).doleans T P, |H z| ≤ c :=
   (d.isBracket hI).ae_abs_le_doleans_of_stopped T
     (fun t ω ↦ by rw [stoppedProcess_stoppedProcess_of_le_left le_rfl]) hI.predictable
     d.bound_integrand
 
-theorem memLp : MemLp H 2 ((d.isBracket hI).doleans T) :=
+theorem memLp : MemLp H 2 ((d.isBracket hI).doleans T P) :=
   (d.isBracket hI).memLp_doleans_of_stopped T
     (fun t ω ↦ by rw [stoppedProcess_stoppedProcess_of_le_left le_rfl])
     ((d.isBracket hI).integrable (d.memLp_integrator hI T).integrable_sq) hI.predictable
@@ -330,14 +339,9 @@ omit [IsProbabilityMeasure P] [𝓕.IsComplete P] in
 `(0, ρₙ]`. -/
 theorem isLocalizingSequence_localisingTimes {ρ : ℕ → Ω → WithTop ℝ≥0}
     (hρ : IsLocalizingSequence 𝓕 ρ P) :
-    IsLocalizingSequence 𝓕 (localisingTimes M ρ) P := by
-  have hconst : IsLocalizingSequence 𝓕 (fun (n : ℕ) (_ : Ω) ↦ ((n : ℝ≥0) : WithTop ℝ≥0)) P :=
-    { isStoppingTime := fun n ↦ isStoppingTime_const 𝓕 _
-      mono := .of_forall fun _ a b h ↦ WithTop.coe_le_coe.2 (Nat.cast_le.2 h)
-      tendsto_top := .of_forall fun _ ↦
-        WithTop.tendsto_coe_atTop.comp tendsto_natCast_atTop_atTop }
-  exact ((isLocalizingSequence_exitTime_succ (fun t ↦ (hI.adapted t).measurable)
-    hI.continuous).min hρ).min hconst
+    IsLocalizingSequence 𝓕 (localisingTimes M ρ) P :=
+  ((isLocalizingSequence_exitTime_succ (fun t ↦ (hI.adapted t).measurable)
+    hI.continuous).min hρ).min (isLocalizingSequence_natCast 𝓕 P)
 
 omit [IsProbabilityMeasure P] [𝓕.IsComplete P] in
 theorem isLocalisedAt_localisingTimes {ρ : ℕ → Ω → WithTop ℝ≥0}
@@ -425,8 +429,8 @@ theorem isLocalMartingale : IsLocalMartingale N 𝓕 P := by
   obtain ⟨σ, c, hσ, d⟩ := hI.exists_localising
   refine ⟨σ, hσ, fun n ↦ ?_⟩
   rw [stoppedProcess_indicator_of_zero hN.zero]
-  have had := stronglyAdapted_stoppedProcess_of_zero hN.adapted hN.continuous hN.zero
-    (hσ.isStoppingTime n)
+  have had := stronglyAdapted_stoppedProcess hN.adapted
+    (fun ω ↦ (hN.continuous ω).isRightContinuous) (hσ.isStoppingTime n)
   have h (u : ℝ≥0) : stoppedProcess N (σ n) u =ᵐ[P] (d n).integral hI u :=
     (hN.stopped (d n)).mono fun ω hω ↦ hω u
   refine ⟨⟨had, fun s t hst ↦ ?_⟩, fun ω ↦
@@ -572,7 +576,7 @@ theorem tendsto_measure_sub {Hk : ℕ → ℝ≥0 × Ω → ℝ} {Nk : ℕ → �
   have hnorm : Tendsto (fun k ↦ ‖((dk k).memLp (hk k)).toLp (Hk k) - (d.memLp hI).toLp H‖ ^ 2)
       atTop (𝓝 0) := by
     have e (k : ℕ) : ‖((dk k).memLp (hk k)).toLp (Hk k) - (d.memLp hI).toLp H‖ ^ 2
-        = ∫ z, (Hk k z - H z) ^ 2 ∂(d.isBracket hI).doleans n := by
+        = ∫ z, (Hk k z - H z) ^ 2 ∂(d.isBracket hI).doleans n P := by
       rw [← MemLp.toLp_sub, ← real_inner_self_eq_norm_sq, L2.inner_def]
       refine integral_congr_ae ?_
       filter_upwards [(((dk k).memLp (hk k)).sub (d.memLp hI)).coeFn_toLp] with z hz
@@ -580,7 +584,7 @@ theorem tendsto_measure_sub {Hk : ℕ → ℝ≥0 × Ω → ℝ} {Nk : ℕ → �
       simp [sq]
     simp only [e]
     have h := tendsto_integral_of_dominated_convergence
-      (μ := (d.isBracket hI).doleans n) (F := fun k z ↦ (Hk k z - H z) ^ 2) (f := fun _ ↦ 0)
+      (μ := (d.isBracket hI).doleans n P) (F := fun k z ↦ (Hk k z - H z) ^ 2) (f := fun _ ↦ 0)
       (fun _ ↦ (c n + c n) ^ 2)
       (fun k ↦ (((hk k).predictable.sub hI.predictable).pow 2).aestronglyMeasurable)
       (integrable_const _)

@@ -34,7 +34,9 @@ the market-maker reading of a price as a conditional expectation of the value: h
 `Probability/Gaussian/BivariateGaussian.lean`. The prior mean `p₀` enters the model only as the
 location of `v` and of the price: no coefficient depends on its value. Uniqueness of the
 equilibrium among all Borel demands and pricing rules is `kyleEquilibrium_unique`
-(`Markets/Microstructure/KyleUniqueness.lean`).
+(`Markets/Microstructure/KyleUniqueness.lean`). The model with several auctions is
+`Markets/Microstructure/KyleSequential.lean`; with one auction its equilibria are, almost surely,
+those of this model (`KyleSequential.isKyleSequentialEquilibrium_one_iff_exists`).
 
 ## Main definitions
 

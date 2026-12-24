@@ -80,7 +80,7 @@ statements is a stale Dec-2025 branch (it predates them), not an active rework.
 
 ## Reusable workflow
 
-**Setup.** Fork checkout: `/mnt/c/Users/rapha/Documents/Code/brownian-motion`. Remotes:
+**Setup.** Work in a checkout of the fork. Remotes:
 `origin` = upstream (RemyDegenne), `fork` = ours (raphaelrrcoelho). The local
 `upstreaming-dashboard` branch is stale — always `git fetch origin` and branch off `origin/master`.
 

@@ -26,6 +26,8 @@ an explicit function is found by algebra, without its matrix of second partial d
   columns of the noise matrix.
 * `HasIto.coord`, `HasIto.add`, `HasIto.mul`, `HasIto.comp`: a coordinate of the state, the sum
   rule, the product rule with its bracket and the chain rule with its correction.
+* `HasIto.sub`, `HasIto.sum`, `HasIto.sqrt_comp`, `HasIto.log_comp`: differences, finite sums, the
+  square root and the logarithm of a positive function of the state.
 
 ## References
 
@@ -164,6 +166,23 @@ theorem const_mul (hg : HasIto A S g x d n) (c : ℝ) :
     HasIto A S (fun y ↦ c * g y) x (c * d) (fun m ↦ c * n m) :=
   ((const c).mul hg).congr (by simp) fun m ↦ by simp
 
+/-- The difference rule. -/
+theorem sub (hg : HasIto A S g x d n) (hh : HasIto A S h x e q) :
+    HasIto A S (fun y ↦ g y - h y) x (d - e) (fun m ↦ n m - q m) := by
+  simpa only [neg_one_mul, ← sub_eq_add_neg] using hg.add (hh.const_mul (-1))
+
+/-- The rule for finite sums. -/
+theorem sum {κ : Type*} {s : Finset κ} {g : κ → (ι → ℝ) → ℝ} {d : κ → ℝ} {n : κ → J → ℝ}
+    (h : ∀ k ∈ s, HasIto A S (g k) x (d k) (n k)) :
+    HasIto A S (fun y ↦ ∑ k ∈ s, g k y) x (∑ k ∈ s, d k) fun m ↦ ∑ k ∈ s, n k m := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using const (A := A) (S := S) (x := x) 0
+  | insert k s hk ih =>
+    simp only [Finset.sum_insert hk]
+    exact (h k (Finset.mem_insert_self k s)).add
+      (ih fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
+
 /-- The chain rule for a function of one variable: the drift of `ψ ∘ g` contains the correction
 `½ ψ'' ∑ₘ nₘ²`. -/
 theorem comp (hg : HasIto A S g x d n) {ψ ψ' : ℝ → ℝ} {ψ'' : ℝ} (hψ : ContDiffAt ℝ 2 ψ (g x))
@@ -184,6 +203,31 @@ theorem comp (hg : HasIto A S g x d n) {ψ ψ' : ℝ → ℝ} {ψ'' : ℝ} (hψ 
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun m _ ↦ by ring]
     ring
   · rw [e1.eq_of_nhds, _root_.smul_apply, smul_eq_mul, hg.3]
+
+/-- The square root of a positive function of the state. The drift is written with the noise
+`n / (2 √g)` of the square root: it is the half of `d - ∑ₘ (nₘ / (2 √g))²`, divided by `√g`. -/
+theorem sqrt_comp (hg : HasIto A S g x d n) (h0 : 0 < g x) :
+    HasIto A S (fun y ↦ √(g y)) x ((d - ∑ m, (n m / (2 * √(g x))) ^ 2) / (2 * √(g x)))
+      fun m ↦ n m / (2 * √(g x)) := by
+  have hs : 0 < √(g x) := Real.sqrt_pos.2 h0
+  have h2 := ((Real.hasDerivAt_sqrt h0.ne').const_mul 2).inv (by positivity)
+  refine (hg.comp (ψ := fun y ↦ √y) (ψ' := fun y ↦ (2 * √y)⁻¹) (Real.contDiffAt_sqrt h0.ne')
+    ?_ h2).congr ?_ fun m ↦ by ring
+  · filter_upwards [lt_mem_nhds h0] with y hy
+    simpa only [one_div] using Real.hasDerivAt_sqrt hy.ne'
+  · simp only [div_pow, ← Finset.sum_div]
+    field_simp
+    ring
+
+/-- The logarithm of a positive function of the state. -/
+theorem log_comp (hg : HasIto A S g x d n) (h0 : 0 < g x) :
+    HasIto A S (fun y ↦ Real.log (g y)) x (d / g x - (1 / 2) * ((∑ m, n m ^ 2) / g x ^ 2))
+      fun m ↦ n m / g x := by
+  refine (hg.comp (ψ := Real.log) (ψ' := fun y ↦ y⁻¹) (Real.contDiffAt_log.2 h0.ne')
+    ?_ (hasDerivAt_inv h0.ne')).congr ?_ fun m ↦ by ring
+  · filter_upwards [lt_mem_nhds h0] with y hy
+    exact Real.hasDerivAt_log hy.ne'
+  · ring
 
 end HasIto
 end MathFinLib.FilteredIto.CommonIto

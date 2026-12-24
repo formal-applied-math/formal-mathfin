@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -95,13 +95,13 @@ numéraire, the claim paying the asset at `T` is worth, under the Esscher tilt o
 measure with parameter `h`, the Esscher premium of the asset at `T`: the price is the contract
 value (`Market.price`), the discount is `1`, and the mean of the asset under the tilt is the
 premium (`integral_tilted_eq_esscherPremium`). -/
-theorem esscherPremium_eq_price (M : Market Unit Ω) (hN : ∀ t ω, M.numeraire t ω = 1) (T : ℝ≥0)
+theorem esscherPremium_eq_price (M : Market Unit Ω) (hN : M.IsMoneyMarket 0) (T : ℝ≥0)
     (h : ℝ) :
     M.price (M.P.tilted fun ω ↦ h * M.asset () T ω) (.pay T (.obs () T))
       = esscherPremium M.P (M.asset () T) h := by
   rw [← integral_tilted_eq_esscherPremium, Market.price_contract, Contract.value_pay]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  simp [Market.deflator, hN, Payoff.eval, scenarioAt]
+  simp [Market.deflator, hN.numeraire_eq, Payoff.eval, scenarioAt]
 
 /-- **The insured market**: the one-date market (`Market.oneDate`) of the loss `X` with the unit
 numéraire, quoted at its Esscher premium until the date `T` and equal to `X` at `T`. -/

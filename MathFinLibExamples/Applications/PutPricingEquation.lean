@@ -15,16 +15,16 @@ Black–Scholes pricing equation for a put struck at `K` and reads the solution 
 The payoff `max (K − S) 0` has a kink at `S = K`, so the solution has no derivative in the spot
 there at maturity.  Verification asks for none.  Before maturity the solution is smooth
 (`bsPutFormula_logPrice_pde`), and at maturity its value converges to the payoff, at the strike too
-(`tendsto_bsPutFormula_payoff`).  So the number is the expected discounted payoff
-(`integral_discounted_eq_of_pde`).
+(`tendsto_bsPutFormula_payoff`).  So the number is the expected discounted payoff, by the
+Feynman–Kac formula (`HasItoDifferential.integral_discounted_eq`).
 
 For `S₀ = K = 100`, no interest, a volatility of 20 % and one year, that number lies between 7.9
 and 8.
 
 `IsFilteredPreBrownian.martingale_discounted_bsPut` reaches the same martingale without the
 equation, by conditioning the payoff.  The route here checks a candidate: smoothness, the equation,
-a bound and the limit at maturity are all it needs, and `integral_discounted_eq_of_pde` states it
-for any solution that has them.
+a bound and the limit at maturity are all it needs, and the Feynman–Kac formula states it for any
+solution that has them.
 
 ## Main results
 
@@ -46,10 +46,11 @@ European put, pricing equation, verification theorem, Black–Scholes, MSC 91G20
 noncomputable section
 namespace MathFinLib.Examples.PutPricingEquation
 
-open MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib MathFinLib.FilteredIto
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
-  MathFinLib.FilteredIto.LocalIto
-open MathFinLib.ItoLocalMartingale (nullsAlg)
+open MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib
+open MathFinLib.AdaptedDrift (driftPath driftPath_const)
+open MathFinLib.FilteredIto.CommonIto (itoDriftND)
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -58,147 +59,114 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- **The solution of the pricing equation at today's spot is the expected discounted payoff**,
 kink included. `P(S₀, T)`, the Black–Scholes put formula, solves the equation; its value is
 `E[e^{−rT} (K − S_T)⁺]` under the law in which the stock drifts at the rate `r`. -/
-theorem solution_at_todays_spot (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsFilteredPreBrownian B ℱ μ)
+theorem solution_at_todays_spot (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {K r σ S₀ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     (hS₀ : 0 < S₀) {T : ℝ≥0} (hT : 0 < T) :
     bsPutFormula K r σ S₀ T = ∫ ω, Real.exp (-(r * T))
       * max (K - S₀ * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω)) 0 ∂μ := by
-  have h1 : PathwiseSquareIntegrable ℱ T fun _ _ ↦ (1 : ℝ) :=
-    PathwiseSquareIntegrable.ofContinuous (fun _ ↦ stronglyMeasurable_const)
-      (fun _ ↦ continuous_const)
-  have hB0 : ∀ᵐ ω ∂μ, B 0 ω = 0 := hB.toIsPreBrownianReal.eval_zero_ae_eq_zero
-  have hG := IsBrownianFamily.singleton hB
-  -- the state is `ν t + B t`, so that the log-price is `log S₀ + σ Y`
-  set ν : ℝ := (r - σ ^ 2 / 2) / σ with hν
-  have hνσ : ν * σ = r - σ ^ 2 / 2 := div_mul_cancel₀ _ hσ.ne'
-  let x (p : ℝ × (Unit → ℝ)) : ℝ × ℝ := (p.1, Real.log S₀ + σ * p.2 ())
+  -- the log-price less its start
+  let L (t : ℝ≥0) (ω : Ω) : ℝ := (r - σ ^ 2 / 2) * t + ∑ _j : Unit, σ * B t ω
+  have hL (t : ℝ≥0) (ω : Ω) : Real.exp (Real.log S₀ + L t ω)
+      = S₀ * Real.exp ((r - σ ^ 2 / 2) * t + σ * B t ω) := by
+    rw [Real.exp_add, Real.exp_log hS₀]
+    simp [L]
+  have hLc (ω : Ω) : Continuous fun t ↦ L t ω := by
+    have h := hBc ω
+    simp only [L]
+    fun_prop
   -- the solution before maturity, and the payoff at maturity
-  let v (q : ℝ × ℝ) : ℝ := if q.1 < T then bsPutFormula K r σ (Real.exp q.2) (T - q.1)
-    else max (K - Real.exp q.2) 0
-  let u (p : ℝ × (Unit → ℝ)) : ℝ := v (x p)
+  let v (t y : ℝ) : ℝ := if t < T then bsPutFormula K r σ (Real.exp (Real.log S₀ + y)) (T - t)
+    else max (K - Real.exp (Real.log S₀ + y)) 0
+  have huf {t y : ℝ} (ht : t < T) :
+      v t y = bsPutFormula K r σ (Real.exp (Real.log S₀ + y)) (T - t) := ite_eq_left ht
+  have hvT (y : ℝ) : v T y = max (K - Real.exp (Real.log S₀ + y)) 0 := ite_eq_right (lt_irrefl _)
   obtain ⟨v_t, v_x, v_xx, hv, hvc, hv_tc, hv_xc, hv_xxc⟩ :=
     bsPutFormula_logPrice_pde (r := r) hK hσ (T : ℝ)
-  have huf {t y : ℝ} (ht : t < T) : v (t, y) = bsPutFormula K r σ (Real.exp y) (T - t) :=
-    ite_eq_left ht
-  have hxc : Continuous x := by fun_prop
-  have hmaps : MapsTo x {p | p.1 < (T : ℝ)} {p | p.1 < (T : ℝ)} := fun _ hp ↦ hp
-  have hshift (p : ℝ × (Unit → ℝ)) :
-      HasDerivAt (fun s ↦ Real.log S₀ + σ * (p.2 () + s)) σ 0 := by
-    simpa using (((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ())).const_mul σ).const_add
-      (Real.log S₀)
-  have hline (p : ℝ × (Unit → ℝ)) (s : ℝ) :
-      x (p + s • ((0 : ℝ), Pi.single () (1 : ℝ))) = (p.1, Real.log S₀ + σ * (p.2 () + s)) := by
-    simp [x]
-  have hut (p : ℝ × (Unit → ℝ)) (hp : p.1 < T) :
-      HasLineDerivAt ℝ u (v_t (x p)) p (1, 0) := by
-    have h : HasDerivAt (fun s ↦ bsPutFormula K r σ (Real.exp (x p).2) ((T : ℝ) - (p.1 + s)))
-        (v_t (x p)) 0 :=
-      HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact (hv (x p) hp).1)
-    refine h.congr_of_eventuallyEq ?_
-    filter_upwards [eventually_lt_nhds (sub_pos.mpr hp)] with s hs
-    have hps : p.1 + s < T := by linarith
-    simp only [u, x, Prod.fst_add, Prod.smul_fst, smul_eq_mul, mul_one, Prod.snd_add,
-      Prod.smul_snd, smul_zero, add_zero]
-    exact huf hps
-  have hux (p : ℝ × (Unit → ℝ)) (hp : p.1 < T) :
-      HasLineDerivAt ℝ u (σ * v_x (x p)) p (0, Pi.single () 1) := by
-    have h := ((hv (x p) hp).2.1).comp_of_eq 0 (hshift p) (by simp [x])
-    rw [mul_comm] at h
-    refine h.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
-    change v (x (p + s • (0, Pi.single () 1))) = _
-    rw [hline]
-    exact huf hp
-  have huxx (p : ℝ × (Unit → ℝ)) (hp : p.1 < T) :
-      HasLineDerivAt ℝ (fun p ↦ σ * v_x (x p)) (σ ^ 2 * v_xx (x p)) p (0, Pi.single () 1) := by
-    have h := (((hv (x p) hp).2.2.1).comp_of_eq 0 (hshift p) (by simp [x])).const_mul σ
-    rw [show σ * (v_xx (x p) * σ) = σ ^ 2 * v_xx (x p) by ring] at h
-    refine h.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
-    change σ * v_x (x (p + s • (0, Pi.single () 1))) = _
-    rw [hline]
-    rfl
-  have hL : ∀ (_ : Unit) (_ : Unit), PathwiseSquareIntegrable ℱ T fun _ _ ↦ (1 : ℝ) :=
-    fun _ _ ↦ h1
-  have hY : ∀ᵐ ω ∂μ, ∀ t ≤ T, (fun i ↦ localState hG (fun _ _ ↦ 0) (fun _ _ _ ↦ ν)
-      (b := fun _ _ _ _ ↦ (1 : ℝ)) hL i t ω) = fun _ ↦ ν * t + B t ω := by
-    filter_upwards [localItoMod_one hB hBc h1, hB0] with ω h h0' t ht
-    funext i
-    have hd : MathFinLib.AdaptedDrift.driftPath (fun _ (_ : Ω) ↦ ν) t ω = ν * t := by
-      simp [MathFinLib.AdaptedDrift.driftPath, Measure.real,
-        MathFinLib.ItoIntegralL2.timeMeasure_Ioc, mul_comm]
-    simp only [localState, hd, Finset.univ_unique, Finset.sum_singleton, zero_add]
-    rw [show localItoMod (hG.filtered default) (hL i default) t ω = B t ω - B 0 ω from h t ht,
-      h0', sub_zero]
-  have hspot (t : ℝ≥0) (ω : Ω) : Real.exp (Real.log S₀ + σ * (ν * t + B t ω))
-      = S₀ * Real.exp ((r - σ ^ 2 / 2) * t + σ * B t ω) := by
-    rw [Real.exp_add, Real.exp_log hS₀, ← hνσ]
-    ring_nf
-  have key := integral_discounted_eq_of_pde (T := T) (y := fun _ _ ↦ 0)
-    (a := fun _ _ _ ↦ ν) (b := fun _ _ _ _ ↦ (1 : ℝ)) h0 hG (fun _ ↦ hBc)
-    (fun _ ↦ measurable_const) (fun _ _ ↦ stronglyMeasurable_const) (fun _ _ ↦ continuous_const)
-    (fun _ _ _ ↦ stronglyMeasurable_const) (fun _ _ _ ↦ continuous_const) (u := u)
-    (u_t := fun p ↦ v_t (x p)) (u_x := fun _ p ↦ σ * v_x (x p))
-    (u_xx := fun _ _ p ↦ σ ^ 2 * v_xx (x p)) hut (fun _ ↦ hux) (fun _ _ ↦ huxx)
-    ((hvc.comp hxc.continuousOn hmaps).congr fun _ hp ↦ huf hp) (hv_tc.comp hxc.continuousOn hmaps)
-    (fun _ ↦ continuousOn_const.mul (hv_xc.comp hxc.continuousOn hmaps))
-    (fun _ _ ↦ continuousOn_const.mul (hv_xxc.comp hxc.continuousOn hmaps)) (r := r)
-    (C := K * Real.exp (|r| * T)) (by
-      refine ae_of_all _ fun ω s hs ↦ ?_
-      set p : ℝ × (Unit → ℝ) := ((s : ℝ), fun k ↦ localState hG (fun _ _ ↦ 0) (fun _ _ _ ↦ ν)
-        (b := fun _ _ _ _ ↦ (1 : ℝ)) hL k s ω) with hp
-      have hpT : p.1 < T := NNReal.coe_lt_coe.mpr hs.2
-      have h := (hv (x p) hpT).2.2.2
-      have he : u p = bsPutFormula K r σ (Real.exp (x p).2) ((T : ℝ) - (x p).1) := huf hpT
-      simp only [Finset.univ_unique, Finset.sum_singleton, mul_one]
-      rw [he]
-      linear_combination h + v_x (x p) * hνσ)
-    (by
-      refine ae_of_all _ fun ω s hs ↦ ?_
-      have hτ : (0 : ℝ) < T - s := sub_pos.mpr (NNReal.coe_lt_coe.mpr hs)
-      rw [show u _ = _ from huf (NNReal.coe_lt_coe.mpr hs),
-        abs_of_nonneg (bsPutFormula_nonneg_of_pos (Real.exp_pos _) hK hσ hτ)]
+  have hx : ContinuousOn (fun p : ℝ × ℝ ↦ (p.1, Real.log S₀ + p.2)) {p | p.1 < (T : ℝ)} := by
+    fun_prop
+  have hu := HasC12On.of_scalar (f := v) (f_t := fun t y ↦ v_t (t, Real.log S₀ + y))
+    (f_x := fun t y ↦ v_x (t, Real.log S₀ + y)) (f_xx := fun t y ↦ v_xx (t, Real.log S₀ + y))
+    (U := {p : ℝ × ℝ | p.1 < T})
+    (fun p hp ↦ (hv (p.1, Real.log S₀ + p.2) (interior_subset hp)).1.congr_of_eventuallyEq
+      ((eventually_lt_nhds (interior_subset hp)).mono fun _ hs ↦ huf hs))
+    (fun p hp ↦ (HasDerivAt.comp_const_add (Real.log S₀) p.2
+      (hv (p.1, Real.log S₀ + p.2) hp).2.1).congr_of_eventuallyEq (.of_forall fun _ ↦ huf hp))
+    (fun p hp ↦ HasDerivAt.comp_const_add (Real.log S₀) p.2
+      (hv (p.1, Real.log S₀ + p.2) hp).2.2.1)
+    ((hvc.comp hx fun _ hp ↦ hp).congr fun _ hp ↦ huf hp) (hv_tc.comp hx fun _ hp ↦ hp)
+    (hv_xc.comp hx fun _ hp ↦ hp) (hv_xxc.comp hx fun _ hp ↦ hp)
+  -- the solution lies between zero and the discounted strike
+  have hbound (t : ℝ≥0) (ω : Ω) : |v t (L t ω)| ≤ K * Real.exp (|r| * T) := by
+    by_cases ht : (t : ℝ) < T
+    · have hτ : (0 : ℝ) < T - t := sub_pos.2 ht
+      rw [huf ht, abs_of_nonneg (bsPutFormula_nonneg_of_pos (Real.exp_pos _) hK hσ hτ)]
       refine (bsPutFormula_le_K_disc K r σ _ _ (Real.exp_pos _).le hK.le).trans
-        (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hK.le)
-      calc -(r * (T - s)) ≤ |r| * (T - s) := by
-            rw [← neg_mul]; exact mul_le_mul_of_nonneg_right (neg_le_abs r) hτ.le
-        _ ≤ |r| * T := mul_le_mul_of_nonneg_left (sub_le_self _ s.coe_nonneg) (abs_nonneg r))
-    (by
-      filter_upwards [hY] with ω h
-      rw [h T le_rfl]
-      have hc : Continuous fun s : ℝ≥0 ↦ Real.exp (Real.log S₀ + σ * (ν * s + B s ω)) := by
-        have := hBc ω
-        fun_prop
+        (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hK.le)
+      calc -(r * (T - t)) ≤ |r| * (T - t) := by
+            rw [← neg_mul]
+            exact mul_le_mul_of_nonneg_right (neg_le_abs r) hτ.le
+        _ ≤ |r| * T := mul_le_mul_of_nonneg_left (sub_le_self _ t.coe_nonneg) (abs_nonneg r)
+    · have h1 := le_mul_of_one_le_right hK.le (Real.one_le_exp (by positivity : 0 ≤ |r| * T))
+      have h2 := Real.exp_pos (Real.log S₀ + L t ω)
+      rw [show v t (L t ω) = max (K - Real.exp (Real.log S₀ + L t ω)) 0 from ite_eq_right ht,
+        abs_of_nonneg (le_max_right _ _)]
+      exact max_le (by linarith) (by positivity)
+  have hri (t : ℝ≥0) : IntegrableOn (fun _ ↦ r) (Ioc 0 t) timeMeasure :=
+    integrableOn_const (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top)
+  have key := HasItoDifferential.integral_discounted_eq (hB := .singleton hB) (T := T)
+    (X := fun _ : Unit ↦ L) (ρ := fun _ _ ↦ r) (fun _ ↦ hBc)
+    (fun _ ↦ .drift_add_brownian (.singleton hB) (fun _ ↦ hBc) T (r - σ ^ 2 / 2) fun _ ↦ σ)
+    .const
+    (ae_of_all _ fun _ ↦ hri T)
+    ((isOpen_lt continuous_fst continuous_const).preimage (by fun_prop)) hu
+    (ae_of_all _ fun ω t ht ↦ NNReal.coe_lt_coe.2 ht)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s hs ↦ by
+      have hs' : (s : ℝ) < T := NNReal.coe_lt_coe.2 hs
+      have h := (hv ((s : ℝ), Real.log S₀ + L s ω) hs').2.2.2
+      simp only [itoDriftND, Finset.univ_unique, Finset.sum_singleton]
+      rw [huf hs']
+      linear_combination h)
+    (ae_of_all _ fun ω ↦ by
+      have hc : Continuous fun s ↦ Real.exp (Real.log S₀ + L s ω) :=
+        (continuous_const.add (hLc ω)).rexp
       have hτ : Tendsto (fun s : ℝ≥0 ↦ (T : ℝ) - s) (𝓝[<] T) (𝓝[>] 0) := by
         refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
         · have h : Continuous fun s : ℝ≥0 ↦ (T : ℝ) - s := by fun_prop
           simpa using (h.tendsto T).mono_left nhdsWithin_le_nhds
-        · filter_upwards [self_mem_nhdsWithin] with s hs
-          exact sub_pos.mpr (NNReal.coe_lt_coe.mpr hs)
-      rw [show u ((T : ℝ), fun _ ↦ ν * T + B T ω)
-        = max (K - Real.exp (Real.log S₀ + σ * (ν * T + B T ω))) 0 from
-          ite_eq_right (lt_irrefl _)]
+        · filter_upwards [self_mem_nhdsWithin] with s hs using sub_pos.2 (NNReal.coe_lt_coe.2 hs)
+      change Tendsto (fun s : ℝ≥0 ↦ v s (L s ω)) _ (𝓝 (v T (L T ω)))
+      rw [hvT]
       refine (tendsto_bsPutFormula_payoff (r := r) hK hσ (Real.exp_pos _)
         ((hc.tendsto T).mono_left nhdsWithin_le_nhds) hτ).congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with s hs
-      rw [h s (le_of_lt hs)]
-      exact (huf (NNReal.coe_lt_coe.mpr hs)).symm)
-  have h00 : u (0, fun _ ↦ 0) = bsPutFormula K r σ S₀ T := by
-    have h : (0 : ℝ) < T := NNReal.coe_pos.mpr hT
-    change v (0, Real.log S₀ + σ * 0) = _
-    rw [huf h, mul_zero, add_zero, Real.exp_log hS₀, sub_zero]
-  rw [h00, integral_const, probReal_univ, one_smul] at key
-  rw [← key]
-  refine integral_congr_ae ?_
-  filter_upwards [hY] with ω hy
-  rw [hy T le_rfl, neg_mul]
-  simp only [u, x, v, hspot, lt_self_iff_false, ite_false]
+      filter_upwards [self_mem_nhdsWithin] with s hs using (huf (NNReal.coe_lt_coe.2 hs)).symm)
+    (fun t _ ↦ by
+      have hvt : Measurable (v t) := .ite (.const _)
+        ((measurable_bsPutFormula_spot K r σ _).comp (by fun_prop)) (by fun_prop)
+      have hBt := (hB.stronglyAdapted t).measurable
+      let : MeasurableSpace Ω := ℱ t
+      exact (hvt.comp (measurable_const.add
+        (Finset.measurable_fun_sum _ fun _ _ ↦ hBt.const_mul σ))).stronglyMeasurable)
+    (integrable_const _)
+    (ae_of_all _ fun ω t ht ↦ abs_exp_neg_driftPath_mul_le ht (hri t) (K := |r|)
+      (fun _ _ ↦ neg_abs_le r) (hbound t ω))
+  have h0 : ∫ ω, v 0 (L 0 ω) ∂μ = bsPutFormula K r σ S₀ T := by
+    have h1 : ∀ᵐ ω ∂μ, v 0 (L 0 ω) = bsPutFormula K r σ S₀ T := by
+      filter_upwards [hB.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h
+      have h2 : L 0 ω = 0 := by simp [L, h]
+      rw [huf (NNReal.coe_pos.2 hT), h2, add_zero, Real.exp_log hS₀, sub_zero]
+    rw [integral_congr_ae h1, integral_const, probReal_univ, one_smul]
+  rw [← h0]
+  refine key.symm.trans (integral_congr_ae (ae_of_all _ fun ω ↦ ?_))
+  change Real.exp (-driftPath (fun _ _ ↦ r) T ω) * v T (L T ω) = _
+  rw [driftPath_const, mul_comm (T : ℝ), hvT, hL]
 
 /-- **The one-year put at the money**: spot and strike 100, no interest, volatility 20 %. Its
 expected discounted payoff lies between 7.9 and 8. -/
-theorem one_year_put_bracket (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsFilteredPreBrownian B ℱ μ)
+theorem one_year_put_bracket (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) :
     7.9 < ∫ ω, max (100 - 100 * Real.exp (-(0.2 ^ 2 / 2) + 0.2 * B 1 ω)) 0 ∂μ ∧
       ∫ ω, max (100 - 100 * Real.exp (-(0.2 ^ 2 / 2) + 0.2 * B 1 ω)) 0 ∂μ < 8 := by
-  have h := solution_at_todays_spot h0 hB hBc (K := 100) (r := 0) (σ := 0.2) (S₀ := 100)
+  have h := solution_at_todays_spot hB hBc (K := 100) (r := 0) (σ := 0.2) (S₀ := 100)
     (by norm_num) (by norm_num) (by norm_num) (T := 1) one_pos
   simp only [NNReal.coe_one, mul_one, neg_zero, Real.exp_zero, one_mul, zero_sub] at h
   rw [← h]

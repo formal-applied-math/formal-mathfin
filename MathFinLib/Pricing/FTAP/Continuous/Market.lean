@@ -129,18 +129,24 @@ theorem isPricingMeasure_of_mem_localPricingLaws (hQ : Q ∈ M.localPricingLaws 
   obtain ⟨C, hu⟩ := hb i
   exact ⟨fun _ ↦ C, integrable_const _, hQ.1.ac.ae_le hu⟩
 
+/-- A globally equivalent pricing measure is a local pricing law, for deflated prices with càdlàg
+paths on `[0, T]`. -/
+theorem IsPricingMeasure.mem_localPricingLaws_of_isCadlag
+    (hc : ∀ i ω, IsCadlag fun t : Icc 0 T ↦ M.deflated i t ω) (hQ : M.IsPricingMeasure T Q)
+    (hq : IsEquivProbMeasure M.P Q) : Q ∈ M.localPricingLaws T := by
+  have := hq.isProb
+  exact ⟨hq, fun i ↦ ProbabilityTheory.Martingale.IsLocalMartingale
+    (martingale_interval_iff.mpr (hQ.martingale i)) (hc i)⟩
+
 variable (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))
 
 include hc
 
 /-- A globally equivalent pricing measure is a local pricing law. -/
 theorem IsPricingMeasure.mem_localPricingLaws (hQ : M.IsPricingMeasure T Q)
-    (hq : IsEquivProbMeasure M.P Q) : Q ∈ M.localPricingLaws T := by
-  have := hq.isProb
-  refine ⟨hq, fun i ↦ ?_⟩
-  exact ProbabilityTheory.Martingale.IsLocalMartingale
-    (martingale_interval_iff.mpr (hQ.martingale i))
-    fun ω ↦ (continuousOn_iff_continuous_domRestrict.mp (hc i ω)).isCadlag
+    (hq : IsEquivProbMeasure M.P Q) : Q ∈ M.localPricingLaws T :=
+  hQ.mem_localPricingLaws_of_isCadlag
+    (fun i ω ↦ (continuousOn_iff_continuous_domRestrict.mp (hc i ω)).isCadlag) hq
 
 /-- Every pricing measure has a globally equivalent local martingale extension
 with the same probabilities on events known by maturity. -/

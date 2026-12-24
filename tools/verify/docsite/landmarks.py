@@ -6,7 +6,7 @@ import json
 import tomllib
 from pathlib import Path
 
-from .. import library
+from .. import library, research_problems
 from ..decl_index import DeclIndex, IndexedDecl
 from ..landmarks import LANDMARKS, load_landmarks
 from .model import Site, decl_url, transitive_reduction
@@ -142,10 +142,14 @@ def problem_card(p: dict) -> str:
     apart as the catalogue keeps them."""
     lean = p.get("formalization", {}).get("lean_statement", {}).get("status", "")
     issue = (f' · <a href="{esc(p["issue_url"])}">discussion</a>' if p.get("issue_url") else "")
+    credit = " · ".join(
+        f'{label}: <a href="{esc(c["url"])}">{esc(c["by"])}</a>'
+        for label, c in research_problems.credit_items(p))
+    credit = f'<p class="muted">{credit}</p>' if credit else ""
     return (f'<section class="landmark" id="{esc(p["id"])}"><h2>{esc(p["id"])}: '
             f'{esc(p["title"])}</h2><p class="lm-summary">{_inline(p["statement"])}</p>'
             f'<p class="muted">Mathematical status: <strong>{esc(p["mathematical_status"].replace("_", " "))}</strong>'
-            f' · Lean statement: {esc(lean.replace("_", " ") or "none")}{issue}</p></section>')
+            f' · Lean statement: {esc(lean.replace("_", " ") or "none")}{issue}</p>{credit}</section>')
 
 
 def build_talks(site: Site, out: Path, landmarks: list[dict], nodes_json: list[dict],

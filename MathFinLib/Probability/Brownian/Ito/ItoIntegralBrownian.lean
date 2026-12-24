@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 -- `import Mathlib` + `BrownianMotion.*` come transitively through `ItoIntegralCLM`.
+public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
 public import MathFinLib.Probability.Brownian.Ito.ItoRiemannSum
@@ -53,7 +54,6 @@ device — it is exactly how the Itô integral is defined for unbounded integran
 
 ## Main definitions
 
-* `clampM`: truncation of a real to `[−M, M]`.
 * `clampPath`: the Brownian path clamped to `[−m, m]`.
 * `stepσ`: the bounded left-endpoint step process `∑_{k<n} θ(t_k) · 𝟙_{(t_k, t_{k+1}]}` of an
   adapted `θ`.
@@ -93,20 +93,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {B : ℝ≥0 → Ω → ℝ}
 
 /-! ### Truncation to `[−M, M]` -/
-
-/-- Truncation of a real to `[−M, M]`. -/
-noncomputable def clampM (M x : ℝ) : ℝ := max (-M) (min M x)
-
-@[simp] lemma clampM_abs_le {M : ℝ} (hM : 0 ≤ M) (x : ℝ) : |clampM M x| ≤ M := by
-  rw [clampM, abs_le]
-  exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
-
-/-- The clamp map `clampM M` is continuous (a composition of continuous truncations). -/
-lemma continuous_clampM (M : ℝ) : Continuous (clampM M) := by
-  unfold clampM; fun_prop
-
-/-- The clamp map `clampM M` is measurable. -/
-lemma measurable_clampM (M : ℝ) : Measurable (clampM M) := (continuous_clampM M).measurable
 
 /-- `clamp_M(B_a)` is `𝓕_a`-measurable when `B_a` is. -/
 lemma measurable_clampM_comp {a : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {M : ℝ}
@@ -202,24 +188,6 @@ omit [IsProbabilityMeasure μ] in
 /-- `B s` is in `L²(μ)` (a centered Gaussian). -/
 lemma memLp_eval (s : ℝ≥0) : MemLp (B s) 2 μ :=
   (hB.isGaussianProcess.hasGaussianLaw_eval s).memLp_two
-
-omit mΩ [IsProbabilityMeasure μ] hB in
-/-- `clamp_M(x) = x` once `|x| ≤ M`. -/
-lemma clampM_eq_self {M x : ℝ} (h : |x| ≤ M) : clampM M x = x := by
-  rw [abs_le] at h
-  rw [clampM, min_eq_right h.2, max_eq_right h.1]
-
-omit mΩ [IsProbabilityMeasure μ] hB in
-/-- `clampM` is nonexpansive toward `0`: `|clamp_M(x) − x| ≤ |x|`. -/
-lemma clampM_sub_self_abs_le {M : ℝ} (hM : 0 ≤ M) (x : ℝ) : |clampM M x - x| ≤ |x| := by
-  rw [clampM]
-  rcases le_total x (-M) with h | h
-  · rw [min_eq_right (by linarith), max_eq_left h,
-        abs_of_nonneg (by linarith), abs_of_nonpos (by linarith)]; linarith
-  · rcases le_total x M with h2 | h2
-    · rw [min_eq_right h2, max_eq_right h, sub_self, abs_zero]; exact abs_nonneg _
-    · rw [min_eq_left h2, max_eq_right (by linarith),
-          abs_of_nonpos (by linarith), abs_of_nonneg (by linarith)]; linarith
 
 omit [IsProbabilityMeasure μ] hB in
 /-- **The truncation error vanishes in `L²`.** For `X ∈ L²(μ)`,

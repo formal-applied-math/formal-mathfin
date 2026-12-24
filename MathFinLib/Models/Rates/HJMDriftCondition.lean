@@ -177,7 +177,7 @@ theorem starDrift_eq_half_sq_iff {t : ℝ≥0} {ω : Ω}
 
 /-- **The drift coefficient of the discounted bond** `½ σ*(t,T)² − α*(t,T)`: the coefficient of
 `dt` in `dZ/Z = (½σ*² − α*) dt − σ* dB` for `Z = P/B`
-(`HJMModel.IsRegular.discountedBond_dynamics`). -/
+(`HJMModel.IsRegular.hasItoDifferential_discountedBond`). -/
 noncomputable def discountedBondDrift (t T : ℝ≥0) (ω : Ω) : ℝ :=
   M.starVol t T ω ^ 2 / 2 - M.starDrift t T ω
 

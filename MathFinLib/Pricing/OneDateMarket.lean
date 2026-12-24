@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Pavel Gusev
+Authors: Raphael Coelho, Pavel Gusev, Yang Ye
 -/
 module
 
@@ -50,6 +50,7 @@ which law of `X` and which `Q` they read in it.
 
 ## Main results
 
+* `Market.isMoneyMarket_oneDate`: the market is the money market at the rate `r`.
 * `Market.dateFiltration_of_lt`, `Market.dateFiltration_of_not_lt`: the information is trivial
   before `τ` and complete from `τ` on.
 * `Market.asset_revealed_eq_asset_oneDate`: up to `τ`, the market that reveals `e^{−rτ} X` at the
@@ -139,9 +140,14 @@ variable (P : Measure Ω) {X : Ω → ℝ} (hX : Measurable X) (s₀ r : ℝ) (�
 theorem asset_oneDate_self (ω : Ω) : (oneDate P hX s₀ r τ).asset () τ ω = X ω := by
   simp [oneDate]
 
+/-- The one-date market is the money market at the rate `r`: the numéraire is the bank account
+`e^{rt}`. -/
+theorem isMoneyMarket_oneDate : (oneDate P hX s₀ r τ).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- The deflator of the one-date market at `τ` is the discount `e^{−rτ}`. -/
 theorem deflator_oneDate (ω : Ω) : (oneDate P hX s₀ r τ).deflator τ ω = Real.exp (-r * τ) :=
-  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ τ ω
+  Market.deflator_of_numeraire_exp (isMoneyMarket_oneDate P hX s₀ r τ) τ ω
 
 /-- The deflated asset of the one-date market before the date `τ` is the quote `s₀`. -/
 theorem deflated_oneDate_of_lt (i : Unit) {t : ℝ≥0} (h : t < τ) (ω : Ω) :
@@ -201,7 +207,7 @@ theorem price_pay_oneDate (Q : Measure Ω) {a : Payoff Unit} {g : ℝ → ℝ}
     (ha : ∀ s : Scenario Unit, a.eval s = g (s () τ)) :
     (oneDate P hX s₀ r τ).price Q (.pay τ a) =
       ∫ ω, Real.exp (-r * τ) * g (X ω) ∂Q := by
-  rw [price_pay_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩, integral_const_mul]
+  rw [price_pay_of_numeraire_exp (isMoneyMarket_oneDate P hX s₀ r τ), integral_const_mul]
   simp only [ha, scenarioAt, asset_oneDate_self]
 
 /-- **The claim paying the asset at `τ`** is worth the discounted expectation `𝔼_Q[e^{−rτ} X]`,

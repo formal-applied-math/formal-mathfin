@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -35,6 +35,9 @@ predictable and equals `Y` on the good paths.
 * `MathFinLib.FilteredIto.exists_predictable_modification`: an adapted process with almost surely
   continuous paths on `[0, T]` has a predictable modification, indistinguishable on `[0, T]`.
 * `MathFinLib.FilteredIto.IsStronglyPredictable.stronglyAdapted`: a predictable process is adapted.
+* `MathFinLib.FilteredIto.IsStronglyPredictable.measurable_path`: its paths are measurable.
+* `MathFinLib.FilteredIto.isStronglyPredictable_comp`: a measurable function of time and of a
+  continuous adapted process is predictable.
 
 ## References
 
@@ -48,7 +51,7 @@ predictable process, modification, left-continuous process, adapted process, MSC
 
 @[expose] public section
 
-open MeasureTheory Filter Topology Set
+open MeasureTheory Filter Topology TopologicalSpace Set
 open scoped NNReal
 
 namespace MathFinLib.FilteredIto
@@ -58,6 +61,35 @@ theorem IsStronglyPredictable.stronglyAdapted {Ω : Type*} {mΩ : MeasurableSpac
     {ℱ : Filtration ℝ≥0 mΩ} {u : ℝ≥0 → Ω → ℝ} (h : IsStronglyPredictable ℱ u) :
     StronglyAdapted ℱ u :=
   h.isStronglyProgressive.stronglyAdapted
+
+/-- Each path of a predictable process is a measurable function of time. -/
+theorem IsStronglyPredictable.measurable_path {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {u : ℝ≥0 → Ω → ℝ} (h : IsStronglyPredictable ℱ u) (ω : Ω) :
+    Measurable fun t ↦ u t ω :=
+  ((h.mono ℱ.predictable_le_prod).comp_measurable measurable_prodMk_right).measurable
+
+/-- A jointly measurable function of time and of a predictable process is predictable. -/
+theorem IsStronglyPredictable.comp_time {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {E : Type*} [TopologicalSpace E]
+    [TopologicalSpace.PseudoMetrizableSpace E] [MeasurableSpace E] [BorelSpace E] {E' : Type*}
+    [TopologicalSpace E'] [TopologicalSpace.PseudoMetrizableSpace E'] [MeasurableSpace E']
+    [OpensMeasurableSpace E'] [SecondCountableTopology E']
+    {u : ℝ≥0 → Ω → E} (hu : IsStronglyPredictable ℱ u) {f : ℝ≥0 → E → E'}
+    (hf : Measurable (Function.uncurry f)) : IsStronglyPredictable ℱ fun t ω ↦ f t (u t ω) := by
+  have ht : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ t :=
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
+      fun _ _ ↦ continuous_id.continuousWithinAt
+  exact (hf.comp (ht.measurable.prodMk hu.measurable)).stronglyMeasurable
+
+/-- A jointly measurable function of time and of a continuous adapted process is predictable. -/
+theorem isStronglyPredictable_comp {Ω E F : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} [TopologicalSpace E] [PseudoMetrizableSpace E] [MeasurableSpace E]
+    [BorelSpace E] [TopologicalSpace F] [PseudoMetrizableSpace F] [SecondCountableTopology F]
+    [MeasurableSpace F] [OpensMeasurableSpace F] {f : ℝ≥0 → E → F}
+    (hf : Measurable (Function.uncurry f)) {X : ℝ≥0 → Ω → E} (hX : StronglyAdapted ℱ X)
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) : IsStronglyPredictable ℱ fun t ω ↦ f t (X t ω) :=
+  IsStronglyPredictable.comp_time (StronglyAdapted.isStronglyPredictable_of_leftContinuous hX
+    fun ω _ ↦ (hXc ω).continuousWithinAt) hf
 
 /-- The largest point of the grid `{k / (n + 1)}` strictly below `t`, and `0` at `t = 0`. -/
 noncomputable def gridPoint (n : ℕ) (t : ℝ≥0) : ℝ≥0 :=

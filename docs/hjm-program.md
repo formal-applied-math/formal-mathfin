@@ -121,8 +121,9 @@ once for any continuous linear map, and each integral is an instance.
 * `HJMModel.IsRegular` (`Models/Rates/HJMBondDynamics.lean`): the forward curve continuous in
   `(t,u)` and the Brownian paths continuous, a deterministic initial curve, `α*(·,T)` and
   `σ*(·,T)` continuous and adapted, and the integrability conditions of stochastic Fubini.
-  Under it, `IsRegular.log_bond_eq`, `IsRegular.bond_dynamics` and
-  `IsRegular.discountedBond_dynamics` give steps 1 to 3 for all `t ≤ T` at once. Ho–Lee
+  Under it, `IsRegular.hasItoDifferential_log_bond`, `IsRegular.hasItoDifferential_bond` and
+  `IsRegular.hasItoDifferential_discountedBond` give steps 1 to 3 as Itô differentials on `[0, T]`,
+  and `IsRegular.hasItoDifferential_bankAccount` the bank account. Ho–Lee
   (`hoLee_isRegular`) and volatility `σ e^{-κ(u-t)}` (`expVol_isRegular`) are instances. Corpus
   entries `mf-hjm-log-bond-process` and `mf-hjm-bond-dynamics`.
 * `IsRegular.isLocalMartingale_discountedBond_iff` (`Models/Rates/HJMDiscountedBond.lean`): step 4
@@ -133,8 +134,9 @@ once for any continuous linear map, and each integral is an instance.
 * `IsRegular.martingale_discountedBond` and `Contracts.value_fixedFlows_hjm_of_boundedVol`: under
   the drift condition and a bounded integrated volatility the discounted bond is a martingale and
   the initial curve prices fixed cash flows.
-* `IsRegular.bondMarket`, `IsRegular.bondItoMarket` and `IsRegular.isPricingMeasure_bondMarket`
-  (`Models/Rates/HJMTrading.lean`): the bond and the bank account as a market.
+* `IsRegular.bondMarket` and `IsRegular.isPricingMeasure_bondMarket`
+  (`Models/Rates/HJMTrading.lean`): the bond and the bank account as a market. Constant holdings are
+  self-financing in it (`IsRegular.isSelfFinancing_const`).
   `hoLee_bond_financed` gives the mean and variance of a financed bond position. Corpus entries
   `mf-hjm-bond-market-pricing-measure` and `mf-hjm-holee-bond-financed`.
 

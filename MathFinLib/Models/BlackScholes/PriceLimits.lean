@@ -101,7 +101,7 @@ private lemma tendsto_bsd_S_atTop {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
       (Filter.Tendsto.atTop_div_const hστ (hmap ((r - σ ^ 2 / 2) * τ)))
 
 /-- Both `d₁` and `d₂` tend to `−∞` as the spot tends to `0⁺`. -/
-private lemma tendsto_bsd_S_atBot {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
+lemma tendsto_bsd_S_atBot {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ)
     {τ : ℝ} (hτ : 0 < τ) :
     Tendsto (fun S : ℝ ↦ bsd1 S K r σ τ) (𝓝[>] (0 : ℝ)) atBot ∧
       Tendsto (fun S : ℝ ↦ bsd2 S K r σ τ) (𝓝[>] (0 : ℝ)) atBot := by

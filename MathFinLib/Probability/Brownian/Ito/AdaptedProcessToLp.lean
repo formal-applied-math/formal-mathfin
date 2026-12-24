@@ -48,8 +48,6 @@ formable for a bounded adapted continuous `θ`.
 * `isStronglyPredictable_deterministic`, `isStronglyPredictable_const`,
   `isStronglyPredictable_time`: a continuous function of time alone, a constant, and time itself
   are predictable.
-* `isStronglyPredictable_comp_path`: a Borel function of time and a continuous adapted path is
-  predictable.
 * `memLp_uncurry_of_bdd_adapted_cont`, `memLp_uncurry_of_bdd_predictable`: such a process, and
   any bounded predictable one, is in `L²` over `trimMeasureT T`.
 * `processToLp_coeFn`, `processToLpPredictable_coeFn`: the realization agrees with the process
@@ -106,15 +104,6 @@ theorem isStronglyPredictable_const (hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
 theorem isStronglyPredictable_time (hBmeas : ∀ t, Measurable (B t)) :
     IsStronglyPredictable (natFiltration hBmeas) fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ) :=
   isStronglyPredictable_deterministic hBmeas NNReal.continuous_coe
-
-/-- **A Borel function of time and a continuous adapted path is predictable.** -/
-theorem isStronglyPredictable_comp_path (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {h : ℝ → ℝ → ℝ}
-    (hh : Measurable fun p : ℝ × ℝ ↦ h p.1 p.2) :
-    IsStronglyPredictable (natFiltration hBmeas) fun (s : ℝ≥0) ω ↦ h s (B s ω) :=
-  (hh.comp (StronglyMeasurable.prodMk (isStronglyPredictable_time hBmeas)
-    (isStronglyPredictable_of_bdd_adapted_cont hBmeas (stronglyAdapted_natFiltration hBmeas)
-      hBcont)).measurable).stronglyMeasurable
 
 /-- **A bounded adapted continuous process is `L²` over `trimMeasureT T`.** It is predictable
 (`isStronglyPredictable_of_bdd_adapted_cont`) and bounded, and `trimMeasureT T` is a finite
@@ -199,20 +188,5 @@ theorem processToLpPredictable_ae_slice (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
   Measure.ae_ae_of_ae_prod
     ((Measure.measurePreserving_swap (μ := μ) (ν := timeMeasureT T)).quasiMeasurePreserving.ae
       (ae_eq_of_ae_eq_trim (processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd)))
-
-/-- **The predictable realization is odd.** The realization of `σ'` with `σ' = −σ` is the negative
-of the realization of `σ`. -/
-theorem processToLpPredictable_neg (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {σ σ' : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) σ)
-    (hpred' : IsStronglyPredictable (natFiltration hBmeas) σ') {C C' : ℝ}
-    (hbdd : ∀ t ω, |σ t ω| ≤ C) (hbdd' : ∀ t ω, |σ' t ω| ≤ C') (h : ∀ t ω, σ' t ω = -σ t ω) :
-    processToLpPredictable (μ := μ) T hBmeas hpred' hbdd'
-      = -processToLpPredictable (μ := μ) T hBmeas hpred hbdd := by
-  refine Lp.ext ?_
-  filter_upwards [processToLpPredictable_coeFn (μ := μ) T hBmeas hpred' hbdd',
-    processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd,
-    Lp.coeFn_neg (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)] with z h1 h2 h3
-  rw [h1, h3, Pi.neg_apply, h2]
-  exact h z.1 z.2
 
 end MathFinLib

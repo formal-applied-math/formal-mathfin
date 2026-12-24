@@ -29,10 +29,10 @@ second derivative `d²/dy² [c / (1+y)^n] = n · (n+1) · c / (1+y)^{n+2}`,
 obtained by applying `hasDerivAt_coupon_term` from `DurationSensitivity` a
 second time.
 
-## Why this is "first principles"
+## Relation to duration
 
-Pre-existing `Models.Rates.MacaulayModified` defines duration numerators
-algebraically. `Models.Rates.DurationSensitivity` (phase 21) derives
+`Models.Rates.MacaulayModified` defines duration numerators
+algebraically. `Models.Rates.DurationSensitivity` derives
 `dP/dy = −ModNum`. This file completes the discrete yield-Taylor expansion
 by deriving `d²P/dy² = ConvNum` — i.e., bond convexity is *literally* the
 second derivative of price, not a separately-defined moment.

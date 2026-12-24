@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -31,6 +31,8 @@ checked by `norm_num`.
 6. Two calls struck at `100`, paying at six months and at one year, are financed by the sum of
    their values and one admissible gain. Between the two dates the account is the discounted
    first payoff plus the discounted value of the second call.
+7. The same stock with its drift equal to the rate `5%` is a stock-price model under its own law, so
+   its calls have an implied volatility at all large strikes, and there it is the volatility `20%`.
 
 ## What the library supplies
 
@@ -262,5 +264,24 @@ theorem sampleMarket_two_calls_funded :
     + _ * ∑ i ∈ (Finset.range 2).filter (fun i ↦ t.val < date i), _ = _
   rw [hp, hf, Finset.sum_singleton]
   rfl
+
+/-- **The wing of the sample market is flat.** With the drift equal to the rate `5%`, the sample
+stock is priced by its own law. Its calls of a maturity `T > 0` have an implied volatility at all
+large strikes, and every such implied volatility is `20%` from some strike on. -/
+theorem riskNeutralMarket_wing_flat {T : ℝ≥0} (hT : 0 < T) :
+    (∃ I, (market gaussianLimit measurable_brownian 100 0.05 0.05 0.2).IsLargeStrikeImpliedVol
+      gaussianLimit 0.05 T I) ∧
+    ∀ I, (market gaussianLimit measurable_brownian 100 0.05 0.05 0.2).IsLargeStrikeImpliedVol
+      gaussianLimit 0.05 T I → ∀ᶠ K in Filter.atTop, I K = 0.2 := by
+  have h := isStockPriceModel_market (r := 0.05) isBrownianReal_brownian.toIsPreBrownianReal
+    measurable_brownian (S_0 := 100) (σ := 0.2) (by norm_num) (by norm_num)
+  refine ⟨h.exists_isLargeStrikeImpliedVol hT, fun I hI ↦
+    hI.eventuallyEq hT (h.price_pay_obs_pos T) ?_⟩
+  filter_upwards [Filter.eventually_gt_atTop 0] with K hK
+  refine ⟨by norm_num, ?_⟩
+  rw [h.price_pay_obs]
+  exact (price_europeanCall_of_isPricingMeasure isBrownianReal_brownian.toIsPreBrownianReal
+    measurable_brownian continuous_brownian (by norm_num) hK (by norm_num) hT
+    (h.isPricingMeasure T)).symm
 
 end MathFinLibExamples.BlackScholesMarket

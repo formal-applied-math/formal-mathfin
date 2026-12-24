@@ -25,11 +25,14 @@ then for the local integral.
 
 ## Main results
 
-* `PathwiseSquareIntegrable.const_mul`: a multiple of an integrand is an integrand.
+* `PathwiseSquareIntegrable.add`, `PathwiseSquareIntegrable.sub`,
+  `PathwiseSquareIntegrable.const_mul`: sums, differences and multiples of integrands are
+  integrands.
 * `localItoMod_linearCombination`: if `χ = a σ + b ψ` almost everywhere, then almost surely the
   integral of `χ` is the same combination of the integrals of `σ` and `ψ`, at all times at once.
-* `localItoMod_const_mul`, `localItoMod_congr`: the special cases of a constant factor and of equal
-  integrands.
+* `localItoMod_add`, `localItoMod_sub`, `localItoMod_const_mul`, `localItoMod_congr`: the special
+  cases of a sum, of a difference, of a constant factor and of equal integrands.
+* `localItoMod_finsetSum`: the integral of a finite sum of integrands is the sum of the integrals.
 * `itoContinuousMod_linearCombination`, `itoContinuousMod_smul_ae`: linearity in the kernel of the
   `L²` integral with continuous paths.
 * `itoContinuousMod_correlated`, `localItoMod_correlated`: the two integrals against the correlated
@@ -65,6 +68,20 @@ lemma PathwiseSquareIntegrable.memLp (hσ : PathwiseSquareIntegrable ℱ T σ) (
     MemLp (fun s ↦ σ s ω) 2 (timeMeasureT T) :=
   (memLp_two_iff_integrable_sq ((hσ.predictable.mono ℱ.predictable_le_prod).comp_measurable
     measurable_prodMk_right).aestronglyMeasurable).mpr (hσ.integrable_sq ω)
+
+/-- The difference of two integrands is an integrand. -/
+theorem PathwiseSquareIntegrable.sub (hσ : PathwiseSquareIntegrable ℱ T σ)
+    (hψ : PathwiseSquareIntegrable ℱ T ψ) :
+    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω - ψ s ω where
+  predictable := StronglyMeasurable.sub hσ.predictable hψ.predictable
+  integrable_sq ω := ((hσ.memLp ω).sub (hψ.memLp ω)).integrable_sq
+
+/-- The sum of two integrands is an integrand. -/
+theorem PathwiseSquareIntegrable.add (hσ : PathwiseSquareIntegrable ℱ T σ)
+    (hψ : PathwiseSquareIntegrable ℱ T ψ) :
+    PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω + ψ s ω where
+  predictable := StronglyMeasurable.add hσ.predictable hψ.predictable
+  integrable_sq ω := ((hσ.memLp ω).add (hψ.memLp ω)).integrable_sq
 
 /-- A multiple of an integrand is an integrand. -/
 theorem PathwiseSquareIntegrable.const_mul (a : ℝ) (hσ : PathwiseSquareIntegrable ℱ T σ) :
@@ -136,7 +153,7 @@ theorem localItoMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
       obtain ⟨hs, hp, hc⟩ : p.1 ≤ energyStop T σ n p.2 ∧ p.1 ≤ energyStop T ψ n p.2 ∧
         p.1 ≤ energyStop T χ n p.2 := by simpa only [le_min_iff] using hle
       rw [h₄, Pi.add_apply, h₅, h₆, Pi.smul_apply, Pi.smul_apply, h₁, h₂, h₃]
-      simpa [energyTrunc, stochInterval, hs, hp, hc, Function.uncurry] using h₀
+      simpa [energyTrunc_apply, hs, hp, hc, Function.uncurry] using h₀
     filter_upwards [continuousMod_eq_until hB hBc hρ hKer,
       itoContinuousMod_linearCombination hB hBc a b (energyKernel (μ := μ) hσ n)
         (energyKernel (μ := μ) hψ n)] with ω h₁ h₂ t ht hs hp hc
@@ -150,6 +167,26 @@ theorem localItoMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
   have hp := le_energyStop_of_lt hψ n ht (hn.2.1.trans_lt (lt_add_one _))
   have hc := le_energyStop_of_lt hχ n ht (hn.2.2.trans_lt (lt_add_one _))
   rw [h₁ n t ht hs, h₂ n t ht hp, h₃ n t ht hc, h₄ n t ht hs hp hc]
+
+/-- The local Itô integral of a difference is the difference of the integrals. -/
+theorem localItoMod_sub (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
+    (hψ : PathwiseSquareIntegrable ℱ T ψ)
+    (hsub : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω - ψ s ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hsub t ω = localItoMod hB hσ t ω - localItoMod hB hψ t ω := by
+  filter_upwards [localItoMod_linearCombination hB hBc hσ hψ hsub 1 (-1)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)] with ω h t ht
+  rw [h t ht]
+  ring
+
+/-- The local Itô integral of a sum is the sum of the integrals. -/
+theorem localItoMod_add (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
+    (hψ : PathwiseSquareIntegrable ℱ T ψ)
+    (hadd : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω + ψ s ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hadd t ω = localItoMod hB hσ t ω + localItoMod hB hψ t ω := by
+  simpa only [one_mul] using localItoMod_linearCombination hB hBc hσ hψ hadd 1 1
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)
 
 /-- The local Itô integral is homogeneous. -/
 theorem localItoMod_const_mul (hB : IsFilteredPreBrownian B ℱ μ)
@@ -171,6 +208,31 @@ theorem localItoMod_congr (hB : IsFilteredPreBrownian B ℱ μ)
     (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs]; ring)] with ω h t ht
   rw [h t ht]
   ring
+
+/-- The integral of a finite sum of integrands is the sum of the integrals. -/
+theorem localItoMod_finsetSum {W : ℝ≥0 → Ω → ℝ}
+    (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω) {K : Type*}
+    (S : Finset K) {ψ : K → ℝ≥0 → Ω → ℝ} (hψ : ∀ k, PathwiseSquareIntegrable ℱ T (ψ k))
+    {χ : ℝ≥0 → Ω → ℝ} (hχ : PathwiseSquareIntegrable ℱ T χ)
+    (h : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, χ s ω = ∑ k ∈ S, ψ k s ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hW hχ t ω = ∑ k ∈ S, localItoMod hW (hψ k) t ω := by
+  classical
+  induction S using Finset.induction_on generalizing χ with
+  | empty =>
+    filter_upwards [localItoMod_linearCombination hW hWc hχ hχ hχ 0 0
+      (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs]; simp)] with ω h1 t ht
+    rw [h1 t ht]
+    simp
+  | insert k S hk ih =>
+    have hsum : PathwiseSquareIntegrable ℱ T fun s ω ↦ ∑ k ∈ S, ψ k s ω :=
+      ⟨Finset.stronglyMeasurable_fun_sum _ fun k _ ↦ (hψ k).predictable,
+        fun ω ↦ (memLp_finsetSum _ fun k _ ↦ (hψ k).memLp ω).integrable_sq⟩
+    filter_upwards [ih hsum (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl),
+      localItoMod_linearCombination hW hWc (hψ k) hsum hχ 1 1
+        (h.mono fun ω hω ↦ hω.mono fun s hs ↦ by rw [hs, Finset.sum_insert hk]; ring)]
+      with ω h1 h2 t ht
+    rw [h2 t ht, h1 t ht, Finset.sum_insert hk]
+    ring
 
 end Linear
 

@@ -36,9 +36,10 @@ the one-period market.
 
 ## Scope
 
-Finite Ω, one scalar discounted asset, finite horizon `T`. The general-Ω DMW
-theorem (which needs L⁰-closedness under no arbitrage and measurable selection)
-and the `d`-asset generalisation are out of scope here.
+Finite Ω, one scalar discounted asset, finite horizon `T`. The theorem for finitely many assets on
+a general space is `noArbitrage_iff_exists_isEMM` (`Pricing/FTAP/DalangMortonWillinger.lean`).
+Without arbitrage the terminal gains there are closed under almost sure limits
+(`predictablyReplicates_zero_of_tendsto`, `Pricing/FTAP/GeneralSuperhedging.lean`).
 
 ## Relation to the other EMM notions
 

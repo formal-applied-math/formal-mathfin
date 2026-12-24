@@ -47,10 +47,10 @@
     {
       "id": "mf-compound-poisson-mgf",
       "name": "Compound-Poisson Aggregate-Loss MGF",
-      "description": "For iid claim sizes Xᵢ, the MGF of the n-claim sum ∑_{i<n} Xᵢ, integrated against the Poisson(λ) law of n, equals exp(λ(M_X(t) − 1)). This is the compound-Poisson aggregate-loss MGF in mixture form: the claim count enters as the Poisson weights, not as a random variable N independent of the claims.",
+      "description": "For a Poisson(Λ) claim count N independent of i.i.d. claim sizes Xᵢ with E[exp(tX₀)] finite, the aggregate loss S = ∑_{i<N} Xᵢ has moment generating function E[exp(tS)] = exp(Λ(M_X(t) − 1)), where M_X(t) = E[exp(tX₀)].",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMGF\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib\n\n/-- **Compound-Poisson aggregate-loss MGF.** For a Poisson claim count `N ∼ Poisson(λ)` and\ni.i.d. claim sizes `Xᵢ`, integrating the `n`-claim aggregate MGF against the Poisson law gives\n`exp(λ·(M_X(t) − 1))` — the Poisson PGF evaluated at the common claim MGF. Re-exports\n`MathFinLib.compoundPoisson_mgf`. -/\ntheorem compound_poisson_mgf\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    (lam : ℝ≥0) (t : ℝ) (X : ℕ → Ω → ℝ)\n    (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) :\n    ∫ n, mgf (fun ω => ∑ i ∈ Finset.range n, X i ω) μ t ∂(poissonMeasure lam)\n      = Real.exp ((lam : ℝ) * (mgf (X 0) μ t - 1)) :=\n  MathFinLib.compoundPoisson_mgf lam t X hindep hident\n"
+        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMGF\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\n/-- **Compound-Poisson aggregate-loss MGF.** For a claim count `N ∼ Poisson(Λ)` independent of\ni.i.d. claim sizes `Xᵢ` with `E[exp(t X₀)] < ∞`, the aggregate loss `S = ∑_{i<N} Xᵢ` has\n`E[exp(t S)] = exp(Λ (M_X(t) − 1))`. -/\ntheorem compound_poisson_mgf {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} (Λ : ℝ≥0) (t : ℝ)\n    {N : Ω → ℕ} (X : ℕ → Ω → ℝ) (hN : HasLaw N (poissonMeasure Λ) μ) (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ) (hNX : IndepFun N (fun ω i ↦ X i ω) μ)\n    (hint : Integrable (fun ω ↦ Real.exp (t * X 0 ω)) μ) :\n    mgf (compoundSum N X) μ t = Real.exp (Λ * (mgf (X 0) μ t - 1)) :=\n  compoundPoisson_mgf_of_indepFun Λ t X hN hindep hident hNX hint"
       },
       "metadata": {
         "chapter": 11,
@@ -58,7 +58,7 @@
         "citations": [],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: n-claim iid-sum MGF (iIndepFun.mgf_sum) composed with the Poisson pgf (integral_pow_poissonMeasure). Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. compoundPoisson_mgf_of_indepFun in MathFinLib/Probability/Jumps/CompoundPoissonMGF.lean: the count is integrated out by the independence lemma, the n-claim sum has MGF M_X(t)^n (iIndepFun.mgf_sum), and the Poisson probability generating function is evaluated at M_X(t) (integral_pow_poissonMeasure). Finiteness of E[exp(tX₀)] is a hypothesis: without it the Bochner integral is 0. Axioms-clean."
       }
     },
     {
@@ -259,7 +259,7 @@
         ],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Insurance/ActuarialInsurance.lean (magistral-drafted statement, leanstral proof, human-refined at review). Each principle carries its own named bound (expectedValuePremium_ge_mean, variancePremium_ge_mean, stdDevPremium_ge_mean — one-term mul_nonneg certificates); premium_ge_mean bundles them. Re-export from MathFinLib. Axioms-clean. Introduces definitions: expectedValuePremium, variancePremium, stdDevPremium (new-defs review class). The expected-value loading has a separate contract bridge, expectedValuePremium_eq_value_scale. The variance and standard-deviation rules depend on the corresponding loss moments.",
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/ActuarialInsurance.lean. Each principle carries its own named bound (expectedValuePremium_ge_mean, variancePremium_ge_mean, stdDevPremium_ge_mean — one-term mul_nonneg certificates); premium_ge_mean bundles them. Re-export from MathFinLib. Axioms-clean. Introduces definitions: expectedValuePremium, variancePremium, stdDevPremium (new-defs review class). The expected-value loading has a separate contract bridge, expectedValuePremium_eq_value_scale. The variance and standard-deviation rules depend on the corresponding loss moments.",
         "provenance": {
           "statement_source": "magistral-autoform",
           "statement_model": "magistral-medium",
@@ -345,7 +345,7 @@
       "id": "mf-esscher-premium-pricing-measure-iff",
       "name": "An Esscher Tilt Prices the Insured Market Exactly When Its Premium Is the Market Quote",
       "domain": "mathematical_finance",
-      "description": "Let X be a measurable loss under a probability measure P, T > 0 a date, and h, h' two Esscher parameters with e^(h'X) and X e^(h'X) integrable. In the insured market of parameter h (insuredMarket: the one-date market with the unit numeraire in which the loss is quoted at its Esscher premium for h until T and equals X at T), the Esscher tilt of P with parameter h' is a pricing measure (Market.IsPricingMeasure at T) if and only if the Esscher premium for h' equals the Esscher premium for h. So the pricing measure fixes the premium, not the parameter. No integrability is assumed for h: when E[e^(hX)] or E[X e^(hX)] is not finite, the quote is the Bochner integral's junk value, and the statement is about that number. Strict monotonicity of the premium in the parameter, which would give h' = h for a non-degenerate loss, is not proved.",
+      "description": "Let X be a measurable loss under a probability measure P, T > 0 a date, and h, h' two Esscher parameters with e^(h'X) and X e^(h'X) integrable. In the insured market of parameter h (insuredMarket: the one-date market with the unit numeraire in which the loss is quoted at its Esscher premium for h until T and equals X at T), the Esscher tilt of P with parameter h' is a pricing measure (Market.IsPricingMeasure at T) if and only if the Esscher premium for h' equals the Esscher premium for h. So the pricing measure fixes the premium. No integrability is assumed for h: when E[e^(hX)] or E[X e^(hX)] is not finite, the quote is the Bochner integral's junk value, and the statement is about that number. That h' = h follows for a loss that is not almost surely constant, with h and h' in the interior of the exponential-moment interval, is a separate library theorem not restated here.",
       "code": {
         "lean": "import MathFinLib.Insurance.EsscherPremium\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The `h'`-Esscher tilt prices the insured market of parameter `h` exactly when the premiums\nagree. -/\ntheorem esscher_tilt_prices_insured_market_iff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : Measurable X) {h h' : ℝ} {T : ℝ≥0} (hT : 0 < T)\n    (hexp : Integrable (fun ω ↦ Real.exp (h' * X ω)) P)\n    (hXexp : Integrable (fun ω ↦ X ω * Real.exp (h' * X ω)) P) :\n    (insuredMarket P hX h T).IsPricingMeasure T (P.tilted fun ω ↦ h' * X ω)\n      ↔ esscherPremium P X h' = esscherPremium P X h :=\n  isPricingMeasure_insuredMarket_tilted_iff hX hT hexp hXexp\n"
       },
@@ -361,7 +361,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. isPricingMeasure_insuredMarket_tilted_iff in MathFinLib/Insurance/EsscherPremium.lean: the forward direction is Market.integral_eq_of_isPricingMeasure_oneDate (MathFinLib/Pricing/OneDateMarket.lean), where the martingale property of the deflated asset between 0 and T keeps its mean (Martingale.setIntegral_eq), combined with the mean of X under the tilt being the premium (integral_tilted_eq_esscherPremium); the converse is Market.isPricingMeasure_oneDate. SCOPE: the hypothesis T > 0 is needed (at T = 0 the quote is never read); uniqueness of the parameter (strict monotonicity of the premium in h) is not proved; the insured market quotes the loss at the Esscher premium by construction and has no dynamics before T. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. isPricingMeasure_insuredMarket_tilted_iff in MathFinLib/Insurance/EsscherPremium.lean: the forward direction is Market.integral_eq_of_isPricingMeasure_oneDate (MathFinLib/Pricing/OneDateMarket.lean), where the martingale property of the deflated asset between 0 and T keeps its mean (Martingale.setIntegral_eq), combined with the mean of X under the tilt being the premium (integral_tilted_eq_esscherPremium); the converse is Market.isPricingMeasure_oneDate. SCOPE: the hypothesis T > 0 is needed (at T = 0 the quote is never read); uniqueness of the parameter is not restated here (it is isPricingMeasure_insuredMarket_tilted_iff_eq, through esscherPremium_strictMonoOn, for a loss that is not almost surely constant and parameters in the interior of the exponential-moment interval); the insured market quotes the loss at the Esscher premium by construction and has no dynamics before T. Axioms-clean."
       }
     },
     {
@@ -685,7 +685,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: tendsto_value_lifeAnnuityFlows and tendsto_value_termInsurance in MathFinLib/Insurance/AnnuityValue.lean, the limits of Contract.value of the finite schedules; the identity of the limits is wholeLife_epv_eq (thm:life-insurance-epv), from wholeLife_add_endowment_eq_annuityDue in MathFinLib/Insurance/Insurance.lean (#510, #520). Contracts are finite schedules, so the whole-life contract appears as the limit of the term contracts."
+        "formalization_scope": "Full formal proof of the statement as written: tendsto_value_lifeAnnuityFlows and tendsto_value_termInsurance in MathFinLib/Insurance/AnnuityValue.lean, the limits of Contract.value of the finite schedules; the identity of the limits is wholeLife_epv_eq (thm:life-insurance-epv), from wholeLife_add_endowment_eq_annuityDue in MathFinLib/Insurance/Insurance.lean. Contracts are finite schedules, so the whole-life contract appears as the limit of the term contracts."
       }
     },
     {
@@ -734,7 +734,7 @@
       "id": "mf-thiele-reserve-ode",
       "name": "Thiele's Differential Equation for the Prospective Reserve",
       "domain": "mathematical_finance",
-      "description": "Let delta (force of interest), mu (force of mortality), prem (premium rate) and b (death benefit) be continuous on [0, T] with T > 0, and g a terminal payment. The prospective reserve V(t) = integral_t^T F(t, s) (mu(s) b(s) - prem(s)) ds + F(t, T) g, with F(t, s) = exp(-integral_t^s delta) * hazardSurvival mu s / hazardSurvival mu t the discount at delta times the survival factor from t to s under the force mu (a probability when mu ≥ 0) (thieleReserve, thieleFactor), is differentiable at every t in (0, T) with V'(t) = (delta(t) + mu(t)) V(t) + prem(t) - mu(t) b(t). Only the differential equation is proved; the discrete one-step recursion for the reserve is not.",
+      "description": "Let delta (force of interest), mu (force of mortality), prem (premium rate) and b (death benefit) be continuous on [0, T] with T > 0, and g a terminal payment. The prospective reserve V(t) = integral_t^T F(t, s) (mu(s) b(s) - prem(s)) ds + F(t, T) g, with F(t, s) = exp(-integral_t^s delta) * hazardSurvival mu s / hazardSurvival mu t the discount at delta times the survival factor from t to s under the force mu (a probability when mu ≥ 0) (thieleReserve, thieleFactor), is differentiable at every t in (0, T) with V'(t) = (delta(t) + mu(t)) V(t) + prem(t) - mu(t) b(t). This entry states the differential equation; the discrete one-step recursion for the reserve is mf-net-reserve-recursion.",
       "code": {
         "lean": "import MathFinLib.Insurance.Mortality\n\nopen MathFinLib\n\n/-- Thiele's differential equation for the prospective reserve. -/\ntheorem thiele_reserve_ode (δ μ prem b : ℝ → ℝ) (g T : ℝ) (hT : 0 < T)\n    (hδ : ContinuousOn δ (Set.Icc 0 T)) (hμ : ContinuousOn μ (Set.Icc 0 T))\n    (hprem : ContinuousOn prem (Set.Icc 0 T)) (hb : ContinuousOn b (Set.Icc 0 T))\n    (t : ℝ) (ht0 : 0 < t) (htT : t < T) :\n    HasDerivAt (thieleReserve δ μ prem b g T)\n      ((δ t + μ t) * thieleReserve δ μ prem b g T t + prem t - μ t * b t) t :=\n  hasDerivAt_thieleReserve δ μ prem b g T hT hδ hμ hprem hb t ht0 htT\n"
       },
@@ -748,7 +748,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFinLib/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of hazardSurvival mu as the credit survival curve of MathFinLib/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion V_t = v q b + v p V_{t+1} - pi is not proved here. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFinLib/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of hazardSurvival mu as the credit survival curve of MathFinLib/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion is mf-net-reserve-recursion. Axioms-clean."
       }
     },
     {
@@ -922,7 +922,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a martingale for the increment filtration (martingale_exp_sub_of_indep_increments), Doob's maximal inequality bounds the probability of reaching 1, and ruin is the increasing union of the bounded events. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
+        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a supermartingale for the increment filtration (lundbergExp_supermartingale; a martingale at an adjustment coefficient, lundbergExp_martingale), and the exponential ruin bound (measure_exists_neg_le_exp, mf-exponential-ruin-bound) applies at the times ℕ, where every path is right-continuous. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
       }
     },
     {
@@ -931,7 +931,7 @@
       "description": "For a Poisson process N of rate λ > 0, let Tₖ be its successive waiting times. Suppose the nonnegative claims Xₖ are i.i.d. and the claim sequence is independent of the count path. If c > 0 and R > 0 solves λ(E[exp(R X₀)] − 1) = cR, the probability that u + Σ_{k<n}(c Tₖ − Xₖ) is negative for some n is at most exp(−Ru). This event agrees almost surely with ruin at some time t ≥ 0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Insurance.PoissonRuin\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_embedded_ruin {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ) (hc : 0 < c) (hR : 0 < R)\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))\n    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)\n    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) ∧\n    {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} =ᵐ[P]\n      {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0} :=\n  ⟨MathFinLib.IsPoissonProcess.embedded_ruin_le hN hr u hc hR hm hi hd hind hadj,\n    MathFinLib.IsPoissonProcess.ruin_eq_embedded hN hr hX u hc.le⟩\n"
+        "lean": "import MathFinLib.Insurance.PoissonRuin\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_embedded_ruin {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ) (hc : 0 < c) (hR : 0 < R)\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))\n    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)\n    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) ∧\n    {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} =ᵐ[P]\n      {ω | ∃ n, u + ∑ k ∈ Finset.range n, (c * interarrival N k ω - X k ω) < 0} :=\n  ⟨MathFinLib.IsPoissonProcess.embedded_ruin_le hN hr u hc.le hR.le hm hi hd hind hadj,\n    MathFinLib.IsPoissonProcess.ruin_eq_embedded hN hr hX u hc.le⟩\n"
       },
       "metadata": {
         "chapter": 11,
@@ -946,7 +946,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "MathFinLib/Insurance/PoissonRuin.lean derives the i.i.d. exponential waiting times from the given Poisson count, proves independence from the claim sequence and pairs the two families to obtain i.i.d. surplus increments. It applies the embedded-walk inequality and identifies the two events on a single set of full measure for all times. The model assumes a Poisson process and a positive adjustment root. This is a bound for any such process, with no existence claim for the process or root."
+        "formalization_scope": "MathFinLib/Insurance/PoissonRuin.lean shows that the aggregate claims of the given Poisson count are a compound Poisson process, takes the bound from the inequality in continuous time, and carries it to the claim times: outside one null set no two claims arrive together. It identifies the two events on a single set of full measure for all times. Only the second part uses that the claims are nonnegative. The model assumes a Poisson process and a positive adjustment root. This is a bound for any such process, with no existence claim for the process or root."
       }
     },
     {
@@ -979,7 +979,7 @@
       "description": "For a Poisson(Λ) claim count independent of i.i.d. claim sizes, the compound sum Σ_{i<N} X_i has mean Λ·E[X₀] when E|X₀| < ∞, and, when E[X₀²] < ∞, it is square-integrable with variance Λ·E[X₀²]. Only a first, respectively second, moment of the claim size is assumed; no exponential-moment hypothesis.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMoments\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem compound_poisson_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X) (hX : Integrable (X 0) μ) :\n    ∫ ω, compoundSum N X ω ∂μ = Λ * ∫ ω, X 0 ω ∂μ :=\n  h.integral_compoundSum hX\n\ntheorem compound_poisson_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {N : Ω → ℕ} {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X)\n    (hX : MemLp (X 0) 2 μ) :\n    variance (compoundSum N X) μ = Λ * ∫ ω, X 0 ω ^ 2 ∂μ :=\n  h.variance_compoundSum hX\n"
+        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonMoments\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem compound_poisson_mean {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {N : Ω → ℕ}\n    {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X) (hX : Integrable (X 0) μ) :\n    ∫ ω, compoundSum N X ω ∂μ = Λ * ∫ ω, X 0 ω ∂μ :=\n  h.integral_compoundSum hX\n\ntheorem compound_poisson_variance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {N : Ω → ℕ} {X : ℕ → Ω → ℝ} {Λ : ℝ≥0} (h : IsCompoundPoisson μ Λ N X)\n    (hX : MemLp (X 0) 2 μ) :\n    MemLp (compoundSum N X) 2 μ ∧\n      variance (compoundSum N X) μ = Λ * ∫ ω, X 0 ω ^ 2 ∂μ :=\n  ⟨h.memLp_two_compoundSum hX, h.variance_compoundSum hX⟩\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1021,10 +1021,10 @@
     {
       "id": "mf-cramer-lundberg-continuous-time-ruin-bound",
       "name": "Lundberg's Inequality for the Continuous-Time Cramér–Lundberg Surplus",
-      "description": "For nonnegative claims X_k and waiting times T_k whose gaps c·T_k − X_k are i.i.d., T₀ ~ Exp(λ) independent of X₀, N the counting process of the arrival times Σ_{k<n} T_k (n ≤ N_t iff the n-th arrival is at most t), and R > 0 with λ(E[e^{R X₀}] − 1) − cR = 0, the probability that the surplus u + c t − Σ_{i<N_t} X_i is negative at some time t ≥ 0 is at most e^{−Ru}. The proof reduces ruin of the continuous-time surplus, path by path, to ruin of the embedded walk (exists_surplus_neg_iff, in the module). The i.i.d. gap hypothesis and the Exp(λ) law of the first waiting time are assumed; the Poisson process is not constructed from them.",
+      "description": "Let the claims X_k and the waiting times T_k be almost surely nonnegative with i.i.d. gaps c·T_k − X_k, T₀ ~ Exp(λ) independent of X₀, and let N count the arrivals: almost surely, at every time t, n ≤ N_t iff Σ_{k<n} T_k ≤ t. If R > 0 solves λ(E[e^{R X₀}] − 1) − cR = 0, then the probability that the surplus u + c t − Σ_{i<N_t} X_i is negative at some time t ≥ 0 is at most e^{−Ru}. The proof reduces ruin at any time to ruin of the walk embedded at the claim dates (ruin_ae_eq_embedded, in the module). For a Poisson process of claims independent of the claim sizes see mf-cramer-lundberg-embedded-ruin-bound.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_continuous_time_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {lam c R : ℝ} (u : ℝ)\n    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsClaimCount T N)\n    (hT0 : ∀ k ω, 0 ≤ T k ω) (hX0 : ∀ k ω, 0 ≤ X k ω) (hTm : ∀ k, Measurable (T k))\n    (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_ruin_le u hlam hc hR hN hT0 hX0 hTm hXm hindep hident hpair hT hadj\n"
+        "lean": "import MathFinLib.Insurance.CramerLundbergProcess\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem cramer_lundberg_continuous_time_ruin {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {lam c R : ℝ} (u : ℝ)\n    (hlam : 0 < lam) (hc : 0 < c) (hR : 0 < R) (hN : IsArrivalCount T N P)\n    (hT0 : ∀ k, 0 ≤ᵐ[P] T k) (hX0 : ∀ k, 0 ≤ᵐ[P] X k) (hTm : ∀ k, Measurable (T k))\n    (hXm : ∀ k, Measurable (X k)) (hindep : iIndepFun (fun k ω ↦ c * T k ω - X k ω) P)\n    (hident : ∀ k, IdentDistrib (fun ω ↦ c * T k ω - X k ω) (fun ω ↦ c * T 0 ω - X 0 ω) P P)\n    (hpair : IndepFun (T 0) (X 0) P) (hT : HasLaw (T 0) (expMeasure lam) P)\n    (hadj : IsLundbergAdjustmentCoefficient lam c R fun r ↦ mgf (X 0) P r) :\n    P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      ≤ ENNReal.ofReal (Real.exp (-R * u)) :=\n  cramerLundberg_ruin_le u hlam hc hR hN hT0 hX0 hTm hXm hindep hident hpair hT hadj\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1036,7 +1036,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: the surplus is piecewise linear with downward jumps at arrivals, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and cramerLundberg_embedded_ruin_le applies. The claim-counting process is tied to the waiting times by the arrival-time equivalence IsClaimCount; the i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and a positive root is assumed. The separate mf-cramer-lundberg-embedded-ruin-bound entry derives the waiting-time law and gap hypotheses for Poisson arrivals."
+        "formalization_scope": "Full formal proof in MathFinLib/Insurance/CramerLundbergProcess.lean: between claims the surplus grows linearly and it falls at claims, so it is negative at some time exactly when the embedded walk is negative after some claim (exists_surplus_neg_iff), and cramerLundberg_embedded_ruin_le applies. The counting relation is IsArrivalCount, which every Poisson process satisfies for its own interarrival times (IsPoissonProcess.isArrivalCount). The i.i.d. gaps and the Exp(λ) first waiting time are hypotheses, and a positive root is assumed. The entry mf-cramer-lundberg-embedded-ruin-bound derives the waiting-time law and the gap hypotheses for Poisson arrivals."
       }
     },
     {
@@ -1079,6 +1079,163 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Discrete-time random walk. Neither existence of R nor E[Y_0] > 0 is used."
+      }
+    },
+    {
+      "id": "mf-exponential-ruin-bound",
+      "name": "The Exponential Ruin Bound for Any Surplus",
+      "description": "A surplus X in continuous time that starts at u and has right-continuous paths, both almost surely. If exp(−γX) is a supermartingale for some γ ≥ 0, the probability that X_t < 0 for some t ≥ 0 is at most exp(−γu). Nothing is assumed about the law of the increments, and u is any real number; for u < 0 and for γ = 0 the bound is at least 1. That a positive γ exists is not claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.Lundberg\n\nopen MeasureTheory MathFinLib\nopen scoped NNReal\n\ntheorem exponential_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {γ u : ℝ} (hγ : 0 ≤ γ)\n    (h0 : ∀ᵐ ω ∂P, X 0 ω = u) (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω))\n    (hX : Supermartingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P) :\n    P {ω | ∃ t, X t ω < 0} ≤ ENNReal.ofReal (Real.exp (-γ * u)) :=\n  measure_exists_neg_le_exp hγ h0 hX hc\n"
+      },
+      "metadata": {
+        "reference": "Lundberg's inequality by the exponential supermartingale (Asmussen and Albrecher, Ruin Probabilities)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of measure_exists_neg_le_exp (MathFinLib/Insurance/Lundberg.lean), whose times are any linear order with a first element and a second-countable order topology. When the surplus is negative, exp(−γX) is at least 1, and a nonnegative right-continuous supermartingale reaches the level 1 with probability at most its initial mean (Supermartingale.measure_exists_le_le, MathFinLib/Probability/Martingales/SupermartingaleMaximal.lean). The random-walk bounds mf-lundberg-inequality-random-walk and mf-lundberg-bound-at-nonpositive-entropic-risk are the case of the times ℕ. The bounds for Poisson claims are that case for the walk at the claim times, not the case of continuous time. The module also has the bound for the event X_t ≤ 0 (measure_exists_nonpos_le_exp), for a random initial capital (measure_exists_nonpos_le_integral_exp), and for the last exponent of a range (measure_exists_nonpos_le_exp_of_forall_lt). LIMITS: the exponent γ and the supermartingale property are hypotheses; for increments independent of the past with exponential mean at most 1 the property is supermartingale_exp_of_indep_increments. The bound is an upper bound only. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-diffusion-ruin-bound",
+      "name": "Ruin Bounds for a Jump-Diffusion Surplus and for the Perturbed Cramér–Lundberg Model",
+      "description": "A surplus u + X, where X is a jump-diffusion process (JumpDiffusionProcess) with drift b, volatility σ, jump rate Λ and jump law ν, and almost surely right-continuous paths. (1) If γ ≥ 0, ∫ exp(−γx) dν < ∞ and the Laplace exponent κ(θ) = bθ + σ²θ²/2 + Λ(∫ exp(θx) dν − 1) satisfies κ(−γ) ≤ 0, the surplus is ever at or below zero with probability at most exp(−γu). (2) Let the surplus have premium rate p, volatility σ ≠ 0 and claims at rate β of law Exp(α), subtracted from it. For u ≥ 0 it is ever at or below zero with probability at most exp(−γ₋u), where γ₋ = (σ²α + 2p − √((σ²α − 2p)² + 8σ²β))/(2σ²), which is positive exactly when p > β/α.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.CompensatedClaims\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem jump_diffusion_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {b σ : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}\n    [IsProbabilityMeasure ν] (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)\n    (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω)) {γ : ℝ} (hγ : 0 ≤ γ)\n    (hν : Integrable (fun x ↦ Real.exp (-γ * x)) ν)\n    (hκ : b * -γ + σ ^ 2 * (-γ) ^ 2 / 2 + Λ * (∫ x, Real.exp (-γ * x) ∂ν - 1) ≤ 0) (u : ℝ) :\n    P {ω | ∃ t, u + X t ω ≤ 0} ≤ ENNReal.ofReal (Real.exp (-γ * u)) :=\n  h.measure_exists_nonpos_le_exp hc hγ hν hκ u\n\ntheorem perturbed_cramer_lundberg_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {p σ α : ℝ} {β : ℝ≥0} (hσ : σ ≠ 0) (hα : 0 < α)\n    (h : JumpDiffusionProcess P 𝓕 X p σ β ((expMeasure α).map fun x ↦ -x))\n    (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω)) {u : ℝ} (hu : 0 ≤ u) :\n    P {ω | ∃ t, u + X t ω ≤ 0} ≤ ENNReal.ofReal (Real.exp\n      (-((σ ^ 2 * α + 2 * p - √((σ ^ 2 * α - 2 * p) ^ 2 + 8 * σ ^ 2 * β)) / (2 * σ ^ 2)) * u)) :=\n  perturbed_ruin_le hσ hα h hc hu\n\ntheorem perturbed_ruin_rate_pos_iff {p σ β α : ℝ} (hσ : σ ≠ 0) (hα : 0 < α) (hβ : 0 ≤ β) :\n    0 < (σ ^ 2 * α + 2 * p - √((σ ^ 2 * α - 2 * p) ^ 2 + 8 * σ ^ 2 * β)) / (2 * σ ^ 2)\n      ↔ β / α < p :=\n  perturbedRuinRate_pos_iff hσ hα hβ\n"
+      },
+      "metadata": {
+        "reference": "Spielmann, Classification of the bounds on the probability of ruin for Lévy processes with light-tailed jumps (2017), Theorem 1 (B) and Proposition 1",
+        "citations": [
+          {
+            "key": "Spielmann2017",
+            "locator": "Theorem 1 (B) and Proposition 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of JumpDiffusionProcess.measure_exists_nonpos_le_exp, perturbed_ruin_le and perturbedRuinRate_pos_iff (MathFinLib/Insurance/CompensatedClaims.lean). The increments are independent of the past and exp(−γX) has mean exp(κ(−γ)(t − s)) over an increment, so exp(−γ(u + X)) is a supermartingale and mf-exponential-ruin-bound applies in continuous time. In (2) γ₋ is the smaller root of a quadratic and never exceeds α (perturbedRuinRate_le), so κ(−γ) ≤ 0 for all γ in (0, γ₋), and the bound passes to the limit (measure_exists_nonpos_le_exp_of_forall_lt). DIFFERENCES FROM THE SOURCE: the source treats Lévy processes; JumpDiffusionProcess has finitely many jumps in bounded time and fixes the laws of the increments only, so right-continuity of the paths is a hypothesis. In (1) the exponent only has to be nonpositive at −γ. In (2) p > β/α is not assumed; without it the bound is at least 1. The source also lists the case γ₋ ≥ α with the bound exp(−αu); it is not needed, since γ₋ ≤ α (on paper γ₋ < α when β > 0). The claims process of the Cramér–Lundberg model is the case b = σ = 0 (claimsProcess_ruin_le). That a sum built from a Poisson process is a JumpDiffusionProcess is not proved. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-optimal-dividend-problem",
+      "name": "The Optimal Dividend Problem of Several Insurers along a Poisson Process",
+      "description": "Insurers i ∈ ι, finitely many, collect premiums at rates p_i. Claims arrive at the times of a Poisson process; each claim is a vector on the orthant, and the claims are i.i.d. and independent of the process. The insurers pay dividends until a claim makes one surplus negative. (1) The optimal value is the supremum over the admissible strategies, which are functions of the waiting times and the claims, of the expected discounted weighted dividends along these claims. (2) From an initial surplus x ≥ 0 it is at most a·x + a·p/c, with the weights a and the discount rate c, so it is finite. A penalty at ruin and switching to another business are not in the model. No HJB equation is proved, and no optimal strategy is claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.OptimalDividends.FirstClaim\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped ENNReal NNReal\n\ntheorem optimal_dividend_value_eq {ι : Type*} [Fintype ι] (M : DividendModel ι) (x : ι → ℝ)\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hrate : (rate : ℝ) = M.intensity) {U : ℕ → Ω → ι → ℝ} (hU : ∀ k, Measurable (U k))\n    (hlaw : ∀ k, P.map (U k) = M.claimLaw) (hindep : iIndepFun U P)\n    (hNU : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ U k ω) P) :\n    M.value x\n      = ⨆ L : M.Strategy x, ∫⁻ ω, M.payoff (L.pay fun k ↦ (interarrival N k ω, U k ω)) ∂P :=\n  M.value_eq_iSup_lintegral x hN hrate hU hlaw hindep hNU\n\ntheorem optimal_dividend_value_le {ι : Type*} [Fintype ι] (M : DividendModel ι) {x : ι → ℝ}\n    (hx : 0 ≤ x) :\n    M.value x ≤ ENNReal.ofReal (M.weight ⬝ᵥ x + M.weight ⬝ᵥ M.premium / M.discount) :=\n  iSup_le fun L ↦ DividendModel.Strategy.value_le_ofReal L hx\n"
+      },
+      "metadata": {
+        "reference": "Azcue and Muler, A multidimensional problem of optimal dividends with irreversible switching (arXiv 1804.02547), Section 2",
+        "citations": [
+          {
+            "key": "AzcueMuler2018",
+            "locator": "Section 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of DividendModel.value_eq_iSup_lintegral and Strategy.value_le_ofReal (MathFinLib/Insurance/OptimalDividends/FirstClaim.lean) for the model of MathFinLib/Insurance/OptimalDividends/Model.lean. There the scenarios are sequences of waiting times and claim vectors with a product law. By IsPoissonProcess.iIndepFun_interarrival the interarrival times of a Poisson process with independent i.i.d. claims have this law (hasLaw_scenario), which gives (1). Information at time t is generated by the times and sizes of the claims up to t. A claim that brings a surplus to exactly 0 is survived. Between claims the surplus of each company is cramerLundbergSurplus (reserve_eq_cramerLundbergSurplus). DIFFERENCES FROM THE SOURCE: the penalty at ruin and the irreversible switch are left out; coverage and the stop at ruin are asked only on scenarios with positive waiting times and nonnegative claims, which have full measure; a finite first moment of the claims and no atom at 0 are not asked. NOT PROVED: the HJB variational inequality, regularity of the value and the existence of an optimal strategy in general. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-dividend-boundary-waiting",
+      "name": "Waiting Is Optimal on a Piece of the Free Boundary for Two Insurers",
+      "description": "Two insurers pay dividends until one is ruined. (1) Premium rates 1 and 17, claim rate, discount rate and weights 1; a claim costs the first insurer 2 and the second an Exp(1) amount. For 0 < T < 1/250 and t = log(1 + (e^(17T) − e^(−2T))/19 − (1 − e^(−2T))/2)/2, the point (2 − t, log 8 − 17(T + t)) is on the boundary between the region in which the second insurer pays a lump and the region in which both wait. An optimal strategy from there exists, and each optimal strategy pays nothing before the time t > 0 and the first claim. (2) So at each of these points no optimal strategy pays a lump at once, and none keeps the surplus in the closed payment regions, in particular not on the boundary. (3) The same holds on a piece of the boundary for any premium rates, weights, claim rate and discount rate, if a claim costs the first insurer a fixed amount m and the second an Exp(d) amount, under three explicit conditions on these numbers. This does not decide the conjecture of Azcue and Muler about the boundaries in their two examples, where a claim hits one company and the companies may merge.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.OptimalDividends.ExponentialClaims\n\nopen Set MathFinLib MathFinLib.DividendModel\n\ntheorem dividend_boundary_waiting {T : ℝ} (hT : 0 < T) (hT1 : T < 1 / 250) :\n    let t := Real.log (1 + (Real.exp (17 * T) - Real.exp (-(2 * T))) / 19\n      - (1 - Real.exp (-(2 * T))) / 2) / 2\n    twoInsurers.IsWaitingBoundaryPoint 1 ![2 - t, Real.log 8 - 17 * (T + t)] t :=\n  twoInsurers_isWaitingBoundaryPoint hT hT1\n\ntheorem dividend_boundary_not_lump_not_slide {T : ℝ} (hT : 0 < T) (hT1 : T < 1 / 250) :\n    let t := Real.log (1 + (Real.exp (17 * T) - Real.exp (-(2 * T))) / 19\n      - (1 - Real.exp (-(2 * T))) / 2) / 2\n    let P : Fin 2 → ℝ := ![2 - t, Real.log 8 - 17 * (T + t)]\n    P ∈ frontier (twoInsurers.payRegion 1) ∧ P ∈ closure (interior twoInsurers.waitRegion) ∧\n      (∃ L : twoInsurers.Strategy P, L.IsOptimal) ∧\n      ∀ L : twoInsurers.Strategy P, L.IsOptimal →\n        ¬ L.LumpAtStart ∧ ¬ L.StaysIn (⋃ i, closure (twoInsurers.payRegion i)) :=\n  twoInsurers_not_lump_not_slide hT hT1\n\ntheorem dividend_boundary_waiting_exponential {M : DividendModel (Fin 2)} {m d : ℝ}\n    (hF : M.HasExponentialClaims m d) (hd : 0 < d) (hκ : 1 < M.levelRatio d)\n    (hγ : M.IsThreshold m (M.levelGain m (Real.log (M.levelRatio d) / d)))\n    (hpos : 0 < M.levelGain m (Real.log (M.levelRatio d) / d)) :\n    ∃ T₁ > 0, ∀ T, 0 < T → T < T₁ → M.IsWaitingBoundaryPoint 1\n      (M.approach m (Real.log (M.levelRatio d) / d) (M.waitTime (M.exponentialSlope d) T) T)\n      (M.waitTime (M.exponentialSlope d) T) :=\n  HasExponentialClaims.exists_isWaitingBoundaryPoint hF hd hκ hγ hpos\n"
+      },
+      "metadata": {
+        "reference": "Azcue and Muler (arXiv 1804.02547), Section 6; Azcue, Muler and Palmowski (arXiv 1603.07019), Section 6; the example is from issue #549",
+        "citations": [
+          {
+            "key": "AzcueMuler2018",
+            "locator": "Section 6"
+          },
+          {
+            "key": "AzcueMulerPalmowski2019",
+            "locator": "Section 6"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of twoInsurers_isWaitingBoundaryPoint, twoInsurers_not_lump_not_slide and HasExponentialClaims.exists_isWaitingBoundaryPoint (MathFinLib/Insurance/OptimalDividends/ExponentialClaims.lean). IsWaitingBoundaryPoint says: the point is in the closure of the interior of the payment region of company 2 and of the waiting region, and in no payment region; an optimal strategy exists; every optimal strategy pays nothing before t and the first claim; and the premiums carry the surplus through the interior of the waiting region until t. The value near the point is computed exactly (IsWaitingArc.value_eq_arcGain): conditioning on the first claim bounds every strategy by the mean gain at the next claim (Strategy.value_le_of_holdGain), and the path that pays only what is above (m, log κ/d) attains the bound (follow_value). The criterion behind it (IsWaitingArc.isWaitingBoundaryPoint, exists_isWaitingArc) holds for every claim law of company 2 if IsThreshold holds and the gain at the level m is concave, with a positive largest value at some y > 0, and is continuously differentiable and strictly smaller just below y. The regions are defined by the optimal controls: a point is in a payment region if some immediate lump of that company loses nothing, and in the waiting region if an optimal strategy exists and every optimal one pays nothing before some time t > 0 and the first claim. The source reads them off the HJB equation; no relation between the two definitions is proved. SCOPE: company 1 loses the same amount at each claim, there are two companies, no penalty at ruin and no switching. (3) gives no length of the piece. NOT PROVED: the form of the optimal control at other points of the boundary, the conjecture of Azcue and Muler (2018, Section 6) for the boundaries in their two examples, and any claim about their numerical scheme. A control of this kind was described from numerical results by Azcue, Muler and Palmowski (Section 6). Part of MF-OP-013, which stays open. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-pollaczek-khinchine-ruin",
+      "name": "The Pollaczek–Khinchine Formula for the Ruin Probability",
+      "description": "For nonnegative i.i.d. claims of mean μ > 0, independent of a Poisson count of rate λ > 0, and a premium rate c > λμ, put ρ = λμ/c and let B₀ have density P(X₀ > x)/μ on (0, ∞). For u ≥ 0 the ruin probability ψ(u) of the surplus u + ct − Σ_{i<N_t} X_i satisfies 1 − ψ(u) = (1 − ρ) Σ_n ρⁿ B₀^{*n}([0, u]) and cψ(u) = λ∫₀ᵘ ψ(u − y) P(X₀ > y) dy + λ∫ᵤ^∞ P(X₀ > y) dy, and ψ is the only measurable solution of this equation bounded on bounded intervals.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.PollaczekKhinchine\n\nopen MeasureTheory ProbabilityTheory MathFinLib Set\nopen scoped NNReal\n\ntheorem pollaczek_khinchine {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c u : ℝ}\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k)) (hi : iIndepFun X P)\n    (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) (hXi : Integrable (X 0) P)\n    (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c) (hu : 0 ≤ u) :\n    HasSum (fun n ↦ (1 - rate * (∫ ω, X 0 ω ∂P) / c) * (rate * (∫ ω, X 0 ω ∂P) / c) ^ n\n        * (convPow (equilibriumLaw (P.map (X 0))) n).real (Icc 0 u))\n      (1 - P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) :=\n  hN.survival_hasSum_convPow hr hX hm hi hd hind hXi hmu hnet hu\n\ntheorem ruin_probability_equation {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c u : ℝ}\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k)) (hi : iIndepFun X P)\n    (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) (hXi : Integrable (X 0) P)\n    (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c) (hu : 0 ≤ u) :\n    c * P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      = rate * (∫ y in (0)..u,\n          P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}\n            * P.real {ω | y < X 0 ω})\n        + rate * ∫ y in Ioi u, P.real {ω | y < X 0 ω} :=\n  hN.ruin_renewal hr hX hm hi hd hind hXi hmu hnet hu\n\ntheorem ruin_probability_unique {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c u : ℝ}\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k)) (hi : iIndepFun X P)\n    (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) (hXi : Integrable (X 0) P)\n    (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c) {f : ℝ → ℝ}\n    (hf : Measurable f) (hfb : ∀ T, ∃ B, ∀ u ∈ Icc 0 T, |f u| ≤ B)\n    (heq : ∀ u, 0 ≤ u → c * f u\n      = rate * (∫ y in (0)..u, f (u - y) * P.real {ω | y < X 0 ω})\n        + rate * ∫ y in Ioi u, P.real {ω | y < X 0 ω}) (hu : 0 ≤ u) :\n    f u = P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} :=\n  hN.eq_ruin_of_renewal hr hX hm hi hd hind hXi hmu hnet hf hfb heq hu\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Pollaczek–Khinchine formula (Asmussen and Albrecher, Ruin Probabilities, Ch. IV)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "CzarnaPalmowski2010"
+          },
+          {
+            "key": "CohenYoung2020"
+          },
+          {
+            "key": "GudmundarsonGuerraMoura2021"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Insurance/PollaczekKhinchine.lean: first-step analysis of the walk at claim times gives the renewal equation, the strong law of large numbers gives survival from no reserve, and the iteration of the equation (hasSum_integral_convPow_of_renewal) gives the series. The series is stated as the value of the survival probability; no ladder-height variables are constructed, so the geometric-sum reading is a reading of the series. The Poisson process is a hypothesis."
+      }
+    },
+    {
+      "id": "mf-cramer-ruin-asymptotics",
+      "name": "Cramér's Asymptotic Formula for the Ruin Probability",
+      "description": "For nonnegative i.i.d. claims independent of a Poisson count of rate λ > 0, a premium rate c > 0 and R > 0 with λ(E[e^{R X₀}] − 1) = cR and E[X₀ e^{R X₀}] finite, the ruin probability satisfies e^{Ru} ψ(u) → (c − λE[X₀]) / (λE[X₀ e^{R X₀}] − c) as u → ∞.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.CramerAsymptotics\n\nopen MeasureTheory ProbabilityTheory MathFinLib Filter\nopen scoped NNReal Topology\n\ntheorem cramer_ruin_asymptotics {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c R : ℝ}\n    (hc : 0 < c) (hR : 0 < R) (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))\n    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)\n    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r)\n    (hXR : Integrable (fun ω ↦ X 0 ω * Real.exp (R * X 0 ω)) P) :\n    Tendsto (fun u ↦ Real.exp (R * u) *\n        P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) atTop\n      (𝓝 ((c - rate * ∫ ω, X 0 ω ∂P)\n        / (rate * (∫ ω, X 0 ω * Real.exp (R * X 0 ω) ∂P) - c))) :=\n  hN.tendsto_exp_mul_ruin hr hc hR hX hm hi hd hind hadj hXR\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Cramér–Lundberg approximation (Asmussen and Albrecher, Ruin Probabilities, Ch. IV)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "CohenYoung2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Insurance/CramerAsymptotics.lean applies the key renewal theorem to e^{Ru}ψ(u). The net-profit condition c > λE[X₀] is derived from the adjustment equation, not assumed. The claim law may have atoms. The Poisson process and the positive root are hypotheses (existence of the root under conditions on the claim moment generating function is mf-lundberg-adjustment-coefficient-exists)."
       }
     }
   ]

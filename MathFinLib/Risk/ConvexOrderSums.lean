@@ -18,8 +18,9 @@ shortfall sees it: `ES_α(X) ≤ ES_α(Y)` at every level. For the sum `S = X₁
 fixed marginals and unknown dependence, a sum that is smallest in convex order among all
 couplings would minimise every such risk measure at once. Such a minimum exists for two risks
 (the counter-monotonic coupling) and in the jointly mixable cases, but not in general; which
-marginals admit one is open (MF-OP-018). This file proves the comparison of expected shortfalls
-and a small instance without a minimum: three risks on three atoms each.
+marginals admit one is the question of MF-OP-018, for which a preprint (Liu 2026) states a condition
+that is not checked here. This file proves the comparison of expected shortfalls and a small
+instance without a minimum: three risks on three atoms each.
 
 ## Main definitions
 

@@ -107,10 +107,6 @@ noncomputable def discount (ρ h : ℝ) : ℝ≥0 → ℝ := fun t ↦ Real.exp 
 
 variable {u d ρ h : ℝ} {q : ℝ≥0} (hq : q ≤ 1)
 
-/-- The step count `t ↦ ⌊t / h⌋₊` is monotone for a step `h ≥ 0`. -/
-theorem monotone_floor_div (hh : 0 ≤ h) : Monotone fun t : ℝ≥0 ↦ ⌊(t : ℝ) / h⌋₊ :=
-  fun _ _ hst ↦ Nat.floor_mono (div_le_div_of_nonneg_right (NNReal.coe_le_coe.2 hst) hh)
-
 /-- **A European payoff is worth its tree price.** Under the law of i.i.d. flips that go up with
 the risk-neutral probability `crrUpProb u d ρ`, if a cash flow at `T` pays `g` of the underlying
 at `T`, whatever the scenario, and `T` falls on step `N`, its binomial value is the

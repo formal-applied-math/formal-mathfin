@@ -107,11 +107,10 @@ theorem initial_pos (h : M.IsStockPriceModel Q r x₀) : 0 < x₀ := by
 /-- **A stock-price model from calls that are worth something at arbitrarily large strikes.**
 Let the numéraire be `e^{rt}`, let `Q` price the market up to every horizon, and let the asset
 start at a constant `x₀`, `Q`-almost surely, and be nonnegative. The bundle asks in addition a
-positive price of every call of positive maturity, and `x₀ > 0`. It is enough that at every
-positive maturity the calls have a positive price at arbitrarily large strikes, in particular at
-all large strikes: a call struck lower is worth at least as much
-(`IsPricingMeasure.antitone_price_europeanCall`), and a call struck at a nonnegative level is
-worth at most the asset, whose price is `x₀` (`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
+positive price of every call of positive maturity. It is enough that at every positive maturity
+the calls have a positive price at arbitrarily large strikes, in particular at all large
+strikes: a call struck lower is worth at least as much
+(`IsPricingMeasure.antitone_price_europeanCall`). -/
 theorem of_frequently_price_europeanCall_pos
     (hN : M.IsMoneyMarket r) (hQ : ∀ T, M.IsPricingMeasure T Q)
     (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) (hnn : ∀ t ω, 0 ≤ M.asset () t ω)
