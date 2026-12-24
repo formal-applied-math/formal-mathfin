@@ -633,7 +633,7 @@ ratio 36/35.
 ### The explicit finite-difference step as a trinomial tree step (2026-12-25)
 
 One `full` entry, `mf-explicit-finite-differences`, in `benchmarks/binomial.json`; the corpus goes
-from 1553 to 1554 results and from 1514 to 1515 proved in full. The module is
+from 1555 to 1556 results and from 1516 to 1517 proved in full. The module is
 [`ExplicitFiniteDifferences`](../MathFinLib/Models/Binomial/ExplicitFiniteDifferences.lean).
 
 - One step of the explicit scheme on a log-price grid combines three neighbouring values with the
@@ -1962,7 +1962,8 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
 - For a complete filtration it is enough that almost all paths stay in the open set, for a function
   of space alone (`MathFinLib.ito_formula_cadlag_real` for one process), and `f(X)` is a
   semimartingale if all paths and left limits stay there (`MathFinLib.isSemimartingale_comp`).
-- Itô's formula for continuous semimartingales is a special case
+- Itô's formula for continuous semimartingales is a special case, as an equation between stochastic
+  integrals (`MathFinLib.ito_formula_continuous`) and for given decompositions
   (`MathFinLib.ito_formula_isSemimartingaleDecomposition`). From Föllmer's formula for one path
   comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
   (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On`). The statement of
