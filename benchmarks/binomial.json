@@ -820,8 +820,8 @@
         "formalization_scope": "Full proof, in MathFinLib/Models/Binomial/ExplicitFiniteDifferences.lean. Statement (1) rests on trinomialLaw and on fdExplicitStep_eq_trinomialProb, which identifies the weights without a sign condition. Statement (2) uses trinomialWeights_fdExplicitStep_nonneg_iff, by which the two conditions are also necessary and sufficient for non-negative weights. Statement (3) is the general limit tendsto_fdExplicitStep_sub_div, for a function that is twice differentiable at the point, applied to the price as a function of the log-price; its limit vanishes by bs_pde_holds. Also in the module and not in the snippet: under the two conditions one step takes values bounded by s to values bounded by D s (abs_fdExplicitStep_le). Limits: one time step; no boundary; no rate in the limit and no uniformity in the spot or near maturity, so no convergence over a fixed maturity; no implicit or Crank-Nicolson scheme. The trinomial law of the step is not claimed to be a pricing measure: that needs a further equation (isPricingMeasure_trinomialLaw).",
         "provenance": {
           "source": "mathfinlib",
-          "model": "ZCode/GLM-5.3, claude-opus-5-6",
-          "note": "First version drafted by ZCode/GLM-5.3; the statements and proofs as they stand drafted by Claude (Opus 5.6), under the contributor's direction."
+          "model": "ZCode/GLM-5.3, ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3; the statements and proofs as they stand co-authored by ZCode/GLM-5.3-flash and Claude (Opus 5.6), under the contributor's direction."
         }
       }
     },
