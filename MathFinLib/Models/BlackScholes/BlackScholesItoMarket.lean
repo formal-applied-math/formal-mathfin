@@ -75,8 +75,8 @@ noncomputable def itoMarket (hW : IsPreBrownianReal W μ)
       stockVol_memLp := memLp_two_diffusion_pathAssets hW hWmeas hWcont T S_0 m σ
       asset_eq := by
         have hF := hW.isFilteredPreBrownian hWmeas
-        exact (hasItoDifferential_iff_itoContinuousMod (a := fun t ω ↦ m * pathAssets S_0 m σ W () t ω)
-          hF hWcont
+        exact (hasItoDifferential_iff_itoContinuousMod
+          (a := fun t ω ↦ m * pathAssets S_0 m σ W () t ω) hF hWcont
           ((isStronglyPredictable_pathAssets hWmeas hWcont S_0 m σ).stronglyAdapted 0).measurable
           (stronglyMeasurable_const.mul (isStronglyPredictable_pathAssets hWmeas hWcont S_0 m σ))
           (ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn

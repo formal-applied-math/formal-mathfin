@@ -39,6 +39,7 @@ the index of its only coordinate. It is a definition, not a second theory: every
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   Section 5.2
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorem 8.2.5
 
 ## Tags
 

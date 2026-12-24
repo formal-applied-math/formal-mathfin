@@ -10,9 +10,8 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 /-!
 # The clock and the zero kernel in the filtered Itô stack
 
-Three facts about elementary processes: the clock `t ↦ t` is predictable, a predictable process with
-almost surely continuous paths is a `ContProcess`, and the continuous Itô integral of the zero kernel
-is zero.
+The clock `t ↦ t` is predictable, a predictable process with almost surely continuous paths is a
+`ContProcess`, and the continuous Itô integral of the zero kernel is zero.
 
 ## Main results
 
