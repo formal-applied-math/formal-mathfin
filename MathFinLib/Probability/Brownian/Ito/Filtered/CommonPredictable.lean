@@ -486,6 +486,8 @@ theorem ext_rectangleIndicators {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 theorem memLp_slice (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :
     MemLp (fun s ↦ ⇑V s ω) 2 (ItoIntegralL2.timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := by
+  have : IsFiniteMeasure (ItoIntegralL2.timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
+    inferInstanceAs (IsFiniteMeasure (timeMeasureT T))
   refine MemLp.of_bound
     (((V.isStronglyPredictable.mono ℱ.predictable_le_prod).comp_measurable
         (measurable_id.prodMk measurable_const)).aestronglyMeasurable)
