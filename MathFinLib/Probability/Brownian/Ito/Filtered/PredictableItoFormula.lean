@@ -47,6 +47,7 @@ verification theorem use: dominated convergence, the martingale case, stopping, 
 
 ## Main results
 
+* `HasC12On.of_contDiffOn`: a `C²` function of the state on an open set satisfies `HasC12On`.
 * `ito_formula_predictable`: Itô's formula for predictable coefficients on an open set.
 * `exists_localized_ito_formula`: the same up to stopping times for which the stochastic terms are
   square integrable martingales.
@@ -525,6 +526,27 @@ theorem HasC12On.of_scalar {f f_t f_x f_xx : ℝ → ℝ → ℝ} {U : Set (ℝ 
   have h : HasDerivAt (fun s ↦ f (p.1 + s) (p.2 ())) (f_t p.1 (p.2 ())) 0 :=
     HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact ht _ hp)
   simpa [HasLineDerivAt] using h
+
+/-- A function of the state that is `C²` on an open set, as a function of time and state. -/
+theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)} (hV : IsOpen V)
+    (hf : ContDiffOn ℝ 2 f V) :
+    HasC12On (fun p : ℝ × (ι → ℝ) ↦ f p.2) (fun _ ↦ 0) (fun i p ↦ pd f i p.2)
+      (fun i k p ↦ pd2 f k i p.2) (Prod.snd ⁻¹' V) := by
+  have hf' : ContDiffOn ℝ 1 (fderiv ℝ f) V := hf.fderiv_of_isOpen hV one_add_one_eq_two.le
+  have h1 (i : ι) : ContinuousOn (pd f i) V := hf'.continuousOn.clm_apply continuousOn_const
+  have h2 (i k : ι) : ContinuousOn (pd2 f i k) V :=
+    ((hf'.continuousOn_fderiv_of_isOpen hV le_rfl).clm_apply continuousOn_const).clm_apply
+      continuousOn_const
+  have hs : ContinuousOn (Prod.snd : ℝ × (ι → ℝ) → ι → ℝ) (Prod.snd ⁻¹' V) :=
+    continuous_snd.continuousOn
+  refine ⟨fun p _ ↦ ?_, fun i p hp ↦ ?_, fun i k p hp ↦ ?_, hf.continuousOn.comp hs fun _ h ↦ h,
+    continuousOn_const, fun i ↦ (h1 i).comp hs fun _ h ↦ h, fun i k ↦ (h2 k i).comp hs fun _ h ↦ h⟩
+  · simpa [HasLineDerivAt] using hasDerivAt_const (0 : ℝ) (f p.2)
+  · exact (((hf.contDiffAt (hV.mem_nhds hp)).differentiableAt two_ne_zero).hasFDerivAt.comp p
+      hasFDerivAt_snd).hasLineDerivAt _
+  · exact (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp p.2
+      ((hf'.contDiffAt (hV.mem_nhds hp)).differentiableAt one_ne_zero).hasFDerivAt).comp p
+        hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
 
 /-- The drift that Itô's formula gives to `f(t, X_t)` when `X` has the drift `a` and the noise
 coefficients `b`: `∂ₜf + ∑ᵢ ∂ᵢf aᵢ + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ₘ bᵢₘ bₖₘ`, in terms of given derivatives. For
