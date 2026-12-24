@@ -64,7 +64,7 @@ JEL E43, MSC 60H05, MSC 91G30
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
 open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFinLib.ItoIntegralProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal
 
@@ -208,12 +208,13 @@ theorem hasItoDifferential_log_bond :
     (ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn (hc ω).continuousOn) hL.neg
     (ae_of_all _ fun ω ↦ ((h.continuous_bond T ω).log fun _ ↦
       (M.bond_pos _ _ _).ne').continuousOn) fun t ht ↦ ?_
-  have e : itoProcessCLM hB H t hBm (hL.neg.toLp _) = -itoProcessCLM hB H t hBm (hL.toLp _) := by
+  have e : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (hL.neg.toLp _)
+      = -itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (hL.toLp _) := by
     rw [MemLp.toLp_neg, map_neg]
   filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
       (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
       (h.jointIntegrable_stochTerm T hT t ht) _ hL.coeFn_toLp,
-    Lp.coeFn_neg (itoProcessCLM hB H t hBm (hL.toLp _))] with ω h1 h2
+    Lp.coeFn_neg (itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (hL.toLp _))] with ω h1 h2
   rw [h1, sub_eq_add_neg]
   exact congrArg (Real.log (M.bond 0 T ω)
     + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure + ·)
@@ -277,7 +278,7 @@ theorem hasItoDifferential_discountedBond :
 theorem discountedBond_ae_eq_exp {t : ℝ≥0} (ht : t ≤ T) :
     M.discountedBond t T =ᵐ[μ] fun ω ↦ M.bond 0 T ω
       * Real.exp (-∫ s in Ioc 0 t, M.starDrift s T ω ∂timeMeasure
-        - itoProcessCLM hB H t hBm ((h.memLp_starVol T hT).toLp _) ω) := by
+        - itoProcessCLM (hB.isFilteredPreBrownian hBm) H t ((h.memLp_starVol T hT).toLp _) ω) := by
   filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
       (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
       (h.jointIntegrable_stochTerm T hT t ht) _ (h.memLp_starVol T hT).coeFn_toLp] with ω h1

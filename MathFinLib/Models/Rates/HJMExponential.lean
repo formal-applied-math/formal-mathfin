@@ -47,7 +47,7 @@ open scoped NNReal
 
 namespace MathFinLib.HJM.HJMModel
 
-open ItoIntegralL2 WienerIntegralL2 ItoIntegralProcessGeneral
+open ItoIntegralL2 WienerIntegralL2
 open FilteredIto FilteredIto.CommonNoise
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]

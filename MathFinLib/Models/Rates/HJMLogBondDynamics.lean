@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Models.Rates.HJMLogBond
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
@@ -75,34 +74,37 @@ open scoped NNReal
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini
+open ItoIntegralL2 StochasticFubini
+open FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open FilteredIto.CommonLocality (itoProcessCLM_eq_zero_of_vanishes_before
+  itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after)
 
 section Locality
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-- **Truncating an integrand at `u` truncates the integral process at `u`.** For `t ≤ T`,
 `((φ - 𝟙_{(u,T]} φ) ● B)_t = (φ ● B)_{u ∧ t}`: after `u` the truncated integrand vanishes, so its
 integral process stops at `u`. -/
 theorem itoProcessCLM_sub_restrictAfterCLM (T t u : ℝ≥0) (htT : t ≤ T)
     (hBmeas : ∀ s, Measurable (B s))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    itoProcessCLM hB T t hBmeas (φ - restrictAfterCLM T u hBmeas φ)
-      = itoProcessCLM hB T (min u t) hBmeas φ := by
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    itoProcessCLM hB T t (φ - restrictAfterCLM T u hBmeas φ)
+      = itoProcessCLM hB T (min u t) φ := by
   set R := restrictAfterCLM T u hBmeas φ
-  have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), p.1 ≤ u → R p = 0 := by
+  have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → R p = 0 := by
     filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ] with p hp hpu
     rw [hp, ite_eq_right (not_lt.mpr hpu)]
   rcases le_total u t with hut | htu
-  · have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+  · have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ),
         u < p.1 → (φ - R) p = 0 := by
       filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ, Lp.coeFn_sub φ R] with p hp hsub hpu
       rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
     rw [min_eq_left hut,
-      ← itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T t htT hBmeas (φ - R)
+      ← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T t htT hBmeas (φ - R)
         (hbefore.mono fun p h hp ↦ h (hut.trans_lt hp)),
-      itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T u (hut.trans htT) hBmeas (φ - R)
+      itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T u (hut.trans htT) hBmeas (φ - R)
         hbefore,
       map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u (hut.trans htT) hBmeas R hafter,
       sub_zero]
@@ -163,8 +165,10 @@ class `(𝟙_{(0,w]} σ(·,w) ● B)_t` is almost surely `S(w ∧ t, w)`: trunca
 integral at `w ∧ t` (`itoProcessCLM_sub_restrictAfterCLM`), and `stochTerm_ae_eq` identifies that
 with `S(w ∧ t, w)`. -/
 theorem coeFn_itoProcessCLM_volTrunc (ht : t ≤ H) (w : ℝ≥0) :
-    ⇑(itoProcessCLM hB H t hBmeas (M.volTrunc w)) =ᵐ[μ] M.stochTerm (min w t) w := by
-  rw [volTrunc, itoProcessCLM_sub_restrictAfterCLM hB H t w ht hBmeas]
+    ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t (M.volTrunc w))
+        =ᵐ[μ] M.stochTerm (min w t) w := by
+  rw [volTrunc, itoProcessCLM_sub_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t w ht
+      hBmeas]
   exact (M.stochTerm_ae_eq (min_le_left w t) ((min_le_right w t).trans ht)).symm
 
 /-- **The stochastic bracket of the log bond is an Itô integral.** Let `t ≤ T ≤ H`. If the
@@ -180,13 +184,14 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
     (hX : JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω) (timeMeasure.restrict (Ioc 0 T)) μ)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ M.starVol p.1 T p.2) :
-    M.logBondNoise t T =ᵐ[μ] ⇑(itoProcessCLM hB H t hBmeas g) := by
-  have h1 := stochFubini_ofCLM (itoProcessCLM hB H t hBmeas) (fun w ↦ M.volTrunc w) hφ
+    M.logBondNoise t T =ᵐ[μ] ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t g) := by
+  have h1 := stochFubini_ofCLM (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t) (fun w ↦
+      M.volTrunc w) hφ
     M.truncVol hψ M.volTrunc_ae g
     (hg.trans (Filter.Eventually.of_forall fun p ↦ (M.integral_truncVol T p).symm))
   have h2 := coeFn_integral_ae_eq (m := μ)
-    (fun w ↦ itoProcessCLM hB H t hBmeas (M.volTrunc w))
-    ((itoProcessCLM hB H t hBmeas).integrable_comp hφ)
+    (fun w ↦ itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t (M.volTrunc w))
+    ((itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t).integrable_comp hφ)
     (fun w ω ↦ M.stochTerm (min w t) w ω) hX (ae_of_all _ fun w ↦
       M.coeFn_itoProcessCLM_volTrunc (ht.trans hT) w)
   rw [← h1]
@@ -209,7 +214,7 @@ theorem log_bond_dynamics (ht : t ≤ T) (hT : T ≤ H)
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ M.starVol p.1 T p.2) :
     ∀ᵐ ω ∂μ, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)
       + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure
-      - itoProcessCLM hB H t hBmeas g ω := by
+      - itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t g ω := by
   filter_upwards [hα, M.logBondNoise_ae_eq ht hT hφ hψ hX g hg] with ω h1 h2
   rw [M.log_bond_eq ht hT h1, h2]
 

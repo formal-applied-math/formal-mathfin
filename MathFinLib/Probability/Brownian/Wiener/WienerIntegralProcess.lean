@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 
 /-!
@@ -32,13 +32,16 @@ Wiener integral, Itô process, deterministic kernel, MSC 60H05, MSC 60J65
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto.CommonHorizon (restrictKernel coeFn_restrictKernel trimMeasureT_mono
+  itoIntegralCLMT_restrictKernel)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
 namespace MathFinLib.WienerIntegralIto
 
-open ItoIntegralCLM ItoIntegralProcessGeneral WienerIntegralL2
+open WienerIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -50,28 +53,14 @@ theorem itoProcessCLM_eq_wiener_of_det (hB : IsPreBrownianReal B μ) (hBm : ∀ 
     (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) t))) (F : ℝ → ℝ)
     (hf : ⇑f =ᵐ[volume.restrict (Ioc (0 : ℝ) t)] F)
     (hg : ∀ᵐ p ∂(trimMeasureT (μ := μ) H (natFiltration hBm)), p.1 ≤ t → g p = F p.1) :
-    itoProcessCLM hB H t hBm g = wienerIntegralLp B hB t f := by
-  let u := fun p : ℝ≥0 × Ω ↦ if t < p.1 then (0 : ℝ) else F p.1
-  have he : ⇑(detEmbed (μ := μ) t hBm f) =ᵐ[trimMeasureT (μ := μ) t (natFiltration hBm)] u := by
-    filter_upwards [coeFn_detEmbed (μ := μ) t hBm hf,
-      ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with p hp hm
-    exact hp.trans (ite_eq_right (not_lt.mpr hm.2)).symm
-  have hd : ⇑(g - restrictAfterCLM H t hBm g)
-      =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBm)] u := by
-    filter_upwards [Lp.coeFn_sub g (restrictAfterCLM H t hBm g),
-      coeFn_restrictAfterCLM H t hBm g, hg] with p hp hr h
-    rw [hp, Pi.sub_apply, hr]
-    by_cases hpt : t < p.1
-    · simp [u, hpt]
-    · simp [u, hpt, h (not_lt.mp hpt)]
-  have h₁ := (Lp.memLp _).ae_eq he
-  have h₂ := (Lp.memLp _).ae_eq hd
-  have h := itoIntegralCLM_cross_horizon hB hBm ht (g := u)
-    (fun p hp ↦ ite_eq_left hp) h₁ h₂
-  have e₁ : h₁.toLp u = detEmbed (μ := μ) t hBm f := Lp.ext (h₁.coeFn_toLp.trans he.symm)
-  have e₂ : h₂.toLp u = g - restrictAfterCLM H t hBm g := Lp.ext (h₂.coeFn_toLp.trans hd.symm)
-  rw [e₁, e₂, map_sub, itoIntegralCLM_restrictAfterCLM hB H t ht hBm, sub_sub_cancel] at h
-  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
-  exact h.symm
+    itoProcessCLM (hB.isFilteredPreBrownian hBm) H t g = wienerIntegralLp B hB t f := by
+  have e : detEmbed (μ := μ) t hBm f = restrictKernel ht g := by
+    refine Lp.ext ?_
+    filter_upwards [coeFn_detEmbed (μ := μ) t hBm hf, coeFn_restrictKernel ht g,
+      hg.filter_mono (ae_mono (trimMeasureT_mono ht)),
+      ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with p h1 h2 h3 hp
+    rw [h1, h2, h3 hp.2]
+  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm, ContinuousLinearMap.comp_apply,
+    LinearIsometry.coe_toContinuousLinearMap, e, itoIntegralCLMT_restrictKernel _ ht hBm]
 
 end MathFinLib.WienerIntegralIto

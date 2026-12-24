@@ -25,8 +25,6 @@ probability are unique.
 
 ## Main results
 
-* `memLp_uncurry_trimMeasure_of_integral_sq_le`: a predictable process whose second moments at
-  the times of `(0, T]` are bounded by a constant is square-integrable for `trimMeasureT T`.
 * `ae_predItoIntegral_eq_of_le`: for an adapted integrand with continuous paths the integral does
   not depend on the horizon.
 * `tendsto_processToLpPredictable_clip`: the classes of the clips of a square-integrable
@@ -65,49 +63,6 @@ open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
-
-/-! ### Square-integrability for the predictable measure -/
-
-/-- **A predictable process with bounded second moments is square-integrable for
-`trimMeasureT T`.** If `θ` is predictable and, at every time `s ∈ (0, T]`, `θ_s²` is integrable
-with `𝔼[θ_s²] ≤ C`, then `θ` is in `L²(trimMeasureT T)`: the integral of `θ²` over the trimmed
-product measure is the one over `timeMeasureT T ⊗ μ` (`lintegral_trim`), which Tonelli
-bounds by `C · T`. -/
-theorem memLp_uncurry_trimMeasure_of_integral_sq_le (hBmeas : ∀ t, Measurable (B t))
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) (T : ℝ≥0)
-    (C : ℝ)
-    (hC : ∀ s ∈ Ioc (0 : ℝ≥0) T,
-      Integrable (fun ω ↦ θ s ω ^ 2) μ ∧ ∫ ω, θ s ω ^ 2 ∂μ ≤ C) :
-    MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
-  have hm := (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod
-  have hg : StronglyMeasurable[(natFiltration hBmeas).predictable]
-      fun z ↦ Function.uncurry θ z ^ 2 := StronglyMeasurable.pow hpred 2
-  refine (memLp_two_iff_integrable_sq hpred.aestronglyMeasurable).2
-    ⟨hg.aestronglyMeasurable, ?_⟩
-  show ∫⁻ z, ‖Function.uncurry θ z ^ 2‖ₑ
-      ∂(((timeMeasureT T).prod μ).trim hm) < ⊤
-  have hmeasP : Measurable[(natFiltration hBmeas).predictable]
-      fun z ↦ ‖Function.uncurry θ z ^ 2‖ₑ := by
-    letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
-    exact hg.measurable.eNorm
-  rw [lintegral_trim hm hmeasP,
-    lintegral_prod _ (hmeasP.mono hm le_rfl).aemeasurable]
-  have hle : ∫⁻ s, ∫⁻ ω, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂μ ∂(timeMeasureT T)
-      ≤ ∫⁻ _, ENNReal.ofReal C ∂(timeMeasureT T) := by
-    refine lintegral_mono_ae ?_
-    have hs : ∀ᵐ s ∂(timeMeasureT T), s ∈ Ioc (0 : ℝ≥0) T := by
-      rw [timeMeasureT]
-      exact ae_restrict_mem measurableSet_Ioc
-    filter_upwards [hs] with s hs
-    obtain ⟨hint, hbound⟩ := hC s hs
-    calc ∫⁻ ω, ‖Function.uncurry θ (s, ω) ^ 2‖ₑ ∂μ
-        = ENNReal.ofReal (∫ ω, ‖θ s ω ^ 2‖ ∂μ) :=
-          (ofReal_integral_norm_eq_lintegral_eNorm hint).symm
-      _ = ENNReal.ofReal (∫ ω, θ s ω ^ 2 ∂μ) := by
-          simp only [norm_pow, Real.norm_eq_abs, sq_abs]
-      _ ≤ ENNReal.ofReal C := ENNReal.ofReal_le_ofReal hbound
-  exact lt_of_le_of_lt (hle.trans_eq (lintegral_const _))
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top _ _))
 
 /-! ### The clips converge in `L²` -/
 

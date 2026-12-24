@@ -55,7 +55,9 @@ pricing measure, MSC 91G30, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2 MathFinLib.WienerByParts
-  MathFinLib.WienerIntegralL2 MathFinLib.ItoIntegralProcessGeneral
+  MathFinLib.WienerIntegralL2
+open MathFinLib.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
 open scoped NNReal
 
@@ -210,7 +212,8 @@ theorem hoLee_discountedBond_ae_eq {t : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) :
   have hr : J.IsRegular := hoLee_isRegular hB hBm hBc H σ f₀ hf₀
   set g := (hr.memLp_starVol T hT).toLp _ with hg
   have hc : Continuous fun s : ℝ ↦ (T : ℝ) - s := by fun_prop
-  have hW : itoProcessCLM hB H t hBm g = wienerIntegralLp B hB t (σ • kernelLp hc t) := by
+  have hW : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t g
+      = wienerIntegralLp B hB t (σ • kernelLp hc t) := by
     refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm (ht.trans hT) g _
       (fun s ↦ σ * ((T : ℝ) - s)) ?_ ?_
     · filter_upwards [Lp.coeFn_smul σ (kernelLp hc t), (memLp_kernel hc t).coeFn_toLp]
