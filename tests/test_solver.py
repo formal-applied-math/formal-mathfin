@@ -113,6 +113,15 @@ def test_a_partial_change_leaves_the_node_and_answers_for_what_its_entry_cites(r
     assert (item["axioms"], item["labels"], item["advances"]) == (["MathFinLib.New.a"], [], ["thm:a"])
 
 
+def test_an_issue_with_several_nodes_can_be_delivered_one_at_a_time(root):
+    """#1002 asks for three theorems that "can be separate pull requests"."""
+    files, both = contribute(root), state(labels=["thm:a", "thm:b"])
+    item = solve.job(root, both, files, set(), "partial")
+    assert (item["axioms"], item["labels"], item["advances"]) == (["MathFinLib.New.a"], ["thm:a"], ["thm:a", "thm:b"])
+    with pytest.raises(integrate.Rejected, match="not tagged.*thm:b"):
+        solve.job(root, both, files, set(), "ready")
+
+
 def test_ready_without_the_tag_or_without_an_entry_goes_back(root):
     with pytest.raises(integrate.Rejected, match="not tagged"):
         solve.job(root, state(), contribute(root, tag=""), set(), "ready")

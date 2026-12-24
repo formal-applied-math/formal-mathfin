@@ -108,7 +108,9 @@ def words(root: Path, state: dict) -> tuple[str, str]:
     """Title and body. The two lines that connect a pull request to its issue and node are not left to an agent."""
     title, _, body = (root / "PULL.md").read_text().strip().partition("\n")
     link = "closes" if state["phase"] == "ready" else "part of"
-    return title.strip("# ").strip(), f"{body.strip()}\n\nBlueprint: {', '.join(state['labels'])}\n\n{link} #{state['issue']}\n"
+    job = json.loads((root / f"checks/{state['checks']}/job.json").read_text())
+    nodes = ", ".join(job["labels"] or job["advances"])
+    return title.strip("# ").strip(), f"{body.strip()}\n\nBlueprint: {nodes}\n\n{link} #{state['issue']}\n"
 
 
 def commit(root: Path, state: dict) -> None:

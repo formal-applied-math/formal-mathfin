@@ -50,6 +50,7 @@ def world(tmp_path, monkeypatch):
         (root / "checks/1").mkdir(parents=True)
         _, patch = solve.collect(root, dict(base=old, labels=["thm:a"]), root / "checks/1")
         (root / "contribution.patch").write_bytes(patch)
+        solve.write(root / "checks/1/job.json", json.dumps(dict(labels=["thm:a"], advances=["thm:a", "thm:b"])))
         solve.write(root / "REPORT.md", "ready\n")
         solve.write(root / "PULL.md", "# the title\n\nwhat is proved.\n")
         solve.write(root / "state.json", json.dumps(dict(
@@ -136,9 +137,11 @@ def test_an_unreachable_main_waits_and_an_unfinished_issue_is_left_alone(world, 
     assert land.carry(world.root) == "disputed" and not (world.root / "pull").exists()
 
 
-def test_a_partial_result_does_not_close_the_issue(world):
+def test_a_partial_result_names_what_it_delivers_and_does_not_close_the_issue(world):
     state = world.accepted("x\n") | dict(phase="partial")
-    assert land.words(world.root, state)[1].endswith("part of #7\n")
+    assert land.words(world.root, state)[1].endswith("Blueprint: thm:a\n\npart of #7\n")
+    solve.write(world.root / "checks/1/job.json", json.dumps(dict(labels=[], advances=["thm:a", "thm:b"])))
+    assert "Blueprint: thm:a, thm:b" in land.words(world.root, state)[1]
 
 
 def test_only_a_person_publishes_and_never_over_somebody_elses_solution(world, monkeypatch, capsys):

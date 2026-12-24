@@ -244,8 +244,9 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
     """Read the contribution's own claims off its sources. The verifier then holds it to them."""
     src = root / "src"
     blocks = integrate.tags((src / "MathFinLib/Blueprint.lean").read_text())
-    names = [m[1] for label in state["labels"] if label in blocks
-             and (m := TAG.search(strip_comments(blocks[label])))]  # a statement's text can hold ")] ="
+    done = [x for x in state["labels"] if x in blocks]
+    names = [m[1] for label in done
+             if (m := TAG.search(strip_comments(blocks[label])))]  # a statement's text can hold ")] ="
     entries, reworded = [], []
     for path in (p for p in files if p.startswith("benchmarks/")):
         before = root / "tools/original" / path
@@ -255,9 +256,10 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
     if word == "ready" and len(names) != len(state["labels"]):
         raise integrate.Rejected("The report says ready, but these nodes are not tagged in MathFinLib/Blueprint.lean: "
                                  + ", ".join(x for x in state["labels"] if x not in blocks))
-    if word == "partial":
-        if names:
-            raise integrate.Rejected("The report says partial. Leave the issue's node untagged and on the frontier")
+    if word == "partial" and len(done) == len(state["labels"]):
+        raise integrate.Rejected("The report says partial, but every node of the issue is tagged. Leave each one that is "
+                                 "not fully delivered untagged and on the frontier")
+    if word == "partial" and not done:
         text = "\n".join(strip_comments((src / p).read_text()) for p in files if p.startswith("MathFinLib/"))
         code = "\n".join(v for p in files if p.startswith("benchmarks/")
                          for k, v in integrate.snippets((src / p).read_text()).items() if k in entries)
@@ -267,7 +269,7 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
     if not names or not entries:
         raise integrate.Rejected("A delivered result needs a `full` entry under benchmarks/ whose proof cites it")
     return dict(base=state["base"], image=state["image"], context=state["context"], files=files,
-                labels=state["labels"] if word == "ready" else [], advances=state["labels"], entries=entries,
+                labels=done, advances=state["labels"], entries=entries,
                 reworded=reworded, axioms=names, api=names, names=NO_LIMIT, rows=NO_LIMIT, records=[FRONTIER], contributor=state["contributor"])
 
 

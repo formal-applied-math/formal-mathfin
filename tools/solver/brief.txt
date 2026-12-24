@@ -36,7 +36,8 @@ Work in this order.
 
 When you stop, leave REPORT.md in the root of the checkout. Its first line is one word:
   ready    the whole issue is delivered
-  partial  something worth merging is proved, and the issue stays open. Do not tag the node or delete it
+  partial  something worth merging is proved, and the issue stays open. If the issue names several nodes, tag and
+           delete the ones you deliver whole. A node you deliver in part stays untagged and on the frontier
   blocked  nothing worth merging. A false statement or a missing object is a good answer: say which, and show it
 After it, write the text of the pull request for the maintainer: what is proved, with its exact hypotheses, what is
 not, and what you decided that they might have decided otherwise. Short plain sentences.
