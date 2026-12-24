@@ -90,6 +90,7 @@ public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
