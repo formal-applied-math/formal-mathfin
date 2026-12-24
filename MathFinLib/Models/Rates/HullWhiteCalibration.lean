@@ -41,7 +41,7 @@ is derived from those representations.
   `integral_exp_neg_add_mul_wienerIntegralLp` with variance `vasicekBondV` again; `bondA` gains
   the `θ`-forcing integral and `bondPrice_affine` gives the time-0 affine form
   `A(T)·e^{−B(T)·r₀}`, `A` independent of `r₀` and `B = vasicekBondB` reused verbatim.
-  `P(t,T)` for `t > 0` is not formalized.
+  The price `P(t,T)` for `t > 0` is in `Models/Rates/HullWhiteBondPriceAt.lean`.
 * **Constant forcing is Vasicek** — with `θ ≡ κθ_v` the integrated mean is Vasicek's
   `r₀B(T) + θ_v(T − B(T))` (`integratedMean_const`), so the integrated HW rate *is* the
   integrated Vasicek rate `vasicekIntegratedRate` at level `θ_v` (`integratedRate_const`).
@@ -495,7 +495,7 @@ noncomputable def bondA (θ : ℝ → ℝ) (σ κ t : ℝ) : ℝ :=
 
 /-- **The time-0 affine form**: `P(0,T) = A(T)·exp(−B(T)·r₀)` with `B` the Vasicek
 coefficient **verbatim** and `A` carrying the θ-forcing, independent of `r₀` (the exact
-analogue of `vasicekBondPrice_affine`). `P(t,T)` for `t > 0` is not formalized. -/
+analogue of `vasicekBondPrice_affine`). For `t > 0` see `Models/Rates/HullWhiteBondPriceAt.lean`. -/
 theorem bondPrice_affine (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ) (κ σ r₀ : ℝ)
     (hθ : Continuous θ) (hκ : 0 < κ) (T : ℝ≥0) :
     ∫ ω, Real.exp (-(integratedRate hB θ κ σ r₀ hκ T ω)) ∂μ

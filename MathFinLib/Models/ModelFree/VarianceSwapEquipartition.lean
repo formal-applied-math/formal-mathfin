@@ -8,9 +8,10 @@ module
 public import MathFinLib.Models.ModelFree.VarianceSwapFromQV
 
 /-!
-# Variance-swap equipartition sum from QV (phase 33)
+# Variance-swap equipartition sum from QV
 
-Extends Phase 32's per-increment QV identity to the full **equipartition
+Extends the per-increment identity
+(`expected_bsLogPrice_sq_increment`) to the full **equipartition
 sum** over `[0, T]`. For BS log-price `X_t := log S_0 + (r − σ²/2)·t +
 σ·B_t` and a partition of `[0, T]` into `n + 1` equal subintervals:
 
@@ -22,9 +23,8 @@ so
 
   `lim_n E[Σ (X-increments)²] = σ²·T`,
 
-the QV characterisation of the variance-swap fair strike. The limit
-theorem proper requires `Filter.Tendsto` analysis and is left as a
-follow-up; the finite-`n` closed form here makes the limit obvious.
+the QV characterisation of the variance-swap fair strike. The limit is
+`tendsto_expected_bsLogPrice_equipartition_sum` (`VarianceSwapLimit.lean`).
 
 ## Main results
 
@@ -71,7 +71,7 @@ theorem integrable_bsLogPrice_sq_increment
     ((hB.integrable_increment hs hst).const_mul _)).add
     ((hB.integrable_sq_increment hs hst).const_mul _)
 
-/-- **Variance-swap equipartition sum identity** (phase 33, main theorem).
+/-- **Variance-swap equipartition sum identity**.
 For BS log-price `X_t := log S_0 + (r − σ²/2)·t + σ·B_t` under
 `BrownianQuadraticVariation` hypothesis on `B` and a probability measure
 `μ`, the expectation of the sum of squared increments along the
@@ -80,7 +80,7 @@ equipartition of `[0, T]` into `n + 1` equal subintervals is
   `E[Σ_{k=0}^{n} (X_{(k+1)T/(n+1)} − X_{kT/(n+1)})²]
     = σ²·T + (r − σ²/2)²·T²/(n+1)`.
 
-Proof: apply Phase 32's per-increment identity to each summand (length
+Proof: apply the per-increment identity to each summand (length
 `T/(n+1)`), sum `n+1` identical contributions, and arithmetic.
 
 The drift contribution vanishes as `n → ∞`, giving the QV characterisation

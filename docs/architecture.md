@@ -35,10 +35,10 @@ are proved in their stated scope, and every model family in the taxonomy has a
 proved connection to the pricing spine. `ratchet.json` holds the pricing and
 layer counts at zero.
 
-The broader coherence work has two measurable gaps. The program map leaves 178
-corpus entries without a recorded connection, and 74.9% of the finance theorems
-outside the spine are within three statement dependencies of it. The
-[roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
+`ratchet.json` also counts what the broader coherence work has left: the corpus
+entries without a recorded connection to the program map (`corpus_off_blueprint`)
+and the finance theorems more than three statement dependencies from the spine
+(`chain_beyond_r3`). The [roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
 uniqueness to completeness in larger continuous-time filtrations and the common-filtration
 inflation dynamics remain open. [Continuous FTAP][continuous-ftap], [inflation model][inflation-model].
 
@@ -70,13 +70,14 @@ Each corpus entry declares `full`, `library_wrapper` or `reduced_core` (see the
 * **Principle modules** (`full`): the structural-principle table below. The master file does the
   work and consumers compose in one or two lines.
 * **Closed-form verifications** (`full`, shallow): that a textbook formula has its claimed algebraic
-  property, for example `risk_parity_equal_contribution`, `gaussianVaR_translation`, the scale
+  property, for example `risk_parity_equal_contribution`, `gaussianVaR_subadditive`, the scale
   invariance of the Sharpe ratio. The proof is `unfold; field_simp; ring` or close to it, and the
   content is in the definition. These are necessary, since otherwise a formula is a string, but
   they should not be conflated with the first kind in a claim.
 * **Reduced cores** (`reduced_core`): a result that proves less than the theorem it is named after.
-  Run `python3 -m tools.verify.coverage_report` for the current list; the Limitations section of
-  the [README](../README.md) and each entry's `formalization_scope` say what is missing.
+  Run `python3 -m tools.verify.coverage_report` for the current list;
+  [`coverage.md`](coverage.md#remaining-reduced-cores) and each entry's `formalization_scope` say
+  what is missing.
 
 ## The structural-principle modules
 
@@ -103,7 +104,7 @@ Every path in this table exists under `MathFinLib/`.
 | `Models/Rates/DurationSensitivity.lean` | **Modified duration as the negative log-derivative of bond price**: `P'(y) = −ModNum(y)`, hence `P'(y) / P(y) = −D_mod(y)`. Derived from per-cashflow `HasDerivAt` of `c / (1+y)^n` with the `n = 0` and `n ≥ 1` cases bundled by `field_simp + ring`. | First-principles derivation of the operational content of duration: it measures the *percentage* sensitivity of bond price to yield. |
 | `Models/Rates/ConvexitySensitivity.lean` | **Bond convexity as the second derivative of price**: `P''(y) = ConvNum(y)`. Completes the discrete yield-Taylor expansion `ΔP / P ≈ −D_mod · Δy + ½ C · (Δy)²`. | Bond convexity is *literally* the second derivative of price w.r.t. yield, not a separately-defined moment — obtained by applying `hasDerivAt_coupon_term` from `DurationSensitivity` a second time. |
 | `Choice/Portfolio/SharpeFOCDerivation.lean` | **Markowitz cross-product FOC derived from Sharpe-ratio maximisation**: defines `Sh²(w) = E(w)² / V(w)`, computes `HasDerivAt` with the textbook formula `Sh²' = (2EE'V − E²V') / V²`, and shows the numerator factors as `2E · (r₁(Σw)₂ − r₂(Σw)₁)`. With `E ≠ 0, V > 0`, critical points of `Sh²` are exactly the cross-product FOC. | Closes the loop with the pre-existing `tangentTwo_satisfies_FOC`: the FOC arises as the critical-point condition of a real maximisation problem, not as a stated identity. |
-| `Choice/Portfolio/MarkowitzLagrangian.lean` | **N-asset Markowitz constrained-variance critical points from the Lagrangian** (forward direction): defines `IsConstrainedVarianceCriticalPoint` variationally, proves that any portfolio satisfying the Lagrangian FOC `Σw = λ_1 · 1 + λ_2 · μ` componentwise is a critical point of `(1/2) w^T Σ w` subject to budget + target-return constraints. The `λ_1 = 0` corollary recovers `IsTangentPortfolioN`. | Extends 2-asset `SharpeFOCDerivation` to the N-asset textbook Markowitz formulation. Backward direction (critical point ⟹ FOC) requires `Submodule.orthogonalComplement` machinery and is deferred. |
+| `Choice/Portfolio/MarkowitzLagrangian.lean` | **N-asset Markowitz optimality from the Lagrangian**: for positive semidefinite `Σ`, a fully invested portfolio has the least variance at its expected return exactly when `Σw = λ_1 · 1 + λ_2 · μ` (`isMin_iff_lagrangian_FOC`), stated also for the variance of random returns (`isMinOn_variance_iff_lagrangian_FOC`). | Extends 2-asset `SharpeFOCDerivation` to N assets. For positive definite `Σ` it gives the two-fund theorem: the minimum-variance portfolios are the mixes of any two of them (`isMinOn_variance_iff_eq_two_fund`). |
 | `Choice/Portfolio/CAPMEquilibrium.lean` | **CAPM from market equilibrium**: under the equilibrium hypothesis that the market portfolio satisfies the tangent-portfolio cross-product FOC `μ_excess(k) · (Σw_M)_j = μ_excess(j) · (Σw_M)_k`, every asset's excess return equals its beta times the market excess return: `μ_excess(i) = β_i · μ_M`. | The discrete-Lagrangian derivation: multiply the FOC by `w_M(j)` and sum to fold `(Σw_M)` into `Var(R_M)` and `μ_excess` into `μ_M`. Derives the SML from optimal portfolio choice + market clearing. |
 | `Choice/Portfolio/RiskParityFOC.lean` | **Risk parity from log-barrier Lagrangian FOC**: defines `riskContribution_i := w_i · (Σw)_i`, shows `∑ RC_i = w ⬝ᵥ (Σ *ᵥ w)`, and proves the canonical risk-budget portfolio satisfies `RC_i = b_i` from the FOC `(Σw)_i = b_i / w_i` (the log-barrier-regularised variance minimisation). | Risk parity stated as the *output of an optimisation* (log-barrier-regularised variance minimisation), matching the Roncalli-Maillard treatment used in production. |
 | `Choice/Portfolio/BlackLittermanND.lean` | **N-dim Black-Litterman posterior as normal-equation solution**: defines `blPosteriorPrecision := Σ_inv + Pᵀ · Ω_inv · P` (additive precision update), the precision-weighted RHS `Σ_inv · π + Pᵀ · Ω_inv · Q`, and proves the explicit form `posterior_precision⁻¹ · RHS` satisfies the BL normal equation. | Extends the 1-D closed form to the N-asset / m-view matrix formulation, characterising the posterior as the unique linear-system solution rather than a memorised inverse formula. |
@@ -145,26 +146,7 @@ historical audit that first listed them is [`bridges.md`](bridges.md).
 
 ## What the library does not prove
 
-The corpus marks each result it states but does not prove in full as `reduced_core`.
-`python3 -m tools.verify.coverage_report` gives the current list, and [`coverage.md`](coverage.md)
-records each one's scope. They fall in four groups.
-
-- **Brownian path properties.** The reflection principle, nowhere differentiability and the law of
-  the iterated logarithm are recorded as fields of a structure, not derived. (BrownianMotion's own
-  law of the iterated logarithm is still a `sorry` at our pin.) The reflection identity for ±1
-  walks, the algebraic core of the discrete reflection principle, is proved in
-  `Models/Binomial/PathReflection.lean`.
-- **Stochastic calculus beyond the proved cases.** Itô's formula is proved for `C²` functions of
-  Brownian motion (`f`, `f_t`, `f_x`, `f_xx` jointly continuous, with `HasDerivAt` witnesses) with
-  no growth condition, in local-martingale form, for Itô processes with continuous adapted
-  coefficients, and for finitely many semimartingales, jumps included (`ito_formula_cadlag`).
-  Girsanov's theorem holds for a predictable `θ` under Novikov's condition
-  (`isFilteredPreBrownian_of_novikov`). Lévy's characterization of Brownian motion is proved, with
-  the bracket as the hypothesis that `M² − t` is a local martingale.
-- **Markov chains.** The strong Markov property, the recurrence criterion, uniqueness of the
-  stationary distribution, the ergodic theorem and convergence to equilibrium.
-- **Single results elsewhere.** The first arrival of a Poisson process is exponential; the
-  Heynen–Kat two-asset barrier at zero correlation and Stulz's call on the maximum at zero strike;
-  the decay of the first three Hermite modes under the Vasicek law.
-
-None of these counts toward the delivery total (`full` + `library_wrapper`).
+The corpus marks each result it states and does not prove in full as `reduced_core`.
+[`coverage.md`](coverage.md#remaining-reduced-cores) lists them with what is missing from each, and
+`python3 -m tools.verify.coverage_report` prints the current list. None of them counts toward the
+delivery total (`full` + `library_wrapper`).

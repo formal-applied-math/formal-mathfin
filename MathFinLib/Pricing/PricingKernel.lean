@@ -10,39 +10,18 @@ public import MathFinLib.Pricing.FTAP.FTAPTwoState
 public import MathFinLib.Pricing.ConvexPricingFunctional
 
 /-!
-# Pricing kernel from state prices + FTAP (phase 53)
+# Pricing kernel of the two-state market
 
-The pre-existing `Pricing/StatePrices.lean` defines the **linear
-pricing functional** `V_0(X) = Σ q_i · X_i` from Arrow-Debreu state
-prices `q_i`, and proves it satisfies the standard pricing axioms (zero,
-linearity, monotonicity, risk-neutral-consistency).
+`Pricing/StatePrices.lean` defines the linear pricing functional `V_0(X) = Σ q_i · X_i` of
+Arrow–Debreu state prices `q_i`. `Pricing/FTAP/FTAPTwoState.lean` shows that a two-state market with
+discounted excess returns `z_up > 0 > z_down` has the pricing weights
+`emmWeightUp = −z_down/(z_up − z_down)` and `emmWeightDown = z_up/(z_up − z_down)`
+(`emm_of_signs`).
 
-`Pricing/FTAP/FTAPTwoState.lean` (phase 37) gives the **backward FTAP**:
-under sign data `z_up > 0, z_down < 0`, an EMM exists with the named
-canonical weights `emmWeightUp = −z_down/(z_up − z_down)`,
-`emmWeightDown = z_up/(z_up − z_down)` (`emm_of_signs`).
-
-This file *composes* both — formally, not only in prose:
-
-* `statePricesTwoState` is **defined** as `e^{−rT} · emmWeight{Up,Down}`,
-  so the FTAP lineage of the discounted state prices is carried by the
-  definition itself;
-* `pricingKernelTwoState` is **defined** as the two-state instance of
-  `statePricePricing`, so its linearity / bond / monotonicity lemmas are
-  consumed from `StatePrices` rather than re-proved.
-
-This is the **stochastic discount factor** / **pricing kernel**
-framework instantiated in the simplest finite-state market: every claim's
-no-arb price is a single linear functional, and that functional's weights
-are derived from no-arbitrage (Phase 37 backward FTAP) without needing to
-be assumed.
-
-## Why this is a meaningful bridge
-
-The two state-price properties — non-negativity and summing-to-bond-
-price — are *consequences* of the FTAP EMM construction, not separate
-assumptions. The state-price framework becomes self-contained: no-arb
-in (z_up, z_down) market ⟹ explicit pricing kernel via Phase 37.
+Here the state prices are those weights times the discount factor, `statePricesTwoState`, and
+`pricingKernelTwoState` is `statePricePricing` at them, so its linearity, bond price and
+monotonicity come from `StatePrices`. That the state prices are nonnegative and sum to the bond
+price follows from the signs, that is, from the absence of arbitrage.
 
 ## Main definitions
 
@@ -78,22 +57,18 @@ two-state market, MSC 91G20, MSC 91G15, JEL G12
 
 namespace MathFinLib
 
-/-- **Two-state state-price vector**: the discounted Phase-37 EMM weights.
-From `FTAPTwoState`'s backward-FTAP construction (`emm_of_signs`), the
-state prices are the named EMM weights times the discount factor:
+/-- **Two-state state-price vector**: the EMM weights of the
+two-state market (`emm_of_signs`) times the discount factor:
 
   `q_state_up = e^{−rT} · emmWeightUp`,
-  `q_state_down = e^{−rT} · emmWeightDown`.
-
-The FTAP lineage is carried by the definition: this *is* the discounted
-EMM weight vector, not a separately postulated one. -/
+  `q_state_down = e^{−rT} · emmWeightDown`. -/
 noncomputable def statePricesTwoState (z_up z_down rT : ℝ) : Fin 2 → ℝ :=
   ![Real.exp (-rT) * emmWeightUp z_up z_down,
     Real.exp (-rT) * emmWeightDown z_up z_down]
 
 /-- **State prices are non-negative** when the FTAP sign condition
-holds (`z_up > 0, z_down < 0`): EMM-weight positivity (Phase 37 sign
-data) times positivity of the discount factor `e^{−rT}`. -/
+holds (`z_up > 0, z_down < 0`): positivity of the EMM weights
+times positivity of the discount factor `e^{−rT}`. -/
 theorem statePricesTwoState_nonneg (z_up z_down rT : ℝ)
     (h_up : 0 < z_up) (h_down : z_down < 0) :
     ∀ i, 0 ≤ statePricesTwoState z_up z_down rT i := by
@@ -130,7 +105,7 @@ two-state instance of the `StatePrices` linear pricing functional,
   `V_0(X) = statePricePricing univ q_state ![X_up, X_down]
           = q_state_up · X_up + q_state_down · X_down`,
 
-with `q_state` the discounted Phase-37 EMM weights. -/
+with `q_state` the discounted EMM weights. -/
 noncomputable def pricingKernelTwoState
     (z_up z_down rT : ℝ) (X_up X_down : ℝ) : ℝ :=
   statePricePricing Finset.univ (statePricesTwoState z_up z_down rT)

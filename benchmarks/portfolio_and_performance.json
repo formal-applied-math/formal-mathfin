@@ -5,7 +5,7 @@
     {
       "id": "mf-markowitz-variance-factored",
       "name": "Two-Asset Markowitz Variance Factorization",
-      "description": "Completing-the-square: Var(w) = D·(w - w*)² + V_min where D = σ₁² - 2ρσ₁σ₂ + σ₂², w* is the min-var weight, V_min = σ₁²σ₂²(1-ρ²)/D.",
+      "description": "Completing the square: when D = σ₁² − 2ρσ₁σ₂ + σ₂² is nonzero, Var(w) = D·(w − w*)² + V_min for every weight w, where w* = (σ₂² − ρσ₁σ₂)/D is the minimum-variance weight and V_min = σ₁²σ₂²(1 − ρ²)/D.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.Markowitz\n\nopen MathFinLib\n\ntheorem markowitz_variance_factored_thm {σ₁ σ₂ ρ : ℝ}\n    (hD : MathFinLib.minVarDenom σ₁ σ₂ ρ ≠ 0) (w : ℝ) :\n    MathFinLib.portfolioVarTwo σ₁ σ₂ ρ w =\n      MathFinLib.minVarDenom σ₁ σ₂ ρ *\n        (w - MathFinLib.minVarWeightTwo σ₁ σ₂ ρ) ^ 2\n      + MathFinLib.minPortfolioVarTwo σ₁ σ₂ ρ :=\n  MathFinLib.portfolioVarTwo_eq_quad hD w\n"
@@ -27,7 +27,7 @@
     {
       "id": "mf-markowitz-min-var-value",
       "name": "Two-Asset Markowitz Variance at Min Weight",
-      "description": "The portfolio variance evaluated at the min-variance weight equals V_min = σ₁²σ₂²(1-ρ²)/D.",
+      "description": "When D = σ₁² − 2ρσ₁σ₂ + σ₂² is nonzero, the two-asset portfolio variance evaluated at the minimum-variance weight equals V_min = σ₁²σ₂²(1 − ρ²)/D.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.Markowitz\n\nopen MathFinLib\n\ntheorem markowitz_min_var_value_thm {σ₁ σ₂ ρ : ℝ}\n    (hD : MathFinLib.minVarDenom σ₁ σ₂ ρ ≠ 0) :\n    MathFinLib.portfolioVarTwo σ₁ σ₂ ρ (MathFinLib.minVarWeightTwo σ₁ σ₂ ρ) =\n      MathFinLib.minPortfolioVarTwo σ₁ σ₂ ρ :=\n  MathFinLib.portfolioVarTwo_at_minVarWeight hD\n"
@@ -93,7 +93,7 @@
     {
       "id": "mf-capm-beta-market",
       "name": "CAPM Beta of the Market Portfolio",
-      "description": "The market's beta is one: β_M = Cov(R_M, R_M)/Var(R_M) = 1.",
+      "description": "The library's CAPM beta is the quotient β(c, v) = c / v, and β(v, v) = 1 for every nonzero real v. Read with v = Var(R_M) = Cov(R_M, R_M) this says the market has beta one; no random return appears in the statement.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_market_thm {varRm : ℝ} (hVar : varRm ≠ 0) :\n    MathFinLib.beta varRm varRm = 1 :=\n  MathFinLib.beta_market hVar\n"
@@ -118,7 +118,7 @@
     {
       "id": "mf-capm-beta-riskfree",
       "name": "CAPM Beta of a Risk-Free Asset",
-      "description": "A risk-free asset (zero covariance with the market) has beta zero: β = 0/Var(R_M) = 0.",
+      "description": "The library's CAPM beta β(c, v) = c / v vanishes at c = 0: β(0, v) = 0 for every real v (at v = 0 by Lean's convention x / 0 = 0). Read with c the covariance with the market, this is the zero beta of a riskless asset; no random return appears in the statement.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_riskfree_thm (varRm : ℝ) :\n    MathFinLib.beta 0 varRm = 0 :=\n  MathFinLib.beta_of_riskFree varRm\n"
@@ -143,7 +143,7 @@
     {
       "id": "mf-capm-beta-linearity-two",
       "name": "CAPM Beta Linearity for Two-Asset Portfolio",
-      "description": "Beta of a portfolio R_p = w₁R₁ + w₂R₂ is the weighted sum of betas: β_p = w₁β₁ + w₂β₂. Bilinearity of covariance.",
+      "description": "The quotient β(c, v) = c / v is linear in its numerator: β(w₁c₁ + w₂c₂, v) = w₁β(c₁, v) + w₂β(c₂, v) for v ≠ 0. With cᵢ = Cov(Rᵢ, R_M) this gives the portfolio beta rule once the covariance of the portfolio is known to be w₁c₁ + w₂c₂, which the statement does not prove.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_linearity_two_thm {varRm : ℝ} (hVar : varRm ≠ 0)\n    (w₁ w₂ covR₁Rm covR₂Rm : ℝ) :\n    MathFinLib.beta (w₁ * covR₁Rm + w₂ * covR₂Rm) varRm =\n      w₁ * MathFinLib.beta covR₁Rm varRm + w₂ * MathFinLib.beta covR₂Rm varRm :=\n  MathFinLib.beta_linearity_two hVar w₁ w₂ covR₁Rm covR₂Rm\n"
@@ -159,13 +159,13 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via bilinearity of covariance, axiomatized as `(w₁·c₁ + w₂·c₂)/v = w₁·c₁/v + w₂·c₂/v`. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof of the arithmetic identity `(w₁·c₁ + w₂·c₂)/v = w₁·c₁/v + w₂·c₂/v`; bilinearity of covariance is not part of the statement. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-capm-beta-linearity-finset",
       "name": "CAPM Beta Linearity for Finset-Indexed Portfolio",
-      "description": "Beta of a portfolio R_p = ∑ w_i R_i is the weighted sum of betas: β_p = ∑ w_i β_i. Bilinearity over a finite-index family.",
+      "description": "The quotient β(c, v) = c / v is linear in its numerator over a finite family: β(∑ wᵢcᵢ, v) = ∑ wᵢβ(cᵢ, v). With cᵢ = Cov(Rᵢ, R_M) this gives the portfolio beta rule once the covariance of the portfolio is known to be ∑ wᵢcᵢ, which the statement does not prove.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_linearity_finset_thm\n    {ι : Type*} (s : Finset ι) (w c : ι → ℝ) (varRm : ℝ) :\n    MathFinLib.beta (∑ i ∈ s, w i * c i) varRm =\n      ∑ i ∈ s, w i * MathFinLib.beta (c i) varRm :=\n  MathFinLib.beta_linearity_finset s w c varRm\n"
@@ -272,7 +272,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation (upgraded-properly 2026-06-04): the PSD property is DERIVED, not assumed. dotProduct_mulVec_covariance_nonneg (Choice/Portfolio/CovariancePSD.lean) proves the Markowitz quadratic form with the genuine covariance kernel cov(R_i, R_j) of L2 random returns equals Var[sum w_i R_i] >= 0 — the self-dot variance identity, via Mathlib's variance_sum' (variance of a sum = double sum of covariances) with covariance_smul_left/right peeling the weights. Replaces the former conclusion-in-hypothesis form (PSD assumed, instantiated at w). Axioms-clean."
+        "formalization_scope": "Full derivation: the PSD property is derived, not assumed. dotProduct_mulVec_covariance_nonneg (Choice/Portfolio/CovariancePSD.lean) proves that the Markowitz quadratic form with the covariance kernel cov(R_i, R_j) of L2 random returns equals Var[sum w_i R_i] >= 0, the self-dot variance identity, via Mathlib's variance_sum' with covariance_smul_left/right. Axioms-clean."
       }
     },
     {
@@ -294,7 +294,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Finset.univ on Fin 2 expansion + ring. Lives in MathFinLib/Choice/Portfolio/MarkowitzNAsset.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: portfolioVarTwo_eq_dotProduct read backwards. Lives in MathFinLib/Choice/Portfolio/Markowitz.lean. Axioms-clean."
       }
     },
     {
@@ -325,7 +325,7 @@
     {
       "id": "mf-sharpe-sqrtT-scaling",
       "name": "Sharpe Ratio √T Time-Aggregation Scaling",
-      "description": "When the mean and risk-free benchmark scale by T > 0 and the nonzero volatility input scales by √T, the Sharpe ratio scales by √T. Sums of independent identically distributed returns with finite positive variance and an additive risk-free benchmark have these moment scalings.",
+      "description": "When the mean and the risk-free benchmark are multiplied by T > 0 and the nonzero volatility input by √T, the Sharpe ratio is multiplied by √T. This is an algebraic identity; that sums of returns have these moment scalings is not part of the statement.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.Ratios\n\nopen MathFinLib Real\n\ntheorem sharpe_sqrtT_thm {μ r_f σ T : ℝ} (hT : 0 < T) (hσ : σ ≠ 0) :\n    MathFinLib.sharpeRatio (T * μ) (T * r_f) (σ * Real.sqrt T) =\n      Real.sqrt T * MathFinLib.sharpeRatio μ r_f σ :=\n  MathFinLib.sharpeRatio_scaleT hT hσ\n"
@@ -345,7 +345,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Re-exports MathFinLib.sharpeRatio_scaleT from MathFinLib/Choice/Performance/Ratios.lean. The statement assumes T > 0 and σ ≠ 0 and proves an algebraic scaling identity for a mean and benchmark multiplied by T and a volatility multiplied by √T. Sums of iid returns with finite variance give these moment scalings, with a benchmark added across periods."
+        "formalization_scope": "Re-exports MathFinLib.sharpeRatio_scaleT from MathFinLib/Choice/Performance/Ratios.lean. The statement assumes T > 0 and σ ≠ 0 and proves an algebraic scaling identity for a mean and benchmark multiplied by T and a volatility multiplied by √T. That sums of iid returns have these moment scalings is not proved here."
       }
     },
     {
@@ -602,7 +602,7 @@
     {
       "id": "mf-downside-performance-metrics",
       "name": "Omega, Maximum Drawdown, and Calmar",
-      "description": "Finite-state Omega is nonnegative and satisfies its threshold identity; finite-path maximum drawdown is nonnegative and positively homogeneous; the Calmar ratio is invariant under positive common scaling.",
+      "description": "Finite-state Omega is nonnegative and, when the expected downside below the threshold is nonzero, Ω − 1 equals the mean excess over the threshold divided by the expected downside; finite-path maximum drawdown is nonnegative and positively homogeneous; the Calmar ratio is invariant under positive common scaling.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Performance.DownsideMetrics\n\nopen MathFinLib\n\ntheorem downside_performance_metrics_full\n    {ι : Type*} [Fintype ι] (m : MathFinLib.FiniteReturnModel ι) (threshold : ℝ)\n    (hdown : MathFinLib.omegaDownside m threshold ≠ 0)\n    {n : ℕ} (price : Fin n → ℝ) (annualReturn c : ℝ) (hc : 0 < c) :\n    (0 ≤ MathFinLib.omegaRatio m threshold ∧\n      MathFinLib.omegaRatio m threshold - 1 =\n        (MathFinLib.finiteExpectedReturn m - threshold) / MathFinLib.omegaDownside m threshold) ∧\n    (0 ≤ MathFinLib.maximumDrawdown price ∧\n      MathFinLib.maximumDrawdown (fun i => c * price i) =\n        c * MathFinLib.maximumDrawdown price) ∧\n    MathFinLib.calmarRatio (c * annualReturn) (c * MathFinLib.maximumDrawdown price) =\n      MathFinLib.calmarRatio annualReturn (MathFinLib.maximumDrawdown price) :=\n  MathFinLib.downsideMetrics_bundle m threshold hdown price annualReturn c hc\n"
@@ -1087,10 +1087,10 @@
     {
       "id": "mf-performance-gain_to_pain",
       "name": "Gain-to-Pain Ratio is Nonnegative",
-      "description": "The gain-to-pain ratio, total gains over total losses on a finite period set, is nonnegative — unconditionally.",
+      "description": "Over a finite set of periods with at least one loss, the gain-to-pain ratio, total gains over total losses, is nonnegative, and it is at least one if and only if the returns sum to a nonnegative number.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MathFinLib\n\n/-- The gain-to-pain ratio is nonnegative: both legs are sums of positive/negative parts. -/\ntheorem mf_performance_gain_to_pain {ι : Type*} (s : Finset ι) (r : ι → ℝ) :\n    0 ≤ gainToPain s r :=\n  MathFinLib.gainToPain_nonneg s r\n"
+        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MathFinLib\n\n/-- Over a set of periods with at least one loss, the gain-to-pain ratio (total gains over total\nlosses) is nonnegative, and it is at least one exactly when the returns sum to a nonnegative\nnumber. -/\ntheorem mf_performance_gain_to_pain {ι : Type*} (s : Finset ι) (r : ι → ℝ)\n    (h : 0 < ∑ i ∈ s, (r i)⁻) :\n    0 ≤ gainToPain s r ∧ (1 ≤ gainToPain s r ↔ 0 ≤ ∑ i ∈ s, r i) :=\n  ⟨gainToPain_nonneg s r, one_le_gainToPain_iff s r h⟩"
       },
       "metadata": {
         "chapter": 0,
@@ -1098,7 +1098,7 @@
         "citations": [],
         "difficulty": "good-first",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean (autoformalized statement, leanstral proof, human-refined at review). Re-export from MathFinLib. Axioms-clean. Introduces definitions: gainToPain (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean (gainToPain_nonneg, one_le_gainToPain_iff). The ratio needs a positive total loss, which is a hypothesis. Axioms-clean.",
         "provenance": {
           "statement_source": "autoform",
           "statement_model": "autoform",
@@ -1126,7 +1126,7 @@
         "citations": [],
         "difficulty": "small",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean (autoformalized statement, leanstral proof, human-refined at review). Re-export from MathFinLib. Axioms-clean. Introduces definitions: upCapture (new-defs review class).",
+        "formalization_scope": "Full formal proof in MathFinLib/Choice/Performance/RatiosExtended.lean. Re-export from MathFinLib. Axioms-clean. Introduces definitions: upCapture (new-defs review class).",
         "provenance": {
           "statement_source": "autoform",
           "statement_model": "autoform",
@@ -1196,7 +1196,7 @@
       "id": "mf-markowitz-variance-random-returns",
       "name": "Markowitz Minimum Variance for Random Returns",
       "domain": "mathematical_finance",
-      "description": "For square-integrable random returns R₁, …, Rₙ, a portfolio w with ∑ wᵢ = 1, ∑ wᵢ μᵢ = m and Lagrangian first-order condition ∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ for every asset satisfies Var[∑ wᵢ Rᵢ] ≤ Var[∑ vᵢ Rᵢ] for every portfolio v meeting the same constraints. Positive semidefiniteness of the covariance matrix is derived, not assumed. Sufficiency only: necessity of the first-order condition is not proved.",
+      "description": "For square-integrable random returns R₁, …, Rₙ, a portfolio w with ∑ wᵢ = 1, ∑ wᵢ μᵢ = m and Lagrangian first-order condition ∑ⱼ cov(Rᵢ, Rⱼ) wⱼ = λ₁ + λ₂ μᵢ for every asset satisfies Var[∑ wᵢ Rᵢ] ≤ Var[∑ vᵢ Rᵢ] for every portfolio v meeting the same constraints. Positive semidefiniteness of the covariance matrix is derived, not assumed. This entry is the sufficiency half; necessity is mf-markowitz-lagrangian-necessary-random-returns.",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen MeasureTheory ProbabilityTheory Matrix\nopen MathFinLib\n\n/-- **Markowitz for random returns.** A budget- and target-feasible portfolio whose\ncovariances with the assets satisfy the Lagrangian FOC minimises the variance of the\nportfolio return among all feasible portfolios. -/\ntheorem markowitz_variance_random_returns_thm {ι : Type*} [Fintype ι] {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : ι → Ω → ℝ)\n    (hR : ∀ i, MemLp (R i) 2 P) {μ w : ι → ℝ} {m lam₁ lam₂ : ℝ}\n    (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)\n    (h_FOC : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i =\n      lam₁ + lam₂ * μ i)\n    {v : ι → ℝ} (hv₁ : ∑ i, v i = 1) (hvμ : v ⬝ᵥ μ = m) :\n    Var[∑ i, w i • R i; P] ≤ Var[∑ i, v i • R i; P] :=\n  MathFinLib.variance_le_of_lagrangian_FOC R hR hw₁ hwμ h_FOC hv₁ hvμ\n"
       },
@@ -1241,6 +1241,27 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.lagrangian_FOC_of_variance_isMin (MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean): the variance Var[∑ wᵢ Rᵢ] is the quadratic form of the covariance matrix (dotProduct_mulVec_covariance_eq_variance, MathFinLib/Choice/Portfolio/CovariancePSD.lean), so the claim is lagrangian_FOC_of_isMin (an instance of kkt_necessary_of_eq) for that matrix, whose symmetry is posSemidef_covariance. SCOPE: finitely many assets, the budget and one return-target equality; the means μ are given numbers (not required to be E[Rᵢ]); square-integrability on a finite measure is assumed; no long-only or other inequality constraint."
+      }
+    },
+    {
+      "id": "mf-two-fund-theorem",
+      "name": "The two-fund theorem",
+      "description": "Let finitely many square-integrable returns have a positive definite covariance matrix, and let w₁ and w₂ be fully invested portfolios of least variance at two different expected returns m₁ and m₂. Then a fully invested portfolio with expected return m has the least variance among all such portfolios if and only if it is w₁ + ((m − m₁)/(m₂ − m₁))(w₂ − w₁). So two funds span the minimum-variance portfolios. Short positions are allowed, and there is no riskless asset.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen Matrix MeasureTheory ProbabilityTheory\n\n/-- **The two-fund theorem.** Let the covariance matrix of the square-integrable returns `R` be\npositive definite, and let `w₁` and `w₂` minimise the variance of the portfolio return over the fully\ninvested portfolios with expected returns `m₁ ≠ m₂`. A fully invested portfolio with expected return\n`m` has the least variance among those portfolios if and only if it is\n`w₁ + ((m - m₁) / (m₂ - m₁)) • (w₂ - w₁)`. -/\ntheorem two_fund_theorem {ι : Type*} [Fintype ι] {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)\n    (hcov : (Matrix.of fun i j ↦ cov[R i, R j; P]).PosDef) {w₁ w₂ : ι → ℝ} {m₁ m₂ : ℝ}\n    (hm : m₁ ≠ m₂) (hw₁ : ∑ i, w₁ i = 1 ∧ w₁ ⬝ᵥ (fun i ↦ P[R i]) = m₁)\n    (hmin₁ : IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n      {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m₁} w₁)\n    (hw₂ : ∑ i, w₂ i = 1 ∧ w₂ ⬝ᵥ (fun i ↦ P[R i]) = m₂)\n    (hmin₂ : IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n      {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m₂} w₂) {w : ι → ℝ} {m : ℝ} :\n    (∑ i, w i = 1 ∧ w ⬝ᵥ (fun i ↦ P[R i]) = m) ∧\n        IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])\n          {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m} w ↔\n      w = w₁ + ((m - m₁) / (m₂ - m₁)) • (w₂ - w₁) :=\n  MathFinLib.isMinOn_variance_iff_eq_two_fund R hR hcov hm hw₁ hmin₁ hw₂ hmin₂"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "Two-fund theorem for risky assets (Merton 1972)",
+        "citations": [
+          {
+            "key": "Merton1972"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean. A minimiser satisfies the first-order condition Σw = λ₁·1 + λ₂·μ (lagrangian_FOC_of_isMin), the condition is affine in the portfolio, and for a positive definite covariance matrix two portfolios that satisfy it with the same budget and expected return are equal (eq_of_lagrangian_FOC). That the two given minimisers exist is a hypothesis. Axioms-clean."
       }
     },
     {
@@ -1338,7 +1359,7 @@
       "id": "mf-black-litterman-gls-minimizer",
       "name": "Black–Litterman Posterior Mean Minimises the Mixed-Estimation Loss",
       "domain": "mathematical_finance",
-      "description": "If μ_post solves the Black–Litterman normal equation (Σ⁻¹ + PᵀΩ⁻¹P) μ_post = Σ⁻¹π + PᵀΩ⁻¹Q and the precisions Σ⁻¹, Ω⁻¹ are positive semidefinite, then μ_post minimises the Theil–Goldberger mixed-estimation loss ½(μ − π)ᵀΣ⁻¹(μ − π) + ½(Pμ − Q)ᵀΩ⁻¹(Pμ − Q). The normal equation is taken as the definition of the posterior mean; its derivation by Gaussian conditioning is not formalized.",
+      "description": "If μ_post solves the Black–Litterman normal equation (Σ⁻¹ + PᵀΩ⁻¹P) μ_post = Σ⁻¹π + PᵀΩ⁻¹Q and the precisions Σ⁻¹, Ω⁻¹ are positive semidefinite, then μ_post minimises the Theil–Goldberger mixed-estimation loss ½(μ − π)ᵀΣ⁻¹(μ − π) + ½(Pμ − Q)ᵀΩ⁻¹(Pμ − Q). The normal equation is taken as the definition of the posterior mean; its derivation by Gaussian conditioning is formalized for one scalar view only (mf-black-litterman-1d-mean), not in this matrix form.",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.BlackLittermanND\n\nopen MathFinLib\n\n/-- **The Black–Litterman posterior mean is a generalized-least-squares minimiser.** -/\ntheorem black_litterman_gls_minimizer_thm {n m : ℕ} {μ_post π : Fin n → ℝ} {Q : Fin m → ℝ}\n    {Sg_inv : Matrix (Fin n) (Fin n) ℝ} {P : Matrix (Fin m) (Fin n) ℝ}\n    {Om_inv : Matrix (Fin m) (Fin m) ℝ} (h : IsBLPosteriorMean μ_post π Q Sg_inv P Om_inv)\n    (hS : Sg_inv.PosSemidef) (hO : Om_inv.PosSemidef) (μ : Fin n → ℝ) :\n    blLoss π Q Sg_inv P Om_inv μ_post ≤ blLoss π Q Sg_inv P Om_inv μ :=\n  h.blLoss_le hS hO μ\n"
       },
@@ -1355,7 +1376,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.IsBLPosteriorMean.blLoss_le (MathFinLib/Choice/Portfolio/BlackLittermanND.lean): blLoss_eq_convexQP_obj writes the loss as the convex QP objective with Hessian the posterior precision, and the unconstrained case of kkt_sufficient_of_eq (MathFinLib/Choice/Portfolio/ConvexQPKKT.lean) applies. SCOPE: minimisation given a solution of the normal equation; the normal equation is the definition of IsBLPosteriorMean, and the Bayesian (Gaussian-conjugate) derivation of the posterior is not formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.IsBLPosteriorMean.blLoss_le (MathFinLib/Choice/Portfolio/BlackLittermanND.lean): blLoss_eq_convexQP_obj writes the loss as the convex QP objective with Hessian the posterior precision, and the unconstrained case of kkt_sufficient_of_eq (MathFinLib/Choice/Portfolio/ConvexQPKKT.lean) applies. SCOPE: minimisation given a solution of the normal equation; the normal equation is the definition of IsBLPosteriorMean, and the Bayesian (Gaussian-conjugate) derivation of the posterior is formalized for one scalar view only (condExp_eq_posteriorMean1d), not in matrix form."
       }
     },
     {
@@ -1681,7 +1702,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal in MathFinLib/Choice/Utility/MarketMarginalUtility.lean: the previous entry's theorem at u = log (deriv log = inv) gives W⁻¹ = μ·sdf, and μ w₀ = Σ_ω P{ω} W_ω⁻¹ W_ω = 1. SCOPE: one period, finite sample space, complete market and a constant initial numéraire (hypotheses), stationarity of expected log-wealth on the budget set (not global optimality); the continuous-time statement is thm:log-optimal-numeraire, still a frontier node. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full formal proof. MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal in MathFinLib/Choice/Utility/MarketMarginalUtility.lean: the theorem of mf-marginal-utility-is-sdf at u = log (deriv log = inv) gives W⁻¹ = μ·sdf, and μ w₀ = Σ_ω P{ω} W_ω⁻¹ W_ω = 1. SCOPE: one period, finite sample space, complete market and a constant initial numéraire (hypotheses), stationarity of expected log-wealth on the budget set (not global optimality); the continuous-time statement is thm:log-optimal-numeraire, still a frontier node. No axioms beyond Mathlib defaults."
       }
     },
     {
@@ -1768,7 +1789,7 @@
     {
       "id": "mf-implied-correlation-dispersion",
       "name": "Implied Correlation and Dispersion",
-      "description": "The equicorrelation quadratic form is affine in the common correlation. Nonzero exposure gives the unique fitted parameter. At zero exposure exactly the diagonal variance is attainable. For d ≥ 2 assets with nonzero exposure, the fit is positive semidefinite exactly when the parameter belongs to [−1/(d−1), 1]. The Bossu proxy differs from the common correlation by the idiosyncratic variance share, with bounds under the stated sign and normalization conditions. For a unit-diagonal matrix the variance ratio equals the normalized sum over distinct pairs when their total weight is nonzero. With nonnegative normalized weights this is a weighted average.",
+      "description": "The equicorrelation quadratic form is affine in the common correlation. Nonzero exposure gives the unique fitted parameter. At zero exposure exactly the diagonal variance is attainable. For d ≥ 2 assets with nonzero exposure, the fit is positive semidefinite exactly when the parameter belongs to [−1/(d−1), 1]. When (∑ wᵢσᵢ)² ≠ 0, the Bossu proxy exceeds the common correlation by (1 − ρ) times the idiosyncratic variance share ∑ wᵢ²σᵢ²/(∑ wᵢσᵢ)²; for nonnegative weights and volatilities and ρ ≤ 1 it lies in [ρ, 1], and for nonnegative weights summing to one, nonnegative volatilities and a nonnegative index variance, the index variance divided by ∑ wᵢσᵢ² is at most the proxy. For a unit-diagonal matrix the variance ratio equals the normalized sum over distinct pairs when their total weight is nonzero. With nonnegative normalized weights this is a weighted average.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.Dispersion\nopen MathFinLib Finset Matrix\ntheorem index_variance_equicorrelation_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) :\n    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)\n      = (1 - ρ) * ∑ i, w i ^ 2 * σ i ^ 2 + ρ * (∑ i, w i * σ i) ^ 2 :=\n  indexVar_equicorrelation w σ ρ\ntheorem implied_correlation_defines_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (V : ℝ) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :\n    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n (impliedCorrelation w σ V) i j) *ᵥ w) = V ∧\n      ∀ ρ : ℝ, w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) = V → ρ = impliedCorrelation w σ V :=\n  ⟨indexVar_impliedCorrelation w σ V hSW, fun _ρ h =>\n    impliedCorrelation_unique w σ\n      (h.trans (indexVar_impliedCorrelation w σ V hSW).symm) hSW⟩\ntheorem bossu_proxy_gap_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ i) ^ 2 ≠ 0) :\n    bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w))\n      = ρ + (1 - ρ) * (∑ i, w i ^ 2 * σ i ^ 2) / (∑ i, w i * σ i) ^ 2 :=\n  bossuProxy_eq_add_gap w σ ρ hS\ntheorem bossu_proxy_between_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hS : (∑ i, w i * σ i) ^ 2 ≠ 0) (hρ : ρ ≤ 1)\n    (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i) :\n    ρ ≤ bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w))\n      ∧ bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)) ≤ 1 :=\n  bossuProxy_between w σ ρ hS hρ hw hσ\ntheorem jensen_proxy_le_bossu_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w σ : n → ℝ) (ρ : ℝ) (hsum : ∑ i, w i = 1) (hw : ∀ i, 0 ≤ w i) (hσ : ∀ i, 0 ≤ σ i)\n    (hV : 0 ≤ w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)) :\n    w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) / (∑ i, w i * σ i ^ 2)\n      ≤ bossuProxy w σ (w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w)) :=\n  jensenProxy_le_bossuProxy w σ ρ hsum hw hσ hV\ntheorem correlation_swap_leg_thm (n : Type*) [Fintype n] [DecidableEq n]\n    (w : n → ℝ) (ρ : ℝ) (hW : (∑ i, w i) ^ 2 ≠ ∑ i, w i ^ 2) :\n    (w ⬝ᵥ ((equicorrelationMatrix n ρ) *ᵥ w) - ∑ i, w i ^ 2)\n        / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) = ρ := realisedCorrelation_equicorrelation w ρ hW\n/-- A degenerate index fits exactly one variance observation. -/\ntheorem indexVariance_degenerate_fit {n : Type*} [Fintype n] [DecidableEq n] (w σ : n → ℝ) (V : ℝ)\n    (h : (∑ i, w i * σ i) ^ 2 = ∑ i, w i ^ 2 * σ i ^ 2) :\n    (∃ ρ : ℝ, w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) = V)\n      ↔ V = ∑ i, w i ^ 2 * σ i ^ 2 :=\n  MathFinLib.exists_correlation_of_sq_sum_eq w σ V h\n\nopen Finset in\ntheorem benchmark_exists_admissible_impliedCorrelation_iff {n : Type*} [Fintype n] [DecidableEq n] (w σ : n → ℝ) (V : ℝ)\n    (hn : 2 ≤ Fintype.card n) (hSW : (∑ i, w i * σ i) ^ 2 ≠ ∑ i, w i ^ 2 * σ i ^ 2) :\n    (∃ ρ : ℝ, (equicorrelationMatrix n ρ).PosSemidef ∧\n      w ⬝ᵥ (Matrix.of (fun i j ↦ σ i * σ j * equicorrelationMatrix n ρ i j) *ᵥ w) = V) ↔\n      -1 / ((Fintype.card n : ℝ) - 1) ≤ impliedCorrelation w σ V ∧\n        impliedCorrelation w σ V ≤ 1 :=\n  MathFinLib.exists_admissible_impliedCorrelation_iff w σ V hn hSW\n\nopen Finset in\ntheorem benchmark_realisedCorrelation_eq_pairAverage {n : Type*} [Fintype n] [DecidableEq n] (w : n → ℝ) (R : Matrix n n ℝ) (hd : ∀ i, R i i = 1) :\n    (w ⬝ᵥ (R *ᵥ w) - ∑ i, w i ^ 2) / ((∑ i, w i) ^ 2 - ∑ i, w i ^ 2) =\n      (∑ i, ∑ j ∈ univ.erase i, w i * w j * R i j) /\n        (∑ i, ∑ j ∈ univ.erase i, w i * w j) :=\n  MathFinLib.realisedCorrelation_eq_pairAverage w R hd\n"
@@ -1817,7 +1838,7 @@
       "description": "The hedged position (1, -h) under the two-asset covariance kernel has portfolio variance sigma1^2 - 2 rho sigma1 sigma2 h + sigma2^2 h^2, minimised for nonzero futures volatility sigma2 at h* = rho sigma1 / sigma2. For spot and futures price changes with positive futures variance this is Cov(ΔS, ΔF)/Var(ΔF). At the optimum the minimised variance is sigma1^2 (1 - rho^2) and h* is the beta of the spot change against the futures change. In the probability shape the same quadratic is Var(Y - h X), minimised at the regression slope beta cov[Y, X] Var[X], with minimum Var Y - Cov^2 / Var X: the minimum-variance hedge ratio is the least-squares slope.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.FuturesHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib Matrix\n\ntheorem futuresHedgeMinVar_thm {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsFiniteMeasure P] {Y X : Ω → ℝ} {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0)\n    (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[X; P] ≠ 0) :\n    ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      ≤ ![1, -h] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h])\n    ∧ ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      = σ₁ ^ 2 * (1 - ρ ^ 2)\n    ∧ ρ * σ₁ / σ₂ = MathFinLib.beta (ρ * σ₁ * σ₂) (σ₂ ^ 2)\n    ∧ Var[fun ω ↦ Y ω - MathFinLib.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      ≤ Var[fun ω ↦ Y ω - h * X ω; P] :=\n  ⟨MathFinLib.dotProduct_mulVec_covTwo_hedge_min, MathFinLib.dotProduct_mulVec_covTwo_hedge_min_eq σ₁ σ₂ ρ hσ₂,\n    MathFinLib.hedgeWeight_eq_beta σ₁ σ₂ ρ, MathFinLib.variance_hedged_min_eq_beta hY hX hvar h⟩\n"
+        "lean": "import MathFinLib.Choice.Portfolio.FuturesHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib Matrix\n\ntheorem futuresHedgeMinVar_thm {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsFiniteMeasure P] {Y X : Ω → ℝ} {σ₁ σ₂ ρ h : ℝ} (hσ₂ : σ₂ ≠ 0)\n    (hY : MemLp Y 2 P) (hX : MemLp X 2 P) (hvar : Var[X; P] ≠ 0) :\n    ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      ≤ ![1, -h] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -h])\n    ∧ ![1, -(ρ * σ₁ / σ₂)] ⬝ᵥ ((MathFinLib.covTwo σ₁ σ₂ ρ) *ᵥ ![1, -(ρ * σ₁ / σ₂)])\n      = σ₁ ^ 2 * (1 - ρ ^ 2)\n    ∧ ρ * σ₁ / σ₂ = MathFinLib.beta (ρ * σ₁ * σ₂) (σ₂ ^ 2)\n    ∧ Var[fun ω ↦ Y ω - MathFinLib.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      ≤ Var[fun ω ↦ Y ω - h * X ω; P]\n    ∧ Var[fun ω ↦ Y ω - MathFinLib.beta cov[Y, X; P] Var[X; P] * X ω; P]\n      = Var[Y; P] - cov[Y, X; P] ^ 2 / Var[X; P] :=\n  ⟨MathFinLib.dotProduct_mulVec_covTwo_hedge_min, MathFinLib.dotProduct_mulVec_covTwo_hedge_min_eq σ₁ σ₂ ρ hσ₂,\n    MathFinLib.hedgeWeight_eq_beta σ₁ σ₂ ρ, MathFinLib.variance_hedged_min_eq_beta hY hX hvar h,\n    MathFinLib.variance_hedged_min_eq hY hX hvar⟩\n"
       },
       "metadata": {
         "chapter": 3,
@@ -1830,7 +1851,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset quadratic form w ⬝ᵥ (covTwo *ᵥ w) with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Risk/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
+        "formalization_scope": "Full formal proof. The quadratic-form shape is the two-asset quadratic form w ⬝ᵥ (covTwo *ᵥ w) with the spot weight pinned at 1 and the futures weight free (a different family from the budget-constrained min-variance weight of Choice/Portfolio/Markowitz); sigma2 is hypothesised nonzero and the minimised variance is stated as sigma1^2 (1 - rho^2), which is a variance for |rho| <= 1. The probability shape needs IsFiniteMeasure, square-integrability, and Var[X] nonzero; the daily-settlement refinement of the number of contracts and tailing the hedge are not derived. Axioms-clean."
       }
     },
     {

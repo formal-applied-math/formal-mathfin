@@ -62,9 +62,9 @@ For bounded claims attaining the maximum forces price agreement and permits boun
 replication. The application to `Market` uses `price` for discounted payments and `priceAt`
 for their conditional value.
 
-The dual of choice
-(marginal utility as a state-price density) is stated for a two-outcome bet and open for a
-finite state space.
+The dual of choice is marginal utility as a state-price density: a portfolio is optimal exactly
+when the measure weighted by marginal utility is an equivalent martingale measure
+(`OnePeriodVector.isOptimalPortfolio_iff_isEMM`, `Pricing/FTAP/FTAPOnePeriodVector.lean`).
 
 ## II. Itô calculus
 
@@ -166,10 +166,12 @@ proved through the heat kernel.
   Black–Scholes PDE by reading it off the Feynman–Kac form; `discountedCallBrownian_heat_equation`
   (`Models/BlackScholes/PDEFromIto.lean`), the PDE in the Brownian coordinate.
 
-Not proved: a general generator framework. Feynman–Kac is not stated for an arbitrary diffusion
-with a Kolmogorov backward equation of which the Black–Scholes PDE, the heat equation and the
-Vasicek PDE would be instances, and the step from a local-martingale form of Itô's formula to the
-PDE is not carried out in general.
+For a diffusion with variable coefficients the verification direction is proved: a bounded classical
+solution of the backward equation, with bounded space derivatives, is the conditional expectation of
+its terminal value (corpus entries `sc-feynman-kac-variable-coefficient` and
+`sc-feynman-kac-sde-solution`). Not proved: that the expectation is a classical solution of the
+equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
+equation and the Vasicek PDE are instances.
 
 ## IV. Intensities and exponential families
 
@@ -184,14 +186,15 @@ the Esscher transform, a change of measure by an exponential density.
   (`Probability/Analysis/ExponentialDiscount.lean`).
 * Mortality and credit are the same object: `survivalFunction_eq_hazardSurvival`
   (`Insurance/SurvivalUnification.lean`); the Cox default time `coxDefaultTime` for a deterministic
-  intensity (`Models/Credit/Cox.lean`).
+  intensity (`Models/Credit/Cox.lean`), and `Cox.defaultTime` for a stochastic one
+  (`Models/Credit/CoxConstruction.lean`), with the square-root intensity as the instance
+  (`Models/Credit/CIRIntensity.lean`).
 * The tilt: `gaussianReal_withDensity_exp` (`Probability/Laws/Esscher.lean`), and
   `esscherPremium_eq_price` (`Insurance/EsscherPremium.lean`), the Esscher premium as a price
   under the tilted measure. That theorem is the joint of valuation and risk for premium
   principles.
 
-Not proved: intensities are deterministic. A stochastic (doubly stochastic) intensity is not
-constructed, and the discrete Esscher tilt is not unified with the continuous Girsanov change of
+Not proved: the discrete Esscher tilt is not unified with the continuous Girsanov change of
 measure.
 
 ## Seams between the methods
@@ -220,15 +223,16 @@ Proved connections:
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
   functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.
 * Valuation and risk. `superhedgingPrice_isLUB` and `esscherPremium_eq_price`.
+* Valuation and choice. `OnePeriodVector.isOptimalPortfolio_iff_isEMM`, and the Hansen–Jagannathan bound
+  `Market.IsPricingMeasure.abs_sharpeRatio_le` (`Choice/Portfolio/MarketSDF.lean`).
+* I and II with IV. A bond price under a square-root default intensity
+  (`Models/Credit/CIRIntensity.lean`).
 
 Open connections:
 
 * The continuous numéraire-portfolio theorem (Long, Platen), which needs a state-price-density
   model.
-* The finite-state dual of choice (marginal utility as a state-price density) and the
-  Hansen–Jagannathan bound, which join convex duality to the choice limb.
 * A general generator abstraction joining II and III.
-* Stochastic intensity joining IV to the Brownian calculus of II.
 
 The stated and unproved results are the [frontier](glossary.md#frontier) nodes of
 [`blueprint.md`](blueprint.md).

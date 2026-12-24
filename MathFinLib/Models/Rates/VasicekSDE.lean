@@ -9,48 +9,18 @@ public import MathFinLib.Models.Rates.Vasicek
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
-# Vasicek SDE terminal-distribution form (stated, not derived) (phase 41)
+# The mean and variance of the Vasicek short rate
 
-The pre-existing `Models/Rates/Vasicek.lean` derives only the
-**deterministic part** of the Vasicek mean-reverting short-rate model
-(the `σ = 0` ODE). This file extends to the **full SDE**
+The Vasicek equation `dr_t = κ (θ − r_t) dt + σ dB_t` has the solution
 
-  `dr_t = κ (θ − r_t) dt + σ dB_t`,
+  `r_t = r_0 · e^{−κt} + θ · (1 − e^{−κt}) + σ · ∫_0^t e^{−κ(t−s)} dB_s`,
 
-whose closed-form solution is
+so that `r_t ~ N( r_0 · e^{−κt} + θ · (1 − e^{−κt}), σ² · (1 − e^{−2κt}) / (2κ) )`.
 
-  `r_t = r_0 · e^{−κt} + θ · (1 − e^{−κt}) + σ · ∫_0^t e^{−κ(t−s)} dB_s`.
-
-The Itô integral `∫_0^t e^{−κ(t−s)} dB_s` is of a *deterministic*
-integrand, so its law is Gaussian (an Itô integral of a deterministic
-integrand is an L² limit of independent Gaussian increments; see the
-continuous construction in `Probability/Brownian/Ito/Filtered/CommonL2.lean`). The integrand's
-L² norm gives the variance:
-
-  `Var = σ² · ∫_0^t e^{−2κ(t−s)} ds = σ² · (1 − e^{−2κt}) / (2κ)`.
-
-Hence under the SDE,
-
-  `r_t ~ N( r_0 · e^{−κt} + θ · (1 − e^{−κt}), σ² · (1 − e^{−2κt}) / (2κ) )`.
-
-This file gives the explicit *terminal-distribution* form, parameterised
-by a standard normal `Z`, in the same style as `BSCallHyp`.
-
-## Why this is open now
-
-Phase 36 (simple-process Itô integral) + Phase 32 (BQV identities) +
-the deterministic Riemann integral `∫ e^{−2κ(t−s)} ds = (1 − e^{−2κt})/(2κ)`
-give the variance computation. The Gaussian-distribution conclusion
-follows from the structural fact that Itô integrals of deterministic
-integrands are Gaussian (a consequence of the simple-process
-construction being a sum of independent Gaussian increments).
-
-## What this file is
-
-A **terminal-distribution-form** hypothesis-and-closed-form pairing, in
-the BSCallHyp style. The full SDE-to-distribution derivation is the
-content of Phase 41 conceptually; the file states the closed form
-explicitly so that downstream consumers can use it without re-deriving.
+This file names the mean, the variance and the terminal rate as a function of a standard normal `Z`,
+with their elementary properties. The law is derived in `Models/Rates/VasicekSDEGaussian.lean`
+(`vasicekShortRate_hasLaw_gaussian`), and the equation is proved in
+`Models/Rates/GaussianShortRateSDE.lean` (`gaussRatePath_solves_sde`).
 
 ## Main definitions
 

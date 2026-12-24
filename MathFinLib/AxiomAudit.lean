@@ -532,10 +532,6 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gaussianVaR_translation
 
-/-- info: 'MathFinLib.gaussianCVaR_sub_VaR' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.gaussianCVaR_sub_VaR
-
 /-- info: 'MathFinLib.sharpeRatio_affine_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.sharpeRatio_affine_invariant
@@ -844,14 +840,6 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 /-- info: 'MathFinLib.PoissonCounting.map_count_eq_poissonMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonCounting.map_count_eq_poissonMeasure
-
-/-- info: 'MathFinLib.PoissonInterarrival.map_firstArrival_eq_expMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.PoissonInterarrival.map_firstArrival_eq_expMeasure
-
-/-- info: 'MathFinLib.PoissonInterarrival.survival_factorizes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.PoissonInterarrival.survival_factorizes
 
 /-- info: 'MathFinLib.ItoProcessQV.tendsto_qv_ito_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4749,10 +4737,6 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.exists_rectIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_rectIntegrand
-
-/-- info: 'MathFinLib.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_bdd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.BlackScholes.price_europeanCall_of_isPricingMeasure_bdd
 
 /-- info: 'MathFinLib.Contracts.TimeDepVol.isPricingMeasure_constGirsanovMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9447,3 +9431,13 @@ strong solution with the same initial value is indistinguishable from it. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution
+
+/-! ### The two-fund theorem
+
+For a positive definite covariance matrix the minimum-variance portfolios are the mixes of any two
+of them. -/
+
+/-- info: 'MathFinLib.isMinOn_variance_iff_eq_two_fund' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isMinOn_variance_iff_eq_two_fund

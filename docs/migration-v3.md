@@ -206,3 +206,47 @@ theorem behind them holds for convex sets.
 | Earlier API | Current API |
 |---|---|
 | `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
+
+### Arrival times of a claim or Poisson stream
+
+The counting hypothesis was stated at every real time, which no process satisfies: at a negative time
+no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for every `t : ℝ≥0` and `n`,
+`n ≤ N t ω ↔ arrivalTime ξ n ω ≤ t`. A Poisson process counts its own interarrival times
+(`IsPoissonProcess.isArrivalCount`).
+
+| Earlier API | Current API |
+|---|---|
+| `IsClaimCount` | `IsArrivalCount` |
+| `claimCount_ae` | `IsPoissonProcess.isArrivalCount` |
+| `exists_surplus_neg_iff_of_path` | `exists_surplus_neg_iff`, for the path of one scenario. |
+| `map_count_eq_poissonMeasure`, `map_add_count_eq_poissonMeasure`, `thinned_streams_of_arrival_times` | Same names, with `N : ℝ≥0 → Ω → ℕ` and `IsArrivalCount`. |
+| `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability. |
+
+### Bond markets indexed by the yield
+
+A market with numéraire `(1 + y)^⌊t⌋` exists for `y > -1` only, and the statements about a family of
+such markets asked for one at every real yield.
+
+| Earlier API | Current API |
+|---|---|
+| `price_family_eq_bondPriceDisc` | `price_family_eventuallyEq_bondPriceDisc`, near a yield `y > -1`. |
+| `sum_deriv_keyRate_eq_deriv_price`, `hasDerivAt_price_yield`, `hasDerivAt_deriv_price_yield` | Same names, with `0 < 1 + y` in the hypotheses. `exists_yieldFamily` gives such a family. |
+
+### Gaussian value-at-risk and expected shortfall
+
+`Risk/Gaussian.lean` keeps the closed forms `gaussianVaR` and `gaussianCVaR`. The statements about the
+formulas alone are gone, and the theorems are about losses.
+
+| Earlier API | Current API |
+|---|---|
+| `gaussianVaR_affine`, `gaussianCVaR_affine` | `valueAtRisk_affine_of_hasGaussianLaw`, `expectedShortfall_affine_of_hasGaussianLaw` |
+| `gaussianVaR_standard`, `gaussianCVaR_standard` | `valueAtRisk_of_hasLaw_stdNormal`, `expectedShortfall_of_hasLaw_stdNormal` |
+| `gaussianCVaR_sub_VaR`, `gaussianCVaR_eq_VaR_plus_tail_term` | `expectedShortfall_sub_valueAtRisk_of_hasGaussianLaw` |
+| `gaussianVaR_volatility_scaling` | `valueAtRisk_sum_range_of_hasLaw_gaussianReal` |
+| `gaussianVaR_additive_at_rho_one`, `gaussianCVaR_additive_at_rho_one` (`Risk/Additivity.lean`) | `valueAtRisk_add_of_covariance_eq`, `expectedShortfall_add_of_covariance_eq` |
+
+### Pricing measures with a bounded density
+
+| Earlier API | Current API |
+|---|---|
+| `price_europeanCall_of_isPricingMeasure_bdd`, `exists_memLp_two_density_of_bdd`, `exists_memLp_two_withDensity_of_bdd`, `integrable_inv_ZTpred_const`, `ae_mul_ZTpred_const_neg` | Removed. `trim_eq_of_isPricingMeasure` (`Models/BlackScholes/Completeness.lean`) needs no bound on the density. |

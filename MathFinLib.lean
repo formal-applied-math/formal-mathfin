@@ -59,7 +59,6 @@ public import MathFinLib.Probability.Laws.ErlangSum
 public import MathFinLib.Probability.Jumps.PoissonSuperposition
 public import MathFinLib.Probability.Jumps.PoissonThinning
 public import MathFinLib.Probability.Jumps.PoissonCounting
-public import MathFinLib.Probability.Jumps.PoissonInterarrival
 public import MathFinLib.Probability.Laws.ArrivalCone
 public import MathFinLib.Probability.Laws.ExpPartialSums
 public import MathFinLib.Probability.Jumps.PoissonArrivals
@@ -1365,7 +1364,6 @@ public import MathFinLib.Models.Rates.HJMHoLee
 -- Risk
 public import MathFinLib.Risk.Gaussian
 public import MathFinLib.Risk.CoherentAxioms
-public import MathFinLib.Risk.Additivity
 public import MathFinLib.Risk.RockafellarUryasev
 public import MathFinLib.Risk.Spectral
 public import MathFinLib.Risk.Concentration

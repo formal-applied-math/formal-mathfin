@@ -63,9 +63,11 @@ The next rungs, each carried by an open issue; the blueprint's
   (`IsSemimartingale.exists_isIntegralOperator`), and so is the direction from a local pricing law to
   no arbitrage for locally bounded holdings with gains bounded below
   (`Market.no_arbitrage_sum_holdingGain`).
-* **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
-  ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
-  ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
+* **Interest rates.** The Heath–Jarrow–Morton drift condition is proved for regular models with one
+  driver, and the CMS convexity adjustment in the linear terminal swap-rate model. Next are several
+  drivers, the change from the physical to a pricing measure, the equation of the short rate and the
+  Musiela parametrization ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138);
+  [`hjm-program.md`](hjm-program.md#what-is-open)).
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
   is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
   `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). It supplies the

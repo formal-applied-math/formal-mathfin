@@ -138,13 +138,13 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the GBM log-price is an Itô process with constant-slope drift, so Probability/Brownian/Ito/ItoProcessQV (equipartition QV → σ²T in L² with explicit 1/n rates) applies with the drift parameter arbitrary and absent from the limit. Strengthens the phase-34 expectation-level limit (VarianceSwapLimit) to L² concentration for every drift. Lives in MathFinLib/Models/ModelFree/VarianceSwapDriftImmunity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof: the GBM log-price is an Itô process with constant-slope drift, so Probability/Brownian/Ito/ItoProcessQV (equipartition QV → σ²T in L² with explicit 1/n rates) applies with the drift parameter arbitrary and absent from the limit. The statement is L² concentration, for every drift, which is stronger than convergence of the expected realized variance. Lives in MathFinLib/Models/ModelFree/VarianceSwapDriftImmunity.lean. Axioms-clean."
       }
     },
     {
       "id": "mf-merton-call-series",
       "name": "Merton (1976) Jump-Diffusion Call Price: Poisson-Weighted Series",
-      "description": "Merton's call formula, defined as a Poisson expectation, equals the series of conditional Black–Scholes calls weighted by the Poisson probabilities.",
+      "description": "Merton's call formula is defined as the expectation, over a Poisson(Λ) jump count, of the conditional call terms; this statement writes that expectation as the series of the terms weighted by the Poisson probabilities. It restates the definition; the derivation of the formula from the jump-diffusion model is mf-merton-call-formula.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Jumps.MertonJumpDiffusion\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal Nat\n\ntheorem merton_call_series_thm (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) :\n    MathFinLib.mertonCallFormula S_0 K r σ T k δ Λ\n      = ∑' n : ℕ, Real.exp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n !\n          * MathFinLib.mertonCallTerm S_0 K r σ T k δ Λ n :=\n  MathFinLib.mertonCallFormula_eq_tsum S_0 K r σ T k δ Λ\n"
@@ -159,7 +159,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. mertonCallFormula is defined as ∫ n, mertonCallTerm n ∂(poissonMeasure Λ) — an honest expectation over the jump count — and the textbook Poisson-weighted series falls out of Mathlib's integral_poissonMeasure. Each term is separately proved equal to a discounted conditional expected payoff (mertonCallTerm_eq_integral, bs_call_formula on (ℝ, gaussianReal 0 1)). Terminal-mixture-law formalization; the compound-Poisson jump SDE dynamics are upstream-gated and not claimed. Lives in MathFinLib/Models/Jumps/MertonJumpDiffusion.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. mertonCallFormula is defined as ∫ n, mertonCallTerm n ∂(poissonMeasure Λ) — an honest expectation over the jump count — and the textbook Poisson-weighted series falls out of Mathlib's integral_poissonMeasure. Each term is separately proved equal to a discounted conditional expected payoff (mertonCallTerm_eq_integral, bs_call_formula on (ℝ, gaussianReal 0 1)). Terminal-mixture-law formalization; no jump dynamics enter this statement. Lives in MathFinLib/Models/Jumps/MertonJumpDiffusion.lean. Axioms-clean."
       }
     },
     {
@@ -228,7 +228,7 @@
     {
       "id": "mf-merton-classic-display",
       "name": "Merton Series in Classic Form: Adjusted Intensity Λ′ = Λ(1+k)",
-      "description": "The Merton mixture regroups into the textbook display C_Merton = Σ_n e^{−Λ′}Λ′ⁿ/n! · C_BS(S₀, K, r_n, vol_n, T) with adjusted expected jump count Λ′ = Λ(1+k) and shifted rates r_n = r − kΛ/T + n·log(1+k)/T: the jump factor (1+k)ⁿ migrates from the conditional spot into the Poisson weight.",
+      "description": "For S₀, K, T > 0 and a mean jump size k > −1, the Merton mixture mertonCallFormula regroups into the textbook display Σ_n e^{−Λ′}Λ′ⁿ/n! · C_BS(S₀, K, r_n, vol_n, T), with adjusted expected jump count Λ′ = Λ(1+k) and shifted rates r_n = r − kΛ/T + n·log(1+k)/T: the jump factor (1+k)ⁿ moves from the conditional spot into the Poisson weight.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.Jumps.MertonClassicDisplay\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal Nat\n\ntheorem merton_classic_display_thm {S_0 K k T : ℝ} (r σ δ : ℝ) (Λ : ℝ≥0)\n    (hS_0 : 0 < S_0) (hK : 0 < K) (hT : 0 < T) (hk : -1 < k) :\n    MathFinLib.mertonCallFormula S_0 K r σ T k δ Λ\n      = ∑' n : ℕ, Real.exp (-((Λ : ℝ) * (1 + k))) * ((Λ : ℝ) * (1 + k)) ^ n / n !\n          * MathFinLib.bsCallFormula K (MathFinLib.mertonRate r k T Λ n) (MathFinLib.mertonVol σ δ T n) S_0 T :=\n  MathFinLib.mertonCallFormula_eq_classic_tsum r σ δ Λ hS_0 hK hT hk\n"
@@ -536,7 +536,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Lower bound: the mixing formula (jumpDiffusion_call_eq_integral_bsCallFormula) rewrites the price as E[C_BS(S₀e^Y)]; the tangent of the convex Black–Scholes price at S₀ (bsCallFormula_spot_tangent_le, the non-strict form of bsCallFormula_spot_tangent_lt, from the strict convexity strictConvexOn_bsCallFormula_S) lies below it, and S₀e^Y has mean S₀, so Jensen's inequality through a supporting line (le_integral_of_affine_le, Probability/Analysis/AffineMinorant.lean) gives C_BS(S₀) ≤ E[C_BS(S₀e^Y)] (bsCallFormula_le_jumpDiffusion_call). Upper bound: (S_T − K)⁺ ≤ S_T pointwise and E[e^{-rT}S_T] = S₀E[e^Y] (jumpDiffusion_call_le, jumpDiffusion_discounted_terminal). Merton's lognormal case, with the volatility and the spot channels separated, is bsCallFormula_le_mertonCallFormula (mf-merton-dominance), whose spot channel now uses the same lemma. Lives in MathFinLib/Models/Jumps/JumpDiffusionMixing.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Lower bound: the mixing formula (jumpDiffusion_call_eq_integral_bsCallFormula) rewrites the price as E[C_BS(S₀e^Y)]; the tangent of the convex Black–Scholes price at S₀ (bsCallFormula_spot_tangent_le, the non-strict form of bsCallFormula_spot_tangent_lt, from the strict convexity strictConvexOn_bsCallFormula_S) lies below it, and S₀e^Y has mean S₀, so Jensen's inequality through a supporting line (le_integral_of_affine_le, Probability/Analysis/AffineMinorant.lean) gives C_BS(S₀) ≤ E[C_BS(S₀e^Y)] (bsCallFormula_le_jumpDiffusion_call). Upper bound: (S_T − K)⁺ ≤ S_T pointwise and E[e^{-rT}S_T] = S₀E[e^Y] (jumpDiffusion_call_le, jumpDiffusion_discounted_terminal). Merton's lognormal case, with the volatility and the spot channels separated, is bsCallFormula_le_mertonCallFormula (mf-merton-dominance), whose spot channel uses the same lemma. Lives in MathFinLib/Models/Jumps/JumpDiffusionMixing.lean. Axioms-clean."
       }
     },
     {
@@ -830,7 +830,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The tilted law is the log-return law of the tilted characteristics (jumpDiffusionIncrementLaw_tilted, mf-jump-diffusion-esscher-transform), so the integral is the call price function of those characteristics (integral_call_tilted_eq_jumpDiffusionCallPrice). Their Laplace exponent at 1 is κ(θ + 1) − κ(θ) (jumpDiffusionExponent_tilted), so the Esscher condition is their compensated drift (compensated_tilted_iff, through the criterion κ(1) = r of compensated_iff_exponent_one), and Merton's formula for a general jump law applies (jumpDiffusionCallPrice_eq_merton, the price-function form behind mf-jump-diffusion-merton-intermediate-date). The existence of an Esscher parameter is not proved, and the change of measure acts on the law at one date. Lives in MathFinLib/Models/Jumps/JumpDiffusionEsscher.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The tilted law is the log-return law of the tilted characteristics (jumpDiffusionIncrementLaw_tilted, mf-jump-diffusion-esscher-transform), so the integral is the call price function of those characteristics (integral_call_tilted_eq_jumpDiffusionCallPrice). Their Laplace exponent at 1 is κ(θ + 1) − κ(θ) (jumpDiffusionExponent_tilted), so the Esscher condition is their compensated drift (compensated_tilted_iff, through the criterion κ(1) = r of compensated_iff_exponent_one), and Merton's formula for a general jump law applies (jumpDiffusionCallPrice_eq_merton, the price-function form behind mf-jump-diffusion-merton-intermediate-date). This statement takes the Esscher parameter as a hypothesis; its existence and uniqueness, for σ ≠ 0 and a jump law with every exponential moment, are mf-jump-diffusion-esscher-parameter. The change of measure acts on the law at one date. Lives in MathFinLib/Models/Jumps/JumpDiffusionEsscher.lean. Axioms-clean."
       }
     },
     {
@@ -1160,7 +1160,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The conditional value of the call is the call price function C(S_t, T − t) (JumpDiffusionProcess.condExp_call, mf-jump-diffusion-call-intermediate-date). At the compensated drift the price function is the call of the canonical model with expected jump count Λ(T − t) (jumpDiffusionCallPrice_eq_canonical), whose first jump size has law ν and so is not almost surely 0 when ν is not δ₀ (hasLaw_dirac_of_ae_eq). The compound-Poisson implied-volatility theorem (JumpDiffusionHyp.impliedVol_gt, mf-compound-poisson-implied-vol-above-sigma) then gives the unique implied volatility above σ (jumpDiffusionCallPrice_impliedVol_gt). The statement holds path by path, almost surely; a measurable choice of the implied volatility as a random variable is not constructed. The process is assumed through its defining properties; no such process is constructed. Lives in MathFinLib/Models/Jumps/JumpDiffusionOptionPrices.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The conditional value of the call is the call price function C(S_t, T − t) (JumpDiffusionProcess.condExp_call, mf-jump-diffusion-call-intermediate-date). At the compensated drift the price function is the call of the canonical model with expected jump count Λ(T − t) (jumpDiffusionCallPrice_eq_canonical), whose first jump size has law ν and so is not almost surely 0 when ν is not δ₀ (hasLaw_dirac_of_ae_eq). The compound-Poisson implied-volatility theorem (JumpDiffusionHyp.impliedVol_gt, mf-compound-poisson-implied-vol-above-sigma) then gives the unique implied volatility above σ (jumpDiffusionCallPrice_impliedVol_gt). The statement holds path by path, almost surely; a measurable choice of the implied volatility as a random variable is not constructed. The process is assumed through its defining properties; such a process exists for every jump rate (exists_jumpDiffusionProcess, mf-jump-diffusion-process-exists). Lives in MathFinLib/Models/Jumps/JumpDiffusionOptionPrices.lean. Axioms-clean."
       }
     },
     {
@@ -2000,7 +2000,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation re-exported from MathFinLib/Models/ModelFree/VarianceSwapEquivalence.lean: the log-payoff static-replication strike equals σ² (varianceSwap_log_contribution) and the realised-variance equipartition sum tends to σ²·T (tendsto_expected_bsLogPrice_equipartition_sum, Phase 34). Both conjuncts are genuine functionals. No axioms beyond Mathlib defaults. Wires the previously-orphan Phase-45 bridge (bridges.md row 45) to the corpus."
+        "formalization_scope": "Full derivation re-exported from MathFinLib/Models/ModelFree/VarianceSwapEquivalence.lean: the log-payoff static-replication strike equals σ² (varianceSwap_log_contribution) and the realised-variance equipartition sum tends to σ²·T (tendsto_expected_bsLogPrice_equipartition_sum). Both conjuncts are genuine functionals. No axioms beyond Mathlib defaults."
       }
     },
     {

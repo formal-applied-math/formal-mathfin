@@ -4279,6 +4279,15 @@ attribute [blueprint "thm:markowitz-kkt-necessity"
   needed; long-only constraints are not covered. -/)]
   MathFinLib.lagrangian_FOC_of_variance_isMin
 
+attribute [blueprint "thm:two-fund"
+  (title := "The two-fund theorem")
+  (statement := /-- Let the covariance matrix of the square-integrable returns $R_i$ be positive
+  definite, and let $w_1$, $w_2$ have the least variance among the fully invested portfolios with
+  expected returns $m_1 \ne m_2$. The fully invested portfolio of least variance with expected return
+  $m$ is $w_1 + \frac{m - m_1}{m_2 - m_1}(w_2 - w_1)$, for every $m$, and there is no other. Short
+  positions are allowed. -/)]
+  MathFinLib.isMinOn_variance_iff_eq_two_fund
+
 attribute [blueprint "thm:purged-cv-independence"
   (title := "Purged cross-validation: σ-algebra independence")
   (statement := /-- For a pre-Brownian motion and labels that are measurable functions of its

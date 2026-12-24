@@ -4836,8 +4836,7 @@ split by area. What each bridge proves, by area:
   `mf-snell-optional-sampling`); the binomial price as a path expectation
   (`mf-binomial-price-path-measure`); merged Poisson arrivals (one-time marginal) and thinning from
   i.i.d. marks, with the jump count of a Merton-type jump-diffusion split by a
-  set of jump sizes (`mf-poisson-merged-arrivals`,
-  `mf-poisson-thinning-iid-marks`, `mf-merton-jump-count-split`); Picard iterates as an a.e.
+  set of jump sizes (`pp-thm-3.3.9`, `mf-poisson-thinning-iid-marks`, `mf-merton-jump-count-split`); Picard iterates as an a.e.
   decomposition (`mf-sde-picard-pathwise`, short horizon); the Itô–drift expectation identity for
   the constructed process at every `τ ≤ T`, and the conditional route applied to it
   (`mf-ito-drift-expectation-constructed`, `mf-ito-drift-expectation-discrete-route`; #290).
@@ -8360,8 +8359,7 @@ inverse of the partial-sum matrix returns the interarrival vector. No strong Mar
 joint density is used. Unit jumps and finiteness of the arrival times are not hypotheses; the cone
 mass on the exponential side gives them. Scope: the arrival times are read through `ENNReal.toReal`
 (junk `0` on the null event of an infinite arrival time), so the statement is about those real
-differences. The first-arrival lemmas of `Probability/Jumps/PoissonInterarrival.lean` (real time,
-weaker hypotheses) stay, used by the Cox construction. Blueprint: `thm:poisson-interarrival-iid`
+differences. Blueprint: `thm:poisson-interarrival-iid`
 tagged, frontier entry removed.
 
 ### Markowitz, tangent portfolio, CAPM and Kyle: random-returns forms on the blueprint (2026-12-10)

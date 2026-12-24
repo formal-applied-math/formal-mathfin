@@ -47,6 +47,7 @@ Gaussian VaR subadditivity.
   `t ↦ Var(X + t Y)`.
 * `covariance_le_sqrt_mul_sqrt`: `cov(X, Y) ≤ √Var X · √Var Y` for `X, Y` in `L²(P)`.
 * `sqrt_variance_add_le`: `√Var(X + Y) ≤ √Var X + √Var Y` for `X, Y` in `L²(P)`.
+* `sqrt_variance_add_of_covariance_eq`: equality when `cov(X, Y) = √Var X · √Var Y`.
 
 ## References
 
@@ -204,6 +205,14 @@ theorem sqrt_variance_add_le (hX : MemLp X 2 P) (hY : MemLp Y 2 P) :
   have hcs := covariance_le_sqrt_mul_sqrt hX hY
   refine Real.sqrt_le_iff.2 ⟨add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _), ?_⟩
   nlinarith [Real.sq_sqrt (variance_nonneg X P), Real.sq_sqrt (variance_nonneg Y P)]
+
+/-- Standard deviations add up when the covariance is as large as it can be, that is, when the
+correlation is one: `sd(X + Y) = sd(X) + sd(Y)`. -/
+theorem sqrt_variance_add_of_covariance_eq (hX : MemLp X 2 P) (hY : MemLp Y 2 P)
+    (h : cov[X, Y; P] = √Var[X; P] * √Var[Y; P]) :
+    √Var[fun ω ↦ X ω + Y ω; P] = √Var[X; P] + √Var[Y; P] := by
+  rw [variance_fun_add hX hY, h, ← Real.sqrt_sq (by positivity : 0 ≤ √Var[X; P] + √Var[Y; P]),
+    add_sq, Real.sq_sqrt (variance_nonneg X P), Real.sq_sqrt (variance_nonneg Y P), mul_assoc]
 
 end Covariance
 
