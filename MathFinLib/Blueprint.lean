@@ -327,6 +327,7 @@ import MathFinLib.Probability.Gaussian.ErrorFunction
 import MathFinLib.Probability.Discrete.MarkovAlmostSure
 import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
+import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Risk.AcceptanceSet
 import MathFinLib.Risk.EntropicRisk
@@ -424,6 +425,7 @@ import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
+import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous
 import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
@@ -1050,6 +1052,19 @@ attribute [blueprint "thm:compensated-poisson-integral"
   `integral_jumpQV_sub_compensator`). The quadratic variation is not stated for a general $H$ of
   the closure. -/)]
   MathFinLib.martingale_levyIntegralProcess_eLpNorm_le
+
+attribute [blueprint "thm:compensated-poisson-stochastic-integral"
+  (title := "The compensated-Poisson integral is the stochastic integral")
+  (uses := ["thm:compensated-poisson-integral", "thm:general-semimartingale-integral"])
+  (statement := /-- Let $N$ be a Poisson random measure with mark-intensity $\nu$, let $\nu(A)$ be
+  finite and let $\tilde N_t(A)=N((0,t]\times A)-t\,\nu(A)$. For a complete filtration containing the
+  history of $N$ and a predictable locally bounded $H$, the stochastic integral against the process
+  $\tilde N(A)$ is, almost surely for all $t$,
+  $\int_{(0,t]\times A}H_s\,N(ds,dx)-\nu(A)\int_0^tH_s\,ds$ (`stochInt_compensatedProcess_ae_eq`). If
+  $H$ is bounded and predictable for the history, it is at each time $T$ the $L^2$ integral of
+  $H_s\mathbf 1_{(0,T]\times A}$, so it is square-integrable with mean $0$ and
+  second moment $\nu(A)\,\mathbb E\int_0^TH_s^2\,ds$ (`integral_sq_stochInt_compensatedProcess`). -/)]
+  MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
 
 attribute [blueprint "def:poisson-process"
   (title := "Poisson process")
@@ -6803,6 +6818,20 @@ attribute [blueprint "thm:ito-formula-jumps"
   semimartingales, on a probability space with a complete filtration, the sum is absent
   (`ito_formula_isSemimartingaleDecomposition`). -/)]
   MathFinLib.ito_formula_cadlag
+
+attribute [blueprint "thm:ito-formula-continuous-semimartingales"
+  (title := "Itô's formula for continuous semimartingales")
+  (uses := ["thm:ito-formula-jumps", "thm:general-semimartingale-integral",
+    "thm:quadratic-covariation"])
+  (statement := /-- Let the measure be finite and the filtration complete. Let $X_1,\dots,X_d$ be
+  semimartingales with continuous paths in an open set $D$, and let $f(s,y)$ be once continuously
+  differentiable in $s$ and twice in $y$, for $s\in[0,T]$ and $y\in D$. Then almost surely, for all
+  $t\le T$ at once, $f(t,X_t)=f(0,X_0)+\int_0^t\partial_s f(s,X_s)\,ds
+  +\sum_i\int_0^t\partial_i f(s,X_s)\,dX_i
+  +\tfrac12\sum_{i,j}\int_0^t\partial_{ij}f(s,X_s)\,d[X_i,X_j]$. The integrals against
+  the processes are stochastic integrals, and no decomposition of the $X_i$ is chosen. For a function of space alone it is enough that almost
+  all paths stay in $D$ (`ito_formula_continuous_of_ae_mem`). -/)]
+  MathFinLib.ito_formula_continuous
 
 attribute [blueprint "thm:semimartingale-smooth-image"
   (title := "Smooth functions of semimartingales are semimartingales")

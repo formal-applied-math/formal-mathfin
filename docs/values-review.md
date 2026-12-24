@@ -139,6 +139,37 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1555, modules 1815 — Itô's formula for continuous semimartingales, and the Poisson integral
+
+Three reviewers split the eight lenses and read the branch. No theorem is false or vacuous. The findings
+below were fixed on the branch unless they appear under next work.
+
+- **Inspired math.** Itô's formula for a function of time and of finitely many continuous semimartingales
+  is written with stochastic integrals against the processes and against their covariations, so no
+  decomposition has to be chosen. The compensated Poisson integral of a bounded predictable process is
+  the stochastic integral of the theory of semimartingales.
+- **Prose against statement.** The texts said that the two Poisson integrals agree without the
+  conditions on the integrand, and that integrands with marks are sums of the ones here, which nothing
+  proves. They state now what is proved. The example on default protection says that a payment of `1` at
+  the first event rests on a fact which is not proved.
+- **First principles.** The mean and the second moment of the integral stood without its integrability,
+  and an integral that does not exist has the value `0` in Lean. `memLp_stochInt_compensatedProcess`
+  is part of the entry now.
+- **Proof economy.** The integral over a box of times and marks is Fubini's theorem and went through a
+  Stieltjes measure. The probability of no jump in a set was proved inside an example. It is
+  `PoissonRandomMeasure.measureReal_count_eq_zero`, and the example uses it twice in place of a limit.
+- **Coherence.** That a continuous process is its own process of left limits was proved in three files.
+  It is stated once, beside the definition of the left limits.
+- **Public use.** `DefaultSwapGain.lean`: at the fair premium the variance of the gain on default
+  protection is the probability of a default before the maturity.
+
+### Next work in order
+
+1. A Poisson random measure exists for every σ-finite intensity, no two jumps share an instant, and the
+   number of jumps with a mark in a set of finite intensity is a Poisson process. [#1050]
+2. State the entries that still use the older Brownian integral with `stochInt`, and remove that
+   integral. [#951]
+
 ## 2026-12-24 — corpus 1546, modules 1809 — finance models on one Itô differential
 
 Three reviewers split the eight lenses and read the branch after it compiled. They found no false or
