@@ -73,8 +73,8 @@ open scoped ENNReal
 is the unique `s ∈ (0, 1]` with `G(x, s) = y`, where `G(x, w) = x^{−θ−1} (x^{−θ} + w^{−θ} −
 1)^{−1−1/θ}` is the conditional distribution function of the second Clayton coordinate given the
 first. The law of `![x, t(x, y)]` under two independent uniforms is the Clayton copula
-(`claytonCopula`). Values off `(0, 1]²` are junk: the bases of the real powers may be nonpositive
-there. -/
+(`claytonCopula`). Outside `0 < x`, `0 < y ≤ 1` the value is not claimed to mean anything: the
+bases of the real powers may be nonpositive there. -/
 noncomputable def claytonCondInv (θ x y : ℝ) : ℝ :=
   ((y * x ^ (θ + 1)) ^ (-θ / (θ + 1)) + 1 - x ^ (-θ)) ^ (-1 / θ)
 
@@ -144,26 +144,14 @@ private lemma claytonCondCdf_le_one (hθ : 0 < θ) {x w : ℝ} (hx : 0 < x) (hw 
   rw [← Real.rpow_add hx (-θ - 1) (1 + θ), show -θ - 1 + (1 + θ) = 0 from by ring,
     Real.rpow_zero]
 
-/-- `G(x, ·)` is increasing on `(0, 1]`: `claytonCondCdf θ x a ≤ claytonCondCdf θ x b` for
-`0 < a ≤ b ≤ 1`. -/
-private lemma claytonCondCdf_le_claytonCondCdf (hθ : 0 < θ) {x a b : ℝ} (hx : 0 < x) (ha : 0 < a)
-    (ha1 : a ≤ 1) (hb : 0 < b) (hb1 : b ≤ 1) (hab : a ≤ b) :
-    claytonCondCdf θ x a ≤ claytonCondCdf θ x b := by
-  have hq : (-1 / θ - 1) < 0 :=
-    by linarith [div_nonpos_of_nonpos_of_nonneg (by norm_num : (-1 : ℝ) ≤ 0) hθ.le]
-  have h1a : 1 ≤ a ^ (-θ) :=
-    Real.one_le_rpow_of_pos_of_le_one_of_nonpos ha ha1 (by linarith : -(θ : ℝ) ≤ 0)
-  have h1b : 1 ≤ b ^ (-θ) :=
-    Real.one_le_rpow_of_pos_of_le_one_of_nonpos hb hb1 (by linarith : -(θ : ℝ) ≤ 0)
-  have hposA : 0 < x ^ (-θ) + a ^ (-θ) - 1 := by
-    linarith [h1a, Real.rpow_pos_of_pos hx (-θ)]
-  have hposB : 0 < x ^ (-θ) + b ^ (-θ) - 1 := by
-    linarith [h1b, Real.rpow_pos_of_pos hx (-θ)]
-  have hba : x ^ (-θ) + b ^ (-θ) - 1 ≤ x ^ (-θ) + a ^ (-θ) - 1 := by
-    linarith [(Real.rpow_le_rpow_iff_of_neg hb ha (by linarith : -(θ : ℝ) < 0)).2 hab]
-  rw [claytonCondCdf, claytonCondCdf]
-  exact mul_le_mul_of_nonneg_left ((Real.rpow_le_rpow_iff_of_neg hposA hposB hq).2 hba)
-    (Real.rpow_pos_of_pos hx (-θ - 1)).le
+/-- `G(·, w)` is nonnegative on the positive quadrant with `w ≤ 1`. -/
+private lemma claytonCondCdf_nonneg (hθ : 0 < θ) {x w : ℝ} (hx : 0 < x) (hw : 0 < w)
+    (hw1 : w ≤ 1) : 0 ≤ claytonCondCdf θ x w := by
+  have hbase : 0 < x ^ (-θ) + w ^ (-θ) - 1 := by
+    have h1 : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
+      (by linarith : -(θ : ℝ) ≤ 0)
+    linarith [Real.rpow_pos_of_pos hx (-θ)]
+  exact mul_nonneg (Real.rpow_nonneg hx.le _) (Real.rpow_nonneg hbase.le _)
 
 /-- `G(x, ·)` is strictly increasing on `(0, 1]`: `claytonCondCdf θ x a < claytonCondCdf θ x b`
 for `0 < a < b ≤ 1`. -/
@@ -223,7 +211,7 @@ private lemma claytonCondInv_le_iff (hθ : 0 < θ) {x y w : ℝ} (hx : 0 < x) (h
     rcases lt_or_eq_of_le hle with hlt | rfl
     · calc y = claytonCondCdf θ x (claytonCondInv θ x y) := hcond.symm
         _ ≤ claytonCondCdf θ x w :=
-            claytonCondCdf_le_claytonCondCdf hθ hx hmem.1 hmem.2 hw hw1 hle
+            (claytonCondCdf_lt_claytonCondCdf hθ hx hmem.1 hmem.2 hw hw1 hlt).le
     · linarith [hcond]
   · intro hle
     by_contra hcon
@@ -303,14 +291,7 @@ private lemma intervalIntegral_claytonCondCdf (hθ : 0 < θ) {u w : ℝ} (hu : 0
     filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with x hx
     have hx : 0 < x := hx.1
     have hle := claytonCondCdf_le_one hθ hx hw hw1
-    have h1w : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
-      (by linarith : -(θ : ℝ) ≤ 0)
-    have hpos : 0 ≤ claytonCondCdf θ x w := by
-      unfold claytonCondCdf
-      exact mul_nonneg (Real.rpow_pos_of_pos hx (-θ - 1)).le
-        (Real.rpow_pos_of_pos
-          (by linarith [Real.rpow_pos_of_pos hx (-θ), h1w]) (-1 / θ - 1)).le
-    rw [Real.norm_eq_abs, abs_of_nonneg hpos]
+    rw [Real.norm_eq_abs, abs_of_nonneg (claytonCondCdf_nonneg hθ hx hw hw1)]
     exact hle
   have hb : Tendsto (fun z ↦ claytonCopulaFun θ z w) (𝓝[<] u) (𝓝 (claytonCopulaFun θ u w)) := by
     have h1w : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
@@ -333,15 +314,6 @@ private lemma intervalIntegral_claytonCondCdf (hθ : 0 < θ) {u w : ℝ} (hu : 0
   have hres := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hu hderiv hint
     (tendsto_claytonCopulaFun_fst_zero hθ hw hw1) hb
   rwa [sub_zero] at hres
-
-/-- `G(·, w)` is nonnegative on the positive quadrant with `w ≤ 1`. -/
-private lemma claytonCondCdf_nonneg (hθ : 0 < θ) {x w : ℝ} (hx : 0 < x) (hw : 0 < w)
-    (hw1 : w ≤ 1) : 0 ≤ claytonCondCdf θ x w := by
-  have hbase : 0 < x ^ (-θ) + w ^ (-θ) - 1 := by
-    have h1 : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
-      (by linarith : -(θ : ℝ) ≤ 0)
-    linarith [Real.rpow_pos_of_pos hx (-θ)]
-  exact mul_nonneg (Real.rpow_nonneg hx.le _) (Real.rpow_nonneg hbase.le _)
 
 /-! ### The copula law: support facts and measurability -/
 

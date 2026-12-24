@@ -30,7 +30,7 @@ the level of the function. This file proves its coefficient of lower tail depend
 parameter: the independence copula `uv` as `θ → 0⁺` (`tendsto_claytonCopulaFun_zero`) and the
 comonotonicity copula `min(u, v)` as `θ → ∞` (`tendsto_claytonCopulaFun_atTop`). That
 `C_θ` is the distribution function of a copula is proved in
-`MathFinLib/Probability/Dependence/ClaytonCopula.lean` (`isCopula_claytonCopula`), by a
+`MathFinLib/Probability/Dependence/ClaytonCopula.lean` (`claytonCopula_real_Iic`), by a
 direct construction: the law of `![x, t(x, y)]` where `t` is the inverse of the Clayton
 conditional distribution function.
 
@@ -379,9 +379,9 @@ theorem spearmanRho_fgmCopula (hθ : |θ| ≤ 1) : spearmanRho (fgmCopula θ) = 
 
 /-- The **Clayton copula function** `C_θ(u, v) = (u^{−θ} + v^{−θ} − 1)^{−1/θ}`. That it is the
 distribution function of a copula is proved in `ClaytonCopula.lean`
-(`isCopula_claytonCopula`), where the agreement with this closed form is stated on the
-nondegenerate square `(0, 1]²`: at a zero coordinate the closed form leaves the copula boundary
-(`claytonCopulaFun_zero_coord`). -/
+(`claytonCopula_real_Iic`), where the agreement with this closed form is stated on the
+nondegenerate square `(0, 1]²`: at `(0, v)` with `0 < v < 1` the closed form leaves the copula
+boundary (`claytonCopulaFun_zero_coord`). -/
 noncomputable def claytonCopulaFun (θ u v : ℝ) : ℝ :=
   (u ^ (-θ) + v ^ (-θ) - 1) ^ (-1 / θ)
 
