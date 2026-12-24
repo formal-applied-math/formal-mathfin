@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -97,7 +97,7 @@ amount, `b` the forward amount and `(Kⱼ, wⱼ)` the calls of the static hedge.
 the market's call price function `k ↦ price (europeanCall (k F) T) / F` of
 `IsPricingMeasure.isNormalizedCallPrice`. -/
 theorem IsPricingMeasure.exists_isNormalizedCallPrice_price_pay (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t ω, M.numeraire t ω = 1) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
     (hF : F = M.price Q (.pay T (.obs () T))) (h : e.IsPiecewiseLinear T) :
     ∃ c : ℝ → ℝ, IsNormalizedCallPrice c ∧
       M.price Q (.pay T e) = (e.staticHedge T).bondAmount + (e.staticHedge T).forwardAmount * F
@@ -107,7 +107,9 @@ theorem IsPricingMeasure.exists_isNormalizedCallPrice_price_pay (hQ : M.IsPricin
     exact hQ.price_obs_pos hN hpos
   refine ⟨fun k ↦ M.price Q (europeanCall (k * F) T) / F,
     hQ.isNormalizedCallPrice hN hpos hF, ?_⟩
-  have key := hQ.price_pay_eq_smile (f := fun _ ↦ (1 : ℝ)) hN h fun ω ↦ (hpos ω).le
+  have hf : ∀ t ω, M.numeraire t ω = (fun _ : ℝ≥0 ↦ (1 : ℝ)) t := fun t ω ↦ by
+    simpa using hN.numeraire_eq t ω
+  have key := hQ.price_pay_eq_smile (f := fun _ ↦ (1 : ℝ)) hf h fun ω ↦ (hpos ω).le
   rw [← hF] at key
   have hcalls : ((e.staticHedge T).calls.map fun p ↦ p.2 * M.price Q (europeanCall p.1 T)).sum
       = F * ((e.staticHedge T).calls.map fun p ↦

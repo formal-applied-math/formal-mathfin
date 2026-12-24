@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Huishu Xue. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Huishu Xue
+Authors: Huishu Xue, Yang Ye
 -/
 module
 
@@ -106,7 +106,7 @@ theorem monteCarlo_european_price {ν : Measure Ωs} [IsProbabilityMeasure ν]
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) :=
     (hmodel.comp hg).memLp_snd hL2
   exact (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ hTH).monteCarlo_european
-    ⟨fun _ _ ↦ rfl⟩ hg hstock hterminal
+    (isMoneyMarket μ hWmeas S₀ m r σ) hg hstock hterminal
       (hindep.comp (fun _ ↦ bsTerminal S₀ r σ T) fun _ ↦ by unfold bsTerminal; fun_prop)
 
 /-- The existing European call contract is an instance of general Monte Carlo pricing.

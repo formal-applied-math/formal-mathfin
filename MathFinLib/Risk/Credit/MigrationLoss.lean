@@ -13,12 +13,12 @@ public import MathFinLib.Risk.Credit.VasicekIRB
 Vasicek's extension of the one-factor loss law from default to market-value losses: a
 portfolio of loans with remaining life `T`, marked at a shorter horizon `H ≤ T`, loses
 market value when a borrower's asset return falls below its migration trigger. The
-horizon standing of the asset return explains a fraction `ρ·H/T` of the remaining life's
-variance, so the borrower's conditional probability of having migrated by `T`, given the
-horizon factor, is the one-factor profile with the correlation scaled to `ρ·H/T`. The
-portfolio loss at the horizon therefore behaves like the default-loss model at the
-shifted correlation, scaled by `a`, the market-value loss given migration discounted to
-the horizon.
+systematic factor's value at the horizon explains a fraction `ρ·H/T` of the variance of the
+asset return over the remaining life, so the borrower's conditional probability of having
+migrated by `T`, given the horizon factor, is the one-factor profile with the correlation
+scaled to `ρ·H/T`. The portfolio loss at the horizon therefore behaves like the default-loss
+model at the shifted correlation, scaled by `a`, the market-value loss given migration
+discounted to the horizon.
 
 The horizon loss is stated here as the large-pool loss `a·p(F)` with `p` the conditional
 profile `oneFactorPD π (ρ·H/T)` and `F` the standard normal horizon factor. Two results:
@@ -83,8 +83,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 
 /-- The **horizon correlation** of the one-factor asset-return model: the borrower's
 asset return over the remaining life `T` shares a fraction `ρ` of its variance with the
-systematic factor, and the horizon-`H` standing explains `ρ·H/T` of it. Junk at `T = 0`
-(Lean's division); the credit reading has `0 < H ≤ T`. -/
+systematic factor, and the factor's value at the horizon `H` explains the fraction `ρ·H/T`.
+Junk at `T = 0` (Lean's division); the credit reading has `0 < H ≤ T`. -/
 noncomputable def horizonCorrelation (ρ H T : ℝ) : ℝ :=
   ρ * H / T
 
