@@ -295,6 +295,7 @@ public import MathFinLib.Probability.Analysis.SeparatingMoments
 public import MathFinLib.Probability.Analysis.PositiveL1
 public import MathFinLib.Probability.Analysis.Exhaustion
 public import MathFinLib.Probability.Analysis.DominatedMeasure
+public import MathFinLib.Probability.Analysis.InnerApproximation
 public import MathFinLib.Probability.Analysis.IntegrableCombinations
 public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Analysis.PosPartPow
@@ -525,6 +526,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellach
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.Compensator
 public import MathFinLib.Probability.Martingales.Semimartingale.Special
+-- predictable sections, brackets, projections; the Galtchouk–Kunita–Watanabe decomposition
+public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 -- wealth processes with a maximal final value converge in the semimartingale topology

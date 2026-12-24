@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Analysis.InnerApproximation
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import BrownianMotion.Choquet.Debut
 public import Mathlib.Topology.Order.Cadlag
@@ -50,6 +51,9 @@ of `𝓕₊`. No null set has to be added to `𝓕`.
   process is progressive, and its value at a stopping time is known at that time.
 * `optionalSigmaAlgebra_eq_generateFrom`: the intervals `[σ, τ)` generate the optional σ-algebra of
   a right-continuous filtration.
+* `mem_of_debut_eq`: the début of a set whose sections are closed from the right runs inside it.
+* `exists_measure_snd_image_le_debut_add`: the last step of the section theorems, optional and
+  predictable.
 * `exists_isStoppingTime_section`: the optional section theorem under the usual conditions.
 * `exists_isStoppingTime_rightCont_section`: the section theorem without the usual conditions.
 * `exists_isStoppingTime_rightCont_ae_eq`: a stopping time of `𝓖₊` is almost surely one of `𝓕₊`.
@@ -296,6 +300,16 @@ theorem isRightClosed_setOf_lt (b : WithTop ℝ≥0) : IsRightClosed {r : ℝ≥
   obtain ⟨r, hr, har⟩ := (h.and_eventually self_mem_nhdsWithin).exists
   exact (WithTop.coe_lt_coe.2 har).trans hr
 
+/-- The début of a set of pairs whose sections are closed from the right runs inside the set. -/
+theorem mem_of_debut_eq {Ω : Type*} {K : Set (ℝ≥0 × Ω)} (hK : ∀ ω, IsRightClosed {t | (t, ω) ∈ K})
+    {ω : Ω} {t : ℝ≥0} (ht : debut K 0 ω = t) : (t, ω) ∈ K := by
+  have hne : ∃ r, (r, ω) ∈ K := (debut_ne_top_iff.1 (ht ▸ WithTop.coe_ne_top)).imp fun _ h ↦ h.2
+  have h : t = sInf {r | (r, ω) ∈ K} := by
+    classical
+    rw [debut_eq_ite] at ht
+    exact WithTop.coe_injective (by simpa [hne] using ht.symm)
+  exact h ▸ (hK ω).csInf_mem hne
+
 end RightClosed
 
 section Section
@@ -462,73 +476,54 @@ theorem exists_isRightClosed_subset [𝓗.IsRightContinuous] (ν : Measure (ℝ�
       ν (E \ K) ≤ ε := by
   let C (K : Set (ℝ≥0 × Ω)) : Prop :=
     MeasurableSet[optionalSigmaAlgebra 𝓗] K ∧ ∀ ω, IsRightClosed {t | (t, ω) ∈ K}
-  let Q (E : Set (ℝ≥0 × Ω)) : Prop := ∀ ε : ℝ≥0∞, ε ≠ 0 → ∃ K ⊆ E, C K ∧ ν (E \ K) ≤ ε
-  have hself {K : Set (ℝ≥0 × Ω)} (hK : C K) : Q K := fun ε _ ↦ ⟨K, Subset.rfl, hK, by simp⟩
-  suffices H : Q E ∧ Q Eᶜ by
-    obtain ⟨K, hKE, hK, h⟩ := H.1 ε hε
-    exact ⟨K, hKE, hK.1, hK.2, h⟩
+  have hgen : MeasurableSpace.generateFrom (stoppingIntervals 𝓗) ≤ Prod.instMeasurableSpace := by
+    rw [← optionalSigmaAlgebra_eq_generateFrom]
+    exact fun K hK ↦ measurableSet_of_optional hK
   have hE' := hE
   rw [optionalSigmaAlgebra_eq_generateFrom] at hE'
-  induction E, hE' using MeasurableSpace.generateFrom_induction with
-  | hC E hE' ht =>
-    obtain ⟨σ, τ, hσ, hτ, rfl⟩ := hE'
-    refine ⟨hself ⟨hE,
-      fun ω ↦ (isRightClosed_setOf_le (σ ω)).inter (isRightClosed_setOf_lt (τ ω))⟩,
-      hself ⟨hE.compl, fun ω ↦ ?_⟩⟩
-    convert (isRightClosed_setOf_lt (σ ω)).union (isRightClosed_setOf_le (τ ω)) using 1
-    ext t
-    simp only [mem_compl_iff, mem_ofPred_eq, mem_union, not_and_or, not_le, not_lt]
-  | empty =>
-    refine ⟨hself ⟨hE, fun ω a h ↦ ?_⟩, hself ⟨hE.compl, fun ω a h ↦ ?_⟩⟩
-    · exact h.exists.elim fun _ h ↦ h
-    · exact notMem_empty _
-  | compl E hE' ih =>
-    have := ih (by simpa only [compl_compl] using hE.compl)
-    exact ⟨this.2, (compl_compl E).symm ▸ this.1⟩
-  | iUnion E hE' ih =>
-    have hEm (n : ℕ) : MeasurableSet[optionalSigmaAlgebra 𝓗] (E n) := by
-      rw [optionalSigmaAlgebra_eq_generateFrom]
-      exact hE' n
-    refine ⟨fun ε hε ↦ ?_, fun ε hε ↦ ?_⟩
-    · obtain ⟨δ, hδ, hδε⟩ := ENNReal.exists_pos_sum_of_countable' hε ℕ
-      choose K hKE hK hKδ using fun n ↦ (ih n (hEm n)).1 (δ n) (hδ n).ne'
-      have hacc (N : ℕ) : C (accumulate K N) := by
-        induction N with
-        | zero => rw [accumulate_zero_nat]; exact hK 0
-        | succ N ihN =>
-          rw [accumulate_succ]
-          exact ⟨@MeasurableSet.union _ (_) _ _ ihN.1 (hK _).1,
-            fun ω ↦ (ihN.2 ω).union ((hK _).2 ω)⟩
-      have hlim : Tendsto (fun N ↦ ν ((⋃ n, E n) \ accumulate K N)) atTop
-          (𝓝 (ν (⋂ N, (⋃ n, E n) \ accumulate K N))) := by
-        refine tendsto_measure_iInter_atTop (fun N ↦ ?_) (fun N N' h ↦ ?_)
-          ⟨0, measure_ne_top _ _⟩
-        · exact ((measurableSet_of_optional hE).diff
-            (measurableSet_of_optional (hacc N).1)).nullMeasurableSet
-        · exact sdiff_subset_sdiff_right (monotone_accumulate h)
-      have hlt : ν (⋂ N, (⋃ n, E n) \ accumulate K N) < ε := by
-        refine lt_of_le_of_lt ?_ hδε
-        rw [← sdiff_iUnion, iUnion_accumulate]
-        refine (measure_mono (t := ⋃ n, E n \ K n) ?_).trans
-          ((measure_iUnion_le _).trans (tsum_le_tsum hKδ))
-        rintro p ⟨hp, hpK⟩
-        obtain ⟨n, hn⟩ := mem_iUnion.1 hp
-        exact mem_iUnion.2 ⟨n, hn, fun h ↦ hpK (mem_iUnion.2 ⟨n, h⟩)⟩
-      obtain ⟨N, hN⟩ := (hlim.eventually_lt_const hlt).exists
-      exact ⟨accumulate K N, (accumulate_subset_iUnion N).trans (iUnion_mono hKE), hacc N, hN.le⟩
-    · obtain ⟨δ, hδ, hδε⟩ := ENNReal.exists_pos_sum_of_countable' hε ℕ
-      choose K hKE hK hKδ using fun n ↦ (ih n (hEm n)).2 (δ n) (hδ n).ne'
-      refine ⟨⋂ n, K n, ?_, ⟨@MeasurableSet.iInter _ _ (_) _ _ fun n ↦ (hK n).1, fun ω ↦ ?_⟩, ?_⟩
-      · rw [compl_iUnion]
-        exact iInter_mono hKE
-      · convert IsRightClosed.iInter fun n ↦ (hK n).2 ω using 1
-        ext t
-        simp only [mem_ofPred_eq, mem_iInter]
-      · refine (measure_mono (t := ⋃ n, (E n)ᶜ \ K n) ?_).trans
-          (((measure_iUnion_le _).trans (tsum_le_tsum hKδ)).trans hδε.le)
-        rintro p ⟨hp, hpK⟩
-        obtain ⟨n, hn⟩ := not_forall.1 (mt mem_iInter.2 hpK)
-        exact mem_iUnion.2 ⟨n, fun h ↦ hp (mem_iUnion.2 ⟨n, h⟩), hn⟩
+  obtain ⟨K, hKE, hK, h⟩ := exists_subset_measure_sdiff_le_of_generateFrom (ν := ν) (C := C) hgen
+    (fun K hK ↦ measurableSet_of_optional hK.1)
+    ⟨@MeasurableSet.empty _ (_), fun ω a h ↦ h.exists.elim fun _ h ↦ h⟩
+    ⟨@MeasurableSet.univ _ (_), fun _ _ _ ↦ trivial⟩
+    (fun K L hK hL ↦ ⟨@MeasurableSet.union _ (_) _ _ hK.1 hL.1, fun ω ↦ (hK.2 ω).union (hL.2 ω)⟩)
+    (fun K hK ↦ ⟨@MeasurableSet.iInter _ _ (_) _ _ fun n ↦ (hK n).1, fun ω ↦ by
+      simpa only [mem_iInter, ofPred_forall] using IsRightClosed.iInter fun n ↦ (hK n).2 ω⟩)
+    (fun F hF ε hε ↦ by
+      obtain ⟨σ, τ, hσ, hτ, rfl⟩ := hF
+      have hm : MeasurableSet[optionalSigmaAlgebra 𝓗]
+          {p : ℝ≥0 × Ω | σ p.2 ≤ p.1 ∧ p.1 < τ p.2} := by
+        rw [optionalSigmaAlgebra_eq_generateFrom]
+        exact MeasurableSpace.measurableSet_generateFrom ⟨σ, τ, hσ, hτ, rfl⟩
+      refine ⟨⟨_, Subset.rfl, ⟨hm, fun ω ↦
+        (isRightClosed_setOf_le (σ ω)).inter (isRightClosed_setOf_lt (τ ω))⟩, by simp⟩,
+        ⟨_, Subset.rfl, ⟨@MeasurableSet.compl _ _ (_) hm, fun ω ↦ ?_⟩, by simp⟩⟩
+      convert (isRightClosed_setOf_lt (σ ω)).union (isRightClosed_setOf_le (τ ω)) using 1
+      ext t
+      simp only [mem_compl_iff, mem_ofPred_eq, mem_union, not_and_or, not_le, not_lt]) hE' hε
+  exact ⟨K, hKE, hK.1, hK.2, h⟩
+
+/-- **How much of the projection of `E` the début of a set `K` reaches**: for a measurable set `E`
+of pairs there is one finite measure `ν` on the pairs such that, for every measurable `K`, the
+projection of `E` has at most the probability that the début of `K` is finite plus `ν (E \ K)`.
+This `ν` is the mass on the graph of a measurable section of `E`, which need not be a stopping
+time. -/
+theorem exists_measure_snd_image_le_debut_add {Ω : Type*} {m : MeasurableSpace Ω} (μ : Measure Ω)
+    [IsFiniteMeasure μ] {E : Set (ℝ≥0 × Ω)} (hE : MeasurableSet E) :
+    ∃ ν : Measure (ℝ≥0 × Ω), IsFiniteMeasure ν ∧ ∀ K, MeasurableSet K →
+      μ (Prod.snd '' E) ≤ μ {ω | debut K 0 ω ≠ ⊤} + ν (E \ K) := by
+  obtain ⟨ρ, hρ, hρE, hρ'⟩ := hE.exists_measurable_section_left_nnreal μ
+  have hg : Measurable fun ω ↦ ((ρ ω).untopA, ω) := hρ.untopA.prodMk measurable_id
+  refine ⟨(μ.restrict {ω | ρ ω ≠ ⊤}).map fun ω ↦ ((ρ ω).untopA, ω), inferInstance, fun K hK ↦ ?_⟩
+  calc μ (Prod.snd '' E) = μ {ω | ρ ω ≠ ⊤} := measure_congr hρ'
+    _ ≤ μ ({ω | debut K 0 ω ≠ ⊤} ∪ {ω | ρ ω ≠ ⊤ ∧ ((ρ ω).untopA, ω) ∈ E \ K}) := by
+      refine measure_mono fun ω hω ↦ ?_
+      by_cases h : ((ρ ω).untopA, ω) ∈ K
+      · exact Or.inl (debut_ne_top_iff.2 ⟨_, zero_le, h⟩)
+      · exact Or.inr ⟨hω, hρE ω hω, h⟩
+    _ ≤ _ := by
+      refine (measure_union_le _ _).trans (add_le_add_right (le_of_eq ?_) _)
+      rw [Measure.map_apply hg (hE.diff hK), Measure.restrict_apply (hg (hE.diff hK)), inter_comm]
+      rfl
 
 /-- **Optional section theorem**, under the usual conditions. An optional set `E` contains the graph
 of a stopping time that is finite on the projection of `E` to `Ω`, up to an event of probability at
@@ -538,34 +533,11 @@ theorem exists_isStoppingTime_section [𝓗.IsRightContinuous] {μ : Measure[m] 
     {δ : ℝ≥0∞} (hδ : δ ≠ 0) :
     ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime 𝓗 τ ∧ (∀ ω t, τ ω = (t : ℝ≥0) → (t, ω) ∈ E) ∧
       μ (Prod.snd '' E) ≤ μ {ω | τ ω ≠ ⊤} + δ := by
-  -- a measurable section `ρ` of `E`, which need not be a stopping time
-  obtain ⟨ρ, hρ, hρE, hρ'⟩ := (measurableSet_of_optional hE).exists_measurable_section_left_nnreal μ
-  have hg : Measurable fun ω ↦ ((ρ ω).untopA, ω) := hρ.untopA.prodMk measurable_id
-  -- the mass of `μ` on its graph
-  let ν : Measure (ℝ≥0 × Ω) := (μ.restrict {ω | ρ ω ≠ ⊤}).map fun ω ↦ ((ρ ω).untopA, ω)
+  obtain ⟨ν, _, hν⟩ := exists_measure_snd_image_le_debut_add μ (measurableSet_of_optional hE)
   obtain ⟨K, hKE, hK, hKr, hKν⟩ := exists_isRightClosed_subset ν hE hδ
-  refine ⟨debut K 0, isStoppingTime_debut μ (progMeasurableSet_of_optional hK) 0,
-    fun ω t ht ↦ hKE ?_, ?_⟩
-  · have hne : ∃ r ≥ 0, (r, ω) ∈ K := debut_ne_top_iff.1 (ht ▸ WithTop.coe_ne_top)
-    have hmem := (hKr ω).csInf_mem (hne.imp fun _ h ↦ h.2)
-    have : t = sInf {r | (r, ω) ∈ K} := by
-      classical
-      rw [debut_eq_ite] at ht
-      have hne' : ∃ r, (r, ω) ∈ K := hne.imp fun _ h ↦ h.2
-      exact WithTop.coe_injective (by simpa [hne'] using ht.symm)
-    exact this ▸ hmem
-  · calc μ (Prod.snd '' E) = μ {ω | ρ ω ≠ ⊤} := measure_congr hρ'
-      _ ≤ μ ({ω | debut K 0 ω ≠ ⊤} ∪ {ω | ρ ω ≠ ⊤ ∧ ((ρ ω).untopA, ω) ∈ E \ K}) := by
-        refine measure_mono fun ω hω ↦ ?_
-        by_cases h : ((ρ ω).untopA, ω) ∈ K
-        · exact Or.inl (debut_ne_top_iff.2 ⟨_, zero_le, h⟩)
-        · exact Or.inr ⟨hω, hρE ω hω, h⟩
-      _ ≤ μ {ω | debut K 0 ω ≠ ⊤} + ν (E \ K) := by
-        refine (measure_union_le _ _).trans (add_le_add_right (le_of_eq ?_) _)
-        have hEK := (measurableSet_of_optional hE).diff (measurableSet_of_optional hK)
-        rw [Measure.map_apply hg hEK, Measure.restrict_apply (hg hEK), inter_comm]
-        rfl
-      _ ≤ _ := by gcongr
+  exact ⟨debut K 0, isStoppingTime_debut μ (progMeasurableSet_of_optional hK) 0,
+    fun ω t ht ↦ hKE (mem_of_debut_eq hKr ht),
+    (hν K (measurableSet_of_optional hK)).trans (by gcongr)⟩
 
 end Section
 
