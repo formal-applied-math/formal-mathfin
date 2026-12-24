@@ -145,9 +145,9 @@ theorem abs_discreteTaylorRemainder_le_of_abs_sub_le {f f' f'' : ℝ → ℝ}
 
 open Set in
 /-- **The Taylor remainder in time and space under oscillation bounds.** If `f_t` stays within `η`
-of `f_t(t₀, x)` on `[t₀, t₁] × {y}`, and `f_xx(t₀, ·)` within `η` of `f_xx(t₀, x)` between `x` and `y`,
-the remainder is at most `η |t₁ − t₀| + η (y − x)²`. The time derivative is used at the space point
-`y` only, and the space derivatives at the time `t₀` only. -/
+of `f_t(t₀, x)` on `[t₀, t₁] × {y}`, and `f_xx(t₀, ·)` within `η` of `f_xx(t₀, x)` between `x` and
+`y`, the remainder is at most `η |t₁ − t₀| + η (y − x)²`. The time derivative is used at the space
+point `y` only, and the space derivatives at the time `t₀` only. -/
 theorem abs_discreteTaylorRemainder2D_le_of_osc {f f_t f_x f_xx : ℝ → ℝ → ℝ}
     {t₀ t₁ x y η : ℝ} (hf_t : ∀ s ∈ uIcc t₀ t₁, HasDerivAt (fun r ↦ f r y) (f_t s y) s)
     (hf_x : ∀ u ∈ uIcc x y, HasDerivAt (f t₀) (f_x t₀ u) u)

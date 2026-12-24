@@ -59,7 +59,6 @@ import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
-import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 import MathFinLib.Models.Forwards.SchwartzOneFactor

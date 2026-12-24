@@ -8415,24 +8415,17 @@ library's Itô process is the next section. Blueprint: `thm:finite-variation-loc
 ### The Itô process is a local martingale iff its drift vanishes (2026-12-07)
 
 One `full` entry in `stochastic_calculus.json`, `sc-ito-process-local-martingale-iff-zero-drift`:
-`MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`
-(`MathFinLib/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean`) says, for the library's Itô
-process `localItoProcess = x₀ + ∫ b ds + ∫ σ dB` (continuous adapted coefficients, no bound), that
-any process `X` adapted to the null-augmented Brownian filtration, continuous on every path, frozen
-at the horizon `T` and almost surely equal to it on `[0, T]` has `X - X₀` a local martingale iff
-almost surely `b_s = 0` for every `s ∈ (0, T]`. Such an `X` exists, `x₀ + ∫₀^{t∧T} b ds + M` with
-`M` the repaired Itô integral (`exists_decomposed_version_localItoProcess`), which needed the
-integral's adaptedness, its freezing at `T` and its zero start added to
-`exists_continuous_localMartingale_localItoIntegral` (`sc-ito-integral-unbounded-local-martingale`
-restated). The proof is the everywhere form of the uniqueness of the semimartingale decomposition,
-`DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, because the null-augmented
-filtration is complete only for the measurable null sets. The equivalent `ds ⊗ dP` form on
-`(0, T] × Ω` is the library lemma `isLocalMartingale_localItoProcess_iff_ae_prod` (Fubini,
-`DriftUniqueness.ae_forall_Ioc_eq_zero_iff_ae_prod`). `DriftPath` and `DriftUniqueness` moved from
-`Probability/Brownian/Ito/` to `Probability/Martingales/`, as neither is Brownian. Blueprint:
+`MathFinLib.HasItoDifferential.isLocalMartingale_iff`
+(`MathFinLib/Probability/Brownian/Ito/Filtered/ItoProcess.lean`) says, for an adapted process `X` with
+continuous paths and `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, that `X - X₀` stopped at `T` is a local
+martingale iff for almost every path `a_s = 0` for almost every `s ≤ T`. The drift is integrable in
+time and the noise is square integrable in time, with no bound and no continuity. The filtration
+contains the null sets at time zero. The only-if direction is the uniqueness of the semimartingale
+decomposition. The entry was restated on 2026-12-24; until then it was for one Brownian motion, its
+null-augmented filtration and coefficients with continuous paths. Blueprint:
 `thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
-`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
-horizon only, and the version is for the null-augmented filtration, not the natural one.
+`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: an
+infinite horizon.
 
 ### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
 

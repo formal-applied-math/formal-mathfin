@@ -66,6 +66,8 @@ finite variation is the integral of the drift.
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §§3.2–3.3, for continuous semimartingales
+* [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], Proposition IV.1.2,
+  for the uniqueness of the decomposition
 * [J. Jacod and A. N. Shiryaev, *Limit Theorems for Stochastic Processes*][JacodShiryaev2003], for
   semimartingales with jumps
 

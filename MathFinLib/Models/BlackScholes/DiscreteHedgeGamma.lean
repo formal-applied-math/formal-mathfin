@@ -148,8 +148,9 @@ theorem abs_callCellRemainder_le_of_oscillation (hS : 0 < S₀) (hK : 0 < K) (h�
     have hη0 : 0 ≤ η := (abs_nonneg _).trans h
     rw [← mul_sub, abs_mul, show |(-(1 / 2) : ℝ)| = 1 / 2 by norm_num]
     linarith
-  have hrem := abs_discreteTaylorRemainder2D_le_of_osc (f := f) (f_t := fun t z ↦ -(1 / 2) * fxx t z)
-    (f_x := fx) (f_xx := fxx) (t₀ := s) (t₁ := u) (x := x) (y := y) (fun t ht ↦ Ht t y (hlt ht))
+  have hrem := abs_discreteTaylorRemainder2D_le_of_osc (f := f)
+    (f_t := fun t z ↦ -(1 / 2) * fxx t z) (f_x := fx) (f_xx := fxx) (t₀ := s) (t₁ := u) (x := x)
+    (y := y) (fun t ht ↦ Ht t y (hlt ht))
     (fun z _ ↦ Hx s z (hsu'.trans_lt hu')) (fun z _ ↦ Hxx s z (hsu'.trans_lt hu')) hoscT
     fun z hz ↦ hη s ⟨le_rfl, hsu'⟩ z hz
   have hcall (t : ℝ≥0) : f t (B t ω) =

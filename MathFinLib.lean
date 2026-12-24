@@ -433,7 +433,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 public import MathFinLib.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.DriftUniqueness
-public import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
@@ -493,7 +492,6 @@ public import MathFinLib.Probability.Brownian.OrthogonalIncrements
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaProcess
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaExponential
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 -- The drift coefficient of Itô's formula and geometric Brownian motion
 public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D

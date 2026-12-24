@@ -189,6 +189,7 @@ keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate the two. Al
 | `CommonStopping.stochInterval_eq_iInter` | Removed. `stochIcc` is predictable by `MathFinLib.measurableSet_stochIcc_zero`. |
 | `CommonIto.exists_isStop_abs_le` | `CommonStopping.exists_isStop_norm_le`, for a process with values in a normed space |
 | `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for a predictable integrand that is locally bounded. The first asks that it is square integrable in time on every path, and needs no complete filtration. The second is for every version `v` of `σ` with that property; for `σ` itself pass `v = σ`. |
+| `MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`, `isLocalMartingale_localItoProcess_iff_ae_prod`, `exists_decomposed_version_localItoProcess`, `MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, `ae_forall_Ioc_eq_zero_iff_ae_prod` | `MathFinLib.HasItoDifferential.isLocalMartingale_iff` and `exists_isLocalMartingale`, for any drift that is integrable in time |
 | `MathFinLib.monotone_setIntegral_Ioc`, `MathFinLib.locallyBoundedVariationOn_driftPath_comp` | Same names, for a rate that is integrable on each interval `(0, τ t]`, with a monotone clock `τ`. |
 
 ### One theory of stochastic differential equations

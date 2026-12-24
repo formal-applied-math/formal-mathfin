@@ -15,8 +15,8 @@ public import MathFinLib.Models.Credit.MertonMarket
 # Equity volatility from the dynamics of Merton's equity
 
 The equity of a firm in Merton's model is a European call on the assets `V` of the firm, struck at
-the face value `F` of its debt. When `dV = m V dt + σ V dB`, the equity `E_t = C(V_t, T − t)` has the
-differential
+the face value `F` of its debt. When `dV = m V dt + σ V dB`, the equity `E_t = C(V_t, T − t)` has
+the differential
 
   `dE = (r E + (m − r) V Φ(d₁)) dt + σ_E E dB`, `σ_E E = σ V Φ(d₁)`,
 
