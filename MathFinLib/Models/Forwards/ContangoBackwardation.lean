@@ -298,7 +298,9 @@ theorem consumptionForwardBound_additive {ι : Type*} (s : Finset ι) (q S : ι 
 
 /-- The expected-return hypothesis of the futures-versus-expected-spot facts: `μ` is a
 probability measure under which the asset's expected terminal spot is `S₀ e^{kT}` — the
-continuously compounded expected return `k` of Hull eq. 5.20. -/
+continuously compounded expected return `k` of Hull eq. 5.20. For `S₀ ≠ 0` the equation forces
+`S_T` to be integrable; at `S₀ = 0` it also holds for a non-integrable `S_T`, whose integral is
+the junk value `0`. -/
 structure ExpectedReturnHyp {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω)
     (S₀ k T : ℝ) (S_T : Ω → ℝ) : Prop where
   prob : IsProbabilityMeasure μ
