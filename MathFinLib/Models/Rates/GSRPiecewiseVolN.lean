@@ -228,7 +228,7 @@ theorem integral_sq_gsrSigmaN_mul {g G : ℝ → ℝ} (hg : Continuous g)
           (not_lt.2 hu.2)
         simp only [gsrSigmaN_cons_cons, ite_eq_right (not_le.2 hut)]
       rw [← Set.Ioc_union_Ioc_eq_Ioc ham hmb, setIntegral_union
-          (Set.disjoint_left.2 fun u hu hu' ↦ not_lt.2 hu.2 hu'.1) measurableSet_Ioc
+          (Set.Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc
           (integrableOn_sq_gsrSigmaN_mul hg _ _ _ _) (integrableOn_sq_gsrSigmaN_mul hg _ _ _ _),
         setIntegral_congr_fun measurableSet_Ioc h1, setIntegral_congr_fun measurableSet_Ioc h2,
         ih (by simpa using hlen) hmb, integral_const_mul, ← intervalIntegral.integral_of_le ham, hG,
