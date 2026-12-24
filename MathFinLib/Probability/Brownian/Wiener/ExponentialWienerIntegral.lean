@@ -285,8 +285,8 @@ theorem exp_neg_mul_expWienerIntegral_ae_eq (hB : IsPreBrownianReal B μ)
 
 /-- **The integral over time of the Ornstein–Uhlenbeck process is a Wiener integral.** Let
 `g' u = -e^{-κ(T-u)}` and `g T = 0`, so that `g u = ∫_u^T e^{-κ(s-u)} ds`. Then almost surely
-`∫₀ᵀ e^{-κs} X_s ds = σ ∫₀ᵀ g dB`. For `κ ≠ 0` the kernel is `(1 - e^{-κ(T-u)}) / κ`, and for `κ = 0`
-it is `T - u`. This is the exchange of the two integrals of the stochastic Fubini theorem, by parts
+`∫₀ᵀ e^{-κs} X_s ds = σ ∫₀ᵀ g dB`. For `κ ≠ 0` the kernel is `(1 - e^{-κ(T-u)}) / κ`, and for
+`κ = 0` it is `T - u`. This is the exchange of the two integrals of the stochastic Fubini theorem, by parts
 on the path. -/
 theorem integral_exp_neg_mul_expWienerIntegral_ae_eq (hB : IsPreBrownianReal B μ)
     (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω) (κ σ : ℝ) (T : ℝ≥0)

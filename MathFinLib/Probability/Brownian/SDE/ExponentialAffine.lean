@@ -174,8 +174,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {hB : IsBrownianFamily B ℱ μ} {X a : ι → ℝ≥0 → Ω → ℝ} {σ : ι → J → ℝ≥0 → Ω → ℝ} {ρ : ℝ≥0 → Ω → ℝ}
 
 /-- **The differential of the exponential of an affine function of the state.** Let
-`dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, and let `φ` and `ψ` be continuously differentiable on an open
-set that contains `[0, T]`. Then `E = e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}` has the differential
+`dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, and let `φ` and `ψ` be continuously differentiable on an
+open set that contains `[0, T]`. Then `E = e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}` has the differential
 `dE = E (φ' + ∑ᵢ ψᵢ' Xⁱ + ∑ᵢ ψᵢ aⁱ + ½ ∑ᵢₖ ψᵢ ψₖ ∑ⱼ σⁱʲ σᵏʲ) dt + ∑ⱼ E ∑ᵢ ψᵢ σⁱʲ dBʲ`. -/
 theorem exp_affine {φ φ' : ℝ → ℝ} {ψ ψ' : ι → ℝ → ℝ}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)

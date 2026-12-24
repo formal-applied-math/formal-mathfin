@@ -341,7 +341,8 @@ theorem hasItoDifferential_bondFormula (hB : IsFilteredPreBrownian B ℱ μ) (h0
     (fun _ ↦ hBc) (by simp only [Function.uncurry_def]; fun_prop)
   have h := HasItoDifferential.exp_affine (ι := Unit) (I := univ)
     (ψ := fun _ t ↦ -vasicekBondB κ (T - t)) (ψ' := fun _ t ↦ 1 - κ * vasicekBondB κ (T - t))
-    (fun _ ↦ hBc) h0 (fun _ ↦ hr) isOpen_univ (subset_univ _) (fun t _ ↦ hφ t) (fun _ t _ ↦ (hBd t).neg.congr_deriv (neg_neg _))
+    (fun _ ↦ hBc) h0 (fun _ ↦ hr) isOpen_univ (subset_univ _) (fun t _ ↦ hφ t)
+    (fun _ t _ ↦ (hBd t).neg.congr_deriv (neg_neg _))
     ((hf.sub (((hBcont.pow 2).const_mul (σ ^ 2)).div_const 2)).continuousOn)
     fun _ ↦ (continuous_const.sub (hBcont.const_mul κ)).continuousOn
   simp only [Fintype.sum_unique, ← HullWhite.bondFormula_eq_exp] at h

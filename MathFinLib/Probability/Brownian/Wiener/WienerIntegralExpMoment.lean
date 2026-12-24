@@ -122,7 +122,8 @@ lemma StepIndex.interval_whole (T : ℝ≥0) :
 
 /-- The indicator of the whole window has the value `1` on `(0, T]`. -/
 lemma stepIndicatorLp_whole_ae_eq_one (T : ℝ≥0) :
-    ∀ᵐ s ∂volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)), stepIndicatorLp T (StepIndex.whole T) s = 1 := by
+    ∀ᵐ s ∂volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)),
+      stepIndicatorLp T (StepIndex.whole T) s = 1 := by
   filter_upwards [indicatorConstLp_coeFn (p := 2)
     (hs := (StepIndex.whole T).measurableSet_interval)
     (hμs := (StepIndex.whole T).restrict_interval_ne_top) (c := (1 : ℝ)),
