@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.ContinuationSlice
-public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.FirstContact
+public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Models.BlackScholes.American.Stopping.Canonical.ContactRule
 public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.PricePhysicalUnits
 public import MathFinLib.Probability.Brownian.BrownianMartingale
@@ -151,23 +151,14 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
     linarith
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  -- the log-price and the contact process, which vanishes at the join and at the horizon
+  -- the log-price, stopped when it falls to the join and at the horizon at the latest
   let X : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ x + (k - h - 1) * t + Real.sqrt 2 * brownian t ω
-  let Z : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ max (X t ω - d) 0 * max ((T : ℝ) - t) 0
   have hXc (ω : ℝ≥0 → ℝ) : Continuous fun t ↦ X t ω := by
     have := continuous_brownian ω
     fun_prop
-  have hZc (ω : ℝ≥0 → ℝ) : Continuous fun t ↦ Z t ω := by
-    have := hXc ω
-    fun_prop
-  have hZad : Adapted brownianUsualFiltration Z := fun t ↦ by
-    have hB := brownianUsual_adapted t
-    have hf : Continuous fun b : ℝ ↦
-        max (x + (k - h - 1) * t + Real.sqrt 2 * b - d) 0 * max ((T : ℝ) - t) 0 := by fun_prop
-    exact hf.measurable.comp hB
-  have hZnn (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : 0 ≤ Z t ω := mul_nonneg (le_max_right _ _) (le_max_right _ _)
-  have hZT (ω : ℝ≥0 → ℝ) : Z T ω = 0 := by simp [Z]
-  let θ := firstContactRule hZad hZc hZnn T hZT
+  have hXad : Adapted brownianUsualFiltration X := fun t ↦
+    ((brownianUsual_adapted t).const_mul (Real.sqrt 2)).const_add (x + (k - h - 1) * t)
+  let θ := exitRule (V := Ioi d) isOpen_Ioi hXad hXc T
   -- the Wald exponential and the identity `e^{−kt − m X_t} = e^{−m x} N_t`
   let α := -(m * Real.sqrt 2)
   let N : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := fun t ω ↦ Real.exp (α * brownian t ω - α ^ 2 * (t : ℝ) / 2)
@@ -207,18 +198,10 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
         putReward brownian 1 k h (Real.sqrt 2) (Real.exp x) θ.time ω := by
     filter_upwards [h0] with ω hω
     set t := θ.time ω with ht_def
-    obtain ⟨htT, hZ0⟩ := firstContactTime_mem hZc hZT ω
-    change t ≤ T at htT
-    change Z t ω = 0 at hZ0
     have hX0 : X 0 ω = x := by simp [X, hω]
-    -- the log-price is still above the join at the contact time
-    have hXge : d ≤ X t ω := by
-      by_contra! hlt
-      obtain ⟨s, hs, hsd⟩ := intermediate_value_Icc' (zero_le : (0 : ℝ≥0) ≤ t) (hXc ω).continuousOn
-        ⟨hlt.le, hX0 ▸ hx.le⟩
-      have hst : s < t := lt_of_le_of_ne hs.2 fun he ↦ by rw [he] at hsd; linarith
-      have := firstContactTime_pos_before hZc hZnn hZT ω hst
-      simp [Z, hsd] at this
+    -- the log-price is at least the join up to the contact time
+    have hXge : d ≤ X t ω := mem_Ici.1 <| mem_of_le_exitCap (T := T) (V := Ioi d) (hXc ω)
+      isClosed_Ici Ioi_subset_Ici_self (mem_Ici.2 (hX0 ▸ hx.le)) le_rfl
     have hgbm : MathFinLib.gbmValue (Real.exp x) (k - h) (Real.sqrt 2) t (brownian t ω) =
         Real.exp (X t ω) := by
       simp only [MathFinLib.gbmValue, X, hs2, ← Real.exp_add]
@@ -237,10 +220,9 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
     have hle1 : Real.exp (-m * (X t ω - d)) ≤ 1 :=
       Real.exp_le_one_iff.2 (by nlinarith)
     have hek : 0 < Real.exp (-k * t) := Real.exp_pos _
-    rcases mul_eq_zero.1 hZ0 with hc | hc
+    rcases (exitCap_cases (T := T) (V := Ioi d) isOpen_Ioi (hXc ω)).symm with hc | hc
     · -- contact: the log-price is at most the join
-      have hXd : X t ω ≤ d := by
-        have := le_max_left (X t ω - d) 0; rw [hc] at this; linarith
+      have hXd : X t ω ≤ d := notMem_Ioi.1 hc
       have hint : 1 - Real.exp d ≤ max (1 - Real.exp (X t ω)) 0 :=
         (by linarith [Real.exp_le_exp.2 hXd] : 1 - Real.exp d ≤ 1 - Real.exp (X t ω)).trans
           (le_max_left _ _)
@@ -252,9 +234,7 @@ theorem firstContactBound_le_canonicalPrice (hk : 0 < k) {x : ℝ} (hx : perpetu
         _ ≤ Real.exp (-k * t) * max (1 - Real.exp (X t ω)) 0 := by
             rw [mul_comm]; exact mul_le_mul_of_nonneg_left hint hek.le
     · -- no contact: the time is the horizon
-      have htT' : t = T := by
-        have := le_max_left ((T : ℝ) - t) 0; rw [hc] at this
-        exact le_antisymm htT (by exact_mod_cast (by linarith : (T : ℝ) ≤ t))
+      have htT' : t = T := hc.1
       rw [htT']
       calc (1 - Real.exp d) * (Real.exp (-k * T) * Real.exp (-m * (X T ω - d)) -
               Real.exp (-k * T))
@@ -605,46 +585,38 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
       simp only [α]
       linear_combination (norm := (field_simp; ring)) (-(t : ℝ) * σ ^ 2 / 2) * hquad
     -- optional sampling at the bounded times `τ ∧ n`
-    let s (n : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ≥0 := (min (τ ω) n).untopA
+    let s (n : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ≥0 := exitCap n P (Ioi Sstar) ω
     have hs (n : ℝ≥0) (ω : ℝ≥0 → ℝ) : ((s n ω : ℝ≥0) : WithTop ℝ≥0) = min (τ ω) n := by
-      simp only [s]
-      rw [WithTop.untopA_eq_untop (ne_top_of_le_ne_top WithTop.coe_ne_top (min_le_right _ _)),
-        WithTop.coe_untop]
+      rw [min_comm, coe_exitCap, compl_Ioi]
     have hN0 : ∫ ω, N 0 ω ∂μ = 1 := by
       rw [integral_congr_ae (h0.mono fun ω hω ↦ show N 0 ω = 1 by simp [N, hω])]
       simp
     have hNs (n : ℝ≥0) : Integrable (fun ω ↦ N (s n ω) ω) μ ∧ ∫ ω, N (s n ω) ω ∂μ = 1 := by
       have hos := hN.stoppedValue_ae_eq_condExp_of_le_const'
-        (fun ω a ↦ (hNc ω).continuousAt.continuousWithinAt) (hτ.min_const n) (n := n)
-        (fun ω ↦ min_le_right _ _)
+        (fun ω a ↦ (hNc ω).continuousAt.continuousWithinAt)
+        (isStoppingTime_exitCap isOpen_Ioi hPad hPc n) (n := n)
+        (fun ω ↦ WithTop.coe_le_coe.2 (exitCap_le P (Ioi Sstar) ω))
       change (fun ω ↦ N (s n ω) ω) =ᵐ[μ] _ at hos
       refine ⟨integrable_condExp.congr hos.symm, ?_⟩
       rw [integral_congr_ae hos, integral_condExp, ← hN0]
       simpa only [setIntegral_univ] using
         (hN.setIntegral_eq (zero_le : (0 : ℝ≥0) ≤ n) MeasurableSet.univ).symm
     -- the path at and before the hitting time
+    have hge (n : ℝ≥0) (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) : Sstar ≤ P (s n ω) ω :=
+      mem_of_le_exitCap (K := Ici Sstar) (hPc ω) isClosed_Ici Ioi_subset_Ici_self
+        (hle.le.trans_eq (hP0 ω hω).symm) le_rfl
     have hat (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) {t : ℝ≥0} (ht : τ ω = t) : P t ω = Sstar := by
-      refine le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) ?_
-      by_contra! hlt
-      obtain ⟨u, hu, hPu⟩ := intermediate_value_Icc' (zero_le : (0 : ℝ≥0) ≤ t)
-        (hPc ω).continuousOn ⟨hlt.le, (hP0 ω hω).symm ▸ hle.le⟩
-      have hut : u < t := lt_of_le_of_ne hu.2 (by rintro rfl; exact hlt.ne hPu)
-      have hτu : τ ω ≤ u :=
-        hittingAfter_le_of_mem (zero_le : (0 : ℝ≥0) ≤ u) (show P u ω ∈ Iic Sstar from hPu.le)
-      rw [ht] at hτu
-      exact (not_le.2 hut) (WithTop.coe_le_coe.1 hτu)
-    have hge (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) (t : ℝ≥0) (ht : (t : WithTop ℝ≥0) ≤ τ ω) :
-        Sstar ≤ P t ω := by
-      rcases ht.lt_or_eq with hlt | heq
-      · exact (not_le.1 (notMem_of_lt_hittingAfter hlt (zero_le : (0 : ℝ≥0) ≤ t))).le
-      · exact (hat ω hω heq.symm).ge
+      have hst : s t ω = t := WithTop.coe_injective (by rw [hs, ht, min_self])
+      have hle' := hge t ω hω
+      rw [hst] at hle'
+      exact le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) hle'
     -- `G n = (S / S*)^{−m} N_{τ ∧ n}` lies in `[0, 1]` and tends to `e^{−rτ}; τ < ∞`
     let Ginf : (ℝ≥0 → ℝ) → ℝ := fun ω ↦ if τ ω = ⊤ then 0 else Real.exp (-r * (τ ω).untopA)
     have hGle (n : ℝ≥0) (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) :
         Real.exp (-r * s n ω) * Real.exp (-m * (Real.log (P (s n ω) ω) - Real.log Sstar)) ≤
           Real.exp (-r * s n ω) := by
       refine mul_le_of_le_one_right (Real.exp_pos _).le (Real.exp_le_one_iff.2 ?_)
-      have := Real.log_le_log hSs (hge ω hω (s n ω) ((hs n ω).trans_le (min_le_left _ _)))
+      have := Real.log_le_log hSs (hge n ω hω)
       nlinarith
     have hlim : Tendsto (fun n : ℕ ↦ ∫ ω, A * N (s n ω) ω ∂μ) atTop (𝓝 (∫ ω, Ginf ω ∂μ)) := by
       refine tendsto_integral_of_dominated_convergence (fun _ ↦ 1)

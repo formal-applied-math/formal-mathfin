@@ -196,12 +196,12 @@ theorem integral_eq_of_generator_eq_zero
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {C : ℝ}
+    (hY : ItoProc hB T Y (fun i _ ↦ y i) a b φ) {f : (ι → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) {C : ℝ}
     (hbdd : ∀ᵐ ω ∂μ, ∀ s ≤ T, |f (fun l ↦ Y l s ω)| ≤ C)
     (hgen : ∀ᵐ ω ∂μ, ∀ s ≤ T, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) f (fun l ↦ Y l s ω) = 0) :
     ∫ ω, f (fun i ↦ Y i T ω) ∂μ = f y := by
-  set G : ℕ → Ω → ℝ := fun k ω ↦ f (fun i ↦ Y i (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|)
+  set G : ℕ → Ω → ℝ := fun k ω ↦ f (fun i ↦ Y i (ratExitTime T (fun t ω ↦ ∑ i, |Y i t ω|)
     k ω) ω) with hG
   -- the stopped identity: `G k` is `f y` plus a centred integrable variable
   have hstop : ∀ k, Integrable (G k) μ ∧ ∫ ω, G k ω ∂μ = f y := by
@@ -212,12 +212,12 @@ theorem integral_eq_of_generator_eq_zero
       rw [hG]
       simp only
       rw [h1]
-      have hz : ∫ s in Set.Ioc 0 (exitTime T (fun t ω ↦ ∑ i, |Y i t ω|) k ω),
+      have hz : ∫ s in Set.Ioc 0 (ratExitTime T (fun t ω ↦ ∑ i, |Y i t ω|) k ω),
           (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
             + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb = 0 := by
         refine (setIntegral_congr_fun measurableSet_Ioc (g := fun _ ↦ (0 : ℝ)) fun s hs ↦
-          h2 s (hs.2.trans (exitTime_le _ _ _ _))).trans (by simp)
+          h2 s (hs.2.trans (ratExitTime_le _ _ _ _))).trans (by simp)
       rw [hz, add_zero]
     refine ⟨((integrable_const (f y)).add hM).congr hae.symm, ?_⟩
     rw [integral_congr_ae hae, integral_add (integrable_const _) hM, hM0]
@@ -228,11 +228,11 @@ theorem integral_eq_of_generator_eq_zero
     refine tendsto_integral_of_dominated_convergence (fun _ ↦ C)
       (fun k ↦ (hstop k).1.aestronglyMeasurable) (integrable_const C) (fun k ↦ ?_) ?_
     · filter_upwards [hbdd] with ω h
-      exact (Real.norm_eq_abs _).trans_le (h _ (exitTime_le _ _ _ _))
+      exact (Real.norm_eq_abs _).trans_le (h _ (ratExitTime_le _ _ _ _))
     · filter_upwards [ae_all_iff.mpr fun i ↦ (hY.proc i).cont] with ω hc
       have hgc : ContinuousOn (fun t ↦ ∑ i, |Y i t ω|) (Set.Icc 0 T) :=
         continuousOn_finsetSum _ fun i _ ↦ continuous_abs.comp_continuousOn (hc i)
-      have h := eventually_exitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc
+      have h := eventually_ratExitTime_eq (g := fun t ω ↦ ∑ i, |Y i t ω|) (ω := ω) hgc
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [h] with k hk
       simp only [hG]
@@ -261,7 +261,7 @@ theorem feynman_kac_family
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) (c : ι) (hclock : ∀ s ω, Y c s ω = s) (hy : y c = 0)
+    (hY : ItoProc hB T Y (fun i _ ↦ y i) a b φ) (c : ι) (hclock : ∀ s ω, Y c s ω = s) (hy : y c = 0)
     (bf : ι → (ι → ℝ) → ℝ) (σf : ι → J → (ι → ℝ) → ℝ)
     (ha : ∀ i s ω, a i s ω = bf i (fun l ↦ Y l s ω))
     (hb : ∀ i m s ω, b i m s ω = σf i m (fun l ↦ Y l s ω))

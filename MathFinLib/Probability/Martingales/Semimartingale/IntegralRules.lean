@@ -234,7 +234,8 @@ theorem ae_eq_of_ae_eqOn [𝓕.IsComplete P] (hI : IsIntegralOperator 𝓕 P X I
     classical
     filter_upwards [h] with ω hω t _
     simp only [cutIoc, indicator_apply]
-    exact if_ctx_congr Iff.rfl (fun hz ↦ hω t hz.1 hz.2) fun _ ↦ rfl
+    exact if_ctx_congr Iff.rfl (fun hz ↦ have hz' := mem_stochIoc_zero.1 hz
+      hω t hz'.1 hz'.2) fun _ ↦ rfl
   have hb {K : ℝ≥0 × Ω → ℝ} (hK : IsLocallyBounded 𝓕 P K) : IsLocallyBounded 𝓕 P (cutIoc τ K) :=
     have ⟨ρ, c, hρ, hc⟩ := hK
     ⟨ρ, c, hρ, fun n ω t h0 ht ↦ (abs_cutIoc_le τ K _).trans (hc n ω t h0 ht)⟩

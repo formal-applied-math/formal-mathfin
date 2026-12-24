@@ -40,10 +40,6 @@ continuously differentiable in the time too. For `f` once differentiable in time
 * `exists_isFiniteVariationProcess_covariationContinuousPart`: it is a continuous process of finite
   variation.
 * `ito_formula_isSemimartingaleDecomposition`: Itô's formula for continuous semimartingales.
-* `IsIntegralOperator.localItoMod_ae_eq`: the local Itô integral of a continuous adapted process is
-  its integral by an integral operator of the Brownian motion.
-* `exists_isLocalMartingale_localItoMod_ae_eq`: one local martingale on the half-line is the local
-  Itô integral on every horizon.
 * `IsIntegralOperator.isSemimartingale`: the integral against a semimartingale is a semimartingale.
 * `isSemimartingale_comp`: `f (X)` is a semimartingale, if the `X i` are.
 
@@ -508,79 +504,6 @@ theorem ito_formula_isSemimartingaleDecomposition
   simp [h2, h3]
 
 end Continuous
-
-/-! ### The local Itô integral -/
-
-section LocalIto
-
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonNoise
-  MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.LocalIto
-
-variable [IsProbabilityMeasure P] {B σ : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
-
-/-- **The local Itô integral is the integral of the operator.** Let `I` be an integral operator of
-the Brownian motion `B`, whose paths are continuous. For an adapted `σ` with continuous paths,
-`localItoMod` is `∫ σ dB` in the sense of `I`, almost surely at all times of `[0, T]` at once. Both
-are limits of the same sums with left end points. The filtration need not be complete. -/
-theorem IsIntegralOperator.localItoMod_ae_eq (hI : IsIntegralOperator 𝓕 P B I)
-    (hB : IsFilteredPreBrownian B 𝓕 P) (hBc : ∀ ω, Continuous (B · ω)) (hσ : StronglyAdapted 𝓕 σ)
-    (hσc : ∀ ω, Continuous (σ · ω)) (h : PathwiseSquareIntegrable 𝓕 T σ) :
-    ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = I (leftProcess σ) t ω := by
-  have hm := stronglyMeasurable_leftProcess hσ fun ω ↦ (hσc ω).isCadlag
-  have hb := isLocallyBounded_leftProcess (P := P) hσ fun ω ↦ (hσc ω).isCadlag
-  rcases eq_zero_or_pos T with rfl | hT
-  · filter_upwards [localItoMod_zero_ae hB hBc h, hI.zero_ae_eq hm hb] with ω h1 h2 t ht
-    rw [nonpos_iff_eq_zero.1 ht, h1, h2, Pi.zero_apply]
-  -- the Brownian motion itself as a local integral
-  have h1 : PathwiseSquareIntegrable 𝓕 T fun _ (_ : Ω) ↦ (1 : ℝ) :=
-    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
-  have h2 : ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h1 t ω = B t ω - B 0 ω := by
-    refine ae_forall_eq_of_continuousOn T (localItoMod_continuousOn hB hBc h1)
-      (.of_forall fun ω ↦ ((hBc ω).sub continuous_const).continuousOn) fun t ht ↦ ?_
-    filter_upwards [localItoMod_eq_continuousMod hB hBc h1 _ (coeFn_oneKernel T),
-      itoContinuousMod_modification hB T hB.measurable_eval hBc (oneKernel T) ht,
-      itoProcessCLM_oneKernel hB T t ht] with ω a b c
-    rw [a t ht, b, c]
-  have h3 : PathwiseSquareIntegrable 𝓕 T fun s ω ↦ σ s ω * 1 := by simpa using h
-  refine ae_forall_eq_of_continuousOn T (localItoMod_continuousOn hB hBc h)
-    ((hI.ae_continuous (.of_forall hBc) hm hb).mono fun _ h ↦ h.continuousOn) fun t ht ↦ ?_
-  have h4 := tendstoInMeasure_pathLeftSum_localItoMod hB hBc hσ hσc
-    (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ continuous_const) h1 h3 hT ht
-  have h5 : TendstoInMeasure P (fun m ↦ leftSum σ B (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m))
-      (m * 2 ^ m) t) atTop (I (leftProcess σ) t) := by
-    refine tendstoInMeasure_iff_eNorm.2 fun ε hε _ ↦ ?_
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (hI.tendstoUcp_leftSum hσ (fun ω ↦ (hσc ω).isCadlag) (isGridSequence_dyadic.const_mul hT)
-        t ε hε) (fun _ ↦ zero_le) fun m ↦ measure_mono fun ω hω ↦
-          le_trans hω (enorm_le_supUpTo _ le_rfl ω)
-  have h6 := tendstoInMeasure_ae_unique (h4.congr_left fun m ↦ by
-    filter_upwards [h2] with ω h2
-    simp only [leftSum, pathLeftSum, h2 _ ((min_le_right _ t).trans ht), sub_sub_sub_cancel_right])
-    h5
-  convert h6
-  simp
-
-/-- **The local Itô integral on every horizon at once.** Let `B` be a Brownian motion with
-continuous paths for a complete filtration, and let `σ` be adapted with continuous paths. There is
-one local martingale `Y` on the half-line, with almost surely continuous paths, which is
-`localItoMod` on `[0, T]` for every horizon `T`. -/
-theorem exists_isLocalMartingale_localItoMod_ae_eq [𝓕.IsComplete P]
-    (hB : IsFilteredPreBrownian B 𝓕 P) (hBc : ∀ ω, Continuous (B · ω)) (hσ : StronglyAdapted 𝓕 σ)
-    (hσc : ∀ ω, Continuous (σ · ω)) :
-    ∃ Y, IsLocalMartingale Y 𝓕 P ∧ StronglyAdapted 𝓕 Y ∧ (∀ᵐ ω ∂P, Continuous (Y · ω)) ∧
-      ∀ (T : ℝ≥0) (h : PathwiseSquareIntegrable 𝓕 T σ),
-        ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = Y t ω := by
-  have hm := stronglyMeasurable_leftProcess hσ fun ω ↦ (hσc ω).isCadlag
-  have hb := isLocallyBounded_leftProcess (P := P) hσ fun ω ↦ (hσc ω).isCadlag
-  have hBl : IsLocalMartingale B 𝓕 P :=
-    .of_prop ⟨hB.isMarkovMartingale.martingale, fun ω ↦ (hBc ω).isCadlag⟩
-  obtain ⟨I, hI⟩ := (isIntegrator_of_isLocalMartingale hBl hB.stronglyAdapted fun ω ↦
-    (hBc ω).isCadlag).exists_isIntegralOperator
-  exact ⟨_, hI.isLocalMartingale hBl hm hb, hI.adapted _ hm hb,
-    hI.ae_continuous (.of_forall hBc) hm hb, fun T h ↦ hI.localItoMod_ae_eq hB hBc hσ hσc h⟩
-
-end LocalIto
 
 /-! ### The image of a semimartingale -/
 

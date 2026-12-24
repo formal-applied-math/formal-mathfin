@@ -44,12 +44,11 @@ open scoped NNReal
 
 /-- The classical first-contact rule `classicalContactRule`, instantiated on the constructed
 Brownian model and its raw natural filtration. -/
-noncomputable def brownianClassicalContactRule {K r q σ S : ℝ}
+noncomputable def brownianClassicalContactRule (K S : ℝ) {r q σ : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
-    (hK : 0 < K) (hS : 0 < S) (T : ℝ≥0) : StoppingRule brownianFiltration T :=
-  classicalContactRule r q σ hp.toPutEnvelope brownian_adapted
-    continuous_brownian hK hS T
+    (T : ℝ≥0) : StoppingRule brownianFiltration T :=
+  classicalContactRule K r q σ S hp.toPutEnvelope brownian_adapted continuous_brownian T
 
 theorem brownian_price_identification_of_martingales {K r q σ S : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ} {T : ℝ≥0}
@@ -58,7 +57,7 @@ theorem brownian_price_identification_of_martingales {K r q σ S : ℝ}
     (hsuper : Supermartingale (classicalCandidate brownian K r q σ S p T)
         brownianFiltration gaussianLimit)
     (hmart : Martingale (fun t ω => classicalCandidate brownian K r q σ S p T
-      (min t ((brownianClassicalContactRule hp hK hS T).time ω)) ω) brownianFiltration
+      (min t ((brownianClassicalContactRule K S hp T).time ω)) ω) brownianFiltration
           gaussianLimit) :
     brownianAmericanPut K r q σ S T = K*p (Real.log (S/K)) (σ^2/2*(T : ℝ)) :=
   classical_price_eq_value_of_contact_verification hp.toPutEnvelope
@@ -75,7 +74,7 @@ theorem brownian_boundary_curvature_of_martingales {K r q σ : ℝ}
       Supermartingale (classicalCandidate brownian K r q σ S p T) brownianFiltration gaussianLimit)
     (hmart : ∀ (T : ℝ≥0) (S : ℝ) (hS : 0 < S),
       Martingale (fun t ω => classicalCandidate brownian K r q σ S p T
-        (min t ((brownianClassicalContactRule hp hK hS T).time ω)) ω)
+        (min t ((brownianClassicalContactRule K S hp T).time ω)) ω)
             brownianFiltration gaussianLimit)
     {τ : ℝ} (hτ : 0 < τ) :
     0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ := by

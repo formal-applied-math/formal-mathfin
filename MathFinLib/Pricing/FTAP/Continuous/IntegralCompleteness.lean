@@ -277,7 +277,7 @@ theorem exists_isVectorIntegral_of_mem_continuousGains (hQ : (M.localPricingLaws
       hittingAfter (fun (t : Icc 0 T) ω ↦ M.deflated i t ω) {x | (n : ℝ) ≤ ‖x‖} ⊥ with hσ
     have hσs : IsStoppingTime (M.intervalFiltration T) σ :=
       (M.stronglyAdapted_interval T i).isStoppingTime_hittingAfter_norm
-        (fun ω ↦ continuousOn_iff_continuous_domRestrict.1 (hc i ω)) n
+        (fun ω ↦ continuousOn_iff_continuous_domRestrict.1 (hc i ω)) n ⊥
     have h1 := isVectorIntegral_single hS i
     simp only [M.priceGain_zero, sub_zero] at h1
     have h := h1.stoppedProcess (isStoppingTime_map hσs)

@@ -35,7 +35,7 @@ while the state has continuous paths only almost surely.
   pointwise and are uniformly bounded up to a localizing sequence.
 * `exists_isLocalMartingale_sum_localItoMod`
 * `exists_gradient_localState`, `ito_formula_localState_gradient`
-* `ae_eq_localState_of_itoProcFrom`
+* `ae_eq_localState_of_itoProc`
 
 ## References
 
@@ -131,27 +131,6 @@ theorem exists_continuous_version_itoContinuousMod {B : ℝ≥0 → Ω → ℝ}
       ).stronglyAdapted t).mono (le_sup_left : ℱ t ≤ nullAugmentation ℱ μ t))
     (itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ)
 
-/-- Stopping times, capped at `T`, up to which a continuous adapted process is bounded and which
-almost surely reach `T`. -/
-theorem exists_isStop_abs_le {E : ℝ≥0 → Ω → ℝ} (hE : StronglyAdapted ℱ E)
-    (hEc : ∀ ω, Continuous fun t ↦ E t ω) (T : ℝ≥0) :
-    ∃ τ : ℕ → Ω → ℝ≥0, (∀ N, IsStop ℱ (τ N)) ∧ (∀ N ω, τ N ω ≤ T) ∧
-      (∀ N ω s, 0 < s → s ≤ τ N ω → |E s ω| ≤ N) ∧ ∀ ω, ∀ᶠ N in atTop, τ N ω = T := by
-  refine ⟨fun N ω ↦ (min (T : WithTop ℝ≥0) (MathFinLib.exitTime E N ω)).untopA,
-    fun N ↦ isStop_cap (MathFinLib.isStoppingTime_exitTime_of_measurable
-      (fun t ↦ (hE t).measurable) hEc N) T, fun N ω ↦ ?_, fun N ω s hs0 hs ↦ ?_, fun ω ↦ ?_⟩
-  · refine WithTop.coe_le_coe.mp ?_
-    rw [MathFinLib.coe_untopA_min]
-    exact min_le_left _ _
-  · refine MathFinLib.abs_le_N_of_le_exitTime hEc hs0 ?_
-    have h := WithTop.coe_le_coe.mpr hs
-    rw [MathFinLib.coe_untopA_min, le_min_iff] at h
-    exact h.2
-  · have h := (WithTop.tendsto_nhds_top_iff _).mp (MathFinLib.exitTime_tendsto_top hEc ω) T
-    filter_upwards [h] with N hN
-    refine WithTop.coe_injective ?_
-    rw [MathFinLib.coe_untopA_min, min_eq_left hN.le]
-
 /-- **Continuity of the local integral in probability.** Let the integrands `σ n` converge
 pointwise to `σ₀` on `(0,T]` and be bounded, uniformly in `n`, up to stopping times that almost
 surely reach `T`. Then their local integrals at each time converge in probability. -/
@@ -172,12 +151,11 @@ theorem tendstoInMeasure_localItoMod {B : ℝ≥0 → Ω → ℝ} (hB : IsFilter
       ∀ᵐ ω ∂μ, τ N ω = T → localItoMod hB hσ₀ t ω =
         itoContinuousMod T hB.measurable_eval ψ t ω := by
     obtain ⟨C, hC⟩ := hbound N
-    set A : Set (ℝ≥0 × Ω) := stochInterval (τ N) ∩ Set.Ioi 0 ×ˢ Set.univ with hA
+    set A : Set (ℝ≥0 × Ω) := stochIoc 0 fun ω ↦ (τ N ω : WithTop ℝ≥0)
     have hAm : MeasurableSet[ℱ.predictable] A :=
-      (measurableSet_stochInterval (hτ N)).inter
-        (measurableSet_predictable_Ioi_prod (@MeasurableSet.univ Ω (ℱ 0)))
-    have hmem (p : ℝ≥0 × Ω) : p ∈ A ↔ p.1 ≤ τ N p.2 ∧ 0 < p.1 := by
-      simp [hA, stochInterval]
+      measurableSet_stochIoc_zero (hτ N).isStoppingTime
+    have hmem (p : ℝ≥0 × Ω) : p ∈ A ↔ p.1 ≤ τ N p.2 ∧ 0 < p.1 :=
+      mem_stochIoc_zero_coe.trans and_comm
     have hsm {u : ℝ≥0 → Ω → ℝ} (hu : PathwiseSquareIntegrable ℱ T u) :
         StronglyMeasurable[ℱ.predictable] (A.indicator (Function.uncurry u)) :=
       StronglyMeasurable.indicator hu.predictable hAm
@@ -393,11 +371,11 @@ theorem ito_formula_localState_gradient (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   have hY (i : ι) : ContProcess ℱ μ T (Y i) := localState_contProcess hB hBc hy ha haCont hL i
   choose Z hZa hZc hZ using fun i ↦ exists_continuous_version (T := T) (μ := μ) h0
     (X := Y i) (fun t ↦ ((hY i).adapted t).stronglyMeasurable) (hY i).cont
-  obtain ⟨τ, hτ, -, hτE, hτT⟩ := exists_isStop_abs_le (ℱ := ℱ) (E := fun t ω ↦ ‖fun i ↦ Z i t ω‖)
+  obtain ⟨τ, hτ, -, hτE, hτT⟩ := exists_isStop_norm_le (ℱ := ℱ) (X := fun t ω i ↦ Z i t ω)
     (fun t ↦ by
       let : MeasurableSpace Ω := ℱ t
-      exact (Measurable.of_eval fun k ↦ (hZa k t).measurable).norm.stronglyMeasurable)
-    (fun ω ↦ (continuous_pi fun k ↦ hZc k ω).norm) T
+      exact (Measurable.of_eval fun k ↦ (hZa k t).measurable).stronglyMeasurable)
+    (fun ω ↦ continuous_pi fun k ↦ hZc k ω) T
   obtain ⟨hW, -, hIto⟩ := ito_formula_localState_contDiff (T := T) hB hBc hy ha haCont hb hbCont hf
   have hloc (n : ℕ) (i : ι) (j : J) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ n ω →
       localItoMod (hB.filtered j) (hW n i j) t ω = localItoMod (hB.filtered j) (hg i j) t ω := by
@@ -405,7 +383,7 @@ theorem ito_formula_localState_gradient (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     filter_upwards [ae_all_iff.mpr hZ, hgEq] with ω hz hge s hs hsτ
     have hnorm : ‖fun k ↦ Y k s ω‖ ≤ n := by
       rw [show (fun k ↦ Y k s ω) = fun k ↦ Z k s ω from funext fun k ↦ (hz k s hs.2).symm]
-      exact (le_abs_self _).trans (hτE n ω s hs.1 hsτ)
+      exact hτE n ω s hs.1 hsτ
     have hev := itoCutoff_eventuallyEq f n hnorm
     change pd (itoCutoff f n) i (fun k ↦ Y k s ω) * b i j s ω = g i j s ω
     rw [hge i j s hs.2]
@@ -423,11 +401,11 @@ end Formula
 /-- An Itô process written with `L²` kernels is the `localState` of any adapted coefficients with
 continuous paths that agree with its own along the horizon. So every formula for `localState`
 applies to it. -/
-theorem ae_eq_localState_of_itoProcFrom {ι J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+theorem ae_eq_localState_of_itoProc {ι J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
     {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a a' : ι → ℝ≥0 → Ω → ℝ}
     {b b' : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) [Finite ι]
+    (hY : ItoProc hB T Y y a b φ) [Finite ι]
     (hb' : ∀ i j, StronglyAdapted ℱ (b' i j)) (hb'c : ∀ i j ω, Continuous fun t ↦ b' i j t ω)
     (haa : ∀ᵐ ω ∂μ, ∀ i, ∀ s ≤ T, a i s ω = a' i s ω)
     (hbb : ∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T, b i j s ω = b' i j s ω) :
