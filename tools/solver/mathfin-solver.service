@@ -6,6 +6,6 @@ Wants=network-online.target
 Type=oneshot
 WorkingDirectory=%h/.local/share/mathfin-solver/code
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=%h/.local/share/mathfin-solver/venv/bin/python -u -B -W ignore -m tools.solver.run %h/.local/share/mathfin-solver/home --lab %h/.local/share/mathfin-solver/preview/lab
+ExecStart=%h/.local/share/mathfin-solver/venv/bin/python -u -B -W ignore -m tools.solver.run %h/.local/share/mathfin-solver/home --claim --lab %h/.local/share/mathfin-solver/preview/lab
 TimeoutStartSec=infinity
 Nice=10

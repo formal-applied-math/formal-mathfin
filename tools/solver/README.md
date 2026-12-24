@@ -23,6 +23,15 @@ Each call works on one issue to its ending. `mathfin-solver.timer` makes that ca
 the machine and 15 minutes after each call ends, so a restart costs at most the turn or the check it cut. Installing the
 timer is a person's decision, because it spends money unattended.
 
+```bash
+S=~/.local/share/mathfin-solver && mkdir -p $S/home ~/.config/systemd/user
+git clone <this checkout> $S/code                          # the copy that runs. `git pull` there updates it
+python3 -m venv $S/venv && $S/venv/bin/pip install pytest pytest-asyncio
+cp tools/solver/mathfin-solver.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now mathfin-solver.timer
+journalctl --user -u mathfin-solver -f                     # what it does now
+```
+
 - **It takes only what `next.txt` names.** `--auto` lets the picker choose when the list is used up, and then only
   among issues the maintainer opened. Anybody can open an issue, and its text goes to an agent.
 - **`--claim`** posts one comment from your account when it starts an issue, so that nobody does the work twice. If the
