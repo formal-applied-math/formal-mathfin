@@ -293,58 +293,28 @@ theorem integral_comp_eq (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDe
     (hs : s ≤ T) :
     ∫ ω, f (X s ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
       + ∫ u in Ioc 0 s, ∫ ω, generatorIntegrand X β δ f' f'' u ω ∂μ ∂timeMeasure := by
-  have hBc := h.continuous_noise
   have hd : deriv f = f' := funext fun x ↦ (hf x).deriv
   have hd' : deriv f' = f'' := funext fun x ↦ (hf' x).deriv
-  have hf'c : Continuous f' := continuous_iff_continuousAt.2 fun x ↦ (hf' x).continuousAt
-  have hf''c : Continuous f'' := continuous_f2_of_contDiff2 h2 hf hf'
-  have hY := (h.ito.nullAugmentation hBc).comp_scalar hBc le_sup_right isOpen_univ h2.contDiffOn
-    (ae_of_all _ fun _ _ _ ↦ mem_univ _)
-  rw [hd, hd'] at hY
-  -- `f` grows at most linearly, so the maximum of `f(X)` is integrable
-  have hC0 : 0 ≤ C1 + ‖f 0‖ := add_nonneg ((abs_nonneg _).trans (hg1 0)) (norm_nonneg _)
-  have hL (y : ℝ) : ‖f y‖ ≤ (C1 + ‖f 0‖) * (‖y‖ + 1) := by
+  have hm {v : ℝ≥0 → Ω → ℝ} (hc : ∀ ω, Continuous fun t ↦ v t ω) (hv : ∀ t, Measurable (v t)) :
+      Measurable (Function.uncurry v) :=
+    measurable_uncurry_of_continuous_of_measurable hc hv
+  obtain ⟨Cβ, hβ⟩ := h.bdd_drift
+  obtain ⟨Cδ, hδ⟩ := h.bdd_diffusion
+  -- `f` grows at most linearly, so `f(X_0)` is integrable
+  have hX0 : Integrable (fun ω ↦ f (X 0 ω)) μ := by
+    refine ((h.integrable_init.norm.const_mul C1).add (integrable_const ‖f 0‖)).mono'
+      (h2.continuous.measurable.comp (h.measurable_state 0)).aestronglyMeasurable
+      (ae_of_all _ fun ω ↦ ?_)
     have h3 := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
       (fun x _ ↦ (hf x).hasDerivWithinAt) (fun x _ ↦ (Real.norm_eq_abs _).trans_le (hg1 x))
-      (mem_univ 0) (mem_univ y)
+      (mem_univ 0) (mem_univ (X 0 ω))
     rw [sub_zero] at h3
-    nlinarith [norm_sub_norm_le (f y) (f 0), norm_nonneg y, norm_nonneg (f 0),
-      (abs_nonneg _).trans (hg1 0)]
-  have hfX : ∫⁻ ω, runningSup (fun s ↦ f (X s ω)) T ∂μ ≠ ∞ := by
-    refine ne_top_of_le_ne_top
-      (b := ∫⁻ ω, (C1 + ‖f 0‖).toNNReal * (runningSup (fun s ↦ X s ω) T + (1 : ℝ≥0)) ∂μ) ?_
-      (lintegral_mono fun ω ↦ runningSup_le fun u hu ↦ ?_)
-    · rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, lintegral_add_right _ measurable_const]
-      exact ENNReal.mul_ne_top ENNReal.coe_ne_top
-        (ENNReal.add_ne_top.2 ⟨h.lintegral_runningSup_ne_top, by simp⟩)
-    · refine (enorm_le_mul_runningSup_add_one (f := fun s ↦ X s ω) (t := u)
-        (C := (C1 + ‖f 0‖).toNNReal) ((hL _).trans_eq ?_)).trans
-        (mul_le_mul_right (add_le_add (runningSup_mono _ hu) le_rfl) _)
-      rw [Real.coe_toNNReal _ hC0]
-  obtain ⟨C, hC⟩ := h.exists_abs_generatorIntegrand_le hg1 hg2
-  have ha : ∫⁻ ω, ∫⁻ u in Ioc 0 T, ‖generatorIntegrand X β δ f' f'' u ω‖ₑ ∂timeMeasure ∂μ
-      ≠ ∞ := by
-    refine ne_top_of_le_ne_top (b := ∫⁻ _ : Ω, ∫⁻ _ in Ioc 0 T, ‖C‖ₑ ∂timeMeasure ∂μ) ?_
-      (lintegral_mono fun ω ↦ lintegral_mono fun u ↦ ?_)
-    · simp only [lintegral_const, measure_univ, mul_one, Measure.restrict_apply_univ]
-      exact ENNReal.mul_ne_top eNorm_ne_top measure_Ioc_lt_top.ne
-    · rw [← ofReal_norm, ← ofReal_norm]
-      exact ENNReal.ofReal_le_ofReal ((hC u ω).trans (le_abs_self C))
-  have key : ∫ ω, f (X s ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
-      + ∫ ω, ∫ u in Ioc 0 s, generatorIntegrand X β δ f' f'' u ω ∂timeMeasure ∂μ := by
-    simpa only [setIntegral_univ, generatorIntegrand] using (HasItoDifferential.setIntegral_eq
-      (hB := hB) hBc hY
-      (fun u ↦ (h2.continuous.measurable.comp (h.measurable_state u)).aestronglyMeasurable) hfX ha
-      zero_le hs MeasurableSet.univ).2
-  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 s)) :=
-    isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
-  rw [key, integral_integral_swap]
-  refine .of_bound ?_ C (ae_of_all _ fun z ↦ hC z.2 z.1)
-  exact ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
-    (u := fun u ω ↦ generatorIntegrand X β δ f' f'' u ω)
-    (h.continuous_generatorIntegrand hf'c hf''c) fun u ↦ (h.measurable_generatorIntegrand
-      hf'c.measurable hf''c.measurable u).stronglyMeasurable).comp_measurable
-    measurable_swap).aestronglyMeasurable
+    exact (norm_le_norm_sub_add _ (f 0)).trans (add_le_add h3 le_rfl)
+  have key := (h.ito.integral_comp_eq h.continuous_noise (hm h.continuous_state h.measurable_state)
+    (hm h.continuous_drift h.measurable_drift)
+    (fun j ↦ hm (h.continuous_diffusion j) (h.measurable_diffusion j)) hβ hδ h2
+    (by simpa only [hd] using hg1) (by simpa only [hd, hd'] using hg2) hX0 hs).2
+  simpa only [hd, hd', generatorIntegrand] using key
 
 /-- `integral_comp_eq` with the time integral taken on the real line. -/
 theorem integral_comp_eq_intervalIntegral (hf : ∀ x, HasDerivAt f (f' x) x)

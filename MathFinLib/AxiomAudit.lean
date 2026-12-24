@@ -682,9 +682,9 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasItoDifferential.mul
 
-/-- info: 'MathFinLib.HasItoDifferential.integral_eq_of_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.HasItoDifferential.integral_comp_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.HasItoDifferential.integral_eq_of_abs_le
+#print axioms MathFinLib.HasItoDifferential.integral_comp_eq
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -289,24 +289,13 @@ lemma tendsto_integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T
 /-! ### The limit `½(B_T² − B₀² − T)` as an `L²` element -/
 
 omit [IsProbabilityMeasure μ] in
-/-- `B 0 = 0` a.s. (its second moment `∫ (B 0)² = 0`). -/
-lemma eval_zero_ae (hBmeas : ∀ t, Measurable (B t)) : B 0 =ᵐ[μ] 0 := by
-  have hint : ∫ ω, (B 0 ω) ^ 2 ∂μ = 0 := by rw [integral_eval_sq hB hBmeas 0]; simp
-  have hsq : (fun ω ↦ (B 0 ω) ^ 2) =ᵐ[μ] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun ω ↦ sq_nonneg _)
-      (memLp_eval hB 0).integrable_sq).mp hint
-  filter_upwards [hsq] with ω hω
-  exact pow_eq_zero_iff two_ne_zero |>.mp hω
-
-omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the keystone limit `½(B_T² − B₀² − T)` (`= ½(B_T² − T)` a.s. since `B₀ = 0`),
 via the centered squared increment `(B_T − B₀)² − T ∈ L²`. -/
 lemma memLp_halfD (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
     MemLp (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) 2 μ := by
   refine (memLp_congr_ae ?_).mp
     (MemLp.const_mul (memLp_increment_sq_centered_two hB 0 T (T : ℝ)) (1 / 2))
-  filter_upwards [eval_zero_ae hB hBmeas] with ω hω
-  simp only [Pi.zero_apply] at hω
+  filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
   rw [hω]; ring
 
 omit mΩ [IsProbabilityMeasure μ] hB in

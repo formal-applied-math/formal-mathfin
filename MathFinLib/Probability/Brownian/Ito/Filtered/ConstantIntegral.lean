@@ -62,10 +62,10 @@ theorem itoIntegralCLMT_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ
       ⟨h2, Set.mem_univ _⟩), Function.const_apply]
   rw [← hconst, itoIntegralCLMT_simpleAssembly]
   filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple hW hW.measurable_eval V.val).coeFn_toLp,
-    ItoIntegralBrownian.eval_zero_ae hW.toIsPreBrownianReal hW.measurable_eval] with ω h1 h2
+    hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h1 h2
   refine Eq.trans ?_ h1.symm
   rw [hV, FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_of_mem (Set.mem_univ ω),
-    show W 0 ω = 0 from h2, sub_zero]
+    h2, sub_zero]
 
 /-- The integral of a constant `c` is `c W_T`. -/
 theorem itoIntegralCLMT_const (hW : IsFilteredPreBrownian W ℱ μ) (c : ℝ) (T : ℝ≥0) :

@@ -16,7 +16,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegr
 Itô's formula with one state and one driver: the state `X = x + ∫ a ds + ∫ σ dB` with a random
 start and continuous adapted coefficients, on a filtration with the `μ`-null sets at time zero, and
 the case where the state is the Brownian motion itself, on any filtration for which `B` is a
-Brownian motion.  The formula holds at all times of `[0, T]` at once.
+Brownian motion.  With the local integral the formula holds at all times of `[0, T]` at once; with
+the `L²` integral it holds at each time `t ≤ T`, outside a null set that may depend on `t`.
 
 ## Main results
 
@@ -26,7 +27,7 @@ Brownian motion.  The formula holds at all times of `[0, T]` at once.
 * `ito_formula_brownian_contDiff`: the formula for `f` of class `C²`.
 * `ito_formula_brownian_itoProcessCLM`: with `f_x` of exponential growth the stochastic term is the
   `L²` Itô integral.
-* `ito_formula_localState_itoIntegralCLMT`: the same for a bounded `f_x(s,X_s) σ_s`, at time `T`.
+* `ito_formula_localState_itoProcessCLM`: the same for `f_x(s,X_s) σ_s` in `L²`.
 * `tendstoInMeasure_pathLeftSum_brownian`, `exists_tendstoInMeasure_pathLeftSum_brownian`: the
   left-point sums against `B` converge to the local integral, for an adapted integrand with
   continuous, or almost surely continuous, paths.
@@ -178,25 +179,27 @@ theorem memLp_trimMeasureT_of_abs_le_exp (hB : IsPreBrownianReal B μ) {g : ℝ�
   gcongr
   exact hs.2
 
-/-- A continuous function of time and of a Brownian motion with continuous paths is square
+/-- A continuous function of time and of an adapted process with continuous paths is square
 integrable in time on every path. -/
-theorem pathwiseSquareIntegrable_comp_brownian (hB : IsFilteredPreBrownian B ℱ μ)
+theorem pathwiseSquareIntegrable_comp (hBa : StronglyAdapted ℱ B)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {g : ℝ → ℝ → ℝ}
     (hg : Continuous fun p : ℝ × ℝ ↦ g p.1 p.2) (T : ℝ≥0) :
     PathwiseSquareIntegrable ℱ T fun s ω ↦ g s (B s ω) :=
   .ofContinuous (fun s ↦ hg.comp_stronglyMeasurable
-      (stronglyMeasurable_const.prodMk (hB.stronglyAdapted s)))
+      (stronglyMeasurable_const.prodMk (hBa s)))
     fun ω ↦ hg.comp (NNReal.continuous_coe.prodMk (hBc ω))
 
 /-- **Itô's formula for a `C²` function of Brownian motion.** Almost surely, at all `t ≤ T`,
 `f(B_t) = f(B_0) + ∫₀ᵗ f'(B_s) dB_s + ½ ∫₀ᵗ f''(B_s) ds`, with no bound on `f'` or `f''`. -/
 theorem ito_formula_brownian_contDiff (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
-    (hg : PathwiseSquareIntegrable ℱ T fun s ω ↦ deriv f (B s ω)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, f (B t ω) = f (B 0 ω) + localItoMod hB hg t ω
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (T : ℝ≥0) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, f (B t ω) = f (B 0 ω)
+      + localItoMod hB (pathwiseSquareIntegrable_comp hB.stronglyAdapted hBc
+          (g := fun _ x ↦ deriv f x) ((hf.continuous_deriv one_le_two).comp continuous_snd) T) t ω
       + 1 / 2 * ∫ s in Set.Ioc 0 t, deriv (deriv f) (B s ω) ∂timeMeasure := by
-  have hf' : ContDiff ℝ 1 (deriv f) :=
-    (contDiff_succ_iff_deriv.1 (show ContDiff ℝ (1 + 1) f by rwa [one_add_one_eq_two])).2.2
+  have hf' : ContDiff ℝ 1 (deriv f) := ContDiff.deriv' (n := 1) (by rwa [one_add_one_eq_two])
+  have hg := pathwiseSquareIntegrable_comp hB.stronglyAdapted hBc (g := fun _ x ↦ deriv f x)
+    ((hf.continuous_deriv one_le_two).comp continuous_snd) T
   filter_upwards [ito_formula_brownian_localItoMod hB hBc (f := fun _ x ↦ f x)
     (f_t := fun _ _ ↦ 0) (f_x := fun _ x ↦ deriv f x) (f_xx := fun _ x ↦ deriv (deriv f) x)
     (fun _ _ ↦ hasDerivAt_const _ _)
@@ -226,21 +229,20 @@ theorem ito_formula_brownian_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
       ∀ t ≤ T, (fun ω ↦ f t (B t ω) - f 0 (B 0 ω)) =ᵐ[μ] fun ω ↦
         FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t gfx ω
         + ∫ s in Set.Ioc 0 t, (f_t s (B s ω) + 1 / 2 * f_xx s (B s ω)) ∂timeMeasure := by
-  have hg := pathwiseSquareIntegrable_comp_brownian hB hBc hf_xc T
+  have hg := pathwiseSquareIntegrable_comp hB.stronglyAdapted hBc hf_xc T
   have h2 : MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ f_x s (B s ω)) 2
       (trimMeasureT (μ := μ) T ℱ) :=
     memLp_trimMeasureT_of_abs_le_exp hB.toIsPreBrownianReal hg.predictable
       fun s hs ω ↦ hgr s hs.2 _
   refine ⟨h2.toLp _, h2.coeFn_toLp, fun t ht ↦ ?_⟩
   filter_upwards [ito_formula_brownian_localItoMod hB hBc hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc
-    hg (ae_of_all _ fun _ _ _ ↦ rfl), localItoMod_eq_continuousMod hB hBc hg _ h2.coeFn_toLp,
-    itoContinuousMod_modification hB T hB.measurable_eval hBc (h2.toLp _) ht] with ω h1 h3 h4
-  rw [h1 t ht, h3 t ht, h4]
+    hg (ae_of_all _ fun _ _ _ ↦ rfl), localItoMod_ae_eq_itoProcessCLM hB hBc hg h2 ht] with ω h1 h3
+  rw [h1 t ht, h3]
   ring
 
-/-- **The scalar formula with the `L²` integral.** If a predictable `g` bounded by a constant equals
-`f_x(s,X_s) σ_s` on `[0,T]`, the stochastic term at time `T` is its `L²` Itô integral. -/
-theorem ito_formula_localState_itoIntegralCLMT (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+/-- **The scalar formula with the `L²` integral.** If a predictable `g` in `L²((0, T] × Ω)` equals
+`f_x(s,X_s) σ_s` on `[0, T]`, then at each `t ≤ T` the stochastic term is its `L²` Itô integral. -/
+theorem ito_formula_localState_itoProcessCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hx : Measurable[ℱ 0] x) (ha : StronglyAdapted ℱ a) (haCont : ∀ ω, Continuous fun t ↦ a t ω)
     (hσ : StronglyAdapted ℱ σ) (hσCont : ∀ ω, Continuous fun t ↦ σ t ω)
@@ -251,23 +253,19 @@ theorem ito_formula_localState_itoIntegralCLMT (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)
     (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
     (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {g : ℝ≥0 → Ω → ℝ}
-    (hg : PathwiseSquareIntegrable ℱ T g) {C : ℝ} (hgC : ∀ s ω, |g s ω| ≤ C) :
+    (hg : PathwiseSquareIntegrable ℱ T g)
+    (h2 : MemLp (Function.uncurry g) 2 (trimMeasureT (μ := μ) T ℱ)) :
     let X := localState (IsBrownianFamily.singleton hB) (fun _ : Unit ↦ x) (fun _ ↦ a)
       (T := T) (b := fun _ _ ↦ σ) (fun _ _ ↦ PathwiseSquareIntegrable.ofContinuous hσ hσCont) ()
     (∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (X s ω) * σ s ω) →
-      ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
-        (⇑gfx =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry g) ∧
-        ∀ᵐ ω ∂μ, f T (X T ω) = f 0 (x ω)
-          + ∫ s in Set.Ioc 0 T, (f_t s (X s ω) + f_x s (X s ω) * a s ω
-              + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
-          + FilteredIto.CommonIntegral.itoIntegralCLMT hB T gfx ω := by
-  intro X hgX
-  have h2 : MemLp (Function.uncurry g) 2 (trimMeasureT (μ := μ) T ℱ) :=
-    .of_bound hg.predictable.aestronglyMeasurable C (ae_of_all _ fun z ↦ hgC z.1 z.2)
-  refine ⟨h2.toLp _, h2.coeFn_toLp, ?_⟩
+      ∀ t ≤ T, (fun ω ↦ f t (X t ω)) =ᵐ[μ] fun ω ↦ f 0 (x ω)
+        + ∫ s in Set.Ioc 0 t, (f_t s (X s ω) + f_x s (X s ω) * a s ω
+            + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
+        + FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t (h2.toLp _) ω := by
+  intro X hgX t ht
   filter_upwards [ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont hf_t hf_x hf_xx
-    hfc hf_tc hf_xc hf_xxc hg hgX, localItoMod_ae_eq_itoProcessCLM hB hBc hg h2] with ω h1 h3
-  rw [h1 T le_rfl, h3, FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq]
+    hfc hf_tc hf_xc hf_xxc hg hgX, localItoMod_ae_eq_itoProcessCLM hB hBc hg h2 ht] with ω h1 h3
+  rw [h1 t ht, h3]
 
 /-- **Left-point sums against Brownian motion.** For an adapted `σ` with continuous paths, not
 necessarily bounded, the sums over the dyadic grids of `[0,T]`, stopped at `t ≤ T`, converge in
@@ -297,8 +295,9 @@ theorem tendstoInMeasure_pathLeftSum_brownian (hB : IsFilteredPreBrownian B ℱ 
 
 /-- **Left-point sums of an integrand with almost surely continuous paths**, on a complete
 filtration: an adapted `σ` is almost surely equal on `[0,T]` to an integrand `g` whose local
-integral is predictable, has continuous paths, and is the limit in probability of the sums of `σ`
-against `B`; the sums of `σ` against `∫ b dB` converge to `∫ g b dB`. -/
+integral is predictable, has almost surely continuous paths on `[0,T]`, and is the limit in
+probability of the sums of `σ` against `B`; for an adapted `b` with continuous paths the sums of `σ`
+against `∫ b dB` converge to `∫ g b dB`. -/
 theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hσ : StronglyAdapted ℱ σ)

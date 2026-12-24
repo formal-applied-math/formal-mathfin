@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2488 MathFinLib constants, 30 upstream). Citations
+corpus (2486 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1761,10 +1761,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FeynmanKacHeatEquation.feynmanU_eq_expectation
 
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
-
 /-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT_apply
@@ -1817,9 +1813,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_itoIntegralCLMT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_itoIntegralCLMT
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_itoProcessCLM
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1840,10 +1836,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.CommonIto.localState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.localState
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.pathwiseSquareIntegrable_comp_brownian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.pathwiseSquareIntegrable_comp_brownian
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.pd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1905,10 +1897,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonNoise.isBrownianFamily_natFiltration
 
-/-- info: 'MathFinLib.FilteredIto.CommonPredictable.trimMeasureT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonPredictable.trimMeasureT
-
 /-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous
@@ -1928,6 +1916,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.CommonProcess.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcess.memLp_itoSimpleProcess
+
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM
 
 /-- info: 'MathFinLib.FilteredIto.HasMatrixBracket.exists_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

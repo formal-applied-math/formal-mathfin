@@ -157,6 +157,22 @@ theorem integral_exp_neg_mul_expWienerIntegral (κ σ : ℝ) (hc : Continuous (f
   rw [Real.coe_toNNReal s hs.1] at h1
   exact h1
 
+/-- For a path that starts at zero, the integral over time of `e^{-κs} X_s` is `σ` times the
+convolution of the path with the exponential kernel: `σ ∫₀ᵗ e^{-κ(t-s)} B_s ds`. -/
+theorem integral_exp_neg_mul_expWienerIntegral_eq_convolution (κ σ : ℝ)
+    (hc : Continuous (fun t ↦ B t ω)) (h0 : B 0 ω = 0) (t : ℝ≥0) :
+    ∫ s in (0 : ℝ)..t, Real.exp (-(κ * s)) * expWienerIntegral κ σ B s.toNNReal ω
+      = σ * ∫ s in (0 : ℝ)..t, Real.exp (-(κ * (t - s))) * B s.toNNReal ω := by
+  rw [integral_exp_neg_mul_expWienerIntegral κ σ hc, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun s _ ↦ ?_
+  have h : Real.exp (-(κ * (t - s))) = Real.exp (-(κ * t)) * Real.exp (κ * s) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  simp only [h, h0]
+  ring
+
 /-- **The Ornstein–Uhlenbeck equation, on every continuous path.** The process `J_t = e^{-κt} X_t`
 satisfies `J_t = σ (B_t - B_0) - κ ∫₀ᵗ J_s ds` for all `t`. -/
 theorem exp_neg_mul_expWienerIntegral (κ σ : ℝ) (hc : Continuous (fun t ↦ B t ω)) (t : ℝ≥0) :
@@ -244,18 +260,6 @@ theorem continuous_exp_neg_mul_sub (κ t : ℝ) :
     Continuous fun s : ℝ ↦ Real.exp (-(κ * (t - s))) := by
   fun_prop
 
-private lemma exp_neg_mul_integral_eq (κ σ : ℝ) (t : ℝ≥0) {ω : Ω} (h0 : B 0 ω = 0) :
-    Real.exp (-(κ * t)) * ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * (σ * (B s.toNNReal ω - B 0 ω))
-      = σ * ∫ s in (0 : ℝ)..t, Real.exp (-(κ * (t - s))) * B s.toNNReal ω := by
-  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
-  refine intervalIntegral.integral_congr fun s _ ↦ ?_
-  have h : Real.exp (-(κ * (t - s))) = Real.exp (-(κ * t)) * Real.exp (κ * s) := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  simp only [h, h0]
-  ring
-
 /-- **The Ornstein–Uhlenbeck process as a Wiener integral**: at each time `e^{-κt} X_t` is almost
 surely `σ ∫₀ᵗ e^{-κ(t-s)} dB_s`. -/
 theorem exp_neg_mul_expWienerIntegral_ae_eq (hB : IsPreBrownianReal B μ)
@@ -267,7 +271,8 @@ theorem exp_neg_mul_expWienerIntegral_ae_eq (hB : IsPreBrownianReal B μ)
     (((hasDerivAt_id x).const_sub (t : ℝ)).const_mul κ).neg.exp.congr_deriv (by simp [mul_comm])
   filter_upwards [wienerIntegralLp_kernelLp_ae_eq hB hBm hBc (continuous_exp_neg_mul_sub κ t) hd
     (by fun_prop) t, hB.eval_zero_ae_eq_zero] with ω h1 h0
-  rw [h1, exp_neg_mul_expWienerIntegral_eq_sub, exp_neg_mul_integral_eq κ σ t h0, h0]
+  rw [h1, exp_neg_mul_expWienerIntegral κ σ (hBc ω),
+    integral_exp_neg_mul_expWienerIntegral_eq_convolution κ σ (hBc ω) h0, h0]
   simp only [mul_assoc κ, intervalIntegral.integral_const_mul, sub_self, mul_zero, neg_zero,
     Real.exp_zero]
   ring
@@ -285,8 +290,7 @@ theorem integral_exp_neg_mul_expWienerIntegral_ae_eq (hB : IsPreBrownianReal B �
       =ᵐ[μ] fun ω ↦ σ * wienerIntegralLp B hB T (kernelLp hgc T) ω := by
   filter_upwards [wienerIntegralLp_kernelLp_ae_eq hB hBm hBc hgc hg (by fun_prop) T,
     hB.eval_zero_ae_eq_zero] with ω h1 h0
-  rw [h1, integral_exp_neg_mul_expWienerIntegral κ σ (hBc ω), exp_neg_mul_integral_eq κ σ T h0,
-    hgT]
+  rw [h1, integral_exp_neg_mul_expWienerIntegral_eq_convolution κ σ (hBc ω) h0, hgT]
   simp only [neg_mul, intervalIntegral.integral_neg]
   ring
 

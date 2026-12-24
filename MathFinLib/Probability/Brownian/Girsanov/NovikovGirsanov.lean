@@ -73,7 +73,6 @@ open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments
-  ItoIntegralLocalised
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -165,13 +164,13 @@ lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsPreBrownianReal B μ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
     ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦ ZTpred hB T hBmeas
-      (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ) ω) atTop
+      (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) ω) atTop
       (𝓝 (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
   obtain ⟨ns, hns, hW, hAlim⟩ := exists_subseq_ae_tendsto_clip hB hBmeas T hpred φ hφ
   refine ⟨ns, hns, ?_⟩
   filter_upwards [hW, hAlim,
     ae_all_iff.2 fun k ↦ ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas
-      (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ)] with ω h1 h2 h3
+      (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ)] with ω h1 h2 h3
   exact ((Real.continuous_exp.tendsto _).comp (h1.neg.sub (h2.const_mul 2⁻¹))).congr
     fun k ↦ (h3 k).symm
 
@@ -186,7 +185,7 @@ theorem aestronglyMeasurable_contDoleansExp (hB : IsPreBrownianReal B μ)
       (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T) μ := by
   obtain ⟨ns, -, hlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB hBmeas T hpred φ hφ
   have hk (k : ℕ) := aestronglyMeasurable_ZTpred hB hBmeas
-    (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ) T
+    (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) T
   have hmeas : StronglyMeasurable[natFiltration hBmeas T]
       (fun ω ↦ limUnder atTop (fun k ↦ (hk k).mk _ ω)) := by
     let _ : MeasurableSpace Ω := natFiltration hBmeas T
@@ -224,7 +223,7 @@ theorem isExpQMartingale_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ 
   have hZone := integral_contDoleansExp_eq_one_of_novikov hB hBmeas T hpred φ hφ hNov
   have hZint := integrable_of_integral_eq_one hZone
   have hp : ∀ N : ℕ, IsStronglyPredictable (natFiltration hBmeas) (clip N θ) :=
-    fun N ↦ clip_isStronglyPredictable hBmeas hpred N
+    fun N ↦ clip_isStronglyPredictable hpred N
   obtain ⟨ns, hns, hZlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB hBmeas T hpred φ hφ
   have hbd := fun N : ℕ ↦ girsanov_bounded_density hB hBmeas T (hp N) (abs_clip_le N θ)
   have hY (N : ℕ) : IsExpQMartingale (μ.withDensity fun ω ↦

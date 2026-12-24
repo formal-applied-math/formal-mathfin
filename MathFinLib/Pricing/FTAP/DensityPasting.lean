@@ -89,27 +89,35 @@ omit [CompleteSpace F] in
 /-- **Backward induction on the horizon.** Let `P` be a finite measure and suppose that for every
 period `t < N` and every finite measure `ν ≤ P` with `P ≪ ν` there is a one-period density for
 `t` under `ν`. Then for every `k ≤ N` there is a measure `ν ≤ P`, with `P ≪ ν`, under which the
-last `k` increments `S (s+1) − S s` are fair against every bounded `𝓕 s`-measurable position. Each
-step weights `ν` by the density of the period before the last `k`. -/
+last `k` increments `S (s+1) − S s` are integrable and fair against every bounded `𝓕 s`-measurable
+position. Each step weights `ν` by the density of the period before the last `k`. -/
 theorem exists_measure_fair_increments {P : Measure Ω} [IsFiniteMeasure P] {N : ℕ}
     (hZ : ∀ t < N, ∀ ν : Measure Ω, IsFiniteMeasure ν → ν ≤ P → P ≪ ν →
       ∃ Z, IsOnePeriodDensity 𝓕 ν S t Z) (k : ℕ) (hk : k ≤ N) :
-    ∃ ν : Measure Ω, ν ≤ P ∧ P ≪ ν ∧ ∀ s, N - k ≤ s → s < N → ∀ g : Ω → ℝ,
-      StronglyMeasurable[𝓕 s] g → (∃ K, ∀ ω, |g ω| ≤ K) →
-        ∫ ω, g ω • (S (s + 1) ω - S s ω) ∂ν = 0 := by
+    ∃ ν : Measure Ω, ν ≤ P ∧ P ≪ ν ∧ ∀ s, N - k ≤ s → s < N →
+      Integrable (fun ω ↦ S (s + 1) ω - S s ω) ν ∧ ∀ g : Ω → ℝ,
+        StronglyMeasurable[𝓕 s] g → (∃ K, ∀ ω, |g ω| ≤ K) →
+          ∫ ω, g ω • (S (s + 1) ω - S s ω) ∂ν = 0 := by
   induction k with
   | zero => exact ⟨P, le_rfl, Measure.AbsolutelyContinuous.rfl, fun s h1 h2 ↦ absurd h2 (by omega)⟩
   | succ k ih =>
     obtain ⟨ν, hνP, hPν, hν⟩ := ih (by omega)
     obtain ⟨t, ht⟩ : ∃ t, N = t + k + 1 := ⟨N - (k + 1), by omega⟩
     have : IsFiniteMeasure ν := isFiniteMeasure_of_le P hνP
-    obtain ⟨Z, hZm, hZ01, hZpos, -, hZfair⟩ := hZ t (by omega) ν inferInstance hνP hPν
+    obtain ⟨Z, hZm, hZ01, hZpos, hZi, hZfair⟩ := hZ t (by omega) ν inferInstance hνP hPν
     have hZm0 : Measurable Z := hZm.measurable.mono (𝓕.le (t + 1)) le_rfl
-    refine ⟨ν.withDensity fun ω ↦ ENNReal.ofReal (Z ω), ?_, ?_, fun s hs1 hs2 g hg hgb ↦ ?_⟩
-    · exact (withDensity_mono (ae_of_all _ fun ω ↦ ENNReal.ofReal_le_one.2 (hZ01 ω).2)).trans
-        (withDensity_one ▸ hνP)
+    have hle : ν.withDensity (fun ω ↦ ENNReal.ofReal (Z ω)) ≤ ν :=
+      (withDensity_mono (ae_of_all _ fun ω ↦ ENNReal.ofReal_le_one.2 (hZ01 ω).2)).trans_eq
+        withDensity_one
+    refine ⟨ν.withDensity fun ω ↦ ENNReal.ofReal (Z ω), hle.trans hνP, ?_,
+      fun s hs1 hs2 ↦ ⟨?_, fun g hg hgb ↦ ?_⟩⟩
     · exact hPν.trans (withDensity_absolutelyContinuous' hZm0.ennreal_ofReal.aemeasurable
         (hZpos.mono fun ω h ↦ (ENNReal.ofReal_pos.2 h).ne'))
+    · rcases eq_or_lt_of_le (show t ≤ s by omega) with rfl | hst
+      · refine (integrable_withDensity_iff_integrable_smul' hZm0.ennreal_ofReal
+          (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)).2 ?_
+        simpa only [ENNReal.toReal_ofReal (hZ01 _).1] using hZi
+      · exact (hν s (by omega) hs2).1.mono_measure hle
     · rw [integral_withDensity_eq_integral_toReal_smul hZm0.ennreal_ofReal
         (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
       simp only [ENNReal.toReal_ofReal (hZ01 _).1]
@@ -117,7 +125,7 @@ theorem exists_measure_fair_increments {P : Measure Ω} [IsFiniteMeasure P] {N :
       rcases eq_or_lt_of_le (show t ≤ s by omega) with rfl | hst
       · exact (integral_congr_ae (ae_of_all _ fun ω ↦ smul_comm _ _ _)).trans
           (hZfair g hg ⟨K, hK⟩)
-      · simpa [mul_smul] using hν s (by omega) hs2 (Z * g) ((hZm.mono (𝓕.mono hst)).mul hg)
+      · simpa [mul_smul] using (hν s (by omega) hs2).2 (Z * g) ((hZm.mono (𝓕.mono hst)).mul hg)
           ⟨K, fun ω ↦ by
             rw [Pi.mul_apply, abs_mul, abs_of_nonneg (hZ01 ω).1]
             exact (mul_le_of_le_one_left (abs_nonneg _) (hZ01 ω).2).trans (hK ω)⟩
@@ -180,6 +188,6 @@ theorem exists_isEMM_of_onePeriodDensities [IsProbabilityMeasure P]
   obtain ⟨ν, hνP, hPν, hν⟩ := exists_measure_fair_increments hZ N le_rfl
   have : IsFiniteMeasure ν := isFiniteMeasure_of_le P hνP
   exact (exists_isEMM_of_fair_measure hνP hPν hS
-    (fun t ht ↦ (hint t ht).mono_measure hνP) fun s hs ↦ hν s (by omega) hs).imp fun _ h ↦ h.1
+    (fun t ht ↦ (hint t ht).mono_measure hνP) fun s hs ↦ (hν s (by omega) hs).2).imp fun _ h ↦ h.1
 
 end MathFinLib

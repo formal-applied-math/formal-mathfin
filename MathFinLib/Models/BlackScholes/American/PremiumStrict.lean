@@ -205,8 +205,7 @@ theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
   have hzeroQ : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H),
       girsanovDriver W ((m - r) / σ) H 0 ω = 0 :=
-    ItoIntegralBrownian.eval_zero_ae (isPreBrownianReal_girsanovDriver hW hWmeas _ H)
-      (measurable_girsanovDriver hWmeas _ H)
+    (isPreBrownianReal_girsanovDriver hW hWmeas _ H).eval_zero_ae_eq_zero
   have hprice : (market μ hWmeas S_0 m r σ).price
         (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (europeanPut K T)
       = bsPutFormula K r σ S_0 T := by

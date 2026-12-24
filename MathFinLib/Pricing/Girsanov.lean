@@ -163,7 +163,6 @@ open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments
-  ItoIntegralLocalised
 
 /-- **The Girsanov measure of a predictable market price of risk is an equivalent martingale
 measure.** Let `B` be a Brownian motion with its natural filtration, `θ` a predictable market price

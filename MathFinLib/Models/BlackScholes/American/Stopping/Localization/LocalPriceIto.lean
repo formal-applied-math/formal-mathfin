@@ -14,8 +14,8 @@ public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothL
 
 Every continuation point admits a compact C2 localization whose Brownian
 generator is zero nearby and whose compensated Brownian evaluation is a
-genuine local martingale. Compact-region assembly and transfer to the raw
-filtration are proved subsequently in `InteriorIto` and `ContactMartingale`.
+genuine local martingale of the Brownian filtration. Compact-region assembly is proved in
+`InteriorIto` and `ContactMartingale`.
 
 ## Main results
 
@@ -89,8 +89,7 @@ theorem local_price_ito {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       G =ᶠ[𝓝 (t,w)] (fun z => brownianPriceKernel p K r q σ x₀ T z.1 z.2) ∧
       (∀ᶠ z in 𝓝 (t,w), planeGenerator G z = 0) ∧
       ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous (fun s => M s ω)) ∧
-        IsLocalMartingale M
-            (MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.augFiltration (μ := P) hmeas) P ∧
+        IsLocalMartingale M (MathFinLib.ItoIntegralL2.natFiltration hmeas) P ∧
         ∀ s : ℝ≥0, (fun ω => G (s,W s ω)-G (0,W 0 ω)) =ᵐ[P]
           (fun ω => M s ω + ∫ u in Set.Ioc 0 s,
             planeGenerator G (u,W u ω) ∂MathFinLib.ItoIntegralL2.timeMeasure) := by

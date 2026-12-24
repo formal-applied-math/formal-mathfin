@@ -118,7 +118,7 @@ theorem exists_itoIntegralCLMT_eq_doleans_band {W : ℝ≥0 → Ω → ℝ}
         =ᵐ[μ] ⇑(itoIntegralCLMT hW T φ) := by
   have haT : a ≤ T := hab.trans hbT
   have hWm := hW.measurable_eval
-  obtain ⟨ψ, hψ⟩ := constDoleans_sub_one_mem_range hW hWc T σ
+  obtain ⟨ψ, -, hψ⟩ := constDoleans_sub_one_mem_range hW hWc T σ
   have hproc (u : ℝ≥0) (huT : u ≤ T) : ⇑(itoProcessCLM hW T u ψ)
       =ᵐ[μ] fun ω ↦ Real.exp (σ * W u ω - σ ^ 2 * (u : ℝ) / 2) - 1 := by
     have hcond : ⇑(itoProcessCLM hW T u ψ) =ᵐ[μ] μ[⇑(itoIntegralCLMT hW T ψ) | ℱ u] := by

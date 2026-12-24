@@ -46,15 +46,12 @@ derivative in time.
   many processes, of class `C^{1,2}` on an open set that the path does not leave.
 * `HasItoDifferential.comp_of_isOpen`, `HasItoDifferential.comp`: the same for a function of the
   processes alone, of class `C²` on an open set, and on the whole space.
-* `HasItoDifferential.comp_time₂`: the formula for a function of time and two processes.
+* `HasItoDifferential.comp_time`, `HasItoDifferential.comp_time₂`: the formula for a function of time
+  and one or two processes, in the ordinary partial derivatives.
 * `HasItoDifferential.linearCombination`, `HasItoDifferential.sum`: linear combinations and sums.
 * `HasItoDifferential.mul_sub_min`: the gain of a position that is opened at a date.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
-* `HasItoDifferential.integral_eq_of_abs_le`: with bounded coefficients,
-  `E X_τ = E X_0 + ∫₀^τ E a_s ds`.
-* `HasItoDifferential.integral_comp_eq`: the integrated drift identity for `E f(X_τ)` with `f` of
-  class `C²`.
 * `HasItoDifferential.drift_add_brownian`, `HasItoDifferential.single_brownian`: Brownian motion
   with drift, and one Brownian motion.
 * `HasItoDifferential.exp_driftPath`: the exponential of a time integral, a bank account.
@@ -779,6 +776,27 @@ theorem comp_scalar (hX : HasItoDifferential hB T X a σ) {V : Set ℝ} (hV : Is
     simp only [Function.comp_def, Finset.univ_unique, Finset.sum_singleton,
       PUnit.default_eq_unit, h1 (fun _ ↦ X s ω) (h s hs.2)]
 
+/-- **Itô's formula for a function of time and one process.** For `f(t,x)` with continuous `f_t`,
+`f_x` and `f_xx`, `df(t,X) = (f_t + f_x a + ½ f_xx ∑ⱼ σⱼ²) dt + ∑ⱼ f_x σⱼ dBʲ`. -/
+theorem comp_time (hX : HasItoDifferential hB T X a σ) {f f_t f_x f_xx : ℝ → ℝ → ℝ}
+    (hf_t : ∀ t x, HasDerivAt (fun s ↦ f s x) (f_t t x) t)
+    (hf_x : ∀ t x, HasDerivAt (fun u ↦ f t u) (f_x t x) x)
+    (hf_xx : ∀ t x, HasDerivAt (fun u ↦ f_x t u) (f_xx t x) x)
+    (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)
+    (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)
+    (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
+    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) :
+    HasItoDifferential hB T (fun t ω ↦ f t (X t ω))
+      (fun s ω ↦ f_t s (X s ω) + f_x s (X s ω) * a s ω
+        + 1 / 2 * (f_xx s (X s ω) * ∑ j, σ j s ω * σ j s ω))
+      fun j s ω ↦ f_x s (X s ω) * σ j s ω :=
+  (comp_time_of_isOpen hBc h0 (fun _ : Unit ↦ hX) isOpen_univ
+    (HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
+      (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
+      hf_xxc.continuousOn) (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _)).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp [itoDriftND])
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp
+
 /-- **Itô's formula for a function of time and two processes.** For `f(t,x,y)` with continuous
 `f_t`, `f_x`, `f_y`, `f_xx`, `f_xy = ∂_y f_x`, `f_yx = ∂_x f_y` and `f_yy`,
 `df(t,X,Y) = (f_t + f_x a + f_y b + ½ (f_xx ∑σ² + (f_xy + f_yx) ∑στ + f_yy ∑τ²)) dt
@@ -885,32 +903,17 @@ theorem exp_driftPath (hB : IsBrownianFamily B ℱ μ) {ρ : ℝ≥0 → Ω → 
 theorem mul (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ) :
     HasItoDifferential hB T (fun t ω ↦ X t ω * Y t ω)
       (fun s ω ↦ X s ω * b s ω + Y s ω * a s ω + ∑ j, σ j s ω * τ j s ω)
-      fun j s ω ↦ X s ω * τ j s ω + Y s ω * σ j s ω := by
-  let e (i : Fin 2) : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
-  have hd1 (y : Fin 2 → ℝ) : fderiv ℝ (fun y ↦ e 0 y * e 1 y) y = e 0 y • e 1 + e 1 y • e 0 :=
-    ((e 0).hasFDerivAt.mul (e 1).hasFDerivAt).fderiv
-  have h1 (i : Fin 2) (y : Fin 2 → ℝ) :
-      pd (fun y ↦ e 0 y * e 1 y) i y = ![y 1, y 0] i := by
-    rw [pd, hd1]
-    fin_cases i <;> simp [e]
-  have h2 (i k : Fin 2) (y : Fin 2 → ℝ) :
-      pd2 (fun y ↦ e 0 y * e 1 y) i k y = !![0, 1; 1, 0] i k := by
-    have : fderiv ℝ (fun y ↦ e 0 y * e 1 y) = fun y ↦ e 0 y • e 1 + e 1 y • e 0 := funext hd1
-    have hd : HasFDerivAt (fun y ↦ e 0 y • e 1 + e 1 y • e 0)
-        ((e 0).smulRight (e 1) + (e 1).smulRight (e 0)) y :=
-      ((e 0).hasFDerivAt.smul_const (e 1)).add ((e 1).hasFDerivAt.smul_const (e 0))
-    rw [pd2, this, hd.fderiv]
-    fin_cases i <;> fin_cases k <;> simp [e]
-  have h := comp (X := ![X, Y]) (a := ![a, b]) (σ := ![σ, τ]) hBc h0
-    (fun i ↦ by fin_cases i <;> assumption) ((e 0).contDiff.mul (e 1).contDiff)
-  refine h.congr (ae_of_all _ fun ω t _ ↦ by simp [e]) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-  · simp only [generator, h1, h2, Fin.sum_univ_two]
-    simp [mul_comm]
-    ring
-  · simp only [h1, Fin.sum_univ_two]
-    simp
-    ring
+      fun j s ω ↦ X s ω * τ j s ω + Y s ω * σ j s ω :=
+  (comp_time₂ hBc h0 hX hY (f := fun _ x y ↦ x * y) (f_t := fun _ _ _ ↦ 0)
+    (f_x := fun _ _ y ↦ y) (f_y := fun _ x _ ↦ x) (f_xx := fun _ _ _ ↦ 0) (f_xy := fun _ _ _ ↦ 1)
+    (f_yx := fun _ _ _ ↦ 1) (f_yy := fun _ _ _ ↦ 0)
+    (fun _ _ _ ↦ hasDerivAt_const _ _) (fun _ _ y ↦ hasDerivAt_mul_const y)
+    (fun _ x _ ↦ hasDerivAt_const_mul x) (fun _ _ _ ↦ hasDerivAt_const _ _)
+    (fun _ _ y ↦ hasDerivAt_id' y) (fun _ x _ ↦ hasDerivAt_id' x)
+    (fun _ _ _ ↦ hasDerivAt_const _ _) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+    (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by beta_reduce; ring)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by beta_reduce; ring
 
 /-- **The reciprocal of a process that does not vanish.** For `dN = ν dt + ∑ⱼ ηⱼ dBʲ` with
 `N_t ≠ 0` for all `t ≤ T`, almost surely,
@@ -1035,104 +1038,6 @@ theorem ae_forall_eq (h : HasItoDifferential hB T X a σ)
     rwa [Finset.sum_eq_zero fun j _ ↦ h3 j, driftPath, Ioc_self, setIntegral_empty, add_zero,
       add_zero] at h6
   rw [h1 t ht, driftPath_congr_ae h2 ht, h5, Finset.sum_congr rfl fun j _ ↦ h4 j t ht]
-
-/-- **The mean of a process with bounded coefficients.** Let `dX = a dt + ∑ⱼ σⱼ dBʲ` with `a`
-predictable, `a` and `σ` bounded on `(0, T]`, and `X_0` integrable. Then `X_τ` is integrable for
-every `τ ≤ T`, and `E X_τ = E X_0 + ∫₀^τ E a_s ds`. -/
-theorem integral_eq_of_abs_le (h : HasItoDifferential hB T X a σ)
-    (ha : IsStronglyPredictable ℱ a) {C : ℝ}
-    (haC : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, |a s ω| ≤ C)
-    (hσC : ∀ j, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, |σ j s ω| ≤ C)
-    (hX0 : Integrable (X 0) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :
-    Integrable (X τ) μ ∧
-      ∫ ω, X τ ω ∂μ = ∫ ω, X 0 ω ∂μ + ∫ s in Ioc 0 τ, ∫ ω, a s ω ∂μ ∂timeMeasure := by
-  replace h := h.mono_horizon hBc hτ
-  have hle : timeMeasureT τ ≤ timeMeasureT T :=
-    Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hτ)
-  choose g hg hgσ using fun j ↦ (h.noise j).exists_pathwiseSquareIntegrable
-  have hgL (j : J) : MemLp (Function.uncurry (g j)) 2 (trimMeasureT (μ := μ) τ ℱ) := by
-    have hm : MeasurableSet[ℱ.predictable] {z : ℝ≥0 × Ω | |g j z.1 z.2| ≤ C} := by
-      let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
-      exact measurableSet_le (hg j).predictable.measurable.norm measurable_const
-    refine MemLp.of_bound (hg j).predictable.aestronglyMeasurable C
-      (ae_trimMeasureT_of_ae_ae hm ?_)
-    filter_upwards [hgσ j, hσC j] with ω h1 h2
-    filter_upwards [h1, ae_mono hle h2] with s h3 h4
-    exact (congrArg abs h3).trans_le h4
-  have hm : Measurable (Function.uncurry a) :=
-    (StronglyMeasurable.mono ha ℱ.predictable_le_prod).measurable
-  have hi : Integrable (fun p : Ω × ℝ≥0 ↦ a p.2 p.1) (μ.prod (timeMeasureT τ)) := by
-    refine .of_bound (hm.comp measurable_swap).aestronglyMeasurable C ?_
-    refine (Measure.ae_prod_iff_ae_ae
-      (measurableSet_le (hm.comp measurable_swap).norm measurable_const)).2 ?_
-    filter_upwards [haC] with ω h1 using ae_mono hle h1
-  have hD : Integrable (fun ω ↦ driftPath a τ ω) μ := hi.integral_prod_left
-  have hN := integrable_sum_localItoMod (ι := Unit) (fun j ↦ hB.filtered j) hBc
-    (fun _ j ↦ hg j) (fun _ j ↦ hgL j)
-  have hN0 := integral_sum_localItoMod_eq_zero (ι := Unit) (fun j ↦ hB.filtered j) hBc
-    (fun _ j ↦ hg j) (fun _ j ↦ hgL j)
-  have hX : X τ =ᵐ[μ] fun ω ↦ X 0 ω + driftPath a τ ω
-      + ∑ _i : Unit, ∑ j, localItoMod (hB.filtered j) (hg j) τ ω :=
-    (h.ae_forall_eq hBc hg hgσ).mono fun ω h1 ↦ by rw [h1 τ le_rfl]; simp
-  refine ⟨((hX0.add hD).add hN).congr hX.symm, ?_⟩
-  rw [integral_congr_ae hX, integral_add (f := fun ω ↦ X 0 ω + driftPath a τ ω) (hX0.add hD) hN,
-    integral_add hX0 hD, hN0, add_zero]
-  exact congrArg (∫ ω, X 0 ω ∂μ + ·) (integral_integral_swap (f := fun ω s ↦ a s ω) hi)
-
-/-- **The integrated drift identity.** Let `dX = β dt + ∑ⱼ δⱼ dBʲ` with `X`, `β`, `δ`
-predictable and `β`, `δ` bounded, `f` of class `C²` with `f'` and `f''` bounded and `f(X_0)`
-integrable. Then `E f(X_τ) = E f(X_0) + ∫₀^τ (E[f'(X) β] + ½ E[f''(X) ∑ⱼ δⱼ²]) ds` for `τ ≤ T`. -/
-theorem integral_comp_eq (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hX : HasItoDifferential hB T X a σ)
-    (hXp : IsStronglyPredictable ℱ X) (ha : IsStronglyPredictable ℱ a)
-    (hσ : ∀ j, IsStronglyPredictable ℱ (σ j)) {Cb Cd : ℝ} (haC : ∀ s ω, |a s ω| ≤ Cb)
-    (hσC : ∀ j s ω, |σ j s ω| ≤ Cd) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {C1 C2 : ℝ}
-    (h1 : ∀ x, |deriv f x| ≤ C1) (h2 : ∀ x, |deriv (deriv f) x| ≤ C2)
-    (hX0 : Integrable (fun ω ↦ f (X 0 ω)) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :
-    ∫ ω, f (X τ ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
-      + ∫ s in Ioc 0 τ, ((∫ ω, deriv f (X s ω) * a s ω ∂μ)
-        + 1 / 2 * ∫ ω, deriv (deriv f) (X s ω) * ∑ j, σ j s ω * σ j s ω ∂μ) ∂timeMeasure := by
-  have hf' : ContDiff ℝ 1 (deriv f) :=
-    (contDiff_succ_iff_deriv.1 (show ContDiff ℝ (1 + 1) f by rwa [one_add_one_eq_two])).2.2
-  set D₁ : ℝ≥0 → Ω → ℝ := fun s ω ↦ deriv f (X s ω) * a s ω with hD₁
-  set D₂ : ℝ≥0 → Ω → ℝ := fun s ω ↦ deriv (deriv f) (X s ω) * ∑ j, σ j s ω * σ j s ω with hD₂
-  have hp₁ : IsStronglyPredictable ℱ D₁ :=
-    (hf'.continuous.comp_stronglyMeasurable hXp).mul ha
-  have hp₂ : IsStronglyPredictable ℱ D₂ :=
-    ((hf'.continuous_deriv le_rfl).comp_stronglyMeasurable hXp).mul
-      (Finset.stronglyMeasurable_fun_sum _ fun j _ ↦ (hσ j).mul (hσ j))
-  have hb₁ (s ω) : |D₁ s ω| ≤ C1 * Cb := by
-    rw [hD₁, abs_mul]
-    exact mul_le_mul (h1 _) (haC s ω) (abs_nonneg _) ((abs_nonneg _).trans (h1 0))
-  have hb₂ (s ω) : |D₂ s ω| ≤ C2 * ∑ _j : J, Cd * Cd := by
-    rw [hD₂, abs_mul]
-    refine mul_le_mul (h2 _) ((Finset.abs_sum_le_sum_abs _ _).trans
-      (Finset.sum_le_sum fun j _ ↦ ?_)) (abs_nonneg _) ((abs_nonneg _).trans (h2 0))
-    have hCd : 0 ≤ Cd := (abs_nonneg _).trans (hσC j s ω)
-    rw [abs_mul]
-    exact mul_le_mul (hσC j s ω) (hσC j s ω) (abs_nonneg _) hCd
-  have hint {D : ℝ≥0 → Ω → ℝ} (hp : IsStronglyPredictable ℱ D) {C : ℝ} (hb : ∀ s ω, |D s ω| ≤ C)
-      (s : ℝ≥0) : Integrable (D s) μ :=
-    .of_bound ((StronglyMeasurable.mono hp ℱ.predictable_le_prod).comp_measurable
-      measurable_prodMk_left).aestronglyMeasurable C (ae_of_all _ (hb s))
-  set C := max (C1 * Cb + 1 / 2 * (C2 * ∑ _j : J, Cd * Cd)) (C1 * Cd) with hC
-  have h := integral_eq_of_abs_le hBc
-    (comp_scalar hBc h0 hX isOpen_univ hf.contDiffOn
-      (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _))
-    (hp₁.add (stronglyMeasurable_const.mul hp₂) : IsStronglyPredictable ℱ
-      fun s ω ↦ D₁ s ω + 1 / 2 * D₂ s ω) (C := C)
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by
-      refine le_trans ((abs_add_le _ _).trans (add_le_add (hb₁ s ω) ?_)) (le_max_left _ _)
-      rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      exact mul_le_mul_of_nonneg_left (hb₂ s ω) (by norm_num))
-    (fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by
-      refine le_trans ?_ (le_max_right _ _)
-      rw [abs_mul]
-      exact mul_le_mul (h1 _) (hσC j s ω) (abs_nonneg _) ((abs_nonneg _).trans (h1 0)))
-    hX0 hτ
-  rw [h.2]
-  refine congrArg (∫ ω, f (X 0 ω) ∂μ + ·) (integral_congr_ae (ae_of_all _ fun s ↦ ?_))
-  show ∫ ω, (D₁ s ω + 1 / 2 * D₂ s ω) ∂μ = (∫ ω, D₁ s ω ∂μ) + 1 / 2 * ∫ ω, D₂ s ω ∂μ
-  rw [integral_add (hint hp₁ hb₁ s) ((hint hp₂ hb₂ s).const_mul _), integral_const_mul]
 
 /-- A process without noise is its initial value plus the integral of its drift. -/
 theorem ae_forall_eq_driftPath (h : HasItoDifferential hB T X a fun _ _ _ ↦ 0) :

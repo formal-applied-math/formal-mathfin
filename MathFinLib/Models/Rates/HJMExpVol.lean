@@ -50,7 +50,7 @@ open scoped NNReal
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 ItoIntegralLocalised
+open ItoIntegralL2
   StochasticFubini WienerByParts AdaptedDrift WienerIntegralL2
 open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 

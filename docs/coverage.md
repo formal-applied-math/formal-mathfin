@@ -5497,9 +5497,9 @@ split by area. What each bridge proves, by area:
   (`mf-binomial-price-path-measure`); merged Poisson arrivals (one-time marginal) and thinning from
   i.i.d. marks, with the jump count of a Merton-type jump-diffusion split by a
   set of jump sizes (`pp-thm-3.3.9`, `mf-poisson-thinning-iid-marks`, `mf-merton-jump-count-split`); Picard iterates as an a.e.
-  decomposition (removed on 2026-12-24 with the earlier theory); the Itô–drift expectation identity for
-  the constructed process at every `τ ≤ T`, and the conditional route applied to it
-  (`mf-ito-drift-expectation-constructed`; #290).
+  decomposition (removed on 2026-12-24 with the earlier theory); the Itô–drift expectation identity at
+  every `τ ≤ T` for a process with bounded coefficients (`mf-ito-drift-expectation-constructed`;
+  #290).
 - **Portfolio and performance** (`portfolio_and_performance.json`). Markowitz first-order conditions
   are sufficient for the global minimum, by the convex-QP KKT hub (`mf-markowitz-lagrangian-sufficient`,
   `mf-markowitz-variance-random-returns`, `mf-markowitz-two-asset-variance-of-returns`,

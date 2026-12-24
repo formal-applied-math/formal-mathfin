@@ -49,6 +49,8 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 * `HasItoDifferential.exists_martingale`, `HasItoDifferential.ae_eq_condExp`,
   `HasItoDifferential.setIntegral_eq`: the noise as a martingale, the conditional mean, and the mean
   of an increment on an event known at its start.
+* `HasItoDifferential.integral_comp_eq`: the mean of `f(X_τ)` for bounded coefficients and `f` of
+  class `C²` with bounded derivatives.
 * `HasItoDifferential.lintegral_drift_ne_top_of_nonneg`: a nonnegative drift has a finite mean when
   the maximum of the process has.
 
@@ -1026,6 +1028,64 @@ theorem HasItoDifferential.setIntegral_eq (hBc : ∀ j ω, Continuous fun t ↦ 
     integral_sub h6.integrableOn h7.integrableOn, integral_sub h1.integrableOn h2.integrableOn,
     integral_sub (hM.integrable s).integrableOn (hM.integrable t).integrableOn, h5]
   ring
+
+/-- **Itô's formula in the mean, for bounded coefficients.** Let `dX = a dt + ∑ⱼ σⱼ dBʲ` on
+`[0, T]`, with `X`, `a` and the `σⱼ` jointly measurable and `a`, `σⱼ` bounded, and let `f` be of
+class `C²` with `f'` and `f''` bounded and `f(X_0)` integrable. Then for `τ ≤ T` the variable
+`f(X_τ)` is integrable, and
+`E f(X_τ) = E f(X_0) + ∫₀^τ E[f'(X_s) a_s + ½ f''(X_s) ∑ⱼ σⱼ(s)²] ds`. -/
+theorem HasItoDifferential.integral_comp_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ} (hX : HasItoDifferential hB T X a σ)
+    (hXm : Measurable (Function.uncurry X)) (ham : Measurable (Function.uncurry a))
+    (hσm : ∀ j, Measurable (Function.uncurry (σ j))) {Ca Cσ : ℝ} (ha : ∀ t ω, |a t ω| ≤ Ca)
+    (hσ : ∀ j t ω, |σ j t ω| ≤ Cσ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {C₁ C₂ : ℝ}
+    (h1 : ∀ x, |deriv f x| ≤ C₁) (h2 : ∀ x, |deriv (deriv f) x| ≤ C₂)
+    (hX0 : Integrable (fun ω ↦ f (X 0 ω)) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :
+    Integrable (fun ω ↦ f (X τ ω)) μ ∧ ∫ ω, f (X τ ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
+      + ∫ s in Ioc 0 τ, ∫ ω, (deriv f (X s ω) * a s ω
+          + 1 / 2 * (deriv (deriv f) (X s ω) * ∑ j, σ j s ω * σ j s ω)) ∂μ ∂timeMeasure := by
+  have hf' : ContDiff ℝ 1 (deriv f) := ContDiff.deriv' (n := 1) (by rwa [one_add_one_eq_two])
+  have hC₁ : 0 ≤ C₁ := (abs_nonneg _).trans (h1 0)
+  let D : ℝ≥0 → Ω → ℝ := fun s ω ↦ deriv f (X s ω) * a s ω
+    + 1 / 2 * (deriv (deriv f) (X s ω) * ∑ j, σ j s ω * σ j s ω)
+  have hDm : Measurable (Function.uncurry D) :=
+    ((hf'.continuous.measurable.comp hXm).mul ham).add
+      ((((hf'.continuous_deriv le_rfl).measurable.comp hXm).mul
+        (Finset.measurable_fun_sum _ fun j _ ↦ (hσm j).mul (hσm j))).const_mul _)
+  have hDC (s : ℝ≥0) (ω : Ω) : |D s ω| ≤ C₁ * Ca + 1 / 2 * (C₂ * ∑ _j : J, Cσ * Cσ) := by
+    refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [abs_mul]
+      exact mul_le_mul (h1 _) (ha s ω) (abs_nonneg _) hC₁
+    · rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      refine mul_le_mul_of_nonneg_left (mul_le_mul (h2 _) ((Finset.abs_sum_le_sum_abs _ _).trans
+        (Finset.sum_le_sum fun j _ ↦ ?_)) (abs_nonneg _) ((abs_nonneg _).trans (h2 0)))
+        (by norm_num)
+      rw [abs_mul]
+      exact mul_self_le_mul_self (abs_nonneg _) (hσ j s ω)
+  have hY : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ f (X t ω)) D
+      fun j s ω ↦ deriv f (X s ω) * σ j s ω :=
+    (hX.nullAugmentation hBc).comp_scalar hBc le_sup_right isOpen_univ hf.contDiffOn
+      (ae_of_all _ fun _ _ _ ↦ mem_univ _)
+  have hfm (s : ℝ≥0) : AEStronglyMeasurable (fun ω ↦ f (X s ω)) μ :=
+    (hf.continuous.measurable.comp (hXm.comp measurable_prodMk_left)).aestronglyMeasurable
+  have hsup := hY.lintegral_runningSup_ne_top hBc hX0 hDC (Cσ := C₁ * Cσ) fun j s ω ↦ by
+    rw [abs_mul]
+    exact mul_le_mul (h1 _) (hσ j s ω) (abs_nonneg _) hC₁
+  have hi (S : ℝ≥0) :
+      Integrable (fun p : Ω × ℝ≥0 ↦ D p.2 p.1) (μ.prod (timeMeasure.restrict (Ioc 0 S))) := by
+    have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 S)) :=
+      isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
+    exact .of_bound (hDm.comp measurable_swap).aestronglyMeasurable _
+      (ae_of_all _ fun p ↦ hDC p.2 p.1)
+  have hL : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖D s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞ := by
+    rw [← lintegral_prod (fun p : Ω × ℝ≥0 ↦ ‖D p.2 p.1‖ₑ)
+      (hDm.comp measurable_swap).eNorm.aemeasurable]
+    exact (hasFiniteIntegral_iff_eNorm.1 (hi T).2).ne
+  have h := (HasItoDifferential.setIntegral_eq (hB := hB) hBc hY hfm hsup hL zero_le hτ
+    MeasurableSet.univ).2
+  simp only [setIntegral_univ] at h
+  exact ⟨integrable_of_runningSup hfm hsup hτ, h.trans (congrArg (∫ ω, f (X 0 ω) ∂μ + ·)
+    (integral_integral_swap (f := fun ω s ↦ D s ω) (hi τ)))⟩
 
 /-- **An Itô process is its terminal value less the coming drift, in conditional mean.** If
 `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, and `sup_{t ≤ T} |X_t|` and `∫₀ᵀ |a| dt` are integrable, then

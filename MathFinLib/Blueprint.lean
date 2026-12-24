@@ -19,7 +19,6 @@ import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
-import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 import MathFinLib.Probability.Martingales.BracketCompensator
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
@@ -832,16 +831,14 @@ attribute [blueprint "def:common-filtration-ito-integral"
   MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
-  (title := "Itô's formula")
-  (statement := /-- For an Itô process $X = x + \int a\,ds + \int \sigma\,dB$ with a start known
-  at time zero and continuous adapted coefficients (no boundedness), on a filtration that contains
-  the null sets at time zero, and $f(t,x)$ with jointly continuous $f_t$, $f_x$, $f_{xx}$, almost
-  surely for every $t \in [0,T]$ at once $f(t,X_t) = f(0,x) + \int_0^t (f_t + f_x a + \tfrac12
-  f_{xx}\sigma^2)(s,X_s)\,ds + \int_0^t f_x(s,X_s)\,\sigma_s\,dB_s$, the stochastic integral
-  being the localised Itô integral. One state and one driver; several states and predictable
-  coefficients are `thm:ito-formula-predictable-coefficients`. For $X = B$ no condition on the
-  filtration is needed (`ito_formula_brownian_localItoMod`). -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar
+  (title := "Itô's formula for Brownian motion")
+  (statement := /-- Let $B$ be a Brownian motion of any filtration with continuous paths, and
+  $f(t,x)$ with jointly continuous $f$, $f_t$, $f_x$ and $f_{xx}$, with no bound on any of them.
+  Almost surely, for every $t \in [0,T]$ at once,
+  $f(t,B_t) = f(0,B_0) + \int_0^t (f_t + \tfrac12 f_{xx})(s,B_s)\,ds + \int_0^t f_x(s,B_s)\,dB_s$,
+  the stochastic integral being the local Itô integral. Several states and predictable coefficients
+  are `thm:ito-formula-predictable-coefficients`. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")

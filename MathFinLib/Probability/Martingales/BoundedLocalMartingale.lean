@@ -42,6 +42,8 @@ not silently treated as pointwise adaptation on exceptional null outcomes.
 * `isLocalMartingale_min_const`: a continuous local martingale frozen at a fixed time.
 * `isLocalMartingale_of_forall_min`: the converse for all integer times: a continuous adapted
   process from `0` that is a local martingale when frozen at each `n` is a local martingale.
+* `isLocalMartingale_of_le_filtration`: a continuous local martingale from `0` is one for every
+  smaller filtration to which it is adapted.
 * `isLocalMartingale_congr_ae`: a process `Y` adapted with càdlàg paths and almost surely equal
   to a local martingale `X` (`X ≡ᵐ[P] Y`) is a local martingale.
 
@@ -304,5 +306,27 @@ theorem isLocalMartingale_of_forall_min {Y : ℝ≥0 → Ω → ℝ} (hY : Stron
   rw [← he]
   exact abs_le_of_le_exitTime hc (lt_min_iff.1 (hpos n ω)).1
     ((coe_untopA_min t _).le.trans <| (min_le_right _ _).trans (min_le_left _ _))
+
+/-- **A continuous local martingale is one for every smaller filtration to which it is adapted.**
+Let `M` be a local martingale for `𝓖` with every path continuous and `M 0 = 0`, adapted to `𝓕 ≤ 𝓖`.
+Then `M` is a local martingale for `𝓕`: it leaves `(−n−1, n+1)` at a stopping time of `𝓕`, and
+stopped there it is a bounded martingale. The localizing times of `𝓖` itself need not be stopping
+times of `𝓕`, so continuity is used. -/
+theorem isLocalMartingale_of_le_filtration {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓖 P)
+    (hFG : 𝓕 ≤ 𝓖) (ha : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous fun t ↦ M t ω)
+    (h0 : ∀ ω, M 0 ω = 0) : IsLocalMartingale M 𝓕 P := by
+  have hm (t : ℝ≥0) : Measurable[𝓕 t] (M t) := (ha t).measurable
+  have hσ : IsLocalizingSequence 𝓕 (fun n ↦ exitTime M (n + 1)) P :=
+    isLocalizingSequence_exitTime_succ hm hc
+  refine ⟨fun n ↦ exitTime M (n + 1), hσ, fun n ↦ ⟨?_, isStable_isCadlag M
+    (fun ω ↦ (hc ω).isCadlag) _ (hσ.isStoppingTime n)⟩⟩
+  have hpos (ω : Ω) : ⊥ < exitTime M (n + 1) ω := bot_lt_exitTime_succ hc h0 n ω
+  have had := ha.stoppedProcess_indicator (fun ω ↦ (hc ω).isCadlag.isRightContinuous)
+    (hσ.isStoppingTime n)
+  rw [stoppedProcess_indicator_eq hpos] at had ⊢
+  exact martingale_smaller_filtration hFG (martingale_stoppedProcess_of_locally_bounded hM
+    (fun t ↦ (ha t).mono (hFG t)) hc
+    (fun t ↦ hFG t _ (hσ.isStoppingTime n t)) hpos
+    fun _ ↦ ⟨(n + 1 : ℕ), fun t _ ω ↦ abs_stoppedProcess_exitTime_le hc h0 n t ω⟩) had
 
 end MathFinLib

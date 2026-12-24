@@ -25,7 +25,7 @@ paths upgrade fixed-time Itô identities before any random-time substitution.
 * `planeDrift_continuous`, `planeResidual_continuous`: for `G` of class `C²`, the drift and the
   residual are continuous in time along every path.
 * `planeResidual_localMartingale`: for `G` of class `C²`, the residual is a local martingale for
-  the augmented Brownian filtration under `gaussianLimit`.
+  the Brownian filtration under `gaussianLimit`.
 * `planeResidual_stopped_martingale`: if `G` and its generator are bounded on `[0,T]`, the
   residual stopped at a rule bounded by `T` is a martingale.
 * `planeResidual_expected_stopped_zero`: under the same bounds, the residual at the rule has
@@ -90,10 +90,9 @@ theorem planeResidual_zero (G : ℝ × ℝ → ℝ) (ω : ℝ≥0 → ℝ) : pla
   simp [planeResidual,planeDrift]
 
 theorem planeResidual_localMartingale {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
-    IsLocalMartingale (planeResidual G) brownianAugFiltration gaussianLimit := by
+    IsLocalMartingale (planeResidual G) brownianFiltration gaussianLimit := by
   obtain ⟨M,hMc,hM,he⟩ := plane_ito_localMartingale brownian_filtered continuous_brownian hG
-  apply isLocalMartingale_congr_ae hM
-    (fun t => (planeResidual_stronglyAdapted hG t).mono (brownianFiltration_le_aug t))
+  apply isLocalMartingale_congr_ae hM (planeResidual_stronglyAdapted hG)
     fun ω => (planeResidual_continuous hG ω).isCadlag
   apply indistinguishable_of_modification (Eventually.of_forall hMc)
     (Eventually.of_forall (planeResidual_continuous hG))
@@ -129,21 +128,17 @@ theorem planeResidual_stopped_martingale {G : ℝ × ℝ → ℝ} (hG : ContDiff
       (planeResidual_continuous hG) θ.stopping using 1
   have hc : ∀ ω, Continuous (fun t => X t ω) := fun ω =>
     (planeResidual_continuous hG ω).comp (continuous_id.min continuous_const)
-  have hθ : IsStoppingTime brownianAugFiltration (fun ω => (θ.time ω : WithTop ℝ≥0)) :=
-    fun t => brownianFiltration_le_aug t _ (θ.stopping t)
-  have hlocal : IsLocalMartingale X brownianAugFiltration gaussianLimit := by
+  have hlocal : IsLocalMartingale X brownianFiltration gaussianLimit := by
     apply isLocalMartingale_congr_ae
-      (localMartingale_stopped_indicator (planeResidual_localMartingale hG) hθ)
-      (fun t => (hA t).mono (brownianFiltration_le_aug t)) fun ω => (hc ω).isCadlag
+      (localMartingale_stopped_indicator (planeResidual_localMartingale hG) θ.stopping)
+      hA fun ω => (hc ω).isCadlag
     apply Eventually.of_forall
     intro ω t
     by_cases hp : 0 < θ.time ω
     · exact indicator_of_mem (show ω ∈ {ω | 0 < θ.time ω} from hp) _
     · have hz : θ.time ω = 0 := le_antisymm (le_of_not_gt hp) zero_le
       simp [X,hz,planeResidual_zero]
-  apply martingale_smaller_filtration brownianFiltration_le_aug _ hA
-  apply bounded_localMartingale_is_martingale hlocal
-    (fun t => (hA t).mono (brownianFiltration_le_aug t)) (C := A+A+(T : ℝ)*C)
+  apply bounded_localMartingale_is_martingale hlocal hA (C := A+A+(T : ℝ)*C)
   intro t ω
   have hs : min t (θ.time ω) ≤ T := (min_le_right _ _).trans (θ.le_horizon ω)
   have hC : 0 ≤ C := (norm_nonneg _).trans (hL 0 zero_le 0)
