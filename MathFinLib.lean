@@ -740,6 +740,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 public import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 public import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
 public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
+public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
