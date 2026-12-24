@@ -16,9 +16,9 @@ The Black–Scholes price of a European claim is the discounted expectation of i
 composed with the terminal flow `S ↦ bsTerminal S r σ τ z = S · e^{(r − σ²/2)τ + σ√τ z}`,
 integrated against the standard normal law. One transfer lemma,
 `sum_mul_price_nonneg_of_payoff`, takes a payoff property to a price property: a finite linear
-combination of payoffs that is non-negative at every sample has a non-negative price.
-Monotonicity and convexity are such inequalities between two or three payoffs, so a payoff that
-is monotone, antitone or convex in a parameter has a price of the same shape
+combination of integrable payoffs that is non-negative at every sample has a non-negative price.
+Monotonicity and convexity are such inequalities between two or three payoffs, so an integrable
+payoff that is monotone, antitone or convex in a parameter has a price of the same shape
 (`monotone_integral_bsTerminal`, `antitone_integral_bsTerminal`,
 `convexOn_integral_bsTerminal`), with no formula for the price in sight. The parameter is the
 spot, through the flow, which is increasing and linear in it, or the strike, through the payoff.
@@ -38,11 +38,11 @@ in the rate is read off the payoff in `PathwiseRho.lean`.
 
 ## Main results
 
-* `sum_mul_price_nonneg_of_payoff`: a linear inequality between payoffs, at every sample, is one
-  between their prices.
+* `sum_mul_price_nonneg_of_payoff`: a linear inequality between integrable payoffs, at every
+  sample, is one between their prices.
 * `monotone_integral_bsTerminal`, `antitone_integral_bsTerminal`,
-  `convexOn_integral_bsTerminal`: a payoff monotone, antitone or convex in a parameter has a
-  price of the same shape in it.
+  `convexOn_integral_bsTerminal`: an integrable payoff monotone, antitone or convex in a
+  parameter has a price of the same shape in it.
 * `bsCallFormula_eq_exp_mul_integral`, `bsPutFormula_eq_exp_mul_integral`: the call and put prices
 as `e^{−rτ}`
   times the integral of the payoff against the standard normal law.
@@ -86,9 +86,9 @@ lemma convexOn_comp_bsTerminal {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) (r �
     (Real.exp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z))).toAffineMap
 
 /-- **A payoff inequality is a price inequality.** Take finitely many claims with payoffs `f i`
-on terminal prices started at `S i`, and weights `w i` of any sign. If the combination of the
-payoffs is non-negative at every sample `z`, so is the same combination of the prices
-`e^{−rτ} ∫ f i (S_T(S i, z)) dγ(z)`. -/
+on terminal prices started at `S i`, each integrable, and weights
+`w i` of any sign. If the combination of the payoffs is non-negative at every sample `z`, so is
+the same combination of the prices `e^{−rτ} ∫ f i (S_T(S i, z)) dγ(z)`. -/
 theorem sum_mul_price_nonneg_of_payoff {ι : Type*} {s : Finset ι} {w S : ι → ℝ}
     {f : ι → ℝ → ℝ}
     (hint : ∀ i ∈ s, Integrable (fun z ↦ f i (bsTerminal (S i) r σ τ z)) (gaussianReal 0 1))
@@ -101,8 +101,8 @@ theorem sum_mul_price_nonneg_of_payoff {ι : Type*} {s : Finset ι} {w S : ι �
 
 variable {S : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
 
-/-- **A payoff non-decreasing in a parameter has a price non-decreasing in it.** The parameter
-`x` may move the spot `S x`, the payoff `f x`, or both. -/
+/-- **An integrable payoff non-decreasing in a parameter has a price non-decreasing in it.**
+The parameter `x` may move the spot `S x`, the payoff `f x`, or both. -/
 theorem monotone_integral_bsTerminal
     (hint : ∀ x, Integrable (fun z ↦ f x (bsTerminal (S x) r σ τ z)) (gaussianReal 0 1))
     (h : ∀ z, Monotone fun x ↦ f x (bsTerminal (S x) r σ τ z)) :
@@ -113,8 +113,8 @@ theorem monotone_integral_bsTerminal
       (w := ![1, -1]) (S := S ∘ ![y, x]) (f := f ∘ ![y, x]) (fun _ _ ↦ hint _)
       fun z ↦ by simpa [Fin.sum_univ_two] using h z hxy
 
-/-- **A payoff non-increasing in a parameter has a price non-increasing in it**: the monotone
-case (`monotone_integral_bsTerminal`) in the reversed parameter. -/
+/-- **An integrable payoff non-increasing in a parameter has a price non-increasing in it**:
+the monotone case (`monotone_integral_bsTerminal`) in the reversed parameter. -/
 theorem antitone_integral_bsTerminal
     (hint : ∀ x, Integrable (fun z ↦ f x (bsTerminal (S x) r σ τ z)) (gaussianReal 0 1))
     (h : ∀ z, Antitone fun x ↦ f x (bsTerminal (S x) r σ τ z)) :
@@ -124,7 +124,7 @@ theorem antitone_integral_bsTerminal
     simpa using monotone_integral_bsTerminal (S := fun x ↦ S (-x)) (f := fun x ↦ f (-x))
       (fun x ↦ hint (-x)) (fun z ↦ (h z).comp fun _ _ ↦ neg_le_neg) (neg_le_neg hxy)
 
-/-- **A payoff convex in a parameter has a price convex in it.** -/
+/-- **An integrable payoff convex in a parameter has a price convex in it.** -/
 theorem convexOn_integral_bsTerminal
     (hint : ∀ x, Integrable (fun z ↦ f x (bsTerminal (S x) r σ τ z)) (gaussianReal 0 1))
     (h : ∀ z, ConvexOn ℝ univ fun x ↦ f x (bsTerminal (S x) r σ τ z)) :

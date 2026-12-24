@@ -23,7 +23,7 @@ The rate moves the terminal price, `∂_r S_T = τ S_T`, which gives the first t
 discount, which gives the second. No formula for the price is used. A Lipschitz function is
 differentiable almost everywhere (Mathlib's `LipschitzWith.ae_differentiableAt_real`), and the
 terminal price does not charge the null set of the other points because `z ↦ S_T(z)` has a
-differentiable inverse on `(0, ∞)`. The Lipschitz constant times `τ S_T`, at a slightly larger
+differentiable inverse on `(0, ∞)`. The Lipschitz constant times `τ S_T`, at a larger
 rate, dominates the difference quotients, so the derivative passes under the integral.
 
 For the call the pathwise derivative has the value `K τ e^{−rτ} Φ(d₂)` of the closed form.

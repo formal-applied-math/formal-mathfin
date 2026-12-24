@@ -517,8 +517,9 @@ integrable bound. For the call the formula has the value `K τ e^{−rτ} Φ(d�
 (`pathwiseRho_call`).
 
 In [`PayoffFlow.lean`](../MathFinLib/Models/BlackScholes/PayoffFlow.lean) one lemma,
-`sum_mul_price_nonneg_of_payoff`, takes a linear inequality between payoffs to the same inequality
-between prices. The monotone, antitone and convex cases follow from it, and the six call and put
+`sum_mul_price_nonneg_of_payoff`, takes a linear inequality between integrable payoffs to the same
+inequality between prices. The monotone, antitone and convex cases for integrable payoffs follow
+from it, and the six call and put
 theorems in the spot and the strike are their instances, with unchanged statements.
 
 Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
