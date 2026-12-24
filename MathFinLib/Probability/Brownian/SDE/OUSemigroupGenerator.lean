@@ -84,7 +84,7 @@ theorem hasDerivAt_ouSemigroup_id {σ κ x : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ
       (fun s hs ↦ ouSemigroup_id_eq hσ hκ (Set.mem_Ioi.mp hs)))
 
 /-- The OU variance moves at `σ²e^{-2κt}`: `d/dt ouVar σ κ t = σ²·e^{-2κt}`. -/
-private lemma hasDerivAt_ouVar {σ κ : ℝ} (hκ : κ ≠ 0) {t : ℝ} :
+theorem hasDerivAt_ouVar {σ κ : ℝ} (hκ : κ ≠ 0) {t : ℝ} :
     HasDerivAt (fun s : ℝ ↦ ouVar σ κ s) (σ ^ 2 * Real.exp (-(2 * κ * t))) t := by
   unfold ouVar ouHeatTime
   have h3 : HasDerivAt (fun s : ℝ ↦ Real.exp (-(2 * κ * s)))
