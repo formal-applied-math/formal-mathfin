@@ -81,7 +81,7 @@ def test_landmarks_toml_has_the_required_keys():
     assert landmarks
     for e in landmarks:
         assert all(e[k].strip() for k in docs_site.LANDMARK_KEYS), e["decl"]
-    assert {"MathFinLib.IsFilteredPreBrownian.isLocalMartingale_ito", "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing"} \
+    assert {"MathFinLib.HasItoDifferential.comp_time_of_isOpen", "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing"} \
         <= {e["decl"] for e in landmarks}
 
 
