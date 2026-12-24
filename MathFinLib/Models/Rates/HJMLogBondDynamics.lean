@@ -167,8 +167,8 @@ with `S(w ∧ t, w)`. -/
 theorem coeFn_itoProcessCLM_volTrunc (ht : t ≤ H) (w : ℝ≥0) :
     ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t (M.volTrunc w))
         =ᵐ[μ] M.stochTerm (min w t) w := by
-  rw [volTrunc, itoProcessCLM_sub_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t w ht
-      hBmeas]
+  rw [volTrunc]
+  erw [itoProcessCLM_sub_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t w ht hBmeas]
   exact (M.stochTerm_ae_eq (min_le_left w t) ((min_le_right w t).trans ht)).symm
 
 /-- **The stochastic bracket of the log bond is an Itô integral.** Let `t ≤ T ≤ H`. If the

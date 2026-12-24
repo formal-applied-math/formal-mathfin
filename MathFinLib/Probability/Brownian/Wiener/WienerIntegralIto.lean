@@ -198,8 +198,8 @@ theorem wienerIntegralLp_eq_itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : �
   have key (i : StepIndex T) : wienerIntegralLp B hB T (stepIndicatorLp T i) =
       itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
           (detEmbed (μ := μ) T hBmeas (stepIndicatorLp T i)) := by
-    rw [wienerIntegralLp_stepIndicator, detEmbed_stepIndicatorLp,
-      CommonIntegral.itoIntegralCLMT_simpleAssembly, itoSimpleLp_iocSPHorizon]
+    rw [wienerIntegralLp_stepIndicator, detEmbed_stepIndicatorLp]
+    erw [CommonIntegral.itoIntegralCLMT_simpleAssembly, itoSimpleLp_iocSPHorizon]
   refine DFunLike.coe_injective <| (stepAssembly_denseRange T).equalizer
     (wienerIntegralLp B hB T).continuous
     ((itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).comp
