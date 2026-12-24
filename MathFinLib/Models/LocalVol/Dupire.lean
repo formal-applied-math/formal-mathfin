@@ -21,7 +21,7 @@ Bagaria ch. 9 Thm 9.5 at zero rates reads `σ²_loc(T, K) = 2·∂_T C / (K²·�
 classical proof tests the forward equation against the call payoff `(x − K)⁺` and integrates
 by parts twice (`(x − K)⁺'' = δ_K`). That step is not available here: `(x − K)⁺` is
 not `C²`, so it is outside the test class of the weak forward equation
-(`GyongyMimicry.marginal_flow_weak_equation_fn_constructed`), and evaluating at `x = K` is
+(`GyongyMimicry.marginal_flow_weak_equation_fn`), and evaluating at `x = K` is
 the pointwise-density route — the route this module does not take. Instead the strike is
 smeared first: every smooth compactly supported strike density `ψ` yields a legitimate test
 function `f_ψ` (its double primitive) which *is* the static call book
@@ -37,12 +37,13 @@ function `f_ψ` (its double primitive) which *is* the static call book
 * `breedenLitzenberger_weak` — `∫ ψ''(K) C(s, K) dK = 𝔼ψ(X_s)` for any integrable law.
 * `driftTail` — `𝔼[a(X_T)·1{X_T > K}]`, the drift's contribution to the call surface.
 * `integral_tailPrimitive_mul` — Fubini: `𝔼[(∫_{(-∞, Y)} ψ)·g(Y)] = ∫ψ(K)·𝔼[g(Y)1{Y > K}]dK`.
-* **`dupire_weak_drift`** (headline) — for `X = c + ∫β + M` with bounded adapted `β`, `δ`,
+* **`dupire_weak_drift`** (headline) — for `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded `β`, `δⱼ`
+  (`GyongyMimicry.IsBoundedItoProcess`),
   `d/dT ∫ψ(K)C(T, K)dK = ∫ψ(K)·𝔼[â(T, X_T)1{X_T > K}]dK + ½·𝔼[ψ(X_T)·b̂²(T, X_T)]`.
 * `dupire_weak` — the same at `β = 0`: `d/dT ∫ψ(K)C(T, K)dK = ½·𝔼[ψ(X_T)·b̂²(T, X_T)]`.
 
 Together, `dupire_weak` and `breedenLitzenberger_weak` say `∂_T C = ½·b̂²(T, ·)·∂²_K C` in
-`D'(ℝ_K)`, `b̂² = 𝔼[δ_T² | X_T = ·]` the Gyöngy coefficient: Thm 9.5 ∘ Thm 9.7 in
+`D'(ℝ_K)`, `b̂² = 𝔼[∑ⱼ δⱼ² | X_T = ·]` the Gyöngy coefficient: Thm 9.5 ∘ Thm 9.7 in
 distributional form, with no density, no Tanaka formula, and no regularity hypothesis. With
 a drift, `dupire_weak_drift` adds the tail term `K ↦ 𝔼[â(T, X_T)1{X_T > K}]` to the right side.
 
@@ -51,7 +52,7 @@ a drift, `dupire_weak_drift` adds the tail term `K ↦ 𝔼[â(T, X_T)1{X_T > K}
 The classical derivation of Dupire's equation tests the forward (Fokker–Planck) equation
 against the call payoff `(x − K)⁺` and integrates by parts twice, using `(x − K)⁺'' = δ_K`.
 The weak forward equation available here
-(`GyongyMimicry.marginal_flow_weak_equation_fn_constructed`) holds for `C²` test functions
+(`GyongyMimicry.marginal_flow_weak_equation_fn`) holds for `C²` test functions
 with bounded `f'`, `f''`, `f'''`; `(x − K)⁺` is not `C²`, so the classical test function is
 outside its class. The library smears the strike instead (Carr–Madan): for a smooth compactly
 supported density `ψ`, the double primitive `f_ψ` is an admissible test function and *is* the
@@ -73,7 +74,7 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
   regularity of the call surface (with continuous `C_KK`, jointly continuous `C_T`) plus a
   continuous version of `b̂²` as hypotheses.
 * Lognormal `δ = σ_loc·S`: the process
-  class has bounded drift rate and bounded diffusion (`GyongyMimicry.BoundedCoeffData`); the
+  class has bounded drift rate and bounded diffusion (`GyongyMimicry.IsBoundedItoProcess`); the
   lognormal flat-vol check (Ex. 9.2) is therefore outside this module's bounded-coefficient
   class (removing boundedness by localization is not done). Nonzero drift is covered inside
   that class (`dupire_weak_drift`, `dupire_pointwise_drift`, `dupire_pointwise_linearDrift`),
@@ -99,11 +100,11 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
 * `isNormalizedCallPrice_callSurface`: for a positive marginal `X_{t⁺}` of mean `F > 0`, the
   defined surface `k ↦ C(t, kF)/F` is a normalised call price function (`IsNormalizedCallPrice`),
   the call prices of a market's pricing measure (`Market.IsPricingMeasure.isNormalizedCallPrice`).
-* `dupire_weak_drift`: for `X = c + ∫β + M` with bounded adapted `β`, `δ` and smooth compactly
+* `dupire_weak_drift`: for `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded `β`, `δⱼ` and smooth compactly
   supported `ψ`, `d/dT ∫ ψ(K) C(T, K) dK = ∫ ψ(K) 𝔼[â(T, X_T) 1{X_T > K}] dK +
   ½ 𝔼[ψ(X_T) b̂²(T, X_T)]` on `(0, T)`, `â`, `b̂²` Borel versions
-  of `𝔼[β_T | X_T]`, `𝔼[δ_T² | X_T]`.
-* `dupire_weak`: for the driftless process `X = c + M` and smooth compactly supported `ψ`,
+  of `𝔼[β_T | X_T]`, `𝔼[∑ⱼ δⱼ² | X_T]`. Here and below `δ_t²` is short for `∑ⱼ (δⱼ)_t²`.
+* `dupire_weak`: for the driftless process `dX = ∑ⱼ δⱼ dBʲ` and smooth compactly supported `ψ`,
   `d/dT ∫ ψ(K) C(T, K) dK = ½ 𝔼[ψ(X_T) b̂²(T, X_T)]` on `(0, T)` (`β = 0` of the above).
 * `dupire_pointwise_drift`: with drift, at every strike of the window with `C_KK > 0`,
   `σloc(K)² = 2 (C_T − 𝔼[â(t, X_t) 1{X_t > K}]) / (K² C_KK)`, under the regularity hypotheses of
@@ -125,7 +126,7 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
 * `dupire_pointwise`: for a continuous `σloc` with `σloc(K)² K²` a version of
   `𝔼[δ_t² | X_t = K]` on a window in `K ≥ 0`, `σloc(K)² = 2 C_T(t, K) / (K² C_KK(K))` at every
   strike with `C_KK > 0`.
-* `dupire_localVol`: if `δ_s = v(s, X_s)` with `v(t, ·)` Borel and continuous on the window
+* `dupire_localVol`: if `δ_s² = v(s, X_s)²` with `v(t, ·)` Borel and continuous on the window
   (the local-volatility fixed point is assumed), `v(t, K)² = 2 C_T(t, K) / C_KK(K)` at every
   strike with `C_KK > 0`.
 
@@ -146,6 +147,7 @@ implied volatility surface, MSC 91G20, MSC 60J60, JEL G13
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open scoped NNReal Interval
 
 -- the `C^∞` smoothness index of `ContDiff` (Mathlib's `ContDiff`-scoped `∞`, restated locally
@@ -307,7 +309,7 @@ section TestFunction
 /-- **The test-function factory (Carr–Madan + double primitive).** For a smooth compactly
 supported strike density `ψ`, the double primitive `f_ψ(x) = ∫_L^x ∫_L^y ψ` (from a level `L`
 left of `supp ψ`) is a test function of the weak forward equation
-(`GyongyMimicry.marginal_flow_weak_equation_fn_constructed`) —
+(`GyongyMimicry.marginal_flow_weak_equation_fn`) —
 `f_ψ'' = ψ`, `C²`, bounded `f_ψ'`, `ψ`, `f_ψ''' = ψ'` — *and* it is the payoff of the static
 call book with strike density `ψ`: `f_ψ S = ∫ K, ψ K · (S − K)⁺ dK` for every `S`
 (`span_of_vanish_left`, i.e. `MathFinLib.carrMadan_spanning`). Its first derivative is the
@@ -402,57 +404,6 @@ section Dupire
 
 open MathFinLib.GyongyMimicry
 
-/-- The constructed process has integrable marginals: `X_s = c + ∫₀ˢ β + M_s`, the drift path is
-bounded by `|Db|·s` (`AdaptedDrift.abs_driftPath_sub_le`) and `M_s` is an `L²(μ)` class. -/
-private theorem integrable_marginal_drift
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ}
-    (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    (s : ℝ≥0) : Integrable (X s) μ := by
-  have hdp : Integrable (AdaptedDrift.driftPath β s) μ :=
-    Integrable.of_bound
-      ((AdaptedDrift.stronglyMeasurable_driftPath hBmeas hβadap hβcont hβbdd
-        s).measurable.mono ((natFiltration hBmeas).le s) le_rfl).aestronglyMeasurable
-      (Db * s) (ae_of_all _ fun ω => by
-        have h := AdaptedDrift.abs_driftPath_sub_le hβcont hβbdd (show (0 : ℝ≥0) ≤ s from zero_le) ω
-        have h0 : AdaptedDrift.driftPath β 0 ω = 0 := by simp [AdaptedDrift.driftPath]
-        rw [h0, sub_zero] at h
-        simpa using h)
-  rw [hXrel s]
-  exact ((integrable_const c).add hdp).add
-    ((ItoDriftConditional.memLp_M hB hBmeas hD s).integrable one_le_two)
-
-/-- The constructed process is measurable at every time. -/
-private theorem measurable_marginal_drift
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ}
-    (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    (s : ℝ≥0) : Measurable (X s) :=
-  (stronglyMeasurable_X_hXrel hBmeas hβadap hβcont hβbdd hD.adaptedM c hXrel
-    s).measurable.mono ((natFiltration hBmeas).le s) le_rfl
-
-/-- The zero drift, in the constructed process's `ℝ≥0`-indexed form: `X = c + M` is
-`X = c + ∫₀ β + M` at `β = 0`. -/
-private theorem zeroDrift_hXrel {Ω : Type*} {X M : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + M t ω) :
-    ∀ t : ℝ≥0, X t = fun ω : Ω ↦
-      c + AdaptedDrift.driftPath (fun _ _ => (0 : ℝ)) t ω + M t ω := by
-  intro t; rw [hXrel t]; funext ω; simp [AdaptedDrift.driftPath]
-
 /-- The Gyöngy drift coefficient `𝔼[0 | X_s]` of the zero drift is represented by the zero
 function, pointwise (`condExp_zero`). -/
 private theorem zeroDrift_hafn {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
@@ -470,9 +421,8 @@ private theorem driftTail_zero_fun {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ :
   funext fun K => by simp [driftTail]
 
 /-- **Dupire's formula with drift, distributional form (the headline of the drift case).**
-For the Itô process `X = c + ∫₀ β + M` — `β` a bounded, path-continuous, Brownian-adapted drift
-rate, `M` a hypothesized adapted process equal a.e. at each `t` (`hD.ae_eq`) to the CLM Itô
-integral `∫δ dB` of the bounded adapted `δ` — and every smooth compactly supported strike
+For the Itô process `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded coefficients (`IsBoundedItoProcess`)
+and every smooth compactly supported strike
 density `ψ`, the `ψ`-pairing of the *defined* call surface `C(s, K) = 𝔼[(X_{s⁺} − K)⁺]` is
 differentiable in maturity on `(0, ↑T)`, with
 
@@ -485,7 +435,7 @@ where `â(T, ·)`, `b̂²(T, ·)` are Borel versions of the Gyöngy coefficients
 formula, no regularity hypothesis on `C`.
 
 Proof: the strike-smeared payoff `f_ψ` is an admissible test function of the weak forward equation
-(`GyongyMimicry.marginal_flow_weak_equation_fn_constructed`) and is the static call book
+(`GyongyMimicry.marginal_flow_weak_equation_fn`) and is the static call book
 (`call_spanning_compactSupport`); the forward equation's drift term `𝔼[f_ψ'(X_T) â(T, X_T)]` is
 turned into the strike pairing of `driftTail` by Fubini (`integral_tailPrimitive_mul`), using
 `f_ψ' x = ∫_{(-∞, x)} ψ`.
@@ -494,20 +444,13 @@ turned into the strike pairing of `driftTail` by Fubini (`integral_tailPrimitive
 `dX = μX dt + σX dB` has neither bounded drift nor bounded diffusion, so it is *not* covered. -/
 theorem dupire_weak_drift
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X β δ)
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
-    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (reindexed δ) s ω
+    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) s ω
       = bfn s (X (Real.toNNReal s) ω))
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T) :
@@ -516,12 +459,12 @@ theorem dupire_weak_drift
         + (1 / 2) * ∫ ω, ψ (X (Real.toNNReal t) ω) * bfn t (X (Real.toNNReal t) ω) ∂μ) t := by
   obtain ⟨f, f', f''', hf, hf', h2, hf'', ⟨C1, hg1⟩, ⟨C2, hg2⟩, ⟨C3, hg3⟩, hspan, htail⟩ :=
     call_spanning_compactSupport hψ hψc
-  have hXint := integrable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel
-  have hXm := measurable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel
+  have htlT : t < (T : ℝ) := (Real.toNNReal_lt_iff_lt_coe ht.le).1 htT
   have hfun : (fun s : ℝ => ∫ K, ψ K * callSurface μ X s K)
-      = fun s : ℝ => ∫ ω, f (X (Real.toNNReal s) ω) ∂μ := by
-    funext s
-    rw [← integral_payoff_eq_integral_call (hXint _) hψ.continuous hψc]
+      =ᶠ[𝓝 t] fun s : ℝ => ∫ ω, f (X (Real.toNNReal s) ω) ∂μ := by
+    filter_upwards [Iio_mem_nhds htlT] with s hs
+    rw [← integral_payoff_eq_integral_call
+      (h.integrable (Real.toNNReal_le_iff_le_coe.2 hs.le)) hψ.continuous hψc]
     exact integral_congr_ae (Eventually.of_forall fun ω => (hspan _).symm)
   -- the drift term of the forward equation, as a strike pairing of the drift tail
   have hai : Integrable (driftCoeff μ (reindexed X) (reindexed β) t) μ := integrable_condExp
@@ -534,15 +477,14 @@ theorem dupire_weak_drift
             * afn t (X (Real.toNNReal t) ω) ∂μ := by
       simp only [htail]
     rw [e]
-    exact integral_tailPrimitive_mul (hXm (Real.toNNReal t)) (hafn t).1 hai' hψ.continuous hψc
-  rw [hfun, ← hdrift]
-  exact marginal_flow_weak_equation_fn_constructed hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel
-    hafn hbfn hf hf' h2 hf'' hg1 hg2 hg3 t ht htT
+    exact integral_tailPrimitive_mul (h.measurable_state _) (hafn t).1 hai' hψ.continuous hψc
+  rw [← hdrift]
+  exact (marginal_flow_weak_equation_fn h hafn hbfn hf hf' h2 hg1 hg2 t ht
+    htT).congr_of_eventuallyEq hfun
 
 /-- **Dupire's formula, distributional form (Bagaria ch. 9 Thm 9.5 ∘ Thm 9.7, zero rates) —
-the zero-drift case.** For the driftless Itô process `X = c + M` (`M` a
-hypothesized adapted process equal a.e. at
-each `t` (`hD.ae_eq`) to the CLM Itô integral `∫δ dB` of the bounded adapted `δ`) and every smooth
+the zero-drift case.** For the driftless Itô process `dX = ∑ⱼ δⱼ dBʲ` with bounded `δⱼ`
+(`IsBoundedItoProcess`) and every smooth
 compactly supported strike density `ψ`, the `ψ`-pairing of the
 *defined* call surface `C(s, K) = 𝔼[(X_{s⁺} − K)⁺]` is differentiable in maturity on
 `(0, ↑T)`, with
@@ -561,23 +503,18 @@ in the pointwise half of this file (`dupire_pointwise`), under carried regularit
 the call surface. -/
 theorem dupire_weak
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
     {bfn : ℝ → ℝ → ℝ}
-    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (reindexed δ) s ω
+    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) s ω
       = bfn s (X (Real.toNNReal s) ω))
     {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T) :
     HasDerivAt (fun s : ℝ => ∫ K, ψ K * callSurface μ X s K)
       ((1 / 2) * ∫ ω, ψ (X (Real.toNNReal t) ω) * bfn t (X (Real.toNNReal t) ω) ∂μ) t := by
-  have key := dupire_weak_drift hB hBmeas (β := fun _ _ => (0 : ℝ))
-    (fun _ => stronglyMeasurable_const) (fun _ => continuous_const) (Db := 0)
-    (fun t ω => by simp) hD c hXcont (zeroDrift_hXrel c hXrel)
-    (afn := fun _ _ => (0 : ℝ)) (zeroDrift_hafn μ X) hbfn hψ hψc t ht htT
+  have key := dupire_weak_drift h (afn := fun _ _ => (0 : ℝ)) (zeroDrift_hafn μ X) hbfn hψ hψc
+    t ht htT
   simpa [driftTail] using key
 
 end Dupire
@@ -631,7 +568,7 @@ Non-vacuity: Bachelier (`δ ≡ δ₀ > 0`, `X = c + δ₀B`) satisfies all of t
   the discounted surface is `DupireDiscounted.lean`.
 * **`dupire_pointwise_coeff`**, **`dupire_pointwise`** (Thm 9.5 proper) — for any version of
   `b̂²(t, ·)` continuous on the window, the identity holds at *every* strike with `C_KK > 0`.
-* **`dupire_localVol`** — Def 9.4's Markov case `δ_s = v(s, X_s)` (carried as `hδloc`;
+* **`dupire_localVol`** — Def 9.4's Markov case `∑ⱼ (δⱼ)_s² = v(s, X_s)²` (carried as `hδloc`;
   SDE existence is not proved): `v(t, K)² = 2·C_T / C_KK`.
 
 Rather than push the continuous version through `law(X_t)` via `eqOn_open_of_ae_eq` (which
@@ -760,15 +697,16 @@ theorem continuous_callSurface {s : ℝ} (hX : Integrable (X (Real.toNNReal s)) 
 
 /-- **Maturity derivative under the strike integral.** If `s ↦ C(s, K)` has derivative
 `C_T(s, K)` on the rectangle `Ioo (t − ε) (t + ε) × Ioo a b`, jointly continuous there, and
-every time-`s` marginal integrable (`hXint : ∀ s : ℝ≥0, Integrable (X s) μ` — used for
+the marginal integrable at every time of the window (`hXint` — used for
 `continuous_callSurface` at each `s` and for the integrand's measurability and integrability),
 then for a continuous `ψ`
 compactly supported in `Ioo a b`,
 `d/ds ∫ ψ(K) C(s, K) dK = ∫ ψ(K) C_T(t, K) dK` at `s = t`
 (`hasDerivAt_integral_of_dominated_loc_of_deriv_le`; the bound is `sup |C_T| · |ψ|` on a compact
 sub-rectangle). -/
-theorem hasDerivAt_integral_mul_callSurface (hXint : ∀ s : ℝ≥0, Integrable (X s) μ)
-    {t a b ε : ℝ} (hε : 0 < ε) {Ct : ℝ → ℝ → ℝ}
+theorem hasDerivAt_integral_mul_callSurface {t a b ε : ℝ}
+    (hXint : ∀ s ∈ Ioo (t - ε) (t + ε), Integrable (X (Real.toNNReal s)) μ)
+    (hε : 0 < ε) {Ct : ℝ → ℝ → ℝ}
     (hCt : ∀ s ∈ Ioo (t - ε) (t + ε), ∀ K ∈ Ioo a b,
       HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)
     (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))
@@ -789,9 +727,11 @@ theorem hasDerivAt_integral_mul_callSurface (hXint : ∀ s : ℝ≥0, Integrable
     (F := fun s K => ψ K * callSurface μ X s K) (F' := fun s K => ψ K * Ct s K)
     (bound := fun K => Mb * |ψ K|) (Ioo_mem_nhds (by linarith : t - ε / 2 < t)
       (by linarith : t < t + ε / 2))
-    (Eventually.of_forall fun s =>
-      (hψ.mul (continuous_callSurface (hXint _))).aestronglyMeasurable)
-    ((hψ.mul (continuous_callSurface (hXint _))).integrable_of_hasCompactSupport hψc.mul_right)
+    (Filter.eventually_of_mem (Ioo_mem_nhds (by linarith : t - ε < t)
+      (by linarith : t < t + ε)) fun s hs =>
+      (hψ.mul (continuous_callSurface (hXint s hs))).aestronglyMeasurable)
+    ((hψ.mul (continuous_callSurface (hXint t ⟨by linarith, by linarith⟩))
+      ).integrable_of_hasCompactSupport hψc.mul_right)
     hF'.aestronglyMeasurable (ae_of_all _ fun K s hs => ?_)
     ((hψ.integrable_of_hasCompactSupport hψc).abs.const_mul Mb)
     (ae_of_all _ fun K s hs => ?_)).2
@@ -830,20 +770,13 @@ without drift). Proof (steps a–d):
 `{C_KK > 0}` (`ae_withDensity_iff`), and divide. -/
 theorem dupire_ae_window
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X β δ)
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
-    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (reindexed δ) s ω
+    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) s ω
       = bfn s (X (Real.toNNReal s) ω))
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
@@ -859,10 +792,18 @@ theorem dupire_ae_window
       bfn t (X (Real.toNNReal t) ω)
         = 2 * (Ct t (X (Real.toNNReal t) ω)
           - driftTail μ X (afn t) t (X (Real.toNNReal t) ω)) / CKK (X (Real.toNNReal t) ω) := by
-  have hXint : ∀ s : ℝ≥0, Integrable (X s) μ :=
-    integrable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel
-  have hXm : Measurable (X (Real.toNNReal t)) :=
-    measurable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel _
+  have htlT : t < (T : ℝ) := (Real.toNNReal_lt_iff_lt_coe ht.le).1 htT
+  have hXint : Integrable (X (Real.toNNReal t)) μ := h.integrable htT.le
+  have hXm : Measurable (X (Real.toNNReal t)) := h.measurable_state _
+  -- a time window inside the horizon
+  set ε' := min ε ((T : ℝ) - t) with hε'
+  have hε'0 : 0 < ε' := lt_min hε (sub_pos.2 htlT)
+  have hsub : Ioo (t - ε') (t + ε') ⊆ Ioo (t - ε) (t + ε) := by
+    have := min_le_left ε ((T : ℝ) - t)
+    exact Ioo_subset_Ioo (by linarith) (by linarith)
+  have hXint' : ∀ s ∈ Ioo (t - ε') (t + ε'), Integrable (X (Real.toNNReal s)) μ := fun s hs =>
+    h.integrable (Real.toNNReal_le_iff_le_coe.2
+      (by linarith [hs.2, min_le_right ε ((T : ℝ) - t)]))
   set Xt := X (Real.toNNReal t) with hXt
   set ν := μ.map Xt with hν
   set bt := bfn t with hbdef
@@ -875,10 +816,10 @@ theorem dupire_ae_window
       fun K => hIccU (projIcc p q hpq K).2)).measurable
   have hρeq : ∀ K ∈ Icc p q, (ρ K : ℝ) = CKK K := fun K hK => by
     simp only [hρ, projIcc_of_mem hpq hK]
-    exact Real.coe_toNNReal _ (strikeDeriv2_callSurface_nonneg hXm (hXint _) hCK hCKK (hIccU hK))
+    exact Real.coe_toNNReal _ (strikeDeriv2_callSurface_nonneg hXm hXint hCK hCKK (hIccU hK))
   have hlaw : ν.restrict (Ioc p q)
       = (volume.restrict (Ioc p q)).withDensity (fun K => (ρ K : ℝ≥0∞)) := by
-    rw [hν, law_restrict_eq_withDensity hXm (hXint _) hCK hCKK hCKKc hap hqb]
+    rw [hν, law_restrict_eq_withDensity hXm hXint hCK hCKK hCKKc hap hqb]
     refine withDensity_congr_ae ((ae_restrict_iff' measurableSet_Ioc).2
       (ae_of_all _ fun K hK => ?_))
     change ENNReal.ofReal (CKK K) = (ρ K : ℝ≥0∞)
@@ -886,7 +827,7 @@ theorem dupire_ae_window
   -- `b̂²(t, ·)` is `law(X_t)`-integrable (it represents a conditional expectation)
   have hbint : Integrable bt ν := by
     refine (integrable_map_measure hbm.aestronglyMeasurable hXm.aemeasurable).2 ?_
-    have : bt ∘ Xt = diffCoeffSq μ (reindexed X) (reindexed δ) t :=
+    have : bt ∘ Xt = diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t :=
       funext fun ω => ((hbfn t).2 ω).symm
     rw [this]; exact integrable_condExp
   have hρb : Integrable (fun K => (ρ K : ℝ) * bt K) (volume.restrict (Ioc p q)) := by
@@ -915,10 +856,10 @@ theorem dupire_ae_window
       hψ.continuous.aestronglyMeasurable
     have hψb : ∀ᵐ K ∂(volume.restrict (Ioc p q)), ‖ψ K‖ ≤ Cψ := ae_of_all _ hCψ
     -- (b) the maturity derivative of the `ψ`-pairing, computed two ways
-    have huniq := (hasDerivAt_integral_mul_callSurface hXint hε hCt hCtc hψ.continuous hψc
+    have huniq := (hasDerivAt_integral_mul_callSurface hXint' hε'0
+      (fun s hs => hCt s (hsub hs)) (hCtc.mono (prod_mono hsub subset_rfl)) hψ.continuous hψc
       (hψU.trans (Ioo_subset_Ioo hap.le hqb.le))).unique
-      (dupire_weak_drift hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafn hbfn hψ hψc
-        t ht htT)
+      (dupire_weak_drift h hafn hbfn hψ hψc t ht htT)
     -- (a) its right side, through `law(X_t) = C_KK · Leb` on the window
     have hlawint : ∫ ω, ψ (Xt ω) * bt (Xt ω) ∂μ = ∫ K in Ioc p q, ψ K * ((ρ K : ℝ) * bt K) := by
       rw [← integral_map (f := fun K => ψ K * bt K) hXm.aemeasurable
@@ -981,7 +922,8 @@ open Set MathFinLib.GyongyMimicry
 
 /-- **`dupire_ae`: the Dupire ratio is a version of `𝔼[δ_t² | X_t]` on the window**
 (Bagaria ch. 9 Thm 9.5 ∘ Thm 9.7, pointwise modulo a null set). For the hypothesized Itô process
-`X = c + ∫β + M` of `dupire_weak_drift` (bounded `β`, `δ`; `β = 0` is the zero-rate case), and
+`dX = β dt + ∑ⱼ δⱼ dBʲ` of `dupire_weak_drift` (bounded `β`, `δⱼ`; `β = 0` is the
+zero-rate case), and
 a call surface carrying the regularity hypotheses `hCK`, `hCKK`,
 `hCKKc`, `hCt`, `hCtc` on `Ioo a b` (each derivative pinned to the *defined* `callSurface` on its
 own; none relates `Ct` to `CKK`), and continuity of the drift tail on the window (`hDrc`),
@@ -1000,16 +942,9 @@ used at zero drift by name: the zero-drift consumers go through the private
 `dupire_pointwise_coeff_zeroRate`. -/
 theorem dupire_ae
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1023,14 +958,16 @@ theorem dupire_ae
     (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))
     (hDrc : ContinuousOn (driftTail μ X (afn t) t) (Ioo a b)) :
     ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω
         = 2 * (Ct t (X (Real.toNNReal t) ω)
           - driftTail μ X (afn t) t (X (Real.toNNReal t) ω)) / CKK (X (Real.toNNReal t) ω) := by
   -- a Borel version `b̂²(s, ·)` of the Gyöngy coefficient at every time (Doob–Dynkin)
   have hex : ∀ s : ℝ, ∃ g : ℝ → ℝ, Measurable g ∧ ∀ ω,
-      diffCoeffSq μ (reindexed X) (reindexed δ) s ω = g (X (Real.toNNReal s) ω) := fun s => by
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) s ω = g (X (Real.toNNReal s) ω) :=
+      fun s => by
     obtain ⟨g, hg, hgeq⟩ := (stronglyMeasurable_condExp (m := sigmaGen (reindexed X) s)
-      (μ := μ) (f := fun ω => reindexed δ s ω * reindexed δ s ω)).exists_eq_measurable_comp
+      (μ := μ) (f := fun ω => ∑ j, reindexed (δ j) s ω * reindexed (δ j) s ω)
+      ).exists_eq_measurable_comp
     exact ⟨g, hg.measurable, fun ω => congrFun hgeq ω⟩
   choose bfn hbfm hbfeq using hex
   have hwin : ∀ pq : ℚ × ℚ, ∀ᵐ ω ∂μ, (a < pq.1 ∧ (pq.1 : ℝ) ≤ pq.2 ∧ (pq.2 : ℝ) < b) →
@@ -1039,12 +976,10 @@ theorem dupire_ae
         = 2 * (Ct t (X (Real.toNNReal t) ω)
           - driftTail μ X (afn t) t (X (Real.toNNReal t) ω))
             / CKK (X (Real.toNNReal t) ω) := fun pq => by
-    by_cases h : a < (pq.1 : ℝ) ∧ (pq.1 : ℝ) ≤ pq.2 ∧ (pq.2 : ℝ) < b
-    · filter_upwards [dupire_ae_window hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel
-        hafn (fun s => ⟨hbfm s, hbfeq s⟩) t ht htT hε hCK hCKK hCKKc hCt hCtc hDrc
-        h.1 h.2.1 h.2.2]
-        with ω hω _ using hω
-    · exact ae_of_all _ fun ω h' => absurd h' h
+    by_cases hpq : a < (pq.1 : ℝ) ∧ (pq.1 : ℝ) ≤ pq.2 ∧ (pq.2 : ℝ) < b
+    · filter_upwards [dupire_ae_window h hafn (fun s => ⟨hbfm s, hbfeq s⟩) t ht htT hε hCK
+        hCKK hCKKc hCt hCtc hDrc hpq.1 hpq.2.1 hpq.2.2] with ω hω _ using hω
+    · exact ae_of_all _ fun ω h' => absurd h' hpq
   filter_upwards [ae_all_iff.2 hwin] with ω hω hmem
   obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn hmem.1
   obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn hmem.2
@@ -1063,16 +998,9 @@ small interval `(c, d]` around `K₀` where `C_KK > 0`; that interval has `law(X
 them agree a.e. on `{X_t ∈ window}`. -/
 theorem dupire_pointwise_coeff
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1087,19 +1015,18 @@ theorem dupire_pointwise_coeff
     (hDrc : ContinuousOn (driftTail μ X (afn t) t) (Ioo a b))
     {v2 : ℝ → ℝ} (hv2c : ContinuousOn v2 (Ioo a b))
     (hv2rep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω = v2 (X (Real.toNNReal t) ω)) :
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω = v2 (X (Real.toNNReal t) ω)) :
     ∀ K ∈ Ioo a b, 0 < CKK K → v2 K = 2 * (Ct t K - driftTail μ X (afn t) t K) / CKK K := by
   intro K₀ hK₀ hpos
   by_contra hne
-  have hXint : Integrable (X (Real.toNNReal t)) μ :=
-    integrable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel _
-  have hXm : Measurable (X (Real.toNNReal t)) :=
-    measurable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel _
+  have htlT : t < (T : ℝ) := (Real.toNNReal_lt_iff_lt_coe ht.le).1 htT
+  have hXint : Integrable (X (Real.toNNReal t)) μ := h.integrable htT.le
+  have hXm : Measurable (X (Real.toNNReal t)) := h.measurable_state _
   set Xt := X (Real.toNNReal t)
   have hae : ∀ᵐ ω ∂μ, Xt ω ∈ Ioo a b →
       v2 (Xt ω) = 2 * (Ct t (Xt ω) - driftTail μ X (afn t) t (Xt ω)) / CKK (Xt ω) := by
-    filter_upwards [dupire_ae hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafn t ht htT
-      hε hCK hCKK hCKKc hCt hCtc hDrc, hv2rep] with ω h1 h2 hmem
+    filter_upwards [dupire_ae h hafn t ht htT hε hCK hCKK hCKKc hCt hCtc hDrc, hv2rep]
+      with ω h1 h2 hmem
     rw [← h2 hmem, h1 hmem]
   -- the two sides differ, and `C_KK > 0`, on a whole neighbourhood of `K₀`
   have hU : Ioo a b ∈ 𝓝 K₀ := Ioo_mem_nhds hK₀.1 hK₀.2
@@ -1131,24 +1058,21 @@ theorem dupire_pointwise_coeff
   -- ... yet `X_t` a.s. avoids it
   have hnull : μ (Xt ⁻¹' Ioc (K₀ - r / 2) (K₀ + r / 2)) = 0 := by
     refine measure_eq_zero_iff_ae_notMem.2 ?_
-    filter_upwards [hae] with ω h hmem
+    filter_upwards [hae] with ω hω hmem
     have hP := hIcc (Xt ω) (Ioc_subset_Icc_self hmem)
-    exact hP.1.1 (sub_eq_zero.2 (h hP.1.2))
+    exact hP.1.1 (sub_eq_zero.2 (hω hP.1.2))
   rw [Measure.map_apply hXm measurableSet_Ioc, hnull] at hmass
   exact (ENNReal.ofReal_pos.2 hint_pos).ne' hmass.symm
 
 /-- **`dupire_pointwise_coeff` at zero drift** (private specialisation): for the driftless process
-`X = c + M`, a version `v2` of `b̂²(t, ·)` that is continuous on the window equals
+`dX = ∑ⱼ δⱼ dBʲ`, a version `v2` of `b̂²(t, ·)` that is continuous on the window equals
 `2·C_T(t, K) / C_KK(K)` at every strike with `C_KK > 0`. This is `dupire_pointwise_coeff` at
 `β = 0`, where the drift tail vanishes (`driftTail_zero_fun`). -/
 private theorem dupire_pointwise_coeff_zeroRate
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)
@@ -1159,20 +1083,17 @@ private theorem dupire_pointwise_coeff_zeroRate
     (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))
     {v2 : ℝ → ℝ} (hv2c : ContinuousOn v2 (Ioo a b))
     (hv2rep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω = v2 (X (Real.toNNReal t) ω)) :
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω = v2 (X (Real.toNNReal t) ω)) :
     ∀ K ∈ Ioo a b, 0 < CKK K → v2 K = 2 * Ct t K / CKK K := by
   intro K hK hpos
   have hDr : ContinuousOn (driftTail μ X (fun _ => (0 : ℝ)) t) (Ioo a b) := by
     rw [driftTail_zero_fun]; exact continuousOn_const
-  have h := dupire_pointwise_coeff hB hBmeas (β := fun _ _ => (0 : ℝ))
-    (fun _ => stronglyMeasurable_const) (fun _ => continuous_const) (Db := 0)
-    (fun t ω => by simp) hD c hXcont (zeroDrift_hXrel c hXrel)
-    (afn := fun _ _ => (0 : ℝ)) (zeroDrift_hafn μ X) t ht htT hε hCK hCKK hCKKc hCt hCtc hDr
-    hv2c hv2rep K hK hpos
-  simpa [driftTail] using h
+  have key := dupire_pointwise_coeff h (afn := fun _ _ => (0 : ℝ)) (zeroDrift_hafn μ X) t ht htT
+    hε hCK hCKK hCKKc hCt hCtc hDr hv2c hv2rep K hK hpos
+  simpa [driftTail] using key
 
 /-- **`dupire_pointwise_drift`: Dupire's formula with drift, pointwise in the strike.** For the
-Itô process `X = c + ∫₀ β + M` with bounded drift and diffusion (the setting of
+Itô process `dX = β dt + ∑ⱼ δⱼ dBʲ` with bounded drift and diffusion (the setting of
 `dupire_weak_drift`), a local volatility `σloc` in the lognormal convention
 (`σloc(K)²·K²` a continuous version of `𝔼[δ_t² | X_t = K]` on a window in `K ≥ 0`), and a call
 surface carrying the regularity hypotheses of `dupire_pointwise` — plus continuity of the drift tail
@@ -1190,16 +1111,9 @@ pinned to the defined `callSurface` as in `dupire_pointwise`. The boundedness ca
 `dupire_weak_drift` applies: the lognormal model is outside this class. -/
 theorem dupire_pointwise_drift
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1214,16 +1128,15 @@ theorem dupire_pointwise_drift
     (hDrc : ContinuousOn (driftTail μ X (afn t) t) (Ioo a b))
     {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))
     (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω
         = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :
     ∀ K ∈ Ioo a b, 0 < CKK K →
       σloc K ^ 2 = 2 * (Ct t K - driftTail μ X (afn t) t K) / (K ^ 2 * CKK K) := by
   intro K hK hpos
-  have h := dupire_pointwise_coeff hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafn t ht
-    htT hε hCK hCKK hCKKc hCt hCtc hDrc (v2 := fun K => σloc K ^ 2 * K ^ 2)
-    ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
+  have key := dupire_pointwise_coeff h hafn t ht htT hε hCK hCKK hCKKc hCt hCtc hDrc
+    (v2 := fun K => σloc K ^ 2 * K ^ 2) ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
   have hK2 : K ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hK.1])
-  rw [mul_comm (K ^ 2), ← div_div, ← h, mul_div_assoc, div_self hK2, mul_one]
+  rw [mul_comm (K ^ 2), ← div_div, ← key, mul_div_assoc, div_self hK2, mul_one]
 
 /-- **The drift tail of a drift proportional to the state.** If the Gyöngy drift is linear,
 `â(x) = m·x`, for `x > a`, then for every strike `K ≥ a`
@@ -1289,16 +1202,9 @@ in this class: this theorem says nothing about the Black–Scholes surface, and 
 for lognormal models is not proved here. -/
 theorem dupire_pointwise_linearDrift
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -1313,29 +1219,28 @@ theorem dupire_pointwise_linearDrift
     {m : ℝ} (hlin : ∀ x, a < x → afn t x = m * x)
     {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))
     (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω
         = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :
     ∀ K ∈ Ioo a b, 0 < CKK K →
       σloc K ^ 2 = 2 * (Ct t K - m * (callSurface μ X t K - K * CK K)) / (K ^ 2 * CKK K) := by
-  have hXint := integrable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel
-  have hXm := measurable_marginal_drift hB hBmeas hβadap hβcont hβbdd hD c hXrel
+  have hXint : Integrable (X (Real.toNNReal t)) μ := h.integrable htT.le
+  have hXm : Measurable (X (Real.toNNReal t)) := h.measurable_state _
   have hDe (K : ℝ) (hK : K ∈ Ioo a b) :
       driftTail μ X (afn t) t K = m * (callSurface μ X t K - K * CK K) := by
-    rw [driftTail_linear (hXm (Real.toNNReal t)) (hXint (Real.toNNReal t)) hlin hK.1.le,
-      strikeDeriv_callSurface_eq_neg_tail (hXm (Real.toNNReal t)) (hXint (Real.toNNReal t))
-        (hCK K hK)]
+    rw [driftTail_linear hXm hXint hlin hK.1.le,
+      strikeDeriv_callSurface_eq_neg_tail hXm hXint (hCK K hK)]
     ring
   -- the drift tail is continuous on the window: it is `m (C − K C_K)`, `C` and `C_K` continuous
   have hcont : ContinuousOn (fun K => m * (callSurface μ X t K - K * CK K)) (Ioo a b) :=
     continuousOn_const.mul
-      ((continuous_callSurface (s := t) (hXint (Real.toNNReal t))).continuousOn.sub
+      ((continuous_callSurface (s := t) hXint).continuousOn.sub
       (continuousOn_id.mul fun K hK => (hCKK K hK).continuousAt.continuousWithinAt))
   have hDrc : ContinuousOn (driftTail μ X (afn t) t) (Ioo a b) :=
     hcont.congr fun K hK => hDe K hK
   intro K hK hpos
-  have h := dupire_pointwise_drift hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafn t ht htT
-    ha hε hCK hCKK hCKKc hCt hCtc hDrc hσc hσrep K hK hpos
-  rwa [hDe K hK] at h
+  have key := dupire_pointwise_drift h hafn t ht htT ha hε hCK hCKK hCKKc hCt hCtc hDrc hσc
+    hσrep K hK hpos
+  rwa [hDe K hK] at key
 
 /-- **`dupire_pointwise` (Bagaria ch. 9 Thm 9.5 proper, zero rates).** If `σloc` is a local
 volatility in the lognormal convention, i.e. `σloc(K)²·K²` is a version of `𝔼[δ_t² | X_t = K]`
@@ -1348,12 +1253,9 @@ every strike of the window with `C_KK > 0`
 `callSurface` separately. Corollary of `dupire_pointwise_coeff` at `v2 = σloc²·K²`. -/
 theorem dupire_pointwise
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)
@@ -1364,19 +1266,19 @@ theorem dupire_pointwise
     (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))
     {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))
     (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω
         = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :
     ∀ K ∈ Ioo a b, 0 < CKK K → σloc K ^ 2 = 2 * Ct t K / (K ^ 2 * CKK K) := by
   intro K hK hpos
-  have h := dupire_pointwise_coeff_zeroRate hB hBmeas hD c hXcont hXrel t ht
-    htT hε hCK hCKK hCKKc hCt hCtc (v2 := fun K => σloc K ^ 2 * K ^ 2)
-    ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
+  have key := dupire_pointwise_coeff_zeroRate h t ht htT hε hCK hCKK hCKKc hCt hCtc
+    (v2 := fun K => σloc K ^ 2 * K ^ 2) ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
   have hK2 : K ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hK.1])
-  rw [mul_comm (K ^ 2), ← div_div, ← h, mul_div_assoc, div_self hK2, mul_one]
+  rw [mul_comm (K ^ 2), ← div_div, ← key, mul_div_assoc, div_self hK2, mul_one]
 
 /-- **`dupire_localVol` (Def 9.4, the Markov case).** If the diffusion coefficient of the
-hypothesized process `X = c + M` (as in `dupire_weak`) is a function of the state,
-`δ_s = v(s, X_s)` (`hδloc`: the local-vol SDE's fixed point, *carried* — SDE existence is not
+driftless process (as in `dupire_weak`) is a function of the state,
+`∑ⱼ (δⱼ)_s² = v(s, X_s)²` (`hδloc`: the local-vol SDE's fixed point,
+*carried* — SDE existence is not
 proved here), with `v(t, ·)` Borel and continuous
 on the window, then at every strike of the window with `C_KK > 0`
 
@@ -1389,12 +1291,9 @@ continuous
 version and `dupire_pointwise_coeff` applies. -/
 theorem dupire_localVol
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB T X (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)
     {a b ε : ℝ} (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)
@@ -1404,30 +1303,24 @@ theorem dupire_localVol
       HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)
     (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))
     {v : ℝ → ℝ → ℝ} (hvm : Measurable (v t)) (hvc : ContinuousOn (v t) (Ioo a b))
-    (hδloc : ∀ (s : ℝ≥0) ω, δ s ω = v s (X s ω)) :
+    (hδloc : ∀ (s : ℝ≥0) ω, ∑ j, δ j s ω ^ 2 = v s (X s ω) ^ 2) :
     ∀ K ∈ Ioo a b, 0 < CKK K → v t K ^ 2 = 2 * Ct t K / CKK K := by
-  have hXm : Measurable (X (Real.toNNReal t)) := by
-    rw [hXrel]
-    exact ((hD.adaptedM _).measurable.mono ((natFiltration hBmeas).le _) le_rfl).const_add c
-  refine dupire_pointwise_coeff_zeroRate hB hBmeas hD c hXcont hXrel t ht
-    htT hε hCK hCKK hCKKc hCt hCtc (v2 := fun K => v t K ^ 2) (hvc.pow 2)
-    (ae_of_all _ fun ω _ => ?_)
-  -- `δ_t² = v(t, X_t)²` is `σ(X_t)`-measurable, so it is its own conditional expectation
-  have hsq : (fun ω => reindexed δ t ω * reindexed δ t ω)
+  have hXm : Measurable (X (Real.toNNReal t)) := h.measurable_state _
+  refine dupire_pointwise_coeff_zeroRate h t ht htT hε hCK hCKK hCKKc hCt hCtc
+    (v2 := fun K => v t K ^ 2) (hvc.pow 2) (ae_of_all _ fun ω _ => ?_)
+  -- `∑ⱼ δⱼ² = v(t, X_t)²` is `σ(X_t)`-measurable, so it is its own conditional expectation
+  have hsq : (fun ω => ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω)
       = fun ω => (fun x => v t x * v t x) (reindexed X t ω) := by
-    funext ω; simp only [reindexed, hδloc, Real.coe_toNNReal t ht.le]
+    funext ω
+    simpa only [reindexed, sq, Real.coe_toNNReal t ht.le] using hδloc t.toNNReal ω
   have hsm : StronglyMeasurable[sigmaGen (reindexed X) t]
-      (fun ω => reindexed δ t ω * reindexed δ t ω) := by
+      (fun ω => ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω) := by
     rw [hsq]; exact stronglyMeasurable_test (reindexed X) t (hvm.mul hvm)
-  have hI : Integrable (fun ω => reindexed δ t ω * reindexed δ t ω) μ :=
-    Integrable.of_bound (hsm.mono (sigmaGen_le _ _ hXm)).aestronglyMeasurable (Dd * Dd)
-      (ae_of_all _ fun ω => by
-        rw [Real.norm_eq_abs, abs_mul]
-        exact mul_self_le_mul_self (abs_nonneg _) (hD.bdd _ _))
+  have hI : Integrable (fun ω => ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω) μ :=
+    h.integrable_diffusionSq _
   change μ[_ | _] ω = _
   rw [condExp_of_stronglyMeasurable (sigmaGen_le _ _ hXm) hsm hI]
-  simp only [reindexed, hδloc, Real.coe_toNNReal t ht.le]
-  ring
+  exact (congrFun hsq ω).trans (sq _).symm
 
 end Pointwise
 

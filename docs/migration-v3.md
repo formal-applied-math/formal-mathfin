@@ -503,3 +503,20 @@ A market with unit numéraire is the money market at the rate zero. Results that
 | `Market.IsMoneyMarket.of_numeraire_eq_one` | Removed. State the hypothesis as `M.IsMoneyMarket 0`. |
 | `Market.price_europeanCall_of_numeraire_eq_one`, `Market.price_europeanPut_of_numeraire_eq_one` | `Market.price_europeanCall_of_numeraire_exp` and `Market.price_europeanPut_of_numeraire_exp` at `r = 0`; `simpa using` removes the discount factor. |
 | `Market.IsPricingMeasure.integral_asset_pos` | `Market.IsPricingMeasure.integral_asset_pos_of_numeraire_exp` |
+
+### Gyöngy's theorem and Dupire's formula
+
+The process is given by its Itô differential on any filtration, for a finite family of Brownian
+motions: `GyongyMimicry.IsBoundedItoProcess hB T X β δ` says `dX = β dt + ∑ⱼ δⱼ dBʲ` on `[0, T]`
+with bounded path-continuous coefficients and an integrable `X_0`. It replaces the hypotheses
+`hD : IsAdaptedItoDrift …`, `hXrel` and their companions in `marginal_flow_*`, `gyongy_mimicry_*`
+and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
+
+| Earlier API | Current API |
+|---|---|
+| `GyongyMimicry.BoundedCoeffData`, `constructedCoeffData`, `stronglyMeasurable_X_hXrel` | `GyongyMimicry.IsBoundedItoProcess` |
+| `GyongyMimicry.constructedGenIntegrandExp`, `constructedGenIntegrandExp_coe` | `∫ ω, GyongyMimicry.generatorIntegrand X β δ f' f'' u ω ∂μ` |
+| `GyongyMimicry.continuous_marginal_integrand` | `GyongyMimicry.IsBoundedItoProcess.continuous_integral_generatorIntegrand` |
+| `GyongyMimicry.hitoid_constructed_terminal`, `hitoid_constructed_band` | `GyongyMimicry.IsBoundedItoProcess.integral_comp_eq`, `integral_comp_eq_intervalIntegral` |
+| `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
+| `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |

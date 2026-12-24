@@ -5,93 +5,56 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
-public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
-public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
+public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 public import Mathlib.MeasureTheory.Function.FactorsThrough
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
-public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-! # Gyöngy mimicry — the generator-matching core and the weak forward equation
 
-Bagaria ch. 9 / Thm 9.6 (Gyöngy 1986): for an Itô process `dX_t = β_t dt + δ_t dW_t` with
-bounded adapted `β, δ` and uniformly nondegenerate diffusion (`δ_t² ≥ λ > 0`), the Markov
+Bagaria ch. 9 / Thm 9.6 (Gyöngy 1986): for an Itô process `dX_t = β_t dt + ∑ⱼ δʲ_t dW^j_t` with
+bounded adapted `β, δ` and uniformly nondegenerate diffusion (`∑ⱼ (δʲ_t)² ≥ λ > 0`), the Markov
 diffusion with coefficients
-`a(t, x) = 𝔼[β_t | X_t = x]`, `b²(t, x) = 𝔼[δ_t² | X_t = x]` has the same one-time
+`a(t, x) = 𝔼[β_t | X_t = x]`, `b²(t, x) = 𝔼[∑ⱼ (δʲ_t)² | X_t = x]` has the same one-time
 marginals as `X`. The existence and uniqueness of the mimicking diffusion `Y` (an SDE with
 merely-measurable coefficients, which neither `LipschitzSolution.lean` nor `HolderSolution.lean`
 covers) are not proved; this module proves the generator-matching part of the argument and states
-the mimicry under a flow-uniqueness hypothesis:
+the mimicry under a flow-uniqueness hypothesis.
 
-* the **generator-matching identities** `𝔼[f'(X_t) β_t] = 𝔼[f'(X_t) a_t]` and
-  `𝔼[f''(X_t) δ_t²] = 𝔼[f''(X_t) b²_t]` (tower step + Doob–Dynkin measurability);
-* the **weak forward equation** for the marginal flow of the *constructed* adapted
-  process — the dynamics carried as explicit data (`X t = c + driftPath β t + M t`, `M`
-  pinned to the CLM Itô integral by `hD.ae_eq`, in place of a general Itô-decomposition
-  predicate):
-  * `marginal_flow_weak_equation_constructed` — the `HasDerivAt` form at `t` with
-    `Real.toNNReal t < T`;
-  * `marginal_flow_weak_equation_fn_constructed` — the same with the
-    conditional-expectation coefficients replaced by Borel coefficient functions
-    `â, b̂² : ℝ → ℝ → ℝ` (the Doob–Dynkin upgrade);
-* the **Doob–Dynkin coefficient-function layer** (`exists_driftCoeff_fn`,
-  `exists_diffCoeffSq_fn`) and `gyongy_mimicry_gated` — one-time-marginal mimicry of `X`
-  by a given `Y`, under a flow-uniqueness hypothesis.
+The process is given by its Itô differential (`HasItoDifferential`) on any filtration, for a finite
+family of Brownian motions, with bounded path-continuous coefficients
+(`IsBoundedItoProcess`). Its marginals then satisfy, by Itô's formula in the mean,
 
-This module consumes the adapted integrated Itô–drift identity
-(`ItoDriftConditional.itoDrift_expectation_identity_adapted`), the cross-horizon
-consistency of the CLM integral (`ae_eq_itoProcessCLM_min`,
-`itoProcessCLM_consist`), and the drift-path layer
-(`AdaptedDrift.driftPath` and its measurability/continuity lemmas).
+  `𝔼[f(X_s)] = 𝔼[f(X_0)] + ∫₀ˢ 𝔼[f'(X_u) β_u + ½ f''(X_u) ∑ⱼ (δʲ_u)²] du`
+
+for `f` of class `C²` with bounded `f'`, `f''`, and conditioning on `X_u` replaces the coefficients
+by functions of the state.
 
 ## Main definitions
 
-* `BoundedCoeffData`: processes `X, β, δ` with `|β| ≤ B`, `|δ| ≤ D`, each measurable at every
-  time and continuous in time almost surely; the Itô relation between them is not a field.
+* `IsBoundedItoProcess hB T X β δ`: `dX = β dt + ∑ⱼ δʲ dBʲ` on `[0, T]`, with `β`, `δʲ` bounded,
+  `X`, `β`, `δʲ` measurable at each time with continuous paths, and `X_0` integrable.
 * `sigmaGen`: `σ(X_t)`, the pullback of the Borel σ-algebra along `X t`.
 * `driftCoeff`, `diffCoeffSq`: the Gyöngy coefficients `a_t = 𝔼[β_t | σ(X_t)]` and
-  `b²_t = 𝔼[δ_t² | σ(X_t)]`.
-* `generatorIntegrand`: `f'(X_s) β_s + ½ f''(X_s) δ_s²`, the drift term of Itô's formula for
-  `f(X_s)`.
+  `b²_t = 𝔼[∑ⱼ (δʲ_t)² | σ(X_t)]`.
+* `generatorIntegrand`: `f'(X_s) β_s + ½ f''(X_s) ∑ⱼ (δʲ_s)²`, the drift of `f(X_s)`.
 * `reindexed`: the real-time reindexing `s ↦ X (max s 0)` of an `ℝ≥0`-indexed process.
-* `constructedCoeffData`: the `BoundedCoeffData` instance for the constructed process
-  `X = c + ∫β + M`, reindexed to real time.
-* `constructedGenIntegrandExp`: the expected generator integrand of the constructed process on
-  the real time axis.
 
 ## Main results
 
-Public API (all in namespace `MathFinLib.GyongyMimicry`):
-
-* `tower_identity`, `expectation_beta_eq_a`, `expectation_deltaSq_eq_b2` — the
-  generator-matching identities;
-* `continuous_marginal_integrand` — the derivative/expectation interchange (proved);
-* `continuous_f2_of_contDiff2`, `sigmaGen_le`, `measurable_comp_comap`,
-  `stronglyMeasurable_test`, `measurable_f2_comp`, `integrable_of_bounded`,
-  `generatorIntegrand` — the measure-theory and integrability utilities of the core
-  (`sigmaGen_le` and `stronglyMeasurable_test` are consumed by `MathFinLib.Dupire`);
-* `reindexed`, `stronglyMeasurable_X_hXrel` — the real-time reindexing `t ↦ X_{t⁺}` and
-  the adaptedness lemma behind the constructed instance's measurability field
-  (`reindexed` is consumed by `MathFinLib.Dupire`);
-* `ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` — the `timeMeasure` →
-  `intervalIntegral` bridge;
-* `constructedCoeffData`, `constructedGenIntegrandExp` (+ `_coe`), the integrated drift
-  identities `hitoid_constructed_terminal` / `hitoid_constructed_band`, and the weak
-  forward equation in both forms;
-* `exists_driftCoeff_fn`, `exists_diffCoeffSq_fn`, `marginal_flow_weak_equation_fn_constructed`,
-  `gyongy_mimicry_gated` — the coefficient functions and the mimicry statement; its flow
-  uniqueness hypothesis `hgate` is stated for `MathFinLib.IsWeakForwardFlow`, whose
-  constant-coefficient instance is proved by `MathFinLib.weakForwardUniqueConst`;
-* `gyongy_mimicry_const` — `gyongy_mimicry_gated` at constant coefficients, with `hgate`
-  supplied by `MathFinLib.weakForwardUniqueConst`.
-
-Supporting lemmas (`integrable_testβ`, `integrable_testδsq`, `hasDerivAt_marginal_flow_core`,
-`constructedGenIntegrandExp_eq`, `exists_coeffFn_comp`, `hitoid_constructed_fn_Ioc`,
-`intervalIntegrable_constructed_fn`) are `private`.
+* `tower_identity`, `expectation_beta_eq_a`, `expectation_deltaSq_eq_b2`: the generator-matching
+  identities.
+* `IsBoundedItoProcess.lintegral_runningSup_ne_top`, `IsBoundedItoProcess.integrable`: the maximum
+  of `|X|` on `[0, T]` is integrable.
+* `IsBoundedItoProcess.integral_comp_eq`: the mean of `f(X_s)`, `s ≤ T`.
+* `marginal_flow_weak_equation`, `marginal_flow_weak_equation_fn`: the weak forward equation, as a
+  derivative in `t ∈ (0, T)`, with the conditional expectations and with Borel coefficient
+  functions `â`, `b̂²`.
+* `exists_driftCoeff_fn`, `exists_diffCoeffSq_fn`: the coefficient functions exist (Doob–Dynkin).
+* `gyongy_mimicry_gated`: one-time-marginal mimicry of `X` by a given `Y`, under a
+  flow-uniqueness hypothesis stated for `MathFinLib.IsWeakForwardFlow`.
+* `gyongy_mimicry_const`: the same at constant coefficients, where that hypothesis is
+  `MathFinLib.weakForwardUniqueConst`.
 
 ## Tags
 
@@ -103,45 +66,11 @@ Fokker–Planck, marginal distributions, MSC 60J60, MSC 60H30, MSC 91G20
 
 namespace MathFinLib.GyongyMimicry
 
-open MeasureTheory Filter Topology
-open scoped Interval
-
-
-section Process
-
-/-- Bounded, path-continuous coefficient data; the Itô relation is not a field. A triple of
-processes `X, β, δ` with `|β| ≤ B`, `|δ| ≤ D`, each measurable at every time and continuous in
-time along every path. The dynamics `dX = β dt + δ dW` enter only through the integrated
-Itô-drift hypothesis `hitoid` of `GyongyMimicry.hasDerivAt_marginal_flow_core`, which
-`constructedCoeffData` supplies for the constructed process.
-
-Path continuity is the pointwise input of `GyongyMimicry.continuous_marginal_integrand`,
-which proves the derivative/expectation interchange; it is what makes the weak equation hold
-at every time `t` rather than for almost every `t`. -/
-structure BoundedCoeffData (Ω : Type*) [mΩ : MeasurableSpace Ω] where
-  /-- the state process -/
-  X : ℝ → Ω → ℝ
-  /-- the drift rate process, `|β_t| ≤ B` -/
-  β : ℝ → Ω → ℝ
-  /-- the diffusion coefficient process, `|δ_t| ≤ D` -/
-  δ : ℝ → Ω → ℝ
-  /-- the (constant) bound on the drift rate -/
-  B : ℝ
-  /-- the (constant) bound on the diffusion coefficient -/
-  D : ℝ
-  Bpos : 0 ≤ B
-  Dpos : 0 ≤ D
-  hXmeas : ∀ t, Measurable (X t)
-  hβmeas : ∀ t, Measurable (β t)
-  hδmeas : ∀ t, Measurable (δ t)
-  hβbdd : ∀ t ω, |β t ω| ≤ B
-  hδbdd : ∀ t ω, |δ t ω| ≤ D
-  /- path continuity -/
-  hXcont : ∀ ω, Continuous fun t => X t ω
-  hβcont : ∀ ω, Continuous fun t => β t ω
-  hδcont : ∀ ω, Continuous fun t => δ t ω
-
-end Process
+open MeasureTheory ProbabilityTheory Filter Topology Set
+open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
+open scoped NNReal ENNReal
 
 section Smoothness
 
@@ -199,9 +128,10 @@ equality; all statements below integrate, so the representative is irrelevant.) 
 noncomputable def driftCoeff (μ : Measure Ω) (X β : ℝ → Ω → ℝ) (t : ℝ) : Ω → ℝ :=
   μ[β t | sigmaGen X t]
 
-/-- Gyöngy's squared-diffusion coefficient: `b²_t = 𝔼[δ_t² | σ(X_t)]`. -/
-noncomputable def diffCoeffSq (μ : Measure Ω) (X δ : ℝ → Ω → ℝ) (t : ℝ) : Ω → ℝ :=
-  μ[(fun ω => δ t ω * δ t ω) | sigmaGen X t]
+/-- Gyöngy's squared-diffusion coefficient: `b²_t = 𝔼[∑ⱼ (δʲ_t)² | σ(X_t)]`. -/
+noncomputable def diffCoeffSq {J : Type*} [Fintype J] (μ : Measure Ω) (X : ℝ → Ω → ℝ)
+    (δ : J → ℝ → Ω → ℝ) (t : ℝ) : Ω → ℝ :=
+  μ[fun ω => ∑ j, δ j t ω * δ j t ω | sigmaGen X t]
 
 omit mΩ in
 /-- Elementary Doob–Dynkin half: `f ∘ X` is `σ(X)`-measurable for Borel-measurable `f`.
@@ -249,624 +179,352 @@ end Setup
 
 section Matching
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-
-/-- Integrability of the drift test-product `f'(X_t) · β_t`, from the two bounds. -/
-private theorem integrable_testβ (P : BoundedCoeffData Ω) (t : ℝ) {f' : ℝ → ℝ}
-    (hf'meas : Measurable f') {C : ℝ} (hfbdd : ∀ x, |f' x| ≤ C) :
-    Integrable (fun ω => f' (P.X t ω) * P.β t ω) μ := by
-  refine integrable_of_bounded ((hf'meas.comp (P.hXmeas t)).mul (P.hβmeas t)) (C * P.B)
-    (fun ω => ?_)
-  rw [abs_mul]
-  calc |f' (P.X t ω)| * |P.β t ω|
-      ≤ C * |P.β t ω| := mul_le_mul_of_nonneg_right (hfbdd _) (abs_nonneg _)
-    _ ≤ C * P.B := mul_le_mul_of_nonneg_left (P.hβbdd t ω)
-        (le_trans (abs_nonneg _) (hfbdd 0))
-
-/-- Integrability of the diffusion test-product `f''(X_t) · δ_t²`, from the two bounds. -/
-private theorem integrable_testδsq (P : BoundedCoeffData Ω) (t : ℝ) {f'' : ℝ → ℝ}
-    (hf''meas : Measurable f'') {C : ℝ} (hfbdd : ∀ x, |f'' x| ≤ C) :
-    Integrable (fun ω => f'' (P.X t ω) * (P.δ t ω * P.δ t ω)) μ := by
-  refine integrable_of_bounded
-    ((hf''meas.comp (P.hXmeas t)).mul ((P.hδmeas t).mul (P.hδmeas t))) (C * (P.D * P.D))
-    (fun ω => ?_)
-  rw [abs_mul, abs_mul]
-  have hC0 : 0 ≤ C := le_trans (abs_nonneg _) (hfbdd 0)
-  calc |f'' (P.X t ω)| * (|P.δ t ω| * |P.δ t ω|)
-      ≤ C * (|P.δ t ω| * |P.δ t ω|) :=
-        mul_le_mul_of_nonneg_right (hfbdd (P.X t ω))
-          (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-    _ ≤ C * (P.D * P.D) :=
-        mul_le_mul_of_nonneg_left
-          (calc |P.δ t ω| * |P.δ t ω| ≤ P.D * |P.δ t ω| :=
-              mul_le_mul_of_nonneg_right (P.hδbdd t ω) (abs_nonneg _)
-            _ ≤ P.D * P.D := mul_le_mul_of_nonneg_left (P.hδbdd t ω) P.Dpos) hC0
+variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  [Fintype J]
 
 /-- **Generator matching, drift** (Bagaria ch. 9 / Thm 9.6, first tower step):
 `𝔼[f'(X_t) · β_t] = 𝔼[f'(X_t) · a_t]` — `f'(X_t)` is a function of `X_t` alone, so it
 passes through the conditional expectation as a constant. -/
-theorem expectation_beta_eq_a (P : BoundedCoeffData Ω) (t : ℝ) {f' : ℝ → ℝ}
-    (hf'meas : Measurable f') {C : ℝ} (hfbdd : ∀ x, |f' x| ≤ C) :
-    ∫ ω, f' (P.X t ω) * P.β t ω ∂μ = ∫ ω, f' (P.X t ω) * driftCoeff μ P.X P.β t ω ∂μ :=
-  tower_identity (sigmaGen_le P.X t (P.hXmeas t))
-    (stronglyMeasurable_test P.X t hf'meas)
-    (integrable_testβ P t hf'meas hfbdd)
-    (integrable_of_bounded (P.hβmeas t) P.B (P.hβbdd t))
+theorem expectation_beta_eq_a {X β : ℝ → Ω → ℝ} (t : ℝ) (hX : Measurable (X t))
+    (hβ : Integrable (β t) μ) {f' : ℝ → ℝ} (hf' : Measurable f') {C : ℝ} (hC : ∀ x, |f' x| ≤ C) :
+    ∫ ω, f' (X t ω) * β t ω ∂μ = ∫ ω, f' (X t ω) * driftCoeff μ X β t ω ∂μ :=
+  tower_identity (sigmaGen_le X t hX) (stronglyMeasurable_test X t hf')
+    (hβ.bdd_mul (hf'.comp hX).aestronglyMeasurable (ae_of_all _ fun _ => hC _)) hβ
 
 /-- **Generator matching, diffusion** (Bagaria ch. 9 / Thm 9.6, second tower step):
-`𝔼[f''(X_t) · δ_t²] = 𝔼[f''(X_t) · b²_t]`. -/
-theorem expectation_deltaSq_eq_b2 (P : BoundedCoeffData Ω) (t : ℝ) {f'' : ℝ → ℝ}
-    (hf''meas : Measurable f'') {C : ℝ} (hfbdd : ∀ x, |f'' x| ≤ C) :
-    ∫ ω, f'' (P.X t ω) * (P.δ t ω * P.δ t ω) ∂μ
-      = ∫ ω, f'' (P.X t ω) * diffCoeffSq μ P.X P.δ t ω ∂μ :=
-  tower_identity (sigmaGen_le P.X t (P.hXmeas t))
-    (stronglyMeasurable_test P.X t hf''meas)
-    (integrable_testδsq P t hf''meas hfbdd)
-    (integrable_of_bounded ((P.hδmeas t).mul (P.hδmeas t)) (P.D * P.D) (fun ω => by
-      rw [abs_mul]
-      calc |P.δ t ω| * |P.δ t ω| ≤ P.D * |P.δ t ω| :=
-          mul_le_mul_of_nonneg_right (P.hδbdd t ω) (abs_nonneg _)
-        _ ≤ P.D * P.D := mul_le_mul_of_nonneg_left (P.hδbdd t ω) P.Dpos))
+`𝔼[f''(X_t) · ∑ⱼ (δʲ_t)²] = 𝔼[f''(X_t) · b²_t]`. -/
+theorem expectation_deltaSq_eq_b2 {X : ℝ → Ω → ℝ} {δ : J → ℝ → Ω → ℝ} (t : ℝ)
+    (hX : Measurable (X t)) (hδ : Integrable (fun ω => ∑ j, δ j t ω * δ j t ω) μ) {f'' : ℝ → ℝ}
+    (hf'' : Measurable f'') {C : ℝ} (hC : ∀ x, |f'' x| ≤ C) :
+    ∫ ω, f'' (X t ω) * ∑ j, δ j t ω * δ j t ω ∂μ
+      = ∫ ω, f'' (X t ω) * diffCoeffSq μ X δ t ω ∂μ :=
+  tower_identity (sigmaGen_le X t hX) (stronglyMeasurable_test X t hf'')
+    (hδ.bdd_mul (hf''.comp hX).aestronglyMeasurable (ae_of_all _ fun _ => hC _)) hδ
 
 end Matching
 
-section Flow
+section Process
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
 
-/-- The generator integrand along `X` for the test function `f`: at time `s` this is
-`f'(X_s) β_s + ½ f''(X_s) δ_s²` — the drift term of Itô's formula for `f(X_s)`. -/
-noncomputable def generatorIntegrand (X β δ : ℝ → Ω → ℝ) (f' f'' : ℝ → ℝ) (s : ℝ) : Ω → ℝ :=
-  fun ω => f' (X s ω) * β s ω + 1 / 2 * (f'' (X s ω) * (δ s ω * δ s ω))
+/-- **An Itô process with bounded coefficients**: `dX = β dt + ∑ⱼ δʲ dBʲ` on `[0, T]`, with `β`
+and the `δʲ` bounded, `X`, `β`, `δʲ` measurable at each time with continuous paths, and `X_0`
+integrable. The filtration is any one for which `B` is a Brownian family. -/
+structure IsBoundedItoProcess (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (X β : ℝ≥0 → Ω → ℝ)
+    (δ : J → ℝ≥0 → Ω → ℝ) : Prop where
+  ito : HasItoDifferential hB T X β δ
+  continuous_noise : ∀ j ω, Continuous fun t => B j t ω
+  measurable_state : ∀ t, Measurable (X t)
+  continuous_state : ∀ ω, Continuous fun t => X t ω
+  integrable_init : Integrable (X 0) μ
+  measurable_drift : ∀ t, Measurable (β t)
+  continuous_drift : ∀ ω, Continuous fun t => β t ω
+  bdd_drift : ∃ C, ∀ t ω, |β t ω| ≤ C
+  measurable_diffusion : ∀ j t, Measurable (δ j t)
+  continuous_diffusion : ∀ j ω, Continuous fun t => δ j t ω
+  bdd_diffusion : ∃ C, ∀ j t ω, |δ j t ω| ≤ C
 
-/-- **Continuity of the expectation of the generator integrand** (the DCT interchange,
-*proved* from the structure's own data rather than hypothesized): the map
-`s ↦ ∫ ω, generatorIntegrand X β δ f' f'' s ω ∂μ` is continuous on `ℝ`.
-
-Proof: pointwise in `ω`, `s ↦ generatorIntegrand … s ω` is continuous (path continuity of
-`X, β, δ` — structure fields — composed with the continuous `f', f''`); it is dominated by
-the constant `C₁·B + ½·C₂·D²` (integrable under the probability `μ`); every slice is
-measurable. The filter-form dominated convergence theorem for integrals
-(`MeasureTheory.tendsto_integral_filter_of_dominated_convergence`, index filter `𝓝 t`,
-countably generated because `ℝ` is first-countable) then gives continuity at every `t` —
-no sequential bridging needed. -/
-theorem continuous_marginal_integrand (P : BoundedCoeffData Ω) {f' f'' : ℝ → ℝ}
-    (hf'cont : Continuous f') (hf''cont : Continuous f'')
-    {C1 C2 : ℝ} (hf'bd : ∀ x, |f' x| ≤ C1) (hf''bd : ∀ x, |f'' x| ≤ C2) :
-    Continuous (fun s => ∫ ω, generatorIntegrand P.X P.β P.δ f' f'' s ω ∂μ) := by
-  have hf'meas : Measurable f' := hf'cont.measurable
-  have hf''meas : Measurable f'' := hf''cont.measurable
-  -- (a) pointwise continuity of the integrand in `s`
-  have hpoint : ∀ ω : Ω, Continuous (fun s => generatorIntegrand P.X P.β P.δ f' f'' s ω) := by
-    intro ω
-    have hXc : Continuous (fun s => P.X s ω) := P.hXcont ω
-    have hβc : Continuous (fun s => P.β s ω) := P.hβcont ω
-    have hδc : Continuous (fun s => P.δ s ω) := P.hδcont ω
-    have hterm1 : Continuous (fun s => f' (P.X s ω) * P.β s ω) :=
-      (hf'cont.comp' hXc).mul hβc
-    have hterm2 : Continuous (fun s => f'' (P.X s ω) * (P.δ s ω * P.δ s ω)) :=
-      (hf''cont.comp' hXc).mul (hδc.mul hδc)
-    exact hterm1.add (hterm2.const_mul (1 / 2))
-  -- (b) the dominating bound `C₁·B + ½·C₂·D²`
-  have hbdd : ∀ (s : ℝ) (ω : Ω),
-      |generatorIntegrand P.X P.β P.δ f' f'' s ω| ≤ C1 * P.B + 1 / 2 * (C2 * (P.D * P.D)) := by
-    intro s ω
-    simp only [generatorIntegrand]
-    have hC1 : 0 ≤ C1 := le_trans (abs_nonneg _) (hf'bd 0)
-    have hC2 : 0 ≤ C2 := le_trans (abs_nonneg _) (hf''bd 0)
-    have hβ : |f' (P.X s ω)| * |P.β s ω| ≤ C1 * P.B := by
-      calc |f' (P.X s ω)| * |P.β s ω| ≤ C1 * |P.β s ω| :=
-            mul_le_mul_of_nonneg_right (hf'bd _) (abs_nonneg _)
-        _ ≤ C1 * P.B := mul_le_mul_of_nonneg_left (P.hβbdd s ω) hC1
-    have hδ : |f'' (P.X s ω)| * (|P.δ s ω| * |P.δ s ω|) ≤ C2 * (P.D * P.D) := by
-      calc |f'' (P.X s ω)| * (|P.δ s ω| * |P.δ s ω|)
-          ≤ C2 * (|P.δ s ω| * |P.δ s ω|) :=
-            mul_le_mul_of_nonneg_right (hf''bd _)
-              (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-        _ ≤ C2 * (P.D * P.D) :=
-            mul_le_mul_of_nonneg_left
-              (calc |P.δ s ω| * |P.δ s ω| ≤ P.D * |P.δ s ω| :=
-                    mul_le_mul_of_nonneg_right (P.hδbdd s ω) (abs_nonneg _)
-                _ ≤ P.D * P.D := mul_le_mul_of_nonneg_left (P.hδbdd s ω) P.Dpos) hC2
-    have hterm1 : |f' (P.X s ω) * P.β s ω| ≤ C1 * P.B := by
-      rw [abs_mul]; exact hβ
-    have hterm2 : |1 / 2 * (f'' (P.X s ω) * (P.δ s ω * P.δ s ω))|
-        ≤ 1 / 2 * (C2 * (P.D * P.D)) := by
-      have habseq : |1 / 2 * (f'' (P.X s ω) * (P.δ s ω * P.δ s ω))|
-          = (1 : ℝ) / 2 * (|f'' (P.X s ω)| * (|P.δ s ω| * |P.δ s ω|)) := by
-        rw [abs_mul, abs_mul, abs_mul, abs_of_pos (show (0 : ℝ) < 1 / 2 by norm_num)]
-      rw [habseq]
-      exact mul_le_mul_of_nonneg_left hδ (show (0 : ℝ) ≤ 1 / 2 by norm_num)
-    calc |f' (P.X s ω) * P.β s ω + 1 / 2 * (f'' (P.X s ω) * (P.δ s ω * P.δ s ω))|
-        ≤ |f' (P.X s ω) * P.β s ω| + |1 / 2 * (f'' (P.X s ω) * (P.δ s ω * P.δ s ω))| := by
-          simpa only [Real.norm_eq_abs] using
-            norm_add_le (f' (P.X s ω) * P.β s ω)
-              (1 / 2 * (f'' (P.X s ω) * (P.δ s ω * P.δ s ω)))
-      _ ≤ C1 * P.B + 1 / 2 * (C2 * (P.D * P.D)) := add_le_add hterm1 hterm2
-  -- measurability of every slice
-  have hmeas : ∀ s : ℝ, Measurable (generatorIntegrand P.X P.β P.δ f' f'' s) := by
-    intro s
-    have hEq : generatorIntegrand P.X P.β P.δ f' f'' s
-        = fun ω => f' (P.X s ω) * P.β s ω + 1 / 2 * (f'' (P.X s ω) * (P.δ s ω * P.δ s ω)) :=
-      rfl
-    rw [hEq]
-    exact ((hf'meas.comp (P.hXmeas s)).mul (P.hβmeas s)).add
-      (((hf''meas.comp (P.hXmeas s)).mul ((P.hδmeas s).mul (P.hδmeas s))).const_mul (1 / 2))
-  -- (c) dominated convergence at the filter `𝓝 t`, for each `t`
-  refine continuous_iff_continuousAt.2 fun t => ?_
-  exact MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-    (l := (𝓝 t : Filter ℝ))
-    (F := fun (s : ℝ) (ω : Ω) => generatorIntegrand P.X P.β P.δ f' f'' s ω)
-    (f := fun (ω : Ω) => generatorIntegrand P.X P.β P.δ f' f'' t ω)
-    (bound := fun (_ : Ω) => C1 * P.B + 1 / 2 * (C2 * (P.D * P.D)))
-    (hF_meas := Eventually.of_forall fun s => (hmeas s).aestronglyMeasurable)
-    (h_bound := Eventually.of_forall fun s =>
-      Eventually.of_forall fun ω => by simpa only [Real.norm_eq_abs] using hbdd s ω)
-    (bound_integrable := integrable_const _)
-    (h_lim := Eventually.of_forall fun ω => (hpoint ω).continuousAt)
-
-/-- The engine behind the constructed marginal-flow weak equations
-(`GyongyMimicry.marginal_flow_weak_equation_constructed` and
-`GyongyMimicry.marginal_flow_weak_equation_fn_constructed`), in the *band* form:
-the integrated Itô-drift identity is consumed only through the filter equality `=ᶠ[𝓝 t]`,
-so it suffices that it hold on an open band `Ioo 0 T` around `t` — exactly the shape in
-which the constructed instance supplies it (see the `Constructed` section).
-
-The two facts that could have been carried as hypotheses — measurability of `f''` and
-continuity of `u` — appear here only as derived `have`s:
-* `hf''meas` — from `h2 : ContDiff ℝ 2 f` plus the `HasDerivAt` chain, via
-  `GyongyMimicry.continuous_f2_of_contDiff2` and `Continuous.measurable`;
-* `hucont` — from `GyongyMimicry.continuous_marginal_integrand` (DCT interchange), fed by the
-  path-continuity fields of `BoundedCoeffData` and the derivative bounds. -/
-private theorem hasDerivAt_marginal_flow_core (P : BoundedCoeffData Ω) {f f' f'' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    (h2 : ContDiff ℝ 2 f)
-    {C1 C2 : ℝ} (hf'bd : ∀ x, |f' x| ≤ C1) (hf''bd : ∀ x, |f'' x| ≤ C2)
-    (u : ℝ → ℝ)
-    (hu : ∀ s, u s = ∫ ω, generatorIntegrand P.X P.β P.δ f' f'' s ω ∂μ)
-    {T : ℝ}
-    (hitoid : ∀ s ∈ Set.Ioo 0 T, ∫ ω, f (P.X s ω) ∂μ
-      = ∫ ω, f (P.X 0 ω) ∂μ + ∫ x in (0)..s, u x)
-    (t : ℝ) (ht0 : 0 < t) (htT : t < T) :
-    HasDerivAt (fun s => ∫ ω, f (P.X s ω) ∂μ)
-      (∫ ω, f' (P.X t ω) * driftCoeff μ P.X P.β t ω ∂μ
-        + 1 / 2 * ∫ ω, f'' (P.X t ω) * diffCoeffSq μ P.X P.δ t ω ∂μ) t := by
-  -- measurability of `f''` and continuity of `u` are derived below, not assumed
-  have hf'diff : Differentiable ℝ f' := fun x => (hf' x).differentiableAt
-  have hf'meas : Measurable f' := hf'diff.continuous.measurable
-  have hf''cont : Continuous f'' := continuous_f2_of_contDiff2 h2 hf hf'
-  have hf''meas : Measurable f'' := hf''cont.measurable
-  have hucont : Continuous u := by
-    rw [show u = (fun s => ∫ ω, generatorIntegrand P.X P.β P.δ f' f'' s ω ∂μ) from funext hu]
-    exact continuous_marginal_integrand P hf'diff.continuous hf''cont hf'bd hf''bd
-  -- FTC-1 on the integrated drift identity: it differentiates to the generator integrand
-  have hint : HasDerivAt (fun s => ∫ x in (0)..s, u x) (u t) t :=
-    intervalIntegral.integral_hasDerivAt_right (hucont.intervalIntegrable 0 t)
-      (hucont.stronglyMeasurableAtFilter volume (𝓝 t)) hucont.continuousAt
-  have key := hint.add_const (∫ ω, f (P.X 0 ω) ∂μ)
-  -- the identity is consumed only through `=ᶠ[𝓝 t]`: an open band around `t` suffices
-  have heq : (fun s => ∫ ω, f (P.X s ω) ∂μ)
-      =ᶠ[𝓝 t] (fun s => (∫ x in (0)..s, u x) + ∫ ω, f (P.X 0 ω) ∂μ) := by
-    filter_upwards [Ioo_mem_nhds ht0 htT] with s hs
-    show ∫ ω, f (P.X s ω) ∂μ = (∫ x in (0)..s, u x) + ∫ ω, f (P.X 0 ω) ∂μ
-    rw [add_comm]
-    exact hitoid s hs
-  have hmain := key.congr_of_eventuallyEq heq
-  rw [hu t] at hmain
-  simp only [generatorIntegrand] at hmain
-  have h2' : Integrable (fun ω => 1 / 2 * (f'' (P.X t ω) * (P.δ t ω * P.δ t ω))) μ :=
-    (integrable_testδsq P t hf''meas hf''bd).const_mul (1 / 2)
-  rw [integral_add (integrable_testβ P t hf'meas hf'bd) h2',
-    integral_const_mul,
-    expectation_beta_eq_a P t hf'meas hf'bd,
-    expectation_deltaSq_eq_b2 P t hf''meas hf''bd] at hmain
-  exact hmain
-
-end Flow
-
-section Constructed
-
-open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral
-open scoped NNReal ENNReal
-
-/-! ### The constructed instance and its `hitoid`
-
-The concrete instantiation of `BoundedCoeffData` from the adapted integrated Itô-drift
-identity `ItoDriftConditional.itoDrift_expectation_identity_adapted`, for which the
-`hitoid` hypothesis of the marginal-flow core is proved below: `X t = c + ∫₀ᵗ β + M t`
-(`AdaptedDrift.driftPath`-form; `β, δ`
-bounded adapted path-continuous; `M` an adapted version of the CLM Itô integral of `δ` on
-`[0, T]`; `X` path-continuous), reindexed to the real time axis by `t ↦ X_{t⁺}`
-(`Real.toNNReal`).
-
-* `constructedCoeffData` — the abstract structure's fields, all derived.
-* `constructedGenIntegrandExp` — the generator integrand on the real time axis,
-  `u x = 𝔼[f'(X_{x⁺})·β_{x⁺}] + ½·𝔼[f''(X_{x⁺})·δ²_{x⁺}]`.
-* `hitoid_constructed_terminal` — the weakened `hitoid` at the horizon `↑T`, with no
-  hypotheses beyond the assembly's own.
-* `hitoid_constructed_band` — the `hitoid` on the open band `(0, ↑T)`, the form the
-  marginal-flow engine consumes; the horizon consistency of the CLM integral is available
-  (`itoProcessCLM_consist`/`ae_eq_itoProcessCLM_min`), so only the same horizon-`T` pinning
-  `hD.ae_eq` as the terminal identity is needed.
-* `marginal_flow_weak_equation_constructed` — **the generator-matching core of Bagaria
-  ch. 9 / Thm 9.6 for the constructed process**: on `(0, ↑T)` the marginal flow solves the
-  weak forward equation generated by the Gyöngy coefficients of the reindexed process. -/
+/-- The drift of `f(X)`: `f'(X_s) β_s + ½ f''(X_s) ∑ⱼ (δʲ_s)²`. -/
+noncomputable def generatorIntegrand (X β : ℝ≥0 → Ω → ℝ) (δ : J → ℝ≥0 → Ω → ℝ) (f' f'' : ℝ → ℝ)
+    (s : ℝ≥0) (ω : Ω) : ℝ :=
+  f' (X s ω) * β s ω + 1 / 2 * (f'' (X s ω) * ∑ j, δ j s ω * δ j s ω)
 
 /-- The real-time reindexing of an `ℝ≥0`-indexed process: negative real times are
-identified with `0` (`X_{t⁺} = X_{max t 0}`). This is the concrete `ℝ`-indexed face of
-the constructed process — and the process of the `BoundedCoeffData` instance below. -/
+identified with `0` (`X_{t⁺} = X_{max t 0}`). -/
 abbrev reindexed {Ω : Type*} (X : ℝ≥0 → Ω → ℝ) (s : ℝ) (ω : Ω) : ℝ := X (Real.toNNReal s) ω
 
-/-- The constructed process is adapted (`AdaptedDrift.stronglyMeasurable_driftPath` + `hMadap`
-through the decomposition `hXrel`). -/
-theorem stronglyMeasurable_X_hXrel
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hBmeas : ∀ t, Measurable (B t))
-    {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {M : ℝ≥0 → Ω → ℝ}
-    (hMadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (M t))
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    (t : ℝ≥0) : StronglyMeasurable[natFiltration hBmeas t] (X t) := by
-  rw [hXrel t]
-  exact (((AdaptedDrift.stronglyMeasurable_driftPath hBmeas hβadap hβcont hβbdd
-  t).measurable.const_add c).add
-    (hMadap t).measurable).stronglyMeasurable
+namespace IsBoundedItoProcess
 
-/-- **The concrete `BoundedCoeffData` instance**: the abstract
-ℝ-indexed structure of this file, instantiated from the constructed process `X = c + ∫β + M`
-by real-time reindexing `t ↦ t⁺` and the natural Brownian filtration
-`𝓕_s = 𝓕ᴮ_{s⁺}`. Every field is *derived*: measurability of `X` from
-`GyongyMimicry.stronglyMeasurable_X_hXrel` (the decomposition +
-`AdaptedDrift.stronglyMeasurable_driftPath`), path continuity from the assembly's
-path-continuity hypotheses composed with `continuous_real_toNNReal`, and the coefficient
-bounds from the assembly's (with `B = |Db|`, `D = |Dd|`). -/
-noncomputable def constructedCoeffData
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hBmeas : ∀ t, Measurable (B t))
-    {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} (hδ : ItoDriftConditional.IsAdaptedIntegrand hBmeas δ Dd)
-    {M : ℝ≥0 → Ω → ℝ}
-    (hMadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (M t))
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω) :
-    BoundedCoeffData Ω where
-  X := reindexed X
-  β := reindexed β
-  δ := reindexed δ
-  B := |Db|
-  D := |Dd|
-  Bpos := abs_nonneg Db
-  Dpos := abs_nonneg Dd
-  hXmeas := fun s ↦
-    (stronglyMeasurable_X_hXrel hBmeas hβadap hβcont hβbdd hMadap c hXrel
-      (Real.toNNReal s)).measurable.mono ((natFiltration hBmeas).le (Real.toNNReal s)) le_rfl
-  hβmeas := fun s ↦
-    (hβadap (Real.toNNReal s)).measurable.mono
-      ((natFiltration hBmeas).le (Real.toNNReal s)) le_rfl
-  hδmeas := fun s ↦
-    (hδ.adapted (Real.toNNReal s)).measurable.mono
-      ((natFiltration hBmeas).le (Real.toNNReal s)) le_rfl
-  hβbdd := fun s ω ↦ (hβbdd (Real.toNNReal s) ω).trans (le_abs_self Db)
-  hδbdd := fun s ω ↦ (hδ.bdd (Real.toNNReal s) ω).trans (le_abs_self Dd)
-  hXcont := fun ω ↦ (hXcont ω).comp continuous_real_toNNReal
-  hβcont := fun ω ↦ (hβcont ω).comp continuous_real_toNNReal
-  hδcont := fun ω ↦ (hδ.continuous ω).comp continuous_real_toNNReal
+variable {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+  (h : IsBoundedItoProcess hB T X β δ) {f f' f'' : ℝ → ℝ} {C1 C2 : ℝ}
+include h
 
-/-- **The generator integrand of the constructed process, on the real time axis**
-(the `u` of the marginal-flow machinery): at real
-time `x` this is
+/-- The squared diffusion coefficient is bounded. -/
+theorem bdd_diffusionSq : ∃ C, ∀ t ω, |∑ j, δ j t ω * δ j t ω| ≤ C := by
+  obtain ⟨C, hC⟩ := h.bdd_diffusion
+  refine ⟨∑ _j : J, C * C, fun t ω => (Finset.abs_sum_le_sum_abs _ _).trans
+    (Finset.sum_le_sum fun j _ => ?_)⟩
+  rw [abs_mul]
+  exact mul_self_le_mul_self (abs_nonneg _) (hC j t ω)
 
-  `u x = 𝔼[f'(X_{x⁺})·β_{x⁺}] + ½·𝔼[f''(X_{x⁺})·δ²_{x⁺}]`,
+/-- The drift coefficient is integrable at each time. -/
+theorem integrable_drift (t : ℝ≥0) : Integrable (β t) μ := by
+  obtain ⟨C, hC⟩ := h.bdd_drift
+  exact .of_bound (h.measurable_drift t).aestronglyMeasurable C (ae_of_all _ fun ω => hC t ω)
 
-exactly the assembly's integrated integrand
-(`ItoDriftConditional.itoDrift_expectation_identity_adapted`'s `timeMeasure` integrand) read
-on the real axis. -/
-noncomputable def constructedGenIntegrandExp {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (μ : Measure Ω) (X β δ : ℝ≥0 → Ω → ℝ) (f' f'' : ℝ → ℝ) (x : ℝ) : ℝ :=
-  (∫ ω, f' (reindexed X x ω) * reindexed β x ω ∂μ)
-    + (1 / 2) * (∫ ω, f'' (reindexed X x ω) * (reindexed δ x ω * reindexed δ x ω) ∂μ)
+/-- The squared diffusion coefficient is integrable at each time. -/
+theorem integrable_diffusionSq (t : ℝ≥0) :
+    Integrable (fun ω => ∑ j, δ j t ω * δ j t ω) μ := by
+  obtain ⟨C, hC⟩ := h.bdd_diffusionSq
+  exact .of_bound (Finset.measurable_fun_sum _ fun j _ =>
+    (h.measurable_diffusion j t).mul (h.measurable_diffusion j t)).aestronglyMeasurable C
+    (ae_of_all _ fun ω => hC t ω)
 
-/-- At `ℝ≥0` times the real-axis integrand reads the assembly's integrand verbatim. -/
-theorem constructedGenIntegrandExp_coe {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    (μ : Measure Ω) (X β δ : ℝ≥0 → Ω → ℝ) (f' f'' : ℝ → ℝ) (t : ℝ≥0) :
-    constructedGenIntegrandExp μ X β δ f' f'' ↑t
-      = (∫ ω, f' (X t ω) * β t ω ∂μ)
-        + (1 / 2) * (∫ ω, f'' (X t ω) * (δ t ω * δ t ω) ∂μ) := by
-  simp [constructedGenIntegrandExp, reindexed, Real.toNNReal_coe]
+theorem exists_abs_generatorIntegrand_le (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) :
+    ∃ C, ∀ s ω, |generatorIntegrand X β δ f' f'' s ω| ≤ C := by
+  obtain ⟨Cβ, hβ⟩ := h.bdd_drift
+  obtain ⟨Cδ, hδ⟩ := h.bdd_diffusionSq
+  refine ⟨C1 * Cβ + 1 / 2 * (C2 * Cδ), fun s ω => (abs_add_le _ _).trans (add_le_add ?_ ?_)⟩
+  · rw [abs_mul]
+    exact mul_le_mul (hg1 _) (hβ s ω) (abs_nonneg _) ((abs_nonneg _).trans (hg1 0))
+  · rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul (hg2 _) (hδ s ω) (abs_nonneg _) ((abs_nonneg _).trans (hg2 0))) (by norm_num)
 
-/-- The bridge to the instance's `generatorIntegrand` expectation — exactly the `hu`
-hypothesis of the marginal-flow engine for `u := constructedGenIntegrandExp`. -/
-private theorem constructedGenIntegrandExp_eq
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
-    {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} (hδ : ItoDriftConditional.IsAdaptedIntegrand hBmeas δ Dd)
-    {M : ℝ≥0 → Ω → ℝ}
-    (hMadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (M t))
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {f f' f'' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    (h2 : ContDiff ℝ 2 f)
-    {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
-    (x : ℝ) :
-    constructedGenIntegrandExp μ X β δ f' f'' x
-      = ∫ ω, generatorIntegrand (reindexed X) (reindexed β) (reindexed δ) f' f'' x ω ∂μ := by
-  -- measurability of the factors (the instance's data, rederived pointwise)
-  have hf'diff : Differentiable ℝ f' := fun x => (hf' x).differentiableAt
-  have hf'meas : Measurable f' := hf'diff.continuous.measurable
-  have hf''cont : Continuous f'' := continuous_f2_of_contDiff2 h2 hf hf'
-  have hf''meas : Measurable f'' := hf''cont.measurable
-  have hXmeas : ∀ t : ℝ≥0, Measurable (X t) := fun t ↦
-    (stronglyMeasurable_X_hXrel hBmeas hβadap hβcont hβbdd hMadap c hXrel t).measurable.mono
-      ((natFiltration hBmeas).le t) le_rfl
-  have hβmeas : ∀ t : ℝ≥0, Measurable (β t) := fun t ↦
-    (hβadap t).measurable.mono ((natFiltration hBmeas).le t) le_rfl
-  have hδmeas : ∀ t : ℝ≥0, Measurable (δ t) := fun t ↦
-    (hδ.adapted t).measurable.mono ((natFiltration hBmeas).le t) le_rfl
-  have hC1 : 0 ≤ C1 := le_trans (abs_nonneg _) (hg1 0)
-  have hC2 : 0 ≤ C2 := le_trans (abs_nonneg _) (hg2 0)
-  have h1 : Integrable (fun ω => f' (reindexed X x ω) * reindexed β x ω) μ :=
-    integrable_of_bounded ((hf'meas.comp (hXmeas _)).mul (hβmeas _)) (C1 * |Db|)
-      (fun ω => by
-        rw [abs_mul]
-        calc |f' (reindexed X x ω)| * |reindexed β x ω|
-            ≤ C1 * |reindexed β x ω| := mul_le_mul_of_nonneg_right (hg1 _) (abs_nonneg _)
-          _ ≤ C1 * |Db| := mul_le_mul_of_nonneg_left
-              ((hβbdd (Real.toNNReal x) ω).trans (le_abs_self Db)) hC1)
-  have h2i : Integrable (fun ω => f'' (reindexed X x ω)
-      * (reindexed δ x ω * reindexed δ x ω)) μ :=
-    integrable_of_bounded
-      ((hf''meas.comp (hXmeas _)).mul ((hδmeas _).mul (hδmeas _))) (C2 * (|Dd| * |Dd|))
-      (fun ω => by
-        rw [abs_mul, abs_mul]
-        calc |f'' (reindexed X x ω)| * (|reindexed δ x ω| * |reindexed δ x ω|)
-            ≤ C2 * (|reindexed δ x ω| * |reindexed δ x ω|) :=
-              mul_le_mul_of_nonneg_right (hg2 _)
-                (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-          _ ≤ C2 * (|Dd| * |Dd|) :=
-              mul_le_mul_of_nonneg_left
-                (calc |reindexed δ x ω| * |reindexed δ x ω|
-                      ≤ |Dd| * |reindexed δ x ω| :=
-                          mul_le_mul_of_nonneg_right
-                            ((hδ.bdd (Real.toNNReal x) ω).trans (le_abs_self Dd))
-                            (abs_nonneg _)
-                    _ ≤ |Dd| * |Dd| :=
-                          mul_le_mul_of_nonneg_left
-                            ((hδ.bdd (Real.toNNReal x) ω).trans (le_abs_self Dd))
-                            (abs_nonneg Dd)) hC2)
-  change (∫ ω, f' (reindexed X x ω) * reindexed β x ω ∂μ)
-    + (1 / 2) * (∫ ω, f'' (reindexed X x ω) * (reindexed δ x ω * reindexed δ x ω) ∂μ)
-    = ∫ ω, (f' (reindexed X x ω) * reindexed β x ω
-        + 1 / 2 * (f'' (reindexed X x ω) * (reindexed δ x ω * reindexed δ x ω))) ∂μ
-  rw [integral_add h1 (h2i.const_mul (1 / 2)), integral_const_mul]
+theorem measurable_generatorIntegrand (hf' : Measurable f') (hf'' : Measurable f'') (s : ℝ≥0) :
+    Measurable (generatorIntegrand X β δ f' f'' s) :=
+  ((hf'.comp (h.measurable_state s)).mul (h.measurable_drift s)).add
+    (((hf''.comp (h.measurable_state s)).mul (Finset.measurable_fun_sum _ fun j _ =>
+      (h.measurable_diffusion j s).mul (h.measurable_diffusion j s))).const_mul _)
 
-/-- **Terminal form of `hitoid` for the constructed instance, at the horizon**: the
-integrated Itô–drift identity `ItoDriftConditional.itoDrift_expectation_identity_adapted`,
-transferred to the interval-integral form, for the constructed process and its generator
-integrand.
-No hypotheses beyond the assembly's own. -/
-theorem hitoid_constructed_terminal
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {f f' f'' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    {f''' : ℝ → ℝ} (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
-    {C1 C2 C3 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
-    (hg3 : ∀ x, |f''' x| ≤ C3) :
-    ∫ ω, f (X T ω) ∂μ
-      = ∫ ω, f (X (0:ℝ≥0) ω) ∂μ
-        + ∫ x in (0)..(T:ℝ), constructedGenIntegrandExp μ X β δ f' f'' x := by
-  have hident := ItoDriftConditional.itoDrift_expectation_identity_adapted hB hBmeas hD hβadap
-    hβcont hβbdd c (Eventually.of_forall hXcont) hXrel
-    hf hf' hf'' hg1 hg2 hg3
-  rw [hident, ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval]
-  rfl
+theorem continuous_generatorIntegrand (hf' : Continuous f') (hf'' : Continuous f'') (ω : Ω) :
+    Continuous fun s => generatorIntegrand X β δ f' f'' s ω :=
+  ((hf'.comp (h.continuous_state ω)).mul (h.continuous_drift ω)).add
+    (((hf''.comp (h.continuous_state ω)).mul (continuous_finsetSum _ fun j _ =>
+      (h.continuous_diffusion j ω).mul (h.continuous_diffusion j ω))).const_mul _)
 
-/-- **Band form of `hitoid` on the open band `(0, ↑T)`**, the form the marginal-flow core
-consumes (`=ᶠ[𝓝 t]` for `t` in the band), proved from the horizon-`T` pinning `hD.ae_eq` alone.
-That the same `M` represents the CLM Itô integral at every horizon `τ ≤ T` is
-`ae_eq_itoProcessCLM_min` (cross-horizon consistency), used through the **frozen
-reversion** `t ↦ M (min t τ)`:
+/-- The expected drift of `f(X)` is continuous in time, by dominated convergence. -/
+theorem continuous_integral_generatorIntegrand (hf' : Continuous f') (hf'' : Continuous f'')
+    (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) :
+    Continuous fun s => ∫ ω, generatorIntegrand X β δ f' f'' s ω ∂μ := by
+  obtain ⟨C, hC⟩ := h.exists_abs_generatorIntegrand_le hg1 hg2
+  exact continuous_of_dominated
+    (fun s => (h.measurable_generatorIntegrand hf'.measurable hf''.measurable
+      s).aestronglyMeasurable)
+    (fun s => ae_of_all _ fun ω => hC s ω) (integrable_const C)
+    (ae_of_all _ (h.continuous_generatorIntegrand hf' hf''))
 
-* `ae_eq_itoProcessCLM_min` shows the reversion represents the τ-horizon CLM
-  process at *every* time — at `t ≤ τ` by the cross-horizon consistency
-  (`itoProcessCLM_consist`), past `τ` by the freeze law
-  (`itoProcessCLM_eq_terminal_of_ge`);
-* the reversion is adapted (`𝓕_{min t τ} ≤ 𝓕_t`) and path-continuous (`min` is
-  continuous, `M` is along `X`), so the adapted identity re-runs at the interior
-  horizon `τ = ↑s` for the reverted process;
-* the reverted process agrees with `X` *pointwise* at every time `t ≤ τ` (there
-  `min t τ = t`), so the identity at the horizon and on the band reads verbatim as the
-  band identity for `X`. -/
-theorem hitoid_constructed_band
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {f f' f'' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    {f''' : ℝ → ℝ} (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
-    {C1 C2 C3 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
-    (hg3 : ∀ x, |f''' x| ≤ C3)
-    {s : ℝ} (hs : s ∈ Set.Ioo 0 (T : ℝ)) :
-    ∫ ω, f (X (Real.toNNReal s) ω) ∂μ
-      = ∫ ω, f (X (0:ℝ≥0) ω) ∂μ
-        + ∫ x in (0)..s, constructedGenIntegrandExp μ X β δ f' f'' x := by
-  have hτ0 : (Real.toNNReal s : ℝ) = s := Real.coe_toNNReal s hs.1.le
-  have hτT : Real.toNNReal s ≤ T := by
-    have h : Real.toNNReal s ≤ Real.toNNReal (T:ℝ) := Real.toNNReal_mono hs.2.le
-    rwa [Real.toNNReal_coe] at h
-  -- the frozen reversion of `M` at the interior horizon `τ = ↑s`
-  set Mfrz : ℝ≥0 → Ω → ℝ := fun t ↦ M (min t (Real.toNNReal s)) with hMfrz
-  set Xfrz : ℝ≥0 → Ω → ℝ :=
-    fun t ω ↦ c + AdaptedDrift.driftPath β t ω + Mfrz t ω with hXfrz
-  -- `Mfrz` represents the τ-horizon CLM process at every time (the consistency lemma)
-  have hMeqτ := ae_eq_itoProcessCLM_min hB hBmeas hD.adapted hD.continuous hD.bdd hD.ae_eq
-    (Real.toNNReal s) hτT
-  -- the reversion is adapted (monotone filtration through `min`)
-  have hMadapτ : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (Mfrz t) := fun t ↦
-    StronglyMeasurable.mono (hD.adaptedM (min t (Real.toNNReal s)))
-      ((natFiltration hBmeas).mono (min_le_left t (Real.toNNReal s)))
-  -- path continuity: `M` is along `X` (via `hXrel`), and `min` is continuous
-  have hcontM : ∀ ω, Continuous (fun u : ℝ≥0 ↦ M u ω) := by
-    intro ω
-    have hEq : (fun u : ℝ≥0 ↦ M u ω)
-        = (fun u : ℝ≥0 ↦ X u ω - c - AdaptedDrift.driftPath β u ω) := by
-      funext u
-      simp only [hXrel u]
-      ring
-    rw [hEq]
-    exact (((hXcont ω).sub continuous_const).sub
-      (AdaptedDrift.continuous_driftPath hβcont hβbdd ω))
-  have hMfrzcont : ∀ ω, Continuous (fun u : ℝ≥0 ↦ Mfrz u ω) :=
-    fun ω ↦ (hcontM ω).comp
-      (continuous_min.comp ((continuous_id).prodMk continuous_const))
-  have hXfrzcont : ∀ ω, Continuous (fun u : ℝ≥0 ↦ Xfrz u ω) := fun ω ↦
-    (continuous_const.add
-      (AdaptedDrift.continuous_driftPath hβcont hβbdd ω)).add
-      (hMfrzcont ω)
-  -- the reverted process agrees with `X` pointwise on `[0, τ]`
-  have hXeqfrz : ∀ t : ℝ≥0, t ≤ Real.toNNReal s → Xfrz t = X t := by
-    intro t ht
-    funext ω
-    simp only [hXfrz, hMfrz, hXrel t, min_eq_left ht]
-  -- the adapted identity, re-run at the interior horizon for the reversion
-  have hDτ : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas (Real.toNNReal s) δ Dd Mfrz :=
-    { hD.toIsAdaptedIntegrand with adaptedM := hMadapτ, ae_eq := hMeqτ }
-  have hident := ItoDriftConditional.itoDrift_expectation_identity_adapted hB hBmeas hDτ hβadap
-    hβcont hβbdd c (Eventually.of_forall hXfrzcont)
-    (fun t => rfl) hf hf'
-    hf'' hg1 hg2 hg3 (X := Xfrz)
-  -- the time-band integrand transfers to the generator integrand of `X`
-  have hbandeq : ∫ s2 in Set.Ioc (0:ℝ≥0) (Real.toNNReal s),
-      ((∫ ω, f' (Xfrz s2 ω) * β s2 ω ∂μ)
-        + (1 / 2) * (∫ ω, f'' (Xfrz s2 ω) * (δ s2 ω * δ s2 ω) ∂μ))
-      ∂ItoIntegralL2.timeMeasure
-      = ∫ x in (0)..s, constructedGenIntegrandExp μ X β δ f' f'' x := by
-    rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval, hτ0]
-    refine intervalIntegral.integral_congr fun x hx => ?_
-    have hx0 : (0:ℝ) ≤ x := by
-      rw [← min_eq_left hs.1.le]
-      exact hx.1
-    have hxs : x ≤ s := by
-      rw [← max_eq_right hs.1.le]
-      exact hx.2
-    have hXfr : Xfrz (Real.toNNReal x) = X (Real.toNNReal x) :=
-      hXeqfrz _ (Real.toNNReal_mono hxs)
-    simp only [constructedGenIntegrandExp]
-    rw [hXfr]
-  -- assemble: the horizon and band identities for the reversion read for `X` verbatim
-  rw [← hXeqfrz (Real.toNNReal s) le_rfl, ← hXeqfrz 0 (by simp), hident, hbandeq]
+/-- **The maximum of an Itô process with bounded coefficients is integrable**: each noise integral
+has a maximum in `L²` (Doob), and the drift is bounded. -/
+theorem lintegral_runningSup_ne_top : ∫⁻ ω, runningSup (fun s => X s ω) T ∂μ ≠ ∞ := by
+  have hBc := h.continuous_noise
+  obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := h.ito
+  obtain ⟨Cβ, hβ⟩ := h.bdd_drift
+  obtain ⟨Cδ, hδ⟩ := h.bdd_diffusion
+  let N (j : J) (ω : Ω) : ℝ≥0∞ :=
+    runningSup (fun s => localItoMod (hB.filtered j) (hσ' j) s ω) T
+  have hNm (j : J) : AEMeasurable (N j) μ := aemeasurable_runningSup
+    (fun s => ((localItoMod_isStronglyPredictable (hB.filtered j) (hBc j) (hσ' j)).stronglyAdapted
+      s |>.mono (ℱ.le s)).aestronglyMeasurable)
+    (localItoMod_continuousOn (hB.filtered j) (hBc j) (hσ' j))
+  have hN (j : J) : ∫⁻ ω, N j ω ∂μ ≠ ∞ := by
+    have h2 : ∫⁻ ω, N j ω ^ 2 ∂μ ≠ ∞ := by
+      refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (a := 4) ENNReal.ofNat_ne_top ?_)
+        (lintegral_iSup_localItoMod_sq_le (hB.filtered j) (hBc j) (hσ' j) le_rfl)
+      refine ne_top_of_le_ne_top (b := ∫⁻ _ : Ω, ∫⁻ _ in Ioc 0 T, ‖Cδ‖ₑ ^ 2 ∂timeMeasure ∂μ)
+        ?_ (lintegral_mono_ae ?_)
+      · simp only [lintegral_const, measure_univ, mul_one, Measure.restrict_apply_univ]
+        exact ENNReal.mul_ne_top (ENNReal.pow_ne_top enorm_ne_top) measure_Ioc_lt_top.ne
+      · filter_upwards [hσe j] with ω hω
+        refine lintegral_mono_ae (hω.mono fun s hs => pow_le_pow_left₀ zero_le ?_ 2)
+        rw [hs, ← ofReal_norm, ← ofReal_norm]
+        exact ENNReal.ofReal_le_ofReal ((hδ j s ω).trans (le_abs_self _))
+    have h1 : AEMeasurable (fun _ : Ω => (1 : ℝ≥0∞)) μ := aemeasurable_const
+    refine ne_top_of_le_ne_top (b := ∫⁻ ω, (1 + N j ω ^ 2) ∂μ) ?_ (lintegral_mono fun ω => ?_)
+    · rw [lintegral_add_left' h1]
+      simpa using h2
+    · rcases le_total (N j ω) 1 with h | h
+      · exact h.trans le_self_add
+      · exact (le_self_pow₀ h two_ne_zero).trans le_add_self
+  have hpath : ∀ᵐ ω ∂μ, runningSup (fun s => X s ω) T
+      ≤ ‖X 0 ω‖ₑ + ‖Cβ‖ₑ * timeMeasure (Ioc 0 T) + ∑ j, N j ω := by
+    filter_upwards [he, hae, ae_all_iff.2 fun j =>
+      localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)] with ω h1 h2 h3
+    have h0 : X 0 ω = x ω := by
+      rw [h1 0 zero_le]
+      simp only [h3, Pi.zero_apply, Finset.sum_const_zero, AdaptedDrift.driftPath, Ioc_self,
+        setIntegral_empty, add_zero]
+    refine runningSup_le fun t ht => ?_
+    rw [h1 t ht, ← h0]
+    refine (eNorm_add_le _ _).trans (add_le_add ((eNorm_add_le _ _).trans (add_le_add le_rfl ?_))
+      ((eNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ =>
+        enorm_le_runningSup (fun s => localItoMod (hB.filtered j) (hσ' j) s ω) ht)))
+    refine (eNorm_integral_le_lintegral_eNorm _).trans
+      ((lintegral_mono_set (Ioc_subset_Ioc_right ht)).trans ?_)
+    rw [← setLIntegral_const]
+    refine lintegral_mono_ae (h2.mono fun s hs => ?_)
+    rw [hs, ← ofReal_norm, ← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal ((hβ s ω).trans (le_abs_self _))
+  have hs : AEMeasurable (fun ω => ∑ j, N j ω) μ :=
+    Finset.aemeasurable_fun_sum _ fun j _ => hNm j
+  refine ne_top_of_le_ne_top ?_ (lintegral_mono_ae hpath)
+  rw [lintegral_add_right' _ hs, lintegral_add_right' _ aemeasurable_const,
+    lintegral_finsetSum' _ fun j _ => hNm j]
+  refine ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2 ⟨?_, ?_⟩, ENNReal.sum_ne_top.2 fun j _ => hN j⟩
+  · exact (hasFiniteIntegral_iff_eNorm.1 h.integrable_init.2).ne
+  · rw [lintegral_const, measure_univ, mul_one]
+    exact ENNReal.mul_ne_top enorm_ne_top measure_Ioc_lt_top.ne
 
-/-- **The weak forward equation — the generator-matching core of Bagaria ch. 9 /
-Thm 9.6 for the constructed process**: on the open band `(0, ↑T)` the marginal flow
-`s ↦ 𝔼[f(X_{s⁺})]` of the constructed Itô process `X = c + ∫β + M` is differentiable,
-with derivative the `(a, b²)`-generator of the **Gyöngy coefficients of the reindexed
-process**,
+/-- The process is integrable at each time of the horizon. -/
+theorem integrable {s : ℝ≥0} (hs : s ≤ T) : Integrable (X s) μ :=
+  ⟨(h.measurable_state s).aestronglyMeasurable, by
+    rw [hasFiniteIntegral_iff_eNorm]
+    exact (lintegral_mono fun ω => enorm_le_runningSup (fun s => X s ω) hs).trans_lt
+      h.lintegral_runningSup_ne_top.lt_top⟩
 
-  `d/dt 𝔼[f(X_{t⁺})] = 𝔼[f'(X_{t⁺}) · a] + ½·𝔼[f''(X_{t⁺}) · b²]`,
-  `a = 𝔼[β_{⟨t⟩} | σ(X_{⟨t⟩})]`, `b² = 𝔼[δ²_{⟨t⟩} | σ(X_{⟨t⟩})]`,
+/-- **The mean of `f(X_s)`** (Itô's formula in the mean): for `f` of class `C²` with bounded `f'`
+and `f''`, and `s ≤ T`,
+`𝔼[f(X_s)] = 𝔼[f(X_0)] + ∫₀ˢ 𝔼[f'(X_u) β_u + ½ f''(X_u) ∑ⱼ (δʲ_u)²] du`. -/
+theorem integral_comp_eq (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
+    (h2 : ContDiff ℝ 2 f) (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) {s : ℝ≥0}
+    (hs : s ≤ T) :
+    ∫ ω, f (X s ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
+      + ∫ u in Ioc 0 s, ∫ ω, generatorIntegrand X β δ f' f'' u ω ∂μ ∂timeMeasure := by
+  have hBc := h.continuous_noise
+  have hd : deriv f = f' := funext fun x => (hf x).deriv
+  have hd' : deriv f' = f'' := funext fun x => (hf' x).deriv
+  have hf'c : Continuous f' := continuous_iff_continuousAt.2 fun x => (hf' x).continuousAt
+  have hf''c : Continuous f'' := continuous_f2_of_contDiff2 h2 hf hf'
+  have hY := (h.ito.nullAugmentation hBc).comp_scalar hBc le_sup_right isOpen_univ h2.contDiffOn
+    (ae_of_all _ fun _ _ _ => mem_univ _)
+  rw [hd, hd'] at hY
+  -- `f` grows at most linearly, so the maximum of `f(X)` is integrable
+  have hC0 : 0 ≤ C1 + ‖f 0‖ := add_nonneg ((abs_nonneg _).trans (hg1 0)) (norm_nonneg _)
+  have hL (y : ℝ) : ‖f y‖ ≤ (C1 + ‖f 0‖) * (‖y‖ + 1) := by
+    have h3 := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun x _ => (hf x).hasDerivWithinAt) (fun x _ => (Real.norm_eq_abs _).trans_le (hg1 x))
+      (mem_univ 0) (mem_univ y)
+    rw [sub_zero] at h3
+    nlinarith [norm_sub_norm_le (f y) (f 0), norm_nonneg y, norm_nonneg (f 0),
+      (abs_nonneg _).trans (hg1 0)]
+  have hfX : ∫⁻ ω, runningSup (fun s => f (X s ω)) T ∂μ ≠ ∞ := by
+    refine ne_top_of_le_ne_top
+      (b := ∫⁻ ω, (C1 + ‖f 0‖).toNNReal * (runningSup (fun s => X s ω) T + (1 : ℝ≥0)) ∂μ) ?_
+      (lintegral_mono fun ω => runningSup_le fun u hu => ?_)
+    · rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, lintegral_add_right _ measurable_const]
+      exact ENNReal.mul_ne_top ENNReal.coe_ne_top
+        (ENNReal.add_ne_top.2 ⟨h.lintegral_runningSup_ne_top, by simp⟩)
+    · refine (enorm_le_mul_runningSup_add_one (f := fun s => X s ω) (t := u)
+        (C := (C1 + ‖f 0‖).toNNReal) ((hL _).trans_eq ?_)).trans
+        (mul_le_mul_right (add_le_add (runningSup_mono _ hu) le_rfl) _)
+      rw [Real.coe_toNNReal _ hC0]
+  obtain ⟨C, hC⟩ := h.exists_abs_generatorIntegrand_le hg1 hg2
+  have ha : ∫⁻ ω, ∫⁻ u in Ioc 0 T, ‖generatorIntegrand X β δ f' f'' u ω‖ₑ ∂timeMeasure ∂μ
+      ≠ ∞ := by
+    refine ne_top_of_le_ne_top (b := ∫⁻ _ : Ω, ∫⁻ _ in Ioc 0 T, ‖C‖ₑ ∂timeMeasure ∂μ) ?_
+      (lintegral_mono fun ω => lintegral_mono fun u => ?_)
+    · simp only [lintegral_const, measure_univ, mul_one, Measure.restrict_apply_univ]
+      exact ENNReal.mul_ne_top enorm_ne_top measure_Ioc_lt_top.ne
+    · rw [← ofReal_norm, ← ofReal_norm]
+      exact ENNReal.ofReal_le_ofReal ((hC u ω).trans (le_abs_self C))
+  have key : ∫ ω, f (X s ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
+      + ∫ ω, ∫ u in Ioc 0 s, generatorIntegrand X β δ f' f'' u ω ∂timeMeasure ∂μ := by
+    have h3 := (HasItoDifferential.setIntegral_eq (hB := hB) hBc hY (fun u =>
+      (h2.continuous.measurable.comp (h.measurable_state u)).aestronglyMeasurable) hfX ha
+      zero_le hs MeasurableSet.univ).2
+    simp only [setIntegral_univ] at h3
+    exact h3
+  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 s)) :=
+    isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
+  rw [key, integral_integral_swap]
+  refine .of_bound ?_ C (ae_of_all _ fun z => hC z.2 z.1)
+  exact ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
+    (u := fun u ω => generatorIntegrand X β δ f' f'' u ω)
+    (h.continuous_generatorIntegrand hf'c hf''c) fun u => (h.measurable_generatorIntegrand
+      hf'c.measurable hf''c.measurable u).stronglyMeasurable).comp_measurable
+    measurable_swap).aestronglyMeasurable
 
-driven by the *real* integrated Itô–drift identity
-(`ItoDriftConditional.itoDrift_expectation_identity_adapted`,
-transferred) rather than the `hitoid` hypothesis. This is the computation whose
+/-- `integral_comp_eq` with the time integral taken on the real line. -/
+theorem integral_comp_eq_intervalIntegral (hf : ∀ x, HasDerivAt f (f' x) x)
+    (hf' : ∀ x, HasDerivAt f' (f'' x) x) (h2 : ContDiff ℝ 2 f) (hg1 : ∀ x, |f' x| ≤ C1)
+    (hg2 : ∀ x, |f'' x| ≤ C2) {s : ℝ} (hs : s ∈ Icc 0 (T : ℝ)) :
+    ∫ ω, f (X s.toNNReal ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
+      + ∫ x in (0)..s, ∫ ω, generatorIntegrand X β δ f' f'' x.toNNReal ω ∂μ := by
+  rw [h.integral_comp_eq hf hf' h2 hg1 hg2 (Real.toNNReal_le_iff_le_coe.2 hs.2),
+    ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval
+      (g := fun u => ∫ ω, generatorIntegrand X β δ f' f'' u ω ∂μ),
+    Real.coe_toNNReal s hs.1]
+
+/-- **Generator matching for the expected drift of `f(X)`**: conditioning on `X_x` replaces the
+coefficients by the Gyöngy coefficients. -/
+theorem integral_generatorIntegrand (hf' : Measurable f') (hf'' : Measurable f'')
+    (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) (x : ℝ) :
+    ∫ ω, generatorIntegrand X β δ f' f'' x.toNNReal ω ∂μ
+      = (∫ ω, f' (X x.toNNReal ω) * driftCoeff μ (reindexed X) (reindexed β) x ω ∂μ)
+        + 1 / 2 * ∫ ω, f'' (X x.toNNReal ω)
+          * diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) x ω ∂μ := by
+  have h1 : Integrable (fun ω => f' (X x.toNNReal ω) * β x.toNNReal ω) μ :=
+    (h.integrable_drift _).bdd_mul (hf'.comp (h.measurable_state _)).aestronglyMeasurable
+      (ae_of_all _ fun _ => hg1 _)
+  have h2 : Integrable (fun ω => f'' (X x.toNNReal ω)
+      * ∑ j, δ j x.toNNReal ω * δ j x.toNNReal ω) μ :=
+    (h.integrable_diffusionSq _).bdd_mul (hf''.comp (h.measurable_state _)).aestronglyMeasurable
+      (ae_of_all _ fun _ => hg2 _)
+  simp only [generatorIntegrand]
+  rw [integral_add h1 (h2.const_mul _), integral_const_mul]
+  congr 1
+  · exact expectation_beta_eq_a (X := reindexed X) (β := reindexed β) x (h.measurable_state _)
+      (h.integrable_drift _) hf' hg1
+  · congr 1
+    exact expectation_deltaSq_eq_b2 (X := reindexed X) (δ := fun j => reindexed (δ j)) x
+      (h.measurable_state _) (h.integrable_diffusionSq _) hf'' hg2
+
+/-- The same with Borel coefficient functions of the state. -/
+theorem integral_generatorIntegrand_fn {afn bfn : ℝ → ℝ → ℝ}
+    (hafn : ∀ s ω, driftCoeff μ (reindexed X) (reindexed β) s ω = afn s (X s.toNNReal ω))
+    (hbfn : ∀ s ω, diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) s ω
+      = bfn s (X s.toNNReal ω))
+    (hf' : Measurable f') (hf'' : Measurable f'') (hg1 : ∀ x, |f' x| ≤ C1)
+    (hg2 : ∀ x, |f'' x| ≤ C2) (x : ℝ) :
+    ∫ ω, generatorIntegrand X β δ f' f'' x.toNNReal ω ∂μ
+      = (∫ ω, f' (X x.toNNReal ω) * afn x (X x.toNNReal ω) ∂μ)
+        + 1 / 2 * ∫ ω, f'' (X x.toNNReal ω) * bfn x (X x.toNNReal ω) ∂μ := by
+  simp only [h.integral_generatorIntegrand hf' hf'' hg1 hg2, hafn, hbfn]
+
+end IsBoundedItoProcess
+
+variable {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+
+/-- **The weak forward equation — the generator-matching core of Bagaria ch. 9 / Thm 9.6**: for
+`t ∈ (0, T)` the marginal flow `s ↦ 𝔼[f(X_{s⁺})]` is differentiable, with derivative the
+`(a, b²)`-generator of the Gyöngy coefficients,
+
+  `d/dt 𝔼[f(X_t)] = 𝔼[f'(X_t) · a] + ½·𝔼[f''(X_t) · b²]`,
+  `a = 𝔼[β_t | σ(X_t)]`, `b² = 𝔼[∑ⱼ (δʲ_t)² | σ(X_t)]`,
+
+for `f` of class `C²` with bounded `f'`, `f''`. This is the computation whose
 uniqueness-up-to-marginals content is Gyöngy's theorem; the mimicking diffusion's
-*existence* is not proved (see the module docstring). The horizon consistency of the CLM
-integral (`itoProcessCLM_consist`/`ae_eq_itoProcessCLM_min`) means this theorem needs only
-the same horizon-`T` pinning `hD.ae_eq` as the terminal identity. -/
-theorem marginal_flow_weak_equation_constructed
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {f f' f'' : ℝ → ℝ}
+existence is not proved (see the module docstring). -/
+theorem marginal_flow_weak_equation (h : IsBoundedItoProcess hB T X β δ) {f f' f'' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    (h2 : ContDiff ℝ 2 f)
-    {f''' : ℝ → ℝ} (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
-    {C1 C2 C3 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
-    (hg3 : ∀ x, |f''' x| ≤ C3)
+    (h2 : ContDiff ℝ 2 f) {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T) :
     HasDerivAt (fun s : ℝ => ∫ ω, f (X (Real.toNNReal s) ω) ∂μ)
       (∫ ω, f' (X (Real.toNNReal t) ω) * driftCoeff μ (reindexed X) (reindexed β) t ω ∂μ
         + 1 / 2 * ∫ ω, f'' (X (Real.toNNReal t) ω)
-            * diffCoeffSq μ (reindexed X) (reindexed δ) t ω ∂μ) t := by
-  have htlT : t < (T:ℝ) := by
-    have h1 : ((Real.toNNReal t : ℝ)) = t := Real.coe_toNNReal t ht.le
-    have h2lt : ((Real.toNNReal t : ℝ)) < (T:ℝ) := NNReal.coe_lt_coe.mpr htT
-    rwa [h1] at h2lt
-  refine hasDerivAt_marginal_flow_core
-    (constructedCoeffData hBmeas hβadap hβcont hβbdd hD.toIsAdaptedIntegrand hD.adaptedM c
-      hXcont hXrel)
-    hf hf' h2 hg1 hg2 (constructedGenIntegrandExp μ X β δ f' f'') ?_ ?_ t ht htlT
-  · exact constructedGenIntegrandExp_eq hBmeas hβadap hβcont hβbdd hD.toIsAdaptedIntegrand
-      hD.adaptedM c hXrel hf hf' h2 hg1 hg2
-  · intro s hs
-    have hband := hitoid_constructed_band hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hf hf'
-      hf'' hg1 hg2 hg3 hs
-    -- the instance's time-0 point is `reindexed X 0 = X ⟨0⁺⟩`; `Real.toNNReal 0 = 0`
-    have h0 : (0:ℝ≥0) = Real.toNNReal 0 := (Real.toNNReal_zero).symm
-    rw [h0] at hband
-    exact hband
+            * diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) t ω ∂μ) t := by
+  have hf'c : Continuous f' := continuous_iff_continuousAt.2 fun x => (hf' x).continuousAt
+  have hf''c : Continuous f'' := continuous_f2_of_contDiff2 h2 hf hf'
+  let u (x : ℝ) : ℝ := ∫ ω, generatorIntegrand X β δ f' f'' x.toNNReal ω ∂μ
+  have hu : Continuous u :=
+    (h.continuous_integral_generatorIntegrand hf'c hf''c hg1 hg2).comp continuous_real_toNNReal
+  have htlT : t < (T : ℝ) := (Real.toNNReal_lt_iff_lt_coe ht.le).1 htT
+  have heq : (fun s : ℝ => ∫ ω, f (X s.toNNReal ω) ∂μ)
+      =ᶠ[𝓝 t] fun s => ∫ ω, f (X 0 ω) ∂μ + ∫ x in (0)..s, u x := by
+    filter_upwards [Ioo_mem_nhds ht htlT] with s hs
+    exact h.integral_comp_eq_intervalIntegral hf hf' h2 hg1 hg2 ⟨hs.1.le, hs.2.le⟩
+  have key := ((intervalIntegral.integral_hasDerivAt_right (hu.intervalIntegrable 0 t)
+    (hu.stronglyMeasurableAtFilter volume (𝓝 t)) hu.continuousAt).const_add
+      (∫ ω, f (X 0 ω) ∂μ)).congr_of_eventuallyEq heq
+  exact key.congr_deriv
+    (h.integral_generatorIntegrand hf'c.measurable hf''c.measurable hg1 hg2 t)
 
-end Constructed
-
-
+end Process
 
 /-!
 # The Doob–Dynkin coefficient functions and the mimicry statement (Thm 9.6's Y-side)
 
-The Ω-level conditional-expectation coefficients `driftCoeff`/`diffCoeffSq` of the
-*constructed* process are upgraded to Borel coefficient *functions*
-`â, b̂² : ℝ → ℝ → ℝ` via the Doob–Dynkin lemma
+The conditional-expectation coefficients `driftCoeff`/`diffCoeffSq` are upgraded to Borel
+coefficient *functions* `â, b̂² : ℝ → ℝ → ℝ` via the Doob–Dynkin lemma
 (`MeasureTheory.StronglyMeasurable.exists_eq_measurable_comp`) — the coefficients of
 Thm 9.6 in `(t, x)` form. On top of it, `gyongy_mimicry_gated` — one-time-marginal
-mimicry of the constructed `X` by a given `Y`, under a *flow-uniqueness hypothesis*
+mimicry of `X` by a given `Y`, under a *flow-uniqueness hypothesis*
 (the test-function form of martingale-problem uniqueness); `Y`'s existence with
 merely-measurable coefficients and that uniqueness are not proved.
 -/
 
-
 section Fn
-
-open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral
-open scoped NNReal ENNReal
 
 /-- The general Doob–Dynkin factorization step: a
 `σ(X_t)`-strongly-measurable random variable is a Borel function of `X_t` — *pointwise*, with
@@ -881,21 +539,10 @@ private theorem exists_coeffFn_comp {Ω : Type*}
   obtain ⟨a, ha, haeq⟩ := hg.exists_eq_measurable_comp
   exact ⟨a, ha.measurable, fun ω => congrFun haeq ω⟩
 
-/-- **Drift coefficient function**: for the
-constructed-process data of the `marginal_flow_weak_equation_constructed` instance (same
-hypotheses shape), Gyöngy's drift coefficient `a_t = 𝔼[β_t | σ(X_t)]` *is* a Borel function
-of the current state, pointwise: `∃ â : ℝ → ℝ`, `Measurable â` and
-`driftCoeff 𝔼 X β t ω = â (X_t ω)` for every `ω` — the `(t, ·)`-section of Thm 9.6's
-`a(t, x) = 𝔼[β_t | X_t = x]` as a deterministic function.
-
-Engine: `stronglyMeasurable_condExp` (unconditional in this Mathlib rev) +
-`GyongyMimicry.exists_coeffFn_comp`. Doob–Dynkin needs no dynamics data at all (the
-coefficient's σ(X_t)-strong-measurability is unconditional), so the statement carries no
-Itô-process hypotheses: it is available at any measurability level of the underlying data,
-in particular for the constructed process of `marginal_flow_weak_equation_constructed`.
-
-The bound `|â (X_t ω)| ≤ B` holds only a.e. (the factorization is pointwise but
-`|μ[g | m]| ≤ B` holds a.e.) and is not part of the statement. -/
+/-- **Drift coefficient function**: Gyöngy's drift coefficient `a_t = 𝔼[β_t | σ(X_t)]` is a
+Borel function of the current state, pointwise — the `(t, ·)`-section of Thm 9.6's
+`a(t, x) = 𝔼[β_t | X_t = x]`. No hypothesis on the dynamics is needed. The bound on `a` holds only
+almost everywhere and is not part of the statement. -/
 theorem exists_driftCoeff_fn
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     {X : ℝ≥0 → Ω → ℝ} {β : ℝ≥0 → Ω → ℝ} (t : ℝ) :
@@ -905,253 +552,43 @@ theorem exists_driftCoeff_fn
     stronglyMeasurable_condExp
 
 /-- **Squared-diffusion coefficient function**: the twin
-of `GyongyMimicry.exists_driftCoeff_fn` for `b²_t = 𝔼[δ_t² | σ(X_t)]`:
-`∃ b̂² : ℝ → ℝ`, `Measurable b̂²` and `diffCoeffSq 𝔼 X δ t ω = b̂² (X_t ω)` pointwise —
-the `(t, ·)`-section of Thm 9.6's `b²(t, x) = 𝔼[δ_t² | X_t = x]`.
-
-Nonnegativity `0 ≤ b̂² (X_t ω)` holds only a.e. (`condExp` nonnegativity) and is not part of
-the statement. -/
+of `GyongyMimicry.exists_driftCoeff_fn` for `b²_t = 𝔼[∑ⱼ (δʲ_t)² | σ(X_t)]`,
+the `(t, ·)`-section of Thm 9.6's `b²(t, x)`. Nonnegativity holds only almost everywhere and is not
+part of the statement. -/
 theorem exists_diffCoeffSq_fn
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    {X : ℝ≥0 → Ω → ℝ} {δ : ℝ≥0 → Ω → ℝ} (t : ℝ) :
-    ∃ b : ℝ → ℝ, Measurable b ∧ ∀ ω, diffCoeffSq μ (reindexed X) (reindexed δ) t ω
-      = b (reindexed X t ω) :=
-  exists_coeffFn_comp (reindexed X) (diffCoeffSq μ (reindexed X) (reindexed δ) t) t
-    stronglyMeasurable_condExp
+    {Ω J : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ} (t : ℝ) :
+    ∃ b : ℝ → ℝ, Measurable b ∧ ∀ ω,
+      diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) t ω = b (reindexed X t ω) :=
+  exists_coeffFn_comp (reindexed X)
+    (diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) t) t stronglyMeasurable_condExp
 
-/-- **The weak forward equation in coefficient-function form**: the weak forward equation
-restated with the composed Borel coefficient functions: on the band `(0, ↑T)` the marginal
-flow of the constructed process is differentiable with derivative
+variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
+  {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
 
-  `d/dt 𝔼[f(X_{t⁺})] = 𝔼[f'(X_{t⁺}) · â(t, X_{t⁺})] + ½ · 𝔼[f''(X_{t⁺}) · b̂²(t, X_{t⁺})]`,
+/-- **The weak forward equation in coefficient-function form**: for `t ∈ (0, T)`,
+
+  `d/dt 𝔼[f(X_t)] = 𝔼[f'(X_t) · â(t, X_t)] + ½ · 𝔼[f''(X_t) · b̂²(t, X_t)]`,
 
 where `â, b̂² : ℝ → ℝ → ℝ` are any Borel coefficient *functions* representing the Gyöngy
-coefficients pointwise (`hafn`, `hbfn` — provided at every time by
-`GyongyMimicry.exists_driftCoeff_fn`
-and `GyongyMimicry.exists_diffCoeffSq_fn`). The generator no longer mentions the Ω-level
-conditional expectations, only deterministic functions of the state.
-
-Proof: `marginal_flow_weak_equation_constructed` plus funext-level congruence transport of the
-two integrands (the representations are pointwise `∀ ω`, so `integral_congr_ae` needs no
-measurability of the representing functions). -/
-theorem marginal_flow_weak_equation_fn_constructed
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+coefficients pointwise (provided at every time by `GyongyMimicry.exists_driftCoeff_fn` and
+`GyongyMimicry.exists_diffCoeffSq_fn`). -/
+theorem marginal_flow_weak_equation_fn (h : IsBoundedItoProcess hB T X β δ)
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
-    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω, diffCoeffSq μ (reindexed X) (reindexed δ) s ω
-      = bfn s (X (Real.toNNReal s) ω))
+    (hbfn : ∀ s, Measurable (bfn s) ∧ ∀ ω,
+      diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) s ω = bfn s (X (Real.toNNReal s) ω))
     {f f' f'' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    (h2 : ContDiff ℝ 2 f)
-    {f''' : ℝ → ℝ} (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)
-    {C1 C2 C3 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
-    (hg3 : ∀ x, |f''' x| ≤ C3)
+    (h2 : ContDiff ℝ 2 f) {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T) :
     HasDerivAt (fun s : ℝ => ∫ ω, f (X (Real.toNNReal s) ω) ∂μ)
       (∫ ω, f' (X (Real.toNNReal t) ω) * afn t (X (Real.toNNReal t) ω) ∂μ
         + 1 / 2 * ∫ ω, f'' (X (Real.toNNReal t) ω) * bfn t (X (Real.toNNReal t) ω) ∂μ) t := by
-  -- the congruence transport: the representations are pointwise, so the integrands rewrite
-  have e1 : (∫ ω, f' (X (Real.toNNReal t) ω)
-          * driftCoeff μ (reindexed X) (reindexed β) t ω ∂μ)
-      = (∫ ω, f' (X (Real.toNNReal t) ω) * afn t (X (Real.toNNReal t) ω) ∂μ) :=
-    integral_congr_ae (Eventually.of_forall fun ω => by
-      change f' (X (Real.toNNReal t) ω) * driftCoeff μ (reindexed X) (reindexed β) t ω
-        = f' (X (Real.toNNReal t) ω) * afn t (X (Real.toNNReal t) ω)
-      rw [(hafn t).2 ω])
-  have e2 : (∫ ω, f'' (X (Real.toNNReal t) ω)
-          * diffCoeffSq μ (reindexed X) (reindexed δ) t ω ∂μ)
-      = (∫ ω, f'' (X (Real.toNNReal t) ω) * bfn t (X (Real.toNNReal t) ω) ∂μ) :=
-    integral_congr_ae (Eventually.of_forall fun ω => by
-      change f'' (X (Real.toNNReal t) ω) * diffCoeffSq μ (reindexed X) (reindexed δ) t ω
-        = f'' (X (Real.toNNReal t) ω) * bfn t (X (Real.toNNReal t) ω)
-      rw [(hbfn t).2 ω])
-  rw [← e1, ← e2]
-  exact marginal_flow_weak_equation_constructed hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hf
-    hf' h2 hf'' hg1 hg2 hg3 t ht htT
-
-/-- The congruence transport at the level of the constructed generator integrand:
-`constructedGenIntegrandExp` — the Ω-level conditional
-expectation form `𝔼[f'(X_{x⁺})·β_{x⁺}] + ½·𝔼[f''(X_{x⁺})·δ²_{x⁺}]` — equals the
-coefficient-function form `𝔼[f'(X_{x⁺})·â(x, X_{x⁺})] + ½·𝔼[f''(X_{x⁺})·b̂²(x, X_{x⁺})]`
-whenever `afn`/`bfn` represent the Gyöngy coefficients pointwise. Route: the two
-generator-matching identities `expectation_beta_eq_a`/`expectation_deltaSq_eq_b2` (tower
-step, against the constructed instance) then pointwise congruence of the representations. -/
-private theorem constructedGenIntegrandExp_fn
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
-    {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} (hδ : ItoDriftConditional.IsAdaptedIntegrand hBmeas δ Dd)
-    {M : ℝ≥0 → Ω → ℝ}
-    (hMadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (M t))
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {afn bfn : ℝ → ℝ → ℝ}
-    (hafnRep : ∀ (s : ℝ) (ω : Ω), driftCoeff μ (reindexed X) (reindexed β) s ω
-      = afn s (X (Real.toNNReal s) ω))
-    (hbfnRep : ∀ (s : ℝ) (ω : Ω), diffCoeffSq μ (reindexed X) (reindexed δ) s ω
-      = bfn s (X (Real.toNNReal s) ω))
-    {f f' f'' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    (h2 : ContDiff ℝ 2 f)
-    {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)
-    (x : ℝ) :
-    constructedGenIntegrandExp μ X β δ f' f'' x
-      = (∫ ω, f' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ)
-        + 1 / 2 * (∫ ω, f'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) := by
-  have hf'diff : Differentiable ℝ f' := fun x => (hf' x).differentiableAt
-  have hf'meas : Measurable f' := hf'diff.continuous.measurable
-  have hf''cont : Continuous f'' := continuous_f2_of_contDiff2 h2 hf hf'
-  have hf''meas : Measurable f'' := hf''cont.measurable
-  have e1 : (∫ ω, f' (reindexed X x ω) * reindexed β x ω ∂μ)
-      = (∫ ω, f' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ) := by
-    calc (∫ ω, f' (reindexed X x ω) * reindexed β x ω ∂μ)
-        = (∫ ω, f' (reindexed X x ω)
-            * driftCoeff μ (reindexed X) (reindexed β) x ω ∂μ) :=
-          expectation_beta_eq_a
-            (constructedCoeffData hBmeas hβadap hβcont hβbdd hδ
-              hMadap c hXcont hXrel) x hf'meas hg1
-      _ = (∫ ω, f' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ) :=
-          integral_congr_ae (Eventually.of_forall fun ω => by
-            change f' (reindexed X x ω) * driftCoeff μ (reindexed X) (reindexed β) x ω
-              = f' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω)
-            rw [hafnRep x ω])
-  have e2 : (∫ ω, f'' (reindexed X x ω) * (reindexed δ x ω * reindexed δ x ω) ∂μ)
-      = (∫ ω, f'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) := by
-    calc (∫ ω, f'' (reindexed X x ω) * (reindexed δ x ω * reindexed δ x ω) ∂μ)
-        = (∫ ω, f'' (reindexed X x ω)
-            * diffCoeffSq μ (reindexed X) (reindexed δ) x ω ∂μ) :=
-          expectation_deltaSq_eq_b2
-            (constructedCoeffData hBmeas hβadap hβcont hβbdd hδ
-              hMadap c hXcont hXrel) x hf''meas hg2
-      _ = (∫ ω, f'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) :=
-          integral_congr_ae (Eventually.of_forall fun ω => by
-            change f'' (reindexed X x ω) * diffCoeffSq μ (reindexed X) (reindexed δ) x ω
-              = f'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω)
-            rw [hbfnRep x ω])
-  change (∫ ω, f' (reindexed X x ω) * reindexed β x ω ∂μ)
-      + 1 / 2 * (∫ ω, f'' (reindexed X x ω) * (reindexed δ x ω * reindexed δ x ω) ∂μ) = _
-  rw [e1, e2]
-
-/-- The coefficient-function generator integrand of the constructed process is continuous in
-time, hence interval-integrable: it is `constructedGenIntegrandExp`
-(`constructedGenIntegrandExp_fn`), whose continuity is the dominated-convergence interchange
-`continuous_marginal_integrand` for the constructed instance. -/
-private theorem intervalIntegrable_constructed_fn
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
-    {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} (hδ : ItoDriftConditional.IsAdaptedIntegrand hBmeas δ Dd)
-    {M : ℝ≥0 → Ω → ℝ}
-    (hMadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (M t))
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {afn bfn : ℝ → ℝ → ℝ}
-    (hafnRep : ∀ (s : ℝ) (ω : Ω), driftCoeff μ (reindexed X) (reindexed β) s ω
-      = afn s (X (Real.toNNReal s) ω))
-    (hbfnRep : ∀ (s : ℝ) (ω : Ω), diffCoeffSq μ (reindexed X) (reindexed δ) s ω
-      = bfn s (X (Real.toNNReal s) ω))
-    {f f' f'' : ℝ → ℝ}
-    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
-    (h2 : ContDiff ℝ 2 f)
-    {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) (a b : ℝ) :
-    IntervalIntegrable
-      (fun x => (∫ ω, f' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ)
-        + 1 / 2 * (∫ ω, f'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ))
-      volume a b := by
-  have hf'cont : Continuous f' :=
-    (show Differentiable ℝ f' from fun x => (hf' x).differentiableAt).continuous
-  have hfun : (fun x => (∫ ω, f' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ)
-        + 1 / 2 * (∫ ω, f'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ))
-      = fun s => ∫ ω, generatorIntegrand (reindexed X) (reindexed β) (reindexed δ) f' f'' s ω
-          ∂μ :=
-    funext fun x => (constructedGenIntegrandExp_fn hBmeas hβadap hβcont hβbdd hδ hMadap c hXcont
-      hXrel hafnRep hbfnRep hf hf' h2 hg1 hg2 x).symm.trans
-        (constructedGenIntegrandExp_eq hBmeas hβadap hβcont hβbdd hδ hMadap c hXrel
-          hf hf' h2 hg1 hg2 x)
-  rw [hfun]
-  exact (continuous_marginal_integrand
-    (constructedCoeffData hBmeas hβadap hβcont hβbdd hδ hMadap c hXcont hXrel)
-    hf'cont (continuous_f2_of_contDiff2 h2 hf hf') hg1 hg2).intervalIntegrable a b
-
-/-- The integrated forward identity of the constructed process in **coefficient-function
-form**, on the whole time band `(0, ↑T]`: for every test
-function of the class, `∫ g(X_{s⁺}) = ∫ g(X_0) + ∫_{(0,s]} (𝔼[g'(X_{x⁺})·â(x, X_{x⁺})] +
-½ 𝔼[g''(X_{x⁺})·b̂²(x, X_{x⁺})]) dx`. Assembled from the two `hitoid` forms —
-`hitoid_constructed_band` on the open band, `hitoid_constructed_terminal` at the horizon —
-with the integrand transported by `GyongyMimicry.constructedGenIntegrandExp_fn`. -/
-private theorem hitoid_constructed_fn_Ioc
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
-    {afn bfn : ℝ → ℝ → ℝ}
-    (hafnRep : ∀ (s : ℝ) (ω : Ω), driftCoeff μ (reindexed X) (reindexed β) s ω
-      = afn s (X (Real.toNNReal s) ω))
-    (hbfnRep : ∀ (s : ℝ) (ω : Ω), diffCoeffSq μ (reindexed X) (reindexed δ) s ω
-      = bfn s (X (Real.toNNReal s) ω))
-    (g g' g'' g''' : ℝ → ℝ)
-    (hg1 : ∀ x, HasDerivAt g (g' x) x) (hg2 : ∀ x, HasDerivAt g' (g'' x) x)
-    (hg3 : ContDiff ℝ 2 g) (hg4 : ∀ x, HasDerivAt g'' (g''' x) x)
-    {C1 C2 C3 : ℝ} (hb1 : ∀ x, |g' x| ≤ C1) (hb2 : ∀ x, |g'' x| ≤ C2)
-    (hb3 : ∀ x, |g''' x| ≤ C3)
-    {s : ℝ} (hs : s ∈ Set.Ioc (0:ℝ) (T:ℝ)) :
-    ∫ ω, g (X (Real.toNNReal s) ω) ∂μ = ∫ ω, g (X (0:ℝ≥0) ω) ∂μ
-      + ∫ x in (0)..s, ((∫ ω, g' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ)
-        + 1 / 2 * (∫ ω, g'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ)) := by
-  have htr : ∀ x : ℝ, constructedGenIntegrandExp μ X β δ g' g'' x
-      = (∫ ω, g' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ)
-        + 1 / 2 * (∫ ω, g'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) :=
-    fun x => constructedGenIntegrandExp_fn hBmeas hβadap hβcont hβbdd hD.toIsAdaptedIntegrand
-      hD.adaptedM c hXcont hXrel hafnRep hbfnRep hg1 hg2 hg3 hb1 hb2 x
-  rcases lt_or_eq_of_le hs.2 with hlt | heq
-  · -- open band: the band identity plus integrand transport
-    have hband := hitoid_constructed_band hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hg1 hg2
-      hg4 hb1 hb2 hb3 ⟨hs.1, hlt⟩
-    have hI : (∫ x in (0)..s, constructedGenIntegrandExp μ X β δ g' g'' x)
-        = (∫ x in (0)..s, ((∫ ω, g' (X (Real.toNNReal x) ω)
-            * afn x (X (Real.toNNReal x) ω) ∂μ)
-          + 1 / 2 * (∫ ω, g'' (X (Real.toNNReal x) ω)
-            * bfn x (X (Real.toNNReal x) ω) ∂μ))) :=
-      intervalIntegral.integral_congr fun x _ => htr x
-    rw [hband, hI]
-  · -- the horizon: the terminal identity plus the same transport
-    subst heq
-    rw [Real.toNNReal_coe]
-    have hterm := hitoid_constructed_terminal hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hg1
-      hg2 hg4 hb1 hb2 hb3
-    have hI : (∫ x in (0)..(T:ℝ), constructedGenIntegrandExp μ X β δ g' g'' x)
-        = (∫ x in (0)..(T:ℝ), ((∫ ω, g' (X (Real.toNNReal x) ω)
-            * afn x (X (Real.toNNReal x) ω) ∂μ)
-          + 1 / 2 * (∫ ω, g'' (X (Real.toNNReal x) ω)
-            * bfn x (X (Real.toNNReal x) ω) ∂μ))) :=
-      intervalIntegral.integral_congr fun x _ => htr x
-    rw [hterm, hI]
+  simpa only [(hafn t).2, (hbfn t).2] using
+    marginal_flow_weak_equation h hf hf' h2 hg1 hg2 t ht htT
 
 /-! ### Mimicry under a flow-uniqueness hypothesis (the Thm 9.6 conclusion)
 
@@ -1161,58 +598,47 @@ integrated forward identity `hyflow`, which suffices because the conclusion is
 distributional. Uniqueness of measure-flow solutions of the deterministic-coefficient weak
 forward equation is the explicit hypothesis `hgate`.
 
-After `marginal_flow_weak_equation_fn_constructed` the forward equation's right-hand side
+After `marginal_flow_weak_equation_fn` the forward equation's right-hand side
 depends on the process only through its current one-time marginal, so the law flows
 `s ↦ ν.map (Y s)` and `s ↦ μ.map (X_{s⁺})` both solve the *same* measure-level equation from
 the same initial law, and `hgate` turns the two solutions into equal one-time marginals. -/
 
 /-- **Thm 9.6's one-time-marginal mimicry, under a flow-uniqueness hypothesis.** Given
 
-* (i) the constructed `X` of `marginal_flow_weak_equation_fn_constructed` with coefficient
-  functions `afn = â`, `bfn = b̂²` (Borel, representing the Gyöngy coefficients pointwise);
+* (i) the Itô process `X` (`IsBoundedItoProcess`) with coefficient functions `afn = â`,
+  `bfn = b̂²` (Borel, representing the Gyöngy coefficients pointwise);
 * (ii) `hyflow` — the Y-side integrated forward identity for the test class: for every
-  `C²` test function with bounded first, second and third derivatives (the third
-  derivative is what the X-side identities require), `∫ f(Y_s) = ∫ f(Y_0) +
+  `C²` test function with bounded first, second and third derivatives,
+  `∫ f(Y_s) = ∫ f(Y_0) +
   ∫_{(0,s]} (𝔼[f'(Y_x)·â(x, Y_x)] + ½ 𝔼[f''(Y_x)·b̂²(x, Y_x)]) dx` on `s ∈ (0, ↑T]`, together
   with the interval-integrability of that integrand on `[0, s]` (so the interval integral is
   not a junk value) — the expectation characterization of `dY = â(t,Y) dt + b(t,Y) dW`;
 * (iii) `hY0law` — `Y_0` has the same law as `X_0` (`HasLaw` form);
 * (iv) `hgate` — flow uniqueness: two flows solving `MathFinLib.IsWeakForwardFlow afn bfn T` (the
-  weak forward equation of `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` in
+  weak forward equation of `GyongyMimicry.marginal_flow_weak_equation_fn` in
   integrated form, every test function of the class, with integrable generator) from the
   same initial law coincide on `(0, ↑T]`. For constant coefficients this is
   `MathFinLib.weakForwardUniqueConst`;
 
 then at every `t ∈ (0, ↑T]` and every `C²` test `f`, `∫ f(Y_t) ∂ν = ∫ f(X_{t⁺}) ∂μ` — the
-one-time marginals of `Y` mimic those of the constructed `X`.
+one-time marginals of `Y` mimic those of `X`.
 
-No nondegeneracy of `δ` is assumed. Without it (Gyöngy's theorem needs `δ² ≥ λ > 0`) the
+No nondegeneracy of `δ` is assumed. Without it (Gyöngy's theorem needs `∑ⱼ (δʲ)² ≥ λ > 0`) the
 forward equation with the merely measurable coefficients `â, b̂²` can have several
 measure-flow solutions from the same initial law, and then `hgate` is false.
 
 The conclusion is *measure-level* (`ρ s = η s`), so of the test-function data only
 `h2 : ContDiff ℝ 2 f` (through the measurability of `f` in the `integral_map` transports) is
 used for `f`. -/
-theorem gyongy_mimicry_gated
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
     {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {ν : Measure Ω'} [IsProbabilityMeasure ν]
     (Y : ℝ → Ω' → ℝ) (hYmeas : ∀ s, Measurable (Y s))
     {afn bfn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s)) (hbfn : ∀ s, Measurable (bfn s))
     (hafnRep : ∀ (s : ℝ) (ω : Ω), driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
-    (hbfnRep : ∀ (s : ℝ) (ω : Ω), diffCoeffSq μ (reindexed X) (reindexed δ) s ω
-      = bfn s (X (Real.toNNReal s) ω))
+    (hbfnRep : ∀ (s : ℝ) (ω : Ω),
+      diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) s ω = bfn s (X (Real.toNNReal s) ω))
     (hY0law : HasLaw (Y 0) (μ.map fun ω => X 0 ω) ν)
     (hyflow : ∀ (f f' f'' f''' : ℝ → ℝ) (C1 C2 C3 : ℝ),
       (∀ x, HasDerivAt f (f' x) x) → (∀ x, HasDerivAt f' (f'' x) x) → ContDiff ℝ 2 f →
@@ -1231,15 +657,14 @@ theorem gyongy_mimicry_gated
     {f : ℝ → ℝ} (h2 : ContDiff ℝ 2 f)
     (t : ℝ) (ht : 0 < t) (htT : t ≤ (T:ℝ)) :
     ∫ ω, f (Y t ω) ∂ν = ∫ ω, f (X (Real.toNNReal t) ω) ∂μ := by
-  -- the X-side state maps are measurable (a field of the constructed instance)
   have hXm : ∀ s : ℝ, Measurable fun ω => X (Real.toNNReal s) ω := fun s =>
-    (constructedCoeffData hBmeas hβadap hβcont hβbdd hD.toIsAdaptedIntegrand hD.adaptedM c
-      hXcont hXrel).hXmeas s
+    h.measurable_state _
   have hfmeas : Measurable f := h2.continuous.measurable
   -- both law flows are probability flows
-  have hρprob : ∀ s, IsProbabilityMeasure (Measure.map (Y s) ν) := fun _ ↦ inferInstance
+  have hρprob : ∀ s, IsProbabilityMeasure (Measure.map (Y s) ν) :=
+    fun s ↦ Measure.isProbabilityMeasure_map (hYmeas s).aemeasurable
   have hηprob : ∀ s, IsProbabilityMeasure (Measure.map (fun ω => X (Real.toNNReal s) ω) μ) :=
-    fun _ ↦ inferInstance
+    fun s ↦ Measure.isProbabilityMeasure_map (hXm s).aemeasurable
   -- the Y-side law flow solves the weak forward equation (map form), from `hyflow`
   have hρflow : IsWeakForwardFlow afn bfn (T:ℝ) (fun s => Measure.map (Y s) ν) := by
     refine ⟨hρprob, fun g g' g'' g''' C1 C2 C3 hgd1 hgd2 hgd4 hgb1 hgb2 hgb3 s hs => ?_⟩
@@ -1262,62 +687,42 @@ theorem gyongy_mimicry_gated
         = (∫ ω, g'' (Y x ω) * bfn x (Y x ω) ∂ν) := fun x =>
       integral_map (hYmeas x).aemeasurable
         ((hgm''.mul (hbfn x)).stronglyMeasurable.aestronglyMeasurable)
-    have hfun : (fun x => (∫ y, g' y * afn x y ∂(Measure.map (Y x) ν))
-          + 1 / 2 * (∫ y, g'' y * bfn x y ∂(Measure.map (Y x) ν)))
-        = fun x => (∫ ω, g' (Y x ω) * afn x (Y x ω) ∂ν)
-          + 1 / 2 * (∫ ω, g'' (Y x ω) * bfn x (Y x ω) ∂ν) :=
-      funext fun x => by rw [t2 x, t3 x]
-    rw [t1, t0, hfun]
+    simp only [t0, t1, t2, t3]
     exact hy
-  -- the X-side law flow solves the same equation (map form), from the integrated
-  -- coefficient-function identity of the constructed process
+  -- the X-side law flow solves the same equation (map form), from Itô's formula in the mean
   have hηflow : IsWeakForwardFlow afn bfn (T:ℝ)
       (fun s => Measure.map (fun ω => X (Real.toNNReal s) ω) μ) := by
-    refine ⟨hηprob, fun g g' g'' g''' C1 C2 C3 hgd1 hgd2 hgd4 hgb1 hgb2 hgb3 s hs => ?_⟩
+    refine ⟨hηprob, fun g g' g'' g''' C1 C2 C3 hgd1 hgd2 hgd4 hgb1 hgb2 _ s hs => ?_⟩
     beta_reduce
     have hgd3 : ContDiff ℝ 2 g := contDiff_two_of_hasDerivAt_chain hgd1 hgd2 hgd4
-    have hx := hitoid_constructed_fn_Ioc hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafnRep
-      hbfnRep g g' g'' g''' hgd1 hgd2 hgd3 hgd4 hgb1 hgb2
-      hgb3 hs
-    rw [show (0:ℝ≥0) = Real.toNNReal (0:ℝ) from Real.toNNReal_zero.symm] at hx
-    have hxi := intervalIntegrable_constructed_fn hBmeas hβadap hβcont hβbdd
-      hD.toIsAdaptedIntegrand hD.adaptedM c hXcont hXrel hafnRep hbfnRep hgd1 hgd2 hgd3 hgb1 hgb2 0
-      s
     have hgm : Measurable g := hgd3.continuous.measurable
-    have hgd' : Differentiable ℝ g' := fun x => (hgd2 x).differentiableAt
-    have hgm' : Measurable g' := hgd'.continuous.measurable
-    have hgm'' : Measurable g'' := (continuous_f2_of_contDiff2 hgd3 hgd1 hgd2).measurable
-    have t1 : ∫ y, g y ∂(Measure.map (fun ω => X (Real.toNNReal s) ω) μ)
-        = ∫ ω, g (X (Real.toNNReal s) ω) ∂μ :=
-      integral_map (hXm s).aemeasurable hgm.stronglyMeasurable.aestronglyMeasurable
-    have t0 : ∫ y, g y ∂(Measure.map (fun ω => X (Real.toNNReal 0) ω) μ)
-        = ∫ ω, g (X (Real.toNNReal 0) ω) ∂μ :=
-      integral_map (hXm 0).aemeasurable hgm.stronglyMeasurable.aestronglyMeasurable
+    have hgc' : Continuous g' := continuous_iff_continuousAt.2 fun x => (hgd2 x).continuousAt
+    have hgc'' : Continuous g'' := continuous_f2_of_contDiff2 hgd3 hgd1 hgd2
+    have hfn := h.integral_generatorIntegrand_fn hafnRep hbfnRep hgc'.measurable
+      hgc''.measurable hgb1 hgb2
+    have hx := h.integral_comp_eq_intervalIntegral hgd1 hgd2 hgd3 hgb1 hgb2
+      (Set.Ioc_subset_Icc_self hs)
+    have hxi := ((h.continuous_integral_generatorIntegrand hgc' hgc'' hgb1 hgb2).comp
+      continuous_real_toNNReal).intervalIntegrable (μ := volume) 0 s
+    simp only [Function.comp_def, hfn] at hx hxi
+    have t1 : ∀ r : ℝ, ∫ y, g y ∂(Measure.map (fun ω => X (Real.toNNReal r) ω) μ)
+        = ∫ ω, g (X (Real.toNNReal r) ω) ∂μ := fun r =>
+      integral_map (hXm r).aemeasurable hgm.stronglyMeasurable.aestronglyMeasurable
     have t2 : ∀ x : ℝ, (∫ y, g' y * afn x y
           ∂(Measure.map (fun ω => X (Real.toNNReal x) ω) μ))
         = (∫ ω, g' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ) := fun x =>
       integral_map (hXm x).aemeasurable
-        ((hgm'.mul (hafn x)).stronglyMeasurable.aestronglyMeasurable)
+        ((hgc'.measurable.mul (hafn x)).stronglyMeasurable.aestronglyMeasurable)
     have t3 : ∀ x : ℝ, (∫ y, g'' y * bfn x y
           ∂(Measure.map (fun ω => X (Real.toNNReal x) ω) μ))
         = (∫ ω, g'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) := fun x =>
       integral_map (hXm x).aemeasurable
-        ((hgm''.mul (hbfn x)).stronglyMeasurable.aestronglyMeasurable)
-    have hfun : (fun x => (∫ y, g' y * afn x y
-            ∂(Measure.map (fun ω => X (Real.toNNReal x) ω) μ))
-          + 1 / 2 * (∫ y, g'' y * bfn x y
-            ∂(Measure.map (fun ω => X (Real.toNNReal x) ω) μ)))
-        = fun x => (∫ ω, g' (X (Real.toNNReal x) ω) * afn x (X (Real.toNNReal x) ω) ∂μ)
-          + 1 / 2 * (∫ ω, g'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) :=
-      funext fun x => by rw [t2 x, t3 x]
-    rw [t1, t0, hfun]
+        ((hgc''.measurable.mul (hbfn x)).stronglyMeasurable.aestronglyMeasurable)
+    simp only [t1, t2, t3, Real.toNNReal_zero]
     exact ⟨hx, hxi⟩
   -- the initial laws agree (`Y₀` has the law of `X₀`)
-  have hz : (fun ω => X (Real.toNNReal (0:ℝ)) ω) = (X 0) := by
-    funext ω
-    rw [Real.toNNReal_zero]
   have h0 : Measure.map (Y 0) ν = Measure.map (fun ω => X (Real.toNNReal 0) ω) μ := by
-    rw [hz]
+    rw [Real.toNNReal_zero]
     exact hY0law.map_eq
   -- flow uniqueness: two flows solving the same equation from the same initial law coincide
   have hfin := hgate (fun s => Measure.map (Y s) ν)
@@ -1335,30 +740,18 @@ theorem gyongy_mimicry_gated
 `gyongy_mimicry_gated` at `afn ≡ b`, `bfn ≡ v`: its flow-uniqueness hypothesis `hgate` is
 supplied by `MathFinLib.weakForwardUniqueConst`. The hypotheses are those of
 `gyongy_mimicry_gated` with the coefficient functions replaced by the constants: the
-conditional expectations `driftCoeff`, `diffCoeffSq` of the constructed `X` equal `b`, `v`
+conditional expectations `driftCoeff`, `diffCoeffSq` of `X` equal `b`, `v`
 pointwise (`hafnRep`, `hbfnRep`), and `hyflow` is the Y-side forward identity with the
 constants `b`, `v` (with interval-integrable integrand). The conclusion is that of
 `gyongy_mimicry_gated`: `∫ f(Y_t) ∂ν = ∫ f(X_{t⁺}) ∂μ` for every `C²` test `f` and
 `t ∈ (0, ↑T]`. -/
-theorem gyongy_mimicry_const
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+theorem gyongy_mimicry_const (h : IsBoundedItoProcess hB T X β δ)
     {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {ν : Measure Ω'} [IsProbabilityMeasure ν]
     (Y : ℝ → Ω' → ℝ) (hYmeas : ∀ s, Measurable (Y s))
     {b v : ℝ}
-    (hafnRep : ∀ (s : ℝ) (ω : Ω), driftCoeff μ (reindexed X) (reindexed β) s ω
-      = b)
-    (hbfnRep : ∀ (s : ℝ) (ω : Ω), diffCoeffSq μ (reindexed X) (reindexed δ) s ω
-      = v)
+    (hafnRep : ∀ (s : ℝ) (ω : Ω), driftCoeff μ (reindexed X) (reindexed β) s ω = b)
+    (hbfnRep : ∀ (s : ℝ) (ω : Ω),
+      diffCoeffSq μ (reindexed X) (fun j => reindexed (δ j)) s ω = v)
     (hY0law : HasLaw (Y 0) (μ.map fun ω => X 0 ω) ν)
     (hyflow : ∀ (f f' f'' f''' : ℝ → ℝ) (C1 C2 C3 : ℝ),
       (∀ x, HasDerivAt f (f' x) x) → (∀ x, HasDerivAt f' (f'' x) x) → ContDiff ℝ 2 f →
@@ -1374,9 +767,8 @@ theorem gyongy_mimicry_const
     {f : ℝ → ℝ} (h2 : ContDiff ℝ 2 f)
     (t : ℝ) (ht : 0 < t) (htT : t ≤ (T:ℝ)) :
     ∫ ω, f (Y t ω) ∂ν = ∫ ω, f (X (Real.toNNReal t) ω) ∂μ :=
-  gyongy_mimicry_gated (afn := fun _ _ ↦ b) (bfn := fun _ _ ↦ v) hB hBmeas hβadap hβcont hβbdd
-    hD c hXcont hXrel Y hYmeas (fun _ ↦ measurable_const)
-    (fun _ ↦ measurable_const) hafnRep hbfnRep hY0law hyflow
+  gyongy_mimicry_gated (afn := fun _ _ ↦ b) (bfn := fun _ _ ↦ v) h Y hYmeas
+    (fun _ ↦ measurable_const) (fun _ ↦ measurable_const) hafnRep hbfnRep hY0law hyflow
     (fun _ _ hρ hη h0 ↦ weakForwardUniqueConst hρ hη h0) h2 t ht htT
 
 end Fn

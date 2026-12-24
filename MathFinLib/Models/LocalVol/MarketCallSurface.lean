@@ -100,20 +100,20 @@ theorem IsPricingMeasure.integral_deriv_deriv_mul_price_europeanCall
 section Dupire
 
 open ProbabilityTheory MathFinLib.GyongyMimicry
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 
 /-- **Dupire's formula for the market's call prices (zero rates).** In a market with unit numéraire
-whose asset is, under a probability measure `Q`, the Itô process `c + Y` driven by a Brownian
-motion (`Dupire.dupire_pointwise`), let `σloc(K)² K²` be a continuous version of
-`𝔼_Q[δ_t² | S_t = K]` on a window `(a, b) ⊆ [0, ∞)` of strikes. If the market's call prices
+whose asset is, under a probability measure `Q`, a driftless Itô process
+`dS = ∑ⱼ δⱼ dBʲ` with bounded coefficients (`Dupire.dupire_pointwise`), let `σloc(K)² K²` be a
+continuous version of `𝔼_Q[∑ⱼ (δⱼ)_t² | S_t = K]` on a window `(a, b) ⊆ [0, ∞)` of strikes. If the
+market's call prices
 `C(s, K) = price(call K, s)` have strike derivatives `C_K`, `C_KK` and a maturity derivative `C_T`
 on the window, then `σloc(K)² = 2 C_T(t, K) / (K² C_KK(t, K))` at every strike of the window with
 `C_KK > 0`. The derivatives of the price surface are hypotheses. -/
 theorem dupire_price_europeanCall [IsProbabilityMeasure Q] (hN : M.IsMoneyMarket 0)
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Q) (hBmeas : ∀ t, Measurable (B t))
-    {H : ℝ≥0} {δ : ℝ≥0 → Ω → ℝ} {Dd : ℝ} {Y : ℝ≥0 → Ω → ℝ}
-    (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas H δ Dd Y) (c : ℝ)
-    (hScont : ∀ x, Continuous fun s : ℝ≥0 ↦ M.asset () s x)
-    (hSrel : ∀ t : ℝ≥0, M.asset () t = fun x : Ω ↦ c + Y t x)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ Q} {H : ℝ≥0} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedItoProcess hB H (M.asset ()) (fun _ _ ↦ 0) δ)
     (t : ℝ) (ht : 0 < t) (htH : Real.toNNReal t < H)
     {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}
     (hCK : ∀ K ∈ Ioo a b,
@@ -125,14 +125,14 @@ theorem dupire_price_europeanCall [IsProbabilityMeasure Q] (hN : M.IsMoneyMarket
     (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))
     {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))
     (hσrep : ∀ᵐ x ∂Q, M.asset () (Real.toNNReal t) x ∈ Ioo a b →
-      diffCoeffSq Q (reindexed (M.asset ())) (reindexed δ) t x
+      diffCoeffSq Q (reindexed (M.asset ())) (fun j ↦ reindexed (δ j)) t x
         = σloc (M.asset () (Real.toNNReal t) x) ^ 2 * M.asset () (Real.toNNReal t) x ^ 2) :
     ∀ K ∈ Ioo a b, 0 < CKK K → σloc K ^ 2 = 2 * Ct t K / (K ^ 2 * CKK K) := by
   have hC (s K : ℝ) :
       M.price Q (europeanCall K (Real.toNNReal s)) = Dupire.callSurface Q (M.asset ()) s K := by
     simp only [price_europeanCall_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul,
       Real.exp_zero, one_mul, Dupire.callSurface]
-  exact Dupire.dupire_pointwise hB hBmeas hD c hScont hSrel t ht htH ha hε
+  exact Dupire.dupire_pointwise h t ht htH ha hε
     (by simpa only [hC] using hCK) hCKK hCKKc (by simpa only [hC] using hCt) hCtc hσc hσrep
 
 end Dupire

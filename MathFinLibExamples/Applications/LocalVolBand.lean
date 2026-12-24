@@ -32,11 +32,11 @@ ratio `2 ∂_T C / ∂²_K C`.
 
 ## Main results
 
-* `index_itoDrift`: the explicit path functional `ito` is a version of `∫ δ dB` at horizon `2`.
+* `index_hasItoDifferential`: the explicit path functional `ito` solves `dX = δ dB` on `[0, 2]`.
 * `surface_variance_band`: the derivative in maturity and its two bounds.
 * `smeared_calls_monotone`: `t ↦ ∫ ψ C(t, ·)` is nondecreasing on `(0, 2)`.
 
-The library supplies Itô's formula identified with the Itô integral, `Dupire.dupire_weak`,
+The library supplies Itô's formula for Itô differentials, `Dupire.dupire_weak`,
 `Dupire.breedenLitzenberger_weak` and the Doob–Dynkin coefficient function.
 
 ## References
@@ -54,7 +54,7 @@ Dupire formula, local volatility, volatility uncertainty band, call surface, MSC
 namespace MathFinLib.Examples.LocalVolBand
 
 open MeasureTheory ProbabilityTheory MathFinLib.Dupire MathFinLib.GyongyMimicry
-  MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open scoped NNReal ContDiff
 
 /-- The normal volatility `15 + 10 cos B_t`. -/
@@ -128,70 +128,83 @@ theorem ito_adapted (t : ℝ≥0) :
       correction_continuous abs_correction_le (min t 2)).mono
         ((natFiltration measurable_brownian).mono (min_le_left t 2)))
 
-/-- **Itô's formula identifies the path functional with the Itô integral** at every horizon. -/
-theorem ito_ae_eq_integral (t : ℝ≥0) :
-    (fun w ↦ (15 * brownian t w + 10 * Real.sin (brownian t w))
-        - (15 * brownian 0 w + 10 * Real.sin (brownian 0 w))
-        + AdaptedDrift.driftPath correction t w)
-      =ᵐ[gaussianLimit] (itoIntegralCLM isBrownianReal_brownian.toIsPreBrownianReal t
-          measurable_brownian
-          (processToLp t measurable_brownian vol_adapted vol_continuous abs_vol_le) :
-            (ℝ≥0 → ℝ) → ℝ) := by
-  obtain ⟨g, hg, hito⟩ := ito_formula_L2_bddDeriv
-    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian continuous_brownian t
-    (f := fun x ↦ 15 * x + 10 * Real.sin x) (f' := fun x ↦ 15 + 10 * Real.cos x)
-    (f'' := fun x ↦ -(10 * Real.sin x)) (f''' := fun x ↦ -(10 * Real.cos x))
-    (fun x ↦ by
-      simpa using ((hasDerivAt_id x).const_mul 15).fun_add ((Real.hasDerivAt_sin x).const_mul 10))
-    (fun x ↦ by simpa using ((Real.hasDerivAt_cos x).const_mul 10).const_add 15)
-    (fun x ↦ ((Real.hasDerivAt_sin x).const_mul 10).neg)
-    (C1 := 25) (fun x ↦ by
-      rw [abs_le]
-      constructor <;> linarith [Real.neg_one_le_cos x, Real.cos_le_one x])
-    (C2 := 10) (fun x ↦ by
-      rw [abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
-      linarith [Real.abs_sin_le_one x])
-    (C3 := 10) (fun x ↦ by
-      rw [abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
-      linarith [Real.abs_cos_le_one x])
-  have hgvol : g = processToLp t measurable_brownian vol_adapted vol_continuous abs_vol_le :=
-    Lp.ext <| hg.trans
-      (processToLp_coeFn t measurable_brownian vol_adapted vol_continuous abs_vol_le).symm
-  rw [hgvol] at hito
-  filter_upwards [hito] with w hw
-  have hdrift : (1 / 2) * ∫ s in Set.Ioc 0 t, -(10 * Real.sin (brownian s w))
-        ∂ItoIntegralL2.timeMeasure = -AdaptedDrift.driftPath correction t w := by
-    rw [AdaptedDrift.driftPath, ← integral_const_mul, ← integral_neg]
-    refine integral_congr_ae (.of_forall fun s ↦ ?_)
-    simp only [correction]
+/-- `B`, on its natural filtration, as a Brownian family with one member. -/
+theorem isBrownianFamily_brownian :
+    IsBrownianFamily (fun _ : Unit ↦ brownian) (natFiltration measurable_brownian)
+      gaussianLimit :=
+  .singleton
+    (isBrownianReal_brownian.toIsPreBrownianReal.isFilteredPreBrownian measurable_brownian)
+
+/-- **The path functional is the stochastic integral of the volatility**: on `[0, 2]`,
+`dX = δ dB`. Itô's formula for `x ↦ 15 x + 10 sin x` leaves the drift that `correction`
+cancels. -/
+theorem index_hasItoDifferential :
+    HasItoDifferential isBrownianFamily_brownian.nullAugmentation 2 index (fun _ _ ↦ 0)
+      fun _ : Unit ↦ vol := by
+  have hBc : ∀ (_ : Unit) w, Continuous fun t ↦ brownian t w := fun _ ↦ continuous_brownian
+  have hW := (HasItoDifferential.drift_add_brownian isBrownianFamily_brownian hBc 2 0
+    fun _ ↦ 1).nullAugmentation hBc
+  have hg : ContDiff ℝ 2 fun x : ℝ ↦ 15 * x + 10 * Real.sin x := by fun_prop
+  have h1 := hW.comp_scalar hBc le_sup_right isOpen_univ hg.contDiffOn
+    (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _)
+  have hd : deriv (fun x : ℝ ↦ 15 * x + 10 * Real.sin x) = fun x ↦ 15 + 10 * Real.cos x :=
+    funext fun x ↦ (show HasDerivAt _ (15 + 10 * Real.cos x) x by
+      simpa using ((hasDerivAt_id x).const_mul 15).fun_add
+        ((Real.hasDerivAt_sin x).const_mul 10)).deriv
+  have hd' : deriv (fun x : ℝ ↦ 15 + 10 * Real.cos x) = fun x ↦ -(10 * Real.sin x) :=
+    funext fun x ↦ (show HasDerivAt _ (-(10 * Real.sin x)) x by
+      simpa using ((Real.hasDerivAt_cos x).const_mul 10).const_add 15).deriv
+  rw [hd, hd'] at h1
+  have hx : Measurable[natFiltration measurable_brownian 0]
+      fun w ↦ 100 - (15 * brownian 0 w + 10 * Real.sin (brownian 0 w)) :=
+    ((by fun_prop : Continuous fun x : ℝ ↦ 100 - (15 * x + 10 * Real.sin x))
+      |>.comp_stronglyMeasurable
+        (stronglyAdapted_natFiltration measurable_brownian 0)).measurable
+  have h2 := HasItoDifferential.of_driftPath (T := 2) (a := correction)
+    (X := fun t w ↦ 100 - (15 * brownian 0 w + 10 * Real.sin (brownian 0 w))
+      + AdaptedDrift.driftPath correction t w)
+    isBrownianFamily_brownian.nullAugmentation hBc (hx.mono le_sup_left le_rfl)
+    (.of_continuousOn (StronglyAdapted.isStronglyPredictable_of_leftContinuous
+      (fun t ↦ (correction_adapted t).mono le_sup_left)
+      fun w _ ↦ (correction_continuous w).continuousWithinAt)
+      fun w ↦ (correction_continuous w).continuousOn)
+    (ae_of_all _ fun _ _ _ ↦ rfl)
+  refine (h1.add h2 hBc).congr (ae_of_all _ fun w t ht ↦ ?_)
+    (ae_of_all _ fun w ↦ ae_of_all _ fun s ↦ ?_) fun _ ↦ ae_of_all _ fun w ↦ ae_of_all _ fun s ↦ ?_
+  · simp only [index, ito, min_eq_left ht, zero_mul, zero_add, one_mul, Finset.univ_unique,
+      Finset.sum_singleton]
     ring
-  rw [hw, hdrift]
-  ring
+  · simp only [correction, mul_zero, zero_mul, zero_add, one_mul, mul_one, Finset.univ_unique,
+      Finset.sum_singleton]
+    ring
+  · simp only [vol, zero_mul, zero_add, one_mul, mul_one, add_zero, Finset.univ_unique,
+      Finset.sum_singleton]
 
-/-- **The index is a bounded-volatility Itô process**: `ito` is adapted and at each time equals the
-Itô integral of `vol` with horizon `2`. -/
-theorem index_itoDrift :
-    ItoDriftConditional.IsAdaptedItoDrift isBrownianReal_brownian.toIsPreBrownianReal
-      measurable_brownian 2 vol 25 ito where
-  adapted := vol_adapted
-  continuous := vol_continuous
-  bdd := abs_vol_le
-  adaptedM := ito_adapted
-  ae_eq t := by
-    refine (ito_ae_eq_integral (min t 2)).trans (.of_eq ?_)
-    congr 1
-    rcases le_total t 2 with h | h
-    · rw [min_eq_left h, ← itoProcessCLM_terminal_eq
-        isBrownianReal_brownian.toIsPreBrownianReal t measurable_brownian,
-        itoProcessCLM_consist isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
-          le_rfl h vol_adapted vol_continuous abs_vol_le]
-    · rw [min_eq_right h,
-        itoProcessCLM_eq_terminal_of_ge isBrownianReal_brownian.toIsPreBrownianReal
-          measurable_brownian h]
+/-- **The index is a bounded-volatility Itô process** on `[0, 2]`, with no drift. -/
+theorem index_isBoundedItoProcess :
+    IsBoundedItoProcess isBrownianFamily_brownian.nullAugmentation 2 index (fun _ _ ↦ 0)
+      fun _ : Unit ↦ vol where
+  ito := index_hasItoDifferential
+  continuous_noise _ := continuous_brownian
+  measurable_state t := measurable_const.add
+    ((ito_adapted t).mono ((natFiltration measurable_brownian).le t)).measurable
+  continuous_state w := continuous_const.add (ito_continuous w)
+  integrable_init := by
+    have h0 : index 0 = fun _ ↦ 100 := funext fun w ↦ by
+      simp [index, ito, min_eq_left (zero_le : (0 : ℝ≥0) ≤ 2), AdaptedDrift.driftPath]
+    rw [h0]
+    exact integrable_const _
+  measurable_drift _ := measurable_const
+  continuous_drift _ := continuous_const
+  bdd_drift := ⟨0, by simp⟩
+  measurable_diffusion _ t :=
+    ((vol_adapted t).mono ((natFiltration measurable_brownian).le t)).measurable
+  continuous_diffusion _ := vol_continuous
+  bdd_diffusion := ⟨25, fun _ ↦ abs_vol_le⟩
 
-theorem integrable_index (t : ℝ≥0) : Integrable (index t) gaussianLimit :=
-  (integrable_const 100).add
-    (((Lp.memLp _).integrable one_le_two).congr (index_itoDrift.ae_eq t).symm)
+theorem integrable_index (t : ℝ≥0) : Integrable (index t) gaussianLimit := by
+  have h : index (min t 2) = index t := funext fun w ↦ by simp [index, ito, min_assoc]
+  exact h ▸ index_isBoundedItoProcess.integrable (min_le_right t 2)
 
 /-- **Local variance stays in the band.** For a smooth compactly supported strike density
 `ψ ≥ 0` and `0 < t < 2`, the smeared call value is differentiable in maturity and its derivative
@@ -201,10 +214,9 @@ theorem surface_variance_band {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (h�
     ∃ d : ℝ, HasDerivAt (fun s ↦ ∫ K, ψ K * callSurface gaussianLimit index s K) d t ∧
       5 ^ 2 / 2 * (∫ K, deriv (deriv ψ) K * callSurface gaussianLimit index t K) ≤ d ∧
       d ≤ 25 ^ 2 / 2 * ∫ K, deriv (deriv ψ) K * callSurface gaussianLimit index t K := by
-  choose bfn hbfn hbeq using exists_diffCoeffSq_fn (μ := gaussianLimit) (X := index) (δ := vol)
-  have hderiv := dupire_weak isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
-    index_itoDrift (X := index) 100
-    (fun w ↦ continuous_const.add (ito_continuous w)) (fun _ ↦ rfl) (bfn := bfn)
+  choose bfn hbfn hbeq using exists_diffCoeffSq_fn (μ := gaussianLimit) (X := index)
+    (δ := fun _ : Unit ↦ vol)
+  have hderiv := dupire_weak index_isBoundedItoProcess (bfn := bfn)
     (fun s ↦ ⟨hbfn s, fun w ↦ by simpa [reindexed] using hbeq s w⟩) hψ hψc t ht
     (by rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ ht.le]; exact_mod_cast ht2)
   refine ⟨_, hderiv, ?_⟩
@@ -225,12 +237,12 @@ theorem surface_variance_band {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (h�
   have hle : sigmaGen (reindexed index) t ≤ MeasurableSpace.pi :=
     sigmaGen_le (X := reindexed index) (t := t) hm
   have hlow : (fun _ ↦ (5 : ℝ) ^ 2) ≤ᵐ[gaussianLimit]
-      diffCoeffSq gaussianLimit (reindexed index) (reindexed vol) t := by
+      diffCoeffSq gaussianLimit (reindexed index) (fun _ : Unit ↦ reindexed vol) t := by
     have := condExp_mono (m := sigmaGen (reindexed index) t) (integrable_const ((5 : ℝ) ^ 2))
       hint (.of_forall fun w ↦ (hsq w).1)
     rw [condExp_const hle] at this
     simpa [diffCoeffSq, reindexed, max_eq_left ht.le] using this
-  have hupp : diffCoeffSq gaussianLimit (reindexed index) (reindexed vol) t
+  have hupp : diffCoeffSq gaussianLimit (reindexed index) (fun _ : Unit ↦ reindexed vol) t
       ≤ᵐ[gaussianLimit] fun _ ↦ (25 : ℝ) ^ 2 := by
     have := condExp_mono (m := sigmaGen (reindexed index) t) hint
       (integrable_const ((25 : ℝ) ^ 2)) (.of_forall fun w ↦ (hsq w).2)
@@ -239,7 +251,7 @@ theorem surface_variance_band {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ ψ) (h�
   have hb : ∀ᵐ w ∂gaussianLimit, 5 ^ 2 ≤ bfn t (index t.toNNReal w) ∧
       bfn t (index t.toNNReal w) ≤ 25 ^ 2 := by
     filter_upwards [hlow, hupp] with w h1 h2
-    have he : diffCoeffSq gaussianLimit (reindexed index) (reindexed vol) t w
+    have he : diffCoeffSq gaussianLimit (reindexed index) (fun _ : Unit ↦ reindexed vol) t w
         = bfn t (index t.toNNReal w) := by simpa [reindexed] using hbeq t w
     exact ⟨he ▸ h1, he ▸ h2⟩
   obtain ⟨C, hC⟩ := hψ.continuous.bounded_above_of_compact_support hψc
