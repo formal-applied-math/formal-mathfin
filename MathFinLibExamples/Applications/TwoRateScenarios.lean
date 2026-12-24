@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# How fast does a rate forget which scenario it started from?
+# A two-scenario rate gap under the weak forward equation
 
 A desk models the gap `X` between a short rate and its long-run mean, in percentage points, by
 `dX = -X dt - 2 dB`. It has two scenarios for today's gap, `1` and `3`, and gives each the weight
