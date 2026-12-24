@@ -139,6 +139,24 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1496 — the cost-of-carry bounds, the expected spot and the hedge basis
+
+This review covers one entry, `mf-cost-of-carry-remainders`, and the eight theorems it bundles from
+`ContangoBackwardation.lean`. It does not cover the twelve other entries added since corpus 1483.
+
+- **Prose against statement.** The description, the scope and the docstrings were read against the
+  eight statements, and claim no more. The expected return `k` is a hypothesis on `E[S_T]`, and the
+  entry says that no model derives it. The relation signs of Hull's eqs. 5.11–5.12 and the
+  exponential form of eq. 5.20 are images in the slides, and the entry says so.
+- **First principles.** The consumption-asset bound assumes only that holding the commodity to
+  delivery is worth at most the spot. Changing any one of its hypotheses breaks the proof.
+- **Library coherence.** The two bounds repeated the step that a zero-value forward has strike
+  `S₀/DF`. They now use `forward_price_from_no_arbitrage` and `storageForward_from_no_arbitrage`.
+- **Junk values.** For `S₀ ≠ 0` the hypothesis `E[S_T] = S₀e^{kT}` makes the integral nonzero, so
+  the terminal spot is integrable. The three case theorems assume `0 < S₀`.
+- **Mathematical quality.** These are elementary companions of the forward formula. The bound is the
+  one with content: it is what remains of the storage forward when the commodity cannot be shorted.
+
 ## 2026-12-23 — corpus 1483, modules 1728 — the integral with jumps, control, optimal portfolios and superhedging
 
 Four independent reviews split the eight lenses over the 50 entries and the new modules of fourteen
