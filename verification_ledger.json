@@ -4499,10 +4499,10 @@
     },
     "mf-finite-complete-optimal-market-sdf": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 5.2,
-      "input_hash": "50773aa6e7444f0a075c71ff8040bffa4d038ff93e2e1853b0760fe8954c4563",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "cfe7de86af3e2d338179d6cfbf4fb679201667af653fff33cab9600327dbf329",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-finite-discrete-exponential-hedge-duality": {
       "benchmark_file": "risk_measures.json",
@@ -4597,10 +4597,10 @@
     },
     "mf-finite-log-optimal-portfolio-payoff": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 4.4,
-      "input_hash": "4a3703eb398c6b48d416f8195cdd42015516f209e9671dd440de1fa15a72761a",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "855a524f372fc9cea3c9456ef32ac59135b2231ec2d280200c57fd5b681e9b81",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-finite-log-optimal-reciprocal-pricing": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -4639,10 +4639,10 @@
     },
     "mf-finite-portfolio-wealth-budget": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 4.8,
-      "input_hash": "66e2f7b4ea06965c2ea2469bcc643419dfb44635bd82682ca71329bff3833669",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 1.9,
+      "input_hash": "0805e54290f802d1fabd2080ed800fe04385794c0faf858ca17e13d0d7dc181e",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-finite-sqrt-utility-positive-optimum": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6151,10 +6151,10 @@
     },
     "mf-kelly-is-log-optimal": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 4.5,
-      "input_hash": "9adfe97feaab48293593ab8c99e952f33bc062ac33435ccd78559e470f4db682",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "6765c5f80f191c1b96accc30c39f9ef0eaaaea519d886736f670f0077799d937",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-kelly-n-periods-foc": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -6172,17 +6172,17 @@
     },
     "mf-kelly-numeraire-emm": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 4.8,
-      "input_hash": "3920c4bb3b22cbacf00d8d6caec754ece24ab7b2a84f37e35b2574eff4304e88",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.0,
+      "input_hash": "8b8702bba96c1c8423e462839fa9a585a410efb42c015d7310cb242542a920bf",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-kelly-state-price-density": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 4.3,
-      "input_hash": "5ff7379e58ec809d54cf62888b4afbc810ea573be4632c4979c1e61b1a18fcae",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.0,
+      "input_hash": "8d621bc66030dffcd3b731e8bba34792c59cab4ee98104cc2f4f0a47c4665397",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-key-rate-grid-interpolation": {
       "benchmark_file": "interest_rates.json",
@@ -6382,10 +6382,10 @@
     },
     "mf-log-optimal-sdf-numeraire": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 5.9,
-      "input_hash": "09dfb753551e4b580d90e9e3216eb51b07296dd4bac0fee74926bccd55085b59",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "11ea2b4d94df03eda9165439c528e1b8758dec760d94718a19ec90853788f808",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-log-price-futures-calibration": {
       "benchmark_file": "commodities.json",
@@ -6501,10 +6501,10 @@
     },
     "mf-marginal-utility-is-sdf": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.5,
-      "input_hash": "73260e509b645693cddcc2d94972f596dad1f1b6bdb0288e43ab1794e281518a",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "50efd949059431be66f97da8354111d8df8bec2e0865309d376178ddd8a3a97c",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-margrabe-exchange-expected-payoff": {
       "benchmark_file": "exotic_options.json",
@@ -6543,10 +6543,10 @@
     },
     "mf-market-capm-from-affine-sdf": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 4.9,
-      "input_hash": "5c7f3efcb1ea2b198e6397507cc435241cad87005e7c8d1ec96c30364efdf5c4",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "dd12a642c915f74f7b90da8a6e40ff2489c048bb62357037124adc8dd7b9ae67",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-market-continuous-ftap": {
       "benchmark_file": "no_arbitrage.json",
@@ -6599,10 +6599,10 @@
     },
     "mf-market-hansen-jagannathan-bound": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 6.1,
-      "input_hash": "14c7e06633820d9febb4ffa97fa123ad6a22a700e62a56f0bb762ccd3fd7bca8",
-      "verified_at_commit": "751cc83"
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "4bf357ec1ee88dfd2f15f9b918406e7816aa8d40cc133d43fb4db99d4afa9621",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-market-piecewise-linear-smile": {
       "benchmark_file": "contracts.json",
@@ -6631,6 +6631,13 @@
       "elapsed_s": 2.4,
       "input_hash": "c07bf615bace8872697876b891301c7b2821aeaae58a0eb756848e8ebd7f7498",
       "verified_at_commit": "751cc83"
+    },
+    "mf-market-pricing-kernel-covariance": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "5ad3bd10672b5e30423b8183cbd7abc05af17132f81da8c58d798a7ab6b5feaa",
+      "verified_at_commit": "7c0a94adb"
     },
     "mf-market-replicate-contract": {
       "benchmark_file": "no_arbitrage.json",
