@@ -412,26 +412,6 @@ theorem exists_isItoProcessUntil [Finite ι] (hBc : ∀ j ω, Continuous fun t �
 
 variable [Fintype ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)}
 
-/-- A function of the state that is `C²` on an open set, as a function of time and state. -/
-private lemma hasC12On_of_contDiffOn (hV : IsOpen V) (hf : ContDiffOn ℝ 2 f V) :
-    HasC12On (fun p : ℝ × (ι → ℝ) ↦ f p.2) (fun _ ↦ 0) (fun i p ↦ pd f i p.2)
-      (fun i k p ↦ pd2 f k i p.2) (Prod.snd ⁻¹' V) := by
-  have hf' : ContDiffOn ℝ 1 (fderiv ℝ f) V := hf.fderiv_of_isOpen hV one_add_one_eq_two.le
-  have h1 (i : ι) : ContinuousOn (pd f i) V := hf'.continuousOn.clm_apply continuousOn_const
-  have h2 (i k : ι) : ContinuousOn (pd2 f i k) V :=
-    ((hf'.continuousOn_fderiv_of_isOpen hV le_rfl).clm_apply continuousOn_const).clm_apply
-      continuousOn_const
-  have hs : ContinuousOn (Prod.snd : ℝ × (ι → ℝ) → ι → ℝ) (Prod.snd ⁻¹' V) :=
-    continuous_snd.continuousOn
-  refine ⟨fun p _ ↦ ?_, fun i p hp ↦ ?_, fun i k p hp ↦ ?_, hf.continuousOn.comp hs fun _ h ↦ h,
-    continuousOn_const, fun i ↦ (h1 i).comp hs fun _ h ↦ h, fun i k ↦ (h2 k i).comp hs fun _ h ↦ h⟩
-  · simpa [HasLineDerivAt] using hasDerivAt_const (0 : ℝ) (f p.2)
-  · exact (((hf.contDiffAt (hV.mem_nhds hp)).differentiableAt two_ne_zero).hasFDerivAt.comp p
-      hasFDerivAt_snd).hasLineDerivAt _
-  · exact (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp p.2
-      ((hf'.contDiffAt (hV.mem_nhds hp)).differentiableAt one_ne_zero).hasFDerivAt).comp p
-        hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
-
 /-- The coefficients of the chain rule have predictable versions in the right classes. -/
 private lemma chain_coefficients (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hX : ∀ i, HasItoDifferential hB T (X i) (a i) (σ i))
@@ -477,7 +457,7 @@ theorem comp_of_isOpen (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nul
     ⟨Finset.stronglyMeasurable_fun_sum _ fun i _ ↦ (hg i j).predictable,
       fun ω ↦ (memLp_finsetSum _ fun i _ ↦ (hg i j).memLp ω).integrable_sq⟩
   have hito := ito_formula_predictable hB hBc (hV.preimage continuous_snd)
-    (hasC12On_of_contDiffOn hV hf) hy (fun _ ↦ MeasurableSet.const _) (fun _ ↦ le_rfl) hZ hg (by
+    (HasC12On.of_contDiffOn hV hf) hy (fun _ ↦ MeasurableSet.const _) (fun _ ↦ le_rfl) hZ hg (by
       filter_upwards [hZX, hcoef, ae_all_iff.mpr fun i ↦ ae_all_iff.mpr (hge i)] with ω h1 h2 h3
       filter_upwards [h2, ae_all_iff.mpr fun i ↦ ae_all_iff.mpr (h3 i),
         ae_restrict_mem measurableSet_Ioc] with s h4 h5 hs _ _ i j

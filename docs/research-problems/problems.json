@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "scope": "Research problems in mathematical finance, independent of immediate Lean implementation readiness.",
   "organization_reference": {
     "title": "Ulam AI / UnsolvedMath",
@@ -2031,23 +2031,31 @@
         "pathwise-uniqueness",
         "degenerate-diffusions",
         "polynomial-diffusions",
-        "stochastic-differential-equations"
+        "stochastic-differential-equations",
+        "solved",
+        "lean"
       ],
       "statement": "Let $n\\geq2$, let $B$ be an $n$-dimensional Brownian motion, and consider\n\n$$dX_t=-c\\,X_t\\,dt+\\sqrt{2\\,(1-|X_t|^2)}\\,dB_t$$\n\nin the closed unit ball of $\\mathbb R^n$. Is pathwise uniqueness true for every $c\\in(0,2(\\sqrt2-1)]$? That is, must two solutions on the same filtered probability space, for the same $B$ and from the same start, be indistinguishable? Prove it, or give a value of $n$ and $c$ in this range with two different solutions.",
       "statement_origin": "source_question",
       "background": "Diffusions on a bounded set with a linear drift and a quadratic diffusion matrix are the polynomial models of finance: correlations, portfolio weights and bounded factors. They are simulated and coupled path by path, which needs the noise to determine the path and not only its law.",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "formalization": {
-        "status": "stated",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "FilteredIto.sdePathwiseUniqueOn_unitBall_neg_mul",
+          "FilteredIto.sdePathwiseUniqueOn_unitBall",
+          "FilteredIto.SolvesSDE.ae_eq_of_unitBall",
+          "FilteredIto.sdeUniqueInLawOn_unitBall_neg_mul",
+          "FilteredIto.exists_solutionMap_unitBall_neg_mul"
+        ],
         "lean_statement": {
-          "status": "stated",
+          "status": "proved",
           "blueprint": "thm:unit-ball-pathwise-uniqueness",
           "needs": [],
-          "lean": "MathFinLibFrontier.sdePathwiseUniqueOn_unitBall",
-          "note": "Stated with the library's pathwise uniqueness among the solutions with paths in the closed ball (FilteredIto.SDEPathwiseUniqueOn), for both solutions on one filtration. It asserts the positive answer for every n ≥ 2 and every c in the range."
+          "lean": null,
+          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#972, merge commit fc76a8d08929897baa998478dd2cf141284c60fc, statement sha256 36e0cdb34632d5411d66490b6ce6f92901fd60db764532d9a83d893742d4d251) is Catedra/MF_OP_019/Challenge.lean, and lake comparator checks the solution against it. The theorem in the library holds in every finite dimension and for every real c; for c < 0 and n ≥ 1 no solution stays in the ball, so its content is c ≥ 0."
         }
       },
       "known_results": [
@@ -2082,26 +2090,43 @@
           "locator": "cited through DeBlassie 2004; the paper itself was not read",
           "role": "partial_result",
           "finding": "Uniqueness in law for every c ≥ 0 and pathwise uniqueness for c ≥ 1."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall_neg_mul",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean",
+          "date": "2026-12-24",
+          "locator": "MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof by axknxla of the pinned statement, in every finite dimension and for every c ≥ 0; for c < 0 and n ≥ 1 no solution stays in the ball. The same proof covers dX = b(t, X) dt + γ(t) √(1 − |X|²) dB with a drift that is Lipschitz on the ball (sdePathwiseUniqueOn_unitBall). A function of the two solutions that dominates their distance r has a drift of at most C r (5 − 2 log r) up to errors that vanish, and Osgood's lemma applies to the mean of r. The existence of a solution that stays in the ball is not part of it."
         }
       ],
+      "credit": {
+        "lean": {
+          "by": "axknxla",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean"
+        }
+      },
       "review": {
-        "checked_at": "2026-12-23",
-        "evidence_type": "explicit_open_statement",
+        "checked_at": "2026-12-24",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2016-07-01",
         "resolution_searches": [
           "OpenAlex: the 18 works that cite Swart (2002) and the 9 that cite DeBlassie (2004)",
           "Zenodo: \"DeBlassie\", \"unit ball pathwise uniqueness\", \"Swart uniqueness diffusion\"",
           "arXiv: \"pathwise uniqueness\" with \"unit ball\", \"simplex\", \"Wright-Fisher\", \"polynomial diffusion\"",
           "web: \"pathwise uniqueness polynomial diffusions unit ball open problem\", \"Swart DeBlassie SDE unit ball resolved\"",
-          "GitHub repositories, code and issues, 2026-12-23: \"pathwise uniqueness unit ball\", \"polynomial diffusion unit ball uniqueness\""
+          "GitHub repositories, code and issues, 2026-12-23: \"pathwise uniqueness unit ball\", \"polynomial diffusion unit ball uniqueness\"",
+          "Again on 2026-12-24: the papers that cite Swart (2002) and DeBlassie (2004), arXiv, Zenodo, Crossref and GitHub. No proof and no counterexample found."
         ],
         "nearby_results_checked": [
           "Xiong and Xu, arXiv:2607.22220 (2026): cyclic catalytic systems in the orthant, not the ball.",
           "Z. Liu, zenodo.25506992 (2026): systems in the orthant where each noise vanishes with its own coordinate. In the ball one size is shared by all coordinates, and the argument does not carry over as it stands.",
           "Kumar, arXiv:0904.2629: a drift towards another point of the ball, still for large c.",
+          "Mijatović, Mramor and Uribe Bravo, arXiv:1806.00266 (2018): the ball with noise along the spheres, which vanishes only in the radial direction. Uniqueness above the threshold √2 − 1 in their normalisation; the rest is left open there and is not covered here.",
           "Guasoni and Mayerhofer, arXiv:2611.27309 (2026): the simplex, from interior starts, with a boundary that is not reached."
         ],
-        "conclusion": "No proof and no counterexample was located for this range. This is a dated literature assessment, not a proof of openness."
+        "conclusion": "Solved: the answer is yes for every c in the range. The pinned statement has a Lean proof by axknxla in this library, of 24 December 2026. No earlier proof is known to us; the searches of 23 and 24 December found none, and no counterexample."
       },
       "related_problems": [
         "MF-OP-001"
@@ -2113,6 +2138,11 @@
           "date": "2026-12-23",
           "status": "open",
           "reason": "Added with its Lean statement after a source and resolution-search review."
+        },
+        {
+          "date": "2026-12-24",
+          "status": "solved",
+          "reason": "The pinned statement is proved by MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall_neg_mul (closes #1012). The question was posed in DeBlassie (2004), which improved the condition c ≥ 1 of Swart (2002)."
         }
       ]
     }

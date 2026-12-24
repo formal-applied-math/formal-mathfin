@@ -333,6 +333,12 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 
+-- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
+public import MathFinLib.Probability.Analysis.Osgood
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
+public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
+public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
+
 -- Feynman–Kac with a discount rate that depends on the state
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
 

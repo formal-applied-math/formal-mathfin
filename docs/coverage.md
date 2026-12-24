@@ -484,6 +484,48 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Pathwise uniqueness for diffusions in the unit ball (2026-12-24)
+
+Five `full` entries in benchmarks/stochastic_calculus.json: `sc-sde-unit-ball-pathwise-uniqueness`,
+which solves MF-OP-019, `sc-sde-unit-ball-lipschitz-drift`, `sc-sde-unit-ball-law-solution-map`,
+`sc-dynkin-bounded-ito-process` and `sc-osgood-lemma`. Modules `Probability/Brownian/SDE/`
+(`UnitBallLyapunov`, `UnitBallUniqueness`), `Probability/Brownian/Ito/Filtered/BoundedDynkin` and
+`Probability/Analysis/Osgood`.
+
+Proved, for solutions whose paths stay in the closed unit ball, in every finite dimension:
+
+- `dX = -c X dt + √(2(1 - |X|²)) dB` has pathwise uniqueness for every real `c`
+  (`sdePathwiseUniqueOn_unitBall_neg_mul`). For `c < 0` and `n ≥ 1` no solution stays in the ball, so
+  the content is `c ≥ 0`. For `n ≥ 2` and `0 < c ≤ 2(√2 - 1)` this was the first
+  open question of DeBlassie (2004, Section 5). That paper has the theorem for `c > 2(√2 - 1)`. As
+  restated there, Swart (2002) has it for `c ≥ 1`, and standard methods suffice for `c = 0`. The
+  statement was pinned in #972 before the proof (`Catedra/MF_OP_019/`).
+- The same for `dX = b(t, X) dt + γ(t) √(1 - |X|²) dB`, if on each `[0, T]` the drift is Lipschitz on
+  the ball uniformly in time, and `b(t, 0)` and `γ(t)` are bounded (`sdePathwiseUniqueOn_unitBall`).
+- For the linear drift, by the theorem of Yamada and Watanabe: the law of the start determines the
+  law of the path (`sdeUniqueInLawOn_unitBall_neg_mul`; known for `c ≥ 0`), and the path is one
+  measurable function of the start and the noise (`exists_solutionMap_unitBall_neg_mul`).
+
+The noise of `X - X'` is not bounded by a multiple of `r = |X - X'|`, so the estimate for Lipschitz
+coefficients fails. A function `F ≥ r` of the two solutions has a drift of at most `C r (5 - 2 log r)`
+up to errors that vanish (`exists_generator_lyapunov_le`). Dynkin's formula, Jensen's inequality and
+Osgood's lemma then give `E r = 0`.
+
+General results used on the way: Osgood's lemma
+(`eq_zero_of_le_integral_of_not_integrableOn_inv`), of which the library's Grönwall lemma with the
+initial value zero (`gronwall_zero_of_le_const_mul_integral`) is now a case; Dynkin's formula for a
+bounded Itô process with coefficients that depend on the past
+(`IsItoProcessUntil.integral_comp_eq`); and the rules `HasIto.sub`, `HasIto.sum`,
+`HasIto.sqrt_comp` and `HasIto.log_comp` for the drift and the noise of a function of the state.
+
+Not proved: that a solution stays in the ball, or that there is one that does; other domains; a
+factor of the noise that depends on the state, which DeBlassie allows; and the tangential noise of
+the equation of Larsson and Pulido (2017, Section 4.2).
+
+In the [worked example](../MathFinLibExamples/Applications/SharedNoiseWeights.lean) two managers run
+one model of the weights of a long-only fund in three sectors, with `c = 1/2`. On one noise they see
+the same weights at all times.
+
 ### Continuous local martingales given by their brackets (2026-12-23)
 
 Four `full` entries: `sc-levy-characterization-family`, `sc-brackets-iff-ito-integrals` and
