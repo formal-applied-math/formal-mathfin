@@ -18,7 +18,7 @@ says about early defaults.
 
 The loading leaves each name's own default probability at `p`. The joint default probability runs
 continuously from `p²` at `ρ = 0` to `p` at `ρ = 1`, so every `q ∈ [p², p]` is explained by some
-loading in `[0, 1]`. With any loading below one, the probability that the second name defaults
+loading in `[0, 1]`. With a loading in `[0, 1)`, the probability that the second name defaults
 given the first tends to `0` as the horizon shrinks. At `p = 10%` the joint probability can be any
 number from `1%` to `10%`.
 
