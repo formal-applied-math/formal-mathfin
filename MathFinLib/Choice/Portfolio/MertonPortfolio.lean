@@ -94,7 +94,7 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
   MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
   MathFinLib.FilteredIto.CommonIto MathFinLib.StochasticControl
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton)
-open MathFinLib.ItoFormulaAdapted (exp_eq_one_add_driftPath)
+open MathFinLib.ItoIntegralL2 (exp_mul_eq_one_add_setIntegral_Ioc)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.ContinuousMarket
@@ -290,10 +290,10 @@ private theorem exp_rate_eq (r : ℝ) {t : ℝ≥0} (ht : t₀ ≤ t) :
   have hc : Continuous fun s : ℝ≥0 ↦ r * Real.exp (r * s) := by fun_prop
   have hi (a b : ℝ≥0) : IntegrableOn (fun s : ℝ≥0 ↦ r * Real.exp (r * s)) (Ioc a b) timeMeasure :=
     (hc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
-  have h := exp_eq_one_add_driftPath r t
+  have h := exp_mul_eq_one_add_setIntegral_Ioc r t
   rw [← Ioc_union_Ioc_eq_Ioc (zero_le (a := t₀)) ht,
     setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc (hi _ _) (hi _ _),
-    ← add_assoc, ← exp_eq_one_add_driftPath r t₀] at h
+    ← add_assoc, ← exp_mul_eq_one_add_setIntegral_Ioc r t₀] at h
   have he : ∫ s in Ioc t₀ t, r * Real.exp (r * (s - t₀ : ℝ≥0)) ∂timeMeasure
       = Real.exp (-(r * t₀)) * ∫ s in Ioc t₀ t, r * Real.exp (r * s) ∂timeMeasure := by
     rw [← integral_const_mul]

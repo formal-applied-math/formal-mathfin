@@ -433,10 +433,6 @@ SCOPE_WORDS = {
     "replicat": "replicat",
 }
 SCOPE_NAME_ALLOWLIST = {
-    # the name says "Equation ... (Integral Identity on [0, T'])": it claims the identity the
-    # integral form of the hedge satisfies, and the "Not proved" clause says the strategy is not
-    # a structure, which the name does not claim.
-    "mf-bs-self-financing-hedge",
     # the name claims only the lower bound; the clause that mentions the super-replication cone
     # disclaims the duality equality, which the name does not claim.
     "mf-superhedging-bounded-below",
@@ -585,6 +581,8 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-feynman-kac-variable-coefficient", ".measurable"): "Mathlib's `Continuous.measurable`, by dot notation on a term",
     ("sc-feynman-kac-variable-coefficient", "hu.mono"): "Mathlib's `ContinuousOn.mono`",
     ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
+    ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
+        "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
 }
 
 

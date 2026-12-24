@@ -66,6 +66,19 @@ theorem IsStronglyPredictable.measurable_path {Ω : Type*} {mΩ : MeasurableSpac
     Measurable fun t ↦ u t ω :=
   ((h.mono ℱ.predictable_le_prod).comp_measurable measurable_prodMk_right).measurable
 
+/-- A jointly measurable function of time and of a predictable process is predictable. -/
+theorem IsStronglyPredictable.comp_time {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {E : Type*} [TopologicalSpace E]
+    [TopologicalSpace.PseudoMetrizableSpace E] [MeasurableSpace E] [BorelSpace E] {E' : Type*}
+    [TopologicalSpace E'] [TopologicalSpace.PseudoMetrizableSpace E'] [MeasurableSpace E']
+    [OpensMeasurableSpace E'] [SecondCountableTopology E']
+    {u : ℝ≥0 → Ω → E} (hu : IsStronglyPredictable ℱ u) {f : ℝ≥0 → E → E'}
+    (hf : Measurable (Function.uncurry f)) : IsStronglyPredictable ℱ fun t ω ↦ f t (u t ω) := by
+  have ht : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ t :=
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
+      fun _ _ ↦ continuous_id.continuousWithinAt
+  exact (hf.comp (ht.measurable.prodMk hu.measurable)).stronglyMeasurable
+
 /-- The largest point of the grid `{k / (n + 1)}` strictly below `t`, and `0` at `t = 0`. -/
 noncomputable def gridPoint (n : ℕ) (t : ℝ≥0) : ℝ≥0 :=
   ((⌈t * ((n : ℝ≥0) + 1)⌉₊ - 1 : ℕ) : ℝ≥0) / ((n : ℝ≥0) + 1)

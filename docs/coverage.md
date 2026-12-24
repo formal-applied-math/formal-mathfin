@@ -1119,8 +1119,8 @@ with continuous paths, a horizon `T` and any reals `S₀`, `r`, `σ`, the Black�
 `S₀ exp((r − σ²/2)t + σB_t)` solves `dX = rX dt + σX dB`, `X₀ = S₀`, and every process with that Itô
 differential and that start is indistinguishable from it on `[0, T]`. The filtration is any one for
 which `B` is a Brownian motion, and no moment is asked of the other process (since 2026-12-24; the
-first version was on the natural filtration, among square-integrable processes). The entry `mf-bs-path-solves-sde` stated only that the path solves the
-equation; its description now points to the uniqueness entry.
+first version was on the natural filtration, among square-integrable processes). The entry that stated
+only that the path solves the equation is gone, because this one contains it.
 
 ### Continuous local martingales given by their brackets (2026-12-23)
 
@@ -1731,24 +1731,14 @@ These rules come from Itô's formula for predictable coefficients (`ito_formula_
 functions of class C^{1,2} on an open set of times and states and up to a stopping time. It does not
 need the null sets in the initial information.
 
-`IsSelfFinancingPortfolio` asks for the integrability of the gain of the whole portfolio. The older
-`IsSelfFinancing`, for one stock and a bank account, asks for each gain separately.
-`isSelfFinancing_iff_portfolio` gives the exact difference, three conditions on separate gains.
-For `IsSelfFinancing` the equivalence between currency and bank units is
+`IsSelfFinancingPortfolio` asks for the integrability of the gain of the whole portfolio, not of each
+asset. Since 2026-12-24 it is the only notion of the library: `IsSelfFinancing`, for a market with a
+numéraire, is its case for the prices of the numéraire and the assets. The earlier notion for one stock
+and a bank account, which asked for each gain separately, is gone, and so are the comparison theorems.
+The [worked example](../MathFinLibExamples/Applications/NumeraireChange.lean) has self-financing
+holdings with an interest that is not integrable on its own. It also measures a call hedge in shares.
 
-- true in the Black–Scholes market with `σ ≠ 0`, for every stock drift
-  (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`);
-- true for a bank account between two positive constants, with the condition that the interest on
-  the bank holdings is integrable (`isSelfFinancing_deflated_iff`);
-- false in general without that condition. The
-  [worked example](../MathFinLibExamples/Applications/NumeraireChange.lean) has a stock without
-  noise (`not_iff_discounted`). It also measures a call hedge in shares.
-
-The call hedge with its settlement at expiry is therefore self-financing in currency
-(`settledCall_isSelfFinancing`). Before, this was proved in bank units.
-
-Not proved: jumps, dividends, consumption, an infinite horizon, and whether the bounds on the bank
-account in `isSelfFinancing_deflated_iff` are necessary. Admissibility is not treated.
+Not proved: jumps, dividends, consumption, and an infinite horizon. Admissibility is not treated.
 
 ### Superhedging and the optional decomposition in discrete time (2026-12-23)
 
@@ -3668,14 +3658,12 @@ Gaussian Mills-ratio inequality derived from a positive centered tail second mom
 proof does not require monotonicity of the unweighted residual. The final theorem calibrates
 the actual market price and `equityVolatility` itself.
 
-`mf-merton-equity-dynamics` states the physical-measure integral equation of the call value
-on the actual firm asset: drift `r E + (m-r) V Phi(d1)` and diffusion
-`equityVolatility * E = sigma_V V Phi(d1)`, inside the genuine `predItoIntegral`. The initial
-capital is the equity's actual market price under the Girsanov pricing measure. The proof
-in `MertonEquityDynamics.lean` applies the existing Itô formula and Black-Scholes derivatives;
-neither the equity SDE nor the volatility equation is a hypothesis. For each fixed cutoff
-`T' < T <= H`, the equation holds almost surely for all `t <= T'` simultaneously, for measurable
-Brownian sections and a continuous-path version. The pricing-measure counterpart is also
+`mf-merton-equity-dynamics` states the differential of the call value on the firm's assets under the
+physical measure, on the whole of `[0, T]`: drift `r E + (m-r) V Phi(d1)` and noise
+`equityVolatility * E = sigma_V V Phi(d1)`. The initial value is the equity's market price under the
+Girsanov pricing measure. The proof in `MertonEquityDynamics.lean` applies the differential of the call
+price along any price with constant volatility (`hasItoDifferential_bsCallPrice`); neither the equity
+equation nor the volatility equation is a hypothesis. The counterpart under the pricing measure is also
 proved in the module. The calibrated scalar is the initial model coefficient; later relative
 equity volatility is state-dependent. Statistical estimation and numerical calibration,
 including Hull's worked example, are outside these statements.
@@ -3744,23 +3732,19 @@ Cox default time. Not proved: an unconditional strict inequality, and any bound 
 
 One `full` entry, `mf-lvr-constant-product` (`MathFinLib/Markets/DeFi/LossVersusRebalancing.lean`),
 the loss-versus-rebalancing decomposition of Milionis, Moallemi, Roughgarden and Zhang (2022).
-For a pool value function `V` with `V''` continuous on `(0, ∞)` and a price `P_t = exp X_t` with
-`X` a `localItoProcess` (adapted continuous coefficients), the pool value is, almost surely at
-every `t ≤ T` at once, the rebalancing strategy's value `R_t` (`rebalancingValue`) plus the Itô
-correction `½∫₀ᵗ σ²P²V''(P) ds` (`poolValue_eq_rebalancingValue_add_correction`, Itô's formula
-`ito_formula_adapted_unbounded_C2_process` for `V ∘ exp`); in difference form
-`R_t − V(P_t) = −½∫₀ᵗ σ²P²V''(P) ds` (`rebalancingValue_sub_poolValue_eq_lvr`), whose sign is
-fixed by the paper's Lemma 1 (part 3) and eq. (19). The loss is nonnegative for concave `V`
-(`lvr_nonneg`); `losses_nonneg` puts the dynamic loss beside the static `impermanentLoss` at the
-realized price factor, in the library's signed convention, with no identity between them. The
-constant-product value and hedge are the library's static LP objects
-(`cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`), and for `V(P) = 2L√P`:
-`R_t − V(P_t) = (σ²/4)·L·∫₀ᵗ √P_s ds = (σ²/8)·∫₀ᵗ V(P_s) ds` (`lvr_constantProduct`,
-`lvr_constantProduct_eq_sigma_sq_over_eight`), signed identities that for `0 ≤ L` read as a
-loss of `σ²/8` of pool value per unit time. Not proved: fees (the paper's Theorem 1),
-concentrated liquidity, stochastic volatility in the constant-product case, the arbitrageur
-identification `ARB_T = LVR_T` (Lemma 2, Appendix A.2), the §5.2 Corollary 1, and any identity
-with `impermanentLoss`.
+Since 2026-12-24 it is stated for any positive Itô price `P` of a finite Brownian family, with any
+drift and a volatility that may be random. The rebalancing strategy is a self-financing portfolio
+(`IsRebalancingValue`): it starts at the value of the pool, holds `V'(P)` units of the risky asset and
+keeps the rest in cash. For a value function `V` that is C² on `(0, ∞)`, almost surely at every `t ≤ T`
+at once, `R_t − V(P_t) = −½∫₀ᵗ σ²P²V''(P) ds` (`IsRebalancingValue.sub_poolValue_eq`), which is not
+negative for concave `V` (`IsRebalancingValue.poolValue_le`), and this identity characterizes the value
+of the strategy (`isRebalancingValue_iff`), which exists when the price is predictable
+(`exists_isRebalancingValue`). The constant-product value and hedge are the library's
+static LP objects (`cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`), and for
+`V(P) = 2L√P`: `R_t − V(P_t) = ⅛∫₀ᵗ σ_s² V(P_s) ds` (`IsRebalancingValue.sub_cpPoolValue_eq`), a signed
+identity that for `0 ≤ L` reads as a loss of `σ²/8` of pool value per unit time. Not proved: fees (the
+paper's Theorem 1), concentrated liquidity, the arbitrageur identification `ARB_T = LVR_T` (Lemma 2,
+Appendix A.2), the §5.2 Corollary 1, and any identity with `impermanentLoss`.
 
 ### Higher-order Greeks: color, zomma, veta, ultima (2026-11-26)
 
@@ -8485,24 +8469,17 @@ library's Itô process is the next section. Blueprint: `thm:finite-variation-loc
 ### The Itô process is a local martingale iff its drift vanishes (2026-12-07)
 
 One `full` entry in `stochastic_calculus.json`, `sc-ito-process-local-martingale-iff-zero-drift`:
-`MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero`
-(`MathFinLib/Probability/Brownian/Ito/ItoProcessLocalMartingale.lean`) says, for the library's Itô
-process `localItoProcess = x₀ + ∫ b ds + ∫ σ dB` (continuous adapted coefficients, no bound), that
-any process `X` adapted to the null-augmented Brownian filtration, continuous on every path, frozen
-at the horizon `T` and almost surely equal to it on `[0, T]` has `X - X₀` a local martingale iff
-almost surely `b_s = 0` for every `s ∈ (0, T]`. Such an `X` exists, `x₀ + ∫₀^{t∧T} b ds + M` with
-`M` the repaired Itô integral (`exists_decomposed_version_localItoProcess`), which needed the
-integral's adaptedness, its freezing at `T` and its zero start added to
-`exists_continuous_localMartingale_localItoIntegral` (`sc-ito-integral-unbounded-local-martingale`
-restated). The proof is the everywhere form of the uniqueness of the semimartingale decomposition,
-`DriftUniqueness.isLocalMartingale_iff_drift_eq_zero_of_horizon`, because the null-augmented
-filtration is complete only for the measurable null sets. The equivalent `ds ⊗ dP` form on
-`(0, T] × Ω` is the library lemma `isLocalMartingale_localItoProcess_iff_ae_prod` (Fubini,
-`DriftUniqueness.ae_forall_Ioc_eq_zero_iff_ae_prod`). `DriftPath` and `DriftUniqueness` moved from
-`Probability/Brownian/Ito/` to `Probability/Martingales/`, as neither is Brownian. Blueprint:
+`MathFinLib.HasItoDifferential.isLocalMartingale_iff`
+(`MathFinLib/Probability/Brownian/Ito/Filtered/ItoProcess.lean`) says, for an adapted process `X` with
+continuous paths and `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, that `X - X₀` stopped at `T` is a local
+martingale iff for almost every path `a_s = 0` for almost every `s ≤ T`. The drift is integrable in
+time and the noise is square integrable in time, with no bound and no continuity. The filtration
+contains the null sets at time zero. The only-if direction is the uniqueness of the semimartingale
+decomposition. The entry was restated on 2026-12-24; until then it was for one Brownian motion, its
+null-augmented filtration and coefficients with continuous paths. Blueprint:
 `thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
-`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: a finite
-horizon only, and the version is for the null-augmented filtration, not the natural one.
+`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: an
+infinite horizon.
 
 ### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
 
