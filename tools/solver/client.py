@@ -12,6 +12,10 @@ REFUSAL = re.compile(r"(?:usage|session|weekly|rate|spend(?:ing)?|credit)[ -]lim
                      re.I)
 
 
+# The operator pays for these and for no other. A session that ran on another model stops the work.
+MODELS = re.compile(r"claude-(?:sonnet|haiku)-")
+
+
 class Refused(RuntimeError):
     """The provider declined to run the turn. That judges nothing, and the same call can be made later."""
 
@@ -52,6 +56,8 @@ def receipt(events: str, exit_code: int) -> dict:
         elif row.get("type") == "result":
             results.append(row)
     last = results[-1] if results else {}
+    if other := [m for m in last.get("modelUsage") or {} if not MODELS.match(m)]:
+        raise RuntimeError(f"This session ran on {', '.join(other)}, which nobody asked for")
     said = last.get("structured_output")
     said = json.dumps(said, ensure_ascii=False) if said is not None else (last.get("result") or "").strip()
     out = dict(state="turn_completed", exit_code=exit_code, commands=calls, report=said,

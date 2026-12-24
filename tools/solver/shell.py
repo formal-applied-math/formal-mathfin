@@ -6,9 +6,11 @@ about the text of a command has to hold.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import threading
+import time
 
 CLIP = 30_000
 SECONDS = 6000  # a wait for the Lean slot and the 15 minutes a command may then use it
@@ -23,8 +25,12 @@ class Shell:
         self.start = ["docker", "exec", "-w", src, container, "/slot/shell"]
 
     def call(self, command: str) -> tuple[str, bool]:
+        began = time.time()
         p = subprocess.run([*self.start, command], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=SECONDS)
+        if log := os.environ.get("SHELL_LOG"):  # how long the agent waited for its commands, and nothing they said
+            with open(log, "a") as stream:
+                stream.write(f"{began:.1f} {time.time():.1f}\n")
         text = p.stdout.decode(errors="replace")
         if len(text) > CLIP:  # the first error and the last line are the ones that matter
             text = f"{text[:CLIP // 2]}\n[{len(text) - CLIP} characters cut]\n{text[-CLIP // 2:]}"
