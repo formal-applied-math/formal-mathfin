@@ -724,6 +724,11 @@ public import MathFinLib.Pricing.FTAP.Continuous.AtomicModel
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Pricing.FTAP.Continuous.GridCompleteness
 public import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
+-- both fundamental theorems, superhedging and the optional decomposition with stochastic integrals
+public import MathFinLib.Pricing.FTAP.Continuous.FatouClosed
+public import MathFinLib.Pricing.FTAP.Continuous.GeneralGains
+public import MathFinLib.Pricing.FTAP.Continuous.WealthClosed
+public import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
 public import MathFinLib.Pricing.FTAP.QuotedGains
