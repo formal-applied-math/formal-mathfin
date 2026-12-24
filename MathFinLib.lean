@@ -40,6 +40,8 @@ public import MathFinLib.Probability.Discrete.L2MartingaleConvergence
 public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
 public import MathFinLib.Probability.Brownian.FirstPassage
+public import MathFinLib.Probability.Martingales.OptionalStopping
+public import MathFinLib.Probability.Brownian.ExitInterval
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple
 public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
