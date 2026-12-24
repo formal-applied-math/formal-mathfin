@@ -50,7 +50,8 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralRiemannBridge WienerIntegralIto WienerIntegralL2
+open ItoIntegralL2 ItoIntegralRiemannBridge WienerIntegralIto WienerIntegralL2
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
 
 /-- **Abel summation along the uniform partitions.** For a continuous path `β` and a `C¹` function
 `g`, the Riemann sums `∑ g(t_k)(β(t_{k+1}) - β(t_k))` on the uniform partitions of `[0, T]` tend to
@@ -243,10 +244,12 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
   have he := tendstoInMeasure_ae_unique hRS (tendstoInMeasure_of_tendsto_ae hmeas hpath)
   rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
   filter_upwards [he, hB.eval_zero_ae_eq_zero] with ω hω h0
-  have hc : ((itoIntegralCLM hB t hBm).comp
+  have hc : ((itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t).comp
       (detEmbed (μ := μ) t hBm).toContinuousLinearMap) (kernelLp hgc t) =
-      itoIntegralCLM hB t hBm (processToLp (μ := μ) t hBm hadap hcont hbdd) := by
-    rw [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hemb]
-  rw [hc, hω, h0, mul_zero, sub_zero]
+      itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t
+          (processToLp (μ := μ) t hBm hadap hcont hbdd) := by
+    erw [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hemb]
+  rw [hc]
+  exact hω.trans (by rw [h0, mul_zero, sub_zero])
 
 end MathFinLib.WienerByParts

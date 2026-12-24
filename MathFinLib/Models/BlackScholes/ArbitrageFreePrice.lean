@@ -63,7 +63,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     letI : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
     let hB := isPreBrownianReal_girsanovDriver hW hWmeas θ H
     let hBm := measurable_girsanovDriver hWmeas θ H
-    let vol := stockVol hB hBm (continuous_girsanovDriver hWcont θ H) T S_0 σ
+    let vol := stockVol hB hBm (fun ω ↦ continuous_girsanovDriver (hWcont ω) θ H) T S_0 σ
     let M := market μ hWmeas S_0 m r σ
     let call := europeanCall K T
     let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)
@@ -80,7 +80,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
         ∀ ψ', replicates ψ' → ψ' = ψ := by
   intro θ Q₀ hB hBm vol M call claim C replicates
   have : IsProbabilityMeasure Q₀ := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H
-  have hBc := continuous_girsanovDriver hWcont θ H
+  have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) θ H
   have hdeflated (t : ℝ≥0) (ht : t ≤ T) (ω : Ω) :
       M.deflated () t ω = pathAssets S_0 0 σ (girsanovDriver W θ H) () t ω := by
     simpa [M, θ, pathAssets] using

@@ -66,7 +66,9 @@ open scoped NNReal
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini WienerIntegralL2
+open ItoIntegralL2 StochasticFubini WienerIntegralL2
+open FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open FilteredIto.CommonLocality (itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after)
 
 namespace HJMModel
 
@@ -109,8 +111,9 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
     hgF.mono fun p h ↦ h.trans (hdet p.1 p.2).symm
   have hvan : ∀ᵐ p ∂(trimMeasureT (μ := μ) H (natFiltration hBmeas)), t < p.1 → g p = 0 :=
     hg.mono fun p h hp ↦ by rw [h]; exact M.starVol_of_ge hp.le _
-  have hI : itoProcessCLM hB H t hBmeas g = wienerIntegralLp B hB H f := by
-    rw [← itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB H t htH hBmeas g hvan, hgdef]
+  have hI : itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t g = wienerIntegralLp B hB H f := by
+    rw [← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (hB.isFilteredPreBrownian hBmeas) H t
+        htH hBmeas g hvan, hgdef]
     exact (DFunLike.congr_fun (WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM hB H hBmeas)
       f).symm
   have hdyn := M.log_bond_dynamics (T := t) le_rfl htH hα hφ hψ hX g hg
@@ -166,7 +169,7 @@ end HJM
 
 namespace Contracts
 
-open HJM ItoIntegralL2 ItoIntegralProcessGeneral
+open HJM ItoIntegralL2
 
 variable {ι : Type*} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}

@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
 
 /-!
 # Novikov's criterion for the Itô integral: `E Z_T = 1`

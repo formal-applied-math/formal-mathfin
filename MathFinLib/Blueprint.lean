@@ -61,7 +61,7 @@ import MathFinLib.Probability.Discrete.FiniteMarkovChain
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Credit.CVA
 import MathFinLib.Models.Forwards.FxForwardParity
@@ -900,12 +900,12 @@ attribute [blueprint "thm:ito-integral-martingale"
   (title := "General-integrand Itô process is a martingale")
   (statement := /-- For a general predictable $L^2$ integrand $\varphi$ on $[0,T]$, the Itô
   integral process $t \mapsto \int_0^t \varphi\,dB$, taken with an $\mathcal{F}^B_t$-measurable
-  representative at each time, is a `Martingale` in Mathlib's bundled sense for the natural
-  Brownian filtration, at all times $t \ge 0$. It is the object on which the gains-martingale
+  representative at each time, is a `Martingale` in Mathlib's bundled sense for the filtration
+  of the Brownian motion, at all times $t \ge 0$. It is the object on which the gains-martingale
   guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
   are not claimed continuous here; the continuous modification is the local-martingale
   statement. -/)]
-  MathFinLib.ItoIntegralProcessGeneral.itoProcess_isMartingale
+  MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
 
 attribute [blueprint "thm:bracket-quadratic-variation"
   (title := "The bracket is the quadratic variation of an Itô integral")

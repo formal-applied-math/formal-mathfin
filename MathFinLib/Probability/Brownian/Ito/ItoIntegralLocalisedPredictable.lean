@@ -56,6 +56,8 @@ unaugmented natural filtration, and `T = ∞`.
 
 ## Main results
 
+* `tendsto_processToLpPredictable_clip`: the classes of the clips of a square-integrable
+  integrand converge to its class in `Lp ℝ 2 (trimMeasureT T)`.
 * `ae_clipPredMod_eq`: for `n ≤ N`, almost surely, the clipped integrals agree at every `t ≤ T`
   up to which `σ` stays in `[−n, n]`.
 * `stronglyAdapted_predItoIntegral`: `predItoIntegral` is adapted.
@@ -97,6 +99,7 @@ open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralBrownian
   QuadraticVariationL2 ItoIntegralProcessContinuousModification ItoIntegralRiemannBridge
   LocalisationInMeasure ItoIntegralPredictable ItoLocalMartingale
   ItoIntegralProcessLocalMartingaleGeneral
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
 /-! ### The level of a path on a countable dense set -/
@@ -442,6 +445,61 @@ theorem exists_continuous_localMartingale_predItoIntegral :
     isStable_isCadlag X (fun ω ↦ (hXc ω).isCadlag) _ (hτ.isStoppingTime N)⟩⟩⟩
   filter_upwards [hGae] with ω hω t ht
   simp only [X, Set.indicator_of_mem hω, min_eq_left ht.2]
+
+/-! ### The clips converge in `L²` -/
+
+/-- **The classes of the clips converge to the class of the integrand.** If `φ` is a class of
+`Lp ℝ 2 (trimMeasureT T)` that is almost everywhere the predictable integrand `θ`, the classes
+of `clip N θ` (bounded, hence in `L²`) converge to `φ` as `N → ∞`: dominated convergence for
+`∫ (clip N θ − θ)²`, dominated by `θ²`. -/
+theorem tendsto_processToLpPredictable_clip {T : ℝ≥0} (hBmeas : ∀ t, Measurable (B t))
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
+    Tendsto (fun N : ℕ ↦ processToLpPredictable (μ := μ) T hBmeas
+        (clip_isStronglyPredictable hBmeas hpred N) (abs_clip_le N θ)) atTop (𝓝 φ) := by
+  have hG : MemLp (Function.uncurry θ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    (Lp.memLp φ).ae_eq hφ
+  have hF (N : ℕ) : MemLp (Function.uncurry (clip N θ)) 2
+      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    memLp_uncurry_of_bdd_predictable T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+      (abs_clip_le N θ)
+  have hφeq : φ = hG.toLp (Function.uncurry θ) := Lp.ext (hφ.trans hG.coeFn_toLp.symm)
+  have hint : Tendsto (fun N : ℕ ↦ ∫ z, (Function.uncurry (clip N θ) z
+      - Function.uncurry θ z) ^ 2 ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) atTop (𝓝 0) :=
+          by
+    have hbound : ∀ N : ℕ, ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+        ‖(Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2‖
+          ≤ Function.uncurry θ z ^ 2 := by
+      intro N
+      refine ae_of_all _ fun z ↦ ?_
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      exact sq_le_sq.2 (clampM_sub_self_abs_le (Nat.cast_nonneg N) _)
+    have hlim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+        Tendsto (fun N : ℕ ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
+          atTop (𝓝 ((fun _ ↦ (0 : ℝ)) z)) := by
+      refine ae_of_all _ fun z ↦ ?_
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [eventually_ge_atTop ⌈|θ z.1 z.2|⌉₊] with N hN
+      have hle : |θ z.1 z.2| ≤ N := (Nat.le_ceil _).trans (Nat.cast_le.2 hN)
+      show (0 : ℝ) = (clip N θ z.1 z.2 - θ z.1 z.2) ^ 2
+      rw [clip_eq_self hle]
+      simp
+    letI := (natFiltration (mΩ := mΩ) hBmeas).predictable
+    have hmeas (N : ℕ) : AEStronglyMeasurable
+        (fun z ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
+        (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+      ((hF N).aestronglyMeasurable.sub hG.aestronglyMeasurable).pow 2
+    have h := tendsto_integral_of_dominated_convergence
+      (m := (natFiltration (mΩ := mΩ) hBmeas).predictable)
+      (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      (F := fun (N : ℕ) z ↦ (Function.uncurry (clip N θ) z - Function.uncurry θ z) ^ 2)
+      (f := fun _ ↦ (0 : ℝ)) (fun z ↦ Function.uncurry θ z ^ 2)
+      hmeas
+      ((memLp_two_iff_integrable_sq hG.aestronglyMeasurable).1 hG) hbound hlim
+    simpa using h
+  rw [hφeq]
+  exact tendsto_iff_norm_sub_tendsto_zero.mpr (tendsto_norm_toLp_sub' hF hG hint)
 
 end ItoIntegralLocalised
 end MathFinLib

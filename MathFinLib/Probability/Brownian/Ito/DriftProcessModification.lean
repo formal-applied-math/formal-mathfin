@@ -46,7 +46,8 @@ drift process, continuous modification, Cauchy–Schwarz, pathwise integral, MSC
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    memLp_uncurry_trimMeasureT memLp_prod_of_lp ae_trimMeasureT_of_ae_prod)
+    memLp_uncurry_trimMeasureT memLp_prod_of_lp ae_trimMeasureT_of_ae_prod
+    memLp_slice drift_slice_energy_eq drift_slice_sq_integrable)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -379,68 +380,6 @@ theorem driftProcessAssembled_coeFn (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
 
 /-! ## Layer 4 refinement — the pathwise drift as an honest single Lebesgue integral -/
 
-/-- **The ω-slice energy of a simple embedding minus a target.** `∫_Ω ∫₀ᵀ (⇑W − ⇑g)² ds dμ` equals
-the squared `E`-distance `‖simpleAssemblyT W − g‖²` — the driver of the `L¹(μ)` decay
-`Dₙ(ω) → 0` used in `driftContinuousMod_eq_setIntegral`. Tonelli through the trim↔product transfer
-(`integral_trim_ae` + `ae_eq_of_ae_eq_trim`, both keyed off `AEStronglyMeasurable` w.r.t. the
-trim). -/
-theorem drift_slice_energy_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (W : TBoundedSP T (natFiltration hBmeas)) :
-    (∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω - ⇑g (s, ω)) ^ 2 ∂timeMeasure ∂μ)
-      = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g‖ ^ 2 := by
-  set h := simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g with hh
-  -- ⇑h agrees a.e. with the pointwise difference
-  have hcoe : ⇑h =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
-      by
-    have h1 : ⇑h =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
-        ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W) - ⇑g := Lp.coeFn_sub _ _
-    have h2 : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W)
-        =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑W.val :=
-      (memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) W.val).coeFn_toLp
-    filter_upwards [h1, h2] with z hz1 hz2
-    rw [hz1, Pi.sub_apply, hz2]; rfl
-  have hcoe_prod : ⇑h =ᵐ[(timeMeasureT T).prod μ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
-    ae_eq_of_ae_eq_trim hcoe
-  have hcoesq : (fun z ↦ (⇑h z) ^ 2)
-      =ᵐ[(timeMeasureT T).prod μ] fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2 := by
-    filter_upwards [hcoe_prod] with z hz; rw [hz]
-  -- ⇑h is L² over the product, so (⇑h)² is integrable there
-  have hmemh_prod : MemLp (⇑h) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T
-      (natFiltration hBmeas) h
-  have hinth : Integrable (fun z ↦ (⇑h z) ^ 2) ((timeMeasureT T).prod μ) :=
-      hmemh_prod.integrable_sq
-  have hintdiff : Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2)
-      ((timeMeasureT T).prod μ) :=
-    hinth.congr hcoesq
-  have hsm_hsq : AEStronglyMeasurable[(natFiltration hBmeas).predictable] (fun z ↦ (⇑h z) ^ 2)
-      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := (Lp.aestronglyMeasurable h).pow 2
-  have htrim2 : (∫ z, (⇑h z) ^ 2 ∂trimMeasureT (μ := μ) T (natFiltration hBmeas))
-      = ∫ z, (⇑h z) ^ 2 ∂((timeMeasureT T).prod μ) :=
-    (integral_trim_ae (natFiltration hBmeas).predictable_le_prod hsm_hsq).symm
-  rw [lp_two_norm_sq, htrim2, integral_congr_ae hcoesq, integral_prod _ hintdiff]
-  exact integral_integral_swap hintdiff.swap
-
-/-- **The prod-`L²` integrability of a simple embedding minus a target's pointwise difference
-squared** — the Fubini feed for the ω-slice energy `Dₙ`. -/
-theorem drift_slice_sq_integrable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (W : TBoundedSP T (natFiltration hBmeas)) :
-    Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2) ((timeMeasureT T).prod μ) := by
-  set h := simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W - g with hh
-  have h2 : ⇑(simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W)
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry ⇑W.val :=
-    (memLp_uncurry_trimMeasureT (μ := μ) T (natFiltration hBmeas) W.val).coeFn_toLp
-  have hcoe_trim : ⇑h =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ ⇑W.val z.1 z.2 - ⇑g
-      z := by
-    filter_upwards [Lp.coeFn_sub (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) W) g, h2] with z
-        hz1 hz2
-    rw [hz1, Pi.sub_apply, hz2]; rfl
-  have hcoe : ⇑h =ᵐ[(timeMeasureT T).prod μ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
-    ae_eq_of_ae_eq_trim hcoe_trim
-  exact (memLp_prod_of_lp T (natFiltration hBmeas) h).integrable_sq.congr
-    (by filter_upwards [hcoe] with z hz; rw [hz])
-
 /-- **The pathwise drift limit is a Lebesgue integral.** For every `t ≤ T`, the pointwise `limUnder`
 drift `driftContinuousMod T g t ω` equals the time integral `∫_{(0,t]} ⇑g(s,ω) ds` of the
 representative `⇑g` of the class `g`, for almost every `ω`. The elementary drifts satisfy
@@ -468,11 +407,11 @@ theorem driftContinuousMod_eq_setIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measura
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(V n).val s ω - ⇑g (s, ω)) ^ 2 ∂timeMeasure with hDdef
   have hDnn : ∀ n, 0 ≤ᵐ[μ] D n := fun n ↦ ae_of_all _ fun ω ↦ integral_nonneg fun s ↦ sq_nonneg _
   have hDint : ∀ n, Integrable (D n) μ :=
-    fun n ↦ (drift_slice_sq_integrable T hBmeas g (V n)).integral_prod_right
+    fun n ↦ (drift_slice_sq_integrable T g (V n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
     have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n) - g‖
         ^ 2 :=
-      fun n ↦ drift_slice_energy_eq T hBmeas g (V n)
+      fun n ↦ drift_slice_energy_eq T g (V n)
     simp_rw [heq]
     have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n) - g‖) atTop
         (𝓝 0) :=
@@ -506,13 +445,13 @@ theorem driftContinuousMod_eq_setIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measura
       (g := fun k ↦ Real.sqrt ((T : ℝ) * D (ns k) ω)) ?_
     · -- dist bound via interval Cauchy–Schwarz
       have hVt : MemLp (fun s ↦ ⇑(V (ns k)).val s ω) 2 (timeMeasure.restrict (Set.Ioc 0 t)) :=
-        (memLp_slice T hBmeas (V (ns k)).val ω).mono_measure
+        (memLp_slice T (V (ns k)).val ω).mono_measure
           (Measure.restrict_mono (Set.Ioc_subset_Ioc_right ht) le_rfl)
       have hgt : MemLp (fun s ↦ ⇑g (s, ω)) 2 (timeMeasure.restrict (Set.Ioc 0 t)) :=
         hωg.mono_measure (Measure.restrict_mono (Set.Ioc_subset_Ioc_right ht) le_rfl)
       have hfT : MemLp (fun s ↦ ⇑(V (ns k)).val s ω - ⇑g (s, ω)) 2
           (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
-        (memLp_slice T hBmeas (V (ns k)).val ω).sub hωg
+        (memLp_slice T (V (ns k)).val ω).sub hωg
       rw [Real.dist_eq, ← Real.sqrt_sq_eq_abs]
       refine Real.sqrt_le_sqrt ?_
       rw [driftSimpleProcess_eq_setIntegral,

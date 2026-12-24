@@ -23,9 +23,9 @@ numéraire. The deflated asset is `S₀ exp((m − r − σ²/2)t + σ W_t)` (`d
 The Girsanov measure `Q` of the constant market price of risk `θ = (m − r)/σ`
 (`constGirsanovMeasure`, `Models/BlackScholes/BlackScholesPhysical.lean`) is a pricing measure at
 every horizon `T` up to the Girsanov horizon `H` (`isPricingMeasure_constGirsanovMeasure`). It is
-equivalent to `μ`, its density being a positive exponential. Under it the drift-corrected process
-`B^θ` is a Brownian motion for the filtration of `W`, and on `[0, H]` the deflated asset is almost
-surely `S₀ exp(σ B^θ_t − σ²t/2)`, the Wald exponential martingale of `B^θ`
+equivalent to `μ`, its density being a positive exponential. Under it the driver
+`W*_t = W_t + θ min(t, H)` (`girsanovDriver`) is a Brownian motion for the filtration of `W`, and on
+`[0, H]` the deflated asset is `S₀ exp(σ W*_t − σ²t/2)`, the Wald exponential martingale of `W*`
 (`IsFilteredPreBrownian.waldExponential_isMartingale`).
 
 The price of a contract in this market is its value with the discount `e^{−rt}` on the physical
@@ -158,24 +158,25 @@ theorem isEquivProbMeasure_constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) :
 Girsanov measure `Q` of the market price of risk `θ = (m − r)/σ` at a horizon `H` prices the market
 at every horizon `T ≤ H`: mutually absolutely continuous with `μ` on the information up to `T`
 (it is even equivalent to `μ` on the whole space, `isEquivProbMeasure_constGirsanovMeasure`), and
-before `H` the deflated asset is almost surely
-`S₀ exp(σ B^θ_t − σ²t/2)` (`pathAssets_physical_ae_eq`), a martingale since `B^θ` is a Brownian
-motion for the filtration under `Q` (`isFilteredPreBrownian_constBtheta`,
+before `H` the deflated asset is
+`S₀ exp(σ W*_t − σ²t/2)` (`pathAssets_eq_girsanovDriver`), a martingale since the driver `W*` is a
+Brownian motion for the filtration under `Q` (`isFilteredPreBrownian_girsanovDriver`,
 `IsFilteredPreBrownian.waldExponential_isMartingale`). -/
 theorem isPricingMeasure_constGirsanovMeasure (hσ : σ ≠ 0) {T H : ℝ≥0} (hTH : T ≤ H) :
     (market μ hWmeas S_0 m r σ).IsPricingMeasure T
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) := by
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have := isFilteredPreBrownian_constBtheta hW hWmeas ((m - r) / σ) H
+  have := isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H
   refine .of_isEquivProbMeasure (isEquivProbMeasure_constGirsanovMeasure hW hWmeas _ H)
     fun _ ↦ Martingale.congr_ae (martingale_min_of_martingale
       ((IsFilteredPreBrownian.waldExponential_isMartingale
-        (X := constBtheta (μ := μ) hWmeas ((m - r) / σ) H) (𝓕 := natFiltration hWmeas)
+        (X := girsanovDriver W ((m - r) / σ) H) (𝓕 := natFiltration hWmeas)
         (P := constGirsanovMeasure hW hWmeas ((m - r) / σ) H) σ).smul S_0) T)
       (fun t ↦ ((market μ hWmeas S_0 m r σ).stronglyAdapted_deflated () (min t T)).mono
         ((market μ hWmeas S_0 m r σ).𝓕.mono (min_le_left t T))) fun t ↦ ?_
-  filter_upwards [pathAssets_physical_ae_eq hW hWmeas (S_0 := S_0) (m := m) (r := r) hσ H
-    ((min_le_right t T).trans hTH)] with ω hω
+  filter_upwards with ω
+  have hω := pathAssets_eq_girsanovDriver (W := W) (S_0 := S_0) (m := m) (r := r) hσ
+    ((min_le_right t T).trans hTH) ω
   simp only [Pi.smul_apply, smul_eq_mul, Market.deflated, market]
   rw [hω]
   simp only [pathAssets]

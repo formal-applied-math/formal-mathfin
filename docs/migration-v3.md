@@ -105,6 +105,26 @@ still require a level strictly above the median.
 
 ## Changes after v3.1.0
 
+### Girsanov drift
+
+The drift of the Girsanov theorems is the pathwise integral `AdaptedDrift.driftPath` of the market
+price of risk itself, stopped at the horizon.
+
+| Earlier API | Current API |
+|---|---|
+| `BthetaPred T hBmeas hpred hbdd` | `BthetaPred B θ T`, the process `B_u + ∫₀^{u∧T} θ ds`. |
+| `B_u + driftContinuousMod T hBmeas φ u` in the Novikov theorems | `BthetaPred B θ T u` |
+| `constBtheta hWmeas θ H`, `constBthetaPath W θ H` | `girsanovDriver W θ H`, the process `W_u + θ min(u, H)`. |
+| `isPreBrownianReal_constBtheta`, `isFilteredPreBrownian_constBtheta`, `isFilteredPreBrownian_constBthetaPath` | `isPreBrownianReal_girsanovDriver`, `isFilteredPreBrownian_girsanovDriver` |
+| `constBtheta_drift_ae`, `constBtheta_ae_eq_path`, `constBtheta_ae_eq_girsanovDriver` | Removed. The three processes are one, by definition. |
+| `pathAssets_physical_ae_eq` | `pathAssets_eq_girsanovDriver`, an equality on every path. |
+| `continuous_girsanovDriver hWcont θ H`, `continuous_constBthetaPath` | `continuous_girsanovDriver (hWcont ω) θ H`, for one path. |
+| `price_europeanPut_le_americanPutValue`, `price_europeanPut_lt_americanPutValue_of_deep_in_the_money` | Same names; they assume `W` jointly measurable instead of the shifted process. |
+| `BthetaPred_ae_eq_BthetaCont` | `BthetaPred_eq_BthetaCont`, an equality at every path. |
+| `driftContinuousMod_of_ge`, `ae_continuous_driftContinuousMod`, `driftSimpleProcess_of_ge`, `driftContinuousMod_ae_eq_integral`, `ae_ae_slice_eq` | Removed. The drift path stops at the horizon by definition and is continuous where `θ` is integrable. |
+| `memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le`, for any filtration. |
+| `drift_slice_energy_eq`, `drift_slice_sq_integrable`, `memLp_slice` | Same names in `FilteredIto.CommonPredictable`, for any filtration. |
+
 ### Martingale representation
 
 The representation theorem, replication and the uniqueness of the pricing law are proved for

@@ -12,24 +12,18 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
 # The driver of the Black–Scholes Girsanov measure
 
 The Girsanov measure `Q*` of the market price of risk `θ = (m − r)/σ` is a pricing measure of the
-Black–Scholes market (`isPricingMeasure_constGirsanovMeasure`). Under `Q*` the process
-`W*_u = W_u + θ min(u, H)` is a pre-Brownian motion with the same natural filtration as `W`: it
-agrees for each `u` almost surely with `B^θ`, which is Brownian under `Q*`. On `[0, H]` the
+Black–Scholes market (`isPricingMeasure_constGirsanovMeasure`), and its driver
+`W*_u = W_u + θ min(u, H)` (`girsanovDriver`) is a pre-Brownian motion under `Q*`
+(`isPreBrownianReal_girsanovDriver`). The driver has the natural filtration of `W`. On `[0, H]` the
 deflated asset is pointwise `S₀ exp(σ W*_u − σ²u/2)`, and the stock is the risk-neutral stock
 driven by `W*`. The density of `Q*` is the Wald density `exp(−θ W_H − θ²H/2)`.
 
 That every pricing measure agrees with `Q*` at maturity is
 `MathFinLib.Models.BlackScholes.Completeness`.
 
-## Main definitions
-
-* `BlackScholes.girsanovDriver`: the driver `W_u + θ min(u, H)`, a pre-Brownian motion under the
-  Girsanov measure.
-
 ## Main results
 
-* `BlackScholes.isPreBrownianReal_girsanovDriver`: it is a pre-Brownian motion under `Q*`.
-* `BlackScholes.natFiltration_girsanovDriver`: it generates the filtration of `W`.
+* `BlackScholes.natFiltration_girsanovDriver`: the driver generates the filtration of `W`.
 * `BlackScholes.deflated_market_eq_girsanovDriver`, `market_asset_eq_girsanovDriver`: the deflated
   asset and the stock in terms of the driver.
 * `BlackScholes.constGirsanovMeasure_eq_withDensity_wald`: the density of `Q*` is
@@ -53,28 +47,12 @@ open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2
 
 namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω}
   [IsProbabilityMeasure μ]
-
-/-- **The driver of the Girsanov measure**: `W*_u = W_u + θ min(u, H)`. Under the Girsanov measure
-`Q*` of the constant price of risk `θ` at the horizon `H` it is a Brownian motion; the drift stops
-at the horizon, where `Z_H` stops. -/
-def girsanovDriver (W : ℝ≥0 → Ω → ℝ) (θ : ℝ) (H : ℝ≥0) (u : ℝ≥0) (ω : Ω) : ℝ :=
-  W u ω + θ * (min u H : ℝ≥0)
-
-lemma measurable_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ) (H u : ℝ≥0) :
-    Measurable (girsanovDriver W θ H u) :=
-  (hWmeas u).add_const _
-
-omit mΩ in
-lemma continuous_girsanovDriver (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (θ : ℝ) (H : ℝ≥0)
-    (ω : Ω) : Continuous fun u ↦ girsanovDriver W θ H u ω :=
-  (hWcont ω).add (continuous_const.mul (NNReal.continuous_coe.comp (continuous_id.min
-    continuous_const)))
 
 /-- The driver and `W` generate the same filtration: it is a deterministic shift at each time. -/
 lemma natFiltration_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ) (H : ℝ≥0) :
@@ -90,29 +68,6 @@ lemma natFiltration_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ)
     simpa [girsanovDriver] using this
 
 variable (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
-
-/-- `B^θ` is, at every date, the driver: for `u ≤ H` by `constBtheta_drift_ae`, and past `H` the
-drift of `B^θ` is frozen (`driftContinuousMod_of_ge`) at its value at `H`. -/
-lemma constBtheta_ae_eq_girsanovDriver (θ : ℝ) (H u : ℝ≥0) :
-    constBtheta (μ := μ) hWmeas θ H u =ᵐ[μ] girsanovDriver W θ H u := by
-  rcases le_total u H with huH | hHu
-  · filter_upwards [constBtheta_drift_ae (μ := μ) hWmeas θ H huH] with ω hω
-    rw [hω, girsanovDriver, min_eq_left huH]
-  · filter_upwards [constBtheta_drift_ae (μ := μ) hWmeas θ H le_rfl] with ω hω
-    have hfrozen := driftContinuousMod_of_ge H hWmeas
-      (processToLpPredictable (μ := μ) H hWmeas (isStronglyPredictable_const hWmeas θ)
-        (fun _ _ ↦ le_rfl)) hHu ω
-    simp only [constBtheta, BthetaPred] at hω ⊢
-    rw [hfrozen, girsanovDriver, min_eq_right hHu]
-    linarith
-
-include hW in
-/-- **The driver is a pre-Brownian motion under the Girsanov measure.** -/
-theorem isPreBrownianReal_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
-    IsPreBrownianReal (girsanovDriver W θ H) (constGirsanovMeasure hW hWmeas θ H) :=
-  (isPreBrownianReal_constBtheta hW hWmeas θ H).congr fun u ↦
-    (withDensity_absolutelyContinuous _ _).ae_le
-      (constBtheta_ae_eq_girsanovDriver (μ := μ) hWmeas θ H u)
 
 /-- The Doléans density `Z_H(θ)` of the constant integrand `θ` at the horizon `H` (`ZTpred` for
 `θ`), the density of the Girsanov measure `constGirsanovMeasure`. -/
@@ -137,11 +92,8 @@ omit [IsProbabilityMeasure μ] in
 risk-neutral stock driven by the shifted Brownian motion. -/
 theorem market_asset_eq_girsanovDriver (hσ : σ ≠ 0) {H t : ℝ≥0} (ht : t ≤ H) (ω : Ω) :
     (market μ hWmeas S_0 m r σ).asset () t ω =
-      pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H) () t ω := by
-  simp only [market, pathAssets, girsanovDriver, min_eq_left ht]
-  congr 2
-  field_simp [hσ]
-  ring
+      pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H) () t ω :=
+  pathAssets_eq_girsanovDriver hσ ht ω
 
 /-! ### The Wald form of the Girsanov density -/
 

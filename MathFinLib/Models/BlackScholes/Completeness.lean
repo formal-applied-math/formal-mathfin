@@ -117,7 +117,7 @@ theorem trim_eq_of_isPricingMeasure (hS₀ : 0 < S_0) (hσ : 0 < σ) {H : ℝ≥
   have hBm := measurable_girsanovDriver hWmeas ((m - r) / σ) H
   have hB : IsPreBrownianReal (girsanovDriver W ((m - r) / σ) H) G :=
     isPreBrownianReal_girsanovDriver hW hWmeas ((m - r) / σ) H
-  have hBc := continuous_girsanovDriver hWcont ((m - r) / σ) H
+  have hBc (ω : Ω) := continuous_girsanovDriver (hWcont ω) ((m - r) / σ) H
   have hfil := natFiltration_girsanovDriver hWmeas ((m - r) / σ) H
   set S := pathAssets S_0 0 σ (girsanovDriver W ((m - r) / σ) H) () with hSdef
   have hdefl {t : ℝ≥0} (ht : t ≤ H) (ω : Ω) :

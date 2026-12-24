@@ -10,8 +10,8 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMome
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
+public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Bounded **predictable**-θ Girsanov — the increments of `B^θ` under `Q` (Rung 1)
@@ -27,15 +27,15 @@ spine-free architecture:
   martingale identity `isExpQMartingale_BthetaSimple` applies per `n`;
 * the three functionals of the integrand converge as `Ṽⁿ → θ̂` in `E`: the stochastic integral
   `∑cᵢΔB → ∫θdB` (`SimpleProcessPartition`, Itô isometry), the drift `∑cᵢΔτ_u → ∫₀ᵘθds`, and the
-  quadratic variation `∑cᵢ²Δτ_T → ∫₀ᵀθ²ds` (both here, via the drift-modification tower);
+  quadratic variation `∑cᵢ²Δτ_T → ∫₀ᵀθ²ds` (both here);
 * the uniform `L⁴`/`L²` moment bounds (`GirsanovSimpleDoleansMoments`) feed the a.e.-subsequence
   set-integral engine, exactly as in the continuous case, and `isBrownianOn_of_expMartingale`
   reads off zero start, `N(0,t−s)` increments, and independent increments (`HasIndepIncrements`)
   on `[0,T]`, which together fix every finite-dimensional law of `B^θ` under `Q` on `[0,T]` to that
   of a standard Brownian motion; path continuity is not stated.
 
-The limit drift is the genuinely-`𝓕`-adapted `driftContinuousMod θ̂` (a.e. equal to the honest
-integral `∫₀ᵘθds`), so no fresh predictable-progressive-measurability lemma is needed.
+The limit drift is the pathwise integral `∫₀^{u∧T} θ ds` of `θ` itself (`AdaptedDrift.driftPath`),
+adapted because `θ` is predictable. It is stopped at `T`, where the density stops.
 
 ## Main definitions
 
@@ -44,7 +44,7 @@ integral `∫₀ᵘθds`), so no fresh predictable-progressive-measurability lem
 * `itoIntPred`: the Itô integral `∫₀ᵀ θ dB` of a bounded predictable `θ`, as a chosen
   `Lp`-representative of `itoIntegralCLM θ̂`.
 * `ZTpred`: the predictable Doléans density, `contDoleansExp` of `itoIntPred` and `θ̂`.
-* `BthetaPred`: the drift-corrected process `B^θ_u = B_u + driftContinuousMod θ̂ u`.
+* `BthetaPred`: the drift-corrected process `B^θ_u = B_u + ∫₀^{u∧T} θ ds`.
 
 ## Main results
 
@@ -73,14 +73,16 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    memLp_prod_of_lp)
+    memLp_prod_of_lp memLp_slice drift_slice_energy_eq drift_slice_sq_integrable)
+open MathFinLib.AdaptedDrift (driftPath driftPath_zero
+    stronglyAdapted_driftPath_of_isStronglyPredictable)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
 open MathFinLib.FilteredIto.CommonL2 (itoSimple)
-open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
+open ItoIntegralRiemannBridge SimpleDoleansMoments
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 
@@ -100,18 +102,16 @@ lemma contDoleansExp_pos (W : Ω → ℝ) (θ : ℝ≥0 → Ω → ℝ) (T : ℝ
 
 /-- **Bridge: the marshalled simple drift is the honest step-process drift.** The `simpleDrift`
 produced by `isExpQMartingale_BthetaSimple` on the marshalled partition
-`(marshalPart, clampM∘marshalMult)` equals the elementary `driftSimpleProcess` of the clamped step
-process `marshalStepSP` — both are the Lebesgue integral `∫₀ᵘ ⇑(marshalStepSP)(s,ω) ds` of the same
-step function. This routes the drift term into the drift-modification tower (`driftContinuousMod`
-and its honest-integral bridge). -/
+`(marshalPart, clampM∘marshalMult)` is the drift path `∫₀ᵘ ⇑(marshalStepSP)(s,ω) ds` of the clamped
+step process `marshalStepSP`. -/
 lemma simpleDrift_marshalStepSP_eq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
     {C : ℝ} (hC : 0 ≤ C) (N : ℕ) (u : ℝ≥0) (ω : Ω) :
     simpleDrift (marshalPart hBmeas T V) (fun i ω ↦ clampM C (marshalMult hBmeas T V i ω)) N u ω
-      = driftSimpleProcess hBmeas (marshalStepSP hBmeas T V hle hC N).val u ω := by
+      = driftPath (⇑(marshalStepSP hBmeas T V hle hC N).val) u ω := by
   have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) u)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
-  rw [driftSimpleProcess_eq_setIntegral]
+  rw [driftPath]
   have htoReal : ∀ i : ℕ, marshalPart hBmeas T V i ≤ marshalPart hBmeas T V (i + 1) →
       (timeMeasure (Set.Ioc (0 : ℝ≥0) u ∩
           Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1)))).toReal
@@ -338,9 +338,9 @@ lemma nonneg_of_bdd (μ : Measure Ω) [IsProbabilityMeasure μ] {θ : ℝ≥0 �
   exact (abs_nonneg _).trans (hbdd 0 ω)
 
 /-- **The marshalled drifts converge in measure to the limit drift.** For a raw approximating
-sequence `V n → θ̂` in the integrand `L²`, the elementary drifts `driftSimpleProcess (Ṽⁿ) u` of the
-clamped marshalled approximants converge in `μ`-measure to the genuinely-`𝓕`-adapted limit drift
-`driftContinuousMod θ̂ u` (a.e. the honest `∫₀ᵘθds`). The pathwise interval Cauchy–Schwarz
+sequence `V n → θ̂` in the integrand `L²`, the drift paths `∫₀ᵘṼⁿ ds` of the clamped marshalled
+approximants converge in `μ`-measure to the drift path `∫₀ᵘθ ds`. The pathwise interval
+Cauchy–Schwarz
 `|∫₀ᵘ(⇑Ṽⁿ − ⇑θ̂)|² ≤ u·∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` dominates the drift difference by `√(u·Dₙ)`, and the ω-slice
 energy `Dₙ = ∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` decays in `L¹(μ)` (`= ‖simpleAssemblyT Ṽⁿ − θ̂‖² → 0`), hence in
 measure. -/
@@ -351,10 +351,9 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     {u : ℝ≥0} (huT : u ≤ T) :
-    TendstoInMeasure μ (fun n ↦ driftSimpleProcess hBmeas
-        (marshalStepSP hBmeas T (V n).val (V n).property hC
-          ((marshalEndpoints hBmeas T (V n).val).card - 1)).val u) atTop
-      (driftContinuousMod T hBmeas (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) u) := by
+    TendstoInMeasure μ (fun n ↦ driftPath
+        (⇑(marshalStepSP hBmeas T (V n).val (V n).property hC
+          ((marshalEndpoints hBmeas T (V n).val).card - 1)).val) u) atTop (driftPath θ u) := by
   set θhat := processToLpPredictable (μ := μ) T hBmeas hpred hbdd with hθhat
   set W : ℕ → TBoundedSP T (natFiltration hBmeas) := fun n ↦ marshalStepSP hBmeas T (V n).val
       (V n).property hC
@@ -366,11 +365,11 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(W n).val s ω - ⇑θhat (s, ω)) ^ 2 ∂timeMeasure with hDdef
   have hDnn : ∀ n, 0 ≤ᵐ[μ] D n := fun n ↦ ae_of_all _ fun ω ↦ integral_nonneg fun s ↦ sq_nonneg _
   have hDint : ∀ n, Integrable (D n) μ :=
-    fun n ↦ (drift_slice_sq_integrable T hBmeas θhat (W n)).integral_prod_right
+    fun n ↦ (drift_slice_sq_integrable T θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
     have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
         θhat‖ ^ 2 :=
-      fun n ↦ drift_slice_energy_eq T hBmeas θhat (W n)
+      fun n ↦ drift_slice_energy_eq T θhat (W n)
     simp_rw [heq]
     have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
         atTop
@@ -385,24 +384,26 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
     filter_upwards [hg_prod.aestronglyMeasurable.prodMk_right,
       hg_prod.integrable_sq.prod_left_ae] with ω hω1 hω2
     exact (memLp_two_iff_integrable_sq hω1).mpr hω2
-  -- the honest limit-drift is a.e. the slice integral `∫₀ᵘ⇑θ̂ ds`
-  have hlim_eq : ∀ᵐ ω ∂μ, driftContinuousMod T hBmeas θhat u ω
-      = ∫ s in Set.Ioc (0 : ℝ≥0) u, ⇑θhat (s, ω) ∂timeMeasure :=
-    driftContinuousMod_eq_setIntegral T hBmeas θhat huT
+  -- the drift path of `θ` is that of the slice of its class
+  have hlim_eq : ∀ᵐ ω ∂μ, driftPath θ u ω
+      = ∫ s in Set.Ioc (0 : ℝ≥0) u, ⇑θhat (s, ω) ∂timeMeasure := by
+    filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hBmeas hpred hbdd] with ω hω
+    exact integral_congr_ae (ae_restrict_of_ae_restrict_of_subset
+      (Set.Ioc_subset_Ioc_right huT) (hω.mono fun s hs ↦ hs.symm))
   -- pathwise domination of the drift difference by `√(u·Dₙ)`
   have hdom : ∀ n, ∀ᵐ ω ∂μ,
-      dist (driftSimpleProcess hBmeas (W n).val u ω) (driftContinuousMod T hBmeas θhat u ω)
+      dist (driftPath (⇑(W n).val) u ω) (driftPath θ u ω)
         ≤ Real.sqrt ((u : ℝ) * D n ω) := by
     intro n
     filter_upwards [hg_slice, hlim_eq] with ω hωg hωlim
     have hVt : MemLp (fun s ↦ ⇑(W n).val s ω) 2 (timeMeasure.restrict (Set.Ioc 0 u)) :=
-      (memLp_slice T hBmeas (W n).val ω).mono_measure
+      (memLp_slice T (W n).val ω).mono_measure
         (Measure.restrict_mono (Set.Ioc_subset_Ioc_right huT) le_rfl)
     have hgt : MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasure.restrict (Set.Ioc 0 u)) :=
       hωg.mono_measure (Measure.restrict_mono (Set.Ioc_subset_Ioc_right huT) le_rfl)
     have hfT : MemLp (fun s ↦ ⇑(W n).val s ω - ⇑θhat (s, ω)) 2
-        (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := (memLp_slice T hBmeas (W n).val ω).sub hωg
-    rw [Real.dist_eq, hωlim, driftSimpleProcess_eq_setIntegral, ← Real.sqrt_sq_eq_abs]
+        (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := (memLp_slice T (W n).val ω).sub hωg
+    rw [Real.dist_eq, hωlim, driftPath, ← Real.sqrt_sq_eq_abs]
     refine Real.sqrt_le_sqrt ?_
     rw [← integral_sub (hVt.integrable (by norm_num)) (hgt.integrable (by norm_num))]
     calc (∫ s in Set.Ioc (0 : ℝ≥0) u, (⇑(W n).val s ω - ⇑θhat (s, ω)) ∂timeMeasure) ^ 2
@@ -448,11 +449,11 @@ lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(W n).val s ω - ⇑θhat (s, ω)) ^ 2 ∂timeMeasure with hDdef
   have hDnn : ∀ n, 0 ≤ᵐ[μ] D n := fun n ↦ ae_of_all _ fun ω ↦ integral_nonneg fun s ↦ sq_nonneg _
   have hDint : ∀ n, Integrable (D n) μ :=
-    fun n ↦ (drift_slice_sq_integrable T hBmeas θhat (W n)).integral_prod_right
+    fun n ↦ (drift_slice_sq_integrable T θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
     have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
         θhat‖ ^ 2 :=
-      fun n ↦ drift_slice_energy_eq T hBmeas θhat (W n)
+      fun n ↦ drift_slice_energy_eq T θhat (W n)
     simp_rw [heq]
     have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
         atTop (𝓝 0)
@@ -499,7 +500,7 @@ lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
         = ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(W n).val s ω) ^ 2 ∂timeMeasure :=
       simpleQuadVar_marshalStepSP_eq hBmeas T (V n).val (V n).property hC hmpN ω
     have hVt : MemLp (fun s ↦ ⇑(W n).val s ω) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
-      memLp_slice T hBmeas (W n).val ω
+      memLp_slice T (W n).val ω
     have hgt : MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := hωg
     have hstepbnd : ∀ s ∈ Set.Ioc (0 : ℝ≥0) T, |⇑(W n).val s ω| ≤ C := by
       intro s hs
@@ -659,12 +660,19 @@ theorem ZTpred_ae_eq_contDoleansExp_itoIntPred (T : ℝ≥0) (hBmeas : ∀ t, Me
     integral_congr_ae (hω.mono fun s hs ↦ by simp only [hs])
   simp only [ZTpred, contDoleansExp, h]
 
-/-- The predictable drift-corrected process `B^θ_u = B_u + driftContinuousMod θ̂ u` —
-`driftContinuousMod` is the genuinely-`𝓕`-adapted modification of the honest drift `∫₀ᵘθ ds`. -/
-noncomputable def BthetaPred (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C)
-    (u : ℝ≥0) (ω : Ω) : ℝ :=
-  B u ω + driftContinuousMod T hBmeas (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) u ω
+/-- **The drift-corrected process** `B^θ_u = B_u + ∫₀^{u∧T} θ ds` of the market price of risk `θ`
+with horizon `T`: the drift stops at `T`, where the Girsanov density stops. -/
+noncomputable def BthetaPred (B θ : ℝ≥0 → Ω → ℝ) (T u : ℝ≥0) (ω : Ω) : ℝ :=
+  B u ω + driftPath θ (min u T) ω
+
+omit mΩ in
+/-- The drift-corrected process is adapted to any filtration that `B` is adapted to and `θ` is
+predictable for. -/
+lemma stronglyAdapted_BthetaPred {m : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 m}
+    {θ : ℝ≥0 → Ω → ℝ} (hB : StronglyAdapted ℱ B) (hθ : IsStronglyPredictable ℱ θ) (T : ℝ≥0) :
+    StronglyAdapted ℱ (BthetaPred B θ T) := fun u ↦
+  (hB u).add ((stronglyAdapted_driftPath_of_isStronglyPredictable hθ (min u T)).mono
+    (ℱ.mono (min_le_left u T)))
 
 omit hB in
 /-- **Bridge: the marshalled stochastic sum is the elementary Itô sum of the step process.** With
@@ -819,14 +827,14 @@ lemma tendsto_fnPred_ae_subseq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
         * simpleDoleansExp (X := B) (marshalPart hBmeas T (V (ns (ms k))).val)
           (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V (ns (ms k))).val i ω)))
           ((marshalEndpoints hBmeas T (V (ns (ms k))).val).card - 1) T ω) atTop
-      (𝓝 (Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd u ω - a ^ 2 * (u : ℝ) / 2)
+      (𝓝 (Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
         * ZTpred hB T hBmeas hpred hbdd ω)) := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
   obtain ⟨ms', hms', hZae⟩ := tendsto_ZTpred_ae_subseq hB T hBmeas hpred hbdd V hV ns hns
   have hdrift : TendstoInMeasure μ (fun n ↦ simpleDrift (marshalPart hBmeas T (V n).val)
       (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
       ((marshalEndpoints hBmeas T (V n).val).card - 1) u) atTop
-      (driftContinuousMod T hBmeas (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) u) := by
+      (driftPath θ u) := by
     refine TendstoInMeasure.congr (fun n ↦ ?_) EventuallyEq.rfl
       (tendstoInMeasure_marshalDrift T hBmeas hpred hC hbdd V hV huT)
     exact ae_of_all _ fun ω ↦ (simpleDrift_marshalStepSP_eq hBmeas T (V n).val (V n).property hC
@@ -841,8 +849,9 @@ lemma tendsto_fnPred_ae_subseq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
         (fun i ω ↦ clampM C (marshalMult hBmeas T (V (ns (ms' (b k)))).val i ω))
         ((marshalEndpoints hBmeas T (V (ns (ms' (b k)))).val).card - 1) u ω)
       - a ^ 2 * (u : ℝ) / 2)) atTop
-      (𝓝 (Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd u ω - a ^ 2 * (u : ℝ) / 2))) :=
+      (𝓝 (Real.exp (a * (B u ω + driftPath θ u ω) - a ^ 2 * (u : ℝ) / 2))) :=
     (Real.continuous_exp.tendsto _).comp (((hDω.const_add (B u ω)).const_mul a).sub_const _)
+  simp only [BthetaPred, min_eq_left huT]
   exact hD.mul hZ
 
 include hB in
@@ -856,7 +865,7 @@ lemma memLp_gpred_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
     (a : ℝ) {u : ℝ≥0} (huT : u ≤ T) :
-    MemLp (fun ω ↦ Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd u ω - a ^ 2 * (u : ℝ) / 2)
+    MemLp (fun ω ↦ Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
       * ZTpred hB T hBmeas hpred hbdd ω) 1 μ := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
   have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
@@ -957,7 +966,7 @@ include hB in
 /-- **Predictable bounded-θ exponential-martingale data.** For a bounded (`|θ| ≤ C`) predictable
 market price of risk `θ` — the honest domain of the Itô `L²` integral — under
 `Q = μ.withDensity(Z_T)` with the Doléans density `Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds)`, the
-drift-corrected process `B^θ_u = B_u + driftContinuousMod θ̂ u` is `𝓕`-adapted, starts at `0` a.e.
+drift-corrected process `B^θ_u = B_u + ∫₀^{u∧T} θ ds` is `𝓕`-adapted, starts at `0` a.e.
 `Q`, and every `exp(a·B^θ − ½a²·)` is a `Q`-martingale on `[0,T]`. The martingale field is the limit
 of the simple-θ identity (`isExpQMartingale_BthetaSimple` on the clamped marshalled approximants
 `Ṽⁿ`): transported to `μ`, both sides pass through the a.e.-subsequence engine
@@ -969,7 +978,7 @@ theorem isExpQMartingale_BthetaPredictable (hBmeas : ∀ t, Measurable (B t)) {�
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
-      (natFiltration hBmeas) (BthetaPred (μ := μ) T hBmeas hpred hbdd) T := by
+      (natFiltration hBmeas) (BthetaPred B θ T) T := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
   have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
   have hZTaesm : AEStronglyMeasurable (ZTpred hB T hBmeas hpred hbdd) μ :=
@@ -981,16 +990,9 @@ theorem isExpQMartingale_BthetaPredictable (hBmeas : ∀ t, Measurable (B t)) {�
       Measure.dirac_apply' _ (measurableSet_singleton (0 : ℝ)).compl] at hmap
     rw [show B 0 ⁻¹' {(0 : ℝ)}ᶜ = {ω | B 0 ω ≠ 0} from by ext ω; simp [Set.mem_preimage]] at hmap
     exact ae_iff.mpr (by simpa using hmap.symm)
-  have hdrift0 : ∀ᵐ ω ∂μ, driftContinuousMod T hBmeas
-      (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) 0 ω = 0 := by
-    filter_upwards [driftContinuousMod_eq_setIntegral T hBmeas
-      (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) (zero_le : (0 : ℝ≥0) ≤ T)] with ω hω
-    rw [hω]; simp
-  refine ⟨fun u ↦ (hFB.stronglyAdapted u).add (driftContinuousMod_stronglyAdapted T hBmeas
-    (processToLpPredictable (μ := μ) T hBmeas hpred hbdd) u), ?_, ?_⟩
-  · filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hB0,
-      (withDensity_absolutelyContinuous _ _).ae_le hdrift0] with ω hω hωd
-    simp only [BthetaPred, Pi.zero_apply, hω, hωd, add_zero]
+  refine ⟨stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T, ?_, ?_⟩
+  · filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hB0] with ω hω
+    simp only [BthetaPred, Pi.zero_apply, hω, zero_min, driftPath_zero, add_zero]
   · intro a s' t' hst' ht'T A hA
     have hAmΩ : MeasurableSet A := (natFiltration hBmeas).le s' A hA
     have engine : ∀ (u : ℝ≥0), u ≤ T →
@@ -1002,7 +1004,7 @@ theorem isExpQMartingale_BthetaPredictable (hBmeas : ∀ t, Measurable (B t)) {�
               (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
               ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω) ∂μ) atTop
           (𝓝 (∫ ω in A,
-              (Real.exp (a * BthetaPred (μ := μ) T hBmeas hpred hbdd u ω - a ^ 2 * (u : ℝ) / 2)
+              (Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
             * ZTpred hB T hBmeas hpred hbdd ω) ∂μ)) := fun u huT ↦
       tendsto_setIntegral_of_subseq_ae_of_sq_bound
         (fun n ↦ SimpleDoleansMoments.memLp_mixedProduct_two (X := B) (P := μ)
@@ -1066,7 +1068,7 @@ include hB in
 /-- **Predictable bounded-θ distributional Girsanov: the increments of `B^θ` under `Q`.** For a
 bounded **predictable** market price of risk `θ` (the honest `L²` Itô-integrand domain, no
 continuity), under `Q = μ.withDensity(Z_T)` with the Doléans density
-`Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds)`, the drift-corrected process `B^θ_u = B_u + driftContinuousMod θ̂ u`
+`Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds)`, the drift-corrected process `B^θ_u = B_u + ∫₀^{u∧T} θ ds`
 has, on `[0,T]`: zero start, Gaussian increments `𝒩(0,t−s)`, and independent increments
 (`HasIndepIncrements`), which fix its finite-dimensional laws on `[0,T]`; path continuity is not
 stated. One application of the exponential
@@ -1079,7 +1081,7 @@ theorem Btheta_isBrownianOn_predictable (hBmeas : ∀ t, Measurable (B t)) {θ :
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
       (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
     IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) T
-      (BthetaPred (μ := μ) T hBmeas hpred hbdd) := by
+      (BthetaPred B θ T) := by
   have : IsProbabilityMeasure (μ.withDensity fun ω ↦
       ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) :=
     isProbabilityMeasure_predGirsanov hB hBmeas T hpred hbdd V hV
@@ -1091,14 +1093,14 @@ include hB in
 `θ` (no approximating sequence in the hypotheses — one is obtained internally via
 `exists_approxSeq`, and the conclusion `ZTpred`/`BthetaPred` depends only on `θ`), under
 `Q = μ.withDensity(exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds))` the drift-corrected process
-`B^θ_u = B_u + driftContinuousMod θ̂ u` starts at `0`, has `𝒩(0,t−s)` increments, and has
+`B^θ_u = B_u + ∫₀^{u∧T} θ ds` starts at `0`, has `𝒩(0,t−s)` increments, and has
 independent increments, on `[0,T]`. The benchmark-facing form of
 `Btheta_isBrownianOn_predictable`. -/
 theorem Btheta_isBrownianOn_predictable_of_bdd (hBmeas : ∀ t, Measurable (B t))
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
     IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) T
-      (BthetaPred (μ := μ) T hBmeas hpred hbdd) := by
+      (BthetaPred B θ T) := by
   obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hBmeas T hpred hbdd
   exact Btheta_isBrownianOn_predictable hB hBmeas hpred hbdd T V hV
 

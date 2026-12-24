@@ -188,7 +188,7 @@ theorem equity_dynamics_constGirsanovMeasure (hWcont : ∀ ω, Continuous fun t 
     (market_asset_eq_girsanovDriver hWmeas hσ.ne' (ht.trans hTH) ω).symm
   have h := hasItoDifferential_equity
     ((IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBm)).nullAugmentation.filtered ())
-    (continuous_girsanovDriver hWcont _ H) le_sup_right hT hV₀ hF hσ r r
+    (fun ω ↦ continuous_girsanovDriver (hWcont ω) _ H) le_sup_right hT hV₀ hF hσ r r
   refine h.congr (ae_of_all _ fun ω t ht ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
     fun _ ↦ ae_of_all _ fun ω ↦ ?_
   · simp only [E, hV ht ω]
