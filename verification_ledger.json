@@ -721,8 +721,8 @@
       "benchmark_file": "american_options.json",
       "date": "2026-12-24",
       "elapsed_s": 2.5,
-      "input_hash": "c7b07d0102e54f5820d4d4158988d7d56299695a7260971a6c8a7bfec742de8e",
-      "verified_at_commit": "48857f238"
+      "input_hash": "5916913e6573562b0f82bb21d5c01ea23595a66035609f714e67e04cae3129b4",
+      "verified_at_commit": "8c59bfdbb"
     },
     "mf-american-ge-european": {
       "benchmark_file": "american_options.json",
