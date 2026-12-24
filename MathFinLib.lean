@@ -1329,7 +1329,7 @@ public import MathFinLib.Models.Rates.CleanPriceAccrued
 public import MathFinLib.Models.Rates.BondForward
 -- Covered and uncovered interest parity, from no-arbitrage and the Garman–Kohlhagen measure
 public import MathFinLib.Models.Forwards.FxForwardParity
--- The FX forward and the drift in a market: the bond-ratio parity and the differential drift
+-- The drift of a lognormal exchange rate in a market is the rate differential
 public import MathFinLib.Models.Forwards.FxForwardMarket
 -- Currency and equity swaps at inception: the zero-value condition and the two routes
 public import MathFinLib.Models.Forwards.CurrencyEquitySwaps

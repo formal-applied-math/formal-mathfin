@@ -135,8 +135,9 @@ theorem covered_eq_uncovered_interest_parity {ι : Type*} (s : Finset ι) (q S_T
 finite measure `Q` (`Market.price`), suppose the claim paying `1` at `T` is worth `e^{−r_d T}`
 (the domestic bond) and the claim paying the spot `S_T` is worth `S e^{−r_f T}` (the foreign
 bond, held in domestic currency). Then the forward paying `S_T − F` at `T` is worth zero if and
-only if `F = S e^{(r_d − r_f)T}`. This is `Market.price_forward_eq_zero_iff`, which holds in any
-market and at any bond prices. -/
+only if `F = S e^{(r_d − r_f)T}`. This is a case of `Market.price_forward_eq_zero_iff`,
+which holds in any market where the deflator and the deflated spot are integrable and the
+domestic bond price is nonzero. -/
 theorem market_covered_interest_parity {Ω : Type*} [MeasurableSpace Ω] [Finite Ω]
     [MeasurableSingletonClass Ω] (M : Market Unit Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
     (T : ℝ≥0) {S r_d r_f F : ℝ}
