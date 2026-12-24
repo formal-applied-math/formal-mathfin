@@ -25,9 +25,9 @@ equals `y`: `G(x, t(x, y)) = y`. Then `claytonCopula θ`, the law of `![x, t(x, 
 margins uniform on `(0, 1)` (`isCopula_claytonCopula`), and its distribution function is
 `claytonCopulaFun θ` on the nondegenerate square (`claytonCopula_real_Iic`): the rectangle mass is
 the iterated integral `∫₀^u G(x, w) dx`, and `claytonCopulaFun θ · w` is a primitive of `G(·, w)`
-with limit `0` at the origin. At a zero coordinate the bare closed form carries a positive
-value instead of the copula value `0` (`claytonCopulaFun_zero_coord` in `CopulaFamilies.lean`),
-which is why the agreement is stated on `(0, 1]²` and not on `[0, 1]²`.
+with limit `0` at the origin. At `(0, v)` with `0 < v < 1` the bare closed form carries a
+positive value instead of the copula value `0` (`claytonCopulaFun_zero_coord` in
+`CopulaFamilies.lean`), which is why the agreement is stated on `(0, 1]²` and not on `[0, 1]²`.
 
 ## Main definitions
 
@@ -603,9 +603,9 @@ theorem isCopula_claytonCopula (hθ : 0 < θ) : IsCopula (claytonCopula θ) wher
 
 /-- **The Clayton copula function is the distribution function of a copula**: for `θ > 0` the
 distribution function of `claytonCopula θ` agrees with `claytonCopulaFun θ` on the nondegenerate
-square `(0, 1]²`. At a zero coordinate the bare closed form carries a junk positive value instead
-of the copula value `0` (`claytonCopulaFun_zero_coord`), so no agreement is claimed on the closed
-square. -/
+square `(0, 1]²`. At `(0, v)` with `0 < v < 1` the bare closed form carries a junk positive value
+instead of the copula value `0` (`claytonCopulaFun_zero_coord`), so no agreement is claimed on the
+closed square. -/
 theorem claytonCopula_real_Iic (hθ : 0 < θ) (u : Fin 2 → ℝ) (hu : ∀ i, u i ∈ Ioc (0 : ℝ) 1) :
     (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1) := by
   rw [claytonCopula, map_measureReal_apply_of_aemeasurable (aemeasurable_claytonMap hθ)

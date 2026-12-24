@@ -496,8 +496,9 @@ uniforms on `(0, 1)` and `t(x, ·)` inverts the conditional distribution functio
 (`claytonCopula_real_Iic`). The mass of a rectangle is `∫₀^u G(x, w) dx = C_θ(u, w)`, and the
 second margin is the case `u = 1`.
 
-At a zero coordinate the closed form in real powers is positive (`claytonCopulaFun_zero_coord`)
-while a copula gives `0`, so the agreement leaves those points out. Not proved: the range
+At `(0, v)` with `0 < v < 1` the closed form in real powers is positive
+(`claytonCopulaFun_zero_coord`) while a copula gives `0`, so the agreement leaves the zero
+coordinates out. Not proved: the range
 `θ ≤ 0`, dimensions above two, and the Archimedean-generator and gamma-frailty constructions.
 
 In the [worked example](../MathFinLibExamples/Applications/JointDefaultClayton.lean) two loans
