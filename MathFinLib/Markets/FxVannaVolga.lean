@@ -289,7 +289,7 @@ theorem hasVolGreeks_strategies (hS : 0 < S) (hT : 0 < T) (hσ : 0 < σ)
 
 /-- **The determinant of the Greek matrix** is `−2 S² T φ(0) φ(d)² d³ / σ²`, with `d` the `d₁` of
 the call wing. -/
-theorem det_greekMatrix (hT : 0 ≤ T) (hσ : σ ≠ 0) (h : IsDeltaStrikes r S T σ Ka Kc Kp) :
+theorem det_greekMatrix (hT : 0 ≤ T) (h : IsDeltaStrikes r S T σ Ka Kc Kp) :
     (greekMatrix r S T σ Ka Kc Kp).det =
       -(2 * S ^ 2 * T * gaussianPDFReal 0 1 0 * gaussianPDFReal 0 1 (bsd1 S Kc r σ T) ^ 2 *
         bsd1 S Kc r σ T ^ 3 / σ ^ 2) := by
@@ -309,7 +309,7 @@ private lemma isUnit_det_greekMatrix (hS : 0 < S) (hT : 0 < T) (hσ : 0 < σ)
   have h0 := (gaussianPDFReal_pos 0 1 0 one_ne_zero).ne'
   have h1 := (gaussianPDFReal_pos 0 1 (bsd1 S Kc r σ T) one_ne_zero).ne'
   have h2 := h.d1_call_ne_zero
-  rw [isUnit_iff_ne_zero, det_greekMatrix hT.le hσ.ne' h, neg_ne_zero]
+  rw [isUnit_iff_ne_zero, det_greekMatrix hT.le h, neg_ne_zero]
   positivity
 
 /-- The hedge `w = A⁻¹ x` of an instrument with vega, vanna and volga `x` (BRSD eq. (17)). -/

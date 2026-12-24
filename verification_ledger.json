@@ -1781,6 +1781,13 @@
       "input_hash": "b52a8e13813735751c68c60a8c07cc596af0f25b9d7ccabccd4b61485c3164a8",
       "verified_at_commit": "751cc83"
     },
+    "mf-broker-strangle": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.3,
+      "input_hash": "2b8709b5d7fc2be939e61c7b07679b73e40e5eb66c37c2e69899ecc224641bd6",
+      "verified_at_commit": "ac4b11f25"
+    },
     "mf-brownian-claim-disagreement": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-24",
@@ -8766,6 +8773,13 @@
       "elapsed_s": 2.6,
       "input_hash": "5529dd895345548cef1e646dd2eec2b4b9c27ae855a0c187dd19bb03f34e6d78",
       "verified_at_commit": "751cc83"
+    },
+    "mf-vanna-volga": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.3,
+      "input_hash": "85b5bc0e000ab2e61ab7516dc19fd753f33f1098e3f9131e2ff5ff5348214b00",
+      "verified_at_commit": "ac4b11f25"
     },
     "mf-var-sum-capped-call-dual-bound": {
       "benchmark_file": "risk_measures.json",
