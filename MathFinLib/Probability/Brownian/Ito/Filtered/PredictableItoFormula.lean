@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
@@ -55,6 +56,8 @@ verification theorem use: dominated convergence, the martingale case, stopping, 
 * `exists_subseq_tendstoUniformlyOn_localItoMod`: dominated convergence for the local integral.
 * `integrable_localItoMod`, `integral_localItoMod_eq_zero`: for an integrand in `L²(dt ⊗ P)` the
   local integral is integrable with mean zero.
+* `localItoMod_mul_indicator_Ioi`: a factor that is known when the integrand is switched on can be
+  taken out of the integral.
 * `localItoMod_stop`, `localItoMod_indicator_Ioi`: the integral stopped at a stopping time, and
   started at a later time.
 
@@ -414,12 +417,145 @@ theorem localItoMod_stop (hB : IsFilteredPreBrownian B ℱ μ)
     h₂ n _ ((min_le_left _ _).trans ht) ((min_le_left _ _).trans hs)]
 
 omit [IsProbabilityMeasure μ] in
+/-- A predictable process switched on after the time `a` and multiplied by a factor that is known at
+time `a` is predictable. -/
+theorem isStronglyPredictable_mul_indicator_Ioi (hσ : IsStronglyPredictable ℱ σ) {a : ℝ≥0}
+    {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) :
+    IsStronglyPredictable ℱ fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s := by
+  refine (congrArg StronglyMeasurable[ℱ.predictable] (funext fun p ↦ ?_)).mp
+    ((CommonLocality.measurable_afterFactor (B := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
+      hZ).stronglyMeasurable.mul hσ)
+  by_cases h : a < p.1 <;> simp [afterFactor, h, Function.uncurry]
+
+omit [IsProbabilityMeasure μ] in
+/-- An integrand switched on after the time `a` and multiplied by a factor that is known at time `a`
+is an integrand. The factor need not be bounded. -/
+theorem PathwiseSquareIntegrable.mul_indicator_Ioi (hσ : PathwiseSquareIntegrable ℱ T σ) {a : ℝ≥0}
+    {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) :
+    PathwiseSquareIntegrable ℱ T fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s where
+  predictable := isStronglyPredictable_mul_indicator_Ioi hσ.predictable hZ
+  integrable_sq ω :=
+    (MemLp.indicator measurableSet_Ioi ((hσ.memLp ω).const_mul (Z ω))).integrable_sq
+
+/-- The continuous `L²` integral of a kernel times a bounded factor that is known at time `a`. -/
+private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {a : ℝ≥0} (ha : a ≤ T) {Z : Ω → ℝ}
+    (hZ : Measurable[ℱ a] Z) {K : ℝ} (hK : ∀ ω, |Z ω| ≤ K)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hB.measurable_eval
+      (CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK φ) t ω
+        = Z ω * (itoContinuousMod T hB.measurable_eval φ t ω
+          - itoContinuousMod T hB.measurable_eval φ (min t a) ω) := by
+  have hc := itoContinuousMod_continuousOn hB T hB.measurable_eval hBc (μ := μ)
+  have hm := fun κ {t} (ht : t ≤ T) ↦
+    itoContinuousMod_modification hB T hB.measurable_eval hBc κ ht
+  have hT : ∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ, p.1 ≤ T :=
+    ae_trimMeasureT_of_ae_ae (S := {p | p.1 ≤ T})
+      (WienerIntegralIto.measurable_fst_predictable ℱ measurableSet_Iic)
+      (ae_of_all _ fun _ ↦ (ae_restrict_mem measurableSet_Ioc).mono fun _ h ↦ h.2)
+  -- the factor already cuts the kernel to the band `(a, T]`
+  have hφ : CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK
+      (band T a T hB.measurable_eval φ)
+        = CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK φ := by
+    refine Lp.ext ?_
+    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T a hB.measurable_eval Z hZ K hK
+        (band T a T hB.measurable_eval φ),
+      CommonLocality.coeFn_smulAdapted_afterFactor T a hB.measurable_eval Z hZ K hK φ,
+      coeFn_band T a T hB.measurable_eval φ, hT] with p h1 h2 h3 h4
+    rw [h1, h2, h3, ite_eq_right (not_lt.2 h4), sub_zero]
+    by_cases h : a < p.1 <;> simp [afterFactor, h]
+  refine FilteredIto.ae_forall_eq_of_continuousOn T (hc _) ?_ fun t ht ↦ ?_
+  · filter_upwards [hc φ] with ω h
+    exact continuousOn_const.mul (h.sub (h.comp
+      (continuous_id.min continuous_const).continuousOn
+      fun t ht ↦ ⟨zero_le, (min_le_left t a).trans ht.2⟩))
+  · filter_upwards [itoProcessCLM_smulAdapted_band hB T a T t ha le_rfl ht hB.measurable_eval Z hZ K
+        hK φ, hm (CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK φ) ht, hm φ ht,
+      hm φ ((min_le_right a t).trans ht)] with ω h1 h2 h3 h4
+    simp only [hφ, min_eq_right ht] at h1
+    rw [h2, h3, min_comm t a, h4, h1]
+
+/-- **A factor that is known when the integrand is switched on can be taken out of the integral.**
+For `Z` known at time `a`, the local integral of `Z 1_{s > a} σ_s` is `Z` times the increment of the
+integral of `σ` since `a`. The factor need not be bounded and no moment is assumed. -/
+theorem localItoMod_mul_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) {a : ℝ≥0}
+    {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z)
+    (hψ : PathwiseSquareIntegrable ℱ T fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hψ t ω
+      = Z ω * (localItoMod hB hσ t ω - localItoMod hB hσ (min t a) ω) := by
+  rcases lt_or_ge T a with ha | ha
+  · -- nothing is switched on before the horizon
+    have h0 : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (0 : ℝ) :=
+      .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+    filter_upwards [localItoMod_congr hB hBc h0 hψ (ae_of_all _ fun ω ↦
+        (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦
+          indicator_of_notMem (notMem_Ioi.2 (hs.2.trans ha.le)) _),
+      localItoMod_eq_zero hB hBc h0] with ω h1 h2 t ht
+    rw [h1 t ht, h2 t ht, min_eq_left (ht.trans ha.le), sub_self, mul_zero]
+  -- a bounded factor, at a level of the energies
+  have key {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) {K : ℝ} (hK : ∀ ω, |Z ω| ≤ K) {ψ : ℝ≥0 → Ω → ℝ}
+      (hψ : PathwiseSquareIntegrable ℱ T ψ)
+      (hψσ : ∀ s ω, ψ s ω = afterFactor a Z (s, ω) * σ s ω) :
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hψ t ω
+        = Z ω * (localItoMod hB hσ t ω - localItoMod hB hσ (min t a) ω) := by
+    have hAgree (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ energyStop T σ n ω → t ≤ energyStop T ψ n ω →
+        itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hψ n) t ω
+          = Z ω * (itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω
+            - itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) (min t a) ω) := by
+      have hρ := (isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n)
+      have hKer : ∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ,
+          p.1 ≤ min (energyStop T σ n p.2) (energyStop T ψ n p.2) →
+          energyKernel (μ := μ) hψ n p = CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK
+            (energyKernel (μ := μ) hσ n) p := by
+        filter_upwards [coe_energyKernel (μ := μ) hσ n, coe_energyKernel (μ := μ) hψ n,
+          CommonLocality.coeFn_smulAdapted_afterFactor T a hB.measurable_eval Z hZ K hK
+            (energyKernel (μ := μ) hσ n)] with p h1 h2 h3 hle
+        rw [le_min_iff] at hle
+        rw [h2, h3, h1, energyTrunc_apply, energyTrunc_apply, ite_eq_left hle.1, ite_eq_left hle.2]
+        exact hψσ _ _
+      filter_upwards [continuousMod_eq_until hB hBc hρ hKer,
+        itoContinuousMod_smulAdapted hB hBc ha hZ hK (energyKernel (μ := μ) hσ n)]
+        with ω h1 h2 t ht hs hp
+      rw [h1 t ht (le_min hs hp), h2 t ht]
+    filter_upwards [localItoMod_eq_energyMod hB hBc hσ, localItoMod_eq_energyMod hB hBc hψ,
+      ae_all_iff.2 hAgree] with ω h1 h2 h3 t ht
+    obtain ⟨n, hn⟩ := exists_nat_ge (max (energy T σ t ω) (energy T ψ t ω))
+    rw [max_le_iff] at hn
+    have hs := le_energyStop_of_lt hσ n ht (hn.1.trans_lt (lt_add_one _))
+    have hp := le_energyStop_of_lt hψ n ht (hn.2.trans_lt (lt_add_one _))
+    rw [h2 n t ht hp, h3 n t ht hs hp, h1 n t ht hs,
+      h1 n _ ((min_le_left _ _).trans ht) ((min_le_left _ _).trans hs)]
+  -- the event `|Z| ≤ n` is known at time `a`: off it, stop at `a`
+  have hZn (n : ℕ) : Measurable[ℱ a] fun ω ↦ clampM n (Z ω) := (measurable_clampM n).comp hZ
+  have hψn (n : ℕ) := hσ.mul_indicator_Ioi (hZn n)
+  have hτ (n : ℕ) : IsStop ℱ fun ω ↦ if |Z ω| ≤ n then T else a := fun r ↦ by
+    by_cases hr : a ≤ r
+    · exact ℱ.mono hr _ (hZ (measurableSet_le (Measurable.ite
+        (measurableSet_le continuous_abs.measurable (measurable_const (a := (n : ℝ))))
+        measurable_const measurable_const) measurable_const))
+    · have h : {ω | (if |Z ω| ≤ n then T else a) ≤ r} = ∅ :=
+        eq_empty_of_forall_notMem fun ω h ↦ hr <| by
+          simp only [mem_setOf_eq] at h
+          split_ifs at h
+          exacts [ha.trans h, h]
+      exact h ▸ @MeasurableSet.empty _ (ℱ r)
+  have hEq (n : ℕ) := localItoMod_eq_until hB hBc hψ (hψn n) (hτ n) <| ae_of_all _ fun ω s _ hs ↦ by
+    by_cases h : |Z ω| ≤ n
+    · rw [clampM_eq_self h]
+    · rw [ite_eq_right h] at hs
+      rw [indicator_of_notMem (notMem_Ioi.2 hs), indicator_of_notMem (notMem_Ioi.2 hs)]
+  filter_upwards [ae_all_iff.2 hEq, ae_all_iff.2 fun n : ℕ ↦
+    key (hZn n) (fun ω ↦ clampM_abs_le n.cast_nonneg (Z ω)) (hψn n) fun s ω ↦ by
+      by_cases h : a < s <;> simp [afterFactor, h]] with ω h1 h2 t ht
+  obtain ⟨n, hn⟩ := exists_nat_ge |Z ω|
+  rw [h1 n t ht (by rwa [ite_eq_left hn]), h2 n t ht, clampM_eq_self hn]
+
+omit [IsProbabilityMeasure μ] in
 /-- An integrand that is switched on after the time `t₀` is an integrand. -/
 theorem PathwiseSquareIntegrable.indicator_Ioi (hσ : PathwiseSquareIntegrable ℱ T σ) (t₀ : ℝ≥0) :
     PathwiseSquareIntegrable ℱ T fun s ω ↦ (Ioi t₀).indicator (fun r ↦ σ r ω) s := by
-  refine hσ.of_abs_le (hσ.predictable.indicator (WienerIntegralIto.measurable_fst_predictable ℱ
-    (measurableSet_Ioi (a := t₀)))) fun s ω ↦ ?_
-  by_cases hs : s ∈ Ioi t₀ <;> simp [hs]
+  simpa only [one_mul] using hσ.mul_indicator_Ioi (a := t₀) (Z := fun _ ↦ 1) measurable_const
 
 /-- The local integral of an integrand that is switched on after the time `t₀` is the increment of
 the integral since `t₀`. -/
@@ -428,16 +564,8 @@ theorem localItoMod_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
     (hψ : PathwiseSquareIntegrable ℱ T fun s ω ↦ (Ioi t₀).indicator (fun r ↦ σ r ω) s) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hψ t ω
       = localItoMod hB hσ t ω - localItoMod hB hσ (min t t₀) ω := by
-  have hτ : IsStop ℱ fun _ : Ω ↦ t₀ := fun _ ↦ MeasurableSet.const _
-  have hβ := hσ.stopFactor_mul hτ
-  filter_upwards [localItoMod_stop hB hBc hσ hβ hτ (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl),
-    localItoMod_linearCombination hB hBc hσ hβ hψ 1 (-1) (ae_of_all _ fun ω ↦
-      ae_of_all _ fun s ↦ by
-        by_cases hs : t₀ < s
-        · simp [stopFactor_apply, hs, not_le.2 hs]
-        · simp [stopFactor_apply, hs, not_lt.1 hs])] with ω h1 h2 t ht
-  rw [h2 t ht, h1 t ht]
-  ring
+  simpa only [one_mul] using localItoMod_mul_indicator_Ioi hB hBc hσ (a := t₀) (Z := fun _ ↦ 1)
+    measurable_const (by simpa only [one_mul] using hψ)
 
 /-- **The local integral does not see the filtration.** If the driver is a Brownian motion of a
 smaller and of a larger filtration, an integrand of the smaller one has the same local integral for

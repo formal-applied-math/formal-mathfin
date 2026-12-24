@@ -27,8 +27,8 @@ versions in the right classes again, so the rules can be applied one after the o
 is the rule on the open set `x ≠ 0`.
 
 The rules for `f(X)` ask that the filtration contain the null sets at time zero, because `f(X)` must
-have coefficients that are predictable and integrable on every path. Differences and the uniqueness
-of the coefficients do not need it. `hasItoDifferential_iff_itoContinuousMod` is about a filtration
+have coefficients that are predictable and integrable on every path. Linear combinations and the
+uniqueness of the coefficients do not need it. `hasItoDifferential_iff_itoContinuousMod` is about a filtration
 without the null sets and the `L²` integral. The Brownian paths are continuous throughout. Itô's
 formula is proved once, for a function of time and of the processes
 (`HasItoDifferential.comp_time_of_isOpen`); a function of the processes alone is the case without a
@@ -46,10 +46,14 @@ derivative in time.
   many processes, of class `C^{1,2}` on an open set that the path does not leave.
 * `HasItoDifferential.comp_of_isOpen`, `HasItoDifferential.comp`: the same for a function of the
   processes alone, of class `C²` on an open set, and on the whole space.
+* `HasItoDifferential.linearCombination`, `HasItoDifferential.sum`: linear combinations and sums.
+* `HasItoDifferential.mul_sub_min`: the gain of a position that is opened at a date.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
 * `HasItoDifferential.drift_add_brownian`: Brownian motion with drift.
 * `HasItoDifferential.unique`: uniqueness of the coefficients.
+* `HasItoDifferential.ae_forall_eq`: the equation, with any versions of the coefficients.
+* `HasItoDifferential.of_forall_lt`: from `[0, S]` for all `S < T` to `[0, T]`.
 * `hasItoDifferential_iff_itoContinuousMod`: the equation with the `L²` integral.
 
 ## References
@@ -118,6 +122,20 @@ theorem ae_eq_zero_of_driftPath_eq_zero (hu : Integrable (fun s ↦ u s ω) (tim
   · rw [ENNReal.ofReal_of_nonpos (neg_nonpos.mpr h0)] at hs
     exact le_antisymm (ENNReal.ofReal_eq_zero.mp hs) h0
 
+/-- The time integral of a coefficient that is switched on after the time `a` and multiplied by a
+factor that does not depend on time. -/
+theorem driftPath_mul_indicator_Ioi (hu : IntegrableOn (fun s ↦ u s ω) (Ioc 0 T) timeMeasure)
+    (a : ℝ≥0) (Z : Ω → ℝ) {t : ℝ≥0} (ht : t ≤ T) :
+    driftPath (fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * u r ω) s) t ω
+      = Z ω * (driftPath u t ω - driftPath u (min t a) ω) := by
+  have hI : Ioc 0 t ∩ Ioi a = Ioc (min t a) t := by
+    ext s
+    refine ⟨fun ⟨h1, h2⟩ ↦ ⟨(min_le_right _ _).trans_lt h2, h1.2⟩, fun ⟨h1, h2⟩ ↦ ?_⟩
+    have h3 := (min_lt_iff.1 h1).resolve_left h2.not_gt
+    exact ⟨⟨zero_le.trans_lt h3, h2⟩, h3⟩
+  rw [driftPath, driftPath, driftPath, setIntegral_indicator measurableSet_Ioi, hI,
+    integral_const_mul, setIntegral_Ioc_sub hu (min_le_left t a) ht]
+
 end DriftPath
 
 /-! ### Coefficients with a predictable version -/
@@ -154,6 +172,23 @@ theorem of_ae (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hu : IsStronglyPredictable ℱ u
   · have hGae : ∀ᵐ ω ∂μ, ω ∈ G := by rw [ae_iff]; exact hGc
     filter_upwards [hGae] with ω hω
     exact ae_of_all _ fun s ↦ by rw [indicator_of_mem hω]
+
+/-- A predictable process that is bounded on every path by a function that is continuous on
+`[0, T]`. The filtration need not contain the null sets. -/
+theorem of_norm_le (hu : IsStronglyPredictable ℱ u) {g : Ω → ℝ≥0 → ℝ}
+    (hg : ∀ ω, ContinuousOn (g ω) (Icc 0 T)) (h : ∀ ω, ∀ s ≤ T, ‖u s ω‖ ≤ g ω s) :
+    PredictableMemLp ℱ μ T p u := by
+  refine ⟨u, hu, fun ω ↦ ?_, ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hg ω)
+  refine (memLp_top_of_bound ((hu.mono ℱ.predictable_le_prod).comp_measurable
+    measurable_prodMk_right).aestronglyMeasurable C ?_).mono_exponent le_top
+  exact (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦
+    ((h ω s hs.2).trans (le_abs_self _)).trans (hC s (Ioc_subset_Icc_self hs))
+
+/-- A predictable process with every path continuous on `[0, T]`. -/
+theorem of_continuousOn (hu : IsStronglyPredictable ℱ u)
+    (hc : ∀ ω, ContinuousOn (fun s ↦ u s ω) (Icc 0 T)) : PredictableMemLp ℱ μ T p u :=
+  of_norm_le hu (fun ω ↦ (hc ω).norm) fun _ _ _ ↦ le_rfl
 
 /-- On a bounded time interval a smaller exponent asks for less. -/
 theorem mono_exponent (hu : PredictableMemLp ℱ μ T q u) (hpq : p ≤ q) :
@@ -411,30 +446,92 @@ theorem nullAugmentation (h : HasItoDifferential hB T X a σ)
     with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_congr rfl fun j _ ↦ (h2 j t ht).symm]
 
-/-- The difference of two processes. -/
-theorem sub (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) :
-    HasItoDifferential hB T (fun t ω ↦ X t ω - Y t ω) (fun s ω ↦ a s ω - b s ω)
-      fun j s ω ↦ σ j s ω - τ j s ω := by
+/-- **Linearity**: `d(c X + d Y) = c dX + d dY`. -/
+theorem linearCombination (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (c d : ℝ) :
+    HasItoDifferential hB T (fun t ω ↦ c * X t ω + d * Y t ω) (fun s ω ↦ c * a s ω + d * b s ω)
+      fun j s ω ↦ c * σ j s ω + d * τ j s ω := by
   obtain ⟨x, a', σ', hσ', hx, ha', hai, hae, hσe, he⟩ := hX
   obtain ⟨y, b', τ', hτ', hy, hb', hbi, hbe, hτe, he'⟩ := hY
-  have hδ (j : J) : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ' j s ω - τ' j s ω :=
-    ⟨(hσ' j).predictable.fun_sub (hτ' j).predictable,
-      fun ω ↦ (((hσ' j).memLp ω).sub ((hτ' j).memLp ω)).integrable_sq⟩
-  refine ⟨fun ω ↦ x ω - y ω, fun s ω ↦ a' s ω - b' s ω, _, hδ, hx.sub hy, ha'.fun_sub hb',
-    fun ω ↦ (hai ω).sub (hbi ω), ?_, fun j ↦ ?_, ?_⟩
+  have hδ (j : J) : PathwiseSquareIntegrable ℱ T fun s ω ↦ c * σ' j s ω + d * τ' j s ω :=
+    ⟨((hσ' j).const_mul c).predictable.fun_add ((hτ' j).const_mul d).predictable,
+      fun ω ↦ ((((hσ' j).memLp ω).const_mul c).add (((hτ' j).memLp ω).const_mul d)).integrable_sq⟩
+  refine ⟨fun ω ↦ c * x ω + d * y ω, fun s ω ↦ c * a' s ω + d * b' s ω, _, hδ,
+    (hx.const_mul c).add (hy.const_mul d),
+    (StronglyMeasurable.const_mul ha' c).add (StronglyMeasurable.const_mul hb' d),
+    fun ω ↦ ((hai ω).const_mul c).add ((hbi ω).const_mul d), ?_, fun j ↦ ?_, ?_⟩
   · filter_upwards [hae, hbe] with ω h1 h2
     filter_upwards [h1, h2] with s h3 h4 using by rw [h3, h4]
   · filter_upwards [hσe j, hτe j] with ω h1 h2
     filter_upwards [h1, h2] with s h3 h4 using by rw [h3, h4]
   · filter_upwards [he, he', ae_all_iff.mpr fun j ↦ localItoMod_linearCombination (hB.filtered j)
-      (hBc j) (hσ' j) (hτ' j) (hδ j) 1 (-1) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring)]
+      (hBc j) (hσ' j) (hτ' j) (hδ j) c d (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl)]
       with ω h1 h2 h3 t ht
     have hs : Ioc (0 : ℝ≥0) t ⊆ Ioc 0 T := Ioc_subset_Ioc_right ht
-    have hd : driftPath (fun s ω ↦ a' s ω - b' s ω) t ω = driftPath a' t ω - driftPath b' t ω :=
-      integral_sub (IntegrableOn.mono_set (hai ω) hs) (IntegrableOn.mono_set (hbi ω) hs)
+    have hd : driftPath (fun s ω ↦ c * a' s ω + d * b' s ω) t ω
+        = c * driftPath a' t ω + d * driftPath b' t ω :=
+      (integral_add ((IntegrableOn.mono_set (hai ω) hs).const_mul c)
+        ((IntegrableOn.mono_set (hbi ω) hs).const_mul d)).trans
+        (congrArg₂ (· + ·) (integral_const_mul _ _) (integral_const_mul _ _))
     rw [h1 t ht, h2 t ht, hd, Finset.sum_congr rfl fun j _ ↦ h3 j t ht, Finset.sum_add_distrib,
       ← Finset.mul_sum, ← Finset.mul_sum]
+    ring
+
+/-- The sum of two processes. -/
+theorem add (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) :
+    HasItoDifferential hB T (fun t ω ↦ X t ω + Y t ω) (fun s ω ↦ a s ω + b s ω)
+      fun j s ω ↦ σ j s ω + τ j s ω := by
+  simpa only [one_mul] using hX.linearCombination hY hBc 1 1
+
+/-- The difference of two processes. -/
+theorem sub (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) :
+    HasItoDifferential hB T (fun t ω ↦ X t ω - Y t ω) (fun s ω ↦ a s ω - b s ω)
+      fun j s ω ↦ σ j s ω - τ j s ω := by
+  simpa only [one_mul, neg_mul, ← sub_eq_add_neg] using hX.linearCombination hY hBc 1 (-1)
+
+/-- A multiple of a process. -/
+theorem const_mul (hX : HasItoDifferential hB T X a σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (c : ℝ) : HasItoDifferential hB T (fun t ω ↦ c * X t ω) (fun s ω ↦ c * a s ω)
+      fun j s ω ↦ c * σ j s ω := by
+  simpa only [zero_mul, add_zero] using hX.linearCombination hX hBc c 0
+
+/-- A finite sum of processes. -/
+theorem sum (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {K : Type*} (S : Finset K)
+    {X a : K → ℝ≥0 → Ω → ℝ} {σ : K → J → ℝ≥0 → Ω → ℝ}
+    (hX : ∀ k ∈ S, HasItoDifferential hB T (X k) (a k) (σ k)) :
+    HasItoDifferential hB T (fun t ω ↦ ∑ k ∈ S, X k t ω) (fun s ω ↦ ∑ k ∈ S, a k s ω)
+      fun j s ω ↦ ∑ k ∈ S, σ k j s ω := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simpa only [Finset.sum_empty] using const hB hBc T 0
+  | insert k S hk ih =>
+    simp only [Finset.sum_insert hk]
+    exact (hX k (Finset.mem_insert_self k S)).add
+      (ih fun i hi ↦ hX i (Finset.mem_insert_of_mem hi)) hBc
+
+/-- **The gain of a position that is opened at a date.** Let `Z` be known at time `a`. The gain
+`Z (X_t - X_{t ∧ a})` of `Z` units held from `a` on has the differential `Z 1_{t > a} dX`. The
+number of units need not be bounded. -/
+theorem mul_sub_min (hX : HasItoDifferential hB T X a σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {r : ℝ≥0} {Z : Ω → ℝ} (hZ : Measurable[ℱ r] Z) :
+    HasItoDifferential hB T (fun t ω ↦ Z ω * (X t ω - X (min t r) ω))
+      (fun s ω ↦ (Ioi r).indicator (fun u ↦ Z ω * a u ω) s)
+      fun j s ω ↦ (Ioi r).indicator (fun u ↦ Z ω * σ j u ω) s := by
+  obtain ⟨x, a', σ', hσ', -, ha', hai, hae, hσe, he⟩ := hX
+  refine ⟨fun _ ↦ 0, fun s ω ↦ (Ioi r).indicator (fun u ↦ Z ω * a' u ω) s, _,
+    fun j ↦ (hσ' j).mul_indicator_Ioi hZ, measurable_const,
+    isStronglyPredictable_mul_indicator_Ioi ha' hZ,
+    fun ω ↦ Integrable.indicator ((hai ω).const_mul (Z ω)) measurableSet_Ioi, ?_, fun j ↦ ?_, ?_⟩
+  · filter_upwards [hae] with ω h1
+    filter_upwards [h1] with s h2 using by simp only [indicator_apply, h2]
+  · filter_upwards [hσe j] with ω h1
+    filter_upwards [h1] with s h2 using by simp only [indicator_apply, h2]
+  · filter_upwards [he, ae_all_iff.mpr fun j ↦ localItoMod_mul_indicator_Ioi (hB.filtered j)
+      (hBc j) (hσ' j) hZ ((hσ' j).mul_indicator_Ioi hZ)] with ω h1 h2 t ht
+    rw [h1 t ht, h1 _ ((min_le_left _ _).trans ht), driftPath_mul_indicator_Ioi (hai ω) r Z ht,
+      Finset.sum_congr rfl fun j _ ↦ h2 j t ht, ← Finset.mul_sum, Finset.sum_sub_distrib]
     ring
 
 /-! ### The chain rule -/
@@ -756,6 +853,83 @@ theorem unique (hX : HasItoDifferential hB T X a σ) (hX' : HasItoDifferential h
   unique_of_nulls hBc le_sup_right (hX.nullAugmentation hBc) (hX'.nullAugmentation hBc)
 
 end Rules
+
+/-! ### The equation, and the closed horizon -/
+
+section Equation
+
+variable (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+include hBc
+
+/-- **The equation of an Itô differential**, with any versions of the noise coefficients that the
+local integral accepts: `X_t = X_0 + ∫₀ᵗ a ds + ∑ⱼ ∫₀ᵗ σⱼ dBʲ` for all `t ≤ T`, almost surely. -/
+theorem ae_forall_eq (h : HasItoDifferential hB T X a σ)
+    (hσ : ∀ j, PathwiseSquareIntegrable ℱ T (τ j))
+    (hτ : ∀ j, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, τ j s ω = σ j s ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X 0 ω + driftPath a t ω
+      + ∑ j, localItoMod (hB.filtered j) (hσ j) t ω := by
+  obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := h
+  have hcongr (j : J) : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, σ' j s ω = τ j s ω := by
+    filter_upwards [hσe j, hτ j] with ω h1 h2
+    filter_upwards [h1, h2] with s h3 h4 using h3.trans h4.symm
+  filter_upwards [he, hae,
+    ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j),
+    ae_all_iff.2 fun j ↦ localItoMod_congr (hB.filtered j) (hBc j) (hσ j) (hσ' j) (hcongr j)]
+    with ω h1 h2 h3 h4 t ht
+  have h5 : X 0 ω = x ω := by
+    have h6 := h1 0 zero_le
+    rwa [Finset.sum_eq_zero fun j _ ↦ h3 j, driftPath, Ioc_self, setIntegral_empty, add_zero,
+      add_zero] at h6
+  rw [h1 t ht, driftPath_congr_ae h2 ht, h5, Finset.sum_congr rfl fun j _ ↦ h4 j t ht]
+
+/-- **The closed horizon.** A price is often smooth before the maturity `T` only, so Itô's formula
+gives its differential on `[0, S]` for each `S < T`. If the coefficients are integrable up to `T`
+and almost every path is continuous from the left at `T`, this is the differential on `[0, T]`. -/
+theorem of_forall_lt (hT : 0 < T) (h : ∀ S < T, HasItoDifferential hB S X a σ)
+    (ha : PredictableMemLp ℱ μ T 1 a) (hσ : ∀ j, PredictableMemLp ℱ μ T 2 (σ j))
+    (hXT : ∀ᵐ ω ∂μ, Tendsto (fun t ↦ X t ω) (𝓝[<] T) (𝓝 (X T ω))) :
+    HasItoDifferential hB T X a σ := by
+  choose τ hτ hτe using fun j ↦ (hσ j).exists_pathwiseSquareIntegrable
+  have ⟨a', _, hai, hae⟩ := ha
+  -- the initial value is known at time zero, by the differential on `[0, 0]`
+  obtain ⟨x, hx, hX0⟩ : ∃ x : Ω → ℝ, Measurable[ℱ 0] x ∧ X 0 =ᵐ[μ] x := by
+    obtain ⟨x, a'', σ', hσ', hx, -, -, -, -, he⟩ := h 0 hT
+    refine ⟨x, hx, ?_⟩
+    filter_upwards [he, ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)]
+      with ω h1 h2
+    rw [h1 0 le_rfl, Finset.sum_eq_zero fun j _ ↦ h2 j, driftPath, Ioc_self, setIntegral_empty,
+      add_zero, add_zero]
+  let R (t : ℝ≥0) (ω : Ω) : ℝ :=
+    x ω + driftPath a t ω + ∑ j, localItoMod (hB.filtered j) (hτ j) t ω
+  have hRc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ R t ω) (Icc 0 T) := by
+    filter_upwards [hae, ae_all_iff.2 fun j ↦
+      localItoMod_continuousOn (hB.filtered j) (hBc j) (hτ j)] with ω h1 h2
+    exact ((continuousOn_const.add (AdaptedDrift.continuousOn_setIntegral_Ioc
+      (memLp_one_iff_integrable.1 (hai ω)))).congr fun t ht ↦
+        congrArg (x ω + ·) (driftPath_congr_ae h1 ht.2).symm).add
+          (continuousOn_finsetSum _ fun j _ ↦ h2 j)
+  have hlt (S : ℝ≥0) (hS : S < T) : ∀ᵐ ω ∂μ, ∀ t ≤ S, X t ω = R t ω := by
+    have hle : timeMeasureT S ≤ timeMeasureT T :=
+      Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hS.le)
+    filter_upwards [hX0, (h S hS).ae_forall_eq hBc (fun j ↦ (hτ j).mono_horizon hS.le)
+        fun j ↦ (hτe j).mono fun _ h ↦ ae_mono hle h,
+      ae_all_iff.2 fun j ↦ localItoMod_eq_of_le_horizon (hB.filtered j) (hBc j)
+        ((hτ j).mono_horizon hS.le) (hτ j) hS.le] with ω h0 h1 h2 t ht
+    rw [h1 t ht, h0, Finset.sum_congr rfl fun j _ ↦ h2 j t ht]
+  refine of_eq hx ha hτ hτe ?_
+  obtain ⟨u, -, hu, hut⟩ := exists_seq_strictMono_tendsto' hT
+  filter_upwards [ae_all_iff.2 fun n ↦ hlt (u n) (hu n).2, hRc, hXT] with ω h1 h2 h3 t ht
+  have h4 (s : ℝ≥0) (hs : s < T) : X s ω = R s ω := by
+    obtain ⟨n, hn⟩ := (hut.eventually (lt_mem_nhds hs)).exists
+    exact h1 n s hn.le
+  rcases ht.lt_or_eq with ht | rfl
+  · exact h4 t ht
+  · have : (𝓝[<] t).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, hT⟩
+    refine tendsto_nhds_unique h3 (((h2 t ⟨zero_le, le_rfl⟩).tendsto.mono_left
+      (nhdsWithin_le_iff.2 (Icc_mem_nhdsLT hT))).congr' ?_)
+    filter_upwards [self_mem_nhdsWithin] with s hs using (h4 s hs).symm
+
+end Equation
 
 end HasItoDifferential
 
