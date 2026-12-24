@@ -93,6 +93,13 @@ def test_time_and_money_end_in_a_handover(tmp_path, monkeypatch):
         assert end == "exhausted" and len(sent) == 1 and "whoever continues" in sent[0]
 
 
+def test_a_client_that_never_starts_stops_the_run(tmp_path, monkeypatch):
+    for n in range(1, 4):
+        solve.write(tmp_path / f"turns/{n}.json", '{"commands": 0}')
+    with pytest.raises(RuntimeError, match="did no work"):
+        drive(tmp_path, monkeypatch, [""] * 9, draft=False)
+
+
 def test_only_sonnet_runs():
     assert solve.MODEL == "claude-sonnet-5-6" and "opus" not in WORKFLOW.lower()
     assert set(re.findall(r"claude-[a-z]+-\d[\d-]*", WORKFLOW)) == {solve.MODEL}

@@ -199,6 +199,11 @@ def timed(state: dict, part: str, task, *args, **kw):
         spent[part] = round(spent.get(part, 0) + time.time() - began)
 
 
+def ran(root: Path, state: dict) -> bool:
+    receipt = root / f"turns/{state['turns']}.json"
+    return bool(json.loads(receipt.read_text())["commands"]) if receipt.is_file() else True
+
+
 def deliver(root: Path, state: dict, word: str) -> str:
     """Bring a change that passed the gates onto main, publish it and hear both judges. What they object to, or nothing."""
     last = root / f"checks/{state['checks']}"
@@ -226,7 +231,7 @@ def deliver(root: Path, state: dict, word: str) -> str:
 
 def work(root: Path, state: dict, minutes: float) -> str:
     """The whole way of one issue. It ends with a green draft, or with a report that says why not."""
-    end, limit, seen = time.time() + 60 * minutes, state["limit_usd"] - solve.HANDOVER, set()
+    end, limit, seen, idle = time.time() + 60 * minutes, state["limit_usd"] - solve.HANDOVER, set(), 0
     state.update(phase="statement", pending=f"{state['pending']}\n{STATEMENT}\n")
     while True:
         if state["phase"] != "check":
@@ -236,6 +241,9 @@ def work(root: Path, state: dict, minutes: float) -> str:
                 timed(state, "agent", solve.turn, root, state, state["usd"] + solve.HANDOVER, 600, room)
                 return "exhausted"
             timed(state, "agent", solve.turn, root, state, limit, max(60, end - time.time()), room)
+            idle = 0 if ran(root, state) else idle + 1
+            if idle == 3:
+                raise RuntimeError("Three turns in a row did no work. The client or the provider is at fault")
         word = solve.ending(root)
         if state["phase"] == "statement" and not word:
             if (root / "src" / DRAFT).is_file():

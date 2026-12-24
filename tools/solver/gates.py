@@ -65,7 +65,8 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
             began = time.time()
             done = subprocess.run([str(x) for x in cmd], cwd=cwd, input=data, capture_output=True, timeout=timeout)
             with (out / "steps.log").open("a") as steps:
-                steps.write(f"{time.time() - began:6.0f} s  {says or ' '.join(map(str, cmd[2:7]))}\n")
+                words = cmd[cmd.index("-") + 1:] if cmd[0] == "docker" else cmd[1:]
+                steps.write(f"{time.time() - began:6.0f} s  {' '.join(map(str, words))[:90]}\n")
             if done.returncode not in ok:
                 said = (done.stdout + done.stderr).decode(errors="replace").strip()
                 stream.write(f"+ {' '.join(map(str, cmd[:9]))}\n{said}\n".encode())
