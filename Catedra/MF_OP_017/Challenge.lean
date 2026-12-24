@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # MF-OP-017: the pinned statement
 
-The statement `MathFinFrontier.absolutelyContinuous_eventually_completelyMixable` as it was pinned
+The statement `MathFinLibFrontier.absolutelyContinuous_eventually_completelyMixable` as it was pinned
 in #555, closed by `sorry`. `Catedra/MF_OP_017/Solution.lean` restates it and proves it, and
 `lake comparator` (`comparator/MF-OP-017.json`) checks that the two state the same theorem.
 
@@ -23,13 +23,13 @@ Surveys 12, 2015).
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory Filter
 
 /-- **MF-OP-017: bounded absolutely continuous laws are eventually completely mixable** (Wang
 2015, Open Problem 7). If `F` is an absolutely continuous probability law carried by a bounded
 interval `[a, b]`, then for all large `n` there is a coupling of `n` copies of `F` whose sum is
 almost surely constant. -/
-theorem MathFinFrontier.absolutelyContinuous_eventually_completelyMixable {F : Measure ℝ}
+theorem MathFinLibFrontier.absolutelyContinuous_eventually_completelyMixable {F : Measure ℝ}
     [IsProbabilityMeasure F] (hac : F ≪ volume) {a b : ℝ} (hab : F (Set.Icc a b)ᶜ = 0) :
     ∀ᶠ n in atTop, ∃ π : Measure (Fin n → ℝ), IsProbabilityMeasure π ∧
       (∀ i, π.map (fun x ↦ x i) = F) ∧ ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c := by

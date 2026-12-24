@@ -1,7 +1,7 @@
 """The literature atlas: the field's map of each taxonomy cell beside the library's own.
 
-`docs/atlas.json` is the field side, written by the private corpus tools (`mathfin-corpus`,
-`mathfin_corpus/field.py`) and committed by hand when the corpus is refreshed. For each cell it
+`docs/atlas.json` is the field side, written by the private corpus tools (`mathfinlib-corpus`,
+`mathfinlib_corpus/field.py`) and committed by hand when the corpus is refreshed. For each cell it
 has the number of corpus papers, their growth, the citations they receive inside the corpus, the
 ten works they cite most (bibliographic metadata only), and how well the classifier that placed
 the papers agrees with its labels in that cell. The design is

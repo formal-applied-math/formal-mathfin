@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Catedra.MF_OP_004.Challenge",
+  "solution_module": "Catedra.MF_OP_004.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.spxVix_integrable_potentials",
+    "MathFinLibFrontier.spxVix_exists_smiles",
+    "MathFinLibFrontier.spxVix_integrable_potentials_of_law",
+    "MathFinLibFrontier.spxVix_exists_without_potentials",
+    "MathFinLibFrontier.spxVix_exists_potentials_not_integrable"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

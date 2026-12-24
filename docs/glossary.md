@@ -9,7 +9,7 @@ terms keep their usual meaning and are not listed.
 The benchmark of results from the literature in [`benchmarks/`](../benchmarks), one JSON file per
 area. Each **entry** restates one result as a short Lean snippet and proves it by citing the
 library. The corpus is published as a
-[Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems);
+[Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems);
 `python3 -m tools.verify.coverage_report` prints its current size and split.
 
 ### entry
@@ -37,9 +37,9 @@ Both are published with the dataset.
 ### blueprint
 The map of the program: the results the library proves, the results it intends to prove, and the
 dependencies between them. The proved nodes are tagged in
-[`MathFin/Blueprint.lean`](../MathFin/Blueprint.lean) and their dependencies are read off the proof
+[`MathFinLib/Blueprint.lean`](../MathFinLib/Blueprint.lean) and their dependencies are read off the proof
 terms; the page is [`blueprint.md`](blueprint.md) and the site's
-[blueprint](https://formal-applied-math.github.io/formal-mathfin/blueprint.html).
+[blueprint](https://formal-applied-math.github.io/mathfinlib/blueprint.html).
 
 ### node
 A result or definition on the blueprint, with a label such as `thm:ito-formula-c2` or
@@ -48,10 +48,10 @@ inside a proof.
 
 ### landmark
 A result with a textbook name, proved at the generality the library reaches, which may be less
-than the textbook's: Itô's formula, Girsanov's theorem (for bounded predictable θ), the
+than the textbook's: Itô's formula, Girsanov's theorem (under Novikov's condition), the
 fundamental theorems of asset pricing. The headline landmarks, with their
 exact statements and scope, are on the site's
-[landmarks page](https://formal-applied-math.github.io/formal-mathfin/landmarks.html) and in
+[landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) and in
 [`landmarks.toml`](landmarks.toml).
 
 ### spine
@@ -72,7 +72,7 @@ A frontier node's `core` field lists corpus entries that already prove part of i
 
 ### frontier connector
 A frontier result written as a Lean statement, closed by `sorry`, in
-[`MathFinFrontier/`](../MathFinFrontier). This library is not imported by `MathFin` and is not
+[`MathFinLibFrontier/`](../MathFinLibFrontier). This library is not imported by `MathFinLib` and is not
 part of its verified claims; a frontier node points to its connector by its `lean` field.
 
 ### retired label
@@ -129,7 +129,7 @@ certificate, a convex programme) is declared in `taxonomy.toml` with the market-
 reads it as its socket.
 
 ### program tree
-The site's [drawing](https://formal-applied-math.github.io/formal-mathfin/tree.html) of the whole
+The site's [drawing](https://formal-applied-math.github.io/mathfinlib/tree.html) of the whole
 library: roots, trunk and limbs, with each result placed at its distance from the trunk, measured
 from what its statement mentions.
 
@@ -146,8 +146,8 @@ generator and its PDE, intensities and exponential families
 ## Checking
 
 ### axiom pin
-A `#print axioms` output fixed in [`MathFin/AxiomAudit.lean`](../MathFin/AxiomAudit.lean) or the
-generated [`MathFin/AxiomAuditGen.lean`](../MathFin/AxiomAuditGen.lean). The build fails if a
+A `#print axioms` output fixed in [`MathFinLib/AxiomAudit.lean`](../MathFinLib/AxiomAudit.lean) or the
+generated [`MathFinLib/AxiomAuditGen.lean`](../MathFinLib/AxiomAuditGen.lean). The build fails if a
 pinned theorem comes to depend on anything beyond `propext`, `Classical.choice` and `Quot.sound`.
 
 ### ledger
@@ -157,7 +157,7 @@ the inputs change without a re-check.
 
 ### declaration index
 A JSON record of every declaration of the library, with its statement, docstring and uses, built
-by `lake exe mathfin_index` on every build of `main`. `python3 -m tools.verify.find` searches it.
+by `lake exe mathfinlib_index` on every build of `main`. `python3 -m tools.verify.find` searches it.
 
 ### ratchet
 A count of a kind of debt (whole-Mathlib imports, long files, unconnected results, …) recorded in

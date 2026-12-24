@@ -1,9 +1,9 @@
-# Lean 4 and formal-mathfin: a manual for mathematicians
+# Lean 4 and mathfinlib: a manual for mathematicians
 
 This manual is for readers who know probability and mathematical finance but have not used Lean. By
 the end you should be able to install the library, read its statements, find the theorem you need,
 and prove small results with it. No programming background is needed. The exercises at the end
-have solutions in [`MathFinTest/Manual.lean`](../MathFinTest/Manual.lean), which the build
+have solutions in [`MathFinLibTest/Manual.lean`](../MathFinLibTest/Manual.lean), which the build
 checks.
 
 If you want to contribute rather than read, [`onboarding.md`](onboarding.md) is the next step
@@ -13,16 +13,16 @@ after this one.
 
 A build takes 5 to 15 minutes the first time, and none of the following needs one.
 
-- The [docs site](https://formal-applied-math.github.io/formal-mathfin/) has a search box on every
+- The [docs site](https://formal-applied-math.github.io/mathfinlib/) has a search box on every
   page. It is a ranked, client-side search over the library's modules and declarations. The
-  [landmarks page](https://formal-applied-math.github.io/formal-mathfin/landmarks.html) lists the
+  [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) lists the
   library's headline results with their exact Lean statements and what each leaves out. Each area of the library has a page of its own,
   and each module has a page with its docstring and declarations.
-- [`MathFinExamples/Applications/`](../MathFinExamples/Applications) holds nine worked examples
+- [`MathFinLibExamples/Applications/`](../MathFinLibExamples/Applications) holds nine worked examples
   (a binomial tree, put–call parity, a bootstrapped discount curve, a risk report, and others).
   Each file states what the library supplies and what it does not. GitHub renders them, so they
   can be read in the browser.
-- [`MathFinExamples/Tour.lean`](../MathFinExamples/Tour.lean) restates five representative
+- [`MathFinLibExamples/Tour.lean`](../MathFinLibExamples/Tour.lean) restates five representative
   theorems in a few lines each.
 
 Sections 3 and 4 explain how to read what these pages show. Install only when you want to check a
@@ -63,8 +63,8 @@ motion and the stochastic integral.
 2. Get the library and the prebuilt Mathlib files:
 
    ```bash
-   git clone https://github.com/formal-applied-math/formal-mathfin.git
-   cd formal-mathfin
+   git clone https://github.com/formal-applied-math/mathfinlib.git
+   cd mathfinlib
    lake exe cache get
    lake build
    ```
@@ -80,7 +80,7 @@ To use the library from your own project instead, see
 
 ## 3. Reading a file
 
-Open [`MathFin/Models/Binomial/Model.lean`](../MathFin/Models/Binomial/Model.lean), the one-period binomial model.
+Open [`MathFinLib/Models/Binomial/Model.lean`](../MathFinLib/Models/Binomial/Model.lean), the one-period binomial model.
 Its parts appear in every file.
 
 ```lean
@@ -91,7 +91,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.CharP.Defs
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Tactic.LinearCombination
@@ -113,11 +113,11 @@ public import Mathlib.Tactic.LinearCombination
 
 @[expose] public section
 
-namespace MathFin
+namespace MathFinLib
 ```
 
 The header names the authors. `module` marks the file as part of Lean's module system, and each
-`public import` names a file this one builds on: the library's own `MathFin.Init`, and the few
+`public import` names a file this one builds on: the library's own `MathFinLib.Init`, and the few
 Mathlib files the proofs need rather than all of Mathlib. The block `/-! … -/` is the module's
 documentation, in Markdown. It has the same sections in every file: a title, `Main definitions`,
 `Main results`, `References` (keys into [`references.bib`](references.bib)) and `Tags` (search
@@ -125,8 +125,8 @@ terms and subject codes). It states what the file proves, and reading it first i
 to decide whether the file is the one you want.
 
 `@[expose] public section` makes everything below it visible to the files that import this one;
-without it a declaration is private to its file. `namespace MathFin` puts the names that follow
-under the prefix `MathFin`, so `crrUpProb` is `MathFin.crrUpProb` and `open MathFin` lets you write
+without it a declaration is private to its file. `namespace MathFinLib` puts the names that follow
+under the prefix `MathFinLib`, so `crrUpProb` is `MathFinLib.crrUpProb` and `open MathFinLib` lets you write
 the short form.
 
 ```lean
@@ -195,7 +195,7 @@ library:
 
 Long statements usually rely on a `variable` line earlier in the file, which declares arguments
 shared by every theorem below it. The discrete fundamental theorem of asset pricing in
-[`Pricing/FTAP/FTAPDiscrete.lean`](../MathFin/Pricing/FTAP/FTAPDiscrete.lean) reads
+[`Pricing/FTAP/FTAPDiscrete.lean`](../MathFinLib/Pricing/FTAP/FTAPDiscrete.lean) reads
 
 ```lean
 variable {Ω : Type*} [Fintype Ω] {mΩ : MeasurableSpace Ω}
@@ -224,9 +224,9 @@ discusses this further.
 Try these in order; each is more work than the one before and finds more.
 
 1. **Site search.** Type a word from the topic (`forward measure`, `Itô`, `VaR`, `put-call`) into
-   the search box of the [docs site](https://formal-applied-math.github.io/formal-mathfin/). It
+   the search box of the [docs site](https://formal-applied-math.github.io/mathfinlib/). It
    matches names, docstrings and statements.
-2. **Landmarks and area pages.** The [landmarks page](https://formal-applied-math.github.io/formal-mathfin/landmarks.html)
+2. **Landmarks and area pages.** The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html)
    lists the library's headline results with their exact Lean statements and scope, linked to
    their proofs. The area pages
    and module pages group the rest. [`blueprint.md`](blueprint.md) draws the chain from Brownian
@@ -234,23 +234,23 @@ Try these in order; each is more work than the one before and finds more.
    explains how the areas relate.
 3. **The corpus.** Each benchmark file in [`benchmarks/`](../benchmarks) lists results from the
    literature, with the reference, a description of what the entry proves, and the name of the
-   Lean theorem; the [corpus page](https://formal-applied-math.github.io/formal-mathfin/corpus.html)
+   Lean theorem; the [corpus page](https://formal-applied-math.github.io/mathfinlib/corpus.html)
    shows the same entries. To find a textbook result, search by its source. The corpus is also
-   published as a [Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems).
+   published as a [Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems).
 4. **The declaration index.** From a clone, [`tools/verify/find.py`](../tools/verify/find.py)
-   searches every declaration of `MathFin/` by name, docstring and statement:
+   searches every declaration of `MathFinLib/` by name, docstring and statement:
 
    ```bash
    python3 -m tools.verify.find forward measure        # words in a name or docstring
    python3 -m tools.verify.find --kind def numeraire   # only definitions
    python3 -m tools.verify.find --mentions IsEMM       # everything stated about IsEMM
-   python3 -m tools.verify.find --used-by MathFin.IsExpQMartingale
+   python3 -m tools.verify.find --used-by MathFinLib.IsExpQMartingale
    ```
 
    It reads `decl-index.json` at the repository root. Download that file as the `decl-index`
-   artifact of the latest `build` run on `main`, or generate it with `lake exe mathfin_index
+   artifact of the latest `build` run on `main`, or generate it with `lake exe mathfinlib_index
    decl-index.json`. Add `--types` to print each statement.
-5. **grep.** `grep -rn "theorem .*parity" MathFin/` finds a name pattern directly in the source.
+5. **grep.** `grep -rn "theorem .*parity" MathFinLib/` finds a name pattern directly in the source.
 6. **Inside Lean.** In any file that imports the library, `#check binomialNoArb_crr` prints a
    theorem's statement in the infoview, and the tactic `exact?` searches Mathlib and the library
    for a lemma that closes the current goal; `apply?` lists lemmas that apply to it. Mathlib's
@@ -263,14 +263,14 @@ Create a file `Scratch.lean` at the root of the repository (a scratch file: do n
 start it with
 
 ```lean
-import MathFin
+import MathFinLib
 
-open MathFin
+open MathFinLib
 ```
 
 and replace each `sorry` below with a proof. Open the file in VS Code and the infoview shows the
 goal as you go; from a terminal, `lake env lean Scratch.lean` checks it and prints every error and
-every remaining `sorry`. Solutions are in [`MathFinTest/Manual.lean`](../MathFinTest/Manual.lean).
+every remaining `sorry`. Solutions are in [`MathFinLibTest/Manual.lean`](../MathFinLibTest/Manual.lean).
 
 **1. A tree with no arbitrage.** Take `u = 2`, `d = 1/2` and `r = 0`. Show the tree has no
 arbitrage. *Hint:* a proof of a structure is written `⟨proof₁, proof₂, proof₃⟩`, one per field, and
@@ -325,10 +325,10 @@ Exercise 5 is a statement about prices only where `BinomialNoArb` holds.
 
 ## 7. Where to go next
 
-- [`MathFinExamples/Applications/`](../MathFinExamples/Applications) is the worked set: each file
+- [`MathFinLibExamples/Applications/`](../MathFinLibExamples/Applications) is the worked set: each file
   uses the library from outside it, the way a desk or a course would, and says what the library
   supplies and what it leaves out. Read one near your own area, then change its numbers.
-- [`MathFinExamples/Tour.lean`](../MathFinExamples/Tour.lean) walks through five representative
+- [`MathFinLibExamples/Tour.lean`](../MathFinLibExamples/Tour.lean) walks through five representative
   proofs.
 - The [README](../README.md#main-results) lists the main results, with links to their proofs.
 - [`blueprint.md`](blueprint.md) shows what is proved and what is stated and open, and
