@@ -442,7 +442,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 public import MathFinLib.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.DriftUniqueness
-public import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
@@ -502,7 +501,6 @@ public import MathFinLib.Probability.Brownian.OrthogonalIncrements
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaProcess
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaExponential
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 -- The drift coefficient of Itô's formula and geometric Brownian motion
 public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
@@ -1281,7 +1279,6 @@ public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 public import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
-public import MathFinLib.Models.BlackScholes.BlackScholesItoMarket
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
@@ -1295,8 +1292,6 @@ public import MathFinLib.Models.BlackScholes.RunningMinimumDrift
 -- The Black–Scholes delta hedge is self-financing: the product rule with the factor e^{rt}
 public import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 -- The call hedge settled at expiry, and rebalanced on a finite grid: its error and second moment
-public import MathFinLib.Models.BlackScholes.CallSettlement
-public import MathFinLib.Models.BlackScholes.CallSettlementFinancing
 public import MathFinLib.Models.BlackScholes.DiscreteHedge
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeMoments
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeIsometry

@@ -47,6 +47,9 @@ namespace MathFinLib.Contracts.BlackScholes
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {s u T : ℝ≥0} {n : ℕ}
 
+/-- The delta of the call along the risk-neutral stock. -/
+local notation "δ" => hedgeDelta K r σ T (pathAssets S₀ r σ B ())
+
 /-- The seller's terminal error is the sum of the cell integrals, equivalently one Brownian
 integral with the difference between the continuous and the grid delta in the diffusion. -/
 theorem callGridLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
@@ -64,7 +67,7 @@ theorem callGridLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     callCellLoss_ae_eq_integral hB hBm hBc hT hS hK hσ
       (unifPart_mono T n (Nat.le_succ _)) (unifPart_le_T i.isLt)
   rw [map_sum]
-  filter_upwards [callGridLoss_ae_eq_sum_cells (r := r) hB hBm hT hS hK hσ hn,
+  filter_upwards [callGridLoss_ae_eq_sum_cells hB hBm hT hn,
     ae_all_iff.2 hcell, Lp.coeFn_fun_finsetSum Finset.univ (fun i ↦ itoIntegralCLM hB T hBm (F i))]
     with ω hl hc hi
   exact hl.trans ((Finset.sum_congr rfl fun i _ ↦ hc i).trans hi.symm)
@@ -86,8 +89,7 @@ theorem callCellLossLp_norm_sq_le (hB : IsPreBrownianReal B Q)
   have hF : MemLp (⇑F) 2 ((timeMeasureT T).prod Q) :=
     memLp_of_memLp_trim 𝓕.predictable_le_prod (Lp.memLp F)
   have hfprod : ∀ᵐ t ∂timeMeasureT T, ∀ᵐ ω ∂Q, F (t, ω) =
-      (Ioc s u).indicator (fun v ↦ (hedgeDelta K r σ S₀ T B v ω -
-        hedgeDelta K r σ S₀ T B s ω) * (σ * pathAssets S₀ 0 σ B () v ω)) t :=
+      (Ioc s u).indicator (fun v ↦ (δ v ω - δ s ω) * (σ * pathAssets S₀ 0 σ B () v ω)) t :=
     Measure.ae_ae_of_ae_prod (ae_eq_of_ae_eq_trim (callCellLossLp_ae_eq hB hBm hBc hsu))
   rw [lp_two_norm_sq]
   have hF2 : StronglyMeasurable[𝓕.predictable] (fun z ↦ F z ^ 2) :=
@@ -100,8 +102,7 @@ theorem callCellLossLp_norm_sq_le (hB : IsPreBrownianReal B Q)
           ((integrable_const _).indicator measurableSet_Ioc) ?_
         filter_upwards [ae_lt_timeMeasureT T, hfprod] with t ht hft
         have hrew : (∫ ω, F (t, ω) ^ 2 ∂Q) = ∫ ω, ((Ioc s u).indicator
-            (fun v ↦ (hedgeDelta K r σ S₀ T B v ω - hedgeDelta K r σ S₀ T B s ω) *
-              (σ * pathAssets S₀ 0 σ B () v ω)) t) ^ 2 ∂Q :=
+            (fun v ↦ (δ v ω - δ s ω) * (σ * pathAssets S₀ 0 σ B () v ω)) t) ^ 2 ∂Q :=
           integral_congr_ae (hft.mono fun ω h ↦ congrArg (· ^ 2) h)
         rw [hrew]
         by_cases hmem : t ∈ Ioc s u

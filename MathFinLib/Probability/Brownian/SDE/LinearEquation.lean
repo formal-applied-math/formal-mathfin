@@ -24,7 +24,6 @@ Black–Scholes model.
 
 ## Main results
 
-* `HasItoDifferential.rexp`: the differential of `e^L`.
 * `HasItoDifferential.ae_forall_eq_zero`: a process without drift and noise does not move.
 * `HasItoDifferential.mul_exp`: `ξ e^L` solves the linear equation.
 * `HasItoDifferential.ae_forall_eq_mul_exp`: every solution is `X_0 e^{L - L_0}`.
@@ -65,37 +64,14 @@ namespace HasItoDifferential
 
 variable {X L ℓ a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
 
-/-- **The differential of an exponential.** If `dL = ℓ dt + ∑ⱼ σⱼ dBʲ`, then
-`d(e^L) = (ℓ + ½ ∑ⱼ σⱼ²) e^L dt + ∑ⱼ σⱼ e^L dBʲ`. -/
-theorem rexp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hL : HasItoDifferential hB T L ℓ σ) :
-    HasItoDifferential hB T (fun t ω ↦ Real.exp (L t ω))
-      (fun s ω ↦ (ℓ s ω + 1 / 2 * ∑ j, σ j s ω ^ 2) * Real.exp (L s ω))
-      fun j s ω ↦ σ j s ω * Real.exp (L s ω) := by
-  refine (hL.comp_scalar hBc h0 isOpen_univ Real.contDiff_exp.contDiffOn
-    (ae_of_all _ fun _ _ _ ↦ mem_univ _)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_) fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-  · simp only [Real.deriv_exp, ← sq]
-    ring
-  · simp only [Real.deriv_exp]
-    ring
-
 /-- **A process without drift and noise does not move**: if `dX = 0` on `[0, T]`, then `X_t = X_0`
 for all `t ≤ T`, almost surely. -/
 theorem ae_forall_eq_zero (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : HasItoDifferential hB T X (fun _ _ ↦ 0) fun _ _ _ ↦ 0) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X 0 ω := by
-  obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := h
-  filter_upwards [he, hae, ae_all_iff.2 fun j ↦ localItoMod_linearCombination (hB.filtered j)
-    (hBc j) (hσ' j) (hσ' j) (hσ' j) 0 0 ((hσe j).mono fun ω h1 ↦ h1.mono fun s hs ↦ by
-      simpa using hs)] with ω h1 h2 h3
-  have h4 (t : ℝ≥0) (ht : t ≤ T) : X t ω = x ω := by
-    have h5 (j : J) : localItoMod (hB.filtered j) (hσ' j) t ω = 0 := by rw [h3 j t ht]; ring
-    have h6 : driftPath a' t ω = 0 := by
-      rw [driftPath_congr_ae (v := fun _ _ ↦ 0) h2 ht]
-      simp [driftPath]
-    simp [h1 t ht, h5, h6]
-  exact fun t ht ↦ (h4 t ht).trans (h4 0 zero_le).symm
+  filter_upwards [h.ae_forall_eq_driftPath hBc] with ω h1 t ht
+  rw [h1 t ht]
+  simp [driftPath]
 
 /-- **The solution of the linear equation.** Let `ξ` be known at time zero and
 `dL = (a - ½ ∑ⱼ σⱼ²) dt + ∑ⱼ σⱼ dBʲ`. Then `X = ξ e^L` satisfies

@@ -22,6 +22,7 @@ same model supplies the observations for contracts that read several dates.
 
 * `pathAssets_eq_bsTerminal`: at a positive date the asset is the terminal
   Black–Scholes map applied to the standardised Brownian value.
+* `exp_neg_mul_pathAssets`: discounting at the rate `r` lowers the drift by `r`.
 * `pathAssets_nonneg`: a nonnegative spot gives a nonnegative path.
 * `integrable_gbm_pow`: every power of the asset at a date is integrable.
 
@@ -52,6 +53,12 @@ noncomputable def pathAssets (S_0 r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) : Uni
 /-- The Black–Scholes model map along a path is `gbmValue` at the Brownian coordinate. -/
 theorem pathAssets_eq_gbmValue (S_0 r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     pathAssets S_0 r σ B () t ω = gbmValue S_0 r σ t (B t ω) := rfl
+
+/-- Discounting at the rate `r` the geometric Brownian path with drift `m` gives the one with drift
+`m − r`. In the risk-neutral model `m = r`, and the discounted stock has no drift. -/
+theorem exp_neg_mul_pathAssets (S_0 m r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    Real.exp (-r * t) * pathAssets S_0 m σ B () t ω = pathAssets S_0 (m - r) σ B () t ω :=
+  exp_neg_mul_gbmValue S_0 m r σ t (B t ω)
 
 /-- At a positive date `u` the geometric Brownian path is `bsTerminal` of the standardised
 Brownian value `B_u / √u`: the `√u` cancels (`bsTerminal_via_brownian`). -/
