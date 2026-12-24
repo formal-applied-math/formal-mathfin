@@ -1613,6 +1613,8 @@ public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax
 public import MathFinLib.Choice.Utility.RobustMarketUtility
+-- exponential hedging by duality with relative entropy
+public import MathFinLib.Pricing.FTAP.Continuous.MinimalEntropyMeasure
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses
 public import MathFinLib.Choice.Portfolio.Equicorrelation
