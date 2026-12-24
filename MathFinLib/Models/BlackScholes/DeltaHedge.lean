@@ -235,7 +235,7 @@ theorem hedgeBankUnits_mul_exp (t : ℝ≥0) (ω : Ω) :
 
 /-- The delta `Φ(d₁(x, T − t))` is measurable in the date and the spot. -/
 theorem measurable_Phi_bsd1 (K r σ T : ℝ) :
-    Measurable fun p : ℝ × ℝ ↦ Phi (bsd1 p.2 K r σ (T - p.1)) := by
+    Measurable (Function.uncurry fun (t : ℝ≥0) (x : ℝ) ↦ Phi (bsd1 x K r σ (T - t))) := by
   have := continuous_Phi.measurable
   unfold bsd1
   fun_prop
@@ -244,8 +244,7 @@ theorem measurable_Phi_bsd1 (K r σ T : ℝ) :
 date. -/
 theorem stronglyMeasurable_hedgeDelta {m : MeasurableSpace Ω} {t : ℝ≥0} (hS : Measurable[m] (S t)) :
     StronglyMeasurable[m] (hedgeDelta K r σ T S t) :=
-  ((measurable_Phi_bsd1 K r σ T).comp
-    ((measurable_const (a := (t : ℝ))).prodMk hS)).stronglyMeasurable
+  ((measurable_Phi_bsd1 K r σ T).of_uncurry_left.comp hS).stronglyMeasurable
 
 variable [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 mΩ}
 
@@ -257,11 +256,8 @@ theorem isStronglyPredictable_bsCallPrice (hS : IsStronglyPredictable ℱ S) :
 
 /-- The delta along a predictable stock is predictable. -/
 theorem isStronglyPredictable_hedgeDelta (hS : IsStronglyPredictable ℱ S) :
-    IsStronglyPredictable ℱ (hedgeDelta K r σ T S) := by
-  have hp : Measurable fun p : ℝ≥0 × ℝ ↦ ((p.1 : ℝ), p.2) := by fun_prop
-  have hf : Measurable (Function.uncurry fun (t : ℝ≥0) (x : ℝ) ↦ Phi (bsd1 x K r σ (T - t))) :=
-    (measurable_Phi_bsd1 K r σ T).comp hp
-  exact FilteredIto.IsStronglyPredictable.comp_time hS hf
+    IsStronglyPredictable ℱ (hedgeDelta K r σ T S) :=
+  FilteredIto.IsStronglyPredictable.comp_time hS (measurable_Phi_bsd1 K r σ T)
 
 /-- The bank position along a predictable stock is predictable. -/
 theorem isStronglyPredictable_hedgeBankUnits (hS : IsStronglyPredictable ℱ S) :
