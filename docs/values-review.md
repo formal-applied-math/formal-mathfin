@@ -139,7 +139,7 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2026-12-24 — corpus 1496, modules 1743 — the American call with one cash dividend
+## 2026-12-24 — corpus 1484, modules 1729 — the American call with one cash dividend
 
 This entry covers one new result, `mf-american-call-dividends`, and its module
 `Models/BlackScholes/American/AmericanCallDividends.lean`. It does not review the other entries
