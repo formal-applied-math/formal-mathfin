@@ -968,7 +968,7 @@ private lemma measurableSet_graph_supReachTime (hp : IsStronglyPredictable 𝓕 
   · rintro ⟨h4, h5⟩
     have h6 : 0 < t ∧ (t : WithTop ℝ≥0) ≤ supReachTime X (n + 1 : ℕ) ω := by
       by_contra h
-      rw [cutIoc, indicator_of_notMem h] at h4
+      rw [cutIoc_of_notMem (mt mem_stochIoc_zero.1 h)] at h4
       exact zero_ne_one h4
     refine h6.2.antisymm ((supReachTime_le_iff hr).2 ?_)
     rcases h5 with h5 | h5

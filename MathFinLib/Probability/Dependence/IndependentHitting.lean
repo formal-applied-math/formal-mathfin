@@ -49,7 +49,8 @@ theorem integral_indicator_avoid_of_indepFun {Ω E : Type*} [mΩ : MeasurableSpa
   have hBm : MeasurableSet[mΩ] B := (Measurable.of_eval hm).comap_le B hB
   have he : {ω | ∃ t ≤ T, X t ω ∈ s} =ᵐ[P] B := by
     filter_upwards [hc] with ω hω
-    simpa only [mem_ofPred_eq, mem_Icc, zero_le, true_and] using (hBT ω hω.continuousOn).symm
+    simpa only [mem_ofPred_eq, mem_Icc, zero_le, true_and, Function.comp_apply] using
+      (hBT ω hω.continuousOn).symm
   have hind : IndepFun f (Bᶜ.indicator (1 : Ω → ℝ)) P :=
     indep_of_indep_of_le_right hi <| measurable_iff_comap_le.mp <|
       (measurable_const (a := (1 : ℝ))).indicator hB.compl

@@ -607,8 +607,8 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
         Sstar ≤ P t ω := by
       rcases eq_or_ne t 0 with rfl | ht0
       · exact hle.le.trans_eq (hP0 ω hω).symm
-      · exact mem_of_le_hittingAfter (isClosed_Ici (a := Sstar)) (fun x hx ↦ (not_le.1 hx).le)
-          (hPc ω) (pos_iff_ne_zero.2 ht0) ht
+      · exact mem_of_le_hittingAfter (s := Iic Sstar) (isClosed_Ici (a := Sstar))
+          (compl_Iic.trans_subset Ioi_subset_Ici_self) (hPc ω) (pos_iff_ne_zero.2 ht0) ht
     have hat (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) {t : ℝ≥0} (ht : τ ω = t) : P t ω = Sstar :=
       le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) (hge ω hω t ht.ge)
     -- `G n = (S / S*)^{−m} N_{τ ∧ n}` lies in `[0, 1]` and tends to `e^{−rτ}; τ < ∞`

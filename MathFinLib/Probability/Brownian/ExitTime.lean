@@ -240,9 +240,11 @@ theorem isLocalizingSequence_exitTime_of_measurable {𝓕 : Filtration ℝ≥0 m
 /-- **The path stays in `[−N, N]` up to the exit time**, at every positive time. -/
 lemma abs_le_N_of_le_exitTime (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
     {N : ℕ} {s : ℝ≥0} {ω : Ω} (hs0 : 0 < s)
-    (h : (s : WithTop ℝ≥0) ≤ exitTime B N ω) : |B s ω| ≤ (N : ℝ) :=
-  mem_of_le_hittingAfter (K := {x | |x| ≤ (N : ℝ)}) (isClosed_le continuous_abs continuous_const)
-    (fun x hx ↦ (not_le.1 hx).le) (hBcont ω) hs0 h
+    (h : (s : WithTop ℝ≥0) ≤ exitTime B N ω) : |B s ω| ≤ (N : ℝ) := by
+  have hK : {x : ℝ | (N : ℝ) ≤ |x|}ᶜ ⊆ {x | |x| ≤ (N : ℝ)} := fun x hx ↦ by
+    simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_le] at hx ⊢
+    exact hx.le
+  exact mem_of_le_hittingAfter (isClosed_le continuous_abs continuous_const) hK (hBcont ω) hs0 h
 
 /-- **Up to a positive exit time the path stays in `[−N, N]`**, the time `0` included: there the
 exit has not yet happened. -/

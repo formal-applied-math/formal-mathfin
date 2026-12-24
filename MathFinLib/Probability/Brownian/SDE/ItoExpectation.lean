@@ -755,7 +755,7 @@ theorem HasItoDifferential.exists_martingale (hBc : ∀ j ω, Continuous fun t �
       ∀ᵐ ω ∂μ, ∀ s ≤ T, ∀ r ≤ s,
         X s ω = X r ω + ∫ u in Ioc r s, a u ω ∂timeMeasure + (M s ω - M r ω) := by
   let S (ω : Ω) : ℝ≥0∞ := runningSup (fun s ↦ X s ω) T
-  have hS : AEMeasurable S μ := aemeasurable_runningSup hXm (hX.continuousOn hBc)
+  have hS : AEMeasurable S μ := aemeasurable_runningSup hXm (hX.ae_continuousOn hBc)
   let W (ω : Ω) : ℝ≥0∞ := ∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure
   have hWm : AEMeasurable W μ := hX.drift.aemeasurable_setLIntegral measurable_eNorm 0
   obtain ⟨x, a', σ', hσ', -, -, hai, hae, -, he⟩ := hX
