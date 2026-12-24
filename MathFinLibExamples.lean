@@ -86,6 +86,7 @@ public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
+public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
@@ -318,6 +319,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random
   part stops at a random time while its drift goes on, as the limit of rebalancing on the dyadic
   dates; and a holding on rational dates for which such sums mislead.
+* `Applications.SharedNoiseWeights`: the weights of a long-only fund in three sectors move as a
+  diffusion in a disc with weak mean reversion. Two managers who run the model on one noise see the
+  same weights at all times, and on two noises the same law.
 * `Applications.ShortSaleBan`: what a ban on short sales costs a fund with exponential utility, and
   how it changes the seller's price of a claim.
 * `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2423 MathFinLib constants, 30 upstream). Citations
+corpus (2431 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1769,6 +1769,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT_norm
 
+/-- info: 'MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
+
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift
@@ -2001,6 +2005,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_continuous_lipschitz_sde
 
+/-- info: 'MathFinLib.FilteredIto.exists_solutionMap_unitBall_neg_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_solutionMap_unitBall_neg_mul
+
 /-- info: 'MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration
@@ -2012,6 +2020,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.hasPredictableRepresentation_jointNatFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.hasPredictableRepresentation_jointNatFiltration
+
+/-- info: 'MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall
+
+/-- info: 'MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall_neg_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall_neg_mul
+
+/-- info: 'MathFinLib.FilteredIto.sdeUniqueInLawOn_unitBall_neg_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.sdeUniqueInLawOn_unitBall_neg_mul
 
 /-- info: 'MathFinLib.FilteredIto.transitionKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5509,6 +5529,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.eq_of_isMaxOn_expectedUtility
 
+/-- info: 'MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv
+
 /-- info: 'MathFinLib.erf_add_erfc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.erf_add_erfc
@@ -6428,6 +6452,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.gsrBondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gsrBondPrice_eq
+
+/-- info: 'MathFinLib.gsrShortRateN_hasLaw_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrShortRateN_hasLaw_forwardMeasure
 
 /-- info: 'MathFinLib.hasDerivAt_S_deriv_bsCallPrice_sigma' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9336,6 +9364,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.valueAtRisk_le_expectedShortfall_of_hasLaw_studentT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.valueAtRisk_le_expectedShortfall_of_hasLaw_studentT
+
+/-- info: 'MathFinLib.valueAtRisk_migrationLoss' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.valueAtRisk_migrationLoss
 
 /-- info: 'MathFinLib.valueAtRisk_of_hasGaussianLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

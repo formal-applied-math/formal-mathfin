@@ -1185,7 +1185,7 @@
       "id": "mf-gsr-two-piece-bond-price",
       "name": "GSR Zero-Coupon Bond Price with Two-Piece Volatility",
       "domain": "mathematical_finance",
-      "description": "The Gaussian short-rate (GSR) model with constant mean reversion κ > 0, constant level θ and a two-piece volatility: σ₁ on (0, T*] and σ₂ on (T*, T], one fixed breakpoint 0 ≤ T* ≤ T. The bond price E[exp(−∫₀ᵀ r_s ds)] equals exp(−M(T) + gsrBondV/2). M(T) is the Vasicek mean of the integrated rate. gsrBondV = σ₁²(F(T*) − F(0)) + σ₂²(F(T) − F(T*)), with F the antiderivative of the squared integrated kernel g(u) = (1 − e^{−κ(T−u)})/κ. Only the two-piece case is proved, not the general piecewise-constant GSR. The proof is the Wiener bond-price lemma applied to the kernel σ(u)·g(u). The short rate and its time integral are carried in their Wiener representations (integrals of deterministic kernels against the pre-Brownian driver B under μ); that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved. The expectation is under the measure carrying B, read as the pricing measure.",
+      "description": "The Gaussian short-rate (GSR) model with constant mean reversion κ > 0, constant level θ and a two-piece volatility: σ₁ on (0, T*] and σ₂ on (T*, T], one fixed breakpoint 0 ≤ T* ≤ T. The bond price E[exp(−∫₀ᵀ r_s ds)] equals exp(−M(T) + gsrBondV/2). M(T) is the Vasicek mean of the integrated rate. gsrBondV = σ₁²(F(T*) − F(0)) + σ₂²(F(T) − F(T*)), with F the antiderivative of the squared integrated kernel g(u) = (1 − e^{−κ(T−u)})/κ. This entry is the two-piece case; the bond price for finitely many pieces is MathFinLib.gsrBondPriceN_eq, in the module of the entry mf-gsr-n-piece-forward-measure-short-rate. The proof is the Wiener bond-price lemma applied to the kernel σ(u)·g(u). The short rate and its time integral are carried in their Wiener representations (integrals of deterministic kernels against the pre-Brownian driver B under μ); that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved. The expectation is under the measure carrying B, read as the pricing measure.",
       "code": {
         "lean": "import MathFinLib.Models.Rates.GSRPiecewiseVol\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.WienerIntegralL2\n\n/-- **GSR bond price, two-piece volatility**: `𝔼[exp(−∫₀ᵀ r_s ds)] = exp(−M(T) + gsrBondV/2)`. -/\ntheorem gsr_two_piece_bond_price\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ σ1 σ2 : ℝ) {κ : ℝ} (hκ : 0 < κ) (Tstar T : ℝ≥0) (hTstarT : (Tstar : ℝ) ≤ (T : ℝ)) :\n    ∫ ω, Real.exp (-(gsrIntegratedRate hB r₀ θ σ1 σ2 hκ Tstar T ω)) ∂μ\n      = Real.exp (-(vasicekIntegratedMean r₀ θ κ (T : ℝ))\n          + gsrBondV κ σ1 σ2 (Tstar : ℝ) (T : ℝ) / 2) :=\n  gsrBondPrice_eq hB r₀ θ σ1 σ2 hκ Tstar T hTstarT\n"
       },
@@ -1204,7 +1204,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.gsrBondPrice_eq (MathFinLib/Models/Rates/GSRPiecewiseVol.lean). SCOPE: two volatility pieces with one breakpoint, constant κ and θ; the general finitely-many-pieces GSR is not formalized. The integrated rate is defined by its Wiener representation (gsrIntegratedRate); that it integrates the GSR SDE solution is cited, not proved. The same module proves that with σ₁ = σ₂ = σ the GSR integrated rate is a.s. the Vasicek integrated rate (gsrIntegratedRate_self_ae) and gsrBondV = σ²·vasicekBondV (gsrBondV_self)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.gsrBondPrice_eq (MathFinLib/Models/Rates/GSRPiecewiseVol.lean). SCOPE: two volatility pieces with one breakpoint, constant κ and θ; the bond price for finitely many pieces is MathFinLib.gsrBondPriceN_eq (MathFinLib/Models/Rates/GSRPiecewiseVolN.lean, the module of the entry mf-gsr-n-piece-forward-measure-short-rate). The integrated rate is defined by its Wiener representation (gsrIntegratedRate); that it integrates the GSR SDE solution is cited, not proved. The same module proves that with σ₁ = σ₂ = σ the GSR integrated rate is a.s. the Vasicek integrated rate (gsrIntegratedRate_self_ae) and gsrBondV = σ²·vasicekBondV (gsrBondV_self)."
       }
     },
     {
@@ -2706,6 +2706,36 @@
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-gsr-n-piece-forward-measure-short-rate",
+      "name": "GSR Short Rate Under the Forward Measure with n-Piece Piecewise-Constant Volatility",
+      "domain": "mathematical_finance",
+      "description": "The Gaussian short-rate (GSR) model with constant mean reversion kappa > 0, constant level theta and a volatility piecewise constant over a list of breakpoints: n pieces sigma separated by n - 1 strictly increasing breakpoints ts (GsrVolSpec, the lengths pairing). Under the t-forward measure of the bank account exp(int_0^t r) - the bond-numeraire change of measure forwardMeasure - the short rate r_t = m_t + int_0^t sigmaN(u) e^{-kappa(t-u)} dB_u (carried in its Wiener representation; that it solves the short-rate SDE is cited, not proved) stays Gaussian with the same variance as under the pricing measure and the mean shifted by minus the covariance with the integrated rate: N(m_t - <<sigmaN e^{-kappa(t-.)}, sigmaN g_t>>, gsrShortRateVN kappa t 0 sigma ts), where gsrShortRateVN is the piecewise closed form sum_i sigma_i^2 (G(m_i) - G(m_{i-1})) over the breakpoint slide (G the antiderivative of e^{-2 kappa (t-.)}; a piece that starts after t contributes nothing). The proof is the Wiener forward-measure lemma hasLaw_forwardMeasure_wienerIntegralLp at the n-piece kernels.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.GSRPiecewiseVolN\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen scoped InnerProductSpace\nopen MathFinLib WienerIntegralL2\n\n/-- **The n-piece GSR short rate under the `t`-forward measure**: `r_t` stays Gaussian with the\nsame variance `gsrShortRateVN`, the mean shifted by minus the covariance with `int_0^t r`. -/\ntheorem gsr_n_piece_forward_measure_short_rate\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : MathFinLib.GsrVolSpec σ ts) (t : ℝ≥0) :\n    HasLaw (gsrShortRateN hB r₀ θ hκ σ ts t)\n      (gaussianReal (vasicekSDEMean r₀ θ κ (t : ℝ)\n          - ⟪gsrShortKernelNLp hκ.le σ ts t, gsrKernelNLp hκ σ ts t⟫_ℝ)\n        (gsrShortRateVN κ (t : ℝ) 0 σ ts).toNNReal)\n      (forwardMeasure μ fun ω ↦ Real.exp (gsrIntegratedRateN hB r₀ θ hκ σ ts t ω)) :=\n  gsrShortRateN_hasLaw_forwardMeasure hB r₀ θ hκ hspec t\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "QuantLib, Gsr one-factor Gaussian short-rate model with piecewise-constant volatility; D. Brigo & F. Mercurio, Interest Rate Models — Theory and Practice, 2nd ed. (Springer, 2006), §3.3 (the forward measure of a Gaussian short-rate model)",
+        "citations": [
+          {
+            "key": "QuantLib",
+            "locator": "Gsr model"
+          },
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "§3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written (gsrShortRateN_hasLaw_forwardMeasure, MathFinLib/Models/Rates/GSRPiecewiseVolN.lean), an instance of hasLaw_forwardMeasure_wienerIntegralLp (MathFinLib/Pricing/WienerIntegralForwardMeasure.lean), the bond-numeraire change of measure forwardMeasure_price. SCOPE: constant mean reversion kappa > 0 and constant level theta; the volatility is piecewise constant over a strictly increasing breakpoint list whose lengths pair with the pieces (GsrVolSpec); the breakpoints may lie anywhere, inside or outside the window. The same module has the bond price at 0 and at t (gsrBondPriceN_eq, bondPrice_gsrN) and the bond put (value_bondPut_gsrN, for positive breakpoints and a nonzero first piece), which are not part of this entry. Mean reversion is held constant, as in the two-piece module MathFinLib/Models/Rates/GSRPiecewiseVol.lean. The integrated rate and the short rate are carried in their Wiener representations (that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved). The measure is read as the pricing measure. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash",
+          "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
         }
       }
     }

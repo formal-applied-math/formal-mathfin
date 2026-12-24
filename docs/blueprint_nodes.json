@@ -249,8 +249,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-arbitrage-free-price",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ArbitrageFreePrice.lean"},
  {"uses": ["def:market", "def:pricing-measure", "def:emm"],
   "title": "Efficient prices are martingales",
   "text":
@@ -1012,8 +1011,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:liquidation-first-passage",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/DeFi/LiquidationFirstPassage.lean"},
  {"uses": ["def:emm", "def:dcf-discount-denominator", "thm:dcf-gains-emm"],
   "title": "Interest on default-free refinanced debt",
   "text":
@@ -2422,8 +2420,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:merton-credit-spread",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonSpread.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonSpread.lean"},
  {"uses": [],
   "title": "Value of a cashflow claim",
   "text":
@@ -2684,8 +2681,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-scholes-market",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses":
   ["def:emm",
    "def:dcf-discount-denominator",
@@ -3688,8 +3684,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:forward-start-call",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/ForwardStart.lean"},
  {"uses": ["def:brownian-motion"],
   "title": "Quadratic variation of Brownian motion",
   "text":
@@ -3795,8 +3790,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:merton-calibration",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Credit/MertonCalibrationUniqueness.lean"},
  {"uses":
   ["def:copula",
    "thm:quantile-transform",
@@ -4353,8 +4347,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heston-bs-market-limit",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/HestonSmallVolOfVol.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/StochVol/HestonSmallVolOfVol.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -5067,8 +5060,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:heynen-kat-independent",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/HeynenKatValuation.lean"},
  {"uses": ["def:lundberg-adjustment-coefficient", "thm:ruin-bound-entropic"],
   "title": "Lundberg's inequality for the embedded walk",
   "text":
@@ -5598,8 +5590,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-pricing-measure-unique-general",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
  {"uses": ["def:nflvr", "def:local-martingale", "thm:continuous-nflvr"],
   "title": "Least cost of a superhedge for a bounded claim",
   "text":
@@ -5820,8 +5811,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-call-wealth",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -6699,8 +6689,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:discrete-hedge-expected-shortfall",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteDeltaHedge.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/DiscreteDeltaHedge.lean"},
  {"uses":
   ["thm:finite-semistatic-entropy-ftap",
    "thm:superhedging-duality",
@@ -7632,8 +7621,7 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-scholes-funded-call-strip",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:local-martingale",
    "thm:doob-maximal-inequality",
@@ -9169,7 +9157,7 @@
   "name": "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "module":
   "MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula",
-  "line": 1248,
+  "line": 1270,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-formula-predictable-coefficients",
@@ -9740,6 +9728,55 @@
   "label": "thm:dividend-value-poisson",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/FirstClaim.lean"},
+ {"uses": [],
+  "title": "Osgood's lemma",
+  "text":
+  "Let $\\kappa$ be nondecreasing on $[0,r]$ and positive on $(0,r]$, and let\n  $1/\\kappa$ not be integrable at $0$. If $f\\ge0$ on $[0,T]$, $\\kappa\\circ f$ is integrable and\n  $f(t)\\le\\int_0^t\\kappa(f(s))\\,ds$ for all $t\\le T$, then $f=0$ on $[0,T]$. Neither function has to\n  be continuous. For $\\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero\n  (`gronwall_zero_of_le_const_mul_integral`). The modulus $\\kappa(x)=x(a-b\\log x)$ with $b>0$ is\n  another case (`eq_zero_of_le_integral_mul_sub_log`).",
+  "name": "MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv",
+  "module": "MathFinLib.Probability.Analysis.Osgood",
+  "line": 59,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:osgood-lemma",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Osgood.lean"},
+ {"uses":
+  ["thm:ito-formula-predictable-coefficients",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Dynkin's formula for a bounded Itô process",
+  "text":
+  "Let $dX^i=a^i\\,dt+\\sum_jb^{ij}\\,dB^j$ on $[0,T]$ for a finite Brownian family\n  with continuous paths, with predictable coefficients and a start that is measurable at time zero.\n  Let almost surely the path stay in a compact set up to $T$ and the coefficients be bounded by one\n  constant. Then for every function $f$ that is $C^2$ on an open set containing the compact set\n  $E f(X_T)=E f(X_0)+E\\int_0^T\\bigl(\\sum_i a^i\\,\\partial_if\n  +\\tfrac12\\sum_{i,k}\\sum_jb^{ij}b^{kj}\\,\\partial_{ik}f\\bigr)(X_s)\\,ds$, and the integrand is\n  integrable for the product of time and probability. The coefficients may depend on the past.",
+  "name": "MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin",
+  "line": 99,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dynkin-formula-bounded-ito-process",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/BoundedDynkin.lean"},
+ {"uses":
+  ["thm:dynkin-formula-bounded-ito-process",
+   "thm:osgood-lemma",
+   "def:sde-pathwise-uniqueness",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family"],
+  "title": "Pathwise uniqueness for a diffusion in the unit ball",
+  "text":
+  "Let $B$ be a Brownian motion in $\\mathbb R^n$ and\n  $dX=b(t,X)\\,dt+\\gamma(t)\\sqrt{1-|X|^2}\\,dB$. Let $b$ be jointly measurable, and on each $[0,T]$\n  let $b(t,\\cdot)$ be Lipschitz on the closed unit ball uniformly in $t$, with $b(t,0)$ and\n  $\\gamma(t)$ bounded. Then pathwise uniqueness holds among the solutions that stay in the closed\n  unit ball. For $b(t,x)=-cx$ and $\\gamma=\\sqrt2$ this holds for every real $c$ and every $n$\n  (`sdePathwiseUniqueOn_unitBall_neg_mul`); for $c<0$ and $n\\ge1$ no solution stays in the ball\n  (`SolvesSDE.not_ae_forall_sum_sq_le_one`), so the content is $c\\ge0$. It solves MF-OP-019, which asks for $n\\ge2$ and\n  $0<c\\le2(\\sqrt2-1)$: the first question in Section 5 of DeBlassie (2004). That paper proves it\n  for $c>2(\\sqrt2-1)$, after Swart (2002) for $c\\ge1$; for $c=0$ standard methods suffice. The proof\n  here is by axknxla. A function $F$ of two points with $|x-y|\\le F$ has, up to errors that vanish\n  with its two parameters, a drift of at most $C\\,|x-y|\\,(5-2\\log|x-y|)$ along two solutions, and\n  Osgood's lemma applies to $E|X_t-X'_t|$.\n  That a solution stays in the ball, or that there is one, is not proved. For the linear drift the\n  law of such a solution is determined by the law of its start, and the path is one function of the\n  start and the noise, by the theorem of Yamada and Watanabe\n  (`exists_solutionMap_unitBall_neg_mul`).",
+  "name": "MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall",
+  "module": "MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness",
+  "line": 620,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:unit-ball-pathwise-uniqueness",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:gbm",
