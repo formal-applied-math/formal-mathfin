@@ -99,6 +99,7 @@ open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralBrownian
   QuadraticVariationL2 ItoIntegralProcessContinuousModification ItoIntegralRiemannBridge
   LocalisationInMeasure ItoIntegralPredictable ItoLocalMartingale
   ItoIntegralProcessLocalMartingaleGeneral
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
 /-! ### The level of a path on a countable dense set -/

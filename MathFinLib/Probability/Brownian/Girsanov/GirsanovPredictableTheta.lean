@@ -849,9 +849,9 @@ lemma tendsto_fnPred_ae_subseq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
         (fun i ω ↦ clampM C (marshalMult hBmeas T (V (ns (ms' (b k)))).val i ω))
         ((marshalEndpoints hBmeas T (V (ns (ms' (b k)))).val).card - 1) u ω)
       - a ^ 2 * (u : ℝ) / 2)) atTop
-      (𝓝 (Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2))) :=
+      (𝓝 (Real.exp (a * (B u ω + driftPath θ u ω) - a ^ 2 * (u : ℝ) / 2))) :=
     (Real.continuous_exp.tendsto _).comp (((hDω.const_add (B u ω)).const_mul a).sub_const _)
-  simp only [BthetaPred, min_eq_left huT] at hD ⊢
+  simp only [BthetaPred, min_eq_left huT]
   exact hD.mul hZ
 
 include hB in

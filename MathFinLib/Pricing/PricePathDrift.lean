@@ -107,7 +107,7 @@ theorem pricePathDrift_eq_setIntegral (hB : IsPreBrownianReal B μ) (T : ℝ≥0
         + (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t σ : Ω → ℝ) ω := by
   refine ae_of_all _ fun ω ↦ ?_
   simp only [pricePathDrift, pricePath, driftPath, min_eq_left ht]
-  ring
+  exact add_right_comm ..
 
 /-- **The driftless case is `b = 0`.** For each `t ≤ T`, a.e., `pricePathDrift` with zero drift
 is `pricePath`. -/
@@ -120,7 +120,7 @@ theorem pricePathDrift_zero_drift (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   filter_upwards [pricePathDrift_eq_setIntegral hB T hBmeas S₀ 0 σ ht, h0]
     with ω hω h0ω
   rw [hω, setIntegral_slice_eq_zero ht h0ω]
-  simp [pricePath]
+  exact congrArg (· + _) (add_zero S₀)
 
 /-- **The integral against the price**, `∫₀ᵀ ψ dS := ∫₀ᵀ ψb ds + ∫ψ dM`. The holding `ψ` is
 square-integrable against the bracket, as for `M` alone; `hψb` is the extra side condition the
