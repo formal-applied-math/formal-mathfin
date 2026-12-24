@@ -38,6 +38,7 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
+open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
@@ -89,7 +90,7 @@ theorem isSDESolution_iff_hasItoDifferential (hBc : ∀ j ω, Continuous fun t �
       rwa [Finset.sum_eq_zero fun j _ ↦ h4 j, driftPath, Ioc_self, setIntegral_empty, add_zero,
         add_zero] at h7
     have h8 := h1 t ht
-    rw [driftPath_congr_ae h2 ht, ← h6, h3, Finset.sum_congr rfl fun j _ ↦ h5 j t ht] at h8
+    rw [driftPath_congr_ae (v := fun s ω ↦ b s (X s ω) i) h2 ht, ← h6, h3, Finset.sum_congr rfl fun j _ ↦ h5 j t ht] at h8
     exact h8
   exact ⟨hX, hXc, fun i ω ↦ hc.drift (hXc ω) i, hσ,
     (ae_all_iff.2 h1).mono fun ω h t ht i ↦ h i t ht⟩
