@@ -1387,6 +1387,8 @@ public import MathFinLib.Models.ModelFree.SVI.Market.SliceShape
 public import MathFinLib.Models.ModelFree.SVI.Market.SSVI
 -- Calendar-spread arbitrage (Gatheral–Jacquier Lemma 2.1) and its raw-SVI form
 public import MathFinLib.Models.ModelFree.CalendarArbitrage
+-- The slice-crossing quartic (Gatheral–Jacquier Lemma 3.3) and the realised-market order
+public import MathFinLib.Models.ModelFree.SVI.Market.SliceCrossing
 -- Fisher/Sraffa own rate: Sraffa's implied own rate from spot, forward and financing rate
 public import MathFinLib.Models.Forwards.FisherSraffaOwnRate
 -- Theory of storage: convenience yield and the kink point of the storage price curve

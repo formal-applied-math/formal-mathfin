@@ -506,6 +506,39 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The SVI slice-crossing quartic (2026-12-24)
+
+`mf-svi-crossing-quartic` (module `MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean`)
+formalises Gatheral–Jacquier's crossing reduction (Quantitative Finance 14(1) (2014), §3.4,
+Lemma 3.3). With the paper's coefficients `crossingAlpha` and `crossingBeta`, leaving
+`√((k − m₁)² + σ₁²)` on one side and squaring the slice equality twice shows that every
+log-strike where the two raw SVI total variances agree is a real root of the explicit quartic
+`crossingQuartic` (`eval_crossingQuartic_of_variance_eq`). The quartic has degree at most four
+(`natDegree_crossingQuartic_le`), so two slices whose quartic is not the zero polynomial cross
+in at most four points (`crossing_encard_le_four`, bounded through
+`Polynomial.ncard_rootSet_le`). When the quartic has no real root the slices never meet, the
+continuous variance difference keeps one strict sign, and a dominance witness at a single
+log-strike fixes it everywhere (`variance_lt_of_eval_crossingQuartic_ne`, by the intermediate value
+theorem). The strict order lifts to the SVI-smiled call price at a positive strike `K` when the
+lower slice's total variance is positive at `log K` (`bsSmile_lt_of_eval_crossingQuartic_ne`).
+For butterfly-free slices — the slices the market realisation realises — it lifts to the
+realised markets: the two slices are realised by markets with unit numéraire and forward one,
+and at every positive strike the call at maturity one is worth strictly more in the second
+(`exists_market_call_lt_of_eval_crossingQuartic_ne`), through
+`SVI.exists_market_of_butterflyFreeFormula` and the strict monotonicity of the total-variance
+call.
+
+The no-root condition is sufficient and not necessary (the paper's Remark 3.1).
+`MathFinLibExamples/Applications/RaisedSmile.lean` lifts a slice with `b > 0` and `σ > 0` by a
+constant `c > 0`: the two slices never meet, and the quartic has a real root exactly when
+`c ≥ 2bσ`. The same file proves the smiles `a + √(k² + 1)` free of butterfly arbitrage for `a ≥ 4`
+and applies the market form to `a = 4` and `a = 5` with nothing assumed
+(`exists_markets_unitSmile`).
+
+Not proved: butterfly-freeness of general slices, which the market form assumes; the polynomial-sign
+engine that would decide the no-root condition on given parameters is not wired in. One `full`
+entry is added to `volatility_smile.json`.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
@@ -5421,7 +5454,8 @@ commits after the values review of 2026-10-21 (`docs/values-review.md`). Seven e
   `t ↦ w(k, t)` rises at every `k`, and likewise for a raw-SVI family. Both are stated on
   maturities `t > 0` (`MonotoneOn … (Ioi 0)`), with total variance positive there and nothing
   assumed at `t ≤ 0`, so the flat `w = σ²t` is covered. Not proved: the local-variance
-  characterisation, SSVI, and the slice-crossing quartic.
+  characterisation, and the SSVI surface with its calendar-spread conditions (a single SSVI slice
+  is `mf-ssvi-tail-condition`). The slice-crossing quartic is `mf-svi-crossing-quartic`.
 - **SA-CCR** (`mf-saccr-ead-mono`, `mf-saccr-effnotional-diversification-bound`,
   `Risk/SACCRExposure.lean`). `EAD = α·(RC + PFE)` is nondecreasing in `RC` and in `PFE`
   for `α ≥ 0`, with `RC` and `PFE` free real numbers. `effNotionalIR D₁ D₂ D₃ =
