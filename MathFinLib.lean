@@ -533,6 +533,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBrack
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
 -- change of measure which weights the big jumps
 public import MathFinLib.Probability.Martingales.Semimartingale.ProgressiveDensity
+public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
