@@ -30,11 +30,11 @@ domestic rate 1.3%. This module uses `bsCallPrice` and `bsPutPrice`, which have 
 the foreign rate of the table, 2.03%, is set to zero. The library's two-rate (Garman–Kohlhagen)
 price, `bsDivCallPrice` and `bsDivPutPrice` with `r = r_d` and `q = r_f`, is not covered here.
 
-The two priced options are not the ones the quotes belong to. That the wing volatilities hold at
-the strikes used here is an assumption. A quoted 25-delta volatility belongs to the strike whose delta
-is ±1/4 at its own smile volatility, and for USDCHF the delta includes the premium and uses the foreign
-rate 2.03%. The strikes here take delta at the at-the-money volatility, without the premium and with
-foreign rate zero, so they are not those of the table.
+The two priced options are not the ones the quotes belong to. That the wing volatilities hold at the
+strikes used here is an assumption. A quoted 25-delta volatility belongs to the strike whose delta
+is ±1/4 at its own smile volatility, and for USDCHF the delta includes the premium and uses the
+foreign rate 2.03%. The strikes here take delta at the at-the-money volatility, without the premium
+and with foreign rate zero, so they are not those of the table.
 
 ## References
 

@@ -33,6 +33,7 @@ two strikes (`exists_brokerStrangleVol`).
 
 * `HasVolGreeks`: a value `X σ S`, as a function of volatility and spot, has the given vega, vanna
   and volga.
+* `bsVolGreeks`: the Black–Scholes vega, vanna and volga of a call or a put.
 * `VannaVolga.strategies`: the values of the three strategies, with one volatility for each strike.
 * `VannaVolga.IsDeltaStrikes`: the conditions on the three strikes.
 * `VannaVolga.greekMatrix`: the matrix `A` of the Greeks of the strategies.
@@ -431,9 +432,6 @@ weighted by the vegas at the at-the-money volatility `σ`. -/
 noncomputable def vegaWeightedVol (r S T σ Kc Kp σc σp : ℝ) : ℝ :=
   (σp * bsVega Kp r S T σ + σc * bsVega Kc r S T σ) / (bsVega Kp r S T σ + bsVega Kc r S T σ)
 
-private lemma bsVega_pos (K r σ : ℝ) (hS : 0 < S) (hT : 0 < T) : 0 < bsVega K r S T σ :=
-  mul_pos (mul_pos hS (gaussianPDFReal_pos 0 1 _ one_ne_zero)) (sqrt_pos.2 hT)
-
 /-- `vegaWeightedVol` is the one solution of BRSD eq. (12) read as an equality: the strangle at one
 volatility `u` and the strangle on the smile gain the same over the at-the-money volatility, to
 first order. -/
@@ -441,7 +439,8 @@ theorem eq_vegaWeightedVol_iff (r σ Kc Kp σc σp : ℝ) (hS : 0 < S) (hT : 0 <
     u = vegaWeightedVol r S T σ Kc Kp σc σp ↔
       (u - σ) * (bsVega Kp r S T σ + bsVega Kc r S T σ) =
         (σp - σ) * bsVega Kp r S T σ + (σc - σ) * bsVega Kc r S T σ := by
-  have h := add_pos (bsVega_pos Kp r σ hS hT) (bsVega_pos Kc r σ hS hT)
+  have h : 0 < bsVega Kp r S T σ + bsVega Kc r S T σ :=
+    add_pos (bsCallFormula_vega_pos hS hT) (bsCallFormula_vega_pos hS hT)
   rw [vegaWeightedVol, eq_div_iff h.ne']
   constructor <;> intro h <;> linarith
 
