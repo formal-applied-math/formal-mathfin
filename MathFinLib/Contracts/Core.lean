@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -66,8 +66,9 @@ with these constructors (spec §2.3, amendment of 2026-11-27).
   an injective linear map into the functions of discount and scenario.
 * `Contract.setoid`: **static equivalence**, `a ≈ b` when the two contracts have the same present
   value along every scenario under every discount function. The static parities of option theory
-  (put–call, the box spread, knock-in plus knock-out) are equivalences, and `Pricing/Value.lean`
-  turns each into an equality of values in every model (`Contract.value_eq_of_equiv`).
+  (put–call, the box spread, knock-in plus knock-out) hold up to static equivalence, and
+  `Pricing/Value.lean` turns each into an equality of values in every model
+  (`Contract.value_eq_of_equiv`, `Contract.value_eq_add_of_mk_eq`).
 
 ## Main results
 
@@ -274,9 +275,10 @@ theorem Contract.pathPV_const (a : ℝ) (s : Scenario ι) (c : Contract ι) :
 every scenario under every discount function, so that however the future turns out and however it
 is discounted, holding one is holding the other. It needs no model: equivalent contracts have the
 same value under every measure, deflator and model (`Contract.value_eq_of_equiv`), hence the same
-price in every market (`Market.price_eq_of_equiv`). The static parities are equivalences. The
-discount ranges over every function, not only positive decreasing curves: that is stronger than
-the equivalence a no-arbitrage argument needs, and every parity here holds at that strength. -/
+price in every market (`Market.price_eq_of_equiv`). The static parities are instances of this
+equivalence. The discount ranges over every function, not only positive decreasing curves: that
+is stronger than the equivalence a no-arbitrage argument needs, and every parity here holds at
+that strength. -/
 instance Contract.setoid : Setoid (Contract ι) where
   r a b := ∀ D s, a.pathPV D s = b.pathPV D s
   iseqv := ⟨fun _ _ _ ↦ rfl, fun h D s ↦ (h D s).symm, fun h h' D s ↦ (h D s).trans (h' D s)⟩
@@ -336,25 +338,28 @@ theorem mk_both (a b : Contract ι) : mk (a.both b) = mk a + mk b := rfl
 
 theorem mk_scale (r : ℝ) (a : Contract ι) : mk (a.scale r) = r • mk a := rfl
 
-/-- The present value of a class along every scenario under every discount function. -/
-noncomputable def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
+/-- The present value of a class along every scenario under every discount function: the private
+machinery behind the module instances and `pvₗ`. An exported definition may not name a private
+declaration in its term, so the function is written out in the three exported bodies below, and
+their proofs cite the private lemmas through `by exact`. -/
+private noncomputable def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
   Quotient.lift (fun c D s ↦ c.pathPV D s) fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s
 
-theorem pv_injective : Function.Injective (pv (ι := ι)) := by
+private theorem pv_injective : Function.Injective (pv (ι := ι)) := by
   intro x y
   refine Quotient.inductionOn₂ x y fun a b h ↦ Quotient.sound fun D s ↦ ?_
   exact congrFun (congrFun h D) s
 
-theorem pv_zero : pv (0 : Static ι) = 0 := funext fun D ↦ funext fun s ↦ by
+private theorem pv_zero : pv (0 : Static ι) = 0 := funext fun D ↦ funext fun s ↦ by
   change (Contract.zero : Contract ι).pathPV D s = 0
   simp [Contract.pathPV, Contract.cashflows]
 
-theorem pv_add (x y : Static ι) : pv (x + y) = pv x + pv y := by
+private theorem pv_add (x y : Static ι) : pv (x + y) = pv x + pv y := by
   refine Quotient.inductionOn₂ x y fun a b ↦ ?_
   funext D s
   exact Contract.pathPV_both D s a b
 
-theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
+private theorem pv_smul (r : ℝ) (x : Static ι) : pv (r • x) = r • pv x := by
   refine Quotient.inductionOn x fun a ↦ ?_
   funext D s
   exact Contract.pathPV_scale D s r a
@@ -363,21 +368,25 @@ instance : Neg (Static ι) := ⟨fun x ↦ (-1 : ℝ) • x⟩
 
 instance : Sub (Static ι) := ⟨fun x y ↦ x + -y⟩
 
-theorem pv_neg (x : Static ι) : pv (-x) = -pv x := by
+private theorem pv_neg (x : Static ι) : pv (-x) = -pv x := by
   change pv ((-1 : ℝ) • x) = _
   rw [pv_smul, neg_one_smul]
 
-theorem pv_sub (x y : Static ι) : pv (x - y) = pv x - pv y := by
+private theorem pv_sub (x y : Static ι) : pv (x - y) = pv x - pv y := by
   change pv (x + -y) = _
   rw [pv_add, pv_neg, sub_eq_add_neg]
 
 /-- **Contracts up to static equivalence are an additive group**, and with `instModule` a vector
-space: transported along the injection `pv` into the functions of discount and scenario. The
-negative of a class is its `scale (-1)`. -/
+space: transported along the injective present-value map `pvₗ` into the functions of discount and
+scenario. The negative of a class is its `scale (-1)`. -/
 noncomputable instance instAddCommGroup : AddCommGroup (Static ι) :=
   letI : SMul ℕ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
   letI : SMul ℤ (Static ι) := ⟨fun n x ↦ (n : ℝ) • x⟩
-  Function.Injective.addCommGroup pv pv_injective pv_zero pv_add pv_neg pv_sub
+  Function.Injective.addCommGroup
+    (Quotient.lift (fun c D s ↦ c.pathPV D s)
+      fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s)
+    (by exact pv_injective) (by exact pv_zero) (by exact pv_add) (by exact pv_neg)
+    (by exact pv_sub)
     (fun x n ↦ by
       change pv ((n : ℝ) • x) = n • pv x
       rw [pv_smul, Nat.cast_smul_eq_nsmul])
@@ -386,15 +395,20 @@ noncomputable instance instAddCommGroup : AddCommGroup (Static ι) :=
       rw [pv_smul, Int.cast_smul_eq_zsmul]
 
 noncomputable instance instModule : Module ℝ (Static ι) :=
-  Function.Injective.module ℝ ⟨⟨pv, pv_zero⟩, pv_add⟩ pv_injective pv_smul
+  Function.Injective.module ℝ
+    ⟨⟨Quotient.lift (fun c D s ↦ c.pathPV D s)
+        fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s,
+      by exact pv_zero⟩, by exact pv_add⟩
+    (by exact pv_injective) (by exact pv_smul)
 
 /-- **The present value, as a linear map on the classes**: `pathPV` is additive over `both` and
-homogeneous over `scale`. It is injective (`pv_injective`): two contracts have the same class iff
+homogeneous over `scale`. It is injective (`pvₗ_injective`): two contracts have the same class iff
 they have the same present value along every path under every discount. -/
 noncomputable def pvₗ : Static ι →ₗ[ℝ] (ℝ≥0 → ℝ) → Scenario ι → ℝ where
-  toFun := pv
-  map_add' := pv_add
-  map_smul' r x := pv_smul r x
+  toFun :=
+    Quotient.lift (fun c D s ↦ c.pathPV D s) fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s
+  map_add' := by exact pv_add
+  map_smul' r x := by exact pv_smul r x
 
 theorem pvₗ_injective : Function.Injective (pvₗ (ι := ι)) := pv_injective
 

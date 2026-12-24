@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -16,7 +16,7 @@ on them. A call and a put on the same underlying, strike and maturity are quoted
 
 1. records the quotes as data, with where they come from and what the check leaves out;
 2. proves, in the library's payoff language (`MathFinLib.Contracts`), that a call pays a put plus a
-   forward on every path (`europeanCall_equiv_put_add_forward`), so that long the call, short
+   forward on every path (`mk_europeanCall`), so that long the call, short
    the put and short the forward pays nothing in any scenario;
 3. prices the forward in a Black–Scholes market (`value_forward`) and recovers put–call parity
    `C − P = S₀ − K e^{−rT}` through the contract layer: the call is worth the put plus the forward
@@ -31,7 +31,7 @@ spot and rate, whatever its volatility, prices both quotes.
 ## What the library supplies
 
 * `MathFinLib.Contracts.europeanCall`, `europeanPut`, `forward`: the three contracts.
-* `MathFinLib.Contracts.europeanCall_equiv_put_add_forward`: a call pays a put plus a forward,
+* `MathFinLib.Contracts.mk_europeanCall`: a call pays a put plus a forward,
   in every scenario.
 * `MathFinLib.Contracts.value_europeanCall_eq_put_add_forward`: so it is worth the put plus the
   forward, in any model where both are integrable.
@@ -100,12 +100,16 @@ noncomputable def portfolio (q : QuoteSheet) : Contract Unit :=
     (.scale (-1) (.both (europeanPut q.strike q.maturity) (forward q.strike q.maturity)))
 
 /-- **The portfolio pays nothing, on every path and for any discount.** The call pays exactly
-what the put and the forward pay together (`europeanCall_equiv_put_add_forward`). No model is
+what the put and the forward pay together (`mk_europeanCall`). No model is
 involved. -/
 theorem portfolio_pays_zero (q : QuoteSheet) (D : ℝ≥0 → ℝ) (s : Scenario Unit) :
     q.portfolio.pathPV D s = 0 := by
-  rw [portfolio, Contract.pathPV_both, Contract.pathPV_scale,
-    europeanCall_equiv_put_add_forward q.strike q.maturity D s, Contract.pathPV_both]
+  have h : europeanCall q.strike q.maturity
+      ≈ (europeanPut q.strike q.maturity).both (forward q.strike q.maturity) :=
+    Contract.Static.mk_eq_mk.1 (by
+      rw [Contract.Static.mk_both]
+      exact mk_europeanCall q.strike q.maturity)
+  rw [portfolio, Contract.pathPV_both, Contract.pathPV_scale, h D s, Contract.pathPV_both]
   ring
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}

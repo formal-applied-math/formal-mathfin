@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -19,7 +19,7 @@ a bond price. The model enters through `BondModel` and the value theorems in
 `Models/Forwards/Black76.lean`.
 
 Statically, a cap less a floor is the schedule of swaplets `δ (L − K)`
-(`cap_sub_floor_equiv`), since `(L − K)⁺ − (K − L)⁺ = L − K`.
+(`mk_cap_sub_floor`), since `(L − K)⁺ − (K − L)⁺ = L − K`.
 
 ## Main definitions
 
@@ -28,8 +28,8 @@ Statically, a cap less a floor is the schedule of swaplets `δ (L − K)`
 
 ## Main results
 
-* `cap_sub_floor_equiv`, `mk_cap_sub_floor`: a cap less a floor is a schedule of swaplets, with no
-  model, as an equivalence and as an identity in the module of contracts up to equivalence.
+* `mk_cap_sub_floor`: a cap less a floor is a schedule of swaplets, with no
+  model, as an identity in the module of contracts up to static equivalence.
 
 ## References
 
@@ -95,15 +95,5 @@ theorem mk_cap_sub_floor (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (
   have h := Payoff.eval_call_sub_put s (.obs (ℓ i) (T i)) K
   simp only [capletPayoff, floorletPayoff, Payoff.eval] at h ⊢
   linear_combination δ * h
-
-/-- **A cap less a floor is a schedule of swaplets**, statically: caplet `i` less floorlet `i` pays
-`δ (Lᵢ − K)` at `T (i + 1)`, since `(L − K)⁺ − (K − L)⁺ = L − K`. -/
-theorem cap_sub_floor_equiv (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ) :
-    (cap ℓ T δ K n).both ((floor ℓ T δ K n).scale (-1))
-      ≈ payFlows (fun i ↦ T (i + 1))
-          (fun i ↦ .mul (.const δ) (.sub (.obs (ℓ i) (T i)) (.const K))) n :=
-  Contract.Static.mk_eq_mk.1 (by
-    rw [Contract.Static.mk_both, Contract.Static.mk_scale, neg_one_smul, ← sub_eq_add_neg]
-    exact mk_cap_sub_floor ℓ T δ K n)
 
 end MathFinLib.Contracts
