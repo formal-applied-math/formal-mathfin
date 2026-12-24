@@ -33,8 +33,8 @@ by functions of the state.
 ## Main definitions
 
 * `IsBoundedCoeffItoProcess hB T X β δ`: `dX = β dt + ∑ⱼ δʲ dBʲ` on `[0, T]`, with `β`,
-  `δʲ` bounded,
-  `X`, `β`, `δʲ` measurable at each time with continuous paths, and `X_0` integrable.
+  `δʲ` bounded, `X`, `β`, `δʲ` measurable at each time with continuous paths, and `X_0`
+  integrable.
 * `sigmaGen`: `σ(X_t)`, the pullback of the Borel σ-algebra along `X t`.
 * `driftCoeff`, `diffCoeffSq`: the Gyöngy coefficients `a_t = 𝔼[β_t | σ(X_t)]` and
   `b²_t = 𝔼[∑ⱼ (δʲ_t)² | σ(X_t)]`.
@@ -46,8 +46,8 @@ by functions of the state.
 * `tower_identity`, `expectation_beta_eq_a`, `expectation_deltaSq_eq_b2`: the generator-matching
   identities.
 * `IsBoundedCoeffItoProcess.lintegral_runningSup_ne_top`, `IsBoundedCoeffItoProcess.integrable`:
-  the maximum
-  of `|X|` on `[0, T]` is integrable.
+  the
+  maximum of `|X|` on `[0, T]` is integrable.
 * `IsBoundedCoeffItoProcess.integral_comp_eq`: the mean of `f(X_s)`, `s ≤ T`.
 * `marginal_flow_weak_equation`, `marginal_flow_weak_equation_fn`: the weak forward equation, as a
   derivative in `t ∈ (0, T)`, with the conditional expectations and with Borel coefficient
