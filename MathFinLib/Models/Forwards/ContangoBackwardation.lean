@@ -262,9 +262,9 @@ prices `q` whose discount factor is `e^{−rT}`, if the forward struck at `F` is
 holding the stored commodity to delivery is not a money machine — the holding claim, the
 terminal spot shrunk by a continuous storage proportion `u`, is worth at most the spot `S₀`,
 which is all that no-arbitrage enforces for a consumption asset, since the reverse arbitrage
-would have to short it — then `F ≤ S₀ e^{(r+u)T} = fxForward S₀ r (−u) T`. Equality is the
-investment-asset case: under the full pricing hypothesis `∑ i ∈ s, q i * (S i − C + Y) = S₀`,
-`storageForward_from_no_arbitrage` pins `F = S₀/DF + C − Y` exactly. -/
+would have to short it — then `F ≤ S₀ e^{(r+u)T} = fxForward S₀ r (−u) T`. Equality holds
+exactly when `h_hold` is an equality, the investment-asset case: the holding claim is then
+priced at the spot. -/
 theorem consumptionForwardBound {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
     (S₀ r u T F : ℝ) (h_bond : ∑ i ∈ s, q i = Real.exp (-(r * T)))
     (h_hold : ∑ i ∈ s, q i * (S i * Real.exp (-(u * T))) ≤ S₀)
@@ -281,7 +281,8 @@ theorem consumptionForwardBound {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
 /-- **The consumption-asset bound, storage cost at present value** (the alternative form in
 Hull eqs. 5.11–5.12): with the storage cost carried as its present value `U` — the
 delivery-date amount is `U e^{rT}` — the same one-sided holding hypothesis gives
-`F ≤ (S₀ + U) e^{rT} = fxForward (S₀ + U) r 0 T`. -/
+`F ≤ (S₀ + U) e^{rT} = fxForward (S₀ + U) r 0 T`. Equality again holds exactly when `h_hold` is
+an equality, which is `storageForward_from_no_arbitrage` at `C = U e^{rT}`, `Y = 0`. -/
 theorem consumptionForwardBound_additive {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
     (S₀ U r T F : ℝ) (h_bond : ∑ i ∈ s, q i = Real.exp (-(r * T)))
     (h_hold : ∑ i ∈ s, q i * (S i - U * Real.exp (r * T)) ≤ S₀)
@@ -306,8 +307,8 @@ structure ExpectedReturnHyp {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measur
 /-- **The expected spot is the carry-adjusted forward** (Hull eq. 5.20): an asset whose
 expected return is `k` — its expected terminal spot is `S₀ e^{kT}` — has
 `fxForward S₀ r (r − k) T = E[S_T]`: reading the risk-premium-adjusted carry `r − k` into the
-yield slot prices the expected spot. At `k = r` (zero systematic risk) the carry vanishes and
-this is the risk-neutral reading of `uncovered_interest_parity`. -/
+yield slot prices the expected spot. At `k = r` (zero systematic risk) the yield slot is zero,
+and the identity has the form of `uncovered_interest_parity` at `r_f = 0`. -/
 theorem expectedSpot_eq_carryForward {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
     (h : ExpectedReturnHyp μ S₀ k T S_T) :

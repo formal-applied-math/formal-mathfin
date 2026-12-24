@@ -494,8 +494,8 @@ consumption-asset bounds of Hull ch. 5 eqs. 5.11–5.12: in a finite-state marke
 zero-value forward strike `F` prices a stored commodity whose holding claim — the terminal
 spot shrunk by a continuous storage proportion `u`, or less the delivery-date amount `U e^{rT}`
 of a present-value cost — is worth at most the spot, `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}`
-and `F ≤ fxForward (S₀+U) r 0 T = (S₀+U)e^{rT}`; equality would need the full pricing
-hypothesis, which `storageForward_from_no_arbitrage` pins. `expectedSpot_eq_carryForward`,
+and `F ≤ fxForward (S₀+U) r 0 T = (S₀+U)e^{rT}`; equality holds exactly when the holding
+inequality is an equality (a remark, not a theorem of the entry). `expectedSpot_eq_carryForward`,
 `expectedSpot_lt_fxForward_iff`, `fxForward_lt_expectedSpot_iff` and
 `expectedSpot_eq_fxForward_iff` are Hull eq. 5.20: an asset whose expected terminal spot is
 `S₀e^{kT}` satisfies `fxForward S₀ r (r−k) T = E[S_T]`, and the no-income forward sits below,

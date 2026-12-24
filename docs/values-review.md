@@ -139,10 +139,12 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2026-12-24 — corpus 1496 — the cost-of-carry bounds, the expected spot and the hedge basis
+## 2026-12-24 — corpus 1484, modules 1728 — the cost-of-carry bounds, the expected spot and the hedge basis
 
 This review covers one entry, `mf-cost-of-carry-remainders`, and the eight theorems it bundles from
-`ContangoBackwardation.lean`. It does not cover the twelve other entries added since corpus 1483.
+`ContangoBackwardation.lean`. The heading counts the last recorded review (1483 entries, 1728
+modules) and this entry, which adds no module. The twelve other entries added since corpus 1483, and
+the modules added since, are not covered.
 
 - **Prose against statement.** The description, the scope and the docstrings were read against the
   eight statements, and claim no more. The expected return `k` is a hypothesis on `E[S_T]`, and the
