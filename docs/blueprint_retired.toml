@@ -382,12 +382,12 @@ reason = "the least-capital theorem, now the statement of the hedge node itself"
 
 [[retired]]
 label = "thm:sde-continuous-solution"
-folded_into = "thm:sde-strong-solution"
+folded_into = "thm:sde-lipschitz-solution"
 reason = "existence and uniqueness, now the statement of the one SDE node"
 
 [[retired]]
 label = "thm:sde-pathwise-uniqueness"
-folded_into = "thm:sde-strong-solution"
+folded_into = "thm:sde-lipschitz-solution"
 reason = "the uniqueness half of the SDE theorem"
 
 [[retired]]
@@ -474,3 +474,8 @@ reason = "a case of the mean plus deviation form of a law-invariant risk measure
 label = "thm:novikov-girsanov"
 folded_into = "thm:girsanov-brownian-characterisation"
 reason = "Girsanov's theorem is now stated under Novikov's condition"
+
+[[retired]]
+label = "thm:sde-strong-solution"
+folded_into = "thm:sde-lipschitz-solution"
+reason = "the scalar equation on the natural filtration, a case of the theorem on a filtered space"

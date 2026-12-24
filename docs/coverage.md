@@ -178,11 +178,12 @@ When the filtration contains the null sets at time zero, the stochastic term is 
 the local integrals of the gradient times the diffusion coefficients, and
 [the formula](../MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoFormulaTime.lean) holds
 for functions with one continuous time derivative and two continuous space derivatives, on the
-whole space or on an open set which the state does not leave. A Brownian family stays one after its filtration is completed. A function of this class before a
-time `τ` that solves the discounted pricing equation along the state discounts to a
-[local martingale](../MathFinLib/Probability/Brownian/SDE/DiscountedSolution.lean) up to any
-earlier time, with the Heston equation as an instance. If it is bounded along the state and tends
-to its terminal value, it discounts to a martingale up to `τ`, with no derivative asked there. The
+whole space or on an open set which the state does not leave. A Brownian family stays one after its
+filtration is completed. A function of this class that solves the pricing equation along the state,
+with a rate that is a process, discounts to a
+[local martingale](../MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean). If it solves the equation
+before a time `T`, tends to its terminal value and is dominated by an integrable variable along the
+state, it discounts to a martingale up to `T`, with no derivative asked there. The
 [put from its pricing equation](../MathFinLibExamples/Applications/PutPricingEquation.lean) is an
 example: with stock and strike at 100, no interest and a volatility of 20 %, the one-year premium is
 proved to lie between 7.9 and 8.
@@ -482,15 +483,16 @@ include a sine payoff and a call estimator on the library's canonical normal seq
 
 ## Heston characteristic function
 
-A pair of continuous Brownian drivers forming a Brownian family is supplied on a common filtration,
-with joint future increments independent of its past. At a finite deterministic horizon,
-the constructed log-spot law has an explicit characteristic function at every real frequency.
-The initial state is deterministic, the initial variance, mean reversion and long-run variance
-are nonnegative, volatility of volatility is positive, and both endpoint correlations are allowed.
+A pair of continuous Brownian drivers forming a Brownian family is supplied on a common filtration
+that contains the null sets at time zero, with joint future increments independent of its past. One
+pair of processes solves the Heston equations on every horizon, and its log-spot law at each horizon
+has an explicit characteristic function at every real frequency. The initial state is deterministic,
+the initial variance, mean reversion and long-run variance are nonnegative, volatility of volatility
+is positive, and both endpoint correlations are allowed.
 
 | Entry | Mathematical scope |
 | --- | --- |
-| `mf-heston-characteristic-function` | Existence of a Heston state and the characteristic function of its terminal log-spot law. |
+| `mf-heston-characteristic-function` | Existence of a Heston state on all horizons and the characteristic function of its log-spot law at each of them. |
 | `mf-heston-linear-flow-real-moment` | At zero terminal variance weight and real exponent strictly between 0 and 1, the constructed transform agrees with `hestonTransform` at carry `r - q`. |
 | `sc-ito-two-state-two-drivers` | An Itô formula for a finite state driven by a Brownian family on the common filtration (two drivers is the family on two members), at a fixed finite horizon, with the stochastic terms given by the integral on the common filtration. The test function has bounded first and second derivatives and uniformly continuous Hessian. Drift and diffusion coefficients have almost surely continuous paths. |
 | `sc-stochastic-integral-filtration-lift` | The continuous modification after lifting a natural-filtration kernel represents the same integrator for BrownianMotion's stochastic-integral characterization. |
@@ -507,7 +509,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 Two `full` entries, `mf-contract-bond-yield-convexity-adjustment` and
 `mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`. The
-corpus goes from 1551 to 1553 entries, of which 1514 are `full` (1512 before).
+corpus goes from 1549 to 1551 entries, of which 1512 are `full` (1510 before).
 
 - The yield per period `discYield n x = x^(-1/n) - 1` is convex in the price of the bond, so the
   yield at the forward price is at most the mean yield under the `T₀`-forward measure
@@ -529,6 +531,58 @@ on the curve. In the example
 curve falls and the inequality is reversed. The example does not impose Bagaria's on-average
 agreement of the two annuities; a variant that does, checked numerically and not in Lean, keeps the
 ratio 36/35.
+
+### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
+
+Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
+and `sc-heston-existence-uniqueness-in-law`, in benchmarks/stochastic_calculus.json. Twelve entries
+are restated on the common theory, most of them with fewer hypotheses, and five that had become cases
+of others are removed ([list](migration-v3.md#corpus-entries-that-were-removed)). Modules in
+`Probability/Brownian/SDE/`: `ItoSolution`, `PicardIteration`, `Pasting`, `ScalarSolution`,
+`ScalarComparison`, `HolderSolution`, `LinearEquation`, `SquareRootDiffusion`, `FeynmanKac`,
+`ExponentialAffine`; and `Models/StochVol/Heston/State` and `PricingEquation`.
+
+The library had several notions of solution and several Feynman–Kac formulas. Now a solution of
+`dX = b(t, X) dt + σ(t, X) dB` is `IsSDESolution`, for finitely many coordinates and Brownian motions
+on any filtration. For coefficients that are integrable along continuous paths, a solution is the
+same as a continuous adapted process with the start and the Itô differential of the equation
+(`isSDESolution_iff_hasItoDifferential`).
+
+Proved:
+
+- Existence and uniqueness for Lipschitz coefficients on a filtration that contains the null sets at
+  time zero, in the form of the textbooks for one Brownian motion (`sc-thm-8.2.5`).
+- For a real state, a Lipschitz drift and `∑ⱼ (σⱼ(t, x) − σⱼ(t, z))² ≤ A (|x − z| + |x − z|²)`:
+  existence on `[0, ∞)`, uniqueness, and comparison of two solutions
+  (`IsHolderCoeff.exists_unique_solvesSDE`, `HolderCoeff.ae_forall_le`). Lipschitz coefficients are a
+  case (`HolderCoeff.of_lipschitzWith`), so the comparison theorem holds for them. The square-root
+  diffusion is another case, for all signs of `κ` and `θ` (`exists_isSquareRootDiffusion`). From a
+  nonnegative start it stays nonnegative when `κθ ≥ 0` (`IsSquareRootDiffusion.ae_forall_nonneg`).
+- The Feynman–Kac formula for an Itô process, a rate that is a process, and a solution of the pricing
+  equation that is smooth before the horizon only, adapted along the process, tends to its terminal
+  value and is dominated by an integrable variable, as a conditional expectation at every time
+  (`HasItoDifferential.condExp_discounted_eq`). The formula for
+  a diffusion with a killing rate, for the Heston model and for the Cox–Ingersoll–Ross bond are cases.
+- The exponential-affine transform with complex coefficients
+  (`HasItoDifferential.condExp_affineExp`), from which come the Heston characteristic function and the
+  Cox–Ingersoll–Ross bond price.
+- The Heston equation, for all parameters: a solution on `[0, ∞)` from every start known at time zero,
+  on a filtration that contains the null sets at time zero (`Heston.exists_solvesSDE`), pathwise
+  uniqueness (`Heston.sdePathwiseUnique`), and exactly one law of the solution for each law of the
+  start (`Heston.existsUnique_isWeakSolutionLaw`, `sc-heston-existence-uniqueness-in-law`).
+- The reflected equation on each `[0, T]`, on a filtration that contains the null sets at time zero,
+  with several Brownian motions, Lipschitz coefficients that depend on time and a square-integrable
+  random start `y ≥ 0` known at time zero (`ReflectedSDE.exists_isReflectedSDESolution`).
+
+The proof for the Hölder case keeps the argument of Granville Gu's earlier files for the
+Cox–Ingersoll–Ross equation: the functions of Yamada and Watanabe, here for the positive part, and
+Lipschitz approximations of the diffusion coefficient, here its averages over short intervals.
+
+Not proved: a general modulus of continuity of Yamada and Watanabe, locally Lipschitz coefficients,
+that the conditional expectation of a payoff solves the equation
+(`thm:feynman-kac-variable-coefficient` on the blueprint frontier), and existence for general Riccati
+systems. The rate of convergence `(2 (T L_b² + L_σ²) T)ⁿ / n!` of the Picard iterates was in the
+earlier theory and is not in the library any more.
 
 ### Backward stochastic differential equations and recursive utility (2026-12-24)
 
@@ -1011,8 +1065,8 @@ up to errors that vanish (`exists_generator_lyapunov_le`). Dynkin's formula, Jen
 Osgood's lemma then give `E r = 0`.
 
 General results used on the way: Osgood's lemma
-(`eq_zero_of_le_integral_of_not_integrableOn_inv`), of which the library's Grönwall lemma with the
-initial value zero (`gronwall_zero_of_le_const_mul_integral`) is now a case; Dynkin's formula for a
+(`eq_zero_of_le_integral_of_not_integrableOn_inv`), of which Grönwall's lemma with the initial value
+zero is a case; Dynkin's formula for a
 bounded Itô process with coefficients that depend on the past
 (`IsItoProcessUntil.integral_comp_eq`); and the rules `HasIto.sub`, `HasIto.sum`,
 `HasIto.sqrt_comp` and `HasIto.log_comp` for the drift and the noise of a function of the state.
@@ -1056,10 +1110,10 @@ Axiom-clean.
 One `full` entry, `mf-bs-path-strong-solution` in `benchmarks/contracts.json`
 (`pathAssets_strong_solution` in `Models/BlackScholes/BlackScholesSDE`). For a Brownian motion `B`
 with continuous paths, a horizon `T` and any reals `S₀`, `r`, `σ`, the Black–Scholes path
-`S₀ exp((r − σ²/2)t + σB_t)` is a strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`
-(`isLipschitzSDESolution_pathAssets`), and every strong solution is indistinguishable from it on
-`[0, T]`. The filtration is the natural one of `B`, and a solution is predictable and square
-integrable on `[0, T] × Ω`. The entry `mf-bs-path-solves-sde` stated only that the path solves the
+`S₀ exp((r − σ²/2)t + σB_t)` solves `dX = rX dt + σX dB`, `X₀ = S₀`, and every process with that Itô
+differential and that start is indistinguishable from it on `[0, T]`. The filtration is any one for
+which `B` is a Brownian motion, and no moment is asked of the other process (since 2026-12-24; the
+first version was on the natural filtration, among square-integrable processes). The entry `mf-bs-path-solves-sde` stated only that the path solves the
 equation; its description now points to the uniqueness entry.
 
 ### Continuous local martingales given by their brackets (2026-12-23)
@@ -1128,7 +1182,7 @@ space does (`IsLipschitzCoeff.exists_solvesSDE`), and the solution in part (2) o
 `sc-sde-lipschitz-solution-map` is on the filtration with the null sets added.
 
 Not proved: the strong Markov property, local Lipschitz conditions, so CIR and Heston are not
-covered, and that the price function solves the backward equation
+covered by it, and that the price function solves the backward equation
 (`thm:feynman-kac-variable-coefficient` on the blueprint frontier).
 
 ### The Yamada–Watanabe theorem, and prices in a diffusion model (2026-12-23)
@@ -1167,15 +1221,15 @@ asks for the integrability of the coefficients along the solutions only; here it
 continuous path. Coefficients that are bounded on bounded sets of times and states satisfy the
 condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved in these entries: one
 solution map for all starts at once and the Markov property, for which see the section above. Not
-proved: the martingale problem, and uniqueness in law for the Heston model. The pathwise uniqueness
-of the Heston state (`heston_unique_common`) is for a fixed start and square-integrable integrands,
-and is not yet in the form `SDEPathwiseUniqueOn`.
+proved: the martingale problem. Equations with a Hölder diffusion coefficient in dimension one and the
+Heston equation have one law of the solution for each law of the start too
+(`IsHolderCoeff.existsUnique_isWeakSolutionLaw`, `Heston.existsUnique_isWeakSolutionLaw`).
 
 ### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
 
 Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
 and `sc-sde-lipschitz-weak-solution-initial-law`. Modules `Probability/Brownian/SDE/`
-(`WeakSolution`, `LipschitzEstimate`, `LipschitzPicard`, `LipschitzSolution`) and
+(`WeakSolution`, `LipschitzEstimate`, `PicardIteration`, `Pasting`, `LipschitzSolution`) and
 `Probability/Brownian/Ito/Filtered/LocalItoMaximal`.
 
 The library had strong solutions of a scalar equation with coefficients that do not depend on time,
@@ -1195,9 +1249,6 @@ and bounded at the origin:
   that is measurable at time zero, with no moment (`IsLipschitzCoeff.exists_solvesSDE`).
 - For each probability measure on the state space, a weak solution whose start has that law
   (`IsLipschitzCoeff.exists_isWeakSolutionLaw`).
-- The scalar strong solution on `[0, T]` agrees almost surely on `[0, T]` with a solution of this kind
-  on `[0, ∞)`, on the natural filtration with the null sets added
-  (`IsLipschitzSDESolution.exists_solvesSDE`).
 
 Differences from Karatzas and Shreve, Definition 5.3.1: the filtration need not satisfy the usual
 conditions, the integrands are admissible on every path and not almost surely, and all paths of the
@@ -1529,7 +1580,7 @@ benchmarks/risk_measures.json. New folder `Probability/Laws/Entropy` with three 
 Three `full` entries: `mf-cox-default-time-random-intensity` and `mf-cir-intensity-survival` in
 benchmarks/credit.json, `mf-cir-bond-expectation` in benchmarks/interest_rates.json. New modules
 `Models/Credit/CoxConstruction`, `Models/Credit/CIRIntensity`, `Models/Rates/CIRBondPrice` and
-`Probability/Brownian/SDE/FeynmanKacRate`.
+`Probability/Brownian/SDE/FeynmanKac`.
 
 Proved for the default time `τ`, the first time a cumulative hazard `Λ` reaches a unit exponential
 clock (`Cox.defaultTime`). `Λ` is adapted and almost surely nonnegative, nondecreasing and
@@ -1544,12 +1595,12 @@ right-continuous; the integral of a progressive nonnegative intensity, finite at
 - The mixed survival probability of the constructed time is `measure_lt_defaultTime_prod`.
   `cox_mixed_survival` keeps its statement, for any time with the survival event as a hypothesis.
 
-Proved for the strong solution `V` of `dV = κ(θ − V) dt + ξ√V dB` with `κ, θ, V_0 ≥ 0` and `ξ ≠ 0`,
+Proved for the solution `V` of `dV = κ(θ − V) dt + ξ√V dB` with `κθ ≥ 0`, `V_0 ≥ 0` and `ξ ≠ 0`,
 without the Feller condition: `𝔼[exp(−∫₀ᵀ V)]` is `cirBondFormula` at `V_0` (`cirBondPrice_eq`), with
 its conditional form at `t ≤ T` (`cirBondPrice_condExp`), and it is the price of the zero-coupon bond
-in the market of the CIR short rate (`price_zeroCouponBond_cir`). The tool is a Feynman–Kac formula
-whose discount rate depends on the state and whose equation is asked only where the solution lives
-(`CommonIto.condExp_discounted_eq_of_pde`). With `V` as the intensity, `P(τ > t)` is the same formula
+in the market of the CIR short rate (`price_zeroCouponBond_cir`). The tool is the
+exponential-affine transform of an Itô process, with the state as the discount rate
+(`HasItoDifferential.condExp_exp_affine`). With `V` as the intensity, `P(τ > t)` is the same formula
 (`cir_survival_prod`).
 
 Not proved: the value of a payment at the default time for a random intensity, and a joint model of a
@@ -2740,36 +2791,19 @@ for changing volatility).
 ### Scalar reflected Lipschitz SDEs (2026-12-10)
 
 One `full` entry in `benchmarks/stochastic_calculus.json`, `sc-reflected-sde-strong-solution`,
-module `MathFinLib/Probability/Brownian/Reflected/ReflectedLipschitzSDE.lean`
-(`exists_continuous_reflected_lipschitz_sde`). It advances #702. Proved: for Lipschitz `b`, `σ`,
-a Brownian motion with continuous paths on its natural filtration, any horizon `T` and any
-`x₀ ≥ 0`, the equation `dX = b(X)dt + σ(X)dB + dL` reflected at zero has a strong solution
-(`IsReflectedSDESolution`): a predictable square-integrable `X`, an integrand `H = σ(X)` and a
-process `L`, with `X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB + L_t` at all `t ≤ T` almost surely at once and
-`L` the Skorokhod regulator of `X − L` (starts at zero, continuous, nondecreasing, keeps `X`
-nonnegative, flat where `X` is positive). The solution has continuous paths on `[0,T]`, and every
-solution agrees with it, with its regulator, at all `t ≤ T` almost surely. The Picard map is the
-predictable reflection of the unreflected path (`reflectedPicardMap`); it contracts in the band
-energy with rate `8 (T L_b² + 4 L_σ²)` (Doob's inequality up to each band, Cauchy–Schwarz for the
-drift, the factor 2 of the Skorokhod map), and has a unique fixed point on every horizon. Not
-proved: the vector equation with floors and caps (node `thm:reflected-sde-solution` stays open),
-one process on all of `ℝ≥0`, arbitrary filtrations, non-Lipschitz coefficients.
+module `MathFinLib/Probability/Brownian/Reflected/ReflectedLipschitzSDE.lean`. It advances #702. The
+statement of 2026-12-10 was on the natural filtration of one Brownian motion, from a constant start;
+it was generalised on 2026-12-24, and that form is described in the section on stochastic
+differential equations above. Not proved: the vector equation with floors and caps (node
+`thm:reflected-sde-solution` stays open), one process on all of `ℝ≥0`, non-Lipschitz coefficients.
 
 ### Strong solutions of Lipschitz SDEs on every horizon, and the Itô integral process as a martingale (2026-12-10)
 
 Two `full` entries in `benchmarks/stochastic_calculus.json`. They advance #312 and #186.
 
-`sc-sde-strong-solution-any-horizon`, module `MathFinLib/Probability/Brownian/Ito/Filtered/SDEGlobal.lean`
-(`exists_continuous_lipschitz_sde`). Proved: for Lipschitz `b`, `σ`, a Brownian motion with
-continuous paths on its natural filtration, any horizon `T` and any `x₀`, there is a predictable,
-square-integrable `X` with almost surely continuous paths on `[0,T]` and an integrand `H = σ(X)`
-with `X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB` almost surely at all `t ≤ T` at once, the integral being
-the continuous modification. Every predictable square-integrable process with that property (no
-continuity assumed) is a fixed point of the Picard map, so any two are indistinguishable on `[0,T]`
-(`IsLipschitzSDESolution.indistinguishable`). The existence half, on every horizon, was Granville
-Gu's `exists_lipschitz_sde_solution`; the uniqueness is new. Not proved in this entry: one process on
-all of `ℝ≥0` (the solutions are per horizon) and other filtrations, for which see
-`sc-sde-lipschitz-filtered-exists-unique` (2026-12-23). Not proved: local-Lipschitz coefficients.
+The first, the strong solution of a scalar Lipschitz equation on every horizon, was replaced on
+2026-12-24 by `sc-thm-8.2.5` and `sc-sde-lipschitz-filtered-exists-unique`. The existence half was
+Granville Gu's.
 
 `sc-ito-process-bundled-martingale`, module `MathFinLib/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
 (`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:
@@ -5352,7 +5386,7 @@ split by area. What each bridge proves, by area:
   (`mf-binomial-price-path-measure`); merged Poisson arrivals (one-time marginal) and thinning from
   i.i.d. marks, with the jump count of a Merton-type jump-diffusion split by a
   set of jump sizes (`pp-thm-3.3.9`, `mf-poisson-thinning-iid-marks`, `mf-merton-jump-count-split`); Picard iterates as an a.e.
-  decomposition (`mf-sde-picard-pathwise`, short horizon); the Itô–drift expectation identity for
+  decomposition (removed on 2026-12-24 with the earlier theory); the Itô–drift expectation identity for
   the constructed process at every `τ ≤ T`, and the conditional route applied to it
   (`mf-ito-drift-expectation-constructed`, `mf-ito-drift-expectation-discrete-route`; #290).
 - **Portfolio and performance** (`portfolio_and_performance.json`). Markowitz first-order conditions
@@ -8477,60 +8511,11 @@ the cross inner product of the Vasicek kernels. `value_fixedFlows_twoFactor` pri
 coupon cash flows using that zero curve. Exponential-affine factorization and the product split
 at zero correlation are companion results in the module.
 
-### Feynman–Kac for a diffusion with variable coefficients (2026-12-10)
+### Feynman–Kac for diffusions and for the Heston state (2026-12-10)
 
-One `full` entry in `stochastic_calculus.json`, `sc-feynman-kac-variable-coefficient`:
-`MathFinLib.FeynmanKacDiffusion.expectation_discounted_eq_of_pde`
-(`MathFinLib/Probability/Brownian/SDE/FeynmanKacDiffusion.lean`) says that for the Itô process
-`X = x₀ + ∫ b ds + ∫ σ dB` whose coefficients are the feedback of the state, `b_s = b(s, X_s)`,
-`σ_s = σ(s, X_s)`, and `u ∈ C^{1,2}` with `u`, `u_t`, `u_x`, `u_xx` bounded and continuous solving
-`u_t + b u_x + ½ σ² u_xx − r u = 0` on `t ≥ 0` (`r ≥ 0`), `𝔼[e^{−rT} u(T, X_T)] = u(0, x₀)`. The proof
-is `ito_formula_adapted_td_against` for `e^{−rt} u(t, x)`: the drift integrand is `e^{−rs}` times
-the equation at `(s, X_s)`, and the stochastic integral is centred. The bounds of
-`ito_formula_adapted_td_against` are now required at the times `t ≥ 0` only (they were for all real
-`t`, though the process lives on `t ≥ 0`); its two callers and the entry
-`sc-ito-formula-adapted-time-dependent` follow.
-
-Safe wording: "the verification form of Feynman–Kac for a one-dimensional diffusion with variable
-coefficients, for bounded data". Not covered: the construction of `u` as the conditional expectation
-(it is a hypothesis), Heston and every two-factor model, a state-dependent rate, the conditional
-form `𝔼[· | X_t = x]`, polynomial growth, and the existence of `X` for Lipschitz `(b, σ)` (the
-solution of `exists_continuous_lipschitz_sde` is continuous almost surely and time-independent;
-the bridge to the hypotheses is not made). Blueprint: the node `thm:feynman-kac-variable-coefficient`
-asks for the other direction, the expectation solving the equation, and stays in the frontier with
-this entry as its `core`. Issue #24.
-
-### Feynman–Kac for a Brownian family, the library's SDE solution and the Heston state (2026-12-10)
-
-Three `full` entries in `stochastic_calculus.json`, after `sc-feynman-kac-variable-coefficient`.
-`sc-feynman-kac-brownian-family`: `MathFinLib.FilteredIto.CommonIto.feynman_kac_family`
-(`MathFinLib/Probability/Brownian/SDE/FeynmanKacFamily.lean`) says that for an `ItoProc` `Y` on a finite
-state space `ι` driven by a Brownian family, whose coefficients are the feedback of the state
-(`aⁱ = bⁱ(Y)`, `bⁱʲ = σⁱʲ(Y)`), with a clock coordinate `c` (`Y_c(t) = t`) and a set `S` the state
-does not leave on `[0, T]`, a `C²` function `u` bounded on `S` with `Σᵢ bⁱ ∂ᵢu + ½ Σᵢₖ (Σⱼ σⁱʲσᵏʲ)
-∂ᵢₖu − r u = 0` on `S` satisfies `𝔼[e^{−rT} u(Y_T)] = u(y)`. The proof is the localised Itô formula
-`ito_formula_localised` at the exit times of the state from a ball, then dominated convergence:
-no derivative of `u` is assumed bounded, only `u` along the state.
-`sc-feynman-kac-sde-solution`: `feynman_kac_sde` (`FeynmanKacSDE.lean`) is the theorem for the
-strong solution `IsLipschitzSDESolution` of `dX = b(X) dt + σ(X) dB` with Lipschitz `b`, `σ`, through
-`isBrownianFamily_natFiltration` (a Brownian motion is a one-member family on its natural filtration)
-and `sdeItoProc` (the state `(t, X_t)` is an `ItoProc` on `Fin 2`); the almost sure continuity of the
-paths comes from `exists_continuous_lipschitz_sde` and indistinguishability. `sc-feynman-kac-heston`:
-`IsHestonState.feynman_kac` (`Models/StochVol/Heston/CommonFeynmanKac.lean`) is the Heston
-generator `∂ₜu + (r−q−v/2)∂ₓu + κ(θ−v)∂ᵥu + ½v∂ₓₓu + ρξv∂ₓᵥu + ½ξ²v∂ᵥᵥu − ru = 0` on `v ≥ 0`, the
-correlation entering through `√(1−ρ²)` in the mixing matrix. The non-Lipschitz `√v` is no obstacle
-since the state is an `ItoProc` by hypothesis and the equation is needed on `v ≥ 0` only. The clock
-lemmas shared with the Heston files moved to `Probability/Brownian/Ito/Filtered/CommonClock.lean`.
-
-Safe wording: "the verification form of Feynman–Kac for a finite-dimensional Itô diffusion driven by
-a Brownian family, for the library's Lipschitz SDE solution and for the Heston state". Not covered:
-the construction of `u` as the conditional expectation (the other direction, the frontier node's
-content), a `C²` solution of the Heston equation, time-dependent coefficients for the SDE solution
-(none exists in the library), a state-dependent rate, and the conditional form. The earlier
-one-dimensional theorem is kept: it is stated on `adaptedItoProcess` with bounded partials and is not
-an instance of the family theorem without a bridge between the two process types, which is not made.
-Blueprint: `thm:feynman-kac-variable-coefficient` stays in the frontier with the four entries as
-`core`. Issue #24.
+The first versions of `sc-feynman-kac-variable-coefficient`, `sc-feynman-kac-sde-solution` and
+`sc-feynman-kac-heston`, for bounded solutions of the equation and a constant rate. They are cases of
+one theorem since 2026-12-24; see the section on stochastic differential equations above. Issue #24.
 
 ### Merton's credit spread; the Vasicek loss law and large-pool tranche legs; the CIR forward curve; the CMS adjustment (2026-12-10)
 

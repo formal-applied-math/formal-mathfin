@@ -20,9 +20,9 @@ Mathlib's `L²` Cauchy–Schwarz is stated for inner products of `Lp` classes, a
 (`ConvexOn.map_integral_le`) gives only the probability case of the second, so the real forms are
 assembled once here.
 
-Consumed by the drift `L²` energy bound (`DriftProcessPredictable`, at `ν = timeMeasure.restrict`),
-the SDE-uniqueness drift estimate (`SDEUniqueness`, at `ν = volume.restrict (Ioc 0 s)`), and the
-`L¹` bounds of the adapted quadratic variation (`AdaptedQuadraticVariation`).
+Used in the drift `L²` energy bound (`DriftProcessPredictable`), at `ν` the Lebesgue measure on an
+interval of times, and in the `L¹` bounds of the adapted quadratic variation
+(`AdaptedQuadraticVariation`).
 
 The same inequality at the centred variables `X − E X`, `Y − E Y` is Cauchy–Schwarz for the
 covariance, `cov(X, Y) ≤ √Var X · √Var Y` (`covariance_le_sqrt_mul_sqrt`). Expanding

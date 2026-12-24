@@ -55,6 +55,7 @@ public import MathFinLibExamples.Applications.FinancedContinuation
 public import MathFinLibExamples.Applications.FiniteDynamicLog
 public import MathFinLibExamples.Applications.FiniteUtilityMarket
 public import MathFinLibExamples.Applications.ForcingShiftSpread
+public import MathFinLibExamples.Applications.FlooredRate
 public import MathFinLibExamples.Applications.ForeignRateParity
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
@@ -63,6 +64,7 @@ public import MathFinLibExamples.Applications.GaussianRiskReport
 public import MathFinLibExamples.Applications.HJMBondFinancing
 public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
+public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JumpGains
@@ -217,6 +219,11 @@ Each application states what the library supplies and what it does not.
 * `Applications.TwoEngines`: a book on one stock with a local volatility function, priced by an
   equity engine with one driver and by a hybrid engine whose stock is correlated with a volatility
   factor; the two prices are equal for every correlation, by uniqueness in law.
+* `Applications.FlooredRate`: a short rate that a central bank keeps from falling below zero, by the
+  equation reflected at zero: no bond costs more than its face value.
+* `Applications.HestonTwoDesks`: two desks that build the Heston model with the same parameters on
+  different probability spaces quote the same price for every contract that pays at fixed dates and
+  reads the asset only.
 * `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
   zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
   shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.
@@ -252,8 +259,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
   terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
   its exposure netted against a debt.
-* `Applications.GarchDiffusion`: the GARCH diffusion has one L2 solution over a year, where one
-  Picard step does not contract, and thirty iterations cut the squared error a hundredfold.
+* `Applications.GarchDiffusion`: the GARCH diffusion has one solution over a year, it stays
+  nonnegative, and the mean of the variance at the end of the year.
 * `Applications.GaussianExponentialHedge`: identifies the minimum-entropy martingale law of a
   Gaussian futures market and computes the entropy.
 * `Applications.GaussianRiskReport`: VaR, expected shortfall and the diversification benefit of a

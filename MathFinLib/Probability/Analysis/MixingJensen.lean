@@ -69,16 +69,16 @@ open scoped NNReal ENNReal
 
 /-! ### Jensen for the exponential, in `ENNReal` form -/
 
-/-- The exponential of the negative of a nonnegative random variable is integrable under a
-finite measure: `rexp (-Λ)` is measurable and bounded by `1`. -/
+/-- The exponential of the negative of an almost surely nonnegative random variable is integrable
+under a finite measure: `rexp (-Λ)` is measurable and almost surely at most `1`. -/
 theorem integrable_exp_neg_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsFiniteMeasure μ] {Λ : Ω → ℝ} (hmeas : Measurable Λ) (hnn : ∀ ω, 0 ≤ Λ ω) :
-    Integrable (fun ω ↦ rexp (-Λ ω)) μ := by
+    [IsFiniteMeasure μ] {Λ : Ω → ℝ} (hmeas : AEStronglyMeasurable Λ μ)
+    (hnn : ∀ᵐ ω ∂μ, 0 ≤ Λ ω) : Integrable (fun ω ↦ rexp (-Λ ω)) μ := by
   refine Integrable.mono' (integrable_const (1 : ℝ))
-    (Real.measurable_exp.comp hmeas.neg |>.aestronglyMeasurable) ?_
-  filter_upwards with ω
+    (Real.continuous_exp.comp_aestronglyMeasurable hmeas.neg) ?_
+  filter_upwards [hnn] with ω hω
   rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
-  exact (Real.exp_le_exp.2 (neg_nonpos.2 (hnn ω))).trans (by rw [Real.exp_zero])
+  exact (Real.exp_le_exp.2 (neg_nonpos.2 hω)).trans (by rw [Real.exp_zero])
 
 /-- **Jensen's inequality for the exponential, in `ENNReal` form, with its equality case**: for a
 probability measure and an integrable random variable `Λ ≥ 0`, the exponential of the negative
@@ -90,7 +90,8 @@ theorem exp_jensen_of_nonneg {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure
     ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ))) ≤ ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ ∧
       (ENNReal.ofReal (rexp (-(∫ ω, Λ ω ∂μ))) = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ ↔
         ∀ᵐ ω ∂μ, Λ ω = ∫ ω', Λ ω' ∂μ) := by
-  have hgi : Integrable (fun ω ↦ rexp (-Λ ω)) μ := integrable_exp_neg_of_nonneg hmeas hnn
+  have hgi : Integrable (fun ω ↦ rexp (-Λ ω)) μ := integrable_exp_neg_of_nonneg
+    hmeas.aestronglyMeasurable (ae_of_all _ hnn)
   have hconv : ENNReal.ofReal (∫ ω, rexp (-Λ ω) ∂μ)
       = ∫⁻ ω, ENNReal.ofReal (rexp (-Λ ω)) ∂μ :=
     ofReal_integral_eq_lintegral_ofReal hgi (Filter.Eventually.of_forall fun ω ↦ Real.exp_nonneg _)
