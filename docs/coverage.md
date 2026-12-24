@@ -899,6 +899,18 @@ Worked examples: [DriftAndNoise](../MathFinLibExamples/Applications/DriftAndNois
 [ModelErrorHedge](../MathFinLibExamples/Applications/ModelErrorHedge.lean) and
 [VarianceBudget](../MathFinLibExamples/Applications/VarianceBudget.lean).
 
+### The noncentral chi-squared law (2026-12-24)
+
+Two `full` entries in `benchmarks/distributions.json`: `dist-noncentral-chi-squared-laplace` and
+`dist-noncentral-chi-squared-sum-of-squares` (`Probability/Laws/NoncentralChiSquared`).
+`noncentralChiSquaredMeasure δ λ` is the `Poisson(λ/2)` mixture of the gamma laws of shape
+`δ/2 + n` and rate `1/2`. For every real `δ > 0` it is a probability measure with Laplace transform
+`(1 + 2s)^(−δ/2) exp(−λs/(1 + 2s))` at every `s > −1/2`. A sum of squares of finitely many, at
+least one, independent `N(mᵢ, 1)` variables has this law with `δ` the number of summands and
+`λ = ∑ mᵢ²`. The new Gaussian ingredient is the moment-generating function of the square of an
+`N(m, v)` variable (`mgf_sq_gaussianReal`). No density or distribution function of the law is
+derived, so the CEV call price is not yet written with it.
+
 ### Pathwise uniqueness for diffusions in the unit ball (2026-12-24)
 
 Five `full` entries in benchmarks/stochastic_calculus.json: `sc-sde-unit-ball-pathwise-uniqueness`,
