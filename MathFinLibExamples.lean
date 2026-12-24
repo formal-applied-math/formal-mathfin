@@ -103,6 +103,7 @@ public import MathFinLibExamples.Applications.TwoEngines
 public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
+public import MathFinLibExamples.Applications.TwoRateScenarios
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
@@ -358,6 +359,8 @@ Each application states what the library supplies and what it does not.
   investors in two stocks, with their betas and market premium.
 * `Applications.TwoLoanCapital`: two loans with no 99% value-at-risk of their own can need one
   unit of capital together, and neither independence nor joint default shows it.
+* `Applications.TwoRateScenarios`: a mean-reverting rate gap that starts at one of two levels; the
+  forward equation gives the integral of an unbounded function against its density at every date.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
   signal, and the open interval of prices of a digital on that signal which no strategy
   replicates.

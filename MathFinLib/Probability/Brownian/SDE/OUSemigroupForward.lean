@@ -271,20 +271,24 @@ theorem integral_mul_ouMarginalDensity {f : ℝ → ℝ} (hf : Measurable f) {C 
 /-- The duality for a payoff of linear growth, from an initial law with a finite first moment.
 The generator of a bounded test function is such a payoff. -/
 theorem integral_mul_ouMarginalDensity_of_linear_growth {f : ℝ → ℝ} (hf : Measurable f) {a b : ℝ}
-    (hb : 0 ≤ b) (h : ∀ y, |f y| ≤ a + b * |y|) {μ : Measure ℝ} [IsFiniteMeasure μ]
+    (h : ∀ y, |f y| ≤ a + b * |y|) {μ : Measure ℝ} [IsFiniteMeasure μ]
     (hμ : Integrable (fun x ↦ |x|) μ) :
-    ∫ y, f y * ouMarginalDensity σ κ μ t y = ∫ x, ouSemigroup f σ κ t x ∂μ :=
-  integral_mul_ouMarginalDensity_aux hσ hκ ht hf hb h (hμ.const_mul b)
+    ∫ y, f y * ouMarginalDensity σ κ μ t y = ∫ x, ouSemigroup f σ κ t x ∂μ := by
+  have hb : 0 ≤ b := by
+    by_contra! hb
+    have h1 := mul_le_mul_of_nonpos_left (neg_le_abs ((a + 1) / b)) hb.le
+    rw [mul_neg, mul_div_cancel₀ _ hb.ne] at h1
+    linarith [(abs_nonneg _).trans (h ((a + 1) / b))]
+  exact integral_mul_ouMarginalDensity_aux hσ hκ ht hf hb h (hμ.const_mul b)
 
 /-- The duality in the printed form of eq. (3.12), for an initial law with a density `p₀`. -/
 theorem integral_mul_integral_ouDensity {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ}
-    (hC : ∀ y, |f y| ≤ C) {p₀ : ℝ → ℝ} (hp : Measurable p₀) (hp0 : ∀ x, 0 ≤ p₀ x)
-    (hpi : Integrable p₀) :
+    (hC : ∀ y, |f y| ≤ C) {p₀ : ℝ → ℝ} (hp0 : ∀ x, 0 ≤ p₀ x) (hpi : Integrable p₀) :
     ∫ y, f y * ∫ x, p₀ x * ouDensity σ κ x t y = ∫ x, p₀ x * ouSemigroup f σ κ t x := by
   have := isFiniteMeasure_withDensity_ofReal hpi.2
   have hw (g : ℝ → ℝ) : ∫ x, g x ∂volume.withDensity (fun x ↦ ENNReal.ofReal (p₀ x))
       = ∫ x, p₀ x * g x := by
-    rw [integral_withDensity_eq_integral_toReal_smul hp.ennreal_ofReal
+    rw [integral_withDensity_eq_integral_toReal_smul₀ hpi.aemeasurable.ennreal_ofReal
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
     simp only [ENNReal.toReal_ofReal (hp0 _), smul_eq_mul]
   simpa only [ouMarginalDensity, hw] using integral_mul_ouMarginalDensity hσ hκ ht hf hC
@@ -335,7 +339,7 @@ theorem hasDerivAt_integral_mul_ouMarginalDensity {f f' f'' : ℝ → ℝ}
     exact ((hg.comp measurable_snd).mul
       (continuous_ouDensity_uncurry σ κ s).measurable).stronglyMeasurable.integral_prod_right'
         |>.aestronglyMeasurable
-  rw [integral_mul_ouMarginalDensity_of_linear_growth hσ hκ ht hLm hb hL hμ]
+  rw [integral_mul_ouMarginalDensity_of_linear_growth hσ hκ ht hLm hL hμ]
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun s x ↦ ouSemigroup f σ κ s x)
     (F' := fun s x ↦ ouSemigroup (ouGenerator κ σ f' f'') σ κ s x)
