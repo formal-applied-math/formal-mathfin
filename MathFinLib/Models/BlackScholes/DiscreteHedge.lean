@@ -5,8 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.CallSettlement
+public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeMoments
+public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Pricing.ContinuousSimpleSelfFinancing
 public import MathFinLib.Probability.Brownian.UnifPart
 
@@ -62,31 +63,30 @@ noncomputable def uniformCallStrategy (hBm : ∀ u, Measurable (B u)) (K r σ S�
   N := n
   time i := unifPart T n i
   mono := fun _ _ hij ↦ unifPart_mono T n hij
-  hold i := hedgeDelta K r σ S₀ T B (unifPart T n i)
-  meas i := hedgeDelta_stronglyMeasurable hBm (unifPart T n i)
+  hold i := hedgeDelta K r σ T (pathAssets S₀ r σ B ()) (unifPart T n i)
+  meas _ := stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () _)
   bdd := ⟨1, fun i ω ↦ norm_hedgeDelta_le_one (unifPart T n i) ω⟩
 
 /-- The seller, who starts with the call premium, can finance every rebalance with the bank
-account on the closed horizon. -/
-theorem uniformCallStrategy_isSelfFinancing [IsProbabilityMeasure Q]
-    (hB : IsPreBrownianReal B Q) (hBm : ∀ u, Measurable (B u))
+account on the closed horizon, whatever the information beyond the natural filtration. -/
+theorem uniformCallStrategy_isSelfFinancing [IsProbabilityMeasure Q] {ℱ : Filtration ℝ≥0 mΩ}
+    (hB : IsFilteredPreBrownian B ℱ Q) (hBm : ∀ u, Measurable (B u))
     (hBc : ∀ ω, Continuous fun u ↦ B u ω) (K r σ S₀ : ℝ) (T : ℝ≥0) (n : ℕ) :
     let M := market Q hBm S₀ r r σ
     let A : SimpleStrategy M.𝓕 ℝ := uniformCallStrategy hBm K r σ S₀ T n
-    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure Q›
-    IsSelfFinancing (itoMarket hB hBm hBc T S₀ r r σ) A.shares
-      (A.bankUnits (M.price Q (europeanCall K T))) := by
-  let : IsProbabilityMeasure (market Q hBm S₀ r r σ).P := ‹IsProbabilityMeasure Q›
-  exact (uniformCallStrategy hBm K r σ S₀ T n).isSelfFinancing
-    (itoMarket hB hBm hBc T S₀ r r σ) (unifPart_le_T (j := n) le_rfl) _
+    IsSelfFinancing M (.singleton hB) T (fun _ ↦ A.shares)
+      (A.bankUnits (M.price Q (europeanCall K T))) :=
+  (uniformCallStrategy hBm K r σ S₀ T n).isSelfFinancing (fun _ ↦ hBc)
+    (FilteredIto.CommonLift.natural_le hB) (hasItoDifferential_pathAssets hB hBc T S₀ r σ)
+    (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBc) T r) _
 
 /-- The increment of the discounted call liability less the discounted gain in the
 stock, with delta fixed at the beginning of the interval. -/
 noncomputable def callCellLoss (K r σ S₀ : ℝ) (T : ℝ≥0) (B : ℝ≥0 → Ω → ℝ)
     (s u : ℝ≥0) (ω : Ω) : ℝ :=
-  Real.exp (-r * u) * settledCallValue K r σ S₀ T B u ω -
-    Real.exp (-r * s) * settledCallValue K r σ S₀ T B s ω -
-    hedgeDelta K r σ S₀ T B s ω *
+  Real.exp (-r * u) * bsCallPrice K r σ (pathAssets S₀ r σ B () u ω) (T - u) -
+    Real.exp (-r * s) * bsCallPrice K r σ (pathAssets S₀ r σ B () s ω) (T - s) -
+    hedgeDelta K r σ T (pathAssets S₀ r σ B ()) s ω *
       (pathAssets S₀ 0 σ B () u ω - pathAssets S₀ 0 σ B () s ω)
 
 /-- Discounted exercise liability less the liquidation value of the seller's funded hedge. -/
@@ -96,7 +96,8 @@ noncomputable def callGridLoss (Q : Measure Ω) (hBm : ∀ u, Measurable (B u))
   let A : SimpleStrategy M.𝓕 ℝ := uniformCallStrategy hBm K r σ S₀ T n
   (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
       (scenarioAt M.asset ω) -
-    portfolioValue M A.shares (A.bankUnits (M.price Q (europeanCall K T))) T ω / M.numeraire T ω
+    portfolioValue M (fun _ ↦ A.shares) (A.bankUnits (M.price Q (europeanCall K T))) T ω /
+      M.numeraire T ω
 
 /-- The risk-neutral market discounts its stock to the rate-zero Black–Scholes path. -/
 theorem deflated_market_riskNeutral (hBm : ∀ u, Measurable (B u)) (S₀ r σ : ℝ)
@@ -111,8 +112,7 @@ omit [IsProbabilityMeasure Q] in
 /-- The grid loss is the sum of the marked-price increments less the stock gains on
 each cell, with the final mark given by the contract payoff. -/
 theorem callGridLoss_ae_eq_sum_cells (hB : IsPreBrownianReal B Q)
-    (hBm : ∀ u, Measurable (B u)) (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)
-    (hn : 0 < n) :
+    (hBm : ∀ u, Measurable (B u)) (hT : 0 < (T : ℝ)) (hn : 0 < n) :
     callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q]
       fun ω ↦ ∑ k : Fin n, callCellLoss K r σ S₀ T B
         (unifPart T n k) (unifPart T n (k + 1 : ℕ)) ω := by
@@ -122,17 +122,15 @@ theorem callGridLoss_ae_eq_sum_cells (hB : IsPreBrownianReal B Q)
     (price_market Q hBm S₀ r r σ Q _).trans (value_europeanCall_pathAssets hB hT)
   filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
   change (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u)) (scenarioAt M.asset ω) -
-      portfolioValue M A.shares (A.bankUnits (M.price Q (europeanCall K T))) T ω /
+      portfolioValue M (fun _ ↦ A.shares) (A.bankUnits (M.price Q (europeanCall K T))) T ω /
         M.numeraire T ω = _
   rw [A.terminalValue_eq_martingaleTransform (unifPart_le_T (j := n) le_rfl),
     ← A.gains_eq_martingaleTransform, hprice]
-  let C (t : ℝ≥0) := Real.exp (-r * t) * settledCallValue K r σ S₀ T B t ω
-  have hC0 : C 0 = bsCallPrice K r σ S₀ T := by
-    simp [C, settledCallValue, NNReal.coe_pos.1 hT, hedgeValue, pathAssets, hω,
-      bsCallPrice_eq_formula hS hK hσ hT]
+  let C (t : ℝ≥0) := Real.exp (-r * t) * bsCallPrice K r σ (pathAssets S₀ r σ B () t ω) (T - t)
+  have hC0 : C 0 = bsCallPrice K r σ S₀ T := by simp [C, pathAssets, hω]
   have hCT : C T = (europeanCall K T).pathPV (fun t ↦ Real.exp (-r * t))
       (scenarioAt M.asset ω) :=
-    discounted_settledCallValue_terminal K r σ S₀ T B ω
+    exp_neg_mul_bsCallPrice_maturity K r σ T (pathAssets S₀ r σ B) ω
   have hstep : ∑ i : Fin n, (C (unifPart T n (i + 1 : ℕ)) - C (unifPart T n i))
       = C T - C 0 := by
     rw [Fin.sum_univ_eq_sum_range (fun k ↦ C (unifPart T n (k + 1)) - C (unifPart T n k))]
@@ -145,7 +143,7 @@ theorem callGridLoss_ae_eq_sum_cells (hB : IsPreBrownianReal B Q)
   congr 1
   unfold SimpleStrategy.gains
   refine congrArg (bsCallPrice K r σ S₀ T + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
-  change inner ℝ (hedgeDelta K r σ S₀ T B (unifPart T n i) ω)
+  change inner ℝ (hedgeDelta K r σ T (pathAssets S₀ r σ B ()) (unifPart T n i) ω)
     ((market Q hBm S₀ r r σ).deflated () (unifPart T n (i + 1 : ℕ)) ω -
       (market Q hBm S₀ r r σ).deflated () (unifPart T n i) ω) = _
   simp [RCLike.inner_apply, deflated_market_riskNeutral, mul_comm]
@@ -156,27 +154,33 @@ noncomputable def callCellLossLp (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω)
     (K r σ S₀ : ℝ) (T s u : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := Q) T (natFiltration hBm)) :=
-  let Δ := hedgeDelta K r σ S₀ T B s
-  bandRestrict T s u hBm (deltaHedgeLp hB hBm hBc T K r σ S₀ T) -
-    smulAdapted T s hBm Δ (hedgeDelta_stronglyMeasurable hBm s).measurable 1
+  let Δ := hedgeDelta K r σ T (pathAssets S₀ r σ B ()) s
+  have hΔ : StronglyMeasurable[natFiltration hBm s] Δ :=
+    stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)
+  bandRestrict T s u hBm (deltaHedgeLp hB hBm hBc T K r σ S₀) -
+    smulAdapted T s hBm Δ hΔ.measurable 1
       (norm_hedgeDelta_le_one s)
       (bandRestrict T s u hBm (stockVol hB hBm hBc T S₀ σ))
+
+/-- The delta of the call along the risk-neutral stock. -/
+local notation "δ" => hedgeDelta K r σ T (pathAssets S₀ r σ B ())
 
 /-- On the cell the integrand is `(Δ_t − Δ_s) σ S̃_t`, and outside the cell it is zero. -/
 theorem callCellLossLp_ae_eq (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω) (hsu : s ≤ u) :
     ⇑(callCellLossLp hB hBm hBc K r σ S₀ T s u)
       =ᵐ[trimMeasureT (μ := Q) T (natFiltration hBm)]
-      fun z ↦ (Ioc s u).indicator (fun t ↦ (hedgeDelta K r σ S₀ T B t z.2 -
-        hedgeDelta K r σ S₀ T B s z.2) * (σ * pathAssets S₀ 0 σ B () t z.2)) z.1 := by
-  let Δ := hedgeDelta K r σ S₀ T B s
+      fun z ↦ (Ioc s u).indicator
+        (fun t ↦ (δ t z.2 - δ s z.2) * (σ * pathAssets S₀ 0 σ B () t z.2)) z.1 := by
+  let Δ := δ s
   let φ := stockVol hB hBm hBc T S₀ σ
-  let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀ T
-  have hΔ : Measurable[natFiltration hBm s] Δ := (hedgeDelta_stronglyMeasurable hBm s).measurable
+  let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀
+  have hΔ : Measurable[natFiltration hBm s] Δ :=
+    (stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)).measurable
   have hbd (ω : Ω) : |Δ ω| ≤ 1 := norm_hedgeDelta_le_one s ω
   let F := bandRestrict T s u hBm φ
   have hφ := stockVol_ae_eq hB hBm hBc T S₀ σ
-  have hψ := deltaHedgeLp_ae_eq hB hBm hBc T K r σ S₀ T
+  have hψ := deltaHedgeLp_ae_eq hB hBm hBc T K r σ S₀
   unfold callCellLossLp
   filter_upwards [Lp.coeFn_sub (bandRestrict T s u hBm ψ) (smulAdapted T s hBm Δ hΔ 1 hbd F),
     coeFn_bandRestrict T s u hsu hBm ψ, coeFn_bandRestrict T s u hsu hBm φ,
@@ -187,8 +191,8 @@ theorem callCellLossLp_ae_eq (hB : IsPreBrownianReal B Q)
   by_cases hz : z.1 ∈ Ioc s u
   · simp only [indicator_of_mem hz, one_mul]
     change φ z = σ * pathAssets S₀ 0 σ B () z.1 z.2 at hφz
-    change ψ z = deltaHedgeIntegrand K r σ S₀ T z.1 (B z.1 z.2) at hψz
-    rw [hφz, hψz, deltaHedgeIntegrand_eq_hedgeDelta_mul]
+    change ψ z = δ z.1 z.2 * (σ * pathAssets S₀ 0 σ B () z.1 z.2) at hψz
+    rw [hφz, hψz]
     exact (sub_mul _ _ _).symm
   · simp [hz]
 
@@ -199,19 +203,18 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hsu : s ≤ u) (hu : u ≤ T) :
     callCellLoss K r σ S₀ T B s u =ᵐ[Q]
       ⇑(itoIntegralCLM hB T hBm (callCellLossLp hB hBm hBc K r σ S₀ T s u)) := by
-  let Δ := hedgeDelta K r σ S₀ T B s
+  let Δ := δ s
   let φ := stockVol hB hBm hBc T S₀ σ
-  let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀ T
+  let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀
   let F := bandRestrict T s u hBm φ
-  have hΔ : Measurable[natFiltration hBm s] Δ := (hedgeDelta_stronglyMeasurable hBm s).measurable
+  have hΔ : Measurable[natFiltration hBm s] Δ :=
+    (stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)).measurable
   have hbd (ω : Ω) : |Δ ω| ≤ 1 := norm_hedgeDelta_le_one s ω
   have hgain (v : ℝ≥0) (hv : v ≤ T) : (fun ω ↦ pathAssets S₀ 0 σ B () v ω) =ᵐ[Q]
-      fun ω ↦ S₀ + itoProcessCLM hB T v hBm φ ω := by
-    filter_upwards [pricePath_stockVol_ae_eq_discounted hB hBm hBc T S₀ r σ hv] with ω hw
-    rw [exp_neg_mul_pathAssets] at hw
-    exact hw.symm
-  have hs := discounted_settledCallValue_eq (r := r) hB hBm hBc hT hS hK hσ (hsu.trans hu)
-  have hu' := discounted_settledCallValue_eq (r := r) hB hBm hBc hT hS hK hσ hu
+      fun ω ↦ S₀ + itoProcessCLM hB T v hBm φ ω :=
+    (pricePath_stockVol_ae_eq hB hBm hBc T S₀ σ hv).symm
+  have hs := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ (hsu.trans hu)
+  have hu' := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ hu
   unfold callCellLossLp
   rw [map_sub, itoIntegralCLM_bandRestrict T hBm ψ hsu hu]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hB T u hBm ψ - itoProcessCLM hB T s hBm ψ)
@@ -227,8 +230,8 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
   rw [hsub, Pi.sub_apply, hψ, Pi.sub_apply, hsmul, show F = _ from rfl,
     itoIntegralCLM_bandRestrict T hBm φ hsu hu, hφ, Pi.sub_apply]
   unfold callCellLoss
-  rw [show Real.exp (-r * s) * settledCallValue K r σ S₀ T B s ω = _ from hcs,
-    show Real.exp (-r * u) * settledCallValue K r σ S₀ T B u ω = _ from hcu,
+  rw [show Real.exp (-r * s) * bsCallPrice K r σ (pathAssets S₀ r σ B () s ω) (T - s) = _ from hcs,
+    show Real.exp (-r * u) * bsCallPrice K r σ (pathAssets S₀ r σ B () u ω) (T - u) = _ from hcu,
     show pathAssets S₀ 0 σ B () s ω = _ from hgs, show pathAssets S₀ 0 σ B () u ω = _ from hgu]
   ring
 

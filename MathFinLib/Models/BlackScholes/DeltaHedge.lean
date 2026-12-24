@@ -318,12 +318,8 @@ theorem isSelfFinancingPortfolio_hedge :
     (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) (ae_of_all _ fun ω t _ ↦ ?_) ?_
     (fun j ↦ ?_) ?_
   · -- the Black–Scholes equation along the path, before `T`
-    have hlt : ∀ᵐ s ∂timeMeasureT T, s < T := by
-      have h1 : ∀ᵐ s ∂timeMeasureT T, s ≠ T :=
-        ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (ItoIntegralL2.timeMeasure_singleton T))
-      filter_upwards [h1, ae_restrict_mem measurableSet_Ioc] with s h2 h3 using h3.2.lt_of_ne h2
     filter_upwards [hpos, hvol] with ω h1 h2
-    filter_upwards [h2, hlt] with s h3 hs
+    filter_upwards [h2, FilteredIto.CommonPredictable.ae_lt_timeMeasureT T] with s h3 hs
     have hs' : (s : ℝ) < T := NNReal.coe_lt_coe.2 hs
     have h4 : ∑ j, η j s ω * η j s ω = (σ * S s ω) ^ 2 := by simpa only [← sq] using h3
     have h5 := bs_pde_holds (K := K) (r := r) hσ (h1 s hs.le) hs'

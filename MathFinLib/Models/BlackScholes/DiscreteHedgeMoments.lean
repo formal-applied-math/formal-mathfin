@@ -51,9 +51,16 @@ namespace MathFinLib.Contracts.BlackScholes
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {s u T : ℝ≥0}
 
+/-- The delta of the call along the risk-neutral stock. -/
+local notation "δ" => hedgeDelta K r σ T (pathAssets S₀ r σ B ())
+
+private theorem stronglyMeasurable_delta (hBm : ∀ t, Measurable (B t)) (t : ℝ≥0) :
+    StronglyMeasurable[natFiltration hBm t] (δ t) :=
+  stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () t)
+
 private theorem memLp_delta (hBm : ∀ t, Measurable (B t)) (R : Measure Ω) [IsFiniteMeasure R]
-    (t : ℝ≥0) : MemLp (hedgeDelta K r σ S₀ T B t) 2 R :=
-  .of_bound ((hedgeDelta_stronglyMeasurable hBm t).mono
+    (t : ℝ≥0) : MemLp (δ t) 2 R :=
+  .of_bound ((stronglyMeasurable_delta hBm t).mono
     ((natFiltration hBm).le t)).aestronglyMeasurable 1 (ae_of_all _ (norm_hedgeDelta_le_one t))
 
 private theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasure R]
@@ -90,7 +97,7 @@ private theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasur
 omit mΩ in
 private theorem delta_eq_tiltedTail (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hs : s < T)
     (ω : Ω) :
-    hedgeDelta K r σ S₀ T B s ω =
+    δ s ω =
       Phi ((girsanovDriver B (-2 * σ) T s ω -
         (-(Real.log (S₀ / K) + (r + σ ^ 2 / 2) * T) / σ - σ * s)) /
           Real.sqrt ((T : ℝ) - s)) := by
@@ -108,7 +115,7 @@ private theorem condExp_tilted_delta_ge (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)
     (hsu : s ≤ u) (hu : u < T) :
     let R := constGirsanovMeasure hB hBm (-2 * σ) T
-    hedgeDelta K r σ S₀ T B s ≤ᵐ[R] R[hedgeDelta K r σ S₀ T B u | natFiltration hBm s] := by
+    δ s ≤ᵐ[R] R[δ u | natFiltration hBm s] := by
   let R := constGirsanovMeasure hB hBm (-2 * σ) T
   let : IsProbabilityMeasure R := constGirsanovMeasure_isProbabilityMeasure hB hBm _ _
   let C := girsanovDriver B (-2 * σ) T
@@ -121,7 +128,7 @@ private theorem condExp_tilted_delta_ge (hB : IsPreBrownianReal B Q)
   have hI (t : ℝ≥0) : Integrable (I t) R := (integrable_const 1).indicator
     (measurable_girsanovDriver hBm (-2 * σ) T T measurableSet_Ioi)
   have hδ (t : ℝ≥0) (ht : t < T) :
-      R[I t | natFiltration hBm t] =ᵐ[R] hedgeDelta K r σ S₀ T B t :=
+      R[I t | natFiltration hBm t] =ᵐ[R] δ t :=
     (condExp_brownian_upperTail hC ht (k t)).mono
       (fun ω hw ↦ hw.trans (delta_eq_tiltedTail hS hK hσ ht ω).symm)
   have hmon : I s ≤ᵐ[R] I u := ae_of_all _ fun ω ↦ by
@@ -143,8 +150,8 @@ private theorem condExp_tilted_delta_ge (hB : IsPreBrownianReal B Q)
 
 private theorem integral_sq_delta_le_one (R : Measure Ω)
     [IsProbabilityMeasure R] (t : ℝ≥0) :
-    ∫ ω, hedgeDelta K r σ S₀ T B t ω ^ 2 ∂R ≤ 1 := by
-  let Δ := hedgeDelta K r σ S₀ T B t
+    ∫ ω, δ t ω ^ 2 ∂R ≤ 1 := by
+  let Δ := δ t
   have h0 (ω : Ω) : 0 ≤ Δ ω := Phi_nonneg _
   have h1 (ω : Ω) : Δ ω ≤ 1 := Phi_le_one _
   calc ∫ ω, Δ ω ^ 2 ∂R ≤ ∫ _ : Ω, (1 : ℝ) ∂R :=
@@ -156,20 +163,21 @@ private theorem integral_sq_delta_le_one (R : Measure Ω)
 The value one at expiry is an upper bound used for the final interval. -/
 noncomputable def deltaSecondMoment (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (K r σ S₀ : ℝ) (T t : ℝ≥0) : ℝ :=
-  if t < T then ∫ ω, hedgeDelta K r σ S₀ T B t ω ^ 2 ∂(constGirsanovMeasure hB hBm (-2 * σ) T)
+  if t < T then ∫ ω, hedgeDelta K r σ T (pathAssets S₀ r σ B ()) t ω ^ 2
+    ∂(constGirsanovMeasure hB hBm (-2 * σ) T)
   else 1
 
 private theorem integral_sq_delta_sub_le (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)
     (hsu : s ≤ u) (hu : u < T) :
     let R := constGirsanovMeasure hB hBm (-2 * σ) T
-    ∫ ω, (hedgeDelta K r σ S₀ T B u ω - hedgeDelta K r σ S₀ T B s ω) ^ 2 ∂R
+    ∫ ω, (δ u ω - δ s ω) ^ 2 ∂R
       ≤ deltaSecondMoment hB hBm K r σ S₀ T u - deltaSecondMoment hB hBm K r σ S₀ T s := by
   intro R
   let : IsProbabilityMeasure R := constGirsanovMeasure_isProbabilityMeasure hB hBm _ _
   simp only [deltaSecondMoment, hu, hsu.trans_lt hu, ite_true]
   exact integral_sq_sub_le_of_le_condExp ((natFiltration hBm).le s)
-    (hedgeDelta_stronglyMeasurable hBm s) (ae_of_all _ fun _ ↦ Phi_nonneg _)
+    (stronglyMeasurable_delta hBm s) (ae_of_all _ fun _ ↦ Phi_nonneg _)
     (memLp_delta hBm R s) (memLp_delta hBm R u)
     (condExp_tilted_delta_ge (r := r) hB hBm hS hK hσ hsu hu)
 
@@ -250,16 +258,15 @@ tilted second moment. The bound is uniform in the cell's location on `[0,T]`. -/
 theorem integral_sq_deltaDifference_le (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)
     (hsu : s ≤ u) (hu : u < T) :
-    ∫ ω, ((hedgeDelta K r σ S₀ T B u ω - hedgeDelta K r σ S₀ T B s ω)
-      * (σ * pathAssets S₀ 0 σ B () u ω)) ^ 2 ∂Q
+    ∫ ω, ((δ u ω - δ s ω) * (σ * pathAssets S₀ 0 σ B () u ω)) ^ 2 ∂Q
       ≤ (σ ^ 2 * S₀ ^ 2 * Real.exp (σ ^ 2 * T)) *
         (deltaSecondMoment hB hBm K r σ S₀ T u - deltaSecondMoment hB hBm K r σ S₀ T s) := by
-  let f (ω : Ω) := (hedgeDelta K r σ S₀ T B u ω - hedgeDelta K r σ S₀ T B s ω) ^ 2
+  let f (ω : Ω) := (δ u ω - δ s ω) ^ 2
   have hf : StronglyMeasurable[natFiltration hBm u] f :=
-    ((hedgeDelta_stronglyMeasurable hBm u).sub
-      ((hedgeDelta_stronglyMeasurable hBm s).mono ((natFiltration hBm).mono hsu))).pow 2
+    ((stronglyMeasurable_delta hBm u).sub
+      ((stronglyMeasurable_delta hBm s).mono ((natFiltration hBm).mono hsu))).pow 2
   have hb (ω : Ω) : ‖f ω‖ ≤ 1 := by
-    let Δ t := hedgeDelta K r σ S₀ T B t ω
+    let Δ t := δ t ω
     have hlo (t : ℝ≥0) : 0 ≤ Δ t := Phi_nonneg _
     have hhi (t : ℝ≥0) : Δ t ≤ 1 := Phi_le_one _
     have hm : |Δ u - Δ s| ≤ 1 := abs_le.2 ⟨by linarith only [hlo u, hhi s],
@@ -267,8 +274,7 @@ theorem integral_sq_deltaDifference_le (hB : IsPreBrownianReal B Q)
     change ‖(Δ u - Δ s) ^ 2‖ ≤ 1
     rw [norm_pow, Real.norm_eq_abs]
     exact pow_le_one₀ (abs_nonneg _) hm
-  have he (ω : Ω) : ((hedgeDelta K r σ S₀ T B u ω - hedgeDelta K r σ S₀ T B s ω) *
-      (σ * pathAssets S₀ 0 σ B () u ω)) ^ 2 =
+  have he (ω : Ω) : ((δ u ω - δ s ω) * (σ * pathAssets S₀ 0 σ B () u ω)) ^ 2 =
         (σ * pathAssets S₀ 0 σ B () u ω) ^ 2 * f ω :=
     (mul_pow _ _ _).trans (mul_comm _ _)
   simp_rw [he]
