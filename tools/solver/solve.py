@@ -144,15 +144,16 @@ def container(root: Path, state: dict) -> None:
 def command(root: Path, state: dict, limit: float) -> list[str]:
     """File tools on the checkout and the container's shell."""
     src = root / "src"
-    shell = dict(command=sys.executable, args=["-I", "-B", str(HERE / "shell.py"), state["container"], str(src)])
+    shell = dict(command=sys.executable, args=["-I", "-B", str(HERE / "shell.py"), state["container"], str(src)],
+                 env=dict(SHELL_LOG=str(root / "shell.log")))
     return [*client.command(state["author"], [src, root / "tools", Path(state["context"])], edit=src,
                             closed=(".git", ".claude", "tools", "tests", ".github"), server=dict(box=shell)),
             "--max-budget-usd", f"{limit:.2f}", "--resume" if state["opened"] else "--session-id", state["session"]]
 
 
-def turn(root: Path, state: dict, limit: float) -> None:
+def turn(root: Path, state: dict, limit: float, seconds: float = HOURS * 3600, room=None) -> None:
     """Continue the one session. It keeps everything it has read and tried."""
-    container(root, state)
+    (room or container)(root, state)
     prompt, n = state.get("news", "") + state["pending"], state["turns"] + 1
     unfinished = root / f"turns/{n}.events"
     if unfinished.is_file():  # the provider or this machine stopped the same turn earlier
@@ -163,7 +164,7 @@ def turn(root: Path, state: dict, limit: float) -> None:
         unfinished.rename(root / f"turns/{n}.cut{cut}.events")
     write(root / f"turns/{n}.prompt", prompt)
     with (root / f"turns/{n}.events").open("wb") as out, (root / f"turns/{n}.log").open("wb") as log:
-        r = subprocess.run(["timeout", "--kill-after=20s", f"{HOURS}h", *command(root, state, limit)],
+        r = subprocess.run(["timeout", "--kill-after=20s", f"{seconds:.0f}s", *command(root, state, limit)],
                            cwd=root / "src", env=client.environment(), input=prompt.encode(), stdout=out, stderr=log)
     receipt = client.receipt((root / f"turns/{n}.events").read_text(), r.returncode)
     write(root / f"turns/{n}.json", json.dumps(receipt, indent=2, ensure_ascii=False))
@@ -246,7 +247,7 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
                 entries=entries, reworded=reworded, results=names)
 
 
-def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
+def check(root: Path, state: dict, word: str, assemble=verifier.assemble) -> tuple[bool, str]:
     """Rebuild the sources in containers the agent never touched. CI's gates, with the sealed audit."""
     out = root / f"checks/{state['checks'] + 1}"
     shutil.rmtree(out, ignore_errors=True)
@@ -256,7 +257,7 @@ def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
         files, patch = collect(root, state, out)
         item = job(root, state, files, set(DeclIndex.load(index).decls), word)
         write(out / "job.json", json.dumps(item, indent=2))
-        (out / "verified.patch").write_bytes(verifier.assemble(item, root / "issues.json", out, patch))
+        (out / "verified.patch").write_bytes(assemble(item, root / "issues.json", out, patch))
         return True, ""
     except (ValueError, KeyError) as e:  # Rejected is a ValueError, and so is a file that does not parse
         log = (out / "checks.log").read_text(errors="replace") if (out / "checks.log").is_file() else ""
@@ -278,19 +279,37 @@ def statements(old: Path, new: Path) -> str:
     return "\n\n".join(f"{d.kind} {d.name} ({d.module})\n{d.type}" for d in rows)
 
 
-def reading(root: Path, state: dict) -> dict:
-    """One reader, one question. It judges the statement and the prose, never the style."""
-    out = root / f"checks/{state['checks']}"
-    context = Path(state["context"])
+def consult(root: Path, state: dict, out: Path, patch: bytes, question: str) -> dict:
+    """A second agent with no shell looks at one checkout and answers in the form of ``VERDICT``."""
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         src = Path(tmp) / "src"
         workspace.snapshot(state["base"], src)
-        workspace.apply_patch(src, (out / "verified.patch").read_bytes())
-        folders = [src, context]
-        prompt = f"""You have no shell. You can read this checkout and, under {context}, the sources of Mathlib and
+        if patch:
+            workspace.apply_patch(src, patch)
+        prompt = f"""You have no shell. You can read this checkout and, under {state['context']}, the sources of Mathlib and
 BrownianMotion.
 
-An agent says this checkout resolves an issue of MathFinLib. The proofs are already checked
+{question}"""
+        with (out / "reading.events").open("wb") as events, (out / "reading.log").open("wb") as log:
+            r = subprocess.run(["timeout", "--kill-after=10s", "1800s",
+                                *client.command(state["reader"], [src, Path(state["context"])]),
+                                "--no-session-persistence", "--json-schema", json.dumps(VERDICT)],
+                               cwd=src, env=client.environment(), input=prompt.encode(), stdout=events, stderr=log)
+    receipt = client.receipt((out / "reading.events").read_text(), r.returncode)
+    if receipt["state"] != "turn_completed":
+        raise RuntimeError(f"The reading did not finish, see {out}/reading.events")
+    verdict = json.loads(receipt["report"])
+    write(out / "reading.json", json.dumps(verdict, indent=2, ensure_ascii=False))
+    save(root, state, reader_usd=round(state["reader_usd"] + (receipt["cost_usd"] or 0), 2),
+         readings=state["readings"] + 1,
+         note=f"delivers {verdict['delivers']}, {len(verdict['gaps'])} gaps, {len(verdict['overstated'])} overstated")
+    return verdict
+
+
+def reading(root: Path, state: dict) -> dict:
+    """One reader, one question. It judges the statement and the prose, never the style."""
+    out = root / f"checks/{state['checks']}"
+    return consult(root, state, out, (out / "verified.patch").read_bytes(), f"""An agent says this checkout resolves an issue of MathFinLib. The proofs are already checked
 by Lean. Decide one thing: whether the theorems say what the issue asks. Work from the elaborated statements below
 and from the definitions they use, which you can read in the sources. Do not rely on a docstring or a
 name, and do not review proofs, style or placement.
@@ -314,20 +333,7 @@ Existing corpus entries whose text was changed, to be held to their own unchange
 {', '.join(json.loads((out / 'job.json').read_text()).get('reworded', [])) or 'none'}
 
 New and changed public declarations, as Lean elaborated them:
-{statements(context / 'decl-index.json', out / 'candidate-index.json')[:60000]}"""
-        with (out / "reading.events").open("wb") as events, (out / "reading.log").open("wb") as log:
-            r = subprocess.run(["timeout", "--kill-after=10s", "1800s", *client.command(state["reader"], folders),
-                                "--no-session-persistence", "--json-schema", json.dumps(VERDICT)],
-                               cwd=src, env=client.environment(), input=prompt.encode(), stdout=events, stderr=log)
-    receipt = client.receipt((out / "reading.events").read_text(), r.returncode)
-    if receipt["state"] != "turn_completed":
-        raise RuntimeError(f"The reading did not finish, see {out}/reading.events")
-    verdict = json.loads(receipt["report"])
-    write(out / "reading.json", json.dumps(verdict, indent=2, ensure_ascii=False))
-    save(root, state, reader_usd=round(state["reader_usd"] + (receipt["cost_usd"] or 0), 2),
-         readings=state["readings"] + 1,
-         note=f"delivers {verdict['delivers']}, {len(verdict['gaps'])} gaps, {len(verdict['overstated'])} overstated")
-    return verdict
+{statements(Path(state['context']) / 'decl-index.json', out / 'candidate-index.json')[:60000]}""")
 
 
 def finish(root: Path, state: dict, outcome: str) -> None:

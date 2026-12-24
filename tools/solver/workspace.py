@@ -73,22 +73,27 @@ def has_image(base: str) -> bool:
     return done.returncode == 0
 
 
-def references(parent: Path, base: str) -> Path:
-    """The declaration index of main's build at this commit, and the sources of its pinned packages."""
-    context = parent / base
-    if context.exists():
-        return context
+def index_of(base: str, dest: Path) -> None:
+    """The declaration index of main's build at this commit."""
     runs = json.loads(subprocess.check_output([
         "gh", "run", "list", "--repo", bi.REPO, "--workflow", "build.yml", "--commit", base, "--branch", "main",
         "--status", "success", "--json", "databaseId,headSha"], timeout=300))
     run = next((r["databaseId"] for r in runs if r["headSha"] == base), None)
     if not run:
         raise RuntimeError("Main has no successful build at this commit yet")
+    subprocess.run(["gh", "run", "download", str(run), "--repo", bi.REPO, "-n", "decl-index", "-D", dest], check=True,
+                   timeout=1800)
+
+
+def references(parent: Path, base: str) -> Path:
+    """The declaration index of main's build at this commit, and the sources of its pinned packages."""
+    context = parent / base
+    if context.exists():
+        return context
     parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
         refs = Path(tmp) / "refs"
-        subprocess.run(["gh", "run", "download", str(run), "--repo", bi.REPO, "-n", "decl-index", "-D", refs], check=True,
-                       timeout=1800)
+        index_of(base, refs)
         if subprocess.run(["docker", "pull", image(base)], timeout=2 * 3600).returncode:
             raise RuntimeError(f"Docker cannot pull the image of {base[:12]}. Publishing it takes a few minutes longer "
                                "than main's build")
