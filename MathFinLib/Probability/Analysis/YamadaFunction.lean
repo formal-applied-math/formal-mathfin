@@ -73,6 +73,11 @@ theorem max_le (h : IsYamadaFunction φ b ε) (x : ℝ) : max x 0 ≤ b + φ x :
   rw [h.eq_zero 0 le_rfl] at h0
   exact _root_.max_le (by linarith [h.sub_le x]) (by linarith [h.nonneg x])
 
+theorem deriv2_eq_zero_of_nonpos (h : IsYamadaFunction φ b ε) {x : ℝ} (hx : x ≤ 0) :
+    deriv (deriv φ) x = 0 := by
+  obtain ⟨a, ha, h1⟩ := h.deriv2_eq_zero
+  exact h1 x fun h2 ↦ (ha.trans_le h2.1).not_ge hx
+
 theorem continuous_deriv2 (h : IsYamadaFunction φ b ε) : Continuous (deriv (deriv φ)) :=
   (h.contDiff.deriv' : ContDiff ℝ 1 (deriv φ)).continuous_deriv le_rfl
 

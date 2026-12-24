@@ -1825,3 +1825,5 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableFrame
 public import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket
 public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
 public import MathFinLib.Pricing.CovarianceMarket
+public import MathFinLib.Probability.Analysis.YamadaFunction
+public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
