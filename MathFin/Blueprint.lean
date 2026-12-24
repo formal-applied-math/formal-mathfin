@@ -1248,8 +1248,8 @@ attribute [blueprint "thm:static-parity"
   (statement := /-- Two contracts are statically equivalent, $a \approx b$, when they have the same
   present value along every scenario under every discount function. Statically equivalent
   contracts have the same value under every measure, deflator and model, with no hypothesis,
-  hence the same price in every market (`Market.price_eq_of_equiv`). The static parities are
-  equivalences: a call is a put plus a forward, and an asset-or-nothing call less $K$
+  hence the same price in every market (`Market.price_eq_of_equiv`). The static parities hold up
+  to static equivalence: a call is a put plus a forward, and an asset-or-nothing call less $K$
   cash-or-nothing calls; a box spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out
   together are the vanilla; a cap less a floor is a schedule of swaplets. -/)]
   MathFin.Contracts.Contract.value_eq_of_equiv

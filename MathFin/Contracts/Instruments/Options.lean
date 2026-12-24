@@ -26,11 +26,13 @@ The capped call is *defined* by composition, as a long call at `K₁` and a shor
 `cappedCall_payoff_eq` is what earns it the name: for `K₁ ≤ K₂` it pays
 `min(max(S − K₁, 0), K₂ − K₁)` (`MathFin.cappedCall_eq_bull_spread`).
 
-The static parities are statically equivalent contracts (`a ≈ b`, `Contract.setoid`): the call is a
-put plus a forward, and an asset-or-nothing call less `K` cash-or-nothing calls; a gap call is an
+The static parities are static equivalences (`a ≈ b`, `Contract.setoid`): the call is a put plus
+a forward, and an asset-or-nothing call less `K` cash-or-nothing calls; a gap call is an
 asset-or-nothing call less `K₁` cash-or-nothing calls; the box spread is `K₂ − K₁` zero-coupon
-bonds; the knock-in and the knock-out together are the vanilla. So each contract has the value
-of its equivalent in every model (`Contract.value_eq_of_equiv`); splitting that value over the
+bonds; the knock-in and the knock-out together are the vanilla. The call and the box spread are
+stated as identities in the module of classes (`mk_europeanCall`, `mk_boxSpread`); the others are
+stated as equivalences. So each contract has the value of its equivalent in every model
+(`Contract.value_eq_of_equiv`, `Contract.value_eq_add_of_mk_eq`); splitting that value over the
 legs needs only their integrability (`Pricing/Parity.lean`).
 
 ## Main definitions

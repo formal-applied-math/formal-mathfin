@@ -3731,7 +3731,7 @@
   "A contract says what is paid and when, built from payoffs by combination.",
   "name": "MathFin.Contracts.Contract",
   "module": "MathFin.Contracts.Core",
-  "line": 194,
+  "line": 195,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:contract",
@@ -5055,7 +5055,7 @@
  {"uses": ["def:contract", "def:contract-value"],
   "title": "Static parity",
   "text":
-  "Two contracts are statically equivalent, $a \\approx b$, when they have the same\n  present value along every scenario under every discount function. Statically equivalent\n  contracts have the same value under every measure, deflator and model, with no hypothesis,\n  hence the same price in every market (`Market.price_eq_of_equiv`). The static parities are\n  equivalences: a call is a put plus a forward, and an asset-or-nothing call less $K$\n  cash-or-nothing calls; a box spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out\n  together are the vanilla; a cap less a floor is a schedule of swaplets.",
+  "Two contracts are statically equivalent, $a \\approx b$, when they have the same\n  present value along every scenario under every discount function. Statically equivalent\n  contracts have the same value under every measure, deflator and model, with no hypothesis,\n  hence the same price in every market (`Market.price_eq_of_equiv`). The static parities hold up\n  to static equivalence: a call is a put plus a forward, and an asset-or-nothing call less $K$\n  cash-or-nothing calls; a box spread is $K_2 - K_1$ zero-coupon bonds; a knock-in and a knock-out\n  together are the vanilla; a cap less a floor is a schedule of swaplets.",
   "name": "MathFin.Contracts.Contract.value_eq_of_equiv",
   "module": "MathFin.Pricing.Value",
   "line": 412,

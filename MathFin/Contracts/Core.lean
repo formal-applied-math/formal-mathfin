@@ -66,8 +66,9 @@ with these constructors (spec §2.3, amendment of 2026-11-27).
   an injective linear map into the functions of discount and scenario.
 * `Contract.setoid`: **static equivalence**, `a ≈ b` when the two contracts have the same present
   value along every scenario under every discount function. The static parities of option theory
-  (put–call, the box spread, knock-in plus knock-out) are equivalences, and `Pricing/Value.lean`
-  turns each into an equality of values in every model (`Contract.value_eq_of_equiv`).
+  (put–call, the box spread, knock-in plus knock-out) hold up to static equivalence, and
+  `Pricing/Value.lean` turns each into an equality of values in every model
+  (`Contract.value_eq_of_equiv`, `Contract.value_eq_add_of_mk_eq`).
 
 ## Main results
 
@@ -274,9 +275,10 @@ theorem Contract.pathPV_const (a : ℝ) (s : Scenario ι) (c : Contract ι) :
 every scenario under every discount function, so that however the future turns out and however it
 is discounted, holding one is holding the other. It needs no model: equivalent contracts have the
 same value under every measure, deflator and model (`Contract.value_eq_of_equiv`), hence the same
-price in every market (`Market.price_eq_of_equiv`). The static parities are equivalences. The
-discount ranges over every function, not only positive decreasing curves: that is stronger than
-the equivalence a no-arbitrage argument needs, and every parity here holds at that strength. -/
+price in every market (`Market.price_eq_of_equiv`). The static parities are instances of this
+equivalence. The discount ranges over every function, not only positive decreasing curves: that
+is stronger than the equivalence a no-arbitrage argument needs, and every parity here holds at
+that strength. -/
 instance Contract.setoid : Setoid (Contract ι) where
   r a b := ∀ D s, a.pathPV D s = b.pathPV D s
   iseqv := ⟨fun _ _ _ ↦ rfl, fun h D s ↦ (h D s).symm, fun h h' D s ↦ (h D s).trans (h' D s)⟩
@@ -337,8 +339,9 @@ theorem mk_both (a b : Contract ι) : mk (a.both b) = mk a + mk b := rfl
 theorem mk_scale (r : ℝ) (a : Contract ι) : mk (a.scale r) = r • mk a := rfl
 
 /-- The present value of a class along every scenario under every discount function: the private
-machinery behind the module instances and `pvₗ`. An exported data body may not cite a private
-name, so the function itself is inlined into the three exported bodies below. -/
+machinery behind the module instances and `pvₗ`. An exported definition may not name a private
+declaration in its term, so the function is written out in the three exported bodies below, and
+their proofs cite the private lemmas through `by exact`. -/
 private noncomputable def pv : Static ι → (ℝ≥0 → ℝ) → Scenario ι → ℝ :=
   Quotient.lift (fun c D s ↦ c.pathPV D s) fun _ _ h ↦ funext fun D ↦ funext fun s ↦ h D s
 
