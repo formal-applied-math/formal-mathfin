@@ -28,9 +28,9 @@ is the rule on the open set `x ≠ 0`.
 
 The rules for `f(X)` ask that the filtration contain the null sets at time zero, because `f(X)` must
 have coefficients that are predictable and integrable on every path. Linear combinations and the
-uniqueness of the coefficients do not need it. `hasItoDifferential_iff_itoContinuousMod` is about a filtration
-without the null sets and the `L²` integral. The Brownian paths are continuous throughout. Itô's
-formula is proved once, for a function of time and of the processes
+uniqueness of the coefficients do not need it. `hasItoDifferential_iff_itoContinuousMod` is about a
+filtration without the null sets and the `L²` integral. The Brownian paths are continuous
+throughout. Itô's formula is proved once, for a function of time and of the processes
 (`HasItoDifferential.comp_time_of_isOpen`); a function of the processes alone is the case without a
 derivative in time.
 
@@ -51,6 +51,7 @@ derivative in time.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
 * `HasItoDifferential.drift_add_brownian`: Brownian motion with drift.
+* `HasItoDifferential.exp_driftPath`: the exponential of a time integral, a bank account.
 * `HasItoDifferential.unique`: uniqueness of the coefficients.
 * `HasItoDifferential.ae_forall_eq`: the equation, with any versions of the coefficients.
 * `HasItoDifferential.of_forall_lt`: from `[0, S]` for all `S < T` to `[0, T]`.
@@ -726,6 +727,25 @@ theorem comp_scalar (hX : HasItoDifferential hB T X a σ) {V : Set ℝ} (hV : Is
     refine (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_
     simp only [Function.comp_def, Finset.univ_unique, Finset.sum_singleton,
       PUnit.default_eq_unit, h1 (fun _ ↦ X s ω) (h s hs.2)]
+
+/-- **The exponential of a time integral.** For a rate `ρ` that is integrable in time, the account
+`N_t = exp(∫₀ᵗ ρ ds)` satisfies `dN = ρ N dt`. -/
+theorem exp_driftPath (hB : IsBrownianFamily B ℱ μ) {ρ : ℝ≥0 → Ω → ℝ}
+    (hρ : PredictableMemLp ℱ μ T 1 ρ) :
+    HasItoDifferential hB T (fun t ω ↦ Real.exp (driftPath ρ t ω))
+      (fun s ω ↦ ρ s ω * Real.exp (driftPath ρ s ω)) fun _ _ _ ↦ 0 :=
+  ((of_driftPath hB hBc (x := fun _ ↦ 0) measurable_const hρ (ae_of_all _ fun _ _ _ ↦
+    (zero_add _).symm)).comp_scalar hBc h0 isOpen_univ Real.contDiff_exp.contDiffOn
+      (ae_of_all _ fun _ _ _ ↦ mem_univ _)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp [mul_comm])
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ mul_zero _
+
+/-- The bank account `e^{rt}` at a constant rate: `dN = r N dt`. -/
+theorem exp_mul (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (r : ℝ) :
+    HasItoDifferential hB T (fun t _ ↦ Real.exp (r * t)) (fun s _ ↦ r * Real.exp (r * s))
+      fun _ _ _ ↦ 0 := by
+  simpa only [driftPath_const, mul_comm _ r] using
+    exp_driftPath hBc h0 hB (PredictableMemLp.const (T := T) r)
 
 /-- **Itô's product rule.** `d(XY) = (X b + Y a + ∑ⱼ σⱼ τⱼ) dt + ∑ⱼ (X τⱼ + Y σⱼ) dBʲ`. -/
 theorem mul (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ) :

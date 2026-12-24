@@ -434,8 +434,11 @@ theorem PathwiseSquareIntegrable.mul_indicator_Ioi (hσ : PathwiseSquareIntegrab
     {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) :
     PathwiseSquareIntegrable ℱ T fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s where
   predictable := isStronglyPredictable_mul_indicator_Ioi hσ.predictable hZ
-  integrable_sq ω :=
-    (MemLp.indicator measurableSet_Ioi ((hσ.memLp ω).const_mul (Z ω))).integrable_sq
+  integrable_sq ω := by
+    have h : Integrable (fun s ↦ σ s ω ^ 2) (timeMeasure.restrict (Ioc 0 T)) := hσ.integrable_sq ω
+    refine ((h.const_mul (Z ω ^ 2)).indicator (measurableSet_Ioi (a := a))).congr
+      (ae_of_all _ fun s ↦ ?_)
+    by_cases hs : s ∈ Ioi a <;> simp [hs, mul_pow]
 
 /-- The continuous `L²` integral of a kernel times a bounded factor that is known at time `a`. -/
 private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ μ)
@@ -491,7 +494,7 @@ theorem localItoMod_mul_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
     filter_upwards [localItoMod_congr hB hBc h0 hψ (ae_of_all _ fun ω ↦
         (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦
           indicator_of_notMem (notMem_Ioi.2 (hs.2.trans ha.le)) _),
-      localItoMod_eq_zero hB hBc h0] with ω h1 h2 t ht
+      CommonIto.localItoMod_eq_zero hB hBc h0] with ω h1 h2 t ht
     rw [h1 t ht, h2 t ht, min_eq_left (ht.trans ha.le), sub_self, mul_zero]
   -- a bounded factor, at a level of the energies
   have key {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) {K : ℝ} (hK : ∀ ω, |Z ω| ≤ K) {ψ : ℝ≥0 → Ω → ℝ}
@@ -530,10 +533,11 @@ theorem localItoMod_mul_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
   have hZn (n : ℕ) : Measurable[ℱ a] fun ω ↦ clampM n (Z ω) := (measurable_clampM n).comp hZ
   have hψn (n : ℕ) := hσ.mul_indicator_Ioi (hZn n)
   have hτ (n : ℕ) : IsStop ℱ fun ω ↦ if |Z ω| ≤ n then T else a := fun r ↦ by
+    have hm : Measurable[ℱ a] fun ω ↦ if |Z ω| ≤ n then T else a :=
+      Measurable.ite (hZ (measurableSet_le continuous_abs.measurable measurable_const))
+        measurable_const measurable_const
     by_cases hr : a ≤ r
-    · exact ℱ.mono hr _ (hZ (measurableSet_le (Measurable.ite
-        (measurableSet_le continuous_abs.measurable (measurable_const (a := (n : ℝ))))
-        measurable_const measurable_const) measurable_const))
+    · exact ℱ.mono hr _ (hm measurableSet_Iic)
     · have h : {ω | (if |Z ω| ≤ n then T else a) ≤ r} = ∅ :=
         eq_empty_of_forall_notMem fun ω h ↦ hr <| by
           simp only [mem_setOf_eq] at h
