@@ -356,6 +356,9 @@ public import MathFinLib.Choice.Utility.StochasticDifferentialUtility
 -- quadratic growth: BMO martingales, existence, exponential utility under constraints
 public import MathFinLib.Probability.Martingales.ClassD
 public import MathFinLib.Probability.Martingales.BMOMartingale
+public import MathFinLib.Probability.Brownian.SDE.QuadraticEstimates
+public import MathFinLib.Probability.Brownian.SDE.QuadraticComparison
+public import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
