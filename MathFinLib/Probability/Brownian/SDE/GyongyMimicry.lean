@@ -332,7 +332,8 @@ theorem integral_comp_eq (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDe
       exact ENNReal.ofReal_le_ofReal ((hC u ω).trans (le_abs_self C))
   have key : ∫ ω, f (X s ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
       + ∫ ω, ∫ u in Ioc 0 s, generatorIntegrand X β δ f' f'' u ω ∂timeMeasure ∂μ := by
-    simpa only [setIntegral_univ] using (HasItoDifferential.setIntegral_eq (hB := hB) hBc hY
+    simpa only [setIntegral_univ, generatorIntegrand] using (HasItoDifferential.setIntegral_eq
+      (hB := hB) hBc hY
       (fun u ↦ (h2.continuous.measurable.comp (h.measurable_state u)).aestronglyMeasurable) hfX ha
       zero_le hs MeasurableSet.univ).2
   have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 s)) :=
