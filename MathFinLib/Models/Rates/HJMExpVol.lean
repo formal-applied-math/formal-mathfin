@@ -51,8 +51,8 @@ namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 ItoIntegralLocalised ItoFormulaAdapted
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
   StochasticFubini WienerByParts AdaptedDrift WienerIntegralL2
+open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
