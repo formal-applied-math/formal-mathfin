@@ -11,8 +11,8 @@ You are the Scout of the cátedra (`docs/specs/2026-11-20-catedra-design.md`, "1
 
 For each passage (paper id, page, text): is it a precise mathematical question, is it stated as
 open, what exactly is open? Drop roadmap sentences ("we conclude with open questions"). Read the
-page around it in the corpus (`cd /home/raphael/Code/mathfin-corpus && python3 -s -m
-mathfin_corpus.corpus_text search --db /home/raphael/Documents/corpus.db '<words>'`).
+page around it in the corpus (`cd /home/raphael/Code/mathfinlib-corpus && python3 -s -m
+mathfinlib_corpus.corpus_text search --db /home/raphael/Documents/corpus.db '<words>'`).
 
 ## Merge and search
 

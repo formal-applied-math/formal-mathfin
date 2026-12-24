@@ -1,6 +1,6 @@
 # Security policy
 
-MathFin is a library of machine-checked mathematics. A security concern here is either a way to
+MathFinLib is a library of machine-checked mathematics. A security concern here is either a way to
 make a false statement pass the checks, or a weakness in how the repository builds and publishes.
 
 ## Reporting a concern
@@ -19,7 +19,7 @@ normal issue for those.
 The canonical check is a plain `lake build` from the repository root, as
 [`CONTRIBUTING.md`](CONTRIBUTING.md) says. On top of it, the axiom audit
 (`python3 -m tools.verify.axiom_audit_gen --write`, which regenerates
-`MathFin/AxiomAuditGen.lean`) pins every theorem the corpus cites to `propext`,
+`MathFinLib/AxiomAuditGen.lean`) pins every theorem the corpus cites to `propext`,
 `Classical.choice` and `Quot.sound`. A theorem that shows `sorryAx` or any other axiom has a gap.
 
 The guarantee covers the Lean statements and their proofs. It does not cover the prose around
@@ -33,7 +33,7 @@ A result is only as trustworthy as what the build depends on:
 - **The Lean toolchain** is fixed by [`lean-toolchain`](lean-toolchain).
 - **Mathlib, BrownianMotion and the other Lake packages** are fixed to exact commits in
   [`lake-manifest.json`](lake-manifest.json). Changing a pin changes what is trusted.
-- **BrownianMotion contains `sorry`s of its own.** A MathFin theorem that depends on one of them
+- **BrownianMotion contains `sorry`s of its own.** A MathFinLib theorem that depends on one of them
   shows `sorryAx` in the axiom audit, which is why the audit exists.
 
 Do not rely on a result if you cannot rebuild it at the pinned revisions.
@@ -43,11 +43,9 @@ Do not rely on a result if you cannot rebuild it at the pinned revisions.
 - `hf-publish.yml` refreshes the public Hugging Face dataset and uses the repository secret
   `HF_TOKEN`, a Hugging Face write token. It runs on pushes to `main` and by manual dispatch,
   never on `pull_request`.
-- `publish-image.yml` pushes the `mathfin-verify` Docker image to GHCR with the workflow's
+- `publish-image.yml` pushes the `mathfinlib-verify` Docker image to GHCR with the workflow's
   `GITHUB_TOKEN` (`packages: write`), again on pushes to `main` and by manual dispatch. The image
   is public.
-- `hammer-retest.yml` can log in to GHCR with an optional `GHCR_TOKEN`. Without it the job pulls
-  the public image anonymously. It runs only by manual dispatch.
 - `ledger-sweep.yml`, `import-shake.yml` and `release.yml` push to the repository with the
   workflow's `GITHUB_TOKEN` (`contents: write`). The ledger sweep also runs on pull requests that
   change a pin file; on a pull request from a fork GitHub gives that token read access only, so it

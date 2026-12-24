@@ -26,8 +26,8 @@ HEAD^2`` after the merge commit takes it back by hash.
 
 Install (per clone, since git config is not versioned)::
 
-    git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
-    git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
+    git config merge.mathfinlib-ledger.name "semantic merge for verification_ledger.json"
+    git config merge.mathfinlib-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 
 ``.gitattributes`` already routes the file here. Without the config git falls
 back to the default text merge — which is why ``tests/test_ledger.py`` remains

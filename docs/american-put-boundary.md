@@ -1,6 +1,6 @@
 # Convexity of the American put exercise boundary
 
-Reference page for the American put results in `MathFin/Models/BlackScholes/American/`. In the
+Reference page for the American put results in `MathFinLib/Models/BlackScholes/American/`. In the
 constant-parameter Black–Scholes model, with strike `K > 0`, risk-free rate `r > 0`, volatility
 `σ > 0` and dividend yield `0 ≤ q ≤ r`, the early-exercise boundary of the American put is convex in
 the time to expiry `τ > 0`, in two forms: its logarithm is convex, and the boundary itself is
@@ -20,8 +20,8 @@ axis fails near expiry. The statements below include both endpoints `q = 0` and 
 
 ## Statements
 
-Import `MathFin.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity`. The declarations
-are in the namespace `MathFin.BlackScholes.AmericanPut.Stopping`, and each has exactly the
+Import `MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PhysicalBoundaryConvexity`. The declarations
+are in the namespace `MathFinLib.BlackScholes.AmericanPut.Stopping`, and each has exactly the
 hypotheses `0 < K`, `0 < r`, `0 ≤ q`, `q ≤ r`, `0 < σ`.
 
 ```lean
@@ -35,6 +35,9 @@ theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
     StrictConvexOn ℝ (Ioi 0)
       (fun τ : ℝ => brownianUsualExerciseBoundary K r q σ τ.toNNReal)
 ```
+
+The boundary is analytic in positive time, and `deriv_deriv_brownianUsualExerciseBoundary_pos`
+(`Hypertranscendence/Boundary/DividendSolution.lean`) gives `0 < B''(τ)` under the same hypotheses.
 
 `τ.toNNReal` makes the function total; the domain is strictly positive real time, where the
 conversion does not change time. Corpus entries: `mf-american-put-log-boundary-convex` and
@@ -50,7 +53,7 @@ threshold, by clipping on the exceptional null set.
 
 ## Definitions: which boundary is convex
 
-The files below are under `MathFin/Models/BlackScholes/American/Stopping/`, in the subfolder
+The files below are under `MathFinLib/Models/BlackScholes/American/Stopping/`, in the subfolder
 for their role. The folders form a chain: a module imports from its own folder or an earlier one
 (`layers.FOLDER_ORDERS`, checked by `tests/test_architecture.py`).
 
@@ -74,7 +77,10 @@ for their role. The folders form a chain: a module imports from its own folder o
 12. `Optimality/`: optimality of the first-contact rule, the mean-value property of the price and
     its smooth test functions.
 13. `Regularity/`: regularity of the canonical price and of its exercise boundary (smooth fit,
-    continuity, expiry behaviour, convexity).
+    continuity, expiry behaviour, convexity), and the rate at which waiting costs value.
+
+`PremiumIntegral.lean`, beside the folders, uses that rate for the early-exercise premium as an
+integral over the exercise region and for the integral equation of the boundary.
 
 The folders of `Boundary/` are likewise a chain: `Problem/` (the contract with a continuous
 exercise boundary), `Obstacle/` (obstacle comparison and the near-expiry barrier), `Monotonicity/`
@@ -83,10 +89,10 @@ exercise boundary), `Obstacle/` (obstacle comparison and the near-expiry barrier
 runs `Parametrisation/`, `Certificate/`, `Durrleman/`, `SigmaZero/`, `Market/`.
 The general parabolic toolkit the proofs
 use (the maximum principle, the terminal Hopf lemma, the three-point bound, positivity
-propagation, convexity from line intervals) lives in `MathFin/Probability/Analysis/Parabolic/`.
+propagation, convexity from line intervals) lives in `MathFinLib/Probability/Analysis/Parabolic/`.
 
 * `Value/Reward.lean` and `Value/AmericanValue.lean`, with the stopping rules of
-  `MathFin/Probability/Martingales/StoppingRule.lean`, define the value `americanPutValue` as a
+  `MathFinLib/Probability/Martingales/StoppingRule.lean`, define the value `americanPutValue` as a
   supremum of expected discounted put payoffs over all stopping times of the filtration bounded by
   the horizon. The stock is geometric Brownian motion with drift `r − q` and volatility `σ`, and
   discounting uses `r`. No exercise grid replaces the supremum.
@@ -125,8 +131,8 @@ exponential gives strict convexity of `B`.
 
 ## Analyticity and hypertranscendence
 
-Import `MathFin.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement` (namespace
-`MathFin.BlackScholes.AmericanPut.Hyper`). With only the hypotheses `0 < K`, `0 < r`, `0 ≤ q` and
+Import `MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement` (namespace
+`MathFinLib.BlackScholes.AmericanPut.Hyper`). With only the hypotheses `0 < K`, `0 < r`, `0 ≤ q` and
 `0 < σ`, so with no upper bound on the dividend yield,
 `brownianUsualExerciseBoundary_hypertranscendental` proves three things about the same boundary
 `B(τ) = brownianUsualExerciseBoundary K r q σ τ.toNNReal` as above:
@@ -165,7 +171,7 @@ In the market interpretation, the traded stock reinvests dividends. The put payo
 the ex-dividend spot by multiplying the traded stock by `exp (-q * t)`. The completed Brownian
 measure is a pricing measure for that market, and the market's American price equals the
 stopping value. The market boundary therefore satisfies the same theorem.
-[`Boundary/MarketStatement.lean`](../MathFin/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean)
+[`Boundary/MarketStatement.lean`](../MathFinLib/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean)
 
 The first spectral singularity and its large-time expansion have antecedents in
 [Hedenmalm's analysis](https://doi.org/10.1016/j.jmaa.2005.03.082). The full proof and formal
@@ -207,7 +213,7 @@ The classical boundary-geometry results use `Boundary.DividendPutSolution`. For
 `0 ≤ h ≤ k` and `0 < k`, `canonicalPrice_dividendPutSolution` combines the continuous
 contract of the stopping value with positive-time analyticity of its log boundary,
 as proposed by Robert Martin in the
-[port review](https://github.com/formal-applied-math/formal-mathfin/issues/796).
+[port review](https://github.com/formal-applied-math/mathfinlib/issues/796).
 `normalizedExistence` gives the canonical zero-dividend witness. The expiry-continuity
 condition in the classical contract retains the dividend restriction. The stationary cap
 comparison and the hypertranscendence theorem use `0 ≤ h`.
@@ -221,13 +227,12 @@ time. That monotonicity is proved by the classical comparison
 (`canonicalPrice_monotone_time`). The identification theorem in `Stopping/Classical/ClassicalBridge.lean`
 states what is needed to transfer a curvature result from another classical price to the
 Brownian stopping value. The hypertranscendence theorem follows the stopping construction
-directly. The landmark entry in [`landmarks.toml`](landmarks.toml) separately records the
-verification principle `value_eq_of_attained`, with a supermartingale hypothesis.
+directly.
 
 ## Verification
 
-`lake build` is the canonical check. The generated axiom audit (`MathFin/AxiomAuditGen.lean`) and
-`MathFin/AxiomAudit.lean` pin the axioms of `brownianUsualLogBoundary_convexOn`,
+`lake build` is the canonical check. The generated axiom audit (`MathFinLib/AxiomAuditGen.lean`) and
+`MathFinLib/AxiomAudit.lean` pin the axioms of `brownianUsualLogBoundary_convexOn`,
 `brownianUsualStockBoundary_strictConvexOn`, `aeAmericanPutValue_eq` and
 `aeExerciseThreshold_eq` to `[propext, Classical.choice, Quot.sound]`. Some BrownianMotion modules
 carry `sorry` warnings; none is a dependency of these four theorems. This is an axiom audit, not a
@@ -241,7 +246,7 @@ entries are tracked by the verification ledger.
 Ported from Robert Martin's
 [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity), Apache-2.0, with the
 manuscript *Log-convexity of the exercise boundary of an American put option*; the modules carry
-his name in their headers. The author reports that the proof and formalization were substantially
+Martin's name in their headers. The author reports that the proof and formalization were substantially
 AI-assisted (ChatGPT-6 Pro (Astra) for the proof, Fable 5.1 for checking, gpt-6-astra-high in
 Codex for the Lean). Those reports are provenance, not independent review or verification
 evidence. See [`sources.md`](sources.md).

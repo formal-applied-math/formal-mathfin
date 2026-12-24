@@ -111,7 +111,7 @@ breadth at this stage, and what the concrete next round would look like.
 > the Itô-integral CLM isometry (`itoIntegralCLMT`) and simple-integrand density, so what remains is the
 > **σ-realization** `processToLp_of_bdd_adapted_cont` (a bounded adapted *continuous* integrand as an `L²`
 > predictable class) plus an `L²→L¹` density-convergence step — its own focused effort (brick α4, see
-> `docs/plans/2026-07-06-girsanov-track-alpha.md`).
+> `docs/archive/2026-07-06-girsanov-track-alpha.md`).
 
 > **Update (2026-07-10) — bounded PREDICTABLE θ CLOSED (Girsanov Rung 1, corpus 319).** The Girsanov
 > ladder extends one more rung: `Foundations/GirsanovPredictableTheta.Btheta_isQBrownianMotion_predictable_of_bdd`
@@ -143,7 +143,7 @@ breadth at this stage, and what the concrete next round would look like.
 > application of `isQBrownianMotion_of_expMartingale`. This is the culmination of the constant → simple →
 > continuous-adapted arc. **What now stays `reduced_core` is only the strictly more general `L²`/progressive-θ
 > under Novikov (unbounded, merely progressively measurable), at `sc-thm-9.1.8`.** See
-> `docs/plans/2026-07-06-girsanov-track-alpha.md` (Track-α COMPLETE).
+> `docs/archive/2026-07-06-girsanov-track-alpha.md` (Track-α COMPLETE).
 
 > **Update (2026-07-07) — finance-delivery breadth: the Vasicek affine bond price + the T-forward measure
 > (corpus 315 → 317, [#46](https://github.com/formal-applied-math/formal-mathfin/issues/46)).** A pause on the
@@ -602,7 +602,7 @@ the project now contains the most thoroughly formalized treatment of static vani
 ## the leaps (2026-05-23) — beyond the static world
 
 three "big leaps" pushed past the static ceiling. full narrative in
-[`leaps.md`](../leaps.md); per-theorem audit in [`coverage.md`](../coverage.md).
+`leaps.md` (in git history); per-theorem audit in [`coverage.md`](../coverage.md).
 
 - **leap 1 — static Girsanov.** the risk-neutral measure is now *derived* from
   the physical measure via an Esscher density (`GaussianGirsanov.lean`,

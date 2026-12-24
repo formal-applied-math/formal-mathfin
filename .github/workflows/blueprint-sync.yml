@@ -11,6 +11,12 @@ name: blueprint-sync
 on:
   issues:
     types: [opened, edited, reopened, closed, labeled, unlabeled]
+  # A merge that moves a node changes the labels of the issues naming it.
+  push:
+    branches: [main]
+    paths:
+      - docs/blueprint_nodes.json
+      - docs/blueprint_frontier.toml
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
@@ -21,7 +27,8 @@ permissions:
 
 concurrency:
   group: blueprint-sync-${{ github.event.issue.number || 'all' }}
-  cancel-in-progress: true
+  # One edit can fire two events. A cancelled run would mark main's commit as failed.
+  cancel-in-progress: false
 
 jobs:
   check:
