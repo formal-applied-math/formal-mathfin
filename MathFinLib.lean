@@ -1611,6 +1611,8 @@ public import MathFinLib.Choice.Utility.UtilityDualityOptimisers
 public import MathFinLib.Choice.Utility.MarketUtilityDuality
 -- robust utility maximisation by duality (Schied-Wu)
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
+public import MathFinLib.Choice.Utility.RobustUtilityMinimax
+public import MathFinLib.Choice.Utility.RobustMarketUtility
 -- QRM bridges: equicorrelation, Gaussian VaR/ES-optimal = Markowitz portfolios, the HHI
 -- systematic floor, and the square-root-of-time rule for GBM losses
 public import MathFinLib.Choice.Portfolio.Equicorrelation
