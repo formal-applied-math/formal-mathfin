@@ -148,7 +148,7 @@ private lemma counting_eq {ω : Ω} (hω : ω ∈ N.finiteJumps A) (t : ℝ≥0)
 
 private lemma compensatedProcess_eq {ω : Ω} (hω : ω ∈ N.finiteJumps A) (t : ℝ≥0) :
     N.compensatedProcess A t ω = N.counting A t ω - (ν A).toReal * t := by
-  rw [compensatedProcess, compensated, referenceIntensity_box_toReal le_rfl t.2, counting_eq hω]
+  rw [compensatedProcess, compensated, referenceIntensity_box_toReal le_rfl t.coe_nonneg, counting_eq hω]
   ring
 
 /-- The count of the jumps up to `t` with a mark in `A` is known at the time `t`. -/
@@ -248,7 +248,7 @@ private lemma setIntegral_referenceIntensity {H : ℝ≥0 × Ω → ℝ} (hA : M
     ENNReal.toReal_ofReal hc, smul_eq_mul, h0.pathMeasure_eq_timeMeasureT t fun _ ↦ rfl]
   · rfl
   · rw [← ENNReal.ofReal_toReal (referenceIntensity_box_ne_top (s := 0) (t := t) hν),
-      referenceIntensity_box_toReal le_rfl t.2, sub_zero, mul_comm]
+      referenceIntensity_box_toReal le_rfl t.coe_nonneg, sub_zero, mul_comm]
     rfl
 
 /-- **The stochastic integral against the compensated process, jump by jump.** Let `ν A` be finite
@@ -265,9 +265,11 @@ theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
   have h0 := isCadlagIncreasing_time (𝓕 := 𝓕)
   have hC := isCadlagIncreasing_counting h𝓕 hA hν
   have hV := isCadlagFiniteVariation_counting_sub h𝓕 hA hν
-  have hI := (isIntegralOperator_stochInt
-    (exists_isIntegralOperator_compensatedProcess h𝓕 hA hν)).iff_of_sub_zero.2
-      ((ae_counting_sub_eq hA hν).mono fun ω hω t ↦ by rw [hω, hω])
+  have hI : IsIntegralOperator 𝓕 P (N.counting A - (ν A).toReal • fun (t : ℝ≥0) _ ↦ (t : ℝ))
+      (stochInt 𝓕 P (N.compensatedProcess A)) :=
+    (isIntegralOperator_stochInt
+      (exists_isIntegralOperator_compensatedProcess h𝓕 hA hν)).iff_of_sub_zero.2
+        ((ae_counting_sub_eq hA hν).mono fun ω hω t ↦ by rw [hω, hω])
   filter_upwards [hI.ae_eq_stieltjes hV hH hb, hb.ae_isPathBounded, ae_mem_finiteJumps hA hν]
     with ω h1 h2 hω t
   have hHω : StronglyMeasurable fun s ↦ H (s, ω) :=
@@ -348,11 +350,10 @@ private lemma integrableOn_boxIntegral {T : ℝ≥0} {ω : Ω} {m : Measure (ℝ
   have hfin : m (Ioc (0 : ℝ) T ×ˢ A) ≠ ⊤ := by
     rcases hm with rfl | rfl
     exacts [hω, referenceIntensity_box_ne_top hν]
-  have : IsFiniteMeasure (m.restrict (Ioc (0 : ℝ) T ×ˢ A)) :=
-    ⟨by rw [Measure.restrict_apply_univ]; exact hfin.lt_top⟩
   have hφ : Measurable fun z : ℝ × E ↦ (z.1.toNNReal, ω) :=
     measurable_fst.real_toNNReal.prodMk measurable_const
-  exact .of_bound ((hH.mono 𝓕.predictable_le_prod).comp_measurable hφ).aestronglyMeasurable c
+  exact .of_bound hfin.lt_top
+    ((hH.mono 𝓕.predictable_le_prod).comp_measurable hφ).aestronglyMeasurable c
     (.of_forall fun z ↦ hc _)
 
 private lemma boxIntegral_add_smul {T : ℝ≥0} {ω : Ω} (hω : N.N ω (Ioc (0 : ℝ) T ×ˢ A) ≠ ⊤)
