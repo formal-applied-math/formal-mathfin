@@ -351,7 +351,7 @@ theorem exists_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) {μ : ι
     (hμ : μ i ≠ μ j) (m : ℝ) :
     ∃ w : ι → ℝ, ∑ k, w k = 1 ∧ w ⬝ᵥ μ = m ∧ ∃ l₁ l₂ : ℝ, ∀ k, (Sg *ᵥ w) k = l₁ + l₂ * μ k := by
   have hsurj (u : ι → ℝ) : ∃ v, Sg *ᵥ v = u :=
-    LinearMap.injective_iff_surjective.1 (f := Sg.mulVecLin) hSg.mulVec_injective u
+    (LinearMap.injective_iff_surjective (f := Sg.mulVecLin)).1 hSg.mulVec_injective u
   have hpos (v : ι → ℝ) (hv : Sg *ᵥ v ≠ 0) : 0 < v ⬝ᵥ (Sg *ᵥ v) := by
     simpa only [star_trivial] using
       hSg.dotProduct_mulVec_pos (x := v) fun h ↦ hv (by rw [h, mulVec_zero])

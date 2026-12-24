@@ -266,7 +266,8 @@ theorem norm_stoppedIndicator_hittingAfter_le {Ω ι E : Type*}
     · rw [← h0]
       exact (not_le.1 fun hn ↦ (show ⊥ < τ ω from h).not_ge (hittingAfter_le_of_mem bot_le hn)).le
     · exact mem_of_le_hittingAfter (K := {x | ‖x‖ ≤ c})
-        (isClosed_le continuous_norm continuous_const) (fun x hx ↦ (not_le.1 hx).le) (hc ω) h0 hu
+        (isClosed_le continuous_norm continuous_const)
+        (fun x (hx : ¬c ≤ ‖x‖) ↦ show ‖x‖ ≤ c from (not_le.1 hx).le) (hc ω) h0 hu
   · rw [indicator_of_notMem h, norm_zero]
     exact hc₀
 
