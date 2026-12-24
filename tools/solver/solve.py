@@ -21,13 +21,11 @@ from tools.verify.decl_diff import diff
 from tools.verify.decl_index import DeclIndex
 from tools.verify.mathfinlib_index import strip_comments
 from . import client, pick, slot, verifier, workspace
-from .verifier import FRONTIER, MAINTAINER, Rejected
+from .records import CACHES, FRONTIER, LETTERS, MAINTAINER, OWN, derived
+from .verifier import Rejected
 
 HERE = Path(__file__).resolve().parent
 ENDINGS = ("ready", "partial", "blocked")
-LETTERS = ("REPORT.md", "PULL.md")
-OWN = {".git", ".lake", *LETTERS, "scratch"}  # in the checkout, not in the change
-CACHES = {"__pycache__", ".pytest_cache"}
 MODEL = "claude-sonnet-5-6"
 CHECKS, READINGS = 8, 3
 HANDOVER = 1.5  # USD kept back, so that a session that runs out still says where it stands
@@ -201,7 +199,7 @@ def collect(root: Path, state: dict, out: Path) -> tuple[list[str], bytes]:
         shutil.copytree(root / "src", mine, symlinks=True, ignore=lambda p, names: [
             n for n in names if n in CACHES or Path(p) == root / "src" and n in OWN])
         workspace.files(mine)  # refuses a link before anything is written through it
-        for path in filter(verifier.derived, workspace.files(clean)):
+        for path in filter(derived, workspace.files(clean)):
             shutil.copyfile(clean / path, mine / path)
         files, patch = workspace.difference(clean, mine)
         workspace.write(out / "source.patch", patch)
