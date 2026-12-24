@@ -677,6 +677,7 @@ public import MathFinLib.Pricing.FTAP.DensityPasting
 public import MathFinLib.Pricing.FTAP.TikhonovPotential
 public import MathFinLib.Pricing.FTAP.ConditionalFibre
 public import MathFinLib.Pricing.FTAP.ConditionalOnePeriod
+public import MathFinLib.Pricing.FTAP.OnePeriodDrift
 public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 public import MathFinLib.Pricing.FTAP.PredictableHedge
 public import MathFinLib.Pricing.FTAP.GeneralAttainability
