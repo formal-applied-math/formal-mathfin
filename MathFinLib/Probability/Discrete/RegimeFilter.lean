@@ -139,18 +139,6 @@ private lemma measurableSet_joint (y : ℕ → β) (n : ℕ) (s : ι) :
   (measurableSet_observed y n).inter
     ((measurable_fst.comp (measurable_pi_apply n)) (measurableSet_singleton s))
 
-omit [MeasurableSingletonClass β] in
-/-- The joint probabilities of the regime and an event sum to the probability of the event. -/
-private lemma sum_joint [Fintype ι] (μ : Measure (ℕ → ι × β)) (n : ℕ) {A : Set (ℕ → ι × β)}
-    (hA : MeasurableSet A) : ∑ s, μ (A ∩ {ω | (ω n).1 = s}) = μ A := by
-  have hX : Measurable fun ω : ℕ → ι × β ↦ (ω n).1 := measurable_fst.comp (measurable_pi_apply n)
-  have hd : (↑(univ : Finset ι) : Set ι).PairwiseDisjoint fun s ↦ A ∩ {ω | (ω n).1 = s} :=
-    fun s _ s' _ hne ↦ Set.disjoint_left.2 fun ω h h' ↦ hne (h.2.symm.trans h'.2)
-  rw [← measure_biUnion_finset hd fun s _ ↦ hA.inter (hX (measurableSet_singleton s))]
-  congr 1
-  ext ω
-  simp
-
 variable [Countable β]
 
 /-- The law on trajectories of the regimes and the observations: the regime starts with law `init`
@@ -172,6 +160,14 @@ private lemma pathLaw_zero [Countable ι] (s : ι) :
   rw [h, pathLaw, markovPathMeasure_cylinder_zero, emissionLaw_apply]
 
 variable [Fintype ι]
+
+/-- The joint probabilities of the regime and an event sum to the probability of the event. -/
+private lemma sum_joint (n : ℕ) {A : Set (ℕ → ι × β)} (hA : MeasurableSet A) :
+    ∑ s, pathLaw init P L (A ∩ {ω | (ω n).1 = s}) = pathLaw init P L A := by
+  have h := sum_measure_preimage_singleton (μ := (pathLaw init P L).restrict A) univ
+    (f := fun ω : ℕ → ι × β ↦ (ω n).1) fun s _ ↦
+      (measurable_fst.comp (measurable_pi_apply n)) (measurableSet_singleton s)
+  simpa [Measure.restrict_apply' hA, Set.inter_comm A, Set.preimage] using h
 
 /-- The observations up to time `n`, followed by the pair `(s, b)`: the regime moves from its
 position at time `n` to `s`, and `s` emits `b`. This is the Markov property at time `n`. -/
@@ -227,7 +223,7 @@ private lemma posterior_eq_div (n : ℕ) (s : ι) :
       / pathLaw init P L (observed y n) := by
   induction n generalizing s with
   | zero =>
-    rw [← sum_joint _ 0 (measurableSet_observed y 0)]
+    rw [← sum_joint init P L 0 (measurableSet_observed y 0)]
     simp only [posterior, update, pathLaw_zero]
   | succ n ih =>
     have hJ (u : ι) : posterior init P L y n u = _ := ih u
@@ -236,7 +232,7 @@ private lemma posterior_eq_div (n : ℕ) (s : ι) :
           * (pathLaw init P L (observed y n))⁻¹ := by
       rw [funext hJ, predict_div, div_eq_mul_inv, mul_right_comm, pathLaw_succ]
     simp only [posterior, update, hc, ← sum_mul]
-    rw [sum_joint _ (n + 1) (measurableSet_observed y (n + 1))]
+    rw [sum_joint init P L (n + 1) (measurableSet_observed y (n + 1))]
     rcases eq_or_ne (pathLaw init P L (observed y n)) 0 with h0 | h0
     · have h1 : pathLaw init P L (observed y (n + 1) ∩ {ω | (ω (n + 1)).1 = s}) = 0 :=
         measure_mono_null (t := observed y n) (fun ω hω k hk ↦ hω.1 k (Nat.le_succ_of_le hk)) h0
@@ -255,7 +251,8 @@ theorem posterior_eq_cond (n : ℕ) (s : ι) :
 theorem sum_posterior {n : ℕ} (h : pathLaw init P L (observed y n) ≠ 0) :
     ∑ s, posterior init P L y n s = 1 := by
   simp only [posterior_eq_div, div_eq_mul_inv, ← sum_mul]
-  rw [sum_joint _ n (measurableSet_observed y n), ENNReal.mul_inv_cancel h (measure_ne_top _ _)]
+  rw [sum_joint init P L n (measurableSet_observed y n),
+    ENNReal.mul_inv_cancel h (measure_ne_top _ _)]
 
 /-- **The forecast of the filter.** Given the observations up to time `n`, the next observation
 follows the mixture of the laws `L s`, weighted by the predicted probabilities of the regimes. -/
@@ -275,7 +272,7 @@ theorem cond_next_observation (n : ℕ) (b : β) :
     rw [he, pathLaw_next, funext (posterior_eq_div init P L y n), predict_div, div_eq_mul_inv,
       mul_right_comm, mul_comm, predict]
   rw [cond_apply (measurableSet_observed y n), sum_congr rfl fun s _ ↦ h s, ← mul_sum,
-    sum_joint _ (n + 1) ((measurableSet_observed y n).inter hb)]
+    sum_joint init P L (n + 1) ((measurableSet_observed y n).inter hb)]
 
 end Law
 
