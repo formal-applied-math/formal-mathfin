@@ -355,6 +355,16 @@ such markets asked for one at every real yield.
 | `price_family_eq_bondPriceDisc` | `price_family_eventuallyEq_bondPriceDisc`, near a yield `y > -1`. |
 | `sum_deriv_keyRate_eq_deriv_price`, `hasDerivAt_price_yield`, `hasDerivAt_deriv_price_yield` | Same names, with `0 < 1 + y` in the hypotheses. `exists_yieldFamily` gives such a family. |
 
+### The heat kernel
+
+There is one heat kernel, in `Probability.Gaussian.GaussianKernel`: the Gaussian density on a
+Euclidean space of any dimension.
+
+| Earlier API | Current API |
+|---|---|
+| `FeynmanKacHeatEquation.heatKernel` | `heatKernel`. On the line `heatKernel_real` is the earlier formula: use `simp only [heatKernel_real]` in place of `unfold heatKernel`. |
+| `FeynmanKacHeatEquation.heatKernel_nonneg`, `integrable_heatKernel`, `continuous_heatKernel` | `heatKernel_nonneg`, `integrable_heatKernel`, `continuous_heatKernel` |
+
 ### Gaussian value-at-risk and expected shortfall
 
 `Risk/Gaussian.lean` keeps the closed forms `gaussianVaR` and `gaussianCVaR`. Its statements about the

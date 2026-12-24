@@ -174,7 +174,7 @@ infinitesimal generator: Itô's formula gives the Kolmogorov backward equation, 
 identifies the expectation with its solution. In the library the constant-coefficient case is
 proved through the heat kernel.
 
-* Root: `heatKernel` and its derivative lemmas
+* Root: `heatKernel` (`Probability/Gaussian/GaussianKernel.lean`) and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
 * Where it works: `bsCallFormula_satisfies_bs_pde_via_feynmanKac`
   (`Models/BlackScholes/PDEFromFeynmanKac.lean`), the Black–Scholes price satisfies the
