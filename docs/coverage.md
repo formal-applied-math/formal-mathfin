@@ -487,7 +487,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### The normalized price is a mean plus a covariance (2026-12-25)
 
 One `full` entry, `mf-market-pricing-kernel-covariance`, in
-`MathFinLib/Choice/Portfolio/MarketSDF.lean` (corpus counts 1546 to 1547, full 1507 to 1508). The
+`MathFinLib/Choice/Portfolio/MarketSDF.lean` (corpus counts 1548 to 1549, full 1509 to 1510). The
 kernel is `Market.sdf Q T`, the density of `Q` against `P` on the events known at `T` times the
 deflator `N 0 / N T`. For a payoff `X` known at `T`, with `X` and the kernel square integrable
 under `P`, `IsPricingMeasure.price_eq_expectation_add_cov` proves
@@ -920,6 +920,32 @@ Worked examples: [DriftAndNoise](../MathFinLibExamples/Applications/DriftAndNois
 [LimitsOfPortfolios](../MathFinLibExamples/Applications/LimitsOfPortfolios.lean),
 [ModelErrorHedge](../MathFinLibExamples/Applications/ModelErrorHedge.lean) and
 [VarianceBudget](../MathFinLibExamples/Applications/VarianceBudget.lean).
+
+### The cost-of-carry remainders (2026-12-19)
+
+`mf-cost-of-carry-remainders` (`MathFinLib/Models/Forwards/ContangoBackwardation.lean`, extending
+the contango/backwardation module) states, on the deterministic closed form `fxForward S r δ T`
+= `S·e^{(r−δ)T}` of `FxForwardParity.lean`, the three statements Hull keeps beside the forward
+formula. `consumptionForwardBound` and `consumptionForwardBound_additive` are the
+consumption-asset bounds of Hull ch. 5 eqs. 5.11–5.12: in a finite-state market whose
+zero-value forward strike `F` prices a stored commodity whose holding claim — the terminal
+spot shrunk by a continuous storage proportion `u`, or less the delivery-date amount `U e^{rT}`
+of a present-value cost — is worth at most the spot, `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}`
+and `F ≤ fxForward (S₀+U) r 0 T = (S₀+U)e^{rT}`; equality holds exactly when the holding
+inequality is an equality (a remark, not a theorem of the entry). `expectedSpot_eq_carryForward`,
+`expectedSpot_lt_fxForward_iff`, `fxForward_lt_expectedSpot_iff` and
+`expectedSpot_eq_fxForward_iff` are Hull eq. 5.20: an asset whose expected terminal spot is
+`S₀e^{kT}` satisfies `fxForward S₀ r (r−k) T = E[S_T]`, and the no-income forward sits below,
+above or at the expected spot exactly as `k` is above, below or at `r` (positive, negative or
+zero systematic risk). `hedgeNetReceived_eq_lockedIn_add_basis` and
+`hedgeNetPaid_eq_lockedIn_add_basis` are Hull ch. 3's hedge decomposition: a short hedger's
+net receipt and a long hedger's net payment equal the locked-in forward plus the basis
+`fxForwardBasis S r δ τ = S − F(τ)` at the remaining maturity, over the second-maturity object
+`fxForward S_t r δ (T−t)`. Corpus counts: 1546 → 1547 entries (1507 → 1508 full). Not proved:
+the derivation of the expected return `k` from a model (it enters as the hypothesis
+`E[S_T] = S₀e^{kT}`), the futures–forward convexity adjustment, and Hull eq. 5.20's exponential
+printed form itself, which is an equation image on the slide — the identity is derived from the
+hypothesis by algebra, and the slides' case table is the source-checked form.
 
 ### The noncentral chi-squared law (2026-12-24)
 
@@ -2182,21 +2208,22 @@ One `full` entry, `mf-fx-forward-market` (`benchmarks/no_arbitrage.json`), with
 `MathFinLib/Models/Forwards/FxForwardMarket.lean` (Bagaria, *Notes on Fixed Income Derivative
 Pricing*, ch. 17, Calculation 17.1, eqs. (17.1)–(17.3); Hull, *Options, Futures, and Other
 Derivatives*, ch. 5, eq. 5.9; Bossens–Rayée–Skantzos–Deelstra, *Vanna-Volga methods applied to
-FX derivatives*, arXiv:0904.1074, §5.1, eqs. (35)–(36)).
+FX derivatives*, arXiv:0904.1074, §5.1, eq. (35)).
 
 `Market.price_forward_eq_zero_iff` (`MathFinLib/Pricing/Market.lean`) holds in any market whose
-deflator and deflated asset are integrable: the forward on an asset is worth zero exactly when
-the forward price is the price of the delivered asset divided by the price of the zero-coupon
-bond. For an exchange rate the delivered asset is the foreign bond converted at spot, so the
-ratio is `X₀·P_f/P_d`, at any bond prices. `market_covered_interest_parity` is the case of
-deterministic rates. The same identification for the inflation index is
-`jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
+deflator and deflated asset are integrable and whose zero-coupon bond has a nonzero price: the
+forward on an asset is worth zero exactly when the forward price is the price of the delivered
+asset divided by the price of the zero-coupon bond. For an exchange rate the delivered asset is one
+unit of foreign currency. Its price today is `X₀·P_f`, the foreign bond converted at spot, so the
+ratio is `X₀·P_f/P_d`. `market_covered_interest_parity` is the case of a finite state space with the
+two bond prices written as `e^{−r_d T}` and `e^{−r_f T}`. The same identification for the inflation
+index is `jyForwardIndex_lognormal_eq_curves` (`Models/Rates/JarrowYildirim.lean`).
 
 `market_fx_drift_eq_rate_differential` takes a domestic money-market numéraire, a lognormal spot
-under the pricing measure, and the price `X₀·e^{−r_f t}` of the claim delivering the spot. The
-lognormal drift is then `r_d − r_f`, which `uncovered_interest_parity` assumes, and the expected
-spot is `fxForward`. Lognormality is a hypothesis, and no stochastic differential equation is
-stated: the drift is the parameter `μ` of the law of the spot at one date.
+under the law `Q` used for pricing, and the price `X₀·e^{−r_f t}` of the claim delivering the
+spot. The lognormal drift is then `r_d − r_f`, which `uncovered_interest_parity` assumes, and the
+expected spot is `fxForward`. Lognormality is a hypothesis, and no stochastic differential equation
+is stated: the drift is the parameter `μ` of the law of the spot at one date.
 
 ### One theorem per idea: hedged risk, law invariance, numéraires, swaptions (2026-12-22)
 
@@ -4486,11 +4513,16 @@ entry to the corpus.
   (`fxForward_basis_tendsto_zero`). Pure `Real.exp` monotonicity; no new definitions, and
   nothing probabilistic. Hull's cost of carry is read as the financing rate alone (zero
   storage cost), and ch. 18's normal/inverted terminology, stated there for futures
-  prices, is applied to this forward curve; neither identification is a proved claim. Not proved: normal backwardation (futures below the expected spot
-  under the physical measure) — a different statement about a different object; and the
-  second-maturity basis-risk decomposition of hedging, which needs a contract object the
-  library does not have. Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23 and 26
-  of the respective chapter files), Kaldor (1939), Working (1949).
+  prices, is applied to this forward curve; neither identification is a proved claim. Two companion
+  statements are not part of this entry and are proved in `mf-cost-of-carry-remainders`, from the
+  same module. Normal backwardation (the forward below the expected spot) is
+  `fxForward_lt_expectedSpot_iff`: with `E[S_T] = S₀e^{kT}` as a hypothesis, the no-income forward
+  is below `E[S_T]` iff `r < k`. The hedge closed out before
+  maturity is `hedgeNetReceived_eq_lockedIn_add_basis` and `hedgeNetPaid_eq_lockedIn_add_basis`:
+  the net amount is the locked-in forward plus the basis at the remaining maturity, an algebraic
+  identity on the same asset. Not proved: either statement for futures prices, and any law for
+  that basis (basis risk). Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23
+  and 26 of the respective chapter files), Kaldor (1939), Working (1949).
 
 ### American put early-exercise premium, strict (2026-11-24)
 
@@ -8909,14 +8941,15 @@ variance integrals as closed forms, both from one induction over the breakpoints
 `gsrKernelN_integral_sq_Ioc_eq` and `gsrShortKernelN_integral_sq_eq` are its instances), the bond
 price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
 bond put (`value_bondPut_gsrN`, for positive breakpoints and a nonzero first piece). Breakpoints
-beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one breakpoint the n-piece volatility, kernels, variances,
-integrated rate and short rate are proved equal to the two-piece ones of `GSRPiecewiseVol.lean`
-and `GSRBondPriceAt.lean` (among them `gsrBondVN_two`, `gsrShortRateVN_two`,
-`gsrIntegratedRateN_two`); no such equality is stated for the bond-price coefficient.
+beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one
+breakpoint `T*` the n-piece volatility, kernels, variances, integrated rate and short rate are
+proved equal to the two-piece ones of `GSRPiecewiseVol.lean` and `GSRBondPriceAt.lean`. The bond
+variance needs `T* ≤ T` (`gsrBondVN_two`) and the short-rate variance `0 ≤ T*` and `0 ≤ t`
+(`gsrShortRateVN_two`). No such equality is stated for the bond-price coefficient.
 
-Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and `gsrIntegratedRateN`
-are defined by their Wiener representations; that they solve the short-rate SDE, and the integral
-relation between them, are cited, not proved. The corpus counts
+Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and
+`gsrIntegratedRateN` are defined by their Wiener representations; that they solve the short-rate
+SDE, and the integral relation between them, are cited, not proved. The corpus counts
 move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
 
 ### Martingales import decoupling (2026-12-14)
@@ -9092,6 +9125,33 @@ and `ssviVariance_min`. The market realization also assumes strike convexity and
 
 The Lean module also establishes both directions of the natural/raw map and the SVI-JW round
 trip at the fixed slice. The general SVI-JW-to-raw inverse in Lemma 3.2 remains open.
+
+### The American call with a cash dividend: the ex-date threshold and Black's bound (2026-12-18)
+
+One `full` entry, `mf-american-call-dividends`, in
+`MathFinLib/Models/BlackScholes/American/AmericanCallDividends.lean`. In the Black–Scholes market
+under its Girsanov pricing measure, for the exercise right of a call on a stock paying one cash
+dividend `D` at the ex-date `t₁` (`dividendCallExercise`: the plain call payoff at `t ≤ t₁`,
+the call at the strike shifted by `D · e^{r(t − t₁)}` after it, on the cum-dividend wealth), the
+two candidate stopping values are the European call at the unshifted strike and the European
+call at the shifted strike `K + D · e^{r(T − t₁)}`
+(`expectedExercise_exDate_eq_bsCallFormula`, `expectedExercise_expiry_eq_bsCallFormula`); if
+`D ≤ K(1 − e^{−r(T − t₁)})` — the dividend does not exceed the interest forgone on the strike —
+stopping at the ex-date is worth at most waiting to the horizon
+(`expectedExercise_exDate_le_expectedExercise_expiry`, from the monotonicity in maturity
+of calls on the deflated-asset martingale); the maximum of the two European values — Black's
+approximation — is at most the American price of the exercise right whenever the expected
+exercise values are bounded above (`blackApproximation_le_americanPrice`), and under the
+threshold the maximum collapses to the shifted-strike value
+(`blackApproximation_eq_expiry_of_dividend_le_threshold`). The entry's snippet conjoins these
+five results. The module also proves that after the ex-date the exercise right is statically
+equivalent to `cumDividendCall` at the dividend grown to the exercise time
+(`cumDividendCall_equiv_dividendCallExercise`). The entry adds one result and one `full` result to
+the corpus. Not proved: the timing structure (that early exercise, if at all, happens only just
+before the ex-date), which for `r ≥ 0` would follow from optional sampling of the deflated exercise
+value on each side of the ex-date and for `r < 0` is false; and Black's printed escrowed-spot
+substitution for the leg maturing at `T`, which prices the same forward but a different European
+value than the exact shifted-strike price the lower bound uses.
 
 ## History
 

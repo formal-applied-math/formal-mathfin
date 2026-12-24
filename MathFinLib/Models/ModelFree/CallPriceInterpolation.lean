@@ -512,7 +512,7 @@ piecewise-linear interpolant continued by `0` (`isNormalizedCallPrice_callPriceE
 theorem exists_market_of_isArbitrageFreeQuotes {n : ℕ} {q : Knots n} (hn : 1 ≤ n)
     (hq : IsArbitrageFreeQuotes q) (h0 : q.node 0 = 0) (hC0 : q.value 0 = 1)
     (hCn : q.value n = 0) (hint : ∀ i ≤ n, max (1 - q.node i) 0 ≤ q.value i) :
-    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
+    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), M.IsMoneyMarket 0 ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧
       ∀ i, 1 ≤ i → i ≤ n → M.price Q (europeanCall (q.node i) 1) = q.value i := by
