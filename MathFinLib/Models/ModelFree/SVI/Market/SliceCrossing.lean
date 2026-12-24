@@ -19,7 +19,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 Two raw SVI slices whose total variances agree at some log-strike `k` cross there, and
 Gatheral and Jacquier's reduction turns the crossing equation into a quartic polynomial
 equation: with the paper's coefficients `α := a₂ − a₁ + b₁ρ₁m₁ − b₂ρ₂m₂` and
-`β := b₂ρ₂ − b₁ρ₁`, slicing off `√((k − m₁)² + σ₁²)` and squaring twice shows that every
+`β := b₂ρ₂ − b₁ρ₁`, leaving `√((k − m₁)² + σ₁²)` on one side and squaring twice shows that every
 crossing `k` is a real root of the quartic `crossingQuartic p q`. A quartic has at most four
 real roots, so two slices cross in at most four points whenever their quartic is not the zero
 polynomial. When the quartic has no real root the slices do not intersect, so their variance
@@ -81,13 +81,6 @@ def crossingAlpha (p q : Params) : ℝ :=
 def crossingBeta (p q : Params) : ℝ :=
   q.b * q.rho - p.b * p.rho
 
-/-- The crossing equation's linear part in the expanded form the reduction consumes. -/
-private theorem crossingAlpha_add_crossingBeta_mul (p q : Params) (k : ℝ) :
-    crossingAlpha p q + crossingBeta p q * k =
-      (q.a - p.a) + q.b * (q.rho * (k - q.m)) - p.b * (p.rho * (k - p.m)) := by
-  simp only [crossingAlpha, crossingBeta]
-  ring
-
 /-- The quadratic side of the first squaring, the right side as the paper prints it: leaving
 `√((k − m₁)² + σ₁²)` on one side, squaring the crossing equation and rearranging gives
 `2b₂(α + βk)√((k − m₂)² + σ₂²) = b₁²((k − m₁)² + σ₁²) − b₂²((k − m₂)² + σ₂²) − (α + βk)²`. -/
@@ -122,36 +115,15 @@ Gatheral–Jacquier 2014, §3.4, applied to the slice equality at `k`. -/
 theorem eval_crossingQuartic_of_variance_eq (p q : Params) {k : ℝ}
     (h : variance p k = variance q k) :
     (crossingQuartic p q).eval k = 0 := by
-  obtain ⟨s1, hs1def⟩ : ∃ t : ℝ, t = Real.sqrt ((k - p.m) ^ 2 + p.sigma ^ 2) := ⟨_, rfl⟩
-  obtain ⟨s2, hs2def⟩ : ∃ t : ℝ, t = Real.sqrt ((k - q.m) ^ 2 + q.sigma ^ 2) := ⟨_, rfl⟩
-  obtain ⟨A, hAdef⟩ : ∃ t : ℝ, t = crossingAlpha p q + crossingBeta p q * k := ⟨_, rfl⟩
-  have hs1 : s1 ^ 2 = (k - p.m) ^ 2 + p.sigma ^ 2 := by
-    rw [hs1def]; exact Real.sq_sqrt (by positivity)
-  have hs2 : s2 ^ 2 = (k - q.m) ^ 2 + q.sigma ^ 2 := by
-    rw [hs2def]; exact Real.sq_sqrt (by positivity)
-  have hsplit1 : p.b * (p.rho * (k - p.m) + s1) = p.b * (p.rho * (k - p.m)) + p.b * s1 := by
-    rw [hs1def]; exact mul_add _ _ _
-  have hsplit2 : q.b * (q.rho * (k - q.m) + s2) = q.b * (q.rho * (k - q.m)) + q.b * s2 := by
-    rw [hs2def]; exact mul_add _ _ _
-  have hlin : p.b * s1 = A + q.b * s2 := by
-    rw [hAdef, hs1def, hs2def, crossingAlpha_add_crossingBeta_mul]
+  have hs1 := Real.sq_sqrt (show 0 ≤ (k - p.m) ^ 2 + p.sigma ^ 2 by positivity)
+  have hs2 := Real.sq_sqrt (show 0 ≤ (k - q.m) ^ 2 + q.sigma ^ 2 by positivity)
+  have hlin : crossingAlpha p q + crossingBeta p q * k =
+      p.b * √((k - p.m) ^ 2 + p.sigma ^ 2) - q.b * √((k - q.m) ^ 2 + q.sigma ^ 2) := by
     unfold variance at h
-    linarith [h, hsplit1, hsplit2]
-  have h1 : p.b ^ 2 * s1 ^ 2 = A ^ 2 + 2 * A * q.b * s2 + q.b ^ 2 * s2 ^ 2 := by
-    have hsq0 : (p.b * s1) ^ 2 = (A + q.b * s2) ^ 2 := by rw [hlin]
-    rw [mul_pow] at hsq0
-    rw [show (A + q.b * s2) ^ 2 = A ^ 2 + 2 * A * q.b * s2 + q.b ^ 2 * s2 ^ 2 from by ring] at hsq0
-    exact hsq0
-  have hW2s : (p.b ^ 2 * s1 ^ 2 - q.b ^ 2 * s2 ^ 2 - A ^ 2) ^ 2
-      = 4 * q.b ^ 2 * A ^ 2 * s2 ^ 2 := by
-    rw [h1]
-    ring
-  have hW2 : (p.b ^ 2 * ((k - p.m) ^ 2 + p.sigma ^ 2)
-        - q.b ^ 2 * ((k - q.m) ^ 2 + q.sigma ^ 2) - A ^ 2) ^ 2
-      = 4 * q.b ^ 2 * A ^ 2 * ((k - q.m) ^ 2 + q.sigma ^ 2) := by
-    rw [← hs1, ← hs2]
-    exact hW2s
-  rw [eval_crossingQuartic, eval_crossingQuad, ← hAdef, hW2]
+    simp only [crossingAlpha, crossingBeta]
+    linarith
+  rw [eval_crossingQuartic, eval_crossingQuad, hlin, ← hs1, ← hs2]
+  simp only [Real.sqrt_sq (Real.sqrt_nonneg _)]
   ring
 
 /-- **No quartic root and one dominance witness order the slices everywhere.** If the crossing
@@ -223,15 +195,9 @@ and every crossing is one of its real roots, so a nonzero quartic makes the cros
 with at most four elements (Gatheral–Jacquier 2014, §3.4, equation (3.7)). -/
 theorem crossing_encard_le_four (p q : Params) (hq : crossingQuartic p q ≠ 0) :
     Set.encard {k | variance p k = variance q k} ≤ 4 := by
-  have hsub : {k | variance p k = variance q k} ⊆ (crossingQuartic p q).rootSet ℝ := by
-    intro k hk
-    refine (Polynomial.mem_rootSet_of_ne hq).2 ?_
-    have haeval : Polynomial.aeval k (crossingQuartic p q)
-        = (crossingQuartic p q).eval k := by
-      have hid : (algebraMap ℝ ℝ : ℝ →+* ℝ) = RingHom.id ℝ := rfl
-      rw [Polynomial.aeval_def, hid, Polynomial.eval₂_id]
-    rw [haeval]
-    exact eval_crossingQuartic_of_variance_eq p q hk
+  have hsub : {k | variance p k = variance q k} ⊆ (crossingQuartic p q).rootSet ℝ :=
+    fun k hk ↦ (Polynomial.mem_rootSet_of_ne hq).2
+      (by simpa using eval_crossingQuartic_of_variance_eq p q hk)
   refine (Set.encard_le_encard hsub).trans ?_
   rw [← (Polynomial.rootSet_finite _ _).cast_ncard_eq]
   exact_mod_cast ((crossingQuartic p q).ncard_rootSet_le ℝ).trans

@@ -13,7 +13,8 @@ public import MathFinLib
 A raw SVI smile `w(k) = a + b(ρ(k − m) + √((k − m)² + σ²))` is quoted at one expiry, and the smile
 of a later expiry is the same one lifted by a constant `c > 0`. The later smile is above the first
 at every log-strike, so no calendar spread between them has a negative price. Does the
-slice-crossing quartic, which certifies the order from the parameters alone, say so?
+slice-crossing quartic, which can certify from the parameters alone that two slices never cross, do
+so here? The direction of the order then comes from one witness log-strike.
 
 Exactly when `c < 2bσ` (`eval_crossingQuartic_ne_iff`). At a larger lift the quartic has a real
 root although the smiles never meet: the root is introduced by the squarings. So the test certifies
@@ -33,7 +34,8 @@ both smiles are free of butterfly arbitrage.
 * `eval_crossingQuartic_raised`: the quartic of the pair, `c²(c² − 4b²((k − m)² + σ²))`.
 * `eval_crossingQuartic_ne_iff`: it has no real root exactly when `c < 2bσ`.
 * `exists_root_of_no_crossing`: from `c = 2bσ` on, a real root and no crossing.
-* `calls_ordered`: below the bound, every call on the lifted smile is worth at least as much.
+* `calls_ordered`: below the bound, every call at a positive strike on the lifted smile is
+  worth at least as much.
 * `exists_markets`: the same order in two markets that realise the smiles.
 
 The library supplies `SVI.eval_crossingQuartic`, `SVI.bsSmile_le_of_eval_crossingQuartic_ne` and
@@ -103,8 +105,8 @@ theorem exists_root_of_no_crossing {p : Params} (hb : 0 < p.b) (hs : 0 < p.sigma
   · rw [variance_raised] at h
     linarith
 
-/-- Below the bound the quartic orders the calls: at every strike the call on the lifted smile is
-worth at least the call on the first. -/
+/-- Below the bound the quartic orders the calls: at every positive strike the call on the lifted
+smile is worth at least the call on the first. -/
 theorem calls_ordered {p : Params} (hb : 0 < p.b) (hs : 0 < p.sigma) {c : ℝ} (hc : 0 < c)
     (hlt : c < 2 * p.b * p.sigma) (hv : ∀ k, 0 < variance p k) {K : ℝ} (hK : 0 < K) :
     bsSmile p K ≤ bsSmile (raised p c) K :=
@@ -113,7 +115,8 @@ theorem calls_ordered {p : Params} (hb : 0 < p.b) (hs : 0 < p.sigma) {c : ℝ} (
     (fun k ↦ by rw [variance_raised]; linarith [hv k]) hK
 
 /-- Below the bound, if both smiles are free of butterfly arbitrage, two markets with pricing
-measures quote them, and every call is worth at least as much in the second. -/
+measures quote them, and every call at a positive strike is worth at least as much in the
+second. -/
 theorem exists_markets {p : Params} (hb : 0 < p.b) (hs : 0 < p.sigma) {c : ℝ} (hc : 0 < c)
     (hlt : c < 2 * p.b * p.sigma) (hp : butterflyFreeFormula.eval p = true)
     (hq : butterflyFreeFormula.eval (raised p c) = true) :

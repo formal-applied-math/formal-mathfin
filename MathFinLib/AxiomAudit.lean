@@ -3224,7 +3224,9 @@ numéraire the unit account, so the rate is zero), and the futures price — def
 /-! ### Calendar-spread arbitrage
 
 Gatheral–Jacquier 2014, Lemma 2.1: martingale calls rise with maturity; prices rise with
-maturity iff total variance does; the raw-SVI family form. -/
+maturity iff total variance does; the raw-SVI family form; and the slice-crossing quartic of two
+raw SVI slices (their Lemma 3.3), with the order of variances, calls and markets when it has no
+real root. -/
 
 /-- info: 'MathFinLib.integral_posPart_sub_mono_of_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
