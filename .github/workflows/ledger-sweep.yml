@@ -1,7 +1,7 @@
 name: ledger sweep
 
 # CORPUS-SCALE RE-VERIFICATION, on a runner — the sweep the memory doctrine
-# says belongs here rather than on the 10 GB box (CLAUDE.md, "Full-environment
+# says belongs here rather than on the maintainer's machine (CLAUDE.md, "Full-environment
 # batch work runs on GitHub runners").
 #
 # Why it has to exist: a substantive pin bump moves the pin segment of every
@@ -21,9 +21,9 @@ name: ledger sweep
 #
 # Triggering: pin-file PRs (a bump is exactly when the whole corpus restales)
 # plus manual dispatch. It is deliberately NOT on every PR — an ordinary proof
-# change restales a handful of entries, which the local daemon path handles in
-# minutes. When that path is unavailable (the one local Lean slot is taken), a
-# manual dispatch with `scope: stale` re-verifies just those entries here;
+# change restales a handful of entries, which build.yml verifies in the pull
+# request's own run (up to 60). For more than that, or on a branch without a
+# pull request, dispatch it with `scope: stale` to re-verify just those entries;
 # `scope: all` (the default, and what pin-file PRs get) re-verifies everything.
 #
 # Loop safety: the merge job pushes a commit to the PR branch, which re-triggers
@@ -106,32 +106,18 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
-      # The Mathlib cache download flakes ("download failed", "Broken pipe") often enough
-      # that one bad mirror read used to fail the job. `lake exe cache get` only fetches
-      # what is missing, so retrying it is cheap; lean-action then skips its own fetch.
-      - name: Install elan
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
 
-      - name: Mathlib cache (retried)
-        run: |
-          for i in 1 2 3 4; do
-            lake exe cache get && exit 0
-            echo "cache get failed (attempt $i), retrying in $((i * 20)) s"
-            sleep $((i * 20))
-          done
-          exit 1
-
-      # Build the library once per shard so `lake env lean` has oleans to
-      # elaborate against. `lint: false` for the same reason as pin-bump.yml:
-      # the env-linter suite is advisory here and must not fail a sweep.
+      # Each shard needs the library's oleans for `lake env lean`. After a build of the same branch
+      # they are restored; otherwise the shard compiles what differs from main. `lint: false` as in
+      # pin-bump.yml: a lint finding must not fail a sweep.
       - name: Build (elan + Mathlib cache + lake build)
         uses: leanprover/lean-action@v1
         with:
           lint: "false"
           use-mathlib-cache: "false"
+          use-github-cache: "false"
 
       # LEDGER_EXEC_LOCAL: run `lake env lean` in THIS environment rather than
       # `docker exec`-ing into the local daemon container.

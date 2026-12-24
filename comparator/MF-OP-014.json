@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_014.Challenge",
+  "solution_module": "Catedra.MF_OP_014.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.robustBinomial_hasLInftyDuality"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -20,7 +20,7 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Lean library wrapper of Mathlib master `Mathlib.Probability.Distributions.Gaussian.Multivariate.measurePreserving_eval_multivariateGaussian`. The textbook formulation X = D·W + μ matches `multivariateGaussian μ S` with S = D·Dᵀ; the marginal-is-Gaussian conclusion is exactly the `map_eq` field of the measure-preserving statement. Requires Lean v4.30+ (multivariateGaussian landed at v4.29.0-rc6)."
+        "formalization_scope": "Lean library wrapper of Mathlib's ProbabilityTheory.measurePreserving_eval_multivariateGaussian. The textbook formulation X = D·W + μ corresponds to multivariateGaussian μ S with S = D·Dᵀ (not restated here); the marginal-is-Gaussian conclusion is the map_eq field of the measure-preserving statement."
       }
     },
     {
@@ -51,7 +51,7 @@
       "description": "Theorem B.1.3(2), BIVARIATE case: for (X,Y) jointly Gaussian with σ_Y > 0, E[X|σ(Y)] = μ_X + (ρ σ_X/σ_Y)(Y − μ_Y) a.s. — the two-variable instance of the general Σ_XY Σ_YY⁻¹ formula; the vector-valued case is not delivered.",
       "domain": "measure_theory",
       "code": {
-        "lean": "import MathFin.Probability.Gaussian.BivariateGaussian\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Theorem B.1.3 (2): for a bivariate Gaussian pair (X, Y) with positive\n    marginal variances and correlation ρ ∈ (−1, 1), the conditional expectation\n    of X given σ(Y) is μ_X + (ρ σ_X / σ_Y)(Y − μ_Y) almost surely.\n    Re-export of `MathFin.BivariateGaussianHyp.conditional_expectation_formula`\n    (real derivation in `MathFin/Probability/Gaussian/BivariateGaussian.lean`: orthogonal\n    regression, joint-Gaussian transfer via a linear CLM, Cov = 0 ⇒\n    `HasGaussianLaw.indepFun_of_covariance_eq_zero`, then condExp linearity). -/\ntheorem bivariate_gaussian_conditional_expectation\n    {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n    {X Y : Ω → ℝ} {μ_X μ_Y σ_X σ_Y ρ : ℝ}\n    (h : MathFin.BivariateGaussianHyp P X Y μ_X μ_Y σ_X σ_Y ρ) :\n    (P[X | MeasurableSpace.comap Y inferInstance])\n      =ᵐ[P] fun ω => μ_X + (ρ * σ_X / σ_Y) * (Y ω - μ_Y) :=\n  h.conditional_expectation_formula\n"
+        "lean": "import MathFinLib.Probability.Gaussian.BivariateGaussian\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Theorem B.1.3 (2): for a bivariate Gaussian pair (X, Y) with positive\n    marginal variances and correlation ρ ∈ (−1, 1), the conditional expectation\n    of X given σ(Y) is μ_X + (ρ σ_X / σ_Y)(Y − μ_Y) almost surely.\n    Re-export of `MathFinLib.BivariateGaussianHyp.conditional_expectation_formula`\n    (real derivation in `MathFinLib/Probability/Gaussian/BivariateGaussian.lean`: orthogonal\n    regression, joint-Gaussian transfer via a linear CLM, Cov = 0 ⇒\n    `HasGaussianLaw.indepFun_of_covariance_eq_zero`, then condExp linearity). -/\ntheorem bivariate_gaussian_conditional_expectation\n    {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsProbabilityMeasure P]\n    {X Y : Ω → ℝ} {μ_X μ_Y σ_X σ_Y ρ : ℝ}\n    (h : MathFinLib.BivariateGaussianHyp P X Y μ_X μ_Y σ_X σ_Y ρ) :\n    (P[X | MeasurableSpace.comap Y inferInstance])\n      =ᵐ[P] fun ω => μ_X + (ρ * σ_X / σ_Y) * (Y ω - μ_Y) :=\n  h.conditional_expectation_formula\n"
       },
       "metadata": {
         "appendix": "B.1",
@@ -64,14 +64,14 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Real Lean derivation of Theorem B.1.3(2). The hypotheses (joint Gaussianity of (X,Y), marginal means, Var Y, Cov(X,Y)) are bundled in `BivariateGaussianHyp`; the conditional-expectation conclusion is *derived* (not a structural field) via orthogonal regression β = ρσ_X/σ_Y, linear-CLM transfer of joint Gaussianity to (X − βY, Y), Cov(X − βY, Y) = 0 ⇒ independence via `HasGaussianLaw.indepFun_of_covariance_eq_zero`, `condExp_indep_eq` for the orthogonal residual, `condExp_of_stronglyMeasurable` for the σ(Y)-measurable estimator, and `condExp_add`/`condExp_sub` linearity. Proof lives in `MathFin/Probability/Gaussian/BivariateGaussian.lean` (~240 lines).",
-        "lean_note": "Promoted reduced_core → full on 2026-05-13: structure field `conditional_mean` removed; the conclusion is now derived inside MathFin.BivariateGaussian."
+        "formalization_scope": "Real Lean derivation of Theorem B.1.3(2). The hypotheses (joint Gaussianity of (X,Y), marginal means, Var Y, Cov(X,Y)) are bundled in `BivariateGaussianHyp`; the conditional-expectation conclusion is *derived* (not a structural field) via orthogonal regression β = ρσ_X/σ_Y, linear-CLM transfer of joint Gaussianity to (X − βY, Y), Cov(X − βY, Y) = 0 ⇒ independence via `HasGaussianLaw.indepFun_of_covariance_eq_zero`, `condExp_indep_eq` for the orthogonal residual, `condExp_of_stronglyMeasurable` for the σ(Y)-measurable estimator, and `condExp_add`/`condExp_sub` linearity. Proof lives in `MathFinLib/Probability/Gaussian/BivariateGaussian.lean` (~240 lines).",
+        "lean_note": "Promoted reduced_core → full on 2026-05-13: structure field `conditional_mean` removed; the conclusion is now derived inside MathFinLib.BivariateGaussian."
       }
     },
     {
       "id": "dist-exp-memoryless",
       "name": "Memoryless Property of Exponential",
-      "description": "Appendix B.2: τ ~ Exp(λ) ⇔ τ is memoryless: P(τ > t + s | τ > s) = P(τ > t) for all s, t ≥ 0",
+      "description": "Appendix B.2: the exponential law is memoryless. For λ > 0 and F the distribution function of Exp(λ), (1 − F(s + t))/(1 − F(s)) = 1 − F(t) for all s, t ≥ 0, that is P(τ > s + t | τ > s) = P(τ > t). The converse, that a memoryless law is exponential, is not proved.",
       "domain": "measure_theory",
       "code": {
         "lean": "import Mathlib\n\nopen ProbabilityTheory Real MeasureTheory\n\n-- Distribution-level memoryless identity for Exp(r), expressed via the\n-- abstract CDF of `expMeasure r` (Mathlib v4.30): for s, t ≥ 0,\n--   (1 - F(s+t)) / (1 - F(s)) = 1 - F(t),\n-- where F = cdf (expMeasure r). Equivalently P(τ > s+t | τ > s) = P(τ > t).\nexample {r s t : ℝ} (hr : 0 < r) (hs : 0 ≤ s) (ht : 0 ≤ t) :\n    (1 - cdf (expMeasure r) (s + t)) / (1 - cdf (expMeasure r) s)\n      = 1 - cdf (expMeasure r) t := by\n  rw [cdf_expMeasure_eq hr (s + t), cdf_expMeasure_eq hr s, cdf_expMeasure_eq hr t]\n  simp [hs, ht, add_nonneg hs ht]\n  field_simp [Real.exp_ne_zero]\n  rw [← Real.exp_add]\n  congr 1\n  ring\n"
@@ -96,7 +96,7 @@
       "description": "Appendix B.2: If τ_1, ..., τ_n independent with τ_i ~ Exp(λ_i), then min(τ_1,...,τ_n) ~ Exp(λ_1+...+λ_n)",
       "domain": "measure_theory",
       "code": {
-        "lean": "import MathFin.Probability.Laws.ExpMin\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Appendix B.2: minimum of jointly independent exponential random variables\n    has Exp(∑ rates) at the survival-function level. Re-export of\n    `MathFin.minimum_survival` (real derivation in\n    `MathFin/Probability/Laws/ExpMin.lean`, derived from `iIndepFun.meas_iInter`\n    and the `expMeasure` CDF formula). -/\ntheorem minimum_of_independent_exponentials_survival\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    {n : ℕ} {rates : Fin n → ℝ} {τ : Fin n → Ω → ℝ}\n    (hrates_pos : ∀ i, 0 < rates i)\n    (hexp_law : ∀ i, Measure.map (τ i) μ = expMeasure (rates i))\n    (hindep : iIndepFun τ μ)\n    (hmeas : ∀ i, Measurable (τ i))\n    (hn : 0 < n) {t : ℝ} (ht : 0 ≤ t) :\n    μ {ω | t < Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩\n      (fun i : Fin n => τ i ω)} =\n        ENNReal.ofReal (Real.exp (-((∑ i, rates i) * t))) :=\n  MathFin.minimum_survival hrates_pos hexp_law hindep hmeas hn ht\n"
+        "lean": "import MathFinLib.Probability.Laws.ExpMin\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Appendix B.2: minimum of jointly independent exponential random variables\n    has Exp(∑ rates) at the survival-function level. Re-export of\n    `MathFinLib.minimum_survival` (real derivation in\n    `MathFinLib/Probability/Laws/ExpMin.lean`, derived from `iIndepFun.meas_iInter`\n    and the `expMeasure` CDF formula). -/\ntheorem minimum_of_independent_exponentials_survival\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    {n : ℕ} {rates : Fin n → ℝ} {τ : Fin n → Ω → ℝ}\n    (hrates_pos : ∀ i, 0 < rates i)\n    (hexp_law : ∀ i, Measure.map (τ i) μ = expMeasure (rates i))\n    (hindep : iIndepFun τ μ)\n    (hmeas : ∀ i, Measurable (τ i))\n    (hn : 0 < n) {t : ℝ} (ht : 0 ≤ t) :\n    μ {ω | t < Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩\n      (fun i : Fin n => τ i ω)} =\n        ENNReal.ofReal (Real.exp (-((∑ i, rates i) * t))) :=\n  MathFinLib.minimum_survival hrates_pos hexp_law hindep hmeas hn ht\n"
       },
       "metadata": {
         "appendix": "B.2",
@@ -109,7 +109,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Survival-function identity for the minimum of jointly independent exponentials, derived from joint independence (iIndepFun.meas_iInter) and individual exponential laws (exp_law + expMeasure CDF formula). At the survival-function (CDF) level, matching the precedent of dist-exp-memoryless. The structure no longer axiomatizes the minimum's distribution as a field; the conclusion is derived."
+        "formalization_scope": "Survival-function identity for the minimum of jointly independent exponentials, derived from joint independence (iIndepFun.meas_iInter) and individual exponential laws (exp_law + expMeasure CDF formula). At the survival-function (CDF) level."
       }
     },
     {
@@ -118,7 +118,7 @@
       "description": "E[x^N] = e^{r(x-1)} for N ~ Poisson(r) and every real x — the Poisson pgf as an honest expectation against poissonMeasure, absent from Mathlib. The exponential series at r·x rescaled by e^{-r}, so absolute convergence holds for all x.",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonPgf\n\nopen MeasureTheory ProbabilityTheory Real MathFin\nopen scoped NNReal\n\ntheorem poisson_pgf_thm (r : ℝ≥0) (x : ℝ) :\n    ∫ n, x ^ n ∂(poissonMeasure r) = Real.exp ((r : ℝ) * (x - 1)) :=\n  MathFin.PoissonPgf.integral_pow_poissonMeasure r x\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonPgf\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal\n\ntheorem poisson_pgf_thm (r : ℝ≥0) (x : ℝ) :\n    ∫ n, x ^ n ∂(poissonMeasure r) = Real.exp ((r : ℝ) * (x - 1)) :=\n  MathFinLib.PoissonPgf.integral_pow_poissonMeasure r x\n"
       },
       "metadata": {
         "reference": "Poisson generating function E[x^N] = e^{r(x-1)} (standard; e.g. Saporito Ch 3 toolbox)",
@@ -130,8 +130,50 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof for every real x: the weighted series ∑ e^{-r} rⁿ/n! xⁿ is the exponential series at r·x rescaled by e^{-r} (NormedSpace.expSeries_div_hasSum_exp, the same route Mathlib uses for the pmf normalisation), then integral_poissonMeasure converts the expectation to the series. Lives in MathFin/Probability/Jumps/PoissonPgf.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof for every real x: the weighted series ∑ e^{-r} rⁿ/n! xⁿ is the exponential series at r·x rescaled by e^{-r} (NormedSpace.expSeries_div_hasSum_exp, the same route Mathlib uses for the pmf normalisation), then integral_poissonMeasure converts the expectation to the series. Lives in MathFinLib/Probability/Jumps/PoissonPgf.lean. Axioms-clean."
       }
+    },
+    {
+     "id": "dist-noncentral-chi-squared-laplace",
+     "name": "Noncentral chi-squared law: Laplace transform",
+     "description": "For delta > 0 (any real), lambda >= 0 and s > -1/2, the Poisson(lambda/2) mixture over n of the Gamma(delta/2 + n, 1/2) laws is a probability measure whose Laplace transform at s is (1 + 2s)^(-delta/2) exp(-lambda s/(1 + 2s)).",
+     "domain": "measure_theory",
+     "code": {
+      "lean": "import MathFinLib.Probability.Laws.NoncentralChiSquared\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal\n\ntheorem noncentral_chi_squared_laplace_thm (δ : ℝ) (hδ : 0 < δ) (lam : ℝ≥0) :\n    IsProbabilityMeasure ((poissonMeasure (lam / 2)).bind\n      fun n ↦ gammaMeasure (δ / 2 + n) (1 / 2)) ∧\n    ∀ s : ℝ, -(1 / 2) < s →\n      ∫ x, exp (-(s * x)) ∂((poissonMeasure (lam / 2)).bind\n          fun n ↦ gammaMeasure (δ / 2 + n) (1 / 2))\n        = (1 + 2 * s) ^ (-(δ / 2)) * exp (-(lam * s) / (1 + 2 * s)) :=\n  ⟨isProbabilityMeasure_noncentralChiSquaredMeasure hδ lam,\n    fun _ hs ↦ integral_exp_neg_mul_noncentralChiSquaredMeasure hδ lam hs⟩\n"
+     },
+     "metadata": {
+      "reference": "Noncentral chi-squared law as the Poisson mixture of gamma laws (standard)",
+      "citations": [
+       {
+        "key": "JohnsonKotzBalakrishnan1995",
+        "locator": "Ch 29"
+       }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof for every real delta > 0, lambda >= 0 and s > -1/2, with the mixture written out in the statement. Each mixture component's exponential moment is that of Gamma(delta/2) times the n-th power of that of Exp(1/2), and the Poisson average is compoundPoisson_mgf. Nothing is claimed for delta <= 0 or s <= -1/2. No density is derived. Lives in MathFinLib/Probability/Laws/NoncentralChiSquared.lean. Axioms-clean."
+     }
+    },
+    {
+     "id": "dist-noncentral-chi-squared-sum-of-squares",
+     "name": "Sum of squares of independent unit normals is noncentral chi-squared",
+     "description": "If X_i, i in a nonempty finite type, are independent with X_i ~ N(m_i, 1), then the sum of X_i^2 has the noncentral chi-squared law with as many degrees of freedom as there are summands and noncentrality the sum of m_i^2.",
+     "domain": "measure_theory",
+     "code": {
+      "lean": "import MathFinLib.Probability.Laws.NoncentralChiSquared\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem sum_sq_noncentral_chi_squared_thm {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [Fintype ι] [Nonempty ι] (X : ι → Ω → ℝ) (m : ι → ℝ)\n    (hX : ∀ i, HasLaw (X i) (gaussianReal (m i) 1) P) (hind : iIndepFun X P) :\n    HasLaw (fun ω ↦ ∑ i, X i ω ^ 2)\n      ((poissonMeasure ((∑ i, m i ^ 2).toNNReal / 2)).bind\n        fun n ↦ gammaMeasure ((Fintype.card ι : ℝ) / 2 + n) (1 / 2)) P :=\n  hasLaw_sum_sq_noncentralChiSquaredMeasure hX hind\n"
+     },
+     "metadata": {
+      "reference": "Noncentral chi-squared law as the Poisson mixture of gamma laws (standard)",
+      "citations": [
+       {
+        "key": "JohnsonKotzBalakrishnan1995",
+        "locator": "Ch 29"
+       }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "full",
+      "formalization_scope": "Full formal proof: the sum has the moment-generating function of the mixture for t < 1/2 (mgf_sq_gaussianReal and independence), and a law is determined by that function near 0 (measure_eq_of_mgf_id_eventuallyEq). Integer degrees of freedom at least 1. Lives in MathFinLib/Probability/Laws/NoncentralChiSquared.lean. Axioms-clean."
+     }
     }
   ]
 }
