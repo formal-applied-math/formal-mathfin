@@ -306,8 +306,8 @@ noncomputable def ewmaCov {ι : Type*} (S : ℕ → Matrix ι ι ℝ) (lam : ℝ
 /-- **The portfolio variance under the EWMA covariance matrix is the EWMA of the squared
 portfolio returns**: for every weight vector `w`, the quadratic form `w ⬝ᵥ (Σₜ *ᵥ w)` of the
 recursion driven by the outer products `rₛ rₛᵀ` is the scalar recursion `ewmaVar` on the squares
-`(w ⬝ᵥ rₛ)²`. The quadratic form is a variance only when `λ ∈ [0, 1]` and `Σ₀` is positive
-semidefinite (`posSemidef_ewmaCov`). -/
+`(w ⬝ᵥ rₛ)²`. The quadratic form is a variance when `λ ∈ [0, 1]` and `Σ₀` is positive
+semidefinite (`posSemidef_ewmaCov`); otherwise it need not be nonnegative. -/
 theorem dotProduct_ewmaCov_mulVec {ι : Type*} [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ)
     (lam : ℝ) (S0 : Matrix ι ι ℝ) (t : ℕ) :
     w ⬝ᵥ (ewmaCov (fun s ↦ vecMulVec (r s) (r s)) lam S0 t *ᵥ w)

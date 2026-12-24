@@ -2681,7 +2681,8 @@ Two `full` entries.
 under ARCH(m) (`archVar_valueAtRisk`); the exponential of the GARCH(1,1) log-likelihood as the
 product of the conditional Gaussian densities (`exp_garchLogLik`); the portfolio variance under the
 EWMA covariance matrix as the scalar EWMA of the squared portfolio returns
-(`dotProduct_ewmaCov_mulVec`; a variance only for `λ ∈ [0, 1]` and positive semidefinite `Σ₀`); positive semidefiniteness of that matrix with one weight
+(`dotProduct_ewmaCov_mulVec`; a variance for `λ ∈ [0, 1]` and positive semidefinite `Σ₀`, otherwise
+it need not be nonnegative); positive semidefiniteness of that matrix with one weight
 (`posSemidef_ewmaCov`), and a two-asset example where a separate weight for each entry loses it
 (`exists_entrywise_ewma_not_posSemidef`). Not proved: a law of the return process with this
 likelihood, maximum-likelihood estimation, variance targeting.

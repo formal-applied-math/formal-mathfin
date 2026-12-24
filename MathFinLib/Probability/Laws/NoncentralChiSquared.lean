@@ -30,8 +30,8 @@ function near `0`, hence the same law.
 
 ## Main results
 
-* `noncentralChiSquaredMeasure_zero`: at `λ = 0` it is the gamma law of shape `δ/2` and rate `1/2`,
-  the central chi-squared law.
+* `noncentralChiSquaredMeasure_zero`: at `λ = 0` it is the gamma law of shape `δ/2` and rate `1/2`;
+  for `δ > 0` this is the central chi-squared law.
 * `isProbabilityMeasure_noncentralChiSquaredMeasure`: it is a probability measure for `δ > 0`.
 * `mgf_id_noncentralChiSquaredMeasure`: its moment-generating function for `t < 1/2`.
 * `integral_exp_neg_mul_noncentralChiSquaredMeasure`: its Laplace transform for `s > −1/2`.
@@ -67,7 +67,8 @@ noncomputable def noncentralChiSquaredMeasure (δ : ℝ) (lam : ℝ≥0) : Measu
 variable {δ : ℝ}
 
 /-- At noncentrality `0` the Poisson index is `0` almost surely, and the law is the gamma law of
-shape `δ/2` and rate `1/2`: the central chi-squared law with `δ` degrees of freedom. -/
+shape `δ/2` and rate `1/2`. For `δ > 0` this is the central chi-squared law with `δ` degrees of
+freedom. -/
 theorem noncentralChiSquaredMeasure_zero (δ : ℝ) :
     noncentralChiSquaredMeasure δ 0 = gammaMeasure (δ / 2) (1 / 2) := by
   rw [noncentralChiSquaredMeasure, zero_div, poissonMeasure_zero,

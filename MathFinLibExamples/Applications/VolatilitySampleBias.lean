@@ -21,12 +21,12 @@ correction uses only the number of returns, not `σ`. The error is far larger th
 root mean square error of the uncorrected estimator is just below 7 volatility points
 (`mean_sq_error_mem`).
 
-This contrasts with the drift, whose estimate does not improve with the number of observations
-(`Applications.DriftSampleSize`).
+This contrasts with the drift, whose estimate over a fixed horizon does not improve with the number
+of observations (`Applications.DriftSampleSize`).
 
 ## Scope
 
-The volatility is illustrative. The price is a Brownian motion with constant volatility and no
+The volatility is illustrative. The log price is a Brownian motion with constant volatility and no
 drift, observed without noise on 252 equal trading days a year.
 
 ## References
