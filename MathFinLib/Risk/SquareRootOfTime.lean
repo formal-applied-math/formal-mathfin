@@ -15,8 +15,8 @@ public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 Losses over a horizon add up. The sum of `n` independent losses with the law `N(m, v)` has the
 value-at-risk `n m + √n √v Φ⁻¹(α)` (`valueAtRisk_sum_range_of_hasLaw_gaussianReal`): the volatility
 term grows with the square root of the horizon. The same rule holds for the loss of a geometric
-Brownian motion `S_t = gbmValue S₀ μ σ t B_t` (`Probability/Brownian/GeometricBrownianMotion.lean`) driven
-by a pre-Brownian motion `B`. The `h`-period loss `L = −log(S_{t+h}/S_t)` satisfies
+Brownian motion `S_t = gbmValue S₀ μ σ t B_t`
+(`Probability/Brownian/GeometricBrownianMotion.lean`) driven by a pre-Brownian motion `B`. The `h`-period loss `L = −log(S_{t+h}/S_t)` satisfies
 
   `VaR_α(L) = −(μ − σ²/2)·h + σ √h · Φ⁻¹(α)`   (`σ ≥ 0`).
 
