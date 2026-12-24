@@ -17,7 +17,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JSON="${1:?usage: bench-check.sh <benchmark.json> <theorem-id>}"
 ID="${2:?usage: bench-check.sh <benchmark.json> <theorem-id>}"
 
-TMP="$REPO/MathFin/BenchCheckScratch.lean"
+TMP="$REPO/MathFinLib/BenchCheckScratch.lean"
 trap 'rm -f "$TMP"' EXIT
 
 python3 - "$JSON" "$ID" > "$TMP" <<'PYEOF'
@@ -31,4 +31,4 @@ if not hits:
 sys.stdout.write(hits[0]["code"]["lean"])
 PYEOF
 
-"$REPO/scripts/lean-check.sh" MathFin/BenchCheckScratch.lean
+"$REPO/scripts/lean-check.sh" MathFinLib/BenchCheckScratch.lean

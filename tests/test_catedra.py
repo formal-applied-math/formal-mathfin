@@ -17,7 +17,7 @@ def test_catalogue_fields_hold():
     assert c.problems(rp.load()) == []
 
 
-def _record(status="stated", pinned=None, referee=None, lean="MathFinFrontier.q"):
+def _record(status="stated", pinned=None, referee=None, lean="MathFinLibFrontier.q"):
     ls = {"status": status, "needs": ["def:x"] if status == "blocked" else [], "lean": lean}
     if pinned:
         ls["pinned"] = pinned
@@ -27,18 +27,18 @@ def _record(status="stated", pinned=None, referee=None, lean="MathFinFrontier.q"
     return r
 
 
-STATEMENT = "theorem MathFinFrontier.q (n : ℕ) :\n    n = n :="
+STATEMENT = "theorem MathFinLibFrontier.q (n : ℕ) :\n    n = n :="
 
 
 def _tree(tmp_path, statement=STATEMENT, cfg=True):
-    root, comp = tmp_path / "MathFinFrontier", tmp_path / "comparator"
+    root, comp = tmp_path / "MathFinLibFrontier", tmp_path / "comparator"
     root.mkdir()
     comp.mkdir()
     (root / "Q.lean").write_text(f"module\n\n{statement} by\n  sorry\n")
     if cfg:
         (comp / "MF-OP-999.json").write_text(json.dumps(
             {"challenge_module": c.module_of((root / "Q.lean").relative_to(tmp_path)),
-             "theorem_names": ["MathFinFrontier.q"]}))
+             "theorem_names": ["MathFinLibFrontier.q"]}))
     return root, comp
 
 
@@ -48,7 +48,7 @@ def test_a_changed_statement_breaks_its_pin(tmp_path, monkeypatch):
     pin = {"commit": "0" * 40, "pr": 1, "statement_sha256": c.statement_hash(STATEMENT)}
     root_rel, comp_rel = root.relative_to(tmp_path), comp.relative_to(tmp_path)
     assert c.problems([_record(pinned=pin)], root_rel, comp_rel) == []
-    (root / "Q.lean").write_text("module\n\ntheorem MathFinFrontier.q (n : ℕ) :\n  n ≤ n := sorry\n")
+    (root / "Q.lean").write_text("module\n\ntheorem MathFinLibFrontier.q (n : ℕ) :\n  n ≤ n := sorry\n")
     assert any("no longer matches" in e for e in c.problems([_record(pinned=pin)], root_rel, comp_rel))
 
 
@@ -146,9 +146,9 @@ def _issue(number, *labels, body=""):
 
 
 def test_a_ready_issue_gets_a_chair_or_a_reason():
-    nodes = {"thm:stated": bi.Node("thm:stated", "t", "frontier", lean="MathFinFrontier.q"),
+    nodes = {"thm:stated": bi.Node("thm:stated", "t", "frontier", lean="MathFinLibFrontier.q"),
              "thm:bare": bi.Node("thm:bare", "t", "frontier")}
-    stated = {"MathFinFrontier.q"}
+    stated = {"MathFinLibFrontier.q"}
     cases = [(_issue(1, "status:ready", "type:proof", "chair:referee"), "referee"),
              (_issue(2, "status:ready", "type:proof", body="Blueprint: thm:bare"), "formalizer"),
              (_issue(3, "status:ready", "type:proof", body="Blueprint: thm:stated"), "prover"),

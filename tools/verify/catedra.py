@@ -54,7 +54,7 @@ from . import research_problems as rp
 
 CHAIRS = ("scout", "formalizer", "referee", "prover", "disprover", "builder")
 VERDICTS = frozenset({"faithful", "faithful_with_narrowing", "not_faithful"})
-FRONTIER = Path("MathFinFrontier")
+FRONTIER = Path("MathFinLibFrontier")
 COMPARATOR = Path("comparator")
 ATTEMPTS = Path("docs/research-problems/attempts.jsonl")
 # statement: a Lean statement drafted; verdict: a Referee judgment; plan: a lemma plan;
@@ -191,7 +191,7 @@ def next_chair(r: dict, log: list[dict] = ()) -> tuple[str | None, str]:
 def issue_chair(issue: dict, nodes: dict[str, bi.Node],
                 stated: set[str]) -> tuple[str | None, str]:
     """The chair that works a ready library issue next, and why: a `chair:<name>` label wins;
-    else a proof issue is the Formalizer's until a `MathFinFrontier/` statement names its node.
+    else a proof issue is the Formalizer's until a `MathFinLibFrontier/` statement names its node.
     A research issue needs a label: it may be a paper question (the Prover) or a Lean upgrade (the
     Formalizer or the Prover), and the type does not say which."""
     labels = {x["name"] if isinstance(x, dict) else x for x in issue.get("labels", ())}
@@ -204,7 +204,7 @@ def issue_chair(issue: dict, nodes: dict[str, bi.Node],
     if "type:proof" in labels:
         names = bi.named_nodes(issue.get("body"))
         if any(nodes.get(n, bi.Node("", "", "")).lean in stated for n in names):
-            return "prover", "a statement in MathFinFrontier/ names its node: prove it"
+            return "prover", "a statement in MathFinLibFrontier/ names its node: prove it"
         return "formalizer", "state it in Lean"
     if "type:research" in labels:
         return None, ("research issue: label it `chair:prover` for a question worked on paper, or "
@@ -228,7 +228,7 @@ def paper_work(records: list[dict], issues: list[dict], nodes: dict[str, bi.Node
                stated: set[str]) -> set[str]:
     """The work items that are questions worked on paper, which the runner leaves to a session:
     records that ask for an answer, and research issues given to the Prover while no
-    `MathFinFrontier/` statement names their node (a research issue with its Lean step stated, or
+    `MathFinLibFrontier/` statement names their node (a research issue with its Lean step stated, or
     given to another chair, is Lean work)."""
     def labels(i: dict) -> set[str]:
         return {x["name"] if isinstance(x, dict) else x for x in i.get("labels", ())}
