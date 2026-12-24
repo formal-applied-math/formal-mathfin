@@ -511,6 +511,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology
 public import MathFinLib.Probability.Martingales.Semimartingale.EmeryContinuous
 public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralRules
+public import MathFinLib.Probability.Analysis.MeasurableSubspaceField
+public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
