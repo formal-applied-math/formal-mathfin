@@ -9,7 +9,7 @@
   "latexEnv": "definition",
   "label": "def:local-martingale",
   "file":
-  "/var/home/yangye/devv/study/study-mathlib/mathfin/.lake/packages/BrownianMotion/BrownianMotion/StochasticIntegral/LocalMartingale.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/.lake/packages/BrownianMotion/BrownianMotion/StochasticIntegral/LocalMartingale.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -955,7 +955,7 @@
   "latexEnv": "definition",
   "label": "def:brownian-motion",
   "file":
-  "/var/home/yangye/devv/study/study-mathlib/mathfin/.lake/packages/mathlib/Mathlib/Probability/BrownianMotion/Basic.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/.lake/packages/mathlib/Mathlib/Probability/BrownianMotion/Basic.lean"},
  {"uses": ["thm:compound-poisson-wald"],
   "title": "Cramér–Lundberg claims",
   "text":
@@ -4001,7 +4001,7 @@
   "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
   "name": "MathFinLib.expMomentIndex",
   "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
-  "line": 135,
+  "line": 136,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:exp-moment-index",

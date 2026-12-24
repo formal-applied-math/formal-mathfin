@@ -761,16 +761,13 @@ noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit
     ((Measurable.ite measurableSet_Ioc measurable_id measurable_const).comp measurable_snd)
     (∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ) r
 
-/-- The time of revelation in `ofLaw` lies in `(0, T]` in every scenario. -/
-private lemma ite_mem_Ioc {T : ℝ≥0} (hT : 0 < T) (u : ℝ) :
-    (if u ∈ Set.Ioc 0 (T : ℝ) then u else (T : ℝ)) ∈ Set.Ioc 0 (T : ℝ) :=
-  ite_mem.2 ⟨id, fun _ ↦ Set.right_mem_Ioc.2 (NNReal.coe_pos.2 hT)⟩
-
 /-- **The asset of the market of a law starts at the quote in every scenario**: nothing is
 revealed at time `0`. -/
 theorem asset_ofLaw_zero (ρ : Measure ℝ) (r : ℝ) {T : ℝ≥0} (hT : 0 < T) (ω : ℝ × ℝ) :
     (ofLaw ρ r T).asset () 0 ω = ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ :=
-  asset_revealed_zero_of_pos (ite_mem_Ioc hT ω.2).1
+  asset_revealed_zero_of_pos <| by
+    split_ifs with h
+    exacts [h.1, NNReal.coe_pos.2 hT]
 
 /-- **A law on the nonnegative reals is the law at `T` of the asset of its market**, under
 `ρ ⊗ ν` with `ν` the uniform law on `(0, T]`. The value is revealed by `T`, and the asset at `T` is
@@ -782,7 +779,7 @@ theorem map_asset_ofLaw (ρ : Measure ℝ) (hnn : ∀ᵐ x ∂ρ, 0 ≤ x) (r : 
     cond_isProbabilityMeasure_of_finite (by simpa using hT.ne') measure_Ioc_lt_top.ne
   (map_asset_revealed_prod ρ _ ((measurable_id.max measurable_const).const_mul _)
     (.ite measurableSet_Ioc measurable_id measurable_const) _ r
-    (.of_forall fun u ↦ (ite_mem_Ioc hT u).2)).trans
+    (.of_forall fun u ↦ by split_ifs with h; exacts [h.2, le_rfl])).trans
       ((Measure.map_congr (g := id) (hnn.mono fun x hx ↦
         show Real.exp (r * T) * (Real.exp (-(r * T)) * max x 0) = x by
           rw [Real.exp_neg, mul_inv_cancel_left₀ (Real.exp_pos _).ne', max_eq_left hx])).trans
