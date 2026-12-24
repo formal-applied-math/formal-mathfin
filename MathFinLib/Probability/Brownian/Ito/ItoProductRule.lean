@@ -453,18 +453,6 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open ItoIntegralL2 ItoIntegralLocalised AdaptedDrift LocalisationInMeasure ItoIntegralRiemannBridge
 open scoped NNReal
 
-/-- The continuous deterministic bank account has Lebesgue rate (q e^{qt}). -/
-theorem exp_eq_one_add_driftPath (q : ℝ) (t : ℝ≥0) :
-    Real.exp (q * t) = 1 + ∫ s in Ioc 0 t, q * Real.exp (q * s) ∂timeMeasure := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
-    (fun x ↦ q * Real.exp (q * x)), NNReal.coe_zero]
-  have hd (s : ℝ) : HasDerivAt (fun x ↦ Real.exp (q * x)) (q * Real.exp (q * s)) s := by
-    simpa [mul_comm] using (((hasDerivAt_id' s).const_mul q).exp)
-  have hc : Continuous fun s : ℝ ↦ q * Real.exp (q * s) := by fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-    (hc.intervalIntegrable _ _)]
-  simp
-
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
@@ -529,7 +517,7 @@ theorem ae_exp_mul_of_ito_representation {X b v : ℝ≥0 → Ω → ℝ} {x₀ 
   have hE : ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T, E t ω = e t ω := by
     filter_upwards [hzero] with ω hω t ht
     simpa [E, localItoProcess, driftPath, e, a, hω t ht] using
-      (exp_eq_one_add_driftPath q t).symm
+      (exp_mul_eq_one_add_setIntegral_Ioc q t).symm
   have hv'p := isStronglyPredictable_of_bdd_adapted_cont hBmeas hv'a hv'c
   have hI := ae_predItoIntegral_congr hB T hBmeas hBcont hv (ae_of_all _ hvc)
     hv'p (ae_of_all _ fun ω ↦ (hv'c ω).continuousOn)

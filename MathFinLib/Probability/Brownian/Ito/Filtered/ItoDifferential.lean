@@ -55,7 +55,8 @@ derivative in time.
 * `HasItoDifferential.unique`: uniqueness of the coefficients.
 * `HasItoDifferential.ae_forall_eq`: the equation, with any versions of the coefficients.
 * `HasItoDifferential.of_forall_lt`: from `[0, S]` for all `S < T` to `[0, T]`.
-* `hasItoDifferential_iff_itoContinuousMod`: the equation with the `L²` integral.
+* `hasItoDifferential_iff_itoContinuousMod`: the equation with the `L²` integral;
+  `HasItoDifferential.ae_eq_add_itoProcessCLM` is the case without drift, at one date.
 
 ## References
 
@@ -383,6 +384,16 @@ theorem const (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t
     (c : ℝ) : HasItoDifferential hB T (fun _ _ ↦ c) (fun _ _ ↦ 0) fun _ _ _ ↦ 0 :=
   of_driftPath hB hBc (x := fun _ ↦ c) measurable_const (PredictableMemLp.const 0)
     (ae_of_all _ fun _ _ _ ↦ by simp [driftPath])
+
+/-- The bank account `e^{rt}` at a constant rate: `dN = r N dt`. -/
+theorem exp_mul (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0)
+    (r : ℝ) : HasItoDifferential hB T (fun t _ ↦ Real.exp (r * t))
+      (fun s _ ↦ r * Real.exp (r * s)) fun _ _ _ ↦ 0 :=
+  have hc : Continuous fun s : ℝ≥0 ↦ r * Real.exp (r * s) := by fun_prop
+  of_driftPath hB hBc (x := fun _ ↦ 1) measurable_const
+    (.of_continuousOn (StronglyAdapted.isStronglyPredictable_of_leftContinuous
+      (fun _ ↦ stronglyMeasurable_const) fun _ _ ↦ hc.continuousWithinAt) fun _ ↦ hc.continuousOn)
+    (ae_of_all _ fun _ t _ ↦ ItoIntegralL2.exp_mul_eq_one_add_setIntegral_Ioc r t)
 
 /-- **Brownian motion with drift**: `d(m t + ∑ⱼ cⱼ Bʲ_t) = m dt + ∑ⱼ cⱼ dBʲ`. -/
 theorem drift_add_brownian (hB : IsBrownianFamily B ℱ μ)
@@ -755,13 +766,6 @@ theorem exp_driftPath (hB : IsBrownianFamily B ℱ μ) {ρ : ℝ≥0 → Ω → 
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp [mul_comm])
     fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ mul_zero _
 
-/-- The bank account `e^{rt}` at a constant rate: `dN = r N dt`. -/
-theorem exp_mul (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (r : ℝ) :
-    HasItoDifferential hB T (fun t _ ↦ Real.exp (r * t)) (fun s _ ↦ r * Real.exp (r * s))
-      fun _ _ _ ↦ 0 := by
-  simpa only [AdaptedDrift.driftPath_const, mul_comm _ r] using
-    exp_driftPath hBc h0 hB (PredictableMemLp.const (T := T) r)
-
 /-- **Itô's product rule.** `d(XY) = (X b + Y a + ∑ⱼ σⱼ τⱼ) dt + ∑ⱼ (X τⱼ + Y σⱼ) dBʲ`. -/
 theorem mul (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ) :
     HasItoDifferential hB T (fun t ω ↦ X t ω * Y t ω)
@@ -1050,6 +1054,22 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
     simp only [Finset.univ_unique, Finset.sum_singleton]
     rw [h1 t ht, h2 t ht]
     rfl
+
+/-- **A process without drift at a fixed date.** If `dX = σ dW` on `[0, T]` with `σ` in
+`L²(dt ⊗ μ)`, then `X_t = X_0 + (σ ● W)_t` almost surely, for each `t ≤ T`, with the class of `σ`
+and the `L²` Itô integral. -/
+theorem HasItoDifferential.ae_eq_add_itoProcessCLM {W X σ : ℝ≥0 → Ω → ℝ}
+    (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)
+    (h : HasItoDifferential (IsBrownianFamily.singleton hW).nullAugmentation T X (fun _ _ ↦ 0)
+      fun _ ↦ σ)
+    (hX : Measurable[ℱ 0] (X 0)) (hσ : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ))
+    {t : ℝ≥0} (ht : t ≤ T) :
+    X t =ᵐ[μ] fun ω ↦ X 0 ω
+      + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω := by
+  filter_upwards [(hasItoDifferential_iff_itoContinuousMod hW hWc hX stronglyMeasurable_const
+      (ae_of_all _ fun _ ↦ integrableOn_zero) hσ).mp h,
+    itoContinuousMod_modification hW T hW.measurable_eval hWc (hσ.toLp _) ht] with ω h1 h2
+  rw [h1 t ht, ← h2, integral_zero, add_zero]
 
 end Differential
 

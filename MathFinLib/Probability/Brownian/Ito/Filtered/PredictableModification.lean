@@ -69,8 +69,9 @@ theorem IsStronglyPredictable.measurable_path {Ω : Type*} {mΩ : MeasurableSpac
 /-- A jointly measurable function of time and of a predictable process is predictable. -/
 theorem IsStronglyPredictable.comp_time {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {E : Type*} [TopologicalSpace E]
-    [TopologicalSpace.PseudoMetrizableSpace E] [MeasurableSpace E] [BorelSpace E] {E' : Type*} [TopologicalSpace E'] [TopologicalSpace.PseudoMetrizableSpace E']
-    [MeasurableSpace E'] [OpensMeasurableSpace E'] [SecondCountableTopology E']
+    [TopologicalSpace.PseudoMetrizableSpace E] [MeasurableSpace E] [BorelSpace E] {E' : Type*}
+    [TopologicalSpace E'] [TopologicalSpace.PseudoMetrizableSpace E'] [MeasurableSpace E']
+    [OpensMeasurableSpace E'] [SecondCountableTopology E']
     {u : ℝ≥0 → Ω → E} (hu : IsStronglyPredictable ℱ u) {f : ℝ≥0 → E → E'}
     (hf : Measurable (Function.uncurry f)) : IsStronglyPredictable ℱ fun t ω ↦ f t (u t ω) := by
   have ht : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ t :=
