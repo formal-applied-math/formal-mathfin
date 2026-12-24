@@ -272,7 +272,8 @@ theorem archVar_valueAtRisk (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : V
 /-- The GARCH(1,1) log-likelihood of the returns `r₁, …, rₙ`, given the day-`0` return and
 variance: the sum over the days of `−½ ln(2πσ²ₖ) − r²ₖ/(2σ²ₖ)`, where `σ²ₖ` is the recursion
 output on the squared returns up to day `k − 1`. Hull maximises `Σₖ (−ln σ²ₖ − r²ₖ/σ²ₖ)`, which is
-twice this plus `n ln 2π`. -/
+twice this plus `n ln 2π`. It is a log-likelihood only when every `σ²ₖ` in the window is
+positive. -/
 noncomputable def garchLogLik (r : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.range n,
     (-(1 / 2) * log (2 * π * garchVar (fun s ↦ r s ^ 2) om al be v0 (k + 1))
@@ -305,7 +306,8 @@ noncomputable def ewmaCov {ι : Type*} (S : ℕ → Matrix ι ι ℝ) (lam : ℝ
 /-- **The portfolio variance under the EWMA covariance matrix is the EWMA of the squared
 portfolio returns**: for every weight vector `w`, the quadratic form `w ⬝ᵥ (Σₜ *ᵥ w)` of the
 recursion driven by the outer products `rₛ rₛᵀ` is the scalar recursion `ewmaVar` on the squares
-`(w ⬝ᵥ rₛ)²`. -/
+`(w ⬝ᵥ rₛ)²`. The quadratic form is a variance only when `λ ∈ [0, 1]` and `Σ₀` is positive
+semidefinite (`posSemidef_ewmaCov`). -/
 theorem dotProduct_ewmaCov_mulVec {ι : Type*} [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ)
     (lam : ℝ) (S0 : Matrix ι ι ℝ) (t : ℕ) :
     w ⬝ᵥ (ewmaCov (fun s ↦ vecMulVec (r s) (r s)) lam S0 t *ᵥ w)
