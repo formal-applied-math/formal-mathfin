@@ -2840,10 +2840,10 @@
     },
     "mf-contango-basis-convergence": {
       "benchmark_file": "commodities.json",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "elapsed_s": 2.3,
-      "input_hash": "1e325ee327e1131cbb7ca213dc8cadeed56a6dd021892436ff4a5cde26718c2f",
-      "verified_at_commit": "1565329"
+      "input_hash": "aa7c18348cde07d86c4861edc4c65b864b15b43b0a1adc2da43d78fb1c4df8a0",
+      "verified_at_commit": "2000d6a16"
     },
     "mf-continuous-cds-par-spread": {
       "benchmark_file": "credit.json",
@@ -3460,6 +3460,13 @@
       "elapsed_s": 2.7,
       "input_hash": "f934fa40ae72a41ae14f1895657ab2d19b12481a45d96b728b65864e61c814e2",
       "verified_at_commit": "1565329"
+    },
+    "mf-cost-of-carry-remainders": {
+      "benchmark_file": "commodities.json",
+      "date": "2026-12-24",
+      "elapsed_s": 2.4,
+      "input_hash": "812fb32a4bf7a25688385146ba0d47cc0bde9f9ca715063737c85b38d026449f",
+      "verified_at_commit": "2000d6a16"
     },
     "mf-counterparty-collateral-default-ordering": {
       "benchmark_file": "credit.json",
