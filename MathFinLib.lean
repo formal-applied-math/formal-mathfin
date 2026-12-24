@@ -531,6 +531,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSecti
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
+-- supermartingales under many laws, and the right-continuous version of a filtration
+public import MathFinLib.Probability.Martingales.Semimartingale.CommonSupermartingale
 -- change of measure which weights the big jumps
 public import MathFinLib.Probability.Martingales.Semimartingale.ProgressiveDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
