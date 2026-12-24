@@ -33,7 +33,7 @@ theory is the exponential-Jensen pair and the running-integral exchange of
 * `cox_mixingSurvival_gt_or_intensityConst` — the strict dichotomy of Calculation 16.10: either
   the integrated intensity equals its mean almost surely, or the mixed survival integral is
   strictly greater (`exp_jensen_of_nonneg`, whose equality case is the first branch).
-* `cox_mixedSurvival_ge_meanIntensitySurvival` — through `cox_mixed_survival`, the survival
+* `cox_mixedSurvival_ge_meanIntensitySurvival` — through `cox_mixing_survival`, the survival
   probability of a default time tied to the clock's crossing of the integrated intensity is at
   least the survival curve of the mean-intensity hazard.
 
@@ -149,7 +149,7 @@ theorem cox_mixingSurvival_gt_or_intensityConst
 
 /-- **The survival probability of a Cox default time against the mean-intensity hazard** —
 under the hypotheses of `cox_mixingSurvival_ge_meanIntensitySurvival`, through
-`cox_mixed_survival`: a default time on the product of the path space with the unit-exponential
+`cox_mixing_survival`: a default time on the product of the path space with the unit-exponential
 clock whose survival event is the clock beating the integrated intensity has survival
 probability at least `hazardSurvival` of the mean-intensity hazard. -/
 theorem cox_mixedSurvival_ge_meanIntensitySurvival
@@ -163,13 +163,9 @@ theorem cox_mixedSurvival_ge_meanIntensitySurvival
     (hτ : ∀ p : Ω₁ × ℝ, T < τ p ↔ (∫ s in (0)..T, h s p.1) < p.2) :
     (μ₁.prod (expMeasure 1)) {p : Ω₁ × ℝ | T < τ p}
       ≥ ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) := by
-  have hΛmeasAll : ∀ t : ℝ, Measurable fun ω : Ω₁ ↦ ∫ s in (0)..(max t 0), h s ω :=
-    fun t ↦ runningIntegral_measurable (m := m₁) hmeas (le_max_right t 0)
-  have hΛnnAll : ∀ (t : ℝ) (ω : Ω₁), 0 ≤ ∫ s in (0)..(max t 0), h s ω :=
-    fun t ω ↦ runningIntegral_nonneg hnn (le_max_right t 0) ω
-  rw [cox_mixed_survival (Λ := fun t ω ↦ ∫ s in (0)..(max t 0), h s ω)
-    hΛmeasAll hΛnnAll (t := T) (fun p ↦ by rw [max_eq_left hT]; exact hτ p)]
-  rw [max_eq_left hT]
+  rw [show {p : Ω₁ × ℝ | T < τ p} = {p | (∫ s in (0)..T, h s p.1) < p.2} from Set.ext hτ,
+    cox_mixing_survival (runningIntegral_measurable hmeas hT)
+      (ae_of_all _ (runningIntegral_nonneg hnn hT))]
   exact cox_mixingSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint
 
 end MathFinLib.Cox

@@ -1579,6 +1579,64 @@
       }
     },
     {
+      "id": "mf-contract-bond-yield-convexity-adjustment",
+      "name": "A Contract Paying the Bond Yield Is Worth at Least the Discounted Forward Yield",
+      "description": "Let the underlying b carry the price at T0 of the zero-coupon bond with maturity T1, as the conditional expectation of a stochastic discount factor D with D(T0) positive, measurable and integrable and D(T1) integrable, and let the price be positive almost surely. The yield per period of a bond with price x and n periods left is discYield n x = x^(-1/n) - 1; the term is a yield for n >= 1. If the discounted yield is integrable, then the yield at the forward price P(0,T1)/P(0,T0) is at most the mean of the yield under the T0-forward measure, and a contract that pays the yield at T0 is worth at least P(0,T0) times the yield at the forward price. No model of the short rate and no lower bound on the bond price is assumed. The size of the difference is not estimated.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.ConvexityAdjustment\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem forward_yield_le_mean_yield {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}\n    {b c : ι} {T₀ T₁ : ℝ≥0} (h : HasBondPrice Q 𝓕 D X b T₀ T₁) (hDm : Measurable (D T₀))\n    (hD : Integrable (D T₀) Q) (hpos : ∀ᵐ ω ∂Q, 0 < X b T₀ ω) {n : ℕ}\n    (hc : X c T₀ =ᵐ[Q] fun ω ↦ discYield n (X b T₀ ω))\n    (hy : Integrable (fun ω ↦ D T₀ ω * discYield n (X b T₀ ω)) Q) :\n    discYield n (zeroCurve Q D T₁ / zeroCurve Q D T₀)\n        ≤ ∫ ω, discYield n (X b T₀ ω) ∂(forwardMeasure Q fun ω ↦ 1 / D T₀ ω)\n      ∧ zeroCurve Q D T₀ * discYield n (zeroCurve Q D T₁ / zeroCurve Q D T₀)\n        ≤ (Contract.pay T₀ (.obs c T₀)).value Q D X :=\n  ⟨h.discYield_forward_le_integral hDm hD hpos n hy,\n    h.discYield_forward_le_value hDm hD hpos hc hy⟩\n"
+      },
+      "metadata": {
+        "chapter": 30,
+        "reference": "Hull, Options, Futures, and Other Derivatives, 11th ed., lecture slides, ch. 30, slides 2–4 (the forward yield does not necessarily equal the expected future yield, the relation between yields and prices being non-linear). The contract is a term of the payoff language after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 30, slides 2–4"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral and HasBondPrice.discYield_forward_le_value in MathFinLib/Models/Rates/ConvexityAdjustment.lean: the mean of the bond price under the forward measure is the forward price (HasBondPrice.integral_bond_forward), and the convex yield (discYield_convexOn) lies above its tangent line there (le_integral_of_affine_le). SCOPE: the integrability of the discounted yield is a hypothesis; the inequality is weak; no size of the adjustment is proved. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; the statements and proofs as they stand drafted by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-contract-cash-settled-swaption",
+      "name": "Cash Against Physical Settlement of a Payer Swaption: Sufficient Conditions on the Last Bond's Yield",
+      "description": "In a swap model with n payment dates and accrual delta, the physically settled payer swaption pays A(T0) (S - K)+ at T0, with S the par swap rate and A(T0) the annuity of the bond prices. The cash-settled one pays annCash n delta S (S - K)+, with annCash n delta S = delta * sum_{i=1..n} (1 + delta S)^(-i), the annuity of a flat curve at the swap rate. Let K >= 0. If, whenever S > K, the yield per period of the bond with the last maturity is at least delta S, the cash-settled swaption is worth at most the physically settled one. If, whenever S > K, that yield is at most delta S, it is worth at least the physically settled one. The source's exercise claims the first inequality for a strike at the forward without a condition on the curve; here the condition is a hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.ConvexityAdjustment\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem cash_against_physical {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}\n    {σ η : ι} {b : ℕ → ι} {T : ℕ → ℝ≥0} {n : ℕ} {δ : ℝ} (h : SwapModel Q 𝓕 D X σ b T n δ)\n    (hη : X η (T 0) =ᵐ[Q] fun ω ↦ annCash n δ (X σ (T 0) ω)) {K : ℝ} (hK : 0 ≤ K) :\n    ((∀ᵐ ω ∂Q, K < X σ (T 0) ω → δ * X σ (T 0) ω ≤ discYield n (X (b n) (T 0) ω)) →\n      (cashSettledPayerSwaption σ η (T 0) K).value Q D X\n        ≤ (payerSwaption b (T 0) n δ K).value Q D X)\n    ∧ ((∀ᵐ ω ∂Q, K < X σ (T 0) ω → discYield n (X (b n) (T 0) ω) ≤ δ * X σ (T 0) ω) →\n      (payerSwaption b (T 0) n δ K).value Q D X\n        ≤ (cashSettledPayerSwaption σ η (T 0) K).value Q D X) :=\n  ⟨h.value_cashSettledPayerSwaption_le hη hK, h.le_value_cashSettledPayerSwaption hη hK⟩\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 15, §15.4 (the formula annuity Anncash, and the exercise which compares the two settlements at the forward). The contract is a term of the payoff language after P. Bilokon, The Contract Is Not the Model (working paper, 2026), github.com/thalesians/lean_contracts (Apache-2.0); no code copied.",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 15, §15.4"
+          },
+          {
+            "key": "Bilokon2026"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le and SwapModel.le_value_cashSettledPayerSwaption in MathFinLib/Models/Rates/ConvexityAdjustment.lean: S A(T0) = 1 - P(T0,Tn) and S annCash n delta S = 1 - (1 + delta S)^(-n) (mul_annCash), so the order of the annuities is the order of the last bond price and the flat-curve price. SCOPE: the comparison of the last bond's yield with the swap rate on exercise is a hypothesis, and curves that rise in some exercised states and fall in others are not covered; the strike is nonnegative; the cash annuity is an observed underlying, since the payoff language has no division; the claim of the source's exercise is not proved, and MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean has a swaption struck at the forward for which it fails (that example does not impose the source's on-average agreement of the two annuities, and imposing it does not rescue the claim: a variant checked numerically, not in Lean, keeps the ratio 36/35); the growth of the difference with the volatility, also asked there, is not proved. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; the statements and proofs as they stand drafted by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-exercise-claim-snell",
       "name": "A Claim Exercised Along a Schedule Is Worth the Expected Snell Envelope",
       "description": "For a strictly increasing exercise schedule e 0 < ... < e m and a contract c k for each exercise date (what the holder receives on exercising at e k), whose deflated present value under a deflator D in a model X is F(e k)-measurable and Q-integrable: the stopping value of the discounted reward over the stopping rules that stop only on the schedule equals the Q-expectation at 0 of the Snell envelope (all dates exercisable) of the discounted reward for the filtration k -> F(e k); some stopping rule on the schedule attains it; and it is at least the value (Contract.value) of each European exercise c k. The measurability, integrability and the exercise contracts are hypotheses; no term-structure model is asserted.",

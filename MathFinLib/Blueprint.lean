@@ -1063,7 +1063,8 @@ attribute [blueprint "thm:poisson-process-wald"
   (statement := /-- For a Poisson process $N$ of rate $\lambda$ and i.i.d. integrable claims
   $X_i$ independent of the count $N_t$, the sum $\sum_{i < N_t} X_i$ is compound Poisson of
   intensity $\lambda t$, and $E[\sum_{i < N_t} X_i] = \lambda t\, E[X_0]$. Only the count at the
-  fixed time $t$ enters; the process-level compound Poisson process is not stated. -/)]
+  fixed time $t$ enters. The compound Poisson process is
+  `IsPoissonProcess.jumpDiffusionProcess_compoundSum`. -/)]
   MathFinLib.IsPoissonProcess.integral_compoundSum
 
 attribute [blueprint "thm:poisson-interarrival-iid"
@@ -5549,8 +5550,8 @@ attribute [blueprint "thm:exponential-ruin-bound"
   surely. If $e^{-\gamma X}$ is a supermartingale for some $\gamma\ge 0$, then
   $P(\exists t,\ X_t<0)\le e^{-\gamma u}$. The times are any linear order with a first element and a
   second-countable order topology, so discrete and continuous time are one theorem. Lundberg's
-  inequality for a random walk is its discrete case, and the bound for Poisson claims is that case
-  for the walk at the claim times. -/)]
+  inequality for a random walk is its discrete case, and the bound for Poisson claims is a case in
+  continuous time. -/)]
   MathFinLib.measure_exists_neg_le_exp
 
 attribute [blueprint "thm:embedded-ruin-bound"
@@ -5581,13 +5582,14 @@ attribute [blueprint "thm:lundberg-ruin-bound"
 
 attribute [blueprint "thm:poisson-ruin"
   (title := "Lundberg's inequality from Poisson arrivals")
-  (uses := ["thm:poisson-interarrival-iid", "thm:embedded-ruin-bound"])
-  (statement := /-- Suppose $N$ is a Poisson process of rate $\lambda > 0$ and the nonnegative
-  i.i.d. claims $X_i$ are independent of the count path. If $c > 0$ and $R > 0$ solves
+  (uses := ["thm:exponential-ruin-bound", "thm:jump-diffusion-law",
+    "def:lundberg-adjustment-coefficient"])
+  (statement := /-- Suppose $N$ is a Poisson process of rate $\lambda > 0$ and the i.i.d. claims
+  $X_i$, of any sign, are independent of the count path. If $c\ge 0$ and $R\ge 0$ solves
   $\lambda(\mathbb E[e^{R X_0}]-1)=cR$, the probability that
   $u+ct-\sum_{i<N_t}X_i$ is negative at some $t\ge 0$ is at most $e^{-Ru}$.
-  The interarrival times and claims give i.i.d. surplus increments at the claim times,
-  and the two ruin events agree almost surely. -/)]
+  The aggregate claims are a compound Poisson process, so $e^{-R(u+ct-\sum_{i<N_t}X_i)}$ is a
+  martingale, and the bound is the maximal inequality for it. -/)]
   MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
 
 attribute [blueprint "thm:ruin-geometric-sum"
@@ -6261,8 +6263,8 @@ attribute [blueprint "def:conditional-laws"
   after Nutz and van Handel. No law need dominate $\mathcal P$. A conditional law is a law on the
   whole space that is carried by the paths with the given past, so laws are pasted as mixtures.
   Families of shifted laws give such a family (`ShiftedLaws.toConditionalLaws`), for a concatenation
-  and a shift that satisfy five rules; no path space is shown to satisfy them here. One law is such a
-  family too (`ConditionalLaws.ofMeasure`). -/)]
+  and a shift that satisfy five rules; the space of the continuous paths that start at zero does
+  (`Concatenation.startedPath`). One law is such a family too (`ConditionalLaws.ofMeasure`). -/)]
   MathFinLib.ConditionalLaws
 
 attribute [blueprint "def:all-martingale-laws"

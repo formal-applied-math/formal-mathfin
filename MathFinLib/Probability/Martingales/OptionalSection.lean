@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.InnerApproximation
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import BrownianMotion.Choquet.Debut
 public import Mathlib.Topology.Order.Cadlag
@@ -43,7 +44,6 @@ of `𝓕₊`. No null set has to be added to `𝓕`.
 * `optionalSigmaAlgebra 𝓗`, `IsOptionalProcess 𝓗 X`: the optional σ-algebra and the optional
   processes.
 * `IsRightClosed`: the sets of times that are closed from the right.
-* `augmentedFiltration 𝓕 R`: the filtration `𝓕` with all null sets of `R` added.
 
 ## Main results
 
@@ -648,35 +648,27 @@ theorem IsOptionalProcess.exists_measurable_ae_eq {U : ℝ≥0 → Ω → ℝ} (
   exists_measurable_eventuallyEq (measurableSpace_rightCont_le_eventuallyMeasurableSpace h hτ.1
     hτ'.1 .rfl fun _ ↦ WithTop.coe_ne_top) (hU.measurable_comp hτ)
 
-/-- The filtration `𝓕` with all null sets of `R` added. -/
-def augmentedFiltration (𝓕 : Filtration ℝ≥0 m) (R : Measure[m] Ω) :
-    Filtration ℝ≥0 (eventuallyMeasurableSpace m (ae R)) where
-  seq t := eventuallyMeasurableSpace (𝓕 t) (ae R)
-  mono' _ _ hst _ := fun ⟨B, hB, h⟩ ↦ ⟨B, 𝓕.mono hst _ hB, h⟩
-  le' t _ := fun ⟨B, hB, h⟩ ↦ ⟨B, 𝓕.le t _ hB, h⟩
+/-- The filtration `𝓕` with all null sets of `R` added, on the completed space. -/
+local notation "𝓕⋆" => ItoLocalMartingale.nullAugmentation (completedAmbientFiltration R 𝓕)
+  (completedMeasure R)
 
-/-- The measure `R` on the σ-algebra with its null sets added. -/
-noncomputable def augmentedMeasure (R : Measure[m] Ω) :
-    Measure[eventuallyMeasurableSpace m (ae R)] Ω := R.completion
+private instance : 𝓕⋆₊.IsComplete (completedMeasure R) :=
+  have := ItoLocalMartingale.isComplete_nullAugmentation (μ := completedMeasure R)
+    (completedAmbientFiltration R 𝓕)
+  isComplete_rightCont
 
-theorem augmentedMeasure_apply (s : Set Ω) : augmentedMeasure R s = R s :=
-  Measure.completion_apply R s
+private lemma nullAugmentation_le (t : ℝ≥0) : 𝓕⋆ t ≤ eventuallyMeasurableSpace (𝓕 t) (ae R) :=
+  (nullAugmentation_completedAmbientFiltration_apply R 𝓕 t).le
 
-instance [IsFiniteMeasure R] : IsFiniteMeasure (augmentedMeasure R) :=
-  ⟨by rw [augmentedMeasure_apply]; exact measure_lt_top R univ⟩
-
-instance : (augmentedFiltration 𝓕 R)₊.IsComplete (augmentedMeasure R) where
-  measurableSet_of_null s hs t := by
-    rw [augmentedMeasure_apply] at hs
-    exact (augmentedFiltration 𝓕 R).le_rightCont t _
-      ⟨∅, @MeasurableSet.empty _ (𝓕 t), ae_eq_empty.2 hs⟩
-
-theorem optionalSigmaAlgebra_le_augmentedFiltration
+/-- An optional set of `𝓖₊` is optional for the right-continuous filtration of `𝓕` with the null
+sets of `R` added. -/
+theorem optionalSigmaAlgebra_le_nullAugmentation
     (h : ∀ t, 𝓖 t ≤ eventuallyMeasurableSpace (𝓕 t) (ae R)) :
-    optionalSigmaAlgebra 𝓖₊ ≤ optionalSigmaAlgebra (augmentedFiltration 𝓕 R)₊ := by
+    optionalSigmaAlgebra 𝓖₊ ≤ optionalSigmaAlgebra 𝓕⋆₊ := by
   refine optionalSigmaAlgebra_mono fun t ↦ ?_
   rw [Filtration.rightCont_eq, Filtration.rightCont_eq]
-  exact iInf₂_mono fun s _ ↦ h s
+  exact iInf₂_mono fun s _ ↦
+    (h s).trans (nullAugmentation_completedAmbientFiltration_apply R 𝓕 s).ge
 
 /-- The section theorem without the usual conditions: the section of a `𝓖₊`-optional set is a
 stopping time of `𝓕₊`, and its graph lies in the set almost surely. This is a known corollary of the
@@ -686,12 +678,11 @@ theorem exists_isStoppingTime_rightCont_section [IsFiniteMeasure R]
     (hE : MeasurableSet[optionalSigmaAlgebra 𝓖₊] E) {δ : ℝ≥0∞} (hδ : δ ≠ 0) :
     ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime 𝓕₊ τ ∧ (∀ᵐ ω ∂R, ∀ t : ℝ≥0, τ ω = t → (t, ω) ∈ E) ∧
       R (Prod.snd '' E) ≤ R {ω | τ ω ≠ ⊤} + δ := by
-  obtain ⟨τ, hτ, hτE, hle⟩ := exists_isStoppingTime_section (μ := augmentedMeasure R)
-    (optionalSigmaAlgebra_le_augmentedFiltration h _ hE) hδ
-  obtain ⟨τ', hτ', hττ'⟩ := exists_isStoppingTime_rightCont_ae_eq (𝓖 := augmentedFiltration 𝓕 R)
-    (fun _ ↦ le_rfl) hτ
+  obtain ⟨τ, hτ, hτE, hle⟩ := exists_isStoppingTime_section (μ := completedMeasure R)
+    (optionalSigmaAlgebra_le_nullAugmentation h _ hE) hδ
+  obtain ⟨τ', hτ', hττ'⟩ := exists_isStoppingTime_rightCont_ae_eq (𝓖 := 𝓕⋆) nullAugmentation_le hτ
   refine ⟨τ', hτ', hττ'.mono fun ω hω t ht ↦ hτE ω t (hω ▸ ht), ?_⟩
-  rw [augmentedMeasure_apply, augmentedMeasure_apply] at hle
+  rw [completedMeasure_apply, completedMeasure_apply] at hle
   refine hle.trans_eq (congrArg (· + δ) (measure_congr ?_))
   filter_upwards [hττ'] with ω hω
   exact not_congr (by rw [hω])
@@ -701,9 +692,9 @@ theorem exists_isStoppingTime_rightCont_debut [IsFiniteMeasure R]
     (h : ∀ t, 𝓖 t ≤ eventuallyMeasurableSpace (𝓕 t) (ae R)) {E : Set (ℝ≥0 × Ω)}
     (hE : MeasurableSet[optionalSigmaAlgebra 𝓖₊] E) :
     ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime 𝓕₊ τ ∧ τ =ᵐ[R] debut E 0 :=
-  exists_isStoppingTime_rightCont_ae_eq (𝓖 := augmentedFiltration 𝓕 R) (fun _ ↦ le_rfl)
-    (isStoppingTime_debut (augmentedMeasure R) (progMeasurableSet_of_optional
-      (optionalSigmaAlgebra_le_augmentedFiltration h _ hE)) 0)
+  exists_isStoppingTime_rightCont_ae_eq (𝓖 := 𝓕⋆) nullAugmentation_le
+    (isStoppingTime_debut (completedMeasure R) (progMeasurableSet_of_optional
+      (optionalSigmaAlgebra_le_nullAugmentation h _ hE)) 0)
 
 /-- An inequality between two `𝓖₊`-optional processes that holds almost surely at each stopping time
 of `𝓕₊` holds almost surely at all times. -/
