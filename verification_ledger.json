@@ -2124,13 +2124,6 @@
       "input_hash": "e2bc796ab0fd3f99448864178341faadac6a4ce71d43d8e0deb168df14d2d52a",
       "verified_at_commit": "1565329"
     },
-    "mf-bs-settled-call-self-financing": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.3,
-      "input_hash": "b69c955be8dc8c742053062c9e7922e7a8978564b82a62b77e0270f4b0ad40e5",
-      "verified_at_commit": "fc76a8d08"
-    },
     "mf-bs-speed": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
@@ -6723,13 +6716,6 @@
       "input_hash": "d91545277ef28cfcc4dbdb7f37c08949ccb26ea08ef82107cf0f1850de01ac69",
       "verified_at_commit": "1565329"
     },
-    "mf-merton-adapted-strategies": {
-      "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.3,
-      "input_hash": "927f3006c0d4b8c717224e527dd295a2461f55aa38ab30b38004384c13ab79d0",
-      "verified_at_commit": "fc76a8d08"
-    },
     "mf-merton-call-convex-in-spot": {
       "benchmark_file": "jumps_and_variance_swaps.json",
       "date": "2026-12-23",
@@ -6813,13 +6799,6 @@
       "elapsed_s": 2.0,
       "input_hash": "a513f642025364b886deb54b0ed6547494e4b9b8534326432f2d41a9a6cb78b0",
       "verified_at_commit": "1565329"
-    },
-    "mf-merton-fraction": {
-      "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.4,
-      "input_hash": "9a623ad6ee39ca7961f14225f992f87a9cd56645425e3dcbf2d9a0d44552ddff",
-      "verified_at_commit": "fc76a8d08"
     },
     "mf-merton-gamma": {
       "benchmark_file": "jumps_and_variance_swaps.json",
@@ -6918,6 +6897,13 @@
       "elapsed_s": 2.8,
       "input_hash": "b55cf10f34e782a3c443998de1d255ec13e73ba44f1a260914905791fe440911",
       "verified_at_commit": "1565329"
+    },
+    "mf-migration-loss-horizon-quantile": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-24",
+      "elapsed_s": 3.2,
+      "input_hash": "c3a2f923eaac4c31f55c9a39e1cc027d20be69f702e74df96bfb69c515491008",
+      "verified_at_commit": "458559797"
     },
     "mf-missing-driver-hedge-bound": {
       "benchmark_file": "no_arbitrage.json",
@@ -7647,13 +7633,6 @@
       "input_hash": "899c7b1d5283c277ebc97f61357cb3f7cd695e3142278cd23467e61d4005c9f4",
       "verified_at_commit": "1565329"
     },
-    "mf-sabr-absorbed-right-tail": {
-      "benchmark_file": "volatility_smile.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.4,
-      "input_hash": "6faa8e688d4c02b2b4804c35c981337c711d0cb063f411803e8493605af0e3ec",
-      "verified_at_commit": "fc76a8d08"
-    },
     "mf-sabr-atm-black76-price": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
@@ -7814,13 +7793,6 @@
       "elapsed_s": 2.5,
       "input_hash": "2065d23da8abb0fe674d97e157932a248983340d87e121dd73596c7be8d8a6a8",
       "verified_at_commit": "4323d24"
-    },
-    "mf-self-financing-numeraire-invariance": {
-      "benchmark_file": "no_arbitrage.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.3,
-      "input_hash": "bc1f7008c368bd2d3cfcdb3434dfeee49486569226eefe7f6083620ba4a2d0e8",
-      "verified_at_commit": "fc76a8d08"
     },
     "mf-semistatic-bounded-marginal-fatou-superhedging": {
       "benchmark_file": "risk_measures.json",
@@ -9621,13 +9593,6 @@
       "input_hash": "018d2fa5db08a77383fa1e55dd892d2987257378c066599bbfa818a84def9ec9",
       "verified_at_commit": "1565329"
     },
-    "sc-hjb-verification": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.4,
-      "input_hash": "0ed40af1026c1f2b9b2fd5eb3779fd9a42f344996aa3a8085f40a844f74a4c96",
-      "verified_at_commit": "fc76a8d08"
-    },
     "sc-ito-brownian-family-kernel-energy": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
@@ -9760,13 +9725,6 @@
       "elapsed_s": 2.2,
       "input_hash": "8894d3ebb023efa9f7ce7bdf443e4fff6c66fbda204f0e78f30ec16a8de58984",
       "verified_at_commit": "1565329"
-    },
-    "sc-ito-formula-predictable-coefficients": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.2,
-      "input_hash": "157cae7167287ea9d84c02923e9ffbd5884632cc4d6bd82519f4fcd38c0cb18b",
-      "verified_at_commit": "fc76a8d08"
     },
     "sc-ito-formula-random-start-family-all": {
       "benchmark_file": "stochastic_calculus.json",
@@ -10376,13 +10334,6 @@
       "elapsed_s": 2.2,
       "input_hash": "7ff015554a4db67ca49ca43e993b8809d2255427a3eb1c2e599b1cab856b4184",
       "verified_at_commit": "1565329"
-    },
-    "sc-thm-8.2.5": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.3,
-      "input_hash": "2919d83b94956f561a4cd37ed8c5d991f679a10fc7dcfad5dce4349da4c0bc54",
-      "verified_at_commit": "fc76a8d08"
     },
     "sc-thm-9.1.1": {
       "benchmark_file": "stochastic_calculus.json",

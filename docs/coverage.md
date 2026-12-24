@@ -526,6 +526,32 @@ In the [worked example](../MathFinLibExamples/Applications/SharedNoiseWeights.le
 one model of the weights of a long-only fund in three sectors, with `c = 1/2`. On one noise they see
 the same weights at all times.
 
+### The horizon migration loss quantile (2026-12-09)
+
+One `full` entry. `mf-migration-loss-horizon-quantile` (`benchmarks/credit.json`) states
+Vasicek's market-value extension of the one-factor loss law: a portfolio of loans with
+remaining life `T`, marked at a shorter horizon `H ≤ T`, loses market value when a
+borrower's asset return falls below its migration trigger. The new module
+`MathFinLib/Risk/Credit/MigrationLoss.lean` defines the horizon correlation
+`ρ·H/T` (`MathFinLib.horizonCorrelation`), proves the law of the large-pool horizon loss
+`a·p(F)` — the Vasicek family evaluated at the scaled level `x/a`
+(`MathFinLib.measureReal_migrationLoss_le`, for `ρ·H/T ∈ (0, 1)`, `x ∈ (0, a)`) — and proves
+its quantile: the `α`-quantile of the horizon migration loss is
+`a·asrfQuantile π (ρ·H/T) α` (`MathFinLib.valueAtRisk_migrationLoss`), the IRB worst-case
+migration rate at the shifted correlation, scaled by the loss given migration. The loss
+family is derived from the one-factor conditional profile of `Risk/Credit/BernoulliMixture.lean`,
+not transcribed. Not proved: the large-pool loss is the delivered object, so the finite-pool
+Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to it are not
+modelled; the shifted probability `π` and the scale `a` enter as parameters (the
+risk-premium adjustment of the trigger is not transcribed — Vasicek's paper was consulted
+through a secondary source's transcription). Every migration carries the same loss `a`: a
+per-state value schedule over the credit states at `T` is not modelled — one trigger, one
+severity. At `H = T` with `a = 1` the quantile reduces to
+the default-loss quantile `valueAtRisk_oneFactorPD` of `Risk/Credit/VasicekIRB.lean`. Corpus
+delta from this section's entry: +1 entry, +1 `full` (the corpus's absolute counts move with
+every merge of main and are read from README at HEAD, so they are not pinned here).
+Axiom-clean.
+
 ### Continuous local martingales given by their brackets (2026-12-23)
 
 Four `full` entries: `sc-levy-characterization-family`, `sc-brackets-iff-ito-integrals` and
