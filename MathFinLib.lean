@@ -730,6 +730,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.GeneralGains
 public import MathFinLib.Pricing.FTAP.Continuous.WealthClosed
 public import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 public import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
+public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 public import MathFinLib.Pricing.FTAP.FiniteMarket
 public import MathFinLib.Pricing.FTAP.Semistatic
 public import MathFinLib.Pricing.FTAP.QuotedGains
