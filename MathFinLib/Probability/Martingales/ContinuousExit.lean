@@ -9,164 +9,259 @@ public import MathFinLib.Init
 public import Mathlib.Probability.Process.HittingTime
 public import Mathlib.Probability.Process.LocalProperty
 
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.DenseEmbedding
-import Mathlib.Topology.Order.Monotone
 import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.DenselyOrdered
+import Mathlib.Topology.Order.Monotone
+import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
-# Exit times of continuous adapted processes
+# Hitting a closed set along a continuous path
 
-A closed level set is hit at its infimum. On each compact interval the running maximum
-can be tested on a countable dense set of dates. This proves the stopping-time property
-without right continuity of the filtration. The norm levels then give a localizing
-sequence with a deterministic pathwise bound at each level.
+A continuous path is in a closed set `s` at the first time it hits it, so the hitting time is at
+most `i` exactly when the path is in `s` at some time up to `i`. The time order is not
+well founded, as Mathlib's `hittingAfter_le_iff` asks; closedness of `s` and continuity of the path
+take its place.
+
+The event that a continuous path meets `s` during `[n, i]` can be read from countably many of its
+values in `[n, i]`: for every `m` one of them is within `1 / (m + 1)` of `s`. So the hitting time
+of a closed set by a continuous adapted process is a stopping time for any filtration, with no right
+continuity. For an open set such as `{x | N < ‖x‖}` only `{τ < i}` is described this way, which
+gives a stopping time when the filtration is right-continuous (Mathlib's
+`isStoppingTime_hittingAfter_of_open`).
+
+The hitting times of `{x | n ≤ ‖x‖}` for `n = 0, 1, …` localise a continuous adapted process: until
+the `n`-th one its norm is at most `n`.
 
 ## Main results
 
-* `StronglyAdapted.isStoppingTime_hittingAfter_norm` proves the stopping-time property.
-* `norm_stoppedIndicator_hittingAfter_le` bounds the stopped process when trading is
-  suppressed on paths already stopped at the initial time.
-* `StronglyAdapted.isLocalizingSequence_hittingAfter_norm` assembles a localising sequence.
+* `hittingAfter_le_iff_of_isClosed`, `hittingAfter_mem_of_isClosed`: the hitting time of a closed
+  set is attained.
+* `mem_of_le_hittingAfter`: up to the hitting time of `s`, that time included, the path is in every
+  closed set that contains the complement of `s`.
+* `exists_measurableSet_iff_exists_mem_of_isClosed`: meeting a closed set during `[n, i]` is an
+  event of the values in `[n, i]`.
+* `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous
+  adapted process is a stopping time.
+* `nullMeasurableSet_hittingAfter_le`, `exists_measurableSet_ae_eq_exists_le_mem`: the same events
+  for paths that are continuous almost surely.
+* `StronglyAdapted.isLocalizingSequence_hittingAfter_norm`: the hitting times of the levels of the
+  norm form a localizing sequence.
+* `norm_stoppedIndicator_hittingAfter_le`: the process stopped at such a time, and set to zero when
+  it starts beyond the level, is bounded by the level.
 
 ## Tags
 
-first exit, stopping time, continuous adapted process, MSC 60G40, MSC 60G44
+hitting time, first exit, stopping time, localizing sequence, continuous adapted process, MSC 60G40,
+MSC 60G44
 -/
 
 @[expose] public section
 
-open Filter Set TopologicalSpace ProbabilityTheory
+open Filter Set TopologicalSpace MeasureTheory ProbabilityTheory
+open scoped Topology
+
+namespace MathFinLib
+
+variable {Ω ι β : Type*} [ConditionallyCompleteLinearOrder ι] [TopologicalSpace ι]
+  [OrderTopology ι] {X : ι → Ω → β} {s : Set β} {ω : Ω}
+
+/-! ### One path -/
+
+section Path
+
+variable [TopologicalSpace β]
+
+/-- **The hitting time of a closed set by a continuous path is attained**, so its `≤` events are
+path events: `hittingAfter X s n ω ≤ i ↔ ∃ t ∈ [n, i], X t ω ∈ s`. -/
+lemma hittingAfter_le_iff_of_isClosed (hs : IsClosed s) (hX : Continuous fun t ↦ X t ω) (n i : ι) :
+    hittingAfter X s n ω ≤ i ↔ ∃ t ∈ Icc n i, X t ω ∈ s := by
+  refine ⟨fun h ↦ ?_, fun ⟨t, ⟨hnt, hti⟩, ht⟩ ↦
+    (hittingAfter_le_of_mem hnt ht).trans (WithTop.coe_le_coe.2 hti)⟩
+  rw [hittingAfter] at h
+  split at h
+  next hx =>
+    have hcl : IsClosed {u | n ≤ u ∧ X u ω ∈ s} := isClosed_Ici.inter (hs.preimage hX)
+    have hmem := hcl.csInf_mem hx ⟨n, fun _ hu ↦ hu.1⟩
+    exact ⟨_, ⟨hmem.1, WithTop.coe_le_coe.1 h⟩, hmem.2⟩
+  next => exact ((WithTop.coe_lt_top i).not_ge h).elim
+
+/-- **A continuous path is in a closed set at its finite hitting time.** -/
+lemma hittingAfter_mem_of_isClosed (hs : IsClosed s) (hX : Continuous fun t ↦ X t ω) {n σ : ι}
+    (hσ : hittingAfter X s n ω = σ) : X σ ω ∈ s := by
+  obtain ⟨u, ⟨hnu, huσ⟩, hu⟩ := (hittingAfter_le_iff_of_isClosed hs hX n σ).1 hσ.le
+  obtain rfl : u = σ := huσ.antisymm <| not_lt.1 fun h ↦
+    notMem_of_lt_hittingAfter (hσ ▸ WithTop.coe_lt_coe.2 h) hnu hu
+  exact hu
+
+/-- **A continuous path does not jump over a boundary.** At a time after `n` that is at most the
+hitting time of `s` after `n`, the path is in every closed set that contains the complement of
+`s`. -/
+theorem mem_of_le_hittingAfter [DenselyOrdered ι] {K : Set β} (hK : IsClosed K) (hsK : sᶜ ⊆ K)
+    (hX : Continuous fun t ↦ X t ω) {n t : ι} (hnt : n < t) (ht : t ≤ hittingAfter X s n ω) :
+    X t ω ∈ K := by
+  have h : closure (Ico n t) ⊆ {u | X u ω ∈ K} :=
+    (hK.preimage hX).closure_subset_iff.2 fun u hu ↦
+      hsK (notMem_of_lt_hittingAfter ((WithTop.coe_lt_coe.2 hu.2).trans_le ht) hu.1)
+  rw [closure_Ico hnt.ne] at h
+  exact h (right_mem_Icc.2 hnt.le)
+
+end Path
+
+/-- The hitting times of the levels `{x | n ≤ ‖x‖}` by a continuous path tend to infinity: the path
+is bounded on every compact interval. -/
+theorem tendsto_hittingAfter_norm_atTop [SeminormedAddGroup β] (hX : Continuous fun t ↦ X t ω)
+    (a : ι) : Tendsto (fun n : ℕ ↦ hittingAfter X {x | n ≤ ‖x‖} a ω) atTop (𝓝 ⊤) := by
+  rw [WithTop.tendsto_nhds_top_iff]
+  intro t
+  obtain ⟨C, hC⟩ := (isCompact_Icc (a := a) (b := t)).exists_bound_of_continuousOn hX.continuousOn
+  obtain ⟨N, hN⟩ := exists_nat_gt C
+  filter_upwards [eventually_ge_atTop N] with n hn
+  rw [← not_le, hittingAfter_le_iff_of_isClosed (isClosed_le continuous_const continuous_norm) hX]
+  rintro ⟨u, hu, hnu : (n : ℝ) ≤ ‖X u ω‖⟩
+  exact (hN.trans_le (Nat.cast_le.2 hn)).not_ge (hnu.trans (hC u hu))
+
+/-! ### The hitting events -/
+
+section Event
+
+variable [SecondCountableTopology ι] [PseudoMetricSpace β] [MeasurableSpace β]
+  [OpensMeasurableSpace β]
+
+/-- **Meeting a closed set during `[n, i]` is an event of the values in `[n, i]`.** In any σ-algebra
+for which `X t` is measurable at the times `t ∈ [n, i]` there is an event `A` such that a path that
+is continuous on `[n, i]` is in `A` exactly when it is in the closed set `s` at a time of `[n, i]`.
+
+`A` asks, for every `m`, for a time in a countable dense subset of `[n, i]` at which the path is
+within `1 / (m + 1)` of `s`. On a continuous path the distance to `s` then attains the value `0`. -/
+theorem exists_measurableSet_iff_exists_mem_of_isClosed {m₀ : MeasurableSpace Ω} (hs : IsClosed s)
+    {n i : ι} (hX : ∀ t ∈ Icc n i, Measurable (X t)) :
+    ∃ A, MeasurableSet A ∧ ∀ ω, ContinuousOn (fun t ↦ X t ω) (Icc n i) →
+      (ω ∈ A ↔ ∃ t ∈ Icc n i, X t ω ∈ s) := by
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · exact ⟨∅, .empty, by simp⟩
+  obtain ⟨D, hD, hd⟩ := exists_countable_dense (Icc n i)
+  refine ⟨⋂ m : ℕ, ⋃ t ∈ D, {ω | Metric.infDist (X t ω) s < 1 / (m + 1)},
+    .iInter fun m ↦ .biUnion hD fun t _ ↦ measurableSet_lt
+      ((Metric.continuous_infDist_pt s).measurable.comp (hX t t.2)) measurable_const,
+    fun ω hω ↦ ?_⟩
+  have hg : Continuous fun t : Icc n i ↦ Metric.infDist (X t ω) s :=
+    (Metric.continuous_infDist_pt s).comp hω.restrict
+  simp only [mem_iInter, mem_iUnion, mem_ofPred_eq, exists_prop]
+  constructor
+  · intro h
+    have : Nonempty (Icc n i) := ⟨(h 0).choose⟩
+    obtain ⟨t, -, hmin⟩ := isCompact_univ.exists_isMinOn univ_nonempty hg.continuousOn
+    refine ⟨t, t.2, (hs.mem_iff_infDist_zero hne).2 (le_antisymm ?_ Metric.infDist_nonneg)⟩
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+    obtain ⟨u, -, hu⟩ := h m
+    rw [zero_add]
+    exact (isMinOn_iff.1 hmin u (mem_univ u)).trans_lt (hu.trans hm)
+  · rintro ⟨t, ht, hts⟩ m
+    refine hd.exists_mem_open (isOpen_lt hg continuous_const) ⟨⟨t, ht⟩, ?_⟩
+    rw [mem_ofPred_eq, Metric.infDist_zero_of_mem hts]
+    positivity
+
+variable {m₀ : MeasurableSpace Ω} {𝓕 : Filtration ι m₀} {μ : Measure Ω}
+
+/-- **The hitting time of a closed set by a continuous adapted process is a stopping time**, for any
+filtration. -/
+theorem isStoppingTime_hittingAfter_of_isClosed (hXm : Adapted 𝓕 X)
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) (hs : IsClosed s) {n : ι} :
+    IsStoppingTime 𝓕 (hittingAfter X s n) := by
+  intro i
+  obtain ⟨A, hA, hAi⟩ := exists_measurableSet_iff_exists_mem_of_isClosed (m₀ := 𝓕 i) hs
+    (n := n) (i := i) fun t ht ↦ (hXm t).mono (𝓕.mono ht.2) le_rfl
+  convert hA using 1
+  ext ω
+  exact (hittingAfter_le_iff_of_isClosed hs (hXc ω) n i).trans (hAi ω (hXc ω).continuousOn).symm
+
+/-- **The hitting events of an almost surely continuous process are null-measurable.** This is the
+form a Brownian motion (`IsBrownianReal`, continuous paths almost surely) supplies. -/
+lemma nullMeasurableSet_hittingAfter_le (hXm : ∀ t, Measurable (X t))
+    (hXc : ∀ᵐ ω ∂μ, Continuous fun t ↦ X t ω) (hs : IsClosed s) (n i : ι) :
+    NullMeasurableSet {ω | hittingAfter X s n ω ≤ i} μ := by
+  obtain ⟨A, hA, hAi⟩ := exists_measurableSet_iff_exists_mem_of_isClosed hs
+    (n := n) (i := i) fun t _ ↦ hXm t
+  refine hA.nullMeasurableSet.congr ?_
+  rw [eventuallyEqSet_iff]
+  filter_upwards [hXc] with ω hω
+  exact (hAi ω hω.continuousOn).trans (hittingAfter_le_iff_of_isClosed hs hω n i).symm
+
+end Event
+
+/-- **Touching a closed set by time `t` is known at time `t`, up to a null event.** For an adapted
+process with almost surely continuous paths and a closed set `s`, the event `{∃ u ≤ t, X u ∈ s}`
+agrees almost surely with an event of `𝓕 t`. -/
+theorem exists_measurableSet_ae_eq_exists_le_mem {ι : Type*} [ConditionallyCompleteLinearOrderBot ι]
+    [TopologicalSpace ι] [OrderTopology ι] [SecondCountableTopology ι] [PseudoMetricSpace β]
+    [MeasurableSpace β] [OpensMeasurableSpace β] {m₀ : MeasurableSpace Ω} {𝓕 : Filtration ι m₀}
+    {μ : Measure Ω} {X : ι → Ω → β} (hXm : Adapted 𝓕 X)
+    (hXc : ∀ᵐ ω ∂μ, Continuous fun t ↦ X t ω) (hs : IsClosed s) (t : ι) :
+    ∃ A, MeasurableSet[𝓕 t] A ∧ {ω | ∃ u ≤ t, X u ω ∈ s} =ᵐ[μ] A := by
+  obtain ⟨A, hA, hAt⟩ := exists_measurableSet_iff_exists_mem_of_isClosed (m₀ := 𝓕 t) hs
+    (n := ⊥) (i := t) fun u hu ↦ (hXm u).mono (𝓕.mono hu.2) le_rfl
+  refine ⟨A, hA, ?_⟩
+  rw [eventuallyEqSet_iff]
+  filter_upwards [hXc] with ω hω
+  simpa only [mem_ofPred_eq, mem_Icc, bot_le, true_and] using (hAt ω hω.continuousOn).symm
+
+end MathFinLib
 
 namespace MeasureTheory
 
-variable {Ω ι E : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrderBot ι]
-    [TopologicalSpace ι] [OrderTopology ι] {𝓕 : Filtration ι m} {S : ι → Ω → E}
+open MathFinLib
 
-/-- A continuous path belongs to the closed target at the first hit,
-provided the hit has occurred by a finite date. -/
-lemma hittingAfter_mem_of_le_of_continuous [TopologicalSpace E] {B : Set E}
-    {ω : Ω} {n t : ι} (hc : Continuous (fun u ↦ S u ω)) (hB : IsClosed B)
-    (h : hittingAfter S B n ω ≤ t) :
-    n ≤ (hittingAfter S B n ω).untopA ∧ S (hittingAfter S B n ω).untopA ω ∈ B := by
-  rw [hittingAfter] at h ⊢
-  split at h
-  next hx =>
-    have hcl : IsClosed {u | n ≤ u ∧ S u ω ∈ B} :=
-      (isClosed_Ici (a := n)).inter (hB.preimage hc)
-    rw [ite_eq_left hx]
-    simpa using hcl.csInf_mem hx (OrderBot.bddBelow _)
-  next => exact ((WithTop.coe_lt_top t).not_ge h).elim
+/-! ### The levels of the norm -/
 
-lemma hittingAfter_bot_mem_of_le_of_continuous [TopologicalSpace E] {B : Set E}
-    {ω : Ω} {t : ι} (hc : Continuous (fun u ↦ S u ω)) (hB : IsClosed B)
-    (h : hittingAfter S B ⊥ ω ≤ t) :
-    S (hittingAfter S B ⊥ ω).untopA ω ∈ B :=
-  (hittingAfter_mem_of_le_of_continuous hc hB h).2
+section Norm
 
-/-- A continuous path has hit a closed set by `t` iff it belongs to the set at some
-date at or before `t`. The empty hit set gives the extra point at infinity. -/
-lemma hittingAfter_bot_le_iff_of_continuous [TopologicalSpace E] {B : Set E}
-    {ω : Ω} {t : ι} (hc : Continuous (fun u ↦ S u ω)) (hB : IsClosed B) :
-    hittingAfter S B ⊥ ω ≤ t ↔ ∃ u ≤ t, S u ω ∈ B := by
-  constructor
-  · intro h
-    exact ⟨_, WithTop.untopA_le h, hittingAfter_bot_mem_of_le_of_continuous hc hB h⟩
-  · rintro ⟨u, hu, hB'⟩
-    exact (hittingAfter_le_of_mem bot_le hB').trans (WithTop.coe_le_coe.mpr hu)
+variable {Ω ι E : Type*} {m : MeasurableSpace Ω} [ConditionallyCompleteLinearOrder ι]
+  [TopologicalSpace ι] [OrderTopology ι] [SecondCountableTopology ι] {𝓕 : Filtration ι m}
+  {S : ι → Ω → E} [SeminormedAddCommGroup E]
 
-variable [NormedAddCommGroup E]
+/-- The first time after `a` at which the norm reaches a level is a stopping time. The filtration
+need only make the continuous process adapted. -/
+theorem StronglyAdapted.isStoppingTime_hittingAfter_norm (ha : StronglyAdapted 𝓕 S)
+    (hc : ∀ ω, Continuous fun t ↦ S t ω) (c : ℝ) (a : ι) :
+    IsStoppingTime 𝓕 (hittingAfter S {x | c ≤ ‖x‖} a) :=
+  isStoppingTime_hittingAfter_of_isClosed (X := fun t ω ↦ ‖S t ω‖) (s := Ici c)
+    (fun t ↦ (ha t).norm.measurable) (fun ω ↦ (hc ω).norm) isClosed_Ici
 
-lemma exists_max_norm (hc : ∀ ω, Continuous (fun u ↦ S u ω)) (ω : Ω) (t : ι) :
-    ∃ u ≤ t, ∀ s ≤ t, ‖S s ω‖ ≤ ‖S u ω‖ := by
-  obtain ⟨u, hu, hm⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr (bot_le : ⊥ ≤ t))
-    (hc ω).norm.continuousOn
-  exact ⟨u, hu.2, fun s hs ↦ hm ⟨bot_le, hs⟩⟩
+/-- The hitting times of the levels `0, 1, 2, …` of the norm form a localizing sequence for any law.
+They tend to infinity on every path. -/
+theorem StronglyAdapted.isLocalizingSequence_hittingAfter_norm (ha : StronglyAdapted 𝓕 S)
+    (hc : ∀ ω, Continuous fun t ↦ S t ω) (a : ι) (P : Measure Ω) :
+    IsLocalizingSequence 𝓕 (fun n : ℕ ↦ hittingAfter S {x | n ≤ ‖x‖} a) P where
+  isStoppingTime n := ha.isStoppingTime_hittingAfter_norm hc n a
+  tendsto_top := ae_of_all P fun ω ↦ tendsto_hittingAfter_norm_atTop (hc ω) a
+  mono := ae_of_all P fun ω i j hij ↦ hittingAfter_apply_anti S a ω
+    fun x (hx : (j : ℝ) ≤ ‖x‖) ↦ show (i : ℝ) ≤ ‖x‖ from (Nat.cast_le.2 hij).trans hx
 
-/-- The first time the norm reaches a level is a stopping time. The filtration need
-only make the continuous process adapted. -/
-theorem StronglyAdapted.isStoppingTime_hittingAfter_norm [SecondCountableTopology ι]
-    (ha : StronglyAdapted 𝓕 S) (hc : ∀ ω, Continuous (fun u ↦ S u ω)) (c : ℝ) :
-    IsStoppingTime 𝓕 (hittingAfter S {x | c ≤ ‖x‖} ⊥) := by
-  intro t
-  let : Nonempty (Iic t) := ⟨⟨t, le_rfl⟩⟩
-  let d := denseSeq (Iic t)
-  have hd : DenseRange d := denseRange_denseSeq _
-  have hB : IsClosed {x : E | c ≤ ‖x‖} := isClosed_le continuous_const continuous_norm
-  have he : {ω | hittingAfter S {x | c ≤ ‖x‖} ⊥ ω ≤ t}ᶜ =
-      ⋃ q : ℚ, ⋃ (_ : (q : ℝ) < c), ⋂ k, {ω | ‖S (d k) ω‖ ≤ q} := by
-    ext ω
-    simp only [mem_compl_iff, mem_ofPred_eq, mem_iUnion, mem_iInter,
-      hittingAfter_bot_le_iff_of_continuous (hc ω) hB]
-    constructor
-    · intro h
-      obtain ⟨u, hu, hm⟩ := exists_max_norm hc ω t
-      obtain ⟨q, hq, hqc⟩ := exists_rat_btwn (show ‖S u ω‖ < c from
-        lt_of_not_ge fun h' ↦ h ⟨u, hu, h'⟩)
-      exact ⟨q, hqc, fun k ↦ (hm _ (d k).2).trans hq.le⟩
-    · rintro ⟨q, hq, hdq⟩ ⟨u, hu, h⟩
-      have huq : ∀ v : Iic t, ‖S v ω‖ ≤ q := fun v ↦
-        hd.induction_on (p := fun v ↦ ‖S v ω‖ ≤ q) v
-          (isClosed_le ((hc ω).comp continuous_subtype_val).norm continuous_const) hdq
-      exact hq.not_ge (h.trans (huq ⟨u, hu⟩))
-  rw [← MeasurableSet.compl_iff, he]
-  refine MeasurableSet.iUnion fun q ↦ MeasurableSet.iUnion fun _ ↦
-    MeasurableSet.iInter fun k ↦ ?_
-  exact 𝓕.mono (d k).2 _ (measurableSet_le (ha _).norm.measurable measurable_const)
+end Norm
 
 /-- With the convention of `Locally`, exiting the ball at the initial time gives a
 zero process. At a later exit, continuity rules out any overshoot. -/
-theorem norm_stoppedIndicator_hittingAfter_le [DenselyOrdered ι]
-    (hc : ∀ ω, Continuous (fun u ↦ S u ω)) {c : ℝ} (hc₀ : 0 ≤ c) (t : ι) (ω : Ω) :
+theorem norm_stoppedIndicator_hittingAfter_le {Ω ι E : Type*}
+    [ConditionallyCompleteLinearOrderBot ι] [TopologicalSpace ι] [OrderTopology ι]
+    [DenselyOrdered ι] [SeminormedAddCommGroup E] {S : ι → Ω → E}
+    (hc : ∀ ω, Continuous fun t ↦ S t ω) {c : ℝ} (hc₀ : 0 ≤ c) (t : ι) (ω : Ω) :
     let τ := hittingAfter S {x | c ≤ ‖x‖} ⊥
     ‖stoppedProcess (fun s ↦ {ω | ⊥ < τ ω}.indicator (S s)) τ t ω‖ ≤ c := by
-  let τ := hittingAfter S {x | c ≤ ‖x‖} ⊥
-  change ‖stoppedProcess (fun s ↦ {ω | ⊥ < τ ω}.indicator (S s)) τ t ω‖ ≤ c
+  intro τ
   rw [stoppedProcess_indicator_comm]
   by_cases h : ω ∈ {ω | ⊥ < τ ω}
-  · rw [indicator_of_mem h]
-    have hbot : ‖S ⊥ ω‖ < c := by
-      refine lt_of_not_ge fun hn ↦ (show ⊥ < τ ω from h).not_ge ?_
-      exact hittingAfter_le_of_mem bot_le hn
-    let u := (min (↑t) (τ ω)).untopA
-    change ‖S u ω‖ ≤ c
-    by_contra! hu
-    obtain ⟨s, hs, he⟩ := intermediate_value_Icc (bot_le : ⊥ ≤ u)
-      (hc ω).norm.continuousOn (show c ∈ Icc (‖S ⊥ ω‖) (‖S u ω‖) from ⟨hbot.le, hu.le⟩)
-    have hsu : s < u := lt_of_le_of_ne hs.2 (by rintro rfl; exact hu.ne he.symm)
-    have hle : τ ω ≤ s := hittingAfter_le_of_mem bot_le (le_of_eq he.symm)
-    exact hsu.not_ge (WithTop.untopA_le ((min_le_right _ _).trans hle))
+  · rw [indicator_of_mem h, stoppedProcess]
+    have hu : ((min (t : WithTop ι) (τ ω)).untopA : WithTop ι) ≤ τ ω := by
+      rw [WithTop.untopA_eq_untop (ne_top_of_le_ne_top WithTop.coe_ne_top (min_le_left _ _)),
+        WithTop.coe_untop]
+      exact min_le_right _ _
+    rcases (bot_le (a := (min (t : WithTop ι) (τ ω)).untopA)).eq_or_lt with h0 | h0
+    · rw [← h0]
+      exact (not_le.1 fun hn ↦ (show ⊥ < τ ω from h).not_ge (hittingAfter_le_of_mem bot_le hn)).le
+    · exact mem_of_le_hittingAfter (K := {x | ‖x‖ ≤ c})
+        (isClosed_le continuous_norm continuous_const) (fun x hx ↦ (not_le.1 hx).le) (hc ω) h0 hu
   · rw [indicator_of_notMem h, norm_zero]
     exact hc₀
-
-/-- Exits from the balls of integer radius form a localizing sequence for any law.
-They tend to infinity on every path. -/
-theorem StronglyAdapted.isLocalizingSequence_hittingAfter_norm
-    [SecondCountableTopology ι] (ha : StronglyAdapted 𝓕 S)
-    (hc : ∀ ω, Continuous (fun u ↦ S u ω)) (P : Measure Ω) :
-    IsLocalizingSequence 𝓕 (fun n : ℕ ↦ hittingAfter S {x | n ≤ ‖x‖} ⊥) P := by
-  let τ := fun n : ℕ ↦ hittingAfter S {x | n ≤ ‖x‖} ⊥
-  have he (ω : Ω) (n : ℕ) (t : ι) : τ n ω ≤ t ↔ ∃ u ≤ t, (n : ℝ) ≤ ‖S u ω‖ :=
-    hittingAfter_bot_le_iff_of_continuous (hc ω) (isClosed_le continuous_const continuous_norm)
-  refine ⟨⟨fun n ↦ ha.isStoppingTime_hittingAfter_norm hc n, ae_of_all P fun ω ↦ ?_⟩,
-    ae_of_all P fun ω i j hij ↦ ?_⟩
-  · refine tendsto_order.mpr ⟨?_, fun _ h ↦ (not_top_lt h).elim⟩
-    intro a ha'
-    cases a using WithTop.recTopCoe with
-    | top => exact (lt_irrefl _ ha').elim
-    | coe t =>
-      obtain ⟨u, _, hm⟩ := exists_max_norm hc ω t
-      obtain ⟨N, hN⟩ := exists_nat_gt ‖S u ω‖
-      filter_upwards [eventually_ge_atTop N] with n hn
-      refine lt_of_not_ge fun h ↦ ?_
-      obtain ⟨s, hs, hns⟩ := (he ω n t).mp h
-      exact hN.not_ge ((Nat.cast_le.mpr hn).trans (hns.trans (hm s hs)))
-  · change τ i ω ≤ τ j ω
-    cases h : τ j ω using WithTop.recTopCoe with
-    | top => exact le_top
-    | coe t =>
-      obtain ⟨s, hs, hjs⟩ := (he ω j t).mp h.le
-      exact (he ω i t).mpr ⟨s, hs, (Nat.cast_le.mpr hij).trans hjs⟩
 
 end MeasureTheory

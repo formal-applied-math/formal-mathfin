@@ -230,19 +230,9 @@ theorem continuous_state (ω : Ω) : Continuous fun t ↦ fun i ↦ X i t ω :=
   continuous_pi fun i ↦ h.continuous i ω
 
 /-- A state that starts in the domain is controlled for a positive time. -/
-theorem lt_exit (ht₀ : t₀ < P.horizon) (hx : x ∈ P.domain) (ω : Ω) : t₀ < P.exit X ω := by
-  have h0 : (fun i ↦ X i t₀ ω) ∈ P.domain := by
-    rwa [show (fun i ↦ X i t₀ ω) = x from funext fun i ↦ h.initial t₀ le_rfl i ω]
-  have hev : ∀ᶠ s in 𝓝 t₀, (fun i ↦ X i s ω) ∈ P.domain :=
-    (h.continuous_state ω).continuousAt.eventually (P.isOpen_domain.mem_nhds h0)
-  obtain ⟨r, hr, hrs⟩ := exists_Ico_subset_of_mem_nhds hev ⟨P.horizon, ht₀⟩
-  obtain ⟨t, ht, htr⟩ := exists_between (lt_min hr ht₀)
-  refine ht.trans_le (le_exitCap P.isOpen_domain (h.continuous_state ω)
-    (htr.le.trans (min_le_right _ _)) fun s hs ↦ ?_)
-  rcases le_total s t₀ with hs0 | hs0
-  · rw [show (fun i ↦ X i s ω) = x from funext fun i ↦ h.initial s hs0 i ω]
-    exact hx
-  · exact hrs ⟨hs0, hs.trans_lt (htr.trans_le (min_le_left _ _))⟩
+theorem lt_exit (ht₀ : t₀ < P.horizon) (hx : x ∈ P.domain) (ω : Ω) : t₀ < P.exit X ω :=
+  lt_exitCap P.isOpen_domain (h.continuous_state ω) ht₀ fun s hs ↦ by
+    rwa [show (fun i ↦ X i s ω) = x from funext fun i ↦ h.initial s hs i ω]
 
 /-- Time, state and control are predictable together. -/
 theorem measurable_joint : Measurable[ℱ.predictable]
@@ -325,9 +315,6 @@ private theorem setIntegral_indicator_Ioi (t₀ : ℝ≥0) (d : ℝ≥0 → ℝ)
   ext s
   simp only [mem_inter_iff, mem_Ioc, mem_Ioi]
   exact ⟨fun h ↦ ⟨h.2, h.1.2⟩, fun h ↦ ⟨⟨zero_le.trans_lt h.1, h.2⟩, h.1⟩⟩
-
-omit [Fintype J] [Fintype ι] [DecidableEq ι] in
-private theorem isStop_const (t : ℝ≥0) : IsStop ℱ fun _ : Ω ↦ t := fun _ ↦ MeasurableSet.const _
 
 /-- **The value along a controlled path, localised.** Up to stopping times `ρ n` that tend to the
 end of control, the value of the state plus the rewards collected plus the shortfalls `gap` is the

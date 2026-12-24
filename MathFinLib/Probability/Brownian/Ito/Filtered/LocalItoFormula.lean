@@ -98,78 +98,6 @@ theorem localState_contProcess (hB : IsBrownianFamily B ℱ μ)
 section Formula
 variable [Fintype ι]
 
-private def coeffAmplitude (b : ι → J → ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
-  ∑ i, ∑ j, |b i j t ω|
-
-private def coeffStop (T : ℝ≥0) (b : ι → J → ℝ≥0 → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ≥0 :=
-  (min (T : WithTop ℝ≥0) (hittingAfter (coeffAmplitude b) (Set.Ici (n : ℝ)) 0 ω)).untopA
-
-omit mΩ in
-private theorem coe_coeffStop (n : ℕ) (ω : Ω) :
-    (coeffStop T b n ω : WithTop ℝ≥0) =
-      min (T : WithTop ℝ≥0) (hittingAfter (coeffAmplitude b) (Set.Ici (n : ℝ)) 0 ω) :=
-  MathFinLib.coe_untopA_min _ _
-
-omit mΩ in
-private theorem coeffAmplitude_cont (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω) (ω : Ω) :
-    Continuous fun t ↦ coeffAmplitude b t ω :=
-  continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun j _ ↦
-    continuous_abs.comp (hbCont i j ω)
-
-private theorem isStop_coeffStop (hb : ∀ i j, StronglyAdapted ℱ (b i j))
-    (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω) (n : ℕ) : IsStop ℱ (coeffStop T b n) := by
-  have hAdapt : Adapted ℱ (coeffAmplitude b) := fun t ↦
-    Finset.measurable_sum _ fun i _ ↦ Finset.measurable_sum _ fun j _ ↦
-      continuous_abs.measurable.comp (hb i j t).measurable
-  have hh := MathFinLib.isStoppingTime_hittingAfter_of_isClosed hAdapt (coeffAmplitude_cont hbCont)
-    (isClosed_Ici (a := (n : ℝ)))
-  exact isStop_cap hh T
-
-omit mΩ in
-private theorem coeff_le_of_le_coeffStop (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
-    (n : ℕ) {ω : Ω} {t : ℝ≥0} (ht₀ : 0 < t) (ht : t ≤ coeffStop T b n ω) (i : ι) (j : J) :
-    |b i j t ω| ≤ n := by
-  have hle : (t : WithTop ℝ≥0) ≤ hittingAfter (coeffAmplitude b) (Set.Ici (n : ℝ)) 0 ω := by
-    have h := WithTop.coe_le_coe.mpr ht
-    rw [coe_coeffStop, le_min_iff] at h
-    exact h.2
-  have hn : coeffAmplitude b t ω ≤ n := by
-    by_contra! hgt
-    have h0 : coeffAmplitude b 0 ω < n := by
-      by_contra! hge
-      have hh := hittingAfter_le_of_mem (show (0 : ℝ≥0) ≤ 0 from le_rfl)
-        (show coeffAmplitude b 0 ω ∈ Set.Ici (n : ℝ) from hge)
-      exact ht₀.not_ge (WithTop.coe_le_coe.mp (hle.trans hh))
-    obtain ⟨s, hs, heq⟩ := intermediate_value_Icc zero_le
-      (coeffAmplitude_cont hbCont ω).continuousOn (show (n : ℝ) ∈
-        Set.Icc (coeffAmplitude b 0 ω) (coeffAmplitude b t ω) from ⟨h0.le, hgt.le⟩)
-    have hslt : s < t := lt_of_le_of_ne hs.2 fun he ↦ by
-      change coeffAmplitude b s ω = (n : ℝ) at heq
-      rw [he] at heq
-      exact (not_lt_of_ge heq.le) hgt
-    have hh := hittingAfter_le_of_mem hs.1 (show coeffAmplitude b s ω ∈ Set.Ici (n : ℝ) from heq.ge)
-    exact hslt.not_ge (WithTop.coe_le_coe.mp (hle.trans hh))
-  refine (Finset.single_le_sum (f := fun k ↦ |b i k t ω|) (fun _ _ ↦ abs_nonneg _)
-    (Finset.mem_univ j)).trans ?_
-  exact (Finset.single_le_sum (f := fun l ↦ ∑ k, |b l k t ω|)
-    (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i)).trans hn
-
-omit mΩ in
-private theorem exists_coeffStop_eq (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω) (ω : Ω) :
-    ∃ n, coeffStop T b n ω = T := by
-  have hCont : ContinuousOn (fun t ↦ coeffAmplitude b t ω) (Set.Icc 0 T) :=
-    (coeffAmplitude_cont hbCont ω).continuousOn
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hCont
-  obtain ⟨n, hn⟩ := exists_nat_gt C
-  refine ⟨n, WithTop.coe_injective ?_⟩
-  rw [coe_coeffStop, min_eq_left]
-  by_contra! hHit
-  obtain ⟨s, hs, hsB⟩ := (MathFinLib.hittingAfter_le_iff_of_isClosed isClosed_Ici
-    (coeffAmplitude_cont hbCont ω) 0 T).mp hHit.le
-  have hc : coeffAmplitude b s ω ≤ C :=
-    (le_abs_self _).trans ((Real.norm_eq_abs _).symm.trans_le (hC _ hs))
-  exact (not_le.mpr hn) (hsB.trans hc)
-
 variable [DecidableEq ι]
 
 /-- Itô's formula for a finite-dimensional state with a random start and continuous adapted
@@ -194,7 +122,13 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
   let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
     fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
   let Y := localState hB y a hL
-  let τ := coeffStop T b
+  -- stopping times up to which all the coefficients are at most `n`
+  obtain ⟨τ, hStop, -, hτb, hτT⟩ := exists_isStop_norm_le (ℱ := ℱ) (X := fun t ω i j ↦ b i j t ω)
+    (fun t ↦ by
+      let : MeasurableSpace Ω := ℱ t
+      exact (Measurable.of_eval fun i ↦ Measurable.of_eval fun j ↦
+        (hb i j t).measurable).stronglyMeasurable)
+    (fun ω ↦ continuous_pi fun i ↦ continuous_pi fun j ↦ hbCont i j ω) T
   let bN := fun (n : ℕ) i j t ω ↦ clampAt n (b i j t ω)
   have hN (n : ℕ) (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T (bN n i j) :=
     PathwiseSquareIntegrable.ofContinuous
@@ -214,10 +148,10 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
     (hL i j).bdd_mul (w := fun s ω ↦ pd f i (fun k ↦ Y k s ω))
       (goodProcess_pd hC hf i).pred.stronglyMeasurable (goodProcess_pd hC hf i).bdd
   refine ⟨hW, ?_⟩
-  have hStop (n : ℕ) : IsStop ℱ (τ n) := isStop_coeffStop hb hbCont n
   have hClip (n : ℕ) (i : ι) (j : J) {t : ℝ≥0} {ω : Ω} (ht0 : 0 < t) (ht : t ≤ τ n ω) :
       b i j t ω = bN n i j t ω :=
-    (clampAt_eq (coeff_le_of_le_coeffStop hbCont n ht0 ht i j)).symm
+    (clampAt_eq ((norm_le_pi_norm (fun j ↦ b i j t ω) j).trans
+      ((norm_le_pi_norm (fun i j ↦ b i j t ω) i).trans (hτb n ω t ht0 ht)))).symm
   have hEqual (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ n ω → ∀ i, Y i t ω = YN n i t ω := by
     have hL' (i : ι) (j : J) := localItoMod_eq_until (hB.filtered j) (hBc j)
       (hL i j) (hN n i j) (hStop n) (ae_of_all _ fun _ _ ht hτ ↦ hClip n i j ht.1 hτ)
@@ -254,10 +188,8 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
   filter_upwards [ae_all_iff.mpr hEqual, ae_all_iff.mpr fun n ↦ ae_all_iff.mpr fun i ↦
     ae_all_iff.mpr (hInt n i), ae_all_iff.mpr fun n ↦ ito_formula_all hB hBc (hYN n) hf]
     with ω h₁ h₂ h₃ t ht
-  obtain ⟨n, hn⟩ := exists_coeffStop_eq hbCont (T := T) ω
-  have hτ : t ≤ τ n ω := by
-    change t ≤ coeffStop T b n ω
-    rwa [hn]
+  obtain ⟨n, hn⟩ := (hτT ω).exists
+  have hτ : t ≤ τ n ω := ht.trans_eq hn.symm
   rw [show (fun i ↦ Y i t ω) = fun i ↦ YN n i t ω from funext (h₁ n t ht hτ), h₃ n t ht]
   refine congrArg₂ (· + ·) (congrArg (f (fun i ↦ y i ω) + ·) ?_) ?_
   · refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_

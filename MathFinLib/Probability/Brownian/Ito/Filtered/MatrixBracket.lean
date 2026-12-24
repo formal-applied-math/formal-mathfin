@@ -338,12 +338,11 @@ theorem integrableOn_inner_matrixRow (i j : ι) (ω : Ω) (T : ℝ≥0) :
 
 end Row
 
-/-- The first time that `M i`, or the energy of the row `i`, reaches `n + 1`, and at most
-`n + 1`. -/
+/-- The first time that `|M i|`, or the energy of the row `i`, reaches `n + 1`, and at most
+`n + 1`: the exit time of the pair from the ball of radius `n + 1`. -/
 def localStop {Ω ι L : Type*} [Fintype L] (M : ι → ℝ≥0 → Ω → ℝ) (σ : ι → L → ℝ≥0 → Ω → ℝ)
     (p : ι × ℕ) (ω : Ω) : ℝ≥0 :=
-  (min ((p.2 + 1 : ℝ≥0) : WithTop ℝ≥0) (min (exitTime (M p.1) (p.2 + 1) ω)
-    (exitTime (rowEnergy σ p.1) (p.2 + 1) ω))).untopA
+  exitCap (p.2 + 1) (fun t ω ↦ (M p.1 t ω, rowEnergy σ p.1 t ω)) (Metric.ball 0 (p.2 + 1)) ω
 
 /-- The local martingale `M i` stopped at its `n`-th localising time. -/
 def stopped {Ω ι L : Type*} [Fintype L] (M : ι → ℝ≥0 → Ω → ℝ) (σ : ι → L → ℝ≥0 → Ω → ℝ)
@@ -378,46 +377,45 @@ section Local
 variable (h : HasMatrixBracket 𝓕 P M σ)
 include h
 
+theorem continuous_prodMk_rowEnergy (i : ι) (ω : Ω) :
+    Continuous fun t ↦ (M i t ω, rowEnergy σ i t ω) :=
+  (h.continuous i ω).prodMk (rowEnergy_continuous h.integrand i ω)
+
+theorem prodMk_rowEnergy_zero (i : ι) (ω : Ω) : (M i 0 ω, rowEnergy σ i 0 ω) = (0 : ℝ × ℝ) := by
+  rw [h.zero, rowEnergy_zero, Prod.mk_zero_zero]
+
 theorem isStop (p : ι × ℕ) : IsStop 𝓕 (localStop M σ p) :=
-  isStop_cap ((isStoppingTime_exitTime_of_measurable (fun t ↦ (h.adapted p.1 t).measurable)
-    (h.continuous p.1) (p.2 + 1)).min (isStoppingTime_exitTime_of_measurable
-      (fun t ↦ (rowEnergy_stronglyAdapted h.integrand p.1 t).measurable)
-      (rowEnergy_continuous h.integrand p.1) (p.2 + 1))) _
+  isStop_exitCap Metric.isOpen_ball
+    (fun t ↦ (h.adapted p.1 t).prodMk (rowEnergy_stronglyAdapted h.integrand p.1 t))
+    (h.continuous_prodMk_rowEnergy p.1)
 
 theorem stop_pos (p : ι × ℕ) (ω : Ω) : 0 < localStop M σ p ω := by
-  rw [← WithTop.coe_lt_coe, localStop, coe_untopA_min]
-  exact lt_min (WithTop.coe_lt_coe.2 (by positivity))
-    (lt_min (bot_lt_exitTime_succ (h.continuous p.1) (h.zero p.1) p.2 ω)
-      (bot_lt_exitTime_succ (rowEnergy_continuous h.integrand p.1) (rowEnergy_zero σ p.1) p.2 ω))
+  refine exitCap_pos Metric.isOpen_ball (h.continuous_prodMk_rowEnergy p.1 ω) (by positivity) ?_
+  rw [h.prodMk_rowEnergy_zero]
+  exact Metric.mem_ball_self (by positivity)
 
 /-- The localising times pass every fixed time. -/
 theorem eventually_le_stop (i : ι) (t : ℝ≥0) (ω : Ω) :
     ∀ᶠ n in atTop, t ≤ localStop M σ (i, n) ω := by
-  have h1 := ((exitTime_tendsto_top (h.continuous i) ω).eventually
-    (eventually_gt_nhds (WithTop.coe_lt_top t)))
-  have h2 := ((exitTime_tendsto_top (rowEnergy_continuous h.integrand i) ω).eventually
-    (eventually_gt_nhds (WithTop.coe_lt_top t)))
-  filter_upwards [(tendsto_add_atTop_nat 1).eventually h1, (tendsto_add_atTop_nat 1).eventually h2,
-    eventually_ge_atTop ⌈t⌉₊] with n h1 h2 h3
-  rw [← WithTop.coe_le_coe, localStop, coe_untopA_min]
-  refine le_min (WithTop.coe_le_coe.2 ?_) (le_min h1.le h2.le)
-  exact (Nat.le_ceil t).trans ((Nat.cast_le.2 h3).trans (le_add_of_nonneg_right zero_le))
+  obtain ⟨C, hC⟩ := exists_forall_le_exitCap_ball (h.continuous_prodMk_rowEnergy i ω) t
+  filter_upwards [eventually_ge_atTop ⌈C⌉₊, eventually_ge_atTop ⌈t⌉₊] with n h1 h2
+  exact hC (n + 1) (((Nat.le_ceil C).trans (Nat.cast_le.2 h1)).trans_lt (lt_add_one _)) (n + 1)
+    (((Nat.le_ceil t).trans (Nat.cast_le.2 h2)).trans (le_add_of_nonneg_right zero_le))
+
+theorem norm_prodMk_rowEnergy_le_of_le_stop {p : ι × ℕ} {ω : Ω} {t : ℝ≥0}
+    (ht : t ≤ localStop M σ p ω) : ‖(M p.1 t ω, rowEnergy σ p.1 t ω)‖ ≤ p.2 + 1 := by
+  refine mem_closedBall_zero_iff.1 (mem_of_le_exitCap (h.continuous_prodMk_rowEnergy p.1 ω)
+    Metric.isClosed_closedBall Metric.ball_subset_closedBall ?_ ht)
+  rw [h.prodMk_rowEnergy_zero]
+  exact Metric.mem_closedBall_self (by positivity)
 
 theorem abs_le_of_le_stop {p : ι × ℕ} {ω : Ω} {t : ℝ≥0} (ht : t ≤ localStop M σ p ω) :
-    |M p.1 t ω| ≤ p.2 + 1 := by
-  rw [← WithTop.coe_le_coe, localStop, coe_untopA_min] at ht
-  have := abs_le_of_le_exitTime (h.continuous p.1)
-    (bot_lt_exitTime_succ (h.continuous p.1) (h.zero p.1) p.2 ω)
-    (ht.trans ((min_le_right _ _).trans (min_le_left _ _)))
-  exact_mod_cast this
+    |M p.1 t ω| ≤ p.2 + 1 :=
+  (norm_fst_le _).trans (h.norm_prodMk_rowEnergy_le_of_le_stop ht)
 
 theorem rowEnergy_le_of_le_stop {p : ι × ℕ} {ω : Ω} {t : ℝ≥0} (ht : t ≤ localStop M σ p ω) :
-    rowEnergy σ p.1 t ω ≤ p.2 + 1 := by
-  rw [← WithTop.coe_le_coe, localStop, coe_untopA_min] at ht
-  have := abs_le_of_le_exitTime (rowEnergy_continuous h.integrand p.1)
-    (bot_lt_exitTime_succ (rowEnergy_continuous h.integrand p.1) (rowEnergy_zero σ p.1) p.2 ω)
-    (ht.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  exact (le_abs_self _).trans (by exact_mod_cast this)
+    rowEnergy σ p.1 t ω ≤ p.2 + 1 :=
+  (le_abs_self _).trans ((norm_snd_le _).trans (h.norm_prodMk_rowEnergy_le_of_le_stop ht))
 
 /-! ### The stopped family is square integrable -/
 

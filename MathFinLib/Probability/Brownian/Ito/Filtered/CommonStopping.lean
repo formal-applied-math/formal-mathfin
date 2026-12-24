@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu
+Authors: Granville Gu, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Martingales.StochasticInterval
 import MathFinLib.Probability.Martingales.StoppedProcessPaths
 
@@ -32,6 +33,10 @@ isometry (dominated convergence of the kernels) and path continuity of the integ
 
 ## Main results
 
+* `isStop_exitCap`: the capped exit time of a continuous adapted process from an open set is a
+  stopping time.
+* `exists_isStop_norm_le`: stopping times that reach the horizon, up to which a continuous adapted
+  process is bounded.
 * `itoContinuousMod_stopKernel`
 * `itoIntegralCLMT_stopKernel`
 
@@ -85,6 +90,46 @@ theorem isStop_cap {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime ℱ τ) (
     IsStop ℱ (fun ω ↦ (min (T : WithTop ℝ≥0) (τ ω)).untopA) :=
   isStop_iff_isStoppingTime.mpr (by
     simpa only [MathFinLib.coe_untopA_min] using (isStoppingTime_const ℱ T).min hτ)
+
+/-- A fixed time is a stopping time. -/
+theorem isStop_const (t : ℝ≥0) : IsStop ℱ fun _ : Ω ↦ t := fun _ ↦ MeasurableSet.const _
+
+/-- The capped exit time from an open set is a stopping time. -/
+theorem isStop_exitCap {E : Type*} [PseudoMetricSpace E] {T : ℝ≥0} {X : ℝ≥0 → Ω → E} {V : Set E}
+    (hV : IsOpen V) (ha : StronglyAdapted ℱ X) (hc : ∀ ω, Continuous fun t ↦ X t ω) :
+    IsStop ℱ (exitCap T X V) := by
+  borelize E
+  exact isStop_iff_isStoppingTime.mpr
+    (isStoppingTime_exitCap hV (fun t ↦ (ha t).measurable) hc T)
+
+/-- The value of a continuous adapted process at its exit from an open set, capped at `T`, is
+measurable. -/
+theorem measurable_apply_exitCap {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
+    [BorelSpace E] {T : ℝ≥0} {X : ℝ≥0 → Ω → E} {V : Set E} (hX : StronglyAdapted ℱ X)
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) (hV : IsOpen V) :
+    Measurable fun ω ↦ X (exitCap T X V ω) ω := by
+  have hτ : Measurable (exitCap T X V) := measurable_of_Iic fun r ↦
+    ℱ.le r _ (isStop_exitCap hV hX hXc r)
+  have hj : Measurable (Function.uncurry X) := measurable_uncurry_of_continuous_of_measurable
+    hXc fun t ↦ ((hX t).mono (ℱ.le t)).measurable
+  exact hj.comp (hτ.prodMk measurable_id)
+
+/-- **A continuous adapted process is bounded up to stopping times that reach the horizon.** With
+values in a normed space, its norm is at most `n` up to the exit from the ball of radius `n`, capped
+at `T`, and on each path that time is `T` for large `n`. The bound is for positive times, because
+the start may be outside of the ball. -/
+theorem exists_isStop_norm_le {E : Type*} [SeminormedAddCommGroup E] {X : ℝ≥0 → Ω → E}
+    (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) (T : ℝ≥0) :
+    ∃ τ : ℕ → Ω → ℝ≥0, (∀ n, IsStop ℱ (τ n)) ∧ (∀ n ω, τ n ω ≤ T) ∧
+      (∀ n ω s, 0 < s → s ≤ τ n ω → ‖X s ω‖ ≤ n) ∧ ∀ ω, ∀ᶠ n in atTop, τ n ω = T := by
+  refine ⟨fun n ↦ exitCap T X (Metric.ball 0 n), fun n ↦ isStop_exitCap Metric.isOpen_ball hX hXc,
+    fun n ↦ exitCap_le X _, fun n ω s hs0 hs ↦ mem_closedBall_zero_iff.1 <|
+      mem_of_pos_of_le_exitCap (hXc ω) Metric.isClosed_closedBall Metric.ball_subset_closedBall
+        hs0 hs, fun ω ↦ ?_⟩
+  obtain ⟨C, hC⟩ := exists_forall_le_exitCap_ball (hXc ω) T
+  filter_upwards [eventually_gt_atTop ⌈C⌉₊] with n hn
+  exact le_antisymm (exitCap_le X _ ω)
+    (hC n ((Nat.le_ceil C).trans_lt (Nat.cast_lt.2 hn)) T le_rfl)
 
 lemma measurableSet_lt_of_isStop {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (r : ℝ≥0) :
     MeasurableSet[ℱ r] {ω | r < τ ω} := by

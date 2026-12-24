@@ -171,16 +171,16 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
   have hc (ω) : Continuous (fun t ↦ D t ω) :=
     (hg.continuous _ hx ω).neg.max continuous_const
   let τ := hittingAfter D {x | a ≤ ‖x‖} ⊥
-  have ht := hD.isStoppingTime_hittingAfter_norm hc a
-  have hh (ω t) := hittingAfter_bot_le_iff_of_continuous (t := t)
-    (hc ω) (isClosed_le (continuous_const (y := a)) continuous_norm)
+  have ht := hD.isStoppingTime_hittingAfter_norm hc a ⊥
+  have hcl : IsClosed {x : ℝ | a ≤ ‖x‖} := isClosed_le continuous_const continuous_norm
+  have hh (ω t) := MathFinLib.hittingAfter_le_iff_of_isClosed hcl (hc ω) ⊥ t
   refine ⟨_, hg.stop _ hx _ ht, fun t ω ↦ ?_, fun t ω ↦ ?_, fun ω hw t ↦ ?_⟩
   · have hτ : (⊥ : I) < τ ω := by
       apply lt_of_not_ge
       intro hle
       obtain ⟨u, hu, hh'⟩ := (hh ω ⊥).mp hle
       change a ≤ ‖D u ω‖ at hh'
-      simp only [D, le_bot_iff.mp hu, hg.start _ hx, neg_zero, max_self, norm_zero] at hh'
+      simp only [D, le_bot_iff.mp hu.2, hg.start _ hx, neg_zero, max_self, norm_zero] at hh'
       exact ha.not_ge hh'
     have hu := norm_stoppedIndicator_hittingAfter_le hc ha.le t ω
     change ‖stoppedProcess (fun s ↦ {ω | ⊥ < τ ω}.indicator (D s)) τ t ω‖ ≤ a at hu
@@ -189,9 +189,10 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
   · rcases le_total (t : WithTop I) (τ ω) with h | h
     · exact Or.inl (stoppedProcess_eq_of_le h)
     right
-    have hu : a ≤ ‖D (τ ω).untopA ω‖ :=
-      hittingAfter_bot_mem_of_le_of_continuous (hc ω)
-        (isClosed_le (continuous_const (y := a)) continuous_norm) h
+    have hu : a ≤ ‖D (τ ω).untopA ω‖ := by
+      have hne : τ ω ≠ ⊤ := ne_top_of_le_ne_top WithTop.coe_ne_top h
+      rw [WithTop.untopA_eq_untop hne]
+      exact MathFinLib.hittingAfter_mem_of_isClosed hcl (hc ω) (WithTop.coe_untop _ hne).symm
     dsimp only [D] at hu
     rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)] at hu
     rw [stoppedProcess, min_eq_right h]

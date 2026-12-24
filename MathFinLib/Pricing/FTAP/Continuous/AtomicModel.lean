@@ -137,8 +137,8 @@ theorem eq_initial_of_path_mass (ha : ∀ j, StronglyAdapted 𝓕 (S j))
     have hτ : (u : WithTop I) < τ ω := by
       apply lt_of_not_ge
       intro hu
-      obtain ⟨s, _, hs⟩ := (hittingAfter_bot_le_iff_of_continuous (hc j ω)
-        (isClosed_le (continuous_const (y := (n : ℝ))) continuous_norm)).mp hu
+      obtain ⟨s, _, hs⟩ := (MathFinLib.hittingAfter_le_iff_of_isClosed
+        (isClosed_le (continuous_const (y := (n : ℝ))) continuous_norm) (hc j ω) ⊥ u).mp hu
       change (n : ℝ) ≤ ‖S j s ω‖ at hs
       rw [hw s] at hs
       exact hn.not_ge (hs.trans (hv (show s ∈ Icc ⊥ ⊤ from ⟨bot_le, le_top⟩)))

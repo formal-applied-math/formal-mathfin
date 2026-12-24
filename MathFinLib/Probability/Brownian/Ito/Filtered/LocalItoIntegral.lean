@@ -92,6 +92,13 @@ theorem PathwiseSquareIntegrable.bdd_mul (hσ : PathwiseSquareIntegrable ℱ T �
     exact mul_le_mul_of_nonneg_right
       (sq_le_sq.mpr ((hC s ω).trans (le_abs_self C))) (sq_nonneg (σ s ω))
 
+/-- A bounded predictable process is square integrable in time on every path. -/
+theorem PathwiseSquareIntegrable.of_bounded (hσ : IsStronglyPredictable ℱ σ) {C : ℝ}
+    (hC : ∀ t ω, |σ t ω| ≤ C) : PathwiseSquareIntegrable ℱ T σ := by
+  have h1 : PathwiseSquareIntegrable ℱ T fun _ (_ : Ω) ↦ (1 : ℝ) :=
+    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+  simpa using h1.bdd_mul hσ hC
+
 /-- Energy accumulated by `σ` up to `t`, constant after the chosen horizon. -/
 def energy (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ s in Set.Iic t, σ s ω ^ 2 ∂(timeMeasureT T)

@@ -62,15 +62,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
   {𝓕 : Filtration ℝ≥0 mΩ} {B σ : ℝ≥0 → Ω → ℝ} {H : ℝ≥0 × Ω → ℝ}
   {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
 
-omit [IsProbabilityMeasure P] in
-/-- A bounded predictable process is square integrable in time on every path. -/
-theorem _root_.MathFinLib.FilteredIto.LocalIto.PathwiseSquareIntegrable.of_bounded
-    (hσ : IsStronglyPredictable 𝓕 σ) {c : ℝ} (hc : ∀ t ω, |σ t ω| ≤ c) :
-    PathwiseSquareIntegrable 𝓕 T σ := by
-  have h1 : PathwiseSquareIntegrable 𝓕 T fun _ (_ : Ω) ↦ (1 : ℝ) :=
-    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
-  simpa using h1.bdd_mul hσ hc
-
 /-- **The Itô integral of a simple process is its finite sum**, almost surely at all times of the
 horizon at once. The intervals of the simple process may end after the horizon. -/
 theorem localItoMod_simpleProcess_ae_eq (hB : IsFilteredPreBrownian B 𝓕 P)
@@ -157,15 +148,11 @@ theorem IsIntegralOperator.localItoMod_ae_eq (hI : IsIntegralOperator 𝓕 P B I
         rw [coe_untopA_min] at this
         exact this.trans (min_le_right _ _)),
     ae_all_iff.2 fun n ↦ localItoMod_ae_eq_of_bounded hI hB hBc (hG n) ⟨_, hGc n⟩ (hG' n),
-    ae_all_iff.2 fun n ↦ hI.stoppedProcess_ae_eq (hρ.isStoppingTime n) hσ hb,
-    ae_all_iff.2 fun n ↦ hI.stoppedProcess_ae_eq (hρ.isStoppingTime n) (hG n)
-      (isLocallyBounded_of_bounded (hGc n))] with ω h1 h2 h3 h4 h5 t ht
+    ae_all_iff.2 fun n ↦ hI.ae_eq_of_eqOn (hρ.isStoppingTime n) hσ hb (hG n)
+      (isLocallyBounded_of_bounded (hGc n)) (he n)] with ω h1 h2 h3 h4 t ht
   obtain ⟨n, hn⟩ := (h1.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))).exists
   have htn : (t : WithTop ℝ≥0) ≤ ρ n ω := (WithTop.coe_le_coe.2 ht).trans hn.le
-  have h6 := (h4 n t).symm.trans
-    ((congrFun (congrFun (congrArg I (cutIoc_congr (he n))) t) ω).trans (h5 n t))
-  rw [stoppedProcess_eq_of_le htn, stoppedProcess_eq_of_le htn] at h6
-  rw [h2 n t ht ?_, h3 n t ht, h6]
+  rw [h2 n t ht ?_, h3 n t ht, h4 n t htn]
   rw [← WithTop.coe_le_coe, coe_untopA_min]
   exact le_min (WithTop.coe_le_coe.2 ht) htn
 
