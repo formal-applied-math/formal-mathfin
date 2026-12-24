@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
+public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 
 /-!
@@ -39,6 +40,8 @@ a locally bounded process has a version that both integrals accept.
   version that is square integrable in time on every path, for a complete filtration.
 * `exists_isLocalMartingale_localItoMod_ae_eq`: one local martingale on the half-line is the Itô
   integral of all such versions on every horizon.
+* `tendsto_measure_leftSum_localItoMod`: the left-point sums over any sequence of grids whose steps
+  tend to `0` converge to the Itô integral, uniformly on `[0, T]` in probability.
 
 ## References
 
@@ -195,10 +198,8 @@ theorem exists_isLocalMartingale_localItoMod_ae_eq [𝓕.IsComplete P]
       ∀ (T : ℝ≥0) (v : ℝ≥0 → Ω → ℝ) (h : PathwiseSquareIntegrable 𝓕 T v),
         (∀ᵐ ω ∂P, ∀ᵐ s ∂timeMeasureT T, v s ω = σ s ω) →
           ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = Y t ω := by
-  have hBl : IsLocalMartingale B 𝓕 P :=
-    .of_prop ⟨hB.isMarkovMartingale.martingale, fun ω ↦ (hBc ω).isCadlag⟩
-  obtain ⟨I, hI⟩ := (isIntegrator_of_isLocalMartingale hBl hB.stronglyAdapted fun ω ↦
-    (hBc ω).isCadlag).exists_isIntegralOperator
+  have hBl := isLocalMartingale_brownian hB hBc
+  obtain ⟨I, hI⟩ := (isIntegrator_brownian hB hBc).exists_isIntegralOperator
   obtain ⟨w, hw, hwb, hwσ⟩ := hb.exists_pathwiseSquareIntegrable hσ
   refine ⟨_, hI.isLocalMartingale hBl hσ hb, hI.adapted _ hσ hb,
     hI.ae_continuous (.of_forall hBc) hσ hb, fun T v h hv ↦ ?_⟩
@@ -209,5 +210,23 @@ theorem exists_isLocalMartingale_localItoMod_ae_eq [𝓕.IsComplete P]
     hI.ae_eq_of_indistinguishable (hw T).predictable hwb hσ hb (hwσ.mono fun ω h t _ ↦ h t)]
     with ω h1 h2 h3 t ht
   rw [h1 t ht, h2 t ht, h3 t]
+
+/-- **Left-point Riemann sums converge to the Itô integral**, uniformly on `[0, T]` in probability.
+The integrand is adapted, left-continuous and locally bounded, the filtration is complete, and the
+grids are any deterministic ones whose steps tend to `0`. -/
+theorem tendsto_measure_leftSum_localItoMod [𝓕.IsComplete P] (hB : IsFilteredPreBrownian B 𝓕 P)
+    (hBc : ∀ ω, Continuous (B · ω)) (hσ : StronglyAdapted 𝓕 σ)
+    (hσc : ∀ ω, IsLeftContinuous (σ · ω)) (hb : IsLocallyBounded 𝓕 P (Function.uncurry σ))
+    (h : PathwiseSquareIntegrable 𝓕 T σ) {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n)
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun m ↦ P {ω | ∃ t ≤ T, ε ≤ |leftSum σ B (g m) (n m) t ω - localItoMod hB h t ω|})
+      atTop (𝓝 0) := by
+  obtain ⟨I, hI⟩ := (isIntegrator_brownian hB hBc).exists_isIntegralOperator
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (tendstoUcp_iff_forall_exists_le.1 (hI.tendstoUcp_leftSum_of_leftContinuous hσ hσc hb hg) T ε
+      hε) (fun _ ↦ zero_le) fun m ↦ measure_mono_ae ?_
+  filter_upwards [hI.localItoMod_ae_eq hB hBc hb h] with ω h1
+  rintro ⟨t, ht, h2⟩
+  exact ⟨t, ht, by rwa [h1 t ht] at h2⟩
 
 end MathFinLib

@@ -209,7 +209,7 @@
       },
       "metadata": {
         "chapter": 7,
-        "reference": "Special case (bounded adapted continuous coefficients, bounded f' and f'', terminal time, deterministic start) of Itô's rule: Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.3",
+        "reference": "Itô's rule (Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.3), here at the terminal time and with a bounded integrand f_x(s, X_s) σ_s, for which the stochastic term is the L² Itô integral",
         "citations": [
           {
             "key": "KaratzasShreve1991",
@@ -302,10 +302,10 @@
     {
       "id": "sc-ito-integral-continuous-adapted-unbounded",
       "name": "The Itô Integral of an Unbounded Continuous Adapted Integrand",
-      "description": "Let B be a Brownian motion of any filtration with every path continuous, and σ adapted with every path continuous, not necessarily bounded. For a horizon T > 0 and t ≤ T: the left-point sums Σₖ σ(tₖ)(B_{tₖ₊₁ ∧ t} − B_{tₖ ∧ t}) over the dyadic grids tₖ = T k 2⁻ᵐ converge in probability to the local Itô integral ∫₀ᵗ σ dB; this integral is predictable and almost every path of it is continuous on [0, T]. For b also adapted with continuous paths, the same sums against N = ∫ b dB converge in probability to ∫₀ᵗ σ b dB.",
+      "description": "Let B be a Brownian motion of any filtration with every path continuous, and σ adapted with every path continuous, not necessarily bounded. For a horizon T > 0 and t ≤ T: the left-point sums Σₖ σ(tₖ)(B_{tₖ₊₁ ∧ t} − B_{tₖ ∧ t}) over the dyadic grids tₖ = T k 2⁻ᵐ converge in probability to the local Itô integral ∫₀ᵗ σ dB; this integral is predictable and almost every path of it is continuous on [0, T]. For b also adapted with continuous paths, the same sums against N = ∫ b dB converge in probability to ∫₀ᵗ σ b dB. If the filtration is complete for the probability measure, the sums of σ against B over any deterministic grids of [0, ∞) whose steps tend to 0 converge to the integral uniformly on [0, T] in probability.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.CommonIto\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B σ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\n/-- **The Itô integral of a continuous adapted integrand is the limit in probability of its\nleft-point sums** over the dyadic grids `T i 2⁻ᵐ`, with no bound on the integrand. -/\ntheorem ito_integral_unbounded_riemann_sums (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) (hT : 0 < T) {t : ℝ≥0} (ht : t ≤ T) :\n    TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (B · ω)\n        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop\n      (localItoMod hB (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc) t) :=\n  tendstoInMeasure_pathLeftSum_brownian hB hBc hσ hσc _ hT ht\n\n/-- **The integral is predictable**, and almost every path of it is continuous on `[0, T]`. -/\ntheorem ito_integral_unbounded_regularity (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) :\n    IsStronglyPredictable ℱ (localItoMod hB (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc))\n      ∧ ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ localItoMod hB\n          (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc) t ω) (Set.Icc 0 T) :=\n  ⟨localItoMod_isStronglyPredictable hB hBc _, localItoMod_continuousOn hB hBc _⟩\n\n/-- **The sums against an Itô integral.** For `N = ∫ b dB`, the sums `∑ σ(tₖ) ΔN` converge in\nprobability to `∫₀ᵗ σ b dB`. -/\ntheorem ito_integral_riemann_sums_against_integral (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) {b : ℝ≥0 → Ω → ℝ} (hb : StronglyAdapted ℱ b)\n    (hbc : ∀ ω, Continuous fun t ↦ b t ω) (hbL : PathwiseSquareIntegrable ℱ T b)\n    (h : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω * b s ω) (hT : 0 < T) {t : ℝ≥0}\n    (ht : t ≤ T) :\n    TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (localItoMod hB hbL · ω)\n        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB h t) :=\n  tendstoInMeasure_pathLeftSum_localItoMod hB hBc hσ hσc hb hbc hbL h hT ht\n"
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar\nimport MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.CommonIto\nopen scoped NNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B σ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\n/-- **The Itô integral of a continuous adapted integrand is the limit in probability of its\nleft-point sums** over the dyadic grids `T i 2⁻ᵐ`, with no bound on the integrand. -/\ntheorem ito_integral_unbounded_riemann_sums (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) (hT : 0 < T) {t : ℝ≥0} (ht : t ≤ T) :\n    TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (B · ω)\n        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop\n      (localItoMod hB (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc) t) :=\n  tendstoInMeasure_pathLeftSum_brownian hB hBc hσ hσc _ hT ht\n\n/-- **The integral is predictable**, and almost every path of it is continuous on `[0, T]`. -/\ntheorem ito_integral_unbounded_regularity (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) :\n    IsStronglyPredictable ℱ (localItoMod hB (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc))\n      ∧ ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ localItoMod hB\n          (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc) t ω) (Set.Icc 0 T) :=\n  ⟨localItoMod_isStronglyPredictable hB hBc _, localItoMod_continuousOn hB hBc _⟩\n\n/-- **The sums against an Itô integral.** For `N = ∫ b dB`, the sums `∑ σ(tₖ) ΔN` converge in\nprobability to `∫₀ᵗ σ b dB`. -/\ntheorem ito_integral_riemann_sums_against_integral (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) {b : ℝ≥0 → Ω → ℝ} (hb : StronglyAdapted ℱ b)\n    (hbc : ∀ ω, Continuous fun t ↦ b t ω) (hbL : PathwiseSquareIntegrable ℱ T b)\n    (h : PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s ω * b s ω) (hT : 0 < T) {t : ℝ≥0}\n    (ht : t ≤ T) :\n    TendstoInMeasure μ (fun (m : ℕ) ω ↦ pathLeftSum (σ · ω) (localItoMod hB hbL · ω)\n        (fun i ↦ T * ((i : ℝ≥0) / 2 ^ m)) (m * 2 ^ m) t) atTop (localItoMod hB h t) :=\n  tendstoInMeasure_pathLeftSum_localItoMod hB hBc hσ hσc hb hbc hbL h hT ht\n\n/-- **Any grids, uniformly in time.** On a complete filtration the sums over any deterministic\ngrids whose steps tend to `0` converge to the integral uniformly on `[0, T]` in probability. -/\ntheorem ito_integral_riemann_sums_uniform [ℱ.IsComplete μ] (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)\n    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n)\n    {ε : ℝ} (hε : 0 < ε) :\n    Tendsto (fun m ↦ μ {ω | ∃ t ≤ T, ε ≤ |leftSum σ B (g m) (n m) t ω\n        - localItoMod hB (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc) t ω|})\n      atTop (𝓝 0) :=\n  tendsto_measure_leftSum_localItoMod hB hBc hσ (fun ω ↦ (hσc ω).isLeftContinuous)\n    (isLocallyBounded_of_continuous hσ hσc) _ hg hε\n"
       },
       "metadata": {
         "chapter": 7,
@@ -322,7 +322,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, from tendstoInMeasure_pathLeftSum_brownian, tendstoInMeasure_pathLeftSum_localItoMod, localItoMod_isStronglyPredictable and localItoMod_continuousOn. Every path of B, σ and b is assumed continuous. The integral does not require ∫₀ᵀ σ² ds to have a finite mean. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written, from tendstoInMeasure_pathLeftSum_brownian, tendstoInMeasure_pathLeftSum_localItoMod, localItoMod_isStronglyPredictable, localItoMod_continuousOn and tendsto_measure_leftSum_localItoMod. Every path of B, σ and b is assumed continuous. The integral does not require ∫₀ᵀ σ² ds to have a finite mean. Axioms-clean."
       }
     },
     {
@@ -941,7 +941,7 @@
       },
       "metadata": {
         "chapter": 4,
-        "reference": "Brownian exit times as a localizing sequence (hitting times, Saporito Prop. 4.3.6 milieu)",
+        "reference": "Exit times of a continuous adapted process as a localizing sequence; hitting times are treated around Prop. 4.3.6 of Saporito's text",
         "citations": [
           {
             "key": "Saporito",
@@ -963,7 +963,7 @@
       },
       "metadata": {
         "chapter": 7,
-        "reference": "Unrestricted-C^2 Ito formula via localization, IsLocalMartingale typeclass (Summit C complete)",
+        "reference": "The local martingale of Itô's formula for Brownian motion, for f of class C^{1,2} with no growth condition",
         "citations": [],
         "difficulty": "research",
         "formalization_status": "full",
@@ -1874,7 +1874,7 @@
       },
       "metadata": {
         "chapter": 7,
-        "reference": "Ito product rule / integration by parts for continuous semimartingales (Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Thm 3.3.6; Revuz and Yor, Prop IV.3.1), here for two Ito processes driven by one Brownian motion",
+        "reference": "Ito product rule / integration by parts for continuous semimartingales (Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Thm 3.3.6; Revuz and Yor, Prop IV.3.1), here for two Itô differentials driven by the same finite family of independent Brownian motions",
         "citations": [
           {
             "key": "KaratzasShreve1991",
