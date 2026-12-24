@@ -527,6 +527,9 @@ public import MathFinLib.Probability.Martingales.Semimartingale.Compensator
 public import MathFinLib.Probability.Martingales.Semimartingale.Special
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
+-- wealth processes with a maximal final value converge in the semimartingale topology
+public import MathFinLib.Probability.Analysis.MaximalInProbability
+public import MathFinLib.Probability.Martingales.Semimartingale.WealthProcesses
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
