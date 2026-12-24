@@ -53,8 +53,7 @@ namespace MathFinLib.AbsorbedPath
 
 open MeasureTheory Filter Topology
 open MathFinLib.Volterra
-open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.ItoFormulaAdapted (integrableOn_Ioc_of_continuousOn)
+open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
 open scoped NNReal ENNReal
 
 variable {p q : ℝ≥0 → ℝ} {x : ℕ → ℝ≥0 → ℝ} {y z : ℝ≥0 → ℝ} {n k : ℕ} {s t R : ℝ≥0} {ε : ℝ}
