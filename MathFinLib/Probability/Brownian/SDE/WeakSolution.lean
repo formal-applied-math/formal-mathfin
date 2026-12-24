@@ -89,7 +89,7 @@ universe u v
 section Solution
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
 
 /-- **`X` solves `dX = b(t, X) dt + σ(t, X) dB`, `X₀ = y`, on `[0, T]`**, for the Brownian family
 `B` on the filtration `ℱ`. The paths are continuous, the drift is integrable and the diffusion
@@ -118,7 +118,6 @@ def SolvesSDE (hB : IsBrownianFamily B ℱ μ) (b : ℝ≥0 → (ι → ℝ) →
 variable {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {T : ℝ≥0}
   {y : Ω → ι → ℝ} {X : ℝ≥0 → Ω → ι → ℝ}
 
-omit [Fintype ι] in
 /-- A process given by a drift and by integrals against the Brownian family is at time zero its
 start, almost surely. -/
 theorem ae_eq_start_of_equation [Finite ι] (hB : IsBrownianFamily B ℱ μ)
@@ -133,7 +132,6 @@ theorem ae_eq_start_of_equation [Finite ι] (hB : IsBrownianFamily B ℱ μ)
   rw [h1 0 zero_le i, Ioc_self, setIntegral_empty, add_zero,
     Finset.sum_eq_zero fun j _ ↦ h2 i j, add_zero]
 
-omit [Fintype ι] in
 /-- A solution starts from its initial value, almost surely. -/
 theorem IsSDESolution.zero_ae [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h : IsSDESolution hB b σ T y X) :
@@ -141,7 +139,6 @@ theorem IsSDESolution.zero_ae [Finite ι] {hB : IsBrownianFamily B ℱ μ}
   ae_eq_start_of_equation (β := fun s ω ↦ b s (X s ω)) (γ := fun s ω ↦ σ s (X s ω)) hB hBc
     h.diffusion h.equation
 
-omit [Fintype ι] in
 /-- The initial value may be changed on a null set. -/
 theorem IsSDESolution.congr_start {hB : IsBrownianFamily B ℱ μ}
     (h : IsSDESolution hB b σ T y X) {y' : Ω → ι → ℝ} (hy : y =ᵐ[μ] y') :
@@ -154,7 +151,6 @@ theorem IsSDESolution.congr_start {hB : IsBrownianFamily B ℱ μ}
     filter_upwards [h.equation, hy] with ω h1 h2 t ht i
     rw [h1 t ht i, h2]
 
-omit [Fintype ι] in
 /-- A solution on `[0, T]` is one on each shorter interval. -/
 theorem IsSDESolution.mono_horizon [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {t : ℝ≥0} (h : IsSDESolution hB b σ T y X)
@@ -171,7 +167,6 @@ theorem IsSDESolution.mono_horizon [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     congr 1
     exact Finset.sum_congr rfl fun j _ ↦ (h2 i j s hs).symm
 
-omit [Fintype ι] in
 /-- The two forms of a solution on `[0, ∞)` with the start `y`. -/
 theorem forall_isSDESolution_iff [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X : Ω → C(ℝ≥0, ι → ℝ)} :
@@ -180,14 +175,12 @@ theorem forall_isSDESolution_iff [Finite ι] {hB : IsBrownianFamily B ℱ μ}
   ⟨fun h ↦ have h0 : (fun ω ↦ X ω 0) =ᵐ[μ] y := (h 0).zero_ae hBc
     ⟨fun T ↦ (h T).congr_start h0.symm, h0⟩, fun h T ↦ (h.1 T).congr_start h.2⟩
 
-omit [Fintype ι] in
 /-- The value of a solution at the time `t` is known at the time `t`. -/
 theorem SolvesSDE.measurable_apply [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X) (t : ℝ≥0) :
     Measurable[ℱ t] fun ω ↦ X ω t :=
   ((hX 0).adapted t).measurable
 
-omit [Fintype ι] in
 /-- A solution is a random element of the space of paths. -/
 theorem SolvesSDE.measurable [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X) : Measurable X :=
@@ -366,9 +359,11 @@ theorem IsPathIntegrableCoeff.of_locallyBounded [Fintype ι] [Fintype J]
     IsPathIntegrableCoeff b σ := fun T ↦ .of_locallyBounded hb hσ (h T)
 
 /-- **Continuous coefficients that do not depend on time are path-integrable.** -/
-theorem IsPathIntegrableCoeff.of_continuous [Fintype ι] [Fintype J] {b : (ι → ℝ) → ι → ℝ}
+theorem IsPathIntegrableCoeff.of_continuous [Finite ι] [Finite J] {b : (ι → ℝ) → ι → ℝ}
     {σ : (ι → ℝ) → ι → J → ℝ} (hb : Continuous b) (hσ : Continuous σ) :
     IsPathIntegrableCoeff (fun _ ↦ b) fun _ ↦ σ := by
+  have := Fintype.ofFinite ι
+  have := Fintype.ofFinite J
   refine .of_locallyBounded (hb.measurable.comp measurable_snd) (hσ.measurable.comp measurable_snd)
     fun _ R ↦ ?_
   have hK : IsCompact (Metric.closedBall (0 : ι → ℝ) R) := isCompact_closedBall 0 _

@@ -85,8 +85,8 @@ private lemma affineExp_add_single [DecidableEq ι] (p : ℝ × (ι → ℝ)) (k
   have h : ∑ i, ψ i p.1 * ((s * (Pi.single k 1 : ι → ℝ) i : ℝ) : ℂ) = s * ψ k p.1 := by
     rw [Finset.sum_eq_single k (fun i _ hi ↦ by simp [hi])
       fun h ↦ (h (Finset.mem_univ k)).elim, Pi.single_eq_same, mul_one, mul_comm]
-  simp only [affineExp, Prod.fst_add, Prod.smul_fst, smul_zero, add_zero, Prod.snd_add,
-    Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_zero, Complex.ofReal_add, mul_add,
+  simp only [affineExp, Prod.fst_add, Prod.smul_fst, add_zero, Prod.snd_add, Prod.smul_snd,
+    Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_zero, Complex.ofReal_add, mul_add,
     Finset.sum_add_distrib, h, add_assoc]
 
 private lemma hasDerivAt_cexp_add_mul (z w c : ℂ) :

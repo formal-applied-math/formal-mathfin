@@ -63,7 +63,7 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+  {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {T : ℝ≥0}
   {y : Ω → ι → ℝ} {X Y : ℝ≥0 → Ω → ι → ℝ}
 
@@ -79,7 +79,7 @@ def IsPicardStep (hB : IsBrownianFamily B ℱ μ) (b : ℝ≥0 → (ι → ℝ) 
 
 /-- The step is possible from every continuous adapted process, inside continuous adapted
 processes. Here the null sets of `ℱ 0` are used. -/
-theorem exists_isPicardStep (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+theorem exists_isPicardStep [Finite ι] (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : PathIntegrableCoeff b σ T)
     (hy : Measurable[ℱ 0] y) (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) :
     ∃ Z, StronglyAdapted ℱ Z ∧ (∀ ω, Continuous fun t ↦ Z t ω) ∧
@@ -120,7 +120,6 @@ theorem IsPicardStep.isSDESolution {hB : IsBrownianFamily B ℱ μ} (hc : PathIn
   filter_upwards [hXY, h] with ω h1 h2 t ht i
   rw [h1 t ht, h2 t ht i]
 
-omit [Fintype ι] in
 /-- A solution is the result of the Picard step from itself. -/
 theorem IsSDESolution.isPicardStep {hB : IsBrownianFamily B ℱ μ} (hX : IsSDESolution hB b σ T y X) :
     IsPicardStep hB b σ T y X X :=
@@ -128,7 +127,7 @@ theorem IsSDESolution.isPicardStep {hB : IsBrownianFamily B ℱ μ} (hX : IsSDES
 
 /-- **The difference of two Picard steps from the same start**, for two equations. It solves the
 integral equation from zero whose coefficients are the differences of the coefficients. -/
-theorem IsPicardStep.exists_sub_eq {hB : IsBrownianFamily B ℱ μ}
+theorem IsPicardStep.exists_sub_eq [Finite ι] {hB : IsBrownianFamily B ℱ μ}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {b' : ℝ≥0 → (ι → ℝ) → ι → ℝ}
     {σ' : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : PathIntegrableCoeff b σ T)
     (hc' : PathIntegrableCoeff b' σ' T) {X' Y' : ℝ≥0 → Ω → ι → ℝ}
@@ -152,6 +151,8 @@ theorem IsPicardStep.exists_sub_eq {hB : IsBrownianFamily B ℱ μ}
   ring
 
 /-! ### Limits of continuous adapted processes -/
+
+variable [Fintype ι]
 
 omit [IsProbabilityMeasure μ] in
 /-- **A limit of continuous adapted processes.** If the maxima of the increments of a sequence of

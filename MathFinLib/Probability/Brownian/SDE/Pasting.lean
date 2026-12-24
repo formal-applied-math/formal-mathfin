@@ -147,13 +147,11 @@ end Paste
 
 /-! ### All starts and all horizons -/
 
-variable [Fintype ι]
-
 /-- **From square-integrable starts to all starts.** If there is a solution on `[0, T]` from every
 square-integrable start that is measurable at time zero, there is one from every start that is
 measurable at time zero: the start is cut into countably many bounded pieces. -/
-theorem exists_isSDESolution_of_forall_lintegral_sq_ne_top {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+theorem exists_isSDESolution_of_forall_lintegral_sq_ne_top [Fintype ι]
+    {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : ∀ y : Ω → ι → ℝ, Measurable[ℱ 0] y → ∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ ≠ ∞ →
       ∃ X, IsSDESolution hB b σ T y X) (hy : Measurable[ℱ 0] y) :
     ∃ X, IsSDESolution hB b σ T y X := by
@@ -188,8 +186,9 @@ theorem exists_isSDESolution_of_forall_lintegral_sq_ne_top {hB : IsBrownianFamil
 /-- **Gluing the horizons.** Let the equation have a solution from `y` on each `[0, n]`, and let any
 two of them agree. On a filtration that contains the null sets at time zero one continuous adapted
 process then solves the equation on every horizon, and starts from `y` almost surely. -/
-theorem exists_solvesSDE_of_forall_nat (h0 : nullsAlg mΩ μ ≤ ℱ 0) {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : IsPathIntegrableCoeff b σ)
+theorem exists_solvesSDE_of_forall_nat [Finite ι] (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : IsPathIntegrableCoeff b σ)
     (hex : ∀ n : ℕ, ∃ X, IsSDESolution hB b σ n y X)
     (hu : ∀ (n : ℕ) (X X' : ℝ≥0 → Ω → ι → ℝ), IsSDESolution hB b σ n y X →
       IsSDESolution hB b σ n y X' → ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), X t ω = X' t ω) :
@@ -235,7 +234,7 @@ end Vector
 /-- **From solutions to weak solutions.** If on every filtered space that contains the null sets at
 time zero there is a solution from every start that is known at time zero, then for each probability
 measure `μ₀` on the state space there is a weak solution whose start has the law `μ₀`. -/
-theorem exists_isWeakSolutionLaw_of_exists_solvesSDE {ι : Type u} {J : Type v} [Fintype ι]
+theorem exists_isWeakSolutionLaw_of_exists_solvesSDE {ι : Type u} {J : Type v} [Finite ι]
     [Fintype J] {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}
     (h : ∀ (Ω : Type max u v) [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
       (ℱ : Filtration ℝ≥0 mΩ) (B : J → ℝ≥0 → Ω → ℝ) (hB : IsBrownianFamily B ℱ P),
