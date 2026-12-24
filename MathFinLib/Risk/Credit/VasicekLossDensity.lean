@@ -254,7 +254,8 @@ theorem largePoolLossDensity_half (π x : ℝ) :
     largePoolLossDensity π (1 / 2) x =
       Real.exp (√2 * PhiInv π * PhiInv x - PhiInv π ^ 2) := by
   have hs : √(1 - 1 / 2) = √2 / 2 := by
-    rw [show (1 - 1 / 2 : ℝ) = 2 / 2 ^ 2 by norm_num, Real.sqrt_div zero_le_two, Real.sqrt_sq zero_le_two]
+    rw [show (1 - 1 / 2 : ℝ) = 2 / 2 ^ 2 by norm_num, Real.sqrt_div zero_le_two,
+      Real.sqrt_sq zero_le_two]
   have h2 : √2 ^ 2 = (2:ℝ) := Real.sq_sqrt zero_le_two
   rw [largePoolLossDensity, hs, show ((1 - 1 / 2) / (1 / 2) : ℝ) = 1 by norm_num, Real.sqrt_one,
     one_mul]

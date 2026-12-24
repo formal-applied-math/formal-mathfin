@@ -63,11 +63,13 @@ theorem median_eq (hF : HasLaw F (gaussianReal 0 1) P) (hρ : ρ < 1) :
     valueAtRisk (fun ω ↦ oneFactorPD π ρ (F ω)) P (1 / 2) = Phi (PhiInv π / √(1 - ρ)) := by
   rw [valueAtRisk_oneFactorPD hF hρ (by norm_num), asrfQuantile, PhiInv_half, mul_zero, add_zero]
 
+omit [IsProbabilityMeasure P] in
 /-- The expected default rate of the pool is `π`. -/
 theorem expected_eq (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 1) (hρ : ρ ∈ Ico 0 1) :
     ∫ ω, oneFactorPD π ρ (F ω) ∂P = π := by
-  rw [← integral_oneFactorPD hπ hρ.1 hρ.2, ← hF.map_eq,
-    integral_map hF.aemeasurable (measurable_oneFactorPD π ρ).aestronglyMeasurable]
+  have h := integral_oneFactorPD hπ hρ.1 hρ.2
+  rwa [← hF.map_eq,
+    integral_map hF.aemeasurable (measurable_oneFactorPD π ρ).aestronglyMeasurable] at h
 
 private lemma PhiInv_neg (hπ : π ∈ Ioo 0 (1 / 2)) : PhiInv π < 0 := by
   rw [← PhiInv_half]
@@ -81,10 +83,11 @@ theorem mode_lt_median (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 
   rw [median_eq hF (by linarith), largePoolLossMode]
   refine strictMono_Phi ?_
   rw [div_lt_div_iff₀ (by linarith [hρ.2]) (Real.sqrt_pos.2 h1)]
-  nlinarith [Real.mul_self_sqrt h1.le, mul_neg_of_pos_of_neg hρ.1 (PhiInv_neg hπ)]
+  rw [mul_right_comm, Real.mul_self_sqrt h1.le]
+  linarith [mul_neg_of_pos_of_neg hρ.1 (PhiInv_neg hπ)]
 
 /-- The median default rate is below the expected one: the pool loses less than its expected loss
-in more than half of the years. -/
+in at least half of the years. -/
 theorem median_lt_expected (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 (1 / 2))
     (hρ : ρ ∈ Ioo 0 1) :
     valueAtRisk (fun ω ↦ oneFactorPD π ρ (F ω)) P (1 / 2) < ∫ ω, oneFactorPD π ρ (F ω) ∂P := by
@@ -107,10 +110,11 @@ theorem typical_below_expected (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π �
       m < valueAtRisk (fun ω ↦ oneFactorPD π ρ (F ω)) P (1 / 2) ∧
       valueAtRisk (fun ω ↦ oneFactorPD π ρ (F ω)) P (1 / 2) < ∫ ω, oneFactorPD π ρ (F ω) ∂P := by
   have hρ' : ρ ∈ Ioo 0 1 := ⟨hρ.1, by linarith [hρ.2]⟩
-  refine ⟨largePoolLossMode π ρ, Phi_mem_Ioo _, fun x hx hne ↦ ?_, mode_lt_median hF hπ hρ,
+  have hm : largePoolLossMode π ρ ∈ Ioo 0 1 := Phi_mem_Ioo _
+  refine ⟨largePoolLossMode π ρ, hm, fun x hx hne ↦ ?_, mode_lt_median hF hπ hρ,
     median_lt_expected hF hπ hρ'⟩
   rw [(hasDerivAt_measureReal_oneFactorPD_le hF hρ' hx).deriv,
-    (hasDerivAt_measureReal_oneFactorPD_le hF hρ' (Phi_mem_Ioo _)).deriv]
+    (hasDerivAt_measureReal_oneFactorPD_le hF hρ' hm).deriv]
   exact largePoolLossDensity_lt_mode hρ hx hne
 
 /-- The case `π = Φ(−1.4)`, `ρ = 0.36`: the most likely default rate is `Φ(−4)`, the median is
