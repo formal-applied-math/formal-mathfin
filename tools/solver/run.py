@@ -128,7 +128,8 @@ def main() -> int:
             page = threading.Thread(target=show, args=(home, args.lab, done))
             page.start()
         try:
-            print(time.strftime("%Y-%m-%d %H:%M"), step(home, args), flush=True)
+            said = step(home, args)
+            print(time.strftime("%Y-%m-%d %H:%M"), said, flush=True)  # the time it ended, not the time it began
         except Idle as e:
             print(time.strftime("%Y-%m-%d %H:%M"), e, flush=True)
         finally:
