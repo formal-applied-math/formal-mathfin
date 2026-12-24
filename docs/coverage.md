@@ -8427,6 +8427,31 @@ Conditional policy values converge in L2; stopping-time or realized-payoff conve
 not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
 and a derived Markov-state instance remain open under issue 616.
 
+### The n-piece GSR volatility: the forward-measure law and the bond put (2026-12-14)
+
+One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`, in
+`MathFinLib/Models/Rates/GSRPiecewiseVolN.lean`. For a volatility piecewise constant over a
+breakpoint list (`GsrVolSpec`: the `n` pieces pair with `n − 1` strictly increasing positive
+breakpoints), the n-piece short rate under the `t`-forward measure of the bank account
+`exp(∫₀ᵗ r)` (`gsrShortRateN_hasLaw_forwardMeasure`) stays Gaussian with the same variance
+`gsrShortRateVN κ t 0 σ ts` and the mean shifted by minus the covariance with `∫₀ᵗ r`, through
+`hasLaw_forwardMeasure_wienerIntegralLp` at the n-piece kernels. The same module carries the
+variance integrals as closed forms by induction over the breakpoints
+(`gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq`, each per-piece step the
+antiderivative computation, the bond-side base case `gsrKernel_integral_sq_Ioc_eq` at
+`σ₁ = σ₂`), the bond price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
+bond put (`value_bondPut_gsrN`). At one breakpoint the n-piece volatility, kernels, variances,
+integrated rate and short rate are proved equal to the two-piece ones of `GSRPiecewiseVol.lean`
+and `GSRBondPriceAt.lean` (among them `gsrBondVN_two`, `gsrShortRateVN_two`,
+`gsrIntegratedRateN_two`); no such equality is stated for the bond-price coefficient.
+
+Not proved: the piecewise-κ model (mean reversion stays constant); the bond-side theorems
+assume every breakpoint at or below the horizon, while the short-rate closed form absorbs a
+breakpoint beyond the window through the `min` slide. `gsrShortRateN` and `gsrIntegratedRateN`
+are defined by their Wiener representations; that they solve the short-rate SDE, and the integral
+relation between them, are cited, not proved. The corpus counts
+move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
+
 ### Martingales import decoupling (2026-12-14)
 
 `Probability/Martingales/` keeps no import of the Itô development it does not use.
