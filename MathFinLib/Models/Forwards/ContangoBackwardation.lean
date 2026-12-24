@@ -9,7 +9,7 @@ public import MathFinLib.Models.Forwards.FxForwardParity
 public import MathFinLib.Models.Forwards.TheoryOfStorage
 
 /-!
-# Contango, backwardation and basis convergence
+# Contango, backwardation, basis convergence and the cost-of-carry bounds
 
 The cost-of-carry forward of a commodity spot `S` with financing rate `r` and convenience
 yield `δ` is `F(T) = S·e^{(r−δ)T}` — the library's `fxForward S r δ`, where the yield sits in
@@ -34,14 +34,34 @@ induces, for `S > 0`:
 * **Basis convergence**: the basis `b(T) = S − F(T)` (the spot-minus-forward sign convention of
   Hull ch. 3 and of the issue; `TheoryOfStorage.lean`'s carry identity `F − S = C − Y` writes
   the same gap with the opposite sign) vanishes at `T = 0` and tends to `0` as `T → 0⁺`.
+* **The consumption-asset bound**: without short selling, no-arbitrage enforces only the upper
+  bound. In the state-price frame, if the holding claim (the terminal spot shrunk by a
+  continuous storage proportion `u`) is worth at most the spot, every zero-value forward
+  strike satisfies `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}`; with the storage cost at
+  present value `U` the bound is `(S₀ + U)e^{rT}` (the consumption-asset forms of Hull
+  eqs. 5.11–5.12).
+* **Futures prices and expected future spot prices** (Hull eq. 5.20): an asset whose expected
+  return is `k` — expected terminal spot `S₀e^{kT}` — has `fxForward S₀ r (r − k) T = E[S_T]`,
+  so the no-income forward sits below, above or at the expected spot exactly as `k` is above,
+  below or at `r` (positive, negative or zero systematic risk).
+* **The hedge basis**: a named basis `fxForwardBasis S r δ τ = S − F(τ)` at remaining
+  maturity `τ`, and the decomposition of a hedger's net receipt or payment into the
+  locked-in forward plus the basis at unwind (Hull ch. 3): `S₁ + (F₁ − F(t₁, T)) =
+  F₁ + b(T − t₁)`, where `F(t₁, T)` is the second-maturity object `fxForward S₁ r δ (T − t₁)`.
 
-No hypothesis beyond `0 < S` (and `0 < T` for the pointwise sign facts, since `F(0) = S`
-regardless of the rates): everything is `Real.exp` monotonicity.
+The forward-curve facts need no hypothesis beyond `0 < S` (and `0 < T` for the pointwise
+sign facts, since `F(0) = S` regardless of the rates): everything is `Real.exp`
+monotonicity. The bound and the expected-spot theorems carry their market hypotheses
+explicitly (state prices, the holding inequality, the expected return).
 
 ## Main definitions
 
 * `continuousYieldAmount`: the additive delivery-date amount `S e^{rT}(1 − e^{−δT})` that a
   continuous yield `δ` is worth.
+* `fxForwardBasis`: the spot-minus-forward basis `S − fxForward S r δ τ` at remaining
+  maturity `τ`.
+* `ExpectedReturnHyp`: the bundle saying `μ` is a probability measure under which the
+  expected terminal spot is `S₀ e^{kT}`, the hypothesis of the expected-spot facts.
 
 The other results state facts about the existing `fxForward`.
 
@@ -59,23 +79,45 @@ The other results state facts about the existing `fxForward`.
   `r = δ`, for `0 < S`.
 * `fxForward_basis_zero` : `S − fxForward S r δ 0 = 0`.
 * `fxForward_basis_tendsto_zero` : `T ↦ S − fxForward S r δ T` tends to `0` as `T → 0⁺`.
+* `consumptionForwardBound` : a zero-value forward strike on a consumption asset satisfies
+  `F ≤ fxForward S₀ r (−u) T`, from the one-sided holding hypothesis.
+* `consumptionForwardBound_additive` : the same bound with the storage cost carried as its
+  present value `U`, giving `F ≤ fxForward (S₀ + U) r 0 T = (S₀ + U)e^{rT}`.
+* `expectedSpot_eq_carryForward` : `fxForward S₀ r (r − k) T = E[S_T]` given
+  `E[S_T] = S₀e^{kT}`.
+* `expectedSpot_lt_fxForward_iff` : `E[S_T] < fxForward S₀ r 0 T ↔ k < r` for `0 < S₀`, `0 < T`.
+* `fxForward_lt_expectedSpot_iff` : `fxForward S₀ r 0 T < E[S_T] ↔ r < k` for `0 < S₀`, `0 < T`.
+* `expectedSpot_eq_fxForward_iff` : `E[S_T] = fxForward S₀ r 0 T ↔ k = r` for `0 < S₀`, `0 < T`.
+* `hedgeNetReceived_eq_lockedIn_add_basis` : the short hedge's net receipt is the locked-in
+  forward plus the basis.
+* `hedgeNetPaid_eq_lockedIn_add_basis` : the long hedge's net payment satisfies the same
+  identity.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 3; ch. 5; ch. 18
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 3; ch. 5
+  (eqs. 5.11–5.12, 5.19–5.20); ch. 18; ch. 35 §35.7
+* [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
+  slides*][HullOFOD11eSlides], ch. 3 slides 5–7, ch. 5 slides 22–25: the printed forms above
+  are read from these text runs, the `≤` signs, the case table and the hedge identities
+  included; the exponential form of eq. 5.20 (slide 24) is an equation image
+* [R. Gallati, *Class 23: Commodities*][GallatiOCW15433Commodities], MIT OCW 15.433
+  Investments (Spring 2003), slides 4–10
 * [N. Kaldor, *Speculation and economic stability*][Kaldor1939]
 * [H. Working, *The theory of price of storage*][Working1949]
 
 ## Tags
 
 contango, backwardation, basis, basis convergence, term structure, cost of carry, convenience
-yield, normal market, inverted market, MSC 91G20, JEL G13, JEL Q02
+yield, normal market, inverted market, consumption asset, storage cost, expected spot,
+systematic risk, hedge, normal backwardation, MSC 91G20, JEL G13, JEL Q02
 -/
 
 @[expose] public section
 
 open scoped Topology
 open Filter
+open MeasureTheory
 
 namespace MathFinLib
 
@@ -212,5 +254,144 @@ theorem storageForward_continuousYield_iff {ι : Type*} (s : Finset ι) (q S_T :
     ring
   rw [storageForward_from_no_arbitrage s q S_T _ S 0 _ F (Real.exp_pos _).ne' h_bond h_carry,
     hcarry]
+
+/-! ### The consumption-asset bound -/
+
+/-- **The consumption-asset bound** (Hull eqs. 5.11–5.12): in a finite-state market with state
+prices `q` whose discount factor is `e^{−rT}`, if the forward struck at `F` is worth zero and
+holding the stored commodity to delivery is not a money machine — the holding claim, the
+terminal spot shrunk by a continuous storage proportion `u`, is worth at most the spot `S₀`,
+which is all that no-arbitrage enforces for a consumption asset, since the reverse arbitrage
+would have to short it — then `F ≤ S₀ e^{(r+u)T} = fxForward S₀ r (−u) T`. Equality holds
+exactly when `h_hold` is an equality, the investment-asset case: the holding claim is then
+priced at the spot. -/
+theorem consumptionForwardBound {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
+    (S₀ r u T F : ℝ) (h_bond : ∑ i ∈ s, q i = Real.exp (-(r * T)))
+    (h_hold : ∑ i ∈ s, q i * (S i * Real.exp (-(u * T))) ≤ S₀)
+    (h_fwd : ∑ i ∈ s, q i * (S i - F) = 0) :
+    F ≤ fxForward S₀ r (-u) T := by
+  have hF := (forward_price_from_no_arbitrage s q S _ _ F (Real.exp_pos _).ne' h_bond rfl).mp h_fwd
+  have hhold : statePricePricing s q S * Real.exp (-(u * T)) ≤ S₀ := by
+    simpa only [statePricePricing, Finset.sum_mul, mul_assoc] using h_hold
+  calc F = statePricePricing s q S * Real.exp (-(u * T)) * Real.exp ((r - -u) * T) := by
+        rw [hF, div_eq_mul_inv, ← Real.exp_neg, mul_assoc, ← Real.exp_add]
+        ring_nf
+    _ ≤ fxForward S₀ r (-u) T := mul_le_mul_of_nonneg_right hhold (Real.exp_pos _).le
+
+/-- **The consumption-asset bound, storage cost at present value** (the alternative form in
+Hull eqs. 5.11–5.12): with the storage cost carried as its present value `U` — the
+delivery-date amount is `U e^{rT}` — the same one-sided holding hypothesis gives
+`F ≤ (S₀ + U) e^{rT} = fxForward (S₀ + U) r 0 T`. Equality again holds exactly when `h_hold` is
+an equality, which is `storageForward_from_no_arbitrage` at `C = U e^{rT}`, `Y = 0`. -/
+theorem consumptionForwardBound_additive {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
+    (S₀ U r T F : ℝ) (h_bond : ∑ i ∈ s, q i = Real.exp (-(r * T)))
+    (h_hold : ∑ i ∈ s, q i * (S i - U * Real.exp (r * T)) ≤ S₀)
+    (h_fwd : ∑ i ∈ s, q i * (S i - F) = 0) :
+    F ≤ fxForward (S₀ + U) r 0 T := by
+  have hF := (storageForward_from_no_arbitrage s q S _ _ (U * Real.exp (r * T)) 0 F
+    (Real.exp_pos _).ne' h_bond rfl).mp h_fwd
+  simp only [add_zero, sub_zero, Real.exp_neg, div_inv_eq_mul] at hF
+  rw [hF, fxForward, sub_zero, add_mul]
+  gcongr
+
+/-! ### Futures prices and expected future spot prices -/
+
+/-- The expected-return hypothesis of the futures-versus-expected-spot facts: `μ` is a
+probability measure under which the asset's expected terminal spot is `S₀ e^{kT}` — the
+continuously compounded expected return `k` of Hull eq. 5.20. For `S₀ ≠ 0` the equation forces
+`S_T` to be integrable; at `S₀ = 0` it also holds for a non-integrable `S_T`, whose integral is
+the junk value `0`. The `prob` field is what gives that integral its meaning as `E[S_T]`; the
+proofs below use only `expected`. -/
+structure ExpectedReturnHyp {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω)
+    (S₀ k T : ℝ) (S_T : Ω → ℝ) : Prop where
+  prob : IsProbabilityMeasure μ
+  expected : ∫ ω, S_T ω ∂μ = S₀ * Real.exp (k * T)
+
+/-- **The expected spot is the carry-adjusted forward** (Hull eq. 5.20): an asset whose
+expected return is `k` — its expected terminal spot is `S₀ e^{kT}` — has
+`fxForward S₀ r (r − k) T = E[S_T]`: reading the risk-premium-adjusted carry `r − k` into the
+yield slot prices the expected spot. At `k = r` (zero systematic risk) the yield slot is zero,
+and the identity has the form of `uncovered_interest_parity` at `r_f = 0`. -/
+theorem expectedSpot_eq_carryForward {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (h : ExpectedReturnHyp μ S₀ k T S_T) :
+    fxForward S₀ r (r - k) T = ∫ ω, S_T ω ∂μ := by
+  rw [h.expected, fxForward, show (r - (r - k)) * T = k * T from by ring]
+
+/-- **Negative systematic risk: the forward is above the expected spot** (Hull eq. 5.20's
+`k < r` case): an asset whose expected return `k` is below the financing rate has its
+expected terminal spot below the no-income forward. -/
+theorem expectedSpot_lt_fxForward_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :
+    (∫ ω, S_T ω ∂μ < fxForward S₀ r 0 T) ↔ k < r := by
+  constructor
+  · intro hlt
+    rw [h.expected, fxForward, sub_zero] at hlt
+    exact lt_of_mul_lt_mul_right (Real.exp_lt_exp.mp (lt_of_mul_lt_mul_left hlt hS₀.le)) hT.le
+  · intro hk
+    rw [h.expected, fxForward, sub_zero]
+    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right hk hT)) hS₀
+
+/-- **Positive systematic risk: the forward is below the expected spot** (Hull eq. 5.20's
+`r < k` case): an asset whose expected return `k` exceeds the financing rate — the
+stock-index case of Hull's table — has its expected terminal spot above the no-income
+forward; this is normal backwardation when `μ` is the physical measure. The backwardation of
+`fxForward_backwardation_iff` compares the forward with today's spot instead. -/
+theorem fxForward_lt_expectedSpot_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :
+    (fxForward S₀ r 0 T < ∫ ω, S_T ω ∂μ) ↔ r < k := by
+  constructor
+  · intro hlt
+    rw [h.expected, fxForward, sub_zero] at hlt
+    exact lt_of_mul_lt_mul_right (Real.exp_lt_exp.mp (lt_of_mul_lt_mul_left hlt hS₀.le)) hT.le
+  · intro hk
+    rw [h.expected, fxForward, sub_zero]
+    exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_right hk hT)) hS₀
+
+/-- **Zero systematic risk: the forward meets the expected spot** (Hull eq. 5.20's `k = r`
+case; the reading of Hull ch. 35 §35.7, where an underlying with zero systematic risk is
+priced by discounting its real-world expectation at the risk-free rate). -/
+theorem expectedSpot_eq_fxForward_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
+    (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :
+    (∫ ω, S_T ω ∂μ = fxForward S₀ r 0 T) ↔ k = r := by
+  constructor
+  · intro heq
+    rw [h.expected, fxForward, sub_zero] at heq
+    exact mul_right_cancel₀ hT.ne' (Real.exp_injective (mul_left_cancel₀ hS₀.ne' heq))
+  · intro hk
+    rw [h.expected, fxForward, sub_zero, hk]
+
+/-! ### The hedge basis -/
+
+/-- The **spot-minus-forward basis** of the cost-of-carry forward at remaining maturity `τ`:
+`b(τ) = S − F(τ)` (Hull ch. 3's sign convention; `TheoryOfStorage.lean`'s carry identity
+writes the same gap with the opposite sign). -/
+noncomputable def fxForwardBasis (S r δ τ : ℝ) : ℝ := S - fxForward S r δ τ
+
+/-- **A short hedger's net receipt is the locked-in forward plus the basis** (Hull ch. 3):
+short at inception the forward `F₁ = fxForward S₀ r δ T` for maturity `T`; at `t₁`, sell the
+asset at the spot `S₁` and buy back the then-forward `F(t₁, T) = fxForward S₁ r δ (T − t₁)`,
+the second-maturity object. The net receipt `S₁ + (F₁ − F(t₁, T))` is `F₁` plus the basis
+`b(T − t₁) = S₁ − F(t₁, T)`; at `t₁ = T` the remaining maturity is zero and the basis
+vanishes (the spot-minus-forward fact `fxForward_basis_zero` states, one unfolding away),
+so the receipt is the locked-in forward itself. -/
+theorem hedgeNetReceived_eq_lockedIn_add_basis (S₁ S₀ r δ t₁ T : ℝ) :
+    S₁ + (fxForward S₀ r δ T - fxForward S₁ r δ (T - t₁))
+      = fxForward S₀ r δ T + fxForwardBasis S₁ r δ (T - t₁) := by
+  rw [fxForwardBasis]
+  ring
+
+/-- **A long hedger's net payment satisfies the same identity** (Hull ch. 3's long hedge):
+buy at inception the forward `F₁ = fxForward S₀ r δ T` for maturity `T`; at `t₂`, buy the
+asset at the spot `S₂` and sell back the then-forward `F(t₂, T) = fxForward S₂ r δ (T − t₂)`.
+The net payment `S₂ − (F(t₂, T) − F₁)` is `F₁` plus the basis `b(T − t₂)`. -/
+theorem hedgeNetPaid_eq_lockedIn_add_basis (S₂ S₀ r δ t₂ T : ℝ) :
+    S₂ - (fxForward S₂ r δ (T - t₂) - fxForward S₀ r δ T)
+      = fxForward S₀ r δ T + fxForwardBasis S₂ r δ (T - t₂) := by
+  rw [fxForwardBasis]
+  ring
 
 end MathFinLib

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -129,11 +129,11 @@ of the market; that needs the forward to be a martingale. -/
 theorem price_digitalCall_eq {h : IsBrownianFamily ![Z, Z'] ℱ μ}
     {hZc : ∀ ω, Continuous fun t ↦ Z t ω} {hβ : 0 ≤ β} {hρ : |ρ| ≤ 1}
     (hF : IsAbsorbedSABR h hZc hβ hρ ν α f₀ T F) {M : Market Unit Ω}
-    (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) (K : ℝ) :
+    (hN : M.IsMoneyMarket 0) (hM : M.asset () T = F T) (K : ℝ) :
     M.price μ (digitalCall K T) = μ.real {ω | K < F T ω} := by
   have hm : MeasurableSet {ω | K < F T ω} :=
     measurableSet_lt measurable_const ((hF.adapted T).mono (ℱ.le T)).measurable
-  rw [digitalCall, Market.price_pay_of_numeraire_exp (r := 0) (.of_numeraire_eq_one hN),
+  rw [digitalCall, Market.price_pay_of_numeraire_exp (r := 0) hN,
     ← integral_indicator_one hm]
   simp only [neg_zero, zero_mul, Real.exp_zero, one_mul]
   refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)

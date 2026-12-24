@@ -35,7 +35,7 @@ stochastic differential equation is stated.  The forward rate at general bond pr
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 5, eq. 5.9
 * [Bossens, Rayée, Skantzos, Deelstra, *Vanna-Volga methods applied to FX
   derivatives: from theory to market practice*][BossensRayeeSkantzosDeelstra2010],
-  §5.1, eqs. (35)–(36)
+  §5.1, eq. (35)
 
 ## Tags
 
