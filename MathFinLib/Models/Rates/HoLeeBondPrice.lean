@@ -30,9 +30,8 @@ the rate equation. The bond price is then a Gaussian Laplace transform, the inst
 
 ## Main definitions
 
-* The kernel `g(u) = T − u` and its `L²((0, T])` element `brownianIntegratedKernelLp` are shared
-  with the driftless Gaussian model (`Models/Rates/VasicekZeroMeanReversionLimit.lean`): the
-  diffusion part does not see the drift.
+* The kernel `g(u) = T − u` and its `L²((0, T])` element `brownianIntegratedKernelLp` are in
+  `Models/Rates/VasicekZeroMeanReversionLimit.lean`: the diffusion part does not see the drift.
 * `integratedMean`: the deterministic mean `∫₀ᵀ (r₀ + ∫₀ˢ θ) ds` of the integrated rate.
 * `bondRate`: the integrated Ho–Lee short rate in its Wiener representation.
 * `bondA`: the affine coefficient `A(T) = exp(−∫₀ᵀ θ(s)(T − s) ds + σ²T³/6)`.
@@ -43,8 +42,9 @@ the rate equation. The bond price is then a Gaussian Laplace transform, the inst
 * `bondPrice_eq`: `𝔼[exp(−∫₀ᵀ r_s ds)] = exp(−M(T) + σ²T³/6)`.
 * `bondPrice_affine`: the affine form `P(0, T) = A(T)·exp(−T·r₀)`, with `B(T) = T`.
 * `bondA_const`, `bondPrice_zero_drift`: the constant-drift coefficient
-  `A(T) = exp(−θ·T²/2 + σ²T³/6)`, and at zero drift the price is the driftless price
-  `brownianBondPrice_eq` of `Models/Rates/VasicekZeroMeanReversionLimit.lean`.
+  `A(T) = exp(−θ·T²/2 + σ²T³/6)`, and the price `exp(−r₀T + σ²T³/6)` without drift.
+* `tendsto_vasicekBondPrice_zero_drift`: the Vasicek closed form at a fixed long-run level tends to
+  the price without drift as `κ → 0⁺`.
 * `tendsto_vasicekBondPrice_hoLee`: the Vasicek closed form at long-run level `θ/κ` tends to the
   constant-drift Ho–Lee price as `κ → 0⁺` — Ho–Lee is the vanishing-mean-reversion limit at the
   level rescaling that lets the drift survive.
@@ -55,6 +55,7 @@ the rate equation. The bond price is then a Gaussian Laplace transform, the inst
   claims*][HoLee1986]
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
   section 3.3.1
+* [O. Vasicek, *An equilibrium characterization of the term structure*][Vasicek1977]
 
 ## Tags
 
@@ -163,20 +164,23 @@ lemma bondA_const (θ σ T : ℝ) :
     bondA (fun _ ↦ θ) σ T = Real.exp (-(θ * T ^ 2 / 2) + σ ^ 2 * T ^ 3 / 6) := by
   rw [bondA, integral_const_driftLoading]
 
-/-- **Zero drift is the driftless model.** At `θ ≡ 0` the mean reduces to `r₀·T` and the
-Ho–Lee price is the driftless Gaussian price `brownianBondPrice_eq` of
-`Models/Rates/VasicekZeroMeanReversionLimit.lean`, `exp(−r₀·T + σ²T³/6)`: the kernel `T − u`
-and its variance are shared, and the drift never enters either. -/
+/-- **The price without drift**: the rate `r_s = r₀ + σ B_s` has the bond price
+`exp(−r₀·T + σ²T³/6)`. -/
 theorem bondPrice_zero_drift (hB : IsPreBrownianReal B μ) (σ r₀ : ℝ) (T : ℝ≥0) :
     ∫ ω, Real.exp (-(bondRate hB (fun _ ↦ 0) σ r₀ T ω)) ∂μ
-      = ∫ ω, Real.exp (-(brownianIntegratedRate hB r₀ σ T ω)) ∂μ := by
-  rw [bondPrice_eq hB (fun _ ↦ 0) σ r₀ T, brownianBondPrice_eq]
+      = Real.exp (-(r₀ * T) + σ ^ 2 * (T : ℝ) ^ 3 / 6) := by
+  rw [bondPrice_affine hB continuous_const σ r₀ T, bondA_const, ← Real.exp_add]
   congr 1
-  have hm : integratedMean (fun _ : ℝ ↦ (0 : ℝ)) r₀ (T : ℝ) = r₀ * (T : ℝ) := by
-    simp [integratedMean]
-    ring
-  rw [hm]
   ring
+
+/-- **Two routes to the same price.** The Vasicek closed form (`vasicekBondPrice_eq`, which for
+each `κ > 0` is the expectation `𝔼[exp(−∫₀ᵀ r^κ_s ds)]`) at a fixed long-run level tends as
+`κ → 0⁺` to the price of the model without drift, which `bondPrice_zero_drift` computes directly. -/
+theorem tendsto_vasicekBondPrice_zero_drift (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) (T : ℝ≥0) :
+    Tendsto (fun κ ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ T) + σ ^ 2 * vasicekBondV κ T / 2))
+      (𝓝[>] 0) (𝓝 (∫ ω, Real.exp (-(bondRate hB (fun _ ↦ 0) σ r₀ T ω)) ∂μ)) := by
+  rw [bondPrice_zero_drift]
+  exact tendsto_vasicekBondFormula_zero_meanReversion r₀ θ σ T
 
 /-- **Ho–Lee is the vanishing-mean-reversion limit at rescaled level.** The Vasicek closed
 form `exp(−M(T) + σ²V(T)/2)` (`vasicekBondPrice_eq`, for each `κ > 0` the `μ`-expectation of
@@ -184,7 +188,7 @@ form `exp(−M(T) + σ²V(T)/2)` (`vasicekBondPrice_eq`, for each `κ > 0` the `
 vanishing mean reversion — tends as `κ → 0⁺` to the constant-drift Ho–Lee price
 `bondA (fun _ ↦ θ) σ T·exp(−T·r₀)`: the mean splits as `M = r₀·B(T) + θ·(T − B(T))/κ`, whose
 second loading converges to `T²/2`. At level `0` instead, the limit is the driftless price
-(`tendsto_vasicekBondPrice_brownianBondPrice`): the level, not the limit, carries the drift.
+(`tendsto_vasicekBondPrice_zero_drift`): the level, not the limit, carries the drift.
 A limit of the closed forms; no convergence of the random variables is claimed. -/
 theorem tendsto_vasicekBondPrice_hoLee (r₀ θ σ T : ℝ) :
     Tendsto (fun κ ↦ Real.exp (-(vasicekIntegratedMean r₀ (θ / κ) κ T)

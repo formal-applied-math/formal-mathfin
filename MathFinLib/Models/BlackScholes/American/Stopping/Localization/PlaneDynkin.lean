@@ -72,14 +72,14 @@ theorem planeDrift_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2
     StronglyAdapted brownianFiltration (planeDrift G) :=
   MathFinLib.AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
     (StronglyAdapted.isStronglyPredictable_of_leftContinuous
-      (fun s => (planeGenerator_continuous hG).comp_stronglyMeasurable
+      (fun s ↦ (planeGenerator_continuous hG).comp_stronglyMeasurable
         (stronglyMeasurable_const.prodMk (brownian_adapted s).stronglyMeasurable))
-      fun ω _ => ((planeGenerator_continuous hG).comp
+      fun ω _ ↦ ((planeGenerator_continuous hG).comp
         (NNReal.continuous_coe.prodMk (continuous_brownian ω))).continuousWithinAt
       ).isStronglyProgressive
 
 theorem planeResidual_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
-    StronglyAdapted brownianFiltration (planeResidual G) := fun t =>
+    StronglyAdapted brownianFiltration (planeResidual G) := fun t ↦
   ((hG.continuous.comp_stronglyMeasurable
       (stronglyMeasurable_const.prodMk (brownian_adapted t).stronglyMeasurable)).sub
     (hG.continuous.comp_stronglyMeasurable (stronglyMeasurable_const.prodMk

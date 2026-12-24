@@ -242,7 +242,7 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
     (Finset.measurable_sum _ fun k _ ↦
       measurable_const.mul ((hBm _).sub (hBm _))).aestronglyMeasurable
   have he := tendstoInMeasure_ae_unique hRS (tendstoInMeasure_of_tendsto_ae hmeas hpath)
-  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
+  rw [wienerIntegralLp_eq_itoIntegralCLMT hB t hBm]
   filter_upwards [he, hB.eval_zero_ae_eq_zero] with ω hω h0
   have hc : ((itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t).comp
       (detEmbed (μ := μ) t hBm).toContinuousLinearMap) (kernelLp hgc t) =

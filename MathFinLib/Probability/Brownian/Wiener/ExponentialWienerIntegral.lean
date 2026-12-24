@@ -5,6 +5,7 @@ Authors: Anoop R. Menon, Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralCut
 
@@ -22,8 +23,8 @@ speed `κ` that starts from zero, and it solves its equation on every continuous
 
   `J_t = σ (B_t - B_0) - κ ∫₀ᵗ J_s ds`.
 
-Its integral over time is also explicit, `∫₀ᵗ J_s ds = ∫₀ᵗ e^{-κ(t-s)} σ (B_s - B_0) ds`, and
-almost surely it is `σ` times the Wiener integral of the kernel `∫_u^t e^{-κ(s-u)} ds`. Both
+Its integral over time is also explicit, `∫₀ᵗ J_s ds = ∫₀ᵗ e^{-κ(t-s)} σ (B_s - B_0) ds`. At each
+time it is almost surely `σ` times the Wiener integral of the kernel `∫_u^t e^{-κ(s-u)} ds`. Both
 identities hold for every real `κ`; at `κ = 0` the process is `σ (B_t - B_0)`.
 
 ## Main definitions
@@ -120,19 +121,7 @@ theorem measurable_expWienerIntegral {m : MeasurableSpace Ω} {t : ℝ≥0}
   rw [he]
   exact (((hBm t le_rfl).sub (hBm 0 bot_le)).const_mul σ |>.const_mul _).sub hi.measurable
 
-/-! ### The linear equation -/
-
-/-- **The solution of the linear equation `y' = f - κ y`** with `y 0 = y₀` and `f` continuous, by an
-integrating factor: `y t = e^{-κt} (y₀ + ∫₀ᵗ e^{κs} f s ds)`. -/
-theorem hasDerivAt_exp_neg_mul_add_integral {f : ℝ → ℝ} (hf : Continuous f) (κ y₀ t : ℝ) :
-    HasDerivAt (fun t ↦ Real.exp (-(κ * t)) * (y₀ + ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * f s))
-      (f t - κ * (Real.exp (-(κ * t)) * (y₀ + ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * f s))) t := by
-  have hc : Continuous fun s : ℝ ↦ Real.exp (κ * s) * f s := by fun_prop
-  have h1 : HasDerivAt (fun x : ℝ ↦ Real.exp (-(κ * x))) (Real.exp (-(κ * t)) * -κ) t := by
-    simpa using ((hasDerivAt_id t).const_mul κ).neg.exp
-  refine (h1.mul ((hc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add y₀)).congr_deriv ?_
-  have h2 : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by rw [← Real.exp_add]; simp
-  linear_combination f t * h2
+/-! ### The equation of `e^{-κt} X_t` -/
 
 /-- The process `e^{-κt} X_t` in terms of the solution of `y' = σ (B - B_0) - κ y`. -/
 theorem exp_neg_mul_expWienerIntegral_eq_sub (κ σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :

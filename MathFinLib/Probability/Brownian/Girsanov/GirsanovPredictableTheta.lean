@@ -73,7 +73,8 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    memLp_prod_of_lp memLp_slice drift_slice_energy_eq drift_slice_sq_integrable)
+    memLp_prod_of_lp memLp_slice integral_setIntegral_sq_simple_sub
+    integrable_sq_simple_sub)
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero
     stronglyAdapted_driftPath_of_isStronglyPredictable)
 namespace MathFinLib
@@ -365,11 +366,11 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(W n).val s ω - ⇑θhat (s, ω)) ^ 2 ∂timeMeasure with hDdef
   have hDnn : ∀ n, 0 ≤ᵐ[μ] D n := fun n ↦ ae_of_all _ fun ω ↦ integral_nonneg fun s ↦ sq_nonneg _
   have hDint : ∀ n, Integrable (D n) μ :=
-    fun n ↦ (drift_slice_sq_integrable T θhat (W n)).integral_prod_right
+    fun n ↦ (integrable_sq_simple_sub T θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
     have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
         θhat‖ ^ 2 :=
-      fun n ↦ drift_slice_energy_eq T θhat (W n)
+      fun n ↦ integral_setIntegral_sq_simple_sub T θhat (W n)
     simp_rw [heq]
     have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
         atTop
@@ -449,11 +450,11 @@ lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(W n).val s ω - ⇑θhat (s, ω)) ^ 2 ∂timeMeasure with hDdef
   have hDnn : ∀ n, 0 ≤ᵐ[μ] D n := fun n ↦ ae_of_all _ fun ω ↦ integral_nonneg fun s ↦ sq_nonneg _
   have hDint : ∀ n, Integrable (D n) μ :=
-    fun n ↦ (drift_slice_sq_integrable T θhat (W n)).integral_prod_right
+    fun n ↦ (integrable_sq_simple_sub T θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
     have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
         θhat‖ ^ 2 :=
-      fun n ↦ drift_slice_energy_eq T θhat (W n)
+      fun n ↦ integral_setIntegral_sq_simple_sub T θhat (W n)
     simp_rw [heq]
     have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
         atTop (𝓝 0)
@@ -673,6 +674,16 @@ lemma stronglyAdapted_BthetaPred {m : MeasurableSpace Ω} {ℱ : Filtration ℝ�
     StronglyAdapted ℱ (BthetaPred B θ T) := fun u ↦
   (hB u).add ((stronglyAdapted_driftPath_of_isStronglyPredictable hθ (min u T)).mono
     (ℱ.mono (min_le_left u T)))
+
+omit mΩ in
+/-- A path of the drift-corrected process is continuous if the path of `B` is and `θ` is integrable
+along it on `(0, T]`. -/
+lemma continuous_BthetaPred {θ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {ω : Ω}
+    (hB : Continuous fun t ↦ B t ω)
+    (hθ : IntegrableOn (fun s ↦ θ s ω) (Set.Ioc (0 : ℝ≥0) T) timeMeasure) :
+    Continuous fun t ↦ BthetaPred B θ T t ω :=
+  hB.add ((AdaptedDrift.continuousOn_setIntegral_Ioc hθ).comp_continuous
+    (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right t T⟩)
 
 omit hB in
 /-- **Bridge: the marshalled stochastic sum is the elementary Itô sum of the step process.** With

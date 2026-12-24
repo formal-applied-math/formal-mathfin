@@ -223,10 +223,11 @@ open FilteredIto.CommonNoise (IsBrownianFamily)
 open ItoIntegralL2 (timeMeasure)
 
 /-- **The gamma swap prices the weighted variance.** Under a pricing measure of a market with the
-unit numéraire, let the forward start at `κ`, have the differential `dS = ∑ⱼ δⱼ dBʲ` on `[0, T]` and
-stay in the strike band `[L, U]`. The normalized strip is the expected annualized floating leg
-`E[∫₀ᵀ (∑ⱼ δⱼ²) / S dt] / (κT)`. Here `∑ⱼ δⱼ²` is the squared absolute volatility of the forward, so
-`(∑ⱼ δⱼ²) / S = σ² S` for the relative volatility `σ`. The coefficients `δⱼ` may be unbounded. -/
+unit numéraire, let the forward start at `κ`, have the differential `dS = ∑ⱼ δⱼ dBʲ` on `[0, T]` for
+Brownian motions with continuous paths, and stay in the strike band `[L, U]`. For `T > 0` the
+normalized strip is the expected annualized floating leg `E[∫₀ᵀ (∑ⱼ δⱼ²) / S dt] / (κT)`. Here
+`∑ⱼ δⱼ²` is the squared absolute volatility of the forward, so `(∑ⱼ δⱼ²) / S = σ² S` for the relative
+volatility `σ`. The coefficients `δⱼ` may be unbounded. -/
 theorem IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance
     {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)

@@ -2074,10 +2074,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
 
-/-- info: 'MathFinLib.GyongyMimicry.gyongy_mimicry_gated' depends on
+/-- info: 'MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GyongyMimicry.gyongy_mimicry_gated
+#print axioms MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique
 
 /-- info: 'MathFinLib.HJM.hoLee_drift_condition' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
@@ -2353,10 +2353,10 @@ The mean energy on `(0, T]` of the difference between the paths of a simple proc
 class is their squared `L²` distance (Tonelli through the transfer from the trimmed to the product
 measure). The drifts of the simple approximations in Girsanov's theorem converge by it. -/
 
-/-- info: 'MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq' depends on axioms:
+/-- info: 'MathFinLib.FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq
+#print axioms MathFinLib.FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub
 
 /-! ## The change of numéraire — price invariance (IV↔I seam)
 
@@ -3268,8 +3268,8 @@ continuous version of `𝔼[δ_t² | X_t = K]` on a strike window, `σloc(K)² =
 at every strike with `C_KK > 0`, the regularity of the defined `callSurface` carried as
 hypotheses, never derived. The weak forward equation consumed here
 (`GyongyMimicry.marginal_flow_weak_equation_fn`) is pinned transitively through the
-`dupire_weak` guard; the mimicry-existence direction (`GyongyMimicry.gyongy_mimicry_gated`) has
-no guard in this audit. Nonzero rates and the lognormal flat-vol check are outside the
+`dupire_weak` guard. The mimicry theorem (`GyongyMimicry.gyongy_mimicry_of_flowUnique`) has its own
+guard above. Nonzero rates and the lognormal flat-vol check are outside the
 bounded-coefficient process class. -/
 
 /-- info: 'MathFinLib.Dupire.dupire_weak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -4373,10 +4373,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment
 
-/-- info: 'MathFinLib.trim_eq_of_martingales_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_martingales_withDensity
-
 /-- info: 'MathFinLib.FilteredIto.CommonOptional.exists_integrand_optional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonOptional.exists_integrand_optional
@@ -4696,10 +4692,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 /-- info: 'MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
-
-/-- info: 'MathFinLib.trim_eq_of_martingale_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_martingale_withDensity
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.price_europeanCall_zero' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/
@@ -8552,6 +8544,21 @@ axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasItoDifferential.div
+
+/-- info: 'MathFinLib.HasItoDifferential' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential
+
+/-- info: 'MathFinLib.ZTpred_const_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ZTpred_const_ae_eq
+
+/-- info: 'MathFinLib.trim_eq_of_martingale_of_hasItoDifferential' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trim_eq_of_martingale_of_hasItoDifferential
 
 /-- info: 'MathFinLib.HasItoDifferential.unique' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

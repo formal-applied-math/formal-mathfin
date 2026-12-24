@@ -22,11 +22,12 @@ solves, on `[0, T]`, the integrated weak forward equation with coefficient funct
 `∫ g dρ s = ∫ g dρ 0 + ∫ x in 0..s, (∫ g' · afn x dρ x + ½ ∫ g'' · bfn x dρ x)`,
 
 and the generator integrand is interval-integrable (so the interval integral is not a junk
-value). This is the hypothesis that `MathFinLib.GyongyMimicry.gyongy_mimicry_gated` states for
-the two flows its flow-uniqueness hypothesis `hgate` compares.
+value). `MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique` is stated with it: the laws of the
+two processes it compares are such flows, and its hypothesis `hunique` says that there is one flow
+from each start.
 
 `weakForwardUniqueConst` is the constant-coefficient case (`afn ≡ b`, `bfn ≡ v`): two such
-flows with `ρ 0 = η 0` coincide on `(0, T]`. It is the statement `hgate` asks for, proved
+flows with `ρ 0 = η 0` coincide on `(0, T]`. It is the statement `hunique` asks for, proved
 for constant coefficients. The proof pairs both flows against `cos(ξ·)` and `sin(ξ·)`; the
 pairing differences solve a linear system with zero initial value, which Grönwall's
 inequality forces to vanish, so the flows have equal characteristic functions

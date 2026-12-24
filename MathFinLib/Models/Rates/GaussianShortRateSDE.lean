@@ -27,10 +27,10 @@ The equation holds on each path as an integral equation, so `gaussRatePath` is a
 stochastic differential equation, and by the Lipschitz theorem it is the only one. The other modules
 on Gaussian rates define the short rate at a fixed time, and the integrated rate up to a fixed time,
 as Wiener integrals of deterministic kernels. Here both are identified: at each time those random
-variables are the value of the solution and its integral over `[0, T]`, almost surely. The bond
-price with the discount factor `exp(−∫₀ᵗ r_s ds)` of the solution is then the affine formula
-`HullWhite.bondFormula`, and Itô's formula for the exponential of an affine function
-(`HasItoDifferential.exp_affine`) gives its equation
+variables are the value of the solution and its integral over `[0, T]`, almost surely. For `κ > 0`
+the bond price with the discount factor `exp(−∫₀ᵗ r_s ds)` of the solution is then the affine
+formula `HullWhite.bondFormula`. For `κ ≠ 0` Itô's formula for the exponential of an affine function
+(`HasItoDifferential.exp_affine`) gives the equation of that formula along the solution,
 
   `dP = r P dt − B(T − t) σ P dB`.
 
@@ -50,7 +50,7 @@ price with the discount factor `exp(−∫₀ᵗ r_s ds)` of the solution is the
   `setIntegral_gaussRatePath_ae_eq_bondRate`: its integral over `[0, T]` is
   `HullWhite.integratedRate` for `κ > 0`, and `HoLee.bondRate` for `κ = 0`.
 * `bondPrice_gaussRatePath`: the bond price with the discount factor of the solution is
-  `HullWhite.bondFormula` at the current short rate.
+  `HullWhite.bondFormula` at the current short rate, for `κ > 0`.
 * `hasItoDifferential_bondFormula`, `hasItoDifferential_vasicekBondFormula`: the stochastic
   differential of the bond price, for `κ ≠ 0`.
 
@@ -134,6 +134,12 @@ theorem gaussRatePath_eq_add_integral (hθ : Continuous θ) (κ σ r₀ : ℝ)
     (((continuous_noise κ σ hc).const_mul κ).intervalIntegrable _ _), h2,
     intervalIntegral.integral_const_mul, gaussRatePath, exp_neg_mul_expWienerIntegral κ σ hc]
   ring
+
+/-- Without mean reversion the integrated Hull–White mean is the integrated Ho–Lee mean. -/
+lemma integratedMean_zero (θ : ℝ → ℝ) (r₀ t : ℝ) :
+    HullWhite.integratedMean θ 0 r₀ t = HoLee.integratedMean θ r₀ t := by
+  simp only [HullWhite.integratedMean, HoLee.integratedMean, HullWhite.deterministic, zero_mul,
+    neg_zero, Real.exp_zero, one_mul]
 
 /-- The integral of the short rate over `[0, t]`: the integrated mean and the integral of the
 noise. -/
@@ -268,12 +274,9 @@ theorem setIntegral_gaussRatePath_ae_eq_bondRate (hθ : Continuous θ) (σ r₀ 
       =ᵐ[μ] HoLee.bondRate hB θ σ r₀ T := by
   have hd (u : ℝ) : HasDerivAt (fun u : ℝ ↦ (T : ℝ) - u) (-Real.exp (-(0 * (T - u)))) u :=
     ((hasDerivAt_id u).const_sub (T : ℝ)).congr_deriv (by simp)
-  have hm : HullWhite.integratedMean θ 0 r₀ T = HoLee.integratedMean θ r₀ T := by
-    simp only [HullWhite.integratedMean, HoLee.integratedMean, HullWhite.deterministic, zero_mul,
-      neg_zero, Real.exp_zero, one_mul]
   filter_upwards [integral_exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc 0 σ T
     (continuous_iff_continuousAt.2 fun u ↦ (hd u).continuousAt) hd (sub_self _)] with ω h
-  rw [setIntegral_gaussRatePath hθ 0 σ r₀ (hBc ω), h, hm]
+  rw [setIntegral_gaussRatePath hθ 0 σ r₀ (hBc ω), h, integratedMean_zero]
   rfl
 
 include hB in

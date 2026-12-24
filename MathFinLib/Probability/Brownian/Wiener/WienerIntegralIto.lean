@@ -27,7 +27,7 @@ construction. This file identifies them: embedding `f ∈ L²((0, T])` as the de
 
 ## Main results
 
-* `wienerIntegralLp_eq_itoIntegralCLM` — the identification of the two continuous linear maps.
+* `wienerIntegralLp_eq_itoIntegralCLMT` — the identification of the two continuous linear maps.
 * `coeFn_detEmbed` — the embedding of a kernel equal to `F` almost everywhere is the process
   `(s, ω) ↦ F s`, almost everywhere.
 
@@ -190,7 +190,7 @@ open WienerIntegralL2 in
 the two continuous linear maps agree: `wienerIntegralLp = itoIntegralCLMT _ T ∘ detEmbed`. Both are
 continuous, they agree on step indicators (each sends `𝟙_{(s, t]}` to `B_t − B_s`), and step
 indicators are dense. -/
-theorem wienerIntegralLp_eq_itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+theorem wienerIntegralLp_eq_itoIntegralCLMT (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     wienerIntegralLp B hB T =
       (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).comp

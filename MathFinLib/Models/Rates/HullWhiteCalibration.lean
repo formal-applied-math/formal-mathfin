@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
-public import MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import MathFinLib.Models.Rates.VasicekBondPrice
 public import MathFinLib.Models.Rates.VasicekSDEGaussian
@@ -139,11 +138,10 @@ lemma deterministic_at_zero (θ : ℝ → ℝ) (κ r₀ : ℝ) :
   simp [deterministic, intervalIntegral.integral_same]
 
 /-- **The equation of the deterministic part**: for continuous `θ`, `α'(t) = θ(t) − κ·α(t)` at every
-`t`, the linear equation solved by an integrating factor
-(`WienerByParts.hasDerivAt_exp_neg_mul_add_integral`). -/
+`t`, the linear equation solved by an integrating factor (`hasDerivAt_exp_neg_mul_add_integral`). -/
 theorem deterministic_solves_ODE (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ t : ℝ) :
     HasDerivAt (deterministic θ κ r₀) (θ t - κ * deterministic θ κ r₀ t) t :=
-  WienerByParts.hasDerivAt_exp_neg_mul_add_integral hθ κ r₀ t
+  hasDerivAt_exp_neg_mul_add_integral hθ κ r₀ t
 
 /-- The deterministic part is continuous for continuous `θ`. -/
 theorem continuous_deterministic (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ : ℝ) :

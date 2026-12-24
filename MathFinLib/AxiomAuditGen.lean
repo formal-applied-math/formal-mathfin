@@ -2333,6 +2333,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HoLee.bondPrice_affine
 
+/-- info: 'MathFinLib.HoLee.tendsto_vasicekBondPrice_zero_drift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HoLee.tendsto_vasicekBondPrice_zero_drift
+
 /-- info: 'MathFinLib.HullWhite.bondFormula_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HullWhite.bondFormula_const
@@ -4505,9 +4509,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.TriplingScale.tendsto_scale_div_log
 
-/-- info: 'MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM
+#print axioms MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT
 
 /-- info: 'MathFinLib.WienerIntegralL2.covariance_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9500,10 +9504,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.tendsto_vasicekBondFormula_zero_meanReversion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_vasicekBondFormula_zero_meanReversion
-
-/-- info: 'MathFinLib.tendsto_vasicekBondPrice_brownianBondPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.tendsto_vasicekBondPrice_brownianBondPrice
 
 /-- info: 'MathFinLib.tendsto_vasicekYield_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

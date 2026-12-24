@@ -8,16 +8,15 @@ module
 public import MathFinLib.Models.Bachelier.BachelierMarket
 public import MathFinLib.Pricing.FTAP.Continuous.AdmissibleHedge
 public import MathFinLib.Pricing.FTAP.Continuous.BrownianPricing
-public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
 
 /-!
 # Uniqueness and completeness of the Bachelier market
 
-The asset `S₀ + σ W` with numéraire one is a martingale under the reference
-measure, and its increment over `[0, T]` is the Itô integral of the constant `σ`.
-When `σ ≠ 0` this constant never vanishes, so every pricing measure agrees with the
-reference measure on the information at maturity
-(`trim_eq_of_martingales_of_orthogonal_eq_zero`). No condition on the density is
+The asset `S₀ + σ W` with numéraire one has the Itô differential `σ dW` under the
+reference measure, for a Brownian motion `W` with continuous paths. When `σ ≠ 0`
+the volatility never vanishes, so every pricing measure agrees with the reference
+measure on the information at maturity
+(`trim_eq_of_martingale_of_hasItoDifferential`). No condition on the density is
 needed. This gives the value of the unbounded call as well as bounded replication
 of all bounded terminal claims.
 
@@ -45,7 +44,7 @@ Bachelier, arithmetic Brownian motion, completeness, pricing measure, MSC 91G20,
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 open MathFinLib.Market MathFinLib.Contracts MathFinLib.ItoIntegralL2
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 
 namespace MathFinLib.Bachelier
 
@@ -71,42 +70,27 @@ theorem trim_eq_of_isPricingMeasure (hσ : σ ≠ 0)
     (hQ : (market μ hWmeas S_0 σ).IsPricingMeasure T Q) :
     Q.trim ((natFiltration hWmeas).le T) = μ.trim ((natFiltration hWmeas).le T) := by
   have : IsProbabilityMeasure (market μ hWmeas S_0 σ).P := inferInstanceAs (IsProbabilityMeasure μ)
-  have : IsFilteredPreBrownian W (natFiltration hWmeas) μ := hW.isFilteredPreBrownian hWmeas
   -- an equivalent version of `Q`, with the same law at maturity
   obtain ⟨R, hr, hR, he⟩ := hQ.exists_isEquivProbMeasure
   refine he.symm.trans ?_
   have := hr.isProb
-  let X : ℝ≥0 → Ω → ℝ := fun t ω ↦ S_0 + σ * W t ω
-  have hX : Martingale X (natFiltration hWmeas) μ :=
-    (martingale_const (natFiltration hWmeas) μ S_0).add
-      ((IsPreBrownianReal.isMartingale W (natFiltration hWmeas) μ).smul σ)
-  have hXR : Martingale (fun t ↦ X (min t T)) (natFiltration hWmeas) R := by
-    have h : Martingale (fun t ↦ (market μ hWmeas S_0 σ).deflated () (min t T))
+  have hF := (IsBrownianFamily.singleton (hW.isFilteredPreBrownian hWmeas)).nullAugmentation
+  -- the asset has the differential `σ dW`, whose volatility never vanishes
+  have hX : HasItoDifferential hF T (fun t ω ↦ S_0 + σ * W t ω) (fun _ _ ↦ 0) fun _ _ _ ↦ σ :=
+    ((HasItoDifferential.const hF (fun _ ↦ hWcont) T S_0).linearCombination
+      (HasItoDifferential.single_brownian hF (fun _ ↦ hWcont) T) (fun _ ↦ hWcont) 1 σ).congr
+      (ae_of_all _ fun _ _ _ ↦ by simp only [one_mul])
+      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp
+  refine trim_eq_of_martingale_of_hasItoDifferential hW hWmeas hWcont (S₀ := S_0) hX ?_
+    (memLp_const σ) (ae_of_all _ fun _ ↦ hσ) hr.ac ?_
+  · filter_upwards [hW.eval_zero_ae_eq_zero] with ω h0
+    simp [h0]
+  · have h : Martingale (fun t ↦ (market μ hWmeas S_0 σ).deflated () (min t T))
         (natFiltration hWmeas) R := hR.martingale ()
-    rwa [show (fun t ↦ (market μ hWmeas S_0 σ).deflated () (min t T)) = fun t ↦ X (min t T) from
+    rwa [show (fun t ↦ (market μ hWmeas S_0 σ).deflated () (min t T)) =
+      fun t ω ↦ S_0 + σ * W (min t T) ω from
       funext fun t ↦ funext (deflated_market μ hWmeas S_0 σ (min t T))] at h
-  -- the loading of the asset on the driver is the constant `σ`
-  set one := Lp.const 2 (trimMeasureT (μ := μ) T (natFiltration hWmeas)) (1 : ℝ) with hone
-  have hψ : (fun ω ↦ X T ω - X 0 ω)
-      =ᵐ[μ] ItoIntegralCLM.itoIntegralCLM hW T hWmeas (σ • one) := by
-    have h1 : W T =ᵐ[μ] ItoIntegralCLM.itoIntegralCLM hW T hWmeas one :=
-      itoIntegralCLMT_const_one (hW.isFilteredPreBrownian hWmeas) T
-    rw [map_smul]
-    filter_upwards [h1, Lp.coeFn_smul σ (ItoIntegralCLM.itoIntegralCLM hW T hWmeas one),
-      hW.eval_zero_ae_eq_zero] with ω h1 h2 h0
-    simp only [h2, Pi.smul_apply, ← h1, smul_eq_mul, X, h0]
-    ring
-  have hψ0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hWmeas)), (σ • one) z ≠ 0 := by
-    filter_upwards [Lp.coeFn_smul σ one,
-      Lp.coeFn_const 2 (trimMeasureT (μ := μ) T (natFiltration hWmeas)) (1 : ℝ)] with z h1 h2
-    rw [h1, Pi.smul_apply, hone, h2]
-    simpa using hσ
-  exact trim_eq_of_martingales_of_orthogonal_eq_zero hW hWmeas hWcont (J := Unit)
-    (X := fun _ ↦ X) (fun _ ↦ hX) (fun _ ↦ σ • one) (fun _ ↦ hψ)
-    (fun φ hφ ↦ Lp.eq_zero_iff_ae_eq_zero.2 <| by
-      filter_upwards [hφ (), hψ0] with z h1 h2
-      simpa [h2] using h1)
-    hr.ac fun _ ↦ hXR
 
 /-- There is one pricing law on the information at maturity. -/
 theorem existsUnique_pricingLaw (hσ : σ ≠ 0) :

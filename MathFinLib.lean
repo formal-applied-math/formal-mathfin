@@ -445,6 +445,7 @@ public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.DriftUniqueness
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
+public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
 -- Rung 1 (bounded predictable θ Girsanov, Route B): marshal a SimpleProcess into single-partition
 -- (s,c) form; generic simple-Doléans moment bounds; the predictable distributional Girsanov

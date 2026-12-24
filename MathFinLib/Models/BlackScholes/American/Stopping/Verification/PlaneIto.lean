@@ -87,7 +87,7 @@ continuous, such that for every `t`, almost surely,
 `G (t, W t) - G (0, W 0) = M t + ∫₀ᵗ (∂ₜG + ½ ∂ₓₓG) (s, W s) ds`. -/
 theorem plane_ito_localMartingale {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
-    (hW : IsFilteredPreBrownian W ℱ P) (hpaths : ∀ ω, Continuous (fun t => W t ω))
+    (hW : IsFilteredPreBrownian W ℱ P) (hpaths : ∀ ω, Continuous (fun t ↦ W t ω))
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
     ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous (fun t => M t ω)) ∧
       IsLocalMartingale M (nullAugmentation ℱ P) P ∧
@@ -95,53 +95,53 @@ theorem plane_ito_localMartingale {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : M
         (fun ω => M t ω + ∫ s in Set.Ioc 0 t,
           planeGenerator G (s,W s ω) ∂MathFinLib.ItoIntegralL2.timeMeasure) := by
   let hB := (IsBrownianFamily.singleton hW).nullAugmentation (μ := P)
-  have hBc : ∀ (_ : Unit) ω, Continuous fun t => W t ω := fun _ => hpaths
-  let g : ℝ≥0 → Ω → ℝ := fun s ω => planeGenerator G (s, W s ω)
+  have hBc : ∀ (_ : Unit) ω, Continuous fun t ↦ W t ω := fun _ ↦ hpaths
+  let g : ℝ≥0 → Ω → ℝ := fun s ω ↦ planeGenerator G (s, W s ω)
   have hWa : StronglyAdapted (nullAugmentation ℱ P) W := (hB.filtered ()).stronglyAdapted
-  have hgc (ω : Ω) : Continuous fun s => g s ω :=
+  have hgc (ω : Ω) : Continuous fun s ↦ g s ω :=
     (planeGenerator_continuous hG).comp (NNReal.continuous_coe.prodMk (hpaths ω))
   have hgp : IsStronglyPredictable (nullAugmentation ℱ P) g :=
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
-      (fun s => (planeGenerator_continuous hG).comp_stronglyMeasurable
+      (fun s ↦ (planeGenerator_continuous hG).comp_stronglyMeasurable
         (stronglyMeasurable_const.prodMk (hWa s)))
-      fun ω _ => (hgc ω).continuousWithinAt
-  let M : ℝ≥0 → Ω → ℝ := fun t ω => G (t, W t ω) - G (0, W 0 ω) - driftPath g t ω
-  have hMa : StronglyAdapted (nullAugmentation ℱ P) M := fun t =>
+      fun ω _ ↦ (hgc ω).continuousWithinAt
+  let M : ℝ≥0 → Ω → ℝ := fun t ω ↦ G (t, W t ω) - G (0, W 0 ω) - driftPath g t ω
+  have hMa : StronglyAdapted (nullAugmentation ℱ P) M := fun t ↦
     ((hG.continuous.comp_stronglyMeasurable (stronglyMeasurable_const.prodMk (hWa t))).sub
       (hG.continuous.comp_stronglyMeasurable (stronglyMeasurable_const.prodMk
         ((hWa 0).mono ((nullAugmentation ℱ P).mono zero_le))))).sub
       (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
         hgp.isStronglyProgressive t)
-  have hMc (ω : Ω) : Continuous fun t => M t ω :=
+  have hMc (ω : Ω) : Continuous fun t ↦ M t ω :=
     ((hG.continuous.comp (NNReal.continuous_coe.prodMk (hpaths ω))).sub continuous_const).sub
       (continuous_timeMeasure_primitive (hgc ω))
-  refine ⟨M, hMc, isLocalMartingale_of_forall_min hMa hMc (fun ω => by simp [M, driftPath])
-      fun n => ?_,
-    fun t => Filter.Eventually.of_forall fun ω => by simp only [M, g, driftPath]; ring⟩
-  have hWd : HasItoDifferential hB n W (fun _ _ => 0) fun _ _ _ => 1 := .single_brownian hB hBc n
+  refine ⟨M, hMc, isLocalMartingale_of_forall_min hMa hMc (fun ω ↦ by simp [M, driftPath])
+      fun n ↦ ?_,
+    fun t ↦ Filter.Eventually.of_forall fun ω ↦ by simp only [M, g, driftPath]; ring⟩
+  have hWd : HasItoDifferential hB n W (fun _ _ ↦ 0) fun _ _ _ ↦ 1 := .single_brownian hB hBc n
   have hd : Differentiable ℝ G := hG.differentiable (by norm_num)
   have hx : ContDiff ℝ 1 (planePartial G (0,1)) := planePartial_contDiff hG _
-  have h := HasItoDifferential.comp_time_of_isOpen hBc le_sup_right (fun _ : Unit => hWd)
+  have h := HasItoDifferential.comp_time_of_isOpen hBc le_sup_right (fun _ : Unit ↦ hWd)
     isOpen_univ
-    (HasC12On.of_scalar (U := Set.univ) (f := fun t w => G (t,w))
-      (f_t := fun t w => planePartial G (1,0) (t,w)) (f_x := fun t w => planePartial G (0,1) (t,w))
-      (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
-      (fun _ _ => planePartial_hasDeriv_time (hd _)) (fun _ _ => planePartial_hasDeriv_space (hd _))
-      (fun _ _ => planePartial_hasDeriv_space (hx.differentiable (by norm_num) _))
+    (HasC12On.of_scalar (U := Set.univ) (f := fun t w ↦ G (t,w))
+      (f_t := fun t w ↦ planePartial G (1,0) (t,w)) (f_x := fun t w ↦ planePartial G (0,1) (t,w))
+      (f_xx := fun t w ↦ planePartial (planePartial G (0,1)) (0,1) (t,w))
+      (fun _ _ ↦ planePartial_hasDeriv_time (hd _)) (fun _ _ ↦ planePartial_hasDeriv_space (hd _))
+      (fun _ _ ↦ planePartial_hasDeriv_space (hx.differentiable (by norm_num) _))
       hG.continuous.continuousOn (planePartial_contDiff hG (n := 1) _).continuous.continuousOn
       hx.continuous.continuousOn (planePartial_contDiff hx (n := 0) _).continuous.continuousOn)
-    (Filter.Eventually.of_forall fun _ _ _ => Set.mem_univ _)
-  have h' : HasItoDifferential hB n (fun t ω => G (t, W t ω)) g
-      fun _ s ω => ∑ _i : Unit, planePartial G (0,1) (s, W s ω) * 1 :=
-    h.congr (Filter.Eventually.of_forall fun _ _ _ => rfl)
-      (Filter.Eventually.of_forall fun _ => Filter.Eventually.of_forall fun _ => by
+    (Filter.Eventually.of_forall fun _ _ _ ↦ Set.mem_univ _)
+  have h' : HasItoDifferential hB n (fun t ω ↦ G (t, W t ω)) g
+      fun _ s ω ↦ ∑ _i : Unit, planePartial G (0,1) (s, W s ω) * 1 :=
+    h.congr (Filter.Eventually.of_forall fun _ _ _ ↦ rfl)
+      (Filter.Eventually.of_forall fun _ ↦ Filter.Eventually.of_forall fun _ ↦ by
         simp [itoDriftND, g, planeGenerator])
-      fun _ => Filter.Eventually.of_forall fun _ => Filter.Eventually.of_forall fun _ => rfl
+      fun _ ↦ Filter.Eventually.of_forall fun _ ↦ Filter.Eventually.of_forall fun _ ↦ rfl
   obtain ⟨N, hN, -, -, -, -, he⟩ := h'.exists_isLocalMartingale le_sup_right hBc
   refine isLocalMartingale_congr_ae hN
-    (fun t => (hMa _).mono ((nullAugmentation ℱ P).mono (min_le_left _ _)))
-    (fun ω => ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag)
-    (he.mono fun ω h t => ?_)
+    (fun t ↦ (hMa _).mono ((nullAugmentation ℱ P).mono (min_le_left _ _)))
+    (fun ω ↦ ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag)
+    (he.mono fun ω h t ↦ ?_)
   simp only [M]
   rw [h t, NNReal.coe_zero]
   ring

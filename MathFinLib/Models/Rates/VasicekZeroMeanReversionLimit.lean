@@ -14,14 +14,15 @@ public import MathFinLib.Models.Rates.VasicekMarketPriceOfRisk
 `Models/Rates/VasicekBondPrice.lean` prices the zero-coupon bond under the Vasicek short rate,
 `P(0,T) = exp(−M(T) + σ²V(T)/2)` (`vasicekBondPrice_eq`), for every `κ > 0`. This file takes
 `κ → 0⁺` in that closed form and shows it lands on the bond price of the driftless Gaussian
-short rate `r_s = r₀ + σB_s`, which is priced here a second time, directly, with no Vasicek
-formula and no limit (both models carried in their Wiener representation, see Scope):
+short rate `r_s = r₀ + σB_s`:
 
   `exp(−M(T) + σ²V(T)/2) → exp(−r₀T + σ²T³/6) = 𝔼[exp(−r₀T − σ∫₀ᵀ (T − u) dB_u)]`.
 
-Limit algebra on the existing definitions (`vasicekBondB`, `vasicekIntegratedMean`,
-`vasicekBondV`, `vasicekBondA`); the only new probability is the second route, one more instance
-of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
+The equality on the right is the Ho–Lee price without drift, computed directly from the Wiener
+integral in `Models/Rates/HoLeeBondPrice.lean` (`HoLee.bondPrice_zero_drift`,
+`HoLee.tendsto_vasicekBondPrice_zero_drift`). This file is limit algebra on the existing
+definitions (`vasicekBondB`, `vasicekIntegratedMean`, `vasicekBondV`, `vasicekBondA`), and the
+kernel `u ↦ T − u` of the driftless model with its variance `T³/3`.
 
 ## What the formalization forces
 
@@ -52,9 +53,6 @@ of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
 
 ## Scope (disclosed)
 
-* The driftless model is carried, like `vasicekIntegratedRate`, in its Wiener representation
-  `∫₀ᵀ r_s ds = r₀T + σ∫₀ᵀ (T − u) dB_u`. The exchange `∫₀ᵀ B_s ds = ∫₀ᵀ (T − u) dB_u` is
-  `Rates.setIntegral_gaussRatePath_ae_eq_bondRate` (`Models/Rates/GaussianShortRateSDE.lean`).
 * The limits are stated for the closed forms. For each `κ > 0` the closed form is the
   expectation (`vasicekBondPrice_eq`, `vasicekBondPrice_girsanov_eq`); no convergence of the
   random variables `∫₀ᵀ r^κ_s ds` as `κ → 0⁺` is claimed.
@@ -63,8 +61,6 @@ of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
 
 * `brownianIntegratedKernelLp`: the driftless integrated kernel `u ↦ T − u` as an element of
   `L²((0, T])`.
-* `brownianIntegratedRate`: the integrated driftless Gaussian short rate in its Wiener
-  representation, `∫₀ᵀ (r₀ + σB_s) ds = r₀·T + σ·∫₀ᵀ (T − u) dB_u`.
 
 ## Main results
 
@@ -75,8 +71,7 @@ of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
 * `tendsto_vasicekBondFormula_zero_meanReversion`: `exp(−M(T) + σ²V(T)/2) → exp(−r₀T + σ²T³/6)`.
 * `tendsto_vasicekBondA_zero_meanReversion`: QuantLib's `A(t,T)` tends to `exp(σ²T³/6)`.
 * `vasicekBondFormula_closedForm_zero_meanReversion`: the `κ = 0` substitution gives `exp(−θT)`.
-* `brownianBondPrice_eq`: the driftless model's price `exp(−r₀T + σ²T³/6)`, derived directly.
-* `tendsto_vasicekBondPrice_brownianBondPrice`: the two routes agree.
+* `brownianIntegratedKernelLp_integral_sq`: `∫₀ᵀ (T − u)² du = T³/3`.
 * `tendsto_vasicekBondPrice_girsanov_zero_meanReversion`: with a market price of risk `λ`, the
   limit is `exp(−r₀T + λσT²/2 + σ²T³/6)`.
 
@@ -195,8 +190,8 @@ theorem tendsto_vasicekIntegratedMean_zero_meanReversion (r₀ θ T : ℝ) :
 
 /-- **The Vasicek bond price at vanishing mean reversion.** The closed form of
 `vasicekBondPrice_eq`, `exp(−M(T) + σ²V(T)/2)`, tends as `κ → 0⁺` to `exp(−r₀T + σ²T³/6)`, the
-value `brownianBondPrice_eq` below gives for the driftless Gaussian short rate
-`r_s = r₀ + σB_s` (in its Wiener representation). -/
+bond price of the driftless Gaussian short rate `r_s = r₀ + σB_s`
+(`HoLee.bondPrice_zero_drift`). -/
 theorem tendsto_vasicekBondFormula_zero_meanReversion (r₀ θ σ T : ℝ) :
     Tendsto (fun κ ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ T) + σ ^ 2 * vasicekBondV κ T / 2))
       (𝓝[>] 0) (𝓝 (Real.exp (-(r₀ * T) + σ ^ 2 * T ^ 3 / 6))) := by
@@ -229,7 +224,7 @@ theorem vasicekBondFormula_closedForm_zero_meanReversion (r₀ θ σ T : ℝ) :
       = Real.exp (-(θ * T)) := by
   simp [vasicekIntegratedMean, vasicekBondB, vasicekBondV]
 
-/-! ### The second route: the driftless Gaussian short rate, priced directly -/
+/-! ### The integrated kernel of the driftless Gaussian short rate -/
 
 section Brownian
 
@@ -267,37 +262,6 @@ lemma brownianIntegratedKernelLp_integral_sq (T : ℝ≥0) :
     intervalIntegral.integral_comp_sub_left (fun x : ℝ ↦ x ^ 2)]
   simp [integral_pow]
   norm_num
-
-/-- The **integrated driftless Gaussian short rate** in its Wiener representation:
-`∫₀ᵀ (r₀ + σB_s) ds = r₀·T + σ·∫₀ᵀ (T − u) dB_u` — the `κ = 0` model, the case of zero forcing
-of `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`. -/
-noncomputable def brownianIntegratedRate (hB : IsPreBrownianReal B μ) (r₀ σ : ℝ) (T : ℝ≥0)
-    (ω : Ω) : ℝ :=
-  r₀ * T + σ * wienerIntegralLp B hB T (brownianIntegratedKernelLp T) ω
-
-/-- **The bond price of the driftless Gaussian short rate**,
-`𝔼[exp(−∫₀ᵀ r_s ds)] = exp(−r₀T + σ²T³/6)`: the Wiener bond-price lemma
-`integral_exp_neg_add_mul_wienerIntegralLp` at `m = r₀T`, `c = σ` and the kernel `T − u` (the
-same lemma `vasicekBondPrice_eq` applies to the Vasicek kernel). No Vasicek formula and no
-limit enters. -/
-theorem brownianBondPrice_eq (hB : IsPreBrownianReal B μ) (r₀ σ : ℝ) (T : ℝ≥0) :
-    ∫ ω, Real.exp (-(brownianIntegratedRate hB r₀ σ T ω)) ∂μ
-      = Real.exp (-(r₀ * T) + σ ^ 2 * (T : ℝ) ^ 3 / 6) := by
-  rw [show (fun ω ↦ Real.exp (-(brownianIntegratedRate hB r₀ σ T ω))) = fun ω ↦
-      Real.exp (-(r₀ * T + σ * wienerIntegralLp B hB T (brownianIntegratedKernelLp T) ω)) from rfl,
-    integral_exp_neg_add_mul_wienerIntegralLp, brownianIntegratedKernelLp_integral_sq]
-  congr 1
-  ring
-
-/-- **Two routes to the same price.** The Vasicek closed form (`vasicekBondPrice_eq`, which for
-each `κ > 0` is the `μ`-expectation `𝔼[exp(−∫₀ᵀ r^κ_s ds)]`) converges as `κ → 0⁺` to the
-expectation of the driftless model, priced directly by `brownianBondPrice_eq`. -/
-theorem tendsto_vasicekBondPrice_brownianBondPrice (hB : IsPreBrownianReal B μ)
-    (r₀ θ σ : ℝ) (T : ℝ≥0) :
-    Tendsto (fun κ ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ T) + σ ^ 2 * vasicekBondV κ T / 2))
-      (𝓝[>] 0) (𝓝 (∫ ω, Real.exp (-(brownianIntegratedRate hB r₀ σ T ω)) ∂μ)) := by
-  rw [brownianBondPrice_eq]
-  exact tendsto_vasicekBondFormula_zero_meanReversion r₀ θ σ T
 
 end Brownian
 

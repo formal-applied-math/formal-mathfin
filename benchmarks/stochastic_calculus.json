@@ -1551,7 +1551,7 @@
     {
       "id": "mf-weak-forward-uniqueness-const",
       "name": "Weak Uniqueness for the Constant-Coefficient Forward Equation",
-      "description": "Two flows of probability measures that solve the integrated weak forward equation with the same constant drift b and variance v (for every test with three bounded derivatives, with interval-integrable generator integrand) and share an initial law coincide at every time in (0, T]. The equation is IsWeakForwardFlow at the constant coefficient functions afn = b, bfn = v, the hypothesis that gyongy_mimicry_gated states for the two flows its uniqueness hypothesis hgate compares; this entry proves that uniqueness statement for constant coefficients.",
+      "description": "Two flows of probability measures that solve the integrated weak forward equation with the same constant drift b and variance v (for every test with three bounded derivatives, with interval-integrable generator integrand) and share an initial law coincide at every time in (0, T]. The equation is IsWeakForwardFlow at the constant coefficient functions afn = b, bfn = v, the equation that both flows satisfy in GyongyMimicry.gyongy_mimicry_of_flowUnique; its uniqueness hypothesis hunique, at constant coefficients, is this entry.",
       "domain": "stochastic_calculus",
       "code": {
         "lean": "import MathFinLib.Probability.Gaussian.WeakForwardUniqueness\n\nopen MeasureTheory MathFinLib\n\n/-- **Weak uniqueness for the constant-coefficient forward equation.** Two flows of\n    probability measures `ρ η : ℝ → Measure ℝ` solving the integrated weak forward equation\n    with the same constant drift `b` and variance `v`, and sharing an initial law\n    `ρ 0 = η 0`, coincide at every time `s ∈ (0, T]`. Re-export of\n    `MathFinLib.weakForwardUniqueConst`. -/\ntheorem weak_uniqueness_constant_coefficient_forward_equation\n    {ρ η : ℝ → Measure ℝ} {b v T : ℝ}\n    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ)\n    (hη : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T η)\n    (hstart : ρ 0 = η 0) :\n    ∀ s ∈ Set.Ioc (0 : ℝ) T, ρ s = η s :=\n  weakForwardUniqueConst hρ hη hstart\n"
@@ -1569,7 +1569,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The hypothesis IsWeakForwardFlow asks, besides the integrated identity, that the generator integrand be interval-integrable: it is a hypothesis on the flows, not derived from the identity (a non-integrable integrand would make the interval integral the junk value 0). gyongy_mimicry_gated carries the same requirement for its Y-side flow and derives it for the constructed X-side flow. Only constant coefficients are covered; the result is uniqueness, not existence of a solution, and says nothing at times outside (0, T]."
+        "formalization_scope": "Full formal proof. The hypothesis IsWeakForwardFlow asks, besides the integrated identity, that the generator integrand be interval-integrable: it is a hypothesis on the flows, not derived from the identity (a non-integrable integrand would make the interval integral the junk value 0). GyongyMimicry.gyongy_mimicry_of_flowUnique asks the same of the flow of Y and derives it for the flow of X. Only constant coefficients are covered; the result is uniqueness, not existence of a solution, and says nothing at times outside (0, T]."
       }
     },
     {

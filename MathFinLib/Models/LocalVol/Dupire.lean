@@ -53,7 +53,7 @@ The classical derivation of Dupire's equation tests the forward (Fokker–Planck
 against the call payoff `(x − K)⁺` and integrates by parts twice, using `(x − K)⁺'' = δ_K`.
 The weak forward equation available here
 (`GyongyMimicry.marginal_flow_weak_equation_fn`) holds for `C²` test functions
-with bounded `f'`, `f''`, `f'''`; `(x − K)⁺` is not `C²`, so the classical test function is
+with bounded `f'` and `f''`; `(x − K)⁺` is not `C²`, so the classical test function is
 outside its class. The library smears the strike instead (Carr–Madan): for a smooth compactly
 supported density `ψ`, the double primitive `f_ψ` is an admissible test function and *is* the
 static call book `∫ ψ(K)(x − K)⁺ dK`; Fubini turns `𝔼[f_ψ(X_T)]` into `∫ ψ(K) C(T, K) dK`.
@@ -80,7 +80,8 @@ bounded drift and bounded diffusion coefficients; the lognormal model is outside
   that class (`dupire_weak_drift`, `dupire_pointwise_drift`, `dupire_pointwise_linearDrift`),
   for the *undiscounted* call surface `𝔼[(X_T − K)⁺]` and, in the textbook rates form, for the
   discounted one (`dupire_pointwise_discounted`, in `DupireDiscounted.lean`).
-* Existence of the local-vol diffusion that reproduces `C` (`GyongyMimicry.gyongy_mimicry_gated`).
+* Existence of the local-vol diffusion that reproduces `C`. A given one has the laws of `X` when the
+  forward equation has one solution (`GyongyMimicry.gyongy_mimicry_of_flowUnique`).
 
 ## Main definitions
 
@@ -333,15 +334,9 @@ theorem call_spanning_compactSupport {ψ : ℝ → ℝ} (hψ : ContDiff ℝ ∞ 
   set f : ℝ → ℝ := fun x => ∫ K in L..x, f' K with hfdef
   have hf : ∀ x, HasDerivAt f (f' x) x := fun x =>
     (hf'cont.integral_hasStrictDerivAt L x).hasDerivAt
-  have hderivf : deriv f = f' := funext fun x => (hf x).deriv
-  have hderivf' : deriv f' = ψ := funext fun x => (hf' x).deriv
-  have h2 : ContDiff ℝ 2 f := by
-    rw [show (2 : WithTop ℕ∞) = 1 + 1 from rfl, contDiff_succ_iff_deriv]
-    refine ⟨fun x => (hf x).differentiableAt, by simp, ?_⟩
-    rw [hderivf, contDiff_one_iff_deriv, hderivf']
-    exact ⟨fun x => (hf' x).differentiableAt, hψcont⟩
   have hψd : ∀ x, HasDerivAt ψ (deriv ψ x) x := fun x =>
     ((hψ.differentiable (by simp)) x).hasDerivAt
+  have h2 : ContDiff ℝ 2 f := GyongyMimicry.contDiff_two_of_hasDerivAt_chain hf hf' hψd
   obtain ⟨C2, hC2⟩ := hψcont.bounded_above_of_compact_support hψc
   obtain ⟨C3, hC3⟩ := (hψ.continuous_deriv (by simp)).bounded_above_of_compact_support
     hψc.deriv
@@ -461,7 +456,7 @@ theorem dupire_weak_drift
     call_spanning_compactSupport hψ hψc
   have htlT : t < (T : ℝ) := (Real.toNNReal_lt_iff_lt_coe ht.le).1 htT
   have hfun : (fun s : ℝ => ∫ K, ψ K * callSurface μ X s K)
-      =ᶠ[𝓝 t] fun s : ℝ => ∫ ω, f (X (Real.toNNReal s) ω) ∂μ := by
+      =ᶠ[𝓝 t] fun s : ℝ ↦ ∫ ω, f (X (Real.toNNReal s) ω) ∂μ := by
     filter_upwards [Iio_mem_nhds htlT] with s hs
     rw [← integral_payoff_eq_integral_call
       (h.integrable (Real.toNNReal_le_iff_le_coe.2 hs.le)) hψ.continuous hψc]
@@ -513,7 +508,7 @@ theorem dupire_weak
     (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T) :
     HasDerivAt (fun s : ℝ => ∫ K, ψ K * callSurface μ X s K)
       ((1 / 2) * ∫ ω, ψ (X (Real.toNNReal t) ω) * bfn t (X (Real.toNNReal t) ω) ∂μ) t := by
-  have key := dupire_weak_drift h (afn := fun _ _ => (0 : ℝ)) (zeroDrift_hafn μ X) hbfn hψ hψc
+  have key := dupire_weak_drift h (afn := fun _ _ ↦ (0 : ℝ)) (zeroDrift_hafn μ X) hbfn hψ hψc
     t ht htT
   simpa [driftTail] using key
 
@@ -728,7 +723,7 @@ theorem hasDerivAt_integral_mul_callSurface {t a b ε : ℝ}
     (bound := fun K => Mb * |ψ K|) (Ioo_mem_nhds (by linarith : t - ε / 2 < t)
       (by linarith : t < t + ε / 2))
     (Filter.eventually_of_mem (Ioo_mem_nhds (by linarith : t - ε < t)
-      (by linarith : t < t + ε)) fun s hs =>
+      (by linarith : t < t + ε)) fun s hs ↦
       (hψ.mul (continuous_callSurface (hXint s hs))).aestronglyMeasurable)
     ((hψ.mul (continuous_callSurface (hXint t ⟨by linarith, by linarith⟩))
       ).integrable_of_hasCompactSupport hψc.mul_right)
@@ -801,7 +796,7 @@ theorem dupire_ae_window
   have hsub : Ioo (t - ε') (t + ε') ⊆ Ioo (t - ε) (t + ε) := by
     have := min_le_left ε ((T : ℝ) - t)
     exact Ioo_subset_Ioo (by linarith) (by linarith)
-  have hXint' : ∀ s ∈ Ioo (t - ε') (t + ε'), Integrable (X (Real.toNNReal s)) μ := fun s hs =>
+  have hXint' : ∀ s ∈ Ioo (t - ε') (t + ε'), Integrable (X (Real.toNNReal s)) μ := fun s hs ↦
     h.integrable (Real.toNNReal_le_iff_le_coe.2
       (by linarith [hs.2, min_le_right ε ((T : ℝ) - t)]))
   set Xt := X (Real.toNNReal t) with hXt
@@ -857,7 +852,7 @@ theorem dupire_ae_window
     have hψb : ∀ᵐ K ∂(volume.restrict (Ioc p q)), ‖ψ K‖ ≤ Cψ := ae_of_all _ hCψ
     -- (b) the maturity derivative of the `ψ`-pairing, computed two ways
     have huniq := (hasDerivAt_integral_mul_callSurface hXint' hε'0
-      (fun s hs => hCt s (hsub hs)) (hCtc.mono (prod_mono hsub subset_rfl)) hψ.continuous hψc
+      (fun s hs ↦ hCt s (hsub hs)) (hCtc.mono (prod_mono hsub subset_rfl)) hψ.continuous hψc
       (hψU.trans (Ioo_subset_Ioo hap.le hqb.le))).unique
       (dupire_weak_drift h hafn hbfn hψ hψc t ht htT)
     -- (a) its right side, through `law(X_t) = C_KK · Leb` on the window
@@ -964,9 +959,9 @@ theorem dupire_ae
   -- a Borel version `b̂²(s, ·)` of the Gyöngy coefficient at every time (Doob–Dynkin)
   have hex : ∀ s : ℝ, ∃ g : ℝ → ℝ, Measurable g ∧ ∀ ω,
       diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) s ω = g (X (Real.toNNReal s) ω) :=
-      fun s => by
+      fun s ↦ by
     obtain ⟨g, hg, hgeq⟩ := (stronglyMeasurable_condExp (m := sigmaGen (reindexed X) s)
-      (μ := μ) (f := fun ω => ∑ j, reindexed (δ j) s ω * reindexed (δ j) s ω)
+      (μ := μ) (f := fun ω ↦ ∑ j, reindexed (δ j) s ω * reindexed (δ j) s ω)
       ).exists_eq_measurable_comp
     exact ⟨g, hg.measurable, fun ω => congrFun hgeq ω⟩
   choose bfn hbfm hbfeq using hex
@@ -977,9 +972,9 @@ theorem dupire_ae
           - driftTail μ X (afn t) t (X (Real.toNNReal t) ω))
             / CKK (X (Real.toNNReal t) ω) := fun pq => by
     by_cases hpq : a < (pq.1 : ℝ) ∧ (pq.1 : ℝ) ≤ pq.2 ∧ (pq.2 : ℝ) < b
-    · filter_upwards [dupire_ae_window h hafn (fun s => ⟨hbfm s, hbfeq s⟩) t ht htT hε hCK
+    · filter_upwards [dupire_ae_window h hafn (fun s ↦ ⟨hbfm s, hbfeq s⟩) t ht htT hε hCK
         hCKK hCKKc hCt hCtc hDrc hpq.1 hpq.2.1 hpq.2.2] with ω hω _ using hω
-    · exact ae_of_all _ fun ω h' => absurd h' hpq
+    · exact ae_of_all _ fun ω h' ↦ absurd h' hpq
   filter_upwards [ae_all_iff.2 hwin] with ω hω hmem
   obtain ⟨p, hp1, hp2⟩ := exists_rat_btwn hmem.1
   obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn hmem.2
@@ -1088,7 +1083,7 @@ private theorem dupire_pointwise_coeff_zeroRate
   intro K hK hpos
   have hDr : ContinuousOn (driftTail μ X (fun _ => (0 : ℝ)) t) (Ioo a b) := by
     rw [driftTail_zero_fun]; exact continuousOn_const
-  have key := dupire_pointwise_coeff h (afn := fun _ _ => (0 : ℝ)) (zeroDrift_hafn μ X) t ht htT
+  have key := dupire_pointwise_coeff h (afn := fun _ _ ↦ (0 : ℝ)) (zeroDrift_hafn μ X) t ht htT
     hε hCK hCKK hCKKc hCt hCtc hDr hv2c hv2rep K hK hpos
   simpa [driftTail] using key
 
@@ -1134,7 +1129,7 @@ theorem dupire_pointwise_drift
       σloc K ^ 2 = 2 * (Ct t K - driftTail μ X (afn t) t K) / (K ^ 2 * CKK K) := by
   intro K hK hpos
   have key := dupire_pointwise_coeff h hafn t ht htT hε hCK hCKK hCKKc hCt hCtc hDrc
-    (v2 := fun K => σloc K ^ 2 * K ^ 2) ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
+    (v2 := fun K ↦ σloc K ^ 2 * K ^ 2) ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
   have hK2 : K ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hK.1])
   rw [mul_comm (K ^ 2), ← div_div, ← key, mul_div_assoc, div_self hK2, mul_one]
 
@@ -1271,7 +1266,7 @@ theorem dupire_pointwise
     ∀ K ∈ Ioo a b, 0 < CKK K → σloc K ^ 2 = 2 * Ct t K / (K ^ 2 * CKK K) := by
   intro K hK hpos
   have key := dupire_pointwise_coeff_zeroRate h t ht htT hε hCK hCKK hCKKc hCt hCtc
-    (v2 := fun K => σloc K ^ 2 * K ^ 2) ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
+    (v2 := fun K ↦ σloc K ^ 2 * K ^ 2) ((hσc.pow 2).mul (continuousOn_id.pow 2)) hσrep K hK hpos
   have hK2 : K ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith [hK.1])
   rw [mul_comm (K ^ 2), ← div_div, ← key, mul_div_assoc, div_self hK2, mul_one]
 
@@ -1307,16 +1302,16 @@ theorem dupire_localVol
     ∀ K ∈ Ioo a b, 0 < CKK K → v t K ^ 2 = 2 * Ct t K / CKK K := by
   have hXm : Measurable (X (Real.toNNReal t)) := h.measurable_state _
   refine dupire_pointwise_coeff_zeroRate h t ht htT hε hCK hCKK hCKKc hCt hCtc
-    (v2 := fun K => v t K ^ 2) (hvc.pow 2) (ae_of_all _ fun ω _ => ?_)
+    (v2 := fun K ↦ v t K ^ 2) (hvc.pow 2) (ae_of_all _ fun ω _ ↦ ?_)
   -- `∑ⱼ δⱼ² = v(t, X_t)²` is `σ(X_t)`-measurable, so it is its own conditional expectation
-  have hsq : (fun ω => ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω)
+  have hsq : (fun ω ↦ ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω)
       = fun ω => (fun x => v t x * v t x) (reindexed X t ω) := by
     funext ω
     simpa only [reindexed, sq, Real.coe_toNNReal t ht.le] using hδloc t.toNNReal ω
   have hsm : StronglyMeasurable[sigmaGen (reindexed X) t]
-      (fun ω => ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω) := by
+      (fun ω ↦ ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω) := by
     rw [hsq]; exact stronglyMeasurable_test (reindexed X) t (hvm.mul hvm)
-  have hI : Integrable (fun ω => ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω) μ :=
+  have hI : Integrable (fun ω ↦ ∑ j, reindexed (δ j) t ω * reindexed (δ j) t ω) μ :=
     h.integrable_diffusionSq _
   change μ[_ | _] ω = _
   rw [condExp_of_stronglyMeasurable (sigmaGen_le _ _ hXm) hsm hI]

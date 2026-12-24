@@ -23,7 +23,7 @@ integrated volatility**, from the log-bond dynamics at the fixed time `t`
 
 Under the integrated drift condition `α*(s,t) = ½σ*(s,t)²` and `σ*(s,t) = F(s)` deterministic with
 `F ∈ L²((0,H])`, the Itô integral of `F` is the Wiener integral of `F`
-(`wienerIntegralLp_eq_itoIntegralCLM`), so `D(t) = exp(-(m + W))` with `m = ½∫F² - log P(0,t)`
+(`wienerIntegralLp_eq_itoIntegralCLMT`), so `D(t) = exp(-(m + W))` with `m = ½∫F² - log P(0,t)`
 and `W` the Wiener integral of `F`, whose exponential moment is
 `integral_exp_neg_add_mul_wienerIntegralLp`; the result is `𝔼[D(t)] = P(0,t)`.
 
@@ -114,7 +114,7 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
   have hI : itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t g = wienerIntegralLp B hB H f := by
     rw [← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (hB.isFilteredPreBrownian hBmeas) H t
         htH hBmeas g hvan, hgdef]
-    exact (DFunLike.congr_fun (WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM hB H hBmeas)
+    exact (DFunLike.congr_fun (WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT hB H hBmeas)
       f).symm
   have hdyn := M.log_bond_dynamics (T := t) le_rfl htH hα hφ hψ hX g hg
   rw [hI] at hdyn

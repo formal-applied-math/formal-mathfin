@@ -298,7 +298,7 @@ theorem numeraireMeasure_wiener_isBrownianOn
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T
   have hP := processToLp_eq_detEmbed_neg (μ := μ) hWmeas hcont hbdd hmem
-  have hbridge := wienerIntegralLp_eq_itoIntegralCLM hW T hWmeas
+  have hbridge := wienerIntegralLp_eq_itoIntegralCLMT hW T hWmeas
   have hsmul := wienerIntegralLp_smul_ae hW T (-1) (MemLp.toLp h hmem)
   have hint : ∀ ω : Ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (θ s ω) ^ 2
         ∂ItoIntegralL2.timeMeasure

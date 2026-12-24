@@ -124,7 +124,10 @@ price of risk itself, stopped at the horizon.
 | Modules `Probability.Brownian.Ito.DriftProcessPredictable` and `DriftProcessModification` (`driftSimpleProcess`, `driftProcessAssembled`, `driftContinuousMod` and their lemmas) | Removed. The drift is the pathwise integral `AdaptedDrift.driftPath`, which stops at the horizon by definition and is continuous where `θ` is integrable. |
 | Module `Probability.Brownian.Ito.ItoIntegralPredictableL2` (`ae_predItoIntegral_eq_itoContinuousMod`, `ae_predItoIntegral_eq_itoProcessCLM`) | Removed. The local integral of an integrand in `L²` is the `L²` integral: `FilteredIto.LocalIto.localItoMod_eq_continuousMod`. |
 | `memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le`, for any filtration. |
-| `drift_slice_energy_eq`, `drift_slice_sq_integrable`, `memLp_slice` | Same names in `FilteredIto.CommonPredictable`, for any filtration. |
+| `drift_slice_energy_eq`, `drift_slice_sq_integrable` | `FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub` and `integrable_sq_simple_sub`, for any filtration. |
+| `memLp_slice` | Same name in `FilteredIto.CommonPredictable`, for any filtration. |
+| `setIntegral_expDrift_tail hB hBmeas` | `setIntegral_expDrift_tail hB`, with `hB : IsFilteredPreBrownian B ℱ μ` for any filtration. |
+| `WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM` | `WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT` |
 
 ### Martingale representation
 
@@ -139,7 +142,7 @@ and statements and are the case of one driver.
 | `stepDoleans_sub_one_mem_range` | `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` |
 | `constDoleans_band_mem_range`, `constDoleans_shift_sub_one_mem_range`, `memLp_exp_stepSum`, `integral_mul_exp_linear_eq_zero`, `memLp_exp_linear` | Removed. They were steps of the proof for one driver. |
 | `exists_rectIntegrand` | Same name in `Probability.Brownian.VectorMartingaleLaw`, for any filtered Brownian motion and a bounded weight. |
-| `trim_eq_of_martingale_withDensity` | Same name, without the hypothesis that the martingale is square integrable at time zero. |
+| `trim_eq_of_martingale_withDensity`, `trim_eq_of_martingales_withDensity` | `trim_eq_of_martingales_of_orthogonal_eq_zero`, for any absolutely continuous measure. For a price with an Itô differential, `trim_eq_of_martingale_of_hasItoDifferential`. |
 | `trim_eq_of_martingales_of_trivial_common_kernel` | `trim_eq_of_martingales_of_orthogonal_eq_zero`; for several drivers, `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero`. |
 | `trim_eq_of_density_kernel_eq_zero` | `trim_eq_of_vectorMartingales_withDensity` |
 | `ae_mul_eq_zero_of_orthogonal_increments` | `ae_sum_mul_eq_zero_of_orthogonal_increments` |
@@ -169,6 +172,9 @@ measure, the measurability of `B` or a horizon: `Rates.gaussRatePath θ κ σ r�
 
 | Earlier API | Current API |
 |---|---|
+| `brownianIntegratedRate hB r₀ σ T` | `HoLee.bondRate hB (fun _ ↦ 0) σ r₀ T`, the Ho–Lee rate without drift. |
+| `brownianBondPrice_eq` | `HoLee.bondPrice_zero_drift`, stated by the value `exp(−r₀T + σ²T³/6)`. |
+| `tendsto_vasicekBondPrice_brownianBondPrice` | `HoLee.tendsto_vasicekBondPrice_zero_drift` |
 | `Rates.gaussDriver` | `WienerByParts.expWienerIntegral κ 1 B`; the rate uses `expWienerIntegral κ σ B`. |
 | `Rates.gaussRatePath_solves_sde` | `Rates.isScalarSDESolution_gaussRatePath`, or `Rates.gaussRatePath_eq_add_integral` for the integral equation on a path. |
 | `Rates.gaussDriver_ae_eq_wienerIntegralLp` | `WienerByParts.expWienerIntegral_ae_eq_wienerIntegralLp` |
@@ -574,7 +580,11 @@ the versions for a square-integrable density are gone.
 | `BlackScholes.trim_eq_of_isPricingMeasure_withDensity` | `BlackScholes.trim_eq_of_isPricingMeasure` |
 | `BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity` | `BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure` |
 | `BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity` | `BlackScholes.price_europeanCall_of_isPricingMeasure`, with the price written `bsCallFormula`. |
-| Module `Models.BlackScholes.PricingMeasureUnique` | `Models.BlackScholes.GirsanovDriver`: the driver of the Girsanov measure and its Wald density. |
+| Module `Models.BlackScholes.PricingMeasureUnique` | `Models.BlackScholes.GirsanovDriver` for the driver of the Girsanov measure, and `Probability.Brownian.Girsanov.ConstantDensity` for the Wald density. |
+| `BlackScholes.trim_eq_of_isPricingMeasure`, `existsUnique_pricingLaw`, `existsUnique_localPricingLaw`, `price_eq_of_isPricingMeasure` with `0 < S_0`, `0 < σ` | Same names with `S_0 ≠ 0`, `σ ≠ 0`. |
+| `ZTconst`, `ae_ZTconst_eq_wald` | `ZTpred` at the constant, and `ZTpred_const_ae_eq`. |
+| `market_asset_eq_girsanovDriver` | `Contracts.BlackScholes.pathAssets_eq_girsanovDriver` |
+| `itoIntegralCLM_processToLpPredictable_const_ae`, `ae_integral_sq_processToLpPredictable_const` | `itoIntegralCLMT_const`; the energy of a constant is `setIntegral_const`. |
 
 ### Geometric Brownian motion
 
@@ -590,12 +600,16 @@ the versions for a square-integrable density are gone.
 
 The process is given by its Itô differential on any filtration, for a finite family of Brownian
 motions: `GyongyMimicry.IsBoundedCoeffItoProcess hB T X β δ` says `dX = β dt + ∑ⱼ δⱼ dBʲ` on `[0, T]`
-with bounded path-continuous coefficients and an integrable `X_0`. It replaces the hypotheses
+with bounded path-continuous coefficients, an integrable `X_0`, and Brownian motions with continuous
+paths, which the earlier statements did not ask. It replaces the hypotheses
 `hD : IsAdaptedItoDrift …`, `hXrel` and their companions in `marginal_flow_*`, `gyongy_mimicry_*`
 and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
 
 | Earlier API | Current API |
 |---|---|
+| `GyongyMimicry.gyongy_mimicry_gated` | `GyongyMimicry.gyongy_mimicry_of_flowUnique`. It concludes that the two laws are equal, and it takes the forward equation of `Y` as `IsWeakForwardFlow` of its laws; `isWeakForwardFlow_map` gives that from the means. |
+| `GyongyMimicry.gyongy_mimicry_const` | Same name, with the same changes. |
+| `GyongyMimicry.measurable_comp_comap`, `measurable_f2_comp`, `integrable_of_bounded` | Mathlib's `Measurable.comp`, `Continuous.measurable` and `Integrable.of_bound`. |
 | `GyongyMimicry.BoundedCoeffData`, `constructedCoeffData`, `stronglyMeasurable_X_hXrel` | `GyongyMimicry.IsBoundedCoeffItoProcess` |
 | `GyongyMimicry.constructedGenIntegrandExp`, `constructedGenIntegrandExp_coe` | `∫ ω, GyongyMimicry.generatorIntegrand X β δ f' f'' u ω ∂μ` |
 | `GyongyMimicry.continuous_marginal_integrand` | `GyongyMimicry.IsBoundedCoeffItoProcess.continuous_integral_generatorIntegrand` |

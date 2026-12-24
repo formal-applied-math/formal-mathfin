@@ -60,7 +60,7 @@ theorem itoProcessCLM_eq_wiener_of_det (hB : IsPreBrownianReal B μ) (hBm : ∀ 
       hg.filter_mono (ae_mono (trimMeasureT_mono ht)),
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with p h1 h2 h3 hp
     rw [h1, h2, h3 hp.2]
-  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
+  rw [wienerIntegralLp_eq_itoIntegralCLMT hB t hBm]
   change _ = itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t (detEmbed (μ := μ) t hBm f)
   rw [e]
   exact (itoIntegralCLMT_restrictKernel _ ht hBm g).symm

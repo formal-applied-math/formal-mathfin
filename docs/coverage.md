@@ -4607,10 +4607,11 @@ entry to the corpus.
   (`bondPrice_eq`), with the kernel `T−u` and its variance `∫₀ᵀ (T−u)² du = T³/3` shared with the
   driftless Gaussian model (`brownianIntegratedKernelLp_integral_sq`) and the mean identity `∫₀ᵀ (r₀ + ∫₀ˢ θ) ds =
   r₀T + ∫₀ᵀ θ(s)(T−s) ds` by integration by parts (`integratedMean_eq`). Cited: Ho & Lee (1986),
-  Brigo & Mercurio 2nd ed. §3.3.1. Disclosed out of scope: the integrated short rate is carried
-  in its Wiener representation, as in the Vasicek and Hull–White files, so the Ho–Lee SDE and
-  the swap of time integrals behind that representation are cited, not proved; the bond price at
-  `t > 0`, calibration of `θ` to an initial curve and a change of measure are not treated.
+  Brigo & Mercurio 2nd ed. §3.3.1. The integrated short rate is carried in its Wiener
+  representation, as in the Vasicek and Hull–White files; for continuous Brownian paths it is almost
+  surely the time integral of the solution of the Ho–Lee equation (`mf-hull-white-rate-equation` at
+  `κ = 0`). The bond price at `t > 0`, calibration of `θ` to an initial curve and a change of measure
+  are not treated.
   Axioms-clean, `full`.
 
   Follow-up additions in the same module: the constant-drift coefficient
@@ -4618,11 +4619,11 @@ entry to the corpus.
   `∫₀ᵀ θ·(T−s) ds = θ·T²/2`, by the reflection substitution
   (`integral_const_driftLoading`)); the
   zero-drift identification `bondPrice_zero_drift` (at `θ ≡ 0` the Ho–Lee price is the driftless
-  price `brownianBondPrice_eq` of `VasicekZeroMeanReversionLimit.lean`); and the bridge
+  price `exp(−r₀T + σ²T³/6)`); and the bridge
   `tendsto_vasicekBondPrice_hoLee`: the Vasicek closed form at long-run level `θ/κ` — the level
   rescaling that lets the drift `κ(θ/κ − r) → θ` survive vanishing mean reversion — tends to the
   constant-drift Ho–Lee price as `κ → 0⁺`. A limit of the closed forms, not of random variables;
-  at level `0` the limit is the driftless price instead (`tendsto_vasicekBondPrice_brownianBondPrice`),
+  at a fixed level the limit is the driftless price instead (`tendsto_vasicekBondPrice_zero_drift`),
   so the level, not the limit, carries the drift. The two added theorems carry curated
   `#print axioms` guards in `MathFinLib/AxiomAudit.lean`.
 
@@ -5344,8 +5345,8 @@ split by area. What each bridge proves, by area:
   `σ²B(S)²/2` (`mf-hull-white-forward-measure-short-rate`, `mf-hull-white-futures-forward-gap`;
   #68 for the instantaneous short rate only). The inflation reconstitution factor has mean one
   under that measure (`mf-inflation-hw-reconstitution-normaliser`); the reconstitution formula is
-  not derived. Throughout, rates are carried in their Wiener representation: that it solves the
-  SDE is cited, not proved.
+  not derived. Throughout, rates are carried in their Wiener representation, for continuous Brownian
+  paths almost surely the solution of the rate equation (`mf-hull-white-rate-equation`).
 - **Curves and affine models** (`interest_rates.json`). The Vasicek yield in Nelson–Siegel slope
   factors, with its short and long ends (`mf-vasicek-yield-nelson-siegel-factors`,
   `mf-vasicek-yield-curve-ends`); the affine bond PDE from the Riccati equations, for the CIR closed
@@ -5535,8 +5536,8 @@ commits after the values review of 2026-10-21 (`docs/values-review.md`). Seven e
   `ln S_T = m_T + σ∫₀ᵀ e^{−κ(T−s)} dB_s`, `E[S_T] = exp(m_T + v_T/2)` for `κ > 0`, with
   `m_T = vasicekSDEMean` and `v_T = vasicekSDEVariance` (`schwartzFuturesPrice_eq_integral`): Mathlib's
   `mgf_gaussianReal` at `1` composed with the derived Gaussian law of the representation
-  (`vasicekShortRate_hasLaw_gaussian`). That the representation solves the Schwartz (1997)
-  log-price SDE is cited, not proved, as for `mf-vasicek-sde-terminal-gaussian`. The long-maturity
+  (`vasicekShortRate_hasLaw_gaussian`). The Schwartz (1997) log-price equation is the Vasicek
+  equation, solved in `mf-hull-white-rate-equation`. The long-maturity
   limit `tendsto_schwartzFuturesPrice_atTop` (through
   `tendsto_vasicekSDEVariance_atTop` in `Models/Rates/VasicekSDE`) is proved but not benchmarked.
   The expectation is under the given measure, read as the pricing measure; that the futures price

@@ -37,8 +37,8 @@ Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
   at almost every time
 * `setIntegral_eq_setIntegral_inter_supp`
 * `memLp_slice`: a path of a simple process is square-integrable on `(0, T]`
-* `drift_slice_energy_eq`, `drift_slice_sq_integrable`: the mean squared distance on `(0, T]` of
-  the paths of a simple process to those of a class is the squared `L²` distance
+* `integral_setIntegral_sq_simple_sub`, `integrable_sq_simple_sub`: the mean squared distance on
+  `(0, T]` of the paths of a simple process to those of a class is the squared `L²` distance
 * `dense_span_rectangles`: the embedded rectangles span a dense subspace of `L²(ν)` for every
   finite predictable measure `ν` carried by `(0,T] × Ω`
 * `dense_span_rectangleIndicators`: the same for the time-product measure
@@ -505,66 +505,48 @@ theorem memLp_slice (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
     · rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω
     · rw [abs_zero]; exact V.valueBound_nonneg
 
-/-- **The ω-slice energy of a simple embedding minus a target.** `∫_Ω ∫₀ᵀ (⇑W − ⇑g)² ds dμ` equals
-the squared `E`-distance `‖simpleAssemblyT W − g‖²` so the energies of the paths vanish in
-`L¹(μ)` when the processes converge to `g`. Tonelli through the trim↔product transfer
-(`integral_trim_ae` + `ae_eq_of_ae_eq_trim`, both keyed off `AEStronglyMeasurable` w.r.t. the
-trim). -/
-theorem drift_slice_energy_eq (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
-    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-        (W : TBoundedSP T ℱ) :
+/-- **The class of the difference** of a simple process and `g` is the pointwise difference, almost
+everywhere for the product measure. -/
+theorem coeFn_simpleAssemblyT_sub (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
+    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (W : TBoundedSP T ℱ) :
+    ⇑(simpleAssemblyT (μ := μ) T ℱ W - g)
+      =ᵐ[(timeMeasureT T).prod μ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z := by
+  have h1 : ⇑(simpleAssemblyT (μ := μ) T ℱ W)
+      =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry ⇑W.val :=
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ W.val).coeFn_toLp
+  have h2 : ⇑(simpleAssemblyT (μ := μ) T ℱ W - g)
+      =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z := by
+    filter_upwards [Lp.coeFn_sub (simpleAssemblyT (μ := μ) T ℱ W) g, h1] with z h3 h4
+    rw [h3, Pi.sub_apply, h4]
+    rfl
+  exact ae_eq_of_ae_eq_trim h2
+
+/-- The squared distance between a simple process and `g` is integrable for the product measure, so
+Fubini's theorem applies to it. -/
+theorem integrable_sq_simple_sub (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
+    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (W : TBoundedSP T ℱ) :
+    Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2) ((timeMeasureT T).prod μ) :=
+  (memLp_prod_of_lp T ℱ (simpleAssemblyT (μ := μ) T ℱ W - g)).integrable_sq.congr <| by
+    filter_upwards [coeFn_simpleAssemblyT_sub T g W] with z hz
+    rw [hz]
+
+/-- **The mean energy of the paths of the difference.** `∫_Ω ∫₀ᵀ (W − g)² ds dμ` is the squared
+distance `‖simpleAssemblyT W − g‖²`, so the energies of the paths vanish in `L¹(μ)` when the simple
+processes converge to `g`. -/
+theorem integral_setIntegral_sq_simple_sub (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
+    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (W : TBoundedSP T ℱ) :
     (∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω - ⇑g (s, ω)) ^ 2 ∂ItoIntegralL2.timeMeasure ∂μ)
       = ‖simpleAssemblyT (μ := μ) T ℱ W - g‖ ^ 2 := by
   set h := simpleAssemblyT (μ := μ) T ℱ W - g with hh
-  -- ⇑h agrees a.e. with the pointwise difference
-  have hcoe : ⇑h =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
-      by
-    have h1 : ⇑h =ᵐ[trimMeasureT (μ := μ) T ℱ]
-        ⇑(simpleAssemblyT (μ := μ) T ℱ W) - ⇑g := Lp.coeFn_sub _ _
-    have h2 : ⇑(simpleAssemblyT (μ := μ) T ℱ W)
-        =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry ⇑W.val :=
-      (memLp_uncurry_trimMeasureT (μ := μ) T ℱ W.val).coeFn_toLp
-    filter_upwards [h1, h2] with z hz1 hz2
-    rw [hz1, Pi.sub_apply, hz2]; rfl
-  have hcoe_prod : ⇑h =ᵐ[(timeMeasureT T).prod μ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
-    ae_eq_of_ae_eq_trim hcoe
-  have hcoesq : (fun z ↦ (⇑h z) ^ 2)
+  have hint := integrable_sq_simple_sub (μ := μ) T g W
+  have hsq : (fun z ↦ (⇑h z) ^ 2)
       =ᵐ[(timeMeasureT T).prod μ] fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2 := by
-    filter_upwards [hcoe_prod] with z hz; rw [hz]
-  -- ⇑h is L² over the product, so (⇑h)² is integrable there
-  have hmemh_prod : MemLp (⇑h) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T
-      ℱ h
-  have hinth : Integrable (fun z ↦ (⇑h z) ^ 2) ((timeMeasureT T).prod μ) :=
-      hmemh_prod.integrable_sq
-  have hintdiff : Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2)
-      ((timeMeasureT T).prod μ) :=
-    hinth.congr hcoesq
-  have hsm_hsq : AEStronglyMeasurable[ℱ.predictable] (fun z ↦ (⇑h z) ^ 2)
-      (trimMeasureT (μ := μ) T ℱ) := (Lp.aestronglyMeasurable h).pow 2
-  have htrim2 : (∫ z, (⇑h z) ^ 2 ∂trimMeasureT (μ := μ) T ℱ)
+    filter_upwards [coeFn_simpleAssemblyT_sub T g W] with z hz
+    rw [hh, hz]
+  have htrim : (∫ z, (⇑h z) ^ 2 ∂trimMeasureT (μ := μ) T ℱ)
       = ∫ z, (⇑h z) ^ 2 ∂((timeMeasureT T).prod μ) :=
-    (integral_trim_ae ℱ.predictable_le_prod hsm_hsq).symm
-  rw [lp_two_norm_sq, htrim2, integral_congr_ae hcoesq, integral_prod _ hintdiff]
-  exact integral_integral_swap hintdiff.swap
-
-/-- **The prod-`L²` integrability of a simple embedding minus a target's pointwise difference
-squared** — the Fubini feed for the ω-slice energy `Dₙ`. -/
-theorem drift_slice_sq_integrable (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
-    (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-        (W : TBoundedSP T ℱ) :
-    Integrable (fun z ↦ (⇑W.val z.1 z.2 - ⇑g z) ^ 2) ((timeMeasureT T).prod μ) := by
-  set h := simpleAssemblyT (μ := μ) T ℱ W - g with hh
-  have h2 : ⇑(simpleAssemblyT (μ := μ) T ℱ W)
-      =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry ⇑W.val :=
-    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ W.val).coeFn_toLp
-  have hcoe_trim : ⇑h =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g
-      z := by
-    filter_upwards [Lp.coeFn_sub (simpleAssemblyT (μ := μ) T ℱ W) g, h2] with z
-        hz1 hz2
-    rw [hz1, Pi.sub_apply, hz2]; rfl
-  have hcoe : ⇑h =ᵐ[(timeMeasureT T).prod μ] fun z ↦ ⇑W.val z.1 z.2 - ⇑g z :=
-    ae_eq_of_ae_eq_trim hcoe_trim
-  exact (memLp_prod_of_lp T ℱ h).integrable_sq.congr
-    (by filter_upwards [hcoe] with z hz; rw [hz])
+    (integral_trim_ae ℱ.predictable_le_prod ((Lp.aestronglyMeasurable h).pow 2)).symm
+  rw [lp_two_norm_sq, htrim, integral_congr_ae hsq, integral_prod _ hint]
+  exact integral_integral_swap hint.swap
 
 end MathFinLib.FilteredIto.CommonPredictable

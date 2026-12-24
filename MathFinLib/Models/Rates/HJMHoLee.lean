@@ -154,7 +154,7 @@ theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
       = σ • wienerIncrementLp B hB i :=
     calc itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) H (detEmbed (μ := μ) H hBmeas g)
         = wienerIntegralLp B hB H g :=
-          (DFunLike.congr_fun (wienerIntegralLp_eq_itoIntegralCLM hB H hBmeas) g).symm
+          (DFunLike.congr_fun (wienerIntegralLp_eq_itoIntegralCLMT hB H hBmeas) g).symm
       _ = σ • wienerIncrementLp B hB i := by
           rw [hg, map_smul, wienerIntegralLp_stepIndicator]
   rw [hproc, hsub, hW]

@@ -87,7 +87,7 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
       (deflated_market_eq_girsanovDriver (μ := μ) (S_0 := S_0) (m := m) (r := r)
         hWmeas hσ.ne' (ht.trans hTH) ω)
   have hasset (ω : Ω) : M.asset () T ω = pathAssets S_0 r σ (girsanovDriver W θ H) () T ω :=
-    market_asset_eq_girsanovDriver hWmeas hσ.ne' hTH ω
+    pathAssets_eq_girsanovDriver hσ.ne' hTH ω
   have hfix : call.FixedDated := by simp [call, europeanCall, Contract.FixedDated]
   have hobs : call.obsList = [((), T)] := obsList_europeanCall K T
   have hclaim : claim = fun ω ↦ call.pathPV (fun t ↦ Real.exp (-r * t))

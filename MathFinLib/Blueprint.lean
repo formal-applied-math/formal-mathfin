@@ -1111,15 +1111,15 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
 attribute [blueprint "thm:gyongy-mimicking"
   (title := "Gyöngy mimicking, given uniqueness of the forward flow")
   (statement := /-- Let $dX = \beta\,dt + \sum_j \delta_j\,dB^j$ on $[0,T]$, for finitely many
-  Brownian motions on any filtration, with $\beta$ and the $\delta_j$ bounded and path-continuous
-  and $X_0$ integrable, and let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat b^2(t,x) =
+  Brownian motions with continuous paths on any filtration, with $X$, $\beta$ and the $\delta_j$
+  path-continuous, the coefficients bounded and $X_0$ integrable. Let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat b^2(t,x) =
   E[\sum_j \delta_j(t)^2 \mid X_t = x]$ be Borel versions of the Markovian coefficients. Let $Y$,
-  on any probability space, start from the law of $X_0$ and satisfy the integrated forward identity
-  of $dY = \hat a\,dt + \hat b\,dW$. If the weak forward equation with coefficients $\hat a, \hat
-  b^2$ has at most one flow of probability measures from a given initial law, then $E f(Y_t) = E
-  f(X_t)$ for every $C^2$ function $f$ and $0 < t \le T$. The flow uniqueness is a hypothesis, the
-  existence of $Y$ is not proved, and no nondegeneracy of the $\delta_j$ is assumed. -/)]
-  MathFinLib.GyongyMimicry.gyongy_mimicry_gated
+  on any probability space, start from the law of $X_0$, with laws that solve the weak forward
+  equation of $dY = \hat a\,dt + \hat b\,dW$. If that equation has at most one flow of probability
+  measures from a given initial law, then $Y_t$ has the law of $X_t$ for $0 < t \le T$. The
+  uniqueness is a hypothesis, the existence of $Y$ is not proved, and no nondegeneracy of the
+  $\delta_j$ is assumed. -/)]
+  MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique
 
 attribute [blueprint "def:standard-normal-cdf"
   (title := "Standard normal distribution function Φ")
@@ -3253,8 +3253,8 @@ attribute [blueprint "thm:market-call-surface"
 attribute [blueprint "thm:market-dupire"
   (title := "Dupire's formula for a market's call prices, at zero rates")
   (statement := /-- In a market with unit numéraire whose asset is, under a probability measure
-  $Q$, a driftless Itô process $dS = \sum_j \delta_j\,dB^j$ with bounded path-continuous
-  $\delta_j$, let $\sigma_{loc}(K)^2K^2$ be a continuous version of $E_Q[\sum_j \delta_j(t)^2 \mid
+  $Q$, a path-continuous driftless Itô process $dS = \sum_j \delta_j\,dB^j$ of Brownian motions with
+  continuous paths, with bounded path-continuous $\delta_j$, let $\sigma_{loc}(K)^2K^2$ be a continuous version of $E_Q[\sum_j \delta_j(t)^2 \mid
   S_t = K]$ on a window of strikes in $[0,\infty)$.
   If the market's call prices $C(T,K)$ have the strike derivatives $\partial_K C$,
   $\partial_K^2 C$ and the maturity derivative $\partial_T C$ on the window, then
@@ -3357,8 +3357,9 @@ attribute [blueprint "thm:schwartz-commodity-futures"
   (title := "Schwartz commodity futures price")
   (statement := /-- With the log spot in its Ornstein–Uhlenbeck Wiener representation $\ln S_T
   = m_T + \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ and $\kappa > 0$, the expected terminal spot
-  is the closed form $\exp(m_T + v_T/2)$. The modelling bridge from the SDE to that
-  representation is cited, not proved here. -/)]
+  is the closed form $\exp(m_T + v_T/2)$. For continuous Brownian paths the representation is almost
+  surely the value at $T$ of the solution of $dx = \kappa(\theta - x)\,dt + \sigma\,dB$
+  (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
   MathFinLib.schwartzFuturesPrice_eq_integral
 
 attribute [blueprint "thm:interest-rate-parity"
@@ -3489,8 +3490,9 @@ attribute [blueprint "thm:vasicek-short-rate-law"
   (statement := /-- For a pre-Brownian motion $B$ and $\kappa > 0$, the short rate in its Wiener
   representation $r_T = r_0e^{-\kappa T} + \theta(1 - e^{-\kappa T}) +
   \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ has the law $N\big(r_0e^{-\kappa T} + \theta(1 -
-  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. It is the value at $T$ of the
-  solution of the rate equation (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
+  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. For continuous paths it is
+  almost surely the value at $T$ of the solution of the rate equation
+  (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
   MathFinLib.vasicekShortRate_hasLaw_gaussian
 
 attribute [blueprint "thm:vasicek-integrated-rate"
@@ -5755,6 +5757,17 @@ attribute [blueprint "def:local-ito-pathwise-square-integrable"
   intervals. This defines a predictable local integral with almost surely continuous
   paths on the finite horizon. -/)]
   MathFinLib.FilteredIto.LocalIto.localItoMod
+
+attribute [blueprint "def:ito-differential"
+  (title := "Itô process: $dX = a\\,dt + \\sum_j \\sigma_j\\,dB^j$")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- For a finite Brownian family on any filtration, $X$ has the Itô differential
+  $dX=a\,dt+\sum_j\sigma_j\,dB^j$ on $[0,T]$ if, almost surely, for all $t\leq T$ at once,
+  $X_t=x+\int_0^ta_s\,ds+\sum_j\int_0^t\sigma_{j,s}\,dB^j_s$, with $x$ known at time zero and the
+  integrals taken with predictable versions of the coefficients, $a$ integrable and $\sigma_j$ square
+  integrable in time on every path. No moment is assumed. It is the one Itô process of the library:
+  the models state their prices, rates and wealth as differentials of this form. -/)]
+  MathFinLib.HasItoDifferential
 
 attribute [blueprint "thm:ito-formula-family-local-energy"
   (title := "Itô's formula for continuous unbounded coefficients on a Brownian family")

@@ -102,7 +102,7 @@ lemma priceAt_eq_of_condExp (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
       show M.deflator t ω = _ from deflator_market μ hWmeas S_0 m r σ t ω]
     exact mul_div_cancel_left₀ _ (Real.exp_pos _).ne'
   have h : Q.trim (M.𝓕.le T) = G.trim (M.𝓕.le T) :=
-    trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ le_rfl hQ
+    trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀.ne' hσ.ne' le_rfl hQ
   refine (M.priceAt_contract_eq_of_trim_eq hfix hobs hd ht h.symm).symm.trans ?_
   refine ae_eq_of_ae_eq_trim (hm := M.𝓕.le T) ?_
   rw [h]
@@ -196,7 +196,7 @@ theorem exists_admissibleGain_europeanCall (hS₀ : 0 < S_0) (hK : 0 < K)
     continuousOn_deflated_market hWmeas hWcont
   have hN (ω) : M.numeraire 0 ω = 1 := by simp [M, market]
   obtain ⟨X, hx, he, hv⟩ := hG.replicates_europeanCall hc
-    (existsUnique_pricingLaw hW hWmeas hWcont hS₀ hσ) hN hK.le
+    (existsUnique_pricingLaw hW hWmeas hWcont hS₀.ne' hσ.ne') hN hK.le
   have hprice : M.price G (europeanCall K T) = a :=
     price_europeanCall_eq_bsCallPrice_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ hT hG
   rw [hprice] at he hv
@@ -273,7 +273,8 @@ theorem exists_admissibleGain_callStrip (hS₀ : 0 < S_0) (hσ : 0 < σ) (strike
     simp only [Market.cashflowPV, HasCashflows.pathPV_contract, europeanCall, Contract.pathPV_pay]
     rfl
   obtain ⟨X, hx, he, h⟩ := hG.exists_admissibleGain_deflatedGains
-    (continuousOn_deflated_market hWmeas hWcont) (existsUnique_pricingLaw hW hWmeas hWcont hS₀ hσ)
+    (continuousOn_deflated_market hWmeas hWcont)
+    (existsUnique_pricingLaw hW hWmeas hWcont hS₀.ne' hσ.ne')
     (c := c) (b := 0) (payFlows_fixedDated _ _ _)
     (obsList_payFlows_le _ _ _ fun i hi p hp ↦ (hobs i hi p hp).trans (hdT i hi))
     (dates_payFlows_le _ _ _ hdT)

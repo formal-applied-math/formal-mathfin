@@ -20,7 +20,8 @@ under `Z·μ` past `T`. The density of the bounded theorem is such a `Z`.
 ## Main results
 
 * `MathFinLib.aestronglyMeasurable_ZTpred`: the bounded Girsanov density is a.e. `𝓕_T`-measurable.
-* `MathFinLib.setIntegral_expDrift_tail`: the exponential martingale step past the horizon.
+* `MathFinLib.setIntegral_expDrift_tail`: the exponential martingale step past the horizon, for a
+  Brownian motion of any filtration.
 
 ## References
 
@@ -109,26 +110,24 @@ lemma integral_exp_increment (hBr : IsPreBrownianReal B μ) {s t : ℝ≥0} (hst
   simp
 
 omit [IsProbabilityMeasure μ] in
-include hB in
 /-- **The exponential martingale step past the horizon.** Let `Z ≥ 0` be a.e. `𝓕_T`-measurable and
 `B^θ_t = B_t + ∫₀^{t∧T} θ ds` with `θ` predictable. For `T ≤ s ≤ t` and `A ∈ 𝓕_s`, the integrals of
 `exp(a B^θ − a²·/2)` at `t` and at `s` over `A` agree under `Z·μ`. Past `T` the drift is constant,
 so the value at `t` is the value at `s` times `exp(a(B_t − B_s) − a²(t−s)/2)`, which is
 independent of `𝓕_s` with mean one (`integral_exp_increment`). -/
-theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {Z : Ω → ℝ}
-    (hZ : AEStronglyMeasurable[natFiltration hBmeas T] Z μ) (hZpos : ∀ ω, 0 ≤ Z ω) (a : ℝ)
-    {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t) {A : Set Ω}
-    (hA : MeasurableSet[natFiltration hBmeas s] A) :
+theorem setIntegral_expDrift_tail {ℱ : Filtration ℝ≥0 mΩ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {Z : Ω → ℝ} (hZ : AEStronglyMeasurable[ℱ T] Z μ)
+    (hZpos : ∀ ω, 0 ≤ Z ω) (a : ℝ) {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t) {A : Set Ω}
+    (hA : MeasurableSet[ℱ s] A) :
     ∫ ω in A, Real.exp (a * (B t ω + driftPath θ (min t T) ω) - a ^ 2 * (t : ℝ) / 2)
         ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω))
       = ∫ ω in A, Real.exp (a * (B s ω + driftPath θ (min s T) ω)
           - a ^ 2 * (s : ℝ) / 2)
         ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)) := by
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
-  have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
+  have hAm : MeasurableSet A := ℱ.le s A hA
   have hZamb : AEStronglyMeasurable Z μ :=
-    (hZ.stronglyMeasurable_mk.mono ((natFiltration hBmeas).le T)).aestronglyMeasurable.congr
+    (hZ.stronglyMeasurable_mk.mono (ℱ.le T)).aestronglyMeasurable.congr
       hZ.ae_eq_mk.symm
   rw [setIntegral_withDensity_ofReal hZamb hZpos _ hAm,
     setIntegral_withDensity_ofReal hZamb hZpos _ hAm]
@@ -146,16 +145,16 @@ theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥
     rw [hM ω]
     ring
   set Z' := hZ.mk Z with hZ'
-  have hZ'sm : StronglyMeasurable[natFiltration hBmeas s] Z' :=
-    hZ.stronglyMeasurable_mk.mono ((natFiltration hBmeas).mono hTs)
-  have hNssm : StronglyMeasurable[natFiltration hBmeas s] Ns := by
+  have hZ'sm : StronglyMeasurable[ℱ s] Z' :=
+    hZ.stronglyMeasurable_mk.mono (ℱ.mono hTs)
+  have hNssm : StronglyMeasurable[ℱ s] Ns := by
     have : Ns = fun ω ↦ Real.exp (a * (B s ω + driftPath θ (min s T) ω)
         - a ^ 2 * (s : ℝ) / 2) := funext hNsdef
     rw [this]
     exact Real.continuous_exp.comp_stronglyMeasurable
-      (((stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T s).const_mul a).sub
+      (((stronglyAdapted_BthetaPred hB.stronglyAdapted hpred T s).const_mul a).sub
         stronglyMeasurable_const)
-  have hfsm : StronglyMeasurable[natFiltration hBmeas s]
+  have hfsm : StronglyMeasurable[ℱ s]
       (A.indicator fun ω ↦ Ns ω * Z' ω) := (hNssm.mul hZ'sm).indicator hA
   have hGfun : G = fun ω ↦ Real.exp (a * (B t ω - B s ω) - a ^ 2 * ((t : ℝ) - s) / 2) :=
     funext hGdef
@@ -166,13 +165,14 @@ theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥
     exact (((hΔ.const_mul a).sub_const _).exp)
   have hGamb : AEStronglyMeasurable G μ := by
     rw [hGfun]
-    exact ((((hBmeas t).sub (hBmeas s)).const_mul a).sub_const _).exp.aestronglyMeasurable
+    have h := ((hB.measurable_eval t).sub (hB.measurable_eval s)).const_mul a
+    exact (h.sub_const _).exp.aestronglyMeasurable
   have hindep : IndepFun (A.indicator fun ω ↦ Ns ω * Z' ω) G μ := by
     rw [IndepFun_iff_Indep]
-    exact indep_of_indep_of_le_left (indep_of_indep_of_le_right (hFB.indep s t hst).symm
+    exact indep_of_indep_of_le_left (indep_of_indep_of_le_right (hB.indep s t hst).symm
       hGm.comap_le) hfsm.measurable.comap_le
   have hG1 : ∫ ω, G ω ∂μ = 1 := by
-    rw [hGfun]; exact integral_exp_increment hB hst a
+    rw [hGfun]; exact integral_exp_increment hB.toIsPreBrownianReal hst a
   have key : ∫ ω in A, (Ns ω * G ω) * Z ω ∂μ = ∫ ω in A, Ns ω * Z ω ∂μ := by
     calc ∫ ω in A, (Ns ω * G ω) * Z ω ∂μ
         = ∫ ω, (A.indicator fun ω ↦ Ns ω * Z' ω) ω * G ω ∂μ := by
@@ -186,7 +186,7 @@ theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥
             simp
       _ = (∫ ω, (A.indicator fun ω ↦ Ns ω * Z' ω) ω ∂μ) * ∫ ω, G ω ∂μ :=
           hindep.integral_fun_mul_eq_mul_integral
-            (hfsm.mono ((natFiltration hBmeas).le s)).aestronglyMeasurable hGamb
+            (hfsm.mono (ℱ.le s)).aestronglyMeasurable hGamb
       _ = ∫ ω in A, Ns ω * Z' ω ∂μ := by rw [hG1, mul_one, integral_indicator hAm]
       _ = ∫ ω in A, Ns ω * Z ω ∂μ := by
           refine setIntegral_congr_ae hAm ?_
