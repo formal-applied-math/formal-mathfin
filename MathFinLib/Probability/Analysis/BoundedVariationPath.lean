@@ -9,10 +9,8 @@ public import BrownianMotion.Auxiliary.Adapted
 public import BrownianMotion.StochasticIntegral.Cadlag
 public import BrownianMotion.StochasticIntegral.Jump
 public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
-public import MathFinLib.Probability.Brownian.UnifPart
-public import Mathlib.MeasureTheory.Function.Floor
+public import MathFinLib.Probability.Martingales.Semimartingale.CadlagGrid
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
-public import Mathlib.Order.SuccPred.IntervalSucc
 
 /-!
 # Right-continuous paths of finite variation: jumps, chain rule, Riemann sums
@@ -239,72 +237,6 @@ theorem hasSum_leftJumpSet [NormedSpace ℝ E] {F G : Type*} [NormedAddCommGroup
 
 end Jumps
 
-section Grid
-
-/-- The index `k` of the cell `(kT/n, (k+1)T/n]` that contains `r`. -/
-private noncomputable def cell (T : ℝ≥0) (n : ℕ) (r : ℝ≥0) : ℕ := ⌈(n : ℝ≥0) * r / T⌉₊ - 1
-
-private lemma measurable_cell (T : ℝ≥0) (n : ℕ) : Measurable (cell T n) := by
-  have h : Measurable fun r : ℝ≥0 ↦ ⌈(n : ℝ≥0) * r / T⌉₊ :=
-    Nat.measurable_ceil.comp ((measurable_const.mul measurable_id).div_const T)
-  exact (measurable_from_top (f := fun k : ℕ ↦ k - 1)).comp h
-
-private lemma mem_cell {T : ℝ≥0} (hT : 0 < T) {n : ℕ} (hn : 0 < n) {r : ℝ≥0} (hr : 0 < r) :
-    r ∈ Ioc (unifPart T n (cell T n r)) (unifPart T n (cell T n r + 1)) := by
-  have hn' : (0 : ℝ≥0) < n := by exact_mod_cast hn
-  have h0 : 0 < (n : ℝ≥0) * r / T := by positivity
-  have h1 : cell T n r + 1 = ⌈(n : ℝ≥0) * r / T⌉₊ := Nat.sub_add_cancel (Nat.ceil_pos.2 h0)
-  have h2 : (cell T n r : ℝ≥0) < (n : ℝ≥0) * r / T := Nat.lt_ceil.1 (by omega)
-  have h3 : ((cell T n r + 1 : ℕ) : ℝ≥0) ≥ (n : ℝ≥0) * r / T := by rw [h1]; exact Nat.le_ceil _
-  rw [lt_div_iff₀ hT] at h2
-  rw [ge_iff_le, div_le_iff₀ hT] at h3
-  constructor
-  · rw [unifPart, div_mul_eq_mul_div, div_lt_iff₀ hn', mul_comm r]; exact h2
-  · rw [unifPart, div_mul_eq_mul_div, le_div_iff₀ hn', mul_comm r]; exact h3
-
-/-- Every time in `(0, T]` lies in one cell of the uniform partition. -/
-theorem exists_unifPart_lt_le {T s : ℝ≥0} (hs : s ∈ Ioc 0 T) {n : ℕ} (hn : n ≠ 0) :
-    ∃ k < n, unifPart T n k < s ∧ s ≤ unifPart T n (k + 1) := by
-  have h := mem_cell (hs.1.trans_le hs.2) (Nat.pos_of_ne_zero hn) hs.1
-  refine ⟨cell T n s, (unifPart_mono T n).reflect_lt ?_, h.1, h.2⟩
-  exact h.1.trans_le (hs.2.trans_eq (unifPart_self T hn).symm)
-
-private lemma cell_eq {T : ℝ≥0} (hT : 0 < T) {n : ℕ} (hn : 0 < n) {k : ℕ} {r : ℝ≥0}
-    (hr : r ∈ Ioc (unifPart T n k) (unifPart T n (k + 1))) : cell T n r = k := by
-  have h := mem_cell hT hn (zero_le.trans_lt hr.1)
-  have hm := unifPart_mono T n
-  have h1 := hm.reflect_lt (h.1.trans_le hr.2)
-  have h2 := hm.reflect_lt (hr.1.trans_le h.2)
-  omega
-
-private lemma tendsto_cell_left {T : ℝ≥0} (hT : 0 < T) {r : ℝ≥0} (hr : 0 < r) :
-    Tendsto (fun n : ℕ ↦ unifPart T (n + 1) (cell T (n + 1) r)) atTop (𝓝[<] r) := by
-  refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall fun n ↦ (mem_cell hT n.succ_pos hr).1⟩
-  have h0 : Tendsto (fun n : ℕ ↦ r - T / ((n + 1 : ℕ) : ℝ≥0)) atTop (𝓝 (r - 0)) :=
-    tendsto_const_nhds.sub
-      ((tendsto_const_div_atTop_nhds_zero_nat T).comp (tendsto_add_atTop_nat 1))
-  rw [tsub_zero] at h0
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le h0 tendsto_const_nhds (fun n ↦ ?_)
-    fun n ↦ (mem_cell hT n.succ_pos hr).1.le
-  have h := (mem_cell hT n.succ_pos hr).2
-  refine tsub_le_iff_right.2 (h.trans_eq ?_)
-  simp only [unifPart]; push_cast; ring
-
-private lemma tendsto_cell_right {T : ℝ≥0} (hT : 0 < T) {r : ℝ≥0} (hr : 0 < r) :
-    Tendsto (fun n : ℕ ↦ unifPart T (n + 1) (cell T (n + 1) r + 1)) atTop (𝓝[≥] r) := by
-  refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall fun n ↦ (mem_cell hT n.succ_pos hr).2⟩
-  have h0 : Tendsto (fun n : ℕ ↦ r + T / ((n + 1 : ℕ) : ℝ≥0)) atTop (𝓝 (r + 0)) :=
-    tendsto_const_nhds.add
-      ((tendsto_const_div_atTop_nhds_zero_nat T).comp (tendsto_add_atTop_nat 1))
-  rw [add_zero] at h0
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h0
-    (fun n ↦ (mem_cell hT n.succ_pos hr).2) fun n ↦ ?_
-  have h := (mem_cell hT n.succ_pos hr).1.le
-  refine le_of_eq_of_le ?_ (add_le_add_left h (T / ((n + 1 : ℕ) : ℝ≥0)))
-  simp only [unifPart]; push_cast; ring
-
-end Grid
-
 section ChainRule
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
@@ -335,36 +267,40 @@ theorem setIntegral_differenceQuotient {a : ℝ≥0 → ℝ} (ha : BoundedVariat
   have hb (s : ℝ≥0) := (hM s).1
   rcases eq_or_ne T 0 with rfl | hT
   · simp
-  replace hT : 0 < T := pos_iff_ne_zero.2 hT
+  have hg := isGridSequence_unifPart (pos_iff_ne_zero.2 hT)
+  -- the cells of the uniform partition into `n + 1` cells, continued beyond `T`
+  let κ (n : ℕ) : ℝ≥0 → ℕ := cellIndex (unifPart T (n + 1)) ((n + 1) * (n + 1))
   let φ (n : ℕ) (r : ℝ≥0) : G :=
-    D (a (unifPart T n (cell T n r))) (a (unifPart T n (cell T n r + 1)))
+    D (a (unifPart T (n + 1) (κ n r))) (a (unifPart T (n + 1) (κ n r + 1)))
   have hφm (n : ℕ) : StronglyMeasurable (φ n) := by
-    have h (k : ℕ → ℝ) : Measurable fun r ↦ k (cell T n r) :=
-      (measurable_from_top (f := k)).comp (measurable_cell T n)
-    exact hD.comp_stronglyMeasurable ((h fun k ↦ a (unifPart T n k)).prodMk
-      (h fun k ↦ a (unifPart T n (k + 1)))).stronglyMeasurable
+    have h (k : ℕ → ℝ) : Measurable fun r ↦ k (κ n r) :=
+      (measurable_from_top (f := k)).comp (monotone_cellIndex _ _).measurable
+    exact hD.comp_stronglyMeasurable ((h fun k ↦ a (unifPart T (n + 1) k)).prodMk
+      (h fun k ↦ a (unifPart T (n + 1) (k + 1)))).stronglyMeasurable
   have hφb (n : ℕ) (r : ℝ≥0) : ‖φ n r‖ ≤ C := hC (_, _) ⟨abs_le.1 (hb _), abs_le.1 (hb _)⟩
   have hφi (n : ℕ) : ha.vectorMeasure.Integrable (φ n) :=
     vectorMeasure_integrable_of_bound (hφm n) (hφb n)
-  have hsum {n : ℕ} (hn : 0 < n) (m : ℕ) : ∫ᵛ r in Ioc 0 (unifPart T n m), φ n r ∂<•ha.vectorMeasure
-      = f (a (unifPart T n m)) - f (a 0) := by
+  have hsum (n : ℕ) (m : ℕ) (hmn : m ≤ n + 1) :
+      ∫ᵛ r in Ioc 0 (unifPart T (n + 1) m), φ n r ∂<•ha.vectorMeasure
+        = f (a (unifPart T (n + 1) m)) - f (a 0) := by
     induction m with
     | zero => simp
     | succ m ih =>
-      have hm := unifPart_mono T n m.le_succ
-      have hU : Ioc 0 (unifPart T n (m + 1))
-          = Ioc 0 (unifPart T n m) ∪ Ioc (unifPart T n m) (unifPart T n (m + 1)) :=
+      have hm := unifPart_mono T (n + 1) m.le_succ
+      have hU : Ioc 0 (unifPart T (n + 1) (m + 1)) = Ioc 0 (unifPart T (n + 1) m)
+          ∪ Ioc (unifPart T (n + 1) m) (unifPart T (n + 1) (m + 1)) :=
         (Ioc_union_Ioc_eq_Ioc zero_le hm).symm
-      have hE : EqOn (φ n) (fun _ ↦ D (a (unifPart T n m)) (a (unifPart T n (m + 1))))
-          (Ioc (unifPart T n m) (unifPart T n (m + 1))) := fun r hr ↦ by
-        simp only [φ, cell_eq hT hn hr]
+      have hE : EqOn (φ n) (fun _ ↦ D (a (unifPart T (n + 1) m)) (a (unifPart T (n + 1) (m + 1))))
+          (Ioc (unifPart T (n + 1) m) (unifPart T (n + 1) (m + 1))) := fun r hr ↦ by
+        simp only [φ, κ, cellIndex_eq (unifPart_mono T (n + 1))
+          ((Nat.lt_of_succ_le hmn).trans_le (Nat.le_mul_self _)) hr]
       rw [hU, VectorMeasure.setIntegral_union (Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc
-        measurableSet_Ioc (hφi n).integrableOn (hφi n).integrableOn, ih,
+        measurableSet_Ioc (hφi n).integrableOn (hφi n).integrableOn, ih (m.le_succ.trans hmn),
         VectorMeasure.setIntegral_congr_fun hE, VectorMeasure.setIntegral_const,
         ha.vectorMeasure_Ioc hm, rightLim_eq_self hr, ContinuousLinearMap.flip_apply,
         ContinuousLinearMap.lsmul_apply, ← hf]
       abel
-  have hlim : Tendsto (fun n : ℕ ↦ ∫ᵛ r in Ioc 0 T, φ (n + 1) r ∂<•ha.vectorMeasure) atTop
+  have hlim : Tendsto (fun n : ℕ ↦ ∫ᵛ r in Ioc 0 T, φ n r ∂<•ha.vectorMeasure) atTop
       (𝓝 (∫ᵛ r in Ioc 0 T, D (a.leftLim r) (a r) ∂<•ha.vectorMeasure)) := by
     simp only [← VectorMeasure.integral_indicator measurableSet_Ioc]
     refine VectorMeasure.tendsto_integral_of_dominated_convergence (fun _ ↦ C)
@@ -374,12 +310,12 @@ theorem setIntegral_differenceQuotient {a : ℝ≥0 → ℝ} (ha : BoundedVariat
     by_cases h : r ∈ Ioc 0 T
     · simp only [indicator_of_mem h]
       exact (hD.tendsto (a.leftLim r, a r)).comp
-        (((ha.tendsto_leftLim r).comp (tendsto_cell_left hT h.1)).prodMk_nhds
-          ((hr r).tendsto.comp (tendsto_cell_right hT h.1)))
+        (((ha.tendsto_leftLim r).comp (hg.tendsto_cell_left h.1)).prodMk_nhds
+          ((hr r).tendsto.comp (hg.tendsto_cell_right h.1)))
     · simp only [indicator_of_notMem h]
       exact tendsto_const_nhds
   refine tendsto_nhds_unique hlim (tendsto_const_nhds.congr fun n ↦ ?_)
-  have h := hsum n.succ_pos (n + 1)
+  have h := hsum n (n + 1) le_rfl
   rw [unifPart_self T n.succ_ne_zero] at h
   exact h.symm
 
@@ -456,6 +392,11 @@ lemma setIntegral_clm_comp {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
 end Linear
 
 section Riemann
+
+/-- Every time in `(0, T]` lies in one cell of the uniform partition. -/
+theorem exists_unifPart_lt_le {T s : ℝ≥0} (hs : s ∈ Ioc 0 T) {n : ℕ} (hn : n ≠ 0) :
+    ∃ k < n, unifPart T n k < s ∧ s ≤ unifPart T n (k + 1) :=
+  exists_mem_cell (unifPart_mono T n) (by rwa [unifPart_zero, unifPart_self T hn])
 
 /-- Summation by parts along the uniform partition. -/
 theorem sum_unifPart_by_parts (v X : ℝ≥0 → ℝ) (t : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :

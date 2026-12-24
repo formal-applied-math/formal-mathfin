@@ -78,7 +78,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The smoothed measure `T_ε μ`, the convolution of `μ` with the Gaussian density. -/
 noncomputable def gaussSmooth (ε : ℝ) (μ : SignedMeasure E) (x : E) : ℝ :=
-  ∫ᵛ y, gaussKernel ε (x - y) ∂<•μ
+  ∫ᵛ y, heatKernel ε (x - y) ∂<•μ
 
 /-- The squared `L²` norm of `T_ε μ`. -/
 noncomputable def smoothEnergy (ε : ℝ) (μ : SignedMeasure E) : ℝ := ∫ x, gaussSmooth ε μ x ^ 2
@@ -93,41 +93,41 @@ variable {κ : Measure E} [IsFiniteMeasure κ] {s : E → ℝ}
 /-- The squared `L²` norm of a smoothed weighted measure as a double integral. -/
 private lemma integral_sq_smooth (hs : Measurable s)
     (hs1 : ∀ x, |s x| ≤ 1) {ε : ℝ} (hε : 0 < ε) :
-    ∫ x, (∫ y, s y * gaussKernel ε (x - y) ∂κ) ^ 2
-      = ∫ p, s p.1 * s p.2 * gaussKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ) := by
-  have h (x : E) : (∫ y, s y * gaussKernel ε (x - y) ∂κ) ^ 2 = ∫ p, s p.1 * s p.2 *
-      (gaussKernel ε (x - p.1) * gaussKernel ε (x - p.2)) ∂(κ.prod κ) := by
+    ∫ x, (∫ y, s y * heatKernel ε (x - y) ∂κ) ^ 2
+      = ∫ p, s p.1 * s p.2 * heatKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ) := by
+  have h (x : E) : (∫ y, s y * heatKernel ε (x - y) ∂κ) ^ 2 = ∫ p, s p.1 * s p.2 *
+      (heatKernel ε (x - p.1) * heatKernel ε (x - p.2)) ∂(κ.prod κ) := by
     rw [sq, ← integral_prod_mul]
     exact integral_congr_ae (ae_of_all _ fun p ↦ by ring)
   simp_rw [h]
   rw [integral_integral_swap]
-  · simp_rw [integral_const_mul, integral_gaussKernel_mul hε]
+  · simp_rw [integral_const_mul, integral_heatKernel_mul hε]
   · have hm : Measurable (Function.uncurry fun (x : E) (p : E × E) ↦ s p.1 * s p.2 *
-        (gaussKernel ε (x - p.1) * gaussKernel ε (x - p.2))) := by
+        (heatKernel ε (x - p.1) * heatKernel ε (x - p.2))) := by
       unfold Function.uncurry; fun_prop
-    have hb : Integrable (fun q : E × (E × E) ↦ gaussKernel ε (q.1 - q.2.1) *
+    have hb : Integrable (fun q : E × (E × E) ↦ heatKernel ε (q.1 - q.2.1) *
         (2 * π * ε) ^ (-(Module.finrank ℝ E : ℝ) / 2)) (volume.prod (κ.prod κ)) := by
       refine Integrable.mul_const ?_ _
       rw [integrable_prod_iff' (by fun_prop)]
-      refine ⟨ae_of_all _ fun p ↦ (integrable_gaussKernel hε).comp_sub_right p.1, ?_⟩
-      simp_rw [norm_of_nonneg (gaussKernel_nonneg hε _)]
-      simp_rw [integral_sub_right_eq_self (gaussKernel ε : E → ℝ), integral_gaussKernel hε]
+      refine ⟨ae_of_all _ fun p ↦ (integrable_heatKernel hε).comp_sub_right p.1, ?_⟩
+      simp_rw [norm_of_nonneg (heatKernel_nonneg hε _)]
+      simp_rw [integral_sub_right_eq_self (heatKernel ε : E → ℝ), integral_heatKernel hε]
       exact integrable_const _
     refine hb.mono' hm.aestronglyMeasurable (ae_of_all _ fun q ↦ ?_)
-    simp only [Function.uncurry, norm_mul, norm_eq_abs, abs_of_pos (gaussKernel_pos hε _)]
+    simp only [Function.uncurry, norm_mul, norm_eq_abs, abs_of_pos (heatKernel_pos hε _)]
     have h1 : |s q.2.1| * |s q.2.2| ≤ 1 :=
       (mul_le_mul (hs1 _) (hs1 _) (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
-    have h2 := gaussKernel_le hε (q.1 - q.2.2)
-    have h3 := gaussKernel_nonneg hε (q.1 - q.2.1)
-    have h4 := gaussKernel_nonneg hε (q.1 - q.2.2)
-    calc _ ≤ 1 * (gaussKernel ε (q.1 - q.2.1) * gaussKernel ε (q.1 - q.2.2)) := by gcongr
+    have h2 := heatKernel_le hε (q.1 - q.2.2)
+    have h3 := heatKernel_nonneg hε (q.1 - q.2.1)
+    have h4 := heatKernel_nonneg hε (q.1 - q.2.2)
+    calc _ ≤ 1 * (heatKernel ε (q.1 - q.2.1) * heatKernel ε (q.1 - q.2.2)) := by gcongr
       _ ≤ _ := by rw [one_mul]; gcongr
 
 /-- The double integral of `ψ_{2ε}` is a sum of squares under a Gaussian weight. -/
-private lemma integral_gaussKernel_form (hs : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {ε : ℝ}
+private lemma integral_heatKernel_form (hs : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {ε : ℝ}
     (hε : 0 < ε) :
     (2 * π) ^ Module.finrank ℝ E *
-        ∫ p, s p.1 * s p.2 * gaussKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ)
+        ∫ p, s p.1 * s p.2 * heatKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ)
       = ∫ l, exp (-ε * ‖l‖ ^ 2) * ((∫ y, s y * cos ⟪l, y⟫ ∂κ) ^ 2
           + (∫ y, s y * sin ⟪l, y⟫ ∂κ) ^ 2) := by
   have h (l : E) := integral_prod_cos (κ := κ) hs hs1 (f := fun _ ↦ 1) (h := fun _ ↦ 1)
@@ -143,13 +143,13 @@ private lemma integral_gaussKernel_form (hs : Measurable s) (hs1 : ∀ x, |s x| 
     exact mul_le_of_le_one_right (exp_pos _).le (abs_cos_le_one _)
 
 /-- The energy grows as the smoothing gets weaker. -/
-private lemma integral_gaussKernel_form_anti (hs : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {ε δ : ℝ}
+private lemma integral_heatKernel_form_anti (hs : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {ε δ : ℝ}
     (hε : 0 < ε) (h : ε ≤ δ) :
-    ∫ p, s p.1 * s p.2 * gaussKernel (2 * δ) (p.1 - p.2) ∂(κ.prod κ)
-      ≤ ∫ p, s p.1 * s p.2 * gaussKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ) := by
+    ∫ p, s p.1 * s p.2 * heatKernel (2 * δ) (p.1 - p.2) ∂(κ.prod κ)
+      ≤ ∫ p, s p.1 * s p.2 * heatKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ) := by
   have hδ := hε.trans_le h
   refine le_of_mul_le_mul_left ?_ (by positivity : 0 < (2 * π) ^ Module.finrank ℝ E)
-  rw [integral_gaussKernel_form hs hs1 hε, integral_gaussKernel_form hs hs1 hδ]
+  rw [integral_heatKernel_form hs hs1 hε, integral_heatKernel_form hs hs1 hδ]
   have hb {f : E → ℝ} (hf : ∀ x, |f x| ≤ 1) : (∫ y, s y * f y ∂κ) ^ 2 ≤ κ.real univ ^ 2 := by
     refine sq_le_sq' ?_ ?_ <;> [refine neg_le_of_abs_le ?_; refine le_of_abs_le ?_] <;>
     · refine (norm_integral_le_of_norm_le_const (μ := κ) (f := fun y ↦ s y * f y) (C := 1)
@@ -179,7 +179,7 @@ end weights
 lemma smoothEnergy_eq {μ : SignedMeasure E} {s : E → ℝ} (hsm : Measurable s)
     (hs1 : ∀ x, |s x| = 1)
     (hs : ∀ f : E → ℝ, ∫ᵛ x, f x ∂<•μ = ∫ x, s x * f x ∂μ.totalVariation) {ε : ℝ} (hε : 0 < ε) :
-    smoothEnergy ε μ = ∫ p, s p.1 * s p.2 * gaussKernel (2 * ε) (p.1 - p.2)
+    smoothEnergy ε μ = ∫ p, s p.1 * s p.2 * heatKernel (2 * ε) (p.1 - p.2)
       ∂(μ.totalVariation.prod μ.totalVariation) := by
   simp_rw [smoothEnergy, gaussSmooth, hs]
   exact integral_sq_smooth hsm (fun x ↦ (hs1 x).le) hε
@@ -187,7 +187,7 @@ lemma smoothEnergy_eq {μ : SignedMeasure E} {s : E → ℝ} (hsm : Measurable s
 /-- The energy of a positive measure as a double integral. -/
 lemma smoothEnergy_toSignedMeasure (κ : Measure E) [IsFiniteMeasure κ] {ε : ℝ} (hε : 0 < ε) :
     smoothEnergy ε κ.toSignedMeasure
-      = ∫ p, gaussKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ) := by
+      = ∫ p, heatKernel (2 * ε) (p.1 - p.2) ∂(κ.prod κ) := by
   have h := integral_sq_smooth (κ := κ) (s := fun _ ↦ 1) measurable_const (by simp) hε
   simpa [smoothEnergy, gaussSmooth] using h
 
@@ -202,7 +202,7 @@ lemma smoothEnergy_anti (μ : SignedMeasure E) {ε δ : ℝ} (hε : 0 < ε) (h :
   have hs (f : E → ℝ) := integral_eq_jordanSign_smul μ f
   simp only [smul_eq_mul] at hs
   rw [smoothEnergy_eq hsm hs1 hs hε, smoothEnergy_eq hsm hs1 hs (hε.trans_le h)]
-  exact integral_gaussKernel_form_anti hsm (fun x ↦ (hs1 x).le) hε h
+  exact integral_heatKernel_form_anti hsm (fun x ↦ (hs1 x).le) hε h
 
 /-- Up to the factor `(2π)^m`, the energy is the Gaussian average of the squared modulus of the
 Fourier transform. -/
@@ -210,7 +210,7 @@ theorem smoothEnergy_eq_fourier {ε : ℝ} (hε : 0 < ε) (μ : SignedMeasure E)
     (2 * π) ^ Module.finrank ℝ E * smoothEnergy ε μ
       = ∫ l, exp (-ε * ‖l‖ ^ 2) * fourierEnergy l μ := by
   rw [smoothEnergy_eq (measurable_jordanSign μ) (abs_jordanSign μ)
-    (integral_eq_jordanSign_smul μ) hε, integral_gaussKernel_form (measurable_jordanSign μ)
+    (integral_eq_jordanSign_smul μ) hε, integral_heatKernel_form (measurable_jordanSign μ)
     (fun x ↦ (abs_jordanSign μ x).le) hε]
   simp_rw [fourierEnergy, integral_eq_jordanSign_smul μ, smul_eq_mul]
 
@@ -239,14 +239,14 @@ variable (μ : SignedMeasure E) {ε : ℝ}
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 private lemma gaussSmooth_eq (x : E) : gaussSmooth ε μ x
-    = ∫ y, jordanSign μ y * gaussKernel ε (x - y) ∂μ.totalVariation := by
+    = ∫ y, jordanSign μ y * heatKernel ε (x - y) ∂μ.totalVariation := by
   rw [gaussSmooth, integral_eq_jordanSign_smul]; rfl
 
 private lemma measurable_gaussSmooth : Measurable (gaussSmooth ε μ) := by
   have h := measurable_jordanSign μ
   simp_rw [funext (gaussSmooth_eq μ (ε := ε))]
   exact (StronglyMeasurable.integral_prod_right
-    (f := fun x y ↦ jordanSign μ y * gaussKernel ε (x - y))
+    (f := fun x y ↦ jordanSign μ y * heatKernel ε (x - y))
     (Measurable.stronglyMeasurable (by unfold Function.uncurry; fun_prop))).measurable
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
@@ -254,23 +254,23 @@ private lemma abs_gaussSmooth_le (hε : 0 < ε) (x : E) : |gaussSmooth ε μ x|
     ≤ (2 * π * ε) ^ (-(Module.finrank ℝ E : ℝ) / 2) * μ.totalVariation.real univ := by
   rw [gaussSmooth_eq]
   refine norm_integral_le_of_norm_le_const (μ := μ.totalVariation)
-    (f := fun y ↦ jordanSign μ y * gaussKernel ε (x - y)) (ae_of_all _ fun y ↦ ?_)
-  rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul, norm_of_nonneg (gaussKernel_nonneg hε _)]
-  exact gaussKernel_le hε _
+    (f := fun y ↦ jordanSign μ y * heatKernel ε (x - y)) (ae_of_all _ fun y ↦ ?_)
+  rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul, norm_of_nonneg (heatKernel_nonneg hε _)]
+  exact heatKernel_le hε _
 
 /-- The smoothed measure is an integrable function. -/
 private lemma integrable_gaussSmooth (hε : 0 < ε) : Integrable (gaussSmooth ε μ) := by
   have h := measurable_jordanSign μ
   simp_rw [funext (gaussSmooth_eq μ (ε := ε))]
-  have hb : Integrable (fun q : E × E ↦ jordanSign μ q.2 * gaussKernel ε (q.1 - q.2))
+  have hb : Integrable (fun q : E × E ↦ jordanSign μ q.2 * heatKernel ε (q.1 - q.2))
       (volume.prod μ.totalVariation) := by
     rw [integrable_prod_iff' (by fun_prop)]
-    have h0 (y : E) : Integrable (fun x ↦ jordanSign μ y * gaussKernel ε (x - y)) :=
-      ((integrable_gaussKernel hε).comp_sub_right y).const_mul _
+    have h0 (y : E) : Integrable (fun x ↦ jordanSign μ y * heatKernel ε (x - y)) :=
+      ((integrable_heatKernel hε).comp_sub_right y).const_mul _
     refine ⟨ae_of_all _ h0, ?_⟩
-    have h1 (y : E) : ∫ x, ‖jordanSign μ y * gaussKernel ε (x - y)‖ = 1 := by
-      simp_rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul, abs_of_pos (gaussKernel_pos hε _)]
-      rw [integral_sub_right_eq_self (gaussKernel ε : E → ℝ), integral_gaussKernel hε]
+    have h1 (y : E) : ∫ x, ‖jordanSign μ y * heatKernel ε (x - y)‖ = 1 := by
+      simp_rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul, abs_of_pos (heatKernel_pos hε _)]
+      rw [integral_sub_right_eq_self (heatKernel ε : E → ℝ), integral_heatKernel hε]
     exact (integrable_const (1 : ℝ)).congr (ae_of_all _ fun y ↦ (h1 y).symm)
   exact hb.integral_prod_left
 
@@ -294,12 +294,12 @@ lemma smoothEnergy_eq_integral (hε : 0 < ε) :
   · refine .of_bound (Measurable.aestronglyMeasurable (by fun_prop))
       ((2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2)) (ae_of_all _ fun p ↦ ?_)
     rw [norm_mul, norm_mul, norm_eq_abs, norm_eq_abs, abs_jordanSign, abs_jordanSign, one_mul,
-      one_mul, norm_of_nonneg (gaussKernel_nonneg (by positivity) _)]
-    exact gaussKernel_le (by positivity) _
+      one_mul, norm_of_nonneg (heatKernel_nonneg (by positivity) _)]
+    exact heatKernel_le (by positivity) _
 
 /-- The adjoint of the smoothing. -/
 lemma integral_smooth_eq (hε : 0 < ε) {f : E → ℝ} (hf : Integrable f) :
-    ∫ᵛ y, (∫ x, gaussKernel ε (x - y) * f x) ∂<•μ = ∫ x, f x * gaussSmooth ε μ x := by
+    ∫ᵛ y, (∫ x, heatKernel ε (x - y) * f x) ∂<•μ = ∫ x, f x * gaussSmooth ε μ x := by
   have hsm := measurable_jordanSign μ
   rw [integral_eq_jordanSign_smul]
   simp_rw [gaussSmooth_eq, smul_eq_mul, ← integral_const_mul]
@@ -307,51 +307,51 @@ lemma integral_smooth_eq (hε : 0 < ε) {f : E → ℝ} (hf : Integrable f) :
   · exact integral_congr_ae (ae_of_all _ fun x ↦
       integral_congr_ae (ae_of_all _ fun y ↦ by ring))
   · refine ((hf.comp_snd μ.totalVariation).bdd_mul (f := fun q : E × E ↦ jordanSign μ q.1 *
-      gaussKernel ε (q.2 - q.1)) (c := (2 * π * ε) ^ (-(Module.finrank ℝ E : ℝ) / 2))
+      heatKernel ε (q.2 - q.1)) (c := (2 * π * ε) ^ (-(Module.finrank ℝ E : ℝ) / 2))
       (Measurable.aestronglyMeasurable (by fun_prop)) (ae_of_all _ fun q ↦ ?_)).congr
       (ae_of_all _ fun q ↦ by simp only [Function.uncurry]; ring)
-    rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul, norm_of_nonneg (gaussKernel_nonneg hε _)]
-    exact gaussKernel_le hε _
+    rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul, norm_of_nonneg (heatKernel_nonneg hε _)]
+    exact heatKernel_le hε _
 
 end smooth
 
 /-- The heat semigroup is an approximate identity. -/
-lemma tendsto_integral_gaussKernel_mul {f : E → ℝ} (hf : Continuous f) {D : ℝ}
+lemma tendsto_integral_heatKernel_mul {f : E → ℝ} (hf : Continuous f) {D : ℝ}
     (hD : ∀ x, |f x| ≤ D) (y : E) :
-    Tendsto (fun ε ↦ ∫ x, gaussKernel ε (x - y) * f x) (𝓝[>] 0) (𝓝 (f y)) := by
+    Tendsto (fun ε ↦ ∫ x, heatKernel ε (x - y) * f x) (𝓝[>] 0) (𝓝 (f y)) := by
   have h1 {ε : ℝ} (hε : 0 < ε) :
-      ∫ x, gaussKernel ε (x - y) * f x = ∫ z, gaussKernel 1 z * f (√ε • z + y) := by
+      ∫ x, heatKernel ε (x - y) * f x = ∫ z, heatKernel 1 z * f (√ε • z + y) := by
     have hs : 0 < √ε := sqrt_pos.2 hε
     have h2 := Measure.integral_comp_smul (volume : Measure E)
-      (fun x : E ↦ gaussKernel ε x * f (x + y)) (√ε)
-    have h3 : ∫ x, gaussKernel ε (x - y) * f x = ∫ x, gaussKernel ε x * f (x + y) := by
-      rw [← integral_sub_right_eq_self (fun x : E ↦ gaussKernel ε x * f (x + y)) y]
+      (fun x : E ↦ heatKernel ε x * f (x + y)) (√ε)
+    have h3 : ∫ x, heatKernel ε (x - y) * f x = ∫ x, heatKernel ε x * f (x + y) := by
+      rw [← integral_sub_right_eq_self (fun x : E ↦ heatKernel ε x * f (x + y)) y]
       simp
-    have h4 (z : E) : gaussKernel ε (√ε • z)
-        = (√ε ^ Module.finrank ℝ E)⁻¹ * gaussKernel 1 z := by
+    have h4 (z : E) : heatKernel ε (√ε • z)
+        = (√ε ^ Module.finrank ℝ E)⁻¹ * heatKernel 1 z := by
       have e1 : (√ε ^ Module.finrank ℝ E)⁻¹ = ε ^ (-(Module.finrank ℝ E : ℝ) / 2) := by
         rw [sqrt_eq_rpow, ← rpow_natCast, ← rpow_mul hε.le, ← rpow_neg hε.le]
         congr 1; ring
       have e2 : -(ε * ‖z‖ ^ 2) / (2 * ε) = -‖z‖ ^ 2 / (2 * 1) := by field_simp
-      rw [gaussKernel, gaussKernel, e1, norm_smul, norm_of_nonneg hs.le, mul_pow, sq_sqrt hε.le,
+      rw [heatKernel, heatKernel, e1, norm_smul, norm_of_nonneg hs.le, mul_pow, sq_sqrt hε.le,
         e2, mul_rpow (by positivity) hε.le, mul_one (2 * π)]
       ring
     rw [abs_of_pos (by positivity), smul_eq_mul] at h2
     simp_rw [h4, mul_assoc, integral_const_mul] at h2
     rw [h3]
     exact (mul_left_cancel₀ (by positivity) h2).symm
-  have h5 : Tendsto (fun ε : ℝ ↦ ∫ z : E, gaussKernel 1 z * f (√ε • z + y)) (𝓝[>] 0)
-      (𝓝 (∫ z : E, gaussKernel 1 z * f y)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun z : E ↦ gaussKernel 1 z * D)
+  have h5 : Tendsto (fun ε : ℝ ↦ ∫ z : E, heatKernel 1 z * f (√ε • z + y)) (𝓝[>] 0)
+      (𝓝 (∫ z : E, heatKernel 1 z * f y)) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun z : E ↦ heatKernel 1 z * D)
       (Eventually.of_forall fun ε ↦ by fun_prop) (Eventually.of_forall fun ε ↦ ae_of_all _
-        fun z ↦ ?_) ((integrable_gaussKernel one_pos).mul_const D) (ae_of_all _ fun z ↦ ?_)
-    · rw [norm_mul, norm_of_nonneg (gaussKernel_nonneg one_pos _)]
-      exact mul_le_mul_of_nonneg_left (hD _) (gaussKernel_nonneg one_pos _)
-    · have hc : Continuous fun ε : ℝ ↦ gaussKernel 1 z * f (√ε • z + y) := by fun_prop
+        fun z ↦ ?_) ((integrable_heatKernel one_pos).mul_const D) (ae_of_all _ fun z ↦ ?_)
+    · rw [norm_mul, norm_of_nonneg (heatKernel_nonneg one_pos _)]
+      exact mul_le_mul_of_nonneg_left (hD _) (heatKernel_nonneg one_pos _)
+    · have hc : Continuous fun ε : ℝ ↦ heatKernel 1 z * f (√ε • z + y) := by fun_prop
       have h6 := hc.tendsto 0
       simp only [sqrt_zero, zero_smul, zero_add] at h6
       exact h6.mono_left nhdsWithin_le_nhds
-  rw [integral_mul_const, integral_gaussKernel one_pos, one_mul] at h5
+  rw [integral_mul_const, integral_heatKernel one_pos, one_mul] at h5
   refine h5.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε using (h1 hε).symm
 
@@ -365,27 +365,27 @@ private lemma abs_integral_le_of_hasCompactSupport (hC : ∀ ε > 0, smoothEnerg
   obtain ⟨D, hD⟩ := hfc.exists_bound_of_continuous hf
   have hfi : Integrable f := hf.integrable_of_hasCompactSupport hfc
   have hf2 : MemLp f 2 := hf.memLp_of_hasCompactSupport hfc
-  have hlim : Tendsto (fun ε ↦ ∫ᵛ y, (∫ x, gaussKernel ε (x - y) * f x) ∂<•μ) (𝓝[>] 0)
+  have hlim : Tendsto (fun ε ↦ ∫ᵛ y, (∫ x, heatKernel ε (x - y) * f x) ∂<•μ) (𝓝[>] 0)
       (𝓝 (∫ᵛ y, f y ∂<•μ)) := by
     have hsm := measurable_jordanSign μ
     simp_rw [integral_eq_jordanSign_smul, smul_eq_mul]
     refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ D)
       (Eventually.of_forall fun ε ↦ ?_) ?_ (integrable_const _) (ae_of_all _ fun y ↦
-        (tendsto_integral_gaussKernel_mul hf hD y).const_mul _)
+        (tendsto_integral_heatKernel_mul hf hD y).const_mul _)
     · exact (hsm.stronglyMeasurable.mul (StronglyMeasurable.integral_prod_right
-        (f := fun y x ↦ gaussKernel ε (x - y) * f x)
+        (f := fun y x ↦ heatKernel ε (x - y) * f x)
         (Measurable.stronglyMeasurable
           (by unfold Function.uncurry; fun_prop)))).aestronglyMeasurable
     · filter_upwards [self_mem_nhdsWithin] with ε hε
       refine ae_of_all _ fun y ↦ ?_
       rw [norm_mul, norm_eq_abs, abs_jordanSign, one_mul]
       refine (norm_integral_le_of_norm_le
-        (((integrable_gaussKernel hε).comp_sub_right y).mul_const D)
+        (((integrable_heatKernel hε).comp_sub_right y).mul_const D)
         (ae_of_all _ fun x ↦ ?_)).trans_eq ?_
-      · rw [norm_mul, norm_of_nonneg (gaussKernel_nonneg hε _)]
-        exact mul_le_mul_of_nonneg_left (hD _) (gaussKernel_nonneg hε _)
-      · rw [integral_mul_const, integral_sub_right_eq_self (gaussKernel ε : E → ℝ),
-          integral_gaussKernel hε, one_mul]
+      · rw [norm_mul, norm_of_nonneg (heatKernel_nonneg hε _)]
+        exact mul_le_mul_of_nonneg_left (hD _) (heatKernel_nonneg hε _)
+      · rw [integral_mul_const, integral_sub_right_eq_self (heatKernel ε : E → ℝ),
+          integral_heatKernel hε, one_mul]
   refine le_of_tendsto hlim.abs ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   rw [integral_smooth_eq μ hε hfi, mul_comm (√C)]
@@ -702,7 +702,7 @@ private lemma stronglyMeasurable_gaussSmooth {ζ : X → Measure E} (hζ : Measu
     StronglyMeasurable fun p : X × E ↦ gaussSmooth ε (ζ p.1).toSignedMeasure p.2 := by
   simp_rw [gaussSmooth, VectorMeasure.integral_toSignedMeasure]
   exact stronglyMeasurable_integral_measure (κ := fun p : X × E ↦ ζ p.1) (hζ.comp measurable_fst)
-    (f := fun (p : X × E) z ↦ gaussKernel ε (p.2 - z))
+    (f := fun (p : X × E) z ↦ heatKernel ε (p.2 - z))
     (Measurable.stronglyMeasurable (by unfold Function.uncurry; fun_prop))
 
 /-- The energy is measurable along a measurable family of finite measures. -/
@@ -722,7 +722,7 @@ private lemma gaussSmooth_sub (hε : 0 < ε) (x : E) :
       = gaussSmooth ε ζ.toSignedMeasure x - gaussSmooth ε η.toSignedMeasure x := by
   simp only [gaussSmooth, VectorMeasure.integral_toSignedMeasure]
   exact integral_sub_toSignedMeasure ζ η (Measurable.stronglyMeasurable (by fun_prop)) fun y ↦ by
-    rw [norm_of_nonneg (gaussKernel_nonneg hε _)]; exact gaussKernel_le hε _
+    rw [norm_of_nonneg (heatKernel_nonneg hε _)]; exact heatKernel_le hε _
 
 /-- The energy of a difference of finite measures. -/
 private lemma smoothEnergy_sub_le (hε : 0 < ε) :
@@ -742,11 +742,11 @@ lemma smoothEnergy_le_mass (hε : 0 < ε) : smoothEnergy ε ζ.toSignedMeasure
     ≤ (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2) * ζ.real univ ^ 2 := by
   rw [smoothEnergy_toSignedMeasure ζ hε]
   refine (le_abs_self _).trans ((norm_integral_le_of_norm_le_const (μ := ζ.prod ζ)
-    (f := fun p : E × E ↦ gaussKernel (2 * ε) (p.1 - p.2))
+    (f := fun p : E × E ↦ heatKernel (2 * ε) (p.1 - p.2))
     (C := (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2))
     (ae_of_all _ fun p ↦ ?_)).trans_eq ?_)
-  · rw [norm_of_nonneg (gaussKernel_nonneg (by positivity) _)]
-    exact gaussKernel_le (by positivity) _
+  · rw [norm_of_nonneg (heatKernel_nonneg (by positivity) _)]
+    exact heatKernel_le (by positivity) _
   · rw [← univ_prod_univ, measureReal_prod_prod, sq]
 
 /-- The energy of a difference is measurable along two measurable families. -/

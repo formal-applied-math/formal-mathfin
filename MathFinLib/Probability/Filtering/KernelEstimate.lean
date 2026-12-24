@@ -77,7 +77,7 @@ and diffusion coefficient `σ y`. The derivatives of `ψ` are written out. -/
 noncomputable def zakaiKernel (ε : ℝ) (b : E → E) (σ : E → PiLp 2 fun _ : ι ↦ E) (g : E → G)
     (y z : E) : ℝ :=
   (-(⟪b y, y - z⟫ / ε) + ((∑ k, ⟪σ y k, y - z⟫ ^ 2) / (4 * ε ^ 2) - ‖σ y‖ ^ 2 / (2 * ε))
-    + ⟪g y, g z⟫) * gaussKernel (2 * ε) (y - z)
+    + ⟪g y, g z⟫) * heatKernel (2 * ε) (y - z)
 
 /-- The quadratic form `J^ε(μ)`: the drift of `‖T_ε μ‖²` along the Zakai equation with drift `b`,
 diffusion coefficient `σ` (given by its columns) and observation function `g`. -/
@@ -97,7 +97,7 @@ variable {κ : Measure E} [IsFiniteMeasure κ] {s : E → ℝ}
 private lemma integral_mixed_nonpos (hs : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {ε : ℝ} (hε : 0 < ε)
     {v : E → E} (hv : Measurable v) {C : ℝ} (hC : ∀ x, ‖v x‖ ≤ C) :
     ∫ p, s p.1 * s p.2 * ((⟪v p.1, p.1 - p.2⟫ * ⟪v p.2, p.1 - p.2⟫ / (4 * ε ^ 2)
-      - ⟪v p.1, v p.2⟫ / (2 * ε)) * gaussKernel (2 * ε) (p.1 - p.2)) ∂(κ.prod κ) ≤ 0 := by
+      - ⟪v p.1, v p.2⟫ / (2 * ε)) * heatKernel (2 * ε) (p.1 - p.2)) ∂(κ.prod κ) ≤ 0 := by
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   have hbd (l y : E) : |⟪l, v y⟫| ≤ ‖l‖ * C :=
     (abs_real_inner_le_norm _ _).trans (by gcongr; exact hC y)
@@ -105,7 +105,7 @@ private lemma integral_mixed_nonpos (hs : Measurable s) (hs1 : ∀ x, |s x| ≤ 
     (h := fun y ↦ ⟪l, v y⟫) (by fun_prop) (by fun_prop) (hbd l) (hbd l) l
   have key : (2 * π) ^ Module.finrank ℝ E * -∫ p, s p.1 * s p.2 *
         ((⟪v p.1, p.1 - p.2⟫ * ⟪v p.2, p.1 - p.2⟫ / (4 * ε ^ 2)
-          - ⟪v p.1, v p.2⟫ / (2 * ε)) * gaussKernel (2 * ε) (p.1 - p.2)) ∂(κ.prod κ)
+          - ⟪v p.1, v p.2⟫ / (2 * ε)) * heatKernel (2 * ε) (p.1 - p.2)) ∂(κ.prod κ)
       = ∫ l, exp (-ε * ‖l‖ ^ 2) * ((∫ y, s y * (⟪l, v y⟫ * cos ⟪l, y⟫) ∂κ) ^ 2
           + (∫ y, s y * (⟪l, v y⟫ * sin ⟪l, y⟫) ∂κ) ^ 2) := by
     simp only [← sq] at h
@@ -142,9 +142,9 @@ variable {b : E → E} {σ : E → PiLp 2 fun _ : ι ↦ E} {g : E → G} {ε Kb
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Doubling the variance frees the factor `exp (-‖w‖² / (8 ε))`. -/
-private lemma gaussKernel_two_mul {ε : ℝ} (hε : 0 < ε) (w : E) :
-    gaussKernel (2 * ε) w = 2 ^ (Module.finrank ℝ E / 2 : ℝ) * exp (-(‖w‖ ^ 2 / (8 * ε)))
-      * gaussKernel (2 * (2 * ε)) w := by
+private lemma heatKernel_two_mul {ε : ℝ} (hε : 0 < ε) (w : E) :
+    heatKernel (2 * ε) w = 2 ^ (Module.finrank ℝ E / 2 : ℝ) * exp (-(‖w‖ ^ 2 / (8 * ε)))
+      * heatKernel (2 * (2 * ε)) w := by
   have h1 : (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2)
       = 2 ^ (Module.finrank ℝ E / 2 : ℝ) *
         (2 * π * (2 * (2 * ε))) ^ (-(Module.finrank ℝ E : ℝ) / 2) := by
@@ -155,12 +155,12 @@ private lemma gaussKernel_two_mul {ε : ℝ} (hε : 0 < ε) (w : E) :
   have h2 : exp (-‖w‖ ^ 2 / (2 * (2 * ε)))
       = exp (-(‖w‖ ^ 2 / (8 * ε))) * exp (-‖w‖ ^ 2 / (2 * (2 * (2 * ε)))) := by
     rw [← exp_add]; congr 1; field_simp; ring
-  rw [gaussKernel, gaussKernel, h1, h2]; ring
+  rw [heatKernel, heatKernel, h1, h2]; ring
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The kernel absorbs a quadratic polynomial. -/
-private lemma quad_mul_gaussKernel_le {ε : ℝ} (hε : 0 < ε) (w : E) :
-    (1 + ‖w‖ ^ 2) * gaussKernel (2 * ε) w
+private lemma quad_mul_heatKernel_le {ε : ℝ} (hε : 0 < ε) (w : E) :
+    (1 + ‖w‖ ^ 2) * heatKernel (2 * ε) w
     ≤ (1 + 4 * ε) * (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2) := by
   have h1 : 1 + ‖w‖ ^ 2 ≤ (1 + 4 * ε) * exp (‖w‖ ^ 2 / (4 * ε)) := by
     calc 1 + ‖w‖ ^ 2 ≤ (1 + 4 * ε) * (‖w‖ ^ 2 / (4 * ε) + 1) := by
@@ -168,12 +168,12 @@ private lemma quad_mul_gaussKernel_le {ε : ℝ} (hε : 0 < ε) (w : E) :
               = 1 + ‖w‖ ^ 2 + (‖w‖ ^ 2 / (4 * ε) + 4 * ε) := by field_simp; ring
           rw [this]; exact le_add_of_nonneg_right (by positivity)
       _ ≤ _ := by gcongr; exact add_one_le_exp _
-  have h2 : exp (‖w‖ ^ 2 / (4 * ε)) * gaussKernel (2 * ε) w
+  have h2 : exp (‖w‖ ^ 2 / (4 * ε)) * heatKernel (2 * ε) w
       = (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2) := by
-    rw [gaussKernel, mul_left_comm, ← exp_add,
+    rw [heatKernel, mul_left_comm, ← exp_add,
       show ‖w‖ ^ 2 / (4 * ε) + -‖w‖ ^ 2 / (2 * (2 * ε)) = 0 by ring, exp_zero, mul_one]
-  calc _ ≤ (1 + 4 * ε) * exp (‖w‖ ^ 2 / (4 * ε)) * gaussKernel (2 * ε) w :=
-        mul_le_mul_of_nonneg_right h1 (gaussKernel_nonneg (by positivity) _)
+  calc _ ≤ (1 + 4 * ε) * exp (‖w‖ ^ 2 / (4 * ε)) * heatKernel (2 * ε) w :=
+        mul_le_mul_of_nonneg_right h1 (heatKernel_nonneg (by positivity) _)
     _ = _ := by rw [mul_assoc, h2]
 
 private lemma measurable_zakaiKernel (hb : Measurable b) (hσ : Measurable σ) (hg : Measurable g) :
@@ -190,7 +190,7 @@ lemma exists_zakaiKernel_bound (hε : 0 < ε) (hb : ∀ x, ‖b x‖ ≤ Kb) (h�
   have hb0 : 0 ≤ Kb := (norm_nonneg _).trans (hb 0)
   have hσ0 : 0 ≤ Kσ := (norm_nonneg _).trans (hσ 0)
   have hg0 : 0 ≤ Cg := (norm_nonneg _).trans (hg 0)
-  have hquad := quad_mul_gaussKernel_le (E := E) hε
+  have hquad := quad_mul_heatKernel_le (E := E) hε
   set c : ℝ := (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2) with hc
   have hc0 : 0 ≤ c := by positivity
   refine ⟨(Kb / ε + (Kσ ^ 2 / (4 * ε ^ 2) + Kσ ^ 2 / (2 * ε)) + Cg * Cg) * ((1 + 4 * ε) * c),
@@ -222,10 +222,10 @@ lemma exists_zakaiKernel_bound (hε : 0 < ε) (hb : ∀ x, ‖b x‖ ≤ Kb) (h�
           rw [mul_one]
           exact (abs_real_inner_le_norm _ _).trans (by gcongr <;> exact hg _)
       _ ≤ _ := by gcongr; exact le_add_of_nonneg_right (by positivity)
-  rw [zakaiKernel, abs_mul, abs_of_pos (gaussKernel_pos (by positivity) _)]
+  rw [zakaiKernel, abs_mul, abs_of_pos (heatKernel_pos (by positivity) _)]
   calc _ ≤ ((Kb / ε + (Kσ ^ 2 / (4 * ε ^ 2) + Kσ ^ 2 / (2 * ε)) + Cg * Cg) * (1 + ‖w‖ ^ 2))
-        * gaussKernel (2 * ε) w := by
-        refine mul_le_mul_of_nonneg_right ?_ (gaussKernel_nonneg (by positivity) _)
+        * heatKernel (2 * ε) w := by
+        refine mul_le_mul_of_nonneg_right ?_ (heatKernel_nonneg (by positivity) _)
         refine (abs_add_le _ _).trans ?_
         rw [add_mul, add_mul, add_mul]
         refine add_le_add ((abs_add_le _ _).trans (add_le_add ?_ ?_)) h4
@@ -264,18 +264,18 @@ private lemma abs_symm_zakaiKernel_sub_le {b : E → E} {σ : E → PiLp 2 fun _
     (hg : ∀ x, ‖g x‖ ≤ Cg) (hε : 0 < ε) (y z : E) :
     |(zakaiKernel ε b σ g y z + zakaiKernel ε b σ g z y) / 2
         - ∑ k, (⟪σ y k, y - z⟫ * ⟪σ z k, y - z⟫ / (4 * ε ^ 2) - ⟪σ y k, σ z k⟫ / (2 * ε))
-          * gaussKernel (2 * ε) (y - z)|
+          * heatKernel (2 * ε) (y - z)|
       ≤ (2 ^ (2 + Module.finrank ℝ E / 2 : ℝ) / exp 1 * Lb
           + 2 ^ (5 + Module.finrank ℝ E / 2 : ℝ) / exp 1 ^ 2 * Lσ ^ 2)
-            * gaussKernel (2 * (2 * ε)) (y - z)
-        + Cg ^ 2 * gaussKernel (2 * ε) (y - z) := by
+            * heatKernel (2 * (2 * ε)) (y - z)
+        + Cg ^ 2 * heatKernel (2 * ε) (y - z) := by
   have hg0 : 0 ≤ Cg := (norm_nonneg _).trans (hg 0)
   set w := y - z with hw
-  set ψ := gaussKernel (2 * ε) w with hψ
+  set ψ := heatKernel (2 * ε) w with hψ
   set r := ‖w‖ ^ 2 / (8 * ε) with hr
   have hr0 : 0 ≤ r := by positivity
-  have hψ0 : 0 < ψ := gaussKernel_pos (by positivity) _
-  have h4 : 0 < gaussKernel (2 * (2 * ε)) w := gaussKernel_pos (by positivity) _
+  have hψ0 : 0 < ψ := heatKernel_pos (by positivity) _
+  have h4 : 0 < heatKernel (2 * (2 * ε)) w := heatKernel_pos (by positivity) _
   set D := σ y - σ z with hD
   have hDn : ‖D‖ ≤ Lσ * ‖w‖ := hσ.norm_sub_le y z
   have hbn : ‖b y - b z‖ ≤ Lb * ‖w‖ := hb.norm_sub_le y z
@@ -302,7 +302,7 @@ private lemma abs_symm_zakaiKernel_sub_le {b : E → E} {σ : E → PiLp 2 fun _
         = ((∑ k, ⟪σ y k, w⟫ * ⟪σ z k, w⟫) / (4 * ε ^ 2)
           - (∑ k, ⟪σ y k, σ z k⟫) / (2 * ε)) * ψ := by
       rw [← Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_div, Finset.sum_div]
-    rw [h3, h1, h2, zakaiKernel, zakaiKernel, hz, gaussKernel_neg, ← hw, ← hψ]
+    rw [h3, h1, h2, zakaiKernel, zakaiKernel, hz, heatKernel_neg, ← hw, ← hψ]
     simp only [inner_neg_right, neg_sq, inner_sub_left, real_inner_comm (g y) (g z)]
     field_simp
     ring
@@ -335,8 +335,8 @@ private lemma abs_symm_zakaiKernel_sub_le {b : E → E} {σ : E → PiLp 2 fun _
   have hg1 : |⟪g y, g z⟫| ≤ Cg ^ 2 := by
     rw [sq]; exact (abs_real_inner_le_norm _ _).trans (by gcongr <;> exact hg _)
   -- absorb the polynomials
-  have hψr : ψ = 2 ^ (Module.finrank ℝ E / 2 : ℝ) * exp (-r) * gaussKernel (2 * (2 * ε)) w :=
-    gaussKernel_two_mul hε w
+  have hψr : ψ = 2 ^ (Module.finrank ℝ E / 2 : ℝ) * exp (-r) * heatKernel (2 * (2 * ε)) w :=
+    heatKernel_two_mul hε w
   set c : ℝ := 2 ^ (Module.finrank ℝ E / 2 : ℝ) with hc
   have hc0 : 0 < c := by positivity
   have hexp (r : ℝ) : 4 * r * exp (-r) ≤ 4 / exp 1 := by
@@ -352,37 +352,37 @@ private lemma abs_symm_zakaiKernel_sub_le {b : E → E} {σ : E → PiLp 2 fun _
     calc _ = 4 * ((4 * (r / 2)) ^ 2 * exp (-r)) := by ring
       _ ≤ 4 * (4 ^ 2 / exp 1 ^ 2) := by gcongr
       _ = _ := by ring
-  have p1 : 4 * r * ψ ≤ c * (4 / exp 1) * gaussKernel (2 * (2 * ε)) w := by
-    calc _ = c * (4 * r * exp (-r)) * gaussKernel (2 * (2 * ε)) w := by rw [hψr]; ring
+  have p1 : 4 * r * ψ ≤ c * (4 / exp 1) * heatKernel (2 * (2 * ε)) w := by
+    calc _ = c * (4 * r * exp (-r)) * heatKernel (2 * (2 * ε)) w := by rw [hψr]; ring
       _ ≤ _ := by gcongr; exact hexp _
-  have p2 : 16 * r ^ 2 * ψ ≤ c * (64 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w := by
-    calc _ = c * (16 * r ^ 2 * exp (-r)) * gaussKernel (2 * (2 * ε)) w := by rw [hψr]; ring
+  have p2 : 16 * r ^ 2 * ψ ≤ c * (64 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w := by
+    calc _ = c * (16 * r ^ 2 * exp (-r)) * heatKernel (2 * (2 * ε)) w := by rw [hψr]; ring
       _ ≤ _ := by gcongr
-  have p3 : 4 * r * ψ ≤ c * (64 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w := by
+  have p3 : 4 * r * ψ ≤ c * (64 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w := by
     refine p1.trans ?_
     have : 4 / exp 1 ≤ 64 / exp 1 ^ 2 := by
       rw [div_le_div_iff₀ (exp_pos _) (by positivity)]
       nlinarith [exp_one_lt_d9, exp_pos 1]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left this hc0.le) h4.le
   have hsd : |((∑ k, ⟪D k, w⟫ ^ 2) / (4 * ε ^ 2) - ‖D‖ ^ 2 / (2 * ε)) / 2| * ψ
-      ≤ Lσ ^ 2 * (c * (32 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w) := by
+      ≤ Lσ ^ 2 * (c * (32 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w) := by
     have q1 : (∑ k, ⟪D k, w⟫ ^ 2) / (4 * ε ^ 2) * ψ
-        ≤ Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w) := by
+        ≤ Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w) := by
       calc _ ≤ Lσ ^ 2 * (16 * r ^ 2) * ψ := by gcongr
         _ = Lσ ^ 2 * (16 * r ^ 2 * ψ) := by ring
         _ ≤ _ := by gcongr
     have q2 : ‖D‖ ^ 2 / (2 * ε) * ψ
-        ≤ Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w) := by
+        ≤ Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w) := by
       calc _ ≤ Lσ ^ 2 * (4 * r) * ψ := by gcongr
         _ = Lσ ^ 2 * (4 * r * ψ) := by ring
         _ ≤ _ := by gcongr
     have q3 : |(∑ k, ⟪D k, w⟫ ^ 2) / (4 * ε ^ 2) - ‖D‖ ^ 2 / (2 * ε)| * ψ
-        ≤ Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w) := by
+        ≤ Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w) := by
       rcases abs_cases ((∑ k, ⟪D k, w⟫ ^ 2) / (4 * ε ^ 2) - ‖D‖ ^ 2 / (2 * ε)) with h | h <;>
       · rw [h.1]; nlinarith
     rw [abs_div, abs_two]
     calc _ = (|(∑ k, ⟪D k, w⟫ ^ 2) / (4 * ε ^ 2) - ‖D‖ ^ 2 / (2 * ε)| * ψ) / 2 := by ring
-      _ ≤ (Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w)) / 2 := by gcongr
+      _ ≤ (Lσ ^ 2 * (c * (64 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w)) / 2 := by gcongr
       _ = _ := by ring
   have hc2 : (2 : ℝ) ^ (2 + Module.finrank ℝ E / 2 : ℝ) = 4 * c := by
     rw [rpow_add two_pos, ← hc]; norm_num
@@ -396,8 +396,8 @@ private lemma abs_symm_zakaiKernel_sub_le {b : E → E} {σ : E → PiLp 2 fun _
         rw [abs_neg]
     _ = |⟪b y - b z, w⟫ / (2 * ε)| * ψ + |((∑ k, ⟪D k, w⟫ ^ 2) / (4 * ε ^ 2)
           - ‖D‖ ^ 2 / (2 * ε)) / 2| * ψ + |⟪g y, g z⟫| * ψ := by ring
-    _ ≤ Lb * (c * (4 / exp 1) * gaussKernel (2 * (2 * ε)) w)
-        + Lσ ^ 2 * (c * (32 / exp 1 ^ 2) * gaussKernel (2 * (2 * ε)) w) + Cg ^ 2 * ψ := by
+    _ ≤ Lb * (c * (4 / exp 1) * heatKernel (2 * (2 * ε)) w)
+        + Lσ ^ 2 * (c * (32 / exp 1 ^ 2) * heatKernel (2 * (2 * ε)) w) + Cg ^ 2 * ψ := by
         refine add_le_add_three ?_ hsd (mul_le_mul_of_nonneg_right hg1 hψ0.le)
         calc _ ≤ Lb * (4 * r) * ψ := mul_le_mul_of_nonneg_right hb1 hψ0.le
           _ = Lb * (4 * r * ψ) := by ring
@@ -407,16 +407,16 @@ private lemma abs_symm_zakaiKernel_sub_le {b : E → E} {σ : E → PiLp 2 fun _
 section assembly
 variable {κ : Measure E} [IsFiniteMeasure κ] {s : E → ℝ}
 
-private lemma integrable_gaussKernel_prod {t : ℝ} (ht : 0 < t) :
-    Integrable (fun p : E × E ↦ gaussKernel t (p.1 - p.2)) (κ.prod κ) :=
+private lemma integrable_heatKernel_prod {t : ℝ} (ht : 0 < t) :
+    Integrable (fun p : E × E ↦ heatKernel t (p.1 - p.2)) (κ.prod κ) :=
   .of_bound (by fun_prop) _ (ae_of_all _ fun p ↦ by
-    rw [norm_of_nonneg (gaussKernel_nonneg ht _)]; exact gaussKernel_le ht _)
+    rw [norm_of_nonneg (heatKernel_nonneg ht _)]; exact heatKernel_le ht _)
 
 private lemma integrable_mixed (hsm : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {v : E → E}
     (hv : Measurable v) {C ε : ℝ} (hC : ∀ x, ‖v x‖ ≤ C) (hε : 0 < ε) :
     Integrable (fun p : E × E ↦ s p.1 * s p.2 *
       ((⟪v p.1, p.1 - p.2⟫ * ⟪v p.2, p.1 - p.2⟫ / (4 * ε ^ 2) - ⟪v p.1, v p.2⟫ / (2 * ε))
-        * gaussKernel (2 * ε) (p.1 - p.2))) (κ.prod κ) := by
+        * heatKernel (2 * ε) (p.1 - p.2))) (κ.prod κ) := by
   have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
   refine .of_bound (Measurable.aestronglyMeasurable (by fun_prop))
     ((C ^ 2 / (4 * ε ^ 2) + C ^ 2 / (2 * ε))
@@ -439,16 +439,16 @@ private lemma integrable_mixed (hsm : Measurable s) (hs1 : ∀ x, |s x| ≤ 1) {
       _ ≤ _ := by gcongr; exact le_add_of_nonneg_right (by positivity)
   have hss : |s p.1| * |s p.2| ≤ 1 :=
     (mul_le_mul (hs1 _) (hs1 _) (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
-  have hψ := gaussKernel_nonneg (by positivity : 0 < 2 * ε) w
+  have hψ := heatKernel_nonneg (by positivity : 0 < 2 * ε) w
   rw [norm_mul, norm_mul, norm_mul, norm_of_nonneg hψ, norm_eq_abs, norm_eq_abs, norm_eq_abs]
   calc _ ≤ 1 * (|⟪v p.1, w⟫ * ⟪v p.2, w⟫ / (4 * ε ^ 2) - ⟪v p.1, v p.2⟫ / (2 * ε)|
-          * gaussKernel (2 * ε) w) := mul_le_mul_of_nonneg_right hss (by positivity)
-    _ ≤ ((C ^ 2 / (4 * ε ^ 2) + C ^ 2 / (2 * ε)) * (1 + ‖w‖ ^ 2)) * gaussKernel (2 * ε) w := by
+          * heatKernel (2 * ε) w) := mul_le_mul_of_nonneg_right hss (by positivity)
+    _ ≤ ((C ^ 2 / (4 * ε ^ 2) + C ^ 2 / (2 * ε)) * (1 + ‖w‖ ^ 2)) * heatKernel (2 * ε) w := by
         rw [one_mul, add_mul]
         exact mul_le_mul_of_nonneg_right ((abs_sub _ _).trans (add_le_add h1 h2)) hψ
     _ ≤ _ := by
         rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left (quad_mul_gaussKernel_le hε w) (by positivity)
+        exact mul_le_mul_of_nonneg_left (quad_mul_heatKernel_le hε w) (by positivity)
 
 end assembly
 
@@ -496,15 +496,15 @@ theorem zakaiForm_le {b : E → E} {σ : E → PiLp 2 fun _ : ι ↦ E} {g : E �
   have hneg := Finset.sum_nonpos fun k (_ : k ∈ Finset.univ) ↦
     integral_mixed_nonpos (κ := κ) hsm hs1' hε (hσk k) (hσK' k)
   rw [← integral_finsetSum _ fun k _ ↦ hNi k] at hneg
-  have hg2 := (integrable_gaussKernel_prod (κ := κ) (by positivity : 0 < 2 * ε)).const_mul (Cg ^ 2)
-  have hg4 := (integrable_gaussKernel_prod (κ := κ) (by positivity : 0 < 2 * (2 * ε))).const_mul c
+  have hg2 := (integrable_heatKernel_prod (κ := κ) (by positivity : 0 < 2 * ε)).const_mul (Cg ^ 2)
+  have hg4 := (integrable_heatKernel_prod (κ := κ) (by positivity : 0 < 2 * (2 * ε))).const_mul c
   obtain ⟨hKi2, hsymm⟩ := integral_symm_kernel hKi
   have hmain := integral_mono hKi2 ((hg4.add hg2).add (integrable_finsetSum Finset.univ
     fun k _ ↦ hNi k)) fun p ↦ by
       have h := hest p.1 p.2
       have h2 := le_abs_self (s p.1 * s p.2 * ((K p.1 p.2 + K p.2 p.1) / 2
         - ∑ k, (⟪σ p.1 k, p.1 - p.2⟫ * ⟪σ p.2 k, p.1 - p.2⟫ / (4 * ε ^ 2)
-          - ⟪σ p.1 k, σ p.2 k⟫ / (2 * ε)) * gaussKernel (2 * ε) (p.1 - p.2)))
+          - ⟪σ p.1 k, σ p.2 k⟫ / (2 * ε)) * heatKernel (2 * ε) (p.1 - p.2)))
       rw [abs_mul, hss, one_mul, mul_sub, Finset.mul_sum] at h2
       simp only [Pi.add_apply]
       linarith

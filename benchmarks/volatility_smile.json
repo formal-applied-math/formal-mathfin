@@ -209,7 +209,35 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.SVI.bsSmile_calendar_free_iff (MathFinLib/Models/ModelFree/CalendarArbitrage.lean), the instance S = 1, w(k, t) = variance (p t) k of mf-calendar-arbitrage-total-variance on the SVI library's bsSmile price. SCOPE. The family p : R -> Params is arbitrary data; the SVI library has no maturity variable of its own, and SSVI, the slice-crossing quartic and the SSVI calendar theorems are not formalised."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.SVI.bsSmile_calendar_free_iff (MathFinLib/Models/ModelFree/CalendarArbitrage.lean), the instance S = 1, w(k, t) = variance (p t) k of mf-calendar-arbitrage-total-variance on the SVI library's bsSmile price. SCOPE. The family p : R -> Params is arbitrary data; the SVI library has no maturity variable of its own, and of SSVI only the single slice is formalised (MathFinLib/Models/ModelFree/SVI/Market/SSVI.lean), not the surface or its calendar-spread conditions; the slice-crossing quartic is the entry mf-svi-crossing-quartic."
+      }
+    },
+    {
+      "id": "mf-svi-crossing-quartic",
+      "name": "Raw SVI Slices Whose Crossing Quartic Has No Real Root Are Strictly Ordered Under the Market Realisation",
+      "domain": "mathematical_finance",
+      "description": "For two raw SVI slices: (i) every log-strike where their total variances agree is a real root of their crossing quartic, the explicit polynomial built by two squarings from Gatheral-Jacquier's coefficients alpha = a2 - a1 + b1*rho1*m1 - b2*rho2*m2 and beta = b2*rho2 - b1*rho1; (ii) if both slices are butterfly-free, that quartic has no real root and the second slice's total variance is above the first's at one log-strike, there are markets with unit numeraire and forward one realising the two slices, and at every positive strike the call at maturity one is worth strictly more in the second market. The no-root condition is a hypothesis; it is not claimed to be necessary.",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SVI.Market.SliceCrossing\n\nopen MathFinLib MathFinLib.SVI MeasureTheory MathFinLib.Contracts\n\n/-- For any two slices, every log-strike where the two total variances agree is a real root of\nthe crossing quartic. If both slices are butterfly-free, the quartic has no real root and the\nsecond slice's total variance is above the first's at one log-strike, the slices are realised by\nmarkets with unit numéraire and forward one, and at every positive strike the call at maturity\none is worth strictly more in the second. Re-exports\n`MathFinLib.SVI.eval_crossingQuartic_of_variance_eq` and\n`MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne`. -/\ntheorem svi_crossing_quartic_order (p q : Params) :\n    (∀ k, variance p k = variance q k → (crossingQuartic p q).eval k = 0) ∧\n    (butterflyFreeFormula.eval p = true → butterflyFreeFormula.eval q = true →\n    (∀ k, (crossingQuartic p q).eval k ≠ 0) → ∀ k₀, variance p k₀ < variance q k₀ →\n    ∃ (M M' : Market Unit ℝ) (Q Q' : Measure ℝ), M.IsMoneyMarket 0 ∧\n      M'.IsMoneyMarket 0 ∧ (∀ ω, 0 ≤ M.asset () 1 ω) ∧ (∀ ω, 0 ≤ M'.asset () 1 ω) ∧\n      M.IsPricingMeasure 1 Q ∧ M'.IsPricingMeasure 1 Q' ∧\n      M.price Q (.pay 1 (.obs () 1)) = 1 ∧ M'.price Q' (.pay 1 (.obs () 1)) = 1 ∧\n      (∀ k > 0, M.price Q (europeanCall k 1) = bsSmile p k) ∧\n      (∀ k > 0, M'.price Q' (europeanCall k 1) = bsSmile q k) ∧\n      ∀ K > 0, M.price Q (europeanCall K 1) < M'.price Q' (europeanCall K 1)) :=\n  ⟨fun _ ↦ eval_crossingQuartic_of_variance_eq p q,\n    fun hb hbq h _ ↦ exists_market_call_lt_of_eval_crossingQuartic_ne p q hb hbq h⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "Gatheral and Jacquier, Arbitrage-free SVI volatility surfaces, Quantitative Finance 14(1) (2014), Section 3.4, Lemma 3.3",
+        "citations": [
+          {
+            "key": "GatheralJacquier2014",
+            "locator": "Section 3.4, Lemma 3.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.SVI.eval_crossingQuartic_of_variance_eq and MathFinLib.SVI.exists_market_call_lt_of_eval_crossingQuartic_ne (MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean). SCOPE. Butterfly-freeness of both slices is assumed in (ii); MathFinLibExamples/Applications/RaisedSmile.lean proves it for (a, b, rho, m, sigma) = (a, 1, 0, 0, 1) with a >= 4 and applies the theorem to a = 4 and a = 5 (exists_markets_unitSmile); the paper's Lemma 3.3 takes slice non-intersection as its definition of no calendar arbitrage and does not carry the order, so the dominance witness fixes the direction here. The quartic is the explicit polynomial built from the paper's printed derivation — the paper leaves its coefficients to code; outside this statement, the same module proves that its degree is at most four (natDegree_crossingQuartic_le) and that two slices whose quartic is not the zero polynomial cross in at most four points (crossing_encard_le_four). A real quartic root can be spurious (Remark 3.1), so the no-root condition is sufficient and not necessary; this too is outside the statement and is proved in the same application (eval_crossingQuartic_ne_iff, exists_root_of_no_crossing): a slice with b > 0 and sigma > 0 lifted by a constant c > 0 never meets the first, and the quartic has a real root exactly when c >= 2 b sigma. The module does not wire in the polynomial-sign engine that decides the no-root condition.",
+        "provenance": {
+          "source": "mathfinlib",
+          "upstream": "MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12): the module was drafted with ZCode/GLM-5.3-flash; its proofs were shortened with claude-sonnet-5-6; the strict order and the worked application (MathFinLibExamples/Applications/RaisedSmile.lean) were drafted with claude-opus-5-6. The two squarings follow Gatheral and Jacquier, Section 3.4.",
+          "model": "ZCode/GLM-5.3-flash"
+        }
       }
     },
     {

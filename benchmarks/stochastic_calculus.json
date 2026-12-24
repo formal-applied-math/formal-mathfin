@@ -1354,6 +1354,31 @@
       }
     },
     {
+      "id": "sc-levy-integral-stochastic-integral",
+      "name": "The Compensated-Poisson Integral Is the Stochastic Integral Against the Compensated Jump Process",
+      "description": "Let N be a Poisson random measure on [0, ∞) × E with the intensity dt ν(dx), let A be a set of marks with ν(A) finite, let Ñ_t(A) = N((0, t] × A) − t ν(A), and let 𝓕 be a filtration complete for P that contains the history of N. (i) For a locally bounded 𝓕-predictable H, almost surely for all t at once, the stochastic integral of H against the process Ñ(A) is ∫_{(0, t] × A} H_s N(ds, dx) − ν(A) ∫₀ᵗ H_s ds. (ii) If H is bounded and predictable for the history of N, then H_s 1_{(0, T] × A}(s, x) is an L² limit of simple integrands, and its L² integral, built from the isometry, is almost surely ∫₀ᵀ H dÑ(A). (iii) This integral is square-integrable, with mean 0 and second moment ν(A) E[∫₀ᵀ H_s² ds]. Integrands that depend on the mark, and sets A of infinite intensity, are not covered.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.PoissonStochasticIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]\n  {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]\n  {N : PoissonRandomMeasure P ν} {A : Set E} {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P]\n\ntheorem stochastic_integral_jump_by_jump (h𝓕 : ∀ t, N.history t ≤ 𝓕 t) (hA : MeasurableSet A)\n    (hν : ν A ≠ ⊤) {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : ∀ᵐ ω ∂P, ∀ t,\n      stochInt 𝓕 P (N.compensatedProcess A) H t ω\n        = ∫ z in Ioc (0 : ℝ) t ×ˢ A, H (z.1.toNNReal, ω) ∂N.N ω\n          - (ν A).toReal * ∫ s in Ioc 0 t, H (s, ω) ∂timeMeasure :=\n  PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq h𝓕 hA hν hH hb\n\ntheorem l2_integral_is_stochastic_integral (h𝓕 : ∀ t, N.history t ≤ 𝓕 t)\n    (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[N.history.predictable] H) (hb : ∃ c, ∀ z, |H z| ≤ c) :\n    ∃ G : levyClosure N, (G.1 : Ω × (ℝ × E) → ℝ) =ᵐ[P.prod (referenceIntensity ν)]\n        (Prod.snd ⁻¹' (Ioc (0 : ℝ) T ×ˢ A)).indicator (fun p ↦ H (p.2.1.toNNReal, p.1)) ∧\n      itoLevyIntegralL2 N G =ᵐ[P] stochInt 𝓕 P (N.compensatedProcess A) H T :=\n  PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt h𝓕 hA hν T hH hb\n\ntheorem stochastic_integral_moments (h𝓕 : ∀ t, N.history t ≤ 𝓕 t)\n    (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[N.history.predictable] H) (hb : ∃ c, ∀ z, |H z| ≤ c) :\n    MemLp (stochInt 𝓕 P (N.compensatedProcess A) H T) 2 P ∧\n    ∫ ω, stochInt 𝓕 P (N.compensatedProcess A) H T ω ∂P = 0 ∧\n    ∫ ω, stochInt 𝓕 P (N.compensatedProcess A) H T ω ^ 2 ∂P\n      = (ν A).toReal * ∫ ω, ∫ s in Ioc 0 T, H (s, ω) ^ 2 ∂timeMeasure ∂P :=\n  ⟨PoissonRandomMeasure.memLp_stochInt_compensatedProcess h𝓕 hA hν T hH hb,\n    PoissonRandomMeasure.integral_stochInt_compensatedProcess_eq_zero h𝓕 hA hν T hH hb,\n    PoissonRandomMeasure.integral_sq_stochInt_compensatedProcess h𝓕 hA hν T hH hb⟩\n"
+      },
+      "metadata": {
+        "reference": "Applebaum, Lévy Processes and Stochastic Calculus (2009), sections 4.2 and 4.3; Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003), chapter II, §1d",
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "sections 4.2 and 4.3; cited for the subject"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter II, §1d; cited for the subject"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The process Ñ(A) is a difference of increasing processes, so its stochastic integral is the Stieltjes integral along the paths, which is the integral against the random measure on the box. Part (ii) extends this from the simple processes by a monotone class argument. For sets of marks of infinite intensity there is only the L² integral of entry sc-levy-integral-clm-isometry. The Poisson random measure is a hypothesis: the library does not construct one. Lives in MathFinLib/Probability/Jumps/PoissonStochasticIntegral.lean. Axioms-clean."
+      }
+    },
+    {
       "id": "sc-ito-chain-rule",
       "name": "Itô Chain Rule: the Integral against an Itô Integral",
       "description": "For a predictable L² driver φ and M = φ●B on [0,T], the integral of ψ against M, for ψ square-integrable against d⟨M⟩ = φ² ds, is defined in the library as the Itô integral of ψφ against B. This entry states that defining identity: for any predictable L² χ a.e. equal to φψ, the integral of ψ against M equals the integral of χ against B. That this definition returns Z·(M_b − M_a) on band integrands is sc-ito-integral-band.",
@@ -1573,31 +1598,6 @@
       }
     },
     {
-      "id": "sc-sde-lipschitz-weak-solution-initial-law",
-      "name": "A Weak Solution of a Lipschitz SDE for Every Initial Law",
-      "description": "The equation dX = b(t, X) dt + σ(t, X) dB as in sc-sde-lipschitz-filtered-exists-unique, with coefficients that are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For every probability measure μ₀ on ℝ^ι there are a filtered probability space, a finite Brownian family on it and a continuous adapted solution whose start has the law μ₀. In terms of laws: some law on C(ℝ≥0, ℝ^ι) of a weak solution has the marginal μ₀ at time zero. That there is only one such law is not part of this entry.",
-      "domain": "stochastic_differential_equations",
-      "code": {
-        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolution\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_weak_solution_initial_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.exists_isWeakSolutionLaw μ₀\n"
-      },
-      "metadata": {
-        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.1 (weak solution) and Theorem 5.2.9 (existence)",
-        "citations": [
-          {
-            "key": "KaratzasShreve1991",
-            "locator": "Definition 5.3.1; Theorem 5.2.9"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean). The space is the product of the state space, with the law μ₀, and of a space with a Brownian family (exists_isBrownianFamily_start); the null sets are added to the filtration and the existence theorem of sc-sde-lipschitz-filtered-exists-unique is applied to the first coordinate as the start. DIFFERENCES FROM THE SOURCE: IsWeakSolutionLaw does not ask that the filtration contain the null sets or be right continuous, it asks integrability of the coefficients on every path, and it asks that all paths of the Brownian family be continuous. The spaces are those of one universe, which has room for the paths of the solution and of the driver. Axioms-clean.",
-        "provenance": {
-          "model": "claude-opus-5-6",
-          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
-        }
-      }
-    },
-    {
       "id": "sc-yamada-watanabe-uniqueness-in-law",
       "name": "Pathwise Uniqueness Implies Uniqueness in Law (Yamada–Watanabe)",
       "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B. The coefficients are jointly measurable, and along every continuous path b is integrable and σ is square integrable in time on bounded intervals; for example they are bounded on bounded sets of times and states. 𝒞 is a Borel set of continuous paths. Assume pathwise uniqueness among the solutions with paths in 𝒞: two such solutions on one filtered space, for one B, with the same start, agree almost surely. Then two weak solutions with paths in 𝒞, on two spaces, whose starts have the same law, have the same law on C(ℝ≥0, ℝ^ι). That there is a solution is neither assumed nor proved.",
@@ -1695,11 +1695,11 @@
         "lean": "import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_unique_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.existsUnique_isWeakSolutionLaw μ₀\n"
       },
       "metadata": {
-        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorems 5.2.5 and 5.2.9 and Section 5.3.D",
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.1 (weak solution), Theorems 5.2.5 and 5.2.9 and Section 5.3.D",
         "citations": [
           {
             "key": "KaratzasShreve1991",
-            "locator": "Theorems 5.2.5 and 5.2.9; Section 5.3.D"
+            "locator": "Definition 5.3.1; Theorems 5.2.5 and 5.2.9; Section 5.3.D"
           },
           {
             "key": "YamadaWatanabe1971"
@@ -1707,7 +1707,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is sc-sde-lipschitz-weak-solution-initial-law, and uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions are those whose Brownian families have all paths continuous. The Markov property is sc-sde-lipschitz-markov. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is IsLipschitzCoeff.exists_isWeakSolutionLaw (LipschitzSolution.lean), where the space is the product of the state space, with the law μ₀, and of a space with a Brownian family, and the existence theorem of sc-sde-lipschitz-filtered-exists-unique is applied to the first coordinate as the start; uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions (IsWeakSolutionLaw) are those whose Brownian families have all paths continuous and whose coefficients are integrable on every path, on a filtration that need not contain the null sets or be right continuous; the spaces are those of one universe, which has room for the paths of the solution and of the driver. The Markov property is sc-sde-lipschitz-markov. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -3274,6 +3274,31 @@
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
+      }
+    },
+    {
+      "id": "sc-ito-formula-continuous-stochastic-integral",
+      "name": "Itô's Formula for Continuous Semimartingales as an Equation Between Stochastic Integrals",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and X₁, …, X_d semimartingales with continuous paths, that is, X = X₀ + M + A with a local martingale M and an adapted process A of locally bounded variation. Write ∫ H dX for the stochastic integral of a locally bounded predictable H, and [Xᵢ, Xⱼ] for the covariation, defined by integration by parts. (i) Let all paths stay in an open set D and let f(t, x) be once continuously differentiable in t and twice in x for t in [0, T] and x in D. Then almost surely, for all t ≤ T at once, f(t, X_t) = f(0, X_0) + ∫₀ᵗ ∂ₜf(s, X_s) ds + ∑ᵢ ∫₀ᵗ ∂ᵢf(s, X_s) dXᵢ + ½ ∑ᵢⱼ ∫₀ᵗ ∂ᵢⱼf(s, X_s) d[Xᵢ, Xⱼ]. (ii) If f does not depend on time and is twice continuously differentiable on D, it is enough that almost all paths stay in D, and the formula holds almost surely for all t ≥ 0. The decompositions do not occur in the formula.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] [𝓕.IsComplete P] {ι : Type*} [Fintype ι] [DecidableEq ι]\n  {X : ι → ℝ≥0 → Ω → ℝ} {D : Set (ι → ℝ)}\n\ntheorem ito_formula_continuous_time_space {T : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → ℝ}\n    {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    (hX : ∀ i, IsSemimartingale 𝓕 P (X i)) (hXc : ∀ i ω, Continuous (X i · ω)) (hD : IsOpen D)\n    (hf : HasC12On f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D)) (hXD : ∀ t ω, (X · t ω) ∈ D) :\n    ∀ᵐ ω ∂P, ∀ t ≤ T, f (t, (X · t ω)) = f (0, (X · 0 ω))\n      + ∫ s in Ioc 0 t, f_t (s, (X · s ω)) ∂timeMeasure\n      + ∑ i, stochInt 𝓕 P (X i) (fun z ↦ f_x i ((min z.1 T : ℝ≥0), (X · z.1 z.2))) t ω\n      + (1 / 2) * ∑ i, ∑ j,\n        stochInt 𝓕 P (covariation (stochInt 𝓕 P (X i)) (stochInt 𝓕 P (X j)) (X i) (X j))\n          (fun z ↦ f_xx i j ((min z.1 T : ℝ≥0), (X · z.1 z.2))) t ω :=\n  ito_formula_continuous hX hXc hD hf hXD\n\ntheorem ito_formula_continuous_space {f : (ι → ℝ) → ℝ}\n    (hX : ∀ i, IsSemimartingale 𝓕 P (X i)) (hXc : ∀ i ω, Continuous (X i · ω)) (hD : IsOpen D)\n    (hf : ContDiffOn ℝ 2 f D) (hXD : ∀ᵐ ω ∂P, ∀ t, (X · t ω) ∈ D) :\n    ∀ᵐ ω ∂P, ∀ t, f (X · t ω) = f (X · 0 ω)\n      + ∑ i, stochInt 𝓕 P (X i) (fun z ↦ pd f i (X · z.1 z.2)) t ω\n      + (1 / 2) * ∑ i, ∑ j,\n        stochInt 𝓕 P (covariation (stochInt 𝓕 P (X i)) (stochInt 𝓕 P (X j)) (X i) (X j))\n          (fun z ↦ pd2 f i j (X · z.1 z.2)) t ω :=\n  ito_formula_continuous_of_ae_mem hX hXc hD hf hXD\n"
+      },
+      "metadata": {
+        "reference": "Revuz and Yor, Continuous Martingales and Brownian Motion (3rd ed.), chapter IV, §3; Protter, Stochastic Integration and Differential Equations (2005), chapter II, section 7",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "chapter IV, §3; cited for the subject"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II, section 7; cited for the subject"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, as the case without jumps of the formula of entry sc-ito-formula-jumps. The integral stochInt is the one integral operator of a semimartingale on the locally bounded predictable processes, unique up to indistinguishability. In (i) the date in the integrands is cut at T, because f is given on [0, T] only. Existence of the integral against the covariation is part of the proof. Entry sc-ito-formula-continuous-semimartingale has the formula for a function of space alone, a probability measure and given decompositions, with the bracket of the local martingale parts in the last term. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean. Axioms-clean."
       }
     },
     {

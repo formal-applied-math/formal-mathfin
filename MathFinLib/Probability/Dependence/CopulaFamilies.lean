@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -29,8 +29,10 @@ the level of the function. This file proves its coefficient of lower tail depend
 `lim_{u → 0⁺} C_θ(u, u)/u = 2^{−1/θ}` (`tendsto_claytonCopulaFun_diag_div`), and its limits in the
 parameter: the independence copula `uv` as `θ → 0⁺` (`tendsto_claytonCopulaFun_zero`) and the
 comonotonicity copula `min(u, v)` as `θ → ∞` (`tendsto_claytonCopulaFun_atTop`). That
-`C_θ` is the distribution function of a copula (the Archimedean-generator or gamma-frailty
-construction) is **not** proved here.
+for `θ > 0` the function `C_θ` is the distribution function of a copula on `(0, 1]²` is proved in
+`MathFinLib/Probability/Dependence/ClaytonCopula.lean` (`claytonCopula_real_Iic`), by a
+direct construction: the law of `![x, t(x, y)]` where `t` is the inverse of the Clayton
+conditional distribution function.
 
 **Spearman's rho** of a bivariate copula is the linear correlation of its two uniform coordinates
 (`spearmanRho`). For a random vector with continuous margins it is Spearman's rho of the vector,
@@ -53,6 +55,7 @@ computed on its copula (MFE Definition 7.33). Under a copula it equals `12 E[U�
 * `spearmanRho_fgmCopula`: `ρ_S = θ/3`.
 * `tendsto_claytonCopulaFun_diag_div`: Clayton lower tail dependence `λ_l = 2^{−1/θ}`.
 * `tendsto_claytonCopulaFun_zero`, `tendsto_claytonCopulaFun_atTop`: the limits `Π` and `M`.
+* `claytonCopulaFun_zero_coord`: for `θ > 0` and `0 < v < 1`, `C_θ(0, v) > 0`.
 
 ## References
 
@@ -375,10 +378,26 @@ theorem spearmanRho_fgmCopula (hθ : |θ| ≤ 1) : spearmanRho (fgmCopula θ) = 
 
 /-! ### The Clayton copula function -/
 
-/-- The **Clayton copula function** `C_θ(u, v) = (u^{−θ} + v^{−θ} − 1)^{−1/θ}`. Only the function
-is studied here. That it is the distribution function of a copula is not proved. -/
+/-- The **Clayton copula function** `C_θ(u, v) = (u^{−θ} + v^{−θ} − 1)^{−1/θ}`. That for
+`θ > 0` it is the distribution function of a copula on the nondegenerate square `(0, 1]²` is proved
+in `ClaytonCopula.lean` (`claytonCopula_real_Iic`). The square leaves out the zero coordinates: at
+`(0, v)` with `0 < v < 1` the closed form leaves the copula boundary
+(`claytonCopulaFun_zero_coord`). -/
 noncomputable def claytonCopulaFun (θ u v : ℝ) : ℝ :=
   (u ^ (-θ) + v ^ (-θ) - 1) ^ (-1 / θ)
+
+/-- At a zero first coordinate the bare closed form leaves the copula boundary: for `0 < v < 1` it
+evaluates to a positive number instead of the copula value `C(0, v) = 0` (Lean's `0^{−θ}` is `0`,
+whereas the limit of `u^{−θ}` as `u → 0⁺` is `+∞`). The distribution-function agreement
+`claytonCopula_real_Iic` is therefore stated on the nondegenerate square. -/
+lemma claytonCopulaFun_zero_coord (hθ : 0 < θ) {v : ℝ} (hv : 0 < v) (hv1 : v < 1) :
+    0 < claytonCopulaFun θ 0 v := by
+  have hbase : 0 < v ^ (-θ) - 1 := by
+    have h1 : 1 < v ^ (-θ) :=
+      Real.one_lt_rpow_of_pos_of_lt_one_of_neg hv hv1 (by linarith : (-θ : ℝ) < 0)
+    linarith
+  rw [claytonCopulaFun, Real.zero_rpow (by linarith : (-θ : ℝ) ≠ 0), zero_add]
+  exact Real.rpow_pos_of_pos hbase (-1 / θ)
 
 /-- On the diagonal, `C_θ(u, u) = u (2 − u^θ)^{−1/θ}`. -/
 lemma claytonCopulaFun_diag (hθ : 0 < θ) {u : ℝ} (hu : 0 < u) (hu1 : u ≤ 1) :

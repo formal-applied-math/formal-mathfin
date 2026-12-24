@@ -76,7 +76,7 @@ theorem heatBoundaryKernel_unit_flat {t : ℝ} (ht : 0 < t) :
   rw [flatRpow_neg_three_halves (by positivity)]
   have hs : Real.sqrt (2*Real.pi*t) = Real.sqrt Real.pi * Real.sqrt (2*t) := by
     rw [show 2*Real.pi*t = Real.pi*(2*t) by ring,Real.sqrt_mul Real.pi_pos.le]
-  unfold heatBoundaryKernel heatKernel
+  simp only [heatBoundaryKernel, heatKernel_real]
   rw [hs]
   norm_num only [one_pow,one_div,neg_div]
   field_simp
