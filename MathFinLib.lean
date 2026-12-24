@@ -49,6 +49,8 @@ public import MathFinLib.Probability.Discrete.MarkovPathMeasure
 public import MathFinLib.Probability.Discrete.ExceptionClustering
 public import MathFinLib.Probability.Discrete.FiniteMarkovChain
 public import MathFinLib.Probability.Discrete.MarkovPathSpace
+-- The filter of a hidden regime is the conditional law of the regime given the observations
+public import MathFinLib.Probability.Discrete.RegimeFilter
 public import MathFinLib.Probability.Discrete.FiniteMarkovErgodicity
 public import MathFinLib.Probability.Discrete.FiniteMarkovPoisson
 public import MathFinLib.Probability.Discrete.MarkovAlmostSure

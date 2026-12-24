@@ -539,6 +539,28 @@ Not proved: butterfly-freeness of general slices, which the market form assumes;
 engine that would decide the no-root condition on given parameters is not wired in. One `full`
 entry is added to `volatility_smile.json`.
 
+### The filter of a hidden regime (2026-12-24)
+
+One `full` entry, `mf-regime-filter` (`benchmarks/quantitative_risk_management.json`), in
+`MathFinLib/Probability/Discrete/RegimeFilter.lean`. A regime moves as a finite Markov chain and
+emits an observation in a countable set. The filter updates the law of the regime at time 0 by
+Bayes' rule with the first observation; at each later date it predicts by the switching
+probabilities and then updates. `RegimeFilter.posterior_eq_cond` proves that its weights are the
+conditional probabilities of the regime given the observations so far, under the path law
+`markovPathMeasure` of the pair (regime, observation). `RegimeFilter.cond_next_observation` gives
+the conditional law of the next observation as a mixture over the regimes. Neither needs a positivity
+hypothesis. `RegimeFilter.isStationary_transitionMatrix_iff` proves that the prediction step fixes
+exactly the laws that are `FiniteMarkov.IsStationary` for the transition matrix, and
+`RegimeFilter.predict_eq_self_iff` computes the stationary law of two regimes from their switching
+probabilities.
+
+`MathFinLibExamples/Applications/RegimeAlarm.lean` applies the filter to days with a large loss. In
+its two-regime market one such day raises the probability of another on the next day from 1/40 to
+323/5000.
+
+Not covered: observation laws with densities, the estimation of the switching probabilities, and
+the detection delay `ln(1/α)/D` of the source.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`

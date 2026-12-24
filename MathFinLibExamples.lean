@@ -128,6 +128,7 @@ public import MathFinLibExamples.Applications.TwoFunds
 public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
+public import MathFinLibExamples.Applications.RegimeAlarm
 public import MathFinLibExamples.Tour
 
 /-!
@@ -410,4 +411,6 @@ Each application states what the library supplies and what it does not.
   equivalent.
 * `Applications.VarianceBudget`: a limit on the variance taken by an unbounded holding bounds the
   probability of a large loss.
+* `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
+  moves the probability of another on the next day from 2.5% to 6.46%.
 -/

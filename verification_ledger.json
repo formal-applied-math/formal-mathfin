@@ -5211,6 +5211,13 @@
       "input_hash": "4dc6cacea16d0d125db446e4fd5e029c9cba0f6b437934bfc997d530aa9eaf2d",
       "verified_at_commit": "88b625cd"
     },
+    "mf-regime-filter": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.4,
+      "input_hash": "3dc5805976b76f9bf9b27b8862b9f82dae833dfe9e481e05c5594090df0dbce9",
+      "verified_at_commit": "50f7e4a53"
+    },
     "mf-relative-drawdown-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-22",
