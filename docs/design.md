@@ -108,13 +108,13 @@ The interface includes the automation. A hub definition (one with many users in 
 index) carries its evaluation lemmas as `@[simp]`, its measurability and continuity facts under
 `@[fun_prop]`, its monotonicity under `@[gcongr]`, its sign facts as `positivity` extensions, and
 the pricing identities it takes part in (parity, discounting, forward prices) in the library's grind
-set, `grind [pricing]` (`MathFin/Init.lean`). `MathFinTest/Automation.lean` pins what each tactic
+set, `grind [pricing]` (`MathFinLib/Init.lean`). `MathFinLibTest/Automation.lean` pins what each tactic
 is expected to close. CSLib's rule applies as written: *if a simple fact needs a complicated proof,
 add the missing lemma, improve the interface, or reconsider the abstraction.*
 
 **Notation.** Notation shared by several types goes through a typeclass. Any other notation is
 `scoped` in the namespace of the object it writes, and opened where it is used. Nothing is global.
-A conventions file, `MathFin/Init.lean`, is imported by every module. It holds the library's
+A conventions file, `MathFinLib/Init.lean`, is imported by every module. It holds the library's
 attributes, and a new convention goes there, so adding one never needs a sweep.
 
 ## 6. A headline result is shown to apply
@@ -128,5 +128,18 @@ says what the docstring claims. Where the definition has a boundary (the endpoin
 Glosten–Milgrom's prior, `u = d` in the binomial tree), a small counterexample at the boundary
 shows the hypothesis is load-bearing.
 
-These applications live in `MathFinExamples/`, built with the library, so they break when the
-theorem changes. Not every README main result has one yet.
+Every foundational result needs a worked use in
+[`MathFinLibExamples/Applications/`](../MathFinLibExamples/Applications). Start from
+`public import MathFinLib`. Prove a further claim in a named public theorem. For example, after
+computing the range of possible prices for a call, [Attainability](../MathFinLibExamples/Applications/Attainability.lean)
+uses the gap between the endpoints to rule out replication. It then gives the actual hedge
+when a quoted straddle is available. State where the inputs came from and what remains
+outside the model. Put signature checks in `MathFinLibTest/`.
+
+The build traces public theorem calls in compiled proof terms, including calls by helpers
+in the same application. Lean checks the axiom dependencies of those proofs. Every area with
+modules in [the taxonomy](taxonomy.toml) needs a worked proof, and each
+[headline theorem](landmarks.toml) needs its own use. The site links to the proofs at the
+verified commit. The fresh-project workflow also compiles the clients against the package as
+a dependency. Reviewers check that the result does real work, that the hypotheses hold in
+the example and that a reader can reuse the library's objects.

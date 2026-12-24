@@ -1,0 +1,20 @@
+name: Save the compiled library
+description: Save what the job has compiled, for `./.github/actions/lean-setup` to restore
+
+# Run it after `lake build`, never before: a cache saved earlier holds no module of the library, and
+# every later run would restore it and rebuild everything (what happened until 2026-12-22, when
+# lean-action saved at the end of its own step in jobs that build in a later one).
+# The run id keeps two jobs on one commit from competing for one key. A failed build is worth
+# saving too, since the modules that compiled are reused.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/save@v4
+      if: github.event_name != 'pull_request'
+      with:
+        path: |
+          .lake/build
+          .lake/packages/BrownianMotion/.lake/build
+          .lake/packages/LeanArchitect/.lake/build
+        key: library-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

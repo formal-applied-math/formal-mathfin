@@ -14,7 +14,7 @@ The library is built on Mathlib and on BrownianMotion, the formalization of Brow
 stochastic integration led by Rémy Degenne. Both are dependencies, pinned in `lake-manifest.json`,
 not ported code. Mathlib supplies measure theory, conditional expectation, martingales and convex
 analysis; BrownianMotion supplies the Brownian motion, filtrations and the stochastic-integration
-infrastructure that `MathFin/Probability/Brownian/` extends. Where a statement is already in
+infrastructure that `MathFinLib/Probability/Brownian/` extends. Where a statement is already in
 either, the library uses it rather than restating it.
 
 ## Saporito, *Stochastic Processes*
@@ -22,13 +22,13 @@ either, the library uses it rather than restating it.
 Yuri F. Saporito, *Stochastic Processes*. The stochastic-processes part of the benchmark
 (for example `martingales.json`, `continuous_martingales.json`, `brownian_motion.json` and
 `stochastic_calculus.json`) follows its chapters; each entry's `reference` names the source. This is an alignment of statements to a textbook, not a port; the proofs are in
-`MathFin/Probability/`.
+`MathFinLib/Probability/`.
 
 ## Martin, AmericanPutConvexity and ButterflyFreeSVI
 
 Robert Martin's [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity)
 (Apache-2.0) and the manuscript *Log-convexity of the exercise boundary of an American put option*
-are ported into `MathFin/Models/BlackScholes/American/`, with the module headers naming him as
+are ported into `MathFinLib/Models/BlackScholes/American/`, with the module headers naming him as
 author. The same repository, at commit `5dabcb0`, with the manuscript *Hypertranscendence of the
 American put exercise boundary*, is the source of the analyticity and hypertranscendence modules
 (`American/{Geometry,Hypertranscendence}/`, `American/Stopping/Smoothness/` and
@@ -37,12 +37,12 @@ The results, their statements and their provenance are on
 [`american-put-boundary.md`](american-put-boundary.md).
 
 His [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI) is ported into
-`MathFin/Models/ModelFree/SVI/`: the polynomial-sign certificate that characterises when the
+`MathFinLib/Models/ModelFree/SVI/`: the polynomial-sign certificate that characterises when the
 Black–Scholes call with a raw SVI volatility is convex in the strike. The modules carry his name
-and the landmark `MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex` records its scope.
+and the landmark `MathFinLib.SVI.extendedCertificateFormula_iff_bsSmile_convex` records its scope.
 
 **Licence.** The upstream ButterflyFreeSVI repository carries no licence file. The grant is
-Robert Martin's reply on [#174](https://github.com/formal-applied-math/formal-mathfin/issues/174),
+Robert Martin's reply on [#174](https://github.com/formal-applied-math/mathfinlib/issues/174),
 in answer to the maintainer's offer to port the certificate under this repository's Apache-2.0
 licence: "Apache-2.0 is fine with me." The port is therefore Apache-2.0, and the headers keep his
 copyright. A LICENSE file upstream would make the grant self-standing, but the library does not
@@ -54,7 +54,7 @@ Anoop R. Menon's [MindFormal](https://github.com/anoopmenon9/mindformal) (Apache
 the Lean formalization of One Mind. Copyright 2026 Anoop R. Menon") carries a ported slice of
 BrownianMotion in which he proved the two statements of Doob's Lᵖ inequality in continuous time
 that BrownianMotion's `StochasticIntegral/DoobLp` leaves `sorry`, without changing them. His proof
-is ported into `MathFin/Probability/Martingales/DoobLp.lean` (from MindFormal v1.0.0, commit
+is ported into `MathFinLib/Probability/Martingales/DoobLp.lean` (from MindFormal v1.0.0, commit
 `f21542b`), whose header names him as author and whose docstring lists what changed: the
 inequalities are stated for non-negative right-continuous submartingales, with his martingale
 statements as corollaries. The discrete-time inequality `maximal_ineq_Lp` and the continuous-time
@@ -63,7 +63,7 @@ ported copy of this library for its Itô integral.
 
 His `BrownianFiltration` (independent Brownian motions on one filtration, with the joint future
 increments independent of the past) is ported as `IsBrownianFamily`
-(`MathFin/Probability/Brownian/Ito/Filtered/BrownianFamily.lean`): it replaces `IndependentPair`,
+(`MathFinLib/Probability/Brownian/Ito/Filtered/BrownianFamily.lean`): it replaces `IndependentPair`,
 and the independent pair is the family on `Fin 2`. His finite-state Itô formula
 (`finiteRowIto_boundedGradient`) is the model of `CommonIto.ito_formula`, Itô's formula for a
 finite state driven by the family (drift plus `∑ⱼ ∫ bⁱʲ dBⱼ`, correction
@@ -76,24 +76,24 @@ The reflected-path chain is ported from the same commit, onto this library's obj
 MindFormal's encodings. Modules whose header names him (`Authors: Anoop R. Menon, Raphael Coelho`)
 and what each took:
 
-* `MathFin/Probability/Brownian/Reflected/Skorokhod.lean`: the Skorokhod map at the zero floor
+* `MathFinLib/Probability/Brownian/Reflected/Skorokhod.lean`: the Skorokhod map at the zero floor
   (`Skorokhod.lean`, `ReflectedProcess.lean`) with the running-maximum regulator, its Lipschitz
   bound in the supremum norm and the product map; changed: uniqueness of the regulator is proved
   by a last-contact argument on the difference of two regulators instead of MindFormal's
   comparison of two solutions of the reflected integral equation, and `reflection_comp` is new.
-* `MathFin/Probability/Brownian/Reflected/ReflectedODE.lean`: the reflected Picard map for a
+* `MathFinLib/Probability/Brownian/Reflected/ReflectedODE.lean`: the reflected Picard map for a
   Lipschitz drift and a continuous driver, its iterated contraction and the unique fixed point
   (`ReflectedODE.lean`, `ReflectedContraction.lean`); changed: the scalar equation is the
   one-coordinate case of the vector one, and the horizon is a compact interval of `ℝ`.
-* `MathFin/Probability/Brownian/Reflected/ReflectedOUPath.lean`,
+* `MathFinLib/Probability/Brownian/Reflected/ReflectedOUPath.lean`,
   `ReflectedOUGaussian.lean`, `ReflectedOUHalfNormal.lean`: the integrating factor, the clock,
   the clocked Brownian motion and the half-normal law (`ReflectedOU/`); changed: the Wiener
   integral is identified with the pathwise integral through
-  `MathFin/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
+  `MathFinLib/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
   (Riemann sums, cut-off kernels) in place of his Itô filtration, and the law is stated as the
   pushforward of a Gaussian by `abs`.
-* `MathFin/Probability/Brownian/Reflected/BrownianDrawup.lean` and
-  `MathFin/Probability/Gaussian/GaussianAbsTail.lean`: the time reversal of a Brownian motion, the
+* `MathFinLib/Probability/Brownian/Reflected/BrownianDrawup.lean` and
+  `MathFinLib/Probability/Gaussian/GaussianAbsTail.lean`: the time reversal of a Brownian motion, the
   reflected endpoint as the maximum of the reversed increments, and the half-normal tail
   (`BrownianTimeReversal.lean`, `HalfNormal.lean`); changed: the tail is derived from this
   library's reflection principle.
@@ -113,7 +113,7 @@ and the Economics of Model Risk*, working paper, 9 August 2026. Mathematical
 Finance, Department of Mathematics, Imperial College London.
 Code: <https://github.com/thalesians/lean_contracts>, Apache-2.0.
 
-**Taken** (as ideas, credited in every `MathFin/Contracts/*.lean` docstring): the
+**Taken** (as ideas, credited in every `MathFinLib/Contracts/*.lean` docstring): the
 "contract is not the model" thesis; the five-layer decomposition; contract-semantic
 risk as a named category; unmodelled clauses as first-class data; the
 lifecycle-as-state-machine design — not yet built, and when it is, it is built as
@@ -128,7 +128,7 @@ counterpart in the source.
 Bahr, Berthold and Elsman (2015); Annenkov (2018); and Arusoaie et al. (Findel).
 Cite the tradition, not only the nearest author.
 
-**In the code:** the `## Source` blocks in `MathFin/Contracts/*.lean` (gated by
+**In the code:** the `## Source` blocks in `MathFinLib/Contracts/*.lean` (gated by
 `tests/test_values.py::test_contracts_cite_source`); `metadata.reference` on every
 `mf-contract-*` corpus entry (gated by
 `test_contracts_corpus_entries_cite_source`);
@@ -138,7 +138,7 @@ Cite the tradition, not only the nearest author.
 
 Yosuke Ito's entry in the Archive of Formal Proofs, in particular its `Survival_Model` theory, is
 the source for the classical result set of the actuarial survival layer. The design and the
-Lean are the library's, and `MathFin/Insurance/SurvivalModel.lean` lines its declarations up with
+Lean are the library's, and `MathFinLib/Insurance/SurvivalModel.lean` lines its declarations up with
 the AFP names for readers coming from Isabelle. The statements of `SurvivalRelations.lean` (survival
 relations, deferred mortality, the curtate future lifetime and its law), `LifeExpectancy.lean`
 (complete, curtate and temporary expectations of life) and `SurvivalForce.lean` (the force of
@@ -146,4 +146,4 @@ mortality and the survival function rebuilt from it) follow the entry's theorems
 `Survival_Model`; the proofs are written in Lean from the mathematics, with Mathlib's conditional
 measure, layer-cake formula and dominated convergence in place of the entry's measure-theoretic
 infrastructure, and the entry is credited in each module docstring. See the module docstrings in
-`MathFin/Insurance/`.
+`MathFinLib/Insurance/`.

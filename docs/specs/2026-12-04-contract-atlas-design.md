@@ -478,7 +478,7 @@ These depend on the law of finitely many observations, and the language writes t
 | 69 | Volatility swap | √RV − K | P | `volSwapFairStrike`, `volSwapFairStrike_lt_sqrt` | K_vol ≤ √K_var in every market (Jensen) | `thm:quadratic-variation` |
 | 70 | Gamma swap | (1/T)∫(S_t/S₀)d⟨log S⟩ − K | P | `gammaSwapFairStrike`, `IsPricingMeasure.integral_eq_gammaSwap` | — | `thm:quadratic-variation` |
 | 71 | Corridor variance swap and range accrual | ∫1{L < S < U}d⟨log S⟩; Σ 1{L ≤ S_{t_k} ≤ U} | P; range accrual E | — | Carr–Lewis replication | `thm:carr-madan` |
-| 72 | VIX index, futures and options | VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)] | V, U | — | VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²) | *f:* `thm:schrodinger-spx-vix` |
+| 72 | VIX index, futures and options | VIX²_T = −(2/τ)𝔼_T[log(S_{T+τ}/F_T)] | V, U | — | VIX² is the fair variance strike on continuous paths; the VIX future ≤ √(forward VIX²) | `thm:schrodinger-spx-vix` |
 | 73 | Correlation swap and dispersion | realized correlation − K | U | — | — | `def:copula` |
 
 ### I. Credit, corporate and counterparty claims
