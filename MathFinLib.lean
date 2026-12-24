@@ -938,6 +938,7 @@ public import MathFinLib.Models.Jumps.JumpDiffusionCanonical
 public import MathFinLib.Models.Jumps.JumpDiffusionProcess
 public import MathFinLib.Models.Jumps.JumpDiffusionLevy
 public import MathFinLib.Models.Jumps.JumpDiffusionPrice
+public import MathFinLib.Models.Jumps.JumpDiffusionMeasureChange
 public import MathFinLib.Models.Jumps.KouJumpDiffusion
 public import MathFinLib.Models.Jumps.JumpDiffusionCarrMadan
 -- Option prices at intermediate dates: a function of the current price and the
