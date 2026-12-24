@@ -5,7 +5,9 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.GirsanovDriver
+public import MathFinLib.Models.BlackScholes.BlackScholesSDE
+public import MathFinLib.Pricing.FTAP.Continuous.BrownianPricing
 public import MathFinLib.Pricing.FTAP.Continuous.ContractValue
 public import MathFinLib.Pricing.FTAP.Continuous.GridCompleteness
 public import MathFinLib.Models.BlackScholes.PutGreeks
@@ -15,12 +17,12 @@ import MathFinLib.Probability.Gaussian.NormalQuantile
 # The Black–Scholes pricing law without a density restriction
 
 The natural filtration is that of the physical Brownian motion. Positive
-initial stock and positive volatility give one terminal pricing law. To
-identify it with the Girsanov law it suffices to test measures dominated by
-twice that law. Their densities are square-integrable, so the Brownian
-martingale representation argument in `PricingMeasureUnique` applies. The
-bounded-change theorem then removes the restriction, even for equivalent
-local martingale laws.
+initial stock and positive volatility give one terminal pricing law. Under the
+Girsanov law the deflated stock is a version of `S₀` plus the Itô integral of
+`σ S̃` against the Girsanov driver, and `σ S̃` never vanishes. So every pricing
+measure agrees with the Girsanov law on the information at maturity
+(`trim_eq_of_martingale_of_pricePath`), with no condition on its density. The
+same holds for equivalent local martingale laws.
 
 Continuous trading in the deflated stock replicates every bounded terminal
 payoff by bounded trading limits. Every finite trading grid ending at a
@@ -60,7 +62,9 @@ Black–Scholes, Girsanov, unique pricing law, replication, JEL G13, MSC 91G20
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 open MathFinLib MathFinLib.Market MathFinLib.ItoIntegralL2
-open MathFinLib.ItoIntegralProcessContinuousModification
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.MarketCompletenessInPrice
 
 namespace MathFinLib.Contracts.BlackScholes
 
@@ -93,43 +97,86 @@ theorem noFreeLunchVanishingRisk (hσ : σ ≠ 0) :
   exact (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl).noFreeLunchVanishingRisk
     (continuousOn_deflated_market hWmeas hWcont)
 
-/-- **Uniqueness without a density condition.** Every equivalent local martingale
-law induces the same law on the Brownian information at maturity. -/
-theorem existsUnique_localPricingLaw (hS₀ : 0 < S_0) (hσ : 0 < σ) :
-    let M := market μ hWmeas S_0 m r σ
-    ∃! ν, ∃ R ∈ M.localPricingLaws T, R.trim (M.𝓕.le T) = ν := by
-  let M := market μ hWmeas S_0 m r σ
-  let G := constGirsanovMeasure hW hWmeas ((m - r) / σ) T
-  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
-  have hg : IsEquivProbMeasure M.P G :=
-    isEquivProbMeasure_constGirsanovMeasure hW hWmeas _ _
-  have hG : M.IsPricingMeasure T G :=
-    isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl
-  exact hG.existsUnique_localPricingLaw_of_withDensity
-    (continuousOn_deflated_market hWmeas hWcont) hg 2 fun _ hR ↦
-      trim_eq_of_isPricingMeasure_withDensity hW hWmeas hWcont hS₀ hσ le_rfl hR
+/-- **Uniqueness without a density condition.** Every pricing measure agrees on the information at
+maturity with the Girsanov measure taken at any horizon beyond or equal to maturity. -/
+theorem trim_eq_of_isPricingMeasure (hS₀ : 0 < S_0) (hσ : 0 < σ) {H : ℝ≥0} (hTH : T ≤ H)
+    (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :
+    Q.trim ((natFiltration hWmeas).le T) =
+      (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim ((natFiltration hWmeas).le T) := by
+  have : IsProbabilityMeasure (market μ hWmeas S_0 m r σ).P :=
+    inferInstanceAs (IsProbabilityMeasure μ)
+  set G := constGirsanovMeasure hW hWmeas ((m - r) / σ) H with hGdef
+  have : IsProbabilityMeasure G := constGirsanovMeasure_isProbabilityMeasure hW hWmeas _ H
+  -- an equivalent version of `Q`, with the same law at maturity
+  obtain ⟨R, hr, hR, he⟩ := hQ.exists_isEquivProbMeasure
+  refine he.symm.trans ?_
+  have := hr.isProb
+  have hRG : R ≪ G :=
+    hr.ac.trans (isEquivProbMeasure_constGirsanovMeasure hW hWmeas ((m - r) / σ) H).ac'
+  -- under `G` the deflated stock is a driftless geometric Brownian motion of the driver
+  have hBm := measurable_girsanovDriver hWmeas ((m - r) / σ) H
+  have hB : IsPreBrownianReal (girsanovDriver W ((m - r) / σ) H) G :=
+    isPreBrownianReal_girsanovDriver hW hWmeas ((m - r) / σ) H
+  have hBc := continuous_girsanovDriver hWcont ((m - r) / σ) H
+  have hfil := natFiltration_girsanovDriver hWmeas ((m - r) / σ) H
+  set S := pathAssets S_0 0 σ (girsanovDriver W ((m - r) / σ) H) () with hSdef
+  have hdefl {t : ℝ≥0} (ht : t ≤ H) (ω : Ω) :
+      (market μ hWmeas S_0 m r σ).deflated () t ω = S t ω :=
+    (deflated_market_eq_girsanovDriver hWmeas hσ.ne' ht ω).trans <|
+      congrArg (fun x ↦ S_0 * Real.exp x) (by ring)
+  have hσS := memLp_two_diffusion_pathAssets hB hBm hBc T S_0 0 σ
+  have hW' := hB.isFilteredPreBrownian hBm
+  have hdS : HasItoDifferential (IsBrownianFamily.singleton hW').nullAugmentation T S
+      (fun _ _ ↦ 0) fun _ s ω ↦ σ * S s ω :=
+    ((hasItoDifferential_pathAssets hW' hBc T S_0 0 σ).nullAugmentation fun _ ↦ hBc).congr
+      (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ zero_mul _)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+  have hS0m : Measurable[natFiltration hBm 0] (S 0) :=
+    ((((stronglyAdapted_natFiltration hBm 0).measurable.const_mul σ).const_add
+      _).exp).const_mul S_0
+  -- so it is a version of `S₀` plus the Itô integral of `σ S`, which never vanishes
+  have hs : ∀ t ≤ T, (market μ hWmeas S_0 m r σ).deflated () t
+      =ᵐ[G] pricePath hB T hBm S_0 (hσS.toLp _) t := by
+    intro t ht
+    filter_upwards [hdS.ae_eq_add_itoProcessCLM hW' hBc hS0m hσS ht, hB.eval_zero_ae_eq_zero]
+      with ω h1 h0
+    have hS0 : S 0 ω = S_0 := by simp [hSdef, pathAssets, h0]
+    rw [hdefl (ht.trans hTH), h1, hS0]
+    rfl
+  have hψ0 : ∀ᵐ z ∂(trimMeasureT (μ := G) T (natFiltration hBm)), hσS.toLp _ z ≠ 0 := by
+    filter_upwards [hσS.coeFn_toLp] with z hz
+    rw [hz]
+    exact mul_ne_zero hσ.ne' (mul_ne_zero hS₀.ne' (Real.exp_pos _).ne')
+  have key := trim_eq_of_martingale_of_pricePath hB hBm hBc (hσS.toLp _) hψ0 hs hRG
+    (by rw [hfil]; exact hR.martingale ())
+  have hgen : ∀ F : Filtration ℝ≥0 mΩ, F = natFiltration hBm →
+      R.trim (F.le T) = G.trim (F.le T) := by
+    rintro F rfl
+    exact key
+  exact hgen _ hfil.symm
 
 /-- There is exactly one pricing law on the terminal information. -/
 theorem existsUnique_pricingLaw (hS₀ : 0 < S_0) (hσ : 0 < σ) :
     let M := market μ hWmeas S_0 m r σ
     ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν := by
-  let M := market μ hWmeas S_0 m r σ
-  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
-  have he : ∃ R, M.IsPricingMeasure T R :=
-    ⟨_, isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl⟩
-  exact (existsUnique_pricingLaw_iff_existsUnique_localPricingLaw
-    (continuousOn_deflated_market hWmeas hWcont) he).mpr
-      (existsUnique_localPricingLaw hW hWmeas hWcont hS₀ hσ)
+  intro M
+  have hG : M.IsPricingMeasure T (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) :=
+    isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl
+  refine ⟨_, ⟨_, hG, rfl⟩, ?_⟩
+  rintro ν ⟨R, hR, rfl⟩
+  exact trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ le_rfl hR
 
-/-- Every pricing measure agrees on the information at maturity with the
-Girsanov measure taken at any horizon beyond or equal to maturity. -/
-theorem trim_eq_of_isPricingMeasure (hS₀ : 0 < S_0) (hσ : 0 < σ) {H : ℝ≥0} (hTH : T ≤ H)
-    (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :
-    Q.trim ((natFiltration hWmeas).le T) =
-      (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim ((natFiltration hWmeas).le T) := by
-  have hu := existsUnique_pricingLaw hW hWmeas hWcont (T := T) (m := m) (r := r) hS₀ hσ
-  exact ExistsUnique.unique hu ⟨Q, hQ, rfl⟩
-    ⟨_, isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' hTH, rfl⟩
+/-- Every equivalent local martingale law induces the same law on the Brownian information at
+maturity. -/
+theorem existsUnique_localPricingLaw (hS₀ : 0 < S_0) (hσ : 0 < σ) :
+    let M := market μ hWmeas S_0 m r σ
+    ∃! ν, ∃ R ∈ M.localPricingLaws T, R.trim (M.𝓕.le T) = ν := by
+  intro M
+  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
+  exact (existsUnique_pricingLaw_iff_existsUnique_localPricingLaw
+    (continuousOn_deflated_market hWmeas hWcont)
+    ⟨_, isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' le_rfl⟩).mp
+      (existsUnique_pricingLaw hW hWmeas hWcont hS₀ hσ)
 
 /-- All pricing measures give the same value to any fixed-dated contract whose
 observations and payments are known at maturity. A price has its financial

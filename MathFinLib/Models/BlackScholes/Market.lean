@@ -31,8 +31,7 @@ surely `S₀ exp(σ B^θ_t − σ²t/2)`, the Wald exponential martingale of `B^
 The price of a contract in this market is its value with the discount `e^{−rt}` on the physical
 asset (`price_market`); under `Q` the European call is worth the Black–Scholes formula
 (`price_europeanCall_constGirsanovMeasure`). It is the only pricing measure on `𝓕 T`:
-`Models/BlackScholes/PricingMeasureUnique.lean` proves this among the measures with a density
-square-integrable under `Q`, and `Models/BlackScholes/Completeness.lean` among all pricing measures
+`Models/BlackScholes/Completeness.lean` proves this among all pricing measures
 (`trim_eq_of_isPricingMeasure`).
 
 The Black–Scholes market has no arbitrage on any grid of dates inside the Girsanov horizon
@@ -232,7 +231,7 @@ of the Black–Scholes market up to `T` the discounted asset `e^{−rT} S_T` is 
 `S₀`: the asset is priced at its initial price (`Market.IsPricingMeasure.price_pay_obs_of_ae_eq`),
 which is `S₀` `Q`-almost surely (`ae_asset_zero_eq`). It is the one fact about `Q` that put–call
 parity needs (`price_europeanPut_constGirsanovMeasure`), so it prices the put under every pricing
-measure `Q ≪ μ`, for instance those of `price_europeanCall_of_isPricingMeasure_withDensity`. -/
+measure `Q ≪ μ`. -/
 theorem integrable_integral_discounted_pathAssets {Q : Measure Ω} {T : ℝ≥0}
     (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) (hQμ : Q ≪ μ) :
     Integrable (fun ω ↦ Real.exp (-r * T) * pathAssets S_0 m σ W () T ω) Q ∧

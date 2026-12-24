@@ -40,6 +40,7 @@ public import MathFinLib.Probability.Discrete.L2MartingaleConvergence
 public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
 public import MathFinLib.Probability.Brownian.FirstPassage
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple
 public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
@@ -503,7 +504,6 @@ public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 -- The drift coefficient of Itô's formula and geometric Brownian motion
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 -- Shared change-of-measure helper: a positive normalised density gives an
 -- equivalent probability measure (consumed by the one-period FTAP files)
 public import MathFinLib.Probability.Martingales.EquivMeasure
@@ -1283,7 +1283,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 public import MathFinLib.Models.BlackScholes.Market
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.GirsanovDriver
 public import MathFinLib.Models.BlackScholes.Completeness
 public import MathFinLib.Models.BlackScholes.PriceProcess
 public import MathFinLib.Models.BlackScholes.RunningMinimumDrift

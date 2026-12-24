@@ -626,8 +626,7 @@ theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)}
         hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
 
 /-- The drift that Itô's formula gives to `f(t, X_t)` when `X` has the drift `a` and the noise
-coefficients `b`: `∂ₜf + ∑ᵢ ∂ᵢf aᵢ + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ₘ bᵢₘ bₖₘ`, in terms of given derivatives. For
-one state and one Brownian motion this is `itoDrift2D`. -/
+coefficients `b`: `∂ₜf + ∑ᵢ ∂ᵢf aᵢ + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ₘ bᵢₘ bₖₘ`, in terms of given derivatives. -/
 def itoDriftND (f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (ι → ℝ) → ℝ)
     (f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ) (p : ℝ × (ι → ℝ)) (a : ι → ℝ) (b : ι → J → ℝ) : ℝ :=
   f_t p + ∑ i, f_x i p * a i + (1 / 2) * ∑ i, ∑ k, f_xx i k p * ∑ m, b i m * b k m

@@ -35,6 +35,7 @@ the natural filtration of `B`, where the `L²` hedges are.
   initial value `S₀` is indistinguishable from it on `[0, T]`, on every filtration of the driver.
 * `BlackScholes.ae_forall_eq_pathAssets`: a process that solves the equation is `S`.
 * `BlackScholes.hasItoDifferential_pathAssets`: the differential of the stock.
+* `BlackScholes.hasItoDifferential_log_pathAssets`: that of its logarithm.
 * `BlackScholes.hasItoDifferential_discounted_pathAssets`: that of the discounted stock.
 * `BlackScholes.memLp_two_pathAssets`, `BlackScholes.memLp_two_diffusion_pathAssets`: `S` and `σ S`
   are square-integrable on `(0, T] × Ω`.
@@ -45,6 +46,8 @@ the natural filtration of `B`, where the `L²` hedges are.
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 4.4
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
+* [T. Nagy, *From Itô to Black--Scholes: A Machine-Verified Derivation in Lean 4*][Nagy2026],
+  Theorem 5.2, an earlier Lean proof of the drift of the log-price
 
 ## Tags
 
@@ -130,6 +133,20 @@ theorem hasItoDifferential_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFil
       (fun s ω ↦ m * pathAssets S_0 m σ B () s ω) fun _ s ω ↦ σ * pathAssets S_0 m σ B () s ω :=
   (pathAssets_strong_solution hB hBcont T S_0 m σ).1.hasItoDifferential (fun _ ↦ hBcont)
     (measurable_snd.const_mul m)
+
+/-- **The differential of the log-price**: `d(log S) = (m − σ²/2) dt + σ dB` on every horizon, for a
+nonzero spot. -/
+theorem hasItoDifferential_log_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) {S_0 : ℝ} (hS₀ : S_0 ≠ 0) (m σ : ℝ) :
+    HasItoDifferential (.singleton hB) T (fun t ω ↦ Real.log (pathAssets S_0 m σ B () t ω))
+      (fun _ _ ↦ m - σ ^ 2 / 2) fun _ _ _ ↦ σ := by
+  have h := (HasItoDifferential.const (.singleton hB) (fun _ ↦ hBcont) T (Real.log S_0)).add
+    (HasItoDifferential.drift_add_brownian (.singleton hB) (fun _ ↦ hBcont) T (m - σ ^ 2 / 2)
+      fun _ : Unit ↦ σ) fun _ ↦ hBcont
+  refine h.congr (ae_of_all _ fun ω t _ ↦ ?_) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ zero_add _)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ zero_add _
+  simp only [pathAssets, Fintype.sum_unique]
+  rw [Real.log_mul hS₀ (Real.exp_pos _).ne', Real.log_exp]
 
 /-- **The differential of the discounted Black–Scholes stock.** With `S̃ = e^{−rt} S`,
 `dS̃ = (m − r) S̃ dt + σ S̃ dB`: the drift is the excess of the drift `m` of the stock over the rate

@@ -13,7 +13,7 @@ public import MathFinLib
 The stock starts at 100 and follows `100 + W`, with the canonical Brownian motion `W`
 under `gaussianLimit`. The numéraire is constant at 1. A one-year digital pays one unit
 if the stock finishes at or above 100. The centered Gaussian law gives a price of 1/2.
-Every equivalent pricing law with density at most two agrees on the terminal Brownian
+Every pricing measure agrees on the terminal Brownian
 information, so the price test gives a stock holding that delivers the digital. The
 Brownian representation theorem also gives a unique square-integrable driver holding.
 
@@ -80,18 +80,12 @@ private theorem digitalPayoff_price : (∫ ω, digitalPayoff ω ∂gaussianLimit
     gaussianReal_Ici_eq_ofReal_Phi one_ne_zero, sub_self, zero_div, Phi_zero,
     ENNReal.toReal_ofReal (by norm_num)]
 
-/-- Equivalent pricing laws bounded by twice the reference measure all price the digital at
-one half. The terminal event depends only on the stock information through expiry. -/
-theorem digital_price_of_bounded_change (R : Measure (ℝ≥0 → ℝ))
-    (hR : IsEquivProbMeasure gaussianLimit R) (hdom : R ≤ (2 : ℝ≥0∞) • gaussianLimit)
-    (hm : ∀ j, Martingale (fun t ↦ digitalMarket.deflated j (min t 1))
-      (natFiltration measurable_brownian) R) :
+/-- Every pricing measure prices the digital at one half. The terminal event depends only on the
+stock information through expiry. -/
+theorem digital_price (R : Measure (ℝ≥0 → ℝ)) (hR : digitalMarket.IsPricingMeasure 1 R) :
     (∫ ω, digitalPayoff ω ∂R) = 1 / 2 := by
-  have hpricing : digitalMarket.IsPricingMeasure 1 R :=
-    Market.IsPricingMeasure.of_isEquivProbMeasure hR hm
-  obtain ⟨D, hD, hRD⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) hdom
-  have htrim := Bachelier.trim_eq_of_isPricingMeasure_withDensity hW measurable_brownian
-    continuous_brownian one_ne_zero hpricing D hD hRD
+  have htrim := Bachelier.trim_eq_of_isPricingMeasure hW measurable_brownian
+    continuous_brownian one_ne_zero hR
   rw [digitalPayoff_measurable.stronglyMeasurable.integral_eq_of_trim_eq htrim, digitalPayoff_price]
 
 /-- The stock has unit Itô kernel. An `L²` holding against it delivers the digital from
@@ -115,7 +109,18 @@ theorem digital_stock_hedge :
     rw [he]
     exact (martingale_const (natFiltration measurable_brownian) gaussianLimit (100 : ℝ)).add
       (IsPreBrownianReal.isMartingale brownian (natFiltration measurable_brownian) gaussianLimit)
-  obtain ⟨σ, hσ, hint⟩ := exists_itoIntegral_const hW measurable_brownian continuous_brownian 1 1
+  set σ := Lp.const 2 (trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian))
+    (1 : ℝ)
+  have hσ : ⇑σ =ᵐ[trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)]
+      fun _ ↦ 1 :=
+    Lp.coeFn_const 2 _ 1
+  have hint : (fun ω ↦ brownian 1 ω - brownian 0 ω)
+      =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ := by
+    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ :=
+      itoIntegralCLMT_const_one hfiltered 1
+    filter_upwards [h1, (hW).eval_zero_ae_eq_zero] with ω h1 h0
+    rw [h0, sub_zero]
+    exact h1
   have hkernel (j : Unit) :
       (fun ω ↦ digitalMarket.deflated j 1 ω - digitalMarket.deflated j 0 ω)
         =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ := by
@@ -124,9 +129,9 @@ theorem digital_stock_hedge :
       using hint
   have htest := exists_brownian_replication_iff_bounded_changes hW measurable_brownian hstock
     (fun _ ↦ σ) hkernel continuous_brownian digitalLp_terminal (1 / 2)
-  obtain ⟨θ, hθ⟩ := htest.2 fun R hR hdom hm ↦ by
+  obtain ⟨θ, hθ⟩ := htest.2 fun R hR _ hm ↦ by
     rw [integral_congr_ae (hR.ac.ae_eq digitalLp_ae)]
-    exact digital_price_of_bounded_change R hR hdom hm
+    exact digital_price R (.of_isEquivProbMeasure hR hm)
   have hg : itoIntegralAgainstCLM hW 1 measurable_brownian σ (θ ()) =
       digitalLp - Lp.const 2 gaussianLimit (1 / 2 : ℝ) := by
     simpa only [tsum_fintype, Fintype.sum_unique] using hθ.tsum_eq

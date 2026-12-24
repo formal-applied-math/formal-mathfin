@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
 public import MathFinLib.Models.BlackScholes.DeltaHedge
 public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.GirsanovDriver
 public import MathFinLib.Models.Credit.MertonMarket
 
 /-!

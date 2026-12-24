@@ -226,8 +226,8 @@ Proved connections:
   `exists_replicating_strategy_in_price`). In [Brownian portfolios](ftap.md#brownian-price-portfolios)
   the Itô isometry also identifies the variance-optimal residual. Stopping its integral
   yields a bounded change of probability that separates an unspanned claim. In
-  Black–Scholes the square-integrable density comparison in `PricingMeasureUnique` and
-  the general bounded-change theorem give one law on terminal information. This yields
+  Black–Scholes the deflated stock under the Girsanov measure is a Brownian integral whose
+  volatility never vanishes, which gives one law on terminal information. This yields
   conditional call and put prices in `PriceProcess` and replication by admissible trades
   in the physical market.
 * I and IV. The numéraire measure (`numeraireMeasure`, `Pricing/Numeraire.lean`) gives the

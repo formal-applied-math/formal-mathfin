@@ -26,7 +26,7 @@ import MathFinLib.Probability.Discrete.DiscreteIto
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaCLM
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
-import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFinLib.Models.BlackScholes.GaussianGirsanov
 import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
@@ -90,7 +90,7 @@ import MathFinLib.Pricing.FTAP.DensityPasting
 import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 import MathFinLib.Models.BlackScholes.BlackScholesSDE
-import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+import MathFinLib.Models.BlackScholes.GirsanovDriver
 import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 import MathFinLib.Models.BlackScholes.PriceGreeks
 import MathFinLib.Models.BlackScholes.Completeness
@@ -2821,9 +2821,9 @@ attribute [blueprint "thm:bs-pricing-measure-unique-general"
   (statement := /-- In the Black–Scholes market with continuous Brownian paths,
   $S_0,\sigma>0$ and the natural filtration of the driver, every pricing
   measure through $T$ agrees on $\mathcal F_T$ with the Girsanov measure for
-  $\theta=(m-r)/\sigma$ at any horizon $H\ge T$. It suffices to check pricing
-  measures dominated by twice the reference pricing law, whose densities are
-  square-integrable. For positive maturity, every pricing measure gives the
+  $\theta=(m-r)/\sigma$ at any horizon $H\ge T$. Under that measure the deflated
+  stock is a Brownian integral with a volatility that never vanishes, so no
+  condition on the density of a competitor is needed. For positive maturity, every pricing measure gives the
   canonical call and put prices. For positive strike these equal the closed forms. -/)]
   MathFinLib.Contracts.BlackScholes.trim_eq_of_isPricingMeasure
 

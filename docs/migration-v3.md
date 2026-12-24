@@ -460,8 +460,8 @@ definitions of its own any more.
 | `signs_opposite_of_not_hasArbitrageTwoState` | `not_hasArbitrageMultiState_two_iff` |
 | `emmWeightUp z_up z_down`, `emmWeightDown z_up z_down` | `centringWeight z_up z_down`, `centringWeight z_down z_up` |
 | `binomial_q_eq_emm`, `binomial_emmWeightDown_eq` | `centringWeight_binomial_up`, `centringWeight_binomial_down` |
-| `itoDrift f' f'' μ σ` | `itoDrift2D 0 f' f'' μ σ` in `Probability.Brownian.Ito.ItoLemma2D` |
-| `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
+| `itoDrift f' f'' μ σ` | Removed. Itô's formula for a process is `HasItoDifferential.comp_scalar`. |
+| `itoDrift_log_gbm`, `gbm_log_volatility` | `BlackScholes.hasItoDifferential_log_pathAssets`: the drift and the noise of the log-price. |
 | `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
 | Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
 
@@ -503,3 +503,27 @@ A market with unit numéraire is the money market at the rate zero. Results that
 | `Market.IsMoneyMarket.of_numeraire_eq_one` | Removed. State the hypothesis as `M.IsMoneyMarket 0`. |
 | `Market.price_europeanCall_of_numeraire_eq_one`, `Market.price_europeanPut_of_numeraire_eq_one` | `Market.price_europeanCall_of_numeraire_exp` and `Market.price_europeanPut_of_numeraire_exp` at `r = 0`; `simpa using` removes the discount factor. |
 | `Market.IsPricingMeasure.integral_asset_pos` | `Market.IsPricingMeasure.integral_asset_pos_of_numeraire_exp` |
+
+### Uniqueness of the pricing measure
+
+The uniqueness of the pricing measure at maturity is proved without a condition on its density, so
+the versions for a square-integrable density are gone.
+
+| Earlier API | Current API |
+|---|---|
+| `Bachelier.trim_eq_of_isPricingMeasure_withDensity` | `Bachelier.trim_eq_of_isPricingMeasure` |
+| `Bachelier.price_europeanCall_of_isPricingMeasure_withDensity` | `Bachelier.price_europeanCall_of_isPricingMeasure` |
+| `BlackScholes.trim_eq_of_isPricingMeasure_withDensity` | `BlackScholes.trim_eq_of_isPricingMeasure` |
+| `BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity` | `BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure` |
+| `BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity` | `BlackScholes.price_europeanCall_of_isPricingMeasure`, with the price written `bsCallFormula`. |
+| Module `Models.BlackScholes.PricingMeasureUnique` | `Models.BlackScholes.GirsanovDriver`: the driver of the Girsanov measure and its Wald density. |
+
+### Geometric Brownian motion
+
+| Earlier API | Current API |
+|---|---|
+| Module `Probability.Brownian.Ito.ItoLemma2D` | `Probability.Brownian.GeometricBrownianMotion`: `gbmValue` and its first derivatives. |
+| `gbm_solves_sde` | `isScalarSDESolution_geometric`, which says that the process solves the equation; `BlackScholes.pathAssets_strong_solution` for the stock. |
+| `hasDerivAt_gbmValue_space_space` | `(hasDerivAt_gbmValue_space S₀ μ σ t x).const_mul σ` |
+| `itoDrift2D` | Removed. Itô's formula for processes is `HasItoDifferential.comp_time_of_isOpen`. |
+| `itoDrift2D_log`, `bsLogReturn_mean_eq_itoDrift` | `BlackScholes.hasItoDifferential_log_pathAssets` and `bsLogReturn_mean`. |
