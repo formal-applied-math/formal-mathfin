@@ -79,7 +79,7 @@ noncomputable def claytonCondInv (θ x y : ℝ) : ℝ :=
   ((y * x ^ (θ + 1)) ^ (-θ / (θ + 1)) + 1 - x ^ (-θ)) ^ (-1 / θ)
 
 /-- The Clayton conditional distribution function of the second coordinate given the first:
-for `x, w > 0`, `G(x, w) = x^{−θ−1} (x^{−θ} + w^{−θ} − 1)^{−1−1/θ}`. -/
+for `θ > 0`, `x ∈ (0, 1)` and `w ∈ (0, 1]`, `G(x, w) = x^{−θ−1} (x^{−θ} + w^{−θ} − 1)^{−1−1/θ}`. -/
 private noncomputable def claytonCondCdf (θ x w : ℝ) : ℝ :=
   x ^ (-θ - 1) * (x ^ (-θ) + w ^ (-θ) - 1) ^ (-1 / θ - 1)
 
@@ -96,8 +96,8 @@ variable {θ : ℝ}
 
 /-! ### Pointwise facts about the conditional functions -/
 
-/-- The base of `claytonCondInv θ x y` is at least `1`: `y ≤ 1` makes the `y`-power at least `1`,
-which dominates the `−x^{−θ}` term. -/
+/-- For `θ > 0`, `0 < x` and `0 < y ≤ 1`, the base is at least `1`: `y ≤ 1` makes the `y`-power at
+least `1`, which dominates the `−x^{−θ}` term. -/
 lemma one_le_claytonCondInv_base (hθ : 0 < θ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
     (hy1 : y ≤ 1) : 1 ≤ (y * x ^ (θ + 1)) ^ (-θ / (θ + 1)) + 1 - x ^ (-θ) := by
   have hθ1 : 0 < θ + 1 := by linarith
@@ -128,8 +128,7 @@ private lemma claytonCondInv_mem_Ioc_one (hθ : 0 < θ) {x y : ℝ} (hx : 0 < x)
   rw [Real.one_rpow] at hle
   exact ⟨Real.rpow_pos_of_pos hb (-1 / θ), hle⟩
 
-/-- `G(x, w) ≤ 1` for `x > 0` and `0 < w ≤ 1`: the conditional distribution function is one at
-`w = 1` and below it otherwise. -/
+/-- For `θ > 0`, `x > 0` and `0 < w ≤ 1`, `G(x, w)` is at most one. -/
 private lemma claytonCondCdf_le_one (hθ : 0 < θ) {x w : ℝ} (hx : 0 < x) (hw : 0 < w)
     (hw1 : w ≤ 1) : claytonCondCdf θ x w ≤ 1 := by
   have hq : (-1 / θ) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by norm_num : (-1 : ℝ) ≤ 0) hθ.le
@@ -223,23 +222,6 @@ private lemma claytonCondInv_le_iff (hθ : 0 < θ) {x y w : ℝ} (hx : 0 < x) (h
 
 /-! ### The conditional function as a derivative, and its zero limit -/
 
-/-- `G(·, w)` is continuous away from the origin. -/
-private lemma continuousOn_claytonCondCdf_fst (hθ : 0 < θ) {w : ℝ} (hw : 0 < w) (hw1 : w ≤ 1) :
-    ContinuousOn (fun x ↦ claytonCondCdf θ x w) (Ioi (0 : ℝ)) := by
-  have h1w : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
-    (by linarith : -(θ : ℝ) ≤ 0)
-  have hpow : ContinuousOn (fun x ↦ x ^ (-θ - 1)) (Ioi (0 : ℝ)) :=
-    continuousOn_id.rpow_const fun x hx ↦ Or.inl (ne_of_gt hx)
-  have hs : ContinuousOn (fun x ↦ x ^ (-θ) + w ^ (-θ) - 1) (Ioi (0 : ℝ)) := by
-    refine ContinuousOn.add (continuousOn_id.rpow_const fun x hx ↦ Or.inl (ne_of_gt hx))
-      continuousOn_const |>.sub continuousOn_const
-  refine hpow.mul (hs.rpow_const fun x hx ↦ Or.inl ?_)
-  have hx : 0 < x := hx
-  have h2x : 0 < x ^ (-θ) + w ^ (-θ) - 1 := by
-    have h3 : 0 < x ^ (-θ) := Real.rpow_pos_of_pos hx (-θ)
-    linarith
-  exact ne_of_gt h2x
-
 /-- For fixed `w ∈ (0, 1]`, `claytonCopulaFun θ · w` has derivative `G(·, w)`: it is a primitive
 of the conditional distribution function. -/
 private lemma hasDerivAt_claytonCopulaFun_fst (hθ : 0 < θ) {w x : ℝ} (hw : 0 < w) (hw1 : w ≤ 1)
@@ -283,36 +265,21 @@ private lemma intervalIntegral_claytonCondCdf (hθ : 0 < θ) {u w : ℝ} (hu : 0
     (hw1 : w ≤ 1) : ∫ x in (0 : ℝ)..u, claytonCondCdf θ x w = claytonCopulaFun θ u w := by
   have hderiv : ∀ x ∈ Ioo (0 : ℝ) u, HasDerivAt (fun z ↦ claytonCopulaFun θ z w)
       (claytonCondCdf θ x w) x := fun x hx ↦ hasDerivAt_claytonCopulaFun_fst hθ hw hw1 hx.1
-  have hcont := continuousOn_claytonCondCdf_fst hθ hw hw1
   have hint : IntervalIntegrable (fun x ↦ claytonCondCdf θ x w) volume (0 : ℝ) u := by
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hu.le]
     have hmeas : AEStronglyMeasurable (fun x ↦ claytonCondCdf θ x w)
-        (volume.restrict (Ioc (0 : ℝ) u)) :=
-      ((hcont.mono Ioc_subset_Ioi_self).aemeasurable measurableSet_Ioc).aestronglyMeasurable
+        (volume.restrict (Ioc (0 : ℝ) u)) := by
+      unfold claytonCondCdf
+      exact Measurable.aestronglyMeasurable (by fun_prop)
     refine IntegrableOn.of_bound (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top) hmeas 1 ?_
     filter_upwards [self_mem_ae_restrict measurableSet_Ioc] with x hx
     have hx : 0 < x := hx.1
     have hle := claytonCondCdf_le_one hθ hx hw hw1
     rw [Real.norm_eq_abs, abs_of_nonneg (claytonCondCdf_nonneg hθ hx hw hw1)]
     exact hle
-  have hb : Tendsto (fun z ↦ claytonCopulaFun θ z w) (𝓝[<] u) (𝓝 (claytonCopulaFun θ u w)) := by
-    have h1w : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
-      (by linarith : -(θ : ℝ) ≤ 0)
-    have hne : (u ^ (-θ) + w ^ (-θ) - 1) ≠ 0 := by
-      have h3 : 0 < u ^ (-θ) + w ^ (-θ) - 1 := by
-        linarith [Real.rpow_pos_of_pos hu (-θ), h1w]
-      exact ne_of_gt h3
-    have h1 : ContinuousAt (fun z ↦ z ^ (-θ)) u :=
-      Real.continuousAt_rpow_const u (-θ) (Or.inl hu.ne')
-    have h2 : Tendsto (fun z ↦ z ^ (-θ) + w ^ (-θ) - 1) (𝓝[<] u)
-        (𝓝 (u ^ (-θ) + w ^ (-θ) - 1)) :=
-      (by
-        have h2' : Tendsto (fun z ↦ z ^ (-θ) + w ^ (-θ) - 1) (𝓝 u)
-            (𝓝 (u ^ (-θ) + w ^ (-θ) - 1)) := by
-          simpa using (h1.add continuousAt_const).tendsto.sub_const 1
-        exact h2'.mono_left (nhdsWithin_le_nhds (s := Iio u)))
-    exact (Real.continuousAt_rpow_const (u ^ (-θ) + w ^ (-θ) - 1) (-1 / θ)
-      (Or.inl hne)).tendsto.comp h2
+  have hb : Tendsto (fun z ↦ claytonCopulaFun θ z w) (𝓝[<] u) (𝓝 (claytonCopulaFun θ u w)) :=
+    (hasDerivAt_claytonCopulaFun_fst hθ hw hw1 hu).continuousAt.tendsto.mono_left
+      nhdsWithin_le_nhds
   have hres := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hu hderiv hint
     (tendsto_claytonCopulaFun_fst_zero hθ hw hw1) hb
   rwa [sub_zero] at hres
@@ -326,51 +293,24 @@ lemma ae_mem_Ioo_prod_uniformIoo :
   rw [Measure.prod_restrict]
   exact ae_restrict_mem (measurableSet_Ioo.prod measurableSet_Ioo)
 
-/-- The inverse conditional map of the Clayton copula is measurable against the product of two
+/-- The pair map `(x, y) ↦ ![x, t(x, y)]` is almost everywhere measurable for the product of two
 uniform laws on `(0, 1)`. -/
-private lemma aemeasurable_claytonMap (hθ : 0 < θ) :
+private lemma aemeasurable_claytonMap :
     AEMeasurable (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2])
       ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))) := by
-  have hs : MeasurableSet (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) :=
-    measurableSet_Ioo.prod measurableSet_Ioo
-  have hcont : ContinuousOn (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2])
-      (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) := by
-    have hb1 : ∀ p ∈ Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1,
-        1 ≤ (p.2 * p.1 ^ (θ + 1)) ^ (-θ / (θ + 1)) + 1 - p.1 ^ (-θ) := fun p hp ↦
-      one_le_claytonCondInv_base hθ hp.1.1 hp.2.1 hp.2.2.le
-    have hprod : ContinuousOn (fun p : ℝ × ℝ ↦ p.2 * p.1 ^ (θ + 1))
-        (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) :=
-      continuousOn_snd.mul (continuousOn_fst.rpow_const fun p hp ↦
-        Or.inl (ne_of_gt hp.1.1))
-    have hbase : ContinuousOn (fun p : ℝ × ℝ ↦ (p.2 * p.1 ^ (θ + 1)) ^ (-θ / (θ + 1)) + 1
-        - p.1 ^ (-θ)) (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1) := by
-      refine (hprod.rpow_const fun p hp ↦ Or.inl (ne_of_gt ?_)).add continuousOn_const
-        |>.sub (ContinuousOn.rpow_const continuousOn_fst fun p hp ↦
-          Or.inl (ne_of_gt hp.1.1))
-      have hp1 : 0 < p.1 := hp.1.1
-      have hp2 : 0 < p.2 := hp.2.1
-      have hpos : 0 < p.2 * p.1 ^ (θ + 1) :=
-        mul_pos hp2 (Real.rpow_pos_of_pos hp1 (θ + 1))
-      linarith
-    refine continuousOn_pi' fun i ↦ ?_
-    fin_cases i
-    · exact continuousOn_fst
-    · exact hbase.rpow_const fun p hp ↦
-        Or.inl (ne_of_gt (lt_of_lt_of_le zero_lt_one (hb1 p hp)))
-  have h : AEMeasurable (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2])
-      ((Measure.prod volume volume).restrict (Ioo (0 : ℝ) 1 ×ˢ Ioo (0 : ℝ) 1)) :=
-    ContinuousOn.aemeasurable hcont hs
-  rw [← Measure.prod_restrict (Ioo (0 : ℝ) 1) (Ioo (0 : ℝ) 1)] at h
-  exact h
+  refine Measurable.aemeasurable ?_
+  unfold claytonCondInv
+  refine measurable_pi_iff.2 fun i ↦ ?_
+  fin_cases i <;> dsimp <;> fun_prop
 
 /-! ### The rectangle mass -/
 
-/-- `C_θ(1, w) = w` for `w > 0`: the first coordinate is at its upper end. -/
-private lemma claytonCopulaFun_one_left (hθ : 0 < θ) {t : ℝ} (ht : 0 < t) :
-    claytonCopulaFun θ 1 t = t := by
+/-- `C_θ(1, w) = w` for `θ > 0` and `w > 0`: the first coordinate is at its upper end. -/
+private lemma claytonCopulaFun_one_left (hθ : 0 < θ) {w : ℝ} (hw : 0 < w) :
+    claytonCopulaFun θ 1 w = w := by
   rw [claytonCopulaFun, Real.one_rpow,
-    show ((1 : ℝ) + t ^ (-θ) - 1) = t ^ (-θ) from by ring,
-    ← Real.rpow_mul ht.le (-θ) (-1 / θ), show (-θ) * (-1 / θ) = 1 from by field_simp,
+    show ((1 : ℝ) + w ^ (-θ) - 1) = w ^ (-θ) from by ring,
+    ← Real.rpow_mul hw.le (-θ) (-1 / θ), show (-θ) * (-1 / θ) = 1 from by field_simp,
     Real.rpow_one]
 
 /-- The rectangle mass: for `θ > 0`, `0 < u ≤ 1` and `0 < w ≤ 1`, the pair of independent
@@ -381,15 +321,13 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
     (hw : 0 < w) (hw1 : w ≤ 1) :
     ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))).real
       {p : ℝ × ℝ | p.1 ≤ u ∧ claytonCondInv θ p.1 p.2 ≤ w} = claytonCopulaFun θ u w := by
-  have hGae : AEMeasurable (fun x ↦ claytonCondCdf θ x w)
-      (volume.restrict (Ioo (0 : ℝ) 1)) :=
-    ContinuousOn.aemeasurable ((continuousOn_claytonCondCdf_fst hθ hw hw1).mono
-      fun x hx ↦ hx.1) measurableSet_Ioo
-  obtain ⟨G, hGm, hGeq⟩ := id hGae
+  have hGm : Measurable (fun x ↦ claytonCondCdf θ x w) := by
+    unfold claytonCondCdf
+    fun_prop
   have hint₀ : Integrable ((Iic u).indicator (fun x ↦ claytonCondCdf θ x w))
       (volume.restrict (Ioo (0 : ℝ) 1)) := by
     refine IntegrableOn.of_bound (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_lt_top)
-      ((hGae.indicator measurableSet_Iic).aestronglyMeasurable) 1 ?_
+      ((hGm.indicator measurableSet_Iic).aestronglyMeasurable) 1 ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hxmem
     by_cases hxu : x ∈ Iic u
     · rw [Set.indicator_of_mem hxu, Real.norm_eq_abs,
@@ -419,7 +357,8 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
     have h1w' : 1 ≤ w ^ (-θ) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hw hw1
       (by linarith : -(θ : ℝ) ≤ 0)
     linarith [Real.rpow_pos_of_pos hu (-θ)]
-  set S : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 ∈ Iic u ∧ p.2 ∈ Iic (G p.1) ∩ Ioo (0 : ℝ) 1} with hSdef
+  set S : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.1 ∈ Iic u ∧
+    p.2 ∈ Iic (claytonCondCdf θ p.1 w) ∩ Ioo (0 : ℝ) 1} with hSdef
   have hSm : MeasurableSet S := by
     rw [hSdef]
     exact (measurable_fst measurableSet_Iic).inter
@@ -427,17 +366,14 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
         (measurable_snd measurableSet_Ioo))
   have hcongr : {p : ℝ × ℝ | p.1 ≤ u ∧ claytonCondInv θ p.1 p.2 ≤ w}
       =ᵐ[(volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))] S := by
-    filter_upwards [ae_mem_Ioo_prod_uniformIoo,
-      Measure.quasiMeasurePreserving_fst.ae hGeq] with p hpSq hpG
+    filter_upwards [ae_mem_Ioo_prod_uniformIoo] with p hpSq
     have hx : p.1 ∈ Ioo (0 : ℝ) 1 := hpSq.1
     have hy : p.2 ∈ Ioo (0 : ℝ) 1 := hpSq.2
     constructor
     · rintro ⟨hle, hcdf⟩
       refine ⟨hle, ?_, hy⟩
-      rw [← hpG]
       exact (claytonCondInv_le_iff hθ hx.1 hy.1 hy.2.le hw hw1).1 hcdf
     · rintro ⟨hle, hsub, -⟩
-      rw [← hpG] at hsub
       refine ⟨hle, ?_⟩
       exact (claytonCondInv_le_iff hθ hx.1 hy.1 hy.2.le hw hw1).2 hsub
   have hnuS : ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))) S
@@ -446,19 +382,19 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
     have hxc : ∀ x : ℝ, (∫⁻ y : ℝ, S.indicator 1 (x, y)
         ∂(volume.restrict (Ioo (0 : ℝ) 1)))
         = (Iic u).indicator (fun x ↦ (volume.restrict (Ioo (0 : ℝ) 1))
-          (Iic (G x) ∩ Ioo (0 : ℝ) 1)) x := by
+          (Iic (claytonCondCdf θ x w) ∩ Ioo (0 : ℝ) 1)) x := by
       intro x
       by_cases hxu : x ∈ Iic u
       · have hxeq : ∀ y : ℝ,
             S.indicator (1 : ℝ × ℝ → ENNReal) (x, y)
-              = (Iic (G x) ∩ Ioo (0 : ℝ) 1).indicator (1 : ℝ → ENNReal) y := by
+              = (Iic (claytonCondCdf θ x w) ∩ Ioo (0 : ℝ) 1).indicator (1 : ℝ → ENNReal) y := by
           intro y
           by_cases hyG : (x, y) ∈ S
           · rw [Set.indicator_of_mem hyG]
             obtain ⟨-, hxy2⟩ := hyG
             rw [Set.indicator_of_mem hxy2]
             simp
-          · have hnot : ¬ (y ∈ Iic (G x) ∩ Ioo (0 : ℝ) 1) := fun hy ↦ hyG ⟨hxu, hy⟩
+          · have hnot : ¬ (y ∈ Iic (claytonCondCdf θ x w) ∩ Ioo (0 : ℝ) 1) := fun hy ↦ hyG ⟨hxu, hy⟩
             rw [Set.indicator_of_notMem hyG, Set.indicator_of_notMem hnot]
         rw [lintegral_congr hxeq, lintegral_indicator_one
           (measurableSet_Iic.inter measurableSet_Ioo), Set.indicator_of_mem hxu]
@@ -470,11 +406,11 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
         simp [Set.indicator_of_notMem hxu]
     have hae : ∀ᵐ x : ℝ ∂(volume.restrict (Ioo (0 : ℝ) 1)),
         (Iic u).indicator (fun x ↦ (volume.restrict (Ioo (0 : ℝ) 1))
-            (Iic (G x) ∩ Ioo (0 : ℝ) 1)) x
+            (Iic (claytonCondCdf θ x w) ∩ Ioo (0 : ℝ) 1)) x
           = ENNReal.ofReal ((Iic u).indicator (fun x ↦ claytonCondCdf θ x w) x) := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioo, hGeq] with x hxmem hGx
+      filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hxmem
       by_cases hxu : x ∈ Iic u
-      · rw [Set.indicator_of_mem hxu, Set.indicator_of_mem hxu, ← hGx]
+      · rw [Set.indicator_of_mem hxu, Set.indicator_of_mem hxu]
         rw [Measure.restrict_apply (measurableSet_Iic.inter measurableSet_Ioo)]
         rw [show ((Iic (claytonCondCdf θ x w) ∩ Ioo (0 : ℝ) 1) ∩ Ioo (0 : ℝ) 1)
             = Iic (claytonCondCdf θ x w) ∩ Ioo (0 : ℝ) 1 from by
@@ -494,10 +430,10 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
 /-! ### The margins -/
 
 /-- The first margin of the constructed law is the uniform law on `(0, 1)`. -/
-private lemma claytonCopula_map_eval_zero (hθ : 0 < θ) :
+private lemma claytonCopula_map_eval_zero :
     (claytonCopula θ).map (fun v ↦ v 0) = volume.restrict (Ioo (0 : ℝ) 1) := by
   rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 0).aemeasurable
-    (aemeasurable_claytonMap hθ)]
+    aemeasurable_claytonMap]
   have hcomp : ((fun v : Fin 2 → ℝ ↦ v 0) ∘
       fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) = Prod.fst := by
     funext p
@@ -511,13 +447,13 @@ private lemma claytonCopula_map_eval_one (hθ : 0 < θ) :
     (claytonCopula θ).map (fun v ↦ v 1) = volume.restrict (Ioo (0 : ℝ) 1) := by
   have hprob1 : IsProbabilityMeasure ((claytonCopula θ).map (fun v ↦ v 1)) := by
     rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 1).aemeasurable
-      (aemeasurable_claytonMap hθ)]
+      aemeasurable_claytonMap]
     infer_instance
   refine Measure.ext_of_Iic _ _ fun t ↦ ?_
   rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 1).aemeasurable
-    (aemeasurable_claytonMap hθ)]
+    aemeasurable_claytonMap]
   rw [Measure.map_apply_of_aemeasurable
-    ((measurable_pi_apply 1).comp_aemeasurable (aemeasurable_claytonMap hθ)) measurableSet_Iic]
+    ((measurable_pi_apply 1).comp_aemeasurable aemeasurable_claytonMap) measurableSet_Iic]
   rw [show ((fun v : Fin 2 → ℝ ↦ v 1) ∘
       fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) ⁻¹' Iic t
       = {p : ℝ × ℝ | claytonCondInv θ p.1 p.2 ≤ t} from (by
@@ -568,7 +504,7 @@ theorem isCopula_claytonCopula (hθ : 0 < θ) : IsCopula (claytonCopula θ) wher
         fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]))
   map_eval i := by
     fin_cases i
-    · exact claytonCopula_map_eval_zero hθ
+    · exact claytonCopula_map_eval_zero
     · exact claytonCopula_map_eval_one hθ
 
 /-- **The Clayton copula function is the distribution function of a copula**: for `θ > 0` the
@@ -578,7 +514,7 @@ instead of the copula value `0` (`claytonCopulaFun_zero_coord`), so no agreement
 closed square. -/
 theorem claytonCopula_real_Iic (hθ : 0 < θ) (u : Fin 2 → ℝ) (hu : ∀ i, u i ∈ Ioc (0 : ℝ) 1) :
     (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1) := by
-  rw [claytonCopula, map_measureReal_apply_of_aemeasurable (aemeasurable_claytonMap hθ)
+  rw [claytonCopula, map_measureReal_apply_of_aemeasurable aemeasurable_claytonMap
     measurableSet_Iic, measureReal_def,
     show (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) ⁻¹' Iic u
       = {p : ℝ × ℝ | p.1 ≤ u 0 ∧ claytonCondInv θ p.1 p.2 ≤ u 1} from by

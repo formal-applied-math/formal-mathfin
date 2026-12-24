@@ -9163,8 +9163,8 @@
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-25",
       "elapsed_s": 1.9,
-      "input_hash": "d67f7778584489820f598cfc19746f31215c3e28bdd5f50a85fa77fb607a2583",
-      "verified_at_commit": "bd4d14e79"
+      "input_hash": "12348019ee9cf7388307065001d9a07e1025e2b3d16913150dad83b3e9b84a2a",
+      "verified_at_commit": "d7243a37f"
     },
     "qrm-clayton-tail-dependence": {
       "benchmark_file": "quantitative_risk_management.json",
