@@ -36,7 +36,7 @@ ratio `2 ∂_T C / ∂²_K C`.
 * `surface_variance_band`: the derivative in maturity and its two bounds.
 * `smeared_calls_monotone`: `t ↦ ∫ ψ C(t, ·)` is nondecreasing on `(0, 2)`.
 
-The library supplies Itô's formula identified with the Itô integral, `Dupire.dupire_weak`,
+The library supplies the chain rule for Itô differentials, `Dupire.dupire_weak`,
 `Dupire.breedenLitzenberger_weak` and the Doob–Dynkin coefficient function.
 
 ## References
@@ -54,7 +54,7 @@ Dupire formula, local volatility, volatility uncertainty band, call surface, MSC
 namespace MathFinLib.Examples.LocalVolBand
 
 open MeasureTheory ProbabilityTheory MathFinLib.Dupire MathFinLib.GyongyMimicry
-  MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessGeneral
+  MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessGeneral MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ContDiff
 
 /-- The normal volatility `15 + 10 cos B_t`. -/
@@ -128,45 +128,56 @@ theorem ito_adapted (t : ℝ≥0) :
       correction_continuous abs_correction_le (min t 2)).mono
         ((natFiltration measurable_brownian).mono (min_le_left t 2)))
 
-/-- **Itô's formula identifies the path functional with the Itô integral** at every horizon. -/
-theorem ito_ae_eq_integral (t : ℝ≥0) :
+/-- **Itô's formula identifies the path functional with the Itô integral** up to any horizon
+`T`. -/
+theorem ito_ae_eq_integral {t T : ℝ≥0} (ht : t ≤ T) :
     (fun w ↦ (15 * brownian t w + 10 * Real.sin (brownian t w))
         - (15 * brownian 0 w + 10 * Real.sin (brownian 0 w))
         + AdaptedDrift.driftPath correction t w)
-      =ᵐ[gaussianLimit] (itoIntegralCLM isBrownianReal_brownian.toIsPreBrownianReal t
+      =ᵐ[gaussianLimit] (itoProcessCLM isBrownianReal_brownian.toIsPreBrownianReal T t
           measurable_brownian
-          (processToLp t measurable_brownian vol_adapted vol_continuous abs_vol_le) :
+          (processToLp T measurable_brownian vol_adapted vol_continuous abs_vol_le) :
             (ℝ≥0 → ℝ) → ℝ) := by
-  obtain ⟨g, hg, hito⟩ := ito_formula_L2_bddDeriv
-    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian continuous_brownian t
-    (f := fun x ↦ 15 * x + 10 * Real.sin x) (f' := fun x ↦ 15 + 10 * Real.cos x)
-    (f'' := fun x ↦ -(10 * Real.sin x)) (f''' := fun x ↦ -(10 * Real.cos x))
-    (fun x ↦ by
-      simpa using ((hasDerivAt_id x).const_mul 15).fun_add ((Real.hasDerivAt_sin x).const_mul 10))
-    (fun x ↦ by simpa using ((Real.hasDerivAt_cos x).const_mul 10).const_add 15)
-    (fun x ↦ ((Real.hasDerivAt_sin x).const_mul 10).neg)
-    (C1 := 25) (fun x ↦ by
-      rw [abs_le]
-      constructor <;> linarith [Real.neg_one_le_cos x, Real.cos_le_one x])
-    (C2 := 10) (fun x ↦ by
-      rw [abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
-      linarith [Real.abs_sin_le_one x])
-    (C3 := 10) (fun x ↦ by
-      rw [abs_neg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10)]
-      linarith [Real.abs_cos_le_one x])
-  have hgvol : g = processToLp t measurable_brownian vol_adapted vol_continuous abs_vol_le :=
-    Lp.ext <| hg.trans
-      (processToLp_coeFn t measurable_brownian vol_adapted vol_continuous abs_vol_le).symm
-  rw [hgvol] at hito
-  filter_upwards [hito] with w hw
-  have hdrift : (1 / 2) * ∫ s in Set.Ioc 0 t, -(10 * Real.sin (brownian s w))
-        ∂ItoIntegralL2.timeMeasure = -AdaptedDrift.driftPath correction t w := by
-    rw [AdaptedDrift.driftPath, ← integral_const_mul, ← integral_neg]
-    refine integral_congr_ae (.of_forall fun s ↦ ?_)
-    simp only [correction]
+  have hW := isBrownianReal_brownian.toIsPreBrownianReal.isFilteredPreBrownian_natFiltration
+    measurable_brownian
+  have hB := (IsBrownianFamily.singleton hW).nullAugmentation (μ := gaussianLimit)
+  have hBc : ∀ (_ : Unit) w, Continuous fun t ↦ brownian t w := fun _ ↦ continuous_brownian
+  have hF : ContDiff ℝ 2 fun x : ℝ ↦ 15 * x + 10 * Real.sin x := by fun_prop
+  have hF' : deriv (fun x : ℝ ↦ 15 * x + 10 * Real.sin x) = fun x ↦ 15 + 10 * Real.cos x :=
+    funext fun x ↦ (by simpa using ((hasDerivAt_id x).const_mul 15).fun_add
+      ((Real.hasDerivAt_sin x).const_mul 10) : HasDerivAt _ _ x).deriv
+  have hF'' : deriv (fun x : ℝ ↦ 15 + 10 * Real.cos x) = fun x ↦ -(10 * Real.sin x) :=
+    funext fun x ↦ (by simpa using ((Real.hasDerivAt_cos x).const_mul 10).const_add 15 :
+      HasDerivAt _ _ x).deriv
+  have hBd : HasItoDifferential hB T brownian (fun _ _ ↦ 0) fun _ _ _ ↦ 1 :=
+    (HasItoDifferential.drift_add_brownian hB hBc T 0 fun _ ↦ 1).congr
+      (ae_of_all _ fun w t _ ↦ by simp) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+  have hA : HasItoDifferential hB T
+      (fun t w ↦ -(15 * brownian 0 w + 10 * Real.sin (brownian 0 w))
+        + AdaptedDrift.driftPath correction t w) correction fun _ _ _ ↦ 0 :=
+    HasItoDifferential.of_driftPath hB hBc
+      ((hF.continuous.comp_stronglyMeasurable (hB.adapted () 0)).neg.measurable)
+      (.of_continuousOn (StronglyAdapted.isStronglyPredictable_of_leftContinuous
+        (fun s ↦ (correction_adapted s).mono le_sup_left)
+        fun w _ ↦ (correction_continuous w).continuousWithinAt)
+        fun w ↦ (correction_continuous w).continuousOn)
+      (ae_of_all _ fun _ _ _ ↦ rfl)
+  have h : HasItoDifferential hB T
+      (fun t w ↦ (15 * brownian t w + 10 * Real.sin (brownian t w))
+        - (15 * brownian 0 w + 10 * Real.sin (brownian 0 w))
+        + AdaptedDrift.driftPath correction t w) (fun _ _ ↦ 0) fun _ ↦ vol := by
+    refine ((hBd.comp_scalar hBc le_sup_right isOpen_univ hF.contDiffOn
+      (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _)).add hA hBc).congr
+      (ae_of_all _ fun _ _ _ ↦ by ring) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ ?_)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp [hF', vol]
+    simp only [hF', hF'', correction, Finset.univ_unique, Finset.sum_singleton]
     ring
-  rw [hw, hdrift]
-  ring
+  refine (h.ae_eq_add_itoProcessCLM hW continuous_brownian
+    (by convert! measurable_const (a := (0 : ℝ)) using 1; simp [AdaptedDrift.driftPath]; rfl)
+    (memLp_uncurry_of_bdd_adapted_cont T measurable_brownian vol_adapted vol_continuous
+      abs_vol_le) ht).trans (.of_eq (funext fun w ↦ ?_))
+  simp [AdaptedDrift.driftPath, processToLp]
 
 /-- **The index is a bounded-volatility Itô process**: `ito` is adapted and at each time equals the
 Itô integral of `vol` with horizon `2`. -/
@@ -178,16 +189,14 @@ theorem index_itoDrift :
   bdd := abs_vol_le
   adaptedM := ito_adapted
   ae_eq t := by
-    refine (ito_ae_eq_integral (min t 2)).trans (.of_eq ?_)
-    congr 1
+    refine (ito_ae_eq_integral (min_le_right t 2)).trans (.of_eq ?_)
     rcases le_total t 2 with h | h
-    · rw [min_eq_left h, ← itoProcessCLM_terminal_eq
-        isBrownianReal_brownian.toIsPreBrownianReal t measurable_brownian,
-        itoProcessCLM_consist isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian
-          le_rfl h vol_adapted vol_continuous abs_vol_le]
+    · rw [min_eq_left h]
     · rw [min_eq_right h,
         itoProcessCLM_eq_terminal_of_ge isBrownianReal_brownian.toIsPreBrownianReal
-          measurable_brownian h]
+          measurable_brownian h,
+        itoProcessCLM_eq_terminal_of_ge isBrownianReal_brownian.toIsPreBrownianReal
+          measurable_brownian le_rfl]
 
 theorem integrable_index (t : ℝ≥0) : Integrable (index t) gaussianLimit :=
   (integrable_const 100).add

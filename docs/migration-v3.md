@@ -186,6 +186,13 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 | `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
 | `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
 
+### Itô's formula for a function on the plane
+
+| Earlier API | Current API |
+|---|---|
+| `BlackScholes.AmericanPut.Stopping.plane_ito_localMartingale` with `hW : IsPreBrownianReal W P` and `hmeas` | Same name, for a Brownian motion of any filtration `ℱ` (`hW : IsFilteredPreBrownian W ℱ P`), with the local martingale on `ℱ` with the null sets added. Pass `hW.isFilteredPreBrownian_natFiltration hmeas` for the earlier statement. |
+| `planeGenerator_continuous` in `Stopping.Localization.PlaneDynkin` | The same name in `Stopping.Verification.PlaneIto`. |
+
 ### One stochastic calculus
 
 The Itô integral of a locally bounded integrand against Brownian motion is proved to be the integral
