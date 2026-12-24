@@ -43,7 +43,10 @@ duality carries the backward equation to the weak forward equation
 
 The pointwise equation is for a point start. From an initial law the equation is the weak one,
 against `C²` test functions bounded with their two derivatives, and the law needs a finite first
-moment because `Lf` grows linearly. Uniqueness of the solution is not proved.
+moment because `Lf` grows linearly. The mixture is a definition: for a point start its pairing
+with a continuous `f` is `𝔼[f(X_t)]` by `ouSemigroup_eq_expectation_of_hasLaw`, but that it is the
+law of a solution started from a general `μ` is not proved. Uniqueness for the forward equation is
+not proved either.
 
 ## References
 

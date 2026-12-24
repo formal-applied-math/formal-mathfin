@@ -28,6 +28,7 @@ statements below assume `0 < κ`, `0 < t` and, through the variance, `σ ≠ 0`.
 
 ## Main results
 
+* `hasDerivAt_ouVar`: the variance moves at `σ²e^{-2κt}`.
 * `hasDerivAt_ouSemigroup_id`, `hasDerivAt_ouSemigroup_sq`: differential equations for the
   first two moments; their closed forms are `ouSemigroup_id_eq` and `ouSemigroup_sq_eq` in
   `OUSemigroup.lean`.
