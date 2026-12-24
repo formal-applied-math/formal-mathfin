@@ -744,7 +744,7 @@ theorem exp_driftPath (hB : IsBrownianFamily B ℱ μ) {ρ : ℝ≥0 → Ω → 
 theorem exp_mul (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (r : ℝ) :
     HasItoDifferential hB T (fun t _ ↦ Real.exp (r * t)) (fun s _ ↦ r * Real.exp (r * s))
       fun _ _ _ ↦ 0 := by
-  simpa only [driftPath_const, mul_comm _ r] using
+  simpa only [AdaptedDrift.driftPath_const, mul_comm _ r] using
     exp_driftPath hBc h0 hB (PredictableMemLp.const (T := T) r)
 
 /-- **Itô's product rule.** `d(XY) = (X b + Y a + ∑ⱼ σⱼ τⱼ) dt + ∑ⱼ (X τⱼ + Y σⱼ) dBʲ`. -/
