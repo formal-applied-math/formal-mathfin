@@ -201,6 +201,13 @@ together with `ItoLocalMartingale.nullAugmentation`. The earlier names below are
 | `bounded_supermartingale_completion` | `supermartingale_completion`, with no bound on the process |
 | `brownian_isPreBrownianReal_completed` | `IsFilteredPreBrownian.completion` in the namespace `ProbabilityTheory`, for every filtered pre-Brownian motion. `brownian_completed_filtered` is its case for `brownian`. |
 
+### Itô's formula for a function on the plane
+
+| Earlier API | Current API |
+|---|---|
+| `BlackScholes.AmericanPut.Stopping.plane_ito_localMartingale` with `hW : IsPreBrownianReal W P` and `hmeas` | Same name, for a Brownian motion of any filtration `ℱ` (`hW : IsFilteredPreBrownian W ℱ P`), with the local martingale on `ℱ` with the null sets added. Pass `hW.isFilteredPreBrownian_natFiltration hmeas` for the earlier statement. |
+| `planeGenerator_continuous` in `Stopping.Localization.PlaneDynkin` | The same name in `Stopping.Verification.PlaneIto`. |
+
 ### One stochastic calculus
 
 The Itô integral of a locally bounded integrand against Brownian motion is proved to be the integral

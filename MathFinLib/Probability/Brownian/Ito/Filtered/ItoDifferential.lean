@@ -50,7 +50,8 @@ derivative in time.
 * `HasItoDifferential.mul_sub_min`: the gain of a position that is opened at a date.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
-* `HasItoDifferential.drift_add_brownian`: Brownian motion with drift.
+* `HasItoDifferential.drift_add_brownian`, `HasItoDifferential.single_brownian`: Brownian motion
+  with drift, and one Brownian motion.
 * `HasItoDifferential.exp_driftPath`: the exponential of a time integral, a bank account.
 * `HasItoDifferential.unique`: uniqueness of the coefficients.
 * `HasItoDifferential.ae_forall_eq`: the equation, with any versions of the coefficients.
@@ -414,6 +415,15 @@ theorem drift_add_brownian (hB : IsBrownianFamily B ℱ μ)
       rw [h2 j t ht, h3 j t ht, mul_sub]
     rw [AdaptedDrift.driftPath_const, Finset.sum_congr rfl fun j _ ↦ h4 j, Finset.sum_sub_distrib]
     ring
+
+/-- **One Brownian motion is an Itô process** with no drift and the volatility `1`. -/
+theorem single_brownian [Unique J] (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0) :
+    HasItoDifferential hB T (B default) (fun _ _ ↦ 0) fun _ _ _ ↦ 1 :=
+  (drift_add_brownian hB hBc T 0 fun _ ↦ 1).congr
+    (ae_of_all _ fun _ _ _ ↦ by simp only [Fintype.sum_unique, zero_mul, zero_add, one_mul])
+    (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
 
 /-- A process with an Itô differential has an adapted version with every path continuous. -/
 theorem exists_version (h : HasItoDifferential hB T X a σ)

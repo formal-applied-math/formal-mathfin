@@ -97,6 +97,6 @@ theorem local_price_ito {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   obtain ⟨G,hG,hcompact,heq,hzero⟩ :=
       brownianPriceKernel_localization_zero_drift (K := K) hp hσ ht hx
   exact ⟨G,hG,hcompact,heq,hzero,
-    plane_ito_localMartingale hW hmeas hpaths hG⟩
+    plane_ito_localMartingale (hW.isFilteredPreBrownian_natFiltration hmeas) hpaths hG⟩
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping
