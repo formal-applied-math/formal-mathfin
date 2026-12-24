@@ -516,6 +516,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralCr
 public import MathFinLib.Probability.Analysis.MeasurableSubspaceField
 public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed
 public import MathFinLib.Probability.Martingales.Semimartingale.SigmaMartingale
+public import MathFinLib.Probability.Martingales.Semimartingale.MartingaleGains
 -- integrators are semimartingales (Bichteler-Dellacherie), quasimartingales (Rao)
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalSemimartingale
 public import MathFinLib.Probability.Martingales.Semimartingale.BoundedInProbability
