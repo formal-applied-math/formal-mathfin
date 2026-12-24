@@ -1757,6 +1757,7 @@ public import MathFinLib.Probability.Analysis.SemianalyticIntegral
 public import MathFinLib.Probability.Laws.Entropy.Bounds
 public import MathFinLib.Probability.Laws.Entropy.Projection
 public import MathFinLib.Probability.Laws.Entropy.MomentConstraints
+public import MathFinLib.Probability.Laws.Entropy.LogDensityClosure
 
 -- families of laws, optional sections, robust Snell envelopes, robust American prices
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
