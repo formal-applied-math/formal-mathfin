@@ -101,6 +101,25 @@ infinite there. For the average of expected shortfall and entropic risk, which c
 scenarios, the convex representation gives stress laws with finite deductions that come as close to
 the capital of the default loss as required.
 
+## The ruin probability, exactly and asymptotically
+
+Lundberg's inequality now has its exact companions for Poisson arrivals (#1002).
+[`PollaczekKhinchine`](../MathFinLib/Insurance/PollaczekKhinchine.lean) gives
+`1 − ψ(u) = (1 − ρ) Σₙ ρⁿ B₀*ⁿ([0, u])` with `ρ = λμ/c < 1` and `B₀` the equilibrium law of the
+claims, the equation of `ψ`, and its uniqueness among solutions bounded on bounded intervals.
+[`CramerAsymptotics`](../MathFinLib/Insurance/CramerAsymptotics.lean) gives
+`e^{Ru} ψ(u) → (c − λμ)/(λE[Xe^{RX}] − c)` at an adjustment coefficient `R`. Entries
+`mf-pollaczek-khinchine-ruin` and `mf-cramer-ruin-asymptotics` are `full`.
+
+The limit rests on the key renewal theorem for a law with a density
+([`KeyRenewal`](../MathFinLib/Probability/Laws/KeyRenewal.lean), entry `mf-key-renewal-density`,
+`full`). It takes `z` measurable, bounded, integrable and tending to zero, which every Borel
+measurable directly Riemann integrable function is; that implication is not formalized.
+Nonarithmetic laws without a density are not covered. The [exponential-claims
+example](../MathFinLibExamples/Applications/ExponentialClaimsRuin.lean) finds
+`ψ(u) = ρ e^{−(β − λ/c)u}`, sums the geometric series of exponential variables and shows that
+Cramér's approximation is then exact.
+
 ## Remaining reduced cores
 
 Each row names the conclusion that is still missing. Related proofs in the library can
@@ -488,7 +507,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 Two `full` entries, `mf-contract-bond-yield-convexity-adjustment` and
 `mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`. The
-corpus goes from 1548 to 1550 entries, of which 1511 are `full` (1509 before).
+corpus goes from 1551 to 1553 entries, of which 1514 are `full` (1512 before).
 
 - The yield per period `discYield n x = x^(-1/n) - 1` is convex in the price of the bond, so the
   yield at the forward price is at most the mean yield under the `T₀`-forward measure
