@@ -9,7 +9,7 @@
   "latexEnv": "definition",
   "label": "def:local-martingale",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/.lake/packages/BrownianMotion/BrownianMotion/StochasticIntegral/LocalMartingale.lean"},
+  "/var/home/yangye/devv/study/study-mathlib/mathfin/.lake/packages/BrownianMotion/BrownianMotion/StochasticIntegral/LocalMartingale.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -955,7 +955,7 @@
   "latexEnv": "definition",
   "label": "def:brownian-motion",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/.lake/packages/mathlib/Mathlib/Probability/BrownianMotion/Basic.lean"},
+  "/var/home/yangye/devv/study/study-mathlib/mathfin/.lake/packages/mathlib/Mathlib/Probability/BrownianMotion/Basic.lean"},
  {"uses": ["thm:compound-poisson-wald"],
   "title": "Cramér–Lundberg claims",
   "text":
@@ -3913,18 +3913,6 @@
   "label": "thm:hjm-drift-condition",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMDiscountedBond.lean"},
- {"uses": [],
-  "title": "The two exponential-moment indices of a law in a scale",
-  "text":
-  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
-  "name": "MathFinLib.expMomentIndex",
-  "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
-  "line": 134,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:exp-moment-index",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/Indices.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -4007,6 +3995,18 @@
   "label": "thm:cone-separation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Duality/ConvexDuality.lean"},
+ {"uses": [],
+  "title": "The two exponential-moment indices of a law in a scale",
+  "text":
+  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
+  "name": "MathFinLib.expMomentIndex",
+  "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
+  "line": 135,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:exp-moment-index",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/Indices.lean"},
  {"uses": ["def:emm", "thm:martingale-transform"],
   "title": "Dalang–Morton–Willinger for several assets",
   "text":
@@ -8651,18 +8651,6 @@
   "label": "thm:general-attainable-claim",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/GeneralAttainability.lean"},
- {"uses": ["def:market"],
-  "title": "The market of a value revealed at a random time",
-  "text":
-  "The market with one asset, worth $e^{rt}D$ from a random time $\\theta$ on and\n  quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at\n  $t$, the measurable events that contain $\\{t < \\theta\\}$ or miss it (`Market.revealed`,\n  `Market.revealedFiltration`). Its pricing measures are the subject of\n  `thm:revealed-market`.",
-  "name": "MathFinLib.Market.revealed",
-  "module": "MathFinLib.Pricing.RevealedMarket",
-  "line": 379,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:revealed",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RevealedMarket.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",
@@ -8678,6 +8666,18 @@
   "label": "def:zakai-equation-singular-control",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/ZakaiEquation.lean"},
+ {"uses": ["def:market"],
+  "title": "The market of a value revealed at a random time",
+  "text":
+  "The market with one asset, worth $e^{rt}D$ from a random time $\\theta$ on and\n  quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at\n  $t$, the measurable events that contain $\\{t < \\theta\\}$ or miss it (`Market.revealed`,\n  `Market.revealedFiltration`). Its pricing measures are the subject of\n  `thm:revealed-market`.",
+  "name": "MathFinLib.Market.revealed",
+  "module": "MathFinLib.Pricing.RevealedMarket",
+  "line": 383,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:revealed",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RevealedMarket.lean"},
  {"uses": ["def:integral-operator", "thm:local-martingale-integrator"],
   "title": "Burkholder's weak-type inequality for stochastic integrals",
   "text":
@@ -8953,6 +8953,19 @@
   "label": "thm:key-rate-grid-interpolation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/KeyRateDuration.lean"},
+ {"uses": ["def:local-martingale"],
+  "title": "A continuous local martingale of finite variation vanishes",
+  "text":
+  "Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose\n  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The\n  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the\n  stopped process is a bounded martingale of bounded variation, whose second moment is the mean\n  sum of squared increments, at most the variation times the mean largest increment, which tends\n  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of\n  locally bounded variation and needs nothing of the filtration; its companions in the module, the\n  almost-sure-variation version and the uniqueness of the semimartingale decomposition\n  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete.",
+  "name":
+  "MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation",
+  "module": "MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale",
+  "line": 405,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:finite-variation-local-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/FiniteVariationLocalMartingale.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:continuous-doleans-exponential",
@@ -8970,19 +8983,6 @@
   "label": "thm:girsanov-brownian-characterisation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
- {"uses": ["def:local-martingale"],
-  "title": "A continuous local martingale of finite variation vanishes",
-  "text":
-  "Let $M$ be an adapted continuous local martingale with $M_0 = 0$ whose\n  paths have locally bounded variation. Then, almost surely, $M_t = 0$ for all $t$ at once. The\n  proof stops $M$ at the exit times of $|M| + V$ from a ball, $V$ the variation process: the\n  stopped process is a bounded martingale of bounded variation, whose second moment is the mean\n  sum of squared increments, at most the variation times the mean largest increment, which tends\n  to $0$ by dominated convergence. The tagged statement asks every path to be continuous and of\n  locally bounded variation and needs nothing of the filtration; its companions in the module, the\n  almost-sure-variation version and the uniqueness of the semimartingale decomposition\n  `ae_forall_eq_of_decomposition`, assume the filtration $P$-complete.",
-  "name":
-  "MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation",
-  "module": "MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale",
-  "line": 405,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:finite-variation-local-martingale",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/FiniteVariationLocalMartingale.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -9078,6 +9078,18 @@
   "label": "thm:kelly-is-log-optimal",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
+ {"uses": ["thm:kyle-equilibrium"],
+  "title": "Uniqueness of the Kyle equilibrium",
+  "text":
+  "In the one-period Kyle model with Gaussian fundamental value $V \\sim N(m, \\tau^2)$\n  and independent Gaussian noise trading $U \\sim N(0, \\sigma^2)$, $\\tau, \\sigma > 0$, a Borel\n  strategy $\\varphi$ and a Borel pricing rule $p$ form an equilibrium ($\\varphi(v)$ maximises\n  $\\mathbb E[(v - p(x + U))\\,x]$ over the orders $x$ at every value $v$, and\n  $p(\\varphi(V) + U) = \\mathbb E[V \\mid \\varphi(V) + U]$ almost surely) if and only if\n  $\\varphi(v) = (\\sigma/\\tau)(v - m)$ at every $v$ and the price is\n  $m + (\\tau/(2\\sigma))(\\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026).\n  An earlier Lean proof is Ali Shehral's (November 2026); the proof here is by Alfredo Garcia.",
+  "name": "MathFinLib.kyleEquilibrium_iff",
+  "module": "MathFinLib.Markets.Microstructure.KyleUniqueness",
+  "line": 427,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:kyle-equilibrium-unique",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/KyleUniqueness.lean"},
  {"uses":
   ["def:local-martingale",
    "def:brownian-motion",
@@ -9102,18 +9114,6 @@
   "label": "thm:doob-representation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/EnlargedRepresentation.lean"},
- {"uses": ["thm:kyle-equilibrium"],
-  "title": "Uniqueness of the Kyle equilibrium",
-  "text":
-  "In the one-period Kyle model with Gaussian fundamental value $V \\sim N(m, \\tau^2)$\n  and independent Gaussian noise trading $U \\sim N(0, \\sigma^2)$, $\\tau, \\sigma > 0$, a Borel\n  strategy $\\varphi$ and a Borel pricing rule $p$ form an equilibrium ($\\varphi(v)$ maximises\n  $\\mathbb E[(v - p(x + U))\\,x]$ over the orders $x$ at every value $v$, and\n  $p(\\varphi(V) + U) = \\mathbb E[V \\mid \\varphi(V) + U]$ almost surely) if and only if\n  $\\varphi(v) = (\\sigma/\\tau)(v - m)$ at every $v$ and the price is\n  $m + (\\tau/(2\\sigma))(\\varphi(V) + U)$ almost surely (Monteiro–Tourky 2026).\n  An earlier Lean proof is Ali Shehral's (November 2026); the proof here is by Alfredo Garcia.",
-  "name": "MathFinLib.kyleEquilibrium_iff",
-  "module": "MathFinLib.Markets.Microstructure.KyleUniqueness",
-  "line": 427,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:kyle-equilibrium-unique",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Microstructure/KyleUniqueness.lean"},
  {"uses":
   ["def:market",
    "def:local-martingale",
@@ -9197,18 +9197,6 @@
   "label": "thm:ito-process-semimartingale",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoProcess.lean"},
- {"uses": ["def:pricing-measure", "def:revealed", "def:market"],
-  "title": "The pricing measures of the revealed market",
-  "text":
-  "The revealed market (`def:revealed`) is priced up to every horizon by every\n  probability measure $Q$ equivalent to the reference measure with $D$ integrable and\n  $\\int_{\\{t<\\theta\\}} D\\,dQ = s_0\\,Q\\{t < \\theta\\}$ for every $t \\ge 0$: the discounted\n  price is the Doob martingale $E^Q[D \\mid \\mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).\n  For a measure under which $D$ is integrable the condition on the quote is also necessary\n  (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every\n  measure: a measure that prices the market at every horizon is a probability measure equivalent\n  to the reference measure (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).\n  With no hypothesis on $Q$ and no integrability hypothesis on $D$, a measure $Q$ prices the\n  market up to a horizon $T$ exactly when it is a probability measure with the same null events\n  as the reference measure among the events known at $T$, $D$ is integrable on\n  $\\{\\theta \\le T\\}$ and $\\int_{\\{t<\\theta\\le T\\}} D\\,dQ = s_0\\,Q\\{t < \\theta \\le T\\}$ for\n  $0 \\le t \\le T$ (`Market.isPricingMeasure_revealed_iff`); the condition on the null events\n  says that the two measures have the same null events inside $\\{\\theta \\le T\\}$ and that\n  $\\{T < \\theta\\}$ is null for both or for neither\n  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market\n  at every horizon, a value whose negative part is integrable is integrable, in particular a\n  nonnegative one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that\n  hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).\n  The one-date market is the case of a deterministic date: its information is defined as that\n  of a revelation at the date, and up to that date its asset is this market's\n  (`Market.asset_revealed_eq_asset_oneDate`).",
-  "name": "MathFinLib.Market.isPricingMeasure_revealed",
-  "module": "MathFinLib.Pricing.RevealedMarket",
-  "line": 442,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:revealed-market",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RevealedMarket.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:standard-normal-cdf",
@@ -9241,6 +9229,18 @@
   "label": "thm:strassen-martingale-kernel",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/Strassen.lean"},
+ {"uses": ["def:pricing-measure", "def:revealed", "def:market"],
+  "title": "The pricing measures of the revealed market",
+  "text":
+  "The revealed market (`def:revealed`) is priced up to every horizon by every\n  probability measure $Q$ equivalent to the reference measure with $D$ integrable and\n  $\\int_{\\{t<\\theta\\}} D\\,dQ = s_0\\,Q\\{t < \\theta\\}$ for every $t \\ge 0$: the discounted\n  price is the Doob martingale $E^Q[D \\mid \\mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).\n  For a measure under which $D$ is integrable the condition on the quote is also necessary\n  (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every\n  measure: a measure that prices the market at every horizon is a probability measure equivalent\n  to the reference measure (`Market.isEquivProbMeasure_of_forall_isPricingMeasure_revealed`).\n  With no hypothesis on $Q$ and no integrability hypothesis on $D$, a measure $Q$ prices the\n  market up to a horizon $T$ exactly when it is a probability measure with the same null events\n  as the reference measure among the events known at $T$, $D$ is integrable on\n  $\\{\\theta \\le T\\}$ and $\\int_{\\{t<\\theta\\le T\\}} D\\,dQ = s_0\\,Q\\{t < \\theta \\le T\\}$ for\n  $0 \\le t \\le T$ (`Market.isPricingMeasure_revealed_iff`); the condition on the null events\n  says that the two measures have the same null events inside $\\{\\theta \\le T\\}$ and that\n  $\\{T < \\theta\\}$ is null for both or for neither\n  (`Market.absolutelyContinuous_trim_revealedSpace_iff`). Under a measure that prices the market\n  at every horizon, a value whose negative part is integrable is integrable, in particular a\n  nonnegative one (`Market.integrable_of_isPricingMeasure_revealed_of_negPart`); without that\n  hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).\n  The one-date market is the case of a deterministic date: its information is defined as that\n  of a revelation at the date, and up to that date its asset is this market's\n  (`Market.asset_revealed_eq_asset_oneDate`).",
+  "name": "MathFinLib.Market.isPricingMeasure_revealed",
+  "module": "MathFinLib.Pricing.RevealedMarket",
+  "line": 446,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:revealed-market",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RevealedMarket.lean"},
  {"uses":
   ["def:standard-normal-cdf",
    "def:contract",
@@ -9293,6 +9293,18 @@
   "label": "thm:seller-price-process",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/SellerPriceProcess.lean"},
+ {"uses": ["def:exp-moment-index"],
+  "title": "When the two exponential-moment indices agree",
+  "text":
+  "For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, the exponential-moment index is at most the tail index\n  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on\n  $(0,\\infty)$ the two agree for every probability law on the nonnegative reals with all\n  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's\n  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
+  "name": "MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff",
+  "module": "MathFinLib.Probability.Laws.ExpMoment.SharpRises",
+  "line": 452,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:exp-moment-agree",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -9325,18 +9337,6 @@
   "label": "thm:perpetual-american",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/American/Stopping/Perpetual/PerpetualPut.lean"},
- {"uses": ["def:exp-moment-index"],
-  "title": "When the two exponential-moment indices agree",
-  "text":
-  "For a scale that is nondecreasing on $(0,\\infty)$ with\n  $w(x)/\\log x \\to \\infty$, the exponential-moment index is at most the tail index\n  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on\n  $(0,\\infty)$ the two agree for every probability law on the nonnegative reals with all\n  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's\n  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`).",
-  "name": "MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff",
-  "module": "MathFinLib.Probability.Laws.ExpMoment.SharpRises",
-  "line": 452,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:exp-moment-agree",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean"},
  {"uses": [],
   "title": "Panjer recursion",
   "text":
@@ -10643,26 +10643,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean"},
  {"uses":
-  ["def:stock-price-model",
-   "def:market",
-   "def:pricing-measure",
-   "def:contract",
-   "def:pricing-functional",
-   "def:revealed",
-   "def:contract-value",
-   "thm:revealed-market"],
-  "title": "Every integrable law with unbounded support is a terminal law",
-  "text":
-  "With the value independent of the time and quoted at its mean the quote\n  condition of the revealed market (`thm:revealed-market`) is Fubini's theorem, so every law on\n  the nonnegative reals with a finite mean and unbounded support is, for every $T > 0$ and every\n  rate, the law at $T$ of the asset of the market of a law `Market.ofLaw`, a stock-price model\n  (`def:stock-price-model`) whose asset starts at its initial price in every scenario\n  (`Market.isStockPriceModel_ofLaw`, `Market.exists_isStockPriceModel_map_asset_eq`):\n  Gulisashvili's standing assumptions, where the rate is nonnegative, and his class\n  $PF_\\infty$.",
-  "name": "MathFinLib.Market.exists_isStockPriceModel_map_asset_eq",
-  "module": "MathFinLib.Pricing.RevealedMarket",
-  "line": 802,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:market-of-law",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RevealedMarket.lean"},
- {"uses":
   ["thm:girsanov-canonical-decomposition",
    "def:market",
    "def:brownian-motion",
@@ -10720,6 +10700,27 @@
   "label": "thm:spx-vix-potentials-not-integrable",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SpxVix/Counterexamples.lean"},
+ {"uses":
+  ["def:stock-price-model",
+   "def:market",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "def:revealed",
+   "def:contract-value",
+   "thm:revealed-market"],
+  "title":
+  "Every integrable law on the nonnegative reals with unbounded support is a terminal law",
+  "text":
+  "With the value independent of the time and quoted at its mean the quote\n  condition of the revealed market (`thm:revealed-market`) is Fubini's theorem, so every law on\n  the nonnegative reals with a finite mean and unbounded support is, for every $T > 0$ and every\n  rate, the law at $T$ of the asset of the market of a law `Market.ofLaw`\n  (`Market.map_asset_ofLaw`), a stock-price model (`def:stock-price-model`,\n  `Market.isStockPriceModel_ofLaw`) whose asset starts at its initial price in every scenario\n  (`Market.asset_ofLaw_zero`). The tagged theorem states that such a model exists:\n  Gulisashvili's standing assumptions, where the rate is nonnegative, and his class\n  $PF_\\infty$.",
+  "name": "MathFinLib.Market.exists_isStockPriceModel_map_asset_eq",
+  "module": "MathFinLib.Pricing.RevealedMarket",
+  "line": 831,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:market-of-law",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/RevealedMarket.lean"},
  {"uses":
   ["def:stochastic-integral-general",
    "def:sigma-martingale",

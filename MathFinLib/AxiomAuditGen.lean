@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2510 MathFinLib constants, 30 upstream). Citations
+corpus (2514 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -3509,6 +3509,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.IsPricingMeasure.withNumeraire
 
+/-- info: 'MathFinLib.Market.IsStockPriceModel.initial_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsStockPriceModel.initial_pos
+
 /-- info: 'MathFinLib.Market.IsStockPriceModel.measure_lt_asset_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.IsStockPriceModel.measure_lt_asset_ne_zero
@@ -3528,6 +3532,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.absolutelyContinuous_trim_revealedSpace_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.absolutelyContinuous_trim_revealedSpace_iff
+
+/-- info: 'MathFinLib.Market.asset_ofLaw_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.asset_ofLaw_zero
 
 /-- info: 'MathFinLib.Market.continuousGains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3701,6 +3709,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.isSemimartingaleIntegral_ae_eq
 
+/-- info: 'MathFinLib.Market.isStockPriceModel_ofLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isStockPriceModel_ofLaw
+
 /-- info: 'MathFinLib.Market.limsup_impliedVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.limsup_impliedVol_eq
@@ -3708,6 +3720,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Market.limsup_impliedVol_eq_piterbargValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.limsup_impliedVol_eq_piterbargValue
+
+/-- info: 'MathFinLib.Market.map_asset_ofLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.map_asset_ofLaw
 
 /-- info: 'MathFinLib.Market.mean_holdingGain_revealed_prod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

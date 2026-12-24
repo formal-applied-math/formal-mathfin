@@ -122,12 +122,14 @@ open scoped ENNReal NNReal Topology
 /-! ### The two indices -/
 
 /-- **The tail integral of order `p`**: `∫ (∫_0^x exp (p · w y) dy) dρ(x)`, the integral whose
-finiteness at every `p < p̂_w` says that the upper tail of `ρ` decays at least as fast as
-`exp (p · w)` in the scale `w` (`tailExpMomentIndex`). If `w` is not `ρ`-almost everywhere
-measurable, the inner integrand is not measurable and the value is junk; the reading
-assumes a measurable scale, as every theorem about these objects does. The two indices and
-this integral take the measure first, the scale second; Mathlib's set of integrable exponents
-`integrableExpSet w ρ`, of which `expMomentIndex` is the right end, takes the scale first. -/
+finiteness defines `tailExpMomentIndex`. For a scale `w` that is nondecreasing on `(0, ∞)` and
+`p ≥ 0`, a finite value bounds the call prices of `ρ` by a multiple of `exp (−p · w K)`
+(`integral_call_le_mul_exp`). Both integrals are lower integrals, defined for every `w`; where
+`w` is not Lebesgue-measurable on `(0, ∞)` the value is junk. A scale nondecreasing on `(0, ∞)`
+is measurable there, and the theorems that read the value as a decay rate assume that. The two
+indices and this integral take the measure first, the scale second; Mathlib's set of integrable
+exponents `integrableExpSet w ρ`, of which `expMomentIndex` is the right end, takes the scale
+first. -/
 noncomputable def tailExpIntegral (ρ : Measure ℝ) (w : ℝ → ℝ) (p : ℝ) : ℝ≥0∞ :=
   ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ
 

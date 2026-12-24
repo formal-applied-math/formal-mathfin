@@ -4402,7 +4402,9 @@ for the start and the sign of the revealed asset.
   a finite mean and unbounded support is, for every `T > 0` and every real rate, the law at `T`
   of the asset of a stock-price model, the bundle `Market.IsStockPriceModel` of the conditions
   of Gulisashvili's class without the sign of the rate
-  (`Market.exists_isStockPriceModel_map_asset_eq`): the positive part of the value is revealed
+  (`Market.exists_isStockPriceModel_map_asset_eq`). The model is the market of the law,
+  `Market.ofLaw` (`Market.isStockPriceModel_ofLaw`, `Market.map_asset_ofLaw`): the positive part
+  of the value is revealed
   at a time that is uniform on `(0, T]` and takes its values there, so the price starts at the
   quote and is nonnegative in every scenario. In a stock-price model the asset delivered at any
   date is worth the initial price, and at every positive date it exceeds every level with

@@ -1532,13 +1532,14 @@ attribute [blueprint "thm:revealed-market"
   MathFinLib.Market.isPricingMeasure_revealed
 
 attribute [blueprint "thm:market-of-law"
-  (title := "Every integrable law with unbounded support is a terminal law")
+  (title := "Every integrable law on the nonnegative reals with unbounded support is a terminal law")
   (statement := /-- With the value independent of the time and quoted at its mean the quote
   condition of the revealed market (`thm:revealed-market`) is Fubini's theorem, so every law on
   the nonnegative reals with a finite mean and unbounded support is, for every $T > 0$ and every
-  rate, the law at $T$ of the asset of the market of a law `Market.ofLaw`, a stock-price model
-  (`def:stock-price-model`) whose asset starts at its initial price in every scenario
-  (`Market.isStockPriceModel_ofLaw`, `Market.exists_isStockPriceModel_map_asset_eq`):
+  rate, the law at $T$ of the asset of the market of a law `Market.ofLaw`
+  (`Market.map_asset_ofLaw`), a stock-price model (`def:stock-price-model`,
+  `Market.isStockPriceModel_ofLaw`) whose asset starts at its initial price in every scenario
+  (`Market.asset_ofLaw_zero`). The tagged theorem states that such a model exists:
   Gulisashvili's standing assumptions, where the rate is nonnegative, and his class
   $PF_\infty$. -/)]
   MathFinLib.Market.exists_isStockPriceModel_map_asset_eq

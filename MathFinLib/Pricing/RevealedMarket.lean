@@ -87,14 +87,14 @@ addition for calls with a positive price at every positive maturity and every la
 (`Market.IsStockPriceModel`, `Pricing/StockPriceModel.lean`, without the sign of the rate).
 Every law `ρ` on the nonnegative reals with a finite mean and unbounded support is, for every
 `T > 0`, the law at `T` of the asset of such a market, at every real rate
-(`Market.exists_isStockPriceModel_map_asset_eq`). The market, `Market.ofLaw`, is on the plane under
-`ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`: the positive part of the first coordinate is the
-value at `T`, the time at which it is revealed is the second coordinate where that lies in
-`(0, T]` and `T` elsewhere, and the quote is the discounted mean of `ρ`'s positive part.
-So the
-asset starts at the quote and is nonnegative in every scenario, not only almost surely. The call
-of maturity `t` struck at `K` pays a positive amount where the value is revealed by `t` and
-exceeds `K e^{r(T−t)}`, an event of probability at least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
+(`Market.exists_isStockPriceModel_map_asset_eq`). The market, `Market.ofLaw`
+(`Market.map_asset_ofLaw`), is on the plane under `ρ ⊗ ν`, with `ν` the uniform law on `(0, T]`:
+the positive part of the first coordinate is the value at `T`, the time at which it is revealed is
+the second coordinate where that lies in `(0, T]` and `T` elsewhere, and the quote is the
+discounted mean of `ρ`'s positive part. So the asset starts at the quote and is nonnegative in
+every scenario, not only almost surely. The call of maturity `t` struck at `K` pays a positive
+amount where the value is revealed by `t` and exceeds `K e^{r(T−t)}`, an event of probability at
+least `ρ (K e^{r(T−t)}, ∞) · ν (0, t] > 0`.
 
 ## Main definitions
 
@@ -156,6 +156,10 @@ exceeds `K e^{r(T−t)}`, an event of probability at least `ρ (K e^{r(T−t)}, 
   market the asset has the law of `e^{rT} X` at a date `T` by which the value is revealed, and a
   call is worth something when the value is revealed by its maturity and the asset, once revealed,
   exceeds the strike, each with positive probability.
+* `Market.isStockPriceModel_ofLaw`, `Market.asset_ofLaw_zero`, `Market.map_asset_ofLaw`: for a
+  law with a finite mean and unbounded support the market of the law is a stock-price model; its
+  asset starts at the quote in every scenario; and a law on the nonnegative reals is the law of
+  its asset at `T`.
 * `Market.exists_isStockPriceModel_map_asset_eq`: for every `T > 0`, a law on the nonnegative
   reals with a finite mean and unbounded support is the law at `T` of the asset of a stock-price
   model (`Market.IsStockPriceModel`) whose asset starts at its initial price in every scenario.
@@ -744,10 +748,10 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
 /-- **The market of a law**: on the plane of a value and an independent clock, the revealed market
 whose value is the discounted positive part `e^{−rT} x⁺` of the first coordinate, revealed at the
 time read on the second coordinate where that lies in `(0, T]` and `T` elsewhere, and quoted at
-the discounted mean of `ρ`'s positive part before. By `isStockPriceModel_ofLaw` it is
-a stock-price model at the rate `r`, and `exists_isStockPriceModel_map_asset_eq` realises a law
-with finite mean and unbounded support as the law at `T` of its asset. If the positive part of
-`ρ` is not integrable the mean is the junk value `0`; every theorem about this market asks the
+the discounted mean of `ρ`'s positive part before. For a law with a finite mean and unbounded
+support it is a stock-price model at the rate `r` (`isStockPriceModel_ofLaw`), and for a law on
+the nonnegative reals the law of its asset at `T` is `ρ` (`map_asset_ofLaw`). If the positive part
+of `ρ` is not integrable the quote is the junk value `0`; `isStockPriceModel_ofLaw` asks the
 integrability. -/
 noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit (ℝ × ℝ) :=
   revealed (ρ.prod volume[|Set.Ioc 0 (T : ℝ)])
@@ -756,6 +760,33 @@ noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit
     (((measurable_id.max measurable_const).const_mul (Real.exp (-(r * T)))).comp measurable_fst)
     ((Measurable.ite measurableSet_Ioc measurable_id measurable_const).comp measurable_snd)
     (∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ) r
+
+/-- The time of revelation in `ofLaw` lies in `(0, T]` in every scenario. -/
+private lemma ite_mem_Ioc {T : ℝ≥0} (hT : 0 < T) (u : ℝ) :
+    (if u ∈ Set.Ioc 0 (T : ℝ) then u else (T : ℝ)) ∈ Set.Ioc 0 (T : ℝ) :=
+  ite_mem.2 ⟨id, fun _ ↦ Set.right_mem_Ioc.2 (NNReal.coe_pos.2 hT)⟩
+
+/-- **The asset of the market of a law starts at the quote in every scenario**: nothing is
+revealed at time `0`. -/
+theorem asset_ofLaw_zero (ρ : Measure ℝ) (r : ℝ) {T : ℝ≥0} (hT : 0 < T) (ω : ℝ × ℝ) :
+    (ofLaw ρ r T).asset () 0 ω = ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ :=
+  asset_revealed_zero_of_pos (ite_mem_Ioc hT ω.2).1
+
+/-- **A law on the nonnegative reals is the law at `T` of the asset of its market**, under
+`ρ ⊗ ν` with `ν` the uniform law on `(0, T]`. The value is revealed by `T`, and the asset at `T` is
+then the positive part of the first coordinate (`map_asset_revealed_prod`), which is the
+coordinate itself almost surely. -/
+theorem map_asset_ofLaw (ρ : Measure ℝ) (hnn : ∀ᵐ x ∂ρ, 0 ≤ x) (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :
+    (ρ.prod volume[|Set.Ioc 0 (T : ℝ)]).map ((ofLaw ρ r T).asset () T) = ρ :=
+  have : IsProbabilityMeasure volume[|Set.Ioc 0 (T : ℝ)] :=
+    cond_isProbabilityMeasure_of_finite (by simpa using hT.ne') measure_Ioc_lt_top.ne
+  (map_asset_revealed_prod ρ _ ((measurable_id.max measurable_const).const_mul _)
+    (.ite measurableSet_Ioc measurable_id measurable_const) _ r
+    (.of_forall fun u ↦ (ite_mem_Ioc hT u).2)).trans
+      ((Measure.map_congr (g := id) (hnn.mono fun x hx ↦
+        show Real.exp (r * T) * (Real.exp (-(r * T)) * max x 0) = x by
+          rw [Real.exp_neg, mul_inv_cancel_left₀ (Real.exp_pos _).ne', max_eq_left hx])).trans
+        Measure.map_id)
 
 /-- **The market of a law is a stock-price model.** For a probability law `ρ` on the line with
 a finite mean and `ρ (K, ∞) ≠ 0` for every `K`, a rate `r` and a date `T > 0`, `Market.ofLaw ρ r
@@ -774,8 +805,6 @@ theorem isStockPriceModel_ofLaw (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
     simpa using ⟨hT.ne', ht.ne'⟩
   have hgm : Measurable fun u : ℝ ↦ if u ∈ Set.Ioc 0 (T : ℝ) then u else (T : ℝ) :=
     .ite measurableSet_Ioc measurable_id measurable_const
-  have hg (u : ℝ) : (if u ∈ Set.Ioc 0 (T : ℝ) then u else (T : ℝ)) ∈ Set.Ioc 0 (T : ℝ) :=
-    ite_mem.2 ⟨id, fun _ ↦ Set.right_mem_Ioc.2 (NNReal.coe_pos.2 hT)⟩
   have hXm : Measurable fun x : ℝ ↦ Real.exp (-(r * T)) * max x 0 :=
     (measurable_id.max measurable_const).const_mul _
   have hXint : Integrable (fun x : ℝ ↦ Real.exp (-(r * T)) * max x 0) ρ :=
@@ -786,7 +815,7 @@ theorem isStockPriceModel_ofLaw (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
       ((integral_max_zero_pos_iff hint.pos_part).2 (hsupp 0))
   refine ⟨isMoneyMarket_revealed,
     isPricingMeasure_revealed_prod ρ volume[|Set.Ioc 0 (T : ℝ)] hXm hXint hgm r,
-    .of_forall fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
+    .of_forall (asset_ofLaw_zero ρ r hT),
     fun _ ω ↦ asset_revealed_nonneg
       (mul_nonneg (Real.exp_pos _).le (le_max_right ω.1 0)) hx₀.le,
     -- the value is revealed by `t` with positive probability, and then exceeds any strike
@@ -813,12 +842,10 @@ measure `Q` and a number `x₀` such that
 * the `Q`-law of the asset at `T` is `ρ`.
 
 The first is Gulisashvili's standing assumptions on a stock price with his class `PF_∞`, at every
-real rate where his is nonnegative. In the proof the discounted value `e^{−rT} x⁺` of the first
-coordinate is revealed at a time read on the second coordinate, independent of the value, uniform
-on `(0, T]` and with values in `(0, T]` in every scenario, and quoted at the discounted mean of
-`ρ` before (`isPricingMeasure_revealed_prod`, `asset_revealed_zero_of_pos`,
-`asset_revealed_nonneg`, `map_asset_revealed_prod`, `price_europeanCall_revealed_prod_pos`). The
-statement asserts that such a market and measure exist, not their form. Roper's converse,
+real rate where his is nonnegative. The witness is the market of the law, `Market.ofLaw`, under
+`ρ ⊗ ν` with `ν` the uniform law on `(0, T]` (`isStockPriceModel_ofLaw`, `asset_ofLaw_zero`,
+`map_asset_ofLaw`); the statement asserts that such a market and measure exist, not their form.
+Roper's converse,
 `exists_market_of_isNormalizedCallPrice` (`Models/ModelFree/RoperConverse.lean`), also builds a
 market from a terminal law, but a one-date one: it has no calls worth something at every maturity,
 so it is not a stock-price model, which is why this market exists beside it. -/
@@ -827,26 +854,8 @@ theorem exists_isStockPriceModel_map_asset_eq (ρ : Measure ℝ) [IsProbabilityM
     (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :
     ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)) (x₀ : ℝ),
       M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧ Q.map (M.asset () T) = ρ :=
-  -- the time of revelation: the second coordinate where it lies in `(0, T]`, and `T` elsewhere
-  have hgm : Measurable fun u : ℝ ↦ if u ∈ Set.Ioc 0 (T : ℝ) then u else (T : ℝ) :=
-    .ite measurableSet_Ioc measurable_id measurable_const
-  -- the value: the positive part of the coordinate, discounted from `T`
-  have hXm : Measurable fun x : ℝ ↦ Real.exp (-(r * T)) * max x 0 :=
-    (measurable_id.max measurable_const).const_mul _
-  have hg (u : ℝ) : (if u ∈ Set.Ioc 0 (T : ℝ) then u else (T : ℝ)) ∈ Set.Ioc 0 (T : ℝ) :=
-    ite_mem.2 ⟨id, fun _ ↦ Set.right_mem_Ioc.2 (NNReal.coe_pos.2 hT)⟩
-  have : IsProbabilityMeasure volume[|Set.Ioc 0 (T : ℝ)] :=
-    cond_isProbabilityMeasure_of_finite (by simpa using hT.ne') measure_Ioc_lt_top.ne
   ⟨ofLaw ρ r T, ρ.prod volume[|Set.Ioc 0 (T : ℝ)], ∫ x, Real.exp (-(r * T)) * max x 0 ∂ρ,
-    isStockPriceModel_ofLaw ρ hint hsupp r hT,
-    -- nothing is revealed at time `0`
-    fun ω ↦ asset_revealed_zero_of_pos (hg ω.2).1,
-    -- the value is revealed by `T`, and the asset at `T` is then the positive part of the first
-    -- coordinate, which is the coordinate itself almost surely
-    (map_asset_revealed_prod ρ _ hXm hgm _ r (.of_forall fun u ↦ (hg u).2)).trans
-      ((Measure.map_congr (g := id) (hnn.mono fun x hx ↦
-        show Real.exp (r * T) * (Real.exp (-(r * T)) * max x 0) = x by
-          rw [Real.exp_neg, mul_inv_cancel_left₀ (Real.exp_pos _).ne', max_eq_left hx])).trans
-        Measure.map_id)⟩
+    isStockPriceModel_ofLaw ρ hint hsupp r hT, asset_ofLaw_zero ρ r hT,
+    map_asset_ofLaw ρ hnn r hT⟩
 
 end MathFinLib.Market
