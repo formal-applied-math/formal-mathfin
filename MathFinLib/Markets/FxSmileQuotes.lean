@@ -59,8 +59,8 @@ quotes is not addressed; and the strike solving is proved only on the flat slice
 non-flat smile the `Δ`-strike solves `Φ(d₊(k, σ(k)²τ)) = Δ` in `k`, whose existence and
 uniqueness is the smile's no-butterfly-arbitrage property (the Durrleman condition of
 `MathFinLib/Models/ModelFree/SVI/Certificate/Assembly.lean`), not assumed or proved here. The
-premium-included delta convention (BRSD eq. (3)) is not treated; `v` is read in the
-driftless forward delta of BRSD eq. (4).
+premium-included delta convention (BRSD eq. (3)) is in `FxPremiumIncludedDelta.lean`; `v` is read
+in the driftless forward delta of BRSD eq. (4).
 
 ## Main definitions
 

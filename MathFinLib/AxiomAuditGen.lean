@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2510 MathFinLib constants, 30 upstream). Citations
+corpus (2516 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5533,6 +5533,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.density_of_isZakaiSolution
 
+/-- info: 'MathFinLib.deriv_bsDivStraddle_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.deriv_bsDivStraddle_eq_zero_iff
+
 /-- info: 'MathFinLib.det_condition_of_covariance_eq_correlationTriple' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.det_condition_of_covariance_eq_correlationTriple
@@ -5808,6 +5812,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.existsUnique_root_Ioo_of_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_root_Ioo_of_strictMonoOn
+
+/-- info: 'MathFinLib.existsUnique_strike_fxPremiumIncludedDelta_put' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.existsUnique_strike_fxPremiumIncludedDelta_put
 
 /-- info: 'MathFinLib.existsUnique_sum_itoIntegral_representation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6144,6 +6152,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_tendsto_exponentialIndifferencePrices_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_tendsto_exponentialIndifferencePrices_zero
+
+/-- info: 'MathFinLib.exists_two_strikes_fxPremiumIncludedDelta_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_two_strikes_fxPremiumIncludedDelta_call
 
 /-- info: 'MathFinLib.exists_unhedgeable_claim_of_not_covered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6496,6 +6508,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.fxForward_strictMono_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.fxForward_strictMono_iff
+
+/-- info: 'MathFinLib.fxPremiumIncludedDelta_bsDivCallPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fxPremiumIncludedDelta_bsDivCallPrice
+
+/-- info: 'MathFinLib.fxPremiumIncludedDelta_bsDivPutPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fxPremiumIncludedDelta_bsDivPutPrice
+
+/-- info: 'MathFinLib.fxPremiumIncludedDelta_bsDivStraddle_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fxPremiumIncludedDelta_bsDivStraddle_eq_zero_iff
 
 /-- info: 'MathFinLib.fxPutWingVol_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
