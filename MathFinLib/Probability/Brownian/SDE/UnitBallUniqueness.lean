@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -54,8 +54,8 @@ gives `E |X_t - X'_t| = 0` for each `t`. The paths are continuous.
 ## What it does not say
 
 * It does not say that a solution stays in the ball, or that there is one that does. For the drift
-  `-c X` with `c < 0` there is none in dimension at least one: the mean of `1 - |X|²` would become
-  negative. For these `c` the statement is empty. This remark is not proved here.
+  `-c X` with `c < 0` there is none in dimension at least one: the mean of `|X|²` would pass `1`
+  (`SolvesSDE.not_ae_forall_sum_sq_le_one`). For these `c` the statement is empty.
 * The set is the ball. Other domains, and a factor of the noise that depends on the state, are not
   treated.
 
@@ -68,6 +68,7 @@ gives `E |X_t - X'_t| = 0` for each `t`. The paths are continuous.
 * `SolvesSDE.ae_eq_of_unitBall`: two solutions in the ball with the same start agree.
 * `sdePathwiseUniqueOn_unitBall`: the same as pathwise uniqueness on the set of paths in the ball.
 * `sdePathwiseUniqueOn_unitBall_neg_mul`: the equation `dX = -c X dt + √(2 (1 - |X|²)) dB`.
+* `SolvesSDE.not_ae_forall_sum_sq_le_one`: for `c < 0` no solution of it stays in the ball.
 * `sdeUniqueInLawOn_unitBall_neg_mul`, `exists_solutionMap_unitBall_neg_mul`: for the same equation,
   uniqueness in law and the solution as a function of the start and the Brownian path.
 
@@ -527,9 +528,91 @@ theorem SolvesSDE.ae_eq_of_unitBall (hBc : ∀ j ω, Continuous fun t ↦ B j t 
     funext i
     have h5 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ sq_nonneg _).1 h4 i (Finset.mem_univ i)
     exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h5)
-  obtain ⟨S, hS, hSd⟩ := TopologicalSpace.exists_countable_dense ℝ≥0
-  filter_upwards [(ae_ball_iff hS).2 fun t _ ↦ h1 t] with ω hω
-  exact ContinuousMap.coe_injective ((X ω).continuous.ext_on hSd (X' ω).continuous hω)
+  filter_upwards [indistinguishable_of_modification (ae_of_all _ fun ω ↦ (X ω).continuous)
+    (ae_of_all _ fun ω ↦ (X' ω).continuous) h1] with ω hω
+  exact ContinuousMap.ext hω
+
+omit [DecidableEq ι] in
+/-- A solution of a stochastic differential equation is an Itô process in the coordinates of the
+state, with the coefficients read along the path. -/
+lemma IsSDESolution.isItoProcessUntil {σ : ℝ≥0 → (ι → ℝ) → ι → ι → ℝ} {T : ℝ≥0} {y : Ω → ι → ℝ}
+    {Z : ℝ≥0 → Ω → ι → ℝ} (hb : Measurable (Function.uncurry b))
+    (hZ : IsSDESolution hB b σ T y Z) :
+    IsItoProcessUntil hB T (fun _ ↦ T) (fun i ω ↦ y ω i) (fun i s ω ↦ b s (Z s ω) i)
+      (fun i j s ω ↦ σ s (Z s ω) i j) fun i s ω ↦ Z s ω i where
+  adapted i t := (continuous_apply i).comp_stronglyMeasurable (hZ.adapted t)
+  continuous i ω := (continuous_apply i).comp (hZ.continuous ω)
+  drift i := isStronglyPredictable_comp (f := fun s x ↦ b s x i) ((measurable_pi_apply i).comp hb)
+    hZ.adapted hZ.continuous
+  integrableOn_drift := ae_of_all _ fun ω i ↦ hZ.drift i ω
+  noise := hZ.diffusion
+  eq_integral := hZ.equation
+
+/-- **No solution stays in the ball when the drift points outwards.** Let `c < 0` and let the
+dimension `n` be at least one. A solution of `dX = -c X dt + √(2 (1 - |X|²)) dB` leaves the closed
+unit ball with positive probability, whatever its start. While it is in the ball the drift of `|X|²`
+is `2 |c| |X|² + 2 n (1 - |X|²)`, at least `2 min(|c|, n)`. So if it stayed there the mean of
+`|X_t|²` would grow at least linearly and pass `1`. -/
+theorem SolvesSDE.not_ae_forall_sum_sq_le_one [Nonempty ι]
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {c : ℝ} (hc : c < 0)
+    (hX : SolvesSDE hB (fun _ x i ↦ -c * x i)
+      (fun _ x i j ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0) X) :
+    ¬ ∀ᵐ ω ∂μ, ∀ t, ∑ k, X ω t k ^ 2 ≤ 1 := by
+  intro hball
+  -- the smallest drift of `|X|²` in the ball, and a time at which it has accumulated more than `1`
+  obtain ⟨m, hm0, hmc, hmn⟩ : ∃ m : ℝ, 0 < m ∧ m ≤ 2 * -c ∧ m ≤ 2 * Fintype.card ι :=
+    ⟨min (2 * -c) (2 * Fintype.card ι), lt_min (by linarith)
+      (mul_pos two_pos (Nat.cast_pos.2 Fintype.card_pos)), min_le_left _ _, min_le_right _ _⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt (1 / m)
+  let T : ℝ≥0 := n
+  have hT : 1 < (T : ℝ) * m := by
+    rw [NNReal.coe_natCast]
+    exact (div_lt_iff₀ hm0).1 hn
+  have h0 (x : ι → ℝ) : 0 ≤ ∑ k, x k ^ 2 := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  have hI := (hX T).isItoProcessUntil (by fun_prop)
+  -- the drift of `|X|²`
+  have hgen (x : ι → ℝ) (hx : ∑ k, x k ^ 2 ≤ 1) : m ≤ generator (fun i ↦ -c * x i)
+      (fun i k ↦ ∑ j, (if i = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0)
+        * if k = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0) (fun z ↦ ∑ i, z i ^ 2) x := by
+    have h := (hasIto_sum_sq (A := fun i ↦ -c * x i)
+      (S := fun i j ↦ if i = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0) (f := fun i q ↦ q i)
+      (d := fun i ↦ -c * x i) (w := √(2 * (1 - ∑ l, x l ^ 2))) fun i ↦ HasIto.coord i).drift
+    have h1 : ∑ i, x i * (-c * x i) = -c * ∑ i, x i ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ ↦ by ring
+    rw [h, h1, Real.sq_sqrt (by linarith)]
+    nlinarith [mul_le_mul_of_nonneg_right hmc (h0 x),
+      mul_le_mul_of_nonneg_right hmn (sub_nonneg.2 hx)]
+  obtain ⟨hint, hD⟩ := hI.integral_comp_eq hBc
+    (fun i ↦ (measurable_pi_apply i).comp (hX.measurable_apply 0))
+    (isCompact_Icc (a := (-1 : ι → ℝ)) (b := 1))
+    (hball.mono fun ω h t _ ↦ ⟨fun i ↦ (abs_le.1 (abs_le_one_of_sum_sq_le (h t) i)).1,
+      fun i ↦ (abs_le.1 (abs_le_one_of_sum_sq_le (h t) i)).2⟩) (C := -c + 2)
+    (hball.mono fun ω h s _ i ↦ by
+      rw [abs_mul, abs_of_pos (neg_pos.2 hc)]
+      nlinarith [abs_le_one_of_sum_sq_le (h s) i, abs_nonneg (X ω s i)])
+    (ae_of_all _ fun ω s _ i j ↦ by
+      have h2 : √(2 * (1 - ∑ k, X ω s k ^ 2)) ≤ 2 :=
+        Real.sqrt_le_iff.2 ⟨zero_le_two, by linarith [h0 (X ω s)]⟩
+      by_cases hij : i = j
+      · rw [ite_eq_left hij, abs_of_nonneg (Real.sqrt_nonneg _)]
+        linarith
+      · rw [ite_eq_right hij, abs_zero]
+        linarith)
+    isOpen_univ (subset_univ _) (f := fun x ↦ ∑ i, x i ^ 2)
+    (ContDiff.contDiffOn (by fun_prop))
+  have h1 : ∫ ω, ∑ i, X ω T i ^ 2 ∂μ ≤ 1 :=
+    (integral_mono_of_nonneg (ae_of_all _ fun ω ↦ h0 (X ω T)) (integrable_const 1)
+      (hball.mono fun ω h ↦ h T)).trans_eq (by simp)
+  have h2 : 0 ≤ ∫ ω, ∑ i, X ω 0 i ^ 2 ∂μ := integral_nonneg fun ω ↦ h0 (X ω 0)
+  have h3 := integral_mono_ae (integrable_const m) hint
+    ((ae_prod_of_ae_forall (hball.mono fun ω h s _ ↦ h s)).mono fun p hp ↦ hgen _ hp)
+  have h4 : ∫ _p : ℝ≥0 × Ω, m ∂(timeMeasureT T).prod μ = T * m := by
+    rw [integral_const, smul_eq_mul, measureReal_def, ← univ_prod_univ, Measure.prod_prod,
+      measure_univ, mul_one, timeMeasureT, Measure.restrict_apply_univ, timeMeasure_Ioc,
+      NNReal.coe_zero, sub_zero, ENNReal.toReal_ofReal T.coe_nonneg]
+  rw [h4] at h3
+  linarith
 
 universe u
 
@@ -549,8 +632,8 @@ theorem sdePathwiseUniqueOn_unitBall {ι : Type u} [Fintype ι] [DecidableEq ι]
 
 /-- **Pathwise uniqueness in the unit ball with a linear drift**:
 `dX = -c X dt + √(2 (1 - |X|²)) dB` in any finite dimension, for every real `c`, among the solutions
-that stay in the closed unit ball. For `c < 0` there are none in dimension at least one, see the
-module docstring. -/
+that stay in the closed unit ball. For `c < 0` there are none in dimension at least one
+(`SolvesSDE.not_ae_forall_sum_sq_le_one`). -/
 theorem sdePathwiseUniqueOn_unitBall_neg_mul {ι : Type u} [Fintype ι] [DecidableEq ι] (c : ℝ) :
     SDEPathwiseUniqueOn (fun _ (x : ι → ℝ) i ↦ -c * x i)
       (fun _ x i (j : ι) ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0)
@@ -596,7 +679,8 @@ theorem isPathIntegrableCoeff_unitBall_neg_mul (c : ℝ) :
 /-- **Uniqueness in law in the unit ball with a linear drift.** Two solutions of
 `dX = -c X dt + √(2 (1 - |X|²)) dB` that stay in the closed unit ball, on two spaces, with the same
 law of the start have the same law of the path, in any finite dimension and for every real `c`. For
-`c < 0` there are no such solutions in dimension at least one, see the module docstring. -/
+`c < 0` there are no such solutions in dimension at least one
+(`SolvesSDE.not_ae_forall_sum_sq_le_one`). -/
 theorem sdeUniqueInLawOn_unitBall_neg_mul (c : ℝ) :
     SDEUniqueInLawOn (fun _ (x : ι → ℝ) i ↦ -c * x i)
       (fun _ x i (j : ι) ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0)
@@ -610,7 +694,7 @@ of `dX = -c X dt + √(2 (1 - |X|²)) dB` that stays in the closed unit ball and
 law `μ₀`, on every space and for every Brownian family `B` with continuous paths. The map `F` is
 adapted to the filtration of the start and the Brownian path, completed with the null sets of the
 law of `(X₀, B)`. This does not say that there is a solution; for `c < 0` there is none in
-dimension at least one, see the module docstring. -/
+dimension at least one (`SolvesSDE.not_ae_forall_sum_sq_le_one`). -/
 theorem exists_solutionMap_unitBall_neg_mul (c : ℝ) (μ₀ : Measure (ι → ℝ)) :
     ∃ F : (ι → ℝ) × C(ℝ≥0, ι → ℝ) → C(ℝ≥0, ι → ℝ), Measurable F ∧
       ∀ (Ω : Type w) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]

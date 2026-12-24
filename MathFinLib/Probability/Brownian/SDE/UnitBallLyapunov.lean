@@ -713,7 +713,7 @@ def pairNoise (u v : ℝ) : ι ⊕ ι → ι → ℝ :=
   Sum.elim (fun i m ↦ if i = m then u else 0) (fun i m ↦ if i = m then v else 0)
 
 /-- The sum of the squares of coordinates that are driven by the coordinates of the noise. -/
-private lemma hasIto_sum_sq {κ : Type*} [Fintype κ] [DecidableEq κ] {A : κ → ℝ} {S : κ → ι → ℝ}
+lemma hasIto_sum_sq {κ : Type*} [Fintype κ] [DecidableEq κ] {A : κ → ℝ} {S : κ → ι → ℝ}
     {f : ι → (κ → ℝ) → ℝ} {p : κ → ℝ} {d : ι → ℝ} {w : ℝ}
     (h : ∀ i, HasIto A S (f i) p (d i) fun m ↦ if i = m then w else 0) :
     HasIto A S (fun q ↦ ∑ i, f i q ^ 2) p (2 * ∑ i, f i p * d i + Fintype.card ι * w ^ 2)
