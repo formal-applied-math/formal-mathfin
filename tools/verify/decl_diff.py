@@ -26,6 +26,7 @@ import argparse
 from collections import defaultdict
 
 from .decl_index import DeclIndex, IndexedDecl
+from .migrate_mathfinlib import rewrite_text
 
 
 def diff(base: DeclIndex, head: DeclIndex):
@@ -81,6 +82,22 @@ def render(added, removed, renamed, changed) -> str:
     return "\n".join(out) + "\n"
 
 
+def mathfinlib_migration(base: DeclIndex, head: DeclIndex) -> list[str]:
+    """Check public names, modules, kinds and displayed types after the prefix migration."""
+    expected = {rewrite_text(d.name): d for d in _public(base.decls.values())}
+    actual = {d.name: d for d in _public(head.decls.values())}
+    errors = [*(f"missing {n}" for n in sorted(expected.keys() - actual.keys())),
+              *(f"extra {n}" for n in sorted(actual.keys() - expected.keys()))]
+    for name in sorted(expected.keys() & actual.keys()):
+        old, new = expected[name], actual[name]
+        if new.module != rewrite_text(old.module) or new.kind != old.kind:
+            errors.append(f"changed module or kind for {name}")
+        # The longer prefix can wrap a pretty-printed type at different columns.
+        if new.type.split() != rewrite_text(old.type).split():
+            errors.append(f"changed type for {name}")
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m tools.verify.decl_diff")
     ap.add_argument("base")
@@ -90,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
                       help="exit 1 if any public statement changed (golf/refactor gate)")
     mode.add_argument("--names-on-toolchain-change", action="store_true",
                       help="report public name changes when statement hashes are incomparable")
+    mode.add_argument("--mathfinlib-migration", action="store_true",
+                      help="check public declarations modulo the MathFinLib rename")
     args = ap.parse_args(argv)
     base, head = DeclIndex.load(args.base), DeclIndex.load(args.head)
     if base.toolchain != head.toolchain:
@@ -103,6 +122,16 @@ def main(argv: list[str] | None = None) -> int:
         for label, names in (("Added", after - before), ("Removed", before - after)):
             for name in sorted(names):
                 print(f"- {label} `{name}`")
+        return 0
+    if args.mathfinlib_migration:
+        errors = mathfinlib_migration(base, head)
+        if errors:
+            print(f"MathFinLib migration has {len(errors)} unexpected declaration changes:")
+            for error in errors[:60]:
+                print(f"- {error}")
+            return 1
+        print(f"MathFinLib migration preserves the displayed types, kinds, and modules of "
+              f"{len(_public(head.decls.values()))} public declarations after the rename.")
         return 0
     added, removed, renamed, changed = diff(base, head)
     print(render(added, removed, renamed, changed), end="")
