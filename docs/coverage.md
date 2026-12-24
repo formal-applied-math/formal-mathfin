@@ -488,13 +488,13 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
-Two new `full` entries, `sc-sde-holder-diffusion-exists-unique` and `sc-exponential-affine-transform`
-in benchmarks/stochastic_calculus.json. Twelve entries are restated on the common theory, most of
-them with fewer hypotheses, and five that had become cases of others are removed
-([list](migration-v3.md#corpus-entries-that-were-removed)). Modules in `Probability/Brownian/SDE/`:
-`ItoSolution`, `ScalarSolution`, `ScalarComparison`, `HolderSolution`, `LinearEquation`,
-`SquareRootDiffusion`, `FeynmanKac`, `ExponentialAffine`; and `Models/StochVol/Heston/State` and
-`PricingEquation`.
+Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
+and `sc-heston-existence-uniqueness-in-law`, in benchmarks/stochastic_calculus.json. Twelve entries
+are restated on the common theory, most of them with fewer hypotheses, and five that had become cases
+of others are removed ([list](migration-v3.md#corpus-entries-that-were-removed)). Modules in
+`Probability/Brownian/SDE/`: `ItoSolution`, `PicardIteration`, `Pasting`, `ScalarSolution`,
+`ScalarComparison`, `HolderSolution`, `LinearEquation`, `SquareRootDiffusion`, `FeynmanKac`,
+`ExponentialAffine`; and `Models/StochVol/Heston/State` and `PricingEquation`.
 
 The library had several notions of solution and several Feynman–Kac formulas. Now a solution of
 `dX = b(t, X) dt + σ(t, X) dB` is `IsSDESolution`, for finitely many coordinates and Brownian motions
@@ -510,8 +510,8 @@ Proved:
   existence on `[0, ∞)`, uniqueness, and comparison of two solutions
   (`IsHolderCoeff.exists_unique_solvesSDE`, `HolderCoeff.ae_forall_le`). Lipschitz coefficients are a
   case (`HolderCoeff.of_lipschitzWith`), so the comparison theorem holds for them. The square-root
-  diffusion is another case, for all signs of `κ` and `θ`; it stays nonnegative when `κθ ≥ 0` (`exists_isSquareRootDiffusion`,
-  `IsSquareRootDiffusion.ae_forall_nonneg`).
+  diffusion is another case, for all signs of `κ` and `θ` (`exists_isSquareRootDiffusion`). From a
+  nonnegative start it stays nonnegative when `κθ ≥ 0` (`IsSquareRootDiffusion.ae_forall_nonneg`).
 - The Feynman–Kac formula for an Itô process, a rate that is a process, and a solution of the pricing
   equation that is smooth before the horizon only, adapted along the process, tends to its terminal
   value and is dominated by an integrable variable, as a conditional expectation at every time

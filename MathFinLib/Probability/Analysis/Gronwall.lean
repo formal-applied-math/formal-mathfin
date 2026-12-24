@@ -22,8 +22,9 @@ continuous.
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
 * `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
-* `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. If `u(t) ≤ A + C ∫₀ᵗ u` on
-  `[0, T]` and `u` is integrable and bounded above there, then `u(t) ≤ A e^{C t}`.
+* `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. Let `A, C ≥ 0`. If
+  `u(t) ≤ A + C ∫₀ᵗ u` on `[0, T]` and `u` is integrable and bounded above there, then
+  `u(t) ≤ A e^{C t}`.
 * `MathFinLib.Volterra.le_mul_exp_of_le_add_lintegral`: the same for functions with values in
   `ℝ≥0∞`.
 

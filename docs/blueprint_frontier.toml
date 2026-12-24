@@ -89,7 +89,7 @@ label = "thm:affine-term-structure"
 title = "Affine term structure: bond prices as expectations"
 statement = "If the short rate solves dr = (b₀(t) + b₁r)dt + √(a₀(t) + a₁r)dW and A, B solve the Riccati system with A = B = 0 at maturity, then the conditional expectation of exp(−∫ₜᵀ r) is exp(A(t,T) − B(t,T)r_t) whenever the discounted candidate is a martingale. Vasicek, Ho–Lee, Hull–White and Cox–Ingersoll–Ross are instances."
 uses = ["thm:affine-bond-pde", "thm:vasicek-bond-pde", "thm:sde-lipschitz-solution"]
-core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price"]
+core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price", "sc-exponential-affine-transform", "mf-cir-bond-expectation"]
 area = "valuation/term"
 family = "term"
 

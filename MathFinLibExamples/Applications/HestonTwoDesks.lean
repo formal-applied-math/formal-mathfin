@@ -36,7 +36,7 @@ mean has the value `0` on both desks.
 * `MathFinLib.Market.price_eq_of_sdeUniqueInLawOn`: with it, a contract that pays at fixed dates has
   one price in two markets whose states solve one equation.
 * `MathFinLib.Heston.exists_solvesSDE`: the model exists on every filtration that contains the null
-  sets.
+  sets at time zero.
 * `MathFinLib.FilteredIto.CommonNoise.exists_isBrownianFamily`: a space with two independent
   Brownian motions.
 
@@ -66,8 +66,9 @@ def params : Parameters where
 
 /-- `Z` is the state of the model at all times, the pair of log-price and variance: the asset starts
 at 100 and the variance at `0.09`. -/
-def IsState {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
-    {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ Q) (Z : Ω → C(ℝ≥0, Fin 2 → ℝ)) : Prop :=
+def IsState {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
+    {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ Q)
+    (Z : Ω → C(ℝ≥0, Fin 2 → ℝ)) : Prop :=
   SolvesSDE hB (fun _ ↦ hestonDrift params) (fun _ ↦ hestonDiffusion params) Z ∧
     ∀ᵐ ω ∂Q, Z ω 0 = ![Real.log 100, 0.09]
 

@@ -13,7 +13,8 @@ public import MathFinLib.Probability.Brownian.SDE.WeakSolution
 
 An existence proof by iteration gives a solution on one interval `[0, T]`, from a start with a
 second moment. Three steps lead from there to a solution on `[0, ∞)` from any start, and to a weak
-solution from any initial law. They hold for all coefficients.
+solution from any initial law. No Lipschitz or Hölder condition is used. The second step asks that
+the coefficients be integrable along continuous paths and that two solutions on one horizon agree.
 
 * **Starts.** The start is cut into countably many bounded pieces, which are known at time zero, and
   the solutions are pasted.

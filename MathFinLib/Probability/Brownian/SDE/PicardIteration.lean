@@ -20,8 +20,9 @@ continuous adapted processes whose successive distances decay geometrically has 
 kind, and a step with an estimate of Volterra type has a fixed point.
 
 The equations with Lipschitz coefficients (`LipschitzSolution.lean`), those with a Hölder diffusion
-coefficient (`HolderSolution.lean`), the Heston model and the reflected equation
-(`Reflected/ReflectedLipschitzSDE.lean`) use it, each with its own estimate.
+coefficient (`HolderSolution.lean`) and the reflected equation
+(`Reflected/ReflectedLipschitzSDE.lean`) use it. The Heston model
+(`Models/StochVol/Heston/State.lean`) uses the single step.
 
 The filtration contains the null sets at time zero. This is used to choose, for the stochastic
 integral, an adapted version with every path continuous. The distance of two processes is the second

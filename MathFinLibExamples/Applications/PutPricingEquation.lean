@@ -115,7 +115,8 @@ theorem solution_at_todays_spot (hB : IsFilteredPreBrownian B ℱ μ)
     integrableOn_const (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top)
   have key := HasItoDifferential.integral_discounted_eq (hB := .singleton hB) (T := T)
     (X := fun _ : Unit ↦ L) (ρ := fun _ _ ↦ r) (fun _ ↦ hBc)
-    (fun _ ↦ .brownian (.singleton hB) (fun _ ↦ hBc) T (r - σ ^ 2 / 2) fun _ ↦ σ) .const
+    (fun _ ↦ .drift_add_brownian (.singleton hB) (fun _ ↦ hBc) T (r - σ ^ 2 / 2) fun _ ↦ σ)
+    .const
     (ae_of_all _ fun _ ↦ hri T)
     ((isOpen_lt continuous_fst continuous_const).preimage (by fun_prop)) hu
     (ae_of_all _ fun ω t ht ↦ NNReal.coe_lt_coe.2 ht)

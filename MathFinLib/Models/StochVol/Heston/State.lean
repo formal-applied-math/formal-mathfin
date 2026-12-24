@@ -23,11 +23,11 @@ for two independent Brownian motions `B⁰` and `B¹` on one filtration. This is
 
 The equation is triangular. The variance is the square-root diffusion with the volatility vector
 `(ξ, 0)`, so its existence, uniqueness and sign are those of `SquareRootDiffusion.lean`; the
-log-price is then one integration. So the equation has a solution from every start that is known at
-time zero, pathwise uniqueness, and by the theorem of Yamada and Watanabe exactly one law of the
-solution for each law of the start. No condition on the parameters is needed for this. `κ θ ≥ 0` and
-`v₀ ≥ 0` make the variance nonnegative, and `|ρ| ≤ 1` makes `ρ` the correlation of the two driving
-noises.
+log-price is then one integration. So on a filtration that contains the null sets at time zero there
+is a solution from every start that is known at time zero. The equation has pathwise uniqueness, and
+by the theorem of Yamada and Watanabe exactly one law of the solution for each law of the start. No
+condition on the parameters is needed for this. `κ θ ≥ 0` and `v₀ ≥ 0` make the variance
+nonnegative, and `|ρ| ≤ 1` makes `ρ` the correlation of the two driving noises.
 
 ## Main definitions
 
@@ -38,7 +38,8 @@ noises.
 
 * `sum_hestonDiffusion_mul`: the covariance of the two noises at variance `v` is
   `v · hestonCovariance`.
-* `exists_solvesSDE`: a solution of the Heston equation on `[0, ∞)`, from every start.
+* `exists_solvesSDE`: on a filtration with the null sets at time zero, a solution of the Heston
+  equation on `[0, ∞)` from every start known at time zero.
 * `sdePathwiseUnique`, `sdeUniqueInLaw`: pathwise uniqueness, and uniqueness in law.
 * `existsUnique_isWeakSolutionLaw`: each law of the start gives exactly one law of the solution.
 * `exists_isHestonState`, `IsHestonState.ae_forall_eq`: existence and uniqueness for a pair of
