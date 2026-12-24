@@ -6044,6 +6044,10 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.RegimeFilter.predict_eq_self_iff
 
+/-- info: 'MathFinLib.RegimeFilter.isStationary_transitionMatrix_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.RegimeFilter.isStationary_transitionMatrix_iff
+
 /-- info: 'MathFinLib.dotProduct_mulVec_covTwo_hedged' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.dotProduct_mulVec_covTwo_hedged

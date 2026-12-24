@@ -493,8 +493,10 @@ updates by Bayes' rule. `RegimeFilter.posterior_eq_cond` proves that its weights
 conditional probabilities of the regime given the observations so far, under the path law
 `markovPathMeasure` of the pair (regime, observation). `RegimeFilter.cond_next_observation` gives
 the conditional law of the next observation as a mixture over the regimes. Neither needs a positivity
-hypothesis. `RegimeFilter.predict_eq_self_iff` computes the stationary law of two regimes from
-their switching probabilities.
+hypothesis. `RegimeFilter.isStationary_transitionMatrix_iff` proves that the prediction step fixes
+exactly the laws that are `FiniteMarkov.IsStationary` for the transition matrix, and
+`RegimeFilter.predict_eq_self_iff` computes the stationary law of two regimes from their switching
+probabilities.
 
 `MathFinLibExamples/Applications/RegimeAlarm.lean` applies the filter to days with a large loss. In
 its two-regime market one such day raises the probability of another on the next day from 1/40 to

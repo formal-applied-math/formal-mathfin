@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Discrete.MarkovPathSpace
+public import MathFinLib.Probability.Discrete.FiniteMarkovChain
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
@@ -30,8 +30,10 @@ No positivity is assumed. If the observations have probability zero, the filter 
 and returns `0`, and conditioning on a null event gives the zero measure, so both sides agree. The
 weights sum to one when the observations have positive probability.
 
-With two regimes the usual starting law is the stationary one, which `predict` leaves unchanged.
-`predict_eq_self_iff` computes it from the two switching probabilities.
+The usual starting law is the stationary one. `predict` leaves a law unchanged exactly when it is
+stationary for the transition matrix, in the sense of `FiniteMarkov.IsStationary`
+(`isStationary_transitionMatrix_iff`). With two regimes `predict_eq_self_iff` computes it from the
+two switching probabilities.
 
 Observations take values in a countable type, because `markovPathMeasure` is the law of a chain on
 a countable state space. Observation laws with densities are not covered, nor is the number of
@@ -54,6 +56,7 @@ of that formula, for two centred Gaussian laws, is `kl_gaussianReal_var_ratio`.
 * `posterior_eq_cond`: the filter is the conditional law of the regime given the observations.
 * `sum_posterior`: its weights sum to one when the observations have positive probability.
 * `cond_next_observation`: the conditional law of the next observation.
+* `isStationary_transitionMatrix_iff`: `predict` fixes exactly the stationary laws.
 * `predict_eq_self_iff`: the stationary law of two regimes.
 
 ## References
@@ -276,7 +279,20 @@ theorem cond_next_observation (n : ℕ) (b : β) :
 
 end Law
 
-/-! ### The stationary law of two regimes -/
+/-! ### The stationary law -/
+
+/-- A law of the regime is stationary for the transition matrix of `P` exactly when `predict` leaves
+it unchanged. The point `π` of the simplex is the law `p` with real weights. -/
+theorem isStationary_transitionMatrix_iff [Fintype ι] (P : ι → PMF ι) (p : PMF ι)
+    (π : Convexity.StdSimplex ℝ ι) (h : ∀ s, π.weights s = (p s).toReal) :
+    FiniteMarkov.IsStationary (transitionMatrix P) π ↔ predict P p = p := by
+  unfold FiniteMarkov.IsStationary
+  rw [funext_iff, funext_iff]
+  refine forall_congr' fun s ↦ ?_
+  have ht (t : ι) : p t * P t s ≠ ∞ := ENNReal.mul_ne_top (p.apply_ne_top t) ((P t).apply_ne_top s)
+  rw [predict, ← ENNReal.toReal_eq_toReal_iff' (ENNReal.sum_ne_top.2 fun t _ ↦ ht t)
+    (p.apply_ne_top s), ENNReal.toReal_sum fun t _ ↦ ht t]
+  simp [Matrix.vecMul, dotProduct, h, transitionMatrix_apply]
 
 /-- With two regimes, `predict` leaves the law `p` unchanged exactly when the probability of the
 regime `true` is the probability of switching to it, divided by the sum of the two switching

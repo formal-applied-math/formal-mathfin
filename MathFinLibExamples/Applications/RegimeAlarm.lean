@@ -13,8 +13,8 @@ public import MathFinLib
 A desk counts the days on which its loss exceeds a limit. The market is in one of two regimes,
 which the desk does not see. A calm day brings a large loss with probability 1/100, a turbulent day
 with probability 1/10. The market turns turbulent with probability 1/50 a day and calms down with
-probability 1/10. In the stationary law of the regime a day is turbulent with probability 1/6 and
-brings a large loss with probability 1/40.
+probability 1/10. The regime starts in its stationary law, turbulent with probability 1/6. Before
+anything is observed, the probability of a large loss on the second day is 1/40.
 
 After a first day with a large loss, the regime is turbulent with probability 2/3, and the
 probability of a large loss on the next day is 323/5000, or 6.46%. That is more than twice the
@@ -31,7 +31,7 @@ are taken as known.
 ## Main results
 
 * `predict_prior`: the prior is stationary.
-* `loss_rate`: in the stationary law a large loss has probability 1/40.
+* `loss_rate`: with no observation, a large loss on the second day has probability 1/40.
 * `turbulent_after_loss`: after a large loss the regime is turbulent with probability 2/3.
 * `loss_after_loss`: the probability of a second large loss is 323/5000.
 
@@ -84,7 +84,11 @@ private lemma switch_false (s : Bool) :
 private lemma loss_true (s : Bool) :
     loss s true = ((if s then 1 / 10 else 1 / 100 : ℝ≥0) : ℝ≥0∞) := by cases s <;> rfl
 
-/-- The prior is the stationary law: the switching probabilities leave it unchanged. -/
+private lemma loss_false (s : Bool) :
+    loss s false = ((if s then 9 / 10 else 99 / 100 : ℝ≥0) : ℝ≥0∞) := by cases s <;> rfl
+
+/-- The prior is the stationary law: the switching probabilities leave it unchanged
+(`isStationary_transitionMatrix_iff`). -/
 theorem predict_prior : predict switch prior = prior := by
   have hs : switch false true + switch true false = (3 / 25 : ℝ≥0) := by
     rw [switch_true, switch_false, ← ENNReal.coe_add, ENNReal.coe_inj, ← NNReal.coe_inj]
@@ -96,10 +100,33 @@ theorem predict_prior : predict switch prior = prior := by
   push_cast
   norm_num
 
-/-- In the stationary law a large loss has probability 1/40. -/
-theorem loss_rate : ∑ s, prior s * loss s true = (1 / 40 : ℝ≥0) := by
+private lemma sum_prior_mul_loss : ∑ s, prior s * loss s true = (1 / 40 : ℝ≥0) := by
   rw [Fintype.sum_bool, prior_true, prior_false, loss_true, loss_true, ← ENNReal.coe_mul,
     ← ENNReal.coe_mul, ← ENNReal.coe_add, ENNReal.coe_inj, ← NNReal.coe_inj]
+  push_cast
+  norm_num
+
+/-- With no observation, a large loss on the second day has probability 1/40. -/
+theorem loss_rate : pathLaw prior switch loss {ω | (ω 1).2 = true} = (1 / 40 : ℝ≥0) := by
+  have hU : {ω : ℕ → Bool × Bool | (ω 1).2 = true}
+      = ⋃ x ∈ (Finset.univ : Finset ((Bool × Bool) × Bool)), stepCylinder x.1 (x.2, true) := by
+    ext ω
+    simp [mem_stepCylinder, Prod.ext_iff]
+  have hd : (↑(Finset.univ : Finset ((Bool × Bool) × Bool)) : Set _).PairwiseDisjoint
+      fun x : (Bool × Bool) × Bool ↦ stepCylinder x.1 (x.2, true) := by
+    refine fun x _ x' _ hne ↦ Set.disjoint_left.2 fun ω h h' ↦ ?_
+    rw [mem_stepCylinder] at h h'
+    exact hne (Prod.ext (h.1.symm.trans h'.1) (congrArg Prod.fst (h.2.symm.trans h'.2)))
+  have hc (a b : Bool × Bool) : pathLaw prior switch loss (stepCylinder a b)
+      = prior a.1 * loss a.1 a.2 * (switch a.1 b.1 * loss b.1 b.2) := by
+    obtain ⟨a, a'⟩ := a
+    obtain ⟨b, b'⟩ := b
+    rw [pathLaw, stepCylinder, markovPathMeasure_cylinder]
+    simp [emissionLaw_apply]
+  rw [hU, measure_biUnion_finset hd fun x _ ↦ measurableSet_stepCylinder _ _]
+  simp only [hc, Fintype.sum_prod_type, Fintype.sum_bool, prior_true, prior_false, switch_true,
+    switch_false, loss_true, loss_false, ← ENNReal.coe_mul, ← ENNReal.coe_add]
+  rw [ENNReal.coe_inj, ← NNReal.coe_inj]
   push_cast
   norm_num
 
@@ -107,7 +134,7 @@ private lemma posterior_loss (s : Bool) :
     posterior prior switch loss (fun _ ↦ true) 0 s
       = ((if s then 2 / 3 else 1 / 3 : ℝ≥0) : ℝ≥0∞) := by
   have h0 : (1 / 40 : ℝ≥0) ≠ 0 := by positivity
-  rw [posterior, update, loss_rate, loss_true]
+  rw [posterior, update, sum_prior_mul_loss, loss_true]
   cases s
   all_goals
     simp only [prior_true, prior_false]
