@@ -8361,7 +8361,7 @@ and a derived Markov-state instance remain open under issue 616.
 
 ### The n-piece GSR volatility: the forward-measure law and the bond put (2026-12-14)
 
-One `full` entry, `mf-gsr-bond-price-n-piece`, in
+One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`, in
 `MathFinLib/Models/Rates/GSRPiecewiseVolN.lean`. For a volatility piecewise constant over a
 breakpoint list (`GsrVolSpec`: the `n` pieces pair with `n − 1` strictly increasing positive
 breakpoints), the n-piece short rate under the `t`-forward measure of the bank account
@@ -8370,10 +8370,11 @@ breakpoints), the n-piece short rate under the `t`-forward measure of the bank a
 `hasLaw_forwardMeasure_wienerIntegralLp` at the n-piece kernels. The same module carries the
 variance integrals as closed forms by induction over the breakpoints
 (`gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq`, each per-piece step the
-landed antiderivative computation, the bond-side base case the landed two-piece computation at
+antiderivative computation, the bond-side base case `gsrKernel_integral_sq_Ioc_eq` at
 `σ₁ = σ₂`), the bond price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
 bond put (`value_bondPut_gsrN`). At one breakpoint the n-piece objects are proved equal to the
-landed two-piece ones (`gsrBondVN_two`, `gsrShortRateVN_two`, `gsrIntegratedRateN_two`).
+two-piece ones of `GSRPiecewiseVol.lean` and `GSRBondPriceAt.lean` (`gsrBondVN_two`,
+`gsrShortRateVN_two`, `gsrIntegratedRateN_two`).
 
 Not proved: the piecewise-κ model (mean reversion stays constant); the bond-side theorems
 assume every breakpoint at or below the horizon, while the short-rate closed form absorbs a

@@ -16,20 +16,19 @@ public import MathFinLib.Pricing.WienerIntegralForwardMeasure
 `Models/Rates/GSRPiecewiseVol.lean` prices the zero-coupon bond when the volatility is two-piece
 (`σ₁` on `(0, T*]`, `σ₂` on `(T*, T]`), and `Models/Rates/GSRBondPriceAt.lean` prices it at a time
 `t` and under the `t`-forward measure in that case. This file generalizes the chain to a volatility
-piecewise constant over a **list** of breakpoints — the finitely-many-pieces GSR that the two-piece
-file's scope note calls for — with the n-piece short rate under the n-piece forward measure as the
-headline: the law the bond put consumes.
+piecewise constant over a **list** of breakpoints, the finitely-many-pieces GSR, with the n-piece
+short rate under the n-piece forward measure as the headline: the law the bond put consumes.
 
 A volatility specification is a pair of lists `σ` (the `n` pieces) and `ts` (the `n − 1`
 breakpoints) with the breakpoints strictly increasing and positive (`GsrVolSpec`). Everything then
 generalizes by one induction over the breakpoint list:
 
-* `gsrSigmaN` is piecewise constant, with `gsrSigmaN [σ₁, σ₂] [T*] = gsrSigma` the bridge to the
-  landed module; the n-piece kernels are the Vasicek kernels weighted by `gsrSigmaN`.
+* `gsrSigmaN` is piecewise constant, with `gsrSigmaN [σ₁, σ₂] [T*] = gsrSigma` the bridge to
+  `GSRPiecewiseVol.lean`; the n-piece kernels are the Vasicek kernels weighted by `gsrSigmaN`.
 * the variance integrals `∫ (σN · g)²` and `∫ (σN · e^{−κ(t−·)})²` are the closed forms
-  `gsrBondVN` and `gsrShortRateVN`, each an induction whose per-piece step is the landed
+  `gsrBondVN` and `gsrShortRateVN`, each an induction whose per-piece step is the
   antiderivative computation (`integral_vasicekIntegratedKernel_sq_eq_sub`,
-  `integral_vasicekKernel_sq_eq_sub`); at one breakpoint the closed forms are the landed
+  `integral_vasicekKernel_sq_eq_sub`); at one breakpoint the closed forms are
   `gsrBondVIoc` and `gsrShortRateV`.
 * the bond price and the laws of the rates carry over with the closed forms in the variance slot.
 
@@ -49,7 +48,7 @@ generalizes by one induction over the breakpoint list:
 * `gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq` — the variance integrals as
   the closed forms, by induction over the breakpoints.
 * `gsrBondVN_two`, `gsrShortRateVN_two`, `gsrIntegratedRateN_two` — at one breakpoint the n-piece
-  objects are the landed two-piece ones (the bridge).
+  objects are `gsrBondVIoc`, `gsrShortRateV` and `gsrIntegratedRate` (the bridge).
 * `gsrBondPriceN_eq`, `gsrIntegratedRateN_hasLaw_gaussian` — the bond price at `0` and the law of
   the integrated rate.
 * `gsrShortRateN_hasLaw_forwardMeasure` — the headline: under the `t`-forward measure of the
@@ -58,7 +57,7 @@ generalizes by one induction over the breakpoint list:
   rate stays Gaussian with the same variance, the mean shifted by minus the covariance with
   `∫₀ᵗ r`.
 * `bondPrice_gsrN`, `value_bondPut_gsrN` — the affine bond price at `t` and the bond put (the
-  `HasBondPrice` instantiation), extending the landed two-piece put.
+  `HasBondPrice` instantiation), extending the two-piece put `value_bondPut_gsr`.
 
 ## References
 
@@ -99,8 +98,9 @@ structure GsrVolSpec (σ ts : List ℝ) : Prop where
 
 /-- **The `n`-piece piecewise-constant volatility**: `σᵢ` on `(tsᵢ₋₁, tsᵢ]` with `ts₀ = −∞` and
 `tsₙ = ∞`, the pieces consumed one breakpoint at a time. One piece with no breakpoints is the
-constant volatility; list shapes whose lengths do not pair read `0` (junk: the theorems assume
-`GsrVolSpec`). -/
+constant volatility. When the lengths do not pair the value is junk (the theorems assume
+`GsrVolSpec`): the first piece whose breakpoint is at or above `u` is still read, so
+`gsrSigmaN [1] [5] 0 = 1`, and past every breakpoint that has a piece the value is `0`. -/
 noncomputable def gsrSigmaN : List ℝ → List ℝ → ℝ → ℝ
   | σ :: σs, t :: ts, u => if u ≤ t then σ else gsrSigmaN σs ts u
   | [σ], [], _ => σ
@@ -269,8 +269,8 @@ noncomputable def gsrBondVN (κ T : ℝ) : ℝ → List ℝ → List ℝ → ℝ
 /-- **The variance integral over a window, by induction over the breakpoints.** For a
 `GsrVolSpec` volatility with every breakpoint at or below the horizon `T` and `a ≤ T`, the
 squared `L²` norm of the n-piece kernel over `(a, T]` is the closed form `gsrBondVN`: each piece
-is the landed antiderivative computation (`integral_vasicekIntegratedKernel_sq_eq_sub`), and the
-base case is the landed two-piece computation `gsrKernel_integral_sq_Ioc_eq` at `σ₁ = σ₂`. -/
+is the antiderivative computation (`integral_vasicekIntegratedKernel_sq_eq_sub`), and the
+base case is the two-piece computation `gsrKernel_integral_sq_Ioc_eq` at `σ₁ = σ₂`. -/
 theorem gsrKernelN_integral_sq_Ioc_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) {a T : ℝ} (haT : a ≤ T) (hhi : ∀ t ∈ ts, t ≤ T) :
     ∫ u in Set.Ioc a T, (gsrKernelN σ ts κ T u) ^ 2 ∂volume = gsrBondVN κ T a σ ts := by
@@ -338,38 +338,39 @@ theorem gsrKernelN_integral_sq_Ioc_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List �
 the closed form `gsrBondVN κ T 0 σ ts` (`gsrKernelN_integral_sq_Ioc_eq` on the window `(0, T]`;
 the recursion's `max a t` slide makes a breakpoint below the window's left end contribute an
 empty first interval, so no hypothesis on a breakpoint against the window's left end is
-needed — the landed lemma's `0 ≤ T*` is subsumed; the right-end hypothesis `hhi` remains). -/
+needed — the `0 ≤ T*` of `gsrKernel_integral_sq_eq` is subsumed; the right-end
+hypothesis `hhi` remains). -/
 theorem gsrKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) {T : ℝ} (hT : 0 ≤ T) (hhi : ∀ t ∈ ts, t ≤ T) :
     ∫ u in Set.Ioc (0 : ℝ) T, (gsrKernelN σ ts κ T u) ^ 2 ∂volume = gsrBondVN κ T 0 σ ts :=
   gsrKernelN_integral_sq_Ioc_eq hκ hspec hT hhi
 
-/-! ### The bridge to the landed two-piece module -/
+/-! ### The bridge to the two-piece module -/
 
-/-- **The two-piece n-piece volatility is the landed `gsrSigma`.** -/
+/-- **The two-piece n-piece volatility is `gsrSigma`.** -/
 lemma gsrSigmaN_two (σ1 σ2 Tstar u : ℝ) :
     gsrSigmaN [σ1, σ2] [Tstar] u = gsrSigma σ1 σ2 Tstar u := by
   simp only [gsrSigmaN_cons_cons, gsrSigmaN_single, gsrSigma]
 
-/-- **The two-piece n-piece kernel is the landed `gsrKernel`.** -/
+/-- **The two-piece n-piece kernel is `gsrKernel`.** -/
 lemma gsrKernelN_two (σ1 σ2 Tstar κ T : ℝ) :
     gsrKernelN [σ1, σ2] [Tstar] κ T = gsrKernel σ1 σ2 Tstar κ T := by
   funext u
   simp only [gsrKernelN, gsrKernel, gsrSigmaN_two]
 
-/-- **The two-piece n-piece kernel in `L²` is the landed `gsrKernelLp`.** -/
+/-- **The two-piece n-piece kernel in `L²` is `gsrKernelLp`.** -/
 lemma gsrKernelNLp_two {κ : ℝ} (hκ : 0 < κ) (σ1 σ2 Tstar : ℝ) (T : ℝ≥0) :
     gsrKernelNLp hκ [σ1, σ2] [Tstar] T = gsrKernelLp hκ σ1 σ2 Tstar T :=
   MemLp.toLp_eq_toLp_iff (gsrKernelN_memLp hκ [σ1, σ2] [Tstar] T)
     (gsrKernel_memLp hκ σ1 σ2 Tstar T) |>.mpr
     (by rw [gsrKernelN_two])
 
-/-- **The n-piece closed form at one breakpoint is the landed window variance** (`gsrBondVIoc`). -/
+/-- **The n-piece closed form at one breakpoint is the window variance `gsrBondVIoc`.** -/
 lemma gsrBondVN_two (κ σ1 σ2 Tstar a T : ℝ) :
     gsrBondVN κ T a [σ1, σ2] [Tstar] = gsrBondVIoc κ σ1 σ2 Tstar a T := by
   simp only [gsrBondVN_cons_cons, gsrBondVN_single, gsrBondVIoc]
 
-/-- **The n-piece closed form at one breakpoint from `0` is the landed `gsrBondV`.** -/
+/-- **The n-piece closed form at one breakpoint from `0` is `gsrBondV`.** -/
 lemma gsrBondVN_two_zero {Tstar : ℝ} (hTstar0 : 0 ≤ Tstar) (κ σ1 σ2 T : ℝ) :
     gsrBondVN κ T 0 [σ1, σ2] [Tstar] = gsrBondV κ σ1 σ2 Tstar T := by
   rw [gsrBondVN_two, gsrBondVIoc_zero hTstar0]
@@ -377,9 +378,9 @@ lemma gsrBondVN_two_zero {Tstar : ℝ} (hTstar0 : 0 ≤ Tstar) (κ σ1 σ2 T : �
 /-- **One volatility piece is Vasicek's variance**: the closed form over `(0, T]` at a single
 piece is `σ²·vasicekBondV κ T` — the telescoped `gsrBondV` at `σ₁ = σ₂`
 (`gsrBondV_self`). -/
-lemma gsrBondVN_one (κ σ Tstar T : ℝ) :
+lemma gsrBondVN_one (κ σ T : ℝ) :
     gsrBondVN κ T 0 [σ] [] = σ ^ 2 * vasicekBondV κ T := by
-  have h : gsrBondVN κ T 0 [σ] [] = gsrBondV κ σ σ Tstar T := by
+  have h : gsrBondVN κ T 0 [σ] [] = gsrBondV κ σ σ 0 T := by
     simp only [gsrBondVN_single, gsrBondV]
     ring
   rw [h, gsrBondV_self]
@@ -429,7 +430,7 @@ theorem gsrBondPriceN_eq (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ
   rwa [gsrKernelNLp_integral_sq hκ hspec T hhi] at h
 
 omit [IsProbabilityMeasure μ] in
-/-- **The n-piece integrated rate at one breakpoint is the landed `gsrIntegratedRate`.** -/
+/-- **The n-piece integrated rate at one breakpoint is `gsrIntegratedRate`.** -/
 lemma gsrIntegratedRateN_two (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     (σ1 σ2 : ℝ) (Tstar T : ℝ≥0) :
     gsrIntegratedRateN hB r₀ θ hκ [σ1, σ2] [(Tstar : ℝ)] T
@@ -461,7 +462,7 @@ private lemma abs_gsrShortKernelN_le {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List �
           ((abs_nonneg _).trans (abs_gsrSigmaN_le σ ts u))
     _ = (σ.map abs).foldr max 0 := mul_one _
 
-/-- The n-piece short-rate kernel is in `L²((0, t])`, as the landed two-piece one is. -/
+/-- The n-piece short-rate kernel is in `L²((0, t])`, as `gsrShortKernel` is. -/
 lemma gsrShortKernelN_memLp {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List ℝ) (t : ℝ≥0) :
     MemLp (gsrShortKernelN σ ts κ (t : ℝ)) 2 (volume.restrict (Set.Ioc (0 : ℝ) (t : ℝ))) := by
   refine (memLp_top_of_bound
@@ -614,7 +615,7 @@ lemma gsrShortRateVN_pos {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : G
 
 /-- **The short-rate variance integral over a window, by induction over the breakpoints**: for a
 `GsrVolSpec` volatility and `a ≤ t`, the squared `L²` norm of the n-piece short-rate kernel over
-`(a, t]` is the closed form `gsrShortRateVN`. The per-piece step is the landed antiderivative
+`(a, t]` is the closed form `gsrShortRateVN`. The per-piece step is the antiderivative
 computation `integral_vasicekKernel_sq_eq_sub`; no hypothesis on the breakpoints against the
 window is needed (the `min` slide absorbs a breakpoint beyond it). -/
 theorem gsrShortKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
@@ -686,23 +687,23 @@ theorem gsrShortKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List �
         integral_vasicekKernel_sq_eq_sub κ t a (max a (min τ t)) hκ.ne']
       simp
 
-/-! ### The bridge to the landed two-piece short-rate side -/
+/-! ### The bridge to the two-piece short-rate side -/
 
-/-- **The two-piece n-piece short-rate kernel is the landed `gsrShortKernel`.** -/
+/-- **The two-piece n-piece short-rate kernel is `gsrShortKernel`.** -/
 lemma gsrShortKernelN_two (σ1 σ2 Tstar κ t : ℝ) :
     gsrShortKernelN [σ1, σ2] [Tstar] κ t = gsrShortKernel σ1 σ2 Tstar κ t := by
   funext u
   simp only [gsrShortKernelN, gsrShortKernel, gsrSigmaN_two]
 
-/-- **The two-piece n-piece short-rate kernel in `L²` is the landed `gsrShortKernelLp`.** -/
+/-- **The two-piece n-piece short-rate kernel in `L²` is `gsrShortKernelLp`.** -/
 lemma gsrShortKernelNLp_two {κ : ℝ} (hκ : 0 ≤ κ) (σ1 σ2 Tstar : ℝ) (t : ℝ≥0) :
     gsrShortKernelNLp hκ [σ1, σ2] [Tstar] t = gsrShortKernelLp hκ σ1 σ2 Tstar t :=
   MemLp.toLp_eq_toLp_iff (gsrShortKernelN_memLp hκ [σ1, σ2] [Tstar] t)
     (gsrShortKernel_memLp hκ σ1 σ2 Tstar t) |>.mpr
     (by rw [gsrShortKernelN_two])
 
-/-- **The n-piece short-rate closed form at one breakpoint is the landed `gsrShortRateV`**
-(whatever the breakpoint against the window: the `min` slide reproduces the landed `min T* t`). -/
+/-- **The n-piece short-rate closed form at one breakpoint is `gsrShortRateV`**
+(whatever the breakpoint against the window: the `min` slide reproduces its `min T* t`). -/
 lemma gsrShortRateVN_two {Tstar t : ℝ} (hTstar : 0 ≤ Tstar) (ht : 0 ≤ t) (κ σ1 σ2 : ℝ) :
     gsrShortRateVN κ t 0 [σ1, σ2] [Tstar] = gsrShortRateV κ σ1 σ2 Tstar t := by
   simp only [gsrShortRateVN_cons_cons, gsrShortRateVN_single, gsrShortRateV,
@@ -758,7 +759,7 @@ theorem gsrShortRateN_hasLaw_forwardMeasure (hB : IsPreBrownianReal B μ) (r₀ 
   exact h
 
 omit [IsProbabilityMeasure μ] in
-/-- **The n-piece short rate at one breakpoint is the landed `gsrShortRate`.** -/
+/-- **The n-piece short rate at one breakpoint is `gsrShortRate`.** -/
 lemma gsrShortRateN_two (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     (σ1 σ2 : ℝ) (Tstar t : ℝ≥0) :
     gsrShortRateN hB r₀ θ hκ [σ1, σ2] [(Tstar : ℝ)] t
