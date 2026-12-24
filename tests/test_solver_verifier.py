@@ -4,6 +4,7 @@ from __future__ import annotations
 import fcntl
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -275,23 +276,21 @@ def test_credit_stays_with_whoever_has_it_and_a_new_file_names_the_maintainer():
     new = "/-\nCopyright (c) 2026 Raphael Coelho. All rights reserved.\nAuthors: Raphael Coelho\n-/\n"
     old = "/-\nCopyright (c) 2025 A. Silva. All rights reserved.\nAuthors: A. Silva, B. Lima\n-/\n"
     both = old.replace("B. Lima", "B. Lima, Raphael Coelho")
-    verifier.check_credit("A.lean", None, new)
-    verifier.check_credit("A.lean", old, both)
-    verifier.check_credit("A.lean", both, both)
-    verifier.check_credit("MathFinLib.lean", "import A\n", "import A\nimport B\n")  # it only imports, and names no author
+    imports = ("MathFinLib.lean", "import A\n", "import A\nimport B\n")  # it only imports, and names no author
+    for change in (("A.lean", None, new), ("A.lean", old, both), ("A.lean", both, both), imports):
+        assert not records.credit(*change)
     for before, after in ((None, old), (None, ""), (old, old), (old, both.replace("2025", "2026")),
                           (old, both.replace("A. Silva, ", "")), (old, both.replace("Lima", "Other")),
                           ("module\n", "module\n")):
-        with pytest.raises(verifier.Rejected):
-            verifier.check_credit("A.lean", before, after)
+        assert "A.lean" in records.credit("A.lean", before, after)
 
 
 def test_every_file_the_formalization_generator_writes_counts_as_generated():
     """A corpus entry moves the counts in each registry entry's file too, and the agent may not write those."""
     from tools import formalization_yaml
     written = formalization_yaml.documents(formalization_yaml.ROOT)
-    assert len(written) > 1 and all(map(verifier.derived, written))
-    assert not verifier.derived("Palomar/FTAP/Solution.lean") and not verifier.derived("docs/coverage.md")
+    assert len(written) > 1 and all(map(records.derived, written))
+    assert not records.derived("Palomar/FTAP/Solution.lean") and not records.derived("docs/coverage.md")
 
 
 def test_only_warnings_on_changed_lines_count():
@@ -486,17 +485,15 @@ def test_a_patch_reproduces_every_changed_file(tmp_path):
 def desk(tmp_path):
     """The agent's workspace, with the base's own tools beside it."""
     base, src = tmp_path / "tools/original", tmp_path / "src"
-    for name in ("mathfinlib_index", "ledger"):
-        fill(base, {f"tools/verify/{name}.py": ""})
     fill(base, {"tools/verify/mathfinlib_index.py": "def strip_comments(text, keep_columns=False):\n    return text\n",
                 "tools/verify/ledger.py": "InputHasher = load_ledger = lambda: None\nclassify = lambda *a: ([], [1], [2])\n",
-                "gate.py": "from pathlib import Path\ndef claim(): return Path('claim').read_text()\n",
+                "gate.py": "from pathlib import Path\ndef claim(): return Path('docs/claim.md').read_text()\n",
                 "docs/coverage.md": "## History\n## Older\n"})
     for path, names in records.TESTS.items():
         fill(base, {f"tests/{path}": "from gate import claim\n" + "".join(
             f"def {n}():\n    assert claim() == 'ok', '{n} says no'\n" for n in names)})
-    fill(src, {"claim": "ok", "gate.py": "raise RuntimeError('the change ran')\n", "docs/coverage.md": "## History\n## New\n## Older\n",
-               "tools/verify/ledger.py": "raise RuntimeError('the change ran')\n"})
+    fill(base, {"docs/claim.md": "ok", "docs/subjects.toml": "", "benchmarks/x.json": "[]"})
+    shutil.copytree(base, src)
     shutil.copyfile(records.__file__, tmp_path / "tools/records.py")
 
     def ask():
@@ -506,24 +503,81 @@ def desk(tmp_path):
 
 def test_the_agents_own_check_runs_the_bases_tests_and_none_of_the_change(desk):
     src, ask = desk
+    fill(src, {"docs/coverage.md": "## History\n## New\n## Older\n"})
     done = ask()
     assert (done.returncode, done.stderr) == (0, "") and "2 corpus entries need a new check" in done.stdout
-    fill(src, {"claim": "broken", "docs/coverage.md": "## History\n", "MathFinLib/A.lean": "axiom a : False\n"})
+    hostile = "raise RuntimeError('the change ran')\n"
+    fill(src, {"docs/claim.md": "broken", "docs/coverage.md": "## History\n", "MathFinLib/A.lean": "axiom a : False\n",
+               "gate.py": hostile, "tools/verify/ledger.py": hostile, "tests/test_values.py": hostile})
     done = ask()
     assert done.returncode == 1 and not done.stderr
     for problem in ("test_benchmark_citations_resolve says no", "test_source_metrics_do_not_rise says no", "Restore from",
-                    "Remove these from MathFinLib/A.lean"):
+                    "Remove these from MathFinLib/A.lean", "gate.py, tests/test_values.py, tools/verify/ledger.py"):
         assert problem in done.stdout
+
+
+def test_the_agents_own_check_finds_what_cost_1002_three_long_checks(desk):
+    """On 2026-12-24 a closed file, a missing author and long lines were each found by the verifier alone."""
+    src, ask = desk
+    base = src.parent / "tools/original"
+    theirs = "/-\nCopyright (c) 2025 A. Silva. All rights reserved.\nAuthors: A. Silva\n-/\n"
+    mine = theirs.replace("A. Silva\n", "A. Silva, Raphael Coelho\n")
+    fill(base, {"MathFinLib/A.lean": theirs + "x" * 120 + "\n"})
+    fill(src, {"MathFinLib/A.lean": theirs + "x" * 120 + "\n" + "y" * 101 + "\n", "docs/subjects.toml": "new\n",
+               "REPORT.md": "ready\n", "scratch/t.lean": "axiom\n", "verification_ledger.json": "{}"})
+    done = ask()
+    assert done.returncode == 1 and not done.stderr
+    for problem in ("docs/subjects.toml", "Authors: A. Silva, Raphael Coelho", "A.lean has lines of more than 100 characters: 6\n"):
+        assert problem in done.stdout
+    assert "REPORT.md" not in done.stdout and "scratch" not in done.stdout and "ledger.json" not in done.stdout
+    fill(src, {"MathFinLib/A.lean": mine + "x" * 120 + "\n-- https://example.org/" + "y" * 100 + "\n", "docs/subjects.toml": ""})
+    assert ask().returncode == 0
 
 
 def test_the_agents_own_check_separates_advice_from_refusals(desk):
     src, ask = desk
-    fill(src, {"MathFinLib/A.lean": "theorem a : p := by exact q\n"})
+    credit = "/-\nCopyright (c) 2026 Raphael Coelho. All rights reserved.\nAuthors: Raphael Coelho\n-/\n"
+    fill(src, {"MathFinLib/A.lean": credit + "theorem a : p := by exact q\n"})
     done = ask()
-    assert done.returncode == 0 and "MathFinLib/A.lean line 1: write the proof term without `by exact`" in done.stdout
+    assert done.returncode == 0 and "MathFinLib/A.lean line 5: write the proof term without `by exact`" in done.stdout
     fill(src, {"MathFinLib/A.lean": "theorem a : p := q\n", "benchmarks/x.json": "[{"})
     done = ask()
     assert done.returncode == 1 and "does not load" in done.stderr and "Traceback" not in done.stderr
+
+
+def test_the_verifier_writes_the_counts_of_the_readme(tmp_path):
+    """#1002 was refused on 2026-12-24 for three proved results that the README did not count."""
+    readme = Path("README.md").read_text()
+    shutil.copytree("benchmarks", tmp_path / "benchmarks")
+    for text in (readme, re.sub(r"(records |these, |full, |and )\d+(?= )", r"\g<1>7", readme)):
+        fill(tmp_path, {"README.md": text})
+        verifier.recount(tmp_path)
+        assert (tmp_path / "README.md").read_text() == readme
+    fill(tmp_path, {"README.md": "The corpus records many results.\n"})
+    with pytest.raises(RuntimeError, match="Verifier unavailable"):
+        verifier.recount(tmp_path)
+
+
+def test_one_build_answers_with_every_refusal():
+    found = []
+    for reason in ("idle", "unused", ""):
+        with verifier.noted(found):
+            if reason:
+                raise verifier.Rejected(reason)
+    assert found == ["idle", "unused"]
+    with pytest.raises(RuntimeError), verifier.noted(found):  # a broken verifier is no finding
+        raise RuntimeError("Verifier unavailable")
+
+
+def test_a_new_name_without_a_user_is_pointed_out_before_the_build():
+    old = {"MathFinLib/A.lean": "theorem old_idle : p := q\n"}
+    new = {"MathFinLib/A.lean": "theorem old_idle : p := q\n/-- See `idle`. -/\ntheorem X.idle : p := q\nlemma step : p := q\n"
+                                "@[simp] theorem X.main : p := step\ntheorem tagged (x : ℝ) : p := q\nprivate theorem mine : p := q\n",
+           "MathFinLib/Blueprint.lean": 'attribute [blueprint "thm:t" (title := "T")]\n  MathFinLib.tagged\n',
+           "MathFinLib/AxiomAudit.lean": "#print axioms MathFinLib.X.idle\n",
+           "MathFinLibExamples/Applications/New.lean": "theorem answer : p := MathFinLib.X.main\n"}
+    (hint,) = records.unused(old, new, strip_comments)
+    assert hint.startswith("MathFinLib/A.lean: nothing seems to use X.idle.")
 
 
 def test_the_agent_sees_how_much_an_edit_restales():

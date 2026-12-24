@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.StochVol.Heston.Definitions
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
+public import Mathlib.Data.Fin.Tuple.Reflection
 
 /-!
 # The Heston model as a stochastic differential equation
@@ -133,9 +134,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {p : Parameters}
   {y y' : Ω → Fin 2 → ℝ} {Z Z' : ℝ≥0 → Ω → Fin 2 → ℝ}
 
-private lemma cons_eta (z : Fin 2 → ℝ) : ![z 0, z 1] = z :=
-  funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)
-
 /-- **The variance is the square-root diffusion** with speed `κ`, level `θ` and volatility vector
 `(ξ, 0)`: the second coordinate of a solution, from any start. -/
 theorem isSquareRootDiffusion_of_isSDESolution {hB : IsBrownianFamily B ℱ μ}
@@ -197,7 +195,8 @@ private theorem exists_isSDESolution_of_variance (h0 : nullsAlg mΩ μ ≤ ℱ 0
     (had fun t ↦ ((measurable_pi_apply 0).comp (hZ t).measurable).stronglyMeasurable)
     (hco fun ω ↦ (continuous_apply 0).comp (hZc ω)) ⟨hσ, hs⟩ ?_⟩
   filter_upwards [hZV] with ω h1 t ht
-  rw [h1 t ht, cons_eta]
+  rw [h1 t ht]
+  exact FinVec.etaExpand_eq (Z t ω)
 
 /-- **The Heston equation has a solution on `[0, ∞)`**, for all parameters: on a filtration that
 contains the null sets at time zero, from every start that is known at time zero. The start needs no
@@ -307,6 +306,9 @@ theorem exists_isHestonState (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFa
   obtain ⟨W, hW, hW0⟩ :=
     exists_solvesSDE h0 hB hBc p (y := fun _ ↦ ![x₀, v₀]) measurable_const
   refine ⟨fun t ω ↦ W ω t 0, fun t ω ↦ W ω t 1, fun T ↦ ?_⟩
-  simpa only [IsHestonState, cons_eta] using (forall_isSDESolution_iff hBc).2 ⟨hW, hW0⟩ T
+  have h : (fun t ω ↦ ![W ω t 0, W ω t 1]) = fun t ω ↦ W ω t :=
+    funext₂ fun t ω ↦ FinVec.etaExpand_eq (W ω t)
+  rw [IsHestonState, h]
+  exact (forall_isSDESolution_iff hBc).2 ⟨hW, hW0⟩ T
 
 end MathFinLib.Heston

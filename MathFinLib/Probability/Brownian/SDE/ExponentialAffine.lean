@@ -89,11 +89,6 @@ private lemma affineExp_add_single [DecidableEq ι] (p : ℝ × (ι → ℝ)) (k
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_zero, Complex.ofReal_add, mul_add,
     Finset.sum_add_distrib, h, add_assoc]
 
-private lemma hasDerivAt_cexp_add_mul (z w c : ℂ) :
-    HasDerivAt (fun s : ℝ ↦ Complex.exp (z + s * w) * c) (Complex.exp z * w * c) 0 := by
-  have h := ((((hasDerivAt_id ((0 : ℝ) : ℂ)).mul_const w).const_add z).cexp.mul_const c).comp_ofReal
-  simpa using h
-
 /-- **The exponential of an affine function is of class `C^{1,2}`** on the times where its
 coefficients are continuously differentiable. The statement is for a real linear functional of it,
 such as the real or the imaginary part. -/
@@ -117,6 +112,10 @@ theorem hasC12On_affineExp [DecidableEq ι] (ℓ : ℂ →L[ℝ] ℝ)
     Complex.continuous_exp.comp_continuousOn
       ((hc fun t ht ↦ (hφ t ht).continuousAt.continuousWithinAt).add
         (hsum fun i t ht ↦ (hψ i t ht).continuousAt.continuousWithinAt))
+  have hexp (z w c : ℂ) :
+      HasDerivAt (fun s : ℝ ↦ Complex.exp (z + s * w) * c) (Complex.exp z * w * c) 0 := by
+    simpa using
+      ((((hasDerivAt_id ((0 : ℝ) : ℂ)).mul_const w).const_add z).cexp.mul_const c).comp_ofReal
   refine ⟨fun p hp ↦ ?_, fun i p _ ↦ ?_, fun i k p _ ↦ ?_, ℓ.continuous.comp_continuousOn hE,
     ℓ.continuous.comp_continuousOn (hE.mul ((hc hφ').add (hsum hψ'))),
     fun i ↦ ℓ.continuous.comp_continuousOn (hE.mul (hψc i)),
@@ -131,11 +130,11 @@ theorem hasC12On_affineExp [DecidableEq ι] (ℓ : ℂ →L[ℝ] ℝ)
     rw [add_zero] at h2
     refine h2.congr_of_eventuallyEq (.of_forall fun s ↦ ?_)
     simp [affineExp]
-  · refine (ℓ.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_cexp_add_mul _ _ 1)).congr_deriv
+  · refine (ℓ.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hexp _ _ 1)).congr_deriv
       (by rw [mul_one]; rfl) |>.congr_of_eventuallyEq (.of_forall fun s ↦ ?_)
     simp only [affineExp_add_single, Function.comp, mul_one]
   · refine (ℓ.hasFDerivAt.comp_hasDerivAt (0 : ℝ)
-      (hasDerivAt_cexp_add_mul _ _ (ψ i p.1))).congr_of_eventuallyEq (.of_forall fun s ↦ ?_)
+      (hexp _ _ (ψ i p.1))).congr_of_eventuallyEq (.of_forall fun s ↦ ?_)
     simp only [affineExp_add_single, Function.comp, Prod.fst_add, Prod.smul_fst, smul_zero,
       add_zero]
 

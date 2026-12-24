@@ -98,12 +98,6 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 namespace IsHestonState
 
-/-- A property of the states `(x, v)` with `v ≥ 0`, in the coordinates of the plane. -/
-private lemma forall_of_forall {P : (Fin 2 → ℝ) → Prop} (h : ∀ x v : ℝ, 0 ≤ v → P ![x, v])
-    (z : Fin 2 → ℝ) (hz : 0 ≤ z 1) : P z := by
-  have he : ![z 0, z 1] = z := funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)
-  exact he ▸ h (z 0) (z 1) hz
-
 /-- **The discounted solution of the Heston equation is a local martingale.** Let `|ρ| ≤ 1`,
 `κ θ ≥ 0` and `v₀ ≥ 0`. Let `u` be of class `C^{1,2}` on an open set that contains
 `[0, T] × ℝ × [0, ∞)`, and let it solve the Heston equation for `t ≤ T` and `v ≥ 0`. Then, on a
@@ -157,14 +151,19 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     {t : ℝ≥0} (ht : t ≤ T) :
     μ[fun ω ↦ Real.exp (-(p.r * T)) * u ((T : ℝ), ![X T ω, V T ω]) | ℱ t]
       =ᵐ[μ] fun ω ↦ Real.exp (-(p.r * t)) * u ((t : ℝ), ![X t ω, V t ω]) := by
+  -- a property of the states `(x, v)` with `v ≥ 0`, in the coordinates of the plane
+  have hP {P : (Fin 2 → ℝ) → Prop} (h : ∀ x v : ℝ, 0 ≤ v → P ![x, v]) (z : Fin 2 → ℝ)
+      (hz : 0 ≤ z 1) : P z := by
+    have he : ![z 0, z 1] = z := FinVec.etaExpand_eq z
+    exact he ▸ h (z 0) (z 1) hz
   have h1 := IsSDESolution.condExp_discounted_eq (c := fun _ _ ↦ p.r) (D := {z | 0 ≤ z 1}) hBc h
     ((continuous_hestonDrift p).measurable.comp measurable_snd) measurable_const
     (ae_of_all _ fun _ ↦ integrableOn_const (by
       rw [ItoIntegralL2.timeMeasure_Ioc]
       exact ENNReal.ofReal_ne_top))
     (h.ae_forall_nonneg hBc hκθ hv₀) hU hu
-    (fun t ht ↦ forall_of_forall (P := fun z ↦ ((t : ℝ), z) ∈ U) (hTU t ht)) huc hum
-    (fun t ht0 ht ↦ forall_of_forall
+    (fun t ht ↦ hP (P := fun z ↦ ((t : ℝ), z) ∈ U) (hTU t ht)) huc hum
+    (fun t ht0 ht ↦ hP
       (P := fun z ↦ itoDriftND u_t u_x u_xx ((t : ℝ), z) (hestonDrift p z) (hestonDiffusion p z)
         = p.r * u ((t : ℝ), z)) fun x v hv ↦
       (itoDriftND_heston hρ t x hv).trans (hpde t ht0 ht x v hv))

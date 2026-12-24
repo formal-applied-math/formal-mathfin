@@ -7,11 +7,24 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import runpy
 import sys
 
+# CLAUDE.md, Contributor attribution. The history-based test cannot see a new, uncommitted file.
+MAINTAINER = "Raphael Coelho"
+FRONTIER = "docs/blueprint_frontier.toml"
+# The verifier writes these from the sources, the agent never. Each registry entry carries the corpus counts.
+DERIVED = re.compile(r"verification_ledger\.json|MathFinLib/AxiomAuditGen\.lean|docs/blueprint(?:\.md|_nodes\.json)"
+                     r"|docs/taxonomy\.toml|(?:Palomar/\w+/)?formalization\.yaml")
+# The bibliography is closed. Without a network, an agent can only write a new entry from memory.
+SOURCE = re.compile(r"MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean|benchmarks/\w+\.json|README\.md|docs/[\w-]+\.md|"
+                    + re.escape(FRONTIER))
+LETTERS = ("REPORT.md", "PULL.md")
+OWN = {".git", ".lake", *LETTERS, "scratch"}  # in the agent's checkout, not in the change
+CACHES = {"__pycache__", ".pytest_cache"}
 SHARED = {
     "MathFinLib/AxiomAudit.lean": r"^#print axioms (\S+)",
     "MathFinLib/Blueprint.lean": r'^attribute \[blueprint "([^"]+)"',
@@ -21,6 +34,38 @@ SHARED = {
     "docs/references.bib": r"^@\w+\{([^,\s]+)",
     "docs/coverage.md": r"^(#+ .+)$",
 }
+
+
+def derived(path: str) -> bool:
+    return bool(DERIVED.fullmatch(path))
+
+
+def foreign(files: list[str]) -> str:
+    if not (closed := [p for p in files if derived(p) or not SOURCE.fullmatch(p)]):
+        return ""
+    return ("No contribution changes these files. Put them back as they are on the base, or delete them if you added "
+            "them: " + ", ".join(closed))
+
+
+def credit(path: str, before: str | None, after: str) -> str:
+    """A new file names the maintainer on both header lines. An edited one keeps its lines and may gain that name."""
+    def lines(text):
+        header = text.partition("-/")[0] if text.lstrip().startswith("/-") else ""
+        return re.findall(r"^(?:Copyright \(c\)|Authors?:).*", header, re.M)
+
+    old, new = lines(before or ""), lines(after)
+    if before is None:
+        sound = (len(new) == 2 and new[1] == "Authors: " + MAINTAINER and re.fullmatch(
+            rf"Copyright \(c\) [0-9]{{4}} {re.escape(MAINTAINER)}\. All rights reserved\.", new[0]))
+        return "" if sound else (f"Name {MAINTAINER} on both header lines of {path}. Do not copy the credit of a "
+                                 "neighbour.")
+    if path == "MathFinLib.lean" and not old and not new:
+        return ""  # it only imports, and names no author
+    if len(old) != 2 or not re.match(r"Authors: *\S", old[1]):
+        return f"The credit of {path} is unclear on the base. The maintainer has to settle it first."
+    if MAINTAINER not in [name.strip() for name in old[1].removeprefix("Authors:").split(",")]:
+        old[1] += ", " + MAINTAINER
+    return "" if new == old else f"Keep the copyright line of {path} as it is, with this line below it: {old[1]}"
 
 
 def visible(pattern: str, text: str, strip=None) -> list[str]:
@@ -180,6 +225,44 @@ def shared(base: Path, root: Path) -> list[str]:
     return messages
 
 
+def changed(base: Path, root: Path) -> list[str]:
+    """The files that differ from the base, without the agent's own notes and the generated files."""
+    def files(tree):
+        found = {}
+        for folder, names, plain in os.walk(tree):  # it follows no link
+            top = Path(folder) == tree
+            names[:] = [n for n in names if n not in CACHES and not (top and n in OWN)]
+            found |= {(Path(folder) / n).relative_to(tree).as_posix(): Path(folder) / n for n in plain
+                      if not (top and n in OWN)}
+        return found
+
+    old, new = files(base), files(root)
+    return [p for p in sorted(old.keys() | new.keys()) if not derived(p) and (
+        p not in old or p not in new or old[p].read_bytes() != new[p].read_bytes())]
+
+
+def too_long(before: str, after: str) -> list[int]:
+    """New lines on which Lean's linter will warn. The verifier refuses each, and finds them only after a build."""
+    if "linter.style.longLine false" in after:
+        return []
+    old = set(before.splitlines())
+    return [n for n, line in enumerate(after.splitlines(), 1) if len(line) > 100 and "http" not in line
+            and line not in old]
+
+
+def files_of(base: Path, root: Path) -> list[str]:
+    """What the verifier would say about the files as such: whose they are, who wrote them and how wide they are."""
+    paths = changed(base, root)
+    messages = [m] if (m := foreign(paths)) else []
+    for path in (p for p in paths if p.endswith(".lean") and SOURCE.fullmatch(p) and (root / p).is_file()):
+        before, after = (base / path).read_text() if (base / path).is_file() else None, (root / path).read_text()
+        if message := credit(path, before, after):
+            messages.append(message)
+        if wide := too_long(before or "", after):
+            messages.append(f"{path} has lines of more than 100 characters: {', '.join(map(str, wide))}")
+    return messages
+
+
 def lean_texts(tree: Path) -> dict[str, str]:
     """Every Lean file and every corpus snippet of a checkout."""
     found = {str(p.relative_to(tree)): p.read_text() for p in tree.glob("MathFin*/**/*.lean")}
@@ -190,13 +273,30 @@ def lean_texts(tree: Path) -> dict[str, str]:
     return found
 
 
+DECLARED = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(?:theorem|lemma|def|abbrev|structure)\s+([^\s:({\[]+)", re.M)
+RECORDED = re.compile(r"MathFinLib/(?:Blueprint|AxiomAudit(?:Gen)?)\.lean")  # they name a result and do not use it
+
+
+def unused(old: dict[str, str], new: dict[str, str], strip) -> list[str]:
+    """New public names that no other line mentions. The verifier asks the compiled library, which takes a build."""
+    code = {p: text if text == old.get(p) else strip(text) for p, text in new.items()}
+    known = {n for p, text in old.items() if p.startswith("MathFinLib/") for n in DECLARED.findall(text)}
+    words = Counter(re.findall(r"[^\W\d][\w'!?]*", "\n".join(t for p, t in code.items() if not RECORDED.fullmatch(p))))
+    tagged = code.get("MathFinLib/Blueprint.lean", "")
+    return [f"{p}: nothing seems to use {n}. The verifier refuses a public declaration without a user, so use it, make "
+            "it private or remove it" for p, text in code.items()
+            if p.startswith("MathFinLib/") and text != old.get(p) and not RECORDED.fullmatch(p)
+            for n in DECLARED.findall(text) if n not in known and words[last := n.rpartition(".")[2]] < 2
+            and not re.search(rf"^\s+\S*\b{re.escape(last)}$", tagged, re.M)]
+
+
 def contents(base: Path, root: Path, strip) -> tuple[list[str], list[str]]:
-    """What the added Lean text may not hold, and advice on its style."""
-    old = lean_texts(base)
-    changed = [(name, old.get(name, ""), text) for name, text in lean_texts(root).items() if text != old.get(name)]
-    return ([m for name, before, after in changed if (m := commands(name, before, after, strip))],
-            [f"{name} {m}" for name, before, after in changed
-             for m in (*placement(name, before, after), *style(before, after, strip))])
+    """What the added Lean text may not hold, and advice on the rest."""
+    old, new = lean_texts(base), lean_texts(root)
+    edited = [(name, old.get(name, ""), text) for name, text in new.items() if text != old.get(name)]
+    return ([m for name, before, after in edited if (m := commands(name, before, after, strip))],
+            unused(old, new, strip) + [f"{name} {m}" for name, before, after in edited
+                                       for m in (*placement(name, before, after), *style(before, after, strip))])
 
 
 TESTS = {"test_ratchet.py": ("test_source_metrics_do_not_rise",),
@@ -233,7 +333,7 @@ def main() -> int:
     from tools.verify.mathfinlib_index import strip_comments
     try:
         refused, advice = contents(base, root, strip_comments)
-        refused = [*shared(base, root), *tests(base), *refused]
+        refused = [*files_of(base, root), *shared(base, root), *tests(base), *refused]
         print(f"{outdated(root)} corpus entries need a new check after this change.")
     except (OSError, ValueError, KeyError) as e:
         sys.exit(f"A file of the change does not load. {type(e).__name__}: {e}")

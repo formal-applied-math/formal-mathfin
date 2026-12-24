@@ -9841,3 +9841,40 @@ characteristic function of the Bates model. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.IsHestonState.charFun_bates
+
+/-! ### Ruin: Pollaczek–Khinchine, the key renewal theorem and Cramér's limit (#1002) -/
+
+/-- info: 'MathFinLib.choquet_deny' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.choquet_deny
+
+/-- info: 'MathFinLib.hasSum_integral_convPow_of_renewal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasSum_integral_convPow_of_renewal
+
+/-- info: 'MathFinLib.tendsto_of_renewal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_of_renewal
+
+/-- info: 'MathFinLib.IsPoissonProcess.survival_hasSum_convPow' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.survival_hasSum_convPow
+
+/-- info: 'MathFinLib.IsPoissonProcess.ruin_renewal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.ruin_renewal
+
+/-- info: 'MathFinLib.IsPoissonProcess.eq_ruin_of_renewal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.eq_ruin_of_renewal
+
+/-- info: 'MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin

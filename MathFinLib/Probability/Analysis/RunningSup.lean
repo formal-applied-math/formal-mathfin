@@ -61,6 +61,16 @@ theorem runningSup_le {f : ℝ≥0 → E} {t : ℝ≥0} {c : ℝ≥0∞} (h : �
 theorem runningSup_mono (f : ℝ≥0 → E) : Monotone (runningSup f) := fun _ _ h ↦
   runningSup_le fun _ hs ↦ enorm_le_runningSup f (hs.trans h)
 
+/-- A quantity of affine growth in the value of a path has affine growth in its running maximum. -/
+theorem enorm_le_mul_runningSup_add_one {F : Type*} [NormedAddCommGroup F] {f : ℝ≥0 → E} {t : ℝ≥0}
+    {z : F} {C : ℝ≥0} (h : ‖z‖ ≤ C * (‖f t‖ + 1)) :
+    ‖z‖ₑ ≤ C * (runningSup f t + (1 : ℝ≥0)) := by
+  have h1 := ENNReal.ofReal_le_ofReal h
+  rw [ENNReal.ofReal_mul C.coe_nonneg, ENNReal.ofReal_add (norm_nonneg _) zero_le_one,
+    ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_one, ofReal_norm, ofReal_norm, ← ENNReal.coe_one]
+    at h1
+  exact h1.trans (mul_le_mul_right (add_le_add (enorm_le_runningSup f le_rfl) le_rfl) _)
+
 /-- Paths converge in the space of paths when on each `[0, N]` the maximum of the distance tends to
 zero. -/
 theorem tendsto_of_runningSup_sub {κ : Type*} {l : Filter κ} {f : κ → C(ℝ≥0, E)} {x : C(ℝ≥0, E)}

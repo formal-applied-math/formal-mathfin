@@ -317,14 +317,6 @@ theorem HolderCoeff.ae_forall_nonneg (hBc : ∀ j ω, Continuous fun t ↦ B j t
     rw [abs_of_pos (sub_pos.2 h1)] at h2
     simpa only [hσ0 s hs.2] using h2
 
-omit [IsProbabilityMeasure μ] mΩ in
-private lemma enorm_le_of_norm_le {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
-    {x : E} {z : F} {C : ℝ≥0} (h : ‖z‖ ≤ C * (‖x‖ + 1)) : ‖z‖ₑ ≤ C * (‖x‖ₑ + (1 : ℝ≥0)) := by
-  have h1 := ENNReal.ofReal_le_ofReal h
-  rwa [ENNReal.ofReal_mul C.coe_nonneg, ENNReal.ofReal_add (norm_nonneg x) zero_le_one,
-    ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_one, ofReal_norm, ofReal_norm, ← ENNReal.coe_one]
-    at h1
-
 /-- **The maximum of a solution has a finite second moment** if the start has one. -/
 theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : HolderCoeff b σ T K A) (hX : IsScalarSDESolution hB b σ T x X) (hx : MemLp x 2 μ) :
@@ -338,12 +330,10 @@ theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous f
     (lintegral_runningSup_sq_le_of_affine (T := T) (K := K + 2 * A + 1) (g := 1) hB hBc
       (IsSDESolution.adapted hX) (IsSDESolution.continuous hX) (IsSDESolution.diffusion hX)
       (IsSDESolution.equation hX)
-      (ae_of_all _ fun ω s hs ↦ (enorm_le_of_norm_le ?_).trans
-        (mul_le_mul_right (add_le_add (enorm_le_runningSup (fun r (_ : Unit) ↦ X r ω) le_rfl)
-          le_rfl) _))
-      (ae_of_all _ fun ω s hs ↦ (enorm_le_of_norm_le ?_).trans
-        (mul_le_mul_right (add_le_add (enorm_le_runningSup (fun r (_ : Unit) ↦ X r ω) le_rfl)
-          le_rfl) _)))
+      (ae_of_all _ fun ω s hs ↦
+        enorm_le_mul_runningSup_add_one (f := fun r (_ : Unit) ↦ X r ω) ?_)
+      (ae_of_all _ fun ω s hs ↦
+        enorm_le_mul_runningSup_add_one (f := fun r (_ : Unit) ↦ X r ω) ?_))
   · rw [pi_norm_const (X s ω), Real.norm_eq_abs]
     have h2 := (hc.lipschitz_drift s hs).dist_le_mul (X s ω) 0
     rw [Real.dist_eq, Real.dist_eq, sub_zero] at h2
@@ -382,16 +372,6 @@ section Stability
 variable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
   {b : ℝ≥0 → ℝ → ℝ} {σ σ' : ℝ≥0 → ℝ → J → ℝ} {T K A c : ℝ≥0} {y : Ω → Unit → ℝ}
   {X Y X' Y' : ℝ≥0 → Ω → Unit → ℝ}
-
-private lemma ofReal_sqrt_sq (L A c : ℝ≥0) (x : Unit → ℝ) :
-    ENNReal.ofReal √((L : ℝ) * |x ()| ^ 2 + A * |x ()| + c) ^ 2
-      = (L : ℝ≥0∞) * ‖x‖ₑ ^ 2 + A * ‖x‖ₑ + c := by
-  have h1 := abs_nonneg (x ())
-  rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt (by positivity), enorm_unit,
-    Real.eNorm_eq_ofReal_abs, ENNReal.ofReal_add (by positivity) (by positivity),
-    ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
-    ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow h1, ENNReal.ofReal_coe_nnreal,
-    ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal]
 
 /-- The energy of the bound in the next theorem, with the two integrals exchanged. -/
 private lemma lintegral_lintegral_affine {D : ℝ≥0 → Ω → Unit → ℝ}
@@ -448,8 +428,17 @@ theorem IsPicardStep.lintegral_runningSup_sub_sq_le_of_holder
     (fun ω ↦ ((hgc ω).sqrt.measurable).ennreal_ofReal) (ae_of_all _ fun ω s hs ↦ ?_)
     (ae_of_all _ fun ω s hs ↦ ?_) hstop ht
   · have hg2 (s : ℝ≥0) (ω : Ω) : ENNReal.ofReal √(g s ω) ^ 2
-        = (K ^ 2 + A : ℝ≥0) * ‖X s ω - Y s ω‖ₑ ^ 2 + A * ‖X s ω - Y s ω‖ₑ + c :=
-      ofReal_sqrt_sq (K ^ 2 + A) A c (X s ω - Y s ω)
+        = (K ^ 2 + A : ℝ≥0) * ‖X s ω - Y s ω‖ₑ ^ 2 + A * ‖X s ω - Y s ω‖ₑ + c := by
+      have h1 := he s ω
+      have h2 : ‖X s ω - Y s ω‖ₑ = ENNReal.ofReal (e s ω) := by
+        rw [enorm_unit, Real.eNorm_eq_ofReal_abs]
+        rfl
+      change ENNReal.ofReal √(((K ^ 2 + A : ℝ≥0) : ℝ) * e s ω ^ 2 + A * e s ω + c) ^ 2 = _
+      rw [← ENNReal.ofReal_pow (Real.sqrt_nonneg _), Real.sq_sqrt (by positivity), h2,
+        ENNReal.ofReal_add (by positivity) (by positivity),
+        ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul (by positivity),
+        ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow h1, ENNReal.ofReal_coe_nnreal,
+        ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_coe_nnreal]
     simp only [hg2, min_eq_left ht] at h
     rw [lintegral_lintegral_affine (D := fun s ω ↦ X s ω - Y s ω)
       (fun s ↦ ((hX s).sub (hY s)).mono (ℱ.le s)) fun ω ↦ (hXc ω).sub (hYc ω)] at h
