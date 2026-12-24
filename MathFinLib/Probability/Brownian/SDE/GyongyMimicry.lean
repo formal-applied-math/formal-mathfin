@@ -315,7 +315,7 @@ theorem lintegral_runningSup_ne_top : ∫⁻ ω, runningSup (fun s => X s ω) T 
       refine ne_top_of_le_ne_top (b := ∫⁻ _ : Ω, ∫⁻ _ in Ioc 0 T, ‖Cδ‖ₑ ^ 2 ∂timeMeasure ∂μ)
         ?_ (lintegral_mono_ae ?_)
       · simp only [lintegral_const, measure_univ, mul_one, Measure.restrict_apply_univ]
-        exact ENNReal.mul_ne_top (ENNReal.pow_ne_top enorm_ne_top) measure_Ioc_lt_top.ne
+        exact ENNReal.mul_ne_top (ENNReal.pow_ne_top eNorm_ne_top) measure_Ioc_lt_top.ne
       · filter_upwards [hσe j] with ω hω
         refine lintegral_mono_ae (hω.mono fun s hs => pow_le_pow_left₀ zero_le ?_ 2)
         rw [hs, ← ofReal_norm, ← ofReal_norm]
@@ -354,7 +354,7 @@ theorem lintegral_runningSup_ne_top : ∫⁻ ω, runningSup (fun s => X s ω) T 
   refine ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2 ⟨?_, ?_⟩, ENNReal.sum_ne_top.2 fun j _ => hN j⟩
   · exact (hasFiniteIntegral_iff_eNorm.1 h.integrable_init.2).ne
   · rw [lintegral_const, measure_univ, mul_one]
-    exact ENNReal.mul_ne_top enorm_ne_top measure_Ioc_lt_top.ne
+    exact ENNReal.mul_ne_top eNorm_ne_top measure_Ioc_lt_top.ne
 
 /-- The process is integrable at each time of the horizon. -/
 theorem integrable {s : ℝ≥0} (hs : s ≤ T) : Integrable (X s) μ :=
@@ -405,7 +405,7 @@ theorem integral_comp_eq (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDe
     refine ne_top_of_le_ne_top (b := ∫⁻ _ : Ω, ∫⁻ _ in Ioc 0 T, ‖C‖ₑ ∂timeMeasure ∂μ) ?_
       (lintegral_mono fun ω => lintegral_mono fun u => ?_)
     · simp only [lintegral_const, measure_univ, mul_one, Measure.restrict_apply_univ]
-      exact ENNReal.mul_ne_top enorm_ne_top measure_Ioc_lt_top.ne
+      exact ENNReal.mul_ne_top eNorm_ne_top measure_Ioc_lt_top.ne
     · rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal ((hC u ω).trans (le_abs_self C))
   have key : ∫ ω, f (X s ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
@@ -644,7 +644,7 @@ theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
       (∀ x, HasDerivAt f (f' x) x) → (∀ x, HasDerivAt f' (f'' x) x) → ContDiff ℝ 2 f →
       (∀ x, HasDerivAt f'' (f''' x) x) →
       (∀ x, |f' x| ≤ C1) → (∀ x, |f'' x| ≤ C2) → (∀ x, |f''' x| ≤ C3) →
-      ∀ s ∈ Set.Ioc (0:ℝ) (T:ℝ),
+      ∀ s ∈ Set.Ioc (0 : ℝ) (T : ℝ),
       (∫ ω, f (Y s ω) ∂ν = ∫ ω, f (Y 0 ω) ∂ν
         + ∫ x in (0)..s, ((∫ ω, f' (Y x ω) * afn x (Y x ω) ∂ν)
           + 1 / 2 * (∫ ω, f'' (Y x ω) * bfn x (Y x ω) ∂ν))) ∧
@@ -652,10 +652,10 @@ theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
         (fun x => (∫ ω, f' (Y x ω) * afn x (Y x ω) ∂ν)
           + 1 / 2 * (∫ ω, f'' (Y x ω) * bfn x (Y x ω) ∂ν)) volume 0 s)
     (hgate : ∀ (ρ η : ℝ → Measure ℝ),
-      IsWeakForwardFlow afn bfn (T:ℝ) ρ → IsWeakForwardFlow afn bfn (T:ℝ) η →
-      ρ 0 = η 0 → ∀ s ∈ Set.Ioc (0:ℝ) (T:ℝ), ρ s = η s)
+      IsWeakForwardFlow afn bfn (T : ℝ) ρ → IsWeakForwardFlow afn bfn (T : ℝ) η →
+      ρ 0 = η 0 → ∀ s ∈ Set.Ioc (0 : ℝ) (T : ℝ), ρ s = η s)
     {f : ℝ → ℝ} (h2 : ContDiff ℝ 2 f)
-    (t : ℝ) (ht : 0 < t) (htT : t ≤ (T:ℝ)) :
+    (t : ℝ) (ht : 0 < t) (htT : t ≤ (T : ℝ)) :
     ∫ ω, f (Y t ω) ∂ν = ∫ ω, f (X (Real.toNNReal t) ω) ∂μ := by
   have hXm : ∀ s : ℝ, Measurable fun ω => X (Real.toNNReal s) ω := fun s =>
     h.measurable_state _
@@ -666,7 +666,7 @@ theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
   have hηprob : ∀ s, IsProbabilityMeasure (Measure.map (fun ω => X (Real.toNNReal s) ω) μ) :=
     fun s ↦ (Measure.isProbabilityMeasure_map_iff (hXm s).aemeasurable).2 inferInstance
   -- the Y-side law flow solves the weak forward equation (map form), from `hyflow`
-  have hρflow : IsWeakForwardFlow afn bfn (T:ℝ) (fun s => Measure.map (Y s) ν) := by
+  have hρflow : IsWeakForwardFlow afn bfn (T : ℝ) (fun s => Measure.map (Y s) ν) := by
     refine ⟨hρprob, fun g g' g'' g''' C1 C2 C3 hgd1 hgd2 hgd4 hgb1 hgb2 hgb3 s hs => ?_⟩
     beta_reduce
     have hgd3 : ContDiff ℝ 2 g := contDiff_two_of_hasDerivAt_chain hgd1 hgd2 hgd4
@@ -690,7 +690,7 @@ theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
     simp only [t0, t1, t2, t3]
     exact hy
   -- the X-side law flow solves the same equation (map form), from Itô's formula in the mean
-  have hηflow : IsWeakForwardFlow afn bfn (T:ℝ)
+  have hηflow : IsWeakForwardFlow afn bfn (T : ℝ)
       (fun s => Measure.map (fun ω => X (Real.toNNReal s) ω) μ) := by
     refine ⟨hηprob, fun g g' g'' g''' C1 C2 C3 hgd1 hgd2 hgd4 hgb1 hgb2 _ s hs => ?_⟩
     beta_reduce
@@ -758,7 +758,7 @@ theorem gyongy_mimicry_const (h : IsBoundedItoProcess hB T X β δ)
       (∀ x, HasDerivAt f (f' x) x) → (∀ x, HasDerivAt f' (f'' x) x) → ContDiff ℝ 2 f →
       (∀ x, HasDerivAt f'' (f''' x) x) →
       (∀ x, |f' x| ≤ C1) → (∀ x, |f'' x| ≤ C2) → (∀ x, |f''' x| ≤ C3) →
-      ∀ s ∈ Set.Ioc (0:ℝ) (T:ℝ),
+      ∀ s ∈ Set.Ioc (0 : ℝ) (T : ℝ),
       (∫ ω, f (Y s ω) ∂ν = ∫ ω, f (Y 0 ω) ∂ν
         + ∫ x in (0)..s, ((∫ ω, f' (Y x ω) * b ∂ν)
           + 1 / 2 * (∫ ω, f'' (Y x ω) * v ∂ν))) ∧
@@ -766,7 +766,7 @@ theorem gyongy_mimicry_const (h : IsBoundedItoProcess hB T X β δ)
         (fun x => (∫ ω, f' (Y x ω) * b ∂ν)
           + 1 / 2 * (∫ ω, f'' (Y x ω) * v ∂ν)) volume 0 s)
     {f : ℝ → ℝ} (h2 : ContDiff ℝ 2 f)
-    (t : ℝ) (ht : 0 < t) (htT : t ≤ (T:ℝ)) :
+    (t : ℝ) (ht : 0 < t) (htT : t ≤ (T : ℝ)) :
     ∫ ω, f (Y t ω) ∂ν = ∫ ω, f (X (Real.toNNReal t) ω) ∂μ :=
   gyongy_mimicry_gated (afn := fun _ _ ↦ b) (bfn := fun _ _ ↦ v) h Y hYmeas
     (fun _ ↦ measurable_const) (fun _ ↦ measurable_const) hafnRep hbfnRep hY0law hyflow

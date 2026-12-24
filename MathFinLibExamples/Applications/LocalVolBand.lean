@@ -54,6 +54,7 @@ Dupire formula, local volatility, volatility uncertainty band, call surface, MSC
 namespace MathFinLib.Examples.LocalVolBand
 
 open MeasureTheory ProbabilityTheory MathFinLib.Dupire MathFinLib.GyongyMimicry
+  MathFinLib.ItoIntegralL2
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open scoped NNReal ContDiff
 
@@ -203,7 +204,7 @@ theorem index_isBoundedItoProcess :
   bdd_diffusion := ⟨25, fun _ ↦ abs_vol_le⟩
 
 theorem integrable_index (t : ℝ≥0) : Integrable (index t) gaussianLimit := by
-  have h : index (min t 2) = index t := funext fun w ↦ by simp [index, ito, min_assoc]
+  have h : index (min t 2) = index t := funext fun w ↦ by simp [index, ito]
   exact h ▸ index_isBoundedItoProcess.integrable (min_le_right t 2)
 
 /-- **Local variance stays in the band.** For a smooth compactly supported strike density
