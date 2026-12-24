@@ -76,7 +76,8 @@ theorem uniformCallStrategy_isSelfFinancing [IsProbabilityMeasure Q] {ℱ : Filt
     let A : SimpleStrategy M.𝓕 ℝ := uniformCallStrategy hBm K r σ S₀ T n
     IsSelfFinancing M (.singleton hB) T (fun _ ↦ A.shares)
       (A.bankUnits (M.price Q (europeanCall K T))) :=
-  (uniformCallStrategy hBm K r σ S₀ T n).isSelfFinancing (fun _ ↦ hBc)
+  SimpleStrategy.isSelfFinancing (M := market Q hBm S₀ r r σ)
+    (uniformCallStrategy hBm K r σ S₀ T n) (fun _ ↦ hBc)
     (FilteredIto.CommonLift.natural_le hB) (hasItoDifferential_pathAssets hB hBc T S₀ r σ)
     (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBc) T r) _
 

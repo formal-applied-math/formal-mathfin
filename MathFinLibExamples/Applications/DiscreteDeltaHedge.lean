@@ -113,9 +113,9 @@ theorem hedge_isSelfFinancing :
     let A : SimpleStrategy M.𝓕 ℝ :=
       uniformCallStrategy measurable_brownian 100 0.05 0.2 100 1 650
     IsSelfFinancing M
-      (.singleton (hBrownian.isFilteredPreBrownian measurable_brownian)) 1 (fun _ ↦ A.shares)
+      (.singleton ((hBrownian).isFilteredPreBrownian measurable_brownian)) 1 (fun _ ↦ A.shares)
       (A.bankUnits (M.price gaussianLimit (europeanCall 100 1))) :=
-  uniformCallStrategy_isSelfFinancing (hBrownian.isFilteredPreBrownian measurable_brownian)
+  uniformCallStrategy_isSelfFinancing ((hBrownian).isFilteredPreBrownian measurable_brownian)
     measurable_brownian continuous_brownian 100 0.05 0.2 100 1 650
 
 end MathFinLib.Examples.DiscreteDeltaHedge
