@@ -75,10 +75,12 @@ filtration is an Itô integral, which is completeness.
 
 * The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/ItoIntegralCLM.lean`), a continuous
   linear map out of `L²` of the predictable integrands with the Itô isometry.
-* The formula: `ito_formula_adapted_local_le`
-  (`Probability/Brownian/Ito/ItoFormulaAdaptedTD.lean`), Itô's formula along an Itô process with
-  bounded adapted continuous coefficients; `Probability/Brownian/Ito/ItoFormulaUnrestrictedLocMart.lean`
-  for functions of Brownian motion as a local martingale.
+* The formula: `ito_formula_predictable`
+  (`Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean`), Itô's formula for finitely many
+  Itô processes with predictable coefficients; `HasItoDifferential`
+  (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`) for the rules of calculation;
+  `Probability/Brownian/Ito/Filtered/BrownianItoLocalMartingale.lean` for functions of Brownian
+  motion as a local martingale.
 * Change of measure: `changeOfMeasure_setIntegral_eq`
   (`Probability/Martingales/ChangeOfMeasure.lean`), the Bayes rule for martingales;
   `bs_discounted_isQMartingale` (`Pricing/Girsanov.lean`), the Black–Scholes pricing measure as a

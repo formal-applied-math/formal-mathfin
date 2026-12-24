@@ -506,6 +506,16 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### One Itô formula (2026-12-24)
+
+The corpus entries on Itô's formula are stated on the general theory: a Brownian motion, or a finite
+family of independent ones, of a filtration. `sc-thm-7.1.1` is the textbook theorem for every `C²`
+function, at all times up to the horizon at once, with the local Itô integral; `sc-thm-7.1.2` is the
+time-dependent one. The formulas for one Brownian motion on its own filtration are deleted, with the
+second construction of a localised Itô integral that they used. Removed entries and their
+replacements are listed in [migration-v3.md](migration-v3.md). The dated sections below this one
+record earlier states of the library and name declarations that no longer exist.
+
 ### The SVI slice-crossing quartic (2026-12-24)
 
 `mf-svi-crossing-quartic` (module `MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean`)
@@ -5487,7 +5497,7 @@ split by area. What each bridge proves, by area:
   set of jump sizes (`pp-thm-3.3.9`, `mf-poisson-thinning-iid-marks`, `mf-merton-jump-count-split`); Picard iterates as an a.e.
   decomposition (removed on 2026-12-24 with the earlier theory); the Itô–drift expectation identity for
   the constructed process at every `τ ≤ T`, and the conditional route applied to it
-  (`mf-ito-drift-expectation-constructed`, `mf-ito-drift-expectation-discrete-route`; #290).
+  (`mf-ito-drift-expectation-constructed`; #290).
 - **Portfolio and performance** (`portfolio_and_performance.json`). Markowitz first-order conditions
   are sufficient for the global minimum, by the convex-QP KKT hub (`mf-markowitz-lagrangian-sufficient`,
   `mf-markowitz-variance-random-returns`, `mf-markowitz-two-asset-variance-of-returns`,

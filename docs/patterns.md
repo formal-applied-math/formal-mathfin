@@ -1165,7 +1165,7 @@ From [#183](https://github.com/formal-applied-math/mathfinlib/issues/183): carry
 
 ### Identify an `L²` limit by *pointwise* limits of a.e. representatives
 
-The general fact (`ae_eq_of_tendsto_Lp_of_tendsto`, `Probability/Brownian/Ito/ItoFormulaLocalized.lean`): if
+The general fact: if
 `gₙ → g` in `L²` and each `gₙ` is a.e. equal to a concrete `hₙ` with `hₙ x → h x` for every `x`, then
 `g =ᵐ h`. Three lines of Mathlib — `tendstoInMeasure_of_tendsto_Lp` for the `Lp`-to-in-measure step,
 `TendstoInMeasure.exists_seq_tendsto_ae` for the subsequence, `tendsto_nhds_unique` to finish, with
@@ -1192,15 +1192,15 @@ theory. A localizing family that is eventually inert pointwise is usually identi
 ### A trim measure erases a time cutoff
 
 `ae_fst_mem_Ioc_trimMeasureT` (`Probability/Brownian/Ito/Filtered/CommonPredictable.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
-pointwise reading of `trimMeasureT_eq_restrict`. That is what lets `ito_formula_itoProcess` state its
+pointwise reading of `trimMeasureT_eq_restrict`. That is what lets a formula state its
 integrand as `σ·f'(X₀ + b·z.1 + σ·B)` although the localized formula hands back
 `σ·f'(X₀ + b·φₙ(z.1) + σ·B)`: past the horizon the trim charges nothing, and inside it `φₙ = id`. The
 same erasure applies to any time-localized construction whose statement lives on the trim.
 
 ### The forgetful wrapper is a defect generator
 
-`ito_formula_td_L2_bddDeriv` had carried the naming conjunct since it was written.
-`ito_formula_td_L2_bddDeriv` was a wrapper whose only job was to drop it, kept for "consumers that only
+One formula with a bounded derivative had carried the naming conjunct since it was written. A
+second theorem of nearly the same name was a wrapper whose only job was to drop it, kept for "consumers that only
 need the integrated identity". Every consumer then used the short name, the conjunct was never
 propagated, and #183 is the result: a four-theorem chain of bare existentials sitting directly on top
 of a theorem that already knew the answer.

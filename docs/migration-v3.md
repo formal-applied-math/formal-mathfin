@@ -521,6 +521,32 @@ definitions of its own any more.
 | `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
 | Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
 
+### One Itô formula
+
+The Itô formulas for one Brownian motion on its own filtration are removed, with the integrals and
+the lemmas that only they used. Itô's formula is stated on a filtration for which the driver is a
+Brownian motion: `FilteredIto.CommonIto.ito_formula_predictable` for finitely many processes with
+predictable coefficients, and `HasItoDifferential` for the rules of calculation. All modules named
+here were in `Probability.Brownian.Ito`.
+
+| Earlier API (module) | Current API |
+|---|---|
+| `ito_formula_L2_bddDeriv`, `_mk`, `ito_formula_td_L2`, `ito_formula_td_L2_bddDeriv`, `ito_formula_td_localized`, `exists_itoIntegral_const`, `heat_solution_itoIntegral_rep` and their lemmas (`ItoFormulaCLM`, `ItoFormulaTD`, `ItoFormulaTDRemainder`, `ItoFormulaRemainder`, `ItoFormulaLocalized`, `ItoIntegralRiemannBridgeTD`) | `FilteredIto.CommonIto.ito_formula_brownian_localItoMod`, which needs no growth condition; `memLp_trimMeasureT_of_abs_le_exp` with `FilteredIto.LocalIto.localItoMod_eq_continuousMod` identifies the stochastic term with the `L²` integral. |
+| `ito_formula_gbm`, `discountedGBM_eq_itoIntegral`, `ito_formula_expBrownian`, `ito_formula_itoProcess`, `ito_formula_td_process`, `exists_fullHorizon_extension` (`ItoFormulaGBM`, `ItoFormulaItoProcess`, `ItoFormulaProcess`) | `Contracts.BlackScholes.pathAssets_strong_solution`, `hasItoDifferential_discounted_pathAssets`, and `ito_formula_brownian_localItoMod`. |
+| `ItoFormulaAdapted.*` for one and two processes, with `adaptedItoProcess` and `localItoProcess` (`ItoFormulaAdapted*`, `ItoFormulaTwoFactor*`) | `HasItoDifferential.comp_time_of_isOpen`, `comp_time₂`, `comp_scalar`; `ito_formula_localState_scalar`. A process is one with `HasItoDifferential`. |
+| `ItoFormulaAdapted.ito_product_rule_process` and its lemmas (`ItoProductRule`) | `HasItoDifferential.mul` |
+| `ItoFormulaAdapted.ae_exp_mul_of_ito_representation` | `HasItoDifferential.ae_forall_eq_geometric`, for the linear equation. |
+| `ito_formula_unrestricted`, `ito_formula_unrestricted_local`, `itoResidual` and its lemmas (`ItoFormulaUnrestrictedLocMart`) | `IsFilteredPreBrownian.isLocalMartingale_ito` |
+| `isStoppingTime_exitTime`, `isLocalizingSequence_exitTime`, `sigmaSeq`, `isLocalizingSequence_sigma`, `SummitC.*`, `SmoothTrunc` and `smoothTrunc_exists` (`ItoFormulaCutoff`, `ItoFormulaLocalized`) | `isStoppingTime_exitTime_of_measurable`, `isLocalizingSequence_exitTime_of_measurable`; the truncations are removed. |
+| `ItoIntegralLocalised.localItoIntegral`, `predItoIntegral`, `clipItoMod`, `clipPredMod`, `pathLevel`, `denseLevel` and their lemmas (`ItoIntegralLocalised`, `ItoIntegralLocalisedLocalMartingale`, `ItoIntegralLocalisedPredictable`, `ItoIntegralPredictableL2`) | `FilteredIto.LocalIto.localItoMod`, the local Itô integral of a predictable integrand that is square integrable in time. Riemann sums: `FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_localItoMod`. |
+| `ItoIntegralLocalised.clip`, `abs_clip_le`, `clip_eq_self`, `clip_isStronglyPredictable` | Same names, in `Probability.Brownian.Girsanov.NovikovIto`. |
+| `ItoIntegralLocalised.tendsto_processToLpPredictable_clip` | `tendsto_Lp_clampM`, for any `L²` function. |
+| `ItoIntegralLocalised.memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le` |
+| `itoProcessCLM_consist`, `itoIntegralCLM_cross_horizon`, `ae_eq_itoProcessCLM_*`, `itoProcessCLM_eq_terminal_of_ge` (`ItoIntegralCrossHorizon`) | `FilteredIto.CommonIto.localItoMod_eq_of_le_horizon` for the local integral. |
+| `ItoIntegralPredictable.*` (`ItoIntegralPredictableRiemann`), `ItoIntegralProcessContinuousModification.itoProcessAssembled*` and `memLp_itoContinuousMod` (`ItoProcessPredictable`) | `tendstoInMeasure_pathLeftSum_localItoMod` for the Riemann sums; the assembled process is removed. |
+| `ito_drift_expectation_identity`, `itoDrift_expectation_identity_adapted*`, `ItoDriftConditional.*`, `LocalisationInMeasure.tendstoInMeasure_prodMk`, `tendstoInMeasure_neg`, `tendsto_measure_compl_inter`, the fourth-moment lemmas `MeasureTheory.MemLp.integrable_pow_four` and the like (`ItoDrift*`, `ItoFormulaAdaptedDrift*`, `ItoStepSumFourthMoment`) | `HasItoDifferential.comp_scalar` with `HasItoDifferential.integral_eq_of_abs_le`; the steps of the discrete proof are removed. |
+| `constDoleans_sub_one_mem_range hB hBmeas hBcont T σ` | `constDoleans_sub_one_mem_range hB hBcont T σ`, for a Brownian motion of any filtration. |
+
 ### Corpus entries that were removed
 
 | Entry | Now |
@@ -533,6 +559,14 @@ definitions of its own any more.
 | `mf-bachelier-pricing-measure-unique-l2` | `mf-bachelier-pricing-measure-unique`, with no condition on the density. |
 | `mf-bs-path-solves-sde` | `mf-bs-path-strong-solution`, which is existence and uniqueness. |
 | `mf-bs-self-financing-hedge`, `mf-bs-settled-call-self-financing` | `mf-bs-delta-hedge-self-financing-strategy`, now up to and including the expiry. |
+| `sc-ito-formula-gbm` | `mf-bs-path-strong-solution`, the equation of the stock; `sc-ito-formula-localized` for the `L²` stochastic term. |
+| `sc-discounted-gbm-ito` | `mf-bs-discounted-stock-ito` |
+| `mf-ito-drift-expectation-discrete-route` | `mf-ito-drift-expectation-constructed` |
+| `sc-ito-formula-unrestricted-local` | `sc-ito-formula-unrestricted-islocalmartingale` |
+| `sc-ito-formula-ito-process`, `sc-ito-formula-td-process` | `sc-ito-formula-localized`, at every time up to the horizon. |
+| `sc-ito-formula-adapted-c2-every-time`, `sc-ito-formula-adapted-time-dependent`, `sc-ito-formula-adapted-unbounded-coefficients` | `sc-ito-formula-scalar-c12`, with `sc-ito-integral-continuous-adapted-unbounded` for the Riemann sums and `sc-ito-formula-adapted` for the `L²` term. |
+| `sc-ito-formula-adapted-process` | `sc-ito-formula-scalar-c12`; `sc-ito-process-local-martingale-iff-zero-drift` for the local martingale. |
+| `sc-ito-integral-unbounded-local-martingale` | `sc-local-ito-integral-operator` |
 
 ### Contracts up to static equivalence
 
