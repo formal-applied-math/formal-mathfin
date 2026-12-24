@@ -111,7 +111,7 @@ theorem exists_isLocalMartingale_discounted (hBc : ∀ j ω, Continuous fun t �
   have hV := h.ae_forall_nonneg hBc hκθ hv₀
   obtain ⟨M, hM, hMa, hMc, hM0, hMe⟩ := HasItoDifferential.exists_isLocalMartingale_discounted
     (X := fun i t ω ↦ ![X t ω, V t ω] i) (ρ := fun _ _ ↦ p.r) hBc h0
-    (IsSDESolution.hasItoDifferential hBc
+    (IsSDESolution.hasItoDifferential (b := fun _ ↦ hestonDrift p) hBc
       ((continuous_hestonDrift p).measurable.comp measurable_snd) h)
     ⟨_, .const, fun _ ↦ memLp_const _, ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩ hU hu
     (hV.mono fun ω h1 t ht ↦ hTU t ht _ _ (h1 t ht)) (by

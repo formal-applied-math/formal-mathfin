@@ -96,7 +96,7 @@ theorem condExp_transform (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (ρ := fun _ _ ↦ 0) (I := Iio (T : ℝ)) (φ := C) (ψ := ![fun _ ↦ u, D])
     (φ' := fun t ↦ -(laplaceCarry p u + modelA p * D t))
     (ψ' := ![fun _ ↦ 0, fun t ↦ -laplaceRhs p u (D t)]) (G := fun _ ↦ 1) hBc
-    (IsSDESolution.hasItoDifferential hBc
+    (IsSDESolution.hasItoDifferential (b := fun _ ↦ hestonDrift p) hBc
       ((continuous_hestonDrift p).measurable.comp measurable_snd) h)
     (fun i t _ ↦ ((measurable_pi_apply i).comp
       (IsSDESolution.adapted h t).measurable).stronglyMeasurable)
@@ -176,8 +176,6 @@ theorem charFun_logSpot_trap (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
       (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ := by
   by_cases hk : k = 0
   · subst k
-    have hP : IsProbabilityMeasure (μ.map (X T)) :=
-      Measure.isProbabilityMeasure_map ((h.measurable_logPrice T).mono (ℱ.le T) le_rfl).aemeasurable
     have hd : (hestonDisc p.kappa p.xi p.rho 0).sqrt = (p.kappa : ℂ) := by
       simp only [hestonDisc, hestonCoeff, mul_zero, sub_zero, zero_pow (by decide : 2 ≠ 0),
         sub_self, add_zero]

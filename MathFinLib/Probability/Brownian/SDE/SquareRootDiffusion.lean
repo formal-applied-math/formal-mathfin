@@ -111,8 +111,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 `β`: it solves `dV = κ (θ - V) dt + √V ∑ⱼ βⱼ dBʲ`, `V₀ = y`, for the Brownian family `B`. -/
 def IsSquareRootDiffusion (hB : IsBrownianFamily B ℱ μ) (κ θ : ℝ) (β : J → ℝ) (T : ℝ≥0)
     (y : Ω → ℝ) (V : ℝ≥0 → Ω → ℝ) : Prop :=
-  IsSDESolution hB (fun _ v _ ↦ κ * (θ - v ())) (fun _ v _ j ↦ β j * √(v ())) T (fun ω _ ↦ y ω)
-    fun t ω _ ↦ V t ω
+  IsScalarSDESolution hB (fun _ v ↦ κ * (θ - v)) (fun _ v j ↦ β j * √v) T y V
 
 /-- **Existence.** On a filtration that contains the null sets at time zero, from every start that
 is known at time zero, there is one process that solves the equation on every `[0, T]`. -/
@@ -125,51 +124,30 @@ theorem exists_isSquareRootDiffusion (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBr
     let : MeasurableSpace Ω := ℱ 0
     exact Measurable.of_eval fun _ ↦ hy
   obtain ⟨X, hX, hXy, -⟩ := hc.exists_unique_solvesSDE h0 hB hBc hy'
-  exact ⟨fun t ω ↦ X ω t (), (forall_isSDESolution_iff hBc).2 ⟨hX, hXy⟩⟩
+  exact ⟨_, hX.isScalarSDESolution hBc hXy⟩
 
 namespace IsSquareRootDiffusion
 
 variable {hB : IsBrownianFamily B ℱ μ}
 
-theorem adapted (h : IsSquareRootDiffusion hB κ θ β T y V) : StronglyAdapted ℱ V := fun t ↦
-  ((measurable_pi_apply ()).comp (IsSDESolution.adapted h t).measurable).stronglyMeasurable
-
-theorem continuous (h : IsSquareRootDiffusion hB κ θ β T y V) (ω : Ω) : Continuous fun t ↦ V t ω :=
-  (continuous_apply ()).comp (IsSDESolution.continuous h ω)
-
-theorem isStronglyPredictable (h : IsSquareRootDiffusion hB κ θ β T y V) :
-    IsStronglyPredictable ℱ V :=
-  h.adapted.isStronglyPredictable_of_leftContinuous fun ω _ ↦ (h.continuous ω).continuousWithinAt
-
-/-- The solution is integrable over bounded intervals of time, on every path. -/
-theorem integrableOn (h : IsSquareRootDiffusion hB κ θ β T y V) (t : ℝ≥0) (ω : Ω) :
-    IntegrableOn (fun s ↦ V s ω) (Ioc 0 t) timeMeasure :=
-  ((h.continuous ω).continuousOn.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
-
-/-- The solution starts from `y`, almost surely. -/
-theorem zero_ae (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (h : IsSquareRootDiffusion hB κ θ β T y V) : V 0 =ᵐ[μ] y :=
-  (IsSDESolution.zero_ae hBc h).mono fun _ h1 ↦ congrFun h1 ()
-
 /-- A solution on `[0, T]` is one on each shorter interval. -/
 theorem mono_horizon (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSquareRootDiffusion hB κ θ β T y V) {t : ℝ≥0} (ht : t ≤ T) :
     IsSquareRootDiffusion hB κ θ β t y V :=
-  IsSDESolution.mono_horizon hBc h ht
+  IsScalarSDESolution.mono_horizon hBc h ht
 
 /-- `dV = κ (θ - V) dt + ∑ⱼ βⱼ √V dBʲ`. -/
 theorem hasItoDifferential (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSquareRootDiffusion hB κ θ β T y V) :
     HasItoDifferential hB T V (fun s ω ↦ κ * (θ - V s ω)) fun j s ω ↦ β j * √(V s ω) :=
-  IsSDESolution.hasItoDifferential hBc (holderCoeff_squareRoot κ θ β T).measurable_drift_unit h ()
+  IsScalarSDESolution.hasItoDifferential hBc (holderCoeff_squareRoot κ θ β T).measurable_drift h
 
 /-- **Uniqueness**: two solutions from one start agree on `[0, T]`, almost surely. -/
 theorem ae_forall_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSquareRootDiffusion hB κ θ β T y V) {y' : Ω → ℝ} {V' : ℝ≥0 → Ω → ℝ}
     (h' : IsSquareRootDiffusion hB κ θ β T y' V') (hy : y =ᵐ[μ] y') :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = V' t ω :=
-  ((holderCoeff_squareRoot κ θ β T).indistinguishable hBc h h'
-    (hy.mono fun _ h1 ↦ funext fun _ ↦ h1)).mono fun _ h1 t ht ↦ congrFun (h1 t ht) ()
+  (holderCoeff_squareRoot κ θ β T).ae_forall_eq hBc h h' hy
 
 /-- **The square-root diffusion is nonnegative** if its start is and `κ θ ≥ 0`. It may reach
 zero. -/
@@ -183,25 +161,21 @@ theorem ae_forall_nonneg (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
 theorem integrable_driftPath (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) {t : ℝ≥0} (ht : t ≤ T) :
     Integrable (driftPath V t) μ := by
-  have hnorm (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
-    rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
-  have h1 := (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h (by
-    simpa only [hnorm] using (memLp_two_iff_lintegral hy.aestronglyMeasurable).1 hy)
+  have h1 := (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy
   refine ⟨((stronglyAdapted_driftPath_of_isStronglyProgressive
     h.isStronglyPredictable.isStronglyProgressive t).mono (ℱ.le t)).aestronglyMeasurable, ?_⟩
-  have h2 (ω : Ω) : ‖driftPath V t ω‖ₑ
-      ≤ T * (1 + runningSup (fun s (_ : Unit) ↦ V s ω) T ^ 2) := by
+  have h2 (ω : Ω) : ‖driftPath V t ω‖ₑ ≤ T * (1 + runningSup (fun s ↦ V s ω) T ^ 2) := by
     calc ‖driftPath V t ω‖ₑ ≤ ∫⁻ s in Ioc 0 t, ‖V s ω‖ₑ ∂timeMeasure :=
           eNorm_integral_le_lintegral_eNorm _
-      _ ≤ ∫⁻ _ in Ioc 0 t, runningSup (fun s (_ : Unit) ↦ V s ω) T ∂timeMeasure :=
-          setLIntegral_mono measurable_const fun s hs ↦ (hnorm (V s ω)).symm.trans_le
-            (enorm_le_runningSup (fun s (_ : Unit) ↦ V s ω) (hs.2.trans ht))
-      _ = t * runningSup (fun s (_ : Unit) ↦ V s ω) T := by
+      _ ≤ ∫⁻ _ in Ioc 0 t, runningSup (fun s ↦ V s ω) T ∂timeMeasure :=
+          setLIntegral_mono measurable_const fun s hs ↦
+            enorm_le_runningSup (fun s ↦ V s ω) (hs.2.trans ht)
+      _ = t * runningSup (fun s ↦ V s ω) T := by
           rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
             ENNReal.ofReal_coe_nnreal, mul_comm]
       _ ≤ _ := by
           refine mul_le_mul' (ENNReal.coe_le_coe.2 ht) ?_
-          rcases le_total (runningSup (fun s (_ : Unit) ↦ V s ω) T) 1 with h3 | h3
+          rcases le_total (runningSup (fun s ↦ V s ω) T) 1 with h3 | h3
           · exact h3.trans le_self_add
           · exact (le_self_pow₀ h3 two_ne_zero).trans le_add_self
   refine (lintegral_mono h2).trans_lt ?_

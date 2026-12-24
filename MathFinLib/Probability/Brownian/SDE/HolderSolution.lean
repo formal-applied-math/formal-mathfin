@@ -6,8 +6,8 @@ Authors: Granville Gu, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Analysis.SteklovAverage
-public import MathFinLib.Probability.Brownian.SDE.ItoSolution
 public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
+public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 
 /-!
@@ -39,7 +39,7 @@ A one-dimensional equation is here the equation of `WeakSolution.lean` with the 
 
 ## Main results
 
-* `HolderCoeff.indistinguishable`: two solutions from one start agree.
+* `HolderCoeff.ae_forall_eq`: two solutions from one start agree.
 * `HolderCoeff.ae_forall_le`: the solution is monotone in the start and in the drift.
 * `HolderCoeff.ae_forall_nonneg`: a solution that starts at or above zero stays there if the
   diffusion coefficient vanishes at zero and the drift is nonnegative there.
@@ -100,12 +100,6 @@ may depend on `T`. -/
 def IsHolderCoeff (b : ℝ≥0 → ℝ → ℝ) (σ : ℝ≥0 → ℝ → J → ℝ) : Prop :=
   ∀ T, ∃ K A, HolderCoeff b σ T K A
 
-/-- The drift as a vector field on `Unit → ℝ` is jointly measurable. -/
-theorem HolderCoeff.measurable_drift_unit (hc : HolderCoeff b σ T K A) :
-    Measurable (Function.uncurry fun (t : ℝ≥0) (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) :=
-  measurable_pi_iff.2 fun _ ↦ hc.measurable_drift.comp
-    (measurable_fst.prodMk ((measurable_pi_apply ()).comp measurable_snd))
-
 /-- The entries of the diffusion coefficient grow at most like a square root. -/
 theorem HolderCoeff.sq_diffusion_le (hc : HolderCoeff b σ T K A) {t : ℝ≥0} (ht : t ≤ T) (x : ℝ)
     (j : J) : σ t x j ^ 2 ≤ 2 * (A * |x|) + 2 * A := by
@@ -119,9 +113,8 @@ theorem HolderCoeff.sq_diffusion_le (hc : HolderCoeff b σ T K A) {t : ℝ≥0} 
 /-- Hölder coefficients are path-integrable on `[0, T]`. -/
 theorem HolderCoeff.pathIntegrableCoeff (hc : HolderCoeff b σ T K A) :
     PathIntegrableCoeff (fun t (x : Unit → ℝ) _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T := by
-  refine .of_locallyBounded hc.measurable_drift_unit (measurable_pi_iff.2 fun _ ↦
-    hc.measurable_diffusion.comp (measurable_fst.prodMk
-      ((measurable_pi_apply ()).comp measurable_snd))) fun R ↦ ?_
+  refine .of_locallyBounded (measurable_uncurry_unit hc.measurable_drift)
+    (measurable_uncurry_unit hc.measurable_diffusion) fun R ↦ ?_
   refine ⟨max (K * R + K) √(2 * (A * R) + 2 * A), fun t ht x hx ↦ ⟨?_, ?_⟩⟩
   · have hx' : |x ()| ≤ R := (norm_le_pi_norm x ()).trans hx
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun _ ↦ le_max_of_le_left ?_
@@ -149,7 +142,8 @@ theorem HolderCoeff.exists_lipschitzCoeff (hc : HolderCoeff b σ T K A) {h : ℝ
     ∃ L, LipschitzCoeff (fun t (x : Unit → ℝ) _ ↦ b t (x ()))
       (fun t x _ j ↦ steklovAverage h (fun u ↦ σ t u j) (x ())) T L := by
   refine ⟨K + (√(A * h) / h).toNNReal + (√(2 * (A * h) + 2 * A)).toNNReal,
-    hc.measurable_drift_unit, ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+    measurable_uncurry_unit hc.measurable_drift, ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_,
+    fun t ht ↦ ?_⟩
   · refine measurable_pi_iff.2 fun _ ↦ measurable_pi_iff.2 fun j ↦ ?_
     exact (measurable_steklovAverage (f := fun (t : ℝ≥0) u ↦ σ t u j)
       ((measurable_pi_apply j).comp hc.measurable_diffusion) h).comp
@@ -229,63 +223,65 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 section Comparison
 
 variable {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
-  {b b' : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} {T K A : ℝ≥0} {x y : Ω → Unit → ℝ}
-  {X Y : ℝ≥0 → Ω → Unit → ℝ}
+  {b b' : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} {T K A : ℝ≥0} {x y : Ω → ℝ} {X Y : ℝ≥0 → Ω → ℝ}
 
 /-- **Comparison of solutions**, of two equations with one diffusion coefficient. If the start and
 the drift of the second are at least those of the first, then so is its solution, at all times,
 almost surely. Only the first drift has to be Lipschitz. -/
 theorem HolderCoeff.ae_forall_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : HolderCoeff b σ T K A) (hb' : Measurable (Function.uncurry b'))
-    (hbb' : ∀ t ≤ T, ∀ u, b t u ≤ b' t u)
-    (hX : IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T x X)
-    (hY : IsSDESolution hB (fun t x _ ↦ b' t (x ())) (fun t x _ ↦ σ t (x ())) T y Y)
-    (hxy : ∀ᵐ ω ∂μ, x ω () ≤ y ω ()) : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω () ≤ Y t ω () := by
-  have hY' := hY.hasItoDifferential hBc (measurable_pi_iff.2 fun _ ↦
-    hb'.comp (measurable_fst.prodMk ((measurable_pi_apply ()).comp measurable_snd))) ()
-  refine (hX.hasItoDifferential hBc hc.measurable_drift_unit ()).ae_forall_le (K := K) (A := A)
-    hBc hY' ?_ (ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
+    (hbb' : ∀ t ≤ T, ∀ u, b t u ≤ b' t u) (hX : IsScalarSDESolution hB b σ T x X)
+    (hY : IsScalarSDESolution hB b' σ T y Y) (hxy : ∀ᵐ ω ∂μ, x ω ≤ y ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ≤ Y t ω := by
+  refine (hX.hasItoDifferential hBc hc.measurable_drift).ae_forall_le (K := K) (A := A)
+    hBc (hY.hasItoDifferential hBc hb') ?_ (ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
   · filter_upwards [hX.zero_ae hBc, hY.zero_ae hBc, hxy] with ω h1 h2 h3
     rwa [h1, h2]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
-    have h2 := (hc.lipschitz_drift s hs.2).dist_le_mul (X s ω ()) (Y s ω ())
+    have h2 := (hc.lipschitz_drift s hs.2).dist_le_mul (X s ω) (Y s ω)
     rw [Real.dist_eq, Real.dist_eq, abs_of_pos (sub_pos.2 h1)] at h2
-    linarith [le_abs_self (b s (X s ω ()) - b s (Y s ω ())), hbb' s hs.2 (Y s ω ())]
+    linarith [le_abs_self (b s (X s ω) - b s (Y s ω)), hbb' s hs.2 (Y s ω)]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
-    have h2 := hc.sum_sq_sub_le s hs.2 (X s ω ()) (Y s ω ())
+    have h2 := hc.sum_sq_sub_le s hs.2 (X s ω) (Y s ω)
     rwa [abs_of_pos (sub_pos.2 h1)] at h2
 
 /-- **Uniqueness**: two solutions from one start agree on `[0, T]`, almost surely. The filtration is
 any, and nothing is assumed of the start. -/
-theorem HolderCoeff.indistinguishable (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (hc : HolderCoeff b σ T K A)
+theorem HolderCoeff.ae_forall_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : HolderCoeff b σ T K A) (hX : IsScalarSDESolution hB b σ T x X)
+    (hY : IsScalarSDESolution hB b σ T y Y) (hxy : x =ᵐ[μ] y) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
+  filter_upwards [hc.ae_forall_le hBc hc.measurable_drift (fun _ _ _ ↦ le_rfl) hX hY hxy.le,
+    hc.ae_forall_le hBc hc.measurable_drift (fun _ _ _ ↦ le_rfl) hY hX hxy.symm.le]
+    with ω h1 h2 t ht using (h1 t ht).antisymm (h2 t ht)
+
+/-- `HolderCoeff.ae_forall_eq` for the solutions as processes in `Unit → ℝ`. -/
+private lemma HolderCoeff.ae_forall_eq_unit (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : HolderCoeff b σ T K A) {x y : Ω → Unit → ℝ} {X Y : ℝ≥0 → Ω → Unit → ℝ}
     (hX : IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T x X)
     (hY : IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T y Y)
-    (hxy : x =ᵐ[μ] y) : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω := by
-  have h1 := hc.ae_forall_le hBc hc.measurable_drift (fun _ _ _ ↦ le_rfl) hX hY
-    (hxy.mono fun _ h ↦ (congrFun h ()).le)
-  have h2 := hc.ae_forall_le hBc hc.measurable_drift (fun _ _ _ ↦ le_rfl) hY hX
-    (hxy.mono fun _ h ↦ (congrFun h ()).ge)
-  filter_upwards [h1, h2] with ω h3 h4 t ht
-  exact funext fun _ ↦ (h3 t ht).antisymm (h4 t ht)
+    (hxy : x =ᵐ[μ] y) : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω :=
+  (hc.ae_forall_eq (x := fun ω ↦ x ω ()) (y := fun ω ↦ y ω ()) (X := fun t ω ↦ X t ω ())
+    (Y := fun t ω ↦ Y t ω ()) hBc hX hY (hxy.mono fun _ h ↦ congrFun h ())).mono
+      fun _ h t ht ↦ funext fun _ ↦ h t ht
 
 /-- **The solution stays at or above zero** if it starts there, the diffusion coefficient vanishes
 at zero and the drift is nonnegative at zero. -/
 theorem HolderCoeff.ae_forall_nonneg (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : HolderCoeff b σ T K A) (hb0 : ∀ t ≤ T, 0 ≤ b t 0) (hσ0 : ∀ t ≤ T, ∀ j, σ t 0 j = 0)
-    (hX : IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T x X)
-    (hx : ∀ᵐ ω ∂μ, 0 ≤ x ω ()) : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ X t ω () := by
+    (hX : IsScalarSDESolution hB b σ T x X) (hx : ∀ᵐ ω ∂μ, 0 ≤ x ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ X t ω := by
   refine (HasItoDifferential.const hB hBc T 0).ae_forall_le (K := K) (A := A) hBc
-    (hX.hasItoDifferential hBc hc.measurable_drift_unit ()) ?_ (ae_of_all _ fun ω ↦ ?_)
+    (hX.hasItoDifferential hBc hc.measurable_drift) ?_ (ae_of_all _ fun ω ↦ ?_)
     (ae_of_all _ fun ω ↦ ?_)
   · filter_upwards [hX.zero_ae hBc, hx] with ω h1 h2
     rwa [h1]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
-    have h2 := (hc.lipschitz_drift s hs.2).dist_le_mul 0 (X s ω ())
+    have h2 := (hc.lipschitz_drift s hs.2).dist_le_mul 0 (X s ω)
     rw [Real.dist_eq, Real.dist_eq, abs_of_pos (sub_pos.2 h1)] at h2
-    linarith [le_abs_self (b s 0 - b s (X s ω ())), hb0 s hs.2]
+    linarith [le_abs_self (b s 0 - b s (X s ω)), hb0 s hs.2]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
-    have h2 := hc.sum_sq_sub_le s hs.2 0 (X s ω ())
+    have h2 := hc.sum_sq_sub_le s hs.2 0 (X s ω)
     rw [abs_of_pos (sub_pos.2 h1)] at h2
     simpa only [hσ0 s hs.2] using h2
 
@@ -299,36 +295,41 @@ private lemma enorm_le_of_norm_le {E F : Type*} [NormedAddCommGroup E] [NormedAd
 
 /-- **The maximum of a solution has a finite second moment** if the start has one. -/
 theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (hc : HolderCoeff b σ T K A)
-    (hX : IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T x X)
-    (hx : ∫⁻ ω, ‖x ω‖ₑ ^ 2 ∂μ ≠ ∞) : ∫⁻ ω, runningSup (fun t ↦ X t ω) T ^ 2 ∂μ ≠ ∞ := by
+    (hc : HolderCoeff b σ T K A) (hX : IsScalarSDESolution hB b σ T x X) (hx : MemLp x 2 μ) :
+    ∫⁻ ω, runningSup (fun t ↦ X t ω) T ^ 2 ∂μ ≠ ∞ := by
+  have hnorm (r : ℝ) : ‖fun _ : Unit ↦ r‖ₑ = ‖r‖ₑ := by
+    rw [← ofReal_norm, ← ofReal_norm, pi_norm_const]
+  have hx2 : ∫⁻ ω, ‖fun _ : Unit ↦ x ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
+    simpa only [hnorm] using (memLp_two_iff_lintegral hx.aestronglyMeasurable).1 hx
+  suffices h : ∫⁻ ω, runningSup (fun t (_ : Unit) ↦ X t ω) T ^ 2 ∂μ ≠ ∞ by
+    simpa only [runningSup, hnorm] using h
   refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2
-    ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hx, by finiteness⟩) ENNReal.ofReal_ne_top)
-    (lintegral_runningSup_sq_le_of_affine (T := T) (K := K + 2 * A + 1) (g := 1) hB hBc hX.adapted
-      hX.continuous hX.diffusion hX.equation (fun ω s hs ↦ enorm_le_of_norm_le ?_)
+    ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hx2, by finiteness⟩) ENNReal.ofReal_ne_top)
+    (lintegral_runningSup_sq_le_of_affine (T := T) (K := K + 2 * A + 1) (g := 1) hB hBc
+      (IsSDESolution.adapted hX) (IsSDESolution.continuous hX) (IsSDESolution.diffusion hX)
+      (IsSDESolution.equation hX) (fun ω s hs ↦ enorm_le_of_norm_le ?_)
       fun ω s hs ↦ enorm_le_of_norm_le ?_)
-  · have h1 : |X s ω ()| ≤ ‖X s ω‖ := norm_le_pi_norm (X s ω) ()
-    have h2 := (hc.lipschitz_drift s hs).dist_le_mul (X s ω ()) 0
+  · rw [pi_norm_const (X s ω), Real.norm_eq_abs]
+    have h2 := (hc.lipschitz_drift s hs).dist_le_mul (X s ω) 0
     rw [Real.dist_eq, Real.dist_eq, sub_zero] at h2
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun _ ↦ ?_
-    calc |b s (X s ω ())| ≤ |b s (X s ω ()) - b s 0| + |b s 0| := by
-          simpa using abs_add_le (b s (X s ω ()) - b s 0) (b s 0)
-      _ ≤ K * ‖X s ω‖ + K := add_le_add (h2.trans (mul_le_mul_of_nonneg_left h1 K.coe_nonneg))
-          (hc.abs_drift_zero_le s hs)
-      _ = K * (‖X s ω‖ + 1) := by ring
+    calc |b s (X s ω)| ≤ |b s (X s ω) - b s 0| + |b s 0| := by
+          simpa using abs_add_le (b s (X s ω) - b s 0) (b s 0)
+      _ ≤ K * |X s ω| + K := add_le_add h2 (hc.abs_drift_zero_le s hs)
+      _ = K * (|X s ω| + 1) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (by push_cast; linarith [A.coe_nonneg]) (by positivity)
-  · have h1 : |X s ω ()| ≤ ‖X s ω‖ := norm_le_pi_norm (X s ω) ()
-    have h2 : (1 : ℝ) ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) * (‖X s ω‖ + 1) := by
+  · rw [pi_norm_const (X s ω), Real.norm_eq_abs]
+    have h2 : (1 : ℝ) ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) * (|X s ω| + 1) := by
       have h3 : (1 : ℝ) ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) := by
         push_cast
         linarith [K.coe_nonneg, A.coe_nonneg]
-      exact one_le_mul_of_one_le_of_one_le h3 (by linarith [norm_nonneg (X s ω)])
+      exact one_le_mul_of_one_le_of_one_le h3 (by linarith [abs_nonneg (X s ω)])
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun _ ↦
       (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j ↦
         abs_le_of_sq_le_sq ?_ (zero_le_one.trans h2)
-    calc σ s (X s ω ()) j ^ 2 ≤ 2 * (A * |X s ω ()|) + 2 * A := hc.sq_diffusion_le hs _ j
-      _ ≤ 2 * A * (‖X s ω‖ + 1) := by nlinarith [mul_le_mul_of_nonneg_left h1 A.coe_nonneg]
-      _ ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) * (‖X s ω‖ + 1) :=
+    calc σ s (X s ω) j ^ 2 ≤ 2 * (A * |X s ω|) + 2 * A := hc.sq_diffusion_le hs _ j
+      _ = 2 * A * (|X s ω| + 1) := by ring
+      _ ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) * (|X s ω| + 1) :=
           mul_le_mul_of_nonneg_right (by push_cast; linarith [K.coe_nonneg]) (by positivity)
       _ ≤ _ := le_self_pow₀ h2 two_ne_zero
 
@@ -697,10 +698,10 @@ theorem IsHolderCoeff.exists_unique_solvesSDE (hc : IsHolderCoeff b σ) (h0 : nu
   choose K A hKA using hc
   obtain ⟨X, hX, hXy⟩ := exists_solvesSDE_of_forall_nat h0 hBc
     (fun T ↦ (hKA T).pathIntegrableCoeff) (fun n ↦ (hKA n).exists_isSDESolution h0 hB hBc hy)
-    fun n _ _ h h' ↦ (hKA n).indistinguishable hBc h h' .rfl
+    fun n _ _ h h' ↦ (hKA n).ae_forall_eq_unit hBc h h' .rfl
   refine ⟨X, hX, hXy, fun X' hX' hX'y ↦ ?_⟩
   have h1 : ∀ᵐ ω ∂μ, ∀ n : ℕ, ∀ t ≤ (n : ℝ≥0), X' ω t = X ω t := ae_all_iff.2 fun n ↦
-    (hKA n).indistinguishable hBc (hX' n) (hX n)
+    (hKA n).ae_forall_eq_unit hBc (hX' n) (hX n)
       (hXy.mp (hX'y.mono fun _ h' h ↦ h'.trans h.symm))
   filter_upwards [h1] with ω h2
   ext1 t
@@ -721,7 +722,7 @@ theorem IsHolderCoeff.sdePathwiseUnique (hc : IsHolderCoeff b σ) :
   intro Ω _ P _ ℱ B hB hBc X X' hX hX' _ _ h0
   have h1 : ∀ᵐ ω ∂P, ∀ n : ℕ, ∀ t ≤ (n : ℝ≥0), X ω t = X' ω t := ae_all_iff.2 fun n ↦ by
     obtain ⟨K, A, h⟩ := hc n
-    exact h.indistinguishable hBc (hX n) (hX' n) h0
+    exact h.ae_forall_eq_unit hBc (hX n) (hX' n) h0
   filter_upwards [h1] with ω h2
   ext1 t
   obtain ⟨n, hn⟩ := exists_nat_ge t

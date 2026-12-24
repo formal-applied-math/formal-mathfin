@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Martingales.ItoBracket
 
@@ -330,6 +331,27 @@ theorem const (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t
     (c : ℝ) : HasItoDifferential hB T (fun _ _ ↦ c) (fun _ _ ↦ 0) fun _ _ _ ↦ 0 :=
   of_driftPath hB hBc (x := fun _ ↦ c) measurable_const (PredictableMemLp.const 0)
     (ae_of_all _ fun _ _ _ ↦ by simp [driftPath])
+
+/-- **Brownian motion with drift**: `d(m t + ∑ⱼ cⱼ Bʲ_t) = m dt + ∑ⱼ cⱼ dBʲ`. -/
+theorem brownian (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (T : ℝ≥0) (m : ℝ) (c : J → ℝ) :
+    HasItoDifferential hB T (fun t ω ↦ m * t + ∑ j, c j * B j t ω) (fun _ _ ↦ m)
+      fun j _ _ ↦ c j := by
+  have h1 : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ) :=
+    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+  have hc (j : J) : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ c j * (1 : ℝ) :=
+    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+  have hB0 (j : J) : Measurable[ℱ 0] (B j 0) := ((hB.filtered j).stronglyAdapted 0).measurable
+  refine of_eq (x := fun ω ↦ ∑ j, c j * B j 0 ω) ?_ (.const m) hc
+    (fun j ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ mul_one _) ?_
+  · let : MeasurableSpace Ω := ℱ 0
+    exact Finset.measurable_fun_sum _ fun j _ ↦ (hB0 j).const_mul (c j)
+  · filter_upwards [ae_all_iff.2 fun j ↦ localItoMod_const_mul (hB.filtered j) (hBc j) (c j) h1
+      (hc j), ae_all_iff.2 fun j ↦ localItoMod_one (hB.filtered j) (hBc j) h1] with ω h2 h3 t ht
+    have h4 (j : J) : localItoMod (hB.filtered j) (hc j) t ω = c j * B j t ω - c j * B j 0 ω := by
+      rw [h2 j t ht, h3 j t ht, mul_sub]
+    rw [driftPath_const, Finset.sum_congr rfl fun j _ ↦ h4 j, Finset.sum_sub_distrib]
+    ring
 
 /-- A process with an Itô differential has an adapted version with every path continuous. -/
 theorem exists_version (h : HasItoDifferential hB T X a σ)
