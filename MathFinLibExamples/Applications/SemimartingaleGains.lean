@@ -171,11 +171,10 @@ theorem rebalancing_converges_localItoMod (hB : IsFilteredPreBrownian B 𝓕 P)
       hBc, hB0, hF, fun t ω ↦ by simp [hB0]⟩
   obtain ⟨Y, hY, hlim⟩ := exists_gains hX (hB.stronglyAdapted 0) hφ hK
   obtain ⟨I, hI, -⟩ := hX.exists_isIntegralOperator
-  have hb : IsLocallyBounded 𝓕 P fun z : ℝ≥0 × Ω ↦ φ (B z.1 z.2) :=
+  have hb : IsLocallyBounded 𝓕 P (Function.uncurry fun t ω ↦ φ (B t ω)) :=
     isLocallyBounded_of_bounded (c := K) fun z ↦ hK _
   have h1 := ((hX.isSemimartingaleIntegral_iff hI h.predictable hb).1 hY).2.2
-  have h2 : ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = I (fun z ↦ φ (B z.1 z.2)) t ω :=
-    hI.localItoMod_ae_eq hB hBc hb h
+  have h2 := hI.localItoMod_ae_eq hB hBc hb h
   refine (hlim T ε hε).congr fun k ↦ measure_congr (eventuallyEqSet_iff.2 ?_)
   filter_upwards [h1, h2] with ω h1 h2
   refine exists_congr fun u ↦ and_congr_right fun hu ↦ ?_
