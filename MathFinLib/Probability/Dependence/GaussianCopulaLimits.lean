@@ -229,7 +229,7 @@ theorem continuousOn_gaussianFactorCopula_real_Iic (u : Fin n → ℝ) :
         exact iff_of_false hρ.not_ge h.not_ge
     filter_upwards [eventually_all.2 hev] with ρ hρ
     exact forall_congr' hρ
-  have := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp 
+  have := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp
     (key.mono_left (nhdsWithin_le_nhds (s := Icc (-1) 1)))
   rw [← hset ρ₀ hρ₀] at this
   refine this.congr' ?_
