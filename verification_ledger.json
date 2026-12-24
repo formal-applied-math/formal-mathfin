@@ -2663,6 +2663,13 @@
       "input_hash": "5261f46925f93f685baf8409f5926eaa0d7441fb2ac66cffc305867f937da1c7",
       "verified_at_commit": "1565329"
     },
+    "mf-cir-intensity-survival": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-24",
+      "elapsed_s": 2.2,
+      "input_hash": "169e7a5aef69735ff15122e5d101038cff9dfa9a5a4a0bc35f809ccac1f17f56",
+      "verified_at_commit": "e64573541"
+    },
     "mf-cir-squared-ou-mean": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-23",
@@ -3544,6 +3551,13 @@
       "elapsed_s": 2.2,
       "input_hash": "3d1dbd54f3aa4aacae19b6dbed4520aedcca0bdc64d0a1b4940609db37f078d6",
       "verified_at_commit": "751cc83"
+    },
+    "mf-cox-default-time-random-intensity": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-24",
+      "elapsed_s": 2.1,
+      "input_hash": "1b22d509b375353f9fe37ac779c78ed1c91d3725be6490e10e554b9c43a16c93",
+      "verified_at_commit": "e64573541"
     },
     "mf-cpmm-arbitrage-iff-price-divergence": {
       "benchmark_file": "defi.json",
@@ -7065,6 +7079,13 @@
       "elapsed_s": 2.3,
       "input_hash": "7ca43c99eea32fda00f52664feda67ddd59c8ffa53926b307859a14cae28c0cb",
       "verified_at_commit": "cd50e0e"
+    },
+    "mf-mixed-hazard-jensen": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-24",
+      "elapsed_s": 2.1,
+      "input_hash": "509b5f3eed4c1a7498c292936e2f0cdb90f9f055e69b1de7ca26f7f5c5759470",
+      "verified_at_commit": "e64573541"
     },
     "mf-mm-matrix-riccati": {
       "benchmark_file": "market_microstructure.json",
