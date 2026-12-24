@@ -13,7 +13,7 @@ the two differ.
 The library formalizes known mathematics. This document is the scouting report for the other
 activity: problems that are unsolved, and which of them the existing formalization gives leverage
 on. The umbrella issue is
-[#177](https://github.com/formal-applied-math/formal-mathfin/issues/177).
+[#177](https://github.com/formal-applied-math/mathfinlib/issues/177).
 
 ## Method, and why entries carry an evidence class
 
@@ -52,23 +52,23 @@ them.
 For `K, r, σ > 0` and `0 ≤ q ≤ r`, `log(B(τ)/K)` is convex and `B(τ)` is strictly convex in time
 to expiry `τ > 0`, where `B` is the exercise boundary of the American put on a geometric Brownian
 motion with drift `r − q`. The theorems are
-`MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
+`MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
 `brownianUsualStockBoundary_strictConvexOn` in
-`MathFin/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
-Martin's proof ([#212](https://github.com/formal-applied-math/formal-mathfin/pull/212)). Convexity
-is in the chord sense; `C²` regularity is not claimed, and for `q > r` the boundary is known not
-to be convex.
+`MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
+Martin's proof ([#212](https://github.com/formal-applied-math/mathfinlib/pull/212)). `B''(τ) > 0`
+as well (`deriv_deriv_brownianUsualExerciseBoundary_pos`). For `q > r` the boundary is known not to
+be convex.
 
 ### 2. Explicit semialgebraic no-butterfly domain for 5-parameter SVI: solved ([MF-OP-007](research-problems/README.md))
 
-`MathFin.SVI.fullCertificateFormula_iff` gives a fixed Boolean combination of signs of polynomials
+`MathFinLib.SVI.fullCertificateFormula_iff` gives a fixed Boolean combination of signs of polynomials
 in `(a,b,ρ,m,σ)` that holds exactly when `σ > 0`, `b ≥ 0`, `ρ² ≤ 1`, the variance is positive and
 `g(k) ≥ 0` for every `k`. `extendedCertificateFormula_iff_bsSmile_convex` extends it to `σ = 0`
 and to convexity of the smiled call, and `butterflyFreeFormula_iff_isNormalizedCallPrice` adds the
-tail condition, all in `MathFin/Models/ModelFree/SVI/` (by role: `Parametrisation/`, `Durrleman/`,
+tail condition, all in `MathFinLib/Models/ModelFree/SVI/` (by role: `Parametrisation/`, `Durrleman/`,
 `Certificate/`, `Market/`). The formula is built by Hermite's trace-form signatures, whose general
 algebra (sign variations, companion and Hermite matrices, trace-form signatures) is in
-`MathFin/Probability/Analysis/RealRoots/`, and is not expanded into a list of inequalities. Constructing the
+`MathFinLib/Probability/Analysis/RealRoots/`, and is not expanded into a list of inequalities. Constructing the
 risk-neutral law from such a call price function is not formalised.
 
 ### 3. Multidimensional shadow prices under transaction costs
@@ -148,11 +148,15 @@ as a *bracketed gap in a mature theory*, not the pristine open problem the
 Uniqueness, or a counterexample, for physical solutions of the supercooled Stefan problem when
 jumps accumulate at time zero.
 
-### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: [MF-OP-008](research-problems/README.md)
+### 9. Uniqueness of the one-period Gaussian Kyle equilibrium: solved ([MF-OP-008](research-problems/README.md))
 
-Whether the affine equilibrium is unique among Borel strategies. A resolution is reported and
-unchecked; the statement is `MathFinFrontier.kyle_equilibrium_unique`. The continuous-time
-Kyle–Back question needs its own exact hypotheses and is not catalogued.
+Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
+equilibrium is the only one. The theorem is `MathFinLib.kyleEquilibrium_unique` in
+`MathFinLib/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
+708, 2026); the proof in this library is by Alfredo Garcia. Ali Shehral had an
+[earlier Lean proof](https://github.com/shehral/kyle-uniqueness-lean), public since 3 November 2026.
+The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+catalogued.
 
 ### 10. Microfoundation of the square-root impact law
 **Class A · "one of the most fascinating puzzles in finance"**
@@ -170,7 +174,8 @@ Tier 2 propagator-endogeneity residual and to §5.
 ### 11. Equilibrium existence with action-dependent diffusion: [MF-OP-003](research-problems/README.md)
 
 Existence of relaxed equilibria for time-inconsistent control when the control enters the
-diffusion coefficient.
+diffusion coefficient. A preprint of Zhouding Liu (21 December 2026) states an answer; it is not
+checked here.
 
 ### 12. Epstein–Zin consumption–investment in incomplete markets
 **Class A + B · "absent from the literature" (2025–26), with an intrinsic nonuniqueness theorem**
@@ -236,7 +241,7 @@ more useful fact.
 | No-trade region shape, multi-asset proportional costs | An **ellipsoid** around the frictionless target, shape given by a matrix-valued algebraic Riccati equation, even in high dimensions | Exact solutions beyond independent assets; the case *with return predictability* |
 | MOT dual attainment / duality gap | Beiglböck–Nutz–Touzi complete quasi-sure duality on the line; Beiglböck–Lim–Obłój sharpness (`C²` attains, `C^{2−ε}` counterexamples) | Higher dimensions; continuous-time multi-marginal |
 | Stability of MOT | Backhoff-Veraguas–Pammer and Wiesel, in great generality — answered Alfonsi–Corbetta–Jourdain positively | Quantitative stability rates |
-| Kellerer / mimicking Markov martingales in `d ≥ 2` | Regularized version proven: after Gaussian regularization a strongly Markovian mimicking Itô diffusion exists | Regularization is provably *necessary*; the question is the minimal one |
+| Kellerer / mimicking Markov martingales in `d ≥ 2` | Regularized version proven: after Gaussian regularization a strongly Markovian mimicking Itô diffusion exists | Regularization is provably *necessary* for the usual-conditions Markov property. For the raw filtration none is needed: Liu (2026), proved here for weakly continuous families on `[0, 1]` ([MF-OP-011](research-problems/README.md)) |
 | N-player → MFG convergence without uniqueness | Lacker (2018): every closed-loop limit point is a weak MFG equilibrium, uniqueness not required | The **converse** — which weak equilibria arise as limits |
 | Sharp rates for Markovian approximation of rough vol | Strong rates proven (Bayer–Breneis; superpolynomial in `N` under Lipschitz coefficients) | Weak rates; non-Lipschitz coefficients |
 | Characterization of arbitrage-free IV surfaces | Roper (sufficient, close to necessary); Fukasawa (2012); Lucic extended to general continuous IV, linking calendar and strike arbitrage | Folds into the parametric-family problem (§2) |
@@ -246,7 +251,7 @@ more useful fact.
 | Deep hedging / signature methods lack theory | Universal approximation with convergence guarantees; tight dual bounds; convergence proofs for signature methods, primal and dual | Generalization / sample-complexity bounds explaining practice |
 | Uniqueness of clearing vectors | Non-uniqueness under bankruptcy costs + fire sales + cross-holdings is *established*; the equilibrium set need not be connected | Characterization and equilibrium selection |
 | Ross recovery conditions | Borovička–Hansen–Scheinkman: valid only if the martingale component of the pricing kernel is constant | What identifying restrictions restore recovery |
-| Joint SPX/VIX smile calibration (the continuum question is [MF-OP-004](research-problems/README.md) and [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
+| Joint SPX/VIX smile calibration (integrable potentials for a continuum of strikes: [MF-OP-004](research-problems/README.md), answered by Liu (2026) and proved in Lean under a test on the three smiles; the no-arbitrage criterion is [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
 | Positivity-constrained term structure | Filipović–Tappe–Teichmann characterized positivity-preserving models via characteristic coefficients | Essentially closed |
 | Minimax rates for risk-measure estimation | Optimal nonparametric ES estimation (2024): optimal properties under minimal assumptions at all finite sample sizes | Essentially closed |
 
@@ -358,14 +363,14 @@ supersedes the text below where the two differ.
 |---|---|
 | D38 | Structure of optimal **multi-marginal** Skorokhod embeddings in `d ≥ 2` |
 | D39 | Quantitative stability *rates* for MOT (qualitative stability is proved — Tier 2) |
-| D40 | Promoted in the raw-filtration form: [MF-OP-011](research-problems/README.md) |
+| D40 | Promoted in the raw-filtration form and solved: [MF-OP-011](research-problems/README.md) |
 
 ### Filtering and partial information
 
 | # | candidate question |
 |---|---|
 | D41 | Pathwise uniqueness for Kushner–Stratonovich / Zakai equations under general observation structures ⚑ |
-| D42 | Promoted as Zakai uniqueness when control jumps accumulate: [MF-OP-012](research-problems/README.md) |
+| D42 | Promoted as Zakai uniqueness when control jumps accumulate, and solved (first public written account: Zhouding Liu, preprint, December 2026; Lean proof: axknxla, later and independent): [MF-OP-012](research-problems/README.md) |
 | D43 | Filtering under model ambiguity: existence of a robust filter for non-dominated prior sets ⚑ |
 
 ### Insurance and actuarial control
@@ -478,8 +483,8 @@ impact-kernel positive-definiteness question of entry 5.
 
 | Entry | Built code it lands on | What is missing |
 |---|---|---|
-| 5, impact kernels | `Choice/Portfolio/CovariancePSD.covariance_kernel_psd` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
-| 7, Musiela's SPDE | the Itô integral and stochastic Fubini (`MathFin/Probability/Brownian/Ito/StochasticFubini.lean`), planned in `docs/hjm-program.md` | the HJM modules and the SPDE solution notion |
+| 5, impact kernels | `Choice/Portfolio/CovariancePSD.posSemidef_covariance` (a positive semi-definite quadratic form over a kernel), `Markets/Execution/AlmgrenChriss`, `Pricing/NoArbitrageCore` | a propagator with a decay kernel; Almgren–Chriss here is the deterministic permanent and temporary model. A counterexample is an explicit kernel with a finite schedule of negative expected cost |
+| 7, Musiela's SPDE | the Itô integral and stochastic Fubini (`MathFinLib/Probability/Brownian/Ito/StochasticFubini.lean`), planned in `docs/hjm-program.md` | the HJM modules and the SPDE solution notion |
 | 14, Lévy HJM realizations | the Itô–Lévy integral and the Poisson random measure modules in `Probability/` | Lie-algebraic and infinite-dimensional geometry that neither this library nor Mathlib carries |
 
 Entries 3, 4, 10, 12 and 13 have little or no built substrate. Formalizing the statement of an

@@ -1,4 +1,4 @@
-"""One documentation standard for MathFin module docstrings.
+"""One documentation standard for MathFinLib module docstrings.
 
 The layout is Mathlib's (docs/specs/2026-11-05-library-practices-design.md §4):
 
@@ -208,7 +208,7 @@ THEOREM_KINDS = frozenset({"theorem", "lemma"})
 
 def declared_kinds() -> dict[str, set[str]]:
     """Module path → the kinds of public declaration it makes (the host-side index)."""
-    from .mathfin_index import declaration_index
+    from .mathfinlib_index import declaration_index
 
     kinds: dict[str, set[str]] = {}
     for d in declaration_index().values():
@@ -225,7 +225,7 @@ def corpus_citations() -> dict[str, set[str]]:
     for _, entry in iter_entries():
         keys = {c["key"] for c in entry.get("metadata", {}).get("citations", [])}
         for m in library.library_imports(entry["code"]["lean"]):
-            if m != "MathFin" and keys:
+            if m != "MathFinLib" and keys:
                 cited.setdefault(str(library.module_path(m)), set()).update(keys)
     return cited
 

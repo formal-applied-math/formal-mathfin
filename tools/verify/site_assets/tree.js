@@ -2,8 +2,7 @@
  BrownianMotion. On a limb, height is MEASURED: a node sits at its hop, the distance in statements
  from the trunk (tools/verify/chain_reach.py), not at the order of the taxonomy; the roots and the
  trunk keep their depth of use. A node at infinite distance is an island, floating beside its limb
- under its cluster's name (red ring: nothing reaches it, nothing declares it); a tower of modules
- is one square node; a connector is a hollow dashed phantom between the nodes its statement
+ under its cluster's name (red ring: nothing reaches it, nothing declares it); a connector is a hollow dashed phantom between the nodes its statement
  mentions, sized by its gain. Every use is drawn as wood, and wood thickens with the corpus it
  carries; the use that sets a node's primary parent is drawn in bark, the others lighter. Corpus entries are leaves on the
  deepest node their proof rests on; off-map entries lie on the ground. Labels are sized in screen
@@ -26,10 +25,9 @@ const STATUS_VAR = {"in-progress":"--tr-progress", ready:"--tr-ready", research:
 // cells, parts and families come from docs/taxonomy.toml, through program_tree.tree_data
 const cellName = c => D.cellName[c] || c;
 const FAM = new Map(D.families.map(f => [f.key, f]));
-const famVar = n => n.f && FAM.get(n.f) ? `var(${FAM.get(n.f).hue})` : null;
 // statement prose: TeX between dollars is typeset (KaTeX, MathML output: no stylesheet or fonts to fetch);
 // outside it, `code` and *emphasis* are the blueprint's own markup
-const tex = m => { try { return window.katex.renderToString(m, {throwOnError:false}); } catch (e) { return esc("$" + m + "$"); } };
+const tex = m => { try { return window.katex.renderToString(m, {throwOnError:false, output:"mathml"}); } catch (e) { return esc("$" + m + "$"); } };
 const prose = t => String(t ?? "").split(/(\$[^$]*\$)/).map((seg, i) => i % 2 ? tex(seg.slice(1, -1))
   : esc(seg).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>")).join("");
 
@@ -73,11 +71,12 @@ const cellKey = n => n.p + (n.b ? "/" + n.b : "");
 const cellTitle = k => cellName(k).split(" · ").pop();
 const TRUNK = D.parts.find(p => p.kind === "trunk").key;
 // layers the default view can leave out, each behind a button (data-layer in tree.html): the proofs,
-// the map, towers and joints always show. "gaps": connectors and islands; "future": the mapped future
+// the map and joints always show. "gaps": connectors and islands; "future": the mapped future
 // work, the unproved blueprint nodes the open issues carry, joined in full to the proved node each
 // rests on, and a ring on every proved node an open issue works on; "open": the open problems of the
-// field (issues labelled open-problem); "leaves": the corpus, on the tree and on the ground.
-const layerOf = n => n.ph ? "gaps" : n.op ? "open" : !isWood(n) && !isUp(n) && !n.tw ? "future" : null;
+// field (frontier nodes an unsolved record of the catalogue names); "problems": the catalogue's records,
+// each hung on its node; "leaves": the corpus, on the tree and on the ground.
+const layerOf = n => n.ph ? "gaps" : n.op ? "open" : !isWood(n) && !isUp(n) ? "future" : null;
 function layerOn(l){ return svg.classed("show-" + l); }   // svg is drawn before any caller runs
 function shown(n){ return !layerOf(n) || layerOn(layerOf(n)); }
 const layerCls = n => layerOf(n) ? " layer-" + layerOf(n) : "";
@@ -151,14 +150,19 @@ const secOf = n => n.isl ? BSEC.get(ISL.get(n.isl).p + "/~" + n.isl) : isJoint(n
 const TOP = 30;
 const LH = 92, TSTEP = 54, RSTEP = 46, SUBH = 46;
 const phR = n => 9 + Math.min(12, Math.sqrt(n.ph.gain || 0) * 2.6);   // a connector: its gain
-const rad = n => n.tw ? 16 : n.ph ? phR(n) + 4 : isWood(n) ? 10 + Math.sqrt(n.e) * 2.2 : n.op ? 14 : 8;
+const rad = n => n.ph ? phR(n) + 4 : isWood(n) ? 10 + Math.sqrt(n.e) * 2.2 : n.op ? 14 : 8;
 const sub = new Map(), subRows = new Map();   // node -> its sub-row; "kind|pd" -> most sub-rows
 { const groups = d3.group(live.filter(n => !isRoot(n) && !isUp(n) && !n.sucker && !n.isl && !n.ph),
     n => (isJoint(n) ? "joint/" + jointKey(n) : isTrunk(n) ? "trunk" : n.p + "/" + (n.b || "")) + "|" + n.pd);
   for (const [, g] of groups){
     const s = secOf(g[0]), need = d3.sum(g, n => 2 * rad(n) + 16);
     const k = Math.max(1, Math.ceil(need / Math.max(40, s.x1 - s.x0)));
-    g.slice().sort((x, y) => hash(x.l) - hash(y.l)).forEach((n, i) => sub.set(n.l, i % k));
+    // the proofs order the sub-rows: a node sits above the nodes of its own level it rests on
+    const inG = new Set(g.map(n => n.l)), gd = new Map();
+    const up = n => { if (!gd.has(n.l)){ gd.set(n.l, 0);
+      gd.set(n.l, Math.max(0, ...n.u.filter(u => inG.has(u)).map(u => 1 + up(N.get(u))))); } return gd.get(n.l); };
+    g.slice().sort((x, y) => up(x) - up(y) || hash(x.l) - hash(y.l))
+      .forEach((n, i) => sub.set(n.l, Math.floor(i * k / g.length)));
     const key = (isJoint(g[0]) ? "joint" : isTrunk(g[0]) ? "trunk" : "limb") + "|" + g[0].pd;
     subRows.set(key, Math.max(subRows.get(key) || 1, k));
   } }
@@ -323,6 +327,14 @@ function taper(P, c1, c2, C, w0, w1, steps = 18){
 }
 
 // the map, in pale wood: the trunk, a limb to each sector, a twig to each branch, a root to each root
+// each limb is one region of the crown, named at its head
+const regionG = view.append("g").attr("class", "regions");
+limbKeys.forEach(k => { const s = SEC.get(k);
+  regionG.append("rect").attr("class", "region").attr("x", s.x0 - 8).attr("y", 6).attr("width", s.x1 - s.x0 + 16).attr("height", LB + 30).attr("rx", 14);
+  cap(regionG.append("text").attr("class", "limb-lbl").attr("x", s.cx).attr("y", 14 + 17 * TF).attr("text-anchor", "middle").text(partTitle(k)), 17)
+    .style("font-size", Math.max(17 * TF, 11 / pxPerUnit()).toFixed(1) + "px")
+    .append("title").text(PARTS.get(k).branches.map(b => b.title).join(", "));
+});
 const ghost = view.append("g").attr("class", "map-ghost dimmable");
 const gw = k => 10 + 3.2 * Math.sqrt((PARTS.get(k) ? inPart(k) : inRoot(k)).length);
 ghost.append("path").attr("class", "ghost").attr("d", taper([CX, GY + 8], [CX, GY - 60], [CX, TT + 40], [CX, TT], gw(TRUNK) * 1.8, gw(TRUNK) * 1.3));
@@ -353,7 +365,7 @@ function edgeGeom(e){
 const woodEdges = edges.filter(e => isWood(e.t.data.node) || e.t.up);
 const shootEdges = edges.filter(e => !isWood(e.t.data.node) && !e.t.up);
 const branchSel = linkG.selectAll("path").data(woodEdges.slice().sort((a, b) => a.prim - b.prim || b.f - a.f)).join("path")
-  .attr("class", e => "branch dimmable" + (e.prim ? "" : " sec"))
+  .attr("class", e => "branch dimmable" + (e.prim ? "" : " sec") + (e.s && e.s.data.node.p !== e.t.data.node.p ? " far" : ""))
   .attr("d", e => { const g = edgeGeom(e), w = BW(e.f); return taper(g.P, g.c1, g.c2, g.C, w * 1.15, Math.max(.8, w * .62)); });
 // a connector's edges are dashed and straight-ish, heavier with its gain; a plain shoot rises from its base
 // a plain frontier edge is a faint stub toward what it rests on (the full curve shows on hover or selection)
@@ -382,9 +394,9 @@ islSel.each(function(c){
   g.append("ellipse").attr("class", "isl-ring").attr("cx", c.box.cx).attr("cy", c.box.cy).attr("rx", c.box.rx).attr("ry", c.box.ry);
   const t = cap(g.append("text").attr("class", "isl-lbl").attr("x", c.box.cx).attr("y", islIn(c.p).indexOf(c) % 2 ? y1 + 15 * TF : y0 - 6).attr("text-anchor", "middle"), 12.5);
   const words = c.title.replace(/^[^·]*·\s*/, "");
-  t.text(words.length > 22 ? words.slice(0, 21).trimEnd() + "…" : words);
+  t.text(words.length > 22 ? cutAt(words, 22) : words);
   c.lbl = t;
-  g.append("title").text(c.declared ? `${c.title}: standalone. ${c.reason}${c.socket ? " Read in a market by " + c.socket + "." : ""}` : c.ring ? `${c.title}: no statement joins it to the trunk, no stated bridge reaches it, and nothing declares why.` : `${c.title}: no statement joins it to the trunk yet; a stated bridge would, once proved.`);
+  g.append("title").text(c.declared ? `${c.title}: stands alone on purpose. ${c.reason}` : `${c.title}: no statement joins it to the market objects yet.`);
   g.append("rect").attr("class", "hit").attr("x", x0).attr("y", y0 - 16).attr("width", x1 - x0).attr("height", 18);
 });
 
@@ -407,11 +419,16 @@ function relax(items){
   }
   return items;
 }
-for (const k of rootKeys){
-  const s = RSEC.get(k), y = rootCap.get(k);
-  cap(limbLbl.append("text").attr("class", "root-lbl").attr("x", s.cx).attr("y", y).attr("text-anchor", "middle").text(cellTitle(k)), 13.5)
-    .append("title").text(D.cellBlurb[k] || cellName(k));
-}
+{ const placed = [];
+  const lowest = k => d3.max([...byId.values()].filter(d => !d.up && isRoot(d.data.node) && cellKey(d.data.node) === k), d => d.py) ?? rootCap.get(k);
+  for (const k of rootKeys){
+    const t = cap(limbLbl.append("text").attr("class", "root-lbl").attr("x", RSEC.get(k).cx).attr("text-anchor", "middle").text(cellTitle(k)), 13.5);
+    t.append("title").text(D.cellBlurb[k] || cellName(k));
+    const w = t.node().getComputedTextLength() / 2 + 8, x = Math.max(w + 6, Math.min(W - w - 6, RSEC.get(k).cx));
+    let y = lowest(k) + 26 * TF;
+    while (placed.some(q => Math.abs(q.x - x) < q.w + w && Math.abs(q.y - y) < 24 * TF)) y += 24 * TF;
+    placed.push({x, y, w}); t.attr("x", x).attr("y", y);
+  } }
 
 // leaves: one per corpus entry resting on the node
 const leafG = view.append("g").attr("class", "layer-leaves");
@@ -482,80 +499,117 @@ const isOP = n => !!n.op;
 const nodeSel = nodeG.selectAll("g").data(nodeData).join("g").attr("class", d => "nd dimmable" + layerCls(d.data.node)).attr("transform", d => `translate(${d.px},${d.py})`);
 nodeSel.each(function(d){
   const g = d3.select(this), n = d.data.node;
-  if (d.up){ g.append("ellipse").attr("rx", 11).attr("ry", 6.5).attr("class", "knot"); cap(g.append("text").attr("class", "stratum-sub").attr("x", 18).attr("y", 5).text(n.t), 16); }
-  else if (n.tw){
-    const r = 12, k = g.append("rect").attr("class", "knot tower").attr("x", -r).attr("y", -r).attr("width", 2 * r).attr("height", 2 * r).attr("rx", 3);
-    if (famVar(n)) k.style("fill", famVar(n));
-    g.append("text").attr("class", "tower-n").attr("y", 3.5).attr("text-anchor", "middle").text(n.tw); }
+  if (d.up){
+    const ups = nodeData.filter(e => e.up).sort((a, b) => a.px - b.px), i = ups.indexOf(d);
+    g.append("ellipse").attr("rx", 11).attr("ry", 6.5).attr("class", "knot");
+    cap(g.append("text").attr("class", "stratum-sub").attr("x", ups[ups.length - 1].px - d.px + 18)
+      .attr("y", 5 + (i - (ups.length - 1) / 2) * 18 * TF).text(shortTitle(n.t, 60) + " (upstream)"), 14); }
   else if (isWood(n)){
     const k = g.append("circle").attr("r", 2.6 + Math.min(6.4, Math.sqrt(n.e) * 1.05)).attr("class", "knot" + (n.s === "partial" ? " partial" : ""));
-    if (famVar(n)) k.style(n.s === "partial" ? "stroke" : "fill", famVar(n));
     if (n.open.length) g.append("circle").attr("r", 2.6 + Math.min(6.4, Math.sqrt(n.e) * 1.05) + 3.2)
       .attr("class", "iss-ring layer-future").style("stroke", `var(${STATUS_VAR[n.ist]})`); }
   else if (n.ph){
-    const fv = famVar(n), r = phR(n);
-    g.append("circle").attr("r", r).attr("class", "phantom").style("stroke", fv);
+    const r = phR(n);
+    g.append("circle").attr("r", r).attr("class", "phantom");
     g.append("text").attr("class", "ph-n").attr("y", 4).attr("text-anchor", "middle").text("+" + (n.ph.gain || 0)); }
   else if (isOP(n)){ g.append("circle").attr("r", 13).attr("class", "halo"); g.append("path").attr("class", "star").attr("d", "M" + STAR(7.5).join("L") + "Z"); }
   else {
-    const fv = famVar(n);
-    g.append("circle").attr("r", 4.6).attr("class", "bud").style("stroke", fv);
-    if (n.core && n.core.length) g.append("path").attr("class", "bud-core").attr("d", "M0,-4.6 A4.6,4.6 0 0 0 0,4.6 Z").style("fill", fv);
+    g.append("circle").attr("r", 4.6).attr("class", "bud");
+    if (n.core && n.core.length) g.append("path").attr("class", "bud-core").attr("d", "M0,-4.6 A4.6,4.6 0 0 0 0,4.6 Z");
     g.append("circle").attr("r", 1.7).attr("cx", n.core && n.core.length ? 1.9 : 0).attr("class", "bud-dot st-" + (n.st || "none"));
   }
   g.append("circle").attr("r", d.up ? 14 : 9).attr("class", "hit");
 });
 
-nodeSel.filter(d => d.data.node.ph).raise();   // connectors sit above everything else
+nodeSel.filter(d => d.data.node.ph).raise();
+
+// the Problems layer (docs/research-problems/problems.json): each record a diamond hung beside its node,
+// coloured by its mathematical status; a click opens its issue
+const PSTAT = {open:"open", resolution_reported:"resolution reported", solved:"solved"};
+const probG = view.append("g").attr("class", "layer-problems dimmable");
+{ const seen = new Map();
+  for (const p of D.problems || []){
+    const d = p.node && byId.get(p.node); if (!d) continue;
+    const k = seen.get(p.node) || 0; seen.set(p.node, k + 1);
+    const x = d.px + 15 + 15 * k, y = d.py - 15;
+    const g = probG.append("g").attr("class", "prob-nd").attr("transform", `translate(${x},${y})`).style("cursor", "pointer");
+    probG.insert("line", ".prob-nd").attr("class", "prob-tie").attr("x1", d.px).attr("y1", d.py).attr("x2", x).attr("y2", y);
+    g.append("path").attr("class", "prob " + p.mathematical_status).attr("d", "M0,-7 L7,0 L0,7 L-7,0Z");
+    g.append("circle").attr("r", 10).attr("class", "hit");
+    const tip = `<b>${esc(p.id)} · ${esc(p.title)}</b>${esc(PSTAT[p.mathematical_status] || p.mathematical_status)} · Lean ${esc(p.lean_status.replace(/_/g, " "))} · next: ${esc(p.next || "none")}${p.credit ? `<br>${esc(p.credit)}` : ""}`;
+    g.on("mousemove", ev => showTip(ev, tip)).on("mouseleave", () => hideTip())
+      .on("click", ev => { ev.stopPropagation(); if (p.issue) window.open(GH + p.issue, "_blank", "noopener"); }); } }
+   // connectors sit above everything else
 
 // labels: sized in screen pixels, tried at four spots around the node, never over a knot or another label
 const lblG = view.append("g");
-function shortTitle(t, max){ let s = t.replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+—.*$/, "").replace(/:.*$/, "").trim(); return s.length > max ? s.slice(0, max - 1).trimEnd() + "…" : s; }
+function shortTitle(t, max){ let s = t.replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+—.*$/, "").replace(/:.*$/, "").trim(); return s.length > max ? cutAt(s, max) : s; }
+function cutAt(s, max){ const head = s.slice(0, max).replace(/\s+\S*$/, ""); return (head || s.slice(0, max)).replace(/[\s,;–-]+$/, "") + "…"; }
 const lblData = nodeData.filter(d => !d.up).map(d => {
   const n = d.data.node, [ux, uy] = d.seed ? [0, -1] : dirOf(d);
   const side = Math.abs(ux) < .28 ? 0 : (ux < 0 ? -1 : 1);
-  const pr = isOP(n) ? 1e6 : n.ph ? 5e5 + n.ph.gain : isWood(n) ? d.value * 10 + n.e : (n.st === "ready" ? 3 : 1);
-  const tail = n.tw ? ` · ${n.tw} modules` : "";
-  return {d, n, side, pr, full: shortTitle(n.t, 46) + tail, short: shortTitle(n.t, 34) + tail};
+  const first = (D.first || []).indexOf(n.l);
+  const base = isOP(n) ? 1e6 : n.ph ? 5e5 + n.ph.gain : isWood(n) ? d.value * 10 + n.e : (n.st === "ready" ? 3 : 1);
+  const pr = first >= 0 ? 1e10 - first : base;
+  return {d, n, side, pr, full: shortTitle(n.t, 46), short: shortTitle(n.t, 34)};
 });
+// after the named ones, the few most used results of the trunk, the roots and each limb
+for (const [kind, count, boost] of [[isTrunk, 6, 4e8], [isRoot, 5, 3e8], ...limbKeys.map(k => [n => n.p === k, 3, 2e8])])
+  lblData.filter(L => kind(L.n) && isWood(L.n) && L.pr < 1e8).sort((a, b) => b.pr - a.pr).slice(0, count)
+    .forEach(L => { L.pr += boost; });
+const plateG = lblG.append("g");
 const lblSel = lblG.selectAll("text").data(lblData).join("text")
   .attr("class", L => "lbl dimmable" + (isOP(L.n) ? " op" : L.n.ph ? " ph" : !isWood(L.n) ? " fr" : "") + layerCls(L.n));
-const glyphR = d => { const n = d.data.node; return n.tw ? 12 : n.ph ? phR(n) : isWood(n) ? 2.6 + Math.min(6.4, Math.sqrt(n.e) * 1.05) : isOP(n) ? 8 : 4.6; };
+const glyphR = d => { const n = d.data.node; return n.ph ? phR(n) : isWood(n) ? 2.6 + Math.min(6.4, Math.sqrt(n.e) * 1.05) : isOP(n) ? 8 : 4.6; };
 let curK = 1, litSet = null;
+const ruler = document.createElement("canvas").getContext("2d");
+ruler.font = "500 100px system-ui, -apple-system, Segoe UI, sans-serif";
+const measure = t => ruler.measureText(t).width;
 function placeLabels(k = curK, set = litSet){
   curK = k;
   const s = pxPerUnit() * k, fs = (k < 1.4 ? 13 : 12.5) / s, h = fs * 1.2, pad = 3 / s;
   const boxes = [];
-  if (!set) for (const el of document.querySelectorAll("#tree .root-lbl, #tree .root-sub, #tree .trunk-lbl" + (layerOn("gaps") ? ", #tree .isl-lbl" : ""))){
+  if (!set) for (const el of document.querySelectorAll("#tree .root-lbl, #tree .root-sub, #tree .trunk-lbl, #tree .limb-lbl" + (layerOn("gaps") ? ", #tree .isl-lbl" : ""))){
     const b = el.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height, "cap"]); }
-  for (const d of nodeData) if (!d.up && (set ? set.has(d.id) : shown(d.data.node))){ const r = glyphR(d) + 1.5; boxes.push([d.px - r, d.py - r, d.px + r, d.py + r, d.id]); }
-  const hit = (b, self) => boxes.some(c => c[4] !== self && !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]));
+  for (const d of nodeData) if (!d.up && (set ? set.has(d.id) : shown(d.data.node))){ const r = glyphR(d) + 1.5; boxes.push([d.px - r, d.py - r, d.px + r, d.py + r, d.id, true]); }
+  // a named result may cover a knot, never a name
+  const hit = (b, self, named) => boxes.some(c => c[4] !== self && !(named && c[5]) && !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]));
   const eligible = L => set ? set.has(L.d.id) : !shown(L.n) ? false
     : k < 1.4 ? isWood(L.n) || isOP(L.n) || !!L.n.ph
     : k < 2.4 ? isWood(L.n) || isOP(L.n) || L.n.st === "ready" : true;
-  const budget = set ? 1e9 : k < 1.4 ? 30 : k < 2.4 ? 80 : 1e9;
+  const budget = set ? 1e9 : k < 1.4 ? 34 : k < 2.4 ? 80 : 1e9;
   const order = lblData.filter(eligible).sort((a, b) => (b.d.id === selected) - (a.d.id === selected) || b.pr - a.pr);
   const show = new Map();
   for (const L of order){
     if (show.size >= budget) break;
-    const text = k < 1.4 && !set ? L.short : L.full, w = text.length * fs * .56;
+    const text = k < 1.4 && !set ? L.short : L.full, w = measure(text) * fs / 100;
     const o = glyphR(L.d) + 4 / s;
     const spots = [[1, 0], [-1, 0], [0, -1], [0, 1]];
+    if (L.pr > 1e9) spots.push([1, -1.6], [1, 1.6], [-1, -1.6], [-1, 1.6], [0, -2.4], [0, 2.4], [0, -3.6], [0, 3.6]);
     if (L.side < 0) spots.unshift(spots.splice(1, 1)[0]); else if (L.side === 0 && L.d.seed) spots.unshift(spots.splice(2, 1)[0]);
     for (const [sx, sy] of spots){
-      const x = L.d.px + sx * o, y = L.d.py + sy * (o + h * .5);
+      const x = L.d.px + sx * o, y = L.d.py + sy * (sx ? h : o + h * .5);
       const x0 = sx > 0 ? x : sx < 0 ? x - w : x - w / 2, y0 = y - h / 2;
       const b = [x0 - pad, y0 - pad, x0 + w + pad, y0 + h + pad, L.d.id];
-      if (hit(b, L.d.id) || b[0] < 4 || b[2] > W - 4) continue;
-      boxes.push(b); show.set(L, {x, y: y + fs * .36, anchor: sx > 0 ? "start" : sx < 0 ? "end" : "middle", text}); break;
+      if (hit(b, L.d.id, L.pr > 1e9) || b[0] < 4 || b[2] > W - 4) continue;
+      boxes.push(b); show.set(L, {x, y: y + fs * .36, anchor: sx > 0 ? "start" : sx < 0 ? "end" : "middle", text, box: b}); break;
     }
   }
+  // a plate behind each name, so no line of wood runs through it
+  plateG.selectAll("rect").data([...show], ([L]) => L.d.id).join("rect").attr("class", "plate dimmable on")
+    .attr("x", ([, p]) => p.box[0]).attr("y", ([, p]) => p.box[1]).attr("rx", 3 / s)
+    .attr("width", ([, p]) => p.box[2] - p.box[0]).attr("height", ([, p]) => p.box[3] - p.box[1]);
   lblSel.classed("show", L => show.has(L)).classed("on", L => show.has(L)).classed("sel", L => L.d.id === selected)
     .attr("font-size", fs).attr("stroke-width", 4 / s)
     .each(function(L){ const p = show.get(L); if (!p) return; d3.select(this).attr("x", p.x).attr("y", p.y).attr("text-anchor", p.anchor).text(p.text); });
 }
 
-for (const el of document.querySelectorAll("#tree .root-lbl, #tree .root-sub, #tree .trunk-lbl")) view.node().insertBefore(el, nodeG.node());
+for (const el of document.querySelectorAll("#tree .root-lbl, #tree .root-sub, #tree .trunk-lbl")){
+  view.node().insertBefore(el, nodeG.node());
+  const b = el.getBBox();
+  d3.select(view.node().insertBefore(document.createElementNS("http://www.w3.org/2000/svg", "rect"), el)).attr("class", "plate soil")
+    .attr("x", b.x - 4).attr("y", b.y).attr("width", b.width + 8).attr("height", b.height).attr("rx", 3);
+}
 const selRing = view.append("circle").attr("class", "sel-ring").attr("r", 12).attr("visibility", "hidden");
 
 // ---------- zoom ----------
@@ -599,11 +653,10 @@ function showTip(ev, html){
 const hideTip = () => { tip.hidden = true; };
 function statusLine(n){
   if (isUp(n)) return "upstream (BrownianMotion)";
-  if (n.tw) return `group of ${n.tw} modules · ${n.hp == null ? "not yet connected" : n.hp + (n.hp === 1 ? " step" : " steps") + " from the trunk"}`;
   if (isWood(n)) return (n.s === "partial" ? "proved in part" : "proved") + (n.e ? ` · ${n.e} corpus ${n.e === 1 ? "entry rests" : "entries rest"} here` : "")
     + (n.open.length ? ` · ${n.open.length} open ${n.open.length === 1 ? "issue" : "issues"}` : "");
-  if (n.ph) return `stated bridge, not yet proved · proving it brings ${n.ph.gain} more ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk` + (n.open.length ? " · " + n.open.map(x => "#" + x[0]).join(" ") : "");
-  const bits = [n.op ? "open problem" : "frontier"]; if (n.core?.length) bits.push("core proved"); if (n.st) bits.push(STATUS_TXT[n.st]);
+  if (n.ph) return `stated, not yet proved · proving it brings ${n.ph.gain} more ${n.ph.gain === 1 ? "theorem" : "theorems"} close to the market objects` + (n.open.length ? " · " + n.open.map(x => "#" + x[0]).join(" ") : "");
+  const bits = [n.op ? "open problem" : "stated, not yet proved"]; if (n.core?.length) bits.push("core proved"); if (n.st) bits.push(STATUS_TXT[n.st]);
   if (n.seed || n.ground) bits.push("grows from upstream");
   return bits.join(" · ");
 }
@@ -611,11 +664,11 @@ nodeSel.on("mouseenter", (ev, d) => { if (!selected) light(lineage(d.id)); showT
   .on("mousemove", (ev, d) => showTip(ev, `<b>${esc(d.data.node.t)}</b>${esc(statusLine(d.data.node))}`))
   .on("mouseleave", () => { hideTip(); if (!selected) light(null); })
   .on("click", (ev, d) => { ev.stopPropagation(); select(d.id); });
-pileSel.on("mouseenter", (ev, p) => { if (!selected) light(new Set(), "pile:" + p.a); showTip(ev, `<b>${p.list.length} ${esc(pileName(p.a))} entries off the map</b>proved, but resting on no node and feeding none`); })
-  .on("mousemove", (ev, p) => showTip(ev, `<b>${p.list.length} ${esc(pileName(p.a))} entries off the map</b>proved, but resting on no node and feeding none`))
+pileSel.on("mouseenter", (ev, p) => { if (!selected) light(new Set(), "pile:" + p.a); showTip(ev, `<b>${p.list.length} ${esc(pileName(p.a))} entries not on the tree</b>proved; no result on the tree uses them or is used by them`); })
+  .on("mousemove", (ev, p) => showTip(ev, `<b>${p.list.length} ${esc(pileName(p.a))} entries not on the tree</b>proved; no result on the tree uses them or is used by them`))
   .on("mouseleave", () => { hideTip(); if (!selected) light(null); })
   .on("click", (ev, p) => { ev.stopPropagation(); selectPile(p.a); });
-seedbed.on("mouseenter", ev => { if (!selected) light(new Set(), "seedbed"); showTip(ev, `<b>${upOnly} upstream-only entries</b>their proofs cite Mathlib and no MathFin constant`); })
+seedbed.on("mouseenter", ev => { if (!selected) light(new Set(), "seedbed"); showTip(ev, `<b>${upOnly} upstream-only entries</b>their proofs use Mathlib only`); })
   .on("mouseleave", () => { hideTip(); if (!selected) light(null); });
 svg.on("click", () => { if (selected) select(null); });
 
@@ -625,23 +678,23 @@ const chip = l => { const m = N.get(l); return m ? `<button class="chip${m.s ===
 const pill = (txt, v) => `<span class="pill"><i style="background:var(${v})"></i>${esc(txt)}</span>`;
 function nodePanel(n){
   const d = byId.get(n.l);
-  const kind = isUp(n) ? pill("upstream", "--tr-soil-ink") : n.ph ? pill("bridge, not yet proved", "--tr-blue") : n.tw ? pill("module group", "--tr-bark") : isWood(n) ? pill(n.s === "partial" ? "proved in part" : "proved", "--tr-bark") : n.op ? pill("open problem", "--tr-star") : pill("frontier", "--tr-blue");
+  const kind = isUp(n) ? pill("upstream", "--tr-soil-ink") : n.ph ? pill("stated, not yet proved", "--tr-blue") : isWood(n) ? pill(n.s === "partial" ? "proved in part" : "proved", "--tr-bark") : n.op ? pill("open problem", "--tr-star") : pill("stated, not yet proved", "--tr-blue");
   const st = n.st ? pill(STATUS_TXT[n.st], STATUS_VAR[n.st]) : "";
   const iss = n.i.slice().sort((a, b) => (a[1] === "o" ? 0 : 1) - (b[1] === "o" ? 0 : 1) || b[0] - a[0]);
   const li = x => `<li><a class="num${x[1] === "o" ? "" : " closed"}" href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a><span class="${x[1] === "o" ? "" : "closed"}">${esc(x[3])}${x[2] ? " <span class='muted'>(PR)</span>" : ""}${x[1] === "o" && x[4][0] ? ` <span class="muted">· ${esc(STATUS_TXT[x[4][0]] || x[4][0])}</span>` : ""}${x[1] !== "o" ? " <span class='muted'>· closed</span>" : ""}</span></li>`;
   const uses = n.u.filter(u => N.has(u)), users = n.users;
   return `
     <button class="backbtn" type="button" data-back>← Back</button>
-    <div style="display:flex; gap:6px; flex-wrap:wrap">${kind}${st}<span class="pill">${esc(cellName(cellKey(n)))}</span>${n.f && FAM.get(n.f) ? `<span class="pill"><i style="background:${famVar(n)}"></i>${esc(FAM.get(n.f).title)}</span>` : ""}${isJoint(n) ? `<span class="pill">bridge between ${esc(n.j.map(partTitle).join(" and "))}</span>` : ""}</div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap">${kind}${st}<span class="pill">${esc(cellName(cellKey(n)))}</span>${n.f && FAM.get(n.f) ? `<span class="pill">${esc(FAM.get(n.f).title)}</span>` : ""}${isJoint(n) ? `<span class="pill">joins ${esc(n.j.map(partTitle).join(" and "))}</span>` : ""}</div>
     <h2>${esc(n.t)}</h2>
     ${n.x ? `<p class="stmt">${prose(n.x)}</p>` : ""}
-    ${n.ph ? `<div><h3>Stated bridge</h3><p>A theorem stated in MathFinFrontier and closed by <code>sorry</code>. Proved, it would bring <b>${n.ph.gain}</b> more finance ${n.ph.gain === 1 ? "theorem" : "theorems"} within three steps of the trunk${n.hp ? `, and it would itself sit ${n.hp} ${n.hp === 1 ? "step" : "steps"} from the trunk` : ""}.${n.open.length ? " Issue " + n.open.map(x => `<a href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a>`).join(", ") + "." : ""}</p></div>` : ""}
-    ${!n.ph && n.hp != null && kindOf(n) === "limb" ? `<div><h3>Distance from the trunk</h3><p>${n.hp} ${n.hp === 1 ? "step" : "steps"}: ${n.hp === 1 ? "its statement mentions the trunk itself" : `its statement mentions an object ${n.hp - 1} ${n.hp === 2 ? "statement" : "statements"} from the trunk`}.</p></div>` : ""}
-    ${n.isl ? `<div><h3>Not yet connected</h3><p>No chain of statements joins this to the trunk. ${(D.islands.find(c => c.key === n.isl) || {}).declared ? "Declared standalone: " + esc(D.islands.find(c => c.key === n.isl).reason) : "No stated bridge reaches it, and no reason for standing alone is declared."}</p></div>` : ""}
+    ${n.ph ? `<div><h3>Stated, not proved</h3><p>A theorem stated in MathFinLibFrontier and closed by <code>sorry</code>. Proved, it would bring <b>${n.ph.gain}</b> more finance ${n.ph.gain === 1 ? "theorem" : "theorems"} close to the market objects.${n.open.length ? " Issue " + n.open.map(x => `<a href="${GH}${x[0]}" target="_blank" rel="noopener">#${x[0]}</a>`).join(", ") + "." : ""}</p></div>` : ""}
+    ${!n.ph && n.hp != null && kindOf(n) === "limb" ? `<div><h3>Distance from the market objects</h3><p>${n.hp === 1 ? "Its statement mentions a market object." : `Its statement mentions an object ${n.hp - 1} ${n.hp === 2 ? "statement" : "statements"} away from the market objects.`}</p></div>` : ""}
+    ${n.isl ? `<div><h3>Not yet connected</h3><p>No chain of statements joins this to the market objects.${(D.islands.find(c => c.key === n.isl) || {}).declared ? " It stands alone on purpose: " + esc(D.islands.find(c => c.key === n.isl).reason) : ""}</p></div>` : ""}
     ${n.d ? `<div><h3>Lean</h3><div class="mono">${n.h ? `<a href="${esc(n.h)}">${esc(n.d)}</a>` : esc(n.d)}</div>${n.m ? `<div class="muted" style="font-size:12.5px">${esc(n.m)}</div>` : ""}</div>` : ""}
-    ${isWood(n) ? `<div><h3>Corpus</h3><p>${n.e ? `<b>${n.e}</b> ${n.e === 1 ? "entry hangs" : "entries hang"} here as leaves: this is the deepest node ${n.e === 1 ? "its proof rests" : "their proofs rest"} on.` : "No entry has this as its deepest node; entries reach it through the nodes above."}</p></div>` : ""}
+    ${isWood(n) ? `<div><h3>Corpus</h3><p>${n.e ? `<b>${n.e}</b> ${n.e === 1 ? "entry hangs" : "entries hang"} here as leaves: this is the deepest result ${n.e === 1 ? "its proof rests" : "their proofs rest"} on.` : "No corpus entry hangs here; entries reach it through the results above."}</p></div>` : ""}
     ${n.core?.length ? `<div><h3>Core already proved</h3><ul class="entries">${n.core.map(c => `<li><span class="mono">${esc(c)}</span></li>`).join("")}</ul></div>` : ""}
-    ${n.sucker && isWood(n) ? `<div><h3>Rests on Mathlib alone</h3><p>No blueprint node is in its proof term, so it grows from the soil in its sector of the map rather than from the trunk or a root. If its mathematics does build on a library object, tagging that object or proving the bridge lifts it into the crown.</p></div>` : ""}
+    ${n.sucker && isWood(n) ? `<div><h3>Rests on Mathlib alone</h3><p>Its proof uses no other result on the tree, so it grows straight from the ground.</p></div>` : ""}
     ${n.ground ? `<div><h3>Grows from upstream</h3><p>${esc(n.ground)}</p></div>` : ""}
     ${uses.length ? `<div><h3>Rests on</h3><div class="chips">${uses.map(chip).join("")}</div></div>` : ""}
     ${users.length ? `<div><h3>What grows from it</h3><div class="chips">${users.map(chip).join("")}</div></div>` : ""}
@@ -655,6 +708,7 @@ function glyph(kind){
     bud:`<path class="shoot" d="M2,22 C12,18 18,12 26,8"/><circle class="bud" cx="27" cy="8" r="4.6"/><circle class="bud-dot st-ready" cx="27" cy="8" r="1.7"/>`,
     core:`<circle class="bud" cx="17" cy="12" r="6"/><path class="bud-core" d="M17,6 A6,6 0 0 0 17,18 Z"/>`,
     star:`<circle class="halo" cx="17" cy="12" r="11"/><path class="star" transform="translate(17,12)" d="M${STAR(7.5).join("L")}Z"/>`,
+    problem:`<path class="prob open" d="M17,4 L25,12 L17,20 L9,12Z"/>`,
     fallen:`<path class="fallen" d="${LEAF}" transform="translate(4,16) rotate(-8) scale(1.5)"/><path class="fallen" d="${LEAF}" transform="translate(16,19) rotate(160) scale(1.2)"/><line x1="0" x2="34" y1="21" y2="21" class="ground-line"/>`,
     sucker:`<rect x="0" y="18" width="34" height="8" class="soil-1"/><path class="branch" d="M7,22 C8,14 13,10 18,7 L19,8.5 C14,12 10,15 9.5,22Z"/><circle class="knot" cx="19" cy="7" r="3.6"/>`,
     seed:`<rect x="0" y="18" width="34" height="8" class="soil-1"/><path class="shoot" d="M8,22 C10,14 16,10 20,6"/><circle class="bud" cx="20" cy="6" r="4.2"/><circle class="bud-dot st-ready" cx="20" cy="6" r="1.6"/>`,
@@ -663,7 +717,6 @@ function glyph(kind){
     hop:`<line x1="6" x2="6" y1="22" y2="3" class="ground-line" style="opacity:1"/><circle class="knot" cx="6" cy="20" r="2.6"/><circle class="knot" cx="6" cy="12" r="2.6"/><circle class="knot" cx="6" cy="5" r="2.6"/><text x="12" y="22" font-size="8" fill="currentColor">1</text><text x="12" y="6" font-size="8" fill="currentColor">3</text>`,
     issring:`<circle class="knot" cx="17" cy="12" r="4"/><circle class="iss-ring" cx="17" cy="12" r="7.5" style="stroke:var(--tr-ready)"/>`,
     island:`<ellipse class="isl-ring ring" cx="17" cy="12" rx="15" ry="9"/><circle class="knot" cx="12" cy="12" r="3"/><circle class="knot" cx="21" cy="11" r="3"/>`,
-    tower:`<rect class="knot tower" x="8" y="3" width="18" height="18" rx="3"/><text x="17" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="var(--surface)">9</text>`,
     phantom:`<path class="shoot ph" d="M3,20 Q10,2 17,8"/><path class="shoot ph" d="M31,20 Q24,2 17,8"/><circle class="phantom" cx="17" cy="9" r="6"/>`,
     vein:`<path class="vein on" style="opacity:.6" d="M2,20 Q17,4 32,20"/>`
   }[kind];
@@ -675,8 +728,9 @@ function defaultPanel(){
   folio.innerHTML = `
     <div class="legend">
       <div>${glyph("knot")}<span>proved in Lean</span></div>
-      <div>${glyph("bud")}<span>stated, not yet proved <span class="muted">(Next)</span></span></div>
+      <div>${glyph("bud")}<span>stated, not yet proved <span class="muted">(button: Not yet proved)</span></span></div>
       <div>${glyph("star")}<span>open problem of the field</span></div>
+      <div>${glyph("problem")}<span>a catalogued problem <span class="muted">(button: Research problems)</span></span></div>
       <div>${glyph("leaf")}<span>a corpus entry</span></div>
     </div>
     <div><h3>Open problems</h3><div class="chips">${ops.map(n => chip(n.l)).join("")}</div></div>
@@ -686,9 +740,9 @@ function selectPile(a){
   selected = "pile:" + a; light(new Set(), selected); selRing.attr("visibility", "hidden");
   const list = piles.find(p => p.a === a)?.list || [];
   folio.innerHTML = `<button class="backbtn" type="button" data-back>← Back</button>
-    <span class="pill"><i style="background:var(--tr-fallen)"></i>off the map</span>
+    <span class="pill"><i style="background:var(--tr-fallen)"></i>not on the tree</span>
     <h2>${list.length} ${esc(pileName(a))} entries on the ground</h2>
-    <p>Proved and imported by the library, but no constant they cite reaches a blueprint node, and no node depends on them. A tag on the object they share, or a bridge to the node they illustrate, lifts them onto the tree.</p>
+    <p>Each is proved, but no result on the tree uses what it cites, and it cites no result on the tree.</p>
     <ul class="entries">${list.map(([id, name, c]) => `<li>${esc(name)}<br><span class="mono">${esc(id)}</span>${PARTS.has(a) ? ` <span class="muted">· ${esc(c)}</span>` : ""}</li>`).join("")}</ul>`;
 }
 function select(l){

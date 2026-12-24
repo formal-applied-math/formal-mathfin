@@ -5,23 +5,23 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFin.Pricing.FTAP.OneAssetDMW
-public import MathFin.Pricing.FTAP.FTAPComplete
+public import MathFinLib.Pricing.FTAP.DalangMortonWillinger
+public import MathFinLib.Pricing.FTAP.FTAPComplete
 
 /-!
 # Proofs of the discrete-time fundamental theorems, one risky asset
 
 The declarations of `Palomar/FTAP/Challenge.lean` repeated verbatim and proved from the library.
 The Challenge's `NoArbitrage`, `IsEMM` and `IsCompleteMarket` are the library's
-`MathFin.NoArbitrage`, `MathFin.IsEMM` and `MathFin.IsCompleteMarket` at the asset space `F = ℝ`,
-written without the library's vocabulary: the gain is `MathFin.martingaleTransform`
-(`MathFin.martingaleTransform_real`), the norm on `ℝ` is the absolute value, and an equivalent
+`MathFinLib.NoArbitrage`, `MathFinLib.IsEMM` and `MathFinLib.IsCompleteMarket` at the asset space `F = ℝ`,
+written without the library's vocabulary: the gain is `MathFinLib.martingaleTransform`
+(`MathFinLib.martingaleTransform_real`), the norm on `ℝ` is the absolute value, and an equivalent
 martingale measure carries the same four fields. The bridges below say so, and the two theorems are
 then
 
-* `MathFin.OneAsset.noArbitrage_iff_exists_isEMM` (`MathFin/Pricing/FTAP/OneAssetDMW.lean`), the
-  one-asset Dalang–Morton–Willinger theorem;
-* `MathFin.ftap_two` (`MathFin/Pricing/FTAP/FTAPComplete.lean`), the second fundamental theorem on
+* `MathFinLib.noArbitrage_iff_exists_isEMM` (`MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean`), the
+  Dalang–Morton–Willinger theorem, here at `F = ℝ`;
+* `MathFinLib.ftap_two` (`MathFinLib/Pricing/FTAP/FTAPComplete.lean`), the second fundamental theorem on
   a finite space.
 -/
 
@@ -68,26 +68,26 @@ def IsCompleteMarket (𝓕 : Filtration ℕ m0) (P : Measure Ω) (S : ℕ → Ω
 variable {𝓕 : Filtration ℕ m0} {P : Measure Ω} {S : ℕ → Ω → ℝ} {T : ℕ}
 
 theorem gains_eq_martingaleTransform (φ S : ℕ → Ω → ℝ) (n : ℕ) :
-    gains φ S n = MathFin.martingaleTransform φ S n :=
-  funext fun ω ↦ (MathFin.martingaleTransform_real φ S n ω).symm
+    gains φ S n = MathFinLib.martingaleTransform φ S n :=
+  funext fun ω ↦ (MathFinLib.martingaleTransform_real φ S n ω).symm
 
-theorem noArbitrage_iff_mathFin : NoArbitrage 𝓕 P S T ↔ MathFin.NoArbitrage 𝓕 P S T := by
-  simp only [NoArbitrage, MathFin.NoArbitrage, gains_eq_martingaleTransform, Real.norm_eq_abs]
+theorem noArbitrage_iff_mathFin : NoArbitrage 𝓕 P S T ↔ MathFinLib.NoArbitrage 𝓕 P S T := by
+  simp only [NoArbitrage, MathFinLib.NoArbitrage, gains_eq_martingaleTransform, Real.norm_eq_abs]
 
-theorem isEMM_iff_mathFin {Q : Measure Ω} : IsEMM 𝓕 P S T Q ↔ MathFin.IsEMM 𝓕 P S T Q :=
+theorem isEMM_iff_mathFin {Q : Measure Ω} : IsEMM 𝓕 P S T Q ↔ MathFinLib.IsEMM 𝓕 P S T Q :=
   ⟨fun h ↦ ⟨⟨h.isProbabilityMeasure, h.absolutelyContinuous, h.absolutelyContinuous'⟩,
     h.martingale⟩, fun h ↦ ⟨h.isProb, h.ac, h.ac', h.martingale⟩⟩
 
 theorem isCompleteMarket_iff_mathFin :
-    IsCompleteMarket 𝓕 P S T ↔ MathFin.IsCompleteMarket 𝓕 P S T := by
-  simp only [IsCompleteMarket, MathFin.IsCompleteMarket, gains_eq_martingaleTransform,
+    IsCompleteMarket 𝓕 P S T ↔ MathFinLib.IsCompleteMarket 𝓕 P S T := by
+  simp only [IsCompleteMarket, MathFinLib.IsCompleteMarket, gains_eq_martingaleTransform,
     Real.norm_eq_abs]
 
 theorem noArbitrage_iff_exists_isEMM [IsProbabilityMeasure P]
     (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) :
     NoArbitrage 𝓕 P S T ↔ ∃ Q, IsEMM 𝓕 P S T Q := by
   simpa only [noArbitrage_iff_mathFin, isEMM_iff_mathFin] using
-    MathFin.OneAsset.noArbitrage_iff_exists_isEMM hS
+    MathFinLib.noArbitrage_iff_exists_isEMM hS
 
 theorem isCompleteMarket_iff_existsUnique_isEMM [Finite Ω] [Nonempty Ω]
     [MeasurableSingletonClass Ω] (hS : StronglyAdapted 𝓕 S) (hP : ∀ ω, 0 < P {ω})
@@ -95,6 +95,6 @@ theorem isCompleteMarket_iff_existsUnique_isEMM [Finite Ω] [Nonempty Ω]
     IsCompleteMarket 𝓕 P S T ↔ ∃! Q, IsEMM 𝓕 P S T Q := by
   have := Fintype.ofFinite Ω
   simpa only [isCompleteMarket_iff_mathFin, isEMM_iff_mathFin] using
-    MathFin.ftap_two 𝓕 P S T hS hP hT (noArbitrage_iff_mathFin.1 hNA)
+    MathFinLib.ftap_two 𝓕 P S T hS hP hT (noArbitrage_iff_mathFin.1 hNA)
 
 end DiscreteFTAP

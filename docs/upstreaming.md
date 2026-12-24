@@ -1,14 +1,14 @@
 # Upstreaming to `brownian-motion`
 
 **Date:** 2026-05-27
-**Scope:** How MathFin Lean results get contributed back to
+**Scope:** How MathFinLib Lean results get contributed back to
 [`RemyDegenne/brownian-motion`](https://github.com/RemyDegenne/brownian-motion)
 (and Mathlib): the live submission status, the per-contribution record, and the
 reusable workflow.
 
 ## Executive summary
 
-Some `MathFin/Probability/` results are general-interest probability /
+Some `MathFinLib/Probability/` results are general-interest probability /
 stochastic-process lemmas that belong *upstream*, not in a mathematical-finance library.
 Drafts are written in a worktree of the target repository. The `upstream/` folder that
 once staged them here was removed on 2026-11-20; its last contents are at commit `7d801e75`
@@ -38,15 +38,14 @@ the Gaussian tail lemmas are in no Mathlib `Gaussian/Real.lean`), so both remain
 **What it is.** `namespace ProbabilityTheory`, `BrownianMotion/StochasticIntegral/StochasticInterval.lean`
 + its import line. Five interval defs over a general `[Preorder ι]` (`stochasticIcc/Ico/Ioc/Ioo`,
 `stochasticGraph`) and, on `ℕ`: `stochasticIoc.measurableSet_predictable` (any stopping times)
-and `stochasticIoc.exists_elementaryPredictableSet` (bounded `τ`). The math lives in our repo at
-`MathFin/Foundations/StochasticInterval.lean` (dc17e84); the ported draft at
-`upstream/brownian-motion/StochasticInterval.lean` (283b8ce).
+and `stochasticIoc.exists_elementaryPredictableSet` (bounded `τ`). The math was first written in our
+repo (dc17e84) and then ported (283b8ce); neither file is in the tree now.
 
-**Porting deltas (our repo → upstream).** `namespace MathFin` → `ProbabilityTheory`;
+**Porting deltas (our repo → upstream).** `namespace MathFinLib` → `ProbabilityTheory`;
 `import Mathlib` → specific `public import Mathlib.Probability.Process.Stopping`; def typeclass
 `[PartialOrder ι]` → `[Preorder ι]` (minimal; `stochasticGraph_eq` split into its own
 `[PartialOrder ι]` section to avoid an instance diamond); `fun =>` → `fun ↦`. Validated green
-against our pin via the lean-repl daemon (overwrite onto a `MathFin` module path →
+against our pin via the lean-repl daemon (overwrite onto a `MathFinLib` module path →
 `scripts/lean-check.sh` → `git checkout` to restore; the daemon only fast-checks files it
 recognises as modules).
 
@@ -73,7 +72,7 @@ is a problem-specific left-endpoint reformulation, not a verbatim duplicate. Not
 
 **Version reconciliation.** Our pin (BrownianMotion `16d15eb`, Lean `rc1`, Mathlib `f233061`) is
 ~10 commits behind upstream `master` (`fa590b1`, Lean `rc2`, Mathlib `c87cc97`, incl. Mathlib
-bump #443). We **decoupled**: did *not* bump the whole MathFin portfolio; their CI built against
+bump #443). We **decoupled**: did *not* bump the whole MathFinLib portfolio; their CI built against
 their toolchain and passed (10m41s). Verified the API we depend on is unchanged on latest master
 (`ElementaryPredictableSet` byte-identical; stopping times modelled `Ω → WithTop ι` against
 `Filtration ι` throughout). The `kex-y/BP-cadlag` branch that appears to delete the interval
@@ -81,12 +80,12 @@ statements is a stale Dec-2025 branch (it predates them), not an active rework.
 
 ## Reusable workflow
 
-**Setup.** Fork checkout: `/mnt/c/Users/rapha/Documents/Code/brownian-motion`. Remotes:
+**Setup.** Work in a checkout of the fork. Remotes:
 `origin` = upstream (RemyDegenne), `fork` = ours (raphaelrrcoelho). The local
 `upstreaming-dashboard` branch is stale — always `git fetch origin` and branch off `origin/master`.
 
 1. **Author + validate in our repo first.** Write the file as a scratch module and validate it
-   green via the lean-repl daemon (overwrite-onto-a-`MathFin`-module-path trick above).
+   green via the lean-repl daemon (overwrite-onto-a-`MathFinLib`-module-path trick above).
 2. **Branch off latest master in a worktree** (keeps the user's fork checkout untouched):
    `git worktree add -b <branch> ../<dir> origin/master`.
 3. **Drop the file in** at its module path, add an alphabetical `public import` line to
@@ -99,7 +98,7 @@ statements is a stale Dec-2025 branch (it predates them), not an active rework.
 **Conventions / lessons.**
 - *Code-only PRs.* Degenne manages the blueprint `\leanok`/`\lean{}` himself (said so on #439) —
   don't touch `cadlag.tex`/`lean_decls` and risk a `checkdecls` red.
-- *Decoupled validation.* Don't drag the whole MathFin portfolio onto upstream's pin to validate
+- *Decoupled validation.* Don't drag the whole MathFinLib portfolio onto upstream's pin to validate
   one file; their CI is the source of truth for the upstream build.
 - *Claiming an issue needs an explicit user directive* — it's a public post under the user's
   identity (the agent's auto-classifier blocks it from a mere question).
