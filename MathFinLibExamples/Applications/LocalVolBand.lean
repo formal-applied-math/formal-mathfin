@@ -174,10 +174,11 @@ theorem ito_ae_eq_integral {t T : ℝ≥0} (ht : t ≤ T) :
     simp only [hF', hF'', correction, Finset.univ_unique, Finset.sum_singleton]
     ring
   refine (h.ae_eq_add_itoProcessCLM hW continuous_brownian
-    (by convert! measurable_const (a := (0 : ℝ)) using 1; simp [AdaptedDrift.driftPath]; rfl)
+    (by convert! measurable_const (a := (0 : ℝ)) using 1; simp [AdaptedDrift.driftPath])
     (memLp_uncurry_of_bdd_adapted_cont T measurable_brownian vol_adapted vol_continuous
       abs_vol_le) ht).trans (.of_eq (funext fun w ↦ ?_))
   simp [AdaptedDrift.driftPath, processToLp]
+  rfl
 
 /-- **The index is a bounded-volatility Itô process**: `ito` is adapted and at each time equals the
 Itô integral of `vol` with horizon `2`. -/
