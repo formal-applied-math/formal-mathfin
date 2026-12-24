@@ -93,11 +93,23 @@ noncomputable def covariationContinuousPart (I J : (ℝ≥0 × Ω → ℝ) → �
   covariation I J X Y t ω - ∑' s : Ioc 0 t,
     (X s ω - leftProcess X (s, ω)) * (Y s ω - leftProcess Y (s, ω))
 
+/-- If `X` is continuous, the covariation of `X` and `Y` is equal to its continuous part. -/
+theorem covariationContinuousPart_of_continuous {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    {X Y : ℝ≥0 → Ω → ℝ} (hX : ∀ ω, Continuous (X · ω)) :
+    covariationContinuousPart I J X Y = covariation I J X Y := by
+  ext t ω
+  simp [covariationContinuousPart, leftProcess_of_continuous hX]
+
 /-! ### Functions of finitely many processes -/
 
 section Vector
 
 variable {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ} {D : Set (ι → ℝ)} {T : ℝ≥0} {ω : Ω}
+
+/-- A vector of continuous processes is its own vector of left limits. -/
+theorem leftVector_of_continuous (hXc : ∀ i ω, Continuous (X i · ω)) :
+    leftVector X = fun z ↦ (X · z.1 z.2) :=
+  funext fun z ↦ funext fun i ↦ congrFun (leftProcess_of_continuous (hXc i)) z
 
 /-- A path with finitely many càdlàg coordinates is càdlàg, and its left limits are the vector of
 the left limits. -/

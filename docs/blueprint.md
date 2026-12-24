@@ -444,6 +444,7 @@ graph TD
   cashflowDeflatedGains["Deflated gains of a dated claim"]:::proved
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
+  compensatedPoissonStochasticIntegral["The compensated-Poisson integral is the stochastic integral"]:::proved
   continuousGridCompleteness["When a finite grid in a continuous market is complete"]:::proved
   dcfFundamentalLimit["The conditional cashflow sums converge to fundamental value"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
@@ -557,6 +558,7 @@ graph TD
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   integralGainsNoArbitrage["No arbitrage for predictable integral gains"]:::proved
   itoFormulaC2["Itô's formula"]:::proved
+  itoFormulaContinuousSemimartingales["Itô's formula for continuous semimartingales"]:::proved
   itoFormulaFamilyLocalEnergy["Itô's formula for continuous unbounded coefficients on a Brownian family"]:::proved
   itoIntegralIsSemimartingaleIntegral["The Itô integral is the integral against a semimartingale"]:::proved
   itoProcessByPartsFiniteVariation["Integration by parts for an Itô process and a path of finite variation"]:::proved
@@ -1690,6 +1692,10 @@ graph TD
   exDividendPrice --> cashflowPriceAtDecomposition
   market --> cashflowPriceAtDecomposition
   pricingFunctional --> cashflowPriceAtDecomposition
+  integralOperator --> compensatedPoissonStochasticIntegral
+  poissonRandomMeasure --> compensatedPoissonStochasticIntegral
+  compensatedPoissonIntegral --> compensatedPoissonStochasticIntegral
+  generalSemimartingaleIntegral --> compensatedPoissonStochasticIntegral
   emm --> continuousGridCompleteness
   localMartingale --> continuousGridCompleteness
   market --> continuousGridCompleteness
@@ -2330,6 +2336,15 @@ graph TD
   fullHorizonItoIntegral --> itoFormulaC2
   itoIntegralClm --> itoFormulaC2
   isometryExtension --> itoFormulaC2
+  integralOperator --> itoFormulaContinuousSemimartingales
+  localMartingale --> itoFormulaContinuousSemimartingales
+  pathCovariation --> itoFormulaContinuousSemimartingales
+  quadraticCovariation --> itoFormulaContinuousSemimartingales
+  generalSemimartingaleIntegral --> itoFormulaContinuousSemimartingales
+  itoFormulaJumps --> itoFormulaContinuousSemimartingales
+  localMartingaleIntegrator --> itoFormulaContinuousSemimartingales
+  pathwiseItoFormula --> itoFormulaContinuousSemimartingales
+  quadraticCovariation --> itoFormulaContinuousSemimartingales
   brownianFamily --> itoFormulaFamilyLocalEnergy
   brownianMotion --> itoFormulaFamilyLocalEnergy
   commonFiltrationItoIntegral --> itoFormulaFamilyLocalEnergy
@@ -4860,6 +4875,7 @@ graph TD
 | `thm:cashflow-deflated-gains` Deflated gains of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-deflated-gains%22%20in%3Abody) |
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
+| `thm:compensated-poisson-stochastic-integral` The compensated-Poisson integral is the stochastic integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acompensated-poisson-stochastic-integral%22%20in%3Abody) |
 | `thm:continuous-grid-completeness` When a finite grid in a continuous market is complete | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-grid-completeness%22%20in%3Abody) |
 | `thm:dcf-fundamental-limit` The conditional cashflow sums converge to fundamental value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-limit%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
@@ -4973,6 +4989,7 @@ graph TD
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:integral-gains-no-arbitrage` No arbitrage for predictable integral gains | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aintegral-gains-no-arbitrage%22%20in%3Abody) |
 | `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
+| `thm:ito-formula-continuous-semimartingales` Itô's formula for continuous semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-continuous-semimartingales%22%20in%3Abody) |
 | `thm:ito-formula-family-local-energy` Itô's formula for continuous unbounded coefficients on a Brownian family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-local-energy%22%20in%3Abody) |
 | `thm:ito-integral-is-semimartingale-integral` The Itô integral is the integral against a semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-is-semimartingale-integral%22%20in%3Abody) |
 | `thm:ito-process-by-parts-finite-variation` Integration by parts for an Itô process and a path of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-by-parts-finite-variation%22%20in%3Abody) |

@@ -1937,7 +1937,8 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
 - For a complete filtration it is enough that almost all paths stay in the open set, for a function
   of space alone (`MathFinLib.ito_formula_cadlag_real` for one process), and `f(X)` is a
   semimartingale if all paths and left limits stay there (`MathFinLib.isSemimartingale_comp`).
-- Itô's formula for continuous semimartingales is a special case
+- Itô's formula for continuous semimartingales is a special case, as an equation between stochastic
+  integrals (`MathFinLib.ito_formula_continuous`) and for given decompositions
   (`MathFinLib.ito_formula_isSemimartingaleDecomposition`). From Föllmer's formula for one path
   comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
   (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On`). The statement of
