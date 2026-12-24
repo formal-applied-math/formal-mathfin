@@ -188,7 +188,7 @@ theorem memLp_two_pathAssets (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (S_0 r σ : ℝ) :
     MemLp (Function.uncurry (pathAssets S_0 r σ B ())) 2
       (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
+  ItoIntegralLocalised.memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
     (isStronglyPredictable_pathAssets (stronglyAdapted_natFiltration hBmeas) hBcont S_0 r σ) T _
     fun _ hs ↦ integral_sq_pathAssets_le hB S_0 r σ hs.2
 

@@ -153,8 +153,8 @@ lemma adapted_bond (s T : ℝ≥0) :
     (hm.integral_prod_left' (μ := timeMeasure.restrict (Ioc s T))).neg
 
 lemma continuous_bankAccount (ω : Ω) : Continuous fun s ↦ M.bankAccount s ω :=
-  Real.continuous_exp.comp (continuous_driftPath_of_continuous (b := M.shortRate)
-    (h.continuous_shortRate ω))
+  Real.continuous_exp.comp (continuous_driftPath_of_integrableOn (b := M.shortRate) fun _ ↦
+    integrableOn_Ioc_of_continuousOn (h.continuous_shortRate ω).continuousOn)
 
 lemma adapted_bankAccount (s : ℝ≥0) :
     StronglyMeasurable[(natFiltration hBm s : MeasurableSpace Ω)] (M.bankAccount s) :=

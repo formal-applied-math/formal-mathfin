@@ -8,6 +8,8 @@ module
 public import MathFinLib.Markets.DeFi.LPContract
 public import MathFinLib.Markets.DeFi.UniswapMechanics
 public import MathFinLib.Pricing.ContinuousSelfFinancing
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # Loss-versus-rebalancing for a pool with a smooth value function
@@ -83,6 +85,7 @@ impermanent loss, Itô correction, MSC 91G80, JEL G23
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero)
+open MathFinLib.ContinuousMarket (IsSelfFinancingPortfolio isSelfFinancingPortfolio_elim_iff)
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
@@ -286,9 +289,8 @@ theorem sq_mul_cpPoolCurvature (L : ℝ) {p : ℝ} (hp : 0 < p) :
 /-- **The constant-product value function is the library's static LP portfolio value**: a
 deposit `(x₀, y₀)` at the pool price `y₀/x₀` has liquidity `L = √(x₀·y₀)`, and marking it at
 the absolute price `P` (the price factor `P·x₀/y₀` from the deposit price) is worth exactly
-`cpPoolValue L P` — the same curve `lpPortfolioValue_eq` gives, proved through the library's
-`eval_constantProductPayoff`, so the two encodings share one proof and `losses_nonneg`'s two
-benchmarks share one parameterization. -/
+`cpPoolValue L P`: the same curve `lpPortfolioValue_eq` gives, proved through the library's
+`eval_constantProductPayoff`. -/
 theorem cpPoolValue_eq_lpPortfolioValue (x0 y0 P : ℝ) (hx0 : 0 < x0) (hy0 : 0 < y0)
     (hP : 0 < P) :
     cpPoolValue (Real.sqrt (x0 * y0)) P

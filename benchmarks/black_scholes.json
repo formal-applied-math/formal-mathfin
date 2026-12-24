@@ -2636,11 +2636,11 @@
     },
     {
       "id": "mf-bs-delta-hedge-replication",
-      "name": "Black-Scholes Delta Hedge Replicates the Call (Discounted Identity on [0, T'])",
-      "description": "Let B be a Brownian motion with continuous paths (pre-Brownian under a probability measure, every path continuous), S_t = S_0 exp((r - sigma^2/2) t + sigma B_t) the risk-neutral stock, K, sigma, S_0 > 0, and T' < T. Writing C(t, S) = bsCallPrice K r sigma S (T - t) for the Black-Scholes call price, almost surely and for all t in [0, T'] at once, e^{-rt} C(t, S_t) = C(0, S_0) + I_t, where I is the library's predictable Ito integral predItoIntegral on [0, T'] of the predictable integrand sigma e^{-rs} S_s Phi(d_1(S_s, T - s)), the delta Phi(d_1) of the call times the diffusion coefficient of the discounted stock. So the discounted call value is the initial price plus the gains from holding the delta of shares. The identity is on [0, T'] for T' strictly below T (the delta is discontinuous at maturity); the behaviour at T is the separate statement mf-bs-call-value-tends-to-payoff. This entry does not state the identity at t = T (at maturity, as an L2 identity against the discounted stock, it is mf-bs-european-call-hedge-is-delta), nor that the hedge is self-financing and admissible (mf-bs-delta-hedge-self-financing-strategy and mf-bs-delta-hedge-admissible, for a stock drift equal to the rate), and it does not show that I equals the integral of the delta against the discounted stock as a semimartingale integrator.",
+      "name": "The Discounted Black–Scholes Call Price Moves with the Discounted Stock, through Expiry",
+      "description": "Let S be a predictable price process, positive on [0, T], with dS = a dt + Σⱼ ηⱼ dBʲ for a finite Brownian family with continuous paths, on a filtration that contains the null sets at time zero, and with Σⱼ ηⱼ² = σ² S² for a constant σ > 0. The drift a is any coefficient that is integrable in time along almost every path. Let K, T > 0, let C(S, τ) = bsCallPrice K r σ S τ be the Black–Scholes call price, and let Δ_t = Φ(d₁(S_t, T − t)). Then the discounted call price e^{−rt} C(S_t, T − t) has on the whole of [0, T] the differential Δ_t d(e^{−rt} S_t): the drift is Δ e^{−rt} (a − r S) and the noise coefficients are Δ e^{−rt} ηⱼ. At t = T the discounted price is the discounted payoff e^{−rT} (S_T − K)⁺. So the delta hedge, started with the call price, delivers the payoff.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n\n/-- The discounted call value along the risk-neutral stock is the initial price plus the gains of\nthe delta hedge, on `[0, T']` for every `T' < T`. -/\ntheorem bs_delta_hedge_replication' {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {K r σ S₀ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hS₀ : 0 < S₀) (T' : ℝ≥0) (hT' : (T' : ℝ) < T) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ≥0) T',\n      Real.exp (-(r * t)) * bsCallPrice K r σ (gbmValue S₀ r σ t (B t ω)) (T - t) =\n        bsCallPrice K r σ S₀ T + predItoIntegral (μ := μ) T' hBmeas\n          (deltaHedgeIntegrand_isStronglyPredictable hBmeas hBcont K r σ S₀ T) t ω :=\n  MathFinLib.bsCallPrice_delta_hedge_replication hB hBmeas hBcont hK hσ hS₀ T' hT'\n"
+        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen scoped NNReal\n\n/-- For a positive price with constant volatility `σ` and any drift, the discounted call price has\nthe differential `Φ(d₁) d(e^{−rt} S)` on `[0, T]`, and at `T` it is the discounted payoff. -/\ntheorem verify_discounted_call_price_differential {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0)\n    {T : ℝ≥0} (hT : 0 < T) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {S a : ℝ≥0 → Ω → ℝ}\n    {η : J → ℝ≥0 → Ω → ℝ} (hSp : IsStronglyPredictable ℱ S) (hS : HasItoDifferential hB T S a η)\n    (hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < S t ω)\n    (hvol : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, ∑ j, η j s ω ^ 2 = (σ * S s ω) ^ 2) :\n    HasItoDifferential hB T (fun t ω ↦ Real.exp (-r * t) * bsCallPrice K r σ (S t ω) (T - t))\n        (fun s ω ↦ Phi (bsd1 (S s ω) K r σ (T - s)) * (Real.exp (-r * s) * (a s ω - r * S s ω)))\n        (fun j s ω ↦ Phi (bsd1 (S s ω) K r σ (T - s)) * (Real.exp (-r * s) * η j s ω)) ∧\n      ∀ ω, Real.exp (-r * T) * bsCallPrice K r σ (S T ω) (T - T)\n        = Real.exp (-r * T) * max (S T ω - K) 0 :=\n  ⟨hasItoDifferential_discounted_bsCallPrice hBc h0 hT hK hσ hSp hS hpos hvol,\n    fun ω ↦ by rw [sub_self, bsCallPrice_zero_tau]⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2656,16 +2656,16 @@
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. bsCallPrice_delta_hedge_replication in MathFinLib/Models/BlackScholes/DeltaHedge.lean applies Ito's formula as an identity of processes (ItoFormulaAdapted.ito_formula_adapted_unbounded_process) to the discounted call value in the Brownian coordinate f(t, x) = e^{-rt} C(t, S(t, x)) of Models/BlackScholes/PDEFromIto: its drift f_t + (1/2) f_xx vanishes by the Black-Scholes PDE (discountedCallBrownian_heat_equation) and its x-derivative is the hedge integrand (hasDerivAt_discountedCallBrownian_x). The call price is singular at t = T while the formula needs partials continuous on all of R x R, so f is composed with a smooth time cap equal to the identity up to T' and below T everywhere, and the identity is read at t <= T'. SCOPE: the integral is the library's predItoIntegral (horizon T') of the predictable integrand deltaHedgeIntegrand, a stochastic integral against the Brownian motion B, not against the stock; the integrand is the delta times the diffusion coefficient sigma e^{-rs} S_s of the discounted stock, which is why the right side is the hedge's gains from trade, but that reading (integral against the discounted stock as a semimartingale) is not a statement in the library. This statement carries no strategy structure; the self-financing and admissibility statements, for a stock drift equal to the rate, are mf-bs-delta-hedge-self-financing-strategy and mf-bs-delta-hedge-admissible. The horizon T' is strictly below T. Axioms-clean. The call values are canonical Gaussian contract values. The corresponding path-market contract statement is mf-bs-call-contract-hedge."
+        "formalization_scope": "Full formal proof of the statement as written. The self-financing property of the delta hedge (isSelfFinancingPortfolio_hedge, MathFinLib/Models/BlackScholes/DeltaHedge.lean) is Itô’s formula with the Black–Scholes equation before the maturity; at the maturity the price is continuous, because the call price tends to the payoff, and the gain is integrable up to T because the delta is bounded by one. The product with the discount factor gives this entry (hasItoDifferential_discounted_bsCallPrice). The volatility is a constant σ > 0; the drift may be random. The differential is the library’s HasItoDifferential: the integrands are predictable, integrable or square integrable in time along almost every path, and the integral equation holds at all t ≤ T at once, almost surely. No statement on moments of the gain. Axioms-clean."
       }
     },
     {
       "id": "mf-bs-call-value-tends-to-payoff",
       "name": "Black-Scholes Call Value Tends to the Payoff at Maturity",
-      "description": "For positive strike, volatility and initial spot, the canonical call value at the geometric Brownian stock along any path continuous at maturity tends to the call payoff as time approaches maturity from below. The limit holds for each such path.",
+      "description": "For positive strike and volatility and any price path t ↦ S_t that is continuous at the maturity T with S_T > 0, the canonical Black–Scholes call value bsCallPrice K r σ S_t (T − t) tends to the call payoff (S_T − K)⁺ as t tends to T from below. The path is a function of time; no model of the stock is used.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen Filter Topology\nopen scoped NNReal\nopen MathFinLib\n\n/-- Along a path continuous at `T`, the Black-Scholes call value at the geometric Brownian stock\ntends to the call payoff as `t → T⁻`. -/\ntheorem tendsto_bsCallFormula_gbm_payoff' {K r σ S₀ : ℝ} (T : ℝ≥0) (hK : 0 < K) (hσ : 0 < σ)\n    (hS₀ : 0 < S₀) {x : ℝ≥0 → ℝ} (hx : ContinuousAt x T) :\n    Tendsto (fun t : ℝ≥0 ↦ bsCallPrice K r σ (gbmValue S₀ r σ t (x t)) ((T : ℝ) - t)) (𝓝[<] T)\n      (𝓝 (max (gbmValue S₀ r σ T (x T) - K) 0)) := by\n  refine (MathFinLib.tendsto_bsCallFormula_gbm_payoff T hK hσ hS₀ hx).congr' ?_\n  filter_upwards [self_mem_nhdsWithin] with t ht\n  have hs : 0 < gbmValue S₀ r σ t (x t) := mul_pos hS₀ (Real.exp_pos _)\n  rw [MathFinLib.bsCallPrice_eq_formula hs hK hσ (sub_pos.mpr (NNReal.coe_lt_coe.2 ht))]\n"
+        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen Filter Topology\nopen scoped NNReal\nopen MathFinLib\n\n/-- Along a price path that is continuous at `T` with `S_T > 0`, the Black–Scholes call value tends\nto the call payoff as `t → T⁻`. -/\ntheorem verify_call_value_tends_to_payoff {K r σ : ℝ} {T : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ)\n    {S : ℝ≥0 → ℝ} (hS : ContinuousAt S T) (hST : 0 < S T) :\n    Tendsto (fun t : ℝ≥0 ↦ bsCallPrice K r σ (S t) ((T : ℝ) - t)) (𝓝[<] T)\n      (𝓝 (max (S T - K) 0)) := by\n  refine tendsto_bsCallPrice_payoff hK hσ hST (hS.tendsto.mono_left nhdsWithin_le_nhds)\n    (tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩)\n  · have h := (tendsto_const_nhds (x := (T : ℝ))).sub (NNReal.continuous_coe.tendsto T)\n    simpa using h.mono_left nhdsWithin_le_nhds\n  · filter_upwards [self_mem_nhdsWithin] with t ht\n    exact sub_pos.2 (NNReal.coe_lt_coe.2 ht)\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2682,7 +2682,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. tendsto_bsCallFormula_gbm_payoff in MathFinLib/Models/BlackScholes/DeltaHedge.lean composes the continuity of the geometric-Brownian value gbmValue with the analytic core tendsto_bsCallFormula_payoff (bsCallFormula K r sigma S tau tends to (S* - K)^+ as S -> S* > 0 and tau -> 0+). SCOPE: the limit is taken along the left neighbourhood filter of T within R>=0 and needs only continuity of the path at T; the maturity limit of the discounted hedge is not a statement here. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. The analytic core is tendsto_bsCallPrice_payoff in MathFinLib/Models/BlackScholes/DeltaHedge.lean: the call price at (S, τ) tends to (S* − K)⁺ as S → S* > 0 and τ → 0+. SCOPE: the limit is taken along the left neighbourhood filter of T within R>=0 and needs only continuity of the path at T. Axioms-clean."
       }
     },
     {
@@ -2962,7 +2962,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: BlackScholes.europeanCall_hedge_in_stock in MathFinLib/Models/BlackScholes/BlackScholesStockHedge.lean. The bridge is ae_predItoIntegral_eq_itoProcessCLM (MathFinLib/Probability/Brownian/Ito/ItoIntegralPredictableL2.lean): the localised and the L2 Itô integrals agree for a predictable, path-continuous, square-integrable integrand, so pathAssets_solves_sde at r = 0 identifies the price S0 + (stockVol·B) with the discounted stock almost surely at each fixed time t ≤ T. Then Contract.exists_unique_hedge_in_price applies to the call. Not claimed by this statement: that ψ is the delta Φ(d1); that is BlackScholes.europeanCall_hedge_in_stock_eq_delta, the entry mf-bs-european-call-hedge-is-delta. Wealth in discounted units. Not a legal instrument."
+        "formalization_scope": "Full formal proof of the statement as written: BlackScholes.europeanCall_hedge_in_stock in MathFinLib/Models/BlackScholes/BlackScholesStockHedge.lean. The discounted stock has the differential σ S̃ dB (hasItoDifferential_pathAssets), and a differential without drift whose coefficient is square integrable on time × Ω is an L2 Itô integral at each fixed time (HasItoDifferential.ae_eq_add_itoProcessCLM), so the price S0 + (stockVol·B) is the discounted stock almost surely at each fixed t ≤ T (pricePath_stockVol_ae_eq). Then Contract.exists_unique_hedge_in_price applies to the call. Not claimed by this statement: that ψ is the delta Φ(d1); that is BlackScholes.europeanCall_hedge_in_stock_eq_delta, the entry mf-bs-european-call-hedge-is-delta. Wealth in discounted units. Not a legal instrument."
       }
     },
     {
@@ -2971,7 +2971,7 @@
       "description": "For a continuous-path Brownian motion B and S0, K, σ, T > 0: there is a unique holding ψ in the price S0 + (stockVol·B), the discounted Black–Scholes stock, with the discounted payoff of europeanCall K T equal to bsCallPrice K r σ S0 T + ∫_0^T ψ dS̃ almost surely, and ψ is the delta Φ(d1(S_t, T − t)) almost everywhere for the bracket measure of the stock, the predictable measure weighted by (σ S̃)². The identification is as classes of L2 for that measure, not pathwise; wealth is in discounted units.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesStockDelta\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralCLM\n  MathFinLib.ItoIntegralAgainstMartingale MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\nopen scoped NNReal\n\n/-- In Black–Scholes, the call is replicated by a unique holding in the discounted stock, and the\nholding is the delta `Φ(d₁(S_t, T − t))` almost everywhere for the bracket measure of the stock. -/\ntheorem europeanCall_hedge_in_stock_eq_delta' {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}\n    (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :\n    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),\n      (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))\n          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]\n        (fun ω ↦ bsCallPrice K r σ S_0 T\n          + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :\n              Ω → ℝ) ω) ∧\n      ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)]\n        fun z ↦ hedgeDelta K r σ S_0 T B z.1 z.2 :=\n  europeanCall_hedge_in_stock_eq_delta hB hBmeas hBcont hT hS₀ hK hσ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesStockDelta\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralCLM\n  MathFinLib.ItoIntegralAgainstMartingale MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\nopen scoped NNReal\n\n/-- In Black–Scholes, the call is replicated by a unique holding in the discounted stock, and the\nholding is the delta `Φ(d₁(S_t, T − t))` almost everywhere for the bracket measure of the stock. -/\ntheorem europeanCall_hedge_in_stock_eq_delta' {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}\n    (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :\n    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),\n      (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))\n          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]\n        (fun ω ↦ bsCallPrice K r σ S_0 T\n          + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :\n              Ω → ℝ) ω) ∧\n      ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)]\n        fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 :=\n  europeanCall_hedge_in_stock_eq_delta hB hBmeas hBcont hT hS₀ hK hσ\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2990,7 +2990,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written: BlackScholes.europeanCall_hedge_in_stock_eq_delta in MathFinLib/Models/BlackScholes/BlackScholesStockDelta.lean. It joins the two hedging theorems of the library. europeanCall_deltaHedge (localised Itô integral, up to every T' < T) becomes an identity in the L2 Itô process of the class of the delta hedge integrand through ae_predItoIntegral_eq_itoProcessCLM and the horizon consistency itoProcessCLM_toLp_eq_itoIntegralCLM; the passage T' → T combines the almost sure limit tendsto_hedge_europeanCall_payoff with the L2 continuity of the Itô process in time (limits in measure agree), giving payoff = bsCallPrice + terminal L2 integral of the delta hedge integrand. A holding ψ with the same terminal wealth then has ψ·stockVol equal to that class (the Itô isometry is injective), hence ψ = Φ(d1) wherever stockVol ≠ 0. The identification holds almost everywhere for the bracket measure, not at every (t, ω); the delta is the hedgeDelta process of BlackScholesSelfFinancing. Wealth in discounted units. Not a legal instrument."
+        "formalization_scope": "Full formal proof of the statement as written: BlackScholes.europeanCall_hedge_in_stock_eq_delta in MathFinLib/Models/BlackScholes/BlackScholesStockDelta.lean. It joins the two hedging theorems of the library. By europeanCall_deltaHedge the discounted call price has the differential Δ σ S̃ dB on [0, T] and is the discounted payoff at T. The coefficient is square integrable on time × Ω, because the delta is at most one, so the payoff is bsCallPrice plus the L2 Itô integral of Δ σ S̃ (europeanCall_payoff_eq_value_add_itoIntegral). A holding ψ with the same terminal wealth then has ψ·stockVol equal to that class (the Itô isometry is injective), hence ψ = Φ(d1) wherever stockVol ≠ 0. The identification holds almost everywhere for the bracket measure, not at every (t, ω); the delta is the process hedgeDelta of MathFinLib/Models/BlackScholes/DeltaHedge.lean. Wealth in discounted units. Not a legal instrument."
       }
     },
     {
@@ -3548,11 +3548,11 @@
     },
     {
       "id": "mf-bs-discounted-stock-ito",
-      "name": "The Discounted Black–Scholes Stock as a Brownian Integral",
-      "description": "Under the risk-neutral stock drift, discounting at the bank rate gives the initial spot plus the Brownian integral of the discounted stock diffusion, almost surely on the whole compact horizon.",
+      "name": "The Differential of the Discounted Black–Scholes Stock",
+      "description": "Let B be a Brownian motion of any filtration, with continuous paths, and S_t = S₀ exp((m − σ²/2)t + σB_t). On every horizon the discounted stock S̃_t = e^{−rt} S_t has the differential dS̃ = (m − r) S̃ dt + σ S̃ dB. When the drift m of the stock is the rate r there is no drift, and S̃ is S₀ plus an Itô integral. The reals S₀, m, r and σ have any sign.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSDE\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralLocalised\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ}\n\ntheorem discounted_pathAssets_solves_sde_benchmark (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (T : ℝ≥0) (S_0 r σ : ℝ) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) T,\n      Real.exp (-r * t) * pathAssets S_0 r σ B () t ω = S_0\n        + predItoIntegral (μ := μ) T hBmeas\n            (isStronglyPredictable_discountedDiffusion hBmeas hBcont S_0 r r σ) t ω :=\n  discounted_pathAssets_solves_sde hB hBmeas hBcont T S_0 r σ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSDE\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.Contracts.BlackScholes (pathAssets)\nopen scoped NNReal\n\n/-- The discounted stock `S̃ = e^{−rt} S` has `dS̃ = (m − r) S̃ dt + σ S̃ dB`. -/\ntheorem verify_discounted_stock_differential {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)\n    (S₀ m r σ : ℝ) :\n    HasItoDifferential (.singleton hB) T\n      (fun t ω ↦ Real.exp (-r * t) * pathAssets S₀ m σ B () t ω)\n      (fun s ω ↦ (m - r) * (Real.exp (-r * s) * pathAssets S₀ m σ B () s ω))\n      fun _ s ω ↦ σ * (Real.exp (-r * s) * pathAssets S₀ m σ B () s ω) :=\n  MathFinLib.Contracts.BlackScholes.hasItoDifferential_discounted_pathAssets hB hBc T S₀ m r σ\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -3564,16 +3564,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "A one-stock Black–Scholes model driven by pre-Brownian motion with continuous paths. The finite-variation product rule cancels the stock drift in the bank numéraire. The predictable localized Itô integral is evaluated on the supplied horizon."
+        "formalization_scope": "Full formal proof of the statement as written, hasItoDifferential_discounted_pathAssets in MathFinLib/Models/BlackScholes/BlackScholesSDE.lean: the discounted stock is the same exponential with drift m − r, and the exponential solves its linear equation. One stock, constant coefficients. The differential is an equation at all t ≤ T at once, almost surely, with a predictable and pathwise square-integrable integrand. That S̃ is a martingale for m = r is a separate statement. Axioms-clean."
       }
     },
     {
       "id": "mf-bs-physical-stock-premium",
       "name": "Self-Financing Stock Ownership under the Physical Black–Scholes Law",
-      "description": "One share and zero bank units form an admissible self-financing portfolio. Its discounted wealth under the physical Brownian law is the initial spot plus the excess-drift and Brownian gain integrals.",
+      "description": "In the Black–Scholes market with physical drift m, bank rate r and volatility σ, one share and no bank units form a self-financing portfolio, which is admissible for a nonnegative spot. Its value in units of the bank account is the discounted stock S̃, with dS̃ = (m − r) S̃ dt + σ S̃ dB on every horizon: under the physical law it earns the premium m − r.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesItoMarket\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralLocalised\nopen MathFinLib.ContinuousMarket\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {W : ℝ≥0 → Ω → ℝ}\n\ntheorem physical_longStock_selfFinancing_benchmark (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω)\n    (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) (m r σ : ℝ) :\n    let M := market μ hWmeas S_0 m r σ\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›\n    IsSelfFinancing (itoMarket hW hWmeas hWcont T S_0 m r σ) (fun _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      Admissible M T (fun _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      ∀ᵐ ω ∂μ, ∀ t ≤ T,\n        M.deflated () t ω = S_0 + (∫ s in Ioc 0 t, (m - r) * M.deflated () s ω ∂timeMeasure)\n          + predItoIntegral (μ := μ) T hWmeas\n              (isStronglyPredictable_discountedDiffusion hWmeas hWcont S_0 m r σ) t ω :=\n  physical_longStock_selfFinancing hW hWmeas hWcont T hS₀ m r σ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market)\nopen scoped NNReal\n\ntheorem verify_long_stock_premium {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (hBm : ∀ t, Measurable (B t)) (T : ℝ≥0) {S₀ : ℝ} (hS₀ : 0 ≤ S₀) (m r σ : ℝ) :\n    let M := market μ hBm S₀ m r σ\n    IsSelfFinancing M (.singleton hB) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      Admissible M T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      HasItoDifferential (.singleton hB) T (M.deflated ())\n        (fun s ω ↦ (m - r) * M.deflated () s ω) fun _ s ω ↦ σ * M.deflated () s ω :=\n  MathFinLib.Contracts.BlackScholes.longStock_isSelfFinancing hBm hB hBc T hS₀ m r σ\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -3585,16 +3585,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "A one-stock market with arbitrary constant physical drift, bank rate and volatility and a nonnegative spot, over a compact horizon with continuous Brownian paths. The self-financing portfolio is buy-and-hold."
+        "formalization_scope": "A one-stock market with constant drift, rate and volatility of any sign and a nonnegative spot, over a compact horizon, driven by a Brownian motion of any filtration with continuous paths. The portfolio is buy and hold. The statement is about differentials; the expected discounted wealth is computed in a worked example (MathFinLibExamples/Applications/ContinuousTrading.lean) and is not part of it."
       }
     },
     {
       "id": "mf-bs-delta-hedge-self-financing-strategy",
-      "name": "The Black–Scholes Delta and Bank Units Form a Self-Financing Strategy",
-      "description": "On every compact horizon strictly before maturity, in the Black–Scholes market whose stock drift equals the rate r, the Black–Scholes European call delta and its associated bank units satisfy the market’s self-financing predicate.",
+      "name": "The Black–Scholes Delta Hedge Is Self-Financing through Expiry",
+      "description": "In the Black–Scholes market with any stock drift m, bank rate r and volatility σ > 0, for S₀, K, T > 0: Φ(d₁(S_t, T − t)) shares and ψ_t units of the bank account e^{rt} are worth the Black–Scholes price of the call at every date and in every scenario, so at the maturity they are worth the payoff, and they are self-financing on [0, T], the maturity included: the value V satisfies dV = Δ dS + ψ d(e^{rt}).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralLocalised\nopen MathFinLib.ContinuousMarket\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\ntheorem europeanCall_isSelfFinancing_benchmark\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))\n    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T T' : ℝ≥0} (hT' : T' < T)\n    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :\n    letI : IsProbabilityMeasure (market μ hBmeas S_0 r r σ).P := ‹IsProbabilityMeasure μ›\n    IsSelfFinancing (itoMarket hB hBmeas hBcont T' S_0 r r σ) (hedgeDelta K r σ S_0 T B)\n      (hedgeBankUnits K r σ S_0 T B) :=\n  europeanCall_isSelfFinancing hB hBmeas hBcont hT' hS₀ hK hσ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen scoped NNReal\n\n/-- The delta hedge is worth the call price and is self-financing on `[0, T]`, for any drift. -/\ntheorem verify_delta_hedge_self_financing {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (hBm : ∀ t, Measurable (B t)) (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    (hT : 0 < T) {S₀ K σ : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :\n    let M := market μ hBm S₀ m r σ\n    let Δ := hedgeDelta K r σ T (pathAssets S₀ m σ B ())\n    let ψ := hedgeBankUnits K r σ T (pathAssets S₀ m σ B ())\n    (∀ t ω, portfolioValue M (fun _ ↦ Δ) ψ t ω\n        = bsCallPrice K r σ (M.asset () t ω) ((T : ℝ) - t)) ∧\n      (∀ ω, portfolioValue M (fun _ ↦ Δ) ψ T ω = max (M.asset () T ω - K) 0) ∧\n      IsSelfFinancing M (.singleton hB) T (fun _ ↦ Δ) ψ :=\n  have hV := MathFinLib.Contracts.BlackScholes.portfolioValue_hedge (μ := μ) hBm K S₀ m r σ T\n  ⟨hV, fun ω ↦ (hV T ω).trans (by rw [sub_self, bsCallPrice_zero_tau]; rfl),\n    MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing hBm hB hBc h0 hT hS₀ hK hσ m r⟩\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -3606,16 +3606,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The stock drift equals the rate. Continuous Brownian paths, a positive spot and strike, positive volatility and a horizon strictly before maturity. The stock and bank holdings are predictable and the stock diffusion gain is square-integrable. Terminal identification of the delta holding uses its separate discounted-stock theorem."
+        "formalization_scope": "Full formal proof of the statement as written, europeanCall_isSelfFinancing and portfolioValue_hedge in MathFinLib/Models/BlackScholes/BlackScholesSelfFinancing.lean. The Brownian motion has continuous paths and its filtration contains the null sets at time zero. Self-financing is the library’s predicate for finitely many Itô prices (IsSelfFinancingPortfolio): predictable holdings, and an equation for the value at all t ≤ T at once, almost surely. In units of the bank account the same holdings are self-financing by mf-self-financing-numeraire-invariance. Admissibility is mf-bs-delta-hedge-admissible. Axioms-clean."
       }
     },
     {
       "id": "mf-bs-delta-hedge-admissible",
-      "name": "Admissibility of the Pre-Maturity Black–Scholes Call Hedge",
-      "description": "In the Black-Scholes market whose stock drift equals the rate r, with positive spot, strike and volatility, the call delta and its bank units have nonnegative wealth in bank-account units, in every scenario and at every date up to a horizon T' strictly before maturity. So the pair is admissible on [0, T'].",
+      "name": "Admissibility of the Black–Scholes Call Hedge",
+      "description": "In the Black–Scholes market with any stock drift m, rate r and volatility σ, the call delta and its bank units have nonnegative wealth in bank-account units, at every date and in every scenario. So the pair is admissible on [0, T], the maturity included.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\nopen MathFinLib.Contracts.BlackScholes MathFinLib.ItoIntegralLocalised\nopen MathFinLib.ContinuousMarket\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω}\n\ntheorem europeanCall_hedge_admissible_benchmark {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}\n    (hBmeas : ∀ t, Measurable (B t)) {T T' : ℝ≥0} (hT' : T' < T)\n    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :\n    (∀ t ≤ T', ∀ ω, 0 ≤ portfolioValue (market μ hBmeas S_0 r r σ) (hedgeDelta K r σ S_0 T B)\n        (hedgeBankUnits K r σ S_0 T B) t ω / (market μ hBmeas S_0 r r σ).numeraire t ω) ∧\n      Admissible (market μ hBmeas S_0 r r σ) T' (hedgeDelta K r σ S_0 T B)\n        (hedgeBankUnits K r σ S_0 T B) :=\n  ⟨fun _ ht ω ↦ portfolioValue_hedge_div_numeraire_nonneg hBmeas (ht.trans_lt hT') hS₀ hK hσ ω,\n    europeanCall_hedge_admissible hBmeas hT' hS₀ hK hσ⟩\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen scoped NNReal\n\ntheorem verify_delta_hedge_admissible {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    {B : ℝ≥0 → Ω → ℝ} (hBm : ∀ t, Measurable (B t)) (K S₀ m r σ : ℝ) (T : ℝ≥0) :\n    let M := market μ hBm S₀ m r σ\n    let Δ := hedgeDelta K r σ T (pathAssets S₀ m σ B ())\n    let ψ := hedgeBankUnits K r σ T (pathAssets S₀ m σ B ())\n    (∀ t ω, 0 ≤ portfolioValue M (fun _ ↦ Δ) ψ t ω / M.numeraire t ω) ∧\n      Admissible M T (fun _ ↦ Δ) ψ := by\n  refine ⟨fun t ω ↦ ?_,\n    MathFinLib.Contracts.BlackScholes.europeanCall_admissible hBm K S₀ m r σ T⟩\n  rw [MathFinLib.Contracts.BlackScholes.portfolioValue_hedge]\n  exact div_nonneg (bsCallPrice_nonneg K r σ _ _) (Real.exp_pos (r * t)).le\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -3627,7 +3627,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The wealth of the hedge is the Black-Scholes price of the call, which is nonnegative (portfolioValue_hedge_div_numeraire_nonneg); admissibility is a deterministic lower bound for the wealth in bank-account units (europeanCall_hedge_admissible). The self-financing identity is the entry mf-bs-delta-hedge-self-financing-strategy."
+        "formalization_scope": "The wealth of the hedge is the Black–Scholes price of the call (portfolioValue_hedge), which is nonnegative; admissibility is a constant lower bound for the wealth in bank-account units (europeanCall_admissible). The formulas are total functions, so no sign condition on the parameters is needed for this bound; the hedge is the one of the call for S₀, K, σ, T > 0. The self-financing property is the entry mf-bs-delta-hedge-self-financing-strategy."
       }
     },
     {
@@ -3653,31 +3653,6 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The law is risk-neutral: Q makes B a Brownian motion and the stock drifts at the rate r. Losses are in bank units. No bound under another drift, no transaction costs. The cited passages give the model, the continuous hedge and the risk measure; they do not state this bound."
-      }
-    },
-    {
-      "id": "mf-bs-settled-call-self-financing",
-      "name": "Self-Financing Call Hedge through Expiry",
-      "description": "In the market measured in bank-account units, the call delta held before expiry and liquidated into the bank account at expiry is a self-financing portfolio on the whole trading horizon.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.CallSettlementFinancing\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n  {B : ℝ≥0 → Ω → ℝ} {S₀ K r σ : ℝ} {T : ℝ≥0}\n\ntheorem verify_settledCall_isSelfFinancing_discounted (hB : IsPreBrownianReal B Q)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) :\n    let M := market Q hBm S₀ 0 0 σ\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure Q›\n    IsSelfFinancing (itoMarket hB hBm hBc T S₀ 0 0 σ)\n      (settledCallShares K r σ S₀ T B) (settledCallBankUnits K r σ S₀ T B) :=\n  settledCall_isSelfFinancing_discounted hB hBm hBc hT hS hK hσ\n"
-      },
-      "metadata": {
-        "reference": "S. E. Shreve, Stochastic Calculus for Finance II, §4.5; F. Black and M. Scholes, The pricing of options and corporate liabilities, pp. 641–644",
-        "citations": [
-          {
-            "key": "ShreveSCFII",
-            "locator": "§4.5"
-          },
-          {
-            "key": "BlackScholes1973",
-            "locator": "pp. 641–644"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "The market has zero drift and unit bank account, which is the discounted risk-neutral Black–Scholes market. The statement is self-financing, not an admissibility bound."
       }
     },
     {
