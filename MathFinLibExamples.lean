@@ -29,6 +29,7 @@ public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultableBondCIR
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DeltaHedgeJumps
@@ -63,7 +64,9 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JumpGains
+public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.PositionLimit
+public import MathFinLibExamples.Applications.PortfolioInsurance
 public import MathFinLibExamples.Applications.LeveragedCrash
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
@@ -83,6 +86,7 @@ public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
+public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SwitchingPosition
@@ -91,6 +95,7 @@ public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
 public import MathFinLibExamples.Applications.TwoEngines
+public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.UnboundedAttainability
@@ -100,6 +105,22 @@ public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Applications.WrongFraction
 public import MathFinLibExamples.Applications.AccumulatingPayouts
+public import MathFinLibExamples.Applications.CheapestSuperhedge
+public import MathFinLibExamples.Applications.CoveredCallFinancing
+public import MathFinLibExamples.Applications.CrashInsurance
+public import MathFinLibExamples.Applications.CreditLineTarget
+public import MathFinLibExamples.Applications.DefaultCompensator
+public import MathFinLibExamples.Applications.DriftAndNoise
+public import MathFinLibExamples.Applications.GrowthBenchmark
+public import MathFinLibExamples.Applications.LimitsOfPortfolios
+public import MathFinLibExamples.Applications.MarketComparison
+public import MathFinLibExamples.Applications.ModelErrorHedge
+public import MathFinLibExamples.Applications.OutageNews
+public import MathFinLibExamples.Applications.QuotedClaim
+public import MathFinLibExamples.Applications.SameTargetSameWealth
+public import MathFinLibExamples.Applications.TwoModels
+public import MathFinLibExamples.Applications.UnlistedClaim
+public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Tour
 
 /-!
