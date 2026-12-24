@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -28,6 +28,8 @@ a random element is a density with values in `[0, 1]`.
 
 * `integral_eq_of_agree`, `condExp_eq_of_agree`: laws that agree on `m` give the same integrals and
   the same conditional expectations to `m`-measurable functions.
+* `integral_eq_of_condExp_ae_eq_const`: a variable whose conditional expectation is almost surely a
+  constant has that constant as its mean.
 * `integral_mul_condExp`: a bounded factor known at `m` integrates a variable and its conditional
   expectation given `m` alike; `integral_mul_condExp_of_integrable` asks only that the product with
   the variable is integrable.
@@ -67,6 +69,13 @@ lemma integral_eq_of_agree (hm : m ≤ mΩ) (h : ∀ A, MeasurableSet[m] A → �
   refine hW.stronglyMeasurable.integral_eq_of_trim_eq (hm := hm) ?_
   refine @Measure.ext _ m _ _ fun A hA ↦ ?_
   rw [trim_measurableSet_eq hm hA, trim_measurableSet_eq hm hA, h A hA]
+
+/-- A variable whose conditional expectation is almost surely a constant has that constant as its
+mean. -/
+lemma integral_eq_of_condExp_ae_eq_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [IsProbabilityMeasure μ] (hm : m ≤ mΩ) {f : Ω → E} {c : E}
+    (h : μ[f | m] =ᵐ[μ] fun _ ↦ c) : ∫ ω, f ω ∂μ = c := by
+  rw [← integral_condExp hm, integral_congr_ae h, integral_const, probReal_univ, one_smul]
 
 /-- Conditional expectation is self-adjoint against a known factor `W`, when `W V` is
 integrable. -/

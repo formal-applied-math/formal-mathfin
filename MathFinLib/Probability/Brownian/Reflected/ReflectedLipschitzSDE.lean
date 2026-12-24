@@ -5,40 +5,35 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Reflected.ReflectedPicard
+public import MathFinLib.Probability.Brownian.Reflected.ReflectedProcess
+public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
 
 /-!
-# Strong solutions of a scalar reflected Lipschitz SDE
+# Lipschitz stochastic differential equations reflected at zero
 
-The equation `dX = b(X) dt + σ(X) dB + dL`, `X₀ = x₀ ≥ 0`, with `X ≥ 0` and `L` the minimal
-nondecreasing process that keeps `X` nonnegative, for Lipschitz `b`, `σ` and the natural
-filtration of a Brownian motion. A solution is a predictable `L²` process `X`, with a regulator
-`L`, an integrand `H = σ(X)` and the integral equation
+The equation `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ + dL`, `X₀ = y ≥ 0`, with `X ≥ 0` and `L` the
+nondecreasing process that keeps `X` nonnegative and grows only when `X` is at zero. The noise is a
+Brownian family on any filtration. A solution is a pair of continuous adapted processes `(X, L)`.
 
-`X_t = x₀ + ∫₀ᵗ b(X_s) ds + ∫₀ᵗ H dB + L_t` for all `t ≤ T` almost surely,
-
-where `L` solves the Skorokhod problem (`IsRegulatorOn`) for the unreflected path `X − L`: it
-starts at zero, is continuous and nondecreasing, keeps `X` nonnegative, and grows only when `X` is
-at zero.
-
-A solution is a fixed point of the reflected Picard map (`ReflectedPicard`): the regulator of the
-unreflected path is its running maximum (`IsRegulatorOn.eq_runMax`), so `X` is the reflection of
-the unreflected path of its own class. Existence and uniqueness up to indistinguishability on every
-horizon follow from the unique fixed point.
+The unreflected path `U = X - L` determines both processes, by the solution of the Skorokhod problem
+(`IsRegulatorOn.eq_runMax`): `L` is the running maximum of `-U`, and `X` is the reflection of `U`.
+So the equation is one for `U` alone, whose coefficients see the past of `U`, and the theory of the
+equation without reflection applies. A Picard step is taken from the reflection of the last iterate.
+Since the reflection is `2`-Lipschitz for the running maximum, the step has the estimate that the
+iteration needs (`exists_fixedPoint_of_lintegral_runningSup_sub_sq_le`), and the a priori bound
+gives uniqueness (`lintegral_runningSup_sq_le_of_affine`).
 
 ## Main definitions
 
-* `MathFinLib.ReflectedSDE.IsReflectedSDESolution`: a strong solution of the reflected equation on
-  `[0, T]`.
+* `IsReflectedSDESolution hB b σ T y X L`: `(X, L)` solves the reflected equation on `[0, T]`.
 
 ## Main results
 
-* `MathFinLib.ReflectedSDE.IsReflectedSDESolution.indistinguishable`: two solutions agree, together
-  with their regulators, at all times `t ≤ T` almost surely.
-* `MathFinLib.ReflectedSDE.exists_reflected_lipschitz_sde_solution`: for Lipschitz `b`, `σ`, any
-  horizon and any `x₀ ≥ 0`, a strong solution exists.
-* `MathFinLib.ReflectedSDE.exists_continuous_reflected_lipschitz_sde`: it has continuous paths on
-  `[0, T]`, and every solution agrees with it, with its regulator, up to indistinguishability.
+* `IsReflectedSDESolution.ae_forall_nonneg`: the solution is nonnegative.
+* `IsReflectedSDESolution.ae_forall_eq`: two solutions agree on `[0, T]`, together with their
+  regulators, almost surely. The filtration is any, and no moment is assumed.
+* `exists_isReflectedSDESolution`: existence for a square-integrable start, on a filtration that
+  contains the null sets.
 
 ## References
 
@@ -52,212 +47,235 @@ reflected SDE, Skorokhod problem, strong solution, pathwise uniqueness, MSC 60H1
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 noncomputable section
+
 namespace MathFinLib.ReflectedSDE
-open MeasureTheory ProbabilityTheory Filter Topology
-open scoped NNReal ENNReal
-open MathFinLib.SDEExistence MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM
-open MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessContinuousModification
+
+open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.FilteredIto MathFinLib.ReflectedProcess
-open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open scoped NNReal ENNReal
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-  [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
+variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → ℝ → ℝ}
+  {σ : ℝ≥0 → ℝ → J → ℝ} {T K : ℝ≥0} {y : Ω → ℝ} {X X' L L' : ℝ≥0 → Ω → ℝ}
 
-/-- **A strong solution of the reflected equation `dX = b(X)dt + σ(X)dB + dL` on `[0,T]`** at the
-zero floor, `X₀ = x₀`, for the natural filtration of the Brownian motion: a predictable process of
-the square-integrable class with regulator `L`, whose diffusion coefficient `σ(X)` is (a
-representative of) the integrand `H`, satisfying the integral equation at all times `t ≤ T` on a
-single full-measure set, with `L` the Skorokhod regulator of the unreflected path `X − L`. -/
-structure IsReflectedSDESolution (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (b σ : ℝ → ℝ)
-    (x₀ : ℝ) (X L : ℝ≥0 → Ω → ℝ)
-    (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : Prop where
-  /-- `X` is predictable. -/
-  predictable : IsStronglyPredictable (natFiltration hBmeas) X
-  /-- `X` is square integrable on `[0,T] × Ω` for the predictable measure. -/
-  memLp : MemLp (Function.uncurry X) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))
-  /-- The integrand of the stochastic integral is `σ(X)`. -/
-  diffusion : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ σ (X z.1 z.2)
-  /-- The integral equation holds at all times `t ≤ T` on a single full-measure set. -/
-  equation : ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T →
-    X t ω = x₀ + (∫ s in Set.Ioc 0 t, b (X s ω) ∂timeMeasure)
-      + itoContinuousMod T hBmeas H t ω + L t ω
-  /-- `L` is the regulator of the unreflected path `X − L`: it starts at zero, is continuous and
-  nondecreasing, keeps `X` nonnegative and is flat where `X` is positive. -/
-  regulator : ∀ᵐ ω ∂μ, IsRegulatorOn T (fun t ↦ X t ω - L t ω) (fun t ↦ L t ω)
+/-- **A solution of the equation `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ + dL`, `X₀ = y`, reflected at
+zero, on `[0, T]`**: a pair of adapted processes with continuous paths such that, almost surely, the
+integral equation holds at all times of `[0, T]` and `L` is the regulator of `X - L`. -/
+structure IsReflectedSDESolution (hB : IsBrownianFamily B ℱ μ) (b : ℝ≥0 → ℝ → ℝ)
+    (σ : ℝ≥0 → ℝ → J → ℝ) (T : ℝ≥0) (y : Ω → ℝ) (X L : ℝ≥0 → Ω → ℝ) : Prop where
+  /-- `X` is adapted to `ℱ`. -/
+  adapted : StronglyAdapted ℱ X
+  /-- Every path of `X` is continuous. -/
+  continuous : ∀ ω, Continuous fun t ↦ X t ω
+  /-- `L` is adapted to `ℱ`. -/
+  regulator_adapted : StronglyAdapted ℱ L
+  /-- Every path of `L` is continuous. -/
+  regulator_continuous : ∀ ω, Continuous fun t ↦ L t ω
+  /-- The drift is integrable in time on every path. -/
+  drift : ∀ ω, IntegrableOn (fun s ↦ b s (X s ω)) (Ioc 0 T) timeMeasure
+  /-- The diffusion coefficients are integrands of the local Itô integral. -/
+  diffusion : ∀ j, PathwiseSquareIntegrable ℱ T fun s ω ↦ σ s (X s ω) j
+  /-- The integral equation, on one event of full measure for all times. -/
+  equation : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = y ω + ∫ s in Ioc 0 t, b s (X s ω) ∂timeMeasure
+    + ∑ j, localItoMod (hB.filtered j) (diffusion j) t ω + L t ω
+  /-- `L` is the regulator of the unreflected path `X - L`: it starts at zero, is nondecreasing,
+  keeps `X` nonnegative and is constant while `X` is positive. -/
+  regulator : ∀ᵐ ω ∂μ, IsRegulatorOn T (fun t ↦ X t ω - L t ω) fun t ↦ L t ω
 
-omit [IsProbabilityMeasure μ] in
-/-- Two predictable processes agreeing at all times `t ≤ T` almost surely agree almost everywhere
-for the predictable measure. -/
-theorem ae_trim_eq_of_ae_forall_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {W X : ℝ≥0 → Ω → ℝ} (hW : IsStronglyPredictable (natFiltration hBmeas) W)
-    (hX : IsStronglyPredictable (natFiltration hBmeas) X)
-    (h : ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T → W t ω = X t ω) :
-    Function.uncurry W =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry X := by
-  have hsub : ∀ᵐ t ∂(timeMeasureT T), t ≤ T := by
-    rw [timeMeasureT]
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht using ht.2
-  refine hW.ae_eq_trim_of_stronglyMeasurable (natFiltration hBmeas).predictable_le_prod hX ?_
-  filter_upwards [Measure.quasiMeasurePreserving_snd.ae h,
-    Measure.quasiMeasurePreserving_fst.ae hsub] with z h1 h2 using h1 z.1 h2
+omit [IsProbabilityMeasure μ] mΩ in
+/-- The reflections of two paths with one coordinate are at most twice as far apart as the paths
+have been. -/
+private lemma enorm_reflection_sub_le {z z' : ℝ≥0 → Unit → ℝ} (hz : Continuous z)
+    (hz' : Continuous z') (t : ℝ≥0) :
+    ‖(fun _ : Unit ↦ z t () + runMax (fun s ↦ z s ()) t)
+        - fun _ : Unit ↦ z' t () + runMax (fun s ↦ z' s ()) t‖ₑ
+      ≤ 2 * runningSup (fun s ↦ z s - z' s) t := by
+  rw [← eDist_eq_eNorm_sub]
+  refine edist_pi_le_iff.2 fun _ ↦ ?_
+  rw [eDist_eq_eNorm_sub]
+  refine (reflectedProc_enorm_le (y := fun s ↦ z s ()) (y' := fun s ↦ z' s ()) (T := t)
+    ((continuous_apply ()).comp hz).continuousOn ((continuous_apply ()).comp hz').continuousOn
+    le_rfl).trans (mul_le_mul_right (iSup₂_le fun s hs ↦ ?_) _)
+  exact (eNorm_le_iff_norm_le.2 (norm_le_pi_norm (z s - z' s) ())).trans
+    (enorm_le_runningSup (fun s ↦ z s - z' s) hs)
 
-section Solutions
+namespace IsReflectedSDESolution
 
-variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-  (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-  {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ) (x₀ : ℝ)
+variable {hB : IsBrownianFamily B ℱ μ}
 
-include hB hBcont hb hσ
+/-- The unreflected path is the result of a Picard step from `X`. -/
+theorem isPicardStep (h : IsReflectedSDESolution hB b σ T y X L) :
+    IsPicardStep hB (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T
+      (fun ω _ ↦ y ω) (fun t ω _ ↦ X t ω) fun t ω _ ↦ X t ω - L t ω :=
+  ⟨fun _ ↦ h.diffusion, h.equation.mono fun _ h1 t ht _ ↦ sub_eq_iff_eq_add.2 (h1 t ht)⟩
 
-/-- The unreflected path starts at `x₀`. -/
-theorem ae_unreflected_zero (Z : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    ∀ᵐ ω ∂μ, unreflected T hBmeas hb hσ x₀ Z 0 ω = x₀ := by
-  have hf := hB.isFilteredPreBrownian hBmeas
-  filter_upwards [driftContinuousMod_eq_setIntegral_all T hBmeas (lipComp T hBmeas b Lb hb Z),
-    CommonContinuous.itoContinuousMod_modification hf T hBmeas hBcont
-      (lipComp T hBmeas σ Lσ hσ Z) (zero_le : (0 : ℝ≥0) ≤ T),
-    Lp.coeFn_zero ℝ 2 μ] with ω hd hi hz
-  have h0 : itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z) 0 ω = 0 := by
-    refine hi.trans ?_
-    have hz0 : CommonProcessGeneral.itoProcessCLM hf T 0 (lipComp T hBmeas σ Lσ hσ Z) = 0 :=
-      CommonProcessGeneral.itoProcessCLM_zero_time hf T _
-    rw [hz0]
-    exact hz
-  unfold unreflected
-  rw [hd 0 zero_le, h0]
-  simp
+/-- **The solution is nonnegative**, almost surely at all times of `[0, T]`. -/
+theorem ae_forall_nonneg (h : IsReflectedSDESolution hB b σ T y X L) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 ≤ X t ω :=
+  h.regulator.mono fun ω h1 t ht ↦ by simpa only [sub_add_cancel] using h1.nonneg t ht
 
-/-- **A solution is the reflection of the unreflected path of its own class.** For a strong
-solution `(X, L, H)`, with `Z` the class of `X`, almost surely and for all `t ≤ T`, `X` is the
-predictable reflection of the unreflected path of `Z` and `L` is its running maximum. -/
-theorem IsReflectedSDESolution.ae_eq_reflectedPath {X L : ℝ≥0 → Ω → ℝ}
-    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
-    (hX : IsReflectedSDESolution T hBmeas b σ x₀ X L H) :
-    ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T →
-      X t ω = reflectedPath T hBmeas hb hσ x₀ hB hBcont (hX.memLp.toLp _) t ω
-        ∧ L t ω = runMax (fun s ↦ unreflected T hBmeas hb hσ x₀ (hX.memLp.toLp _) s ω) t := by
-  set Zx := hX.memLp.toLp (Function.uncurry X)
-  have hZx : ⇑Zx =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry X :=
-    hX.memLp.coeFn_toLp
-  have hG : ⇑(lipComp T hBmeas b Lb hb Zx)
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry fun s ω ↦ b (X s ω) := by
-    filter_upwards [lipComp_coeFn T hBmeas hb Zx, hZx] with z h1 h2
-    exact h1.trans (congrArg b h2)
-  have hH : lipComp T hBmeas σ Lσ hσ Zx = H := by
-    refine Lp.ext ?_
-    filter_upwards [lipComp_coeFn T hBmeas hσ Zx, hZx, hX.diffusion] with z h1 h2 h3
-    exact h1.trans ((congrArg σ h2).trans h3.symm)
-  filter_upwards [hX.equation, hX.regulator, driftContinuousMod_ae_eq_integral T hBmeas hG,
-    ae_continuousOn_unreflected T hBmeas hb hσ x₀ hB hBcont Zx,
-    ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Zx] with ω heq hreg hdr hc hW t ht
-  have hYeq : ∀ t ≤ T, unreflected T hBmeas hb hσ x₀ Zx t ω = X t ω - L t ω := fun t ht ↦ by
-    unfold unreflected
-    rw [hdr t ht, hH]
-    linarith [heq t ht]
-  have hL := (hreg.congr_left fun t ht ↦ (hYeq t ht).symm).eq_runMax hc t ht
-  refine ⟨?_, hL⟩
-  rw [hW t ht, ← hL]
-  linarith [hYeq t ht]
+/-- **The regulator is the running maximum of the unreflected path.** -/
+theorem ae_regulator_eq (h : IsReflectedSDESolution hB b σ T y X L) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, L t ω = runMax (fun s ↦ X s ω - L s ω) t :=
+  h.regulator.mono fun ω h1 ↦
+    h1.eq_runMax ((h.continuous ω).sub (h.regulator_continuous ω)).continuousOn
 
-/-- **A strong solution is a fixed point of the reflected Picard map.** -/
-theorem IsReflectedSDESolution.reflectedPicardMap_eq {X L : ℝ≥0 → Ω → ℝ}
-    {H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
-    (hX : IsReflectedSDESolution T hBmeas b σ x₀ X L H) :
-    reflectedPicardMap T hBmeas hb hσ x₀ hB hBcont (hX.memLp.toLp _) = hX.memLp.toLp _ := by
-  refine Lp.ext ?_
-  have hW : Function.uncurry (reflectedPath T hBmeas hb hσ x₀ hB hBcont (hX.memLp.toLp _))
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry X :=
-    ae_trim_eq_of_ae_forall_le T hBmeas
-      (isStronglyPredictable_reflectedPath T hBmeas hb hσ x₀ hB hBcont _) hX.predictable
-      ((hX.ae_eq_reflectedPath hB T hBmeas hBcont hb hσ x₀).mono fun ω h t ht ↦ (h t ht).1.symm)
-  filter_upwards [(memLp_reflectedPath T hBmeas hb hσ x₀ hB hBcont (hX.memLp.toLp _)).coeFn_toLp,
-    hX.memLp.coeFn_toLp, hW] with z h1 h2 h3
-  exact h1.trans (h3.trans h2.symm)
+/-- **Pathwise uniqueness for the reflected equation**: two solutions from one start agree on
+`[0, T]`, together with their regulators, almost surely. Nothing is assumed of the filtration, and
+no moment of the solutions. -/
+theorem ae_forall_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : LipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T
+      K) (h : IsReflectedSDESolution hB b σ T y X L)
+    (h' : IsReflectedSDESolution hB b σ T y X' L') :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X' t ω ∧ L t ω = L' t ω := by
+  let U (t : ℝ≥0) (ω : Ω) (_ : Unit) : ℝ := X t ω - L t ω
+  let U' (t : ℝ≥0) (ω : Ω) (_ : Unit) : ℝ := X' t ω - L' t ω
+  have hU : StronglyAdapted ℱ U := fun t ↦ Measurable.stronglyMeasurable <|
+    @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ ((h.adapted t).sub (h.regulator_adapted t)).measurable
+  have hU' : StronglyAdapted ℱ U' := fun t ↦ Measurable.stronglyMeasurable <|
+    @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦
+      ((h'.adapted t).sub (h'.regulator_adapted t)).measurable
+  have hUc (ω : Ω) : Continuous fun t ↦ U t ω :=
+    continuous_pi fun _ ↦ (h.continuous ω).sub (h.regulator_continuous ω)
+  have hUc' (ω : Ω) : Continuous fun t ↦ U' t ω :=
+    continuous_pi fun _ ↦ (h'.continuous ω).sub (h'.regulator_continuous ω)
+  -- each solution is the reflection of its unreflected path
+  have hbound : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖(fun _ : Unit ↦ X s ω) - fun _ : Unit ↦ X' s ω‖ₑ
+      ≤ 2 * runningSup (fun r ↦ U r ω - U' r ω) s := by
+    filter_upwards [h.ae_regulator_eq, h'.ae_regulator_eq] with ω h1 h2 s hs
+    have h3 : ‖(fun _ : Unit ↦ X s ω - L s ω + runMax (fun r ↦ X r ω - L r ω) s)
+          - fun _ : Unit ↦ X' s ω - L' s ω + runMax (fun r ↦ X' r ω - L' r ω) s‖ₑ
+        ≤ 2 * runningSup (fun r ↦ U r ω - U' r ω) s :=
+      enorm_reflection_sub_le (hUc ω) (hUc' ω) s
+    rw [← h1 s hs, ← h2 s hs] at h3
+    simpa only [sub_add_cancel] using h3
+  have hmul (ω : Ω) (s : ℝ≥0) : (K : ℝ≥0∞) * (2 * runningSup (fun r ↦ U r ω - U' r ω) s)
+      = ((K * 2 : ℝ≥0) : ℝ≥0∞) * (runningSup (fun r ↦ U r ω - U' r ω) s + (0 : ℝ≥0)) := by
+    rw [ENNReal.coe_mul, ENNReal.coe_ofNat, ENNReal.coe_zero, add_zero, mul_assoc]
+  obtain ⟨hγ, heq⟩ := h.isPicardStep.exists_sub_eq hBc hc.pathIntegrableCoeff
+    hc.pathIntegrableCoeff (fun ω ↦ continuous_pi fun _ ↦ h.continuous ω)
+    (fun ω ↦ continuous_pi fun _ ↦ h'.continuous ω) h'.isPicardStep
+  have key := lintegral_runningSup_sq_le_of_affine (T := T) (K := K * 2) (g := 0) hB hBc
+    (D := fun t ω ↦ U t ω - U' t ω) (d := 0)
+    (β := fun s ω ↦ (fun _ : Unit ↦ b s (X s ω)) - fun _ : Unit ↦ b s (X' s ω))
+    (γ := fun s ω ↦ (fun _ : Unit ↦ σ s (X s ω)) - fun _ : Unit ↦ σ s (X' s ω))
+    (fun t ↦ (hU t).sub (hU' t)) (fun ω ↦ (hUc ω).sub (hUc' ω)) hγ heq
+    (hbound.mono fun ω h1 s hs ↦ ((enorm_sub_le_of_lipschitzWith (hc.lipschitz_drift s hs)
+      (fun _ ↦ X s ω) fun _ ↦ X' s ω).trans (mul_le_mul_right (h1 s hs) _)).trans_eq (hmul ω s))
+    (hbound.mono fun ω h1 s hs ↦ ((enorm_sub_le_of_lipschitzWith (hc.lipschitz_diffusion s hs)
+      (fun _ ↦ X s ω) fun _ ↦ X' s ω).trans (mul_le_mul_right (h1 s hs) _)).trans_eq (hmul ω s))
+  have hUU' := ae_forall_eq_of_lintegral_runningSup_sub_sq_eq_zero
+    (fun s ↦ ((hU s).mono (ℱ.le s)).aestronglyMeasurable)
+    (fun s ↦ ((hU' s).mono (ℱ.le s)).aestronglyMeasurable) hUc hUc'
+    (nonpos_iff_eq_zero.1 (key.trans_eq (by simp)))
+  filter_upwards [hUU', h.regulator, h'.regulator] with ω h1 h2 h3 t ht
+  have h4 (s : ℝ≥0) (hs : s ≤ T) : X' s ω - L' s ω = X s ω - L s ω :=
+    (congrFun (h1 s hs) ()).symm
+  have hc : ContinuousOn (fun t ↦ X t ω - L t ω) (Icc 0 T) :=
+    ((h.continuous ω).sub (h.regulator_continuous ω)).continuousOn
+  have h5 : L t ω = L' t ω :=
+    (h2.eq_runMax hc t ht).trans ((h3.congr_left h4).eq_runMax hc t ht).symm
+  exact ⟨by linarith [h4 t ht], h5⟩
 
-/-- **Pathwise uniqueness for the reflected equation.** Two strong solutions with the same
-coefficients and initial value agree, together with their regulators, at all times `t ≤ T` almost
-surely: both classes are fixed points of the reflected Picard map, which has only one. -/
-theorem IsReflectedSDESolution.indistinguishable {X Y L L' : ℝ≥0 → Ω → ℝ}
-    {H K : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
-    (hX : IsReflectedSDESolution T hBmeas b σ x₀ X L H)
-    (hY : IsReflectedSDESolution T hBmeas b σ x₀ Y L' K) :
-    ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T → X t ω = Y t ω ∧ L t ω = L' t ω := by
-  obtain ⟨Z₀, -, huniq⟩ := reflectedPicardMap_exists_unique_fixedPoint T hBmeas hb hσ x₀ hB hBcont
-  have hZ : hX.memLp.toLp (Function.uncurry X) = hY.memLp.toLp (Function.uncurry Y) :=
-    (huniq _ (hX.reflectedPicardMap_eq hB T hBmeas hBcont hb hσ x₀)).trans
-      (huniq _ (hY.reflectedPicardMap_eq hB T hBmeas hBcont hb hσ x₀)).symm
-  filter_upwards [hX.ae_eq_reflectedPath hB T hBmeas hBcont hb hσ x₀,
-    hY.ae_eq_reflectedPath hB T hBmeas hBcont hb hσ x₀] with ω h1 h2 t ht
-  rw [(h1 t ht).1, (h2 t ht).1, (h1 t ht).2, (h2 t ht).2, hZ]
-  exact ⟨rfl, rfl⟩
+end IsReflectedSDESolution
 
-/-- **Existence.** The unique fixed point `Z` of the reflected Picard map gives a strong solution:
-`X` is the predictable reflection of the unreflected path of `Z`, `L` its running maximum and
-`H = σ(Z)`. -/
-theorem exists_reflected_lipschitz_sde_solution (hx₀ : 0 ≤ x₀) :
-    ∃ (X L : ℝ≥0 → Ω → ℝ) (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
-      IsReflectedSDESolution T hBmeas b σ x₀ X L H ∧
-        ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T) := by
-  obtain ⟨Z, hZfix, -⟩ := reflectedPicardMap_exists_unique_fixedPoint T hBmeas hb hσ x₀ hB hBcont
-  set X := reflectedPath T hBmeas hb hσ x₀ hB hBcont Z with hXdef
-  set L : ℝ≥0 → Ω → ℝ := fun t ω ↦ runMax (fun s ↦ unreflected T hBmeas hb hσ x₀ Z s ω) t
-    with hLdef
-  set H := lipComp T hBmeas σ Lσ hσ Z
-  have hZ : ⇑Z =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry X := by
-    have h : ⇑(reflectedPicardMap T hBmeas hb hσ x₀ hB hBcont Z)
-        =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry X :=
-      (memLp_reflectedPath T hBmeas hb hσ x₀ hB hBcont Z).coeFn_toLp
-    rwa [hZfix] at h
-  have hG : ⇑(lipComp T hBmeas b Lb hb Z)
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ b (X z.1 z.2) := by
-    filter_upwards [lipComp_coeFn T hBmeas hb Z, hZ] with z h1 h2
-    exact h1.trans (congrArg b h2)
-  have hH : ⇑H =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun z ↦ σ (X z.1 z.2) := by
-    filter_upwards [lipComp_coeFn T hBmeas hσ Z, hZ] with z h1 h2
-    exact h1.trans (congrArg σ h2)
-  refine ⟨X, L, H, ⟨isStronglyPredictable_reflectedPath T hBmeas hb hσ x₀ hB hBcont Z,
-    memLp_reflectedPath T hBmeas hb hσ x₀ hB hBcont Z, hH, ?_, ?_⟩, ?_⟩
-  · filter_upwards [ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z,
-      driftContinuousMod_ae_eq_integral T hBmeas (f := fun s ω ↦ b (X s ω)) hG] with ω hW hdr t ht
-    have h := hdr t ht
-    have e : unreflected T hBmeas hb hσ x₀ Z t ω
-        = x₀ + (∫ s in Set.Ioc 0 t, b (X s ω) ∂timeMeasure)
-          + itoContinuousMod T hBmeas (lipComp T hBmeas σ Lσ hσ Z) t ω := by
-      unfold unreflected
-      rw [h]
-    exact (hW t ht).trans
-      (congrArg (· + runMax (fun s ↦ unreflected T hBmeas hb hσ x₀ Z s ω) t) e)
-  · filter_upwards [ae_continuousOn_unreflected T hBmeas hb hσ x₀ hB hBcont Z,
-      ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z,
-      ae_unreflected_zero hB T hBmeas hBcont hb hσ x₀ Z] with ω hc hW h0
-    exact (isRegulatorOn_runMax hc (by simpa [h0] using hx₀)).congr_left fun t ht ↦ by
-      show unreflected T hBmeas hb hσ x₀ Z t ω
-        = reflectedPath T hBmeas hb hσ x₀ hB hBcont Z t ω
-          - runMax (fun s ↦ unreflected T hBmeas hb hσ x₀ Z s ω) t
-      rw [hW t ht]; ring
-  · filter_upwards [ae_continuousOn_unreflected T hBmeas hb hσ x₀ hB hBcont Z,
-      ae_reflectedPath_eq T hBmeas hb hσ x₀ hB hBcont Z] with ω hc hW
-    exact (continuousOn_reflectedProc hc).congr fun t ht ↦ hW t ht.2
-
-/-- **Reflected Lipschitz SDEs have unique strong solutions on every horizon.** For Lipschitz `b`,
-`σ`, any horizon `T` and any initial value `x₀ ≥ 0`, the equation
-`dX = b(X)dt + σ(X)dB + dL`, reflected at zero, has a strong solution
-(`IsReflectedSDESolution`) with continuous paths on `[0, T]`, and every strong solution agrees with
-it, together with its regulator, at all times `t ≤ T` almost surely. -/
-theorem exists_continuous_reflected_lipschitz_sde (hx₀ : 0 ≤ x₀) :
-    ∃ (X L : ℝ≥0 → Ω → ℝ) (H : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
-      IsReflectedSDESolution T hBmeas b σ x₀ X L H ∧
-      (∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) ∧
-      ∀ (X' L' : ℝ≥0 → Ω → ℝ)
-        (H' : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
-        IsReflectedSDESolution T hBmeas b σ x₀ X' L' H' →
-          ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, t ≤ T → X' t ω = X t ω ∧ L' t ω = L t ω := by
-  obtain ⟨X, L, H, hX, hc⟩ :=
-    exists_reflected_lipschitz_sde_solution hB T hBmeas hBcont hb hσ x₀ hx₀
-  exact ⟨X, L, H, hX, hc, fun _ _ _ hY ↦
-    hY.indistinguishable hB T hBmeas hBcont hb hσ x₀ hX⟩
-
-end Solutions
+/-- **Existence for the reflected equation.** Let the coefficients be Lipschitz on `[0, T]` and let
+the filtration contain the null sets at time zero. From every square-integrable start `y ≥ 0` that
+is known at time zero there is a solution. -/
+theorem exists_isReflectedSDESolution
+    (hc : LipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T
+      K) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) (hy2 : MemLp y 2 μ)
+    (hy0 : ∀ᵐ ω ∂μ, 0 ≤ y ω) : ∃ X L, IsReflectedSDESolution hB b σ T y X L := by
+  have hcp := hc.pathIntegrableCoeff
+  let v (ω : Ω) (_ : Unit) : ℝ := y ω
+  have hv : Measurable[ℱ 0] v := measurable_fun_unit hy
+  -- the reflection of a process
+  let Γ (Z : ℝ≥0 → Ω → Unit → ℝ) (t : ℝ≥0) (ω : Ω) (_ : Unit) : ℝ :=
+    Z t ω () + runMax (fun s ↦ Z s ω ()) t
+  have heval {Z : ℝ≥0 → Ω → Unit → ℝ} (hZ : StronglyAdapted ℱ Z) :
+      StronglyAdapted ℱ fun t ω ↦ Z t ω () := fun t ↦
+    ((measurable_pi_apply ()).comp (hZ t).measurable).stronglyMeasurable
+  have hΓ {Z : ℝ≥0 → Ω → Unit → ℝ} (hZ : StronglyAdapted ℱ Z) : StronglyAdapted ℱ (Γ Z) := fun t ↦
+    Measurable.stronglyMeasurable <| @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦
+      (stronglyAdapted_reflectedProc (heval hZ) t).measurable
+  have hΓc {Z : ℝ≥0 → Ω → Unit → ℝ} (hZ : ∀ ω, Continuous fun t ↦ Z t ω) (ω : Ω) :
+      Continuous fun t ↦ Γ Z t ω :=
+    continuous_pi fun _ ↦ continuous_reflectedProc ((continuous_apply ()).comp (hZ ω))
+  -- the step from the reflection of the argument
+  have hlip {Z Y Z' Y' : ℝ≥0 → Ω → Unit → ℝ} (hZ : StronglyAdapted ℱ Z)
+      (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hY : StronglyAdapted ℱ Y)
+      (hYc : ∀ ω, Continuous fun t ↦ Y t ω)
+      (h : IsPicardStep hB (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) (fun t x _ ↦ σ t (x ()))
+        T v (Γ Z) Z')
+      (h' : IsPicardStep hB (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
+        (fun t x _ ↦ σ t (x ())) T v (Γ Y) Y') (t : ℝ≥0) (ht : t ≤ T) :
+      ∫⁻ ω, runningSup (fun s ↦ Z' s ω - Y' s ω) t ^ 2 ∂μ
+        ≤ ((stepConst Unit J T K * 4 : ℝ≥0) : ℝ≥0∞) * ∫⁻ r in Ioc 0 t,
+          ∫⁻ ω, runningSup (fun s ↦ Z s ω - Y s ω) r ^ 2 ∂μ ∂timeMeasure := by
+    refine (h.lintegral_sub_sq_le hBc hc (hΓ hZ) (hΓc hZc) (hΓ hY) (hΓc hYc) h' ht).trans ?_
+    rw [ENNReal.coe_mul, ENNReal.coe_ofNat, mul_assoc]
+    refine mul_le_mul_right ?_ _
+    rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
+    refine lintegral_mono fun r ↦ ?_
+    rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
+    refine lintegral_mono fun ω ↦ (pow_le_pow_left₀ zero_le
+      (enorm_reflection_sub_le (hZc ω) (hYc ω) r) 2).trans_eq ?_
+    rw [mul_pow]
+    norm_num
+  have hstart (s : ℝ≥0) (ω : Ω) : ‖Γ (fun _ ↦ v) s ω‖ₑ ≤ 2 * ‖v ω‖ₑ := by
+    have h1 : ‖(fun _ : Unit ↦ y ω + runMax (fun _ ↦ y ω) s)
+          - fun _ : Unit ↦ (0 : ℝ) + runMax (fun _ ↦ 0) s‖ₑ ≤ 2 * runningSup (fun _ ↦ v ω - 0) s :=
+      enorm_reflection_sub_le (z := fun _ ↦ v ω) (z' := fun _ ↦ 0) continuous_const
+        continuous_const s
+    rw [show (fun _ : Unit ↦ (0 : ℝ) + runMax (fun _ ↦ 0) s) = 0 by funext _; simp, sub_zero,
+      sub_zero] at h1
+    exact h1.trans (mul_le_mul_right (runningSup_le fun _ _ ↦ le_rfl) _)
+  have hv2 : ∫⁻ ω, ‖v ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
+    simpa only [v, enorm_unit] using (memLp_two_iff_lintegral hy2.aestronglyMeasurable).1 hy2
+  have hfin : stepConst Unit J T K * ∫⁻ ω, ∫⁻ s in Ioc 0 T, (‖Γ (fun _ ↦ v) s ω‖ₑ + 1) ^ 2
+      ∂timeMeasure ∂μ ≠ ∞ := by
+    refine ENNReal.mul_ne_top ENNReal.coe_ne_top (ne_top_of_le_ne_top ?_ (lintegral_mono fun ω ↦
+      setLIntegral_mono' measurableSet_Ioc fun s _ ↦ (pow_le_pow_left₀ zero_le
+        (add_le_add (hstart s ω) le_rfl) 2).trans (sq_add_two_le _ 1)))
+    simp only [setLIntegral_const, timeMeasure_Ioc, add_mul, mul_pow]
+    rw [lintegral_add_right _ measurable_const, lintegral_mul_const' _ _ (by finiteness),
+      lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_const_mul' _ _ (by finiteness),
+      lintegral_const, measure_univ]
+    finiteness
+  obtain ⟨U, U', hU, hUc, ⟨hσ, heq⟩, hUU'⟩ := exists_fixedPoint_of_lintegral_runningSup_sub_sq_le
+    (T := T) (μ := μ) (c := stepConst Unit J T K * 4)
+    (R := fun Z ↦ IsPicardStep hB (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
+      (fun t x _ ↦ σ t (x ())) T v (Γ Z)) h0
+    (fun _ hZ hZc ↦ exists_isPicardStep h0 hB hBc hcp hv (hΓ hZ) (hΓc hZc))
+    (fun _ _ _ _ hZ hZc hY hYc h h' ↦ hlip hZ hZc hY hYc h h')
+    (Z₀ := fun _ ↦ v) (fun t ↦ (hv.mono (ℱ.mono zero_le) le_rfl).stronglyMeasurable)
+    (fun _ ↦ continuous_const) fun _ h ↦ ne_top_of_le_ne_top hfin
+      (h.lintegral_sub_start_sq_le hBc hc (hΓc fun _ ↦ continuous_const))
+  -- the reflection of the fixed point, and its regulator
+  have hU1 (ω : Ω) : Continuous fun t ↦ U t ω () := (continuous_apply ()).comp (hUc ω)
+  have hstart' : U' 0 =ᵐ[μ] v := ae_eq_start_of_equation
+    (β := fun s ω (_ : Unit) ↦ b s (Γ U s ω ())) (γ := fun s ω (_ : Unit) ↦ σ s (Γ U s ω ()))
+    hB hBc hσ heq
+  exact ⟨fun t ω ↦ U t ω () + runMax (fun s ↦ U s ω ()) t, fun t ω ↦ runMax (fun s ↦ U s ω ()) t,
+    { adapted := stronglyAdapted_reflectedProc (heval hU)
+      continuous := fun ω ↦ continuous_reflectedProc (hU1 ω)
+      regulator_adapted := stronglyAdapted_runMax (heval hU)
+      regulator_continuous := fun ω ↦ continuous_runMax (hU1 ω)
+      drift := fun ω ↦ hcp.drift (hΓc hUc ω) ()
+      diffusion := hσ ()
+      equation := by
+        filter_upwards [heq, hUU'] with ω h1 h2 t ht
+        exact congrArg (· + runMax (fun s ↦ U s ω ()) t)
+          ((congrFun (h2 t ht) ()).trans (h1 t ht ()))
+      regulator := by
+        filter_upwards [hUU', hstart', hy0] with ω h1 h2 h3
+        have h4 : U 0 ω () = y ω := (congrFun (h1 0 zero_le) ()).trans (congrFun h2 ())
+        exact (isRegulatorOn_runMax (hU1 ω).continuousOn (h3.trans_eq h4.symm)).congr_left
+          fun t _ ↦ (add_sub_cancel_right _ _).symm }⟩
 
 end MathFinLib.ReflectedSDE
