@@ -3818,9 +3818,9 @@ finite-band proof includes both static replication and the Itô floating-leg ide
   `S_0` slot, compact range) — and `gammaSwapFairStrike_eq_integral` proves
   `2 E_Q[phi(S_T)]/(kappa T)`. For a driftless Itô forward confined throughout the horizon
   to the positive strike band, `gammaSwapFairStrike_eq_weightedVariance` equates that value
-  to the expected floating leg. Its absolute diffusion is bounded, adapted and continuous
-  along paths. The proof uses the existing Itô drift identity on a smooth localization of
-  the payoff, then Fubini to recover the expected path integral.
+  to the expected floating leg. The volatility may be unbounded and there may be several Brownian
+  motions. The proof is Itô's formula for the payoff of the forward, whose drift is half the
+  floating leg.
 
   Disclosed out of scope: the unbounded strip, the nonzero-rate factor `e^{2rT}`, the
   mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the source's

@@ -137,7 +137,7 @@ theorem shortRate_sde (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hθ : Continu
         (fun _ _ _ ↦ σ) H (fun _ ↦ r₀) (Rates.gaussRatePath θ κ σ r₀ B) :=
   ⟨fun t ht ↦ (h.shortRate_eq hκ ht).trans
     (Rates.shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ hκ t),
-    Rates.isScalarSDESolution_gaussRatePath _ hBc hθ κ σ r₀ H⟩
+    Rates.isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hBm) hBc hθ κ σ r₀ H⟩
 
 omit h in
 private lemma integral_forward (hθ : Continuous θ) (σ r₀ z : ℝ) {t T : ℝ≥0} (ht : t ≤ T) :

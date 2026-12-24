@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.SDE.LipschitzEstimate
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 
@@ -46,6 +47,8 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 * `HasItoDifferential.exists_martingale`, `HasItoDifferential.ae_eq_condExp`,
   `HasItoDifferential.setIntegral_eq`: the noise as a martingale, the conditional mean, and the mean
   of an increment on an event known at its start.
+* `HasItoDifferential.lintegral_drift_ne_top_of_nonneg`: a nonnegative drift has a finite mean when
+  the maximum of the process has.
 
 ## References
 
@@ -805,6 +808,56 @@ private lemma integrable_of_runningSup {X : ℝ≥0 → Ω → ℝ} (hXm : ∀ s
     Integrable (X t) μ := ⟨hXm t, by
   rw [hasFiniteIntegral_iff_eNorm]
   exact (lintegral_mono fun ω ↦ enorm_le_runningSup (fun s ↦ X s ω) ht).trans_lt hXs.lt_top⟩
+
+/-- **A nonnegative drift has a finite mean** when the maximum of the process is integrable: if
+`dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]` with `0 ≤ a`, and `sup_{t ≤ T} |X_t|` is integrable, then so is
+`∫₀ᵀ a dt`. The negative of the noise is bounded below by `-2 sup |X|`, so it is a supermartingale.
+The differential is on the filtration with the null sets added. -/
+theorem HasItoDifferential.lintegral_drift_ne_top_of_nonneg
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
+    (hX : HasItoDifferential hB.nullAugmentation T X a σ)
+    (hXm : ∀ s, AEStronglyMeasurable (X s) μ)
+    (hXs : ∫⁻ ω, runningSup (fun s ↦ X s ω) T ∂μ ≠ ∞)
+    (ha : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 ≤ a s ω) :
+    ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞ := by
+  have hS : AEMeasurable (fun ω ↦ runningSup (fun s ↦ X s ω) T) μ :=
+    aemeasurable_runningSup hXm (hX.ae_continuousOn hBc)
+  obtain ⟨a', -, hai, hae⟩ := hX.drift
+  have hai' : ∀ᵐ ω ∂μ, Integrable (fun s ↦ a s ω) (timeMeasureT T) := hae.mono fun ω h ↦
+    (memLp_one_iff_integrable.1 (hai ω)).congr h
+  obtain ⟨M, hM, hMa, -, hM0, -, hMe⟩ := (hX.const_mul hBc (-1)).exists_isLocalMartingale
+    le_sup_right hBc
+  have hN : ∀ᵐ ω ∂μ, ∀ s, M s ω = X 0 ω - X (min s T) ω + driftPath a (min s T) ω := by
+    filter_upwards [hMe] with ω h s
+    have h1 : driftPath (fun s ω ↦ -1 * a s ω) (min s T) ω = -1 * driftPath a (min s T) ω :=
+      integral_const_mul _ _
+    linear_combination -(h s) - h1
+  have hsup : Supermartingale M (nullAugmentation ℱ μ) μ := by
+    refine supermartingale_of_isLocalMartingale_of_integrable_le hM hMa
+      ((integrable_const (0 : ℝ)).congr (ae_of_all _ fun ω ↦ (hM0 ω).symm)) fun _ ↦
+        ⟨fun ω ↦ -(2 * (runningSup (fun s ↦ X s ω) T).toReal),
+          ((integrable_toReal_of_lintegral_ne_top hS hXs).const_mul 2).neg, ?_⟩
+    filter_upwards [hN, ha, ae_lt_top' hS hXs] with ω h1 h2 h3 s _
+    have hb {t : ℝ≥0} (ht : t ≤ T) : |X t ω| ≤ (runningSup (fun s ↦ X s ω) T).toReal := by
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
+      exact ENNReal.toReal_mono h3.ne (enorm_le_runningSup (fun s ↦ X s ω) ht)
+    have h4 : 0 ≤ driftPath a (min s T) ω := setIntegral_nonneg_of_ae_restrict
+      (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right (min_le_right s T)) h2)
+    rw [h1 s]
+    linarith [neg_le_of_abs_le (hb zero_le), le_of_abs_le (hb (min_le_right s T))]
+  have hi : Integrable (fun ω ↦ driftPath a T ω) μ := by
+    refine ((hsup.integrable T).add ((integrable_of_runningSup hXm hXs le_rfl).sub
+      (integrable_of_runningSup hXm hXs zero_le))).congr ?_
+    filter_upwards [hN] with ω h1
+    have h2 := h1 T
+    rw [min_self] at h2
+    change M T ω + (X T ω - X 0 ω) = driftPath a T ω
+    linear_combination h2
+  refine ne_of_eq_of_ne (lintegral_congr_ae ?_) (hasFiniteIntegral_iff_eNorm.1 hi.2).ne
+  filter_upwards [hai', ha] with ω h1 h2
+  exact (lintegral_congr_ae (h2.mono fun s hs ↦ Real.eNorm_of_nonneg hs)).trans
+    ((ofReal_integral_eq_lintegral_ofReal h1 h2).symm.trans
+      (Real.eNorm_of_nonneg (setIntegral_nonneg_of_ae_restrict h2)).symm)
 
 /-- The conditional mean of an adapted process whose Itô differential is taken on the filtration
 with the null sets added; see `HasItoDifferential.ae_eq_condExp`. -/

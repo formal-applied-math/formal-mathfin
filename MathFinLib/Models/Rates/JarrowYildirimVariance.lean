@@ -582,7 +582,7 @@ theorem jyPath_equations {N R X : ℝ≥0 → Ω → ℝ}
   refine ⟨by simp [Y, jyPathIndex, hx], fun u ↦ ⟨?_, ?_, ?_, ?_⟩⟩
   · exact (gaussRatePath_eq_add_integral hn an σn n₀ (cn ω) u).trans (by rw [hn0, sub_zero])
   · exact (gaussRatePath_eq_add_integral (hr.sub continuous_const) ar σr r₀ (cr ω) u).trans
-      (by rw [hr0, sub_zero])
+      (by rw [hr0, sub_zero]; rfl)
   · unfold Y jyPathIndex
     positivity
   · unfold Y jyPathIndex
