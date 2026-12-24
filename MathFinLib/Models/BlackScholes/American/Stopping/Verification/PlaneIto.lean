@@ -5,19 +5,15 @@ Authors: Robert Martin, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
-public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
-public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianItoLocalMartingale
 public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.PlanePartial
 
 /-!
 # Ito's formula for globally C2 plane functions
 
 Itô's formula for a function of time and a Brownian motion that is `C²` on the plane, on all of
-`[0, ∞)` at once. The Brownian motion is one of any filtration, and the local martingale is one for
-that filtration with the null sets added. It comes from the chain rule for Itô differentials on each
-horizon `[0, n]` (`HasItoDifferential.comp_time_of_isOpen`) and from the fact that a local
-martingale on every horizon is a local martingale (`isLocalMartingale_of_forall_min`).
+`[0, ∞)` at once: the case of `IsFilteredPreBrownian.isLocalMartingale_ito` in the plane's partial
+derivatives.
 
 ## Main definitions
 
@@ -52,8 +48,6 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIto (itoDriftND)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal
 
@@ -94,56 +88,22 @@ theorem plane_ito_localMartingale {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : M
       ∀ t : ℝ≥0, (fun ω => G (t,W t ω)-G (0,W 0 ω)) =ᵐ[P]
         (fun ω => M t ω + ∫ s in Set.Ioc 0 t,
           planeGenerator G (s,W s ω) ∂MathFinLib.ItoIntegralL2.timeMeasure) := by
-  let hB := (IsBrownianFamily.singleton hW).nullAugmentation (μ := P)
-  have hBc : ∀ (_ : Unit) ω, Continuous fun t => W t ω := fun _ => hpaths
-  let g : ℝ≥0 → Ω → ℝ := fun s ω => planeGenerator G (s, W s ω)
-  have hWa : StronglyAdapted (nullAugmentation ℱ P) W := (hB.filtered ()).stronglyAdapted
-  have hgc (ω : Ω) : Continuous fun s => g s ω :=
-    (planeGenerator_continuous hG).comp (NNReal.continuous_coe.prodMk (hpaths ω))
-  have hgp : IsStronglyPredictable (nullAugmentation ℱ P) g :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous
-      (fun s => (planeGenerator_continuous hG).comp_stronglyMeasurable
-        (stronglyMeasurable_const.prodMk (hWa s)))
-      fun ω _ => (hgc ω).continuousWithinAt
-  let M : ℝ≥0 → Ω → ℝ := fun t ω => G (t, W t ω) - G (0, W 0 ω) - driftPath g t ω
-  have hMa : StronglyAdapted (nullAugmentation ℱ P) M := fun t =>
-    ((hG.continuous.comp_stronglyMeasurable (stronglyMeasurable_const.prodMk (hWa t))).sub
-      (hG.continuous.comp_stronglyMeasurable (stronglyMeasurable_const.prodMk
-        ((hWa 0).mono ((nullAugmentation ℱ P).mono zero_le))))).sub
-      (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
-        hgp.isStronglyProgressive t)
-  have hMc (ω : Ω) : Continuous fun t => M t ω :=
-    ((hG.continuous.comp (NNReal.continuous_coe.prodMk (hpaths ω))).sub continuous_const).sub
-      (continuous_timeMeasure_primitive (hgc ω))
-  refine ⟨M, hMc, isLocalMartingale_of_forall_min hMa hMc (fun ω => by simp [M, driftPath])
-      fun n => ?_,
-    fun t => Filter.Eventually.of_forall fun ω => by simp only [M, g, driftPath]; ring⟩
-  have hWd : HasItoDifferential hB n W (fun _ _ => 0) fun _ _ _ => 1 := .single_brownian hB hBc n
   have hd : Differentiable ℝ G := hG.differentiable (by norm_num)
   have hx : ContDiff ℝ 1 (planePartial G (0,1)) := planePartial_contDiff hG _
-  have h := HasItoDifferential.comp_time_of_isOpen hBc le_sup_right (fun _ : Unit => hWd)
-    isOpen_univ
-    (HasC12On.of_scalar (U := Set.univ) (f := fun t w => G (t,w))
-      (f_t := fun t w => planePartial G (1,0) (t,w)) (f_x := fun t w => planePartial G (0,1) (t,w))
-      (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
-      (fun _ _ => planePartial_hasDeriv_time (hd _)) (fun _ _ => planePartial_hasDeriv_space (hd _))
-      (fun _ _ => planePartial_hasDeriv_space (hx.differentiable (by norm_num) _))
-      hG.continuous.continuousOn (planePartial_contDiff hG (n := 1) _).continuous.continuousOn
-      hx.continuous.continuousOn (planePartial_contDiff hx (n := 0) _).continuous.continuousOn)
-    (Filter.Eventually.of_forall fun _ _ _ => Set.mem_univ _)
-  have h' : HasItoDifferential hB n (fun t ω => G (t, W t ω)) g
-      fun _ s ω => ∑ _i : Unit, planePartial G (0,1) (s, W s ω) * 1 :=
-    h.congr (Filter.Eventually.of_forall fun _ _ _ => rfl)
-      (Filter.Eventually.of_forall fun _ => Filter.Eventually.of_forall fun _ => by
-        simp [itoDriftND, g, planeGenerator])
-      fun _ => Filter.Eventually.of_forall fun _ => Filter.Eventually.of_forall fun _ => rfl
-  obtain ⟨N, hN, -, -, -, -, he⟩ := h'.exists_isLocalMartingale le_sup_right hBc
-  refine isLocalMartingale_congr_ae hN
-    (fun t => (hMa _).mono ((nullAugmentation ℱ P).mono (min_le_left _ _)))
-    (fun ω => ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag)
-    (he.mono fun ω h t => ?_)
-  simp only [M]
-  rw [h t, NNReal.coe_zero]
-  ring
+  have hcont {H : ℝ × ℝ → ℝ} (hH : Continuous H) : Continuous fun p : ℝ × ℝ => H (p.1, p.2) := hH
+  have hM := hW.isLocalMartingale_ito hpaths (f := fun t w => G (t,w))
+    (f_t := fun t w => planePartial G (1,0) (t,w)) (f_x := fun t w => planePartial G (0,1) (t,w))
+    (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
+    (fun _ _ => planePartial_hasDeriv_time (hd _)) (fun _ _ => planePartial_hasDeriv_space (hd _))
+    (fun _ _ => planePartial_hasDeriv_space (hx.differentiable (by norm_num) _))
+    (hcont hG.continuous) (hcont (planePartial_contDiff hG (n := 1) _).continuous)
+    (hcont hx.continuous) (hcont (planePartial_contDiff hx (n := 0) _).continuous)
+  refine ⟨_, fun ω => ?_, hM, fun t => Filter.Eventually.of_forall fun ω => ?_⟩
+  · have hpath : Continuous fun s : ℝ≥0 => ((s : ℝ), W s ω) :=
+      NNReal.continuous_coe.prodMk (hpaths ω)
+    exact ((hG.continuous.comp hpath).sub continuous_const).sub
+      (continuous_timeMeasure_primitive ((planeGenerator_continuous hG).comp hpath))
+  · simp only [planeGenerator]
+    ring
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

@@ -652,86 +652,49 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOn_piecewiseLinear
 
-/-! ## Summit A: bounded-derivative continuous-time Itô formula in L² (CLM-identified) -/
+/-! ## Itô's formula on the general theory -/
 
-/-- info: 'MathFinLib.ito_formula_L2_bddDeriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_L2_bddDeriv
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar
 
-/-! ## Summit A′: time-dependent Itô formula in L² (CLM-identified) -/
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod
+
+/-- info: 'MathFinLib.FilteredIto.CommonIto.memLp_trimMeasureT_of_abs_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonIto.memLp_trimMeasureT_of_abs_le_exp
+
+/-- info: 'MathFinLib.HasItoDifferential.comp_time_of_isOpen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.comp_time_of_isOpen
+
+/-- info: 'MathFinLib.HasItoDifferential.mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.mul
+
+/-- info: 'MathFinLib.HasItoDifferential.integral_eq_of_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.integral_eq_of_abs_le
+
+/-- info: 'MathFinLib.FilteredIto.LocalIto.tendstoInMeasure_pathLeftSum_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.LocalIto.tendstoInMeasure_pathLeftSum_localItoMod
+
+/-- info: 'MathFinLib.IsFilteredPreBrownian.isLocalMartingale_ito' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsFilteredPreBrownian.isLocalMartingale_ito
+
+/-- info: 'MathFinLib.isLocalizingSequence_exitTime_of_measurable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLocalizingSequence_exitTime_of_measurable
+
+/-! ## Weighted quadratic variation -/
 
 /-- info: 'MathFinLib.tendsto_weighted_qv_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_weighted_qv_process
-
-/-- info: 'MathFinLib.tendsto_ito_remainder_td' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.tendsto_ito_remainder_td
-
-/-- info: 'MathFinLib.ItoIntegralRiemannBridgeTD.itoIntegralCLM_of_bdd_cont_td' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralRiemannBridgeTD.itoIntegralCLM_of_bdd_cont_td
-
-/-- info: 'MathFinLib.ito_formula_td_L2_bddDeriv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_td_L2_bddDeriv
-
-/-! ## Localized (exponential-growth) time-dependent Itô formula — the rung-3 unlock to GBM -/
-
-/-- info: 'MathFinLib.pathIntegral_expGrowth_memLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.pathIntegral_expGrowth_memLp
-
-/-- info: 'MathFinLib.ito_formula_td_localized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_td_localized
-
-/-! ## Itô → pricing bridge: geometric Brownian motion decomposed by the Itô integral
-
-`ItoFormulaGBM.lean`: the **first pricing-ward consumer of the analytic Itô tower** (which
-until now had none — GBM/BS pricing ran via separate algebraic towers and the Wald
-exponential). The localized formula, applied to the *time-localized* GBM exponent
-`(t,x) ↦ S₀ exp((m−σ²/2)·φₙ(t) + σx)` (identity on `[0,T]`, globally bounded so the
-exp-growth hypotheses hold uniformly in time), yields `ito_formula_gbm`:
-`Ŝ(T) − Ŝ(0) =ᵐ itoIntegralCLM gfx + ∫₀ᵀ m·Ŝ ds`. Setting `m = 0`
-(`discountedGBM_eq_itoIntegral`) makes the drift vanish — the Itô-integral content of the
-discounted-GBM martingale, grounding it on the continuous Itô integral rather than the Wald
-exponential. -/
-
-/-- info: 'MathFinLib.ito_formula_gbm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_gbm
-
-/-- info: 'MathFinLib.discountedGBM_eq_itoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.discountedGBM_eq_itoIntegral
-
-/-! ## Itô formula against a constant-coefficient Itô process
-
-`ItoFormulaItoProcess.lean`: generalizes the GBM decomposition from the exponential value
-function to an arbitrary `C³` exponential-growth `f`. For `X_t = X₀ + b·t + σ B_t`,
-`ito_formula_itoProcess` gives `f(X_T) − f(X₀) =ᵐ itoIntegralCLM gfx + ∫₀ᵀ (f'(X)·b + ½f''(X)·σ²) ds`
-— i.e. `∫ f'(X) dX + ½∫ f''(X)σ² ds`, the diffusion the genuine Itô integral. Same
-time-localization of the `b·t` exponent as the GBM case; constant coefficients keep the
-diffusion integrand a function of `B`. -/
-
-/-- info: 'MathFinLib.ito_formula_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_itoProcess
-
-/-! ## The time-dependent Itô formula as a process (semimartingale decomposition)
-
-`ItoFormulaProcess.lean`: lifts the terminal Itô formula (a single fixed-horizon `Lp` statement)
-to a process identity holding for **every** `t ≤ T`: `f(t,B_t) − f(0,B_0) =ᵐ itoProcessL2Inf t F +
-∫₀ᵗ (f_t + ½f_xx) ds`, the stochastic term the genuine Itô-integral *process* — a continuous `L²`
-martingale with an everywhere-continuous local-martingale modification. The witness is canonical
-(`ito_formula_td_L2_bddDeriv` exposes `gfx =ᵐ [f_x(·,B)]`); the construction is the
-zero-extension `exists_fullHorizon_extension` fed to the existing `[0,∞)` horizon-consistency. No
-Markov property, no PDE — entirely inside the Itô tower. -/
-
-/-- info: 'MathFinLib.ito_formula_td_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_td_process
 
 /-! ## Carr–Madan static replication / spanning formula -/
 
@@ -987,7 +950,6 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 /-- info: 'MathFinLib.exists_impliedVol_gt_of_bsCallFormula_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_impliedVol_gt_of_bsCallFormula_lt
-
 
 /-! ## 2026-11-26: implied volatility for every arbitrage-free price (issue #317) -/
 
@@ -1666,51 +1628,6 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.exists_continuous_localMartingale_modification
 
--- The Itô integral of an unbounded continuous adapted integrand
--- (`Probability/Brownian/Ito/ItoIntegralLocalisedLocalMartingale.lean`): `localItoIntegral` is, up to
--- indistinguishability on `[0, T]`, a continuous `IsLocalMartingale` for the null-augmented
--- Brownian filtration, localised by the exit times of `σ` (closed hit set, so stopping times of
--- the raw filtration). Up to `exitTime σ N` it is the clipped integral `M^N`, a martingale.
-/-- info: 'MathFinLib.ItoIntegralLocalised.exists_continuous_localMartingale_localItoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralLocalised.exists_continuous_localMartingale_localItoIntegral
-
--- The Itô integral of a predictable integrand with almost surely continuous paths
--- (`Probability/Brownian/Ito/ItoIntegralLocalisedPredictable.lean`): `predItoIntegral` glues the `L²` integrals
--- of the clipped integrands at a level read on a countable dense set of times; it is the limit in
--- probability of its Riemann sums (`ItoIntegralPredictableRiemann`), indistinguishable integrands
--- have indistinguishable integrals, and it has a continuous local-martingale version for the
--- null-augmented filtration, localised by the exit times of a repaired version of `σ`.
-/-- info: 'MathFinLib.ItoIntegralLocalised.ae_predItoIntegral_congr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralLocalised.ae_predItoIntegral_congr
-
-/-- info: 'MathFinLib.ItoIntegralLocalised.exists_continuous_localMartingale_predItoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralLocalised.exists_continuous_localMartingale_predItoIntegral
-
--- `∫ w dM = ∫ w σ dB` for `M = localItoIntegral σ`: the Riemann–Stieltjes sums of a predictable,
--- almost surely continuous weight against `M` converge in probability to `predItoIntegral (w σ)`.
-/-- info: 'MathFinLib.ItoIntegralLocalised.tendstoInMeasure_riemannStieltjes_localItoIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralLocalised.tendstoInMeasure_riemannStieltjes_localItoIntegral
-
--- Itô's formula as an identity of processes (`Probability/Brownian/Ito/ItoFormulaAdaptedProcess.lean`): almost
--- surely, at every `t ∈ [0, T]` at once, `f(t, X_t) = f(0, x₀) + ∫₀ᵗ (…) ds + (∫ f_x(·, X) σ dB)_t`
--- with unbounded continuous adapted `σ`, `b`; the stochastic term is a continuous local martingale
--- for the null-augmented filtration. No Doob–Meyer theorem is used.
-/-- info: 'MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
-
-/-- info: 'MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula
-
-/-- info: 'MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_C2_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_C2_process
-
 -- The [0,∞) crown (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite.lean`): the per-horizon
 -- continuous local martingales are glued — horizon consistency (`itoProcessL2Inf_eq_itoProcessCLM`,
 -- itself resting on the `[0,T]` `SimpleProcess` clamp) makes each a modification of the SAME
@@ -2298,50 +2215,6 @@ Vasicek terminal law (`VasicekSDEGaussian.lean`): the SDE solution
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.vasicekShortRate_hasLaw_gaussian
 
-/-! ## The Brownian exit times as a localizing sequence — the localization engine
-
-`ExitTime.lean`: the exit times `τ_N = inf {t : N ≤ |B_t|}` of the closed exterior form the
-repo's first genuine `IsLocalizingSequence` (`isLocalizingSequence_exitTime`). Each `τ_N` is a
-stopping time for the **raw** Brownian filtration (`isStoppingTime_exitTime`) — the closed
-exterior makes `{τ_N ≤ i}` the attained-`sInf` event, a rational `⋂ₘ⋃_{q≤i}` measurable in
-`𝓕_i` with **no right-continuity** (the open-exterior route would need `𝓕_{i⁺}`, i.e. Blumenthal).
-Monotone in `N` and escaping to `⊤` a.s. (continuous paths bounded on compacts), it is the
-localization machinery that lifts the bounded-derivative Itô formula toward unbounded
-coefficients (Summit C). -/
-
-/-- info: 'MathFinLib.isStoppingTime_exitTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.isStoppingTime_exitTime
-
-/-- info: 'MathFinLib.isLocalizingSequence_exitTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.isLocalizingSequence_exitTime
-
-/-! ## The unrestricted-`C²` Itô formula via stopping-time localization (Summit C)
-
-`ItoFormulaUnrestrictedLocMart.lean`: for a general `C²` `f` (`f_t`, `f_x`, `f_xx` with `HasDerivAt` witnesses, all four of
-`f, f_t, f_x, f_xx` jointly continuous, **no** growth or boundedness hypothesis), the compensated process
-`M_t = f(t,B_t) − f(0,B_0) − ∫₀ᵗ drift` is everywhere-continuous, satisfies the Itô identity by
-construction, and is a genuine `IsLocalMartingale` on the null-augmented Brownian filtration
-(`ito_formula_unrestricted`) and a **continuous local martingale in explicit form**
-(`ito_formula_unrestricted_local`): a localizing sequence `σ_N = min(τ_N, N) ↑ ⊤` plus per-`N`
-continuous **true** martingales `Mₙ` agreeing with `M` on the stochastic interval `{t ≤ σ_N}`.
-Both come from `martingale_stoppedProcess_itoResidual`: `M` stopped at `σ_N` is a bounded
-(`|B| ≤ N`, `t ≤ N`) local martingale, because it is indistinguishable from the continuous local
-martingale of Itô's formula for the Itô process `B` (`σ = 1`, `b = 0`; `B` is `localItoIntegral` of
-`1`, `ae_localItoIntegral_one_eq`), stopped; a bounded local martingale is a martingale. `M` is
-adapted (`residual_stronglyMeasurable`), the drift integral being `𝓕_t`-measurable
-(`driftPrimitive_stronglyMeasurable`: time-clamping the integrand, Carathéodory,
-`StronglyMeasurable.integral_prod_right`). -/
-
-/-- info: 'MathFinLib.ito_formula_unrestricted_local' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_unrestricted_local
-
-/-- info: 'MathFinLib.ito_formula_unrestricted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ito_formula_unrestricted
-
 /-! ## The pathwise drift process
 
 `driftContinuousMod_tendsto` is the drift analog of `itoContinuousMod_tendsto`: the elementary drifts
@@ -2539,16 +2412,6 @@ the Girsanov measure `bs_discounted_isEMM` (a martingale measure on `[0, T]` onl
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ContinuousMarket.IsSelfFinancing
-
-/-- info: 'MathFinLib.ItoFormulaAdapted.ae_exp_mul_of_ito_representation' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoFormulaAdapted.ae_exp_mul_of_ito_representation
-
-/-- info: 'MathFinLib.ItoIntegralLocalised.ae_predItoIntegral_eq_itoContinuousMod' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralLocalised.ae_predItoIntegral_eq_itoContinuousMod
 
 /-- info: 'MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_const' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3451,10 +3314,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.exists_isEMM_of_onePeriodDensities' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isEMM_of_onePeriodDensities
-
-/-- info: 'MathFinLib.ItoFormulaAdapted.ito_product_rule_process' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoFormulaAdapted.ito_product_rule_process
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.europeanCall_deltaHedge' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4787,7 +4646,6 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.isPricingMeasure_insuredMarket_tilted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isPricingMeasure_insuredMarket_tilted
-
 
 /-- info: 'MathFinLib.Execution.isPricingMeasure_toMarket_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6692,11 +6550,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ItoProc.lift
 
-/-- info: 'MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
-
 /-- info: 'MathFinLib.oneFactor_measureReal_iInter_default_of_thresholds' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7306,7 +7159,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DCF.TrinomialExample.solution_exists
-
 
 /-! ### Empirical Longstaff-Schwartz (2026-12-14) -/
 

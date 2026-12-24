@@ -50,6 +50,8 @@ derivative in time.
 * `HasItoDifferential.mul_sub_min`: the gain of a position that is opened at a date.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
+* `HasItoDifferential.integral_eq_of_abs_le`: with bounded coefficients,
+  `E X_τ = E X_0 + ∫₀^τ E a_s ds`.
 * `HasItoDifferential.drift_add_brownian`, `HasItoDifferential.single_brownian`: Brownian motion
   with drift, and one Brownian motion.
 * `HasItoDifferential.exp_driftPath`: the exponential of a time integral, a bank account.
@@ -950,6 +952,49 @@ theorem ae_forall_eq (h : HasItoDifferential hB T X a σ)
     rwa [Finset.sum_eq_zero fun j _ ↦ h3 j, driftPath, Ioc_self, setIntegral_empty, add_zero,
       add_zero] at h6
   rw [h1 t ht, driftPath_congr_ae h2 ht, h5, Finset.sum_congr rfl fun j _ ↦ h4 j t ht]
+
+/-- **The mean of a process with bounded coefficients.** Let `dX = a dt + ∑ⱼ σⱼ dBʲ` with `a`
+predictable, `a` and `σ` bounded on `(0, T]`, and `X_0` integrable. Then `X_τ` is integrable for
+every `τ ≤ T`, and `E X_τ = E X_0 + ∫₀^τ E a_s ds`. -/
+theorem integral_eq_of_abs_le (h : HasItoDifferential hB T X a σ)
+    (ha : IsStronglyPredictable ℱ a) {C : ℝ}
+    (haC : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, |a s ω| ≤ C)
+    (hσC : ∀ j, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, |σ j s ω| ≤ C)
+    (hX0 : Integrable (X 0) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :
+    Integrable (X τ) μ ∧
+      ∫ ω, X τ ω ∂μ = ∫ ω, X 0 ω ∂μ + ∫ s in Ioc 0 τ, ∫ ω, a s ω ∂μ ∂timeMeasure := by
+  replace h := h.mono_horizon hBc hτ
+  have hle : timeMeasureT τ ≤ timeMeasureT T :=
+    Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hτ)
+  choose g hg hgσ using fun j ↦ (h.noise j).exists_pathwiseSquareIntegrable
+  have hgL (j : J) : MemLp (Function.uncurry (g j)) 2 (trimMeasureT (μ := μ) τ ℱ) := by
+    have hm : MeasurableSet[ℱ.predictable] {z : ℝ≥0 × Ω | |g j z.1 z.2| ≤ C} := by
+      let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+      exact measurableSet_le (hg j).predictable.measurable.norm measurable_const
+    refine MemLp.of_bound (hg j).predictable.aestronglyMeasurable C
+      (ae_trimMeasureT_of_ae_ae hm ?_)
+    filter_upwards [hgσ j, hσC j] with ω h1 h2
+    filter_upwards [h1, ae_mono hle h2] with s h3 h4
+    exact (congrArg abs h3).trans_le h4
+  have hm : Measurable (Function.uncurry a) :=
+    (StronglyMeasurable.mono ha ℱ.predictable_le_prod).measurable
+  have hi : Integrable (fun p : Ω × ℝ≥0 ↦ a p.2 p.1) (μ.prod (timeMeasureT τ)) := by
+    refine .of_bound (hm.comp measurable_swap).aestronglyMeasurable C ?_
+    refine (Measure.ae_prod_iff_ae_ae
+      (measurableSet_le (hm.comp measurable_swap).norm measurable_const)).2 ?_
+    filter_upwards [haC] with ω h1 using ae_mono hle h1
+  have hD : Integrable (fun ω ↦ driftPath a τ ω) μ := hi.integral_prod_left
+  have hN := integrable_sum_localItoMod (ι := Unit) (fun j ↦ hB.filtered j) hBc
+    (fun _ j ↦ hg j) (fun _ j ↦ hgL j)
+  have hN0 := integral_sum_localItoMod_eq_zero (ι := Unit) (fun j ↦ hB.filtered j) hBc
+    (fun _ j ↦ hg j) (fun _ j ↦ hgL j)
+  have hX : X τ =ᵐ[μ] fun ω ↦ X 0 ω + driftPath a τ ω
+      + ∑ _i : Unit, ∑ j, localItoMod (hB.filtered j) (hg j) τ ω :=
+    (h.ae_forall_eq hBc hg hgσ).mono fun ω h1 ↦ by rw [h1 τ le_rfl]; simp
+  refine ⟨((hX0.add hD).add hN).congr hX.symm, ?_⟩
+  rw [integral_congr_ae hX, integral_add (f := fun ω ↦ X 0 ω + driftPath a τ ω) (hX0.add hD) hN,
+    integral_add hX0 hD, hN0, add_zero]
+  exact congrArg (∫ ω, X 0 ω ∂μ + ·) (integral_integral_swap (f := fun ω s ↦ a s ω) hi)
 
 /-- A process without noise is its initial value plus the integral of its drift. -/
 theorem ae_forall_eq_driftPath (h : HasItoDifferential hB T X a fun _ _ _ ↦ 0) :

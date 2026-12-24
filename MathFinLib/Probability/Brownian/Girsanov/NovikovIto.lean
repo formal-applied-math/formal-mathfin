@@ -7,7 +7,10 @@ module
 
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
+public import MathFinLib.Probability.Analysis.TimeClamp
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-!
 # Novikov's criterion for the Itô integral: `E Z_T = 1`
@@ -25,7 +28,7 @@ its hypotheses from the Itô integral, by truncating `θ`:
 * `Aₙ ≤ A' = ∫₀ᵀθ² ds` and `Aₙ → A'` almost surely, by monotone domination and dominated
   convergence on the almost surely integrable slices of the square-integrable `θ`.
 * The classes of the clips converge to the class `φ` of `θ` in `L²(trimMeasureT T)`
-  (`tendsto_processToLpPredictable_clip`), so the Itô integrals converge in `L²(μ)`, hence in
+  (`tendsto_Lp_clampM`), so the Itô integrals converge in `L²(μ)`, hence in
   measure, hence almost surely along a subsequence.
 
 The condition `E exp(½A') < ∞` also forces `E A' < ∞`, i.e. `θ ∈ L²((0,T] × Ω)`, which is the
@@ -73,10 +76,35 @@ open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
-  ItoIntegralLocalised
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
+
+/-! ### Clipping a process -/
+
+namespace ItoIntegralLocalised
+
+/-- The process `σ` clipped to `[−N, N]`. -/
+noncomputable def clip {Ω : Type*} (N : ℕ) (σ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
+  fun t ω ↦ clampM N (σ t ω)
+
+theorem abs_clip_le {Ω : Type*} (N : ℕ) (σ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    |clip N σ t ω| ≤ N :=
+  clampM_abs_le (Nat.cast_nonneg N) _
+
+theorem clip_eq_self {Ω : Type*} {N : ℕ} {σ : ℝ≥0 → Ω → ℝ} {t : ℝ≥0} {ω : Ω}
+    (h : |σ t ω| ≤ N) : clip N σ t ω = σ t ω :=
+  clampM_eq_self h
+
+theorem clip_isStronglyPredictable {Ω : Type*} [MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
+    (hBmeas : ∀ t, Measurable (B t)) {σ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable (MathFinLib.ItoIntegralL2.natFiltration hBmeas) σ) (N : ℕ) :
+    IsStronglyPredictable (MathFinLib.ItoIntegralL2.natFiltration hBmeas) (clip N σ) :=
+  (continuous_clampM N).comp_stronglyMeasurable hpred
+
+end ItoIntegralLocalised
+
+open ItoIntegralLocalised
 
 /-! ### Measurability and integrability of the slices -/
 
@@ -206,8 +234,11 @@ theorem exists_subseq_ae_tendsto_clip (hB : IsPreBrownianReal B μ)
   set φn : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
     processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
       (abs_clip_le N θ) with hφn
-  have hlim : Tendsto φn atTop (𝓝 φ) :=
-    tendsto_processToLpPredictable_clip hBmeas hpred φ hφ
+  have hlim : Tendsto φn atTop (𝓝 φ) := tendsto_Lp_clampM φ fun n ↦ by
+    filter_upwards [processToLpPredictable_coeFn (μ := μ) T hBmeas
+      (clip_isStronglyPredictable hBmeas hpred n) (abs_clip_le n θ), hφ] with z h1 h2
+    rw [h2]
+    exact h1
   -- the Itô integrals of the clips converge in measure, hence a.e. along a subsequence
   have hWlim : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLM hB T hBmeas (φn n))) atTop
       ⇑(itoIntegralCLM hB T hBmeas φ) :=

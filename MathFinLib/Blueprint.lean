@@ -18,14 +18,13 @@ import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
+import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFinLib.Probability.Martingales.BracketCompensator
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFinLib.Probability.Discrete.DiscreteIto
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaCLM
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
 import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFinLib.Models.BlackScholes.GaussianGirsanov
@@ -58,7 +57,6 @@ import MathFinLib.Models.Binomial.BinomialLimit
 import MathFinLib.Models.Jumps.MertonDominance
 import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
@@ -100,7 +98,6 @@ import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 import MathFinLib.Models.BlackScholes.BinaryBarrierOption
 import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 import MathFinLib.Models.BlackScholes.HeynenKatValuation
-import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
 import MathFinLib.Probability.Laws.MonteCarlo
@@ -834,28 +831,15 @@ attribute [blueprint "def:common-filtration-ito-integral"
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula")
-  (statement := /-- For an Itô process $X = x_0 + \int b\,ds + \int \sigma\,dB$ with adapted
-  continuous coefficients (no boundedness) and $f(t,x)$ with jointly continuous $f_t$, $f_x$,
-  $f_{xx}$, almost surely for every $t \in [0,T]$ at once $f(t,X_t) = f(0,x_0) + \int_0^t (f_t
-  + f_x b + \tfrac12 f_{xx}\sigma^2)(s,X_s)\,ds + \bigl(\int
-  f_x(\cdot,X)\,\sigma\,dB\bigr)_t$, the stochastic integral being the localised predictable
-  Itô integral. The textbook $C^2$ scope, as an identity of processes. One real Brownian
-  motion and a finite horizon $[0,T]$; the multi-dimensional formula and jumps are not
-  covered. -/)]
-  MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
-
-attribute [blueprint "thm:ito-formula-2d"
-  (title := "Two-process Itô formula")
-  (uses := ["thm:ito-formula-c2"])
-  (statement := /-- For $X = x_0 + \int b\,ds + \int \sigma\,dB$ and $Y = y_0 + \int c\,ds + \int
-  \tau\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$
-  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost
-  surely for every $t \in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \int_0^t (f_t + f_x b +
-  f_y c + \tfrac12 f_{xx}\sigma^2 + f_{xy}\sigma\tau + \tfrac12 f_{yy}\tau^2)\,ds + \bigl(\int
-  (f_x\sigma + f_y\tau)\,dB\bigr)_t$; the cross term $\sigma\tau$ is derived. One driver, the
-  natural filtration; the formula for a finite state driven by a Brownian family on one
-  filtration is `ito_formula` and `ito_formula_localised`. -/)]
-  MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
+  (statement := /-- For an Itô process $X = x + \int a\,ds + \int \sigma\,dB$ with a start known
+  at time zero and continuous adapted coefficients (no boundedness), on a filtration that contains
+  the null sets at time zero, and $f(t,x)$ with jointly continuous $f_t$, $f_x$, $f_{xx}$, almost
+  surely for every $t \in [0,T]$ at once $f(t,X_t) = f(0,x) + \int_0^t (f_t + f_x a + \tfrac12
+  f_{xx}\sigma^2)(s,X_s)\,ds + \int_0^t f_x(s,X_s)\,\sigma_s\,dB_s$, the stochastic integral
+  being the localised Itô integral. One state and one driver; several states and predictable
+  coefficients are `thm:ito-formula-predictable-coefficients`. For $X = B$ no condition on the
+  filtration is needed (`ito_formula_brownian_localItoMod`). -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -946,13 +930,12 @@ attribute [blueprint "thm:stochastic-fubini-process"
 
 attribute [blueprint "thm:ito-product-rule"
   (title := "Itô's product rule")
-  (statement := /-- For two Itô processes $X = x_0 + \int b\,ds + \int\sigma\,dB$ and $Y = y_0
-  + \int c\,ds + \int\tau\,dB$ driven by one Brownian motion, with continuous adapted
-  coefficients and no bounds, almost surely at every $t \le T$ at once, $X_tY_t = x_0y_0 +
-  \int_0^t (Xc + Yb + \sigma\tau)\,ds + \int_0^t (X\tau + Y\sigma)\,dB$: the cross term
-  $\int\sigma\tau\,ds$ is derived, by polarisation from the one-process formula. This is Itô's
-  formula for $f(x,y) = xy$ only. -/)]
-  MathFinLib.ItoFormulaAdapted.ito_product_rule_process
+  (statement := /-- Let $dX = a\,dt + \sum_j \sigma_j\,dB^j$ and $dY = b\,dt + \sum_j
+  \tau_j\,dB^j$ on $[0,T]$, for a finite Brownian family with continuous paths on a filtration
+  that contains the null sets at time zero, with predictable coefficients, the drifts integrable
+  and the noise square integrable in time along almost every path. Then $d(XY) = (Xb + Ya +
+  \sum_j \sigma_j\tau_j)\,dt + \sum_j (X\tau_j + Y\sigma_j)\,dB^j$. -/)]
+  MathFinLib.HasItoDifferential.mul
 
 attribute [blueprint "thm:levy-characterization"
   (title := "Lévy's characterization of Brownian motion")
