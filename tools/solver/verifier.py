@@ -25,19 +25,11 @@ from tools.verify.library import imports, module_name
 from tools.verify.mathfinlib_index import cited_constants, declaration_index, strip_comments
 from tools.verify.trunk_reach import Reach
 from . import workspace
-from .records import APPLICATIONS, SHARED, commands, loosened, preserved, untitled
+from .records import (APPLICATIONS, FRONTIER, MAINTAINER, SHARED, commands, credit, derived, foreign, loosened, preserved,
+                      untitled)
 from .slot import lean_slot, lock_file
 
 HERE = Path(__file__).resolve().parent
-# CLAUDE.md, Contributor attribution. The history-based test cannot see a new, uncommitted file.
-MAINTAINER = "Raphael Coelho"
-FRONTIER = "docs/blueprint_frontier.toml"
-# The verifier writes these from the sources, the agent never. Each registry entry carries the corpus counts.
-DERIVED = re.compile(r"verification_ledger\.json|MathFinLib/AxiomAuditGen\.lean|docs/blueprint(?:\.md|_nodes\.json)"
-                     r"|docs/taxonomy\.toml|(?:Palomar/\w+/)?formalization\.yaml")
-# The bibliography is closed. Without a network, an agent can only write a new entry from memory.
-SOURCE = re.compile(r"MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean|benchmarks/\w+\.json|README\.md|docs/[\w-]+\.md|"
-                    + re.escape(FRONTIER))
 CLIENTS = {APPLICATIONS: "MathFinLibExamples.lean", "MathFinLibTest/": "MathFinLibTest.lean"}
 LEDGERS = ("MathFinLib.Blueprint", "MathFinLib.AxiomAudit")  # modules a result is recorded in, not proved in
 PULL = 10**9  # the number of the pull request that does not exist yet
@@ -57,10 +49,6 @@ class Rejected(ValueError):
     """The contribution failed a check. The reason and the log go back to the agent."""
 
 
-def derived(path: str) -> bool:
-    return bool(DERIVED.fullmatch(path))
-
-
 def equipped() -> None:
     """Refuse to start under a Python that cannot run the last gate. The agent has no answer to that refusal."""
     if importlib.util.find_spec("pytest") is None:
@@ -69,9 +57,8 @@ def equipped() -> None:
 
 def scope(files: list[str]) -> list[str]:
     """The modules a contribution touches, if every file is one a contribution may change."""
-    if foreign := [p for p in files if derived(p) or not SOURCE.fullmatch(p)]:
-        raise Rejected("No contribution changes these files. Put them back as they are on the base, or delete them if "
-                       "you added them: " + ", ".join(foreign))
+    if message := foreign(files):
+        raise Rejected(message)
     if not any(p.startswith(tuple(CLIENTS)) for p in files):
         raise Rejected(f"Missing a public use in {APPLICATIONS}")
     modules = [module_name(Path(p)) for p in files if p.endswith(".lean")]
@@ -83,28 +70,6 @@ def scope(files: list[str]) -> list[str]:
 def snippets(text: str) -> dict[str, str]:
     data = json.loads(text)
     return {row["id"]: row["code"]["lean"] for row in (data["theorems"] if isinstance(data, dict) else data)}
-
-
-def check_credit(path: str, before: str | None, after: str) -> None:
-    """A new file names the maintainer on both header lines. An edited one keeps its lines and may gain that name."""
-    def credit(text):
-        header = text.partition("-/")[0] if text.lstrip().startswith("/-") else ""
-        return re.findall(r"^(?:Copyright \(c\)|Authors?:).*", header, re.M)
-
-    old, new = credit(before or ""), credit(after)
-    if before is None:
-        if len(new) != 2 or new[1] != "Authors: " + MAINTAINER or not re.fullmatch(
-                rf"Copyright \(c\) [0-9]{{4}} {re.escape(MAINTAINER)}\. All rights reserved\.", new[0]):
-            raise Rejected(f"Name {MAINTAINER} on both header lines of {path}. Do not copy the credit of a neighbour.")
-    elif path == "MathFinLib.lean" and not old and not new:
-        return  # it only imports, and names no author
-    elif len(old) != 2 or not re.match(r"Authors: *\S", old[1]):
-        raise Rejected(f"The credit of {path} is unclear on the base. The maintainer has to settle it first.")
-    else:
-        if MAINTAINER not in [name.strip() for name in old[1].removeprefix("Authors:").split(",")]:
-            old[1] += ", " + MAINTAINER
-        if new != old:
-            raise Rejected(f"Keep the copyright line of {path} as it is, with this line below it: {old[1]}")
 
 
 def protect(tree: Path, files: list[str], job: dict) -> None:
@@ -121,7 +86,8 @@ def protect(tree: Path, files: list[str], job: dict) -> None:
                        + ". Restore these files from the base and make only your own edits again.")
     for path, (before, after) in texts.items():
         if path.endswith(".lean"):
-            check_credit(path, before, after)
+            if message := credit(path, before, after):
+                raise Rejected(message)
             if before is None and path.startswith(APPLICATIONS) and (message := untitled(path, after)):
                 raise Rejected(message)
             if message := commands(path, before or "", after, strip_comments):

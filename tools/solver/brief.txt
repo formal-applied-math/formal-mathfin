@@ -31,7 +31,7 @@ Work in this order.
    and name it, with its chapter, under `Missing source` in REPORT.md. The maintainer adds it.
    New Lean files carry MAINTAINER on the copyright and the Authors line. Never credit an AI. Leave generated files
    alone (verification_ledger.json, AxiomAuditGen.lean, blueprint.md, blueprint_nodes.json, formalization.yaml,
-   taxonomy.toml). The verifier writes them. Never edit tools, tests, ratchet.json, CI or pins.
+   taxonomy.toml). The verifier writes them. Never edit tools, tests, ratchet.json, subjects.toml, CI or pins.
 4. Run `python3 -I -B TOOLS/records.py` until it is clean, and read its advice. Then read your whole diff
    as a stranger: every docstring, description and scope against the statement it describes, each step you wrote
    twice, each lemma that belongs in a more general module.
