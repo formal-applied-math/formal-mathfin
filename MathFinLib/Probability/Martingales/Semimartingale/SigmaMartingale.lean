@@ -702,8 +702,9 @@ theorem isSigmaMartingale_iff_forall_stoppedProcess {τ : ℕ → Ω → WithTop
   have h1b : IsLocallyBounded 𝓕 P (1 : ℝ≥0 × Ω → ℝ) :=
     isLocallyBounded_of_bounded (c := 1) fun _ ↦ by simp
   have hDm (n : ℕ) := stronglyMeasurable_cutIoc (hτ.isStoppingTime n) h1m
-  have hDb (n : ℕ) : IsLocallyBounded 𝓕 P (cutIoc (τ n) 1) := h1b.of_abs_le (abs_cutIoc_le (τ n) 1)
-  refine isSigmaMartingale_of_iUnion hX (D := fun n ↦ support (cutIoc (τ n) 1))
+  have hDb (n : ℕ) : IsLocallyBounded 𝓕 P (cutIoc (τ n) (1 : ℝ≥0 × Ω → ℝ)) :=
+    h1b.of_abs_le (abs_cutIoc_le (τ n) 1)
+  refine isSigmaMartingale_of_iUnion hX (D := fun n ↦ support (cutIoc (τ n) (1 : ℝ≥0 × Ω → ℝ)))
     (fun n ↦ ((hDm n).measurableSet_eq_fun stronglyMeasurable_zero).compl) ?_ fun n ↦ ?_
   · filter_upwards [hτ.tendsto_top] with ω hω t ht
     obtain ⟨n, hn⟩ := (hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))).exists
@@ -1229,8 +1230,8 @@ private lemma isSigmaMartingale_jumpAt [IsFiniteMeasure P] [P.IsComplete] (hT : 
   refine isSigmaMartingale_of_iUnion hX (D := fun n ↦ (support (c n))ᶜ) (fun n ↦ (hD n).compl)
     (.of_forall fun ω t ht ↦ ?_) fun n ↦ ?_
   · obtain ⟨n, hn⟩ := (ha.eventually (gt_mem_nhds ht)).exists
-    refine ⟨n, notMem_support.2 (indicator_of_notMem (fun hz ↦ ?_) _)⟩
-    exact hn.not_ge (WithTop.coe_le_coe.1 hz.2)
+    refine ⟨n, notMem_support.2 (cutIoc_of_notMem (fun hz ↦ ?_) _)⟩
+    exact hn.not_ge (WithTop.coe_le_coe.1 (mem_stochIoc_zero.1 hz).2)
   · rw [hDe]
     have hm : StronglyMeasurable[(revealAt P T).predictable] (1 + (-1 : ℝ) • c n) :=
       h1m.add ((hcm n).const_smul _)

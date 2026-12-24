@@ -131,10 +131,10 @@ private theorem truncate_cutIoc (n : ℕ) (τ : Ω → WithTop ℝ≥0) (H : ι 
     truncate n (fun i ↦ cutIoc τ (H i)) = fun i ↦ cutIoc τ (truncate n H i) := by
   classical
   funext i z
-  by_cases hz : 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2
-  · have e (K : ℝ≥0 × Ω → ℝ) : cutIoc τ K z = K z := cutIoc_of_le hz.1 hz.2
+  by_cases hz : z ∈ stochIoc 0 τ
+  · have e (K : ℝ≥0 × Ω → ℝ) : cutIoc τ K z = K z := cutIoc_of_mem hz K
     simp only [truncate, indicator_apply, mem_ofPred_eq, e]
-  · have e (K : ℝ≥0 × Ω → ℝ) : cutIoc τ K z = 0 := indicator_of_notMem hz K
+  · have e (K : ℝ≥0 × Ω → ℝ) : cutIoc τ K z = 0 := cutIoc_of_notMem hz K
     simp only [truncate, indicator_apply, e, ite_self]
 
 private theorem sumInt_truncate_cutIoc_ae_eq (hS : ∀ i, IsIntegrator 𝓕 P (S i))
@@ -269,8 +269,8 @@ theorem isVectorIntegral_single [DecidableEq ι] (hS : ∀ i, IsIntegrator 𝓕 
     have e : cutIoc (fun _ ↦ ((n : ℝ≥0) : WithTop ℝ≥0)) (1 : ℝ≥0 × Ω → ℝ)
         = Function.uncurry ⇑(V n) := by
       funext z
-      rw [Function.uncurry, hV, cutIoc]
-      simp only [indicator, mem_Ioc, WithTop.coe_le_coe, mem_ofPred_eq, Pi.one_apply]
+      rw [Function.uncurry, hV]
+      exact cutIoc_coe_apply (fun _ ↦ (n : ℝ≥0)) 1 z.1 z.2
     rw [← stoppedProcess_eq_of_le (u := stochInt 𝓕 P (S i) 1)
       (τ := fun _ ↦ ((n : ℝ≥0) : WithTop ℝ≥0)) (WithTop.coe_le_coe.2 hn), ← h3 n t, e, h2 n t, hVi,
       min_eq_right hn]
