@@ -163,12 +163,13 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 
 ### One stochastic calculus
 
-The Itô integral against Brownian motion is proved to be the integral against a semimartingale, and
-each notion of an Itô process has an Itô differential (`HasItoDifferential`), which makes it a
-semimartingale. Stopped integrals use the stochastic intervals of BrownianMotion. Itô's formula with a
-time argument uses the class `HasC12On` for processes driven by Brownian motion. The formula along one
-path and the formula with jumps keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate
-the two. All names below are relative to `MathFinLib.FilteredIto` unless they are written in full.
+The Itô integral of a locally bounded integrand against Brownian motion is proved to be the integral
+against a semimartingale. Under the conditions stated in each theorem, every notion of an Itô process
+gives an Itô differential (`HasItoDifferential`), `IsItoProcessUntil` for the time `T` only, and a
+process with an Itô differential on `[0, T]` agrees there with a continuous semimartingale. Stopped
+integrals use the stochastic intervals of BrownianMotion. Itô's formula in time and space takes one
+hypothesis `HasC12On` where the table says so. The formula along one path and the formula with jumps
+keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate the two. All names below are relative to `MathFinLib.FilteredIto` unless they are written in full.
 
 | Earlier API | Current API |
 |---|---|
@@ -188,7 +189,7 @@ the two. All names below are relative to `MathFinLib.FilteredIto` unless they ar
 | `driftPath_beforeStop`, `norm_sq_indicator_beforeStop`, `memLp_indicator_beforeStop`, `LocalIto.PathwiseSquareIntegrable.indicator_beforeStop` | `driftPath_cutIoc`, `norm_sq_cutIoc`, `memLp_cutIoc`, `LocalIto.PathwiseSquareIntegrable.cut` |
 | `CommonStopping.stochInterval_eq_iInter` | Removed. `stochIcc` is predictable by `MathFinLib.measurableSet_stochIcc_zero`. |
 | `CommonIto.exists_isStop_abs_le` | `CommonStopping.exists_isStop_norm_le`, for a process with values in a normed space |
-| `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for a predictable integrand that is locally bounded and square integrable in time along almost every path. The agreement needs no complete filtration. |
+| `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for a predictable integrand that is locally bounded. The first asks that it is square integrable in time on every path, and needs no complete filtration. The second is for every version `v` of `σ` with that property; for `σ` itself pass `v = σ`. |
 | `MathFinLib.monotone_setIntegral_Ioc`, `MathFinLib.locallyBoundedVariationOn_driftPath_comp` | Same names, for a rate that is integrable on each interval `(0, τ t]`, with a monotone clock `τ`. |
 
 ### One exit time

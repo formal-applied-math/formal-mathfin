@@ -32,11 +32,14 @@ it serves.
 * `IsItoProcess` has an adapted drift and predictable noise of finite mean energy, and the equation
   almost surely at each time.
 
-The last section proves that each of the other three gives the first, the second when its drift is
-predictable, the third when the equation holds up to `T`, and the last when its drift has a
-predictable version, its paths are continuous and its start is known at time zero. It also proves
-that a process with an Itô differential is a continuous semimartingale: its martingale part is the
-sum of the Itô integrals and its part of finite variation is the integral of the drift.
+Each of the other three gives the first, for Brownian motions with continuous paths: the second when
+its drift is predictable, the third when the equation holds up to `T`, and the last when its drift
+has a predictable version, its paths are continuous and its start is known at time zero. The second
+and the third also ask that the filtration contain the null sets at time zero.
+
+For a filtration with those null sets a process with an Itô differential agrees on `[0, T]` with a
+continuous semimartingale. Its martingale part is the sum of the Itô integrals and its part of
+finite variation is the integral of the drift.
 
 ## Main definitions
 
@@ -53,8 +56,9 @@ sum of the Itô integrals and its part of finite variation is the integral of th
   deterministic initial values.
 * `ItoProc.hasItoDifferential`, `IsItoProcessUntil.hasItoDifferential`,
   `IsItoProcess.hasItoDifferential`: each form of an Itô process has an Itô differential.
-* `HasItoDifferential.exists_isSemimartingaleDecomposition`: a process with an Itô differential is a
-  continuous semimartingale.
+* `HasItoDifferential.exists_isLocalMartingale`: the noise is a continuous local martingale.
+* `HasItoDifferential.exists_isSemimartingaleDecomposition`: a process with an Itô differential
+  agrees on the horizon with a continuous semimartingale.
 
 ## References
 
@@ -270,7 +274,7 @@ variable {ι : Type*} {X a : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → �
 
 /-- **An Itô process with continuous coefficients and `L²` kernels has an Itô differential.** The
 structure `ItoProc` asks for a drift with continuous paths and does not say that it is predictable,
-so this is a hypothesis. -/
+so this is a hypothesis. The filtration contains the null sets at time zero. -/
 theorem FilteredIto.CommonIto.ItoProc.hasItoDifferential
     {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := P) T ℱ)}
     (hX : FilteredIto.CommonIto.ItoProc hB T X y a σ φ)
@@ -297,7 +301,8 @@ theorem FilteredIto.CommonIto.ItoProc.hasItoDifferential
   rw [h1 i t ht, h2, Finset.sum_congr rfl fun j _ ↦ h3 j t ht]
   rfl
 
-/-- **An Itô process up to the horizon has an Itô differential.** -/
+/-- **An Itô process up to the horizon has an Itô differential**, for a filtration that contains the
+null sets at time zero. -/
 theorem FilteredIto.CommonIto.IsItoProcessUntil.hasItoDifferential
     (hX : FilteredIto.CommonIto.IsItoProcessUntil hB T (fun _ ↦ T) y a σ X)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ P ≤ ℱ 0) (i : ι) :
@@ -328,6 +333,16 @@ theorem IsItoProcess.hasItoDifferential {c : Ω → ℝ} {α w : ℝ≥0 → Ω 
   exact (continuousOn_const.add (continuousOn_setIntegral_Ioc (h.drift.integrableOn ω T))).add
     (continuousOn_finsetSum _ fun j _ ↦ hω j)
 
+end Forms
+
+/-! ### Itô processes are continuous semimartingales -/
+
+section Semimartingale
+
+open ItoLocalMartingale AdaptedDrift
+
+variable {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
+
 /-- The integral of a predictable rate that is integrable on `(0, T]`, stopped at `T`, is a
 continuous process of finite variation. -/
 theorem isFiniteVariationProcess_driftPath_min {b : ℝ≥0 → Ω → ℝ} (hb : IsStronglyPredictable ℱ b)
@@ -343,47 +358,72 @@ theorem isFiniteVariationProcess_driftPath_min {b : ℝ≥0 → Ω → ℝ} (hb 
     (τ := fun t ↦ min t T) (fun _ _ h ↦ min_le_min_right T h) fun t ↦
       (hbi ω).mono_set (Ioc_subset_Ioc_right (min_le_right t T))
 
-/-- **A process with an Itô differential is a continuous semimartingale.** Let
-`dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`. Then `X` agrees on `[0, T]` with the sum of an initial value, a
-continuous local martingale and a continuous process of finite variation. The local martingale is
-`∑ⱼ ∫ σⱼ dBʲ` and the process of finite variation is `∫ a dt`, both stopped at `T`. -/
-theorem HasItoDifferential.exists_isSemimartingaleDecomposition {X a : ℝ≥0 → Ω → ℝ}
-    {σ : J → ℝ≥0 → Ω → ℝ} (h : HasItoDifferential hB T X a σ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ P ≤ ℱ 0) :
-    ∃ Z M F : ℝ≥0 → Ω → ℝ, IsSemimartingaleDecomposition ℱ P Z M F ∧
-      (∀ᵐ ω ∂P, ∀ t ≤ T, Z t ω = X t ω) ∧ (∀ᵐ ω ∂P, ∀ t, F t ω = driftPath a (min t T) ω) ∧
-      ∃ (σ' : J → ℝ≥0 → Ω → ℝ) (hσ' : ∀ j, PathwiseSquareIntegrable ℱ T (σ' j)),
-        (∀ j, ∀ᵐ ω ∂P, ∀ᵐ s ∂timeMeasureT T, σ' j s ω = σ j s ω) ∧
-        ∀ᵐ ω ∂P, ∀ t, M t ω = ∑ j, localItoMod (hB.filtered j) (hσ' j) (min t T) ω := by
-  obtain ⟨x, a', σ', hσ', hx, ha', hai, hae, hσe, he⟩ := h
-  obtain ⟨M, hMc, hMa, hM, hMe⟩ :=
-    FilteredIto.CommonIto.exists_isLocalMartingale_sum_localItoMod h0 hB.filtered hBc hσ'
-  have hM0 : ∀ᵐ ω ∂P, M 0 ω = 0 := by
-    filter_upwards [hMe, ae_all_iff.2 fun j ↦
-      localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)] with ω h1 h2
-    simp [h1, h2]
-  -- the martingale part, starting from zero on every path
-  let N (t : ℝ≥0) (ω : Ω) : ℝ := M t ω - M 0 ω
-  have hNa : StronglyAdapted ℱ N := fun t ↦ (hMa t).sub ((hMa 0).mono (ℱ.mono zero_le))
-  have hNc (ω : Ω) : Continuous fun t ↦ N t ω := (hMc ω).sub continuous_const
-  have hN0 (ω : Ω) : N 0 ω = 0 := sub_self _
-  have hNM : ∀ᵐ ω ∂P, ∀ t, N t ω = M t ω := hM0.mono fun ω h t ↦ by simp only [N, h, sub_zero]
-  have hN : IsLocalMartingale N ℱ P := isLocalMartingale_congr_ae hM hNa
-    (fun ω ↦ (hNc ω).isCadlag) (hNM.mono fun ω h t ↦ (h t).symm)
-  have hF := isFiniteVariationProcess_driftPath_min (T := T) ha' fun ω ↦ hai ω
-  have hF0 (ω : Ω) : driftPath a' (min 0 T) ω = 0 := hF.zero ω
-  refine ⟨fun t ω ↦ x ω + N t ω + driftPath a' (min t T) ω, N, _,
-    ⟨hN, hNa, hNc, hN0, hF, fun t ω ↦ ?_⟩, ?_, ?_, σ', hσ', hσe, ?_⟩
-  · simp only [hN0, hF0, add_zero]
-  · filter_upwards [he, hNM, hMe] with ω h1 h2 h3 t ht
-    rw [h1 t ht, h2 t, h3 t, min_eq_left ht]
-    ring
-  · filter_upwards [hae] with ω h t
-    exact integral_congr_ae
-      (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right (min_le_right t T)) h)
-  · filter_upwards [hNM, hMe] with ω h2 h3 t
-    rw [h2 t, h3 t]
+/-- **The noise of an Itô process is a continuous local martingale.** For `dX = a dt + ∑ⱼ σⱼ dBʲ` on
+`[0, T]` there is a continuous local martingale `M` from `0`, frozen after `T`, with
+`X_t = X_0 + ∫_0^t a ds + M_t` for all `t ≤ T`, almost surely. -/
+theorem HasItoDifferential.exists_isLocalMartingale (h0 : nullsAlg mΩ P ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hX : HasItoDifferential hB T X a σ) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ P ∧ StronglyAdapted ℱ M ∧
+      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      (HasItoDifferential hB T M (fun _ _ ↦ 0) σ) ∧
+      ∀ᵐ ω ∂P, ∀ t, X (min t T) ω = X 0 ω + driftPath a (min t T) ω + M t ω := by
+  obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := hX
+  obtain ⟨N, hNc, hNa, hN, hNe⟩ := FilteredIto.CommonIto.exists_isLocalMartingale_sum_localItoMod h0
+    (fun j ↦ hB.filtered j) hBc hσ'
+  have hN0 : ∀ᵐ ω ∂P, N 0 ω = 0 := by
+    filter_upwards [hNe, ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)]
+      with ω h1 h2
+    rw [h1, min_eq_left zero_le]
+    exact Finset.sum_eq_zero fun j _ ↦ h2 j
+  have hMa : StronglyAdapted ℱ fun t ω ↦ N t ω - N 0 ω := fun t ↦
+    (hNa t).sub ((hNa 0).mono (ℱ.mono zero_le))
+  have hMc (ω : Ω) : Continuous fun t ↦ N t ω - N 0 ω := (hNc ω).sub continuous_const
+  refine ⟨fun t ω ↦ N t ω - N 0 ω, isLocalMartingale_congr_ae hN hMa (fun ω ↦ (hMc ω).isCadlag) ?_,
+    hMa, hMc, fun ω ↦ sub_self _, ?_, ?_⟩
+  · filter_upwards [hN0] with ω h1 t
+    rw [h1, sub_zero]
+  · refine HasItoDifferential.of_eq (x := fun _ ↦ 0) measurable_const (.const 0) hσ' hσe ?_
+    filter_upwards [hNe, hN0] with ω h1 h2 t ht
+    rw [h1, h2, min_eq_left ht]
+    simp [driftPath]
+  · filter_upwards [he, hNe, hN0, hae] with ω h1 h2 h3 h4 t
+    have h5 := h1 0 zero_le
+    have h6 := h2 0
+    rw [min_eq_left zero_le] at h6
+    rw [← h6, h3] at h5
+    rw [h1 _ (min_le_right t T), h2, h5, h3, driftPath_congr_ae h4 (min_le_right t T)]
+    simp [driftPath]
 
-end Forms
+/-- **A process with an Itô differential is a continuous semimartingale.** Let
+`dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, for Brownian motions with continuous paths and a filtration
+that contains the null sets at time zero. Then for almost every path `X` agrees on `[0, T]` with the
+sum of an initial value known at time zero, a continuous local martingale and a continuous process
+of finite variation. The local martingale has the differential `∑ⱼ σⱼ dBʲ`, so on `[0, T]` it is the
+sum of the Itô integrals, and the process of finite variation is `∫ a dt`, stopped at `T`. -/
+theorem HasItoDifferential.exists_isSemimartingaleDecomposition (h0 : nullsAlg mΩ P ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hX : HasItoDifferential hB T X a σ) :
+    ∃ Z M F : ℝ≥0 → Ω → ℝ, IsSemimartingaleDecomposition ℱ P Z M F ∧
+      StronglyMeasurable[ℱ 0] (Z 0) ∧ (∀ᵐ ω ∂P, ∀ t ≤ T, Z t ω = X t ω) ∧
+      (∀ᵐ ω ∂P, ∀ t, F t ω = driftPath a (min t T) ω) ∧
+      HasItoDifferential hB T M (fun _ _ ↦ 0) σ := by
+  obtain ⟨Y, hYa, -, hYX⟩ := hX.exists_version hBc h0
+  obtain ⟨a', ha', hai, hae⟩ := hX.drift
+  obtain ⟨M, hM, hMa, hMc, hM0, hMσ, hXM⟩ := hX.exists_isLocalMartingale h0 hBc
+  have hF := isFiniteVariationProcess_driftPath_min (T := T) ha' fun ω ↦
+    memLp_one_iff_integrable.1 (hai ω)
+  have hFa : ∀ᵐ ω ∂P, ∀ t, driftPath a' (min t T) ω = driftPath a (min t T) ω :=
+    hae.mono fun ω h t ↦ driftPath_congr_ae h (min_le_right t T)
+  have hZ (ω : Ω) : Y 0 ω + M 0 ω + driftPath a' (min 0 T) ω = Y 0 ω := by
+    rw [hM0, show driftPath a' (min 0 T) ω = 0 from hF.zero ω, add_zero, add_zero]
+  refine ⟨fun t ω ↦ Y 0 ω + M t ω + driftPath a' (min t T) ω, M, _,
+    ⟨hM, hMa, hMc, hM0, hF, fun t ω ↦ by rw [hZ]⟩, ?_, ?_, hFa, hMσ⟩
+  · simpa only [hZ] using hYa 0
+  · filter_upwards [hYX, hFa, hXM] with ω h1 h2 h3 t ht
+    have h4 := h3 t
+    rw [min_eq_left ht] at h4
+    rw [h4, h1 0 zero_le, h2 t, min_eq_left ht]
+    ring
+
+end Semimartingale
 
 end MathFinLib

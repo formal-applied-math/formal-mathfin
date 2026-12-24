@@ -6620,20 +6620,22 @@ attribute [blueprint "thm:ito-integral-is-semimartingale-integral"
   (title := "The Itô integral is the integral against a semimartingale")
   (uses := ["def:local-ito-pathwise-square-integrable", "def:integral-operator"])
   (statement := /-- Let $B$ be a Brownian motion with continuous paths for a filtration. For a
-  predictable, locally bounded $\sigma$ with $\int_0^T\sigma_s^2\,ds<\infty$ almost surely, the Itô
+  predictable, locally bounded $\sigma$ with $\int_0^T\sigma_s^2\,ds<\infty$ on every path, the Itô
   integral of $\sigma$, built from the isometry and localisation, is the integral $\int\sigma\,dB$
   against $B$ as a semimartingale, almost surely at all times of $[0,T]$ at once. For a complete
-  filtration one local martingale on the half-line is the Itô integral on every such horizon
-  (`exists_isLocalMartingale_localItoMod_ae_eq`). -/)]
+  filtration a predictable, locally bounded $\sigma$ has a version that satisfies the last
+  condition, and one local martingale on the half-line is the Itô integral of every such version on
+  every horizon (`exists_isLocalMartingale_localItoMod_ae_eq`). -/)]
   MathFinLib.IsIntegralOperator.localItoMod_ae_eq
 
 attribute [blueprint "thm:ito-process-semimartingale"
   (title := "An Itô process is a continuous semimartingale")
-  (uses := ["def:local-ito-pathwise-square-integrable", "thm:semimartingale-integral"])
-  (statement := /-- Let $dX=a\,dt+\sum_j\sigma_j\,dB^j$ on $[0,T]$ for a finite Brownian family,
-  with predictable coefficients, $\int_0^T|a_s|\,ds<\infty$ and $\int_0^T\sigma_{j,s}^2\,ds<\infty$
-  almost surely, on a filtration that contains the null sets at time zero. Then $X$ agrees on $[0,T]$
-  with an initial value plus a continuous local martingale, the sum of the Itô integrals of the
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- Let $dX=a\,dt+\sum_j\sigma_j\,dB^j$ on $[0,T]$ for a finite Brownian family with
+  continuous paths, from an initial value known at time zero, with predictable coefficients,
+  $\int_0^T|a_s|\,ds<\infty$ and $\int_0^T\sigma_{j,s}^2\,ds<\infty$ almost surely, on a filtration
+  that contains the null sets at time zero. Then almost surely $X$ agrees on $[0,T]$ with an initial
+  value known at time zero, plus a continuous local martingale, the sum of the Itô integrals of the
   $\sigma_j$, plus a process of finite variation, the integral of $a$. -/)]
   MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition
 

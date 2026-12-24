@@ -7,6 +7,7 @@ module
 
 public import BrownianMotion.StochasticIntegral.PredictableTime
 public import MathFinLib.Probability.Martingales.OptionalSection
+public import MathFinLib.Probability.Martingales.StochasticInterval
 
 /-!
 # The predictable section theorem
@@ -77,23 +78,6 @@ theorem measurableSet_predictable_prod_univ {C : Set ℝ≥0} (hC : MeasurableSe
       fun _ _ ↦ continuousWithinAt_id
   rw [prod_univ]
   exact h.measurable hC
-
-/-- The set of times after a stopping time is predictable. -/
-theorem measurableSet_predictable_lt (hτ : IsStoppingTime 𝓕 τ) :
-    MeasurableSet[𝓕.predictable] {z : ℝ≥0 × Ω | τ z.2 < z.1} := by
-  have e : {z : ℝ≥0 × Ω | τ z.2 < z.1}
-      = ⋃ n, Ioi (TopologicalSpace.denseSeq ℝ≥0 n)
-        ×ˢ {ω | τ ω ≤ TopologicalSpace.denseSeq ℝ≥0 n} := by
-    ext ⟨t, ω⟩
-    simp only [mem_ofPred_eq, mem_iUnion, mem_prod, mem_Ioi]
-    refine ⟨fun h ↦ ?_, fun ⟨n, h1, h2⟩ ↦ h2.trans_lt (WithTop.coe_lt_coe.2 h1)⟩
-    obtain ⟨a, ha⟩ := WithTop.ne_top_iff_exists.1 (h.trans (WithTop.coe_lt_top t)).ne
-    rw [← ha] at h ⊢
-    obtain ⟨_, ⟨n, rfl⟩, h1, h2⟩ :=
-      (TopologicalSpace.denseRange_denseSeq ℝ≥0).exists_between (WithTop.coe_lt_coe.1 h)
-    exact ⟨n, h2, WithTop.coe_le_coe.2 h1.le⟩
-  rw [e]
-  exact .iUnion fun n ↦ measurableSet_predictable_Ioi_prod (hτ.measurableSet_le _)
 
 /-- **A stopping time with a predictable graph is a predictable time**, and conversely. -/
 theorem isPredictableTime_iff_measurableSet_graph (hτ : IsStoppingTime 𝓕 τ) :

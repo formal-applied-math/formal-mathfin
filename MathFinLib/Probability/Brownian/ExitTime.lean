@@ -20,11 +20,12 @@ Two times at which a continuous adapted process `X : ℝ≥0 → Ω → E` leave
   It is a finite stopping time, a stopping rule with horizon `T` (`exitRule`), and the time to use
   when a problem names a region: a barrier, a continuation region, the domain of a function.
 * `exitTime B N`: the first time `|B|` reaches the level `N`, with no horizon and the value `⊤` if
-  it never does. The times for `N = 0, 1, 2, …` are a localizing sequence, and up to the `N`-th one
-  the process is in `[−N, N]`. This is the sequence that localises a continuous local martingale.
+  it never does. The times for `N = 0, 1, 2, …` are a localizing sequence, and at positive times up
+  to the `N`-th one the process is in `[−N, N]`. This is the sequence that localises a continuous
+  local martingale.
 
-Both are hitting times of a closed set, so they are stopping times for any filtration
-(`isStoppingTime_hittingAfter_of_isClosed`).
+The second, and the first for an open `V`, are hitting times of a closed set, so they are stopping
+times for any filtration (`isStoppingTime_hittingAfter_of_isClosed`).
 
 ## Main definitions
 
@@ -35,8 +36,9 @@ Both are hitting times of a closed set, so they are stopping times for any filtr
 ## Main results
 
 * `isStoppingTime_exitCap`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases`: the capped
-  exit time from an open set `V` is a stopping time, the process is in `V` before it and in the
-  closure of `V` up to it, and at that time it is outside `V` unless it stayed inside up to `T`.
+  exit time from an open set `V` is a stopping time, the process is in `V` before it and, if it
+  starts in the closure of `V`, in the closure up to it, and at that time it is outside `V` unless
+  it stayed inside up to `T`.
 * `exists_forall_le_exitCap_ball`: the exit times from large balls pass every fixed time.
 * `measurableSet_forall_mem_of_isOpen`: for such a process and an open set `V`, the event
   `{X_s ∈ V for all s ≤ t}` is known at time `t`.

@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Copyright (c) 2026 axknxla, Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -18,9 +18,9 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 # Hitting a closed set along a continuous path
 
 A continuous path is in a closed set `s` at the first time it hits it, so the hitting time is at
-most `i` exactly when the path is in `s` at some time up to `i`. The time order is not
-well founded, as Mathlib's `hittingAfter_le_iff` asks; closedness of `s` and continuity of the path
-take its place.
+most `i` exactly when the path is in `s` at some time up to `i`. Mathlib's `hittingAfter_le_iff`
+asks for a well-founded order of the times, which `ℝ≥0` is not; closedness of `s` and continuity of
+the path take its place.
 
 The event that a continuous path meets `s` during `[n, i]` can be read from countably many of its
 values in `[n, i]`: for every `m` one of them is within `1 / (m + 1)` of `s`. So the hitting time
@@ -29,15 +29,15 @@ continuity. For an open set such as `{x | N < ‖x‖}` only `{τ < i}` is descr
 gives a stopping time when the filtration is right-continuous (Mathlib's
 `isStoppingTime_hittingAfter_of_open`).
 
-The hitting times of `{x | n ≤ ‖x‖}` for `n = 0, 1, …` localise a continuous adapted process: until
-the `n`-th one its norm is at most `n`.
+The hitting times of `{x | n ≤ ‖x‖}` for `n = 0, 1, …` localise a continuous adapted process: at
+positive times up to the `n`-th one its norm is at most `n`.
 
 ## Main results
 
 * `hittingAfter_le_iff_of_isClosed`, `hittingAfter_mem_of_isClosed`: the hitting time of a closed
   set is attained.
-* `mem_of_le_hittingAfter`: up to the hitting time of `s`, that time included, the path is in every
-  closed set that contains the complement of `s`.
+* `mem_of_le_hittingAfter`: at the times after `n` up to the hitting time of `s` after `n`, that
+  time included, the path is in every closed set that contains the complement of `s`.
 * `exists_measurableSet_iff_exists_mem_of_isClosed`: meeting a closed set during `[n, i]` is an
   event of the values in `[n, i]`.
 * `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous

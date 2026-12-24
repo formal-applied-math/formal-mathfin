@@ -72,6 +72,22 @@ noncomputable def canonicalRectangleExitTime (k h x R : ℝ) (δ : ℝ≥0) : (�
   @StoppingRule.time _ (completedMeasurableSpace gaussianLimit) ℝ≥0 _ brownianUsualFiltration δ
     (canonicalRectangleExitRule k h x R δ)
 
+/-- If the driver starts at zero, the exit from the rectangle is at a positive time, and the
+log-state is within `R` of its start up to that time, the time itself included. -/
+theorem canonicalRectangleExit_of_brownian_zero (k h x : ℝ) {R : ℝ} (hR : 0 < R)
+    {δ : ℝ≥0} (hδ : 0 < δ) {ω : ℝ≥0 → ℝ} (hω : brownian 0 ω = 0) :
+    0 < canonicalRectangleExitTime k h x R δ ω ∧
+      ∀ s ≤ canonicalRectangleExitTime k h x R δ ω,
+        |logState brownian (k-h-1) (Real.sqrt 2) x s ω-x| ≤ R := by
+  have hc := brownianLogState_continuous (k-h-1) (Real.sqrt 2) x ω
+  have hs : logState brownian (k-h-1) (Real.sqrt 2) x 0 ω ∈ Metric.ball x R := by
+    rw [Metric.mem_ball, Real.dist_eq]
+    simpa only [logState,NNReal.coe_zero,mul_zero,add_zero,hω,sub_self,abs_zero] using hR
+  refine ⟨exitCap_pos Metric.isOpen_ball hc hδ hs, fun s hst ↦ ?_⟩
+  have hb := Metric.mem_closedBall.1 (mem_of_le_exitCap (T := δ) (V := Metric.ball x R) hc
+    Metric.isClosed_closedBall Metric.ball_subset_closedBall (Metric.ball_subset_closedBall hs) hst)
+  rwa [Real.dist_eq] at hb
+
 theorem canonicalRectangleExit_boundary_ae (k h x : ℝ) {R : ℝ} (hR : 0 < R)
     {δ : ℝ≥0} (hδ : 0 < δ) :
     ∀ᵐ ω ∂completedMeasure gaussianLimit,
@@ -81,18 +97,13 @@ theorem canonicalRectangleExit_boundary_ae (k h x : ℝ) {R : ℝ} (hR : 0 < R)
   let μ := completedMeasure gaussianLimit
   have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
   filter_upwards [hz] with ω hω
-  have hc := brownianLogState_continuous (k-h-1) (Real.sqrt 2) x ω
-  have hs : logState brownian (k-h-1) (Real.sqrt 2) x 0 ω ∈ Metric.ball x R := by
-    rw [Metric.mem_ball, Real.dist_eq]
-    simpa only [logState,NNReal.coe_zero,mul_zero,add_zero,hω,sub_self,abs_zero] using hR
-  have hb := Metric.mem_closedBall.1 (mem_of_le_exitCap (T := δ) hc Metric.isClosed_closedBall
-    Metric.ball_subset_closedBall (Metric.ball_subset_closedBall hs) le_rfl)
-  rw [Real.dist_eq] at hb
-  refine ⟨exitCap_pos Metric.isOpen_ball hc hδ hs, hb, ?_⟩
-  rcases exitCap_cases (T := δ) (V := Metric.ball x R) Metric.isOpen_ball hc with h | h
+  obtain ⟨hpos, hb⟩ := canonicalRectangleExit_of_brownian_zero k h x hR hδ hω
+  refine ⟨hpos, hb _ le_rfl, ?_⟩
+  rcases exitCap_cases (T := δ) (V := Metric.ball x R) Metric.isOpen_ball
+    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x ω) with h | h
   · exact Or.inr h.1
   · rw [Metric.mem_ball, Real.dist_eq, not_lt] at h
-    exact Or.inl (hb.antisymm h)
+    exact Or.inl ((hb _ le_rfl).antisymm h)
 
 theorem canonicalRectangleExit_le_contact {k h : ℝ} (hk : 0 ≤ k) {x R : ℝ} {T δ : ℝ≥0}
     (hrect : InContinuationRectangle k h x T R δ) (ω : ℝ≥0 → ℝ) :

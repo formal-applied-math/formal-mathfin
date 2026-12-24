@@ -1728,9 +1728,12 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
   comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
   (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On`). The statement of
   `sc-ito-formula-local-c12` did not change. Its old proof, by mollification in time, is gone.
-- The local Itô integral of a predictable, locally bounded process is its integral in the general
-  sense (`MathFinLib.IsIntegralOperator.localItoMod_ae_eq`), and one local martingale on the
-  half-line gives it on every horizon (`MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq`).
+- For a Brownian motion with continuous paths, the local Itô integral on `[0, T]` of a predictable,
+  locally bounded process that is square integrable in time on every path is its integral in the
+  general sense (`MathFinLib.IsIntegralOperator.localItoMod_ae_eq`). For a complete filtration every
+  predictable, locally bounded process has a version with that property, and one local martingale on
+  the half-line gives the integral on every horizon
+  (`MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq`).
 - In a market with a local pricing law the gain of a delta-hedged option on finitely many assets is
   theta, half of gamma against the continuous part of the covariations, and at each jump of the
   prices the distance between the value and its tangent plane
