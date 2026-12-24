@@ -129,13 +129,9 @@ variable [MeasurableSpace ι] [MeasurableSingletonClass ι]
 
 omit [MeasurableSingletonClass ι] in
 /-- The event that the observations are `y 0, …, y n` is measurable. -/
-lemma measurableSet_observed (y : ℕ → β) (n : ℕ) : MeasurableSet (observed (ι := ι) y n) := by
-  have h : observed (ι := ι) y n = ⋂ k ∈ Set.Iic n, (fun ω ↦ (ω k).2) ⁻¹' {y k} := by
-    ext ω
-    simp [observed]
-  rw [h]
-  exact .biInter (Set.to_countable _) fun k _ ↦
-    (measurable_snd.comp (measurable_pi_apply k)) (measurableSet_singleton _)
+lemma measurableSet_observed (y : ℕ → β) (n : ℕ) : MeasurableSet (observed (ι := ι) y n) :=
+  (Measurable.of_eval fun k ↦ measurable_snd.comp (measurable_pi_apply k) :
+    Measurable fun (ω : ℕ → ι × β) k ↦ (ω k).2) (measurableSet_pathCylinder y n)
 
 private lemma measurableSet_joint (y : ℕ → β) (n : ℕ) (s : ι) :
     MeasurableSet (observed y n ∩ {ω | (ω n).1 = s}) :=
