@@ -510,7 +510,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
 [`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The corpus goes from
-1555 to 1556 entries, 1517 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
+1556 to 1557 entries, 1518 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
 §3.1–§3.2 and Appendix B, with Reiswich and Wystup, §1.5, for the strikes of a given delta.
 
 - `fxPremiumIncludedDelta V S = V' S − V S / S` is the delta net of a premium paid in the foreign
@@ -4852,7 +4852,7 @@ tree (767 full before, 768 after; 785 → 786 delivery-ready).
   the ordering `λ₋ ≤ λ₊` and the variance sandwich `λ₋ ≤ σ² ≤ λ₊` (the lower side for
   `c ≤ 1`; `mpLowerEdge_le_mpUpperEdge`, `le_mpUpperEdge`,
   `mpLowerEdge_le_variance_of_le_one`), the degeneracy characterization `λ₊ = σ² ↔ σ = 0 ∨
-  c = 0` (`mpUpperEdge_eq_variance_iff`), the rank-boundary `λ₋ = 0 ↔ c = 1` for `σ ≠ 0`
+  c = 0` (`mpUpperEdge_eq_variance_iff`), the rank-boundary `λ₋ = 0 ↔ c = 1` for `0 < σ`
   (`mpLowerEdge_eq_zero_iff`), the product `λ₊λ₋ = σ⁴(1−c)²`
   (`mpUpperEdge_mul_mpLowerEdge`), strict monotonicity in `c` and divergence
   (`mpUpperEdge_lt_of_lt`, `tendsto_mpUpperEdge_atTop`), continuity of both edge maps
@@ -4875,6 +4875,20 @@ tree (767 full before, 768 after; 785 → 786 delivery-ready).
   probabilistic — no random matrix, sample covariance, eigenvalue, or convergence of the
   empirical spectral distribution; the atom at zero for `c > 1` and the support density are
   not treated. Axioms-clean, `full`.
+
+### The Marchenko-Pastur law
+
+One `full` entry in `benchmarks/portfolio_and_performance.json`.
+
+- **`mf-marchenko-pastur-law`** (MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean): for
+  `σ ≠ 0` and `c > 0` the measure `mpMeasure σ c`, density
+  `√((λ₊ − x)(x − λ₋))/(2πσ²cx)` plus an atom of mass `max(0, 1 − 1/c)` at `0`, is a probability
+  measure (`isProbabilityMeasure_mpMeasure`) on `[0, ∞)` with mean `σ²`
+  (`integral_id_mpMeasure`); at `σ = 1` that mean is the average
+  eigenvalue of an equicorrelation matrix. Its support is `[λ₋, λ₊]` for `c ≤ 1` and `{0} ∪ [λ₋, λ₊]` for
+  `c > 1` (`support_mpMeasure_of_le_one`, `support_mpMeasure_of_one_lt`). The two integrals are in
+  `Probability/Analysis/SqrtProductIntegral.lean`. Disclosed out of scope: the Marchenko-Pastur
+  theorem, the convergence of empirical spectra to this law.
 
 ### Trinomial lattice branch weights: moment matching and a variance bound (2026-11-08)
 
