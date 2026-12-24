@@ -4,8 +4,8 @@
 **Corpus at design time:** 779 entries, 709 modules
 **Companions:** [`design.md`](../design.md) (principle 5, "an abstraction comes with its
 interface"), [`values-review.md`](../values-review.md),
-[`plans/2026-08-09-program-execution/01-architecture-metrics.md`](../plans/2026-08-09-program-execution/01-architecture-metrics.md)
-(subsumed by §2), [`upstreaming.md`](../upstreaming.md)
+`plans/2026-08-09-program-execution/01-architecture-metrics.md`
+(subsumed by §2; in git history), [`upstreaming.md`](../upstreaming.md)
 
 **Sources compared:** Mathlib, CSLib (`CONTRIBUTING.md`, `CODESTYLE.md`, `NOTATION.md`,
 `ORGANISATION.md`), Physlib (README, `scripts/`), Formal Conjectures, Metamath `set.mm`,
@@ -218,14 +218,13 @@ proved by cases on `min` and `max`.
 
 ## 7. The docs site
 
-A GitHub Pages site generated from `decl-index.json` + module docstrings: per-module pages,
-per-declaration statement + docstring + source link + used-by, Tags/JEL browse, and the search
-index. doc-gen4 is spiked first (it documents every imported module, Mathlib included, which may
-be prohibitive on a runner); if it is, the index-driven site is the site, not a fallback.
+The GitHub Pages site uses the declaration index from the successful build on main.
+This keeps the statements, source links and dependency graph on the same revision.
+The generator reads the library's module docstrings and links upstream declarations
+to Mathlib's documentation.
 
-Delivered 2026-11-06 as the index-driven site (`tools/verify/docs_site.py`, assets in
-`tools/verify/site_assets/`, published by `docs-site.yml`). Every page is drawn from the library's
-own records, so the site cannot drift from the library:
+The site launched on 2026-11-06. Its generator is `tools/verify/docs_site.py`, its assets
+live in `tools/verify/site_assets/`, and `docs-site.yml` publishes these pages.
 
 - **Home**: the map of the library — its sections as a graph (sized by declarations, an edge
   for each section whose modules import another's, foundations at the centre) with a table
@@ -286,7 +285,7 @@ requirement, 2026-11-06). The link is stored once, in the issue: a body line
 | phase | content | Lean slot |
 |---|---|---|
 | **0** | spec; index exe + consumers (`find`, `decl_diff`, duplicates, metrics); ratchet; CI artifact + PR diff summary; first baseline — **delivered**, and the first run's 12 duplicate groups removed (§2) | one local run (daemon down) or runner |
-| **1** | doc standard + `references.bib` + doc lint (#187); docs site (doc-gen4 spike first) — **delivered** (below) | runner |
+| **1** | doc standard + `references.bib` + doc lint (#187); docs site from the declaration index — **delivered** (below) | runner |
 | **1′** | blueprint ↔ issues, always connected — **delivered** (§7) | none |
 | **2** | `MathFin/Init.lean` + import check; `grind [pricing]`; automation pass on the top hubs (positivity extensions for `Phi` and `zcb`, `gcongr` and `fun_prop` tags on `Phi`) + `MathFinTest/Automation.lean`; notation policy in `design.md` — **delivered** | daemon |
 | **3** | `lake shake` from a runner workflow; ratchet `whole_mathlib_imports` — workflow **delivered** (`import-shake.yml`) | runner |
@@ -321,11 +320,8 @@ requirement, 2026-11-06). The link is stored once, in the issue: a body line
   increment) with its bridge `isEMM_one_iff_onePeriod`. Rename for the release notes:
   `ContinuousMarket.IsEMM` → `IsEMM`, `ContinuousMarket.IsEMM.{of_martingale, adapted,
   integrable, condExp_eq, sampled, increment}` → `IsEMM.…`.
-- **Docs site.** `tools/verify/docs_site.py` builds it from the `decl-index` artifact and the
-  module docstrings: module pages, used-by lists, a subject browse, the bibliography and a
-  search. `docs-site.yml` publishes it after each green build on main. `docgen-spike.yml` is the
-  dispatch-only doc-gen4 measurement; the spike's verdict decides whether doc-gen4 ever replaces
-  the generated site.
+- **Docs site.** `docs-site.yml` publishes the pages in §7 after each successful build
+  on main. The separate doc-gen4 experiment was retired on 2026-12-20.
 - **Import narrowing.** `import-shake.yml` runs `lake exe mathfin_shake --fix --add-public --keep-implied`
   over the library's modules, not the umbrella (shake would prune the umbrella's re-exports).
   It rebuilds the result, lowers the ratchet and commits. Snippets that saw a Mathlib name only

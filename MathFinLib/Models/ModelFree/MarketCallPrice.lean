@@ -1,0 +1,119 @@
+/-
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho, Pavel Gusev, Yang Ye
+-/
+module
+
+public import MathFinLib.Init
+public import MathFinLib.Pricing.Market
+public import MathFinLib.Contracts.Instruments.Options
+public import MathFinLib.Models.BlackScholes.StrikeConvexity
+public import MathFinLib.Models.ModelFree.CallPriceFunction
+public import MathFinLib.Probability.Laws.CallTransform
+
+/-!
+# A pricing measure gives a normalised call price function
+
+Call prices in the strike are the static face of the fundamental theorem. In a market with unit
+numéraire and a positive asset, a pricing measure `Q` up to `T` makes the asset a `Q`-martingale,
+so its forward `F` is its mean, and the calls at the strikes `k F`, priced in units of `F`, are the
+call prices `k ↦ 𝔼[(X − k)⁺]` of the positive mean-one variable `X = S_T / F`. Those are a
+normalised call price function (`IsNormalizedCallPrice`): this is the forward direction of Roper's
+Theorem 2.1. The converse, a market with a nonnegative asset for every normalised call price
+function, is `exists_market_of_isNormalizedCallPrice` (`RoperConverse.lean`).
+
+## Main results
+
+* `isNormalizedCallPrice_integral_call`: for a positive integrable `X` of mean one under a
+  probability measure, `k ↦ 𝔼[(X − k)⁺]` is a normalised call price function.
+* `Market.IsPricingMeasure.price_obs_pos`: the forward of a positive asset is positive.
+* `Market.IsPricingMeasure.isNormalizedCallPrice`: the same for the calls of a market with unit
+  numéraire and a positive asset under a pricing measure, in units of the forward.
+
+## References
+
+* [Roper, *Arbitrage free implied volatility surfaces*][Roper2010], Theorem 2.1
+* [Breeden and Litzenberger, *Prices of state-contingent claims implicit in option
+  prices*][BreedenLitzenberger1978]
+
+## Tags
+
+call price in strike, pricing measure, static no-arbitrage, butterfly spread, forward,
+MSC 91G20, JEL G13
+-/
+
+@[expose] public section
+
+open MeasureTheory Filter Topology Set MathFinLib.Contracts
+open scoped NNReal
+
+namespace MathFinLib
+
+/-- **The call prices of a positive mean-one variable are a normalised call price function.**
+Convexity is that of the payoff carried through the integral (`convexOn_integral_call`); the
+intrinsic bound is `𝔼[(X − K)⁺] ≥ 𝔼[X − K] = 1 − K`; the upper bound is `(X − K)⁺ ≤ X`; and the
+price vanishes at large strikes (`tendsto_integral_call_atTop`). -/
+theorem isNormalizedCallPrice_integral_call {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {X : Ω → ℝ} (hX : Integrable X μ) (hpos : ∀ ω, 0 < X ω)
+    (hmean : ∫ ω, X ω ∂μ = 1) :
+    IsNormalizedCallPrice fun k ↦ ∫ ω, max (X ω - k) 0 ∂μ := by
+  have hint (k : ℝ) : Integrable (fun ω ↦ max (X ω - k) 0) μ :=
+    integrable_call hX k
+  refine .of_convexOn ((convexOn_integral_call hX).subset (subset_univ _) (convex_Ioi 0))
+    (fun K _ ↦ max_le ?_ (integral_nonneg fun ω ↦ le_max_right _ _))
+    (fun K hK ↦ ?_) ?_
+  · calc 1 - K = ∫ ω, (X ω - K) ∂μ := by rw [integral_sub hX (integrable_const K), hmean]; simp
+      _ ≤ _ := integral_mono (hX.sub (integrable_const K)) (hint K) fun ω ↦ le_max_left _ _
+  · exact hmean ▸ integral_mono (hint K) hX fun ω ↦
+      max_le (by linarith [Set.mem_Ioi.1 hK]) (hpos ω).le
+  · exact tendsto_integral_call_atTop hX
+
+namespace Market
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
+
+/-- **The forward of a positive asset is positive.** With the money-market numéraire and a
+positive asset, the price under a pricing measure of the claim that delivers the asset at `T` is
+positive: it is the discounted mean of a positive integrable variable. -/
+theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
+    {r : ℝ} (hN : M.IsMoneyMarket r) (hpos : ∀ ω, 0 < M.asset () T ω) :
+    0 < M.price Q (.pay T (.obs () T)) := by
+  have := hQ.isProb
+  refine hQ.price_pay_obs_pos hN (.of_forall fun ω ↦ (hpos ω).le) ?_
+  rw [show {ω | 0 < M.asset () T ω} = univ from eq_univ_of_forall hpos, measure_univ]
+  exact one_ne_zero
+
+/-- **A pricing measure gives a normalised call price function.** In a market with unit numéraire
+and a positive asset, priced at `T` by `Q`, the forward `F` of the asset is its price, and the
+calls at the strikes `k F` priced in units of `F` are a normalised call price function: convex,
+nonincreasing, between the intrinsic value and one, with limits one at strike `0` and zero at large
+strikes. -/
+theorem IsPricingMeasure.isNormalizedCallPrice (hQ : M.IsPricingMeasure T Q)
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ}
+    (hF : F = M.price Q (.pay T (.obs () T))) :
+    IsNormalizedCallPrice fun k ↦ M.price Q (europeanCall (k * F) T) / F := by
+  have := hQ.isProb
+  have hint : Integrable (M.asset () T) Q :=
+    ((hQ.martingale ()).integrable T).congr (.of_forall fun ω ↦ by simp [deflated, hN.numeraire_eq])
+  have hF' : F = ∫ ω, M.asset () T ω ∂Q := by
+    simp [hF, price_contract, Contract.value_pay, Payoff.eval, scenarioAt, deflator,
+      hN.numeraire_eq]
+  have hFpos : 0 < F := by
+    rw [hF]
+    exact hQ.price_obs_pos hN hpos
+  have key := isNormalizedCallPrice_integral_call (μ := Q) (X := fun ω ↦ M.asset () T ω / F)
+    (hint.div_const F) (fun ω ↦ div_pos (hpos ω) hFpos)
+    (by rw [integral_div, ← hF', div_self hFpos.ne'])
+  refine key.of_eqOn fun k _ ↦ ?_
+  simp only [price_europeanCall_of_numeraire_exp (r := 0) hN, neg_zero, zero_mul, Real.exp_zero,
+    one_mul, ← integral_div]
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  show max (M.asset () T ω / F - k) 0 = max (M.asset () T ω - k * F) 0 / F
+  rw [← max_div_div_right hFpos.le, zero_div]
+  congr 1
+  field_simp
+
+end Market
+
+end MathFinLib

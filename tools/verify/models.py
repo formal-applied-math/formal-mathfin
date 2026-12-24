@@ -112,13 +112,6 @@ class VerificationResult:
             for r in self.results.values()
         )
 
-    @property
-    def best_result(self) -> BackendResult | None:
-        """Return the result with highest confidence."""
-        if not self.results:
-            return None
-        return max(self.results.values(), key=lambda r: r.confidence.value)
-
 
 @runtime_checkable
 class VerificationBackend(Protocol):

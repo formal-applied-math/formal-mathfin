@@ -29,7 +29,7 @@ drift. Breadth is still welcome, but only on the terms below.
 Every module connects to the library (`tests/test_architecture.py`):
 
 * It stands on the library's objects. There is one normal law (`Phi`, `PhiInv`, `quantile`), one
-  `valueAtRisk`, one Black–Scholes price `bsV`, one numéraire, one bond lemma. Where a new area has
+  `valueAtRisk`, one Black–Scholes call price `bsCallPrice`, one numéraire, one bond lemma. Where a new area has
   its own encoding of an existing object, the two are proved equal.
 * A formula the library can derive is derived, not posited. A cost-of-carry forward comes from
   `forward_price_from_no_arbitrage`; a bond price comes from a pricing measure the library
@@ -48,16 +48,32 @@ sign it does not belong yet. That is a conversation with the maintainer, not a m
 The next rungs, each carried by an open issue; the blueprint's
 [frontier](glossary.md#frontier) states them as results.
 
-* **The spine's open seams.** The multi-dimensional martingale representation ([#180](https://github.com/formal-applied-math/formal-mathfin/issues/180)), the
-  converse of the second fundamental theorem in continuous time ([#181](https://github.com/formal-applied-math/formal-mathfin/issues/181)), Clark–Ocone ([#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)),
-  and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/formal-mathfin/issues/366), partly blocked on Doob–Meyer
+* **The spine's open seams.** Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
+  and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/mathfinlib/issues/366), partly blocked on Doob–Meyer
   upstream).
+* **Continuous trading.** [Both fundamental theorems](ftap.md) hold for continuous paths
+  and limits of localized gains, including the converse for bounded replication
+  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)). The same argument
+  shows that all Black–Scholes pricing measures agree on terminal events
+  ([#607](https://github.com/formal-applied-math/mathfinlib/issues/607)). The next step is to
+  identify the limits with admissible stochastic integrals and extend the first theorem to
+  locally bounded semimartingales with jumps
+  ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The integral of a locally
+  bounded process against such a price is in the library
+  (`IsSemimartingale.exists_isIntegralOperator`), and so is the direction from a local pricing law to
+  no arbitrage for locally bounded holdings with gains bounded below
+  (`Market.no_arbitrage_sum_holdingGain`).
 * **Interest rates.** The CMS convexity adjustment under the payment-date forward measure
-  ([#303](https://github.com/formal-applied-math/formal-mathfin/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
-  ([#138](https://github.com/formal-applied-math/formal-mathfin/issues/138), [#142](https://github.com/formal-applied-math/formal-mathfin/issues/142)–[#145](https://github.com/formal-applied-math/formal-mathfin/issues/145); [`hjm-program.md`](hjm-program.md)).
-* **Jumps.** A jump-diffusion with jumps, built from the compound Poisson law ([#305](https://github.com/formal-applied-math/formal-mathfin/issues/305)), then the
-  Itô–Lévy formula ([#132](https://github.com/formal-applied-math/formal-mathfin/issues/132)) and the pricing PIDE ([#133](https://github.com/formal-applied-math/formal-mathfin/issues/133)).
-* **Every price through the pricing functional** ([#450](https://github.com/formal-applied-math/formal-mathfin/issues/450)): the model families priced as markets.
+  ([#303](https://github.com/formal-applied-math/mathfinlib/issues/303)), then the Heath–Jarrow–Morton drift condition through the stochastic Fubini theorems
+  ([#138](https://github.com/formal-applied-math/mathfinlib/issues/138), [#142](https://github.com/formal-applied-math/mathfinlib/issues/142)–[#145](https://github.com/formal-applied-math/mathfinlib/issues/145); [`hjm-program.md`](hjm-program.md)).
+* **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
+  is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
+  `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). It supplies the
+  process for the Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132))
+  and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+* **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
+  price in the audited inventory to the shared pricing functional. Connect corpus results to
+  proved nodes and add the intermediate theorems that shorten their dependency paths.
 
 ## What the literature says (2026-11-26)
 
@@ -73,22 +89,60 @@ papers, so these three are well measured.
 * **Dynamic choice** (`choice/dynamic`): 8.0% of the field, 0.9% of the library (8 entries, one
   proved node). It rests on Merton's continuous-time portfolio problem (1969, 1971),
   Kramkov–Schachermayer's utility maximisation in incomplete markets, and Fleming–Soner's
-  controlled Markov processes.
+  controlled Markov processes. Since this count, Merton's problem without consumption and the
+  verification theorem behind it are proved (`thm:merton-adapted-strategies`,
+  `thm:hjb-verification`; 2026-12-23).
 * **Market microstructure** (`choice/trading`): 6.7% of the field, 1.2% of the library (11
   entries, three proved nodes). It rests on Almgren–Chriss optimal execution, Kyle's insider
   trading model and Avellaneda–Stoikov market making.
 
-These are candidates, not commitments: depth before breadth still decides. All three meet the
-spine at known points. Ruin theory would build on the compound Poisson law (the jumps rung
-above), Merton's problem on Itô's formula through a verification theorem, and optimal execution on
-discrete-time control over the library's `Market`. A cell can also be dense for empirical work
-the library does not formalise. The next step is a literature trail per cell (milestone 4 of the
-spec), before any issue is opened.
+Depth before breadth still decides what is built. Each of the three cells now has a road: planned
+results on the blueprint's frontier that build on one another and start from something proved. Every
+one of them has an issue with its statement, its sources and what has been checked. A cell can also
+be dense for empirical work the library does not formalise.
+
+## Three roads (2026-12-23)
+
+An arrow means that the second result is proved with the first.
+
+**Ruin and dividends.** Starts from the Cramér–Lundberg surplus and the bound on its ruin probability.
+
+* The exact ruin probability: `thm:ruin-geometric-sum` → `thm:cramer-ruin-asymptotics` and, for
+  heavy tails, `thm:subexponential-ruin`.
+* Scale functions: `def:scale-function` → `thm:scale-function-exit` → `thm:dividend-barrier-levy`.
+* Dividends: `thm:dividend-barrier-brownian` → `thm:dividend-capital-injection`.
+* Contracts and risk sharing: `thm:deductible-optimal`, `thm:pareto-risk-sharing`.
+
+**Portfolio choice over time.** Starts from Merton's problem without consumption and the verification
+theorem.
+
+* Consumption and an infinite horizon: `thm:hjb-verification-infinite-horizon` →
+  `thm:merton-consumption` → `thm:davis-norman`.
+* Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer` →
+  `thm:robust-utility-duality`. The same abstract theorem gives `thm:transaction-cost-duality`.
+* Backward equations: `thm:bsde-lipschitz` → `thm:bsde-quadratic` →
+  `thm:exponential-utility-constraints`.
+* Preferences that change over time: `def:equilibrium-control` → `thm:mean-variance-equilibrium`.
+
+**Trading.** Starts from the discrete optimum of Almgren and Chriss, the propagator criterion, Kyle's
+auctions and the Poisson random measure.
+
+* Execution: `thm:almgren-chriss-continuous` → `thm:cara-liquidation-deterministic`.
+* Informed trading: `def:brownian-bridge` → `thm:back-equilibrium`.
+* Market making: `def:controlled-intensity` → `thm:verification-controlled-jumps` →
+  `thm:avellaneda-stoikov-solution` → `thm:market-making-stationary-quotes`.
+* Order flow: `def:hawkes-process` → `thm:hawkes-nearly-unstable`.
+
+Some planned results stood alone because a definition or a theorem below them was missing. Those are
+on the frontier too: the integral of integrands that are not locally bounded, optional decomposition,
+the derivative of a solution in its starting point, the Malliavin derivative, Donsker's theorem,
+viscosity solutions, and the tails of random sums and perpetuities.
 
 ## What stays out
 
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
-should not build for itself, are labelled `status:blocked-upstream` (CEV, Kou, Black–Cox among
-them). [`upstreaming.md`](upstreaming.md) logs what the library contributes back. The library
-depends on Mathlib and BrownianMotion only. A third dependency is a decision for the maintainer,
-not a convenience.
+should not build for itself, are labelled `status:blocked-upstream`. The label is for the exception:
+a missing definition that the library can write down is planned here instead, as the noncentral
+chi-squared law is for the CEV price. [`upstreaming.md`](upstreaming.md) logs what the library
+contributes back. The library depends on Mathlib and BrownianMotion only. A third dependency is a
+decision for the maintainer, not a convenience.

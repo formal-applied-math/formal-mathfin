@@ -1,0 +1,208 @@
+# Upgrading to MathFinLib
+
+MathFinLib is the new name of the Lean library previously published as `formal-mathfin`.
+Version 3 uses one name for the package, import root and Lean namespace.
+
+| Through v2.2.0 | v3 |
+|---|---|
+| Lake package `MathFin` | `MathFinLib` |
+| `import MathFin` or `import MathFin.…` | `import MathFinLib` or `import MathFinLib.…` |
+| `MathFin.bsCallPrice` | `MathFinLib.bsCallPrice` |
+| `formal-applied-math/formal-mathfin` | `formal-applied-math/mathfinlib` |
+| `formal-applied-math/formal-mathfin-theorems` | `formal-applied-math/mathfinlib-theorems` |
+| `ghcr.io/formal-applied-math/mathfin-verify` | `ghcr.io/formal-applied-math/mathfinlib-verify` |
+| `mathfin.toml`, `mathfin-verify`, `MATHFIN_*` | `mathfinlib.toml`, `mathfinlib-verify`, `MATHFINLIB_*` |
+| `lake exe mathfin_index`, `lake exe mathfin_shake` | `lake exe mathfinlib_index`, `lake exe mathfinlib_shake` |
+
+Use the Lake requirement in the [README](../README.md#building-and-using) and run
+`lake update`, `lake exe cache get`, and `lake build` after migrating imports and qualified names.
+
+This GNU `sed` command updates imports and qualified names in a downstream Lean file.
+
+```sh
+sed -i 's/\<MathFin\>/MathFinLib/g' MyProof.lean
+```
+
+The repository's `python3 -m tools.verify.migrate_mathfinlib rewrite` command updates references
+on a branch that already has the new layout. Run its `stray` command to locate remaining names.
+References to the old release can still use its tag and its original Lake package.
+
+Existing clones can update the central repository remote with
+`git remote set-url origin https://github.com/formal-applied-math/mathfinlib.git`.
+Maintainers using the semantic ledger merge driver can install its renamed key with the commands
+in [ledger_merge.py](../tools/verify/ledger_merge.py). The verification Compose project defaults to
+`mathfinlib`. Pull the new image before starting the project.
+
+Hugging Face's default configuration reads `mathfinlib-theorems.jsonl`. The dataset's earlier
+revisions still contain their original Lean sources and theorem tables.
+
+The [docs site](https://formal-applied-math.github.io/mathfinlib/) uses the new project path.
+GitHub redirects repository URLs and Git remotes. Project Pages use their own URL rules, so update
+bookmarks and published links that used the old site path. The concept DOI
+[10.5281/zenodo.20477781](https://doi.org/10.5281/zenodo.20477781) continues to identify the library.
+The theorem corpus IDs and blueprint labels carry forward.
+
+## Changes in v3.1.0
+
+### Pricing and probability
+
+All names below are relative to `MathFinLib`. The value of a contract and a real
+function intended to calculate it have distinct names.
+
+| Earlier API | Current API |
+|---|---|
+| `cirBondPrice`, `cirBondPrice_solves_pde`, `hasDerivAt_neg_log_cirBondPrice` | Replace `cirBondPrice` with `cirBondFormula` in each name. The Riccati equation and PDE identify a candidate. |
+| `lookbackFloatingPrice` | `lookbackFloatingFormula` |
+| `twoFactorBondPrice`, `twoFactorBondPrice_affine`, `twoFactorBondPrice_independent` | Replace `twoFactorBondPrice` with `twoFactorBondFormula` in each name. |
+| `twoFactorBondPrice_eq` | `integral_exp_neg_twoFactorIntegratedRate` for the Gaussian integral. Use `Contracts.twoFactorBondPrice_eq_formula` for the unit-payment valuation. |
+| `vanillaValue` | `discountedValue` |
+| `discountedValue_eq_contract_value` | The contract value is now the definition. Use `discountedValue_eq_integral` for the old integral expression. |
+| `escrowedCallValue` unfolded to `bsCallFormula` | The definition uses `bsCallPrice`. Apply `escrowedCallValue_eq_formula` for positive reduced spot, strike, volatility and maturity. |
+| `ouSemigroup_comp` | Pass measurability and nonnegative times. For former inputs use `hc.measurable`, `ht.le` and `hs.le`. |
+| `integrable_bdd_mul_shift` and `abs_ouSemigroup_le` | Supply measurability with `hc.measurable` if the payoff is continuous. |
+| `integral_scaledHermite_vasicekShortRate … hn` with `hn : n ≤ 2` | Pass the degree `n` directly. All natural degrees are supported. |
+
+The Gaussian lemmas `integral_add_div_gaussianReal`, `integral_add_sq_gaussianReal`
+and `integrable_add_sq_gaussianReal` keep their names. For a direct import use
+`MathFinLib.Probability.Gaussian.PolynomialStein`.
+
+### Itô calculus and martingales
+
+| Earlier API | Current API |
+|---|---|
+| `FilteredIto.CommonProcessGeneral.itoProcessCLM`, `itoProcess` and the lemmas about them, with an argument `hBmeas : ∀ t, Measurable (B t)` | Drop the argument. `IsFilteredPreBrownian` already gives it. |
+| `FilteredIto.CommonIto.ito_formula` and its variants, `feynman_kac_family`, with `[DecidableEq J]` | Drop the instance if it is passed by name. |
+| `FilteredIto.CommonIto.ito_formula_localised … (n := n) hy` | Pass `n` directly. The bound on the starting point is gone. |
+| `AdaptedStochasticIntegralFreezing.norm_sum_sq_of_pairwise_inner_eq_zero` | `norm_sum_sq_of_pairwise_inner_eq_zero` |
+| `changeOfMeasure_setIntegral_eq`, `changeOfMeasure_setIntegral_eq_of_ae_martingale` on `ℝ≥0` | Same names, for any preordered time index. |
+| `ContinuousMarket.martingale_stopped_of_setIntegral_eq` | `martingale_min_of_setIntegral_eq` |
+| `BlackScholes.AmericanPut.Stopping.martingale_of_bounded_limits` | Removed. `MeasureTheory.supermartingale_of_lower_bounded_limits` covers martingales that start at zero, with a bound from below only. For a martingale limit, apply it to the process and to its negative. |
+| `ZTpred_ae_eq_clip`, `setIntegral_expBthetaPred_tail` | Removed. The bounded Girsanov theorems are now instances of the Novikov one. |
+| `LevyCharacterization.bot_lt_exitTime` | `bot_lt_exitTime_succ` |
+| `LevyCharacterization.abs_stoppedProcess_le` | `abs_stoppedProcess_exitTime_le` |
+
+### Numéraires and models
+
+| Earlier API | Current API |
+|---|---|
+| `numeraireMeasure_wienerExp_eq_withDensity`, `numeraireMeasure_wiener_isBrownianOn`, `hasLaw_numeraireMeasure_wienerIntegralLp`, `integral_numeraireMeasure_wienerIntegralLp` with `B₀` and `hnorm` | Drop both. The initial value is `wienerNumeraireB0`. |
+| `exists_numeraireMeasure_wienerIntegralLp_hnorm` | Removed with the hypothesis it was for. `integral_wienerNumeraireB0` states the normalization. |
+| `numeraireMeasure_wiener_isBrownianOn` from `IsPreBrownianReal W μ` and measurable coordinates | Takes `IsMeasurablePathPreBrownian W μ`, which holds both. |
+| `stoppedKernel u T f` as a function | `stoppedKernel u T` is a continuous linear map. |
+| `exists_jumpDiffusionProcess` | Also gives `X 0 = 0`. A pattern that takes the result apart needs one more component. |
+| `Contracts.BlackScholes.price_europeanCall_eq_superReplication_and_deltaHedge` with a square-integrable density `D` | Drop `D`, `hD` and `hQD`. |
+| `abs_knockIn_sub_bgkKnockIn_le` | Stated with `knockInValue` and `knockOutValue`. |
+| `IsEMM.pos_singleton` | The filtration is implicit. The prices may take values in any normed space over the reals. |
+| Lake targets `Challenge` and `Solution` | `Palomar.ADEH.Challenge` and `Palomar.ADEH.Solution` |
+
+### Gaussian portfolio risk
+
+`expectedShortfall_portfolio_le_iff` and
+`isMinOn_expectedShortfall_iff_isMinOn_dotProduct_mulVec` now take
+`α ∈ Set.Ioo 0 1`. A caller with `hα : α ∈ Set.Ioo (1 / 2) 1` can pass
+`⟨by linarith [hα.1], hα.2⟩`. The corresponding value-at-risk equivalences
+still require a level strictly above the median.
+
+## Changes after v3.1.0
+
+### Martingale representation
+
+The representation theorem, replication and the uniqueness of the pricing law are proved for
+finitely many independent Brownian motions. The results for one Brownian motion keep their names
+and statements and are the case of one driver.
+
+| Earlier API | Current API |
+|---|---|
+| `eq_zero_of_orthogonal_stepDoleans` | `eq_zero_of_orthogonal_prod_stepDoleans` with one driver. |
+| `setIntegral_eq_zero_of_iSup_comap` | `setIntegral_eq_zero_of_orthogonal_exp_linear` |
+| `stepDoleans_sub_one_mem_range` | `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` |
+| `constDoleans_band_mem_range`, `constDoleans_shift_sub_one_mem_range`, `memLp_exp_stepSum`, `integral_mul_exp_linear_eq_zero`, `memLp_exp_linear` | Removed. They were steps of the proof for one driver. |
+| `exists_rectIntegrand` | Same name in `Probability.Brownian.VectorMartingaleLaw`, for any filtered Brownian motion and a bounded weight. |
+| `trim_eq_of_martingale_withDensity` | Same name, without the hypothesis that the martingale is square integrable at time zero. |
+| `trim_eq_of_martingales_of_trivial_common_kernel` | `trim_eq_of_martingales_of_orthogonal_eq_zero`; for several drivers, `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero`. |
+| `trim_eq_of_density_kernel_eq_zero` | `trim_eq_of_vectorMartingales_withDensity` |
+| `ae_mul_eq_zero_of_orthogonal_increments` | `ae_sum_mul_eq_zero_of_orthogonal_increments` |
+| `exists_itoIntegral_eq_condExp_sub_one`, `setIntegral_itoIntegral_mul_increment_eq_zero`, `memLp_of_martingale_increment` | Removed. They were steps of the one-driver proof. |
+| `IsBrownianFamily.itoSimple_rotation`, `IsBrownianFamily.itoSimpleLp_rotation` | `IsBrownianFamily.itoIntegralCLMT_linearCombination` |
+| `integral_withDensity_ofReal_eq`, `integrable_withDensity_ofReal_iff` | Mathlib's `integral_withDensity_eq_integral_toReal_smul₀` and `integrable_withDensity_iff_integrable_smul₀'`. |
+| module `Probability.Brownian.WienerExponentialTotality` | `Probability.Brownian.VectorExponentialTotality` |
+
+### Rates and discounted cash flows
+
+| Earlier API | Current API |
+|---|---|
+| `HJM.hoLeeZeroVolMarket`, `HJM.hoLeeZeroVolItoMarket` | `HJM.HJMModel.IsRegular.bondMarket` and `bondItoMarket`, for any volatility of a regular model. |
+| `HJM.hoLee_zeroVol_bond_financed` | `HJM.hoLee_bond_financed` |
+| `HJM.hoLee_zeroVol_rate`, `hoLee_zeroVol_bank`, `hoLee_zeroVol_bond`, `hoLee_zeroVol_bond_eq_bank` | Removed with the zero-volatility market. |
+| `DCF.discountDenom_zero_add_mul` | `DCF.discountDenom_mul_consecutive` at `0 ≤ t ≤ t + n`, with the sides swapped. |
+| `DCF.debtPolicyTransversality_iff` | `DCF.conditional_transversality_iff_deflated_deterministic` at each date, with the sides swapped. |
+| `price_bondForward_eq_zero_iff` | `Market.price_forward_eq_zero_iff`, for any market with integrable deflator and deflated asset and a nonzero bond price. |
+| `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
+| `HJM.setIntegral_timeMeasure_Ioc_eq_clamp` | `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp` |
+
+### No arbitrage in one period
+
+The theorem for finitely many assets is now a case of the one on optimal portfolios in
+`Pricing.FTAP.OnePeriodUtility`, which also holds `NoArbitrage`, `IsCentringMeasure` and
+`gainsKernel`, under the same names.
+
+| Earlier API | Current API |
+|---|---|
+| `exists_global_min_potential` | `exists_forall_potential_le_iff_noArbitrage`, an equivalence. Measurability of `Y` is not needed. |
+| `integral_logistic_smul_eq_zero` | `forall_potential_le_iff_isCentringMeasure`: the minimisers are the portfolios whose logistic weight is a pricing density. |
+| `exists_pos_lower_bound` | `exists_mul_norm_le_lintegral_neg_inner`, for the losses. |
+| `self_le_softplus`, `posPart_le_softplus` | Removed. |
+
+### Stopping times and Grönwall's inequality
+
+| Earlier API | Current API |
+|---|---|
+| `FilteredIto.CommonOptional.lt_dyadic`, `FilteredIto.CommonOptional.dyadic_le` | `lt_dyadicAfter`, `dyadicAfter_le` |
+| `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
+| `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
+
+### Coherent risk on bounded losses
+
+The representation theorems of `Risk/Delbaen.lean` took monotonicity, translation invariance,
+homogeneity and subadditivity as four hypotheses. They now take one,
+`IsCoherentOnBoundedLosses ρ`, with the fields `mono`, `add_const`, `const_mul` and `add_le`.
+`delbaen_representation` takes `ρ` implicitly.
+
+The representation theorems are now the coherent case of `convexRisk_representation`, and the closure
+theorem behind them holds for convex sets.
+
+| Earlier API | Current API |
+|---|---|
+| `HasFatouProperty`, `exists_mem_Icc_of_monotone`, `IsConvexRiskMeasure.congr_ae`, `Lp.mem_Icc_const_of_norm_le` | Same names and statements in `Risk.ConvexRepresentation`, which `Risk.Delbaen` imports. |
+| `Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence` | Same name, for a convex set. The hypotheses that it contains zero and is a cone are gone. |
+| `Lp.FatouClosure.iff_mem_weakStarClosure` | Same name, without the hypothesis `0 ∈ C`. |
+| `Lp.toL1_notMem_closure` | Same name, for the part of the set in a ball of any radius, which is a new argument. |
+| `Lp.bound_polar` | `Lp.weakStarClosure_inter_closedBall_subset` |
+
+### The exercise boundary of the American put
+
+| Earlier API | Current API |
+|---|---|
+| `physical_stock_normalization` | `brownianUsualExerciseBoundary_eq_scaled_canonical` |
+| `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
+| `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
+
+### The down-and-out call
+
+| Earlier API | Current API |
+|---|---|
+| `value_continuousDownOutCall_of_carry`, `value_continuousDownOutCall`, `value_continuousDownOutCall_eq_image`, `value_continuousDownOutCall_dividends_eq_image`, `knockInValue_gbm_eq_image` with `H < S` | Same names with `H ≤ S`. A caller that has `h : H < S` passes `h.le`. |
+
+### Worked examples
+
+| Earlier API | Current API |
+|---|---|
+| `Examples.CounterpartyRisk.revealedStock`, `sampleMarket`, `sampleMarket_prices` | `Examples.FairCoin.stockValue`, `market`, `isPricingMeasure_law` |
+| `Examples.CounterpartyRisk.half` | Removed. It was the parameter of the law, which is now `Examples.FairCoin.law`. |
+| `Examples.DelbaenStress.certainLoss_stress_exceeds` | Moved to `MathFinLibTest/RiskRepresentation.lean`. |
+
+### The exponential clock
+
+| Earlier API | Current API |
+|---|---|
+| `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
