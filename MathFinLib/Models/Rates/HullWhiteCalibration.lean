@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
+public import MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import MathFinLib.Models.Rates.VasicekBondPrice
 public import MathFinLib.Models.Rates.VasicekSDEGaussian
@@ -19,10 +20,10 @@ The Hull–White model `dr_t = (θ(t) − κ·r_t) dt + σ·dB_t` with `κ > 0` 
 proved Vasicek template of `MathFinLib/Models/Rates/VasicekBondPrice.lean`.
 
 Scope, as in that template: the short rate and its time integral are carried in their
-Wiener representations — `shortRate` and `integratedRate` are definitions. That
-`shortRate` solves the SDE above, and that `integratedRate T = ∫₀ᵀ shortRate s ds`
-(the time-order swap), are the modelling bridges; neither is proved here. Everything below
-is derived from those representations.
+Wiener representations — `shortRate` and `integratedRate` are definitions. For a driver with
+continuous paths the rate is `Rates.gaussRatePath` (`Models/Rates/GaussianShortRateSDE.lean`): it
+solves the equation above, `shortRate` is its value at each time and `integratedRate T` is its
+integral over `[0, T]`, almost surely. Everything below is derived from the representations.
 
 * **The deterministic part** — `deterministic` is the particular solution
   `α(t) = e^{−κt}·(r₀ + ∫₀ᵗ e^{κs}·θ(s) ds)` with `α(0) = r₀`. The ODE lemma
@@ -137,34 +138,17 @@ lemma deterministic_at_zero (θ : ℝ → ℝ) (κ r₀ : ℝ) :
     deterministic θ κ r₀ 0 = r₀ := by
   simp [deterministic, intervalIntegral.integral_same]
 
-/-- **The HW ODE lemma** (generalizes `vasicekDeterministic_solves_ODE`): with θ
-continuous, the particular solution satisfies `α'(t) = θ(t) − κ·α(t)` at every
-point. Proof: FTC (`integral_hasDerivAt_right`) for the integral term + product
-rule; `e^{−κt}·e^{κt} = 1` collapses the forcing term. -/
+/-- **The equation of the deterministic part**: for continuous `θ`, `α'(t) = θ(t) − κ·α(t)` at every
+`t`, the linear equation solved by an integrating factor
+(`WienerByParts.hasDerivAt_exp_neg_mul_add_integral`). -/
 theorem deterministic_solves_ODE (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ t : ℝ) :
-    HasDerivAt (deterministic θ κ r₀) (θ t - κ * deterministic θ κ r₀ t) t := by
-  have hfc : Continuous (fun s : ℝ ↦ Real.exp (κ * s) * θ s) := by fun_prop
-  have hI : HasDerivAt (fun x : ℝ ↦ ∫ s in (0 : ℝ)..x, Real.exp (κ * s) * θ s)
-      (Real.exp (κ * t) * θ t) t :=
-    intervalIntegral.integral_hasDerivAt_right (hfc.intervalIntegrable 0 t)
-      (hfc.stronglyMeasurableAtFilter volume (nhds t)) hfc.continuousAt
-  have hexp1 : HasDerivAt (fun x : ℝ ↦ Real.exp (-(κ * x)))
-      (Real.exp (-(κ * t)) * (-κ)) t := by
-    have hk : HasDerivAt (fun x : ℝ ↦ κ * x) κ t := by
-      simpa using (hasDerivAt_id t).const_mul κ
-    exact hk.neg.exp
-  have hprod := hexp1.mul (hI.const_add r₀)
-  have hexpmul : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by
-    rw [← Real.exp_add]; simp
-  have hval : (θ t - κ * deterministic θ κ r₀ t)
-      = Real.exp (-(κ * t)) * (-κ) * (r₀ + ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * θ s)
-        + Real.exp (-(κ * t)) * (Real.exp (κ * t) * θ t) := by
-    have hsplit : Real.exp (-(κ * t)) * (Real.exp (κ * t) * θ t) = θ t := by
-      rw [← mul_assoc, hexpmul, one_mul]
-    simp only [deterministic, hsplit]
-    ring
-  rw [hval]
-  exact hprod
+    HasDerivAt (deterministic θ κ r₀) (θ t - κ * deterministic θ κ r₀ t) t :=
+  WienerByParts.hasDerivAt_exp_neg_mul_add_integral hθ κ r₀ t
+
+/-- The deterministic part is continuous for continuous `θ`. -/
+theorem continuous_deterministic (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ : ℝ) :
+    Continuous (deterministic θ κ r₀) :=
+  continuous_iff_continuousAt.2 fun t ↦ (deterministic_solves_ODE θ hθ κ r₀ t).continuousAt
 
 /-- Scalar integral: `∫₀ᵗ e^{κs}·Θ ds = Θ·(e^{κt} − 1)/κ`. -/
 lemma integral_exp_pos_const (Θ κ t : ℝ) (hκ : κ ≠ 0) :
@@ -291,8 +275,8 @@ short rate's Wiener part `σ∫₀ᵗ e^{−κ(t−u)} dB_u` — is the Vasicek 
 short rate of `VasicekSDEGaussian`), defined as `r_t = α(t) + σ·∫₀ᵗ e^{−κ(t−u)} dB_u`
 with `α` the particular solution `deterministic θ κ r₀` and the diffusion kernel the
 Vasicek `vasicekKernelLp` reused verbatim. At each time it is almost surely the path that solves
-the HW SDE (`shortRate_ae_eq_gaussRatePath` and `gaussRatePath_solves_sde`, in
-`GaussianShortRateSDE.lean`). -/
+the HW SDE (`Rates.shortRate_ae_eq_gaussRatePath` and
+`Rates.isScalarSDESolution_gaussRatePath`, in `GaussianShortRateSDE.lean`). -/
 noncomputable def shortRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   deterministic θ κ r₀ (t : ℝ)
@@ -442,7 +426,7 @@ lemma integratedMean_eq (θ : ℝ → ℝ) (hθ : Continuous θ) (κ r₀ t : �
 
 /-- **The integrated HW short rate** in Wiener representation (mirror of
 `vasicekIntegratedRate`), defined as `∫₀ᵗ α + σ·∫₀ᵗ g(u) dB_u` — the representation of
-`∫₀ᵗ r_s ds` after the time-order swap, which is the modelling bridge — with `g` the
+`∫₀ᵗ r_s ds` (`Rates.setIntegral_gaussRatePath_ae_eq_integratedRate`) — with `g` the
 **Vasicek integrated kernel reused verbatim** (`vasicekIntegratedKernelLp`):
 integrating the diffusion kernel `e^{−κ(s−u)}` over `s ∈ [u, T]` is
 model-independent, so kernel, L²-element and variance all carry over. -/

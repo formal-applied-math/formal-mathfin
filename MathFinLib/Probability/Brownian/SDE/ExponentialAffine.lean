@@ -37,6 +37,8 @@ functions of calendar time, so the coefficients of the model may depend on time.
 ## Main results
 
 * `hasC12On_affineExp`: its real and imaginary parts are of class `C^{1,2}`.
+* `HasItoDifferential.exp_affine`: the differential of `e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}`, for real `φ` and
+  `ψ`.
 * `HasItoDifferential.condExp_affineExp`: the conditional transform, for complex `φ` and `ψ`.
 * `HasItoDifferential.condExp_exp_affine`: the same for real `φ` and `ψ`.
 
@@ -162,13 +164,53 @@ private lemma itoDriftND_affineExp [Fintype J] (ℓ : ℂ →L[ℝ] ℝ) (p : �
   rw [h1, h2, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
   ring
 
-/-! ### The conditional transform -/
+/-! ### The differential and the conditional transform -/
 
 namespace HasItoDifferential
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
   {hB : IsBrownianFamily B ℱ μ} {X a : ι → ℝ≥0 → Ω → ℝ} {σ : ι → J → ℝ≥0 → Ω → ℝ} {ρ : ℝ≥0 → Ω → ℝ}
+
+/-- **The differential of the exponential of an affine function of the state.** Let
+`dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, and let `φ` and `ψ` be continuously differentiable on an open
+set that contains `[0, T]`. Then `E = e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}` has the differential
+`dE = E (φ' + ∑ᵢ ψᵢ' Xⁱ + ∑ᵢ ψᵢ aⁱ + ½ ∑ᵢₖ ψᵢ ψₖ ∑ⱼ σⁱʲ σᵏʲ) dt + ∑ⱼ E ∑ᵢ ψᵢ σⁱʲ dBʲ`. -/
+theorem exp_affine {φ φ' : ℝ → ℝ} {ψ ψ' : ι → ℝ → ℝ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hX : ∀ i, HasItoDifferential hB T (X i) (a i) (σ i))
+    (hI : IsOpen I) (hTI : Icc 0 (T : ℝ) ⊆ I)
+    (hφ : ∀ t ∈ I, HasDerivAt φ (φ' t) t) (hψ : ∀ i, ∀ t ∈ I, HasDerivAt (ψ i) (ψ' i t) t)
+    (hφ' : ContinuousOn φ' I) (hψ' : ∀ i, ContinuousOn (ψ' i) I) :
+    HasItoDifferential hB T (fun t ω ↦ Real.exp (φ t + ∑ i, ψ i t * X i t ω))
+      (fun s ω ↦ Real.exp (φ s + ∑ i, ψ i s * X i s ω)
+        * (φ' s + ∑ i, ψ' i s * X i s ω + ∑ i, ψ i s * a i s ω
+          + 1 / 2 * ∑ i, ∑ k, ψ i s * ψ k s * ∑ j, σ i j s ω * σ k j s ω))
+      fun j s ω ↦ Real.exp (φ s + ∑ i, ψ i s * X i s ω) * ∑ i, ψ i s * σ i j s ω := by
+  classical
+  have hE (s : ℝ) (x : ι → ℝ) : affineExp (fun t ↦ (φ t : ℂ)) (fun i t ↦ (ψ i t : ℂ)) (s, x)
+      = ((Real.exp (φ s + ∑ i, ψ i s * x i) : ℝ) : ℂ) := by
+    simp only [affineExp, Complex.ofReal_mul, Complex.ofReal_exp, Complex.ofReal_add,
+      Complex.ofReal_sum]
+  have h := comp_time_of_isOpen hBc h0 hX (hI.preimage continuous_fst)
+    (hasC12On_affineExp Complex.reCLM (φ := fun t ↦ (φ t : ℂ)) (φ' := fun t ↦ (φ' t : ℂ))
+      (ψ := fun i t ↦ (ψ i t : ℂ)) (ψ' := fun i t ↦ (ψ' i t : ℂ))
+      (fun t ht ↦ (hφ t ht).ofReal_comp) (fun i t ht ↦ (hψ i t ht).ofReal_comp)
+      (Complex.continuous_ofReal.comp_continuousOn hφ')
+      fun i ↦ Complex.continuous_ofReal.comp_continuousOn (hψ' i))
+    (ae_of_all _ fun _ t ht ↦ hTI ⟨t.2, NNReal.coe_le_coe.2 ht⟩)
+  refine h.congr (ae_of_all _ fun ω t _ ↦ ?_) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+  · simp only [hE, Complex.reCLM_apply, Complex.ofReal_re]
+  · rw [itoDriftND_affineExp]
+    simp only [hE, Complex.reCLM_apply]
+    refine (congrArg Complex.re ?_).trans (Complex.ofReal_re _)
+    push_cast
+    rfl
+  · rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp only [hE, Complex.reCLM_apply, ← Complex.ofReal_mul, Complex.ofReal_re]
+    ring
 
 /-- **The exponential-affine transform.** Let `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, let `Xⁱ_t` be
 known at time `t`, let the rate

@@ -74,7 +74,7 @@ namespace MathFinLib.ReflectedOU
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
-open MathFinLib.Skorokhod MathFinLib.BrownianReversal
+open MathFinLib.Skorokhod MathFinLib.BrownianReversal MathFinLib.WienerByParts
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
@@ -92,9 +92,9 @@ omit [IsProbabilityMeasure μ] in
 theorem lift_samplePath (ν G : ℝ) (hBc : ∀ ω, Continuous fun s ↦ B s ω) {H : ℝ≥0} (ω : Ω)
     (s : HorizonTime (H : ℝ)) :
     lift H.coe_nonneg ν (samplePath (drive_continuous G hBc) H ω) s =
-      integralProcess ν G B ⟨s, s.2.1⟩ ω := by
+      expWienerIntegral ν G B ⟨s, s.2.1⟩ ω := by
   change Real.exp (ν * s) * (G * (B ⟨s, s.2.1⟩ ω - B 0 ω)) - _ = _
-  unfold integralProcess
+  unfold expWienerIntegral
   congr 1
   refine intervalIntegral.integral_congr fun r hr ↦ ?_
   rw [uIcc_of_le s.2.1] at hr
@@ -118,7 +118,7 @@ omit [IsProbabilityMeasure μ] in
 theorem clockBrownian_continuous {ν G : ℝ} (hν : 0 < ν) (hG : 0 < G)
     (hBc : ∀ ω, Continuous fun s ↦ B s ω) (ω : Ω) :
     Continuous fun s ↦ clockBrownian hν hG B s ω :=
-  (integralProcess_continuous ν G (hBc ω)).comp (inverseClock_continuous hν hG)
+  (continuous_expWienerIntegral ν G (hBc ω)).comp (inverseClock_continuous hν hG)
 
 omit [IsProbabilityMeasure μ] in
 /-- **The reflected Ornstein–Uhlenbeck value, pathwise.** A solution of the reflected equation on
@@ -151,7 +151,7 @@ theorem solution_apply_eq {ν : ℝ≥0} (hν : (0 : ℝ) < ν) {G : ℝ} (hG : 
     ⟨K, K.coe_nonneg, le_rfl⟩ c (fun s hs ↦ ?_) (fun s _ ↦ clock_mono hν (min_le_right _ _))
     (fun r hr ↦ ?_) (Subtype.ext (by simp only [c, min_self]; rfl))
   · have hs' : (s : ℝ) ≤ t := hs
-    rw [lift_samplePath ν G hBc ω s, integralProcess_clock hν hG B ⟨s, s.2.1⟩ ω]
+    rw [lift_samplePath ν G hBc ω s, expWienerIntegral_clock hν hG B ⟨s, s.2.1⟩ ω]
     have he : (clockNN hν G ⟨s, s.2.1⟩ : ℝ≥0) =
         ⟨clock ν G (min (s : ℝ) t), clock_nonneg hν (le_min s.2.1 t.coe_nonneg)⟩ :=
       NNReal.eq (by
@@ -183,7 +183,8 @@ theorem reflectedOU_hasLaw (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurabl
       ((gaussianReal 0 (ouVariance ν G t).toNNReal).map abs) μ := by
   have hBr := clockBrownian_isBrownian hB hBm hBc hν hG
   have hE := reflectedEndpoint_hasLaw hBr
-    (fun s ↦ measurable_integralProcess hBm hBc ν G _) (clockBrownian_continuous hν hG hBc)
+    (fun s ↦ measurable_expWienerIntegral (fun u _ ↦ hBm u) hBc ν G)
+    (clockBrownian_continuous hν hG hBc)
     (clockNN hν G t)
   set d := Real.exp (-(ν : ℝ) * t) with hd
   have hd0 : 0 < d := Real.exp_pos _

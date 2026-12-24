@@ -66,6 +66,13 @@ noncomputable def bondPrice (Q : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (D 
     (t T : ℝ≥0) : Ω → ℝ :=
   fun ω ↦ (Q[D T | 𝓕 t]) ω / D t ω
 
+/-- The bond price depends on the discount factors at the two dates only up to null sets. -/
+theorem bondPrice_congr {Q : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {D D' : ℝ≥0 → Ω → ℝ} {t T : ℝ≥0}
+    (ht : D t =ᵐ[Q] D' t) (hT : D T =ᵐ[Q] D' T) :
+    bondPrice Q 𝓕 D t T =ᵐ[Q] bondPrice Q 𝓕 D' t T := by
+  filter_upwards [ht, condExp_congr_ae hT] with ω h1 h2
+  rw [bondPrice, bondPrice, h1, h2]
+
 /-- **The bond price is the price at `t` of one unit paid at `T`**: in a market whose deflator
 `N 0 / N t` is the discount factor, `P(t, T)` is `Market.priceAt` of the payment of `1` at `T`. -/
 theorem bondPrice_deflator_eq_priceAt (M : Market ι Ω) (Q : Measure Ω) (t T : ℝ≥0) :

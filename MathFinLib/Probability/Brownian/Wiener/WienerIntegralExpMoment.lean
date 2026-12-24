@@ -120,6 +120,15 @@ lemma StepIndex.interval_whole (T : ℝ≥0) :
     (StepIndex.whole T).interval = Set.Ioc (0 : ℝ) (T : ℝ) := by
   simp [StepIndex.interval, StepIndex.lo, StepIndex.hi]
 
+/-- The indicator of the whole window has the value `1` on `(0, T]`. -/
+lemma stepIndicatorLp_whole_ae_eq_one (T : ℝ≥0) :
+    ∀ᵐ s ∂volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)), stepIndicatorLp T (StepIndex.whole T) s = 1 := by
+  filter_upwards [indicatorConstLp_coeFn (p := 2)
+    (hs := (StepIndex.whole T).measurableSet_interval)
+    (hμs := (StepIndex.whole T).restrict_interval_ne_top) (c := (1 : ℝ)),
+    ae_restrict_mem measurableSet_Ioc] with s h1 h2
+  rw [stepIndicatorLp, h1, Set.indicator_of_mem (by rwa [StepIndex.interval_whole])]
+
 /-- `B_T` is the Wiener integral of the indicator of `(0, T]`, almost surely: the integral of a
 step indicator is the increment (`wienerIntegralLp_stepIndicator`), and `B_0 = 0` a.s. -/
 lemma eval_ae_eq_wienerIntegralLp_stepIndicator (hB : IsPreBrownianReal B μ) (T : ℝ≥0) :

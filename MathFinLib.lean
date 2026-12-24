@@ -184,6 +184,7 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralCut
+public import MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
 -- Structural / principle modules:
