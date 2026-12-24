@@ -1,25 +1,7 @@
 /-
-This file is a **Lean 4 derivative work** based on the Lean source snippet
-published in Section 3 ("The Discrete Itô Formula") of:
-
-  Tamás Nagy, "From Itô to Black–Scholes: A Machine-Verified Derivation in
-  Lean 4", SSRN Working Paper 6336503, March 2026.
-  <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6336503>
-
-The theorem statement and proof skeleton (telescoping via
-`Finset.sum_range_sub` + per-summand Taylor decomposition +
-`Finset.sum_add_distrib`) are adapted directly from Nagy's published Lean
-code. Modifications: renamed `taylor_remainder` → `discreteTaylorRemainder`
-(camelCase convention), factored `(1/2)` out of the second sum, added
-type ascription, restructured the proof to use `Finset.sum_congr` for the
-per-summand rewrite. Mathematical content is unchanged.
-
-Author of this MathFinLib Lean 4 adaptation: Raphael Coelho.
-Original Lean derivation: Tamás Nagy (SSRN 6336503, 2026).
-Copyright (c) 2026 Raphael Coelho (this adaptation).
-Mathematical content and original Lean code © Tamás Nagy 2026, used here
-under academic fair use for derivative work with attribution.
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho
 -/
 module
 
@@ -28,42 +10,38 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
-# Discrete Itô formula (phase 35, after Nagy 2026)
+# The discrete Itô formula
 
-The discrete Itô formula is an **exact algebraic identity** — no
-approximation, no limit, no probability. For any real-valued sequence
-`X : ℕ → ℝ` and any (formal) `f, f', f''`, the telescoped difference
-factorises as
+Let `f(t, x)` be a function of time and space, and let `f_t`, `f_x`, `f_xx` be functions that
+stand for its derivatives. The remainder of a step from `(t₀, x)` to `(t₁, y)` is the increment of `f` less
+its Taylor terms, of first order in time and second order in space, at the start of the step.
+Summing over the steps of a path gives
 
-  `f(X_N) − f(X_0) = Σ_{k<N} f'(X_k) · ΔX_k
-                     + (1/2) · Σ_{k<N} f''(X_k) · (ΔX_k)²
-                     + Σ_{k<N} R_k`,
+  `f(t_N, X_N) − f(t₀, X₀) = ∑ f_t Δt + ∑ f_x ΔX + ½ ∑ f_xx (ΔX)² + ∑ R_k`.
 
-where `ΔX_k := X_{k+1} − X_k` and `R_k` is the **discrete Taylor
-remainder**, *defined* here so that the identity is tautological-by-
-construction (the substantive content is the *bound* on `R_k` under the
-continuous limit, which is deferred).
-
-## Why this matters for quant finance
-
-The "Itô correction" `(1/2) f''(X_k)·(ΔX_k)²` appears here as a purely
-algebraic structural fact — no probability assumed. The Itô correction
-becomes *probabilistically* meaningful only in the continuous limit, when
-`(ΔX_k)² ≈ ΔW_k² ≈ Δt_k` (the L¹ quadratic-variation identity proved in
-`Probability/Brownian/BrownianQuadraticVariation.lean`). Then the discrete formula
-becomes Itô's lemma `df(X_t) = f'(X_t) dX_t + (1/2) f''(X_t) σ²(X_t) dt`.
-
-This file establishes the algebraic backbone; the QV identity (phase 32)
-provides the probabilistic content needed for the limit.
+This is an identity for every sequence. It needs no derivative and no probability, because the
+remainder is defined by it. Itô's formula follows from it in the limit of fine partitions: there the
+squares `(ΔX)²` have the quadratic variation as limit, and for a smooth `f` the remainders vanish
+(`Probability/Brownian/Ito/ItoFormulaRemainder.lean`,
+`Probability/Brownian/Ito/ItoFormulaTDRemainder.lean`). A function of space alone is the case in
+which time does not move.
 
 ## Main definitions
 
-* `discreteTaylorRemainder`: the deviation of `f` across `[X_k, X_{k+1}]` from its second-order
-  Taylor expansion with `f'` and `f''` at `X_k`.
+* `discreteTaylorRemainder2D`: the remainder of a step in time and space.
+* `discreteTaylorRemainder`: the remainder of a step for a function of space.
 
 ## Main results
 
-* `discrete_ito_formula`: the main identity.
+* `discrete_ito_formula_2d`: the identity above.
+* `discrete_ito_formula`: the identity for a function of space.
+
+## References
+
+* [H. Föllmer, *Calcul d'Itô sans probabilités*][Follmer1981], where the formula is proved path by
+  path
+* [T. Nagy, *From Itô to Black--Scholes: A Machine-Verified Derivation in Lean 4*][Nagy2026], §3, an
+  earlier Lean proof for a function of space
 
 ## Tags
 
@@ -75,60 +53,46 @@ MSC 91G20
 
 namespace MathFinLib
 
-/-- **Discrete Taylor remainder** at sub-interval `[X_k, X_{k+1}]`: the
-deviation of `f(X_{k+1}) − f(X_k)` from its second-order Taylor expansion
-around `X_k`. *Defined* as
+/-- The remainder of a step from `(t₀, x)` to `(t₁, y)`: the increment of `f` less its Taylor terms
+at `(t₀, x)`, of first order in time and second order in space. -/
+noncomputable def discreteTaylorRemainder2D (f f_t f_x f_xx : ℝ → ℝ → ℝ) (t₀ t₁ x y : ℝ) : ℝ :=
+  f t₁ y - f t₀ x - f_t t₀ x * (t₁ - t₀) - f_x t₀ x * (y - x) - (1 / 2) * (f_xx t₀ x * (y - x) ^ 2)
 
-  `R_k(f, X_k, X_{k+1}) := f(X_{k+1}) − f(X_k) − f'(X_k)·ΔX_k − (1/2)·f''(X_k)·(ΔX_k)²`,
+/-- The remainder of a step from `x` to `y`: the increment of `f` less its Taylor terms of first and
+second order at `x`. -/
+noncomputable def discreteTaylorRemainder (f f' f'' : ℝ → ℝ) (x y : ℝ) : ℝ :=
+  f y - f x - f' x * (y - x) - (1 / 2) * (f'' x * (y - x) ^ 2)
 
-making the discrete Itô formula a definitional identity. The substantive
-content lies in the **third-order bound** on `R_k` under `f ∈ C³` (the
-classical Taylor remainder estimate); that bound governs the limit-to-
-continuous step and is deferred. -/
-noncomputable def discreteTaylorRemainder
-    (f f' f'' : ℝ → ℝ) (Xk Xkp1 : ℝ) : ℝ :=
-  f Xkp1 - f Xk -
-    f' Xk * (Xkp1 - Xk) -
-    (1 / 2) * (f'' Xk * (Xkp1 - Xk) ^ 2)
+/-- For a function of space alone the two remainders are the same. -/
+theorem discreteTaylorRemainder2D_of_space (f f' f'' : ℝ → ℝ) (t₀ t₁ x y : ℝ) :
+    discreteTaylorRemainder2D (fun _ ↦ f) (fun _ _ ↦ 0) (fun _ ↦ f') (fun _ ↦ f'') t₀ t₁ x y
+      = discreteTaylorRemainder f f' f'' x y := by
+  simp only [discreteTaylorRemainder2D, discreteTaylorRemainder, zero_mul, sub_zero]
 
-/-- **Discrete Itô formula** (Nagy 2026, Theorem 3.1). For any real-valued
-sequence `X : ℕ → ℝ` and any (formal) `f, f', f''`,
+/-- **The discrete Itô formula in time and space**, for every time grid `t` and every path `X`. -/
+theorem discrete_ito_formula_2d (N : ℕ) (t X : ℕ → ℝ) (f f_t f_x f_xx : ℝ → ℝ → ℝ) :
+    f (t N) (X N) - f (t 0) (X 0) =
+      (∑ k ∈ Finset.range N, f_t (t k) (X k) * (t (k + 1) - t k)) +
+      (∑ k ∈ Finset.range N, f_x (t k) (X k) * (X (k + 1) - X k)) +
+      (1 / 2) *
+        (∑ k ∈ Finset.range N, f_xx (t k) (X k) * (X (k + 1) - X k) ^ 2) +
+      ∑ k ∈ Finset.range N,
+        discreteTaylorRemainder2D f f_t f_x f_xx (t k) (t (k + 1)) (X k) (X (k + 1)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    simp only [Finset.sum_range_succ]
+    rw [discreteTaylorRemainder2D]
+    linear_combination ih
 
-  `f(X_N) − f(X_0) = Σ_{k<N} f'(X_k) · ΔX_k
-                     + (1/2) · Σ_{k<N} f''(X_k) · (ΔX_k)²
-                     + Σ_{k<N} R_k`,
-
-where `R_k = discreteTaylorRemainder f f' f'' (X k) (X (k+1))`.
-
-Proof: telescoping `f(X_N) − f(X_0) = Σ (f(X_{k+1}) − f(X_k))` via
-`Finset.sum_range_sub`, then substituting the definition of `R_k` into
-each summand, then `Finset.sum_add_distrib` + `Finset.mul_sum`. No
-probabilistic content; the Itô correction `(1/2) f''(X_k)·(ΔX_k)²`
-appears purely algebraically. -/
-theorem discrete_ito_formula
-    (N : ℕ) (X : ℕ → ℝ) (f f' f'' : ℝ → ℝ) :
+/-- **The discrete Itô formula** for a function of space, the case of `discrete_ito_formula_2d` in
+which time does not move. -/
+theorem discrete_ito_formula (N : ℕ) (X : ℕ → ℝ) (f f' f'' : ℝ → ℝ) :
     f (X N) - f (X 0) =
       (∑ k ∈ Finset.range N, f' (X k) * (X (k + 1) - X k)) +
-      (1 / 2) *
-        (∑ k ∈ Finset.range N, f'' (X k) * (X (k + 1) - X k) ^ 2) +
-      ∑ k ∈ Finset.range N,
-        discreteTaylorRemainder f f' f'' (X k) (X (k + 1)) := by
-  -- Telescoping: f(X N) - f(X 0) = Σ (f(X (k+1)) - f(X k))
-  have h_tele : f (X N) - f (X 0) =
-      ∑ k ∈ Finset.range N, (f (X (k + 1)) - f (X k)) :=
-    (Finset.sum_range_sub (fun n ↦ f (X n)) N).symm
-  rw [h_tele]
-  -- Per-summand Taylor decomposition
-  have h_summand : ∀ k,
-      f (X (k + 1)) - f (X k) =
-        f' (X k) * (X (k + 1) - X k) +
-        (1 / 2) * (f'' (X k) * (X (k + 1) - X k) ^ 2) +
-        discreteTaylorRemainder f f' f'' (X k) (X (k + 1)) := by
-    intro k
-    unfold discreteTaylorRemainder
-    ring
-  rw [Finset.sum_congr rfl (fun k _ ↦ h_summand k)]
-  -- Distribute the three-term sum and pull the (1/2) constant out
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+      (1 / 2) * (∑ k ∈ Finset.range N, f'' (X k) * (X (k + 1) - X k) ^ 2) +
+      ∑ k ∈ Finset.range N, discreteTaylorRemainder f f' f'' (X k) (X (k + 1)) := by
+  simpa only [discreteTaylorRemainder2D_of_space, zero_mul, Finset.sum_const_zero, zero_add] using
+    discrete_ito_formula_2d N (fun _ ↦ 0) X (fun _ ↦ f) (fun _ _ ↦ 0) (fun _ ↦ f') fun _ ↦ f''
 
 end MathFinLib

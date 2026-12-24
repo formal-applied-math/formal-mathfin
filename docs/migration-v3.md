@@ -206,3 +206,22 @@ theorem behind them holds for convex sets.
 | Earlier API | Current API |
 |---|---|
 | `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
+
+### The market with two states and the discrete Itô formula
+
+A market with two states is the market `fun _ : Fin 1 ↦ ![a, b]` with finitely many states. It has no
+definitions of its own any more.
+
+| Earlier API | Current API |
+|---|---|
+| `HasEMMTwoState a b`, `HasArbitrageTwoState a b` | `HasEMMMultiState (fun _ : Fin 1 ↦ ![a, b])`, `HasArbitrageMultiState (fun _ : Fin 1 ↦ ![a, b])` |
+| `hasEMMTwoState_iff_multi`, `hasArbitrageTwoState_iff_multi` | Removed. The two sides are the same statement now. |
+| `noArbitrage_of_emm`, `hasEMMTwoState_iff_not_hasArbitrage` | `noArbitrage_of_emm_multi`, `hasEMM_multi_iff_not_hasArbitrage` |
+| `emm_of_signs`, `emm_of_signs_swapped`, `emm_of_trivial_market` | `hasEMMMultiState_two_iff` |
+| `signs_opposite_of_not_hasArbitrageTwoState` | `not_hasArbitrageMultiState_two_iff` |
+| `emmWeightUp z_up z_down`, `emmWeightDown z_up z_down` | `centringWeight z_up z_down`, `centringWeight z_down z_up` |
+| `binomial_q_eq_emm`, `binomial_emmWeightDown_eq` | `centringWeight_binomial_up`, `centringWeight_binomial_down` |
+| `itoDrift f' f'' μ σ` | `itoDrift2D 0 f' f'' μ σ` in `Probability.Brownian.Ito.ItoLemma2D` |
+| `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
+| `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
+| Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |

@@ -18,7 +18,6 @@ anchors = [
   "MathFinLib.OnePeriod.IsEMM",
   "MathFinLib.OnePeriodVector.IsCentringMeasure",
   "MathFinLib.HasEMMMultiState",
-  "MathFinLib.HasEMMTwoState",
   "MathFinLib.NoArbitrage",
   "MathFinLib.IsCompleteMarket",
   "MathFinLib.Contracts.HasCashflows.value",

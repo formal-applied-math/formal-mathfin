@@ -230,7 +230,7 @@ public import MathFinLib.Probability.Laws.GeneralizedPareto
 public import MathFinLib.Probability.Jumps.PoissonMaxima
 public import MathFinLib.Probability.Analysis.DerivOfDeriv
 public import MathFinLib.Probability.Analysis.InverseSquareTail
--- Phase 35: Discrete Itô formula (adapted from Nagy 2026, SSRN 6336503)
+-- The discrete Itô formula
 public import MathFinLib.Probability.Discrete.DiscreteIto
 -- The adapted Itô isometry (increment-independence cornerstone)
 public import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
@@ -464,9 +464,7 @@ public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaExponential
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
--- Phase 39: Itô structural drift formula + GBM log-drift (after Nagy 2026)
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma
--- Time-dependent (2D) Itô formula + GBM-as-SDE-solution (genuine exp partials)
+-- The drift coefficient of Itô's formula and geometric Brownian motion
 public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 -- Shared change-of-measure helper: a positive normalised density gives an
 -- equivalent probability measure (consumed by the one-period FTAP files)
@@ -604,7 +602,7 @@ public import MathFinLib.Pricing.DCF.DynamicValue
 -- The price with a drift, S = S₀ + ∫b ds + (σ●B), and the integral against it
 public import MathFinLib.Pricing.PricePathDrift
 public import MathFinLib.Pricing.PricingMeasureL2Density
--- Phase 37: FTAP both directions, two-state market (adapted from Nagy 2026)
+-- The market with two states
 public import MathFinLib.Pricing.FTAP.FTAPTwoState
 -- Phase 53: Pricing kernel from two-state FTAP (state-prices composition)
 public import MathFinLib.Pricing.PricingKernel
