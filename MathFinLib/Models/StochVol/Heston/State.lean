@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Models.StochVol.Heston.Definitions
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
-public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
 
 /-!
@@ -24,9 +23,11 @@ for two independent Brownian motions `B⁰` and `B¹` on one filtration. This is
 
 The equation is triangular. The variance is the square-root diffusion with the volatility vector
 `(ξ, 0)`, so its existence, uniqueness and sign are those of `SquareRootDiffusion.lean`; the
-log-price is then one integration. No condition on the parameters is needed for existence and
-uniqueness. `κ θ ≥ 0` and `v₀ ≥ 0` make the variance nonnegative, and `|ρ| ≤ 1` makes `ρ` the
-correlation of the two driving noises.
+log-price is then one integration. So the equation has a solution from every start that is known at
+time zero, pathwise uniqueness, and by the theorem of Yamada and Watanabe exactly one law of the
+solution for each law of the start. No condition on the parameters is needed for this. `κ θ ≥ 0` and
+`v₀ ≥ 0` make the variance nonnegative, and `|ρ| ≤ 1` makes `ρ` the correlation of the two driving
+noises.
 
 ## Main definitions
 
@@ -37,18 +38,23 @@ correlation of the two driving noises.
 
 * `sum_hestonDiffusion_mul`: the covariance of the two noises at variance `v` is
   `v · hestonCovariance`.
-* `exists_isHestonState`: one pair of processes that is a Heston state on every `[0, T]`.
-* `IsHestonState.ae_forall_eq`: two Heston states with one start agree.
+* `exists_solvesSDE`: a solution of the Heston equation on `[0, ∞)`, from every start.
+* `sdePathwiseUnique`, `sdeUniqueInLaw`: pathwise uniqueness, and uniqueness in law.
+* `existsUnique_isWeakSolutionLaw`: each law of the start gives exactly one law of the solution.
+* `exists_isHestonState`, `IsHestonState.ae_forall_eq`: existence and uniqueness for a pair of
+  processes from a constant start.
 * `IsHestonState.isSquareRootDiffusion`, `IsHestonState.ae_forall_nonneg`: the variance.
 
 ## References
 
 * [S. Heston, *A closed-form solution for options with stochastic volatility*][Heston1993]
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  Propositions 5.2.13 and 5.3.20
 
 ## Tags
 
 Heston model, stochastic volatility, stochastic differential equation, square-root diffusion,
-MSC 60H10, MSC 91G20, JEL G13
+pathwise uniqueness, uniqueness in law, MSC 60H10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -118,6 +124,118 @@ theorem isPathIntegrableCoeff_heston (p : Parameters) :
     IsPathIntegrableCoeff (fun _ ↦ hestonDrift p) fun _ ↦ hestonDiffusion p :=
   .of_continuous (continuous_hestonDrift p) (continuous_hestonDiffusion p)
 
+/-! ### Existence and uniqueness -/
+
+section Equation
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {p : Parameters}
+  {y y' : Ω → Fin 2 → ℝ} {Z Z' : ℝ≥0 → Ω → Fin 2 → ℝ}
+
+private lemma cons_eta (z : Fin 2 → ℝ) : ![z 0, z 1] = z :=
+  funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)
+
+/-- **The variance is the square-root diffusion** with speed `κ`, level `θ` and volatility vector
+`(ξ, 0)`: the second coordinate of a solution, from any start. -/
+theorem isSquareRootDiffusion_of_isSDESolution {hB : IsBrownianFamily B ℱ μ}
+    (h : IsSDESolution hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) T y Z) :
+    IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun ω ↦ y ω 1) fun t ω ↦ Z t ω 1 where
+  adapted t := (measurable_fun_unit
+    ((measurable_pi_apply 1).comp (h.adapted t).measurable)).stronglyMeasurable
+  continuous ω := continuous_pi fun _ ↦ (continuous_apply 1).comp (h.continuous ω)
+  drift _ := h.drift 1
+  diffusion _ := h.diffusion 1
+  equation := h.equation.mono fun _ h1 t ht _ ↦ h1 t ht 1
+
+/-- **Uniqueness**: two solutions of the Heston equation from one start agree on `[0, T]`, almost
+surely. The variances agree as square-root diffusions, and then the log-prices are the same
+integrals. -/
+theorem ae_forall_eq_of_isSDESolution {hB : IsBrownianFamily B ℱ μ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsSDESolution hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) T y Z)
+    (h' : IsSDESolution hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) T y' Z')
+    (hy : y =ᵐ[μ] y') : ∀ᵐ ω ∂μ, ∀ t ≤ T, Z t ω = Z' t ω := by
+  have hV := (isSquareRootDiffusion_of_isSDESolution h).ae_forall_eq hBc
+    (isSquareRootDiffusion_of_isSDESolution h') (hy.mono fun _ h1 ↦ congrFun h1 1)
+  have hI (j : Fin 2) : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+      hestonDiffusion p (Z s ω) 0 j = hestonDiffusion p (Z' s ω) 0 j := by
+    filter_upwards [hV] with ω h1
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+    exact congrArg (fun v ↦ hestonLoading p 0 j * √v) (h1 s hs.2)
+  filter_upwards [hy, hV, h.equation, h'.equation, ae_all_iff.2 fun j ↦
+    localItoMod_congr (hB.filtered j) (hBc j) (h'.diffusion 0 j) (h.diffusion 0 j) (hI j)]
+    with ω h0 h1 h2 h3 h4 t ht
+  refine funext (Fin.forall_fin_two.2 ⟨?_, h1 t ht⟩)
+  refine (h2 t ht 0).trans (Eq.trans ?_ (h3 t ht 0).symm)
+  rw [Finset.sum_congr rfl fun j _ ↦ h4 j t ht, h0]
+  refine congrArg (_ + · + _) (setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_)
+  exact congrArg (fun v ↦ p.r - p.q - v / 2) (h1 s (hs.2.trans ht))
+
+/-- The solution on `[0, T]` that belongs to a variance process. -/
+private theorem exists_isSDESolution_of_variance (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hy : Measurable[ℱ 0] y) {V : ℝ≥0 → Ω → ℝ}
+    (hV : IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun ω ↦ y ω 1) V) :
+    ∃ Z, IsSDESolution hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) T y Z := by
+  have hc := isPathIntegrableCoeff_heston p T
+  have had {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
+      StronglyAdapted ℱ fun t ω ↦ ![Y t ω, V t ω] := fun t ↦ by
+    have h1 := (hY t).measurable
+    have h2 := (hV.adapted t).measurable
+    let : MeasurableSpace Ω := ℱ t
+    exact (Measurable.of_eval (Fin.forall_fin_two.2 ⟨h1, h2⟩)).stronglyMeasurable
+  have hco {Y : ℝ≥0 → Ω → ℝ} (hY : ∀ ω, Continuous fun t ↦ Y t ω) (ω : Ω) :
+      Continuous fun t ↦ ![Y t ω, V t ω] :=
+    continuous_pi (Fin.forall_fin_two.2 ⟨hY ω, hV.continuous ω⟩)
+  obtain ⟨Z, hZ, hZc, hσ, hs⟩ := exists_isPicardStep h0 hB hBc hc hy
+    (had (Y := fun _ _ ↦ 0) fun _ ↦ stronglyMeasurable_const) (hco fun _ ↦ continuous_const)
+  have hZV : ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = Z t ω 1 := by
+    filter_upwards [hs, IsSDESolution.equation hV] with ω h1 h2 t ht
+    exact (h2 t ht ()).trans (h1 t ht 1).symm
+  refine ⟨fun t ω ↦ ![Z t ω 0, V t ω], IsPicardStep.isSDESolution (Y := Z) hc
+    (had fun t ↦ ((measurable_pi_apply 0).comp (hZ t).measurable).stronglyMeasurable)
+    (hco fun ω ↦ (continuous_apply 0).comp (hZc ω)) ⟨hσ, hs⟩ ?_⟩
+  filter_upwards [hZV] with ω h1 t ht
+  rw [h1 t ht, cons_eta]
+
+/-- **The Heston equation has a solution on `[0, ∞)`**, for all parameters: on a filtration that
+contains the null sets at time zero, from every start that is known at time zero. The start needs no
+moment. -/
+theorem exists_solvesSDE (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (p : Parameters) (hy : Measurable[ℱ 0] y) :
+    ∃ X, SolvesSDE hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) X ∧
+      ∀ᵐ ω ∂μ, X ω 0 = y ω := by
+  obtain ⟨V, hV⟩ := exists_isSquareRootDiffusion h0 hB hBc p.kappa p.theta ![p.xi, 0]
+    (y := fun ω ↦ y ω 1) ((measurable_pi_apply 1).comp hy)
+  exact exists_solvesSDE_of_forall_nat h0 hBc (isPathIntegrableCoeff_heston p)
+    (fun n ↦ exists_isSDESolution_of_variance h0 hB hBc hy (hV n))
+    fun _ _ _ h h' ↦ ae_forall_eq_of_isSDESolution hBc h h' .rfl
+
+end Equation
+
+/-- **Pathwise uniqueness for the Heston equation**, for all parameters. -/
+theorem sdePathwiseUnique (p : Parameters) :
+    SDEPathwiseUnique (fun _ ↦ hestonDrift p) fun _ ↦ hestonDiffusion p := by
+  intro Ω _ P _ ℱ B hB hBc X X' hX hX' _ _ h0
+  exact ae_eq_of_forall_nat fun n ↦ ae_forall_eq_of_isSDESolution hBc (hX n) (hX' n) h0
+
+/-- **Uniqueness in law for the Heston equation**, for all parameters: the law of the start
+determines the law of the path of log-price and variance, on whatever space and for whatever
+Brownian motions the equation is solved. -/
+theorem sdeUniqueInLaw (p : Parameters) :
+    SDEUniqueInLaw (fun _ ↦ hestonDrift p) fun _ ↦ hestonDiffusion p :=
+  (sdePathwiseUnique p).sdeUniqueInLawOn (isPathIntegrableCoeff_heston p) .univ
+
+/-- **Each law of the start gives exactly one law of the solution** of the Heston equation, for all
+parameters. The start needs no moment. -/
+theorem existsUnique_isWeakSolutionLaw (p : Parameters) (μ₀ : Measure (Fin 2 → ℝ))
+    [IsProbabilityMeasure μ₀] :
+    ∃! Q, IsWeakSolutionLaw (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) Q ∧
+      Q.map (fun x ↦ x 0) = μ₀ :=
+  (sdeUniqueInLaw p).existsUnique_isWeakSolutionLaw <|
+    exists_isWeakSolutionLaw_of_exists_solvesSDE
+      (fun _ _ _ _ _ _ hB hBc h0 _ hy ↦ exists_solvesSDE h0 hB hBc p hy) μ₀
+
 /-! ### The state -/
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -133,15 +251,12 @@ def IsHestonState (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (p : Parameters
   IsSDESolution hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) T (fun _ ↦ ![x₀, v₀])
     fun t ω ↦ ![X t ω, V t ω]
 
-private lemma cons_eta (z : Fin 2 → ℝ) : ![z 0, z 1] = z :=
-  funext (Fin.forall_fin_two.2 ⟨rfl, rfl⟩)
-
 namespace IsHestonState
 
 variable {hB : IsBrownianFamily B ℱ μ}
 
 /-- The value of the log-price at time `t` is known at time `t`. -/
-theorem measurable_logPrice (h : IsHestonState hB T p x₀ v₀ X V) (t : ℝ≥0) :
+theorem measurable_logSpot (h : IsHestonState hB T p x₀ v₀ X V) (t : ℝ≥0) :
     Measurable[ℱ t] (X t) :=
   (measurable_pi_apply 0).comp (IsSDESolution.adapted h t).measurable
 
@@ -153,12 +268,8 @@ theorem measurable_variance (h : IsHestonState hB T p x₀ v₀ X V) (t : ℝ≥
 /-- **The variance is the square-root diffusion** with speed `κ`, level `θ` and volatility vector
 `(ξ, 0)`. -/
 theorem isSquareRootDiffusion (h : IsHestonState hB T p x₀ v₀ X V) :
-    IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun _ ↦ v₀) V where
-  adapted t := (measurable_fun_unit (h.measurable_variance t)).stronglyMeasurable
-  continuous ω := continuous_pi fun _ ↦ (continuous_apply 1).comp (IsSDESolution.continuous h ω)
-  drift _ := IsSDESolution.drift h 1
-  diffusion _ := IsSDESolution.diffusion h 1
-  equation := (IsSDESolution.equation h).mono fun _ h1 t ht _ ↦ h1 t ht 1
+    IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun _ ↦ v₀) V :=
+  isSquareRootDiffusion_of_isSDESolution (y := fun _ ↦ ![x₀, v₀]) (Z := fun t ω ↦ ![X t ω, V t ω]) h
 
 /-- **The variance is nonnegative** if `κ θ ≥ 0` and `v₀ ≥ 0`. The Feller condition is not
 needed. -/
@@ -181,67 +292,19 @@ theorem mono_horizon (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
 /-- **Uniqueness**: two Heston states with one start agree on `[0, T]`, almost surely. -/
 theorem ae_forall_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsHestonState hB T p x₀ v₀ X V) (h' : IsHestonState hB T p x₀ v₀ X' V') :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X' t ω ∧ V t ω = V' t ω := by
-  have hV := h.isSquareRootDiffusion.ae_forall_eq hBc h'.isSquareRootDiffusion .rfl
-  have hI (j : Fin 2) : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
-      hestonDiffusion p ![X s ω, V s ω] 0 j = hestonDiffusion p ![X' s ω, V' s ω] 0 j := by
-    filter_upwards [hV] with ω h1
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
-    exact congrArg (fun v ↦ hestonLoading p 0 j * √v) (h1 s hs.2)
-  filter_upwards [hV, IsSDESolution.equation h, IsSDESolution.equation h', ae_all_iff.2 fun j ↦
-    localItoMod_congr (hB.filtered j) (hBc j) (IsSDESolution.diffusion h' 0 j)
-      (IsSDESolution.diffusion h 0 j) (hI j)] with ω h1 h2 h3 h4 t ht
-  refine ⟨(h2 t ht 0).trans (Eq.trans ?_ (h3 t ht 0).symm), h1 t ht⟩
-  rw [Finset.sum_congr rfl fun j _ ↦ h4 j t ht]
-  refine congrArg (_ + · + _) (setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_)
-  exact congrArg (fun v ↦ p.r - p.q - v / 2) (h1 s (hs.2.trans ht))
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X' t ω ∧ V t ω = V' t ω :=
+  (ae_forall_eq_of_isSDESolution hBc h h' .rfl).mono fun _ h1 t ht ↦
+    ⟨congrFun (h1 t ht) 0, congrFun (h1 t ht) 1⟩
 
 end IsHestonState
-
-/-- The log-price on `[0, T]` that belongs to a variance process. -/
-private theorem exists_isHestonState_of_variance (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (x₀ : ℝ)
-    (hV : IsSquareRootDiffusion hB p.kappa p.theta ![p.xi, 0] T (fun _ ↦ v₀) V) :
-    ∃ X, IsHestonState hB T p x₀ v₀ X V := by
-  have hc := isPathIntegrableCoeff_heston p T
-  have had {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
-      StronglyAdapted ℱ fun t ω ↦ ![Y t ω, V t ω] := fun t ↦ by
-    have h1 := (hY t).measurable
-    have h2 := (hV.adapted t).measurable
-    let : MeasurableSpace Ω := ℱ t
-    exact (Measurable.of_eval (Fin.forall_fin_two.2 ⟨h1, h2⟩)).stronglyMeasurable
-  have hco {Y : ℝ≥0 → Ω → ℝ} (hY : ∀ ω, Continuous fun t ↦ Y t ω) (ω : Ω) :
-      Continuous fun t ↦ ![Y t ω, V t ω] :=
-    continuous_pi (Fin.forall_fin_two.2 ⟨hY ω, hV.continuous ω⟩)
-  obtain ⟨Z, hZ, hZc, hσ, hs⟩ := exists_isPicardStep h0 hB hBc hc (y := fun _ ↦ ![x₀, v₀])
-    measurable_const (had (Y := fun _ _ ↦ 0) fun _ ↦ stronglyMeasurable_const)
-    (hco fun _ ↦ continuous_const)
-  have hZV : ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω = Z t ω 1 := by
-    filter_upwards [hs, IsSDESolution.equation hV] with ω h1 h2 t ht
-    exact (h2 t ht ()).trans (h1 t ht 1).symm
-  refine ⟨fun t ω ↦ Z t ω 0, IsPicardStep.isSDESolution (Y := Z) hc
-    (had fun t ↦ ((measurable_pi_apply 0).comp (hZ t).measurable).stronglyMeasurable)
-    (hco fun ω ↦ (continuous_apply 0).comp (hZc ω)) ⟨hσ, hs⟩ ?_⟩
-  filter_upwards [hZV] with ω h1 t ht
-  rw [h1 t ht, cons_eta]
 
 /-- **Heston states exist**, for all parameters and every start: on a filtration that contains the
 null sets at time zero there is one pair of processes that is a Heston state on every `[0, T]`. -/
 theorem exists_isHestonState (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (p : Parameters) (x₀ v₀ : ℝ) :
     ∃ X V, ∀ T, IsHestonState hB T p x₀ v₀ X V := by
-  obtain ⟨V, hV⟩ := exists_isSquareRootDiffusion h0 hB hBc p.kappa p.theta ![p.xi, 0]
-    (y := fun _ ↦ v₀) measurable_const
-  obtain ⟨W, hW, hW0⟩ := exists_solvesSDE_of_forall_nat (hB := hB) (y := fun _ ↦ ![x₀, v₀]) h0 hBc
-    (isPathIntegrableCoeff_heston p)
-    (fun n ↦ (exists_isHestonState_of_variance h0 hB hBc x₀ (hV n)).elim fun _ h ↦ ⟨_, h⟩)
-    fun n Z Z' h h' ↦ by
-      have h1 : IsHestonState hB n p x₀ v₀ (fun t ω ↦ Z t ω 0) fun t ω ↦ Z t ω 1 := by
-        simpa only [IsHestonState, cons_eta] using h
-      have h2 : IsHestonState hB n p x₀ v₀ (fun t ω ↦ Z' t ω 0) fun t ω ↦ Z' t ω 1 := by
-        simpa only [IsHestonState, cons_eta] using h'
-      filter_upwards [h1.ae_forall_eq hBc h2] with ω h3 t ht
-      exact funext (Fin.forall_fin_two.2 (h3 t ht))
+  obtain ⟨W, hW, hW0⟩ :=
+    exists_solvesSDE h0 hB hBc p (y := fun _ ↦ ![x₀, v₀]) measurable_const
   refine ⟨fun t ω ↦ W ω t 0, fun t ω ↦ W ω t 1, fun T ↦ ?_⟩
   simpa only [IsHestonState, cons_eta] using (forall_isSDESolution_iff hBc).2 ⟨hW, hW0⟩ T
 

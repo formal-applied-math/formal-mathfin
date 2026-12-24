@@ -270,9 +270,9 @@ theorem HolderCoeff.ae_forall_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
   · filter_upwards [hX.zero_ae hBc, hY.zero_ae hBc, hxy] with ω h1 h2 h3
     rwa [h1, h2]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
-    have h2 := (hc.lipschitz_drift s hs.2).dist_le_mul (X s ω) (Y s ω)
-    rw [Real.dist_eq, Real.dist_eq, abs_of_pos (sub_pos.2 h1)] at h2
-    linarith [le_abs_self (b s (X s ω) - b s (Y s ω)), hbb' s hs.2 (Y s ω)]
+    have h2 := (hc.lipschitz_drift s hs.2).le_add_mul (X s ω) (Y s ω)
+    rw [Real.dist_eq, abs_of_pos (sub_pos.2 h1)] at h2
+    linarith [hbb' s hs.2 (Y s ω)]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
     have h2 := hc.sum_sq_sub_le s hs.2 (X s ω) (Y s ω)
     rwa [abs_of_pos (sub_pos.2 h1)] at h2
@@ -309,9 +309,9 @@ theorem HolderCoeff.ae_forall_nonneg (hBc : ∀ j ω, Continuous fun t ↦ B j t
   · filter_upwards [hX.zero_ae hBc, hx] with ω h1 h2
     rwa [h1]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
-    have h2 := (hc.lipschitz_drift s hs.2).dist_le_mul 0 (X s ω)
-    rw [Real.dist_eq, Real.dist_eq, abs_of_pos (sub_pos.2 h1)] at h2
-    linarith [le_abs_self (b s 0 - b s (X s ω)), hb0 s hs.2]
+    have h2 := (hc.lipschitz_drift s hs.2).le_add_mul 0 (X s ω)
+    rw [Real.dist_eq, abs_of_pos (sub_pos.2 h1)] at h2
+    linarith [hb0 s hs.2]
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs h1
     have h2 := hc.sum_sq_sub_le s hs.2 0 (X s ω)
     rw [abs_of_pos (sub_pos.2 h1)] at h2
@@ -339,9 +339,11 @@ theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous f
       (IsSDESolution.adapted hX) (IsSDESolution.continuous hX) (IsSDESolution.diffusion hX)
       (IsSDESolution.equation hX)
       (ae_of_all _ fun ω s hs ↦ (enorm_le_of_norm_le ?_).trans
-        (mul_enorm_add_le_mul_runningSup_add _ (fun r (_ : Unit) ↦ X r ω) s _))
+        (mul_le_mul_right (add_le_add (enorm_le_runningSup (fun r (_ : Unit) ↦ X r ω) le_rfl)
+          le_rfl) _))
       (ae_of_all _ fun ω s hs ↦ (enorm_le_of_norm_le ?_).trans
-        (mul_enorm_add_le_mul_runningSup_add _ (fun r (_ : Unit) ↦ X r ω) s _)))
+        (mul_le_mul_right (add_le_add (enorm_le_runningSup (fun r (_ : Unit) ↦ X r ω) le_rfl)
+          le_rfl) _)))
   · rw [pi_norm_const (X s ω), Real.norm_eq_abs]
     have h2 := (hc.lipschitz_drift s hs).dist_le_mul (X s ω) 0
     rw [Real.dist_eq, Real.dist_eq, sub_zero] at h2
@@ -614,19 +616,13 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
     ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.coe_ne_top
       (ENNReal.add_ne_top.2 ⟨hy2, ENNReal.one_ne_top⟩)) ((hZ n).lintegral_iSup_sq_le hBc (hL n))
   have hZZ (n m : ℕ) : ∫⁻ ω, runningSup (fun s ↦ Z n s ω - Z m s ω) T ^ 2 ∂μ ≠ ∞ := by
-    have hm : Measurable fun ω ↦ runningSup (fun s ↦ Z n s ω) T := measurable_runningSup
-      (fun s ↦ ((hZ n).adapted s).mono (ℱ.le s)) (hZ n).continuous measurable_const measurable_id
-    have hfin : 2 * ∫⁻ ω, runningSup (fun s ↦ Z n s ω) T ^ 2 ∂μ
-        + 2 * ∫⁻ ω, runningSup (fun s ↦ Z m s ω) T ^ 2 ∂μ ≠ ∞ :=
-      ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 n),
-        ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 m)⟩
-    refine ne_top_of_le_ne_top hfin ?_
-    rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
-      ← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
-      ← lintegral_add_left ((hm.pow_const 2).const_mul _)]
-    refine lintegral_mono fun ω ↦ le_trans (pow_le_pow_left₀ zero_le ?_ 2) (sq_add_two_le _ _)
-    exact runningSup_le fun s hs ↦ eNorm_sub_le.trans (add_le_add
-      (enorm_le_runningSup (fun s ↦ Z n s ω) hs) (enorm_le_runningSup (fun s ↦ Z m s ω) hs))
+    have h1 := lintegral_runningSup_sub_sq_le (μ := μ) (X := Z n) (Y := Z m) (Z := fun _ _ ↦ 0)
+      (T := T) (fun s ↦ ((hZ m).adapted s).mono (ℱ.le s)) (hZ m).continuous
+      (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+    simp only [sub_zero] at h1
+    exact ne_top_of_le_ne_top (ENNReal.add_ne_top.2
+      ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 n),
+        ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 m)⟩) h1
   -- a fast subsequence
   have hcauchy (m : ℕ) : ∃ N, ∀ k ≥ N, ∀ l ≥ k,
       ∫⁻ ω, runningSup (fun s ↦ Z l s ω - Z k s ω) T ^ 2 ∂μ ≤ 1 * (8⁻¹) ^ m := by
@@ -743,14 +739,9 @@ theorem IsHolderCoeff.exists_unique_solvesSDE (hc : IsHolderCoeff b σ) (h0 : nu
   obtain ⟨X, hX, hXy⟩ := exists_solvesSDE_of_forall_nat h0 hBc
     (fun T ↦ (hKA T).pathIntegrableCoeff) (fun n ↦ (hKA n).exists_isSDESolution h0 hB hBc hy)
     fun n _ _ h h' ↦ (hKA n).ae_forall_eq_unit hBc h h' .rfl
-  refine ⟨X, hX, hXy, fun X' hX' hX'y ↦ ?_⟩
-  have h1 : ∀ᵐ ω ∂μ, ∀ n : ℕ, ∀ t ≤ (n : ℝ≥0), X' ω t = X ω t := ae_all_iff.2 fun n ↦
+  exact ⟨X, hX, hXy, fun X' hX' hX'y ↦ ae_eq_of_forall_nat fun n ↦
     (hKA n).ae_forall_eq_unit hBc (hX' n) (hX n)
-      (hXy.mp (hX'y.mono fun _ h' h ↦ h'.trans h.symm))
-  filter_upwards [h1] with ω h2
-  ext1 t
-  obtain ⟨n, hn⟩ := exists_nat_ge t
-  exact h2 n t hn
+      (hXy.mp (hX'y.mono fun _ h' h ↦ h'.trans h.symm))⟩
 
 /-- **Existence, for a real process.** On a filtration that contains the null sets at time zero,
 from every start that is known at time zero, there is one process that solves the equation on every
@@ -774,13 +765,9 @@ variable {J : Type v} [Fintype J] {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 �
 theorem IsHolderCoeff.sdePathwiseUnique (hc : IsHolderCoeff b σ) :
     SDEPathwiseUnique (fun t (x : Unit → ℝ) _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) := by
   intro Ω _ P _ ℱ B hB hBc X X' hX hX' _ _ h0
-  have h1 : ∀ᵐ ω ∂P, ∀ n : ℕ, ∀ t ≤ (n : ℝ≥0), X ω t = X' ω t := ae_all_iff.2 fun n ↦ by
-    obtain ⟨K, A, h⟩ := hc n
-    exact h.ae_forall_eq_unit hBc (hX n) (hX' n) h0
-  filter_upwards [h1] with ω h2
-  ext1 t
-  obtain ⟨n, hn⟩ := exists_nat_ge t
-  exact h2 n t hn
+  refine ae_eq_of_forall_nat fun n ↦ ?_
+  obtain ⟨K, A, h⟩ := hc n
+  exact h.ae_forall_eq_unit hBc (hX n) (hX' n) h0
 
 /-- **Uniqueness in law** for a Lipschitz drift and a Hölder diffusion coefficient. -/
 theorem IsHolderCoeff.sdeUniqueInLaw (hc : IsHolderCoeff b σ) :
@@ -791,17 +778,11 @@ theorem IsHolderCoeff.sdeUniqueInLaw (hc : IsHolderCoeff b σ) :
 theorem IsHolderCoeff.existsUnique_isWeakSolutionLaw (hc : IsHolderCoeff b σ)
     (μ₀ : Measure (Unit → ℝ)) [IsProbabilityMeasure μ₀] :
     ∃! Q, IsWeakSolutionLaw (fun t (x : Unit → ℝ) _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) Q ∧
-      Q.map (fun x ↦ x 0) = μ₀ := by
-  obtain ⟨Ω, _, P, _, ℱ, B, ξ, hB, hBc, hξ, hξμ⟩ := exists_isBrownianFamily_start J μ₀
-  obtain ⟨X, hX, hX0, -⟩ := hc.exists_unique_solvesSDE le_sup_right hB.nullAugmentation hBc
-    (hξ.mono le_sup_left le_rfl)
-  have hQ : IsWeakSolutionLaw (fun t (x : Unit → ℝ) _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ()))
-      (P.map X) := ⟨Ω, _, P, _, _, B, _, X, hBc, hX, rfl⟩
-  have h0 : (P.map X).map (fun x ↦ x 0) = μ₀ := by
-    rw [Measure.map_map (ContinuousMap.measurable_eval 0) hX.measurable, ← hξμ]
-    exact Measure.map_congr hX0
-  exact ⟨P.map X, ⟨hQ, h0⟩, fun Q' ⟨hQ', h0'⟩ ↦ hc.sdeUniqueInLaw Q' _ hQ' hQ
-    (ae_of_all _ fun _ ↦ mem_univ _) (ae_of_all _ fun _ ↦ mem_univ _) (h0'.trans h0.symm)⟩
+      Q.map (fun x ↦ x 0) = μ₀ :=
+  hc.sdeUniqueInLaw.existsUnique_isWeakSolutionLaw <|
+    exists_isWeakSolutionLaw_of_exists_solvesSDE (fun _ _ _ _ _ _ hB hBc h0 _ hy ↦
+      have ⟨X, hX, hXy, _⟩ := hc.exists_unique_solvesSDE h0 hB hBc hy
+      ⟨X, hX, hXy⟩) μ₀
 
 end Law
 

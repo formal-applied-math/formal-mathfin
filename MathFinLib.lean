@@ -192,6 +192,7 @@ public import MathFinLib.Probability.Analysis.BisectionStraddle
 -- Safeguarded bisection: any proposal point split at, kept inside the bracket, with the
 -- enclosure, the halving and the convergence of bisection
 public import MathFinLib.Probability.Analysis.RunningSup
+public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Analysis.SafeguardedBisection
 -- The quantile function (generalized inverse CDF): Galois connection, quantile transform,
 -- probability integral transform, equivariance; and the standard normal quantile Φ⁻¹
@@ -329,6 +330,8 @@ public import MathFinLib.Probability.Martingales.UnifIntegrableL2
 -- The assembled drift's pathwise realization: convergence + coeFn = driftContinuousMod
 public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
+public import MathFinLib.Probability.Brownian.SDE.PicardIteration
+public import MathFinLib.Probability.Brownian.SDE.Pasting
 public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 -- The equation with Itô differentials, one real state, a Hölder diffusion coefficient
 public import MathFinLib.Probability.Brownian.SDE.ItoSolution

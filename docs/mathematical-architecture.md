@@ -139,8 +139,9 @@ is `Z₀` times the stochastic exponential (`eq_add_integral_iff_eq_mul_stochast
 is the case where `X` is a Brownian motion with drift plus a compound Poisson sum
 (`Models/Jumps/JumpDiffusionPrice.lean`).
 
-A solution of a stochastic differential equation is a continuous adapted process with the Itô
-differential of the equation (`isSDESolution_iff_hasItoDifferential`,
+For coefficients that are integrable along continuous paths, a solution of a stochastic differential
+equation is a continuous adapted process with the start and the Itô differential of the equation
+(`isSDESolution_iff_hasItoDifferential`,
 `Probability/Brownian/SDE/ItoSolution.lean`), so Itô's formula applies to it. For a state with
 finitely many coordinates, a finite Brownian family and coefficients that depend on time, a Lipschitz
 equation has one solution on `[0, ∞)` from every start known at time zero, on a
@@ -154,7 +155,8 @@ implies uniqueness in law and makes every solution a function of its start and i
 measurable coefficients that are integrable and square integrable in time along every continuous path
 (the Yamada–Watanabe theorem, `SDEPathwiseUniqueOn.sdeUniqueInLawOn`,
 `SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
-each law of the start, and in a model whose assets and numéraire are functions of such a state, the
+each law of the start, the Heston equation does too, for all parameters
+(`Heston.existsUnique_isWeakSolutionLaw`), and in a model whose assets and numéraire are functions of such a state, the
 price of a contract that pays at fixed dates does not depend on the space or on the driver
 (`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). Pathwise uniqueness also
 holds for a Lipschitz drift and the noise `γ(t) √(1 - |X|²) dB`, which is the same in every direction

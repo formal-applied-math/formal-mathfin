@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -57,6 +57,8 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
   that are bounded on bounded sets of times and states are path-integrable, and so are continuous
   coefficients that do not depend on time.
 * `IsSDESolution.congr`, `SolvesSDE.exists_forall_start`: a solution may be changed on a null set.
+* `SDEUniqueInLaw.existsUnique_isWeakSolutionLaw`: existence and uniqueness of the law of the
+  solution from a given law of the start.
 
 ## References
 
@@ -193,6 +195,15 @@ theorem SolvesSDE.measurable [Finite ι] {hB : IsBrownianFamily B ℱ μ}
 
 end Solution
 
+/-- Two random paths that agree on `[0, n]` for every `n`, almost surely, agree almost surely. -/
+theorem ae_eq_of_forall_nat {Ω E : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [TopologicalSpace E]
+    {X X' : Ω → C(ℝ≥0, E)} (h : ∀ n : ℕ, ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), X ω t = X' ω t) :
+    ∀ᵐ ω ∂μ, X ω = X' ω := by
+  filter_upwards [ae_all_iff.2 h] with ω h1
+  ext1 t
+  obtain ⟨n, hn⟩ := exists_nat_ge t
+  exact h1 n t hn
+
 /-! ### Weak solutions, uniqueness in law, pathwise uniqueness -/
 
 section Weak
@@ -244,6 +255,15 @@ theorem SDEUniqueInLawOn.mono (h : SDEUniqueInLawOn b σ 𝒞') (h𝒞 : 𝒞 �
 theorem SDEPathwiseUniqueOn.mono (h : SDEPathwiseUniqueOn b σ 𝒞') (h𝒞 : 𝒞 ⊆ 𝒞') :
     SDEPathwiseUniqueOn b σ 𝒞 := fun Ω _ P _ ℱ B hB hBc X X' hX hX' h1 h2 ↦
   h Ω P ℱ B hB hBc X X' hX hX' (h1.mono fun _ hx ↦ h𝒞 hx) (h2.mono fun _ hx ↦ h𝒞 hx)
+
+/-- **Existence and uniqueness of the law**: with uniqueness in law, a weak solution whose start has
+the law `μ₀` has the only law of a weak solution with that start. -/
+theorem SDEUniqueInLaw.existsUnique_isWeakSolutionLaw (h : SDEUniqueInLaw b σ)
+    {μ₀ : Measure (ι → ℝ)} (hex : ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀) :
+    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ := by
+  obtain ⟨Q, hQ, h0⟩ := hex
+  exact ⟨Q, ⟨hQ, h0⟩, fun Q' ⟨hQ', h0'⟩ ↦ h Q' Q hQ' hQ
+    (ae_of_all _ fun _ ↦ mem_univ _) (ae_of_all _ fun _ ↦ mem_univ _) (h0'.trans h0.symm)⟩
 
 end Weak
 

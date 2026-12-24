@@ -5,7 +5,7 @@ Authors: axknxla, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.Topology.UniformSpace.CompactConvergence
 
@@ -26,8 +26,10 @@ maximum of a continuous process is measurable.
 * `MathFinLib.runningSup_eq_iSup_denseSeq`: a dense sequence of times is enough.
 * `MathFinLib.aemeasurable_runningSup`, `MathFinLib.measurable_runningSup`: measurability.
 * `MathFinLib.tendsto_of_runningSup_sub`: convergence in the space of continuous paths.
-* `MathFinLib.ae_forall_eq_of_lintegral_runningSup_sub_sq_eq_zero`: two processes agree at all times
-  if the maximum of their distance is zero in mean square.
+* `MathFinLib.lintegral_runningSup_sub_sq_le`: the distance of two processes, by the maximum in mean
+  square, through a third one.
+* `MathFinLib.ae_forall_eq_of_lintegral_runningSup_sub_sq_eq_zero`: two processes agree up to `T` if
+  the maximum of their distance on `[0, T]` is zero in mean square.
 * `MathFinLib.memLp_two_toReal_runningSup`: with a finite second moment the maximum is a
   square-integrable bound for the path.
 
@@ -59,11 +61,6 @@ theorem runningSup_le {f : ℝ≥0 → E} {t : ℝ≥0} {c : ℝ≥0∞} (h : �
 theorem runningSup_mono (f : ℝ≥0 → E) : Monotone (runningSup f) := fun _ _ h ↦
   runningSup_le fun _ hs ↦ enorm_le_runningSup f (hs.trans h)
 
-/-- An affine bound by the value of a path is one by its running maximum. -/
-theorem mul_enorm_add_le_mul_runningSup_add (K : ℝ≥0∞) (f : ℝ≥0 → E) (s : ℝ≥0) (g : ℝ≥0∞) :
-    K * (‖f s‖ₑ + g) ≤ K * (runningSup f s + g) :=
-  mul_le_mul_right (add_le_add (enorm_le_runningSup f le_rfl) le_rfl) _
-
 /-- Paths converge in the space of paths when on each `[0, N]` the maximum of the distance tends to
 zero. -/
 theorem tendsto_of_runningSup_sub {κ : Type*} {l : Filter κ} {f : κ → C(ℝ≥0, E)} {x : C(ℝ≥0, E)}
@@ -86,12 +83,10 @@ theorem runningSup_eq_iSup_denseSeq {f : ℝ≥0 → E} {t : ℝ≥0} (hf : Cont
   have h1 : Continuous fun q : ℝ≥0 ↦ ‖f (min q t)‖ₑ :=
     (hf.comp_continuous (continuous_id.min continuous_const)
       fun q ↦ ⟨zero_le, min_le_right _ _⟩).eNorm
-  have h2 : IsClosed {q : ℝ≥0 | ‖f (min q t)‖ₑ ≤ c} := isClosed_le h1 continuous_const
-  have h3 : s ∈ {q : ℝ≥0 | ‖f (min q t)‖ₑ ≤ c} := by
-    refine h2.closure_subset_iff.2 ?_ ((TopologicalSpace.denseRange_denseSeq ℝ≥0) s)
-    rintro _ ⟨n, rfl⟩
-    exact le_iSup (fun n ↦ ‖f (min (TopologicalSpace.denseSeq ℝ≥0 n) t)‖ₑ) n
-  simpa only [mem_ofPred_eq, min_eq_left hs] using h3
+  have h2 (q : ℝ≥0) : ‖f (min q t)‖ₑ ≤ c :=
+    (TopologicalSpace.denseRange_denseSeq ℝ≥0).induction_on q (isClosed_le h1 continuous_const)
+      (le_iSup fun n ↦ ‖f (min (TopologicalSpace.denseSeq ℝ≥0 n) t)‖ₑ)
+  simpa only [min_eq_left hs] using h2 s
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
@@ -120,6 +115,26 @@ theorem measurable_runningSup {α : Type*} [MeasurableSpace α] {X : ℝ≥0 →
   rw [h2]
   exact Measurable.iSup fun n ↦
     (h1.comp_measurable ((measurable_const.min hθ).prodMk hg)).eNorm
+
+/-- **The distance of two processes through a third one**, by the second moment of the maximum. -/
+theorem lintegral_runningSup_sub_sq_le {X Y Z : ℝ≥0 → Ω → E} {T : ℝ≥0}
+    (hY : ∀ s, StronglyMeasurable (Y s)) (hYc : ∀ ω, Continuous fun s ↦ Y s ω)
+    (hZ : ∀ s, StronglyMeasurable (Z s)) (hZc : ∀ ω, Continuous fun s ↦ Z s ω) :
+    ∫⁻ ω, runningSup (fun s ↦ X s ω - Y s ω) T ^ 2 ∂μ
+      ≤ 2 * ∫⁻ ω, runningSup (fun s ↦ X s ω - Z s ω) T ^ 2 ∂μ
+        + 2 * ∫⁻ ω, runningSup (fun s ↦ Y s ω - Z s ω) T ^ 2 ∂μ := by
+  have hm : Measurable fun ω ↦ runningSup (fun s ↦ Y s ω - Z s ω) T :=
+    measurable_runningSup (fun s ↦ (hY s).sub (hZ s)) (fun ω ↦ (hYc ω).sub (hZc ω))
+      measurable_const measurable_id
+  rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, ← lintegral_const_mul _ (hm.pow_const 2),
+    ← lintegral_add_right _ ((hm.pow_const 2).const_mul 2)]
+  refine lintegral_mono fun ω ↦ (pow_le_pow_left₀ zero_le (runningSup_le fun s hs ↦ ?_)
+    2).trans (sq_add_two_le _ _)
+  calc ‖X s ω - Y s ω‖ₑ
+    _ = ‖(X s ω - Z s ω) - (Y s ω - Z s ω)‖ₑ := by rw [sub_sub_sub_cancel_right]
+    _ ≤ _ := eNorm_sub_le.trans (add_le_add
+      (enorm_le_runningSup (fun s ↦ X s ω - Z s ω) hs)
+      (enorm_le_runningSup (fun s ↦ Y s ω - Z s ω) hs))
 
 /-- Two continuous processes agree up to `T` if the second moment of the maximum of their distance
 is zero. -/

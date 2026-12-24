@@ -142,9 +142,13 @@ theorem mean_variance {hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ}
   have hu := HasC12On.of_scalar (f := fun t x ↦ 0.04 + (x - 0.04) * e t)
     (f_t := fun t x ↦ (x - 0.04) * (e t * 2)) (f_x := fun t _ ↦ e t) (f_xx := fun _ _ ↦ 0)
     (U := univ) (fun p _ ↦ ((he p.1).const_mul _).const_add _)
-    (fun p _ ↦ by simpa using (((hasDerivAt_id p.2).sub_const 0.04).mul_const (e p.1)).const_add _)
+    (fun p _ ↦ ((((hasDerivAt_id' p.2).sub_const 0.04).mul_const (e p.1)).const_add
+      0.04).congr_deriv (one_mul _))
     (fun p _ ↦ hasDerivAt_const _ _) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
-  have key := h.integral_discounted_eq (c := fun _ _ ↦ 0) (D := univ) (fun _ ↦ hBc)
+  have key := h.integral_discounted_eq (c := fun _ _ ↦ 0) (D := univ)
+    (u := fun t x ↦ 0.04 + (x - 0.04) * e t) (u_t := fun t x ↦ (x - 0.04) * (e t * 2))
+    (u_x := fun t _ ↦ e t) (u_xx := fun _ _ ↦ 0)
+    (G := fun ω ↦ (runningSup (fun s ↦ v s ω) 1).toReal + 0.08) (fun _ ↦ hBc)
     (lipschitz_drift.continuous.measurable.comp measurable_snd) measurable_const
     (ae_of_all _ fun _ ↦ integrableOn_zero) (ae_of_all _ fun _ _ _ ↦ mem_univ _) isOpen_univ hu
     (fun _ _ _ _ ↦ mem_univ _) (by unfold Function.uncurry; fun_prop) (fun _ _ ↦ by fun_prop)
@@ -166,7 +170,7 @@ theorem mean_variance {hB : IsBrownianFamily (fun _ : Unit ↦ B) ℱ μ}
             · calc |v t ω - 0.04| ≤ |v t ω| + |0.04| := abs_sub _ _
                 _ = |v t ω| + 0.04 := by norm_num
         _ ≤ _ := by
-            simp only [Pi.add_apply]
+            change _ ≤ (runningSup (fun s ↦ v s ω) 1).toReal + 0.08
             linarith)
   have h5 : e 1 = 1 := by simp [e]
   have h6 : e 0 = Real.exp (-2) := by simp [e]

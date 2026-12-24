@@ -218,7 +218,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.FlooredRate`: a short rate that a central bank keeps from falling below zero, by the
   equation reflected at zero: no bond costs more than its face value.
 * `Applications.HestonTwoDesks`: two desks that build the Heston model with the same parameters on
-  different probability spaces quote the same price for every European claim.
+  different probability spaces quote the same price for every contract that pays at fixed dates and
+  reads the asset only.
 * `Applications.ShadowRateBond`: Black's model, in which the short rate is a shadow rate cut off at
   zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
   shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.

@@ -51,6 +51,7 @@ space. The horizon `[0, T]` is one at a time.
   are square-integrable on `(0, T] × Ω`.
 * `BlackScholes.pathAssets_strong_solution`: `S` is a strong solution, and every solution with
   initial value `S₀` is indistinguishable from it on `[0, T]`, on every filtration of the driver.
+* `BlackScholes.ae_forall_eq_pathAssets`: a process that solves the equation is `S`.
 * `BlackScholes.discount_pathAssets_solves_sde`: the product rule gives the discounted SDE.
 * `BlackScholes.discounted_pathAssets_solves_sde`: at the risk-neutral drift the discounted
   stock is its initial spot plus its Brownian integral.
@@ -352,5 +353,16 @@ theorem pathAssets_strong_solution {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilter
     simpa only [h] using h1
   · filter_upwards [hX.ae_forall_eq_geometric (v := fun _ ↦ σ) (fun _ ↦ hBcont) hX0] with ω h1 t ht
     rw [h1 t ht, h]
+
+/-- **Every solution of `dX = rX dt + σX dB`, `X₀ = S₀`, is the Black–Scholes path**, almost surely
+and at all times of `[0, T]`, however it was constructed. -/
+theorem ae_forall_eq_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {T : ℝ≥0} {S_0 r σ : ℝ} {X : ℝ≥0 → Ω → ℝ}
+    (hX : IsScalarSDESolution (.singleton hB) (fun _ x ↦ r * x) (fun _ x _ ↦ σ * x) T
+      (fun _ ↦ S_0) X) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = pathAssets S_0 r σ B () t ω :=
+  (pathAssets_strong_solution hB hBcont T S_0 r σ).2 X
+    (hX.hasItoDifferential (fun _ ↦ hBcont) (measurable_snd.const_mul r))
+    (hX.zero_ae fun _ ↦ hBcont)
 
 end MathFinLib.Contracts.BlackScholes

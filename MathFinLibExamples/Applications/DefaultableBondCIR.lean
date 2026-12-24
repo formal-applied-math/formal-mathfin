@@ -15,7 +15,7 @@ The short rate is a constant `r`, and the default intensity is the square-root p
 `dV = κ(θ − V) dt + ξ√V dB`, `V₀ = v₀`. Given a Brownian motion with continuous paths, on any
 probability space, everything else is constructed: the intensity, and the default time from an
 exponential clock attached to the space. The bond is worth `e^{−rT} exp(A(T) − B(T) v₀)`, so its
-yield exceeds `r` by the spread
+yield differs from `r` by the spread
 
 `(B(T) v₀ − A(T)) / T`,
 
@@ -86,13 +86,16 @@ theorem survival_eq (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t)
       = ENNReal.ofReal (cirBondFormula κ θ ξ v₀ T) :=
   cir_survival_prod (fun _ ↦ hBc) hκθ hv₀ hV (by simp) hξ T
 
-/-- **The credit spread** of such a bond, its yield less the short rate, is `(B(T) v₀ − A(T)) / T`:
-affine in the current intensity. -/
-theorem spread_eq {κ θ ξ v₀ r y : ℝ} {T : ℝ≥0} (hT : T ≠ 0)
-    (hy : Real.exp (-(y * T)) = Real.exp (-(r * T)) * cirBondFormula κ θ ξ v₀ T) :
+omit [IsProbabilityMeasure μ] in
+/-- **The credit spread** of a bond with the value of `exists_bondValue_eq`, its yield `y` less the
+short rate, is `(B(T) v₀ − A(T)) / T`: affine in the current intensity. The yield is the rate at
+which the value is `e^{−yT}`. -/
+theorem spread_eq {κ θ ξ v₀ r y : ℝ} {V : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} (hT : T ≠ 0)
+    (hV : bondValue μ r V T = Real.exp (-(r * T)) * cirBondFormula κ θ ξ v₀ T)
+    (hy : bondValue μ r V T = Real.exp (-(y * T))) :
     y - r = (cirBondB κ ξ T * v₀ - cirBondA κ θ ξ T) / T := by
   have hT' : (T : ℝ) ≠ 0 := NNReal.coe_ne_zero.2 hT
-  rw [cirBondFormula, ← Real.exp_add, Real.exp_eq_exp] at hy
+  rw [hy, cirBondFormula, ← Real.exp_add, Real.exp_eq_exp] at hV
   rw [eq_div_iff hT']
   linarith
 

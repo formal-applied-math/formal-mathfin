@@ -16,8 +16,8 @@ public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 /-!
 # The characteristic function of the Heston log-price
 
-For a Heston state `(X, V)` on `[0, T]`, an exponent `u` with real part zero and an exponent `w`
-with nonpositive real part,
+Let `(X, V)` be a Heston state on `[0, T]` with `ξ > 0`, `|ρ| ≤ 1` and `κ, θ, v₀ ≥ 0`. For an
+exponent `u` with real part zero and an exponent `w` with nonpositive real part,
 
 `E[e^{u X_T + w V_T} | ℱ_t] = exp(C(T - t) + u X_t + D(T - t) V_t)`,
 
@@ -37,7 +37,6 @@ function.
 * `IsHestonState.integral_transform`: the joint transform at time zero.
 * `IsHestonState.charFun_logSpot`, `IsHestonState.charFun_logSpot_trap`: the characteristic function
   of the log-price, by the global Riccati solution and by the trap formula.
-* `IsHestonState.map_logPrice_eq`: the parameters and the start determine the law of the log-price.
 * `IsHestonState.hasDerivWithinAt_charFun_logAsset`: its derivative in the maturity, for a traded
   asset.
 
@@ -162,24 +161,10 @@ theorem charFun_logSpot (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     charFun (μ.map (X T)) k = globalAffineTransform p (Complex.I * k) 0 x₀ v₀ T := by
   have hf : Continuous fun x : ℝ ↦ Complex.exp ((k : ℂ) * x * Complex.I) := by fun_prop
   rw [← h.integral_transform hBc hξ hρ hκ hθ hv₀ (by simp) (by simp), charFun_apply_real,
-    integral_map ((h.measurable_logPrice T).mono (ℱ.le T) le_rfl).aemeasurable
+    integral_map ((h.measurable_logSpot T).mono (ℱ.le T) le_rfl).aemeasurable
       hf.aestronglyMeasurable]
   refine integral_congr_ae (ae_of_all _ fun ω ↦ congrArg Complex.exp ?_)
   ring
-
-/-- **The parameters and the start determine the law of the log-price.** Two Heston states with the
-same parameters and the same start, on any two probability spaces, have log-prices with one law at
-time `T`. So the price of a European claim does not depend on how the model is constructed. -/
-theorem map_logPrice_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (h : IsHestonState hB T p x₀ v₀ X V) {Ω' : Type*} [mΩ' : MeasurableSpace Ω']
-    {μ' : Measure Ω'} [IsProbabilityMeasure μ'] {ℱ' : Filtration ℝ≥0 mΩ'}
-    {B' : Fin 2 → ℝ≥0 → Ω' → ℝ} {hB' : IsBrownianFamily B' ℱ' μ'} {X' V' : ℝ≥0 → Ω' → ℝ}
-    (hBc' : ∀ j ω, Continuous fun t ↦ B' j t ω) (h' : IsHestonState hB' T p x₀ v₀ X' V')
-    (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) :
-    μ.map (X T) = μ'.map (X' T) :=
-  Measure.ext_of_charFun <| funext fun k ↦
-    (h.charFun_logSpot hBc hξ hρ hκ hθ hv₀ k).trans
-      (h'.charFun_logSpot hBc' hξ hρ hκ hθ hv₀ k).symm
 
 /-- **The characteristic function of the Heston log-price, by the trap formula**: the
 little-Heston-trap transform with its principal square root and the difference of its two principal

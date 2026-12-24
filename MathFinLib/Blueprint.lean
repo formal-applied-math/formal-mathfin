@@ -3176,6 +3176,20 @@ attribute [blueprint "thm:heston-pde"
   characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
   MathFinLib.Heston.hestonTransform_pde
 
+attribute [blueprint "thm:heston-law"
+  (title := "The Heston equation has one law for each start")
+  (uses := ["thm:sde-holder-solution", "thm:yamada-watanabe"])
+  (statement := /-- For all real parameters and every probability measure $\mu_0$ on the plane,
+  exactly one measure on $C(\mathbb R_{\ge0},\mathbb R^2)$ is the law of a weak solution of
+  $dX=(r-q-\tfrac12V)\,dt+\sqrt V\,(\rho\,dB^0+\sqrt{1-\rho^2}\,dB^1)$,
+  $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB^0$ whose start has the law $\mu_0$. The square roots
+  are zero where their argument is negative. On a filtration that contains the null sets at time zero
+  there is a solution from every start that is known at time zero
+  (`Heston.exists_solvesSDE`), and the equation has pathwise uniqueness
+  (`Heston.sdePathwiseUnique`). The Feller condition is not assumed, and no moment of $\mu_0$. The
+  variance is nonnegative when $\kappa\theta\ge0$ and its start is. -/)]
+  MathFinLib.Heston.existsUnique_isWeakSolutionLaw
+
 attribute [blueprint "thm:heston-cf"
   (title := "Heston log-price characteristic function")
   (statement := /-- Let $(X, V)$ solve the Heston equations on $[0,T]$ for a pair of independent

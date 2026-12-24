@@ -16,7 +16,7 @@ construction, as long as it is a strong solution. Is the price positive all year
 call struck at 100 worth?
 
 Every such solution is indistinguishable from the geometric Brownian path
-(`pathAssets_strong_solution`), so it stays positive and the call has the Black–Scholes value
+(`ae_forall_eq_pathAssets`), so it stays positive and the call has the Black–Scholes value
 `bsCallPrice 100 0.05 0.2 100 1`.
 
 The inputs are illustrative: spot and strike 100, rate 5%, volatility 20%. The driver is
@@ -72,9 +72,7 @@ theorem exists_solution : ∃ X, Solves X :=
 /-- Every strong solution is the geometric Brownian path. -/
 theorem solution_eq_path {X} (hX : Solves X) :
     ∀ᵐ ω ∂gaussianLimit, ∀ t ≤ (1 : ℝ≥0), X t ω = pathAssets 100 0.05 0.2 brownian () t ω :=
-  (pathAssets_strong_solution isFilteredPreBrownian_brownian continuous_brownian 1 100 0.05 0.2).2
-    X (hX.hasItoDifferential (fun _ ↦ continuous_brownian) (by fun_prop))
-    (hX.zero_ae fun _ ↦ continuous_brownian)
+  ae_forall_eq_pathAssets isFilteredPreBrownian_brownian continuous_brownian hX
 
 /-- A stock that satisfies the equation does not reach zero during the year. -/
 theorem solution_pos {X} (hX : Solves X) :

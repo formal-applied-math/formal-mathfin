@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
-public import MathFinLib.Probability.Brownian.SDE.LipschitzPicard
+public import MathFinLib.Probability.Brownian.SDE.LipschitzEstimate
+public import MathFinLib.Probability.Brownian.SDE.Pasting
+public import MathFinLib.Probability.Brownian.SDE.PicardIteration
 
 /-!
 # Lipschitz stochastic differential equations: solutions for every start and every horizon
@@ -14,10 +15,14 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzPicard
 Let the coefficients be Lipschitz in the state on every horizon `[0, T]`, with a constant that may
 depend on `T`. On a filtration that contains the null sets at time zero there is one continuous
 adapted process that solves the equation on every horizon, for every start that is measurable at
-time zero. No moment of the start is assumed: the start is cut into countably many bounded pieces,
-and the solutions are pasted. With `IsLipschitzCoeff.sdePathwiseUnique` the solution is unique up to
-a null set. A filtration without the null sets may be completed by
+time zero. No moment of the start is assumed. With `IsLipschitzCoeff.sdePathwiseUnique` the solution
+is unique up to a null set. A filtration without the null sets may be completed by
 `IsBrownianFamily.nullAugmentation`.
+
+For a square-integrable start this is Picard iteration: by the basic estimate of
+`LipschitzEstimate.lean` the distance of two steps is bounded by the time integral of the distance
+of their arguments, so the iterates of `PicardIteration.lean` converge. The passage to all starts,
+all horizons and all initial laws is in `Pasting.lean`.
 
 The null sets are used because a solution is asked to be adapted and continuous on every path, while
 the stochastic integral is continuous almost surely. The file does not decide whether existence can
@@ -27,10 +32,10 @@ The equation for one real process is in `ScalarSolution.lean`.
 
 ## Main results
 
-* `IsSDESolution.piecewise`, `SolvesSDE.piecewise`: countably many solutions may be pasted
-  along a variable that is known at time zero.
-* `exists_isSDESolution_of_forall_lintegral_sq_ne_top`, `exists_solvesSDE_of_forall_nat`: from
-  square-integrable starts to all starts, and from each horizon to `[0, ∞)`, for any coefficients.
+* `IsLipschitzCoeff.isPathIntegrableCoeff`: Lipschitz coefficients are path-integrable.
+* `IsPicardStep.lintegral_sub_sq_le`: the distance of two Picard steps.
+* `LipschitzCoeff.exists_isSDESolution_of_lintegral_sq_ne_top`: existence on `[0, T]` for a
+  square-integrable start.
 * `IsLipschitzCoeff.exists_solvesSDE`: existence on a filtration that contains the null sets.
 * `IsLipschitzCoeff.exists_solvesSDE_forall_start`: from a point, on every path.
 * `IsLipschitzCoeff.exists_unique_solvesSDE`: the same with uniqueness.
@@ -44,7 +49,8 @@ The equation for one real process is in `ScalarSolution.lean`.
 
 ## Tags
 
-stochastic differential equation, strong solution, weak solution, existence, MSC 60H10
+stochastic differential equation, strong solution, weak solution, existence, Picard iteration,
+MSC 60H10
 -/
 
 @[expose] public section
@@ -54,144 +60,129 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.ItoIntegralL2 (timeMeasure natFiltration)
-open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation exists_nullsAlg_of_ae)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
   MathFinLib.FilteredIto.CommonStopping
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
 universe u v
 
 section Vector
 
-variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+  {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
   {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {T K : ℝ≥0}
-  {y : Ω → ι → ℝ}
+  {y : Ω → ι → ℝ} {X Y : ℝ≥0 → Ω → ι → ℝ}
 
-/-! ### Pasting -/
+/-! ### The coefficients along continuous paths -/
 
-section Paste
+theorem LipschitzCoeff.norm_drift_le (hc : LipschitzCoeff b σ T K) {t : ℝ≥0}
+    (ht : t ≤ T) (u : ι → ℝ) : ‖b t u‖ ≤ K * (‖u‖ + 1) := by
+  have h := ENNReal.toReal_mono (by finiteness) (hc.enorm_drift_le ht u)
+  rwa [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_add (by finiteness) (by finiteness),
+    toReal_eNorm] at h
 
-variable {I : Type*} [Countable I] [MeasurableSpace I] [MeasurableSingletonClass I]
+theorem LipschitzCoeff.norm_diffusion_le (hc : LipschitzCoeff b σ T K) {t : ℝ≥0}
+    (ht : t ≤ T) (u : ι → ℝ) : ‖σ t u‖ ≤ K * (‖u‖ + 1) := by
+  have h := ENNReal.toReal_mono (by finiteness) (hc.enorm_diffusion_le ht u)
+  rwa [toReal_eNorm, ENNReal.toReal_mul, ENNReal.toReal_add (by finiteness) (by finiteness),
+    toReal_eNorm] at h
 
-omit [IsProbabilityMeasure μ] in
-/-- Integrands may be pasted along a variable with countably many values that is known at time
-zero. -/
-theorem LocalIto.PathwiseSquareIntegrable.piecewise {κ : Ω → I} (hκ : Measurable[ℱ 0] κ)
-    {f : I → ℝ≥0 → Ω → ℝ} (hf : ∀ k, PathwiseSquareIntegrable ℱ T (f k)) :
-    PathwiseSquareIntegrable ℱ T fun t ω ↦ f (κ ω) t ω where
-  predictable := by
-    have h1 : Measurable[ℱ.predictable] fun p : ℝ≥0 × Ω ↦ κ p.2 := by
-      intro S hS
-      have h2 := (measurableSet_predictable_singleton_bot_prod (𝓕 := ℱ) (hκ hS)).union
-        (measurableSet_predictable_Ioi_prod (𝓕 := ℱ) (i := 0) (hκ hS))
-      convert h2 using 1
-      ext p
-      have h3 : p.1 = 0 ∨ 0 < p.1 := (zero_le (a := p.1)).eq_or_lt.imp Eq.symm id
-      simp only [mem_preimage, mem_union, mem_prod, mem_singleton_iff, bot_eq_zero, mem_Ioi]
-      tauto
-    exact (LocalisationInMeasure.measurable_apply_countable (mΩ := ℱ.predictable)
-      (f := fun k (p : ℝ≥0 × Ω) ↦ f k p.1 p.2) (fun k ↦ (hf k).predictable.measurable)
-      h1).stronglyMeasurable
-  integrable_sq ω := (hf (κ ω)).integrable_sq ω
+/-- Lipschitz coefficients are path-integrable on `[0, T]`. -/
+theorem LipschitzCoeff.pathIntegrableCoeff (hc : LipschitzCoeff b σ T K) :
+    PathIntegrableCoeff b σ T := by
+  refine .of_locallyBounded hc.measurable_drift hc.measurable_diffusion fun R ↦ ?_
+  refine ⟨K * (R + 1), fun t ht x hx ↦ ⟨(hc.norm_drift_le ht x).trans ?_,
+    (hc.norm_diffusion_le ht x).trans ?_⟩⟩ <;> gcongr
 
-/-- The integral of a pasted integrand is the pasted integral. -/
-theorem LocalIto.localItoMod_piecewise {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun t ↦ W t ω) {κ : Ω → I} (hκ : Measurable[ℱ 0] κ)
-    {f : I → ℝ≥0 → Ω → ℝ} (hf : ∀ k, PathwiseSquareIntegrable ℱ T (f k))
-    (hf' : PathwiseSquareIntegrable ℱ T fun t ω ↦ f (κ ω) t ω) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hW hf' t ω = localItoMod hW (hf (κ ω)) t ω := by
-  classical
-  have hstop (k : I) : IsStop ℱ fun ω ↦ if κ ω = k then T else 0 := fun s ↦ by
-    have h1 : MeasurableSet[ℱ s] {ω | κ ω = k} :=
-      ℱ.mono zero_le _ (hκ (measurableSet_singleton k))
-    by_cases hs : T ≤ s
-    · convert @MeasurableSet.univ _ (ℱ s) using 1
-      ext ω
-      by_cases h : κ ω = k <;> simp [h, hs]
-    · convert h1.compl using 1
-      ext ω
-      by_cases h : κ ω = k <;> simp [h, hs]
-  filter_upwards [ae_all_iff.2 fun k ↦ localItoMod_eq_until hW hWc hf' (hf k) (hstop k)
-    (ae_of_all _ fun ω t ht hle ↦ by
-      by_cases h : κ ω = k
-      · rw [h]
-      · rw [ite_eq_right h] at hle
-        exact absurd ht.1 hle.not_gt)] with ω h t ht
-  exact h (κ ω) t ht (by rwa [ite_eq_left rfl])
+/-- Lipschitz coefficients are path-integrable. -/
+theorem IsLipschitzCoeff.isPathIntegrableCoeff (h : IsLipschitzCoeff b σ) :
+    IsPathIntegrableCoeff b σ := fun T ↦ by
+  obtain ⟨K, hK⟩ := h T
+  exact hK.pathIntegrableCoeff
 
-/-- **Pasting.** Countably many solutions of one equation, pasted along a variable that is known at
-time zero, are a solution. -/
-theorem IsSDESolution.piecewise [Finite ι] {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {κ : Ω → I} (hκ : Measurable[ℱ 0] κ)
-    {y : I → Ω → ι → ℝ} {X : I → ℝ≥0 → Ω → ι → ℝ} (h : ∀ k, IsSDESolution hB b σ T (y k) (X k)) :
-    IsSDESolution hB b σ T (fun ω ↦ y (κ ω) ω) (fun t ω ↦ X (κ ω) t ω) where
-  adapted t := by
-    have := Fintype.ofFinite ι
-    exact (LocalisationInMeasure.measurable_apply_countable (mΩ := ℱ t) (f := fun k ω ↦ X k t ω)
-      (fun k ↦ ((h k).adapted t).measurable) (hκ.mono (ℱ.mono zero_le) le_rfl)).stronglyMeasurable
-  continuous ω := (h (κ ω)).continuous ω
-  drift i ω := (h (κ ω)).drift i ω
-  diffusion i j := LocalIto.PathwiseSquareIntegrable.piecewise hκ fun k ↦ (h k).diffusion i j
-  equation := by
-    filter_upwards [ae_all_iff.2 fun k ↦ (h k).equation, ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
-      LocalIto.localItoMod_piecewise (hB.filtered j) (hBc j) hκ (fun k ↦ (h k).diffusion i j)
-        (LocalIto.PathwiseSquareIntegrable.piecewise hκ fun k ↦ (h k).diffusion i j)]
-      with ω h1 h2 t ht i
-    rw [h1 (κ ω) t ht i]
-    congr 1
-    exact Finset.sum_congr rfl fun j _ ↦ (h2 i j t ht).symm
+variable [IsProbabilityMeasure μ]
 
-/-- **Pasting on `[0, ∞)`.** Countably many solutions of one equation, pasted along a variable that
-is known at time zero, are a solution. -/
-theorem SolvesSDE.piecewise [Finite ι] {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {κ : Ω → I} (hκ : Measurable[ℱ 0] κ)
-    {X : I → Ω → C(ℝ≥0, ι → ℝ)} (h : ∀ k, SolvesSDE hB b σ (X k)) :
-    SolvesSDE hB b σ fun ω ↦ X (κ ω) ω := fun T ↦ .piecewise hBc hκ fun k ↦ h k T
+/-! ### The distance of two Picard steps -/
 
-end Paste
+/-- **Two Picard steps from the same start**: the distance of the results in terms of the distance
+of the arguments. -/
+theorem IsPicardStep.lintegral_sub_sq_le {hB : IsBrownianFamily B ℱ μ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : LipschitzCoeff b σ T K)
+    {X' Y' : ℝ≥0 → Ω → ι → ℝ} (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
+    (hY : StronglyAdapted ℱ Y) (hYc : ∀ ω, Continuous fun t ↦ Y t ω)
+    (hX' : IsPicardStep hB b σ T y X X') (hY' : IsPicardStep hB b σ T y Y Y') {t : ℝ≥0}
+    (ht : t ≤ T) :
+    ∫⁻ ω, runningSup (fun s ↦ X' s ω - Y' s ω) t ^ 2 ∂μ
+      ≤ stepConst ι J T K * ∫⁻ r in Ioc 0 t, ∫⁻ ω, ‖X r ω - Y r ω‖ₑ ^ 2 ∂μ ∂timeMeasure := by
+  obtain ⟨hγ, heq⟩ :=
+    hX'.exists_sub_eq hBc hc.pathIntegrableCoeff hc.pathIntegrableCoeff hXc hYc hY'
+  have hstop : IsStop ℱ fun _ : Ω ↦ T := fun r ↦ MeasurableSet.const _
+  have h := lintegral_runningSup_sq_le (T := T) (K := K) hB hBc
+    (G := fun s ω ↦ ‖X s ω - Y s ω‖ₑ) (by simp) hγ heq
+    (fun ω ↦ ((hXc ω).sub (hYc ω)).measurable.eNorm)
+    (ae_of_all _ fun ω s hs ↦ enorm_sub_le_of_lipschitzWith (hc.lipschitz_drift s hs) _ _)
+    (ae_of_all _ fun ω s hs ↦ enorm_sub_le_of_lipschitzWith (hc.lipschitz_diffusion s hs) _ _)
+    hstop ht
+  have hm : Measurable fun p : Ω × ℝ≥0 ↦ ‖X p.2 p.1 - Y p.2 p.1‖ₑ ^ 2 :=
+    ((stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable
+      (u := fun s ω ↦ X s ω - Y s ω) (fun ω ↦ (hXc ω).sub (hYc ω))
+      fun s ↦ ((hX s).sub (hY s)).mono (ℱ.le s)).comp_measurable
+        measurable_swap).eNorm.pow_const 2
+  rw [min_eq_left ht] at h
+  refine h.trans_eq ?_
+  rw [lintegral_lintegral_swap hm.aemeasurable]
+  simp
+
+/-- The distance of a step from the start. -/
+theorem IsPicardStep.lintegral_sub_start_sq_le {hB : IsBrownianFamily B ℱ μ}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : LipschitzCoeff b σ T K)
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) (hX : IsPicardStep hB b σ T y X Y) :
+    ∫⁻ ω, runningSup (fun s ↦ Y s ω - y ω) T ^ 2 ∂μ
+      ≤ stepConst ι J T K * ∫⁻ ω, ∫⁻ s in Ioc 0 T, (‖X s ω‖ₑ + 1) ^ 2 ∂timeMeasure ∂μ := by
+  obtain ⟨hσ, hX⟩ := hX
+  have hstop : IsStop ℱ fun _ : Ω ↦ T := fun r ↦ MeasurableSet.const _
+  have h := lintegral_runningSup_sq_le (T := T) (K := K) hB hBc
+    (D := fun t ω ↦ Y t ω - y ω) (d := fun _ ↦ 0) (β := fun s ω ↦ b s (X s ω))
+    (γ := fun s ω ↦ σ s (X s ω)) (G := fun s ω ↦ ‖X s ω‖ₑ + 1) aemeasurable_const hσ
+    (by
+      filter_upwards [hX] with ω h1 t ht i
+      rw [Pi.sub_apply, h1 t ht i, Pi.zero_apply]
+      ring)
+    (fun ω ↦ (hXc ω).measurable.eNorm.add_const _)
+    (ae_of_all _ fun ω s hs ↦ by simpa using hc.enorm_drift_le hs (X s ω))
+    (ae_of_all _ fun ω s hs ↦ by simpa using hc.enorm_diffusion_le hs (X s ω)) hstop le_rfl
+  rw [min_self] at h
+  simpa using h
 
 /-! ### Existence -/
 
-variable [Fintype ι]
-
-/-- **From square-integrable starts to all starts.** If there is a solution on `[0, T]` from every
-square-integrable start that is measurable at time zero, there is one from every start that is
-measurable at time zero: the start is cut into countably many bounded pieces. -/
-theorem exists_isSDESolution_of_forall_lintegral_sq_ne_top {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (h : ∀ y : Ω → ι → ℝ, Measurable[ℱ 0] y → ∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ ≠ ∞ →
-      ∃ X, IsSDESolution hB b σ T y X) (hy : Measurable[ℱ 0] y) :
+/-- **Existence for a square-integrable start**, on `[0, T]`, on a filtration that contains the null
+sets. -/
+theorem LipschitzCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : LipschitzCoeff b σ T K)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y)
+    (hy2 : ∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ ≠ ∞) :
     ∃ X, IsSDESolution hB b σ T y X := by
-  classical
-  let κ (ω : Ω) : ℕ := ⌊‖y ω‖⌋₊
-  have hκ : Measurable[ℱ 0] κ := Nat.measurable_floor.comp (measurable_norm.comp hy)
-  let y' (k : ℕ) (ω : Ω) : ι → ℝ := if κ ω = k then y ω else 0
-  have hy' (k : ℕ) : Measurable[ℱ 0] (y' k) :=
-    Measurable.ite (hκ (measurableSet_singleton k)) hy (@measurable_const _ _ _ (ℱ 0) 0)
-  have hy2 (k : ℕ) : ∫⁻ ω, ‖y' k ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
-    have hle (ω : Ω) : ‖y' k ω‖ₑ ^ 2 ≤ ENNReal.ofReal ((k : ℝ) + 1) ^ 2 := by
-      refine pow_le_pow_left₀ zero_le ?_ 2
-      rw [← ofReal_norm]
-      refine ENNReal.ofReal_le_ofReal ?_
-      by_cases h : κ ω = k
-      · simp only [y', ite_eq_left h]
-        rw [← h]
-        exact (Nat.lt_floor_add_one _).le
-      · simp only [y', ite_eq_right h, norm_zero]
-        positivity
-    refine ne_top_of_le_ne_top ?_ (lintegral_mono hle)
-    rw [lintegral_const, measure_univ, mul_one]
+  have hfin : stepConst ι J T K * ∫⁻ ω, ∫⁻ _ in Ioc 0 T, (‖y ω‖ₑ + 1) ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
+    refine ENNReal.mul_ne_top ENNReal.coe_ne_top (ne_top_of_le_ne_top ?_ (lintegral_mono fun ω ↦
+      setLIntegral_mono' measurableSet_Ioc fun _ _ ↦ sq_add_two_le ‖y ω‖ₑ 1))
+    simp only [setLIntegral_const, timeMeasure_Ioc, add_mul]
+    rw [lintegral_add_right _ measurable_const, lintegral_mul_const' _ _ (by finiteness),
+      lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_const, measure_univ]
     finiteness
-  choose X hX using fun k ↦ h (y' k) (hy' k) (hy2 k)
-  refine ⟨fun t ω ↦ X (κ ω) t ω, ?_⟩
-  have h := IsSDESolution.piecewise hBc hκ hX
-  have he : (fun ω ↦ y' (κ ω) ω) = y := by
-    funext ω
-    simp only [y', ite_true]
-  rwa [he] at h
+  obtain ⟨X, X', hX, hXc, hstep, hXX'⟩ := exists_fixedPoint_of_lintegral_runningSup_sub_sq_le
+    (T := T) (μ := μ) (R := IsPicardStep hB b σ T y) (c := stepConst ι J T K) h0
+    (fun _ ↦ exists_isPicardStep h0 hB hBc hc.pathIntegrableCoeff hy)
+    (fun X Y _ _ hX hXc hY hYc h h' t ht ↦
+      (h.lintegral_sub_sq_le hBc hc hX hXc hY hYc h' ht).trans
+        (mul_le_mul_right (lintegral_mono fun r ↦ lintegral_mono fun ω ↦ pow_le_pow_left₀ zero_le
+          (enorm_le_runningSup (fun s ↦ X s ω - Y s ω) le_rfl) 2) _))
+    (Z₀ := fun _ ↦ y) (fun t ↦ (hy.mono (ℱ.mono zero_le) le_rfl).stronglyMeasurable)
+    (fun _ ↦ continuous_const) fun _ h ↦ ne_top_of_le_ne_top hfin
+      (h.lintegral_sub_start_sq_le hBc hc fun _ ↦ continuous_const)
+  exact ⟨X, hstep.isSDESolution hc.pathIntegrableCoeff hX hXc hXX'⟩
 
 /-- **Existence on `[0, T]`**, for every start that is measurable at time zero. -/
 theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)
@@ -200,49 +191,6 @@ theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)
     ∃ X, IsSDESolution hB b σ T y X :=
   exists_isSDESolution_of_forall_lintegral_sq_ne_top hBc
     (fun _ ↦ hc.exists_isSDESolution_of_lintegral_sq_ne_top h0 hB hBc) hy
-
-/-- **Gluing the horizons.** Let the equation have a solution from `y` on each `[0, n]`, and let any
-two of them agree. On a filtration that contains the null sets at time zero one continuous adapted
-process then solves the equation on every horizon, and starts from `y` almost surely. -/
-theorem exists_solvesSDE_of_forall_nat (h0 : nullsAlg mΩ μ ≤ ℱ 0) {hB : IsBrownianFamily B ℱ μ}
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hc : IsPathIntegrableCoeff b σ)
-    (hex : ∀ n : ℕ, ∃ X, IsSDESolution hB b σ n y X)
-    (hu : ∀ (n : ℕ) (X X' : ℝ≥0 → Ω → ι → ℝ), IsSDESolution hB b σ n y X →
-      IsSDESolution hB b σ n y X' → ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), X t ω = X' t ω) :
-    ∃ X, SolvesSDE hB b σ X ∧ ∀ᵐ ω ∂μ, X ω 0 = y ω := by
-  classical
-  choose Z hZ using hex
-  have hcomp (m n : ℕ) (hmn : m ≤ n) : ∀ᵐ ω ∂μ, ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω :=
-    hu m _ _ (hZ m) ((hZ n).mono_horizon hBc (Nat.cast_le.2 hmn))
-  obtain ⟨S, hS, hSc, hSZ⟩ := exists_nullsAlg_of_ae (μ := μ)
-    (p := fun ω ↦ ∀ m n : ℕ, m ≤ n → ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω)
-    (ae_all_iff.2 fun m ↦ ae_all_iff.2 fun n ↦ ae_all_iff.2 fun hmn ↦ hcomp m n hmn)
-  let X (t : ℝ≥0) (ω : Ω) : ι → ℝ := if ω ∈ S then Z ⌈t⌉₊ t ω else 0
-  have hXZ (ω : Ω) (hω : ω ∈ S) (n : ℕ) (t : ℝ≥0) (ht : t ≤ n) : X t ω = Z n t ω := by
-    simp only [X, ite_eq_left hω]
-    exact hSZ ω hω _ _ (Nat.ceil_le.2 ht) t (Nat.le_ceil t)
-  have hX : StronglyAdapted ℱ X := fun t ↦ StronglyMeasurable.ite
-    (ℱ.mono zero_le _ (h0 _ hS)) ((hZ _).adapted t) stronglyMeasurable_const
-  have hXc (ω : Ω) : Continuous fun t ↦ X t ω := by
-    by_cases hω : ω ∈ S
-    · refine continuous_iff_continuousAt.2 fun t ↦ ?_
-      refine ((hZ (⌈t⌉₊ + 1)).continuous ω).continuousAt.congr ?_
-      have ht : t < ((⌈t⌉₊ + 1 : ℕ) : ℝ≥0) := by
-        push_cast
-        exact (Nat.le_ceil t).trans_lt (lt_add_one _)
-      filter_upwards [Iio_mem_nhds ht] with s hs
-      exact (hXZ ω hω _ s (le_of_lt hs)).symm
-    · simp only [X, ite_eq_right hω]
-      exact continuous_const
-  refine ⟨fun ω ↦ ⟨fun t ↦ X t ω, hXc ω⟩, (forall_isSDESolution_iff hBc).1 fun T ↦ ?_⟩
-  have h1 : IsSDESolution hB b σ (⌈T⌉₊ : ℝ≥0) y X := by
-    refine (hZ ⌈T⌉₊).congr hBc (hc _) hX hXc ?_
-    have hSae : ∀ᵐ ω ∂μ, ω ∈ S := by
-      rw [ae_iff]
-      exact hSc
-    filter_upwards [hSae] with ω hω t ht
-    exact hXZ ω hω _ t ht
-  exact h1.mono_horizon hBc (Nat.le_ceil T)
 
 /-- **Existence.** Let the coefficients be Lipschitz on every horizon and let the filtration
 contain the null sets at time zero. For every start `y` that is measurable at time zero, one
@@ -291,12 +239,8 @@ end Vector
 theorem IsLipschitzCoeff.exists_isWeakSolutionLaw {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]
     {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)
     (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :
-    ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ := by
-  obtain ⟨Ω, _, P, _, ℱ, B, ξ, hB, hBc, hξ, hξμ⟩ := exists_isBrownianFamily_start J μ₀
-  obtain ⟨X, hX, hX0⟩ := hc.exists_solvesSDE le_sup_right hB.nullAugmentation hBc
-    (hξ.mono le_sup_left le_rfl)
-  refine ⟨P.map X, ⟨Ω, _, P, _, _, B, _, X, hBc, hX, rfl⟩, ?_⟩
-  rw [Measure.map_map (ContinuousMap.measurable_eval 0) hX.measurable, ← hξμ]
-  exact Measure.map_congr hX0
+    ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=
+  exists_isWeakSolutionLaw_of_exists_solvesSDE
+    (fun _ _ _ _ _ _ hB hBc h0 _ hy ↦ hc.exists_solvesSDE h0 hB hBc hy) μ₀
 
 end MathFinLib.FilteredIto

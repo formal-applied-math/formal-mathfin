@@ -7,10 +7,10 @@ module
 
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Analysis.RunningSup
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
-public import MathFinLib.Probability.Brownian.SDE.VolterraPicard
 public import MathFinLib.Probability.Brownian.SDE.WeakSolution
 
 /-!
@@ -452,9 +452,10 @@ theorem IsSDESolution.lintegral_iSup_sq_le {hB : IsBrownianFamily B ℱ μ}
   refine (lintegral_runningSup_sq_le_of_affine (T := T) (K := K) (g := 1) hB hBc hX.adapted
     hX.continuous hX.diffusion hX.equation
     (ae_of_all _ fun ω s hs ↦ (hc.enorm_drift_le hs _).trans
-      (mul_enorm_add_le_mul_runningSup_add _ (fun r ↦ X r ω) s _))
+      (mul_le_mul_right (add_le_add (enorm_le_runningSup (fun r ↦ X r ω) le_rfl) le_rfl) _))
     (ae_of_all _ fun ω s hs ↦ (hc.enorm_diffusion_le hs _).trans
-      (mul_enorm_add_le_mul_runningSup_add _ (fun r ↦ X r ω) s _))).trans ?_
+      (mul_le_mul_right (add_le_add (enorm_le_runningSup (fun r ↦ X r ω) le_rfl) le_rfl) _))).trans
+    ?_
   rw [sdeConst]
   push_cast
   rw [one_pow, mul_one, mul_right_comm _ _ (∫⁻ ω, ‖x ω‖ₑ ^ 2 ∂μ + 1)]
@@ -486,14 +487,10 @@ theorem SolvesSDE.ae_eq_of_lipschitzWith {hB : IsBrownianFamily B ℱ μ}
     (hc : ∀ T, ∃ K, ∀ t ≤ T, LipschitzWith K (b t) ∧ LipschitzWith K (σ t))
     {X X' : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X) (hX' : SolvesSDE hB b σ X')
     (h0 : ∀ᵐ ω ∂μ, X ω 0 = X' ω 0) : ∀ᵐ ω ∂μ, X ω = X' ω := by
-  have h1 : ∀ᵐ ω ∂μ, ∀ n : ℕ, ∀ t ≤ (n : ℝ≥0), X ω t = X' ω t := ae_all_iff.2 fun n ↦ by
-    obtain ⟨K, hK⟩ := hc n
-    exact (hX n).ae_forall_eq_of_lipschitzWith hBc (fun t ht ↦ (hK t ht).1)
-      (fun t ht ↦ (hK t ht).2) (hX' n) h0
-  filter_upwards [h1] with ω h2
-  ext1 t
-  obtain ⟨n, hn⟩ := exists_nat_ge t
-  exact h2 n t hn
+  refine ae_eq_of_forall_nat fun n ↦ ?_
+  obtain ⟨K, hK⟩ := hc n
+  exact (hX n).ae_forall_eq_of_lipschitzWith hBc (fun t ht ↦ (hK t ht).1)
+    (fun t ht ↦ (hK t ht).2) (hX' n) h0
 
 /-- **Pathwise uniqueness holds for Lipschitz coefficients**, among all solutions. This is
 `SolvesSDE.ae_eq_of_lipschitzWith`, which has the spaces of any universe, as an instance of the

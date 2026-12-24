@@ -17,16 +17,18 @@ predictable process that is integrable in time. If `u(t, x)` satisfies
 
 `∂ₜu + ∑ᵢ aⁱ ∂ᵢu + ½ ∑ᵢₖ (∑ⱼ σⁱʲ σᵏʲ) ∂ᵢₖu = ρ u`
 
-along the path of `X` before `T`, then `e^{-∫₀ᵗ ρ ds} u(t, X_t)` has no drift. So it is a local
-martingale, and if it is dominated by an integrable variable, then
+along the path of `X` before `T`, then `e^{-∫₀ᵗ ρ ds} u(t, X_t)` has no drift. On a filtration that
+contains the null sets at time zero it therefore agrees almost surely with a continuous local
+martingale. If it is dominated by an integrable variable, then
 
 `E[e^{-∫₀ᵀ ρ ds} u(T, X_T) | ℱ_t] = e^{-∫₀ᵗ ρ ds} u(t, X_t)` for `t ≤ T`.
 
 This is one theorem for every model whose state is an Itô process. The coefficients and the rate
 are processes, so they can be functions of time and of the state, and the state can have any finite
 number of coordinates and of Brownian motions. For the solution of a stochastic differential
-equation the condition on `u` is the backward equation, asked on a set that the solution does not
-leave (`IsSDESolution.condExp_discounted_eq`).
+equation the condition on `u` is the backward equation, asked on a set `D` that the solution does
+not leave (`IsSDESolution.condExp_discounted_eq`). If `D` contains a boundary that the solution can
+reach, the equation and the derivatives of `u` are asked for there too.
 
 ## Where the hypotheses are used
 
@@ -161,9 +163,10 @@ private lemma discounted_of_pde (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
 
 /-- **The discounted solution of the pricing equation is a local martingale.** Let `u` be of class
 `C^{1,2}` on an open set that `(t, X_t)` does not leave during `[0, T]`, with
-`∂ₜu + ∑ᵢ aⁱ ∂ᵢu + ½ ∑ᵢₖ (∑ⱼ σⁱʲ σᵏʲ) ∂ᵢₖu = ρ u` along the path. Then
-`e^{-∫₀ᵗ ρ ds} u(t, X_t) - u(0, X_0)` is a continuous local martingale on `[0, T]`. Nothing is asked
-of the size of `u`. -/
+`∂ₜu + ∑ᵢ aⁱ ∂ᵢu + ½ ∑ᵢₖ (∑ⱼ σⁱʲ σᵏʲ) ∂ᵢₖu = ρ u` along the path. Then, on a filtration that
+contains the null sets at time zero, `e^{-∫₀ᵗ ρ ds} u(t, X_t) - u(0, X_0)` agrees on `[0, T]`,
+almost surely, with a continuous local martingale that starts at zero. Nothing is asked of the size
+of `u`. -/
 theorem exists_isLocalMartingale_discounted (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hX : ∀ i, HasItoDifferential hB T (X i) (a i) (σ i))
     (hρ : PredictableMemLp ℱ μ T 1 ρ) (hU : IsOpen U) (hu : HasC12On u u_t u_x u_xx U)
@@ -189,8 +192,8 @@ theorem exists_isLocalMartingale_discounted (hBc : ∀ j ω, Continuous fun t �
 let the rate `ρ` be predictable and almost surely integrable in time, and let `u(t, x)` be of class
 `C^{1,2}` on an open set that contains `(t, X_t)` for `t < T`, with
 `∂ₜu + ∑ᵢ aⁱ ∂ᵢu + ½ ∑ᵢₖ (∑ⱼ σⁱʲ σᵏʲ) ∂ᵢₖu = ρ u` along the path before `T`. If
-`u(t, X_t)` tends to `u(T, X_T)` as `t` increases to `T`, and `|e^{-∫₀ᵗ ρ ds} u(t, X_t)|` is at most
-an integrable variable for all `t ≤ T`, then
+`u(t, X_t)` is known at time `t` and tends to `u(T, X_T)` as `t` increases to `T`, and
+`|e^{-∫₀ᵗ ρ ds} u(t, X_t)|` is at most an integrable variable for all `t ≤ T`, then
 `E[e^{-∫₀ᵀ ρ ds} u(T, X_T) | ℱ_t] = e^{-∫₀ᵗ ρ ds} u(t, X_t)` for `t ≤ T`.
 The filtration need not contain the null sets. -/
 theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
@@ -308,7 +311,8 @@ continuous on `[0, T] × D`, of class `C^{1,2}` on an open set that contains `[0
 `∂ₜu + ∑ᵢ bⁱ ∂ᵢu + ½ ∑ᵢₖ (∑ⱼ σⁱʲ σᵏʲ) ∂ᵢₖu = c u` on `(0, T) × D`. If
 `|e^{-∫₀ᵗ c(s, X_s) ds} u(t, X_t)|` is at most an integrable variable for all `t ≤ T`, then
 `E[e^{-∫₀ᵀ c(s, X_s) ds} u(T, X_T) | ℱ_t] = e^{-∫₀ᵗ c(s, X_s) ds} u(t, X_t)` for `t ≤ T`.
-Nothing is asked outside `D`, so no condition appears at a boundary that the solution can reach. -/
+Nothing is asked outside `D`. A boundary that the solution can reach belongs to `D`, so the equation
+is asked there too, and `u` is of class `C^{1,2}` on a neighbourhood of it. -/
 theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSDESolution hB b σ T y X) (hb : Measurable (Function.uncurry b))
     (hc : Measurable (Function.uncurry c))

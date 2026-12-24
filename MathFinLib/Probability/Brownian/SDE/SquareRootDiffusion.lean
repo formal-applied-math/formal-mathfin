@@ -5,7 +5,6 @@ Authors: Granville Gu, axknxla, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Brownian.SDE.HolderSolution
 
 /-!
@@ -17,9 +16,10 @@ short rate and Heston for the variance. With one Brownian motion and `β = ξ` i
 processes driven by the same family. In the Heston model `β = (ξ, 0)`.
 
 The square root is not Lipschitz at zero, but `(√x - √y)² ≤ |x - y|`, so the equation is one of
-those of `HolderSolution.lean`: from every start that is known at time zero there is exactly one
-solution on `[0, ∞)`. It is nonnegative when `κ θ ≥ 0` and the start is. The Feller condition
-`2 κ θ ≥ ∑ⱼ βⱼ²`, under which `V` does not reach zero, is not needed for any of this.
+those of `HolderSolution.lean`: on a filtration that contains the null sets at time zero there is
+exactly one solution on `[0, ∞)` from every start that is known at time zero. It is nonnegative when
+`κ θ ≥ 0` and the start is. The Feller condition `2 κ θ ≥ ∑ⱼ βⱼ²`, under which `V` does not reach
+zero from a positive start (not proved here), is not needed for any of this.
 
 ## Main definitions
 

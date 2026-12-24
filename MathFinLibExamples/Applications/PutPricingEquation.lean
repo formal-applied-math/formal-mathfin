@@ -106,11 +106,11 @@ theorem solution_at_todays_spot (hB : IsFilteredPreBrownian B ℱ μ)
             rw [← neg_mul]
             exact mul_le_mul_of_nonneg_right (neg_le_abs r) hτ.le
         _ ≤ |r| * T := mul_le_mul_of_nonneg_left (sub_le_self _ t.coe_nonneg) (abs_nonneg r)
-    · have h1 : 1 ≤ Real.exp (|r| * T) := Real.one_le_exp (by positivity)
+    · have h1 := le_mul_of_one_le_right hK.le (Real.one_le_exp (by positivity : 0 ≤ |r| * T))
+      have h2 := Real.exp_pos (Real.log S₀ + L t ω)
       rw [show v t (L t ω) = max (K - Real.exp (Real.log S₀ + L t ω)) 0 from ite_eq_right ht,
         abs_of_nonneg (le_max_right _ _)]
-      exact max_le (by linarith [le_mul_of_one_le_right hK.le h1,
-        Real.exp_pos (Real.log S₀ + L t ω)]) (by positivity)
+      exact max_le (by linarith) (by positivity)
   have hri (t : ℝ≥0) : IntegrableOn (fun _ ↦ r) (Ioc 0 t) timeMeasure :=
     integrableOn_const (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top)
   have key := HasItoDifferential.integral_discounted_eq (hB := .singleton hB) (T := T)

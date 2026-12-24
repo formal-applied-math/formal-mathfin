@@ -520,10 +520,13 @@ Proved:
 - The exponential-affine transform with complex coefficients
   (`HasItoDifferential.condExp_affineExp`), from which come the Heston characteristic function and the
   Cox–Ingersoll–Ross bond price.
-- The parameters and the start of the Heston model determine the law of the log-price at each time,
-  on any probability space (`Heston.IsHestonState.map_logPrice_eq`).
-- The reflected equation with several Brownian motions, Lipschitz coefficients that depend on time
-  and a square-integrable random start `y ≥ 0` (`ReflectedSDE.exists_isReflectedSDESolution`).
+- The Heston equation, for all parameters: a solution on `[0, ∞)` from every start known at time zero,
+  on a filtration that contains the null sets at time zero (`Heston.exists_solvesSDE`), pathwise
+  uniqueness (`Heston.sdePathwiseUnique`), and exactly one law of the solution for each law of the
+  start (`Heston.existsUnique_isWeakSolutionLaw`, `sc-heston-existence-uniqueness-in-law`).
+- The reflected equation on each `[0, T]`, on a filtration that contains the null sets at time zero,
+  with several Brownian motions, Lipschitz coefficients that depend on time and a square-integrable
+  random start `y ≥ 0` known at time zero (`ReflectedSDE.exists_isReflectedSDESolution`).
 
 The proof for the Hölder case keeps the argument of Granville Gu's earlier files for the
 Cox–Ingersoll–Ross equation: the functions of Yamada and Watanabe, here for the positive part, and
@@ -1146,15 +1149,15 @@ asks for the integrability of the coefficients along the solutions only; here it
 continuous path. Coefficients that are bounded on bounded sets of times and states satisfy the
 condition used here (`IsPathIntegrableCoeff.of_locallyBounded`). Not proved in these entries: one
 solution map for all starts at once and the Markov property, for which see the section above. Not
-proved: the martingale problem, and uniqueness in law for the Heston model. The Heston state is unique
-from a constant start (`Heston.IsHestonState.ae_forall_eq`), which is not in the form
-`SDEPathwiseUniqueOn`. The variance equation is (`IsHolderCoeff.sdePathwiseUnique`).
+proved: the martingale problem. Equations with a Hölder diffusion coefficient in dimension one and the
+Heston equation have one law of the solution for each law of the start too
+(`IsHolderCoeff.existsUnique_isWeakSolutionLaw`, `Heston.existsUnique_isWeakSolutionLaw`).
 
 ### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
 
 Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
 and `sc-sde-lipschitz-weak-solution-initial-law`. Modules `Probability/Brownian/SDE/`
-(`WeakSolution`, `LipschitzEstimate`, `LipschitzPicard`, `LipschitzSolution`) and
+(`WeakSolution`, `LipschitzEstimate`, `PicardIteration`, `Pasting`, `LipschitzSolution`) and
 `Probability/Brownian/Ito/Filtered/LocalItoMaximal`.
 
 The library had strong solutions of a scalar equation with coefficients that do not depend on time,

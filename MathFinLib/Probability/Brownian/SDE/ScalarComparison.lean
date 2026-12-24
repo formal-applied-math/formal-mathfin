@@ -230,7 +230,7 @@ theorem HasItoDifferential.lintegral_ofReal_le_of_isYamadaFunction (h0 : nullsAl
         _ = A * (|deriv (deriv φ) (D s ω)| * D s ω + |deriv (deriv φ) (D s ω)| * D s ω ^ 2)
             + c * |deriv (deriv φ) (D s ω)| := by ring
         _ ≤ A * (ε + ε * b) + c * L := add_le_add
-            (mul_le_mul_of_nonneg_left (add_le_add h9 (hφ.deriv2_mul_sq_le b.coe_nonneg _))
+            (mul_le_mul_of_nonneg_left (add_le_add h9 (hφ.deriv2_mul_sq_le _))
               A.coe_nonneg) (mul_le_mul_of_nonneg_left (hL _) c.coe_nonneg)
     rw [hC]
     linarith
@@ -347,14 +347,11 @@ theorem HasItoDifferential.ae_forall_nonpos (hBc : ∀ j ω, Continuous fun t �
       ((hZa r).mono (Filtration.le _ r)).measurable.ennreal_ofReal.aemeasurable
     exact ((lintegral_eq_zero_iff' hm).1 h1).mono fun ω h2 ↦ ENNReal.ofReal_eq_zero.1 h2
   filter_upwards [hdense, hZe] with ω h1 h2 t ht
-  have h3 : IsClosed {r : ℝ≥0 | Z (min r T) ω ≤ 0} :=
-    isClosed_le ((hZc ω).comp (continuous_id.min continuous_const)) continuous_const
-  have h4 : t ∈ {r : ℝ≥0 | Z (min r T) ω ≤ 0} := by
-    refine h3.closure_subset_iff.2 ?_ (TopologicalSpace.denseRange_denseSeq ℝ≥0 t)
-    rintro _ ⟨n, rfl⟩
-    exact h1 n
+  have h3 (r : ℝ≥0) : Z (min r T) ω ≤ 0 :=
+    (TopologicalSpace.denseRange_denseSeq ℝ≥0).induction_on r
+      (isClosed_le ((hZc ω).comp (continuous_id.min continuous_const)) continuous_const) h1
   rw [← h2 t ht]
-  simpa only [mem_ofPred_eq, min_eq_left ht] using h4
+  simpa only [min_eq_left ht] using h3 t
 
 end Estimate
 

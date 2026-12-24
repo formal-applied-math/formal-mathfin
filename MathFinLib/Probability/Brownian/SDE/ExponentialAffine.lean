@@ -171,7 +171,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
   {hB : IsBrownianFamily B ℱ μ} {X a : ι → ℝ≥0 → Ω → ℝ} {σ : ι → J → ℝ≥0 → Ω → ℝ} {ρ : ℝ≥0 → Ω → ℝ}
 
-/-- **The exponential-affine transform.** Let `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, let the rate
+/-- **The exponential-affine transform.** Let `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, let `Xⁱ_t` be
+known at time `t`, let the rate
 `ρ` be predictable and almost surely integrable in time, and let `φ` and `ψ` be continuously
 differentiable at the times before `T` and continuous at `T`, with
 `φ' + ∑ᵢ ψᵢ' Xⁱ + ∑ᵢ ψᵢ aⁱ + ½ ∑ᵢₖ ψᵢ ψₖ ∑ⱼ σⁱʲ σᵏʲ = ρ` along the path. If the discounted

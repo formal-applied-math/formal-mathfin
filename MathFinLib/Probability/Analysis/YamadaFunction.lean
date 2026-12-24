@@ -17,8 +17,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 A `C²` function `φ` that approximates the positive part `x ↦ max x 0` from below, up to `b`, and
 whose second derivative is so small near zero that `|φ''(x)| · |x| ≤ ε`. With it Itô's formula
-bounds the positive part of a process whose squared diffusion coefficient is at most proportional
-to the process itself, as for a square root.
+bounds the positive part of a process `D` whose squared diffusion coefficient is at most
+`A (D + D²)`: the first term is that of a square root, and the second is absorbed because
+`|φ''(x)| x² ≤ ε b`.
 
 Such a function exists for all positive `b` and `ε`. The first derivative climbs from `0` to `1`
 between `a = b e^{-m}` and `b`, on the logarithmic scale: it is a smooth step of `log (x / a) / m`.
@@ -101,9 +102,10 @@ theorem exists_abs_deriv2_le (h : IsYamadaFunction φ b ε) :
 
 /-- The second derivative vanishes beyond `b`, so against `x²` it is even smaller than against
 `|x|`. -/
-theorem deriv2_mul_sq_le (h : IsYamadaFunction φ b ε) (hb : 0 ≤ b) (x : ℝ) :
+theorem deriv2_mul_sq_le (h : IsYamadaFunction φ b ε) (x : ℝ) :
     |deriv (deriv φ) x| * x ^ 2 ≤ ε * b := by
   obtain ⟨a, ha, h1⟩ := h.deriv2_eq_zero
+  have hb : 0 ≤ b := by linarith [h.sub_le 0, h.eq_zero 0 le_rfl]
   have hε : 0 ≤ ε := (mul_nonneg (abs_nonneg _) (abs_nonneg _)).trans (h.deriv2_mul_le 0)
   by_cases hx : x ∈ Icc a b
   · have hx0 : 0 < x := ha.trans_le hx.1

@@ -517,9 +517,7 @@ omit [Finite ι] in
 start needs no moment. -/
 theorem IsLipschitzCoeff.existsUnique_isWeakSolutionLaw [Fintype ι] (hc : IsLipschitzCoeff b σ)
     (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :
-    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ := by
-  obtain ⟨Q, hQ, h0⟩ := hc.exists_isWeakSolutionLaw μ₀
-  exact ⟨Q, ⟨hQ, h0⟩, fun Q' ⟨hQ', h0'⟩ ↦ hc.sdeUniqueInLaw Q' Q hQ' hQ
-    (ae_of_all _ fun _ ↦ mem_univ _) (ae_of_all _ fun _ ↦ mem_univ _) (h0'.trans h0.symm)⟩
+    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=
+  hc.sdeUniqueInLaw.existsUnique_isWeakSolutionLaw (hc.exists_isWeakSolutionLaw μ₀)
 
 end MathFinLib.FilteredIto

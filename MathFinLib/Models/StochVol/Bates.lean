@@ -148,7 +148,7 @@ theorem IsHestonState.charFun_bates {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q :
       (compoundPoissonMeasure (intensity * T) (gaussianReal m v)) Q := by
     simpa only [hJlaw.map_eq] using hJ.hasLaw_compoundSum
   rw [Bates.charFun_add_compensatedJumps
-    ((h.measurable_logPrice T).mono (ℱ.le T) le_rfl).aemeasurable hsum hind,
+    ((h.measurable_logSpot T).mono (ℱ.le T) le_rfl).aemeasurable hsum hind,
     h.charFun_logSpot_trap hBc hξ hρ hκ hθ hv₀]
 
 end Heston

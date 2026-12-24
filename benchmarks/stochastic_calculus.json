@@ -416,7 +416,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of Heston.IsHestonState.integral_discounted_eq (MathFinLib/Models/StochVol/Heston/PricingEquation.lean), a case of sc-feynman-kac-sde-solution on the set v ≥ 0, which the state does not leave. Verification direction: u is given; that the price of a payoff is such a function is not proved. The discount rate is the rate r of the parameters. The dominating variable is a hypothesis: for a bounded u, such as a put, a constant is enough; for a call it asks for an integrable bound of the discounted price along the path, which is not proved here. The terminal value may have a kink. A Heston state exists on every filtration with the null sets at time zero and is unique (Heston.exists_isHestonState, IsHestonState.ae_forall_eq); that is not part of this entry. The conditional form at t ≤ T is IsHestonState.condExp_discounted_eq. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of Heston.IsHestonState.integral_discounted_eq (MathFinLib/Models/StochVol/Heston/PricingEquation.lean), a case of sc-feynman-kac-sde-solution on the set v ≥ 0, which the state does not leave. Verification direction: u is given; that the price of a payoff is such a function is not proved. The discount rate is the rate r of the parameters. The dominating variable is a hypothesis: for a bounded u a constant is enough; for a call it asks for an integrable bound of the discounted price along the path, which is not proved here. The terminal value may have a kink. A Heston state exists on every filtration with the null sets at time zero and is unique (Heston.exists_isHestonState, IsHestonState.ae_forall_eq); that is not part of this entry. The conditional form at t ≤ T is IsHestonState.condExp_discounted_eq. Axioms-clean."
       }
     },
     {
@@ -1851,7 +1851,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of eq_zero_of_le_integral_of_not_integrableOn_inv (MathFinLib/Probability/Analysis/Osgood.lean). The proof compares the times at which the integral reaches c/2ᵏ: between two of them the speed is at most κ(c/2ᵏ), so the integral of 1/κ up to c would be at most 2T. gronwall_zero_of_le_const_mul_integral is deduced from it, and eq_zero_of_le_integral_mul_sub_log is the case κ(x) = x(a - b log x), b > 0, which sc-sde-unit-ball-pathwise-uniqueness uses. The result is a textbook lemma; the two papers are cited for its origin and were not read. LIMITS: the initial value is zero; Bihari's bound for a positive initial value is not stated. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of eq_zero_of_le_integral_of_not_integrableOn_inv (MathFinLib/Probability/Analysis/Osgood.lean). The proof compares the times at which the integral reaches c/2ᵏ: between two of them the speed is at most κ(c/2ᵏ), so the integral of 1/κ up to c would be at most 2T. Grönwall's lemma with the initial value zero is the case κ(x) = L x, and eq_zero_of_le_integral_mul_sub_log is the case κ(x) = x(a - b log x), b > 0, which sc-sde-unit-ball-pathwise-uniqueness uses. The result is a textbook lemma; the two papers are cited for its origin and were not read. LIMITS: the initial value is zero; Bihari's bound for a positive initial value is not stated. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -1930,7 +1930,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of SolvesSDE.condExp_eq and SolvesSDE.map_eq_transitionKernel (MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean); κ is transitionKernel hc s t. The path after s solves the equation moved by s for the increments of B after s (SolvesSDE.restart), so it is F(X_s, W) with the map of sc-sde-lipschitz-solution-map and W independent of ℱ_s, and the freezing lemma applies. The result is a textbook theorem. DIFFERENCES FROM THE SOURCES: the coefficients may depend on time; the filtration is any filtration on which B is a Brownian family. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; s and t are fixed times, and the strong Markov property is not proved. SolvesSDE.hasCondDistrib says with Mathlib's HasCondDistrib that κ is the conditional law of X_t given X_s, SolvesSDE.isMarkovProcess with the library's IsMarkovProcess, and IsLipschitzSDESolution.condExp_eq gives it for the scalar solution of sc-sde-strong-solution-any-horizon. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of SolvesSDE.condExp_eq and SolvesSDE.map_eq_transitionKernel (MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean); κ is transitionKernel hc s t. The path after s solves the equation moved by s for the increments of B after s (SolvesSDE.restart), so it is F(X_s, W) with the map of sc-sde-lipschitz-solution-map and W independent of ℱ_s, and the freezing lemma applies. The result is a textbook theorem. DIFFERENCES FROM THE SOURCES: the coefficients may depend on time; the filtration is any filtration on which B is a Brownian family. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; s and t are fixed times, and the strong Markov property is not proved. SolvesSDE.hasCondDistrib says with Mathlib's HasCondDistrib that κ is the conditional law of X_t given X_s, SolvesSDE.isMarkovProcess with the library's IsMarkovProcess, and SolvesSDE.isScalarSDESolution reads such a solution as a real process when the state has one coordinate. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -2573,6 +2573,31 @@
       }
     },
     {
+      "id": "sc-heston-existence-uniqueness-in-law",
+      "name": "The Heston equation has one law of the solution for each law of the start",
+      "description": "The Heston equation for the log-price X and the variance V is dX = (r − q − V/2) dt + √V (ρ dB¹ + √(1 − ρ²) dB²), dV = κ(θ − V) dt + ξ√V dB¹, with two independent Brownian motions; a square root of a negative number is read as 0. For all real parameters and every probability measure μ₀ on ℝ², exactly one measure on the space of continuous paths in ℝ² is the law of a solution whose start (X₀, V₀) has the law μ₀. So the law of the path of log-price and variance does not depend on the probability space or on the Brownian motions. The Feller condition is not assumed, and no moment of μ₀. That V stays nonnegative, which holds for κθ ≥ 0 and a nonnegative start, is not part of this entry.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Models.StochVol.Heston.State\n\nopen MeasureTheory MathFinLib MathFinLib.Heston MathFinLib.FilteredIto\nopen scoped NNReal\n\n/-- **The Heston equation has exactly one law of the solution for each law of the start**, for all\nreal parameters. Re-exports `Heston.existsUnique_isWeakSolutionLaw`. -/\ntheorem heston_exists_unique_law (p : Parameters) (μ₀ : Measure (Fin 2 → ℝ))\n    [IsProbabilityMeasure μ₀] :\n    ∃! Q, IsWeakSolutionLaw\n        (fun (_ : ℝ≥0) (z : Fin 2 → ℝ) ↦ ![p.r - p.q - z 1 / 2, p.kappa * (p.theta - z 1)])\n        (fun (_ : ℝ≥0) (z : Fin 2 → ℝ) (i j : Fin 2) ↦\n          (![![p.rho, √(1 - p.rho ^ 2)], ![p.xi, 0]] : Fin 2 → Fin 2 → ℝ) i j * √(z 1)) Q ∧\n      Q.map (fun x ↦ x 0) = μ₀ :=\n  Heston.existsUnique_isWeakSolutionLaw p μ₀\n"
+      },
+      "metadata": {
+        "reference": "S. Heston, A closed-form solution for options with stochastic volatility (the equation); Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Propositions 5.2.13 and 5.3.20 (the method)",
+        "citations": [
+          {
+            "key": "Heston1993",
+            "locator": "equations (1) and (4)"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Propositions 5.2.13 and 5.3.20"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of Heston.existsUnique_isWeakSolutionLaw (MathFinLib/Models/StochVol/Heston/State.lean). The diffusion matrix is neither Lipschitz nor elliptic at V = 0. The variance is a square-root diffusion, a case of sc-sde-holder-diffusion-exists-unique, and the log-price is then one integration, so the pair has pathwise uniqueness (Heston.sdePathwiseUnique) and a solution on every filtration that contains the null sets, from every start known at time zero (Heston.exists_solvesSDE); uniqueness in law follows by the theorem of Yamada and Watanabe. The two sources are cited for the equation and for the method; neither states this result. The drift of the log-price is written with r − q, the drift under a pricing measure. DIFFERENCES FROM THE USUAL DEFINITION of a weak solution: the coefficients are integrable along every path, which holds here for all continuous paths, and all paths of the Brownian motions are continuous. The spaces are those of one universe. For |ρ| > 1 the library's √(1 − ρ²) is 0 and the statement holds, but ρ is then not a correlation. Axioms-clean."
+      }
+    },
+    {
       "id": "sc-heston-discounted-pricing-equation",
       "name": "A solution of the Heston equation discounts to a local martingale",
       "description": "Take a Heston state (X, V) on [0, T], from (x₀, v₀) with v₀ ≥ 0, κθ ≥ 0 and |ρ| ≤ 1, on a filtration that contains the null sets at time zero. Let u(t, x, v) have a continuous time derivative and continuous first and second space derivatives on an open set that contains the points with t ∈ [0, T], v ≥ 0, and let it solve the Heston pricing equation there. Then e^{−rt} u(t, X_t, V_t) − u(0, x₀, v₀) agrees on [0, T] with a continuous local martingale started at zero. Nothing is asked of the size of u.",
@@ -2590,7 +2615,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of Heston.IsHestonState.exists_isLocalMartingale_discounted (MathFinLib/Models/StochVol/Heston/PricingEquation.lean), a case of sc-discounted-pricing-equation-local-martingale. The solution of the equation is assumed, not constructed. A payoff with a kink at a date later than T is allowed. The expectation form for a bounded solution, up to a horizon at which u is only continuous, is sc-feynman-kac-heston. The market price of volatility risk is absorbed in the drift parameters. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of Heston.IsHestonState.exists_isLocalMartingale_discounted (MathFinLib/Models/StochVol/Heston/PricingEquation.lean), a case of sc-discounted-pricing-equation-local-martingale. The solution of the equation is assumed, not constructed. A payoff with a kink at a date later than T is allowed. The expectation form, for a solution whose discounted value is dominated by an integrable variable and up to a horizon at which u is only continuous, is sc-feynman-kac-heston. The market price of volatility risk is absorbed in the drift parameters. Axioms-clean."
       }
     },
     {

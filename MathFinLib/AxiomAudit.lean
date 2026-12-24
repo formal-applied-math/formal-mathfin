@@ -9678,8 +9678,14 @@ The Poisson mixture of gamma laws, its Laplace transform, and the sum of squares
 One notion of solution, on any filtration, for finitely many coordinates and Brownian motions:
 existence and uniqueness for Lipschitz coefficients and, for a real state, for a diffusion
 coefficient that is Hölder of order `1/2`; one Feynman–Kac formula, for an Itô process and a rate
-that is a process; and the models that are cases of it: the square-root diffusion, the reflected
-equation, the exponential-affine transforms, Heston and Bates. -/
+that is a process; and what is built on it: the square-root diffusion and the Heston equation as
+cases, the reflected equation on the same estimates, the exponential-affine transforms, and the
+characteristic function of the Bates model. -/
+
+/-- info: 'MathFinLib.Heston.existsUnique_isWeakSolutionLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.existsUnique_isWeakSolutionLaw
 
 /-- info: 'MathFinLib.FilteredIto.exists_unique_isScalarSDESolution_of_abs_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
