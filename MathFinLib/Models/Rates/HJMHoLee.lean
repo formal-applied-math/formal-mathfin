@@ -118,7 +118,7 @@ theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
   have hproc : itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t φ
       = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) H
         (φ - restrictAfterCLM H t hBmeas φ) := by
-    rw [map_sub, itoIntegralCLMT_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t ht hBmeas
+    erw [map_sub, itoIntegralCLMT_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t ht hBmeas
         φ, sub_sub_cancel]
   -- `φ - 𝟙_{(t,H]} φ` is the embedding of the step `σ 𝟙_{(0,t]}`
   have hgc : ⇑g =ᵐ[volume.restrict (Ioc (0 : ℝ) H)]

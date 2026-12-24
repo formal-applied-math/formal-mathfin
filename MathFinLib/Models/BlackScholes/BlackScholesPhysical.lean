@@ -140,7 +140,7 @@ theorem pathAssets_physical_ae_eq {S_0 m r σ : ℝ} (hσ : σ ≠ 0) (H : ℝ�
         = pathAssets S_0 r σ (constBtheta W ((m - r) / σ) H) () u ω := by
   have hac : constGirsanovMeasure hW hWmeas ((m - r) / σ) H ≪ μ :=
     withDensity_absolutelyContinuous _ _
-  filter_upwards [hac.ae_le (constBtheta_drift_ae (μ := μ) ((m - r) / σ) H hu)] with ω hω
+  filter_upwards [hac.ae_le (constBtheta_drift_ae (μ := μ) (W := W) ((m - r) / σ) H hu)] with ω hω
   simp only [pathAssets, hω]
   congr 2
   field_simp

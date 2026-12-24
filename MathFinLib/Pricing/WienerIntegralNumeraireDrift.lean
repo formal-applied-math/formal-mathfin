@@ -335,7 +335,8 @@ theorem numeraireMeasure_wiener_isBrownianOn
           (-(MemLp.toLp h hmem)) ω := by
       rw [h2f]
     simp only [itoIntCont]
-    rw [congrFun h1 ω, ← h2ω, ← neg_one_smul ℝ (MemLp.toLp h hmem), h2', neg_one_mul]
+    refine (congrFun h1 ω).trans ?_
+    rw [← h2ω, ← neg_one_smul ℝ (MemLp.toLp h hmem), h2', neg_one_mul]
   have hZ : (fun ω ↦ ENNReal.ofReal (contDoleansExp
         (itoIntCont hW hWmeas (θ := θ) (fun t ↦ stronglyMeasurable_const)
           (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
