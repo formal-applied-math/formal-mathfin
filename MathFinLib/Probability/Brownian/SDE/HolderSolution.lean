@@ -527,8 +527,11 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
   have hZZ (n m : ℕ) : ∫⁻ ω, runningSup (fun s ↦ Z n s ω - Z m s ω) T ^ 2 ∂μ ≠ ∞ := by
     have hm : Measurable fun ω ↦ runningSup (fun s ↦ Z n s ω) T := measurable_runningSup
       (fun s ↦ ((hZ n).adapted s).mono (ℱ.le s)) (hZ n).continuous measurable_const measurable_id
-    refine ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top
-      (hZ2 n), ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 m)⟩) ?_
+    have hfin : 2 * ∫⁻ ω, runningSup (fun s ↦ Z n s ω) T ^ 2 ∂μ
+        + 2 * ∫⁻ ω, runningSup (fun s ↦ Z m s ω) T ^ 2 ∂μ ≠ ∞ :=
+      ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 n),
+        ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hZ2 m)⟩
+    refine ne_top_of_le_ne_top hfin ?_
     rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
       ← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
       ← lintegral_add_left ((hm.pow_const 2).const_mul _)]
@@ -579,10 +582,9 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
     refine (sq_lintegral_le_measure_univ_mul hm.aemeasurable).trans ?_
     rw [measure_univ, one_mul]
     refine (hsq n s hs).trans ?_
-    rw [mul_pow, ← pow_mul, mul_comm n, pow_mul, ENNReal.inv_pow (a := 2) (n := 2)]
-    norm_num
-    gcongr
-    norm_num
+    have h22 : (2 ^ 2 : ℝ≥0∞) = 4 := by norm_num
+    rw [mul_pow, ← pow_mul, mul_comm n, pow_mul, ← ENNReal.inv_pow (a := 2) (n := 2), h22]
+    exact mul_le_mul_left (show (8 : ℝ≥0∞) ≤ 3 ^ 2 by norm_num) _
   let S : ℝ≥0 := stepConst Unit J T 1
   have hX'Z (n : ℕ) : ∫⁻ ω, runningSup (fun s ↦ X' s ω - Z (φ n) s ω) T ^ 2 ∂μ
       ≤ S * T * ((K : ℝ≥0∞) ^ 2 * 8 * (4⁻¹) ^ n + (2 * A) * 3 * (2⁻¹) ^ n
