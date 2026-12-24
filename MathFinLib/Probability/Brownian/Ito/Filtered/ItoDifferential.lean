@@ -141,6 +141,15 @@ end DriftPath
 
 /-! ### Coefficients with a predictable version -/
 
+/-- A measurable function of time that is bounded on `[0, T]` by a continuous one is in every
+`Lᵖ(0, T]`. -/
+theorem memLp_timeMeasureT_of_norm_le {T : ℝ≥0} {p : ℝ≥0∞} {f g : ℝ≥0 → ℝ} (hf : Measurable f)
+    (hg : ContinuousOn g (Icc 0 T)) (h : ∀ s ≤ T, ‖f s‖ ≤ g s) : MemLp f p (timeMeasureT T) := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hg
+  refine (memLp_top_of_bound hf.aestronglyMeasurable C ?_).mono_exponent le_top
+  exact (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦
+    ((h s hs.2).trans (le_abs_self _)).trans (hC s (Ioc_subset_Icc_self hs))
+
 /-- `u` has a predictable version all of whose paths are in `Lᵖ(0, T]`. The version agrees with `u`
 for almost every path at almost every time, so only the class of `u` matters. -/
 def PredictableMemLp {Ω : Type*} [mΩ : MeasurableSpace Ω] (ℱ : Filtration ℝ≥0 mΩ) (μ : Measure Ω)
@@ -178,13 +187,19 @@ theorem of_ae (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hu : IsStronglyPredictable ℱ u
 `[0, T]`. The filtration need not contain the null sets. -/
 theorem of_norm_le (hu : IsStronglyPredictable ℱ u) {g : Ω → ℝ≥0 → ℝ}
     (hg : ∀ ω, ContinuousOn (g ω) (Icc 0 T)) (h : ∀ ω, ∀ s ≤ T, ‖u s ω‖ ≤ g ω s) :
-    PredictableMemLp ℱ μ T p u := by
-  refine ⟨u, hu, fun ω ↦ ?_, ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hg ω)
-  refine (memLp_top_of_bound ((hu.mono ℱ.predictable_le_prod).comp_measurable
-    measurable_prodMk_right).aestronglyMeasurable C ?_).mono_exponent le_top
-  exact (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦
-    ((h ω s hs.2).trans (le_abs_self _)).trans (hC s (Ioc_subset_Icc_self hs))
+    PredictableMemLp ℱ μ T p u :=
+  ⟨u, hu, fun ω ↦ memLp_timeMeasureT_of_norm_le (FilteredIto.IsStronglyPredictable.measurable_path
+    hu ω) (hg ω) (h ω), ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
+
+/-- A predictable process that is bounded on almost every path by a function that is continuous on
+`[0, T]`, on a filtration with the null sets. -/
+theorem of_ae_norm_le (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hu : IsStronglyPredictable ℱ u)
+    {g : Ω → ℝ≥0 → ℝ} (hg : ∀ᵐ ω ∂μ, ContinuousOn (g ω) (Icc 0 T))
+    (h : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖u s ω‖ ≤ g ω s) : PredictableMemLp ℱ μ T p u :=
+  of_ae h0 hu <| by
+    filter_upwards [hg, h] with ω h1 h2
+    exact memLp_timeMeasureT_of_norm_le (FilteredIto.IsStronglyPredictable.measurable_path hu ω)
+      h1 h2
 
 /-- A predictable process with every path continuous on `[0, T]`. -/
 theorem of_continuousOn (hu : IsStronglyPredictable ℱ u)

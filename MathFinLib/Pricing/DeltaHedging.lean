@@ -75,38 +75,28 @@ theorem isSelfFinancingPortfolio_of_pricingEquation (hBc : ∀ j ω, Continuous 
       fun _ _ _ ↦ 0) (hS : ∀ i, HasItoDifferential hB T (S i) (a i) (σ i)) (hU : IsOpen U)
     (hu : HasC12On u u_t u_x u_xx U)
     (hSU : ∀ᵐ ω ∂μ, ∀ t ≤ T, ((t : ℝ), fun i ↦ S i t ω) ∈ U)
-    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ S i s ω)
-      (fun i ↦ ρ s ω * S i s ω) (fun i j ↦ σ i j s ω) = ρ s ω * u ((s : ℝ), fun i ↦ S i s ω))
+    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T,
+      itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ S i s ω) (fun i ↦ ρ s ω * S i s ω)
+        (fun i j ↦ σ i j s ω) = ρ s ω * u ((s : ℝ), fun i ↦ S i s ω))
     (hφ : ∀ i, IsStronglyPredictable ℱ (φ i)) (hψ : IsStronglyPredictable ℱ ψ)
-    (hφu : ∀ i, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, φ i s ω = u_x i ((s : ℝ), fun k ↦ S k s ω))
+    (hφu : ∀ i, ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, φ i s ω = u_x i ((s : ℝ), fun k ↦ S k s ω))
     (hV : ∀ᵐ ω ∂μ, ∀ t ≤ T, ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω
       = u ((t : ℝ), fun i ↦ S i t ω)) :
     IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S) fun k ↦ k.elim ψ φ := by
-  have hprice (k : Option ι) : HasItoDifferential hB T (k.elim N S : ℝ≥0 → Ω → ℝ)
-      (k.elim (fun s ω ↦ ρ s ω * N s ω) a) (k.elim (fun _ _ _ ↦ 0) σ) := by
-    cases k with
-    | none => exact hN
-    | some i => exact hS i
-  refine (isSelfFinancingPortfolio_iff hBc hprice).mpr ⟨fun k ↦ ?_,
+  refine (isSelfFinancingPortfolio_elim_iff hBc hN hS).mpr ⟨⟨hψ, hφ⟩,
     (HasItoDifferential.comp_time_of_isOpen hBc h0 hS hU hu hSU).congr ?_ ?_ fun j ↦ ?_⟩
-  · cases k with
-    | none => exact hψ
-    | some i => exact hφ i
-  · filter_upwards [hV] with ω h t ht
-    simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, h t ht]
+  · exact hV.mono fun ω h t ht ↦ (h t ht).symm
   · -- the pricing equation leaves the gain of the assets and the interest on the account
     filter_upwards [hV, hpde, ae_all_iff.mpr hφu] with ω h1 h2 h3
     filter_upwards [h2, ae_all_iff.mpr h3, ae_restrict_mem measurableSet_Ioc] with s h4 h5 hs
-    have h6 := h1 s hs.2
-    have h7 : ∑ i, φ i s ω * (ρ s ω * S i s ω) = ρ s ω * ∑ i, φ i s ω * S i s ω := by
+    have h6 : ∑ i, φ i s ω * (ρ s ω * S i s ω) = ρ s ω * ∑ i, φ i s ω * S i s ω := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ ↦ by ring
-    simp only [itoDriftND, ← h5] at h4
-    simp only [itoDriftND, ← h5, Fintype.sum_option, Option.elim_none, Option.elim_some]
-    linear_combination h4 - h7 - ρ s ω * h6
+    simp only [itoDriftND, ← h5] at h4 ⊢
+    linear_combination h4 - h6 - ρ s ω * h1 s hs.2
   · filter_upwards [ae_all_iff.mpr hφu] with ω h1
     filter_upwards [ae_all_iff.mpr h1] with s h2
-    simp only [Fintype.sum_option, Option.elim_none, Option.elim_some, mul_zero, zero_add, h2]
+    simp only [mul_zero, zero_add, h2]
 
 /-- **The delta hedge is self-financing up to the payoff date.** The same statement when the pricing
 function is of class `C^{1,2}` only before `T`: the path stays in the open set before `T`, the value
@@ -118,10 +108,11 @@ theorem isSelfFinancingPortfolio_of_pricingEquation_of_lt
     (hS : ∀ i, HasItoDifferential hB T (S i) (a i) (σ i)) (hU : IsOpen U)
     (hu : HasC12On u u_t u_x u_xx U)
     (hSU : ∀ᵐ ω ∂μ, ∀ t < T, ((t : ℝ), fun i ↦ S i t ω) ∈ U)
-    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ S i s ω)
-      (fun i ↦ ρ s ω * S i s ω) (fun i j ↦ σ i j s ω) = ρ s ω * u ((s : ℝ), fun i ↦ S i s ω))
+    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T,
+      itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ S i s ω) (fun i ↦ ρ s ω * S i s ω)
+        (fun i j ↦ σ i j s ω) = ρ s ω * u ((s : ℝ), fun i ↦ S i s ω))
     (hφ : ∀ i, IsStronglyPredictable ℱ (φ i)) (hψ : IsStronglyPredictable ℱ ψ)
-    (hφu : ∀ i, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, φ i s ω = u_x i ((s : ℝ), fun k ↦ S k s ω))
+    (hφu : ∀ i, ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, φ i s ω = u_x i ((s : ℝ), fun k ↦ S k s ω))
     (hV : ∀ᵐ ω ∂μ, ∀ t < T, ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω
       = u ((t : ℝ), fun i ↦ S i t ω))
     (hdrift : PredictableMemLp ℱ μ T 1
@@ -133,21 +124,17 @@ theorem isSelfFinancingPortfolio_of_pricingEquation_of_lt
   have hsub {T' : ℝ≥0} (hT' : T' < T) {p : ℝ≥0 → Prop} (h : ∀ᵐ s ∂timeMeasureT T, p s) :
       ∀ᵐ s ∂timeMeasureT T', p s :=
     ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right hT'.le) h
-  have hprice (k : Option ι) : HasItoDifferential hB T (k.elim N S : ℝ≥0 → Ω → ℝ)
-      (k.elim (fun s ω ↦ ρ s ω * N s ω) a) (k.elim (fun _ _ _ ↦ 0) σ) := by
-    cases k with
-    | none => exact hN
-    | some i => exact hS i
-  refine .of_forall_lt hBc hT (fun T' hT' ↦ ?_) hprice ?_ (fun j ↦ ?_) ?_
-  · exact isSelfFinancingPortfolio_of_pricingEquation hBc h0 (hN.mono_horizon hBc hT'.le)
-      (fun i ↦ (hS i).mono_horizon hBc hT'.le) hU hu
-      (hSU.mono fun ω h t ht ↦ h t (ht.trans_lt hT')) (hpde.mono fun ω h ↦ hsub hT' h) hφ hψ
-      (fun i ↦ (hφu i).mono fun ω h ↦ hsub hT' h) (hV.mono fun ω h t ht ↦ h t (ht.trans_lt hT'))
-  · simpa only [Fintype.sum_option, Option.elim_none, Option.elim_some] using hdrift
-  · simpa only [Fintype.sum_option, Option.elim_none, Option.elim_some, mul_zero, zero_add]
-      using hnoise j
+  refine (isSelfFinancingPortfolio_elim_iff hBc hN hS).mpr ⟨⟨hψ, hφ⟩,
+    HasItoDifferential.of_forall_lt hBc hT (fun T' hT' ↦ ?_) hdrift
+      (by simpa only [mul_zero, zero_add] using hnoise) ?_⟩
+  · have hN' := hN.mono_horizon hBc hT'.le
+    have hS' (i : ι) := (hS i).mono_horizon hBc hT'.le
+    exact ((isSelfFinancingPortfolio_elim_iff hBc hN' hS').mp
+      (isSelfFinancingPortfolio_of_pricingEquation hBc h0 hN' hS' hU hu
+        (hSU.mono fun ω h t ht ↦ h t (ht.trans_lt hT')) (hpde.mono fun ω h ↦ hsub hT' h) hφ hψ
+        (fun i ↦ (hφu i).mono fun ω h ↦ hsub hT' h)
+        (hV.mono fun ω h t ht ↦ h t (ht.trans_lt hT')))).2
   · filter_upwards [hV, hlim] with ω h1 h2
-    simp only [Fintype.sum_option, Option.elim_none, Option.elim_some]
     refine h2.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with t ht using (h1 t ht).symm
 

@@ -32,7 +32,7 @@ and `MathFinLib.Pricing.DeltaHedging` that the delta hedge of a pricing function
 
 * `isSelfFinancingPortfolio_iff`: the equation with any Itô differentials of the prices.
 * `isSelfFinancingPortfolio_const`: constant holdings.
-* `IsSelfFinancingPortfolio.of_forall_lt`: from `[0, T']` for all `T' < T` to `[0, T]`.
+* `isSelfFinancingPortfolio_elim_iff`: the equation for holdings in assets and in a numéraire.
 
 ## References
 
@@ -51,8 +51,8 @@ JEL G13
 
 noncomputable section
 
-open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+open MeasureTheory ProbabilityTheory Filter Set
+open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal
 
 namespace MathFinLib.ContinuousMarket
@@ -118,19 +118,23 @@ theorem isSelfFinancingPortfolio_const (hS : ∀ i, HasItoDifferential hB T (S i
   ⟨fun _ ↦ stronglyMeasurable_const, b, σ, hS,
     HasItoDifferential.sum hBc Finset.univ fun i _ ↦ (hS i).const_mul hBc (c i)⟩
 
-/-- **The closed horizon.** Holdings that are self-financing on `[0, T']` for every `T' < T` are
-self-financing on `[0, T]`, if their gain is integrable up to `T` and if the value of the portfolio
-tends to its value at `T` along almost every path. -/
-theorem IsSelfFinancingPortfolio.of_forall_lt (hT : 0 < T)
-    (h : ∀ T' < T, IsSelfFinancingPortfolio hB T' S φ)
-    (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i))
-    (hb : PredictableMemLp ℱ μ T 1 fun s ω ↦ ∑ i, φ i s ω * b i s ω)
-    (hσ : ∀ j, PredictableMemLp ℱ μ T 2 fun s ω ↦ ∑ i, φ i s ω * σ i j s ω)
-    (hV : ∀ᵐ ω ∂μ, Tendsto (fun t ↦ ∑ i, φ i t ω * S i t ω) (𝓝[<] T)
-      (𝓝 (∑ i, φ i T ω * S i T ω))) : IsSelfFinancingPortfolio hB T S φ :=
-  (isSelfFinancingPortfolio_iff hBc hS).mpr ⟨(h 0 hT).1, HasItoDifferential.of_forall_lt hBc hT
-    (fun T' hT' ↦ ((isSelfFinancingPortfolio_iff hBc fun i ↦
-      (hS i).mono_horizon hBc hT'.le).mp (h T' hT')).2) hb hσ hV⟩
+/-- **Holdings in assets and in a numéraire.** The self-financing equation of `ψ` units of the
+numéraire `N` and `φⁱ` units of the assets `Sⁱ`: the value `ψ N + ∑ᵢ φⁱ Sⁱ` changes by
+`ψ dN + ∑ᵢ φⁱ dSⁱ`. -/
+theorem isSelfFinancingPortfolio_elim_iff {N ν ψ : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}
+    (hN : HasItoDifferential hB T N ν η) (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i)) :
+    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S) (fun k ↦ k.elim ψ φ) ↔
+      (IsStronglyPredictable ℱ ψ ∧ ∀ i, IsStronglyPredictable ℱ (φ i)) ∧
+        HasItoDifferential hB T (fun t ω ↦ ψ t ω * N t ω + ∑ i, φ i t ω * S i t ω)
+          (fun s ω ↦ ψ s ω * ν s ω + ∑ i, φ i s ω * b i s ω)
+          fun j s ω ↦ ψ s ω * η j s ω + ∑ i, φ i s ω * σ i j s ω := by
+  have hprice (k : Option ι) : HasItoDifferential hB T (k.elim N S : ℝ≥0 → Ω → ℝ) (k.elim ν b)
+      (k.elim η σ) := by
+    cases k with
+    | none => exact hN
+    | some i => exact hS i
+  rw [isSelfFinancingPortfolio_iff hBc hprice, Option.forall]
+  simp only [Fintype.sum_option, Option.elim_none, Option.elim_some]
 
 end Portfolio
 
@@ -142,7 +146,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {ι : Type*} [Fintype ι]
 
 /-- The value of `φⁱ` units of the assets and `ψ` units of the numéraire. -/
 def portfolioValue (M : Market ι Ω) (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
-  ∑ i, φ i t ω * M.asset i t ω + ψ t ω * M.numeraire t ω
+  ψ t ω * M.numeraire t ω + ∑ i, φ i t ω * M.asset i t ω
 
 /-- The value of the portfolio has a deterministic lower bound in units of the numéraire, on one
 full-measure set of scenarios for the whole horizon. -/
@@ -160,13 +164,6 @@ abbrev IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T : 
     (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop :=
   IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
     fun k ↦ k.elim ψ φ
-
-/-- The value of the portfolio as one sum over the assets and the numéraire. -/
-theorem sum_option_eq_portfolioValue (M : Market ι Ω) (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ)
-    (t : ℝ≥0) (ω : Ω) : ∑ k : Option ι, (k.elim ψ φ : ℝ≥0 → Ω → ℝ) t ω
-      * (k.elim M.numeraire M.asset : ℝ≥0 → Ω → ℝ) t ω = portfolioValue M φ ψ t ω := by
-  rw [Fintype.sum_option, add_comm]
-  rfl
 
 end Market
 

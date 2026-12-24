@@ -97,19 +97,22 @@ theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : �
       Measurable[ℱ t] fun w ↦ A.hold i w * M.deflated () t w :=
     (hm i ht).mul ((M.stronglyAdapted_deflated () t).mono (hle t)).measurable
   have hpred {t : ℝ≥0} {Z : Ω → ℝ} (hZ : Measurable[ℱ t] Z) :
-      IsStronglyPredictable ℱ fun s ω ↦ afterFactor t Z (s, ω) :=
+      StronglyMeasurable[ℱ.predictable] (afterFactor t Z) :=
     (measurable_afterFactor (B := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
       hZ).stronglyMeasurable
-  have hshares : IsStronglyPredictable ℱ A.shares :=
-    Finset.stronglyMeasurable_fun_sum _ fun i _ ↦ (hpred (hm i le_rfl)).sub (hpred (hm i (hab i)))
-  have hbank : IsStronglyPredictable ℱ (A.bankUnits p) :=
-    stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
+  have hshares : IsStronglyPredictable ℱ A.shares := by
+    change StronglyMeasurable[ℱ.predictable] fun z : ℝ≥0 × Ω ↦ ∑ i : Fin A.N,
+      (afterFactor (A.time i.castSucc) (A.hold i) z - afterFactor (A.time i.succ) (A.hold i) z)
+    exact Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
+      (hpred (hm i le_rfl)).sub (hpred (hm i (hab i)))
+  have hbank : IsStronglyPredictable ℱ (A.bankUnits p) := by
+    change StronglyMeasurable[ℱ.predictable] fun z : ℝ≥0 × Ω ↦ p + ∑ i : Fin A.N,
+      (afterFactor (A.time i.succ) (fun w ↦ A.hold i w * M.deflated () (A.time i.succ) w) z
+        - afterFactor (A.time i.castSucc)
+          (fun w ↦ A.hold i w * M.deflated () (A.time i.castSucc) w) z)
+    exact stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum _ fun i _ ↦
       (hpred (hcost i (hab i))).sub (hpred (hcost i le_rfl)))
-  have hprice (k : Option Unit) : HasItoDifferential hB T
-      (k.elim M.numeraire M.asset : ℝ≥0 → Ω → ℝ) (k.elim ν fun _ ↦ a) (k.elim η fun _ ↦ σ) := by
-    cases k with
-    | none => exact hN
-    | some i => exact hS
+  have hunit (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
   -- the wealth is `p` bank units and, for each interval, a purchase and a sale
   have hV := (hN.const_mul hBc p).add (HasItoDifferential.sum hBc Finset.univ fun i _ ↦
     ((hS.mul_sub_min hBc (hm i le_rfl)).sub (hS.mul_sub_min hBc (hm i (hab i))) hBc).sub
@@ -128,24 +131,19 @@ theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : �
     refine congrArg (p * y + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
     simp only [afterFactor, indicator_apply, mem_Ioi]
     split_ifs <;> ring
-  refine (isSelfFinancingPortfolio_iff hBc hprice).mpr ⟨fun k ↦ ?_, hV.congr ?_ ?_ fun j ↦ ?_⟩
-  · cases k with
-    | none => exact hbank
-    | some i => exact hshares
+  refine (isSelfFinancingPortfolio_elim_iff hBc hN fun _ ↦ hS).mpr
+    ⟨⟨hbank, fun _ ↦ hshares⟩, hV.congr ?_ ?_ fun j ↦ ?_⟩
   · refine ae_of_all _ fun ω t _ ↦ ?_
-    rw [sum_option_eq_portfolioValue, portfolioValue, Finset.univ_unique, Finset.sum_singleton,
-      shares, bankUnits, add_mul, add_left_comm, Finset.sum_mul, Finset.sum_mul,
+    rw [hunit, shares, bankUnits, add_mul, add_assoc, Finset.sum_mul, Finset.sum_mul,
       ← Finset.sum_add_distrib]
     refine congrArg (p * M.numeraire t ω + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
     linear_combination afterFactor_value M (A.hold i) (A.time i.succ) t ω
       - afterFactor_value M (A.hold i) (A.time i.castSucc) t ω
   · refine ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-    simp only [Fintype.sum_option, Finset.univ_unique, Finset.sum_singleton, Option.elim_none,
-      Option.elim_some]
+    rw [hunit]
     exact hcoeff (a s ω) (ν s ω) s ω
   · refine ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-    simp only [Fintype.sum_option, Finset.univ_unique, Finset.sum_singleton, Option.elim_none,
-      Option.elim_some]
+    rw [hunit]
     exact hcoeff (σ j s ω) (η j s ω) s ω
 
 /-- At the horizon the bank-unit wealth has earned the martingale transform of the sampled
@@ -157,9 +155,10 @@ theorem terminalValue_eq_martingaleTransform {T : ℝ≥0}
   rw [← A.gains_eq_martingaleTransform]
   have h (i : Fin A.N) : (A.time i.succ ≤ T) := (A.mono (Fin.le_last _)).trans hT
   have hab (i : Fin A.N) := A.mono (Fin.castSucc_le_succ i)
-  rw [portfolioValue, Finset.univ_unique, Finset.sum_singleton, add_div, mul_div_assoc,
+  have hunit (f : Unit → ℝ) : ∑ i, f i = f () := Fintype.sum_unique f
+  rw [portfolioValue, hunit, add_div, mul_div_assoc _ (M.asset _ _ _),
     mul_div_cancel_right₀ _ (M.numeraire_pos T ω).ne',
-    shares, bankUnits, Finset.sum_mul, add_left_comm, ← Finset.sum_add_distrib]
+    shares, bankUnits, Finset.sum_mul, add_assoc, ← Finset.sum_add_distrib]
   rw [SimpleStrategy.gains]
   refine congrArg (fun x ↦ p + x) (Finset.sum_congr rfl fun i _ ↦ ?_)
   simp only [afterFactor, RCLike.inner_apply, conj_trivial, Market.deflated]
