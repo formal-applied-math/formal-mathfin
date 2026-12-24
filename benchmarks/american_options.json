@@ -992,7 +992,7 @@
         "formalization_scope": "Full proofs of the five statements conjoined in the snippet: the two constant-rule stopping values equal the two Black-Scholes European values (expectedExercise_exDate_eq_bsCallFormula, expectedExercise_expiry_eq_bsCallFormula); the ex-date threshold - if D <= K*(1 - e^(-r(T-t1))) the stop-at-ex-date value is at most the wait-to-horizon value (expectedExercise_exDate_le_expectedExercise_expiry, from the monotonicity in maturity of calls on the deflated-asset martingale); the maximum of the two European values is at most Market.americanPrice under the assumed bound hC on the expected exercise values, as in price_pay_le_americanPrice (no concrete bound C is constructed); and the collapse of the maximum to the shifted-strike value under the threshold (blackApproximation_eq_expiry_of_dividend_le_threshold). The legs are the exact European prices in the shifted-strike reading on the cum-dividend wealth; in the leg maturing at T, Black's printed form substitutes the escrowed spot S0 - PV(D) into Black-Scholes, which prices the same forward but a different European value than the exact price the lower bound uses. The timing structure (that exercise, if at all, happens only just before the ex-date) is not claimed. Axioms-clean.",
         "provenance": {
           "source": "mathfinlib",
-          "model": "ZCode/GLM-5.3-flash",
+          "model": "ZCode/GLM-5.3-flash, Claude Sonnet 5.6",
           "note": "The formalization was substantially AI-assisted."
         }
       }
