@@ -150,6 +150,7 @@ graph TD
   movingFrameFiniteVariation["A moving frame removes a path of finite variation, jumps included"]:::proved
   nondominatedLinftyDuality["The duality l(L^∞) = E' and atomic laws"]:::proved
   optionalSectionRawFiltration["Optional section without the usual conditions"]:::proved
+  osgoodLemma["Osgood's lemma"]:::proved
   panjerRecursion["Panjer recursion"]:::proved
   productPathConditioning["Conditional expectation on an independent product path"]:::proved
   propagatorNoArbitrage["Transient-impact propagator: no price manipulation iff positive semidefinite"]:::proved
@@ -667,11 +668,13 @@ graph TD
   sdeLipschitzUniqueLaw["One law of the solution for Lipschitz coefficients"]:::proved
   sdeTransitionKernel["The transition kernel of a Lipschitz equation"]:::proved
   discountedPricingEquationMartingale["A bounded solution of the pricing equation discounts to a martingale up to maturity"]:::proved
+  dynkinFormulaBoundedItoProcess["Dynkin's formula for a bounded Itô process"]:::proved
   hjbVerification["Verification for the Hamilton–Jacobi–Bellman equation"]:::proved
   selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::proved
   cirBondExpectation["The CIR bond formula is a discounted expectation"]:::proved
   mertonAdaptedStrategies["Merton's portfolio problem over adapted strategies"]:::proved
   sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::proved
+  unitBallPathwiseUniqueness["Pathwise uniqueness for a diffusion in the unit ball"]:::proved
   cirIntensitySurvival["A CIR intensity survives with the CIR bond formula"]:::proved
   markovStatePrice["The price is a function of the state"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
@@ -747,7 +750,6 @@ graph TD
     novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     reflectedSdeSolution["Reflected SDEs: existence and uniqueness"]:::frontier
     sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::frontier
-    unitBallPathwiseUniqueness["Pathwise uniqueness for a diffusion in the unit ball"]:::frontier
   end
   subgraph frontier_probabilityGaussian["⏳ frontier · Probability · Gaussian analysis"]
     weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::frontier
@@ -3497,6 +3499,13 @@ graph TD
   localMartingale --> discountedPricingEquationMartingale
   discountedPricingEquation --> discountedPricingEquationMartingale
   isometryExtension --> discountedPricingEquationMartingale
+  brownianFamily --> dynkinFormulaBoundedItoProcess
+  brownianMotion --> dynkinFormulaBoundedItoProcess
+  commonFiltrationItoIntegral --> dynkinFormulaBoundedItoProcess
+  fullHorizonItoIntegral --> dynkinFormulaBoundedItoProcess
+  localItoPathwiseSquareIntegrable --> dynkinFormulaBoundedItoProcess
+  isometryExtension --> dynkinFormulaBoundedItoProcess
+  itoFormulaPredictableCoefficients --> dynkinFormulaBoundedItoProcess
   brownianFamily --> hjbVerification
   brownianMotion --> hjbVerification
   commonFiltrationItoIntegral --> hjbVerification
@@ -3549,6 +3558,12 @@ graph TD
   isometryExtension --> sdeMarkov
   sdeSolutionMap --> sdeMarkov
   yamadaWatanabe --> sdeMarkov
+  brownianFamily --> unitBallPathwiseUniqueness
+  brownianMotion --> unitBallPathwiseUniqueness
+  localItoPathwiseSquareIntegrable --> unitBallPathwiseUniqueness
+  sdePathwiseUniqueness --> unitBallPathwiseUniqueness
+  dynkinFormulaBoundedItoProcess --> unitBallPathwiseUniqueness
+  osgoodLemma --> unitBallPathwiseUniqueness
   brownianMotion --> cirIntensitySurvival
   brownianNaturalFiltration --> cirIntensitySurvival
   commonFiltrationItoIntegral --> cirIntensitySurvival
@@ -3853,8 +3868,6 @@ graph TD
   runningMinimumDrift --> twoAssetOptionFormulas
   completeMixability --> uniformConvexCompleteMixability
   frechetHoeffding --> uniformConvexCompleteMixability
-  sdePathwiseUniqueness --> unitBallPathwiseUniqueness
-  yamadaWatanabe --> unitBallPathwiseUniqueness
   bsCall --> varianceGammaCall
   stochasticFubini --> vasicekIntegratedRate
   vasicekShortRateLaw --> vasicekIntegratedRate
@@ -3959,6 +3972,7 @@ graph TD
 | `thm:moving-frame-finite-variation` A moving frame removes a path of finite variation, jumps included | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amoving-frame-finite-variation%22%20in%3Abody) |
 | `thm:nondominated-linfty-duality` The duality l(L^∞) = E' and atomic laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anondominated-linfty-duality%22%20in%3Abody) |
 | `thm:optional-section-raw-filtration` Optional section without the usual conditions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-section-raw-filtration%22%20in%3Abody) |
+| `thm:osgood-lemma` Osgood's lemma | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aosgood-lemma%22%20in%3Abody) |
 | `thm:panjer-recursion` Panjer recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apanjer-recursion%22%20in%3Abody) |
 | `thm:product-path-conditioning` Conditional expectation on an independent product path | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-path-conditioning%22%20in%3Abody) |
 | `thm:propagator-no-arbitrage` Transient-impact propagator: no price manipulation iff positive semidefinite | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apropagator-no-arbitrage%22%20in%3Abody) |
@@ -4476,11 +4490,13 @@ graph TD
 | `thm:sde-lipschitz-unique-law` One law of the solution for Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-unique-law%22%20in%3Abody) |
 | `def:sde-transition-kernel` The transition kernel of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-transition-kernel%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` A bounded solution of the pricing equation discounts to a martingale up to maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
+| `thm:dynkin-formula-bounded-ito-process` Dynkin's formula for a bounded Itô process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adynkin-formula-bounded-ito-process%22%20in%3Abody) |
 | `thm:hjb-verification` Verification for the Hamilton–Jacobi–Bellman equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:cir-bond-expectation` The CIR bond formula is a discounted expectation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-expectation%22%20in%3Abody) |
 | `thm:merton-adapted-strategies` Merton's portfolio problem over adapted strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-adapted-strategies%22%20in%3Abody) |
 | `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
+| `thm:unit-ball-pathwise-uniqueness` Pathwise uniqueness for a diffusion in the unit ball | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunit-ball-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:cir-intensity-survival` A CIR intensity survives with the CIR bond formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-intensity-survival%22%20in%3Abody) |
 | `thm:markov-state-price` The price is a function of the state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-state-price%22%20in%3Abody) |
 | `def:brownian-bridge` The Brownian bridge to a normal endpoint is a Brownian motion in its own filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-bridge%22%20in%3Abody) |
@@ -4617,7 +4633,6 @@ graph TD
 | `thm:transient-impact-optimal` Optimal schedules in continuous time: the Fredholm condition (Gatheral-Schied-Slynko) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atransient-impact-optimal%22%20in%3Abody) |
 | `thm:two-asset-option-formulas` Heynen–Kat two-asset barrier option at any correlation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atwo-asset-option-formulas%22%20in%3Abody) |
 | `thm:uniform-convex-complete-mixability` Complete mixability of uniform laws on convex bodies | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniform-convex-complete-mixability%22%20in%3Abody) |
-| `thm:unit-ball-pathwise-uniqueness` Pathwise uniqueness for a diffusion in the unit ball | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunit-ball-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:variance-gamma-call` Variance-gamma European call | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-gamma-call%22%20in%3Abody) |
 | `thm:vasicek-integrated-rate` The integral of the Vasicek rate from the rate itself | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avasicek-integrated-rate%22%20in%3Abody) |
 | `thm:verification-controlled-jumps` Verification for the control of intensities with finitely many states | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Averification-controlled-jumps%22%20in%3Abody) |

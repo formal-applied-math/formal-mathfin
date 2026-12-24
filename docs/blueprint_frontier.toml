@@ -443,15 +443,6 @@ uses = ["def:optimal-dividend-problem"]
 area = "risk/insurance"
 
 [[node]]
-label = "thm:unit-ball-pathwise-uniqueness"
-title = "Pathwise uniqueness for a diffusion in the unit ball"
-statement = "Open (MF-OP-019, DeBlassie 2004): whether, for n ≥ 2 and 0 < c ≤ 2(√2 − 1), the equation dX = −cX dt + √(2(1 − |X|²)) dB with an n-dimensional Brownian motion B has pathwise uniqueness among the solutions that stay in the closed unit ball. It is known for c = 0 and for larger c."
-uses = ["def:sde-pathwise-uniqueness", "thm:yamada-watanabe"]
-lean = "MathFinLibFrontier.sdePathwiseUniqueOn_unitBall"
-area = "probability/brownian"
-family = "diffusions"
-
-[[node]]
 label = "thm:uniform-convex-complete-mixability"
 title = "Complete mixability of uniform laws on convex bodies"
 statement = "Open (MF-OP-016, Wang 2015): whether the uniform law on a bounded convex body of ℝᵈ is n-completely mixable for every n ≥ d + 1."

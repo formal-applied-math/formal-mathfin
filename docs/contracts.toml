@@ -797,8 +797,8 @@ class = "rates"
 pays = "(P(T₀,T) − K)⁺ at T₀"
 status = ["W"]
 lean = ["MathFinLib.Contracts.bondPut"]
-library = ["MathFinLib.Contracts.value_bondPut_vasicek", "MathFinLib.Contracts.value_bondPut_hullWhite", "MathFinLib.Contracts.value_bondPut_gsr"]
-have = "`value_bondPut_vasicek`, `value_bondPut_hullWhite`, `value_bondPut_gsr`"
+library = ["MathFinLib.Contracts.value_bondPut_vasicek", "MathFinLib.Contracts.value_bondPut_hullWhite", "MathFinLib.Contracts.value_bondPut_gsr", "MathFinLib.Contracts.value_bondPut_gsrN"]
+have = "`value_bondPut_vasicek`, `value_bondPut_hullWhite`, `value_bondPut_gsr`, `value_bondPut_gsrN`"
 targets = "—"
 nodes = ["thm:forward-measure"]
 

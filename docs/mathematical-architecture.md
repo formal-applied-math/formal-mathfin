@@ -143,7 +143,10 @@ measurable coefficients that are integrable and square integrable in time along 
 `SDEPathwiseUniqueOn.exists_solutionMap`). So a Lipschitz equation has one law of the solution for
 each law of the start, and in a model whose assets and numéraire are functions of such a state, the
 price of a contract that pays at fixed dates does not depend on the space or on the driver
-(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). The solutions of a
+(`Market.price_eq_of_sdeUniqueInLawOn`, `Pricing/DiffusionMarket.lean`). Pathwise uniqueness also
+holds for a Lipschitz drift and the noise `γ(t) √(1 - |X|²) dB`, which is the same in every direction
+and vanishes at the unit sphere, among the solutions that stay in the unit ball
+(`sdePathwiseUniqueOn_unitBall`, `Probability/Brownian/SDE/UnitBallUniqueness.lean`). The solutions of a
 Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
 (`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
 when assets and rate are functions of time and state, the price at a date `s` of a contract with
