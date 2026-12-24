@@ -8653,11 +8653,12 @@ of calls on the deflated-asset martingale); the maximum of the two European valu
 approximation — is at most the American price of the exercise right whenever the expected
 exercise values are bounded above (`blackApproximation_le_americanPrice`), and under the
 threshold the maximum collapses to the shifted-strike value
-(`blackApproximation_eq_expiry_of_dividend_le_threshold`). The entry adds one result
-and one `full` result to the corpus. Not proved: the timing structure (that exercise, if at all,
-happens only just before the ex-date — the continuous-time exercise-boundary analysis), and Black's
-printed escrowed-spot substitution for the first leg, which prices the same forward but a
-different European value than the exact shifted-strike price the lower bound uses.
+(`blackApproximation_eq_expiry_of_dividend_le_threshold`). The entry's snippet conjoins these
+five results. The entry adds one result and one `full` result to the corpus. Not proved: the
+timing structure (that exercise, if at all, happens only just before the ex-date — the
+continuous-time exercise-boundary analysis), and Black's printed escrowed-spot substitution for
+the leg maturing at `T`, which prices the same forward but a different European value than the
+exact shifted-strike price the lower bound uses.
 
 ## History
 

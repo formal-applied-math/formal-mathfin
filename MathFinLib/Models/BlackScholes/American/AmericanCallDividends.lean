@@ -35,11 +35,11 @@ market's American price whenever the expected exercise values are bounded above
 maximum collapses to the shifted-strike European value
 (`blackApproximation_eq_expiry_of_dividend_le_threshold`).
 
-Black's printed first leg substitutes the escrowed spot `S₀ − PV(D)` into Black–Scholes; that
-substitution prices the dividend-adjusted forward exactly but is a different approximation of
-the European value than this file's exact shifted-strike price, which the lower bound needs.
-The timing structure (that exercise, if at all, happens only just before the ex-date) is not
-claimed here; it needs the continuous-time exercise-boundary analysis.
+In the leg maturing at `T`, Black's printed form substitutes the escrowed spot `S₀ − PV(D)` into
+Black–Scholes; that substitution prices the dividend-adjusted forward exactly but is a different
+approximation of the European value than this file's exact shifted-strike price, which the lower
+bound uses. The timing structure (that exercise, if at all, happens only just before the ex-date)
+is not claimed here; it needs the continuous-time exercise-boundary analysis.
 
 ## Main definitions
 
@@ -64,11 +64,11 @@ claimed here; it needs the continuous-time exercise-boundary analysis.
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
   slides*][HullOFOD11eSlides], ch. 15 slide 31 "Dividends" (the escrowed substitution), slide
-  32 "American Calls" (early exercise only immediately prior to an ex-dividend date, and only
-  when the dividend exceeds the interest forgone on the strike — the slide carries the
-  condition in words; the algebraic threshold is derived here, not transcribed), slide 33
-  "Black's Approximation" (the maximum of two European prices). The two-leg structure was
-  checked against a second source, the Wikipedia article "Black's
+  32 "American Calls" (early exercise only immediately prior to an ex-dividend date, and
+  sometimes optimal at `tᵢ` if the dividend is greater than `K[1 − e^{−r(tᵢ₊₁ − tᵢ)}]`; the
+  threshold here is that formula for one dividend, with `T` as the next date, and the proof is
+  this file's own), slide 33 "Black's Approximation" (the maximum of two European prices). The
+  two-leg structure was checked against a second source, the Wikipedia article "Black's
   approximation": European values at maturities `T` and the ex-dividend date, one strike.
 
 ## Tags
@@ -139,7 +139,7 @@ value at the horizon is its market price. -/
 theorem expectedExercise_expiry_eq_bsCallFormula
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀)
-    (hKC : 0 < K + D * Real.exp (r * ((T : ℝ) - t₁))) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) :
+    (hKC : 0 < K + D * Real.exp (r * ((T : ℝ) - t₁))) (hσ : 0 < σ) :
     ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue
         (dividendCallExercise D K r t₁) T ω ∂ (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
       = bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T := by
@@ -148,7 +148,8 @@ theorem expectedExercise_expiry_eq_bsCallFormula
     simp [dividendCallExercise, ht₁T]
   rw [← price_eq_integral_exerciseValue (market μ hWmeas S₀ m r σ)
     (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) T, hopen]
-  exact price_europeanCall_eq_bsCallFormula hW hWmeas hTH hS₀ hKC hσ hT
+  exact price_europeanCall_eq_bsCallFormula hW hWmeas hTH hS₀ hKC hσ
+    (NNReal.coe_pos.2 (pos_of_gt ht₁T))
 
 /-- **The ex-date threshold.** If the dividend does not exceed the interest forgone on the
 strike over the remaining life, `D ≤ K · (1 − e^{−r(T−t₁)})`, then the expected deflated
@@ -200,7 +201,7 @@ least it. -/
 theorem blackApproximation_le_americanPrice
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     {S₀ m r σ D K C : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
-    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hT : 0 < (T : ℝ)) (hD : 0 ≤ D)
+    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hD : 0 ≤ D)
     (hC : ∀ θ : StoppingRule (market μ hWmeas S₀ m r σ).𝓕 T,
         ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue
             (dividendCallExercise D K r t₁) (θ.time ω) ω
@@ -217,7 +218,7 @@ theorem blackApproximation_le_americanPrice
   have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m)
     (ht₁T.le.trans hTH) hS₀ hK hσ ht₁
   have hlegT := expectedExercise_expiry_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m)
-    ht₁T hTH hS₀ hKC hσ hT
+    ht₁T hTH hS₀ hKC hσ
   have h1 : ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue
         (dividendCallExercise D K r t₁) t₁ ω ∂ (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
       ≤ (market μ hWmeas S₀ m r σ).americanPrice
@@ -240,7 +241,7 @@ collapses to the shifted-strike one. -/
 theorem blackApproximation_eq_expiry_of_dividend_le_threshold
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
-    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hT : 0 < (T : ℝ)) (hD : 0 ≤ D)
+    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hD : 0 ≤ D)
     (hDthr : D ≤ K * (1 - Real.exp (-r * ((T : ℝ) - t₁)))) :
     max (bsCallFormula K r σ S₀ t₁)
         (bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)
@@ -252,7 +253,7 @@ theorem blackApproximation_eq_expiry_of_dividend_le_threshold
   have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m)
     (ht₁T.le.trans hTH) hS₀ hK hσ ht₁
   have hlegT := expectedExercise_expiry_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m)
-    ht₁T hTH hS₀ hKC hσ hT
+    ht₁T hTH hS₀ hKC hσ
   have hthr := expectedExercise_exDate_le_expectedExercise_expiry hW hWmeas (S₀ := S₀)
     (m := m) ht₁T.le hTH hσ hDthr
   rw [← hleg1, ← hlegT]
