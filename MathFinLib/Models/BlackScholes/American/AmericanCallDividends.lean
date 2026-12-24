@@ -240,7 +240,7 @@ ex-date is dominated by waiting to the horizon, so the maximum of the two Europe
 collapses to the shifted-strike one. -/
 theorem blackApproximation_eq_expiry_of_dividend_le_threshold
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
-    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
+    {S₀ r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
     (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hD : 0 ≤ D)
     (hDthr : D ≤ K * (1 - Real.exp (-r * ((T : ℝ) - t₁)))) :
     max (bsCallFormula K r σ S₀ t₁)
@@ -250,12 +250,12 @@ theorem blackApproximation_eq_expiry_of_dividend_le_threshold
     have hexp := Real.exp_pos (r * ((T : ℝ) - t₁))
     have hprod : 0 ≤ D * Real.exp (r * ((T : ℝ) - t₁)) := mul_nonneg hD hexp.le
     linarith
-  have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m)
+  have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := 0)
     (ht₁T.le.trans hTH) hS₀ hK hσ ht₁
-  have hlegT := expectedExercise_expiry_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := m)
+  have hlegT := expectedExercise_expiry_eq_bsCallFormula hW hWmeas (D := D) (r := r) (m := 0)
     ht₁T hTH hS₀ hKC hσ
   have hthr := expectedExercise_exDate_le_expectedExercise_expiry hW hWmeas (S₀ := S₀)
-    (m := m) ht₁T.le hTH hσ hDthr
+    (m := 0) ht₁T.le hTH hσ hDthr
   rw [← hleg1, ← hlegT]
   exact max_eq_right hthr
 
