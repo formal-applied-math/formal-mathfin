@@ -110,9 +110,8 @@ theorem brownianTerminalValue_usual_martingale {f : ℝ → ℝ} {C : ℝ}
   have hM := brownianTerminalValue_martingale hf hb β σ x T
   have hbound := brownianTerminalValue_bound hb β σ x T
   have hc := brownianTerminalValue_continuous hf hb β σ x T
-  have hu := bounded_supermartingale_completion gaussianLimit hM.supermartingale hbound
-  have hn := bounded_supermartingale_completion gaussianLimit hM.neg.supermartingale
-    (fun t ω => by simpa only [Pi.neg_apply,norm_neg] using hbound t ω)
+  have hu := supermartingale_completion gaussianLimit hM.supermartingale
+  have hn := supermartingale_completion gaussianLimit hM.neg.supermartingale
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   have hu' :=
       bounded_continuous_supermartingale_rightCont

@@ -405,6 +405,7 @@ graph TD
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
   numeraireInvariance["Numéraire invariance of the pricing measure"]:::proved
   oneLawReplication["Testing exact admissible replication at a single price"]:::proved
+  poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   productRuleJumps["The product rule for processes with jumps"]:::proved
   quadraticCovariation["Quadratic covariation as the limit of products of increments"]:::proved
   rawFiltrationMimickingMartingale["Kellerer's theorem on ℝᵈ for the raw filtration"]:::proved
@@ -443,6 +444,7 @@ graph TD
   cashflowDeflatedGains["Deflated gains of a dated claim"]:::proved
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
+  compensatedPoissonStochasticIntegral["The compensated-Poisson integral is the stochastic integral"]:::proved
   continuousGridCompleteness["When a finite grid in a continuous market is complete"]:::proved
   dcfFundamentalLimit["The conditional cashflow sums converge to fundamental value"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
@@ -556,6 +558,7 @@ graph TD
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   integralGainsNoArbitrage["No arbitrage for predictable integral gains"]:::proved
   itoFormulaC2["Itô's formula"]:::proved
+  itoFormulaContinuousSemimartingales["Itô's formula for continuous semimartingales"]:::proved
   itoFormulaFamilyLocalEnergy["Itô's formula for continuous unbounded coefficients on a Brownian family"]:::proved
   itoIntegralIsSemimartingaleIntegral["The Itô integral is the integral against a semimartingale"]:::proved
   itoProcessByPartsFiniteVariation["Integration by parts for an Itô process and a path of finite variation"]:::proved
@@ -570,7 +573,6 @@ graph TD
   marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
   nettedFirstToDefaultCloseout["First-to-default CVA and DVA from a cashflow book"]:::proved
-  poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   robustAmericanPrice["The American prices over a nondominated family"]:::proved
   runningMinimumDrift["Running minimum of a Brownian motion with drift"]:::proved
   sdeLipschitzSolution["Existence and uniqueness for Lipschitz coefficients on a filtered space"]:::proved
@@ -1535,6 +1537,15 @@ graph TD
   localMartingale --> oneLawReplication
   nflvr --> oneLawReplication
   continuousNflvr --> oneLawReplication
+  brownianMotion --> poissonRuin
+  jumpDiffusionDrivers --> poissonRuin
+  jumpDiffusionLogReturn --> poissonRuin
+  lundbergAdjustmentCoefficient --> poissonRuin
+  poissonProcess --> poissonRuin
+  compoundPoissonMgf --> poissonRuin
+  exponentialMartingaleIndependentIncrements --> poissonRuin
+  exponentialRuinBound --> poissonRuin
+  jumpDiffusionLaw --> poissonRuin
   integralOperator --> productRuleJumps
   quadraticCovariation --> productRuleJumps
   integralOperator --> quadraticCovariation
@@ -1682,6 +1693,10 @@ graph TD
   exDividendPrice --> cashflowPriceAtDecomposition
   market --> cashflowPriceAtDecomposition
   pricingFunctional --> cashflowPriceAtDecomposition
+  integralOperator --> compensatedPoissonStochasticIntegral
+  poissonRandomMeasure --> compensatedPoissonStochasticIntegral
+  compensatedPoissonIntegral --> compensatedPoissonStochasticIntegral
+  generalSemimartingaleIntegral --> compensatedPoissonStochasticIntegral
   emm --> continuousGridCompleteness
   localMartingale --> continuousGridCompleteness
   market --> continuousGridCompleteness
@@ -2322,6 +2337,15 @@ graph TD
   fullHorizonItoIntegral --> itoFormulaC2
   itoIntegralClm --> itoFormulaC2
   isometryExtension --> itoFormulaC2
+  integralOperator --> itoFormulaContinuousSemimartingales
+  localMartingale --> itoFormulaContinuousSemimartingales
+  pathCovariation --> itoFormulaContinuousSemimartingales
+  quadraticCovariation --> itoFormulaContinuousSemimartingales
+  generalSemimartingaleIntegral --> itoFormulaContinuousSemimartingales
+  itoFormulaJumps --> itoFormulaContinuousSemimartingales
+  localMartingaleIntegrator --> itoFormulaContinuousSemimartingales
+  pathwiseItoFormula --> itoFormulaContinuousSemimartingales
+  quadraticCovariation --> itoFormulaContinuousSemimartingales
   brownianFamily --> itoFormulaFamilyLocalEnergy
   brownianMotion --> itoFormulaFamilyLocalEnergy
   commonFiltrationItoIntegral --> itoFormulaFamilyLocalEnergy
@@ -2403,10 +2427,6 @@ graph TD
   market --> nettedFirstToDefaultCloseout
   netExDividendValue --> nettedFirstToDefaultCloseout
   jointCvaGrid --> nettedFirstToDefaultCloseout
-  lundbergAdjustmentCoefficient --> poissonRuin
-  poissonProcess --> poissonRuin
-  embeddedRuinBound --> poissonRuin
-  poissonInterarrivalIid --> poissonRuin
   americanPrice --> robustAmericanPrice
   conditionalLaws --> robustAmericanPrice
   contract --> robustAmericanPrice
@@ -4819,6 +4839,7 @@ graph TD
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
 | `thm:numeraire-invariance` Numéraire invariance of the pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-invariance%22%20in%3Abody) |
 | `thm:one-law-replication` Testing exact admissible replication at a single price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-law-replication%22%20in%3Abody) |
+| `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:product-rule-jumps` The product rule for processes with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-rule-jumps%22%20in%3Abody) |
 | `thm:quadratic-covariation` Quadratic covariation as the limit of products of increments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquadratic-covariation%22%20in%3Abody) |
 | `thm:raw-filtration-mimicking-martingale` Kellerer's theorem on ℝᵈ for the raw filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Araw-filtration-mimicking-martingale%22%20in%3Abody) |
@@ -4857,6 +4878,7 @@ graph TD
 | `thm:cashflow-deflated-gains` Deflated gains of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-deflated-gains%22%20in%3Abody) |
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
+| `thm:compensated-poisson-stochastic-integral` The compensated-Poisson integral is the stochastic integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acompensated-poisson-stochastic-integral%22%20in%3Abody) |
 | `thm:continuous-grid-completeness` When a finite grid in a continuous market is complete | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-grid-completeness%22%20in%3Abody) |
 | `thm:dcf-fundamental-limit` The conditional cashflow sums converge to fundamental value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-limit%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
@@ -4970,6 +4992,7 @@ graph TD
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:integral-gains-no-arbitrage` No arbitrage for predictable integral gains | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aintegral-gains-no-arbitrage%22%20in%3Abody) |
 | `thm:ito-formula-c2` Itô's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
+| `thm:ito-formula-continuous-semimartingales` Itô's formula for continuous semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-continuous-semimartingales%22%20in%3Abody) |
 | `thm:ito-formula-family-local-energy` Itô's formula for continuous unbounded coefficients on a Brownian family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-local-energy%22%20in%3Abody) |
 | `thm:ito-integral-is-semimartingale-integral` The Itô integral is the integral against a semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-is-semimartingale-integral%22%20in%3Abody) |
 | `thm:ito-process-by-parts-finite-variation` Integration by parts for an Itô process and a path of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-by-parts-finite-variation%22%20in%3Abody) |
@@ -4984,7 +5007,6 @@ graph TD
 | `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:netted-first-to-default-closeout` First-to-default CVA and DVA from a cashflow book | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetted-first-to-default-closeout%22%20in%3Abody) |
-| `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:robust-american-price` The American prices over a nondominated family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-price%22%20in%3Abody) |
 | `thm:running-minimum-drift` Running minimum of a Brownian motion with drift | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arunning-minimum-drift%22%20in%3Abody) |
 | `thm:sde-lipschitz-solution` Existence and uniqueness for Lipschitz coefficients on a filtered space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-solution%22%20in%3Abody) |

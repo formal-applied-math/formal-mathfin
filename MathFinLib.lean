@@ -49,6 +49,8 @@ public import MathFinLib.Probability.Discrete.MarkovPathMeasure
 public import MathFinLib.Probability.Discrete.ExceptionClustering
 public import MathFinLib.Probability.Discrete.FiniteMarkovChain
 public import MathFinLib.Probability.Discrete.MarkovPathSpace
+-- The filter of a hidden regime is the conditional law of the regime given the observations
+public import MathFinLib.Probability.Discrete.RegimeFilter
 public import MathFinLib.Probability.Discrete.FiniteMarkovErgodicity
 public import MathFinLib.Probability.Discrete.FiniteMarkovPoisson
 public import MathFinLib.Probability.Discrete.MarkovAlmostSure
@@ -94,6 +96,7 @@ public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
+public import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 public import MathFinLib.Probability.Jumps.PoissonCompensatedBilinear
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIntegralL2
@@ -220,6 +223,7 @@ public import MathFinLib.Probability.Laws.BernoulliCount
 public import MathFinLib.Probability.Dependence.Copula
 public import MathFinLib.Probability.Dependence.Sklar
 public import MathFinLib.Probability.Dependence.CopulaFamilies
+public import MathFinLib.Probability.Dependence.ClaytonCopula
 public import MathFinLib.Probability.Dependence.GaussianCopula
 public import MathFinLib.Probability.Dependence.GaussianCopulaLimits
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
@@ -530,6 +534,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
@@ -1309,6 +1314,7 @@ public import MathFinLib.Models.Rates.LiborMartingale
 public import MathFinLib.Models.Rates.BermudanClaims
 public import MathFinLib.Models.Rates.CMSContract
 public import MathFinLib.Models.Rates.CMSAdjustment
+public import MathFinLib.Models.Rates.ConvexityAdjustment
 public import MathFinLib.Models.Rates.ShortRate
 public import MathFinLib.Models.Rates.TwoFactorShortRate
 public import MathFinLib.Models.Rates.ShortRateMarket
@@ -1390,6 +1396,8 @@ public import MathFinLib.Models.ModelFree.SVI.Market.SliceShape
 public import MathFinLib.Models.ModelFree.SVI.Market.SSVI
 -- Calendar-spread arbitrage (Gatheral–Jacquier Lemma 2.1) and its raw-SVI form
 public import MathFinLib.Models.ModelFree.CalendarArbitrage
+-- The slice-crossing quartic (Gatheral–Jacquier Lemma 3.3) and the realised-market order
+public import MathFinLib.Models.ModelFree.SVI.Market.SliceCrossing
 -- Fisher/Sraffa own rate: Sraffa's implied own rate from spot, forward and financing rate
 public import MathFinLib.Models.Forwards.FisherSraffaOwnRate
 -- Theory of storage: convenience yield and the kink point of the storage price curve
@@ -1503,8 +1511,9 @@ public import MathFinLib.Risk.ValueAtRisk
 public import MathFinLib.Risk.GaussianValueAtRisk
 public import MathFinLib.Risk.HedgedExpectedShortfall
 public import MathFinLib.Risk.HedgedRisk
--- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
--- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
+-- Variance-forecasting recursions (EWMA, GARCH(1,1), ARCH(m)): the deterministic recurrences, their
+-- weight-decay and long-run closed forms, the Gaussian value-at-risk at the recursion output, the
+-- GARCH(1,1) likelihood and the EWMA covariance matrix
 public import MathFinLib.Risk.VolatilityForecasting.GarchEwma
 -- Expected negative exposure, potential future exposure (the VaR of V⁺) and netting
 -- subadditivity on the CVA expected-exposure substrate; collateralized exposure under a
@@ -1795,6 +1804,7 @@ public import MathFinLib.Probability.Laws.Entropy.LogDensityClosure
 
 -- families of laws, optional sections, robust Snell envelopes, robust American prices
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws

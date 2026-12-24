@@ -152,22 +152,6 @@ end Dirac
 
 /-! ### Pathwise uniqueness -/
 
-/-- A measurable set that differs by a null set from a set of `m` belongs to `m` completed by the
-null sets. -/
-theorem measurableSet_sup_nullsAlg_of_ae_eq {Ω : Type*} {m mΩ : MeasurableSpace Ω} (hm : m ≤ mΩ)
-    {P : Measure Ω} {s t : Set Ω} (hs : MeasurableSet s) (ht : MeasurableSet[m] t)
-    (h : s =ᵐ[P] t) : MeasurableSet[m ⊔ nullsAlg mΩ P] s := by
-  have hnull (N : Set Ω) (hN : MeasurableSet N) (h0 : P N = 0) :
-      MeasurableSet[m ⊔ nullsAlg mΩ P] N :=
-    le_sup_right (a := m) _ (MeasurableSpace.measurableSet_generateFrom ⟨hN, h0⟩)
-  obtain ⟨h₁, h₂⟩ := ae_eq_set.1 h
-  have he : s = (t \ (t \ s)) ∪ (s \ t) := by
-    ext ω
-    by_cases hs : ω ∈ s <;> by_cases ht : ω ∈ t <;> simp [hs, ht]
-  rw [he]
-  exact (MeasurableSet.diff (le_sup_left (b := nullsAlg mΩ P) _ ht)
-    (hnull _ ((hm _ ht).diff hs) h₂)).union (hnull _ (hs.diff (hm _ ht)) h₁)
-
 variable {ι 𝕏 𝕐 : Type*} [Preorder ι] {mX : MeasurableSpace 𝕏} {mY : MeasurableSpace 𝕐}
   {𝓧 : Filtration ι mX} {𝓨 : Filtration ι mY}
 

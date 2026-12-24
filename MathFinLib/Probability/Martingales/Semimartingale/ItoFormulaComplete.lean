@@ -475,10 +475,9 @@ theorem ito_formula_isSemimartingaleDecomposition
     rw [show (X i · ω) = fun t ↦ X i 0 ω + M i t ω + F i t ω from
       funext fun t ↦ (hX i).eq_add t ω]
     exact (continuous_const.add ((hX i).continuous ω)).add ((hX i).finiteVariation.continuous ω)
-  have hl : leftVector X = fun z ↦ (X · z.1 z.2) := funext fun z ↦ funext fun i ↦
-    (hXc i z.2).continuousAt.continuousWithinAt.leftLim_eq
+  have hl := leftVector_of_continuous hXc
   have hl' (i : ι) (t : ℝ≥0) (ω : Ω) : leftProcess (X i) (t, ω) = X i t ω :=
-    (hXc i ω).continuousAt.continuousWithinAt.leftLim_eq
+    congrFun (leftProcess_of_continuous (hXc i)) (t, ω)
   choose I hI hIs using fun i ↦ (hX i).exists_isIntegralOperator
   choose K hK using fun i ↦ (isIntegrator_of_isLocalMartingale (hX i).localMartingale (hX i).adapted
     fun ω ↦ ((hX i).continuous ω).isCadlag).exists_isIntegralOperator

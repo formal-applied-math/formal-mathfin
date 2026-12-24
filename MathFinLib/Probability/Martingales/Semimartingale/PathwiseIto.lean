@@ -344,7 +344,7 @@ private lemma IsGridSequence.tendsto_sum_time [NormedAddCommGroup E] [ProperSpac
       exact hGb m ⟨hr.1.le, hr.2⟩
     · rw [uIoc_of_le t.coe_nonneg] at hr
       have h1 := (continuousWithinAt_Ioi_iff_Ici.1 (hx.isRightContinuous r.toNNReal)).tendsto.comp
-        (hg.tendsto_cell_right (Real.toNNReal_pos.2 hr.1) (Real.toNNReal_le_iff_le_coe.2 hr.2))
+        (hg.tendsto_min_cell_right (Real.toNNReal_pos.2 hr.1) (Real.toNNReal_le_iff_le_coe.2 hr.2))
       exact (hhc.tendsto (r, x r.toNNReal)).comp (tendsto_const_nhds.prodMk_nhds h1)
   have he : ∫ s in Ioc 0 t, f_t (s, x s) ∂timeMeasure = ∫ r in (0 : ℝ)..t, h (r, x r.toNNReal) := by
     rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval (g := fun s ↦ f_t (s, x s))]

@@ -19,6 +19,7 @@ public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CalibratedDigital
 public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
+public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
@@ -30,6 +31,7 @@ public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.DefaultSwap
+public import MathFinLibExamples.Applications.DefaultSwapGain
 public import MathFinLibExamples.Applications.DefaultableBondCIR
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DeltaHedgeJumps
@@ -66,6 +68,7 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JointDefaultGaussian
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
@@ -106,6 +109,7 @@ public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
+public import MathFinLibExamples.Applications.RaisedSmile
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
@@ -128,6 +132,8 @@ public import MathFinLibExamples.Applications.TwoFunds
 public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
+public import MathFinLibExamples.Applications.RegimeAlarm
+public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Tour
 
 /-!
@@ -168,6 +174,8 @@ Each application states what the library supplies and what it does not.
   that price holds one share and keeps the smaller of stock and strike.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
+* `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, ordered against cash
+  settlement by sufficient conditions on the yield of the last bond.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
@@ -175,7 +183,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CollaredIndexNote`: a floored and capped index note compiles to bonds and a call
   spread, with model-free price limits under a pricing measure.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
-  evaluates its Kelly state-price density.
+  evaluates its Kelly state-price density. The covariance of the bet with that density offsets its
+  positive mean.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
@@ -191,6 +200,9 @@ Each application states what the library supplies and what it does not.
   Gaussian threshold pool.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
+* `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest, the
+  gain on default protection at the fair premium has mean zero, and its variance is the probability
+  of a default before the maturity.
 * `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
   whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
@@ -274,6 +286,8 @@ Each application states what the library supplies and what it does not.
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
+* `Applications.JointDefaultClayton`: the joint default probability of two loans under a Clayton
+  copula, and the chance of the second default given the first as the loans get safer.
 * `Applications.JointDefaultGaussian`: the joint default probabilities that Li's one-factor Gaussian
   copula model can fit when the default probability of each of two names is given, and the
   probability of a second early default given the first.
@@ -367,6 +381,9 @@ Each application states what the library supplies and what it does not.
   replicates.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
+* `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
+  stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`. The smiles
+  `4 + √(k² + 1)` and `5 + √(k² + 1)` are quoted by two markets with strictly ordered calls.
 * `Applications.VarianceSwapCrash`: the strip quote of a variance swap when the asset can crash,
   about a quarter of a volatility point below the volatility of the log-return.
 * `Applications.WorstCaseVolatility`: the worst expected payoff of a put when only a band for the
@@ -410,4 +427,9 @@ Each application states what the library supplies and what it does not.
   equivalent.
 * `Applications.VarianceBudget`: a limit on the variance taken by an unbounded holding bounds the
   probability of a large loss.
+* `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
+  moves the probability of another on the next day from 2.5% to 6.46%.
+
+* `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
+  reported as 18.8% on average; the correction, and the size of the error.
 -/
