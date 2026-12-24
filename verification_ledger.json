@@ -236,17 +236,17 @@
     },
     "dist-noncentral-chi-squared-laplace": {
       "benchmark_file": "distributions.json",
-      "date": "2026-12-24",
-      "elapsed_s": 3.1,
-      "input_hash": "001559cb98863a0d5f57b24d74d9f8d8d70ec585968e62110feb521b4c13fb2c",
-      "verified_at_commit": "fddf6a255"
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "48bc9e2baf2ecfbb7d08e336bea219a44d7f98fd7bd6aba2ffaa58528a525898",
+      "verified_at_commit": "7e4b18555"
     },
     "dist-noncentral-chi-squared-sum-of-squares": {
       "benchmark_file": "distributions.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.4,
-      "input_hash": "1593362ab2bc6aea0e93a7bab4947b9e67ab1261a233015b19b3e2a3afa0c3be",
-      "verified_at_commit": "fddf6a255"
+      "date": "2026-12-25",
+      "elapsed_s": 2.3,
+      "input_hash": "0e18e5949e70aa8bc0056e0096dcec63e28029fae5ef3d092c19393e0ea534d0",
+      "verified_at_commit": "7e4b18555"
     },
     "dist-poisson-pgf": {
       "benchmark_file": "distributions.json",
@@ -947,6 +947,13 @@
       "elapsed_s": 2.5,
       "input_hash": "5a519a61b402588c23630c38203f2108e5394d9ea506966595075e28242c2409",
       "verified_at_commit": "1565329"
+    },
+    "mf-arch-likelihood-ewma-covariance": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.3,
+      "input_hash": "ccf9016187c753fc9c5a47e4d86c1bf52fe1b3eca13cdd289edf534d6e3a229a",
+      "verified_at_commit": "7e4b18555"
     },
     "mf-arrow-pratt-risk-aversion": {
       "benchmark_file": "risk_measures.json",
@@ -4224,6 +4231,13 @@
       "input_hash": "cf943b67502890790c27177db459abfc3fb929e2c07902a4f2b8c6cda95f28b0",
       "verified_at_commit": "4323d24"
     },
+    "mf-drift-estimator-differenced-law": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.0,
+      "input_hash": "4910d72c17853b889cd88c52aeb27d083a951d2c7c981ee1507a7824607f6b49",
+      "verified_at_commit": "7e4b18555"
+    },
     "mf-dupire-local-vol": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-24",
@@ -4770,6 +4784,13 @@
       "input_hash": "b7cc982514e468249f869d5ef2ac533b9c7f5a893b90788142ac01149e0e5864",
       "verified_at_commit": "751cc83"
     },
+    "mf-frac-diff-binomial-series": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "3aa51ffd11e38e7e30808cbcb5ea57a7ee6e088eee97bfb6ac0f14fc74369bd2",
+      "verified_at_commit": "7e4b18555"
+    },
     "mf-ftap-discrete-complete": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-24",
@@ -4889,6 +4910,13 @@
       "input_hash": "ac18915b24a455c68b3a9850c33ed0f8fd5919cf353e810f63ee13df1d689093",
       "verified_at_commit": "751cc83"
     },
+    "mf-garch-ewma-recursion": {
+      "benchmark_file": "quantitative_risk_management.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "c9b96edae4354e071ec5bf84a92e8f65f4343a9aa9d51b9f02de370c39f4eed7",
+      "verified_at_commit": "7e4b18555"
+    },
     "mf-garch-riders": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-17",
@@ -4979,6 +5007,13 @@
       "elapsed_s": 1.9,
       "input_hash": "afbd51c9183900f04554fa805701c0fd416c4f2fad591882ac663ca66aede562",
       "verified_at_commit": "d3bdacc"
+    },
+    "mf-gaussian-mean-abs-deviation": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.0,
+      "input_hash": "3b3259f6d1cfc3d2b7b994cc8447b47e8414fe99f5f65cdd81f933bfc434e83c",
+      "verified_at_commit": "7e4b18555"
     },
     "mf-gaussian-pair-any-moments": {
       "benchmark_file": "stochastic_foundations.json",
@@ -8941,6 +8976,13 @@
       "elapsed_s": 1.9,
       "input_hash": "e28da6d089ae1063ae53e6653a122e53f6ecb1bbf5e9168db980c4d9b6ab734f",
       "verified_at_commit": "4323d24"
+    },
+    "mf-volatility-estimator-bias": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.0,
+      "input_hash": "62a1fd7c8e01c4a6059b296be6dc6fd3d1a4241270d83208945b493ebf965cf5",
+      "verified_at_commit": "7e4b18555"
     },
     "mf-volatility-swap-lognormal-variance": {
       "benchmark_file": "jumps_and_variance_swaps.json",
