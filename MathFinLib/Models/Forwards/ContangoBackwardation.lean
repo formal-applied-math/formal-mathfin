@@ -85,9 +85,9 @@ The other results state facts about the existing `fxForward`.
   present value `U`, giving `F ≤ fxForward (S₀ + U) r 0 T = (S₀ + U)e^{rT}`.
 * `expectedSpot_eq_carryForward` : `fxForward S₀ r (r − k) T = E[S_T]` given
   `E[S_T] = S₀e^{kT}`.
-* `expectedSpot_lt_fxForward_iff` : `E[S_T] < fxForward S₀ r 0 T ↔ k < r` for `0 < S`, `0 < T`.
-* `fxForward_lt_expectedSpot_iff` : `fxForward S₀ r 0 T < E[S_T] ↔ r < k` for `0 < S`, `0 < T`.
-* `expectedSpot_eq_fxForward_iff` : `E[S_T] = fxForward S₀ r 0 T ↔ k = r` for `0 < S`, `0 < T`.
+* `expectedSpot_lt_fxForward_iff` : `E[S_T] < fxForward S₀ r 0 T ↔ k < r` for `0 < S₀`, `0 < T`.
+* `fxForward_lt_expectedSpot_iff` : `fxForward S₀ r 0 T < E[S_T] ↔ r < k` for `0 < S₀`, `0 < T`.
+* `expectedSpot_eq_fxForward_iff` : `E[S_T] = fxForward S₀ r 0 T ↔ k = r` for `0 < S₀`, `0 < T`.
 * `hedgeNetReceived_eq_lockedIn_add_basis` : the short hedge's net receipt is the locked-in
   forward plus the basis.
 * `hedgeNetPaid_eq_lockedIn_add_basis` : the long hedge's net payment satisfies the same
