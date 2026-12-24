@@ -1446,7 +1446,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.PricePathDrift.gainsDrift_eq_setIntegral. The drift term is driftContinuousMod applied to psi*b, identified path by path with the Lebesgue integral of the product; the Ito part is itoIntegralAgainstCLM by definition. SCOPE. (1) psi*b in L^2(trim_T) is a hypothesis, not implied by the bracket condition on psi. (2) On {sigma = 0, b != 0} the gains depend on the representative of psi; for a discounted price no arbitrage (b = sigma.lambda) makes this set null, which is not assumed. (3) S is not a martingale when b != 0; no pricing-measure or completeness statement. (4) b = 0 recovers the driftless integral a.e., not definitionally."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.PricePathDrift.gainsDrift_eq_setIntegral. The drift term is AdaptedDrift.driftPath, the pathwise Lebesgue integral, of the representative of the L^2 class of psi*b, identified with the integral of the product on almost every path; the Ito part is itoIntegralAgainstCLM by definition. SCOPE. (1) psi*b in L^2(trim_T) is a hypothesis, not implied by the bracket condition on psi. (2) On {sigma = 0, b != 0} the gains depend on the representative of psi; for a discounted price no arbitrage (b = sigma.lambda) makes this set null, which is not assumed. (3) S is not a martingale when b != 0; no pricing-measure or completeness statement. (4) b = 0 recovers the driftless integral a.e., not definitionally."
       }
     },
     {

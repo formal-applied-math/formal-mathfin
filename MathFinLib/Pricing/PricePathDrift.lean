@@ -6,15 +6,16 @@ Authors: Alfredo Garcia
 module
 
 public import MathFinLib.Pricing.MarketCompletenessInPrice
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
+public import MathFinLib.Probability.Martingales.DriftPath
 
 /-! # A price with a drift: `S = S₀ + ∫b ds + (σ●B)`
 
 The price `S_t = S₀ + ∫₀ᵗ b ds + (σ●B)_t` with drift `b` and volatility `σ`, and the integral
 `∫ψ dS := ∫ψb ds + ∫ψ dM` against it, where `M = σ●B`.
 
-The drift term is `ItoIntegralProcessContinuousModification.driftContinuousMod`, which
-`driftContinuousMod_eq_setIntegral` identifies with the Lebesgue integral `∫₀ᵗ b(s,ω) ds`. The
+The drift term is `AdaptedDrift.driftPath`, the pathwise Lebesgue integral `∫₀ᵗ b(s,ω) ds` of the
+representative of `b`, stopped at the horizon `T`. The
 rest of the price is `MarketCompletenessInPrice.pricePath`, and `∫ψ dM` is
 `ItoIntegralAgainstMartingale.itoIntegralAgainstCLM`.
 
@@ -29,7 +30,7 @@ set is null. With `b ≠ 0`, `S` is not a martingale under `μ`.
 ## Main definitions
 
 * `pricePathDrift`: the price `S_t = S₀ + D_t + (σ●B)_t` with drift `b` and volatility `σ`, where
-  `D = driftContinuousMod b`.
+  `D_t = ∫₀^{t ∧ T} b ds`.
 * `gainsDrift`: the integral `∫₀ᵀ ψ dS = ∫₀ᵀ ψb ds + ∫ψ dM` of a holding `ψ` against the price,
   under the side condition that `ψb` is square-integrable against the trim measure.
 
@@ -61,18 +62,19 @@ namespace MathFinLib
 namespace PricePathDrift
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralAgainstMartingale
-  ItoIntegralProcessGeneral ItoIntegralProcessContinuousModification MarketCompletenessInPrice
+  AdaptedDrift MarketCompletenessInPrice
+open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
 /-- The price driven by `B` with drift `b` and volatility `σ`: `S_t = S₀ + ∫₀ᵗ b ds + (σ●B)_t`,
-the drift taken as the pathwise object `driftContinuousMod`. -/
+the drift being the pathwise integral `driftPath` of `b`, stopped at `T`. -/
 noncomputable def pricePathDrift (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (S₀ : ℝ)
     (b σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 → Ω → ℝ :=
-  fun t ω ↦ pricePath hB T hBmeas S₀ σ t ω + driftContinuousMod T hBmeas b t ω
+  fun t ω ↦ pricePath hB T hBmeas S₀ σ t ω + driftPath (fun s ω ↦ b (s, ω)) (min t T) ω
 
 /-- A `trim`-a.e. identity between two predictable functions holds on a.e. `ω`-slice, for a.e.
 time. The trim transfers it to the product, and predictability makes the set measurable, which
@@ -102,9 +104,9 @@ theorem pricePathDrift_eq_setIntegral (hB : IsPreBrownianReal B μ) (T : ℝ≥0
     (b σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {t : ℝ≥0} (ht : t ≤ T) :
     ∀ᵐ ω ∂μ, pricePathDrift hB T hBmeas S₀ b σ t ω
       = S₀ + (∫ s in Set.Ioc (0 : ℝ≥0) t, ⇑b (s, ω) ∂ItoIntegralL2.timeMeasure)
-        + (itoProcessCLM hB T t hBmeas σ : Ω → ℝ) ω := by
-  filter_upwards [driftContinuousMod_eq_setIntegral T hBmeas b ht] with ω hω
-  simp only [pricePathDrift, pricePath, hω]
+        + (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t σ : Ω → ℝ) ω := by
+  refine ae_of_all _ fun ω ↦ ?_
+  simp only [pricePathDrift, pricePath, driftPath, min_eq_left ht]
   ring
 
 /-- **The driftless case is `b = 0`.** For each `t ≤ T`, a.e., `pricePathDrift` with zero drift
@@ -128,7 +130,7 @@ noncomputable def gainsDrift (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (b σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ))
     (hψb : MemLp (fun z ↦ ψ z * b z) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : Ω → ℝ :=
-  fun ω ↦ driftContinuousMod T hBmeas (hψb.toLp _) T ω
+  fun ω ↦ driftPath (fun s ω ↦ (hψb.toLp _ : ℝ≥0 × Ω → ℝ) (s, ω)) T ω
     + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω
 
 /-- **The gains, identified.** A.e., `∫₀ᵀ ψ dS` is the Lebesgue integral of `ψb` along the path
@@ -144,9 +146,8 @@ theorem gainsDrift_eq_setIntegral (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
   have hslice := ae_slice_of_ae_trim (μ := μ) T hBmeas (g := fun z ↦ ψ z * b z)
     (Lp.stronglyMeasurable _) ((Lp.stronglyMeasurable ψ).mul (Lp.stronglyMeasurable b))
     hψb.coeFn_toLp
-  filter_upwards [driftContinuousMod_eq_setIntegral T hBmeas (hψb.toLp _) le_rfl, hslice]
-    with ω hω hsω
-  simp only [gainsDrift, hω]
+  filter_upwards [hslice] with ω hsω
+  unfold gainsDrift driftPath
   congr 1
   exact integral_congr_ae hsω
 
