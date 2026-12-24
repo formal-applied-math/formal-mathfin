@@ -26,7 +26,11 @@ factor `36/35` (`physical_lt_cash_at_forward`). The cash annuity decreases in th
 always, so this property alone does not make the cash-settled swaption at the forward the cheaper
 one.
 
-The numbers are chosen for short fractions and not for realism.
+The numbers are chosen for short fractions and not for realism. The example does not impose
+Bagaria's remark that the cash annuity agrees with the bond annuity on average, and imposing it does
+not rescue the claim: with the swap rate `1/20` on tails, a one-year bond `10441/10500` and a
+two-year bond `199559/220500`, both annuities average `18188/11025`, the forward rate is
+`24529/181880`, and cash settlement is still worth `36/35` times physical settlement.
 
 ## References
 
@@ -115,7 +119,8 @@ theorem swapModel {p : ℝ} (hp : 0 < p) (hp4 : p < 4) :
       field_simp
       ring
 
-/-- **A curve that is flat or rising on heads favours physical settlement**, at every strike. -/
+/-- **A curve that is flat or rising on heads favours physical settlement**, at every strike
+`K ≥ 0`. -/
 theorem cash_le_physical {p K : ℝ} (hp : 4 / 5 ≤ p) (hp4 : p < 4) (hK : 0 ≤ K) :
     (cash K).value law (discount p) (observed p)
       ≤ (physical K).value law (discount p) (observed p) := by
@@ -128,7 +133,8 @@ theorem cash_le_physical {p K : ℝ} (hp : 4 / 5 ≤ p) (hp4 : p < 4) (hK : 0 �
     norm_num
     linarith
 
-/-- **A curve that is flat or falling on heads favours cash settlement**, at every strike. -/
+/-- **A curve that is flat or falling on heads favours cash settlement**, at every strike
+`K ≥ 0`. -/
 theorem physical_le_cash {p K : ℝ} (hp : 0 < p) (hp4 : p ≤ 4 / 5) (hK : 0 ≤ K) :
     (physical K).value law (discount p) (observed p)
       ≤ (cash K).value law (discount p) (observed p) := by

@@ -20,8 +20,8 @@ yield per period is `y(P) = P^(-1/n) - 1` (`discYield`), a convex function of th
 `T₀`-forward measure the mean of the price is the forward price `P(0, T₁)/P(0, T₀)`, so the mean of
 the yield is at least the forward yield (`HasBondPrice.discYield_forward_le_integral`), and a
 contract that pays the yield at `T₀` is worth at least the discounted forward yield
-(`HasBondPrice.discYield_forward_le_value`). The bond price only has to be positive: no model of
-the short rate is assumed.
+(`HasBondPrice.discYield_forward_le_value`). The bond price only has to be positive, and the
+discounted yield integrable: no model of the short rate is assumed.
 
 **Cash settlement.** A physically settled payer swaption pays `A(T₀) (S - K)⁺`, with the annuity
 `A(T₀) = δ ∑ᵢ P(T₀, Tᵢ)`. The cash-settled one replaces the annuity by a function of the swap rate
@@ -41,9 +41,9 @@ period, `δ S`. Hence for `K ≥ 0`:
   worth at least the physically settled one (`SwapModel.le_value_cashSettledPayerSwaption`).
 
 [BagariaFIDP] asks the reader to show that the cash-settled swaption struck at the forward is worth
-less, because `annCash` decreases in the rate. The second case shows that this needs a condition on
-the curve. `MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean` has a swaption struck at
-the forward for which cash settlement is worth more.
+less, because `annCash` decreases in the rate. This needs a condition on the curve:
+`MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean` has a swaption struck at the forward
+for which cash settlement is worth strictly more (`physical_lt_cash_at_forward`).
 
 ## Main definitions
 
@@ -66,12 +66,13 @@ the forward for which cash settlement is worth more.
 
 ## What is not proved
 
-Hull's approximation of the yield adjustment by the second derivative of the price, and any size of
-the difference between the two swaptions or its growth with the volatility.
+Any size of the yield adjustment or of the difference between the two swaptions, and the growth of
+that difference with the volatility.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §30.1
+* [J. C. Hull, *Options, Futures, and Other Derivatives*, 11th edition, lecture
+  slides][HullOFOD11eSlides], ch. 30, slides 2–4
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §15.4
 * [P. Bilokon, *The Contract Is Not the Model*][Bilokon2026]
 
@@ -163,7 +164,7 @@ private lemma integrable_forwardMeasure {D₀ Y : Ω → ℝ} (hD : ∀ ω, 0 < 
 with maturity `T₁`, let it be positive, and let the discounted yield be integrable. Then the yield
 at the forward price `P(0, T₁)/P(0, T₀)` is at most the mean of the yield under the `T₀`-forward
 measure. The forward price is the mean of the price (`HasBondPrice.integral_bond_forward`), and the
-yield is convex. -/
+yield is convex. The term `discYield n` is a yield for `n ≥ 1`. -/
 theorem HasBondPrice.discYield_forward_le_integral (h : HasBondPrice Q 𝓕 D X b T₀ T₁)
     (hDm : Measurable (D T₀)) (hD : Integrable (D T₀) Q) (hpos : ∀ᵐ ω ∂Q, 0 < X b T₀ ω) (n : ℕ)
     (hy : Integrable (fun ω ↦ D T₀ ω * discYield n (X b T₀ ω)) Q) :
@@ -209,7 +210,7 @@ end BondYield
 /-! ### The cash annuity -/
 
 /-- The **cash annuity** at the swap rate `s`: the annuity `δ ∑ᵢ₌₁ⁿ (1 + δ s)^(-i)` of a flat curve
-with the rate `s`. It is a function of the swap rate alone. -/
+with the rate `s`. It is a function of the swap rate alone. It is an annuity for `0 < 1 + δ s`. -/
 noncomputable def annCash (n : ℕ) (δ s : ℝ) : ℝ :=
   annuity δ (zcbPriceDisc (δ * s)) (Finset.Icc 1 n)
 
@@ -256,7 +257,8 @@ private lemma value_cash (hη : X η (T 0) =ᵐ[Q] fun ω ↦ annCash n δ (X σ
 
 /-- **The cash-settled swaption under the annuity measure**: it is worth
 `A(0) · 𝔼^A[annCash n δ S · (S - K)⁺ / A(T₀)]`. For the physically settled swaption
-(`value_payerSwaption`) the annuity cancels. Here the ratio of the two annuities remains. -/
+(`value_payerSwaption`) the annuity cancels. Here the ratio of the two annuities remains. The
+identity is between values when `K ≥ 0` or the discounted payoff is integrable. -/
 theorem value_cashSettledPayerSwaption (h : SwapModel Q 𝓕 D X σ b T n δ)
     (hη : X η (T 0) =ᵐ[Q] fun ω ↦ annCash n δ (X σ (T 0) ω)) (K : ℝ) :
     (cashSettledPayerSwaption σ η (T 0) K).value Q D X

@@ -494,20 +494,22 @@ corpus goes from 1548 to 1550 entries, of which 1511 are `full` (1509 before).
   yield at the forward price is at most the mean yield under the `T₀`-forward measure
   (`HasBondPrice.discYield_forward_le_integral`), and the contract which pays the yield at `T₀` is
   worth at least the discounted forward yield (`HasBondPrice.discYield_forward_le_value`; Hull,
-  §30.1). The bond price is positive, and the discounted yield is integrable. No model of the short
-  rate is assumed.
+  lecture slides, ch. 30, slides 2–4). The bond price is positive, and the discounted yield is
+  integrable. No model of the short rate is assumed.
 - The cash-settled payer swaption pays `annCash n δ S · (S - K)⁺`, with the annuity of a flat curve
   at the swap rate `S` (Bagaria, §15.4). With `K ≥ 0` it is worth at most the physically settled
   swaption if the last bond yields at least the swap rate whenever the option is exercised
   (`SwapModel.value_cashSettledPayerSwaption_le`), and at least the physically settled one if the
   last bond yields at most the swap rate then (`SwapModel.le_value_cashSettledPayerSwaption`).
 
-Not proved: the size of the yield adjustment (Hull's second-order approximation), the case of a
-curve which rises in some exercised states and falls in others, and the growth of the difference
-between the settlements with the volatility. Bagaria's exercise claims the first inequality at the
-forward strike without a condition on the curve. In the example
+Not proved: the size of the yield adjustment, the case of a curve which rises in some exercised
+states and falls in others, and the growth of the difference between the settlements with the
+volatility. Bagaria's exercise claims the first inequality at the forward strike without a condition
+on the curve. In the example
 [CashOrPhysicalSettlement](../MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean) the
-curve falls and the inequality is reversed.
+curve falls and the inequality is reversed. The example does not impose Bagaria's on-average
+agreement of the two annuities; a variant that does, checked numerically and not in Lean, keeps the
+ratio 36/35.
 
 ### Backward stochastic differential equations and recursive utility (2026-12-24)
 
