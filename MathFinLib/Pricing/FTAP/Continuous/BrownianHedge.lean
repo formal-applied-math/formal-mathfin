@@ -18,7 +18,8 @@ construction works with any family of prices, including an empty family.
 
 The optimality criterion is the same `IsVarianceOptimal` used for finite
 markets. A gain is unique up to almost sure equality. Several portfolios
-can produce that gain.
+can produce that gain. `QuadraticHedge` treats finitely many prices which are
+local martingales for a general filtration and may jump.
 
 ## Main results
 

@@ -532,6 +532,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSecti
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
+public import MathFinLib.Probability.Martingales.Semimartingale.KunitaWatanabe
 -- supermartingales under many laws, and the right-continuous version of a filtration
 public import MathFinLib.Probability.Martingales.Semimartingale.CommonSupermartingale
 public import MathFinLib.Probability.Martingales.Semimartingale.MaximalSupermartingale
@@ -743,6 +744,7 @@ public import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
 public import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
 public import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
 public import MathFinLib.Pricing.MarketPriceOfRisk
+public import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
 public import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 public import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
