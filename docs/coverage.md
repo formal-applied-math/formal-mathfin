@@ -484,6 +484,85 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Pathwise uniqueness for diffusions in the unit ball (2026-12-24)
+
+Five `full` entries in benchmarks/stochastic_calculus.json: `sc-sde-unit-ball-pathwise-uniqueness`,
+which solves MF-OP-019, `sc-sde-unit-ball-lipschitz-drift`, `sc-sde-unit-ball-law-solution-map`,
+`sc-dynkin-bounded-ito-process` and `sc-osgood-lemma`. Modules `Probability/Brownian/SDE/`
+(`UnitBallLyapunov`, `UnitBallUniqueness`), `Probability/Brownian/Ito/Filtered/BoundedDynkin` and
+`Probability/Analysis/Osgood`.
+
+Proved, for solutions whose paths stay in the closed unit ball, in every finite dimension:
+
+- `dX = -c X dt + √(2(1 - |X|²)) dB` has pathwise uniqueness for every real `c`
+  (`sdePathwiseUniqueOn_unitBall_neg_mul`). For `c < 0` and `n ≥ 1` no solution stays in the ball
+  (`SolvesSDE.not_ae_forall_sum_sq_le_one`, no corpus entry), so the content is `c ≥ 0`. For `n ≥ 2` and `0 < c ≤ 2(√2 - 1)` this was the first
+  open question of DeBlassie (2004, Section 5). That paper has the theorem for `c > 2(√2 - 1)`. As
+  restated there, Swart (2002) has it for `c ≥ 1`, and standard methods suffice for `c = 0`. The
+  statement was pinned in #972 before the proof (`Catedra/MF_OP_019/`).
+- The same for `dX = b(t, X) dt + γ(t) √(1 - |X|²) dB`, if on each `[0, T]` the drift is Lipschitz on
+  the ball uniformly in time, and `b(t, 0)` and `γ(t)` are bounded (`sdePathwiseUniqueOn_unitBall`).
+- For the linear drift, by the theorem of Yamada and Watanabe: the law of the start determines the
+  law of the path (`sdeUniqueInLawOn_unitBall_neg_mul`; known for `c ≥ 0`), and the path is one
+  measurable function of the start and the noise (`exists_solutionMap_unitBall_neg_mul`).
+
+The noise of `X - X'` is not bounded by a multiple of `r = |X - X'|`, so the estimate for Lipschitz
+coefficients fails. A function `F ≥ r` of the two solutions has a drift of at most `C r (5 - 2 log r)`
+up to errors that vanish (`exists_generator_lyapunov_le`). Dynkin's formula, Jensen's inequality and
+Osgood's lemma then give `E r = 0`.
+
+General results used on the way: Osgood's lemma
+(`eq_zero_of_le_integral_of_not_integrableOn_inv`), of which the library's Grönwall lemma with the
+initial value zero (`gronwall_zero_of_le_const_mul_integral`) is now a case; Dynkin's formula for a
+bounded Itô process with coefficients that depend on the past
+(`IsItoProcessUntil.integral_comp_eq`); and the rules `HasIto.sub`, `HasIto.sum`,
+`HasIto.sqrt_comp` and `HasIto.log_comp` for the drift and the noise of a function of the state.
+
+Not proved: that a solution stays in the ball, or that there is one that does; other domains; a
+factor of the noise that depends on the state, which DeBlassie allows; and the tangential noise of
+the equation of Larsson and Pulido (2017, Section 4.2).
+
+In the [worked example](../MathFinLibExamples/Applications/SharedNoiseWeights.lean) two managers run
+one model of the weights of a long-only fund in three sectors, with `c = 1/2`. On one noise they see
+the same weights at all times.
+
+### The horizon migration loss quantile (2026-12-09)
+
+One `full` entry. `mf-migration-loss-horizon-quantile` (`benchmarks/credit.json`) states
+Vasicek's market-value extension of the one-factor loss law: a portfolio of loans with
+remaining life `T`, marked at a shorter horizon `H ≤ T`, loses market value when a
+borrower's asset return falls below its migration trigger. The new module
+`MathFinLib/Risk/Credit/MigrationLoss.lean` defines the horizon correlation
+`ρ·H/T` (`MathFinLib.horizonCorrelation`), proves the law of the large-pool horizon loss
+`a·p(F)` — the Vasicek family evaluated at the scaled level `x/a`
+(`MathFinLib.measureReal_migrationLoss_le`, for `ρ·H/T ∈ (0, 1)`, `x ∈ (0, a)`) — and proves
+its quantile: the `α`-quantile of the horizon migration loss is
+`a·asrfQuantile π (ρ·H/T) α` (`MathFinLib.valueAtRisk_migrationLoss`), the IRB worst-case
+migration rate at the shifted correlation, scaled by the loss given migration. The loss
+family is derived from the one-factor conditional profile of `Risk/Credit/BernoulliMixture.lean`,
+not transcribed. Not proved: the large-pool loss is the delivered object, so the finite-pool
+Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to it are not
+modelled; the shifted probability `π` and the scale `a` enter as parameters (the
+risk-premium adjustment of the trigger is not transcribed — Vasicek's paper was consulted
+through a secondary source's transcription). Every migration carries the same loss `a`: a
+per-state value schedule over the credit states at `T` is not modelled — one trigger, one
+severity. At `H = T` with `a = 1` the quantile reduces to
+the default-loss quantile `valueAtRisk_oneFactorPD` of `Risk/Credit/VasicekIRB.lean`. Corpus
+delta from this section's entry: +1 entry, +1 `full` (the corpus's absolute counts move with
+every merge of main and are read from README at HEAD, so they are not pinned here).
+Axiom-clean.
+
+### Geometric Brownian motion is the strong solution of its equation (2026-12-23)
+
+One `full` entry, `mf-bs-path-strong-solution` in `benchmarks/contracts.json`
+(`pathAssets_strong_solution` in `Models/BlackScholes/BlackScholesSDE`). For a Brownian motion `B`
+with continuous paths, a horizon `T` and any reals `S₀`, `r`, `σ`, the Black–Scholes path
+`S₀ exp((r − σ²/2)t + σB_t)` is a strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`
+(`isLipschitzSDESolution_pathAssets`), and every strong solution is indistinguishable from it on
+`[0, T]`. The filtration is the natural one of `B`, and a solution is predictable and square
+integrable on `[0, T] × Ω`. The entry `mf-bs-path-solves-sde` stated only that the path solves the
+equation; its description now points to the uniqueness entry.
+
 ### Continuous local martingales given by their brackets (2026-12-23)
 
 Four `full` entries: `sc-levy-characterization-family`, `sc-brackets-iff-ito-integrals` and
@@ -8359,6 +8438,30 @@ same fitted continuation as regressing its realized stopped payoff.
 Conditional policy values converge in L2; stopping-time or realized-payoff convergence is
 not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
 and a derived Markov-state instance remain open under issue 616.
+
+### The n-piece GSR volatility: the forward-measure law and the bond put (2026-12-14)
+
+One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`, in
+`MathFinLib/Models/Rates/GSRPiecewiseVolN.lean`. For a volatility piecewise constant over a
+breakpoint list (`GsrVolSpec`: the `n` pieces pair with `n − 1` strictly increasing breakpoints),
+the n-piece short rate under the `t`-forward measure of the bank account
+`exp(∫₀ᵗ r)` (`gsrShortRateN_hasLaw_forwardMeasure`) stays Gaussian with the same variance
+`gsrShortRateVN κ t 0 σ ts` and the mean shifted by minus the covariance with `∫₀ᵗ r`, through
+`hasLaw_forwardMeasure_wienerIntegralLp` at the n-piece kernels. The same module carries the
+variance integrals as closed forms, both from one induction over the breakpoints
+(`integral_sq_gsrSigmaN_mul`, for any continuous kernel whose square has a known antiderivative;
+`gsrKernelN_integral_sq_Ioc_eq` and `gsrShortKernelN_integral_sq_eq` are its instances), the bond
+price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
+bond put (`value_bondPut_gsrN`, for positive breakpoints and a nonzero first piece). Breakpoints
+beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one breakpoint the n-piece volatility, kernels, variances,
+integrated rate and short rate are proved equal to the two-piece ones of `GSRPiecewiseVol.lean`
+and `GSRBondPriceAt.lean` (among them `gsrBondVN_two`, `gsrShortRateVN_two`,
+`gsrIntegratedRateN_two`); no such equality is stated for the bond-price coefficient.
+
+Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and `gsrIntegratedRateN`
+are defined by their Wiener representations; that they solve the short-rate SDE, and the integral
+relation between them, are cited, not proved. The corpus counts
+move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
 
 ### Martingales import decoupling (2026-12-14)
 

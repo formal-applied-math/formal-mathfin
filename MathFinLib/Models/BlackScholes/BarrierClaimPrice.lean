@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -446,21 +446,6 @@ theorem setIntegral_gbm_pow_survival (hB : IsBrownianReal W Q) (hW : ∀ t, Meas
   rw [gbmValue_eq_girsanovDriver W S b σ n (hs.trans htT)]
 
 /-! ### Digital payoffs with a barrier -/
-
-omit [IsProbabilityMeasure Q] in
-/-- Every power of the asset at a date is integrable. -/
-theorem integrable_gbm_pow (hB : IsPreBrownianReal W Q) (S b σ : ℝ) (n : ℕ) (T : ℝ≥0) :
-    Integrable (fun ω ↦ gbmValue S b σ T (W T ω) ^ n) Q := by
-  have h : Integrable (fun x : ℝ ↦ gbmValue S b σ T x ^ n) (gaussianReal 0 T) := by
-    have he (x : ℝ) : gbmValue S b σ T x ^ n =
-        S ^ n * Real.exp (n * ((b - σ ^ 2 / 2) * T)) * Real.exp (n * σ * x) := by
-      rw [gbmValue, mul_pow, ← Real.exp_nat_mul, mul_assoc, ← Real.exp_add]
-      congr 2
-      ring
-    simp only [he]
-    exact (integrable_exp_mul_gaussianReal _).const_mul _
-  rw [← (hB.hasLaw_eval T).map_eq] at h
-  exact h.comp_aemeasurable (hB.hasLaw_eval T).aemeasurable
 
 omit [IsProbabilityMeasure Q] in
 /-- The digital payoff of the asset at a date is integrable. -/

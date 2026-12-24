@@ -21,7 +21,7 @@ Brownian motion with volatility `σ S̃`, so its price in the sense of `pricePat
 
 * `stockVol` is the class of `σ S̃` in `Lp ℝ 2 (trimMeasureT T)`. It exists because `σ S̃` is
   predictable (`isStronglyPredictable_diffusion_pathAssets`) and its second moments are bounded on
-  `[0, T]` by the lognormal moment (`memLp_two_diffusion_pathAssets`).
+  `[0, T]` by the lognormal moment (`memLp_two_diffusion_pathAssets`, `BlackScholesSDE`).
 * `pricePath_stockVol_ae_eq`: `pricePath` with volatility `stockVol` is, at every `t ≤ T`, almost
   surely the discounted stock. The product rule gives the discounted stock SDE
   (`discounted_pathAssets_solves_sde`), and for a square-integrable integrand
@@ -48,7 +48,6 @@ Square-integrability of the cash flows is a hypothesis (`hL2`), discharged for t
 
 ## Main results
 
-* `BlackScholes.memLp_two_diffusion_pathAssets`: `σ S` is square-integrable on `(0, T] × Ω`.
 * `BlackScholes.pricePath_stockVol_ae_eq`: the price with volatility `stockVol` is the
   discounted stock.
 * `BlackScholes.exists_unique_hedge_in_stock`, `BlackScholes.europeanCall_hedge_in_stock`; the
@@ -78,76 +77,6 @@ namespace MathFinLib.Contracts.BlackScholes
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
-
-/-! ### The volatility `σ S` is square-integrable -/
-
-omit mΩ in
-/-- The square of the diffusion coefficient, as a constant times an exponential of the Brownian
-value. -/
-theorem sq_diffusion_pathAssets (S_0 r σ : ℝ) (s : ℝ≥0) (ω : Ω) :
-    (σ * pathAssets S_0 r σ B () s ω) ^ 2
-      = σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s) * Real.exp ((2 * σ) * B s ω) := by
-  have h : ((r - σ ^ 2 / 2) * s + σ * B s ω) + ((r - σ ^ 2 / 2) * s + σ * B s ω)
-      = (2 * r - σ ^ 2) * s + (2 * σ) * B s ω := by ring
-  simp only [pathAssets]
-  rw [mul_pow, mul_pow, sq (Real.exp _), ← Real.exp_add, h, Real.exp_add]
-  ring
-
-omit [IsProbabilityMeasure μ] in
-/-- **Second moment of the diffusion coefficient.** At a time `s ≤ T`, `(σ S_s)²` is integrable
-with expectation at most `σ² S₀² e^{|2r + σ²| T}`: the lognormal moment
-`𝔼 exp(2σ B_s) = exp(2σ² s)`. -/
-theorem integral_sq_diffusion_pathAssets_le (hB : IsPreBrownianReal B μ) (S_0 r σ : ℝ)
-    {T s : ℝ≥0} (hs : s ≤ T) :
-    Integrable (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) μ ∧
-      ∫ ω, (σ * pathAssets S_0 r σ B () s ω) ^ 2 ∂μ
-        ≤ σ ^ 2 * S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) := by
-  have hlaw := hB.hasLaw_eval s
-  have hint : Integrable (fun ω ↦ Real.exp ((2 * σ) * B s ω)) μ := by
-    refine Integrable.comp_aemeasurable (g := fun x ↦ Real.exp ((2 * σ) * x)) ?_
-      hlaw.aemeasurable
-    rw [hlaw.map_eq]
-    exact integrable_exp_mul_gaussianReal _
-  have hmgf : ∫ ω, Real.exp ((2 * σ) * B s ω) ∂μ
-      = Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2) := mgf_gaussianReal hlaw (2 * σ)
-  have hfun : (fun ω ↦ (σ * pathAssets S_0 r σ B () s ω) ^ 2) = fun ω ↦
-      (σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s)) * Real.exp ((2 * σ) * B s ω) :=
-    funext fun ω ↦ sq_diffusion_pathAssets S_0 r σ s ω
-  rw [hfun]
-  refine ⟨hint.const_mul _, ?_⟩
-  rw [integral_const_mul, hmgf]
-  have h1 : Real.exp ((2 * r - σ ^ 2) * s)
-      * Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2)
-        = Real.exp ((2 * r + σ ^ 2) * s) := by
-    rw [← Real.exp_add]
-    exact congrArg Real.exp (by ring)
-  have h2 : (2 * r + σ ^ 2) * (s : ℝ) ≤ |2 * r + σ ^ 2| * T :=
-    (mul_le_mul_of_nonneg_right (le_abs_self _) (NNReal.coe_nonneg s)).trans
-      (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hs) (abs_nonneg _))
-  calc σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r - σ ^ 2) * s)
-        * Real.exp (0 * (2 * σ) + (s : ℝ) * (2 * σ) ^ 2 / 2)
-      = σ ^ 2 * S_0 ^ 2 * Real.exp ((2 * r + σ ^ 2) * s) := by rw [mul_assoc, h1]
-    _ ≤ σ ^ 2 * S_0 ^ 2 * Real.exp (|2 * r + σ ^ 2| * T) :=
-        mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 h2) (by positivity)
-
-/-- **The diffusion coefficient `σ S` is square-integrable on `(0, T] × Ω`** for the predictable
-measure: it is predictable (`isStronglyPredictable_diffusion_pathAssets`) with second moments
-bounded on `(0, T]` (`integral_sq_diffusion_pathAssets_le`). -/
-theorem memLp_two_diffusion_pathAssets (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
-    (S_0 r σ : ℝ) :
-    MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ σ * pathAssets S_0 r σ B () s ω) 2
-      (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  memLp_uncurry_trimMeasure_of_integral_sq_le hBmeas
-    (isStronglyPredictable_diffusion_pathAssets hBmeas hBcont S_0 r σ) T _
-    fun s hs ↦ integral_sq_diffusion_pathAssets_le hB S_0 r σ hs.2
-
-omit mΩ in
-/-- Every path of the diffusion coefficient is continuous. -/
-theorem continuousOn_diffusion_pathAssets (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (S_0 r σ : ℝ) (T : ℝ≥0) (ω : Ω) :
-    ContinuousOn (fun s : ℝ≥0 ↦ σ * pathAssets S_0 r σ B () s ω) (Icc 0 T) := by
-  exact (continuous_const.mul (continuous_pathAssets hBcont S_0 r σ ω)).continuousOn
 
 /-! ### The discounted stock as a price -/
 

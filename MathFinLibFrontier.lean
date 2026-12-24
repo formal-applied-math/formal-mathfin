@@ -6,7 +6,6 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibFrontier.OpenProblems.CompleteMixability
-public import MathFinLibFrontier.OpenProblems.UnitBallDiffusion
 
 /-!
 # MathFinLibFrontier: Lean statements of frontier results and open problems
