@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.Binomial.DriftLimit
+public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Models.Binomial.Binomial
 public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
@@ -59,7 +60,6 @@ with the characteristic function of each row. It uses Mathlib's `charFun`, `char
 ## Main definitions
 
 * `crrStepCharFun`: the characteristic function of one CRR risk-neutral log-return increment.
-* `convPow`: the `n`-fold additive convolution power of a measure on `ℝ`.
 * `crrStepMeasure`: the law of one CRR risk-neutral log-return increment, mass `pₙ` at `+σ√Δt`
   and `1 − pₙ` at `−σ√Δt`.
 * `crrRowProbMeasure`: the `n`-step CRR log-return law, the `n`-fold convolution of
@@ -71,8 +71,6 @@ with the characteristic function of each row. It uses Mathlib's `charFun`, `char
 * `crr_charFun_pow_tendsto`: for `σ, T > 0`, `crrStepCharFun r σ T n t ^ n` converges to
   `exp(i t (r − σ²/2) T − ½ t² σ² T)`; `crr_charFun_pow_tendsto_gaussian` states the limit as
   the characteristic function of the Gaussian.
-* `charFun_convPow`: the characteristic function of `convPow ν n` is the `n`-th power of that
-  of `ν`.
 * `crr_tendsto_gaussian_inDistribution`: for `σ, T > 0` and `crrProb` a probability for every
   `n`, the `n`-step CRR log-return laws converge weakly to the Gaussian
   `N((r − σ²/2)T, σ²T)`.
@@ -312,33 +310,6 @@ theorem crr_charFun_pow_tendsto_gaussian (hσ : 0 < σ) (hT : 0 < T) (t : ℝ) :
 section Distributional
 
 open MeasureTheory ProbabilityTheory
-
-/-- `n`-fold additive convolution of `ν` with itself: `convPow ν 0 = δ₀`,
-`convPow ν (n+1) = convPow ν n ∗ ν`. This is the law of `∑_{k < n} Xₖ` for
-`Xₖ` i.i.d. `∼ ν` — in particular the law of an `n`-step sum of i.i.d. increments. -/
-noncomputable def convPow (ν : Measure ℝ) : ℕ → Measure ℝ
-  | 0 => Measure.dirac 0
-  | n + 1 => convPow ν n ∗ ν
-
-/-- A convolution power of a probability measure is a probability measure. -/
-lemma convPow_isProbabilityMeasure (ν : Measure ℝ) [IsProbabilityMeasure ν] :
-    ∀ n, IsProbabilityMeasure (convPow ν n)
-  | 0 => by unfold convPow; infer_instance
-  | n + 1 => by
-    unfold convPow
-    have := convPow_isProbabilityMeasure ν n
-    infer_instance
-
-/-- **The characteristic function of an `n`-fold convolution is the `n`-th power**
-of the characteristic function — the measure-level statement that the charFun of a
-sum of `n` i.i.d. variables is `(charFun)ⁿ`. -/
-lemma charFun_convPow (ν : Measure ℝ) [IsProbabilityMeasure ν] (n : ℕ) (t : ℝ) :
-    charFun (convPow ν n) t = (charFun ν t) ^ n := by
-  induction n with
-  | zero => simp [convPow, charFun_dirac]
-  | succ k ih =>
-    have := convPow_isProbabilityMeasure ν k
-    rw [convPow, charFun_conv, ih, pow_succ]
 
 /-- The law of one CRR risk-neutral log-return increment: mass `pₙ` at the up-move
 `+σ√Δt` and `1−pₙ` at the down-move `−σ√Δt` (`pₙ = crrProb`, `Δt = T/n`). -/

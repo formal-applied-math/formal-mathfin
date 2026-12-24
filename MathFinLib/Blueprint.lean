@@ -40,6 +40,7 @@ import MathFinLib.Models.BlackScholes.Call
 import MathFinLib.Models.Jumps.JumpDiffusionLevy
 import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
+import MathFinLib.Insurance.CramerAsymptotics
 import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
@@ -5593,6 +5594,37 @@ attribute [blueprint "thm:poisson-ruin"
   The interarrival times and claims give i.i.d. surplus increments at the claim times,
   and the two ruin events agree almost surely. -/)]
   MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
+
+attribute [blueprint "thm:ruin-geometric-sum"
+  (title := "The largest loss is a geometric sum (Pollaczek–Khinchine)")
+  (statement := /-- Let claims $X_i\ge 0$, i.i.d. with mean $\mu>0$ and independent of the count
+  path, arrive at the times of a Poisson process of rate $\lambda>0$ against a premium rate
+  $c>\lambda\mu$, put $\rho=\lambda\mu/c$ and let $B_0$ have density $P(X_0>x)/\mu$ on
+  $(0,\infty)$. For $u\ge 0$ the ruin probability $\psi$ satisfies
+  $$1-\psi(u)=(1-\rho)\sum_{n\ge 0}\rho^n B_0^{*n}([0,u]).$$
+  Also $c\,\psi(u)=\lambda\int_0^u\psi(u-y)P(X_0>y)\,dy+\lambda\int_u^\infty P(X_0>y)\,dy$, and
+  $\psi$ is the only measurable solution of this equation that is bounded on bounded
+  intervals. -/)]
+  MathFinLib.IsPoissonProcess.survival_hasSum_convPow
+
+attribute [blueprint "thm:key-renewal-density"
+  (title := "The key renewal theorem for a law with a density")
+  (statement := /-- Let $F$ be a probability law on $[0,\infty)$ with a density and a finite mean
+  $m$, and let $z$ be measurable, bounded and integrable on $[0,\infty)$ with $z(t)\to 0$, as
+  every Borel measurable directly Riemann integrable function is. A measurable solution $Z$,
+  bounded on bounded intervals, of
+  $Z(t)=z(t)+\int_{[0,t]}Z(t-y)\,F(dy)$ tends to $\frac1m\int_0^\infty z(x)\,dx$. -/)]
+  MathFinLib.tendsto_of_renewal
+
+attribute [blueprint "thm:cramer-ruin-asymptotics"
+  (title := "The exact exponential decay of the ruin probability (Cramér)")
+  (statement := /-- Let claims $X_i\ge 0$, i.i.d. and independent of the count path, arrive at
+  the times of a Poisson process of rate $\lambda>0$ against a premium rate $c>0$, and let $R>0$
+  solve $\lambda(\mathbb E[e^{RX_0}]-1)=cR$ with $\mathbb E[X_0e^{RX_0}]$ finite. Then
+  $$e^{Ru}\psi(u)\to\frac{c-\lambda\,\mathbb E X_0}{\lambda\,\mathbb E[X_0e^{RX_0}]-c}
+  \quad(u\to\infty).$$
+  The net profit condition $c>\lambda\,\mathbb E X_0$ follows from these hypotheses. -/)]
+  MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin
 
 attribute [blueprint "def:optimal-dividend-problem"
   (title := "The optimal dividend problem of several insurers")

@@ -11056,4 +11056,61 @@
   "latexEnv": "theorem",
   "label": "thm:sde-holder-solution",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HolderSolution.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HolderSolution.lean"},
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral"],
+  "title": "Lipschitz SDEs have a unique strong solution",
+  "text":
+  "For Lipschitz $b$, $\\sigma$, any horizon $T$ and any initial value $x_0$, the\n  equation $dX = b(X)\\,dt + \\sigma(X)\\,dB$ has a strong solution with almost surely continuous paths\n  on $[0,T]$, square integrable for $dt \\otimes dP$, and every predictable $L^2$ solution is\n  indistinguishable from it on $[0,T]$, with no continuity assumed on the competitor. The solution\n  is the fixed point of the Picard map, whose $n$-th iterate shrinks the squared $L^2$ distance by\n  the factor $(2(TL_b^2+L_\\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the\n  filtration is its natural one.",
+  "name": "MathFinLib.FilteredIto.exists_continuous_lipschitz_sde",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal",
+  "line": 390,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:sde-strong-solution",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/SDEGlobal.lean"},
+ {"uses":
+  ["def:poisson-process",
+   "def:lundberg-adjustment-coefficient",
+   "thm:key-renewal-density",
+   "thm:poisson-interarrival-iid"],
+  "title": "The exact exponential decay of the ruin probability (Cramér)",
+  "text":
+  "Let claims $X_i\\ge 0$, i.i.d. and independent of the count path, arrive at\n  the times of a Poisson process of rate $\\lambda>0$ against a premium rate $c>0$, and let $R>0$\n  solve $\\lambda(\\mathbb E[e^{RX_0}]-1)=cR$ with $\\mathbb E[X_0e^{RX_0}]$ finite. Then\n  $$e^{Ru}\\psi(u)\\to\\frac{c-\\lambda\\,\\mathbb E X_0}{\\lambda\\,\\mathbb E[X_0e^{RX_0}]-c}\n  \\quad(u\\to\\infty).$$\n  The net profit condition $c>\\lambda\\,\\mathbb E X_0$ follows from these hypotheses.",
+  "name": "MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin",
+  "module": "MathFinLib.Insurance.CramerAsymptotics",
+  "line": 48,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:cramer-ruin-asymptotics",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/CramerAsymptotics.lean"},
+ {"uses": [],
+  "title": "The key renewal theorem for a law with a density",
+  "text":
+  "Let $F$ be a probability law on $[0,\\infty)$ with a density and a finite mean\n  $m$, and let $z$ be measurable, bounded and integrable on $[0,\\infty)$ with $z(t)\\to 0$, as\n  every Borel measurable directly Riemann integrable function is. A measurable solution $Z$,\n  bounded on bounded intervals, of\n  $Z(t)=z(t)+\\int_{[0,t]}Z(t-y)\\,F(dy)$ tends to $\\frac1m\\int_0^\\infty z(x)\\,dx$.",
+  "name": "MathFinLib.tendsto_of_renewal",
+  "module": "MathFinLib.Probability.Laws.KeyRenewal",
+  "line": 53,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:key-renewal-density",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/KeyRenewal.lean"},
+ {"uses": ["def:poisson-process", "thm:poisson-interarrival-iid"],
+  "title": "The largest loss is a geometric sum (Pollaczek–Khinchine)",
+  "text":
+  "Let claims $X_i\\ge 0$, i.i.d. with mean $\\mu>0$ and independent of the count\n  path, arrive at the times of a Poisson process of rate $\\lambda>0$ against a premium rate\n  $c>\\lambda\\mu$, put $\\rho=\\lambda\\mu/c$ and let $B_0$ have density $P(X_0>x)/\\mu$ on\n  $(0,\\infty)$. For $u\\ge 0$ the ruin probability $\\psi$ satisfies\n  $$1-\\psi(u)=(1-\\rho)\\sum_{n\\ge 0}\\rho^n B_0^{*n}([0,u]).$$\n  Also $c\\,\\psi(u)=\\lambda\\int_0^u\\psi(u-y)P(X_0>y)\\,dy+\\lambda\\int_u^\\infty P(X_0>y)\\,dy$, and\n  $\\psi$ is the only measurable solution of this equation that is bounded on bounded\n  intervals.",
+  "name": "MathFinLib.IsPoissonProcess.survival_hasSum_convPow",
+  "module": "MathFinLib.Insurance.PollaczekKhinchine",
+  "line": 349,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ruin-geometric-sum",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PollaczekKhinchine.lean"}]
