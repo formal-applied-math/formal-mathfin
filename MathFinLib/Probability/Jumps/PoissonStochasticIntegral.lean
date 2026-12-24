@@ -266,7 +266,8 @@ theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
   have h0 := isCadlagIncreasing_time (𝓕 := 𝓕)
   have hC := isCadlagIncreasing_counting h𝓕 hA hν
   have hV := isCadlagFiniteVariation_counting_sub h𝓕 hA hν
-  have hI : IsIntegralOperator 𝓕 P (N.counting A - (ν A).toReal • fun (t : ℝ≥0) _ ↦ (t : ℝ))
+  have hI : IsIntegralOperator 𝓕 P
+      (N.counting A - (ν A).toReal • fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ))
       (stochInt 𝓕 P (N.compensatedProcess A)) :=
     (isIntegralOperator_stochInt
       (exists_isIntegralOperator_compensatedProcess h𝓕 hA hν)).iff_of_sub_zero.2
