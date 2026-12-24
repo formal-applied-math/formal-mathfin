@@ -114,13 +114,20 @@ filtration is an Itô integral, which is completeness.
 * The formula for finitely many processes with integrals, jumps included: `ito_formula_cadlag`
   (`Probability/Martingales/Semimartingale/ItoFormula.lean`), in time and space on an open set. It
   is Föllmer's formula for almost every path (`HasCovariationAlong.ito_formula`), which contains no
-  probability. The formula for continuous semimartingales and the one for a state driven by
-  finitely many Brownian motions (`ito_formula_localState_c12`) follow from the same source.
+  probability. The formula for a state driven by finitely many Brownian motions
+  (`ito_formula_localState_c12`) follows from the same source.
+* The formula for continuous semimartingales is its case without jumps: `ito_formula_continuous`
+  (`Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean`), an equation between
+  stochastic integrals, in which no decomposition is chosen.
 * The two integrals agree. For a Brownian motion with continuous paths, the Itô integral
   `localItoMod`, built from the isometry, is the integral against the Brownian motion as a
   semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
   `Probability/Martingales/Semimartingale/BrownianIntegral.lean`), for a predictable locally bounded
   integrand that is square integrable in time on every path.
+  In the same way the compensated-Poisson integral `itoLevyIntegralL2`, for the jumps with a mark in a
+  set of finite intensity, is the integral against the compensated jump process
+  (`PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt`,
+  `Probability/Jumps/PoissonStochasticIntegral.lean`).
 * An Itô process is a process with an Itô differential, `HasItoDifferential`
   (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`). On `[0, T]` it agrees with a continuous
   semimartingale (`HasItoDifferential.exists_isSemimartingaleDecomposition`), so the integral and the
