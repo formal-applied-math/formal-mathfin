@@ -25,9 +25,10 @@ real roots, so two slices cross in at most four points whenever their quartic is
 polynomial. When the quartic has no real root the slices do not intersect, so their variance
 difference keeps one sign, and one dominance witness fixes which: if the second slice's total
 variance is strictly above the first's at one log-strike, it is strictly above at every
-log-strike. For butterfly-free slices — the slices the market realisation realises — the order
-lifts to the smiled call prices and to the realised markets: there are markets with unit numéraire
-and forward one realising the two slices, and at every positive strike the call at maturity one is
+log-strike. The order lifts to the smiled call price at a positive strike `K` when the lower
+slice's total variance is positive at `log K`. For butterfly-free slices — the slices the market
+realisation realises — it lifts to the realised markets: there are markets with unit numéraire and
+forward one realising the two slices, and at every positive strike the call at maturity one is
 worth strictly more in the second market.
 
 ## Main definitions

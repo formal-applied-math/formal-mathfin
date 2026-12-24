@@ -497,8 +497,9 @@ in at most four points (`crossing_encard_le_four`, bounded through
 `Polynomial.ncard_rootSet_le`). When the quartic has no real root the slices never meet, the
 continuous variance difference keeps one strict sign, and a dominance witness at a single
 log-strike fixes it everywhere (`variance_lt_of_eval_crossingQuartic_ne`, by the intermediate value
-theorem). For butterfly-free slices — the slices the market realisation realises — the strict
-order lifts to the SVI-smiled call prices (`bsSmile_lt_of_eval_crossingQuartic_ne`) and to the
+theorem). The strict order lifts to the SVI-smiled call price at a positive strike `K` when the
+lower slice's total variance is positive at `log K` (`bsSmile_lt_of_eval_crossingQuartic_ne`).
+For butterfly-free slices — the slices the market realisation realises — it lifts to the
 realised markets: the two slices are realised by markets with unit numéraire and forward one,
 and at every positive strike the call at maturity one is worth strictly more in the second
 (`exists_market_call_lt_of_eval_crossingQuartic_ne`), through

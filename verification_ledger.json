@@ -8505,8 +8505,8 @@
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
       "elapsed_s": 2.6,
-      "input_hash": "78ea710af83d18a69e9b080a4ca31de8ea0a0bd36ca69f3146b5659cb288a438",
-      "verified_at_commit": "2425f4a22"
+      "input_hash": "61a1ad0646df25f1fd620781c09759e995a549cc3b8608e39d5a2ab7c540bcec",
+      "verified_at_commit": "5ccd6ab61"
     },
     "mf-svi-dupire-density-factor": {
       "benchmark_file": "volatility_smile.json",
