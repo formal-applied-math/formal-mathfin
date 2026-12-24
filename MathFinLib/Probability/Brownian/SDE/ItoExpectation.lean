@@ -33,8 +33,6 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 
 ## Main results
 
-* `le_mul_exp_of_le_add_lintegral_Ioc`: Gronwall's inequality backwards in time, for functions with
-  values in `ℝ≥0∞` and without a measurability condition.
 * `HasItoDifferential.lintegral_comp_add_eq`, `HasItoDifferential.lintegral_comp_add_le`: Itô's
   formula in the mean, and the inequality for a drift that is bounded on one side.
 * `HasItoDifferential.lintegral_sq_add_le`: the case of the square.
@@ -56,8 +54,8 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 
 ## Tags
 
-Itô's formula, energy estimate, maximal inequality, Gronwall lemma, martingale, conditional
-expectation, MSC 60H05, MSC 60H10
+Itô's formula, energy estimate, maximal inequality, martingale, conditional expectation, MSC 60H05,
+MSC 60H10
 -/
 
 @[expose] public section
@@ -77,69 +75,6 @@ open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
-
-/-! ### Backward Gronwall inequality -/
-
-/-- Reversal of time on `[0, T]`. -/
-theorem setLIntegral_timeMeasure_sub_left (F : ℝ≥0 → ℝ≥0∞) {t : ℝ≥0} (ht : t ≤ T) :
-    ∫⁻ s in Ioc (T - t) T, F (T - s) ∂timeMeasure = ∫⁻ r in Ioc 0 t, F r ∂timeMeasure := by
-  have hreal (G : ℝ≥0 → ℝ≥0∞) (a b : ℝ≥0) :
-      ∫⁻ s in Ioc a b, G s ∂timeMeasure = ∫⁻ x in Ioc (a : ℝ) b, G x.toNNReal := by
-    have he : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
-      NNReal.isClosedEmbedding_coe.measurableEmbedding
-    have hp : ((↑) : ℝ≥0 → ℝ) ⁻¹' Ioc (a : ℝ) b = Ioc a b := by
-      ext x
-      simp
-    have hsub : Ioc (a : ℝ) b ⊆ range ((↑) : ℝ≥0 → ℝ) := fun x hx ↦
-      ⟨⟨x, a.coe_nonneg.trans hx.1.le⟩, rfl⟩
-    rw [← Measure.restrict_restrict_of_subset hsub, ← he.map_comap, he.restrict_map,
-      he.lintegral_map, hp]
-    simp only [Real.toNNReal_coe, timeMeasure]
-  have hpre : (fun x : ℝ ↦ (T : ℝ) - x) ⁻¹' Ico (0 : ℝ) t = Ioc ((T - t : ℝ≥0) : ℝ) T := by
-    rw [preimage_const_sub_Ico, NNReal.coe_sub ht, sub_zero]
-  have h1 : ∫⁻ x in Ioc (0 : ℝ) t, F x.toNNReal = ∫⁻ x in Ico (0 : ℝ) t, F x.toNNReal :=
-    setLIntegral_congr Ico_ae_eq_Ioc.symm
-  have h2 := (Measure.measurePreserving_sub_left (volume : Measure ℝ) (T : ℝ))
-    |>.setLIntegral_comp_preimage_emb (Homeomorph.subLeft (T : ℝ)).measurableEmbedding
-      (fun x ↦ F x.toNNReal) (Ico 0 t)
-  rw [hreal, hreal, NNReal.coe_zero, ← hpre, h1, ← h2]
-  refine setLIntegral_congr_fun (measurableSet_Ico.preimage (by fun_prop)) fun x hx ↦ ?_
-  rw [hpre] at hx
-  have hx0 : 0 ≤ x := (NNReal.coe_nonneg _).trans hx.1.le
-  congr 1
-  rw [NNReal.sub_def, Real.coe_toNNReal x hx0]
-
-/-- **Backward Gronwall inequality.** If `e t ≤ A + L ∫_t^T e` for `t ≤ T`, and the integral of `e`
-over `[0, T]` is finite, then `e t ≤ A exp (L T)` for `t ≤ T`. The function `e` need not be
-measurable. -/
-theorem le_mul_exp_of_le_add_lintegral_Ioc {e : ℝ≥0 → ℝ≥0∞} {A : ℝ≥0∞} {L : ℝ≥0}
-    (hfin : ∫⁻ s in Ioc 0 T, e s ∂timeMeasure ≠ ∞)
-    (h : ∀ t ≤ T, e t ≤ A + L * ∫⁻ s in Ioc t T, e s ∂timeMeasure) {t : ℝ≥0} (ht : t ≤ T) :
-    e t ≤ A * ENNReal.ofReal (Real.exp (L * T)) := by
-  rcases eq_or_ne A ∞ with rfl | hA
-  · rw [ENNReal.top_mul (by simp [Real.exp_pos])]
-    exact le_top
-  let u (r : ℝ≥0) : ℝ≥0∞ := A + L * ∫⁻ s in Ioc (T - r) T, e s ∂timeMeasure
-  have hu : Monotone u := fun r r' hr ↦ by
-    dsimp only [u]
-    gcongr
-  have hle (r : ℝ≥0) : ∫⁻ s in Ioc (T - r) T, e s ∂timeMeasure
-      ≤ ∫⁻ s in Ioc 0 T, e s ∂timeMeasure := lintegral_mono_set (Ioc_subset_Ioc_left zero_le)
-  have h1 := Volterra.le_mul_exp_of_le_add_lintegral hu.measurable (T := T) (a := A) (M := u T)
-    (c := L)
-    (ENNReal.add_ne_top.2 ⟨hA, ENNReal.mul_ne_top ENNReal.coe_ne_top
-      (ne_top_of_le_ne_top hfin (hle T))⟩) (fun r hr ↦ hu hr) (fun r hr ↦ by
-        dsimp only [u]
-        gcongr A + L * ?_
-        rw [← setLIntegral_timeMeasure_sub_left _ hr]
-        refine setLIntegral_mono' measurableSet_Ioc fun s hs ↦ ?_
-        rw [tsub_tsub_cancel_of_le hs.2]
-        exact h s hs.2) (tsub_le_self : T - t ≤ T)
-  refine ((h t ht).trans_eq ?_).trans (h1.trans ?_)
-  · dsimp only [u]
-    rw [tsub_tsub_cancel_of_le ht]
-  · gcongr
-    exact tsub_le_self
 
 /-! ### Measurability and size of the coefficients -/
 

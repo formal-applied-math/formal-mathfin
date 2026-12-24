@@ -511,7 +511,7 @@ private lemma lintegral_backward_le_of_nulls (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       = ∫⁻ s in Ioc 0 T, e s ∂timeMeasure :=
     lintegral_lintegral_swap ((hδ.pow_const 2).comp measurable_swap).aemeasurable
   have hgr (t : ℝ≥0) (ht : t ≤ T) : e t ≤ A * x :=
-    le_mul_exp_of_le_add_lintegral_Ioc (hswap ▸ hD2)
+    Volterra.le_mul_exp_of_le_add_lintegral_Ioc (hswap ▸ hD2)
       (fun t ht ↦ le_self_add.trans (hen t ht)) ht
   refine add_le_bsdeConst_mul rfl rfl rfl rfl hSfin (A := A) (U := U) rfl hΓ ?_ ?_ ?_ fun k ↦ ?_
   · refine hSle.trans_eq ?_
