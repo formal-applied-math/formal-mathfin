@@ -2734,7 +2734,7 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written (gsrShortRateN_hasLaw_forwardMeasure, MathFinLib/Models/Rates/GSRPiecewiseVolN.lean), an instance of hasLaw_forwardMeasure_wienerIntegralLp (MathFinLib/Pricing/WienerIntegralForwardMeasure.lean), the bond-numeraire change of measure forwardMeasure_price. SCOPE: constant mean reversion kappa > 0 and constant level theta; the volatility is piecewise constant over a strictly increasing positive breakpoint list whose lengths pair with the pieces (GsrVolSpec); the piecewise-kappa generalization is not combined. The short-rate variance closed form gsrShortRateVN uses the max-min slide so a breakpoint beyond the window contributes nothing; the bond-side closed form gsrBondVN and the bond-price and put theorems assume every breakpoint at or below the horizon, and the put its head piece nonzero (the later pieces may vanish). Mean reversion is held constant, as in the two-piece module MathFinLib/Models/Rates/GSRPiecewiseVol.lean. The integrated rate and the short rate are carried in their Wiener representations (that they solve the short-rate SDE, and the time-order swap behind the integrated rate, are cited, not proved). The measure is read as the pricing measure. Axioms-clean.",
         "provenance": {
-          "model": "GLM-5.3",
+          "model": "ZCode/GLM-5.3-flash",
           "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
         }
       }

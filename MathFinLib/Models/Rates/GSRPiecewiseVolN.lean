@@ -91,7 +91,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 structure GsrVolSpec (σ ts : List ℝ) : Prop where
   /-- the pieces pair with the breakpoints -/
   len : σ.length = ts.length + 1
-  /-- the breakpoints strictly increase -/
+  /-- the breakpoints strictly increase: the ordering is part of what a breakpoint specification
+  means; the proofs do not need it -/
   incr : ts.Pairwise (· < ·)
   /-- the breakpoints are positive -/
   pos : ∀ t ∈ ts, 0 < t
@@ -228,10 +229,7 @@ private lemma gsrKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 < κ) (σ ts : Lis
     HasFiniteIntegral.of_bounded (C := ((σ.map abs).foldr max 0 / κ) ^ 2) ?_⟩
   refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
   rw [Real.norm_eq_abs, abs_pow]
-  have hfold : 0 ≤ (σ.map abs).foldr max 0 := by
-    induction σ with
-    | nil => exact le_refl 0
-    | cons a σs ih => exact le_trans (abs_nonneg a) (le_max_left _ _)
+  have hfold : 0 ≤ (σ.map abs).foldr max 0 := (abs_nonneg _).trans (abs_gsrSigmaN_le σ ts u)
   have hC : 0 ≤ (σ.map abs).foldr max 0 / κ := div_nonneg hfold hκ.le
   exact sq_le_sq' (by linarith [hC, abs_nonneg (gsrKernelN σ ts κ T u)])
     (abs_gsrKernelN_le hκ σ ts T u hu.2)
@@ -399,8 +397,8 @@ noncomputable def gsrIntegratedRateN (hB : IsPreBrownianReal B μ) (r₀ θ : �
 private lemma gsrKernelNLp_integral_sq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) (T : ℝ≥0) (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T : ℝ)) :
     (∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (gsrKernelNLp hκ σ ts T u) ^ 2 ∂volume)
-      = gsrBondVN κ (T : ℝ) 0 σ ts := by
-  exact (gsrKernelN_memLp hκ σ ts T).integral_sq_toLp.trans
+      = gsrBondVN κ (T : ℝ) 0 σ ts :=
+  (gsrKernelN_memLp hκ σ ts T).integral_sq_toLp.trans
     (gsrKernelN_integral_sq_eq hκ hspec T.coe_nonneg hhi)
 
 /-- **The n-piece integrated short rate is Gaussian**:
@@ -496,10 +494,7 @@ private lemma gsrShortKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 ≤ κ) (σ t
     HasFiniteIntegral.of_bounded (C := (σ.map abs).foldr max 0 ^ 2) ?_⟩
   refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
   rw [Real.norm_eq_abs, abs_pow]
-  have hfold : 0 ≤ (σ.map abs).foldr max 0 := by
-    induction σ with
-    | nil => exact le_refl 0
-    | cons a σs ih => exact le_trans (abs_nonneg a) (le_max_left _ _)
+  have hfold : 0 ≤ (σ.map abs).foldr max 0 := (abs_nonneg _).trans (abs_gsrSigmaN_le σ ts u)
   exact sq_le_sq' (by linarith [hfold, abs_nonneg (gsrShortKernelN σ ts κ t u)])
     (abs_gsrShortKernelN_le hκ σ ts t u hu.2)
 
@@ -721,8 +716,8 @@ noncomputable def gsrShortRateN (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {�
 private lemma gsrShortKernelNLp_integral_sq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) (t : ℝ≥0) :
     (∫ u in Set.Ioc (0 : ℝ) (t : ℝ), (gsrShortKernelNLp hκ.le σ ts t u) ^ 2 ∂volume)
-      = gsrShortRateVN κ (t : ℝ) 0 σ ts := by
-  exact (gsrShortKernelN_memLp hκ.le σ ts t).integral_sq_toLp.trans
+      = gsrShortRateVN κ (t : ℝ) 0 σ ts :=
+  (gsrShortKernelN_memLp hκ.le σ ts t).integral_sq_toLp.trans
     (gsrShortKernelN_integral_sq_eq hκ hspec t.coe_nonneg)
 
 /-- **The n-piece short rate is Gaussian**:
@@ -887,8 +882,8 @@ with forward price `F = P(0, T₁)/P(0, T₀)` and `s = B(T₁ − T₀)·sd(r_{
 (`vasicekBondB κ (T₁ − T₀)·√(gsrShortRateVN κ T₀ 0 σ ts)`); `P(0, T) = zeroCurve` are the bond
 prices of the model, whose closed form `gsrBondPriceN_eq` needs every breakpoint at or below the
 horizon in question — the put's `hhi` gives it at `T₁`, while a breakpoint in `(T₀, T₁]` leaves
-the `T₀` price in its conditional-expectation form. Then the bond
-`A(T₀, T₁)·exp(−B(T₁ − T₀) r_{T₀})` (`bondPrice_gsrN`) and `r_{T₀}` Gaussian under the
+the `T₀` price in its expectation form. The bond is
+`A(T₀, T₁)·exp(−B(T₁ − T₀) r_{T₀})` (`bondPrice_gsrN`) and `r_{T₀}` is Gaussian under the
 `T₀`-forward measure with variance `gsrShortRateVN κ T₀ 0 σ ts`
 (`gsrShortRateN_hasLaw_forwardMeasure`), so `value_bondPut_wiener` prices the put as a Black put.
 The measure is read as the pricing measure. -/
@@ -909,8 +904,8 @@ theorem value_bondPut_gsrN (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurabl
               (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) T₁
               / zeroCurve μ (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) T₀) k 0
             (vasicekBondB κ ((T₁ : ℝ) - T₀)
-              * Real.sqrt (gsrShortRateVN κ (T₀ : ℝ) 0 σ ts)) 1) := by
-  exact value_bondPut_wiener hB hBm (M := fun T ↦ vasicekIntegratedMean r₀ θ κ T)
+              * Real.sqrt (gsrShortRateVN κ (T₀ : ℝ) 0 σ ts)) 1) :=
+  value_bondPut_wiener hB hBm (M := fun T ↦ vasicekIntegratedMean r₀ θ κ T)
     (c := fun _ ↦ 1) (g := fun T ↦ gsrKernelNLp hκ σ ts T)
     (fun _ _ ↦ by simp [gsrIntegratedRateN]) hb
     (gsrShortRateVN_pos hκ hspec hσ (t := (T₀ : ℝ)) (NNReal.coe_pos.2 h0))

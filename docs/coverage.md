@@ -8372,13 +8372,16 @@ variance integrals as closed forms by induction over the breakpoints
 (`gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq`, each per-piece step the
 antiderivative computation, the bond-side base case `gsrKernel_integral_sq_Ioc_eq` at
 `σ₁ = σ₂`), the bond price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
-bond put (`value_bondPut_gsrN`). At one breakpoint the n-piece objects are proved equal to the
-two-piece ones of `GSRPiecewiseVol.lean` and `GSRBondPriceAt.lean` (`gsrBondVN_two`,
-`gsrShortRateVN_two`, `gsrIntegratedRateN_two`).
+bond put (`value_bondPut_gsrN`). At one breakpoint the n-piece volatility, kernels, variances,
+integrated rate and short rate are proved equal to the two-piece ones of `GSRPiecewiseVol.lean`
+and `GSRBondPriceAt.lean` (among them `gsrBondVN_two`, `gsrShortRateVN_two`,
+`gsrIntegratedRateN_two`); no such equality is stated for the bond-price coefficient.
 
 Not proved: the piecewise-κ model (mean reversion stays constant); the bond-side theorems
 assume every breakpoint at or below the horizon, while the short-rate closed form absorbs a
-breakpoint beyond the window through the `min` slide. The corpus counts
+breakpoint beyond the window through the `min` slide. `gsrShortRateN` and `gsrIntegratedRateN`
+are defined by their Wiener representations; that they solve the short-rate SDE, and the integral
+relation between them, are cited, not proved. The corpus counts
 move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
 
 ### Martingales import decoupling (2026-12-14)
