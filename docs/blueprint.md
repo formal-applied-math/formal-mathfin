@@ -181,6 +181,7 @@ graph TD
   jumpDiffusionDrivers["The drivers of a jump-diffusion"]:::proved
   matrixBracket["Local martingales with brackets of the rate $\sigma\sigma^\top$"]:::proved
   mertonDefaultProbability["Merton's default probability"]:::proved
+  noncentralChiSquared["The noncentral chi-squared law"]:::proved
   pricingFunctional["The pricing functional"]:::proved
   pricingMeasure["Pricing measure"]:::proved
   quadraticCovariation["Quadratic covariation"]:::proved
@@ -802,7 +803,6 @@ graph TD
     stochasticFubiniLevy["Stochastic Fubini for Itô–Lévy integrals"]:::frontier
   end
   subgraph frontier_probabilityLaws["⏳ frontier · Probability · Laws"]
-    noncentralChiSquared["The noncentral chi-squared law"]:::frontier
     goldieImplicitRenewal["The power tail of a perpetuity (Kesten-Goldie)"]:::frontier
     keyRenewalDensity["The key renewal theorem for a law with a density"]:::frontier
     subexponentialRandomSum["The tail of a random sum of subexponential variables"]:::frontier
@@ -926,6 +926,7 @@ graph TD
   poissonProcess --> jumpDiffusionDrivers
   localMartingale --> matrixBracket
   standardNormalCdf --> mertonDefaultProbability
+  compoundPoissonMgf --> noncentralChiSquared
   contractValue --> pricingFunctional
   market --> pricingFunctional
   market --> pricingMeasure
@@ -4525,6 +4526,7 @@ graph TD
 | `def:jump-diffusion-drivers` The drivers of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ajump-diffusion-drivers%22%20in%3Abody) |
 | `def:matrix-bracket` Local martingales with brackets of the rate $\sigma\sigma^\top$ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amatrix-bracket%22%20in%3Abody) |
 | `def:merton-default-probability` Merton's default probability | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amerton-default-probability%22%20in%3Abody) |
+| `def:noncentral-chi-squared` The noncentral chi-squared law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anoncentral-chi-squared%22%20in%3Abody) |
 | `def:pricing-functional` The pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apricing-functional%22%20in%3Abody) |
 | `def:pricing-measure` Pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apricing-measure%22%20in%3Abody) |
 | `def:quadratic-covariation` Quadratic covariation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aquadratic-covariation%22%20in%3Abody) |
@@ -5081,7 +5083,6 @@ graph TD
 | `def:hawkes-process` Hawkes processes: existence, uniqueness and mean intensity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ahawkes-process%22%20in%3Abody) |
 | `def:malliavin-derivative` The Malliavin derivative on Brownian paths | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amalliavin-derivative%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
-| `def:noncentral-chi-squared` The noncentral chi-squared law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anoncentral-chi-squared%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
 | `def:path-signature` Signature of a path of bounded variation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
 | `def:proportional-cost-market` Markets with proportional transaction costs and consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aproportional-cost-market%22%20in%3Abody) |
