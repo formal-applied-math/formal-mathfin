@@ -484,6 +484,17 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Geometric Brownian motion is the strong solution of its equation (2026-12-23)
+
+One `full` entry, `mf-bs-path-strong-solution` in `benchmarks/contracts.json`
+(`pathAssets_strong_solution` in `Models/BlackScholes/BlackScholesSDE`). For a Brownian motion `B`
+with continuous paths, a horizon `T` and any reals `S₀`, `r`, `σ`, the Black–Scholes path
+`S₀ exp((r − σ²/2)t + σB_t)` is a strong solution of `dX = rX dt + σX dB`, `X₀ = S₀`
+(`isLipschitzSDESolution_pathAssets`), and every strong solution is indistinguishable from it on
+`[0, T]`. The filtration is the natural one of `B`, and a solution is predictable and square
+integrable on `[0, T] × Ω`. The entry `mf-bs-path-solves-sde` stated only that the path solves the
+equation; its description now points to the uniqueness entry.
+
 ### Continuous local martingales given by their brackets (2026-12-23)
 
 Four `full` entries: `sc-levy-characterization-family`, `sc-brackets-iff-ito-integrals` and

@@ -1509,6 +1509,16 @@ attribute [blueprint "thm:self-financing-numeraire-invariance"
   (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`). -/)]
   MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff
 
+attribute [blueprint "thm:gbm-sde-solution"
+  (title := "Geometric Brownian motion is the solution of its equation")
+  (statement := /-- For a Brownian motion $B$ with continuous paths, its natural filtration, any
+  horizon $T$ and any reals $S_0$, $r$, $\sigma$, the path
+  $S_t = S_0\exp((r - \sigma^2/2)t + \sigma B_t)$ is a strong solution on $[0,T]$ of
+  $dX = rX\,dt + \sigma X\,dB$, $X_0 = S_0$, and every predictable solution that is square
+  integrable for $dt \otimes dP$ is indistinguishable from it on $[0,T]$, with no continuity
+  assumed of the competitor. -/)]
+  MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution
+
 attribute [blueprint "thm:bs-discounted-stock"
   (title := "Discounted Black–Scholes stock")
   (statement := /-- The finite-variation product rule for the Black–Scholes stock and the

@@ -14,7 +14,8 @@ public import MathFinLib.Pricing.ContinuousSelfFinancing
 
 The existing Black–Scholes market has Itô dynamics under its Brownian law. Its stock has drift
 `mS` and diffusion `σS`. The bank account has rate of change `r e^{rt}`. The stock equation
-follows from `pathAssets_solves_sde` and the square-integrability of the lognormal diffusion.
+is the integral equation of the strong solution (`isLipschitzSDESolution_pathAssets`), with the
+square-integrability of the lognormal diffusion.
 
 ## Main definitions
 
@@ -73,16 +74,11 @@ noncomputable def itoMarket (hW : IsPreBrownianReal W μ)
         (show Continuous fun t : ℝ≥0 ↦ r * Real.exp (r * t) by fun_prop).continuousOn
       stockVol_memLp := memLp_two_diffusion_pathAssets hW hWmeas hWcont T S_0 m σ
       asset_eq := by
-        have hv := memLp_two_diffusion_pathAssets hW hWmeas hWcont T S_0 m σ
-        have hI := ae_predItoIntegral_eq_itoContinuousMod hW T hWmeas hWcont
-          (isStronglyPredictable_diffusion_pathAssets hWmeas hWcont S_0 m σ)
-          (ae_of_all _ (continuousOn_diffusion_pathAssets hWcont S_0 m σ T))
-          (hv.toLp _) hv.coeFn_toLp
-        filter_upwards [pathAssets_solves_sde hW hWmeas hWcont T S_0 m σ, hI,
-          hW.eval_zero_ae_eq_zero] with ω hS hI h0 t ht
+        filter_upwards [(isLipschitzSDESolution_pathAssets hW hWmeas hWcont T S_0 m σ).equation,
+          hW.eval_zero_ae_eq_zero] with ω hS h0 t ht
         change pathAssets S_0 m σ W () t ω = pathAssets S_0 m σ W () 0 ω + _ + _
         have hinit : pathAssets S_0 m σ W () 0 ω = S_0 := by simp [pathAssets, h0]
-        rw [hS t ⟨zero_le, ht⟩, hI t ht, hinit]
+        rw [hS t ht, hinit]
         rfl
       numeraire_eq := ae_of_all _ fun ω t _ ↦ by
         change Real.exp (r * t) = Real.exp (r * (0 : ℝ≥0)) + _
