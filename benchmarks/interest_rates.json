@@ -2401,7 +2401,12 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The pointwise equation is for a point start, where the density is an explicit Gaussian. From an initial law only the weak equation is proved. The mixture p_t is a definition here: that it is the law of a solution of the stochastic differential equation from μ is not proved, and neither is uniqueness for the forward equation. The first moment is needed because Lf can grow linearly. σ = 0, κ ≤ 0 and t = 0 are excluded."
+        "formalization_scope": "The pointwise equation is for a point start, where the density is an explicit Gaussian. From an initial law only the weak equation is proved. The mixture p_t is a definition here: that it is the law of a solution of the stochastic differential equation from μ is not proved, and neither is uniqueness for the forward equation. The first moment is needed because Lf can grow linearly. σ = 0, κ ≤ 0 and t = 0 are excluded.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction, following Bagaria, §3.3."
+        }
       }
     },
     {

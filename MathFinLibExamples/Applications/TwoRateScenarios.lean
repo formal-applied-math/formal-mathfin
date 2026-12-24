@@ -17,9 +17,9 @@ the law through the pairing of its density `p_t` with `sin`, one of the waves in
 expanded.
 
 The pairing has a closed form (`integral_sin_mul_density`). Its rate of change is, by the weak
-forward equation, the pairing of `p_t` with the generator `-y cos y - 2 sin y`. That integrand is
-unbounded, and the integral is found here without computing it: it is the derivative of the closed
-form (`integral_generator_sin_mul_density`).
+forward equation, the pairing of `p_t` with the generator `-y cos y - 2 sin y`. That function is
+unbounded, and its integral against `p_t` is found here without computing it: it is the derivative
+of the closed form (`integral_generator_sin_mul_density`).
 
 **Source of inputs.** The numbers are illustrative.
 
@@ -92,7 +92,7 @@ theorem integral_sin_mul_density {t : ℝ} (ht : 0 < t) :
     (integrable_dirac (by finiteness)), integral_dirac, integral_dirac, ouSemigroup_sin ht,
     ouSemigroup_sin ht, mul_one, mul_add]
 
-/-- **The pairing with the generator**, whose integrand is unbounded, read off the closed form by
+/-- **The pairing with the generator of `sin`**, an unbounded function, read off the closed form by
 the weak forward equation. -/
 theorem integral_generator_sin_mul_density {t : ℝ} (ht : 0 < t) :
     ∫ y, (-(y * Real.cos y) - 2 * Real.sin y) * ouMarginalDensity (-2) 1 scenarios t y
