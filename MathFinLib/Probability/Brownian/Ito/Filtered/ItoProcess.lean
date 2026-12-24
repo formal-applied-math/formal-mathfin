@@ -27,16 +27,16 @@ it serves.
   every path the drift is integrable and the noise is square integrable on `(0, T]`.
 * `ItoProc` has a drift with continuous paths, not necessarily predictable, and a noise with
   continuous adapted paths that is square integrable in time and probability.
-* `IsItoProcessUntil` has predictable coefficients, continuous adapted paths of `X`, and the equation
-  up to a random time.
+* `IsItoProcessUntil` has predictable coefficients, continuous adapted paths of `X`, and the
+  equation up to a random time.
 * `IsItoProcess` has an adapted drift and predictable noise of finite mean energy, and the equation
   almost surely at each time.
 
 The last section proves that each of the other three gives the first, the second when its drift is
 predictable, the third when the equation holds up to `T`, and the last when its drift has a
-predictable version, its paths are continuous and its start is known at time zero. It also proves that
-a process with an Itô differential is a continuous semimartingale: its martingale part is the sum of
-the Itô integrals and its part of finite variation is the integral of the drift.
+predictable version, its paths are continuous and its start is known at time zero. It also proves
+that a process with an Itô differential is a continuous semimartingale: its martingale part is the
+sum of the Itô integrals and its part of finite variation is the integral of the drift.
 
 ## Main definitions
 

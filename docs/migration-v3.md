@@ -164,21 +164,32 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 ### One stochastic calculus
 
 The Itô integral against Brownian motion is proved to be the integral against a semimartingale, and
-an Itô process has one definition. Stopped integrals use the stochastic intervals of BrownianMotion,
-and every Itô formula with a time argument uses one class of functions. All names below are relative
-to `MathFinLib.FilteredIto` unless they are written in full.
+each notion of an Itô process has an Itô differential (`HasItoDifferential`), which makes it a
+semimartingale. Stopped integrals use the stochastic intervals of BrownianMotion. Itô's formula with a
+time argument uses the class `HasC12On` for processes driven by Brownian motion. The formula along one
+path and the formula with jumps keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate
+the two. All names below are relative to `MathFinLib.FilteredIto` unless they are written in full.
 
 | Earlier API | Current API |
 |---|---|
 | `CommonIto.ItoProcFrom` and its lemmas `initial_ae`, `lift`, `restrict`, `ofCoefficients` | `CommonIto.ItoProc`, whose start is now a random variable. A real start `x` is the constant `fun _ ↦ x`. |
 | `CommonIto.ito_formula_from`, `ito_formula_all_from`, `ito_formula_at_from`, `ito_formula_localised_from`, `ito_formula_random_time_from`, `ito_formula_stopped_from` | The same names without `_from`. |
 | `CommonIto.ae_eq_localState_of_itoProcFrom`, `IsLipschitzSDESolution.itoProcFrom` | `CommonIto.ae_eq_localState_of_itoProc`, `IsLipschitzSDESolution.itoProc` |
-| `CommonIto.HasC12On` | `MathFinLib.HasC12On` in `Probability.Analysis.PartialDerivatives`. The time derivative is asked on the interior of the set. `IsC12On.hasC12On` and `HasC12On.isC12On` relate it to the class of the pathwise formula. |
+| `CommonIto.ItoProc.toFrom` | Removed. There is one structure. |
+| `CommonIto.HasC12On` | `MathFinLib.HasC12On` in `Probability.Analysis.PartialDerivatives`. The time derivative is asked on the interior of the set. |
+| `ito_formula_localState_c12`, `exists_isLocalMartingale_of_localState_time_drift_eq_zero`, `exists_isLocalMartingale_discounted_of_pde`, `exists_martingale_discounted_of_pde`, `integral_discounted_eq_of_pde`, `IsHestonState.exists_isLocalMartingale_discounted`, `IsHestonState.integral_discounted_eq` | Same names. The hypotheses on the derivatives are one hypothesis `HasC12On u u_t u_x u_xx s`. |
+| `CommonIto.ito_formula_stochasticIntegral` | Same name, with a random start. |
+| `MathFinLib.HasItoDifferential.continuousOn` | `MathFinLib.HasItoDifferential.ae_continuousOn` |
+| `CommonIto.measurable_exit` | `CommonStopping.measurable_apply_exitCap` |
 | `MathFinLib.contDiff_two_of_hasLineDerivAt` | `MathFinLib.contDiffOn_two_of_hasLineDerivAt`, on an open set |
 | `CommonStopping.stochInterval τ`, `measurableSet_stochInterval` | `stochIcc 0 τ` of BrownianMotion, `MathFinLib.measurableSet_stochIcc_zero` |
 | `beforeStop τ`, `measurableSet_beforeStop` | `stochIoc 0 τ` of BrownianMotion, `MathFinLib.measurableSet_stochIoc_zero` |
 | `(beforeStop τ).indicator H`, `beforeStop_indicator_apply` | `MathFinLib.cutIoc τ H`, `MathFinLib.cutIoc_coe_apply` |
 | `driftPath_beforeStop`, `norm_sq_indicator_beforeStop`, `memLp_indicator_beforeStop`, `LocalIto.PathwiseSquareIntegrable.indicator_beforeStop` | `driftPath_cutIoc`, `norm_sq_cutIoc`, `memLp_cutIoc`, `LocalIto.PathwiseSquareIntegrable.cut` |
+| `CommonStopping.stochInterval_eq_iInter` | Removed. `stochIcc` is predictable by `MathFinLib.measurableSet_stochIcc_zero`. |
+| `CommonIto.exists_isStop_abs_le` | `CommonStopping.exists_isStop_norm_le`, for a process with values in a normed space |
+| `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for every predictable integrand that is square integrable along almost every path. |
+| `MathFinLib.monotone_setIntegral_Ioc`, `MathFinLib.locallyBoundedVariationOn_driftPath_comp` | Same names, for a rate that is integrable on each interval `(0, τ t]`, with a monotone clock `τ`. |
 
 ### One exit time
 
@@ -189,12 +200,28 @@ in the first three rows below were in `BlackScholes.AmericanPut.Stopping`.
 | Earlier API | Current API |
 |---|---|
 | `firstContactTime Z T`, `firstContactRule` | `exitCap T Z {0}ᶜ`, and `exitRule` for the set `{0}ᶜ`. `firstContactTime_mem` is `notMem_exitCap`, and `firstContactTime_pos_before` is `mem_of_lt_exitCap`. `Z` may be negative. |
-| `rectangleExitRule`, `rectangleMargin` and their lemmas | `exitRule` for the ball of radius `R` around `x`, with the horizon `δ`; `exitCap_pos`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases` |
-| `localizationMargin` and its lemmas | `interiorSet`. `interiorRule` is the exit from it. |
+| `firstContactTime_le_iff`, `measurable_zero_hit` | Removed. `exitRule` contains that the exit is a stopping time. |
+| `rectangleExitRule`, `rectangleMargin` and their lemmas (`rectangleExitRule_before`, `_pos`, `_spatial_bound`, `_boundary`, and `rectangleMargin_continuous`, `_adapted`, `_nonneg`, `_terminal`) | `exitRule` for the ball of radius `R` around `x`, with the horizon `δ`; `exitCap_pos`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases` |
+| `localizationMargin` and its lemmas (`localizationMargin_continuous`, `_adapted`, `_nonneg`, `_terminal`) | `interiorSet`. `interiorRule` is the exit from it. `interiorRule_le_contact`, `interiorRule_eventually_after` and `interiorRule_tendsto_contact` compare it with `exitCap T Z {0}ᶜ`. |
 | `classicalContactRule r q σ hp hadapt hpaths hK hS T` | `classicalContactRule K r q σ S hp hadapt hpaths T` |
 | `brownianClassicalContactRule hp hK hS T` | `brownianClassicalContactRule K S hp T` |
-| `FilteredIto.CommonIto.exitCap` and its lemmas | The same names in `MathFinLib`, in `Probability.Brownian.ExitTime` |
-| `FilteredIto.CommonOptional.exitTime` and its lemmas | `FilteredIto.CommonOptional.ratExitTime`: the infimum over rational dates, for a path that is continuous almost surely |
+| `FilteredIto.CommonIto.exitCap` and its lemmas | The same names in `MathFinLib`, in `Probability.Brownian.ExitTime`. That the exit is a stopping time of the filtered calculus is `FilteredIto.CommonStopping.isStop_exitCap`. |
+| `FilteredIto.CommonOptional.exitTime` and its lemmas (`exitTime_le_of_mem`, `exitTime_lt_iff`, `exitTime_eq_of_lt`, `le_of_le_exitTime`, `isOptional_exitTime`, `eventually_exitTime_eq`) | `FilteredIto.CommonOptional.ratExitTime`: the infimum over rational dates, for a path that is continuous almost surely. The lemmas have `ratExitTime` for `exitTime` in their names. |
+| `MathFinLib.exitTime_monotone` | `MathFinLib.exitTime_mono`, with the path as an explicit argument |
+| `MathFinLib.exists_rat_time_below` | Removed, no use was left. |
+
+A continuous path reaches a closed set at the hitting time. This was proved for three kinds of index
+and value, and is in `Probability.Martingales.ContinuousExit` once, for hitting times that start at
+any time `n`.
+
+| Earlier API | Current API |
+|---|---|
+| `hittingAfter_bot_le_iff_of_continuous` | `hittingAfter_le_iff_of_isClosed`, with the start `⊥`. It gives a time in `[⊥, t]`. |
+| `hittingAfter_bot_mem_of_le_of_continuous`, `hittingAfter_mem_of_le_of_continuous` | `hittingAfter_untopA_mem_of_isClosed`, for a finite hitting time |
+| `hittingAfter_le_iff_forall_infDist_lt`, `measurableSet_forall_infDist_lt` | `exists_measurableSet_iff_exists_mem_of_isClosed` |
+| `reachSet`, `mem_reachSet_iff`, `measurableSet_reachSet` | `exists_measurableSet_iff_exists_mem_of_isClosed`, for the closed set `[b, ∞)` |
+| `exists_max_norm` | Removed. `IsCompact.exists_isMaxOn` of Mathlib gives it. |
+| `StronglyAdapted.isStoppingTime_hittingAfter_norm`, `StronglyAdapted.isLocalizingSequence_hittingAfter_norm` | Same names, with the start of the hitting time as the last argument before the measure |
 
 ### Coherent risk on bounded losses
 
