@@ -74,21 +74,32 @@ the [bibliography](references.bib) credits the mathematical sources.
   tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
   measures with the least penalty, superhedging and the optional decomposition in discrete time on
   any probability space, the stochastic integral of semimartingales with jumps with its covariation,
-  Itô's formula and the stochastic exponential, Itô's formula for predictable coefficients with the
-  change of numéraire for self-financing holdings, the verification theorem for the
-  Hamilton–Jacobi–Bellman equation with Merton's portfolio problem, the early-exercise premium of
-  the American put with the integral equation of its boundary, the equilibrium of Kyle's model with
-  several auctions, the Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times
-  with a random intensity and the Cox–Ingersoll–Ross bond price as an expectation, Doob's
-  representation of continuous local martingales with Lévy's characterization of a Brownian family,
-  Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the Markov
-  property of Lipschitz stochastic equations, the exponential ruin bound for any surplus, the
-  Carr–Madan call price, integration by parts for an Itô process and a path of finite variation,
-  measurable selection from analytic sets with one step of a robust dynamic programme, laws of least
-  relative entropy under moment constraints, the optimal dividend problem of several insurers with a
-  free boundary on which waiting is the only optimal control, and Lean proofs of uniqueness for the Zakai equation
-  with a singular control, of one Snell envelope for a nondominated family of laws, and of
-  Schrödinger potentials for the joint calibration to SPX and VIX (the first public written accounts
-  of these three are Zhouding Liu's).
+  Itô's formula and the stochastic exponential, the vector stochastic integral of integrands that
+  are not locally bounded with the theorems of Émery, Mémin, and Bichteler and Dellacherie,
+  predictable compensators, projections and brackets, the theorem of Girsanov and Meyer, the
+  decomposition of Galtchouk, Kunita and Watanabe, stochastic differential equations driven by
+  semimartingales with their stability, the fundamental theorem of Delbaen and Schachermayer for
+  prices with jumps of any size with its superhedging duality, the optional decomposition and the
+  second fundamental theorem through stochastic integrals for the same prices, utility maximisation
+  by duality in incomplete markets (Kramkov and Schachermayer) and its robust version (Schied and
+  Wu), exponential hedging by duality with relative entropy and the local martingale law of least
+  entropy, Lipschitz backward stochastic differential equations with their comparison theorem and
+  stochastic differential utility, backward equations of quadratic growth with exponential utility
+  under trading constraints, Itô's formula for predictable coefficients with the change of numéraire
+  for self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation
+  with Merton's portfolio problem, the early-exercise premium of the American put with the integral
+  equation of its boundary, the equilibrium of Kyle's model with several auctions, the
+  Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times with a random intensity
+  and the Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
+  martingales with Lévy's characterization of a Brownian family, Lipschitz stochastic equations on a
+  filtered space, the Yamada–Watanabe theorem, the Markov property of Lipschitz stochastic
+  equations, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
+  parts for an Itô process and a path of finite variation, measurable selection from analytic sets
+  with one step of a robust dynamic programme, laws of least relative entropy under moment
+  constraints, the optimal dividend problem of several insurers with a free boundary on which
+  waiting is the only optimal control, and Lean proofs of uniqueness for the Zakai equation with a
+  singular control, of one Snell envelope for a nondominated family of laws, and of Schrödinger
+  potentials for the joint calibration to SPX and VIX (the first public written accounts of these
+  three are Zhouding Liu's).
 
 Each module's header names its authors.

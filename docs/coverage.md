@@ -484,6 +484,421 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Backward stochastic differential equations and recursive utility (2026-12-24)
+
+Three `full` entries: `sc-bsde-lipschitz` and `sc-bsde-comparison` in
+benchmarks/stochastic_calculus.json, `mf-stochastic-differential-utility` in
+benchmarks/portfolio_and_performance.json. Modules `ItoExpectation`, `BackwardEquation` and
+`BackwardComparison` in `Probability/Brownian/SDE`, and
+`Choice/Utility/StochasticDifferentialUtility`.
+
+- A backward equation with a square-integrable terminal value and a Lipschitz driver has exactly one
+  square-integrable solution on the Brownian filtration with the null sets
+  (`MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration`). `Y` may be a vector.
+  The filtration enters through its null sets and the predictable representation property only.
+- For scalar equations a larger terminal value and a larger driver give a larger solution, on every
+  filtration for which the noise is a Brownian family with continuous paths
+  (`MathFinLib.FilteredIto.IsScalarBSDESolution.ae_le`). Only one driver has to be Lipschitz. If
+  both are Lipschitz drivers (`IsLipschitzDriver`) and both terminal values are square integrable,
+  then on the event `{Y_t = Y'_t}` the solutions agree on `[t, T]`, the terminal values agree, and
+  `Z = Z'` and `f = f'` along `(Y', Z')` almost everywhere on `(t, T]`
+  (`IsScalarBSDESolution.ae_eq_of_eq`).
+- The utility process of Duffie and Epstein for a Lipschitz aggregator is the solution of such an
+  equation. It exists, is unique, increases with consumption if the aggregator does, and is concave
+  if the aggregator is, when the aggregator is a Lipschitz driver along each consumption rate
+  involved (`MathFinLib.IsStochasticDifferentialUtility`).
+
+The Lipschitz condition holds at every outcome, where the sources ask it almost everywhere. Not
+proved: the Epstein–Zin aggregator, infinite horizons, equations with reflection, and the link with
+partial differential equations for Markovian data. Drivers with quadratic growth are in the next
+section.
+
+The example [TwoInterestRates](../MathFinLibExamples/Applications/TwoInterestRates.lean) uses
+existence and comparison for the cost of a hedge when borrowing costs more than lending earns.
+
+### Backward equations with quadratic growth and trading constraints (2026-12-24)
+
+Five `full` entries: `sc-kazamaki-bmo`, `sc-bmo-exponential-moments` and `sc-bsde-quadratic` in
+benchmarks/stochastic_calculus.json, `mf-exponential-utility-constraints` and
+`mf-merton-exponential-constraints` in benchmarks/portfolio_and_performance.json. Modules `ClassD`
+and `BMOMartingale` in `Probability/Martingales`, `QuadraticEstimates`, `QuadraticComparison`,
+`QuadraticBackwardEquation` and `ItoSubmartingale` in `Probability/Brownian/SDE`, and
+`Choice/Utility/ConstrainedExponentialUtility`.
+
+- If the bracket of a continuous local martingale `M` that is still to come has a bounded
+  conditional mean on `[0, T]`, `exp (M - ⟨M⟩/2)` is a martingale there, and its values at the
+  stopping times are uniformly integrable
+  (`MathFinLib.IsLocalBracket.martingale_exp_of_condMeanLE`).
+- Let `A` be a continuous increasing process, and let `A_T - A_t` have a conditional mean of at most
+  `K` for all `t ≤ T`. Then its `n`-th power has a conditional mean of at most `n! Kⁿ`, and
+  `exp (l (A_T - A_t))` one of at most `1/(1 - l K)` for `0 ≤ l < 1/K`
+  (`MathFinLib.condMeanLE_pow`, `MathFinLib.condMeanLE_exp`).
+- A scalar backward equation with a bounded terminal value and a driver that is Lipschitz in `y` and
+  locally Lipschitz in `z`, with a constant that grows linearly in `z`, has exactly one solution with
+  a bounded `Y` on the Brownian filtration with the null sets
+  (`MathFinLib.FilteredIto.IsQuadraticDriver.exists_unique_isScalarBSDESolution_jointNatFiltration`).
+  Bounded solutions increase with the data, on every filtration for which the noise is a Brownian
+  family with continuous paths.
+- An investor with exponential utility holds amounts in a closed set, convex or not, and owes a
+  bounded payment. The largest expected utility is that of the wealth minus the starting value of
+  such an equation, and the optimal strategies are the projections named by Hu, Imkeller and Müller
+  (`MathFinLib.IsEllipticMarket.exists_isGreatest_integral_caraUtility`). The strategies need no
+  moment of the exposure, and every bounded predictable one is admissible. Without a payment and
+  with deterministic coefficients the value is explicit.
+
+Not proved: Kazamaki's theorem on an infinite horizon, the reverse Hölder inequality, drivers which
+are only continuous in `z` (Kobylanski's existence theorem), unbounded terminal values, and power or
+logarithmic utility under constraints.
+
+The example [ShortSaleBan](../MathFinLibExamples/Applications/ShortSaleBan.lean) computes what a ban
+on short sales and a cap on a position cost, names the best amounts, and shows that the ban does not
+lower the seller's price of a claim if the stock has a nonnegative drift.
+
+### Utility maximisation by duality in incomplete markets (2026-12-24)
+
+Six `full` entries: `mf-inada-conjugate`, `mf-abstract-utility-duality`, `mf-kramkov-schachermayer`
+and `mf-robust-utility-duality` in benchmarks/portfolio_and_performance.json, `mf-bipolar-l0` in
+benchmarks/stochastic_foundations.json, `mf-superhedging-polar` in benchmarks/no_arbitrage.json.
+Modules `Choice/Utility/InadaUtility`, `UtilityDuality`, `UtilityDualityOptimisers`,
+`MarketUtilityDuality`, `RobustUtilityDuality`, `RobustUtilityMinimax` and `RobustMarketUtility`,
+`Pricing/FTAP/SuperhedgingPolar`, `Probability/Analysis/BipolarL0`.
+
+- The bipolar theorem of Brannath and Schachermayer holds for σ-finite measures
+  (`MathFinLib.isLeast_polarL0_polarL0`). The space splits into a part where the set is bounded in
+  measure and a part where it is hereditarily unbounded.
+- A set of gains and a set of laws with superhedging duality for nonnegative claims are a
+  superhedging pair (`MathFinLib.IsSuperhedgingPair`). Three markets are cases: finitely many dates,
+  continuous prices with localized gains, and locally bounded prices with jumps. Utility duality is
+  proved once, for any such pair.
+- For a dual pair of sets and an Inada utility the two values are conjugate. If the primal value is
+  finite at one positive wealth, it is finite and continuously differentiable at all, and a finite
+  dual value has a unique optimiser. If the dual value is finite everywhere, both optimisers exist
+  and are unique, and the optimal wealth is `I(y h)` for the dual optimiser `h`
+  (`MathFinLib.IsUtilityDualPair.exists_optimisers`). Asymptotic elasticity below one is used only
+  to show that the dual value is finite.
+- The dual set is the smallest convex, solid and closed set which contains the densities of the
+  local martingale laws.
+- For a convex set of priors with densities closed in probability, one of which is equivalent to the
+  reference measure, a least favourable prior exists: the robust value is the ordinary value under
+  it (`MathFinLib.IsPriorSet.exists_robustUtilityValue_eq`). For any dual pair of sets the robust
+  value and the infimum of the dual values over all priors are conjugate, with no finiteness assumed
+  (`MathFinLib.IsPriorSet.robustDualValue_eq_iSup`,
+  `MathFinLib.IsPriorSet.robustUtilityValue_eq_iInf`). For the markets above, if the value under one
+  prior equivalent to the reference measure is finite somewhere, the robust value `u` is finite and
+  `u(x) = inf (v(y) + x y)` for the infimum `v` of the dual values over the equivalent priors, and
+  `v(y) = sup (u(x) - x y)` where `v(y)` is finite, so everywhere if the asymptotic elasticity is
+  below one (`MathFinLib.robust_duality_localizedGains`). The assumptions of Schied and Wu on the
+  priors are the same (`MathFinLib.isPriorSet_iff`).
+
+Not proved, from the paper of Schied and Wu: `v(y) = sup (u(x) - x y)` where `v(y)` is infinite,
+that some wealth attains the robust value and its description by the dual optimiser, the uniqueness
+of the dual optimiser, and the derivatives of the two value functions with their limits. Not proved,
+from the theorems of Kramkov and Schachermayer: that the dual set consists of the final values of
+supermartingale deflators, the dual optimiser as a process and the martingale property of its
+product with the optimal wealth, the dual value as an infimum over the densities themselves, and the
+bound for the asymptotic elasticity of the primal value. Of the utilities on the whole line only the
+exponential one is covered, also with a claim to pay (see the section on exponential hedging).
+Consumption is not covered.
+
+The [market comparison](../MathFinLibExamples/Applications/MarketComparison.lean) and the [growth
+benchmark](../MathFinLibExamples/Applications/GrowthBenchmark.lean) use the bipolar theorem and the
+utility duality. [TwoModels](../MathFinLibExamples/Applications/TwoModels.lean) uses the robust one.
+
+### Exponential hedging and relative entropy (2026-12-24)
+
+Six `full` entries: `mf-exponential-entropy-duality`, `mf-exponential-seller-price-entropy` and
+`mf-seller-price-superhedging-limit` in benchmarks/risk_measures.json,
+`mf-minimal-entropy-martingale-measure` in benchmarks/no_arbitrage.json,
+`sc-martingale-integrals-closed` in benchmarks/stochastic_calculus.json and
+`mf-entropy-projection-log-density` in benchmarks/stochastic_foundations.json. Modules
+`Probability/Laws/Entropy/LogDensityClosure`,
+`Probability/Martingales/Semimartingale/MartingaleGains`,
+`Pricing/FTAP/Continuous/MinimalEntropyMeasure` and `Risk/ExponentialEntropyDuality`.
+
+- For finitely many locally bounded prices, jumps included, with an equivalent local martingale law
+  of finite entropy, exactly one local martingale law has the least entropy. Its density is
+  proportional to the exponential of a gain from trade
+  (`MathFinLib.isMinEntropy_finiteEntropyMartingaleLaws_iff`).
+- The least `E[exp (γ (H - k))]` over the gains `k` which are martingales under all local martingale
+  laws of finite entropy is `exp v`, where `v` is the greatest value of `γ E_Q[H] - H(Q|P)` over
+  these laws (`MathFinLib.exists_isLeast_isGreatest_exponentialHedge`). Both are attained, each by
+  one optimizer. The claim needs exponential moments of an order above `γ` and of some negative
+  order. Bounded gains and admissible gains have the same infimum.
+- The seller's indifference price is the greatest value of `E_Q[H] - H(Q|Q₀)/γ`, with `Q₀` the law
+  of least entropy. It grows with `γ`. For a claim with exponential moments of both signs under `P`
+  and `Q₀` it tends to `E_{Q₀}[H]` for `γ → 0`. For continuous prices and bounded claims it tends to
+  the superhedging price for `γ → ∞`.
+
+Not proved: the duality at later times, prices which are not locally bounded, and, for prices with
+jumps, that the limit for `γ → ∞` is the superhedging price. This would follow from the density of
+the laws of finite entropy (Kabanov and Stricker 2001). There is no criterion for the hypothesis
+that a law of finite entropy exists.
+
+In the example [UnlistedClaim](../MathFinLibExamples/Applications/UnlistedClaim.lean) a payment
+depends on an unlisted company and is hedged with a listed share which jumps on news. The news is
+priced with the quoted probability, the rest with the seller's certainty equivalent.
+
+### Fundamental theorems and superhedging through stochastic integrals (2026-12-24)
+
+Seven `full` entries in benchmarks/no_arbitrage.json: `mf-ansel-stricker`,
+`mf-admissible-claims-fatou-closed`, `mf-wealth-processes-emery-convergence`,
+`mf-delbaen-schachermayer`, `mf-jump-superhedging`, `mf-optional-decomposition-continuous`,
+`mf-second-ftap-integral`. New modules in `Pricing/FTAP/Continuous`: `GeneralGains`, `FatouClosed`,
+`WealthClosed`, `DelbaenSchachermayer`, `JumpSuperhedging`, `OptionalDecomposition`,
+`IntegralCompleteness`; in `Probability/Martingales/Semimartingale`: `SigmaMartingale`,
+`WealthProcesses`.
+
+- Strategies are predictable vectors integrable against the price vector, with a gain bounded below.
+  For finitely many prices which are integrators and locally bounded, jumps included, there is an
+  equivalent local martingale law if and only if there is no free lunch with vanishing risk
+  (`MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk`). Without local
+  boundedness the laws are those under which every admissible gain has a mean of at most zero.
+- The superhedgeable claims are Fatou closed (`MathFinLib.isFatouClosed_admissibleGains`). Wealth
+  processes whose final values approach a maximal one converge in the semimartingale topology. This
+  convergence is due to Cuchiero and Teichmann (Theorem 3.3), who refer to Delbaen and Schachermayer
+  for the step from final values to uniform convergence. The proof here switches between two wealth
+  processes at finitely many dates.
+- A claim bounded below is superhedged from the capital `a` if and only if its mean is at most `a`
+  under every equivalent local martingale law (`MathFinLib.exists_le_add_admissibleGain_iff`). If
+  some capital is enough, there is a least one, also without local boundedness
+  (`MathFinLib.exists_isLeast_superhedge_admissibleGains`).
+- For continuous prices that are integrators the notion of a free lunch with vanishing risk is the
+  one of the earlier theorems with localized gains, and prices without such a free lunch in the
+  earlier sense are integrators. For continuous prices a bounded replicating gain is one vector
+  stochastic integral, and a process bounded below which is a supermartingale under all local
+  pricing laws has an optional decomposition
+  (`MathFinLib.Market.forall_supermartingale_iff_exists_optionalDecomposition`). Its increasing
+  process is adapted; that it is predictable is not claimed.
+
+Not proved: that prices without such free lunches for simple strategies are semimartingales, and the
+optional decomposition for infinitely many continuous prices. The second theorem and the optional
+decomposition for prices with jumps are in a section below.
+
+Worked examples: [CheapestSuperhedge](../MathFinLibExamples/Applications/CheapestSuperhedge.lean),
+[CoveredCallFinancing](../MathFinLibExamples/Applications/CoveredCallFinancing.lean),
+[CreditLineTarget](../MathFinLibExamples/Applications/CreditLineTarget.lean),
+[QuotedClaim](../MathFinLibExamples/Applications/QuotedClaim.lean) and
+[SameTargetSameWealth](../MathFinLibExamples/Applications/SameTargetSameWealth.lean).
+
+
+### Predictable projections and brackets; the Galtchouk–Kunita–Watanabe decomposition (2026-12-24)
+
+Six `full` entries: `sc-predictable-section`, `sc-predictable-projection`,
+`sc-predictable-projection-local-martingale`, `sc-predictable-bracket` and
+`sc-galtchouk-kunita-watanabe` in benchmarks/stochastic_calculus.json,
+`mf-variance-optimal-hedge-jumps` in benchmarks/no_arbitrage.json. New modules:
+`PredictableSection`, `PredictableProjection`, `PredictableBracket`, `PredictableBracketIntegral`
+and `KunitaWatanabe` in `Probability/Martingales/Semimartingale`, `QuadraticHedge` in
+`Pricing/FTAP/Continuous`. The theorems are classical. The measure is finite (a probability measure
+for the hedge) and the filtration satisfies the usual conditions.
+
+- A predictable set contains the graph of a predictable time up to a small probability of its
+  projection (`MathFinLib.exists_isPredictableTime_section`), so predictable processes are
+  determined by their values at predictable times.
+- Every measurable process with values in `[0, ∞]` has a predictable projection
+  (`MathFinLib.exists_isPredictableLProjection`). A real process has a projection with finite values
+  if and only if the projection of its absolute value is finite. The projection of a local
+  martingale is the process of its left limits.
+- A local martingale `M` with jumps has a predictable bracket `⟨M⟩` if and only if it is locally
+  square integrable (`MathFinLib.exists_isPredictableBracket_self_iff`); it is the compensator of
+  `[M, M]`. The initial value need not be square integrable, because the bracket compensates
+  `M² - M₀²`. If `M` is continuous, `⟨M, N⟩` exists for every local martingale `N` and is `[M, N]`
+  (`MathFinLib.exists_isPredictableBracket_covariation_ae_eq`). A predictable `K` has a locally square-integrable integral against `M` if and only if
+  `∫ K² d⟨M⟩` is finite on bounded intervals, and `E(∫K dM)² = E∫K² d⟨M⟩` if the integral is a
+  martingale. The inequality of Kunita and Watanabe holds for both brackets.
+- A square-integrable martingale is its initial value plus an integral against finitely many locally
+  square-integrable local martingales plus an orthogonal martingale, and the two parts are unique
+  (`MathFinLib.exists_isKunitaWatanabeDecomposition`).
+- When prices jump and are local martingales, the hedge with the smallest mean square error exists
+  and is unique as a gain (`MathFinLib.exists_forall_isVarianceOptimal_iff`). For one price it holds
+  `d⟨V, S⟩ / d⟨S⟩` shares.
+
+Not proved: the optional projection, agreement with `predQuadVariation` of BrownianMotion, risk
+minimisation at each time, local risk minimisation for prices with a drift, and that the gains of
+`BrownianHedge` are square-integrable gains in the sense of `QuadraticHedge`.
+
+Worked example: [JumpRiskHedge](../MathFinLibExamples/Applications/JumpRiskHedge.lean).
+
+### Change of measure for processes with jumps (2026-12-24)
+
+Five `full` entries: `sc-density-process` and `sc-girsanov-meyer` in
+benchmarks/stochastic_calculus.json, `gir-market-price-of-risk-jumps` and
+`gir-brownian-density-process` in benchmarks/girsanov_finance.json and
+`mf-jump-diffusion-pricing-measures` in benchmarks/jumps_and_variance_swaps.json. Modules `DensityProcess`, `OptionalIntegral`,
+`GirsanovMeyer` and `PredictableDensity` in `Probability/Martingales/Semimartingale`,
+`Probability/Brownian/Girsanov/GirsanovDensityProcess`, `Pricing/MarketPriceOfRisk` and
+`Models/Jumps/JumpDiffusionMeasureChange`. The theorems are classical. The measures are finite and
+the filtration satisfies the usual conditions; for the jump-diffusion completeness is enough.
+
+- The density process `Z` of `Q ≪ P` exists and is unique, and an adapted càdlàg `X` is a local
+  martingale for an equivalent `Q` if and only if `X Z` is one for `P`
+  (`MathFinLib.exists_isDensityProcess`, `MathFinLib.IsDensityProcess.isLocalMartingale_iff`).
+- The theorem of Girsanov and Meyer: `M − ∫ Z⁻¹ d[M, Z]` is a local martingale for an equivalent
+  `Q`. For `Q ≪ P` there is a correction `C` for a jump of `Z` to zero, in the form of Lenglart:
+  every adapted càdlàg process equal to `M − ∫ Z⁻¹ d[M, Z] + C` for `Q`-almost every path is a local
+  martingale for `Q` (`MathFinLib.IsDensityProcess.isLocalMartingale_of_ae_eq_sub_integral_add`),
+  and the process itself is one if `1/Z` is bounded on bounded time intervals along `P`-almost every
+  path (`MathFinLib.IsDensityProcess.isLocalMartingale_sub_integral_inv_add`).
+- For `Z = Z₀ ℰ(L)` the drift of a special semimartingale changes by the compensator of `[M, L]`, if
+  there is one (`MathFinLib.IsDensityProcess.isCanonicalDecomposition_of_isCompensator`). For a
+  Brownian motion this is Girsanov's theorem, for a filtration under the usual conditions and a
+  locally bounded predictable drift. That the density has a mean of at least one is a hypothesis
+  there (`MathFinLib.isFilteredPreBrownian_withDensity_contDoleansExp`). The library's version under
+  Novikov's condition has the natural filtration of the Brownian motion and proves the mean; neither
+  theorem contains the other.
+- A price is a local martingale for `Q` exactly if its drift is `−⟨M, L⟩`
+  (`MathFinLib.IsDensityProcess.isLocalMartingale_iff_ae_eq_neg`). A continuous price with an
+  equivalent local martingale measure has a predictable market price of risk `H` with
+  `A = ∫ H d[M, M]` and `∫₀ᵀ H² d[M, M] < ∞`
+  (`MathFinLib.exists_eq_integral_of_isLocalMartingale_of_continuous`). The density process of a
+  change of numéraire is the ratio of the numéraires
+  (`MathFinLib.Market.isDensityProcess_numeraireMeasure`).
+- A predictable process of finite variation has a predictable density with respect to a predictable
+  increasing one if and only if it is absolutely continuous path by path
+  (`MathFinLib.IsCadlagFiniteVariation.absolutelyContinuous_iff_exists_density`).
+- Pricing measures of a jump-diffusion: with a price `θ` of diffusion risk and a function `φ` of the
+  jump size, the excess return is `σθ − Λ ∫ (eˣ − 1) φ dν`
+  (`MathFinLib.JumpDiffusionDrivers.isPricingMeasure_market_iff`). For `σ ≠ 0` and `S₀ ≠ 0` every
+  measurable `φ > −1` with `∫ |φ| dν` and `∫ eˣ (1 + φ) dν` finite belongs to a pricing measure up
+  to each `T > 0`, under which jumps come with the intensity `Λ (1 + φ) dν`
+  (`MathFinLib.JumpDiffusionDrivers.exists_isPricingMeasure`).
+
+Not proved: that an adapted càdlàg version of `M − ∫ Z⁻¹ d[M, Z] + C` exists when `Z` can reach zero
+continuously; the form in semimartingale characteristics; when a stochastic exponential with jumps
+is a martingale; prices of jump risk which depend on time or on the state; the market price of risk
+for several assets at once; that the one-date laws of Merton and Esscher in `Models/Jumps/Market`
+are the laws of the log-return under such measures of the process (Merton's would be `φ = 0`).
+
+Worked example: [CrashInsurance](../MathFinLibExamples/Applications/CrashInsurance.lean).
+
+### The fundamental theorem for prices with unbounded jumps (2026-12-24)
+
+Three `full` entries in benchmarks/no_arbitrage.json: `mf-delbaen-schachermayer-sigma`,
+`mf-sigma-martingale-laws-dense` and `mf-superhedging-unbounded-jumps`. Modules
+`SigmaMartingaleLaw` in `Pricing/FTAP/Continuous`, `Pricing/FTAP/OnePeriodDrift`, `JumpWeight` and
+`ProgressiveDensity` in `Probability/Martingales/Semimartingale`, and
+`Probability/Analysis/DominatedMeasure`. The theorems are due to Delbaen and Schachermayer (1998).
+The horizon is finite, and the filtration is complete.
+
+- For finitely many integrators as prices, with jumps of any size, there is an equivalent law which
+  makes the prices stopped at `T` σ-martingales if and only if there is no free lunch with vanishing
+  risk (`MathFinLib.sigmaMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk`).
+- Next to each law under which admissible gains have a mean of at most zero there is a σ-martingale
+  law, as near in `L¹` as one likes (`MathFinLib.exists_mem_sigmaMartingaleLaws_near`). Its
+  density is known at `T` if the filtration is right-continuous, and otherwise at each time after
+  `T` (`MathFinLib.exists_mem_sigmaMartingaleLaws_near_rightCont`). The proof
+  treats all big jumps at once, as a one-period market whose scenarios are the pairs of a time and a
+  scenario. It differs from the one of Delbaen and Schachermayer.
+- A claim bounded below is superhedged from the capital `a` if and only if its mean is at most `a`
+  under every equivalent σ-martingale law
+  (`MathFinLib.exists_le_add_admissibleGain_iff_sigmaMartingaleLaws`).
+
+Not proved: an infinite horizon, and strategies and claims bounded below by a random weight instead
+of a constant (Theorem 5.5 of the source).
+
+Worked example: [OutageNews](../MathFinLibExamples/Applications/OutageNews.lean).
+
+### Optional decomposition and completeness for prices with jumps (2026-12-24)
+
+Four `full` entries in benchmarks/no_arbitrage.json: `mf-optional-decomposition-jumps`,
+`mf-seller-price-process`, `mf-second-ftap-jumps` and `mf-pricing-law-representation`. Modules
+`OptionalDecompositionJumps`, `SellerPriceProcess` and `CompletenessJumps` in
+`Pricing/FTAP/Continuous`, and `CommonSupermartingale`, `MaximalSupermartingale` and
+`RightContinuousFiltration` in `Probability/Martingales/Semimartingale`. The prices are finitely
+many integrators with jumps of any size, the horizon is finite, and the filtration is complete.
+
+- A right-continuous process bounded below is a supermartingale under every equivalent σ-martingale
+  law if and only if it has a mean at the time 0 under each of them and is its initial value, plus
+  the gain of one strategy, less an increasing process
+  (`MathFinLib.forall_supermartingale_sigmaMartingaleLaws_iff_exists_optionalDecomposition`). The
+  theorem is due to Kramkov (1996) for locally bounded prices and to Föllmer and Kabanov (1998)
+  without boundedness. The proof here goes through Kramkov's plan: a maximal supermartingale above
+  the given one, hedges on finite sets of times, and the Émery topology.
+- For a right-continuous filtration, the essential suprema of the conditional means of a claim
+  bounded below are the values of one càdlàg process, if the means are bounded above. Its
+  decomposition is the dynamic superhedge
+  (`MathFinLib.exists_isSellerPriceProcess_sigmaMartingaleLaws`).
+- There is exactly one equivalent σ-martingale law, on a chosen set of events, if and only if there
+  is no free lunch with vanishing risk and all bounded claims on these events are replicated
+  (`MathFinLib.existsUnique_trim_sigmaMartingaleLaws_iff_exists_isVectorIntegral`). For one law
+  this is the same as being an extreme point (`MathFinLib.tfae_sigmaMartingaleLaws`), and, for a
+  right-continuous filtration and the events known at `T`, the same as the representation of all
+  local martingales (`MathFinLib.forall_trim_eq_iff_forall_isLocalMartingale`).
+- A complete filtration and its right-continuous version have the same integrals against adapted
+  right-continuous prices and the same σ-martingales
+  (`MathFinLib.exists_isVectorIntegral_rightCont_iff`,
+  `MathFinLib.isSigmaMartingale_rightCont_iff`).
+
+Not proved: an infinite horizon, lower bounds by a random weight, and that the decomposition is not
+unique when prices jump.
+
+In the example [DefaultSwap](../MathFinLibExamples/Applications/DefaultSwap.lean) the premium of a
+credit default swap bounds the probability of a default, for a loss known only up to an interval,
+and the seller of default cover has a dynamic superhedge.
+
+### Equations driven by semimartingales (2026-12-24)
+
+Two `full` entries in benchmarks/stochastic_calculus.json: `sc-semimartingale-equation` and
+`sc-semimartingale-equation-stability`. Modules `SemimartingaleGronwall`, `SemimartingaleEquation`
+and `SemimartingaleEquationStability` in `Probability/Martingales/Semimartingale`. The theorems are
+classical. The measure is finite and the filtration complete for it.
+
+- `X = J + ∑ₖ ∫ Fₖ(X)₋ dZₖ` has exactly one adapted càdlàg solution on `[0, ∞)`, for finitely many
+  components, finitely many semimartingales `Zₖ` with jumps, an adapted càdlàg `J`, and coefficients
+  which may depend on the past of `X` and are Lipschitz with a random constant
+  (`MathFinLib.exists_isSemimartingaleEquationSolution`,
+  `MathFinLib.IsSemimartingaleEquationSolution.ae_eq`). A component of `X` is an integrator if and
+  only if that of `J` is.
+- Cases: coefficients `f(t, ω, X_t)`, linear equations with adapted càdlàg coefficients, the
+  stochastic exponential.
+- The solution depends continuously on `J`, on the drivers in the semimartingale topology, and on
+  the coefficients along the solution
+  (`MathFinLib.IsSemimartingaleEquationSolution.tendstoUcp`,
+  `MathFinLib.IsSemimartingaleEquationSolution.tendstoEmery`).
+
+Not proved: locally Lipschitz coefficients and explosion, a rate in the stability theorem, an
+explicit solution of the inhomogeneous linear equation, and that the library's equation for a
+Brownian family is a case.
+
+Worked example: [PortfolioInsurance](../MathFinLibExamples/Applications/PortfolioInsurance.lean).
+
+### General integrands, integrators and compensators (2026-12-24)
+
+Eight `full` entries in benchmarks/stochastic_calculus.json: `sc-emery-complete`,
+`sc-vector-integral`, `sc-integrability-continuous`, `sc-vector-integral-closed`,
+`sc-bichteler-dellacherie`, `sc-compensator-exists-iff`, `sc-special-semimartingale-iff`,
+`sc-sigma-martingale-not-local`. New modules in `Probability/Martingales/Semimartingale`:
+`EmeryTopology`, `VectorIntegral`, `VectorIntegralRules`, `VectorIntegralCriteria`,
+`VectorIntegralClosed`, `BichtelerDellacherie`, `Compensator`, `Special`, `SigmaMartingale` and
+their auxiliary modules.
+
+- The integrals of the truncated integrands define the vector integral if they converge in the
+  semimartingale topology (`MathFinLib.IsVectorIntegral`). The components need not be integrable one
+  by one. For one continuous semimartingale the integrands are the classical ones
+  (`MathFinLib.IsSemimartingaleDecomposition.isVectorIntegrable_iff`).
+- The integrators are complete in this topology and the integrals against a vector of integrators
+  are closed in it. Chou, Meyer and Stricker credit Mémin with this theorem for one integrator and
+  Jacod with the one for vectors. The proof is not compared with Mémin's paper, which was not read.
+- For a finite measure and the usual conditions an adapted càdlàg process is a semimartingale if and
+  only if its elementary integrals, with deterministic times, are bounded in probability. So the
+  integrators are the semimartingales (`MathFinLib.isIntegrator_iff_isSemimartingale`).
+- For a finite measure and the usual conditions an adapted càdlàg process of finite variation from
+  `0` has a predictable compensator if and only if it is locally dominated, and a semimartingale is
+  special if and only if its jumps are. The Doob–Meyer theorem is BrownianMotion's.
+- A σ-martingale need not be a local martingale
+  (`MathFinLib.exists_isSigmaMartingale_not_isLocalMartingale`). The theorem of Ansel and Stricker
+  is in the section on the fundamental theorems.
+
+Not proved: the equivalence of the vector integral with Jacod's definition by decompositions, and
+optional projections of general processes. The predictable projection and the predictable bracket
+are in the section on the Galtchouk–Kunita–Watanabe decomposition.
+
+Worked examples: [DriftAndNoise](../MathFinLibExamples/Applications/DriftAndNoise.lean),
+[DefaultCompensator](../MathFinLibExamples/Applications/DefaultCompensator.lean),
+[LimitsOfPortfolios](../MathFinLibExamples/Applications/LimitsOfPortfolios.lean),
+[ModelErrorHedge](../MathFinLibExamples/Applications/ModelErrorHedge.lean) and
+[VarianceBudget](../MathFinLibExamples/Applications/VarianceBudget.lean).
+
 ### Geometric Brownian motion is the strong solution of its equation (2026-12-23)
 
 One `full` entry, `mf-bs-path-strong-solution` in `benchmarks/contracts.json`
@@ -1197,9 +1612,13 @@ textbooks. Unless said otherwise, the measure is finite and the filtration compl
   (`MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos`,
   `MathFinLib.JumpDiffusionDrivers.measure_exists_stochasticExp_nonpos`).
 
-Not proved: when `ℰ(X)` is a martingale, so no change of measure with jumps; linear equations with
-other coefficients or with an inhomogeneous term; that `simpleDoleansExp` and `stepDoleansExp` are
-cases of `ℰ(X)`; that the filtration of the drivers is right-continuous; a hedge or the pricing
+Not proved: a criterion for `ℰ(X)` to be a martingale when `X` has jumps (the change of measure
+takes the density process as given); an explicit solution of linear equations with other
+coefficients or with an inhomogeneous term (for adapted càdlàg coefficients they have exactly one
+solution, `MathFinLib.exists_isFunctionalLipschitz_linear`,
+`MathFinLib.exists_isSemimartingaleEquationSolution`,
+`MathFinLib.IsSemimartingaleEquationSolution.ae_eq`); that `simpleDoleansExp` and `stepDoleansExp`
+are cases of `ℰ(X)`; that the filtration of the drivers is right-continuous; a hedge or the pricing
 equation of the jump-diffusion; jumps of infinite activity for the price.
 
 The [worked example](../MathFinLibExamples/Applications/LeveragedCrash.lean) finds the probability
@@ -1277,10 +1696,11 @@ mathematics is in the textbooks.
   under it, and a total gain which is bounded below on `[0, T]` and nonnegative at a time vanishes
   there (`MathFinLib.Market.no_arbitrage_sum_holdingGain`).
 
-Not proved: the first fundamental theorem for prices with jumps, the integral of processes which are
-not locally bounded, the relation of `[M, M]` to the predictable bracket when `M` jumps, sums along
-partitions by stopping times, and the stronger inequalities of Burkholder, Davis and Gundy. Itô's
-formula with jumps is in the section above.
+Not proved: sums along partitions by stopping times, and the stronger inequalities of Burkholder,
+Davis and Gundy. The predictable bracket is the compensator of `[M, M]`
+(`MathFinLib.isPredictableBracket_iff_covariation`). Itô's formula with jumps is in the section
+above. The first fundamental theorem for prices with jumps and the integral of processes which are
+not locally bounded are in the sections of 2026-12-24.
 
 The [worked example](../MathFinLibExamples/Applications/PositionLimit.lean) bounds the probability of
 a large gain or loss under a position limit by the price of a straddle.
@@ -1318,9 +1738,10 @@ Five `full` entries: `sc-local-martingale-integrator`, `sc-general-semimartingal
   of the time and quoted at its mean, and the units held at the revelation are integrable, the gain
   is integrable and has mean zero (`MathFinLib.Market.mean_holdingGain_revealed_prod`).
 
-Not proved: that every integrator is a semimartingale (Bichteler–Dellacherie), and the integral of
-processes which are not locally bounded. That `∫ H dM` is a local martingale when `M` jumps, no
-arbitrage for prices with jumps, and Itô's formula with jumps are in the two sections above.
+The section does not cover that every integrator is a semimartingale (Bichteler–Dellacherie) and the
+integral of processes which are not locally bounded. Both are proved in the sections of 2026-12-24.
+That `∫ H dM` is a local martingale when `M` jumps, no arbitrage for prices with jumps, and Itô's
+formula with jumps are in the two sections above.
 
 The [worked example](../MathFinLibExamples/Applications/JumpGains.lean) trades an announcement which
 moves a price from 100 to 110 or 90.
@@ -2381,9 +2802,9 @@ The following four results need continuous deflated prices and allow unbounded a
 | `mf-continuous-grid-completeness` | With finitely many assets and a pricing measure, a finite trading grid is complete exactly when every event observable at its last date has probability zero or one. Each date retains the original market's information. |
 
 The continuous second theorem addresses [#181](https://github.com/formal-applied-math/mathfinlib/issues/181)
-for the stated notion of bounded replication. Identifying admissible
-limits with integrals against the prices stays open in the same issue, and jumps in the first
-theorem in [#505](https://github.com/formal-applied-math/mathfinlib/issues/505).
+for the stated notion of bounded replication. For finitely many prices and a complete filtration
+the replicating gain is one vector stochastic integral (`mf-second-ftap-integral`), and the first
+theorem holds for prices with jumps (`mf-delbaen-schachermayer`, `mf-delbaen-schachermayer-sigma`).
 
 ### Price portfolios in a Brownian filtration (2026-12-16)
 
@@ -5306,9 +5727,10 @@ date of a jump-diffusion determines its drift, its Gaussian variance and its Lé
 `σ ≠ 0`, nontrivial jumps and a physical drift off the compensated one, the Esscher law and the
 Merton measure's law are two compensated laws, both equivalent to the physical law at one date,
 that price some call differently". Not covered:
-- the process-level changes of measure (equivalent martingale measures for the price process)
-  behind the two laws; for `σ = 0` the Merton law need not be equivalent to the physical one (the
-  physical law has an atom at `bτ`, which a change of drift moves);
+- that the two laws are laws under two pricing measures of the process (such measures are in
+  `MathFinLib.JumpDiffusionDrivers.exists_isPricingMeasure`); for `σ = 0` the Merton law need not be
+  equivalent to the physical one (the physical law has an atom at `bτ`, which a change of drift
+  moves);
 - the set of all arbitrage-free call prices, or superreplication bounds.
 
 ### The Esscher transform: one tilt for static Girsanov and the jumps, one MGF identification shared with Brownian motion (2026-10-08)

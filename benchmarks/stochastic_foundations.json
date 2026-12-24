@@ -729,6 +729,56 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-bipolar-l0",
+      "name": "The Bipolar Theorem for Nonnegative Random Variables",
+      "description": "For a set A of nonnegative random variables on a probability space let the polar of A be the set of nonnegative h with E[gh] ≤ 1 for all g in A. The bipolar of a nonempty set C of nonnegative random variables is the smallest set of nonnegative random variables that contains C and is convex, solid (0 ≤ f ≤ g and g in the set give f in the set) and closed in probability.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.BipolarL0\n\nopen MathFinLib MeasureTheory Filter\nopen scoped ENNReal Topology\n\ntheorem bipolar_l0 {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {C : Set (Ω → ℝ)} (hC : ∀ g ∈ C, AEMeasurable g P ∧ 0 ≤ᵐ[P] g) (hne : C.Nonempty) :\n    let L : Set (Ω → ℝ) := {f | AEMeasurable f P ∧ 0 ≤ᵐ[P] f}\n    let polar : Set (Ω → ℝ) → Set (Ω → ℝ) := fun A ↦\n      {h | h ∈ L ∧ ∀ g ∈ A, ∫⁻ ω, ENNReal.ofReal (g ω * h ω) ∂P ≤ 1}\n    IsLeast {D | C ⊆ D ∧ D ⊆ L ∧ Convex ℝ D ∧ (∀ g ∈ D, ∀ f ∈ L, f ≤ᵐ[P] g → f ∈ D) ∧\n      ∀ (g : ℕ → Ω → ℝ) (f : Ω → ℝ), (∀ n, g n ∈ D) → TendstoInMeasure P g atTop f → f ∈ D}\n      (polar (polar C)) :=\n  isLeast_polarL0_polarL0_tendstoInMeasure hC hne\n"
+      },
+      "metadata": {
+        "reference": "Brannath and Schachermayer, A bipolar theorem for L⁰₊(Ω, F, P) (Séminaire de Probabilités XXXIII, 1999)",
+        "citations": [
+          {
+            "key": "BrannathSchachermayer1999",
+            "locator": "theorem 1.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Random variables are almost everywhere measurable real functions, and the expectation in the polar is taken in [0, ∞]. The module also has the theorem for σ-finite measures, with closedness under almost everywhere limits, and the decomposition of the space into a bounded and a hereditarily unbounded part. The proof separates in L² and does not follow the paper. Lives in MathFinLib/Probability/Analysis/BipolarL0.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropy-projection-log-density",
+      "name": "The Log-Density of an Entropy Projection",
+      "description": "Let Q have the least entropy relative to a probability R among the laws of finite entropy under which each function of an arbitrary family is integrable with mean zero. Then log(dQ/dR) is the least entropy plus a limit in L¹(Q) of linear combinations of these functions.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Entropy.LogDensityClosure\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Filter\nopen scoped Topology\n\ntheorem entropy_projection_log_density {Ω ι : Type*} {m : MeasurableSpace Ω} {R Q : Measure Ω}\n    [IsProbabilityMeasure R] {u : ι → Ω → ℝ} {s : Set ι}\n    (h : IsMinEntropy (momentLaws u s) R Q) :\n    ∃ g : ℕ → Ω → ℝ, (∀ n, g n ∈ Submodule.span ℝ (u '' s)) ∧\n      Tendsto (fun n ↦ ∫ ω, |llr Q R ω - (klDiv Q R).toReal - g n ω| ∂Q) atTop (𝓝 0) :=\n  h.exists_tendsto_integral_abs_llr_sub\n"
+      },
+      "metadata": {
+        "reference": "Csiszár, I-divergence geometry of probability distributions and minimization problems (Annals of Probability 3, 1975)",
+        "citations": [
+          {
+            "key": "Csiszar1975",
+            "locator": "section 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. That Q exists is a hypothesis. The family may be uncountable, and its functions need no exponential moments. The limit need not be a linear combination. Lives in MathFinLib/Probability/Laws/Entropy/LogDensityClosure.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

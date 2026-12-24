@@ -162,6 +162,16 @@ exercise_analysis = [
 control_values = [
   "MathFinLib.MertonPortfolio.value", "MathFinLib.MertonPortfolio.derivValue",
   "MathFinLib.MertonPortfolio.timeDerivValue", "MathFinLib.MertonPortfolio.secondDerivValue",
+  "MathFinLib.primalUtilityValue", "MathFinLib.dualUtilityValue", "MathFinLib.gainUtilityValue",
+  "MathFinLib.robustUtilityValue", "MathFinLib.robustDualValue", "MathFinLib.robustGainUtilityValue",
+]
+# The value of any process at a random time.
+process_values = [
+  "MathFinLib.valueAt",
+]
+# The market price of risk of stocks: the exposure of least norm that explains their drift.
+risk_exposures = [
+  "MathFinLib.riskPrice",
 ]
 # Early exercise premium above the unclipped payoff.
 difference = [

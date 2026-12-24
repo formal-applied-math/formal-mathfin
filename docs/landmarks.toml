@@ -101,8 +101,10 @@ on a finite probability space of full support admits no arbitrage exactly when a
 equivalent martingale measure exists."""
 scope = """The Dalang–Morton–Willinger theorem below extends this to finitely many assets \
 on an arbitrary probability space without assuming integrability of the original prices. \
-For continuous paths, no free lunch with vanishing risk is equivalent to existence of an \
-equivalent local martingale law for the stated trading limits. The case with jumps remains open."""
+In continuous time, no free lunch with vanishing risk is equivalent to existence of an \
+equivalent local martingale law: for continuous paths with the stated trading limits, and for \
+finitely many locally bounded semimartingale prices, jumps included, with admissible vector \
+stochastic integrals under a complete filtration."""
 also = [
   "MathFinLib.OnePeriodVector.ftap_one_period_vector",
   "MathFinLib.ftap_two",
@@ -110,6 +112,7 @@ also = [
   "MathFinLib.exists_isEMM_of_onePeriodDensities",
   "MathFinLib.noArbitrage_iff_exists_isEMM",
   "ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk",
+  "MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk",
 ]
 
 [[landmark]]
@@ -121,12 +124,13 @@ terminal law induced by an equivalent martingale measure."""
 scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
 at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
 terminal information is equivalent to bounded replication of every bounded terminal claim. \
-This uses limits of localized gains. That each limit is one integral against the prices \
-is open."""
+This uses limits of localized gains. For finitely many prices and a complete filtration the \
+bounded replicating gain is one vector stochastic integral against them."""
 also = [
   "MathFinLib.encard_support_map_le_of_existsUnique_isEMM",
   "MathFinLib.exists_replicatingStrategy_of_existsUnique_isEMM",
   "ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication",
+  "MathFinLib.Market.existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral",
 ]
 
 [[landmark]]

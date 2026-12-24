@@ -38,13 +38,11 @@ layer counts at zero.
 The broader coherence work has two measurable gaps. The program map leaves 178
 corpus entries without a recorded connection, and 74.9% of the finance theorems
 outside the spine are within three statement dependencies of it. The
-[roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
-uniqueness to completeness in larger continuous-time filtrations and the common-filtration
-inflation dynamics remain open. [Continuous FTAP][continuous-ftap], [inflation model][inflation-model].
+[roadmap](roadmap.md) tracks stronger connections and deeper results. The common-filtration
+inflation dynamics remain open. [Inflation model][inflation-model].
 
 [pricing-snapshot]: https://github.com/formal-applied-math/mathfinlib/commit/cb223138eca0450819f0ebe5437c10e4e02094a4
 [one-trunk]: https://github.com/formal-applied-math/mathfinlib/issues/450
-[continuous-ftap]: https://github.com/formal-applied-math/mathfinlib/issues/181
 [inflation-model]: https://github.com/formal-applied-math/mathfinlib/issues/605
 
 ## Principles

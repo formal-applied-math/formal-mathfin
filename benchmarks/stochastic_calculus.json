@@ -3001,7 +3001,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral. The covariation is defined by the formula in (ii); the grids are deterministic, partitions by stopping times are not treated. leftProcess Y is the process of the left limits of Y, with the value Y₀ at time 0. For a continuous local martingale [M, M] is the bracket of entry sc-continuous-local-martingale-bracket (IsLocalBracket.covariation_ae_eq). When M jumps, [M, M] is not the predictable bracket (BrownianMotion's predQuadVariation); the two are not related here. Lives in MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean and LeftPointSums.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral. The covariation is defined by the formula in (ii); the grids are deterministic, partitions by stopping times are not treated. leftProcess Y is the process of the left limits of Y, with the value Y₀ at time 0. For a continuous local martingale [M, M] is the bracket of entry sc-continuous-local-martingale-bracket (IsLocalBracket.covariation_ae_eq). When M jumps, [M, M] need not be predictable; its compensator is the predictable bracket, see sc-predictable-bracket. Lives in MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean and LeftPointSums.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -3196,7 +3196,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The theorem is classical. Itô's formula with jumps shows that e^X solves a linear equation, and the product rule for linear equations reduces the equation of Z to one driven by the jumps (1 + ΔX) e^{−ΔX} − 1 alone, which is solved along each path. The product converges absolutely for almost every path (ae_summable_stochasticExp); where a product does not converge it is read as 1. The coefficient is Z₋ itself: equations with other coefficients are not treated. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean and JumpSeries.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. The theorem is classical. Itô's formula with jumps shows that e^X solves a linear equation, and the product rule for linear equations reduces the equation of Z to one driven by the jumps (1 + ΔX) e^{−ΔX} − 1 alone, which is solved along each path. The product converges absolutely for almost every path (ae_summable_stochasticExp); where a product does not converge it is read as 1. The coefficient is Z₋ itself; for Lipschitz coefficients see sc-semimartingale-equation. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean and JumpSeries.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -3309,6 +3309,689 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Finite horizon, finitely many Brownian motions with continuous paths, coefficients that are only measurable. A control comes with its state process: the equation holds along the path until control ends, and no existence or uniqueness theorem for it is used or proved. V has to be C^{1,2} on an open set that contains the domain at every time before the horizon. The time 0 is one of them, so V extends to small negative times. IsControlled and IsLowerBounded bound the class; a control whose reward is not integrable has the expected reward -∞ (integrable_reward_posPart). That a value function is C^{1,2}, or that a maximiser exists, is not proved, and there is no dynamic programming principle and no viscosity solution. The bound for one control and the shortfall are separate theorems (lintegral_gap_le, gap_ae_eq_zero). The sources were not opened for this entry; they are cited by chapter. Lives in MathFinLib/Probability/Brownian/SDE/HJBVerification.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-emery-complete",
+      "name": "The Integrators Are Complete in the Semimartingale Topology",
+      "description": "Let the filtration be complete for P, and let Y₁, Y₂, … be integrators: adapted càdlàg processes with a control measure on each [0, T]. Suppose that for all T and ε > 0 there is an N such that for all m, n ≥ N the probability that sup_{t ≤ T} |∫₀ᵗ V d(Yₘ − Yₙ)| reaches ε is at most ε for every simple predictable V with |V| ≤ 1, and the probability that |Yₘ(0) − Yₙ(0)| reaches ε is at most ε. Then there is an integrator Y to which the Yₙ converge in this sense.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem emery_complete [𝓕.IsComplete P] {Y : ℕ → ℝ≥0 → Ω → ℝ}\n    (hY : ∀ n, IsIntegrator 𝓕 P (Y n))\n    (h : ∀ T : ℝ≥0, ∀ ε : ℝ≥0∞, 0 < ε → ∃ N, ∀ m ≥ N, ∀ n ≥ N,\n      emerySup 𝓕 P T ε (Y m - Y n) ≤ ε ∧ P {ω | ε ≤ ‖(Y m - Y n) 0 ω‖ₑ} ≤ ε) :\n    ∃ Z, IsIntegrator 𝓕 P Z ∧ TendstoEmery 𝓕 P Y atTop Z :=\n  exists_isIntegrator_tendstoEmery_of_cauchy hY h\n"
+      },
+      "metadata": {
+        "reference": "Émery, Une topologie sur l'espace des semimartingales (Séminaire de Probabilités XIII, 1979)",
+        "citations": [
+          {
+            "key": "Emery1979",
+            "locator": "pages 260 to 266: the distance and theorem 1"
+          },
+          {
+            "key": "CuchieroTeichmann2015",
+            "locator": "section 2, for the version with simple integrands"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). The measure P need not be finite here. The filtration need not be right-continuous. Émery states completeness for semimartingales under the usual conditions. Lives in MathFinLib/Probability/Martingales/Semimartingale/EmeryTopology.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-vector-integral",
+      "name": "The Vector Stochastic Integral of Integrands That Are Not Locally Bounded",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, S₁, …, S_d integrators, possibly with jumps, and H₁, …, H_d predictable processes. The integrals Σ ∫ Hᵢ 1{|Hⱼ| ≤ n for all j} dSᵢ of the truncated integrands converge in the semimartingale topology to an adapted càdlàg process Y if and only if Y is an integrator, Y₀ = 0 almost surely, and ∫ φ dY = Σ ∫ φ Hᵢ dSᵢ for all bounded predictable φ for which the products φ Hᵢ are bounded.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [IsFiniteMeasure P] [𝓕.IsComplete P]\n\ntheorem vector_integral_iff {S : ι → ℝ≥0 → Ω → ℝ} {H : ι → ℝ≥0 × Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ}\n    (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (hH : ∀ i, StronglyMeasurable[𝓕.predictable] (H i)) :\n    IsVectorIntegral 𝓕 P S H Y ↔ IsIntegrator 𝓕 P Y ∧ (∀ᵐ ω ∂P, Y 0 ω = 0) ∧\n      ∀ φ : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] φ → (∃ c, ∀ z, |φ z| ≤ c) →\n        (∃ c, ∀ i z, |φ z * H i z| ≤ c) →\n          ∀ᵐ ω ∂P, ∀ t, stochInt 𝓕 P Y φ t ω = sumInt 𝓕 P S (fun i ↦ φ * H i) t ω :=\n  isVectorIntegral_iff_forall hS hH\n"
+      },
+      "metadata": {
+        "reference": "Chou, Meyer and Stricker, Sur les intégrales stochastiques de processus prévisibles non bornés (Séminaire de Probabilités XIV, 1980); Jacod, Intégrales stochastiques par rapport à une semi-martingale vectorielle et changements de filtration (ibid.)",
+        "citations": [
+          {
+            "key": "ChouMeyerStricker1980",
+            "locator": "page 130"
+          },
+          {
+            "key": "Jacod1980",
+            "locator": "page 165"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). The integrals of the single components need not exist. The definition of Jacod by decompositions into a local martingale and a process of finite variation is not compared with this one. Lives in MathFinLib/Probability/Martingales/Semimartingale/VectorIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-integrability-continuous",
+      "name": "Integrability Against a Continuous Semimartingale",
+      "description": "Let P be a probability measure, 𝓕 a filtration complete for P, and X = X₀ + M + F with X₀ known at time zero, a continuous local martingale M with bracket A, and a continuous adapted process F with paths of locally bounded variation. For a predictable K the integrals of K 1{|K| ≤ n} against X converge in the semimartingale topology if and only if almost surely ∫₀ᵀ K² dA < ∞ and ∫₀ᵀ |K| |dF| < ∞ for every T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralCriteria\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem integrable_continuous_semimartingale_iff [IsProbabilityMeasure P] [𝓕.IsComplete P]\n    {A F M X : ℝ≥0 → Ω → ℝ} {K : ℝ≥0 × Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) (h0 : StronglyMeasurable[𝓕 0] (X 0))\n    (hA : IsLocalBracket 𝓕 P M A) (hK : StronglyMeasurable[𝓕.predictable] K) :\n    IsVectorIntegrable 𝓕 P (fun _ : Unit ↦ X) (fun _ ↦ K) ↔ ∀ᵐ ω ∂P, ∀ T,\n      ∫⁻ s, ‖K (s, ω)‖ₑ ^ 2 ∂hA.toIsCadlagIncreasing.pathMeasure T ω ≠ ∞ ∧\n        ∫⁻ s, ‖K (s, ω)‖ₑ ∂hX.finiteVariation.variation.pathMeasure T ω ≠ ∞ :=\n  hX.isVectorIntegrable_iff h0 hA hK\n"
+      },
+      "metadata": {
+        "reference": "Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter III; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. One integrator. The two integrals are taken along the paths, against the measures of A and of the variation of F. So for one continuous semimartingale the vector integral has the classical integrands. Lives in MathFinLib/Probability/Martingales/Semimartingale/VectorIntegralCriteria.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-vector-integral-closed",
+      "name": "Stochastic Integrals Are Closed in the Semimartingale Topology",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P and S₁, …, S_d integrators, possibly with jumps. If the vector integrals Yₙ = ∫ Hₙ dS converge in the semimartingale topology to an adapted càdlàg process Y, then there are predictable integrands Gₙ with ∫ Gₙ dS = Yₙ and a predictable H such that a subsequence of the Gₙ converges to H at every time and in every state, and Y = ∫ H dS.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\n\nvariable {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [IsFiniteMeasure P] [𝓕.IsComplete P]\n\ntheorem vector_integral_closed {S : ι → ℝ≥0 → Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ}\n    {Hn : ℕ → ι → ℝ≥0 × Ω → ℝ} {Yn : ℕ → ℝ≥0 → Ω → ℝ}\n    (hYn : ∀ n, IsVectorIntegral 𝓕 P S (Hn n) (Yn n)) (h : TendstoEmery 𝓕 P Yn atTop Y)\n    (ha : StronglyAdapted 𝓕 Y) (hc : ∀ ω, IsCadlag (Y · ω)) :\n    ∃ (G : ℕ → ι → ℝ≥0 × Ω → ℝ) (H : ι → ℝ≥0 × Ω → ℝ) (φ : ℕ → ℕ),\n      (∀ n, IsVectorIntegral 𝓕 P S (G n) (Yn n)) ∧ StrictMono φ ∧\n      (∀ i z, Tendsto (fun k ↦ G (φ k) i z) atTop (𝓝 (H i z))) ∧ IsVectorIntegral 𝓕 P S H Y :=\n  exists_isVectorIntegral_tendsto_of_tendstoEmery hYn h ha hc\n"
+      },
+      "metadata": {
+        "reference": "Mémin, Espaces de semi martingales et changement de probabilité (Z. Wahrscheinlichkeitstheorie verw. Gebiete 52, 1980)",
+        "citations": [
+          {
+            "key": "Memin1980",
+            "locator": "the paper was not read"
+          },
+          {
+            "key": "ChouMeyerStricker1980",
+            "locator": "page 137, the theorem for one integrator"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). A predictable vector is integrable if the integrals of its truncations converge in the semimartingale topology. The integrands Hₙ themselves need not converge. Lives in MathFinLib/Probability/Martingales/Semimartingale/VectorIntegralClosed.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-bichteler-dellacherie",
+      "name": "The Theorem of Bichteler and Dellacherie",
+      "description": "(i) Let P be a finite measure and 𝓕 a right-continuous filtration which is complete for P. An adapted process X with càdlàg paths is a semimartingale, X = X₀ + M + A with an adapted càdlàg local martingale M and an adapted càdlàg process A with paths of locally bounded variation, if and only if for every T and every ε > 0 there is a level R which the elementary integrals of the simple predictable V with |V| ≤ 1 against X up to T, finite sums of the values of V times increments of X, reach in absolute value with a measure of at most ε. (ii) Under the same hypotheses on P and 𝓕 every càdlàg quasimartingale is a semimartingale.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellacherie\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] [𝓕.IsComplete P] [𝓕.IsRightContinuous] {X : ℝ≥0 → Ω → ℝ}\n\ntheorem bichteler_dellacherie (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, IsCadlag (X · ω)) :\n    IsSemimartingale 𝓕 P X ↔ ∀ T : ℝ≥0, ∀ ε : ℝ≥0∞, 0 < ε → ∃ R : ℝ≥0, ∀ V : SimpleProcess ℝ 𝓕,\n      (∀ t ω, |V t ω| ≤ 1) → P {ω | R ≤ ‖simpleInt V X T ω‖ₑ} ≤ ε :=\n  isSemimartingale_iff_bounded_in_probability ha hc\n\ntheorem quasimartingale_isSemimartingale (hX : IsRealQuasimartingale 𝓕 X P)\n    (hc : ∀ ω, IsCadlag (X · ω)) : IsSemimartingale 𝓕 P X :=\n  isSemimartingale_of_isRealQuasimartingale hX hc\n"
+      },
+      "metadata": {
+        "reference": "Bichteler, Stochastic integration and L^p-theory of semimartingales (Annals of Probability 9, 1981); Rao, Quasi-martingales (Mathematica Scandinavica 24, 1969)",
+        "citations": [
+          {
+            "key": "Bichteler1981",
+            "locator": "the paper was not read"
+          },
+          {
+            "key": "BeiglbockSchachermayerVeliyev2011",
+            "locator": "theorem 1.2"
+          },
+          {
+            "key": "BeiglbockSiorpaes2014",
+            "locator": "section 2, the route with a change of measure"
+          },
+          {
+            "key": "Rao1969",
+            "locator": "the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The integrands are finite sums of indicators of intervals (s, t] with deterministic ends times bounded random variables known at s. Paths are càdlàg in every state. The part A of finite variation is adapted, it is not claimed to be predictable, and the decomposition is not claimed to be unique. A quasimartingale is BrownianMotion's IsRealQuasimartingale: adapted, integrable, and for each t the mean elementary integrals of the indicators of elementary predictable sets have an upper bound. Lives in MathFinLib/Probability/Martingales/Semimartingale/BichtelerDellacherie.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-compensator-exists-iff",
+      "name": "Existence of the Predictable Compensator",
+      "description": "Let P be a finite measure, 𝓕 a filtration which satisfies the usual conditions, and A an adapted càdlàg process with paths of locally bounded variation from 0. (i) There is a predictable càdlàg process B with paths of locally bounded variation from 0 for which A − B is a local martingale if and only if there is a localising sequence τₙ such that for each n and T the supremum of |A_t| over t ≤ T with t ≤ τₙ has an integrable bound on {τₙ > 0}. (ii) Any two such B are indistinguishable.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.Compensator\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] [𝓕.IsComplete P] {A : ℝ≥0 → Ω → ℝ}\n\ntheorem compensator_exists_iff [𝓕.IsRightContinuous] (hA : IsCadlagFiniteVariation 𝓕 A) :\n    (∃ B, IsCompensator 𝓕 P A B) ↔ ∃ τ : ℕ → Ω → WithTop ℝ≥0, IsLocalizingSequence 𝓕 τ P ∧\n      ∀ n, ∀ T : ℝ≥0, ∃ B : Ω → ℝ, Integrable B P ∧\n        ∀ ω, 0 < τ n ω → ∀ t ≤ T, (t : WithTop ℝ≥0) ≤ τ n ω → |A t ω| ≤ B ω :=\n  hA.exists_isCompensator_iff.trans isLocallyDominated_iff\n\ntheorem compensator_unique {B C : ℝ≥0 → Ω → ℝ} (hB : IsCompensator 𝓕 P A B)\n    (hC : IsCompensator 𝓕 P A C) : ∀ᵐ ω ∂P, ∀ t, B t ω = C t ω :=\n  hB.ae_eq hC\n"
+      },
+      "metadata": {
+        "reference": "Dellacherie and Meyer, Probabilities and Potential B (1982); Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "DellacherieMeyer1982",
+            "locator": "cited for the subject, the book was not read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I, section 3; the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Existence rests on the Doob–Meyer theorem of the BrownianMotion package. The predictable projection is sc-predictable-projection. Lives in MathFinLib/Probability/Martingales/Semimartingale/Compensator.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-special-semimartingale-iff",
+      "name": "Special Semimartingales and Their Canonical Decomposition",
+      "description": "Let P be a finite measure and 𝓕 a filtration which satisfies the usual conditions. (i) X has a canonical decomposition X = X₀ + M + A, with X₀ known at time zero, an adapted càdlàg local martingale M and a predictable càdlàg process A with paths of locally bounded variation, both from 0, if and only if X is a semimartingale and along a localising sequence the jumps of X have an integrable bound on each bounded time interval. (ii) The canonical decomposition is unique up to indistinguishability. (iii) If X is locally bounded, then so are M and the total variation of A.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.Special\n\nopen MathFinLib MeasureTheory ProbabilityTheory Function\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] [𝓕.IsComplete P] {X : ℝ≥0 → Ω → ℝ}\n\ntheorem special_semimartingale_iff [𝓕.IsRightContinuous] :\n    (StronglyMeasurable[𝓕 0] (X 0) ∧ ∃ M A, IsCanonicalDecomposition 𝓕 P X M A) ↔\n      IsSemimartingale 𝓕 P X ∧ IsLocallyDominated 𝓕 P fun t ω ↦ X t ω - leftLim (X · ω) t :=\n  isSpecialSemimartingale_iff\n\ntheorem canonical_decomposition_unique {M N A B : ℝ≥0 → Ω → ℝ}\n    (h : IsCanonicalDecomposition 𝓕 P X M A) (h' : IsCanonicalDecomposition 𝓕 P X N B) :\n    ∀ᵐ ω ∂P, ∀ t, M t ω = N t ω ∧ A t ω = B t ω :=\n  h.ae_eq h'\n\ntheorem canonical_decomposition_locally_bounded [𝓕.IsRightContinuous] {M A : ℝ≥0 → Ω → ℝ}\n    (h : IsCanonicalDecomposition 𝓕 P X M A) (hb : IsLocallyBounded 𝓕 P (uncurry X)) :\n    IsLocallyBounded 𝓕 P (uncurry M) ∧ IsLocallyBounded 𝓕 P (uncurry (variationProcess A 0)) :=\n  ⟨(h.isLocallyBounded hb).1, (h.isLocallyBounded hb).2.1⟩\n"
+      },
+      "metadata": {
+        "reference": "Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I, section 4; the book was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter III; the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Real-valued processes on [0, ∞). The equality X = X₀ + M + A holds at every time and in every state. Lives in MathFinLib/Probability/Martingales/Semimartingale/Special.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sigma-martingale-not-local",
+      "name": "A σ-Martingale That Is Not a Local Martingale",
+      "description": "There are a probability space, a filtration which satisfies the usual conditions and an integrator X such that ∫ φ dX is a local martingale for some bounded predictable φ > 0, but X is not a local martingale.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.SigmaMartingale\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem sigma_martingale_not_local :\n    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ)\n      (X : ℝ≥0 → Ω → ℝ), IsProbabilityMeasure P ∧ 𝓕.IsComplete P ∧ 𝓕.IsRightContinuous ∧\n        IsSigmaMartingale 𝓕 P X ∧ ¬IsLocalMartingale X 𝓕 P :=\n  exists_isSigmaMartingale_not_isLocalMartingale\n"
+      },
+      "metadata": {
+        "reference": "Émery, Compensation de processus à variation finie non localement intégrables (Séminaire de Probabilités XIV, 1980)",
+        "citations": [
+          {
+            "key": "Emery1980",
+            "locator": "pages 152 to 153"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. In the example X has one jump. It is a variant of Émery's. Lives in MathFinLib/Probability/Martingales/Semimartingale/SigmaMartingale.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-bsde-lipschitz",
+      "name": "Lipschitz Backward Stochastic Differential Equations: Existence and Uniqueness",
+      "description": "Take the filtration generated by finitely many independent Brownian motions with continuous paths, together with the null sets. Let ξ be square integrable and known at T, and let the driver f(t, y, z) be predictable at fixed (y, z) and Lipschitz in (y, z), with ∫₀ᵀ |f(s, 0, 0)| ds square integrable. Then the backward equation Y_t = ξ + ∫_t^T f(s, Y_s, Z_s) ds − ∫_t^T Z_s dB_s has a solution with Y adapted and continuous, Z predictable, and both square integrable in time and outcome. Any other such solution has almost surely the same Y at all times up to T and the same Z at almost every time.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.BackwardEquation\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory Set\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen scoped NNReal ENNReal\n\ntheorem lipschitz_bsde_exists_unique {Ω ι J : Type*} [Fintype ι] [Fintype J]\n    [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ}\n    {hBm : ∀ j t, Measurable (B j t)} (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T K : ℝ≥0}\n    {f : ℝ≥0 → Ω → (ι → ℝ) → (ι → J → ℝ) → ι → ℝ} {ξ : Ω → ι → ℝ}\n    (hf : ∀ y z, IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ)\n      fun t ω ↦ f t ω y z)\n    (hfK : ∀ t ≤ T, ∀ ω, LipschitzWith K fun p : (ι → ℝ) × (ι → J → ℝ) ↦ f t ω p.1 p.2)\n    (hf0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f t ω 0 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (hξ : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] ξ μ)\n    (hξ2 : MemLp ξ 2 μ) :\n    ∃ Y Z, IsBSDESolution h.nullAugmentation T f ξ Y Z ∧\n      ∀ Y' Z', IsBSDESolution h.nullAugmentation T f ξ Y' Z' →\n        (∀ᵐ ω ∂μ, ∀ t ≤ T, Y' t ω = Y t ω) ∧\n          ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, Z' t ω = Z t ω :=\n  exists_unique_isBSDESolution_jointNatFiltration h hBc ⟨hf, hfK, hf0⟩ hξ hξ2\n"
+      },
+      "metadata": {
+        "reference": "Pardoux and Peng, Adapted solution of a backward stochastic differential equation (Systems & Control Letters 14, 1990); El Karoui, Peng and Quenez, Backward Stochastic Differential Equations in Finance (Mathematical Finance 7, 1997)",
+        "citations": [
+          {
+            "key": "PardouxPeng1990"
+          },
+          {
+            "key": "ElKarouiPengQuenez1997"
+          },
+          {
+            "key": "Yang2023BSDE",
+            "locator": "theorem 1.6; the first two were not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Y is vector-valued and the norms are maximum norms. The Lipschitz condition holds for every outcome and every t ≤ T; the source asks it almost everywhere. Drivers of quadratic growth in z are in sc-bsde-quadratic. Lives in MathFinLib/Probability/Brownian/SDE/BackwardEquation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-bsde-comparison",
+      "name": "Comparison of Backward Stochastic Differential Equations",
+      "description": "Let (Y, Z) and (Y′, Z′) be solutions, square integrable in time and outcome, of scalar backward equations with the data (f, ξ) and (f′, ξ′), on a filtration for which finitely many processes with continuous paths are a Brownian family. Let f be Lipschitz in (y, z). If ξ ≤ ξ′ almost surely and f ≤ f′ along (Y′, Z′) at almost every time, then almost surely Y ≤ Y′ on [0, T].",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.BackwardComparison\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen scoped NNReal ENNReal\n\ntheorem bsde_comparison {Ω J : Type*} [Fintype J] [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T K : ℝ≥0}\n    {f f' : ℝ≥0 → Ω → ℝ → (J → ℝ) → ℝ} {ξ ξ' : Ω → ℝ} {Y Y' : ℝ≥0 → Ω → ℝ}\n    {Z Z' : ℝ≥0 → Ω → J → ℝ}\n    (hf : ∀ t ≤ T, ∀ ω, LipschitzWith K fun p : ℝ × (J → ℝ) ↦ f t ω p.1 p.2)\n    (h : IsScalarBSDESolution hB T f ξ Y Z) (h' : IsScalarBSDESolution hB T f' ξ' Y' Z')\n    (hξ : ∀ᵐ ω ∂μ, ξ ω ≤ ξ' ω)\n    (hff' : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T,\n      f t ω (Y' t ω) (Z' t ω) ≤ f' t ω (Y' t ω) (Z' t ω)) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω ≤ Y' t ω :=\n  h.ae_le hBc hf h' hξ hff'\n"
+      },
+      "metadata": {
+        "reference": "Peng, A generalized dynamic programming principle and Hamilton–Jacobi–Bellman equation (Stochastics and Stochastic Reports 38, 1992); El Karoui, Peng and Quenez, Backward Stochastic Differential Equations in Finance (Mathematical Finance 7, 1997)",
+        "citations": [
+          {
+            "key": "Peng1992"
+          },
+          {
+            "key": "ElKarouiPengQuenez1997"
+          },
+          {
+            "key": "Yang2023BSDE",
+            "locator": "theorem 1.23; the first two were not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Nothing but the inequality is asked of f′. The strict comparison is a theorem of the module (IsScalarBSDESolution.ae_eq_of_eq) and not part of the entry. Lives in MathFinLib/Probability/Brownian/SDE/BackwardComparison.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-martingale-integrals-closed",
+      "name": "Integrals Which Are Martingales Are Closed in L¹",
+      "description": "Let finitely many processes be integrators for a finite measure and a complete filtration. If the vector integrals Yₙ are martingales on [0, T] and Yₙ(T) tends to f in L¹, then f is almost surely the value at T of a vector integral which is a martingale on [0, T].",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.MartingaleGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal Topology\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 m} [IsFiniteMeasure P] [𝓕.IsComplete P]\n\ntheorem martingale_integrals_closed {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {Y : ℕ → ℝ≥0 → Ω → ℝ}\n    {f : Ω → ℝ} (hY : ∀ n, ∃ H, IsVectorIntegral 𝓕 P S H (Y n))\n    (hM : ∀ n, Martingale (fun t ↦ Y n (min t T)) 𝓕 P)\n    (h : Tendsto (fun n ↦ eLpNorm (Y n T - f) 1 P) atTop (𝓝 0)) :\n    ∃ H Z, IsVectorIntegral 𝓕 P S H Z ∧ Martingale (fun t ↦ Z (min t T)) 𝓕 P ∧ Z T =ᵐ[P] f :=\n  exists_isVectorIntegral_martingale_min_of_tendsto hY hM h\n"
+      },
+      "metadata": {
+        "reference": "Yor, Sous-espaces denses dans L¹ ou H¹ et représentation des martingales (Séminaire de Probabilités XII, 1978)",
+        "citations": [
+          {
+            "key": "Yor1978",
+            "locator": "cited for the subject, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). The theorem of Yor is the case of one local martingale. The integrands are not shown to converge. Lives in MathFinLib/Probability/Martingales/Semimartingale/MartingaleGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-semimartingale-equation",
+      "name": "Stochastic Differential Equations Driven by Semimartingales",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, Z₁, …, Z_m integrators, possibly with jumps, J₁, …, J_d adapted càdlàg processes, and F a map from d-tuples of adapted càdlàg processes to adapted càdlàg processes F_ik(X) with |F_ik(X)_t − F_ik(Y)_t| ≤ K_t sup_{s ≤ t} max_j |Xʲ_s − Yʲ_s| for all t, almost surely, for an adapted, finite K which does not decrease in t. (i) The equation Xⁱ = J_i + Σ_k ∫ F_ik(X)₋ dZ_k has an adapted càdlàg solution on [0, ∞). Any other solution is indistinguishable from it, and Xⁱ is an integrator if and only if J_i is. (ii) If F_ik(X)_t = f_ik(t, ω, X_t) with f adapted and càdlàg in t and Lipschitz in the state with such a constant K at every ω, there is a solution.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquation\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {Ω ι κ : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem semimartingale_equation [Finite ι] [Fintype κ] [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {Z : κ → ℝ≥0 → Ω → ℝ} (hZ : ∀ k, IsIntegrator 𝓕 P (Z k)) {J : ι → ℝ≥0 → Ω → ℝ}\n    (hJ : ∀ i, StronglyAdapted 𝓕 (J i)) (hJc : ∀ i ω, IsCadlag (J i · ω)) {K : ℝ≥0 → Ω → ℝ≥0}\n    {F : (ι → ℝ≥0 → Ω → ℝ) → ι → κ → ℝ≥0 → Ω → ℝ} (hF : IsFunctionalLipschitz 𝓕 P K F) :\n    ∃ X, IsSemimartingaleEquationSolution 𝓕 P Z J F X ∧\n      (∀ Y, IsSemimartingaleEquationSolution 𝓕 P Z J F Y → ∀ᵐ ω ∂P, ∀ i t, Y i t ω = X i t ω) ∧\n      ∀ i, IsIntegrator 𝓕 P (X i) ↔ IsIntegrator 𝓕 P (J i) :=\n  let ⟨X, hX⟩ := exists_isSemimartingaleEquationSolution hZ hJ hJc hF\n  ⟨X, hX, fun _ hY ↦ IsSemimartingaleEquationSolution.ae_eq hY hX hZ hF,\n    fun i ↦ IsSemimartingaleEquationSolution.isIntegrator_iff hX hZ hF (hJ i) (hJc i)⟩\n\ntheorem semimartingale_equation_state [Fintype ι] [Fintype κ] [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {Z : κ → ℝ≥0 → Ω → ℝ} (hZ : ∀ k, IsIntegrator 𝓕 P (Z k)) {J : ι → ℝ≥0 → Ω → ℝ}\n    (hJ : ∀ i, StronglyAdapted 𝓕 (J i)) (hJc : ∀ i ω, IsCadlag (J i · ω)) {K : ℝ≥0 → Ω → ℝ≥0}\n    (hK : ∀ t, Measurable[𝓕 t] (K t)) (hKm : ∀ ω, Monotone (K · ω))\n    {f : ℝ≥0 → Ω → (ι → ℝ) → ι → κ → ℝ} (hf : ∀ x i k, StronglyAdapted 𝓕 fun t ω ↦ f t ω x i k)\n    (hfc : ∀ x i k ω, IsCadlag fun t ↦ f t ω x i k)\n    (hL : ∀ t ω x y i k, |f t ω x i k - f t ω y i k| ≤ K t ω * ‖x - y‖) :\n    ∃ X : ι → ℝ≥0 → Ω → ℝ, (∀ i, StronglyAdapted 𝓕 (X i)) ∧ (∀ i ω, IsCadlag (X i · ω)) ∧\n      ∀ i, ∀ᵐ ω ∂P, ∀ t, X i t ω = J i t ω\n        + ∑ k, stochInt 𝓕 P (Z k) (leftProcess fun t ω ↦ f t ω (fun j ↦ X j t ω) i k) t ω := by\n  obtain ⟨X, hX⟩ := exists_isSemimartingaleEquationSolution hZ hJ hJc\n    (isFunctionalLipschitz_of_lipschitz (P := P) hK hKm hf hfc hL)\n  refine ⟨X, IsSemimartingaleEquationSolution.adapted hX,\n    IsSemimartingaleEquationSolution.cadlag hX, fun i ↦ ?_⟩\n  filter_upwards [hX.eq i] with ω h t\n  simpa [sumInt] using h t\n"
+      },
+      "metadata": {
+        "reference": "Doléans-Dade, On the existence and unicity of solutions of stochastic integral equations (Z. Wahrscheinlichkeitstheorie verw. Gebiete 36, 1976); Protter, On the existence, uniqueness, convergence and explosions of solutions of systems of stochastic integral equations (Annals of Probability 5, 1977)",
+        "citations": [
+          {
+            "key": "DoleansDade1976",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter1977",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter V; cited for the subject, the source was not read"
+          },
+          {
+            "key": "BlackPerold1992",
+            "locator": "the strategy of the worked example PortfolioInsurance; cited for the subject, the source was not read"
+          },
+          {
+            "key": "ContTankov2009",
+            "locator": "the same strategy when the price jumps; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). The Lipschitz condition is global, so there is no explosion; locally Lipschitz coefficients are not treated. The equation of the library for a Brownian family, whose coefficients need only be measurable in time, is not derived from this one. Lives in MathFinLib/Probability/Martingales/Semimartingale/SemimartingaleEquation.lean and SemimartingaleGronwall.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-semimartingale-equation-stability",
+      "name": "Stability of Equations Driven by Semimartingales",
+      "description": "Let P be a finite measure and 𝓕 a filtration complete for P. Let X solve Xⁱ = J_i + Σ_k ∫ F_ik(X)₋ dZ_k with integrators Z_k and with F_ik(X) adapted and càdlàg. Let X_n solve the equation with Jⁿ, Fⁿ and integrators Zⁿ, where all Fⁿ satisfy the Lipschitz condition of entry sc-semimartingale-equation with one adapted, finite K which does not decrease in t. Let Fⁿ_ik(X) → F_ik(X) uniformly on bounded intervals in probability and Zⁿ_k → Z_k in the semimartingale topology. If Jⁿ → J uniformly on bounded intervals in probability, then Xₙ → X in the same sense. If Jⁿ → J in the semimartingale topology, then Xₙ → X in it.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquationStability\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal\n\nvariable {Ω ι κ α : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem semimartingale_equation_stability [Finite ι] [Fintype κ] [IsFiniteMeasure P]\n    [𝓕.IsComplete P] {l : Filter α} {Z : κ → ℝ≥0 → Ω → ℝ} {Zn : α → κ → ℝ≥0 → Ω → ℝ}\n    {J X : ι → ℝ≥0 → Ω → ℝ} {Jn Xn : α → ι → ℝ≥0 → Ω → ℝ} {K : ℝ≥0 → Ω → ℝ≥0}\n    {F : (ι → ℝ≥0 → Ω → ℝ) → ι → κ → ℝ≥0 → Ω → ℝ}\n    {Fn : α → (ι → ℝ≥0 → Ω → ℝ) → ι → κ → ℝ≥0 → Ω → ℝ}\n    (hZ : ∀ k, IsIntegrator 𝓕 P (Z k)) (hZn : ∀ a k, IsIntegrator 𝓕 P (Zn a k))\n    (hF : ∀ a, IsFunctionalLipschitz 𝓕 P K (Fn a))\n    (hX : IsSemimartingaleEquationSolution 𝓕 P Z J F X)\n    (hXn : ∀ a, IsSemimartingaleEquationSolution 𝓕 P (Zn a) (Jn a) (Fn a) (Xn a))\n    (hFX : ∀ i k, StronglyAdapted 𝓕 (F X i k)) (hFXc : ∀ i k ω, IsCadlag (F X i k · ω))\n    (hZl : ∀ k, TendstoEmery 𝓕 P (fun a ↦ Zn a k) l (Z k))\n    (hFl : ∀ i k, TendstoUcp P (fun a ↦ Fn a X i k) l (F X i k)) :\n    ((∀ i, TendstoUcp P (fun a ↦ Jn a i) l (J i)) →\n      ∀ i, TendstoUcp P (fun a ↦ Xn a i) l (X i)) ∧\n    ((∀ i, TendstoEmery 𝓕 P (fun a ↦ Jn a i) l (J i)) →\n      ∀ i, TendstoEmery 𝓕 P (fun a ↦ Xn a i) l (X i)) :=\n  ⟨fun hJ i ↦ hX.tendstoUcp hZ hZn hF hXn hFX hFXc hJ hZl hFl i,\n    fun hJ i ↦ hX.tendstoEmery hZ hZn hF hXn hFX hFXc hJ hZl hFl i⟩\n"
+      },
+      "metadata": {
+        "reference": "Émery, Stabilité des solutions des équations différentielles stochastiques; application aux intégrales multiplicatives stochastiques (Z. Wahrscheinlichkeitstheorie verw. Gebiete 41, 1978); Protter, Hᵖ stability of solutions of stochastic differential equations (ibid. 44, 1978)",
+        "citations": [
+          {
+            "key": "Emery1978",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter1978",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter V; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The limit is along an arbitrary filter. There is no rate, and coefficients whose Lipschitz constants have no common bound are not treated. Lives in MathFinLib/Probability/Martingales/Semimartingale/SemimartingaleEquationStability.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-density-process",
+      "name": "The Density Process of a Change of Measure",
+      "description": "Let P and Q ≪ P be finite measures and let the filtration 𝓕 satisfy the usual conditions for P. There is an adapted càdlàg process Z, unique up to indistinguishability, such that Z_t is a density of Q on 𝓕_t for every t. (i) An adapted Y is a martingale for Q if and only if Y Z is one for P. (ii) For an adapted càdlàg X, if X Z is a local martingale for P, then X is one for Q; if P ≪ Q, the converse holds. (iii) For Q-almost every path Z is bounded below by a positive number. (iv) For P-almost every path, Z stays 0 after a time at which Z or its left limit is 0.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem density_process_change_of_measure [IsFiniteMeasure P] [IsFiniteMeasure Q] [𝓕.IsComplete P]\n    [𝓕.IsRightContinuous] (hQP : Q ≪ P) :\n    ∃ Z, IsDensityProcess 𝓕 P Q Z ∧ (∀ Z', IsDensityProcess 𝓕 P Q Z' →\n        ∀ᵐ ω ∂P, ∀ t, Z t ω = Z' t ω) ∧\n      (∀ Y, StronglyAdapted 𝓕 Y → (Martingale Y 𝓕 Q ↔ Martingale (Y * Z) 𝓕 P)) ∧\n      (∀ X, StronglyAdapted 𝓕 X → (∀ ω, IsCadlag (X · ω)) →\n        (IsLocalMartingale (X * Z) 𝓕 P → IsLocalMartingale X 𝓕 Q) ∧\n          (P ≪ Q → IsLocalMartingale X 𝓕 Q → IsLocalMartingale (X * Z) 𝓕 P)) ∧\n      (∀ᵐ ω ∂Q, ∃ c > 0, ∀ t, c ≤ Z t ω) ∧\n      ∀ᵐ ω ∂P, ∀ s, Z s ω = 0 ∨ leftProcess Z (s, ω) = 0 → ∀ t, s ≤ t → Z t ω = 0 := by\n  obtain ⟨Z, hZ⟩ := exists_isDensityProcess (𝓕 := 𝓕) hQP\n  exact ⟨Z, hZ, fun _ h ↦ IsDensityProcess.ae_eq hZ h,\n    fun _ h ↦ IsDensityProcess.martingale_iff hZ h,\n    fun _ h hc ↦ ⟨IsDensityProcess.isLocalMartingale_of_mul hZ hQP h hc,\n      fun hPQ ↦ (IsDensityProcess.isLocalMartingale_iff hZ hQP hPQ h hc).1⟩,\n    IsDensityProcess.ae_exists_pos_forall_le hZ, IsDensityProcess.ae_forall_eq_zero hZ⟩\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005); Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter III; cited for the subject, the source was not read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "section III.3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. For Q ≪ P alone the converse in (ii) is not claimed. Lives in MathFinLib/Probability/Martingales/Semimartingale/DensityProcess.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-girsanov-meyer",
+      "name": "The Theorem of Girsanov and Meyer for Processes with Jumps",
+      "description": "Let P and Q be finite measures, let the filtration satisfy the usual conditions for P, let Z be the density process of Q for P, so that Q ≪ P, and M an adapted càdlàg local martingale for P; jumps are allowed. (i) If P ≪ Q, then M − ∫ Z⁻¹ d[M, Z] is a local martingale for Q. (ii) Let U_t be the jump of M at the time s ≤ t at which Z jumps to 0 from a nonzero left limit, and 0 if there is none. U has a compensator C for P. Every adapted càdlàg process equal to M − ∫ Z⁻¹ d[M, Z] + C for Q-almost every path is a local martingale for Q, and if 1/Z (with 1/0 = 0) is bounded on bounded time intervals along P-almost every path, the process M − ∫ Z⁻¹ d[M, Z] + C itself is one. (iii) If [M, Z] has a compensator C for P, the same two statements hold for M − ∫ Z₋⁻¹ dC.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem girsanov_meyer [IsFiniteMeasure P] [IsFiniteMeasure Q] [𝓕.IsComplete P]\n    [𝓕.IsRightContinuous] {M Z V : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n    (hZ : IsDensityProcess 𝓕 P Q Z) (hM : IsLocalMartingale M 𝓕 P)\n    (hMa : StronglyAdapted 𝓕 M) (hMc : ∀ ω, IsCadlag (M · ω)) (hI : IsIntegralOperator 𝓕 P M I)\n    (hJ : IsIntegralOperator 𝓕 P Z J) (hV : IsCadlagFiniteVariation 𝓕 V)\n    (hVe : ∀ᵐ ω ∂P, ∀ t, covariation I J M Z t ω = V t ω) :\n    (P ≪ Q → IsLocalMartingale (M - hV.stieltjesOperator fun z ↦ (Z z.1 z.2)⁻¹) 𝓕 Q) ∧\n    (∃ U C, IsCadlagFiniteVariation 𝓕 U ∧ (∀ᵐ ω ∂P, ∀ t, HasSum (fun s : Ioc 0 t ↦\n        if Z s ω = 0 ∧ leftProcess Z (s, ω) ≠ 0 then M s ω - leftProcess M (s, ω) else 0)\n          (U t ω)) ∧ IsCompensator 𝓕 P U C ∧\n      ((∀ᵐ ω ∂P, ∀ T : ℝ≥0, ∃ c : ℝ, ∀ s ∈ Ioc 0 T, |(Z s ω)⁻¹| ≤ c) →\n        IsLocalMartingale (M - hV.stieltjesOperator (fun z ↦ (Z z.1 z.2)⁻¹) + C) 𝓕 Q) ∧\n      ∀ N, StronglyAdapted 𝓕 N → (∀ ω, IsCadlag (N · ω)) → (∀ᵐ ω ∂Q, ∀ t, N t ω\n        = M t ω - hV.integral (fun z ↦ (Z z.1 z.2)⁻¹) t ω + C t ω) → IsLocalMartingale N 𝓕 Q) ∧\n    ∀ C (hC : IsCompensator 𝓕 P (covariation I J M Z) C),\n      ((∀ᵐ ω ∂P, ∀ T : ℝ≥0, ∃ c : ℝ, ∀ s ∈ Ioc 0 T, |(Z s ω)⁻¹| ≤ c) → IsLocalMartingale\n        (M - hC.finiteVariation.stieltjesOperator fun z ↦ (leftProcess Z z)⁻¹) 𝓕 Q) ∧\n      ∀ N, StronglyAdapted 𝓕 N → (∀ ω, IsCadlag (N · ω)) → (∀ᵐ ω ∂Q, ∀ t, N t ω\n        = M t ω - hC.finiteVariation.integral (fun z ↦ (leftProcess Z z)⁻¹) t ω) →\n          IsLocalMartingale N 𝓕 Q := by\n  obtain ⟨U, C, hU, hUe, hC⟩ := hZ.exists_isCompensator_jump_zero hM hMa hMc\n  exact ⟨fun hPQ ↦ hZ.isLocalMartingale_sub_integral_inv hPQ hM hMa hMc hI hJ hV hVe,\n    ⟨U, C, hU, hUe, hC,\n      fun hb ↦ hZ.isLocalMartingale_sub_integral_inv_add hM hMa hMc hI hJ hV hVe hU hUe hC hb,\n      fun _ hN hNc h ↦ hZ.isLocalMartingale_of_ae_eq_sub_integral_add hM hMa hMc hI hJ hV hVe hU\n        hUe hC hN hNc h⟩,\n    fun _ hC ↦ ⟨fun hb ↦ hZ.isLocalMartingale_sub_integral_inv_leftProcess hM hMa hMc hI hJ hC hb,\n      fun _ hN hNc h ↦ hZ.isLocalMartingale_of_ae_eq_sub_integral_compensator hM hMa hMc hI hJ hC\n        hN hNc h⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "Lenglart, Transformation des martingales locales par changement absolument continu de probabilités (Z. Wahrscheinlichkeitstheorie verw. Gebiete 39, 1977); Protter, Stochastic Integration and Differential Equations (2005); Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "Lenglart1977",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter III; cited for the subject, the source was not read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "section III.3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The integrals are Lebesgue–Stieltjes integrals along the paths. That an adapted càdlàg version exists in (ii) and (iii) when Z reaches 0 continuously is not claimed. The form in semimartingale characteristics is not treated. The integrals of progressively measurable processes along the paths are in OptionalIntegral.lean. Lives in MathFinLib/Probability/Martingales/Semimartingale/GirsanovMeyer.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-kazamaki-bmo",
+      "name": "Kazamaki's Theorem for Martingales of Bounded Mean Oscillation",
+      "description": "Let M be a continuous local martingale from 0 on a complete filtration, with bracket ⟨M⟩, and let E[⟨M⟩_T − ⟨M⟩_t | 𝓕_t] ≤ K < ∞ for all t ≤ T. Then exp(M − ⟨M⟩/2) is a martingale on [0, T], and its values at the stopping times up to T are uniformly integrable.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.BMOMartingale\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] {M A : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {K : ℝ≥0∞}\n\ntheorem kazamaki_bmo (hA : IsLocalBracket 𝓕 P M A) (hM : IsLocalMartingale M 𝓕 P)\n    (had : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous (M · ω)) (h0 : ∀ ω, M 0 ω = 0) (hK : K ≠ ∞)\n    (h : CondMeanLE 𝓕 P T (fun t ω ↦ ENNReal.ofReal (A T ω - A t ω)) K) :\n    Martingale (fun t ω ↦ Real.exp (M (min t T) ω - A (min t T) ω / 2)) 𝓕 P ∧\n      ClassD (fun t ω ↦ Real.exp (M (min t T) ω - A (min t T) ω / 2)) 𝓕 P :=\n  hA.martingale_exp_of_condMeanLE hM had hc h0 hK h\n"
+      },
+      "metadata": {
+        "reference": "Kazamaki, Continuous Exponential Martingales and BMO (1994)",
+        "citations": [
+          {
+            "key": "Kazamaki1994",
+            "locator": "theorem 2.3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Finite horizon T. Kazamaki's theorem is for an infinite horizon; that case is not proved. The bound is stated through integrals over the events known at t. It is assumed at fixed times; entry sc-bmo-exponential-moments shows that this is the bound at stopping times. The reverse Hölder inequality is not proved. Lives in MathFinLib/Probability/Martingales/BMOMartingale.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-bmo-exponential-moments",
+      "name": "Energy Inequalities and Exponential Moments under a Bounded Conditional Mean",
+      "description": "Let A be an adapted process whose paths are almost surely increasing and continuous on [0, T], and let E[A_T − A_t | 𝓕_t] ≤ K for all t ≤ T. Then E[(A_T − A_t)ⁿ | 𝓕_t] ≤ n! Kⁿ for all n and all t ≤ T, and E[exp(l(A_T − A_t)) | 𝓕_t] ≤ 1/(1 − lK) for l ≥ 0 with lK < 1. The bound E[R_t | 𝓕_t] ≤ K, stated through integrals over the events known at t, is the bound on Mathlib's conditional expectation if R is real, nonnegative and integrable. If the paths of R are right-continuous, it holds at all t ≤ T if and only if it holds at all stopping times on the event that they are at most T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.BMOMartingale\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\n\ntheorem bmo_energy_and_exponential_moments {A : ℝ≥0 → Ω → ℝ} {K : ℝ≥0∞}\n    (hA : StronglyAdapted 𝓕 A) (hm : ∀ᵐ ω ∂P, MonotoneOn (A · ω) (Iic T))\n    (hc : ∀ᵐ ω ∂P, ContinuousOn (A · ω) (Iic T))\n    (h : CondMeanLE 𝓕 P T (fun t ω ↦ ENNReal.ofReal (A T ω - A t ω)) K) :\n    (∀ n : ℕ, CondMeanLE 𝓕 P T (fun t ω ↦ ENNReal.ofReal (A T ω - A t ω) ^ n)\n      (n.factorial * K ^ n)) ∧\n    ∀ l : ℝ≥0, CondMeanLE 𝓕 P T (fun t ω ↦ ENNReal.ofReal (Real.exp (l * (A T ω - A t ω))))\n      (1 - l * K)⁻¹ :=\n  ⟨condMeanLE_pow hA hm hc h, condMeanLE_exp hA hm hc h⟩\n\ntheorem bmo_bound_condExp [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ} {K : ℝ} (hK : 0 ≤ K)\n    (hX : ∀ t ≤ T, Integrable (X t) P) (hX0 : ∀ t ≤ T, 0 ≤ᵐ[P] X t) :\n    CondMeanLE 𝓕 P T (fun t ω ↦ ENNReal.ofReal (X t ω)) (ENNReal.ofReal K) ↔\n      ∀ t ≤ T, P[X t | 𝓕 t] ≤ᵐ[P] fun _ ↦ K :=\n  condMeanLE_iff_condExp_le hK hX hX0\n\ntheorem bmo_bound_stoppingTime {R : ℝ≥0 → Ω → ℝ≥0∞} {K : ℝ≥0∞} (hR : ∀ t, Measurable (R t))\n    (hRc : ∀ ω t, ContinuousWithinAt (fun s ↦ R s ω) (Ici t) t) :\n    CondMeanLE 𝓕 P T R K ↔ ∀ (τ : Ω → WithTop ℝ≥0) (hτ : IsStoppingTime 𝓕 τ) (F : Set Ω),\n      MeasurableSet[hτ.measurableSpace] F →\n        ∫⁻ ω in F ∩ {ω | τ ω ≤ T}, R (τ ω).untopA ω ∂P ≤ K * P (F ∩ {ω | τ ω ≤ T}) :=\n  condMeanLE_iff_stoppingTime hR hRc\n"
+      },
+      "metadata": {
+        "reference": "Kazamaki, Continuous Exponential Martingales and BMO (1994)",
+        "citations": [
+          {
+            "key": "Kazamaki1994",
+            "locator": "chapter 2; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It is in three theorems. The conditional moments are stated through integrals over the events known at t, with values in [0, ∞]. If lK ≥ 1 the Lean bound is infinite and says nothing. The bracket of a martingale of bounded mean oscillation is the example the theorem is for; the statement does not mention a martingale. The equivalence with conditional expectations is for a finite measure. Lives in MathFinLib/Probability/Martingales/BMOMartingale.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-bsde-quadratic",
+      "name": "Backward Equations with Quadratic Growth",
+      "description": "Take the filtration generated by finitely many independent Brownian motions with continuous paths, together with the null sets. Let ξ be known at T with |ξ| ≤ M, and let the driver be predictable at fixed (y, z), with |f(t, 0, 0)| ≤ K and |f(t, y, z) − f(t, y′, z′)| ≤ K(|y − y′| + (1 + |z| + |z′|)|z − z′|). Then Y_t = ξ + ∫_t^T f(s, Y_s, Z_s) ds − ∫_t^T Z_s dB_s has a square-integrable solution with |Y| ≤ exp((2K + K²/2)T)(M + 1 + KT), and every solution with a bounded Y agrees with it. If ξ ≤ ξ′ and f ≤ f′ along the solution for (f′, ξ′), and both solutions have a bounded Y and a square-integrable Z, then Y ≤ Y′.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory\nopen ProbabilityTheory\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen scoped NNReal\n\nvariable {Ω J : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} {hBm : ∀ j t, Measurable (B j t)} {T K : ℝ≥0}\n\ntheorem bsde_quadratic (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {f : ℝ≥0 → Ω → ℝ → (J → ℝ) → ℝ}\n    (hf : IsQuadraticDriver (nullAugmentation (jointNatFiltration hBm) μ) T K f) {ξ : Ω → ℝ} {M : ℝ}\n    (hξ : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] ξ μ)\n    (hξM : ∀ᵐ ω ∂μ, |ξ ω| ≤ M) :\n    ∃ Y Z, IsScalarBSDESolution h.nullAugmentation T f ξ Y Z ∧ (∀ᵐ ω ∂μ, ∀ t ≤ T,\n      |Y t ω| ≤ Real.exp ((2 * K + K ^ 2 / 2) * T) * (M + (1 + K * T))) ∧\n      ∀ Y' Z' (R : ℝ), IsScalarBSDESolution h.nullAugmentation T f ξ Y' Z' →\n        (∀ᵐ ω ∂μ, ∀ t ≤ T, |Y' t ω| ≤ R) → (∀ᵐ ω ∂μ, ∀ t ≤ T, Y' t ω = Y t ω) ∧\n          ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, Z' t ω = Z t ω :=\n  hf.exists_unique_isScalarBSDESolution_jointNatFiltration h hBc hξ hξM\n\ntheorem bsde_quadratic_comparison {ℱ : Filtration ℝ≥0 mΩ} {hB : IsBrownianFamily B ℱ μ}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {f f' : ℝ≥0 → Ω → ℝ → (J → ℝ) → ℝ} {ξ ξ' : Ω → ℝ}\n    {Y Y' : ℝ≥0 → Ω → ℝ} {Z Z' : ℝ≥0 → Ω → J → ℝ} {R R' : ℝ}\n    (hf : IsQuadraticDriver ℱ T K f)\n    (h : IsScalarBSDESolution hB T f ξ Y Z) (h' : IsScalarBSDESolution hB T f' ξ' Y' Z')\n    (hR : ∀ᵐ ω ∂μ, ∀ t ≤ T, |Y t ω| ≤ R) (hR' : ∀ᵐ ω ∂μ, ∀ t ≤ T, |Y' t ω| ≤ R')\n    (hξ : ∀ᵐ ω ∂μ, ξ ω ≤ ξ' ω)\n    (hff' : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T,\n      f t ω (Y' t ω) (Z' t ω) ≤ f' t ω (Y' t ω) (Z' t ω)) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω ≤ Y' t ω :=\n  h.ae_le_of_quadratic hBc hf h' hR hR' hξ hff'\n"
+      },
+      "metadata": {
+        "reference": "Kobylanski, Backward stochastic differential equations and partial differential equations with quadratic growth (Annals of Probability 28, 2000); Tevzadze, Solvability of backward stochastic differential equations with quadratic growth (Stochastic Processes and their Applications 118, 2008)",
+        "citations": [
+          {
+            "key": "Kobylanski2000",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Tevzadze2008",
+            "locator": "theorem 1, propositions 1 and 2, in the numbering of the arXiv version"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It is in two theorems. The norm of z is the maximum norm. The conditions on the driver hold for every outcome. In the comparison only one of the two drivers has to satisfy them. Drivers which are only continuous in z and unbounded terminal values are not covered. Lives in MathFinLib/Probability/Brownian/SDE/QuadraticBackwardEquation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-predictable-section",
+      "name": "The Predictable Section Theorem",
+      "description": "Let P be a finite measure and let the filtration 𝓕 be right-continuous and complete for P. (i) For a predictable set E ⊆ [0, ∞) × Ω and every δ > 0 there is a predictable time τ with (τ(ω), ω) ∈ E whenever τ(ω) < ∞, and P(proj E) ≤ P(τ < ∞) + δ, where proj E is the projection of E on Ω. (ii) If X and Y are predictable real processes and X_τ = Y_τ almost surely on {τ < ∞} for every predictable time τ, then X and Y are indistinguishable.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem predictable_section [IsFiniteMeasure P] [𝓕.IsComplete P] [𝓕.IsRightContinuous] :\n    (∀ E : Set (ℝ≥0 × Ω), MeasurableSet[𝓕.predictable] E → ∀ δ : ℝ≥0∞, δ ≠ 0 →\n      ∃ τ : Ω → WithTop ℝ≥0, IsPredictableTime 𝓕 τ ∧ (∀ ω (t : ℝ≥0), τ ω = t → (t, ω) ∈ E) ∧\n        P (Prod.snd '' E) ≤ P {ω | τ ω ≠ ⊤} + δ) ∧\n    ∀ X Y : ℝ≥0 → Ω → ℝ, Measurable[𝓕.predictable] (uncurry X) →\n      Measurable[𝓕.predictable] (uncurry Y) →\n      (∀ τ : Ω → WithTop ℝ≥0, IsPredictableTime 𝓕 τ →\n        ∀ᵐ ω ∂P, ∀ t : ℝ≥0, τ ω = t → X t ω = Y t ω) → ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω :=\n  ⟨fun _ hE _ hδ ↦ exists_isPredictableTime_section hE hδ,\n    fun _ _ hX hY h ↦ ae_forall_eq_of_predictableTimes hX hY h⟩\n"
+      },
+      "metadata": {
+        "reference": "Dellacherie and Meyer, Probabilities and Potential (1978); Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "DellacherieMeyer1978",
+            "locator": "chapter IV; cited for the subject, the source was not read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. P(proj E) is the outer measure; the statement does not say that the projection is measurable. A predictable time is a random time τ for which {(t, ω) : τ(ω) ≤ t} is a predictable set; the announcing sequence is not part of the statement. Lives in MathFinLib/Probability/Martingales/Semimartingale/PredictableSection.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-predictable-projection",
+      "name": "The Predictable Projection",
+      "description": "Let P be a finite measure and let the filtration 𝓕 be right-continuous and complete for P. For every jointly measurable process X with values in [0, ∞] there is a predictable process Y with values in [0, ∞] such that Y_τ 1_{τ < ∞} = E[X_τ 1_{τ < ∞} | 𝓕_{τ−}] almost surely for every predictable time τ. It is unique up to indistinguishability, and E ∫_(0,T] Y dA = E ∫_(0,T] X dA for all T and every predictable càdlàg process A which increases from 0.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem predictable_projection [IsFiniteMeasure P] [𝓕.IsComplete P] [𝓕.IsRightContinuous]\n    {X : ℝ≥0 → Ω → ℝ≥0∞} (hX : Measurable (uncurry X)) :\n    ∃ Y : ℝ≥0 → Ω → ℝ≥0∞, Measurable[𝓕.predictable] (uncurry Y) ∧\n      (∀ τ : Ω → WithTop ℝ≥0, IsPredictableTime 𝓕 τ →\n        {ω | τ ω ≠ ⊤}.indicator (stoppedValue Y τ) =ᵐ[P]\n          P⁻[{ω | τ ω ≠ ⊤}.indicator (stoppedValue X τ) | leftMeasurableSpace 𝓕 τ]) ∧\n      (∀ Y' : ℝ≥0 → Ω → ℝ≥0∞, Measurable[𝓕.predictable] (uncurry Y') →\n        (∀ τ : Ω → WithTop ℝ≥0, IsPredictableTime 𝓕 τ →\n          {ω | τ ω ≠ ⊤}.indicator (stoppedValue Y' τ) =ᵐ[P]\n            P⁻[{ω | τ ω ≠ ⊤}.indicator (stoppedValue X τ) | leftMeasurableSpace 𝓕 τ]) →\n        ∀ᵐ ω ∂P, ∀ t, Y t ω = Y' t ω) ∧\n      ∀ A : ℝ≥0 → Ω → ℝ, ∀ hA : IsCadlagIncreasing 𝓕 A, IsStronglyPredictable 𝓕 A → ∀ T,\n        ∫⁻ ω, ∫⁻ s, Y s ω ∂hA.pathMeasure T ω ∂P = ∫⁻ ω, ∫⁻ s, X s ω ∂hA.pathMeasure T ω ∂P := by\n  obtain ⟨Y, hY⟩ := exists_isPredictableLProjection (𝓕 := 𝓕) (P := P) hX\n  exact ⟨Y, IsPredictableLProjection.measurable hY, IsPredictableLProjection.ae_eq_condLExp hY,\n    fun _ h1 h2 ↦ IsPredictableLProjection.ae_forall_eq hY ⟨h1, h2⟩ (.of_forall fun _ _ ↦ rfl),\n    fun _ hA hAp T ↦ IsPredictableLProjection.lintegral_lintegral_eq hY hX hA hAp T⟩\n"
+      },
+      "metadata": {
+        "reference": "Dellacherie and Meyer, Probabilities and Potential B (1982); Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "DellacherieMeyer1982",
+            "locator": "chapter VI; cited for the subject, the source was not read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. X need be neither adapted nor bounded; the conditional expectation is the one of a function with values in [0, ∞]. Real processes are treated in the same file through their positive and negative parts: a projection with finite values exists if and only if the projection of |X| is finite. The optional projection is not constructed. Lives in MathFinLib/Probability/Martingales/Semimartingale/PredictableProjection.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-predictable-projection-local-martingale",
+      "name": "The Predictable Projection of a Local Martingale",
+      "description": "Let P be a finite measure, let the filtration 𝓕 be right-continuous and complete for P, and let M be an adapted local martingale with càdlàg paths. The predictable projection of M is the process M₋ of its left limits, with M₀₋ = M₀. If τ is a predictable time and M_τ 1_{τ < ∞} is integrable, then M_{τ−} 1_{τ < ∞} = E[M_τ 1_{τ < ∞} | 𝓕_{τ−}] almost surely.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem predictable_projection_local_martingale [IsFiniteMeasure P] [𝓕.IsComplete P]\n    [𝓕.IsRightContinuous] {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)\n    (ha : StronglyAdapted 𝓕 M) (hc : ∀ ω, IsCadlag (M · ω)) :\n    IsPredictableProjection 𝓕 P M (fun t ω ↦ leftProcess M (t, ω)) ∧\n      ∀ τ : Ω → WithTop ℝ≥0, IsPredictableTime 𝓕 τ →\n        Integrable ({ω | τ ω ≠ ⊤}.indicator (stoppedValue M τ)) P →\n        {ω | τ ω ≠ ⊤}.indicator (stoppedValue (fun t ω ↦ leftProcess M (t, ω)) τ) =ᵐ[P]\n          P[{ω | τ ω ≠ ⊤}.indicator (stoppedValue M τ) | leftMeasurableSpace 𝓕 τ] :=\n  have h : IsPredictableProjection 𝓕 P M (fun t ω ↦ leftProcess M (t, ω)) :=\n    ProbabilityTheory.IsLocalMartingale.isPredictableProjection hM ha hc\n  ⟨h, fun _ hτ hi ↦ IsPredictableProjection.valueAt_ae_eq h hτ hi⟩\n"
+      },
+      "metadata": {
+        "reference": "Dellacherie and Meyer, Probabilities and Potential B (1982); Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003)",
+        "citations": [
+          {
+            "key": "DellacherieMeyer1982",
+            "locator": "chapter VI; cited for the subject, the source was not read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The projection of a real process is here the difference of the projections of its positive and negative parts, both finite at all times, almost surely; a projection with infinite values is not considered. Lives in MathFinLib/Probability/Martingales/Semimartingale/PredictableProjection.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-predictable-bracket",
+      "name": "The Predictable Bracket of a Local Martingale with Jumps",
+      "description": "Let P be a finite measure, let the filtration 𝓕 be right-continuous and complete for P, and let M be an adapted local martingale with càdlàg paths. (i) M² − M₀² has a predictable compensator ⟨M⟩ if and only if M is locally a martingale bounded in L². (ii) Let the paths of ⟨M⟩ increase from 0 and let K be predictable. The stochastic integral of K against M exists and is locally a martingale bounded in L² if and only if ∫_(0,T] K² d⟨M⟩ < ∞ for all T, almost surely. (iii) If this integral Y exists and is a martingale, then E[Y_T²] = E ∫_(0,T] K² d⟨M⟩ for all T, also when one side is infinite.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem predictable_bracket [IsFiniteMeasure P] [𝓕.IsComplete P] [𝓕.IsRightContinuous]\n    {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P) (hMa : StronglyAdapted 𝓕 M)\n    (hMc : ∀ ω, IsCadlag (M · ω)) :\n    ((∃ B, IsCompensator 𝓕 P (fun t ω ↦ M t ω * M t ω - M 0 ω * M 0 ω) B) ↔\n      IsLocallySquareIntegrable M 𝓕 P) ∧\n    ∀ B (hB : IsCadlagIncreasing 𝓕 B),\n      IsCompensator 𝓕 P (fun t ω ↦ M t ω * M t ω - M 0 ω * M 0 ω) B →\n      ∀ K : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] K →\n        ((∃ Y, IsVectorIntegral 𝓕 P (fun _ : Unit ↦ M) (fun _ ↦ K) Y ∧\n            IsLocallySquareIntegrable Y 𝓕 P) ↔\n          ∀ᵐ ω ∂P, ∀ T, ∫⁻ s, ‖K (s, ω)‖ₑ ^ 2 ∂hB.pathMeasure T ω ≠ ∞) ∧\n        ∀ Y, IsVectorIntegral 𝓕 P (fun _ : Unit ↦ M) (fun _ ↦ K) Y → Martingale Y 𝓕 P →\n          ∀ T, ∫⁻ ω, ‖Y T ω‖ₑ ^ 2 ∂P\n            = ∫⁻ ω, ∫⁻ s, ‖K (s, ω)‖ₑ ^ 2 ∂hB.pathMeasure T ω ∂P :=\n  ⟨exists_isPredictableBracket_self_iff hM hMa hMc, fun _ hB h _ hK ↦\n    ⟨IsPredictableBracket.exists_isVectorIntegral_isLocallySquareIntegrable_iff h hB hM hMa hMc hK,\n      fun _ hY hm T ↦ IsPredictableBracket.lintegral_sq_eq h hB hM hMa hMc hY hm T⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "Kunita and Watanabe, On square integrable martingales (Nagoya Mathematical Journal 30, 1967); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "KunitaWatanabe1967",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter III; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Locally a martingale bounded in L² is IsLocallySquareIntegrable of the BrownianMotion package: the stopped process is set to 0 where the stopping time is 0, so M₀ need not be square integrable (Jacod and Shiryaev ask for that); hence the bracket compensates M² − M₀². K need not be locally bounded; the integral is the vector stochastic integral of entry sc-vector-integral with one integrator. A compensator is a predictable càdlàg process of finite variation from 0 whose difference to the process is a local martingale. (ii) and (iii) take a version of ⟨M⟩ all of whose paths increase; it exists (exists_isCadlagIncreasing_isPredictableBracket). Lives also in PredictableBracket.lean. Agreement with predQuadVariation of the BrownianMotion package is not shown. Lives in MathFinLib/Probability/Martingales/Semimartingale/PredictableBracketIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-galtchouk-kunita-watanabe",
+      "name": "The Galtchouk–Kunita–Watanabe Decomposition",
+      "description": "Let P be a finite measure and let the filtration 𝓕 be right-continuous and complete for P. Let S¹, …, Sᵈ be adapted càdlàg processes which are locally martingales bounded in L², and let V be a càdlàg martingale bounded in L²; jumps are allowed. There is a predictable H = (H¹, …, Hᵈ) such that V_t = V₀ + ∫₀ᵗ H dS + L_t for all t, almost surely, where the vector integral Y = ∫ H dS and L are càdlàg martingales bounded in L² and every product L Sⁱ is a local martingale. Y and L are unique up to indistinguishability.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.KunitaWatanabe\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen scoped NNReal ENNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem galtchouk_kunita_watanabe [IsFiniteMeasure P] [𝓕.IsComplete P] [𝓕.IsRightContinuous]\n    {S : ι → ℝ≥0 → Ω → ℝ} {V : ℝ≥0 → Ω → ℝ} (hS : ∀ i, IsLocallySquareIntegrable (S i) 𝓕 P)\n    (hSa : ∀ i, StronglyAdapted 𝓕 (S i)) (hSc : ∀ i ω, IsCadlag (S i · ω))\n    (hV : IsSquareIntegrable V 𝓕 P) :\n    ∃ H Y L, (IsVectorIntegral 𝓕 P S H Y ∧ IsSquareIntegrable Y 𝓕 P ∧ IsSquareIntegrable L 𝓕 P ∧\n        (∀ i, IsLocalMartingale (fun t ω ↦ L t ω * S i t ω) 𝓕 P) ∧\n        ∀ᵐ ω ∂P, ∀ t, V t ω = V 0 ω + Y t ω + L t ω) ∧\n      ∀ H' Y' L', IsVectorIntegral 𝓕 P S H' Y' → IsSquareIntegrable Y' 𝓕 P →\n        IsSquareIntegrable L' 𝓕 P →\n        (∀ i, IsLocalMartingale (fun t ω ↦ L' t ω * S i t ω) 𝓕 P) →\n        (∀ᵐ ω ∂P, ∀ t, V t ω = V 0 ω + Y' t ω + L' t ω) →\n          ∀ᵐ ω ∂P, ∀ t, Y t ω = Y' t ω ∧ L t ω = L' t ω := by\n  obtain ⟨H, Y, L, h⟩ := exists_isKunitaWatanabeDecomposition hS hSa hSc hV\n  exact ⟨H, Y, L, ⟨h.1, h.2, h.3, h.4, h.5⟩, fun _ _ _ h1 h2 h3 h4 h5 ↦\n    IsKunitaWatanabeDecomposition.ae_eq_of_isKunitaWatanabeDecomposition h ⟨h1, h2, h3, h4, h5⟩\n      (fun i ↦ let ⟨τ, hτ, hm⟩ := hS i; ⟨τ, hτ, fun n ↦ ⟨(hm n).1, (hm n).2⟩⟩) hSa hSc⟩\n"
+      },
+      "metadata": {
+        "reference": "Kunita and Watanabe, On square integrable martingales (Nagoya Mathematical Journal 30, 1967); Galtchouk, Représentation des martingales engendrées par un processus à accroissements indépendants (Annales de l’Institut Henri Poincaré B 12, 1976)",
+        "citations": [
+          {
+            "key": "KunitaWatanabe1967",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Galtchouk1976",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "section IV.3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The integral is the vector stochastic integral of entry sc-vector-integral, so the integrals of the components need not exist one by one. Locally bounded in L² is meant after S₀ is set to 0 where the stopping time is 0, so S₀ need not be square integrable. H is not unique. Bounded in L² means over the whole time axis. That the integrand for one S is d⟨V, S⟩/d⟨S⟩ is exists_isKunitaWatanabeDecomposition_iff in the same file. Lives in MathFinLib/Probability/Martingales/Semimartingale/KunitaWatanabe.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

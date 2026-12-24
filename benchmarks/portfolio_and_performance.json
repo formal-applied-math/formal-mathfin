@@ -2353,6 +2353,185 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-inada-conjugate",
+      "name": "The Conjugate of an Inada Utility",
+      "description": "Let U be strictly concave and differentiable on (0, ∞) with U′(0+) = ∞ and U′(∞) = 0, and let V(y) = sup_{x > 0} (U(x) − xy). (i) For every y > 0 there is an x > 0 with U′(x) = y; the supremum is attained there, V(y) = U(x) − xy, and V is differentiable at y with V′(y) = −x. (ii) U(x) = inf_{y > 0} (V(y) + xy) for every x > 0. (iii) If U is positive somewhere, the asymptotic elasticity limsup_{x → ∞} x U′(x)/U(x) lies in [0, 1].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.InadaUtility\n\nopen MathFinLib Filter Set\nopen scoped Topology\n\nvariable {U : ℝ → ℝ} (hU : StrictConcaveOn ℝ (Ioi 0) U)\n  (hd : ∀ x, 0 < x → DifferentiableAt ℝ U x) (h0 : Tendsto (deriv U) (𝓝[>] 0) atTop)\n  (hi : Tendsto (deriv U) atTop (𝓝 0))\n\ninclude hU hd h0 hi\n\ntheorem inada_conjugate_derivative {y : ℝ} (hy : 0 < y) :\n    ∃ x, 0 < x ∧ deriv U x = y ∧\n      ⨆ z ∈ Ioi (0 : ℝ), ((U z - z * y : ℝ) : EReal) = ((U x - x * y : ℝ) : EReal) ∧\n      HasDerivAt (fun y ↦ (⨆ z ∈ Ioi (0 : ℝ), ((U z - z * y : ℝ) : EReal)).toReal) (-x) y :=\n  have h : IsInadaUtility U := ⟨hU, hd, h0, hi⟩\n  ⟨inverseMarginal U y, h.inverseMarginal_pos hy, h.deriv_inverseMarginal hy,\n    h.utilityConjugate_eq hy, h.hasDerivAt_utilityConjugate hy⟩\n\ntheorem inada_biconjugate {x : ℝ} (hx : 0 < x) :\n    (U x : EReal) = ⨅ y ∈ Ioi (0 : ℝ),\n      ((⨆ z ∈ Ioi (0 : ℝ), ((U z - z * y : ℝ) : EReal)) + ((x * y : ℝ) : EReal)) :=\n  IsInadaUtility.eq_iInf_utilityConjugate ⟨hU, hd, h0, hi⟩ hx\n\ntheorem inada_asymptotic_elasticity {x : ℝ} (hx : 0 < x) (h : 0 < U x) :\n    limsup (fun x ↦ ((x * deriv U x / U x : ℝ) : EReal)) atTop ∈ Icc 0 1 :=\n  IsInadaUtility.asymptoticElasticity_mem_Icc ⟨hU, hd, h0, hi⟩ hx h\n"
+      },
+      "metadata": {
+        "reference": "Kramkov and Schachermayer, The asymptotic elasticity of utility functions and optimal investment in incomplete markets (Annals of Applied Probability 9, 1999)",
+        "citations": [
+          {
+            "key": "KramkovSchachermayer1999",
+            "locator": "sections 2 and 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. V takes values in the extended real line, and the derivative is that of its real part, which is all of it for y > 0. The module also proves that V is continuously differentiable, strictly convex and strictly decreasing. Lives in MathFinLib/Choice/Utility/InadaUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-abstract-utility-duality",
+      "name": "Utility Duality Between Two Polar Sets of Random Variables",
+      "description": "Let C and D be sets of nonnegative random variables on a probability space, each the polar of the other for E[gh] ≤ 1, with 1 in C and an almost surely positive element of D. Let U be an Inada utility with conjugate V, u(x) = sup_{g ∈ C} E[U(xg)] and v(y) = inf_{h ∈ D} E[V(yh)], with u finite somewhere. (i) Then u is finite on (0, ∞) and continuously differentiable, u(x) = inf_{y > 0} (v(y) + xy) and v(y) = sup_{x > 0} (u(x) − xy), v is finite for all large y and strictly convex where it is finite, and a finite v(y) is attained by a unique h in D. (ii) If the asymptotic elasticity of U is below 1, then v is finite everywhere, u is again an Inada utility, and for x > 0 and y = u′(x) the minimum v(y) is attained by an h > 0 in D, there is a g in C with xg = I(yh), where I is the inverse of U′, E[U(xg)] = u(x) and E[xg·yh] = xy, and g is the only maximiser.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.UtilityDualityOptimisers\n\nopen MathFinLib MeasureTheory Set\nopen scoped ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  {C D : Set (Ω → ℝ)} {U : ℝ → ℝ}\n\ntheorem abstract_utility_duality (hC : C = polarL0 P D) (hD : D = polarL0 P C)\n    (h1 : (fun _ ↦ 1) ∈ C) (hpos : ∃ h ∈ D, ∀ᵐ ω ∂P, 0 < h ω) (hU : IsInadaUtility U)\n    (hfin : ∃ x, 0 < x ∧ primalUtilityValue P U C x < ⊤) :\n    (∀ x, 0 < x → primalUtilityValue P U C x < ⊤ ∧ primalUtilityValue P U C x =\n        ⨅ y ∈ Ioi (0 : ℝ), (dualUtilityValue P U D y + ((x * y : ℝ) : EReal))) ∧\n      (∀ y, 0 < y → dualUtilityValue P U D y =\n        ⨆ x ∈ Ioi (0 : ℝ), (primalUtilityValue P U C x - ((x * y : ℝ) : EReal))) ∧\n      ContDiffOn ℝ 1 (fun x ↦ (primalUtilityValue P U C x).toReal) (Ioi 0) ∧\n      (∃ y₀, 0 < y₀ ∧ ∀ y, y₀ ≤ y → dualUtilityValue P U D y < ⊤) ∧\n      StrictConvexOn ℝ {y | 0 < y ∧ dualUtilityValue P U D y < ⊤}\n        (fun y ↦ (dualUtilityValue P U D y).toReal) ∧\n      ∀ y, 0 < y → dualUtilityValue P U D y < ⊤ →\n        ∃ h ∈ D, erealIntegral P (fun ω ↦ utilityConjugate U (y * h ω)) =\n            dualUtilityValue P U D y ∧\n          ∀ h' ∈ D, erealIntegral P (fun ω ↦ utilityConjugate U (y * h' ω)) =\n            dualUtilityValue P U D y → h' =ᵐ[P] h :=\n  have hCD : IsUtilityDualPair P C D := ⟨hC, hD, h1, hpos⟩\n  ⟨fun _ hx ↦ ⟨hCD.primalUtilityValue_lt_top hU hfin hx, hCD.primalUtilityValue_eq_iInf hU hx⟩,\n    fun _ hy ↦ hCD.dualUtilityValue_eq_iSup hU hy, hCD.contDiffOn_primalUtilityValue hU hfin,\n    hCD.exists_forall_dualUtilityValue_lt_top hU hfin,\n    hCD.strictConvexOn_dualUtilityValue hU,\n    fun _ hy hv ↦ hCD.exists_dual_optimiser hU hy hv⟩\n\ntheorem abstract_utility_duality_optimisers (hC : C = polarL0 P D) (hD : D = polarL0 P C)\n    (h1 : (fun _ ↦ 1) ∈ C) (hpos : ∃ h ∈ D, ∀ᵐ ω ∂P, 0 < h ω) (hU : IsInadaUtility U)\n    (hAE : asymptoticElasticity U < 1) (hfin : ∃ x, 0 < x ∧ primalUtilityValue P U C x < ⊤)\n    {x y : ℝ} (hx : 0 < x) (hy : y = deriv (fun x ↦ (primalUtilityValue P U C x).toReal) x) :\n    (∀ z, 0 < z → dualUtilityValue P U D z < ⊤) ∧\n      IsInadaUtility (fun x ↦ (primalUtilityValue P U C x).toReal) ∧\n      ∃ h ∈ D, (∀ᵐ ω ∂P, 0 < h ω) ∧\n      erealIntegral P (fun ω ↦ utilityConjugate U (y * h ω)) = dualUtilityValue P U D y ∧\n      ∃ g ∈ C, (∀ᵐ ω ∂P, x * g ω = inverseMarginal U (y * h ω)) ∧\n        erealIntegral P (fun ω ↦ extendedUtility U (x * g ω)) = primalUtilityValue P U C x ∧\n        Integrable (fun ω ↦ x * g ω * (y * h ω)) P ∧ ∫ ω, x * g ω * (y * h ω) ∂P = x * y ∧\n        ∀ g' ∈ C, erealIntegral P (fun ω ↦ extendedUtility U (x * g' ω)) =\n          primalUtilityValue P U C x → g' =ᵐ[P] g :=\n  have hCD : IsUtilityDualPair P C D := ⟨hC, hD, h1, hpos⟩\n  have hv := fun z (hz : 0 < z) ↦ hCD.dualUtilityValue_lt_top hU hAE hfin hz\n  ⟨hv, hCD.isInadaUtility_primalUtilityValue hU hv,\n    hCD.exists_optimisers_of_asymptoticElasticity_lt_one hU hAE hfin hx hy⟩\n"
+      },
+      "metadata": {
+        "reference": "Kramkov and Schachermayer, The asymptotic elasticity of utility functions and optimal investment in incomplete markets (Annals of Applied Probability 9, 1999)",
+        "citations": [
+          {
+            "key": "KramkovSchachermayer1999",
+            "locator": "theorems 3.1 and 3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Random variables are almost everywhere measurable real functions, the utility of zero wealth is its limit U(0+), and an expectation ∞ − ∞ counts as −∞. Boundedness of C in probability follows from the positive element of D and is not a hypothesis. The bound of Kramkov and Schachermayer for the asymptotic elasticity of u is not part of the entry. Lives in MathFinLib/Choice/Utility/UtilityDualityOptimisers.lean, with the conjugacy from Choice/Utility/RobustUtilityDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-kramkov-schachermayer",
+      "name": "Utility Maximisation in an Incomplete Market with Continuous Prices",
+      "description": "Let a family of prices be adapted and continuous on a compact time interval, on a probability space, with at least one equivalent local martingale law. Let U be an Inada utility with asymptotic elasticity below 1 and conjugate V, and let u(x), the supremum of E[U(x + G_T)] over the admissible gains G with x + G_T ≥ 0, be finite for some x > 0. Let D be the smallest convex and solid set of random variables, closed in probability, which contains the densities of the equivalent local martingale laws. For x > 0 and y = u′(x), the minimum of E[V(yY)] over D is attained by a unique Y, which is positive; some admissible gain G attains u(x), and its final value is unique; x + G_T = I(yY) for the inverse I of U′, and E[(x + G_T) yY] = xy.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.MarketUtilityDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  [ConditionallyCompleteLinearOrderBot I] [OrderTop I] [TopologicalSpace I] [OrderTopology I]\n  [SecondCountableTopology I] [DenselyOrdered I] {𝓕 : Filtration I mΩ}\n\ntheorem kramkov_schachermayer {S : J → I → Ω → ℝ} (ha : ∀ j, StronglyAdapted 𝓕 (S j))\n    (hc : ∀ j ω, Continuous fun t ↦ S j t ω) (hne : (localMartingaleLaws 𝓕 P S).Nonempty)\n    {U : ℝ → ℝ} (hU : IsInadaUtility U) (hAE : asymptoticElasticity U < 1) {u : ℝ → EReal}\n    (hu : u = gainUtilityValue P U\n      {k | ∃ G, ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G ∧ k = G ⊤})\n    (hfin : ∃ x, 0 < x ∧ u x < ⊤) {x y : ℝ} (hx : 0 < x)\n    (hy : y = deriv (fun x ↦ (u x).toReal) x) {D : Set (Ω → ℝ)}\n    (hD : D = polarL0 P (polarL0 P (lawDensities P (localMartingaleLaws 𝓕 P S)))) :\n    ∃ Y ∈ D, (∀ᵐ ω ∂P, 0 < Y ω) ∧\n      erealIntegral P (fun ω ↦ utilityConjugate U (y * Y ω)) = dualUtilityValue P U D y ∧\n      (∀ Y' ∈ D, erealIntegral P (fun ω ↦ utilityConjugate U (y * Y' ω)) =\n        dualUtilityValue P U D y → Y' =ᵐ[P] Y) ∧\n      ∃ G, ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G ∧\n        (∀ᵐ ω ∂P, x + G ⊤ ω = inverseMarginal U (y * Y ω)) ∧\n        erealIntegral P (fun ω ↦ extendedUtility U (x + G ⊤ ω)) = u x ∧\n        Integrable (fun ω ↦ (x + G ⊤ ω) * (y * Y ω)) P ∧\n        ∫ ω, (x + G ⊤ ω) * (y * Y ω) ∂P = x * y ∧\n        ∀ G', ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G' →\n          (∀ᵐ ω ∂P, 0 ≤ x + G' ⊤ ω) →\n          erealIntegral P (fun ω ↦ extendedUtility U (x + G' ⊤ ω)) = u x → G' ⊤ =ᵐ[P] G ⊤ :=\n  exists_optimal_localizedGain ha hc hne hU hAE hu hfin hx hy hD\n"
+      },
+      "metadata": {
+        "reference": "Kramkov and Schachermayer, The asymptotic elasticity of utility functions and optimal investment in incomplete markets (Annals of Applied Probability 9, 1999)",
+        "citations": [
+          {
+            "key": "KramkovSchachermayer1999",
+            "locator": "theorems 2.1 and 2.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Admissible gains are the limits of localized gains, bounded below, of entry mf-continuous-nflvr. D is written as the bipolar of the densities; that it is the smallest such set is entry mf-bipolar-l0. The supermartingale deflators of the paper do not occur, and the paper has semimartingale prices. Locally bounded prices with jumps, with vector stochastic integrals, are exists_optimal_admissibleGain in the same module. Lives in MathFinLib/Choice/Utility/MarketUtilityDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-stochastic-differential-utility",
+      "name": "Stochastic Differential Utility for a Lipschitz Aggregator",
+      "description": "Take the filtration generated by finitely many independent Brownian motions with continuous paths, together with the null sets. Let c be a predictable consumption rate, ξ square integrable, and f(c, v) an aggregator that is measurable in c and Lipschitz in v, with ∫₀ᵀ |f(c_s, 0)| ds square integrable. Then there is an adapted continuous process V, square integrable in time and outcome, with V_t = E[ξ + ∫_t^T f(c_s, V_s) ds | 𝓕_t] almost surely for each t ≤ T, and any other one agrees with it at all times up to T, almost surely. If f increases with c, then V increases with c and ξ. If f is concave in (c, v) for c in a convex set, the utility process of a mixture of two pairs (c, ξ) is at least the mixture of the two utility processes. Both hold at all times up to T, almost surely.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticDifferentialUtility\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen scoped NNReal ENNReal\n\nvariable {Ω J C : Type*} [Finite J] [MeasurableSpace C] [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ} {hBm : ∀ j t, Measurable (B j t)} {T K : ℝ≥0}\n  {f : C → ℝ → ℝ} {c c' : ℝ≥0 → Ω → C} {ξ ξ' : Ω → ℝ} {V V' W : ℝ≥0 → Ω → ℝ}\n\ntheorem stochastic_differential_utility_exists_unique\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hf : ∀ v, Measurable fun x ↦ f x v) (hfK : ∀ x, LipschitzWith K (f x))\n    (hc : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c))\n    (hc0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞) (hξ : MemLp ξ 2 μ) :\n    ∃ V, IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T f c ξ V ∧\n      ∀ V', IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n        f c ξ V' → ∀ᵐ ω ∂μ, ∀ t ≤ T, V' t ω = V t ω :=\n  exists_unique_isStochasticDifferentialUtility_jointNatFiltration h hBc hf hfK hc hc0 hξ\n\ntheorem stochastic_differential_utility_monotone [Preorder C]\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hf : ∀ v, Measurable fun x ↦ f x v) (hfK : ∀ x, LipschitzWith K (f x))\n    (hc : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c))\n    (hc0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞) (hξ : MemLp ξ 2 μ)\n    (hc' : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c'))\n    (hc0' : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c' t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (hξ' : MemLp ξ' 2 μ) (hmono : ∀ v, Monotone fun x ↦ f x v)\n    (hcc' : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, c t ω ≤ c' t ω) (hξξ' : ξ ≤ᵐ[μ] ξ')\n    (hV : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c ξ V)\n    (hV' : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c' ξ' V') :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, V t ω ≤ V' t ω :=\n  have := Fintype.ofFinite J\n  IsStochasticDifferentialUtility.ae_le_of_le\n    (HasPredictableRepresentation.nullAugmentation\n      (hasPredictableRepresentation_jointNatFiltration h hBc T)) le_sup_right hBc\n    hmono (isLipschitzDriver_aggregator hf hfK hc hc0)\n    (isLipschitzDriver_aggregator hf hfK hc' hc0') hξ hξ' hV hV' hξξ' hcc'\n\ntheorem stochastic_differential_utility_concave [AddCommGroup C] [Module ℝ C] {S : Set C} {a b : ℝ}\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hf : ∀ v, Measurable fun x ↦ f x v) (hfK : ∀ x, LipschitzWith K (f x))\n    (hc : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c))\n    (hc0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞) (hξ : MemLp ξ 2 μ)\n    (hc' : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry c'))\n    (hc0' : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (c' t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (hξ' : MemLp ξ' 2 μ)\n    (hm : Measurable[(nullAugmentation (jointNatFiltration hBm) μ).predictable]\n      (Function.uncurry fun t ω ↦ a • c t ω + b • c' t ω))\n    (hm0 : ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖f (a • c t ω + b • c' t ω) 0‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞)\n    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1)\n    (hconc : ConcaveOn ℝ (S ×ˢ univ) fun p : C × ℝ ↦ f p.1 p.2)\n    (hcS : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, c t ω ∈ S ∧ c' t ω ∈ S)\n    (hV : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c ξ V)\n    (hV' : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f c' ξ' V')\n    (hW : IsStochasticDifferentialUtility (nullAugmentation (jointNatFiltration hBm) μ) μ T\n      f (fun t ω ↦ a • c t ω + b • c' t ω) (fun ω ↦ a * ξ ω + b * ξ' ω) W) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, a * V t ω + b * V' t ω ≤ W t ω :=\n  have := Fintype.ofFinite J\n  IsStochasticDifferentialUtility.smul_add_smul_ae_le\n    (HasPredictableRepresentation.nullAugmentation\n      (hasPredictableRepresentation_jointNatFiltration h hBc T)) le_sup_right hBc\n    hconc ha hb hab (isLipschitzDriver_aggregator hf hfK hc hc0)\n    (isLipschitzDriver_aggregator hf hfK hc' hc0') (isLipschitzDriver_aggregator hf hfK hm hm0)\n    hξ hξ' hV hV' hW hcS\n"
+      },
+      "metadata": {
+        "reference": "Duffie and Epstein, Stochastic Differential Utility (Econometrica 60, 1992); El Karoui, Peng and Quenez, Backward Stochastic Differential Equations in Finance (Mathematical Finance 7, 1997)",
+        "citations": [
+          {
+            "key": "DuffieEpstein1992",
+            "locator": "not read"
+          },
+          {
+            "key": "ElKarouiPengQuenez1997",
+            "locator": "not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. A finite horizon. The Lipschitz constant is the same for all rates of consumption, which may have values in any measurable space. For the concavity the integral of |f(c, 0)| over [0, T] is square integrable along the mixture too. The Epstein–Zin aggregator is not Lipschitz in v and is not covered. Lives in MathFinLib/Choice/Utility/StochasticDifferentialUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-robust-utility-duality",
+      "name": "Robust Utility Maximisation by Duality",
+      "description": "Let a family of prices be adapted and continuous on a compact time interval, on a probability space (Ω, P), with at least one equivalent local martingale law. Let U be an Inada utility. Let 𝒬 be a convex set of probability measures whose densities are closed in probability, and let an event be null under P if and only if it is null under every Q in 𝒬. For x > 0 let u(x) be the supremum of inf_{Q ∈ 𝒬} E_Q[U(x + G_T)] over the admissible gains G with x + G_T ≥ 0 P-almost surely, and let u_Q(x) be the supremum of E_Q[U(x + G_T)] over the same gains for one Q. Suppose that u_Q is finite somewhere for some Q in 𝒬 equivalent to P. Let v(y) be the infimum of the dual values v_Q(y) over the Q in 𝒬 equivalent to P. Then for x > 0: u(x) = u_Q(x) for some Q in 𝒬, u(x) is the infimum of u_Q(x) over the Q in 𝒬 equivalent to P, U(x) ≤ u(x) < ∞, and u(x) = inf_{y > 0} (v(y) + xy). The function u is concave. For y > 0: v(y) > −∞, and if v(y) < ∞, then v(y) = sup_{x > 0} (u(x) − xy). If the asymptotic elasticity of U is below 1, then v is finite everywhere.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.RobustMarketUtility\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped ENNReal\n\nvariable {Ω I J : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n  [ConditionallyCompleteLinearOrderBot I] [OrderTop I] [TopologicalSpace I] [OrderTopology I]\n  [SecondCountableTopology I] [DenselyOrdered I] {𝓕 : Filtration I mΩ}\n\ntheorem robust_utility_duality {S : J → I → Ω → ℝ} (ha : ∀ j, StronglyAdapted 𝓕 (S j))\n    (hc : ∀ j ω, Continuous fun t ↦ S j t ω) (hne : (localMartingaleLaws 𝓕 P S).Nonempty)\n    {𝒬 : Set (Measure Ω)} (hprob : ∀ Q ∈ 𝒬, IsProbabilityMeasure Q) (hconv : Convex ℝ≥0∞ 𝒬)\n    (hclosed : ∀ (Z : ℕ → Ω → ℝ) (f : Ω → ℝ), (∀ n, Z n ∈ lawDensities P 𝒬) →\n      TendstoInMeasure P Z Filter.atTop f → f ∈ lawDensities P 𝒬)\n    (hnull : ∀ A, MeasurableSet A → (P A = 0 ↔ ∀ Q ∈ 𝒬, Q A = 0))\n    {U : ℝ → ℝ} (hU : IsInadaUtility U) {K : Set (Ω → ℝ)}\n    (hK : K = {k | ∃ G, ProbabilityTheory.IsAdmissibleGain 𝓕 P (localizedGains 𝓕 S) G ∧ k = G ⊤})\n    (hfin : ∃ Q ∈ 𝒬, P ≪ Q ∧ ∃ x, 0 < x ∧ gainUtilityValue Q U K x < ⊤) {u v : ℝ → EReal}\n    (hu : u = fun x ↦ ⨆ k ∈ {k | k ∈ K ∧ ∀ᵐ ω ∂P, 0 ≤ x + k ω},\n      ⨅ Q ∈ 𝒬, erealIntegral Q (fun ω ↦ extendedUtility U (x + k ω)))\n    (hv : v = fun y ↦ ⨅ Q ∈ {Q | Q ∈ 𝒬 ∧ P ≪ Q}, dualUtilityValue Q U\n      (polarL0 Q (polarL0 Q (lawDensities Q (localMartingaleLaws 𝓕 P S)))) y) :\n    (∀ x, 0 < x →\n      (∃ Q ∈ 𝒬, u x = ⨆ k ∈ {k | k ∈ K ∧ ∀ᵐ ω ∂P, 0 ≤ x + k ω},\n        erealIntegral Q (fun ω ↦ extendedUtility U (x + k ω))) ∧\n      u x = ⨅ Q ∈ {Q | Q ∈ 𝒬 ∧ P ≪ Q}, gainUtilityValue Q U K x ∧ U x ≤ u x ∧ u x < ⊤ ∧\n      u x = ⨅ y ∈ Ioi (0 : ℝ), (v y + ((x * y : ℝ) : EReal))) ∧\n    ConcaveOn ℝ (Ioi 0) (fun x ↦ (u x).toReal) ∧\n    ∀ y, 0 < y → ⊥ < v y ∧ (asymptoticElasticity U < 1 → v y < ⊤) ∧\n      (v y < ⊤ → v y = ⨆ x ∈ Ioi (0 : ℝ), (u x - ((x * y : ℝ) : EReal))) := by\n  have h𝒬 : IsPriorSet P 𝒬 := isPriorSet_iff.2 ⟨hprob, hconv, hclosed, hnull⟩\n  have h := robust_duality_localizedGains ha hc hne h𝒬 hU hK hfin hu hv\n  refine ⟨fun x hx ↦ ?_, h.2⟩\n  obtain ⟨⟨Q, hQ, hQu⟩, -, hu⟩ := h.1 x hx\n  exact ⟨⟨Q, hQ, hQu.trans (by simp only [robustGainUtilityValue, iInf_singleton])⟩, hu⟩\n"
+      },
+      "metadata": {
+        "reference": "Schied and Wu, Duality theory for optimal investments under model uncertainty (Statistics & Decisions 23, 2005)",
+        "citations": [
+          {
+            "key": "SchiedWu2005",
+            "locator": "theorem 2.2 without the limits (10), and the least favourable measure of theorem 2.6; numbering of SFB 649 Discussion Paper 2005-025"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Admissible gains are those of entry mf-kramkov-schachermayer. The dual value v_Q(y) is the infimum of E_Q[V(yY)], for the conjugate V of U, over the smallest convex, solid and closed set which contains the densities of the equivalent local martingale laws with respect to Q; the supermartingales of the paper do not occur. The paper states v(y) = sup (u(x) − xy) for all y > 0; the entry has it where v(y) is finite. That some gain attains u(x), and the limits of u′ at 0 and of v′ at ∞, are not part of the entry. Locally bounded prices with jumps are robust_duality_admissibleGains in the same module. Lives in MathFinLib/Choice/Utility/RobustMarketUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-exponential-utility-constraints",
+      "name": "Exponential Utility with Trading Constraints",
+      "description": "Take the filtration generated by finitely many independent Brownian motions B with continuous paths, together with the null sets. Let finitely many stocks have a predictable drift b and volatility σ, both bounded, with σσᵀ uniformly elliptic, let the interest rate be 0 and θ = σᵀ(σσᵀ)⁻¹b. Let the amounts invested lie in a nonempty closed set A, put C_t = Aσ_t, let the liability F be bounded and known at T, and let α > 0. Consider the strategies π in A whose exposure πσ has a predictable version with square-integrable paths, and for which exp(−αX), taken at all stopping times up to T, is uniformly integrable, where X is the wealth from x. Then the backward equation Y_T = F, dY = (−(α/2) dist²(Z + θ/α, C) + Zθ + |θ|²/(2α)) dt + Z dB has exactly one solution with a bounded Y and a square-integrable Z, Y₀ is a number, and the largest value of E[−exp(−α(X_T − F))] is −exp(−α(x − Y₀)). A predictable strategy with E∫₀ᵀ|πσ|² dt < ∞ reaches it, and a strategy reaches it if and only if its exposure is a projection of Z + θ/α on C at almost all times.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ConstrainedExponentialUtility\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory\nopen ProbabilityTheory Metric Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen scoped NNReal ENNReal\n\nvariable {Ω ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J] {mΩ : MeasurableSpace Ω}\n  {μ : Measure Ω} [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ} {hBm : ∀ j t, Measurable (B j t)}\n  {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ} {A : Set (EuclideanSpace ℝ ι)}\n\ntheorem exponential_utility_constraints {T : ℝ≥0} {F : Ω → ℝ} {α ε L M : ℝ}\n    (h : IsBrownianFamily B (jointNatFiltration hBm) μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hM : IsEllipticMarket (nullAugmentation (jointNatFiltration hBm) μ) b S ε L)\n    (hA : IsClosed A) (hA0 : A.Nonempty) (hα : 0 < α)\n    (hF : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] F μ)\n    (hFM : ∀ᵐ ω ∂μ, |F ω| ≤ M) :\n    ∃ Y Z, ∃ y : ℝ, IsScalarBSDESolution h.nullAugmentation T\n        (constrainedDriver α (fun t ω ↦ riskPrice (b t ω) (S t ω))\n          fun t ω ↦ noiseExposure (S t ω) '' A) F Y Z ∧\n      (∃ R, ∀ᵐ ω ∂μ, ∀ t ≤ T, |Y t ω| ≤ R) ∧\n      (∀ Y' Z' (R : ℝ), IsScalarBSDESolution h.nullAugmentation T\n          (constrainedDriver α (fun t ω ↦ riskPrice (b t ω) (S t ω))\n            fun t ω ↦ noiseExposure (S t ω) '' A) F Y' Z' →\n        (∀ᵐ ω ∂μ, ∀ t ≤ T, |Y' t ω| ≤ R) → (∀ᵐ ω ∂μ, ∀ t ≤ T, Y' t ω = Y t ω) ∧\n          ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, Z' t ω = Z t ω) ∧\n      (∀ᵐ ω ∂μ, Y 0 ω = y) ∧\n      ∀ x, IsGreatest {u | ∃ π X, IsConstrainedInvestment h.nullAugmentation T b S A α x π X ∧\n          ∫ ω, caraUtility α (X T ω - F ω) ∂μ = u} (caraUtility α (x - y)) ∧\n        (∃ π X, IsConstrainedInvestment h.nullAugmentation T b S A α x π X ∧\n          IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ) π ∧\n          ∫⁻ ω, ∫⁻ t in Ioc 0 T, ‖noiseExposure (S t ω) (π t ω)‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ ∧\n          ∫ ω, caraUtility α (X T ω - F ω) ∂μ = caraUtility α (x - y)) ∧\n        ∀ π X, IsConstrainedInvestment h.nullAugmentation T b S A α x π X →\n          (∫ ω, caraUtility α (X T ω - F ω) ∂μ = caraUtility α (x - y) ↔\n            ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T,\n              dist (WithLp.toLp 2 (Z t ω) + α⁻¹ • riskPrice (b t ω) (S t ω))\n                  (noiseExposure (S t ω) (π t ω))\n                = infDist (WithLp.toLp 2 (Z t ω) + α⁻¹ • riskPrice (b t ω) (S t ω))\n                  (noiseExposure (S t ω) '' A)) :=\n  hM.exists_isGreatest_integral_caraUtility h hBc hA hA0 hα hF hFM\n"
+      },
+      "metadata": {
+        "reference": "Hu, Imkeller and Müller, Utility maximization in incomplete markets (Annals of Applied Probability 15, 2005)",
+        "citations": [
+          {
+            "key": "HuImkellerMuller2005",
+            "locator": "theorem 7"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The volatility is that of the returns, and the strategies are amounts of money. The bounds on the drift and the volatility hold at every time and for every outcome. The set A need not be convex, so there can be several optimal strategies. Hu, Imkeller and Müller also ask of a strategy that E∫₀ᵀ|πσ|² dt is finite; here the class is larger and the value the same. The backward equation is not solved in closed form. Lives in MathFinLib/Choice/Utility/ConstrainedExponentialUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-merton-exponential-constraints",
+      "name": "Merton's Problem with Exponential Utility and Constraints",
+      "description": "Let finitely many Brownian motions with continuous paths be a Brownian family for a filtration that contains the null sets. Let the drift b and the volatility σ of finitely many stocks be predictable and bounded with σσᵀ uniformly elliptic, let the interest rate be 0, A closed and α > 0, and let g(t) = max over a in A of a·b_t − (α/2)|aσ_t|² be deterministic for t ≤ T. Over the strategies in A whose exposure πσ has a predictable version with square-integrable paths, and for which exp(−αX), taken at all stopping times up to T, is uniformly integrable, the largest value of E[−exp(−αX_T)] from the wealth x is −exp(−α(x + ∫₀ᵀ g dt)). A predictable strategy with E∫₀ᵀ|πσ|² dt < ∞ reaches it, and a strategy reaches it if and only if its amounts attain the maximum at almost all times.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ConstrainedExponentialUtility\n\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MeasureTheory\nopen ProbabilityTheory Set\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal RealInnerProductSpace\n\nvariable {Ω ι J : Type*} [Fintype ι] [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n  {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ} {A : Set (EuclideanSpace ℝ ι)}\n\ntheorem merton_exponential_constraints {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {α ε L : ℝ}\n    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hM : IsEllipticMarket ℱ b S ε L) (hA : IsClosed A) (hα : 0 < α) {g : ℝ≥0 → ℝ}\n    (hg : ∀ t ≤ T, ∀ ω, IsGreatest\n      ((fun a ↦ ⟪a, b t ω⟫ - α / 2 * ‖noiseExposure (S t ω) a‖ ^ 2) '' A) (g t)) (x : ℝ) :\n    IsGreatest {u | ∃ π X, IsConstrainedInvestment hB T b S A α x π X ∧\n        ∫ ω, caraUtility α (X T ω) ∂μ = u}\n      (caraUtility α (x + ∫ t in Ioc 0 T, g t ∂timeMeasure)) ∧\n    (∃ π X, IsConstrainedInvestment hB T b S A α x π X ∧ IsStronglyPredictable ℱ π ∧\n      ∫⁻ ω, ∫⁻ t in Ioc 0 T, ‖noiseExposure (S t ω) (π t ω)‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ ∧\n      ∫ ω, caraUtility α (X T ω) ∂μ = caraUtility α (x + ∫ t in Ioc 0 T, g t ∂timeMeasure)) ∧\n    ∀ π X, IsConstrainedInvestment hB T b S A α x π X →\n      (∫ ω, caraUtility α (X T ω) ∂μ = caraUtility α (x + ∫ t in Ioc 0 T, g t ∂timeMeasure) ↔\n        ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T,\n          ⟪π t ω, b t ω⟫ - α / 2 * ‖noiseExposure (S t ω) (π t ω)‖ ^ 2 = g t) :=\n  hM.isGreatest_integral_caraUtility_of_deterministic h0 hBc hA hα hg x\n"
+      },
+      "metadata": {
+        "reference": "Hu, Imkeller and Müller, Utility maximization in incomplete markets (Annals of Applied Probability 15, 2005)",
+        "citations": [
+          {
+            "key": "HuImkellerMuller2005",
+            "locator": "theorem 7 with a deterministic driver; proved here on any filtration that contains the null sets"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The bounds on the drift and the volatility hold at every time and for every outcome. That the maximum depends on the time only is a hypothesis; it holds for deterministic coefficients. There is no liability and no consumption. Lives in MathFinLib/Choice/Utility/ConstrainedExponentialUtility.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }
