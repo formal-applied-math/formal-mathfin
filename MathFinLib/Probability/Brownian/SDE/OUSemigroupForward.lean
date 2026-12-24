@@ -30,6 +30,7 @@ duality carries the backward equation to the weak forward equation
 
 ## Main results
 
+* `ouDensity_eq_gaussianPDFReal`: the transition density is a Gaussian density.
 * `ouDensity_continuity_eq`: `∂_t p = -∂_y J[p]`; the flux is differentiable
   (`differentiable_ouFlux_ouDensity`).
 * `ouDensity_forward_eq`: `∂_t p = -∂_y(-κy·p) + ½∂²_y(σ²p)`; both space derivatives of `p` exist
@@ -37,6 +38,8 @@ duality carries the backward equation to the weak forward equation
 * `integral_mul_ouMarginalDensity`: `⟨f, p_t⟩ = ⟨P_t f, μ⟩` for a bounded measurable `f`, and
   `integral_mul_ouMarginalDensity_of_linear_growth` for `f` of linear growth.
 * `integral_mul_integral_ouDensity`: the same for an initial law with a density `p₀`.
+* `ouMarginalDensity_nonneg`, `integral_ouMarginalDensity`: `p_t` is nonnegative, with the mass
+  of `μ`.
 * `hasDerivAt_integral_mul_ouMarginalDensity`: `d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩`.
 
 ## Scope
@@ -51,7 +54,7 @@ not proved either.
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §3.3 (eqs. (3.8) and
-  (3.10), calculation 3.10 with eq. (3.11), and eq. (3.12)), at `µ(x) = -κx` and constant `σ`.
+  (3.10), calculation 3.10 with eq. (3.11), and eq. (3.12)), at drift `-κx` and constant `σ`.
 
 ## Tags
 
@@ -158,7 +161,7 @@ theorem ouDensity_continuity_eq (x y : ℝ) :
   ring
 
 /-- **The forward equation** (Fokker–Planck), eqs. (3.8) and (3.11):
-`∂_t p = -∂_y(µp) + ½∂²_y(σ²p)` at the drift `µ(y) = -κy`. -/
+`∂_t p = -∂_y(-κy·p) + ½∂²_y(σ²p)`. -/
 theorem ouDensity_forward_eq (x y : ℝ) :
     deriv (fun s ↦ ouDensity σ κ x s y) t
       = -deriv (fun z ↦ -(κ * z) * ouDensity σ κ x t z) y
