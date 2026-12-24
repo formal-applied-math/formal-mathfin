@@ -62,11 +62,11 @@ theorem heatBoundaryKernel_smoothAt {t x : ℝ} (ht : 0 < t) :
 
 theorem heatBoundaryKernel_pos {t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
     0 < heatBoundaryKernel t x := by
-  unfold heatBoundaryKernel heatKernel
+  simp only [heatBoundaryKernel, heatKernel_real]
   positivity
 
 theorem heatBoundaryKernel_odd (t x : ℝ) : heatBoundaryKernel t (-x) = -heatBoundaryKernel t x := by
-  simp [heatBoundaryKernel,heatKernel]
+  simp [heatBoundaryKernel, heatKernel_real]
   ring
 
 theorem heatBoundaryKernel_hasDeriv_space {t : ℝ} (ht : 0 < t) (x : ℝ) :
@@ -109,7 +109,7 @@ theorem heatBoundaryKernel_inverse_square (x : ℝ) {y : ℝ} (hy : 0 < y) :
     rw [Real.sqrt_mul (by positivity),Real.sqrt_inv,Real.sqrt_sq_eq_abs,abs_of_pos hy]
     rfl
   have he : -(x^2)/(2*(y^2)⁻¹) = -(x^2/2)*y^2 := by field_simp
-  unfold heatBoundaryKernel heatKernel
+  simp only [heatBoundaryKernel, heatKernel_real]
   simp only [Real.rpow_neg_ofNat,zpow_neg,zpow_ofNat]
   rw [hs,he]
   field_simp
@@ -149,7 +149,7 @@ theorem heatBoundaryKernel_scale {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
       Real.sqrt_mul (sq_nonneg x),Real.sqrt_sq_eq_abs,abs_of_pos hx]
   have he : -(x^2)/(2*(x^2*t)) = -(1 : ℝ)^2/(2*t) := by
     field_simp
-  unfold heatBoundaryKernel heatKernel
+  simp only [heatBoundaryKernel, heatKernel_real]
   rw [hs,he]
   field_simp
 

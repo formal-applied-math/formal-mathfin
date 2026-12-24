@@ -621,8 +621,7 @@ theorem hasSum_mul_measureReal_compoundSum_poisson [IsProbabilityMeasure μ] {Λ
     refine ⟨∑ i ∈ Finset.range (N ω), ⌊X i ω⌋₊, ?_⟩
     rw [compoundSum, Nat.cast_sum]
     exact Finset.sum_congr rfl fun i _ ↦ hω i
-  have hSm : Measurable (compoundSum N X) :=
-    measurable_sum_range_prod.comp (hN.prodMk (measurable_pi_iff.2 hXm))
+  have hSm : Measurable (compoundSum N X) := measurable_compoundSum hN hXm
   have hmass : HasSum (fun s : ℕ ↦ μ.real {ω | compoundSum N X ω = s}) 1 := by
     simpa [integral_const] using hasSum_mul_measureReal_of_ae_nat hSm hSnat
       (f := fun _ ↦ (1 : ℝ)) (integrable_const _)

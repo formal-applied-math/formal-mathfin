@@ -554,14 +554,9 @@ private theorem lintegral_reward_add_gap_le (hV : P.IsSupersolution V V_t V_x V_
   have hvi (n : ℕ) : Integrable (v n) μ :=
     Integrable.of_bound (hvm n).aestronglyMeasurable C (ae_of_all _ (hvC n))
   let N (n : ℕ) (ω : Ω) : ℝ := ∑ i, ∑ j, localItoMod (hB.filtered j) (hG n i j) P.horizon ω
-  have hNi (n : ℕ) : Integrable (N n) μ := integrable_finsetSum _ fun i _ ↦
-    integrable_finsetSum _ fun j _ ↦ integrable_localItoMod _ (hBc j) _ (hGL n i j)
-  have hN0 (n : ℕ) : ∫ ω, N n ω ∂μ = 0 := by
-    rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦
-      integrable_localItoMod _ (hBc j) _ (hGL n i j)]
-    refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [integral_finsetSum _ fun j _ ↦ integrable_localItoMod _ (hBc j) _ (hGL n i j)]
-    exact Finset.sum_eq_zero fun j _ ↦ integral_localItoMod_eq_zero _ (hBc j) _ (hGL n i j)
+  have hNi (n : ℕ) : Integrable (N n) μ := integrable_sum_localItoMod hB.filtered hBc (hG n) (hGL n)
+  have hN0 (n : ℕ) : ∫ ω, N n ω ∂μ = 0 :=
+    integral_sum_localItoMod_eq_zero hB.filtered hBc (hG n) (hGL n)
   let Z (ω : Ω) : ℝ := |Z₀ ω| + C
   have hZi : Integrable Z μ := hZ₀.abs.add (integrable_const C)
   have hZ0 (ω : Ω) : 0 ≤ Z ω := add_nonneg (abs_nonneg _) hC0

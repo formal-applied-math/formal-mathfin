@@ -48,8 +48,6 @@ formable for a bounded adapted continuous `θ`.
 * `isStronglyPredictable_deterministic`, `isStronglyPredictable_const`,
   `isStronglyPredictable_time`: a continuous function of time alone, a constant, and time itself
   are predictable.
-* `isStronglyPredictable_comp_path`: a Borel function of time and a continuous adapted path is
-  predictable.
 * `memLp_uncurry_of_bdd_adapted_cont`, `memLp_uncurry_of_bdd_predictable`: such a process, and
   any bounded predictable one, is in `L²` over `trimMeasureT T`.
 * `processToLp_coeFn`, `processToLpPredictable_coeFn`: the realization agrees with the process
@@ -106,15 +104,6 @@ theorem isStronglyPredictable_const (hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
 theorem isStronglyPredictable_time (hBmeas : ∀ t, Measurable (B t)) :
     IsStronglyPredictable (natFiltration hBmeas) fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ) :=
   isStronglyPredictable_deterministic hBmeas NNReal.continuous_coe
-
-/-- **A Borel function of time and a continuous adapted path is predictable.** -/
-theorem isStronglyPredictable_comp_path (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) {h : ℝ → ℝ → ℝ}
-    (hh : Measurable fun p : ℝ × ℝ ↦ h p.1 p.2) :
-    IsStronglyPredictable (natFiltration hBmeas) fun (s : ℝ≥0) ω ↦ h s (B s ω) :=
-  (hh.comp (StronglyMeasurable.prodMk (isStronglyPredictable_time hBmeas)
-    (isStronglyPredictable_of_bdd_adapted_cont hBmeas (stronglyAdapted_natFiltration hBmeas)
-      hBcont)).measurable).stronglyMeasurable
 
 /-- **A bounded adapted continuous process is `L²` over `trimMeasureT T`.** It is predictable
 (`isStronglyPredictable_of_bdd_adapted_cont`) and bounded, and `trimMeasureT T` is a finite

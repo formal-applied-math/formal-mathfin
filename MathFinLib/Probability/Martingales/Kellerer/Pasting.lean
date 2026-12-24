@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Dependence.Compatible
 public import MathFinLib.Probability.Martingales.Kellerer.Forecast
 public import Mathlib.MeasureTheory.Function.FactorsThrough
 public import Mathlib.Probability.Kernel.CondDistrib
@@ -98,14 +99,18 @@ private lemma measurable_splice (r : T) (F : Finset T) :
   unfold splice
   split_ifs <;> fun_prop
 
+private lemma measurable_splice_fst (r : T) (F : Finset T) :
+    Measurable fun p : ((F → E) × (F → E)) × E ↦ splice r F p.1 :=
+  (measurable_splice r F).comp measurable_fst
+
 variable [StandardBorelSpace E] [Nonempty E]
 
 /-- The finite-dimensional laws of the pasting: draw the value at `r`, then the past from `P` and
 the future from `Q`, independently. -/
 private noncomputable def fdPaste (r : T) (P Q : Measure (T → E)) [IsFiniteMeasure P]
     [IsFiniteMeasure Q] (F : Finset T) : Measure (F → E) :=
-  ((P.map fun ω ↦ ω r).bind (condDistrib F.restrict (fun ω ↦ ω r) P ×ₖ
-    condDistrib F.restrict (fun ω ↦ ω r) Q)).map (splice r F)
+  (condIndepCoupling (P.map fun ω ↦ (F.restrict ω, ω r)) (Q.map fun ω ↦ (F.restrict ω, ω r))).map
+    fun p ↦ splice r F p.1
 
 variable {r : T} {P Q : Measure (T → E)} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
 
@@ -118,44 +123,45 @@ private lemma isProjectiveMeasureFamily_fdPaste
     IsProjectiveMeasureFamily (α := fun _ : T ↦ E) (fdPaste r P Q) := by
   intro F G hGF
   let g : (F → E) → G → E := Finset.restrict₂ (π := fun _ ↦ E) hGF
-  have hr : Measurable fun ω : T → E ↦ ω r := measurable_pi_apply r
   have hg : Measurable g := Finset.measurable_restrict₂ hGF
-  have hP := condDistrib_comp (μ := P) hr.aemeasurable
-    (Y := (F.restrict : (T → E) → F → E)) (by fun_prop) hg
-  have hQ := condDistrib_comp (μ := Q) hr.aemeasurable
-    (Y := (F.restrict : (T → E) → F → E)) (by fun_prop) hg
-  rw [← h] at hQ
-  have hc : g ∘ splice r F = splice r G ∘ Prod.map g g := rfl
+  have hr : Measurable fun ω : T → E ↦ ω r := measurable_pi_apply r
+  have hm (P : Measure (T → E)) : P.map (fun ω ↦ (G.restrict ω, ω r)) =
+      (P.map fun ω ↦ (F.restrict ω, ω r)).map (Prod.map g id) :=
+    (Measure.map_map (hg.prodMap measurable_id) (F.measurable_restrict.prodMk hr)).symm
+  have hsnd : (P.map fun ω ↦ (F.restrict ω, ω r)).snd =
+      (Q.map fun ω ↦ (F.restrict ω, ω r)).snd := by
+    rwa [Measure.snd_map_prodMk F.measurable_restrict hr,
+      Measure.snd_map_prodMk F.measurable_restrict hr]
   change fdPaste r P Q G = (fdPaste r P Q F).map g
-  rw [fdPaste, fdPaste, Measure.map_map hg (measurable_splice r F), hc,
-    ← Measure.map_map (measurable_splice r G) (hg.prodMap hg), Measure.map_comp _ _ (hg.prodMap hg),
-    ← Kernel.map_prod_map _ _ hg hg]
-  congr 1
-  refine Measure.bind_congr_right ?_
-  filter_upwards [hP, hQ] with x hx hx'
-  rw [Kernel.prod_apply, Kernel.prod_apply, ← hx, ← hx']
+  simp only [fdPaste, hm]
+  rw [← map_condIndepCoupling hg hg hsnd, Measure.map_map hg (measurable_splice_fst r F),
+    Measure.map_map (measurable_splice_fst r G) (by fun_prop)]
   rfl
 
 /-- The finite-dimensional law of the pasting on a box. -/
-private lemma fdPaste_box (r : T) (F : Finset T) {s s' : T → Set E}
-    (hs : ∀ t, MeasurableSet (s t)) (hs' : ∀ t, MeasurableSet (s' t))
+private lemma fdPaste_box (h₀ : P.map (fun ω ↦ ω r) = Q.map fun ω ↦ ω r) (F : Finset T)
+    {s s' : T → Set E} (hs : ∀ t, MeasurableSet (s t)) (hs' : ∀ t, MeasurableSet (s' t))
     (h : ∀ t, r < t → s t = univ) (h' : ∀ t ≤ r, s' t = univ) :
     fdPaste r P Q F (univ.pi fun t : F ↦ s t ∩ s' t) =
       ∫⁻ x, condDistrib F.restrict (fun ω ↦ ω r) P x (univ.pi fun t : F ↦ s t) *
         condDistrib F.restrict (fun ω ↦ ω r) Q x (univ.pi fun t : F ↦ s' t)
           ∂(P.map fun ω ↦ ω r) := by
-  have hb : splice r F ⁻¹' (univ.pi fun t : F ↦ s t ∩ s' t) =
-      (univ.pi fun t : F ↦ s t) ×ˢ (univ.pi fun t : F ↦ s' t) := by
+  have hb : (fun p : _ × E ↦ splice r F p.1) ⁻¹' (univ.pi fun t : F ↦ s t ∩ s' t) =
+      ((univ.pi fun t : F ↦ s t) ×ˢ (univ.pi fun t : F ↦ s' t)) ×ˢ univ := by
     ext p
-    simp only [mem_preimage, Set.mem_pi, mem_univ, true_imp_iff, mem_prod, ← forall_and]
+    simp only [mem_preimage, Set.mem_pi, mem_univ, true_imp_iff, mem_prod, and_true, ← forall_and]
     refine forall_congr' fun t ↦ ?_
     by_cases ht : (t : T) ≤ r
     · simp [splice, ht, h' t ht]
     · simp [splice, ht, h t (not_le.1 ht)]
   have hm : MeasurableSet (univ.pi fun t : F ↦ s t) := .univ_pi fun t ↦ hs t
   have hm' : MeasurableSet (univ.pi fun t : F ↦ s' t) := .univ_pi fun t ↦ hs' t
-  rw [fdPaste, Measure.map_apply (measurable_splice r F) (.univ_pi fun t ↦ (hs t).inter (hs' t)),
-    hb, Measure.bind_apply (hm.prod hm') (Kernel.aemeasurable _)]
+  have hr : Measurable fun ω : T → E ↦ ω r := measurable_pi_apply r
+  rw [fdPaste, Measure.map_apply (measurable_splice_fst r F)
+    (.univ_pi fun t ↦ (hs t).inter (hs' t)), hb,
+    condIndepCoupling_map F.measurable_restrict hr F.measurable_restrict hr h₀,
+    Measure.map_apply measurable_swap ((hm.prod hm').prod .univ), preimage_swap_prod,
+    Measure.compProd_apply_prod .univ (hm.prod hm'), Measure.restrict_univ]
   simp only [Kernel.prod_apply_prod]
 
 /-- The projective limit of the finite-dimensional pastings has the right mass on an intersection
@@ -205,7 +211,7 @@ private lemma projectiveLimit_box {R : Measure (T → E)}
   have hF' : Measurable (F.restrict : (T → E) → F → E) := by fun_prop
   rw [e₀, ← hFs _ fun t ht ↦ by simp [s₁, s₂, hF t ht],
     ← Measure.map_apply hF' (.univ_pi fun t ↦ (hm₁ t).inter (hm₂ t)), hR F,
-    fdPaste_box r F hm₁ hm₂ h₁ h₂,
+    fdPaste_box hPQ F hm₁ hm₂ h₁ h₂,
     lintegral_condDistrib_mul P (measurable_pi_apply r) F.measurable_restrict hB₁ hκ, hF₁, e₁,
     ← Measure.restrict_restrict hrC, ← lintegral_indicator hrC]
   refine (haA _ (hκ.indicator (hs' r))).trans ?_

@@ -394,7 +394,8 @@ theorem HasItoDifferential.ae_forall_le_of_drift (h0 : nullsAlg mΩ μ ≤ ℱ 0
               exact ENNReal.ofReal_le_ofReal (h2 r hr).2
           _ = _ := by simp
       · simp [e, ite_eq_right h]
-    have h1 := le_mul_exp_of_le_add_lintegral_Ioc (T := T) (e := e) (A := (η + m) * μ F) (L := κ)
+    have h1 := Volterra.le_mul_exp_of_le_add_lintegral_Ioc (T := T) (e := e)
+      (A := (η + m) * μ F) (L := κ)
       (ne_top_of_le_ne_top (b := ENNReal.ofReal C * timeMeasure (Ioc 0 T))
         (by rw [timeMeasure_Ioc]; finiteness)
         ((setLIntegral_mono' measurableSet_Ioc fun r hr ↦ heC r hr.2).trans_eq

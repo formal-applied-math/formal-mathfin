@@ -81,11 +81,10 @@ omit [IsProbabilityMeasure μ] in
 /-- The Black–Scholes stock is predictable, on every filtration to which its driver is adapted. -/
 theorem isStronglyPredictable_pathAssets {ℱ : Filtration ℝ≥0 mΩ} (hB : StronglyAdapted ℱ B)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 m σ : ℝ) :
-    IsStronglyPredictable ℱ (pathAssets S_0 m σ B ()) :=
-  StronglyAdapted.isStronglyPredictable_of_leftContinuous
-    (fun t ↦ ((((hB t).measurable.const_mul σ).const_add
-      ((m - σ ^ 2 / 2) * (t : ℝ))).exp.const_mul S_0).stronglyMeasurable)
-    fun ω _ ↦ (continuous_pathAssets hBcont S_0 m σ ω).continuousWithinAt
+    IsStronglyPredictable ℱ (pathAssets S_0 m σ B ()) := by
+  refine FilteredIto.isStronglyPredictable_comp (f := fun s x ↦ gbmValue S_0 m σ s x) ?_ hB hBcont
+  unfold gbmValue
+  fun_prop
 
 /-! ### The strong solution -/
 
