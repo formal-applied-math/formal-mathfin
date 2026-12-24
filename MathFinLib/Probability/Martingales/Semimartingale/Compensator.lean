@@ -698,8 +698,7 @@ theorem isCompensator_iff_doleans_eq (hA : IsCadlagIncreasing 𝓕 A) (hB : IsCa
           refine ⟨h2.1, WithTop.coe_le_coe.1 (hu ▸ le_min (WithTop.coe_le_coe.2 h2.2) ?_)⟩
           by_contra h4
           have h5 : cutIoc (ρ n) 1 (r, ω) = 0 :=
-            indicator_of_notMem (fun h6 : (r, ω) ∈ {p : ℝ≥0 × Ω | 0 < p.1 ∧ ↑p.1 ≤ ρ n p.2} ↦
-              h4 h6.2) _
+            cutIoc_of_notMem (fun h6 ↦ h4 (mem_stochIoc_zero.1 h6).2) _
           exact zero_ne_one (h5.symm.trans h3)
         · intro h2
           have h3 : (r : WithTop ℝ≥0) ≤ min (t : WithTop ℝ≥0) (ρ n ω) :=

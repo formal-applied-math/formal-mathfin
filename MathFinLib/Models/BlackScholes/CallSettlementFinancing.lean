@@ -218,7 +218,7 @@ theorem integrableOn_bankUnits_of_isSelfFinancing (hB : IsPreBrownianReal B Q)
   have hsq : Integrable (fun z : ℝ≥0 × Ω ↦ (Δ z.1 z.2 * D.stockVol z.1 z.2) ^ 2)
       ((timeMeasureT T).prod Q) :=
     (memLp_of_memLp_trim (natFiltration hBm).predictable_le_prod h.stockVol_memLp).integrable_sq
-  filter_upwards [hV.continuousOn fun _ : Unit ↦ hBc, hsq.prod_left_ae] with ω h1 h2
+  filter_upwards [hV.ae_continuousOn fun _ : Unit ↦ hBc, hsq.prod_left_ae] with ω h1 h2
   have hΔ : AEStronglyMeasurable (fun s ↦ Δ s ω) (timeMeasureT T) :=
     ((h.stock_predictable.mono (natFiltration hBm).predictable_le_prod).comp_measurable
       measurable_prodMk_right).aestronglyMeasurable

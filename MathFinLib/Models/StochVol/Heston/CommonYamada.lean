@@ -209,7 +209,7 @@ theorem yamada_estimate_common (hP : IsBrownianFamily ![B, Z] ℱ μ)
     {t : ℝ≥0} (htT : t ≤ T) :
     Integrable (fun ω ↦ |X₁ t ω - X₂ t ω|) μ ∧
       ∫ ω, |X₁ t ω - X₂ t ω| ∂μ ≤ p.b + (A / yamadaM p + c / (yamadaM p * p.a)) * t := by
-  have hDproc : ItoProc hP T (fun _ : Unit ↦ fun s ω ↦ X₁ s ω - X₂ s ω) (fun _ ↦ 0)
+  have hDproc : ItoProc hP T (fun _ : Unit ↦ fun s ω ↦ X₁ s ω - X₂ s ω) (fun _ _ ↦ 0)
       (fun _ s ω ↦ a₁ s ω - a₂ s ω)
       (fun _ j ↦ ![fun s ω ↦ b₁ s ω - b₂ s ω, fun _ _ ↦ (0 : ℝ)] j)
       (fun _ j ↦ ![H₁ - H₂, 0] j) :=

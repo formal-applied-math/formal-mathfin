@@ -21,7 +21,8 @@ stopping, and share these.
 
 ## Main results
 
-* `coe_untopA_min`: `min t ρ`, read back in `ℝ≥0`, is again `min t ρ` in `WithTop ℝ≥0`.
+* `coe_untopA_min`: `min t ρ`, read back in `ℝ≥0`, is again `min t ρ` in `WithTop ℝ≥0`, and
+  `le_untopA_min_iff` compares it with a finite time.
 * `continuous_untopA_min`, `untopA_min_zero`: `t ↦ t ∧ ρ` is continuous and equals `0` at `t = 0`.
 * `stoppedProcess_coe`, `stoppedProcess_coe_const`: a process stopped at a finite time `τ` is
   `X (min t τ)`.
@@ -54,6 +55,11 @@ theorem coe_untopA_min (t : ℝ≥0) (c : WithTop ℝ≥0) :
   induction c using WithTop.recTopCoe with
   | top => rw [min_top_right]; rfl
   | coe c => rw [← WithTop.coe_min, coe_untopA]
+
+/-- A time is at most `min t ρ`, read back in `ℝ≥0`, when it is at most both. -/
+theorem le_untopA_min_iff {s t : ℝ≥0} {c : WithTop ℝ≥0} :
+    s ≤ (min (t : WithTop ℝ≥0) c).untopA ↔ s ≤ t ∧ (s : WithTop ℝ≥0) ≤ c := by
+  rw [← WithTop.coe_le_coe, coe_untopA_min, le_min_iff, WithTop.coe_le_coe]
 
 /-- `t ↦ (t ∧ ρ)` is continuous. -/
 theorem continuous_untopA_min (c : WithTop ℝ≥0) :

@@ -325,7 +325,7 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
   have hcons (n : ℕ) : ∀ᵐ ω ∂P, ∀ t, stoppedProcess (B (n + 1)) (σ n) t ω = B n t ω := by
     have hst := (hB (n + 1)).stoppedProcess (hNc _) (hN0 _) (hσ.isStoppingTime n)
     have e : stoppedProcess (N (n + 1)) (σ n) = N n :=
-      stoppedProcess_stoppedProcess_of_le_right fun ω ↦ exitTime_mono hc (n + 1).le_succ ω
+      stoppedProcess_stoppedProcess_of_le_right fun ω ↦ exitTime_mono M ω (n + 1).le_succ
     rw [e] at hst
     exact (hst.isLocalBracket (hNc n)).ae_eq ((hB n).isLocalBracket (hNc n))
   obtain ⟨A, hAad, hAc, hApath, hAstop⟩ := exists_glue hσ (X := B)
