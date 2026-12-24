@@ -3262,7 +3262,9 @@ maturity iff total variance does; the raw-SVI family form. -/
 #guard_msgs in
 #print axioms MathFinLib.SVI.bsSmile_le_of_eval_crossingQuartic_ne
 
-/-- info: 'MathFinLib.SVI.exists_market_call_le_of_eval_crossingQuartic_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.SVI.exists_market_call_le_of_eval_crossingQuartic_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound] -/
 #guard_msgs in
 #print axioms MathFinLib.SVI.exists_market_call_le_of_eval_crossingQuartic_ne
 
