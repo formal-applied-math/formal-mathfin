@@ -79,8 +79,7 @@ theorem enorm_toLp_sq {E : Type*} [NormedAddCommGroup E] {f : ℝ≥0 × Ω → 
 theorem enorm_energyKernel_sq_le (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
     ‖energyKernel (μ := μ) hσ n‖ₑ ^ 2
       ≤ ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ := by
-  have hm : StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) := hσ.predictable.indicator
-    (measurableSet_stochInterval (isStop_energyStop hσ n))
+  have hm := stronglyMeasurable_energyTrunc hσ n
   rw [energyKernel, enorm_toLp_sq hm]
   exact lintegral_mono fun ω ↦ lintegral_mono fun s ↦
     pow_le_pow_left₀ zero_le (eNorm_indicator_le_eNorm_self _ _) 2

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2467 MathFinLib constants, 30 upstream). Citations
+corpus (2468 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1785,9 +1785,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ItoProc.lift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ItoProcFrom.lift
+#print axioms MathFinLib.FilteredIto.CommonIto.ItoProc.lift
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1809,9 +1809,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.itoCutoff
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_all_from' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_all_from
+#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_all
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1836,10 +1836,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localised
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localised_from
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_predictable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2224,6 +2220,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.HasCovariationAlong.ito_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasCovariationAlong.ito_formula
+
+/-- info: 'MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition
 
 /-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2624,6 +2624,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsLocalBracket.tendsto_measure_sqSum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsLocalBracket.tendsto_measure_sqSum
+
+/-- info: 'MathFinLib.IsLocallyBounded.exists_pathwiseSquareIntegrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsLocallyBounded.exists_pathwiseSquareIntegrable
 
 /-- info: 'MathFinLib.IsMackRow.condExp_chainPrediction_succ_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

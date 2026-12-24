@@ -139,6 +139,51 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1546, modules 1823 — one stochastic calculus, first step
+
+Three reviewers split the eight lenses and read the branch twice, before and after the corrections. No
+false theorem was found in either reading. This step joins the integral built from the isometry with the
+general integral of #1019, ties each notion of an Itô process to `HasItoDifferential`, and leaves one
+exit time of an open set, capped at a horizon. The findings below were fixed on the branch unless they
+appear under next work.
+
+- **Architecture.** For a Brownian motion with continuous paths the two integrals are proved equal
+  (`IsIntegralOperator.localItoMod_ae_eq`), and a process with an Itô differential is, up to the horizon,
+  a continuous semimartingale (`HasItoDifferential.exists_isSemimartingaleDecomposition`). A theorem on
+  the general integral now applies to the Brownian one. Until now nothing tied them.
+- **Mathlib and BrownianMotion.** The library had its own closed and half-open intervals up to a
+  stopping time. They are BrownianMotion's `stochIcc 0 τ` and `stochIoc 0 τ` now. Hitting times are
+  Mathlib's `hittingAfter`.
+- **Proof economy.** The exit times written by hand for the American put (from the contact set, from a
+  rectangle, from the interior), for the perpetual put and in the local Itô formula are one, `exitCap`.
+  Its adapted form is one stopping rule (`exitRule`). `BrownianIntegral.lean` proved the locality of the
+  integral a second time and now cites it.
+- **First principles.** The first form of `exists_isLocalMartingale_localItoMod_ae_eq` said nothing for
+  some integrands: a rate `1/t` on a null set is predictable and locally bounded, and no horizon gives
+  it a finite energy on every path. The theorem now speaks of every version of the integrand, and
+  `IsLocallyBounded.exists_pathwiseSquareIntegrable` shows that a version with finite energy exists.
+- **Concept clarity.** The texts said "almost every path" where a theorem asks every path, left out the
+  null sets at time zero, and forgot the paths that start outside the set when they described an exit
+  time. They state the hypotheses now.
+- **Mathematical quality.** The class of functions for Itô's formula in time and space (`HasC12On`) asks
+  for the time derivative on the interior of the set only, so the set can be a closed interval of time.
+- **Credit.** Lemmas on hitting times by axknxla and on stochastic intervals by Granville Gu moved to
+  other files. The first draft of those files named the maintainer alone. Both name their authors now.
+- **Public use.** `SemimartingaleGains.lean` uses both results from `import MathFinLib`: a stock given by
+  its Itô differential has gains, discrete rebalancing converges to them, and for a Brownian motion they
+  are the Itô integral.
+
+### Next work in order
+
+1. One theory of stochastic differential equations: the square-root equation, the Heston state and the
+   Lipschitz equation in one coordinate as cases of `SolvesSDE`. [#951]
+2. Remove the older integrals that know the filtration of the Brownian motion only, and state their
+   consumers for `HasItoDifferential`. [#951]
+3. One class of functions for Itô's formula. `IsC12On` remains for the formula along one path and the
+   formula with jumps, and four statements still list the derivatives one by one. [#951]
+4. Itô's formula for a continuous semimartingale with the general integral, along any partitions. [#951]
+5. Public uses for `exitRule`. [#1025]
+
 ## 2026-12-24 — corpus 1544, modules 1823 — the whole library, entry by entry, and the general stochastic integral
 
 This review covered the whole library. Every corpus entry on main was read against its Lean statement,

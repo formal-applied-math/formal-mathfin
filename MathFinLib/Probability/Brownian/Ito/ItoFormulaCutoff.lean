@@ -266,6 +266,6 @@ lemma isLocalizingSequence_sigma (hBmeas : ∀ t, Measurable (B t))
     filter_upwards [htop c, h2] with N hN1 hN2
     exact lt_min hN1 hN2
   mono := Filter.Eventually.of_forall fun ω _ _ hNM ↦
-    min_le_min (exitTime_monotone hBcont ω hNM) (by exact_mod_cast hNM)
+    min_le_min (exitTime_mono B ω hNM) (by exact_mod_cast hNM)
 
 end MathFinLib

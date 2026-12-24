@@ -61,8 +61,9 @@ theorem brownianLogState_adapted (β σ x : ℝ) :
 filtration. -/
 noncomputable def rawRectangleExitRule (k h x R : ℝ) (δ : ℝ≥0) :
     StoppingRule brownianFiltration δ :=
-  rectangleExitRule (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
-    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) x R δ
+  exitRule (V := Metric.ball x R) Metric.isOpen_ball
+    (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
+    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) δ
 
 theorem rawRectangleExitRule_time (k h x R : ℝ) (δ : ℝ≥0) (ω : ℝ≥0 → ℝ) :
     (rawRectangleExitRule k h x R δ).time ω = canonicalRectangleExitTime k h x R δ ω := rfl
@@ -90,20 +91,10 @@ theorem rawRectangleExit_path_mem_ae (k h x : ℝ) {R : ℝ} (hR : 0 < R)
       ∀ s ≤ (rawRectangleExitRule k h x R δ).time ω,
         ((s : ℝ),brownian s ω) ∈ driverRectangle k h R δ := by
   filter_upwards [isBrownianReal_brownian.eval_zero_ae_eq_zero] with ω hω
-  let θ := rawRectangleExitRule k h x R δ
-  have hs : |logState brownian (k-h-1) (Real.sqrt 2) x 0 ω-x| < R := by
-    simpa only [logState,NNReal.coe_zero,mul_zero,add_zero,hω,sub_self,abs_zero] using hR
-  have hp := rectangleExitRule_pos (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
-    (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) hδ ω hs
-  refine ⟨hp,?_⟩
-  intro s hst
-  refine ⟨s.coe_nonneg,by exact_mod_cast hst.trans (θ.le_horizon ω),?_⟩
-  have hb : |logState brownian (k-h-1) (Real.sqrt 2) x s ω-x| ≤ R := by
-    rcases lt_or_eq_of_le hst with hl | he
-    · exact (rectangleExitRule_before (brownianLogState_adapted (k-h-1) (Real.sqrt 2) x)
-        (brownianLogState_continuous (k-h-1) (Real.sqrt 2) x) ω hl).1.le
-    · subst s
-      exact rectangleExitRule_spatial_bound _ _ ω hp
+  obtain ⟨hpos, hb⟩ := canonicalRectangleExit_of_brownian_zero k h x hR hδ hω
+  refine ⟨hpos, fun s hst ↦ ⟨s.coe_nonneg,
+    by exact_mod_cast hst.trans ((rawRectangleExitRule k h x R δ).le_horizon ω), ?_⟩⟩
+  replace hb := hb s hst
   have he : logState brownian (k-h-1) (Real.sqrt 2) x s ω-x =
       (k-h-1)*(s : ℝ)+Real.sqrt 2*brownian s ω := by unfold logState; ring
   rwa [he] at hb

@@ -110,8 +110,8 @@ theorem hestonItoProc (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (heqX : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = x₀
       + (∫ s in Set.Ioc 0 t, (p.r - p.q) - (1 / 2 : ℝ) * V s ω ∂leb)
       + itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval Hx t ω) :
-    ItoProc hP T (hestonY X V) (hestonY0 x₀ v₀) (hestonDrift p V) (hestonDiff p V)
-      (hestonKer p Hv Hx) where
+    ItoProc hP T (hestonY X V) (fun i _ ↦ hestonY0 x₀ v₀ i) (hestonDrift p V)
+      (hestonDiff p V) (hestonKer p Hv Hx) where
   proc i := by
     fin_cases i
     · exact contProcess_time T

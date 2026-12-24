@@ -89,14 +89,7 @@ theorem exists_isLocalMartingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
     {τ : ℝ} {S : ℝ≥0} (hSτ : (S : ℝ) < τ) (hST : S ≤ T)
-    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < τ → HasLineDerivAt ℝ u (u_t p) p (1, 0))
-    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < τ →
-      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))
-    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < τ →
-      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))
-    (huc : ContinuousOn u {p | p.1 < τ}) (hu_tc : ContinuousOn u_t {p | p.1 < τ})
-    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < τ})
-    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < τ}) (r : ℝ) :
+    (hu : HasC12On u u_t u_x u_xx {p | p.1 < τ}) (r : ℝ) :
     let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
       fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
     let Y := localState hB y a hL
@@ -110,6 +103,7 @@ theorem exists_isLocalMartingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ
         = Real.exp (-r * (min t S : ℝ≥0)) * u (((min t S : ℝ≥0) : ℝ), fun i ↦ Y i (min t S) ω)
           - u (0, fun i ↦ y i ω) := by
   intro hL Y hpde
+  have hτo : IsOpen {p : ℝ × (ι → ℝ) | p.1 < τ} := isOpen_lt continuous_fst continuous_const
   -- change time so that the function is smooth everywhere and unchanged up to `S`
   obtain ⟨φ, φ', hφ, hφ'c, hφid, hφ'1, hφτ⟩ := MathFinLib.exists_hasDerivAt_time_clamp hSτ
   have hφc : Continuous φ := continuous_iff_continuousAt.mpr fun t ↦ (hφ t).continuousAt
@@ -131,7 +125,7 @@ theorem exists_isLocalMartingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ
     have hout : HasDerivAt (fun s : ℝ ↦ u (Φ p + s • (1, 0))) (u_t (Φ p))
         (φ (p.1 + 0) - φ p.1) := by
       rw [add_zero, sub_self]
-      exact hu_t (Φ p) (hφτ p.1)
+      exact hu.time (Φ p) (by rw [hτo.interior_eq]; exact hφτ p.1)
     have hu : HasDerivAt (fun s : ℝ ↦ u (Φ (p + s • (1, 0)))) (u_t (Φ p) * φ' p.1) 0 := by
       refine (hout.comp (0 : ℝ) hin).congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)
       simp [Φ, Prod.add_def]
@@ -148,10 +142,16 @@ theorem exists_isLocalMartingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ
     (T := T) h0 hB hBc hy ha haCont hb hbCont (f := fun p ↦ D p * u (Φ p))
     (f_t := fun p ↦ D p * (φ' p.1 * u_t (Φ p) - r * u (Φ p)))
     (f_x := fun i p ↦ D p * u_x i (Φ p)) (f_xx := fun i k p ↦ D p * u_xx i k (Φ p))
-    ht (fun i ↦ hspace (hu_x i)) (fun i k ↦ hspace (hu_xx i k)) (hDc.mul (hcomp huc))
-    (hDc.mul (((hφ'c.comp continuous_fst).mul (hcomp hu_tc)).sub
-      (continuous_const.mul (hcomp huc)))) (fun i ↦ hDc.mul (hcomp (hu_xc i)))
-    (fun i k ↦ hDc.mul (hcomp (hu_xxc i k))) hST (by
+    { time := fun p _ ↦ ht p
+      space := fun i p _ ↦ hspace (hu.space i) p
+      space_space := fun i k p _ ↦ hspace (hu.space_space i k) p
+      continuousOn := (hDc.mul (hcomp hu.continuousOn)).continuousOn
+      continuousOn_time := (hDc.mul (((hφ'c.comp continuous_fst).mul
+        (hcomp hu.continuousOn_time)).sub
+          (continuous_const.mul (hcomp hu.continuousOn)))).continuousOn
+      continuousOn_space := fun i ↦ (hDc.mul (hcomp (hu.continuousOn_space i))).continuousOn
+      continuousOn_space_space := fun i k ↦
+        (hDc.mul (hcomp (hu.continuousOn_space_space i k))).continuousOn } hST (by
       filter_upwards [hpde] with ω h s hs
       have hsS : (s : ℝ) ≤ S := NNReal.coe_le_coe.mpr hs.2
       refine Eq.trans ?_ ((congrArg (D ((s : ℝ), fun k ↦ Y k s ω) * ·) (h s hs)).trans
@@ -174,14 +174,7 @@ theorem exists_martingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
-    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < T → HasLineDerivAt ℝ u (u_t p) p (1, 0))
-    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < T →
-      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))
-    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < T →
-      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))
-    (huc : ContinuousOn u {p | p.1 < (T : ℝ)}) (hu_tc : ContinuousOn u_t {p | p.1 < (T : ℝ)})
-    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < (T : ℝ)})
-    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < (T : ℝ)}) {r C : ℝ} :
+    (hu : HasC12On u u_t u_x u_xx {p | p.1 < (T : ℝ)}) {r C : ℝ} :
     let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
       fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
     let Y := localState hB y a hL
@@ -212,7 +205,7 @@ theorem exists_martingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   obtain ⟨S, -, hS, hSlim⟩ := exists_seq_strictMono_tendsto' hT
   have hSτ (n : ℕ) : (S n : ℝ) < T := NNReal.coe_lt_coe.mpr (hS n).2
   have hloc (n : ℕ) := exists_isLocalMartingale_discounted_of_pde (T := T) h0 hB hBc hy ha haCont
-    hb hbCont (hSτ n) (hS n).2.le hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc r
+    hb hbCont (hSτ n) (hS n).2.le hu r
     (hpde.mono fun ω h s hs ↦ h s ⟨hs.1, hs.2.trans_lt (hS n).2⟩)
   choose M hMc hMa hM hMeq using hloc
   set K : ℝ := Real.exp (|r| * T) * C + C with hK
@@ -309,14 +302,7 @@ theorem integral_discounted_eq_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
     {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
-    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < T → HasLineDerivAt ℝ u (u_t p) p (1, 0))
-    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < T →
-      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))
-    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < T →
-      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))
-    (huc : ContinuousOn u {p | p.1 < (T : ℝ)}) (hu_tc : ContinuousOn u_t {p | p.1 < (T : ℝ)})
-    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < (T : ℝ)})
-    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < (T : ℝ)}) {r C : ℝ} :
+    (hu : HasC12On u u_t u_x u_xx {p | p.1 < (T : ℝ)}) {r C : ℝ} :
     let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
       fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
     let Y := localState hB y a hL
@@ -335,7 +321,7 @@ theorem integral_discounted_eq_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   · refine integral_congr_ae (hy0.mono fun ω h ↦ ?_)
     simp only [hT, NNReal.coe_zero, mul_zero, Real.exp_zero, one_mul, h]
   obtain ⟨M, -, -, hM, hMeq⟩ := exists_martingale_discounted_of_pde (T := T) h0 hB hBc hy ha
-    haCont hb hbCont hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc (r := r) (C := C) hpde hbdd htend
+    haCont hb hbCont hu (r := r) (C := C) hpde hbdd htend
   have hmean : ∫ ω, M T ω ∂μ = 0 := by
     have h := hM.setIntegral_eq (zero_le : (0 : ℝ≥0) ≤ T) MeasurableSet.univ
     simp only [Measure.restrict_univ] at h
@@ -347,7 +333,7 @@ theorem integral_discounted_eq_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     simp
   have hint : Integrable (fun ω ↦ u (0, fun i ↦ y i ω)) μ := by
     have hu0 : Continuous fun x : ι → ℝ ↦ u (0, x) :=
-      huc.comp_continuous (continuous_const.prodMk continuous_id) fun _ ↦
+      hu.continuousOn.comp_continuous (continuous_const.prodMk continuous_id) fun _ ↦
         NNReal.coe_pos.mpr hT
     refine Integrable.of_bound (hu0.measurable.comp
       (Measurable.of_eval fun i ↦ (hy i).mono (ℱ.le 0) le_rfl)).aestronglyMeasurable C ?_

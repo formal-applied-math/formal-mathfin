@@ -9,7 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-!
-# Exit times from open sets and Itô's formula up to an exit
+# Itô's formula up to an exit from an open set
 
 A function that is `C²` only on an open set `U` can be used in Itô's formula as long as the state
 stays in a compact subset of `U`: near such a compact it agrees with a test function that is `C²`
@@ -25,17 +25,10 @@ that solves `dV = a dt + b dW`, `V_0 = c`, as long as it is at least `δ > 0`, a
 at all times `t ≤ T` with `V > δ` on `[0, t]`, for every integrand `H` that equals `f'(V) b` while
 `V ≥ δ`. The integrand may be anything afterwards, so one integral serves all levels `δ`.
 
-## Main definitions
-
-* `exitCap`: the exit time from a set, capped at the horizon.
-
 ## Main results
 
 * `exists_itoTest_eventuallyEq`: a function `C²` on an open set agrees near a compact subset with a
   test function for Itô's formula.
-* `isStop_exitCap`, `mem_of_le_exitCap`, `exitCap_cases`: the capped exit time from an open set is a
-  stopping time, the process is in the closure of the set up to it, and at that time it is outside
-  the set unless it stayed inside up to `T`.
 * `ito_until`: Itô's formula for a scalar process while it is above a positive level.
 
 ## References
@@ -85,82 +78,6 @@ theorem exists_itoTest_eventuallyEq {ι : Type*} [Fintype ι] {U K : Set (ι →
   refine ⟨_, C₁, C₂, h, fun x hx ↦ ?_⟩
   filter_upwards [h1.filter_mono (nhds_le_nhdsSet hx)] with z hz
   rw [hz, one_mul]
-
-section ExitTime
-
-variable {E : Type*} {X : ℝ≥0 → Ω → E} {V : Set E} {ω : Ω}
-
-/-- The first time at which the path is outside `V`, capped at `T`. For a continuous path and an
-open `V` it is attained. `CommonOptional.exitTime` is another time: the infimum of the rational
-times in `[0, T]` at which a real process is at least a level. -/
-def exitCap (T : ℝ≥0) (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) : ℝ≥0 :=
-  (min (T : WithTop ℝ≥0) (hittingAfter X Vᶜ 0 ω)).untopA
-
-omit mΩ in
-theorem coe_exitCap (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) :
-    (exitCap T X V ω : WithTop ℝ≥0) = min (T : WithTop ℝ≥0) (hittingAfter X Vᶜ 0 ω) :=
-  MathFinLib.coe_untopA_min _ _
-
-omit mΩ in
-theorem exitCap_le (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) : exitCap T X V ω ≤ T :=
-  WithTop.coe_le_coe.1 ((coe_exitCap X V ω).le.trans (min_le_left _ _))
-
-omit mΩ in
-theorem mem_of_lt_exitCap {s : ℝ≥0} (hs : s < exitCap T X V ω) : X s ω ∈ V := by
-  by_contra h
-  have h1 := hittingAfter_le_of_mem (zero_le (a := s)) (show X s ω ∈ Vᶜ from h)
-  have h2 := (coe_exitCap (T := T) X V ω).le.trans (min_le_right _ _)
-  exact hs.not_ge (WithTop.coe_le_coe.1 (h2.trans h1))
-
-variable [TopologicalSpace E]
-
-omit mΩ in
-/-- Up to and including its exit time from `V` the process is in each closed set that contains `V`
-and the starting point. -/
-theorem mem_of_le_exitCap {K : Set E} (hc : Continuous fun t ↦ X t ω) (hK : IsClosed K)
-    (hVK : V ⊆ K) (h0 : X 0 ω ∈ K) {s : ℝ≥0} (hs : s ≤ exitCap T X V ω) : X s ω ∈ K := by
-  rcases hs.lt_or_eq with h | h
-  · exact hVK (mem_of_lt_exitCap h)
-  rcases eq_or_ne s 0 with rfl | hs0
-  · exact h0
-  have : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, pos_iff_ne_zero.2 hs0⟩
-  refine hK.mem_of_tendsto (hc.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Iio s)))
-    (eventually_nhdsWithin_of_forall fun r hr ↦ hVK (mem_of_lt_exitCap (T := T) (ω := ω) ?_))
-  exact h ▸ hr
-
-omit mΩ in
-/-- A time up to which the process is in the open set `V` is at most the exit time. -/
-theorem le_exitCap (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) {t : ℝ≥0} (ht : t ≤ T)
-    (h : ∀ s ≤ t, X s ω ∈ V) : t ≤ exitCap T X V ω := by
-  apply WithTop.coe_le_coe.1
-  rw [coe_exitCap, le_min_iff]
-  refine ⟨WithTop.coe_le_coe.2 ht, le_of_not_gt fun hlt ↦ ?_⟩
-  obtain ⟨s, hs, hsV⟩ := (MathFinLib.hittingAfter_le_iff_of_isClosed hV.isClosed_compl hc 0 t).1
-    hlt.le
-  exact hsV (h s hs.2)
-
-omit mΩ in
-/-- If the process has not left `V` by the time `T`, the capped exit time is `T`; otherwise it is
-outside `V` at that time. -/
-theorem exitCap_cases (hV : IsOpen V) (hc : Continuous fun t ↦ X t ω) :
-    (exitCap T X V ω = T ∧ ∀ s ≤ T, X s ω ∈ V) ∨ X (exitCap T X V ω) ω ∉ V := by
-  by_cases h : ∀ s ≤ T, X s ω ∈ V
-  · exact Or.inl ⟨le_antisymm (exitCap_le X V ω) (le_exitCap hV hc le_rfl h), h⟩
-  · refine Or.inr ?_
-    push Not at h
-    obtain ⟨s, hs, hsV⟩ := h
-    have hle : hittingAfter X Vᶜ 0 ω ≤ T :=
-      (hittingAfter_le_of_mem (zero_le (a := s)) hsV).trans (WithTop.coe_le_coe.2 hs)
-    exact MathFinLib.hittingAfter_mem_of_isClosed hV.isClosed_compl hc (n := 0)
-      ((coe_exitCap X V ω).trans (min_eq_right hle)).symm
-
-end ExitTime
-
-theorem isStop_exitCap {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E] [BorelSpace E]
-    {X : ℝ≥0 → Ω → E} {V : Set E} (hV : IsOpen V) (ha : ∀ t, StronglyMeasurable[ℱ t] (X t))
-    (hc : ∀ ω, Continuous fun t ↦ X t ω) : IsStop ℱ (exitCap T X V) :=
-  isStop_cap (MathFinLib.isStoppingTime_hittingAfter_of_isClosed (fun t ↦ (ha t).measurable) hc
-    hV.isClosed_compl) T
 
 /-- **Itô's formula up to the exit from `(δ, ∞)`.** -/
 theorem ito_until {W V a b H : ℝ≥0 → Ω → ℝ} {c δ : ℝ} {f f' f'' : ℝ → ℝ}

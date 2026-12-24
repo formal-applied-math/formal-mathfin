@@ -407,7 +407,7 @@ theorem isSelfFinancing_deflated_iff {M' : Market Unit Ω} [IsProbabilityMeasure
       ∀ᵐ ω ∂M.P, ContinuousOn (fun s ↦ M.numeraire s ω) (Icc 0 T) ∧
         ContinuousOn (fun s ↦ ψ s ω * M.numeraire s ω + Δ s ω * M.asset () s ω) (Icc 0 T) := by
     obtain ⟨-, _, _, -, hV⟩ := h
-    filter_upwards [D.hasItoDifferential_numeraire.continuousOn hBc, hV.continuousOn hBc]
+    filter_upwards [D.hasItoDifferential_numeraire.ae_continuousOn hBc, hV.ae_continuousOn hBc]
       with ω h1 h2
     exact ⟨h1, by simpa [Fintype.sum_option] using h2⟩
   have hcomp {u v : ℝ≥0 → Ω → ℝ} (hu : IsStronglyPredictable M.𝓕 u)

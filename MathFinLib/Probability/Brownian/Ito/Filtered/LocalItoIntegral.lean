@@ -92,6 +92,13 @@ theorem PathwiseSquareIntegrable.bdd_mul (hσ : PathwiseSquareIntegrable ℱ T �
     exact mul_le_mul_of_nonneg_right
       (sq_le_sq.mpr ((hC s ω).trans (le_abs_self C))) (sq_nonneg (σ s ω))
 
+/-- A bounded predictable process is square integrable in time on every path. -/
+theorem PathwiseSquareIntegrable.of_bounded (hσ : IsStronglyPredictable ℱ σ) {C : ℝ}
+    (hC : ∀ t ω, |σ t ω| ≤ C) : PathwiseSquareIntegrable ℱ T σ := by
+  have h1 : PathwiseSquareIntegrable ℱ T fun _ (_ : Ω) ↦ (1 : ℝ) :=
+    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+  simpa using h1.bdd_mul hσ hC
+
 /-- Energy accumulated by `σ` up to `t`, constant after the chosen horizon. -/
 def energy (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ s in Set.Iic t, σ s ω ^ 2 ∂(timeMeasureT T)
@@ -133,66 +140,51 @@ theorem energy_continuous (hσ : PathwiseSquareIntegrable ℱ T σ) (ω : Ω) :
     (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right t T⟩
 
 /-- First time the energy reaches `n + 1`, capped at `T`. -/
-def energyStop (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ≥0 :=
-  (min (T : WithTop ℝ≥0) (hittingAfter (energy T σ) (Set.Ici ((n : ℝ) + 1)) 0 ω)).untopA
-
-omit mΩ in
-private theorem coe_energyStop (n : ℕ) (ω : Ω) :
-    (energyStop T σ n ω : WithTop ℝ≥0) =
-      min (T : WithTop ℝ≥0) (hittingAfter (energy T σ) (Set.Ici ((n : ℝ) + 1)) 0 ω) :=
-  coe_untopA_min _ _
+def energyStop (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) : Ω → ℝ≥0 :=
+  exitCap T (energy T σ) (Iio ((n : ℝ) + 1))
 
 omit mΩ in
 theorem energyStop_le (n : ℕ) (ω : Ω) : energyStop T σ n ω ≤ T :=
-  WithTop.coe_le_coe.mp ((coe_energyStop (T := T) (σ := σ) n ω).le.trans (min_le_left _ _))
+  exitCap_le _ _ ω
 
 theorem isStop_energyStop (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
-    IsStop ℱ (energyStop T σ n) := by
-  have hHit := isStoppingTime_hittingAfter_of_isClosed
-    (fun t ↦ (energy_stronglyAdapted hσ t).measurable) (energy_continuous hσ)
-    (isClosed_Ici (a := (n : ℝ) + 1))
-  exact isStop_cap hHit T
+    IsStop ℱ (energyStop T σ n) :=
+  isStop_iff_isStoppingTime.mpr (isStoppingTime_exitCap isOpen_Iio
+    (fun t ↦ (energy_stronglyAdapted hσ t).measurable) (energy_continuous hσ) T)
 
 theorem le_energyStop_of_lt (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ)
     {t : ℝ≥0} (ht : t ≤ T) {ω : Ω} (h : energy T σ t ω < (n : ℝ) + 1) :
-    t ≤ energyStop T σ n ω := by
-  apply WithTop.coe_le_coe.mp
-  rw [coe_energyStop, le_min_iff]
-  refine ⟨WithTop.coe_le_coe.mpr ht, le_of_not_ge fun hHit ↦ ?_⟩
-  obtain ⟨s, hs, hsEnergy⟩ := (hittingAfter_le_iff_of_isClosed isClosed_Ici
-    (energy_continuous hσ ω) 0 t).mp hHit
-  exact (not_le.mpr h) (hsEnergy.trans (energy_monotone hσ ω hs.2))
+    t ≤ energyStop T σ n ω :=
+  le_exitCap isOpen_Iio (energy_continuous hσ ω) ht fun _ hs ↦
+    mem_Iio.2 ((energy_monotone hσ ω hs).trans_lt h)
 
 theorem energy_energyStop_le (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) (ω : Ω) :
-    energy T σ (energyStop T σ n ω) ω ≤ (n : ℝ) + 1 := by
-  by_contra! hn
-  have hIc : (n : ℝ) + 1 ∈ Set.Icc (energy T σ 0 ω) (energy T σ (energyStop T σ n ω) ω) :=
-    ⟨by rw [energy_zero]; positivity, hn.le⟩
-  obtain ⟨s, hs, hsn⟩ := intermediate_value_Icc zero_le
-    (energy_continuous hσ ω).continuousOn hIc
-  have hslt : s < energyStop T σ n ω := hs.2.lt_of_ne fun he ↦ by
-    change energy T σ s ω = (n : ℝ) + 1 at hsn
-    rw [he] at hsn
-    exact (not_lt_of_ge hsn.le) hn
-  have hHit : hittingAfter (energy T σ) (Set.Ici ((n : ℝ) + 1)) 0 ω ≤ (s : WithTop ℝ≥0) :=
-    hittingAfter_le_of_mem hs.1 hsn.ge
-  have hle : energyStop T σ n ω ≤ s := WithTop.coe_le_coe.mp
-    ((coe_energyStop (T := T) (σ := σ) n ω).le.trans ((min_le_right _ _).trans hHit))
-  exact (not_lt_of_ge hle) hslt
+    energy T σ (energyStop T σ n ω) ω ≤ (n : ℝ) + 1 :=
+  mem_Iic.1 <| mem_of_le_exitCap (energy_continuous hσ ω) isClosed_Iic Iio_subset_Iic_self
+    (mem_Iic.2 (by rw [energy_zero]; positivity)) le_rfl
 
 /-- The integrand switched off after its `n`th energy stop. -/
 def energyTrunc (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) : ℝ≥0 × Ω → ℝ :=
-  (stochInterval (energyStop T σ n)).indicator (Function.uncurry σ)
+  (stochIcc 0 fun ω ↦ (energyStop T σ n ω : WithTop ℝ≥0)).indicator (Function.uncurry σ)
+
+omit mΩ in
+theorem energyTrunc_apply (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) (p : ℝ≥0 × Ω) :
+    energyTrunc T σ n p = if p.1 ≤ energyStop T σ n p.2 then σ p.1 p.2 else 0 :=
+  indicator_stochIcc_zero_coe (energyStop T σ n) (Function.uncurry σ) p
+
+theorem stronglyMeasurable_energyTrunc (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
+    StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=
+  hσ.predictable.indicator
+    (measurableSet_stochIcc_zero (isStop_energyStop hσ n).isStoppingTime)
 
 theorem memLp_energyTrunc (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ) :
     MemLp (energyTrunc T σ n) 2 (trimMeasureT (μ := μ) T ℱ) := by
-  have hSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=
-    hσ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hσ n))
+  have hSm := stronglyMeasurable_energyTrunc hσ n
   have hSmProd := hSm.mono ℱ.predictable_le_prod
   have hsquare (ω : Ω) : (fun s ↦ energyTrunc T σ n (s, ω) ^ 2) =
       (Set.Iic (energyStop T σ n ω)).indicator (fun s ↦ σ s ω ^ 2) := by
     funext s
-    by_cases hs : s ≤ energyStop T σ n ω <;> simp [energyTrunc, stochInterval, hs]
+    by_cases hs : s ≤ energyStop T σ n ω <;> simp [energyTrunc_apply, hs]
   have hSi (ω : Ω) : Integrable (fun s ↦ energyTrunc T σ n (s, ω) ^ 2) (timeMeasureT T) := by
     rw [hsquare]
     exact (hσ.integrable_sq ω).indicator measurableSet_Iic
@@ -252,8 +244,8 @@ theorem energyMod_agree (hB : IsFilteredPreBrownian B ℱ μ)
       energyKernel (μ := μ) hσ n p = energyKernel (μ := μ) hσ k p := by
     filter_upwards [coe_energyKernel (μ := μ) hσ n, coe_energyKernel (μ := μ) hσ k]
       with p a b hp
-    rw [a, b, energyTrunc, energyTrunc, Set.indicator_of_mem (le_min_iff.mp hp).1,
-      Set.indicator_of_mem (le_min_iff.mp hp).2]
+    rw [a, b, energyTrunc_apply, energyTrunc_apply, ite_eq_left (le_min_iff.mp hp).1,
+      ite_eq_left (le_min_iff.mp hp).2]
   filter_upwards [continuousMod_eq_until hB hBc hStop hEq] with ω h t ht hn hk
   exact h t ht (le_min hn hk)
 
@@ -349,7 +341,7 @@ theorem localItoMod_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ)
     filter_upwards [coe_energyKernel (μ := μ) hσ n, coeFn_stopKernel T (isStop_energyStop hσ n) φ,
       hφ] with p h₁ h₂ h₃
     by_cases hp : p.1 ≤ energyStop T σ n p.2 <;>
-      simp [h₁, h₂, h₃, energyTrunc, stochInterval, stopFactor_apply, hp]
+      simp [h₁, h₂, h₃, energyTrunc_apply, stopFactor_apply, Function.uncurry, hp]
   have hStop (n : ℕ) := itoContinuousMod_stopKernel hB T hB.measurable_eval hBc
     (isStop_energyStop hσ n) φ
   filter_upwards [localItoMod_eq_energyMod hB hBc hσ, ae_all_iff.mpr hStop] with ω h₁ h₂ t ht
@@ -373,16 +365,12 @@ theorem localItoMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
     have hρ := hτ.min_of_isStop ((isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n))
     have hTrunc : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ ρ p.2 →
         energyTrunc T σ n p = energyTrunc T ψ n p := by
-      have pSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T σ n) :=
-        hσ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hσ n))
-      have qSm : StronglyMeasurable[ℱ.predictable] (energyTrunc T ψ n) :=
-        hψ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hψ n))
       let f' := fun p ↦ stopFactor ρ p * energyTrunc T σ n p
       let g' := fun p ↦ stopFactor ρ p * energyTrunc T ψ n p
       have hF : StronglyMeasurable[ℱ.predictable] f' :=
-        (measurable_stopFactor hρ).stronglyMeasurable.mul pSm
+        (measurable_stopFactor hρ).stronglyMeasurable.mul (stronglyMeasurable_energyTrunc hσ n)
       have hG : StronglyMeasurable[ℱ.predictable] g' :=
-        (measurable_stopFactor hρ).stronglyMeasurable.mul qSm
+        (measurable_stopFactor hρ).stronglyMeasurable.mul (stronglyMeasurable_energyTrunc hψ n)
       have hP : f' =ᵐ[trimMeasureT (μ := μ) T ℱ] g' := by
         refine hF.ae_eq_trim_of_stronglyMeasurable ℱ.predictable_le_prod hG ?_
         have hSet : MeasurableSet {p | f' p = g' p} := measurableSet_eq_fun
@@ -395,7 +383,7 @@ theorem localItoMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
         by_cases hp : t ≤ ρ ω
         · have hle : t ≤ τ ω ∧ t ≤ energyStop T σ n ω ∧ t ≤ energyStop T ψ n ω := by
             simpa only [ρ, le_min_iff] using hp
-          simp [f', g', stopFactor_apply, hp, energyTrunc, stochInterval, hle, hω t ht hle.1]
+          simp [f', g', stopFactor_apply, hp, energyTrunc_apply, hle, hω t ht hle.1]
         · simp [f', g', stopFactor_apply, hp]
       filter_upwards [hP] with p hp hle
       simpa [f', g', stopFactor_apply, hle] using hp

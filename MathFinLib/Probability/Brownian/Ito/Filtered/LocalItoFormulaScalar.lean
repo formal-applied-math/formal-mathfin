@@ -71,27 +71,12 @@ theorem ito_formula_localState_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)
             + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
         + localItoMod hB hg t ω := by
   intro X hgEq
-  have hc {u : ℝ → ℝ → ℝ} (hu : Continuous fun p : ℝ × ℝ ↦ u p.1 p.2) :
-      Continuous fun p : ℝ × (Unit → ℝ) ↦ u p.1 (p.2 ()) :=
-    hu.comp (continuous_fst.prodMk ((continuous_apply ()).comp continuous_snd))
-  have ht (p : ℝ × (Unit → ℝ)) : HasLineDerivAt ℝ (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ()))
-      (f_t p.1 (p.2 ())) p (1, 0) := by
-    have h : HasDerivAt (fun s ↦ f (p.1 + s) (p.2 ())) (f_t p.1 (p.2 ())) 0 :=
-      HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact hf_t p.1 (p.2 ()))
-    simpa [HasLineDerivAt] using h
-  have hline {u u' : ℝ → ℝ → ℝ} (hu : ∀ t z, HasDerivAt (fun v ↦ u t v) (u' t z) z)
-      (p : ℝ × (Unit → ℝ)) : HasLineDerivAt ℝ (fun p : ℝ × (Unit → ℝ) ↦ u p.1 (p.2 ()))
-        (u' p.1 (p.2 ())) p (0, Pi.single () 1) := by
-    have h : HasDerivAt (fun s ↦ u p.1 (p.2 () + s)) (u' p.1 (p.2 ())) 0 :=
-      HasDerivAt.comp_const_add (p.2 ()) 0 (by rw [add_zero]; exact hu p.1 (p.2 ()))
-    simpa [HasLineDerivAt] using h
   filter_upwards [ito_formula_localState_c12 (ι := Unit) (J := Unit) h0
     (IsBrownianFamily.singleton hB) (fun _ ↦ hBc) (y := fun _ ↦ x) (fun _ ↦ hx) (a := fun _ ↦ a)
     (fun _ ↦ ha) (fun _ ↦ haCont) (b := fun _ _ ↦ σ) (fun _ _ ↦ hσ) (fun _ _ ↦ hσCont)
-    (f := fun p ↦ f p.1 (p.2 ())) (f_t := fun p ↦ f_t p.1 (p.2 ()))
-    (f_x := fun _ p ↦ f_x p.1 (p.2 ())) (f_xx := fun _ _ p ↦ f_xx p.1 (p.2 ()))
-    ht (fun _ ↦ hline hf_x) (fun _ _ ↦ hline hf_xx) (hc hfc) (hc hf_tc) (fun _ ↦ hc hf_xc)
-    (fun _ _ ↦ hc hf_xxc) (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
+    (HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
+      (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
+      hf_xxc.continuousOn) (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
     (hgEq.mono fun ω h _ _ s hs ↦ h s hs)] with ω h t htT
   simpa [pow_two, X] using h t htT
 

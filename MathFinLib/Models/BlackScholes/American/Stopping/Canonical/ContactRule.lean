@@ -75,8 +75,8 @@ discounted payoff, that is, at first contact of the price with the payoff: the c
 first-contact rule for the canonical price. -/
 noncomputable abbrev canonicalContactRule (hk : 0 ≤ k) (hW : Adapted 𝓕 W)
     (hpaths : ∀ ω, Continuous (fun t => W t ω)) (x : ℝ) (T : ℝ≥0) : StoppingRule 𝓕 T :=
-  classicalContactRule k h (Real.sqrt 2)
-    (canonicalPrice_putEnvelope (h := h) hk) hW hpaths one_pos (Real.exp_pos x) T
+  classicalContactRule 1 k h (Real.sqrt 2) (Real.exp x)
+    (canonicalPrice_putEnvelope (h := h) hk) hW hpaths T
 
 theorem canonicalContactRule_price_eq (hk : 0 ≤ k) (hW : Adapted 𝓕 W)
     (hpaths : ∀ ω, Continuous (fun t => W t ω)) (x : ℝ) (T : ℝ≥0) (ω : Ω) :
