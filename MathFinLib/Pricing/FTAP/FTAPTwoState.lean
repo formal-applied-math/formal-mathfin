@@ -106,7 +106,8 @@ theorem hasEMMMultiState_two_iff :
       exact Or.inr <| not_le.1 fun hab ↦ by linarith [mul_nonneg (hq 0).le hab,
         show q 0 * (a * b) = -(q 1 * b ^ 2) by linear_combination b * h]
   · rintro (⟨rfl, rfl⟩ | h)
-    · exact hasEMM_multi_of_pos_dual (q := fun _ ↦ 1) (fun _ ↦ one_pos) fun _ ↦ by simp
+    · exact hasEMM_multi_of_pos_dual (q := fun _ ↦ 1) (fun _ ↦ one_pos) fun _ ↦ by
+        simp [Fin.sum_univ_two]
     · have hne : a ≠ b := by
         rintro rfl
         exact (mul_self_nonneg a).not_gt h
