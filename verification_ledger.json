@@ -1861,9 +1861,9 @@
     "mf-bs-call-arbitrage-free-price": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-24",
-      "elapsed_s": 2.8,
-      "input_hash": "47c75939c141b6eed57fac4b946913f36eb7f28d53b04317d2887ce2fdb40687",
-      "verified_at_commit": "2e8718c45"
+      "elapsed_s": 2.9,
+      "input_hash": "5b9db0f7e4925626922d2c94b7aa0a6dfab03e1323ff8b1f1e3d85449365d3fb",
+      "verified_at_commit": "e6f94c971"
     },
     "mf-bs-call-contract-hedge": {
       "benchmark_file": "contracts.json",
@@ -2974,9 +2974,9 @@
     "mf-continuous-simple-martingale-transform": {
       "benchmark_file": "girsanov_finance.json",
       "date": "2026-12-24",
-      "elapsed_s": 1.9,
-      "input_hash": "99daaae851ef847da769e4c81651a40ded6194e11e6259ecb1203653e18dc85f",
-      "verified_at_commit": "cd50e0e"
+      "elapsed_s": 2.6,
+      "input_hash": "a4a9d72e4cb6d0b128f62073e00510ab126c9c5924a6e680ee5905c41ce79a35",
+      "verified_at_commit": "e6f94c971"
     },
     "mf-continuous-simple-self-financing": {
       "benchmark_file": "girsanov_finance.json",
