@@ -1062,8 +1062,8 @@ attribute [blueprint "thm:compensated-poisson-stochastic-integral"
   $\tilde N(A)$ is, almost surely for all $t$,
   $\int_{(0,t]\times A}H_s\,N(ds,dx)-\nu(A)\int_0^tH_s\,ds$ (`stochInt_compensatedProcess_ae_eq`). If
   $H$ is bounded and predictable for the history, it is at each time $T$ the $L^2$ integral of
-  $H_s\mathbf 1_{(0,T]\times A}$, so its mean is $0$ and its second moment is
-  $\nu(A)\,\mathbb E\int_0^TH_s^2\,ds$ (`integral_sq_stochInt_compensatedProcess`). -/)]
+  $H_s\mathbf 1_{(0,T]\times A}$, so it is square-integrable with mean $0$ and
+  second moment $\nu(A)\,\mathbb E\int_0^TH_s^2\,ds$ (`integral_sq_stochInt_compensatedProcess`). -/)]
   MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
 
 attribute [blueprint "def:poisson-process"
@@ -6828,8 +6828,8 @@ attribute [blueprint "thm:ito-formula-continuous-semimartingales"
   differentiable in $s$ and twice in $y$, for $s\in[0,T]$ and $y\in D$. Then almost surely, for all
   $t\le T$ at once, $f(t,X_t)=f(0,X_0)+\int_0^t\partial_s f(s,X_s)\,ds
   +\sum_i\int_0^t\partial_i f(s,X_s)\,dX_i
-  +\tfrac12\sum_{i,j}\int_0^t\partial_{ij}f(s,X_s)\,d[X_i,X_j]$. Every term is a stochastic integral
-  and no decomposition of the $X_i$ is chosen. For a function of space alone it is enough that almost
+  +\tfrac12\sum_{i,j}\int_0^t\partial_{ij}f(s,X_s)\,d[X_i,X_j]$. The integrals against
+  the processes are stochastic integrals, and no decomposition of the $X_i$ is chosen. For a function of space alone it is enough that almost
   all paths stay in $D$ (`ito_formula_continuous_of_ae_mem`). -/)]
   MathFinLib.ito_formula_continuous
 

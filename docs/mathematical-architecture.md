@@ -124,8 +124,9 @@ filtration is an Itô integral, which is completeness.
   semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
   `Probability/Martingales/Semimartingale/BrownianIntegral.lean`), for a predictable locally bounded
   integrand that is square integrable in time on every path.
-  In the same way the compensated-Poisson integral `itoLevyIntegralL2`, for the jumps with a mark in a
-  set of finite intensity, is the integral against the compensated jump process
+  Likewise, for the jumps with a mark in a set `A` of finite intensity, the compensated-Poisson
+  integral `itoLevyIntegralL2` of `H_s 1_{(0, T] × A}` is the integral of `H` up to `T` against the
+  compensated jump process, if `H` is bounded and predictable for the history of the jumps
   (`PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt`,
   `Probability/Jumps/PoissonStochasticIntegral.lean`).
 * An Itô process is a process with an Itô differential, `HasItoDifferential`

@@ -17,6 +17,10 @@ until the first event" against the compensated number of events,
 
 `gain = ∫₀ᵀ H dÑ(A) = ∫_{(0, T] × A} H_s N(ds, dx) - λ ∫₀ᵀ H_s ds`.
 
+The payments are kept as `∫ H dN`, the number of events counted while protection runs. That almost
+surely no two events share an instant, so that this number is `1` or `0`, is not proved here, and
+the results below do not depend on it. The library takes the random measure `N` as given.
+
 The holding is known just before each date, since it looks only at the dates strictly before. So the
 gain is a stochastic integral, and the isometry for the compensated Poisson measure gives its
 variance:
@@ -48,9 +52,9 @@ JEL G12, JEL G13, MSC 60G55, MSC 91G40
 
 namespace MathFinLib.Examples.DefaultSwapGain
 
-open MeasureTheory ProbabilityTheory Filter Set MathFinLib PoissonRandomMeasure
+open MeasureTheory ProbabilityTheory TopologicalSpace Set MathFinLib PoissonRandomMeasure
 open MathFinLib.ItoIntegralL2
-open scoped NNReal ENNReal Topology
+open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
@@ -59,11 +63,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
 /-- No event up to the date `t`. -/
 def noEvent (t : ℝ≥0) : Set Ω := {ω | N.N ω (Ioc (0 : ℝ) t ×ˢ A) = 0}
 
-/-- The dates and outcomes with no event strictly before the date. The union runs over a countable
-dense set of earlier dates. -/
-def alive : Set (ℝ≥0 × Ω) :=
-  (⋃ n : ℕ, Ioi (TopologicalSpace.denseSeq ℝ≥0 n) ×ˢ
-    (noEvent N A (TopologicalSpace.denseSeq ℝ≥0 n))ᶜ)ᶜ
+/-- The dates and outcomes with no event strictly before the date. -/
+def alive : Set (ℝ≥0 × Ω) := {z | N.N z.2 (Ioo (0 : ℝ) z.1 ×ˢ A) = 0}
 
 /-- The holding: one unit of protection until the first event. -/
 noncomputable def holding : ℝ≥0 × Ω → ℝ := (alive N A).indicator 1
@@ -75,20 +76,38 @@ noncomputable def gain (𝓕 : Filtration ℝ≥0 mΩ) (T : ℝ≥0) : Ω → �
 
 variable {N A}
 
-lemma noEvent_anti {s t : ℝ≥0} (h : s ≤ t) : noEvent N A t ⊆ noEvent N A s := fun _ hω ↦
-  measure_mono_null (prod_mono_left (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 h))) hω
+/-- There is an event strictly before the date if and only if there is one up to some earlier date
+of a countable dense set. -/
+lemma compl_alive : (alive N A)ᶜ
+    = ⋃ n : ℕ, Ioi (denseSeq ℝ≥0 n) ×ˢ (noEvent N A (denseSeq ℝ≥0 n))ᶜ := by
+  ext ⟨s, ω⟩
+  have e : Ioo (0 : ℝ) s ×ˢ A
+      = ⋃ n : {n // denseSeq ℝ≥0 n < s}, Ioc (0 : ℝ) (denseSeq ℝ≥0 n) ×ˢ A := by
+    ext ⟨x, y⟩
+    simp only [mem_prod, mem_Ioo, mem_iUnion, mem_Ioc, Subtype.exists, exists_prop]
+    refine ⟨fun ⟨⟨h0, hs⟩, hy⟩ ↦ ?_, fun ⟨n, hn, ⟨h0, hx⟩, hy⟩ ↦
+      ⟨⟨h0, hx.trans_lt (NNReal.coe_lt_coe.2 hn)⟩, hy⟩⟩
+    obtain ⟨n, hn⟩ := (denseRange_denseSeq ℝ≥0).exists_mem_open isOpen_Ioo
+      (nonempty_Ioo.2 ((Real.toNNReal_lt_iff_lt_coe h0.le).2 hs))
+    exact ⟨n, hn.2, ⟨h0, Real.toNNReal_le_iff_le_coe.1 hn.1.le⟩, hy⟩
+  have h : N.N ω (Ioo (0 : ℝ) s ×ˢ A) = 0
+      ↔ ∀ n, denseSeq ℝ≥0 n < s → N.N ω (Ioc (0 : ℝ) (denseSeq ℝ≥0 n) ×ˢ A) = 0 := by
+    rw [e, measure_iUnion_null_iff, Subtype.forall]
+  simp only [alive, noEvent, mem_compl_iff, mem_ofPred_eq, mem_iUnion, mem_prod, mem_Ioi, h,
+    not_forall, exists_prop]
 
-lemma mem_alive {s : ℝ≥0} {ω : Ω} : (s, ω) ∈ alive N A ↔
-    ∀ n, TopologicalSpace.denseSeq ℝ≥0 n < s →
-      ω ∈ noEvent N A (TopologicalSpace.denseSeq ℝ≥0 n) := by
-  simp [alive]
+/-- Whether protection is still running at a date is known just before it. -/
+theorem measurableSet_alive (hA : MeasurableSet A) :
+    MeasurableSet[N.history.predictable] (alive N A) := by
+  refine MeasurableSet.of_compl ?_
+  rw [compl_alive]
+  refine MeasurableSet.iUnion fun n ↦ measurableSet_predictable_Ioi_prod (MeasurableSet.compl ?_)
+  exact measurable_count_history hA _ (measurableSet_singleton 0)
 
 /-- The holding is known just before each date. -/
 theorem stronglyMeasurable_holding (hA : MeasurableSet A) :
-    StronglyMeasurable[N.history.predictable] (holding N A) := by
-  refine StronglyMeasurable.indicator stronglyMeasurable_const (MeasurableSet.compl <|
-    MeasurableSet.iUnion fun n ↦ measurableSet_predictable_Ioi_prod (MeasurableSet.compl ?_))
-  exact measurable_count_history hA _ (measurableSet_singleton 0)
+    StronglyMeasurable[N.history.predictable] (holding N A) :=
+  StronglyMeasurable.indicator stronglyMeasurable_const (measurableSet_alive hA)
 
 lemma abs_holding_le (z : ℝ≥0 × Ω) : |holding N A z| ≤ 1 := by
   by_cases h : z ∈ alive N A <;> simp [holding, h]
@@ -103,6 +122,12 @@ theorem gain_ae_eq {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : 
     (isLocallyBounded_of_bounded abs_holding_le)] with ω h
   exact h T
 
+/-- The gain is square-integrable. -/
+theorem memLp_gain {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : ∀ t, N.history t ≤ 𝓕 t)
+    (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0) : MemLp (gain N A 𝓕 T) 2 P :=
+  memLp_stochInt_compensatedProcess h𝓕 hA hν T (stronglyMeasurable_holding hA)
+    ⟨1, abs_holding_le⟩
+
 /-- **The premium rate `ν(A)` is fair**: the gain has mean `0`. -/
 theorem integral_gain {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : ∀ t, N.history t ≤ 𝓕 t)
     (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0) : ∫ ω, gain N A 𝓕 T ω ∂P = 0 :=
@@ -115,39 +140,21 @@ lemma measurableSet_noEvent (hA : MeasurableSet A) (t : ℝ≥0) : MeasurableSet
 /-- The probability of no event up to `t` is `exp(-λ t)`. -/
 theorem measureReal_noEvent (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (t : ℝ≥0) :
     P.real (noEvent N A t) = Real.exp (-((ν A).toReal * t)) := by
-  have hB : MeasurableSet (Ioc (0 : ℝ) t ×ˢ A) := measurableSet_Ioc.prod hA
-  have h1 : P (noEvent N A t)
-      = poissonMeasure (referenceIntensity ν (Ioc (0 : ℝ) t ×ˢ A)).toNNReal {0} := by
-    have h := congrArg (fun m : Measure ℝ≥0∞ ↦ m {0})
-      (N.poisson_law hB (referenceIntensity_box_ne_top hν))
-    simp only [poissonMeasureENN] at h
-    rw [Measure.map_apply (N.measurable_eval hB) (measurableSet_singleton 0),
-      Measure.map_apply (by fun_prop) (measurableSet_singleton 0)] at h
-    have e : (fun n : ℕ ↦ (n : ℝ≥0∞)) ⁻¹' {0} = {0} := by
-      ext n
-      simp
-    rwa [e] at h
-  rw [measureReal_def, h1, ← measureReal_def, poissonMeasure_real_singleton,
-    ENNReal.coe_toNNReal_eq_toReal, referenceIntensity_box_toReal le_rfl t.coe_nonneg]
-  simp [mul_comm]
+  rw [noEvent, N.measureReal_count_eq_zero (measurableSet_Ioc.prod hA)
+    (referenceIntensity_box_ne_top hν), referenceIntensity_box_toReal le_rfl t.coe_nonneg,
+    sub_zero, mul_comm (t : ℝ)]
 
 /-- Just before `s` protection is still running with probability `exp(-λ s)`. -/
 theorem measureReal_alive (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (s : ℝ≥0) :
     P.real {ω | (s, ω) ∈ alive N A} = Real.exp (-((ν A).toReal * s)) := by
-  refine le_antisymm ?_ ?_
-  · rcases eq_or_ne s 0 with rfl | hs
-    · simpa using measureReal_le_one
-    have hne : (𝓝[<] s).NeBot := nhdsLT_neBot_of_exists_lt ⟨0, pos_iff_ne_zero.2 hs⟩
-    have hc : Tendsto (fun t : ℝ≥0 ↦ Real.exp (-((ν A).toReal * t))) (𝓝[<] s)
-        (𝓝 (Real.exp (-((ν A).toReal * s)))) :=
-      Continuous.continuousWithinAt (by fun_prop)
-    refine ge_of_tendsto hc (eventually_mem_nhdsWithin.mono fun t (ht : t < s) ↦ ?_)
-    obtain ⟨n, hn⟩ := (TopologicalSpace.denseRange_denseSeq ℝ≥0).exists_mem_open isOpen_Ioo
-      (nonempty_Ioo.2 ht)
-    rw [← measureReal_noEvent (N := N) hA hν t]
-    exact measureReal_mono fun ω hω ↦ noEvent_anti hn.1.le (mem_alive.1 hω n hn.2)
-  · rw [← measureReal_noEvent (N := N) hA hν s]
-    exact measureReal_mono fun ω hω ↦ mem_alive.2 fun n hn ↦ noEvent_anti hn.le hω
+  have e : referenceIntensity ν (Ioo (0 : ℝ) s ×ˢ A)
+      = referenceIntensity ν (Ioc (0 : ℝ) s ×ˢ A) := by
+    rw [referenceIntensity, Measure.prod_prod, Measure.prod_prod, measure_congr
+      (Ioo_ae_eq_Ioc (μ := volume.restrict (Ici (0 : ℝ))) (a := 0) (b := (s : ℝ)))]
+  have h := N.measureReal_count_eq_zero (measurableSet_Ioo.prod hA)
+    (e.trans_ne (referenceIntensity_box_ne_top hν))
+  rw [e, referenceIntensity_box_toReal le_rfl s.coe_nonneg, sub_zero, mul_comm (s : ℝ)] at h
+  exact h
 
 /-- The expected time under protection before `T`, times the rate, is the probability of an event
 before `T`. -/
@@ -165,27 +172,17 @@ theorem rate_mul_integral_holding_sq (hA : MeasurableSet A) (hν : ν A ≠ ⊤)
         rw [Real.norm_eq_abs, Function.uncurry, abs_pow]
         exact pow_le_one₀ (abs_nonneg _) (abs_holding_le _))
   have hs (s : ℝ≥0) : ∫ ω, holding N A (s, ω) ^ 2 ∂P = Real.exp (-((ν A).toReal * s)) := by
-    have hms : MeasurableSet {ω | (s, ω) ∈ alive N A} := by
-      have h : MeasurableSet (alive N A) := MeasurableSet.compl <| MeasurableSet.iUnion fun n ↦
-        measurableSet_Ioi.prod (measurableSet_noEvent hA _).compl
-      exact measurable_prodMk_left h
+    have hms : MeasurableSet {ω | (s, ω) ∈ alive N A} :=
+      measurable_prodMk_left (N.history.predictable_le_prod _ (measurableSet_alive hA))
     rw [← measureReal_alive (N := N) hA hν s, ← integral_indicator_one hms]
     refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
     by_cases h : (s, ω) ∈ alive N A <;> simp [holding, h]
-  have hd (s : ℝ) : HasDerivAt (fun s : ℝ ↦ -Real.exp (-((ν A).toReal * s)))
-      ((ν A).toReal * Real.exp (-((ν A).toReal * s))) s := by
-    have h : HasDerivAt (fun s : ℝ ↦ -Real.exp (-((ν A).toReal * s)))
-        (-(Real.exp (-((ν A).toReal * s)) * -((ν A).toReal * 1))) s :=
-      (((hasDerivAt_id s).const_mul (ν A).toReal).fun_neg).exp.fun_neg
-    exact h.congr_deriv (by ring)
   rw [integral_integral_swap hint, integral_congr_ae (ae_of_all _ hs),
     setIntegral_timeMeasure_Ioc_eq_intervalIntegral (a := 0) (b := T) zero_le
-      (fun s ↦ Real.exp (-((ν A).toReal * s))),
-    ← intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-      (Continuous.intervalIntegrable (by fun_prop) _ _)]
-  simp only [NNReal.coe_zero, mul_zero, neg_zero, Real.exp_zero]
-  ring
+      (fun s ↦ Real.exp (-((ν A).toReal * s))), NNReal.coe_zero]
+  rcases eq_or_ne (ν A).toReal 0 with h | h
+  · simp [h]
+  · rw [intervalIntegral_exp_neg_mul h, mul_div_cancel₀ _ h]
 
 /-- **The variance of the gain on protection is the probability of an event before `T`.** The mean
 is `0` (`integral_gain`), so the second moment is the variance. -/

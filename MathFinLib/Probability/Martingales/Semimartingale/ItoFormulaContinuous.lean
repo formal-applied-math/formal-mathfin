@@ -58,18 +58,6 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
 
-/-- A continuous process is its own process of left limits. -/
-theorem leftProcess_of_continuous {X : ℝ≥0 → Ω → ℝ} (hX : ∀ ω, Continuous (X · ω)) :
-    leftProcess X = fun z ↦ X z.1 z.2 :=
-  funext fun z ↦ (hX z.2).continuousAt.continuousWithinAt.leftLim_eq
-
-/-- The covariation of two continuous processes is equal to its continuous part. -/
-theorem covariationContinuousPart_of_continuous {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
-    {X Y : ℝ≥0 → Ω → ℝ} (hX : ∀ ω, Continuous (X · ω)) :
-    covariationContinuousPart I J X Y = covariation I J X Y := by
-  ext t ω
-  simp [covariationContinuousPart, leftProcess_of_continuous hX]
-
 variable [IsFiniteMeasure P] [𝓕.IsComplete P]
 
 section Vector
@@ -87,11 +75,6 @@ private lemma isIntegralOperator_covariation (hX : ∀ i, IsSemimartingale 𝓕 
     (hX i).isIntegralOperator_stochInt (hX j).isIntegralOperator_stochInt
     (hX i).isIntegrator.adapted (hX i).isIntegrator.cadlag (hX j).isIntegrator.adapted
     (hX j).isIntegrator.cadlag)
-
-/-- The vector of continuous processes is its own vector of left limits. -/
-private lemma leftVector_of_continuous (hXc : ∀ i ω, Continuous (X i · ω)) :
-    leftVector X = fun z ↦ (X · z.1 z.2) :=
-  funext fun z ↦ funext fun i ↦ congrFun (leftProcess_of_continuous (hXc i)) z
 
 variable [Fintype ι] [DecidableEq ι]
 

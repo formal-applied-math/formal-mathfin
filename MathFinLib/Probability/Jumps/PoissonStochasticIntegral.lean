@@ -31,11 +31,10 @@ jump:
 * For the `L²` integral it holds for the integrand `H_s 1_{(0, T] × A}(s, x)`, if `H` is bounded and
   predictable for the history of `N`. This integrand lies in the closure of the simple ones.
 
-So the results proved for either integral, the isometry and the martingale property on one side,
-Itô's formula, the change of measure and the theory of trading gains on the other, are about the
-same object. An integrand that depends on the mark through finitely many sets `Aᵢ` is a sum of
-integrals against the processes `Ñ(Aᵢ)`. Integrands with infinitely many small jumps are covered by
-the `L²` integral only.
+So for these integrands the isometry, proved for the `L²` integral, holds for the stochastic
+integral of the theory of semimartingales, which has Itô's formula and the change of measure.
+Integrands that depend on the mark are not treated here. Sets of marks of infinite intensity are
+covered by the `L²` integral only.
 
 ## Main definitions
 
@@ -48,9 +47,10 @@ the `L²` integral only.
 * `PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq`: the stochastic integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq`: the `L²` integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt`: the two integrals agree.
-* `PoissonRandomMeasure.integral_stochInt_compensatedProcess_eq_zero`,
+* `PoissonRandomMeasure.memLp_stochInt_compensatedProcess`,
+  `PoissonRandomMeasure.integral_stochInt_compensatedProcess_eq_zero`,
   `PoissonRandomMeasure.integral_sq_stochInt_compensatedProcess`: so the stochastic integral of a
-  bounded predictable `H` has mean `0` and second moment `ν(A) E[∫₀ᵀ H_s² ds]`.
+  bounded predictable `H` is in `L²`, with mean `0` and second moment `ν(A) E[∫₀ᵀ H_s² ds]`.
 
 ## References
 
@@ -75,15 +75,6 @@ open scoped NNReal ENNReal Topology
 section PathMeasure
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
-
-/-- The path measure of a multiple of a process is the multiple of the path measure. -/
-theorem IsCadlagIncreasing.pathMeasure_const_smul (hB : IsCadlagIncreasing 𝓕 B) {c : ℝ}
-    (hc : 0 ≤ c) (T : ℝ≥0) (ω : Ω) :
-    (hB.const_smul hc).pathMeasure T ω = ENNReal.ofReal c • hB.pathMeasure T ω := by
-  refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-  rw [Measure.smul_apply, IsCadlagIncreasing.pathMeasure_Iic, IsCadlagIncreasing.pathMeasure_Iic,
-    smul_eq_mul, ← ENNReal.ofReal_mul hc]
-  rfl
 
 variable {E : Type*} [MeasurableSpace E] {A : Set E} {m : Measure (ℝ × E)} {ω : Ω}
 
@@ -172,8 +163,9 @@ private lemma continuousWithinAt_counting (hA : MeasurableSet A) {ω : Ω}
     refine ⟨fun h ↦ ?_, fun h r hr ↦
       ⟨⟨h.1.1, h.1.2.trans (NNReal.coe_le_coe.2 (le_of_lt hr))⟩, h.2⟩⟩
     have h1 := h (t + 1) (lt_add_one t)
-    refine ⟨⟨h1.1.1, le_of_forall_pos_le_add fun ε hε ↦ ?_⟩, h1.2⟩
-    exact (h (t + ⟨ε, hε.le⟩) (lt_add_of_pos_right t (show (0 : ℝ≥0) < ⟨ε, hε.le⟩ from hε))).1.2
+    refine ⟨⟨h1.1.1, le_of_forall_gt_imp_ge_of_dense fun r hr ↦ ?_⟩, h1.2⟩
+    have h2 := (h r.toNNReal (Real.lt_toNNReal_iff_coe_lt.2 hr)).1.2
+    rwa [Real.coe_toNNReal r (t.coe_nonneg.trans hr.le)] at h2
   have h := tendsto_measure_biInter_gt (μ := N.N ω) (a := t)
     (s := fun r : ℝ≥0 ↦ Ioc (0 : ℝ) r ×ˢ A)
     (fun r _ ↦ (measurableSet_Ioc.prod hA).nullMeasurableSet)
@@ -194,12 +186,7 @@ private lemma isCadlagIncreasing_counting (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
   adapted t := by
     have h := Filtration.IsComplete.measurableSet_of_null (𝓕 := 𝓕)
       (ae_iff.1 (ae_mem_finiteJumps (N := N) hA hν)) t
-    have hG : MeasurableSet[𝓕 t] (N.finiteJumps A) := by
-      have e : N.finiteJumps A = {ω | ω ∉ N.finiteJumps A}ᶜ := by
-        ext ω
-        simp only [mem_compl_iff, mem_ofPred_eq, not_not]
-      rw [e]
-      exact h.compl
+    have hG : MeasurableSet[𝓕 t] (N.finiteJumps A) := MeasurableSet.of_compl h
     exact ((((measurable_count_history hA t).mono (h𝓕 t) le_rfl).ennreal_toReal).indicator
       hG).stronglyMeasurable
   rightContinuous ω := by
@@ -239,22 +226,18 @@ theorem exists_isIntegralOperator_compensatedProcess (h𝓕 : ∀ t, N.history t
   ⟨_, (isCadlagFiniteVariation_counting_sub h𝓕 hA hν).isIntegralOperator.iff_of_sub_zero.2
     ((ae_counting_sub_eq hA hν).mono fun ω hω t ↦ by rw [hω, hω])⟩
 
-omit [IsProbabilityMeasure P] [𝓕.IsComplete P] in
-/-- The integral of a process against the compensator `dt ν(dx)` on a box. -/
-private lemma setIntegral_referenceIntensity {H : ℝ≥0 × Ω → ℝ} (hA : MeasurableSet A)
-    (hν : ν A ≠ ⊤) (hH : StronglyMeasurable[𝓕.predictable] H) (t : ℝ≥0) (ω : Ω) :
-    ∫ z in Ioc (0 : ℝ) t ×ˢ A, H (z.1.toNNReal, ω) ∂referenceIntensity ν
-      = (ν A).toReal * ∫ s in Ioc 0 t, H (s, ω) ∂timeMeasure := by
-  have h0 := isCadlagIncreasing_time (𝓕 := 𝓕)
-  have hc : 0 ≤ (ν A).toReal := ENNReal.toReal_nonneg
-  rw [← (h0.const_smul hc).pathIntegral_eq_setIntegral_box (ω := ω) hA (fun t ↦ ?_)
-      ((hH.mono 𝓕.predictable_le_prod).comp_measurable measurable_prodMk_right),
-    IsCadlagIncreasing.pathIntegral, h0.pathMeasure_const_smul hc, integral_smul_measure,
-    ENNReal.toReal_ofReal hc, smul_eq_mul, h0.pathMeasure_eq_timeMeasureT t fun _ ↦ rfl]
-  · rfl
-  · rw [← ENNReal.ofReal_toReal (referenceIntensity_box_ne_top (s := 0) (t := t) hν),
-      referenceIntensity_box_toReal le_rfl t.coe_nonneg, sub_zero, mul_comm]
-    rfl
+/-- The integral of a function of time against `dt ν(dx)` on a box. -/
+private lemma setIntegral_referenceIntensity (g : ℝ≥0 → ℝ) (t : ℝ≥0) :
+    ∫ z in Ioc (0 : ℝ) t ×ˢ A, g z.1.toNNReal ∂referenceIntensity ν
+      = (ν A).toReal * ∫ s in Ioc 0 t, g s ∂timeMeasure := by
+  have h := setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le : (0 : ℝ≥0) ≤ t)
+    fun x ↦ g x.toNNReal
+  have hsub : Ioc (0 : ℝ) t ⊆ Ici 0 := Ioc_subset_Ioi_self.trans Ioi_subset_Ici_self
+  simp only [Real.toNNReal_coe] at h
+  rw [h, NNReal.coe_zero, intervalIntegral.integral_of_le t.coe_nonneg, referenceIntensity,
+    ← Measure.prod_restrict, Measure.restrict_restrict_of_subset hsub,
+    integral_fun_fst fun x : ℝ ↦ g x.toNNReal, measureReal_restrict_apply_univ, smul_eq_mul,
+    measureReal_def]
 
 /-- **The stochastic integral against the compensated process, jump by jump.** Let `ν A` be finite
 and let `𝓕` be a complete filtration that contains the history of `N`. For a locally bounded
@@ -281,12 +264,13 @@ theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
   have hHω : StronglyMeasurable fun s ↦ H (s, ω) :=
     (hH.mono 𝓕.predictable_le_prod).comp_measurable measurable_prodMk_right
   rw [h1 t, hV.integral_eq_sub hC (h0.const_smul hc) (fun _ ↦ rfl) hH h2 t,
-    hC.pathIntegral_eq_setIntegral_box hA (fun t ↦ ?_) hHω]
-  · congr 1
-    rw [IsCadlagIncreasing.pathIntegral, h0.pathMeasure_const_smul hc, integral_smul_measure,
-      ENNReal.toReal_ofReal hc, smul_eq_mul, h0.pathMeasure_eq_timeMeasureT t fun _ ↦ rfl]
-    rfl
+    hC.pathIntegral_eq_setIntegral_box (m := N.N ω) hA (fun t ↦ ?_) hHω,
+    (h0.const_smul hc).pathIntegral_eq_setIntegral_box (m := referenceIntensity ν) hA
+      (fun t ↦ ?_) hHω, setIntegral_referenceIntensity fun s ↦ H (s, ω)]
   · rw [counting_eq hω, ENNReal.ofReal_toReal (count_ne_top hω t)]
+  · rw [← ENNReal.ofReal_toReal (referenceIntensity_box_ne_top (s := 0) (t := t) hν),
+      referenceIntensity_box_toReal le_rfl t.coe_nonneg, sub_zero, mul_comm]
+    rfl
 
 /-! ### The `L²` integral -/
 
@@ -481,7 +465,7 @@ theorem exists_itoLevyIntegralL2_ae_eq (hA : MeasurableSet A) (hν : ν A ≠ �
       itoLevyIntegralL2 N G =ᵐ[P] N.boxIntegral A T H by
     obtain ⟨G, h1, h2⟩ := h
     refine ⟨G, h1, h2.trans (.of_forall fun ω ↦ ?_)⟩
-    rw [boxIntegral, setIntegral_referenceIntensity hA hν hH]
+    rw [boxIntegral, setIntegral_referenceIntensity fun s ↦ H (s, ω)]
   refine predictable_induction_of_bounded
     (C := fun H ↦ ∃ G : levyClosure N,
       (G.1 : Ω × (ℝ × E) → ℝ) =ᵐ[P.prod (referenceIntensity ν)] boxIntegrand A T H ∧
@@ -548,6 +532,15 @@ theorem exists_itoLevyIntegralL2_ae_eq_stochInt [𝓕.IsComplete P] (h𝓕 : ∀
     (hH.mono (FilteredIto.CommonLift.predictable_le h𝓕)) (isLocallyBounded_of_bounded hc)] with ω h
   exact (h T).symm
 
+/-- The integral of a bounded predictable process against the compensated process is
+square-integrable. -/
+theorem memLp_stochInt_compensatedProcess [𝓕.IsComplete P]
+    (h𝓕 : ∀ t, N.history t ≤ 𝓕 t) (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0)
+    {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[N.history.predictable] H)
+    (hb : ∃ c, ∀ z, |H z| ≤ c) : MemLp (stochInt 𝓕 P (N.compensatedProcess A) H T) 2 P := by
+  obtain ⟨G, -, hG⟩ := exists_itoLevyIntegralL2_ae_eq_stochInt h𝓕 hA hν T hH hb
+  exact (Lp.memLp (itoLevyIntegralL2 N G)).ae_eq hG
+
 /-- **The integral of a bounded predictable process against the compensated process has mean
 zero.** -/
 theorem integral_stochInt_compensatedProcess_eq_zero [𝓕.IsComplete P]
@@ -589,7 +582,7 @@ theorem integral_sq_stochInt_compensatedProcess [𝓕.IsComplete P]
     _ = (ν A).toReal * ∫ ω, ∫ s in Ioc 0 T, H (s, ω) ^ 2 ∂timeMeasure ∂P := by
         rw [← integral_const_mul]
         exact integral_congr_ae (ae_of_all _ fun ω ↦
-          setIntegral_referenceIntensity (H := fun z ↦ H z ^ 2) hA hν (hH.pow 2) T ω)
+          setIntegral_referenceIntensity (fun s ↦ H (s, ω) ^ 2) T)
 
 end PoissonRandomMeasure
 

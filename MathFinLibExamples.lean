@@ -199,8 +199,9 @@ Each application states what the library supplies and what it does not.
   Gaussian threshold pool.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
-* `Applications.DefaultSwapGain`: the gain on default protection at the fair premium has as its
-  variance the probability of a default.
+* `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest, the
+  gain on default protection at the fair premium has mean zero, and its variance is the probability
+  of a default before the maturity.
 * `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
   whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
