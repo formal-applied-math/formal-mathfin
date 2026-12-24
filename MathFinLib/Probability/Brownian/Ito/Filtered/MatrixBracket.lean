@@ -390,21 +390,24 @@ theorem isStop (p : ι × ℕ) : IsStop 𝓕 (localStop M σ p) :=
     (h.continuous_prodMk_rowEnergy p.1)
 
 theorem stop_pos (p : ι × ℕ) (ω : Ω) : 0 < localStop M σ p ω := by
-  refine exitCap_pos Metric.isOpen_ball (h.continuous_prodMk_rowEnergy p.1 ω) (by positivity) ?_
+  refine exitCap_pos (X := fun t ω ↦ (M p.1 t ω, rowEnergy σ p.1 t ω)) Metric.isOpen_ball
+    (h.continuous_prodMk_rowEnergy p.1 ω) (by positivity) ?_
   rw [h.prodMk_rowEnergy_zero]
   exact Metric.mem_ball_self (by positivity)
 
 /-- The localising times pass every fixed time. -/
 theorem eventually_le_stop (i : ι) (t : ℝ≥0) (ω : Ω) :
     ∀ᶠ n in atTop, t ≤ localStop M σ (i, n) ω := by
-  obtain ⟨C, hC⟩ := exists_forall_le_exitCap_ball (h.continuous_prodMk_rowEnergy i ω) t
+  obtain ⟨C, hC⟩ := exists_forall_le_exitCap_ball (X := fun t ω ↦ (M i t ω, rowEnergy σ i t ω))
+    (h.continuous_prodMk_rowEnergy i ω) t
   filter_upwards [eventually_ge_atTop ⌈C⌉₊, eventually_ge_atTop ⌈t⌉₊] with n h1 h2
   exact hC (n + 1) (((Nat.le_ceil C).trans (Nat.cast_le.2 h1)).trans_lt (lt_add_one _)) (n + 1)
     (((Nat.le_ceil t).trans (Nat.cast_le.2 h2)).trans (le_add_of_nonneg_right zero_le))
 
 theorem norm_prodMk_rowEnergy_le_of_le_stop {p : ι × ℕ} {ω : Ω} {t : ℝ≥0}
     (ht : t ≤ localStop M σ p ω) : ‖(M p.1 t ω, rowEnergy σ p.1 t ω)‖ ≤ p.2 + 1 := by
-  refine mem_closedBall_zero_iff.1 (mem_of_le_exitCap (h.continuous_prodMk_rowEnergy p.1 ω)
+  refine mem_closedBall_zero_iff.1 (mem_of_le_exitCap
+    (X := fun t ω ↦ (M p.1 t ω, rowEnergy σ p.1 t ω)) (h.continuous_prodMk_rowEnergy p.1 ω)
     Metric.isClosed_closedBall Metric.ball_subset_closedBall ?_ ht)
   rw [h.prodMk_rowEnergy_zero]
   exact Metric.mem_closedBall_self (by positivity)
