@@ -5,6 +5,7 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 public import MathFinLib.Probability.Brownian.SDE.ItoSolution
 
@@ -67,7 +68,7 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero driftPath_const)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonIto (itoDriftND)
@@ -143,7 +144,7 @@ private lemma discounted_of_pde (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hX : ∀ i, HasItoDifferential hB T (X i) (a i) (σ i))
     (hρ : PredictableMemLp ℱ μ T 1 ρ) (hU : IsOpen U) (hu : HasC12On u u_t u_x u_xx U)
     (hXU : ∀ᵐ ω ∂μ, ∀ t ≤ T, ((t : ℝ), fun i ↦ X i t ω) ∈ U)
-    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T,
       itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ X i s ω) (fun i ↦ a i s ω) (fun i j ↦ σ i j s ω)
         = ρ s ω * u ((s : ℝ), fun i ↦ X i s ω)) :
     HasItoDifferential hB T
@@ -165,7 +166,7 @@ theorem exists_isLocalMartingale_discounted (hBc : ∀ j ω, Continuous fun t �
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hX : ∀ i, HasItoDifferential hB T (X i) (a i) (σ i))
     (hρ : PredictableMemLp ℱ μ T 1 ρ) (hU : IsOpen U) (hu : HasC12On u u_t u_x u_xx U)
     (hXU : ∀ᵐ ω ∂μ, ∀ t ≤ T, ((t : ℝ), fun i ↦ X i t ω) ∈ U)
-    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T,
       itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ X i s ω) (fun i ↦ a i s ω) (fun i j ↦ σ i j s ω)
         = ρ s ω * u ((s : ℝ), fun i ↦ X i s ω)) :
     ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
@@ -195,7 +196,7 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hρi : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ ρ s ω) (Ioc 0 T) timeMeasure)
     (hU : IsOpen U) (hu : HasC12On u u_t u_x u_xx U)
     (hXU : ∀ᵐ ω ∂μ, ∀ t < T, ((t : ℝ), fun i ↦ X i t ω) ∈ U)
-    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, s < T →
+    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, s < T →
       itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ X i s ω) (fun i ↦ a i s ω) (fun i j ↦ σ i j s ω)
         = ρ s ω * u ((s : ℝ), fun i ↦ X i s ω))
     (hlim : ∀ᵐ ω ∂μ, Tendsto (fun s : ℝ≥0 ↦ u ((s : ℝ), fun i ↦ X i s ω)) (𝓝[<] T)
@@ -222,10 +223,10 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     exact .of_eq (hself T le_rfl)
   -- before the horizon the discounted value is an Itô process without drift
   have key (S : ℝ≥0) (htS : t ≤ S) (hST : S < T) : μ[V S | ℱ t] =ᵐ[μ] V t := by
-    have h0 : nullsAlg mΩ μ ≤ nullAugmentation ℱ μ 0 := le_sup_right
+    have h0 : nullsAlg mΩ μ ≤ ItoLocalMartingale.nullAugmentation ℱ μ 0 := le_sup_right
     have hle : timeMeasureT S ≤ timeMeasureT T :=
       Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hST.le)
-    have hρS : PredictableMemLp (nullAugmentation ℱ μ) μ S 1 ρ :=
+    have hρS : PredictableMemLp (ItoLocalMartingale.nullAugmentation ℱ μ) μ S 1 ρ :=
       .of_ae h0 (FilteredIto.CommonLift.predictable_mono (fun _ ↦ le_sup_left) hρ)
         (hρi.mono fun ω h ↦ memLp_one_iff_integrable.2 (Integrable.mono_measure h hle))
     have hV := discounted_of_pde hBc h0
@@ -273,7 +274,7 @@ theorem integral_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hρi : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ ρ s ω) (Ioc 0 T) timeMeasure)
     (hU : IsOpen U) (hu : HasC12On u u_t u_x u_xx U)
     (hXU : ∀ᵐ ω ∂μ, ∀ t < T, ((t : ℝ), fun i ↦ X i t ω) ∈ U)
-    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, s < T →
+    (hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, s < T →
       itoDriftND u_t u_x u_xx ((s : ℝ), fun i ↦ X i s ω) (fun i ↦ a i s ω) (fun i j ↦ σ i j s ω)
         = ρ s ω * u ((s : ℝ), fun i ↦ X i s ω))
     (hlim : ∀ᵐ ω ∂μ, Tendsto (fun s : ℝ≥0 ↦ u ((s : ℝ), fun i ↦ X i s ω)) (𝓝[<] T)
