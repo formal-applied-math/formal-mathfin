@@ -19,9 +19,7 @@ theorem), one must first **realize** it inside `E`. This is the σ-realization: 
 "the concrete adapted stochastic integral" (SP0, half (i)) that the drift/Itô SDE files build only
 for their specific processes.
 
-For an **every-`ω`-continuous** bounded adapted `σ` this is a short assembly on the existing tower —
-no a.e./everywhere friction, exactly as `DriftProcessPredictable.driftSimpleProcess` handles its
-elementary drift:
+For an **every-`ω`-continuous** bounded adapted `σ` this is a short assembly:
 
 * `MathFinLib.isStronglyPredictable_of_bdd_adapted_cont` — continuous + adapted ⟹ predictable, via
   Degenne's `StronglyAdapted.isStronglyPredictable_of_leftContinuous` (continuity gives the

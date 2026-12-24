@@ -1540,6 +1540,11 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale
 
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
+
 -- Summit B / B1b (2026-06-12): the GENERAL-integrand Itô integral
 -- `(φ●B)_t = ∫₀ᵗ φ dB` for `φ ∈ L2Predictable[0,T]`, built by extending B1a's
 -- t-process along the dense `simpleAssemblyT` (`Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`).
@@ -1994,10 +1999,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
 
-/-- info: 'MathFinLib.GyongyMimicry.gyongy_mimicry_gated' depends on
+/-- info: 'MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.GyongyMimicry.gyongy_mimicry_gated
+#print axioms MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique
 
 /-- info: 'MathFinLib.HJM.hoLee_drift_condition' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
@@ -2225,35 +2230,14 @@ Vasicek terminal law (`VasicekSDEGaussian.lean`): the SDE solution
 
 /-! ## The pathwise drift process
 
-`driftContinuousMod_tendsto` is the drift analog of `itoContinuousMod_tendsto`: the elementary drifts
-`∫₀ᵗ Vₙ ds` converge a.e., by a direct Chebyshev maximal bound (no martingale, unlike the Itô side's
-Doob inequality) and Borel–Cantelli. `driftProcessAssembled_coeFn` identifies the `coeFn` of the
-drift operator with that pointwise limit a.e.: both are limits in measure of `driftSimpleProcessLp Vₙ`
-on the finite trim space. -/
+The mean energy on `(0, T]` of the difference between the paths of a simple process and those of a
+class is their squared `L²` distance (Tonelli through the transfer from the trimmed to the product
+measure). The drifts of the simple approximations in Girsanov's theorem converge by it. -/
 
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_tendsto
-
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftProcessAssembled_coeFn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftProcessAssembled_coeFn
-
-/-! ## The pathwise drift as one Lebesgue integral (#33)
-
-`driftContinuousMod_eq_setIntegral` proves `driftContinuousMod g t ω = ∫₀ᵗ ⇑g(s,ω) ds` a.e. for every
-`t ≤ T`: the energies `Dₙ(ω) = ∫₀ᵀ(⇑Vₙ − ⇑g)² ds` decay in `L¹(μ)` (`drift_slice_energy_eq`, Tonelli
-through the trim↔product transfer), so a subsequence has `Dₙₖ(ω) → 0` a.e., and the interval
-Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` matches the limits. -/
-
-/-- info: 'MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq' depends on axioms:
+/-- info: 'MathFinLib.FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq
-
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral
+#print axioms MathFinLib.FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub
 
 /-! ## The change of numéraire — price invariance (IV↔I seam)
 
@@ -3160,8 +3144,8 @@ continuous version of `𝔼[δ_t² | X_t = K]` on a strike window, `σloc(K)² =
 at every strike with `C_KK > 0`, the regularity of the defined `callSurface` carried as
 hypotheses, never derived. The weak forward equation consumed here
 (`GyongyMimicry.marginal_flow_weak_equation_fn`) is pinned transitively through the
-`dupire_weak` guard; the mimicry-existence direction (`GyongyMimicry.gyongy_mimicry_gated`) has
-no guard in this audit. Nonzero rates and the lognormal flat-vol check are outside the
+`dupire_weak` guard. The mimicry theorem (`GyongyMimicry.gyongy_mimicry_of_flowUnique`) has its own
+guard above. Nonzero rates and the lognormal flat-vol check are outside the
 bounded-coefficient process class. -/
 
 /-- info: 'MathFinLib.Dupire.dupire_weak' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -3633,6 +3617,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.martingale_levyIntegralProcess_eLpNorm_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.martingale_levyIntegralProcess_eLpNorm_le
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
 
 /-- info: 'LinearMap.norm_extendOfNorm_eq_of_isometry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4256,10 +4245,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment
 
-/-- info: 'MathFinLib.trim_eq_of_martingales_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_martingales_withDensity
-
 /-- info: 'MathFinLib.FilteredIto.CommonOptional.exists_integrand_optional' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonOptional.exists_integrand_optional
@@ -4579,10 +4564,6 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 /-- info: 'MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure
-
-/-- info: 'MathFinLib.trim_eq_of_martingale_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.trim_eq_of_martingale_withDensity
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.price_europeanCall_zero' depends on axioms:
     [propext, Classical.choice, Quot.sound] -/
@@ -8428,6 +8409,21 @@ axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasItoDifferential.div
 
+/-- info: 'MathFinLib.HasItoDifferential' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential
+
+/-- info: 'MathFinLib.ZTpred_const_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ZTpred_const_ae_eq
+
+/-- info: 'MathFinLib.trim_eq_of_martingale_of_hasItoDifferential' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trim_eq_of_martingale_of_hasItoDifferential
+
 /-- info: 'MathFinLib.HasItoDifferential.unique' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -8692,6 +8688,11 @@ depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ito_formula_cadlag
+
+/-- info: 'MathFinLib.ito_formula_continuous' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ito_formula_continuous
 
 /-- info: 'MathFinLib.ito_formula_cadlag_continuousPart' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2505 MathFinLib constants, 30 upstream). Citations
+corpus (2512 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2333,6 +2333,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HoLee.bondPrice_affine
 
+/-- info: 'MathFinLib.HoLee.tendsto_vasicekBondPrice_zero_drift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HoLee.tendsto_vasicekBondPrice_zero_drift
+
 /-- info: 'MathFinLib.HullWhite.bondFormula_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HullWhite.bondFormula_const
@@ -4033,6 +4037,26 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonPgf.integral_pow_poissonMeasure
 
+/-- info: 'MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.integral_sq_stochInt_compensatedProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.integral_sq_stochInt_compensatedProcess
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.integral_stochInt_compensatedProcess_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.integral_stochInt_compensatedProcess_eq_zero
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.memLp_stochInt_compensatedProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.memLp_stochInt_compensatedProcess
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq
+
 /-- info: 'MathFinLib.PoissonSuperposition.map_add_count_eq_poissonMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonSuperposition.map_add_count_eq_poissonMeasure
@@ -4485,9 +4509,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.TriplingScale.tendsto_scale_div_log
 
-/-- info: 'MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM
+#print axioms MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT
 
 /-- info: 'MathFinLib.WienerIntegralL2.covariance_wienerIntegralLp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7721,6 +7745,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ito_formula_cadlag_real
 
+/-- info: 'MathFinLib.ito_formula_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ito_formula_continuous
+
+/-- info: 'MathFinLib.ito_formula_continuous_of_ae_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ito_formula_continuous_of_ae_mem
+
 /-- info: 'MathFinLib.ito_formula_gbm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ito_formula_gbm
@@ -9472,10 +9504,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.tendsto_vasicekBondFormula_zero_meanReversion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_vasicekBondFormula_zero_meanReversion
-
-/-- info: 'MathFinLib.tendsto_vasicekBondPrice_brownianBondPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.tendsto_vasicekBondPrice_brownianBondPrice
 
 /-- info: 'MathFinLib.tendsto_vasicekYield_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

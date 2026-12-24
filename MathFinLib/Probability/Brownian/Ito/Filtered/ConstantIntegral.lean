@@ -13,12 +13,13 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 # The Itô integral of the constant kernel
 
 For a Brownian motion `W` of a filtration, the Itô integral over `[0,T]` of the constant
-integrand `1` is `W_T`. The constant is the simple process of one band, so no continuity of
-paths is needed.
+integrand `1` is `W_T`, and that of a constant `c` is `c W_T`. The constant is the simple process
+of one band, so no continuity of paths is needed.
 
 ## Main results
 
 * `itoIntegralCLMT_const_one`: `∫₀ᵀ 1 dW = W_T` almost surely.
+* `itoIntegralCLMT_const`: `∫₀ᵀ c dW = c W_T` almost surely.
 * `norm_sq_const_one`: the constant integrand has squared norm `T`.
 
 ## References
@@ -65,6 +66,22 @@ theorem itoIntegralCLMT_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ
   refine Eq.trans ?_ h1.symm
   rw [hV, FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_of_mem (Set.mem_univ ω),
     show W 0 ω = 0 from h2, sub_zero]
+
+/-- The integral of a constant `c` is `c W_T`. -/
+theorem itoIntegralCLMT_const (hW : IsFilteredPreBrownian W ℱ μ) (c : ℝ) (T : ℝ≥0) :
+    ⇑(itoIntegralCLMT hW T (Lp.const 2 (trimMeasureT (μ := μ) T ℱ) c))
+      =ᵐ[μ] fun ω ↦ c * W T ω := by
+  set one := Lp.const 2 (trimMeasureT (μ := μ) T ℱ) (1 : ℝ) with hone
+  have h : Lp.const 2 (trimMeasureT (μ := μ) T ℱ) c = c • one := by
+    refine Lp.ext ?_
+    filter_upwards [Lp.coeFn_const 2 (trimMeasureT (μ := μ) T ℱ) c, Lp.coeFn_smul c one,
+      Lp.coeFn_const 2 (trimMeasureT (μ := μ) T ℱ) (1 : ℝ)] with z h1 h2 h3
+    rw [h1, h2, Pi.smul_apply, hone, h3]
+    simp
+  rw [h, map_smul]
+  filter_upwards [Lp.coeFn_smul c (itoIntegralCLMT hW T one), itoIntegralCLMT_const_one hW T]
+    with ω h1 h2
+  rw [h1, Pi.smul_apply, ← h2, smul_eq_mul]
 
 /-- The constant kernel `1` on `(0,T]` has squared norm `T`. -/
 theorem norm_sq_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) :

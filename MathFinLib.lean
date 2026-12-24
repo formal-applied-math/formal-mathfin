@@ -97,6 +97,7 @@ public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
+public import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 public import MathFinLib.Probability.Jumps.PoissonCompensatedBilinear
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIntegralL2
@@ -270,7 +271,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 -- BrownianMotion's axiomatic characterisation, instantiated: the integral against M = φ●B is an
 -- `IsStochasticIntegral` (Riemann–Stieltjes values, dominated convergence, uniqueness)
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
-public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianItoLocalMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
@@ -304,7 +304,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 -- Continuous modification of the general-integrand Itô process on [0,T] (the gate)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
--- Predictability of the assembled Itô process (the SDE-existence keystone)
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
@@ -335,13 +334,10 @@ public import MathFinLib.Probability.Analysis.StdSimplexProd
 public import MathFinLib.Probability.Analysis.SubalgebraWeight
 public import MathFinLib.Probability.Analysis.SteklovAverage
 public import MathFinLib.Probability.Analysis.JointVersion
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
 public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 -- Bounded-in-L² ⟹ uniformly-integrable-in-L¹ (Chebyshev truncation; the α4 Vitali producer)
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
--- The assembled drift's pathwise realization: convergence + coeFn = driftContinuousMod
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
 public import MathFinLib.Probability.Brownian.SDE.PicardIteration
 public import MathFinLib.Probability.Brownian.SDE.Pasting
@@ -364,6 +360,7 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 public import MathFinLib.Probability.Analysis.Osgood
 public import MathFinLib.Probability.Analysis.YamadaFunction
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianItoLocalMartingale
 public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
 public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 
@@ -418,20 +415,13 @@ public import MathFinLib.Probability.Brownian.AdaptedRiemannStieltjes
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 -- Itô's formula for adapted coefficients, localised to every C² f and every t ≤ T
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
--- Itô's formula for f(t, X_t) along an Itô process with adapted coefficients, every t ≤ T
--- The Itô integral of an unbounded continuous adapted integrand, by localisation
--- The Itô integral of an unbounded continuous adapted integrand is a local martingale
--- Itô's formula along an Itô process with unbounded adapted coefficients
--- Riemann sums of a bounded predictable integrand with almost surely continuous paths
--- The Itô integral of a predictable integrand with almost surely continuous paths
--- Itô's formula as an identity of processes; its stochastic term is a local martingale
--- The product rule for two Itô processes driven by one Brownian motion
 -- Deterministic drift Riemann-convergence (α4 brick b-tail): ∑θ(tₖ)²·Δτ → ∫₀ᵀθ²ds
 public import MathFinLib.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.DriftUniqueness
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
+public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
 -- Rung 1 (bounded predictable θ Girsanov, Route B): marshal a SimpleProcess into single-partition
 -- (s,c) form; generic simple-Doléans moment bounds; the predictable distributional Girsanov
@@ -449,11 +439,6 @@ public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds
 public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
--- The integrated Itô–drift identity for adapted coefficients along `X_t = c + ∫β + M`,
--- conditional on a hypothesized adapted, path-continuous version `M` of the Itô integral
--- (the library does not construct one for general δ)
--- The companion with no hypothesized M (for B with continuous paths): the same identity for
--- the constructed process, derived from ito_formula_adapted (centering + Fubini)
 -- Cross-horizon consistency of the CLM Itô integral: one pinned `M` (`hMeq`) represents
 -- the CLM integral at every horizon `τ ≤ T` (band-transfer kernel + freeze law)
 public import MathFinLib.Probability.Brownian.SDE.GyongyMimicry
@@ -495,6 +480,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral

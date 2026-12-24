@@ -1,5 +1,20 @@
 # One agent, one issue
 
+**On GitHub, once a week.** `.github/workflows/solver.yml` takes one issue every Monday, the best one that is free and that
+it has not tried. Name one yourself with `gh workflow run solver.yml -f issue=608`. The run (`cloud.py`) goes like this:
+
+1. **Statement.** The agent writes the Lean statement first, and a second agent compares it with the issue. A wrong or
+   false statement is found before its proof is paid for.
+2. **Work.** The same session proves it and finishes the change, over the library main has already compiled.
+3. **Gates.** `gates.py` holds the change to CI's rules and this package's own, and names every fault at once.
+4. **Draft.** The pull request goes up. Its own build judges it on another machine, under a workflow the agent cannot
+   change, while the reader compares the result with the issue. What either finds goes back to the session.
+
+The run's page gives the outcome, the cost and where the time went. It keeps no transcript, because it is public. It spends
+at most 10 USD, on Claude Sonnet only: a session that ran on another model stops the run. You merge, or nobody does.
+
+The rest of this page describes the older way, on a machine of your own.
+
 `solve` gives one open issue to one long session, checks what it leaves apart from it, and carries each
 finding back to the same session. `land` brings the result onto today's main. **Neither publishes anything.** A
 finished issue is a commit, the text of its pull request and a reader's verdict in a private folder.

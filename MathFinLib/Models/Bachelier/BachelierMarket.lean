@@ -32,8 +32,8 @@ The price of the European call in this market, under `μ`, is the Bachelier form
 result applies to it: the cheapest initial wealth from which an Itô-integrable strategy in the
 driver dominates the call is the Bachelier formula (`superReplicationPrice_europeanCall`).
 
-For `σ ≠ 0` every pricing measure agrees with `μ` on `𝓕_T`, and so prices the call at the
-Bachelier formula: `MathFinLib.Models.Bachelier.Completeness`.
+For `σ ≠ 0` and a Brownian motion with continuous paths, every pricing measure agrees with `μ` on
+`𝓕_T`, and so prices the call at the Bachelier formula: `MathFinLib.Models.Bachelier.Completeness`.
 
 ## Main definitions
 

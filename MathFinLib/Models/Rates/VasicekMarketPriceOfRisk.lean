@@ -118,8 +118,9 @@ representation `r_T = mean_θ + σ∫₀ᵀ e^{−κ(T−s)} dB_s` has law
 the Cameron–Martin shift `wienerIntegralLp_hasLaw_girsanov` moves the mean of the Wiener integral
 by `−lam·∫₀ᵀ e^{−κ(T−s)} ds = −lam·B(T)` and keeps its variance. By
 `vasicekSDEMean_physical_eq_riskAdjusted` the mean is `vasicekSDEMean r₀ (θ − lam·σ/κ) κ T`, the law
-of the Vasicek short rate at the risk-adjusted level. That the representation solves the SDE is
-cited, not proved. -/
+of the Vasicek short rate at the risk-adjusted level. For continuous paths the representation is
+almost surely the solution of the rate equation under `P` (`Rates.shortRate_ae_eq_gaussRatePath`);
+the equation under `Q_λ`, driven by `B^λ`, is not stated. -/
 theorem vasicekShortRate_hasLaw_girsanov (hB : IsPreBrownianReal B μ) (r₀ θ σ lam : ℝ) {κ : ℝ}
     (hκ : 0 < κ) (T : ℝ≥0) :
     HasLaw (fun ω ↦ vasicekSDEMean r₀ θ κ T

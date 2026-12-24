@@ -349,7 +349,7 @@ theorem isExpQMartingale_of_novikov_all (hB : IsPreBrownianReal B μ)
   have hT := isExpQMartingale_of_novikov hB hBmeas T hpred φ hφ hNov
   have htail (a : ℝ) {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t) {A : Set Ω}
       (hA : MeasurableSet[natFiltration hBmeas s] A) :=
-    setIntegral_expDrift_tail hB hBmeas T hpred
+    setIntegral_expDrift_tail (hB.isFilteredPreBrownian hBmeas) T hpred
       (aestronglyMeasurable_contDoleansExp hB hBmeas T hpred φ hφ)
       (fun ω ↦ (contDoleansExp_pos _ _ _ ω).le) a hTs hst hA
   refine ⟨hT.adapted, hT.zero_start, fun a s t hst _ A hA ↦ ?_⟩
@@ -401,8 +401,7 @@ theorem isBrownianReal_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t,
       have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
         ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
       exact ((memLp_two_iff_integrable_sq hmeas.aestronglyMeasurable).2 h2).integrable one_le_two
-    exact h1.add ((AdaptedDrift.continuousOn_setIntegral_Ioc hint).comp_continuous
-      (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right t T⟩)
+    exact continuous_BthetaPred h1 hint
   exact isBrownianReal_of_expMartingale
     (isExpQMartingale_of_novikov_all hB hBmeas T hpred φ hφ hNov)
     ((withDensity_absolutelyContinuous _ _).ae_le hae)
