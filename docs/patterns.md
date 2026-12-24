@@ -914,7 +914,7 @@ sorry`.
   `↑(min p t)`, not `min ↑p ↑t` — a coe-inward statement fails to unify downstream,
   and a co-occurring "stuck metavariable" is a *symptom* of the cast mismatch, not a
   separate problem. Fix the cast, not the instance.
-- **Name derived measures/σ-algebras** (`trimMeasure`, a predictable σ-algebra) as
+- **Name derived measures/σ-algebras** (`trimMeasureT`, a predictable σ-algebra) as
   defs; never inline `(P.trim …)` in a statement — the inlined form carries a
   σ-algebra-instance mismatch the named def avoids.
 - **State Lp-class facts in `=ᵐ`/`condExp` form, not pointwise.** For a process whose
@@ -991,7 +991,7 @@ Itô integrand by a merely `𝓕_a`-measurable `Z` is *not* predictable. Predict
 band `(0,a]`, not just `{0}`, so no a.e.-equal predictable representative exists either. The statement
 is false, not just hard. The repair multiplies by `afterFactor a Z (t,ω) = 𝟙_{a<t}·Z ω` instead, which
 *is* predictable (`Ioi a ×ˢ F` for `F ∈ 𝓕_a` is a generating predictable rectangle) and stays a total
-CLM on the whole of `Lp ℝ 2 (trimMeasure …)`. Totality matters mechanically: `DenseRange.equalizer`
+CLM on the whole of `Lp ℝ 2 (trimMeasureT …)`. Totality matters mechanically: `DenseRange.equalizer`
 equalizes on the whole space, so the operator can't be defined only on a supported-after-`a` subspace —
 the support hypothesis has to live on the *characterizing* lemma (`coeFn_smulAdapted`, which takes
 `hφ : ∀ᵐ p, p.1 ≤ a → φ p = 0` and is then invisible against the naive `Z p.2 * φ p`) rather than on
@@ -1199,7 +1199,7 @@ same erasure applies to any time-localized construction whose statement lives on
 
 ### The forgetful wrapper is a defect generator
 
-`ito_formula_td_L2_bddDeriv_explicit` had carried the naming conjunct since it was written.
+`ito_formula_td_L2_bddDeriv` had carried the naming conjunct since it was written.
 `ito_formula_td_L2_bddDeriv` was a wrapper whose only job was to drop it, kept for "consumers that only
 need the integrated identity". Every consumer then used the short name, the conjunct was never
 propagated, and #183 is the result: a four-theorem chain of bare existentials sitting directly on top
@@ -1336,12 +1336,12 @@ occurrence of the pattern`):
 
 ### Instance search does not unfold a `def` either
 
-`bracketMeasure T hBmeas φ` is `sqWeight (trimMeasure …) ⇑φ` by `rfl`, and an
+`bracketMeasure T hBmeas φ` is `sqWeight (trimMeasureT …) ⇑φ` by `rfl`, and an
 `IsFiniteMeasure (sqWeight …)` instance is *not* found for the `bracketMeasure` form. Supply it with a
 local `haveI` at the one call site rather than duplicating the instance. Relatedly, pin the σ-algebra
 by giving the `def` an explicit return type: `sqWeight` applied to a trimmed measure will otherwise
 resolve its `MeasurableSpace` by instance search to `Prod.instMeasurableSpace` and mismatch — the same
-trap `trimMeasure`'s own docstring warns about.
+trap `trimMeasureT`'s own docstring warns about.
 
 ### De-privatising is a free audit
 
@@ -1649,7 +1649,7 @@ refinement for free, and the density argument that built `T` never has to be re-
 
 ### Tonelli through a trim: keep each a.e. argument on its native side
 
-`trimMeasure` is `(ρ ⊗ μ).trim` onto the predictable σ-algebra, and its `Lp` classes carry an
+`trimMeasureT` is `(ρ ⊗ μ).trim` onto the predictable σ-algebra, and its `Lp` classes carry an
 honest `StronglyMeasurable[predictable]` representative (`Lp.stronglyMeasurable`), so
 `integral_trim` crosses to the product measure for free and `integral_prod` +
 `integral_integral_swap` finish. That much is mechanical; the trap is ω-**sections**.

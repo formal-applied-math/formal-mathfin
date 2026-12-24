@@ -12,7 +12,7 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-!
-# Black–Scholes pricing measures with a square-integrable or bounded density
+# Black–Scholes pricing measures with a square-integrable density
 
 The Girsanov measure `Q*` of the market price of risk `θ = (m − r)/σ` is a pricing measure of the
 Black–Scholes market (`isPricingMeasure_constGirsanovMeasure`). Every pricing measure whose
@@ -41,13 +41,10 @@ discounted geometric Brownian motion of the driver `W*`, whose increment is the 
   market with `D ∈ L²(Q*)` agrees with `Q*` on `𝓕_T`.
 * `BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity`: it prices the European call at
   the Black–Scholes formula.
-* `BlackScholes.exists_memLp_two_density_of_bdd`: a bounded density `D` against the physical
-  measure is a square-integrable density `D/Z_H` against `Q*`, since `1/Z_H` is integrable
-  (`integrable_inv_ZTpred_const`: `1/Z_H(θ) = exp(θ²H)·Z_H(−θ)`).
-* `BlackScholes.price_europeanCall_of_isPricingMeasure_bdd`: a pricing measure `D·μ` with
-  `0 ≤ D ≤ C` prices the European call at the Black–Scholes formula.
+* `BlackScholes.constGirsanovMeasure_eq_withDensity_wald`: the density of `Q*` is
+  `exp(−θ W_H − θ²H/2)`.
 
-The later module `MathFinLib.Models.BlackScholes.Completeness` removes the density restrictions
+The later module `MathFinLib.Models.BlackScholes.Completeness` removes the density restriction
 using the bounded-change test. The Brownian motion has continuous paths, with `σ > 0` and
 `S₀ > 0`.
 
@@ -269,9 +266,9 @@ theorem price_europeanCall_of_isPricingMeasure_withDensity
   rw [price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity hW hWmeas hWcont hTH
     hS₀ hσ hT hQ D hD hQD, bsCallPrice_eq_formula hS₀ hK hσ hT, bsCallFormula, neg_mul]
 
-/-! ### Bounded densities against the physical measure -/
+/-! ### The Wald form of the Girsanov density -/
 
-section Bounded
+section Wald
 
 open ItoIntegralCLM in
 /-- The sliced integral of the squared constant integrand is `c²H`, on almost every path. -/
@@ -343,75 +340,6 @@ lemma constGirsanovMeasure_eq_withDensity_wald (θ : ℝ) (H : ℝ≥0) :
       = μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * W H ω - θ ^ 2 * (H : ℝ) / 2)) :=
   withDensity_congr_ae ((ae_ZTconst_eq_wald hW hWmeas θ H).mono fun _ h ↦ congrArg ENNReal.ofReal h)
 
-include hW in
-/-- **The Doléans densities of `θ` and `−θ` multiply to a constant.** For the constant integrand
-the Itô integral is odd and the bracket is `θ²H`, so `Z_H(θ)·Z_H(−θ) = exp(−θ²H)` almost surely. -/
-lemma ae_mul_ZTpred_const_neg (θ : ℝ) (H : ℝ≥0) :
-    ∀ᵐ ω ∂μ, ZTconst hW hWmeas θ H ω * ZTconst hW hWmeas (-θ) H ω = Real.exp (-(θ ^ 2 * H)) := by
-  have hP := processToLpPredictable_neg (μ := μ) H hWmeas (isStronglyPredictable_const hWmeas θ)
-    (isStronglyPredictable_const hWmeas (-θ)) (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl) fun _ _ ↦ rfl
-  filter_upwards [ae_integral_sq_processToLpPredictable_const (μ := μ) hWmeas θ H,
-    ae_integral_sq_processToLpPredictable_const (μ := μ) hWmeas (-θ) H,
-    Lp.coeFn_neg (ItoIntegralCLM.itoIntegralCLM hW H hWmeas
-      (processToLpPredictable (μ := μ) H hWmeas (isStronglyPredictable_const hWmeas θ)
-        (fun _ _ ↦ le_rfl)))] with ω h1 h2 h3
-  simp only [ZTconst, ZTpred, contDoleansExp, itoIntPred]
-  rw [h1, h2, ← Real.exp_add, hP, map_neg, h3]
-  congr 1
-  simp only [Pi.neg_apply]
-  ring
-
-include hW in
-/-- **The inverse Doléans density is integrable.** `1/Z_H(θ) = exp(θ²H)·Z_H(−θ)` almost surely
-(`ae_mul_ZTpred_const_neg`), and `Z_H(−θ)` is integrable. -/
-lemma integrable_inv_ZTpred_const (θ : ℝ) (H : ℝ≥0) :
-    Integrable (fun ω ↦ (ZTconst hW hWmeas θ H ω)⁻¹) μ := by
-  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hWmeas H
-    (isStronglyPredictable_const hWmeas (-θ)) (fun _ _ ↦ le_rfl)
-  have h := (memLp_ZTpred_one hW hWmeas H (isStronglyPredictable_const hWmeas (-θ))
-    (fun _ _ ↦ le_rfl) V hV).integrable le_rfl
-  refine (h.const_mul (Real.exp (θ ^ 2 * H))).congr ?_
-  filter_upwards [ae_mul_ZTpred_const_neg hW hWmeas θ H] with ω hω
-  exact eq_inv_of_mul_eq_one_left (by rw [mul_assoc, mul_comm _ (ZTconst hW hWmeas θ H ω), hω,
-    ← Real.exp_add, add_neg_cancel, Real.exp_zero])
-
-include hW in
-/-- **A bounded density against the physical measure is a square-integrable density against the
-Girsanov measure.** If `Q = D·μ` with `0 ≤ D ≤ C`, then `Q = D'·Q*` with `D' = D/Z_H`, and
-`𝔼_{Q*}[D'²] = 𝔼_μ[D²/Z_H] ≤ C² 𝔼_μ[1/Z_H] < ∞` (`integrable_inv_ZTpred_const`): the instance
-`exists_memLp_two_withDensity_of_bdd` at `Z = Z_H(θ)`. -/
-lemma exists_memLp_two_density_of_bdd (θ : ℝ) (H : ℝ≥0) {D : Ω → ℝ} (hDm : Measurable D)
-    (hD0 : ∀ ω, 0 ≤ D ω) {C : ℝ} (hDC : ∀ ω, D ω ≤ C)
-    {Q : Measure Ω} (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω)) :
-    ∃ D' : Lp ℝ 2 (constGirsanovMeasure hW hWmeas θ H),
-      (∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas θ H), 0 ≤ D' ω) ∧
-      Q = (constGirsanovMeasure hW hWmeas θ H).withDensity fun ω ↦ ENNReal.ofReal (D' ω) := by
-  have hZ := aestronglyMeasurable_ZTpred hW hWmeas (isStronglyPredictable_const hWmeas θ)
-    (fun _ _ ↦ le_rfl) H
-  exact exists_memLp_two_withDensity_of_bdd
-    ((hZ.stronglyMeasurable_mk.mono ((natFiltration hWmeas).le H)).aestronglyMeasurable.congr
-      hZ.ae_eq_mk.symm) (fun _ ↦ contDoleansExp_pos _ _ _ _)
-    (integrable_inv_ZTpred_const hW hWmeas θ H) hDm hD0 hDC hQD
-
-include hW in
-/-- **Every pricing measure with a bounded density against the physical measure prices the
-European call at the Black–Scholes formula.** A pricing measure `Q = D·μ` of the Black–Scholes
-market up to `T ≤ H`, with `0 ≤ D ≤ C`, prices the call at `S₀ Φ(d₁) − K e^{−rT} Φ(d₂)`: its
-density against the Girsanov measure is square-integrable
-(`exists_memLp_two_density_of_bdd`), so
-`price_europeanCall_of_isPricingMeasure_withDensity` applies. -/
-theorem price_europeanCall_of_isPricingMeasure_bdd
-    (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)
-    (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {Q : Measure Ω}
-    (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) {D : Ω → ℝ} (hDm : Measurable D)
-    (hD0 : ∀ ω, 0 ≤ D ω) {C : ℝ} (hDC : ∀ ω, D ω ≤ C)
-    (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω)) :
-    (market μ hWmeas S_0 m r σ).price Q (europeanCall K T)
-      = S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) :=
-  let ⟨_, hD', hQD'⟩ := exists_memLp_two_density_of_bdd hW hWmeas ((m - r) / σ) H hDm hD0 hDC hQD
-  price_europeanCall_of_isPricingMeasure_withDensity hW hWmeas hWcont hTH hS₀ hK hσ hT hQ _ hD'
-    hQD'
-
-end Bounded
+end Wald
 
 end MathFinLib.Contracts.BlackScholes

@@ -15,15 +15,14 @@ public import MathFinLib.Models.Binomial.ReplicatingUniqueness
 `Models/Binomial/Model.lean` evaluates the two payoffs at the discounted CRR state prices.
 `binomialOptionPriceOnePeriod_eq_formula` gives the expression `e^{−r}·(q·V_u + (1−q)·V_d)`
 with `q = crrUpProb u d r = (e^r − d)/(u − d)`, and the model checks it
-against the replicating portfolio. `Pricing/FTAP/FTAPTwoState.lean` builds, from the sign data of
-a two-state excess-return market `(z_up, z_down)`, the backward-FTAP martingale weights
-`emmWeightUp = −z_down/(z_up − z_down)` and `emmWeightDown = z_up/(z_up − z_down)` (after Nagy,
-SSRN 6336503, 2026, Thm 7.3), and `Pricing/PricingKernel.lean` discounts them into state prices
-and the linear pricing functional `pricingKernelTwoState`.
+against the replicating portfolio. In a market with two states and excess returns `z_up` and
+`z_down` the martingale measure has the weights `centringWeight z_up z_down` and
+`centringWeight z_down z_up` (`Pricing/FTAP/FTAPTwoState.lean`), and `Pricing/PricingKernel.lean`
+discounts them into state prices and the linear pricing functional `pricingKernelTwoState`.
 
 This file connects the two. Under `BinomialNoArb u d r` the binomial excess returns
-`z_up = u − e^r > 0`, `z_down = d − e^r < 0` satisfy the FTAP sign condition, the FTAP weights
-are `q` and `1 − q` (`binomial_q_eq_emm`, `binomial_emmWeightDown_eq`), and therefore the
+`z_up = u − e^r > 0`, `z_down = d − e^r < 0` have opposite signs, the martingale weights
+are `q` and `1 − q` (`centringWeight_binomial_up`, `centringWeight_binomial_down`), and so the
 binomial price is the pricing-kernel price
 (`binomialOptionPriceOnePeriod_eq_pricingKernel`). With the uniqueness of the replicating
 portfolio (`Models.Binomial.ReplicatingUniqueness`) this gives the law of one price in both
@@ -35,9 +34,10 @@ kernel built from the FTAP weights.
 
 ## Main results
 
-* `binomial_excess_return_signs`, `binomial_emm_exists`, `binomial_no_arbitrage`: the FTAP
-  sign condition, an EMM, and no arbitrage for the binomial excess-return market.
-* `binomial_q_eq_emm`, `binomial_emmWeightDown_eq`: the FTAP weights are `q` and `1 − q`.
+* `binomial_excess_return_signs`, `binomial_emm_exists`, `binomial_no_arbitrage`: the signs of the
+  excess returns, an EMM, and no arbitrage for the binomial excess-return market.
+* `centringWeight_binomial_up`, `centringWeight_binomial_down`: the martingale weights are `q` and
+  `1 − q`.
 * `binomialOptionPriceOnePeriod_eq_pricingKernel`: the binomial price is the two-state
   pricing kernel `pricingKernelTwoState (u − e^r) (d − e^r) r`.
 * `binomial_replication_cost_eq_pricingKernel`: for `S₀ > 0` and `BinomialNoArb`, every
@@ -67,49 +67,43 @@ theorem binomial_excess_return_signs {u d r : ℝ} (h : BinomialNoArb u d r) :
     0 < u - Real.exp r ∧ d - Real.exp r < 0 :=
   ⟨sub_pos.mpr h.lt_u, sub_neg.mpr h.d_lt⟩
 
-/-- **EMM existence in the binomial market** (Nagy 2026 §7 applied to the
-binomial excess-return market). Under `BinomialNoArb`, the excess-return
-vector `(u − e^r, d − e^r)` satisfies the sign condition of Nagy's
-backward FTAP (Theorem 7.3), so an EMM exists. -/
+/-- **The binomial market has an EMM**: under `BinomialNoArb` the excess returns `u − e^r` and
+`d − e^r` have opposite signs. -/
 theorem binomial_emm_exists {u d r : ℝ} (h : BinomialNoArb u d r) :
-    HasEMMTwoState (u - Real.exp r) (d - Real.exp r) :=
-  emm_of_signs (u - Real.exp r) (d - Real.exp r)
-    (binomial_excess_return_signs h).1 (binomial_excess_return_signs h).2
+    HasEMMMultiState fun _ : Fin 1 ↦ ![u - Real.exp r, d - Real.exp r] :=
+  hasEMMMultiState_two_iff.2 <| Or.inr <|
+    mul_neg_of_pos_of_neg (binomial_excess_return_signs h).1 (binomial_excess_return_signs h).2
 
-/-- **The FTAP up-weight is the binomial up-probability**: for the excess returns
-`z_u = u − e^r`, `z_d = d − e^r`,
+/-- **The martingale weight of the up state is the binomial up-probability**
+`q = (e^r − d) / (u − d)`. No hypothesis is needed. -/
+theorem centringWeight_binomial_up (u d r : ℝ) :
+    centringWeight (u - Real.exp r) (d - Real.exp r) = crrUpProb u d r := by
+  rw [centringWeight, crrUpProb, sub_sub_sub_cancel_right, ← neg_div_neg_eq, neg_sub, neg_sub]
 
-  `emmWeightUp z_u z_d = −z_d / (z_u − z_d) = (e^r − d) / (u − d) = crrUpProb u d r`.
-
-An identity of the two definitions (no hypothesis is needed; `z_u − z_d = u − d`). -/
-theorem binomial_q_eq_emm (u d r : ℝ) :
-    emmWeightUp (u - Real.exp r) (d - Real.exp r) = crrUpProb u d r := by
-  rw [emmWeightUp, crrUpProb, sub_sub_sub_cancel_right, neg_sub]
-
-/-- **The FTAP down-weight is `1 − q`**: under `BinomialNoArb`,
-`emmWeightDown (u − e^r) (d − e^r) = (u − e^r)/(u − d) = 1 − crrUpProb u d r`. -/
-theorem binomial_emmWeightDown_eq {u d r : ℝ} (h : BinomialNoArb u d r) :
-    emmWeightDown (u - Real.exp r) (d - Real.exp r) = 1 - crrUpProb u d r := by
-  rw [one_sub_crrUpProb h, emmWeightDown, sub_sub_sub_cancel_right]
+/-- **The martingale weight of the down state is `1 − q`** under `BinomialNoArb`. -/
+theorem centringWeight_binomial_down {u d r : ℝ} (h : BinomialNoArb u d r) :
+    centringWeight (d - Real.exp r) (u - Real.exp r) = 1 - crrUpProb u d r := by
+  rw [one_sub_crrUpProb h, centringWeight, sub_sub_sub_cancel_right]
 
 /-- **No-arbitrage in the binomial market** (forward FTAP applied):
 `BinomialNoArb` ⟹ no portfolio can produce a sure non-negative excess
 return with at least one strictly positive outcome. -/
 theorem binomial_no_arbitrage {u d r : ℝ} (h : BinomialNoArb u d r) :
-    ¬ HasArbitrageTwoState (u - Real.exp r) (d - Real.exp r) :=
-  noArbitrage_of_emm _ _ (binomial_emm_exists h)
+    ¬ HasArbitrageMultiState fun _ : Fin 1 ↦ ![u - Real.exp r, d - Real.exp r] :=
+  noArbitrage_of_emm_multi _ (binomial_emm_exists h)
 
 /-- **The one-period binomial price is the FTAP pricing kernel.** Under `BinomialNoArb`, the
 risk-neutral price `e^{−r}·(q·V_u + (1−q)·V_d)` equals the two-state state-price value
-`ψ_up·V_u + ψ_down·V_d` whose state prices `ψ = e^{−r}·(emmWeightUp, emmWeightDown)` are the
-discounted backward-FTAP weights of the excess returns `(u − e^r, d − e^r)`. -/
+`ψ_up·V_u + ψ_down·V_d` whose state prices `ψ` are the discounted martingale weights of the excess
+returns `(u − e^r, d − e^r)`. -/
 theorem binomialOptionPriceOnePeriod_eq_pricingKernel {u d r : ℝ} (h : BinomialNoArb u d r)
     (V_u V_d : ℝ) :
     binomialOptionPriceOnePeriod u d r V_u V_d =
       pricingKernelTwoState (u - Real.exp r) (d - Real.exp r) r V_u V_d := by
   simp only [pricingKernelTwoState, statePricePricing, statePricesTwoState,
     Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-    binomial_q_eq_emm, binomial_emmWeightDown_eq h, binomialOptionPriceOnePeriod_eq_formula]
+    centringWeight_binomial_up, centringWeight_binomial_down h,
+    binomialOptionPriceOnePeriod_eq_formula]
   ring
 
 /-- **Law of one price, FTAP form.** Under `BinomialNoArb` and `S₀ > 0`, every portfolio

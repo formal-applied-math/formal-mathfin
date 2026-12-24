@@ -23,7 +23,9 @@ has these properties for `α ≥ 0`. For a tangent fund these describe the Capit
   `α = σ_p / σ_t` units of the tangent fund plus `1 − α` units of risk-free.
 
 The results describe blends of the given fund and cash. The fund's optimality is an input
-when interpreting the blends as efficient portfolios.
+when interpreting the blends as efficient portfolios. That the minimum-variance portfolios of risky
+assets are themselves the mixes of two funds is `isMinOn_variance_iff_eq_two_fund`
+(`Choice/Portfolio/MarkowitzLagrangian.lean`).
 
 ## Main definitions
 
@@ -87,9 +89,8 @@ lemma cml_sharpeRatio_invariant (μ_t σ_t r_f α : ℝ)
 
 /-- **CML decomposition — weight recovery**: the tangent-fund weight
 `α = σ_p / σ_t` reproduces the target standard deviation,
-`cmlStdev σ_t (σ_p/σ_t) = σ_p`. This is the decomposition step of two-fund
-separation: the weight is read off the target stdev (the statement is the
-recovery identity; it does not itself assert uniqueness). -/
+`cmlStdev σ_t (σ_p/σ_t) = σ_p`: the weight is read off the target standard
+deviation. Uniqueness is `cml_weight_unique`. -/
 lemma cml_weight_recovers_stdev (σ_t σ_p : ℝ) (hσ_t : σ_t ≠ 0) :
     cmlStdev σ_t (σ_p / σ_t) = σ_p := by
   unfold cmlStdev

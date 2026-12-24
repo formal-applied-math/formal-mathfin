@@ -49,6 +49,11 @@ marginal of a law carried by the set above.
   analytic set.
 * `Measurable.lintegral_probabilityMeasure`, `StronglyMeasurable.integral_probabilityMeasure`: the
   Borel case.
+* `erealIntegral_le_of_monotone`: monotone convergence for the integral in `EReal`.
+* `erealIntegral_const`, `erealIntegral_add_measure`, `erealIntegral_smul_measure`,
+  `erealIntegral_const_mul`, `le_erealIntegral_add`: the integral in `EReal` of a constant, and that
+  it is additive and homogeneous in the measure, homogeneous in the function, and superadditive in
+  the function.
 
 ## References
 
@@ -291,6 +296,163 @@ theorem erealIntegral_mono {μ : Measure Y} {f g : Y → EReal} (h : f ≤ᵐ[μ
       (lintegral_mono_ae (h.mono fun _ ↦ EReal.toENNReal_le_toENNReal)))
     (EReal.coe_ennreal_le_coe_ennreal_iff.2 (lintegral_mono_ae
       (h.mono fun _ hy ↦ EReal.toENNReal_le_toENNReal (EReal.neg_le_neg_iff.2 hy))))
+
+/-- A function with a finite integral in `EReal` is almost everywhere an integrable real one. -/
+theorem exists_integrable_of_erealIntegral {μ : Measure Y} {f : Y → EReal} (hf : AEMeasurable f μ)
+    (hb : erealIntegral μ f ≠ ⊥) (ht : erealIntegral μ f ≠ ⊤) :
+    ∃ φ : Y → ℝ, Integrable φ μ ∧ f =ᵐ[μ] fun y ↦ (φ y : EReal) := by
+  have h1 : AEMeasurable (fun y ↦ (f y).toENNReal) μ := hf.ereal_toENNReal
+  have h2 : AEMeasurable (fun y ↦ (-f y).toENNReal) μ := hf.neg.ereal_toENNReal
+  unfold erealIntegral at hb ht
+  have hn : ∫⁻ y, (-f y).toENNReal ∂μ ≠ ∞ := fun h ↦ hb (by
+    rw [h, EReal.coe_ennreal_top, EReal.sub_top])
+  have hp : ∫⁻ y, (f y).toENNReal ∂μ ≠ ∞ := fun h ↦ ht (by
+    rw [h, EReal.coe_ennreal_top, ← EReal.coe_ennreal_toReal hn, EReal.top_sub_coe])
+  refine ⟨fun y ↦ (f y).toENNReal.toReal - (-f y).toENNReal.toReal,
+    (integrable_toReal_of_lintegral_ne_top h1 hp).sub
+      (integrable_toReal_of_lintegral_ne_top h2 hn), ?_⟩
+  filter_upwards [ae_lt_top' h1 hp, ae_lt_top' h2 hn] with y h3 h4
+  induction hy : f y with
+  | bot => simp [hy] at h4
+  | top => simp [hy] at h3
+  | coe r =>
+    rw [EReal.coe_eq_coe_iff, ← EReal.coe_neg, EReal.real_coe_toENNReal, EReal.real_coe_toENNReal,
+      ENNReal.toReal_ofReal', ENNReal.toReal_ofReal']
+    rcases le_total r 0 with h | h
+    · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]; ring
+    · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h)]; ring
+
+/-- The integral in `EReal` does not see a null set. -/
+theorem erealIntegral_congr {μ : Measure Y} {f g : Y → EReal} (h : f =ᵐ[μ] g) :
+    erealIntegral μ f = erealIntegral μ g :=
+  (erealIntegral_mono h.le).antisymm (erealIntegral_mono h.symm.le)
+
+/-- The integral in `EReal` of a constant against a probability measure. -/
+@[simp]
+theorem erealIntegral_const {μ : Measure Y} [IsProbabilityMeasure μ] (c : EReal) :
+    erealIntegral μ (fun _ ↦ c) = c := by
+  induction c with
+  | bot => simp [erealIntegral]
+  | top => simp [erealIntegral]
+  | coe r => simpa using erealIntegral_coe (integrable_const (μ := μ) r)
+
+/-- The integral in `EReal` is additive in the measure, also where it is infinite. -/
+theorem erealIntegral_add_measure (μ ν : Measure Y) (f : Y → EReal) :
+    erealIntegral (μ + ν) f = erealIntegral μ f + erealIntegral ν f := by
+  simp only [erealIntegral, lintegral_add_measure, EReal.coe_ennreal_add]
+  exact EReal.add_sub_add_comm (.inl (EReal.coe_ennreal_ne_bot _))
+    (.inr (EReal.coe_ennreal_ne_bot _))
+
+/-- The integral in `EReal` is homogeneous in the measure. -/
+theorem erealIntegral_smul_measure {c : ℝ≥0∞} (hc : c ≠ ∞) (μ : Measure Y) (f : Y → EReal) :
+    erealIntegral (c • μ) f = c * erealIntegral μ f := by
+  simp only [erealIntegral, lintegral_smul_measure, smul_eq_mul, EReal.coe_ennreal_mul,
+    sub_eq_add_neg]
+  rw [EReal.left_distrib_of_nonneg_of_ne_top (EReal.coe_ennreal_nonneg c) (by simpa using hc),
+    mul_neg]
+
+/-- A nonnegative real factor comes out of the integral in `EReal`. No measurability is needed. -/
+theorem erealIntegral_const_mul (μ : Measure Y) (f : Y → EReal) {c : ℝ} (hc : 0 ≤ c) :
+    erealIntegral μ (fun y ↦ c * f y) = c * erealIntegral μ f := by
+  have h (x : EReal) : (c * x).toENNReal = ENNReal.ofReal c * x.toENNReal := by
+    rw [EReal.toENNReal_mul (EReal.coe_nonneg.2 hc), EReal.real_coe_toENNReal]
+  simp only [erealIntegral, ← mul_neg, h, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    EReal.coe_ennreal_mul, EReal.coe_ennreal_ofReal, max_eq_left hc]
+  rw [sub_eq_add_neg, sub_eq_add_neg,
+    EReal.left_distrib_of_nonneg_of_ne_top (EReal.coe_nonneg.2 hc) (EReal.coe_ne_top c), mul_neg]
+
+/-- The integral in `EReal` is superadditive. -/
+theorem le_erealIntegral_add {μ : Measure Y} {f g : Y → EReal} (hf : AEMeasurable f μ)
+    (hg : AEMeasurable g μ) :
+    erealIntegral μ f + erealIntegral μ g ≤ erealIntegral μ fun y ↦ f y + g y := by
+  have key (a b : EReal) : a.toENNReal + (b.toENNReal + (-(a + b)).toENNReal) ≤
+      (a + b).toENNReal + ((-a).toENNReal + (-b).toENNReal) := by
+    induction a with
+    | bot => simp
+    | top => induction b with
+      | bot => simp
+      | top => simp
+      | coe b => simp
+    | coe a => induction b with
+      | bot => simp
+      | top => simp
+      | coe b =>
+        rw [← EReal.coe_add, ← EReal.coe_neg, ← EReal.coe_neg, ← EReal.coe_neg]
+        simp only [EReal.real_coe_toENNReal]
+        rw [← EReal.coe_ennreal_le_coe_ennreal_iff]
+        simp only [EReal.coe_ennreal_add, EReal.coe_ennreal_ofReal, ← EReal.coe_add]
+        refine EReal.coe_le_coe_iff.2 (le_of_eq ?_)
+        have h (x : ℝ) : max x 0 = max (-x) 0 + x := by
+          rcases le_total x 0 with h | h
+          · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]; ring
+          · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h)]; ring
+        linarith [h a, h b, h (a + b)]
+  have hf' : AEMeasurable (fun y ↦ (-f y).toENNReal) μ := hf.neg.ereal_toENNReal
+  have hg' : AEMeasurable (fun y ↦ (-g y).toENNReal) μ := hg.neg.ereal_toENNReal
+  have h1 := lintegral_mono (μ := μ) fun y ↦ key (f y) (g y)
+  rw [lintegral_add_left' hf.ereal_toENNReal, lintegral_add_left' hg.ereal_toENNReal,
+    lintegral_add_right' _ (hf'.fun_add hg'), lintegral_add_left' hf'] at h1
+  have h2 : ∫⁻ y, (-(f y + g y)).toENNReal ∂μ ≤
+      ∫⁻ y, (-f y).toENNReal ∂μ + ∫⁻ y, (-g y).toENNReal ∂μ := by
+    rw [← lintegral_add_left' hf']
+    refine lintegral_mono fun y ↦ ?_
+    induction hx : f y with
+    | bot => simp
+    | top => induction hy : g y with
+      | bot => simp
+      | top => simp
+      | coe b => simp
+    | coe a =>
+      rw [EReal.neg_add (.inl (EReal.coe_ne_bot a)) (.inl (EReal.coe_ne_top a)), sub_eq_add_neg]
+      exact EReal.toENNReal_add_le
+  unfold erealIntegral
+  rw [← EReal.add_sub_add_comm (.inl (EReal.coe_ennreal_ne_bot _))
+    (.inr (EReal.coe_ennreal_ne_bot _)), ← EReal.coe_ennreal_add, ← EReal.coe_ennreal_add]
+  generalize ∫⁻ y, (-f y).toENNReal ∂μ + ∫⁻ y, (-g y).toENNReal ∂μ = B at *
+  generalize ∫⁻ y, (-(f y + g y)).toENNReal ∂μ = N at *
+  rcases eq_or_ne B ∞ with rfl | hB
+  · simp
+  have hN := ne_top_of_le_ne_top hB h2
+  rw [EReal.le_sub_iff_add_le (.inl (EReal.coe_ennreal_ne_bot _)) (.inl (by simpa using hN)),
+    sub_eq_add_neg, add_right_comm, ← sub_eq_add_neg,
+    EReal.sub_le_iff_le_add (.inl (EReal.coe_ennreal_ne_bot _)) (.inl (by simpa using hB))]
+  rw [← add_assoc] at h1
+  exact_mod_cast h1
+
+/-- **Monotone convergence** for the integral in `EReal`: if the means of an increasing sequence of
+integrable functions are at most `l`, so is the integral of every function below its limit. -/
+theorem erealIntegral_le_of_monotone {μ : Measure Y} {W : ℕ → Y → ℝ}
+    (hi : ∀ n, Integrable (W n) μ) (hmono : ∀ᵐ y ∂μ, Monotone fun n ↦ W n y) {l : ℝ}
+    (hle : ∀ n, ∫ y, W n y ∂μ ≤ l) {f : Y → EReal}
+    (hf : ∀ᵐ y ∂μ, ∀ c : ℝ, (∀ n, W n y ≤ c) → f y ≤ c) : erealIntegral μ f ≤ l := by
+  have hdi (n) : Integrable (fun y ↦ W n y - W 0 y) μ := (hi n).sub (hi 0)
+  set F : Y → ℝ≥0∞ := fun y ↦ ⨆ n, ENNReal.ofReal (W n y - W 0 y) with hF
+  have hFm : AEMeasurable F μ := .iSup fun n ↦ (hdi n).aemeasurable.ennreal_ofReal
+  have hFi : ∫⁻ y, F y ∂μ ≤ ENNReal.ofReal (l - ∫ y, W 0 y ∂μ) := by
+    rw [lintegral_iSup' (fun n ↦ (hdi n).aemeasurable.ennreal_ofReal) (hmono.mono fun y h m n hmn ↦
+      ENNReal.ofReal_le_ofReal (sub_le_sub_right (h hmn) _))]
+    refine iSup_le fun n ↦ ?_
+    rw [← ofReal_integral_eq_lintegral_ofReal (hdi n)
+      (hmono.mono fun y h ↦ sub_nonneg.2 (h n.zero_le)), integral_sub (hi n) (hi 0)]
+    exact ENNReal.ofReal_le_ofReal (sub_le_sub_right (hle n) _)
+  have hFtop : ∫⁻ y, F y ∂μ ≠ ∞ := (hFi.trans_lt ENNReal.ofReal_lt_top).ne
+  have hFt := integrable_toReal_of_lintegral_ne_top hFm hFtop
+  calc erealIntegral μ f ≤ erealIntegral μ fun y ↦ (((F y).toReal + W 0 y : ℝ) : EReal) := by
+        refine erealIntegral_mono ?_
+        filter_upwards [ae_lt_top' hFm hFtop, hf] with y hy h
+        refine h _ fun n ↦ ?_
+        have h1 := (ENNReal.ofReal_le_iff_le_toReal hy.ne).1
+          (le_iSup (fun n ↦ ENNReal.ofReal (W n y - W 0 y)) n)
+        linarith
+    _ = ((∫ y, (F y).toReal ∂μ + ∫ y, W 0 y ∂μ : ℝ) : EReal) := by
+        rw [erealIntegral_coe (f := fun y ↦ (F y).toReal + W 0 y) (hFt.add (hi 0)),
+          integral_add hFt (hi 0)]
+    _ ≤ l := by
+        refine EReal.coe_le_coe_iff.2 ?_
+        rw [integral_toReal hFm (ae_lt_top' hFm hFtop)]
+        have h1 := ENNReal.toReal_mono ENNReal.ofReal_ne_top hFi
+        rw [ENNReal.toReal_ofReal (sub_nonneg.2 (hle 0))] at h1
+        linarith
 
 /-- For a measurable `f`, the integral `∫ f (x, y) ν(dy)` in `EReal` is measurable in `(x, ν)`. -/
 theorem _root_.Measurable.erealIntegral {f : X × Y → EReal} (hf : Measurable f) :

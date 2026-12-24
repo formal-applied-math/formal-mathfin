@@ -139,31 +139,56 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2026-12-24 — corpus 1484, modules 1729 — the American call with one cash dividend
+## 2026-12-24 — corpus 1544, modules 1823 — the whole library, entry by entry, and the general stochastic integral
 
-This entry covers one new result, `mf-american-call-dividends`, and its module
-`Models/BlackScholes/American/AmericanCallDividends.lean`. It does not review the other entries
-and modules added since the entry below.
+This review covered the whole library. Every corpus entry on main was read against its Lean statement,
+the modules were read by area, and the new modules of #1019 by axknxla (the general stochastic integral
+and duality) were read by five reviewers. Then a panel of three split the eight lenses over the corrected
+tree. The findings below were fixed on this branch unless they appear under next work.
 
-- **Prose against statement.** The timing claim, that early exercise happens only just before the
-  ex-date, was said to need an analysis of the exercise boundary. It is not proved here, but for
-  `r ≥ 0` it would follow from optional sampling on each side of the ex-date, and for `r < 0` it is
-  false. The text says so now. "Black's approximation" names the maximum of two exact European
-  prices; the text says that Black's printed form uses the escrowed spot in the leg maturing at `T`.
-- **Junk values.** The American price is a supremum, which means nothing if the expected exercise
-  values are unbounded. `blackApproximation_le_americanPrice` assumes the bound, and the entry says
-  that no bound is constructed.
-- **Mathematical quality.** The threshold `D ≤ K(1 − e^{−r(T − t₁)})` is the condition that orders
-  the two discounted strikes. The comparison is then the monotonicity in maturity of calls on a
-  martingale (`integral_posPart_sub_mono_of_martingale`), so no Black–Scholes formula is
-  differentiated.
-- **Architecture.** `dividendCallExercise` and `cumDividendCall` both wrote the call on the stock
-  after the dividend. `cumDividendCall_equiv_dividendCallExercise` proves that they are statically
-  equivalent.
-- **Sources.** The threshold and the maximum of two prices are those of Hull's slides 32 and 33, for
-  one dividend with `T` as the next date.
+- **First principles.** Seven published entries had hypotheses that nothing satisfies, so they proved
+  nothing. Four asked for the number of arrivals at negative times too (`pp-thm-3.3.5`,
+  `pp-thm-3.3.9`, `pp-thm-3.3.10`, `mf-poisson-merged-arrivals`). Three asked for a market with the
+  numéraire `(1 + y)^⌊t⌋` at every real yield, and at `y = -1` it is zero
+  (`mf-bond-price-duration-market`, `mf-key-rate-market-price`, `mf-bond-price-convexity-market`). An
+  eighth, `mf-black-scholes-pricing-measure-unique-bounded`, asked for a pricing measure with a bounded
+  density, which exists only when the drift is the interest rate. It and `mf-poisson-merged-arrivals` are
+  gone, because another entry covers them. The other six are restated, and the library shows an object
+  that satisfies the new hypotheses. No earlier gate or review had seen this. The way to
+  find it is to put the edge values into each hypothesis that starts with "for all".
+- **Concept clarity.** 234 of the 1493 entries have a new description or scope note. About half named a
+  file or lemma that is gone, or told the history of the entry. 35 claimed more than the
+  statement, 31 left out a hypothesis, and 44 did not say that the result is one line of algebra.
+- **Mathematical quality.** The two-fund theorem is new, for random returns with a positive definite
+  covariance matrix, and with the proof that the two funds exist. The exercise boundary of the American
+  put has a positive second derivative. The Gaussian risk formulas are about losses with that law and no
+  longer about two real functions.
+- **Architecture.** A market with two states is a market with finitely many states and has no
+  definitions of its own. One notion says that a process counts arrivals (`IsArrivalCount`), and the
+  theorems on Poisson streams and on ruin use it.
+- **Proof economy.** The affine rule for Gaussian risk had four special cases with their own proofs, and
+  the mean of a martingale gain was computed twice in #1019. Each has one proof now.
+- **Mathlib and BrownianMotion.** #1019 states Émery's topology, σ-martingales and the vector integral on
+  BrownianMotion's predictable σ-algebra and on Mathlib's `Martingale`. The reviewers found no copy of
+  a result of either in it.
+- **Credit.** The deletion of an old module had removed the note that its statement of the Itô drift comes
+  from Tamás Nagy's work. The note is back, in the module that has the statement now. Whoever deletes a
+  module has to move its references with its content.
+- **Elegance.** The two-state theorem is one weight function and one condition on signs
+  (`hasEMMMultiState_two_iff`). It is the argument to imitate.
+- **Public use.** The two-fund theorem has an application, a fund house that needs two funds
+  (`TwoFunds.lean`). Eight results still have none.
 
-The next step is the timing claim for `r ≥ 0`, and with it a bound on the expected exercise values.
+### Next work in order
+
+1. One integral and one Itô process, from the general integral of #1019. [#951]
+2. The steps that the general integral leaves: Girsanov for a measure that is only absolutely continuous,
+   one second fundamental theorem, one theory of the indifference price. [#1020]
+3. An example for each list of assumptions that has none. [#1023]
+4. Entries that prove less than their name. [#1024]
+5. One proof for each result, by area. [#1022]
+6. The Gaussian short rate with a volatility that is constant on pieces, once. [#1021]
+7. Landmarks and worked applications that are missing. [#1025]
 
 ## 2026-12-23 — corpus 1483, modules 1728 — the integral with jumps, control, optimal portfolios and superhedging
 

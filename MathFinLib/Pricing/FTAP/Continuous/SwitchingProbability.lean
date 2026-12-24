@@ -139,14 +139,15 @@ lemma probability_gap_lt_of_switch (hg : IsStableProcessSpace 𝓕 G)
 variable [OrderTopology I] [SecondCountableTopology I]
 
 lemma exists_tolerance_probability_gap_lt (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (ha : 0 < a) (hε : 0 < ε) (hδ : 0 < δ)
     (hl : ∀ ρ : ℝ, 0 < ρ → ∃ r : ℝ, 0 < r ∧
       ∀ V, Candidate P G a f r V → L - ρ ≤ cost P a (V ⊤)) :
     ∃ r : ℝ, 0 < r ∧ ∀ X Y, Candidate P G a f r X → Candidate P G a f r Y →
       cost P a (X ⊤) ≤ L + r → cost P a (Y ⊤) ≤ L + r →
       P.real {ω | ∃ t, ε ≤ X t ω - Y t ω} < δ := by
-  obtain ⟨R, hR, htail⟩ := ht.bounded_in_probability (hg.measurable_proj ⊤) a (half_pos hδ)
+  obtain ⟨R, hR, htail⟩ := ht.bounded_in_probability
+    (fun x hx ↦ (hg.measurable_proj ⊤ x hx).aestronglyMeasurable) a (half_pos hδ)
   have hc : 0 < reduction a R ε := by unfold reduction; positivity
   let η := reduction a R ε * δ / 4
   have hη : 0 < η := by unfold η; positivity
@@ -167,7 +168,7 @@ lemma exists_tolerance_probability_gap_lt (hg : IsStableProcessSpace 𝓕 G)
 /-- Choose candidates with geometrically decreasing shortfall probabilities
 that are uniformly Cauchy in probability over the whole time interval. -/
 theorem exists_cauchy_candidates (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (ha : 0 < a) (hf : ∀ r : ℝ, 0 < r → ∃ X, Candidate P G a f r X) :
     ∃ Z : ℕ → I → Ω → ℝ, (∀ n, Candidate P G a f ((1 / 2) ^ n) (Z n)) ∧
       CauchyUniformInProbability P Z := by

@@ -14,10 +14,10 @@ A continuous risk process may be specified by two local martingale conditions. L
 characterization identifies its filtered Brownian law, and reflection gives its first-crossing
 probability as a Gaussian tail. The result uses unit variance rate and a zero initial value.
 
-For a bounded predictable drift adjustment, Girsanov supplies the filtered Brownian law under
-the tilted measure. A digital on a future increment, activated by an event in the current
-filtration, then has a joint probability equal to the activation probability times a Gaussian
-tail. The model supplies the physical Brownian motion and bounded drift adjustment. The
+For a predictable drift adjustment that satisfies Novikov's condition, Girsanov supplies the
+filtered Brownian law under the tilted measure. A digital on a future increment, activated by an
+event in the current filtration, then has a joint probability equal to the activation probability
+times a Gaussian tail. The model supplies the physical Brownian motion and the drift adjustment. The
 calculation concerns the drift-corrected process under the tilted measure.
 -/
 
@@ -27,7 +27,10 @@ namespace MathFinLibExamples.BrownianBarrier
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
+open MathFinLib.ItoIntegralCLM (itoIntegralCLM)
+open MathFinLib.ItoIntegralProcessContinuousModification (driftContinuousMod)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
@@ -52,18 +55,21 @@ theorem barrierProbability_of_localMartingales [IsProbabilityMeasure P]
 activated by an event in `ℱ_s` has a factorized Gaussian probability. -/
 theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
     (hM : IsPreBrownianReal M P) (hMm : ∀ t, Measurable (M t))
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hMm) θ)
-    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hMm) θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := P) T (natFiltration hMm)))
+    (hφ : φ =ᵐ[trimMeasureT (μ := P) T (natFiltration hMm)] Function.uncurry θ)
+    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
+      ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂P ≠ ⊤)
     {s t : ℝ≥0} (hst : s < t) {A : Set Ω} (hA : MeasurableSet[natFiltration hMm s] A)
     (a : ℝ) :
-    let Q := P.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hM T hMm hpred hbdd ω)
-    let W := BthetaPred (μ := P) T hMm hpred hbdd
+    let Q := P.withDensity fun ω ↦
+      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hM T hMm φ)) θ T ω)
+    let W := fun u ω ↦ M u ω + driftContinuousMod T hMm φ u ω
     Q (A ∩ {ω | a ≤ W t ω - W s ω}) =
       Q A * ENNReal.ofReal (Phi (-a / Real.sqrt (t - s : ℝ≥0))) := by
-  let Q := P.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hM T hMm hpred hbdd ω)
-  let W := BthetaPred (μ := P) T hMm hpred hbdd
+  intro Q W
   have hW : IsFilteredPreBrownian W (natFiltration hMm) Q :=
-    Btheta_isFilteredPreBrownian_predictable_of_bdd hM hMm hpred hbdd T
+    isFilteredPreBrownian_of_novikov hM hMm T hpred φ hφ hNov
   have hprod := (Indep_iff _ _ Q).mp (hW.indep s t hst.le).symm A
     {ω | a ≤ W t ω - W s ω} hA ⟨Ici a, measurableSet_Ici, rfl⟩
   have hNormal := (hasLaw_increment hW.toIsPreBrownianReal hst.le).measure_eq

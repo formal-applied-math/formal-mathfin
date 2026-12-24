@@ -12,7 +12,7 @@
       "metadata": {
         "difficulty": "foundational",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Direct invocation of Mathlib's measure_univ / measure_empty — statement-identical single library lemmas. Relabeled full->library_wrapper in the 2026-06-03 audit. Retains its cross-validation smoke-test role."
+        "formalization_scope": "Direct invocation of Mathlib's measure_univ / measure_empty — statement-identical single library lemmas."
       }
     },
     {
@@ -32,7 +32,7 @@
     {
       "id": "cv-poisson-def",
       "name": "Poisson Process Properties",
-      "description": "A Poisson process (N_t)_{t ≥ 0} has independent increments with N_t - N_s ~ Poisson(λ(t-s))",
+      "description": "Definition of a homogeneous Poisson process with rate λ on t ≥ 0: N_0 = 0 almost surely, N_t − N_s has the Poisson(λ(t−s)) law for s ≤ t, and the increments are independent. The statement reads the increment law off this definition; existence of such a process is not part of it.",
       "domain": "poisson_processes",
       "code": {
         "lean": "import Mathlib\n\nopen ProbabilityTheory MeasureTheory\nopen scoped NNReal\n\n-- Formal homogeneous Poisson-process specification on the time axis `t ≥ 0` (`ℝ≥0`):\n-- zero start, Poisson-distributed increments with rate λ(t-s), and jointly independent\n-- increments (Mathlib's `HasIndepIncrements`).\nstructure PoissonProcess {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (N : ℝ≥0 → Ω → ℕ) (rate : ℝ≥0) : Prop where\n  zero_at_zero : ∀ᵐ ω ∂μ, N 0 ω = 0\n  poisson_increments : ∀ ⦃s t : ℝ≥0⦄, s ≤ t →\n    Measure.map (fun ω => N t ω - N s ω) μ = poissonMeasure (rate * (t - s))\n  independent_increments : HasIndepIncrements N μ\n\nexample {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : PoissonProcess μ N rate)\n    {s t : ℝ≥0} (hst : s ≤ t) :\n    Measure.map (fun ω => N t ω - N s ω) μ = poissonMeasure (rate * (t - s)) :=\n  hN.poisson_increments hst"
@@ -40,7 +40,7 @@
       "metadata": {
         "difficulty": "foundational",
         "formalization_status": "full",
-        "formalization_scope": "Faithful Lean encoding of a homogeneous Poisson-process specification on the time axis t ≥ 0 (ℝ≥0): zero start, Poisson increments at rate λ(t-s), and jointly independent increments over any t₀ ≤ ⋯ ≤ tₙ (Mathlib's HasIndepIncrements). DEFINITION entry: the Prop-structure's fields ARE the object's defining properties, so the projection example is faithful for a definition benchmark (DEFINITIONAL_FULL_ALLOWLIST convention, same as bm-def-5.1.1 / mc-def-1.1.1). Reviewed and kept full in the 2026-06-03 audit; contrast pp-thm-3.3.5 (a THEOREM entry over the same structure), which the same audit demoted to reduced_core. Restated 2026-09-25: the previous structure was indexed by ℝ with 0 ≤ s guards and required independence of two increments at a time only."
+        "formalization_scope": "Faithful Lean encoding of a homogeneous Poisson-process specification on the time axis t ≥ 0 (ℝ≥0): zero start, Poisson increments at rate λ(t-s), and jointly independent increments over any t₀ ≤ ⋯ ≤ tₙ (Mathlib's HasIndepIncrements). DEFINITION entry: the Prop-structure's fields ARE the object's defining properties, so the projection example is faithful for a definition benchmark (DEFINITIONAL_FULL_ALLOWLIST convention, same as bm-def-5.1.1 / mc-def-1.1.1)."
       }
     }
   ]
