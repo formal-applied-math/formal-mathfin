@@ -37,6 +37,7 @@ negative slope there, and is nonnegative where the claims' moment generating fun
 
 * `exists_surplus_neg_iff`, `ruin_ae_eq_embedded`: ruin at some time is ruin of the embedded walk,
   on a path and up to a null set.
+* `antitone_measureReal_ruin`: the ruin probability does not increase with the initial capital.
 * `cramerLundberg_ruin_le`: `ℙ(∃ t, U_t < 0) ≤ e^{−R u}` at a positive root `R` of the
   Cramér–Lundberg equation.
 * `exists_isLundbergAdjustmentCoefficient`: net profit gives a positive root if the MGF
@@ -113,6 +114,12 @@ theorem ruin_ae_eq_embedded {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → �
       {ω | ∃ n, surplus u (fun k ω ↦ c * T k ω - X k ω) n ω < 0} := by
   filter_upwards [hN, ae_all_iff.2 hT0, ae_all_iff.2 hX0] with ω h h1 h2
   exact exists_surplus_neg_iff hc ω h h1 h2
+
+/-- The probability of ruin does not increase with the initial capital. -/
+lemma antitone_measureReal_ruin [IsFiniteMeasure P] (c : ℝ) (N : ℝ≥0 → Ω → ℕ) (X : ℕ → Ω → ℝ) :
+    Antitone fun u ↦ P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} :=
+  fun _ _ h ↦ measureReal_mono fun _ ⟨t, ht⟩ ↦
+    ⟨t, lt_of_le_of_lt (by unfold cramerLundbergSurplus; gcongr) ht⟩
 
 variable [IsProbabilityMeasure P]
 

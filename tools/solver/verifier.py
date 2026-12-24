@@ -5,6 +5,8 @@ GitHub write is involved, and no script of the contribution runs on this machine
 """
 from __future__ import annotations
 
+from collections import Counter
+from contextlib import contextmanager
 import importlib.util
 import io
 import json
@@ -25,19 +27,11 @@ from tools.verify.library import imports, module_name
 from tools.verify.mathfinlib_index import cited_constants, declaration_index, strip_comments
 from tools.verify.trunk_reach import Reach
 from . import workspace
-from .records import APPLICATIONS, SHARED, commands, loosened, preserved, untitled
+from .records import (APPLICATIONS, FRONTIER, MAINTAINER, SHARED, commands, credit, derived, foreign, loosened, preserved,
+                      untitled)
 from .slot import lean_slot, lock_file
 
 HERE = Path(__file__).resolve().parent
-# CLAUDE.md, Contributor attribution. The history-based test cannot see a new, uncommitted file.
-MAINTAINER = "Raphael Coelho"
-FRONTIER = "docs/blueprint_frontier.toml"
-# The verifier writes these from the sources, the agent never. Each registry entry carries the corpus counts.
-DERIVED = re.compile(r"verification_ledger\.json|MathFinLib/AxiomAuditGen\.lean|docs/blueprint(?:\.md|_nodes\.json)"
-                     r"|docs/taxonomy\.toml|(?:Palomar/\w+/)?formalization\.yaml")
-# The bibliography is closed. Without a network, an agent can only write a new entry from memory.
-SOURCE = re.compile(r"MathFinLib(?:Test|Examples)?(?:/\w+)*\.lean|benchmarks/\w+\.json|README\.md|docs/[\w-]+\.md|"
-                    + re.escape(FRONTIER))
 CLIENTS = {APPLICATIONS: "MathFinLibExamples.lean", "MathFinLibTest/": "MathFinLibTest.lean"}
 LEDGERS = ("MathFinLib.Blueprint", "MathFinLib.AxiomAudit")  # modules a result is recorded in, not proved in
 PULL = 10**9  # the number of the pull request that does not exist yet
@@ -57,10 +51,6 @@ class Rejected(ValueError):
     """The contribution failed a check. The reason and the log go back to the agent."""
 
 
-def derived(path: str) -> bool:
-    return bool(DERIVED.fullmatch(path))
-
-
 def equipped() -> None:
     """Refuse to start under a Python that cannot run the last gate. The agent has no answer to that refusal."""
     if importlib.util.find_spec("pytest") is None:
@@ -69,9 +59,8 @@ def equipped() -> None:
 
 def scope(files: list[str]) -> list[str]:
     """The modules a contribution touches, if every file is one a contribution may change."""
-    if foreign := [p for p in files if derived(p) or not SOURCE.fullmatch(p)]:
-        raise Rejected("No contribution changes these files. Put them back as they are on the base, or delete them if "
-                       "you added them: " + ", ".join(foreign))
+    if message := foreign(files):
+        raise Rejected(message)
     if not any(p.startswith(tuple(CLIENTS)) for p in files):
         raise Rejected(f"Missing a public use in {APPLICATIONS}")
     modules = [module_name(Path(p)) for p in files if p.endswith(".lean")]
@@ -83,28 +72,6 @@ def scope(files: list[str]) -> list[str]:
 def snippets(text: str) -> dict[str, str]:
     data = json.loads(text)
     return {row["id"]: row["code"]["lean"] for row in (data["theorems"] if isinstance(data, dict) else data)}
-
-
-def check_credit(path: str, before: str | None, after: str) -> None:
-    """A new file names the maintainer on both header lines. An edited one keeps its lines and may gain that name."""
-    def credit(text):
-        header = text.partition("-/")[0] if text.lstrip().startswith("/-") else ""
-        return re.findall(r"^(?:Copyright \(c\)|Authors?:).*", header, re.M)
-
-    old, new = credit(before or ""), credit(after)
-    if before is None:
-        if len(new) != 2 or new[1] != "Authors: " + MAINTAINER or not re.fullmatch(
-                rf"Copyright \(c\) [0-9]{{4}} {re.escape(MAINTAINER)}\. All rights reserved\.", new[0]):
-            raise Rejected(f"Name {MAINTAINER} on both header lines of {path}. Do not copy the credit of a neighbour.")
-    elif path == "MathFinLib.lean" and not old and not new:
-        return  # it only imports, and names no author
-    elif len(old) != 2 or not re.match(r"Authors: *\S", old[1]):
-        raise Rejected(f"The credit of {path} is unclear on the base. The maintainer has to settle it first.")
-    else:
-        if MAINTAINER not in [name.strip() for name in old[1].removeprefix("Authors:").split(",")]:
-            old[1] += ", " + MAINTAINER
-        if new != old:
-            raise Rejected(f"Keep the copyright line of {path} as it is, with this line below it: {old[1]}")
 
 
 def protect(tree: Path, files: list[str], job: dict) -> None:
@@ -121,7 +88,8 @@ def protect(tree: Path, files: list[str], job: dict) -> None:
                        + ". Restore these files from the base and make only your own edits again.")
     for path, (before, after) in texts.items():
         if path.endswith(".lean"):
-            check_credit(path, before, after)
+            if message := credit(path, before, after):
+                raise Rejected(message)
             if before is None and path.startswith(APPLICATIONS) and (message := untitled(path, after)):
                 raise Rejected(message)
             if message := commands(path, before or "", after, strip_comments):
@@ -284,12 +252,39 @@ def client(names: list[str]) -> str:
         f"alias use{i} := {n}\nexample := @{n}\n" for i, n in enumerate(names))
 
 
+COUNTS = r"(records )\d+( results\b.*?Of these, )\d+( are\s+proved\s+in\s+full,\s+)\d+( restate a\s+lemma .*?,\s+and )\d+( are\s)"
+REVIEW = "tests/test_values.py::test_values_review_is_current"
+
+
+def recount(tree: Path) -> None:
+    """The README states how many results the corpus holds, and each delivery changes that."""
+    status = Counter(row["metadata"]["formalization_status"] for path in (tree / "benchmarks").glob("*.json")
+                     for data in [json.loads(path.read_text())]
+                     for row in (data["theorems"] if isinstance(data, dict) else data))
+    numbers = [status.total(), *(status[k] for k in ("full", "library_wrapper", "reduced_core"))]
+    readme = tree / "README.md"
+    text, found = re.subn(COUNTS, lambda m: "".join(f"{words}{n}" for words, n in zip(m.groups(), numbers)) + m[5],
+                          readme.read_text(), count=1, flags=re.S)
+    if not found:
+        raise RuntimeError("Verifier unavailable: the README no longer states the counts in the expected sentence")
+    readme.write_text(text)
+
+
+@contextmanager
+def noted(found: list[str]):
+    """Keep a refusal for later, so that one long build answers every question it can."""
+    try:
+        yield
+    except Rejected as e:
+        found.append(str(e))
+
+
 def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
     """The verified change with every generated file, as one patch against the base. ``out`` keeps the log and the
     index of the candidate."""
     equipped()
     index, fresh = Path(job["context"]) / "decl-index.json", out / "candidate-index.json"
-    log = out / "checks.log"
+    log, found = out / "checks.log", []
     with tempfile.TemporaryDirectory(dir=out) as tmp, log.open("wb") as stream:
         tree, built, used = (Path(tmp) / x for x in ("tree", "built", "client"))
         used.mkdir()
@@ -336,6 +331,7 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
                      set(job["labels"]))
         gate("tools.verify.axiom_audit_gen", "--write")
         gate("tools.formalization_yaml", "--write")
+        recount(tree)
         said = gate("tools.verify.ledger", "status", capture=True, ok=(0, 1)).decode()
         stale = re.findall(r"^\s+(?:STALE|MISSING)\s+\S+\s+(\S+)$", said, re.M)
         if len(stale) != sum(int(n) for n in re.findall(r"\b(?:stale|missing): (\d+)", said)):
@@ -376,22 +372,29 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
             (Path(tmp) / "frontier.json").write_bytes(run(*judge, "cat", "/tmp/frontier.json", capture=True))
             gate("tools.verify.decl_index", "check-frontier", Path(tmp) / "frontier.json")
             gate("tools.verify.decl_diff", index, fresh)
-            check_api(index, fresh, set(job["results"]), set().union(*sides))
-            check_reach(index, fresh, set(job["results"]), sides)
+            with noted(found):
+                check_api(index, fresh, set(job["results"]), set().union(*sides))
+            with noted(found):
+                check_reach(index, fresh, set(job["results"]), sides)
             with lean_slot():
                 raw = run(*judge, "lake", "env", "lean", "-j1", "--run", "/trial/MathFinLibTools/Blueprint.lean",
                           "MathFinLib.Blueprint", capture=True, timeout=900).decode()
             check(name, "use")
             raw = exported(raw, before)
-            check_nodes(json.loads(before), json.loads(raw), job, fresh)
+            with noted(found):
+                check_nodes(json.loads(before), json.loads(raw), job, fresh)
             nodes.write_text(raw)
             run(sys.executable, "-B", "tools/blueprint_render.py")
-            gate("tools.verify.decl_index", "check", fresh)
-            try:
-                gate("tools.verify.ratchet", "check", "--index", fresh)
-            except Rejected:
-                gate("tools.verify.decl_index", "report", fresh)  # names what the counts only count
-                raise
+            with noted(found):
+                gate("tools.verify.decl_index", "check", fresh)
+            with noted(found):
+                try:
+                    gate("tools.verify.ratchet", "check", "--index", fresh)
+                except Rejected:
+                    gate("tools.verify.decl_index", "report", fresh)  # names what the counts only count
+                    raise
+            if found:
+                raise Rejected("\n\n".join(found))
             env = {k: v for k, v in os.environ.items() if k != "LEDGER_EXEC_LOCAL"} | dict(LEDGER_EXEC_CONTAINER=name)
             # The entries the agent wrote elaborate last, after every other verdict has left the container.
             for part in (sorted(set(stale) - set(job["entries"])), sorted(set(stale) & set(job["entries"]))):
@@ -402,20 +405,23 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
         finally:
             run("docker", "stop", "--timeout", "2", name, setup=True)
         gate("tools.formalization_yaml", "--check")
-        gate("pytest", "tests/", "-q", "--tb=short", timeout=600)
+        gate("pytest", "tests/", "-q", "--tb=short", "--deselect", REVIEW, timeout=600)
+        # Whether the library is due for a values review is the maintainer's to settle. CI still holds the merge to it.
+        if b"1 failed" in gate("pytest", REVIEW, "-q", "--tb=line", capture=True, ok=(0, 1)):
+            workspace.write(out / "review-due", b"")
 
         # The issues are today's and the base is older, so the base alone may already disagree with them.
         listed = json.loads(issues.read_text())
         linked = Path(tmp) / "issues.json"
         pull = dict(number=PULL, title="", state="open", is_pr=True, body=links(job["issue"], job, True))
         linked.write_text(json.dumps([*listed, pull]))
-        if found := disagree("--pr", PULL, "--issues", linked):
+        if new := disagree("--pr", PULL, "--issues", linked):
             workspace.snapshot(job["base"], Path(tmp) / "untouched")
-            if added := found - disagree("--issues", issues, cwd=Path(tmp) / "untouched"):
+            if added := new - disagree("--issues", issues, cwd=Path(tmp) / "untouched"):
                 raise Rejected("The blueprint and the issues disagree:\n" + "\n".join(sorted(added)))
         run("git", "add", "-u")
         run("git", "diff", "--cached", "--check")
         written = git("diff", "--cached", "--no-renames", "--name-only", "-z", submitted).split("\0")[:-1]
-        if source := [p for p in written if not derived(p)]:
+        if source := [p for p in written if not derived(p) and p != "README.md"]:
             raise RuntimeError(f"Verifier unavailable: a gate changed {', '.join(source)}")
         return run("git", "diff", "--cached", "--binary", "--full-index", capture=True)
