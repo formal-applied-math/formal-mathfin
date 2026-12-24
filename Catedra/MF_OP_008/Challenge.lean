@@ -5,12 +5,14 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFin
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # MF-OP-008: the pinned statement
 
-The statement `MathFinFrontier.kyle_equilibrium_unique` as it was pinned in #555, closed by `sorry`.
+The statement `MathFinLibFrontier.kyle_equilibrium_unique` as it was pinned in #555, closed by `sorry`.
 `Catedra/MF_OP_008/Solution.lean` restates it and proves it, and `lake comparator`
 (`comparator/MF-OP-008.json`) checks that the two state the same theorem.
 
@@ -32,7 +34,7 @@ and `U ~ N(0, σ²)` be independent. If a Borel strategy `φ` and a Borel pricin
 equilibrium (the insider's order `φ v` maximises `E[(v - p(x + U)) x]` over `x` for every value
 `v`, and `p(φ(V) + U) = E[V | φ(V) + U]` almost surely), then `φ` is Kyle's linear strategy
 `v ↦ (σ/τ)(v - m)` at every `v`, and the price is `m + (τ/(2σ))(φ(V) + U)` almost surely. -/
-theorem MathFinFrontier.kyle_equilibrium_unique {Ω : Type*} {mΩ : MeasurableSpace Ω}
+theorem MathFinLibFrontier.kyle_equilibrium_unique {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (μ : Measure Ω) [IsProbabilityMeasure μ] (m : ℝ) {τ σ : ℝ≥0} (hτ : 0 < τ) (hσ : 0 < σ)
     {V U : Ω → ℝ} (hV : Measurable V) (hU : Measurable U)
     (hVlaw : μ.map V = gaussianReal m (τ ^ 2)) (hUlaw : μ.map U = gaussianReal 0 (σ ^ 2))

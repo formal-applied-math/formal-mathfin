@@ -3,7 +3,7 @@ LIBRARY sources and the generated audit artifacts (complementing
 ``test_router.py``'s benchmark-level checks).
 
 1. ``test_mathfin_sources_free_of_forbidden_text`` — scout/search/interactive
-   tactics and trust-extending commands never land in committed ``MathFin/``
+   tactics and trust-extending commands never land in committed ``MathFinLib/``
    sources: scout-not-author, offline-loop, and kernel-only trust, enforced
    textually (comments are stripped first, so prose may mention the words).
 2. ``test_full_entries_are_not_definitional_rfl`` — a ``full`` entry's cited
@@ -11,23 +11,23 @@ LIBRARY sources and the generated audit artifacts (complementing
    ``rfl`` / ``unfold; rfl``: that is the ``reduced_core`` pattern in
    disguise. This is the entry-time version of the 2026-05-29 / 2026-06-03
    audit demotions (newton-raphson, pp-thm-3.3.5, mc-thm-1.1.2).
-3. ``test_blueprint_spine_is_audited`` — every MathFin theorem on the curated
-   blueprint spine is axiom-guarded in ``MathFin/AxiomAudit.lean``: the spine
+3. ``test_blueprint_spine_is_audited`` — every MathFinLib theorem on the curated
+   blueprint spine is axiom-guarded in ``MathFinLib/AxiomAudit.lean``: the spine
    is curated prose + a generated dependency graph, the audit must be its
    superset (headliners are, at minimum, axiom-pinned).
-4. ``test_axiom_audit_gen_is_fresh`` — ``MathFin/AxiomAuditGen.lean`` is
+4. ``test_axiom_audit_gen_is_fresh`` — ``MathFinLib/AxiomAuditGen.lean`` is
    byte-identical to the generator's output (generated artifacts are never
    hand-edited; regeneration is a no-op).
 6. ``test_contracts_cite_source`` / ``test_contracts_corpus_entries_cite_source``
-   — the ``MathFin/Contracts/`` tower's design is Bilokon's; every module
+   — the ``MathFinLib/Contracts/`` tower's design is Bilokon's; every module
    docstring and every ``mf-contract-*`` corpus entry must carry the credit
    line, not just one or the other (the corpus ships in the HF dataset, so
    the citation must travel with the claim).
 7. ``test_cited_theorems_are_axiom_pinned`` / ``test_benchmark_citations_resolve``
-   / ``test_library_wrapper_citations_are_pinned`` — every MathFin theorem a
+   / ``test_library_wrapper_citations_are_pinned`` — every MathFinLib theorem a
    non-wrapper benchmark proof cites is pinned by one of the two axiom audits,
    with citations resolved by declaration (``open``, dot notation,
-   non-``MathFin`` namespaces); no identifier that could be such a citation is
+   non-``MathFinLib`` namespaces); no identifier that could be such a citation is
    left unresolved; and every upstream constant a ``library_wrapper`` entry
    cites is listed in the generator's ``UPSTREAM_CITATIONS`` and pinned.
 8. ``test_module_docstrings_follow_the_doc_standard`` — every module docstring has
@@ -42,17 +42,17 @@ from pathlib import Path
 from tools.verify import library
 from tools.verify.axiom_audit_gen import GEN_PATH, UPSTREAM_CITATIONS, generate
 from tools.verify.corpus import iter_entries
-from tools.verify.mathfin_index import (
+from tools.verify.mathfinlib_index import (
     assigned_constants,
     cited_theorems,
     declaration_index,
     proof_words,
     unresolved_short_names,
 )
-from tools.verify.mathfin_index import strip_comments as _strip_comments
+from tools.verify.mathfinlib_index import strip_comments as _strip_comments
 
-AUDIT_PATH = Path("MathFin/AxiomAudit.lean")
-BLUEPRINT_PATH = Path("MathFin/Blueprint.lean")
+AUDIT_PATH = Path("MathFinLib/AxiomAudit.lean")
+BLUEPRINT_PATH = Path("MathFinLib/Blueprint.lean")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -61,7 +61,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # --------------------------------------------------------------------------
 
 # The Lean source trees `lake build` compiles: the library and its examples and tests.
-LEAN_SOURCE_DIRS = ("MathFin", "MathFinExamples", "MathFinTest")
+LEAN_SOURCE_DIRS = ("MathFinLib", "MathFinLibExamples", "MathFinLibTest")
 
 FORBIDDEN_PATTERNS = (
     (re.compile(r"\bsorry\b"), "sorry"),
@@ -244,12 +244,12 @@ def test_blueprint_spine_is_audited() -> None:
     audited = _audited_names()
     missing = [
         name for name in _blueprint_tagged_names()
-        if name.startswith("MathFin.") and name not in audited
+        if name.startswith("MathFinLib.") and name not in audited
     ]
     assert not missing, (
         "blueprint spine nodes missing from the curated axiom audit "
         "(every headliner must be axiom-pinned — add a #guard_msgs block to "
-        "MathFin/AxiomAudit.lean):\n  " + "\n  ".join(missing)
+        "MathFinLib/AxiomAudit.lean):\n  " + "\n  ".join(missing)
     )
 
 
@@ -319,7 +319,7 @@ def test_values_review_is_current() -> None:
         modules = len(library.modules(aggregators=True))
         newest_modules = max(reviewed_modules)
         assert modules - newest_modules <= REVIEW_SLACK_MODULES, (
-            f"MathFin/ has {modules} modules but the latest recorded values review covered "
+            f"MathFinLib/ has {modules} modules but the latest recorded values review covered "
             f"{newest_modules}, more than {REVIEW_SLACK_MODULES} modules of unreviewed growth. "
             "Run the values review (docs/values-review.md) and record the verdict, with the "
             "module count in its heading, before pushing more proof content."
@@ -433,10 +433,6 @@ SCOPE_WORDS = {
     "replicat": "replicat",
 }
 SCOPE_NAME_ALLOWLIST = {
-    # the name says "Equation ... (Integral Identity on [0, T'])": it claims the identity the
-    # integral form of the hedge satisfies, and the "Not proved" clause says the strategy is not
-    # a structure, which the name does not claim.
-    "mf-bs-self-financing-hedge",
     # the name claims only the lower bound; the clause that mentions the super-replication cone
     # disclaims the duality equality, which the name does not claim.
     "mf-superhedging-bounded-below",
@@ -505,7 +501,7 @@ def test_reduced_core_description_discloses_scope() -> None:
 # — is the exact failure these two gates exist to prevent.
 # --------------------------------------------------------------------------
 
-CONTRACTS_DIR = REPO_ROOT / "MathFin" / "Contracts"
+CONTRACTS_DIR = REPO_ROOT / "MathFinLib" / "Contracts"
 SOURCE_MARKERS = (
     "Bilokon",
     "The Contract Is Not the Model",
@@ -519,13 +515,13 @@ def test_contracts_cite_source() -> None:
     # Every Contracts/ module credits the work it derives from. A reader of
     # one file must not have to find the credit in a different one.
     modules = sorted(CONTRACTS_DIR.glob("*.lean"))
-    assert modules, "no modules found under MathFin/Contracts/"
+    assert modules, "no modules found under MathFinLib/Contracts/"
     for path in modules:
         text = path.read_text()
         missing = [m for m in SOURCE_MARKERS if m not in text]
         assert not missing, (
             f"{path.relative_to(REPO_ROOT)} is missing its source attribution: "
-            f"{missing}. Every MathFin/Contracts/*.lean docstring must end with "
+            f"{missing}. Every MathFinLib/Contracts/*.lean docstring must end with "
             "the ## Source block (see the plan's Global Constraints and "
             "docs/specs/2026-08-16-contracts-tower-design.md section 6)."
         )
@@ -546,13 +542,13 @@ def test_contracts_corpus_entries_cite_source() -> None:
 # --------------------------------------------------------------------------
 # 7. every theorem a benchmark proof cites is axiom-pinned
 #
-# The generated audit claims to pin every MathFin theorem the corpus cites.
-# Until 2026-09-25 it found citations by the spelling `MathFin.…`, and five
+# The generated audit claims to pin every MathFinLib theorem the corpus cites.
+# Until 2026-09-25 it found citations by the spelling `MathFinLib.…`, and five
 # theorems cited by `full` entries escaped both audit files: two cited through
-# `open ProbabilityTheory`, one through `open MathFin`, one by dot notation on
-# a hypothesis, and one declared by a MathFin file inside `namespace
+# `open ProbabilityTheory`, one through `open MathFinLib`, one by dot notation on
+# a hypothesis, and one declared by a MathFinLib file inside `namespace
 # MeasureTheory`. Citations are now resolved by declaration
-# (tools/verify/mathfin_index.py); these tests hold the claim to that.
+# (tools/verify/mathfinlib_index.py); these tests hold the claim to that.
 # --------------------------------------------------------------------------
 
 # The five, named here so that a regression in the resolver itself cannot
@@ -560,17 +556,33 @@ def test_contracts_corpus_entries_cite_source() -> None:
 ESCAPED_2026_09_25 = (
     "ProbabilityTheory.IsFilteredPreBrownian.squareSubTime_isMartingale",
     "ProbabilityTheory.IsFilteredPreBrownian.waldExponential_isMartingale",
-    "MathFin.isStoppingTime_hittingAfter_of_open",
-    "MathFin.BivariateGaussianHyp.conditional_expectation_formula",
+    "MathFinLib.isStoppingTime_hittingAfter_of_open",
+    "MathFinLib.BivariateGaussianHyp.conditional_expectation_formula",
     "MeasureTheory.maximal_ineq_Lp",
 )
 
 # (entry id, identifier) pairs the resolver cannot resolve, each checked by hand
-# not to be a MathFin citation.
+# not to be a MathFinLib citation.
 UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
+    ("mf-one-factor-heterogeneous-thresholds", "IndepFun.comp"): "Mathlib's `IndepFun.comp`",
+    ("mf-asian-avgstrike-conditioning-lower-bound", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
+    ("sc-ito-formula-local-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
+    ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
+    ("mf-heston-characteristic-function", "μ.map"):
+        "Mathlib's `Measure.map` on the law of the log-spot, not `IsPurelyAtomic.map`",
+    ("mf-sortino-translation", "shift"):
+        "a real variable of the statement, not `IsBrownianFamily.shift` or `IsLipschitzCoeff.shift`",
+    ("sc-feynman-kac-variable-coefficient", ".measurable"): "Mathlib's `Continuous.measurable`, by dot notation on a term",
+    ("sc-feynman-kac-variable-coefficient", "hu.mono"): "Mathlib's `ContinuousOn.mono`",
+    ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
+    ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
+        "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
 }
 
 
@@ -592,7 +604,7 @@ def test_cited_theorems_are_axiom_pinned() -> None:
                     for name in sorted(cited_theorems(code, index))
                     if name not in pinned]
     assert not missing, (
-        "benchmark entries cite MathFin theorems that neither "
+        "benchmark entries cite MathFinLib theorems that neither "
         f"{AUDIT_PATH} nor {GEN_PATH} pins — regenerate with "
         "`python3 -m tools.verify.axiom_audit_gen --write`, or fix the "
         "resolver if it no longer finds the citation:\n  " + "\n  ".join(missing)
@@ -601,7 +613,7 @@ def test_cited_theorems_are_axiom_pinned() -> None:
 
 def test_benchmark_citations_resolve() -> None:
     # The pin above covers what the resolver resolves. An identifier it cannot
-    # resolve but that shares a name with a MathFin theorem is where a citation
+    # resolve but that shares a name with a MathFinLib theorem is where a citation
     # could still hide (on 2026-09-25, an `open` continued onto a second line).
     index = declaration_index()
     unresolved = [
@@ -612,10 +624,10 @@ def test_benchmark_citations_resolve() -> None:
         if (entry["id"], ident) not in UNRESOLVED_ALLOWLIST
     ]
     assert not unresolved, (
-        "these identifiers share a name with a MathFin theorem but do not "
+        "these identifiers share a name with a MathFinLib theorem but do not "
         "resolve to one, so the axiom audit cannot tell whether they cite it — "
         "cite by full name or give the binder a written type, or, if it is not "
-        "a MathFin citation, add it to UNRESOLVED_ALLOWLIST with the reason:\n  "
+        "a MathFinLib citation, add it to UNRESOLVED_ALLOWLIST with the reason:\n  "
         + "\n  ".join(unresolved)
     )
 
@@ -656,3 +668,23 @@ def test_module_docstrings_follow_the_doc_standard() -> None:
     assert not problems, (
         "module docstrings off the doc standard (docs/specs/2026-11-05-library-practices-design.md"
         " §4; `python3 -m tools.verify.doc_standard`):\n  " + "\n  ".join(problems))
+
+
+def test_remaining_reduced_cores_match_the_corpus() -> None:
+    coverage = (REPO_ROOT / "docs/coverage.md").read_text(encoding="utf-8")
+    table = coverage.split("## Remaining reduced cores\n", 1)[1].split("\n## ", 1)[0]
+    names = re.findall(r"^\| `([^`]+)` \|", table, re.MULTILINE)
+    expected = [entry["id"] for _, entry in iter_entries()
+                if entry["metadata"]["formalization_status"] == "reduced_core"]
+    assert sorted(names) == sorted(expected)
+
+
+def test_package_version_is_the_cited_release() -> None:
+    # Reservoir reads the version from the lakefile and readers cite the one in CITATION.cff
+    lakefile = Path("lakefile.lean").read_text(encoding="utf-8")
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    package = re.search(r'^  version := v!"([^"]+)"', lakefile, re.M)
+    cited = re.search(r'^version: "([^"]+)"', citation, re.M)
+    assert package and cited and package[1] == cited[1], (
+        "lakefile.lean `version` and CITATION.cff `version` differ: a release changes both"
+    )
