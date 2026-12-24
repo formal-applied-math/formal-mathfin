@@ -101,9 +101,10 @@ theorem equityGain_isStronglyPredictable (hWmeas : ∀ t, Measurable (W t))
     IsStronglyPredictable (natFiltration hWmeas) fun (s : ℝ≥0) ω ↦
       equityVolatility F r σ ((market μ hWmeas V₀ m r σ).asset () s ω) (T - s) *
         bsCallFormula F r σ ((market μ hWmeas V₀ m r σ).asset () s ω) (T - s) := by
-  refine isStronglyPredictable_comp_path hWmeas hWcont
-    (h := fun s x ↦ equityVolatility F r σ (gbmValue V₀ m σ s x) (T - s) *
+  refine FilteredIto.isStronglyPredictable_comp
+    (f := fun s x ↦ equityVolatility F r σ (gbmValue V₀ m σ s x) (T - s) *
       bsCallFormula F r σ (gbmValue V₀ m σ s x) (T - s)) ?_
+    (stronglyAdapted_natFiltration hWmeas) hWcont
   have hPhi := continuous_Phi.measurable
   unfold equityVolatility bsCallFormula bsd2 bsd1 gbmValue
   fun_prop

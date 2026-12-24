@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.BlackScholes.PDEFromIto
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 public import MathFinLib.Probability.Gaussian.NormalQuantile
@@ -257,7 +258,8 @@ theorem deltaHedgeIntegrand_isStronglyPredictable (hBmeas : ∀ t, Measurable (B
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (K r σ S₀ T : ℝ) :
     IsStronglyPredictable (natFiltration hBmeas)
       fun (s : ℝ≥0) ω ↦ deltaHedgeIntegrand K r σ S₀ T s (B s ω) := by
-  refine isStronglyPredictable_comp_path hBmeas hBcont ?_
+  refine FilteredIto.isStronglyPredictable_comp (f := fun s x ↦ deltaHedgeIntegrand K r σ S₀ T s x)
+    ?_ (stronglyAdapted_natFiltration hBmeas) hBcont
   have hPhi : Measurable Phi := continuous_Phi.measurable
   unfold deltaHedgeIntegrand bsd1 gbmValue
   fun_prop

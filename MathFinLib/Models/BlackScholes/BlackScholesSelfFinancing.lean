@@ -104,8 +104,9 @@ noncomputable def hedgeBankUnits (K r σ S_0 T : ℝ) (B : ℝ≥0 → Ω → �
 theorem hedgeDelta_isStronglyPredictable {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (K r σ S_0 T : ℝ) :
     IsStronglyPredictable (natFiltration hBmeas) (hedgeDelta K r σ S_0 T B) := by
-  refine isStronglyPredictable_comp_path hBmeas hBcont
-    (h := fun s x ↦ Phi (bsd1 (gbmValue S_0 r σ s x) K r σ (T - s))) ?_
+  refine FilteredIto.isStronglyPredictable_comp
+    (f := fun s x ↦ Phi (bsd1 (gbmValue S_0 r σ s x) K r σ (T - s))) ?_
+    (stronglyAdapted_natFiltration hBmeas) hBcont
   have hPhi : Measurable Phi := continuous_Phi.measurable
   unfold bsd1 gbmValue
   fun_prop
@@ -114,8 +115,9 @@ theorem hedgeDelta_isStronglyPredictable {B : ℝ≥0 → Ω → ℝ} (hBmeas : 
 theorem hedgeValue_isStronglyPredictable {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (K r σ S_0 T : ℝ) :
     IsStronglyPredictable (natFiltration hBmeas) (hedgeValue K r σ S_0 T B) := by
-  refine isStronglyPredictable_comp_path hBmeas hBcont
-    (h := fun s x ↦ bsCallFormula K r σ (gbmValue S_0 r σ s x) (T - s)) ?_
+  refine FilteredIto.isStronglyPredictable_comp
+    (f := fun s x ↦ bsCallFormula K r σ (gbmValue S_0 r σ s x) (T - s)) ?_
+    (stronglyAdapted_natFiltration hBmeas) hBcont
   have hPhi : Measurable Phi := continuous_Phi.measurable
   unfold bsCallFormula bsd2 bsd1 gbmValue
   fun_prop

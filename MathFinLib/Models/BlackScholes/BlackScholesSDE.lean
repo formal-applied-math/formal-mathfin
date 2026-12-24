@@ -100,8 +100,8 @@ theorem continuous_pathAssets (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B
 theorem isStronglyPredictable_pathAssets (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (S_0 m σ : ℝ) :
     IsStronglyPredictable (natFiltration hBmeas) (pathAssets S_0 m σ B ()) := by
-  refine isStronglyPredictable_comp_path hBmeas hBcont
-    (h := fun s x ↦ gbmValue S_0 m σ s x) ?_
+  refine FilteredIto.isStronglyPredictable_comp (f := fun s x ↦ gbmValue S_0 m σ s x) ?_
+    (stronglyAdapted_natFiltration hBmeas) hBcont
   unfold gbmValue
   fun_prop
 
