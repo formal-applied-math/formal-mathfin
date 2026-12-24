@@ -2556,11 +2556,11 @@
     },
     {
       "id": "mf-hjm-log-bond-process",
-      "name": "HJM Log-Bond Dynamics as a Process Identity",
-      "description": "For a regular HJM model (forward curve continuous in both times, continuous adapted integrated drift and volatility), almost surely for all t up to T the log bond price is its initial value plus the integral of the short rate less the integrated drift, minus the Ito integral of the integrated volatility.",
+      "name": "The Differential of the Log Bond in an HJM Model",
+      "description": "For a regular HJM model (forward curve continuous in both times, continuous adapted integrated drift α* and volatility σ*) and a maturity T within its horizon, the log bond price has on [0, T] the differential d log P(t, T) = (r_t − α*(t, T)) dt − σ*(t, T) dB_t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)\n      + driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω\n      + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT)\n          (h.continuous_neg_starVol hT) t ω :=\n  HJM.HJMModel.IsRegular.log_bond_eq h hT\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.HJM\nopen MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_log_bond (h : M.IsRegular) (hT : T ≤ H) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T\n      (fun t ω ↦ Real.log (M.bond t T ω)) (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω)\n      fun _ s ω ↦ -M.starVol s T ω :=\n  HJM.HJMModel.IsRegular.hasItoDifferential_log_bond h hT\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, §3",
@@ -2572,16 +2572,16 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "One Brownian motion. The regularity bundle IsRegular is a hypothesis; the Ho-Lee and exponential-volatility models satisfy it."
+        "formalization_scope": "One Brownian motion, with the filtration it generates and the null sets. The differential is an equation at all t ≤ T at once, almost surely. The regularity bundle IsRegular is a hypothesis; the Ho–Lee and exponential-volatility models satisfy it."
       }
     },
     {
       "id": "mf-hjm-bond-dynamics",
       "name": "HJM Bond and Discounted-Bond Dynamics",
-      "description": "For a regular HJM model, almost surely for all t up to T, the bond satisfies dP = P (r - alpha* + sigma*^2/2) dt - sigma* P dB and the discounted bond satisfies dZ = Z (sigma*^2/2 - alpha*) dt - sigma* Z dB, in integral form.",
+      "description": "For a regular HJM model and a maturity T within its horizon, on [0, T] the bond has the differential dP = (r − α* + ½σ*²) P dt − σ* P dB, the bank account β accrues at the short rate, dβ = r β dt, and the discounted bond Z = P/β has the differential dZ = (½σ*² − α*) Z dt − σ* Z dB.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_bond_dynamics (h : M.IsRegular) (hT : T ≤ H) :\n    (∀ᵐ ω ∂μ, ∀ t ≤ T, M.bond t T ω = M.bond 0 T ω\n      + (∫ s in Ioc 0 t, M.bond s T ω\n          * (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) ∂timeMeasure)\n      + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_bondVol hT) t ω) ∧\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, M.discountedBond t T ω = M.discountedBond 0 T ω\n      + (∫ s in Ioc 0 t, M.discountedBond s T ω\n          * (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) ∂timeMeasure)\n      + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_discountedBondVol hT) t ω :=\n  ⟨HJM.HJMModel.IsRegular.bond_dynamics h hT,\n    HJM.HJMModel.IsRegular.discountedBond_dynamics h hT⟩\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.HJM\nopen MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hjm_bond_dynamics (h : M.IsRegular) (hT : T ≤ H) :\n    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T\n        (fun t ω ↦ M.bond t T ω)\n        (fun s ω ↦ (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) * M.bond s T ω)\n        (fun _ s ω ↦ -M.starVol s T ω * M.bond s T ω) ∧\n      HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T M.bankAccount\n        (fun s ω ↦ M.shortRate s ω * M.bankAccount s ω) (fun _ _ _ ↦ 0) ∧\n      HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T\n        (fun t ω ↦ M.discountedBond t T ω)\n        (fun s ω ↦ (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) * M.discountedBond s T ω)\n        fun _ s ω ↦ -M.starVol s T ω * M.discountedBond s T ω :=\n  ⟨HJM.HJMModel.IsRegular.hasItoDifferential_bond h hT,\n    HJM.HJMModel.IsRegular.hasItoDifferential_bankAccount h T,\n    HJM.HJMModel.IsRegular.hasItoDifferential_discountedBond h hT⟩\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, §3",
@@ -2593,7 +2593,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "One Brownian motion; regularity of the model is a hypothesis."
+        "formalization_scope": "One Brownian motion, with the filtration it generates and the null sets; regularity of the model is a hypothesis. Each differential is an equation at all t ≤ T at once, almost surely."
       }
     },
     {
@@ -2644,7 +2644,7 @@
       "description": "In the Ho-Lee HJM model with constant volatility, buying the T-bond with its initial price borrowed from the bank account is self-financing, and for t up to T its discounted value has mean zero and variance p^2 (exp(sigma^2 times the integral of (T-s)^2 up to t) - 1), where p is the initial bond price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoFormulaAdapted MathFinLib.AdaptedDrift MathFinLib.ContinuousMarket\n  MathFinLib.ItoIntegralProcessGeneral MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ t, Measurable (B t)} {H : ℝ≥0}\n  {M : HJMModel μ hB hBm H} {T : ℝ≥0}\n\ntheorem verify_hoLee_bond_financed (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T : ℝ≥0} (hT : T ≤ H) :\n    let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀\n    let M := h.bondMarket T\n    let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)\n    let V := portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p)\n    letI : IsProbabilityMeasure M.P := ‹IsProbabilityMeasure μ›\n    IsSelfFinancing (h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT))\n        (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧\n      ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧\n        Var[fun ω ↦ V t ω / M.numeraire t ω; μ]\n          = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) :=\n  hoLee_bond_financed hB hBm hBc H σ f₀ hf₀ hT\n"
+        "lean": "import MathFinLib.Models.Rates.HJMTrading\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib MathFinLib.HJM MathFinLib.ContinuousMarket\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily isBrownianFamily_natFiltration)\nopen scoped NNReal\n\ntheorem verify_hoLee_bond_financed {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (H : ℝ≥0) (σ : ℝ)\n    (f₀ : ℝ≥0 → ℝ) (hf₀ : Continuous f₀) {T : ℝ≥0} (hT : T ≤ H) :\n    let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀\n    let M := h.bondMarket T\n    let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)\n    let V := portfolioValue M (fun _ _ _ ↦ 1) (fun _ _ ↦ -p)\n    IsSelfFinancing M (IsBrownianFamily.nullAugmentation (isBrownianFamily_natFiltration hB hBm)) T\n        (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) ∧\n      ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧\n        Var[fun ω ↦ V t ω / M.numeraire t ω; μ]\n          = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) :=\n  hoLee_bond_financed hB hBm hBc H σ f₀ hf₀ hT\n"
       },
       "metadata": {
         "reference": "HeathJarrowMorton1992, Ho-Lee example",

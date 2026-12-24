@@ -114,7 +114,7 @@ def plain(text: str | None) -> str:
 
 
 # A letter that is not the end of a word, followed by sub- and superscripts: `f_xx`, `S₀`, `e^{-rt}`,
-# `F^B_T`. A longer word such as `pathAssets_solves_sde` is a Lean name and is left alone.
+# `F^B_T`. A longer word such as `pathAssets_strong_solution` is a Lean name and is left alone.
 _ARG = r"(?:\{(?:[^{}]|\{[^{}]*\})*\}|\((?:[^()]|\([^()]*\))*\)|[^\W_]{1,3}(?![^\W_]))"
 _SCRIPT = re.compile(r"(?<![A-Za-z_])([^\W\d_]|[)\]∫Σ])((?:[_^]" + _ARG + r")+)")
 _PART = re.compile(r"([_^])(" + _ARG + ")")

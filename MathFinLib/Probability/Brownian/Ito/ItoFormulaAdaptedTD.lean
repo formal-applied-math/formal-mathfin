@@ -100,34 +100,6 @@ open scoped NNReal ENNReal
 
 /-! ### Along one path -/
 
-/-- **The time-dependent Taylor remainder under oscillation bounds.** If `f_t` stays within `η`
-of `f_t(t₀, x)` on `[t₀, t₁] × {y}`, and `f_xx(t₀, ·)` stays within `η` of `f_xx(t₀, x)` between
-`x` and `y`, the remainder of `discrete_ito_formula_2d` is at most `η |t₁ − t₀| + η (y − x)²`:
-the time increment at frozen space `y` by the mean value inequality, and the space remainder of
-the `t₀`-section by `abs_discreteTaylorRemainder_le_of_abs_sub_le`. -/
-theorem abs_discreteTaylorRemainder2D_le_of_osc {f f_t f_x f_xx : ℝ → ℝ → ℝ}
-    (hf_t : ∀ t x, HasDerivAt (fun s ↦ f s x) (f_t t x) t)
-    (hf_x : ∀ t x, HasDerivAt (fun u ↦ f t u) (f_x t x) x)
-    (hf_xx : ∀ t x, HasDerivAt (fun u ↦ f_x t u) (f_xx t x) x) {t₀ t₁ x y η : ℝ}
-    (hηt : ∀ s ∈ uIcc t₀ t₁, |f_t s y - f_t t₀ x| ≤ η)
-    (hηx : ∀ u ∈ uIcc x y, |f_xx t₀ u - f_xx t₀ x| ≤ η) :
-    |discreteTaylorRemainder2D f f_t f_x f_xx t₀ t₁ x y|
-      ≤ η * |t₁ - t₀| + η * (y - x) ^ 2 := by
-  have hsplit : discreteTaylorRemainder2D f f_t f_x f_xx t₀ t₁ x y
-      = (f t₁ y - f_t t₀ x * t₁ - (f t₀ y - f_t t₀ x * t₀))
-        + discreteTaylorRemainder (fun u ↦ f t₀ u) (fun u ↦ f_x t₀ u) (fun u ↦ f_xx t₀ u) x y := by
-    unfold discreteTaylorRemainder2D discreteTaylorRemainder
-    ring
-  have hd (s : ℝ) : HasDerivAt (fun r ↦ f r y - f_t t₀ x * r) (f_t s y - f_t t₀ x) s :=
-    ((hf_t s y).sub ((hasDerivAt_id s).const_mul (f_t t₀ x))).congr_deriv (by simp)
-  have h1 := (convex_uIcc t₀ t₁).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun s _ ↦ (hd s).hasDerivWithinAt) (fun s hs ↦ (Real.norm_eq_abs _).trans_le (hηt s hs))
-    left_mem_uIcc right_mem_uIcc
-  rw [Real.norm_eq_abs, Real.norm_eq_abs] at h1
-  rw [hsplit]
-  exact (abs_add_le _ _).trans (add_le_add h1
-    (abs_discreteTaylorRemainder_le_of_abs_sub_le (fun u ↦ hf_x t₀ u) (fun u ↦ hf_xx t₀ u) hηx))
-
 /-- **The time-dependent Taylor remainders vanish along a continuous path with bounded
 squared-increment sums**, for `f_t` and `f_xx` jointly continuous. On the compact
 `[0, T] × [−R, R]` holding the path they are uniformly continuous, so once the mesh and the
@@ -173,8 +145,9 @@ theorem tendsto_sum_discreteTaylorRemainder2D (T : ℝ≥0) {f f_t f_x f_xx : �
       NNReal.coe_le_coe.2 (unifPart_mono T (ν i) (Nat.le_succ k))
     have hdt : ((unifPart T (ν i) (k + 1) : ℝ) - unifPart T (ν i) k) = (T : ℝ) / (ν i) := by
       rw [unifPart_succ_sub]
-    refine (abs_discreteTaylorRemainder2D_le_of_osc hf_t hf_x hf_xx (fun s hs ↦ ?_)
-      (fun u hu ↦ ?_)).trans_eq (by rw [abs_of_nonneg (sub_nonneg.2 hle)])
+    refine (abs_discreteTaylorRemainder2D_le_of_osc (fun s _ ↦ hf_t s _)
+      (fun u _ ↦ hf_x _ u) (fun u _ ↦ hf_xx _ u) (fun s hs ↦ ?_) (fun u hu ↦ ?_)).trans_eq
+        (by rw [abs_of_nonneg (sub_nonneg.2 hle)])
     · rw [uIcc_of_le hle] at hs
       have h := hft (s, x (unifPart T (ν i) (k + 1)))
         ⟨⟨(unifPart T (ν i) k).2.trans hs.1,
