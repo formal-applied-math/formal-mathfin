@@ -555,6 +555,7 @@ noncomputable def jyPathIndex (n r X : ℝ≥0 → Ω → ℝ) (I σ : ℝ) (t :
     Real.exp (∫ s in Set.Ioc 0 t, n s ω ∂timeMeasure) /
     Real.exp (∫ s in Set.Ioc 0 t, r s ω ∂timeMeasure)
 
+omit [IsProbabilityMeasure P] in
 /-- Simultaneous nominal-measure integral equations on a common filtered space.
 The index equation is in logarithmic form. The drivers may be correlated.
 The real forcing includes the correction identified by `jyRealRate_drift`. The noise of each
