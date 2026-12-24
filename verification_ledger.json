@@ -4889,6 +4889,13 @@
       "input_hash": "a12acbff28b9e5c2a61793df2c939a8fe22f9cbfa29f495a3271cccd06cd485b",
       "verified_at_commit": "751cc83"
     },
+    "mf-fx-premium-included-delta": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "507f2a747c162efb22227b8a3adcfc8489708d489377bb045166db46762023ac",
+      "verified_at_commit": "47457a227"
+    },
     "mf-fx-smile-quotes": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-24",
