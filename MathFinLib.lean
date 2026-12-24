@@ -532,6 +532,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
