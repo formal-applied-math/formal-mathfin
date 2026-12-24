@@ -832,7 +832,7 @@ theorem HasItoDifferential.lintegral_drift_ne_top_of_nonneg
     have h1 : driftPath (fun s ω ↦ -1 * a s ω) (min s T) ω = -1 * driftPath a (min s T) ω :=
       integral_const_mul _ _
     linear_combination -(h s) - h1
-  have hsup : Supermartingale M (nullAugmentation ℱ μ) μ := by
+  have hsup : Supermartingale M (ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
     refine supermartingale_of_isLocalMartingale_of_integrable_le hM hMa
       ((integrable_const (0 : ℝ)).congr (ae_of_all _ fun ω ↦ (hM0 ω).symm)) fun _ ↦
         ⟨fun ω ↦ -(2 * (runningSup (fun s ↦ X s ω) T).toReal),
