@@ -348,6 +348,9 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
 
 -- The verification theorem for the Hamilton–Jacobi–Bellman equation of a controlled diffusion
 public import MathFinLib.Probability.Brownian.SDE.HJBVerification
+-- backward stochastic differential equations
+public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
+public import MathFinLib.Probability.Brownian.SDE.BackwardEquation
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
