@@ -709,7 +709,8 @@ theorem isSigmaMartingale_iff_forall_stoppedProcess {τ : ℕ → Ω → WithTop
   · filter_upwards [hτ.tendsto_top] with ω hω t ht
     obtain ⟨n, hn⟩ := (hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))).exists
     exact ⟨n, by simp [cutIoc_of_le ht hn.le]⟩
-  · have e : (support (cutIoc (τ n) (1 : ℝ≥0 × Ω → ℝ))).indicator 1 = cutIoc (τ n) 1 := by
+  · have e : (support (cutIoc (τ n) (1 : ℝ≥0 × Ω → ℝ))).indicator (1 : ℝ≥0 × Ω → ℝ)
+        = cutIoc (τ n) 1 := by
       rw [cutIoc, support_indicator, support_one, inter_univ]
     rw [e]
     refine (h n).congr_ae (hI.adapted _ (hDm n) (hDb n)) (hI.cadlag _ (hDm n) (hDb n)) ?_
