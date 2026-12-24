@@ -1431,7 +1431,7 @@
   "For the cost-of-carry forward $F(T) = Se^{(r-\\delta)T}$ with $S > 0$ — the\n  library's `fxForward`, the convenience yield $\\delta$ in the foreign-rate slot — the forward\n  is above the spot exactly when $\\delta < r$ (contango) and below it exactly when\n  $r < \\delta$ (backwardation, `fxForward_backwardation_iff`), the maturity curve is strictly\n  increasing exactly when $r > \\delta$ (`fxForward_strictMono_iff`), and the spot-minus-forward\n  basis $S - F(T)$ vanishes at $T = 0$ and tends to $0$ as $T \\to 0^+$\n  (`fxForward_basis_tendsto_zero`). The curve is the deterministic-rate forward; futures agree\n  with it only under deterministic rates (`thm:futures-forward-convexity` is the gap).",
   "name": "MathFinLib.fxForward_contango_iff",
   "module": "MathFinLib.Models.Forwards.ContangoBackwardation",
-  "line": 138,
+  "line": 139,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:futures-basis-convergence",

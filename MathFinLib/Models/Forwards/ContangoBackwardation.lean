@@ -37,8 +37,9 @@ induces, for `S > 0`:
 * **The consumption-asset bound**: without short selling, no-arbitrage enforces only the upper
   bound. In the state-price frame, if the holding claim (the terminal spot shrunk by a
   continuous storage proportion `u`) is worth at most the spot, every zero-value forward
-  strike satisfies `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}` (Hull eqs. 5.11–5.12, the
-  proportion and present-value forms).
+  strike satisfies `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}`; with the storage cost at
+  present value `U` the bound is `(S₀ + U)e^{rT}` (the consumption-asset forms of Hull
+  eqs. 5.11–5.12).
 * **Futures prices and expected future spot prices** (Hull eq. 5.20): an asset whose expected
   return is `k` — expected terminal spot `S₀e^{kT}` — has `fxForward S₀ r (r − k) T = E[S_T]`,
   so the no-income forward sits below, above or at the expected spot exactly as `k` is above,
@@ -98,8 +99,8 @@ The other results state facts about the existing `fxForward`.
   (eqs. 5.11–5.12, 5.19–5.20); ch. 18; ch. 35 §35.7
 * [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
   slides*][HullOFOD11eSlides], ch. 3 slides 5–7, ch. 5 slides 22–25: the printed forms above
-  are read from these text runs (the slide equations are images; the case table and the hedge
-  identities are text)
+  are read from these text runs, the `≤` signs, the case table and the hedge identities
+  included; the exponential form of eq. 5.20 (slide 24) is an equation image
 * [R. Gallati, *Class 23: Commodities*][GallatiOCW15433Commodities], MIT OCW 15.433
   Investments (Spring 2003), slides 4–10
 * [N. Kaldor, *Speculation and economic stability*][Kaldor1939]
@@ -277,10 +278,9 @@ theorem consumptionForwardBound {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
         ring_nf
     _ ≤ fxForward S₀ r (-u) T := mul_le_mul_of_nonneg_right hhold (Real.exp_pos _).le
 
-/-- **The consumption-asset bound, storage cost at present value** (Hull eq. 5.12, the
-alternative to eq. 5.11's proportion form): with the storage cost carried as its present
-value `U` — the delivery-date
-amount is `U e^{rT}` — the same one-sided holding hypothesis gives
+/-- **The consumption-asset bound, storage cost at present value** (the alternative form in
+Hull eqs. 5.11–5.12): with the storage cost carried as its present value `U` — the
+delivery-date amount is `U e^{rT}` — the same one-sided holding hypothesis gives
 `F ≤ (S₀ + U) e^{rT} = fxForward (S₀ + U) r 0 T`. -/
 theorem consumptionForwardBound_additive {ι : Type*} (s : Finset ι) (q S : ι → ℝ)
     (S₀ U r T F : ℝ) (h_bond : ∑ i ∈ s, q i = Real.exp (-(r * T)))

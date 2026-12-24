@@ -507,10 +507,8 @@ net receipt and a long hedger's net payment equal the locked-in forward plus the
 `fxForward S_t r δ (T−t)`. Corpus counts: 1495 → 1496 entries (1456 → 1457 full). Not proved:
 the derivation of the expected return `k` from a model (it enters as the hypothesis
 `E[S_T] = S₀e^{kT}`), the futures–forward convexity adjustment, and Hull eq. 5.20's exponential
-printed form itself — the identity is derived from the hypothesis by algebra, and the slide's
-case table is the source-checked form, the eq. 5.11–5.12 relation signs being equation images
-in the slide text runs (direction corroborated by MIT OCW 15.433 Class 23's short-sale
-discussion).
+printed form itself, which is an equation image on the slide — the identity is derived from the
+hypothesis by algebra, and the slides' case table is the source-checked form.
 
 ### The noncentral chi-squared law (2026-12-24)
 

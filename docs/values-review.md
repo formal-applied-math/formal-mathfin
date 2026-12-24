@@ -146,8 +146,8 @@ This review covers one entry, `mf-cost-of-carry-remainders`, and the eight theor
 
 - **Prose against statement.** The description, the scope and the docstrings were read against the
   eight statements, and claim no more. The expected return `k` is a hypothesis on `E[S_T]`, and the
-  entry says that no model derives it. The relation signs of Hull's eqs. 5.11–5.12 and the
-  exponential form of eq. 5.20 are images in the slides, and the entry says so.
+  entry says that no model derives it. The exponential form of Hull's eq. 5.20 is an image in the
+  slides, and the entry says so; the two bounds of eqs. 5.11–5.12 are printed there as text.
 - **First principles.** The consumption-asset bound assumes only that holding the commodity to
   delivery is worth at most the spot. Changing any one of its hypotheses breaks the proof.
 - **Library coherence.** The two bounds repeated the step that a zero-value forward has strike
