@@ -51,7 +51,6 @@ MSC 91G20, MSC 60H05, JEL G13
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
 open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
