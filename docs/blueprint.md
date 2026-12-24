@@ -3687,7 +3687,7 @@ graph TD
   cramerLundbergClaims --> exactRuinProbability
   pathSignature --> expectedSignatureMomentProblem
   brownianSignature --> expectedSignatureMomentProblem
-  entropyProjection --> exponentialEntropyDuality
+  node_def_entropyProjection --> exponentialEntropyDuality
   csiszarInequality --> exponentialEntropyDuality
   continuousNflvr --> exponentialEntropyDuality
   stochasticIntegralGeneral --> exponentialEntropyDuality
