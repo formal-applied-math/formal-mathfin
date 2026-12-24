@@ -2833,6 +2833,33 @@ positive spot `S₀ − PV` has expected terminal value `(S₀ − PV) e^{rT}`, 
 forward (`escrowedTerminal_forward_eq_dividendAdjusted`). The piecewise-lognormal stock
 with jumps at dividend dates is outside the scope of this calculation.
 
+### ARCH(m), the GARCH likelihood, the EWMA covariance matrix and the volatility bias (2026-12-25)
+
+Two `full` entries.
+
+`mf-arch-likelihood-ewma-covariance` in `benchmarks/quantitative_risk_management.json`, module
+`MathFinLib/Risk/VolatilityForecasting/GarchEwma.lean`: the Gaussian value-at-risk one day ahead
+under ARCH(m) (`archVar_valueAtRisk`); the exponential of the GARCH(1,1) log-likelihood as the
+product of the conditional Gaussian densities when every `σ²ₖ` in the window is positive
+(`exp_garchLogLik`); the portfolio variance under the
+EWMA covariance matrix as the scalar EWMA of the squared portfolio returns
+(`dotProduct_ewmaCov_mulVec`; a variance for `λ ∈ [0, 1]` and positive semidefinite `Σ₀`, otherwise
+it need not be nonnegative); positive semidefiniteness of that matrix with one weight
+`λ ∈ [0, 1]` and positive semidefinite `Σ₀` and updates (`posSemidef_ewmaCov`), and a two-asset
+example where a separate weight for each entry loses it
+(`exists_entrywise_ewma_not_posSemidef`). Not proved: a law of the return process with this
+likelihood, maximum-likelihood estimation, variance targeting.
+
+`mf-volatility-estimator-bias` in `benchmarks/portfolio_and_performance.json`, module
+`MathFinLib/Probability/Laws/Estimation.lean`: the mean
+`σ·√(2/n)·Γ((n+1)/2)/Γ(n/2)` of the volatility estimated from `n` independent `N(0, σ²)` returns
+(`integral_sqrt_mean_sq_gaussianReal`) and its mean squared error
+(`integral_sqrt_mean_sq_sub_sq_gaussianReal`). The sum of squares is chi-squared by
+`hasLaw_sum_sq_noncentralChiSquaredMeasure` at noncentrality zero. The application
+`VolatilitySampleBias` corrects a volatility estimated from four daily returns.
+
+Sources: Hull ch. 23, eq. 23.5 and table 23.1; Bagaria ch. 21, eq. (21.3).
+
 ### GARCH(1,1) and EWMA variance recursions (2026-12-11)
 
 One `full` entry in `benchmarks/quantitative_risk_management.json`,

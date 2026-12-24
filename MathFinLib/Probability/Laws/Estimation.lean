@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Gaussian.GaussianMoments
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
+public import MathFinLib.Probability.Laws.NoncentralChiSquared
 public import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 public import Mathlib.Probability.Independence.Integration
 
@@ -30,7 +31,10 @@ Zhang, Mykland and Aït-Sahalia). The square-root estimator of a nondegenerate v
 is biased low, `E[σ̂] < σ` (`sqrtBias_oneSided`, with the one-sample Gaussian instance
 `sqrtBias_absGaussianSample`). For one Gaussian sample the bias is exact:
 `E|Z| = √(2v/π)` for `Z ∼ N(0, v)` (`integral_abs_gaussianReal`), read off the truncated first
-moment of the standard normal in `Probability/Gaussian/GaussianPartialMoments.lean`. The endpoint
+moment of the standard normal in `Probability/Gaussian/GaussianPartialMoments.lean`. For `n`
+independent `N(0, v)` increments the sum of squares over `v` is chi-squared
+(`hasLaw_sum_sq_div_gammaMeasure`), and the bias is the factor `√(2/n)·Γ((n+1)/2)/Γ(n/2)`
+(`integral_sqrt_mean_sq_gaussianReal`). The endpoint
 drift estimator `(X_T − X_0)/T` of `X_t = μt + σB_t` has law `N(μ, σ²/T)`, so its standard error
 `σ/√T` does not depend on the sampling frequency (`drift_se_endpoint_hasLaw`,
 `drift_se_endpoint_var`).
@@ -39,9 +43,9 @@ drift estimator `(X_T − X_0)/T` of `X_t = μt + σB_t` has law `N(μ, σ²/T)`
 
 Not proved here: the sequential-test delay `ln(1/α)/D` itself (only `D` is formalised); the
 identification of the stated `∫ llr` with Mathlib's `InformationTheory.klDiv` (it needs absolute
-continuity and integrability of `llr`, `InformationTheory.toReal_klDiv`); the exact constant
-`√(2/n)·Γ((n+1)/2)/Γ(n/2)` of the square-root bias for `n ≥ 2` (the `n = 1` value is
-`integral_abs_gaussianReal`); and noise-robust estimators such as two-scale realised variance.
+continuity and integrability of `llr`, `InformationTheory.toReal_klDiv`); the large-`n`
+expansion `1 − 1/(4n)` of the square-root bias factor; and noise-robust estimators such as
+two-scale realised variance.
 The drift statements here take a single `B_T ∼ N(0, T)` and the endpoint estimator
 `(μT + σB_T)/T` as given, so `n` does not appear in them; that the `n`-sample estimator of a
 pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpoint form is
@@ -60,6 +64,12 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
   `σ > 0`, `E[√Y] < σ`.
 * `sqrtBias_absGaussianSample`, `integral_abs_gaussianReal`: for `Z ∼ N(0, v)` with `v ≠ 0`,
   `E|Z| < √v`; and `E|Z| = √(2v/π)`.
+* `integral_rpow_gammaMeasure`: `E[S ^ q] = Γ(a + q)/(Γ(a) r ^ q)` for the gamma law of shape `a`
+  and rate `r`, for `q > -a`.
+* `hasLaw_sum_sq_div_gammaMeasure`: for `n` independent `N(0, v)` variables with `v ≠ 0`,
+  `(∑ᵢ Xᵢ²)/v` is chi-squared with `n` degrees of freedom.
+* `integral_sqrt_mean_sq_gaussianReal`, `integral_sqrt_mean_sq_sub_sq_gaussianReal`: the mean of
+  the volatility estimator `√((∑ᵢ Xᵢ²)/n)`, and its mean squared error about `√v`.
 * `drift_se_endpoint_hasLaw`, `drift_se_endpoint_var`: for `X_t = μt + σB_t` with `B_T ∼ N(0, T)`,
   the endpoint estimator `(X_T − X_0)/T` has law `N(μ, σ²/T)` and variance `σ²/T`.
 
@@ -71,11 +81,12 @@ pre-Brownian motion with drift, on an equally spaced grid, reduces to this endpo
 * [A. Wald, *Sequential Analysis*][Wald1947].
 * [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions,
   Vol.~1*][JohnsonKotzBalakrishnan1994], ch. 13
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 21, eq. (21.3)
 
 ## Tags
 
 Kullback–Leibler divergence, realised volatility, microstructure noise, variance ratio,
-estimator bias, MSC 62F10, MSC 62P05, JEL C58
+estimator bias, chi-squared, gamma moments, MSC 62F10, MSC 62P05, JEL C58
 -/
 
 @[expose] public section
@@ -359,8 +370,8 @@ whose square root is the volatility estimator `σ̂ = √Y`), then `E[√Y] < σ
 square-root estimator of a nondegenerate volatility is **biased low**. Strictness comes
 from the tangent-line identity at `σ²`: `√y = (y + σ²)/(2σ) − (√y − σ)²/(2σ)`, whose
 remainder is strictly positive on `{Y ≠ σ²}`, a set of positive measure by nondegeneracy.
-The exact Gaussian constant `√(2/n)·Γ((n+1)/2)/Γ(n/2)` of the bias is not formalized here
-for `n ≥ 2`; for `n = 1` it is `integral_abs_gaussianReal`. -/
+For `n` independent Gaussian increments the exact factor `√(2/n)·Γ((n+1)/2)/Γ(n/2)` of the
+mean is `integral_sqrt_mean_sq_gaussianReal`. -/
 theorem sqrtBias_oneSided {Y : α → ℝ} (hYnn : ∀ ω, 0 ≤ Y ω)
     {sigma : ℝ} (hsig : 0 < sigma) (hint : Integrable Y μ)
     (hmean : ∫ ω, Y ω ∂μ = sigma * sigma) (hnd : μ {ω | Y ω ≠ sigma * sigma} ≠ 0) :
@@ -526,6 +537,126 @@ theorem integral_abs_gaussianReal (v : ℝ≥0) :
   ring
 
 end SqrtBias
+
+/-! ## The square-root bias at every sample size -/
+
+section SqrtBiasExact
+
+/-- **Moments of the gamma law**: for shape `a > 0`, rate `r > 0` and `q > -a`,
+`E[S ^ q] = Γ(a + q) / (Γ(a) r ^ q)`. The density vanishes on the negative half line, and on the
+positive one the moment is the Gamma integral at shape `a + q`. -/
+theorem integral_rpow_gammaMeasure {a q r : ℝ} (ha : 0 < a) (hr : 0 < r) (hq : -a < q) :
+    ∫ x, x ^ q ∂(gammaMeasure a r) = Gamma (a + q) / (Gamma a * r ^ q) := by
+  have hset : ∫ x, x ^ q ∂(gammaMeasure a r)
+      = ∫ x in Set.Ioi 0, r ^ a / Gamma a * (x ^ (a + q - 1) * exp (-(r * x))) := by
+    have hdens : Measurable (gammaPDF a r) := (measurable_gammaPDFReal a r).ennreal_ofReal
+    rw [gammaMeasure, integral_withDensity_eq_integral_toReal_smul hdens
+        (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
+      ← integral_Ici_eq_integral_Ioi, ← setIntegral_eq_integral_of_forall_compl_eq_zero
+        (s := Set.Ici 0) fun x hx ↦ by simp [gammaPDF_of_neg (not_le.1 hx)],
+      integral_Ici_eq_integral_Ioi, integral_Ici_eq_integral_Ioi]
+    refine setIntegral_congr_fun measurableSet_Ioi fun x (hx : 0 < x) ↦ ?_
+    simp only [gammaPDF_of_nonneg hx.le, smul_eq_mul]
+    rw [ENNReal.toReal_ofReal (by have := Gamma_pos_of_pos ha; positivity),
+      show a + q - 1 = a - 1 + q by ring, rpow_add hx]
+    ring
+  rw [hset, integral_const_mul, integral_rpow_mul_exp_neg_mul_Ioi (by linarith) hr,
+    one_div, inv_rpow hr.le, rpow_add hr]
+  have := (Gamma_pos_of_pos ha).ne'
+  have := (rpow_pos_of_pos hr a).ne'
+  field_simp
+
+variable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [Fintype ι] {X : ι → Ω → ℝ}
+  {v : ℝ≥0}
+
+/-- The sum of the squares of `n` independent `N(0, v)` variables, divided by `v`, is, for
+`v ≠ 0`, chi-squared with `n` degrees of freedom: the gamma law of shape `n/2` and rate `1/2`. -/
+theorem hasLaw_sum_sq_div_gammaMeasure [Nonempty ι] (hv : v ≠ 0)
+    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :
+    HasLaw (fun ω ↦ (∑ i, X i ω ^ 2) / v) (gammaMeasure (Fintype.card ι / 2) (1 / 2)) P := by
+  have hv' : (0 : ℝ) < v := by exact_mod_cast pos_iff_ne_zero.2 hv
+  have hunit (i : ι) : HasLaw (fun ω ↦ (√v)⁻¹ * X i ω) (gaussianReal 0 1) P := by
+    convert gaussianReal_const_mul (hX i) (√v)⁻¹ using 2
+    · rw [mul_zero]
+    · ext
+      simp [inv_pow, sq_sqrt hv'.le, hv'.ne']
+  have h := hasLaw_sum_sq_noncentralChiSquaredMeasure hunit
+    (hind.comp (fun _ x ↦ (√v)⁻¹ * x) fun _ ↦ by fun_prop)
+  simp only [mul_pow, inv_pow, sq_sqrt hv'.le, ← Finset.mul_sum, ne_eq, OfNat.ofNat_ne_zero,
+    not_false_eq_true, zero_pow, Finset.sum_const_zero, toNNReal_zero,
+    noncentralChiSquaredMeasure_zero] at h
+  simpa only [div_eq_inv_mul] using h
+
+/-- **The square-root bias at every sample size.** For `n` independent `N(0, v)` increments the
+volatility estimator `σ̂ = √((X₁² + ⋯ + Xₙ²)/n)` has mean `σ·√(2/n)·Γ((n+1)/2)/Γ(n/2)`, where
+`σ = √v`. The factor does not depend on `σ`, so dividing by it removes the bias. -/
+theorem integral_sqrt_mean_sq_gaussianReal [Nonempty ι]
+    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :
+    ∫ ω, √((∑ i, X i ω ^ 2) / Fintype.card ι) ∂P
+      = √v * (√(2 / Fintype.card ι)
+          * (Gamma ((Fintype.card ι + 1) / 2) / Gamma (Fintype.card ι / 2))) := by
+  rcases eq_or_ne v 0 with rfl | hv
+  · have h0 : ∀ᵐ ω ∂P, ∀ i, X i ω = 0 := ae_all_iff.2 fun i ↦ by
+      have h := hX i
+      rw [gaussianReal_zero_var] at h
+      exact h.ae_eq_of_dirac
+    rw [integral_congr_ae (g := 0) (h0.mono fun ω hω ↦ by simp [hω])]
+    simp
+  have hn : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
+  have hv' : (0 : ℝ) < v := by exact_mod_cast pos_iff_ne_zero.2 hv
+  have hsplit (ω : Ω) : √((∑ i, X i ω ^ 2) / Fintype.card ι)
+      = √(v / Fintype.card ι) * ((∑ i, X i ω ^ 2) / v) ^ (1 / 2 : ℝ) := by
+    rw [← sqrt_eq_rpow, ← sqrt_mul (by positivity)]
+    congr 1
+    field_simp
+  simp_rw [hsplit]
+  have hlaw := (hasLaw_sum_sq_div_gammaMeasure hv hX hind).integral_comp
+    (f := fun x ↦ x ^ (1 / 2 : ℝ)) (by fun_prop)
+  simp only [Function.comp_def] at hlaw
+  rw [integral_const_mul, hlaw,
+    integral_rpow_gammaMeasure (by positivity) (by norm_num) (by linarith), ← add_div,
+    ← sqrt_eq_rpow, sqrt_div hv'.le, sqrt_div zero_le_two, sqrt_div zero_le_one, sqrt_one]
+  have := (Gamma_pos_of_pos (half_pos hn)).ne'
+  field_simp
+
+/-- **The mean squared error of the volatility estimator.** The mean of `σ̂²` is `σ²`, so the
+mean squared error of `σ̂` about `σ = √v` is `2(σ² − σ·E[σ̂])`, that is
+`2σ²(1 − √(2/n)·Γ((n+1)/2)/Γ(n/2))`. -/
+theorem integral_sqrt_mean_sq_sub_sq_gaussianReal [Nonempty ι]
+    (hX : ∀ i, HasLaw (X i) (gaussianReal 0 v) P) (hind : iIndepFun X P) :
+    ∫ ω, (√((∑ i, X i ω ^ 2) / Fintype.card ι) - √v) ^ 2 ∂P
+      = 2 * v * (1 - √(2 / Fintype.card ι)
+          * (Gamma ((Fintype.card ι + 1) / 2) / Gamma (Fintype.card ι / 2))) := by
+  have := hind.isProbabilityMeasure
+  have hn : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have hsq (i : ι) : Integrable (fun ω ↦ X i ω ^ 2) P :=
+    ((hX i).memLp_comp (memLp_id_gaussianReal 2)).integrable_sq
+  have hmean : ∫ ω, (∑ i, X i ω ^ 2) / Fintype.card ι ∂P = v := by
+    have h (i : ι) : ∫ ω, X i ω ^ 2 ∂P = v :=
+      ((hX i).integral_comp (f := fun x ↦ x ^ 2) (by fun_prop)).trans
+        (integral_sq_gaussianReal v)
+    rw [integral_div, integral_finsetSum _ fun i _ ↦ hsq i]
+    simp [h, hn]
+  have hint : Integrable (fun ω ↦ (∑ i, X i ω ^ 2) / Fintype.card ι) P :=
+    (integrable_finsetSum _ fun i _ ↦ hsq i).div_const _
+  have hroot : Integrable (fun ω ↦ √((∑ i, X i ω ^ 2) / Fintype.card ι)) P :=
+    ((memLp_two_iff_integrable_sq hint.aemeasurable.sqrt.aestronglyMeasurable).2
+      (hint.congr (ae_of_all _ fun ω ↦ (sq_sqrt (by positivity)).symm))).integrable one_le_two
+  have hexpand (ω : Ω) : (√((∑ i, X i ω ^ 2) / Fintype.card ι) - √v) ^ 2
+      = (∑ i, X i ω ^ 2) / Fintype.card ι
+        - 2 * √v * √((∑ i, X i ω ^ 2) / Fintype.card ι) + v := by
+    rw [sub_sq, sq_sqrt (by positivity), sq_sqrt v.coe_nonneg]
+    ring
+  have hdiff : Integrable (fun ω ↦ (∑ i, X i ω ^ 2) / Fintype.card ι
+      - 2 * √v * √((∑ i, X i ω ^ 2) / Fintype.card ι)) P := hint.sub (hroot.const_mul _)
+  simp_rw [hexpand]
+  rw [integral_add hdiff (integrable_const _),
+    integral_sub hint (hroot.const_mul _), integral_const_mul, hmean,
+    integral_sqrt_mean_sq_gaussianReal hX hind, integral_const, probReal_univ, one_smul,
+    ← mul_assoc (2 * √v), mul_assoc 2, mul_self_sqrt v.coe_nonneg]
+  ring
+
+end SqrtBiasExact
 
 /-! ## The drift estimator sees only the endpoints -/
 

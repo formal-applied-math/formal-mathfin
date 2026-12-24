@@ -2090,6 +2090,36 @@
       }
     },
     {
+      "id": "mf-arch-likelihood-ewma-covariance",
+      "name": "ARCH(m) value-at-risk, the GARCH(1,1) likelihood and the EWMA covariance matrix",
+      "description": "Five facts on the variance recursions of volatility forecasting. (1) For a standard Gaussian loss X, the value-at-risk at level α of X scaled by the ARCH(m) volatility of day t+1 is √(ω + Σᵢ αᵢ r²ₜ₋ᵢ)·Φ⁻¹(α), the sum over i = 0, …, m−1. (2) For the GARCH(1,1) variances σ²ₖ computed from the squared returns up to day k−1, the exponential of the log-likelihood Σₖ (−½ ln(2πσ²ₖ) − r²ₖ/(2σ²ₖ)) of the returns r₁, …, rₙ is the product of the N(0, σ²ₖ) densities at rₖ, when every σ²ₖ in the window is positive. (3) The covariance recursion Σₜ₊₁ = λΣₜ + (1−λ)rₜrₜᵀ makes the quadratic form wᵀΣₜw of every portfolio w equal to the scalar EWMA recursion on the squared portfolio returns (w·rₜ)²; that form is a variance when λ is in [0, 1] and Σ₀ is positive semidefinite; otherwise it need not be nonnegative. (4) With one weight λ in [0, 1] and positive semidefinite inputs, every Σₜ is positive semidefinite. (5) With a separate weight in [0, 1] for each entry, one update of two positive semidefinite 2×2 matrices can fail to be positive semidefinite.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.VolatilityForecasting.GarchEwma\n\nopen MeasureTheory ProbabilityTheory Set Real Matrix\nopen MathFinLib MathFinLib.GarchEwma\n\n/-- The value-at-risk one day ahead under ARCH(m). -/\ntheorem arch_value_at_risk {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ}\n    (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : Var[X; P] = 1) {α : ℝ} (hα : α ∈ Ioo 0 1)\n    (r2 : ℕ → ℝ) (om : ℝ) (m : ℕ) (al : ℕ → ℝ) (v0 : ℝ) (t : ℕ) :\n    valueAtRisk (fun ω ↦ √(archVar r2 om m al v0 (t + 1)) * X ω) P α\n      = √(om + ∑ i ∈ Finset.range m, al i * r2 (t - i)) * PhiInv α :=\n  archVar_valueAtRisk hX hμ hVar hα r2 om m al v0 t\n\n/-- The GARCH(1,1) likelihood is the product of the conditional Gaussian densities. -/\ntheorem garch_likelihood (r : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ)\n    (hpos : ∀ k < n, 0 < garchVar (fun s ↦ r s ^ 2) om al be v0 (k + 1)) :\n    exp (garchLogLik r om al be v0 n)\n      = ∏ k ∈ Finset.range n, gaussianPDFReal 0\n          (garchVar (fun s ↦ r s ^ 2) om al be v0 (k + 1)).toNNReal (r (k + 1)) :=\n  exp_garchLogLik r om al be v0 n hpos\n\n/-- The portfolio variance under the EWMA covariance matrix. -/\ntheorem ewma_covariance_portfolio {ι : Type*} [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ) (lam : ℝ)\n    (S0 : Matrix ι ι ℝ) (t : ℕ) :\n    w ⬝ᵥ (ewmaCov (fun s ↦ vecMulVec (r s) (r s)) lam S0 t *ᵥ w)\n      = ewmaVar (fun s ↦ (w ⬝ᵥ r s) ^ 2) lam (w ⬝ᵥ (S0 *ᵥ w)) t :=\n  dotProduct_ewmaCov_mulVec w r lam S0 t\n\n/-- One weight for the whole matrix keeps it positive semidefinite. -/\ntheorem ewma_covariance_posSemidef {ι : Type*} {S : ℕ → Matrix ι ι ℝ} {lam : ℝ}\n    (hlam : lam ∈ Icc 0 1) {S0 : Matrix ι ι ℝ} (hS0 : S0.PosSemidef)\n    (hS : ∀ t, (S t).PosSemidef) (t : ℕ) : (ewmaCov S lam S0 t).PosSemidef :=\n  posSemidef_ewmaCov hlam hS0 hS t\n\n/-- A separate weight for each entry can break it. -/\ntheorem entrywise_ewma_not_posSemidef :\n    ∃ L S0 S : Matrix (Fin 2) (Fin 2) ℝ, L.IsSymm ∧ (∀ i j, L i j ∈ Icc 0 1) ∧\n      S0.PosSemidef ∧ S.PosSemidef ∧\n      ¬ (Matrix.of fun i j ↦ L i j * S0 i j + (1 - L i j) * S i j).PosSemidef :=\n  exists_entrywise_ewma_not_posSemidef\n"
+      },
+      "metadata": {
+        "chapter": 4,
+        "reference": "Hull (2021) ch. 23, eq. 23.5, table 23.1 and the section on correlations; Bollerslev (1986)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 23, eq. 23.5, table 23.1"
+          },
+          {
+            "key": "Bollerslev1986",
+            "locator": "Journal of Econometrics 31(3) (1986) 307–327"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The recursions are deterministic functions of supplied returns. In (1) the scaled loss is Gaussian given that number; the sum must be nonnegative for its root to be a volatility, and lags that reach before day 0 repeat the day-0 squared return. In (2) the product of densities is an identity of real numbers: no law of the return process is constructed, and maximising the likelihood, consistency and variance targeting are not covered. Hull's objective Σₖ (−ln σ²ₖ − r²ₖ/σ²ₖ) differs from twice the log-likelihood by the constant n ln 2π. (5) is an existence statement, proved by two perfectly correlated assets and weights 1/10 on the variances and 9/10 on the covariance. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; statements and proofs revised by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-rank-correlation-attainable",
       "name": "Attainable Correlations: the Correlation Triple, Kendall's Tau, and the Gaussian Coupling's Pearson Correlation",
       "description": "For a three-asset correlation matrix with |r13| and |r23| at most one, the variance quadratic form is nonnegative for every weight vector exactly when 1 - r12^2 - r13^2 - r23^2 + 2 r12 r13 r23 is nonnegative. This determinant condition is necessary for three square-integrable returns with that covariance matrix. For the Farlie-Gumbel-Morgenstern copula with |theta| <= 1, Kendall's tau equals 2 theta / 9. For X = exp(s1 Z1) and Y = exp(s2 Z2) with standard normal marginals Z1, Z2 and positive s1, s2, every coupling has Pearson correlation between (exp(-s1 s2) - 1)/D and (exp(s1 s2) - 1)/D, where D = sqrt((exp(s1^2) - 1)(exp(s2^2) - 1)). For the Gaussian coupling with r^2 <= 1 and nonzero s1, s2, the correlation equals (exp(r s1 s2) - 1)/D.",

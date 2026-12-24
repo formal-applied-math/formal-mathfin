@@ -130,6 +130,7 @@ public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
+public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Tour
 
 /-!
@@ -417,4 +418,7 @@ Each application states what the library supplies and what it does not.
   probability of a large loss.
 * `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
   moves the probability of another on the next day from 2.5% to 6.46%.
+
+* `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
+  reported as 18.8% on average; the correction, and the size of the error.
 -/

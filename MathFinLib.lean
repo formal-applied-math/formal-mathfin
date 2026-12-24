@@ -1505,8 +1505,9 @@ public import MathFinLib.Risk.ValueAtRisk
 public import MathFinLib.Risk.GaussianValueAtRisk
 public import MathFinLib.Risk.HedgedExpectedShortfall
 public import MathFinLib.Risk.HedgedRisk
--- Variance-forecasting recursions (EWMA, GARCH(1,1)): the deterministic recurrences, their
--- weight-decay and long-run closed forms, and the Gaussian value-at-risk at the recursion output
+-- Variance-forecasting recursions (EWMA, GARCH(1,1), ARCH(m)): the deterministic recurrences, their
+-- weight-decay and long-run closed forms, the Gaussian value-at-risk at the recursion output, the
+-- GARCH(1,1) likelihood and the EWMA covariance matrix
 public import MathFinLib.Risk.VolatilityForecasting.GarchEwma
 -- Expected negative exposure, potential future exposure (the VaR of V⁺) and netting
 -- subadditivity on the CVA expected-exposure substrate; collateralized exposure under a

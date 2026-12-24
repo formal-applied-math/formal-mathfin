@@ -7125,6 +7125,43 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.GarchEwma.garchForecast_valueAtRisk_tendsto
 
+/-! ### ARCH(m), the GARCH likelihood, the EWMA covariance and the volatility bias (2026-12-25) -/
+
+/-- info: 'MathFinLib.GarchEwma.archVar_valueAtRisk' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.archVar_valueAtRisk
+
+/-- info: 'MathFinLib.GarchEwma.exp_garchLogLik' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.exp_garchLogLik
+
+/-- info: 'MathFinLib.GarchEwma.dotProduct_ewmaCov_mulVec' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.dotProduct_ewmaCov_mulVec
+
+/-- info: 'MathFinLib.GarchEwma.posSemidef_ewmaCov' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.posSemidef_ewmaCov
+
+/-- info: 'MathFinLib.GarchEwma.exists_entrywise_ewma_not_posSemidef' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.GarchEwma.exists_entrywise_ewma_not_posSemidef
+
+/-- info: 'MathFinLib.integral_sqrt_mean_sq_gaussianReal' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sqrt_mean_sq_gaussianReal
+
+/-- info: 'MathFinLib.integral_sqrt_mean_sq_sub_sq_gaussianReal' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_sqrt_mean_sq_sub_sq_gaussianReal
+
 /-- info: 'MathFinLib.DCF.discountDenom' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
