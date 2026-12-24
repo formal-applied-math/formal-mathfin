@@ -5,7 +5,6 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Choice.Portfolio.MarkowitzNAsset
 public import MathFinLib.Risk.GaussianValueAtRisk
 public import Mathlib.Analysis.Matrix.PosDef
 
