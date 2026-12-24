@@ -1713,17 +1713,26 @@
           "locator": "Theorem A, Corollary 1.1, Theorem B, Open problem 10.4",
           "role": "partial_result",
           "finding": "Claims that the uniform law on a centrally symmetric convex body of R^d (d >= 2) is n-CM for every n >= 4, conditionally on an unrefereed theorem of Lin, Liu and Xiong for d >= 5, and 3-CM for d in {3, 4} (computer-assisted); with the planar preprint this would settle the problem for centrally symmetric bodies. Not checked here."
+        },
+        {
+          "id": "shmalo-2026-linear",
+          "title": "Shmalo, A linear bound for complete mixability of convex bodies (Zenodo preprint, unrefereed)",
+          "url": "https://doi.org/10.5281/zenodo.25308811",
+          "date": "2026-12-17",
+          "locator": "Abstract",
+          "role": "partial_result",
+          "finding": "Claims that there is an absolute constant C such that the uniform law on every convex body of R^d is n-CM for every n >= C d. The conjecture asks for n >= d + 1. Not checked here."
         }
       ],
       "review": {
-        "checked_at": "2026-12-13",
+        "checked_at": "2026-12-24",
         "evidence_type": "explicit_open_statement",
-        "latest_openness_evidence_date": "2026-12-10",
+        "latest_openness_evidence_date": "2026-12-17",
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
           "complete mixability bounded interval absolutely continuous n-CM large n resolved",
           "uniform distribution convex set complete mixability multivariate (d+1)-CM",
-          "Zenodo and arXiv: complete mixability uniform convex body Wang Open Problem 5 (2026-12-13)"
+          "Zenodo and arXiv: complete mixability uniform convex body Wang Open Problem 5 (2026-12-13; again on 2026-12-24)"
         ],
         "nearby_results_checked": [
           "Puccetti-Rigo-Wang-Wang 2017 (answers OP1 only)",
@@ -1733,7 +1742,7 @@
           "Shmalo 2026, zenodo.24432310 (Line projections do not determine complete mixability): answers Wang's Open Problem 6 negatively, not this one.",
           "2026-12-13: no paper found that claims the general case; the reported results cover quadrilaterals (Grunspan) and centrally symmetric bodies (Boulden), unrefereed and not checked here."
         ],
-        "conclusion": "Open as of the 2026-12-13 search (web, arXiv and Zenodo): no paper claims the general case. The reported results cover convex quadrilaterals (Grunspan, 2026-12-08) and centrally symmetric bodies (Boulden, 2026-12-10); both are unrefereed preprints and not checked here. The latest openness evidence is Boulden's statement (2026-12-10, unrefereed) that the asymmetric planar case remains open; the Class A source remains Wang (2015). No citation-graph sweep of papers citing Wang 2015 was done.",
+        "conclusion": "Open as of the 2026-12-24 search (web, arXiv and Zenodo): no paper claims the general case. The reported results cover convex quadrilaterals (Grunspan, 2026-12-08), centrally symmetric bodies (Boulden, 2026-12-10) and every convex body for n at least a constant times d (Shmalo, 2026-12-17); all are unrefereed preprints and not checked here. The latest openness evidence is Shmalo's bound (2026-12-17), which leaves the range from d + 1 to C d; the Class A source remains Wang (2015). No citation-graph sweep of papers citing Wang 2015 was done.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
@@ -2098,7 +2107,7 @@
           "date": "2026-12-24",
           "locator": "MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean",
           "role": "resolution",
-          "finding": "Kernel-checked proof by axknxla of the pinned statement, in every finite dimension and for every c ≥ 0; for c < 0 and n ≥ 1 no solution stays in the ball. The same proof covers dX = b(t, X) dt + γ(t) √(1 − |X|²) dB with a drift that is Lipschitz on the ball (sdePathwiseUniqueOn_unitBall). A function of the two solutions that dominates their distance r has a drift of at most C r (5 − 2 log r) up to errors that vanish, and Osgood's lemma applies to the mean of r. The existence of a solution that stays in the ball is not part of it."
+          "finding": "Kernel-checked proof by axknxla of the pinned statement, in every finite dimension and for every c ≥ 0; for c < 0 and n ≥ 1 no solution stays in the ball (SolvesSDE.not_ae_forall_sum_sq_le_one). The same proof covers dX = b(t, X) dt + γ(t) √(1 − |X|²) dB with a drift that is Lipschitz on the ball (sdePathwiseUniqueOn_unitBall). A function of the two solutions that dominates their distance r has a drift of at most C r (5 − 2 log r) up to errors that vanish, and Osgood's lemma applies to the mean of r. The existence of a solution that stays in the ball is not part of it."
         }
       ],
       "credit": {

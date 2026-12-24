@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -20,33 +20,33 @@ piecewise constant over a **list** of breakpoints, the finitely-many-pieces GSR,
 short rate under the n-piece forward measure as the headline: the law the bond put consumes.
 
 A volatility specification is a pair of lists `σ` (the `n` pieces) and `ts` (the `n − 1`
-breakpoints) with the breakpoints strictly increasing and positive (`GsrVolSpec`). Everything then
-generalizes by one induction over the breakpoint list:
+breakpoints) with the breakpoints strictly increasing (`GsrVolSpec`). The breakpoints may lie beyond
+the maturity, so one volatility curve prices the bonds of every maturity:
 
 * `gsrSigmaN` is piecewise constant, with `gsrSigmaN [σ₁, σ₂] [T*] = gsrSigma` the bridge to
   `GSRPiecewiseVol.lean`; the n-piece kernels are the Vasicek kernels weighted by `gsrSigmaN`.
-* the variance integrals `∫ (σN · g)²` and `∫ (σN · e^{−κ(t−·)})²` are the closed forms
-  `gsrBondVN` and `gsrShortRateVN`, each an induction whose per-piece step is the
-  antiderivative computation (`integral_vasicekIntegratedKernel_sq_eq_sub`,
-  `integral_vasicekKernel_sq_eq_sub`); at one breakpoint the closed forms are
-  `gsrBondVIoc` and `gsrShortRateV`.
+* the integral of `(σN g)²` over a window has the closed form `stepVariance`, for every continuous
+  `g` with a known antiderivative of `g²` (`integral_sq_gsrSigmaN_mul`), by one induction over the
+  breakpoints. `gsrBondVN` and `gsrShortRateVN` are its two instances, for the kernel of the
+  integrated rate and that of the short rate; at one breakpoint they are `gsrBondVIoc` and
+  `gsrShortRateV`.
 * the bond price and the laws of the rates carry over with the closed forms in the variance slot.
 
 ## Main definitions
 
-* `GsrVolSpec`: the breakpoint-list hypothesis object (length pairing, strict increase,
-  positivity).
+* `GsrVolSpec`: the breakpoint-list hypothesis object (length pairing, strict increase).
+* `stepVariance`: the closed form of the integral of `(σN g)²` over a window.
 * `gsrSigmaN`, `gsrKernelN`, `gsrShortKernelN`: the n-piece volatility and the two kernels;
   `gsrKernelNLp`, `gsrShortKernelNLp`: the kernels as `L²` elements of their time window.
-* `gsrBondVN`, `gsrShortRateVN`: the closed-form variances over a window, as recursions over the
-  breakpoint list.
+* `gsrBondVN`, `gsrShortRateVN`: the closed-form variances over a window.
 * `gsrIntegratedRateN`, `gsrShortRateN`, `gsrBondAN`: the integrated rate, the short rate and the
   affine coefficient in their n-piece forms.
 
 ## Main results
 
-* `gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq` — the variance integrals as
-  the closed forms, by induction over the breakpoints.
+* `integral_sq_gsrSigmaN_mul` — the integral of `(σN g)²` over a window, by induction over the
+  breakpoints; `gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq` — its instances for
+  the two kernels.
 * `gsrBondVN_two`, `gsrShortRateVN_two`, `gsrIntegratedRateN_two` — at one breakpoint the n-piece
   objects are `gsrBondVIoc`, `gsrShortRateV` and `gsrIntegratedRate` (the bridge).
 * `gsrBondPriceN_eq`, `gsrIntegratedRateN_hasLaw_gaussian` — the bond price at `0` and the law of
@@ -57,7 +57,7 @@ generalizes by one induction over the breakpoint list:
   rate stays Gaussian with the same variance, the mean shifted by minus the covariance with
   `∫₀ᵗ r`.
 * `bondPrice_gsrN`, `value_bondPut_gsrN` — the affine bond price at `t` and the bond put (the
-  `HasBondPrice` instantiation), extending the two-piece put `value_bondPut_gsr`.
+  `HasBondPrice` instantiation), for positive breakpoints and a nonzero first piece.
 
 ## References
 
@@ -87,15 +87,13 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-! ### The n-piece volatility specification and the volatility itself -/
 
 /-- A **piecewise-constant volatility specification**: `σ.length` volatility pieces separated by
-`σ.length − 1` breakpoints, the breakpoints strictly increasing and positive. -/
+`σ.length − 1` strictly increasing breakpoints. -/
 structure GsrVolSpec (σ ts : List ℝ) : Prop where
   /-- the pieces pair with the breakpoints -/
   len : σ.length = ts.length + 1
   /-- the breakpoints strictly increase: the ordering is part of what a breakpoint specification
   means; the proofs do not need it -/
   incr : ts.Pairwise (· < ·)
-  /-- the breakpoints are positive -/
-  pos : ∀ t ∈ ts, 0 < t
 
 /-- **The `n`-piece piecewise-constant volatility**: `σᵢ` on `(tsᵢ₋₁, tsᵢ]` with `ts₀ = −∞` and
 `tsₙ = ∞`, the pieces consumed one breakpoint at a time. One piece with no breakpoints is the
@@ -163,6 +161,125 @@ lemma abs_gsrSigmaN_le (σ ts : List ℝ) (u : ℝ) :
       · exact le_max_left _ _
       · exact le_trans (ih σs) (le_max_right _ _)
 
+/-! ### The variance of a kernel weighted by the volatility -/
+
+/-- **The integral of `(σN g)²` over a window `(a, b]` in closed form**, for `G` an antiderivative
+of `g²`: the sum over the volatility pieces of `σᵢ²·(G(mᵢ) − G(mᵢ₋₁))`, the left end of the window
+sliding over `max a (min t b)` at each breakpoint `t`. A piece left of `a` or beyond `b` contributes
+nothing. Read the value only under `a ≤ b`: on an empty window it can be negative. -/
+noncomputable def stepVariance (G : ℝ → ℝ) (b : ℝ) : ℝ → List ℝ → List ℝ → ℝ
+  | a, [σ], [] => σ ^ 2 * (G b - G a)
+  | a, σ :: σs, t :: ts => σ ^ 2 * (G (max a (min t b)) - G a)
+      + stepVariance G b (max a (min t b)) σs ts
+  | _, _, _ => 0
+
+@[simp] private lemma stepVariance_single (G : ℝ → ℝ) (a b σ : ℝ) :
+    stepVariance G b a [σ] [] = σ ^ 2 * (G b - G a) := by
+  simp [stepVariance]
+
+@[simp] private lemma stepVariance_cons_cons (G : ℝ → ℝ) (a b σ : ℝ) (σs : List ℝ) (t : ℝ)
+    (ts : List ℝ) : stepVariance G b a (σ :: σs) (t :: ts)
+      = σ ^ 2 * (G (max a (min t b)) - G a) + stepVariance G b (max a (min t b)) σs ts := by
+  simp [stepVariance]
+
+/-- The square of a continuous kernel weighted by the volatility is integrable on a window. -/
+private lemma integrableOn_sq_gsrSigmaN_mul {g : ℝ → ℝ} (hg : Continuous g) (σ ts : List ℝ)
+    (a b : ℝ) : IntegrableOn (fun u ↦ (gsrSigmaN σ ts u * g u) ^ 2) (Set.Ioc a b) := by
+  have h : IntegrableOn (fun u ↦ g u ^ 2) (Set.Ioc a b) := (hg.pow 2).integrableOn_Ioc
+  refine Integrable.mono' (Integrable.const_mul h ((σ.map abs).foldr max 0 ^ 2))
+    (((gsrSigmaN_measurable σ ts).mul hg.measurable).pow_const 2).aestronglyMeasurable
+    (ae_of_all _ fun u ↦ ?_)
+  rw [Real.norm_of_nonneg (sq_nonneg _), mul_pow]
+  exact mul_le_mul_of_nonneg_right
+    (sq_le_sq.2 ((abs_gsrSigmaN_le σ ts u).trans (le_abs_self _))) (sq_nonneg _)
+
+/-- **The variance integral, by induction over the breakpoints.** Let `g` be continuous and `G` an
+antiderivative of `g²`. The integral of `(σN g)²` over `(a, b]` is `stepVariance G b a σ ts`. The
+breakpoints may lie anywhere, inside or outside the window. -/
+theorem integral_sq_gsrSigmaN_mul {g G : ℝ → ℝ} (hg : Continuous g)
+    (hG : ∀ x y, ∫ u in x..y, g u ^ 2 = G y - G x) {σ ts : List ℝ}
+    (hlen : σ.length = ts.length + 1) {a b : ℝ} (ha : a ≤ b) :
+    ∫ u in Set.Ioc a b, (gsrSigmaN σ ts u * g u) ^ 2 = stepVariance G b a σ ts := by
+  induction ts generalizing σ a with
+  | nil =>
+    cases σ with
+    | nil => exact absurd hlen (by simp)
+    | cons x xs =>
+      cases xs with
+      | nil =>
+        simp only [gsrSigmaN_single, mul_pow, stepVariance_single]
+        rw [integral_const_mul, ← intervalIntegral.integral_of_le ha, hG]
+      | cons y ys => exact absurd hlen (by simp)
+  | cons t ts ih =>
+    cases σ with
+    | nil => exact absurd hlen (by simp)
+    | cons x xs =>
+      have ham : a ≤ max a (min t b) := le_max_left _ _
+      have hmb : max a (min t b) ≤ b := max_le ha (min_le_right t b)
+      -- before the breakpoint the volatility is the first piece, after it that of the tail
+      have h1 : Set.EqOn (fun u ↦ (gsrSigmaN (x :: xs) (t :: ts) u * g u) ^ 2)
+          (fun u ↦ x ^ 2 * g u ^ 2) (Set.Ioc a (max a (min t b))) := fun u hu ↦ by
+        have hut : u ≤ t :=
+          ((le_max_iff.1 hu.2).resolve_left (not_le.2 hu.1)).trans (min_le_left t b)
+        simp only [gsrSigmaN_cons_cons, ite_eq_left hut, mul_pow]
+      have h2 : Set.EqOn (fun u ↦ (gsrSigmaN (x :: xs) (t :: ts) u * g u) ^ 2)
+          (fun u ↦ (gsrSigmaN xs ts u * g u) ^ 2) (Set.Ioc (max a (min t b)) b) := fun u hu ↦ by
+        have hut : t < u := (min_lt_iff.1 ((le_max_right a _).trans_lt hu.1)).resolve_right
+          (not_lt.2 hu.2)
+        simp only [gsrSigmaN_cons_cons, ite_eq_right (not_le.2 hut)]
+      rw [← Set.Ioc_union_Ioc_eq_Ioc ham hmb, setIntegral_union
+          (Set.disjoint_left.2 fun u hu hu' ↦ not_lt.2 hu.2 hu'.1) measurableSet_Ioc
+          (integrableOn_sq_gsrSigmaN_mul hg _ _ _ _) (integrableOn_sq_gsrSigmaN_mul hg _ _ _ _),
+        setIntegral_congr_fun measurableSet_Ioc h1, setIntegral_congr_fun measurableSet_Ioc h2,
+        ih (by simpa using hlen) hmb, integral_const_mul, ← intervalIntegral.integral_of_le ham, hG,
+        stepVariance_cons_cons]
+
+/-- The closed form is nonnegative on a window, for an increasing `G`. -/
+private lemma stepVariance_nonneg {G : ℝ → ℝ} (hG : Monotone G) {σ ts : List ℝ}
+    (hlen : σ.length = ts.length + 1) {a b : ℝ} (ha : a ≤ b) : 0 ≤ stepVariance G b a σ ts := by
+  induction ts generalizing σ a with
+  | nil =>
+    cases σ with
+    | nil => exact absurd hlen (by simp)
+    | cons x xs =>
+      cases xs with
+      | nil =>
+        rw [stepVariance_single]
+        exact mul_nonneg (sq_nonneg x) (sub_nonneg.2 (hG ha))
+      | cons _ _ => exact absurd hlen (by simp)
+  | cons t ts ih =>
+    cases σ with
+    | nil => exact absurd hlen (by simp)
+    | cons x xs =>
+      rw [stepVariance_cons_cons]
+      exact add_nonneg (mul_nonneg (sq_nonneg x) (sub_nonneg.2 (hG (le_max_left _ _))))
+        (ih (by simpa using hlen) (max_le ha (min_le_right t b)))
+
+/-- The closed form is positive on a nonempty window when `G` is strictly increasing, the first
+piece is not zero and every breakpoint is past the start of the window. The later pieces may
+vanish. -/
+private lemma stepVariance_pos {G : ℝ → ℝ} (hG : StrictMono G) {σ ts : List ℝ}
+    (hlen : σ.length = ts.length + 1) (hσ : σ.headD 0 ≠ 0) {a b : ℝ} (hab : a < b)
+    (hts : ∀ t ∈ ts, a < t) : 0 < stepVariance G b a σ ts := by
+  cases σ with
+  | nil => exact absurd hlen (by simp)
+  | cons x xs =>
+    have hx : 0 < x ^ 2 := by
+      have : x ≠ 0 := by simpa using hσ
+      positivity
+    cases ts with
+    | nil =>
+      cases xs with
+      | nil =>
+        rw [stepVariance_single]
+        exact mul_pos hx (sub_pos.2 (hG hab))
+      | cons _ _ => exact absurd hlen (by simp)
+    | cons t ts =>
+      have ht : a < min t b := lt_min (hts t (by simp)) hab
+      rw [stepVariance_cons_cons, max_eq_right ht.le]
+      exact add_pos_of_pos_of_nonneg (mul_pos hx (sub_pos.2 (hG ht)))
+        (stepVariance_nonneg hG.monotone (by simpa using hlen) (min_le_right t b))
+
 /-! ### The n-piece kernels are `L²` integrands -/
 
 /-- The **n-piece GSR kernel**: the Vasicek integrated kernel weighted by the `n`-piece
@@ -215,134 +332,22 @@ lemma gsrKernelNLp_coeFn {κ : ℝ} (hκ : 0 < κ) (σ ts : List ℝ) (T : ℝ�
       gsrKernelN σ ts κ (T : ℝ) :=
   (gsrKernelN_memLp hκ σ ts T).coeFn_toLp
 
-/-- The squared n-piece kernel is integrable on any window `(x, T]` — measurable and bounded on a
-finite-measure set. -/
-private lemma gsrKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 < κ) (σ ts : List ℝ) (T x : ℝ) :
-    IntegrableOn (fun u ↦ (gsrKernelN σ ts κ T u) ^ 2) (Set.Ioc x T) volume := by
-  have hg : Measurable (vasicekIntegratedKernel κ T) := by
-    unfold vasicekIntegratedKernel; fun_prop
-  have hmeas : Measurable fun u ↦ (gsrKernelN σ ts κ T u) ^ 2 := by
-    unfold gsrKernelN
-    exact ((gsrSigmaN_measurable σ ts).mul hg).pow
-      (measurable_const : Measurable fun _ : ℝ => (2 : ℕ))
-  refine ⟨hmeas.aestronglyMeasurable,
-    HasFiniteIntegral.of_bounded (C := ((σ.map abs).foldr max 0 / κ) ^ 2) ?_⟩
-  refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
-  rw [Real.norm_eq_abs, abs_pow]
-  have hfold : 0 ≤ (σ.map abs).foldr max 0 := (abs_nonneg _).trans (abs_gsrSigmaN_le σ ts u)
-  have hC : 0 ≤ (σ.map abs).foldr max 0 / κ := div_nonneg hfold hκ.le
-  exact sq_le_sq' (by linarith [hC, abs_nonneg (gsrKernelN σ ts κ T u)])
-    (abs_gsrKernelN_le hκ σ ts T u hu.2)
+/-! ### The bond-side variance -/
 
-/-! ### The bond-side variance: induction over the breakpoint list -/
+/-- **The `n`-piece closed-form bond variance over a window `(a, T]`**: `stepVariance` at
+`F = vasicekIntegratedKernelSqAntideriv κ T`, the antiderivative of `g²`. The breakpoints may lie
+beyond `T`. Read the value only under `a ≤ T`. -/
+noncomputable def gsrBondVN (κ T a : ℝ) (σ ts : List ℝ) : ℝ :=
+  stepVariance (vasicekIntegratedKernelSqAntideriv κ T) T a σ ts
 
-/-- **The `n`-piece closed-form bond variance over a window `(a, T]`**: the sum over the
-volatility pieces of `σᵢ²·(F(mᵢ) − F(mᵢ₋₁))`, `F = vasicekIntegratedKernelSqAntideriv κ T` the
-antiderivative of `g²`, the window's left end sliding over `max a t` at each breakpoint — a piece
-entirely left of `a` contributes nothing. Read the value only under `∀ t ∈ ts, t ≤ T` and
-`a ≤ T`: a breakpoint above the horizon, or an empty window, makes the recursion junk (it can
-be negative, unlike the true variance); the window theorems carry both hypotheses. The
-short-side closed form `gsrShortRateVN` needs no breakpoint-against-window condition — its
-`min` slide absorbs a breakpoint beyond the window (only `a ≤ t` is assumed there). -/
-noncomputable def gsrBondVN (κ T : ℝ) : ℝ → List ℝ → List ℝ → ℝ
-  | a, [σ], [] => σ ^ 2 * (vasicekIntegratedKernelSqAntideriv κ T T
-      - vasicekIntegratedKernelSqAntideriv κ T a)
-  | a, σ :: σs, t :: ts => σ ^ 2 * (vasicekIntegratedKernelSqAntideriv κ T (max a t)
-      - vasicekIntegratedKernelSqAntideriv κ T a)
-      + gsrBondVN κ T (max a t) σs ts
-  | _, _, _ => 0
-
-@[simp] private lemma gsrBondVN_single (κ T a σ : ℝ) :
-    gsrBondVN κ T a [σ] [] = σ ^ 2 * (vasicekIntegratedKernelSqAntideriv κ T T
-      - vasicekIntegratedKernelSqAntideriv κ T a) := by
-  simp [gsrBondVN]
-
-@[simp] private lemma gsrBondVN_cons_cons (κ T a σ : ℝ) (σs : List ℝ) (t : ℝ) (ts : List ℝ) :
-    gsrBondVN κ T a (σ :: σs) (t :: ts)
-      = σ ^ 2 * (vasicekIntegratedKernelSqAntideriv κ T (max a t)
-          - vasicekIntegratedKernelSqAntideriv κ T a)
-        + gsrBondVN κ T (max a t) σs ts := by
-  simp [gsrBondVN]
-
-/-- **The variance integral over a window, by induction over the breakpoints.** For a
-`GsrVolSpec` volatility with every breakpoint at or below the horizon `T` and `a ≤ T`, the
-squared `L²` norm of the n-piece kernel over `(a, T]` is the closed form `gsrBondVN`: each piece
-is the antiderivative computation (`integral_vasicekIntegratedKernel_sq_eq_sub`), and the
-base case is the two-piece computation `gsrKernel_integral_sq_Ioc_eq` at `σ₁ = σ₂`. -/
+/-- **The variance integral over a window.** For a `GsrVolSpec` volatility and `a ≤ T`, the squared
+`L²` norm of the n-piece kernel over `(a, T]` is the closed form `gsrBondVN`
+(`integral_sq_gsrSigmaN_mul`, each piece by `integral_vasicekIntegratedKernel_sq_eq_sub`). -/
 theorem gsrKernelN_integral_sq_Ioc_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
-    (hspec : GsrVolSpec σ ts) {a T : ℝ} (haT : a ≤ T) (hhi : ∀ t ∈ ts, t ≤ T) :
-    ∫ u in Set.Ioc a T, (gsrKernelN σ ts κ T u) ^ 2 ∂volume = gsrBondVN κ T a σ ts := by
-  induction ts generalizing σ a with
-  | nil =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons x xs =>
-      cases xs with
-      | nil =>
-        have h2 := gsrKernel_integral_sq_Ioc_eq hκ x x a a T haT haT
-        simp only [gsrBondVIoc, max_self] at h2
-        have hpt : Set.EqOn (fun u ↦ (gsrKernelN [x] [] κ T u) ^ 2)
-            (fun u ↦ (gsrKernel x x a κ T u) ^ 2) (Set.Ioc a T) := by
-          intro u _
-          simp only [gsrKernelN, gsrSigmaN_single, gsrKernel, gsrSigma, ite_self]
-        rw [setIntegral_congr_fun measurableSet_Ioc hpt, h2]
-        simp only [gsrBondVN_single]
-        ring
-      | cons y ys => exact absurd hspec.len (by simp)
-  | cons t ts ih =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons σ1 σs =>
-      have hlen : σs.length = ts.length + 1 := by
-        simpa [List.length_cons] using hspec.len
-      have hspec' : GsrVolSpec σs ts :=
-        ⟨hlen, hspec.incr.tail, fun t' ht' ↦ hspec.pos t' (by simp [ht'])⟩
-      have htT : t ≤ T := hhi t (by simp)
-      have ham : a ≤ max a t := le_max_left _ _
-      have hmT : max a t ≤ T := max_le haT htT
-      have heq1 : Set.EqOn (fun u ↦ (gsrKernelN (σ1 :: σs) (t :: ts) κ T u) ^ 2)
-          (fun u ↦ σ1 ^ 2 * vasicekIntegratedKernel κ T u ^ 2) (Set.Ioc a (max a t)) := by
-        intro u hu
-        rcases le_total a t with h | h
-        · rw [max_eq_right h] at hu
-          simp only [gsrKernelN, gsrSigmaN_cons_cons, ite_eq_left hu.2]
-          ring
-        · rw [max_eq_left h] at hu
-          exact absurd hu.1 (not_lt.2 hu.2)
-      have heq2 : Set.EqOn (fun u ↦ (gsrKernelN (σ1 :: σs) (t :: ts) κ T u) ^ 2)
-          (fun u ↦ (gsrKernelN σs ts κ T u) ^ 2) (Set.Ioc (max a t) T) := by
-        intro u hu
-        have hut : t < u := lt_of_le_of_lt (le_max_right _ _) hu.1
-        simp only [gsrKernelN, gsrSigmaN_cons_cons, ite_eq_right (not_le.2 hut)]
-      have hcont (c : ℝ) {x y : ℝ} (hxy : x ≤ y) : IntegrableOn
-          (fun u ↦ c * vasicekIntegratedKernel κ T u ^ 2) (Set.Ioc x y) volume :=
-        (intervalIntegrable_iff_integrableOn_Ioc_of_le hxy).mp
-          (by apply Continuous.intervalIntegrable; unfold vasicekIntegratedKernel; fun_prop)
-      have hmeas2 := (gsrKernelN_integrableSq_Ioc hκ σs ts T (max a t)).congr_fun
-        heq2.symm measurableSet_Ioc
-      have hdisj : Disjoint (Set.Ioc a (max a t)) (Set.Ioc (max a t) T) :=
-        Set.disjoint_left.mpr fun x hx1 hx2 ↦ absurd hx2.1 (not_lt.mpr hx1.2)
-      rw [← Set.Ioc_union_Ioc_eq_Ioc ham hmT,
-        setIntegral_union hdisj
-          measurableSet_Ioc ((hcont (σ1 ^ 2) ham).congr_fun heq1.symm measurableSet_Ioc) hmeas2,
-        setIntegral_congr_fun measurableSet_Ioc heq1,
-        setIntegral_congr_fun measurableSet_Ioc heq2,
-        ih (σ := σs) (a := max a t) hspec' hmT (fun t' ht' ↦ hhi t' (by simp [ht'])),
-        integral_const_mul, ← intervalIntegral.integral_of_le ham,
-        integral_vasicekIntegratedKernel_sq_eq_sub κ T a (max a t) hκ.ne']
-      simp
-
-/-- **The core calculus fact**: the `(0, T]`-window squared `L²` norm of the n-piece kernel is
-the closed form `gsrBondVN κ T 0 σ ts` (`gsrKernelN_integral_sq_Ioc_eq` on the window `(0, T]`;
-the recursion's `max a t` slide makes a breakpoint below the window's left end contribute an
-empty first interval, so no hypothesis on a breakpoint against the window's left end is
-needed; the right-end hypothesis `hhi` remains). At one breakpoint this does not cover the
-`T* = 0` case of `gsrKernel_integral_sq_eq`, since `GsrVolSpec` requires positive
-breakpoints. -/
-theorem gsrKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
-    (hspec : GsrVolSpec σ ts) {T : ℝ} (hT : 0 ≤ T) (hhi : ∀ t ∈ ts, t ≤ T) :
-    ∫ u in Set.Ioc (0 : ℝ) T, (gsrKernelN σ ts κ T u) ^ 2 ∂volume = gsrBondVN κ T 0 σ ts :=
-  gsrKernelN_integral_sq_Ioc_eq hκ hspec hT hhi
+    (hspec : GsrVolSpec σ ts) {a T : ℝ} (haT : a ≤ T) :
+    ∫ u in Set.Ioc a T, (gsrKernelN σ ts κ T u) ^ 2 = gsrBondVN κ T a σ ts :=
+  integral_sq_gsrSigmaN_mul (by unfold vasicekIntegratedKernel; fun_prop)
+    (fun x y ↦ integral_vasicekIntegratedKernel_sq_eq_sub κ T x y hκ.ne') hspec.len haT
 
 /-! ### The bridge to the two-piece module -/
 
@@ -364,15 +369,16 @@ lemma gsrKernelNLp_two {κ : ℝ} (hκ : 0 < κ) (σ1 σ2 Tstar : ℝ) (T : ℝ�
     (gsrKernel_memLp hκ σ1 σ2 Tstar T) |>.mpr
     (by rw [gsrKernelN_two])
 
-/-- **The n-piece closed form at one breakpoint is the window variance `gsrBondVIoc`.** -/
-lemma gsrBondVN_two (κ σ1 σ2 Tstar a T : ℝ) :
+/-- **The n-piece closed form at one breakpoint is the window variance `gsrBondVIoc`**, for a
+breakpoint at or before the maturity, as in the two-piece module. -/
+lemma gsrBondVN_two {Tstar T : ℝ} (hTstar : Tstar ≤ T) (κ σ1 σ2 a : ℝ) :
     gsrBondVN κ T a [σ1, σ2] [Tstar] = gsrBondVIoc κ σ1 σ2 Tstar a T := by
-  simp only [gsrBondVN_cons_cons, gsrBondVN_single, gsrBondVIoc]
+  rw [gsrBondVN, stepVariance_cons_cons, stepVariance_single, min_eq_left hTstar, gsrBondVIoc]
 
 /-- **The n-piece closed form at one breakpoint from `0` is `gsrBondV`.** -/
-lemma gsrBondVN_two_zero {Tstar : ℝ} (hTstar0 : 0 ≤ Tstar) (κ σ1 σ2 T : ℝ) :
+lemma gsrBondVN_two_zero {Tstar T : ℝ} (hTstar0 : 0 ≤ Tstar) (hTstar : Tstar ≤ T) (κ σ1 σ2 : ℝ) :
     gsrBondVN κ T 0 [σ1, σ2] [Tstar] = gsrBondV κ σ1 σ2 Tstar T := by
-  rw [gsrBondVN_two, gsrBondVIoc_zero hTstar0]
+  rw [gsrBondVN_two hTstar, gsrBondVIoc_zero hTstar0]
 
 /-- **One volatility piece is Vasicek's variance**: the closed form over `(0, T]` at a single
 piece is `σ²·vasicekBondV κ T` — the telescoped `gsrBondV` at `σ₁ = σ₂`
@@ -380,7 +386,7 @@ piece is `σ²·vasicekBondV κ T` — the telescoped `gsrBondV` at `σ₁ = σ�
 lemma gsrBondVN_one (κ σ T : ℝ) :
     gsrBondVN κ T 0 [σ] [] = σ ^ 2 * vasicekBondV κ T := by
   have h : gsrBondVN κ T 0 [σ] [] = gsrBondV κ σ σ 0 T := by
-    simp only [gsrBondVN_single, gsrBondV]
+    simp only [gsrBondVN, stepVariance_single, gsrBondV]
     ring
   rw [h, gsrBondV_self]
 
@@ -396,37 +402,36 @@ noncomputable def gsrIntegratedRateN (hB : IsPreBrownianReal B μ) (r₀ θ : �
     + wienerIntegralLp B hB T (gsrKernelNLp hκ σ ts T) ω
 
 private lemma gsrKernelNLp_integral_sq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
-    (hspec : GsrVolSpec σ ts) (T : ℝ≥0) (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T : ℝ)) :
+    (hspec : GsrVolSpec σ ts) (T : ℝ≥0) :
     (∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (gsrKernelNLp hκ σ ts T u) ^ 2 ∂volume)
       = gsrBondVN κ (T : ℝ) 0 σ ts :=
   (gsrKernelN_memLp hκ σ ts T).integral_sq_toLp.trans
-    (gsrKernelN_integral_sq_eq hκ hspec T.coe_nonneg hhi)
+    (gsrKernelN_integral_sq_Ioc_eq hκ hspec T.coe_nonneg)
 
 /-- **The n-piece integrated short rate is Gaussian**:
 `N(M(T), gsrBondVN κ T 0 σ ts)`, `M` the (unchanged) Vasicek mean. -/
 theorem gsrIntegratedRateN_hasLaw_gaussian (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ}
-    (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) (T : ℝ≥0)
-    (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T : ℝ)) :
+    (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) (T : ℝ≥0) :
     HasLaw (gsrIntegratedRateN hB r₀ θ hκ σ ts T)
       (gaussianReal (vasicekIntegratedMean r₀ θ κ (T : ℝ))
         (gsrBondVN κ (T : ℝ) 0 σ ts).toNNReal) μ := by
   have hW := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T
-    (gsrKernelNLp hκ σ ts T) (gsrKernelNLp_integral_sq hκ hspec T hhi)
+    (gsrKernelNLp hκ σ ts T) (gsrKernelNLp_integral_sq hκ hspec T)
   have hShift := gaussianReal_const_add hW (vasicekIntegratedMean r₀ θ κ (T : ℝ))
   convert hShift using 2 <;> first | rfl | ring
 
 /-- **The n-piece GSR zero-coupon bond price**: the exponential-Gaussian moment
 `𝔼_μ[exp(−∫₀ᵀ r_s ds)] = exp(−M(T) + gsrBondVN/2)`, the Wiener bond-price lemma at the n-piece
-kernel, whose squared `L²`-norm is `gsrBondVN κ T 0 σ ts` (`gsrKernelN_integral_sq_eq`). -/
+kernel, whose squared `L²`-norm is `gsrBondVN κ T 0 σ ts` (`gsrKernelN_integral_sq_Ioc_eq`). -/
 theorem gsrBondPriceN_eq (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ)
-    {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) (T : ℝ≥0) (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T : ℝ)) :
+    {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) (T : ℝ≥0) :
     ∫ ω, Real.exp (-(gsrIntegratedRateN hB r₀ θ hκ σ ts T ω)) ∂μ
       = Real.exp (-(vasicekIntegratedMean r₀ θ κ (T : ℝ))
           + gsrBondVN κ (T : ℝ) 0 σ ts / 2) := by
   have h := integral_exp_neg_add_mul_wienerIntegralLp hB T
     (vasicekIntegratedMean r₀ θ κ (T : ℝ)) 1 (gsrKernelNLp hκ σ ts T)
   simp only [one_mul, one_pow] at h
-  rwa [gsrKernelNLp_integral_sq hκ hspec T hhi] at h
+  rwa [gsrKernelNLp_integral_sq hκ hspec T] at h
 
 omit [IsProbabilityMeasure μ] in
 /-- **The n-piece integrated rate at one breakpoint is `gsrIntegratedRate`.** -/
@@ -482,206 +487,37 @@ lemma gsrShortKernelNLp_coeFn {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List ℝ) (t 
       gsrShortKernelN σ ts κ (t : ℝ) :=
   (gsrShortKernelN_memLp hκ σ ts t).coeFn_toLp
 
-/-- The squared n-piece short-rate kernel is integrable on any window `(x, t]`. -/
-private lemma gsrShortKernelN_integrableSq_Ioc {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List ℝ) (t x : ℝ) :
-    IntegrableOn (fun u ↦ (gsrShortKernelN σ ts κ t u) ^ 2) (Set.Ioc x t) volume := by
-  have hg : Measurable (vasicekKernel κ t) := by
-    unfold vasicekKernel; fun_prop
-  have hmeas : Measurable fun u ↦ (gsrShortKernelN σ ts κ t u) ^ 2 := by
-    unfold gsrShortKernelN
-    exact ((gsrSigmaN_measurable σ ts).mul hg).pow
-      (measurable_const : Measurable fun _ : ℝ => (2 : ℕ))
-  refine ⟨hmeas.aestronglyMeasurable,
-    HasFiniteIntegral.of_bounded (C := (σ.map abs).foldr max 0 ^ 2) ?_⟩
-  refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
-  rw [Real.norm_eq_abs, abs_pow]
-  have hfold : 0 ≤ (σ.map abs).foldr max 0 := (abs_nonneg _).trans (abs_gsrSigmaN_le σ ts u)
-  exact sq_le_sq' (by linarith [hfold, abs_nonneg (gsrShortKernelN σ ts κ t u)])
-    (abs_gsrShortKernelN_le hκ σ ts t u hu.2)
+/-! ### The short-rate variance -/
 
-/-! ### The short-rate variance: induction over the breakpoint list -/
-
-/-- **The `n`-piece closed-form short-rate variance over a window `(a, t]`**: the sum over the
-pieces of `σᵢ²·(G(mᵢ) − G(mᵢ₋₁))`, `G = vasicekKernelSqAntideriv κ t` the antiderivative of
-`e^{−2κ(t−·)}`, the left end sliding over `max a (min τ t)` at each breakpoint `τ` — a piece left
-of `a` or beyond the window contributes nothing. Read the value only under `a ≤ t`: an empty
-window makes the recursion junk (negative, unlike the true variance `0`); the window theorems
-carry that hypothesis. -/
-noncomputable def gsrShortRateVN (κ t : ℝ) : ℝ → List ℝ → List ℝ → ℝ
-  | a, [σ], [] => σ ^ 2 * (vasicekKernelSqAntideriv κ t t
-      - vasicekKernelSqAntideriv κ t a)
-  | a, σ :: σs, τ :: ts => σ ^ 2 * (vasicekKernelSqAntideriv κ t (max a (min τ t))
-      - vasicekKernelSqAntideriv κ t a)
-      + gsrShortRateVN κ t (max a (min τ t)) σs ts
-  | _, _, _ => 0
-
-@[simp] private lemma gsrShortRateVN_single (κ t a σ : ℝ) :
-    gsrShortRateVN κ t a [σ] [] = σ ^ 2 * (vasicekKernelSqAntideriv κ t t
-      - vasicekKernelSqAntideriv κ t a) := by
-  simp [gsrShortRateVN]
-
-@[simp] private lemma gsrShortRateVN_cons_cons (κ t a σ : ℝ) (σs : List ℝ) (τ : ℝ)
-    (ts : List ℝ) :
-    gsrShortRateVN κ t a (σ :: σs) (τ :: ts)
-      = σ ^ 2 * (vasicekKernelSqAntideriv κ t (max a (min τ t))
-          - vasicekKernelSqAntideriv κ t a)
-        + gsrShortRateVN κ t (max a (min τ t)) σs ts := by
-  simp [gsrShortRateVN]
+/-- **The `n`-piece closed-form short-rate variance over a window `(a, t]`**: `stepVariance` at
+`G = vasicekKernelSqAntideriv κ t`, the antiderivative of `e^{−2κ(t−·)}`. Read the value only under
+`a ≤ t`. -/
+noncomputable def gsrShortRateVN (κ t a : ℝ) (σ ts : List ℝ) : ℝ :=
+  stepVariance (vasicekKernelSqAntideriv κ t) t a σ ts
 
 /-- The squared short-rate kernel's antiderivative is strictly increasing. -/
-private lemma vasicekKernelSqAntideriv_strictMono {κ : ℝ} (hκ : 0 < κ) {T a b : ℝ} (hab : a < b) :
-    vasicekKernelSqAntideriv κ T a < vasicekKernelSqAntideriv κ T b := by
+private lemma strictMono_vasicekKernelSqAntideriv {κ : ℝ} (hκ : 0 < κ) (T : ℝ) :
+    StrictMono (vasicekKernelSqAntideriv κ T) := fun a b hab ↦ by
   unfold vasicekKernelSqAntideriv
   exact div_lt_div_of_pos_right
     (Real.exp_lt_exp.2 (by nlinarith [hκ, (show T - b < T - a by linarith)])) (by positivity)
 
-/-- The squared short-rate kernel's antiderivative is increasing. -/
-private lemma vasicekKernelSqAntideriv_mono {κ : ℝ} (hκ : 0 < κ) {T a b : ℝ} (hab : a ≤ b) :
-    vasicekKernelSqAntideriv κ T a ≤ vasicekKernelSqAntideriv κ T b := by
-  rcases hab.eq_or_lt with h | h
-  · rw [h]
-  · exact (vasicekKernelSqAntideriv_strictMono hκ h).le
-
-/-- The `n`-piece short-rate closed form is nonnegative over any window `(a, t]` (`a ≤ t`): each
-piece is a squared weight times a `G`-increment over a non-shrinking slide. -/
-private lemma gsrShortRateVN_nonneg {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
-    {a t : ℝ} (ha : a ≤ t) :
-    0 ≤ gsrShortRateVN κ t a σ ts := by
-  induction ts generalizing σ a with
-  | nil =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons x xs =>
-      cases xs with
-      | nil =>
-        simp only [gsrShortRateVN_single]
-        exact mul_nonneg (sq_nonneg x)
-          (sub_nonneg.2 (vasicekKernelSqAntideriv_mono hκ ha))
-      | cons _ _ => exact absurd hspec.len (by simp)
-  | cons τ ts ih =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons σ1 σs =>
-      have hlen : σs.length = ts.length + 1 := by
-        simpa [List.length_cons] using hspec.len
-      have hspec' : GsrVolSpec σs ts :=
-        ⟨hlen, hspec.incr.tail, fun t' ht' ↦ hspec.pos t' (by simp [ht'])⟩
-      simp only [gsrShortRateVN_cons_cons]
-      refine add_nonneg (mul_nonneg (sq_nonneg σ1)
-        (sub_nonneg.2 (vasicekKernelSqAntideriv_mono hκ (le_max_left a (min τ t))))) ?_
-      exact ih (σ := σs) (a := max a (min τ t)) hspec'
-        (max_le ha (min_le_right τ t))
-
-/-- **The `n`-piece short-rate variance is positive**: every breakpoint is positive, so the first
-piece of the window `(0, t]` is live whenever `t > 0`, and its weight `σ₁² > 0` when the head
-piece is nonzero — the condition the proof uses; the later pieces may vanish without harming
-positivity (the same first-piece argument as `gsrShortRateV_pos`, one induction deeper). -/
+/-- **The `n`-piece short-rate variance is positive** at a time `t > 0`, when the breakpoints are
+positive and the first piece is not zero: then the first piece acts on a part of `(0, t]` of
+positive length. The later pieces may vanish. -/
 lemma gsrShortRateVN_pos {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
-    (hσ : σ.headD 0 ≠ 0) {t : ℝ} (ht : 0 < t) : 0 < gsrShortRateVN κ t 0 σ ts := by
-  cases ts with
-  | nil =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons x xs =>
-      cases xs with
-      | nil =>
-        simp only [gsrShortRateVN_single]
-        have h1 : (0:ℝ) < x ^ 2 := by
-          have := pow_pos (abs_pos.2 (show x ≠ 0 by simpa using hσ)) 2
-          rwa [sq_abs] at this
-        exact mul_pos h1 (sub_pos.2 (vasicekKernelSqAntideriv_strictMono hκ ht))
-      | cons _ _ => exact absurd hspec.len (by simp)
-  | cons τ ts' =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons σ1 σs =>
-      have hlen : σs.length = ts'.length + 1 := by
-        simpa [List.length_cons] using hspec.len
-      have hspec' : GsrVolSpec σs ts' :=
-        ⟨hlen, hspec.incr.tail, fun t' ht' ↦ hspec.pos t' (by simp [ht'])⟩
-      have hτ : 0 < τ := hspec.pos τ (by simp)
-      have h1 : (0:ℝ) < σ1 ^ 2 := by
-        have := pow_pos (abs_pos.2 (show σ1 ≠ 0 by simpa using hσ)) 2
-        rwa [sq_abs] at this
-      simp only [gsrShortRateVN_cons_cons, max_eq_right (le_min hτ.le ht.le)]
-      exact lt_of_lt_of_le
-        (mul_pos h1
-          (sub_pos.2 (vasicekKernelSqAntideriv_strictMono hκ (lt_min hτ ht))))
-        (le_add_of_nonneg_right (gsrShortRateVN_nonneg hκ hspec' (min_le_right τ t)))
+    (hpos : ∀ u ∈ ts, 0 < u) (hσ : σ.headD 0 ≠ 0) {t : ℝ} (ht : 0 < t) :
+    0 < gsrShortRateVN κ t 0 σ ts :=
+  stepVariance_pos (strictMono_vasicekKernelSqAntideriv hκ t) hspec.len hσ ht hpos
 
-/-- **The short-rate variance integral over a window, by induction over the breakpoints**: for a
-`GsrVolSpec` volatility and `a ≤ t`, the squared `L²` norm of the n-piece short-rate kernel over
-`(a, t]` is the closed form `gsrShortRateVN`. The per-piece step is the antiderivative
-computation `integral_vasicekKernel_sq_eq_sub`; no hypothesis on the breakpoints against the
-window is needed (the `min` slide absorbs a breakpoint beyond it). -/
+/-- **The short-rate variance integral over a window**: for a `GsrVolSpec` volatility and `a ≤ t`,
+the squared `L²` norm of the n-piece short-rate kernel over `(a, t]` is the closed form
+`gsrShortRateVN` (`integral_sq_gsrSigmaN_mul`, each piece by `integral_vasicekKernel_sq_eq_sub`). -/
 theorem gsrShortKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) {a t : ℝ} (ha : a ≤ t) :
-    ∫ u in Set.Ioc a t, (gsrShortKernelN σ ts κ t u) ^ 2 ∂volume
-      = gsrShortRateVN κ t a σ ts := by
-  induction ts generalizing σ a with
-  | nil =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons x xs =>
-      cases xs with
-      | nil =>
-        have hpt : Set.EqOn (fun u ↦ (gsrShortKernelN [x] [] κ t u) ^ 2)
-            (fun u ↦ x ^ 2 * vasicekKernel κ t u ^ 2) (Set.Ioc a t) := by
-          intro u _
-          simp only [gsrShortKernelN, gsrSigmaN_single, mul_pow]
-        rw [setIntegral_congr_fun measurableSet_Ioc hpt, integral_const_mul,
-          ← intervalIntegral.integral_of_le ha,
-          integral_vasicekKernel_sq_eq_sub κ t a t hκ.ne']
-        simp
-      | cons y ys => exact absurd hspec.len (by simp)
-  | cons τ ts ih =>
-    cases σ with
-    | nil => exact absurd hspec.len (by simp)
-    | cons σ1 σs =>
-      have hlen : σs.length = ts.length + 1 := by
-        simpa [List.length_cons] using hspec.len
-      have hspec' : GsrVolSpec σs ts :=
-        ⟨hlen, hspec.incr.tail, fun t' ht' ↦ hspec.pos t' (by simp [ht'])⟩
-      have ham : a ≤ max a (min τ t) := le_max_left _ _
-      have hmt : max a (min τ t) ≤ t := max_le ha (min_le_right τ t)
-      have heq1 : Set.EqOn (fun u ↦ (gsrShortKernelN (σ1 :: σs) (τ :: ts) κ t u) ^ 2)
-          (fun u ↦ σ1 ^ 2 * vasicekKernel κ t u ^ 2) (Set.Ioc a (max a (min τ t))) := by
-        intro u hu
-        have huτ : u ≤ τ := by
-          rcases le_total a (min τ t) with h | h
-          · rw [max_eq_right h] at hu
-            exact le_trans hu.2 (min_le_left τ t)
-          · rw [max_eq_left h] at hu
-            exact absurd hu.1 (not_lt.2 hu.2)
-        simp only [gsrShortKernelN, gsrSigmaN_cons_cons, ite_eq_left huτ]
-        ring
-      have heq2 : Set.EqOn (fun u ↦ (gsrShortKernelN (σ1 :: σs) (τ :: ts) κ t u) ^ 2)
-          (fun u ↦ (gsrShortKernelN σs ts κ t u) ^ 2) (Set.Ioc (max a (min τ t)) t) := by
-        intro u hu
-        have hut : τ < u := by
-          rcases le_total τ t with h | h
-          · rw [min_eq_left h] at hu
-            exact lt_of_le_of_lt (le_max_right a τ) hu.1
-          · rw [min_eq_right h, max_eq_right ha] at hu
-            exact absurd hu.1 (not_lt.2 hu.2)
-        simp only [gsrShortKernelN, gsrSigmaN_cons_cons, ite_eq_right (not_le.2 hut)]
-      have hcont (c : ℝ) {x y : ℝ} (hxy : x ≤ y) : IntegrableOn
-          (fun u ↦ c * vasicekKernel κ t u ^ 2) (Set.Ioc x y) volume :=
-        (intervalIntegrable_iff_integrableOn_Ioc_of_le hxy).mp
-          (by apply Continuous.intervalIntegrable; unfold vasicekKernel; fun_prop)
-      have hmeas2 := (gsrShortKernelN_integrableSq_Ioc hκ.le σs ts t (max a (min τ t))).congr_fun
-        heq2.symm measurableSet_Ioc
-      have hdisj : Disjoint (Set.Ioc a (max a (min τ t))) (Set.Ioc (max a (min τ t)) t) :=
-        Set.disjoint_left.mpr fun x hx1 hx2 ↦ absurd hx2.1 (not_lt.mpr hx1.2)
-      rw [← Set.Ioc_union_Ioc_eq_Ioc ham hmt,
-        setIntegral_union hdisj
-          measurableSet_Ioc ((hcont (σ1 ^ 2) ham).congr_fun heq1.symm measurableSet_Ioc) hmeas2,
-        setIntegral_congr_fun measurableSet_Ioc heq1,
-        setIntegral_congr_fun measurableSet_Ioc heq2,
-        ih (σ := σs) (a := max a (min τ t)) hspec' hmt,
-        integral_const_mul, ← intervalIntegral.integral_of_le ham,
-        integral_vasicekKernel_sq_eq_sub κ t a (max a (min τ t)) hκ.ne']
-      simp
+    ∫ u in Set.Ioc a t, (gsrShortKernelN σ ts κ t u) ^ 2 = gsrShortRateVN κ t a σ ts :=
+  integral_sq_gsrSigmaN_mul (by unfold vasicekKernel; fun_prop)
+    (fun x y ↦ integral_vasicekKernel_sq_eq_sub κ t x y hκ.ne') hspec.len ha
 
 /-! ### The bridge to the two-piece short-rate side -/
 
@@ -702,7 +538,7 @@ lemma gsrShortKernelNLp_two {κ : ℝ} (hκ : 0 ≤ κ) (σ1 σ2 Tstar : ℝ) (t
 (whatever the breakpoint against the window: the `min` slide reproduces its `min T* t`). -/
 lemma gsrShortRateVN_two {Tstar t : ℝ} (hTstar : 0 ≤ Tstar) (ht : 0 ≤ t) (κ σ1 σ2 : ℝ) :
     gsrShortRateVN κ t 0 [σ1, σ2] [Tstar] = gsrShortRateV κ σ1 σ2 Tstar t := by
-  simp only [gsrShortRateVN_cons_cons, gsrShortRateVN_single, gsrShortRateV,
+  simp only [gsrShortRateVN, stepVariance_cons_cons, stepVariance_single, gsrShortRateV,
     max_eq_right (le_min hTstar ht)]
 
 /-! ### The n-piece short rate and its laws -/
@@ -795,17 +631,16 @@ lemma kernelRestrict_gsrKernelNLp {κ : ℝ} (hκ : 0 < κ) (σ ts : List ℝ) {
   field_simp
   ring
 
-/-- **The variance of the remainder**: `∫_t^T (σN g_T)(u)² du = gsrBondVN κ T t σ ts` (`T* ≤ T`
-generalized to every breakpoint). -/
+/-- **The variance of the remainder**: `∫_t^T (σN g_T)(u)² du = gsrBondVN κ T t σ ts`. -/
 lemma integral_sq_gsrKernelNLp_Ioc {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
-    (hspec : GsrVolSpec σ ts) {t T : ℝ≥0} (htT : t ≤ T) (hhi : ∀ u ∈ ts, (u : ℝ) ≤ (T : ℝ)) :
+    (hspec : GsrVolSpec σ ts) {t T : ℝ≥0} (htT : t ≤ T) :
     ∫ s in Set.Ioc (t : ℝ) T, (gsrKernelNLp hκ σ ts T s) ^ 2
       = gsrBondVN κ (T : ℝ) (t : ℝ) σ ts := by
   rw [integral_congr_ae (g := fun s ↦ (gsrKernelN σ ts κ (T : ℝ) s) ^ 2)
     (((gsrKernelNLp_coeFn hκ σ ts T).filter_mono (ae_mono
       (Measure.restrict_mono (Set.Ioc_subset_Ioc_left t.coe_nonneg) le_rfl))).mono
         fun u hu ↦ congrArg (· ^ 2) hu)]
-  exact gsrKernelN_integral_sq_Ioc_eq hκ hspec (NNReal.coe_le_coe.2 htT) hhi
+  exact gsrKernelN_integral_sq_Ioc_eq hκ hspec (NNReal.coe_le_coe.2 htT)
 
 /-- The n-piece GSR affine coefficient at `t` for maturity `T`:
 `A(t, T) = exp(−θ(τ − B(τ)) + Var_{(t,T]}/2)`, `τ = T − t`, the variance the n-piece closed form
@@ -814,8 +649,8 @@ noncomputable def gsrBondAN (θ κ : ℝ) (σ ts : List ℝ) (t T : ℝ) : ℝ :
   Real.exp (-(θ * ((T - t) - vasicekBondB κ (T - t))) + gsrBondVN κ T t σ ts / 2)
 
 /-- **The n-piece GSR bond price at time `t`.** Given the information `𝓕_t` of the driving
-Brownian motion and a `GsrVolSpec` volatility with every breakpoint at or below `T`, the discount
-factor `exp(−∫₀ᵀ r)` along the n-piece integrated rate has conditional mean
+Brownian motion and a `GsrVolSpec` volatility, the discount factor `exp(−∫₀ᵀ r)` along the n-piece
+integrated rate has conditional mean
 
   `𝔼[exp(−∫₀ᵀ r) | 𝓕_t] = exp(−∫₀ᵗ r)·A(t, T)·exp(−B(T − t)·r_t)`
 
@@ -825,7 +660,7 @@ almost surely, with `r_t` the n-piece short rate in its Wiener representation (`
 measure; mean reversion and the level `θ` are constant, only the volatility is piecewise. -/
 theorem gsrBondPriceN_condExp (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) {t T : ℝ≥0}
-    (htT : t ≤ T) (hhi : ∀ u ∈ ts, (u : ℝ) ≤ (T : ℝ)) :
+    (htT : t ≤ T) :
     μ[fun ω ↦ Real.exp (-gsrIntegratedRateN hB r₀ θ hκ σ ts T ω)
         | Filtration.natural B (fun s ↦ (hBm s).stronglyMeasurable) t]
       =ᵐ[μ] fun ω ↦ Real.exp (-gsrIntegratedRateN hB r₀ θ hκ σ ts t ω)
@@ -835,7 +670,7 @@ theorem gsrBondPriceN_condExp (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measur
   have key := condExp_exp_neg_wienerIntegralLp hB hBm htT (gsrKernelNLp hκ σ ts T)
     (gsrKernelNLp hκ σ ts t) (gsrShortKernelNLp hκ.le σ ts t)
     (kernelRestrict_gsrKernelNLp hκ σ ts htT)
-    (integral_sq_gsrKernelNLp_Ioc hκ hspec htT hhi)
+    (integral_sq_gsrKernelNLp_Ioc hκ hspec htT)
     (vasicekIntegratedMean_sub r₀ θ hκ.ne' htT)
   rw [NNReal.coe_sub htT] at key
   simp only [gsrIntegratedRateN, gsrShortRateN, gsrBondAN]
@@ -854,43 +689,40 @@ variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- **The n-piece GSR bond price at time `t`.** With `D t = exp(−∫₀ᵗ r)` along the n-piece
 integrated rate (`gsrIntegratedRateN`), `𝓕` the natural filtration of the driving Brownian motion
-and a `GsrVolSpec` volatility with every breakpoint at or below `T`, the price at `t` of one unit
-paid at `T ≥ t` is `P(t, T) = A(t, T)·exp(−B(T − t)·r_t)` almost surely, where `r_t` is the
-short rate in its Wiener representation (`gsrShortRateN`), `B` is Vasicek's coefficient and
-`A = gsrBondAN`. The measure is read as the pricing measure. -/
+and a `GsrVolSpec` volatility, the price at `t` of one unit paid at `T ≥ t` is
+`P(t, T) = A(t, T)·exp(−B(T − t)·r_t)` almost surely, where `r_t` is the short rate in its Wiener
+representation (`gsrShortRateN`), `B` is Vasicek's coefficient and `A = gsrBondAN`. The measure is
+read as the pricing measure. -/
 theorem bondPrice_gsrN (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) {t T : ℝ≥0}
-    (htT : t ≤ T) (hhi : ∀ u ∈ ts, (u : ℝ) ≤ (T : ℝ)) :
+    (htT : t ≤ T) :
     bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
         (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) t T
       =ᵐ[μ] fun ω ↦ gsrBondAN θ κ σ ts (t : ℝ) (T : ℝ)
         * Real.exp (-(vasicekBondB κ ((T : ℝ) - t)
           * gsrShortRateN hB r₀ θ hκ σ ts t ω)) := by
-  filter_upwards [gsrBondPriceN_condExp hB hBm r₀ θ hκ hspec htT hhi] with ω h
+  filter_upwards [gsrBondPriceN_condExp hB hBm r₀ θ hκ hspec htT] with ω h
   change (μ[fun ω ↦ Real.exp (-gsrIntegratedRateN hB r₀ θ hκ σ ts T ω) | _]) ω
     / Real.exp (-gsrIntegratedRateN hB r₀ θ hκ σ ts t ω) = _
   rw [h, mul_div_cancel_left₀ _ (Real.exp_pos _).ne']
 
-/-- **The zero-coupon bond put in the `n`-piece GSR model.** With a `GsrVolSpec` volatility, a
-nonzero head piece (the later pieces may vanish) and every breakpoint at or below `T₁`, for
-`0 < T₀ < T₁`, a put struck at `k`
-expiring at `T₀` on the bond `P(T₀, T₁)` (an underlying `b` that is a.e. the conditional
-expectation `bondPrice` of the n-piece discount factor) is worth
+/-- **The zero-coupon bond put in the `n`-piece GSR model.** With a `GsrVolSpec` volatility whose
+breakpoints are positive and whose first piece is not zero (the later pieces may vanish), for
+`0 < T₀ < T₁`, a put struck at `k` expiring at `T₀` on the bond `P(T₀, T₁)` (an underlying `b` that
+is a.e. the conditional expectation `bondPrice` of the n-piece discount factor) is worth
 
   `P(0, T₀)·k·Φ(−d₂) − P(0, T₁)·Φ(−d₁)`,   `d₁ = bsd1 F k 0 s 1`,   `d₂ = bsd2 F k 0 s 1`,
 
 with forward price `F = P(0, T₁)/P(0, T₀)` and `s = B(T₁ − T₀)·sd(r_{T₀})`
 (`vasicekBondB κ (T₁ − T₀)·√(gsrShortRateVN κ T₀ 0 σ ts)`); `P(0, T) = zeroCurve` are the bond
-prices of the model, whose closed form `gsrBondPriceN_eq` needs every breakpoint at or below the
-horizon in question — the put's `hhi` gives it at `T₁`, while a breakpoint in `(T₀, T₁]` leaves
-the `T₀` price in its expectation form. The bond is
+prices of the model, in closed form in `gsrBondPriceN_eq`. The bond is
 `A(T₀, T₁)·exp(−B(T₁ − T₀) r_{T₀})` (`bondPrice_gsrN`) and `r_{T₀}` is Gaussian under the
 `T₀`-forward measure with variance `gsrShortRateVN κ T₀ 0 σ ts`
 (`gsrShortRateN_hasLaw_forwardMeasure`), so `value_bondPut_wiener` prices the put as a Black put.
 The measure is read as the pricing measure. -/
 theorem value_bondPut_gsrN (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
-    (hσ : σ.headD 0 ≠ 0) (h0 : 0 < T₀) (hT : T₀ < T₁) (hhi : ∀ t ∈ ts, (t : ℝ) ≤ (T₁ : ℝ))
+    (hpos : ∀ u ∈ ts, 0 < u) (hσ : σ.headD 0 ≠ 0) (h0 : 0 < T₀) (hT : T₀ < T₁)
     (hb : X b T₀ =ᵐ[μ] bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
       (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) T₀ T₁) {k : ℝ} (hk : 0 < k) :
     (bondPut b T₀ k).value μ (shortRateDiscount (gsrIntegratedRateN hB r₀ θ hκ σ ts)) X
@@ -909,9 +741,9 @@ theorem value_bondPut_gsrN (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurabl
   value_bondPut_wiener hB hBm (M := fun T ↦ vasicekIntegratedMean r₀ θ κ T)
     (c := fun _ ↦ 1) (g := fun T ↦ gsrKernelNLp hκ σ ts T)
     (fun _ _ ↦ by simp [gsrIntegratedRateN]) hb
-    (gsrShortRateVN_pos hκ hspec hσ (t := (T₀ : ℝ)) (NNReal.coe_pos.2 h0))
+    (gsrShortRateVN_pos hκ hspec hpos hσ (t := (T₀ : ℝ)) (NNReal.coe_pos.2 h0))
     (gsrShortRateN_hasLaw_forwardMeasure hB r₀ θ hκ hspec T₀) (Real.exp_pos _)
     (vasicekBondB_pos hκ (sub_pos.2 (NNReal.coe_lt_coe.2 hT))) hk
-    (bondPrice_gsrN hB hBm r₀ θ hκ hspec hT.le hhi)
+    (bondPrice_gsrN hB hBm r₀ θ hκ hspec hT.le)
 
 end MathFinLib.Contracts

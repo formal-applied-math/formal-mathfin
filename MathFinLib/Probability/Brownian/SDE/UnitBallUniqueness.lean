@@ -576,7 +576,7 @@ theorem SolvesSDE.not_ae_forall_sum_sq_le_one [Nonempty ι]
         * if k = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0) (fun z ↦ ∑ i, z i ^ 2) x := by
     have h := (hasIto_sum_sq (A := fun i ↦ -c * x i)
       (S := fun i j ↦ if i = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0) (f := fun i q ↦ q i)
-      (d := fun i ↦ -c * x i) (w := √(2 * (1 - ∑ l, x l ^ 2))) fun i ↦ HasIto.coord i).drift
+      (d := fun i ↦ -c * x i) (w := √(2 * (1 - ∑ l, x l ^ 2))) (p := x) fun i ↦ HasIto.coord i).drift
     have h1 : ∑ i, x i * (-c * x i) = -c * ∑ i, x i ^ 2 := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ ↦ by ring
@@ -609,7 +609,7 @@ theorem SolvesSDE.not_ae_forall_sum_sq_le_one [Nonempty ι]
     ((ae_prod_of_ae_forall (hball.mono fun ω h s _ ↦ h s)).mono fun p hp ↦ hgen _ hp)
   have h4 : ∫ _p : ℝ≥0 × Ω, m ∂(timeMeasureT T).prod μ = T * m := by
     rw [integral_const, smul_eq_mul, measureReal_def, ← univ_prod_univ, Measure.prod_prod,
-      measure_univ, mul_one, timeMeasureT, Measure.restrict_apply_univ, timeMeasure_Ioc,
+      measure_univ (μ := μ), mul_one, timeMeasureT, Measure.restrict_apply_univ, timeMeasure_Ioc,
       NNReal.coe_zero, sub_zero, ENNReal.toReal_ofReal T.coe_nonneg]
   rw [h4] at h3
   linarith

@@ -5856,8 +5856,8 @@ attribute [blueprint "thm:unit-ball-pathwise-uniqueness"
   let $b(t,\cdot)$ be Lipschitz on the closed unit ball uniformly in $t$, with $b(t,0)$ and
   $\gamma(t)$ bounded. Then pathwise uniqueness holds among the solutions that stay in the closed
   unit ball. For $b(t,x)=-cx$ and $\gamma=\sqrt2$ this holds for every real $c$ and every $n$
-  (`sdePathwiseUniqueOn_unitBall_neg_mul`); for $c<0$ and $n\ge1$ no solution stays in the ball, so
-  the content is $c\ge0$. It solves MF-OP-019, which asks for $n\ge2$ and
+  (`sdePathwiseUniqueOn_unitBall_neg_mul`); for $c<0$ and $n\ge1$ no solution stays in the ball
+  (`SolvesSDE.not_ae_forall_sum_sq_le_one`), so the content is $c\ge0$. It solves MF-OP-019, which asks for $n\ge2$ and
   $0<c\le2(\sqrt2-1)$: the first question in Section 5 of DeBlassie (2004). That paper proves it
   for $c>2(\sqrt2-1)$, after Swart (2002) for $c\ge1$; for $c=0$ standard methods suffice. The proof
   here is by axknxla. A function $F$ of two points with $|x-y|\le F$ has, up to errors that vanish

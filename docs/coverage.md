@@ -495,8 +495,8 @@ which solves MF-OP-019, `sc-sde-unit-ball-lipschitz-drift`, `sc-sde-unit-ball-la
 Proved, for solutions whose paths stay in the closed unit ball, in every finite dimension:
 
 - `dX = -c X dt + √(2(1 - |X|²)) dB` has pathwise uniqueness for every real `c`
-  (`sdePathwiseUniqueOn_unitBall_neg_mul`). For `c < 0` and `n ≥ 1` no solution stays in the ball, so
-  the content is `c ≥ 0`. For `n ≥ 2` and `0 < c ≤ 2(√2 - 1)` this was the first
+  (`sdePathwiseUniqueOn_unitBall_neg_mul`). For `c < 0` and `n ≥ 1` no solution stays in the ball
+  (`SolvesSDE.not_ae_forall_sum_sq_le_one`, no corpus entry), so the content is `c ≥ 0`. For `n ≥ 2` and `0 < c ≤ 2(√2 - 1)` this was the first
   open question of DeBlassie (2004, Section 5). That paper has the theorem for `c > 2(√2 - 1)`. As
   restated there, Swart (2002) has it for `c ≥ 1`, and standard methods suffice for `c = 0`. The
   statement was pinned in #972 before the proof (`Catedra/MF_OP_019/`).
@@ -8431,23 +8431,22 @@ and a derived Markov-state instance remain open under issue 616.
 
 One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`, in
 `MathFinLib/Models/Rates/GSRPiecewiseVolN.lean`. For a volatility piecewise constant over a
-breakpoint list (`GsrVolSpec`: the `n` pieces pair with `n − 1` strictly increasing positive
-breakpoints), the n-piece short rate under the `t`-forward measure of the bank account
+breakpoint list (`GsrVolSpec`: the `n` pieces pair with `n − 1` strictly increasing breakpoints),
+the n-piece short rate under the `t`-forward measure of the bank account
 `exp(∫₀ᵗ r)` (`gsrShortRateN_hasLaw_forwardMeasure`) stays Gaussian with the same variance
 `gsrShortRateVN κ t 0 σ ts` and the mean shifted by minus the covariance with `∫₀ᵗ r`, through
 `hasLaw_forwardMeasure_wienerIntegralLp` at the n-piece kernels. The same module carries the
-variance integrals as closed forms by induction over the breakpoints
-(`gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq`, each per-piece step the
-antiderivative computation, the bond-side base case `gsrKernel_integral_sq_Ioc_eq` at
-`σ₁ = σ₂`), the bond price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
-bond put (`value_bondPut_gsrN`). At one breakpoint the n-piece volatility, kernels, variances,
+variance integrals as closed forms, both from one induction over the breakpoints
+(`integral_sq_gsrSigmaN_mul`, for any continuous kernel whose square has a known antiderivative;
+`gsrKernelN_integral_sq_Ioc_eq` and `gsrShortKernelN_integral_sq_eq` are its instances), the bond
+price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
+bond put (`value_bondPut_gsrN`, for positive breakpoints and a nonzero first piece). Breakpoints
+beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one breakpoint the n-piece volatility, kernels, variances,
 integrated rate and short rate are proved equal to the two-piece ones of `GSRPiecewiseVol.lean`
 and `GSRBondPriceAt.lean` (among them `gsrBondVN_two`, `gsrShortRateVN_two`,
 `gsrIntegratedRateN_two`); no such equality is stated for the bond-price coefficient.
 
-Not proved: the piecewise-κ model (mean reversion stays constant); the bond-side theorems
-assume every breakpoint at or below the horizon, while the short-rate closed form absorbs a
-breakpoint beyond the window through the `min` slide. `gsrShortRateN` and `gsrIntegratedRateN`
+Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and `gsrIntegratedRateN`
 are defined by their Wiener representations; that they solve the short-rate SDE, and the integral
 relation between them, are cited, not proved. The corpus counts
 move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
