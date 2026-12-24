@@ -2823,8 +2823,8 @@ attribute [blueprint "thm:bs-pricing-measure-unique-general"
   measure through $T$ agrees on $\mathcal F_T$ with the Girsanov measure for
   $\theta=(m-r)/\sigma$ at any horizon $H\ge T$. Under that measure the deflated
   stock is a Brownian integral with a volatility that never vanishes, so no
-  condition on the density of a competitor is needed. For positive maturity, every pricing measure gives the
-  canonical call and put prices. For positive strike these equal the closed forms. -/)]
+  condition on the density of a competitor is needed. For positive maturity, every
+  pricing measure gives the canonical call and put prices. For positive strike these equal the closed forms. -/)]
   MathFinLib.Contracts.BlackScholes.trim_eq_of_isPricingMeasure
 
 attribute [blueprint "thm:bs-delta-hedge"
