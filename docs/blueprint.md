@@ -2939,7 +2939,6 @@ graph TD
   localItoPathwiseSquareIntegrable --> itoProcessSemimartingale
   localMartingale --> itoProcessSemimartingale
   isometryExtension --> itoProcessSemimartingale
-  semimartingaleIntegral --> itoProcessSemimartingale
   stoppedLocalItoEnergy --> itoProcessSemimartingale
   brownianMotion --> itoProductRule
   brownianNaturalFiltration --> itoProductRule

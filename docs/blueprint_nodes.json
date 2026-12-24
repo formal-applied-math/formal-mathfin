@@ -8326,7 +8326,7 @@
   "Let $B$ be a finite Brownian family with continuous paths and\n  $X_t=c+\\int_0^t\\alpha_s\\,ds+\\sum_j\\int_0^t\\gamma^j_s\\,dB^j_s$ on $[0,T]$. The drift $\\alpha$ is\n  jointly measurable, adapted and integrable in time on every path, the $\\gamma^j$ are predictable\n  with square integrable paths, all of them have finite mean energy, and $c$ may be random. Let $v$\n  be adapted and right-continuous, bounded by a constant, with paths of finite variation on the\n  half-line. Then for each $t\\le T$, almost surely,\n  $v_tX_t-\\int_{(0,t]}X\\,dv=v_0c+\\int_0^tv_s\\alpha_s\\,ds+\\sum_j\\int_0^tv_{s-}\\gamma^j_s\\,dB^j_s$,\n  and the right side is an Itô process of the same kind. The integral on the left is the one against\n  the Stieltjes measure of the path. The jump times of $v$ are not restricted.",
   "name": "MathFinLib.isItoProcess_mul_sub_integral",
   "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess",
-  "line": 154,
+  "line": 158,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-process-by-parts-finite-variation",
@@ -9977,7 +9977,7 @@
   "name": "MathFinLib.exists_isPredictableTime_section",
   "module":
   "MathFinLib.Probability.Martingales.Semimartingale.PredictableSection",
-  "line": 216,
+  "line": 200,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:predictable-section",
@@ -10989,19 +10989,18 @@
    "def:full-horizon-ito-integral"],
   "title": "The Itô integral is the integral against a semimartingale",
   "text":
-  "Let $B$ be a Brownian motion with continuous paths for a filtration. For a\n  predictable, locally bounded $\\sigma$ with $\\int_0^T\\sigma_s^2\\,ds<\\infty$ almost surely, the Itô\n  integral of $\\sigma$, built from the isometry and localisation, is the integral $\\int\\sigma\\,dB$\n  against $B$ as a semimartingale, almost surely at all times of $[0,T]$ at once. For a complete\n  filtration one local martingale on the half-line is the Itô integral on every such horizon\n  (`exists_isLocalMartingale_localItoMod_ae_eq`).",
+  "Let $B$ be a Brownian motion with continuous paths for a filtration. For a\n  predictable, locally bounded $\\sigma$ with $\\int_0^T\\sigma_s^2\\,ds<\\infty$ on every path, the Itô\n  integral of $\\sigma$, built from the isometry and localisation, is the integral $\\int\\sigma\\,dB$\n  against $B$ as a semimartingale, almost surely at all times of $[0,T]$ at once. For a complete\n  filtration a predictable, locally bounded $\\sigma$ has a version that satisfies the last\n  condition, and one local martingale on the half-line is the Itô integral of every such version on\n  every horizon (`exists_isLocalMartingale_localItoMod_ae_eq`).",
   "name": "MathFinLib.IsIntegralOperator.localItoMod_ae_eq",
   "module":
   "MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral",
-  "line": 123,
+  "line": 127,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-integral-is-semimartingale-integral",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/BrownianIntegral.lean"},
  {"uses":
-  ["thm:semimartingale-integral",
-   "def:local-martingale",
+  ["def:local-martingale",
    "def:brownian-motion",
    "def:local-ito-pathwise-square-integrable",
    "def:brownian-family",
@@ -11011,10 +11010,10 @@
    "thm:stopped-local-ito-energy"],
   "title": "An Itô process is a continuous semimartingale",
   "text":
-  "Let $dX=a\\,dt+\\sum_j\\sigma_j\\,dB^j$ on $[0,T]$ for a finite Brownian family,\n  with predictable coefficients, $\\int_0^T|a_s|\\,ds<\\infty$ and $\\int_0^T\\sigma_{j,s}^2\\,ds<\\infty$\n  almost surely, on a filtration that contains the null sets at time zero. Then $X$ agrees on $[0,T]$\n  with an initial value plus a continuous local martingale, the sum of the Itô integrals of the\n  $\\sigma_j$, plus a process of finite variation, the integral of $a$.",
+  "Let $dX=a\\,dt+\\sum_j\\sigma_j\\,dB^j$ on $[0,T]$ for a finite Brownian family with\n  continuous paths, from an initial value known at time zero, with predictable coefficients,\n  $\\int_0^T|a_s|\\,ds<\\infty$ and $\\int_0^T\\sigma_{j,s}^2\\,ds<\\infty$ almost surely, on a filtration\n  that contains the null sets at time zero. Then almost surely $X$ agrees on $[0,T]$ with an initial\n  value known at time zero, plus a continuous local martingale, the sum of the Itô integrals of the\n  $\\sigma_j$, plus a process of finite variation, the integral of $a$.",
   "name": "MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition",
   "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess",
-  "line": 346,
+  "line": 397,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-process-semimartingale",
