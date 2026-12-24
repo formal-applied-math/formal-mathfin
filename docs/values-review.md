@@ -139,6 +139,32 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1496, modules 1743 — the American call with one cash dividend
+
+This entry covers one new result, `mf-american-call-dividends`, and its module
+`Models/BlackScholes/American/AmericanCallDividends.lean`. It does not review the other entries
+and modules added since the entry below.
+
+- **Prose against statement.** The timing claim, that early exercise happens only just before the
+  ex-date, was said to need an analysis of the exercise boundary. It is not proved here, but for
+  `r ≥ 0` it would follow from optional sampling on each side of the ex-date, and for `r < 0` it is
+  false. The text says so now. "Black's approximation" names the maximum of two exact European
+  prices; the text says that Black's printed form uses the escrowed spot in the leg maturing at `T`.
+- **Junk values.** The American price is a supremum, which means nothing if the expected exercise
+  values are unbounded. `blackApproximation_le_americanPrice` assumes the bound, and the entry says
+  that no bound is constructed.
+- **Mathematical quality.** The threshold `D ≤ K(1 − e^{−r(T − t₁)})` is the condition that orders
+  the two discounted strikes. The comparison is then the monotonicity in maturity of calls on a
+  martingale (`integral_posPart_sub_mono_of_martingale`), so no Black–Scholes formula is
+  differentiated.
+- **Architecture.** `dividendCallExercise` and `cumDividendCall` both wrote the call on the stock
+  after the dividend. `cumDividendCall_equiv_dividendCallExercise` proves that they are statically
+  equivalent.
+- **Sources.** The threshold and the maximum of two prices are those of Hull's slides 32 and 33, for
+  one dividend with `T` as the next date.
+
+The next step is the timing claim for `r ≥ 0`, and with it a bound on the expected exercise values.
+
 ## 2026-12-23 — corpus 1483, modules 1728 — the integral with jumps, control, optimal portfolios and superhedging
 
 Four independent reviews split the eight lenses over the 50 entries and the new modules of fourteen

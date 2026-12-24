@@ -8666,11 +8666,14 @@ approximation — is at most the American price of the exercise right whenever t
 exercise values are bounded above (`blackApproximation_le_americanPrice`), and under the
 threshold the maximum collapses to the shifted-strike value
 (`blackApproximation_eq_expiry_of_dividend_le_threshold`). The entry's snippet conjoins these
-five results. The entry adds one result and one `full` result to the corpus. Not proved: the
-timing structure (that exercise, if at all, happens only just before the ex-date — the
-continuous-time exercise-boundary analysis), and Black's printed escrowed-spot substitution for
-the leg maturing at `T`, which prices the same forward but a different European value than the
-exact shifted-strike price the lower bound uses.
+five results. The module also proves that after the ex-date the exercise right is statically
+equivalent to `cumDividendCall` at the dividend grown to the exercise time
+(`cumDividendCall_equiv_dividendCallExercise`). The entry adds one result and one `full` result to
+the corpus. Not proved: the timing structure (that early exercise, if at all, happens only just
+before the ex-date), which for `r ≥ 0` would follow from optional sampling of the deflated exercise
+value on each side of the ex-date and for `r < 0` is false; and Black's printed escrowed-spot
+substitution for the leg maturing at `T`, which prices the same forward but a different European
+value than the exact shifted-strike price the lower bound uses.
 
 ## History
 

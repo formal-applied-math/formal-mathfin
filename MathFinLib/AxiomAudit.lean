@@ -9450,6 +9450,11 @@ strong solution with the same initial value is indistinguishable from it. -/
 
 /-! ### The American call with a cash dividend: the ex-date threshold and Black's bound (2026-12-18) -/
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.cumDividendCall_equiv_dividendCallExercise' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.cumDividendCall_equiv_dividendCallExercise
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_eq_bsCallFormula' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
