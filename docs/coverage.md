@@ -500,9 +500,8 @@ the shift as `Cov_P(u'(W), X) / E_P[u'(W)]`.
 
 Not proved: the source calls the ratio a forward price, and no forward contract is constructed.
 `Inflation.KernelGap.forwardMeasure_mean_eq_add_cov` has the same shape for a forward measure
-defined by a numéraire, over any base measure. Here the kernel is built from a pricing measure
-(`IsPricingMeasure`), it may vanish on a set that the pricing measure does not charge, and its positive mean
-is proved rather than assumed.
+defined by a numéraire, over any probability measure. Here the kernel is built from a pricing
+measure (`IsPricingMeasure`), and its positive mean is proved rather than assumed.
 
 Worked example: [CompleteLogMarket](../MathFinLibExamples/Applications/CompleteLogMarket.lean).
 
