@@ -5872,6 +5872,26 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.OUSemigroup.eval_ouGen_X_pow
 
+/-- info: 'MathFinLib.OUSemigroup.ouDensity_continuity_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.ouDensity_continuity_eq
+
+/-- info: 'MathFinLib.OUSemigroup.ouDensity_forward_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.ouDensity_forward_eq
+
+/-- info: 'MathFinLib.OUSemigroup.integral_mul_ouMarginalDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.integral_mul_ouMarginalDensity
+
+/-- info: 'MathFinLib.OUSemigroup.integral_mul_integral_ouDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.integral_mul_integral_ouDensity
+
+/-- info: 'MathFinLib.OUSemigroup.hasDerivAt_integral_mul_ouMarginalDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.OUSemigroup.hasDerivAt_integral_mul_ouMarginalDensity
+
 /-! ## CDS accrual convention: the risky annuity, CS01 and jump to default -/
 
 /-- info: 'MathFinLib.Contracts.value_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/

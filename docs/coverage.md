@@ -505,6 +505,26 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The forward equation of the Ornstein–Uhlenbeck density (2026-12-25)
+
+One new `full` entry in benchmarks/interest_rates.json, `mf-ou-forward-equation`
+([`OUSemigroupForward.lean`](../MathFinLib/Probability/Brownian/SDE/OUSemigroupForward.lean)). The
+corpus goes from 1549 to 1550 entries, and the full ones from 1510 to 1511. The transition density
+of `dX = −κX dt + σ dW` from a point is an explicit Gaussian (`ouDensity`). It satisfies
+`∂_t p = −∂_y J[p]` with the flux `J[p] = −κy·p − ∂_y(½σ²p)` (`ouDensity_continuity_eq`), which is
+the Fokker–Planck equation (`ouDensity_forward_eq`).
+
+From any finite initial law `μ` the density is the mixture `p_t` (`ouMarginalDensity`). It is
+nonnegative and keeps the mass of `μ`. For a bounded measurable payoff
+`⟨f, p_t⟩ = ⟨P_t f, μ⟩` (`integral_mul_ouMarginalDensity`), and the same holds in the printed form
+for an initial law with a density (`integral_mul_integral_ouDensity`). For a law with a finite first
+moment and a `C²` test function bounded with its two derivatives,
+`d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩` (`hasDerivAt_integral_mul_ouMarginalDensity`). The proof moves both
+pairings to `μ` and uses the backward equation there.
+
+Not proved: the pointwise equation for `p_t` from a general law, that `p_t` is the law of a solution
+started from `μ`, and uniqueness for the forward equation.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
