@@ -3229,8 +3229,13 @@ takes `ConcaveOn ℝ S u` and positions that keep the wealth in `S` (log utility
 `S = (0, ∞)`, `acceptableUnderUtility_log_convex`), and the non-coherence claim is made on the
 losses with positive wealth in every state; the `Real.log` caveat is gone.
 
-Not proved: the converses of the Arrow–Pratt characterisations (constant `A` forces an affine
-image of the exponential) and of the dominance theorems; dominance for general laws on `ℝ`; the
+Follow-up #957 (`mf-first-order-dominance-real-laws` in `benchmarks/portfolio_and_performance.json`):
+`cdf_le_cdf_iff_integral_monotone_le` characterizes first-order dominance of real probability laws
+by their expectations against bounded nondecreasing utilities, in both directions.
+
+Not proved here: the converses of the Arrow–Pratt characterisations (constant `A` forces an affine
+image of the exponential) and of the finite-grid dominance theorems; second-order dominance for
+general laws on `ℝ`; the
 continuous-law distortion integral and the Wang value `m + λσ` on a Gaussian loss (the finite-space
 theory only); VaR and expected shortfall as distortions; the Euler allocation derived from degree-1
 homogeneity (it remains the algebraic identity `sum_componentVaR_eq_portfolioVaRN`).
