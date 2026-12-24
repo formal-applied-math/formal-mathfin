@@ -1201,8 +1201,9 @@ Heston equation have one law of the solution for each law of the start too
 
 ### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
 
-Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
-and `sc-sde-lipschitz-weak-solution-initial-law`. Modules `Probability/Brownian/SDE/`
+One `full` entry in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`.
+The weak solution for each law of the start was an entry of its own and is now the existence half of
+`sc-sde-lipschitz-unique-law`. Modules `Probability/Brownian/SDE/`
 (`WeakSolution`, `LipschitzEstimate`, `PicardIteration`, `Pasting`, `LipschitzSolution`) and
 `Probability/Brownian/Ito/Filtered/LocalItoMaximal`.
 

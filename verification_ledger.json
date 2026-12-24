@@ -9894,13 +9894,6 @@
       "input_hash": "543b8435a91b0ad20298f07e973810191424dd63db28ea9c195c6747e0fba817",
       "verified_at_commit": "cd50e0e"
     },
-    "sc-exponential-affine-transform": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.5,
-      "input_hash": "d4dac990a0de739edf64054356ea11aff55bd14814653fe8089f4ba5d7c893cd",
-      "verified_at_commit": "2e8718c45"
-    },
     "sc-feynman-kac-brownian-family": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
@@ -9962,13 +9955,6 @@
       "date": "2026-12-24",
       "elapsed_s": 2.5,
       "input_hash": "3942c53be87fbb0f8b8f4e4f83babc75baa96ded2bc7361a67fba5f25db50f95",
-      "verified_at_commit": "2e8718c45"
-    },
-    "sc-heston-existence-uniqueness-in-law": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.5,
-      "input_hash": "7007af9c0e16955fea9b5b6cf84087f03002ae9d53d721a4713ff40f32a9fa13",
       "verified_at_commit": "2e8718c45"
     },
     "sc-hjb-verification": {

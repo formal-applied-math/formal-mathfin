@@ -1573,31 +1573,6 @@
       }
     },
     {
-      "id": "sc-sde-lipschitz-weak-solution-initial-law",
-      "name": "A Weak Solution of a Lipschitz SDE for Every Initial Law",
-      "description": "The equation dX = b(t, X) dt + σ(t, X) dB as in sc-sde-lipschitz-filtered-exists-unique, with coefficients that are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For every probability measure μ₀ on ℝ^ι there are a filtered probability space, a finite Brownian family on it and a continuous adapted solution whose start has the law μ₀. In terms of laws: some law on C(ℝ≥0, ℝ^ι) of a weak solution has the marginal μ₀ at time zero. That there is only one such law is not part of this entry.",
-      "domain": "stochastic_differential_equations",
-      "code": {
-        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolution\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_weak_solution_initial_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.exists_isWeakSolutionLaw μ₀\n"
-      },
-      "metadata": {
-        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.1 (weak solution) and Theorem 5.2.9 (existence)",
-        "citations": [
-          {
-            "key": "KaratzasShreve1991",
-            "locator": "Definition 5.3.1; Theorem 5.2.9"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean). The space is the product of the state space, with the law μ₀, and of a space with a Brownian family (exists_isBrownianFamily_start); the null sets are added to the filtration and the existence theorem of sc-sde-lipschitz-filtered-exists-unique is applied to the first coordinate as the start. DIFFERENCES FROM THE SOURCE: IsWeakSolutionLaw does not ask that the filtration contain the null sets or be right continuous, it asks integrability of the coefficients on every path, and it asks that all paths of the Brownian family be continuous. The spaces are those of one universe, which has room for the paths of the solution and of the driver. Axioms-clean.",
-        "provenance": {
-          "model": "claude-opus-5-6",
-          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
-        }
-      }
-    },
-    {
       "id": "sc-yamada-watanabe-uniqueness-in-law",
       "name": "Pathwise Uniqueness Implies Uniqueness in Law (Yamada–Watanabe)",
       "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B. The coefficients are jointly measurable, and along every continuous path b is integrable and σ is square integrable in time on bounded intervals; for example they are bounded on bounded sets of times and states. 𝒞 is a Borel set of continuous paths. Assume pathwise uniqueness among the solutions with paths in 𝒞: two such solutions on one filtered space, for one B, with the same start, agree almost surely. Then two weak solutions with paths in 𝒞, on two spaces, whose starts have the same law, have the same law on C(ℝ≥0, ℝ^ι). That there is a solution is neither assumed nor proved.",
@@ -1695,11 +1670,11 @@
         "lean": "import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_unique_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.existsUnique_isWeakSolutionLaw μ₀\n"
       },
       "metadata": {
-        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorems 5.2.5 and 5.2.9 and Section 5.3.D",
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.1 (weak solution), Theorems 5.2.5 and 5.2.9 and Section 5.3.D",
         "citations": [
           {
             "key": "KaratzasShreve1991",
-            "locator": "Theorems 5.2.5 and 5.2.9; Section 5.3.D"
+            "locator": "Definition 5.3.1; Theorems 5.2.5 and 5.2.9; Section 5.3.D"
           },
           {
             "key": "YamadaWatanabe1971"
@@ -1707,7 +1682,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is sc-sde-lipschitz-weak-solution-initial-law, and uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions are those whose Brownian families have all paths continuous. The Markov property is sc-sde-lipschitz-markov. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is IsLipschitzCoeff.exists_isWeakSolutionLaw (LipschitzSolution.lean), where the space is the product of the state space, with the law μ₀, and of a space with a Brownian family, and the existence theorem of sc-sde-lipschitz-filtered-exists-unique is applied to the first coordinate as the start; uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions (IsWeakSolutionLaw) are those whose Brownian families have all paths continuous and whose coefficients are integrable on every path, on a filtration that need not contain the null sets or be right continuous; the spaces are those of one universe, which has room for the paths of the solution and of the driver. The Markov property is sc-sde-lipschitz-markov. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
