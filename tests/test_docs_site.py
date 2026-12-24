@@ -81,7 +81,7 @@ def test_landmarks_toml_has_the_required_keys():
     assert landmarks
     for e in landmarks:
         assert all(e[k].strip() for k in docs_site.LANDMARK_KEYS), e["decl"]
-    assert {"MathFinLib.ito_formula_unrestricted", "MathFinLib.bs_delta_hedge_replication"} \
+    assert {"MathFinLib.ito_formula_unrestricted", "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing"} \
         <= {e["decl"] for e in landmarks}
 
 
@@ -118,7 +118,7 @@ def test_malformed_landmark_fails_loudly(tmp_path):
 
 def test_landmarks_page_shows_statements_and_placeholders(tmp_path):
     landmarks = docs_site.load_landmarks()
-    gone = "MathFinLib.bs_delta_hedge_replication"          # not in this index: a card, not a crash
+    gone = "MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing"          # not in this index: a card, not a crash
     present = [e["decl"] for e in landmarks if e["decl"] != gone]
     decls = [{"name": n, "kind": "theorem", "module": MODULE, "line": i + 1, "doc": None,
               "type": f"STATEMENT_{i} (x : ℝ)", "type_hash": str(i), "uses": []}
@@ -254,9 +254,9 @@ def test_statement_layout_of_every_shape_keeps_the_text():
 
 
 def test_math_text_drops_only_markup():
-    s = docs_site.math_text("f_xx and e^{-rt} S_t < K, in pathAssets_solves_sde")
+    s = docs_site.math_text("f_xx and e^{-rt} S_t < K, in pathAssets_strong_solution")
     assert "f<sub>xx</sub>" in s and "e<sup>-rt</sup>" in s and "S<sub>t</sub> &lt; K" in s
-    assert "pathAssets_solves_sde" in s
+    assert "pathAssets_strong_solution" in s
 
 
 class _Page(HTMLParser):

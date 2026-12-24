@@ -49,8 +49,7 @@ namespace MathFinLib.Volterra
 
 open MeasureTheory Filter Topology
 open MathFinLib.AdaptedDrift (stronglyAdapted_driftPath_of_continuous)
-open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.ItoFormulaAdapted (integrableOn_Ioc_of_continuousOn)
+open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
 open scoped NNReal ENNReal Nat
 
 variable {p x y : ℝ≥0 → ℝ} {g : ℝ≥0 → ℝ → ℝ} {R : ℝ≥0} {K : ℝ}

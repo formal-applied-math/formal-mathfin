@@ -70,11 +70,6 @@ open scoped NNReal ENNReal
 
 /-! ### Real and pathwise algebra -/
 
-/-- A function continuous on `[0, t]` is integrable on `(0, t]`. -/
-theorem integrableOn_Ioc_of_continuousOn {g : ℝ≥0 → ℝ} {t : ℝ≥0}
-    (hg : ContinuousOn g (Icc 0 t)) : IntegrableOn g (Ioc 0 t) timeMeasure :=
-  (hg.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
-
 /-- The integral over `(0, t]` of a sum of three functions continuous on `[0, t]`. -/
 private theorem setIntegral_add_add {A B C : ℝ≥0 → ℝ} {t : ℝ≥0}
     (hf : ContinuousOn A (Icc 0 t)) (hg : ContinuousOn B (Icc 0 t))
@@ -453,18 +448,6 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open ItoIntegralL2 ItoIntegralLocalised AdaptedDrift LocalisationInMeasure ItoIntegralRiemannBridge
 open scoped NNReal
 
-/-- The continuous deterministic bank account has Lebesgue rate (q e^{qt}). -/
-theorem exp_eq_one_add_driftPath (q : ℝ) (t : ℝ≥0) :
-    Real.exp (q * t) = 1 + ∫ s in Ioc 0 t, q * Real.exp (q * s) ∂timeMeasure := by
-  rw [setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
-    (fun x ↦ q * Real.exp (q * x)), NNReal.coe_zero]
-  have hd (s : ℝ) : HasDerivAt (fun x ↦ Real.exp (q * x)) (q * Real.exp (q * s)) s := by
-    simpa [mul_comm] using (((hasDerivAt_id' s).const_mul q).exp)
-  have hc : Continuous fun s : ℝ ↦ q * Real.exp (q * s) := by fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
-    (hc.intervalIntegrable _ _)]
-  simp
-
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
@@ -529,7 +512,7 @@ theorem ae_exp_mul_of_ito_representation {X b v : ℝ≥0 → Ω → ℝ} {x₀ 
   have hE : ∀ᵐ ω ∂μ, ∀ t ∈ Icc 0 T, E t ω = e t ω := by
     filter_upwards [hzero] with ω hω t ht
     simpa [E, localItoProcess, driftPath, e, a, hω t ht] using
-      (exp_eq_one_add_driftPath q t).symm
+      (exp_mul_eq_one_add_setIntegral_Ioc q t).symm
   have hv'p := isStronglyPredictable_of_bdd_adapted_cont hBmeas hv'a hv'c
   have hI := ae_predItoIntegral_congr hB T hBmeas hBcont hv (ae_of_all _ hvc)
     hv'p (ae_of_all _ fun ω ↦ (hv'c ω).continuousOn)
