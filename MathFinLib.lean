@@ -531,6 +531,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableSecti
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
+-- change of measure which weights the big jumps
+public import MathFinLib.Probability.Martingales.Semimartingale.ProgressiveDensity
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
