@@ -117,7 +117,7 @@ theorem lintegral_ofReal_le_mul_exp_of_isLocalMartingale {Y M : ℝ≥0 → Ω �
     have h3 : ∫ s in Ioc 0 v, Y s ω ∂timeMeasure ≤ ∫ s in Ioc 0 t, Z n s ω ∂timeMeasure :=
       (setIntegral_congr_fun measurableSet_Ioc h2).trans_le
         (setIntegral_mono_set (hZi n ω t) (ae_of_all _ fun s ↦ hZ0 n s ω)
-          (Ioc_subset_Ioc_right hvt).eventuallyLE)
+          (ae_of_all _ fun _ hs ↦ Ioc_subset_Ioc_right hvt hs))
     have h4 : Y v ω ≤ a + K * ∫ s in Ioc 0 v, Y s ω ∂timeMeasure + M v ω := h1 v (hvt.trans ht)
     have h5 := mul_le_mul_of_nonneg_left h3 K.coe_nonneg
     change Y v ω ≤ a + K * ∫ s in Ioc 0 t, Z n s ω ∂timeMeasure + M v ω
