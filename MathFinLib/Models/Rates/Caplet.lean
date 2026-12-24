@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -32,7 +32,7 @@ underlying `b` is `P(T₀, T₁)` at `T₀` (a.e.) and `ℓ` is the simple forwa
 * A **cap** is its schedule of caplets (`cap`), worth their sum (`value_cap`), hence
   `(1 + δK)` times a strip of bond puts (`value_cap_eq_bondPuts`). A **floor** is the schedule of
   floorlets `δ (K − L)⁺` (`floor`), and a cap less a floor is statically the schedule of swaplets
-  `δ (L − K)` (`cap_sub_floor_equiv`), with no model; in value, in every model with integrable
+  `δ (L − K)` (`mk_cap_sub_floor`), with no model; in value, in every model with integrable
   deflated payoffs, the cap is worth the floor plus the swaplets (`value_cap_sub_floor`).
 * **Black-76.** If `L(T₀, T₁)` is lognormal under the `T₁`-forward measure
   (`forwardMeasure`), the caplet is worth `P(0, T₁) · blackCaplet F K σ T δ`
@@ -235,7 +235,7 @@ omit [IsProbabilityMeasure Q] in
 /-- **Cap–floor parity, in value**: in every model in which each caplet's and each floorlet's
 discounted payoff is integrable, a cap is worth the floor plus the schedule of swaplets
 `δ (L − K)`. The pointwise identity `(L − K)⁺ − (K − L)⁺ = L − K` is the static parity
-`cap_sub_floor_equiv`; `Contract.value_payFlows_sub` carries it to values, so no integrability of
+`mk_cap_sub_floor`; `Contract.value_payFlows_sub` carries it to values, so no integrability of
 the swaplets is assumed. -/
 theorem value_cap_sub_floor (ℓ : ℕ → ι) (T : ℕ → ℝ≥0) (δ K : ℝ) (n : ℕ)
     (hcap : ∀ i < n, Integrable

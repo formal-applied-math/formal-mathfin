@@ -222,6 +222,8 @@ graph TD
   convexRiskRepresentation["Representation of convex risk measures"]:::proved
   coxDefaultConstruction["Default times with a random intensity"]:::proved
   cramerLundbergClaims["Cramér–Lundberg claims"]:::proved
+  crrBsCallRate["An explicit inverse-step error bound for the CRR European call"]:::proved
+  crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
   csiszarInequality["Csiszár's inequality for the law of least entropy"]:::proved
   dcfConstantCostCounterexample["Risk-neutral transversality in the constant-cost example"]:::proved
   dcfExitTransversality["Risk-neutral transversality without subjective transversality"]:::proved
@@ -276,6 +278,7 @@ graph TD
   poissonProcessWald["Wald's identity along a Poisson process"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
   purgedCvIndependence["Purged cross-validation: σ-algebra independence"]:::proved
+  putCallParity["Put-call parity"]:::proved
   quadraticVariation["Quadratic variation of Brownian motion"]:::proved
   quantileConvergenceInDistribution["Quantiles under convergence in distribution"]:::proved
   quantileTransform["Quantile transform and probability integral transform"]:::proved
@@ -338,8 +341,7 @@ graph TD
   continuousSecondFtap["The second fundamental theorem on a chosen information set"]:::proved
   continuousSuperhedging["Least cost of a superhedge for a bounded claim"]:::proved
   creditPortfolioIsMerton["The one-factor credit portfolio is Merton's"]:::proved
-  crrBsCallRate["An explicit inverse-step error bound for the CRR European call"]:::proved
-  crrBsConvergence["Cox–Ross–Rubinstein convergence to Black–Scholes"]:::proved
+  crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   cvaIsPrice["CVA is the price of the default loss"]:::proved
   dcfDeflatedTransversality["Fixed-measure DCF uniqueness under transversality"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
@@ -403,7 +405,6 @@ graph TD
   numeraireInvariance["Numéraire invariance of the pricing measure"]:::proved
   oneLawReplication["Testing exact admissible replication at a single price"]:::proved
   productRuleJumps["The product rule for processes with jumps"]:::proved
-  putCallParity["Put-call parity"]:::proved
   quadraticCovariation["Quadratic covariation as the limit of products of increments"]:::proved
   rawFiltrationMimickingMartingale["Kellerer's theorem on ℝᵈ for the raw filtration"]:::proved
   revealedMarket["The market of a value revealed at a random time"]:::proved
@@ -441,7 +442,6 @@ graph TD
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
   continuousGridCompleteness["When a finite grid in a continuous market is complete"]:::proved
-  crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
   dcfFundamentalLimit["The conditional cashflow sums converge to fundamental value"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
   dcfMilesEzzell["The Miles–Ezzell WACC adjustment"]:::proved
@@ -995,6 +995,22 @@ graph TD
   fatouProperty --> convexRiskRepresentation
   coxDefaultTime --> coxDefaultConstruction
   compoundPoissonWald --> cramerLundbergClaims
+  blackScholesLaw --> crrBsCallRate
+  coinFlipMeasure --> crrBsCallRate
+  contract --> crrBsCallRate
+  contractValue --> crrBsCallRate
+  crrRiskNeutralProbability --> crrBsCallRate
+  standardNormalCdf --> crrBsCallRate
+  statePricePricing --> crrBsCallRate
+  productPathConditioning --> crrBsCallRate
+  blackScholesLaw --> crrBsConvergence
+  coinFlipMeasure --> crrBsConvergence
+  contract --> crrBsConvergence
+  contractValue --> crrBsConvergence
+  crrRiskNeutralProbability --> crrBsConvergence
+  standardNormalCdf --> crrBsConvergence
+  statePricePricing --> crrBsConvergence
+  productPathConditioning --> crrBsConvergence
   entropyProjection --> csiszarInequality
   riskNeutralTransversality --> dcfConstantCostCounterexample
   productPathConditioning --> dcfConstantCostCounterexample
@@ -1079,6 +1095,8 @@ graph TD
   contractValue --> premiumIsPrice
   survivalFunction --> premiumIsPrice
   brownianMotion --> purgedCvIndependence
+  contract --> putCallParity
+  contractValue --> putCallParity
   brownianMotion --> quadraticVariation
   quantile --> quantileConvergenceInDistribution
   quantile --> quantileTransform
@@ -1258,24 +1276,19 @@ graph TD
   mertonDefaultProbability --> creditPortfolioIsMerton
   quantile --> creditPortfolioIsMerton
   standardNormalCdf --> creditPortfolioIsMerton
-  blackScholesLaw --> crrBsCallRate
-  coinFlipMeasure --> crrBsCallRate
-  contract --> crrBsCallRate
-  contractValue --> crrBsCallRate
-  crrRiskNeutralProbability --> crrBsCallRate
-  standardNormalCdf --> crrBsCallRate
-  statePricePricing --> crrBsCallRate
-  productPathConditioning --> crrBsCallRate
-  staticParity --> crrBsCallRate
-  blackScholesLaw --> crrBsConvergence
-  coinFlipMeasure --> crrBsConvergence
-  contract --> crrBsConvergence
-  contractValue --> crrBsConvergence
-  crrRiskNeutralProbability --> crrBsConvergence
-  standardNormalCdf --> crrBsConvergence
-  statePricePricing --> crrBsConvergence
-  productPathConditioning --> crrBsConvergence
-  staticParity --> crrBsConvergence
+  blackScholesLaw --> crrMarketCallLimit
+  bsCallPrice --> crrMarketCallLimit
+  coinFlipMeasure --> crrMarketCallLimit
+  contract --> crrMarketCallLimit
+  contractValue --> crrMarketCallLimit
+  crrRiskNeutralProbability --> crrMarketCallLimit
+  emm --> crrMarketCallLimit
+  market --> crrMarketCallLimit
+  pricingFunctional --> crrMarketCallLimit
+  pricingMeasure --> crrMarketCallLimit
+  standardNormalCdf --> crrMarketCallLimit
+  statePricePricing --> crrMarketCallLimit
+  crrBsCallRate --> crrMarketCallLimit
   contractValue --> cvaIsPrice
   market --> cvaIsPrice
   pricingFunctional --> cvaIsPrice
@@ -1521,9 +1534,6 @@ graph TD
   continuousNflvr --> oneLawReplication
   integralOperator --> productRuleJumps
   quadraticCovariation --> productRuleJumps
-  contract --> putCallParity
-  contractValue --> putCallParity
-  staticParity --> putCallParity
   integralOperator --> quadraticCovariation
   quadraticCovariation --> quadraticCovariation
   convexOrder --> rawFiltrationMimickingMartingale
@@ -1676,19 +1686,6 @@ graph TD
   dmwMultiAsset --> continuousGridCompleteness
   martingaleTransform --> continuousGridCompleteness
   secondFtapConverse --> continuousGridCompleteness
-  blackScholesLaw --> crrMarketCallLimit
-  bsCallPrice --> crrMarketCallLimit
-  coinFlipMeasure --> crrMarketCallLimit
-  contract --> crrMarketCallLimit
-  contractValue --> crrMarketCallLimit
-  crrRiskNeutralProbability --> crrMarketCallLimit
-  emm --> crrMarketCallLimit
-  market --> crrMarketCallLimit
-  pricingFunctional --> crrMarketCallLimit
-  pricingMeasure --> crrMarketCallLimit
-  standardNormalCdf --> crrMarketCallLimit
-  statePricePricing --> crrMarketCallLimit
-  crrBsCallRate --> crrMarketCallLimit
   dcfDiscountDenominator --> dcfFundamentalLimit
   dcfFundamentalDeflatedValue --> dcfFundamentalLimit
   dcfFiniteContinuation --> dcfFundamentalLimit
@@ -4584,6 +4581,8 @@ graph TD
 | `thm:convex-risk-representation` Representation of convex risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-risk-representation%22%20in%3Abody) |
 | `thm:cox-default-construction` Default times with a random intensity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acox-default-construction%22%20in%3Abody) |
 | `thm:cramer-lundberg-claims` Cramér–Lundberg claims | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acramer-lundberg-claims%22%20in%3Abody) |
+| `thm:crr-bs-call-rate` An explicit inverse-step error bound for the CRR European call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-bs-call-rate%22%20in%3Abody) |
+| `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
 | `thm:csiszar-inequality` Csiszár's inequality for the law of least entropy | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acsiszar-inequality%22%20in%3Abody) |
 | `thm:dcf-constant-cost-counterexample` Risk-neutral transversality in the constant-cost example | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-constant-cost-counterexample%22%20in%3Abody) |
 | `thm:dcf-exit-transversality` Risk-neutral transversality without subjective transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-exit-transversality%22%20in%3Abody) |
@@ -4638,6 +4637,7 @@ graph TD
 | `thm:poisson-process-wald` Wald's identity along a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-wald%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
 | `thm:purged-cv-independence` Purged cross-validation: σ-algebra independence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apurged-cv-independence%22%20in%3Abody) |
+| `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
 | `thm:quadratic-variation` Quadratic variation of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquadratic-variation%22%20in%3Abody) |
 | `thm:quantile-convergence-in-distribution` Quantiles under convergence in distribution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-convergence-in-distribution%22%20in%3Abody) |
 | `thm:quantile-transform` Quantile transform and probability integral transform | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-transform%22%20in%3Abody) |
@@ -4700,8 +4700,7 @@ graph TD
 | `thm:continuous-second-ftap` The second fundamental theorem on a chosen information set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-second-ftap%22%20in%3Abody) |
 | `thm:continuous-superhedging` Least cost of a superhedge for a bounded claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-superhedging%22%20in%3Abody) |
 | `thm:credit-portfolio-is-merton` The one-factor credit portfolio is Merton's | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acredit-portfolio-is-merton%22%20in%3Abody) |
-| `thm:crr-bs-call-rate` An explicit inverse-step error bound for the CRR European call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-bs-call-rate%22%20in%3Abody) |
-| `thm:crr-bs-convergence` Cox–Ross–Rubinstein convergence to Black–Scholes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-bs-convergence%22%20in%3Abody) |
+| `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:cva-is-price` CVA is the price of the default loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acva-is-price%22%20in%3Abody) |
 | `thm:dcf-deflated-transversality` Fixed-measure DCF uniqueness under transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-deflated-transversality%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
@@ -4765,7 +4764,6 @@ graph TD
 | `thm:numeraire-invariance` Numéraire invariance of the pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-invariance%22%20in%3Abody) |
 | `thm:one-law-replication` Testing exact admissible replication at a single price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-law-replication%22%20in%3Abody) |
 | `thm:product-rule-jumps` The product rule for processes with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-rule-jumps%22%20in%3Abody) |
-| `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
 | `thm:quadratic-covariation` Quadratic covariation as the limit of products of increments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquadratic-covariation%22%20in%3Abody) |
 | `thm:raw-filtration-mimicking-martingale` Kellerer's theorem on ℝᵈ for the raw filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Araw-filtration-mimicking-martingale%22%20in%3Abody) |
 | `thm:revealed-market` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
@@ -4803,7 +4801,6 @@ graph TD
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
 | `thm:continuous-grid-completeness` When a finite grid in a continuous market is complete | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-grid-completeness%22%20in%3Abody) |
-| `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
 | `thm:dcf-fundamental-limit` The conditional cashflow sums converge to fundamental value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-limit%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
 | `thm:dcf-miles-ezzell` The Miles–Ezzell WACC adjustment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-miles-ezzell%22%20in%3Abody) |
