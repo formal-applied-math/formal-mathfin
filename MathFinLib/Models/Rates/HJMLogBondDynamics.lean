@@ -186,8 +186,7 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] fun p ↦ M.starVol p.1 T p.2) :
     M.logBondNoise t T =ᵐ[μ] ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t g) := by
   have h1 := stochFubini_ofCLM (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t) (fun w ↦
-      M.volTrunc w) hφ
-    M.truncVol hψ M.volTrunc_ae g
+      M.volTrunc w) hφ M.truncVol hψ (ae_of_all _ M.volTrunc_ae) g
     (hg.trans (Filter.Eventually.of_forall fun p ↦ (M.integral_truncVol T p).symm))
   have h2 := coeFn_integral_ae_eq (m := μ)
     (fun w ↦ itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t (M.volTrunc w))

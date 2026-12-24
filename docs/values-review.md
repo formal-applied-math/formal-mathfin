@@ -139,6 +139,43 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1554, modules 1814 — finance models on one Itô differential, second part
+
+Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
+vacuous. One corpus entry had become weaker in the conversion and is restored. The findings below were
+fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** The Black–Scholes and the Bachelier model each proved that their pricing
+  law is unique. The reason is one: a price with the Itô differential `dS = ψ dB`, `ψ` without zeros,
+  is a martingale under a single law on the Brownian filtration
+  (`trim_eq_of_martingale_of_hasItoDifferential`). Both models are now a few lines. They need only that
+  the volatility is not zero, and for Black–Scholes that the initial price is not.
+- **Inspired math.** The short rate is a process on each path and solves its equation. The integrated
+  rate in the bond price is its integral over time, by integration by parts
+  (`mf-hull-white-rate-equation`). Gyöngy's theorem concludes that the two processes have the same laws,
+  from the uniqueness of the forward equation, where it gave the means of test functions before.
+- **Prose against statement.** Twenty-seven descriptions and scopes said that the short-rate equation is
+  cited and not proved. They say now that it is proved for constant volatility and continuous Brownian
+  paths. The entries on Dupire's formula and the gamma swap did not mention that the paths of the
+  Brownian motions are continuous.
+- **Coherence.** The integrated rate of the model without drift was defined beside the Ho–Lee rate, of
+  which it is the case of zero drift. The Doléans density of a constant had two proofs. The
+  exponential step after the horizon is stated for any filtration.
+- **Concept clarity.** The one Itô process of the library had no node on the blueprint. It has one,
+  `def:ito-differential`, and the models rest on it there too.
+- **Proof economy.** The older drift operator, the density-restricted uniqueness theorems and the
+  second construction of the short rate are gone. The library is about 2,500 lines shorter.
+
+### Next work in order
+
+1. Delete the older Itô formulas and state their entries with `HasItoDifferential`; then one name for the
+   integral against a Brownian motion. [#951]
+2. The existence and uniqueness of the pricing law is written twice, for a pricing measure and for a local
+   one, in both models. [#951]
+3. The driver of a constant market price of risk is a Brownian motion of any filtration, not only of
+   the natural one. The uniqueness theorem gives the pricing law of a local volatility model with
+   positive volatility. [#951]
+
 ## 2026-12-24 — corpus 1555, modules 1815 — Itô's formula for continuous semimartingales, and the Poisson integral
 
 Three reviewers split the eight lenses and read the branch. No theorem is false or vacuous. The findings

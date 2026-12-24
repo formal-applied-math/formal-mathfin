@@ -58,7 +58,7 @@ theorem stochFubini_ito (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
         (natFiltration hBmeas)))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ψ u)
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] ψ u)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∫ u, ItoIntegralCovariation.itoIsometry hB T hBmeas (φ u) ∂ν
@@ -83,7 +83,7 @@ theorem stochFubini_wiener (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (φ : A → Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (hφ : Integrable φ ν)
     (ψ : A → ℝ → ℝ)
     (hψ : JointIntegrable ψ ν (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] ψ u)
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] ψ u)
     (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (hg : ⇑g =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∫ u, wienerIntegralLp B hB T (φ u) ∂ν = wienerIntegralLp B hB T g :=
