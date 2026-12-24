@@ -350,7 +350,7 @@ theorem brownian (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fu
       (hc j), ae_all_iff.2 fun j ↦ localItoMod_one (hB.filtered j) (hBc j) h1] with ω h2 h3 t ht
     have h4 (j : J) : localItoMod (hB.filtered j) (hc j) t ω = c j * B j t ω - c j * B j 0 ω := by
       rw [h2 j t ht, h3 j t ht, mul_sub]
-    rw [driftPath_const, Finset.sum_congr rfl fun j _ ↦ h4 j, Finset.sum_sub_distrib]
+    rw [AdaptedDrift.driftPath_const, Finset.sum_congr rfl fun j _ ↦ h4 j, Finset.sum_sub_distrib]
     ring
 
 /-- A process with an Itô differential has an adapted version with every path continuous. -/

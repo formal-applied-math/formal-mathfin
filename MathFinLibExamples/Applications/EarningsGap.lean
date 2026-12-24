@@ -80,7 +80,8 @@ def drift (_ : ℝ≥0) (x : Unit → ℝ) (_ : Unit) : ℝ := -(localVol (x ())
 def vol (_ : ℝ≥0) (x : Unit → ℝ) (_ _ : Unit) : ℝ := localVol (x ())
 
 lemma isLipschitzCoeff : IsLipschitzCoeff drift vol :=
-  isLipschitzCoeff_scalar lipschitzWith_drift lipschitzWith_localVol
+  isLipschitzCoeff_scalar (σ := fun x _ ↦ localVol x) lipschitzWith_drift fun _ ↦
+    lipschitzWith_localVol
 
 /-- The log-price at the open: `0.08` after good earnings (`true`), `-0.08` after bad ones. -/
 def level (good : Bool) (_ : Unit) : ℝ := if good then 8 / 100 else -(8 / 100)

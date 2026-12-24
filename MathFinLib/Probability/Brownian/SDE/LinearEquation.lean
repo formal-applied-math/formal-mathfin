@@ -29,7 +29,7 @@ Black–Scholes model.
 * `HasItoDifferential.mul_exp`: `ξ e^L` solves the linear equation.
 * `HasItoDifferential.ae_forall_eq_mul_exp`: every solution is `X_0 e^{L - L_0}`.
 * `isScalarSDESolution_geometric`: geometric Brownian motion solves `dX = m X dt + ∑ⱼ vⱼ X dBʲ`.
-* `IsScalarSDESolution.ae_forall_eq_geometric`: it is the only solution.
+* `HasItoDifferential.ae_forall_eq_geometric`: it is the only one.
 
 ## References
 
@@ -49,7 +49,7 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.ItoLocalMartingale (nullsAlg)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open scoped NNReal
 
@@ -117,14 +117,15 @@ theorem mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg m
 
 /-- **The linear equation has one solution.** If `dX = a X dt + ∑ⱼ σⱼ X dBʲ` and
 `dL = (a - ½ ∑ⱼ σⱼ²) dt + ∑ⱼ σⱼ dBʲ`, then `X_t = X_0 e^{L_t - L_0}` for all `t ≤ T`, almost
-surely. -/
-theorem ae_forall_eq_mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+surely. The filtration is any. -/
+theorem ae_forall_eq_mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hX : HasItoDifferential hB T X (fun s ω ↦ a s ω * X s ω) fun j s ω ↦ σ j s ω * X s ω)
     (hL : HasItoDifferential hB T L (fun s ω ↦ a s ω - 1 / 2 * ∑ j, σ j s ω ^ 2) σ) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X 0 ω * Real.exp (L t ω - L 0 ω) := by
   -- `X e^{-L}` has neither drift nor noise
-  have h1 := hX.mul hBc h0 (((const hB hBc T 0).sub hL hBc).exp hBc h0)
-  have h2 : HasItoDifferential hB T (fun t ω ↦ X t ω * Real.exp (0 - L t ω)) (fun _ _ ↦ 0)
+  have h1 := (hX.nullAugmentation hBc).mul hBc le_sup_right
+    (((const hB.nullAugmentation hBc T 0).sub (hL.nullAugmentation hBc) hBc).exp hBc le_sup_right)
+  have h2 : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ X t ω * Real.exp (0 - L t ω)) (fun _ _ ↦ 0)
       fun _ _ _ ↦ 0 := by
     refine h1.congr (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
       fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
@@ -152,41 +153,49 @@ end HasItoDifferential
 
 variable {ξ : Ω → ℝ} {m : ℝ} {v : J → ℝ}
 
-/-- **Geometric Brownian motion solves its equation**: on a filtration that contains the null sets
-at time zero, `X_t = ξ exp((m - ½ ∑ⱼ vⱼ²) t + ∑ⱼ vⱼ Bʲ_t)` solves `dX = m X dt + ∑ⱼ vⱼ X dBʲ` on every
-`[0, T]`, from every start `ξ` that is known at time zero. -/
-theorem isScalarSDESolution_geometric (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ) (hξ : Measurable[ℱ 0] ξ) (m : ℝ)
-    (v : J → ℝ) (T : ℝ≥0) :
+/-- **Geometric Brownian motion solves its equation**: from every start `ξ` that is known at time
+zero, `X_t = ξ exp((m - ½ ∑ⱼ vⱼ²) t + ∑ⱼ vⱼ Bʲ_t)` solves `dX = m X dt + ∑ⱼ vⱼ X dBʲ` on every
+`[0, T]`. The filtration is any on which `B` is a Brownian family. -/
+theorem isScalarSDESolution_geometric (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hξ : Measurable[ℱ 0] ξ) (m : ℝ) (v : J → ℝ)
+    (T : ℝ≥0) :
     IsScalarSDESolution hB (fun _ x ↦ m * x) (fun _ x j ↦ v j * x) T ξ fun t ω ↦
       ξ ω * Real.exp ((m - 1 / 2 * ∑ j, v j ^ 2) * t + ∑ j, v j * B j t ω) := by
   have hc : IsPathIntegrableCoeff (fun _ (x : Unit → ℝ) (_ : Unit) ↦ m * x ())
       fun _ x _ j ↦ v j * x () :=
     .of_continuous (b := fun x _ ↦ m * x ()) (σ := fun x _ j ↦ v j * x ()) (by fun_prop)
       (by fun_prop)
-  refine (isScalarSDESolution_iff_hasItoDifferential hBc (hc T)).2 ⟨fun t ↦ ?_, fun ω ↦ ?_, ?_,
-    (HasItoDifferential.brownian hB hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v).mul_exp
-      (a := fun _ _ ↦ m) hBc h0 hξ⟩
-  · have hξt : Measurable[ℱ t] ξ := hξ.mono (ℱ.mono zero_le) le_rfl
+  have hX (t : ℝ≥0) : Measurable[ℱ t] fun ω ↦
+      ξ ω * Real.exp ((m - 1 / 2 * ∑ j, v j ^ 2) * t + ∑ j, v j * B j t ω) := by
+    have hξt : Measurable[ℱ t] ξ := hξ.mono (ℱ.mono zero_le) le_rfl
     have hBt (j : J) : Measurable[ℱ t] (B j t) := ((hB.filtered j).stronglyAdapted t).measurable
     let : MeasurableSpace Ω := ℱ t
-    exact (hξt.mul (measurable_const.add
-      (Finset.measurable_fun_sum _ fun j _ ↦ (hBt j).const_mul (v j))).exp).stronglyMeasurable
+    exact hξt.mul (measurable_const.add
+      (Finset.measurable_fun_sum _ fun j _ ↦ (hBt j).const_mul (v j))).exp
+  have hle (t : ℝ≥0) : ℱ t ≤ nullAugmentation ℱ μ t := le_sup_left
+  refine IsSDESolution.of_nullAugmentation hBc (hc T) (fun t ↦ Measurable.stronglyMeasurable <|
+    @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ hX t)
+    ((isScalarSDESolution_iff_hasItoDifferential hBc (hc T)).2 ⟨fun t ↦
+      ((hX t).mono (hle t) le_rfl).stronglyMeasurable, fun ω ↦ ?_, ?_,
+      (HasItoDifferential.brownian hB.nullAugmentation hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v).mul_exp
+        (a := fun _ _ ↦ m) hBc le_sup_right (hξ.mono (hle 0) le_rfl)⟩)
   · have h1 (j : J) := hBc j ω
     fun_prop
   · filter_upwards [ae_all_iff.2 fun j ↦ (hB.law j).eval_zero_ae_eq_zero] with ω h1
     simp [h1]
 
-/-- **Geometric Brownian motion is the only solution** of `dX = m X dt + ∑ⱼ vⱼ X dBʲ` from `ξ`:
-almost surely, at all times of `[0, T]`. -/
-theorem FilteredIto.IsScalarSDESolution.ae_forall_eq_geometric
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) {X : ℝ≥0 → Ω → ℝ}
-    (h : IsScalarSDESolution hB (fun _ x ↦ m * x) (fun _ x j ↦ v j * x) T ξ X) :
+/-- **Geometric Brownian motion is the only solution.** Every process with
+`dX = m X dt + ∑ⱼ vⱼ X dBʲ` on `[0, T]` and `X_0 = ξ` is
+`ξ exp((m - ½ ∑ⱼ vⱼ²) t + ∑ⱼ vⱼ Bʲ_t)`, almost surely, at all times of `[0, T]`. No moment of `X` is
+assumed, and no continuity of its paths. -/
+theorem HasItoDifferential.ae_forall_eq_geometric (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {X : ℝ≥0 → Ω → ℝ}
+    (hX : HasItoDifferential hB T X (fun s ω ↦ m * X s ω) fun j s ω ↦ v j * X s ω)
+    (hξ : X 0 =ᵐ[μ] ξ) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
       X t ω = ξ ω * Real.exp ((m - 1 / 2 * ∑ j, v j ^ 2) * t + ∑ j, v j * B j t ω) := by
-  filter_upwards [HasItoDifferential.ae_forall_eq_mul_exp (a := fun _ _ ↦ m)
-    (σ := fun j _ _ ↦ v j) hBc h0 (h.hasItoDifferential hBc (by fun_prop))
-    (HasItoDifferential.brownian hB hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v), h.zero_ae hBc,
+  filter_upwards [ae_forall_eq_mul_exp (a := fun _ _ ↦ m) (σ := fun j _ _ ↦ v j) hBc hX
+    (brownian hB hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v), hξ,
     ae_all_iff.2 fun j ↦ (hB.law j).eval_zero_ae_eq_zero] with ω h1 h2 h3 t ht
   rw [h1 t ht, h2]
   simp [h3]

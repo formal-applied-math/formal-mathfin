@@ -114,8 +114,8 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → ℝ → ℝ}
   {σ : ℝ≥0 → ℝ → J → ℝ} {T K : ℝ≥0} {y y' : Ω → ℝ} {X Y : ℝ≥0 → Ω → ℝ}
 
-/-- **The real process `X` solves `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ`, `X₀ = y`, on `[0, T]`**: it is
-a solution in the sense of `IsSDESolution`, for a state with one coordinate. -/
+/-- **The real process `X` solves `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ`, `X₀ = y`, on `[0, T]`**: it
+is a solution in the sense of `IsSDESolution`, for a state with one coordinate. -/
 def IsScalarSDESolution (hB : IsBrownianFamily B ℱ μ) (b : ℝ≥0 → ℝ → ℝ) (σ : ℝ≥0 → ℝ → J → ℝ)
     (T : ℝ≥0) (y : Ω → ℝ) (X : ℝ≥0 → Ω → ℝ) : Prop :=
   IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T (fun ω (_ : Unit) ↦ y ω)
@@ -178,7 +178,8 @@ theorem isScalarSDESolution_iff_hasItoDifferential {hB : IsBrownianFamily B ℱ 
     (hc : PathIntegrableCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
       (fun t x _ ↦ σ t (x ())) T) :
     IsScalarSDESolution hB b σ T y X ↔ StronglyAdapted ℱ X ∧ (∀ ω, Continuous fun t ↦ X t ω) ∧
-      X 0 =ᵐ[μ] y ∧ HasItoDifferential hB T X (fun s ω ↦ b s (X s ω)) fun j s ω ↦ σ s (X s ω) j := by
+      X 0 =ᵐ[μ] y ∧
+        HasItoDifferential hB T X (fun s ω ↦ b s (X s ω)) fun j s ω ↦ σ s (X s ω) j := by
   refine ⟨fun h ↦ ⟨h.adapted, h.continuous, h.zero_ae hBc,
     IsSDESolution.hasItoDifferential hBc hc.measurable_drift h ()⟩, fun ⟨h1, h2, h3, h4⟩ ↦ ?_⟩
   exact (isSDESolution_iff_hasItoDifferential hBc hc).2 ⟨fun t ↦ Measurable.stronglyMeasurable <|

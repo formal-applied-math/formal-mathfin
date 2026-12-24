@@ -96,4 +96,21 @@ theorem isSDESolution_iff_hasItoDifferential (hBc : ∀ j ω, Continuous fun t �
   exact ⟨hX, hXc, fun i ω ↦ hc.drift (hXc ω) i, hσ,
     (ae_all_iff.2 h1).mono fun ω h t ht i ↦ h i t ht⟩
 
+/-- **A solution on the filtration with the null sets added is a solution on the filtration
+itself**, if it is adapted there. Existence theorems ask for the null sets, to have a version that is
+continuous on every path. A solution that is given by a formula does not need them. -/
+theorem IsSDESolution.of_nullAugmentation (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : PathIntegrableCoeff b σ T) (hX : StronglyAdapted ℱ X)
+    (h : IsSDESolution hB.nullAugmentation b σ T y X) : IsSDESolution hB b σ T y X where
+  adapted := hX
+  continuous := h.continuous
+  drift := h.drift
+  diffusion := hc.pathwiseSquareIntegrable hX h.continuous
+  equation := by
+    filter_upwards [h.equation, ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
+      localItoMod_eq_of_le_filtration (fun _ ↦ le_sup_left) (hB.filtered j)
+        (hB.nullAugmentation.filtered j) (hBc j) (hc.pathwiseSquareIntegrable hX h.continuous i j)
+        (h.diffusion i j)] with ω h1 h2 t ht i
+    rw [h1 t ht i, Finset.sum_congr rfl fun j _ ↦ h2 i j t ht]
+
 end MathFinLib.FilteredIto

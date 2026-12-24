@@ -72,10 +72,10 @@ def drift (_ : ℝ≥0) (x : Unit → ℝ) (_ : Unit) : ℝ := κ * (θ - x ())
 def vol (_ : ℝ≥0) (_ : Unit → ℝ) (_ _ : Unit) : ℝ := v
 
 lemma isLipschitzCoeff : IsLipschitzCoeff (drift κ θ) (vol v) :=
-  isLipschitzCoeff_scalar (b := fun x ↦ κ * (θ - x)) (σ := fun _ ↦ v)
+  isLipschitzCoeff_scalar (b := fun x ↦ κ * (θ - x)) (σ := fun _ _ ↦ v)
     (Lb := ‖κ‖₊) (Lσ := 0) (.of_dist_le_mul fun x y ↦ by
       rw [Real.dist_eq, Real.dist_eq, show κ * (θ - x) - κ * (θ - y) = κ * (y - x) by ring, abs_mul,
-        abs_sub_comm y x, coe_nnNorm, Real.norm_eq_abs]) (LipschitzWith.const v)
+        abs_sub_comm y x, coe_nnNorm, Real.norm_eq_abs]) fun _ ↦ LipschitzWith.const v
 
 /-- The integral of the short rate `max(x, 0)` along a path of the shadow rate. -/
 def integratedRate (t : ℝ≥0) (x : C(ℝ≥0, Unit → ℝ)) : ℝ :=
