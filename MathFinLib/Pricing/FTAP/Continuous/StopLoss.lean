@@ -189,10 +189,8 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
   · rcases le_total (t : WithTop I) (τ ω) with h | h
     · exact Or.inl (stoppedProcess_eq_of_le h)
     right
-    have hu : a ≤ ‖D (τ ω).untopA ω‖ := by
-      have hne : τ ω ≠ ⊤ := ne_top_of_le_ne_top WithTop.coe_ne_top h
-      rw [WithTop.untopA_eq_untop hne]
-      exact MathFinLib.hittingAfter_mem_of_isClosed hcl (hc ω) (WithTop.coe_untop _ hne).symm
+    have hu : a ≤ ‖D (τ ω).untopA ω‖ := MathFinLib.hittingAfter_untopA_mem_of_isClosed hcl (hc ω)
+      (ne_top_of_le_ne_top WithTop.coe_ne_top h)
     dsimp only [D] at hu
     rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)] at hu
     rw [stoppedProcess, min_eq_right h]

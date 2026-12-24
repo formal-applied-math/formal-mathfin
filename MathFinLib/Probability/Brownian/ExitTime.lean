@@ -97,8 +97,8 @@ theorem mem_of_lt_exitCap {s : ℝ≥0} (hs : s < exitCap T X V ω) : X s ω ∈
 
 variable [TopologicalSpace E]
 
-/-- At a positive time that is at most its exit time from `V`, the process is in each closed set that
-contains `V`. -/
+/-- At a positive time that is at most its exit time from `V`, the process is in each closed set
+that contains `V`. -/
 theorem mem_of_pos_of_le_exitCap {K : Set E} (hc : Continuous fun t ↦ X t ω) (hK : IsClosed K)
     (hVK : V ⊆ K) {s : ℝ≥0} (h0 : 0 < s) (hs : s ≤ exitCap T X V ω) : X s ω ∈ K :=
   mem_of_le_hittingAfter hK (by rwa [compl_compl]) hc h0

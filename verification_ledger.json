@@ -9649,13 +9649,6 @@
       "input_hash": "88ec9c23f52235feaca8c54b02e6f63cc8b7d6af51f5ab248e5eb51ea99a982f",
       "verified_at_commit": "49953ea"
     },
-    "sc-ito-family-localised": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-23",
-      "elapsed_s": 2.1,
-      "input_hash": "ce1f5d56f66afd51459c7c4681ac0c7f94b7cc8d10c059a8b2ab79c214f079ea",
-      "verified_at_commit": "1565329"
-    },
     "sc-ito-filtered-continuous-path-lift": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",

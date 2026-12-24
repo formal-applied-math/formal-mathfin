@@ -151,9 +151,9 @@ lemma switch (hx : X ∈ G) (hy : Y ∈ G) {a : ℝ} (ha : 0 < a) :
   · right
     apply add_le_add le_rfl
     rw [stoppedProcess, min_eq_right h, Pi.sub_apply, Pi.sub_apply]
-    have hm : a ≤ ‖D (τ ω).untopA ω‖ :=
-      hittingAfter_bot_mem_of_le_of_continuous (hc ω)
-        (isClosed_le (continuous_const (y := a)) continuous_norm) h
+    have hm : a ≤ ‖D (τ ω).untopA ω‖ := MathFinLib.hittingAfter_untopA_mem_of_isClosed
+      (isClosed_le continuous_const continuous_norm) (hc ω)
+      (ne_top_of_le_ne_top WithTop.coe_ne_top h)
     dsimp only [D] at hm
     rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)] at hm
     exact (le_max_iff.mp hm).resolve_right ha.not_ge

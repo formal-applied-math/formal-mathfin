@@ -93,6 +93,12 @@ lemma hittingAfter_mem_of_isClosed (hs : IsClosed s) (hX : Continuous fun t ↦ 
     notMem_of_lt_hittingAfter (hσ ▸ WithTop.coe_lt_coe.2 h) hnu hu
   exact hu
 
+/-- `hittingAfter_mem_of_isClosed` with the time written as `stoppedProcess` writes it. -/
+lemma hittingAfter_untopA_mem_of_isClosed [Nonempty ι] (hs : IsClosed s)
+    (hX : Continuous fun t ↦ X t ω) {n : ι} (h : hittingAfter X s n ω ≠ ⊤) :
+    X (hittingAfter X s n ω).untopA ω ∈ s :=
+  hittingAfter_mem_of_isClosed hs hX (by rw [WithTop.untopA_eq_untop h, WithTop.coe_untop])
+
 /-- **A continuous path does not jump over a boundary.** At a time after `n` that is at most the
 hitting time of `s` after `n`, the path is in every closed set that contains the complement of
 `s`. -/

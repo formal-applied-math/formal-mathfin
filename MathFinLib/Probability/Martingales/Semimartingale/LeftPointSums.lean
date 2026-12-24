@@ -32,6 +32,8 @@ and including this time, although `Z` itself may jump by an unbounded amount the
 * `isLocalizingSequence_supReachTime`: these times localise an adapted càdlàg process.
 * `stronglyMeasurable_leftProcess`, `isLocallyBounded_leftProcess`: the left limits of an adapted
   càdlàg process are predictable and locally bounded.
+* `isLocallyBounded_uncurry_of_continuous`: an adapted process with continuous paths is locally
+  bounded.
 * `leftProcess_comp`, `leftProcess_mul`: the left limits of a continuous function of a process and
   of a product.
 * `IsIntegralOperator.tendstoUcp_leftSum`: the left-point sums of an adapted càdlàg process.
@@ -210,6 +212,12 @@ theorem isLocallyBounded_leftProcess (hZ : StronglyAdapted 𝓕 Z) (hc : ∀ ω,
     IsLocallyBounded 𝓕 P (leftProcess Z) :=
   (isPrelocallyBounded_of_isCadlag hZ hc).isLocallyBounded_leftProcess
     fun ω ↦ (hc ω).tendsto_nhdsLT
+
+/-- **An adapted process with continuous paths is locally bounded.** -/
+theorem isLocallyBounded_uncurry_of_continuous (hZ : StronglyAdapted 𝓕 Z)
+    (hc : ∀ ω, Continuous (Z · ω)) : IsLocallyBounded 𝓕 P (Function.uncurry Z) :=
+  ⟨_, _, isLocalizingSequence_exitTime_of_measurable (fun t ↦ (hZ t).measurable) hc,
+    fun _ _ _ h0 ht ↦ abs_le_N_of_le_exitTime hc h0 ht⟩
 
 /-! ### Dominated convergence along a localising sequence -/
 
