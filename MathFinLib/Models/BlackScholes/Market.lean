@@ -46,6 +46,7 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
 
 ## Main results
 
+* `MathFinLib.Contracts.BlackScholes.isMoneyMarket`: the market is the money market at the rate `r`.
 * `MathFinLib.Contracts.BlackScholes.deflator_market`, `deflated_market`: the deflator is `e^{−rt}`
   and the deflated asset `S₀ exp((m − r − σ²/2)t + σ W_t)`.
 * `MathFinLib.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure
@@ -110,10 +111,15 @@ section Market
 
 variable (μ : Measure Ω) (hWmeas : ∀ t, Measurable (W t)) (S_0 m r σ : ℝ)
 
+/-- The Black–Scholes market is the money market at the rate `r`: the numéraire is the bank
+account `e^{rt}`. -/
+theorem isMoneyMarket : (market μ hWmeas S_0 m r σ).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- The deflator of the Black–Scholes market is the discount `e^{−rt}`. -/
 theorem deflator_market (t : ℝ≥0) (ω : Ω) :
     (market μ hWmeas S_0 m r σ).deflator t ω = Real.exp (-r * t) :=
-  Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ t ω
+  Market.deflator_of_numeraire_exp (isMoneyMarket μ hWmeas S_0 m r σ) t ω
 
 /-- The deflated asset of the Black–Scholes market is `S₀ exp((m − r − σ²/2)t + σ W_t)`. -/
 theorem deflated_market (t : ℝ≥0) (ω : Ω) :

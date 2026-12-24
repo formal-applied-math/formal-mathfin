@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -175,7 +175,7 @@ theorem price_digitalCall_isBigO (h : IsBrownianFamily ![Z, Z'] ℱ μ)
     (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
     (hf₀ : 0 < f₀) (hT : 0 < T)
     (hF : IsAbsorbedSABR h hZc hβ' hρ ν α f₀ T F)
-    {M : Market Unit Ω} (hN : ∀ t ω, M.numeraire t ω = 1) (hM : M.asset () T = F T) :
+    {M : Market Unit Ω} (hN : M.IsMoneyMarket 0) (hM : M.asset () T = F T) :
     (fun k : ℝ ↦ -Real.log (M.price μ (digitalCall (f₀ * Real.exp k) T))
         - (leadingCoeff β ν ρ T * k ^ 2 + singularCoeff β ν ρ T * k ^ (3 / 2 : ℝ)))
       =O[atTop] fun k ↦ k ^ (4 / 3 : ℝ) := by
