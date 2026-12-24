@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2465 MathFinLib constants, 30 upstream). Citations
+corpus (2478 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -541,6 +541,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.blackApproximation_eq_expiry_of_dividend_le_threshold' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.blackApproximation_eq_expiry_of_dividend_le_threshold
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.boundedReplication_of_measurable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.boundedReplication_of_measurable
@@ -600,6 +608,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.exists_admissibleGain_europeanCall
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_eq_bsCallFormula
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.expectedExercise_expiry_eq_bsCallFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.expectedExercise_expiry_eq_bsCallFormula
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.expectedShortfall_callGridLoss_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5213,6 +5233,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.conditionalRewards_singleton
 
+/-- info: 'MathFinLib.consumptionForwardBound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.consumptionForwardBound
+
+/-- info: 'MathFinLib.consumptionForwardBound_additive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.consumptionForwardBound_additive
+
 /-- info: 'MathFinLib.contDoleansExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.contDoleansExp
@@ -6125,9 +6153,21 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedShortfall_two_halves_lt_one_bond
 
+/-- info: 'MathFinLib.expectedSpot_eq_carryForward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedSpot_eq_carryForward
+
 /-- info: 'MathFinLib.expectedSpot_eq_futures' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.expectedSpot_eq_futures
+
+/-- info: 'MathFinLib.expectedSpot_eq_fxForward_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedSpot_eq_fxForward_iff
+
+/-- info: 'MathFinLib.expectedSpot_lt_fxForward_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expectedSpot_lt_fxForward_iff
 
 /-- info: 'MathFinLib.expectedUtility' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6352,6 +6392,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.fxForward_eq_spot_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.fxForward_eq_spot_iff
+
+/-- info: 'MathFinLib.fxForward_lt_expectedSpot_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fxForward_lt_expectedSpot_iff
 
 /-- info: 'MathFinLib.fxForward_strictAnti_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6904,6 +6948,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.hazard_eq_neg_log_deriv_survival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hazard_eq_neg_log_deriv_survival
+
+/-- info: 'MathFinLib.hedgeNetPaid_eq_lockedIn_add_basis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hedgeNetPaid_eq_lockedIn_add_basis
+
+/-- info: 'MathFinLib.hedgeNetReceived_eq_lockedIn_add_basis' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hedgeNetReceived_eq_lockedIn_add_basis
 
 /-- info: 'MathFinLib.hedgeWeight_eq_beta' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

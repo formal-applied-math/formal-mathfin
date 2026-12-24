@@ -669,7 +669,7 @@
       },
       "metadata": {
         "chapter": 14,
-        "reference": "Covered interest parity in bond-ratio form and the derived drift (Bagaria, Notes on Fixed Income Derivative Pricing, ch. 17 Calculation 17.1, eqs. (17.1)-(17.3); Hull, Options, Futures, and Other Derivatives, ch. 5 eq. 5.9; Bossens-Rayee-Skantzos-Deelstra, Vanna-Volga methods applied to FX derivatives, arXiv:0904.1074, sec. 5.1 eqs. (35)-(36))",
+        "reference": "Covered interest parity in bond-ratio form and the derived drift (Bagaria, Notes on Fixed Income Derivative Pricing, ch. 17 Calculation 17.1, eqs. (17.1)-(17.3); Hull, Options, Futures, and Other Derivatives, ch. 5 eq. 5.9; Bossens-Rayee-Skantzos-Deelstra, Vanna-Volga methods applied to FX derivatives, arXiv:0904.1074, sec. 5.1 eq. (35))",
         "citations": [
           {
             "key": "BagariaFIDP",
@@ -681,12 +681,12 @@
           },
           {
             "key": "BossensRayeeSkantzosDeelstra2010",
-            "locator": "sec. 5.1, eqs. (35)-(36)"
+            "locator": "sec. 5.1, eq. (35)"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The bond-ratio parity is Market.price_forward_eq_zero_iff, stated for any market, with the two bond prices left general; market_covered_interest_parity is its case of deterministic rates. The drift comes from the lognormal mean (expected_terminal_eq_forward) and the injectivity of the exponential. The drift is the parameter of the lognormal law of the spot at one date."
+        "formalization_scope": "Full formal proof. The bond-ratio parity is Market.price_forward_eq_zero_iff, stated for any market in which the deflator and the deflated spot are integrable and the domestic bond price is nonzero, with the two bond prices left general; market_covered_interest_parity is its case of a finite state space with the bond prices written as exponentials. The drift comes from the lognormal mean (expected_terminal_eq_forward) and the injectivity of the exponential. The drift is the parameter of the lognormal law of the spot at one date."
       }
     },
     {

@@ -133,7 +133,7 @@ large strikes (`Market.IsPricingMeasure.isNormalizedCallPrice`), so the smiled c
 theorem ssvi_tail_of_isPricingMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {M : Market Unit Ω} {T : ℝ≥0} {Q : MeasureTheory.Measure Ω} {θ φ ρ : ℝ} (hθ : 0 ≤ θ)
     (hφ : 0 < φ) (hρ : ρ ^ 2 ≤ 1) (hw : ∀ k : ℝ, 0 < ssviVariance θ φ ρ k)
-    (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)
+    (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T)))
     (hsmile : ∀ k > 0,
       M.price Q (Contracts.europeanCall (k * F) T) / F = bsSmile (ssviParams θ φ ρ) k) :
