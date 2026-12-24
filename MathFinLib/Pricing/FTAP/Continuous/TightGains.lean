@@ -8,9 +8,10 @@ module
 public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Algebra.Module.Submodule.Basic
+public import Mathlib.Geometry.Convex.Cone.Pointed
 
 import Mathlib.MeasureTheory.Measure.Continuity
 import Mathlib.Tactic.Positivity
@@ -19,9 +20,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Bounded profits from the absence of vanishing-risk trades
 
-A linear space of measurable payoffs can cover no non-null event at arbitrarily
-small sure loss. Under this assumption its payoffs with a fixed lower bound are
-bounded in probability.
+Suppose that the payoffs in a convex cone, for example a linear space, can cover no
+non-null event at arbitrarily small sure loss. Then its payoffs with a fixed lower
+bound are bounded in probability.
 
 The probabilistic step selects a fixed event and finite blocks of trials. If
 the success probabilities stay bounded below, every sufficiently late selected
@@ -119,10 +120,10 @@ lemma exists_event_subset_windows {E : ℕ → Set Ω} (hm : ∀ n, MeasurableSe
 
 namespace Payoff
 
-variable {G : Submodule ℝ (Ω → ℝ)}
+variable {G : PointedCone ℝ (Ω → ℝ)}
 
 /-- A fixed event cannot be covered at arbitrarily small sure loss unless it is null. -/
-def NoSmallLoss (P : Measure Ω) (G : Submodule ℝ (Ω → ℝ)) : Prop :=
+def NoSmallLoss (P : Measure Ω) (G : PointedCone ℝ (Ω → ℝ)) : Prop :=
   ∀ A : Set Ω, MeasurableSet A →
     (∀ ε : ℝ, 0 < ε → ∃ x ∈ G, ∀ᵐ ω ∂P, A.indicator (fun _ ↦ (1 : ℝ)) ω - ε ≤ x ω) → P A = 0
 
@@ -139,19 +140,24 @@ lemma sum_risk (n l : ℕ) :
 /-- With sufficiently small sure loss, the probability of making a unit profit
 is uniformly small over all payoffs. -/
 theorem NoSmallLoss.probability_unit {δ : ℝ} (h : NoSmallLoss P G)
-    (hm : ∀ x ∈ G, Measurable x) (hδ : 0 < δ) :
+    (hm : ∀ x ∈ G, AEStronglyMeasurable x P) (hδ : 0 < δ) :
     ∃ b : ℝ, 0 < b ∧ ∀ x ∈ G, (∀ᵐ ω ∂P, -b ≤ x ω) → P.real {ω | 1 ≤ x ω} < δ := by
   by_contra! hn
   choose x hx hb he using fun n : ℕ ↦ hn ((1 / 2 : ℝ) ^ n) (by positivity)
-  obtain ⟨A, hA, hne, hw⟩ :=
-    exists_event_subset_windows (fun n ↦ measurableSet_le measurable_const (hm (x n) (hx n))) hδ he
+  have hy (n : ℕ) := (hm (x n) (hx n)).ae_eq_mk
+  obtain ⟨A, hA, hne, hw⟩ := exists_event_subset_windows
+    (E := fun n ↦ {ω | 1 ≤ (hm (x n) (hx n)).mk (x n) ω})
+    (fun n ↦ measurableSet_le measurable_const (hm (x n) (hx n)).stronglyMeasurable_mk.measurable)
+    hδ fun n ↦ (he n).trans_eq (measureReal_congr (by
+      filter_upwards [hy n] with ω hω
+      exact propext_iff.1 (congrArg (1 ≤ ·) hω)))
   refine hne (h A hA fun ε hε ↦ ?_)
   have ht : Tendsto (fun n : ℕ ↦ (1 / 2 : ℝ) ^ n * 2) atTop (𝓝 0) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one one_half_pos.le
       (one_half_lt_one (α := ℝ))).mul_const 2
   obtain ⟨n, ⟨l, hl⟩, hg⟩ := (hw.and (ht.eventually (ge_mem_nhds hε))).exists
   refine ⟨∑ k ∈ Finset.range l, x (n + k), G.sum_mem fun _ _ ↦ hx _, ?_⟩
-  filter_upwards [ae_all_iff.mpr hb] with ω hω
+  filter_upwards [ae_all_iff.mpr hb, ae_all_iff.mpr hy] with ω hω hyω
   let z (k : ℕ) := x (n + k) ω + (1 / 2 : ℝ) ^ (n + k)
   have hz (k) : 0 ≤ z k := neg_le_iff_add_nonneg.mp (hω _)
   have hd : A.indicator (fun _ ↦ (1 : ℝ)) ω ≤ ∑ k ∈ Finset.range l, z k := by
@@ -159,7 +165,7 @@ theorem NoSmallLoss.probability_unit {δ : ℝ} (h : NoSmallLoss P G)
     · obtain ⟨k, hk, hk'⟩ := hl ω ha
       rw [indicator_of_mem ha]
       refine le_trans ?_ (Finset.single_le_sum (f := z) (fun i _ ↦ hz i) (Finset.mem_range.mpr hk))
-      exact le_trans (show 1 ≤ x (n + k) ω from hk') (le_add_of_nonneg_right (by positivity))
+      exact le_add_of_le_of_nonneg (le_of_le_of_eq hk' (hyω _).symm) (by positivity)
     · rw [indicator_of_notMem ha]
       exact Finset.sum_nonneg fun i _ ↦ hz i
   dsimp only [z] at hd
@@ -169,7 +175,7 @@ theorem NoSmallLoss.probability_unit {δ : ℝ} (h : NoSmallLoss P G)
 
 /-- Payoffs with a common lower bound are bounded in probability. -/
 theorem NoSmallLoss.bounded_in_probability (h : NoSmallLoss P G)
-    (hm : ∀ x ∈ G, Measurable x) (a : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    (hm : ∀ x ∈ G, AEStronglyMeasurable x P) (a : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ R : ℝ, 0 < R ∧ ∀ x ∈ G, (∀ᵐ ω ∂P, -a ≤ x ω) → P.real {ω | R ≤ x ω} < δ := by
   obtain ⟨b, hb, he⟩ := h.probability_unit hm hδ
   let R := (|a| + 1) / b
@@ -179,7 +185,7 @@ theorem NoSmallLoss.bounded_in_probability (h : NoSmallLoss P G)
     unfold R
     rw [mul_div_cancel₀ _ hb.ne']
     exact (le_abs_self a).trans (le_add_of_nonneg_right zero_le_one)
-  have hs := he (R⁻¹ • x) (G.smul_mem _ hx) (by
+  have hs := he (R⁻¹ • x) (G.smul_mem (inv_nonneg.2 hR.le) hx) (by
     filter_upwards [hx'] with ω hω
     rw [Pi.smul_apply, smul_eq_mul, ← div_eq_inv_mul, le_div_iff₀ hR, neg_mul]
     exact (neg_le_neg hbr).trans hω)

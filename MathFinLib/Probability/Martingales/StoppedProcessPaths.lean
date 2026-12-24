@@ -23,7 +23,8 @@ stopping, and share these.
 
 * `coe_untopA_min`: `min t ρ`, read back in `ℝ≥0`, is again `min t ρ` in `WithTop ℝ≥0`.
 * `continuous_untopA_min`, `untopA_min_zero`: `t ↦ t ∧ ρ` is continuous and equals `0` at `t = 0`.
-* `stoppedProcess_coe`: a process stopped at a finite time `τ` is `X (min t τ)`.
+* `stoppedProcess_coe`, `stoppedProcess_coe_const`: a process stopped at a finite time `τ` is
+  `X (min t τ)`.
 * `stoppedProcess_indicator_eq`: when every `ρ ω` is positive, the indicator `{⊥ < ρ}` inside a
   stopped process changes nothing.
 * `continuous_stoppedProcess`: a stopped process has continuous paths when `X` does.
@@ -73,6 +74,11 @@ theorem untopA_min_zero (c : WithTop ℝ≥0) : (min ((0 : ℝ≥0) : WithTop �
 theorem stoppedProcess_coe (X : ℝ≥0 → Ω → ℝ) (τ : Ω → ℝ≥0) (t : ℝ≥0) (ω : Ω) :
     stoppedProcess X (fun ω ↦ (τ ω : WithTop ℝ≥0)) t ω = X (min t (τ ω)) ω := by
   rw [stoppedProcess, ← WithTop.coe_min, coe_untopA]
+
+/-- A process stopped at a constant time `T` is `X (min t T)`. -/
+theorem stoppedProcess_coe_const (X : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) :
+    stoppedProcess X (fun _ ↦ (T : WithTop ℝ≥0)) = fun t ↦ X (min t T) :=
+  funext₂ fun t ω ↦ stoppedProcess_coe X (fun _ ↦ T) t ω
 
 /-- When every `ρ ω` is positive, the indicator in the stopped process is inert. -/
 theorem stoppedProcess_indicator_eq {ρ : Ω → WithTop ℝ≥0} (hρ : ∀ ω, ⊥ < ρ ω)
