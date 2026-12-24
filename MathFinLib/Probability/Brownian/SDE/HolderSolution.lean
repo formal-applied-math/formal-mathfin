@@ -536,7 +536,7 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
       ← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
       ← lintegral_add_left ((hm.pow_const 2).const_mul _)]
     refine lintegral_mono fun ω ↦ le_trans (pow_le_pow_left₀ zero_le ?_ 2) (sq_add_two_le _ _)
-    exact runningSup_le fun s hs ↦ (eNorm_sub_le _ _).trans (add_le_add
+    exact runningSup_le fun s hs ↦ eNorm_sub_le.trans (add_le_add
       (enorm_le_runningSup (fun s ↦ Z n s ω) hs) (enorm_le_runningSup (fun s ↦ Z m s ω) hs))
   -- a fast subsequence
   have hcauchy (m : ℕ) : ∃ N, ∀ k ≥ N, ∀ l ≥ k,
