@@ -46,8 +46,8 @@ derivative in time.
   many processes, of class `C^{1,2}` on an open set that the path does not leave.
 * `HasItoDifferential.comp_of_isOpen`, `HasItoDifferential.comp`: the same for a function of the
   processes alone, of class `C²` on an open set, and on the whole space.
-* `HasItoDifferential.comp_time`, `HasItoDifferential.comp_time₂`: the formula for a function of time
-  and one or two processes, in the ordinary partial derivatives.
+* `HasItoDifferential.comp_time`, `HasItoDifferential.comp_time₂`: the formula for a function of
+  time and one or two processes, in the ordinary partial derivatives.
 * `HasItoDifferential.linearCombination`, `HasItoDifferential.sum`: linear combinations and sums.
 * `HasItoDifferential.mul_sub_min`: the gain of a position that is opened at a date.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,

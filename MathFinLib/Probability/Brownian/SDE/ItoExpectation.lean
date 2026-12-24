@@ -58,6 +58,8 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §3.3
+* [B. Øksendal, *Stochastic Differential Equations*][Oksendal2003], §7.4
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 
 ## Tags
 

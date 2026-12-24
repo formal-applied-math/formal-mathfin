@@ -13,7 +13,8 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMarting
 # Bounded stopped-candidate promotion and raw-filtration transfer
 
 The classical contract supplies the boundedness and adaptation needed to promote
-a stopped local martingale of the Brownian filtration to a martingale. The local hypothesis is explicit
+a stopped local martingale of the Brownian filtration to a martingale. The local
+hypothesis is explicit
 in this module; `ContactMartingale` later assembles the Ito representations and
 proves the raw contact-martingale property without that extra hypothesis.
 
@@ -61,7 +62,8 @@ theorem brownian_stoppedCandidate_martingale_of_local {K r q σ S : ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (θ : StoppingRule brownianFiltration T)
     (hlocal : IsLocalMartingale (fun t ω => classicalCandidate brownian K r q σ S p T
-      (min t (θ.time ω)) ω) brownianFiltration gaussianLimit) :
+      (min t (θ.time ω)) ω) brownianFiltration
+          gaussianLimit) :
     Martingale (fun t ω => classicalCandidate brownian K r q σ S p T
       (min t (θ.time ω)) ω) brownianFiltration gaussianLimit := by
   apply bounded_localMartingale_is_martingale hlocal (stoppedClassicalCandidate_stronglyAdapted
@@ -78,7 +80,8 @@ theorem brownian_price_identification_of_localMartingale {K r q σ S : ℝ}
     (hsuper : Supermartingale (classicalCandidate brownian K r q σ S p T)
         brownianFiltration gaussianLimit)
     (hlocal : IsLocalMartingale (fun t ω => classicalCandidate brownian K r q σ S p T
-      (min t ((brownianClassicalContactRule K S hp T).time ω)) ω) brownianFiltration gaussianLimit) :
+      (min t ((brownianClassicalContactRule K S hp T).time ω)) ω) brownianFiltration
+          gaussianLimit) :
     brownianAmericanPut K r q σ S T = K*p (Real.log (S/K)) (σ^2/2*(T : ℝ)) :=
   brownian_price_identification_of_martingales hp hK hr hS hsuper
     (brownian_stoppedCandidate_martingale_of_local hp hK hr _ hlocal)

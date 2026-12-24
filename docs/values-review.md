@@ -139,6 +139,46 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1543, modules 1777 — one Itô formula
+
+Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
+vacuous. The findings below were fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** The library had several families of Itô formulas for one Brownian motion
+  on its own filtration, with remainder estimates of their own. They are gone. The formula is proved
+  once, for predictable coefficients and finitely many Brownian motions, and the case `X = B` holds on
+  any filtration. The chain rule for `f(t, X_t)` with one process is `HasItoDifferential.comp_time`,
+  and the product rule is an instance of the rule for two processes.
+- **First principles.** `f(t, B_t) - f(0, B_0) - ∫ (f_t + ½ f_xx) ds` was a local martingale for the
+  filtration with the null sets added. It is one for the filtration itself, because a continuous
+  adapted process that is a local martingale for a larger filtration is one for the smaller
+  (`isLocalMartingale_of_le_filtration`). The American put used the larger filtration and
+  descended at the end. It works on the Brownian filtration throughout, and the larger
+  one is deleted.
+- **Coherence.** The mean of `f(X_τ)` had three proofs. It has one,
+  `HasItoDifferential.integral_comp_eq`, which now also gives the integrability of `f(X_τ)` and asks
+  nothing of the filtration. That a Brownian motion is zero at time zero was proved beside Mathlib's
+  own statement of it.
+- **Inspired math.** Itô's formula with an `L²` stochastic term holds at every time up to the horizon,
+  for any square-integrable integrand, where it was stated at the horizon for a bounded one. The
+  density with constant volatility names its integrand. The density that makes the increments of one
+  period fair comes with their integrability.
+- **Prose against statement.** Some rows of the migration notes named a replacement that proves less
+  than the removed entry. They say now what is no longer stated. Two descriptions omitted that the
+  Brownian paths are continuous.
+- **Zero slop.** Eleven entries are removed in favour of the general ones, with about 14,600 lines of
+  the library.
+
+### Next work in order
+
+1. One name for the integral against a Brownian motion: the integral on the natural filtration is the
+   general one on that filtration. [#951]
+2. Itô's formula on `[0, ∞)` in one statement: the local martingale, equal on each horizon to the local
+   Itô integral of `f_x(·, B)`. [#951]
+3. The pathwise formulas and the formula with jumps ask for `f` in the older class `IsC12On`. Convert
+   them to `HasC12On`. [#951]
+4. The statements with a long list of derivative hypotheses take one hypothesis on `f` instead. [#951]
+
 ## 2026-12-24 — corpus 1554, modules 1814 — finance models on one Itô differential, second part
 
 Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or

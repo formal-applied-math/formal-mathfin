@@ -45,6 +45,8 @@ a locally bounded process has a version that both integrals accept.
 
 ## References
 
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  §3.2.D
 * [P. Protter, *Stochastic Integration and Differential Equations*][Protter2005], chapter II
 * [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], chapter IV
 

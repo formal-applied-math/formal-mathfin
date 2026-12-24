@@ -13,9 +13,9 @@ public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 # The local martingale of Itô's formula for Brownian motion
 
 For `f` of class `C^{1,2}` with no growth condition and a Brownian motion `B` of any filtration,
-`f(t,B_t) - f(0,B_0) - ∫₀ᵗ (f_t + ½ f_xx)(s,B_s) ds` is a local martingale of that filtration, on all
-of `[0, ∞)`.  The chain rule for Itô differentials (`HasItoDifferential.comp_time`) gives it on each
-horizon `[0, n]` for the filtration with the null sets added, and a local martingale on every
+`f(t,B_t) - f(0,B_0) - ∫₀ᵗ (f_t + ½ f_xx)(s,B_s) ds` is a local martingale of that filtration, on
+all of `[0, ∞)`.  The chain rule for Itô differentials (`HasItoDifferential.comp_time`) gives it on
+each horizon `[0, n]` for the filtration with the null sets added, and a local martingale on every
 horizon is a local martingale (`isLocalMartingale_of_forall_min`).  The process is adapted to the
 filtration without the null sets and continuous, so it is a local martingale there too
 (`isLocalMartingale_of_le_filtration`).
