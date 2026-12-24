@@ -5088,9 +5088,9 @@
     "mf-gsr-n-piece-forward-measure-short-rate": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-24",
-      "elapsed_s": 3.0,
-      "input_hash": "ab991f04845f5b8f8159b7f12e965f9f57fcad14ddd20a783ed824ce463d2928",
-      "verified_at_commit": "8df9e58de"
+      "elapsed_s": 3.1,
+      "input_hash": "56d4f589405299f238260e51fc628edb4dbe7ec8b2bfa1f8a7da2b5e30cba510",
+      "verified_at_commit": "bf4a2f2dc"
     },
     "mf-gsr-two-piece-bond-price": {
       "benchmark_file": "interest_rates.json",
