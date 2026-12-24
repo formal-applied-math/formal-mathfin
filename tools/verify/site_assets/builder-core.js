@@ -710,8 +710,8 @@
     const t = x.T !== undefined ? lit(x.T) : "";
     if (x.o === "europeanCall") {
       eq("call_eq_put_add_forward", "Put-call parity", "The call pays what the put and the forward at the same strike pay together.", [],
-        ["Contracts.europeanCall_equiv_put_add_forward"],
-        `(europeanPut ${lit(x.K)} ${t}).both (forward ${lit(x.K)} ${t})`, `europeanCall_equiv_put_add_forward ${lit(x.K)} ${t}`);
+        ["Contracts.mk_europeanCall"],
+        `(europeanPut ${lit(x.K)} ${t}).both (forward ${lit(x.K)} ${t})`, `Contract.Static.mk_eq_mk.1 (mk_europeanCall ${lit(x.K)} ${t})`);
       if (cmp(rat(x.K), ZERO) > 0)
         eq("call_eq_digitals", "A call is two digitals", "The call is an asset-or-nothing call less the strike in cash-or-nothing calls.", [],
           ["Contracts.europeanCall_equiv_assetOrNothing_sub_digital"],
@@ -738,8 +738,8 @@
     if (x.o === "boxSpread") {
       const width = sub(rat(x.K2), rat(x.K1));
       claim("box_is_bond", "A box spread is a bond", `It pays ${show(width)} on every path, so it is ${show(width)} zero-coupon bonds.`, [],
-        ["Contracts.boxSpread_equiv", "Contracts.value_boxSpread"],
-        `theorem box_is_bond : product ≈ (zeroCouponBond ${t}).scale (${lit(x.K2)} - ${lit(x.K1)}) :=\n  boxSpread_equiv ${lit(x.K1)} ${lit(x.K2)} ${t}\n\n` +
+        ["Contracts.mk_boxSpread", "Contracts.value_boxSpread"],
+        `theorem box_is_bond : product ≈ (zeroCouponBond ${t}).scale (${lit(x.K2)} - ${lit(x.K1)}) :=\n  Contract.Static.mk_eq_mk.1 (mk_boxSpread ${lit(x.K1)} ${lit(x.K2)} ${t})\n\n` +
         `theorem box_value ${MARKET} (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)\n    (X : Unit → ℝ≥0 → Ω → ℝ) :\n    product.value Q D X = (${lit(x.K2)} - ${lit(x.K1)}) * (zeroCouponBond ${t} : Contract Unit).value Q D X :=\n  value_boxSpread Q D X ${lit(x.K1)} ${lit(x.K2)} ${t}`);
     }
     if (x.o === "gapCall") {
@@ -964,9 +964,9 @@
         return { ok: true, goals: [{ l: openAll(g.l, choice), r: openAll(g.r, choice) }], proof: (p) => p[0] };
       },
     },
-    parity: theoremStep("Put-call parity", "Contracts.europeanCall_equiv_put_add_forward", "call ≈ put + forward, same strike and date",
+    parity: theoremStep("Put-call parity", "Contracts.mk_europeanCall", "call ≈ put + forward, same strike and date",
       (l) => l.o === "europeanCall" && { r: both(ins("europeanPut", { K: l.K, T: l.T }), ins("forward", { K: l.K, T: l.T })),
-        proof: app("europeanCall_equiv_put_add_forward", lit(l.K), lit(l.T)) }),
+        proof: app("Contract.Static.mk_eq_mk.1", app("mk_europeanCall", lit(l.K), lit(l.T))) }),
     parityOn: theoremStep("Parity on any amount", "Contracts.Contract.pay_call_equiv", "pay (call on u) ≈ pay (put on u) + pay (u − K)",
       (l) => {
         const c = l.o === "pay" && isCallPattern(l.e);
@@ -980,13 +980,14 @@
       (l) => l.o === "strangle" && (cmp(rat(l.K1), rat(l.K2)) > 0 ? { why: "The put strike is above the call strike." }
         : { r: pay(l.T, bin("max", bin("sub", K(l.K1), S(l.T)), bin("max", bin("sub", S(l.T), K(l.K2)), K("0")))),
           proof: "strangle_equiv (by norm_num) " + lit(l.T) })),
-    box: theoremStep("A box is a bond", "Contracts.boxSpread_equiv", "box spread ≈ (K₂ − K₁) bonds",
+    box: theoremStep("A box is a bond", "Contracts.mk_boxSpread", "box spread ≈ (K₂ − K₁) bonds",
       (l) => {
         if (l.o !== "boxSpread") return null;
         const w = show(sub(rat(l.K2), rat(l.K1)));
         return { r: scale(w, ins("zeroCouponBond", { T: l.T })),
-          proof: { tactic: [`simpa only [show (${lit(l.K2)} : ℝ) - ${lit(l.K1)} = ${lit(w)} by norm_num]`,
-            `  using boxSpread_equiv ${lit(l.K1)} ${lit(l.K2)} ${lit(l.T)}`] } };
+          proof: { tactic: ["refine Contract.Static.mk_eq_mk.1 ?_",
+            `simpa only [Contract.Static.mk_scale, show (${lit(l.K2)} : ℝ) - ${lit(l.K1)} = ${lit(w)} by norm_num]`,
+            `  using mk_boxSpread ${lit(l.K1)} ${lit(l.K2)} ${lit(l.T)}`] } };
       }),
     gap: theoremStep("Gap call as digitals", "Contracts.gapCall_equiv_assetOrNothing_sub_digital", "gap call ≈ asset-or-nothing − K₁ digitals",
       (l) => l.o === "gapCall" && (cmp(rat(l.K1), ZERO) <= 0 ? { why: "The page writes this step for a positive strike only." }

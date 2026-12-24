@@ -183,7 +183,7 @@ theorem price_by_calls {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit 
 
 theorem call_eq_put_add_forward : product ≈
     (europeanPut 100 1).both (forward 100 1) :=
-  europeanCall_equiv_put_add_forward 100 1
+  Contract.Static.mk_eq_mk.1 (mk_europeanCall 100 1)
 
 theorem call_eq_digitals : product ≈
     (assetOrNothingCall 100 1).both ((digitalCall 100 1).scale (-100)) :=
@@ -825,7 +825,7 @@ theorem price_by_calls {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit 
   (M.price_eq_of_equiv Q equiv_pay).trans (hQ.price_pay_eq_smile hf amount_piecewiseLinear hpos)
 
 theorem box_is_bond : product ≈ (zeroCouponBond 1).scale (110 - 90) :=
-  boxSpread_equiv 90 110 1
+  Contract.Static.mk_eq_mk.1 (mk_boxSpread 90 110 1)
 
 theorem box_value {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω) (D : ℝ≥0 → Ω → ℝ)
     (X : Unit → ℝ≥0 → Ω → ℝ) :
@@ -2243,7 +2243,7 @@ theorem goal :
       have h1 :
           (europeanCall 100 1 : Contract Unit) ≈
             .both (europeanPut 100 1) (forward 100 1) := by
-        exact europeanCall_equiv_put_add_forward 100 1
+        exact Contract.Static.mk_eq_mk.1 (mk_europeanCall 100 1)
       exact Setoid.symm h1
     have h2 :
         (.scale (-1) (europeanPut 100 1) : Contract Unit) ≈
@@ -2273,8 +2273,9 @@ theorem goal :
   have h2 :
       (boxSpread 90 110 1 : Contract Unit) ≈
         .scale 20 (zeroCouponBond 1) := by
-    simpa only [show (110 : ℝ) - 90 = 20 by norm_num]
-      using boxSpread_equiv 90 110 1
+    refine Contract.Static.mk_eq_mk.1 ?_
+    simpa only [Contract.Static.mk_scale, show (110 : ℝ) - 90 = 20 by norm_num]
+      using mk_boxSpread 90 110 1
   exact Setoid.trans h1 h2
 
 end BuilderTest.PuzzleBox
@@ -2389,8 +2390,9 @@ namespace BuilderTest.StepBoxNegative
 theorem goal :
     (boxSpread 110 90 1 : Contract Unit) ≈
       .scale (-20) (zeroCouponBond 1) := by
-  simpa only [show (90 : ℝ) - 110 = (-20) by norm_num]
-    using boxSpread_equiv 110 90 1
+  refine Contract.Static.mk_eq_mk.1 ?_
+  simpa only [Contract.Static.mk_scale, show (90 : ℝ) - 110 = (-20) by norm_num]
+    using mk_boxSpread 110 90 1
 
 end BuilderTest.StepBoxNegative
 

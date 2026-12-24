@@ -69,10 +69,10 @@ def test_page_links_and_wording(tmp_path):
     def page(title, body, base, current="", desc=""):
         return body
 
-    builder.build_builder(tmp_path, page, {"MathFinLib.Contracts.boxSpread_equiv": "m/x.html#y",
+    builder.build_builder(tmp_path, page, {"MathFinLib.Contracts.mk_boxSpread": "m/x.html#y",
                                                 "Not.cited": "m/z.html"})
     html = (tmp_path / "build.html").read_text(encoding="utf-8")
-    assert '"MathFinLib.Contracts.boxSpread_equiv": "m/x.html#y"' in html and "Not.cited" not in html
+    assert '"MathFinLib.Contracts.mk_boxSpread": "m/x.html#y"' in html and "Not.cited" not in html
     assert 'src="assets/builder-core.js"' in html
     page_text = (ROOT / "tools/verify/site_assets/builder.js").read_text(encoding="utf-8")
     assert "has not run it" in page_text and "To check it, run it with Lean" in page_text
