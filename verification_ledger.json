@@ -8504,9 +8504,9 @@
     "mf-svi-crossing-quartic": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.7,
-      "input_hash": "16299cb0126a19f7c8fd683c4a61dacf3c23a554d8bc9f9bdee5e54f7af94a4f",
-      "verified_at_commit": "826c4d895"
+      "elapsed_s": 2.6,
+      "input_hash": "78ea710af83d18a69e9b080a4ca31de8ea0a0bd36ca69f3146b5659cb288a438",
+      "verified_at_commit": "2425f4a22"
     },
     "mf-svi-dupire-density-factor": {
       "benchmark_file": "volatility_smile.json",

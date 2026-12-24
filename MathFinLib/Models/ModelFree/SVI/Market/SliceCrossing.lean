@@ -150,15 +150,15 @@ theorem variance_lt_of_eval_crossingQuartic_ne (p q : Params)
 
 /-- **No quartic root plus a dominance witness order the smiles.** The total-variance call is
 strictly increasing in total variance on the positive axis, so the strict variance
-order lifts to the SVI-smiled call prices at every positive strike when the lower slice's total
-variance is positive. -/
+order lifts to the SVI-smiled call price at a positive strike `K` when the lower slice's total
+variance is positive at `log K`. -/
 theorem bsSmile_lt_of_eval_crossingQuartic_ne (p q : Params)
     (h : ∀ k, (crossingQuartic p q).eval k ≠ 0) {k₀ : ℝ} (hw : variance p k₀ < variance q k₀)
-    (hv : ∀ k, 0 < variance p k) {K : ℝ} (hK : 0 < K) :
+    {K : ℝ} (hK : 0 < K) (hv : 0 < variance p (Real.log K)) :
     bsSmile p K < bsSmile q K := by
   rw [bsSmile, bsSmile]
   have hlt := variance_lt_of_eval_crossingQuartic_ne p q h hw (Real.log K)
-  exact strictMonoOn_totalVarianceCall hK one_pos (hv _) ((hv _).trans hlt) hlt
+  exact strictMonoOn_totalVarianceCall hK one_pos hv (hv.trans hlt) hlt
 
 /-- **Gatheral–Jacquier's slice-crossing quartic in the market form.** Two butterfly-free raw
 SVI slices whose crossing quartic has no real root, with the second slice's total variance
@@ -181,7 +181,7 @@ theorem exists_market_call_lt_of_eval_crossingQuartic_ne (p q : Params)
   have hvp : ∀ k, 0 < variance p k := ((butterflyFreeFormula_iff p).1 hb).2.2.2.1
   refine ⟨M, M', Q, Q', hN, hN', hA, hA', hQ, hQ', hP, hP', hC, hC', fun K hK ↦ ?_⟩
   rw [hC K hK, hC' K hK]
-  exact bsSmile_lt_of_eval_crossingQuartic_ne p q h hw hvp hK
+  exact bsSmile_lt_of_eval_crossingQuartic_ne p q h hw hK (hvp _)
 
 /-- The crossing quartic has degree at most four: it is built from quadratics by two
 squarings and one multiplication. -/

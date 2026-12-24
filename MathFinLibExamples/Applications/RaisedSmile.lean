@@ -18,7 +18,8 @@ so here? The direction of the order then comes from one witness log-strike.
 
 Exactly when `c < 2bσ` (`eval_crossingQuartic_ne_iff`). At a larger lift the quartic has a real
 root although the smiles never meet: the root is introduced by the squarings. So the test certifies
-small lifts, and a real root of the quartic is no evidence of a crossing.
+small lifts, and a real root of the quartic is no evidence of a crossing. The order itself holds for
+every `c > 0`; the bound `c < 2bσ` is only where the quartic certifies it.
 
 **Inputs.** The slice `p`, with `b > 0` and `σ ≥ 0`, and the lift `c`.
 
@@ -111,16 +112,20 @@ theorem exists_root_of_no_crossing {p : Params} (hb : 0 < p.b) (hs : 0 < p.sigma
     linarith
 
 /-- Below the bound the quartic orders the calls: at every positive strike the call on the lifted
-smile is worth strictly more than the call on the first. -/
+smile is worth strictly more than the call on the first. The order in fact holds for every `c > 0`;
+the bound `c < 2bσ` is only where the quartic certifies it. -/
 theorem calls_ordered {p : Params} (hb : 0 < p.b) {c : ℝ} (hc : 0 < c)
     (hlt : c < 2 * p.b * p.sigma) (hv : ∀ k, 0 < variance p k) {K : ℝ} (hK : 0 < K) :
     bsSmile p K < bsSmile (raised p c) K :=
   have hs : 0 < p.sigma := pos_of_mul_pos_right (hc.trans hlt) (by positivity)
   bsSmile_lt_of_eval_crossingQuartic_ne p _ ((eval_crossingQuartic_ne_iff hb hs.le hc).2 hlt)
-    (k₀ := 0) (by rw [variance_raised]; linarith) hv hK
+    (k₀ := 0)
+    (by rw [variance_raised]; linarith) hK (hv _)
 
 /-- Below the bound, if both smiles are free of butterfly arbitrage, two markets with pricing
-measures quote them, and every call at a positive strike is worth strictly more in the second. -/
+measures quote them, and every call at a positive strike is worth strictly more in the second.
+The order in fact holds for every `c > 0`; the bound `c < 2bσ` is only where the quartic certifies
+it. -/
 theorem exists_markets {p : Params} {c : ℝ} (hc : 0 < c) (hlt : c < 2 * p.b * p.sigma)
     (hp : butterflyFreeFormula.eval p = true)
     (hq : butterflyFreeFormula.eval (raised p c) = true) :
