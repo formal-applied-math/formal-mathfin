@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2485 MathFinLib constants, 30 upstream). Citations
+corpus (2496 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5273,6 +5273,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.continuousOn_clamp
 
+/-- info: 'MathFinLib.continuousOn_gaussianFactorCopula_real_Iic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.continuousOn_gaussianFactorCopula_real_Iic
+
 /-- info: 'MathFinLib.continuous_jumpDiffusionDensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.continuous_jumpDiffusionDensity
@@ -5312,6 +5316,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.copulaOf_comp_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.copulaOf_comp_strictMono
+
+/-- info: 'MathFinLib.copulaOf_eq_gaussianFactorCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.copulaOf_eq_gaussianFactorCopula
+
+/-- info: 'MathFinLib.copulaOf_liDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.copulaOf_liDefaultTime
 
 /-- info: 'MathFinLib.corr_exp_stdNormalPair_bounds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7961,6 +7973,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.levyIntegralProcess_ae_eq
 
+/-- info: 'MathFinLib.liDefaultTime_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.liDefaultTime_le_iff
+
 /-- info: 'MathFinLib.lifeAnnuityDue_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.lifeAnnuityDue_const
@@ -8173,6 +8189,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_le_eq_copulaOf
 
+/-- info: 'MathFinLib.measureReal_liDefaultTime_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_liDefaultTime_le
+
 /-- info: 'MathFinLib.measureReal_migrationLoss_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measureReal_migrationLoss_le
@@ -8208,6 +8228,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.measure_inter_hittingAfter_Ici_add_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measure_inter_hittingAfter_Ici_add_le
+
+/-- info: 'MathFinLib.measure_lt_liDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measure_lt_liDefaultTime
 
 /-- info: 'MathFinLib.medianShortfall_eq_valueAtRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9292,6 +9316,26 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.tendsto_exponentialSellerPrice_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_exponentialSellerPrice_atTop
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_lowerTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_lowerTail
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_real_Iic_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_one
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_real_Iic_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_zero
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_upperTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_upperTail
 
 /-- info: 'MathFinLib.tendsto_integral_tranchePayoff_oneFactorLossFraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -1651,6 +1651,73 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.valueAtRisk_migrationLoss and MathFinLib.measureReal_migrationLoss_le (MathFinLib/Risk/Credit/MigrationLoss.lean). SCOPE: the loss is the large-pool horizon loss a*p(F), deterministic given the horizon factor F; the finite-pool Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to this object are not modelled. The shifted migration probability pi and the scale a enter as parameters; the risk-premium adjustment of the migration trigger printed in Vasicek's eqs. (8)/(9) is not transcribed (his paper was consulted through a secondary source's transcription, so the loss family is derived in the module from the one-factor profile instead). All migrations carry the same loss a: a per-state value schedule over the credit states at the remaining life's end is not modelled (one trigger, one severity). The horizon correlation rho*H/T needs rho*H/T < 1 for the quantile form (horizonCorrelation_lt_one: from rho < 1, 0 <= H <= T and 0 < T) and rho*H/T in (0, 1) for the CDF form; as in VasicekIRB.lean, Lean's square root reads rho*H/T < 0 as 0."
       }
+    },
+    {
+      "id": "mf-gaussian-copula-tail-loading",
+      "name": "One-Factor Gaussian Copula: Tail Dependence, Loading and Equicorrelation",
+      "description": "For the one-factor Gaussian copula C_ρ of n names, the copula of X_i = ρ Z_0 + √(1−ρ²) Z_i. (1) For ρ² < 1 two distinct names have no tail dependence: P(U_i > q, U_j > q)/(1−q) → 0 as q → 1⁻ and P(U_i ≤ q, U_j ≤ q)/q → 0 as q → 0⁺. (2) For every u, ρ ↦ C_ρ(u) is continuous on [−1, 1]; its limits are the independence copula at ρ → 0 and the comonotonicity copula at ρ → 1⁻ and at ρ → (−1)⁺. The limits are pointwise in u. (3) If a random vector is jointly Gaussian with centred coordinates of unit variance and one common pairwise correlation r ∈ [0, 1], its copula is C_√r.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Dependence.GaussianCopulaLimits\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- No upper and no lower tail dependence between two names, for `ρ² < 1`. -/\ntheorem gaussian_copula_no_tail_dependence {n : ℕ} {ρ : ℝ} (hρ : ρ ^ 2 < 1) {i j : Fin n}\n    (hij : i ≠ j) :\n    Tendsto (fun q ↦ (gaussianFactorCopula n ρ).real {u | q < u i ∧ q < u j} / (1 - q))\n      (𝓝[<] 1) (𝓝 0) ∧\n    Tendsto (fun q ↦ (gaussianFactorCopula n ρ).real {u | u i ≤ q ∧ u j ≤ q} / q)\n      (𝓝[>] 0) (𝓝 0) :=\n  ⟨MathFinLib.tendsto_gaussianFactorCopula_upperTail hρ hij,\n    MathFinLib.tendsto_gaussianFactorCopula_lowerTail hρ hij⟩\n\n/-- Continuity in the loading, and the limits at `0`, `1` and `−1`. -/\ntheorem gaussian_copula_loading {n : ℕ} (u : Fin n → ℝ) :\n    ContinuousOn (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (Icc (-1) 1) ∧\n    Tendsto (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (𝓝 0)\n      (𝓝 ((independenceCopula (Fin n)).real (Iic u))) ∧\n    Tendsto (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (𝓝[≤] 1)\n      (𝓝 ((comonotoneCopula (Fin n)).real (Iic u))) ∧\n    Tendsto (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (𝓝[≥] (-1))\n      (𝓝 ((comonotoneCopula (Fin n)).real (Iic u))) :=\n  ⟨MathFinLib.continuousOn_gaussianFactorCopula_real_Iic u,\n    MathFinLib.tendsto_gaussianFactorCopula_real_Iic_zero u,\n    MathFinLib.tendsto_gaussianFactorCopula_real_Iic_one u,\n    MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one u⟩\n\n/-- The copula of an equicorrelated standardized Gaussian vector is the one-factor copula. -/\ntheorem equicorrelated_gaussian_copula {n : ℕ} {r : ℝ} {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : Ω → Fin n → ℝ} (hX : HasGaussianLaw X P) (hr : r ∈ Icc 0 1)\n    (hmean : ∀ i, ∫ ω, X ω i ∂P = 0) (hvar : ∀ i, Var[fun ω ↦ X ω i; P] = 1)\n    (hcov : ∀ i j, i ≠ j → cov[fun ω ↦ X ω i, fun ω ↦ X ω j; P] = r) :\n    copulaOf X P = gaussianFactorCopula n √r :=\n  MathFinLib.copulaOf_eq_gaussianFactorCopula hX hr hmean hvar hcov\n\n"
+      },
+      "metadata": {
+        "chapter": 18,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 18; Hull, OFOD 11th ed. lecture slides, ch. 24",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, Def 18.3 and Thm 18.4 (the Gaussian half); Example 18.1"
+          },
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 24, slides 48 and 50"
+          }
+        ],
+        "difficulty": "hard",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Probability/Dependence/GaussianCopulaLimits.lean. The tail statements bound the diagonal of the bivariate normal distribution function by the law of the sum of the two coordinates, then use L'Hôpital's rule; the rate of decay is not stated. The notes state the tail dependence coefficient of the bivariate Gaussian copula with correlation ρ < 1; here the correlation of two names is ρ², so it is nonnegative, and the bivariate limit for negative correlations is a lemma of the module outside this snippet. The notes give the independent and the comonotone pair but no limits in the correlation. The continuity is pointwise in u. An equicorrelated vector with a negative common correlation is outside the statement: it has no one-factor form with equal loadings.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
+        }
+      }
+    },
+    {
+      "id": "mf-li-default-times-gaussian-copula",
+      "name": "Li's Default Times: Margins, Copula and Joint Law",
+      "description": "Li's one-factor Gaussian copula model of default times. Name i has a deterministic, continuous, positive hazard rate h_i with infinite total hazard and survival function S_i(t) = exp(−∫₀ᵗ h_i), and its default time τ_i solves ∫₀^{τ_i} h_i = −log(1 − Φ(X_i)), where X is the one-factor Gaussian latent vector with loading ρ. (1) Percentile to percentile: τ_i ≤ t exactly when Φ(X_i) ≤ 1 − S_i(t). (2) At a standard normal latent value, P(τ_i > t) = S_i(t) for t ≥ 0. (3) The copula of (τ_1, …, τ_n) is the one-factor Gaussian copula C_ρ. (4) For ρ ∈ [−1, 1], P(τ_i ≤ t_i for all i) = C_ρ(1 − S_1(t_1), …, 1 − S_n(t_n)).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.LiModel\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- The percentile-to-percentile transformation and the law of one default time. -/\ntheorem li_default_time_margin {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)\n    (hdiv : Tendsto (cumHazard h) atTop atTop) :\n    (∀ x t, liDefaultTime h x ≤ t ↔ Phi x ≤ 1 - hazardSurvival h t) ∧\n    ∀ t, 0 ≤ t →\n      gaussianReal 0 1 {x | t < liDefaultTime h x} = ENNReal.ofReal (hazardSurvival h t) :=\n  ⟨MathFinLib.liDefaultTime_le_iff hh hpos hdiv,\n    fun _ ht ↦ MathFinLib.measure_lt_liDefaultTime hh hpos hdiv ht⟩\n\n/-- The copula and the joint distribution function of the default times. -/\ntheorem li_default_times_joint {n : ℕ} {ρ : ℝ} {h : Fin n → ℝ → ℝ} (hh : ∀ i, Continuous (h i))\n    (hpos : ∀ i s, 0 < h i s) (hdiv : ∀ i, Tendsto (cumHazard (h i)) atTop atTop)\n    (hρ : ρ ∈ Icc (-1) 1) :\n    copulaOf (fun z i ↦ liDefaultTime (h i) (gaussianFactorVec ρ z i)) (stdNormalFactors n) =\n      gaussianFactorCopula n ρ ∧\n    ∀ t : Fin n → ℝ,\n      (stdNormalFactors n).real {z | ∀ i, liDefaultTime (h i) (gaussianFactorVec ρ z i) ≤ t i} =\n        (gaussianFactorCopula n ρ).real (Iic fun i ↦ 1 - hazardSurvival (h i) (t i)) :=\n  ⟨MathFinLib.copulaOf_liDefaultTime hh hpos hdiv ρ,\n    MathFinLib.measureReal_liDefaultTime_le hh hpos hdiv hρ⟩\n\n"
+      },
+      "metadata": {
+        "chapter": 24,
+        "reference": "Hull, OFOD 11th ed. lecture slides, ch. 24; the model of Li (2000)",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 24, slides 43 and 44"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, §18.2"
+          },
+          {
+            "key": "Li2000"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Models/Credit/LiModel.lean. The default time is the library's Cox default time driven by the clock −log(1 − Φ(X)), which is proved Exp(1). Hazard rates are deterministic, continuous and positive with infinite total hazard, so every name defaults at some finite time. The dependence is the one-factor Gaussian copula with one common loading, not a general correlation matrix. Li (2000) was not opened; the model is taken from the lecture slides. No price, recovery or calibration is formalized.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
+        }
+      }
     }
   ]
 }

@@ -66,6 +66,7 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.JointDefaultGaussian
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.PositionLimit
@@ -273,6 +274,9 @@ Each application states what the library supplies and what it does not.
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
+* `Applications.JointDefaultGaussian`: the joint default probabilities that Li's one-factor Gaussian
+  copula model can fit when the default probability of each of two names is given, and the
+  probability of a second early default given the first.
 * `Applications.JumpGains`: trading around an announcement which moves a stock from 100 to 110 or to
   90. A stop order bears the whole jump, every predictable locally bounded holding has an integrable
   gain with mean zero, and the holding which buys with hindsight is adapted and not predictable.

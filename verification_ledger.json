@@ -4924,6 +4924,13 @@
       "input_hash": "f8779f9e1d55b7532d9ca330bc3dfeb8d06fcd14f985306fea4192d6c211121b",
       "verified_at_commit": "3afc429f1"
     },
+    "mf-gaussian-copula-tail-loading": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "a0bce5a31cf5beddb135ce45efff9aa0f23401844cb843239be9372c1e66b7af",
+      "verified_at_commit": "68b0ca34d"
+    },
     "mf-gaussian-cvar-additive-rho-one": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-24",
@@ -6351,6 +6358,13 @@
       "elapsed_s": 2.4,
       "input_hash": "9f335381b96102c317f62a1f01a9dc6de3197da5af3cab14bf83d7a689a8f2b0",
       "verified_at_commit": "ad8ddbe"
+    },
+    "mf-li-default-times-gaussian-copula": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "2c003eabc13015b52eead0ccfa2a829a7fd6a447ede5c154c0bba26ee091f3a4",
+      "verified_at_commit": "68b0ca34d"
     },
     "mf-libor-payment-martingale": {
       "benchmark_file": "interest_rates.json",

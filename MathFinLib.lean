@@ -221,6 +221,7 @@ public import MathFinLib.Probability.Dependence.Copula
 public import MathFinLib.Probability.Dependence.Sklar
 public import MathFinLib.Probability.Dependence.CopulaFamilies
 public import MathFinLib.Probability.Dependence.GaussianCopula
+public import MathFinLib.Probability.Dependence.GaussianCopulaLimits
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Dependence.MarshallOlkin
 public import MathFinLib.Probability.Dependence.CorrelationFallacies
@@ -1193,6 +1194,8 @@ public import MathFinLib.Models.Credit.ContinuousPremium
 public import MathFinLib.Models.Credit.Cox
 -- The default time with a random intensity, and the pricing of claims subject to default
 public import MathFinLib.Models.Credit.CoxConstruction
+-- Li's Gaussian-copula model of default times
+public import MathFinLib.Models.Credit.LiModel
 -- Survival with a Cox–Ingersoll–Ross intensity
 public import MathFinLib.Models.Credit.CIRIntensity
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
