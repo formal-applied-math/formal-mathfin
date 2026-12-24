@@ -21,8 +21,8 @@ Mathlib's `L²` Cauchy–Schwarz is stated for inner products of `Lp` classes, a
 assembled once here.
 
 Used in the convergence of the drifts in Girsanov's theorem (`GirsanovPredictableTheta`), at `ν`
-the Lebesgue measure on an interval of times, and in the `L¹` bounds of the adapted quadratic variation
-(`AdaptedQuadraticVariation`).
+the Lebesgue measure on an interval of times, and in the `L¹` bounds of the adapted quadratic
+variation (`AdaptedQuadraticVariation`).
 
 The same inequality at the centred variables `X − E X`, `Y − E Y` is Cauchy–Schwarz for the
 covariance, `cov(X, Y) ≤ √Var X · √Var Y` (`covariance_le_sqrt_mul_sqrt`). Expanding
