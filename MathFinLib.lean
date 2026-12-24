@@ -344,6 +344,7 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood
+public import MathFinLib.Probability.Analysis.YamadaFunction
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
 public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
 public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
@@ -363,6 +364,7 @@ public import MathFinLib.Probability.Martingales.ClassD
 public import MathFinLib.Probability.Martingales.BMOMartingale
 public import MathFinLib.Probability.Brownian.SDE.QuadraticEstimates
 public import MathFinLib.Probability.Brownian.SDE.QuadraticComparison
+public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
 public import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.ItoSubmartingale
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
@@ -1825,5 +1827,3 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableFrame
 public import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket
 public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
 public import MathFinLib.Pricing.CovarianceMarket
-public import MathFinLib.Probability.Analysis.YamadaFunction
-public import MathFinLib.Probability.Brownian.SDE.ScalarComparison
