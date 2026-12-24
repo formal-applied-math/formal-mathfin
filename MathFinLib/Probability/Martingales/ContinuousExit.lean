@@ -265,9 +265,10 @@ theorem norm_stoppedIndicator_hittingAfter_le {Ω ι E : Type*}
     rcases (bot_le (a := (min (t : WithTop ι) (τ ω)).untopA)).eq_or_lt with h0 | h0
     · rw [← h0]
       exact (not_le.1 fun hn ↦ (show ⊥ < τ ω from h).not_ge (hittingAfter_le_of_mem bot_le hn)).le
-    · exact mem_of_le_hittingAfter (K := {x | ‖x‖ ≤ c})
-        (isClosed_le continuous_norm continuous_const)
-        (fun x (hx : ¬c ≤ ‖x‖) ↦ show ‖x‖ ≤ c from (not_le.1 hx).le) (hc ω) h0 hu
+    · have hs : {x : E | c ≤ ‖x‖}ᶜ ⊆ {x | ‖x‖ ≤ c} := fun x hx ↦ by
+        simp only [mem_compl_iff, mem_ofPred_eq, not_le] at hx ⊢
+        exact hx.le
+      exact mem_of_le_hittingAfter (isClosed_le continuous_norm continuous_const) hs (hc ω) h0 hu
   · rw [indicator_of_notMem h, norm_zero]
     exact hc₀
 
