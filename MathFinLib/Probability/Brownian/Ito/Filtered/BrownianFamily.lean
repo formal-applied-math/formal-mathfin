@@ -39,6 +39,8 @@ the section "Two members" gives it the accessors (`left`, `right`, `swap`, ...) 
 * `IsBrownianFamily.hasLaw_sum`: the law of a linear combination of the members at one time.
 * `IsBrownianFamily.indepFun_paths`
 * `IsBrownianFamily.continuous_pair`
+* `isBrownianFamily_natFiltration`: a Brownian motion is a family with one member on its natural
+  filtration.
 
 ## Source
 
@@ -269,4 +271,21 @@ theorem swap (h : IsBrownianFamily ![B, Z] ℱ μ) : IsBrownianFamily ![Z, B] �
 end Pair
 
 end IsBrownianFamily
+
+/-- **A Brownian motion is a Brownian family with one member** on its natural filtration: the
+future increments are independent of the natural σ-algebra (`shift_indep_natural`). -/
+theorem isBrownianFamily_natFiltration [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsPreBrownianReal B μ)
+    (hBmeas : ∀ t, Measurable (B t)) :
+    IsBrownianFamily (fun _ : Unit ↦ B) (ItoIntegralL2.natFiltration hBmeas) μ where
+  law _ := hB
+  adapted _ := ItoIntegralL2.stronglyAdapted_natFiltration hBmeas
+  paths_independent := iIndepFun.of_subsingleton
+  future_independent s := by
+    refine indep_of_indep_of_le_right (shift_indep_natural hB hBmeas s).symm ?_
+    have hg : Measurable (fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f) :=
+      measurable_pi_iff.2 fun _ ↦ measurable_id
+    exact le_of_eq_of_le (MeasurableSpace.comap_comp (f := fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f)
+      (g := fun ω (t : ℝ≥0) ↦ B (s + t) ω - B s ω)).symm (MeasurableSpace.comap_mono hg.comap_le)
+
 end MathFinLib.FilteredIto.CommonNoise

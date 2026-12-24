@@ -56,8 +56,8 @@ def drift (_ : ℝ≥0) (_ : Unit → ℝ) (_ : Unit) : ℝ := 0
 def vol (_ : ℝ≥0) (F : Unit → ℝ) (_ _ : Unit) : ℝ := 1 / 5 * (F () / 2 + 50)
 
 lemma isLipschitzCoeff : IsLipschitzCoeff drift vol :=
-  isLipschitzCoeff_scalar (b := fun _ ↦ 0) (σ := fun x ↦ 1 / 5 * (x / 2 + 50))
-    (LipschitzWith.const 0) (Lσ := 1 / 10) <| .of_dist_le_mul fun x y ↦ by
+  isLipschitzCoeff_scalar (b := fun _ ↦ 0) (σ := fun x _ ↦ 1 / 5 * (x / 2 + 50))
+    (LipschitzWith.const 0) (Lσ := 1 / 10) fun _ ↦ .of_dist_le_mul fun x y ↦ by
       rw [Real.dist_eq, Real.dist_eq,
         show 1 / 5 * (x / 2 + 50) - 1 / 5 * (y / 2 + 50) = 1 / 10 * (x - y) by ring, abs_mul]
       norm_num

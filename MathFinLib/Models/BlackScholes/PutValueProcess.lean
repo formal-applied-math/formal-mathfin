@@ -17,8 +17,8 @@ Two routes lead to the discounted put value being a fair game.  The first is ana
 log-price `x`, the value `u(t,x)` of the put with `T - t` to run has continuous derivatives
 `∂ₜu`, `∂ₓu`, `∂ₓₓu` before maturity and solves
 `∂ₜu + (r - σ²/2) ∂ₓu + σ²/2 ∂ₓₓu - r u = 0` there.  At maturity the payoff has a kink and the
-value only converges to it, which is all a verification theorem for the pricing equation
-(`exists_martingale_discounted_of_pde`) asks.  The second is probabilistic: the value is the
+value only converges to it, which is all that the Feynman–Kac formula
+(`HasItoDifferential.condExp_discounted_eq`) asks.  The second is probabilistic: the value is the
 conditional expectation of the discounted payoff, so the discounted value, ending at the
 discounted payoff, is a martingale.  This file proves the equation, the limit and the second
 route.

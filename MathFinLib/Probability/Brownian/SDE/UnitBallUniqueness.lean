@@ -667,15 +667,15 @@ variable [DecidableEq ι]
 continuous path the drift is integrable and the noise is square integrable. -/
 theorem isPathIntegrableCoeff_unitBall_neg_mul (c : ℝ) :
     IsPathIntegrableCoeff (fun _ (x : ι → ℝ) i ↦ -c * x i)
-      (fun _ x i (j : ι) ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0) where
+      (fun _ x i (j : ι) ↦ if i = j then √(2 * (1 - ∑ k, x k ^ 2)) else 0) := fun _ ↦ {
   measurable_drift := by fun_prop
   measurable_diffusion := by
     refine measurable_pi_iff.2 fun i ↦ measurable_pi_iff.2 fun j ↦ ?_
     by_cases h : i = j <;> simp only [Function.uncurry, h, ite_true, ite_false] <;> fun_prop
-  drift _ _ _ := Continuous.integrableOn_Ioc (by fun_prop)
-  diffusion _ _ i j := by
+  drift _ _ := Continuous.integrableOn_Ioc (by fun_prop)
+  diffusion _ i j := by
     by_cases h : i = j <;> simp only [h, ite_true, ite_false] <;>
-      exact Continuous.integrableOn_Ioc (by fun_prop)
+      exact Continuous.integrableOn_Ioc (by fun_prop) }
 
 /-- **Uniqueness in law in the unit ball with a linear drift.** Two solutions of
 `dX = -c X dt + √(2 (1 - |X|²)) dB` that stay in the closed unit ball, on two spaces, with the same

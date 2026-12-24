@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
+public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Lipschitz backward stochastic differential equations
