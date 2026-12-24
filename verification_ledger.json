@@ -4084,13 +4084,6 @@
       "input_hash": "b19eaa30ad5888e0d95399c2a000d26ae2ff88363daff21b28c5e8585e92c8c6",
       "verified_at_commit": "751cc83"
     },
-    "mf-poisson-merged-arrivals": {
-      "benchmark_file": "stochastic_foundations.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.2,
-      "input_hash": "36fd88621cd34d0ebb9f0112d75b7a198d902feaa108a58c7d588661af61d233",
-      "verified_at_commit": "4323d24"
-    },
     "mf-poisson-thinning-iid-marks": {
       "benchmark_file": "stochastic_foundations.json",
       "date": "2026-12-24",
@@ -4181,13 +4174,6 @@
       "elapsed_s": 1.9,
       "input_hash": "988d3070ecd318a92aa29cea21986bf9f9f0a41c13471150facb464cefec49c7",
       "verified_at_commit": "751cc83"
-    },
-    "mf-rank-correlation-attainable": {
-      "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-23",
-      "elapsed_s": 5.4,
-      "input_hash": "4b43d99175edcefb4e73a9357d678d4a64963cfef7e4488a9939e1c1bbe91b27",
-      "verified_at_commit": "d3bdacc"
     },
     "mf-reflection-principle-counting": {
       "benchmark_file": "binomial.json",
@@ -5267,12 +5253,12 @@
       "input_hash": "fb840b9e0da2480e984ee18bba1935d1ccc62d971d704b6f8de957293d8dde30",
       "verified_at_commit": "ad8ddbe"
     },
-    "qrm-clayton-tail-dependence": {
+    "qrm-clayton-copula": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.5,
-      "input_hash": "d3343b6b3f5c595755d5a2b9ed5ccfaf19ce335dee0761e9eb8df06efc04a04d",
-      "verified_at_commit": "4323d24"
+      "date": "2026-12-25",
+      "elapsed_s": 1.9,
+      "input_hash": "e5ab545be8da73ac19c384cce40bc6989d155b6aaa7808597ec64612b0e06fc5",
+      "verified_at_commit": "78c1b7c69"
     },
     "qrm-copula-invariance": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -5468,20 +5454,6 @@
       "date": "2026-12-22",
       "elapsed_s": 2.3,
       "input_hash": "105ee510e604cd5b6670fc19e7cbbcaa7e825a8b7abcc6a644a21dae02ba0f68",
-      "verified_at_commit": "4323d24"
-    },
-    "qrm-fgm-copula": {
-      "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 1.6,
-      "input_hash": "19397d4ae43b54335b5a21594aa6d6d052925ca5042f93f7d9bb5b0595b8a9f7",
-      "verified_at_commit": "4323d24"
-    },
-    "qrm-fgm-spearman": {
-      "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.8,
-      "input_hash": "10dec0a4afd0d92c68ae00e1f12c974a87db9086db7aaabe52f0a75461cb121c",
       "verified_at_commit": "4323d24"
     },
     "qrm-frechet-hoeffding-lower": {

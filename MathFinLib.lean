@@ -222,6 +222,7 @@ public import MathFinLib.Probability.Laws.BernoulliCount
 public import MathFinLib.Probability.Dependence.Copula
 public import MathFinLib.Probability.Dependence.Sklar
 public import MathFinLib.Probability.Dependence.CopulaFamilies
+public import MathFinLib.Probability.Dependence.ClaytonCopula
 public import MathFinLib.Probability.Dependence.GaussianCopula
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Dependence.MarshallOlkin

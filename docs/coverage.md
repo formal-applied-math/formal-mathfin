@@ -582,6 +582,27 @@ measure (`IsPricingMeasure`), and its positive mean is proved rather than assume
 
 Worked example: [CompleteLogMarket](../MathFinLibExamples/Applications/CompleteLogMarket.lean).
 
+### The Clayton copula is a copula (2026-12-24)
+
+One `full` entry, `qrm-clayton-copula` in `benchmarks/quantitative_risk_management.json`. The
+library had the Clayton function `C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ)` and its limits. The new
+module [ClaytonCopula](../MathFinLib/Probability/Dependence/ClaytonCopula.lean) builds the measure
+`claytonCopula θ` for `θ > 0` as the law of `![x, t(x, y)]`, where `x` and `y` are independent
+uniforms on `(0, 1)` and `t(x, ·)` inverts the conditional distribution function
+`G(x, w) = x^(−θ−1) (x^(−θ) + w^(−θ) − 1)^(−1−1/θ)`. It proves that this law is a copula
+(`isCopula_claytonCopula`) and that its distribution function is `C_θ` for `u, v ∈ (0, 1]`
+(`claytonCopula_real_Iic`). The mass of a rectangle is `∫₀^u G(x, w) dx = C_θ(u, w)`, and the
+second margin is the case `u = 1`.
+
+At `(0, v)` with `0 < v < 1` the closed form in real powers is positive
+(`claytonCopulaFun_zero_coord`) while a copula gives `0`, so the agreement leaves the zero
+coordinates out. Not proved: the range
+`θ ≤ 0`, dimensions above two, and the Archimedean-generator and gamma-frailty constructions.
+
+In the [worked example](../MathFinLibExamples/Applications/JointDefaultClayton.lean) two loans
+default together under this copula. The probability of the second default given the first tends to
+`2^(−1/θ)` as the names get safer, and to `0` under independence.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
@@ -6522,8 +6543,8 @@ parameter `z`, are now theorems about the law at `z = Φ⁻¹(α)` (`qrm-gaussia
 
 What is not covered:
 - Sklar's theorem is proved for continuous margins only.
-- The Clayton tail-dependence limit is a statement about the copula function; the Clayton
-  measure is not constructed.
+- The Clayton tail-dependence limit is a statement about the copula function. The Clayton measure
+  is constructed in `Probability/Dependence/ClaytonCopula.lean` (`qrm-clayton-copula`).
 - Fisher–Tippett–Gnedenko and Pickands–Balkema–de Haan are not formalized. The extreme-value
   entries prove domain-of-attraction memberships by computation, max-stability, and the exact
   Poisson–GPD maximum law.
@@ -6572,6 +6593,7 @@ What is not covered:
 | `qrm-fgm-copula` | The function uv + θuv(1 − u)(1 − v) is the distribution function on [0, 1]² of some bivariate copula if and only if |θ| ≤ 1. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.exists_isCopula_fgm_iff` | `full` |
 | `qrm-fgm-spearman` | For |θ| ≤ 1, Spearman's rho (12E[U₀U₁] − 3) of the FGM copula is θ/3, so the family only reaches rank correlations in [−1/3, 1/3]. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.spearmanRho_fgmCopula` | `full` |
 | `qrm-clayton-tail-dependence` | For θ > 0 the Clayton copula function C_θ(u, u) = (2u^(−θ) − 1)^(−1/θ) satisfies C_θ(u, u)/u → 2^(−1/θ) as u → 0⁺ (lower tail dependence coefficient), proved at the level of the copula function. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.tendsto_claytonCopulaFun_diag_div` | `full` |
+| `qrm-clayton-copula` | For θ > 0 the measure claytonCopula θ is a bivariate copula whose distribution function equals C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. | `MathFinLib/Probability/Dependence/ClaytonCopula.lean`, `MathFinLib.isCopula_claytonCopula`, `MathFinLib.claytonCopula_real_Iic` | `full` |
 | `qrm-hoeffding-covariance` | For square-integrable X, Y: cov(X, Y) = ∫∫ (P(X ≤ s, Y ≤ t) − P(X ≤ s)P(Y ≤ t)) ds dt. | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_eq_integral_cdf` | `full` |
 | `qrm-covariance-ordering` | For two square-integrable pairs with the same marginal laws whose joint distribution functions are pointwise ordered, their covariances are ordered the same way. | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_le_covariance_of_cdf_le` | `full` |
 | `qrm-default-correlation-bound` | For events A, B: cov(1_A, 1_B) ≤ min(P(A), P(B)) − P(A)P(B) (the comonotone Fréchet bound for default indicators). | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_indicator_one_le` | `full` |
