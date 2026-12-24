@@ -7,27 +7,25 @@ module
 
 public import MathFinLib.Models.Rates.HJMExponential
 public import MathFinLib.Models.Rates.HJMHoLee
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaExponential
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
-public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 
 /-!
 # Bond dynamics in the Heath–Jarrow–Morton model
 
 `HJMModel.log_bond_dynamics` gives the logarithm of the bond at each fixed time. This file
-obtains it for all times at once and applies Itô's formula for the exponential. The regularity
+turns it into an Itô differential on `[0, T]` and applies Itô's formula for the exponential. The
+regularity
 asked of the model is collected in `HJMModel.IsRegular`: the forward curve is continuous in
 `(t,u)` on every path, so are the paths of `B`, the initial curve is deterministic, the
 integrated drift `α*(·,T)` and volatility `σ*(·,T)` are continuous and adapted, and the
 integrability conditions of the stochastic Fubini theorem hold. It contains no equation for the
 bond price.
 
-With `r_s = f(s,s)`, almost surely for all `t ≤ T ≤ H`:
+With `r_s = f(s,s)`, on `[0, T]` for `T ≤ H`:
 
-* `log P(t,T) = log P(0,T) + ∫₀ᵗ (r - α*) ds - ∫₀ᵗ σ* dB`,
-* `P(t,T) = P(0,T) + ∫₀ᵗ P (r - α* + ½σ*²) ds - ∫₀ᵗ σ* P dB`,
-* `Z(t,T) = Z(0,T) + ∫₀ᵗ Z (½σ*² - α*) ds - ∫₀ᵗ σ* Z dB` for the discounted bond `Z`.
+* `d log P = (r - α*) dt - σ* dB`,
+* `dP = (r - α* + ½σ*²) P dt - σ* P dB`,
+* `dZ = (½σ*² - α*) Z dt - σ* Z dB` for the discounted bond `Z`.
 
 Here `B` is the Brownian motion driving the model, under the measure `μ` it is given with. No
 drift condition is assumed.
@@ -42,8 +40,11 @@ model is an instance, and so is the model with exponentially decaying volatility
 
 ## Main results
 
-* `HJMModel.IsRegular.log_bond_eq`: the log bond at all times.
-* `HJMModel.IsRegular.bond_dynamics`, `HJMModel.IsRegular.discountedBond_dynamics`.
+* `HJMModel.IsRegular.hasItoDifferential_log_bond`,
+  `HJMModel.IsRegular.hasItoDifferential_bond`,
+  `HJMModel.IsRegular.hasItoDifferential_bankAccount`,
+  `HJMModel.IsRegular.hasItoDifferential_discountedBond`: the dynamics.
+* `HJMModel.IsRegular.discountedBond_ae_eq_exp`: the discounted bond at a fixed date.
 * `HJMModel.IsRegular.of_detVol`: deterministic continuous coefficients.
 * `hoLee_isRegular`: the Ho–Lee model is regular.
 
@@ -60,17 +61,17 @@ JEL E43, MSC 60H05, MSC 91G30
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT
-  ae_fst_mem_Ioc_trimMeasureT)
+open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
+open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
+open MathFinLib.ItoIntegralProcessGeneral (itoProcessCLM)
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal
 
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 ItoIntegralProcessGeneral ItoIntegralLocalised ItoFormulaAdapted
-  StochasticFubini AdaptedDrift
+open ItoIntegralL2 StochasticFubini AdaptedDrift
 
 namespace HJMModel
 
@@ -175,160 +176,120 @@ lemma bond_zero_const (T : ℝ≥0) (ω ω' : Ω) : M.bond 0 T ω = M.bond 0 T �
 variable {T : ℝ≥0} (hT : T ≤ H)
 include hT
 
-lemma adapted_neg_starVol (s : ℝ≥0) :
-    StronglyMeasurable[(natFiltration hBm s : MeasurableSpace Ω)] fun ω ↦ -M.starVol s T ω :=
-  (h.adapted_starVol T hT s).neg
+/-- The integrated volatility is predictable. -/
+lemma isStronglyPredictable_starVol :
+    IsStronglyPredictable (natFiltration hBm) fun s ω ↦ M.starVol s T ω :=
+  StronglyAdapted.isStronglyPredictable_of_leftContinuous (h.adapted_starVol T hT)
+    fun ω _ ↦ (h.continuous_starVol T hT ω).continuousWithinAt
 
-lemma continuous_neg_starVol (ω : Ω) : Continuous fun s ↦ -M.starVol s T ω :=
-  (h.continuous_starVol T hT ω).neg
-
-/-- **The log-bond dynamics at all times at once.** Almost surely, for every `t ≤ T`,
-`log P(t,T) = log P(0,T) + ∫₀ᵗ (r_s - α*(s,T)) ds - ∫₀ᵗ σ*(s,T) dB_s`. The identity at each
-fixed time is `HJMModel.log_bond_dynamics`; both sides have continuous paths. -/
-theorem log_bond_eq : ∀ᵐ ω ∂μ, ∀ t ≤ T, Real.log (M.bond t T ω) = Real.log (M.bond 0 T ω)
-    + driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω
-    + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT) (h.continuous_neg_starVol hT)
-        t ω := by
-  have hBc := h.continuous_path
-  refine FilteredIto.ae_forall_eq_of_continuousOn T
-    (ae_of_all _ fun ω ↦ ((h.continuous_bond T ω).log fun _ ↦
-      (M.bond_pos _ _ _).ne').continuousOn) ?_ fun t ht ↦ ?_
-  · filter_upwards [ae_continuousOn_localItoIntegral hB H hBm hBc (h.adapted_neg_starVol hT)
-      (h.continuous_neg_starVol hT)] with ω hω
-    exact (continuous_const.add (continuous_driftPath_of_continuous
-      (b := fun s ω ↦ M.shortRate s ω - M.starDrift s T ω)
-      ((h.continuous_shortRate ω).sub (h.continuous_starDrift T hT ω)))).continuousOn.add
-        (hω.mono (Icc_subset_Icc_right hT))
-  set g := (h.memLp_starVol T hT).toLp _ with hg
-  have hθ := isStronglyPredictable_of_bdd_adapted_cont hBm (h.adapted_neg_starVol hT)
-    (h.continuous_neg_starVol hT)
-  have hga : ⇑(-g) =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBm)]
-      Function.uncurry fun s ω ↦ -M.starVol s T ω := by
-    filter_upwards [Lp.coeFn_neg g, (h.memLp_starVol T hT).coeFn_toLp] with p h1 h2
-    rw [h1, Pi.neg_apply, hg, h2]
-    rfl
-  filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
-      (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
-      (h.jointIntegrable_stochTerm T hT t ht) g (h.memLp_starVol T hT).coeFn_toLp,
-    ae_predItoIntegral_eq_itoProcessCLM hB H hBm hBc hθ
-      (ae_of_all _ fun ω ↦ (h.continuous_neg_starVol hT ω).continuousOn) (-g) hga (ht.trans hT),
-    ae_predItoIntegral_eq_localItoIntegral hB H hBm hBc (h.adapted_neg_starVol hT)
-      (h.continuous_neg_starVol hT),
-    Lp.coeFn_neg (itoProcessCLM hB H t hBm g)] with ω h1 h2 h3 h4
-  rw [h1, ← h3 t ⟨zero_le, ht.trans hT⟩, h2, map_neg, h4, sub_eq_add_neg]
-  rfl
-
-end IsRegular
-
-include hB in
-/-- `ito_formula_exp_process` on the horizon `T`, with the two stochastic integrals taken on the
-larger horizon of the model. -/
-private lemma ae_exp_dynamics (hBc : ∀ ω, Continuous fun t ↦ B t ω) {T : ℝ≥0} (hT : T ≤ H)
-    {Y b σ : ℝ≥0 → Ω → ℝ}
-    (hσa : ∀ t, StronglyMeasurable[(natFiltration hBm t : MeasurableSpace Ω)] (σ t))
-    (hσc : ∀ ω, Continuous fun t ↦ σ t ω)
-    (hba : ∀ t, StronglyMeasurable[(natFiltration hBm t : MeasurableSpace Ω)] (b t))
-    (hbc : ∀ ω, Continuous fun t ↦ b t ω)
-    (hYa : ∀ t, StronglyMeasurable[(natFiltration hBm t : MeasurableSpace Ω)] (Y t))
-    (hYc : ∀ ω, Continuous fun t ↦ Y t ω) (x₀ : ℝ)
-    (hY : ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = Real.exp (x₀ + driftPath b t ω
-      + localItoIntegral (μ := μ) H hBm hσa hσc t ω)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = Y 0 ω
-      + (∫ s in Ioc 0 t, Y s ω * (b s ω + σ s ω ^ 2 / 2) ∂timeMeasure)
-      + predItoIntegral (μ := μ) H hBm (isStronglyPredictable_of_bdd_adapted_cont hBm
-          (σ := fun s ω ↦ σ s ω * Y s ω) (fun t ↦ (hσa t).mul (hYa t))
-          (fun ω ↦ (hσc ω).mul (hYc ω))) t ω := by
-  have key := ito_formula_exp_process hB T hBm hBc hσa hσc hba hbc hYa hYc x₀ (by
-    filter_upwards [hY, ae_localItoIntegral_eq_of_le hB T hBm hBc hσa hσc hT] with ω h1 h2 t ht
-    rw [h1 t ht, h2 t ⟨zero_le, ht⟩])
-  filter_upwards [key, ae_predItoIntegral_eq_of_le hB hBm hBc
-    (θ := fun s ω ↦ σ s ω * Y s ω) (fun t ↦ (hσa t).mul (hYa t))
-    (fun ω ↦ (hσc ω).mul (hYc ω)) hT (isStronglyPredictable_of_bdd_adapted_cont hBm
-      (fun t ↦ (hσa t).mul (hYa t)) fun ω ↦ (hσc ω).mul (hYc ω))] with ω h1 h2 t ht
-  rw [h2 t ⟨zero_le, ht⟩]
-  exact h1 t ht
-
-namespace IsRegular
-
-variable {M} (h : M.IsRegular) {T : ℝ≥0} (hT : T ≤ H)
-include h hT
-
-/-- The diffusion coefficient `-σ*(·,T) P(·,T)` of the bond is predictable. -/
-lemma isStronglyPredictable_bondVol : IsStronglyPredictable (natFiltration hBm)
-    fun s ω ↦ -M.starVol s T ω * M.bond s T ω :=
-  isStronglyPredictable_of_bdd_adapted_cont hBm
-    (fun t ↦ (h.adapted_neg_starVol hT t).mul (h.adapted_bond t T))
-    fun ω ↦ (h.continuous_neg_starVol hT ω).mul (h.continuous_bond T ω)
-
-/-- The diffusion coefficient `-σ*(·,T) Z(·,T)` of the discounted bond is predictable. -/
+/-- The coefficient `-σ*(·,T) Z(·,T)` of the noise of the discounted bond is predictable. -/
 lemma isStronglyPredictable_discountedBondVol : IsStronglyPredictable (natFiltration hBm)
     fun s ω ↦ -M.starVol s T ω * M.discountedBond s T ω :=
-  isStronglyPredictable_of_bdd_adapted_cont hBm
-    (fun t ↦ (h.adapted_neg_starVol hT t).mul (h.adapted_discountedBond t T))
-    fun ω ↦ (h.continuous_neg_starVol hT ω).mul (h.continuous_discountedBond T ω)
+  have hZ : StronglyAdapted (natFiltration hBm) fun s ω ↦ M.discountedBond s T ω :=
+    fun s ↦ h.adapted_discountedBond s T
+  (h.isStronglyPredictable_starVol hT).neg.mul (hZ.isStronglyPredictable_of_leftContinuous
+    fun ω _ ↦ (h.continuous_discountedBond T ω).continuousWithinAt)
 
-/-- **The bond price dynamics** `dP/P = (r - α* + ½σ*²) dt - σ* dB`, almost surely for all
-`t ≤ T`. -/
-theorem bond_dynamics : ∀ᵐ ω ∂μ, ∀ t ≤ T, M.bond t T ω = M.bond 0 T ω
-    + (∫ s in Ioc 0 t, M.bond s T ω
-        * (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) ∂timeMeasure)
-    + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_bondVol hT) t ω := by
-  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
-  have key := ae_exp_dynamics (hB := hB) h.continuous_path hT
-    (Y := fun t ω ↦ M.bond t T ω) (b := fun s ω ↦ M.shortRate s ω - M.starDrift s T ω)
-    (h.adapted_neg_starVol hT) (h.continuous_neg_starVol hT)
-    (fun t ↦ (adapted_shortRate t).sub (h.adapted_starDrift T hT t))
-    (fun ω ↦ (h.continuous_shortRate ω).sub (h.continuous_starDrift T hT ω))
-    (fun t ↦ h.adapted_bond t T) (h.continuous_bond T) (Real.log (M.bond 0 T ω₀)) (by
-      filter_upwards [h.log_bond_eq hT] with ω hω t ht
-      rw [h.bond_zero_const T ω₀ ω, ← hω t ht, Real.exp_log (M.bond_pos _ _ _)])
-  filter_upwards [key] with ω hω t ht
-  simpa only [neg_sq] using hω t ht
+/-- **The dynamics of the log bond**: `d log P = (r - α*) dt - σ* dB` on `[0, T]`. The identity at
+each fixed date is `HJMModel.log_bond_dynamics`, and both sides have continuous paths. -/
+theorem hasItoDifferential_log_bond :
+    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+      (fun t ω ↦ Real.log (M.bond t T ω)) (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω)
+      fun _ s ω ↦ -M.starVol s T ω := by
+  have hL := h.memLp_starVol T hT
+  have hc (ω : Ω) : Continuous fun s ↦ M.shortRate s ω - M.starDrift s T ω :=
+    (h.continuous_shortRate ω).sub (h.continuous_starDrift T hT ω)
+  have ha : StronglyAdapted (natFiltration hBm) fun s ω ↦ M.shortRate s ω - M.starDrift s T ω :=
+    fun s ↦ (adapted_shortRate s).sub (h.adapted_starDrift T hT s)
+  refine HasItoDifferential.of_ae_eq_add_itoProcessCLM (T := H)
+    (σ := fun s ω ↦ -M.starVol s T ω) (hB.isFilteredPreBrownian hBm) h.continuous_path hT
+    (Real.measurable_log.comp (h.adapted_bond 0 T).measurable)
+    (ha.isStronglyPredictable_of_leftContinuous fun ω _ ↦ (hc ω).continuousWithinAt)
+    (ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn (hc ω).continuousOn) hL.neg
+    (ae_of_all _ fun ω ↦ ((h.continuous_bond T ω).log fun _ ↦
+      (M.bond_pos _ _ _).ne').continuousOn) fun t ht ↦ ?_
+  have e : itoProcessCLM hB H t hBm (hL.neg.toLp _) = -itoProcessCLM hB H t hBm (hL.toLp _) := by
+    rw [MemLp.toLp_neg, map_neg]
+  filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
+      (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
+      (h.jointIntegrable_stochTerm T hT t ht) _ hL.coeFn_toLp,
+    Lp.coeFn_neg (itoProcessCLM hB H t hBm (hL.toLp _))] with ω h1 h2
+  rw [h1, sub_eq_add_neg]
+  exact congrArg (Real.log (M.bond 0 T ω)
+    + ∫ s in Ioc 0 t, (M.shortRate s ω - M.starDrift s T ω) ∂timeMeasure + ·)
+      (h2.symm.trans (congrArg (fun g : Lp ℝ 2 μ ↦ g ω) e.symm))
 
-/-- **The discounted bond as an exponential**: almost surely for all `t ≤ T`,
-`Z(t,T) = P(0,T) exp(-∫₀ᵗ α* ds - ∫₀ᵗ σ* dB)`. -/
-theorem discountedBond_eq_exp : ∀ᵐ ω ∂μ, ∀ t ≤ T, M.discountedBond t T ω = M.bond 0 T ω
-    * Real.exp (driftPath (fun s ω ↦ -M.starDrift s T ω) t ω
-      + localItoIntegral (μ := μ) H hBm (h.adapted_neg_starVol hT) (h.continuous_neg_starVol hT)
-          t ω) := by
-  filter_upwards [h.log_bond_eq hT] with ω hω t ht
-  have hsplit : driftPath (fun s ω ↦ M.shortRate s ω - M.starDrift s T ω) t ω
-      = M.integratedRate t ω + driftPath (fun s ω ↦ -M.starDrift s T ω) t ω := by
-    have hr : IntegrableOn (fun s ↦ M.shortRate s ω) (Ioc 0 t) timeMeasure :=
-      integrableOn_Ioc_of_continuousOn (h.continuous_shortRate ω).continuousOn
-    have ha : IntegrableOn (fun s ↦ M.starDrift s T ω) (Ioc 0 t) timeMeasure :=
-      integrableOn_Ioc_of_continuousOn (h.continuous_starDrift T hT ω).continuousOn
-    simp only [driftPath, integratedRate, sub_eq_add_neg]
-    exact integral_add hr ha.neg
-  have h1 := congrArg Real.exp (hω t ht)
-  rw [Real.exp_log (M.bond_pos _ _ _), hsplit] at h1
-  rw [discountedBond, bankAccount, h1, div_eq_iff (Real.exp_pos _).ne',
-    ← Real.exp_log (M.bond_pos 0 T ω), Real.log_exp, ← Real.exp_add, ← Real.exp_add]
+/-- **The bond price dynamics** `dP = (r - α* + ½σ*²) P dt - σ* P dB` on `[0, T]`. -/
+theorem hasItoDifferential_bond :
+    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+      (fun t ω ↦ M.bond t T ω)
+      (fun s ω ↦ (M.shortRate s ω - M.starDrift s T ω + M.starVol s T ω ^ 2 / 2) * M.bond s T ω)
+      fun _ s ω ↦ -M.starVol s T ω * M.bond s T ω := by
+  refine ((h.hasItoDifferential_log_bond hT).rexp (fun _ ↦ h.continuous_path) le_sup_right).congr
+    (ae_of_all _ fun ω t _ ↦ Real.exp_log (M.bond_pos _ _ _))
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+  · simp only [Real.exp_log (M.bond_pos _ _ _), Fintype.sum_unique, neg_sq]
+    ring
+  · simp only [Real.exp_log (M.bond_pos _ _ _)]
+
+omit hT in
+/-- The rate of the bank account is integrable in time, with predictable paths. -/
+private lemma predictableMemLp_shortRate (T : ℝ≥0) :
+    PredictableMemLp (ItoLocalMartingale.nullAugmentation (natFiltration hBm) μ) μ T 1
+      M.shortRate :=
+  .of_continuousOn (StronglyAdapted.isStronglyPredictable_of_leftContinuous
+    (fun s ↦ (adapted_shortRate s).mono le_sup_left)
+    fun ω _ ↦ (h.continuous_shortRate ω).continuousWithinAt)
+    fun ω ↦ (h.continuous_shortRate ω).continuousOn
+
+omit hT in
+/-- **The bank account accrues at the short rate**: `dβ = r β dt`, on any horizon. -/
+theorem hasItoDifferential_bankAccount (T : ℝ≥0) :
+    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T M.bankAccount
+      (fun s ω ↦ M.shortRate s ω * M.bankAccount s ω) fun _ _ _ ↦ 0 :=
+  .exp_driftPath (fun _ ↦ h.continuous_path) le_sup_right _ (h.predictableMemLp_shortRate T)
+
+/-- **The dynamics of the discounted bond**: `dZ = (½σ*² - α*) Z dt - σ* Z dB` on `[0, T]`. -/
+theorem hasItoDifferential_discountedBond :
+    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+      (fun t ω ↦ M.discountedBond t T ω)
+      (fun s ω ↦ (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) * M.discountedBond s T ω)
+      fun _ s ω ↦ -M.starVol s T ω * M.discountedBond s T ω := by
+  have hZ (t : ℝ≥0) (ω : Ω) : Real.exp (Real.log (M.bond t T ω) - M.integratedRate t ω)
+      = M.discountedBond t T ω := by
+    rw [Real.exp_sub, Real.exp_log (M.bond_pos _ _ _)]
+    rfl
+  have hr : HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+      M.integratedRate M.shortRate fun _ _ _ ↦ 0 :=
+    .of_driftPath _ (fun _ ↦ h.continuous_path) (x := fun _ ↦ 0) measurable_const
+      (h.predictableMemLp_shortRate T) (ae_of_all _ fun _ _ _ ↦ (zero_add _).symm)
+  refine (((h.hasItoDifferential_log_bond hT).sub hr fun _ ↦ h.continuous_path).rexp
+    (fun _ ↦ h.continuous_path) le_sup_right).congr (ae_of_all _ fun ω t _ ↦ hZ t ω)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+  · simp only [hZ, Fintype.sum_unique, sub_zero, neg_sq]
+    ring
+  · simp only [hZ, sub_zero]
+
+/-- **The discounted bond at a fixed date**, as an exponential: for each `t ≤ T`, almost surely,
+`Z(t,T) = P(0,T) exp(-∫₀ᵗ α* ds - ∫₀ᵗ σ* dB)`, with the `L²` Itô integral of `σ*(·,T)`. -/
+theorem discountedBond_ae_eq_exp {t : ℝ≥0} (ht : t ≤ T) :
+    M.discountedBond t T =ᵐ[μ] fun ω ↦ M.bond 0 T ω
+      * Real.exp (-∫ s in Ioc 0 t, M.starDrift s T ω ∂timeMeasure
+        - itoProcessCLM hB H t hBm ((h.memLp_starVol T hT).toLp _) ω) := by
+  filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
+      (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
+      (h.jointIntegrable_stochTerm T hT t ht) _ (h.memLp_starVol T hT).coeFn_toLp] with ω h1
+  have hr : IntegrableOn (fun s ↦ M.shortRate s ω) (Ioc 0 t) timeMeasure :=
+    integrableOn_Ioc_of_continuousOn (h.continuous_shortRate ω).continuousOn
+  have ha : IntegrableOn (fun s ↦ M.starDrift s T ω) (Ioc 0 t) timeMeasure :=
+    integrableOn_Ioc_of_continuousOn (h.continuous_starDrift T hT ω).continuousOn
+  rw [integral_sub hr ha] at h1
+  rw [discountedBond, bankAccount, ← Real.exp_log (M.bond_pos t T ω), h1, ← Real.exp_sub,
+    ← Real.exp_log (M.bond_pos 0 T ω), Real.log_exp, ← Real.exp_add]
   congr 1
-  ring
-
-/-- **The discounted bond dynamics** `dZ/Z = (½σ*² - α*) dt - σ* dB`, almost surely for all
-`t ≤ T`. -/
-theorem discountedBond_dynamics : ∀ᵐ ω ∂μ, ∀ t ≤ T,
-    M.discountedBond t T ω = M.discountedBond 0 T ω
-    + (∫ s in Ioc 0 t, M.discountedBond s T ω
-        * (M.starVol s T ω ^ 2 / 2 - M.starDrift s T ω) ∂timeMeasure)
-    + predItoIntegral (μ := μ) H hBm (h.isStronglyPredictable_discountedBondVol hT) t ω := by
-  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
-  have key := ae_exp_dynamics (hB := hB) h.continuous_path hT
-    (Y := fun t ω ↦ M.discountedBond t T ω) (b := fun s ω ↦ -M.starDrift s T ω)
-    (h.adapted_neg_starVol hT) (h.continuous_neg_starVol hT)
-    (fun t ↦ (h.adapted_starDrift T hT t).neg)
-    (fun ω ↦ (h.continuous_starDrift T hT ω).neg)
-    (fun t ↦ h.adapted_discountedBond t T) (h.continuous_discountedBond T)
-    (Real.log (M.bond 0 T ω₀)) (by
-      filter_upwards [h.discountedBond_eq_exp hT] with ω hω t ht
-      rw [hω t ht, h.bond_zero_const T ω ω₀, add_assoc, Real.exp_add (Real.log _),
-        Real.exp_log (M.bond_pos _ _ _)])
-  filter_upwards [key] with ω hω t ht
-  rw [hω t ht]
-  congr 2
-  refine setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_
+  rw [integratedRate]
   ring
 
 end IsRegular

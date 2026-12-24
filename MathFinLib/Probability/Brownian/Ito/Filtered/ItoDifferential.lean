@@ -374,8 +374,8 @@ theorem of_driftPath (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuou
   have hz : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (0 : ℝ) :=
     ⟨IsStronglyPredictable.const, fun _ ↦ by simp⟩
   refine of_eq hx ha (fun _ ↦ hz) (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) ?_
-  filter_upwards [hX, ae_all_iff.mpr fun j ↦ CommonIto.localItoMod_eq_zero (hB.filtered j)
-    (hBc j) hz] with ω h1 h2 t ht
+  filter_upwards [hX, ae_all_iff.mpr fun j ↦
+    FilteredIto.CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz] with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
 
 /-- A process that does not move. -/
@@ -753,17 +753,30 @@ theorem comp_scalar (hX : HasItoDifferential hB T X a σ) {V : Set ℝ} (hV : Is
     simp only [Function.comp_def, Finset.univ_unique, Finset.sum_singleton,
       PUnit.default_eq_unit, h1 (fun _ ↦ X s ω) (h s hs.2)]
 
+/-- **The differential of an exponential.** If `dL = ℓ dt + ∑ⱼ σⱼ dBʲ`, then
+`d(e^L) = (ℓ + ½ ∑ⱼ σⱼ²) e^L dt + ∑ⱼ σⱼ e^L dBʲ`. -/
+theorem rexp {L ℓ : ℝ≥0 → Ω → ℝ} (hL : HasItoDifferential hB T L ℓ σ) :
+    HasItoDifferential hB T (fun t ω ↦ Real.exp (L t ω))
+      (fun s ω ↦ (ℓ s ω + 1 / 2 * ∑ j, σ j s ω ^ 2) * Real.exp (L s ω))
+      fun j s ω ↦ σ j s ω * Real.exp (L s ω) := by
+  refine (hL.comp_scalar hBc h0 isOpen_univ Real.contDiff_exp.contDiffOn
+    (ae_of_all _ fun _ _ _ ↦ mem_univ _)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_) fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+  · simp only [Real.deriv_exp, ← sq]
+    ring
+  · simp only [Real.deriv_exp]
+    ring
+
 /-- **The exponential of a time integral.** For a rate `ρ` that is integrable in time, the account
 `N_t = exp(∫₀ᵗ ρ ds)` satisfies `dN = ρ N dt`. -/
 theorem exp_driftPath (hB : IsBrownianFamily B ℱ μ) {ρ : ℝ≥0 → Ω → ℝ}
     (hρ : PredictableMemLp ℱ μ T 1 ρ) :
     HasItoDifferential hB T (fun t ω ↦ Real.exp (driftPath ρ t ω))
       (fun s ω ↦ ρ s ω * Real.exp (driftPath ρ s ω)) fun _ _ _ ↦ 0 :=
-  ((of_driftPath hB hBc (x := fun _ ↦ 0) measurable_const hρ (ae_of_all _ fun _ _ _ ↦
-    (zero_add _).symm)).comp_scalar hBc h0 isOpen_univ Real.contDiff_exp.contDiffOn
-      (ae_of_all _ fun _ _ _ ↦ mem_univ _)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp [mul_comm])
-    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ mul_zero _
+  (rexp hBc h0 (of_driftPath hB hBc (x := fun _ ↦ 0) measurable_const hρ (ae_of_all _ fun _ _ _ ↦
+    (zero_add _).symm))).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ zero_mul _
 
 /-- **Itô's product rule.** `d(XY) = (X b + Y a + ∑ⱼ σⱼ τⱼ) dt + ∑ⱼ (X τⱼ + Y σⱼ) dBʲ`. -/
 theorem mul (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ) :
@@ -927,7 +940,8 @@ theorem ae_forall_eq_driftPath (h : HasItoDifferential hB T X a fun _ _ _ ↦ 0)
     ⟨IsStronglyPredictable.const, fun _ ↦ by simp⟩
   filter_upwards [h.ae_forall_eq hBc (fun _ ↦ hz)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl,
-    ae_all_iff.2 fun j ↦ CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz] with ω h1 h2 t ht
+    ae_all_iff.2 fun j ↦ FilteredIto.CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz]
+    with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
 
 /-- **The closed horizon.** A price is often smooth before the maturity `T` only, so Itô's formula
@@ -1063,6 +1077,46 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
     simp only [Finset.univ_unique, Finset.sum_singleton]
     rw [h1 t ht, h2 t ht]
     rfl
+
+/-- **From the equation at each date to the differential.** Let `σ` be in `L²(dt ⊗ μ)` over
+`(0, T]`. If the paths of `X` are continuous on `[0, S]`, `S ≤ T`, and at each date `t ≤ S`, almost
+surely, `X_t = X_0 + ∫₀ᵗ a ds + (σ ● W)_t`, with the `L²` Itô integral on the horizon `T`, then
+`dX = a dt + σ dW` on `[0, S]`. -/
+theorem HasItoDifferential.of_ae_eq_add_itoProcessCLM {W X a σ : ℝ≥0 → Ω → ℝ}
+    (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω) {S : ℝ≥0}
+    (hS : S ≤ T) (hX : Measurable[ℱ 0] (X 0)) (ha : IsStronglyPredictable ℱ a)
+    (hai : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ a s ω) (Ioc 0 T) timeMeasure)
+    (hσ : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ))
+    (hXc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Icc 0 S))
+    (h : ∀ t ≤ S, X t =ᵐ[μ] fun ω ↦ X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure
+      + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω) :
+    HasItoDifferential (IsBrownianFamily.singleton hW).nullAugmentation S X a fun _ ↦ σ := by
+  let N := itoContinuousMod T hW.measurable_eval (hσ.toLp _)
+  have hN {t : ℝ≥0} (ht : t ≤ T) := itoContinuousMod_modification hW T hW.measurable_eval hWc
+    (hσ.toLp _) ht
+  have hN0 : ∀ᵐ ω ∂μ, N 0 ω = 0 := by
+    have h1 := hN zero_le
+    rw [FilteredIto.CommonProcessGeneral.itoProcessCLM_zero_time] at h1
+    filter_upwards [h1, Lp.coeFn_zero ℝ 2 μ] with ω h2 h3 using h2.trans h3
+  -- the process of the equation, started exactly at `X_0`
+  let Y (t : ℝ≥0) (ω : Ω) : ℝ := X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure + (N t ω - N 0 ω)
+  have hY0 : Y 0 = X 0 := funext fun ω ↦ by simp [Y]
+  have hY : HasItoDifferential (IsBrownianFamily.singleton hW).nullAugmentation T Y a
+      fun _ ↦ σ := by
+    refine (hasItoDifferential_iff_itoContinuousMod hW hWc (by rw [hY0]; exact hX) ha hai hσ).mpr ?_
+    filter_upwards [hN0] with ω h1 t _
+    rw [hY0]
+    show X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure + (N t ω - N 0 ω)
+      = X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure + N t ω
+    rw [h1, sub_zero]
+  have hYS := hY.mono_horizon (fun _ ↦ hWc) hS
+  refine hYS.congr (FilteredIto.ae_forall_eq_of_continuousOn S (hYS.ae_continuousOn fun _ ↦ hWc) hXc
+    fun t ht ↦ ?_) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+  filter_upwards [h t ht, hN (ht.trans hS), hN0] with ω h1 h2 h3
+  show X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure + (N t ω - N 0 ω) = X t ω
+  rw [h1, h3, sub_zero]
+  exact congrArg (X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure + ·) h2
 
 /-- **A process without drift at a fixed date.** If `dX = σ dW` on `[0, T]` with `σ` in
 `L²(dt ⊗ μ)`, then `X_t = X_0 + (σ ● W)_t` almost surely, for each `t ≤ T`, with the class of `σ`

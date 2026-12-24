@@ -45,6 +45,11 @@ open scoped NNReal ENNReal
 namespace MathFinLib
 namespace ItoIntegralL2
 
+/-- A function continuous on `[0, t]` is integrable on `(0, t]`. -/
+theorem integrableOn_Ioc_of_continuousOn {g : ℝ≥0 → ℝ} {t : ℝ≥0}
+    (hg : ContinuousOn g (Icc 0 t)) : IntegrableOn g (Ioc 0 t) timeMeasure :=
+  (hg.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+
 /-- Change variables along the coercion from `ℝ≥0` to `ℝ` on the time interval `(a, b]`. -/
 theorem setIntegral_timeMeasure_Ioc_eq_intervalIntegral {a b : ℝ≥0} (hab : a ≤ b) (g : ℝ → ℝ) :
     ∫ u in Ioc a b, g (u : ℝ) ∂timeMeasure = ∫ x in (a : ℝ)..(b : ℝ), g x := by

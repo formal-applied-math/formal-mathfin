@@ -14,10 +14,10 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 # Bank account and bond trading under Heath–Jarrow–Morton
 
 The bond maturing at `T` and the bank account of a regular Heath–Jarrow–Morton model form a
-market. Its price equations are theorems about the model: the bank account accrues at the short
-rate, and the bond has drift `(r - α* + ½σ*²) P` and diffusion `-σ* P`. Under the integrated drift
-condition and a bounded integrated volatility the model's measure is a pricing measure of this
-market.
+market. Its prices are Itô processes (`HJMModel.IsRegular.hasItoDifferential_bond`,
+`HJMModel.IsRegular.hasItoDifferential_bankAccount`), so holdings in it are judged by the library's
+self-financing condition. Under the integrated drift condition and a bounded integrated volatility
+the model's measure is a pricing measure of this market.
 
 In the Ho–Lee model with constant volatility `σ` both conditions hold, the bond is lognormal, and
 the discounted value of a bond bought with money borrowed from the account has mean zero and an
@@ -28,13 +28,13 @@ The model's measure is taken as the pricing measure; no change from a physical m
 ## Main definitions
 
 * `HJMModel.IsRegular.bondMarket`: the bond and the bank account.
-* `HJMModel.IsRegular.bondItoMarket`: their price equations.
 
 ## Main results
 
 * `HJMModel.bankAccount_eq_integral`: the bank account integrates the short rate times itself.
 * `HJMModel.IsRegular.isPricingMeasure_bondMarket`: the pricing measure.
-* `hoLee_bond_dynamics`: `dP = r P dt - σ* P dB` with `σ* = σ (T - t)`.
+* `HJMModel.IsRegular.isSelfFinancing_const`: constant holdings are self-financing.
+* `hoLee_hasItoDifferential_bond`: `dP = r P dt - σ* P dB` with `σ* = σ (T - t)`.
 * `hoLee_discountedBond_moments`: mean and second moment of the discounted bond.
 * `hoLee_bond_financed`: the financed bond position.
 
@@ -54,10 +54,9 @@ pricing measure, MSC 91G30, MSC 60H05, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralLocalised
-  MathFinLib.ItoFormulaAdapted MathFinLib.WienerByParts MathFinLib.WienerIntegralL2
-  MathFinLib.AdaptedDrift MathFinLib.ItoIntegralProcessGeneral
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2 MathFinLib.WienerByParts
+  MathFinLib.WienerIntegralL2 MathFinLib.ItoIntegralProcessGeneral
+open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
 open scoped NNReal
 
 namespace MathFinLib.HJM
@@ -115,60 +114,17 @@ noncomputable def bondMarket (T : ℝ≥0) : Market Unit Ω where
   asset_adapted _ t := h.adapted_bond t T
   numeraire_adapted := h.adapted_bankAccount
 
-/-- The reference measure of the bond market is the model's probability measure. -/
-instance (T : ℝ≥0) : IsProbabilityMeasure (h.bondMarket T).P := ‹IsProbabilityMeasure μ›
-
-/-- **The price equations of the bond market**: the bond has drift `(r - α* + ½σ*²) P` and
-diffusion `-σ* P`, the bank account accrues at `r`. The diffusion coefficient is assumed square
-integrable on the horizon. -/
-noncomputable def bondItoMarket (hT : T ≤ H)
-    (hL : MemLp (Function.uncurry fun t ω ↦ -M.starVol t T ω * M.bond t T ω) 2
-      (trimMeasureT (μ := μ) T (natFiltration hBm))) :
-    ItoMarket (h.bondMarket T) B T := by
-  have hb : ∀ ω, Continuous fun t ↦ M.bond t T ω
-      * (M.shortRate t ω - M.starDrift t T ω + M.starVol t T ω ^ 2 / 2) := fun ω ↦
-    (h.continuous_bond T ω).mul (((h.continuous_shortRate ω).sub
-      (h.continuous_starDrift T hT ω)).add (((h.continuous_starVol T hT ω).pow 2).div_const 2))
-  have ha : ∀ ω, Continuous fun t ↦ M.shortRate t ω * M.bankAccount t ω := fun ω ↦
-    (h.continuous_shortRate ω).mul (h.continuous_bankAccount ω)
-  have hv := h.isStronglyPredictable_bondVol hT
-  have hva (t : ℝ≥0) : StronglyMeasurable[natFiltration hBm t]
-      (fun ω ↦ -M.starVol t T ω * M.bond t T ω) :=
-    (h.adapted_neg_starVol hT t).mul (h.adapted_bond t T)
-  have hvc : ∀ ω, Continuous fun t ↦ -M.starVol t T ω * M.bond t T ω := fun ω ↦
-    (h.continuous_neg_starVol hT ω).mul (h.continuous_bond T ω)
-  refine
-    { driver := hB.isFilteredPreBrownian hBm
-      driver_measurable := hBm
-      driver_continuous := h.continuous_path
-      stockDrift := fun t ω ↦ M.bond t T ω
-        * (M.shortRate t ω - M.starDrift t T ω + M.starVol t T ω ^ 2 / 2)
-      stockVol := fun t ω ↦ -M.starVol t T ω * M.bond t T ω
-      bankRate := fun t ω ↦ M.shortRate t ω * M.bankAccount t ω
-      stockDrift_predictable := isStronglyPredictable_of_bdd_adapted_cont hBm
-        (fun t ↦ (h.adapted_bond t T).mul (((adapted_shortRate t).sub
-          (h.adapted_starDrift T hT t)).add
-            (((h.adapted_starVol T hT t).pow 2).mul_const 2⁻¹))) hb
-      stockVol_predictable := hv
-      bankRate_predictable := isStronglyPredictable_of_bdd_adapted_cont hBm
-        (fun t ↦ (adapted_shortRate t).mul (h.adapted_bankAccount t)) ha
-      stockDrift_integrable := ae_of_all _ fun ω ↦
-        integrableOn_Ioc_of_continuousOn (hb ω).continuousOn
-      bankRate_integrable := ae_of_all _ fun ω ↦
-        integrableOn_Ioc_of_continuousOn (ha ω).continuousOn
-      stockVol_memLp := hL
-      asset_eq := ?_
-      numeraire_eq := ae_of_all _ fun ω t _ ↦ by
-        change M.bankAccount t ω = M.bankAccount 0 ω + _
-        rw [M.bankAccount_zero]
-        exact M.bankAccount_eq_integral (h.continuous_shortRate ω) t }
-  filter_upwards [h.bond_dynamics hT,
-    ae_predItoIntegral_eq_of_le hB hBm h.continuous_path hva hvc hT hv,
-    ae_predItoIntegral_eq_itoContinuousMod hB T hBm h.continuous_path hv
-      (ae_of_all _ fun ω ↦ (hvc ω).continuousOn) (hL.toLp _) hL.coeFn_toLp] with ω h1 h2 h3 t ht
-  change M.bond t T ω = M.bond 0 T ω + _ + _
-  rw [h1 t ht, h2 t ⟨zero_le, ht⟩, h3 t ht]
-  rfl
+/-- **Constant holdings of the bond and of the bank account are self-financing** up to the maturity
+of the bond, in any regular model. -/
+theorem isSelfFinancing_const (hT : T ≤ H) (a b : ℝ) :
+    IsSelfFinancing (h.bondMarket T) (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+      (fun _ _ _ ↦ a) fun _ _ ↦ b := by
+  have hW : ∀ (_ : Unit) (ω : Ω), Continuous fun t ↦ B t ω := fun _ ↦ h.continuous_path
+  refine (isSelfFinancingPortfolio_elim_iff hW (h.hasItoDifferential_bankAccount T)
+    fun _ ↦ h.hasItoDifferential_bond hT).mpr
+      ⟨⟨stronglyMeasurable_const, fun _ ↦ stronglyMeasurable_const⟩, ?_⟩
+  exact ((h.hasItoDifferential_bankAccount T).const_mul hW b).add
+    (.sum hW Finset.univ fun _ _ ↦ (h.hasItoDifferential_bond hT).const_mul hW a) hW
 
 /-- **The model's measure is a pricing measure of the bond market** under the integrated drift
 condition, when the integrated volatility to `T` is bounded. -/
@@ -218,92 +174,21 @@ theorem hoLee_bond_eq {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
   simp only [smul_eq_mul]
   ring
 
-/-- **The Ho–Lee bond price dynamics** `dP = r P dt - σ* P dB`, `σ*(t,T) = σ (T - t)`, almost
-surely for all `t ≤ T`. -/
-theorem hoLee_bond_dynamics (hT : T ≤ H) :
+/-- **The Ho–Lee bond price dynamics** `dP = r P dt - σ* P dB` on `[0, T]`, with
+`σ*(t,T) = σ (T - t)`. -/
+theorem hoLee_hasItoDifferential_bond (hT : T ≤ H) :
     let J := hoLee hB hBm hBc H σ f₀ hf₀
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, J.bond t T ω = J.bond 0 T ω
-      + (∫ s in Ioc 0 t, J.shortRate s ω * J.bond s T ω ∂timeMeasure)
-      + predItoIntegral (μ := μ) H hBm
-          ((hoLee_isRegular hB hBm hBc H σ f₀ hf₀).isStronglyPredictable_bondVol hT) t ω := by
+    HasItoDifferential (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+      (fun t ω ↦ J.bond t T ω) (fun s ω ↦ J.shortRate s ω * J.bond s T ω)
+      fun _ s ω ↦ -(σ * ((T : ℝ) - s)) * J.bond s T ω := by
   intro J
-  filter_upwards [(hoLee_isRegular hB hBm hBc H σ f₀ hf₀).bond_dynamics hT] with ω h t ht
-  rw [h t ht]
-  congr 2
-  refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-  change J.bond s T ω * (J.shortRate s ω - J.starDrift s T ω + J.starVol s T ω ^ 2 / 2) = _
-  rw [hoLee_starDrift_eq hB hBm hBc H σ f₀ hf₀ (hs.2.trans ht)]
-  ring
-
-/-- The second moment of the Ho–Lee bond is bounded up to maturity. -/
-private lemma hoLee_integral_sq_bond_le (T : ℝ≥0) :
-    ∃ C : ℝ, ∀ s ≤ T, Integrable (fun ω ↦ (hoLee hB hBm hBc H σ f₀ hf₀).bond s T ω ^ 2) μ ∧
-      ∫ ω, (hoLee hB hBm hBc H σ f₀ hf₀).bond s T ω ^ 2 ∂μ ≤ C := by
-  have hc : Continuous fun s : ℝ≥0 ↦ ∫ u in Ioc s T, f₀ u ∂timeMeasure :=
-    continuous_setIntegral_timeMeasure_Ioc (a := fun s ↦ s) (F := fun _ u ↦ f₀ u)
-      (hf₀.comp continuous_snd) continuous_id (continuous_const (y := T))
-  obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
-    hc.continuousOn
-  refine ⟨Real.exp (2 * K + 2 * σ ^ 2 * T ^ 3), fun s hs ↦ ?_⟩
-  set c := -(∫ u in Ioc s T, f₀ u ∂timeMeasure) - σ ^ 2 * s * T * ((T : ℝ) - s) / 2 with hc'
-  set a := -(σ * ((T : ℝ) - s)) with ha
-  have hbond : (fun ω ↦ (hoLee hB hBm hBc H σ f₀ hf₀).bond s T ω ^ 2)
-      =ᵐ[μ] fun ω ↦ Real.exp (2 * c) * Real.exp (2 * a * B s ω) := by
-    filter_upwards [hB.eval_zero_ae_eq_zero] with ω h0
-    rw [hoLee_bond_eq hB hBm hBc H σ f₀ hf₀ hs, h0, sub_zero, ← Real.exp_nat_mul,
-      ← Real.exp_add]
-    congr 1
-    rw [hc', ha]
-    push_cast
+  refine ((hoLee_isRegular hB hBm hBc H σ f₀ hf₀).hasItoDifferential_bond hT).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_)
+    fun _ ↦ ae_of_all _ fun ω ↦ (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_
+  · rw [hoLee_starDrift_eq hB hBm hBc H σ f₀ hf₀ hs.2]
     ring
-  have hlaw := hB.hasLaw_eval s
-  have hint : Integrable (fun ω ↦ Real.exp (2 * a * B s ω)) μ := by
-    have := integrable_exp_mul_gaussianReal (μ := 0) (v := s) (2 * a)
-    rw [← hlaw.map_eq] at this
-    exact this.comp_aemeasurable hlaw.aemeasurable
-  have hmgf : ∫ ω, Real.exp (2 * a * B s ω) ∂μ = Real.exp (s * (2 * a) ^ 2 / 2) := by
-    have := mgf_gaussianReal hlaw (2 * a)
-    simpa only [mgf, zero_mul, zero_add] using this
-  refine ⟨(hint.const_mul _).congr hbond.symm, ?_⟩
-  rw [integral_congr_ae hbond, integral_const_mul, hmgf, ← Real.exp_add, Real.exp_le_exp]
-  have hsT : (s : ℝ) ≤ T := NNReal.coe_le_coe.2 hs
-  have h1 : -(∫ u in Ioc s T, f₀ u ∂timeMeasure) ≤ K :=
-    (neg_le_abs _).trans (hK s ⟨zero_le, hs⟩)
-  have h2 : 0 ≤ σ ^ 2 * s * T * ((T : ℝ) - s) :=
-    mul_nonneg (mul_nonneg (mul_nonneg (sq_nonneg _) s.coe_nonneg) T.coe_nonneg)
-      (sub_nonneg.2 hsT)
-  have h3 : (s : ℝ) * (2 * a) ^ 2 / 2 ≤ 2 * σ ^ 2 * T ^ 3 := by
-    have h4 : (s : ℝ) * ((T : ℝ) - s) ^ 2 ≤ T * T ^ 2 :=
-      mul_le_mul hsT (pow_le_pow_left₀ (sub_nonneg.2 hsT) (sub_le_self _ s.coe_nonneg) 2)
-        (sq_nonneg _) T.coe_nonneg
-    rw [ha]
-    nlinarith [mul_le_mul_of_nonneg_left h4 (sq_nonneg σ)]
-  rw [hc']
-  linarith
-
-/-- The bond's diffusion coefficient `-σ*(·,T) P(·,T)` is square integrable up to maturity:
-the bond is lognormal. -/
-theorem hoLee_memLp_bondVol (hT : T ≤ H) :
-    let J := hoLee hB hBm hBc H σ f₀ hf₀
-    MemLp (Function.uncurry fun t ω ↦ -J.starVol t T ω * J.bond t T ω) 2
-      (trimMeasureT (μ := μ) T (natFiltration hBm)) := by
-  intro J
-  have hv := (hoLee_isRegular hB hBm hBc H σ f₀ hf₀).isStronglyPredictable_bondVol hT
-  obtain ⟨C, hC⟩ := hoLee_integral_sq_bond_le hB hBm hBc H σ f₀ hf₀ T
-  refine memLp_uncurry_trimMeasure_of_integral_sq_le hBm hv T
-      ((σ * T) ^ 2 * C) fun s hs ↦ ?_
-  have e : (fun ω ↦ (-J.starVol s T ω * J.bond s T ω) ^ 2)
-      = fun ω ↦ (σ * ((T : ℝ) - s)) ^ 2 * J.bond s T ω ^ 2 := by
-    funext ω
-    rw [hoLee_starVol hB hBm hBc H σ f₀ hf₀ hs.2]
-    ring
-  rw [e, integral_const_mul]
-  refine ⟨(hC s hs.2).1.const_mul _, mul_le_mul ?_ (hC s hs.2).2
-    (integral_nonneg fun _ ↦ sq_nonneg _) (sq_nonneg _)⟩
-  have hsT : (s : ℝ) ≤ T := NNReal.coe_le_coe.2 hs.2
-  rw [mul_pow, mul_pow]
-  exact mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (sub_nonneg.2 hsT) (sub_le_self _ s.coe_nonneg) 2) (sq_nonneg _)
+  · rw [hoLee_starVol hB hBm hBc H σ f₀ hf₀ hs.2]
 
 /-! ### The discounted bond -/
 
@@ -334,31 +219,20 @@ theorem hoLee_discountedBond_ae_eq {t : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) :
     · filter_upwards [(hr.memLp_starVol T hT).coeFn_toLp] with p hp hpt
       rw [hg, hp]
       exact hoLee_starVol hB hBm hBc H σ f₀ hf₀ (hpt.trans ht) p.2
-  filter_upwards [J.log_bond_dynamics ht hT (hr.integrableOn_drift T hT)
-      (hr.integrable_volTrunc T hT) (hr.jointIntegrable_truncVol T hT)
-      (hr.jointIntegrable_stochTerm T hT t ht) g (hr.memLp_starVol T hT).coeFn_toLp,
+  filter_upwards [hr.discountedBond_ae_eq_exp hT ht,
     Lp.coeFn_smul σ (wienerIntegralLp B hB t (kernelLp hc t))] with ω h hs
-  have hsplit : ∫ s in Ioc 0 t, (J.shortRate s ω - J.starDrift s T ω) ∂timeMeasure
-      = J.integratedRate t ω - σ ^ 2 / 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2 := by
-    have h1 : IntegrableOn (fun s ↦ J.shortRate s ω) (Ioc 0 t) timeMeasure :=
-      integrableOn_Ioc_of_continuousOn (hr.continuous_shortRate ω).continuousOn
-    have h2 : IntegrableOn (fun s ↦ J.starDrift s T ω) (Ioc 0 t) timeMeasure :=
-      integrableOn_Ioc_of_continuousOn (hr.continuous_starDrift T hT ω).continuousOn
+  have hd : ∫ s in Ioc 0 t, J.starDrift s T ω ∂timeMeasure
+      = σ ^ 2 / 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2 := by
     have h3 := setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := t))
       fun x ↦ σ ^ 2 / 2 * ((T : ℝ) - x) ^ 2
     rw [NNReal.coe_zero] at h3
-    rw [integral_sub h1 h2, ← intervalIntegral.integral_const_mul, ← h3]
-    congr 1
+    rw [← intervalIntegral.integral_const_mul, ← h3]
     refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
     rw [hJ, hoLee_starDrift_eq hB hBm hBc H σ f₀ hf₀ (hs.2.trans ht),
       hoLee_starVol hB hBm hBc H σ f₀ hf₀ (hs.2.trans ht)]
     ring
-  have h0 : J.bond 0 T ω = Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure) :=
-    hoLee_bond_zero hB hBm hBc H σ f₀ hf₀ T ω
-  rw [hW, map_smul, hs, Pi.smul_apply, smul_eq_mul, hsplit, h0, Real.log_exp] at h
-  rw [HJMModel.discountedBond, HJMModel.bankAccount, ← Real.exp_log (J.bond_pos t T ω), h,
-    ← Real.exp_sub, ← Real.exp_add]
-  congr 1
+  rw [h, ← hg, hW, map_smul, hs, Pi.smul_apply, smul_eq_mul, hd, hJ, hoLee_bond_zero]
+  congr 2
   ring
 
 /-- The first two moments of the discounted Ho–Lee bond. -/
@@ -432,21 +306,21 @@ theorem hoLee_bond_financed (hT : T ≤ H) :
     let h := hoLee_isRegular hB hBm hBc H σ f₀ hf₀
     let M := h.bondMarket T
     let p := Real.exp (-∫ u in Ioc 0 T, f₀ u ∂timeMeasure)
-    let V := portfolioValue M (fun _ _ ↦ 1) (fun _ _ ↦ -p)
-    IsSelfFinancing (h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT))
-        (fun _ _ ↦ 1) (fun _ _ ↦ -p) ∧
+    let V := portfolioValue M (fun _ _ _ ↦ 1) (fun _ _ ↦ -p)
+    IsSelfFinancing M (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
+        (fun _ _ _ ↦ 1) (fun _ _ ↦ -p) ∧
       ∀ t ≤ T, (∫ ω, V t ω / M.numeraire t ω ∂μ = 0) ∧
         Var[fun ω ↦ V t ω / M.numeraire t ω; μ]
           = p ^ 2 * (Real.exp (σ ^ 2 * ∫ s in (0 : ℝ)..t, ((T : ℝ) - s) ^ 2) - 1) := by
   intro h M p V
-  refine ⟨(h.bondItoMarket hT (hoLee_memLp_bondVol hB hBm hBc H σ f₀ hf₀ hT)).isSelfFinancing_const
-    1 (-p), fun t ht ↦ ?_⟩
+  refine ⟨h.isSelfFinancing_const hT 1 (-p), fun t ht ↦ ?_⟩
   set J := hoLee hB hBm hBc H σ f₀ hf₀
   have e : (fun ω ↦ V t ω / M.numeraire t ω) = fun ω ↦ J.discountedBond t T ω - p := by
     funext ω
-    change (1 * J.bond t T ω + -p * J.bankAccount t ω) / J.bankAccount t ω
+    change (-p * J.bankAccount t ω + ∑ _i : Unit, 1 * J.bond t T ω) / J.bankAccount t ω
       = J.bond t T ω / J.bankAccount t ω - p
     have := (J.bankAccount_pos t ω).ne'
+    rw [Fintype.sum_unique]
     field_simp
     ring
   obtain ⟨hm, h1, h2⟩ := hoLee_discountedBond_moments hB hBm hBc H σ f₀ hf₀ ht hT

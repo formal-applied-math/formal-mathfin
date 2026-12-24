@@ -70,11 +70,6 @@ open scoped NNReal ENNReal
 
 /-! ### Real and pathwise algebra -/
 
-/-- A function continuous on `[0, t]` is integrable on `(0, t]`. -/
-theorem integrableOn_Ioc_of_continuousOn {g : ℝ≥0 → ℝ} {t : ℝ≥0}
-    (hg : ContinuousOn g (Icc 0 t)) : IntegrableOn g (Ioc 0 t) timeMeasure :=
-  (hg.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
-
 /-- The integral over `(0, t]` of a sum of three functions continuous on `[0, t]`. -/
 private theorem setIntegral_add_add {A B C : ℝ≥0 → ℝ} {t : ℝ≥0}
     (hf : ContinuousOn A (Icc 0 t)) (hg : ContinuousOn B (Icc 0 t))
