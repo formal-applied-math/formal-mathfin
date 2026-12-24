@@ -662,9 +662,9 @@ theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
   have hfmeas : Measurable f := h2.continuous.measurable
   -- both law flows are probability flows
   have hρprob : ∀ s, IsProbabilityMeasure (Measure.map (Y s) ν) :=
-    fun s ↦ Measure.isProbabilityMeasure_map (hYmeas s).aemeasurable
+    fun s ↦ (Measure.isProbabilityMeasure_map_iff (hYmeas s).aemeasurable).2 inferInstance
   have hηprob : ∀ s, IsProbabilityMeasure (Measure.map (fun ω => X (Real.toNNReal s) ω) μ) :=
-    fun s ↦ Measure.isProbabilityMeasure_map (hXm s).aemeasurable
+    fun s ↦ (Measure.isProbabilityMeasure_map_iff (hXm s).aemeasurable).2 inferInstance
   -- the Y-side law flow solves the weak forward equation (map form), from `hyflow`
   have hρflow : IsWeakForwardFlow afn bfn (T:ℝ) (fun s => Measure.map (Y s) ν) := by
     refine ⟨hρprob, fun g g' g'' g''' C1 C2 C3 hgd1 hgd2 hgd4 hgb1 hgb2 hgb3 s hs => ?_⟩
@@ -718,7 +718,8 @@ theorem gyongy_mimicry_gated (h : IsBoundedItoProcess hB T X β δ)
         = (∫ ω, g'' (X (Real.toNNReal x) ω) * bfn x (X (Real.toNNReal x) ω) ∂μ) := fun x =>
       integral_map (hXm x).aemeasurable
         ((hgc''.measurable.mul (hbfn x)).stronglyMeasurable.aestronglyMeasurable)
-    simp only [t1, t2, t3, Real.toNNReal_zero]
+    simp only [t1, t2, t3]
+    rw [Real.toNNReal_zero]
     exact ⟨hx, hxi⟩
   -- the initial laws agree (`Y₀` has the law of `X₀`)
   have h0 : Measure.map (Y 0) ν = Measure.map (fun ω => X (Real.toNNReal 0) ω) μ := by
