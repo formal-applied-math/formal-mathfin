@@ -2652,9 +2652,9 @@
     "mf-cir-intensity-survival": {
       "benchmark_file": "credit.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.5,
-      "input_hash": "071fe2cfe9ebd27b3ab7dbd5712633a292cbe6b8922738392fe63246575217c0",
-      "verified_at_commit": "4d1a80608"
+      "elapsed_s": 2.3,
+      "input_hash": "85cbcd28fa98da132ee38b2da9a7183e5466d5e39e5e3befd0b04530afd237be",
+      "verified_at_commit": "f4493ef4a"
     },
     "mf-cir-squared-ou-mean": {
       "benchmark_file": "interest_rates.json",
@@ -3555,9 +3555,9 @@
     "mf-cox-default-time-random-intensity": {
       "benchmark_file": "credit.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "0b79c43def95e841077caa620f5e1e7b88471d682a27c6dd7cbe9498638acdcb",
-      "verified_at_commit": "4d1a80608"
+      "elapsed_s": 2.2,
+      "input_hash": "5cd2f03ed553d517ec7163680504c163f7d601c56699913a905f0d2e6a9bc25a",
+      "verified_at_commit": "f4493ef4a"
     },
     "mf-cpmm-arbitrage-iff-price-divergence": {
       "benchmark_file": "defi.json",
