@@ -102,10 +102,9 @@ theorem hasEMMMultiState_two_iff :
     have h : q 0 * a + q 1 * b = 0 := by simpa [Fin.sum_univ_two] using hfair 0
     rcases eq_or_ne b 0 with rfl | hb
     · exact Or.inl ⟨by simpa [(hq 0).ne'] using h, rfl⟩
-    · -- `q 0 * (a * b) = -(q 1 * b ^ 2)`, and the right side is negative
-      have h1 : 0 < q 1 * b ^ 2 := mul_pos (hq 1) (by positivity)
-      exact Or.inr <| not_le.1 fun hab ↦ by linarith [mul_nonneg (hq 0).le hab,
-        show q 0 * (a * b) = -(q 1 * b ^ 2) by linear_combination b * h]
+    · have h1 : 0 < q 1 * b ^ 2 := mul_pos (hq 1) (by positivity)
+      have h2 : q 0 * (a * b) = -(q 1 * b ^ 2) := by linear_combination b * h
+      exact Or.inr <| not_le.1 fun hab ↦ by linarith [mul_nonneg (hq 0).le hab]
   · rintro (⟨rfl, rfl⟩ | h)
     · exact hasEMM_multi_of_pos_dual (q := fun _ ↦ 1) (fun _ ↦ one_pos) fun _ ↦ by
         simp [Fin.sum_univ_two]
