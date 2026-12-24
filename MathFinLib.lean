@@ -538,6 +538,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer
 -- stochastic differential equations driven by semimartingales
 public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleGronwall
 public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquation
+public import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquationStability
 -- wealth processes with a maximal final value converge in the semimartingale topology
 public import MathFinLib.Probability.Analysis.MaximalInProbability
 public import MathFinLib.Probability.Martingales.Semimartingale.WealthProcesses
