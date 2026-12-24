@@ -272,7 +272,7 @@ theorem prob_lt_blackCoxDefaultTime_eq_one_sub_blackCoxPD (hB : IsBrownianReal B
     nullMeasurableSet_hittingAfter_le
       (X := fun s ω ↦ pathAssets V_0 m σ B () s ω - K * Real.exp (γ * s))
       (fun t ↦ measurable_pathAssets_sub_barrier (hBmeas t))
-      (hB.cont.mono fun _ ↦ continuous_pathAssets_sub_barrier) isClosed_Iic T
+      (hB.cont.mono fun _ ↦ continuous_pathAssets_sub_barrier) isClosed_Iic 0 T
   have hcompl : {ω | (T : WithTop ℝ≥0) < blackCoxDefaultTime V_0 K m γ σ B ω}
       = {ω | blackCoxDefaultTime V_0 K m γ σ B ω ≤ (T : WithTop ℝ≥0)}ᶜ := by
     ext ω

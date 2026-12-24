@@ -41,7 +41,6 @@ verification theorem use: dominated convergence, the martingale case, stopping, 
 
 ## Main definitions
 
-* `HasC12On`: `f` is of class `C^{1,2}` on a set, with given derivatives.
 * `itoDriftND`: the drift in Itô's formula for a vector process.
 * `IsItoProcessUntil`: a vector Itô process with predictable coefficients up to a stopping time.
 
@@ -401,7 +400,7 @@ theorem localItoMod_stop (hB : IsFilteredPreBrownian B ℱ μ)
         coeFn_stopKernel T hτ (energyKernel (μ := μ) hσ n)] with p h₀ h₁ h₂ h₃ hle
       rw [le_min_iff] at hle
       rw [h₁, h₃, h₂]
-      simpa [energyTrunc, stochInterval, hle.1, hle.2, Function.uncurry] using h₀
+      simpa [energyTrunc_apply, hle.1, hle.2, Function.uncurry] using h₀
     filter_upwards [continuousMod_eq_until hB hBc hρ hKer, itoContinuousMod_stopKernel hB T
       hB.measurable_eval hBc hτ (energyKernel (μ := μ) hσ n)] with ω h₁ h₂ t ht hp hs
     rw [h₁ t ht (le_min hp hs), h₂ t ht]
@@ -453,8 +452,7 @@ theorem localItoMod_eq_of_le_filtration {𝒢 : Filtration ℝ≥0 mΩ} (hle : �
     refine Lp.ext ?_
     have h1 : ⇑(energyKernel (μ := μ) hσ n) =ᵐ[trimMeasureT (μ := μ) T 𝒢] energyTrunc T σ n :=
       CommonLift.ae_lift hle T (Lp.stronglyMeasurable _)
-        (hσ.predictable.indicator (measurableSet_stochInterval (isStop_energyStop hσ n)))
-        (coe_energyKernel hσ n)
+        (stronglyMeasurable_energyTrunc hσ n) (coe_energyKernel hσ n)
     exact (coe_energyKernel hσ' n).trans (h1.symm.trans (CommonLift.coeFn_lpLift hle T _).symm)
   filter_upwards [ae_all_iff.2 fun n ↦ CommonLift.continuousMod_commutes hle hB hB' hBc T
     (energyKernel (μ := μ) hσ n)] with ω h t ht
@@ -480,52 +478,11 @@ open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open scoped NNReal ENNReal
 
-/-! ### Functions of class `C^{1,2}` -/
+/-! ### The drift in Itô's formula -/
 
 section Data
 
 variable {ι J : Type*} [Fintype ι] [Fintype J] [DecidableEq ι]
-
-/-- `f` is of class `C^{1,2}` on the set `U` of times and states: `f_t` is its derivative in time,
-`f_x i` the derivative along the `i`-th coordinate, `f_xx i k` the derivative of `f_x i` along the
-`k`-th coordinate, and all of them are continuous on `U`. -/
-structure HasC12On (f f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (ι → ℝ) → ℝ)
-    (f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ) (U : Set (ℝ × (ι → ℝ))) : Prop where
-  time : ∀ p ∈ U, HasLineDerivAt ℝ f (f_t p) p (1, 0)
-  space : ∀ i, ∀ p ∈ U, HasLineDerivAt ℝ f (f_x i p) p (0, Pi.single i 1)
-  space_space : ∀ i k, ∀ p ∈ U, HasLineDerivAt ℝ (f_x i) (f_xx i k p) p (0, Pi.single k 1)
-  continuousOn : ContinuousOn f U
-  continuousOn_time : ContinuousOn f_t U
-  continuousOn_space : ∀ i, ContinuousOn (f_x i) U
-  continuousOn_space_space : ∀ i k, ContinuousOn (f_xx i k) U
-
-/-- A function of time and one real state, with the ordinary partial derivatives, as a function of
-time and a state with one coordinate. -/
-theorem HasC12On.of_scalar {f f_t f_x f_xx : ℝ → ℝ → ℝ} {U : Set (ℝ × ℝ)}
-    (ht : ∀ p ∈ U, HasDerivAt (fun s ↦ f s p.2) (f_t p.1 p.2) p.1)
-    (hx : ∀ p ∈ U, HasDerivAt (fun z ↦ f p.1 z) (f_x p.1 p.2) p.2)
-    (hxx : ∀ p ∈ U, HasDerivAt (fun z ↦ f_x p.1 z) (f_xx p.1 p.2) p.2)
-    (hc : ContinuousOn (fun p : ℝ × ℝ ↦ f p.1 p.2) U)
-    (hct : ContinuousOn (fun p : ℝ × ℝ ↦ f_t p.1 p.2) U)
-    (hcx : ContinuousOn (fun p : ℝ × ℝ ↦ f_x p.1 p.2) U)
-    (hcxx : ContinuousOn (fun p : ℝ × ℝ ↦ f_xx p.1 p.2) U) :
-    HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
-      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
-      ((fun p ↦ (p.1, p.2 ())) ⁻¹' U) := by
-  have hP : Continuous fun p : ℝ × (Unit → ℝ) ↦ (p.1, p.2 ()) := by fun_prop
-  have hline {v v' : ℝ → ℝ → ℝ} (hv : ∀ p ∈ U, HasDerivAt (fun z ↦ v p.1 z) (v' p.1 p.2) p.2)
-      (p : ℝ × (Unit → ℝ)) (hp : (p.1, p.2 ()) ∈ U) :
-      HasLineDerivAt ℝ (fun p : ℝ × (Unit → ℝ) ↦ v p.1 (p.2 ())) (v' p.1 (p.2 ())) p
-        (0, Pi.single () 1) := by
-    have h : HasDerivAt (fun s ↦ v p.1 (p.2 () + s)) (v' p.1 (p.2 ())) 0 :=
-      HasDerivAt.comp_const_add (p.2 ()) 0 (by rw [add_zero]; exact hv _ hp)
-    simpa [HasLineDerivAt] using h
-  refine ⟨fun p hp ↦ ?_, fun _ ↦ hline hx, fun _ _ ↦ hline hxx, hc.comp hP.continuousOn fun _ h ↦ h,
-    hct.comp hP.continuousOn fun _ h ↦ h, fun _ ↦ hcx.comp hP.continuousOn fun _ h ↦ h,
-    fun _ _ ↦ hcxx.comp hP.continuousOn fun _ h ↦ h⟩
-  have h : HasDerivAt (fun s ↦ f (p.1 + s) (p.2 ())) (f_t p.1 (p.2 ())) 0 :=
-    HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact ht _ hp)
-  simpa [HasLineDerivAt] using h
 
 /-- A function of the state that is `C²` on an open set, as a function of time and state. -/
 theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)} (hV : IsOpen V)
@@ -801,12 +758,7 @@ private theorem formula_of_bounded (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrow
     (ae_of_all _ fun ω ↦ ae_restrict_of_ae (ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
       hb'l i j ω)) fun n ↦ ?_
   exact ito_formula_localState_c12 h0 hB hBc hy (fun i ↦ ha'a i n) (fun i ↦ ha'c i n)
-    (fun i j ↦ hb'a i j n) (fun i j ↦ hb'c i j n) (fun p ↦ hf.time p trivial)
-    (fun i p ↦ hf.space i p trivial) (fun i k p ↦ hf.space_space i k p trivial)
-    (continuousOn_univ.1 hf.continuousOn) (continuousOn_univ.1 hf.continuousOn_time)
-    (fun i ↦ continuousOn_univ.1 (hf.continuousOn_space i))
-    (fun i k ↦ continuousOn_univ.1 (hf.continuousOn_space_space i k)) _
-    (ae_of_all _ fun ω i j s _ ↦ rfl)
+    (fun i j ↦ hb'a i j n) (fun i j ↦ hb'c i j n) hf _ (ae_of_all _ fun ω i j s _ ↦ rfl)
 
 /-- Itô's formula for a test function with bounded derivatives, an integrable predictable drift and
 noise coefficients in `L²(dt ⊗ P)`, on a filtration that knows the null sets. -/
@@ -897,7 +849,7 @@ private theorem formula_of_memLp (hB : IsBrownianFamily B ℱ μ)
 
 /-- A function of class `C^{1,2}` on an open set agrees near each point of a compact subset with one
 that is of this class everywhere and has bounded derivatives. -/
-private theorem HasC12On.exists_bounded_extension {ι : Type*} [Finite ι] [DecidableEq ι]
+private theorem exists_bounded_extension {ι : Type*} [Finite ι] [DecidableEq ι]
     {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
     {U K : Set (ℝ × (ι → ℝ))} (hU : IsOpen U)
     (hK : IsCompact K) (hKU : K ⊆ U) (hf : HasC12On f f_t f_x f_xx U) :
@@ -974,7 +926,8 @@ private theorem HasC12On.exists_bounded_extension {ι : Type*} [Finite ι] [Deci
     (fderiv ℝ (D (e i)) p (e k) * f p + D (e i) p * f_x k p)
       + (D (e k) p * f_x i p + χ p * f_xx i k p)
   have hFd : HasC12On F F_t F_x F_xx univ :=
-    { time := fun p _ ↦ hline (hχd _) (fun p ↦ hχ0) hf.time p
+    { time := fun p _ ↦ hline (hχd _) (fun p ↦ hχ0)
+        (fun p hp ↦ hf.time p (by rwa [hU.interior_eq])) p
       space := fun i p _ ↦ hline (hχd _) (fun p ↦ hχ0) (hf.space i) p
       space_space := fun i k p _ ↦ HasDerivAt.add
         (hline (hDd (e i) (e k)) (fun p ↦ hD0 (e i)) (hf.space k) p)
@@ -1153,7 +1106,8 @@ theorem exists_localized_ito_formula (hB : IsBrownianFamily B ℱ μ)
   have hmem (n : ℕ) (ω : Ω) (h0 : 0 < ρ n ω) {s : ℝ≥0} (hs : s ≤ ρ n ω) : Z s ω ∈ K n :=
     mem_of_le_exitCap (hZc ω) (hK n).isClosed (hVK n)
       (hVK n (mem_of_lt_exitCap (h0.trans_le (hρV n ω)))) (hs.trans (hρV n ω))
-  choose F F_t F_x F_xx C hF hFC hFf using fun n ↦ hf.exists_bounded_extension hU (hK n) (hKU n)
+  choose F F_t F_x F_xx C hF hFC hFf using fun n ↦
+    exists_bounded_extension hU (hK n) (hKU n) hf
   have hY (n : ℕ) := h.stopped hBc (hρ n) (hρτ n)
   let G (n : ℕ) (i : ι) (j : J) (s : ℝ≥0) (ω : Ω) : ℝ :=
     F_x n i ((s : ℝ), fun k ↦ X k (min s (ρ n ω)) ω) * (stopFactor (ρ n) (s, ω) * b i j s ω)
@@ -1166,10 +1120,9 @@ theorem exists_localized_ito_formula (hB : IsBrownianFamily B ℱ μ)
         (trimMeasureT (μ := μ) T ℱ) := by
     refine (memLp_energyTrunc (μ := μ) hβ n).mono
       ((hY n).noise i j).predictable.aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
-    rw [Function.uncurry, stopFactor_apply, energyTrunc]
+    rw [Function.uncurry, stopFactor_apply, energyTrunc_apply]
     by_cases hp : p.1 ≤ ρ n p.2
-    · rw [ite_eq_left hp, one_mul, indicator_of_mem (show p ∈ stochInterval (energyStop T β n) from
-        le_trans hp (hρE n p.2))]
+    · rw [ite_eq_left hp, one_mul, ite_eq_left (le_trans hp (hρE n p.2))]
       exact (Finset.single_le_sum (f := fun q : ι × J ↦ |b q.1 q.2 p.1 p.2|)
         (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ (i, j))).trans (le_abs_self _)
     · rw [ite_eq_right hp, zero_mul, norm_zero]

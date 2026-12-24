@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Martingales.Semimartingale.Integrator
+public import MathFinLib.Probability.Martingales.StochasticInterval
 
 /-!
 # The stochastic integral against an integrator
@@ -37,7 +38,6 @@ BrownianMotion's sense (`IsIntegralOperator.isStochasticIntegral` in `Semimartin
 
 * `IsIntegralOperator`: what an integral `H ↦ ∫ H dX` satisfies.
 * `IsBoundedIntegralOperator`: the same for bounded integrands.
-* `cutIoc`: an integrand on the stochastic interval `(0, τ]`, and `0` elsewhere.
 * `stochInt`: the integral as a function of the integrand. It is `0` for an integrand which is not
   predictable or not locally bounded, and when `X` has no integral operator.
 
@@ -536,51 +536,6 @@ theorem exists_simpleProcess_Ioc (hτ : IsStoppingTime 𝓕 τ) :
       · rw [min_eq_right h5] at h4
         exact (min_le_right _ _).trans (h4.trans le_self_add)
 
-/-- `H` on the stochastic interval `(0, τ]`, and `0` elsewhere. -/
-noncomputable def cutIoc (τ : Ω → WithTop ℝ≥0) (H : ℝ≥0 × Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
-  {z | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2}.indicator H
-
-theorem cutIoc_of_le {t : ℝ≥0} {ω : Ω} (h0 : 0 < t) (h : (t : WithTop ℝ≥0) ≤ τ ω) :
-    cutIoc τ H (t, ω) = H (t, ω) :=
-  indicator_of_mem (s := {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2}) ⟨h0, h⟩ H
-
-/-- After `τ` the process cut at `τ` is `0`. -/
-theorem cutIoc_of_lt {t : ℝ≥0} {ω : Ω} (h : τ ω < t) : cutIoc τ H (t, ω) = 0 :=
-  indicator_of_notMem (s := {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2})
-    (fun h' ↦ h.not_ge h'.2) H
-
-theorem abs_cutIoc_le (τ : Ω → WithTop ℝ≥0) (H : ℝ≥0 × Ω → ℝ) (z : ℝ≥0 × Ω) :
-    |cutIoc τ H z| ≤ |H z| :=
-  norm_indicator_le_norm_self H z
-
-theorem cutIoc_add_smul (a : ℝ) (H G : ℝ≥0 × Ω → ℝ) :
-    cutIoc τ (H + a • G) = cutIoc τ H + a • cutIoc τ G := by
-  ext z
-  by_cases hz : z ∈ {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2}
-  · simp only [cutIoc, Pi.add_apply, Pi.smul_apply, indicator_of_mem hz]
-  · simp only [cutIoc, Pi.add_apply, Pi.smul_apply, indicator_of_notMem hz, smul_zero, add_zero]
-
-theorem cutIoc_congr (h : ∀ ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ τ ω → H (t, ω) = G (t, ω)) :
-    cutIoc τ H = cutIoc τ G :=
-  indicator_congr fun z hz ↦ h z.2 z.1 hz.1 hz.2
-
-/-- A process which is at most `c` on `(0, τ]` is bounded once it is cut. -/
-theorem abs_cutIoc_le_max {c : ℝ}
-    (h : ∀ ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ τ ω → |H (t, ω)| ≤ c) (z : ℝ≥0 × Ω) :
-    |cutIoc τ H z| ≤ max c 0 := by
-  by_cases hz : z ∈ {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2}
-  · rw [cutIoc, indicator_of_mem hz]
-    exact (h z.2 z.1 hz.1 hz.2).trans (le_max_left _ _)
-  · rw [cutIoc, indicator_of_notMem hz, abs_zero]
-    exact le_max_right _ _
-
-theorem tendsto_cutIoc {Hn : ℕ → ℝ≥0 × Ω → ℝ} {z : ℝ≥0 × Ω}
-    (h : Tendsto (fun n ↦ Hn n z) atTop (𝓝 (H z))) :
-    Tendsto (fun n ↦ cutIoc τ (Hn n) z) atTop (𝓝 (cutIoc τ H z)) := by
-  by_cases hz : z ∈ {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2}
-  · simpa only [cutIoc, indicator_of_mem hz] using h
-  · simpa only [cutIoc, indicator_of_notMem hz] using tendsto_const_nhds
-
 /-- If `σₙ ∧ u` tends to `c ∧ u` from above for every `u`, then a given point is, for all large
 `n`, in `(0, σₙ]` if and only if it is in `(0, c]`. -/
 theorem eventually_mem_Ioc_iff {σ : ℕ → ℝ≥0} {c : WithTop ℝ≥0}
@@ -599,28 +554,6 @@ theorem eventually_mem_Ioc_iff {σ : ℕ → ℝ≥0} {c : WithTop ℝ≥0}
     filter_upwards [((h s).mono_right nhdsWithin_le_nhds).eventually_lt_const h2] with n hn
     have h1 : ¬ s ≤ σ n := fun h' ↦ hn.ne (min_eq_right h')
     simp only [mem_Ioc, h1, hs, and_false]
-
-/-- A predictable process cut at a stopping time is predictable. -/
-theorem stronglyMeasurable_cutIoc (hτ : IsStoppingTime 𝓕 τ)
-    (hH : StronglyMeasurable[𝓕.predictable] H) :
-    StronglyMeasurable[𝓕.predictable] (cutIoc τ H) := by
-  obtain ⟨U, σ, hU, -, hσ⟩ := exists_simpleProcess_Ioc hτ
-  have h : StronglyMeasurable[𝓕.predictable] (cutIoc τ fun _ ↦ (1 : ℝ)) := by
-    refine stronglyMeasurable_of_tendsto atTop (fun n ↦ (U n).isStronglyPredictable)
-      (tendsto_pi_nhds.2 fun z ↦ ?_)
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_mem_Ioc_iff (hσ z.2) z.1] with n hn
-    rw [Function.uncurry, hU, cutIoc]
-    by_cases hz : z.1 ∈ Ioc 0 (σ n z.2)
-    · rw [indicator_of_mem hz, indicator_of_mem (hn.1 hz)]
-    · rw [indicator_of_notMem hz, indicator_of_notMem fun h ↦ hz (hn.2 h)]
-  have e : cutIoc τ H = cutIoc τ (fun _ ↦ (1 : ℝ)) * H := by
-    ext z
-    by_cases hz : z ∈ {z : ℝ≥0 × Ω | 0 < z.1 ∧ (z.1 : WithTop ℝ≥0) ≤ τ z.2}
-    · simp only [cutIoc, Pi.mul_apply, indicator_of_mem hz, one_mul]
-    · simp only [cutIoc, Pi.mul_apply, indicator_of_notMem hz, zero_mul]
-  rw [e]
-  exact h.mul hH
 
 /-! ### Stopping an integral of bounded integrands -/
 
@@ -670,9 +603,10 @@ theorem IsBoundedIntegralOperator.stoppedProcess_ae_eq (hI : IsBoundedIntegralOp
         filter_upwards [eventually_mem_Ioc_iff (hσ z.2) z.1] with n hn
         rw [Function.uncurry, hW, cutIoc]
         by_cases hz : z.1 ∈ Ioc 0 (σ n z.2)
-        · rw [indicator_of_mem hz, one_mul, indicator_of_mem (hn.1 hz)]
+        · rw [indicator_of_mem hz, one_mul, indicator_of_mem (mem_stochIoc_zero.2 (hn.1 hz))]
           rfl
-        · rw [indicator_of_notMem hz, zero_mul, indicator_of_notMem fun h ↦ hz (hn.2 h)]
+        · rw [indicator_of_notMem hz, zero_mul, indicator_of_notMem fun h ↦
+            hz (hn.2 (mem_stochIoc_zero.1 h))]
     refine h1.ae_eq_of_tendsto ?_
     filter_upwards [ae_all_iff.2 fun n ↦ hI.simple (W n), hI.simple V] with ω h2 h3 t
     have h4 (n : ℕ) : I (Function.uncurry ⇑(W n)) t ω
@@ -1001,10 +935,6 @@ theorem IsIntegralOperator.simpleInt_ae_eq (hI : IsIntegralOperator 𝓕 P X I)
     · exact (hV.mul hK).of_abs_le fun z ↦ by rw [abs_mul, abs_abs, Pi.mul_apply, abs_mul]
     · rw [Pi.mul_apply, abs_mul]
       exact mul_le_mul_of_nonneg_left (hHK n z) (abs_nonneg _)
-
-theorem cutIoc_mul (τ : Ω → WithTop ℝ≥0) (G H : ℝ≥0 × Ω → ℝ) :
-    cutIoc τ (G * H) = G * cutIoc τ H :=
-  funext fun _ ↦ indicator_mul_right _ G H
 
 /-- **A control measure of `X` controls `∫ H dX`** for every locally bounded predictable `H`, if `P`
 is finite. -/

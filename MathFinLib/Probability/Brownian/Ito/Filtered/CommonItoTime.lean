@@ -24,9 +24,8 @@ in both filtrations.
 
 ## Main results
 
-* `ItoProcFrom.ofCoefficients`
-* `ItoProcFrom.lift`
-* `ito_formula_all_from`
+* `ItoProc.ofCoefficients`
+* `ItoProc.lift`
 * `ito_formula_all`
 * `ito_formula_random_time`
 * `ito_formula_stopped`
@@ -91,14 +90,14 @@ lemma restrictKernel_mulKernel {s T : ℝ≥0} (hsT : s ≤ T) {w : ℝ≥0 → 
 /-- Construct the Itô state `y + ∫ a ds + ∑ⱼ ∫ bⱼ dBⱼ` from a time-zero measurable random
 initial state, continuous adapted drift rates and continuous representatives of predictable
 square-integrable diffusion kernels. -/
-theorem ItoProcFrom.ofCoefficients {ι : Type*} {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
+theorem ItoProc.ofCoefficients {ι : Type*} {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {y : ι → Ω → ℝ}
     (hy : ∀ i, Measurable[ℱ 0] (y i)) {a : ι → ℝ≥0 → Ω → ℝ}
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     {b : ι → J → ℝ≥0 → Ω → ℝ} (hb : ∀ i j, ContProcess ℱ μ T (b i j))
     {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hφ : ∀ i j, ⇑(φ i j) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ b i j p.1 p.2) :
-    ItoProcFrom hB T
+    ItoProc hB T
       (fun i t ω ↦ y i ω + AdaptedDrift.driftPath (a i) t ω + itoFamilyMod hB T (φ i) t ω)
       y a b φ := by
   refine ⟨fun i ↦ ?_, ae_of_all _ fun ω i ↦ (haCont i ω).continuousOn, hb, hφ,
@@ -126,13 +125,13 @@ theorem ItoProcFrom.ofCoefficients {ι : Type*} {hB : IsBrownianFamily B ℱ μ}
 
 /-- An Itô decomposition on a smaller filtration remains valid on a larger filtration on
 which the same family still consists of Brownian drivers. The kernels lift isometrically. -/
-theorem ItoProcFrom.lift {ι : Type*} [Countable ι] {ℱ' : Filtration ℝ≥0 mΩ}
+theorem ItoProc.lift {ι : Type*} [Countable ι] {ℱ' : Filtration ℝ≥0 mΩ}
     {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ}
     {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
     {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) (hle : ∀ t, ℱ t ≤ ℱ' t)
+    (hY : ItoProc hB T Y y a b φ) (hle : ∀ t, ℱ t ≤ ℱ' t)
     (hB' : IsBrownianFamily B ℱ' μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) :
-    ItoProcFrom hB' T Y y a b (fun i j ↦ CommonLift.lpLift hle T (φ i j)) := by
+    ItoProc hB' T Y y a b (fun i j ↦ CommonLift.lpLift hle T (φ i j)) := by
   have contLift {Z : ℝ≥0 → Ω → ℝ} (hZ : ContProcess ℱ μ T Z) : ContProcess ℱ' μ T Z :=
     ⟨fun t ↦ (hZ.adapted t).mono (hle t) le_rfl,
       hZ.pred.mono (CommonLift.predictable_le hle) le_rfl, hZ.cont⟩
@@ -147,11 +146,11 @@ theorem ItoProcFrom.lift {ι : Type*} [Countable ι] {ℱ' : Filtration ℝ≥0 
   exact Finset.sum_congr rfl fun j _ ↦ (hω i j t ht).symm
 
 /-- An Itô process on `[0, T]` restricts to an Itô process on `[0, t]`. -/
-lemma ItoProcFrom.restrict {ι : Type*} [Countable ι] {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
+lemma ItoProc.restrict {ι : Type*} [Countable ι] {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
     {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
-    {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)} (hY : ItoProcFrom hB T Y y a b φ)
+    {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)} (hY : ItoProc hB T Y y a b φ)
     (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) {t : ℝ≥0} (htT : t ≤ T) :
-    ItoProcFrom hB t Y y a b (fun i j ↦ restrictKernel htT (φ i j)) where
+    ItoProc hB t Y y a b (fun i j ↦ restrictKernel htT (φ i j)) where
   proc i := contProcess_mono htT (hY.proc i)
   drift := by
     filter_upwards [hY.drift] with ω hω i
@@ -167,21 +166,13 @@ lemma ItoProcFrom.restrict {ι : Type*} [Countable ι] {hB : IsBrownianFamily B 
     congr 1
     exact (Finset.sum_congr rfl fun m _ ↦ e1 i m s hs).symm
 
-lemma ItoProc.restrict {ι : Type*} [Countable ι] {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0}
-    {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}
-    {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)} (hY : ItoProc hB T Y y a b φ)
-    (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) {t : ℝ≥0} (htT : t ≤ T) :
-    ItoProc hB t Y y a b (fun i j ↦ restrictKernel htT (φ i j)) := by
-  have h := hY.toFrom.restrict hBc htT
-  exact ⟨h.proc, h.drift, h.diff, h.ker, h.eq⟩
-
 /-- Itô's formula at a fixed time `t ≤ T` from a random start, with the stochastic integrals
 written as the horizon-`T` continuous Itô processes at time `t`. -/
-theorem ito_formula_at_from {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
     {t : ℝ≥0} (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)
       + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
@@ -190,7 +181,7 @@ theorem ito_formula_at_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
   have hY' := hY.restrict hBc htT
-  have key := ito_formula_from hB hBc hY' hf
+  have key := ito_formula hB hBc hY' hf
   have hI : ∀ i m, ∀ᵐ ω ∂μ, itoIntegralCLMT (hB.filtered m) t (mulKernel t
       (goodProcess_pd hY'.proc hf i).pred (goodProcess_pd hY'.proc hf i).bdd
         (restrictKernel htT (φ i m))) ω
@@ -206,28 +197,12 @@ theorem ito_formula_at_from {ι : Type*} [Fintype ι] [DecidableEq ι]
   filter_upwards [key, ae_all_iff.mpr fun i ↦ ae_all_iff.mpr (hI i)] with ω hω e1
   rw [hω, Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ e1 i m]
 
-/-- **Itô's formula at a fixed time `t ≤ T`**, with the stochastic integrals written as the
-horizon-`T` continuous Itô processes at time `t`. -/
-theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
-    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
-    {t : ℝ≥0} (htT : t ≤ T) :
-    ∀ᵐ ω ∂μ, f (fun i ↦ Y i t ω) = f y
-      + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
-          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-              * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
-          (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω :=
-  ito_formula_at_from hB hBc hY.toFrom hf htT
-
 /-- **Itô's formula, from a random start, simultaneously for all `t ≤ T`.** -/
-theorem ito_formula_all_from {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, f (fun i ↦ Y i t ω) = f (fun i ↦ y i ω)
       + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
@@ -240,7 +215,7 @@ theorem ito_formula_all_from {ι : Type*} [Fintype ι] [DecidableEq ι]
               * ∑ m, b i m s ω * b k m s ω) ∂leb
       + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω) ?_ ?_
-    fun t ht ↦ ito_formula_at_from hB hBc hY hf ht
+    fun t ht ↦ ito_formula_at hB hBc hY hf ht
   · have h := ae_all_iff.mpr fun i ↦ (hY.proc i).cont
     filter_upwards [h] with ω hω
     exact hf.contDiff.continuous.comp_continuousOn (continuousOn_pi.mpr hω)
@@ -263,26 +238,12 @@ theorem ito_formula_all_from {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact (continuousOn_const.add (continuousOn_primitive hg)).add
       (continuousOn_finsetSum _ fun i _ ↦ continuousOn_finsetSum _ fun m _ ↦ hM' i m)
 
-/-- **Itô's formula, simultaneously for all `t ≤ T`.** -/
-theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
-    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, f (fun i ↦ Y i t ω) = f y
-      + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
-          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-              * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
-          (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω :=
-  ito_formula_all_from hB hBc hY.toFrom hf
-
 /-- Itô's formula from a random start, evaluated at any random time `τ ≤ T`. -/
-theorem ito_formula_random_time_from {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ito_formula_random_time {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
     {τ : Ω → ℝ≥0} (hτ : ∀ ω, τ ω ≤ T) :
     ∀ᵐ ω ∂μ, f (fun i ↦ Y i (τ ω) ω) = f (fun i ↦ y i ω)
       + ∫ s in Set.Ioc 0 (τ ω), (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
@@ -291,32 +252,16 @@ theorem ito_formula_random_time_from {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))
           (τ ω) ω := by
-  filter_upwards [ito_formula_all_from hB hBc hY hf] with ω hω
+  filter_upwards [ito_formula_all hB hBc hY hf] with ω hω
   exact hω (τ ω) (hτ ω)
-
-/-- **Itô's formula at a random time** `τ ≤ T` (no stopping property is needed). -/
-theorem ito_formula_random_time {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
-    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
-    {τ : Ω → ℝ≥0} (hτ : ∀ ω, τ ω ≤ T) :
-    ∀ᵐ ω ∂μ, f (fun i ↦ Y i (τ ω) ω) = f y
-      + ∫ s in Set.Ioc 0 (τ ω), (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
-          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-              * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
-          (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))
-          (τ ω) ω :=
-  ito_formula_random_time_from hB hBc hY.toFrom hf hτ
 
 /-- Itô's formula from a random start for a process stopped at `τ`. The stochastic terms
 are the continuous Itô processes of the kernels `𝟙_{s ≤ τ}·∂ᵢf(Y)·bⁱʲ`. -/
-theorem ito_formula_stopped_from {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
     {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
     {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProcFrom hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
+    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
     {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, f (fun i ↦ Y i (min t (τ ω)) ω) = f (fun i ↦ y i ω)
       + ∫ s in Set.Ioc 0 (min t (τ ω)), (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
@@ -327,26 +272,9 @@ theorem ito_formula_stopped_from {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hI := ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun m ↦
     itoContinuousMod_stopKernel (hB.filtered m) T (hB.filtered m).measurable_eval (hBc m) hτ
       (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))
-  filter_upwards [ito_formula_all_from hB hBc hY hf, hI] with ω hω e1 t ht
+  filter_upwards [ito_formula_all hB hBc hY hf, hI] with ω hω e1 t ht
   rw [hω (min t (τ ω)) ((min_le_left _ _).trans ht),
     Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ e1 i m t ht]
-
-/-- **Itô's formula for the stopped process** `Y_{t ∧ τ}`, `τ` a stopping time: the
-stochastic part is the continuous Itô process of the stopped kernels `𝟙_{s ≤ τ}·∂ᵢf(Y)·bⁱʲ`,
-simultaneously for all `t ≤ T`. -/
-theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)
-    {T : ℝ≥0} {Y : ι → ℝ≥0 → Ω → ℝ} {y : ι → ℝ} {a : ι → ℝ≥0 → Ω → ℝ}
-    {b : ι → J → ℝ≥0 → Ω → ℝ} {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
-    (hY : ItoProc hB T Y y a b φ) {f : (ι → ℝ) → ℝ} {C₁ C₂ : ℝ} (hf : ItoTest f C₁ C₂)
-    {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, f (fun i ↦ Y i (min t (τ ω)) ω) = f y
-      + ∫ s in Set.Ioc 0 (min t (τ ω)), (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
-          + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
-              * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (stopKernel T hτ (mulKernel T
-          (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))) t ω :=
-  ito_formula_stopped_from hB hBc hY.toFrom hf hτ
 
 end CommonIto
 end MathFinLib.FilteredIto

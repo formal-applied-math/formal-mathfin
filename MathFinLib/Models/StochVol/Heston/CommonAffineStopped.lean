@@ -86,9 +86,9 @@ theorem stopped_affine_ell (hP : IsBrownianFamily ![B, Z] ℱ μ)
       + itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval Hx t ω)
     (ℓ : ℂ →L[ℝ] ℝ) {n : ℕ} (hn : |x₀| + v₀ < n) :
     Integrable (fun ω ↦ ℓ (affST p u w T
-      (fun l ↦ hestonY X V l (CommonOptional.exitTime T (locFun X V) n ω) ω))) μ ∧
+      (fun l ↦ hestonY X V l (CommonOptional.ratExitTime T (locFun X V) n ω) ω))) μ ∧
       ∫ ω, ℓ (affST p u w T
-        (fun l ↦ hestonY X V l (CommonOptional.exitTime T (locFun X V) n ω) ω)) ∂μ
+        (fun l ↦ hestonY X V l (CommonOptional.ratExitTime T (locFun X V) n ω) ω)) ∂μ
         = ℓ (affST p u w T (hestonY0 x₀ v₀)) := by
   have hY := hestonItoProc hP hBc hZc p hρ hpX hpV hcX hcV hHv hHx heqV heqX
   obtain ⟨δ, hδ, hDC, hCC, -⟩ := contDiffOn_globalLaplace p u w hξ hρ hu hw
@@ -96,13 +96,13 @@ theorem stopped_affine_ell (hP : IsBrownianFamily ![B, Z] ℱ μ)
   have hdiff : ContDiff ℝ 2 (affTest p u w T δ hT hδ n ℓ) :=
     contDiff_affTest p u w T δ hT hδ n ℓ hDC hCC
   obtain ⟨C₁, C₂, hf⟩ := itoTest_affTest p u w T δ hT hδ n ℓ hDC hCC
-  set σ := CommonOptional.exitTime T (locFun X V) n with hσdef
-  have hσT : ∀ ω, σ ω ≤ T := fun ω => exitTime_le T _ _ ω
+  set σ := CommonOptional.ratExitTime T (locFun X V) n with hσdef
+  have hσT : ∀ ω, σ ω ≤ T := fun ω => ratExitTime_le T _ _ ω
   have hXc := contProcess_of_predictable hpX hcX
   have hVc := contProcess_of_predictable hpV hcV
   have hgad : ∀ t, Measurable[ℱ t] (locFun X V t) := fun t =>
     (continuous_abs.measurable.comp (hXc.adapted t)).add (hVc.adapted t)
-  have hσopt : IsOptional ℱ σ := isOptional_exitTime hgad T n
+  have hσopt : IsOptional ℱ σ := isOptional_ratExitTime hgad T n
   have hWc : ∀ ω, Continuous fun t : ℝ≥0 ↦ correlatedNoise p.rho B Z t ω := fun ω =>
     ((hBc ω).const_mul p.rho).add ((hZc ω).const_mul (orthogonalWeight p.rho))
   -- initial values
@@ -124,7 +124,7 @@ theorem stopped_affine_ell (hP : IsBrownianFamily ![B, Z] ℱ μ)
       (continuous_abs.comp_continuousOn hxω).add hvω
     have hg0 : locFun X V 0 ω < n := by
       simp only [locFun, hx0, hv0]; exact hn
-    have hle := le_of_le_exitTime hgc hg0 hs
+    have hle := le_of_le_ratExitTime hgc hg0 hs
     have hVs := hnn s (hs.trans (hσT ω))
     simp only [locFun] at hle
     exact ⟨by linarith, hVs, by linarith [abs_nonneg (X s ω)]⟩
@@ -211,8 +211,9 @@ theorem stopped_affine (hP : IsBrownianFamily ![B, Z] ℱ μ)
       + itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval Hx t ω)
     {n : ℕ} (hn : |x₀| + v₀ < n) :
     Integrable (fun ω ↦ affST p u w T
-      (fun l ↦ hestonY X V l (CommonOptional.exitTime T (locFun X V) n ω) ω)) μ ∧
-      ∫ ω, affST p u w T (fun l ↦ hestonY X V l (CommonOptional.exitTime T (locFun X V) n ω) ω) ∂μ
+      (fun l ↦ hestonY X V l (CommonOptional.ratExitTime T (locFun X V) n ω) ω)) μ ∧
+      ∫ ω, affST p u w T
+        (fun l ↦ hestonY X V l (CommonOptional.ratExitTime T (locFun X V) n ω) ω) ∂μ
         = affST p u w T (hestonY0 x₀ v₀) := by
   obtain ⟨hre, ere⟩ := stopped_affine_ell hP hBc hZc p hξ hρ hu hw hv₀ hpX hpV hcX hcV hVnn
     hHv hHx heqV heqX Complex.reCLM hn
@@ -221,7 +222,7 @@ theorem stopped_affine (hP : IsBrownianFamily ![B, Z] ℱ μ)
   simp only [Complex.reCLM_apply] at hre ere
   simp only [Complex.imCLM_apply] at him eim
   have hint : Integrable (fun ω ↦ affST p u w T
-      (fun l ↦ hestonY X V l (CommonOptional.exitTime T (locFun X V) n ω) ω)) μ :=
+      (fun l ↦ hestonY X V l (CommonOptional.ratExitTime T (locFun X V) n ω) ω)) μ :=
     Integrable.re_im_iff.1 ⟨by simpa using hre, by simpa using him⟩
   refine ⟨hint, Complex.ext ?_ ?_⟩
   · have h := integral_re hint
