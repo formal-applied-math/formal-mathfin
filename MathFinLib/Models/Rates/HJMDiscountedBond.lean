@@ -178,7 +178,7 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
     have e : restrictKernel hsH (hH.toLp _) = hs2.toLp _ :=
       Lp.ext <| (coeFn_restrictKernel hsH _).trans <|
         (hH.coeFn_toLp.filter_mono (ae_mono (trimMeasureT_mono hsH))).trans hs2.coeFn_toLp.symm
-    rw [← e, itoIntegralCLMT_restrictKernel _ hsH hBm]
+    exact (itoIntegralCLMT_restrictKernel _ hsH hBm _).symm.trans (congrArg _ e)
   -- the exponential martingale of `2 σ*`
   set η : ℝ≥0 → Ω → ℝ := fun u ω ↦ 2 * M.starVol u T ω with hη
   have hηp : IsStronglyPredictable (natFiltration hBm) η := hθ.const_mul 2
@@ -209,8 +209,9 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
         = 4 * ∫ u in Ioc 0 s, M.starVol u T ω ^ 2 ∂timeMeasure := by
       rw [← integral_const_mul]
       exact setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ by simp only [hη]; ring
-    rw [h1, h.bond_zero_const T ω ω₀, hd, hI, mul_pow, mul_assoc, hD, contDoleansExp, map_smul, h3,
-      Pi.smul_apply, smul_eq_mul, hη2, ← Real.exp_add, ← Real.exp_nat_mul]
+    rw [h1, h.bond_zero_const T ω ω₀, hd, hI, mul_pow, mul_assoc, hD, contDoleansExp]
+    erw [map_smul]
+    rw [h3, Pi.smul_apply, smul_eq_mul, hη2, ← Real.exp_add, ← Real.exp_nat_mul]
     congr 2
     push_cast
     ring

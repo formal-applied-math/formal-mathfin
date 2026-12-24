@@ -210,7 +210,8 @@ theorem hasItoDifferential_log_bond :
       (M.bond_pos _ _ _).ne').continuousOn) fun t ht ↦ ?_
   have e : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (hL.neg.toLp _)
       = -itoProcessCLM (hB.isFilteredPreBrownian hBm) H t (hL.toLp _) := by
-    rw [MemLp.toLp_neg, map_neg]
+    rw [MemLp.toLp_neg]
+    exact map_neg _ _
   filter_upwards [M.log_bond_dynamics ht hT (h.integrableOn_drift T hT)
       (h.integrable_volTrunc T hT) (h.jointIntegrable_truncVol T hT)
       (h.jointIntegrable_stochTerm T hT t ht) _ hL.coeFn_toLp,
