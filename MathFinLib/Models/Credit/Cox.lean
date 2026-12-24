@@ -88,6 +88,8 @@ this.
 * `cumHazard_strictMono`, `cumHazard_surjOn_Ici`: for `h` continuous and positive, the cumulative
   hazard is strictly increasing; if it also tends to `∞`, it takes every value `y ≥ 0` at some
   `s ≥ 0`.
+* `cumHazard_coxDefaultTime`, `coxDefaultTime_le_iff`: under the same hypotheses, where the clock
+  `ξ` is nonnegative the Cox time solves `Λ(τ) = ξ`, and `τ ≤ t` exactly when `ξ ≤ Λ(t)`.
 * `cox_survival_timeVarying`, `cox_cdf_timeVarying`: for `h` continuous, positive, with divergent
   cumulative hazard and a unit-exponential `ξ`, the Cox time satisfies `P(τ > t) = e^{−Λ(t)}`
   and `P(τ ≤ a) = 1 − e^{−Λ(a)}` for `t, a ≥ 0`.
@@ -290,46 +292,28 @@ theorem measurable_coxDefaultTime {h : ℝ → ℝ} (hh : Continuous h) (hpos : 
     exact hΛ.measurable_extend measurable_id measurable_const
   exact hinv.comp hξmeas
 
-/-- The inverse of `Λ` inverts exactly on the half-line, and lands there. -/
-private theorem invFun_on_halfline {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
-    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {y : ℝ} (hy : 0 ≤ y) :
-    cumHazard h (Function.invFun (cumHazard h) y) = y
-      ∧ 0 ≤ Function.invFun (cumHazard h) y := by
-  obtain ⟨s, hs0, hsΛ⟩ := cumHazard_surjOn_Ici hh hpos hdiv y hy
-  have heq : cumHazard h (Function.invFun (cumHazard h) y) = y :=
-    Function.invFun_eq ⟨s, hsΛ⟩
-  refine ⟨heq, ?_⟩
-  by_contra hneg
-  have hneg' : Function.invFun (cumHazard h) y < 0 := not_le.mp hneg
-  have hlt : cumHazard h (Function.invFun (cumHazard h) y) < cumHazard h 0 :=
-    cumHazard_strictMono hh hpos hneg'
-  rw [heq, cumHazard_zero] at hlt
-  linarith
+/-- The default time solves `Λ(τ) = ξ`, where the clock is nonnegative. -/
+theorem cumHazard_coxDefaultTime {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ} {ω : Ω}
+    (hω : 0 ≤ ξ ω) : cumHazard h (coxDefaultTime h ξ ω) = ξ ω :=
+  let ⟨s, _, hs⟩ := cumHazard_surjOn_Ici hh hpos hdiv (ξ ω) hω
+  Function.invFun_eq ⟨s, hs⟩
 
-/-- The clock survival event, a.e.: `{τ > t} = {ξ > Λ t}` (for every `t`; the
-pointwise equivalence needs no sign bound, only the global strict monotonicity
-and the half-line inversion). -/
+/-- Default has happened by `t` exactly when the clock is at most `Λ(t)`. This holds at every real
+`t`, where the clock is nonnegative. -/
+theorem coxDefaultTime_le_iff {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
+    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ} {ω : Ω}
+    (hω : 0 ≤ ξ ω) (t : ℝ) : coxDefaultTime h ξ ω ≤ t ↔ ξ ω ≤ cumHazard h t := by
+  rw [← (cumHazard_strictMono hh hpos).le_iff_le, cumHazard_coxDefaultTime hh hpos hdiv hω]
+
+/-- The clock survival event, a.e.: `{τ > t} = {ξ > Λ t}` (for every `t`). -/
 private theorem coxDefaultTime_survSet {h : ℝ → ℝ} (hh : Continuous h)
     (hpos : ∀ s, 0 < h s) (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop)
     {ξ : Ω → ℝ} (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1)
     (t : ℝ) :
     {ω | coxDefaultTime h ξ ω > t} =ᵐ[μ] {ω | cumHazard h t < ξ ω} := by
-  have hpt : ∀ ω : Ω, 0 ≤ ξ ω → (coxDefaultTime h ξ ω > t ↔ cumHazard h t < ξ ω) := by
-    intro ω hω
-    obtain ⟨hinv_eq, -⟩ := invFun_on_halfline hh hpos hdiv hω
-    unfold coxDefaultTime
-    constructor
-    · intro hgt
-      calc ξ ω = cumHazard h (Function.invFun (cumHazard h) (ξ ω)) := hinv_eq.symm
-        _ > cumHazard h t := cumHazard_strictMono hh hpos (by linarith)
-    · intro hlt
-      by_contra hcon
-      have hle : cumHazard h (Function.invFun (cumHazard h) (ξ ω)) ≤ cumHazard h t :=
-        (cumHazard_strictMono hh hpos).monotone (by linarith)
-      rw [hinv_eq] at hle
-      linarith
   filter_upwards [expClock_nonneg_ae hξmeas hξlaw] with ω hω
-  exact hpt ω hω
+  exact lt_iff_lt_of_le_iff_le (coxDefaultTime_le_iff hh hpos hdiv hω t)
 
 /-- The clock CDF event, a.e.: `{τ ≤ a} = {ξ ≤ Λ a}` (for every `a`). -/
 private theorem coxDefaultTime_cdfSet {h : ℝ → ℝ} (hh : Continuous h)
@@ -337,22 +321,8 @@ private theorem coxDefaultTime_cdfSet {h : ℝ → ℝ} (hh : Continuous h)
     {ξ : Ω → ℝ} (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1)
     (a : ℝ) :
     {ω | coxDefaultTime h ξ ω ≤ a} =ᵐ[μ] {ω | ξ ω ≤ cumHazard h a} := by
-  have hpt : ∀ ω : Ω, 0 ≤ ξ ω → (coxDefaultTime h ξ ω ≤ a ↔ ξ ω ≤ cumHazard h a) := by
-    intro ω hω
-    obtain ⟨hinv_eq, -⟩ := invFun_on_halfline hh hpos hdiv hω
-    unfold coxDefaultTime
-    constructor
-    · intro hle
-      rw [hinv_eq.symm]
-      exact (cumHazard_strictMono hh hpos).monotone hle
-    · intro hle
-      by_contra hcon
-      have hlt : cumHazard h (Function.invFun (cumHazard h) (ξ ω)) > cumHazard h a :=
-        cumHazard_strictMono hh hpos (by linarith)
-      rw [hinv_eq] at hlt
-      linarith
   filter_upwards [expClock_nonneg_ae hξmeas hξlaw] with ω hω
-  exact hpt ω hω
+  exact coxDefaultTime_le_iff hh hpos hdiv hω a
 
 /-- **The Cox survival identity, deterministic-intensity layer.** With `h`
 continuous, strictly positive, and `∫₀ᵗ h → ∞`, the default time built by

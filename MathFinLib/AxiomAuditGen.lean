@@ -8225,9 +8225,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.measure_inter_hittingAfter_Ici_add_le
 
-/-- info: 'MathFinLib.measure_lt_liDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.measure_lt_liDefaultTime_gaussianFactorVec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.measure_lt_liDefaultTime
+#print axioms MathFinLib.measure_lt_liDefaultTime_gaussianFactorVec
 
 /-- info: 'MathFinLib.medianShortfall_eq_valueAtRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

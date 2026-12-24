@@ -523,9 +523,11 @@ Two `full` entries in `benchmarks/credit.json`, on the one-factor Gaussian copul
   (`copulaOf_eq_gaussianFactorCopula`).
 
 `mf-li-default-times-gaussian-copula`, in [LiModel](../MathFinLib/Models/Credit/LiModel.lean):
-Li's default time is the Cox default time driven by the clock `−log(1 − Φ(X))`. Each name keeps its
-own credit curve, the default times have the copula `C_ρ`, and their joint distribution function is
-`C_ρ` at the names' default probabilities.
+Li's default time is the Cox default time driven by the clock `−log(1 − Φ(X))`. For
+`ρ ∈ [−1, 1]` each name keeps its own credit curve (`measure_lt_liDefaultTime_gaussianFactorVec`),
+the default times have the copula `C_ρ`, and their joint distribution function is `C_ρ` at the
+names' default probabilities. The proofs read `coxDefaultTime` through `coxDefaultTime_le_iff` and
+`cumHazard_coxDefaultTime`, now public in [Cox](../MathFinLib/Models/Credit/Cox.lean).
 
 Not proved: a rate for the tail limits, convergence in `ρ` uniformly in `u`, equicorrelated vectors
 with a negative correlation, and default times under a general correlation matrix.
