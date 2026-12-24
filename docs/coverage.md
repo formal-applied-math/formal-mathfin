@@ -9104,6 +9104,33 @@ and `ssviVariance_min`. The market realization also assumes strike convexity and
 The Lean module also establishes both directions of the natural/raw map and the SVI-JW round
 trip at the fixed slice. The general SVI-JW-to-raw inverse in Lemma 3.2 remains open.
 
+### The American call with a cash dividend: the ex-date threshold and Black's bound (2026-12-18)
+
+One `full` entry, `mf-american-call-dividends`, in
+`MathFinLib/Models/BlackScholes/American/AmericanCallDividends.lean`. In the Black–Scholes market
+under its Girsanov pricing measure, for the exercise right of a call on a stock paying one cash
+dividend `D` at the ex-date `t₁` (`dividendCallExercise`: the plain call payoff at `t ≤ t₁`,
+the call at the strike shifted by `D · e^{r(t − t₁)}` after it, on the cum-dividend wealth), the
+two candidate stopping values are the European call at the unshifted strike and the European
+call at the shifted strike `K + D · e^{r(T − t₁)}`
+(`expectedExercise_exDate_eq_bsCallFormula`, `expectedExercise_expiry_eq_bsCallFormula`); if
+`D ≤ K(1 − e^{−r(T − t₁)})` — the dividend does not exceed the interest forgone on the strike —
+stopping at the ex-date is worth at most waiting to the horizon
+(`expectedExercise_exDate_le_expectedExercise_expiry`, from the monotonicity in maturity
+of calls on the deflated-asset martingale); the maximum of the two European values — Black's
+approximation — is at most the American price of the exercise right whenever the expected
+exercise values are bounded above (`blackApproximation_le_americanPrice`), and under the
+threshold the maximum collapses to the shifted-strike value
+(`blackApproximation_eq_expiry_of_dividend_le_threshold`). The entry's snippet conjoins these
+five results. The module also proves that after the ex-date the exercise right is statically
+equivalent to `cumDividendCall` at the dividend grown to the exercise time
+(`cumDividendCall_equiv_dividendCallExercise`). The entry adds one result and one `full` result to
+the corpus. Not proved: the timing structure (that early exercise, if at all, happens only just
+before the ex-date), which for `r ≥ 0` would follow from optional sampling of the deflated exercise
+value on each side of the ex-date and for `r < 0` is false; and Black's printed escrowed-spot
+substitution for the leg maturing at `T`, which prices the same forward but a different European
+value than the exact shifted-strike price the lower bound uses.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records

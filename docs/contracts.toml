@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff"]
+names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise"]
 
 [[class]]
 key = "linear"

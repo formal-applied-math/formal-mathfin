@@ -1400,6 +1400,7 @@ public import MathFinLib.Models.Binomial.DCFTrinomialExample
 public import MathFinLib.Models.Binomial.MultiPeriodFTAP
 public import MathFinLib.Models.Jumps.JumpDiffusionThinning
 public import MathFinLib.Models.Rates.ABCDBlack76
+public import MathFinLib.Models.BlackScholes.American.AmericanCallDividends
 public import MathFinLib.Models.BlackScholes.American.AmericanPutEuropeanBound
 public import MathFinLib.Models.BlackScholes.American.PremiumStrict
 -- The early-exercise premium of the American put as an integral, the integral equation of the
