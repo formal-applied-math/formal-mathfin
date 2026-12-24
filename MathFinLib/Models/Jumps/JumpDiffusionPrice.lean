@@ -10,6 +10,7 @@ public import MathFinLib.Models.Jumps.JumpDiffusionThinning
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 public import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
+import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
 
 /-!
 # The price of a jump-diffusion as one process, and its equation
@@ -59,6 +60,8 @@ ruined at the first jump with `U_i ≤ -1`, and the probability of this is expli
 * `JumpDiffusionDrivers.jumpDiffusionProcess`, `JumpDiffusionDrivers.jumpDiffusionHyp`: the link
   with the two descriptions of the library.
 * `JumpDiffusionDrivers.of_indepFun`, `exists_jumpDiffusionDrivers`: drivers exist.
+* `IsPoissonProcess.jumpDiffusionProcess_compoundSum`: a Poisson process and independent sizes give
+  a jump-diffusion with `b = σ = 0`.
 * `isIntegrator_jumpDiffusion`, `JumpDiffusionDrivers.isIntegrator_returns`: the returns are an
   integrator.
 * `exists_isIntegralOperator_jumpDiffusion`, `stochasticExp_jumpDiffusion_ae_eq`,
@@ -452,6 +455,55 @@ theorem exists_jumpDiffusionDrivers (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabi
       ((Measurable.of_eval fun t ↦ (hN₀.measurable t).comp measurable_fst).prodMk measurable_snd)
   · exact ((indepFun_iff_hasLaw_prodMk_prod hφ3.hasLaw hφ4.hasLaw).2 hφ2.hasLaw).comp
       (φ := fun f t ↦ N₀ t f) (ψ := id) (Measurable.of_eval hN₀.measurable) measurable_id
+
+/-! ### Compound Poisson processes -/
+
+/-- **A compound Poisson process is a jump-diffusion without drift and diffusion.** Let `N` be a
+Poisson process of rate `Λ` and let the independent sizes `J_0, J_1, …` of law `ν` be independent of
+`N`. Then `∑_{i < N_t} J_i` is a `JumpDiffusionProcess` with `b = σ = 0` for its own filtration. The
+increments have the law and the independence which they have next to a Brownian motion on a product
+space. -/
+theorem IsPoissonProcess.jumpDiffusionProcess_compoundSum [IsProbabilityMeasure P]
+    [IsProbabilityMeasure ν] (hN : IsPoissonProcess N Λ P) (hJm : ∀ i, Measurable (J i))
+    (hJ : iIndepFun J P) (hν : ∀ i, HasLaw (J i) ν P)
+    (hNJ : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ J i ω) P) :
+    JumpDiffusionProcess P (Filtration.natural (fun t ↦ compoundSum (N t) J) fun t ↦
+      (measurable_compoundSum (hN.measurable t) hJm).stronglyMeasurable)
+      (fun t ↦ compoundSum (N t) J) 0 0 Λ ν := by
+  have hSm (t : ℝ≥0) := measurable_compoundSum (hN.measurable t) hJm
+  -- a Brownian motion on a product space
+  set Q := P.prod gaussianLimit
+  have h1 : MeasurePreserving Prod.fst Q P := measurePreserving_fst
+  have h2 : MeasurePreserving Prod.snd Q gaussianLimit := measurePreserving_snd
+  have hd := JumpDiffusionDrivers.of_indepFun (P := Q) (ν := ν) (W := fun t p ↦ brownian t p.2)
+    (N := fun t p ↦ N t p.1) (J := fun i p ↦ J i p.1)
+    ⟨fun I ↦ (isBrownianReal_brownian.hasLaw I).comp h2.hasLaw⟩
+    (fun t ↦ (measurable_brownian t).comp h2.measurable) (fun ω ↦ continuous_brownian _)
+    (hN.comp_measurePreserving h1) (fun i ↦ (hJm i).comp h1.measurable) ?_
+    (fun i ↦ (hν i).comp h1.hasLaw) ?_ ?_
+  · have h := hd.jumpDiffusionProcess 0 0
+    simp only [zero_mul, zero_add] at h
+    refine .of_hasIndepIncrements hSm (funext fun ω ↦ by simp [compoundSum, hN.zero])
+      (fun n t ht ↦ ?_) fun s t hst ↦ ?_
+    · have h3 := h.hasIndepIncrements n t ht
+      rw [← h1.map_eq]
+      exact (iIndepFun_map_iff h1.measurable fun i ↦ (hSm _).sub (hSm _)).2 h3
+    · have h3 : Measurable fun ω ↦ compoundSum (N t) J ω - compoundSum (N s) J ω :=
+        (hSm t).sub (hSm s)
+      refine ⟨h3.aemeasurable, ?_⟩
+      rw [← h1.map_eq, Measure.map_map h3 h1.measurable]
+      exact (h.law s t hst).map_eq
+  · exact (iIndepFun_map_iff h1.measurable hJm).1 (h1.map_eq.symm ▸ hJ)
+  · exact (indepFun_prod (X := fun ω ↦ (fun t ↦ N t ω, fun i ↦ J i ω)) (Y := fun w t ↦ brownian t w)
+      ((Measurable.of_eval hN.measurable).prodMk (Measurable.of_eval hJm))
+      (Measurable.of_eval measurable_brownian)).symm
+  · rw [indepFun_iff_measure_inter_preimage_eq_mul] at hNJ ⊢
+    intro A B hA hB
+    have hA' : MeasurableSet ((fun ω t ↦ N t ω) ⁻¹' A) := Measurable.of_eval hN.measurable hA
+    have hB' : MeasurableSet ((fun ω i ↦ J i ω) ⁻¹' B) := Measurable.of_eval hJm hB
+    have h3 := hNJ A B hA hB
+    rwa [← h1.measure_preimage hA'.nullMeasurableSet, ← h1.measure_preimage hB'.nullMeasurableSet,
+      ← h1.measure_preimage (hA'.inter hB').nullMeasurableSet] at h3
 
 variable {X S : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {U : ℕ → Ω → ℝ}
 

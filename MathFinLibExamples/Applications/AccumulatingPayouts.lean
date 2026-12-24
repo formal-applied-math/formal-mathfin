@@ -36,7 +36,7 @@ end of the year the cash exceeds 70 with probability `Φ(1)`, about 84 percent
 * `MathFinLib.ae_forall_eq_of_isZakaiSolution`: uniqueness, with no condition on the jump times.
 * `MathFinLib.integral_shift_eq_add_zakaiControl`: a law moved by a path of finite variation solves
   the equation in which only the control terms are left.
-* `MathFinLib.memLp_gaussKernel`: a normal density is square integrable.
+* `MathFinLib.memLp_heatKernel`: a normal density is square integrable.
 
 ## Limits
 

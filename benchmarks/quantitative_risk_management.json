@@ -986,7 +986,39 @@
         ],
         "difficulty": "basic",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Real analysis of the closed form; the Clayton measure itself is not constructed here. Lives in MathFinLib/Probability/Dependence/CopulaFamilies.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Real analysis of the closed form; the Clayton measure is constructed in the entry qrm-clayton-copula. Lives in MathFinLib/Probability/Dependence/CopulaFamilies.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "qrm-clayton-copula",
+      "name": "The Clayton Copula Is a Copula",
+      "description": "For θ > 0 the measure claytonCopula θ is a bivariate copula, and its distribution function equals the closed form C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. claytonCopula θ is defined as the law of ![x, t(x, y)], where (x, y) are independent uniforms on (0, 1) and t(x, y) = ((y·x^(θ+1))^(−θ/(θ+1)) + 1 − x^(−θ))^(−1/θ). The agreement leaves out the zero coordinates, where the closed form in real powers can differ from the copula: C_θ(0, v) > 0 for 0 < v < 1, while a copula gives 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Dependence.ClaytonCopula\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem claytonCopula_thm {θ : ℝ} (hθ : 0 < θ) :\n    IsCopula (claytonCopula θ) ∧\n    (∀ u : Fin 2 → ℝ, (∀ i, u i ∈ Ioc (0 : ℝ) 1) →\n      (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1)) ∧\n    ∀ v : ℝ, 0 < v → v < 1 → 0 < claytonCopulaFun θ 0 v :=\n  ⟨MathFinLib.isCopula_claytonCopula hθ, MathFinLib.claytonCopula_real_Iic hθ,\n    fun _ hv hv1 ↦ MathFinLib.claytonCopulaFun_zero_coord hθ hv hv1⟩\n\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "McNeil–Frey–Embrechts ch. 7; Nelsen (2006), Table 4.1",
+        "citations": [
+          {
+            "key": "McNeilFreyEmbrechts",
+            "locator": "ch. 7"
+          },
+          {
+            "key": "Nelsen2006",
+            "locator": "Table 4.1, family (4.2.1)"
+          }
+        ],
+        "difficulty": "hard",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof for θ > 0 in dimension two. The copula is constructed as the image of two independent uniforms on (0, 1) under the inverse of the Clayton conditional distribution function. No Archimedean generator and no gamma-frailty mixture is formalized. The agreement with the closed form is stated for u, v ∈ (0, 1] only. Lives in MathFinLib/Probability/Dependence/ClaytonCopula.lean. Axioms-clean.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "Construction, proof and corpus entry drafted by ZCode/GLM-5.3 under Yang Ye. claude-opus-5-6 ported the module to MathFinLib, shortened its support lemmas, restated the snippet and drafted the worked example.",
+          "model": "ZCode/GLM-5.3; claude-opus-5-6"
+        }
       }
     },
     {
@@ -1974,6 +2006,34 @@
       }
     },
     {
+      "id": "mf-regime-filter",
+      "name": "The Regime Filter Is the Conditional Law of the Hidden Regime",
+      "description": "A regime is a finite Markov chain that is not observed; at each date it emits an observation, in a countable set, whose law depends on the regime. The filter starts from the law of the regime at time 0, multiplies each weight by the probability its regime gives to the first observation, and divides by the sum. At each later date it first predicts the weights by the switching probabilities, then does the same with the new observation. Under the law of the pair (regime, observation) on trajectories, the filter's weight for a regime after the observations up to time n is the conditional probability of that regime at time n given these observations. The conditional law of the next observation is the mixture of the regimes' observation laws with the predicted weights. No positivity is assumed: when the observations have probability zero, both sides of each identity are zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.RegimeFilter\n\nopen MeasureTheory ProbabilityTheory MathFinLib.RegimeFilter\nopen scoped ENNReal\n\ntheorem regime_filter {ι β : Type*} [Fintype ι] [MeasurableSpace ι] [MeasurableSingletonClass ι]\n    [Countable β] [MeasurableSpace β] [MeasurableSingletonClass β]\n    (init : PMF ι) (P : ι → PMF ι) (L : ι → PMF β) (y : ℕ → β) (n : ℕ) :\n    (∀ s, posterior init P L y n s\n      = (pathLaw init P L)[{ω | (ω n).1 = s} | observed y n]) ∧\n    ∀ b, (pathLaw init P L)[{ω | (ω (n + 1)).2 = b} | observed y n]\n      = ∑ s, predict P (posterior init P L y n) s * L s b :=\n  ⟨posterior_eq_cond init P L y n, cond_next_observation init P L y n⟩\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 21 §21.3 (the Bayesian filter for a regime)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 21 §21.3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, by the Markov property of the pair (regime, observation) at time n. The source describes two regimes and two observation densities; the statement covers any finite number of regimes, and observations in a countable set, so observation laws with densities are not covered. The transition, observation and initial laws are known inputs and are not estimated. The detection delay ln(1/α)/D of eq. (21.2) is not derived. The conditional probabilities are Mathlib's ProbabilityTheory.cond, which is the zero measure when the conditioning event is null.",
+        "provenance": {
+          "source": "mathfinlib",
+          "upstream": "MathFinLib/Probability/Discrete/RegimeFilter.lean",
+          "note": "The formalization was substantially AI-assisted (2026-12). A first version for two regimes, stated as a ratio of sums of cylinder probabilities under full support, was drafted with ZCode/GLM-5.3. claude-opus-5-6 restated it as a conditional probability for finitely many regimes without the support hypotheses, rewrote the proofs, and drafted the forecast theorem and the worked application MathFinLibExamples/Applications/RegimeAlarm.lean.",
+          "model": "ZCode/GLM-5.3; claude-opus-5-6"
+        }
+      }
+    },
+    {
       "id": "qrm-es-splitting-first-fall",
       "name": "Expected Shortfall Falls at the Split Where Value-at-Risk Jumps",
       "description": "At the 95% level, a fixed notional split into two independent half-bonds (each defaulting with probability 1/25) has expected shortfall 258/5 = 51.6 at the joint law - the quantile average MathFinLib.expectedShortfall - strictly below the single bond's 80, while the value-at-risk of the split position (50) exceeds the sum of the halves' (0 + 0): the subadditivity failure of value-at-risk and the fall of expected shortfall under diversification are the two sides of the same split.",
@@ -2027,6 +2087,36 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "ewmaVar_valueAtRisk, garchVar_valueAtRisk and garchForecast_valueAtRisk_tendsto apply Gaussian VaR to the square root of a deterministic recurrence output. For the volatility interpretation the relevant variance inputs and coefficients must give nonnegative recurrence outputs. The geometric limit requires nonnegative GARCH weights with sum below one. The module uses ewmaVar as the zero-intercept specialization of garchVar and the existing Gaussian VaR scaling result. Stochastic conditional variance, parameter estimation and the recursion law are outside the scope. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-arch-likelihood-ewma-covariance",
+      "name": "ARCH(m) value-at-risk, the GARCH(1,1) likelihood and the EWMA covariance matrix",
+      "description": "Five facts on the variance recursions of volatility forecasting. (1) For a standard Gaussian loss X, the value-at-risk at level α of X scaled by the ARCH(m) volatility of day t+1 is √(ω + Σᵢ αᵢ r²ₜ₋ᵢ)·Φ⁻¹(α), the sum over i = 0, …, m−1. (2) For the GARCH(1,1) variances σ²ₖ computed from the squared returns up to day k−1, the exponential of the log-likelihood Σₖ (−½ ln(2πσ²ₖ) − r²ₖ/(2σ²ₖ)) of the returns r₁, …, rₙ is the product of the N(0, σ²ₖ) densities at rₖ, when every σ²ₖ in the window is positive. (3) The covariance recursion Σₜ₊₁ = λΣₜ + (1−λ)rₜrₜᵀ makes the quadratic form wᵀΣₜw of every portfolio w equal to the scalar EWMA recursion on the squared portfolio returns (w·rₜ)²; that form is a variance when λ is in [0, 1] and Σ₀ is positive semidefinite; otherwise it need not be nonnegative. (4) With one weight λ in [0, 1] and positive semidefinite inputs, every Σₜ is positive semidefinite. (5) With a separate weight in [0, 1] for each entry, one update of two positive semidefinite 2×2 matrices can fail to be positive semidefinite.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.VolatilityForecasting.GarchEwma\n\nopen MeasureTheory ProbabilityTheory Set Real Matrix\nopen MathFinLib MathFinLib.GarchEwma\n\n/-- The value-at-risk one day ahead under ARCH(m). -/\ntheorem arch_value_at_risk {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ}\n    (hX : HasGaussianLaw X P) (hμ : P[X] = 0) (hVar : Var[X; P] = 1) {α : ℝ} (hα : α ∈ Ioo 0 1)\n    (r2 : ℕ → ℝ) (om : ℝ) (m : ℕ) (al : ℕ → ℝ) (v0 : ℝ) (t : ℕ) :\n    valueAtRisk (fun ω ↦ √(archVar r2 om m al v0 (t + 1)) * X ω) P α\n      = √(om + ∑ i ∈ Finset.range m, al i * r2 (t - i)) * PhiInv α :=\n  archVar_valueAtRisk hX hμ hVar hα r2 om m al v0 t\n\n/-- The GARCH(1,1) likelihood is the product of the conditional Gaussian densities. -/\ntheorem garch_likelihood (r : ℕ → ℝ) (om al be v0 : ℝ) (n : ℕ)\n    (hpos : ∀ k < n, 0 < garchVar (fun s ↦ r s ^ 2) om al be v0 (k + 1)) :\n    exp (garchLogLik r om al be v0 n)\n      = ∏ k ∈ Finset.range n, gaussianPDFReal 0\n          (garchVar (fun s ↦ r s ^ 2) om al be v0 (k + 1)).toNNReal (r (k + 1)) :=\n  exp_garchLogLik r om al be v0 n hpos\n\n/-- The portfolio variance under the EWMA covariance matrix. -/\ntheorem ewma_covariance_portfolio {ι : Type*} [Fintype ι] (w : ι → ℝ) (r : ℕ → ι → ℝ) (lam : ℝ)\n    (S0 : Matrix ι ι ℝ) (t : ℕ) :\n    w ⬝ᵥ (ewmaCov (fun s ↦ vecMulVec (r s) (r s)) lam S0 t *ᵥ w)\n      = ewmaVar (fun s ↦ (w ⬝ᵥ r s) ^ 2) lam (w ⬝ᵥ (S0 *ᵥ w)) t :=\n  dotProduct_ewmaCov_mulVec w r lam S0 t\n\n/-- One weight for the whole matrix keeps it positive semidefinite. -/\ntheorem ewma_covariance_posSemidef {ι : Type*} {S : ℕ → Matrix ι ι ℝ} {lam : ℝ}\n    (hlam : lam ∈ Icc 0 1) {S0 : Matrix ι ι ℝ} (hS0 : S0.PosSemidef)\n    (hS : ∀ t, (S t).PosSemidef) (t : ℕ) : (ewmaCov S lam S0 t).PosSemidef :=\n  posSemidef_ewmaCov hlam hS0 hS t\n\n/-- A separate weight for each entry can break it. -/\ntheorem entrywise_ewma_not_posSemidef :\n    ∃ L S0 S : Matrix (Fin 2) (Fin 2) ℝ, L.IsSymm ∧ (∀ i j, L i j ∈ Icc 0 1) ∧\n      S0.PosSemidef ∧ S.PosSemidef ∧\n      ¬ (Matrix.of fun i j ↦ L i j * S0 i j + (1 - L i j) * S i j).PosSemidef :=\n  exists_entrywise_ewma_not_posSemidef\n"
+      },
+      "metadata": {
+        "chapter": 4,
+        "reference": "Hull (2021) ch. 23, eq. 23.5, table 23.1 and the section on correlations; Bollerslev (1986)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 23, eq. 23.5, table 23.1"
+          },
+          {
+            "key": "Bollerslev1986",
+            "locator": "Journal of Econometrics 31(3) (1986) 307–327"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The recursions are deterministic functions of supplied returns. In (1) the scaled loss is Gaussian given that number; the sum must be nonnegative for its root to be a volatility, and lags that reach before day 0 repeat the day-0 squared return. In (2) the product of densities is an identity of real numbers: no law of the return process is constructed, and maximising the likelihood, consistency and variance targeting are not covered. Hull's objective Σₖ (−ln σ²ₖ − r²ₖ/σ²ₖ) differs from twice the log-likelihood by the constant n ln 2π. (5) is an existence statement, proved by two perfectly correlated assets and weights 1/10 on the variances and 9/10 on the covariance. Axioms-clean.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3-flash; statements and proofs revised by Claude (Opus 5.6), under the contributor's direction."
+        }
       }
     },
     {

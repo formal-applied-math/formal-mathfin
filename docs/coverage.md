@@ -378,21 +378,22 @@ Gaussian wealth, the exact risk premium is the Arrow–Pratt coefficient times h
 
 ## Ruin at claim times and in continuous time
 
-The [Poisson application](../MathFinLib/Insurance/PoissonRuin.lean) takes a Poisson
-count and an independent sequence of i.i.d. claims. The waiting times are derived
-from that count. Independence of the **two sequences** allows their coordinates to
-be paired. Independence of each claim from its own waiting time alone would leave
-open dependence across dates. The bound for the embedded walk therefore applies
-without a separate assumption on its increments. A single event of probability one
-identifies the claim count at every time, so the pathwise argument in
-[`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean)
-also gives the continuous-time bound. This uses a positive adjustment root.
-
 The bound for the walk is a case of the exponential ruin bound for any surplus
 (`measure_exists_neg_le_exp`, [`Lundberg`](../MathFinLib/Insurance/Lundberg.lean)). When the claims are
 given as a compound-Poisson process with right-continuous paths, the same bound applies to the surplus
 in continuous time, without the walk and for claims of any sign (`claimsProcess_ruin_le`,
 [`CompensatedClaims`](../MathFinLib/Insurance/CompensatedClaims.lean)).
+
+The [Poisson application](../MathFinLib/Insurance/PoissonRuin.lean) takes a Poisson
+count and an independent sequence of i.i.d. claims, of any sign. Independence of the
+**two sequences** makes the aggregate claims a compound-Poisson process
+(`IsPoissonProcess.jumpDiffusionProcess_compoundSum`), so the bound in continuous time
+applies. Independence of each claim from its own waiting time alone would leave
+open dependence across dates. The bound at the claim times follows, because a single
+event of probability one identifies the claim count at every time.
+[`CramerLundbergProcess`](../MathFinLib/Insurance/CramerLundbergProcess.lean) goes the
+other way, from the walk to the process, by a pathwise argument for nonnegative waiting
+times and claims.
 
 ## How the pricing inventory is checked
 
@@ -509,10 +510,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One new `full` entry in benchmarks/interest_rates.json, `mf-ou-forward-equation`
 ([`OUSemigroupForward.lean`](../MathFinLib/Probability/Brownian/SDE/OUSemigroupForward.lean)). The
-corpus goes from 1549 to 1550 entries, and the full ones from 1510 to 1511. The transition density
-of `dX = −κX dt + σ dW` from a point is an explicit Gaussian (`ouDensity`). It satisfies
-`∂_t p = −∂_y J[p]` with the flux `J[p] = −κy·p − ∂_y(½σ²p)` (`ouDensity_continuity_eq`), which is
-the Fokker–Planck equation (`ouDensity_forward_eq`).
+transition density of `dX = −κX dt + σ dW` from a point is an explicit Gaussian (`ouDensity`). It
+satisfies `∂_t p = −∂_y J[p]` with the flux `J[p] = −κy·p − ∂_y(½σ²p)` (`ouDensity_continuity_eq`),
+which is the Fokker–Planck equation (`ouDensity_forward_eq`).
 
 From any finite initial law `μ` the density is the mixture `p_t` (`ouMarginalDensity`). It is
 nonnegative and keeps the mass of `μ`. For a bounded measurable payoff
@@ -528,6 +528,130 @@ hypothesis for `f = sin` and an initial law of two atoms, and reads the integral
 
 Not proved: the pointwise equation for `p_t` from a general law, that `p_t` is the law of a solution
 started from `μ`, and uniqueness for the forward equation.
+
+### The SVI slice-crossing quartic (2026-12-24)
+
+`mf-svi-crossing-quartic` (module `MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean`)
+formalises Gatheral–Jacquier's crossing reduction (Quantitative Finance 14(1) (2014), §3.4,
+Lemma 3.3). With the paper's coefficients `crossingAlpha` and `crossingBeta`, leaving
+`√((k − m₁)² + σ₁²)` on one side and squaring the slice equality twice shows that every
+log-strike where the two raw SVI total variances agree is a real root of the explicit quartic
+`crossingQuartic` (`eval_crossingQuartic_of_variance_eq`). The quartic has degree at most four
+(`natDegree_crossingQuartic_le`), so two slices whose quartic is not the zero polynomial cross
+in at most four points (`crossing_encard_le_four`, bounded through
+`Polynomial.ncard_rootSet_le`). When the quartic has no real root the slices never meet, the
+continuous variance difference keeps one strict sign, and a dominance witness at a single
+log-strike fixes it everywhere (`variance_lt_of_eval_crossingQuartic_ne`, by the intermediate value
+theorem). The strict order lifts to the SVI-smiled call price at a positive strike `K` when the
+lower slice's total variance is positive at `log K` (`bsSmile_lt_of_eval_crossingQuartic_ne`).
+For butterfly-free slices — the slices the market realisation realises — it lifts to the
+realised markets: the two slices are realised by markets with unit numéraire and forward one,
+and at every positive strike the call at maturity one is worth strictly more in the second
+(`exists_market_call_lt_of_eval_crossingQuartic_ne`), through
+`SVI.exists_market_of_butterflyFreeFormula` and the strict monotonicity of the total-variance
+call.
+
+The no-root condition is sufficient and not necessary (the paper's Remark 3.1).
+`MathFinLibExamples/Applications/RaisedSmile.lean` lifts a slice with `b > 0` and `σ > 0` by a
+constant `c > 0`: the two slices never meet, and the quartic has a real root exactly when
+`c ≥ 2bσ`. The same file proves the smiles `a + √(k² + 1)` free of butterfly arbitrage for `a ≥ 4`
+and applies the market form to `a = 4` and `a = 5` with nothing assumed
+(`exists_markets_unitSmile`).
+
+Not proved: butterfly-freeness of general slices, which the market form assumes; the polynomial-sign
+engine that would decide the no-root condition on given parameters is not wired in. One `full`
+entry is added to `volatility_smile.json`.
+
+### The filter of a hidden regime (2026-12-24)
+
+One `full` entry, `mf-regime-filter` (`benchmarks/quantitative_risk_management.json`), in
+`MathFinLib/Probability/Discrete/RegimeFilter.lean`. A regime moves as a finite Markov chain and
+emits an observation in a countable set. The filter updates the law of the regime at time 0 by
+Bayes' rule with the first observation; at each later date it predicts by the switching
+probabilities and then updates. `RegimeFilter.posterior_eq_cond` proves that its weights are the
+conditional probabilities of the regime given the observations so far, under the path law
+`markovPathMeasure` of the pair (regime, observation). `RegimeFilter.cond_next_observation` gives
+the conditional law of the next observation as a mixture over the regimes. Neither needs a positivity
+hypothesis. `RegimeFilter.isStationary_transitionMatrix_iff` proves that the prediction step fixes
+exactly the laws that are `FiniteMarkov.IsStationary` for the transition matrix, and
+`RegimeFilter.predict_eq_self_iff` computes the stationary law of two regimes from their switching
+probabilities.
+
+`MathFinLibExamples/Applications/RegimeAlarm.lean` applies the filter to days with a large loss. In
+its two-regime market one such day raises the probability of another on the next day from 1/40 to
+323/5000.
+
+Not covered: observation laws with densities, the estimation of the switching probabilities, and
+the detection delay `ln(1/α)/D` of the source.
+
+### The normalized price is a mean plus a covariance (2026-12-25)
+
+One `full` entry, `mf-market-pricing-kernel-covariance`, in
+`MathFinLib/Choice/Portfolio/MarketSDF.lean` (corpus counts 1549 to 1550, full 1510 to 1511). The
+kernel is `Market.sdf Q T`, the density of `Q` against `P` on the events known at `T` times the
+deflator `N 0 / N T`. For a payoff `X` known at `T`, with `X` and the kernel square integrable
+under `P`, `IsPricingMeasure.price_eq_expectation_add_cov` proves
+`E_Q[(N 0 / N T) X] = E_P[sdf] E_P[X] + Cov_P(sdf, X)`, and
+`IsPricingMeasure.price_div_sdf_eq_expectation_add_cov` divides by the mean of the kernel, which
+gives the right side `E_P[X] + Cov_P(sdf, X) / E_P[sdf]` (Bagaria, ch. 6, eq. (6.18)).
+`IsPricingMeasure.integral_sdf_pos` proves that mean positive. With `u'(W) = μ sdf` and `μ ≠ 0` as
+a hypothesis, `IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility` states
+the shift as `Cov_P(u'(W), X) / E_P[u'(W)]`.
+
+Not proved: the source calls the ratio a forward price, and no forward contract is constructed.
+`Inflation.KernelGap.forwardMeasure_mean_eq_add_cov` has the same shape for a forward measure
+defined by a numéraire, over any probability measure. Here the kernel is built from a pricing
+measure (`IsPricingMeasure`), and its positive mean is proved rather than assumed.
+
+Worked example: [CompleteLogMarket](../MathFinLibExamples/Applications/CompleteLogMarket.lean).
+
+### The Clayton copula is a copula (2026-12-24)
+
+One `full` entry, `qrm-clayton-copula` in `benchmarks/quantitative_risk_management.json`. The
+library had the Clayton function `C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ)` and its limits. The new
+module [ClaytonCopula](../MathFinLib/Probability/Dependence/ClaytonCopula.lean) builds the measure
+`claytonCopula θ` for `θ > 0` as the law of `![x, t(x, y)]`, where `x` and `y` are independent
+uniforms on `(0, 1)` and `t(x, ·)` inverts the conditional distribution function
+`G(x, w) = x^(−θ−1) (x^(−θ) + w^(−θ) − 1)^(−1−1/θ)`. It proves that this law is a copula
+(`isCopula_claytonCopula`) and that its distribution function is `C_θ` for `u, v ∈ (0, 1]`
+(`claytonCopula_real_Iic`). The mass of a rectangle is `∫₀^u G(x, w) dx = C_θ(u, w)`, and the
+second margin is the case `u = 1`.
+
+At `(0, v)` with `0 < v < 1` the closed form in real powers is positive
+(`claytonCopulaFun_zero_coord`) while a copula gives `0`, so the agreement leaves the zero
+coordinates out. Not proved: the range
+`θ ≤ 0`, dimensions above two, and the Archimedean-generator and gamma-frailty constructions.
+
+In the [worked example](../MathFinLibExamples/Applications/JointDefaultClayton.lean) two loans
+default together under this copula. The probability of the second default given the first tends to
+`2^(−1/θ)` as the names get safer, and to `0` under independence.
+
+### The bond yield under the forward measure, and the cash-settled swaption (2026-12-25)
+
+Two `full` entries, `mf-contract-bond-yield-convexity-adjustment` and
+`mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`. The
+corpus goes from 1549 to 1551 entries, of which 1512 are `full` (1510 before).
+
+- The yield per period `discYield n x = x^(-1/n) - 1` is convex in the price of the bond, so the
+  yield at the forward price is at most the mean yield under the `T₀`-forward measure
+  (`HasBondPrice.discYield_forward_le_integral`), and the contract which pays the yield at `T₀` is
+  worth at least the discounted forward yield (`HasBondPrice.discYield_forward_le_value`; Hull,
+  lecture slides, ch. 30, slides 2–4). The bond price is positive, and the discounted yield is
+  integrable. No model of the short rate is assumed.
+- The cash-settled payer swaption pays `annCash n δ S · (S - K)⁺`, with the annuity of a flat curve
+  at the swap rate `S` (Bagaria, §15.4). With `K ≥ 0` it is worth at most the physically settled
+  swaption if the last bond yields at least the swap rate whenever the option is exercised
+  (`SwapModel.value_cashSettledPayerSwaption_le`), and at least the physically settled one if the
+  last bond yields at most the swap rate then (`SwapModel.le_value_cashSettledPayerSwaption`).
+
+Not proved: the size of the yield adjustment, the case of a curve which rises in some exercised
+states and falls in others, and the growth of the difference between the settlements with the
+volatility. Bagaria's exercise claims the first inequality at the forward strike without a condition
+on the curve. In the example
+[CashOrPhysicalSettlement](../MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean) the
+curve falls and the inequality is reversed. The example does not impose Bagaria's on-average
+agreement of the two annuities; a variant that does, checked numerically and not in Lean, keeps the
+ratio 36/35.
 
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
@@ -1224,8 +1348,9 @@ Heston equation have one law of the solution for each law of the start too
 
 ### Solutions of stochastic equations on a filtered space, and the Lipschitz case (2026-12-23)
 
-Two `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`
-and `sc-sde-lipschitz-weak-solution-initial-law`. Modules `Probability/Brownian/SDE/`
+One `full` entry in benchmarks/stochastic_calculus.json, `sc-sde-lipschitz-filtered-exists-unique`.
+The weak solution for each law of the start was an entry of its own and is now the existence half of
+`sc-sde-lipschitz-unique-law`. Modules `Probability/Brownian/SDE/`
 (`WeakSolution`, `LipschitzEstimate`, `PicardIteration`, `Pasting`, `LipschitzSolution`) and
 `Probability/Brownian/Ito/Filtered/LocalItoMaximal`.
 
@@ -1266,8 +1391,9 @@ Two `full` entries in benchmarks/actuarial.json, `mf-exponential-ruin-bound` and
   some `γ ≥ 0`, then `P(∃ t, X_t < 0) ≤ e^(-γu)` (`measure_exists_neg_le_exp`), in discrete and in
   continuous time. The proof is the maximal inequality for a nonnegative right-continuous
   supermartingale over all times (`Supermartingale.measure_exists_le_le`).
-- Lundberg's inequality for i.i.d. gains is the case of the times `ℕ`, and the two bounds for Poisson
-  claims are that case for the walk at the claim times. Their statements are unchanged.
+- Lundberg's inequality for i.i.d. gains is the case of the times `ℕ`. The two bounds for Poisson claims
+  were that case for the walk at the claim times. Since 2026-12-24 they come from the bound in continuous
+  time, hold for claims of any sign, and need `0 ≤ c` and `0 ≤ R` only.
 - For claims given as a compound-Poisson process, and for a jump-diffusion surplus whose Laplace
   exponent is nonpositive at `-γ`, the bound is applied in continuous time (`claimsProcess_ruin_le`,
   `JumpDiffusionProcess.measure_exists_nonpos_le_exp`). With a Brownian term and exponential claims the
@@ -1432,8 +1558,10 @@ for the completed filtration `𝓖₊`. The theorem does not cover rewards that 
 only. For those a second preprint of Liu (22 December 2026, Theorem 1.1) states a counterexample. The
 horizon is finite. The conditions on the family are hypotheses. They are proved for one law, for all
 martingale laws, and for shifted laws on a space with a concatenation and a shift that satisfy five
-rules. These rules are not checked for the Skorokhod space, and the family of the semimartingale
-laws with prescribed characteristics (a volatility between two bounds) is not constructed.
+rules. The space of the continuous paths that start at zero satisfies them
+(`Concatenation.startedPath`). They are not checked for the Skorokhod space, and the family of the
+semimartingale laws with prescribed characteristics (a volatility between two bounds) is not
+constructed.
 
 This is the aggregation half of MF-OP-010. The superhedging duality is not in Lean. Liu's first
 preprint states it for saturated families of σ-martingale measures with dominating diffusion
@@ -1590,7 +1718,6 @@ right-continuous; the integral of a progressive nonnegative intensity, finite at
   up to `T`, and the assets are known at `T`, a terminal claim paid if `τ > T` is worth the claim
   discounted at the short rate plus the intensity (`IsIntensity.value_defaultable`).
 - The mixed survival probability of the constructed time is `measure_lt_defaultTime_prod`.
-  `cox_mixed_survival` keeps its statement, for any time with the survival event as a hypothesis.
 
 Proved for the solution `V` of `dV = κ(θ − V) dt + ξ√V dB` with `κθ ≥ 0`, `V_0 ≥ 0` and `ξ ≠ 0`,
 without the Feller condition: `𝔼[exp(−∫₀ᵀ V)]` is `cirBondFormula` at `V_0` (`cirBondPrice_eq`), with
@@ -2755,6 +2882,33 @@ from a lognormal terminal asset can give a negative ex-dividend price. The escro
 positive spot `S₀ − PV` has expected terminal value `(S₀ − PV) e^{rT}`, the dividend-adjusted
 forward (`escrowedTerminal_forward_eq_dividendAdjusted`). The piecewise-lognormal stock
 with jumps at dividend dates is outside the scope of this calculation.
+
+### ARCH(m), the GARCH likelihood, the EWMA covariance matrix and the volatility bias (2026-12-25)
+
+Two `full` entries.
+
+`mf-arch-likelihood-ewma-covariance` in `benchmarks/quantitative_risk_management.json`, module
+`MathFinLib/Risk/VolatilityForecasting/GarchEwma.lean`: the Gaussian value-at-risk one day ahead
+under ARCH(m) (`archVar_valueAtRisk`); the exponential of the GARCH(1,1) log-likelihood as the
+product of the conditional Gaussian densities when every `σ²ₖ` in the window is positive
+(`exp_garchLogLik`); the portfolio variance under the
+EWMA covariance matrix as the scalar EWMA of the squared portfolio returns
+(`dotProduct_ewmaCov_mulVec`; a variance for `λ ∈ [0, 1]` and positive semidefinite `Σ₀`, otherwise
+it need not be nonnegative); positive semidefiniteness of that matrix with one weight
+`λ ∈ [0, 1]` and positive semidefinite `Σ₀` and updates (`posSemidef_ewmaCov`), and a two-asset
+example where a separate weight for each entry loses it
+(`exists_entrywise_ewma_not_posSemidef`). Not proved: a law of the return process with this
+likelihood, maximum-likelihood estimation, variance targeting.
+
+`mf-volatility-estimator-bias` in `benchmarks/portfolio_and_performance.json`, module
+`MathFinLib/Probability/Laws/Estimation.lean`: the mean
+`σ·√(2/n)·Γ((n+1)/2)/Γ(n/2)` of the volatility estimated from `n` independent `N(0, σ²)` returns
+(`integral_sqrt_mean_sq_gaussianReal`) and its mean squared error
+(`integral_sqrt_mean_sq_sub_sq_gaussianReal`). The sum of squares is chi-squared by
+`hasLaw_sum_sq_noncentralChiSquaredMeasure` at noncentrality zero. The application
+`VolatilitySampleBias` corrects a volatility estimated from four daily returns.
+
+Sources: Hull ch. 23, eq. 23.5 and table 23.1; Bagaria ch. 21, eq. (21.3).
 
 ### GARCH(1,1) and EWMA variance recursions (2026-12-11)
 
@@ -5441,7 +5595,8 @@ commits after the values review of 2026-10-21 (`docs/values-review.md`). Seven e
   `t ↦ w(k, t)` rises at every `k`, and likewise for a raw-SVI family. Both are stated on
   maturities `t > 0` (`MonotoneOn … (Ioi 0)`), with total variance positive there and nothing
   assumed at `t ≤ 0`, so the flat `w = σ²t` is covered. Not proved: the local-variance
-  characterisation, SSVI, and the slice-crossing quartic.
+  characterisation, and the SSVI surface with its calendar-spread conditions (a single SSVI slice
+  is `mf-ssvi-tail-condition`). The slice-crossing quartic is `mf-svi-crossing-quartic`.
 - **SA-CCR** (`mf-saccr-ead-mono`, `mf-saccr-effnotional-diversification-bound`,
   `Risk/SACCRExposure.lean`). `EAD = α·(RC + PFE)` is nondecreasing in `RC` and in `PFE`
   for `α ≥ 0`, with `RC` and `PFE` free real numbers. `effNotionalIR D₁ D₂ D₃ =
@@ -6465,8 +6620,8 @@ parameter `z`, are now theorems about the law at `z = Φ⁻¹(α)` (`qrm-gaussia
 
 What is not covered:
 - Sklar's theorem is proved for continuous margins only.
-- The Clayton tail-dependence limit is a statement about the copula function; the Clayton
-  measure is not constructed.
+- The Clayton tail-dependence limit is a statement about the copula function. The Clayton measure
+  is constructed in `Probability/Dependence/ClaytonCopula.lean` (`qrm-clayton-copula`).
 - Fisher–Tippett–Gnedenko and Pickands–Balkema–de Haan are not formalized. The extreme-value
   entries prove domain-of-attraction memberships by computation, max-stability, and the exact
   Poisson–GPD maximum law.
@@ -6515,6 +6670,7 @@ What is not covered:
 | `qrm-fgm-copula` | The function uv + θuv(1 − u)(1 − v) is the distribution function on [0, 1]² of some bivariate copula if and only if |θ| ≤ 1. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.exists_isCopula_fgm_iff` | `full` |
 | `qrm-fgm-spearman` | For |θ| ≤ 1, Spearman's rho (12E[U₀U₁] − 3) of the FGM copula is θ/3, so the family only reaches rank correlations in [−1/3, 1/3]. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.spearmanRho_fgmCopula` | `full` |
 | `qrm-clayton-tail-dependence` | For θ > 0 the Clayton copula function C_θ(u, u) = (2u^(−θ) − 1)^(−1/θ) satisfies C_θ(u, u)/u → 2^(−1/θ) as u → 0⁺ (lower tail dependence coefficient), proved at the level of the copula function. | `MathFinLib/Probability/Dependence/CopulaFamilies.lean`, `MathFinLib.tendsto_claytonCopulaFun_diag_div` | `full` |
+| `qrm-clayton-copula` | For θ > 0 the measure claytonCopula θ is a bivariate copula whose distribution function equals C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. | `MathFinLib/Probability/Dependence/ClaytonCopula.lean`, `MathFinLib.isCopula_claytonCopula`, `MathFinLib.claytonCopula_real_Iic` | `full` |
 | `qrm-hoeffding-covariance` | For square-integrable X, Y: cov(X, Y) = ∫∫ (P(X ≤ s, Y ≤ t) − P(X ≤ s)P(Y ≤ t)) ds dt. | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_eq_integral_cdf` | `full` |
 | `qrm-covariance-ordering` | For two square-integrable pairs with the same marginal laws whose joint distribution functions are pointwise ordered, their covariances are ordered the same way. | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_le_covariance_of_cdf_le` | `full` |
 | `qrm-default-correlation-bound` | For events A, B: cov(1_A, 1_B) ≤ min(P(A), P(B)) − P(A)P(B) (the comonotone Fréchet bound for default indicators). | `MathFinLib/Probability/Dependence/HoeffdingCovariance.lean`, `MathFinLib.covariance_indicator_one_le` | `full` |

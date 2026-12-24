@@ -738,7 +738,7 @@ theorem ouSemigroup_tendsto_zero {f f' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f 
     have hId : Integrable (fun u ↦ (f (Real.exp (-(κ * t)) * x + u) - f (x + u))
         * heatKernel (ouVar σ κ t) u) volume :=
       (hIm.sub hIa).congr (Filter.Eventually.of_forall fun u ↦ (sub_mul _ _ _).symm)
-    have hK0 : ∀ u, 0 ≤ heatKernel (ouVar σ κ t) u := fun u ↦ heatKernel_nonneg hv u
+    have hK0 (u : ℝ) : 0 ≤ heatKernel (ouVar σ κ t) u := heatKernel_nonneg hv u
     have h1 : ∀ u, ‖(f (Real.exp (-(κ * t)) * x + u) - f (x + u)) * heatKernel (ouVar σ κ t) u‖
         ≤ Cf' * ‖Real.exp (-(κ * t)) * x - x‖ * heatKernel (ouVar σ κ t) u := by
       intro u

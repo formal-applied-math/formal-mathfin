@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
+public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -14,24 +14,24 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 /-!
 # The centred Gaussian density on a finite-dimensional Euclidean space
 
-`gaussKernel t` is the density of the centred normal law with covariance `t` times the identity on a
+`heatKernel t` is the density of the centred normal law with covariance `t` times the identity on a
 Euclidean space of dimension `m`. The file proves the facts that smoothing with it needs: total mass
 one, the semigroup property, and the Fourier integrals of the density and of its first two
 derivatives, in real form.
 
-On the line it is Mathlib's `gaussianPDFReal` with mean zero, with a power in place of the square
-root (`gaussianPDFReal_eq_gaussKernel`), and so it is `heatKernel t` of
-`Probability/Gaussian/FeynmanKacHeatEquation.lean` (`heatKernel_eq_gaussKernel`).
+On the line it is Mathlib's `gaussianPDFReal` with mean zero (`gaussianPDFReal_eq_heatKernel`), and
+`heatKernel_real` writes it with a square root in place of the power. Its derivatives on the line
+and the heat equation are in `Probability/Gaussian/FeynmanKacHeatEquation.lean`.
 
 ## Main definitions
 
-* `gaussKernel`: the centred Gaussian density with variance `t` in each direction.
+* `heatKernel`: the centred Gaussian density with variance `t` in each direction.
 
 ## Main results
 
-* `integral_gaussKernel`, `memLp_gaussKernel`: the density has integral one and is in `L²`.
+* `integral_heatKernel`, `memLp_heatKernel`: the density has integral one and is in `L²`.
 * `memLp_gaussianPDFReal`: a normal law on the line with positive variance has a density in `L²`.
-* `gaussKernel_mul`, `integral_gaussKernel_mul`: completing the square, and the semigroup property.
+* `heatKernel_mul`, `integral_heatKernel_mul`: completing the square, and the semigroup property.
 * `integral_exp_mul_cos`, `integral_exp_mul_sin`, `integral_exp_mul_inner_mul_cos`: the Fourier
   integrals of the Gaussian weight, without a polynomial factor and with factors of degree one and
   two.
@@ -54,32 +54,37 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-! ### The density -/
 
 /-- The density at `x` of the centred normal law with variance `t` in each direction. -/
-noncomputable def gaussKernel (t : ℝ) (x : E) : ℝ :=
+noncomputable def heatKernel (t : ℝ) (x : E) : ℝ :=
   (2 * π * t) ^ (-(Module.finrank ℝ E : ℝ) / 2) * exp (-‖x‖ ^ 2 / (2 * t))
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-lemma gaussKernel_pos {t : ℝ} (ht : 0 < t) (x : E) : 0 < gaussKernel t x := by
-  unfold gaussKernel; positivity
+/-- On the line the density is `(√(2πt))⁻¹ exp (-x² / (2t))`, for every real `t`. -/
+lemma heatKernel_real (t x : ℝ) : heatKernel t x = (√(2 * π * t))⁻¹ * exp (-(x ^ 2) / (2 * t)) := by
+  rw [heatKernel, Module.finrank_self, norm_eq_abs, sq_abs, Nat.cast_one, neg_div 2 (1 : ℝ),
+    rpow_neg_eq_inv_rpow, ← sqrt_eq_rpow, sqrt_inv]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-lemma gaussKernel_nonneg {t : ℝ} (ht : 0 < t) (x : E) : 0 ≤ gaussKernel t x :=
-  (gaussKernel_pos ht x).le
+lemma heatKernel_pos {t : ℝ} (ht : 0 < t) (x : E) : 0 < heatKernel t x := by
+  unfold heatKernel; positivity
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-lemma gaussKernel_neg (t : ℝ) (x : E) : gaussKernel t (-x) = gaussKernel t x := by
-  simp [gaussKernel]
+lemma heatKernel_nonneg {t : ℝ} (ht : 0 < t) (x : E) : 0 ≤ heatKernel t x :=
+  (heatKernel_pos ht x).le
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-@[fun_prop] lemma continuous_gaussKernel (t : ℝ) : Continuous (gaussKernel t : E → ℝ) := by
-  unfold gaussKernel; fun_prop
+lemma heatKernel_neg (t : ℝ) (x : E) : heatKernel t (-x) = heatKernel t x := by
+  simp [heatKernel]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+@[fun_prop] lemma continuous_heatKernel (t : ℝ) : Continuous (heatKernel t : E → ℝ) := by
+  unfold heatKernel; fun_prop
 
 omit [FiniteDimensional ℝ E] in
-@[fun_prop] lemma measurable_gaussKernel (t : ℝ) : Measurable (gaussKernel t : E → ℝ) :=
-  (continuous_gaussKernel t).measurable
+@[fun_prop] lemma measurable_heatKernel (t : ℝ) : Measurable (heatKernel t : E → ℝ) :=
+  (continuous_heatKernel t).measurable
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-lemma gaussKernel_le {t : ℝ} (ht : 0 < t) (x : E) :
-    gaussKernel t x ≤ (2 * π * t) ^ (-(Module.finrank ℝ E : ℝ) / 2) := by
+lemma heatKernel_le {t : ℝ} (ht : 0 < t) (x : E) :
+    heatKernel t x ≤ (2 * π * t) ^ (-(Module.finrank ℝ E : ℝ) / 2) := by
   refine mul_le_of_le_one_right (by positivity) (exp_le_one_iff.2 ?_)
   rw [neg_div]
   exact neg_nonpos.2 (by positivity)
@@ -92,51 +97,44 @@ lemma integrable_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
   positivity
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private lemma gaussKernel_eq (t : ℝ) : (gaussKernel t : E → ℝ) = fun x ↦
+private lemma heatKernel_eq (t : ℝ) : (heatKernel t : E → ℝ) = fun x ↦
     (2 * π * t) ^ (-(Module.finrank ℝ E : ℝ) / 2) * exp (-(1 / (2 * t)) * ‖x‖ ^ 2) := by
-  ext x; rw [gaussKernel]; ring_nf
+  ext x; rw [heatKernel]; ring_nf
 
 /-- The density has integral one. -/
-lemma integral_gaussKernel {t : ℝ} (ht : 0 < t) : ∫ x : E, gaussKernel t x = 1 := by
-  rw [gaussKernel_eq, integral_const_mul,
+lemma integral_heatKernel {t : ℝ} (ht : 0 < t) : ∫ x : E, heatKernel t x = 1 := by
+  rw [heatKernel_eq, integral_const_mul,
     GaussianFourier.integral_rexp_neg_mul_sq_norm (by positivity)]
   rw [show π / (1 / (2 * t)) = 2 * π * t by field_simp, ← rpow_add (by positivity)]
   rw [show -(Module.finrank ℝ E : ℝ) / 2 + Module.finrank ℝ E / 2 = 0 by ring, rpow_zero]
 
-lemma integrable_gaussKernel {t : ℝ} (ht : 0 < t) : Integrable (gaussKernel t : E → ℝ) :=
-  .of_integral_ne_zero (by simp [integral_gaussKernel ht])
+lemma integrable_heatKernel {t : ℝ} (ht : 0 < t) : Integrable (heatKernel t : E → ℝ) :=
+  .of_integral_ne_zero (by simp [integral_heatKernel ht])
 
 /-- The density is square integrable. -/
-lemma memLp_gaussKernel {t : ℝ} (ht : 0 < t) : MemLp (gaussKernel t : E → ℝ) 2 := by
-  rw [memLp_two_iff_integrable_sq (continuous_gaussKernel t).aestronglyMeasurable]
-  refine ((integrable_gaussKernel ht).const_mul ((2 * π * t) ^
+lemma memLp_heatKernel {t : ℝ} (ht : 0 < t) : MemLp (heatKernel t : E → ℝ) 2 := by
+  rw [memLp_two_iff_integrable_sq (continuous_heatKernel t).aestronglyMeasurable]
+  refine ((integrable_heatKernel ht).const_mul ((2 * π * t) ^
     (-(Module.finrank ℝ E : ℝ) / 2))).mono' (by fun_prop) (ae_of_all _ fun x ↦ ?_)
   rw [norm_of_nonneg (sq_nonneg _), sq]
-  exact mul_le_mul_of_nonneg_right (gaussKernel_le ht x) (gaussKernel_nonneg ht x)
+  exact mul_le_mul_of_nonneg_right (heatKernel_le ht x) (heatKernel_nonneg ht x)
 
-/-- On the line, `gaussKernel` is the density of a normal law, moved by the mean. -/
-lemma gaussianPDFReal_eq_gaussKernel (m : ℝ) (v : ℝ≥0) (x : ℝ) :
-    gaussianPDFReal m v x = gaussKernel (v : ℝ) (x - m) := by
-  rw [gaussianPDFReal, gaussKernel, Module.finrank_self, norm_eq_abs, sq_abs, Nat.cast_one,
-    neg_div 2 (1 : ℝ), rpow_neg (by positivity), sqrt_eq_rpow]
-
-/-- On the line and for `t > 0`, `gaussKernel` is the heat kernel of the Feynman–Kac files. -/
-lemma heatKernel_eq_gaussKernel {t : ℝ} (ht : 0 < t) (x : ℝ) :
-    FeynmanKacHeatEquation.heatKernel t x = gaussKernel t x := by
-  rw [FeynmanKacHeatEquation.heatKernel_eq_gaussianPDFReal ht, gaussianPDFReal_eq_gaussKernel,
-    Real.coe_toNNReal _ ht.le, sub_zero]
+/-- On the line, `heatKernel` is the density of a normal law, moved by the mean. -/
+lemma gaussianPDFReal_eq_heatKernel (m : ℝ) (v : ℝ≥0) (x : ℝ) :
+    gaussianPDFReal m v x = heatKernel (v : ℝ) (x - m) := by
+  rw [gaussianPDFReal, heatKernel_real]
 
 /-- A normal law with positive variance has a square integrable density. -/
 lemma memLp_gaussianPDFReal (m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) : MemLp (gaussianPDFReal m v) 2 := by
-  refine ((memLp_gaussKernel (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hv))).comp_measurePreserving
+  refine ((memLp_heatKernel (NNReal.coe_pos.2 (pos_iff_ne_zero.2 hv))).comp_measurePreserving
     (measurePreserving_sub_right volume m)).ae_eq (ae_of_all _ fun x ↦ ?_)
-  exact (gaussianPDFReal_eq_gaussKernel m v x).symm
+  exact (gaussianPDFReal_eq_heatKernel m v x).symm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The product of two Gaussian densities, by completing the square. -/
-lemma gaussKernel_mul {ε : ℝ} (hε : 0 < ε) (x y z : E) :
-    gaussKernel ε (x - y) * gaussKernel ε (x - z)
-      = gaussKernel (2 * ε) (y - z) * gaussKernel (ε / 2) (x - (2 : ℝ)⁻¹ • (y + z)) := by
+lemma heatKernel_mul {ε : ℝ} (hε : 0 < ε) (x y z : E) :
+    heatKernel ε (x - y) * heatKernel ε (x - z)
+      = heatKernel (2 * ε) (y - z) * heatKernel (ε / 2) (x - (2 : ℝ)⁻¹ • (y + z)) := by
   have h : ‖x - y‖ ^ 2 + ‖x - z‖ ^ 2
       = 2 * ‖x - (2 : ℝ)⁻¹ • (y + z)‖ ^ 2 + ‖y - z‖ ^ 2 / 2 := by
     simp only [← real_inner_self_eq_norm_sq, inner_sub_left, inner_sub_right, inner_add_left,
@@ -155,29 +153,29 @@ lemma gaussKernel_mul {ε : ℝ} (hε : 0 < ε) (x y z : E) :
     congr 1
     field_simp
     linarith
-  simp only [gaussKernel]
+  simp only [heatKernel]
   linear_combination hc * exp (-‖x - y‖ ^ 2 / (2 * ε)) * exp (-‖x - z‖ ^ 2 / (2 * ε)) +
      (2 * π * (2 * ε)) ^ (-(Module.finrank ℝ E : ℝ) / 2) *
       (2 * π * (ε / 2)) ^ (-(Module.finrank ℝ E : ℝ) / 2) * he
 
 /-- The semigroup property: `∫ ψ_ε(x - y) ψ_ε(x - z) dx = ψ_{2ε}(y - z)`. -/
-lemma integral_gaussKernel_mul {ε : ℝ} (hε : 0 < ε) (y z : E) :
-    ∫ x, gaussKernel ε (x - y) * gaussKernel ε (x - z) = gaussKernel (2 * ε) (y - z) := by
-  simp_rw [gaussKernel_mul hε, integral_const_mul]
-  rw [integral_sub_right_eq_self (gaussKernel (ε / 2)), integral_gaussKernel (by positivity),
+lemma integral_heatKernel_mul {ε : ℝ} (hε : 0 < ε) (y z : E) :
+    ∫ x, heatKernel ε (x - y) * heatKernel ε (x - z) = heatKernel (2 * ε) (y - z) := by
+  simp_rw [heatKernel_mul hε, integral_const_mul]
+  rw [integral_sub_right_eq_self (heatKernel (ε / 2)), integral_heatKernel (by positivity),
     mul_one]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private lemma hasDerivAt_gaussKernel {t : ℝ} (ht : 0 < t) (w v : E) (r : ℝ) :
-    HasDerivAt (fun r : ℝ ↦ gaussKernel t (w + r • v))
-      (-(⟪w + r • v, v⟫ / t) * gaussKernel t (w + r • v)) r := by
+private lemma hasDerivAt_heatKernel {t : ℝ} (ht : 0 < t) (w v : E) (r : ℝ) :
+    HasDerivAt (fun r : ℝ ↦ heatKernel t (w + r • v))
+      (-(⟪w + r • v, v⟫ / t) * heatKernel t (w + r • v)) r := by
   have h1 : HasDerivAt (fun r : ℝ ↦ w + r • v) v r := by
     simpa using ((hasDerivAt_id r).smul_const v).const_add w
   have h2 := h1.norm_sq
   have h3 := (((h2.neg).div_const (2 * t)).exp).const_mul
     ((2 * π * t) ^ (-(Module.finrank ℝ E : ℝ) / 2))
   refine h3.congr_deriv ?_
-  simp only [gaussKernel, Pi.neg_apply]
+  simp only [heatKernel, Pi.neg_apply]
   field_simp
 
 /-! ### Fourier integrals -/
@@ -201,7 +199,7 @@ lemma integrable_poly_mul_exp {ε : ℝ} (hε : 0 < ε) :
 /-- The Fourier transform of the Gaussian weight. -/
 lemma integral_exp_mul_cos {ε : ℝ} (hε : 0 < ε) (w : E) :
     ∫ l : E, exp (-ε * ‖l‖ ^ 2) * cos ⟪l, w⟫
-      = (2 * π) ^ Module.finrank ℝ E * gaussKernel (2 * ε) w := by
+      = (2 * π) ^ Module.finrank ℝ E * heatKernel (2 * ε) w := by
   have h := GaussianFourier.integral_cexp_neg_mul_sq_norm_add (V := E) (b := ε) (by simpa)
     Complex.I w
   have h2 := congrArg Complex.re h
@@ -217,7 +215,7 @@ lemma integral_exp_mul_cos {ε : ℝ} (hε : 0 < ε) (w : E) :
           (((π / ε) ^ (Module.finrank ℝ E / 2 : ℝ) * exp (- ‖w‖ ^ 2 / (4 * ε)) : ℝ) : ℂ) := by
         rw [Complex.ofReal_mul, Complex.ofReal_cpow (by positivity)]
         push_cast; simp
-      rw [this, RCLike.re_eq_complex_re, Complex.ofReal_re, gaussKernel, ← mul_assoc]
+      rw [this, RCLike.re_eq_complex_re, Complex.ofReal_re, heatKernel, ← mul_assoc]
       congr 1
       · rw [← rpow_natCast, show (2 * π) ^ (Module.finrank ℝ E : ℝ) =
           ((2 * π) ^ 2) ^ (Module.finrank ℝ E / 2 : ℝ) by
@@ -230,7 +228,7 @@ lemma integral_exp_mul_cos {ε : ℝ} (hε : 0 < ε) (w : E) :
 /-- The Fourier transform of a first derivative of the Gaussian density. -/
 lemma integral_exp_mul_sin {ε : ℝ} (hε : 0 < ε) (w u : E) :
     ∫ l : E, exp (-ε * ‖l‖ ^ 2) * (⟪l, u⟫ * sin ⟪l, w⟫)
-      = (2 * π) ^ Module.finrank ℝ E * (⟪w, u⟫ / (2 * ε) * gaussKernel (2 * ε) w) := by
+      = (2 * π) ^ Module.finrank ℝ E * (⟪w, u⟫ / (2 * ε) * heatKernel (2 * ε) w) := by
   have hb := (integrable_poly_mul_exp (E := E) hε).const_mul ‖u‖
   have h := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := (volume : Measure E))
     (F := fun (r : ℝ) l ↦ exp (-ε * ‖l‖ ^ 2) * cos ⟪l, w + r • u⟫)
@@ -238,7 +236,7 @@ lemma integral_exp_mul_sin {ε : ℝ} (hε : 0 < ε) (w u : E) :
     (x₀ := (0 : ℝ)) (s := univ) Filter.univ_mem (Filter.Eventually.of_forall fun r ↦ by fun_prop)
     ((integrable_exp_neg_mul_sq_norm hε).mono' (by fun_prop) (ae_of_all _ fun l ↦ ?_))
     (by fun_prop) (ae_of_all _ fun l r _ ↦ ?_) hb (ae_of_all _ fun l r _ ↦ ?_)).2
-  · have h' := ((hasDerivAt_gaussKernel (t := 2 * ε) (by positivity) w u 0).const_mul
+  · have h' := ((hasDerivAt_heatKernel (t := 2 * ε) (by positivity) w u 0).const_mul
       ((2 * π) ^ Module.finrank ℝ E)).unique (h.congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun r ↦ (integral_exp_mul_cos hε _).symm))
     simp only [zero_smul, add_zero] at h'
@@ -262,7 +260,7 @@ lemma integral_exp_mul_sin {ε : ℝ} (hε : 0 < ε) (w u : E) :
 lemma integral_exp_mul_inner_mul_cos {ε : ℝ} (hε : 0 < ε) (w u v : E) :
     ∫ l : E, exp (-ε * ‖l‖ ^ 2) * (⟪l, u⟫ * ⟪l, v⟫ * cos ⟪l, w⟫)
       = (2 * π) ^ Module.finrank ℝ E *
-        ((⟪u, v⟫ / (2 * ε) - ⟪w, u⟫ * ⟪w, v⟫ / (4 * ε ^ 2)) * gaussKernel (2 * ε) w) := by
+        ((⟪u, v⟫ / (2 * ε) - ⟪w, u⟫ * ⟪w, v⟫ / (4 * ε ^ 2)) * heatKernel (2 * ε) w) := by
   have hb := (integrable_poly_mul_exp (E := E) hε).const_mul (‖u‖ * ‖v‖)
   have h := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := (volume : Measure E))
     (F := fun (r : ℝ) l ↦ exp (-ε * ‖l‖ ^ 2) * (⟪l, u⟫ * sin ⟪l, w + r • v⟫))
@@ -275,7 +273,7 @@ lemma integral_exp_mul_inner_mul_cos {ε : ℝ} (hε : 0 < ε) (w u v : E) :
       simp_rw [inner_add_left, real_inner_smul_left]
       simpa using ((hasDerivAt_id (0 : ℝ)).mul_const ⟪v, u⟫).const_add ⟪w, u⟫
     have h' := (((h1.div_const (2 * ε)).mul
-      (hasDerivAt_gaussKernel (t := 2 * ε) (by positivity) w v 0)).const_mul
+      (hasDerivAt_heatKernel (t := 2 * ε) (by positivity) w v 0)).const_mul
       ((2 * π) ^ Module.finrank ℝ E)).unique (h.congr_of_eventuallyEq
         (Filter.Eventually.of_forall fun r ↦ (integral_exp_mul_sin hε _ _).symm))
     simp only [zero_smul, add_zero] at h'

@@ -54,7 +54,7 @@ theorem contDiffOn_compact_parameter_integral {H : (ℝ × ℝ) → ℝ → ℝ}
 
 theorem heatKernel_smoothAt {t x : ℝ} (ht : 0 < t) :
     ContDiffAt ℝ ∞ (fun z : ℝ × ℝ => heatKernel z.1 z.2) (t,x) := by
-  unfold heatKernel
+  simp only [heatKernel_real]
   fun_prop (disch := positivity)
 
 theorem compact_heatFlow_contDiff {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) (hc : HasCompactSupport f) :

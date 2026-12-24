@@ -5,8 +5,8 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Init
 public import BrownianMotion.StochasticIntegral.Cadlag
+public import MathFinLib.Probability.Brownian.UnifPart
 public import Mathlib.Analysis.Normed.Group.Bounded
 public import Mathlib.Analysis.Normed.Group.InfiniteSum
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -42,8 +42,10 @@ and about sums over grids of dates which the stochastic integral of processes wi
 * `finite_setOf_le_norm_jump`, `countable_leftJumpSet_of_isCadlag`: large jumps are finitely many,
   and all jumps are countably many.
 * `isGridSequence_dyadic`: the grids `i 2⁻ᵐ`, `i ≤ m 2ᵐ`.
+* `isGridSequence_unifPart`: the uniform partitions of `[0, T]`, continued beyond `T`.
 * `IsGridSequence.tendsto_cell_left`, `IsGridSequence.tendsto_cell_right`: the ends of the cells
-  that contain a date tend to it from the two sides.
+  that contain a date tend to it from the two sides. `IsGridSequence.tendsto_min_cell_right` is the
+  right end stopped at a later date.
 * `isCadlag_comp_of_continuousOn`, `isCadlag_comp_prodMk`: a continuous function of a càdlàg path is
   càdlàg, and its left limits are the values at the left limits.
 * `isCadlag_comp_of_lipschitz`: a family of càdlàg paths which is Lipschitz in a parameter stays
@@ -306,6 +308,25 @@ theorem isGridSequence_dyadic :
     rw [Nat.cast_add, Nat.cast_one, add_div, ← one_div_pow]
     gcongr
 
+/-- The uniform partitions of `[0, T]` into `m + 1` cells, continued with the same step to
+`(m + 1) T`. -/
+theorem isGridSequence_unifPart {T : ℝ≥0} (hT : 0 < T) :
+    IsGridSequence (fun m ↦ unifPart T (m + 1)) fun m ↦ (m + 1) * (m + 1) where
+  zero m := unifPart_zero T _
+  mono m := unifPart_mono T _
+  tendsto_last := by
+    refine ((tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)).atTop_mul_const
+      hT).congr fun m ↦ ?_
+    simp only [comp_apply, unifPart, Nat.cast_mul]
+    rw [mul_div_cancel_right₀ _ (Nat.cast_ne_zero.2 m.succ_ne_zero)]
+  mesh S ε hε := by
+    filter_upwards [((tendsto_const_div_atTop_nhds_zero_nat T).comp
+      (tendsto_add_atTop_nat 1)).eventually (eventually_lt_nhds hε)] with m hm k _ _
+    refine le_trans (le_of_eq ?_) (add_le_add_right hm.le _)
+    simp only [comp_apply, unifPart]
+    push_cast
+    ring
+
 /-- A grid sequence stretched by a positive factor is a grid sequence. -/
 theorem IsGridSequence.const_mul {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) {c : ℝ≥0}
     (hc : 0 < c) : IsGridSequence (fun m i ↦ c * g m i) n where
@@ -400,18 +421,28 @@ theorem IsGridSequence.tendsto_cell_left (hg : IsGridSequence g n) (hs : 0 < s) 
     linarith
   · filter_upwards [h] with m hm using hm.2.1.trans ha
 
-/-- The right ends of the cells that contain `s`, stopped at `t ≥ s`, tend to `s` from the
-right. -/
-theorem IsGridSequence.tendsto_cell_right (hg : IsGridSequence g n) (hs : 0 < s) (hst : s ≤ t) :
-    Tendsto (fun m ↦ min (g m (cellIndex (g m) (n m) s + 1)) t) atTop (𝓝[≥] s) := by
+/-- The right ends of the cells that contain `s` tend to `s` from the right. -/
+theorem IsGridSequence.tendsto_cell_right (hg : IsGridSequence g n) (hs : 0 < s) :
+    Tendsto (fun m ↦ g m (cellIndex (g m) (n m) s + 1)) atTop (𝓝[≥] s) := by
   have h := hg.eventually_cellIndex hs
   refine tendsto_nhdsWithin_iff.2 ⟨tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦ ?_⟩,
-    h.mono fun m hm ↦ le_min hm.2.2 hst⟩
-  · filter_upwards [h] with m hm using ha.trans_le (le_min hm.2.2 hst)
+    h.mono fun m hm ↦ hm.2.2⟩
+  · filter_upwards [h] with m hm using ha.trans_le hm.2.2
   · filter_upwards [h, hg.mesh s ((a - s) / 2) (half_pos (tsub_pos_of_lt ha))] with m hm hm'
-    refine (min_le_left _ _).trans_lt ((hm' _ hm.1 hm.2.1.le).trans_lt ?_)
+    refine (hm' _ hm.1 hm.2.1.le).trans_lt ?_
     calc _ < s + (a - s) := add_lt_add_of_lt_of_le hm.2.1 (half_le_self zero_le)
       _ = a := add_tsub_cancel_of_le ha.le
+
+/-- The right ends of the cells that contain `s`, stopped at `t ≥ s`, tend to `s` from the
+right. -/
+theorem IsGridSequence.tendsto_min_cell_right (hg : IsGridSequence g n) (hs : 0 < s)
+    (hst : s ≤ t) :
+    Tendsto (fun m ↦ min (g m (cellIndex (g m) (n m) s + 1)) t) atTop (𝓝[≥] s) := by
+  have h : ContinuousWithinAt (fun r ↦ min r t) (Ici s) s :=
+    (continuous_id.min continuous_const).continuousWithinAt
+  have h1 := h.tendsto_nhdsWithin (t := Ici s) fun r hr ↦ le_min hr hst
+  rw [min_eq_left hst] at h1
+  exact h1.comp (hg.tendsto_cell_right hs)
 
 /-- Two different dates lie in different cells from some grid on. -/
 theorem IsGridSequence.eventually_cellIndex_ne (hg : IsGridSequence g n) {r : ℝ≥0} (hs : 0 < s)
@@ -431,7 +462,7 @@ theorem IsGridSequence.tendsto_increment (hg : IsGridSequence g n) {x : ℝ≥0 
     Tendsto (fun m ↦ x (min (g m (cellIndex (g m) (n m) s + 1)) t)
       - x (min (g m (cellIndex (g m) (n m) s)) t)) atTop (𝓝 (x s - leftLim x s)) := by
   refine (((continuousWithinAt_Ioi_iff_Ici.1 (hx.isRightContinuous s)).tendsto.comp
-    (hg.tendsto_cell_right hs hst)).sub
+    (hg.tendsto_min_cell_right hs hst)).sub
     ((hx.tendsto_nhdsLT_leftLim s).comp (hg.tendsto_cell_left hs))).congr' ?_
   filter_upwards [hg.eventually_cellIndex hs] with m hm
   simp only [comp_apply, min_eq_left (hm.2.1.le.trans hst)]

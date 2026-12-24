@@ -341,13 +341,13 @@ private lemma heatKernel_convolution_smul {a b β w m : ℝ} (ha : 0 < a) (hb : 
     have h1 : heatKernel a (w - β * z) * heatKernel b (z - m)
         = ((Real.sqrt (2 * Real.pi * a))⁻¹ * (Real.sqrt (2 * Real.pi * b))⁻¹)
           * (Real.exp (-(w - β * z) ^ 2 / (2 * a)) * Real.exp (-(z - m) ^ 2 / (2 * b))) := by
-      rw [heatKernel, heatKernel]
+      rw [heatKernel_real, heatKernel_real]
       ring
     have h2 : heatKernel (β * β * b + a) (w - β * m) * gaussianPDFReal ystar sz.toNNReal z
         = ((Real.sqrt (2 * Real.pi * (β * β * b + a)))⁻¹ * (Real.sqrt (2 * Real.pi * sz))⁻¹)
           * (Real.exp (-(w - β * m) ^ 2 / (2 * (β * β * b + a)))
             * Real.exp (-(z - ystar) ^ 2 / (2 * sz))) := by
-      rw [heatKernel, gaussianPDFReal_def, Real.coe_toNNReal _ hsz.le]
+      rw [heatKernel_real, gaussianPDFReal_def, Real.coe_toNNReal _ hsz.le]
       beta_reduce
       ring
     have hquad : -(w - β * z) ^ 2 / (2 * a) + (-(z - m) ^ 2 / (2 * b))

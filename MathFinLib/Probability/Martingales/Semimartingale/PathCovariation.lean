@@ -424,7 +424,7 @@ theorem IsGridSequence.summable_and_tendsto_sum_remainder (hg : IsGridSequence g
   have hl (s : Ioc 0 t) := (hx.tendsto_nhdsLT_leftLim s).comp
     (hg.tendsto_min_cell_left s.2.1 s.2.2)
   have hr (s : Ioc 0 t) := (continuousWithinAt_Ioi_iff_Ici.1 (hx.isRightContinuous s)).tendsto.comp
-    (hg.tendsto_cell_right s.2.1 s.2.2)
+    (hg.tendsto_min_cell_right s.2.1 s.2.2)
   refine summable_and_tendsto_sum_of_index
     (κ := fun m (s : Ioc 0 t) ↦ cellIndex (g m) (n m) s)
     (c := fun m k ↦ ρ (min (g m k) t) (x (min (g m k) t)) (x (min (g m (k + 1)) t)))
