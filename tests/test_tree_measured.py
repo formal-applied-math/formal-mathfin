@@ -21,10 +21,10 @@ def test_heights_follow_hops_and_frontier_inherits() -> None:
 
 
 def test_islands_ring_unless_reached_or_declared() -> None:
-    nodes = [_n("a", d="A", m="MathFin.M.A", b="diffusions"), _n("b", d="B", m="MathFin.M.B", b="model-free"),
-             _n("c", d="C", m="MathFin.M.C", b="term"), _n("ok", d="O", m="MathFin.M.O")]
+    nodes = [_n("a", d="A", m="MathFinLib.M.A", b="diffusions"), _n("b", d="B", m="MathFinLib.M.B", b="model-free"),
+             _n("c", d="C", m="MathFinLib.M.C", b="term"), _n("ok", d="O", m="MathFinLib.M.O")]
     pt.assign_hops(nodes, {"A": INF, "B": INF, "C": INF, "O": 2})
-    st = [dict(modules=["MathFin.M.C"], reason="a law", socket="x", title="Laws")]
+    st = [dict(modules=["MathFinLib.M.C"], reason="a law", socket="x", title="Laws")]
     kinds = {"valuation": "limb"}
     isl = pt.float_islands(nodes, kinds, reached={"a"}, standalone=st)
     ring = {c["title"]: c["ring"] for c in isl}
@@ -38,7 +38,7 @@ def test_islands_ring_unless_reached_or_declared() -> None:
 def test_only_a_limb_frontier_node_joins_an_island() -> None:
     """A frontier node in the roots that builds on an island stays in the roots: the island's
     ring bounds its members, and a member drawn in the soil would stretch it down the tree."""
-    nodes = [_n("a", d="A", m="MathFin.M.A", b="diffusions"),
+    nodes = [_n("a", d="A", m="MathFinLib.M.A", b="diffusions"),
              _n("f", s="frontier", u=["a"], b="diffusions"),
              _n("r", s="frontier", u=["a"], p="probability", b="brownian")]
     pt.assign_hops(nodes, {"A": INF})
@@ -48,7 +48,7 @@ def test_only_a_limb_frontier_node_joins_an_island() -> None:
     assert next(n for n in nodes if n["l"] == "r").get("isl") is None
 
 
-SPINE, BS = "MathFin.Pricing.Market", "MathFin.Models.BlackScholes.Call"
+SPINE, BS = "MathFinLib.Pricing.Market", "MathFinLib.Models.BlackScholes.Call"
 
 
 def _d(name, module, kind="theorem", type_="", uses=()):
@@ -56,15 +56,15 @@ def _d(name, module, kind="theorem", type_="", uses=()):
 
 
 def test_phantom_sits_between_its_ends_at_its_hop_with_its_gain() -> None:
-    lib = [_d("MathFin.Market", SPINE, "structure", "Type"),
-           _d("MathFin.bsCall", BS, "def", "ℝ → ℝ"),
-           _d("MathFin.bsDelta", BS, "def", "ℝ → ℝ"),
-           _d("MathFin.bsDelta_eq", BS, type_="MathFin.bsDelta 0 = MathFin.bsCall 0",
-              uses=("MathFin.bsDelta", "MathFin.bsCall", "MathFin.a", "MathFin.b"))]
-    conn = _d("MathFinFrontier.bs_market", "MathFinFrontier.X",
-              type_="∀ (M : MathFin.Market), MathFin.bsCall 0 = 0 ∧ MathFin.bsDelta 0 = 0")
+    lib = [_d("MathFinLib.Market", SPINE, "structure", "Type"),
+           _d("MathFinLib.bsCall", BS, "def", "ℝ → ℝ"),
+           _d("MathFinLib.bsDelta", BS, "def", "ℝ → ℝ"),
+           _d("MathFinLib.bsDelta_eq", BS, type_="MathFinLib.bsDelta 0 = MathFinLib.bsCall 0",
+              uses=("MathFinLib.bsDelta", "MathFinLib.bsCall", "MathFinLib.a", "MathFinLib.b"))]
+    conn = _d("MathFinLibFrontier.bs_market", "MathFinLibFrontier.X",
+              type_="∀ (M : MathFinLib.Market), MathFinLib.bsCall 0 = 0 ∧ MathFinLib.bsDelta 0 = 0")
     reach = cr.compute(lib)
-    nodes = [_n("m", d="MathFin.Market", m=SPINE), _n("c", d="MathFin.bsCall", m=BS)]
+    nodes = [_n("m", d="MathFinLib.Market", m=SPINE), _n("c", d="MathFinLib.bsCall", m=BS)]
     gains = cr.connector_gains(lib, [conn])
     ph = pt.phantoms(nodes, [("conn", conn)], reach, {d["name"]: d["module"] for d in lib},
                      gains)["conn"]

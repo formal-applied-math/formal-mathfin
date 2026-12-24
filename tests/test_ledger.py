@@ -2,14 +2,14 @@
 
 Presence-only: every benchmark entry must have a ledger row, and entry ids
 must be globally unique (the ledger is keyed by id). Freshness — whether each
-row's input hash still matches the entry's code + transitive MathFin imports +
+row's input hash still matches the entry's code + transitive MathFinLib imports +
 toolchain pins — is deliberately NOT asserted here: a library edit legitimately
 stales entries until re-verification, and the test suite must stay green in
 that window. Freshness is checked by
 
     python3 -m tools.verify.ledger status   # exit 1 when stale/missing
 
-run after any MathFin/ or benchmark edit (re-verify with `verify --stale`).
+run after any MathFinLib/ or benchmark edit (re-verify with `verify --stale`).
 """
 
 import json
@@ -114,7 +114,7 @@ def test_module_digest_reads_guard_msgs_docstrings() -> None:
 
 
 def test_strip_comments_respects_literals() -> None:
-    from tools.verify.mathfin_index import strip_comments
+    from tools.verify.mathfinlib_index import strip_comments
 
     src = "def c := '\"' -- note\ndef s := \"x -- y /- z\" /- c /- d -/ e -/ h'\n"
     assert strip_comments(src) == "def c := '\"' \ndef s := \"x -- y /- z\"  h'\n"

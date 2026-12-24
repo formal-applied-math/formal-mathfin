@@ -489,7 +489,7 @@ threaded through. Doob-decompose `f = M + A`, transport the equality on `M`
 property), and recombine with `condExp_mono`.
 
 Concrete: BrownianMotion's `Submartingale.stoppedValue_min_ae_le_condExp_nat` = Mathlib's
-optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFin had
+optional sampling equality for the martingale part + `predictablePart` monotonicity (MathFinLib had
 its own copy, `submartingale_optional_sampling`, until 2026-12-04, when it moved to the upstream
 theorem). The decomposition is the *conceptual* picture, and the proof is exactly it.
 
@@ -513,7 +513,7 @@ single formulas.
 ## In-Lean automation: `grind` (2026-06-06 batch)
 
 Empirical trial of the core `grind` tactic (in toolchain since 4.22; we are
-on 4.30) against 17 goals extracted verbatim from MathFin proof sites. The
+on 4.30) against 17 goals extracted verbatim from MathFinLib proof sites. The
 boundary is sharp and worth internalizing.
 
 ### Where grind wins — make it the first call
@@ -583,7 +583,7 @@ Distilled from a BrownianMotion maintainer's review of our upstream PR #484
 lift — no math errors — so it reads as the repo's binding house style. Every
 item was verified compiling at the v4.31.0 pin. These map directly onto our own
 zero-slop / idiomatic-register / coherence / concept-clarity lenses; adopt them
-in MathFin proofs too, not just upstream contributions.
+in MathFinLib proofs too, not just upstream contributions.
 
 ### The golf checklist (most transferable first)
 
@@ -682,7 +682,7 @@ When a proof is developed with an external formalization or textbook as a *sourc
 carries an attribution block in its copyright header and the benchmark entry a machine-checkable
 provenance marker, so the "our design, source consulted" claim is honest and cannot drift.
 
-- **File header** (after `Authors:`), e.g. `MathFin/Insurance/SurvivalModel.lean`:
+- **File header** (after `Authors:`), e.g. `MathFinLib/Insurance/SurvivalModel.lean`:
   > The definitions and proofs here are our own, following this library's conventions … `<Source>`
   > … was consulted as a source for the classical result set, and is cited here with thanks and
   > with the author's kind permission.
@@ -719,11 +719,11 @@ increment integrates to `0`" — is Mathlib's **`condExp_bilin_of_stronglyMeasur
   `Martingale.integrable` DO exist and are fine to use by dot notation.
 
 ### Sub-namespace variant frames — and the build gate, not the daemon, catches the collision
-`MathFin.IsEMM` already exists (`FTAPDiscrete`). A second `IsEMM` under bare `namespace MathFin`
-collides. Variant frames sub-namespace: `MathFin.OnePeriod`, `MathFin.OnePeriodVector`, and now
-`MathFin.ContinuousMarket`. The isolated warm-daemon `lean-check` PASSES (it never loads the sibling
-module), so only `lake build MathFin` (the umbrella) surfaces
-`environment already contains 'MathFin.IsEMM'`. One more entry in the daemon-masks / build-verifies
+`MathFinLib.IsEMM` already exists (`FTAPDiscrete`). A second `IsEMM` under bare `namespace MathFinLib`
+collides. Variant frames sub-namespace: `MathFinLib.OnePeriod`, `MathFinLib.OnePeriodVector`, and now
+`MathFinLib.ContinuousMarket`. The isolated warm-daemon `lean-check` PASSES (it never loads the sibling
+module), so only `lake build MathFinLib` (the umbrella) surfaces
+`environment already contains 'MathFinLib.IsEMM'`. One more entry in the daemon-masks / build-verifies
 column: name collisions join `autoImplicit` and instance-path `simpa`-folds there.
 
 ### Lift the shared *vanishing* primitive, let each setting supply its own zero-integral
@@ -735,12 +735,12 @@ martingale-shaped shared lemma onto the continuous setting, which has no marting
 was the plan's first cut, and it produced an over-general core whose docstring overclaimed its
 consumers. Match the abstraction to what is actually shared.
 
-### CI runs `lake lint`, `lake build MathFin` does NOT (docBlame on struct data fields)
-A green local `lake build MathFin` can still push RED: CI (`build.yml` via `lean-action`) also runs
-`lake lint` (Batteries `runLinter` over `MathFin`), the same env-linters Mathlib uses. The common
+### CI runs `lake lint`, `lake build MathFinLib` does NOT (docBlame on struct data fields)
+A green local `lake build MathFinLib` can still push RED: CI (`build.yml` via `lean-action`) also runs
+`lake lint` (Batteries `runLinter` over `MathFinLib`), the same env-linters Mathlib uses. The common
 new-`structure` catch is **`docBlame`: every non-`Prop` DATA field needs a `/-- … -/` docstring**
 (`SimpleStrategy`'s `N`/`time`/`hold` failed; the `Prop` fields `mono`/`meas`/`bdd` and the `Prop`
-structure `IsEMM` are exempt). Run `lake build MathFin && lake lint` (daemon DOWN) before pushing —
+structure `IsEMM` are exempt). Run `lake build MathFinLib && lake lint` (daemon DOWN) before pushing —
 and REBUILD first: `runLinter` reads the olean's doc metadata, so linting after only a docstring
 edit lints the stale olean and re-reports the old failures at the old line numbers.
 
@@ -778,13 +778,13 @@ edit lints the stale olean and re-reports the old failures at the old line numbe
   build IS the check (used for the market-making `B`/`C` ODE right-hand sides).
 
 ### `axiom_audit_gen` resolves citations by declaration, not by spelling
-- Every constant declared in `MathFin/` that a snippet's proof body cites is pinned, however it is written:
-  `MathFin.foo`, `foo` under `open MathFin`, `h.foo` for a binder `h : MathFin.T …`, or a theorem a MathFin
-  file declares in `namespace ProbabilityTheory` / `MeasureTheory`. `tools/verify/mathfin_index.py` builds
+- Every constant declared in `MathFinLib/` that a snippet's proof body cites is pinned, however it is written:
+  `MathFinLib.foo`, `foo` under `open MathFinLib`, `h.foo` for a binder `h : MathFinLib.T …`, or a theorem a MathFinLib
+  file declares in `namespace ProbabilityTheory` / `MeasureTheory`. `tools/verify/mathfinlib_index.py` builds
   the declaration index and does the resolution (2026-09-25; before that the generator matched the spelling
-  `MathFin.…` and five `full` citations escaped both audit files).
+  `MathFinLib.…` and five `full` citations escaped both audit files).
 - It is textual. Dot notation on a term that is not a named binder (`(f x).foo`) is not resolved; if such
-  an identifier shares a name with a MathFin theorem, `test_benchmark_citations_resolve` fails until you
+  an identifier shares a name with a MathFinLib theorem, `test_benchmark_citations_resolve` fails until you
   cite by full name, give the binder a written type, or allowlist it with the reason.
 - Upstream (Mathlib / BrownianMotion) theorems are pinned only for `library_wrapper` entries, from the
   hand-kept `UPSTREAM_CITATIONS` in the generator. A new wrapper entry needs a row there (fully qualified
@@ -914,7 +914,7 @@ sorry`.
   `↑(min p t)`, not `min ↑p ↑t` — a coe-inward statement fails to unify downstream,
   and a co-occurring "stuck metavariable" is a *symptom* of the cast mismatch, not a
   separate problem. Fix the cast, not the instance.
-- **Name derived measures/σ-algebras** (`trimMeasure`, a predictable σ-algebra) as
+- **Name derived measures/σ-algebras** (`trimMeasureT`, a predictable σ-algebra) as
   defs; never inline `(P.trim …)` in a statement — the inlined form carries a
   σ-algebra-instance mismatch the named def avoids.
 - **State Lp-class facts in `=ᵐ`/`condExp` form, not pointwise.** For a process whose
@@ -991,7 +991,7 @@ Itô integrand by a merely `𝓕_a`-measurable `Z` is *not* predictable. Predict
 band `(0,a]`, not just `{0}`, so no a.e.-equal predictable representative exists either. The statement
 is false, not just hard. The repair multiplies by `afterFactor a Z (t,ω) = 𝟙_{a<t}·Z ω` instead, which
 *is* predictable (`Ioi a ×ˢ F` for `F ∈ 𝓕_a` is a generating predictable rectangle) and stays a total
-CLM on the whole of `Lp ℝ 2 (trimMeasure …)`. Totality matters mechanically: `DenseRange.equalizer`
+CLM on the whole of `Lp ℝ 2 (trimMeasureT …)`. Totality matters mechanically: `DenseRange.equalizer`
 equalizes on the whole space, so the operator can't be defined only on a supported-after-`a` subspace —
 the support hypothesis has to live on the *characterizing* lemma (`coeFn_smulAdapted`, which takes
 `hφ : ∀ᵐ p, p.1 ≤ a → φ p = 0` and is then invisible against the naive `Z p.2 * φ p`) rather than on
@@ -1014,7 +1014,7 @@ anywhere.
 
 ### Orthogonality to a vanishing conditional expectation, via MGF comparison
 
-`Probability/Brownian/WienerExponentialTotality.lean` (Task 4) proves an `F ∈ L²(𝓕ᴮ_T)` orthogonal to every
+`Probability/Brownian/VectorExponentialTotality.lean` proves an `F ∈ L²(𝓕ᴮ_T)` orthogonal to every
 step-Doléans exponential is `0`. Split `F = F⁺ − F⁻`, push both parts forward by
 `ν± = μ.withDensity (ENNReal.ofReal ∘ (±f))` into two *finite* measures on `ι → ℝ`. The domain where
 the complex MGF argument is licensed, `integrableExpSet`, is the whole space: `F ∈ L²` against an
@@ -1032,7 +1032,7 @@ Record the distinction that made a shared root with `ExpMartingaleQBrownian.lean
 though both files import `ComplexMGF`. That file's three internal call sites compare a genuine
 *probability* measure against `gaussianReal` on `ℝ`, using the *unprimed* `eqOn_complexMGF_of_mgf` and
 the one-dimensional `ext_of_complexMGF_eq` (a real, pre-existing triplication, since 2026-09-25 one
-private lemma, `map_eq_gaussianReal_of_mgf`). `WienerExponentialTotality`
+private lemma, `map_eq_gaussianReal_of_mgf`). `VectorExponentialTotality`
 compares two finite Jordan pieces on `ℝ^ι` and needs `charFunDual` for the vector finish; its
 `integrableExpSet = univ` comes from Cauchy–Schwarz, not a Gaussian-law transfer. The literal overlap
 between the two is one line: `interior univ = univ`, so the `EqOn` holds everywhere. A root lemma for
@@ -1065,7 +1065,8 @@ adopted it unprompted).
 
 Second: `lake lint` is a CI gate `lake build` does not run, and its `unusedArguments` check turns an
 unused hypothesis kept for signature fidelity into a build-failing error, not a warning.
-`Probability/Brownian/Ito/DoleansStepRepresentation.lean`'s `stepDoleans_sub_one_mem_range` kept `hs0 : s 0 = 0`
+A lemma of `Probability/Brownian/Ito/DoleansStepRepresentation.lean` (since replaced by
+`exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`) kept `hs0 : s 0 = 0`
 because the specified signature carried it (the hypothesis was later dropped outright — see the
 used-vs-needed entry below — but the lint lesson stands), and the daemon reported only a plain
 `linter.unusedVariables` warning, which `lake lint` then failed the build on. The repair that preserves
@@ -1076,8 +1077,8 @@ authoring time, not as noise to clear later.
 
 ### A `sorry`-typecheck verifies elaboration, not intent
 
-`Probability/Brownian/WienerExponentialTotality.lean`'s `eq_zero_of_orthogonal_stepDoleans` and
-`integral_mul_exp_linear_eq_zero` were both drafted under a `variable` block carrying
+The one-driver totality theorem `eq_zero_of_orthogonal_stepDoleans` (now the case of one driver of
+`eq_zero_of_orthogonal_prod_stepDoleans`) and a companion lemma on linear exponentials were both drafted under a `variable` block carrying
 `(hB : IsPreBrownianReal B μ)`, but neither statement's body mentioned `hB`. Lean only
 auto-includes an explicit `variable` binder a statement names, so both theorems shipped without
 it, and both were false as stated: a time-constant but random `B t ω = Z ω` is continuous,
@@ -1128,7 +1129,7 @@ The 2026-07-31 entry above (under "Statement design") already covers a hypothesi
 from the moment it's drafted — a division guard nothing downstream needs. This program produced a
 different-shaped instance of the same failure mode, worth recording rather than folding silently into
 the same bullet: a hypothesis a proof *consumes* can still be unnecessary to the *theorem*, discovered
-only after the fact. `eq_zero_of_orthogonal_stepDoleans` (`Probability/Brownian/WienerExponentialTotality.lean`)
+only after the fact. `eq_zero_of_orthogonal_stepDoleans` (now `eq_zero_of_orthogonal_prod_stepDoleans`)
 carried a centering hypothesis `hF1 : ∫ F ∂μ = 0` in its public signature, as specified. The
 orthogonality hypothesis `hFperp` already implies it at one instantiation (`h ≡ 0, N = 1`: the
 step-Doléans exponential of the zero integrand is identically `1`, independent of `B`, so `hFperp`
@@ -1159,7 +1160,7 @@ several modules, order the checks by import closure rather than by the order the
 
 ## Naming an `L²` limit, and the wrapper that hid one (2026-08-07 batch)
 
-From [#183](https://github.com/formal-applied-math/formal-mathfin/issues/183): carrying the identification
+From [#183](https://github.com/formal-applied-math/mathfinlib/issues/183): carrying the identification
 `gfx =ᵐ [the integrand]` through the localized Itô chain.
 
 ### Identify an `L²` limit by *pointwise* limits of a.e. representatives
@@ -1198,7 +1199,7 @@ same erasure applies to any time-localized construction whose statement lives on
 
 ### The forgetful wrapper is a defect generator
 
-`ito_formula_td_L2_bddDeriv_explicit` had carried the naming conjunct since it was written.
+`ito_formula_td_L2_bddDeriv` had carried the naming conjunct since it was written.
 `ito_formula_td_L2_bddDeriv` was a wrapper whose only job was to drop it, kept for "consumers that only
 need the integrated identity". Every consumer then used the short name, the conjunct was never
 propagated, and #183 is the result: a four-theorem chain of bare existentials sitting directly on top
@@ -1245,7 +1246,7 @@ adding any general-looking `have` or lemma, grep for its *conclusion* — not it
 exist yet:
 
 ```bash
-grep -rn "z.1 ∈ Set.Ioc 0 T" MathFin --include='*.lean'
+grep -rn "z.1 ∈ Set.Ioc 0 T" MathFinLib --include='*.lean'
 ```
 
 The previous values review's headline was the same failure in a different shape (three general lemmas
@@ -1335,12 +1336,12 @@ occurrence of the pattern`):
 
 ### Instance search does not unfold a `def` either
 
-`bracketMeasure T hBmeas φ` is `sqWeight (trimMeasure …) ⇑φ` by `rfl`, and an
+`bracketMeasure T hBmeas φ` is `sqWeight (trimMeasureT …) ⇑φ` by `rfl`, and an
 `IsFiniteMeasure (sqWeight …)` instance is *not* found for the `bracketMeasure` form. Supply it with a
 local `haveI` at the one call site rather than duplicating the instance. Relatedly, pin the σ-algebra
 by giving the `def` an explicit return type: `sqWeight` applied to a trimmed measure will otherwise
 resolve its `MeasurableSpace` by instance search to `Prod.instMeasurableSpace` and mismatch — the same
-trap `trimMeasure`'s own docstring warns about.
+trap `trimMeasureT`'s own docstring warns about.
 
 ### De-privatising is a free audit
 
@@ -1413,11 +1414,11 @@ three `rw [rectTerm]` sites that needed `elemIntegrand` added to the unfolding.
 Waiting for the shared Lean slot, I armed
 
 ```bash
-until ! docker ps --format '{{.Names}}' | grep -q '^docker-lean-repl-1$'; do sleep 20; done
+until ! docker ps --format '{{.Names}}' | grep -q '^mathfinlib-lean-repl-1$'; do sleep 20; done
 ```
 
 It fired, correctly: the daemon container was gone. The slot was **not** free. The other session
-had taken the daemon down in order to run its authoritative `lake build MathFin` in a one-shot
+had taken the daemon down in order to run its authoritative `lake build MathFinLib` in a one-shot
 `verify` container — a differently-named container running a differently-named process, holding
 the same 4-5 GB. Acting on that signal would have put two Mathlib-loaded Lean processes on a
 10 GB box, which is every OOM this repo has ever had.
@@ -1427,7 +1428,7 @@ coincide right up until the moment they matter — the handoff. The condition to
 property, not the artifact that usually carries it:
 
 ```bash
-until [ -z "$(docker ps --format '{{.Image}}' | grep -i mathfin-verify)" ] \
+until [ -z "$(docker ps --format '{{.Image}}' | grep -i mathfinlib-verify)" ] \
    && [ -z "$(ps -eo comm | grep -x lake)" ]; do sleep 20; done
 ```
 
@@ -1511,14 +1512,14 @@ regression: a `daemon error:` prefix means the REPL died, not that the theorem b
 
 ## The contracts tower — Lean authoring and environment traps (2026-08-17 batch)
 
-Five patterns from building `MathFin/Contracts/` (the reified `Payoff`/`Contract` tower and its
+Five patterns from building `MathFinLib/Contracts/` (the reified `Payoff`/`Contract` tower and its
 reduction to Black–Scholes closed forms). The first two are ordinary Lean-authoring habit; the
 last three are environment traps this box produced, and are worth more precisely because they
 cost real wall-clock time and none of them announced themselves as errors.
 
 ### Statement-first probing is the Lean substitute for a failing test
 
-`sorry` is banned in `MathFin/`, so there is no failing-test analogue of red-green-refactor —
+`sorry` is banned in `MathFinLib/`, so there is no failing-test analogue of red-green-refactor —
 except there is: write the theorem *statement* with a `sorry` body in a scratch file, `lean-check`
 it, and read **zero errors at the expected `sorry_count`** as the passing RED signal (an elaborating
 statement with an admittedly-missing proof), exactly the way a failing assertion is the passing
@@ -1574,7 +1575,7 @@ existing statement exactly, or the reduction lemma is wrong.
 
 `docker_lake_build_cache` is mounted at `/app/.lake` for **both** `verify` and `lean-repl`
 (`Dockerfile.verify:33-38` is what bakes the oleans into the image in the first place: `COPY
-MathFin/` then `lake exe cache get && lake build`). Docker only populates a named volume from the
+MathFinLib/` then `lake exe cache get && lake build`). Docker only populates a named volume from the
 image on the volume's *first* creation — an existing volume from a previous image hides whatever
 the newly-pulled image baked. A pull that "did nothing" is not evidence the image is unchanged; it
 is evidence the volume predates it.
@@ -1591,9 +1592,9 @@ Two preconditions, both easy to get wrong silently:
 
 * the image must be built from the **exact commit** being rebased onto — check the
   `publish-verify-image` workflow run's `headSha`, not the image's OCI labels, which carry only the
-  Ubuntu base version and say nothing about the Lean/Mathlib/MathFin content baked in;
+  Ubuntu base version and say nothing about the Lean/Mathlib/MathFinLib content baked in;
 * the branch must not modify any file the image's Dockerfile layer baked (`lakefile.lean`,
-  `lean-toolchain`, `lake-manifest.json`, `MathFin.lean`, anything under `MathFin/` at that commit).
+  `lean-toolchain`, `lake-manifest.json`, `MathFinLib.lean`, anything under `MathFinLib/` at that commit).
 
 If either fails, the volume-drop buys nothing and Lake falls back to the ordinary rebuild it would
 have paid anyway — the downside of trying is bounded at zero, which is why it is always worth
@@ -1648,7 +1649,7 @@ refinement for free, and the density argument that built `T` never has to be re-
 
 ### Tonelli through a trim: keep each a.e. argument on its native side
 
-`trimMeasure` is `(ρ ⊗ μ).trim` onto the predictable σ-algebra, and its `Lp` classes carry an
+`trimMeasureT` is `(ρ ⊗ μ).trim` onto the predictable σ-algebra, and its `Lp` classes carry an
 honest `StronglyMeasurable[predictable]` representative (`Lp.stronglyMeasurable`), so
 `integral_trim` crosses to the product measure for free and `integral_prod` +
 `integral_integral_swap` finish. That much is mechanical; the trap is ω-**sections**.
@@ -1703,11 +1704,11 @@ around 4.3 GB before it elaborates anything. Checking a 600-line measure-theory 
 walks it into the cap: the symptom is not an error but a check that takes 10+ minutes at 40 % CPU
 and then "Lean REPL died … respawning" in the logs, after which the backend silently retries on a
 fresh REPL — paying the ~5 min olean load again, invisibly, so the *client* just sees one very slow
-check. `docker stats --no-stream docker-lean-repl-1` separates "still elaborating" from "thrashing
+check. `docker stats --no-stream mathfinlib-lean-repl-1` separates "still elaborating" from "thrashing
 at the cap" in one second; above ~5.5 GiB the next check is better spent after a restart.
 
 **And measure the alternative before assuming the daemon wins.** Same file, same session:
-10+ minutes in the memory-bound daemon, **15 seconds** under `lake build MathFin` in a fresh
+10+ minutes in the memory-bound daemon, **15 seconds** under `lake build MathFinLib` in a fresh
 `verify` container with the daemon down — the Lake replay of ~9000 unchanged modules costs a few
 minutes and the changed leaf then elaborates unencumbered. The daemon's advantage is real but it is
 *per-iteration latency on a warm, un-thrashed REPL*; once the REPL is near its cap, the canonical
@@ -1907,11 +1908,11 @@ compare the `deriv`s: functions equal near `k` have equal `deriv` at `k`
 ### `rw` matches up to instances, not definitions
 
 `rw [Real.norm_of_nonneg (mul_nonneg hw (mul_nonneg (Real.exp_pos _).le (Phi_nonneg _)))]` does not
-rewrite `‖w * bsCashDigital x r σ S T‖`: the lemma's left side mentions the unfolded
+rewrite `‖w * bsCashDigitalFormula x r σ S T‖`: the lemma's left side mentions the unfolded
 `rexp (-(r * T)) * Phi (…)`, and `rw` unifies at instance transparency, so it never unfolds
-`bsCashDigital`. Term elaboration (`exact`, a `have` with a type) unfolds definitions, `rw` does
+`bsCashDigitalFormula`. Term elaboration (`exact`, a `have` with a type) unfolds definitions, `rw` does
 not. Give the side condition the folded type first:
-`have h0 : 0 ≤ w * bsCashDigital x r σ S T := mul_nonneg hw (mul_nonneg (Real.exp_pos _).le
+`have h0 : 0 ≤ w * bsCashDigitalFormula x r σ S T := mul_nonneg hw (mul_nonneg (Real.exp_pos _).le
 (Phi_nonneg _))`, then `rw [Real.norm_of_nonneg h0]` (`hasDerivAt_mertonCallFormula_strike`).
 
 ### A kink from the one-sided slopes
@@ -1929,10 +1930,10 @@ forces `μ{X = K} = 0`.
 ### Build a series on the named summand
 
 When a series mixes a quantity the library already names, sum the name, not its formula.
-`mertonDigitalFormula` is `∑ₙ wₙ · bsCashDigital K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsCallFormula` makes the call
+`mertonDigitalFormula` is `∑ₙ wₙ · bsCashDigitalFormula K r σₙ Sₙ T`, as `mertonCallTerm_eq_bsCallFormula` makes the call
 series a mixture of `bsCallFormula`. Term by term, the strike derivative of the call series is then
 `hasDerivAt_bsCallFormula_K` up to defeq, and that of the digital series is the named Greek
-`hasDerivAt_bsCashDigital_K`. The first draft inlined `e^{−rT}Φ(d₂)` and had to reach the digital's
+`hasDerivAt_bsCashDigitalFormula_K`. The first draft inlined `e^{−rT}Φ(d₂)` and had to reach the digital's
 derivative by transporting `breedenLitzenberger` back through `deriv`.
 
 ### Three elaboration details at the pin

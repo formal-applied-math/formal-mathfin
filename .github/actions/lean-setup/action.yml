@@ -1,0 +1,39 @@
+name: Lean setup
+description: elan, Mathlib's own cache, and the modules the library has already compiled
+
+# Mathlib comes from its own cache. The cache here holds only what this project compiles:
+# MathFinLib, BrownianMotion and LeanArchitect. Lake compares the recorded inputs of every
+# restored module with the checkout and rebuilds the ones that differ.
+#
+# Run it after the checkout. A job that builds saves the result with
+# `./.github/actions/library-cache-save`.
+#
+# Pull requests restore and never save. What they restore was compiled from main, so no commit of
+# a pull request can leave compiled files behind for the job that judges the next one.
+
+runs:
+  using: composite
+  steps:
+    - name: Install elan
+      shell: bash
+      run: |
+        curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          | sh -s -- -y --default-toolchain none
+        echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+    # The Mathlib cache download flakes ("download failed", "Broken pipe") often enough that one
+    # bad mirror read used to fail the job. `lake exe cache get` only fetches what is missing, so
+    # retrying it is cheap. It also clones the dependencies, so it runs before the restore below
+    # puts compiled files inside their folders.
+    - name: Mathlib cache (retried)
+      shell: bash
+      run: |
+        for i in 1 2 3 4; do
+          lake exe cache get && exit 0
+          echo "cache get failed (attempt $i), retrying in $((i * 20)) s"
+          sleep $((i * 20))
+        done
+        exit 1
+
+    - name: Restore the compiled library
+      uses: ./.github/actions/library-cache-restore

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_015.Challenge",
+  "solution_module": "Catedra.MF_OP_015.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.sabr_rightTail_correction"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
