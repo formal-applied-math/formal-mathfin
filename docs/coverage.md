@@ -505,6 +505,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Rho from the payoff (2026-12-25)
+
+One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
+([`PathwiseRho.lean`](../MathFinLib/Models/BlackScholes/PathwiseRho.lean)). For a payoff `f` that is
+Lipschitz in the terminal price, and positive spot, volatility and maturity, the discounted expected
+payoff has rate derivative `e^{−rτ} τ E[f'(S_T) S_T − f(S_T)]`
+(`hasDerivAt_discounted_integral_bsTerminal_r`). The payoff need not be differentiable: it is so at
+almost every terminal price (`ae_differentiableAt_bsTerminal`), and the difference quotients have an
+integrable bound. For the call the formula has the value `K τ e^{−rτ} Φ(d₂)` of the closed form
+(`pathwiseRho_call`).
+
+In [`PayoffFlow.lean`](../MathFinLib/Models/BlackScholes/PayoffFlow.lean) one lemma,
+`sum_mul_price_nonneg_of_payoff`, takes a linear inequality between payoffs to the same inequality
+between prices. The monotone, antitone and convex cases follow from it, and the six call and put
+theorems in the spot and the strike are their instances, with unchanged statements.
+
+Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
+Lipschitz, such as digitals.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
