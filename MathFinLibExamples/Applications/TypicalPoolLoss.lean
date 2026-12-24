@@ -16,7 +16,7 @@ one-factor Gaussian model. The lender provisions the expected default rate `π` 
 compares with the default rate seen in a typical year.
 
 For `π < 1/2` and `ρ < 1/2` the most likely default rate is below the median, and the median is
-below `π`. So most years look better than the provision, and the provision pays for a few bad ones.
+below `π`. So the default rate is below the provision in at least half of the years.
 With `π = Φ(−1.4)`, about 8.1%, and `ρ = 0.36`, the median is `Φ(−1.75)`, about 4.0%, and the most
 likely default rate is `Φ(−4)`, about 0.003%.
 
