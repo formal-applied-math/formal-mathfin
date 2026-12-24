@@ -53,6 +53,7 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 open MeasureTheory ProbabilityTheory
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto.CommonIto (itoDriftND)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal
 
