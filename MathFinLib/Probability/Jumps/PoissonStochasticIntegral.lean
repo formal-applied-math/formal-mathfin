@@ -259,18 +259,20 @@ theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
     (isIntegralOperator_stochInt
       (exists_isIntegralOperator_compensatedProcess h𝓕 hA hν)).iff_of_sub_zero.2
         ((ae_counting_sub_eq hA hν).mono fun ω hω t ↦ by rw [hω, hω])
-  filter_upwards [hI.ae_eq_stieltjes hV hH hb, hb.ae_isPathBounded, ae_mem_finiteJumps hA hν]
-    with ω h1 h2 hω t
+  have hν' (t : ℝ≥0) : referenceIntensity ν (Ioc (0 : ℝ) t ×ˢ A)
+      = ENNReal.ofReal ((ν A).toReal * t) := by
+    rw [← ENNReal.ofReal_toReal (referenceIntensity_box_ne_top (s := 0) (t := t) hν),
+      referenceIntensity_box_toReal le_rfl t.coe_nonneg, sub_zero, mul_comm]
+  filter_upwards [hI.ae_eq_stieltjes hV hH hb, hb.ae_isPathBounded,
+    ae_mem_finiteJumps (N := N) hA hν] with ω h1 h2 hω t
   have hHω : StronglyMeasurable fun s ↦ H (s, ω) :=
     (hH.mono 𝓕.predictable_le_prod).comp_measurable measurable_prodMk_right
+  have hN (t : ℝ≥0) : N.N ω (Ioc (0 : ℝ) t ×ˢ A) = ENNReal.ofReal (N.counting A t ω) := by
+    rw [counting_eq hω, ENNReal.ofReal_toReal (count_ne_top hω t)]
   rw [h1 t, hV.integral_eq_sub hC (h0.const_smul hc) (fun _ ↦ rfl) hH h2 t,
-    hC.pathIntegral_eq_setIntegral_box (m := N.N ω) hA (fun t ↦ ?_) hHω,
-    (h0.const_smul hc).pathIntegral_eq_setIntegral_box (m := referenceIntensity ν) hA
-      (fun t ↦ ?_) hHω, setIntegral_referenceIntensity fun s ↦ H (s, ω)]
-  · rw [counting_eq hω, ENNReal.ofReal_toReal (count_ne_top hω t)]
-  · rw [← ENNReal.ofReal_toReal (referenceIntensity_box_ne_top (s := 0) (t := t) hν),
-      referenceIntensity_box_toReal le_rfl t.coe_nonneg, sub_zero, mul_comm]
-    rfl
+    hC.pathIntegral_eq_setIntegral_box hA hN hHω,
+    (h0.const_smul hc).pathIntegral_eq_setIntegral_box hA hν' hHω,
+    setIntegral_referenceIntensity fun s ↦ H (s, ω)]
 
 /-! ### The `L²` integral -/
 
