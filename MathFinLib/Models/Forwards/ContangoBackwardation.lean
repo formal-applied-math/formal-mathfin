@@ -332,8 +332,8 @@ theorem expectedSpot_lt_fxForward_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
 /-- **Positive systematic risk: the forward is below the expected spot** (Hull eq. 5.20's
 `r < k` case): an asset whose expected return `k` exceeds the financing rate — the
 stock-index case of Hull's table — has its expected terminal spot above the no-income
-forward; this is normal backwardation under the physical measure, the statement
-`ContangoBackwardation`'s forward-versus-spot facts do not make. -/
+forward; this is normal backwardation when `μ` is the physical measure. The backwardation of
+`fxForward_backwardation_iff` compares the forward with today's spot instead. -/
 theorem fxForward_lt_expectedSpot_iff {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {μ : Measure Ω} {S₀ k r T : ℝ} {S_T : Ω → ℝ}
     (hS₀ : 0 < S₀) (hT : 0 < T) (h : ExpectedReturnHyp μ S₀ k T S_T) :

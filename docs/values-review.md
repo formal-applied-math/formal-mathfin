@@ -151,7 +151,7 @@ This review covers one entry, `mf-cost-of-carry-remainders`, and the eight theor
 - **First principles.** The consumption-asset bound assumes only that holding the commodity to
   delivery is worth at most the spot. Changing any one of its hypotheses breaks the proof.
 - **Library coherence.** The two bounds repeated the step that a zero-value forward has strike
-  `S₀/DF`. They now use `forward_price_from_no_arbitrage` and `storageForward_from_no_arbitrage`.
+  `PV(S_T)/DF`. They now use `forward_price_from_no_arbitrage` and `storageForward_from_no_arbitrage`.
 - **Junk values.** For `S₀ ≠ 0` the hypothesis `E[S_T] = S₀e^{kT}` makes the integral nonzero, so
   the terminal spot is integrable. The three case theorems assume `0 < S₀`.
 - **Mathematical quality.** These are elementary companions of the forward formula. The bound is the

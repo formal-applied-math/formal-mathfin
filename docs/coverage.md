@@ -4065,11 +4065,16 @@ entry to the corpus.
   (`fxForward_basis_tendsto_zero`). Pure `Real.exp` monotonicity; no new definitions, and
   nothing probabilistic. Hull's cost of carry is read as the financing rate alone (zero
   storage cost), and ch. 18's normal/inverted terminology, stated there for futures
-  prices, is applied to this forward curve; neither identification is a proved claim. Not proved: normal backwardation (futures below the expected spot
-  under the physical measure) — a different statement about a different object; and the
-  second-maturity basis-risk decomposition of hedging, which needs a contract object the
-  library does not have. Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23 and 26
-  of the respective chapter files), Kaldor (1939), Working (1949).
+  prices, is applied to this forward curve; neither identification is a proved claim. Two companion
+  statements are not part of this entry and are proved in `mf-cost-of-carry-remainders`, from the
+  same module. Normal backwardation (the forward below the expected spot) is
+  `fxForward_lt_expectedSpot_iff`: with `E[S_T] = S₀e^{kT}` as a hypothesis, the no-income forward
+  is below `E[S_T]` iff `r < k`. The hedge closed out before
+  maturity is `hedgeNetReceived_eq_lockedIn_add_basis` and `hedgeNetPaid_eq_lockedIn_add_basis`:
+  the net amount is the locked-in forward plus the basis at the remaining maturity, an algebraic
+  identity on the same asset. Not proved: either statement for futures prices, and any law for
+  that basis (basis risk). Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23
+  and 26 of the respective chapter files), Kaldor (1939), Working (1949).
 
 ### American put early-exercise premium, strict (2026-11-24)
 
