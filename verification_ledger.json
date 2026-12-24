@@ -1109,13 +1109,6 @@
       "input_hash": "8405d9c9527797a0c1efc4deb814586001d9b55b30d8fda377ee9668e549a62a",
       "verified_at_commit": "cd50e0e"
     },
-    "mf-bachelier-pricing-measure-unique-l2": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-12-24",
-      "elapsed_s": 1.9,
-      "input_hash": "5a1cecea7707cc6890e8323b828c41a0beb13af9d23cfcaa0025d2f2a1418c46",
-      "verified_at_commit": "cd50e0e"
-    },
     "mf-bachelier-spread-call": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-23",
@@ -1569,13 +1562,6 @@
       "date": "2026-12-24",
       "elapsed_s": 2.5,
       "input_hash": "b6a7527480338b4cd7bd011fc891f48c358c7c608bae58729be311b1cf5f1662",
-      "verified_at_commit": "cd50e0e"
-    },
-    "mf-black-scholes-pricing-measure-unique-l2": {
-      "benchmark_file": "black_scholes.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.5,
-      "input_hash": "735739da30e6609fab2c6835bcc3cf50c513c8518c4d48ea707bcc5701b770ed",
       "verified_at_commit": "cd50e0e"
     },
     "mf-black76-delta": {

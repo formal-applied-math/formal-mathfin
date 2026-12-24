@@ -473,7 +473,8 @@ definitions of its own any more.
 | `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
 | `sde-picard-existence-uniqueness`, `sc-sde-existence-any-horizon`, `sc-sde-strong-solution-any-horizon`, `mf-sde-picard-pathwise` | `sc-thm-8.2.5`, which is now existence and uniqueness; for several coordinates, `sc-sde-lipschitz-filtered-exists-unique`. |
 | `sc-feynman-kac-brownian-family` | `sc-discounted-pricing-equation-martingale`, for an Itô process, and `sc-feynman-kac-sde-solution`, for the solution of an equation. |
-| `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |
+| `mf-black-scholes-pricing-measure-unique-bounded`, `mf-black-scholes-pricing-measure-unique-l2` | `mf-black-scholes-pricing-measure-unique`, with no condition on the density. |
+| `mf-bachelier-pricing-measure-unique-l2` | `mf-bachelier-pricing-measure-unique`, with no condition on the density. |
 | `mf-bs-path-solves-sde` | `mf-bs-path-strong-solution`, which is existence and uniqueness. |
 | `mf-bs-self-financing-hedge`, `mf-bs-settled-call-self-financing` | `mf-bs-delta-hedge-self-financing-strategy`, now up to and including the expiry. |
 

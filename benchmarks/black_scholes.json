@@ -299,34 +299,6 @@
       }
     },
     {
-      "id": "mf-bachelier-pricing-measure-unique-l2",
-      "name": "A Bachelier Pricing Measure with a Square-Integrable Density Is the Reference Measure up to T and Prices the Call at the Bachelier Formula",
-      "description": "In the Bachelier market of a pre-Brownian motion W with continuous paths under a probability measure mu (Bachelier.market: the filtration W generates, the asset S_0 + sigma W_t with sigma > 0, the numeraire 1), every pricing measure Q up to T of the form Q = D.mu with D >= 0 square-integrable under mu agrees with mu on the information up to T, and so prices the European call (strike K > 0, maturity T > 0) at the Bachelier formula (S_0 - K) Phi(d) + sigma sqrt(T) phi(d), d = (S_0 - K)/(sigma sqrt(T)). The statement for every pricing measure, without the density assumption, is mf-bachelier-pricing-measure-unique.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.Bachelier.Completeness\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\nopen MathFinLib MathFinLib.Contracts\n\n/-- A pricing measure of the Bachelier market whose density with respect to the reference measure\nis nonnegative and square-integrable agrees with the reference measure up to `T`, and prices the\nEuropean call at the Bachelier formula. -/\ntheorem bachelier_pricing_measure_l2_density {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)\n    {S₀ K σ : ℝ} {T : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < (T : ℝ)) {Q : Measure Ω}\n    (hQ : (Bachelier.market μ hWmeas S₀ σ).IsPricingMeasure T Q) (D : Lp ℝ 2 μ)\n    (hD : ∀ᵐ ω ∂μ, 0 ≤ D ω) (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω)) :\n    Q.trim ((Bachelier.market μ hWmeas S₀ σ).𝓕.le T)\n        = μ.trim ((Bachelier.market μ hWmeas S₀ σ).𝓕.le T) ∧\n      (Bachelier.market μ hWmeas S₀ σ).price Q (europeanCall K T)\n        = (S₀ - K) * Phi (bachelierD S₀ K σ T) +\n          σ * Real.sqrt T * gaussianPDFReal 0 1 (bachelierD S₀ K σ T) :=\n  ⟨Bachelier.trim_eq_of_isPricingMeasure hW hWmeas hWcont hσ.ne' hQ,\n    Bachelier.price_europeanCall_of_isPricingMeasure hW hWmeas hWcont hK hσ hT hQ⟩\n"
-      },
-      "metadata": {
-        "reference": "Bachelier (1900); Shreve, Stochastic Calculus for Finance II, sec. 5.4; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, 3.4",
-        "citations": [
-          {
-            "key": "Bachelier1900"
-          },
-          {
-            "key": "ShreveSCFII",
-            "locator": "sec. 5.4"
-          },
-          {
-            "key": "KaratzasShreve1991",
-            "locator": "3.4"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. It is the special case of trim_eq_of_isPricingMeasure and price_europeanCall_of_isPricingMeasure in MathFinLib/Models/Bachelier/Completeness.lean, which need no density: the asset S_0 + sigma W is a mu-martingale whose increment over [0, T] is the Ito integral of the constant sigma (itoIntegralCLMT_const_one), which never vanishes, so an equivalent version of Q agrees with mu on F_T (trim_eq_of_martingales_of_orthogonal_eq_zero in MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean); the call payoff is F_T-measurable, so its Q-price is the Bachelier formula. SCOPE: zero interest, no drift; the density hypothesis of the statement is not used by the proof. The Brownian motion has continuous paths. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-bachelier-market-superreplication",
       "name": "The Superreplication Price of the European Call in the Bachelier Market Is the Bachelier Formula",
       "description": "In the Bachelier market of a Brownian motion W with continuous paths under mu, with K, sigma, T > 0, the superreplication price of the call payoff max(S_0 + sigma W_T - K, 0), that is the least initial wealth x for which some Ito-integrable predictable strategy phi in the driver W has x + int_0^T phi dW dominating the payoff almost surely, is (S_0 - K) Phi(d) + sigma sqrt(T) phi(d), d = (S_0 - K)/(sigma sqrt(T)). The strategy class integrates against the driver W, not against the asset S_0 + sigma W; the theorem is Market.superReplicationPrice_eq_price at the reference measure.",
@@ -2798,38 +2770,6 @@
       }
     },
     {
-      "id": "mf-black-scholes-pricing-measure-unique-l2",
-      "name": "A Black-Scholes Pricing Measure with a Square-Integrable Density Prices the European Call at the Black-Scholes Formula",
-      "domain": "mathematical_finance",
-      "description": "In the Black-Scholes market of a pre-Brownian motion W with continuous paths under a probability measure mu (BlackScholes.market: spot S_0 > 0, physical drift m, rate r, volatility sigma > 0, the filtration W generates), let Q* be the Girsanov measure of the market price of risk (m - r)/sigma at a horizon H >= T. Every pricing measure Q up to T of the form Q = D.Q* with D >= 0 a square-integrable density under Q* prices the European call (strike K > 0, maturity T > 0) at S_0 Phi(d1) - K e^(-rT) Phi(d2): Q agrees with Q* on the information up to T. A pricing measure whose density is only in L^2 of the physical measure, or is not square-integrable under Q*, is not covered.",
-      "metadata": {
-        "reference": "Black and Scholes (1973); Shreve, Stochastic Calculus for Finance II, sec. 5.4; Saporito, Stochastic Processes, Thm 9.1.8; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, 3.4",
-        "citations": [
-          {
-            "key": "BlackScholes1973"
-          },
-          {
-            "key": "ShreveSCFII",
-            "locator": "sec. 5.4"
-          },
-          {
-            "key": "Saporito",
-            "locator": "Thm 9.1.8"
-          },
-          {
-            "key": "KaratzasShreve1991",
-            "locator": "3.4"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. It is the special case of price_europeanCall_of_isPricingMeasure in MathFinLib/Models/BlackScholes/Completeness.lean, which needs no density: under Q* the process W_u + theta min(u, H) is a pre-Brownian motion for the filtration of W and the deflated asset is a version of S_0 plus the Ito integral of sigma times it, which never vanishes, so an equivalent version of Q agrees with Q* on F_T (trim_eq_of_martingale_of_pricePath in MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean); the call's discounted payoff is F_T-measurable. SCOPE: the density hypothesis of the statement is not used by the proof; an arbitrary pricing measure is mf-black-scholes-pricing-measure-unique. The Brownian motion has continuous paths, S_0, K, sigma, T > 0, T <= H. Axioms-clean."
-      },
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\nopen scoped NNReal ENNReal\n\n/-- A pricing measure of the Black-Scholes market whose density with respect to the Girsanov\nmeasure of the market price of risk is nonnegative and square-integrable under it prices the\nEuropean call at the Black-Scholes formula. -/\ntheorem black_scholes_pricing_measure_l2_density {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)\n    {S₀ K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ)\n    (hT : 0 < (T : ℝ)) {Q : Measure Ω}\n    (hQ : (market μ hWmeas S₀ m r σ).IsPricingMeasure T Q)\n    (D : Lp ℝ 2 (constGirsanovMeasure hW hWmeas ((m - r) / σ) H))\n    (hD : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H), 0 ≤ D ω)\n    (hQD : Q = (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).withDensity\n      fun ω ↦ ENNReal.ofReal (D ω)) :\n    (market μ hWmeas S₀ m r σ).price Q (europeanCall K T)\n      = S₀ * Phi (bsd1 S₀ K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S₀ K r σ T) := by\n  rw [price_europeanCall_of_isPricingMeasure hW hWmeas hWcont hS₀ hK hσ hT hQ, bsCallFormula,\n    neg_mul]\n"
-      }
-    },
-    {
       "id": "mf-time-dependent-vol-market-pricing-measure",
       "name": "The Girsanov Measure Is a Pricing Measure of the Black-Scholes Market with a Deterministic Volatility Clock and Prices the European Call at the Black-Scholes Formula of the Total Variance",
       "domain": "mathematical_finance",
@@ -3360,10 +3300,10 @@
     {
       "id": "mf-black-scholes-pricing-measure-unique",
       "name": "Black–Scholes uniqueness for every pricing measure",
-      "description": "In the Black–Scholes market with continuous Brownian paths, positive spot and positive volatility, every pricing measure agrees on terminal events with the Girsanov measure taken at any later or equal horizon. No density hypothesis is required.",
+      "description": "In the Black–Scholes market with continuous Brownian paths, positive spot and positive volatility, every pricing measure agrees on terminal events with the Girsanov measure taken at any later or equal horizon, and prices a positive-strike call expiring at positive time at the Black–Scholes formula. No density hypothesis is required.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Market Set\nopen MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFinLib.Contracts.BlackScholes\n\n/-- The restriction to terminal information is essential. -/\ntheorem black_scholes_pricing_measure_unique\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS : 0 < S_0) (hσ : 0 < σ)\n    {Q : Measure Ω} (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :\n    Q.trim ((natFiltration hWmeas).le T) =\n      (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim ((natFiltration hWmeas).le T) :=\n  trim_eq_of_isPricingMeasure hW hWmeas hWcont hS hσ hTH hQ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.Completeness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Market Set\nopen MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}\n    {μ : Measure Ω} [IsProbabilityMeasure μ]\n\nopen MathFinLib.Contracts.BlackScholes\n\n/-- The restriction to terminal information is essential. -/\ntheorem black_scholes_pricing_measure_unique\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S_0 K m r σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H) (hS : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)\n    (hT : 0 < (T : ℝ)) {Q : Measure Ω}\n    (hQ : (market μ hWmeas S_0 m r σ).IsPricingMeasure T Q) :\n    Q.trim ((natFiltration hWmeas).le T) =\n      (constGirsanovMeasure hW hWmeas ((m - r) / σ) H).trim ((natFiltration hWmeas).le T) ∧\n    (market μ hWmeas S_0 m r σ).price Q (europeanCall K T) =\n      S_0 * Phi (bsd1 S_0 K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S_0 K r σ T) :=\n  ⟨trim_eq_of_isPricingMeasure hW hWmeas hWcont hS hσ hTH hQ, by\n    rw [price_europeanCall_of_isPricingMeasure hW hWmeas hWcont hS hK hσ hT hQ, bsCallFormula,\n      neg_mul]⟩\n"
       },
       "metadata": {
         "reference": "F. Black and M. Scholes (1973). S. E. Shreve, Stochastic Calculus for Finance II, Section 5.4. J. M. Harrison and S. R. Pliska (1981).",
