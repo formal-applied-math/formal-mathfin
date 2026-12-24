@@ -7299,10 +7299,10 @@
     },
     "mf-one-factor-heterogeneous-thresholds": {
       "benchmark_file": "credit.json",
-      "date": "2026-12-23",
-      "elapsed_s": 2.6,
-      "input_hash": "8389c1153c7f674c595f462e96dae13f554f85e870c2cd041bc5a94446a480d4",
-      "verified_at_commit": "d3bdacc"
+      "date": "2026-12-24",
+      "elapsed_s": 2.0,
+      "input_hash": "e0d7ae24ce7a8a7c0856ab203885dc90783e03924f08b9389187d22a46c7b79f",
+      "verified_at_commit": "1cf816336"
     },
     "mf-one-factor-is-merton": {
       "benchmark_file": "credit.json",
