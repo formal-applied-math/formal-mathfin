@@ -106,7 +106,7 @@ theorem ZTpred_ae_eq_contDoleansExp :
       =ᵐ[μ] contDoleansExp (itoIntCont hB hBmeas hadap hcont hbdd T) θ T :=
   ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas _ hbdd
 
-omit [IsProbabilityMeasure μ] in
+omit mΩ [IsProbabilityMeasure μ] in
 /-- Up to the horizon `T`, where the drift of `BthetaPred` has not stopped, it is `BthetaCont`. -/
 theorem BthetaPred_eq_BthetaCont {u : ℝ≥0} (hu : u ≤ T) :
     BthetaPred B θ T u = BthetaCont B θ u := by

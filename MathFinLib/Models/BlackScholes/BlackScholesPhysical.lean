@@ -123,6 +123,7 @@ theorem isPreBrownianReal_constBtheta (θ : ℝ) (H : ℝ≥0) :
     IsPreBrownianReal (constBtheta W θ H) (constGirsanovMeasure hW hWmeas θ H) :=
   (isFilteredPreBrownian_constBtheta hW hWmeas θ H).toIsPreBrownianReal
 
+omit [IsProbabilityMeasure μ] in
 /-- **The drift of a constant integrand is `θu`** up to the horizon:
 `B^θ_u = W_u + θu` for `u ≤ H`. -/
 theorem constBtheta_drift_ae (θ : ℝ) (H : ℝ≥0) {u : ℝ≥0} (hu : u ≤ H) :

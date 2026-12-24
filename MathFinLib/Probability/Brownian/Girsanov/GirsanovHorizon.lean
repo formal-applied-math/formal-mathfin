@@ -108,6 +108,7 @@ lemma integral_exp_increment (hBr : IsPreBrownianReal B μ) {s t : ℝ≥0} (hst
   rw [h2, integral_const_mul, h1, ← Real.exp_add]
   simp
 
+omit [IsProbabilityMeasure μ] in
 include hB in
 /-- **The exponential martingale step past the horizon.** Let `Z ≥ 0` be a.e. `𝓕_T`-measurable and
 `B^θ_t = B_t + ∫₀^{t∧T} θ ds` with `θ` predictable. For `T ≤ s ≤ t` and `A ∈ 𝓕_s`, the integrals of

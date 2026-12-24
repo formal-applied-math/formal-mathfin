@@ -210,7 +210,7 @@ theorem wienerIntegralLp_eq_itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : �
       (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap).toLinearMap ∘ₗ stepAssembly T)
     fun i a ↦ ?_)
   simp only [LinearMap.comp_apply, stepAssembly, Finsupp.linearCombination_single,
-    ContinuousLinearMap.coe_coe, map_smul, ContinuousLinearMap.comp_apply, key]
+    ContinuousLinearMap.coe_coe, map_smul, key]
   rfl
 
 end WienerIntegralIto
