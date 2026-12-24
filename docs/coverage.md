@@ -504,13 +504,26 @@ zero systematic risk). `hedgeNetReceived_eq_lockedIn_add_basis` and
 `hedgeNetPaid_eq_lockedIn_add_basis` are Hull ch. 3's hedge decomposition: a short hedger's
 net receipt and a long hedger's net payment equal the locked-in forward plus the basis
 `fxForwardBasis S r δ τ = S − F(τ)` at the remaining maturity, over the second-maturity object
-`fxForward S_t r δ (T−t)`. Corpus counts: 1493 → 1494 entries (1454 → 1455 full). Not proved:
+`fxForward S_t r δ (T−t)`. Corpus counts: 1495 → 1496 entries (1456 → 1457 full). Not proved:
 the derivation of the expected return `k` from a model (it enters as the hypothesis
 `E[S_T] = S₀e^{kT}`), the futures–forward convexity adjustment, and Hull eq. 5.20's exponential
 printed form itself — the identity is derived from the hypothesis by algebra, and the slide's
 case table is the source-checked form, the eq. 5.11–5.12 relation signs being equation images
 in the slide text runs (direction corroborated by MIT OCW 15.433 Class 23's short-sale
 discussion).
+
+### The noncentral chi-squared law (2026-12-24)
+
+Two `full` entries in `benchmarks/distributions.json`: `dist-noncentral-chi-squared-laplace` and
+`dist-noncentral-chi-squared-sum-of-squares` (`Probability/Laws/NoncentralChiSquared`).
+`noncentralChiSquaredMeasure δ λ` is the `Poisson(λ/2)` mixture of the gamma laws of shape
+`δ/2 + n` and rate `1/2`. For every real `δ > 0` it is a probability measure with Laplace transform
+`(1 + 2s)^(−δ/2) exp(−λs/(1 + 2s))` at every `s > −1/2`. A sum of squares of finitely many, at
+least one, independent `N(mᵢ, 1)` variables has this law with `δ` the number of summands and
+`λ = ∑ mᵢ²`. The new Gaussian ingredient is the moment-generating function of the square of an
+`N(m, v)` variable (`mgf_sq_gaussianReal`). No density or distribution function of the law is
+derived, so the CEV call price is not yet written with it.
+
 ### Pathwise uniqueness for diffusions in the unit ball (2026-12-24)
 
 Five `full` entries in benchmarks/stochastic_calculus.json: `sc-sde-unit-ball-pathwise-uniqueness`,

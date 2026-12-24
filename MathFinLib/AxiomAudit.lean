@@ -9487,3 +9487,32 @@ strong solution with the same initial value is indistinguishable from it. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution
+
+/-! ### The noncentral chi-squared law (#998)
+
+The Poisson mixture of gamma laws, its Laplace transform, and the sum of squares of unit normals. -/
+
+/-- info: 'MathFinLib.mgf_sq_gaussianReal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mgf_sq_gaussianReal
+
+/-- info: 'MathFinLib.isProbabilityMeasure_noncentralChiSquaredMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isProbabilityMeasure_noncentralChiSquaredMeasure
+
+/-- info: 'MathFinLib.mgf_id_noncentralChiSquaredMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mgf_id_noncentralChiSquaredMeasure
+
+/-- info: 'MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure
+
+/-- info: 'MathFinLib.hasLaw_sum_sq_noncentralChiSquaredMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLaw_sum_sq_noncentralChiSquaredMeasure
