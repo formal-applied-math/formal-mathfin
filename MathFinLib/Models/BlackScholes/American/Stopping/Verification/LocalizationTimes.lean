@@ -125,8 +125,8 @@ theorem interiorRule_le_contact (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W)
   rw [mem_singleton_iff.1 hzero] at h
   exact (localizationEps_pos n).not_gt h
 
-/-- If `Z` is nonnegative, then for each time `u` before its first contact with `0` the interior rules
-stop after `u` from some `n` on. -/
+/-- If `Z` is nonnegative, then for each time `u` before its first contact with `0` the interior
+rules stop after `u` from some `n` on. -/
 theorem interiorRule_eventually_after (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W)
     (hcZ : ∀ ω, Continuous (fun t => Z t ω)) (hcW : ∀ ω, Continuous (fun t => W t ω))
     (hnonneg : ∀ t ω, 0 ≤ Z t ω) {T : ℝ≥0} (ω : Ω) {u : ℝ≥0} (hu : u < exitCap T Z {0}ᶜ ω) :
