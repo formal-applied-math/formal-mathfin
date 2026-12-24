@@ -1094,14 +1094,15 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
 
 attribute [blueprint "thm:gyongy-mimicking"
   (title := "Gyöngy mimicking, given uniqueness of the forward flow")
-  (statement := /-- Let $X = c + \int\beta\,ds + \int\delta\,dB$ with $\beta$ and $\delta$
-  continuous, adapted and bounded, and let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat
-  b^2(t,x) = E[\delta_t^2 \mid X_t = x]$ be Borel versions of the Markovian coefficients. Let $Y$,
+  (statement := /-- Let $dX = \beta\,dt + \sum_j \delta_j\,dB^j$ on $[0,T]$, for finitely many
+  Brownian motions on any filtration, with $\beta$ and the $\delta_j$ bounded and path-continuous
+  and $X_0$ integrable, and let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat b^2(t,x) =
+  E[\sum_j \delta_j(t)^2 \mid X_t = x]$ be Borel versions of the Markovian coefficients. Let $Y$,
   on any probability space, start from the law of $X_0$ and satisfy the integrated forward identity
   of $dY = \hat a\,dt + \hat b\,dW$. If the weak forward equation with coefficients $\hat a, \hat
   b^2$ has at most one flow of probability measures from a given initial law, then $E f(Y_t) = E
   f(X_t)$ for every $C^2$ function $f$ and $0 < t \le T$. The flow uniqueness is a hypothesis, the
-  existence of $Y$ is not proved, and no nondegeneracy of $\delta$ is assumed. -/)]
+  existence of $Y$ is not proved, and no nondegeneracy of the $\delta_j$ is assumed. -/)]
   MathFinLib.GyongyMimicry.gyongy_mimicry_gated
 
 attribute [blueprint "def:standard-normal-cdf"
@@ -3210,7 +3211,8 @@ attribute [blueprint "thm:bates-terminal-cf"
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
   (statement := /-- For an Itô process whose local variance $\sigma_{loc}(K)^2 K^2$ is a
-  continuous version of $E[\delta_t^2 \mid X_t = K]$ on a window of strikes, at every strike
+  continuous version of $E[\sum_j \delta_j(t)^2 \mid X_t = K]$ on a window of strikes, at every
+  strike
   of the window with $\partial_K^2 C > 0$: $\sigma_{loc}(K)^2 = 2\,\partial_T C / (K^2
   \partial_K^2 C)$. Zero interest rate. -/)]
   MathFinLib.Dupire.dupire_pointwise
@@ -3235,8 +3237,9 @@ attribute [blueprint "thm:market-call-surface"
 attribute [blueprint "thm:market-dupire"
   (title := "Dupire's formula for a market's call prices, at zero rates")
   (statement := /-- In a market with unit numéraire whose asset is, under a probability measure
-  $Q$, an Itô process $c + Y$ driven by a Brownian motion, let $\sigma_{loc}(K)^2K^2$ be a
-  continuous version of $E_Q[\delta_t^2 \mid S_t = K]$ on a window of strikes in $[0,\infty)$.
+  $Q$, a driftless Itô process $dS = \sum_j \delta_j\,dB^j$ with bounded path-continuous
+  $\delta_j$, let $\sigma_{loc}(K)^2K^2$ be a continuous version of $E_Q[\sum_j \delta_j(t)^2 \mid
+  S_t = K]$ on a window of strikes in $[0,\infty)$.
   If the market's call prices $C(T,K)$ have the strike derivatives $\partial_K C$,
   $\partial_K^2 C$ and the maturity derivative $\partial_T C$ on the window, then
   $\sigma_{loc}(K)^2 = 2\,\partial_T C/(K^2\partial_K^2 C)$ wherever $\partial_K^2 C > 0$. The

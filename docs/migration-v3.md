@@ -528,3 +528,20 @@ the versions for a square-integrable density are gone.
 | `hasDerivAt_gbmValue_space_space` | `(hasDerivAt_gbmValue_space S₀ μ σ t x).const_mul σ` |
 | `itoDrift2D` | Removed. Itô's formula for processes is `HasItoDifferential.comp_time_of_isOpen`. |
 | `itoDrift2D_log`, `bsLogReturn_mean_eq_itoDrift` | `BlackScholes.hasItoDifferential_log_pathAssets` and `bsLogReturn_mean`. |
+
+### Gyöngy's theorem and Dupire's formula
+
+The process is given by its Itô differential on any filtration, for a finite family of Brownian
+motions: `GyongyMimicry.IsBoundedCoeffItoProcess hB T X β δ` says `dX = β dt + ∑ⱼ δⱼ dBʲ` on `[0, T]`
+with bounded path-continuous coefficients and an integrable `X_0`. It replaces the hypotheses
+`hD : IsAdaptedItoDrift …`, `hXrel` and their companions in `marginal_flow_*`, `gyongy_mimicry_*`
+and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
+
+| Earlier API | Current API |
+|---|---|
+| `GyongyMimicry.BoundedCoeffData`, `constructedCoeffData`, `stronglyMeasurable_X_hXrel` | `GyongyMimicry.IsBoundedCoeffItoProcess` |
+| `GyongyMimicry.constructedGenIntegrandExp`, `constructedGenIntegrandExp_coe` | `∫ ω, GyongyMimicry.generatorIntegrand X β δ f' f'' u ω ∂μ` |
+| `GyongyMimicry.continuous_marginal_integrand` | `GyongyMimicry.IsBoundedCoeffItoProcess.continuous_integral_generatorIntegrand` |
+| `GyongyMimicry.hitoid_constructed_terminal`, `hitoid_constructed_band` | `GyongyMimicry.IsBoundedCoeffItoProcess.integral_comp_eq`, `integral_comp_eq_intervalIntegral` |
+| `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
+| `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |
