@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -32,6 +32,7 @@ identities that make this usable for payments along a path.
 * `setLIntegral_exp_stieltjes`, `lintegral_exp_stieltjes`: discounted payments as a mean at an
   exponential time.
 * `expMeasure_restrict_Ici`: the lack of memory, as an identity of measures.
+* `integral_expMeasure`: integration against the exponential law over `(0, ∞)`.
 * `lintegral_expMeasure_split`, `integral_expMeasure_delay`: its two forms for integrals.
 * `lintegral_expMeasure_stopped`: two independent clocks.
 
@@ -83,6 +84,19 @@ lemma lintegral_expMeasure (r : ℝ) (f : ℝ → ℝ≥0∞) :
   · rw [indicator_of_mem (show u ∈ Ici 0 from hu), Pi.mul_apply, exponentialPDF_of_nonneg hu]
   · rw [indicator_of_notMem (show u ∉ Ici 0 from hu), Pi.mul_apply,
       exponentialPDF_of_neg (not_le.1 hu), zero_mul]
+
+/-- Integration against the exponential law, as a Bochner integral over `(0, ∞)`. -/
+lemma integral_expMeasure {r : ℝ} (hr : 0 ≤ r) (f : ℝ → ℝ) :
+    ∫ u, f u ∂expMeasure r = ∫ u in Ioi 0, r * Real.exp (-(r * u)) * f u := by
+  have hm : Measurable (exponentialPDF r) := (measurable_exponentialPDFReal r).ennreal_ofReal
+  rw [show expMeasure r = volume.withDensity (exponentialPDF r) from rfl,
+    integral_withDensity_eq_integral_toReal_smul hm
+      (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top), ← integral_Ici_eq_integral_Ioi,
+    ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ici 0)]
+  · refine setIntegral_congr_fun measurableSet_Ici fun u hu ↦ ?_
+    rw [exponentialPDF_of_nonneg hu, ENNReal.toReal_ofReal (by positivity), smul_eq_mul]
+  · intro u hu
+    rw [exponentialPDF_of_neg (not_le.1 hu), ENNReal.toReal_zero, zero_smul]
 
 /-- An exponential clock rings at a positive time. -/
 lemma ae_expMeasure_pos {r : ℝ} (hr : 0 < r) : ∀ᵐ u ∂expMeasure r, 0 < u := by

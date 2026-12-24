@@ -1183,6 +1183,60 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-pollaczek-khinchine-ruin",
+      "name": "The Pollaczek–Khinchine Formula for the Ruin Probability",
+      "description": "For nonnegative i.i.d. claims of mean μ > 0, independent of a Poisson count of rate λ > 0, and a premium rate c > λμ, put ρ = λμ/c and let B₀ have density P(X₀ > x)/μ on (0, ∞). For u ≥ 0 the ruin probability ψ(u) of the surplus u + ct − Σ_{i<N_t} X_i satisfies 1 − ψ(u) = (1 − ρ) Σ_n ρⁿ B₀^{*n}([0, u]) and cψ(u) = λ∫₀ᵘ ψ(u − y) P(X₀ > y) dy + λ∫ᵤ^∞ P(X₀ > y) dy, and ψ is the only measurable solution of this equation bounded on bounded intervals.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.PollaczekKhinchine\n\nopen MeasureTheory ProbabilityTheory MathFinLib Set\nopen scoped NNReal\n\ntheorem pollaczek_khinchine {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c u : ℝ}\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k)) (hi : iIndepFun X P)\n    (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) (hXi : Integrable (X 0) P)\n    (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c) (hu : 0 ≤ u) :\n    HasSum (fun n ↦ (1 - rate * (∫ ω, X 0 ω ∂P) / c) * (rate * (∫ ω, X 0 ω ∂P) / c) ^ n\n        * (convPow (equilibriumLaw (P.map (X 0))) n).real (Icc 0 u))\n      (1 - P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) :=\n  hN.survival_hasSum_convPow hr hX hm hi hd hind hXi hmu hnet hu\n\ntheorem ruin_probability_equation {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c u : ℝ}\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k)) (hi : iIndepFun X P)\n    (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) (hXi : Integrable (X 0) P)\n    (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c) (hu : 0 ≤ u) :\n    c * P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}\n      = rate * (∫ y in (0)..u,\n          P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}\n            * P.real {ω | y < X 0 ω})\n        + rate * ∫ y in Ioi u, P.real {ω | y < X 0 ω} :=\n  hN.ruin_renewal hr hX hm hi hd hind hXi hmu hnet hu\n\ntheorem ruin_probability_unique {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c u : ℝ}\n    (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k)) (hi : iIndepFun X P)\n    (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) (hXi : Integrable (X 0) P)\n    (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c) {f : ℝ → ℝ}\n    (hf : Measurable f) (hfb : ∀ T, ∃ B, ∀ u ∈ Icc 0 T, |f u| ≤ B)\n    (heq : ∀ u, 0 ≤ u → c * f u\n      = rate * (∫ y in (0)..u, f (u - y) * P.real {ω | y < X 0 ω})\n        + rate * ∫ y in Ioi u, P.real {ω | y < X 0 ω}) (hu : 0 ≤ u) :\n    f u = P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} :=\n  hN.eq_ruin_of_renewal hr hX hm hi hd hind hXi hmu hnet hf hfb heq hu\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Pollaczek–Khinchine formula (Asmussen and Albrecher, Ruin Probabilities, Ch. IV)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "CzarnaPalmowski2010"
+          },
+          {
+            "key": "CohenYoung2020"
+          },
+          {
+            "key": "GudmundarsonGuerraMoura2021"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Insurance/PollaczekKhinchine.lean: first-step analysis of the walk at claim times gives the renewal equation, the strong law of large numbers gives survival from no reserve, and the iteration of the equation (hasSum_integral_convPow_of_renewal) gives the series. The series is stated as the value of the survival probability; no ladder-height variables are constructed, so the geometric-sum reading is a reading of the series. The Poisson process is a hypothesis."
+      }
+    },
+    {
+      "id": "mf-cramer-ruin-asymptotics",
+      "name": "Cramér's Asymptotic Formula for the Ruin Probability",
+      "description": "For nonnegative i.i.d. claims independent of a Poisson count of rate λ > 0, a premium rate c > 0 and R > 0 with λ(E[e^{R X₀}] − 1) = cR and E[X₀ e^{R X₀}] finite, the ruin probability satisfies e^{Ru} ψ(u) → (c − λE[X₀]) / (λE[X₀ e^{R X₀}] − c) as u → ∞.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.CramerAsymptotics\n\nopen MeasureTheory ProbabilityTheory MathFinLib Filter\nopen scoped NNReal Topology\n\ntheorem cramer_ruin_asymptotics {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c R : ℝ}\n    (hc : 0 < c) (hR : 0 < R) (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))\n    (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)\n    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)\n    (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r)\n    (hXR : Integrable (fun ω ↦ X 0 ω * Real.exp (R * X 0 ω)) P) :\n    Tendsto (fun u ↦ Real.exp (R * u) *\n        P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) atTop\n      (𝓝 ((c - rate * ∫ ω, X 0 ω ∂P)\n        / (rate * (∫ ω, X 0 ω * Real.exp (R * X 0 ω) ∂P) - c))) :=\n  hN.tendsto_exp_mul_ruin hr hc hR hX hm hi hd hind hadj hXR\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Cramér–Lundberg approximation (Asmussen and Albrecher, Ruin Probabilities, Ch. IV)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          },
+          {
+            "key": "CohenYoung2020"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Insurance/CramerAsymptotics.lean applies the key renewal theorem to e^{Ru}ψ(u). The net-profit condition c > λE[X₀] is derived from the adjustment equation, not assumed. The claim law may have atoms. The Poisson process and the positive root are hypotheses (existence of the root under conditions on the claim moment generating function is mf-lundberg-adjustment-coefficient-exists)."
+      }
     }
   ]
 }

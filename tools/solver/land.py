@@ -174,6 +174,8 @@ def main() -> int:
         if state.get("pull"):
             cli.error(f"The pull request is already open: {state['pull']}")
         print(*words(root, state), sep="\n\n")
+        if (root / f"checks/{state['checks']}/review-due").is_file():
+            print("\nCI will hold this until a values review is recorded, see docs/values-review.md.\n")
         subprocess.run(["git", "show", "--stat", "--format=%h %an%n", "HEAD"], cwd=root / "pull", check=True, timeout=60)
         if args.open:
             print(publish(root, state))

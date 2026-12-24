@@ -582,6 +582,9 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
         "Mathlib's `Measure.map` on the law of the log-spot, not `IsPurelyAtomic.map`",
     ("mf-sortino-translation", "shift"):
         "a real variable of the statement, not `IsBrownianFamily.shift` or `IsLipschitzCoeff.shift`",
+    ("sc-feynman-kac-variable-coefficient", ".measurable"): "Mathlib's `Continuous.measurable`, by dot notation on a term",
+    ("sc-feynman-kac-variable-coefficient", "hu.mono"): "Mathlib's `ContinuousOn.mono`",
+    ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
 }
 
 

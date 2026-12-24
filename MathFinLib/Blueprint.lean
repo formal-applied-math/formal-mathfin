@@ -40,6 +40,7 @@ import MathFinLib.Models.BlackScholes.Call
 import MathFinLib.Models.Jumps.JumpDiffusionLevy
 import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
+import MathFinLib.Insurance.CramerAsymptotics
 import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
@@ -61,7 +62,6 @@ import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Brownian.Ito.ItoProcessLocalMartingale
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFinLib.Probability.Brownian.Ito.Filtered.SDEGlobal
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Credit.CVA
@@ -77,7 +77,6 @@ import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
-import MathFinLib.Probability.Brownian.SDE.SDEExistence
 import MathFinLib.Probability.Brownian.SDE.BackwardComparison
 import MathFinLib.Choice.Utility.StochasticDifferentialUtility
 import MathFinLib.Probability.Martingales.BMOMartingale
@@ -316,7 +315,6 @@ import MathFinLib.Pricing.VarianceOptimalHedge
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 import MathFinLib.Probability.Brownian.LevyCharacterization
 import MathFinLib.Probability.Brownian.MartingaleRepresentation
-import MathFinLib.Probability.Brownian.SDE.SDEUniqueness
 import MathFinLib.Probability.Brownian.SDE.HJBVerification
 import MathFinLib.Probability.Dependence.Copula
 import MathFinLib.Probability.Dependence.HoeffdingCovariance
@@ -416,7 +414,6 @@ import MathFinLib.Pricing.FundedHedge
 import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
-import MathFinLib.Probability.Brownian.SDE.DiscountedSolution
 import MathFinLib.Probability.Martingales.LocalBracket
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
@@ -435,6 +432,8 @@ import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+import MathFinLib.Probability.Brownian.SDE.HolderSolution
+import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
@@ -897,17 +896,6 @@ attribute [blueprint "thm:girsanov-continuous-emm"
   The martingale property is the exponential-martingale field of `thm:girsanov-brownian-characterisation` at
   $a = \sigma$. That $t \mapsto Z_t$ is a martingale is not stated. -/)]
   MathFinLib.discounted_isEMM_of_novikov
-
-attribute [blueprint "thm:sde-strong-solution"
-  (title := "Lipschitz SDEs have a unique strong solution")
-  (statement := /-- For Lipschitz $b$, $\sigma$, any horizon $T$ and any initial value $x_0$, the
-  equation $dX = b(X)\,dt + \sigma(X)\,dB$ has a strong solution with almost surely continuous paths
-  on $[0,T]$, square integrable for $dt \otimes dP$, and every predictable $L^2$ solution is
-  indistinguishable from it on $[0,T]$, with no continuity assumed on the competitor. The solution
-  is the fixed point of the Picard map, whose $n$-th iterate shrinks the squared $L^2$ distance by
-  the factor $(2(TL_b^2+L_\sigma^2)T)^n/n!$. The Brownian motion has continuous paths and the
-  filtration is its natural one. -/)]
-  MathFinLib.FilteredIto.exists_continuous_lipschitz_sde
 
 attribute [blueprint "thm:ito-integral-martingale"
   (title := "General-integrand Itô process is a martingale")
@@ -1567,12 +1555,12 @@ attribute [blueprint "thm:self-financing-numeraire-invariance"
 
 attribute [blueprint "thm:gbm-sde-solution"
   (title := "Geometric Brownian motion is the solution of its equation")
-  (statement := /-- For a Brownian motion $B$ with continuous paths, its natural filtration, any
-  horizon $T$ and any reals $S_0$, $r$, $\sigma$, the path
-  $S_t = S_0\exp((r - \sigma^2/2)t + \sigma B_t)$ is a strong solution on $[0,T]$ of
-  $dX = rX\,dt + \sigma X\,dB$, $X_0 = S_0$, and every predictable solution that is square
-  integrable for $dt \otimes dP$ is indistinguishable from it on $[0,T]$, with no continuity
-  assumed of the competitor. -/)]
+  (uses := ["def:sde-weak-solution"])
+  (statement := /-- For any filtration, any Brownian motion $B$ of that filtration with continuous
+  paths, any horizon $T$ and any reals $S_0$, $r$, $\sigma$, the path
+  $S_t = S_0\exp((r - \sigma^2/2)t + \sigma B_t)$ solves $dX = rX\,dt + \sigma X\,dB$, $X_0 = S_0$,
+  on $[0,T]$, and every process with that Itô differential and that start is indistinguishable from
+  it on $[0,T]$. No moment is assumed of the competitor. -/)]
   MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution
 
 attribute [blueprint "thm:bs-discounted-stock"
@@ -3189,14 +3177,29 @@ attribute [blueprint "thm:heston-pde"
   characteristic-function theorem constructs the state and identifies the terminal log-spot law. -/)]
   MathFinLib.Heston.hestonTransform_pde
 
+attribute [blueprint "thm:heston-law"
+  (title := "The Heston equation has one law for each start")
+  (uses := ["thm:sde-holder-solution", "thm:yamada-watanabe"])
+  (statement := /-- For all real parameters and every probability measure $\mu_0$ on the plane,
+  exactly one measure on $C(\mathbb R_{\ge0},\mathbb R^2)$ is the law of a weak solution of
+  $dX=(r-q-\tfrac12V)\,dt+\sqrt V\,(\rho\,dB^0+\sqrt{1-\rho^2}\,dB^1)$,
+  $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB^0$ whose start has the law $\mu_0$. The square roots
+  are zero where their argument is negative. On a filtration that contains the null sets at time zero
+  there is a solution from every start that is known at time zero
+  (`Heston.exists_solvesSDE`), and the equation has pathwise uniqueness
+  (`Heston.sdePathwiseUnique`). The Feller condition is not assumed, and no moment of $\mu_0$. The
+  variance is nonnegative when $\kappa\theta\ge0$ and its start is. -/)]
+  MathFinLib.Heston.existsUnique_isWeakSolutionLaw
+
 attribute [blueprint "thm:heston-cf"
   (title := "Heston log-price characteristic function")
-  (statement := /-- On a supplied independent pair of continuous Brownian drivers whose joint
-  future increments are independent of their common past, there is a Heston state on every finite
-  deterministic horizon. For nonnegative initial variance and mean-reversion parameters,
-  positive volatility of variance and $|\rho| \le 1$, the characteristic function of the terminal
-  log-price at each real frequency is the affine transform given by the principal-root little-Heston-trap formula. -/)]
-  MathFinLib.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
+  (statement := /-- Let $(X, V)$ solve the Heston equations on $[0,T]$ for a pair of independent
+  Brownian motions with continuous paths on one filtration, from a constant start with $V_0\ge0$.
+  For $\kappa,\theta\ge0$, $\xi>0$ and $|\rho| \le 1$, the characteristic function of $X_T$ at each
+  real frequency is the principal-root little-Heston-trap formula. On a filtration that contains the
+  null sets at time zero there is one such pair for all horizons (`Heston.exists_isHestonState`),
+  and it is unique (`Heston.IsHestonState.ae_forall_eq`). The Feller condition is not assumed. -/)]
+  MathFinLib.Heston.IsHestonState.charFun_logSpot_trap
 
 attribute [blueprint "thm:bates-terminal-cf"
   (title := "Bates terminal log-price characteristic function")
@@ -3210,7 +3213,7 @@ attribute [blueprint "thm:bates-terminal-cf"
   compensated Gaussian compound-Poisson factor.
   This is a terminal-law result; it does not construct a joint process or prove Fourier
   option pricing. -/)]
-  MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates
+  MathFinLib.Heston.IsHestonState.charFun_bates
 
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
@@ -3588,11 +3591,11 @@ attribute [blueprint "thm:cir-bond-loadings"
 
 attribute [blueprint "thm:cir-bond-expectation"
   (title := "The CIR bond formula is a discounted expectation")
-  (statement := /-- Let $V$ be a strong solution of $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB$ with
-  $\kappa,\theta,V_0\ge 0$ and $\xi\ne 0$. Then
+  (statement := /-- Let $V$ solve $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB$ on $[0,T]$ from a constant
+  $V_0\ge0$, with $\kappa\theta\ge 0$ and $\xi\ne 0$. Then
   $\mathbb E[e^{-\int_0^T V_s\,ds}]=\exp(A(T)-B(T)V_0)$ with the CIR loadings at $\sigma=\xi$. The
-  Feller condition is not assumed. Given the information of $B$ at $t\le T$ the discount factor has
-  the conditional expectation $e^{-\int_0^t V_s\,ds}\exp(A(T-t)-B(T-t)V_t)$
+  Feller condition is not assumed. Given the information at $t\le T$ the discount factor has the
+  conditional expectation $e^{-\int_0^t V_s\,ds}\exp(A(T-t)-B(T-t)V_t)$
   (`Rates.cirBondPrice_condExp`). If $V$ solves the equation on every horizon, the formula is the
   price of the zero-coupon bond in the market of the CIR short rate
   (`Rates.price_zeroCouponBond_cir`). -/)]
@@ -3795,7 +3798,8 @@ attribute [blueprint "thm:defaultable-claim-value"
 attribute [blueprint "thm:cir-intensity-survival"
   (title := "A CIR intensity survives with the CIR bond formula")
   (statement := /-- Let the intensity be a solution $V$ on every horizon of
-  $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB$ with $\kappa,\theta,V_0\ge 0$ and $\xi\ne 0$. On the
+  $dV=\kappa(\theta-V)\,dt+\xi\sqrt V\,dB$ from a constant $V_0\ge0$, with $\kappa\theta\ge 0$ and
+  $\xi\ne 0$. On the
   product with a unit exponential clock the default time satisfies
   $P(\tau>t)=\exp(A(t)-B(t)V_0)$ with the CIR loadings. -/)]
   MathFinLib.Cox.cir_survival_prod
@@ -5591,6 +5595,37 @@ attribute [blueprint "thm:poisson-ruin"
   and the two ruin events agree almost surely. -/)]
   MathFinLib.IsPoissonProcess.cramerLundberg_ruin_le
 
+attribute [blueprint "thm:ruin-geometric-sum"
+  (title := "The largest loss is a geometric sum (Pollaczek–Khinchine)")
+  (statement := /-- Let claims $X_i\ge 0$, i.i.d. with mean $\mu>0$ and independent of the count
+  path, arrive at the times of a Poisson process of rate $\lambda>0$ against a premium rate
+  $c>\lambda\mu$, put $\rho=\lambda\mu/c$ and let $B_0$ have density $P(X_0>x)/\mu$ on
+  $(0,\infty)$. For $u\ge 0$ the ruin probability $\psi$ satisfies
+  $$1-\psi(u)=(1-\rho)\sum_{n\ge 0}\rho^n B_0^{*n}([0,u]).$$
+  Also $c\,\psi(u)=\lambda\int_0^u\psi(u-y)P(X_0>y)\,dy+\lambda\int_u^\infty P(X_0>y)\,dy$, and
+  $\psi$ is the only measurable solution of this equation that is bounded on bounded
+  intervals. -/)]
+  MathFinLib.IsPoissonProcess.survival_hasSum_convPow
+
+attribute [blueprint "thm:key-renewal-density"
+  (title := "The key renewal theorem for a law with a density")
+  (statement := /-- Let $F$ be a probability law on $[0,\infty)$ with a density and a finite mean
+  $m$, and let $z$ be measurable, bounded and integrable on $[0,\infty)$ with $z(t)\to 0$, as
+  every Borel measurable directly Riemann integrable function is. A measurable solution $Z$,
+  bounded on bounded intervals, of
+  $Z(t)=z(t)+\int_{[0,t]}Z(t-y)\,F(dy)$ tends to $\frac1m\int_0^\infty z(x)\,dx$. -/)]
+  MathFinLib.tendsto_of_renewal
+
+attribute [blueprint "thm:cramer-ruin-asymptotics"
+  (title := "The exact exponential decay of the ruin probability (Cramér)")
+  (statement := /-- Let claims $X_i\ge 0$, i.i.d. and independent of the count path, arrive at
+  the times of a Poisson process of rate $\lambda>0$ against a premium rate $c>0$, and let $R>0$
+  solve $\lambda(\mathbb E[e^{RX_0}]-1)=cR$ with $\mathbb E[X_0e^{RX_0}]$ finite. Then
+  $$e^{Ru}\psi(u)\to\frac{c-\lambda\,\mathbb E X_0}{\lambda\,\mathbb E[X_0e^{RX_0}]-c}
+  \quad(u\to\infty).$$
+  The net profit condition $c>\lambda\,\mathbb E X_0$ follows from these hypotheses. -/)]
+  MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin
+
 attribute [blueprint "def:optimal-dividend-problem"
   (title := "The optimal dividend problem of several insurers")
   (statement := /-- Insurers $i=1,\dots,n$ have initial surplus $x_i$, premium rate $p_i$ and
@@ -5872,6 +5907,21 @@ attribute [blueprint "thm:sde-lipschitz-solution"
   not treated. -/)]
   MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE
 
+attribute [blueprint "thm:sde-holder-solution"
+  (title := "Existence and uniqueness for a Hölder diffusion coefficient in dimension one")
+  (uses := ["thm:sde-lipschitz-solution"])
+  (statement := /-- Let the state be real, let $b(t,x)$ and $\sigma_j(t,x)$ be jointly measurable
+  and, on each $[0,T]$, let $b$ be Lipschitz in $x$ uniformly in $t$, let
+  $\sum_j(\sigma_j(t,x)-\sigma_j(t,y))^2\le A(|x-y|+|x-y|^2)$, and let both be bounded at $x=0$. On
+  a filtration that contains the null sets at time zero, from any random start that is measurable at
+  time zero, $dX = b(t,X)\,dt + \sum_j\sigma_j(t,X)\,dB^j$ has a continuous adapted solution on
+  $[0,\infty)$, and any two agree almost surely at all times. Uniqueness is the theorem of Yamada
+  and Watanabe for the exponent $1/2$. Lipschitz coefficients are a case. The
+  square-root diffusion of Cox, Ingersoll and Ross is another, and it stays nonnegative from a
+  nonnegative start when $\kappa\theta\ge0$
+  (`exists_isSquareRootDiffusion`, `IsSquareRootDiffusion.ae_forall_nonneg`). -/)]
+  MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE
+
 attribute [blueprint "thm:yamada-watanabe"
   (title := "Pathwise uniqueness implies uniqueness in law")
   (uses := ["def:sde-pathwise-uniqueness", "def:sde-uniqueness-in-law"])
@@ -5904,8 +5954,8 @@ attribute [blueprint "thm:osgood-lemma"
   (statement := /-- Let $\kappa$ be nondecreasing on $[0,r]$ and positive on $(0,r]$, and let
   $1/\kappa$ not be integrable at $0$. If $f\ge0$ on $[0,T]$, $\kappa\circ f$ is integrable and
   $f(t)\le\int_0^t\kappa(f(s))\,ds$ for all $t\le T$, then $f=0$ on $[0,T]$. Neither function has to
-  be continuous. For $\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero
-  (`gronwall_zero_of_le_const_mul_integral`). The modulus $\kappa(x)=x(a-b\log x)$ with $b>0$ is
+  be continuous. For $\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero.
+  The modulus $\kappa(x)=x(a-b\log x)$ with $b>0$ is
   another case (`eq_zero_of_le_integral_mul_sub_log`). -/)]
   MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv
 
@@ -6035,24 +6085,29 @@ attribute [blueprint "thm:ito-process-by-parts-finite-variation"
 attribute [blueprint "thm:discounted-pricing-equation"
   (title := "A solution of the pricing equation discounts to a local martingale")
   (uses := ["thm:ito-formula-family-c12", "def:local-martingale"])
-  (statement := /-- Let a function with a continuous time derivative and continuous first and
-  second space derivatives before a time $\tau$ solve the pricing equation at a constant rate up
-  to $S < \tau$ along a diffusion state, on a filtration that contains the null sets at time zero.
-  Its discounted value less the initial value, frozen at $S$, has a continuous local martingale
-  version. -/)]
-  MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde
+  (statement := /-- Let $dX^i = a^i\,dt + \sum_j\sigma^{ij}\,dB^j$ on $[0,T]$ for finitely many $i$,
+  on a filtration that contains the null sets at time zero, and let the rate $\rho$ be a predictable
+  process that is almost surely integrable in time. Let $u(t,x)$ have a continuous time derivative
+  and continuous first and second space derivatives on an open set that $(t,X_t)$ does not leave,
+  with $\partial_tu + \sum_i a^i\partial_iu + \frac12\sum_{i,k}(\sigma\sigma^\top)^{ik}\partial_{ik}u
+  = \rho u$ along the path. Then $e^{-\int_0^t\rho\,ds}u(t,X_t) - u(0,X_0)$ agrees on $[0,T]$ with a
+  continuous local martingale. Nothing is asked of the size of $u$. -/)]
+  MathFinLib.HasItoDifferential.exists_isLocalMartingale_discounted
 
 attribute [blueprint "thm:discounted-pricing-equation-martingale"
-  (title := "A bounded solution of the pricing equation discounts to a martingale up to maturity")
+  (title := "The Feynman–Kac formula along an Itô process")
   (uses := ["thm:discounted-pricing-equation"])
-  (statement := /-- Let a function with a continuous time derivative and continuous first and
-  second space derivatives before the horizon $T$ solve there the pricing equation at a constant
-  rate along a diffusion state, on a filtration that contains the null sets at time zero. Suppose
-  its values along the state are bounded and tend to the terminal value as $t$ increases to $T$.
-  Its discounted value less the initial value then has a continuous martingale version up to $T$,
-  and the discounted terminal value and the initial value have the same expectation. No derivative
-  is asked at $T$, so the payoff may have a kink. -/)]
-  MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde
+  (statement := /-- In `thm:discounted-pricing-equation` ask for the derivatives of $u$ and for the
+  equation before the horizon $T$ only. Let $u(t,X_t)$ be $\mathcal F_t$-measurable for $t\le T$ and
+  tend to $u(T,X_T)$ as $t$ increases to $T$, and let one integrable variable dominate
+  $|e^{-\int_0^t\rho\,ds}u(t,X_t)|$ for all $t\le T$. Then
+  $E[e^{-\int_0^T\rho\,ds}u(T,X_T)\mid\mathcal F_t] = e^{-\int_0^t\rho\,ds}u(t,X_t)$ for $t\le T$.
+  The payoff may have a kink, and the filtration need not contain the null sets. It is the
+  verification direction: $u$ is given. The coefficients and the rate are processes, so the solution
+  of a stochastic differential equation with a killing rate that depends on the state is a case
+  (`FilteredIto.IsSDESolution.condExp_discounted_eq`), and so are the affine models
+  (`HasItoDifferential.condExp_exp_affine`). -/)]
+  MathFinLib.HasItoDifferential.condExp_discounted_eq
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
