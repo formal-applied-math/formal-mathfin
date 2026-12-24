@@ -320,8 +320,8 @@ class = "european"
 pays = "bull call spread − bull put spread"
 status = ["W"]
 lean = ["MathFinLib.Contracts.boxSpread"]
-library = ["MathFinLib.Contracts.boxSpread_equiv", "MathFinLib.Contracts.value_boxSpread", "MathFinLib.box_spread_identity"]
-have = "`boxSpread_equiv` (static), `value_boxSpread` (every model, no hypothesis); `box_spread_identity` (on ℝ)"
+library = ["MathFinLib.Contracts.mk_boxSpread", "MathFinLib.Contracts.value_boxSpread", "MathFinLib.box_spread_identity"]
+have = "`mk_boxSpread` (static), `value_boxSpread` (every model, no hypothesis); `box_spread_identity` (on ℝ)"
 targets = "—"
 nodes = ["thm:static-parity"]
 
@@ -784,8 +784,8 @@ class = "rates"
 pays = "δ(K − L)⁺ at Tᵢ"
 status = ["W"]
 lean = ["MathFinLib.Contracts.floorlet", "MathFinLib.Contracts.floorletPayoff", "MathFinLib.Contracts.floor"]
-library = ["MathFinLib.Contracts.cap_sub_floor_equiv", "MathFinLib.Contracts.value_cap_sub_floor", "MathFinLib.Contracts.value_floorlet_black76"]
-have = "`cap_sub_floor_equiv` (static: cap − floor is the schedule of swaplets), `value_cap_sub_floor` (its value form), `value_floorlet_black76` (the Black-76 floorlet)"
+library = ["MathFinLib.Contracts.mk_cap_sub_floor", "MathFinLib.Contracts.value_cap_sub_floor", "MathFinLib.Contracts.value_floorlet_black76"]
+have = "`mk_cap_sub_floor` (static: cap − floor is the schedule of swaplets), `value_cap_sub_floor` (its value form), `value_floorlet_black76` (the Black-76 floorlet)"
 targets = "the swaplet schedule priced as the swap in every `BondModel`"
 nodes = ["thm:static-parity"]
 
