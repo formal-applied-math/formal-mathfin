@@ -2311,59 +2311,13 @@ adapted (`residual_stronglyMeasurable`), the drift integral being `𝓕_t`-measu
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ito_formula_unrestricted
 
-/-! ## SDE existence & uniqueness — the Picard fixed point (#44)
+/-! ## The pathwise drift process
 
-The strong solution of `dX = b(X)dt + σ(X)dB` is the unique fixed point of the Picard iterate
-`Φ(X) = η + ∫₀ᵗ b(X)ds + ∫₀ᵗ σ(X)dB` on the predictable `L²` space `E`. `picardMap_contraction` is
-the a priori contraction estimate `‖Φ X − Φ Y‖ ≤ (T·L_b + √T·L_σ)·‖X − Y‖` (drift operator norm `T` ×
-Cauchy–Schwarz, Itô operator norm `√T` × isometry); `picardMap_exists_unique_fixedPoint` obtains
-existence and uniqueness via Banach's theorem. Both stand on the assembled Itô/drift operators. -/
-
-/-- info: 'MathFinLib.SDEExistence.picardMap_contraction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SDEExistence.picardMap_contraction
-
-/-- info: 'MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint
-
-/-! ## SDE strong-solution uniqueness — the L²-energy Grönwall argument (#19)
-
-The uniqueness half of Theorem 8.2.5, now a genuinely *derived* theorem rather than an assumed
-field. `gronwall_zero_of_le_const_mul_integral` is the reusable integral Grönwall (`g ≥ 0`,
-`g t ≤ K·∫₀ᵗ g` on `[0,b]` ⟹ `g ≡ 0`), obtained from Mathlib's differential
-`eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right` fed the primitive `G t = ∫₀ᵗ g` (FTC).
-`sde_pathwise_uniqueness` runs the `L²`-energy method: `E t = 𝔼[(Xₜ−Yₜ)²]` satisfies
-`E t ≤ (2·Cdrift·t + 2·Cdiff)·∫₀ᵗ E` on `[0, T]` and Grönwall forces `E ≡ 0`.
-`IsL2SolutionPair.uniqueness` is the packaged Theorem 8.2.5 (uniqueness) on a horizon `[0, T]`:
-the drift energy bound is *derived* from Lipschitz `μ` (via `drift_energy_le`, Cauchy–Schwarz +
-Tonelli), the diffusion bound is a hypothesis, and `IsL2SolutionPair.uniqueness_ito` derives it
-from the Itô isometry when the diffusion term is the Itô integral of `σ`. -/
-
-/-- info: 'MathFinLib.gronwall_zero_of_le_const_mul_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.gronwall_zero_of_le_const_mul_integral
-
-/-- info: 'MathFinLib.sde_pathwise_uniqueness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.sde_pathwise_uniqueness
-
-/-- info: 'MathFinLib.IsL2SolutionPair.uniqueness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.IsL2SolutionPair.uniqueness
-
-/-! ## SDE pathwise existence — the E-fixed point as a sample-path process (#19 → existence bridge)
-
-`SDEExistence` produced the strong solution as the abstract `L²` fixed point `picardSolution ∈ E`;
-this bridge realizes it as a genuine *pathwise* process. `driftContinuousMod_tendsto` is the drift
-analog of `itoContinuousMod_tendsto`: the elementary drifts `∫₀ᵗ Vₙ ds` converge a.e. — via a direct
-Chebyshev maximal bound (no martingale, unlike the Itô side's Doob inequality) plus Borel–Cantelli.
-`driftProcessAssembled_coeFn` is the crux: the abstract `extendOfNorm` drift operator's `coeFn` equals
-that pointwise `limUnder` a.e. — two convergences of `driftSimpleProcessLp Vₙ` (CLM-continuity to the
-operator, and a.e. to the pathwise limit, the latter lifted from per-slice to the trim measure through
-the predictable-measurable convergence set) are unique in measure on the finite trim space.
-`sde_pathwise_decomposition` slices the fixed-point equation `X = Φ(X)` into the sample-path identity
-`X_t(ω) = η(ω) + driftContinuousMod(b∘X)_t(ω) + itoContinuousMod(σ∘X)_t(ω)`. -/
+`driftContinuousMod_tendsto` is the drift analog of `itoContinuousMod_tendsto`: the elementary drifts
+`∫₀ᵗ Vₙ ds` converge a.e., by a direct Chebyshev maximal bound (no martingale, unlike the Itô side's
+Doob inequality) and Borel–Cantelli. `driftProcessAssembled_coeFn` identifies the `coeFn` of the
+drift operator with that pointwise limit a.e.: both are limits in measure of `driftSimpleProcessLp Vₙ`
+on the finite trim space. -/
 
 /-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2373,20 +2327,12 @@ the predictable-measurable convergence set) are unique in measure on the finite 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftProcessAssembled_coeFn
 
-/-- info: 'MathFinLib.SDEExistence.sde_pathwise_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SDEExistence.sde_pathwise_decomposition
+/-! ## The pathwise drift as one Lebesgue integral (#33)
 
-/-! ## SDE pathwise drift — the honest single Lebesgue integral (#33)
-
-The drift term of the pathwise solution, refined from the abstract `limUnder` to the recognizable
-integral. `driftContinuousMod_eq_setIntegral` proves `driftContinuousMod g t ω = ∫₀ᵗ ⇑g(s,ω) ds` a.e.
-for every `t ≤ T`: the elementary drifts `∫₀ᵗ Vₙ ds` converge to `driftContinuousMod` (Layer 2), and the
-ω-slice energies `Dₙ(ω) = ∫₀ᵀ(⇑Vₙ − ⇑g)² ds` decay in `L¹(μ)` (`= ‖simpleAssemblyT Vₙ − g‖²`,
-`drift_slice_energy_eq`, Tonelli through the trim↔product transfer), so a subsequence has `Dₙₖ(ω) → 0`
-a.e., whence the interval Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` matches the limits.
-`sde_pathwise_drift_eq_setIntegral` specializes it to `b∘X`, giving the strong solution's drift as
-`∫₀ᵗ b(X_s(ω)) ds`. -/
+`driftContinuousMod_eq_setIntegral` proves `driftContinuousMod g t ω = ∫₀ᵗ ⇑g(s,ω) ds` a.e. for every
+`t ≤ T`: the energies `Dₙ(ω) = ∫₀ᵀ(⇑Vₙ − ⇑g)² ds` decay in `L¹(μ)` (`drift_slice_energy_eq`, Tonelli
+through the trim↔product transfer), so a subsequence has `Dₙₖ(ω) → 0` a.e., and the interval
+Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` matches the limits. -/
 
 /-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.drift_slice_energy_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2395,10 +2341,6 @@ a.e., whence the interval Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤
 /-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral
-
-/-- info: 'MathFinLib.SDEExistence.sde_pathwise_drift_eq_setIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SDEExistence.sde_pathwise_drift_eq_setIntegral
 
 /-! ## The change of numéraire — price invariance (IV↔I seam)
 
@@ -3426,10 +3368,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.bs_delta_hedge_replication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bs_delta_hedge_replication
-
-/-- info: 'MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon
 
 /-- info: 'MathFinLib.StochasticFubini.stochFubini_ofCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4949,10 +4887,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIntegral.isStochasticIntegral_stopped
 
-/-- info: 'MathFinLib.Heston.exists_cir_strong_solution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.exists_cir_strong_solution
-
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_stochasticIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_stochasticIntegral
@@ -4961,29 +4895,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.globalAffineTransform_eq_hestonTransform
 
-/-- info: 'MathFinLib.Heston.CommonAffineTransform.exists_hestonState_charFun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.CommonAffineTransform.exists_hestonState_charFun
-
-/-- info: 'MathFinLib.Heston.CommonAffineTransform.exists_hestonState_charFun_trap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.CommonAffineTransform.exists_hestonState_charFun_trap
-
 /-- info: 'MathFinLib.Bates.exp_compensatedJumpLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Bates.exp_compensatedJumpLaw
-
-/-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.CommonAffineTransform.IsHestonState.charFun_bates
-
-/-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.restrict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.CommonAffineTransform.IsHestonState.restrict
-
-/-- info: 'MathFinLib.Heston.CommonAffineTransform.IsHestonState.hasDerivWithinAt_charFun_logAsset' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.CommonAffineTransform.IsHestonState.hasDerivWithinAt_charFun_logAsset
 
 /-- info: 'MathFinLib.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
@@ -5470,10 +5384,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.coinFlipMeasure_eq_markovPathMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.coinFlipMeasure_eq_markovPathMeasure
-
-/-- info: 'MathFinLib.IsL2SolutionPair.uniqueness_ito' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.IsL2SolutionPair.uniqueness_ito
 
 /-- info: 'MathFinLib.market_covered_interest_parity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6464,17 +6374,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ItoFormulaAdapted.isLocalMartingale_localItoProcess_iff_drift_eq_zero
 
-/-! ### Strong SDE solutions on every horizon; the Itô integral process as a martingale (#312, #186)
+/-! ### The Itô integral process as a martingale (#186)
 
-`exists_continuous_lipschitz_sde` is a continuous strong solution of a Lipschitz SDE on every
-horizon, with every strong solution indistinguishable from it; `itoProcess_isMartingale` is the
-Itô integral process of a general integrand as a bundled `Martingale`, through which
-`pricesGainsAtZero_self` is now derived. -/
-
-/-- info: 'MathFinLib.FilteredIto.exists_continuous_lipschitz_sde' depends on axioms: [propext,
-Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.exists_continuous_lipschitz_sde
+`itoProcess_isMartingale` is the Itô integral process of a general integrand as a bundled
+`Martingale`, through which `pricesGainsAtZero_self` is derived. -/
 
 /-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcess_isMartingale' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
@@ -7650,16 +7553,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.exists_isLocalMartingale_discounted_of_pde
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.exists_martingale_discounted_of_pde
-
 /-- info: 'MathFinLib.exists_isLocalBracket' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7689,11 +7582,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Market.price_forward_eq_zero_iff
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.integral_discounted_eq_of_pde' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.integral_discounted_eq_of_pde
 
 /-- info: 'MathFinLib.Bachelier.martingale_correlatedProduct' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -7915,11 +7803,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsLipschitzCoeff.exists_isWeakSolutionLaw
 
-/-- info: 'MathFinLib.FilteredIto.IsLipschitzSDESolution.exists_solvesSDE' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.IsLipschitzSDESolution.exists_solvesSDE
-
 /-! ### The Yamada–Watanabe theorem (2026-12-23) -/
 
 /-- info: 'MathFinLib.pathwiseUnique_iff' depends on axioms:
@@ -8038,11 +7921,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.continuous_integral_solutionKernel
-
-/-- info: 'MathFinLib.FilteredIto.IsLipschitzSDESolution.condExp_eq' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.IsLipschitzSDESolution.condExp_eq
 
 /-- info: 'MathFinLib.Market.priceAt_ae_eq_value_solutionKernel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -8352,27 +8230,6 @@ depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.measure_lt_defaultTime_prod
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.condExp_discounted_eq_of_pde' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.condExp_discounted_eq_of_pde
-
-/-- info: 'MathFinLib.FilteredIto.IsLipschitzSDESolution.integral_discounted_eq_of_pde' depends on
-axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.IsLipschitzSDESolution.integral_discounted_eq_of_pde
-
-/-- info: 'MathFinLib.Heston.exists_cir_solution_all_horizons' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Heston.exists_cir_solution_all_horizons
-
-/-- info: 'MathFinLib.Rates.condExp_exp_neg_driftPath_cir' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.condExp_exp_neg_driftPath_cir
 
 /-- info: 'MathFinLib.Rates.cirBondPrice_condExp' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -9466,11 +9323,6 @@ proof uses Osgood's lemma and Dynkin's formula for a bounded Itô process. -/
 The Black–Scholes path is a strong solution of `dX = rX dt + σX dB` on every horizon, and every
 strong solution with the same initial value is indistinguishable from it. -/
 
-/-- info: 'MathFinLib.Contracts.BlackScholes.isLipschitzSDESolution_pathAssets' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.BlackScholes.isLipschitzSDESolution_pathAssets
-
 /-- info: 'MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9892,6 +9744,125 @@ The Poisson mixture of gamma laws, its Laplace transform, and the sum of squares
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasItoDifferential.exists_isSemimartingaleDecomposition
+
+/-! ### One theory of stochastic differential equations (#947, #951)
+
+One notion of solution, on any filtration, for finitely many coordinates and Brownian motions:
+existence and uniqueness for Lipschitz coefficients and, for a real state, for a diffusion
+coefficient that is Hölder of order `1/2`; one Feynman–Kac formula, for an Itô process and a rate
+that is a process; and what is built on it: the square-root diffusion and the Heston equation as
+cases, the reflected equation on the same estimates, the exponential-affine transforms, and the
+characteristic function of the Bates model. -/
+
+/-- info: 'MathFinLib.Heston.existsUnique_isWeakSolutionLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.existsUnique_isWeakSolutionLaw
+
+/-- info: 'MathFinLib.FilteredIto.exists_unique_isScalarSDESolution_of_abs_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_unique_isScalarSDESolution_of_abs_le
+
+/-- info: 'MathFinLib.FilteredIto.HolderCoeff.ae_forall_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.HolderCoeff.ae_forall_le
+
+/-- info: 'MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE
+
+/-- info: 'MathFinLib.HasItoDifferential.ae_forall_eq_geometric' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.ae_forall_eq_geometric
+
+/-- info: 'MathFinLib.exists_isSquareRootDiffusion' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isSquareRootDiffusion
+
+/-- info: 'MathFinLib.IsSquareRootDiffusion.ae_forall_nonneg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSquareRootDiffusion.ae_forall_nonneg
+
+/-- info: 'MathFinLib.ReflectedSDE.exists_isReflectedSDESolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ReflectedSDE.exists_isReflectedSDESolution
+
+/-- info: 'MathFinLib.ReflectedSDE.IsReflectedSDESolution.ae_forall_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ReflectedSDE.IsReflectedSDESolution.ae_forall_eq
+
+/-- info: 'MathFinLib.HasItoDifferential.exists_isLocalMartingale_discounted' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.exists_isLocalMartingale_discounted
+
+/-- info: 'MathFinLib.HasItoDifferential.condExp_discounted_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.condExp_discounted_eq
+
+/-- info: 'MathFinLib.FilteredIto.IsSDESolution.condExp_discounted_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsSDESolution.condExp_discounted_eq
+
+/-- info: 'MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq
+
+/-- info: 'MathFinLib.HasItoDifferential.condExp_affineExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.condExp_affineExp
+
+/-- info: 'MathFinLib.HasItoDifferential.condExp_exp_affine' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasItoDifferential.condExp_exp_affine
+
+/-- info: 'MathFinLib.Heston.exists_isHestonState' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.exists_isHestonState
+
+/-- info: 'MathFinLib.Heston.IsHestonState.ae_forall_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsHestonState.ae_forall_eq
+
+/-- info: 'MathFinLib.Heston.IsHestonState.integral_discounted_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsHestonState.integral_discounted_eq
+
+/-- info: 'MathFinLib.Heston.IsHestonState.condExp_transform' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsHestonState.condExp_transform
+
+/-- info: 'MathFinLib.Heston.IsHestonState.charFun_logSpot_trap' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsHestonState.charFun_logSpot_trap
+
+/-- info: 'MathFinLib.Heston.IsHestonState.hasDerivWithinAt_charFun_logAsset' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsHestonState.hasDerivWithinAt_charFun_logAsset
+
+/-- info: 'MathFinLib.Heston.IsHestonState.charFun_bates' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.IsHestonState.charFun_bates
 
 /-! ### Ruin: Pollaczek–Khinchine, the key renewal theorem and Cramér's limit (#1002) -/
 

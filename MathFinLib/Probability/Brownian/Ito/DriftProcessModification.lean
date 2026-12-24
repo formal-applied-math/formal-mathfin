@@ -10,18 +10,18 @@ public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
-/-! # The pathwise drift process: convergence and modification (SDE-existence bridge, #19→existence)
+/-!
+# The pathwise drift process: convergence and modification
 
 The `L²` drift operator `driftProcessAssembled : E →L E` is assembled abstractly (`extendOfNorm`);
 `driftContinuousMod` is its pointwise-`limUnder` pathwise realization. This file supplies the drift
-analog of the Itô side's `itoContinuousMod_tendsto` / `_modification`: the per-`t` value bridge that
-lets an `E`-element be sliced into a genuine pathwise identity — the piece the pathwise
-SDE-existence statement (`sc-thm-8.2.5`, existence half) needs.
+analog of the Itô side's `itoContinuousMod_tendsto` / `_modification`: at each time, the drift of an
+element of `E` is the time integral of its representative, along almost every path.
 
 The drift side is **simpler** than the Itô side: `driftSimpleProcess V · ω` is continuous for
 *every* `ω` (a finite sum of `𝓕`-coefficients times continuous time-increments), so there is no
 exceptional null set and no martingale maximal inequality — the uniform-in-`t` control is pure
-Cauchy–Schwarz (`sq_intervalIntegral_le`) against the deterministic time integral.
+Cauchy–Schwarz (`driftSimpleProcess_sq_le`) against the deterministic time integral.
 
 ## Main results
 
@@ -39,8 +39,7 @@ Cauchy–Schwarz (`sq_intervalIntegral_le`) against the deterministic time integ
 
 ## Tags
 
-drift process, continuous modification, SDE existence, Cauchy–Schwarz, pathwise integral, MSC 60H10,
-MSC 60H05
+drift process, continuous modification, Cauchy–Schwarz, pathwise integral, MSC 60H05
 -/
 
 @[expose] public section
@@ -444,13 +443,11 @@ theorem drift_slice_sq_integrable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t
 
 /-- **The pathwise drift limit is a Lebesgue integral.** For every `t ≤ T`, the pointwise `limUnder`
 drift `driftContinuousMod T g t ω` equals the time integral `∫_{(0,t]} ⇑g(s,ω) ds` of the
-representative `⇑g` of the class `g`, for almost every `ω`. Applied at `g = lipComp b X`, this
-writes the drift term of `sde_pathwise_decomposition` as the time integral of a representative of
-`b∘X`; the per-path identity with `∫₀ᵗ b(X_s(ω)) ds` for a chosen representative of `X` is not
-stated. The elementary drifts satisfy `driftSimpleProcess Vₙ t ω = ∫₀ᵗ ⇑Vₙ(s,ω) ds` and converge to
-`driftContinuousMod` (Layer 2); the ω-slice energies `Dₙ(ω) = ∫₀ᵀ (⇑Vₙ − ⇑g)²(s,ω) ds` decay in
-`L¹(μ)` (`= ‖simpleAssemblyT Vₙ − g‖² → 0`, `drift_slice_energy_eq`), so along a subsequence
-`Dₙₖ(ω) → 0` a.e., whence the interval Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` forces
+representative `⇑g` of the class `g`, for almost every `ω`. The elementary drifts satisfy
+`driftSimpleProcess Vₙ t ω = ∫₀ᵗ ⇑Vₙ(s,ω) ds` and converge to `driftContinuousMod` (Layer 2); the
+ω-slice energies `Dₙ(ω) = ∫₀ᵀ (⇑Vₙ − ⇑g)²(s,ω) ds` decay in `L¹(μ)`
+(`= ‖simpleAssemblyT Vₙ − g‖² → 0`, `drift_slice_energy_eq`), so along a subsequence `Dₙₖ(ω) → 0`
+a.e., whence the interval Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` forces
 `∫₀ᵗ ⇑Vₙₖ → ∫₀ᵗ ⇑g`. Matching the two limits. -/
 theorem driftContinuousMod_eq_setIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {t : ℝ≥0} (ht : t ≤ T) :

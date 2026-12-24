@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Brownian.SDE.VolterraPicard
+public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Filtering.KernelEstimate
 
 /-!

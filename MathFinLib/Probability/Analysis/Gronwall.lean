@@ -1,53 +1,51 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Granville Gu
+Authors: Raphael Coelho, Granville Gu, axknxla
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Topology.Algebra.Order.Floor
-public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
-# Picard iteration for Volterra-type maps
+# Gronwall's inequality on the nonnegative time axis
 
-The Picard map of a stochastic differential equation is not a contraction on a long horizon, but
-its band energies satisfy a Volterra inequality
-`band s (Φ x - Φ y) ≤ K ∫₀ˢ band u (x - y) du`, where `band s z` is the `L²` mass of `z` on the time
-band `(0, s]`. Such a map has a contracting iterate, hence a unique fixed point. This file isolates
-that argument from the particular map, so that the Lipschitz SDE and its reflected version share it.
+A function that is bounded by its own integral, `u(t) ≤ A + C ∫₀ᵗ u`, grows at most like
+`A e^{C t}`. The proof iterates the inequality: `n` integrations gain the factor `(C t)ⁿ / n!`. The
+integrals are over `(0, t]` for the time measure of the stochastic integrals, and `u` need not be
+continuous.
 
 ## Main results
 
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
 * `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
-* `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. If `u(t) ≤ A + C ∫₀ᵗ u` on
-  `[0, T]` and `u` is integrable and bounded above there, then `u(t) ≤ A e^{C t}`.
-* `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
-  most `(K s)ⁿ / n!` times the squared norm of the starting difference.
-* `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
-  whose band energies satisfy the Volterra inequality has exactly one fixed point.
+* `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. Let `A, C ≥ 0`. If
+  `u(t) ≤ A + C ∫₀ᵗ u` on `[0, T]` and `u` is integrable and bounded above there, then
+  `u(t) ≤ A e^{C t}`.
+* `MathFinLib.Volterra.le_mul_exp_of_le_add_lintegral`: the same for functions with values in
+  `ℝ≥0∞`.
 
 ## References
 
-* [Y. F. Saporito, *Stochastic Processes*][Saporito], Thm 8.2.5
+* [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
+  Problem 5.2.7
 
 ## Tags
 
-Picard iteration, Volterra inequality, Gronwall's inequality, Banach fixed point, stochastic
-differential equation, MSC 60H10
+Gronwall's inequality, Volterra inequality, Picard iteration, MSC 60H10
 -/
 
 @[expose] public section
 
 open MeasureTheory Filter Topology
-open scoped NNReal
+open scoped NNReal ENNReal
 
 namespace MathFinLib.Volterra
 
-open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
 
 /-- `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)` against `timeMeasure` (the Lebesgue measure on `ℝ≥0`). -/
@@ -125,54 +123,32 @@ theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (
     simpa using (FloorSemiring.tendsto_pow_div_factorial_atTop (C * (t : ℝ))).const_mul M
   exact sub_nonpos.1 (ge_of_tendsto' hlim fun n ↦ hv n t ht)
 
-section Picard
-
-variable {E : Type*} [NormedAddCommGroup E] (Φ : E → E) (band : ℝ≥0 → E → ℝ) (T : ℝ≥0) (K : ℝ)
-
-/-- **Volterra iterates decay factorially, band by band.** If the band energies of a map `Φ` satisfy
-`band s (Φ x - Φ y) ≤ K ∫₀ˢ band u (x - y) du` for `s ≤ T`, and `band s z ≤ ‖z‖²` with `band s`
-integrable in `s`, then for `s ≤ T`
-`band s (Φⁿ x - Φⁿ y) ≤ (K s)ⁿ / n! · ‖x - y‖²`. -/
-theorem volterra_iterate_le (hK : 0 ≤ K)
-    (hband_le : ∀ s z, s ≤ T → band s z ≤ ‖z‖ ^ 2)
-    (hint : ∀ z (s : ℝ≥0), IntegrableOn (fun u ↦ band u z) (Set.Ioc 0 s) timeMeasure)
-    (hΦ : ∀ x y s, s ≤ T →
-      band s (Φ x - Φ y) ≤ K * ∫ u in Set.Ioc (0 : ℝ≥0) s, band u (x - y) ∂timeMeasure)
-    (x y : E) (n : ℕ) :
-    ∀ s : ℝ≥0, s ≤ T →
-      band s (Φ^[n] x - Φ^[n] y) ≤ (K * (s : ℝ)) ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2 := by
-  intro s hsT
-  rw [mul_comm]
-  refine iterate_integral_le (T := T) (u := fun n s ↦ band s (Φ^[n] x - Φ^[n] y)) hK
-    (fun n t _ ↦ hint _ t) (fun t ht ↦ hband_le t _ ht) (fun n t ht ↦ ?_) n s hsT
-  rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-  exact hΦ _ _ t ht
-
-/-- **A Volterra map has a unique fixed point.** Under the hypotheses of `volterra_iterate_le`, with
-`‖z‖² ≤ band T z` and a complete space, `Φ` has exactly one fixed point: some iterate is a
-contraction because `(K T)ⁿ / n! → 0`. -/
-theorem existsUnique_fixedPoint_of_volterra [CompleteSpace E] (hK : 0 ≤ K)
-    (hband_le : ∀ s z, s ≤ T → band s z ≤ ‖z‖ ^ 2) (hband_T : ∀ z, ‖z‖ ^ 2 ≤ band T z)
-    (hint : ∀ z (s : ℝ≥0), IntegrableOn (fun u ↦ band u z) (Set.Ioc 0 s) timeMeasure)
-    (hΦ : ∀ x y s, s ≤ T →
-      band s (Φ x - Φ y) ≤ K * ∫ u in Set.Ioc (0 : ℝ≥0) s, band u (x - y) ∂timeMeasure) :
-    ∃! x, Φ x = x := by
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, (K * (T : ℝ)) ^ n / (n.factorial : ℝ) < 1 / 4 :=
-    ((FloorSemiring.tendsto_pow_div_factorial_atTop (K * (T : ℝ))).eventually
-      (gt_mem_nhds (by norm_num))).exists
-  let c : ℝ≥0 := ⟨1 / 2, by norm_num⟩
-  have hcv : (c : ℝ) = 1 / 2 := rfl
-  have hc : ContractingWith c Φ^[n] := by
-    refine ⟨by rw [← NNReal.coe_lt_coe, hcv]; norm_num, LipschitzWith.of_dist_le_mul fun x y ↦ ?_⟩
-    rw [dist_eq_norm, dist_eq_norm, hcv]
-    have h2 : ‖Φ^[n] x - Φ^[n] y‖ ^ 2 ≤ (1 / 2 * ‖x - y‖) ^ 2 :=
-      (hband_T _).trans ((volterra_iterate_le Φ band T K hK hband_le hint hΦ x y n T le_rfl).trans
-        (calc _ ≤ 1 / 4 * ‖x - y‖ ^ 2 := mul_le_mul_of_nonneg_right hn.le (sq_nonneg _)
-          _ = _ := by ring))
-    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 h2
-  exact ⟨hc.fixedPoint _, hc.isFixedPt_fixedPoint_iterate,
-    fun y hy ↦ hc.fixedPoint_unique (Function.IsFixedPt.iterate hy n)⟩
-
-end Picard
+/-- **Gronwall's inequality** for a bounded function with values in `ℝ≥0∞`, from the real one
+(`gronwall_timeMeasure`). -/
+theorem le_mul_exp_of_le_add_lintegral {u : ℝ≥0 → ℝ≥0∞} (hu : Measurable u) {a M : ℝ≥0∞}
+    (hM : M ≠ ∞) {c T : ℝ≥0} (huM : ∀ t ≤ T, u t ≤ M)
+    (h : ∀ t ≤ T, u t ≤ a + c * ∫⁻ r in Set.Ioc 0 t, u r ∂timeMeasure)
+    {t : ℝ≥0} (ht : t ≤ T) : u t ≤ a * ENNReal.ofReal (Real.exp (c * t)) := by
+  rcases eq_or_ne a ∞ with rfl | ha
+  · rw [ENNReal.top_mul (by simp [Real.exp_pos])]
+    exact le_top
+  have hfin (t : ℝ≥0) (ht : t ≤ T) : u t ≠ ∞ := ne_top_of_le_ne_top hM (huM t ht)
+  have hint (t : ℝ≥0) (ht : t ≤ T) : ∫⁻ r in Set.Ioc 0 t, u r ∂timeMeasure ≠ ∞ := by
+    refine ne_top_of_le_ne_top (b := M * ENNReal.ofReal t) (by finiteness) ?_
+    refine (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ huM r (hr.2.trans ht)).trans_eq ?_
+    rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero]
+  have h1 := gronwall_timeMeasure (u := fun t ↦ (u t).toReal) (A := a.toReal) (C := c)
+    (T := T) (M := M.toReal) ENNReal.toReal_nonneg c.coe_nonneg
+    (integrable_toReal_of_lintegral_ne_top hu.aemeasurable (hint T le_rfl))
+    (fun t ht ↦ ENNReal.toReal_mono hM (huM t ht)) (fun t ht ↦ by
+      rw [integral_toReal hu.aemeasurable (ae_restrict_of_forall_mem measurableSet_Ioc
+        fun r hr ↦ (hfin r (hr.2.trans ht)).lt_top)]
+      refine (ENNReal.toReal_mono (by finiteness [hint t ht]) (h t ht)).trans_eq ?_
+      rw [ENNReal.toReal_add ha (by finiteness [hint t ht]), ENNReal.toReal_mul,
+        ENNReal.coe_toReal])
+    t ht
+  rw [← ENNReal.ofReal_toReal (hfin t ht)]
+  refine (ENNReal.ofReal_le_ofReal h1).trans_eq ?_
+  rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal ha]
 
 end MathFinLib.Volterra

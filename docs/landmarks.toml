@@ -88,7 +88,7 @@ contains the null sets at time zero. Coefficients that are only locally Lipschit
 by this theorem."""
 also = [
   "MathFinLib.FilteredIto.SDEPathwiseUniqueOn.sdeUniqueInLawOn",
-  "MathFinLib.SDEExistence.picardMap_exists_unique_fixedPoint_any_horizon",
+  "MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE",
   "MathFinLib.Contracts.BlackScholes.pathAssets_solves_sde",
 ]
 

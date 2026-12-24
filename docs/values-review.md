@@ -139,6 +139,49 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1546, modules 1804 — one theory of stochastic differential equations
+
+Three reviewers split the eight lenses and read the branch after its first form. Three others then read
+it for economy, for the statements and for the prose, and one more read the last corrections. No false
+or vacuous theorem was found. The library had a vector theory of these equations and, beside it, a
+scalar theory in `L²`, one for the square-root equation, one for the Heston state and one for the
+reflected equation, each with its own notion of solution. There is one notion now, `IsSDESolution`, on
+any filtration and for finitely many Brownian motions, and it is the same as an Itô differential with a
+start. The branch is about six thousand lines shorter than what it replaces.
+
+- **Architecture.** Iteration, pasting and Grönwall's inequality are in files of their own
+  (`PicardIteration.lean`, `Pasting.lean`, `Gronwall.lean`). The Lipschitz and the reflected equation
+  had an iteration each, and share this one. The Lipschitz, the Hölder and the Heston equation share the
+  step from one interval and one kind of start to all of them.
+- **Mathematical quality.** The scalar theorem is for a Lipschitz drift and a diffusion coefficient with
+  Hölder exponent 1/2, with several Brownian motions: existence for all time, uniqueness and comparison
+  of two solutions. The Lipschitz equation in one dimension and the square-root diffusion are cases.
+- **First principles.** The Heston equation has one law of the solution for each law of the start, for
+  all real parameters. Before, the library had a solution for admissible parameters and compared two
+  solutions only on one probability space. Nothing said that the price of a payoff is a function of the
+  parameters.
+- **One Feynman–Kac formula.** It is stated for an Itô process, a rate that is a process, and a solution
+  that is smooth before the horizon only. The formulas for a diffusion, for a Lipschitz equation, for
+  the Heston model and for the bond with a Cox–Ingersoll–Ross rate are cases. The characteristic
+  function of the Heston model and that bond price are cases of one exponential-affine transform.
+- **Concept clarity.** Texts that said "the solution" where a filtration must contain the null sets say
+  so. The Heston pricing equation is written with one operator, `hestonOperator`.
+- **Credit.** The existence and uniqueness of the square-root equation and of the Heston state were
+  Granville Gu's, and the vector theory axknxla's. Their arguments carry the general theorems, and the
+  headers of the new files name them.
+- **Public use.** Seven applications use the new theorems from `import MathFinLib`. In
+  `HestonTwoDesks.lean` two desks simulate the model on different probability spaces and quote the same
+  price.
+
+### Next work in order
+
+1. State the finance models that still use the older integral for `HasItoDifferential`, and remove that
+   integral. [#951]
+2. The discounted Heston asset is a true martingale, so that `E[S_T] = S₀ e^{(r−q)T}`. [#889]
+3. A solution of the reflected equation from a start without a second moment. [#947]
+4. Coefficients that are only locally Lipschitz, with an explosion time. [#947]
+5. The averages of `SteklovAverage.lean` for functions with values in a normed space. [#947]
+
 ## 2026-12-24 — corpus 1546, modules 1823 — one stochastic calculus, first step
 
 Three reviewers split the eight lenses and read the branch twice, before and after the corrections. No
