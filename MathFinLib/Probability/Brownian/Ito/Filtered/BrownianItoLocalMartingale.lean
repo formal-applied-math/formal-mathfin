@@ -107,6 +107,7 @@ theorem IsFilteredPreBrownian.isLocalMartingale_ito (hB : IsFilteredPreBrownian 
     (he.mono fun ω h t ↦ ?_)
   simp only [M]
   rw [h t, NNReal.coe_zero]
+  simp only [driftPath, g]
   ring
 
 end MathFinLib
