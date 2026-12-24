@@ -8,7 +8,7 @@ This file holds the rules. [`docs/onboarding.md`](docs/onboarding.md) walks thro
 contribution from clone to merged pull request, and
 [`docs/troubleshooting.md`](docs/troubleshooting.md) lists setup failures with their fixes.
 Issues labelled
-[`good first issue`](https://github.com/formal-applied-math/formal-mathfin/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+[`good first issue`](https://github.com/formal-applied-math/mathfinlib/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 are the entry points; [`docs/issue-labels.md`](docs/issue-labels.md) explains the labels.
 Terms such as corpus, entry, frontier and ledger are defined in
 [`docs/glossary.md`](docs/glossary.md).
@@ -17,11 +17,11 @@ Terms such as corpus, entry, frontier and ledger are defined in
 
 Before writing a theorem, a definition, a tool or a doc, search for it. Search in this order:
 
-1. The library itself. The declaration index is the environment's own record of every MathFin
+1. The library itself. The declaration index is the environment's own record of every MathFinLib
    declaration (statement, docstring, uses). Search it with
    `python3 -m tools.verify.find forward measure`, `--mentions IsEMM` or
-   `--used-by MathFin.X`; `python3 -m tools.verify.find --help` shows where to get a current
-   index. Then grep `MathFin/` and read the module docstrings of the area you are entering.
+   `--used-by MathFinLib.X`; `python3 -m tools.verify.find --help` shows where to get a current
+   index. Then grep `MathFinLib/` and read the module docstrings of the area you are entering.
 2. BrownianMotion, Degenne's package, which the Brownian and Itô material builds on.
 3. Mathlib (`scripts/loogle.sh`, or grep the pinned sources).
 
@@ -49,29 +49,41 @@ two places lives in the module that uses it; there is no bridges directory.
 
 Every module imports a library module or is imported by one, and is imported by another module
 or cited by a corpus entry. A new module stands on what the library has (the normal law `Phi`,
-`valueAtRisk`, `bsV`, the numéraire, `zcbFormula`, and so on). A formula the library can derive is
+`valueAtRisk`, `bsCallPrice`, the numéraire, `zcbPrice`, and so on). A formula the library can derive is
 derived, not posited. A module that connects to nothing needs a bridge: a proved theorem tying it
 to the library's objects.
 
-Worked demonstrations go in `MathFinExamples/` and API checks in `MathFinTest/`. Both import only
-`MathFin`, and nothing in `MathFin/` imports them. [`docs/design.md`](docs/design.md) states the
+Worked demonstrations go in `MathFinLibExamples/` and API checks in `MathFinLibTest/`. Both import only
+`MathFinLib`, and nothing in `MathFinLib/` imports them. [`docs/design.md`](docs/design.md) states the
 rules for definitions and statements: a term called a price, an expectation or a probability
 carries the conditions that make it one.
+
+For a foundational theorem, show how a reader can use it to answer another question. Add a
+named public theorem in [Applications](MathFinLibExamples/Applications/) or extend an existing
+application. Give the inputs, their sources, the conclusion and its limits. Use the public API,
+including the existing contract or market definitions. Include the file in its aggregate module.
+CI traces calls to public theorems across all areas of the library. A signature check or a
+restatement of the theorem belongs in `MathFinLibTest/` and cannot serve as its application.
 
 ## 3. Module header and attribution
 
 A module opens with the copyright block, then the `module` keyword, its `public import`s, the
-module docstring, and `@[expose] public section`. `MathFin/Models/Binomial/Model.lean` is a
+module docstring, and `@[expose] public section`. `MathFinLib/Models/Binomial/Model.lean` is a
 complete example. Without `@[expose] public section` the declarations are module-private:
 importers see nothing while the build stays green (`tests/test_router.py` checks this). A module
-that imports no other library module starts with `public import MathFin.Init`.
+that imports no other library module starts with `public import MathFinLib.Init`.
 
 Put your own name on both the `Copyright (c) YEAR <name>` and the `Authors: <name>` line. The
 copyright is yours, and a header copied from a neighbouring module carries someone else's name.
 Commit under your own name. Contributions are merged with a merge commit, never squashed, so the
 history credits you. If your git name differs from the one in your headers, add a line to
-`.mailmap`. Add yourself under Contributors in `README.md` in your first pull request
-(`tests/test_attribution.py` checks both).
+`.mailmap`. In your first pull request, add a linked GitHub avatar under Contributors in
+`README.md` with your name as its alt text, and a line in `docs/contributors.md` saying what you
+contributed (`tests/test_attribution.py` checks the README).
+
+If your result is on paper somewhere, cite that work, also when you found your proof without it. For
+an open problem of the catalogue, search GitHub as well as arXiv for an earlier proof, and say in the
+pull request what you searched ([how a solution is recorded](docs/research-problems/README.md#how-a-solution-is-recorded)).
 
 ## 4. The documentation standard
 
@@ -86,7 +98,7 @@ raises a ratchet count and fails CI.
 
 A theorem that belongs in the corpus gets an entry in the benchmark file for its area
 (`benchmarks/*.json`, for example `black_scholes.json` or `risk_measures.json`). The proof stays in
-`MathFin/`; the entry is a 5 to 25 line snippet that imports the module, restates the statement and
+`MathFinLib/`; the entry is a 5 to 25 line snippet that imports the module, restates the statement and
 cites the library lemma. Only a single-line wrapper may stay inline.
 
 - `metadata.formalization_status` is `full`, `library_wrapper` or `reduced_core`. `full` is derived
@@ -104,7 +116,7 @@ cites the library lemma. Only a single-line wrapper may stay inline.
   `metadata.provenance` (`source`, `upstream`, `note`, `model`). The dataset publishes it beside
   `formalization_scope`.
 - The verification ledger (`verification_ledger.json`) records the input hash under which each
-  entry last verified. After any `MathFin/` or benchmark edit, run
+  entry last verified. After any `MathFinLib/` or benchmark edit, run
   `python3 -m tools.verify.ledger status`; re-verify stale rows with
   `python3 -m tools.verify.ledger verify` (the REPL daemon must be up).
 - A `library_wrapper` entry also needs a row in `UPSTREAM_CITATIONS`
@@ -122,7 +134,7 @@ The [blueprint](docs/blueprint.md) is the map of results. A math issue (`type:pr
 `type:research`, `open-problem`) carries a body line `Blueprint: <label>` naming the node it
 advances. A result that is not on the blueprint gets an entry in `docs/blueprint_frontier.toml`
 first. A pull request that delivers a frontier node tags the declaration in
-`MathFin/Blueprint.lean` under the same label and deletes the frontier entry.
+`MathFinLib/Blueprint.lean` under the same label and deletes the frontier entry.
 `python3 -m tools.verify.blueprint_issues check` holds both directions.
 
 ## 7. Gates
@@ -134,7 +146,7 @@ files:
 
 - `tests/test_router.py`: Lean-only code, no `sorry`, `@[expose] public section`, a declared
   `formalization_status` on every entry.
-- `tests/test_values.py`: no forbidden tactics or text in `MathFin/`, no `rfl`-backed `full`
+- `tests/test_values.py`: no forbidden tactics or text in `MathFinLib/`, no `rfl`-backed `full`
   entry, the blueprint spine inside the curated audit, and a byte-fresh `AxiomAuditGen.lean`.
 - `tests/test_ledger.py`: every entry has a ledger row, and ids are unique.
 - `tests/test_architecture.py`: every module in a layer, imports pointing one way, every module

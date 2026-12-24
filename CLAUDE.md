@@ -13,7 +13,7 @@ plain `lake build` from the repo root is the canonical verification.
 ## Commands
 
 Preferred runner is Docker. The image is hosted on GHCR
-(`ghcr.io/formal-applied-math/mathfin-verify`, public). Pull-first,
+(`ghcr.io/formal-applied-math/mathfinlib-verify`, public). Pull-first,
 build-fallback:
 
 ```bash
@@ -27,11 +27,11 @@ echo "$TOKEN" | docker login ghcr.io -u raphaelrrcoelho --password-stdin
 docker compose -f docker/docker-compose.yml pull verify
 
 # Run a benchmark:
-docker compose -f docker/docker-compose.yml run --rm verify benchmarks/<file>.json -v --config mathfin.toml --timeout 120
+docker compose -f docker/docker-compose.yml run --rm verify benchmarks/<file>.json -v --config mathfinlib.toml --timeout 120
 
 # Rebuild the image: NEVER locally (see "Memory doctrine" below) — push to
-# main (publish-image.yml paths cover MathFin/lakefile/manifest/toolchain/
-# Dockerfile/pyproject) or trigger the workflow manually:
+# main (publish-image.yml follows a green build and republishes when a file the image is
+# made of changed) or trigger the workflow manually:
 gh workflow run publish-image.yml && sleep 5 && gh run watch
 # then refresh: docker compose -f docker/docker-compose.yml pull verify
 ```
@@ -54,7 +54,7 @@ Install (only needed if running outside Docker):
 
 ```bash
 pip install -e ".[all]"                        # adds lean-interact
-pip install -e ".[dev]"                        # pytest + pytest-asyncio
+pip install -e ".[dev]"                        # pytest
 ```
 
 (Core needs only the Python standard library; the extras add lean-interact /
@@ -77,21 +77,21 @@ file's declarations are module-private — invisible to importers while the
 build stays green). `tests/test_ledger.py` enforces that every entry has a
 verification-ledger row and that ids are globally unique.
 `tests/test_values.py` enforces the values gates: no forbidden text in
-`MathFin/` sources (sorry/admit/native_decide/polyrith/`?`-suggestion
+`MathFinLib/` sources (sorry/admit/native_decide/polyrith/`?`-suggestion
 tactics/hammer/loogle/leansearch — comments exempt, allowlist with
 justification), no `full` entry backed by a definitional-`rfl` proof (the
 reduced_core pattern in disguise; caught mf-kelly-n-periods-linearity on its
 first run), blueprint-spine ⊆ curated AxiomAudit, and byte-freshness of the
-GENERATED exhaustive audit `MathFin/AxiomAuditGen.lean` — after ANY
+GENERATED exhaustive audit `MathFinLib/AxiomAuditGen.lean` — after ANY
 benchmark edit regenerate it with
 `python3 -m tools.verify.axiom_audit_gen --write` (it pins every
-constant declared in `MathFin/` that a benchmark proof cites, resolved by
+constant declared in `MathFinLib/` that a benchmark proof cites, resolved by
 declaration through `open`s and dot notation, plus the upstream constants each
 `library_wrapper` entry's proof cites, listed in `UPSTREAM_CITATIONS`; the curated
-`MathFin/AxiomAudit.lean` remains the storied headliner file).
+`MathFinLib/AxiomAudit.lean` remains the storied headliner file).
 **Declaration index and ratchet** (`docs/specs/2026-11-05-library-practices-design.md`):
-`lake exe mathfin_index decl-index.json` (`MathFinTools/Index.lean`, run by `build.yml`,
-uploaded as the `decl-index` artifact) is the environment's own record of every MathFin
+`lake exe mathfinlib_index decl-index.json` (`MathFinLibTools/Index.lean`, run by `build.yml`,
+uploaded as the `decl-index` artifact) is the environment's own record of every MathFinLib
 declaration: statement and its hash, docstring, uses, attributes. `tools/verify/find.py`
 searches it, `decl_diff.py` diffs two of them (renames, changed statements — posted to each
 PR's run summary), `decl_index.py report` lists duplicate statements and Mathlib-shaped
@@ -114,10 +114,10 @@ modules/objects it was told to build on), `map` (reaches a blueprint-tagged decl
 (`first | rfl | simp` closes it), `vacuity` / `disproof` (a closer sweep proves `False` / the
 negated conclusion; a failed sweep is "not shown", never "sound"). `map` and `trunk` read
 `docs/blueprint_nodes.json` and `trunk.toml`. Exit 0 pass, 1 rejected, 2 no verdict.
-**`MathFin/Init.lean`** is imported by every module (a module importing no library module
+**`MathFinLib/Init.lean`** is imported by every module (a module importing no library module
 imports it directly; `test_architecture`): it holds the library's attributes, so far the grind
 set `pricing` (`@[pricing =]` on parity and tree identities, `grind [pricing]`, pinned
-in `MathFinTest/Automation.lean`). Notation is `scoped` or `local`, never global
+in `MathFinLibTest/Automation.lean`). Notation is `scoped` or `local`, never global
 (`test_notation_is_scoped`; `docs/design.md` §5). The docs site (`docs-site.yml`,
 `tools/verify/docs_site.py`) is generated from main's `decl-index`; import narrowing runs on a
 runner (`import-shake.yml`, dispatch-only, commits to the branch).
@@ -125,13 +125,13 @@ runner (`import-shake.yml`, dispatch-only, commits to the branch).
 math issue (`type:proof`, `type:research`, `open-problem`, `frontier`) carries a body line
 `Blueprint: <label>` naming the node it advances; a result not on the blueprint gets a
 frontier entry in `docs/blueprint_frontier.toml` first; a PR delivering a frontier node tags
-the declaration in `MathFin/Blueprint.lean` under the same label and deletes the entry.
+the declaration in `MathFinLib/Blueprint.lean` under the same label and deletes the entry.
 `python3 -m tools.verify.blueprint_issues check` (build.yml, blueprint-sync.yml) holds both
 directions. Every frontier node grows from the proved blueprint: its `uses` reach a Lean-tagged
 node (through other frontier nodes if need be), or its `ground` field says what Mathlib material
 it builds on; a `core` field lists the corpus entries that already prove part of it.
 A node is a landmark, a joint or a shared definition (design spec §5), never a waypoint: a tag
-removed from `MathFin/Blueprint.lean` because it folded into a landmark is recorded in
+removed from `MathFinLib/Blueprint.lean` because it folded into a landmark is recorded in
 `docs/blueprint_retired.toml`, so closed issues naming it stay valid and an open one is flagged.
 **The corpus sits on the map** (`tools/verify/program_tree.py`): an entry rests on a node when its
 proof's citations depend on the node's declaration. The program's central objects are nodes too
@@ -149,8 +149,8 @@ layer (`tools/verify/layers.py`), `Probability/` → `Contracts/` → `Pricing/`
 `Models/`, `Risk/`, `Choice/`, `Insurance/`, `Markets/`, and imports point that way; a limb
 reaches another limb only through a declared edge (`layers.EDGES`, each with its reason), and
 the imports against the direction are the ratchet count `layer_violations`, held at 0. A join
-lives in the module that consumes it; there is no `Bridges/` (2026-11-08, the v2 move,
-`tools/verify/move_v2.py`). Every module imports a library module or is imported by one, and
+lives in the module that consumes it; there is no `Bridges/` (2026-11-08, the v2 move). Every
+module imports a library module or is imported by one, and
 every module is imported by another or cited by a corpus entry. A module that connects to
 nothing gets a bridge (a proved theorem tying it to the library's objects), never a
 quarantine list (2026-10-21).
@@ -182,8 +182,8 @@ or an agent brief. Search three layers, in this order:
 
 1. The library's own program. Search the declaration index
    (`python3 -m tools.verify.find forward measure`, `--mentions IsEMM`, `--used-by
-   MathFin.X`; the index is the `decl-index` artifact of main's latest `build` run), grep
-   `MathFin/`, read the module docstrings of the section it belongs to, and look for a
+   MathFinLib.X`; the index is the `decl-index` artifact of main's latest `build` run), grep
+   `MathFinLib/`, read the module docstrings of the section it belongs to, and look for a
    hypothesis bundle, framework or general lemma the new work should land in
    (`IsExpQMartingale`, `riemannσ`, `sampledFiltration`, `statePricePricing`,
    `Contract.value`, `numeraireMeasure`, …).
@@ -197,7 +197,7 @@ A brief to an agent names the existing target it must land in.
 When a duplicate goes, every caller moves to the surviving name, benchmark snippets
 included. A snippet restates its own statement and only cites the library lemma in its
 proof, so the entry's claim does not change; it re-verifies. The README, the beginners'
-manual, `MathFinTest/` and `MathFinExamples/` move too. No alias of any kind is left
+manual, `MathFinLibTest/` and `MathFinLibExamples/` move too. No alias of any kind is left
 behind, deprecated or not, because an alias keeps the duplicate it was meant to remove.
 The next release's notes list the renames.
 
@@ -242,16 +242,17 @@ since 2026-08-07: exporting the claim while withholding the disclosure is what l
 
 **Verification ledger** (`verification_ledger.json` + `tools/verify/ledger.py`):
 every benchmark entry's validity depends on exactly its snippet code, the
-transitive MathFin modules it imports, and the toolchain pins — the ledger
+transitive MathFinLib modules it imports, and the toolchain pins — the ledger
 records the input-hash each entry last verified under. A module is hashed with its
 comments and docstrings blanked (`ledger.module_digest`), so editing a module's prose
-restales nothing; a module with `#guard_msgs` is hashed as written. After ANY `MathFin/`
+restales nothing; a module with `#guard_msgs` is hashed as written. After ANY `MathFinLib/`
 code or benchmark edit:
 
 ```bash
 python3 -m tools.verify.ledger status      # fresh/stale/missing (exit 1 if not all fresh)
 python3 -m tools.verify.ledger verify      # re-verify just the stale entries (daemon must be up)
-# local Lean slot taken? re-verify the stale rows on runners; the bot commits them to the branch
+# in a pull request, build.yml verifies up to 60 stale rows itself and the bot commits them;
+# more than that, or before there is a pull request: a sweep on runners, committed the same way
 gh workflow run ledger-sweep.yml --ref <branch> -f scope=stale
 ```
 
@@ -267,11 +268,11 @@ back, and only the rest needs a sweep. Two setup lines per clone, since git conf
 versioned:
 
 ```bash
-git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
-git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
+git config merge.mathfinlib-ledger.name "semantic merge for verification_ledger.json"
+git config merge.mathfinlib-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 git config core.hooksPath .githooks   # pre-push: blocks a red ledger reaching main
 # a worktree or sibling checkout that runs Lean: its own compose project, so its own olean volume
-printf 'COMPOSE_PROJECT_NAME=<tree>\n' > docker/.env   # untracked; the main checkout keeps `docker`
+printf 'COMPOSE_PROJECT_NAME=<tree>\n' > docker/.env   # untracked; the main checkout uses `mathfinlib`
 ```
 
 Without them git falls back to the text merge, so `tests/test_ledger.py` stays the
@@ -281,12 +282,13 @@ that is how #173 landed red. The `pre-push` hook covers that gap host-side in ~1
 
 Host-side, stdlib-only; the Lean work happens in the lean-repl daemon. This
 replaces blanket re-verification sweeps — only entries whose inputs changed
-ever re-run. Benchmark snippets that import a MathFin module do NOT
+ever re-run. Benchmark snippets that import a MathFinLib module do NOT
 `import Mathlib` (the module's `public import Mathlib` re-exports it);
 only pure-Mathlib wrapper snippets carry the blanket import.
 
 Delivery/status docs:
-- `docs/coverage.md`: per-theorem audit, safe claim wording, verification evidence, and remaining placeholders.
+- `docs/coverage.md`: the dated log of status changes and corrections to corpus entries, with the
+  status vocabulary and the remaining reduced cores.
 - `docs/status.md`: scope, pillars, the rules that keep the library one graph, and the backlog (the issue tracker).
 - `docs/roadmap.md`: strategy (depth before breadth; how breadth is admitted); the phase log is `docs/archive/roadmap-history.md`.
 - `docs/bridges.md`: the 2026-05-22 audit of the old `Foundations/` layer against Mathlib and
@@ -296,47 +298,74 @@ Delivery/status docs:
   junk-value rule (a term called a price/expectation/probability carries the
   conditions that make it one).
 - `docs/beginners-manual.md`: Lean + the library for mathematicians; its
-  exercises are checked in `MathFinTest/Manual.lean`.
+  exercises are checked in `MathFinLibTest/Manual.lean`.
 
-`MathFinExamples/` (worked demonstrations) and `MathFinTest/` (API checks:
+`MathFinLibExamples/` (worked demonstrations) and `MathFinLibTest/` (API checks:
 the README's Lean, the manual's exercises) are separate default-target
-`lean_lib`s that import only the umbrella `MathFin`; nothing in `MathFin/`
-imports them. They are bind-mounted in both compose services like
-`Challenge.lean`/`Solution.lean`, and `.github/workflows/downstream.yml`
-builds `MathFinTest/Readme.lean` weekly in a fresh project that `require`s
-the repo.
+`lean_lib`s that import only the umbrella `MathFinLib`; nothing in `MathFinLib/`
+imports them. They are bind-mounted in both compose services alongside
+`Palomar/` and `Catedra/`, and `.github/workflows/downstream.yml`
+builds every client weekly in a fresh project that `require`s the same revision.
+
+For each foundational result, include a named public proof in
+`MathFinLibExamples/Applications/` that uses it to answer a second question.
+Give the source of inputs, explain the financial or mathematical conclusion
+and state the limits. Reuse the public definitions and import the umbrella.
+The optional local `Provenance` record carries metadata only. Keep signature
+checks and restatements in `MathFinLibTest/`. Include each file in its
+aggregate module. Review the dependency from the client to the new result
+even when another example already covers its area. To check locally after a build, run
+
+```bash
+lake exe mathfinlib_index decl-index.json
+lake exe mathfinlib_index examples-index.json 1 MathFinLibExamples
+python3 -m tools.verify.downstream check decl-index.json examples-index.json --require-landmarks
+```
+
+Generate both indexes from the same build. CI stamps them with the source commit and
+checks the stamp before publishing links. The compiled check reads dependencies in
+proof terms, including the values of helpers in the same file. Lean's axiom collector
+checks application declarations and their transitive dependencies against `propext`,
+`Classical.choice` and `Quot.sound`. Every application needs a public theorem call and
+every area with modules in `docs/taxonomy.toml` needs a worked proof. Each headline theorem
+in `docs/landmarks.toml` needs its own proof use. Reviewers judge whether the application
+actually needs the new result.
+
+The downstream workflow stages clients and reads the pinned Lean version from the
+selected commit. It checks current aggregate imports and discovers client files in
+historical snapshots that predate the aggregate check.
 
 Docker notes:
 - `docker/Dockerfile.verify` installs Lean (via elan), prebuilds the
-  `MathFin` library against pinned Mathlib + BrownianMotion via
+  `MathFinLib` library against pinned Mathlib + BrownianMotion via
   `lake exe cache get && lake build`, then layers Python + the
   `tools.verify` package.
 - Compose bind-mounts `tools/`, `benchmarks/`, `tests/`,
-  `mathfin.toml`, and the Lake project pieces at repo root
-  (`MathFin/`, `MathFin.lean`, `lakefile.lean`,
+  `mathfinlib.toml`, and the Lake project pieces at repo root
+  (`MathFinLib/`, `MathFinLib.lean`, `lakefile.lean`,
   `lake-manifest.json`, `lean-toolchain`). The Lake bind mount is RW so
-  authoring `MathFin/*.lean` on host (VS Code + Lean LSP) propagates
+  authoring `MathFinLib/*.lean` on host (VS Code + Lean LSP) propagates
   without a rebuild. The olean store lives in the `lake_build_cache`
   named volume, shared by `verify` and `lean-repl` (one Lake writer at a
   time — never run a build in one while the other is up). The volume belongs
   to the compose project, so two checkouts on the same project name share it
   too: a worktree that runs Lean names its own project in `docker/.env`. Any host-side
   `.lake/` directory is unused and should not exist.
-- **Single-FILE bind mounts pin the inode** (`MathFin.lean`,
+- **Single-FILE bind mounts pin the inode** (`MathFinLib.lean`,
   `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`,
-  `mathfin.toml`): rename-based writes (Claude's Edit/Write tools, `sed
+  `mathfinlib.toml`): rename-based writes (Claude's Edit/Write tools, `sed
   -i`, `mv`) replace the host inode, after which a RUNNING container
   silently keeps the OLD content — while directory-mounted trees
-  (`MathFin/`, `benchmarks/`, …) stay fresh. Symptom (2026-06-06): new
+  (`MathFinLib/`, `benchmarks/`, …) stay fresh. Symptom (2026-06-06): new
   modules built fine but the umbrella's import list was stale →
   "unknown constant" in AxiomAudit for every new name. After editing
   any single-file-mounted file, re-sync it into running containers
-  (`docker exec -i docker-lean-repl-1 sh -c 'cat > /app/MathFin.lean'
-  < MathFin.lean`) or restart the service. And never `| tail` a build
+  (`docker exec -i mathfinlib-lean-repl-1 sh -c 'cat > /app/MathFinLib.lean'
+  < MathFinLib.lean`) or restart the service. And never `| tail` a build
   log you are diagnosing — the first error is the diagnostic one.
 - Both Lean services default to `cpuset 0-3` (4 Lake workers) and
-  `mem_limit 6g`: this host gives WSL ~10 GB (the Memory-doctrine cap) and uncapped Lean runs froze
-  the machine. A runaway elaboration OOM-kills the container (exit 137,
+  `mem_limit 6g`, so that an uncapped Lean run cannot freeze the host (see Memory doctrine).
+  A runaway elaboration OOM-kills the container (exit 137,
   the backend respawns) instead of the host. Widen on bigger machines
   via `VERIFY_CPUSET=0-7`.
 - `lean-interact`'s own cache is in the `lean_interact_cache` Docker volume.
@@ -375,13 +404,11 @@ merged eight modules whose headers named the maintainer. The review saw it and l
   short, lowercase, thanks first, positive in tone (their #244 comment is the model). The
   disclosure of what is and is not proved stays exact; only the register changes (2026-10-21).
 
-## Memory doctrine — this box is a 10 GB client, not a build server
+## Memory doctrine — this box is a client, not a build server
 
-Measured 2026-06-06: 15.7 GB host RAM, WSL capped at 10 GB (`.wslconfig`
-`memory=10GB`, `swap=4GB`, `autoMemoryReclaim=gradual` — already tuned; no
-local headroom lever remains). A Mathlib-loaded Lean environment is ~4–5 GB,
-so **two simultaneous Lean processes overcommit the host** — every OOM /
-container kill / historical PC freeze has been exactly that event.
+The maintainer's machine is native Linux with about 15 GB of memory. A Mathlib-loaded Lean
+environment is ~4–5 GB, and **two simultaneous Lean processes can overcommit the host**: the OOMs,
+container kills and freezes on record were that event.
 
 1. **One Lean-loaded process locally, ever.** The lean-repl daemon is the
    default slot occupant. `verify` runs, `leanchecker`, and lake builds take
@@ -391,12 +418,12 @@ container kill / historical PC freeze has been exactly that event.
 2. **Never `docker compose build` locally.** Image builds escape compose's
    mem caps AND silently redo the full Mathlib layer (the local layer cache
    does not contain the pulled GHCR image's intermediates). CI
-   `publish-image.yml` rebuilds on push to main (paths include `pyproject.toml`
-   — pip layer inputs are baked, unlike bind-mounted `tools/`); locally only
-   ever `docker compose pull verify`.
-3. **Full-environment batch work runs on GitHub runners** (4-core/16 GB —
-   more memory than this box): the `kernel-replay` (leanchecker) CI job,
-   image publishing, and corpus-scale `ledger verify --exec` sweeps.
+   `publish-image.yml` rebuilds after main's build, from the library that build compiled
+   (inputs include `pyproject.toml` — pip layer inputs are baked, unlike bind-mounted
+   `tools/`); locally only ever `docker compose pull verify`.
+3. **Full-environment batch work runs on GitHub runners** (4-core/16 GB):
+   the `kernel-replay` (leanchecker) CI job, image publishing, and
+   corpus-scale `ledger verify --exec` sweeps.
 4. **Remote daemon is one flag away** when parallel heavy work is wanted:
    the whole authoring loop speaks TCP to `127.0.0.1:7878`, so
    `ssh -L 7878:localhost:7878 <bigger-box>` makes a remote daemon
@@ -416,27 +443,19 @@ In-loop automation (all CPU-local, pin-respecting):
 - **loogle** (`scripts/loogle.sh 'Real.sqrt (_ * _)'`): scriptable Mathlib
   search (public instance tracks a NEWER Mathlib than the pin — confirm hits
   via the daemon before building on them).
-- **`hammer`** (LeanHammer, when present): premise selection + external ATP
-  with NATIVE Aesop/Duper/Grind reconstruction — kernel-checked, axiom-clean.
-  PRIVACY: never use the default cloud selector; every file sets
-  `set_library_suggestions` to a local selector (sineQuaNon / MePo) or a
-  self-hosted `premiseSelection.apiBaseUrl`. Piloted 2026-06-06 (0/10
-  kernel-accepted, ~31 min/goal) — but that ran hammer one Lean version off its
-  target and the report blames the skew, so it is an **expired verdict, not a
-  settled one**. LeanHammer main has targeted our `v4.32.0` since 2026-07-14, so
-  the re-test is unblocked; `docs/hammer-pilot-2026-06-06.md` has the procedure
-  and names the three goals that decide it. Low priority: it is an
-  authoring-loop question, and hammer is not on the foundry's critical path.
+- LeanHammer was piloted on 2026-06-06 (0 of 10 goals accepted by the kernel) and re-tested in CI
+  on 2026-12-01 (all three pilots failed to elaborate, unknown constant
+  `Lean.LibrarySuggestions.Selector`). It is not used; the harness is in git history.
 
 The gate (the repo contract applies unchanged to machine-found proofs):
 - Automation output is a **scout, not an author**. A goal closed by
-  `hammer`/`grind` is refactored to the *conceptually right* proof — the
+  `grind` or a search tool is refactored to the *conceptually right* proof — the
   certificate that shows why — before it merges. An opaque 20-premise
   discharge is slop even when the kernel accepts it.
 - Search and premise tools exist to **find the idiomatic Mathlib/Degenne
   lemma so we consume it** instead of reproving it (coherence-first,
   anti-wrapper).
-- The blueprint (`MathFin/Blueprint.lean`, post-hoc `@[blueprint]` tags) is
+- The blueprint (`MathFinLib/Blueprint.lean`, post-hoc `@[blueprint]` tags) is
   the concept-clarity instrument: generated proof-term dependency graph +
   honest prose. Regenerate via `lake exe blueprint_export` +
   `tools/blueprint_render.py`; never hand-edit the generated block in
@@ -454,7 +473,7 @@ before/after in `docs/patterns.md` → "Mathlib house-style golf"): when polishi
 any proof to final form, apply the golf idioms a Mathlib/BrownianMotion
 maintainer holds code to (distilled from our PR #484 review). They are the
 zero-slop + idiomatic-register + coherence lenses made concrete, and apply to
-MathFin proofs, not just upstream BM:
+MathFinLib proofs, not just upstream BM:
 - bare proof TERM over `by exact` / `by exact_mod_cast` when the goal is defeq (a
   stray `exact_mod_cast` masks an already-defeq coercion);
 - let Lean insert coercions (subtype→base, `WithTop`, `ℝ≥0→ℝ`, `⊥`/`⊤`) — never
@@ -499,29 +518,29 @@ entirely.)
 - Every benchmark theorem must declare `metadata.formalization_status`: `full`, `library_wrapper`, `reduced_core`, or `placeholder`. Delivery claims count only `full + library_wrapper`; see `docs/coverage.md`.
 - Do not tell a collaborator that all course theorems are formally proved. Run `python3 -m tools.verify.coverage_report` for the current `full / library_wrapper / reduced_core / placeholder` split.
 
-**Lean proofs live in `MathFin/<Layer>/…/<Module>.lean`, not in JSON
-strings**. The library is organized in layers under the repo-root `MathFin/`:
+**Lean proofs live in `MathFinLib/<Layer>/…/<Module>.lean`, not in JSON
+strings**. The library is organized in layers under the repo-root `MathFinLib/`:
 `Probability/` (the roots: discrete and continuous martingales, Brownian and Itô calculus,
 jumps, Gaussian and other laws, dependence), `Contracts/` (the payoff language),
 `Pricing/` (the pricing functional: EMMs, the FTAPs, state prices, numéraires, replication,
 superhedging, contract value), and the limbs `Models/` (`BlackScholes/`, `Binomial/`,
 `Rates/`, `Credit/`, `Jumps/`, `StochVol/`, `LocalVol/`, `ModelFree/`, `Forwards/`, …),
 `Risk/`, `Choice/`, `Insurance/`, `Markets/`. The Lean backend uses `lean-interact.LocalProject`
-pointing at the repo root (configured via `mathfin.toml`
+pointing at the repo root (configured via `mathfinlib.toml`
 `local_project = "."`). `lakefile.lean` + `lake-manifest.json` +
 `lean-toolchain` are authoritative for Mathlib/Lean versions and transitive
 deps. Non-trivial proofs (multi-step derivations, helper lemmas, structures)
-**must** live as real Lean files under `MathFin/<Layer>/` so they
+**must** live as real Lean files under `MathFinLib/<Layer>/` so they
 get the full `lake build` memory budget + incremental compilation + LSP
-authoring; benchmark snippets `import MathFin.<Layer>.<…>.<Module>` and
+authoring; benchmark snippets `import MathFinLib.<Layer>.<…>.<Module>` and
 re-export the named lemma in 5–25 lines. Trivial library wrappers
 (single-line `:= someLemma`) can stay inline in the JSON. To author a new
-proof: edit `MathFin/<Layer>/…/<Module>.lean` on host with VS Code +
+proof: edit `MathFinLib/<Layer>/…/<Module>.lean` on host with VS Code +
 Lean LSP (`loogle`/`leansearch%`/`apply?` are transitively available
 via Mathlib's `LeanSearchClient`), `lake build` to validate, then update the
 benchmark JSON to import + reference.
 
-**Module-system rule**: `MathFin/` files use the Lean module system (`module`
+**Module-system rule**: `MathFinLib/` files use the Lean module system (`module`
 header + `public import`s) and **must** put `@[expose] public section` right
 after the module docstring. Without it every declaration is module-private:
 importers see nothing, `lake build` stays green, and only consumers (benchmark
@@ -531,7 +550,7 @@ snippets) break. Enforced by
 **Fast authoring iteration via persistent REPL daemon (`docker compose
 service lean-repl`)**. The daemon (`tools/verify/lean_repl.py`) boots a
 `lean-interact` server pointing at the repo root once per session, paying
-the ~5-min Mathlib + BrownianMotion + MathFin olean-load cost a single
+the ~5-min Mathlib + BrownianMotion + MathFinLib olean-load cost a single
 time. It then listens on TCP `127.0.0.1:7878` and processes each "check this
 file" request in 5-30 sec — vs. 5-15 min for the `docker compose run --rm
 verify` cold path. This is the LSP-equivalent for non-editor authoring
@@ -544,7 +563,7 @@ docker compose -f docker/docker-compose.yml up -d lean-repl
 docker compose -f docker/docker-compose.yml logs -f lean-repl | grep -m1 READY
 
 # per iteration: edit a .lean file, then check it via the wrapper
-./scripts/lean-check.sh MathFin/Probability/Brownian/BrownianMartingale.lean
+./scripts/lean-check.sh MathFinLib/Probability/Brownian/BrownianMartingale.lean
 # Returns JSON: {"success": bool, "errors": [...], "warnings": [...], "sorry_count": N}
 
 # check a single benchmark snippet the same way (seconds, not a 5-min cold boot)
@@ -581,8 +600,8 @@ the expensive Mathlib bootstrap to the first `verify()` call. It holds a
 `verify()` calls serialize through the lock.
 
 **Config** (`tools/verify/config.py`): TOML loader using stdlib `tomllib`
-(Python 3.11+). Searches `mathfin.toml` then `pyproject.toml`
-(`[tool.mathfin-verify]`). Defaults are baked into the dataclasses, so a
+(Python 3.11+). Searches `mathfinlib.toml` then `pyproject.toml`
+(`[tool.mathfinlib]`). Defaults are baked into the dataclasses, so a
 missing file is fine.
 
 **Models** (`tools/verify/models.py`): `TheoremStatement` is a frozen

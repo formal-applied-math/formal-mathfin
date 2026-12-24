@@ -12,12 +12,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN = "https://github.com/formal-applied-math/formal-mathfin/actions/runs/77"
+RUN = "https://github.com/formal-applied-math/mathfinlib/actions/runs/77"
 GH = """#!/usr/bin/env bash
 echo "$*" >> "$GH_LOG"
 case "$1 $2" in
-  "pr create") echo "https://github.com/formal-applied-math/formal-mathfin/pull/9" ;;
-  "issue comment") echo "https://github.com/formal-applied-math/formal-mathfin/issues/$3#issuecomment-1" ;;
+  "pr create") echo "https://github.com/formal-applied-math/mathfinlib/pull/9" ;;
+  "issue comment") echo "https://github.com/formal-applied-math/mathfinlib/issues/$3#issuecomment-1" ;;
 esac
 """
 

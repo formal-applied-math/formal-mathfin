@@ -13,24 +13,24 @@
 slug = "rio-2026"
 title = "Formally verified option pricing: a Lean 4 library of mathematical finance"
 event = "Research in Options 2026, FGV EMAp, Rio de Janeiro, 3 December 2026"
-intro = """formal-mathfin is an open-source library of mathematical finance in Lean 4, built on \
+intro = """mathfinlib is an open-source library of mathematical finance in Lean 4, built on \
 Mathlib and on Rémy Degenne's formalization of Brownian motion. A theorem enters only when every \
 hypothesis is stated and every step is checked by Lean's kernel. This page collects what the talk \
 showed: the option-pricing results with their exact Lean statements and what each leaves out, \
 the open problems the library catalogues, and where to start. Nothing needs installing to read \
 any of it."""
 landmarks = [
-  "MathFin.binomialPrice_call_tendsto_bs_closed",
-  "MathFin.Contracts.value_europeanCall_sub_put_of_martingale",
-  "MathFin.Contracts.Payoff.IsPiecewiseLinear.pathPV_staticHedge",
-  "MathFin.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta",
-  "MathFin.SVI.extendedCertificateFormula_iff_bsSmile_convex",
-  "MathFin.calendar_free_iff",
-  "MathFin.Dupire.dupire_weak",
-  "MathFin.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn",
-  "MathFin.JumpDiffusionProcess.martingale_iff",
-  "MathFin.ftap_discrete",
-  "MathFin.Btheta_isFilteredPreBrownian_predictable_of_bdd",
+  "MathFinLib.binomialPrice_call_tendsto_bs_closed",
+  "MathFinLib.Contracts.value_europeanCall_sub_put_of_martingale",
+  "MathFinLib.Contracts.Payoff.IsPiecewiseLinear.pathPV_staticHedge",
+  "MathFinLib.Contracts.BlackScholes.europeanCall_hedge_in_stock_eq_delta",
+  "MathFinLib.SVI.extendedCertificateFormula_iff_bsSmile_convex",
+  "MathFinLib.calendar_free_iff",
+  "MathFinLib.Dupire.dupire_weak",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn",
+  "MathFinLib.JumpDiffusionProcess.martingale_iff",
+  "MathFinLib.ftap_discrete",
+  "MathFinLib.isFilteredPreBrownian_of_novikov",
 ]
 problems = [
   "MF-OP-006", "MF-OP-007",
@@ -45,20 +45,20 @@ text = "The whole library as one tree: probability at the roots, the pricing tru
 
 [[link]]
 title = "The open-problem catalogue"
-url = "https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/research-problems/README.md"
+url = "https://github.com/formal-applied-math/mathfinlib/blob/main/docs/research-problems/README.md"
 text = "Precise statements, dated sources and resolution searches, with mathematical and Lean status kept apart."
 
 [[link]]
 title = "Learning Lean through the library"
-url = "https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/beginners-manual.md"
+url = "https://github.com/formal-applied-math/mathfinlib/blob/main/docs/beginners-manual.md"
 text = "The beginners' manual, for mathematicians who have not used Lean, with checked exercises."
 
 [[link]]
 title = "The corpus as a dataset"
-url = "https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems"
+url = "https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems"
 text = "Every corpus entry with its Lean statement, status and what it leaves out."
 
 [[link]]
 title = "The repository"
-url = "https://github.com/formal-applied-math/formal-mathfin"
+url = "https://github.com/formal-applied-math/mathfinlib"
 text = "Source, issues, and how to contribute."

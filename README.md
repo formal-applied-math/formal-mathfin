@@ -1,9 +1,9 @@
-# formal-mathfin
+# MathFinLib
 
-[![build](https://github.com/formal-applied-math/formal-mathfin/actions/workflows/build.yml/badge.svg)](https://github.com/formal-applied-math/formal-mathfin/actions/workflows/build.yml)
+[![build](https://github.com/formal-applied-math/mathfinlib/actions/workflows/build.yml/badge.svg)](https://github.com/formal-applied-math/mathfinlib/actions/workflows/build.yml)
 [![arXiv](https://img.shields.io/badge/arXiv-2606.01356-b31b1b.svg)](https://arxiv.org/abs/2606.01356)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20477781.svg)](https://doi.org/10.5281/zenodo.20477781)
-[![dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc4d.svg)](https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems)
+[![dataset](https://img.shields.io/badge/Hugging%20Face-dataset-ffcc4d.svg)](https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems)
 
 A library of mathematical finance in [Lean 4](https://lean-lang.org), built on
 [Mathlib](https://github.com/leanprover-community/mathlib4) and Rémy Degenne's
@@ -12,16 +12,16 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1126 results from the literature in
-[`benchmarks/`](benchmarks), each with a Lean statement and proof. Of these, 1081 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 26 are
+The [corpus](docs/glossary.md#corpus) records 1549 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1510 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
 `Quot.sound`.
 
 Here is the convergence of the Cox–Ross–Rubinstein call price to the Black–Scholes price
-([`CRRClosedForm.lean`](MathFin/Models/Binomial/CRRClosedForm.lean)):
+([`CRRClosedForm.lean`](MathFinLib/Models/Binomial/CRRClosedForm.lean)):
 
 ```lean
 theorem binomialPrice_call_tendsto_bs_closed {r σ T S₀ K : ℝ}
@@ -34,23 +34,40 @@ theorem binomialPrice_call_tendsto_bs_closed {r σ T S₀ K : ℝ}
 ```
 
 The textbook proof leaves `hna` implicit: the tree must be free of arbitrage at every step. Lean
-will not proceed without it, and [`binomialNoArb_crr`](MathFin/Models/Binomial/CRRConvergence.lean)
+will not proceed without it, and [`binomialNoArb_crr`](MathFinLib/Models/Binomial/CRRConvergence.lean)
 shows it holds whenever $`|r|\sqrt{T} < \sigma`$.
 
 ## Main results
 
-The [landmarks page](https://formal-applied-math.github.io/formal-mathfin/landmarks.html) prints
+The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) prints
 the Lean statements of selected results below and describes the scope of each.
 
 - **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
-- **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for one or
-  two Itô processes on one Brownian motion with continuous adapted coefficients; Lévy's characterization; Girsanov's theorem for
-  bounded θ; martingale representation; for Lipschitz coefficients, a unique fixed point of the
-  SDE's Picard map.
-- **No arbitrage.** The fundamental theorems of asset pricing on a finite space, and for one real
-  asset on any probability space (Dalang–Morton–Willinger).
-- **Black–Scholes.** The PDE from Feynman–Kac, the delta hedge, and the call value as the value of
-  a contract.
+- **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
+  finitely many Itô processes driven by finitely many independent Brownian motions with continuous
+  adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
+  their left limits do not leave; Lévy's characterization; Girsanov's theorem under
+  Novikov's condition; martingale representation for finitely many independent Brownian motions; for
+  Lipschitz coefficients, a stochastic differential equation in several dimensions has exactly one
+  solution, path by path.
+- **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
+  many assets and trading dates on a general probability space. For continuous paths, no free
+  lunch with vanishing risk for limits of localized gains is equivalent to the existence of an
+  equivalent local martingale law. A measurable claim bounded below has a finite superhedge
+  under this condition exactly when it is integrable under every such law. The least cost is
+  the supremum of these expectations. Under this condition, uniqueness on terminal
+  information is equivalent to bounded replication of every bounded terminal claim.
+  In the natural filtration of one Brownian motion, a separate theorem characterizes
+  replication by price integrals. The minimum root-mean-square hedging error gives
+  the sharp bound on price changes per unit of L² change in the pricing density.
+  When prices have no drift under the pricing law, and there are as many assets as independent
+  Brownian motions with an invertible loading matrix, every square-integrable claim on the
+  information of those Brownian motions is replicated, and the holdings are unique.
+- **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
+  For positive spot, strike, volatility and maturity, all pricing measures give the canonical
+  call and put values. The call price equals the terminal superreplication cost for holdings
+  square-integrable under the stock's bracket measure and funds the terminal delta hedge.
+  An admissible trading gain plus that price tracks the discounted call value through expiry.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give
@@ -65,11 +82,17 @@ the Lean statements of selected results below and describes the scope of each.
   smoothness assumed of the call surface.
 - **The American put.** Its exercise boundary is convex in time to expiry for 0 ≤ q ≤ r, an open
   question settled here by Robert Martin's proof.
-- **Jumps and rates.** Merton's jump-diffusion price derived from the model; Vasicek and
-  Hull–White bonds, Jamshidian's bond options, swaptions under the annuity measure.
-- **Risk, insurance and choice.** On a finite state space, a coherent risk measure is the supremum
-  of expected losses over a set of probability vectors. Lundberg's bound on the probability of
-  ruin of a random-walk surplus. The von Neumann–Morgenstern theorem on finitely many outcomes.
+- **Jumps and rates.** Merton's jump-diffusion price derived from a model whose price process solves
+  `dS = S₋ dX`, as a series and by Fourier inversion; Vasicek, Hull–White and Cox–Ingersoll–Ross
+  bonds, Jamshidian's bond options, swaptions under the annuity measure; the Heath–Jarrow–Morton
+  drift condition for regular models with one Brownian motion.
+- **[Discounted cash flow (DCF) valuation.](MathFinLib/Pricing/DCF/README.md)** Conditions under which
+  discounting expected cash flows at the appropriate costs of capital yields the same firm value
+  as risk-neutral valuation, including the APV, FTE, TCF and WACC approaches.
+- **Risk, insurance and choice.** A coherent risk measure on bounded losses with the Fatou
+  property is the supremum of expected losses over a family of probability laws. If the surplus X of an insurer has
+  right-continuous paths and e^(−γX) is a supermartingale for some γ ≥ 0, ruin from the capital u has
+  probability at most e^(−γu); Lundberg's inequality for a random walk is a case. The von Neumann–Morgenstern theorem on finitely many outcomes.
 - **Markov chains.** The strong Markov property and the recurrence criterion on a countable state
   space. A nonempty finite irreducible chain has a unique stationary distribution, and its time
   averages converge to the stationary mean almost surely and in mean square. With aperiodicity, its
@@ -79,24 +102,26 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty-six of the results prove less than the theorem they are named after.
-  One assumes a structure whose fields include the textbook conclusion, six rest on a named
-  hypothesis that is not proved, and eighteen prove a special case or part of the theorem. The
-  kinds overlap and are not exhaustive (several entries are narrow re-exports of one identity
-  or bound). Each is listed in [`docs/coverage.md`](docs/coverage.md) with what is missing.
-- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon;
-  that t ↦ Z_t is a martingale is not stated. In the Brownian market only completeness ⇒ uniqueness of the pricing
-  measure is proved, and the hedge of a general claim is not identified with a formula
-  (Clark–Ocone, [#182](https://github.com/formal-applied-math/formal-mathfin/issues/182)).
-  Itô's formula covers a finite state driven by a finite Brownian family on one filtration, for
-  tests with bounded derivatives; a C² test with no bound is handled stopped at exit times from
-  balls, with the martingale part not identified.
+- **Reduced cores.** Twenty of the results prove less than the theorem they are named after.
+  The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
+  and assumptions for every one, including the Brownian iterated-logarithm projection.
+- **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
+  The martingale property of the density process is still open in that generality.
+  A formula for the integrand of a general Brownian claim remains open
+  (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+  In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
+  semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
+  pricing laws make the prices σ-martingales. The second theorem and the
+  optional decomposition hold for the same prices. The [finite-family Itô
+  formula](docs/coverage.md#local-brownian-integrals) allows a random start and predictable
+  coefficients without global bounds, and functions with one continuous time derivative and two
+  continuous space derivatives on an open set of times and states.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.
-  Outside the library, `sorry` appears on purpose in [`Challenge.lean`](Challenge.lean), the
-  comparator's statement, and in [`MathFinFrontier/`](MathFinFrontier), which states open problems
-  in Lean.
+  Outside the library, `sorry` appears on purpose in the Comparator challenges under
+  [`Palomar/`](Palomar) and [`Catedra/`](Catedra), and in the open statements under
+  [`MathFinLibFrontier/`](MathFinLibFrontier).
 
 ## How the library is organized
 
@@ -107,30 +132,30 @@ an investor prefers (choice). The library is one tree: probability at the roots,
 as the trunk, valuation, choice and risk as the limbs, with the model families as a second axis.
 Contracts are terms of their own language, priced by any model.
 
-The [program tree](https://formal-applied-math.github.io/formal-mathfin/tree.html) draws it, with
+The [program tree](https://formal-applied-math.github.io/mathfinlib/tree.html) draws it, with
 what is proved and what is stated next. [`docs/organization.md`](docs/organization.md) gives the
 account; one file, [`docs/taxonomy.toml`](docs/taxonomy.toml), drives the directories, the
 [blueprint](docs/blueprint.md), the issue labels and the site.
 
 ## Where to start
 
-- **To read.** The [documentation site](https://formal-applied-math.github.io/formal-mathfin/), with
+- **To read.** The [documentation site](https://formal-applied-math.github.io/mathfinlib/), with
   a page for every module and a search over every declaration; nothing to install.
 - **To learn Lean through the library.** The [beginners' manual](docs/beginners-manual.md), with
-  checked exercises, and worked [applications](MathFinExamples/Applications), from a capped call to a
+  checked exercises, and worked [applications](MathFinLibExamples/Applications), from a capped call to a
   chain-ladder reserve.
 - **To do research.** The [open problems](docs/research-problems/README.md) of the field, each with a
   precise statement and dated sources, and the blueprint's frontier.
 - **To contribute.** [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/onboarding.md`](docs/onboarding.md).
 - **For agents.** [`AGENTS.md`](AGENTS.md), the site's
-  [`llms.txt`](https://formal-applied-math.github.io/formal-mathfin/llms.txt), and the corpus as a
-  [Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/formal-mathfin-theorems).
+  [`llms.txt`](https://formal-applied-math.github.io/mathfinlib/llms.txt), and the corpus as a
+  [Hugging Face dataset](https://huggingface.co/datasets/formal-applied-math/mathfinlib-theorems).
 
 ## Building and using
 
 ```bash
-git clone https://github.com/formal-applied-math/formal-mathfin.git
-cd formal-mathfin
+git clone https://github.com/formal-applied-math/mathfinlib.git
+cd mathfinlib
 lake exe cache get   # prebuilt Mathlib
 lake build           # checks every proof
 ```
@@ -139,74 +164,48 @@ To depend on it, add to your `lakefile.toml`, with a `lean-toolchain` matching t
 
 ```toml
 [[require]]
-name = "MathFin"
-git = "https://github.com/formal-applied-math/formal-mathfin"
-rev = "v2.1.0"
+name = "MathFinLib"
+git = "https://github.com/formal-applied-math/mathfinlib"
+rev = "v3.1.0"
 ```
 
-and `import MathFin`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
+and `import MathFinLib`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
 from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documentation.
+
+For upgrades from v2, see the [MathFinLib migration guide](docs/migration-v3.md).
 
 ## Contributors
 
-Raphael Coelho maintains the library, with contributions from:
+<p>
+  <a href="https://github.com/raphaelrrcoelho"><img src="https://github.com/raphaelrrcoelho.png?size=88" width="44" height="44" alt="Raphael Coelho (maintainer)" title="Raphael Coelho (maintainer)"></a>
+  <a href="https://github.com/Code-yD"><img src="https://github.com/Code-yD.png?size=88" width="44" height="44" alt="Code-yD" title="Code-yD"></a>
+  <a href="https://github.com/andreasloe"><img src="https://github.com/andreasloe.png?size=88" width="44" height="44" alt="Andreas Löffler" title="Andreas Löffler"></a>
+  <a href="https://github.com/IvyXRobotics"><img src="https://github.com/IvyXRobotics.png?size=88" width="44" height="44" alt="Huishu Xue" title="Huishu Xue"></a>
+  <a href="https://github.com/GgMacroFinance-dotcom"><img src="https://github.com/GgMacroFinance-dotcom.png?size=88" width="44" height="44" alt="Granville Gu" title="Granville Gu"></a>
+  <a href="https://github.com/BboyGT"><img src="https://github.com/BboyGT.png?size=88" width="44" height="44" alt="Godstime Aburu" title="Godstime Aburu"></a>
+  <a href="https://github.com/abenenson"><img src="https://github.com/abenenson.png?size=88" width="44" height="44" alt="Adam Benenson" title="Adam Benenson"></a>
+  <a href="https://github.com/oxarbitrage"><img src="https://github.com/oxarbitrage.png?size=88" width="44" height="44" alt="Alfredo Garcia" title="Alfredo Garcia"></a>
+  <a href="https://github.com/ProfitChef"><img src="https://github.com/ProfitChef.png?size=88" width="44" height="44" alt="Pavel Gusev" title="Pavel Gusev"></a>
+  <a href="https://github.com/robertmartin8"><img src="https://github.com/robertmartin8.png?size=88" width="44" height="44" alt="Robert Martin" title="Robert Martin"></a>
+  <a href="https://github.com/anoopmenon9"><img src="https://github.com/anoopmenon9.png?size=88" width="44" height="44" alt="Anoop R. Menon" title="Anoop R. Menon"></a>
+  <a href="https://github.com/kernelpanic888"><img src="https://github.com/kernelpanic888.png?size=88" width="44" height="44" alt="Aleksey Salkutsan" title="Aleksey Salkutsan"></a>
+  <a href="https://github.com/mertunsall"><img src="https://github.com/mertunsall.png?size=88" width="44" height="44" alt="Mert Unsal" title="Mert Unsal"></a>
+  <a href="https://github.com/WorldianAI"><img src="https://github.com/WorldianAI.png?size=88" width="44" height="44" alt="WorldianAI" title="WorldianAI"></a>
+  <a href="https://github.com/leafyoung"><img src="https://github.com/leafyoung.png?size=88" width="44" height="44" alt="Yang Ye" title="Yang Ye"></a>
+  <a href="https://github.com/akiezun"><img src="https://github.com/akiezun.png?size=88" width="44" height="44" alt="Adam Kiezun" title="Adam Kiezun"></a>
+  <a href="https://github.com/axknxla"><img src="https://github.com/axknxla.png?size=88" width="44" height="44" alt="axknxla" title="axknxla"></a>
+</p>
 
-- [Huishu Xue](https://github.com/IvyXRobotics): general European Monte Carlo pricing and measurable terminal claims.
-- [Granville Gu](https://github.com/GgMacroFinance-dotcom): the Heston characteristic function and its stochastic integration foundations.
-- [Godstime Aburu](https://github.com/BboyGT): the issue-label taxonomy.
-- [Adam Benenson](https://github.com/abenenson): the CRR cash-or-nothing call price limit and the European call error bound.
-- [Alfredo Garcia](https://github.com/oxarbitrage): Glosten–Milgrom adverse selection, a drift term
-  in the Itô-process price, the CIR bond loadings, and the Lean proof of Monteiro and Tourky's
-  theorem that the one-period Kyle equilibrium is unique.
-- [Pavel Gusev](https://github.com/ProfitChef): implied volatility at large strikes and Piterbarg's
-  conjecture in the form of Gulisashvili's formula (55) (Gulisashvili's Theorem 4.2, the criterion
-  by sharp rises of the scale and a counterexample), and the market of a value revealed at a random time
-  ([preprint](https://doi.org/10.5281/zenodo.24967704)).
-- [Robert Martin](https://github.com/robertmartin8): log-convexity of the American put exercise
-  boundary, and the SVI polynomial-sign certificate, ported from his
-  [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity) and
-  [ButterflyFreeSVI](https://github.com/robertmartin8/ButterflyFreeSVI).
-- [Anoop R. Menon](https://github.com/anoopmenon9): Doob's Lᵖ maximal inequality for
-  right-continuous submartingales, ported from his
-  [MindFormal](https://github.com/anoopmenon9/mindformal).
-- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
-  performance metrics.
-- [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm.
-- [WorldianAI](https://github.com/WorldianAI): the Ho–Lee bond price, the security policy and the
-  pin-bump policy.
-- [Huishu Xue](https://github.com/IvyXRobotics): CDS grid bounds and convergence, population
-  Longstaff–Schwartz convergence, Merton calibration and equity dynamics, and the compensated
-  Bates characteristic function.
-- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
-  in Lean and proves the limits and special cases the code handles by hand: the integrated
-  Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
-  curve bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the
-  LHP tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset
-  options and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free
-  interpolation of call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks,
-  the continuous lookback and the shout floor, Marchenko–Pastur edges and historical VaR for
-  concentrated liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the
-  backward-looking caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and
-  year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
-  maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
-  call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative and the Ho–Lee limit of
-  Vasicek.
-- [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
-  life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
-  rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
-  the chain ladder with its exact rational evaluation.
-- [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
-  Black–Cox default time as a stopping time with its law, and the strong Markov property of
-  Brownian motion with a first application to its first-passage times.
-
-Each module's header names its authors.
+Raphael Coelho maintains the library. What each contributor did is in the
+[contribution notes](docs/contributors.md).
 
 ## Citation and acknowledgements
 
 Cite the library paper, [arXiv:2606.01356](https://arxiv.org/abs/2606.01356), or the software
 through the Zenodo DOI [10.5281/zenodo.20477781](https://doi.org/10.5281/zenodo.20477781), which
 resolves to the latest release; both are in [`CITATION.cff`](CITATION.cff).
+The library, FTAP and Itô calculus manuscripts are maintained on the
+[papers branch](https://github.com/formal-applied-math/mathfinlib/tree/papers/library-v4/papers).
 
 The library depends on Mathlib and on BrownianMotion, the formalization of Brownian motion and
 stochastic integration led by Rémy Degenne. The stochastic-processes part of the corpus follows
