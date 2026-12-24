@@ -517,6 +517,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralCl
 -- predictable compensators and special semimartingales
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProcess
 public import MathFinLib.Probability.Martingales.Semimartingale.Compensator
+-- change of measure for processes with jumps, predictable densities
+public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
