@@ -82,8 +82,9 @@ theorem even_money_sdf (ω : Fin 2) :
   fin_cases ω <;> norm_num [kellyFraction, kellyPayoff_win, kellyPayoff_lose]
 
 /-- **Why a free bet may have a positive mean.** The bet has price zero and mean payoff one half
-under the investor's law. By `IsPricingMeasure.price_eq_expectation_add_cov` the covariance of its
-payoff with the discount factor is therefore minus one half. -/
+under the investor's law, and the factor has mean one, because cash costs one and pays one. By
+`IsPricingMeasure.price_eq_expectation_add_cov` the covariance of its payoff with the discount
+factor is therefore minus one half. -/
 theorem even_money_covariance :
     cov[(kellyMarket (3 / 4) 1).sdf (kellyFairLaw 1) 1, (kellyMarket (3 / 4) 1).asset 1 1;
       (kellyMarket (3 / 4) 1).P] = -(1 / 2) := by
