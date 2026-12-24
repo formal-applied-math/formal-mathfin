@@ -9377,3 +9377,11 @@ depends on axioms:
 /-- info: 'MathFinLib.gsrBondPriceN_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gsrBondPriceN_eq
+
+/-- info: 'MathFinLib.Contracts.bondPrice_gsrN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.bondPrice_gsrN
+
+/-- info: 'MathFinLib.Contracts.value_bondPut_gsrN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.value_bondPut_gsrN
