@@ -385,10 +385,10 @@ nondegenerate square `(0, 1]²`: at a zero coordinate the closed form leaves the
 noncomputable def claytonCopulaFun (θ u v : ℝ) : ℝ :=
   (u ^ (-θ) + v ^ (-θ) - 1) ^ (-1 / θ)
 
-/-- At a zero first coordinate the bare closed form leaves the copula boundary: for
-`0 < v < 1` it evaluates to a positive number instead of the copula value `C(0, v) = 0`
-(Lean's `0^{−θ}` is `0`, whereas the limit of `u^{−θ}` as `u → 0⁺` is `+∞`). The distribution-function
-agreement `claytonCopula_real_Iic` is therefore stated on the nondegenerate square. -/
+/-- At a zero first coordinate the bare closed form leaves the copula boundary: for `0 < v < 1` it
+evaluates to a positive number instead of the copula value `C(0, v) = 0` (Lean's `0^{−θ}` is `0`,
+whereas the limit of `u^{−θ}` as `u → 0⁺` is `+∞`). The distribution-function agreement
+`claytonCopula_real_Iic` is therefore stated on the nondegenerate square. -/
 lemma claytonCopulaFun_zero_coord (hθ : 0 < θ) {v : ℝ} (hv : 0 < v) (hv1 : v < 1) :
     0 < claytonCopulaFun θ 0 v := by
   have hbase : 0 < v ^ (-θ) - 1 := by
