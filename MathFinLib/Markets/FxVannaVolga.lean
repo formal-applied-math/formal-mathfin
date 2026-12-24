@@ -67,7 +67,7 @@ The domestic rate `r` is constant and the foreign rate is zero: the prices are `
 `bsPutPrice`. The library's two-rate (Garman–Kohlhagen) price, `bsDivCallPrice` and `bsDivPutPrice`
 with `r = r_d` and `q = r_f`, is not covered. The method is a rule for a price.
 Nothing here says that the price is free of arbitrage or that the hedge replicates the instrument
-along a path (BRSD §4.2–4.3), and the attenuation factors of BRSD eq. (21) are not treated. In
+along a path, and the attenuation factors of BRSD eq. (21) are not treated. In
 `exists_brokerStrangleVol` the two strikes are given. The market takes them at the delta of the
 broker volatility itself, a joint solution for strikes and volatility that is not treated here. That
 eq. (12) is the first-order expansion of eq. (11) is not proved either.
