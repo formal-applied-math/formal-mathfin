@@ -79,6 +79,16 @@ noncomputable def leftProcess (Z : ℝ≥0 → Ω → ℝ) (z : ℝ≥0 × Ω) :
 theorem leftProcess_zero (Z : ℝ≥0 → Ω → ℝ) (ω : Ω) : leftProcess Z (0, ω) = Z 0 ω :=
   leftLim_eq_of_isBot fun _ ↦ zero_le
 
+/-- A left-continuous process is its own process of left limits. -/
+theorem leftProcess_of_isLeftContinuous (hZ : ∀ ω, IsLeftContinuous (Z · ω)) :
+    leftProcess Z = Function.uncurry Z :=
+  funext fun z ↦ (continuousWithinAt_Iio_iff_Iic.1 (hZ z.2 z.1)).leftLim_eq
+
+/-- A continuous process is its own process of left limits. -/
+theorem leftProcess_of_continuous (hZ : ∀ ω, Continuous (Z · ω)) :
+    leftProcess Z = Function.uncurry Z :=
+  funext fun z ↦ (hZ z.2).continuousAt.continuousWithinAt.leftLim_eq
+
 /-- Two processes with the same path have the same left limits. -/
 theorem leftProcess_congr {ω : Ω} (h : ∀ t, X t ω = Y t ω) (t : ℝ≥0) :
     leftProcess X (t, ω) = leftProcess Y (t, ω) := by
@@ -474,9 +484,7 @@ theorem IsIntegralOperator.tendstoUcp_leftSum_of_leftContinuous [IsFiniteMeasure
     (hc : ∀ ω, IsLeftContinuous (Z · ω)) (hb : IsLocallyBounded 𝓕 P (Function.uncurry Z))
     {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) :
     TendstoUcp P (fun m ↦ leftSum Z X (g m) (n m)) atTop (I (Function.uncurry Z)) := by
-  have e : leftProcess Z = Function.uncurry Z := funext fun z ↦
-    (continuousWithinAt_Iio_iff_Iic.1 (hc z.2 z.1)).leftLim_eq
-  rw [← e]
+  rw [← leftProcess_of_isLeftContinuous hc]
   exact hI.tendstoUcp_leftSum_of_isPrelocallyBounded hZ (fun ω t ↦ ⟨_, hc ω t⟩)
     (hb.isPrelocallyBounded (hZ 0)) hg
 
