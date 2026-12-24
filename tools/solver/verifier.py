@@ -220,7 +220,7 @@ def exported(raw: str, before: str) -> str:
 
 def links(issue: int, job: dict, whole: bool) -> str:
     """The two lines that connect a pull request to its nodes and its issue."""
-    return f"Blueprint: {', '.join(job['labels'] or job['advances'])}\n\n{'closes' if whole else 'part of'} #{issue}\n"
+    return f"Blueprint: {', '.join([*(job['labels'] or job['advances']), *job.get('bridge', ())])}\n\n{'closes' if whole else 'part of'} #{issue}\n"
 
 
 def problems(report: str) -> set[str]:

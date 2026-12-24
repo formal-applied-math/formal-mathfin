@@ -91,6 +91,14 @@ def test_a_partial_change_leaves_the_node_and_answers_for_what_its_entry_cites(r
     assert (item["results"], item["labels"], item["advances"]) == (["MathFinLib.New.a"], [], ["thm:a"])
 
 
+def test_a_theorem_that_ties_the_node_to_the_map_is_named_in_the_pull_request_too(root):
+    """The build of #1057 failed on 2026-12-24 because its text did not name that second node."""
+    more = 'attribute [blueprint "thm:bridge" (title := "B")]\n  MathFinLib.New.b\n'
+    item = solve.job(root, state(), contribute(root, TAG + more), set(), "ready")
+    assert (item["labels"], item["bridge"], item["results"]) == (["thm:a"], ["thm:bridge"], ["MathFinLib.New.a"])
+    assert verifier.links(1, item, True) == "Blueprint: thm:a, thm:bridge\n\ncloses #1\n"
+
+
 def test_an_issue_with_several_nodes_can_be_delivered_one_at_a_time(root):
     """#1002 asks for three theorems that "can be separate pull requests"."""
     files, both = contribute(root), state(labels=["thm:a", "thm:b"])

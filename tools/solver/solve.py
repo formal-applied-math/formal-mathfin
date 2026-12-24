@@ -180,6 +180,8 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
     src = root / "src"
     blocks = verifier.tags((src / "MathFinLib/Blueprint.lean").read_text())
     done = [x for x in state["labels"] if x in blocks]
+    old = verifier.tags((root / "tools/original/MathFinLib/Blueprint.lean").read_text())
+    bridge = sorted(blocks.keys() - old.keys() - set(done))  # the gates decide whether it may stay
     names = [m[1] for label in done
              if (m := TAG.search(strip_comments(blocks[label])))]  # a statement's text can hold ")] ="
     entries, reworded = [], []
@@ -204,7 +206,7 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
     if not names or not entries:
         raise Rejected("A delivered result needs a `full` entry under benchmarks/ whose proof cites it")
     return dict(issue=state["issue"], base=state["base"], context=state["context"], labels=done, advances=state["labels"],
-                entries=entries, reworded=reworded, results=names)
+                bridge=bridge, entries=entries, reworded=reworded, results=names)
 
 
 def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
