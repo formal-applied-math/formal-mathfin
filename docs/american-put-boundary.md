@@ -244,7 +244,7 @@ entries are tracked by the verification ledger.
 Ported from Robert Martin's
 [AmericanPutConvexity](https://github.com/robertmartin8/AmericanPutConvexity), Apache-2.0, with the
 manuscript *Log-convexity of the exercise boundary of an American put option*; the modules carry
-his name in their headers. The author reports that the proof and formalization were substantially
+Martin's name in their headers. The author reports that the proof and formalization were substantially
 AI-assisted (ChatGPT-6 Pro (Astra) for the proof, Fable 5.1 for checking, gpt-6-astra-high in
 Codex for the Lean). Those reports are provenance, not independent review or verification
 evidence. See [`sources.md`](sources.md).
