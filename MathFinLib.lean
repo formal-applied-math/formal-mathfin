@@ -351,6 +351,8 @@ public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 -- backward stochastic differential equations
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 public import MathFinLib.Probability.Brownian.SDE.BackwardEquation
+public import MathFinLib.Probability.Brownian.SDE.BackwardComparison
+public import MathFinLib.Choice.Utility.StochasticDifferentialUtility
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
