@@ -40,6 +40,7 @@ Gaussian VaR subadditivity.
   squares of `∫ φ g_j` is at most the squared bound times the squared mass.
 * `sq_integral_le_measureReal_mul`: `(∫ f)² ≤ ν(univ)·∫ f²` on a finite measure.
 * `sq_lintegral_le_measure_univ_mul`: the same in `ℝ≥0∞`, on any measure.
+* `memLp_two_iff_lintegral`: `f` is in `L²(ν)` exactly when `∫⁻ ‖f‖²` is finite.
 * `sq_sum_le_card_mul`: `(∑ f)² ≤ n ∑ f²` for a finite sum in `ℝ≥0∞`, with the cases of two and
   three terms.
 * `integral_abs_le_sqrt_integral_sq`: `∫|f| ≤ √(∫ f²)` on a probability measure.
@@ -147,6 +148,13 @@ theorem sq_lintegral_le_measure_univ_mul {f : α → ℝ≥0∞} (hf : AEMeasura
   rw [mul_pow, ← ENNReal.rpow_two, ← ENNReal.rpow_two, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
   norm_num
   exact mul_comm _ _
+
+/-- A function is in `L²(ν)` exactly when the integral of its squared norm in `ℝ≥0∞` is finite. -/
+theorem memLp_two_iff_lintegral {E : Type*} [NormedAddCommGroup E] {f : α → E}
+    (hf : AEStronglyMeasurable f ν) : MemLp f 2 ν ↔ ∫⁻ a, ‖f a‖ₑ ^ 2 ∂ν ≠ ∞ := by
+  have h := eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (f := f) (μ := ν) two_ne_zero
+    ENNReal.ofNat_ne_top hf
+  simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two, lt_top_iff_ne_top, memLp_iff] using h
 
 /-- **Cauchy–Schwarz for a finite sum in `ℝ≥0∞`**: `(∑ f)² ≤ n ∑ f²`. Mathlib has it for ordered
 rings (`sq_sum_le_card_mul_sum_sq`). -/

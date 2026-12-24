@@ -130,6 +130,7 @@ public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 public import MathFinLib.Probability.Martingales.DominatedLimit
 public import MathFinLib.Probability.Martingales.BoundedChange
 public import MathFinLib.Probability.Martingales.LowerBoundedLimit
+public import MathFinLib.Probability.Analysis.FatouLowerBound
 public import MathFinLib.Probability.Martingales.AffineChange
 public import MathFinLib.Probability.Martingales.Approximable
 public import MathFinLib.Probability.Martingales.ContinuousExit
@@ -292,6 +293,12 @@ public import MathFinLib.Probability.Analysis.FiniteSpanning
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.SeparatingMoments
 public import MathFinLib.Probability.Analysis.PositiveL1
+public import MathFinLib.Probability.Analysis.Exhaustion
+public import MathFinLib.Probability.Analysis.DominatedMeasure
+public import MathFinLib.Probability.Analysis.IntegrableCombinations
+public import MathFinLib.Probability.Analysis.MomentBounds
+public import MathFinLib.Probability.Analysis.PosPartPow
+public import MathFinLib.Probability.Analysis.RightContinuousModification
 public import MathFinLib.Probability.Analysis.L1Dual
 public import MathFinLib.Probability.Analysis.KreinSmulianCone
 public import MathFinLib.Probability.Analysis.KrepsYan
@@ -305,6 +312,7 @@ public import MathFinLib.Probability.Analysis.MomentDensity
 public import MathFinLib.Probability.Analysis.ShortfallBound
 public import MathFinLib.Probability.Analysis.StdSimplexMix
 public import MathFinLib.Probability.Analysis.StdSimplexProd
+public import MathFinLib.Probability.Analysis.SubalgebraWeight
 public import MathFinLib.Probability.Analysis.JointVersion
 public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
@@ -497,6 +505,8 @@ public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequa
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.JumpSeries
 public import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
+-- the semimartingale topology and the vector integral of integrands that are not locally bounded
+public import MathFinLib.Probability.Analysis.SubsequenceInMeasure
 public import MathFinLib.Probability.Martingales.StochasticIntegral
 public import MathFinLib.Probability.Martingales.TimeChange
 -- OU generator on polynomials: the Hermite spectral layer of the OU/Vasicek family
