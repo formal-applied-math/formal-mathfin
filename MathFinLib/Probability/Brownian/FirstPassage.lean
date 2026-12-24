@@ -28,11 +28,6 @@ events `{τ_{a+b} ≤ τ_a + t}`. This is an application of the strong Markov pr
 (`IsBrownianReal.strong_markov`): after `τ_a` the path is `a` plus a new Brownian motion
 independent of the past, and it climbs `b` more in the time a Brownian motion takes to reach `b`.
 
-## Main definitions
-
-* `reachSet b t`: a measurable set of paths defined through rational times. A continuous path
-  belongs to it exactly when it reaches `[b, ∞)` by time `t`.
-
 ## Main results
 
 * `IsBrownianReal.ae_hittingAfter_Ici_ne_top`: a Brownian motion reaches every positive level
@@ -115,7 +110,7 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.ae_hittingAfter_Ici_ne_top
       exact absurd h (not_le.2 (WithTop.coe_lt_top t))
     refine (measure_mono hsub).trans_eq ?_
     rw [prob_compl_eq_one_sub₀
-        (nullMeasurableSet_hittingAfter_le hX hB.cont isClosed_Ici t),
+        (nullMeasurableSet_hittingAfter_le hX hB.cont isClosed_Ici 0 t),
       measure_hittingAfter_Ici_le_eq hB ha (by positivity), ← ENNReal.ofReal_one,
       ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two,
       ← ENNReal.ofReal_sub _ (by have := Phi_nonneg (-a / Real.sqrt t); positivity)]
@@ -143,25 +138,6 @@ lemma isStoppingTime_hittingAfter_Ici (hX : ∀ t, Measurable (X t))
   isStoppingTime_hittingAfter_of_isClosed
     (fun t ↦ (Filtration.stronglyAdapted_natural (fun t ↦ (hX t).stronglyMeasurable) t).measurable)
     hcont isClosed_Ici
-
-/-- The paths of `ℝ≥0 → ℝ` that reach `[b, ∞)` by time `t`, written through rational times so that
-the set is measurable on the product σ-algebra. On a continuous path it is the event
-`∃ s ≤ t, b ≤ w s` (`mem_reachSet_iff`). -/
-def reachSet (b : ℝ) (t : ℝ≥0) : Set (ℝ≥0 → ℝ) :=
-  {w | ∀ m : ℕ, ∃ q : ℚ, Real.toNNReal q ≤ t ∧
-    Metric.infDist (w (Real.toNNReal q)) (Set.Ici b) < 1 / (m + 1)}
-
-/-- `reachSet b t` is measurable on the product σ-algebra of the path space. -/
-lemma measurableSet_reachSet (b : ℝ) (t : ℝ≥0) : MeasurableSet (reachSet b t) :=
-  measurableSet_forall_infDist_lt (X := fun s (w : ℝ≥0 → ℝ) ↦ w s) _ t
-    fun s _ ↦ measurable_pi_apply s
-
-/-- A continuous path is in `reachSet b t` exactly when it is at least `b` somewhere in `[0, t]`. -/
-lemma mem_reachSet_iff {w : ℝ≥0 → ℝ} (hw : Continuous w) (b : ℝ) (t : ℝ≥0) :
-    w ∈ reachSet b t ↔ ∃ s ≤ t, b ≤ w s :=
-  (hittingAfter_le_iff_forall_infDist_lt (X := fun s (w : ℝ≥0 → ℝ) ↦ w s) isClosed_Ici
-    Set.nonempty_Ici hw t).symm.trans
-      (hittingAfter_Ici_le_iff (X := fun s (w : ℝ≥0 → ℝ) ↦ w s) hw b t)
 
 /-- **The path after the first passage.** On a continuous path with `X 0 < a`, the time to reach
 `a + b` is at most `τ_a + t` exactly when the path restarted at `τ_a` reaches `b` by time `t`. -/
@@ -197,8 +173,9 @@ motion with continuous paths, levels `a > 0` and `b ≥ 0`, an event `A` of the 
 So the extra time `τ_{a+b} − τ_a`, read on the events `{τ_{a+b} ≤ τ_a + t}`, is independent of
 `𝓕_{τ_a}` and has the law of `τ_b`. The proof
 restarts the path at `τ_a` (`IsBrownianReal.strong_markov`, with `τ_a < ∞` a.s. by
-`ae_hittingAfter_Ici_ne_top`) and reads both events through the measurable set of paths
-`reachSet b t`. -/
+`ae_hittingAfter_Ici_ne_top`) and reads both events through one measurable set of paths, which
+contains a continuous path exactly when it reaches `[b, ∞)` by time `t`
+(`exists_measurableSet_iff_exists_mem_of_isClosed`). -/
 theorem measure_inter_hittingAfter_Ici_add_le (hB : IsBrownianReal X P)
     (hX : ∀ t, Measurable (X t)) (hcont : ∀ ω, Continuous fun t ↦ X t ω) {a b : ℝ}
     (ha : 0 < a) (hb : 0 ≤ b)
@@ -211,27 +188,32 @@ theorem measure_inter_hittingAfter_Ici_add_le (hB : IsBrownianReal X P)
   obtain ⟨hW, hind⟩ := hB.strong_markov hX hτ (hB.ae_hittingAfter_Ici_ne_top hX ha)
   have hWm : Measurable W := measurable_randomShift hX hcont hτ
   have hpath : Measurable fun ω (s : ℝ≥0) ↦ X s ω := .of_eval hX
-  have hC := measurableSet_reachSet b t
+  -- a measurable set of paths that holds a continuous one iff it reaches `b` by time `t`
+  obtain ⟨C, hC, hCt⟩ := exists_measurableSet_iff_exists_mem_of_isClosed
+    (X := fun s (w : ℝ≥0 → ℝ) ↦ w s) (isClosed_Ici (a := b)) (n := 0) (i := t)
+    fun s _ ↦ measurable_pi_apply s
+  replace hCt {w : ℝ≥0 → ℝ} (hw : Continuous w) : w ∈ C ↔ ∃ s ≤ t, b ≤ w s := by
+    simpa using hCt w hw.continuousOn
   -- the increment event is the restarted path reaching `b` by time `t`, almost surely
   have hX0 := hB.eval_zero_ae_eq_zero
   have hevent : {ω | hittingAfter X (Set.Ici (a + b)) 0 ω ≤ hittingAfter X (Set.Ici a) 0 ω + t}
-      =ᵐ[P] W ⁻¹' reachSet b t := by
+      =ᵐ[P] W ⁻¹' C := by
     filter_upwards [hX0, hB.ae_hittingAfter_Ici_ne_top hX ha] with ω h0 hfin
     obtain ⟨σ, hσ⟩ := WithTop.ne_top_iff_exists.1 hfin
     have hcW : Continuous (W ω) :=
       ((hcont ω).comp (continuous_const.add continuous_id)).sub continuous_const
-    simp only [Set.mem_preimage, mem_reachSet_iff hcW, ← hσ, ← WithTop.coe_add]
+    simp only [Set.mem_preimage, hCt hcW, ← hσ, ← WithTop.coe_add]
     rw [hittingAfter_Ici_add_le_iff (hcont ω) hb (h0 ▸ ha) hσ.symm]
     simp only [W, randomShift, ← hσ]
     exact Iff.rfl
   -- the law of `τ_b` is the Wiener measure of the same set of paths
   have hlaw : P {ω | hittingAfter X (Set.Ici b) 0 ω ≤ (t : WithTop ℝ≥0)}
-      = P (W ⁻¹' reachSet b t) := by
+      = P (W ⁻¹' C) := by
     have hX' : {ω | hittingAfter X (Set.Ici b) 0 ω ≤ (t : WithTop ℝ≥0)}
-        = (fun ω (s : ℝ≥0) ↦ X s ω) ⁻¹' reachSet b t := by
+        = (fun ω (s : ℝ≥0) ↦ X s ω) ⁻¹' C := by
       ext ω
       simp only [Set.mem_ofPred_eq, Set.mem_preimage]
-      rw [hittingAfter_Ici_le_iff (hcont ω), mem_reachSet_iff (w := fun s ↦ X s ω) (hcont ω)]
+      rw [hittingAfter_Ici_le_iff (hcont ω), hCt (w := fun s ↦ X s ω) (hcont ω)]
     rw [hX', ← Measure.map_apply hpath hC, ← Measure.map_apply hWm hC,
       (hB.toIsPreBrownianReal.hasLaw_gaussianLimit hpath.aemeasurable).map_eq,
       (hW.toIsPreBrownianReal.hasLaw_gaussianLimit hWm.aemeasurable).map_eq]

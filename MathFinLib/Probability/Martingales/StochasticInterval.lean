@@ -143,6 +143,11 @@ theorem cutIoc_of_le [Zero E] {H : ℝ≥0 × Ω → E} {t : ℝ≥0} {ω : Ω} 
     (h : (t : WithTop ℝ≥0) ≤ τ ω) : cutIoc τ H (t, ω) = H (t, ω) :=
   indicator_of_mem (mem_stochIoc_zero.2 ⟨h0, h⟩) H
 
+/-- After `τ` the process cut at `τ` is `0`. -/
+theorem cutIoc_of_lt [Zero E] {H : ℝ≥0 × Ω → E} {t : ℝ≥0} {ω : Ω} (h : τ ω < t) :
+    cutIoc τ H (t, ω) = 0 :=
+  cutIoc_of_notMem (fun hz ↦ h.not_ge (mem_stochIoc_zero.1 hz).2) H
+
 theorem cutIoc_congr [Zero E] {H G : ℝ≥0 × Ω → E}
     (h : ∀ ω (t : ℝ≥0), 0 < t → (t : WithTop ℝ≥0) ≤ τ ω → H (t, ω) = G (t, ω)) :
     cutIoc τ H = cutIoc τ G :=

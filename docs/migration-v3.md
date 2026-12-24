@@ -164,21 +164,32 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 ### One stochastic calculus
 
 The Itô integral against Brownian motion is proved to be the integral against a semimartingale, and
-an Itô process has one definition. Stopped integrals use the stochastic intervals of BrownianMotion,
-and every Itô formula with a time argument uses one class of functions. All names below are relative
-to `MathFinLib.FilteredIto` unless they are written in full.
+each notion of an Itô process has an Itô differential (`HasItoDifferential`), which makes it a
+semimartingale. Stopped integrals use the stochastic intervals of BrownianMotion. Itô's formula with a
+time argument uses the class `HasC12On` for processes driven by Brownian motion. The formula along one
+path and the formula with jumps keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate
+the two. All names below are relative to `MathFinLib.FilteredIto` unless they are written in full.
 
 | Earlier API | Current API |
 |---|---|
 | `CommonIto.ItoProcFrom` and its lemmas `initial_ae`, `lift`, `restrict`, `ofCoefficients` | `CommonIto.ItoProc`, whose start is now a random variable. A real start `x` is the constant `fun _ ↦ x`. |
 | `CommonIto.ito_formula_from`, `ito_formula_all_from`, `ito_formula_at_from`, `ito_formula_localised_from`, `ito_formula_random_time_from`, `ito_formula_stopped_from` | The same names without `_from`. |
 | `CommonIto.ae_eq_localState_of_itoProcFrom`, `IsLipschitzSDESolution.itoProcFrom` | `CommonIto.ae_eq_localState_of_itoProc`, `IsLipschitzSDESolution.itoProc` |
-| `CommonIto.HasC12On` | `MathFinLib.HasC12On` in `Probability.Analysis.PartialDerivatives`. The time derivative is asked on the interior of the set. `IsC12On.hasC12On` and `HasC12On.isC12On` relate it to the class of the pathwise formula. |
+| `CommonIto.ItoProc.toFrom` | Removed. There is one structure. |
+| `CommonIto.HasC12On` | `MathFinLib.HasC12On` in `Probability.Analysis.PartialDerivatives`. The time derivative is asked on the interior of the set. |
+| `ito_formula_localState_c12`, `exists_isLocalMartingale_of_localState_time_drift_eq_zero`, `exists_isLocalMartingale_discounted_of_pde`, `exists_martingale_discounted_of_pde`, `integral_discounted_eq_of_pde`, `IsHestonState.exists_isLocalMartingale_discounted`, `IsHestonState.integral_discounted_eq` | Same names. The hypotheses on the derivatives are one hypothesis `HasC12On u u_t u_x u_xx s`. |
+| `CommonIto.ito_formula_stochasticIntegral` | Same name, with a random start. |
+| `MathFinLib.HasItoDifferential.continuousOn` | `MathFinLib.HasItoDifferential.ae_continuousOn` |
+| `CommonIto.measurable_exit` | `CommonStopping.measurable_apply_exitCap` |
 | `MathFinLib.contDiff_two_of_hasLineDerivAt` | `MathFinLib.contDiffOn_two_of_hasLineDerivAt`, on an open set |
 | `CommonStopping.stochInterval τ`, `measurableSet_stochInterval` | `stochIcc 0 τ` of BrownianMotion, `MathFinLib.measurableSet_stochIcc_zero` |
 | `beforeStop τ`, `measurableSet_beforeStop` | `stochIoc 0 τ` of BrownianMotion, `MathFinLib.measurableSet_stochIoc_zero` |
 | `(beforeStop τ).indicator H`, `beforeStop_indicator_apply` | `MathFinLib.cutIoc τ H`, `MathFinLib.cutIoc_coe_apply` |
 | `driftPath_beforeStop`, `norm_sq_indicator_beforeStop`, `memLp_indicator_beforeStop`, `LocalIto.PathwiseSquareIntegrable.indicator_beforeStop` | `driftPath_cutIoc`, `norm_sq_cutIoc`, `memLp_cutIoc`, `LocalIto.PathwiseSquareIntegrable.cut` |
+| `CommonStopping.stochInterval_eq_iInter` | Removed. `stochIcc` is predictable by `MathFinLib.measurableSet_stochIcc_zero`. |
+| `CommonIto.exists_isStop_abs_le` | `CommonStopping.exists_isStop_norm_le`, for a process with values in a normed space |
+| `MathFinLib.IsIntegralOperator.localItoMod_ae_eq`, `MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq` | Same names in `Probability.Martingales.Semimartingale.BrownianIntegral`, for a predictable integrand that is locally bounded and square integrable in time along almost every path. The agreement needs no complete filtration. |
+| `MathFinLib.monotone_setIntegral_Ioc`, `MathFinLib.locallyBoundedVariationOn_driftPath_comp` | Same names, for a rate that is integrable on each interval `(0, τ t]`, with a monotone clock `τ`. |
 
 ### One exit time
 
@@ -189,12 +200,28 @@ in the first three rows below were in `BlackScholes.AmericanPut.Stopping`.
 | Earlier API | Current API |
 |---|---|
 | `firstContactTime Z T`, `firstContactRule` | `exitCap T Z {0}ᶜ`, and `exitRule` for the set `{0}ᶜ`. `firstContactTime_mem` is `notMem_exitCap`, and `firstContactTime_pos_before` is `mem_of_lt_exitCap`. `Z` may be negative. |
-| `rectangleExitRule`, `rectangleMargin` and their lemmas | `exitRule` for the ball of radius `R` around `x`, with the horizon `δ`; `exitCap_pos`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases` |
-| `localizationMargin` and its lemmas | `interiorSet`. `interiorRule` is the exit from it. |
+| `firstContactTime_le_iff`, `measurable_zero_hit` | Removed. `exitRule` contains that the exit is a stopping time. |
+| `rectangleExitRule`, `rectangleMargin` and their lemmas (`rectangleExitRule_before`, `_pos`, `_spatial_bound`, `_boundary`, and `rectangleMargin_continuous`, `_adapted`, `_nonneg`, `_terminal`) | `exitRule` for the ball of radius `R` around `x`, with the horizon `δ`; `exitCap_pos`, `mem_of_lt_exitCap`, `mem_of_le_exitCap`, `exitCap_cases` |
+| `localizationMargin` and its lemmas (`localizationMargin_continuous`, `_adapted`, `_nonneg`, `_terminal`) | `interiorSet`. `interiorRule` is the exit from it. `interiorRule_le_contact`, `interiorRule_eventually_after` and `interiorRule_tendsto_contact` compare it with `exitCap T Z {0}ᶜ`. |
 | `classicalContactRule r q σ hp hadapt hpaths hK hS T` | `classicalContactRule K r q σ S hp hadapt hpaths T` |
 | `brownianClassicalContactRule hp hK hS T` | `brownianClassicalContactRule K S hp T` |
-| `FilteredIto.CommonIto.exitCap` and its lemmas | The same names in `MathFinLib`, in `Probability.Brownian.ExitTime` |
-| `FilteredIto.CommonOptional.exitTime` and its lemmas | `FilteredIto.CommonOptional.ratExitTime`: the infimum over rational dates, for a path that is continuous almost surely |
+| `FilteredIto.CommonIto.exitCap` and its lemmas | The same names in `MathFinLib`, in `Probability.Brownian.ExitTime`. That the exit is a stopping time of the filtered calculus is `FilteredIto.CommonStopping.isStop_exitCap`. |
+| `FilteredIto.CommonOptional.exitTime` and its lemmas (`exitTime_le_of_mem`, `exitTime_lt_iff`, `exitTime_eq_of_lt`, `le_of_le_exitTime`, `isOptional_exitTime`, `eventually_exitTime_eq`) | `FilteredIto.CommonOptional.ratExitTime`: the infimum over rational dates, for a path that is continuous almost surely. The lemmas have `ratExitTime` for `exitTime` in their names. |
+| `MathFinLib.exitTime_monotone` | `MathFinLib.exitTime_mono`, with the path as an explicit argument |
+| `MathFinLib.exists_rat_time_below` | Removed, no use was left. |
+
+A continuous path reaches a closed set at the hitting time. This was proved for three kinds of index
+and value, and is in `Probability.Martingales.ContinuousExit` once, for hitting times that start at
+any time `n`.
+
+| Earlier API | Current API |
+|---|---|
+| `hittingAfter_bot_le_iff_of_continuous` | `hittingAfter_le_iff_of_isClosed`, with the start `⊥`. It gives a time in `[⊥, t]`. |
+| `hittingAfter_bot_mem_of_le_of_continuous`, `hittingAfter_mem_of_le_of_continuous` | `hittingAfter_untopA_mem_of_isClosed`, for a finite hitting time |
+| `hittingAfter_le_iff_forall_infDist_lt`, `measurableSet_forall_infDist_lt` | `exists_measurableSet_iff_exists_mem_of_isClosed` |
+| `reachSet`, `mem_reachSet_iff`, `measurableSet_reachSet` | `exists_measurableSet_iff_exists_mem_of_isClosed`, for the closed set `[b, ∞)` |
+| `exists_max_norm` | Removed. `IsCompact.exists_isMaxOn` of Mathlib gives it. |
+| `StronglyAdapted.isStoppingTime_hittingAfter_norm`, `StronglyAdapted.isLocalizingSequence_hittingAfter_norm` | Same names, with the start of the hitting time as the last argument before the measure |
 
 ### Coherent risk on bounded losses
 
@@ -241,3 +268,77 @@ theorem behind them holds for convex sets.
 | Earlier API | Current API |
 |---|---|
 | `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
+
+### Arrival times of a claim or Poisson stream
+
+The counting hypothesis was stated at every real time, which no process satisfies: at a negative time
+no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for every `t : ℝ≥0` and `n`,
+`n ≤ N t ω ↔ arrivalTime ξ n ω ≤ t`. A Poisson process counts its own interarrival times
+(`IsPoissonProcess.isArrivalCount`).
+
+| Earlier API | Current API |
+|---|---|
+| `IsClaimCount` | `IsArrivalCount` |
+| `claimCount_ae` | `IsPoissonProcess.isArrivalCount` |
+| `exists_surplus_neg_iff_of_path` | `exists_surplus_neg_iff`, for the path of one scenario. |
+| `map_count_eq_poissonMeasure`, `map_add_count_eq_poissonMeasure`, `thinned_streams_of_arrival_times` | Same names, with `N : ℝ≥0 → Ω → ℕ` and `IsArrivalCount`. |
+| `measurable_count_comap` | Removed. `IsArrivalCount.indepFun` gives the independence it was used for. |
+| `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability, for a time `τ` that is almost surely the first arrival. |
+
+### Bond markets indexed by the yield
+
+A market with numéraire `(1 + y)^⌊t⌋` exists for `y > -1` only, and the statements about a family of
+such markets asked for one at every real yield.
+
+| Earlier API | Current API |
+|---|---|
+| `price_family_eq_bondPriceDisc` | `price_family_eventuallyEq_bondPriceDisc`, near a yield `y > -1`. |
+| `sum_deriv_keyRate_eq_deriv_price`, `hasDerivAt_price_yield`, `hasDerivAt_deriv_price_yield` | Same names, with `0 < 1 + y` in the hypotheses. `exists_yieldFamily` gives such a family. |
+
+### Gaussian value-at-risk and expected shortfall
+
+`Risk/Gaussian.lean` keeps the closed forms `gaussianVaR` and `gaussianCVaR`. Its statements about the
+formulas alone are gone, and its theorems are about losses.
+
+| Earlier API | Current API |
+|---|---|
+| `gaussianVaR_affine`, `gaussianCVaR_affine` | `valueAtRisk_affine_of_hasGaussianLaw`, `expectedShortfall_affine_of_hasGaussianLaw` |
+| `gaussianVaR_standard`, `gaussianCVaR_standard` | `valueAtRisk_of_hasLaw_stdNormal`, `expectedShortfall_of_hasLaw_stdNormal` |
+| `gaussianCVaR_sub_VaR`, `gaussianCVaR_eq_VaR_plus_tail_term` | `expectedShortfall_sub_valueAtRisk_of_hasGaussianLaw` |
+| `valueAtRisk_add_const_of_hasGaussianLaw`, `valueAtRisk_const_mul_of_hasGaussianLaw` | `valueAtRisk_affine_of_hasGaussianLaw` |
+| `expectedShortfall_add_const_of_hasGaussianLaw`, `expectedShortfall_const_mul_of_hasGaussianLaw` | `expectedShortfall_affine_of_hasGaussianLaw` |
+| `gaussianVaR_volatility_scaling` | `valueAtRisk_sum_range_of_hasLaw_gaussianReal` |
+| `gaussianVaR_additive_at_rho_one`, `gaussianCVaR_additive_at_rho_one` (`Risk/Additivity.lean`) | `valueAtRisk_add_of_covariance_eq`, `expectedShortfall_add_of_covariance_eq` |
+
+### Pricing measures with a bounded density
+
+| Earlier API | Current API |
+|---|---|
+| `price_europeanCall_of_isPricingMeasure_bdd`, `exists_memLp_two_density_of_bdd`, `exists_memLp_two_withDensity_of_bdd`, `integrable_inv_ZTpred_const`, `ae_mul_ZTpred_const_neg`, `processToLpPredictable_neg` | Removed. `trim_eq_of_isPricingMeasure` (`Models/BlackScholes/Completeness.lean`) needs no bound on the density. |
+
+### The market with two states and the discrete Itô formula
+
+A market with two states is the market `fun _ : Fin 1 ↦ ![a, b]` with finitely many states. It has no
+definitions of its own any more.
+
+| Earlier API | Current API |
+|---|---|
+| `HasEMMTwoState a b`, `HasArbitrageTwoState a b` | `HasEMMMultiState (fun _ : Fin 1 ↦ ![a, b])`, `HasArbitrageMultiState (fun _ : Fin 1 ↦ ![a, b])` |
+| `hasEMMTwoState_iff_multi`, `hasArbitrageTwoState_iff_multi` | Removed. The two sides are the same statement now. |
+| `noArbitrage_of_emm`, `hasEMMTwoState_iff_not_hasArbitrage` | `noArbitrage_of_emm_multi`, `hasEMM_multi_iff_not_hasArbitrage` |
+| `emm_of_signs`, `emm_of_signs_swapped`, `emm_of_trivial_market` | `hasEMMMultiState_two_iff` |
+| `signs_opposite_of_not_hasArbitrageTwoState` | `not_hasArbitrageMultiState_two_iff` |
+| `emmWeightUp z_up z_down`, `emmWeightDown z_up z_down` | `centringWeight z_up z_down`, `centringWeight z_down z_up` |
+| `binomial_q_eq_emm`, `binomial_emmWeightDown_eq` | `centringWeight_binomial_up`, `centringWeight_binomial_down` |
+| `itoDrift f' f'' μ σ` | `itoDrift2D 0 f' f'' μ σ` in `Probability.Brownian.Ito.ItoLemma2D` |
+| `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
+| `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
+| Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
+
+### Corpus entries that were removed
+
+| Entry | Now |
+|---|---|
+| `mf-gaussian-var-translation-law`, `mf-gaussian-var-pos-homog-law`, `mf-gaussian-es-translation-law`, `mf-gaussian-es-pos-homog-law` | `mf-gaussian-var-affine`, `mf-gaussian-cvar-affine`: one affine rule for each risk measure. |
+| `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
+| `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |

@@ -17,13 +17,14 @@ public import MathFinLib.Models.BlackScholes.PowerCall
 `Contracts/Instruments/Options.lean` defines the instruments and says what they pay; this file
 prices them in one model. `BlackScholes.assets` is the single-asset Black–Scholes market as a
 model map, and each instrument's `Contract.value` under it is the closed form
-`MathFinLib/BlackScholes/` already proves. Another model gets its own file of the same shape and its
+`Models/BlackScholes/` proves. Another model gets its own file of the same shape and its
 own namespace (`Models/Binomial/Binomial.lean`, `Contracts.Binomial`); the instruments do not
 change.
 
 `BlackScholes.assets` is constant in `t`: every instrument priced here observes the underlying
 only at its maturity `T`, so the model's value at other times is irrelevant to what gets priced. A
-path-dependent instrument needs the full path and is deferred.
+path-dependent instrument is priced on the path, `BlackScholes.pathAssets`
+(`Models/BlackScholes/BlackScholesAsian.lean`, `Models/BlackScholes/BlackScholesChooser.lean`).
 
 Nothing new is proved about Black–Scholes here. A single cash flow's value is the integral of
 its discounted payoff (`Contract.value_pay`), which is exactly the integral `bs_call_formula`,
@@ -88,8 +89,8 @@ namespace MathFinLib.Contracts.BlackScholes
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- The single-asset Black–Scholes market as a model map. Every instrument in
-this file observes only at `T`, so the value at other times is irrelevant; a
-path-dependent instance needs the full GBM path and is deferred. -/
+this file observes only at `T`, so the value at other times is irrelevant. The path model is
+`BlackScholes.pathAssets`. -/
 noncomputable def assets (S_0 r σ T : ℝ) (Z : Ω → ℝ) : Unit → ℝ≥0 → Ω → ℝ :=
   fun _ _ ω ↦ bsTerminal S_0 r σ T (Z ω)
 

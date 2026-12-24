@@ -29,8 +29,9 @@ capped a little before the horizon. The first contact of `Z` with `0` is the exi
   (non-strict) sense.
 * `interiorRule_le_contact`: if `Z T = 0`, the interior rule is at most the first contact of `Z`
   with `0`.
-* `interiorRule_eventually_after`, `interiorRule_tendsto_contact`: for nonnegative `Z` with
-  `Z T = 0`, the interior rules converge to the first contact as `n → ∞`.
+* `interiorRule_eventually_after`: for nonnegative `Z`, the interior rules pass each time before the
+  first contact.
+* `interiorRule_tendsto_contact`: if also `Z T = 0`, they converge to the first contact as `n → ∞`.
 
 ## Tags
 
@@ -124,6 +125,8 @@ theorem interiorRule_le_contact (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W)
   rw [mem_singleton_iff.1 hzero] at h
   exact (localizationEps_pos n).not_gt h
 
+/-- If `Z` is nonnegative, then for each time `u` before its first contact with `0` the interior
+rules stop after `u` from some `n` on. -/
 theorem interiorRule_eventually_after (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W)
     (hcZ : ∀ ω, Continuous (fun t => Z t ω)) (hcW : ∀ ω, Continuous (fun t => W t ω))
     (hnonneg : ∀ t ω, 0 ≤ Z t ω) {T : ℝ≥0} (ω : Ω) {u : ℝ≥0} (hu : u < exitCap T Z {0}ᶜ ω) :
@@ -152,6 +155,8 @@ theorem interiorRule_eventually_after (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W
   · exact hn.trans_le (hmin (show s ∈ Icc 0 u from ⟨zero_le,hs⟩))
   · exact (hmax (show s ∈ Icc 0 u from ⟨zero_le,hs⟩)).trans_lt hnR
 
+/-- If `Z` is nonnegative and `Z T = 0`, then the interior rules converge to its first contact with
+`0`. -/
 theorem interiorRule_tendsto_contact (hZ : Adapted 𝓕 Z) (hW : Adapted 𝓕 W)
     (hcZ : ∀ ω, Continuous (fun t => Z t ω)) (hcW : ∀ ω, Continuous (fun t => W t ω))
     (hnonneg : ∀ t ω, 0 ≤ Z t ω) {T : ℝ≥0} (hterminal : ∀ ω, Z T ω = 0) (ω : Ω) :

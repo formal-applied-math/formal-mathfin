@@ -26,9 +26,10 @@ discounted bond price and `a` its drift.
 * `forall_le_driftPath_eq_zero_iff`, `forall_driftPath_eq_zero_iff`: for a rate with continuous
   path, the drift path vanishes at all times up to a horizon `T` (all times) iff the rate vanishes
   on `(0, T]` (on `(0, ∞)`): the fundamental theorem of calculus.
-* `locallyBoundedVariationOn_driftPath`, `locallyBoundedVariationOn_driftPath_comp`: the drift path
-  of a rate with continuous path has locally bounded variation, also read through a monotone clock
-  such as `t ↦ min t T`.
+* `locallyBoundedVariationOn_driftPath_comp`: the drift path of a rate that is integrable on each
+  `(0, τ t]` has locally bounded variation when it is read through the monotone clock `τ`, for
+  example `t ↦ min t T`. `locallyBoundedVariationOn_driftPath` is the case of a rate with continuous
+  path.
 * `isLocalMartingale_iff_drift_eq_zero`: **`X − X₀` is a local martingale iff the drift rate
   vanishes**, for `X = X₀ + ∫₀ ᵗa ds + M` almost surely at all times, `M` an adapted continuous
   local martingale starting at `0`, `a` almost surely continuous, on a `P`-complete filtration.
@@ -72,39 +73,42 @@ open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- The integral over `(0, t]` of a continuous nonnegative function is monotone in `t`. -/
-theorem monotone_setIntegral_Ioc {f : ℝ≥0 → ℝ} (hf : Continuous f) (h0 : ∀ s, 0 ≤ f s) :
-    Monotone fun t : ℝ≥0 ↦ ∫ s in Ioc 0 t, f s ∂timeMeasure :=
-  fun _ t hst ↦ setIntegral_mono_set hf.integrableOn_Ioc (ae_of_all _ h0)
-    (ae_of_all _ fun _ hx ↦ Ioc_subset_Ioc_right hst hx)
+/-- The integral over `(0, τ t]` of a nonnegative function is monotone in `t`, for a monotone clock
+`τ`. -/
+theorem monotone_setIntegral_Ioc {f : ℝ≥0 → ℝ} {τ : ℝ≥0 → ℝ≥0} (hτ : Monotone τ)
+    (hf : ∀ t, IntegrableOn f (Ioc 0 (τ t)) timeMeasure) (h0 : ∀ s, 0 ≤ f s) :
+    Monotone fun t ↦ ∫ s in Ioc 0 (τ t), f s ∂timeMeasure :=
+  fun _ t hst ↦ setIntegral_mono_set (hf t) (ae_of_all _ h0)
+    (Ioc_subset_Ioc_right (hτ hst)).eventuallySubset
 
-/-- **The drift path of a rate with continuous path has locally bounded variation, also read
-through a monotone clock `τ`**: it is the difference of the integrals of the positive and the
-negative part of the rate, each monotone in `τ t` and `τ` is monotone. The clock `t ↦ min t T`
-freezes the path at a horizon `T`. -/
-theorem locallyBoundedVariationOn_driftPath_comp {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
-    (hb : Continuous fun s ↦ b s ω) {τ : ℝ≥0 → ℝ≥0} (hτ : Monotone τ) :
+/-- **The drift path of an integrable rate, read through a monotone clock `τ`, has locally bounded
+variation**: it is the difference of the integrals of the positive and the negative part of the
+rate, each monotone in time. The clock `t ↦ min t T` freezes the path at a horizon `T`, and then the
+rate has to be integrable on `(0, T]` only. -/
+theorem locallyBoundedVariationOn_driftPath_comp {b : ℝ≥0 → Ω → ℝ} {ω : Ω} {τ : ℝ≥0 → ℝ≥0}
+    (hτ : Monotone τ) (hb : ∀ t, IntegrableOn (fun s ↦ b s ω) (Ioc 0 (τ t)) timeMeasure) :
     LocallyBoundedVariationOn (fun t ↦ driftPath b (τ t) ω) univ := by
-  have hp : Continuous fun s ↦ max (b s ω) 0 := hb.max continuous_const
-  have hm : Continuous fun s ↦ max (-b s ω) 0 := hb.neg.max continuous_const
+  have hp (t : ℝ≥0) : IntegrableOn (fun s ↦ max (b s ω) 0) (Ioc 0 (τ t)) timeMeasure :=
+    Integrable.pos_part (hb t)
+  have hm (t : ℝ≥0) : IntegrableOn (fun s ↦ max (-b s ω) 0) (Ioc 0 (τ t)) timeMeasure :=
+    Integrable.neg_part (hb t)
   have hdec (t : ℝ≥0) : driftPath b (τ t) ω
       = (∫ s in Ioc 0 (τ t), max (b s ω) 0 ∂timeMeasure)
         - ∫ s in Ioc 0 (τ t), max (-b s ω) 0 ∂timeMeasure := by
-    rw [driftPath, ← integral_sub hp.integrableOn_Ioc hm.integrableOn_Ioc]
-    exact setIntegral_congr_fun measurableSet_Ioc fun s _ ↦
-      (max_zero_sub_max_neg_zero_eq_self _).symm
+    rw [driftPath, ← integral_sub (hp t) (hm t)]
+    exact integral_congr_ae (ae_of_all _ fun s ↦ (max_zero_sub_max_neg_zero_eq_self _).symm)
   rw [funext hdec]
   exact locallyBoundedVariationOn_sub
-    (((monotone_setIntegral_Ioc hp fun s ↦ le_max_right _ _).comp hτ).monotoneOn _
+    ((monotone_setIntegral_Ioc hτ hp fun s ↦ le_max_right _ _).monotoneOn _
       |>.locallyBoundedVariationOn)
-    (((monotone_setIntegral_Ioc hm fun s ↦ le_max_right _ _).comp hτ).monotoneOn _
+    ((monotone_setIntegral_Ioc hτ hm fun s ↦ le_max_right _ _).monotoneOn _
       |>.locallyBoundedVariationOn)
 
 /-- **The drift path of a rate with continuous path has locally bounded variation.** -/
 theorem locallyBoundedVariationOn_driftPath {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hb : Continuous fun s ↦ b s ω) :
     LocallyBoundedVariationOn (fun t ↦ driftPath b t ω) univ :=
-  locallyBoundedVariationOn_driftPath_comp hb monotone_id
+  locallyBoundedVariationOn_driftPath_comp monotone_id fun _ ↦ hb.integrableOn_Ioc
 
 /-- **A rate with continuous path has a drift path vanishing up to a horizon iff it vanishes
 there.** The drift path `t ↦ ∫₀ᵗ b` vanishes at every time `t ≤ T` iff the rate vanishes on
@@ -253,8 +257,8 @@ theorem isLocalMartingale_iff_drift_eq_zero_of_horizon [IsProbabilityMeasure P] 
         have : (fun t ↦ X t ω - X 0 ω - M t ω) = fun t ↦ driftPath a (min t T) ω :=
           funext fun t ↦ by linarith [hdec ω t]
         rw [this]
-        exact locallyBoundedVariationOn_driftPath_comp (ha ω)
-          (τ := fun t ↦ min t T) fun _ _ h ↦ min_le_min h le_rfl)
+        exact locallyBoundedVariationOn_driftPath_comp (τ := fun t ↦ min t T)
+          (fun _ _ h ↦ min_le_min_right T h) fun _ ↦ (ha ω).integrableOn_Ioc)
       fun ω ↦ by simp [hM0 ω]
     filter_upwards [hD] with ω h1 s hs hsT
     refine (forall_le_driftPath_eq_zero_iff (ha ω) T).1 (fun t ht ↦ ?_) s hs hsT

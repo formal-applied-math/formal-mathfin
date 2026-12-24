@@ -190,7 +190,9 @@ lemma exists_ratTimes_between {a b : ℝ≥0} (hab : a < b) : ∃ q ∈ ratTimes
   · rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ hq0]; exact hq1
   · rw [← NNReal.coe_lt_coe, Real.coe_toNNReal _ hq0]; exact hq2
 
-/-- Infimum of rational dates in `[0, T]` at which `g ≥ n`, with value `T` if none qualify. -/
+/-- The infimum of the rational times in `[0, T]` at which `g ≥ n`, or `T` if there is none. Capped
+at `T`, a continuous path reaches `n` no later than this and exceeds `n` no earlier. It is an
+optional time for every adapted `g` (`isOptional_ratExitTime`), whatever the paths are. -/
 def ratExitTime (T : ℝ≥0) (g : ℝ≥0 → Ω → ℝ) (n : ℝ) (ω : Ω) : ℝ≥0 :=
   sInf (insert T {q | q ∈ ratTimes ∧ q ≤ T ∧ n ≤ g q ω})
 

@@ -55,9 +55,9 @@ motion with drift `r − q`. The theorems are
 `MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn` and
 `brownianUsualStockBoundary_strictConvexOn` in
 `MathFinLib/Models/BlackScholes/American/Stopping/Regularity/PhysicalBoundaryConvexity.lean`, from Robert
-Martin's proof ([#212](https://github.com/formal-applied-math/mathfinlib/pull/212)). Convexity
-is in the chord sense; `C²` regularity is not claimed, and for `q > r` the boundary is known not
-to be convex.
+Martin's proof ([#212](https://github.com/formal-applied-math/mathfinlib/pull/212)). `B''(τ) > 0`
+as well (`deriv_deriv_brownianUsualExerciseBoundary_pos`). For `q > r` the boundary is known not to
+be convex.
 
 ### 2. Explicit semialgebraic no-butterfly domain for 5-parameter SVI: solved ([MF-OP-007](research-problems/README.md))
 

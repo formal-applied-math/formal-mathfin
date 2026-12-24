@@ -115,7 +115,7 @@ variable [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I] [Den
 namespace IsStableProcessSpace
 
 lemma no_low_tail (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G) (hz : ∀ n, Z n ∈ G) {c : ℝ}
     (hlo : ∀ n, ∀ᵐ ω ∂P, ∀ t, c ≤ Z n t ω) (hc : CauchyUniformInProbability P Z)
     (he : ∀ᵐ ω ∂P, ∃ y, Tendsto (fun n ↦ Z n ⊤ ω) atTop (𝓝 y) ∧ b ≤ y)
@@ -171,16 +171,16 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
   have hc (ω) : Continuous (fun t ↦ D t ω) :=
     (hg.continuous _ hx ω).neg.max continuous_const
   let τ := hittingAfter D {x | a ≤ ‖x‖} ⊥
-  have ht := hD.isStoppingTime_hittingAfter_norm hc a
-  have hh (ω t) := hittingAfter_bot_le_iff_of_continuous (t := t)
-    (hc ω) (isClosed_le (continuous_const (y := a)) continuous_norm)
+  have ht := hD.isStoppingTime_hittingAfter_norm hc a ⊥
+  have hcl : IsClosed {x : ℝ | a ≤ ‖x‖} := isClosed_le continuous_const continuous_norm
+  have hh (ω t) := MathFinLib.hittingAfter_le_iff_of_isClosed hcl (hc ω) ⊥ t
   refine ⟨_, hg.stop _ hx _ ht, fun t ω ↦ ?_, fun t ω ↦ ?_, fun ω hw t ↦ ?_⟩
   · have hτ : (⊥ : I) < τ ω := by
       apply lt_of_not_ge
       intro hle
       obtain ⟨u, hu, hh'⟩ := (hh ω ⊥).mp hle
       change a ≤ ‖D u ω‖ at hh'
-      simp only [D, le_bot_iff.mp hu, hg.start _ hx, neg_zero, max_self, norm_zero] at hh'
+      simp only [D, le_bot_iff.mp hu.2, hg.start _ hx, neg_zero, max_self, norm_zero] at hh'
       exact ha.not_ge hh'
     have hu := norm_stoppedIndicator_hittingAfter_le hc ha.le t ω
     change ‖stoppedProcess (fun s ↦ {ω | ⊥ < τ ω}.indicator (D s)) τ t ω‖ ≤ a at hu
@@ -189,9 +189,8 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
   · rcases le_total (t : WithTop I) (τ ω) with h | h
     · exact Or.inl (stoppedProcess_eq_of_le h)
     right
-    have hu : a ≤ ‖D (τ ω).untopA ω‖ :=
-      hittingAfter_bot_mem_of_le_of_continuous (hc ω)
-        (isClosed_le (continuous_const (y := a)) continuous_norm) h
+    have hu : a ≤ ‖D (τ ω).untopA ω‖ := MathFinLib.hittingAfter_untopA_mem_of_isClosed hcl (hc ω)
+      (ne_top_of_le_ne_top WithTop.coe_ne_top h)
     dsimp only [D] at hu
     rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)] at hu
     rw [stoppedProcess, min_eq_right h]
@@ -208,7 +207,7 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
 /-- The terminal lower bound of a covered claim controls the loss bound
 needed for its elementary approximations. -/
 theorem candidate_of_covered (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G) {f : Ω → ℝ} (hf : Measurable f)
     (hl : ∀ᵐ ω ∂P, b ≤ f ω) (h : Covered 𝓕 P G f) {a : ℝ} (ha : 0 < a)
     (hab : -a < b - 1) {r : ℝ} (hr : 0 < r) :

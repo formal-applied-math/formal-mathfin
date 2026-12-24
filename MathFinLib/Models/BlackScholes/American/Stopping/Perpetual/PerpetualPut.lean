@@ -603,21 +603,14 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
       simpa only [setIntegral_univ] using
         (hN.setIntegral_eq (zero_le : (0 : ℝ≥0) ≤ n) MeasurableSet.univ).symm
     -- the path at and before the hitting time
-    have hat (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) {t : ℝ≥0} (ht : τ ω = t) : P t ω = Sstar := by
-      refine le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) ?_
-      by_contra! hlt
-      obtain ⟨u, hu, hPu⟩ := intermediate_value_Icc' (zero_le : (0 : ℝ≥0) ≤ t)
-        (hPc ω).continuousOn ⟨hlt.le, (hP0 ω hω).symm ▸ hle.le⟩
-      have hut : u < t := lt_of_le_of_ne hu.2 (by rintro rfl; exact hlt.ne hPu)
-      have hτu : τ ω ≤ u :=
-        hittingAfter_le_of_mem (zero_le : (0 : ℝ≥0) ≤ u) (show P u ω ∈ Iic Sstar from hPu.le)
-      rw [ht] at hτu
-      exact (not_le.2 hut) (WithTop.coe_le_coe.1 hτu)
     have hge (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) (t : ℝ≥0) (ht : (t : WithTop ℝ≥0) ≤ τ ω) :
         Sstar ≤ P t ω := by
-      rcases ht.lt_or_eq with hlt | heq
-      · exact (not_le.1 (notMem_of_lt_hittingAfter hlt (zero_le : (0 : ℝ≥0) ≤ t))).le
-      · exact (hat ω hω heq.symm).ge
+      rcases eq_or_ne t 0 with rfl | ht0
+      · exact hle.le.trans_eq (hP0 ω hω).symm
+      · exact mem_of_le_hittingAfter (isClosed_Ici (a := Sstar)) (fun x hx ↦ (not_le.1 hx).le)
+          (hPc ω) (pos_iff_ne_zero.2 ht0) ht
+    have hat (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) {t : ℝ≥0} (ht : τ ω = t) : P t ω = Sstar :=
+      le_antisymm (hittingAfter_mem_of_isClosed isClosed_Iic (hPc ω) ht) (hge ω hω t ht.ge)
     -- `G n = (S / S*)^{−m} N_{τ ∧ n}` lies in `[0, 1]` and tends to `e^{−rτ}; τ < ∞`
     let Ginf : (ℝ≥0 → ℝ) → ℝ := fun ω ↦ if τ ω = ⊤ then 0 else Real.exp (-r * (τ ω).untopA)
     have hGle (n : ℝ≥0) (ω : ℝ≥0 → ℝ) (hω : brownian 0 ω = 0) :

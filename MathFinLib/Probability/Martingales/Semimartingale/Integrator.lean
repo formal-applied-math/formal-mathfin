@@ -33,8 +33,8 @@ That càdlàg local martingales and processes of finite variation are integrator
 The notion is in the spirit of Bichteler (1981) and of Métivier and Pellaumail (1977). Neither text
 was read for this module.
 
-Under the usual conditions, the theorem of Bichteler and Dellacherie says that such a process is a
-semimartingale. That converse is not proved here.
+Under the usual conditions such a process is a semimartingale. This is the theorem of Bichteler and
+Dellacherie, `isIntegrator_iff_isSemimartingale`.
 
 ## Main definitions
 

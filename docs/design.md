@@ -85,7 +85,7 @@ its extra hypothesis) for each property it carries back. Without the map, every 
 representations needs its own bridge theorems, and the two definitions drift apart.
 
 The library's bridges are this principle at the scale of modules
-([`architecture.md`](architecture.md#the-bridge-methodology), [`bridges.md`](bridges.md)): a
+([`architecture.md`](architecture.md#joins), [`bridges.md`](bridges.md)): a
 constructor such as `BSCallHyp.of_isPreBrownian` turns a `Probability/` object into the
 hypothesis a pricing module already consumes, instead of a second pricing module built on Brownian
 motion. The same discipline applies to smaller changes: a discounted price process, a change of

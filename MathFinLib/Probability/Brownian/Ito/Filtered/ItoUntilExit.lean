@@ -79,12 +79,6 @@ theorem exists_itoTest_eventuallyEq {ι : Type*} [Fintype ι] {U K : Set (ι →
   filter_upwards [h1.filter_mono (nhds_le_nhdsSet hx)] with z hz
   rw [hz, one_mul]
 
-/-- The capped exit time from an open set is a stopping time. -/
-theorem isStop_exitCap {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E] [BorelSpace E]
-    {X : ℝ≥0 → Ω → E} {V : Set E} (hV : IsOpen V) (ha : ∀ t, StronglyMeasurable[ℱ t] (X t))
-    (hc : ∀ ω, Continuous fun t ↦ X t ω) : IsStop ℱ (exitCap T X V) :=
-  isStop_iff_isStoppingTime.mpr (isStoppingTime_exitCap hV (fun t ↦ (ha t).measurable) hc T)
-
 /-- **Itô's formula up to the exit from `(δ, ∞)`.** -/
 theorem ito_until {W V a b H : ℝ≥0 → Ω → ℝ} {c δ : ℝ} {f f' f'' : ℝ → ℝ}
     (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)

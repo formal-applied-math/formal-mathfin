@@ -189,15 +189,13 @@ theorem tendstoInMeasure_pathLeftSum_localItoMod (hB : IsFilteredPreBrownian B �
   have hσbN (N : ℕ) :
       PathwiseSquareIntegrable ℱ T fun s ω ↦ clampM N (σ s ω) * clampM N (b s ω) :=
     .ofContinuous (fun s ↦ (hc hσ N s).mul (hc hb N s)) fun ω ↦ (hcc hσc N ω).mul (hcc hbc N ω)
-  have hEc (ω : Ω) : Continuous fun s ↦ |σ s ω| + |b s ω| := (hσc ω).abs.add (hbc ω).abs
-  obtain ⟨τ, hτ, -, hτE, hτT⟩ := exists_isStop_abs_le (ℱ := ℱ) (E := fun s ω ↦ |σ s ω| + |b s ω|)
-    (fun s ↦ (continuous_abs.comp_stronglyMeasurable (hσ s)).add
-      (continuous_abs.comp_stronglyMeasurable (hb s))) hEc T
-  have hE (N : ℕ) (ω : Ω) (s : ℝ≥0) (h : |(|σ s ω| + |b s ω|)| ≤ N) :
-      clampM N (σ s ω) = σ s ω ∧ clampM N (b s ω) = b s ω := by
-    have h1 := (le_abs_self _).trans h
-    exact ⟨clampM_eq_self (by linarith [abs_nonneg (b s ω)]),
-      clampM_eq_self (by linarith [abs_nonneg (σ s ω)])⟩
+  have hEc (ω : Ω) : Continuous fun s ↦ (σ s ω, b s ω) := (hσc ω).prodMk (hbc ω)
+  obtain ⟨τ, hτ, -, hτE, hτT⟩ := exists_isStop_norm_le (ℱ := ℱ) (X := fun s ω ↦ (σ s ω, b s ω))
+    (fun s ↦ (hσ s).prodMk (hb s)) hEc T
+  have hE (N : ℕ) (ω : Ω) (s : ℝ≥0) (h : ‖(σ s ω, b s ω)‖ ≤ N) :
+      clampM N (σ s ω) = σ s ω ∧ clampM N (b s ω) = b s ω :=
+    ⟨clampM_eq_self ((norm_fst_le (σ s ω, b s ω)).trans h),
+      clampM_eq_self ((norm_snd_le (σ s ω, b s ω)).trans h)⟩
   -- on the event `τ N = T` nothing is cut on `[0, T]`
   have hA : Tendsto (fun N ↦ μ {ω | τ N ω = T}ᶜ) atTop (𝓝 0) := by
     have hm (N : ℕ) : MeasurableSet {ω | τ N ω = T}ᶜ := by
@@ -207,9 +205,9 @@ theorem tendstoInMeasure_pathLeftSum_localItoMod (hB : IsFilteredPreBrownian B �
       (A := (∅ : Set Ω)) MeasurableSet.empty hm
       (ae_of_all _ fun ω ↦ (hτT ω).mono fun N hN ↦ by simp [hN])
   have h0 (N : ℕ) (ω : Ω) (hω : τ N ω = T) (s : ℝ≥0) (hs : s ≤ T) :
-      |(|σ s ω| + |b s ω|)| ≤ N := by
+      ‖(σ s ω, b s ω)‖ ≤ N := by
     rcases eq_or_ne s 0 with rfl | hs0
-    · refine le_of_tendsto ((hEc ω).abs.continuousWithinAt.tendsto (s := Ioi 0) (x := 0)) ?_
+    · refine le_of_tendsto ((hEc ω).norm.continuousWithinAt.tendsto (s := Ioi 0) (x := 0)) ?_
       filter_upwards [Ioc_mem_nhdsGT hT] with s hs using hτE N ω s hs.1 (hω ▸ hs.2)
     · exact hτE N ω s (pos_iff_ne_zero.2 hs0) (hω ▸ hs)
   refine LocalisationInMeasure.tendstoInMeasure_of_ae_eqOn hA (fun N ↦

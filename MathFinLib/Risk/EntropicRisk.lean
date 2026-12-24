@@ -75,8 +75,8 @@ against `acceptableUnderUtility`, which works on finite weights `p i = P {i}`.
 * `entropicRisk_le_entropicRisk_iff`, `entropicRisk_smul`, `entropicRisk_add_eq_tilted`:
   comparison through exponential moments, scaling against risk aversion, and additivity under
   the tilt.
-* `tendsto_entropicRisk_zero_of_finite`: on a finite space, the zero-risk-aversion limit is the
-  expectation.
+* `tendsto_entropicRisk_zero`: for a loss with exponential moments of both signs, the
+  zero-risk-aversion limit is the expectation.
 * `isLawInvariant_entropicRisk`: `ρ_γ` depends on the loss only through its law.
 * `entropicRisk_gaussianReal`, `entropicRisk_neg_gaussianReal`: `ρ_γ(X) = m + γ v / 2` for a loss
   `X ~ N(m, v)`, and `−m + γ v / 2` for a position.
@@ -155,19 +155,26 @@ theorem entropicRisk_add_eq_tilted {Ω : Type*} [MeasurableSpace Ω] {P : Measur
   simp only [he, log_div hZY.ne' hZ.ne']
   ring
 
-/-- On a finite probability space the entropic risk tends to the expectation as risk aversion
-decreases to zero. -/
-theorem tendsto_entropicRisk_zero_of_finite {Ω : Type*} [Finite Ω] [MeasurableSpace Ω]
-    [MeasurableSingletonClass Ω] {Q : Measure Ω} [IsProbabilityMeasure Q] (H : Ω → ℝ) :
+/-- The entropic risk of a loss with exponential moments of both signs tends to the expectation as
+risk aversion decreases to zero. -/
+theorem tendsto_entropicRisk_zero {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {H : Ω → ℝ} (hi : 0 ∈ interior (integrableExpSet H Q)) :
     Filter.Tendsto (fun γ ↦ entropicRisk H Q γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂Q)) := by
-  have hd : integrableExpSet H Q = Set.univ := Set.eq_univ_of_forall fun _ ↦ Integrable.of_finite
-  have hi : 0 ∈ interior (integrableExpSet H Q) := by simp [hd]
   have h := (analyticAt_cgf hi).differentiableAt.hasDerivAt
   rw [deriv_cgf_zero hi, probReal_univ, div_one] at h
   have hzero : cgf H Q 0 = 0 := by simp
   have ht := h.tendsto_slope_zero_right
   simp only [zero_add, smul_eq_mul, hzero, sub_zero] at ht
   simpa only [cgf, mgf, entropicRisk] using ht
+
+/-- On a finite probability space the entropic risk tends to the expectation as risk aversion
+decreases to zero. -/
+theorem tendsto_entropicRisk_zero_of_finite {Ω : Type*} [Finite Ω] [MeasurableSpace Ω]
+    [MeasurableSingletonClass Ω] {Q : Measure Ω} [IsProbabilityMeasure Q] (H : Ω → ℝ) :
+    Filter.Tendsto (fun γ ↦ entropicRisk H Q γ) (𝓝[>] 0) (𝓝 (∫ ω, H ω ∂Q)) :=
+  tendsto_entropicRisk_zero (by
+    simp [show integrableExpSet H Q = Set.univ from
+      Set.eq_univ_of_forall fun _ ↦ Integrable.of_finite])
 
 /-- **Entropic risk is law invariant**: `E[exp (γ X)]` is an integral against the law of `X`. -/
 theorem isLawInvariant_entropicRisk {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (γ : ℝ) :

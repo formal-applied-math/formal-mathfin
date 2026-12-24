@@ -99,6 +99,17 @@ structure IsIntegralOperator (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (X
     IsLocallyBounded 𝓕 P K → (∀ n z, |Hn n z| ≤ K z) →
     (∀ z, Tendsto (fun n ↦ Hn n z) atTop (𝓝 (H z))) → TendstoUcp P (fun n ↦ I (Hn n)) atTop (I H)
 
+/-- An integral operator is odd: `∫ (-H) dX = -∫ H dX`. -/
+theorem IsIntegralOperator.neg_ae_eq (hI : IsIntegralOperator 𝓕 P X I)
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :
+    ∀ᵐ ω ∂P, ∀ t, I ((-1 : ℝ) • H) t ω = -I H t ω := by
+  have e : (-1 : ℝ) • H + (1 : ℝ) • H = H + (-1 : ℝ) • H := by module
+  filter_upwards [hI.add_smul (-1) H H hH hb hH hb,
+    hI.add_smul 1 _ H (hH.const_smul (-1)) (hb.const_mul (-1)) hH hb] with ω h1 h2 t
+  have h3 := h2 t
+  rw [e, h1 t] at h3
+  linarith
+
 /-! ### Bounded integrands -/
 
 /-- The part of `IsIntegralOperator` that speaks of bounded integrands only. -/

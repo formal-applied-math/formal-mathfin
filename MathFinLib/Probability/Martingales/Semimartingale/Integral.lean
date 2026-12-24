@@ -34,7 +34,8 @@ The integral agrees with the integrals which are built in another way.
 The integral against a local martingale with jumps is a local martingale
 (`IsIntegralOperator.isLocalMartingale`), the integration by parts formula is the definition of
 `covariation`, and Itô's formula with jumps is `ito_formula_cadlag`. What is not here: integrands
-which are not locally bounded, and the converse that every integrator is a semimartingale.
+which are not locally bounded, for which see `IsVectorIntegral`, and the converse that every
+integrator is a semimartingale, for which see `isIntegrator_iff_isSemimartingale`.
 
 ## Main definitions
 
@@ -42,11 +43,13 @@ which are not locally bounded, and the converse that every integrator is a semim
 
 ## Main results
 
+* `isSemimartingale_of_isLocalMartingale`: adapted càdlàg local martingales are semimartingales.
 * `IsSemimartingale.add`: the sum of two semimartingales is a semimartingale.
 * `IsSemimartingale.isIntegrator`: a semimartingale is an integrator, for every filtration.
 * `IsSemimartingale.exists_isIntegralOperator`: existence and uniqueness of the integral.
 * `IsIntegralOperator.ae_eq_stieltjes`, `IsIntegralOperator.ae_eq_setIntegral_vectorMeasure`: the
   integral against a process of finite variation, along the paths.
+* `IsIntegralOperator.time_ae_eq`: the integral against the time `t` is the Lebesgue integral.
 * `IsIntegralOperator.ae_eq_add_integral`: the integral as a sum over a decomposition.
 * `IsIntegralOperator.isStochasticIntegral`: BrownianMotion's characterisation at one time.
 * `IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff`: agreement for continuous
@@ -97,6 +100,26 @@ theorem IsSemimartingale.isIntegrator [IsFiniteMeasure P] (hX : IsSemimartingale
   rw [e]
   exact ((isIntegrator_const h0).add (isIntegrator_of_isLocalMartingale hMl hMa hMc)).add
     hAv.isIntegrator
+
+/-- **An adapted càdlàg local martingale is a semimartingale.** Its value at the time `0` need not
+be integrable. -/
+theorem isSemimartingale_of_isLocalMartingale [IsFiniteMeasure P] (hM : IsLocalMartingale M 𝓕 P)
+    (ha : StronglyAdapted 𝓕 M) (hc : ∀ ω, IsCadlag (M · ω)) : IsSemimartingale 𝓕 P M := by
+  have h0 (t : ℝ≥0) : StronglyMeasurable[𝓕 t] (M 0) := (ha 0).mono (𝓕.mono zero_le)
+  have hc' (ω : Ω) : IsCadlag fun t ↦ M t ω - M 0 ω := (hc ω).sub IsCadlag.const
+  refine ⟨ha 0, fun t ω ↦ M t ω - M 0 ω, 0, ?_, fun t ↦ (ha t).sub (h0 t), hc',
+    fun ω ↦ sub_self _, ⟨fun _ ↦ stronglyMeasurable_const, fun _ ↦ IsCadlag.const, fun _ ↦ rfl,
+      fun _ ↦ (monotone_const.monotoneOn _).locallyBoundedVariationOn⟩, fun t ω ↦ by simp⟩
+  obtain ⟨τ, hτ, h⟩ := hM
+  refine ⟨τ, hτ, fun n ↦ ⟨?_, isStable_isCadlag _ hc' _ (hτ.isStoppingTime n)⟩⟩
+  convert (h n).1.sub (martingale_const_fun 𝓕 P ((h n).1.stronglyAdapted 0)
+    ((h n).1.integrable 0)) using 1
+  ext t ω
+  by_cases hω : ⊥ < τ n ω
+  · simp only [stoppedProcess, indicator_of_mem (show ω ∈ {ω | ⊥ < τ n ω} from hω), Pi.sub_apply,
+      untopA_min_zero]
+  · simp only [stoppedProcess, indicator_of_notMem (show ω ∉ {ω | ⊥ < τ n ω} from hω), Pi.sub_apply,
+      sub_zero]
 
 /-- The sum of two semimartingales is a semimartingale. -/
 theorem IsSemimartingale.add [IsFiniteMeasure P] (hX : IsSemimartingale 𝓕 P X)
@@ -172,6 +195,21 @@ theorem IsIntegralOperator.ae_eq_stieltjes
   filter_upwards [hI.ae_eq hA.isIntegralOperator hH hb,
     hA.stieltjesOperator_ae_eq hb] with ω h1 h2 t
   rw [h1 t, h2 t]
+
+/-- **The integral against the time is the Lebesgue integral**: `∫₀ᵗ H dX = ∫₀ᵗ H ds` if `X t = t`
+for all `t`, almost surely, for a finite measure `P`, a complete filtration and a locally bounded
+predictable `H`. -/
+theorem IsIntegralOperator.time_ae_eq (hI : IsIntegralOperator 𝓕 P X I)
+    (hX : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, X t ω = t) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hb : IsLocallyBounded 𝓕 P H) :
+    ∀ᵐ ω ∂P, ∀ t, I H t ω = ∫ s in Ioc 0 t, H (s, ω) ∂ItoIntegralL2.timeMeasure := by
+  have hA := isCadlagIncreasing_time (𝓕 := 𝓕)
+  have hI' : IsIntegralOperator 𝓕 P (fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ)) I :=
+    hI.iff_of_sub_zero.2 (hX.mono fun ω h t ↦ by rw [h, h])
+  filter_upwards [hI'.ae_eq_stieltjes hA.isCadlagFiniteVariation hH hb] with ω h t
+  rw [h t, hA.integral_eq_pathIntegral, IsCadlagIncreasing.pathIntegral,
+    hA.pathMeasure_eq_timeMeasureT t fun _ ↦ rfl]
+  rfl
 
 /-- Every integral against a process of finite variation is, on `[0, T]`, the integral against the
 vector measure of the path stopped at `T`, for a finite measure `P`, a complete filtration and a

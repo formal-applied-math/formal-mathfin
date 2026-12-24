@@ -110,7 +110,7 @@
         "lean_status": "library_wrapper",
         "lean_note": "Wraps Mathlib's ConvexOn.map_condExp_le_of_finiteDimensional at E = ℝ. The former in-repo explicit-subgradient derivation (Foundations/CondExpJensen.lean) was removed in the 2026-06-03 audit: Mathlib's CondJensen proves the textbook statement from bare convexity (no subgradient API needed), and the subgradient version (bounded g ⇒ Lipschitz φ only) was strictly weaker.",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Direct Lean wrapper around Mathlib's conditional Jensen (ConvexOn.map_condExp_le_of_finiteDimensional), statement-identical to the textbook proposition. Relabeled full->library_wrapper in the 2026-06-03 audit; the library does the real work."
+        "formalization_scope": "Direct Lean wrapper around Mathlib's conditional Jensen (ConvexOn.map_condExp_le_of_finiteDimensional), statement-identical to the textbook proposition."
       }
     },
     {

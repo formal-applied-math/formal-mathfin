@@ -30,7 +30,7 @@ landmarks = [
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn",
   "MathFinLib.JumpDiffusionProcess.martingale_iff",
   "MathFinLib.ftap_discrete",
-  "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd",
+  "MathFinLib.isFilteredPreBrownian_of_novikov",
 ]
 problems = [
   "MF-OP-006", "MF-OP-007",

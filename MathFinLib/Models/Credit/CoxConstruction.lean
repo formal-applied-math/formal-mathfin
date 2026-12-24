@@ -9,6 +9,7 @@ public import MathFinLib.Models.Credit.Cox
 public import MathFinLib.Models.Rates.ShortRate
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Martingales.DoleansMeasure
 public import MathFinLib.Probability.Martingales.DriftPath
 public import Mathlib.Probability.Process.HittingTime
 
@@ -71,6 +72,7 @@ conditional formulas are stated for any measurable `τ` that is almost surely `d
 
 * `lt_defaultTime_iff`: `τ > t` exactly when `Λ_t < ξ`.
 * `IsHazardProcess.condExp_lt_defaultTime`: `P(τ > t | 𝓕_t) = e^{−Λ_t}`.
+* `isCadlagIncreasing_defaultProcess`: the default indicator is an increasing process from `0`.
 * `IsHazardProcess.condExp_survival_sup_defaultHistory`: the value of a claim paid on survival,
   given the market and the default history; with the hazard inside the conditional expectation it is
   `IsHazardProcess.condExp_survival_sup_defaultHistory_eq_condExp_sub`.
@@ -412,6 +414,36 @@ noncomputable def defaultProcess (τ : Ω → WithTop ℝ≥0) (t : ℝ≥0) : �
 theorem stronglyMeasurable_defaultProcess (hτ : Measurable τ) (t : ℝ≥0) :
     StronglyMeasurable (defaultProcess τ t) :=
   stronglyMeasurable_one.indicator (hτ measurableSet_Iic)
+
+/-- After the default the indicator is `1`. -/
+theorem defaultProcess_of_le {t : ℝ≥0} {ω : Ω} (h : τ ω ≤ t) : defaultProcess τ t ω = 1 :=
+  indicator_of_mem (s := {ω | τ ω ≤ t}) h 1
+
+/-- Before the default the indicator is `0`. -/
+theorem defaultProcess_of_lt {t : ℝ≥0} {ω : Ω} (h : t < τ ω) : defaultProcess τ t ω = 0 :=
+  indicator_of_notMem (s := {ω | τ ω ≤ t}) (not_le.2 h) 1
+
+/-- **The default indicator is an increasing process from `0`** for every filtration for which the
+default time `τ > 0` is a stopping time. -/
+theorem isCadlagIncreasing_defaultProcess (hτ : IsStoppingTime 𝓕 τ) (h0 : ∀ ω, 0 < τ ω) :
+    IsCadlagIncreasing 𝓕 (defaultProcess τ) where
+  adapted t := stronglyMeasurable_one.indicator (hτ t)
+  rightContinuous ω t := by
+    rcases le_or_gt (τ ω) t with h | h
+    · refine (continuousWithinAt_const (b := (1 : ℝ))).congr (fun s hs ↦ ?_)
+        (defaultProcess_of_le h)
+      exact defaultProcess_of_le (h.trans (WithTop.coe_le_coe.2 (le_of_lt hs)))
+    · refine (continuousWithinAt_const (b := (0 : ℝ))).congr_of_eventuallyEq ?_
+        (defaultProcess_of_lt h)
+      have h1 : ∀ᶠ s : ℝ≥0 in 𝓝 t, (s : WithTop ℝ≥0) < τ ω :=
+        WithTop.continuous_coe.continuousAt.eventually (Iio_mem_nhds h)
+      exact (h1.filter_mono nhdsWithin_le_nhds).mono fun s hs ↦ defaultProcess_of_lt hs
+  zero ω := defaultProcess_of_lt (h0 ω)
+  mono ω s t hst := by
+    rcases le_or_gt (τ ω) s with h | h
+    · exact (defaultProcess_of_le h).trans_le
+        (defaultProcess_of_le (h.trans (WithTop.coe_le_coe.2 hst))).ge
+    · exact (defaultProcess_of_lt h).trans_le (indicator_nonneg (fun _ _ ↦ zero_le_one) _)
 
 /-- The **default history**: what observing the default indicator up to each date reveals. -/
 noncomputable def defaultHistory (τ : Ω → WithTop ℝ≥0) (hτ : Measurable τ) : Filtration ℝ≥0 mΩ :=

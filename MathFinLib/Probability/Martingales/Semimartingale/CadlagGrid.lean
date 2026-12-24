@@ -46,6 +46,8 @@ and about sums over grids of dates which the stochastic integral of processes wi
   that contain a date tend to it from the two sides.
 * `isCadlag_comp_of_continuousOn`, `isCadlag_comp_prodMk`: a continuous function of a càdlàg path is
   càdlàg, and its left limits are the values at the left limits.
+* `isCadlag_comp_of_lipschitz`: a family of càdlàg paths which is Lipschitz in a parameter stays
+  càdlàg if the parameter moves along a càdlàg path.
 * `exists_isCompact_subset_of_isCadlag`: on a bounded interval a path which stays with its left
   limits in an open set stays in a compact subset of it.
 * `exists_norm_sub_le_of_jump_le`: a càdlàg path moves little over short intervals without a large
@@ -213,6 +215,39 @@ theorem exists_norm_le_and_norm_leftLim_le (hx : IsCadlag x) (T : ℝ≥0) :
     filter_upwards [self_mem_nhdsWithin] with r hr using h r ((le_of_lt hr).trans hs)
 
 end Path
+
+/-- A right-continuous path which is nonnegative on a dense set of times is nonnegative. -/
+theorem nonneg_of_isRightContinuous_of_dense {x : ℝ≥0 → ℝ} (hx : IsRightContinuous x)
+    {D : Set ℝ≥0} (hD : Dense D) (h : ∀ t ∈ D, 0 ≤ x t) (t : ℝ≥0) : 0 ≤ x t := by
+  by_contra! h1
+  obtain ⟨u, hu, h2⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 ((hx t).eventually (gt_mem_nhds h1))
+  obtain ⟨d, hd, h3⟩ := hD.exists_between hu
+  exact (h d hd).not_gt (h2 h3)
+
+/-- A family of càdlàg paths, Lipschitz in a parameter, stays càdlàg if the parameter moves along a
+càdlàg path. The constant may grow with the time. -/
+theorem isCadlag_comp_of_lipschitz {E : Type*} [NormedAddCommGroup E]
+    {g : ℝ≥0 → E → ℝ} {k : ℝ≥0 → ℝ≥0} (hk : Monotone k) (hg : ∀ x, IsCadlag (g · x))
+    (hL : ∀ t x y, |g t x - g t y| ≤ k t * ‖x - y‖) {x : ℝ≥0 → E} (hx : IsCadlag x) :
+    IsCadlag fun t ↦ g t (x t) := by
+  -- one estimate for limits from the right and from the left
+  have key {l : Filter ℝ≥0} {T : ℝ≥0} (hl : ∀ᶠ s in l, s ≤ T) {y : E}
+      (hy : Tendsto x l (𝓝 y)) {a : ℝ} (ha : Tendsto (g · y) l (𝓝 a)) :
+      Tendsto (fun s ↦ g s (x s)) l (𝓝 a) := by
+    have h1 : Tendsto (fun s ↦ g s (x s) - g s y) l (𝓝 0) := by
+      refine squeeze_zero_norm' (a := fun s ↦ (k T : ℝ) * ‖x s - y‖) ?_ ?_
+      · filter_upwards [hl] with s hs
+        refine (hL s _ _).trans ?_
+        gcongr
+        exact hk hs
+      · simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hy).const_mul (k T : ℝ)
+    simpa using h1.add ha
+  refine ⟨fun t ↦ ?_, fun t ↦ ?_⟩
+  · refine key (T := t + 1) ?_ (hx.isRightContinuous t) ((hg _).isRightContinuous t)
+    exact mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds (lt_add_one t))
+  · obtain ⟨y, hy⟩ := hx.tendsto_nhdsLT t
+    obtain ⟨a, ha⟩ := (hg y).tendsto_nhdsLT t
+    exact ⟨a, key (T := t) (eventually_nhdsWithin_of_forall fun _ ↦ le_of_lt) hy ha⟩
 
 /-- The left limits of a linear combination of càdlàg paths. -/
 theorem leftLim_add_mul {f g : ℝ≥0 → ℝ} (hf : IsCadlag f) (hg : IsCadlag g) (a : ℝ) (t : ℝ≥0) :

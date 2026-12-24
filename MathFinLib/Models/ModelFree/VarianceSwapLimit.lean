@@ -8,11 +8,11 @@ module
 public import MathFinLib.Models.ModelFree.VarianceSwapEquipartition
 
 /-!
-# Variance-swap QV limit theorem (phase 34)
+# Variance-swap QV limit theorem
 
-Closes the QV chain: Phase 32 gave the per-increment identity, Phase 33
-gave the finite-`n` equipartition-sum identity, and this file takes the
-limit `n → ∞`:
+`VarianceSwapFromQV.lean` has the identity for one increment and
+`VarianceSwapEquipartition.lean` the one for the equipartition sum with `n + 1`
+intervals. This file takes the limit `n → ∞`:
 
   `lim_n E[Σ_{k=0}^{n} (X_{(k+1)T/(n+1)} − X_{kT/(n+1)})²] = σ²·T`,
 
@@ -28,7 +28,7 @@ strike. The drift contribution `(r − σ²/2)² · T² / (n + 1)` vanishes as
 
 ## Companion: the log-payoff form
 
-The pre-existing `Models/ModelFree/VarianceSwap.lean` proves the Demeterfi-
+`Models/ModelFree/VarianceSwap.lean` proves the Demeterfi-
 Derman-Kamal log-payoff identity `(2/T) · E[log(F/S_T)] = σ²`. The two
 characterisations of `σ²` (realised-variance / QV here, log-payoff
 replication there) are different functionals of the same BS price process.
@@ -47,7 +47,7 @@ open MeasureTheory ProbabilityTheory Real Filter
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}
 
-/-- **QV limit theorem** (phase 34): under `BrownianQuadraticVariation`
+/-- **QV limit theorem**: under `BrownianQuadraticVariation`
 hypothesis on `B` and a probability measure `μ`, the expected sum of
 squared BS-log-price increments along the equipartition of `[0, T]`
 converges to `σ² · T` as the partition refines:
@@ -60,7 +60,7 @@ Proof structure:
    `tendsto_one_div_add_atTop_nhds_zero_nat` + scaling.
 3. Add the two via `Tendsto.add` ⟹ `Tendsto (σ²·T + drift²·T²/(n+1))
    atTop (𝓝 (σ²·T + 0)) = (𝓝 (σ²·T))`.
-4. Apply `.congr` with Phase 33's per-`n` closed form to convert to the
+4. Apply `.congr` with the per-`n` closed form to convert to the
    target functional. -/
 theorem tendsto_expected_bsLogPrice_equipartition_sum
     [IsProbabilityMeasure μ]
@@ -98,7 +98,7 @@ theorem tendsto_expected_bsLogPrice_equipartition_sum
         Filter.atTop (nhds (σ ^ 2 * T)) := by
     have := h_const.add h_decay
     rwa [add_zero] at this
-  -- Step 4: rewrite target via Phase 33's closed form per `n`.
+  -- Step 4: rewrite target via the closed form per `n`.
   have h_eq : ∀ n : ℕ,
       ∫ ω, ∑ k ∈ Finset.range (n + 1),
         (bsLogPrice S_0 r σ B (((k : ℝ) + 1) * T / ((n : ℝ) + 1)) ω -

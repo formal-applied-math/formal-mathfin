@@ -6,7 +6,6 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibFrontier.OpenProblems.CompleteMixability
-public import MathFinLibFrontier.OpenProblems.UnitBallDiffusion
 
 /-!
 # MathFinLibFrontier: Lean statements of frontier results and open problems
@@ -34,8 +33,8 @@ the `lean` field of its record's `formalization.lean_statement`. The index of th
 `tools/verify/chain_reach.py` reads to say how much each statement would chain, and what the
 program tree reads to draw it as a phantom between the parts it joins.
 
-Delivering a statement moves it into `MathFinLib/`, proves it, tags it in `MathFinLib/Blueprint.lean`
-under the same label, and deletes it here and from the frontier file. The catalogue record, if
+Delivering a statement moves it into `MathFinLib/`, proves it, tags it in
+`MathFinLib/Blueprint.lean` under the same label, and deletes it here and from the frontier file. The catalogue record, if
 there is one, becomes `solved`.
 
 ## References

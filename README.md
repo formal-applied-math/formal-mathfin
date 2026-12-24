@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1485 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1446 are proved in
+The [corpus](docs/glossary.md#corpus) records 1544 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1505 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -46,9 +46,10 @@ the Lean statements of selected results below and describes the scope of each.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
   adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
-  their left limits do not leave; Lévy's characterization; Girsanov's theorem for
-  bounded θ; martingale representation for finitely many independent Brownian motions; for Lipschitz coefficients, a unique fixed point of the
-  SDE's Picard map.
+  their left limits do not leave; Lévy's characterization; Girsanov's theorem under
+  Novikov's condition; martingale representation for finitely many independent Brownian motions; for
+  Lipschitz coefficients, a stochastic differential equation in several dimensions has exactly one
+  solution, path by path.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
   many assets and trading dates on a general probability space. For continuous paths, no free
   lunch with vanishing risk for limits of localized gains is equivalent to the existence of an
@@ -108,16 +109,13 @@ the Lean statements of selected results below and describes the scope of each.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open
   (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
-  The pricing theorems in continuous time ask for continuous prices and use limits of localized
-  gains. The integral of a locally bounded process against a semimartingale is defined, jumps
-  included, and, for a finite market law, a complete filtration and càdlàg deflated prices, a local
-  pricing law excludes arbitrage by predictable locally bounded holdings whose total gain is bounded
-  below, also when prices jump. Showing that those limits are such integrals
-  ([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)) and proving the theorems
-  for prices with jumps ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505))
-  remain open. The [finite-family Itô formula](docs/coverage.md#local-brownian-integrals) allows a
-  random start and predictable coefficients without global bounds, and functions with one continuous
-  time derivative and two continuous space derivatives on an open set of times and states.
+  In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
+  semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
+  pricing laws make the prices σ-martingales. The second theorem and the
+  optional decomposition hold for the same prices. The [finite-family Itô
+  formula](docs/coverage.md#local-brownian-integrals) allows a random start and predictable
+  coefficients without global bounds, and functions with one continuous time derivative and two
+  continuous space derivatives on an open set of times and states.
 - **Below the elaborator.** Axiom pins on every constant the corpus cites, a comparator check of
   the [Palomar](docs/palomar.md) statements, and a monthly `leanchecker` replay of every module.
   BrownianMotion has `sorry`s of its own; the pins show that no cited theorem depends on one.

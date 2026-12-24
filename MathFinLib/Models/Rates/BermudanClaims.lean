@@ -64,7 +64,8 @@ covered.
 * `callableValue_eq_neg_integral_snellEnvelope`, `exists_rule_eq_callableValue`,
   `callableValue_le_integral`, `callableValue_le_value`: the same for the minimiser.
 * `bermudanSwaption_eq_integral_snellEnvelope`, `value_payerSwaption_le_bermudanSwaption`.
-* `callableBond_eq_neg_integral_snellEnvelope`, `callableBond_le_straight`.
+* `callableBond_eq_neg_integral_snellEnvelope`, `exists_rule_eq_callableBond`,
+  `callableBond_le_straight`.
 
 ## References
 
@@ -492,6 +493,20 @@ theorem callableBond_eq_neg_integral_snellEnvelope (ht : StrictMono fun k : Fin 
     (fun k ↦ measurable_pathPV_callableBondCost (t := t) (k := (k : ℕ))
       (fun i hi ↦ le_of_le_fin ht.monotone k hi) cpn call
       hD hX)
+    fun k ↦ integrable_pathPV_callableBondCost cpn call k hDi
+
+/-- **The issuer has an optimal call rule**: some stopping rule valued in the call dates has
+expected discounted cost `callableBond`. -/
+theorem exists_rule_eq_callableBond (ht : StrictMono fun k : Fin (m + 1) ↦ t k)
+    (hD : ∀ s, Measurable[𝓕 s] (D s)) (hX : ∀ i s, Measurable[𝓕 s] (X i s))
+    (hDi : ∀ s, Integrable (D s) Q) :
+    ∃ θ ∈ StoppingRule.valuedIn 𝓕 (t m) (range fun k : Fin (m + 1) ↦ t k),
+      ∫ ω, exerciseReward D X (fun k : Fin (m + 1) ↦ t k)
+        (fun k ↦ (callableBondCost t cpn call k : Contract ι)) (θ.time ω) ω ∂Q
+        = callableBond Q 𝓕 D X t cpn call m :=
+  exists_rule_eq_callableValue ht
+    (fun k ↦ measurable_pathPV_callableBondCost (t := t) (k := (k : ℕ))
+      (fun i hi ↦ le_of_le_fin ht.monotone k hi) cpn call hD hX)
     fun k ↦ integrable_pathPV_callableBondCost cpn call k hDi
 
 /-- **A callable bond costs the issuer at most the straight bond**: the optimal call cost is at

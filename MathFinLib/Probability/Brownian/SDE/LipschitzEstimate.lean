@@ -490,21 +490,18 @@ theorem lintegral_runningSup_sq_le_of_affine (hB : IsBrownianFamily B ℱ μ)
   · rw [hinf, ENNReal.mul_top three_ne_zero, top_add,
       ENNReal.top_mul (by simp [Real.exp_pos])]
     exact le_top
-  obtain ⟨τ, hτ, -, hτb, hτT⟩ := CommonIto.exists_isStop_abs_le (E := fun t ω ↦ ‖D t ω‖)
-    (fun t ↦ (hD t).norm) (fun ω ↦ (hDc ω).norm) T
+  obtain ⟨τ, hτ, -, hτb, hτT⟩ := exists_isStop_norm_le hD hDc T
   have hSm (N : ℕ) : Measurable fun p : Ω × ℝ≥0 ↦
       runningSup (fun s ↦ D s p.1) (min p.2 (τ N p.1)) ^ 2 :=
     (measurable_runningSup hDm hDc (measurable_snd.min
       ((measurable_of_Iic fun r ↦ ℱ.le r _ (hτ N r)).comp measurable_fst))
       measurable_fst).pow_const 2
-  have hb (N : ℕ) (ω : Ω) (s : ℝ≥0) (hs0 : 0 < s) (hs : s ≤ τ N ω) : ‖D s ω‖ ≤ N :=
-    (le_abs_self _).trans (hτb N ω s hs0 hs)
   have hN (N : ℕ) : ∫⁻ ω, runningSup (fun s ↦ D s ω) (min T (τ N ω)) ^ 2 ∂μ
       ≤ (3 * ∫⁻ ω, ‖d ω‖ₑ ^ 2 ∂μ + 2 * stepConst ι J T K * T * g ^ 2)
         * ENNReal.ofReal (Real.exp (2 * stepConst ι J T K * T)) := by
     have h1 (t : ℝ≥0) : ∫⁻ ω, runningSup (fun s ↦ D s ω) (min t (τ N ω)) ^ 2 ∂μ
         ≤ 2 * ∫⁻ ω, ‖d ω‖ₑ ^ 2 ∂μ + 2 * (N : ℝ≥0∞) ^ 2 :=
-      lintegral_stopped_bound (D := D) (τ := τ N) (N := N) h0 (hb N) t
+      lintegral_stopped_bound (D := D) (τ := τ N) (N := N) h0 (hτb N) t
     have hM : 2 * ∫⁻ ω, ‖d ω‖ₑ ^ 2 ∂μ + 2 * (N : ℝ≥0∞) ^ 2 ≠ ∞ :=
       ENNReal.add_ne_top.2 ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hfin, by finiteness⟩
     have hu : Monotone fun t ↦ ∫⁻ ω, runningSup (fun s ↦ D s ω) (min t (τ N ω)) ^ 2 ∂μ :=

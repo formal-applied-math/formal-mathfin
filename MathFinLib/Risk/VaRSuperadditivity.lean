@@ -56,6 +56,7 @@ framework replaced VaR by ES.
   level `α ≥ 1/2`, for every correlation.
 * `valueAtRisk_add_le_iff_of_hasGaussianLaw`: for a Gaussian pair with correlation `< 1`,
   subadditivity holds iff `α ≥ 1/2`.
+* `valueAtRisk_add_of_covariance_eq`: for a Gaussian pair with correlation `1`, VaR is additive.
 
 ## References
 
@@ -400,6 +401,18 @@ theorem valueAtRisk_add_le_of_hasGaussianLaw {X Y : Ω → ℝ}
     valueAtRisk_of_hasGaussianLaw h.snd hα, integral_add h.fst.integrable h.snd.integrable]
   nlinarith [mul_le_mul_of_nonneg_right (sqrt_variance_add_le h.fst.memLp_two h.snd.memLp_two)
     ((PhiInv_nonneg_iff hα).2 hα₂)]
+
+/-- **Perfect correlation gives no diversification**: for a jointly Gaussian pair with
+`cov[X, Y] = σ_X σ_Y` (correlation one, or one of the two is constant),
+`VaR_α(X + Y) = VaR_α(X) + VaR_α(Y)` at every level. -/
+theorem valueAtRisk_add_of_covariance_eq {X Y : Ω → ℝ} (h : HasGaussianLaw (fun ω ↦ (X ω, Y ω)) P)
+    (hcorr : cov[X, Y; P] = √Var[X; P] * √Var[Y; P]) (hα : α ∈ Ioo 0 1) :
+    valueAtRisk (fun ω ↦ X ω + Y ω) P α = valueAtRisk X P α + valueAtRisk Y P α := by
+  have := h.isProbabilityMeasure
+  rw [valueAtRisk_of_hasGaussianLaw h.fun_add hα, valueAtRisk_of_hasGaussianLaw h.fst hα,
+    valueAtRisk_of_hasGaussianLaw h.snd hα, integral_add h.fst.integrable h.snd.integrable,
+    sqrt_variance_add_of_covariance_eq h.fst.memLp_two h.snd.memLp_two hcorr]
+  ring
 
 /-- **Gaussian VaR is subadditive exactly above the median** (QRM Exercise Book, Exercise 2.22):
 for a jointly Gaussian pair `(X₁, X₂)` with correlation below one
