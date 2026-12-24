@@ -295,6 +295,7 @@ graph TD
   thieleReserve["Thiele's differential equation"]:::proved
   trancheLegPrice["A CDO tranche leg is a contract"]:::proved
   twoAssetRiskParity["Risk parity for two assets"]:::proved
+  twoFund["The two-fund theorem"]:::proved
   uncorrelatedPortfolioDiversification["Diversification of uncorrelated returns"]:::proved
   unilateralCva["Credit valuation adjustment"]:::proved
   uniswapV3CoveredCall["A concentrated-liquidity position is dominated by a covered call"]:::proved
@@ -797,6 +798,7 @@ graph TD
     scaleFunction["The scale functions of a Lévy process without positive jumps"]:::frontier
     hawkesNearlyUnstable["Nearly unstable Hawkes processes tend to a CIR process (Jaisson-Rosenbaum)"]:::frontier
     itoLevyFormula["Itô–Lévy change of variables"]:::frontier
+    poissonProcessFromWaitingTimes["Independent exponential waiting times give a Poisson process"]:::frontier
     stochasticFubiniLevy["Stochastic Fubini for Itô–Lévy integrals"]:::frontier
   end
   subgraph frontier_probabilityLaws["⏳ frontier · Probability · Laws"]
@@ -1101,6 +1103,8 @@ graph TD
   contract --> trancheLegPrice
   contractValue --> trancheLegPrice
   riskContribution --> twoAssetRiskParity
+  portfolioVariance --> twoFund
+  kktSufficiency --> twoFund
   portfolioVariance --> uncorrelatedPortfolioDiversification
   contractValue --> unilateralCva
   hazardSurvival --> unilateralCva
@@ -4329,6 +4333,8 @@ graph TD
   propagatorNoArbitrage --> obizhaevaWang
   expectedUtility --> paretoRiskSharing
   marginalUtilityIsSdf --> paretoRiskSharing
+  poissonProcess --> poissonProcessFromWaitingTimes
+  poissonInterarrivalIid --> poissonProcessFromWaitingTimes
   sdeStrongSolution --> reflectedSdeSolution
   brownianFamily --> reflectedSdeSolution
   riskMeasureFamilies --> reinsuranceLayers
@@ -4633,6 +4639,7 @@ graph TD
 | `thm:thiele-reserve` Thiele's differential equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Athiele-reserve%22%20in%3Abody) |
 | `thm:tranche-leg-price` A CDO tranche leg is a contract | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atranche-leg-price%22%20in%3Abody) |
 | `thm:two-asset-risk-parity` Risk parity for two assets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atwo-asset-risk-parity%22%20in%3Abody) |
+| `thm:two-fund` The two-fund theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atwo-fund%22%20in%3Abody) |
 | `thm:uncorrelated-portfolio-diversification` Diversification of uncorrelated returns | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auncorrelated-portfolio-diversification%22%20in%3Abody) |
 | `thm:unilateral-cva` Credit valuation adjustment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunilateral-cva%22%20in%3Abody) |
 | `thm:uniswap-v3-covered-call` A concentrated-liquidity position is dominated by a covered call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniswap-v3-covered-call%22%20in%3Abody) |
@@ -5160,6 +5167,7 @@ graph TD
 | `thm:order-book-up-move` The probability that the next price move is up (Cont-de Larrard) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-up-move%22%20in%3Abody) |
 | `thm:pareto-risk-sharing` Borch's theorem: efficient risk sharing | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apareto-risk-sharing%22%20in%3Abody) |
 | `thm:permanent-impact-linear` Without price manipulation permanent impact is linear (Huberman-Stanzl) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apermanent-impact-linear%22%20in%3Abody) |
+| `thm:poisson-process-from-waiting-times` Independent exponential waiting times give a Poisson process | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-from-waiting-times%22%20in%3Abody) |
 | `thm:reflected-sde-solution` Reflected SDEs: existence and uniqueness | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-sde-solution%22%20in%3Abody) |
 | `thm:reinsurance-layers` Optimal reinsurance under distortion risk measures, layer by layer | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areinsurance-layers%22%20in%3Abody) |
 | `thm:robust-american-irregular-duality` Robust American hedging with irregular payoffs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-irregular-duality%22%20in%3Abody) |
