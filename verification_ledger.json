@@ -6002,13 +6002,6 @@
       "input_hash": "65128f7c530e77594501875c47c76fbf3b3651c36a13e12733806b31b38472c5",
       "verified_at_commit": "ad8ddbe"
     },
-    "mf-one-factor-heterogeneous-thresholds": {
-      "benchmark_file": "credit.json",
-      "date": "2026-12-23",
-      "elapsed_s": 2.6,
-      "input_hash": "8389c1153c7f674c595f462e96dae13f554f85e870c2cd041bc5a94446a480d4",
-      "verified_at_commit": "d3bdacc"
-    },
     "mf-one-factor-is-merton": {
       "benchmark_file": "credit.json",
       "date": "2026-12-24",
