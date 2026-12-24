@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2284 MathFinLib constants, 30 upstream). Citations
+corpus (2287 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -6361,6 +6361,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasLaw_quantile
 
+/-- info: 'MathFinLib.hasLaw_sum_sq_noncentralChiSquaredMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasLaw_sum_sq_noncentralChiSquaredMeasure
+
 /-- info: 'MathFinLib.hasNoSharpRises_id' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasNoSharpRises_id
@@ -6556,6 +6560,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.integral_exp_mul_kouJumpLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_exp_mul_kouJumpLaw
+
+/-- info: 'MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure
 
 /-- info: 'MathFinLib.integral_exp_neg_twoFactorIntegratedRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6872,6 +6880,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.isPricingMeasure_trinomialLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isPricingMeasure_trinomialLaw
+
+/-- info: 'MathFinLib.isProbabilityMeasure_noncentralChiSquaredMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isProbabilityMeasure_noncentralChiSquaredMeasure
 
 /-- info: 'MathFinLib.isRepresentedByPenalty_entropicRisk' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
