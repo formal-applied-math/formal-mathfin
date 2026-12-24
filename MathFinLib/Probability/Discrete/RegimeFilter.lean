@@ -14,9 +14,10 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 A regime is a finite Markov chain that nobody observes. What is observed is a signal, drawn at
 each date from a law that depends on the current regime: a large loss or none, a rating, a return
-rounded to a grid. The filter keeps one weight per regime. At each date it moves the weights by the
-switching probabilities, multiplies each by the probability its regime gives to the new
-observation, and divides by the sum.
+rounded to a grid. The filter keeps one weight per regime. At time `0` it starts from the law of
+the regime, multiplies each weight by the probability its regime gives to the first observation,
+and divides by the sum. At each later date it first moves the weights by the switching
+probabilities, then does the same with the new observation.
 
 This file proves that these weights are conditional probabilities. The pair (regime, observation)
 is a Markov chain, and `pathLaw` is its law on trajectories, an instance of `markovPathMeasure`.
@@ -104,11 +105,11 @@ def observed (y : ℕ → β) (n : ℕ) : Set (ℕ → ι × β) := {ω | ∀ k 
 
 /-! ### The filter -/
 
-/-- The first step of the filter: the weights move by the switching probabilities. -/
+/-- The prediction step of the filter: the weights move by the switching probabilities. -/
 noncomputable def predict [Fintype ι] (P : ι → PMF ι) (w : ι → ℝ≥0∞) (s : ι) : ℝ≥0∞ :=
   ∑ t, w t * P t s
 
-/-- The second step: each weight is multiplied by the probability its regime gives to the
+/-- The update step: each weight is multiplied by the probability its regime gives to the
 observation `b`, and the products are divided by their sum. -/
 noncomputable def update [Fintype ι] (L : ι → PMF β) (w : ι → ℝ≥0∞) (b : β) (s : ι) : ℝ≥0∞ :=
   w s * L s b / ∑ u, w u * L u b

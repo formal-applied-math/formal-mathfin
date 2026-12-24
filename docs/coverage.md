@@ -488,8 +488,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One `full` entry, `mf-regime-filter` (`benchmarks/quantitative_risk_management.json`), in
 `MathFinLib/Probability/Discrete/RegimeFilter.lean`. A regime moves as a finite Markov chain and
-emits an observation in a countable set. The filter predicts by the switching probabilities and
-updates by Bayes' rule. `RegimeFilter.posterior_eq_cond` proves that its weights are the
+emits an observation in a countable set. The filter updates the law of the regime at time 0 by
+Bayes' rule with the first observation; at each later date it predicts by the switching
+probabilities and then updates. `RegimeFilter.posterior_eq_cond` proves that its weights are the
 conditional probabilities of the regime given the observations so far, under the path law
 `markovPathMeasure` of the pair (regime, observation). `RegimeFilter.cond_next_observation` gives
 the conditional law of the next observation as a mixture over the regimes. Neither needs a positivity
