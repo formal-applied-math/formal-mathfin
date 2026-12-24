@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 public import MathFinLib.Models.BlackScholes.American.Stopping.Verification.PlanePartial
