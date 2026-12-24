@@ -36,7 +36,7 @@ sources:
     location: Mathematical Finance 9 (1999) 203-228; doi:10.1111/1467-9965.00068
     note: "The compared declarations formalize the finite-state case treated in this paper: the four coherence axioms, the representing set of probability vectors, and the representation of the risk measure as a least upper bound of expected loss. The paper's general (infinite-dimensional) statement is not claimed."
 status:
-  scope: 1546 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1526 delivery-ready (full + library-wrapper).
+  scope: 1548 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1528 delivery-ready (full + library-wrapper).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -224,14 +224,14 @@ alignment:
       status: full 7 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 108 statements
+      lean: 109 statements
       module: benchmarks/portfolio_and_performance.json
-      status: full 108 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 109 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: McNeil, Frey and Embrechts, Quantitative Risk Management (2015), with each entry's `reference`
-      lean: 85 statements
+      lean: 86 statements
       module: benchmarks/quantitative_risk_management.json
-      status: full 85 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 86 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 110 statements
@@ -239,9 +239,9 @@ alignment:
       status: full 110 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: stochastic_calculus (Saporito, Stochastic Processes)
-      lean: 167 statements
+      lean: 166 statements
       module: benchmarks/stochastic_calculus.json
-      status: full 167 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 166 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 29 statements
@@ -249,8 +249,8 @@ alignment:
       status: full 29 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Gatheral and Jacquier (2014), Lemma 2.2; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Section 4; Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; Roper (2010), Theorem 2.1; Breeden and Litzenberger (1978); Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; MathFinLib issue #174; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; docs/specs/2026-11-08-chain-design.md K2"
-      lean: 44 statements
+      lean: 45 statements
       module: benchmarks/volatility_smile.json
-      status: full 43 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 44 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
 acknowledgements: ""
