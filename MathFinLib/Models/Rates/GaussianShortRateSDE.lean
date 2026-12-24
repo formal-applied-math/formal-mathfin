@@ -362,7 +362,7 @@ theorem hasItoDifferential_vasicekBondFormula (hB : IsFilteredPreBrownian B ℱ 
       fun _ t ω ↦ -(vasicekBondB κ (T - t) * σ)
         * vasicekBondFormula θ σ κ (T - t) (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B t ω) := by
   simpa only [HullWhite.bondFormula_const θ σ hκ] using
-    hasItoDifferential_bondFormula hB h0 hBc continuous_const hκ σ r₀ T
+    hasItoDifferential_bondFormula hB h0 hBc (continuous_const (y := κ * θ)) hκ σ r₀ T
 
 end Bond
 
