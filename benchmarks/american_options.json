@@ -969,6 +969,33 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-american-call-dividends",
+      "name": "American Call With One Cash Dividend: Ex-Date Threshold and Black's Bound",
+      "description": "In the Black-Scholes market under its Girsanov pricing measure, for the exercise right of a call on a stock paying one cash dividend D at the ex-date t1 (the plain call payoff at t <= t1, the call at the strike shifted by D*e^(r(t-t1)) after the ex-date), the two candidate stopping values are the European call at the unshifted strike and the European call at the shifted strike K + D*e^(r(T-t1)); if D <= K*(1 - e^(-r(T-t1))) stopping at the ex-date is worth at most waiting to the horizon, and the maximum of the two European values - Black's approximation - is at most the American price of the exercise right whenever the expected exercise values are bounded above; under the same condition on D that maximum is the shifted-strike value.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.American.AmericanCallDividends\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem black_approx_call_dividends_thm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))\n    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀)\n    (hK : 0 < K) (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hD : 0 ≤ D) :\n    -- the value of stopping at the ex-date\n    (∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue (dividendCallExercise D K r t₁) t₁ ω\n        ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H) = bsCallFormula K r σ S₀ t₁) ∧\n    -- the value of waiting to the horizon\n    (∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue (dividendCallExercise D K r t₁) T ω\n        ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n      = bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T) ∧\n    -- the ex-date threshold\n    (D ≤ K * (1 - Real.exp (-r * ((T : ℝ) - t₁))) →\n      ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue (dividendCallExercise D K r t₁) t₁ ω\n          ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H)\n        ≤ ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue (dividendCallExercise D K r t₁) T ω\n          ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H)) ∧\n    -- Black's approximation bounds the American price from below\n    (∀ C : ℝ, (∀ θ : StoppingRule (market μ hWmeas S₀ m r σ).𝓕 T,\n        ∫ ω, (market μ hWmeas S₀ m r σ).exerciseValue\n            (dividendCallExercise D K r t₁) (θ.time ω) ω\n          ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H) ≤ C) →\n      max (bsCallFormula K r σ S₀ t₁)\n          (bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)\n        ≤ (market μ hWmeas S₀ m r σ).americanPrice\n            (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (dividendCallExercise D K r t₁) T) ∧\n    -- under the threshold the maximum is the value of waiting\n    (D ≤ K * (1 - Real.exp (-r * ((T : ℝ) - t₁))) →\n      max (bsCallFormula K r σ S₀ t₁)\n          (bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)\n        = bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T) :=\n  ⟨expectedExercise_exDate_eq_bsCallFormula hW hWmeas (ht₁T.le.trans hTH) hS₀ hK hσ ht₁,\n    expectedExercise_expiry_eq_bsCallFormula hW hWmeas ht₁T hTH hS₀ (by positivity) hσ,\n    expectedExercise_exDate_le_expectedExercise_expiry hW hWmeas ht₁T.le hTH hσ,\n    fun _ hC ↦ blackApproximation_le_americanPrice hW hWmeas ht₁T hTH hS₀ hK hσ ht₁ hD hC,\n    blackApproximation_eq_expiry_of_dividend_le_threshold hW hWmeas ht₁T hTH hS₀ hK hσ\n      ht₁ hD⟩\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "Black's approximation (Hull, OFOD 11th edition, ch. 15 slides 31-33)",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 15 slides 31-33"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proofs of the five statements conjoined in the snippet: the two constant-rule stopping values equal the two Black-Scholes European values (expectedExercise_exDate_eq_bsCallFormula, expectedExercise_expiry_eq_bsCallFormula); the ex-date threshold - if D <= K*(1 - e^(-r(T-t1))) the stop-at-ex-date value is at most the wait-to-horizon value (expectedExercise_exDate_le_expectedExercise_expiry, from the monotonicity in maturity of calls on the deflated-asset martingale); the maximum of the two European values is at most Market.americanPrice under the assumed bound hC on the expected exercise values, as in price_pay_le_americanPrice (no concrete bound C is constructed); and the collapse of the maximum to the shifted-strike value under the threshold (blackApproximation_eq_expiry_of_dividend_le_threshold). The legs are the exact European prices in the shifted-strike reading on the cum-dividend wealth; in the leg maturing at T, Black's printed form substitutes the escrowed spot S0 - PV(D) into Black-Scholes, which prices the same forward but a different European value than the exact price the lower bound uses. The timing structure (that exercise, if at all, happens only just before the ex-date) is not claimed. Axioms-clean.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "ZCode/GLM-5.3-flash, Claude Sonnet 5.6",
+          "note": "The formalization was substantially AI-assisted."
+        }
+      }
     }
   ]
 }

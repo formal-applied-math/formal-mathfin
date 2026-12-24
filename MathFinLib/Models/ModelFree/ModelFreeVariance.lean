@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -29,8 +29,8 @@ is no bounded range of strikes.
 
 ## Main results
 
-* `Market.IsPricingMeasure.integral_asset_pos`: the forward of an almost surely positive asset is
-  positive.
+* `Market.IsPricingMeasure.integral_asset_pos_of_numeraire_exp`: under the money-market
+  numéraire the forward of an almost surely positive asset is positive.
 * `Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp`: if the strip is integrable,
   `log S_T` is integrable and `𝔼_Q[log(F/S_T)]` is `e^{rT}` times the strip, for any pricing
   measure `Q` with `𝔼_Q[S_T] = F`; `integral_log_eq_strip` is the case of unit numéraire.
@@ -68,12 +68,6 @@ theorem IsPricingMeasure.integral_asset_pos_of_numeraire_exp {r : ℝ}
   rw [measure_congr (ae_eq_univ.2 (ae_iff.1 (hpos.mono fun x h ↦ h.ne')) :
     Function.support (M.asset () T) =ᵐ[Q] univ)]
   simp
-
-/-- The forward of a positive asset is positive. -/
-theorem IsPricingMeasure.integral_asset_pos (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t x, M.numeraire t x = 1) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) :
-    0 < ∫ x, M.asset () T x ∂Q :=
-  hQ.integral_asset_pos_of_numeraire_exp (.of_numeraire_eq_one hN) hpos
 
 /-- The `K⁻²`-weighted put and call payoffs of the asset's `Q`-law are `e^{rT}` times the market
 prices divided by `K²`. -/
@@ -177,7 +171,7 @@ with `P(K)`, `C(K)` the market's prices of the European put and call at strike `
 `𝔼_Q[S_T] = F`, is `(2/T)` times the strip, whatever the model for the asset. It is the case
 `r = 0` of `integral_log_eq_strip_of_numeraire_exp`. -/
 theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
-    (hN : ∀ t x, M.numeraire t x = 1) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) {F : ℝ}
+    (hN : M.IsMoneyMarket 0) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) {F : ℝ}
     (hF : ∫ x, M.asset () T x ∂Q = F)
     (hP : IntegrableOn (fun K ↦ M.price Q (europeanPut K T) / K ^ 2) (Ioc 0 F))
     (hC : IntegrableOn (fun K ↦ M.price Q (europeanCall K T) / K ^ 2) (Ioi F)) :
@@ -185,6 +179,6 @@ theorem IsPricingMeasure.integral_log_eq_strip (hQ : M.IsPricingMeasure T Q)
       ∫ x, Real.log (F / M.asset () T x) ∂Q =
         (∫ K in Ioc 0 F, M.price Q (europeanPut K T) / K ^ 2) +
           ∫ K in Ioi F, M.price Q (europeanCall K T) / K ^ 2 := by
-  simpa using hQ.integral_log_eq_strip_of_numeraire_exp (.of_numeraire_eq_one hN) hpos hF hP hC
+  simpa using hQ.integral_log_eq_strip_of_numeraire_exp hN hpos hF hP hC
 
 end MathFinLib.Market

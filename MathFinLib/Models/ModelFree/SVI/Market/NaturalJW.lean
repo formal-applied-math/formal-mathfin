@@ -348,7 +348,7 @@ theorem exists_market_of_naturalVarianceGate {χ : NatParams} (hζ : 0 < χ.zeta
     (hρ : χ.rho ^ 2 < 1) (hg : naturalVarianceGate χ)
     (hc : ConvexOn ℝ (Ioi 0) (bsSmile (rawOfNatural χ)))
     (htail : χ.omega * χ.zeta * (1 + χ.rho) / 2 < 2) :
-    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
+    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), M.IsMoneyMarket 0 ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧
       ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile (rawOfNatural χ) k := by
@@ -597,7 +597,7 @@ theorem exists_market_of_jwFix {χ : JWParams} (t : ℝ) (ht : 0 < t) (hv : 0 < 
     (hb : 0 < χ.p + χ.psi) (hρ : χ.psi ^ 2 < (χ.p + χ.psi) ^ 2)
     (hc : ConvexOn ℝ (Ioi 0) (bsSmile (rawOfJWFix χ t)))
     (htail : Real.sqrt (χ.v * t) * (χ.p + 2 * χ.psi) < 2) :
-    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ u ω, M.numeraire u ω = 1) ∧
+    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), M.IsMoneyMarket 0 ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧
       ∀ k > 0, M.price Q (europeanCall k 1) = bsSmile (rawOfJWFix χ t) k := by

@@ -326,7 +326,7 @@ at `0`. The market has one date: it has no calls worth something at every maturi
 a stock-price model; a market of a terminal law with such calls is
 `Market.exists_isStockPriceModel_map_asset_eq` (`Pricing/RevealedMarket.lean`). -/
 theorem exists_market_of_isNormalizedCallPrice {C : ℝ → ℝ} (hC : IsNormalizedCallPrice C) :
-    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), (∀ t ω, M.numeraire t ω = 1) ∧
+    ∃ (M : Market Unit ℝ) (Q : Measure ℝ), M.IsMoneyMarket 0 ∧
       (∀ ω, 0 ≤ M.asset () 1 ω) ∧ M.IsPricingMeasure 1 Q ∧
       M.price Q (.pay 1 (.obs () 1)) = 1 ∧ ∀ k > 0, M.price Q (europeanCall k 1) = C k := by
   obtain ⟨μ, hprob, hneg, hint, hmean, hcall⟩ := hC.exists_measure
@@ -337,7 +337,7 @@ theorem exists_market_of_isNormalizedCallPrice {C : ℝ → ℝ} (hC : IsNormali
   have hXmean : ∫ ω, max ω 0 ∂μ = 1 := by
     rw [integral_congr_ae hae, hmean]
   set M := Market.oneDate μ hX 1 0 1 with hM
-  have hnum : ∀ t ω, M.numeraire t ω = 1 := fun t ω ↦ by simp [hM, Market.oneDate]
+  have hnum : M.IsMoneyMarket 0 := Market.isMoneyMarket_oneDate μ hX 1 0 1
   refine ⟨M, μ, hnum, fun ω ↦ ?_, ?_, ?_, fun k hk ↦ ?_⟩
   · rw [hM, Market.asset_oneDate_self]
     exact le_max_right _ _

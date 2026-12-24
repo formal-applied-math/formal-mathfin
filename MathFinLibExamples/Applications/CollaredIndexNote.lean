@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -107,13 +107,14 @@ theorem price_eq_bond_calls {f : ℝ≥0 → ℝ} (hQ : M.IsPricingMeasure T Q)
 note's price is at least the floor and at least the forward less the cap call, and at most the cap
 and at most the floor plus the floor call. The lower limit needs only the cap call's quote and the
 upper limit only the floor call's; with both, `price_eq_bond_calls` gives the price itself. -/
-theorem price_bounds (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t ω = 1)
+theorem price_bounds (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
     (hpos : ∀ ω, 0 < M.asset () T ω) {F : ℝ} (hF : F = M.price Q (.pay T (.obs () T))) :
     max 90 (F - M.price Q (europeanCall 130 T)) ≤ M.price Q (.pay T (note T)) ∧
       M.price Q (.pay T (note T)) ≤ min 130 (90 + M.price Q (europeanCall 90 T)) := by
   have hF0 : 0 < F := hF ▸ hQ.price_obs_pos hN hpos
   have hC := hQ.isNormalizedCallPrice hN hpos hF
-  have hprice := price_eq_bond_calls (f := fun _ ↦ (1 : ℝ)) hQ hN fun ω ↦ (hpos ω).le
+  have hone : ∀ t ω, M.numeraire t ω = 1 := fun t ω ↦ by simpa using hN.numeraire_eq t ω
+  have hprice := price_eq_bond_calls (f := fun _ ↦ (1 : ℝ)) hQ hone fun ω ↦ (hpos ω).le
   rw [div_one, mul_one] at hprice
   have h90 : (0 : ℝ) < 90 / F := div_pos (by norm_num) hF0
   have h130 : (0 : ℝ) < 130 / F := div_pos (by norm_num) hF0
@@ -130,10 +131,10 @@ theorem price_bounds (hQ : M.IsPricingMeasure T Q) (hN : ∀ t ω, M.numeraire t
   have hupper : M.price Q (.pay T (note T)) ≤ 130 := by
     have := hQ.isProb
     have hle : M.price Q (europeanCall 90 T) - M.price Q (europeanCall 130 T) ≤ 40 := by
-      simp only [Market.price_eq_value_of_numeraire (f := fun _ ↦ (1 : ℝ)) hN Q]
+      simp only [Market.price_eq_value_of_numeraire (f := fun _ ↦ (1 : ℝ)) hone Q]
       have hX : Integrable (fun ω ↦ (1 : ℝ) / 1 * M.asset () T ω) Q := by
-        simpa only [Market.deflator_of_numeraire (f := fun _ ↦ (1 : ℝ)) hN] using
-          hQ.integrable_deflator_mul_asset (n₀ := 1) (fun ω ↦ hN 0 ω) ()
+        simpa only [Market.deflator_of_numeraire (f := fun _ ↦ (1 : ℝ)) hone] using
+          hQ.integrable_deflator_mul_asset (n₀ := 1) (fun ω ↦ hone 0 ω) ()
       have hi (K : ℝ) := integrable_europeanCall_pathPV (D := fun _ ↦ (1 : ℝ) / 1)
         (X := M.asset) (T := T) (K := K) hX
       simp only [Contract.value_eq_integral]

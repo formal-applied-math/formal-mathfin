@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -27,6 +27,7 @@ the market, and the market's American price equals the usual-filtration stopping
 
 ## Main results
 
+* `isMoneyMarket_brownianUsualTotalReturnMarket`: the market is the money market at the rate `r`.
 * `brownianUsualAmericanPut_market`: pricing-measure validity and identification of the price.
 * `brownianUsualMarketExerciseBoundary_eq`: the market and stopping boundaries agree.
 
@@ -74,6 +75,12 @@ noncomputable def brownianUsualTotalReturnMarket (S r σ : ℝ) :
       ((((h.const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))).exp.const_mul S).stronglyMeasurable)
   numeraire_adapted _ := stronglyMeasurable_const
 
+/-- The reinvested-stock market is the money market at the rate `r`: the numéraire is the bank
+account `e^{rt}`. -/
+theorem isMoneyMarket_brownianUsualTotalReturnMarket (S r σ : ℝ) :
+    (brownianUsualTotalReturnMarket S r σ).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
 /-- Exercise against the ex-dividend spot obtained from the reinvested stock at date `t`. -/
 noncomputable def dividendPutExercisePayoff (K q : ℝ) (t : ℝ≥0) : Payoff Unit :=
   (Payoff.mul (.const (Real.exp (-q * t))) (.obs () t)).put K
@@ -106,7 +113,7 @@ theorem brownianUsualAmericanPut_market (K r q σ S : ℝ) (T : ℝ≥0) :
     apply stoppingValue_congr
     intro t _ ω
     have hdef : M.deflator t ω = Real.exp (-r * t) :=
-      Market.deflator_of_numeraire_exp ⟨fun _ _ ↦ rfl⟩ t ω
+      Market.deflator_of_numeraire_exp (isMoneyMarket_brownianUsualTotalReturnMarket S r σ) t ω
     have hspot : Real.exp (-q * t) * gbmValue S r σ t (brownian t ω) =
         gbmValue S (r - q) σ t (brownian t ω) := by
       simp only [gbmValue]

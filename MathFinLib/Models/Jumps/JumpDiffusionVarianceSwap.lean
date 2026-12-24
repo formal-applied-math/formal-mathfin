@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -683,7 +683,7 @@ theorem varianceSwap_strip (hσ : σ ≠ 0) (hν : 0 ∈ interior (integrableExp
   have hF0 : 0 < F := mul_pos hS (exp_pos _)
   have hQ : M.IsPricingMeasure τ Q := isPricingMeasure_merton hσ hν1 hc hτ
   have := hQ.isProb
-  have hN : M.IsMoneyMarket r := ⟨fun _ _ ↦ rfl⟩
+  have hN : M.IsMoneyMarket r := Market.isMoneyMarket_oneDate ..
   have hA (y : ℝ) : M.asset () τ y = S * rexp y := by
     simp [hMdef, market, Market.oneDate]
   have hpos : ∀ᵐ y ∂Q, 0 < M.asset () τ y :=
